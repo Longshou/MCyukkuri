@@ -26,7 +26,12 @@ public final class NeedDesire {
 
     /** Tiredness at the drowsy line (energy 35) down to spent, or its rest time with no tiredness at all. */
     public static double rest(float energy, boolean restTime) {
-        return Math.max(restTime ? 48 : 0, 25 + 65 * span(60 - energy, 60));
+        return rest(energy, restTime, 0, false);
+    }
+
+    /** Sleep desire weighed against post-wake/mood arousal (0..1) and known nearby danger. */
+    public static double rest(float energy, boolean restTime, double arousal, boolean knownDanger) {
+        return SleepWakeMath.restDesire(energy, restTime, arousal, knownDanger);
     }
 
     /** A nap is leisure: it starts at energy 25 and grows as the body runs down. */

@@ -46,7 +46,7 @@ public final class BodyContact {
         return standing() && body.usesCrowdSpacing();
     }
 
-    private boolean free() {
+    boolean free() {
         var action = body.motor().current();
         return body.nudgeable() && !body.noPhysics && !body.pairedContact() && body.carePartnerId() < 0
                 && !(action instanceof Grab || action instanceof Pin || action instanceof Pin.Held)

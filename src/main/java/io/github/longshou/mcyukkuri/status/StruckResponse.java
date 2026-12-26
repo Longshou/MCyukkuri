@@ -5,6 +5,7 @@ import io.github.longshou.mcyukkuri.body.BodyHit;
 import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
 import io.github.longshou.mcyukkuri.dialogue.ReactionSpeech;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
+import io.github.longshou.mcyukkuri.entity.DomainHooks;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.component.Interrupt;
@@ -22,6 +23,7 @@ import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import java.util.List;
+import java.util.UUID;
 
 /** The victim's response window. ThreatGoal steers a held stance and FleeGoal owns flight. */
 final class StruckResponse implements MotorOwner {
@@ -42,6 +44,9 @@ final class StruckResponse implements MotorOwner {
     private static final int HOME_REQUEST_TICKS = 60;
     private LivingEntity homeFrom;
     private long homeAt;
+    private float dazeLoss;
+    private BodyHit.Kind dazeKind;
+    private Vec3 dazeStep;
 
     StruckResponse(YukkuriEntity body) { this.body = body; }
     @Override public String ownerId() { return Behaviors.STRUCK; }
@@ -50,6 +55,7 @@ final class StruckResponse implements MotorOwner {
     }
 
     boolean fighting() { return active() && stance == StruckStance.PUFF_FIGHT; }
+    UUID fightingOpponent() { return fighting() ? actor.getUUID() : null; }
     boolean leadingFrom(LivingEntity danger) { return stance == StruckStance.LEAD_AWAY && actor == danger && active(); }
 
     /**
@@ -58,14 +64,18 @@ final class StruckResponse implements MotorOwner {
      * short in a flight ({@link #heldBack}), and remembered for {@link #TETHER_MEMORY} ticks while it is still on.
      */
     private String exitBlock(LivingEntity danger) {
+        if (carriedOff(danger)) return null;
         if (!Reactions.freeToReact(body)) return "not_free";
         if (tetherHolds()) return "lead_held_it";
         if (body.grief().protecting()) return "protecting";
         if (body.shellRetraction().available()) return "shell";
         var fix = contact(danger);
         var threat = body.status().reactions().threat();
-        return threat.airEscape(danger) || fix == null || threat.flight().hasExit(fix) ? null : "no_route";
+        return threat.airEscape(danger) || fix == null || !threat.flight().cornered(fix) ? null : "no_route";
     }
+
+    /** From any attacker (person or predator) its hull carries it off, by the same awareness that keeps it off danger afloat. */
+    private boolean carriedOff(LivingEntity danger) { return danger != null && DomainHooks.escapes(body); }
 
     private ThreatEvidence.Fix contact(LivingEntity danger) {
         return body.status().reactions().threat().contact(danger);
@@ -101,9 +111,29 @@ final class StruckResponse implements MotorOwner {
 
     StruckStance decide(LivingEntity danger, float loss, BodyHit.Kind kind) {
         homeFrom = null;
+        if (body.life().dazedFromStrike()) {
+            clear("struck");
+            body.setPanicTicks(0);
+            SurfaceApproach.halt(body);
+            actor = danger;
+            stance = StruckStance.DAZED;
+            start = body.level().getGameTime();
+            int span = Math.max(1, body.life().dazeTicksLeft());
+            until = start + span;
+            dazeLoss = loss;
+            dazeKind = kind;
+            var away = body.position().subtract(danger.position()).multiply(1, 0, 1);
+            var side = away.lengthSqr() > 1e-4 ? away.normalize() : new Vec3(1, 0, 0);
+            dazeStep = body.position().add(side.z * 0.85, 0, -side.x * 0.85);
+            Performances.play(body, "fear.wake_dazed", Facts.of("wake_dazed").to(danger));
+            GameplayLog.event(body, "threat", "struck stance=DAZED attacker={} loss={} duration={} sleep_depth={} reason=woken_from_sleep",
+                    danger.getUUID(), loss, span, Math.round(body.life().sleepDepth() * 100) / 100.0);
+            return StruckStance.DAZED;
+        }
         var seal = body.status().reactions().threat().seal();
         boolean finish = seal.holdsThroughHit();
         if ((!finish || leadingFrom(danger)) && homeTactic(danger)) {
+            frightened(danger);
             GameplayLog.event(body, "threat", "struck stance=LEAD_AWAY attacker={} loss={}", danger.getUUID(), loss);
             return StruckStance.LEAD_AWAY;
         }
@@ -126,9 +156,10 @@ final class StruckResponse implements MotorOwner {
         var inputs = new StruckStance.Inputs(p.temperament(),
                 body.mind().unease(), p.fear(danger.getUUID()), body.body().healthRatio(), loss, body.getMaxHealth(),
                 id, body.newbornStage(), young, blocked == null, fromOwner
-                && p.trust(danger.getUUID()) >= 0, !body.body().weak() && body.life().energy() >= 15,
+                && p.trust(danger.getUUID()) >= 0, body.body().coreIntact() && body.life().energy() >= 15,
                 stance == StruckStance.FREEZE && active(),
-                fromOwner ? SocialDisposition.ownerTie(body) : 0, SocialDisposition.ownerDread(body, danger.getUUID()));
+                fromOwner ? SocialDisposition.ownerTie(body) : 0, SocialDisposition.ownerDread(body, danger.getUUID()),
+                2 * body.getRandom().nextDouble() - 1);
         var choice = StruckStance.decide(inputs);
         clear("struck");
         body.setPanicTicks(0);
@@ -141,11 +172,14 @@ final class StruckResponse implements MotorOwner {
             if (!fleeHome(danger, loss > 0)) flee(danger, loss > 0, kind == BodyHit.Kind.BLOW);
         }
         else {
+            // Fighting back overtakes fright/grief so face and feeling stay aligned; if the body cannot feel anger (e.g. disciplined by this owner), it endures instead.
+            if (choice == StruckStance.PUFF_FIGHT && !body.mind().feeling().fightBack(danger.getUUID(), threatPower(danger)))
+                choice = StruckStance.ENDURE;
             actor = danger;
             stance = choice;
             start = body.level().getGameTime();
             initialDistance = body.distanceToSqr(actor);
-            if (choice == StruckStance.PUFF_FIGHT && inputs.exitOpen() && initialDistance < 25) bump = new RamPerson(actor);
+            if (choice == StruckStance.PUFF_FIGHT && inputs.exitOpen() && initialDistance < 25 && !body.body().weak() && !body.isPassenger()) bump = new RamPerson(actor);
             String line = ReactionSpeech.struck(choice, loss > 0, ReactionSpeech.trustsCareFrom(id, inputs.trustedOwner()), bump != null);
             switch (choice) {
                 case FREEZE -> hold(YukkuriAction.BRACE, inputs.baby() ? "cry" : "horrified", line, inputs.freezeTicks());
@@ -153,18 +187,9 @@ final class StruckResponse implements MotorOwner {
                 case PUFF_FIGHT -> hold(tetherHolds() || body.operations().pinned() ? YukkuriAction.STRUGGLE : YukkuriAction.PUFF, "angry", line, 50);
                 case PLEAD -> hold(YukkuriAction.BEG, "cry", line, 48);
                 case ENDURE -> hold(YukkuriAction.STAND_GROUND, inputs.baby() ? "cry" : "teary", line, 40);
-                case FLEE, LEAD_AWAY, SEAL -> throw new IllegalStateException("Cannot hold " + choice);
+                case FLEE, LEAD_AWAY, SEAL, DAZED -> throw new IllegalStateException("Cannot hold " + choice);
             }
-            if (!inputs.baby()) {
-                var feeling = body.mind().feeling();
-                float power = threatPower(danger);
-                if (choice == StruckStance.PUFF_FIGHT) {
-                    feeling.begin(EmotionCourse.Kind.RAGE, power, danger.getUUID(), body.blockPosition());
-                } else {
-                    body.setLastHurtByMob(danger);
-                    feeling.frightened(power);
-                }
-            }
+            if (choice != StruckStance.PUFF_FIGHT) frightened(danger);
         }
         GameplayLog.event(body, "threat", "struck stance={} attacker={} loss={} exit={} blocked={} held={} identity={} duration={} dialogue={}",
                 choice, danger.getUUID(), loss, inputs.exitOpen(), blocked, tetherHolds(), id.id(),
@@ -272,12 +297,27 @@ final class StruckResponse implements MotorOwner {
         fleeing = danger;
         fleeStart = body.level().getGameTime();
         body.setLastHurtByMob(danger);
-        body.setPanicTicks(ticks);
-        // Only a body actually bolting from a human records where the blow came from, for this flight alone (never a live position).
-        if (danger != null && PunishmentReaction.isHuman(danger)) body.status().reactions().threat().noteBlowPoint(danger, ticks);
-        // A struck baby cries through the flight, then can follow kin or settle without the older body's terror course.
-        if (!body.newbornStage()) body.mind().feeling().frightened(threatPower(danger));
+        // A hull carries it off (the aquatic drive reads whom it keeps off): it has no legs to bolt with.
+        boolean aboard = carriedOff(danger);
+        if (!aboard) body.setPanicTicks(ticks);
+        // Only a body bolting from a human it does not track via PersonAwareness records the blow point for this flight alone.
+        if (danger != null && PunishmentReaction.isHuman(danger) && !body.person().knows(danger.getUUID()))
+            body.status().reactions().threat().noteBlowPoint(danger, ticks);
+        if (!aboard) {
+            var person = danger == null ? null : body.person().fix();
+            var fix = person != null && person.id().equals(danger.getUUID()) ? person
+                    : danger == null ? null : body.status().reactions().threat().fixFor(danger);
+            body.family().carry().startFlight("struck", fix);
+        }
+        frightened(danger);
         return ticks;
+    }
+
+    /** The fright that goes with every stance but the fighting one; a struck baby cries through its flight and settles sooner. */
+    private void frightened(LivingEntity danger) {
+        if (danger != null) body.setLastHurtByMob(danger);
+        if (!body.newbornStage()) body.mind().feeling().frightened(threatPower(danger));
+        else if (PunishmentReaction.isHuman(danger)) body.mind().feeling().frightened(EmotionCourse.FIRM_FRIGHT / 2);
     }
 
     private static float threatPower(LivingEntity danger) {
@@ -296,17 +336,18 @@ final class StruckResponse implements MotorOwner {
 
     /** Its own owner struck it and its own nest is in reach with the way clear of the owner: it goes home rather than bolting. */
     private boolean fleeHome(LivingEntity danger, boolean hurt) {
-        if (!body.pet().ownedBy(danger.getUUID()) || body.isLeashed() || body.newbornStage()) return false;
+        if (!body.pet().ownedBy(danger.getUUID()) || body.isLeashed() || body.newbornStage()
+                || !LearnedFear.eligible(body) || !Reactions.freeToInterruptMeal(body) || body.life().hotFloor().active()) return false;
         var flight = body.status().reactions().threat().flight();
         if (flight.nestRoute(danger.position(), HOME_REACH, 0) == null) {
             GameplayLog.event(body, "threat", "struck retreat nest unavailable reason={} onGround={} holder={}",
                     flight.nestBlock(), body.onGround(), danger.getUUID());
             return false;
         }
+        if (body.life().mealTicks() > 0) body.life().interrupt();
         homeFrom = danger;
         homeAt = body.level().getGameTime();
-        body.setLastHurtByMob(danger);
-        body.mind().feeling().frightened(threatPower(danger));
+        frightened(danger);
         body.struckReaction(YukkuriAction.STARTLE, startledFace(hurt), ReactionSpeech.struck(StruckStance.FLEE, hurt, false, false), 20, danger);
         return true;
     }
@@ -343,7 +384,30 @@ final class StruckResponse implements MotorOwner {
         stance = null;
         actor = null;
         bump = null;
+        dazeStep = null;
         tauntPauseUntil = 0;
+    }
+
+    /** True once a waking daze is over: the body now knows who struck it and answers as one awake. */
+    boolean dazeOver() {
+        long now = body.level().getGameTime();
+        if (stance != StruckStance.DAZED || body.life().dazedFromStrike() && now < until) return false;
+        var target = actor;
+        float loss = dazeLoss;
+        var kind = dazeKind;
+        GameplayLog.event(body, "threat", "daze ended attacker={} elapsed={}", target.getUUID(), now - start);
+        clear("daze_ended");
+        var threat = body.status().reactions().threat();
+        if (target.isAlive() && target.level() == body.level()) {
+            boolean answered = threat.answersAfterDaze(target);
+            boolean defiant = answered || decide(target, loss, kind) == StruckStance.PUFF_FIGHT;
+            if (defiant) threat.clearDeferredDiscipline();
+            else threat.replayDiscipline(target);
+        } else {
+            threat.answersAfterDaze(target);
+            threat.clearDeferredDiscipline();
+        }
+        return true;
     }
 
     /** Called only by the goal holding MOVE/LOOK, including its last tick. */
@@ -351,6 +415,23 @@ final class StruckResponse implements MotorOwner {
         long now = body.level().getGameTime();
         if (stance == StruckStance.LEAD_AWAY) return leadTick(now);
         if (stance == null || !actor.isAlive() || actor.level() != body.level()) { clear("actor_lost"); return false; }
+        if (stance == StruckStance.DAZED) {
+            if (dazeOver()) return active();
+            long elapsed = now - start;
+            long span = Math.max(1, until - start);
+            if (elapsed < span / 2) {
+                double yaw = Math.toRadians(body.getYRot() + Math.sin(elapsed * 0.35) * 55.0);
+                body.getLookControl().setLookAt(body.getX() - Math.sin(yaw) * 3.0, body.getEyeY(), body.getZ() + Math.cos(yaw) * 3.0, 12, 12);
+            } else {
+                body.getLookControl().setLookAt(actor, 14, 14);
+            }
+            if (dazeStep != null && elapsed >= 6 && elapsed < span * 7 / 10 && body.onGround()) {
+                SurfaceApproach.walkResult(body, dazeStep, null, body.life().groggySpeed());
+            } else {
+                SurfaceApproach.halt(body);
+            }
+            return true;
+        }
         double distance = body.distanceToSqr(actor);
         boolean expired = now >= until;
         if (stance == StruckStance.FREEZE && (expired && distance < 144 ||
@@ -360,7 +441,8 @@ final class StruckResponse implements MotorOwner {
             flee(actor, false);
             return false;
         }
-        if (expired) { clear("expired"); return false; }
+        boolean ramming = body.motor().owner() == this && body.motor().current() != null;
+        if (StruckStance.stanceExpires(now, until, ramming)) { clear("expired"); return false; }
         body.getLookControl().setLookAt(actor, 30, 30);
         if (bump != null && now - start >= YukkuriAction.PUFF.durationTicks() / 2) {
             if (bump.check(body).ok()) {

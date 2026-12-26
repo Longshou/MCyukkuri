@@ -41,11 +41,14 @@ NON_OWNER_EVENTS = frozenset({
     'human_food_ask', 'human_food_demand', 'lead_stranger_on', 'lead_struggle',
     'plea_sad', 'elder_warn', 'elder_kind', 'shop_appeal', 'shop_bought', 'exam_pass',
     # Wild / non-owner parent defense (KinWitness owned branch uses kin_plea_nuzzle / kin_plea_kowtow)
-    'kin_charge', 'kin_charge_more', 'kin_plea_cry', 'kin_plea_cry_more',
+    'kin_charge', 'kin_charge_more', 'kin_plea_cry', 'kin_plea_cry_more', 'kin_stand', 'kin_beg',
     # Peer, predator, kin-to-kin, or ambient self-talk (no human owner listener)
     'badge_proud', 'beg_curse',
+    'carrion_drawn', 'carrion_look', 'carrion_stench_retreat',
     'corpse_eater_defiant', 'corpse_eater_seen', 'corpse_eater_unwilling',
-    'corpse_guard_drive', 'corpse_guard_give_up', 'corpse_guard_relent',
+    'corpse_eater_tempt', 'corpse_eater_tempt_ashamed', 'corpse_eater_tempt_greedy',
+    'corpse_eater_tempt_desperate', 'corpse_eater_tempt_hollow',
+    'corpse_guard_warn', 'corpse_guard_drive', 'corpse_guard_give_up', 'corpse_guard_relent',
     'date_fond', 'family_alarm_call', 'family_alarm_calm',
     'hatless_jeer', 'hatless_sanction', 'hatless_sanction_drive',
     'hatless_scorn', 'hatless_shoo', 'hatless_whisper',
@@ -163,9 +166,101 @@ def owner_address_errors(catalog_path=CATALOG, zh_path=ZH_CN):
     return errors
 
 
+SPECIES_PROFILES = (
+    ('reimu', ('',)), ('marisa', ('',)), ('alice', ('',)), ('chen', ('',)),
+    ('patchouli', ('',)), ('myon', ('miyo', 'kinbao')), ('remilia', ('',)), ('flandre', ('',)),
+)
+AGE_TIERS = ('baby', 'juvenile', 'young', 'adult')
+
+
+def _variant_key(variant):
+    return 'plain' if not variant else variant
+
+
+def unreachable_lines(catalog_path=CATALOG):
+    """Mirror NativeDialogue.resolveChoices across every real (species, age, quirk) profile.
+
+    Returns (species_unreachable, shared_unreachable) where each element is (id, species, age, quirk, variant, events).
+    """
+    catalog = json.loads(catalog_path.read_text(encoding='utf-8'))
+    events_idx = {}
+    all_events = set()
+    for entry in catalog:
+        raw_events = entry.get('events') or entry.get('event') or []
+        ev_list = [raw_events] if isinstance(raw_events, str) else raw_events
+        if not ev_list:
+            continue
+        sp = entry.get('species', '*')
+        ag = entry.get('age', '*')
+        qk = entry.get('quirk') or ''
+        for ev in ev_list:
+            events_idx.setdefault((sp, ag, qk, ev), []).append(entry)
+            all_events.add(ev)
+
+    reachable = set()
+    for ev in all_events:
+        shared = events_idx.get(('*', '*', '', ev), [])
+        for sp, quirks in SPECIES_PROFILES:
+            for qk in quirks:
+                for ag in AGE_TIERS:
+                    spec = events_idx.get((sp, ag, qk, ev))
+                    if not spec:
+                        if ag in ('baby', 'juvenile'):
+                            spec = events_idx.get((sp, 'young', qk, ev))
+                        elif ag == 'young':
+                            spec = events_idx.get((sp, 'juvenile', qk, ev))
+                    if not spec:
+                        pool = shared
+                    elif not shared:
+                        pool = spec
+                    else:
+                        covered = {_variant_key(ln.get('variant')) for ln in spec}
+                        pool = spec + [ln for ln in shared if _variant_key(ln.get('variant')) not in covered]
+                    for ln in pool:
+                        reachable.add(ln.get('id', ln.get('key', '')))
+
+    species_dead, shared_dead = [], []
+    for entry in catalog:
+        raw_events = entry.get('events') or entry.get('event') or []
+        ev_list = [raw_events] if isinstance(raw_events, str) else raw_events
+        if not ev_list:
+            continue
+        ident = entry.get('id', entry.get('key', ''))
+        if ident in reachable:
+            continue
+        row = (ident, entry.get('species', '*'), entry.get('age', '*'), entry.get('quirk'), entry.get('variant'), ev_list)
+        if row[1] == '*':
+            shared_dead.append(row)
+        else:
+            species_dead.append(row)
+    return species_dead, shared_dead
+
+
+QUIRK_TICS = {
+    'myon': ('咪呦', 'みよ', '金寶', 'ちーんぽ', 'ちんぽ'),
+}
+
+
+def quirk_errors(catalog_path=CATALOG, zh_path=ZH_CN):
+    """Flag quirked-species lines missing quirk when their text carries a verbal tic."""
+    errors = []
+    catalog = json.loads(catalog_path.read_text(encoding='utf-8'))
+    zh = json.loads(zh_path.read_text(encoding='utf-8'))
+    for entry in catalog:
+        species = entry.get('species')
+        if species not in QUIRK_TICS or entry.get('quirk'):
+            continue
+        text = zh.get(entry.get('key', ''), '')
+        hits = [tic for tic in QUIRK_TICS[species] if tic in text]
+        if hits:
+            errors.append(f"{species} line {entry.get('id', entry.get('key'))} has quirk=null with tic {hits}: {text}")
+    return errors
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--check', action='store_true', help='exit non-zero when a dead event or owner-address violation exists')
+    parser.add_argument('--strict-unreachable', action='store_true', help='also exit non-zero when any line is unreachable by all profiles')
     parser.add_argument('--catalog', type=Path, default=CATALOG, help='catalog.json path (for testing)')
     parser.add_argument('--zh', type=Path, default=ZH_CN, help='zh_cn.json path (for testing)')
     args = parser.parse_args()
@@ -175,9 +270,18 @@ def main():
     addr_errors = owner_address_errors(args.catalog, args.zh)
     for err in addr_errors:
         print(f'owner address violation: {err}')
-    if not dead and not addr_errors:
-        print('dialogue events: all reachable; owner-address rules: clean')
-    return 1 if args.check and (dead or addr_errors) else 0
+    q_errors = quirk_errors(args.catalog, args.zh)
+    for err in q_errors:
+        print(f'quirk violation: {err}')
+    species_dead, shared_dead = unreachable_lines(args.catalog)
+    if species_dead or shared_dead:
+        print(f'unreachable lines: {len(species_dead)} species, {len(shared_dead)} superseded shared */*')
+        for ident, sp, ag, qk, var, evs in species_dead[:20]:
+            print(f'  unreachable species line: {ident} ({sp}/{ag}/quirk={qk}, variant={var}, events={evs})')
+    if not dead and not addr_errors and not q_errors:
+        print('dialogue events: all reachable; owner-address rules: clean; quirk rules: clean')
+    fail = bool(dead or addr_errors or q_errors) or (args.strict_unreachable and bool(species_dead or shared_dead))
+    return 1 if args.check and fail else 0
 
 
 if __name__ == '__main__':

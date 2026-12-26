@@ -10,9 +10,12 @@ import io.github.longshou.mcyukkuri.intent.Intent;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Method;
 import io.github.longshou.mcyukkuri.intent.Step;
+import io.github.longshou.mcyukkuri.life.Participation;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.action.Face;
 import io.github.longshou.mcyukkuri.motor.action.Paddle;
+import io.github.longshou.mcyukkuri.perception.Cue;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.List;
 import java.util.UUID;
@@ -53,8 +56,10 @@ final class GuardLabour implements Intent {
         UUID id = body.family().partner();
         if (id == null || !(body.level() instanceof ServerLevel level) || !(level.getEntity(id) instanceof YukkuriEntity mother)
                 || mother == body || !mother.isAlive() || mother.distanceTo(body) > AquaticLife.FAMILY_RANGE) return null;
+        if (!Participation.snapshot(body).physicalBase(true, true, false) || body.life().hasUrgentNeedBesidesWet()) return null;
         var mine = AquaticLife.hat(body);
-        if (mine == null || !AquaticLife.afloat(mine) || !AquaticLife.aboard(body, mine)) return null;
+        if (mine == null || !AquaticLife.afloat(mine) || !AquaticLife.aboard(body, mine) || AquaticGoal.overladen(body, mine)) return null;
+        if (Senses.perceives(body, mother.getEyePosition(), null, Cue.LABOUR) == null) return null;
         return labour(mother) && mine != herHat(mother) ? mother : null;
     }
 
@@ -83,7 +88,8 @@ final class GuardLabour implements Intent {
     private List<Supplier<Step>> derive() {
         var her = herHat();
         var mine = AquaticLife.hat(mate);
-        if (her == null || mine == null || !AquaticLife.afloat(mine) || !AquaticLife.aboard(mate, mine)) return null;
+        if (her == null || mine == null || !AquaticLife.afloat(mine) || !AquaticLife.aboard(mate, mine)
+                || mate.isPanicking() || mate.life().hasUrgentNeedBesidesWet() || AquaticGoal.overladen(mate, mine)) return null;
         if (waits(her, mine)) {
             if (!arrived) {
                 arrived = true;

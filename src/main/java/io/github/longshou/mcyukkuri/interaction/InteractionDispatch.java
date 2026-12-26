@@ -345,7 +345,7 @@ public final class InteractionDispatch {
             // A body held on its back where it was laid (the roll's handover) is pinned to that ground spot, not free-standing on it.
             case ROLL, LAY_DOWN -> (target.onGround()||handover)&&operation.hasRoom()?null:"space";
             case SHOW_RUMP, LIE_COMMAND -> !personality.knowsWait()||personality.trust(player.getUUID())<BondLevels.TRUST_FAMILIAR?"command"
-                    : target.isPanicking()?"fear":!operation.hasRoom()&&action==CareAction.LIE_COMMAND?"space":null;
+                    : target.isPanicking()?"fear":life.isSleeping()||life.sedated()?OCCUPIED:!operation.hasRoom()&&action==CareAction.LIE_COMMAND?"space":null;
             case TAKE_ACCESSORY -> life.hasAccessory() || target.headwear().reassembling() || life.custody().junk() != null ? null : "accessory";
             case CUT_ACCESSORY -> life.hasAccessory()||target.headwear().reassembling()?null:"accessory";
             case CMD_COME, CMD_FOLLOW, CMD_STAY, CMD_NEST -> null;

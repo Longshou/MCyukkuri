@@ -269,7 +269,7 @@ final class HairWoundRenderer {
         final Vector3f skinPoint=new Vector3f();
         /** The display deformation of this body's wounds; allocation free per vertex, used only while the constructor runs. */
         private final WoundSurface.Deformer deformer;
-        final Vector3f[] posedTriangle={a,b,c};
+        final Vector3f[] posedTriangle={a,b,c},straight={new Vector3f(),new Vector3f(),new Vector3f()};
         private final Vector3f[] edgePlace={new Vector3f(),new Vector3f(),new Vector3f()},edgeLight={new Vector3f(),new Vector3f(),new Vector3f()};
         final float[] triangleUv=new float[6],alpha=new float[3];
         Prepared(YukkuriModel model,String asset,List<BodyWound> wounds,int signs,int hairLoss,boolean accessory,
@@ -752,9 +752,9 @@ final class HairWoundRenderer {
             var triangles=patches.get(first);if(triangles==null)return;
             var belly=model.woundBelly();
             for(var tri:triangles){
-                if(belly==null){pose(tri.a,a);pose(tri.b,b);pose(tri.c,c);var flat=new Vector3f(b).sub(a).cross(new Vector3f(c).sub(a)).normalize();surface.add(a,b,c,flat,flat,flat);continue;}
+                if(belly==null){pose(tri.a,a);pose(tri.b,b);pose(tri.c,c);var flat=new Vector3f(b).sub(a).cross(new Vector3f(c).sub(a)).normalize();surface.add(posedTriangle,new Vector3f[]{flat,flat,flat});continue;}
                 var on=onBelly(tri,belly);
-                for(int piece=0;piece<on.laid.on().length;piece++){piece(on,belly,piece);surface.add(a,b,c,smooth[0],smooth[1],smooth[2]);}
+                for(int piece=0;piece<on.laid.on().length;piece++){piece(on,belly,piece);surface.add(posedTriangle,straight,smooth);}
             }
         }
         /** Where this triangle lies on her drawn skin; it is laid there once. */
@@ -772,7 +772,7 @@ final class HairWoundRenderer {
         }
         /** One piece of it, posed into a, b and c with its light in smooth. */
         private void piece(OnBelly on,BellySkin belly,int piece){
-            belly.piece(on.laid,piece,posedTriangle,smooth);
+            belly.piece(on.laid,piece,posedTriangle,smooth,straight);
             for(int i=0;i<3;i++)posedTriangle[i].fma(share(on,piece,i,on.pressed[0],on.pressed[1],on.pressed[2]),smooth[i]);
         }
         private static float share(OnBelly on,int piece,int corner,float x,float y,float z){

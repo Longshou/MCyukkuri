@@ -817,7 +817,7 @@ _rule_interrupt = _rule_owner(3, 200) + [(200, 'scoreboard players set #si_step 
 # sings, and leaves when its penance has settled (about 340 ticks after the scold).
 for _tick in range(260, 3900, 20):
     _rule_interrupt += [
-        (_tick, f'execute if score #si_step museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} store success score #si_step museum run yukkuri scenario owner_at {_rule_pet} behind'),
+        (_tick, f'execute if score #si_step museum matches 0 if data entity {_rule_pet} YukkuriPet.Conscience{{Rule:"no_singing"}} store result score #si_step museum run yukkuri scenario owner_at {_rule_pet} behind'),
         (_tick + 1, 'execute if score #si_step museum matches 1.. run scoreboard players add #si_step museum 1'),
         (_tick + 2, f'execute if score #si_step museum matches 3 run yukkuri scenario care_click {_rule_pet} cold'),
         (_tick + 4, 'execute if score #si_step museum matches 40 run yukkuri scenario tool_operator leave')]
@@ -952,7 +952,7 @@ add('rule_yard', 'town', '禁止出院子：走到院边又回头', '不准出�
     '在互动轮盘中心的档案窗家规页勾选「不准出院子」。窝外八格是界线，看爱散步的魔理沙在边上张望，或趁主人转身时越界。', '约 1～2 分钟',
     [*shed(0, -4), yk('marisa', 0, 2, 'rule_pet', lead=True, self_control=85, boldness=80),
      *own('rule_pet'), home('rule_pet', 0, -4)], env=DAY, vantage=(0, 6, 180, 20),
-    smoke=dict(ticks=2600, commands=[*_rule_owner(5, 200), (2550, 'yukkuri scenario tool_operator leave')],
+    smoke=dict(ticks=2600, commands=[*_rule_owner(5, 20), (2550, 'yukkuri scenario tool_operator leave')],
                expect=[r'\[rules\][^\n]*tempted rule=no_leaving_yard', r'\[rules\][^\n]*(?:hold reaction|breach) rule=no_leaving_yard'], forbid=[r'\[body\][^\n]* invariant\b']))
 
 
@@ -1658,10 +1658,13 @@ def arc_boast_check(log, trace, mother):
 
 def _answer_boast():
     """Owner lets the boasting mother deliver boast_show + boast_expect (~360 ticks including speech gap), then scolds her."""
-    steps = [(1, 'scoreboard players set #ab_near museum 0'), (1, 'scoreboard players set #ab_done museum 0')]
+    # Latch arrival at 2.2 blocks first (so pre-approach ticks at spawn do not count), then keep counting up to 3.5 blocks in case her child nudges her back a half-block.
+    steps = [(1, 'scoreboard players set #ab_near museum 0'), (1, 'scoreboard players set #ab_done museum 0'),
+             (1, 'scoreboard players set #ab_met museum 0')]
     for tick in range(20, 1100, 4):
-        steps.append((tick, f'execute as {sel("pet")} at @s if entity @a[name=MuseumOperator,distance=..2.2] run scoreboard players add #ab_near museum 1'))
-        steps.append((tick + 1, f'execute if score #ab_near museum matches 100.. if score #ab_done museum matches 0 store result score #ab_done museum '
+        steps.append((tick, f'execute as {sel("pet")} at @s if entity @a[name=MuseumOperator,distance=..2.2] run scoreboard players set #ab_met museum 1'))
+        steps.append((tick + 1, f'execute if score #ab_met museum matches 1 as {sel("pet")} at @s if entity @a[name=MuseumOperator,distance=..3.5] run scoreboard players add #ab_near museum 1'))
+        steps.append((tick + 2, f'execute if score #ab_near museum matches 100.. if score #ab_done museum matches 0 store result score #ab_done museum '
                                 f'run yukkuri scenario care_click {sel("pet")} cold'))
     return steps
 
@@ -2492,7 +2495,7 @@ add('rump_dance', 'town', '展示臀部：愿意的宠物摇臀舞', '展示臀�
     late=[f'yukkuri scenario bond {sel("rule_pet")} {sel("dance_watch")}'],
     smoke=dict(ticks=700, commands=[*_DANCE_OWNER, *_DANCE_STAY,
         # The watcher does not stroll off before the first shake has been seen.
-        (14, f'yukkuri scenario hold {sel("dance_watch")} on'), (240, f'yukkuri scenario hold {sel("dance_watch")} off'),
+        (14, f'yukkuri scenario hold {sel("dance_watch")} on'), (360, f'yukkuri scenario hold {sel("dance_watch")} off'),
         (140, f'yukkuri scenario care_click {_rule_pet} show_rump'),
         (600, 'yukkuri scenario tool_operator leave')],
         expect=[rf'\[daily\][^\n]*uuid={_dance_a} [^\n]*session reserved kind=DANCE',
@@ -2744,7 +2747,7 @@ _DC_SCREEN = ((15, -4, 15, 6), (16, -4, 22, -4), (16, 6, 21, 6), (22, -3, 22, 6)
 
 def _dc_screen(material):
     return [*(box(x1, 0, z1, x2, 2, z2, material) for x1, z1, x2, z2 in _DC_SCREEN),
-            *(block(15, y, 2, f'minecraft:oak_door[facing=east,half={half}]') for y, half in ((0, 'lower'), (1, 'upper')))]
+            *(block(15, y, 3, f'minecraft:oak_door[facing=east,half={half}]') for y, half in ((0, 'lower'), (1, 'upper')))]
 
 
 def _dc_air_box(r):
@@ -2823,7 +2826,7 @@ _dc_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('dc_timi
             # After 600+ ticks out of sight in the east blind, the owner opens the door before the torn pet:
             # attached yet afraid, she tries to come, stops short, and peeks tearfully (`welcome kind=torn`).
             (1790, f'yukkuri scenario hold {sel("dc_torn")} off'),
-            (1799, _owner_to(13, 2.5)), (1800, 'yukkuri scenario shop_block_click ~15 ~ ~2 west'),
+            (1799, _owner_to(13, 3.5)), (1800, 'yukkuri scenario shop_block_click ~15 ~ ~3 west'),
             # A fourth pet, timid and with no trust in its owner from the start (so a flick is a real blow, not a soft one it would plead through), is
             # flicked: it takes the FLEE stance, runs straight into its south-facing nest doorway (-12, 0) and cowers there (`struck retreat end result=nest`).
             # The owner stands 3 blocks past the pet on the far side from its nest (-12, -1), facing it, so the flick knocks it toward the open doorway.
@@ -2993,7 +2996,7 @@ add('discipline_course', 'meadow', '管教余波：连训、弹额头、回窝�
            yaw=0, extra=_CALM),
         yk('reimu', 6, -6, 'dc_nervy', label='胆小敏感', uuid=uid('discipline_course', 'nervy'), boldness=15, attachment=50, self_control=25, intelligence=50,
            yaw=0, extra=_CALM),
-        yk('reimu', 18, 2, 'dc_torn', label='矛盾·怕却想近', uuid=uid('discipline_course', 'torn'), boldness=50, attachment=85, self_control=35, intelligence=50,
+        yk('reimu', 18, 3, 'dc_torn', label='矛盾·怕却想近', uuid=uid('discipline_course', 'torn'), boldness=50, attachment=85, self_control=35, intelligence=50,
            friendliness=60, yaw=90, extra=_CALM),
         *own('dc_timid'), *own('dc_bold'), *own('dc_clingy'), *own('dc_wary'), *own('dc_mid'), *own('dc_nervy'), *own('dc_torn'), *for_visitor(_DC_BONDS)],
     at_spawn=[home(n, nx, nz) for n, (nx, nz) in _DC_NESTS.items()],
@@ -3016,8 +3019,8 @@ _RJ_BONDS = [dread('rj_dread', 50)]   # one of them has learned to dread its own
 _rj_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign(*_RJ_NAMES), *for_operator(20, _RJ_BONDS),
             # the owner waits outside the wall for 700 ticks (a welcome needs 600 ticks of real absence), then comes in and shuts the door
             (30, _owner_to(.5, 14.5)),
-            (690, _owner_to(.5, 11.5)), (691, 'yukkuri scenario shop_block_click ~0 ~ ~9 south'),
-            (700, _owner_to(.5, 8)), (701, 'yukkuri scenario shop_block_click ~0 ~ ~9 north'),
+            (690, _owner_to(.5, 9.5)), (691, 'yukkuri scenario shop_block_click ~0 ~ ~7 south'),
+            (700, _owner_to(.5, 6)), (701, 'yukkuri scenario shop_block_click ~0 ~ ~7 north'),
             # long after the welcome: a stroke for the rubbed pet, the clingy one crowds in, then the owner scolds it
             (1000, f'yukkuri scenario owner_at {sel("rj_rubbed")} watch'),
             (1001, f'yukkuri scenario care_click {sel("rj_rubbed")} rub'),
@@ -3066,10 +3069,10 @@ add('return_jealousy', 'meadow', '主人回家：迎接、争宠推搡与道歉�
     '「黏人」的挤过来鼓腮帮子、推搡它，「稳重」的在旁边等着，「怕你」的缩在后面；你训斥了惹事的，它过一阵子主动走到被挤的那只面前道歉、贴脸和好。',
     '约 2 分钟', [
         *_call_court,
-        # A walled yard: an attached pet whose owner is out of sight walks after him, so it is shut in with its housemates.
-        box(-5, 0, -1, 5, 2, -1, 'minecraft:stone_bricks'), box(-5, 0, 9, 5, 2, 9, 'minecraft:stone_bricks'),
-        box(-5, 0, -1, -5, 2, 9, 'minecraft:stone_bricks'), box(5, 0, -1, 5, 2, 9, 'minecraft:stone_bricks'),
-        *(block(0, y, 9, f'minecraft:oak_door[facing=north,half={half}]') for y, half in ((0, 'lower'), (1, 'upper'))),
+        # A walled yard sized inside OwnerAttention.CLOSE (8b) so housemates never drift out of sight of a rub.
+        box(-3, 0, 1, 3, 2, 1, 'minecraft:stone_bricks'), box(-3, 0, 7, 3, 2, 7, 'minecraft:stone_bricks'),
+        box(-3, 0, 1, -3, 2, 7, 'minecraft:stone_bricks'), box(3, 0, 1, 3, 2, 7, 'minecraft:stone_bricks'),
+        *(block(0, y, 7, f'minecraft:oak_door[facing=north,half={half}]') for y, half in ((0, 'lower'), (1, 'upper'))),
         yk('reimu', -2, 2, 'rj_rubbed', label='普通', uuid=uid('return_jealousy', 'rubbed'), lead=True, boldness=50, attachment=55, friendliness=45, self_control=60,
            yaw=0, extra=_CALM),
         yk('reimu', 2, 2, 'rj_clingy', label='黏人', uuid=uid('return_jealousy', 'clingy'), boldness=60, attachment=95, friendliness=40, self_control=10,

@@ -328,4 +328,15 @@ class EmotionCourseTest {
         assertTrue(!NativeDialogue.choices("reimu", "adult", "", "kin_died_cold").isEmpty());
         assertTrue(!NativeDialogue.choices("reimu", "adult", "", "corpse_eater_tempt").isEmpty());
     }
+
+    @Test
+    void activeDisciplineBeatsAndTerrorBlockPetAftermathReplacement() {
+        assertFalse(Stage.NONE.blocksPetAftermath(null, false, 0));
+        assertFalse(Stage.FADING.blocksPetAftermath(Kind.GRIEF, false, 0));
+        assertFalse(Stage.PEAK.blocksPetAftermath(Kind.GRIEF, true, 0));
+        assertTrue(Stage.PEAK.blocksPetAftermath(Kind.GRIEF, false, 0));
+        assertTrue(Stage.PEAK.blocksPetAftermath(Kind.GRIEF, true, 1));
+        assertTrue(Stage.PEAK.blocksPetAftermath(Kind.TERROR, true, 0));
+        assertTrue(Stage.EASING.blocksPetAftermath(Kind.TERROR, true, 2));
+    }
 }

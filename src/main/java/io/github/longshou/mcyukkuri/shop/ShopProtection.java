@@ -1,15 +1,20 @@
 package io.github.longshou.mcyukkuri.shop;
 
+import io.github.longshou.mcyukkuri.body.InjuryModel;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.human.Custody;
+import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.interaction.InteractionDispatch;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -159,21 +164,36 @@ public final class ShopProtection {
         if (shop != null && !shop.closed()) event.setInvulnerable(true);
     }
 
-    /** Arrows, thrown things and any other harm a player causes to stock. */
+    /** Harm done from outside to shop stock or staff. An animal's own hunger, sickness and wear stay real. */
     public static void harmed(LivingIncomingDamageEvent event) {
-        if (event.getSource().getEntity() instanceof ServerPlayer player && event.getEntity() instanceof YukkuriEntity animal
-                && Custody.harmRefusal(player, animal, animal.blockPosition()) != null) {
-            event.setCanceled(true);
-            var shop = stockShop(animal);
-            if (shop != null) {
-                refuse(player, "stock");
-                ShopAccess.offend(player.serverLevel(), shop, player, "stock");
+        if (event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
+        if (event.getEntity() instanceof YukkuriEntity animal) {
+            if (event.getSource().getEntity() instanceof ServerPlayer player) {
+                if (Custody.harmRefusal(player, animal, animal.blockPosition()) != null) {
+                    event.setCanceled(true);
+                    var shop = stockShop(animal);
+                    if (shop != null) {
+                        refuse(player, "stock");
+                        ShopAccess.offend(player.serverLevel(), shop, player, "stock");
+                    }
+                }
+            } else if (!ownWear(event.getSource()) && stockShop(animal) != null) {
+                event.setCanceled(true);
             }
+        } else if (event.getEntity() instanceof HumanNpc npc && npc.level() instanceof ServerLevel level
+                && ShopRegistry.get(level).of(npc) != null
+                && !(event.getSource().getEntity() instanceof ServerPlayer)) {
+            event.setCanceled(true);
         }
+    }
+    private static boolean ownWear(DamageSource source) {
+        return source.getEntity() == null && (InjuryModel.attrition(source) || source.is(DamageTypes.GENERIC));
     }
     public static void exploded(ExplosionEvent.Detonate event) {
         if (!(event.getLevel() instanceof ServerLevel level)) return;
         event.getAffectedBlocks().removeIf(pos -> guarded(level, pos));
-        event.getAffectedEntities().removeIf(e -> e instanceof ItemFrame frame && guarded(level, frame.getPos()) || stockShop(e) != null);
+        event.getAffectedEntities().removeIf(e -> e instanceof ItemFrame frame && guarded(level, frame.getPos())
+                || stockShop(e) != null
+                || e instanceof HumanNpc npc && ShopRegistry.get(level).of(npc) != null);
     }
 }

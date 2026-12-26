@@ -441,15 +441,12 @@ public final class HumanNpc extends PathfinderMob {
     }
     @Override protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(1, new PanicGoal(this, 1.25) {
-            @Override public boolean canUse() { return !avoidingStreet() && super.canUse(); }
-            @Override public boolean canContinueToUse() { return !avoidingStreet() && super.canContinueToUse(); }
-        });
+        goalSelector.addGoal(1, new PanicGoal(this, 1.25));
         goalSelector.addGoal(1, new AvoidEntityGoal<>(this, YukkuriEntity.class, 6, .85, 1.15,
                 predator -> ((YukkuriEntity) predator).profile().dangerToYukkuri()) {
             @Override public boolean canUse() { return attendingKiosk() && super.canUse(); }
         });
-        goalSelector.addGoal(1, new CourierGoal());
+        goalSelector.addGoal(2, new CourierGoal());
         goalSelector.addGoal(2, new CollectBadgeGoal());
         goalSelector.addGoal(2, new YardClaimGoal());
         goalSelector.addGoal(2, new YardBowlGoal());
@@ -1007,6 +1004,8 @@ public final class HumanNpc extends PathfinderMob {
         if (hurt && isAlive() && !level().isClientSide && streetResident() && source.getEntity() instanceof Player) {
             routineDelay = -HumanStreet.DAY;
             street.cancel();
+            street.stopHelp();
+            street.stopCropShoo();
             ShelterCartons.dropHeldAtFeet(this, "player_hit");
             if (walk().walking()) walk().end();
             getNavigation().stop();

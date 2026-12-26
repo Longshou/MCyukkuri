@@ -440,6 +440,42 @@
         {"v": 1, "run": "fx", "seq": 2, "t": 390, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "threat", "msg": "struck stance=FLEE attacker=p1 loss=2.0 exit=true", "pos": [0, 64, 0], "at": []},
         {"v": 1, "run": "fx", "seq": 3, "t": 400, "dim": "minecraft:overworld", "win": "fx", "u": "a1", "k": "ev", "src": "server", "cat": "emotion", "msg": "course begun kind=terror strength=0.6 length=900 about=null at=null", "pos": [0, 64, 0], "at": []}
       ]
+    },
+    {
+      "id": "pregnant_kin_abandoned_true",
+      "rule": "pregnant_kin_abandoned",
+      "expect_hit": true,
+      "generator": "preg_abandoned_true"
+    },
+    {
+      "id": "pregnant_kin_abandoned_false",
+      "rule": "pregnant_kin_abandoned",
+      "expect_hit": false,
+      "generator": "preg_abandoned_false"
+    },
+    {
+      "id": "no_reaction_to_person_true",
+      "rule": "no_reaction_to_person",
+      "expect_hit": true,
+      "generator": "no_react_person_true"
+    },
+    {
+      "id": "no_reaction_to_person_false",
+      "rule": "no_reaction_to_person",
+      "expect_hit": false,
+      "generator": "no_react_person_false"
+    },
+    {
+      "id": "sleeping_through_person_true",
+      "rule": "sleeping_through_person",
+      "expect_hit": true,
+      "generator": "sleep_person_true"
+    },
+    {
+      "id": "sleeping_through_person_false",
+      "rule": "sleeping_through_person",
+      "expect_hit": false,
+      "generator": "sleep_person_false"
     }
   ]
 }

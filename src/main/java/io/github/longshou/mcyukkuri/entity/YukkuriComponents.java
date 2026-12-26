@@ -20,6 +20,7 @@ import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.life.WaterDistress;
 import io.github.longshou.mcyukkuri.perception.CompanionMemory;
 import io.github.longshou.mcyukkuri.perception.Vigilance;
+import io.github.longshou.mcyukkuri.perception.PersonAwareness;
 import io.github.longshou.mcyukkuri.perception.FixtureBelief;
 import io.github.longshou.mcyukkuri.pet.PetLife;
 import io.github.longshou.mcyukkuri.social.YukkuriSocial;
@@ -107,6 +108,7 @@ public final class YukkuriComponents {
     public static final ComponentKey<FixtureBelief> FIXTURE_BELIEF = new ComponentKey<>("fixtureBelief", FixtureBelief.class);
     public static final ComponentKey<CompanionMemory> COMPANION_MEMORY = new ComponentKey<>("companionMemory", CompanionMemory.class);
     public static final ComponentKey<Vigilance> VIGILANCE = new ComponentKey<>("vigilance", Vigilance.class);
+    public static final ComponentKey<PersonAwareness> PERSON = new ComponentKey<>("person", PersonAwareness.class);
     public static final ComponentKey<PredatorLife> PREDATOR = new ComponentKey<>("predator", PredatorLife.class);
     public static final ComponentKey<StatusLife> STATUS = new ComponentKey<>("status", StatusLife.class);
     public static final ComponentKey<SpeciesLife> SPECIES = new ComponentKey<>("species", SpeciesLife.class);
@@ -293,6 +295,9 @@ public final class YukkuriComponents {
                 .load(110, (c, ctx) -> c.load(ctx.root().getCompound("YukkuriWoundComfort")))
                 .interrupt(Interrupt.FRIGHT, InterruptPhase.MAIN, 50, (c, ctx) -> c.stop())
                 .interrupt(Interrupt.COMMAND, InterruptPhase.MAIN, 60, (c, ctx) -> c.stop())
+                .interrupt(Interrupt.BURNING, InterruptPhase.MAIN, 40, (c, ctx) -> c.stop())
+                .interrupt(Interrupt.PET_LOCK, InterruptPhase.MAIN, 52, (c, ctx) -> c.stop())
+                .interrupt(Interrupt.REMOVED, InterruptPhase.MAIN, 41, (c, ctx) -> c.stop())
                 .interrupt(Interrupt.HURT, InterruptPhase.AFTER_STATUS_HURT, 30, (c, ctx) -> c.stop())
                 .interrupt(Interrupt.DEATH, InterruptPhase.DEATH_CLEANUP, 30, (c, ctx) -> c.stop()).build(),
         ComponentSpec.ready(FIXTURE_BELIEF, FixtureBelief::new).build(),
@@ -300,6 +305,7 @@ public final class YukkuriComponents {
                 .save(151, CompanionMemory::save)
                 .load(171, (c, ctx) -> c.load(ctx.root())).build(),
         ComponentSpec.ready(VIGILANCE, Vigilance::new).build(),
+        ComponentSpec.ready(PERSON, PersonAwareness::new).build(),
         ComponentSpec.ready(PREDATOR, YukkuriEntity::predator)
                 .tick(230, EcologyRoutines::tick)
                 .interrupt(Interrupt.HURT, InterruptPhase.AFTER_ATTACK_NOTIFICATIONS, 95, (c, ctx) -> c.interrupted())
@@ -355,6 +361,9 @@ public final class YukkuriComponents {
                 .load(210, (c, ctx) -> { if (ctx.root().contains("YukkuriBody")) c.load(ctx.root().getCompound("YukkuriBody")); })
                 .interrupt(Interrupt.DEATH, InterruptPhase.DEATH_ONCE, 70, (c, ctx) -> c.died(ctx.source(), ctx.stemDepletion(), ctx.sukkiriExhaustion(), ctx.stem(), ctx.noRemains())).build(),
         ComponentSpec.ready(SANCTION, YukkuriEntity::sanction)
+                .interrupt(Interrupt.FRIGHT, InterruptPhase.MAIN, 55, (c, ctx) -> c.halt())
+                .interrupt(Interrupt.PET_LOCK, InterruptPhase.MAIN, 55, (c, ctx) -> c.halt())
+                .interrupt(Interrupt.DEATH, InterruptPhase.DEATH_ONCE, 55, (c, ctx) -> c.halt())
                 .interrupt(Interrupt.REMOVED, InterruptPhase.MAIN, 10, (c, ctx) -> c.halt()).build(),
         ComponentSpec.ready(FORAGE_TRIP, YukkuriEntity::forageTrip)
                 .save(330, ForageTrip::saveLoad)

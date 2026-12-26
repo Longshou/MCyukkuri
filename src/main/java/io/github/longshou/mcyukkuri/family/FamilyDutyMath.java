@@ -13,6 +13,32 @@ public final class FamilyDutyMath {
     static int hungerBreak(int selfControl) { return 50 - (int) Math.round(.2 * selfControl); }
     static double watchStart(int attachment) { return .5 - .003 * attachment; }
 
+    /** Ticks a newborn waits on an unattended catch hat before hopping out: a curious one soon, a timid one long. */
+    public static int unattendedExitTicks(double curious, double timid) {
+        return (int) Math.round(200 * (1 - .4 * curious + .6 * timid));
+    }
+
+    /** Pure unload ordering: newborns are lifted out first while a catcher can lift them; older young hop out first. */
+    public static boolean assistFirst(boolean prefersLift, boolean canLift) {
+        return prefersLift && canLift;
+    }
+
+    /** Only newborns keep the near follow limit when answering a parent's call; older young answer and walk to it. */
+    public static boolean answersCall(boolean prefersLift, boolean heldBack) {
+        return !prefersLift || !heldBack;
+    }
+
+    /** A parent may empty a placed catch hat only if it owns the hat or the ledger records its owner as dead. */
+    public static boolean mayEmptyHat(boolean placedHat, boolean isOwner, boolean ownerDead) {
+        return !placedHat || isOwner || ownerDead;
+    }
+
+    /** A homeless parent going on an errand beyond a newborn's reach takes it along unless another caregiver stays or the mouth hold blocks eating. */
+    public static boolean carriesOnErrand(boolean hasHome, boolean needsCarry, boolean fetchedByOther,
+                                          boolean otherParentStays, boolean beyondReach, boolean mouthBlocksMeal) {
+        return !hasHome && needsCarry && !fetchedByOther && !otherParentStays && beyondReach && !mouthBlocksMeal;
+    }
+
     public static int searchWaypoints(int attachment, int selfControl) {
         return 2 + (int) Math.round(.04 * (.6 * attachment + .4 * selfControl));
     }

@@ -577,7 +577,7 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
     /** A theft by a player: seen or heard, it is answered at once as a loss; unseen, the owner finds the place bare when it next looks. */
     private void robbedBy(Player player, Vec3 at) {
         relist();
-        if (Senses.perceives(entity, at, null, Cue.PICKUP_ITEM) == null) {
+        if (Senses.perceives(entity, at.add(0, io.github.longshou.mcyukkuri.perception.Hearing.FLOOR_CLEARANCE, 0), null, Cue.PICKUP_ITEM) == null) {
             GameplayLog.event(entity, "treasure", "taken unseen player={} at={}", player.getUUID(), GameplayLog.at(at));
             return;
         }

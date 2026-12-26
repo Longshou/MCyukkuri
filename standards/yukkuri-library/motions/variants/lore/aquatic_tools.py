@@ -834,15 +834,14 @@ def stow_gate(model, action, tracks, prop, holds, c):
     or crosses in front of her face. The game is replayed per tick for each hold the stick may come from (`holds`: name ->
     exported hold clip; ashore braid_item_hold, aboard boat_paddle at 0): her braid blends from that hold's braid over
     [0, braid_busy] and back over [braid_free, end], the stick's key from the hold's key the same share (position and the
-    shorter arc), the aquatic hat bone scales about the worn anchor (hat_vessel.json), carries the basin hat prop she is drawn wearing instead of the model's own hat, and rides the tuft end between the
-    grip and release markers (ParentCarryPresentation, BraidPose.holdHat). A crossing of the hat within the tuft's own length of
+    shorter arc), the aquatic hat bone scales about the worn anchor (hat_vessel.json), carries the basin hat prop she is drawn wearing instead of the model's own hat. A crossing of the hat within the tuft's own length of
     the tuft end is the grip itself (the tuft hooks the brim and holds the stick in the same hair) and does not count.
     Prints the counts and the stick's lowest point."""
     names = {b['name']: i for i, b in enumerate(model['bones'])}; bones = model['bones']
     tip, hat, braid, root = names['hand_right_tip'], names['hat_follow'], names['hand_right'], names['root']
     vessel = json.loads((ASSETS/'yukkuri_presentation/hat_vessel.json').read_text(encoding='utf-8'))
     spec = c['hat']; k = vessel['scale']['aquatic_marisa'] if spec['variant'] == 'aquatic' else 1.
-    anchor = np.array(vessel['anchor_worn'], float); grip = np.array(vessel['placements'][spec['variant']][spec['role']]['grip_worn'], float)
+    anchor = np.array(vessel['anchor_worn'], float)
     V = np.array(model['vertices']).reshape(-1, 8)[:, :3]; Wt = np.array(model['weights'])
     tufts = [i for p in model['parts'] if p['name'].startswith('braid_lock_tuft') for i in range(p['start'], p['start']+p['count'])]
     tuft_end = V[tufts][np.argmax(((V[tufts]-np.array(bones[braid]['pivot']))**2).sum(1))]
@@ -854,9 +853,7 @@ def stow_gate(model, action, tracks, prop, holds, c):
     # The aquatic body's own hat is hidden and the basin hat prop is drawn on the hat bone in its place (YukkuriModel.renderReplacementHat).
     worn = np.array(json.loads(WORN_HAT.read_text(encoding='utf-8'))['vertices']).reshape(-1, 8)[:, :3] if spec['variant'] == 'aquatic' else None
     face = V[pick(lambda n: n.startswith('face_'))]; face = (np.abs(face[:, 0]).max(), face[:, 1].max(), face[:, 2].min())  # no stick before it
-    under_hat = [i for i in range(len(bones)) if any(j == hat for j in _ancestry(bones, i))]
     m = c['markers']; d = c['duration']; busy, free = m.get('braid_busy'), m.get('braid_free')
-    g0, r0 = round(m['grip']*20), round(m['release']*20)
     along = np.linspace(-HOLD['top_length'], HOLD['blade_length'], 2); r = HOLD['twig_radius']
     tri = lambda P, idx: P[idx].reshape(-1, 3, 3)
     for hold_name, held in holds.items():
@@ -875,10 +872,7 @@ def stow_gate(model, action, tracks, prop, holds, c):
                       list(pose.get(i, {}).get('rotation', [0, 0, 0]))+
                       list(pose.get(i, {}).get('scale', [1, 1, 1])) for i in range(len(bones))]
             world = core_compose(bones, values=values, hat=hat, hat_scale=k, hat_anchor=anchor.tolist())
-            M = np.array([m+[[0, 0, 0, 1]] for m in world]); q = (tick-g0)/max(1, r0-g0); ride = smooth(q*4)*smooth((1-q)*4)
-            if ride > 0:
-                T = np.eye(4); T[:3, 3] = ((M[tip]@np.r_[tuft_end, 1])[:3]-(M[hat]@np.r_[grip, 1])[:3])*ride
-                for i in under_hat: M[i] = T@M[i]
+            M = np.array([m+[[0, 0, 0, 1]] for m in world])
             ck = sample(prop['keys'], t); pos = np.array(ck[:3])+(np.array(hk[:3])-np.array(ck[:3]))*share
             R = _slerp_matrix(euler(ck[3:6]), euler(hk[3:6]), share)
             A = M[tip]@np.r_[np.c_[np.eye(3), np.array(bones[tip]['pivot'], float)], [[0, 0, 0, 1]]]
@@ -899,10 +893,6 @@ def stow_gate(model, action, tracks, prop, holds, c):
               +(f'; hat ticks {hat_ticks[0]}-{hat_ticks[-1]}' if hat_ticks else ''), flush=True)
         if through_body or through_hat or before_face:
             raise ValueError(f'{model["id"]} {action}: the held stick goes through her body or hat, or across her face, from the {hold_name} hold')
-
-
-def _ancestry(bones, i):
-    while i >= 0: yield i; i = bones[i]['parent']
 
 
 def skinned_all(V, W):

@@ -11,6 +11,7 @@ import io.github.longshou.mcyukkuri.perception.CompanionMath.Landing;
 import io.github.longshou.mcyukkuri.perception.CompanionMath.Mode;
 import io.github.longshou.mcyukkuri.perception.CompanionMath.Observation;
 import io.github.longshou.mcyukkuri.social.Bonds;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -145,18 +146,17 @@ public final class CompanionMemory {
                 vacant.add(e.id());
         }
         if (entries.size() > 8) {
-            int extra = 0;
-            for (var e : entries.values()) if (e.relation() == Relation.CHILD) extra++;
-            extra -= 8;
+            var children = new ArrayList<Entry>();
+            for (var e : entries.values()) if (e.relation() == Relation.CHILD) children.add(e);
+            int extra = children.size() - 8;
             if (extra > 0) {
-                for (var it = entries.entrySet().iterator(); it.hasNext() && extra > 0; ) {
-                    var e = it.next().getValue();
-                    if (e.relation() == Relation.CHILD) {
-                        it.remove();
-                        present.remove(e.id());
-                        vacant.remove(e.id());
-                        extra--;
-                    }
+                // Evict absent children with the oldest lastTick first; keep present children over absent ones.
+                children.sort((a, b) -> CompanionMath.evictCompare(present.contains(a.id()), a.lastTick(), present.contains(b.id()), b.lastTick()));
+                for (int i = 0; i < extra; i++) {
+                    var victim = children.get(i).id();
+                    entries.remove(victim);
+                    present.remove(victim);
+                    vacant.remove(victim);
                 }
             }
         }

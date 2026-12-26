@@ -91,7 +91,7 @@ public final class YukkuriCommands {
         if (YukkuriAction.byId(id).isEmpty()) throw UNKNOWN_ACTION.create(id);
         int changed = 0;
         for (Entity entity : EntityArgument.getEntities(context, "targets")) {
-            if (entity instanceof YukkuriEntity yukkuri && yukkuri.playAction(id)) changed++;
+            if (entity instanceof YukkuriEntity yukkuri && yukkuri.playCommandAction(id)) changed++;
         }
         if (changed == 0) throw NO_YUKKURI.create();
         int count = changed;

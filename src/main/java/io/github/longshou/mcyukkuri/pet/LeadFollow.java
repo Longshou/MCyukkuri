@@ -174,9 +174,7 @@ public final class LeadFollow extends DriveGoal {
     /** What vanilla's close-range follow would already do: only while it is free to follow, never over a need, a meal, sleep, a lock or a panic.
      *  A hop's airborne ticks are still the same run. */
     private boolean unoccupied() {
-        return !animal.life().hasUrgentNeed() && !animal.pet().busy() && animal.life().mealTicks() == 0 && !animal.isCommandPlaying()
-                && !animal.operations().active() && !animal.isPanicking() && !animal.life().isSleeping()
-                && !animal.isPassenger();
+        return animal.unoccupied();
     }
 
     /** {@link #unoccupied} and standing on the ground (a bout, an answer or a turn start from the floor). */

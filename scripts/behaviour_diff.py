@@ -23,6 +23,11 @@ from collections import Counter, defaultdict
 from difflib import SequenceMatcher
 import json
 import math
+import os
+if os.name == 'nt':
+    import msvcrt
+else:
+    import fcntl
 from pathlib import Path
 import re
 import sys
@@ -298,22 +303,54 @@ def load_commit_store(commit_or_path, store=DEFAULT_STORE):
     return json.loads(sp.read_text(encoding='utf-8'))['scenes']
 
 
+def _store_lock(path):
+    from contextlib import contextmanager
+    @contextmanager
+    def _ctx():
+        lock_path = path.with_suffix('.lock')
+        with lock_path.open('a+b') as fh:
+            fh.seek(0)
+            while True:
+                try:
+                    if os.name == 'nt':
+                        msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+                    else:
+                        fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    break
+                except (PermissionError, BlockingIOError, OSError):
+                    import time
+                    time.sleep(0.05)
+            try:
+                yield
+            finally:
+                try:
+                    fh.seek(0)
+                    if os.name == 'nt':
+                        msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+                    else:
+                        fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+                except OSError:
+                    pass
+    return _ctx()
+
+
 def record_fingerprints(commit, fps, store=DEFAULT_STORE):
     """Append fingerprint runs for `commit` into `<store>/<commit>.json` (deduping identical seed+scene+duration)."""
     store = Path(store)
     store.mkdir(parents=True, exist_ok=True)
     path = _store_path(store, commit)
-    doc = json.loads(path.read_text(encoding='utf-8')) if path.is_file() else dict(schema=1, commit=commit, scenes={})
-    for fp in fps:
-        sid = fp['scene']
-        runs = doc['scenes'].setdefault(sid, [])
-        key = (fp.get('seed'), fp.get('duration_ticks'), fp.get('win_start'))
-        if any((r.get('seed'), r.get('duration_ticks'), r.get('win_start')) == key for r in runs):
-            continue
-        runs.append(fp)
-    tmp = path.with_suffix('.tmp')
-    tmp.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    tmp.replace(path)
+    with _store_lock(path):
+        doc = json.loads(path.read_text(encoding='utf-8')) if path.is_file() else dict(schema=1, commit=commit, scenes={})
+        for fp in fps:
+            sid = fp['scene']
+            runs = doc['scenes'].setdefault(sid, [])
+            key = (fp.get('seed'), fp.get('duration_ticks'), fp.get('win_start'))
+            if any((r.get('seed'), r.get('duration_ticks'), r.get('win_start')) == key for r in runs):
+                continue
+            runs.append(fp)
+        tmp = path.with_name(f'{path.name}.{os.getpid()}.tmp')
+        tmp.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        tmp.replace(path)
     return path
 
 

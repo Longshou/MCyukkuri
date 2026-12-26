@@ -516,13 +516,11 @@ public final class Conscience {
             GameplayLog.event(peer, "rules", "bystander learned event={} rule={} target={} via={} ob={} -> {} fear={} -> {} caution={}",
                     eventName, rule == null ? "-" : rule.key(), pet.getUUID(), witness.via(),
                     obBefore, peer.pet().obedience(), fearBefore, peer.life().personality().fear(owner.getUUID()), gain.cautionTicks());
-            if (!peer.isPassenger()) {
-                int wait = delay;
-                delay += 10;
-                PetScenes.later(peer, wait, () -> {
-                    if (peer.isAlive() && owner.isAlive()) peer.pet().conscience().bystanderReact(owner, pet, rule, eventName, punished, blow);
-                });
-            }
+            int wait = delay;
+            delay += 10;
+            PetScenes.later(peer, wait, () -> {
+                if (peer.isAlive() && owner.isAlive()) peer.pet().conscience().bystanderReact(owner, pet, rule, eventName, punished, blow);
+            });
         }
     }
 
@@ -664,7 +662,7 @@ public final class Conscience {
         pet.setSilencedOwner(walled ? owner.getId() : -1);
         if (seen) {
             if (Senses.seesInCone(pet, owner)) caught("sight");
-            else if (stepping && Senses.hears(pet, owner.position(), null, Cue.OWNER_STEP, stepHearingScale(guilt))) caught("heard_steps");
+            else if (stepping && Senses.hears(pet, Senses.soundPoint(owner), null, Cue.OWNER_STEP, stepHearingScale(guilt))) caught("heard_steps");
             else noted(OwnerEvidence.SAW_SECRET_ACT, owner);
         } else if (cue != null && Senses.perceives(owner, pet, cue) != null) {
             noted(OwnerEvidence.HEARD_ACT, owner);
@@ -832,9 +830,13 @@ public final class Conscience {
             pet.getLookControl().setLookAt(owner, 30, 30);
             shown = pet.showReaction(YukkuriAction.TREMBLE, "afraid", "", 50, FaceRules.Tier.ofTicks(50));
         }
-        if (shown) pet.speakCueThen(line, null, () -> {
-            if (owner.isAlive() && Senses.perceives(owner, pet, Cue.GUILTY_MUTTER) != null) noted(OwnerEvidence.HEARD_MUTTER, owner);
-        });
+        if (shown) {
+            if (pet.subspecies().congenital() == io.github.longshou.mcyukkuri.subspecies.SubspeciesLife.Congenital.NORMAL)
+                pet.speakCueThen(line, null, () -> {
+                    if (owner.isAlive() && Senses.perceives(owner, pet, Cue.GUILTY_MUTTER) != null) noted(OwnerEvidence.HEARD_MUTTER, owner);
+                });
+            else pet.speakCue(line, null);
+        }
     }
 
     public Component memory(Player reader) {

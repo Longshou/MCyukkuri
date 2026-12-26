@@ -11,6 +11,7 @@ import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.intent.DriveGoal;
 import io.github.longshou.mcyukkuri.intent.ExecutorGate;
 import io.github.longshou.mcyukkuri.intent.Tier;
+import io.github.longshou.mcyukkuri.life.Participation;
 import io.github.longshou.mcyukkuri.life.SpeciesLife;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.mind.Ousting;
@@ -200,16 +201,14 @@ public final class DrivenOut extends DriveGoal implements MotorOwner {
     }
 
     private boolean available() {
-        return entity.isAlive() && !entity.isNoAi() && !entity.body().dying() && !entity.isPassenger() && !entity.isInWaterOrBubble()
-                && !entity.species().catchingBreath()
-                && entity.onGround() && !entity.isPanicking() && !entity.isOnFire() && !entity.isCommandPlaying()
-                && !entity.operations().active() && !entity.life().isSleeping() && !entity.life().hasUrgentNeed();
+        return Participation.snapshot(entity).physicalBase(false, false, false)
+                && !entity.isNoAi() && !entity.species().catchingBreath()
+                && entity.onGround() && !entity.life().hasUrgentNeed();
     }
 
     private boolean watchAvailable() {
-        return entity.isAlive() && !entity.isNoAi() && !entity.body().dying() && !entity.isInWaterOrBubble()
-                && !entity.isPanicking() && !entity.isOnFire() && !entity.isCommandPlaying()
-                && !entity.operations().active() && !entity.life().isSleeping() && !entity.life().hasUrgentNeed();
+        return Participation.snapshot(entity).physicalBase(true, false, false)
+                && !entity.isNoAi() && !entity.life().hasUrgentNeed();
     }
 
     /** Why the order can no longer be carried out, or null. */

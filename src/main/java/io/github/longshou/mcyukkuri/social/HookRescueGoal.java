@@ -72,7 +72,8 @@ public final class HookRescueGoal extends DriveGoal {
     private Desire offer(Hooked hooked) {
         var kin=hooked.kin();
         var wound=hooked.wound();
-        return Desire.offer("danger","hook_rescue",kin.getUUID(),80,helper.distanceTo(kin),Tier.URGENT,
+        // Freeing a kin physically pinned on a hook outranks shouting at or pleading with the bystander (kin:witness / kin:protect at 85).
+        return Desire.offer("danger","hook_rescue",kin.getUUID(),90,helper.distanceTo(kin),Tier.URGENT,
                 ()->List.of(kin.getUUID(),wound),()->"hook rescue kin="+kin.getUUID());
     }
 

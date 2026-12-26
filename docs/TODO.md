@@ -45,6 +45,7 @@
 ### 社会与争抢
 
 - 争抢分级（FM-30 `bed_contest_even`、PK-24 `toy_contest`、PK-20 `doll_snatch`）：已接入待试玩。12-16 `food_contest`、`doll_contest` 录像通过（同一套噗咕顺序），其余三场随之待试玩。修法（wp-contest-r5）：噗咕比拼合成一条顺序（窝、食物、游具、布偶、劫粮共用）：每只先转向、再面朝对方只退一步拉开间距，到位即站定（修 `Motor.step` 保持朝向时移动控制仍把身体转向后退点、到位后余速来回挪）；双方同档同时鼓起→赢家在同一口气上鼓大→败方按意愿撑 1～2 秒后露怯（泄腮、`braced_glare` 冒汗、后挪半步）→受惊一弹、缩起让步；共享姿势过渡补上整体缩放与同片段换大小的渐变（`ClipBlend`、`PoseBridge`），噗咕片段慢放、不再逐轮重启；删去不安累积、回嘴、喘气让步与精力崩溃分支。
+- 相扑推搡（FM-30 `bed_contest_even`、SC-09 `marisa_sumo`、SC-10 `sumo_edge`）：已接入待试玩。用户 12-26「可以把摔跤时的推搡做得更夸张一点，比如最后败退时被推搡得踉跄几下，或者被推搡得远一些」「愤怒脸在很多地方都太通用了」。规则见[顶推与踉跄](features/care-and-life.md#顶推与踉跄)；新表情（`wp-faces-1226`）用户选定后再换上使劲、站不稳、傻眼、输得服气、得意忘形几张。
 
 - 街道等待与牵绳（TN-08 `lead_walk`、TN-71 `street_dead_end`）：已接入待试玩（待配音；`street_dead_end` 已于 12-11 通过）。11-29 `53a546f55`：「栓绳攻击胆大灵梦 为什么也是原地发抖不逃跑」「“没有退路”判定是油库里自己去判定的，不是预知后才决定自己动作。油库里的智商使得它们被拴住也尝试逃跑的操作很合理」；11-28 `54c7e3aac`：「TN74 台词不对 对方是挡道的  另外抱怨说了不能只是一句哼」「TN08 演出和台词依然不足。 gemini调整演出和台词」。12-08：「胆大又不稳重的流浪灵梦为什么是霸凌表情。并且表情切换突兀。那个霸凌脸规定以后只给灵胖用。这个动作我记得用在了霸凌无头饰个体和这里，要换掉。情绪表现也要修复」。修法（daca6d16a、2bf401f33）：按起因降档、呼唤打断歌舞；`StruckResponse` 先逃被拽住记 400 tick，胆大恐惧 57 起硬撑（f210e9479）。
 
@@ -75,6 +76,8 @@
 
 - 训斥吵醒睡着宠物（TN-99）：复测失败（随 F18）。已补醒后迷糊放慢（`CommandMath.wakeGroggy`，胆大／浅睡者直接清醒，疲劳深睡／胆小／幼体清神后才落下训斥）。修法（2e7f77846）：经感知听 `Cue.OWNER_SCOLD` 按数值醒来挨训。
 
+- 睡梦惊扰、受击迷糊与重新入睡（FM34 `nest_overflow`）：已接入待试玩（`wp-sleep-wake-1226`：统一唤醒入口 `wakeUnified`＋`life/SleepWakeMath`；靠近按深度／胆量／习惯化／戒备分继续睡／轻颤／半醒／惊跳；挨第一下先迷糊张望踉跄 `StruckStance.DAZED` 再转常规反应，重击或第二下缩短迷糊；`Cue.BLOW` 改响亮且 `ThreatReaction.heard` 叫醒睡着亲友；`HomeTerritoryGoal` 对人类走 `Senses.sees` 且不再抢断睡者或迷糊者；`NeedDesire.rest` 权衡激动度与已知危险，不再因 `rest_time` 立刻睡回；二轮补齐审计 A-7/8/9/10/23（雷声按深度距离惊醒、雷暴抑制入睡、安眠喷雾到期 `drug_ended`、统一 `inSleepTask()` 覆盖伸懒腰醒段、落水／抱出帽／长椅遇人不再说早安计 `rested`）并收口 `Sneeze` 重复睡眠判断；`StruckResponse.startFlight` 已接入 `ParentCarry.startFlight`，`wp-seams-a-1226` 补齐近身挨打时若嘴／辫够得着幼体先带上再逃，只跳过远处的寻抱）。
+
 - 隔空喊话（TN-91～94）：复测失败（随 F18）。修法：`PetCommands`/`PetCommandGoal` 16 格与全院盘经感知执行（需手测）。
 
 - 家规盘问（TN-85 `rule_question_lie`、TN-83 `rule_ask_innocent`、HS-18 `rule_behind_sneak`）：已接入待试玩（wp-pet-rules-1222：非捕食种低素质才噗咕 `question_deny_puff`、全规则支持天真自辩 `rule_boast*`、`HEARD_MUTTER` 仅在说出后记录、潜行绕后不被察觉，待试玩验收）。修法（c39f5953e、057b1260b）：`Conscience`/`Interrogation` 按感知与证据分认错/嘴硬/撒谎。
@@ -95,11 +98,15 @@
 
 - 含食存粮（P2a，PD-04 `cargo`）：已接入待试玩。嘴里食物存腮（`mouth_full`）说话改闷声，遇险/挨打/悲痛/警告前先吐出；出航咬住前张嘴、咬住后含满脸。12-08：「动作是对的表情是错的」「含得满发出含糊不清的语气词」「船上含食要记得低头有动作」。修法（4f1d62539）：咬住前张嘴、咬住后换 `mouth_full`。只有含满（两份起）才闷声，叼一份食物或物品照常说话；遇险先把嘴里的东西放到干地再喊（M5）。12-24：「给两只油库里都说不需要 这个台词太僵硬 而且人类给的应该根据实际情况有不同台词」。修法（`wp-acting-1224`）：不接食物的回答归 `FoodAnswer`，按嘴里有东西、饱、戒备、骄傲、让给孩子等分开台词与动作 → 待验收。
 
+- 有人靠近、挨打与亲属出头（FM-37 `kin_stand`、PD-50 `kin_stand_afloat`，另看 `pile_guard`、`birth_family_ring`）：已接入待试玩。原来怕人、还手、求饶和家人的反应各说各话：好好的突然喊「人类好可怕」，人还站在面前就问「走掉了吧」，还手时满脸惊恐，重伤也从不求饶，伴侣挨打全家只会跑且不回来。修法（`wp-human-event-1226`）：[有人靠近是一件事](features/identity.md#person-near)、感受跟着选定的反应走、[亲属替挨打的出头](features/behavior-and-mind.md#kin-stand)并在人走后回来。完成标准：走近、停住、走开、动手时各只反应不同且前后连贯；还手的是怒脸，伤重时有的求饶有的撑到底；家人有的出头有的逃，逃走的在人离开后回来照顾。遗留：新台词（`kin_stand`、`kin_beg`、`kin_beside`）暂无语音，待台词包。
+
 - 粮堆归属与护堆（P3，MD-38 `pile_guard`）：已接入待试玩。窝内偷粮由 `PileTheft` 按目击驱赶或含泪发抖；野外粮堆走 `HomeTerritoryGoal`；看守按数值驱赶或让步再逃。12-08：「先分食 不饿就新建粮堆。粮堆可以拆分。粮堆有基本的归属，油库里会守护自己的粮堆，跟守卫自己的领地一样，走通用逻辑」。修法（a67538f85）：`HomeTerritoryGoal` 补粮堆冒犯 → 通过。12-24：「相关台词 反应顺畅度都有很大提升空间」「胆小的一靠近就躲开 感觉缺少适合场景的反应和台词」。修法（`wp-acting-1224`）：窝外粮堆改由 `PileStand` 一段段演（一愣、转身、喝止或求情、逼近或后让、数落或难过、回去看粮），人与同类台词分开 → 待验收。
 
 - 叫醒（`yield_wake_gentle`、`yield_wake_rough`、`yield_lock_lane`）：已接入待试玩（`yield_wake_gentle`／`yield_wake_rough` 由 9b6eac6f3 接入；`yield_wake_rough` 12-11 通过，温柔档待看）。12-08：「生气甩发后，低落表情仅维持一瞬，不合理。这里增加一个可选的叫醒动作吧，根据数值温柔或者粗暴」「被叫醒也有衔接演出」。
 
 - 情绪管理（CL-06，FM-32 `birth_family_ring`、FM-33 `birth_family_ring_near`）：已接入待试玩（数值通过；用户在游戏里看 `birth_family_ring`，场景长不录像；12-17 `cross_showcase`、`meal_mood_showcase` 通过）。12-17 `demo-birth_family_ring`：「本身场景没问题 就是这个表情我觉得可以细化 加入期待 焦急等待 担心等情绪 你让 neon 做下」；同日：「可以 swarm neon 做更多表情？ 丰富下组件库可选项 再让 gemini 自己审查归入 在这之前可以先放待我查看让我判断下 每个表情给我看的时候给个预期场景」。修法（wp-face-filing）：十张通过的脸入库，分娩围圈里等宝宝时亲属按自己的数值与亲疏显出期待闪亮眼 `sparkle`、焦急等待 `anxious_wait` 或担心 `concerned`，新生儿落地后好奇的打量 `curious`；`lead_relief` 用松一口气 `relieved`、`wait_impatient` 用等得不耐烦 `impatient`、探险队长归来按个体用自豪地笑 `proud_beam`、稳重成体吃饱用淡淡的满足 `quiet_content`、家人目送用担心／不舍地微笑 `fond_look`、拒绝照料用不乐意 `annoyed`、被骂醒用起床气 `grumpy_wake`。修法（wp-emotion-meal，3a81f5d822）：每个个体存好受与激动程度（`MindMood`），演出开始前按上一张脸与心情选导出的引入变体，低落时吃到好吃的按心情降级为小笑或含泪小笑 → 两段放映通过。12-24：「怀孕油库里的模型太丑」；12-25：「跟个胖子似的 没有可爱的感觉」，选定「丙 抱着肚子」。修法（`wp-pregnant-game-1225`）：孕体换成手工造型，辫子与鬓发护着肚子，分娩时孩子贴地滑出、肚子随呼气慢慢收 → 孕体 12-25 通过，分娩两处修改待看。
+
+- 产道在肚脐（FM-01 `birth_land_caught`、FM-32 `birth_family_ring`）：已接入待试玩。12-26：「我发现怀孕的油库里，皮肤前面、嘴巴下方有一块像素点。我觉得产道放到那里就行了，不需要放到很下面，反而比较难演绎场景」。完成标准：孩子从肚脐处向前向下出来，不遮嘴、不向上飞，落进帽里或垫上；肚子上只有一个印。
 
 - 走散寻亲（绕墙重逢 `family_search`、隔玻璃 `family_search_glass`）：已接入待试玩。12-16 录像 `demo-family_search`：「根本没有与玻璃的交互。除此之外 这个咬草后嘴里的模型是什么 怎么看起来这么奇怪」；`family_search_pane` 12-16 通过。亲油按自己的目击与记忆决定寻找（有目击宽限，幼体在别家照看下不算走失）。修法（`wp-art-tail-1223`）：玻璃一段拆成独立场景，子油每次应答后把脸贴上玻璃，亲油看见就从自己这边贴上来，平时含泪蹲望（`GlassVigil`、`ChildCall`）；咬下的草、叶、麦改成夹在两唇之间的几根（`mouthfuls.py`）→ 三场冒烟通过，待看 `art-tail-glass`、`art-tail-mouth-grass`。12-24 `demo-family_search_glass`：「贴玻璃这个动作的情绪也不固定笑脸吧 这个动作可以用><这种眼？ 再换个悲伤适用的嘴」。修法（`wp-press-nuzzle-1224`）：脸压住玻璃的一拍按心情取脸，想亲人和想吃够不着的用 >< 眼，高兴仍是原来的笑 → `press-glass-faces` 两张脸通过，待试玩。12-24（`family_search`）：「这个寻找的过程没有台词吗？而且表情有点僵硬 也没有一些焦急的变化」「碰到了之后也没有演出和台词 就是孩子还发了让路的语音」。修法（`wp-acting-1224`）：呼唤与表情按 `SearchWorry` 三段加急，望见后互相跑去、相拥、责备或安慰、一起回家；朝彼此走的亲属不再互相让路 → 待验收。
 
@@ -111,11 +118,13 @@
 
 - 流浪匪帮歇脚与路上吃东西（`bandit_night`、`bandit_roam`、`bandit_melon`）：已接入待试玩。修法（wp-marisa-party2-1223）：棚口被占时改落同棚空位，走不到空位的就地歇；走进棚的时限按路程算；结队赶路时看见比赶路更要紧的吃的就停下来吃；被雨打断的旧时限不再沿用 → 三场冒烟各 3/3，不再是可选。被打断搬运（`den_raid_struck`）与读档（`den_raid_reload`）已布景并通过。
 
-- 魔理沙帽檐让开同伴（挨近时穿同伴的蝴蝶结；`marisa_explore`、`bandit_roam`、`grip_kin`）：已接入待试玩。修法（`wp-brim-peers-1223`）：挨近同伴时整顶帽子让开，规则见[功能说明](features/species-and-body.md)（`BrimTip`）→ 待看 `art-brim-peers`；其中两只魔理沙贴蹭（第 2 段）12-24 不通过：「帽子没问题 但是身体穿模了啊」；改成转身贴脸蹭，两只互不挤压（`wp-nuzzle-calm-1224`）→ 待看 `nuzzle-calm`。
+- 魔理沙戴回帽子时辫子塌缩（FM-01 `birth_land_caught`）：已接入待试玩。用户 12-26：「戴上帽子的动作 伸辫子的一瞬间辫子建模坍塌了」。游戏画面逐刻复现到两处：辫子一刻之间从垂着变成檐边一小团（片段首帧就已搭在帽檐上）；帽子戴好的那一刻整段又闪回首帧。现在辫子从垂着伸出去、平贴帽檐、发梢绕檐边勾起，播完停住；水生魔理沙的取戴帽同样改过，做法见[辫子制作](../standards/yukkuri-library/BRAID.md)第 4 节 → 待看 `hat-braid-keep`。
+
+- 魔理沙帽檐只在贴脸蹭与抱着时让开（`marisa_sumo`、`marisa_explore`）：已接入待试玩。原先挨近任何同伴帽子都会被顶起来，相扑里看得见、还穿模；用户 12-26：「我不需要这个功能那么泛用，反正在一些场景我希望保持固定」。现在平时帽子照动作戴着不动、允许略微穿过，规则见[功能说明](features/species-and-body.md)（`BrimTip.embrace`）。贴脸蹭的穿模另见 `nuzzle-calm`。
 
 - 抿嘴兜底（E3、T1）：已接入待试玩。惊吓逃跑中喘气时 `breathless` 把恐惧的脸画成 `pursed`（`pred_range_watch` 灵梦 t=7266、9950）；脸闸 `FaceRules` 最低档在情绪低谷后把 `closed_smile` 等压成 `pursed`（`rump_dance_boat` t=7251、7312、7390）。修法（944ba1ce3、420fbf92b）：演出层 `PresentationArbiter.breathless` 惊慌时保留 `panicFace`、有情绪过程时保留该阶段脸，平静才用 `teary_pant`（注册表 `exhausted` 标签）；`gate_upper` 最低一级改 `neutral`，低谷后的笑容落 `neutral`／`satisfied`／族最低档（`side_teary`、`hmph`、`confused_small`）；新演出行片段自成新拍，舞脸首刻即 `happy` → `pred_range_watch` 1/1（逃跑 887 刻无 `pursed`）、`rump_dance_boat` 1/1（舞 91/91 `happy`，脸闸 6 次替换均无 `pursed`）。
 
-- 护尸（BD-17 `carrion`、BD-37 `carrion_guard`）：已接入待试玩。12-07 `f5b85409e`：「BD17 这些场景触发条件太苛刻了 这里留个todo 其他生物来食用尸体的时候也有类似护尸反应」。12-24：「这个场景原来设置是非捕食种啃食吧 橙哪有胆子反抗捕食种 捕食种哪会被猎物吓跑」——对捕食种不再护尸，BD-37 改由非捕食种啃食（规则见[身体与遗体](features/species-and-body.md)）。
+- 护尸（BD-17 `carrion`、BD-37 `carrion_guard`）：已接入待试玩。12-07 `f5b85409e`：「BD17 这些场景触发条件太苛刻了 这里留个todo 其他生物来食用尸体的时候也有类似护尸反应」。12-24：「这个场景原来设置是非捕食种啃食吧 橙哪有胆子反抗捕食种 捕食种哪会被猎物吓跑」——对捕食种不再护尸，BD-37 改由非捕食种啃食（规则见[身体与遗体](features/species-and-body.md)）。12-26（`wp-carrion-1226`）：饿油在张口前按可看清的顺序闻臭被拉回（`carrion_drawn`）、张望嗅探（`carrion_look`＋`SNIFF`）、等上一句说完按性格说动念词（`corpse_eater_tempt_*`）并留出阅读停顿，护尸者按怀疑权重（距离／逗留／嗅探／张嘴／下口／好感与既往记录）先盯着、先警告（`corpse_guard_warn`）、再行动。已补（`wp-water-life-1226` 二轮）：坐在自家漂浮帽船上的成年亲属可盯着、出声警告，愿意出手时划回岸边护尸（食尸仍只在陆上；游泳与其他乘坐态仍不参与，见[身体与遗体](features/species-and-body.md)）。
 
 - 大家庭窝位溢出（FM-34 `nest_overflow`、`night_sleep`）：已接入待试玩。1.2 倍亲油与伴侣及多只幼油共用大窝时，放不下的那只曾无家游荡、误触发归家守望或驱赶。现在已有居民的大窝照样收下它的住址（日志 `overflow=true`），它在窝边睡（`NestOverflow`：优先棚下、窝沿外、避开同伴）；窝里不留位子，困了的各挑走得到的空处躺下（wp-bed-place-1224，`BedSpot`、`NestLayout`）。
 
@@ -162,6 +171,16 @@
 - 台词仲裁（`lead_walk`、`toy_contest`）：部分接入。第一片已接入（wp-speech-outcome-1223）：每只油库里同时只留一句待说的台词，每句要么说出，要么把没说成的原因告诉提出它的一方并记 `[arbiter] speech lost`（冒烟报告以 `LOST=n` 计数），对人说的话不等同伴闲聊；规则见[台词编写](DIALOGUE_WRITING.md)。第二片已接入（wp-one-line-queue-1224）：油霉驱逐、断亲、摆渡叮嘱、探险招呼、孩子喊妈妈都先做动作，台词轮到了再说，不再为等说话干站着。待试听：`lead_walk` 牵绳各拍的台词都说全，`toy_contest` 赢家宣告说出口就去拿奖品、败方等它说完再抱怨。余下：旁观家规的台词（`Conscience.tryBeat`，见 `wheel_verdict`）仍自己等空当，人多时等不到就只露表情；其余各片（表情拍排队、带着决定等待）见本机 `.local/refactor/designs/arbitration-1215.md`，挡住当前模块时再接。
 
 - 聚落与驱逐场景（`den_mold_keep`、`den_mold_exile`、`den_mold_child_exile`、`colony_mold_exile`、`colony_migrate`、`settle_pit`、`settle_pit_drive`）：已接入待试玩。修法（wp-red-settle3-1223）：油霉见闻与驱逐令改为每只病者一份记录，说到哪一步、谁来赶都不会被打断忘掉（`MoldExile`）；大窝里躺哪儿由一处决定（`BedSpot`、`NestLayout`），窝里绕着睡着的同窝和窝沿走；行军逐站走、走不通换办法，亲油先接幼体再上路（`March`）；走路的进度、绕人、让路各归一处判断（`Walk`、`RouteProgress`）。完成标准：试玩场里各场演出自然、没有成员停在半路或站在窝沿过夜。遗留：`colony_mold_exile` 偶发失败，被赶者第二次离开时因油霉变虚弱、在场景时限内走不出范围。
+
+- 12-26 夜巡遗留：未做。完成标准：下列各场两颗种子都过，或规则改定后场景同步。
+  - `carrion_guard_afloat`：未做。水上母油常巡航离开啃食声的听觉范围（6 格），没能在船上警告或为守遗体靠岸。
+  - `pocket_park_rest`：未做。`ceramic_tunnel.json` 内沿间距（0.875）窄于成体灵梦碰撞箱（0.92），需加宽内沿或放宽 `PlayMotion` 净空。
+  - `punishment`（`a3_freeze`）：部分接入。已改为确认无逃路后才僵住（先试逃、失败再僵），待冒烟确认。
+  - `hat_sever_tearful`：未做。岸上母油在“认领窝”（随即失败）与“出航”两个分数相近的愿望间来回换，出航前重复点名数次；认领窝应在真有可认的窝时才提出。
+  - `kin_stand_afloat`：部分接入。水上伴侣会靠岸回去找挨打的一方，但受击方走远时常找不到，14 次约过 3 次。
+  - `event_matrix.py`：未做。`searching_child` 出生点与棚柱重叠；“捕食种来到”应从接近到能听见时起算，现在从出现起算会误判睡过头。
+  - 云端冒烟打包：未做。`colab_pool.py` 每个任务都上传整条分支，应以 GitHub 上已有的提交为基准。
+  - `sweet_lure_box` 掉落表引用了不存在的物品，启动时报一条解析错误（加工所道具，旧有）：未做。
 
 ## 流程与工具
 

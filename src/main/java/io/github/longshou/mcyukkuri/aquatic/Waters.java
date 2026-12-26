@@ -87,10 +87,7 @@ final class Waters {
     }
 
     private static List<Object> key(Level level, Object... parts) {
-        var out = new ArrayList<Object>(parts.length + 1);
-        out.add(level.dimension());
-        out.addAll(List.of(parts));
-        return out;
+        return WatersKeys.key(level.dimension(), parts);
     }
 
     /** Loaded still water open to the sky above: a source cell with no flow (no rapids), nothing solid or wet over it. */
@@ -118,6 +115,11 @@ final class Waters {
         return calm(hat.level(), p) ? p : calm(hat.level(), p.above()) ? p.above() : null;
     }
 
+    static List<Object> bodyKey(YukkuriEntity body) {
+        var ability = BodyAbility.of(body);
+        return WatersKeys.bodyKey(body.getUUID(), body.getBbWidth(), HatScale.of(body), ability.canJump(), ability.hopReach(), ability.hopHeight());
+    }
+
     /**
      * The route from the hat's cell to {@code goal} over calm cells of the same water level only (GridPath on a one-block grid,
      * cells beside the bank cost more, another set-down hull's brim is no water at all), as surface points without the start
@@ -127,7 +129,7 @@ final class Waters {
         var level = hat.level();
         var from = cell(hat);
         if (from == null || goal == null || goal.getY() != from.getY() || !calm(level, goal)) return List.of();
-        return kept(level, key(level, "route", from, goal.immutable()), () -> plan(hat, from, goal));
+        return kept(level, WatersKeys.routeKey(level.dimension(), hat.getUUID(), hat.hullScale(), from, goal.immutable()), () -> plan(hat, from, goal));
     }
 
     private static List<Vec3> plan(PlacedHatEntity hat, BlockPos from, BlockPos goal) {
@@ -206,7 +208,7 @@ final class Waters {
 
     /** The nearest free berth the parent can approach and hop aboard from; children are loaded from the bank. */
     static Edge berth(YukkuriEntity body) {
-        return kept(body.level(), key(body.level(), "berth", body.blockPosition(), body.getBbWidth()), () -> findBerth(body));
+        return kept(body.level(), key(body.level(), "berth", body.blockPosition(), bodyKey(body)), () -> findBerth(body));
     }
 
     private static Edge findBerth(YukkuriEntity body) {
@@ -239,7 +241,7 @@ final class Waters {
     /** The nearest roomy bank edge {@code body} can walk to and hop out from over the water, nothing placed there, or null (the
      *  swim fallback of a reclaim, which needs no hop to a seat). */
     static Edge shore(YukkuriEntity body) {
-        return kept(body.level(), key(body.level(), "shore", body.blockPosition(), body.getBbWidth()), () -> findShore(body));
+        return kept(body.level(), key(body.level(), "shore", body.blockPosition(), bodyKey(body)), () -> findShore(body));
     }
 
     private static Edge findShore(YukkuriEntity body) {
@@ -255,7 +257,7 @@ final class Waters {
      *  8-block cell for 200 ticks. */
     static Edge farShore(YukkuriEntity body, Set<BlockPos> tried) {
         var at = body.blockPosition();
-        return kept(body.level(), key(body.level(), "far", at.getX() >> 3, at.getZ() >> 3, body.getBbWidth(), Set.copyOf(tried)), 200,
+        return kept(body.level(), key(body.level(), "far", at.getX() >> 3, at.getZ() >> 3, bodyKey(body), Set.copyOf(tried)), 200,
                 () -> findFarShore(body, tried));
     }
 
@@ -354,7 +356,7 @@ final class Waters {
 
     /** The bank edge nearest the hat a body ashore can walk to (to reach over to it from the bank), or null. */
     static Edge beside(PlacedHatEntity hat, YukkuriEntity body) {
-        return kept(body.level(), key(body.level(), "beside", hat.blockPosition(), body.blockPosition(), body.getBbWidth()), () -> findBeside(hat, body));
+        return kept(body.level(), key(body.level(), "beside", hat.getUUID(), hat.blockPosition(), body.blockPosition(), bodyKey(body)), () -> findBeside(hat, body));
     }
 
     private static Edge findBeside(PlacedHatEntity hat, YukkuriEntity body) {
@@ -371,7 +373,8 @@ final class Waters {
      *  landing, ComeAshore). */
     static Edge landing(PlacedHatEntity hat, YukkuriEntity owner, Set<BlockPos> tried, BlockPos toward) {
         var from = cell(hat);
-        return kept(owner.level(), key(owner.level(), "landing", from == null ? hat.blockPosition() : from, Set.copyOf(tried), toward == null ? "" : toward),
+        return kept(owner.level(), WatersKeys.landingKey(owner.level().dimension(), hat.getUUID(), hat.hullScale(), owner.getUUID(),
+                        from == null ? hat.blockPosition() : from, tried, toward),
                 () -> findLanding(hat, owner, tried, toward));
     }
 
@@ -730,6 +733,22 @@ final class Waters {
         return ring(hat, cell(hat), min, max);
     }
 
+    /** Water a few blocks off that lies farther from {@code danger} than the hull does, the farthest she can paddle to; null when there is none. */
+    static BlockPos away(PlacedHatEntity hat, Vec3 danger, int min, int max) {
+        var from = cell(hat);
+        if (from == null) return null;
+        var level = hat.level();
+        var open = new ArrayList<BlockPos>();
+        for (int r = min; r <= max; r += 2) for (int i = 0; i < 16; i++) {
+            double a = i * Math.PI / 8;
+            var p = BlockPos.containing(from.getX() + .5 + Math.cos(a) * r, from.getY(), from.getZ() + .5 + Math.sin(a) * r);
+            if (!open.contains(p) && calm(level, p) && surface(level, p).distanceTo(danger) > hat.position().distanceTo(danger) + 1) open.add(p);
+        }
+        open.sort(Comparator.comparingDouble(p -> -surface(level, p).distanceTo(danger)));
+        for (int i = 0; i < Math.min(8, open.size()); i++) if (!route(hat, open.get(i)).isEmpty()) return open.get(i);
+        return null;
+    }
+
     /** {@link #wander} on the ring round another hat's cell (the water a convoying hat keeps alongside its parent's), or null. */
     static BlockPos around(PlacedHatEntity hat, PlacedHatEntity anchor, int min, int max) {
         var from = cell(hat);
@@ -757,10 +776,34 @@ final class Waters {
     /** The loose stick nearest {@code body} within {@code range} that it can take from where it stands: lying on dry ground or, for a
      *  body on foot ({@code walk}: one it can walk to now), afloat beside a bank stand within its reach. An owner afloat looks
      *  for sticks on the water with {@link #floatingStick}. */
+    /** Open water at the level of the hull's own surface stretching {@code clear} blocks past the outer rim along {@code dir}. */
+    static boolean openBeyondRim(PlacedHatEntity hat, Vec3 dir, double clear) {
+        var at = hat.position();
+        double rim = HullBounds.RADIUS * hat.hullScale() / HullBounds.SCALE;
+        for (double reach = rim; reach <= rim + clear + 1e-6; reach += .09) {
+            double y = HullAfloat.surface(hat.level(), at.x + dir.x * reach, at.y - 2, at.z + dir.z * reach);
+            if (Double.isNaN(y) || Math.abs(y - at.y) > 1) return false;
+        }
+        return true;
+    }
+
+    /** Nearest outward direction whose open water extends {@code clear} blocks beyond the rim (from the brim, straight out; from the
+     *  hollow, least turn first). */
+    static Vec3 rimWaterDir(YukkuriEntity body, PlacedHatEntity hat, double clear) {
+        if ("brim".equals(PlayAboard.place(body, hat))) {
+            var away = body.position().subtract(hat.position()).multiply(1, 0, 1);
+            return away.lengthSqr() < 1e-8 || !openBeyondRim(hat, away.normalize(), clear) ? null : away.normalize();
+        }
+        return java.util.stream.IntStream.range(0, 16)
+                .mapToObj(k -> new Vec3(Math.cos(k * Math.PI / 8), 0, Math.sin(k * Math.PI / 8)))
+                .sorted(Comparator.comparingDouble(dir -> Math.abs(Mth.wrapDegrees((float) (Math.toDegrees(Math.atan2(dir.z, dir.x)) - 90) - body.yBodyRot))))
+                .filter(dir -> openBeyondRim(hat, dir, clear)).findFirst().orElse(null);
+    }
+
     static ItemEntity stick(YukkuriEntity body, double range, boolean walk) {
         // The answer rests on where she stands and where the sticks lie, so it is kept as long as the far-shore search is (200 ticks):
         // an afloat stick no bank stand reaches is refused once per stand she takes, not on every refresh of a cache that cannot change.
-        UUID id = kept(body.level(), key(body.level(), "stick", body.blockPosition(), range, walk), 200, () -> {
+        UUID id = kept(body.level(), key(body.level(), "stick", body.blockPosition(), bodyKey(body), range, walk), 200, () -> {
             var found = findStick(body, range, walk);
             return found == null ? null : found.getUUID();
         });
@@ -783,7 +826,7 @@ final class Waters {
             var stick = sticks.get(i);
             boolean afloat = stick.isInWater();
             var at = afloat ? SurfaceApproach.beside(body, stick, body.getBbWidth() / 2 + .2, 1.2) : SurfaceApproach.floor(body, stick.position());
-            if (at != null && (!walk || afloat || SurfaceApproach.canApproach(body, at))) return stick;
+            if (at != null && (!walk || SurfaceApproach.canApproach(body, at))) return stick;
             rejectStick(body, stick, at == null ? "no_dry_floor" : "unreachable", at, range, walk);
         }
         return null;
@@ -807,19 +850,19 @@ final class Waters {
     /** A stick afloat in calm water or lying at the edge of it within {@code range} of the hat, whose water the hat can be paddled to:
      *  what an owner with no stick (never had one, or lost it) goes for. Nearest first, or null. */
     static ItemEntity floatingStick(PlacedHatEntity hat, int range) {
-        return loose(hat, "stick", "", range, item -> item.getItem().is(Items.STICK));
+        return loose(hat, "stick", hat.getUUID(), range, item -> item.getItem().is(Items.STICK));
     }
 
     private static ItemEntity loose(PlacedHatEntity hat, String what, Object who, int range, Predicate<ItemEntity> wanted) {
         var level = hat.level();
         // the item she chose stays her target while it still exists in sight, even bobbing under the surface or drifting off its cell
-        var chosenKey = key(level, "chosen", what, who);
+        var chosenKey = WatersKeys.looseChosenKey(level.dimension(), what, hat.getUUID(), who);
         UUID chosen;
         synchronized (CACHE) { var k = CACHE.get(chosenKey); chosen = k == null ? null : (UUID) k.value(); }
         if (chosen != null && level instanceof ServerLevel server && server.getEntity(chosen) instanceof ItemEntity item && item.isAlive()
                 && !item.getItem().isEmpty() && wanted.test(item) && hat.getBoundingBox().inflate(range, 3, range).intersects(item.getBoundingBox())) return item;
         var from = cell(hat);
-        UUID id = kept(level, key(level, what, who, from == null ? hat.blockPosition() : from, range), () -> {
+        UUID id = kept(level, WatersKeys.looseKey(level.dimension(), what, hat.getUUID(), hat.hullScale(), who, from == null ? hat.blockPosition() : from, range), () -> {
             var found = findLoose(hat, range, wanted);
             return found == null ? null : found.getUUID();
         });

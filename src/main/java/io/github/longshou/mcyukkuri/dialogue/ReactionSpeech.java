@@ -14,6 +14,7 @@ public final class ReactionSpeech {
             case PLEAD -> !hurt ? "plea_spare" : trustedKeeper ? "hurt_tame_plea" : "hurt_plea";
             case ENDURE, SEAL -> hurt ? "hurt_endure" : "";
             case LEAD_AWAY -> "";
+            case DAZED -> "wake_dazed";
         };
     }
 
@@ -44,7 +45,7 @@ public final class ReactionSpeech {
         return switch (answer) {
             case CURSE -> byGuardian ? "child_curse_parent" : "driven_curse";
             case FAREWELL -> byGuardian ? "sever_farewell" : "driven_farewell";
-            case SHRUG -> byGuardian ? "sever_cold_leave" : "sulk_huff";
+            case SHRUG -> byGuardian ? "sever_cold_leave" : "fume";
         };
     }
 

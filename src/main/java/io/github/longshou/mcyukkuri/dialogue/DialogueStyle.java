@@ -91,10 +91,21 @@ public final class DialogueStyle {
      * Prepends the owner-relation variant to an existing preference chain when addressing the owner:
      * {@code OWNER_HOSTILE} unlocks {@code "hostile"} (the only path to harsh owner-address lines);
      * {@code OWNER_WARY} prefers {@code "wary"}; {@code OWNER_FOND} prefers {@code "fond"}.
-     * Non-owner or {@code null} relations leave {@code base} unchanged.
+     * When not addressing the owner, {@code pet} / {@code pet_*} tags are stripped so owner-address lines never leak to peers or strangers.
      */
     public static List<String> forRelation(List<String> base, SpeechAddress.HumanRelation relation) {
-        if (relation == null || !relation.owner()) return base;
+        if (relation == null || !relation.owner()) {
+            boolean hasPet = false;
+            for (String style : base) {
+                if ("pet".equals(style) || style.startsWith("pet_")) { hasPet = true; break; }
+            }
+            if (!hasPet) return base;
+            List<String> out = new ArrayList<>(base.size());
+            for (String style : base) {
+                if (!"pet".equals(style) && !style.startsWith("pet_")) out.add(style);
+            }
+            return List.copyOf(out);
+        }
         String tag = switch (relation) {
             case OWNER_HOSTILE -> "hostile";
             case OWNER_WARY -> "wary";

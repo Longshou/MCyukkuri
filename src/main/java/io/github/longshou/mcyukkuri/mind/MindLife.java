@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.mind;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
+import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 import io.github.longshou.mcyukkuri.settlement.BanditLook;
 import net.minecraft.world.level.biome.Biome;
 
@@ -243,7 +244,9 @@ public final class MindLife {
             default -> null;
         };
     }
-    public void felt(EmotionEvent event, ExcitedLeak.Stimulus spike) { felt(event, false, spike, 100); }
+    public void felt(EmotionEvent event, ExcitedLeak.Stimulus spike) { felt(event, spike, null); }
+    /** {@code about}: whom the feeling is about, or null. */
+    public void felt(EmotionEvent event, ExcitedLeak.Stimulus spike, UUID about) { felt(event, false, spike, 100, false, about); }
     /** A cause with a known actor: a reliever's comfort raises its hope, and a blow or word from the last reliever is felt up to double. */
     public void feltBy(EmotionEvent event, UUID actor) { felt(event, false, spike(event), 100, false, actor); }
     public void feltBelow(EmotionEvent event, float ceiling) { felt(event, false, null, ceiling); }
@@ -260,19 +263,49 @@ public final class MindLife {
         var p = entity.life().personality();
         return GriefMath.deathMag(p.attachment(), p.selfControl(), p.boldness(), Bonds.closeness(entity, lost, lostPartner));
     }
-    /** A real wound on the body, graded by health {@code loss}. One still fighting on answers it with anger instead of taking fright (YukkuriEntity#fightsOn). */
+    /**
+     * A real wound on the body, graded by health {@code loss}. One still fighting on answers it with anger instead of taking fright
+     * (YukkuriEntity#fightsOn). A person's blow is felt as the pain alone: whether anger or fright follows is decided with the stance
+     * ({@code status/StruckResponse}), so the face cannot say something else than the body does.
+     */
     public void wounded(boolean fightingOn, Entity attacker, float loss) {
         UUID actor = attacker == null ? null : attacker.getUUID();
         String eventId = EmotionEvent.woundEventId(PunishmentReaction.isHuman(attacker), actor, entity.level().getGameTime());
-        felt(EmotionEvent.WOUND_DISTRESS, EmotionEvent.woundMagnitude(loss), eventId, false, null, 100, fightingOn, actor);
+        if (PunishmentReaction.isHuman(attacker)) shockOnly(EmotionEvent.WOUND_DISTRESS, EmotionEvent.woundMagnitude(loss), eventId, actor);
+        else felt(EmotionEvent.WOUND_DISTRESS, EmotionEvent.woundMagnitude(loss), eventId, false, null, 100, fightingOn, actor);
+    }
+    /** The shock and the reflex of an event without the course it would set off. */
+    public void shockOnly(EmotionEvent event, float mag, String eventId, UUID actor) {
+        if (entity.level().isClientSide) return;
+        triggerSpike(event, spike(event), actor, entity.level().getGameTime());
+        impulse(event.channel, mag, actor, event.byActor(), event.bucket, eventId, event.tau(), 100, false);
     }
     /** A stranger's scuffle gives a passing startle. Keep the shock and the scare reflex without starting or replacing a course.
      * The sight of the wound and of the blow can report the same hit. Credit its stronger report once. */
     public void witnessedScuffle(EmotionEvent event, UUID attacker) {
         long now = entity.level().getGameTime();
         triggerSpike(event, spike(event), null, now);
-        String eventId = "witness:" + EmotionEvent.woundEventId(false, attacker, now);
+        String eventId = EmotionEvent.witnessEventId(attacker, now);
         impulse(event.channel, event.delta, null, event.bucket, eventId, event.tau(), 100);
+    }
+    /**
+     * Witnessed harm to {@code victim} by {@code attacker}, scaled by injury {@code loss} and bond closeness, and deduped with
+     * {@link #witnessedScuffle} by shared same-tick event id (#24). Returns false when the victim is a hostile predator unrelated to the witness.
+     */
+    public boolean feltWitnessed(EmotionEvent event, YukkuriEntity victim, Entity attacker, float loss, float ceiling) {
+        if (entity.level().isClientSide) return false;
+        float closeness = victim == null ? 0f : Bonds.closeness(entity, victim.getUUID(), null);
+        if (victim != null && victim.profile().dangerToYukkuri() && closeness < .15f) return false;
+        float scale = EmotionEvent.witnessScale(loss, closeness);
+        UUID actor = attacker == null ? null : attacker.getUUID();
+        long now = entity.level().getGameTime();
+        triggerSpike(event, spike(event), actor, now);
+        if (event.course != null && !entity.life().isSleeping()) feeling.begin(event, actor, scale);
+        if (!event.marker()) {
+            String eventId = EmotionEvent.witnessEventId(actor, now);
+            impulse(event.channel, event.delta * scale, actor, event.byActor(), event.bucket, eventId, event.tau(), ceiling, false);
+        }
+        return true;
     }
     /** The last shock in either of the two channels used by an onlooker. */
     public long sinceWitnessShock() {
@@ -506,8 +539,8 @@ public final class MindLife {
         if (unease >= DISTRESS && "neutral".equals(fallback)) return tearyFace();
         return fallback;
     }
-    /** The tearful resting face: on the edge of breaking it is the glazed one (its two frames alternate in the client). */
-    private String tearyFace() { return edge() ? "glazed_teary" : "teary"; }
+    /** The tearful resting face: eyes stay closed while asleep; awake on the edge of breaking it is the glazed one. */
+    private String tearyFace() { return entity.life().isSleeping() ? StateOverrides.face("sleep.teary") : edge() ? "glazed_teary" : "teary"; }
     /** The quiet face of a course in its last stage: the arbiter shows it only where the row or clip declares no face of its own. */
     public String fadingFace() { return feeling.fading() ? feeling.face() : null; }
     public boolean active() { return nonYukkuri() && entity.isAlive(); }

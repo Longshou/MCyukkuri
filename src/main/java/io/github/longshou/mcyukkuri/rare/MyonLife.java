@@ -10,7 +10,7 @@ import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
-import io.github.longshou.mcyukkuri.mind.EmotionEvent;
+import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.life.CombatCourage;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.perception.Senses;
@@ -106,6 +106,7 @@ public final class MyonLife {
         quirk = value; initialized = true; return true;
     }
     public boolean fighting() { return foe != null && foeTicks > 0; }
+    public UUID foe() { return fighting() ? foe : null; }
 
     private void initialize() {
         if (initialized) return;
@@ -186,7 +187,7 @@ public final class MyonLife {
     /** A predator or attacker frightens the group: a healthy Myon confronts it instead, and stands its ground before one that is no threat now. */
     public boolean confront(YukkuriEntity threat) {
         if (threat == null || !brave()) return false;
-        if (comesOn(threat)) engage(threat);
+        if (comesOn(threat) && !engage(threat)) return false;
         return true;
     }
     /** What it fights for is the threat gone, not the other's death: one that gives up, or a predator after nobody, it neither strikes nor runs after. */
@@ -198,16 +199,17 @@ public final class MyonLife {
         return myon() && CombatCourage.willing(entity) && !entity.isOnFire() && !entity.isInWaterOrBubble()
                 && entity.family().stage() != FamilyLife.Stage.BABY && !entity.body().dying();
     }
-    private void engage(LivingEntity attacker) {
+    private boolean engage(LivingEntity attacker) {
         boolean fresh = foe == null || drivenOff || !foe.equals(attacker.getUUID());
+        if (fresh && !entity.mind().feeling().fightBack(attacker.getUUID(), EmotionCourse.FIRM_FRIGHT)) return false;
         foe = attacker.getUUID(); foeTicks = FOE_MEMORY; drivenOff = false;
-        if(fresh)GameplayLog.event(entity,"myon","foe selected #{} uuid={}; armed={} health={}/{} memory={}",
-                attacker.getId(),attacker.getUUID(),kanroken,entity.getHealth(),entity.getMaxHealth(),foeTicks);
         if (fresh) {
-            if (!kanroken) entity.mind().felt(EmotionEvent.FRIGHTENED);
+            GameplayLog.event(entity,"myon","foe selected #{} uuid={}; armed={} health={}/{} memory={}",
+                    attacker.getId(),attacker.getUUID(),kanroken,entity.getHealth(),entity.getMaxHealth(),foeTicks);
             if (kanroken) Performances.play(entity, "anger.myon_draw", Facts.of("kanroken_draw"));
-            else Performances.play(entity, "fear.myon_draw", Facts.of("afraid"));
+            else Performances.play(entity, "anger.puff_answer", Facts.of("puff"));
         }
+        return true;
     }
     /** The predator it has had its eye on, however long, goes for somebody near: it takes up the fight at that moment. */
     private void takeUp() {

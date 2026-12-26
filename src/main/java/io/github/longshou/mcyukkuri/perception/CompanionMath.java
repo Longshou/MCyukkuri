@@ -69,4 +69,10 @@ public final class CompanionMath {
         double attachmentShift = 0.75 + 0.50 * Sight.ramp(attachment, 20, 80);
         return Math.round(base * attachmentShift * 1.25);
     }
+
+    /** Eviction order for over-cap child memories: absent entries before present ones, oldest {@code lastTick} first. */
+    public static int evictCompare(boolean aPresent, long aTick, boolean bPresent, long bTick) {
+        int byPresence = Boolean.compare(aPresent, bPresent);
+        return byPresence != 0 ? byPresence : Long.compare(aTick, bTick);
+    }
 }

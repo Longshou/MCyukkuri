@@ -190,7 +190,8 @@ public final class LeaderSuccession {
                 && member.settlement().group() == group && level.getEntity(member.getUUID()) == member
                 && known != null && known.status == FamilyData.Status.ALIVE
                 && !member.profile().houseBody() && !member.profile().dangerToYukkuri()
-                && member.isAlive() && !member.isRemoved() && !member.inert() && member.family().adult() && member.life().hasAccessory();
+                && member.isAlive() && !member.isRemoved() && !member.inert() && member.family().adult()
+                && (member.life().hasAccessory() || member.life().accessoryCustodied());
     }
 
     /** Strict samples additionally require a nearby, settled, undistracted pair with mutual recognition. */

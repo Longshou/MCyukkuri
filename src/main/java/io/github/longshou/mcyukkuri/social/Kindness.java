@@ -7,10 +7,10 @@ import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.pet.social.BadgeArcs;
-import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.FamilyFeedingContact;
 import io.github.longshou.mcyukkuri.life.CareBlockEntity;
+import io.github.longshou.mcyukkuri.life.Participation;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.TravelRange;
 import io.github.longshou.mcyukkuri.life.YukkuriLife;
@@ -63,7 +63,7 @@ public final class Kindness {
     private int lookBackAt, gestureDeadline;
     private int ticks, contact, blockedTicks, cooldown, received, nextScan, visited;
     private UUID mealDonor;
-    private boolean running, finished, mealSwallowed, blocked;
+    private boolean running, finished, handed, refused, mealSwallowed, blocked;
 
     public Kindness(YukkuriEntity giver) {
         this.giver = giver;
@@ -101,9 +101,9 @@ public final class Kindness {
 
     private static boolean available(YukkuriEntity body, boolean allowEncounter) {
         var identity = body.status().identity();
-        return body.isAlive() && !body.isRemoved() && !body.life().isSleeping() && !body.isPassenger()
-                && !WildEvents.reserved(body) && !body.isInWaterOrBubble() && !body.isOnFire() && !body.isPanicking() && !body.isCommandPlaying()
-                && !body.operations().active() && body.hurtTime == 0 && !body.profile().houseBody()
+        var s = Participation.snapshot(body);
+        return Participation.allowsPartner(s, Participation.Kind.COMFORT, true, false)
+                && body.hurtTime == 0 && !body.profile().houseBody()
                 && !body.profile().dangerToYukkuri() && !body.settlement().society().slave()
                 && (identity.free() || identity == Identity.PET) && !ExamSession.running(body)
                 && (allowEncounter || !encountering(body));
@@ -115,11 +115,12 @@ public final class Kindness {
 
     private boolean ready(boolean allowEncounter) {
         var body = giver.body().condition();
-        return available(giver, allowEncounter) && !giver.inert() && (giver.family().adult() || giver.family().subadult())
+        return available(giver, allowEncounter) && Participation.can(giver, Participation.Kind.COMFORT, allowEncounter)
+                && (giver.family().adult() || giver.family().subadult())
                 && giver.life().nutrition() >= 50 && !giver.life().faltering() && !giver.life().wantsFatigueRest()
                 && !giver.life().wokenByPeer() && received <= GIVER_REST
-                && body.readyForAffection() && body.mold() == 0 && !body.sick() && !body.dying()
-                && !CareBlockEntity.expecting(giver) && !giver.family().laboring() && !giver.family().birthDuty()
+                && body.mold() == 0 && !body.sick()
+                && !giver.family().active() && !CareBlockEntity.expecting(giver) && !giver.family().birthDuty()
                 && !giver.groupInteraction().defense().active() && !giver.predator().active() && !giver.agitation().hunting();
     }
 
@@ -143,7 +144,6 @@ public final class Kindness {
     private String peerFault(YukkuriEntity target, boolean allowEncounter) {
         if (target == giver || target.level() != giver.level() || !target.isAlive() || target.isPassenger()) return "gone_or_carried";
         if (!withinPetRange(target.position())) return "range";
-        if (target.profile().aquatic() != giver.profile().aquatic()) return "habitat";
         // Family care feeds the young this giver looks after (FamilyFeeding), and its own child stays a family matter even while it
         // refuses that care (mould, driven out). Any other relative, young or grown, goes hungry like anyone else.
         if (giver.family().caresFor(target) || ownYoung(target)) return "own_young";
@@ -265,10 +265,11 @@ public final class Kindness {
 
     private Desire offer(Act keyKind, Act kind, YukkuriEntity peer) {
         double care = giver.life().personality().temperament().willingToGive();
+        // Charity toward non-dependents stays strictly below parental feeding (68), home watch (72), absence (78), search (80), first meal (88).
         double pressure = switch (kind) {
-            case BITE -> 70 + 20 * care;
-            case ADOPT -> 62 + 20 * care;
-            case COMPANY -> 42 + 24 * care + .1 * giver.life().personality().attachment();
+            case BITE -> 48 + 18 * care;
+            case ADOPT -> 44 + 18 * care;
+            case COMPANY -> 38 + 18 * care + .1 * giver.life().personality().attachment();
             case RECEIVE -> 56 + .2 * giver.life().personality().attachment();
         };
         return Desire.offer("kindness", keyKind.name().toLowerCase(java.util.Locale.ROOT), peer.getUUID(),
@@ -290,12 +291,20 @@ public final class Kindness {
                 options.add(offer(Act.RECEIVE, target));
             // Chewing is visible. Wait for the bite to finish before asking the child about adoption.
             if (!helping || !peer(target) || target.life().mealTicks() > 0) continue;
+            if (helpedByOther(target)) continue;
             if (giver.family().canAdopt(target) && !hungry(target)) options.add(offer(Act.ADOPT, target));
             if (hungry(target) && giver.component(YukkuriComponents.MOUTH).freeForExternalWork() && source(target) != null)
                 options.add(offer(Act.BITE, target));
             if (needsCompany(target) && !bandMarching(giver)) options.add(offer(Act.COMPANY, target));
         }
         return options;
+    }
+
+    /** True when another visible giver already has an active kindness errand toward {@code target}. */
+    private boolean helpedByOther(YukkuriEntity target) {
+        return !level().getEntitiesOfClass(YukkuriEntity.class, target.getBoundingBox().inflate(12), other ->
+                other != giver && other != target && other.isAlive()
+                        && of(other).active() && of(other).act != Act.RECEIVE && of(other).guest == target).isEmpty();
     }
 
     private boolean invitedBy(YukkuriEntity visitor) {
@@ -399,13 +408,13 @@ public final class Kindness {
         }
         if (carton != null) { gesture(); return; }
         if (pile != null) {
-            if (!hasFood(pile, guest) || !giver.component(YukkuriComponents.MOUTH).freeForExternalWork()) { finished = true; return; }
+            if (!hasFood(pile, guest) || !giver.component(YukkuriComponents.MOUTH).freeForExternalWork()) { refused = true; finished = true; return; }
             if (pileContact.tick(pile)) {
                 var food = pile.take(item -> suitable(guest, item));
                 if (!food.isEmpty()) {
                     giver.component(YukkuriComponents.MOUTH).set(Purpose.KINDNESS, food);
                     guest.drive().urgent();
-                } else finished = true;
+                } else { refused = true; finished = true; }
                 pile = null;
             }
             return;
@@ -441,6 +450,7 @@ public final class Kindness {
         faceGuest();
         var receiver = of(guest);
         if (act == Act.COMPANY) {
+            if (receiver.act == Act.RECEIVE && receiver.guest != giver) { decline(); return; }
             if (receiver.act != Act.RECEIVE || receiver.guest != giver) {
                 if (!receiver.accepts(giver, act) || contact > 0) decline();
                 return;
@@ -478,6 +488,7 @@ public final class Kindness {
 
     private void decline() {
         GameplayLog.event(guest, "kindness", "response=REFUSE act={} peer={}", act, giver.getUUID());
+        refused = true;
         finished = true;
     }
 
@@ -581,6 +592,7 @@ public final class Kindness {
         boolean handed = giver.component(YukkuriComponents.MOUTH)
                 .offerKindnessFood(item -> guest.life().beginKindnessMeal(giver, item));
         if (handed) {
+            this.handed = true;
             giver.life().personality().experienced(Trait.FRIENDLINESS, 1, "shared_food");
             var receiver = of(guest);
             receiver.received = RECEIVER_REST;
@@ -604,7 +616,7 @@ public final class Kindness {
 
     public void stop() {
         if (act == null) return;
-        boolean served = act == Act.BITE && (finished || fed());
+        boolean served = act == Act.BITE && (handed || fed()) && !refused;
         if (act == Act.BITE && !served && giver.reactionAction() == YukkuriAction.OFFER_BITE) giver.cancelReaction();
         if (act != Act.RECEIVE)
             cooldown = Math.max(cooldown, act == Act.COMPANY && companyAt != null ? RECEIVER_REST
@@ -612,7 +624,7 @@ public final class Kindness {
         // A guest who was really kept company rests from every visitor, so a body that stays weak is not visited in a loop.
         if (act == Act.COMPANY && companyAt != null) of(guest).visited = RECEIVER_REST;
         if (running) SurfaceApproach.halt(giver);
-        running = finished = false;
+        running = finished = handed = refused = false;
         guest = null; pile = null; act = committedAct = null; companyAt = null;
         carton = null; gestureStand = null; lookBackAt = gestureDeadline = 0;
         ticks = contact = blockedTicks = 0;

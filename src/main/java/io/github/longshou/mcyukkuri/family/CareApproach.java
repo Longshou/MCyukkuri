@@ -5,6 +5,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.life.LargeNestBlock;
+import io.github.longshou.mcyukkuri.life.Participation;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.action.Face;
@@ -71,17 +72,24 @@ public final class CareApproach {
     /** Dry enough for a parent to come in contact with. */
     public static boolean dry(YukkuriEntity child){return child.life().wetness()<=40;}
     public static boolean sameFloor(YukkuriEntity parent,YukkuriEntity child) {
-        return !parent.isPassenger()&&!child.isPassenger()
-                || parent.getVehicle() instanceof SurfaceHost&&parent.getVehicle()==child.getVehicle();
+        return Participation.sameHost(parent, child);
+    }
+    /** Whether a child is physically ready to be fed right now (aligned with {@link #invalidReason()} for {@link Kind#FEED}). */
+    public static boolean childFeedable(YukkuriEntity child, boolean allowCarried) {
+        String unsafe = unsafeReason(child);
+        if (unsafe != null && !(allowCarried && "passenger".equals(unsafe))) return false;
+        return !child.body().dying() && dry(child)
+                && (child.life().energy() >= 25 || !child.childhood().firstMealDone());
     }
     /** A caregiver on a shared floor keeps its place; the young approaches within its reach. */
     public static boolean seatedWith(YukkuriEntity parent,YukkuriEntity child) {
         return parent.getVehicle() instanceof SurfaceHost && sameFloor(parent,child) && parent.family().caresFor(child);
     }
     private static String unsafeReason(YukkuriEntity actor) {
-        return !actor.isAlive()?"not_alive":actor.inert()?"no_ai":actor.isPassenger()&&!(actor.getVehicle() instanceof SurfaceHost)?"passenger":actor.isPanicking()?"panic"
-                :actor.isOnFire()?"fire":actor.isInWaterOrBubble()?"water":actor.isCommandPlaying()?"command"
-                :actor.operations().active()?"operation":actor.life().isSleeping()?"sleeping":null;
+        var s = Participation.snapshot(actor);
+        return !s.alive()||s.removed()?"not_alive":s.inert()?"no_ai":s.passenger()&&!s.aboard()?"passenger":s.panicking()?"panic"
+                :s.onFire()?"fire":s.inWater()?"water":s.commandPlaying()?"command":s.operating()?"operation"
+                :!s.awake()?"sleeping":s.sedated()?"sedated":s.nonYukkuri()?"non_yukkuri":s.dying()?"dying":s.laboring()?"laboring":null;
     }
     private boolean valid() { return invalidReason()==null; }
     /** Preserve the original predicate order; callers log only when the agreement is actually stopped. */
@@ -93,7 +101,8 @@ public final class CareApproach {
         reason=unsafeReason(child);
         if(reason!=null)return "child_"+reason;
         if(!owner.family().caresFor(child))return "care_relationship_lost";
-        if(owner.life().hasUrgentNeed())return "parent_urgent_need";
+        if(kind==Kind.FEED?!Participation.careContinuationReserve(Participation.snapshot(owner)):owner.life().hasUrgentNeed())
+            return "parent_urgent_need";
         // A newborn is never too tired for its first meal or assisted first toilet: it is tended rather than put off.
         if(!(child.life().energy()>=25)&&(kind!=Kind.FEED||child.childhood().firstMealDone())
                 &&!(kind==Kind.REAR&&child.childhood().needsAssistedFirstToilet()))return "child_low_energy";
@@ -183,7 +192,7 @@ public final class CareApproach {
     private Result approach(YukkuriEntity target, Kind requested) {
         if (child!=target || kind!=requested) {
             cancel("agreement_changed");
-            String reason=!mayTry(target,requested)?"retry_unavailable":target.careApproach().waiting()?"receiver_already_waiting":null;
+            String reason=!mayTry(target,requested)?"retry_unavailable":target.careApproach().waiting()?"receiver_already_waiting":Participation.beingTended(target,owner)?"receiver_being_tended":null;
             if(reason!=null){
                 GameplayLog.limited(owner,"care","refused."+reason,200,
                         "agreement refused child={} kind={} reason={}",target.getUUID(),requested,reason);

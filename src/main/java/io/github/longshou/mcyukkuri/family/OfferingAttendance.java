@@ -91,16 +91,31 @@ final class OfferingAttendance implements TableauAttendee {
     OfferingAttendance(FamilyLife owner) { o = owner; }
 
     @Override @Nullable public Vec3 standingAt() { return o.task() == FamilyLife.Task.ATTEND ? meeting.stand() : null; }
+    /** True while this body is actively attending an offering as its designated recipient (urgent hunger must not stop it). */
+    boolean isRecipient() { return recipient; }
+    /** Read-only peek: whether an awake, free offering call currently names this body as its recipient. */
+    boolean hasRecipientCall() {
+        var e = me();
+        if (e.level().isClientSide || o.laboring() || Conductor.roleOf(e) != null || o.carry().carrying()
+                || e.offering().active() || e.body().dying() || e.life().isSleeping()
+                || !FamilyLife.ordinaryLandFree(e)) return false;
+        return !e.level().getEntitiesOfClass(YukkuriEntity.class, e.getBoundingBox().inflate(FamilyTableau.reach(1)),
+                p -> p != e && p.isAlive() && p.offering().gathering() && e.getUUID().equals(p.offering().recipient())
+                        && (p.offering().offerId() == null || !p.offering().offerId().equals(gaveUpOfferId))
+                        && e.life().canRecognize(p)
+                        && Senses.perceives(e, p.getEyePosition(), null, Cue.OFFERING_CALL) != null).isEmpty();
+    }
 
     private YukkuriEntity me() { return o.entity(); }
 
     @Override @Nullable public YukkuriEntity pick() {
         var e = me();
         var own = o.brood();
-        boolean busy = o.laboring() || own != null && !own.cancelled && !own.complete()
-                || Conductor.roleOf(e) != null || o.carry().carrying() || e.offering().active() || e.body().dying();
+        boolean baseBusy = o.laboring() || Conductor.roleOf(e) != null || o.carry().carrying()
+                || e.offering().active() || e.body().dying();
+        boolean pregnantBusy = own != null && !own.cancelled && !own.complete();
         if (e.level().isClientSide || !Rules.canBegin(e.life().isSleeping(), FamilyLife.ordinaryLandFree(e),
-                ParentCarry.bracingForPickup(e), busy)) return null;
+                ParentCarry.bracingForPickup(e), baseBusy)) return null;
         boolean awaitsCarrier = ParentCarry.awaitsCarrier(e);
         YukkuriEntity best = null;
         boolean bestRecipient = false;
@@ -110,6 +125,7 @@ final class OfferingAttendance implements TableauAttendee {
                 p -> p != e && p.isAlive() && p.offering().gathering())) {
             UUID id = p.offering().offerId();
             boolean isRecipient = e.getUUID().equals(p.offering().recipient());
+            if (!isRecipient && pregnantBusy) continue;
             if (!Rules.eligibleOffer(id != null && id.equals(gaveUpOfferId), isRecipient, awaitsCarrier)) continue;
             double tie = isRecipient ? Rules.MATE_TIE : Rules.kinTie(Bonds.eitherMate(p, e), Bonds.parentOf(p, e));
             if (tie == 0) continue;

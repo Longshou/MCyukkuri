@@ -241,6 +241,7 @@ final class NestBuild {
         }
         // Complete the loop, then look down over the chosen site before searching for a twig.
         if (corner <= corners + 1) {
+            if (!body.predatorFlying() && body.isLeashed()) { flight.stop(); return; }
             body.setPredatorFlying(true);
             var goal = corner > corners ? crown : surveyPoint(corner);
             if (!CanopySite.clearBody(level(), body, goal)) { failed("survey_obstructed", Reason.NO_ROOM); return; }

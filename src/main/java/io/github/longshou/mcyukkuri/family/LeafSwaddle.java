@@ -417,7 +417,8 @@ public final class LeafSwaddle implements CareGoal.Work {
 
     private boolean dependentInRange() {
         return !entity.level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(SEARCH_RADIUS),
-                child -> entity.family().caresFor(child) && swaddleAge(child) && !child.pet().care().swaddled()
+                child -> entity.family().caresFor(child) && swaddleAge(child) && !child.leafSwaddle().worn
+                        && child.childhood().landed() && !child.pet().care().swaddled()
                         && !child.profile().houseBody() && !child.profile().dangerToYukkuri()).isEmpty();
     }
 
@@ -437,11 +438,14 @@ public final class LeafSwaddle implements CareGoal.Work {
     private boolean ready(YukkuriEntity child) {
         if (!ChildhoodLife.childAvailable(child) || child.isPassenger() || child.careApproach().observedParent() != null || refused(child)
                 || !entity.careApproach().mayTry(child)) return false;
-        for (UUID id : new UUID[]{child.family().mother(), child.family().father()}) {
-            var other = id == null || id.equals(entity.getUUID()) ? null : person(id);
-            if (other != null && other.leafSwaddle().active() && child.getUUID().equals(other.leafSwaddle().target)) return false;
-        }
-        return true;
+        boolean wrapping = !child.leafSwaddle().worn;
+        return entity.level().getEntitiesOfClass(YukkuriEntity.class, child.getBoundingBox().inflate(SEARCH_RADIUS), other -> {
+            if (other == entity || !other.isAlive() || !other.family().caresFor(child)) return false;
+            var swaddle = other.leafSwaddle();
+            if (swaddle.active() && child.getUUID().equals(swaddle.target)) return true;
+            // Cover the idle gap between GATHER/FOLD completing and WRAP beginning so a second caregiver doesn't gather a spare leaf.
+            return wrapping && !swaddle.leaves().isEmpty() && !swaddle.refused(child) && ChildhoodLife.parentAvailable(other);
+        }).isEmpty();
     }
 
     private boolean refused(YukkuriEntity child) {

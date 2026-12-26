@@ -78,6 +78,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
 import java.util.LinkedHashMap;
@@ -113,9 +114,10 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
     /** Cached cavity of {@link #container()}; rebuilt when the hat size changes. */
     private Container container;
     private double containerUnit;
-    /** {@link #unloadRequested()} cached for one game tick: the answer is derived from the running intents, never stored. */
+    /** {@link #unloadRequested(YukkuriEntity)} cached for one game tick: derived from running intents, never stored. */
     private long unloadTick = Long.MIN_VALUE;
-    private boolean unloadWanted, attendWanted;
+    private final Set<UUID> unloadTargets = new HashSet<>();
+    private boolean attendWanted;
     private UUID accessoryToken;
     /** Who set the hat down to catch: a helper beside it, or the mother before her own outlet. */
     private HatGeometry.Role role = HatGeometry.Role.HELPER;
@@ -669,23 +671,25 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
     @Override public boolean isPushable() { return !isRemoved() && behavior().pushable(this); }
     /** No vanilla soft push: afloat the behaviour's own contact pass is the one place bodies and the hull are separated. */
     @Override public void push(Entity other) {}
-    /** How far (blocks) a running unload is looked for when {@link #unloadRequested()} derives its answer. */
+    /** How far (blocks) a running unload is looked for when {@link #unloadRequested(YukkuriEntity)} derives its answer. */
     private static final double UNLOAD_RANGE = 16;
-    @Override public boolean unloadRequested() { asked(); return unloadWanted; }
+    @Override public boolean unloadRequested(YukkuriEntity child) { asked(); return child != null && unloadTargets.contains(child.getUUID()); }
     @Override public boolean attended() { asked(); return attendWanted; }
-    /** What the yukkuri this near run on this hat now, outer or innermost {@code HostIntent}: an unload ask, or only attending
+    /** What the yukkuri this near run on this hat now, outer or innermost {@code HostIntent}: per-child unload asks, or only attending
      *  its young; read once a tick (derived, never stored). Only the cradle's young are asked by intent. */
     private void asked() {
         long now = level().getGameTime();
         if (unloadTick == now) return;
         unloadTick = now;
-        unloadWanted = attendWanted = false;
+        unloadTargets.clear();
+        attendWanted = false;
         if (level().isClientSide) return;
         for (var body : level().getEntitiesOfClass(YukkuriEntity.class, getBoundingBox().inflate(UNLOAD_RANGE))) {
             if (!(body.motor().owner() instanceof IntentRunner runner) || !runner.active()) continue;
             for (var intent : new Intent[]{runner.intent(), runner.innermost().intent()})
                 if (intent instanceof HostIntent onHost && onHost.host().entity() == this) {
-                    if (onHost.unloads()) unloadWanted = true; else attendWanted = true;
+                    var target = onHost.unloadTarget();
+                    if (target != null) unloadTargets.add(target); else attendWanted = true;
                 }
         }
     }
@@ -1057,11 +1061,15 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
         if (!held.isEmpty())
             return playerInteractionResult(player,hand,"cradle_requires_empty_hand",false,InteractionResult.PASS);
         if (!level().isClientSide) {
-            var keeper=owner();
-            player.displayClientMessage(Component.literal("接生帽：幼体 "+youngPassengers().size()+"；"
-                    +(keeper==null?"帽主未在加载范围内":keeper.family().birthDuty()?"正在接生或安置幼体":"等待帽主接回")),true);
+            var message = behavior().statusMessage(this);
+            if (message != null) player.displayClientMessage(Component.literal(message), true);
+            else {
+                var keeper=owner();
+                player.displayClientMessage(Component.literal("接生帽：幼体 "+youngPassengers().size()+"；"
+                        +(keeper==null?"帽主未在加载范围内":keeper.family().birthDuty()?"正在接生或安置幼体":"等待帽主接回")),true);
+            }
         }
-        return playerInteractionResult(player,hand,"cradle_status",true,InteractionResult.sidedSuccess(level().isClientSide));
+        return playerInteractionResult(player,hand,behavior().statusMessage(this)!=null?"hull_status":"cradle_status",true,InteractionResult.sidedSuccess(level().isClientSide));
     }
     /** Record the executed branch and its real result, including consumed clicks that produced no physical change. */
     private InteractionResult playerInteractionResult(Player player,InteractionHand hand,String action,boolean applied,InteractionResult result){
@@ -1072,19 +1080,23 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
         return result;
     }
 
-    /** The body aboard that the player's own look actually reaches through the hull's opening: a ray crossing the brim
-     *  outside the mouth struck cloth and stays the hat's, one that crossed inside it came down into the hollow. */
+    /** The body aboard that the player's own look reaches directly: riders on the brim or above the opening (y >= 0) are
+     *  hit from any angle; riders tucked inside the hollow (y < 0) only when the look enters through the opening, never through
+     *  the outer bowl cloth. */
     private Entity lookedAt(Player player) {
         var from = player.getEyePosition();
         var end = from.add(player.getViewVector(1).scale(player.entityInteractionRange()));
         var pose = frame();
         var eye = pose.toLocal(from);
         var ray = pose.toLocal(end).subtract(eye);
-        if (Math.abs(ray.y) < 1e-9) return null;
-        double crossing = -eye.y / ray.y;
-        if (crossing < 0 || crossing > 1) return null;
-        var mouth = eye.add(ray.scale(crossing));
-        if (!profile().inOpening(mouth.x, mouth.z)) return null;
+        boolean throughOpening = false;
+        if (Math.abs(ray.y) >= 1e-9) {
+            double crossing = -eye.y / ray.y;
+            if (crossing >= 0 && crossing <= 1) {
+                var mouth = eye.add(ray.scale(crossing));
+                throughOpening = profile().inOpening(mouth.x, mouth.z);
+            }
+        }
         var bodies = new ArrayList<Entity>();
         for (var passenger : getPassengers()) if (passenger instanceof YukkuriEntity) {
             bodies.add(passenger);
@@ -1095,7 +1107,9 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
         for (var body : bodies) {
             var hit = body.getBoundingBox().clip(from, end);
             if (hit.isEmpty()) continue;
-            double distance = from.distanceToSqr(hit.get());
+            var hitAt = hit.get();
+            if (!HullBounds.riderHitVisible(throughOpening, pose.toLocal(hitAt).y)) continue;
+            double distance = from.distanceToSqr(hitAt);
             if (distance < nearest) { nearest = distance; found = body; }
         }
         return found;
@@ -1106,7 +1120,7 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
     @Override public boolean hurt(DamageSource source, float amount) {
         if (level().isClientSide || isRemoved() || !(source.getEntity() instanceof Player player)) return false;
         var aimed = lookedAt(player);
-        if (aimed != null) { aimed.hurt(source, amount); return true; }
+        if (aimed != null) return aimed.hurt(source, amount);
         return behavior().hit(this, player);
     }
 

@@ -107,6 +107,9 @@ public interface PlacedHatBehavior {
     /** The hull's travel and presentation readout. */
     default String detail(PlacedHatEntity hat) { return "on_ground"; }
 
+    /** Empty-hand status text shown when a player right-clicks this hat and no shake applies; null uses the delivery-hat default. */
+    default String statusMessage(PlacedHatEntity hat) { return null; }
+
     /** The motion state to resume after a reload (the hat's NBT {@code Motion}); empty when there is none. */
     default CompoundTag save() { return new CompoundTag(); }
 
@@ -136,7 +139,7 @@ public interface PlacedHatBehavior {
         if (!level.hasChunkAt(spot) || !level.getFluidState(spot).is(FluidTags.WATER)
                 || !level.getFluidState(spot.above()).isEmpty()
                 || !level.getBlockState(spot.above()).getCollisionShape(level, spot.above()).isEmpty()) return false;
-        if (!form.seated()) return true;
+        if (!form.seated()) return false;
         double scale = hullScale / HullBounds.SCALE, radius = HullBounds.RADIUS * scale;
         double top = spot.getY() + level.getFluidState(spot).getHeight(level, spot);
         var box = new AABB(at.x - radius, top + HullBounds.KEEL * scale, at.z - radius,

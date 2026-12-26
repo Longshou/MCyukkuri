@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
@@ -121,12 +122,17 @@ final class DenRaid implements MotorOwner {
         if (den == null && scoutWants()) seen.look(now(), SCAN_EVERY, SCAN_EVERY, this::scoutDen);
     }
 
+    private boolean sameGroup(YukkuriEntity other) {
+        var group = body.settlement().groupId();
+        return group != null && group.equals(other.settlement().groupId());
+    }
+
     private ShelterBlockEntity scoutDen() {
         var shelter = visibleDen();
         if (shelter == null) return null;
         // A visible companion already watching this door gets to give the signal.
         for (var peer : level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(GANG),
-                y -> y != body && y.isAlive() && body.settlement().groupId().equals(y.settlement().groupId())))
+                y -> y != body && y.isAlive() && sameGroup(y)))
             if (body.life().seesRaid(peer, shelter.getBlockPos())) return null;
         return shelter;
     }
@@ -134,9 +140,8 @@ final class DenRaid implements MotorOwner {
     /** The den of a band mate's rally this body hears now and is hungry enough to answer: its own decision from what it heard. Reads only. */
     private BlockPos heardRally() {
         if (body.life().personality().temperament().is(Gate.TIMID) || !hungry(GANG_HUNGRY)) return null;
-        var group = body.settlement().groupId();
         for (var peer : Senses.withinReach(level(), body.getEyePosition(), Cue.COMPANION_CALL, body)) {
-            if (!peer.isAlive() || !group.equals(peer.settlement().groupId())) continue;
+            if (!peer.isAlive() || !sameGroup(peer)) continue;
             var site = peer.life().rallyCall();
             if (site != null && !body.life().avoidsField(site) && Senses.hears(body, peer.getEyePosition(), null, Cue.COMPANION_CALL)) return site;
         }
@@ -175,7 +180,7 @@ final class DenRaid implements MotorOwner {
     /** What the scout sees of its own crew while it travels and watches: the only mates it can count on (its own memory). */
     private void rememberCrew() {
         for (var mate : level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(GANG),
-                y -> y != body && y.isAlive() && y.family().adult() && body.settlement().groupId().equals(y.settlement().groupId())
+                y -> y != body && y.isAlive() && y.family().adult() && sameGroup(y)
                         && Senses.sees(body, y)))
             crewSeen.add(mate.getUUID());
     }
@@ -215,6 +220,10 @@ final class DenRaid implements MotorOwner {
             if (SurfaceApproach.walkResult(body, door, null, 1) == SurfaceApproach.Result.BLOCKED) return end("blocked");
             return true;
         }
+        if (body.getNavigation() instanceof YukkuriGroundNavigation nav && nav.yielding()) {
+            if (watchUntil > 0) watchUntil = Math.max(watchUntil, now() + 10);
+            return true;
+        }
         SurfaceApproach.halt(body);
         face(Vec3.atCenterOf(shelter.entrance()));
         if (watchUntil < 0) {
@@ -226,7 +235,8 @@ final class DenRaid implements MotorOwner {
             watchUntil = now() + wait;
         }
         if (now() < watchUntil) return true;
-        if (!sees(shelter) || tooRisky(shelter)) return end("risk");
+        if (!sees(shelter)) return end("out_of_sight");
+        if (tooRisky(shelter)) return end("risk");
         if (visiblyEmpty(shelter)) return end("den_empty");
         boolean shown = Performances.play(body, "anger.bandit_rally", band(body.mind().pick("bandit_scout", "mine")));
         GameplayLog.event(body, "settlement", "den raid rally den={} shown={}", den, shown);
@@ -247,13 +257,13 @@ final class DenRaid implements MotorOwner {
         // raid and came with it, and the one in sight now. A hidden group adult that never travelled with it is not in the
         // count (目击原则).
         for (var mate : level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(GANG),
-                y -> y != body && y.isAlive() && y.family().adult() && body.settlement().groupId().equals(y.settlement().groupId())
+                y -> y != body && y.isAlive() && y.family().adult() && sameGroup(y)
                         && (crewSeen.contains(y.getUUID()) || den.equals(y.life().raidDen()) || Senses.sees(body, y)))) allies++;
         for (var other : level().getEntitiesOfClass(LivingEntity.class, body.getBoundingBox().inflate(SIGHT),
                 e -> e != body && e.isAlive() && !e.isSpectator() && Senses.sees(body, e))) {
             if (other instanceof YukkuriEntity peer) {
                 if (peer.profile().dangerToYukkuri()) return true;
-                if (!peer.family().adult() || body.settlement().groupId().equals(peer.settlement().groupId())) continue;
+                if (!peer.family().adult() || sameGroup(peer)) continue;
                 if (shelter.interior().inflate(2).contains(peer.position())) guards++;
             } else if ((other instanceof HumanNpc || other instanceof Player)
                     && SocialDisposition.contact(body, other).wariness() > nerve) return true;
@@ -281,10 +291,15 @@ final class DenRaid implements MotorOwner {
         }
         if (watchUntil != 0) return scout(shelter);
         if (rushAt != 0) {
+            if (body.getNavigation() instanceof YukkuriGroundNavigation nav && nav.yielding()) {
+                rushAt = Math.max(rushAt, now() + 10);
+                return true;
+            }
             SurfaceApproach.halt(body);
             face(Vec3.atCenterOf(shelter.entrance()));
             if (now < rushAt) return true;
             if (!sees(shelter)) return end("out_of_sight");
+            if (Senses.sees(body, shelter.entrance(), null) && DenBarrier.sealed(shelter)) return end("sealed");
             rushAt = 0;
             GameplayLog.event(body, "settlement", "den raid approach den={} nutrition={}", den.toShortString(), body.life().nutrition());
         }
@@ -484,7 +499,7 @@ final class DenRaid implements MotorOwner {
 
     private List<YukkuriEntity> crewSeeing() {
         return level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(2 * GANG),
-                y -> y != body && y.isAlive() && body.settlement().groupId().equals(y.settlement().groupId()) && Senses.sees(y, body));
+                y -> y != body && y.isAlive() && sameGroup(y) && Senses.sees(y, body));
     }
 
     void mealFinished() { lootEaten = carryUntil != 0; }

@@ -5,7 +5,7 @@
   "selected_model_sha256": "2ace30ad0fa800bd88e95887e0d89ffda0825fb313697cf7f4b359ed9e1c756a",
   "selected_rig": "standards/yukkuri-library/assembled/patchouli/animation-rig.json",
   "selected_rig_sha256": "ef8abbeb26d238baabcbc7f83a2cb2a22a243e285a99b7a9b7f90d38c5fdaf14",
-  "selected_runtime_sha256": "705589559206891ad6fcb0967342e1ad042ebceccb1c6e3fcdbe43993cf2163c",
+  "selected_runtime_sha256": "1797c32aeac561565aa4c424c99b45e6573210b2537b4b1859326ad70ea5bbf8",
   "snapshot": "art/source/rounded-runtime/patchouli/selected/patchouli.bbmodel",
   "retargeting": {
     "source_weights_preserved": true,
@@ -17,7 +17,7 @@
   "runtime_acceptance": "pending_current_verification",
   "appearance_note": "Confirmed rounded-body baseline; selected hair-contact revision and Deibu face/bow remain pending visual confirmation",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri/patchouli.json",
-  "runtime_sha256": "1d0d4a32c730cf980c7a6900692b2d9b70af7c292ce21809108ce92a4200eeeb",
+  "runtime_sha256": "0d929818a7066fb558dd9c731df17e9e48b68ae9f56b11522ddf44a78be233e8",
   "rig": "art/source/rounded-runtime/patchouli/animation-rig.json",
   "bone_count": 277,
   "clips": [
@@ -46,7 +46,7 @@
       "source_sha256": "b054315d564fa9fffcadb016c6e8873784c02bcecfee31ea3ca50c7d8bf3a2c4",
       "snapshot": "art/source/rounded-runtime/patchouli/textures/neutral.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/neutral.png",
-      "sha256": "b054315d564fa9fffcadb016c6e8873784c02bcecfee31ea3ca50c7d8bf3a2c4",
+      "sha256": "d45d1b54d0c23ffed63a0fe5f4e75af3d0910d03426cfa128d59aa6cb882d4a1",
       "mature_face": false
     },
     "happy": {
@@ -54,7 +54,7 @@
       "source_sha256": "1c50a60409112829e9254168def24b9cc20bf9fdf5de4ae373cdf4b9204acb0f",
       "snapshot": "art/source/rounded-runtime/patchouli/textures/happy.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/happy.png",
-      "sha256": "1c50a60409112829e9254168def24b9cc20bf9fdf5de4ae373cdf4b9204acb0f",
+      "sha256": "0988ee68bbc1662ba5e774faa800d12b04cfec1e82807bf390ce5f81b49f23d5",
       "mature_face": false
     },
     "cry": {
@@ -62,7 +62,7 @@
       "source_sha256": "1df817b1b2daca5c2c6b7ade11890ac18b85a310c9efb744f85e20f95f4e2b4c",
       "snapshot": "art/source/rounded-runtime/patchouli/textures/cry.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/cry.png",
-      "sha256": "1df817b1b2daca5c2c6b7ade11890ac18b85a310c9efb744f85e20f95f4e2b4c",
+      "sha256": "ed1b2e3c173fed73a398ff8438f9f66525ced5ef632a14abdc8fefb619cd2c26",
       "mature_face": false
     },
     "teary": {
@@ -70,7 +70,7 @@
       "source_sha256": "9dde85df60a7ea19f3658aa23a18f0ffcce0653a2794bbbb80a26336df57ca31",
       "snapshot": "art/source/rounded-runtime/patchouli/textures/teary.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/teary.png",
-      "sha256": "9dde85df60a7ea19f3658aa23a18f0ffcce0653a2794bbbb80a26336df57ca31",
+      "sha256": "7d8cc24f28ee72a0436fac81249b46858ceb52982988c8a9c0d3ededb0966ee9",
       "mature_face": false
     },
     "drool": {
@@ -78,7 +78,7 @@
       "source_sha256": "0c706da98cf9c7264a3e2f44059e709c6afdf17a0011ffb12391302e3d2a78c7",
       "snapshot": "art/source/rounded-runtime/patchouli/textures/drool.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/drool.png",
-      "sha256": "0c706da98cf9c7264a3e2f44059e709c6afdf17a0011ffb12391302e3d2a78c7",
+      "sha256": "7cd7d98c9199d322860fcf08492d86abd84bb3a373cb03cac4d3612f5d3a4983",
       "mature_face": false
     },
     "confused": {
@@ -86,7 +86,7 @@
       "source_sha256": "6ef91efebbd903dd08254f28dcde4ac2138890efd7c67e3379f097030748acb8",
       "snapshot": "art/source/rounded-runtime/patchouli/textures/confused.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/confused.png",
-      "sha256": "6ef91efebbd903dd08254f28dcde4ac2138890efd7c67e3379f097030748acb8",
+      "sha256": "9c7ae2d4aba92ad74ddca4e0643800b48a639d89aea65c7ac43c9e340bf6bc93",
       "mature_face": false
     },
     "yawn": {
@@ -94,7 +94,7 @@
       "source_sha256": "c96900397bf90b4b9714b5a2c5fe0e80337eb2887165ff0a8adf805639f3b348",
       "snapshot": "art/source/rounded-runtime/patchouli/textures/yawn.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/yawn.png",
-      "sha256": "c96900397bf90b4b9714b5a2c5fe0e80337eb2887165ff0a8adf805639f3b348",
+      "sha256": "4dfb23377d68d21232c005ba0010ef5632f60129311c5dd7be4f97575108ef1d",
       "mature_face": false
     },
     "sleep": {
@@ -102,7 +102,7 @@
       "source_sha256": "1d25764d4e9aa2d492c2f325fd7dc1af6a2bc1f3b4fc5c37764d1700f6e9fe5c",
       "snapshot": "art/source/rounded-runtime/patchouli/textures/sleep.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/sleep.png",
-      "sha256": "1d25764d4e9aa2d492c2f325fd7dc1af6a2bc1f3b4fc5c37764d1700f6e9fe5c",
+      "sha256": "980c859abd911bc0a2b4c7541661abc5952102f812a8bbaabbbbc594f6c262a5",
       "mature_face": false
     },
     "angry": {
@@ -110,7 +110,7 @@
       "source_sha256": "7fa6a971b74190b86e5dd63fa2c490fd6b5f17b3761750954f00887e3cb64f0b",
       "snapshot": "art/source/rounded-runtime/patchouli/textures/angry.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/angry.png",
-      "sha256": "7fa6a971b74190b86e5dd63fa2c490fd6b5f17b3761750954f00887e3cb64f0b",
+      "sha256": "438edec51f9d999e7d54192e5fedd79c40de0f4afb2d240a163829610fe75e9b",
       "mature_face": false
     },
     "surprise": {
@@ -118,7 +118,7 @@
       "source_sha256": "dd07c9e593d33007cf9d04165b3d78810f4893f2c585646557ec49efad4668ab",
       "snapshot": "art/source/rounded-runtime/patchouli/textures/surprise.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/surprise.png",
-      "sha256": "dd07c9e593d33007cf9d04165b3d78810f4893f2c585646557ec49efad4668ab",
+      "sha256": "e7f15bb54397c775a980fef17e5db4b371ed92ca2280e607b002f75cd7136a02",
       "mature_face": false
     },
     "sleepy": {
@@ -126,7 +126,7 @@
       "source_sha256": "cf1404fb16355a72aca4f234c49184adaca411ab51a6bd6ce6a38c6a92ae603d",
       "snapshot": "art/source/rounded-runtime/patchouli/textures/sleepy.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/sleepy.png",
-      "sha256": "cf1404fb16355a72aca4f234c49184adaca411ab51a6bd6ce6a38c6a92ae603d",
+      "sha256": "c2120a94b3aa938606a6ef0869af97b4519b4d1f5460bb0957cd565d0ba6bc7b",
       "mature_face": false
     },
     "closed_smile": {
@@ -134,7 +134,7 @@
       "source_sha256": "17b324b2d2aa3657b90295d536b21499f4537fee1893360f04c6af21b6ae11eb",
       "snapshot": "art/source/rounded-runtime/patchouli/textures/closed_smile.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/closed_smile.png",
-      "sha256": "17b324b2d2aa3657b90295d536b21499f4537fee1893360f04c6af21b6ae11eb",
+      "sha256": "ce0a52782c94182a51d6b538fffcf01a76dfabc4674046405809b1e8dc743a84",
       "mature_face": false
     },
     "chewing": {
@@ -142,7 +142,7 @@
       "source_sha256": "8ff16924681f75c814f00a239d6dd70563acb72d8a9a575a99fffb6e7177f0d4",
       "snapshot": "art/source/rounded-runtime/patchouli/textures/chewing.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/chewing.png",
-      "sha256": "8ff16924681f75c814f00a239d6dd70563acb72d8a9a575a99fffb6e7177f0d4",
+      "sha256": "0039d947fa7798c4c3c72ce429280e62f8ce55a50cd085da6731f79d599f186c",
       "mature_face": false
     },
     "satisfied": {
@@ -150,7 +150,7 @@
       "source_sha256": "c371994c76ce4b0e6f5cbdc6dad922c338b621d16b1b3333543a7e447f8dfcff",
       "snapshot": "art/source/rounded-runtime/patchouli/textures/satisfied.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/satisfied.png",
-      "sha256": "c371994c76ce4b0e6f5cbdc6dad922c338b621d16b1b3333543a7e447f8dfcff",
+      "sha256": "2fbce1925474250e9070625578af88c96dad544dc54f145fe7d57e89af5705fc",
       "mature_face": false
     },
     "open_smile": {
@@ -158,7 +158,7 @@
       "source_sha256": "8d3251dca601cf1ad0dbc6f9a337969f2119082ff62efa86a3c3d22381a3180d",
       "snapshot": "art/source/rounded-runtime/patchouli/textures/open_smile.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/open_smile.png",
-      "sha256": "8d3251dca601cf1ad0dbc6f9a337969f2119082ff62efa86a3c3d22381a3180d",
+      "sha256": "ee99048ea8572524fc6574fffd28b3298c14245ab1ac11779d70514a9611a558",
       "mature_face": false
     },
     "smug": {
@@ -166,7 +166,7 @@
       "source_sha256": "6d1b533427427219014e34b015f5bb53cf5a65dbac1d199697e15d066a09240a",
       "snapshot": "art/source/rounded-runtime/patchouli/textures/smug.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/smug.png",
-      "sha256": "6d1b533427427219014e34b015f5bb53cf5a65dbac1d199697e15d066a09240a",
+      "sha256": "efbcc50c479de9570e6de5dc32068a4b775a533330249b59cea76460be2ed85a",
       "mature_face": false
     },
     "puff": {
@@ -174,7 +174,7 @@
       "source_sha256": "d0ce447fb4040884bcfc69966c00122e554d560e4e43feeb5c24611b17c4aa92",
       "snapshot": "art/source/rounded-runtime/patchouli/textures/puff.png",
       "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/puff.png",
-      "sha256": "d0ce447fb4040884bcfc69966c00122e554d560e4e43feeb5c24611b17c4aa92",
+      "sha256": "8797f4c6d9d732070d899a9f9a0fc95d5d4dfe14ebe989a780632f00d4e7dec8",
       "mature_face": false
     }
   }

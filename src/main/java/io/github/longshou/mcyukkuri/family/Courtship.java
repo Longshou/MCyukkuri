@@ -8,6 +8,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.family.FamilyLife.Task;
 import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
+import io.github.longshou.mcyukkuri.life.Participation;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.motor.action.Face;
@@ -58,7 +59,8 @@ final class Courtship {
     /** Her refusal answer has turned to look at him once; the turn away that follows is then really on screen. */
     private boolean refusalFaced;
     /** He has watched her turn to him in this round, so her back after it is a turn and not a pose she already held. */
-    private boolean sawNotice;
+    /** Whether the paired adult has begun answering this suitor's refused round, so her leaving ends it. */
+    private boolean sawNotice, peerJoinedDecline;
     private boolean initiatorMother=true;
 
     Courtship(FamilyLife o) { this.o=o; }
@@ -66,7 +68,7 @@ final class Courtship {
     private void stopWalks() { rearWalk.stop();approachWalk.stop(); }
     void resetAttempt() {
         stopWalks();resetCourtProgress();declinedRound=false;returning=false;declineTicks=0;failed=null;
-        refusalFaced=false;sawNotice=false;
+        refusalFaced=false;sawNotice=false;peerJoinedDecline=false;
     }
     /** Called before FamilyLife drops its task/target. Cap and path failures never earn a comeback. */
     void reset() {
@@ -79,7 +81,7 @@ final class Courtship {
             else if(failed==null&&(courtLoopTicks==0||courtContactTicks<=requiredTicks()))
                 failed=failure(peer,null);
         }
-        stopWalks();resetCourtProgress();declinedRound=false;returning=false;declineTicks=0;refusalFaced=false;sawNotice=false;
+        stopWalks();resetCourtProgress();declinedRound=false;returning=false;declineTicks=0;refusalFaced=false;sawNotice=false;peerJoinedDecline=false;
         initiatingRuleOwner=receivingRuleOwner=null;
     }
 
@@ -164,10 +166,10 @@ final class Courtship {
     }
 
     private static boolean contactReady(YukkuriEntity body) {
-        return body.isAlive()&&!body.isRemoved()&&!body.inert()&&!body.isPanicking()&&!body.isOnFire()
-                &&!body.isInWaterOrBubble()&&!body.isPassenger()&&!body.isVehicle()
-                &&!body.isCommandPlaying()&&!body.operations().active()&&!body.pet().busy()
-                &&!body.body().dying()&&body.body().coreIntact()&&!body.life().isSleeping()&&!body.life().sedated();
+        var s = Participation.snapshot(body);
+        return s.physicalBase(s.aboard(), false, false) && !body.isVehicle()
+                && !body.pet().busy() && body.body().coreIntact()
+                && !body.grieving() && !body.predator().active();
     }
 
     String courtActivity() {
@@ -248,9 +250,12 @@ final class Courtship {
     boolean ready() { return ready(true); }
 
     boolean ready(boolean needHome) {
-        return o.entity().status().identity().canConceive()&&o.adult()&&!o.sterile()&&!o.elder()&&o.recovery()==0&&o.entity().isAlive()&&!o.entity().body().dying()&&o.entity().body().coreIntact()&&!o.entity().isPanicking()
-                &&!o.entity().isCommandPlaying()&&!o.entity().operations().active()&&!o.entity().predator().active()&&!o.entity().agitation().blocksCourtship()
-                &&!o.entity().inert()&&!o.entity().pet().busy()&&!o.entity().life().isSleeping()&&!o.entity().life().sedated()&&!o.entity().grieving()
+        var s = Participation.snapshot(o.entity());
+        return o.entity().status().identity().canConceive()&&o.adult()&&!o.sterile()&&!o.elder()&&o.recovery()==0
+                &&s.physicalBase(s.aboard(), false, false)&&o.entity().body().coreIntact()
+                &&!o.entity().predator().active()&&!o.entity().agitation().blocksCourtship()
+                &&!o.entity().pet().busy()&&!o.entity().grieving()
+                &&!o.entity().isVehicle()&&!o.carry().carrying()&&!o.laboring()&&!o.birthDuty()&&!o.entity().isLeashed()
                 &&!o.entity().life().hasUrgentNeed()&&o.entity().life().nutrition()>=65&&o.entity().life().energy()>=50&&o.entity().life().hygiene()>=40
                 &&o.entity().getHealth()>=o.entity().getMaxHealth()*.8&&o.entity().body().condition().readyForReproduction()&&o.entity().life().mealTicks()==0&&(!needHome
                         ||o.nestStand()!=null);
@@ -420,6 +425,11 @@ final class Courtship {
             approachPeer();
             return;
         }
+        if (!safeContact(o.target())) {
+            courtStopped("pair_requirements_changed");
+            o.stop();
+            return;
+        }
         if(courtNearTicks==0){
             courtStart=o.level().getGameTime();courtLoopTicks=loopTicks(o.target());
             GameplayLog.limited(o.entity(),"family","court.accept",200,
@@ -530,7 +540,9 @@ final class Courtship {
 
     /** A pairing that only the ledger's standing partner blocks, both of them ready, in heat and free to answer. */
     private boolean declinedPairing(YukkuriEntity other) {
-        return !standingPartner(o.entity())&&standingPartner(other)&&pairingAllowed(other,true)&&withinCourtReach(other)
+        var peerTask = other.family().task();
+        boolean peerFree = peerTask == Task.NONE || peerTask == Task.RECEIVE_COURT && other.family().target() == o.entity();
+        return peerFree && !standingPartner(o.entity())&&standingPartner(other)&&pairingAllowed(other,true)&&withinCourtReach(other)
                 &&o.inBreedingPeriod()&&other.family().inBreedingPeriod();
     }
 
@@ -561,7 +573,14 @@ final class Courtship {
             return;
         }
         o.entity().getNavigation().stop();
-        if(peer.family().task()!=Task.RECEIVE_COURT||peer.family().target()!=o.entity())return;
+        if(peer.family().task()!=Task.RECEIVE_COURT||peer.family().target()!=o.entity()) {
+            if (peerJoinedDecline) {
+                if (sawNotice) Performances.play(o.entity(), "fear.courtship_turned_away", Facts.of(""));
+                o.stop();
+            }
+            return;
+        }
+        peerJoinedDecline = true;
         float facing=(float)(Mth.atan2(o.entity().getZ()-peer.getZ(),o.entity().getX()-peer.getX())*Mth.RAD_TO_DEG)-90;
         double off=Math.abs(Mth.wrapDegrees(facing-peer.getYRot()));
         if(off<=REFUSAL_NOTICE)sawNotice=true;
@@ -578,6 +597,11 @@ final class Courtship {
     void tickDeclinedAnswer(FamilyLife leader) {
         o.entity().getNavigation().stop();
         var him=leader.entity();var me=o.entity();
+        // Wait until the suitor is close enough to actually see the look and turn-away.
+        if (me.distanceToSqr(him) > 2.25 || !me.hasLineOfSight(him)) {
+            o.entity().getLookControl().setLookAt(him, 20, 20);
+            return;
+        }
         if(declineTicks++==0) {
             Performances.play(me, "vacant.pairing_decline", Facts.of(""));
             GameplayLog.limited(me,"family","court.refused.partner_alive",200,

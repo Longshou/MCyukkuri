@@ -313,7 +313,7 @@ public final class BodyLife {
         float energyBefore=entity.life().energy();
         entity.life().spendEnergy(Math.min(2,entity.life().energy()));
         BodyEffects.emit(entity,"vomit",1,MouthPlacement.position(entity));
-        witnessInjury(false,null);
+        witnessInjury(false,null,0f);
         GameplayLog.limited(entity,"body","vomit",200,"vomited energy={} -> {} toxin={}",energyBefore,entity.life().energy(),toxin);
         return true;
     }
@@ -432,7 +432,7 @@ public final class BodyLife {
             // A body fighting on answers a light wound with anger, not fright (YukkuriEntity#fightsOn, HD-04).
             if(entity.isAlive())entity.mind().wounded(entity.fightsOn(),hit.source().getEntity(),loss);
             // Human staff never break a bystander by their own violence; the player still can.
-            witnessInjury(hit.source().getEntity() instanceof HumanNpc,hit.source().getEntity());
+            witnessInjury(hit.source().getEntity() instanceof HumanNpc,hit.source().getEntity(),loss);
         }
         if(outcome!=InjuryModel.Outcome.NONE){
             coreHurt=true;
@@ -469,7 +469,7 @@ public final class BodyLife {
      * Every awake yukkuri in sight but the victim and the one who inflicted it reacts (an attacker does not witness its own blow).
      * {@code byHuman}: a person's blow, which lifts each onlooker's unease only up to its own Naming#ceiling.
      */
-    private void witnessInjury(boolean byHuman,net.minecraft.world.entity.Entity attacker){
+    private void witnessInjury(boolean byHuman,net.minecraft.world.entity.Entity attacker,float loss){
         if(!(entity.level() instanceof ServerLevel level))return;
         long now=level.getGameTime();
         if(lastWitness!=Long.MIN_VALUE&&now-lastWitness<200)return;
@@ -482,7 +482,8 @@ public final class BodyLife {
                 GroupInteractionGoal.noticeScuffle(witness, peer, EmotionEvent.WITNESSED_WOUND);
                 continue;
             }
-            witness.mind().feltBelow(EmotionEvent.WITNESSED_WOUND, byHuman ? Naming.ceiling(witness) : 100);
+            if (!witness.mind().feltWitnessed(EmotionEvent.WITNESSED_WOUND, entity, attacker, loss, byHuman ? Naming.ceiling(witness) : 100))
+                continue;
             Performances.play(witness, "fear.wound_witnessed", Facts.of(""));
         }
     }

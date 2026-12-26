@@ -1,0 +1,53 @@
+package io.github.longshou.mcyukkuri.aquatic;
+
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+class WatersKeyTest {
+    @Test void routeAndLandingKeysSeparateHatsScalesAndOwners() {
+        var hatA = new UUID(0, 1);
+        var hatB = new UUID(0, 2);
+        var ownerA = new UUID(0, 3);
+        var ownerB = new UUID(0, 4);
+        var from = List.of(0, 62, 0);
+        var goal = List.of(5, 62, 0);
+        assertNotEquals(WatersKeys.routeKey("overworld", hatA, 1.4f, from, goal),
+                WatersKeys.routeKey("overworld", hatB, 1.4f, from, goal));
+        assertNotEquals(WatersKeys.routeKey("overworld", hatA, 1.4f, from, goal),
+                WatersKeys.routeKey("overworld", hatA, 0.8f, from, goal));
+        assertNotEquals(WatersKeys.landingKey("overworld", hatA, 1.4f, ownerA, from, Set.of(), null),
+                WatersKeys.landingKey("overworld", hatB, 1.4f, ownerA, from, Set.of(), null));
+        assertNotEquals(WatersKeys.landingKey("overworld", hatA, 1.4f, ownerA, from, Set.of(), null),
+                WatersKeys.landingKey("overworld", hatA, 1.4f, ownerB, from, Set.of(), null));
+    }
+
+    @Test void looseAndBodyKeysDoNotShareAcrossHatsOrAbilities() {
+        var hatA = new UUID(0, 10);
+        var hatB = new UUID(0, 11);
+        var bodyA = new UUID(0, 12);
+        var bodyB = new UUID(0, 13);
+        var from = List.of(1, 62, 2);
+        assertNotEquals(WatersKeys.looseChosenKey("overworld", "stick", hatA, hatA),
+                WatersKeys.looseChosenKey("overworld", "stick", hatB, hatB));
+        assertNotEquals(WatersKeys.looseKey("overworld", "stick", hatA, 1.4f, hatA, from, 16),
+                WatersKeys.looseKey("overworld", "stick", hatB, 1.4f, hatB, from, 16));
+        assertNotEquals(WatersKeys.bodyKey(bodyA, 0.6f, 1.4f, true, 1.0, 0.8),
+                WatersKeys.bodyKey(bodyB, 0.6f, 1.4f, true, 1.0, 0.8));
+        assertNotEquals(WatersKeys.bodyKey(bodyA, 0.6f, 1.4f, true, 1.0, 0.8),
+                WatersKeys.bodyKey(bodyA, 0.6f, 1.4f, false, 0.0, 0.0));
+        assertNotEquals(WatersKeys.bodyKey(bodyA, 0.6f, 1.4f, true, 1.0, 0.8),
+                WatersKeys.bodyKey(bodyA, 0.6f, 0.9f, true, 1.0, 0.8));
+    }
+
+    @Test void escapeSourcePrefersNearerActiveDanger() {
+        assertEquals(WatersKeys.EscapeSource.NONE, WatersKeys.escapeSource(false, 1, false, 1));
+        assertEquals(WatersKeys.EscapeSource.PERSON, WatersKeys.escapeSource(true, 16, false, 4));
+        assertEquals(WatersKeys.EscapeSource.PREDATOR, WatersKeys.escapeSource(false, 4, true, 25));
+        assertEquals(WatersKeys.EscapeSource.PERSON, WatersKeys.escapeSource(true, 9, true, 16));
+        assertEquals(WatersKeys.EscapeSource.PREDATOR, WatersKeys.escapeSource(true, 16, true, 9));
+        assertEquals(WatersKeys.EscapeSource.PREDATOR, WatersKeys.escapeSource(true, 9, true, 9));
+    }
+}

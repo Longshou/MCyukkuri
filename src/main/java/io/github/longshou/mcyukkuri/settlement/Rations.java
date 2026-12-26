@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.motor.MouthOccupancy;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
+import io.github.longshou.mcyukkuri.life.Participation;
 import io.github.longshou.mcyukkuri.season.Season;
 import io.github.longshou.mcyukkuri.season.Seasons;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
@@ -195,9 +196,8 @@ public final class Rations {
     }
 
     private static boolean available(YukkuriEntity member) {
-        return member.isAlive() && !member.inert() && !member.isPanicking() && !member.life().isSleeping()
+        return Participation.snapshot(member).physicalBase(false, false, false)
                 && !member.life().hasUrgentNeed() && member.life().mealTicks() == 0
-                && !member.isCommandPlaying() && !member.operations().active()
                 && !member.family().active() && !member.family().hasHungryChild()
                 && !FamilyData.get((ServerLevel)member.level()).busyParent(member.getUUID())
                 && !member.forageTrip().outing() && !member.habitat().active() && member.habitat().carrying().isEmpty()

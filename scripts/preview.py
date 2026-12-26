@@ -334,7 +334,7 @@ NUZZLE = {f'snuggle_{a}{own}': f'snuggle_{b}{other}' for a, b in (('left', 'righ
 
 
 LABOUR = ('labor', 'boat_labor')
-TAKEN, LEFT = .37, .22    # what the only child takes of the belly, and what is left when it has sunk (LiveBirthGeometry.belly)
+TAKEN, LEFT = .22, .22    # what the only child takes of the belly, and what is left when it has sunk (LiveBirthGeometry.belly)
 
 
 def contraction(seconds):
@@ -362,18 +362,19 @@ def contraction(seconds):
 
 def birth(clip, seconds):
     """The only child's birth at this time of a labour clip or of the postpartum rest: how much of the belly there still is, how far the child is
-    out and for how many ticks it is on its way since (LiveBirthGeometry.drawnBelly, emergenceProgress, restingBelly)."""
+    out, for how many ticks it is on its way since and how far her opening is out of the skin (LiveBirthGeometry.drawnBelly, emergenceProgress, restingBelly, closing)."""
     def smooth(q):
         q = min(1, max(0, q))
         return q*q*(3-2*q)
     ticks = seconds*20
     if clip not in LABOUR:
-        return LEFT*max(0, 1-ticks/160)+(1-TAKEN-LEFT)*(1-.55*smooth((ticks-6)/20)-.45*smooth((ticks-30)/20)), 1, ticks
+        left = LEFT*max(0, 1-ticks/160)+(1-TAKEN-LEFT)*(1-.55*smooth((ticks-6)/20)-.45*smooth((ticks-30)/20))
+        return left, 1, ticks, smooth((left/(1-TAKEN)-.87)/.11)
     phase = ticks-28
     if phase <= 0 or phase >= 112:
-        return 1, 0, 0
+        return 1, 0, 0, 1
     out = .42*smooth(phase/24) if phase <= 36 else .42+.58*smooth((phase-36)/28)
-    return 1-TAKEN*smooth((out-.42)/.58), out, max(0, phase-64)
+    return 1-TAKEN*smooth((out-.42)/.58), out, max(0, phase-64), 1
 
 
 def partner_spec(args):
@@ -469,6 +470,8 @@ def render_strip(args, stage, times, before=False, unyielded=False):
                 images = [(src_assets/'textures/entity'/model/(face+'.png'),None,[0,0],[1,1]) for face in names]
         a['slots'] = list(range(len(textures), len(textures)+len(images)))
         textures.extend(images)
+        if getattr(args, 'bow', False) and index == 0 and not prop:
+            a['bow'] = True
         if getattr(args, 'belly', None) is not None and index == 0 and not prop:
             # A pregnant body (0 none, 1 full term), pressing as in the game while a labour clip plays.
             playing = schedule or [clip_id]*len(times)
@@ -478,10 +481,11 @@ def render_strip(args, stage, times, before=False, unyielded=False):
             if getattr(args, 'birth', None):
                 # Her one child comes out, and the belly goes down with it and after it.
                 course = [birth(c, t) for c, t in zip(playing, times)]
-                a['belly'] = [[belly*left, press] for (belly, press), (left, _, _) in zip(a['belly'], course)]
+                a['belly'] = [[belly*left, press] for (belly, press), (left, *_) in zip(a['belly'], course)]
                 child, _ = actor(args.birth, None, 'idle', [0, 0, 0], source_root)
-                newborn = read(source_root/'src/main/resources/assets/mcyukkuri/yukkuri_presentation/family.json')['growth']['birth']['live']['scale']
-                a['birth'] = dict(id=args.birth, path=child['path'], scale=newborn, progress=[out for _, out, _ in course], air=[air for _, _, air in course], slot=len(textures))
+                newborn = getattr(args, 'birth_scale', None) or read(source_root/'src/main/resources/assets/mcyukkuri/yukkuri_presentation/family.json')['growth']['birth']['live']['scale']
+                a['birth'] = dict(id=args.birth, path=child['path'], scale=newborn, progress=[out for _, out, _, _ in course], air=[air for _, _, air, _ in course],
+                                  extension=[open_ for *_, open_ in course], slot=len(textures))
                 textures.append((source_root/'src/main/resources/assets/mcyukkuri/textures/entity'/args.birth/'sleep.png', None, [0, 0], [1, 1]))
         # The main actor's worn prop hat (--hat-prop, at its --hat-form size), the prop between its lips (--mouth-prop) or the hull it
         # sits in (--hull): prop meshes posed by the render job, each part on its own atlas slot. A --before side wears and sits in
@@ -2008,6 +2012,8 @@ def parser():
             p.add_argument('--partner-scale', type=float, help='growth/body scale of --partner')
             p.add_argument('--belly', type=float, help='pregnant belly of --model, 0..1 (full term); labour clips press as in the game')
             p.add_argument('--birth', help='with --belly in a labour clip and the postpartum rest after it: the form of the one child born')
+            p.add_argument('--birth-scale', type=float, help='size of that child (default: the ordinary live birth size)')
+            p.add_argument('--bow', action='store_true', help='the mouth goes to food on the ground: a tall body, or one with a --belly, bows as in the game')
             p.add_argument('--partner-yaw', type=float, default=0, help='degrees the --partner is turned against --model')
             p.add_argument('--partner-to', type=float, nargs=3, help='offset the --partner has moved to by the last time, at an even pace')
             p.add_argument('--step', type=float, help='seconds between the --times: a hat then follows its neighbour as in the game instead of standing settled')
@@ -2156,6 +2162,8 @@ def parser():
     vd.add_argument('--partner-scale', type=float, help='growth/body scale of --partner')
     vd.add_argument('--belly', type=float, help='pregnant belly of --model, 0..1 (full term); labour clips press as in the game')
     vd.add_argument('--birth', help='with --belly in a labour clip and the postpartum rest after it: the form of the one child born')
+    vd.add_argument('--birth-scale', type=float, help='size of that child (default: the ordinary live birth size)')
+    vd.add_argument('--bow', action='store_true', help='the mouth goes to food on the ground: a tall body, or one with a --belly, bows as in the game')
     vd.add_argument('--partner-yaw', type=float, default=0, help='degrees the --partner is turned against --model')
     vd.add_argument('--partner-to', type=float, nargs=3, help='offset the --partner has moved to by the end, at an even pace')
     vd.add_argument('--camera', type=float, nargs=4, metavar=('X', 'Y', 'Z', 'RADIUS'),

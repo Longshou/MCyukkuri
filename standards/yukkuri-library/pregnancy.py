@@ -23,6 +23,7 @@ RINGS = 11
 PAINT = np.array([[176, 128], [80, 80]])                         # that corner: its place and its size in pixels
 HEAD = 7                                                         # from this ring up the skin is the head
 LOCKS = dict(lock='reimu', braid='marisa')                         # the model each kind of lock was posed on, its right one
+NAVEL = 200                                                       # the navel is the paint darker than this
 HANGING = ['house_marisa', 'patchouli']                          # their locks lie better the way they hang
 STANDARD = dict(half=6.4, height=9.6, front=4.83, back=5.9)
 
@@ -43,14 +44,20 @@ def export():
     uv = {k: v for face in full['faces'].values() for k, v in face['uv'].items() if v[0] > 170}
     # The modelled body has the paint in a free corner of the skin's sheet; the game has it as a texture of its own.
     paint = [[rnd((np.array(uv[f'r{r}{c}'])-PAINT[0])/PAINT[1]) for c in COLUMNS[:4]] for r in range(RINGS) if all(f'r{r}{c}' in uv for c in COLUMNS[:4])]
+    # The birth opening is where the navel is painted: the middle of it on the front of the ordinary body.
+    picture = np.array(Image.open(SOURCE/'belly.png').convert('RGBA')); dark = np.where((picture[..., 3] > 0) & (picture[..., 0] < NAVEL))[0]
+    at = (dark.min()+dark.max()+1)/2/PAINT[1][1]
+    up = next(r for r in range(len(paint)-1) if paint[r][0][1] >= at >= paint[r+1][0][1]); s = (paint[up][0][1]-at)/(paint[up][0][1]-paint[up+1][0][1])
+    low, high = np.array(rest['vertices'][f'r{up}f4']), np.array(rest['vertices'][f'r{up+1}f4'])
+    navel = rnd(((1-s)*low+s*high)*[0, 1, 1])
     head, holds = pose['head'], {}
     for kind, model in LOCKS.items():
         joints = [turns for bone, turns in pose['guard'][model].items() if bone.startswith('hand_right')]
         holds[kind] = {amount: [turns[amount] for turns in joints] for amount in joints[0]}
-    out = dict(format=1, head=dict(grow=head['scale'], lift=head['lift'], tilt=head['look_up'], pivot=head['pivot'][1:]), rings=rings, paint=paint,
+    out = dict(format=1, head=dict(grow=head['scale'], lift=head['lift'], tilt=head['look_up'], pivot=head['pivot'][1:]), rings=rings, paint=paint, navel=navel,
                holds=holds, hanging=HANGING)
     text = json.dumps(out, separators=(',', ':'), ensure_ascii=False)
-    return text.replace('{"rest"', '\n{"rest"').replace('"paint"', '\n"paint"').replace('"holds"', '\n"holds"')+'\n'
+    return text.replace('{"rest"', '\n{"rest"').replace('"paint"', '\n"paint"').replace('"navel"', '\n"navel"').replace('"holds"', '\n"holds"')+'\n'
 
 
 def _closed(row):

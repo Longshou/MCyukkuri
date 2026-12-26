@@ -59,16 +59,19 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoRemovePacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.ServerAdvancementManager;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -85,16 +88,20 @@ import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import net.minecraft.commands.CommandSource;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
 import java.util.function.Consumer;
+import java.util.function.Function;
+import com.mojang.brigadier.builder.ArgumentBuilder;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import io.github.longshou.mcyukkuri.pet.rules.HouseRule;
 import io.github.longshou.mcyukkuri.pet.rules.HumanSight;
@@ -160,22 +167,35 @@ public final class ScenarioCommands {
         return reason == null ? 1 : refused(context.getSource(), candidate, "认证", reason);
     }
 
-    private static FakePlayer museumWitness(ServerLevel level, GameProfile profile) {
-        var server = level.getServer();
-        return new FakePlayer(level, profile) {
-            private final PlayerAdvancements progress = new PlayerAdvancements(server.getFixerUpper(), server.getPlayerList(),
-                    server.getAdvancements(), server.getWorldPath(LevelResource.PLAYER_ADVANCEMENTS_DIR).resolve("museum-witness.json"), this) {
+    private static final class WitnessPlayer extends FakePlayer {
+        private final PlayerAdvancements progress;
+
+        private WitnessPlayer(ServerLevel level, GameProfile profile, String file) {
+            super(level, profile);
+            var server = level.getServer();
+            this.progress = new PlayerAdvancements(server.getFixerUpper(), server.getPlayerList(),
+                    server.getAdvancements(), server.getWorldPath(LevelResource.PLAYER_ADVANCEMENTS_DIR).resolve(file), this) {
                 @Override protected void load(ServerAdvancementManager advancements) {}
             };
-            @Override public PlayerAdvancements getAdvancements() { return progress; }
-            @Override public OptionalInt openMenu(MenuProvider provider, Consumer<RegistryFriendlyByteBuf> data) {
-                // The witness has no client. Its counter interaction still creates the real server container.
-                if (!(provider.createMenu(1, getInventory(), this) instanceof ExamMenu exam)) return OptionalInt.empty();
-                closeContainer();
-                containerMenu = exam;
-                return OptionalInt.of(exam.containerId);
-            }
-        };
+        }
+
+        void chargeAttack() { attackStrengthTicker = 100; }
+
+        @Override public PlayerAdvancements getAdvancements() { return progress; }
+
+        @Override public OptionalInt openMenu(MenuProvider provider, Consumer<RegistryFriendlyByteBuf> data) {
+            // The witness has no client. Its counter interaction still creates the real server container.
+            if (!(provider.createMenu(1, getInventory(), this) instanceof ExamMenu exam)) return OptionalInt.empty();
+            closeContainer();
+            containerMenu = exam;
+            return OptionalInt.of(exam.containerId);
+        }
+    }
+
+    private static WitnessPlayer museumWitness(ServerLevel level, GameProfile profile) {
+        String file = TOOL_OPERATOR.equals(profile.getId()) ? "museum-witness.json"
+                : "museum-witness-" + profile.getName().replaceAll("[^A-Za-z0-9_-]", "_") + ".json";
+        return new WitnessPlayer(level, profile, file);
     }
 
     private static int pending(CommandContext<CommandSourceStack> c, Vec3 childStand) throws CommandSyntaxException {
@@ -312,23 +332,9 @@ public final class ScenarioCommands {
                                 .executes(ScenarioCommands::houseRules))))
                 .then(Commands.literal("house_sync").then(Commands.argument("target", EntityArgument.entity())
                         .executes(ScenarioCommands::houseSync)))
-                .then(Commands.literal("tool_operator").requires(source->source.hasPermission(2))
-                        .then(Commands.literal("enter").executes(context->toolOperator(context.getSource(),true)))
-                        .then(Commands.literal("move").executes(context->moveToolOperator(context.getSource())))
-                        .then(Commands.literal("look").then(Commands.argument("target", EntityArgument.entity())
-                                .executes(ScenarioCommands::lookAtTarget)
-                                .then(Commands.argument("other", EntityArgument.entity())
-                                        .executes(ScenarioCommands::lookAtPair))))
-                        .then(Commands.literal("select").then(Commands.argument("slot", IntegerArgumentType.integer(0, 8))
-                                .executes(ScenarioCommands::selectToolOperatorSlot)))
-                        .then(Commands.literal("pick_up").then(Commands.argument("item", EntityArgument.entity())
-                                .executes(ScenarioCommands::toolOperatorPickup)))
-                        .then(Commands.literal("drop").executes(ScenarioCommands::toolOperatorDrop))
-                        .then(Commands.literal("sneak").then(Commands.argument("on", BoolArgumentType.bool())
-                                .executes(ScenarioCommands::toolOperatorSneak)))
-                        .then(Commands.literal("break").then(Commands.argument("pos", BlockPosArgument.blockPos())
-                                .executes(ScenarioCommands::toolOperatorBreak)))
-                        .then(Commands.literal("leave").executes(context->toolOperator(context.getSource(),false))))
+                .then(attachToolOperator(Commands.literal("tool_operator").requires(source -> source.hasPermission(2)), c -> TOOL_OPERATOR_NAME)
+                        .then(Commands.literal("as").then(attachToolOperator(Commands.argument("operator", StringArgumentType.word()),
+                                c -> StringArgumentType.getString(c, "operator")))))
                 .then(Commands.literal("shop_door_click").then(Commands.argument("door", BlockPosArgument.blockPos())
                         .then(Commands.argument("face", StringArgumentType.word()).executes(ScenarioCommands::shopDoorClick))))
                 .then(Commands.literal("shop_block_click").then(Commands.argument("pos", BlockPosArgument.blockPos())
@@ -583,56 +589,118 @@ public final class ScenarioCommands {
     }
 
     /** The smoke operator uses normal held-item dispatch with a real stack. */
-    private static final UUID TOOL_OPERATOR=UUID.fromString("2d4c7192-2a6d-4da4-9f94-c82721b9de87");
+    private static final String TOOL_OPERATOR_NAME = "MuseumOperator";
+    private static final UUID TOOL_OPERATOR = UUID.fromString("2d4c7192-2a6d-4da4-9f94-c82721b9de87");
 
-    private static int toolOperator(CommandSourceStack source,boolean enter){
-        var level=source.getLevel();
-        // The hidden capture client observes the same scripted interactions as headless smoke.
-        boolean capture = level.getServer().isSingleplayer() && Boolean.getBoolean("mcyukkuri.capture");
-        if(source.getEntity()!=null||!capture&&level.players().stream().anyMatch(player->!player.isFakePlayer()))return 0;
-        var current=level.getPlayerByUUID(TOOL_OPERATOR);
-        if(!enter){
-            if(!(current instanceof FakePlayer player))return 0;
-            level.removePlayerImmediately(player,Entity.RemovalReason.DISCARDED);
-            if(capture)for(ServerPlayer viewer:level.getServer().getPlayerList().getPlayers())
-                viewer.connection.send(new ClientboundPlayerInfoRemovePacket(List.of(TOOL_OPERATOR)));
-            return 1;
-        }
-        if(current!=null)return 0;
-        var player=museumWitness(level,new GameProfile(TOOL_OPERATOR,"MuseumOperator"));
-        player.setPos(source.getPosition());
-        // The client spawns another player only once its player info has arrived; the capture client must see the scripted owner.
-        if(capture){
-            var info=new ClientboundPlayerInfoUpdatePacket(ClientboundPlayerInfoUpdatePacket.Action.ADD_PLAYER,player);
-            for(ServerPlayer viewer:level.getServer().getPlayerList().getPlayers())viewer.connection.send(info);
-        }
-        level.addNewPlayer(player);
-        return level.getPlayerByUUID(TOOL_OPERATOR)==player?1:0;
+    private static UUID operatorId(String name) {
+        return TOOL_OPERATOR_NAME.equals(name) ? TOOL_OPERATOR
+                : UUID.nameUUIDFromBytes(("mcyukkuri:tool_operator:" + name).getBytes(StandardCharsets.UTF_8));
     }
 
-    private static int moveToolOperator(CommandSourceStack source){
-        if(source.getEntity()!=null||!(source.getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer player))return 0;
+    private static WitnessPlayer operator(CommandSourceStack source, String name) {
+        return source.getEntity() == null && source.getLevel().getPlayerByUUID(operatorId(name)) instanceof WitnessPlayer player ? player : null;
+    }
+
+    private static <B extends ArgumentBuilder<CommandSourceStack, B>> B attachToolOperator(
+            B root, Function<CommandContext<CommandSourceStack>, String> name) {
+        return root
+                .then(Commands.literal("enter").executes(c -> toolOperator(c.getSource(), name.apply(c), true)))
+                .then(Commands.literal("move").executes(c -> moveToolOperator(c.getSource(), name.apply(c), false)))
+                .then(Commands.literal("step").executes(c -> moveToolOperator(c.getSource(), name.apply(c), true)))
+                .then(Commands.literal("look").then(Commands.argument("target", EntityArgument.entity())
+                        .executes(c -> lookAtTarget(c, name.apply(c)))
+                        .then(Commands.argument("other", EntityArgument.entity())
+                                .executes(c -> lookAtPair(c, name.apply(c))))))
+                .then(Commands.literal("select").then(Commands.argument("slot", IntegerArgumentType.integer(0, 8))
+                        .executes(c -> selectToolOperatorSlot(c, name.apply(c)))))
+                .then(Commands.literal("pick_up").then(Commands.argument("item", EntityArgument.entity())
+                        .executes(c -> toolOperatorPickup(c, name.apply(c)))))
+                .then(Commands.literal("drop").executes(c -> toolOperatorDrop(c, name.apply(c))))
+                .then(Commands.literal("sneak").then(Commands.argument("on", BoolArgumentType.bool())
+                        .executes(c -> toolOperatorSneak(c, name.apply(c)))))
+                .then(Commands.literal("sprint").then(Commands.argument("on", BoolArgumentType.bool())
+                        .executes(c -> toolOperatorSprint(c, name.apply(c)))))
+                .then(Commands.literal("mode").then(Commands.argument("gamemode", StringArgumentType.word())
+                        .executes(c -> toolOperatorMode(c, name.apply(c)))))
+                .then(Commands.literal("give").then(Commands.argument("item", StringArgumentType.string())
+                        .executes(c -> toolOperatorGive(c, name.apply(c), 1))
+                        .then(Commands.argument("count", IntegerArgumentType.integer(1, 64))
+                                .executes(c -> toolOperatorGive(c, name.apply(c), IntegerArgumentType.getInteger(c, "count"))))))
+                .then(Commands.literal("clear_hand").executes(c -> toolOperatorClearHand(c, name.apply(c))))
+                .then(Commands.literal("attack").then(Commands.argument("target", EntityArgument.entity())
+                        .executes(c -> toolOperatorAttack(c, name.apply(c)))))
+                .then(Commands.literal("use_on").then(Commands.argument("target", EntityArgument.entity())
+                        .executes(c -> toolOperatorUseOn(c, name.apply(c)))))
+                .then(Commands.literal("action").then(Commands.argument("care", StringArgumentType.word())
+                        .then(Commands.argument("target", EntityArgument.entity())
+                                .executes(c -> toolOperatorAction(c, name.apply(c))))))
+                .then(Commands.literal("break").then(Commands.argument("pos", BlockPosArgument.blockPos())
+                        .executes(c -> toolOperatorBreak(c, name.apply(c)))))
+                .then(Commands.literal("leave").executes(c -> toolOperator(c.getSource(), name.apply(c), false)));
+    }
+
+    private static int toolOperator(CommandSourceStack source, String name, boolean enter) {
+        var level = source.getLevel();
+        // The hidden capture client observes the same scripted interactions as headless smoke.
+        boolean capture = level.getServer().isSingleplayer() && Boolean.getBoolean("mcyukkuri.capture");
+        if (source.getEntity() != null || !capture && level.players().stream().anyMatch(player -> !player.isFakePlayer())) return 0;
+        UUID id = operatorId(name);
+        var current = level.getPlayerByUUID(id);
+        if (!enter) {
+            if (!(current instanceof FakePlayer player)) return 0;
+            level.removePlayerImmediately(player, Entity.RemovalReason.UNLOADED_WITH_PLAYER);
+            if (capture) for (ServerPlayer viewer : level.getServer().getPlayerList().getPlayers())
+                viewer.connection.send(new ClientboundPlayerInfoRemovePacket(List.of(id)));
+            return 1;
+        }
+        if (current != null) return 0;
+        var player = museumWitness(level, new GameProfile(id, name));
         player.setPos(source.getPosition());
+        // The client spawns another player only once its player info has arrived; the capture client must see the scripted owner.
+        if (capture) {
+            var info = new ClientboundPlayerInfoUpdatePacket(ClientboundPlayerInfoUpdatePacket.Action.ADD_PLAYER, player);
+            for (ServerPlayer viewer : level.getServer().getPlayerList().getPlayers()) viewer.connection.send(info);
+        }
+        level.addNewPlayer(player);
+        return level.getPlayerByUUID(id) == player ? 1 : 0;
+    }
+
+    private static int moveToolOperator(CommandSourceStack source, String name, boolean step) {
+        var player = operator(source, name);
+        if (player == null) return 0;
+        Vec3 next = source.getPosition();
+        if (step) {
+            player.xo = player.getX();
+            player.yo = player.getY();
+            player.zo = player.getZ();
+            Vec3 delta = next.subtract(player.position());
+            player.setDeltaMovement(delta);
+            // Server-side movement checks (e.g. tickSleepApproach) read Player.getKnownMovement(), not deltaMovement.
+            player.setKnownMovement(delta);
+        } else {
+            player.setKnownMovement(Vec3.ZERO);
+        }
+        player.setPos(next);
         return 1;
     }
 
     /** Aim the smoke operator at {@code target}'s eyes from its own eyes. Vanilla {@code tp ... facing entity ... eyes} pivots the pitch at
      *  the teleported feet, so it looks level or up at a low nearby yukkuri instead of down at it. */
-    private static int lookAtTarget(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+    private static int lookAtTarget(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
         var target = EntityArgument.getEntity(context, "target");
-        return aimToolOperator(context, target.getEyePosition());
+        return aimToolOperator(context, name, target.getEyePosition());
     }
 
     /** Aim the smoke operator at the midpoint of two targets' eyes: a watcher keeping a parent and its child in view together. */
-    private static int lookAtPair(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+    private static int lookAtPair(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
         var first = EntityArgument.getEntity(context, "target");
         var other = EntityArgument.getEntity(context, "other");
-        return aimToolOperator(context, first.getEyePosition().add(other.getEyePosition()).scale(.5));
+        return aimToolOperator(context, name, first.getEyePosition().add(other.getEyePosition()).scale(.5));
     }
 
-    private static int aimToolOperator(CommandContext<CommandSourceStack> context, Vec3 point) {
-        var source = context.getSource();
-        if (!(source.getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer player)) return 0;
+    private static int aimToolOperator(CommandContext<CommandSourceStack> context, String name, Vec3 point) {
+        var player = operator(context.getSource(), name);
+        if (player == null) return 0;
         player.lookAt(EntityAnchorArgument.Anchor.EYES, point);
         return 1;
     }
@@ -653,8 +721,8 @@ public final class ScenarioCommands {
         return observerAt(c, distance, turn, facing, true);
     }
 
-    /** Straight behind, then half a right angle to either side of it: still out of the pet's own view. */
-    private static final float[] BEHIND = {0, (float) Math.PI / 4, -(float) Math.PI / 4};
+    /** Straight behind, then 45 and 60 degrees to either side of it: still out of even a timid pet's 110-degree view cone. */
+    private static final float[] BEHIND = {0, (float) Math.PI / 4, -(float) Math.PI / 4, (float) Math.PI / 3, -(float) Math.PI / 3};
     /** Straight ahead, then half a right angle to either side of it, still in the pet's own view; only then its sides and its back. */
     private static final float[] BEFORE = {0, (float) Math.PI / 4, -(float) Math.PI / 4, (float) Math.PI / 2, -(float) Math.PI / 2, (float) Math.PI};
 
@@ -668,6 +736,8 @@ public final class ScenarioCommands {
         boolean direct = turn == 0 && facing && distance <= 4;
         double[] rings = direct ? new double[]{distance, Math.min(distance, 1.5)}
                 : facing ? new double[]{distance} : new double[]{distance, distance * .7, distance * .5};
+        var previous = owner.position();
+        float oldYaw = owner.getYRot(), oldPitch = owner.getXRot();
         for (float side : turn == 0 ? BEFORE : BEHIND) {
             for (double ring : rings) {
                 var ahead = forward.scale(ring);
@@ -679,6 +749,9 @@ public final class ScenarioCommands {
                 if (distance > 16 && facing || level.noCollision(owner) && sees) return 1;
             }
         }
+        owner.setPos(previous);
+        owner.setYRot(oldYaw);
+        owner.setXRot(oldPitch);
         return 0;
     }
 
@@ -735,16 +808,16 @@ public final class ScenarioCommands {
         return pet.pet().conscience().syncNearby(owner);
     }
 
-    private static int selectToolOperatorSlot(CommandContext<CommandSourceStack> c) {
-        var source = c.getSource();
-        if (source.getEntity() != null || !(source.getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer player)) return 0;
+    private static int selectToolOperatorSlot(CommandContext<CommandSourceStack> c, String name) {
+        var player = operator(c.getSource(), name);
+        if (player == null) return 0;
         player.getInventory().selected = IntegerArgumentType.getInteger(c, "slot");
         return 1;
     }
 
-    private static int toolOperatorPickup(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
-        var source = c.getSource();
-        if (source.getEntity() != null || !(source.getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer player)) return 0;
+    private static int toolOperatorPickup(CommandContext<CommandSourceStack> c, String name) throws CommandSyntaxException {
+        var player = operator(c.getSource(), name);
+        if (player == null) return 0;
         var target = EntityArgument.getEntity(c, "item");
         if (player.distanceToSqr(target) > 1) return 0;
         if (target instanceof PlacedDollEntity doll) return doll.take(player) ? 1 : 0;
@@ -755,9 +828,9 @@ public final class ScenarioCommands {
     }
 
     /** The scripted visitor lets go of everything it holds through the vanilla drop path, so the items stay in the world. */
-    private static int toolOperatorDrop(CommandContext<CommandSourceStack> c) {
-        var source = c.getSource();
-        if (source.getEntity() != null || !(source.getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer player)) return 0;
+    private static int toolOperatorDrop(CommandContext<CommandSourceStack> c, String name) {
+        var player = operator(c.getSource(), name);
+        if (player == null) return 0;
         int dropped = 0;
         for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
             ItemStack stack = player.getInventory().getItem(slot);
@@ -770,16 +843,84 @@ public final class ScenarioCommands {
     }
 
     /** The operator holds or lets go of the sneak key, as a player sneaking at a heap would. */
-    private static int toolOperatorSneak(CommandContext<CommandSourceStack> c) {
-        var source = c.getSource();
-        if (source.getEntity() != null || !(source.getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer player)) return 0;
-        player.setShiftKeyDown(BoolArgumentType.getBool(c, "on"));
+    private static int toolOperatorSneak(CommandContext<CommandSourceStack> c, String name) {
+        var player = operator(c.getSource(), name);
+        if (player == null) return 0;
+        boolean on = BoolArgumentType.getBool(c, "on");
+        player.setShiftKeyDown(on);
+        player.setPose(on ? Pose.CROUCHING : Pose.STANDING);
         return 1;
     }
 
-    private static int toolOperatorBreak(CommandContext<CommandSourceStack> c) {
-        var source = c.getSource();
-        if (source.getEntity() != null || !(source.getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer player)) return 0;
+    private static int toolOperatorSprint(CommandContext<CommandSourceStack> c, String name) {
+        var player = operator(c.getSource(), name);
+        if (player == null) return 0;
+        boolean on = BoolArgumentType.getBool(c, "on");
+        player.setSprinting(on);
+        if (!on) player.setKnownMovement(Vec3.ZERO);
+        return 1;
+    }
+
+    private static int toolOperatorMode(CommandContext<CommandSourceStack> c, String name) {
+        var player = operator(c.getSource(), name);
+        var mode = GameType.byName(StringArgumentType.getString(c, "gamemode"), null);
+        if (player == null || mode == null) return 0;
+        player.gameMode.changeGameModeForPlayer(mode);
+        return 1;
+    }
+
+    private static int toolOperatorGive(CommandContext<CommandSourceStack> c, String name, int count) {
+        var player = operator(c.getSource(), name);
+        var id = ResourceLocation.tryParse(StringArgumentType.getString(c, "item"));
+        var item = id == null ? null : BuiltInRegistries.ITEM.getOptional(id).orElse(null);
+        if (player == null || item == null) return 0;
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item, count));
+        return 1;
+    }
+
+    private static int toolOperatorClearHand(CommandContext<CommandSourceStack> c, String name) {
+        var player = operator(c.getSource(), name);
+        if (player == null) return 0;
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        return 1;
+    }
+
+    /** A real melee swing by this operator with a recovered cooldown (a FakePlayer's ticker never runs). */
+    private static int toolOperatorAttack(CommandContext<CommandSourceStack> c, String name) throws CommandSyntaxException {
+        var player = operator(c.getSource(), name);
+        if (player == null) return 0;
+        var target = EntityArgument.getEntity(c, "target");
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, target.getEyePosition());
+        player.chargeAttack();
+        player.attack(target);
+        return 1;
+    }
+
+    private static int toolOperatorUseOn(CommandContext<CommandSourceStack> c, String name) throws CommandSyntaxException {
+        var player = operator(c.getSource(), name);
+        if (player == null) return 0;
+        var target = EntityArgument.getEntity(c, "target");
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, target.getEyePosition());
+        var held = player.getMainHandItem();
+        var result = target instanceof Mob mob ? held.interactLivingEntity(player, mob, InteractionHand.MAIN_HAND) : InteractionResult.PASS;
+        if (result == InteractionResult.PASS) result = target.interact(player, InteractionHand.MAIN_HAND);
+        return result.consumesAction() ? 1 : 0;
+    }
+
+    private static int toolOperatorAction(CommandContext<CommandSourceStack> c, String name) throws CommandSyntaxException {
+        var player = operator(c.getSource(), name);
+        var target = yukkuri(c, "target");
+        if (player == null || target == null) return 0;
+        String key = StringArgumentType.getString(c, "care").toUpperCase(Locale.ROOT);
+        CareAction action;
+        try { action = CareAction.valueOf(key); } catch (IllegalArgumentException ex) { return 0; }
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, target.getEyePosition());
+        return InteractionDispatch.perform(player, target, action) ? 1 : 0;
+    }
+
+    private static int toolOperatorBreak(CommandContext<CommandSourceStack> c, String name) {
+        var player = operator(c.getSource(), name);
+        if (player == null) return 0;
         var pos = BlockPosArgument.getBlockPos(c, "pos");
         return player.canInteractWithBlock(pos, 0) && player.gameMode.destroyBlock(pos) ? 1 : 0;
     }

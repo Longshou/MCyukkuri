@@ -418,7 +418,10 @@ public final class Headwear implements MotorOwner {
         // The pieces become pickable after 40 ticks; scan just after that so the first one is targeted as soon as it settles.
         scanWait = 41;
         UUID lossId = shardToken != null ? shardToken : ModRandom.identity(entity.getRandom());
-        if (entity.isAlive()) entity.mind().felt(EmotionEvent.ACCESSORY_LOST, burned ? 20 : 15, "accessory_loss:" + lossId);
+        if (entity.isAlive()) {
+            entity.mind().felt(EmotionEvent.ACCESSORY_LOST, burned ? 20 : 15, "accessory_loss:" + lossId);
+            if (!"cut".equals(why)) Performances.play(entity, "sad.accessory_lost", Facts.of(""));
+        }
         GameplayLog.event(entity, "headwear", "accessory destroyed burned={} cause={} pieces={} emitted={} token={}", burned, why, shardsTotal, emitted, shardToken);
         return true;
     }
@@ -551,7 +554,7 @@ public final class Headwear implements MotorOwner {
 
     // ---- writes for status and tests -------------------------------------------------------------------------------
     private void shatterForStatus(boolean burned) {
-        if (shatter("status", burned) && entity.isAlive()) Performances.play(entity, "sad.accessory_lost", Facts.of(""));
+        shatter("status", burned);
     }
     public String force(String what) {
         switch (what) {

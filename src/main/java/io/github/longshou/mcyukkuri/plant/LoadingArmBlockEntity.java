@@ -343,7 +343,6 @@ public final class LoadingArmBlockEntity extends PlantBlockEntity {
         if (body == null) { claw.setClosed(false); endRun(); return; }
         if (!stepUp(seatY0 + TRIAL_LIFT)) return;
         if (timer == 0) GameplayLog.event(body, PlantKeys.LOG, "arm_trial");
-        if (timer % 20 == 0) Performances.play(body, "fear.grabbed", Facts.of("afraid"));
         if (++timer >= TRIAL_TICKS) { phase = Phase.CARRY; timer = 0; }
     }
 

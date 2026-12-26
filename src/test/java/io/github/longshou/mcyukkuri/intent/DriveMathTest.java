@@ -31,7 +31,7 @@ class DriveMathTest {
     }
 
     private static Chooser<StubExecutor> chooser(StubExecutor... executors) {
-        var c = new Chooser<StubExecutor>(StubExecutor::poll, (d, id) -> 1.0, e -> e.commitment, e -> e.valid, e -> e.busy, null);
+        var c = new Chooser<StubExecutor>(StubExecutor::poll, d -> 1.0, e -> e.commitment, e -> e.valid, e -> e.busy, null);
         c.bind(List.of(executors));
         return c;
     }
@@ -499,5 +499,22 @@ class DriveMathTest {
         assertEquals("aquatic:cruise:30(energy=100)", Chooser.formatOffer(o2));
         assertEquals("aquatic:rescue@inc#1:95(tier=urgent)", Chooser.formatOffer(o3));
         assertEquals("[come_ashore:70!urgent, cruise:30, rescue@inc#1:95!urgent]", Chooser.formatTop(List.of(o1, o2, o3)));
+    }
+
+    @Test
+    void weightLookupSeesOfferTier() {
+        var exec = new StubExecutor();
+        exec.offers = List.of(
+                offer("forage", "grab", "a", 50, Tier.ORDINARY, "w"),
+                offer("forage", "grab", "b", 50, Tier.URGENT, "w"));
+        var c = new Chooser<StubExecutor>(StubExecutor::poll,
+                d -> d.tier() == Tier.ORDINARY ? 0.2 : 1.0, e -> e.commitment, e -> e.valid, e -> e.busy, null);
+        c.bind(List.of(exec));
+        assertTrue(c.selected(exec, 100, 1));
+        var snap = c.snapshot(100);
+        var ordinary = snap.offers().stream().filter(o -> o.tier() == Tier.ORDINARY).findFirst().orElseThrow();
+        var urgent = snap.offers().stream().filter(o -> o.tier() == Tier.URGENT).findFirst().orElseThrow();
+        assertEquals(10.0, ordinary.score(), 1e-9);
+        assertEquals(50.0, urgent.score(), 1e-9);
     }
 }

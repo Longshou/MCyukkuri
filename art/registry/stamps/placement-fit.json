@@ -9,7 +9,7 @@
   },
   "inputs": {
     "files": {
-      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "f616a4ebf16f96ce7260ba4cded19ce93bd21f3f",
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "916759994a0847ed034dee81f38edc024d8938d9",
       "standards/yukkuri-library/presentation/placement-fit/README.md": "3b0bfc459ca6a5dda0b2a01667aad4d35fafbbf0",
       "standards/yukkuri-library/presentation/placement-fit/recipe.json": "c304f217a4867b5e0dceed0105434fb77f2d919a",
       "standards/yukkuri-library/presentation/placement-fit/styles/alice.py": "6404b6717e4d72e05adfb4979b528ce46b675822",
@@ -74,15 +74,15 @@
       "scripts/": "e6a82b1993ac7a312b57c7cb239fcec57483f32d867cf4ac3ef24b3d40c3b5a4",
       "src/main/resources/assets/mcyukkuri/textures/": "672c45b3ab8ab9c526a2820ff07412c64cf14a0863ff39f7d6756586abadd490",
       "standards/yukkuri-library/expressions/": "1f5e280a4db0edd8f86992ca1c68886b15a78efe0bbe6e88933cf06d1a2f2f50",
-      "standards/yukkuri-library/presentation/": "eb46bed40ac9669863a732727108257fbc0612679a5b99906cfa614acf996ee3",
+      "standards/yukkuri-library/presentation/": "71930873d964cd428ae2b07dbae3585866064cdf351d7587be60b8656568ccd2",
       "standards/yukkuri-library/presentation/placement-fit/": "dfd913bf45337f21bf3573dba2dfd88b5d76d4cf5e038b2092e4d6e3d55c031e",
       "standards/yukkuri-library/presentation/placement-fit/styles/": "247276c06e3222720df5825d53ceb7a60f1dda65d8902020950b715b2880967d",
       "standards/yukkuri-library/subspecies/rare-forms/": "54e51ef6c5373738f9aae70a0415965b612c37907cf0f3d0f0433780119fa635",
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_longtail/": "ada0dd2c911a0b2f80e4d346de3e5c3bfa802edef1cf6212d7ceeb0d6d709c46",
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_roundtail/": "1ae9a1039155c24c0127ea1694e321d08597b1a5031fe05fafdacce8dec999e1",
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/marisa_kotatsu/": "ba658bfa3dd4081c61d5e0a7c8ab3646d70fa57121fb7b7330822faa8c4a44ba",
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/myon/": "b304106591f8eaee9f0a32f4846486fa5808d1aaeb683fb91fdd4001df4f0f05",
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/myon_redeye/": "36fcf7ad454db07e2ca4484f6b6fa33becccd321439ea022378d3013b1e952fd"
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_longtail/": "ea5593da127e17707528e599b1d31cdfbb6ab3553117831823b3918416c3868a",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_roundtail/": "8caad4d5715a059d6c281248dede9e54f54586c6502bd2e81b600fe8c277adad",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/marisa_kotatsu/": "e0e5d0c40dda23566692642cfced9e4ed7627648e374f03f7bb7875816c7a8b4",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/myon/": "f28a86d655cf1841d699a084de121eb7cffe02f2b9cab0ff5b025f140d67955d",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/myon_redeye/": "caea49a28c6e9cc40669af4983d2502e6e38e7bb80a93697ccb17954b044b731"
     }
   },
   "listed": {
@@ -111,16 +111,16 @@
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu": "43c561c9b2ae"
   },
   "producers": {
-    "alice-appearance": "f6c05ff60eec49cd",
-    "predator-assets": "d82f1cfa93a1639c",
-    "rare-forms": "142995d86561125a",
+    "alice-appearance": "a6d23c47c44d55bf",
+    "predator-assets": "97de56cfac0b4e8f",
+    "rare-forms": "48347a1e325e7454",
     "subspecies": "384791b4e6d87a17"
   },
   "ledger": {
     "path": "art/source/placement-fit/manifest.json",
     "kind": "placement_fit",
-    "blob": "c4cc32d5aedc66ec3b7177b26c574553428bd5a2",
-    "inputs_digest": "677550f5d5eeeb4a8d76fde8c2467359e95cad50d52ca360e4ebb61d28545872",
-    "outputs_digest": "6804356b0ae5b7b853e09711e0f237d19bd1a2f49f90b53bb703a9a7a0657971"
+    "blob": "c7f9f0bb8e8264ddc5a446d4ae64ff4c0a15bcab",
+    "inputs_digest": "fc6662ebec5ed88b0082c0028d9d0dfcd671713a4da386ce877b22a40fdbf5f8",
+    "outputs_digest": "1405828d6e7437052d1399c3b10a114fa6cb725637112281829181f9144fcbe4"
   }
 }

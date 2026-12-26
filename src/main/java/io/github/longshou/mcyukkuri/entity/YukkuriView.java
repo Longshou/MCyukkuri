@@ -7,6 +7,7 @@ import io.github.longshou.mcyukkuri.headwear.PlacedHatView;
 import io.github.longshou.mcyukkuri.life.NestLayout;
 import io.github.longshou.mcyukkuri.motor.geom.SeparationStep.Turn;
 import io.github.longshou.mcyukkuri.motor.Held;
+import io.github.longshou.mcyukkuri.pose.BrimTip;
 import io.github.longshou.mcyukkuri.pose.Clips;
 import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife;
 import java.util.List;
@@ -145,6 +146,8 @@ public interface YukkuriView {
     boolean pairedContact();
     /** In the nuzzle side by side, whose clips keep the two from entering each other. */
     default boolean cheekToCheek() { return getAnimationId().startsWith("snuggle_"); }
+    /** Lying against another: cheek to cheek, or a parent and its young in a hug. The only time a hat gives way to another body. */
+    default boolean embracing() { return BrimTip.embrace(getAnimationId()); }
     int carePartnerId();
     BlockPos occupiedBed();
     float boardingDistance(BlockPos bed);
@@ -211,6 +214,7 @@ public interface YukkuriView {
     int liveDeliveryTicks();
     int liveChildCount();
     float birthChildScale(int index);
+    YukkuriSyncState.LiveChildren liveChildrenSync();
     int liveBornMask();
     YukkuriVariant liveChildVariant(int index);
     String liveChildAssetId(int index);

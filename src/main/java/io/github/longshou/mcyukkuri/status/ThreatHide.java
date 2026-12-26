@@ -23,6 +23,16 @@ final class ThreatHide {
 
     enum Release { NONE, PEER_SCUFFLE, URGENT, CORNERED_CAP }
 
+    /** Whether a peer punishment handoff may still pick a response face/emotion instead of leaving an existing decision intact. */
+    static boolean shouldOverwritePeer(boolean nonYukkuri, boolean defenseActive, boolean panicking) {
+        return !nonYukkuri && !defenseActive && !panicking;
+    }
+
+    /** Whether a predator body can menace prey (keeps sleeping adults visible so prey still steer clear). */
+    static boolean menacingBody(boolean alive, boolean passenger, boolean inert, boolean adult, boolean nestling) {
+        return alive && !passenger && !inert && adult && !nestling;
+    }
+
     private ThreatHide() {}
 
     static int attackedMemory(boolean threat) { return threat ? ATTACKED_THREAT : ATTACKED_PEER; }

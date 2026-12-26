@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "note": "Reviewed, intentionally accepted behaviour-rule hits. Each entry requires rule, reason, and added (YYYY-MM-DD); optional scene (exact id or '*'), match (regex against joined evidence/call_site), actor_label, and check (for floor entries).",
+  "entries": []
+}

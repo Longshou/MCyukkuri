@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.Predicate;
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -45,7 +46,7 @@ public final class HullSurface implements HatSurface {
     /** The captain's seat line and bow-facing pose; a swollen underside can rest above the floor. */
     public static boolean captainAtRest(PlacedHatEntity hat, YukkuriEntity body) {
         return onCaptainSeat(hat, hat.riders().local(body.getUUID()))
-                && Math.abs(hat.riders().yaw(body.getUUID())) <= 3;
+                && Math.abs(Mth.wrapDegrees(hat.riders().yaw(body.getUUID()))) <= 3;
     }
     @Override public boolean settled(PlacedHatEntity hat, YukkuriEntity body) {
         if (hat.capsized()) return false;

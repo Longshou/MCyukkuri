@@ -27,6 +27,7 @@ public abstract class Choreography {
     private final Map<String, Intent> intents = new HashMap<>();
     private String beat;
     private long beatStart;
+    private long lastPauseTick = Long.MIN_VALUE;
     private int beatTicks;
     private boolean resume;
     private YukkuriEntity host;
@@ -159,7 +160,23 @@ public abstract class Choreography {
         String role = engaged(body);
         if (role == null || intent == null || intents.get(role) != intent || result == IntentRunner.Result.RUNNING) return;
         intents.remove(role);
-        if (beats().get(beat) instanceof Beat.Perform p && lead(p).equals(role)) enter(p.next(), Report.of(role, intent, result), "report");
+        Beat current = beats().get(beat);
+        if (current instanceof Beat.Perform p && lead(p).equals(role)) {
+            enter(p.next(), Report.of(role, intent, result), "report");
+        } else if (result == IntentRunner.Result.INTERRUPTED) {
+            // Rebuild a displaced side role's intent so a recovered catcher/helper resumes its post once free.
+            Supplier<Intent> supplier = current.cast().get(role);
+            Intent rebuilt = supplier == null ? null : supplier.get();
+            if (rebuilt != null) intents.put(role, rebuilt);
+        }
+    }
+
+    /** Slides the current beat start forward by one tick while its domain clock is paused, at most once per game tick. */
+    protected final void pauseBeat() {
+        long now = now();
+        if (beat == null || lastPauseTick == now) return;
+        lastPauseTick = now;
+        beatStart++;
     }
 
     /** A jump the domain clock decides (a blocked outlet, a finished brood), logged like every beat change. */
@@ -197,6 +214,7 @@ public abstract class Choreography {
         loadData(tag);
         String at = resume(tag.getString("Beat"));
         beat = beats().containsKey(at) ? at : null;
+        lastPauseTick = Long.MIN_VALUE;
         resume = beat != null;
         log("load id={} beat={} roles={}", id, beat == null ? "none" : beat, roles.keySet());
     }
@@ -220,6 +238,7 @@ public abstract class Choreography {
             }
             beat = next;
             beatStart = now();
+            lastPauseTick = Long.MIN_VALUE;
             Beat b = beats().get(next);
             if (b instanceof Beat.Branch branch) {
                 from = next;

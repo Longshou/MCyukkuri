@@ -85,13 +85,15 @@ public final class NestComfort {
         var r = read(e, bed.grade());
         double pride = r.deficit() * r.sensitivity(), joy = r.surplus() * r.sensitivity(), unworthy = r.unworthy() * (r.grade() - 1) / 2;
         double roll = e.getRandom().nextDouble();
+        boolean threatened = e.status().reactions().threat().responding() || e.strongMoment();
+        boolean calm = !threatened && !e.mind().feeling().subdued();
         Settle settle;
         if (refusedBefore) settle = Settle.GIVE_IN;
         else if (energy > 20 && roll < ramp(pride, 1.0, 1.6)) settle = Settle.REFUSE;
         else if (roll < ramp(pride, .3, 1.0)) settle = Settle.GRUMBLE;
         else if (roll < ramp(unworthy, .2, .8)) settle = Settle.UNEASY;
-        else if (roll < ramp(joy, .5, 1.5)) settle = Settle.DELIGHTED;
-        else if (roll < ramp(r.anxiety() * (r.grade() - 1) / 2, .2, .7)) settle = Settle.SOOTHED;
+        else if (calm && roll < ramp(joy, .5, 1.5)) settle = Settle.DELIGHTED;
+        else if (!threatened && roll < ramp(r.anxiety() * (r.grade() - 1) / 2, .2, .7)) settle = Settle.SOOTHED;
         else settle = Settle.CONTENT;
         int wait = 0;
         if (settle.action != null) { if (e.showReaction(settle.action, settle.face, settle.line)) wait = (int) Math.ceil(settle.action.duration() * 20); }

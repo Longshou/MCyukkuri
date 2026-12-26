@@ -129,6 +129,7 @@ ANGRY_EVENTS = {
     'fume', 'puff', 'food_complain', 'food_grudge', 'food_spit', 'beg_curse', 'beg_grudge',
     'beg_refuse', 'beg_robbed', 'child_curse_parent', 'driven_curse', 'protect_angered',
     'protect_taunt', 'predator_defy', 'hurt_defy', 'doll_snatch_defy', 'basket_refuse_defiant',
+    'protect_threat',
     'refuse', 'wash_refuse', 'heat_refuse', 'hunt_refuse', 'offer_refuse', 'snack_refuse',
     'lesson_refused', 'sever_protest', 'sever_cold_scoff', 'sibling_sever_protest_elder', 'sibling_sever_protest_younger',
     'scorn_hurt', 'mold_scorn', 'mold_resist', 'hatless_jeer', 'hatless_monster',
@@ -140,8 +141,9 @@ ANGRY_EVENTS = {
     'pit_order', 'wait_impatient', 'renamed_upset', 'mood_bad', 'question_deny',
     'wait_again_puff', 'wait_again_shrug', 'wake_grumpy',
     'wake_shout', 'wake_peer_grumpy', 'wake_stay', 'wake_defy',
-    'kin_charge', 'kin_charge_more', 'jealous_puff', 'jealous_shove',
-    'corpse_guard_drive', 'corpse_eater_defiant', 'kin_died_cold', 'contest_puff_raid',
+    'kin_charge', 'kin_charge_more', 'kin_stand', 'jealous_puff', 'jealous_shove',
+    'corpse_guard_drive', 'corpse_guard_warn', 'corpse_eater_defiant', 'kin_died_cold', 'contest_puff_raid',
+    'child_search_grumble',
 }
 SAD_EVENTS = {
     'hungry', 'famine', 'cold', 'mourn_miss', 'mourn_recall', 'mourn_sob', 'mourn_sob_cold', 'family_died',
@@ -162,19 +164,21 @@ SAD_EVENTS = {
     'load_hesitate', 'left_ashore_again_cold', 'left_ashore_last_warm', 'left_ashore_last_cold',
     'drive_child_tearful_left', 'scold_endure', 'scold_shrink', 'scold_break', 'scold_crushed',
     'scold_contrast_ashamed', 'chastened_sob', 'chastened_sniff', 'meal_chastened_sigh', 'ask_stammer',
-    'kin_plea_nuzzle', 'kin_plea_kowtow', 'kin_plea_cry', 'kin_reunion', 'kin_huddle', 'kin_lift_tense',
+    'kin_plea_nuzzle', 'kin_plea_kowtow', 'kin_plea_cry', 'kin_beg', 'kin_beside', 'kin_reunion', 'kin_huddle', 'kin_lift_tense',
     'owner_welcome_hang_back', 'jealous_gave_up', 'quarrel_apology',
     'kin_comfort_come', 'kin_comfort_pressed', 'kin_comfort_received',
     'corpse_guard_relent', 'corpse_guard_give_up', 'corpse_eater_unwilling', 'corpse_eater_ashamed',
-    'corpse_eater_tempt', 'kin_died_brief', 'ask_repeat_fear',
+    'corpse_eater_tempt', 'corpse_eater_tempt_ashamed', 'corpse_eater_tempt_desperate', 'corpse_eater_tempt_hollow',
+    'carrion_drawn', 'carrion_stench_retreat', 'kin_died_brief', 'ask_repeat_fear',
     'forage_beg_empty', 'forage_beg_timid', 'forage_beg_weary', 'forage_beg_giveup',
-    'dish_wait_timid', 'wake_sorry',
+    'dish_wait_timid', 'wake_sorry', 'child_search_blame', 'betrayed', 'edge_mutter',
 }
 CURIOUS_EVENTS = {
     'badge_ask', 'ask_food', 'ask_play', 'ask_snack', 'ask_walk', 'ask_water',
     'ask_repeat_worry',
     'exam_unsure', 'junk_unsure', 'house_peek', 'unrecognized', 'question_confused',
-    'cmd_lost', 'scold_contrast_dazed', 'soothe_dazed', 'wake_failed',
+    'cmd_lost', 'scold_contrast_dazed', 'soothe_dazed', 'wake_failed', 'carrion_look', 'corpse_eater_tempt_greedy',
+    'child_search_ask_peer', 'wake_dazed', 'shaken_check',
 }
 PROUD_EVENTS = {
     'badge_proud', 'shop_sold_proud', 'contest_won_bed', 'contest_won_doll', 'contest_won_food',
@@ -182,6 +186,7 @@ PROUD_EVENTS = {
     'lesson_praised', 'deibu_developed', 'doll_snatch_claim',
     'ask_good_proud', 'ask_good_bluff', 'dish_guard_claim',
     'explore_return', 'bandit_gloat', 'narrate_steal_bold', 'addr_band_boss', 'food_delight_bandit',
+    'child_lost_brave',
 }
 CHEERFUL_EVENTS = {
     'fed', 'food_found', 'food_delight', 'glow', 'glow_hum', 'awake', 'nuzzle',
@@ -196,7 +201,7 @@ CHEERFUL_EVENTS = {
     'cmd_come', 'cmd_follow_distracted', 'cmd_follow_hurry',
     'convoy_call', 'soothe_teary_smile', 'soothe_nuzzle', 'soothe_recovered', 'forgiven_tail', 'pet_praised', 'ask_deflect',
     'kin_lift_calm', 'owner_welcome_leap', 'quarrel_apology_answered', 'predator_meal_tasty',
-    'wake_call', 'explore_rally', 'explore_depart',
+    'wake_call', 'explore_rally', 'explore_depart', 'reunion_brief', 'shaken_over',
 }
 # Beat variants an event's lines are split by (the beat the pet's numbers chose); they set the voice before its event does.
 VARIANT_EMOTIONS = {

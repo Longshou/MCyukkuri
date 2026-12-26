@@ -178,6 +178,13 @@ final class PredatorFlight {
         return orbit;
     }
 
+    /** Whether a grounded or swimming flying predator should take off into {@link Task#LAND} to clear water. */
+    static boolean shouldEscapeWater(boolean predator, boolean flying, boolean inWater,
+                                     boolean readyForLanding, boolean passenger,
+                                     boolean leashed, boolean onFire, boolean nonYukkuri, boolean nestling) {
+        return predator && !flying && inWater && readyForLanding && !passenger && !leashed && !onFire && !nonYukkuri && !nestling;
+    }
+
     static double firstFlightRadius(double capability) { return 3 + 4 * Math.clamp(capability, 0, 1); }
     static double firstFlightLift(double capability) { return 1 + 1.2 * Math.clamp(capability, 0, 1); }
 

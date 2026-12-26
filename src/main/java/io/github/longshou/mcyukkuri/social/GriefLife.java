@@ -102,7 +102,8 @@ public final class GriefLife {
     public static void dying(YukkuriEntity dying, String cause, int ticks) {
         if (!(dying.level() instanceof ServerLevel level)) return;
         var kin = Senses.witnesses(level, dying.getEyePosition(), null, Cue.DYING_CRY, dying).stream().map(Senses.Witness::body)
-                .filter(other -> kinOf(level, dying, other)).sorted(Comparator.comparingDouble(dying::distanceToSqr)).toList();
+                .filter(other -> kinOf(level, dying, other) && other.life().canRecognize(dying))
+                .sorted(Comparator.comparingDouble(dying::distanceToSqr)).toList();
         if ("offering".equals(cause) || dying.offering().dedicate()) {
             // "Please eat me": the offering line replaces the ordinary last words; the other kin still grieve.
             String giveFace = dying.offering().giveStartFace();
@@ -164,7 +165,7 @@ public final class GriefLife {
         if (challenger != null) {
             if (!protecting) {
                 // Approaching but not yet taunting: give up if it drags on, the predator died, or it stopped hunting anything (observable; never reads its target).
-                if (++protectTicks > 40 || !challenger.isAlive() || !challenger.predator().active()) {
+                if (++protectTicks > 40 || !challenger.isAlive() || !challenger.predator().huntingNow()) {
                     challenger = protectedChild = null; endangeredChildren = List.of(); decision = "approach_unavailable";
                 }
             }
@@ -210,24 +211,34 @@ public final class GriefLife {
         if (!(predator instanceof YukkuriEntity hunter) || sacrificeWait > 0) return false;
         if (!YukkuriConfig.SACRIFICE.get() || !entity.isAlive() || !entity.family().adult() || entity.body().dying() || entity.life().isSleeping()
                 || entity.profile().dangerToYukkuri() || entity.profile().houseBody() || entity.inert()
-                || entity.family().carry().bound()) {
+                || entity.isPassenger() || entity.isOnFire() || entity.isInWaterOrBubble()
+                || entity.isCommandPlaying() || entity.operations().active()
+                || entity.family().carry().bound() || entity.kinWitness().engaged()) {
             danger = "none"; decision = "unavailable"; chance = 0; physicalBlock = protectBlock(); decided = false;
             return false;
         }
-        if (!hunter.predator().active()) {
+        if (!hunter.predator().huntingNow()) {
             decidedDangers.removeIf(d -> d.predator().equals(hunter.getUUID()));
             danger = "none"; decision = "waiting"; chance = 0; decided = false;
             return false;
         }
-        // Every remembered child the hunter menaces, nearest first (a parent of several young remembers each): she tries them in turn, not only the nearest.
-        CompanionMemory.Entry remembered = null;
+        // Every remembered child (plus a seen expecting/weak mate) the hunter menaces, nearest first.
+        UUID firstId = null;
         var endangered = new ArrayList<YukkuriEntity>();
         for (var entry : entity.family().headcount().protectedChildren()) {
             if (!menaces(hunter, entry) || !(level().getEntity(entry.id()) instanceof YukkuriEntity kid) || !kid.isAlive()) continue;
-            if (remembered == null) remembered = entry;
+            if (firstId == null) firstId = entry.id();
             endangered.add(kid);
         }
-        if (remembered == null) {
+        var mateId = entity.family().partner();
+        if (mateId != null && level().getEntity(mateId) instanceof YukkuriEntity mate && mate.isAlive()
+                && (mate.family().pregnant() || mate.family().laboring() || mate.body().weak())
+                && entity.life().canRecognize(mate) && Senses.sees(entity, mate)
+                && (hunter.predator().pursuing() || hunter.distanceToSqr(mate.position()) <= MENACE_RANGE * MENACE_RANGE)) {
+            if (firstId == null) firstId = mateId;
+            endangered.add(mate);
+        }
+        if (firstId == null) {
             // A dead or unloaded entry must not lock out a later, still-living sibling under the same predator (M4): none is endangered now.
             danger = "none"; decision = "waiting"; chance = 0; decided = false;
             return false;
@@ -241,8 +252,8 @@ public final class GriefLife {
             return false;
         }
         var child = endangered.getFirst();
-        var dangerKey = new Danger(hunter.getUUID(), remembered.id());
-        danger = "#" + hunter.getId() + "->child#" + remembered.id();
+        var dangerKey = new Danger(hunter.getUUID(), firstId);
+        danger = "#" + hunter.getId() + "->child#" + firstId;
         physicalBlock = protectBlock();
         chance = protectChance();
         if (decidedDangers.contains(dangerKey)) { decided = true; return false; }
@@ -250,7 +261,7 @@ public final class GriefLife {
         decided = false; decision = "pending";
         int roll = entity.getRandom().nextInt(100);
         GameplayLog.event(entity, "grief", "protection decision predator={} child={} chance={} roll={} physicalBlock={} nutrition={} energy={} health={}",
-                hunter.getUUID(), remembered.id(), chance, roll, physicalBlock, entity.life().nutrition(), entity.life().energy(), entity.getHealth());
+                hunter.getUUID(), firstId, chance, roll, physicalBlock, entity.life().nutrition(), entity.life().energy(), entity.getHealth());
         if (roll >= chance) {
             entity.life().personality().decided("protect_child_declined");
             decision = "declined"; decided = true;
@@ -258,18 +269,18 @@ public final class GriefLife {
         }
         if (!physicalBlock.equals("none")) {
             decision = "divert_blocked"; decided = true;
-            GameplayLog.event(entity, "grief", "protection diversion refused predator={} child={} chance={}", hunter.getUUID(), remembered.id(), chance);
+            GameplayLog.event(entity, "grief", "protection diversion refused predator={} child={} chance={}", hunter.getUUID(), firstId, chance);
             return false;
         }
         challenger = hunter; protectedChild = child; endangeredChildren = endangered; protectTicks = tauntTicks = 0; unseenSince = 0;
         entity.life().personality().decided("protect_child");
         decision = "approaching"; decided = true;
-        GameplayLog.event(entity, "grief", "protection approach predator={} child={} chance={}", hunter.getUUID(), remembered.id(), chance);
+        GameplayLog.event(entity, "grief", "protection approach predator={} child={} chance={}", hunter.getUUID(), firstId, chance);
         return true;
     }
     /** Common-sense trigger only: the hunter is visibly in the air (an airborne predator's own attack posture) or close to where the child was last seen. */
     private boolean menaces(YukkuriEntity hunter, CompanionMemory.Entry remembered) {
-        return hunter.predatorFlying() || hunter.distanceToSqr(remembered.lastPos()) <= MENACE_RANGE * MENACE_RANGE;
+        return hunter.predator().pursuing() || hunter.distanceToSqr(remembered.lastPos()) <= MENACE_RANGE * MENACE_RANGE;
     }
     /**
      * Project initial values for a parent deciding whether to put itself between its child and a current hunt.
@@ -356,7 +367,7 @@ public final class GriefLife {
                 decision = "taunting";
                 // The one who draws the predator off says so ("I'll lead it away, run!"); a taunt it ignores is only the puff at it.
                 Performances.play(entity, "sad.protect_taunt", Facts.of(diverts ? "sacrifice" : "protect_taunt"));
-                GameplayLog.event(entity,"grief","protection taunt predator={} child={} distance={}",challenger.getUUID(),protectedChild.getUUID(),entity.distanceTo(challenger));
+                GameplayLog.event(entity,"grief","protection taunt predator={} child={} distance={}",challenger.getUUID(),protectedChild==null?null:protectedChild.getUUID(),entity.distanceTo(challenger));
             }
             if (diverts) {
                 decision = "diverted"; sacrificeWait = 3600; drawn = challenger.getUUID();

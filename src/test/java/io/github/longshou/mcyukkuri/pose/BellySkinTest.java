@@ -27,6 +27,7 @@ class BellySkinTest {
             var belly = Belly.of(id);
             var skin = new BellySkin(mesh, parts.stream().mapToInt(Integer::intValue).toArray(), belly);
             skin.pose(1, (i, out) -> out.set(mesh[i * 8], mesh[i * 8 + 1], mesh[i * 8 + 2]), (point, rest, first) -> belly.swell(point, 1, 0, Belly.Layer.SKIN),
+                    (point, rest, first) -> belly.swell(point, 1, 0, Belly.Layer.SKIN),
                     (i, out) -> out.set(mesh[i * 8 + 5], mesh[i * 8 + 6], mesh[i * 8 + 7]));
             Vector3f[] points = {new Vector3f(), new Vector3f(), new Vector3f()}, light = {new Vector3f(), new Vector3f(), new Vector3f()};
             for (int p = 0; p < parts.size(); p += 2) for (int first = parts.get(p); first < parts.get(p) + parts.get(p + 1); first += 3) {

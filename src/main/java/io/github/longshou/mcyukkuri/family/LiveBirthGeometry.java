@@ -14,6 +14,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 import io.github.longshou.mcyukkuri.pose.Belly;
+import io.github.longshou.mcyukkuri.pose.BirthOpening;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -69,15 +70,13 @@ public final class LiveBirthGeometry {
     }
     /** Forces the pose and body tables to load (resource warm-up). */
     public static void warm(){BodyShape.of("reimu");POSES.size();}
-    /** A live newborn's size (GrowthSize, the life-stage size standard). */
-    public static final float BABY_SCALE=GrowthSize.LIVE;
     /** Loaded server ticks: a lead-in of visible labour signs, then for each child a strain, two pushes and a rest.
      *  The sequence follows the reference panels; these durations are this project's presentation choices (original):
      *  the later children strain for less (STRAIN_LATER), as a practised, more tired mother does. */
     public static final int PREPARATION=100, STRAIN=28, STRAIN_LATER=20, EMERGENCE=64, REST=48,
             INTERVAL=STRAIN+EMERGENCE+REST, RECOVERY=160;
-    /** The shortest flight into a hat (ticks): low over its brim, never up before her face. */
-    public static final int CATCH_ARC_TICKS=6;
+    /** The shortest and the longest flight into a hat (ticks): low over its brim, never up before her face. */
+    public static final int CATCH_ARC_TICKS=3, CATCH_ARC_LONGEST=6;
     public static int strain(int index){return index<=0?STRAIN:STRAIN_LATER;}
     public static int interval(int index){return strain(index)+EMERGENCE+REST;}
     public static int cycleStart(int index){int start=PREPARATION;for(int i=0;i<Math.max(0,index);i++)start+=interval(i);return start;}
@@ -139,18 +138,23 @@ public final class LiveBirthGeometry {
     }
     public static float smooth(float value){float q=Math.clamp(value,0,1);return q*q*(3-2*q);}
     /** Fast at first so a pregnancy shows early (a quarter of the term is already half a belly), then settles to the full term belly.
-     *  All children together take only {@link #TAKEN} of it: any less belly before the last one is out, and her crying mouth comes down on the opening. */
+     *  All children together take only {@link #TAKEN} of it: any less belly before the last one is out, and her crying mouth comes down on the opening, which is where the navel is. */
     public static float belly(float progress,int born,int count){return smooth((float)Math.sqrt(Math.clamp(progress,0f,1f)))*(1-TAKEN*born/Math.max(1,count));}
-    private static final float TAKEN=.37f;
+    private static final float TAKEN=.22f;
     /** What is left of the belly in the postpartum rest at first. */
-    public static final float LEFT=.22f;
+    private static final float LEFT=.22f;
     /** The belly as drawn: the synchronized one steps down when a child is born, the drawn one goes down with it on its way out. */
     public static float drawnBelly(YukkuriView mother){
-        float belly=mother.livePregnancyProgress();int born=Integer.bitCount(mother.liveBornMask()),count=mother.liveChildCount();
-        if(mother.liveDeliveryTicks()<0||born>=count)return belly;
-        float out=smooth((emergenceProgress(mother.liveDeliveryTicks(),born)-.42f)/.58f);
-        return belly*(1-TAKEN*(born+out)/count)/(1-TAKEN*born/count);
+        if(mother.liveDeliveryTicks()<0)return mother.livePregnancyProgress();
+        return emptied(mother,smooth((emergenceProgress(mother.liveDeliveryTicks(),Integer.bitCount(mother.liveBornMask()))-.42f)/.58f));
     }
+    /** Her belly with this much of the next child out of it. */
+    private static float emptied(YukkuriView mother,float out){
+        float belly=mother.livePregnancyProgress();int born=Integer.bitCount(mother.liveBornMask()),count=mother.liveChildCount();
+        return born>=count?belly:belly*(1-TAKEN*(born+out)/count)/(1-TAKEN*born/count);
+    }
+    /** How far the opening is still out of the skin so much into the rest after the last birth: it closes with the first long breath, while her mouth is well above it. */
+    public static float closing(float belly){return smooth((belly/(1-TAKEN)-.87f)/.11f);}
     /** The belly so many ticks into the postpartum rest, on from the last birth: it sinks as she breathes out twice in the {@code postpartum} clip. */
     public static float restingBelly(float ticks){
         return LEFT*Math.max(0,1-ticks/RECOVERY)+(1-TAKEN-LEFT)*(1-.55f*smooth((ticks-6)/20)-.45f*smooth((ticks-30)/20));
@@ -187,43 +191,44 @@ public final class LiveBirthGeometry {
         return unbornDimensions(FamilyData.BirthKind.LIVE,child).scale(globalScale);
     }
     public static List<AABB> childEnvelope(FamilyData.Child child,float scale,Vec3 feet,float yaw){
-        float growth=GrowthSize.physicalBirth(FamilyData.BirthKind.LIVE,child);
-        return HatGeometry.envelope(child.variant,feet,yaw,childDimensions(child,scale).makeBoundingBox(feet),growth*scale/16,
-                HatScale.of(growth,child.subspeciesFlags)*scale/16,
-                child.variant==YukkuriVariant.MARISA?HatGeometry.wornForm(SubspeciesLife.assetId(child.variant,child.subspeciesFlags),Kind.values()[child.subspeciesFlags&15]):null);
+        return envelope(child.variant,child.subspeciesFlags,GrowthSize.physicalBirth(FamilyData.BirthKind.LIVE,child),scale,feet,yaw);
+    }
+    private static List<AABB> envelope(YukkuriVariant variant,int flags,float growth,float scale,Vec3 feet,float yaw){
+        return HatGeometry.envelope(variant,feet,yaw,selectedDimensions(variant,flags).scale(growth*scale).makeBoundingBox(feet),growth*scale/16,
+                HatScale.of(growth,flags)*scale/16,
+                variant==YukkuriVariant.MARISA?HatGeometry.wornForm(SubspeciesLife.assetId(variant,flags),Kind.values()[flags&15]):null);
     }
     /** The size of one unborn body at its own birth scale and form, before the mother's render scale. */
     public static EntityDimensions unbornDimensions(FamilyData.BirthKind kind,FamilyData.Child child){
         return selectedDimensions(child.variant,child.subspeciesFlags).scale(GrowthSize.physicalBirth(kind,child));
     }
-    public static Vector3f modelOutlet(YukkuriView mother,float belly,float contraction){
-        return Belly.of(mother.assetId()).outlet(belly,contraction);
-    }
-    public static Vec3 outlet(YukkuriView mother){
+    /** How far ahead of her origin the birth opening is (blocks, at growth 1). */
+    private static double openingFront(YukkuriView mother){
         // Client family state has no brood ledger; museum actors intentionally have no real brood either.
-        return new Vec3(modelOutlet(mother,mother.livePregnancyProgress(),0)).scale(1/16d);
+        return -Belly.of(mother.assetId()).opening(mother.livePregnancyProgress(),0).z/16;
     }
     /** How far ahead of her origin the newborn comes out (blocks, before scale): on the ground the full newborn must clear the
      *  maternal collision volume before becoming an entity; the client draws the emergence up to it from the synchronized view. */
     public static double visibleExitFront(YukkuriView mother,int index){
         if(mother.getAnimationId().equals("boat_labor"))
-            return -outlet(mother).z*mother.growthScale()+selectedDimensions(mother.liveChildVariant(index),mother.liveChildAssetId(index)).width()*mother.birthChildScale(index)/2;
-        return Math.max(-outlet(mother).z*mother.growthScale()+.15,mother.getBbWidth()/mother.getScale()*.5+.15);
+            return openingFront(mother)*mother.growthScale()+selectedDimensions(mother.liveChildVariant(index),mother.liveChildAssetId(index)).width()*mother.birthChildScale(index)/2;
+        return Math.max(openingFront(mother)*mother.growthScale()+.15,mother.getBbWidth()/mother.getScale()*.5+.15);
     }
-    /** Outlet in the cabin frame, with the newborn's centre just beyond the swollen outlet. */
+    /** How high the newborn's feet are then (blocks, before scale): the opening's upper edge is over all of it and what it wears, so it came out downwards. */
+    public static double visibleExitHeight(YukkuriView mother,int index){
+        float size=mother.birthChildScale(index);var variant=mother.liveChildVariant(index);int flags=mother.liveChildrenSync().morphAt(index);
+        double top=selectedDimensions(variant,flags).height()*size*BirthOpening.CROWN;
+        for(var box:envelope(variant,flags,size,1,Vec3.ZERO,0))top=Math.max(top,box.maxY);
+        return Math.max(FLOOR,Belly.of(mother.assetId()).edge(emptied(mother,1),0)/16*mother.growthScale()-top);
+    }
+    /** A newborn on its way out stays this far over the floor (blocks). */
+    public static final double FLOOR=.015;
+    /** Exit in the cabin frame, with the newborn's centre just beyond the swollen opening. */
     public static Vec3 cabinExit(YukkuriEntity mother,int index){
-        var outlet=outlet(mother).scale(mother.growthScale());
         var child=childDimensions(mother.family().brood().children.get(index),1);
-        return releasePose(mother,new Vec3(0,Math.max(.015,outlet.y-child.height()/2),outlet.z-child.width()/2),mother.family().birthCabin().clip());
+        return releasePose(mother,new Vec3(0,visibleExitHeight(mother,index),-openingFront(mother)*mother.growthScale()-child.width()/2),mother.family().birthCabin().clip());
     }
-    public static Vec3 localExit(YukkuriEntity mother,int index){
-        float size=mother.growthScale();
-        var outlet=outlet(mother).scale(size);
-        double front=visibleExitFront(mother,index);
-        var brood=mother.family().brood();
-        float height=brood!=null&&index>=0&&index<brood.children.size()?childDimensions(brood.children.get(index),1).height():.6f*BABY_SCALE;
-        return new Vec3(0,Math.max(.015,outlet.y-height*.5),-front);
-    }
+    public static Vec3 localExit(YukkuriEntity mother,int index){return new Vec3(0,visibleExitHeight(mother,index),-visibleExitFront(mother,index));}
     public static Vec3 position(YukkuriEntity mother,int index){return position(mother,index,mother.yBodyRot);}
     public static Vec3 position(YukkuriEntity mother,int index,float yaw){
         return position(mother,index,mother.position(),yaw);

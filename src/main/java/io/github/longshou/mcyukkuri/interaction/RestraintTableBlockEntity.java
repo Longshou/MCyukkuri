@@ -63,8 +63,9 @@ public final class RestraintTableBlockEntity extends BlockEntity {
         var body = occupant();
         if (body == null) return;
         var reason = Custody.harmRefusal(player, body, worldPosition);
-        if (reason == null) body.operations().unstrap("released");
-        else InteractionDispatch.refuse(player, body, "release", reason);
+        if (reason != null) InteractionDispatch.refuse(player, body, "release", reason);
+        else if (!OperationRules.allowsManualTableUnstrap(body.operations().pinned())) InteractionDispatch.refuse(player, body, "release", "busy");
+        else body.operations().unstrap("released");
     }
 
     void release(String reason) {

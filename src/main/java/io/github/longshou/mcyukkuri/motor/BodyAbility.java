@@ -65,14 +65,19 @@ public record BodyAbility(boolean canJump, double hopHeight, double hopReach, do
         return !body.life().goingToSleep() && !frail(body);
     }
 
-    /** Whether any hop, run, vanilla step jump or in-place hop clip is shut to this body: frail, or a baked sole. */
-    public static boolean cannotSpring(YukkuriEntity body) {
-        return body.body().footBurned() || frail(body);
+    /** A panicking body that is merely tired (not weak, starving or foot-burned) pushes past fatigue to run for its life. */
+    public static boolean runsOnAdrenaline(YukkuriEntity body) {
+        return body.isPanicking() && !body.body().weak() && !body.life().starving() && !body.body().footBurned();
     }
 
-    /** Slowing of a tired body not already weak (BodyLife slows a weak one): up to a quarter at no energy. */
+    /** Whether any hop, run, vanilla step jump or in-place hop clip is shut to this body: frail (unless fleeing on adrenaline), or a baked sole. */
+    public static boolean cannotSpring(YukkuriEntity body) {
+        return body.body().footBurned() || frail(body) && !runsOnAdrenaline(body);
+    }
+
+    /** Slowing of a tired body not already weak (BodyLife slows a weak one) or fleeing on adrenaline: up to a quarter at no energy. */
     public static double fatigue(YukkuriEntity body) {
-        if (body.body().weak()) return 1;
+        if (body.body().weak() || runsOnAdrenaline(body)) return 1;
         return 1 - .25 * Math.clamp((TIRED_ENERGY - body.life().energy()) / TIRED_ENERGY, 0, 1);
     }
 
@@ -80,7 +85,7 @@ public record BodyAbility(boolean canJump, double hopHeight, double hopReach, do
     public static double groundModifier(YukkuriEntity body, double request) {
         double attribute = body.getAttributeValue(Attributes.MOVEMENT_SPEED);
         if (attribute == 0) return request; // A dying body has no drive.
-        if (frail(body)) request = Math.min(request, 1);
+        if (frail(body) && !runsOnAdrenaline(body)) request = Math.min(request, 1);
         return groundModifier(attribute, request, groundPaceFactor(body));
     }
 
@@ -102,7 +107,7 @@ public record BodyAbility(boolean canJump, double hopHeight, double hopReach, do
     }
 
     public static double flightPace(YukkuriEntity body, double request) {
-        if (frail(body)) request = Math.min(request, 1);
+        if (frail(body) && !runsOnAdrenaline(body)) request = Math.min(request, 1);
         return Gait.flight(body.getAttributeValue(Attributes.FLYING_SPEED), request, growthPace(body), temperament(body))
                 * body.species().stride(request) * (body.body().weak() ? .6 : fatigue(body)) * wingLift(body);
     }
@@ -159,6 +164,14 @@ public record BodyAbility(boolean canJump, double hopHeight, double hopReach, do
     public static double shoveSpeed(YukkuriEntity body, YukkuriEntity peer) {
         double ratio = Math.clamp(bodyMass(body) / Math.max(1E-6, bodyMass(peer)), .5, 2);
         return of(body).walkSpeed() * (5 + 3 * ratio) * body.species().traits().might();
+    }
+
+    /** The speed (blocks a step) one planted step of a tottering body takes off the shove that threw it: two of its own strides, so a tired or
+     *  hurt one goes farther, and less on slippery ground. */
+    public static double footing(YukkuriEntity body) {
+        var below = body.getBlockPosBelowThatAffectsMyMovement();
+        double slip = body.level().getBlockState(below).getFriction(body.level(), below, body);
+        return 2 * of(body).walkSpeed() * Math.clamp((1 - slip) / (1 - .6), .25, 1);
     }
 
     /** The upward launch of a blow that throws {@code peer} off its feet (a predator's wing swat): it peaks at a quarter to

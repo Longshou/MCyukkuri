@@ -550,7 +550,7 @@ public final class PetLife {
         if (formerOwner != null) {
             boolean same = formerOwner.equals(owner);
             formerOwner = null; abandonStage = 0; endVigil();
-            if (same) { voidBadge = false; animal.playAction("tremble"); joyDelay = 30; }
+            if (same) { voidBadge = false; animal.life().wakeForService(); animal.playAction("tremble"); joyDelay = 30; }
         }
         PetPrivileges.note(animal);
     }
@@ -578,12 +578,17 @@ public final class PetLife {
         Performances.play(animal, "sad.owner_abandoned", Facts.of("lost_parent"));
     }
     private void tickAbandoned() {
-        if (joyDelay > 0 && --joyDelay == 0) { animal.playAction("joy_jump"); Performances.play(animal, "joy.owner_reunion", Facts.of("hello")); }
+        if (joyDelay > 0 && --joyDelay == 0) {
+            var owner = presentOwner();
+            if (calm() && owner != null && Senses.sees(animal, owner) && animal.playAction("joy_jump")) {
+                Performances.play(animal, "joy.owner_reunion", Facts.of("hello").to(owner));
+            }
+        }
         if (!vigilOffers.isEmpty() && !waitingAfterAbandonment()) vigilOffers.clear();
         if (!townRoots || !abandoned() || now() - abandonedAt < 240 || !calm()) return;
         if (abandonStage == 0) {
             abandonStage = 1;
-            if (!waits && !animal.life().personality().temperament().is(Gate.WARM)) { animal.playAction("proud"); Performances.play(animal, "joy.independent_joy", Facts.of("hello")); }
+            if (!waits && !animal.life().personality().temperament().is(Gate.WARM)) { animal.playAction("proud"); Performances.play(animal, "joy.independent_joy", Facts.of("")); }
         }
     }
 

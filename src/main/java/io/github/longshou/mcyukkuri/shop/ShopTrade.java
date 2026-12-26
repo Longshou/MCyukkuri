@@ -253,8 +253,11 @@ public final class ShopTrade {
         boolean guarded = wary >= .4;
         boolean joyful = !guarded && (SocialDisposition.confidence(esteem) >= .55 || personality.temperament().is(Gate.DEVOTED)
                 || bond.closeness() >= BondLevels.TRUST_FAMILIAR);
-        y.playAction(joyful ? "joy_jump" : "bow");
-        Performances.play(y, "joy.shop_chosen", Facts.of(guarded ? "hello" : line).band(guarded ? "guarded" : ""));
+        y.life().wakeForService();
+        if (!y.life().isSleeping()) {
+            y.playAction(joyful ? "joy_jump" : "bow");
+            Performances.play(y, "joy.shop_chosen", Facts.of(guarded ? "hello" : line).band(guarded ? "guarded" : ""));
+        }
         y.getLookControl().setLookAt(p, 30, 30);
         if (action.equals("buy_live")) ShopWindow.announceSale((ServerLevel) y.level(), y);
         GameplayLog.event(y, "shop", "action={} result={} shop={} buyer={} due={} reaction={} esteem={} wariness={} closeness={} fear={}",
@@ -431,6 +434,7 @@ public final class ShopTrade {
                 * SocialDisposition.ramp(bond.closeness(), 0, 20);
         double composure = SocialDisposition.confidence(esteem) * (1 - wary)
                 * (1 - SocialDisposition.ramp(personality.friendliness(), 35, 75));
+        y.life().wakeForService();
         y.getLookControl().setLookAt(p, 30, 30);
         boolean sad = fondness >= .4, aloof = !sad && composure >= .55;
         if (sad) {

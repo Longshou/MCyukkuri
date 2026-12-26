@@ -5,6 +5,7 @@ import java.util.UUID;
 import java.util.function.Function;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -26,6 +27,8 @@ class AskLedgerTest {
         var owner = UUID.randomUUID();
         var helper = UUID.randomUUID();
         String id = ledger.open("water#1", owner, "water", 0);
+        assertEquals(0L, ledger.openedAt(id));
+        assertEquals(Long.MAX_VALUE, ledger.openedAt("missing"));
         assertFalse(ledger.retryable(id, helper, HERE));
         assertTrue(ledger.decide(ask(owner, helper, id), 1, () -> 0.5).accepted());
         ledger.resumed(id, helper);

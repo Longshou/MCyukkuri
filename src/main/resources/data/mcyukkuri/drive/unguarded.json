@@ -1,0 +1,22 @@
+{
+  "daily": 0.9,
+  "daily.constipated_exercise": 0,
+  "daily.welcome": 0.3,
+  "play": 0.9,
+  "bout": 0.9,
+  "roam": 0.5,
+  "explore": 0.4,
+  "forage": 0.3,
+  "social.greet": 0.6,
+  "social.keepsake": 0.8,
+  "social.treasure": 0.8,
+  "life.nap": 1,
+  "life.rest": 0.6,
+  "life.outing_rest": 0.6,
+  "aquatic.cruise": 0.7,
+  "aquatic.boat_dance": 0.9,
+  "aquatic.play_aboard": 0.9,
+  "aquatic.night_rest": 0.6,
+  "aquatic.rest_aboard": 0.6,
+  "aquatic.first_voyage": 0.5
+}

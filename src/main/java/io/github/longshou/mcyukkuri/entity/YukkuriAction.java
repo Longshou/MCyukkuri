@@ -242,11 +242,14 @@ public enum YukkuriAction {
     // F8 non-yukkuri syndrome (lore recipe non-yu family): motionless taut rigid lock-up and convulsive in-place seizure tremor.
     SEIZE_RIGID("seize_rigid"),
     SEIZE_TREMBLE("seize_tremble"),
-    // Friendly sumo bout phases (lore recipe sumo family): ritual ready stance, 20-tick charge/shove, loser push-out, winner pose.
+    // A bout's phases (lore recipe sumo family): the braced stance, one shove cheek to cheek (motor Clash), the winner's pose; and the
+    // body pushed off its balance (motor Stagger): the tottering steps, the catch, or down on its rump and up again.
     SUMO_READY("sumo_ready"),
     SUMO_SHOVE("sumo_shove"),
-    SUMO_PUSH_OUT("sumo_push_out"),
     SUMO_WIN("sumo_win"),
+    STAGGER("stagger"),
+    STAGGER_CATCH("stagger_catch"),
+    STAGGER_SIT("stagger_sit"),
     // Knock-down onto the back (lore knockdown family): supine slide, one failed struggle per loop, the roll back up, and the braid
     // pulling a hat that was pushed back straight again.
     SUPINE_SLIDE("supine_slide"),
@@ -281,10 +284,10 @@ public enum YukkuriAction {
     /** The external knock-down clips (motor/BodyRoll's supine sequence). */
     public boolean knockdown() { return this == SUPINE_SLIDE || this == SUPINE_STRUGGLE || this == SUPINE_GETUP || this == HAT_STRAIGHTEN; }
     public static boolean sumo(String id) { return id.startsWith("sumo_"); }
-    /** Sumo clips whose authored face timeline always owns the face: ready stance and winner pose. Shove and push-out yield to the pushed body's varied reaction face. */
-    public static boolean sumoFixedFace(String id) { return SUMO_READY.id.equals(id) || SUMO_WIN.id.equals(id); }
-    /** The two end poses of a sumo bout: the pair stands in them for their authored length, so neither a stroll nor a knock-back's slide replaces them with the walk. */
-    public boolean sumoEnd() { return this == SUMO_WIN || this == SUMO_PUSH_OUT; }
+    /** Sumo clip whose authored face timeline owns the face: ready stance. Winner pose goes through reaction/gladFace/comfort, and shoves use clip-owned faces in PresentationArbiter. */
+    public static boolean sumoFixedFace(String id) { return SUMO_READY.id.equals(id); }
+    /** The winner's pose at the end of a sumo bout: it stands in it for its authored length, so no stroll replaces it with the walk. */
+    public boolean sumoEnd() { return this == SUMO_WIN; }
     /** Shared food-refusal clip choice: offered food gets the side-face pout; eating alone gets the plain disgust/let-down variant. */
     public static YukkuriAction foodRefusal(boolean offered) { return offered ? REJECT_OR_SPIT : SPIT_ALONE; }
     private static final Map<String, YukkuriAction> BY_ID = buildById();

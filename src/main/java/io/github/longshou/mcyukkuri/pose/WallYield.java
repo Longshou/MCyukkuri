@@ -3,8 +3,10 @@ package io.github.longshou.mcyukkuri.pose;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Predicate;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -12,7 +14,8 @@ import org.joml.Vector3f;
 /**
  * How the parts that hang off the body give way to nearby walls. Wings and side locks turn about their roots by the least
  * angle that clears the faces, up to their limits. Segmented tails curl farther. Any remaining protrusion and every other
- * soft loose part are pressed onto the free side of the face; rigid headwear keeps its shape (the client cuts it at a wall; {@link BrimTip}).
+ * soft loose part are pressed onto the free side of the face. What is held out or has hold of something keeps its shape
+ * ({@link #whole}) and rigid headwear always does: the client ends both at a block wall, and another body may pass through them a little.
  * Shared by the client and the offline preview.
  */
 public final class WallYield {
@@ -72,19 +75,21 @@ public final class WallYield {
      * stopping before its tip reaches the floor; a side lock or braid swings in until it lies on the cheek; a tail does not
      * stop at the wall but curls up as a cat's does, fully once the wall stands a fifth of a block into it: it leans back
      * off the hair, rises splayed a little outward and lays its tip forward over the crown, so the hook reads from the side
-     * and the pair from behind.
+     * and the pair from behind. {@code works} marks a limb that reaches out and takes hold of things.
      */
-    private record Kind(String id, List<String> bones, float x, float y, float z, float limit, float stiffness, float curl) {}
+    private record Kind(String id, List<String> bones, float x, float y, float z, float limit, float stiffness, float curl, boolean works) {}
     private static final List<Kind> KINDS = List.of(
-            new Kind("wing", List.of("predator_wing_left", "predator_wing_right"), 0, -.34f, -.94f, 95, 1, 0),
-            new Kind("tail", List.of("chen_tail_left", "chen_tail_right"), -1, 0, -.15f, 135, .35f, 650),
-            new Kind("lock", List.of("hand_left", "hand_right", "sideburn_left", "sideburn_right"), 0, 0, -1, 16, 1, 0));
+            new Kind("wing", List.of("predator_wing_left", "predator_wing_right"), 0, -.34f, -.94f, 95, 1, 0, false),
+            new Kind("tail", List.of("chen_tail_left", "chen_tail_right"), -1, 0, -.15f, 135, .35f, 650, true),
+            new Kind("lock", List.of("hand_left", "hand_right", "sideburn_left", "sideburn_right"), 0, 0, -1, 16, 1, 0, true));
     /** Candidate turns tried before refining; the residual a turn may leave for the press (blocks). */
     private static final int STEPS = 12;
     private static final float SLACK = 1 / 256f;
     /** Most turn spent per block of clearance gained (16 degrees per quarter model unit), so a grazing or rear-quarter wall
      *  unwinds smoothly instead of snapping across a non-monotonic hump when {@code rest - best} crosses {@link #SLACK}. */
     private static final float GAIN = 1024;
+    /** Degrees a pose may swing a limb from the way it hangs and still have it pressed, and from where on it keeps its shape. */
+    private static final float SWAY = 20, OUT = 50;
 
     private static final class Limb {
         Kind kind;
@@ -97,12 +102,17 @@ public final class WallYield {
         Vector3f[] posed, joints;
         Matrix4f[] turns;
         boolean turned;
+        /** The vertex farthest from the hinge and the way to it at rest; how far the limb keeps its shape this frame, 0 to 1. */
+        int end;
+        Vector3f hang;
+        float whole;
     }
 
     private final Rig.Bone[] bones;
     private final List<Limb> limbs = new ArrayList<>();
     /** Limb and segment of each vertex ({@code limb << 8 | segment}), or -1. */
     private final int[] owner;
+    private final Map<String, Limb> parts = new HashMap<>();
     private boolean any;
     private final Vector3f axis = new Vector3f(), point = new Vector3f(), carried = new Vector3f();
     private final float[] reached = new float[STEPS + 1];
@@ -137,6 +147,14 @@ public final class WallYield {
             if (parts.isEmpty()) continue;
             var limb = new Limb();
             limb.kind = kind; limb.bone = bone; limb.side = root.x < 0 ? -1 : 1;
+            limb.hang = new Vector3f();
+            for (int p : parts) {
+                result.parts.put(names[p], limb);
+                for (int v = starts[p]; v < starts[p] + counts[p]; v++) {
+                    result.point.set(rest[v * 8], rest[v * 8 + 1], rest[v * 8 + 2]).sub(root);
+                    if (result.point.lengthSquared() > limb.hang.lengthSquared()) { limb.hang.set(result.point); limb.end = v; }
+                }
+            }
             // A curling limb is a chain of its parts ordered from the root; a stiff one is a single piece.
             List<List<Integer>> segments = new ArrayList<>();
             if (kind.stiffness >= 1) segments.add(parts);
@@ -176,19 +194,23 @@ public final class WallYield {
     }
 
     /** Leave every limb as posed. */
-    public void clear() { any = false; for (int i = 0; i < limbs.size(); i++) limbs.get(i).turned = false; }
+    public void clear() {
+        any = false;
+        for (int i = 0; i < limbs.size(); i++) { limbs.get(i).turned = false; limbs.get(i).whole = 0; }
+    }
 
     /**
      * Turn each limb for this frame. {@code world} holds the final bone transforms, {@code toWall} takes posed model units to
-     * the faces' frame (body axis at the origin, y above the feet), and {@code busy} names the kinds that are doing something
-     * of their own this frame and so are only pressed.
+     * the faces' frame (body axis at the origin, y above the feet), and {@code busy} names the kinds that have hold of
+     * something this frame and so stay as posed.
      */
     public void solve(Skinner skin, Matrix4f[] world, Matrix4f toWall, List<Face> faces, Predicate<String> busy) {
         clear();
         if (faces.isEmpty()) return;
         for (int l = 0; l < limbs.size(); l++) {
             var limb = limbs.get(l);
-            if (busy.test(limb.kind.id)) continue;
+            if (busy.test(limb.kind.id)) { limb.whole = 1; continue; }
+            if (limb.kind.works) limb.whole = out(skin, world, limb);
             int n = limb.samples.length;
             var posed = limb.samplePosed;
             for (int k = 0; k < n; k++) {
@@ -214,6 +236,17 @@ public final class WallYield {
             turn(limb, degrees);
             limb.turned = any = true;
         }
+    }
+
+    /** How far a limb is held out of the way it hangs on its body, 0 to 1. */
+    private float out(Skinner skin, Matrix4f[] world, Limb limb) {
+        var hinge = bones[limb.bone];
+        world[limb.bone].transformPosition(point.set(hinge.x, hinge.y, hinge.z));
+        skin.skin(limb.end, carried);
+        carried.sub(point);
+        axis.set(limb.hang);
+        if (hinge.parent >= 0) world[hinge.parent].transformDirection(axis);
+        return Clips.smooth(((float)Math.toDegrees(axis.angle(carried)) - SWAY) / (OUT - SWAY));
     }
 
     /** Find the least useful turn, then add the curl for the clearance gained. */
@@ -264,6 +297,12 @@ public final class WallYield {
             }
         }
         return past;
+    }
+
+    /** How far this part keeps its shape at a face instead of being pressed onto it, 0 to 1: it is held out, or has hold of something. */
+    public float whole(String part) {
+        var limb = parts.get(part);
+        return limb == null ? 0 : limb.whole;
     }
 
     /** Whether any limb turned this frame. */

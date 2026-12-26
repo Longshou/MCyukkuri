@@ -208,7 +208,7 @@ public final class BadgeSocial {
                 return verdict == BadgeBudget.Verdict.TARGET_COOLDOWN;
             }
         }
-        YukkuriEntity extra = extraFor(arc, o, s, seen);
+        YukkuriEntity extra = extraFor(level, arc, o, s);
         var scene = BadgeArcs.start(level, arc, choice.variant(), o, s, viewer, extra);
         if (scene == null) { glance(o, s, edge); return true; }
         if (arc != Arc.BEG_BITE) budget().commit(viewerId, arc.cost, o.getUUID(), s.getUUID());
@@ -220,10 +220,14 @@ public final class BadgeSocial {
         if (worthIt && budget().microAllowed(o.getUUID())) o.pet().glanceAt(s, 30);
     }
 
-    private static YukkuriEntity extraFor(Arc arc, YukkuriEntity o, YukkuriEntity s, List<YukkuriEntity> seen) {
-        if (arc == Arc.GLANCE && !o.family().adult()) return seen.stream().filter(p -> p != s && WildEvents.childOf(p, o) && p.status().identity().free()).findFirst().orElse(null);
-        if (arc == Arc.ELDER_WARN) return seen.stream().filter(p -> p != s && WildEvents.childOf(o, p)).findFirst().orElse(null);
-        return null;
+    private static YukkuriEntity extraFor(ServerLevel level, Arc arc, YukkuriEntity o, YukkuriEntity s) {
+        if (arc != Arc.GLANCE && arc != Arc.ELDER_WARN) return null;
+        if (arc == Arc.GLANCE && o.family().adult()) return null;
+        var candidates = level.getEntitiesOfClass(YukkuriEntity.class, o.getBoundingBox().inflate(SCAN_RADIUS, 3, SCAN_RADIUS),
+                p -> p != o && p != s && p.isAlive() && !p.isRemoved() && !p.isPassenger() && !p.life().isSleeping()
+                        && Senses.sees(o, p)
+                        && (arc == Arc.GLANCE ? WildEvents.childOf(p, o) && p.status().identity().free() : WildEvents.childOf(o, p)));
+        return candidates.isEmpty() ? null : candidates.getFirst();
     }
 
     static BadgeArcPolicy.Observer observer(YukkuriEntity o, List<YukkuriEntity> around) {

@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
+import io.github.longshou.mcyukkuri.family.Fetch;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.family.ShoreCare;
 import io.github.longshou.mcyukkuri.headwear.HatProp;
@@ -420,33 +421,27 @@ final class Ashore implements Intent {
     /** Pure: another bank landing with a valid water route, excluding current, tried, stuck and current brim-exit stands. */
     private BankRoute nextUntriedRoute(PlacedHatEntity hat) {
         var skip = baseSkip(hat);
-        while (skip.size() < LANDINGS) {
-            var candidate = Waters.landing(hat, owner, skip, toward);
-            if (candidate == null) return null;
-            skip.add(candidate.stand());
-            if (stuck(owner, candidate.stand())) continue;
-            var route = Waters.route(hat, candidate.water());
-            if (!route.isEmpty()) return new BankRoute(candidate, route);
-        }
-        return null;
+        var found = new Waters.Edge[1];
+        return WatersKeys.pickNew(skip, LANDINGS, s -> (found[0] = Waters.landing(hat, owner, s, toward)) == null ? null : found[0].stand(), stand -> {
+            if (stuck(owner, stand)) return null;
+            var route = Waters.route(hat, found[0].water());
+            return route.isEmpty() ? null : new BankRoute(found[0], route);
+        });
     }
 
     /** Pure: another bank landing whose actual first paddle waypoint is both feasible and distinct from every attempted move. */
     private Relocation.PaddleToAnother nextDistinctPaddle(PlacedHatEntity hat) {
         var skip = baseSkip(hat);
-        while (skip.size() < LANDINGS) {
-            var candidate = Waters.landing(hat, owner, skip, toward);
-            if (candidate == null) return null;
-            skip.add(candidate.stand());
-            if (stuck(owner, candidate.stand())) continue;
-            var route = Waters.route(hat, candidate.water());
-            if (route.isEmpty()) continue;
-            var waypoint = route.size() > 1 ? Waters.leg(route) : dockPoint(hat, candidate);
-            if (sameMove(waypoint)) continue;
+        var found = new Waters.Edge[1];
+        return WatersKeys.pickNew(skip, LANDINGS, s -> (found[0] = Waters.landing(hat, owner, s, toward)) == null ? null : found[0].stand(), stand -> {
+            if (stuck(owner, stand)) return null;
+            var route = Waters.route(hat, found[0].water());
+            if (route.isEmpty()) return null;
+            var waypoint = route.size() > 1 ? Waters.leg(route) : dockPoint(hat, found[0]);
+            if (sameMove(waypoint)) return null;
             var firstPaddle = route.size() > 1 ? new Paddle(waypoint, ARRIVE) : dockPaddle(hat, waypoint);
-            if (firstPaddle.check(owner).ok()) return new Relocation.PaddleToAnother(hat, candidate, route, waypoint);
-        }
-        return null;
+            return firstPaddle.check(owner).ok() ? new Relocation.PaddleToAnother(hat, found[0], route, waypoint) : null;
+        });
     }
 
     private Waters.Edge bankNear(PlacedHatEntity hat) {
@@ -1000,8 +995,9 @@ final class Ashore implements Intent {
     }
 
     /** A young that can hop and actually has a dry landing stand in reach from {@code hat} (never reads its private Drive state). */
-    private static boolean leavesByItself(YukkuriEntity child, PlacedHatEntity hat) {
-        return AquaticLife.jumper(child) && Waters.brimAshore(hat, child) != null;
+    private boolean leavesByItself(YukkuriEntity child, PlacedHatEntity hat) {
+        return AquaticLife.jumper(child) && Waters.brimAshore(hat, child) != null
+                && (!Fetch.prefersLift(child) || !Fetch.canLift(owner, child, hat));
     }
 
     /** Her nearest young aboard that cannot get off the hull by itself: one that cannot hop (frail, shelled) or has no dry stand in
@@ -1020,10 +1016,12 @@ final class Ashore implements Intent {
 
     @Override public void ended(IntentRunner.Result result) {
         if (result == IntentRunner.Result.DONE) {
+            boolean seeking = owner.family().headcount().seekingAny();
             owner.family().headcount().look();
             owner.family().headcount().meet();
-            // the outing is over and has done her good: the next one waits until she is bored ashore again
-            if (purpose == Purpose.COME) owner.dailyLife().entertained(OUTING);
+            // the outing is over and has done her good: the next one waits until she is bored ashore again;
+            // stepping off only to fetch a missing child cut the departure short rather than finishing an outing
+            if (purpose == Purpose.COME && !seeking) owner.dailyLife().entertained(OUTING);
         }
         if (careChild != null && !careDone) owner.family().endBeckon();
         if (purpose == Purpose.CALL) {

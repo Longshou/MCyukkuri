@@ -585,40 +585,25 @@ def clip_sumo_ready(action, t, c, height):
 @clip('sumo_shove')
 def clip_sumo_shove(action, t, c, height):
     s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
-    # Ritual sumo charge & body-to-body shove synced to the 1.0 s (20-tick) shove cadence:
-    # coil low (0..0.24), surge & clash with impact squash (0.24..0.42), braced lateral heave (0.42..0.78), reset (0.78..1.0).
-    coil = keyed(t, [(0, .4), (.22, 1), (.38, 0), (.80, 0), (1.0, .4)])
-    clash = bump((t-.32)/.22) if .32 <= t <= .54 else 0.
-    heave = keyed(t, [(0, 0), (.36, 0), (.44, 1), (.76, 1), (.90, 0), (1.0, 0)])
-    grind = math.sin(2*math.pi*(t-.42)/.36)*heave if .42 <= t <= .78 else 0.
-    sy = 1 - .12*coil - .10*clash - .09*heave
-    sx = 1 + .08*coil + .11*clash + .09*heave
-    sz = 1 + .05*coil - .10*clash - .04*heave
-    s = [sx, sy, sz]
-    r = [keyed(t, [(0, -4.5), (.22, -4.0), (.40, -9.5), (.60, -8.5), (.78, -8.0), (1.0, -4.5)]),
-         keyed(t, [(0, -2.5), (.22, -5.0), (.40, 2.0), (.56, 7.5), (.72, -7.5), (1.0, -2.5)]),
-         5.0*grind]
-    shift = [.022*height*grind,
-             height*keyed(t, [(0, .02), (.22, .065), (.40, -.145), (.74, -.12), (1.0, .02)])]
-    return s, r, lift, shift
-
-
-@clip('sumo_push_out')
-def clip_sumo_push_out(action, t, c, height):
-    s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
-    d = c['duration']
-    # Loser driven back and tips off balance: knocked back (0..0.28), side-back tip & yaw skid (0.28..0.72),
-    # counter-wobble (0.72..1.15), righting settle (1.15..1.60). Composed tilt <= 11 deg.
-    hit = bump((t-.02)/.30) if .02 <= t <= .32 else 0.
-    land = bump((t-.46)/.28) if .46 <= t <= .74 else 0.
-    sq = hit + .9*land
-    s = [1 + .085*sq, 1 - .13*sq, 1 - .05*hit + .04*land]
-    r = [keyed(t, [(0, 0), (.22, 8.5), (.50, 7.0), (.85, 3.2), (1.20, .8), (d, 0)]),
-         keyed(t, [(0, 0), (.24, 12.0), (.52, 26.0), (.92, -10.0), (1.30, 3.0), (d, 0)]),
-         keyed(t, [(0, 0), (.20, 2.5), (.50, 8.0), (.88, -5.5), (1.25, 1.5), (d, 0)])]
-    lift = .042*height*(bump((t-.24)/.26) if .24 <= t <= .50 else 0.)
-    shift = [height*keyed(t, [(0, 0), (.50, .075), (.90, -.035), (1.30, .01), (d, 0)]),
-             height*keyed(t, [(0, 0), (.24, .16), (.56, .21), (1.05, .10), (d, 0)])]
+    # One shove, cheek to cheek: sink back and wiggle the rear (0..launch), dart in with a small hop (..impact), flatten on the
+    # other's face and strain in two swelling heaves (..give), burst through as it gives way, then tip after it and right itself.
+    # From impact to give the front stays `reach` of the height before the resting face; the travel to the touch is the motor's
+    # (motor/action/Clash reads the same `reach`), so two of these clips meet skin to skin.
+    m = c['markers']; L, I, G, S = m['launch'], m['impact'], m['give'], m['settled']; M = (I+G)/2; d = c['duration']
+    F, reach, fl = c['front_ratio'], c['reach'], c['flatten']
+    q = fl*keyed(t, [(0, 0), (I-.02, 0), (I+.06, 1), (I+.18, .62), (M, .92), (M+.1, .7), (G-.06, 1.15), (G+.06, 0), (d, 0)])
+    up = keyed(t, [(0, 1), (L-.08, 1-c['crouch']), (L, 1-c['crouch']), (I-.03, 1.07), (I+.06, .95), (I+.18, .9), (M, .97), (M+.1, .89),
+                   (G-.06, .95), (G+.08, 1.09), (G+.26, .92), (S, 1), (d, 1)])
+    s = [(1+.62*q)*up**-.5, (1+.1*q)*up, (1-q)*up**-.35]
+    strain = keyed(t, [(0, 0), (I+.04, 0), (I+.16, .5), (G-.1, 1), (G+.04, 0), (d, 0)])
+    wiggle = math.sin(2*math.pi*t/(L*.52))*keyed(t, [(0, 0), (L*.3, 1), (L*.75, 1), (L, 0)])
+    grind, shudder = math.sin(2*math.pi*(t-I)/.44), math.sin(2*math.pi*9*t)
+    r = [keyed(t, [(0, 0), (L, 6), (I-.02, -9), (I+.06, -5), (M, -9), (G-.06, -11), (G+.1, -13), (G+.3, 4), (S, 0)]),
+         c['wiggle']*wiggle + 5*strain*grind, 2.2*wiggle + (4.5*grind + .9*shudder)*strain]
+    # The stretched front holds still on the other's face: what flattening takes off the front, the body behind it makes good.
+    front = keyed(t, [(0, 0), (L, -c['draw_back']), (I, reach), (G-.02, reach), (G+.12, reach+c['follow']), (G+.34, .02), (S, 0)])
+    shift = [.012*height*strain*(grind+.4*shudder), -height*(front + F*(1-s[2])*keyed(t, [(0, 0), (L, 0), (I, 1), (G, 1), (G+.12, 0), (d, 0)]))]
+    lift = height*(.05*bump((t-L)/(I-.02-L)) + .035*bump((t-G-.02)/.24))
     return s, r, lift, shift
 
 
@@ -2846,27 +2831,16 @@ def family_braid_tracks(model, action, samples, keys, root, hat, c):
                 for i,b in enumerate(model['bones']) if b['name'] in ('hand_left','hand_right')]
     if action != 'aquatic_hat_care': return []
     rig = hat['Rig'](model, root); metrics = json.loads(hat['METRICS'].read_text(encoding='utf-8'))
-    anchor = np.array(metrics['anchor_worn'])
-    brim = anchor+metrics['scale']['aquatic_marisa']*(np.array(metrics['placements']['aquatic']['self']['grip_worn'])-anchor)
-    rows = {name: [] for name in ('position', 'rotation', 'scale', 'tip_rotation', 'tip_scale')}
-    previous = None
+    anchor = np.array(metrics['anchor_worn']); k = metrics['scale']['aquatic_marisa']
+    brim = anchor+k*(np.array(metrics['placements']['aquatic']['self']['grip_worn'])-anchor)-np.array([0., hat['lie'](c, k)[0], 0.])
+    laid = hat['Keys'](); offsets = []
     for i, t in enumerate(samples):
         a = smooth((t-.6)/.5)*(1-smooth((t-1.8)/.6))
         chain = rig.chain(tuple(keys[ch][i][1:] for ch in ('position', 'rotation', 'scale')))
-        target = (chain@np.r_[brim, 1])[:3]
-        offset = np.array(c.get('braid_root_offset', [0, 0, 0]))*a
-        R, sy = hat['chain_to'](np.linalg.inv(chain), target, rig, offset)  # curved onto the brim, taken as far as the reach
-        sy = 1+(sy-1)*a; rotation = [hat['to_euler'](hat['braid_chain'].partial(r, a)) for r in R]
-        if previous is not None: rotation = [[v+360*round((p-v)/360) for v, p in zip(r, q)] for r, q in zip(rotation, previous)]
-        previous = rotation
-        values = {'position': offset, 'rotation': rotation[0], 'scale': [1, sy, 1],
-                  'tip_rotation': [0, 0, 25*a], 'tip_scale': [1, 1/sy, 1], **{f'inner_{k}': r for k, r in enumerate(rotation[1:])}}
-        for channel, values_at in values.items(): rows.setdefault(channel, []).append([round(t, 8), *[round(float(v), 6) for v in values_at]])
-    out = [{'bone': rig.braid, 'channel': channel, 'keys': rows[channel]} for channel in ('position', 'rotation', 'scale')]
-    out += [{'bone': b, 'channel': 'rotation', 'keys': rows[f'inner_{k}']} for k, b in enumerate(rig.inner)]
-    for bone in rig.tips:
-        for channel in ('rotation', 'scale'): out.append({'bone': bone, 'channel': channel, 'keys': rows['tip_'+channel]})
-    return out
+        offset = np.array(c.get('braid_root_offset', [0, 0, 0]))*a; offsets.append([round(t, 8), *[round(float(v), 6) for v in offset]])
+        laid.add(t, **hat['lying'](np.linalg.inv(chain), (chain@np.r_[brim, 1])[:3], chain[:3, 1], rig,
+                                   hat['shares'](t, (.6, 1.1), (1.8, 2.4), len(rig.joints)), 25, offset=offset)[0])
+    return laid.braid(rig)+[{'bone': rig.braid, 'channel': 'position', 'keys': offsets}]
 
 
 def pinned_press(t, d=2.4):
@@ -3269,6 +3243,8 @@ def compile_clips(model, cfg, root, ground, height, cache=None, recipe=None):
             if 'tilt_why' not in c:
                 raise ValueError(f'{name}: tilt_max requires tilt_why')
             out[name].setdefault('parameters', {}).update({'tilt_max': c['tilt_max'], 'tilt_why': c['tilt_why']})
+        if 'game_parameters' in c:  # recipe numbers the game reads with the clip (ClipMarkers.parameters)
+            out[name].setdefault('parameters', {}).update({k: c[k] for k in c['game_parameters']})
         if 'hat_transfer' in c:out[name]['hat_transfer']=c['hat_transfer']
         if cache:
             cache.put(key, out[name])

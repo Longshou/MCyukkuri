@@ -9,6 +9,7 @@ import io.github.longshou.mcyukkuri.motor.MouthOccupancy.Purpose;
 import io.github.longshou.mcyukkuri.motor.MouthReach.Take;
 import io.github.longshou.mcyukkuri.life.CareBlock;
 import io.github.longshou.mcyukkuri.life.CareBlockEntity;
+import io.github.longshou.mcyukkuri.life.Participation;
 import io.github.longshou.mcyukkuri.life.PoopBlockEntity;
 import io.github.longshou.mcyukkuri.life.Poops;
 import io.github.longshou.mcyukkuri.interaction.ItemContact;
@@ -73,12 +74,9 @@ public final class SettlementDuties {
 
     private boolean ready() {
         var brood = entity.family().brood();
-        return entity.isAlive() && entity.status().identity().wild() && !entity.inert() && !entity.isPanicking() && !entity.isCommandPlaying()
-                && !entity.operations().active() && !entity.isPassenger()
-                && !entity.isInWaterOrBubble() && !entity.isOnFire()
-                && !(active() ? entity.life().nutrition() < 15 || entity.life().energy() < 15 : entity.life().hasUrgentNeed())
-                && entity.life().nutrition() >= (active() ? 15 : 40) && entity.life().energy() >= (active() ? 15 : 35)
-                && !entity.life().isSleeping() && entity.life().mealTicks() == 0 && !entity.family().active()
+        var body = Participation.snapshot(entity);
+        return entity.status().identity().wild() && body.physicalBase(false, false, false) && Participation.hasReserve(body, active())
+                && entity.life().mealTicks() == 0 && !entity.family().active()
                 && (brood == null || brood.cancelled || brood.complete()) && !entity.dailyLife().active()
                 && !entity.groupInteraction().active() && !entity.playLife().active()
                 && !entity.independence().householdOuting() && !entity.wintering().active()

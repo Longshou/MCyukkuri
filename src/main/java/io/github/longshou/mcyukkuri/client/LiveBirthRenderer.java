@@ -10,6 +10,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriView;
 import io.github.longshou.mcyukkuri.family.LiveBirthGeometry;
 import io.github.longshou.mcyukkuri.motor.geom.BodyShape;
 import io.github.longshou.mcyukkuri.pose.Belly;
+import io.github.longshou.mcyukkuri.pose.BellySurface;
 import io.github.longshou.mcyukkuri.pose.BirthOpening;
 import java.util.List;
 import java.util.Map;
@@ -29,7 +30,7 @@ final class LiveBirthRenderer {
         return LiveBirthGeometry.contraction(mother.liveDeliveryTicks());
     }
     static Delivery prepare(YukkuriView mother,YukkuriModel model,float partial){
-        boolean recovering=mother.getAnimationId().equals("postpartum")&&mother.livePregnancyProgress()>0;
+        boolean recovering=mother.getAnimationId().equals("postpartum")&&LiveBirthGeometry.closing(mother.livePregnancyProgress())>0;
         boolean unborn=mother.liveDeliveryTicks()>=0&&Integer.bitCount(mother.liveBornMask())<mother.liveChildCount();
         if(!unborn&&!recovering)return null;
         if(!mother.visibleWounds().isEmpty()||!mother.contactPose().equals("NONE"))return null;
@@ -63,9 +64,10 @@ final class LiveBirthRenderer {
             var child=!unborn?null:new BirthOpening.Child(CHILDREN.computeIfAbsent(YukkuriModel.get(childId),key->key.deliveryVertices()),
                     (float)BodyShape.of(childId).height(),mother.birthChildScale(next)/Math.max(.001f,mother.growthScale()),
                     LiveBirthGeometry.emergenceProgress(mother.liveDeliveryTicks(),next),visible,
-                    -(float)LiveBirthGeometry.visibleExitFront(mother,next)*16/mother.growthScale(),.015f*16/mother.growthScale());
+                    (float)LiveBirthGeometry.visibleExitHeight(mother,next)*16/mother.growthScale(),-(float)LiveBirthGeometry.visibleExitFront(mother,next)*16/mother.growthScale(),
+                    (float)LiveBirthGeometry.FLOOR*16/mother.growthScale());
             float extension=unborn?LiveBirthGeometry.smooth(mother.liveDeliveryTicks()/5f)
-                    :LiveBirthGeometry.smooth(belly/LiveBirthGeometry.LEFT*LiveBirthGeometry.RECOVERY/13f);
+                    :LiveBirthGeometry.closing(belly);
             // The selected mamu_base + mamu_mark, in its authored extended pose. The model's
             // ordinary anatomy pass remains hidden to avoid drawing it twice.
             var own=BodyShape.of(mother.assetId()).outlet();
@@ -79,7 +81,7 @@ final class LiveBirthRenderer {
                                    int red,int green,int blue,float alphaA,float alphaB,float alphaC){
             return birth.cut(posed,normals,uv,alphaA,alphaB,alphaC,piece->polygon(pose,buffer,light,overlay,piece,red,green,blue));
         }
-        void render(PoseStack pose,MultiBufferSource buffers,int light,Matrix4f start,float partial){
+        void render(BellySurface surface,PoseStack pose,MultiBufferSource buffers,int light,Matrix4f start,float partial){
             var evidence=PoseTap.active()?new DrawEvidence(pose.last().pose()):null;
             if(visible){
                 var raw=buffers.getBuffer(RenderType.entityCutoutNoCull(MCYukkuri.id("textures/entity/"+childId+"/sleep.png")));
@@ -88,7 +90,7 @@ final class LiveBirthRenderer {
             }
             var raw=buffers.getBuffer(RenderType.entityCutoutNoCull(MCYukkuri.id("textures/entity/"+mother.assetId()+"/neutral.png")));
             var ink=evidence==null?raw:evidence.buffer("body",raw);
-            birth.opening(piece->polygon(pose,ink,light,OverlayTexture.NO_OVERLAY,piece,255,255,255));
+            birth.opening(surface,piece->polygon(pose,ink,light,OverlayTexture.NO_OVERLAY,piece,255,255,255));
             if(evidence!=null)PoseTap.surfaces(mother,start,pose.last().pose(),partial,evidence.meshes);
         }
     }

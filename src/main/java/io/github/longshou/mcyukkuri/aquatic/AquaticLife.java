@@ -5,6 +5,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.entity.DomainHooks;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.motor.Braid;
+import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.social.Bonds;
@@ -59,6 +60,7 @@ public final class AquaticLife {
         DomainHooks.reflex(1, (body, presentation) -> new BrimPerformance(body));
         DomainHooks.spawn(AquaticLife::spawned);
         DomainHooks.seatedLeisure(BoatDance::seat);
+        DomainHooks.escape(y -> { var hat = hat(y); return aboard(y, hat) && afloat(hat); });
         DomainHooks.severanceCues(LeaveBehind::activeVerdict, LeaveBehind::siblingAnswer);
     }
 
@@ -166,7 +168,16 @@ public final class AquaticLife {
      *  no loaded parent acknowledges (orphaned, severed). A young that sails (its first voyage taught it) is a family child until
      *  then: the first voyage only teaches sailing. */
     static boolean selfReliant(YukkuriEntity y) {
-        return y.family().adult() || y.independence().independent() || parents(y).isEmpty();
+        if (y.family().adult() || y.independence().independent()) return true;
+        if (!parents(y).isEmpty()) return false;
+        if (!(y.level() instanceof ServerLevel level)) return true;
+        var data = FamilyData.get(level);
+        for (UUID id : y.family().caregiverIds()) {
+            if (id == null || level.getEntity(id) != null) continue;
+            var person = data.person(id);
+            if (person != null && person.status == FamilyData.Status.ALIVE && !data.severed(id, y.getUUID())) return false;
+        }
+        return true;
     }
 
     /** An overload draw her hull survived: she looks down at it, worried, and reads her hull twice as accurately from now on

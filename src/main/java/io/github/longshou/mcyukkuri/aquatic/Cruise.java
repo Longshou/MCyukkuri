@@ -6,11 +6,13 @@ import io.github.longshou.mcyukkuri.intent.Intent;
 import io.github.longshou.mcyukkuri.intent.Method;
 import io.github.longshou.mcyukkuri.intent.Step;
 import io.github.longshou.mcyukkuri.motor.action.Paddle;
+import io.github.longshou.mcyukkuri.social.PersonMath;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Out on the water (水上生活): one stretch of the afloat routine. With a stick or braid and the energy for it
@@ -26,19 +28,32 @@ final class Cruise implements Intent {
     private static final int WAIT_BEHIND = 200;
     private static final double ENERGY = 30, ARRIVE = .8;
 
+    /** Getting away from a danger she paddles on with little strength left, farther, and lies still only a moment. */
+    private static final double ENERGY_AWAY = 8;
+    private static final int MAX_AWAY = 14, REST_AWAY = 60;
+
     private final YukkuriEntity owner;
+    /** Where the danger was that she paddles off from, or null on an ordinary stretch. */
+    private final Vec3 danger;
+    private final Runnable onCornered;
     private final long started;
     private BlockPos goal;
     private boolean planned;
     private long restEnd;
     private YukkuriEntity waitedFor;
 
-    Cruise(YukkuriEntity owner) {
+    Cruise(YukkuriEntity owner) { this(owner, null, () -> {}); }
+    /** She paddles her hull, and whoever sits in it, away from {@code danger}. */
+    static Cruise off(YukkuriEntity owner, Vec3 danger, Runnable onCornered) { return new Cruise(owner, danger, onCornered); }
+    private Cruise(YukkuriEntity owner, Vec3 danger, Runnable onCornered) {
         this.owner = owner;
+        this.danger = danger;
+        this.onCornered = onCornered;
         this.started = owner.level().getGameTime();
     }
 
-    @Override public String id() { return "cruise"; }
+    @Override public String id() { return danger == null ? "cruise" : "paddle_off"; }
+    boolean getsAway() { return danger != null; }
     @Override public long deadline() { return started + DEADLINE; }
     @Override public boolean satisfied() { return restEnd > 0 && owner.level().getGameTime() >= restEnd; }
     @Override public List<Method> methods() { return List.of(Plan.of("paddle_and_drift", this::derive)); }
@@ -52,13 +67,14 @@ final class Cruise implements Intent {
         if (seat != null) return seat;
         if (!planned) {
             planned = true;
-            if (owner.life().energy() >= ENERGY) goal = Waters.wander(hat, MIN, MAX);
+            if (owner.life().energy() >= (danger == null ? ENERGY : ENERGY_AWAY))
+                goal = danger == null ? Waters.wander(hat, MIN, MAX) : Waters.away(hat, danger, MIN, MAX_AWAY);
         }
         if (goal != null && Waters.surface(owner.level(), goal).subtract(hat.position()).horizontalDistance() > ARRIVE) {
             // A young of hers relieving itself over the rim is not paddled into its own stool: she drifts until it is back in the hollow.
             if (BoatToilet.overboard(owner, hat))
                 return List.of(() -> new Step.Wait(() -> !BoatToilet.overboard(owner, hat), REST, Behaviors.BOAT_DRIFT));
-            var behind = Convoy.straggler(owner, hat);
+            var behind = danger == null ? Convoy.straggler(owner, hat) : null;
             if (behind != null && behind != waitedFor) {
                 waitedFor = behind;
                 GameplayLog.event(owner, "aquatic", "convoy wait child={} distance={}", behind.getUUID(),
@@ -69,11 +85,22 @@ final class Cruise implements Intent {
             }
             if (behind == null) waitedFor = null;
             var route = Waters.route(hat, goal);
-            Waters.log(hat, owner, goal, route, "cruise");
+            Waters.log(hat, owner, goal, route, id());
             if (!route.isEmpty()) return List.of(() -> new Step.Do(new Paddle(Waters.leg(route), ARRIVE)));
             goal = null;
         }
-        if (restEnd == 0) restEnd = owner.level().getGameTime() + REST;
-        return List.of(() -> new Step.Wait(this::satisfied, REST + 20, Behaviors.BOAT_DRIFT));
+        if (goal == null && danger != null) {
+            if (restEnd == 0) {
+                restEnd = owner.level().getGameTime() + REST_AWAY;
+                if (onCornered != null) onCornered.run();
+                GameplayLog.event(owner, "aquatic", "paddle_off cornered energy={} distance={} danger={}",
+                        Math.round(owner.life().energy()), String.format(Locale.ROOT, "%.1f", owner.position().distanceTo(danger)), GameplayLog.at(danger));
+            }
+            owner.getLookControl().setLookAt(danger.x, owner.getEyeY(), danger.z);
+            return List.of(() -> new Step.Wait(this::satisfied, REST_AWAY + 20, Behaviors.BOAT_DRIFT));
+        }
+        if (restEnd == 0) restEnd = owner.level().getGameTime() + (danger == null ? REST : REST_AWAY);
+        return List.of(() -> new Step.Wait(() -> satisfied() || danger != null && owner.person().press() >= PersonMath.URGENT_PRESS,
+                REST + 20, Behaviors.BOAT_DRIFT));
     }
 }

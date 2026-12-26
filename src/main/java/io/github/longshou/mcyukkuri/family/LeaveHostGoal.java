@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.family;
 
 import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.intent.Chooser;
 import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Drive;
@@ -13,6 +14,7 @@ import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.intent.WorldSignature;
 import io.github.longshou.mcyukkuri.motor.Attach;
 import io.github.longshou.mcyukkuri.motor.AttachState;
+import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.surface.SurfaceHost;
 import java.util.EnumSet;
 import java.util.List;
@@ -29,6 +31,8 @@ public final class LeaveHostGoal extends DriveGoal {
     private final YukkuriEntity child;
     private IntentRunner runner;
     private SurfaceHost host;
+    private SurfaceHost unattendedHost;
+    private int unattendedTicks;
     /** The run is the unload ask's (off the host), not the gathering at the attendant's side. */
     private boolean leave;
     private record Ended(WorldSignature world, Object exit, boolean leave) {}
@@ -39,18 +43,56 @@ public final class LeaveHostGoal extends DriveGoal {
         setFlags(EnumSet.of(Flag.MOVE));
     }
 
-    /** The host this young rides that wants its young off, or (a crawler not yet at the brim on that side) is attended; else null. */
+    private int patience() {
+        var traits = child.life().personality().temperament();
+        return FamilyDutyMath.unattendedExitTicks(traits.curious(), traits.timid());
+    }
+
+    /** Advances the catch-hat unattended clock once per entity tick; brief flickers pause rather than reset it. */
+    public void tickClock() {
+        if (!Fetch.prefersLift(child) || !(Attach.of(child) instanceof AttachState.OnHost on)
+                || !(on.host() instanceof PlacedHatEntity placed) || !placed.catches()
+                || !BodyAbility.of(child).canJump()) {
+            unattendedHost = null;
+            unattendedTicks = 0;
+            return;
+        }
+        var surface = on.host();
+        if (unattendedHost != surface) {
+            unattendedHost = surface;
+            unattendedTicks = 0;
+        }
+        if (!child.life().isSleeping() && !child.body().condition().dying() && !child.firstWaking()
+                && !surface.attended() && !surface.unloadRequested(child)
+                && !Fetch.hasCapableParent(child, surface)) {
+            unattendedTicks++;
+        }
+    }
+
+    /** True when a newborn has sat on a catch hat unattended for longer than its patience (read-only). */
+    private boolean unattendedFallback(SurfaceHost surface) {
+        return unattendedHost == surface && !surface.attended() && !surface.unloadRequested(child)
+                && !Fetch.hasCapableParent(child, surface) && unattendedTicks >= patience();
+    }
+
+    /** The host this young rides that wants its young off, or (a crawler or newborn not yet at the brim on that side) is attended; else null. */
     private SurfaceHost unloadHost() {
         if (child.life().isSleeping() || child.body().condition().dying() || child.firstWaking()) return null;
         if (!(Attach.of(child) instanceof AttachState.OnHost on)) return null;
-        var host = on.host();
-        return host.unloadRequested() || host.attended() && child.crawler() && !GetTo.gathered(child, host) ? host : null;
+        var surface = on.host();
+        if (surface.unloadRequested(child) || unattendedFallback(surface)) return surface;
+        if (surface.attended() && (child.crawler() || Fetch.prefersLift(child)) && !GetTo.gathered(child, surface)) return surface;
+        return null;
+    }
+
+    private boolean wantsLeave(SurfaceHost surface) {
+        return surface.unloadRequested(child) || unattendedFallback(surface);
     }
 
     @Override protected boolean eligible() { return runner != null || unloadHost() != null; }
     @Override protected List<Desire> wants() {
         var surface = runner == null ? unloadHost() : host;
-        boolean unload = runner != null && leave || surface.unloadRequested();
+        boolean unload = runner != null && leave || wantsLeave(surface);
         return List.of(Desire.offer("host", unload ? "leave" : "gather", surface.entity().getUUID(), unload ? 95 : 60, 0,
                 unload ? Tier.URGENT : Tier.ORDINARY, () -> ended(surface, unload), () -> "unload=" + unload));
     }
@@ -66,12 +108,12 @@ public final class LeaveHostGoal extends DriveGoal {
      * and the taker is between two body actions for the tick in which it hands the work to its own {@code Fetch}, so a
      * single unanswered tick must not read as a withdrawal. The young's own intent is bounded by its deadline and its one wait.
      */
-    @Override public boolean stillValid() { return leave || !host.unloadRequested(); }
+    @Override public boolean stillValid() { return leave || !host.unloadRequested(child); }
     @Override public Intent runningIntent() { return runner == null ? null : runner.intent(); }
 
     @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
         host = unloadHost();
-        leave = host.unloadRequested();
+        leave = wantsLeave(host);
         runner = new IntentRunner(child, new GetTo(child, host, leave), "leave_host");
         runner.start(child.drive().startDetail(offer));
         return true;

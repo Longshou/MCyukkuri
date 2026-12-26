@@ -1304,7 +1304,7 @@ public final class FoundShelter implements MotorOwner {
                     }
                 }
             }
-            if (body.life().drowsy() && !body.family().stemFoodUrgent() && readyToSleep()) {
+            if (body.life().drowsy() && body.life().mayLieDown() && !body.family().stemFoodUrgent() && readyToSleep()) {
                 body.life().beginCoverSleep();
                 phase = Phase.SLEEP;
                 return Step.ACTIVE;

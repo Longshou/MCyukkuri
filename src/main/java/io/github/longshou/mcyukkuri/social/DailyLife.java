@@ -17,7 +17,6 @@ import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.intent.Chooser;
 import io.github.longshou.mcyukkuri.intent.Commitment;
 import io.github.longshou.mcyukkuri.intent.Desire;
@@ -25,8 +24,10 @@ import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.intent.DriveMath;
 import io.github.longshou.mcyukkuri.intent.ExecutorGate;
 import io.github.longshou.mcyukkuri.intent.Tier;
+import io.github.longshou.mcyukkuri.life.Participation;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.BehaviorContinuity;
+import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.mind.MindLife;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
@@ -44,6 +45,7 @@ import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.perception.Sight;
 import io.github.longshou.mcyukkuri.play.PlayWant;
 import io.github.longshou.mcyukkuri.settlement.SettlementSeasons;
+import io.github.longshou.mcyukkuri.status.ThreatReaction;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -72,7 +74,7 @@ public final class DailyLife {
         final YukkuriEntity leader;
         Entity companion;
         final Kind kind;
-        final boolean welcome, playerInvited;
+        final boolean welcome, playerInvited, comforting;
         int elapsed, contact, greetHold, approachBudget;
         boolean ended, greeted, preemptedSumo;
         String greeting;
@@ -88,9 +90,9 @@ public final class DailyLife {
         int danceTicks, turnWait;
         float faceYaw;
         boolean presenting, turnFailed;
-        Session(YukkuriEntity leader, Entity companion, Kind kind, boolean welcome, boolean playerInvited) {
+        Session(YukkuriEntity leader, Entity companion, Kind kind, boolean welcome, boolean playerInvited, boolean comforting) {
             this.leader = leader; this.companion = companion; this.kind = kind;
-            this.welcome = welcome; this.playerInvited = playerInvited;
+            this.welcome = welcome; this.playerInvited = playerInvited; this.comforting = comforting;
             if (kind == Kind.DANCE) { danceTicks = RumpDance.sessionTicks(RumpDancer.eagerness(leader)); faceYaw = leader.yBodyRot; }
             if (kind == Kind.NUZZLE)
                 approachBudget = approachBudget(leader, leader.distanceTo(companion), nuzzleReach(leader, companion));
@@ -157,6 +159,8 @@ public final class DailyLife {
     // As with owner greetings, allow turning and route settling on top of the body's predicted walk.
     private static final int APPROACH_SLACK = 200;
     private int affection = 20, boredom = 20, clock, cooldown;
+    private long newbornCheckUntil = -100;
+    private boolean newbornNear;
     private int nuzzles, songs, exercises;
     /** Diagnostic only. An interruption does not reserve the friend or imply an answer. */
     private record DollInterruption(UUID friend, int contact, long at) {}
@@ -201,6 +205,11 @@ public final class DailyLife {
         Entity peer = session.leader == entity ? session.companion : session.leader;
         return peer == null ? -1 : peer.getId();
     }
+    /** True while nuzzling with someone other than {@code asker}. */
+    public boolean nuzzlingWithOther(YukkuriEntity asker) {
+        int id = nuzzlePartnerId();
+        return id >= 0 && (asker == null || id != asker.getId());
+    }
     public String activity() {
         if (!active()) return Behaviors.IDLE;
         return switch (session.kind) {
@@ -228,33 +237,44 @@ public final class DailyLife {
                         + (entity.getRandom().nextFloat() < entity.species().traits().affection() - 1 ? 1 : 0));
                 boredom = Math.min(100, boredom + 1);
             }
-            if (entity.body().weak() && entity.getBehaviorId().equals(Behaviors.IDLE)
-                    && !entity.family().active() && !entity.cannibalism().active() && !entity.offering().active()
-                    && !entity.isCommandPlaying())
-                entity.mind().perform("droop", 80);
         }
         if (active() && session.playerInvited && !valid()) stop();
     }
 
-    private static boolean available(YukkuriEntity e) { return available(e, false, false); }
+    private static boolean available(YukkuriEntity e) { return available(e, false, false, false, false); }
     private static boolean available(YukkuriEntity e, boolean continuing, boolean exercise) {
-        return available(e, continuing, exercise, false);
+        return available(e, continuing, exercise, false, false);
     }
     private static boolean available(YukkuriEntity e, boolean continuing, boolean exercise, boolean playerInvited) {
-        return !WildEvents.reserved(e) && e.isAlive() && !e.isRemoved() && !e.inert()
+        return available(e, continuing, exercise, playerInvited, false);
+    }
+    private static boolean available(YukkuriEntity e, boolean continuing, boolean exercise, boolean playerInvited, boolean comfortReceiver) {
+        var s = Participation.snapshot(e);
+        // A longing look after someone keeps a body from play, not from the bowel's exercise nor out of a nuzzle it is pressed to.
+        boolean kindOk = comfortReceiver
+                ? Participation.allowsPartner(s, Participation.Kind.COMFORT, continuing, false)
+                    // Its own pressing need comes before being nuzzled; one already nuzzled bears it down to the danger line.
+                    && (continuing ? Participation.hasReserve(s, true) : !s.urgentNeed())
+                : Participation.can(s, Participation.Kind.PLAY, continuing)
+                    || (exercise && e.life().constipated() || continuing && e.dailyLife().inContact() && e.dailyLife().nuzzlePartnerId() >= 0)
+                        && Participation.can(s, Participation.Kind.COMFORT, continuing);
+        return kindOk
                 && (continuing || exercise && e.life().constipated() || !e.family().listeningToBeckon())
-                && (!e.mind().feeling().prefersPartingGaze() || exercise && e.life().constipated()
-                    || continuing && e.dailyLife().inContact() && e.dailyLife().nuzzlePartnerId() >= 0)
-                // A session under way survives the step down a bank it is walking to (a friend in a hollow); a new one starts on the ground.
-                && (continuing || e.onGround()) && !e.isPassenger()
-                && !e.isPanicking() && !e.isCommandPlaying() && !e.operations().active() && !e.predator().active() && !e.pet().lessons().directed()
-                && !(continuing ? e.life().nutrition() < 15 || e.life().energy() < 15
-                    || e.isOnFire() || e.isInWaterOrBubble() : e.life().hasUrgentNeed())
+                && (comfortReceiver || wellAndFree(e, continuing))
+                && dailyFree(e, continuing, playerInvited);
+    }
+    private static boolean dollAvailable(YukkuriEntity e, boolean continuing) {
+        var s = Participation.snapshot(e);
+        return Participation.allowsPartner(s, Participation.Kind.COMFORT, continuing, false)
+                && Participation.hasReserve(s, continuing) && dailyFree(e, continuing, false);
+    }
+    private static boolean dailyFree(YukkuriEntity e, boolean continuing, boolean playerInvited) {
+        // A session under way survives the step down a bank it is walking to (a friend in a hollow); a new one starts on the ground.
+        return (continuing || e.onGround())
+                && !e.predator().active() && !e.pet().lessons().directed()
                 && e.life().activity().equals(Behaviors.IDLE)
-                && e.life().nutrition() >= (continuing ? 15 : 40) && e.life().energy() >= (continuing ? 15 : 35)
-                && !e.childhood().needsNewbornCare() && e.body().condition().readyForAffection() && e.life().spicyTicks() == 0
+                && !e.childhood().needsNewbornCare() && e.life().spicyTicks() == 0
                 && MouthGates.allowsDailyLife(e.component(YukkuriComponents.MOUTH).freeForExternalWork())
-                && wellAndFree(e, continuing)
                 && (!e.groupInteraction().active() || playerInvited && e.groupInteraction().playfulSumo())
                 && !e.playLife().active() && !e.pet().busy()
                 && !e.family().active() && !e.house().active() && !e.habitat().active()
@@ -262,18 +282,26 @@ public final class DailyLife {
                 && !SettlementSeasons.confined(e);
     }
     /**
-     * The one "well and free" gate for leisure: a weak body rests, and a calm mind with nothing pressing
-     * (an own newborn awaiting its first meal or toilet within 12, a swaddle needing care, a comfort walk under way, a heat with its partner in sight)
-     * is what songs and exercise need. The scans run only when a session is being admitted, never while one continues.
+     * The one "well and free" gate for leisure: a weak or distressed body rests, and a calm mind with nothing pressing
+     * (an own newborn awaiting its first meal or toilet within 12, a swaddle needing care, a comfort walk under way, a carried child,
+     * a heat with its partner in sight) is what songs and exercise need. Scans run only when admitting, never while continuing.
      */
     public static boolean wellAndFree(YukkuriEntity e, boolean continuing) {
-        if (e.body().weak() || e.mind().unease() >= MindLife.UNEASY || e.leafSwaddle().needsCare() || e.woundComfort().active()) return false;
+        if (e.body().weak() || e.body().dying() || Participation.distressed(e) || e.family().carry().carrying()
+                || e.mind().unease() >= MindLife.UNEASY || e.leafSwaddle().needsCare() || e.woundComfort().active()) return false;
         if (continuing || !e.family().adult()) return true;
         if (e.family().inBreedingPeriod() && e.family().partner() != null
                 && e.level() instanceof ServerLevel level && level.getEntity(e.family().partner()) instanceof YukkuriEntity mate
                 && mate.isAlive() && mate.family().inBreedingPeriod() && e.distanceToSqr(mate) <= 256 && e.hasLineOfSight(mate)) return false;
-        return e.level().getEntitiesOfClass(YukkuriEntity.class, e.getBoundingBox().inflate(12),
-                child -> child.childhood().needsNewbornCare() && e.family().caresFor(child)).isEmpty();
+        return !e.dailyLife().hasNewbornNear();
+    }
+    private boolean hasNewbornNear() {
+        long now = entity.level().getGameTime();
+        if (now < newbornCheckUntil) return newbornNear;
+        newbornCheckUntil = now + 40;
+        newbornNear = !entity.level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(12),
+                child -> child.childhood().needsNewbornCare() && entity.family().caresFor(child)).isEmpty();
+        return newbornNear;
     }
     private boolean trustsPeer(YukkuriEntity peer) {
         return entity.life().canRecognize(peer) && entity.life().personality().trust(peer.getUUID()) > 0
@@ -376,7 +404,9 @@ public final class DailyLife {
         if (!permitsPerformance(entity, kind == Kind.NUZZLE ? companion : null, kind)) return false;
         if ((kind == Kind.SING || kind == Kind.DANCE || kind == Kind.EXERCISE && !entity.life().constipated())
                 && (entity.keepsake().fetchingDoll() || entity.walkingToPlayground() || PlayWant.seesPlayable(entity, 24))) return false;
-        if (entity.level().isClientSide || !available(entity, false, kind == Kind.EXERCISE, playerInvited) || active() || cooldown > 0) return false;
+        boolean doll = kind == Kind.NUZZLE && companion instanceof PlacedDollEntity;
+        if (entity.level().isClientSide || !(doll ? dollAvailable(entity, false) : available(entity, false, kind == Kind.EXERCISE, playerInvited))
+                || active() || cooldown > 0) return false;
         if (kind == Kind.EXERCISE && !entity.childhood().canExercise()) return false;
         // A shy one dances only before the company it picked itself, never alone and never at the owner's show-rump command.
         if (kind == Kind.DANCE && (!RumpDancer.may(entity, playerInvited && entity.groupInteraction().playfulSumo()) || RumpDancer.shy(entity)
@@ -384,7 +414,10 @@ public final class DailyLife {
         return kind == Kind.NUZZLE || room() && TravelRange.nearHomeForLeisure(entity);
     }
     private boolean begin(Kind kind, Entity companion, boolean welcome, boolean playerInvited) {
-        if (!canBegin(kind, companion)) return false;
+        return begin(kind, companion, welcome, playerInvited, false);
+    }
+    private boolean begin(Kind kind, Entity companion, boolean welcome, boolean playerInvited, boolean comforting) {
+        if (!canBegin(kind, companion, playerInvited)) return false;
         Choice choice = Choice.ALLOW;
         HouseRule rule = kind == Kind.SING ? HouseRule.NO_SINGING : kind == Kind.DANCE ? HouseRule.NO_DANCING : null;
         if (rule != null) {
@@ -400,17 +433,20 @@ public final class DailyLife {
                 return false;
             }
         }
-        start(kind, companion, welcome, playerInvited);
+        start(kind, companion, welcome, playerInvited, comforting);
         if (choice == Choice.BREAK) { session.rule = rule; session.ruleOwner = entity.pet().owner(); }
         return true;
     }
     private void start(Kind kind, Entity companion, boolean welcome, boolean playerInvited) {
+        start(kind, companion, welcome, playerInvited, false);
+    }
+    private void start(Kind kind, Entity companion, boolean welcome, boolean playerInvited, boolean comforting) {
         boolean preempted = playerInvited && entity.groupInteraction().playfulSumo();
         if (preempted) {
             entity.groupInteraction().stop();
             entity.cancelReaction();
         }
-        session = new Session(entity, companion, kind, welcome, playerInvited); cooldown = 600;
+        session = new Session(entity, companion, kind, welcome, playerInvited, comforting); cooldown = 600;
         session.preemptedSumo = preempted;
         if (interruptedDoll != null && (kind != Kind.NUZZLE || !interruptedDoll.friend().equals(companion.getUUID())
                 || level().getGameTime() - interruptedDoll.at() > ClipMarkers.of("greet").length())) interruptedDoll = null;
@@ -423,7 +459,7 @@ public final class DailyLife {
         entity.setPersistenceRequired();
         if (kind == Kind.NUZZLE && !welcome) entity.speak("want_nuzzle");
         if (kind == Kind.NUZZLE && companion instanceof PlacedDollEntity) {
-            Performances.play(entity, "joy.invite_play", Facts.of(""));
+            if (!Participation.distressed(entity)) Performances.play(entity, "joy.invite_play", Facts.of(""));
             entity.keepsake().beat("ask", "want_nuzzle", "ground", "");
         }
         if (kind == Kind.NUZZLE) entity.life().personality().decided("seek_companion");
@@ -449,8 +485,8 @@ public final class DailyLife {
         var invite = invitation(leader);
         if (invite == null) return false;
         var personality = entity.life().personality();
-        boolean accept = unafraidOf(leader) && (invite.welcome || trustsPeer(leader)
-                && entity.getRandom().nextFloat() < personality.companionshipProbability())
+        boolean accept = unafraidOf(leader) && (invite.welcome || invite.comforting && trustsPeer(leader)
+                || trustsPeer(leader) && entity.getRandom().nextFloat() < personality.companionshipProbability())
                 && (invite.kind != Kind.EXERCISE || entity.childhood().canExercise()
                         && (!entity.family().adult() || entity.getRandom().nextFloat() < personality.helpProbability(true, false)));
         GameplayLog.event(entity, "daily", "invitation leader={} kind={} accepted={}", id, invite.kind, accept);
@@ -479,13 +515,36 @@ public final class DailyLife {
 
     /** Pure observer-side check of a visible peer before inviting (never reads the peer's private cooldown, fear, trust or goal). */
     private String visiblePeerRefusal(YukkuriEntity peer) {
-        if (!peer.isAlive() || peer.isRemoved() || peer.inert() || peer.isPassenger()) return "unavailable";
+        return visiblePeerRefusal(peer, true);
+    }
+    private String visiblePeerRefusal(YukkuriEntity peer, boolean comfort) {
+        var kind = comfort ? Participation.Kind.COMFORT : Participation.Kind.PLAY;
+        if (!Participation.partnerHolds(entity, peer, kind, false)) return "unavailable";
+        if (comfort && Participation.beingTended(peer, entity)) return "being_tended";
         if (!peer.onGround()) return "airborne";
         if (invitations.containsKey(peer.getUUID())) return "recent_invitation";
         if (!Senses.sees(entity, peer) || !entity.hasLineOfSight(peer)) return "out_of_sight";
         if (!trustsPeer(peer)) return "trust_or_recognition";
         if (entity.distanceToSqr(peer) > 25 && !entity.life().reachable(peer.blockPosition(), false)) return "unreachable";
         return null;
+    }
+
+    private boolean distressedKinToComfort(YukkuriEntity peer) {
+        var threat = peer.status().reactions().threat();
+        return Bonds.comfortFamily(entity, peer)
+                && Participation.distressed(peer)
+                && peer.mind().feeling().kind() != EmotionCourse.Kind.RAGE
+                && threat.stage() == ThreatReaction.Stage.NONE
+                && !threat.holdingStance();
+    }
+
+    private boolean alreadyComfortedByOther(YukkuriEntity peer) {
+        if (peer.dailyLife().active() && peer.dailyLife().session.kind == Kind.NUZZLE
+                && peer.dailyLife().session.leader != entity) return true;
+        return !level().getEntitiesOfClass(YukkuriEntity.class, peer.getBoundingBox().inflate(NUZZLE_SIGHT),
+                other -> other != entity && other != peer && other.dailyLife().active()
+                        && other.dailyLife().session.kind == Kind.NUZZLE
+                        && other.dailyLife().session.companion == peer).isEmpty();
     }
 
     /** Pure offers for the body's one {@link Drive}. Never mutates state, consumes rolls, checks house rules or touches peers. */
@@ -502,18 +561,21 @@ public final class DailyLife {
             double score = current.playerInvited ? 90 : activeScore(current);
             return List.of(Desire.offer(DOMAIN, id, target, score, 0, tier, () -> sessionFacts(current), () -> "active=" + current.kind));
         }
-        if (!available(entity, false, entity.childhood().canExercise())) return List.of();
         var out = new ArrayList<Desire>();
         for (var leader : level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(NUZZLE_SIGHT), p -> p != entity)) {
             var invite = invitation(leader);
-            if (invite == null || !invite.welcome && cooldown > 0 || !available(entity, false, invite.kind == Kind.EXERCISE)) continue;
+            if (invite == null || !invite.welcome && cooldown > 0) continue;
+            // Comfort is not play: a frightened or grieving body may still accept a nuzzle from a calm peer, never a song/dance/exercise.
+            boolean comfortJoin = invite.kind == Kind.NUZZLE;
+            if (!available(entity, false, invite.kind == Kind.EXERCISE, false, comfortJoin)) continue;
             var id = leader.getUUID();
             out.add(Desire.offer(DOMAIN, "join", id, 65 + .15 * entity.life().personality().attachment(), 0,
                     Tier.ORDINARY, () -> peerFacts(id), () -> "invited=" + invite.kind));
         }
-        if (cooldown > 0) return out;
-        var family = entity.family();
         boolean plainAvailable = available(entity, false, false);
+        boolean dollReady = dollAvailable(entity, false);
+        if (cooldown > 0 || !available(entity, false, entity.childhood().canExercise()) && !dollReady) return out;
+        var family = entity.family();
         // 1. Observed homecoming of a comfort-family member (first-hand observer memory, no remote return stamp).
         if (plainAvailable && family.atHome() && !treasureArriving()) {
             for (var peerId : entity.component(YukkuriComponents.COMPANION_MEMORY).homecomings()) {
@@ -530,26 +592,30 @@ public final class DailyLife {
             out.add(Desire.offer(DOMAIN, "constipated_exercise", null, 56, 0, Tier.ORDINARY,
                     this::selfFacts, () -> "constipated"));
         }
-        // 3. Peer nuzzle (affection need or doll comfort longing).
+        // 3. Peer nuzzle (affection need, doll comfort longing, or caring comfort for a grieving/frightened kin).
         boolean lonely = affection >= entity.life().personality().affectionThreshold();
         boolean dollComfort = Keepsakes.wantsComfort(entity);
         boolean hasVisiblePeer = false;
-        if (plainAvailable && (lonely || dollComfort) && permitsPerformance(entity, null, Kind.NUZZLE)) {
+        if (plainAvailable && permitsPerformance(entity, null, Kind.NUZZLE)) {
             var peers = level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(NUZZLE_SIGHT),
                     peer -> peer != entity && visiblePeerRefusal(peer) == null);
             peers.sort(Comparator.comparingInt((YukkuriEntity peer) -> entity.life().personality().trust(peer.getUUID())).reversed()
                     .thenComparingDouble(entity::distanceToSqr));
+            double caring = entity.life().personality().temperament().caring();
             for (var peer : peers) {
+                boolean kinComfort = distressedKinToComfort(peer) && !alreadyComfortedByOther(peer);
+                if (!lonely && !dollComfort && !kinComfort) continue;
                 hasVisiblePeer = true;
                 double trust = Math.clamp(entity.life().personality().trust(peer.getUUID()), 0, 100);
-                double score = 35 + 0.30 * affection + 0.08 * trust;
+                double score = lonely || dollComfort ? 35 + 0.30 * affection + 0.08 * trust : 0;
+                if (kinComfort) score = Math.max(score, 38 + 24 * caring + 0.06 * trust);
                 UUID peerId = peer.getUUID();
                 out.add(Desire.offer(DOMAIN, "nuzzle", peerId, score, 0, Tier.ORDINARY,
-                        () -> peerFacts(peerId), () -> "affection=" + affection));
+                        () -> peerFacts(peerId), () -> kinComfort ? "comfort_kin" : "affection=" + affection));
             }
         }
-        // 4. Doll comfort fallback (scores strictly below a real friend).
-        if (plainAvailable && !hasVisiblePeer && dollComfort && entity.keepsake().comfortEligible(false)) {
+        // 4. Doll comfort fallback (also available to a grieving/shaken body; scores strictly below a real friend).
+        if (dollReady && !hasVisiblePeer && dollComfort && entity.keepsake().comfortEligible(false)) {
             PlacedDollEntity doll = Keepsakes.nearestVisibleDoll(level(), entity, 10, false);
             if (doll != null && !doll.isInWater() && Keepsakes.fond(entity, doll.doll())
                     && entity.life().dryStand(doll.blockPosition()) && Senses.sees(entity, doll)) {
@@ -586,7 +652,11 @@ public final class DailyLife {
 
     private double activeScore(Session s) {
         if (s.welcome) return !entity.family().adult() && s.companion instanceof YukkuriEntity p && Bonds.parentOf(p, entity) ? 68 : 50;
-        if (s.kind == Kind.NUZZLE) return s.companion instanceof PlacedDollEntity ? 28 + 0.15 * affection : Math.max(48, 35 + 0.30 * affection);
+        if (s.kind == Kind.NUZZLE) {
+            if (s.companion instanceof PlacedDollEntity) return 28 + 0.15 * affection;
+            if (s.comforting) return Math.max(48, 38 + 24 * entity.life().personality().temperament().caring());
+            return Math.max(48, 35 + 0.30 * affection);
+        }
         if (s.kind == Kind.EXERCISE && entity.life().constipated()) return 56;
         return Math.max(32, 18 + 0.28 * boredom);
     }
@@ -620,7 +690,7 @@ public final class DailyLife {
         if (!(level().getEntity(peerId) instanceof YukkuriEntity peer) || !peer.isAlive()
                 || entity.distanceToSqr(peer) > NUZZLE_SIGHT * NUZZLE_SIGHT || Senses.sight(entity, peer, null) != Sight.Line.CLEAR
                 || !unafraidOf(peer) || !Bonds.comfortFamily(entity, peer) || !peer.family().atHome()
-                || !entity.family().sharesHome(peer) || peer.holdsExclusiveMove()) return null;
+                || !entity.family().sharesHome(peer) || peer.isPassenger() || peer.holdsExclusiveMove()) return null;
         return peer;
     }
 
@@ -644,7 +714,9 @@ public final class DailyLife {
 
     private boolean beginPeerNuzzle(UUID peerId) {
         if (!(level().getEntity(peerId) instanceof YukkuriEntity peer) || visiblePeerRefusal(peer) != null) return false;
-        return begin(Kind.NUZZLE, peer, false, false);
+        boolean comforting = distressedKinToComfort(peer);
+        if (comforting && alreadyComfortedByOther(peer)) return false;
+        return begin(Kind.NUZZLE, peer, false, false, comforting);
     }
 
     private boolean beginDollNuzzle(UUID dollId) {
@@ -662,7 +734,7 @@ public final class DailyLife {
 
     private YukkuriEntity inviteNearbyCompanion() {
         var peers = level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(5),
-                peer -> peer != entity && visiblePeerRefusal(peer) == null);
+                peer -> peer != entity && visiblePeerRefusal(peer, false) == null);
         if (peers.isEmpty() || entity.getRandom().nextFloat() >= entity.life().personality().companionshipProbability()) return null;
         peers.sort(Comparator.comparingInt((YukkuriEntity peer) -> entity.life().personality().trust(peer.getUUID())).reversed()
                 .thenComparingDouble(entity::distanceToSqr));
@@ -746,7 +818,9 @@ public final class DailyLife {
         if (session.pair != null && session.pair.complete()) return !session.pair.finished();
         boolean waiting = session.awaitingAnswer();
         if (!permitsPerformance(session.leader, waiting ? null : session.companion, session.kind)) return false;
-        if (!available(session.leader, true, session.kind == Kind.EXERCISE, session.playerInvited) || !session.hasTime()) return false;
+        boolean leaderDoll = session.kind == Kind.NUZZLE && session.companion instanceof PlacedDollEntity;
+        if (!(leaderDoll ? dollAvailable(session.leader, true) : available(session.leader, true, session.kind == Kind.EXERCISE, session.playerInvited))
+                || !session.hasTime()) return false;
         // A lost ornament, a wound, a load in the mouth or on the back, or a dark mood ends the dance where it is.
         if (session.kind == Kind.DANCE) {
             if (RumpDancer.facts(session.leader, session.preemptedSumo).never()) return false;
@@ -768,7 +842,14 @@ public final class DailyLife {
         }
         if (!session.nearby()) return false;
         if (other instanceof YukkuriEntity peer) {
-            return available(entity, true, session.kind == Kind.EXERCISE)
+            boolean comfortReceiver = session.kind == Kind.NUZZLE && entity != session.leader;
+            // No crowd around one peer: if another body is already in a nuzzle session with it, the second waits or leaves.
+            if (entity == session.leader && session.kind == Kind.NUZZLE && session.awaitingAnswer()
+                    && peer.dailyLife().active() && peer.dailyLife().session.kind == Kind.NUZZLE) return false;
+            // A partner frozen stiff, asleep or seized has no turn of its own to end this: the leader sees it and stops.
+            if (entity == session.leader && !Participation.partnerHolds(entity, peer,
+                    session.kind == Kind.NUZZLE ? Participation.Kind.COMFORT : Participation.Kind.PLAY, true)) return false;
+            return available(entity, true, session.kind == Kind.EXERCISE, session.playerInvited, comfortReceiver)
                     && (session.pair == null || !BehaviorContinuity.emergency(session.leader) && !BehaviorContinuity.emergency(peer))
                     && entity.life().personality().fear((session.leader == entity ? peer : session.leader).getUUID()) < 60;
         }
@@ -1019,7 +1100,7 @@ public final class DailyLife {
             if (current.kind != Kind.DANCE && calmForLeisureSpeech(leader))
                 leader.speak(current.kind == Kind.NUZZLE ? "nuzzle" : current.kind == Kind.SING ? "song" : "exercise");
             if (current.kind == Kind.NUZZLE && current.companion instanceof PlacedDollEntity) {
-                Performances.play(leader, "joy.quiet_sit", Facts.of(""));
+                if (!Participation.distressed(leader)) Performances.play(leader, "joy.quiet_sit", Facts.of(""));
                 leader.keepsake().beat("rub", "nuzzle", "ground", "");
             }
             if (current.rule != null && (current.kind == Kind.SING || current.kind == Kind.DANCE)
@@ -1033,11 +1114,12 @@ public final class DailyLife {
         }
         if (current.kind == Kind.SING && current.contact % 20 == 1)
             sendSongNote(current, entity.getX(), entity.getEyeY() + .2, entity.getZ(), .15, .05, .15);
-        // The audience answers the singer by how well it knows it: a happy face if acquainted, a neutral one if not.
-        if (current.kind == Kind.SING && current.contact % 40 == 1 && current.companion instanceof YukkuriEntity listener) {
+        // The audience answers the singer by how well it knows it: only a calm, healthy listener smiles and emits notes.
+        if (current.kind == Kind.SING && current.contact % 40 == 1 && current.companion instanceof YukkuriEntity listener
+                && Participation.audience(listener, false)) {
             boolean known = YukkuriWorldData.get(level()).affinity(listener.getUUID(), entity.getUUID()) >= BondLevels.AFFINITY_ACQUAINTED;
             if(known)Performances.play(listener,"joy.meet_peer",Facts.of("known_peer"));
-            else Performances.play(listener,"neutral.peer_answer",Facts.of("known_peer"));
+            else Performances.play(listener,"neutral.peer_answer",Facts.of("peer"));
             sendSongNote(current, listener.getX(), listener.getEyeY() + .1, listener.getZ(), .05, .05, .05);
         }
         if (current.kind == Kind.DANCE) {
@@ -1050,9 +1132,10 @@ public final class DailyLife {
                 : current.kind == Kind.DANCE ? current.danceTicks + 1 : 280;
         if (peerNuzzle ? !current.pair.complete() : current.contact < duration) return;
         boolean dollCompanion = current.kind == Kind.NUZZLE && current.companion instanceof PlacedDollEntity;
+        boolean solemn = current.comforting || current.kind == Kind.NUZZLE && current.companion instanceof YukkuriEntity p && Participation.distressed(p);
         int affectionBefore = current.leader.dailyLife().affection;
         if (current.kind == Kind.DANCE) current.show.finished();
-        else complete(current.leader, current.kind, dollCompanion ? 15 : 35);
+        else complete(current.leader, current.kind, dollCompanion ? 15 : 35, true, solemn);
         if (dollCompanion) {
             current.leader.keepsake().beat("done", "nuzzle_done", "ground",
                     "comfort=" + affectionBefore + "->" + current.leader.dailyLife().affection);
@@ -1068,7 +1151,7 @@ public final class DailyLife {
             boolean bonded = !dollCompanion && sessionKind == Kind.NUZZLE;
             peer.peerCues().offer(starter, self -> {
                 if (bonded) self.life().personality().relationshipChanged(starter.getUUID(), 3, -2);
-                complete(self, sessionKind, 35);
+                complete(self, sessionKind, 35, false, solemn);
                 if (sessionKind == Kind.NUZZLE) self.social().noteContact(starter);
             });
             if (sessionKind == Kind.NUZZLE) starter.social().noteContact(peer);
@@ -1091,25 +1174,28 @@ public final class DailyLife {
         return true;
     }
 
-    static void complete(YukkuriEntity e, Kind kind, int nuzzleComfort) {
+    static void complete(YukkuriEntity e, Kind kind, int nuzzleComfort, boolean performed) {
+        complete(e, kind, nuzzleComfort, performed, false);
+    }
+    static void complete(YukkuriEntity e, Kind kind, int nuzzleComfort, boolean performed, boolean solemnComfort) {
         var daily = e.dailyLife();
         int affectionBefore=daily.affection,boredomBefore=daily.boredom;
         float energyBefore=e.life().energy();
         if (kind == Kind.NUZZLE) { daily.comfort(nuzzleComfort); daily.nuzzles++; }
         else if (kind == Kind.SING) { daily.entertained(30); daily.comfort(5); daily.songs++; }
-        else if (kind == Kind.DANCE) { daily.entertained(30); daily.comfort(5); e.life().spendEnergy(2); }
+        else if (kind == Kind.DANCE) { daily.entertained(30); daily.comfort(5); if (performed) e.life().spendEnergy(2); }
         else { daily.entertained(30); daily.exercises++; e.life().finishExercise(); }
         e.mind().felt(kind == Kind.NUZZLE ? EmotionEvent.NUZZLED : EmotionEvent.LEISURE_COMPLETED);
-        // Only voice a happy leisure-done line when the satisfied face actually held and the speaker is not distressed/subdued (S1).
-        boolean shown = Performances.play(e, "joy.play_content", Facts.of(""));
-        if (shown && calmForLeisureSpeech(e)) e.speakCue(kind == Kind.NUZZLE ? "nuzzle_done" : "leisure_done");
+        // Only show a happy completion smile and line when calm and not comforting a distressed kin (no beaming over grief/fright).
+        if (!solemnComfort && calmForLeisureSpeech(e) && Performances.play(e, "joy.play_content", Facts.of("")))
+            e.speakCue(kind == Kind.NUZZLE ? "nuzzle_done" : "leisure_done");
         GameplayLog.limited(e,"daily","completed."+kind,1200,
-                "session result kind={} affectionNeed={} -> {} boredom={} -> {} energy={} -> {} exerciseReliefTicks={}",
-                kind,affectionBefore,daily.affection,boredomBefore,daily.boredom,energyBefore,e.life().energy(),e.life().exerciseReliefTicks());
+                "session result kind={} performed={} affectionNeed={} -> {} boredom={} -> {} energy={} -> {} exerciseReliefTicks={}",
+                kind,performed,affectionBefore,daily.affection,boredomBefore,daily.boredom,energyBefore,e.life().energy(),e.life().exerciseReliefTicks());
     }
 
     private static boolean calmForLeisureSpeech(YukkuriEntity e) {
-        if (e.mind().feeling().subdued() || e.isPanicking() || e.body().weak()
+        if (Participation.distressed(e) || e.isPanicking() || e.body().weak()
                 || e.body().condition().needsPainExpression() || e.life().spicyTicks() > 0) return false;
         if (!e.life().isSleeping() && e.life().weakness() >= YukkuriLife.WEAKNESS_WARNING) return false;
         String face = e.getExpressionId();

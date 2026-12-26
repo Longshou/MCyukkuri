@@ -140,7 +140,7 @@ add('park_slide', 'park', '滑梯：胆大油反复滑，胆小油不上去', '�
         street_trial('park_slide', 'marisa', 3, -8, 'slide_bold', boldness=95, intelligence=95,
                      adult_scale=.95, nutrition=95, energy=95, yaw=35, label='胆大好奇魔理沙',
                      extra='YukkuriDailyLife:{Boredom:95,Affection:20}'),
-        street_trial('park_slide', 'reimu', 6, -8, 'slide_timid', boldness=5, intelligence=20,
+        street_trial('park_slide', 'reimu', 5, -8, 'slide_timid', boldness=5, intelligence=20,
                      adult_scale=1.05, nutrition=95, energy=90, yaw=0, label='胆小灵梦',
                      extra='YukkuriDailyLife:{Boredom:90,Affection:20}'),
     ], at_spawn=[home('slide_bold', 3, -11), home('slide_timid', 7, -11)],

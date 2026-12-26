@@ -9,7 +9,6 @@ import io.github.longshou.mcyukkuri.family.BraidFetch;
 import io.github.longshou.mcyukkuri.family.LiveBirthGeometry;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.family.ParentCarry.Hold;
-import io.github.longshou.mcyukkuri.headwear.HatGeometry;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.motor.TimelineClock;
 import io.github.longshou.mcyukkuri.motor.action.Grab;
@@ -143,8 +142,12 @@ final class ParentCarryPresentation {
     static boolean swallowed(YukkuriView child, YukkuriView carrier, float partial) {
         return carrier.hasPassengerId(child.getUUID()) && inside(carrier, child, partial) >= 1;
     }
+    /** True while a multi-mouth carrier's jaw is opened past the carry threshold to scoop or release a baby. */
+    static boolean openingMouth(YukkuriView carrier) {
+        return carrier.isVehicle() && ParentCarry.multi(carrier) && mouth(carrier, 0)[0] > .3f;
+    }
     /** The face a carrier shows (texture and face geometry, at the tick): wide open while a baby goes in, cheeks puffed while
-     *  babies are inside, else its own; her mouth_release clip has its own faces, and a broken mind's held face always wins. */
+     *  babies are inside, else its own; her mouth_release clip has its own faces, and physical/sleep/death/broken-mind faces win. */
     static String expression(YukkuriView carrier, String own) {
         if (MouthFace.HELD.equals(own) || !carrier.isVehicle() || !ParentCarry.multi(carrier)
                 || ParentCarry.MOUTH_RELEASE.equals(carrier.getAnimationId())) return own;
@@ -156,6 +159,12 @@ final class ParentCarryPresentation {
     static final class MouthFace {
         /** The face a broken mind holds (the state table's seizure face): it wins in every mouth-carry state. */
         private static final String HELD = StateOverrides.face("seizure");
+        /** Physical, sleep, death and broken-mind faces stay readable over puffed cheeks (M5). */
+        private static final Set<String> EXEMPT = Set.of(
+                HELD, StateOverrides.face("struck.wound"), StateOverrides.face("struck.knock"),
+                StateOverrides.face("pain"), StateOverrides.face("spicy"), StateOverrides.face("chilled"),
+                StateOverrides.face("stiff"), StateOverrides.face("death"),
+                StateOverrides.face("sleep"), StateOverrides.face("sleep.teary"));
         /** Cheeks full of babies show the neutral full-mouth face in calm care and the worried-brow variant under threat/distress. */
         private static final String FULL = StateOverrides.face("mouth.full");
         private static final String FULL_WORRIED = StateOverrides.face("mouth.full_worried");
@@ -164,7 +173,7 @@ final class ParentCarryPresentation {
         private static final String OPEN_CALM = StateOverrides.face("mouth.open_calm");
 
         static String resolve(String own, float open, float load) {
-            if (HELD.equals(own)) return own;
+            if (EXEMPT.contains(own)) return own;
             boolean troubled = PresentationFit.troubled(PresentationFit.RULES, own);
             if (open > .3f) return troubled ? OPEN_TROUBLED : OPEN_CALM;
             return load > 0 ? (troubled ? FULL_WORRIED : FULL) : own;
@@ -212,15 +221,11 @@ final class ParentCarryPresentation {
             break;
         }
         if (action.equals(TakeProp.ID) || action.equals(PlaceProp.ID)) {
-            // The hat rides the braid tip between the clip's grip and release; at those two ends it lies where the clip
-            // puts it (the placed hat, the head), so it is never in two places and never jumps. On the head a neighbour may
-            // have pushed it aside: the braid comes to it there and leaves it there.
-            String id = carrier.getAnimationId();
-            var clip = ClipMarkers.of(id);
+            // The clip moves the hat with the braid; between its grip and release a belly that lifts the braid takes the hat along with it.
+            var clip = ClipMarkers.of(carrier.getAnimationId());
             int grip = clip.ticks(TakeProp.GRIP_MARKER, 0), release = clip.ticks(TakeProp.RELEASE_MARKER, clip.length() - 1);
             float at = now - carrier.motorStart(), ramp = 4f / Math.max(1, release - grip);
-            model.setHatInBraid(ease((at - grip) * ramp) * ease((release - at) * ramp),
-                    ease(at * ramp) * ease((clip.length() - at) * ramp), HatGeometry.gripWorn(id.endsWith("_aq"), id.contains("_self")));
+            model.setHatInBraid(ease((at - grip) * ramp) * ease((release - at) * ramp));
         }
         // The braid sets a brim child on its own; the other lifts are bowed to.
         boolean lifting = reaching == null && action.equals(Grab.ID) && carrier.passengerViews().stream().noneMatch(r -> ParentCarry.placing(carrier, r, partial));

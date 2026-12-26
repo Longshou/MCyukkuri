@@ -131,6 +131,16 @@ class SpeechTimingTest {
         assertTrue(timing.admit(46 + 53, 46, 3, true, "water_help"));
     }
 
+    @Test void aFreshRescueCallEntersTheGapWithoutCuttingARunningCall() {
+        var timing = new SpeechTiming();
+        assertTrue(timing.admit(0, 69, 4, true, "braid_rescue_offer", true));
+        assertFalse(timing.admit(40, 69, 4, true, "braid_rescue_offer", true), "an equal-priority running call is not cut");
+        assertEquals(69, timing.nextStart(40, 4, true, "braid_rescue_offer", true), "it follows immediately when the running call ends");
+        assertFalse(timing.admit(75, 69, 4, true, "braid_rescue_offer", false), "without freshCall the post-line gap still blocks repeats");
+        assertTrue(timing.canSpeak(75, 4, true, "braid_rescue_offer", true));
+        assertTrue(timing.admit(75, 69, 4, true, "braid_rescue_offer", true), "a second rescue call enters the post-line gap at once");
+    }
+
     @Test void startedAtMarksOnlyTheOpeningTickOfALine() {
         var timing = new SpeechTiming();
         assertFalse(timing.startedAt(0));

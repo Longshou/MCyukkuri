@@ -20,6 +20,7 @@ import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.interaction.ItemContact;
 import io.github.longshou.mcyukkuri.life.InfantFood;
+import io.github.longshou.mcyukkuri.life.Participation;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
@@ -120,9 +121,9 @@ final class FamilyFeeding {
     }
 
     private boolean careContextReady(boolean mouthAvailable) {
-        return (o.adult()||o.subadult())&&!o.awaitingLanding()&&!o.entity().inert()&&!o.entity().isPassenger()&&!o.entity().profile().houseBody()
-                &&!o.entity().isInWaterOrBubble()&&!o.entity().isOnFire()&&!o.entity().operations().active()&&!o.entity().predator().active()
-                &&!o.entity().life().isSleeping()&&mouthAvailable&&!carrying().is(ModItems.REMAINS.get())&&!o.entity().independence().leaving()
+        return (o.adult()||o.subadult())&&!o.awaitingLanding()&&!o.entity().profile().houseBody()
+                &&Participation.snapshot(o.entity()).physicalBase(false,false,false)&&!o.entity().predator().active()
+                &&mouthAvailable&&!carrying().is(ModItems.REMAINS.get())&&!o.entity().independence().leaving()
                 &&o.entity().independence().carrying().isEmpty()
                 &&o.entity().settlement().duties().carrying().isEmpty()&&o.entity().house().carrying().isEmpty()
                 &&(carriedCheck||!o.carry().mouthBusy());
@@ -144,9 +145,17 @@ final class FamilyFeeding {
         return careContextReady(mouthAvailable)&&!life.hasUrgentNeed()&&life.nutrition()>=40&&life.energy()>=35;
     }
     private boolean careContinuationReady() {
-        var life=o.entity().life();
-        return careContextReady()&&life.nutrition()>=15&&life.energy()>=15
-                &&life.toiletPressure() < 90&&life.wetness()<=40;
+        return careContextReady() && Participation.careContinuationReserve(Participation.snapshot(o.entity()));
+    }
+
+    /** True when another caregiver caring for {@code child} is already fetching/chewing/delivering food for it. */
+    private boolean anotherCaregiverFeeding(YukkuriEntity child) {
+        boolean selfFeeding = o.task() == Task.FEED_CHILD && o.target() == child;
+        return !o.level().getEntitiesOfClass(YukkuriEntity.class, child.getBoundingBox().inflate(FOOD_REACH), other -> {
+            if (other == o.entity() || !other.isAlive() || !other.family().caresFor(child)) return false;
+            if (other.family().task() != Task.FEED_CHILD || other.family().target() != child) return false;
+            return !selfFeeding || other.getUUID().compareTo(o.entity().getUUID()) < 0;
+        }).isEmpty();
     }
 
     boolean hungryOwnChild(YukkuriEntity child) {
@@ -154,12 +163,13 @@ final class FamilyFeeding {
                 && (!carrying().isEmpty() || o.entity().predator().careSource(child) != null))
                 &&child!=o.entity()&&child.isAlive()&&!child.family().adult()&&!child.family().awaitingLanding()
                 &&o.caresFor(child)&&o.entity().life().canRecognize(child)&&child.life().canReceiveCareFood()
-                // A sleeping child cannot be served (CareApproach stills a sleeping actor), so it is no request to walk after now.
-                &&!child.life().isSleeping()
+                // Shares CareApproach's child checks so parents don't chew mash only to fail contact and drop it.
+                &&CareApproach.childFeedable(child, carriedCheck && child.getVehicle() == o.entity())
                 &&(carrying().isEmpty()||child.life().canReceiveCareFood(carrying()))
                 &&(!child.isPassenger()||carriedCheck&&child.getVehicle()==o.entity())
                 &&(!child.childhood().firstMealDone()||child.life().nutrition()<o.entity().life().nutrition()-o.entity().species().traits().dote())
-                &&o.entity().careApproach().mayTry(child,CareApproach.Kind.FEED)&&!child.careApproach().heldByOther(o.entity());
+                &&o.entity().careApproach().mayTry(child,CareApproach.Kind.FEED)&&!child.careApproach().heldByOther(o.entity())
+                &&!anotherCaregiverFeeding(child);
     }
 
     YukkuriEntity hungriestOwnChild() {
@@ -289,7 +299,7 @@ final class FamilyFeeding {
         GameplayLog.limited(o.entity(),"family","care.start",200,"feed started child={} carrying={} source={} store={}",
                 o.target().getUUID(),carrying(),foodSource==null?null:foodSource.getUUID(),foodStore);
         BirthStaging.caption(o.entity(),"亲油接受求食，开始寻找真实食物；取得后嚼糜喂食");
-        o.entity().species().countChildren();return true;
+        return true;
     }
 
     /** Choose the species' own food in its own order ({@link Diet}): a water diet looks at the water plants before anything

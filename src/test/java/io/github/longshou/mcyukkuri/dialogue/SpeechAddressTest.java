@@ -85,8 +85,8 @@ class SpeechAddressTest {
         assertEquals("wary", DialogueStyle.forRelation(base, HumanRelation.OWNER_WARY).getFirst());
         assertFalse(DialogueStyle.forRelation(base, HumanRelation.OWNER_FOND).contains("hostile"));
         assertEquals("fond", DialogueStyle.forRelation(base, HumanRelation.OWNER_FOND).getFirst());
-        assertEquals(base, DialogueStyle.forRelation(base, HumanRelation.STRANGER));
-        assertEquals(base, DialogueStyle.forRelation(base, null));
+        assertEquals(List.of("timid", "plain"), DialogueStyle.forRelation(base, HumanRelation.STRANGER));
+        assertEquals(List.of("timid", "plain"), DialogueStyle.forRelation(base, null));
     }
 
     @Test void fallbackUsesSharedOnlyWhenOwnerEmptyAndNoHarshAddress() {

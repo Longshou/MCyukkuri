@@ -79,6 +79,7 @@ DEFAULT_CAPS = {
 }
 JOB_WEIGHTS = {
     'smoke': 1,
+    'matrix': 1,
     'capture': 2,
     'demo': 2,
 }
@@ -1192,6 +1193,48 @@ def run_smoke_job(job, job_dir, tree, actual, timing):
     return smoke_rc, tar_size
 
 
+def run_matrix_job(job, job_dir, tree, actual, timing):
+    stage = job_dir / 'stage'
+    if stage.exists():
+        shutil.rmtree(stage)
+    stage.mkdir(parents=True)
+
+    cmd = [sys.executable, '-u', str(tree / 'scripts/event_matrix.py'),
+           '--worktree', str(tree),
+           '--preset', str(job.get('preset', 'full')),
+           '--seed', str(job.get('seed', 20261226)),
+           '--out', str(stage)]
+    if job.get('shard'):
+        cmd += ['--shard', str(job['shard'])]
+
+    t0 = time.monotonic()
+    print(f'[colab-pool] $ {" ".join(cmd)}', flush=True)
+    env = dict(os.environ, PYTHONUNBUFFERED='1', PYTHONUTF8='1')
+    proc = subprocess.Popen(cmd, cwd=tree, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            text=True, encoding='utf-8', errors='replace')
+    stdout_lines = []
+    for line in proc.stdout:
+        sys.stdout.write(line)
+        sys.stdout.flush()
+        stdout_lines.append(line)
+    rc = proc.wait()
+    timing['matrix_total_s'] = round(time.monotonic() - t0, 2)
+    (stage / 'matrix_stdout.txt').write_text(''.join(stdout_lines), encoding='utf-8')
+    summary = {
+        'commit': actual,
+        'job_id': job['job_id'],
+        'vm': hw_info(),
+        'timing': timing,
+        'matrix_exit_code': rc,
+        'shard': job.get('shard'),
+    }
+    (stage / 'colab_result.json').write_text(json.dumps(summary, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+    out_tar = job_dir / 'download.tar.gz'
+    tar_size = pack_dir(stage, out_tar)
+    shutil.rmtree(stage, ignore_errors=True)
+    return rc, tar_size
+
+
 def run_capture_or_demo_job(job, job_dir, tree, actual, timing):
     mode = job['mode']
     stage = job_dir / 'stage'
@@ -1398,6 +1441,8 @@ def main():
         tree, actual, timing['checkout_s'] = checkout_job_tree(job, job_dir)
         if job['job_kind'] == 'smoke':
             rc, tar_size = run_smoke_job(job, job_dir, tree, actual, timing)
+        elif job['job_kind'] == 'matrix':
+            rc, tar_size = run_matrix_job(job, job_dir, tree, actual, timing)
         else:
             rc, tar_size = run_capture_or_demo_job(job, job_dir, tree, actual, timing)
     except BaseException:

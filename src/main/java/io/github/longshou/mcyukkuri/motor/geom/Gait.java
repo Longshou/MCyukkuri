@@ -77,7 +77,7 @@ public final class Gait {
 
     /** A growing body's reach and its peak horizontal launch pace are separate budgets. */
     public static double hop(double size, double temperament) {
-        return HUMAN_WALK * Math.min(.94, (.48 + .36 * size) * temperament);
+        return HUMAN_WALK * Math.min(.94, (.24 + .60 * size) * temperament);
     }
 
     /** Keep light requests linear and leave headroom for stronger ones, even above the usual request range. */

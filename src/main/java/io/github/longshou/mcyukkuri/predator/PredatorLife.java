@@ -296,6 +296,21 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     public boolean active() { return task != Task.NONE; }
     /** True while actively pursuing prey (takeoff, chase, dive), separate from feeding/scavenging. */
     public boolean pursuing() { return task.pursuit(); }
+    /** True when this predator is observably menacing to prey: alive, adult (not nestling), awake and not inert. */
+    public boolean menacing() {
+        return EcologyRoutines.predator(animal) && animal.isAlive() && !animal.body().dying()
+                && !animal.inert() && !animal.life().isSleeping()
+                && animal.family().adult() && !animal.childhood().nestling();
+    }
+    /** True while visibly hunting, stalking, or attacking prey (excludes perching, eating, resting and nestling hops). */
+    public boolean huntingNow() {
+        return menacing() && (pursuing() || task == Task.SEARCH_PREY || task == Task.THREAT_DIVE
+                || task == Task.PROWL && searchSpot != null || bittenPrey != null);
+    }
+    /** Shared prey-sight gate matching {@code PreyEyes} grass/fern concealment. */
+    boolean seesPrey(YukkuriEntity target) {
+        return animal.hasLineOfSight(target) && PreyEyes.seen(animal, target);
+    }
     @Override public String ownerId() { return Behaviors.PREDATOR_CLEAR_PAD; }
     public Order order() { return obedient() && validCommander() ? order : Order.NATURAL; }
     public String activity() {
@@ -472,7 +487,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
 
     private boolean broodFlightReady() {
         return canSustainFlight() && !animal.inert() && !animal.isPanicking() && !animal.isCommandPlaying()
-                && !animal.operations().active() && !animal.isOnFire() && !animal.life().isSleeping();
+                && !animal.operations().active() && !animal.pet().busy() && !animal.isPassenger()
+                && !animal.isInWaterOrBubble() && !animal.isOnFire() && !animal.life().isSleeping()
+                && !animal.isLeashed() && !animal.mind().nonYukkuri();
     }
 
     private boolean runnable() {
@@ -492,7 +509,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 && !animal.isPanicking() && !animal.isCommandPlaying() && !animal.operations().active()
                 && !animal.pet().busy() && !animal.life().isSleeping()
                 && !animal.family().active() && !animal.family().wildBrood()
-                && !animal.isInWaterOrBubble() && !animal.isOnFire();
+                && !animal.isInWaterOrBubble() && !animal.isOnFire()
+                && !animal.isLeashed() && !animal.mind().nonYukkuri();
     }
     public boolean wantsHunt() {
         return huntAllowed(huntEnergyLine()) && animal.life().nutrition() < huntLine();
@@ -528,7 +546,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** A hunter below its rest line that has already wounded this prey, close by, does not fly off tired: it keeps stooping at it, low, until it is dead, out of reach, or down to its finish floor. */
     private boolean finishing() {
         double energy = animal.life().energy();
-        return closing() && energy < PredatorFlight.REST_ENERGY && energy >= finishFloor();
+        return closing() && energy < PredatorFlight.REST_ENERGY && energy >= finishFloor() && seesPrey(prey);
     }
     private double finishFloor() { return PredatorStamina.finishFloor(animal.life().personality().boldness()); }
     /** A pursuit that has already wounded its prey, still alive within finishing reach, is not ended by the fixed activity clock: a
@@ -536,7 +554,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private boolean closing() {
         return task.pursuit() && !retaliation && prey != null && hits > 0 && prey.isAlive()
                 && prey.getHealth() < prey.getMaxHealth()
-                && animal.position().subtract(prey.position()).horizontalDistanceSqr() <= FINISH_REACH * FINISH_REACH;
+                && animal.position().subtract(aim(prey)).horizontalDistanceSqr() <= FINISH_REACH * FINISH_REACH;
     }
     /** Everything hunting needs besides hunger; stamina below the given floor is where the hunter must land instead. */
     private boolean huntAllowed(double energy) {
@@ -603,7 +621,10 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     public boolean mayHunt(YukkuriEntity target) { return visibleHuntable(target, true) && safeHuntDestination(target); }
     private boolean safeHuntDestination(YukkuriEntity target) {
         if (target == null) return false;
-        if (!target.isInWaterOrBubble()) return true;
+        boolean overWater = target.isInWaterOrBubble() || target.onSurface() && target.getVehicle() != null
+                && (target.getVehicle().isInWater()
+                || !level().getFluidState(BlockPos.containing(target.getVehicle().getX(), target.getVehicle().getY() - .2, target.getVehicle().getZ())).isEmpty());
+        if (!overWater) return true;
         if (biteApproach(target) == null) {
             GameplayLog.limited(animal, "predator", "water_prey_no_contact", 200,
                     "water prey refused target={} reason=mouth_below_clearance preyFeet={} preyHeight={} mouthReach={}", () -> new Object[]{
@@ -647,7 +668,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** Whether the target remains legally huntable; respect=false ignores the protection an educated predator honours. */
     private boolean huntable(YukkuriEntity target, boolean respect) {
         if (target == animal || !target.isAlive() || target.body().dying() || target.isInvulnerable() || EcologyRoutines.predator(target)
-                || EcologyRoutines.house(target) || target.isPassenger() && !heldForPlay(target) || target.operations().active()
+                || EcologyRoutines.house(target) || target.isPassenger() && !heldForPlay(target) && !target.onSurface() || target.operations().active()
                 || target.getScale() * target.growthScale() > animal.getScale() * animal.growthScale() * 1.35) return false;
         if (target.mind().foulFilling() && animal.life().nutrition() >= 15) return false;
         // Educated animals respect protected pets; uneducated ones retain the wild risk after purchase.
@@ -1733,7 +1754,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         for (var e : memory.children()) {
             if (!e.dependent() || !memory.local(e) || e.lastPos() == null || e.age(now) < wait
                     || Long.valueOf(e.lastTick()).equals(swept.get(e.id()))) continue;
-            if (level().getEntity(e.id()) instanceof YukkuriEntity young && young.isAlive() && young.childhood().nestling()) return e;
+            // Rely strictly on companion memory (never live world truth for a child killed or unloaded out of sight).
+            return e;
         }
         return null;
     }
@@ -2586,7 +2608,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                         "return home waits beside nest reason=no_free_landing home={} perch={}", home, pos);
                 return;
             }
-            boolean sleep = needsRoost(home) && animal.life().covered(pos) && animal.life().canFatigueRest();
+            boolean sleep = needsRoost(home) && animal.life().covered(pos) && animal.life().canFatigueRest() && animal.life().mayLieDown();
             stop();
             if (sleep) animal.life().roost();
             return;
@@ -2719,6 +2741,10 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
 
     private void beginFlight() {
+        if (!animal.predatorFlying() && animal.isLeashed()) {
+            GameplayLog.limited(animal, "predator", "takeoff_leashed", 200, "takeoff refused reason=leashed");
+            stop(); return;
+        }
         var feet = animal.position();
         var pos = BlockPos.containing(feet);
         if (!animal.predatorFlying() && animal.onGround() && (needsSideExit(pos) || task == Task.FIRST_FLIGHT)
@@ -2808,6 +2834,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
 
     /** Fixed waypoints share their admission route. Only landing presses down on the final clear leg. */
     void flyToFeet(Vec3 feet, boolean landing) {
+        if (recoveringFlight() && animal.isInWaterOrBubble()) { fly(feet, .85, 0); return; }
         var leg = shelfApproach(feet);
         if (leg == null) {
             fly(feet, .85, 0);
@@ -3094,8 +3121,27 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         boolean touching = arrived && animal.onGround();
         return ShelfApproach.landing(standClear, touching, standClear && touching && dryLanded());
     }
-    boolean canSustainFlight() { return animal.isAlive() && !animal.body().dying() && animal.life().energy() > 0
-            && !animal.isPassenger() && animal.childhood().readyToFly(); }
+    boolean canSustainFlight() { return animal.isAlive() && !animal.body().dying() && !animal.inert() && animal.life().energy() > 0
+            && animal.life().drugSleep() == 0 && !animal.isPassenger() && animal.childhood().readyToFly(); }
+    public boolean canEscapeWater() {
+        return PredatorFlight.shouldEscapeWater(EcologyRoutines.predator(animal), animal.predatorFlying(),
+                animal.isInWaterOrBubble(), readyForLanding(), animal.isPassenger(),
+                animal.isLeashed(), animal.isOnFire(), animal.mind().nonYukkuri(),
+                animal.childhood().nestling());
+    }
+
+    /** Launch a swimming predator straight up into {@link Task#LAND} so it leaves deep water instead of drowning. */
+    public boolean escapeWater() {
+        if (!canEscapeWater()) return false;
+        interruptFounding();
+        animal.life().wakeForDanger("water");
+        GameplayLog.event(animal, "predator", "water escape takeoff feet={} energy={} health={}",
+                animal.position(), animal.life().energy(), animal.getHealth());
+        animal.setPredatorFlying(true);
+        landAfterInterruption();
+        return task == Task.LAND;
+    }
+
     public boolean canCatchFall() {
         return EcologyRoutines.predator(animal) && !animal.childhood().nestling() && !animal.inert() && canSustainFlight();
     }
@@ -3687,7 +3733,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 animal.position(), MouthPlacement.position(animal), goal, animal.isInWaterOrBubble(), animal.life().energy()});
     }
     /** The point the hunter flies at: its prey where it stands while it makes the prey out, else where it last did. */
-    private Vec3 aim(YukkuriEntity target) {
+    Vec3 aim(YukkuriEntity target) {
         return madeOut(target).at();
     }
     /** What the hunter has made of this prey: its place while seen (or when the pursuit has no sighting yet), else the last place it was made out. */
@@ -3709,7 +3755,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         // Prey it cannot make out is looked for where it was last seen; the head does not track the hidden body. A pull-out
         // (WITHDRAW past its contact hold and nip watch) keeps its heading instead of turning back to look at the prey.
         if (pass != Pass.WITHDRAW || play.watching() || contactHold && passTicks <= CONTACT_HOLD) {
-            if (PreyEyes.seen(animal, target)) animal.getLookControl().setLookAt(target, 30, 30);
+            if (seesPrey(target)) animal.getLookControl().setLookAt(target, 30, 30);
             else animal.getLookControl().setLookAt(at.x, at.y, at.z, 30, 30);
         }
         boolean cooled = ticks - lastHit >= SWOOP_GAP;
@@ -3743,13 +3789,23 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 fly(aim.add(0, height, 0), 1.2);
                 if (task != Task.CHASE || prey != target) return;
                 boolean high = animal.getY() >= at.y + Math.min(height, 2.5) - .3;
-                if (cooled && animal.hasLineOfSight(target) && PreyEyes.seen(animal, target)
+                if (cooled && seesPrey(target)
                         && (horizontal < 36 && (high || passTicks > 60) || horizontal < 9 && height < 2))
                     setPass(Pass.STOOP);
             }
             case STOOP -> {
                 phase(Task.DIVE);
                 if (play.stoopMove(target, horizontal)) return;
+                if (!seesPrey(target)) {
+                    if (horizontal < 1.0 || stoop.stalled(passTicks, animal.position().distanceTo(at), mouthReach())) {
+                        withdraw("prey_hidden", target, at);
+                        directFlight(animal.position().add(0, .8, 0), .85);
+                    } else {
+                        Vec3 heading = stoopHeading != null ? stoopHeading : flatUnit(at.subtract(animal.position()));
+                        directFlight(levelCarryThrough(at, heading), 1.4);
+                    }
+                    return;
+                }
                 Vec3 contact = biteApproach(target);
                 if (contact == null || !flightSweepClear(animal.position(), contact)) {
                     withdraw(contact == null ? "mouth_below_clearance" : "body_path_blocked", target, contact);
@@ -3757,9 +3813,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                     return;
                 }
                 // Record the dive's own forward approach heading before contact braking so pull-out never reverses (audit #4).
-                if (horizontal > .25) stoopHeading = flatUnit(target.position().subtract(animal.position()));
+                if (horizontal > .25) stoopHeading = flatUnit(at.subtract(animal.position()));
                 else if (stoopHeading == null) stoopHeading = flatUnit(animal.getDeltaMovement());
-                if (mouthTouches(target) && biteTicks == 0 && animal.hasLineOfSight(target)) {
+                if (mouthTouches(target) && biteTicks == 0) {
                     // The playful nip rolls its own cover miss; the hunting bite rolls here so the pass ends without a hold.
                     if (!play.playing() && coverMissed(target)) return;
                     if (hit(target)) return;
@@ -3776,7 +3832,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             }
             case WITHDRAW -> {
                 if (play.watch(target)) return;
-                if (contactHold && passTicks <= CONTACT_HOLD) {
+                if (contactHold && passTicks <= CONTACT_HOLD && seesPrey(target)) {
                     // Hold cleanly outside the prey's edge while facing it: never clip inside or reverse yaw (audit #4).
                     Vec3 hold = biteApproach(target, .50);
                     if (hold != null && flightSweepClear(animal.position(), hold)) {
@@ -3943,7 +3999,12 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
     public void interruptFounding() { if (task == Task.FOUND) stop(); }
     /** Hurt, fright, an order or fire ends the play and lets a held prey go. */
-    public void interrupted() { interruptFounding(); play.endPlay("interrupted"); }
+    public void interrupted() {
+        interruptFounding();
+        boolean endPlayPursuit = PredatorPlayMove.stopsOnInterrupt(task.pursuit(), play.playing(), play.teasing(), play.touchedPrey());
+        play.endPlay("interrupted");
+        if (endPlayPursuit) stop();
+    }
     /** A predator that died mid-pin leaves no prey held under it. */
     public void releaseAtDeath() { play.endPlay("death"); }
     public CompoundTag save() {

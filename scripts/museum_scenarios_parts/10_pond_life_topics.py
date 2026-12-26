@@ -823,34 +823,15 @@ def _headcount_households(window):
         if len(re.findall(r'\[family\][^\n]*uuid=' + owner + r' [^\n]* carry lift started[^\n]*purpose=RETRIEVE', window)) > 1:
             return f'{parent}: carried a child home more than once'
     owner = _uuid_text(sid, 'c')
-    if not re.search(r'\[family\][^\n]*uuid=' + owner + r' [^\n]* headcount tally expected=3 perceived=2 cap=1 exact=false', window):
-        return 'c: no tally of three expected, two perceived, counting one'
-    if re.search(r'\[family\][^\n]*uuid=' + owner + r' [^\n]* headcount noticed [^\n]*basis=departure', window):
-        return 'c: noticed a gap in a family she cannot count'
-    trips = list(re.finditer(r'\[aquatic\][^\n]*uuid=' + owner + r' [^\n]* set_out complete[^\n]*', window))
-    if len(trips) == 2:
-        # One countable sight after "many" gives her a reason to look, never the identity of the missing child.
-        # After landing she can find the other locals. A sleeper is counted but stays on the bank.
-        first, second = trips
-        if not re.search(r'\[family\][^\n]*uuid=' + owner + r' [^\n]* headcount gap unnamed basis=DEPARTURE', window[:first.start()]):
-            return 'c: extra voyage without witnessing an unnamed gap'
-        if not re.search(r'\[intent\][^\n]*uuid=' + owner + r' [^\n]* end id=come_ashore result=DONE\b', window[first.end():second.start()]):
-            return 'c: duplicate departure without a completed landing'
-        local = {_uuid_text(sid, slot) for slot in ('c1', 'c3')}
-        for trip in trips:
-            manifest = re.search(r' t=(\d+) .* aboard=(\d+)/(\d+) children=\[([^\]]*)\]', trip[0])
-            if not manifest:
-                return 'c: no boarding manifest for voyage'
-            tick, aboard, counted, riders = manifest.groups()
-            riding = set(riders.split(', ')) if riders else set()
-            sleeping = set(re.findall(rf'\[family\][^\n]*uuid={owner} t={tick} [^\n]* headcount left child=(\S+) reason=asleep ', window))
-            known = riding | sleeping
-            if (len(riding) != int(aboard) or len(known) != int(counted) or riding & sleeping
-                    or not known <= local or trip is second and known != local):
-                return 'c: each counted local must board or be seen asleep, both accounted for on the second voyage'
-    elif len(trips) != 1:
-        return 'c: departure must settle once per voyage'
-    if len(re.findall(r'\[family\][^\n]*uuid=' + owner + r' [^\n]* carry lift started[^\n]*purpose=RETRIEVE', window)) > 1:
+    c_kid = _uuid_text(sid, 'c2')
+    c_head = r'\[family\][^\n]*uuid=' + owner + r' [^\n]* headcount '
+    if not re.search(c_head + r'tally expected=3 perceived=2 cap=3 exact=true basis=departure', window):
+        return 'c: no tally of three expected, two perceived, cap 3 exact'
+    if len(re.findall(c_head + r'noticed missing=\[[^\]]*' + c_kid + r'[^\]]*\] basis=departure', window)) != 1:
+        return 'c: the missing child must be noticed once at departure (ordinary adult cap is 3)'
+    if len(re.findall(r'\[aquatic\][^\n]*uuid=' + owner + r' [^\n]* set_out complete', window)) != 1:
+        return 'c: departure must settle once'
+    if len(re.findall(c_head + r'carry lift started[^\n]*purpose=RETRIEVE', window)) > 1:
         return 'c: carried a child home more than once'
     return None
 
@@ -876,25 +857,23 @@ def _headcount_family(parent, dz, label, near, far, away_after=None, **traits):
 
 pond('hat_headcount', '出航前清点：少了一个，等、找还是放弃', '出航前清点：少了一个，等、找还是放弃',
      '三位亲油都在岸边准备带孩子出航。左边冷淡的那位有一只赤油在对岸：她数了数，发现少了一个，环顾、呼唤，没人应答；她先等一会儿，等不来就回头看一眼放弃，出航。'
-     '右边含泪的那位，一只赤油刚走出她的视线到了对岸：她同样发现少了一个，走到最后看见它的地方再叫一次，仍没人应答，含泪回头一看，再出航。中间不聪明的那位数不清，身边还有两只就觉得“很多”，照样出航；'
-     '后来在水上亲眼看见孩子，会靠岸接上再走',
+     '右边含泪的那位，一只赤油刚走出她的视线到了对岸：她同样发现少了一个，走到最后看见它的地方再叫一次，仍没人应答，含泪回头一看，再出航。中间智 20 的普通成油现在也能数到三（cap=3），同样能发现少了一只并清点出航。',
      '约 3–4 分钟，建议倍速',
      [*_headcount_family('a', -8, '冷淡·等了放弃', [('a1', 'baby')], (24, 12, 'a2', 'baby'),
                          attachment=15, intelligence=55, friendliness=20, self_control=40),
       *_headcount_family('b', 9, '含泪·去找', [('b1', 'baby')], (24, -12, 'b2', 'baby'), away_after=60,
                          attachment=65, intelligence=55, friendliness=20, self_control=45),
-      *_headcount_family('c', 4, '智20·数不清', [('c1', 'child'), ('c3', 'child')], (12, -12, 'c2', 'baby'),
+      *_headcount_family('c', 4, '智20·也能数到三', [('c1', 'child'), ('c3', 'child')], (12, -12, 'c2', 'baby'),
                          attachment=60, intelligence=20, friendliness=70, self_control=60)],
      vantage=(-6, 6, -109), late=[Retry(f'execute as {sel("b2")} at @s run tp @s ~{24 - (bank_dx(9) - 4)} ~ ~-21', sel('b2'), tries=1, first=60)],
-     note='日志：每位亲油 [family] headcount tally expected=N perceived=M cap=C exact=… → 少了且数得清才有 headcount noticed missing=[…] basis=departure（环顾、担心、呼唤；一次）→ headcount decision … choice=WAIT|SEARCH|LEAVE（will/weight/pressure/self_control/wait 读数）→ （等：站着按间隔呼唤，等后再选只能找或放；找：headcount search 真走到最后看见处）→ headcount left … reason=gave_up returns=false 或 headcount settled。冷淡亲油 WAIT→LEAVE，含泪亲油 SEARCH；智20 亲油 cap=1，expected=3 perceived=2 不发现、不点名，直接出航。每趟 set_out complete 一次；智20 亲油察觉无名缺员后若有第二趟，须真正靠岸，近岸两只各自上船或在出航当刻被亲眼看见睡在岸上。不能 RETRIEVE 来回抱。对岸的赤油在围栏里，不被任何亲油从世界里读到。含泪亲油的第二只赤油由场景在开场 60 tick 后 tp 到对岸（只提供“她见过它再看不见”的前提）。' + _DESIRE_NOTE,
+     note='日志：每位亲油 [family] headcount tally expected=N perceived=M cap=3 exact=true → 少了才有 headcount noticed missing=[…] basis=departure（环顾、担心、呼唤；一次）→ headcount decision … choice=WAIT|SEARCH|LEAVE（will/weight/pressure/self_control/wait 读数）→ （等：站着按间隔呼唤，等后再选只能找或放；找：headcount search 真走到最后看见处）→ headcount left … reason=gave_up returns=false 或 headcount settled。冷淡亲油 WAIT→LEAVE，含泪亲油 SEARCH；智20 普通成油也 cap=3，expected=3 perceived=2 exact=true 发现缺了 c2。每趟 set_out complete 一次，不能 RETRIEVE 来回抱。对岸的赤油在围栏里，不被任何亲油从世界里读到。含泪亲油的第二只赤油由场景在开场 60 tick 后 tp 到对岸（只提供“她见过它再看不见”的前提）。' + _DESIRE_NOTE,
      reads=[('读冷淡亲油', f'yukkuri status {sel("a")} raw'), ('读含泪亲油', f'yukkuri status {sel("b")} raw'),
             ('读智20亲油', f'yukkuri status {sel("c")} raw')],
      smoke=dict(ticks=6000,
                 expect=[rf'\[family\][^\n]*uuid={_uuid_text("hat_headcount", who)} [^\n]* headcount noticed missing=\[[^\]]*{_uuid_text("hat_headcount", kid)}[^\]]*\] basis=departure'
-                        for who, kid in (('a', 'a2'), ('b', 'b2'))]
+                        for who, kid in (('a', 'a2'), ('b', 'b2'), ('c', 'c2'))]
                        + [rf'\[aquatic\][^\n]*uuid={_uuid_text("hat_headcount", who)} [^\n]* set_out complete' for who in ('a', 'b', 'c')],
-                forbid=[r'\[body\][^\n]* invariant\b', r'\[needs\][^\n]* starvation damage accepted=true',
-                        rf'\[family\][^\n]*uuid={_uuid_text("hat_headcount", "c")} [^\n]* headcount noticed [^\n]*basis=departure'],
+                forbid=[r'\[body\][^\n]* invariant\b', r'\[needs\][^\n]* starvation damage accepted=true'],
                 verify=_headcount_households,
                 readout=[f'yukkuri status {sel(who)} raw' for who in ('a', 'b', 'c', 'a2', 'b2', 'c2')]))
 
@@ -1423,6 +1402,36 @@ pond('birth_boat_missed', '临产划回岸边，放下孩子再生产', '临产�
                   views={'': dict(follow='@e[tag=scn_mother,limit=1]', offset=(-1.0, 1.8, 1.2))}))
 
 
+# The same person, met from the water: the captain keeps her hull off, sees her mate struck on the bank, and comes ashore for him once the
+# person has gone.
+_ksa = _uuid_text('kin_stand_afloat', 'a')
+pond('kin_stand_afloat', '人走到岸边打伴侣：船上的划开，再回来', '人走到岸边打伴侣：船上的划开，再回来',
+     '水生魔理沙带着孩子坐在帽子船里，伴侣在岸上。你走到岸边，她先看你，再划着船离你远一点，船沿的孩子缩起来；你打岸上的伴侣，它站着跟你顶，她在船上冲你噗咕或求你别打。'
+     '你走远以后，她确认你不在了，靠岸上去找受伤的伴侣，舔舔他。', '走近、打两下、走开，各看约 30 秒',
+     [yk('marisa', bank_dx(0) - 1, 0, 'a', aquatic=True, yaw=-90, lead=True, uuid=uid('kin_stand_afloat', 'a'), label='船上的魔理沙',
+         boldness=40, attachment=85, kin=f'Partner:{uuid_nbt(uid("kin_stand_afloat", "mate"))}', **pair_ready()),
+      _aquatic_young('kin_stand_afloat', 'c1', bank_dx(1), 1, 'child', 'a', childhood=CHILDHOOD_HOPPING, fam=_seat_family(.20, 84000, 144000),
+                     also=('crew',)),
+      yk('reimu', bank_dx(0) - 2, 0, 'mate', uuid=uid('kin_stand_afloat', 'mate'), label='岸上的伴侣', boldness=90, intelligence=90, yaw=-90,   # knows her without the hat she leaves afloat
+         kin=f'Partner:{uuid_nbt(uid("kin_stand_afloat", "a"))}', **pair_ready()),
+      afloat_now('a', water_at(0, 3), True, sel_all('crew'), stick=True)],
+     vantage=(bank_dx(0) - 5, 6, -135, 14),
+     reads=[('读船上的魔理沙', f'yukkuri status {sel("a")} raw'), ('读岸上的伴侣', f'yukkuri status {sel("mate")} raw')],
+     smoke=dict(ticks=3400,
+                commands=[(10, f'execute positioned ~{bank_dx(0) - 12} ~ ~0 run yukkuri scenario tool_operator enter'),
+                          *((20 + 2 * i, f'execute positioned ~{bank_dx(0) - 12 + .43 * i:.2f} ~ ~1 run yukkuri scenario tool_operator move') for i in range(27)),   # to the brink
+                          *((t, f'execute at {sel("mate")} positioned ~-1.4 ~ ~ run yukkuri scenario tool_operator move') for t in (139, 259)),
+                          *((t, f'damage {sel("mate")} 1 minecraft:player_attack by {OPERATOR}') for t in (140, 260)),
+                          *((460 + 2 * i, f'execute positioned ~{bank_dx(0) - 3 - .43 * i:.2f} ~ ~1 run yukkuri scenario tool_operator move') for i in range(50)),
+                          (640, 'yukkuri scenario tool_operator leave')],
+                expect=[rf'\[person\][^\n]*uuid={_ksa} [^\n]* attitude \w+ -> \w+ person=',
+                        rf'(?:\[intent\][^\n]*uuid={_ksa} [^\n]* start id=paddle_off\b|\[kin\][^\n]*uuid={_ksa} [^\n]* stands kin=\d+ victim=\S+ choice=(?:RAM|SHIELD|PUFF)\b)',
+                        rf'\[kin\][^\n]*uuid={_ksa} [^\n]* stands kin=\d+ victim=',
+                        rf'(?:\[intent\][^\n]*uuid={_ksa} [^\n]* start id=come_ashore\b[^\n]*kin=[1-9]|\[status\][^\n]*uuid={_ksa} [^\n]* aquatic\.desire:[^\n]*-> current=aquatic:come_ashore offers=\[[^\]]*aquatic:come_ashore:\d+\(kin=[1-9])',
+                        rf'\[kin\][^\n]*uuid={_ksa} [^\n]* (?:came back|stays by kin) '],
+                forbid=[r'\[body\][^\n]* death settled', r'\[body\][^\n]* invariant\b']))
+
+
 def hat_birth_result(window):
     born = re.findall(r'\[family\][^\n]*uuid=(\S+)[^\n]* born [^\n]*index=(\d+)[^\n]*kind=LIVE', window)
     if len(born) != 2:
@@ -1586,14 +1595,98 @@ add(_NB, 'pond', '黄昏帽船泊静水，全家睡到天亮', '黄昏帽船泊�
                        r'\[needs\][^\n]* starvation damage accepted=true'],
                readout=[f'yukkuri status {sel(who)} raw' for who in ('a', 'k1', 'k2')] + [f'data get entity {_HAT} Riders']))
 
+
+# Turn 2 aquatic safety scenes: predator alarm & paddle_off, seated thunder startle, sailing young dusk night_rest, and seated corpse guard.
+_pb_a = _uuid_text('predator_boat', 'a')
+_pb_c = _uuid_text('predator_boat', 'c1')
+pond('predator_boat', '捕食种逼近停泊的帽船：亲油报警划开，赤油缩舱', '捕食种逼近停泊的帽船：亲油报警划开，赤油缩舱',
+     '水生魔理沙带着赤油坐在离岸 3 格的帽船里，一只捕食种走到岸边。她看见后当场惊叫报警、传给船上赤油，再把帽船划离岸边；赤油缩进舱内。',
+     '约 1 分钟',
+     [yk('marisa', bank_dx(0) - 1, 0, 'a', aquatic=True, yaw=90, lead=True, uuid=uid('predator_boat', 'a'), label='船上的魔理沙',
+         boldness=35, attachment=85, **pair_ready()),
+      _aquatic_young('predator_boat', 'c1', bank_dx(1), 1, 'baby', 'a', boldness=25, childhood=CHILDHOOD_HOPPING,
+                     fam=_seat_family(.16, 22909, 36000), also=('crew',)),
+      afloat_now('a', water_at(0, 3), True, sel_all('crew'), stick=True)],
+     late=[Retry(yk('remilia', bank_dx(0) - 2, 0, 'pred', uuid=uid('predator_boat', 'pred'), label='岸上的蕾米莉亚',
+                    yaw=-90, nutrition=20, energy=100, boldness=85), sel('a'), tries=1, first=80)],
+     vantage=(bank_dx(0) - 5, 6, -120, 14),
+     smoke=dict(ticks=500,
+                expect=[rf'\[threat\][^\n]*uuid=(?:{_pb_a}|{_pb_c}) [^\n]* alarm threat #\d+ seated=true\b',
+                        rf'\[intent\][^\n]*uuid={_pb_a} [^\n]* start id=paddle_off\b',
+                        rf'\[aquatic\][^\n]*uuid={_pb_c} [^\n]* play (?:kind=kid_hide_behind|return inside)\b'],
+                forbid=[r'\[body\][^\n]* invariant\b', rf'\[body\][^\n]*uuid={_pb_a} [^\n]* death settled\b']))
+
+_tc_a = _uuid_text('thunder_captain', 'a')
+pond('thunder_captain', '落雷炸响在池面：船上的成体受惊', '落雷炸响在池面：船上的成体受惊',
+     '水生魔理沙独自坐在停泊的帽船里，池面远处落下一道雷；她在座位上听见雷声、受惊并露出惊跳脸。',
+     '约 40 秒',
+     [yk('marisa', bank_dx(0) - 1, 0, 'a', aquatic=True, yaw=90, lead=True, uuid=uid('thunder_captain', 'a'),
+         boldness=35, **pair_ready()),
+      afloat_now('a', water_at(3, 10), True, sel('a'), stick=True)],
+     vantage=(bank_dx(0) - 2, 6, -110, 14),
+     late=['schedule function mcylab:util/weather_thunder 20t replace',
+           'schedule function mcylab:util/weather_clear 1200t replace',
+           Retry('execute positioned ~10 ~-1 ~-4 unless entity @e[distance=..8] run summon minecraft:lightning_bolt',
+                 sel('a'), tries=12, every=40, first=80)],
+     smoke=dict(ticks=900,
+                expect=[rf'\[weather\][^\n]*uuid={_tc_a} [^\n]* thunder clap heard distance=\d+ via=(?:HEARD|SAW)\b',
+                        rf'uuid={_tc_a} [^\n]*(?:course begun kind=terror|behavior\.expression: [^\n]*(?:horrified|afraid|surprise|teary))\b'],
+                forbid=[r'\[body\][^\n]* invariant\b', rf'\[body\][^\n]*uuid={_tc_a} [^\n]* death settled\b']))
+
+_cnb_a = _uuid_text('convoy_night_boat', 'a')
+_cnb_b = _uuid_text('convoy_night_boat', 'bold')
+pond('convoy_night_boat', '并行子油入夜陪母油泊在静水睡下', '并行子油入夜陪母油泊在静水睡下',
+     '母油带着已学会操帽、选择并行的子油白天出航；入夜且天气晴朗时，两只都困了，子油不独自上岸，而是陪在母油身旁在自己的帽船上睡下。',
+     '约 2 分钟',
+     [*_sailing_family('convoy_night_boat', (('并行子油', 'bold', dict(boldness=90, attachment=10)),))],
+     late=[Retry('time set 13000', sel('a'), tries=1, first=1000),
+           Retry(set_status('a', 'needs.energy', 25), sel('a'), tries=1, first=1000),
+           Retry(set_status('bold', 'needs.energy', 25), sel('bold'), tries=1, first=1000)],
+     vantage=(bank_dx(0) - 8, 6, -90, 14),
+     smoke=dict(ticks=3600,
+                expect=[rf'\[aquatic\][^\n]*uuid={_cnb_b}\b[^\n]* convoy choice choice=CONVOY',
+                        rf'\[aquatic\][^\n]*uuid={_cnb_a}\b[^\n]* night_rest asked captain=true\b',
+                        rf'\[aquatic\][^\n]*uuid={_cnb_b}\b[^\n]* night_rest asked captain=true\b'],
+                forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled\b',
+                        r'\[hat\][^\n]* capsized cause=(?:shake|turbulence)\b']))
+
+_cga_a = _uuid_text('carrion_guard_afloat', 'a')
+_cga_m = _uuid_text('carrion_guard_afloat', 'mate')
+_cga_e = _uuid_text('carrion_guard_afloat', 'eater')
+pond('carrion_guard_afloat', '饿灵梦啃岸上伴侣遗体：船上的亲属先警告再靠岸护尸', '饿灵梦啃岸上伴侣遗体：船上的亲属先警告再靠岸护尸',
+     '水生魔理沙坐在停泊的帽船里，伴侣在岸边死去后一只饿灵梦凑来啃遗体。她在船上盯着、出声警告，随后划向岸边上岸护尸。',
+     '约 1 分钟',
+     [yk('marisa', bank_dx(0) - 1, 0, 'a', aquatic=True, yaw=90, lead=True, uuid=uid('carrion_guard_afloat', 'a'),
+         label='船上的魔理沙', friendliness=95, self_control=95, boldness=90, attachment=85,
+         nutrition=60, energy=95, hygiene=100, kin=f'Partner:{uuid_nbt(uid("carrion_guard_afloat", "mate"))}'),
+      yk('reimu', bank_dx(0) - 2, 0, 'mate', uuid=uid('carrion_guard_afloat', 'mate'), label='岸上的伴侣',
+         yaw=0, nutrition=80, energy=95, hygiene=100, kin=f'Partner:{uuid_nbt(uid("carrion_guard_afloat", "a"))}'),
+      afloat_now('a', water_at(0, 2), True, sel('a'), food=2, stick=False)],
+     late=[Retry(set_status('mate', 'health.core', 'damage'), sel('mate'), tries=1, first=10),
+           # Stage the starved eater just before the mate dies so it does not wander ten blocks north grazing under slowness.
+           Retry(yk('reimu', bank_dx(0) - 3, 0, 'eater', label='饿灵梦', uuid=uid('carrion_guard_afloat', 'eater'),
+                    yaw=-90, nutrition=2, energy=95, friendliness=10, self_control=10, boldness=50),
+                 sel('a'), tries=1, first=180)],
+     vantage=(bank_dx(0) - 6, 6, -110, 14),
+     smoke=dict(ticks=2400,
+                allow_fate=[dict(kind='death', who=f'uuid={_cga_m} ', match=r'core hurt \(status\)',
+                                 why='partner core is hurt on purpose so the seated mate watches a fresh kin death before the eater arrives'),
+                            dict(kind='starve', who=f'uuid={_cga_e} ', match=r'starvation damage',
+                                 why='eater starts at nutrition=2 on purpose so it tries to eat the kin corpse')],
+                expect=[rf'\[cannibal\][^\n]*uuid={_cga_e} [^\n]* probe_attempt\b',
+                        rf'\[cannibal\][^\n]*uuid={_cga_a} [^\n]* guard warn\b',
+                        rf'\[intent\][^\n]*uuid={_cga_a} [^\n]* start id=come_ashore\b[^\n]*guard=[1-9]',
+                        rf'\[cannibal\][^\n]*uuid={_cga_a} [^\n]* started mode=GUARD\b'],
+                forbid=[r'\[body\][^\n]* invariant\b', rf'\[body\][^\n]*uuid={_cga_a} [^\n]* death settled\b']))
+
 # Deck order of the pond field: solo life, family on the boat, falling in and rescue, birth, then hat handling and hull physics.
 POND_TOUR = (
     'water_colony', 'sail', 'afloat_stick', 'cargo', 'hat_larder',
-    'afloat_family', 'afloat_family_gather', 'afloat_family_ashore', 'shore_family', 'rest_aboard', 'night_boat',
-    'kid_boat_play', 'rain_ashore', 'rain_hat_fetch', 'own_hat_placed', 'boat_toilet', 'rump_dance_boat', 'rump_dance_boat_carrying', 'first_voyage', 'first_voyage_brim', 'kid_sails_family', 'kid_sails_independent',
+    'afloat_family', 'afloat_family_gather', 'afloat_family_ashore', 'shore_family', 'rest_aboard', 'night_boat', 'convoy_night_boat',
+    'kid_boat_play', 'thunder_captain', 'predator_boat', 'rain_ashore', 'rain_hat_fetch', 'own_hat_placed', 'boat_toilet', 'rump_dance_boat', 'rump_dance_boat_carrying', 'first_voyage', 'first_voyage_brim', 'kid_sails_family', 'kid_sails_independent',
     'hat_sever_tearful', 'hat_sever_cold', 'hat_sever_freeze', 'hat_sever_sulk', 'hat_sever_dim', 'hat_load_warning', 'hat_headcount', 'hat_ferry', 'hat_left_ashore_sever',
     'self_rescue', 'shake_ashore', 'ledge_spit', 'worn_hat_boat', 'rescue_child',
-    'birth_boat_missed', 'birth_hat_own', 'shore_capsized', 'shore_hat_beckon', 'shore_capsized_far',
+    'birth_boat_missed', 'birth_hat_own', 'kin_stand_afloat', 'carrion_guard_afloat', 'shore_capsized', 'shore_hat_beckon', 'shore_capsized_far',
     'hat_swap', 'shake_capsize', 'hat_push', 'hat_current')
 assert sorted(POND_TOUR) == sorted(scenario.id for scenario in BY_ID['pond'].scenarios), 'the pond tour must list every pond scene'
 BY_ID['pond'].scenarios.sort(key=lambda scenario: POND_TOUR.index(scenario.id))
@@ -1919,8 +2012,8 @@ def _contest_core(log, prize, level, winner=None, pair=None):
         if not any(b == 'sumo_pushed_back' for _, b, *_ in beats):
             return 'the sumo never pushed anyone back', None
         pushed = re.findall(rf'\[social\][^\n]*uuid={lost} [^\n]*sumo pushed_back face=\w+ round=(\d+) pusher=([\w-]+)', log)
-        if not pushed or any(pusher != won for _, pusher in pushed):
-            return 'the sumo push did not come from the verdict winner', None
+        if not pushed or pushed[-1][1] != won:
+            return 'the last sumo push did not come from the verdict winner', None
         if not re.search(rf'\[social\][^\n]*sumo completed prize={prize} winner={won} loser={lost}\b', log):
             return 'the sumo never completed its verdict', None
         for who, event in ((won, win_event), (lost, 'contest_yield_complain')):
@@ -1995,7 +2088,7 @@ add('single_bed_contest', 'family', '两个成油争一个软垫窝', '两个成
 _even_a = _uuid_text('bed_contest_even', 'a')
 _even_b = _uuid_text('bed_contest_even', 'b')
 add('bed_contest_even', 'family', '两个同样胆大的成油争一个窝', '两个同样胆大的成油争一个窝',
-    '围栏里的棚内只有一个空窝。两个同样胆大的成油（分属两位饲主）同时走到窝前，数值相当，先面对面对峙，再贴身相扑三轮：互相推挤，最后一推把输的推出窝边。'
+    '围栏里的棚内只有一个空窝。两个同样胆大的成油（分属两位饲主）同时走到窝前，数值相当，先面对面对峙，再相扑：退开蓄力、冲上去脸贴脸顶住，顶不住的踉跄着退几步，一轮比一轮狠；最后输的被推得连退好几步，有时一屁股跌坐在地，甩甩头再站起来。'
     '赢的得意认窝，输的按性格表态。一分钟后棚里添一个空窝，落选者改去那里。',
     '约 1 分半钟', [*_bed_yard, *shed(0, 0, half=4),
         # Neither may find out about den sealing as it appears: its remark about that would still sound over the first beat of the bout.
@@ -2227,7 +2320,7 @@ TOPICS = {
     'kindness_adoption': 'F4',
     'home_pane': 'W7', 'home_open': 'W7',
     'balance_relation': 'N1',
-    'waste_demo': 'F5', 'family_walk_home': 'F4', 'family_flight_home': 'F4', 'family_flight_timid': 'F4', 'family_flight_hat': 'F4',
+    'kin_stand': 'M4', 'kin_stand_afloat': 'M4', 'waste_demo': 'F5', 'family_walk_home': 'F4', 'family_flight_home': 'F4', 'family_flight_timid': 'F4', 'family_flight_hat': 'F4',
     'choice_nest': 'D1', 'choice_food': 'D1', 'choice_tool': 'D1', 'choice_snatch': 'D1', 'choice_toilet': 'D1',
     'agitation_relief': 'D2', 'adult_pairing': 'F6', 'widow_repair': 'F6', 'alice_hunt': 'R4', 'aftermath_growth': 'F7', 'aftermath_depletion': 'F7',
     'pentup_heat': 'F6', 'pentup_hold': 'F6', 'pentup_breach': 'F6', 'rule_breed_allowed': 'F6', 'rule_breed_denied': 'F6', 'rule_change_other': 'F6', 'rule_sync_nearby': 'F6',
@@ -2268,12 +2361,12 @@ TOPICS = {
     'body_mold': 'R5', 'wound_materials': 'R5', 'thermal_body': 'R5', 'wound_sources': 'R5', 'punishment': 'R5', 'learned_holder': 'R5', 'hook_kin_rescue': 'R5', 'learned_fire': 'R5', 'wound_leak': 'R5', 'treatment_severe': 'R5', 'treatment_scars': 'R5', 'treatment_care': 'R5', 'magma_sole': 'R5', 'core_exposed': 'R5', 'core_filling': 'R5', 'remains_rot': 'R6', 'remains_forms': 'R6', 'carrion': 'R6', 'carrion_guard': 'R6', 'cannibal_hunt': 'R6',
     'last_words': 'R7', 'offering': 'R7', 'sacrifice': 'R7', 'sacrifice_carry': 'R7', 'sacrifice_hide': 'R7', 'sacrifice_lure': 'R7',
     'hat_push': 'A1', 'hat_current': 'A1', 'cargo': 'A2', 'hat_larder': 'A2', 'hat_sever_tearful': 'A3', 'hat_sever_cold': 'A3', 'hat_sever_freeze': 'A3', 'hat_sever_sulk': 'A3', 'hat_load_warning': 'A3', 'hat_left_ashore_sever': 'A3', 'hat_ferry': 'A3', 'hat_sever_dim': 'A3', 'hat_headcount': 'A3', 'shake_capsize': 'A4',
-    'water_colony': 'A6', 'sail': 'A6', 'afloat_stick': 'A6', 'afloat_family': 'A6', 'afloat_family_gather': 'A6', 'afloat_family_ashore': 'A6', 'shore_family': 'A6', 'rest_aboard': 'A6', 'night_boat': 'A6', 'kid_boat_play': 'A6', 'rain_ashore': 'A6', 'boat_toilet': 'A6', 'rump_dance_boat': 'M5', 'rump_dance_boat_carrying': 'M5', 'rump_dance_aq': 'M5',
-    'rescue_child': 'A5', 'birth_boat_missed': 'A6', 'birth_hat_own': 'A6', 'first_voyage': 'A6', 'first_voyage_brim': 'A6', 'kid_sails_family': 'A6', 'kid_sails_independent': 'A6',
+    'water_colony': 'A6', 'sail': 'A6', 'afloat_stick': 'A6', 'afloat_family': 'A6', 'afloat_family_gather': 'A6', 'afloat_family_ashore': 'A6', 'shore_family': 'A6', 'rest_aboard': 'A6', 'night_boat': 'A6', 'convoy_night_boat': 'A6', 'kid_boat_play': 'A6', 'thunder_captain': 'A6', 'predator_boat': 'A6', 'rain_ashore': 'A6', 'boat_toilet': 'A6', 'rump_dance_boat': 'M5', 'rump_dance_boat_carrying': 'M5', 'rump_dance_aq': 'M5',
+    'rescue_child': 'A5', 'birth_boat_missed': 'A6', 'birth_hat_own': 'A6', 'first_voyage': 'A6', 'first_voyage_brim': 'A6', 'kid_sails_family': 'A6', 'kid_sails_independent': 'A6', 'carrion_guard_afloat': 'R6',
     'self_rescue': 'A5', 'shake_ashore': 'A5', 'ledge_spit': 'A5', 'shore_capsized': 'A5', 'shore_hat_beckon': 'A5', 'shore_capsized_far': 'A5', 'rain_hat_fetch': 'A5', 'own_hat_placed': 'A5', 'worn_hat_boat': 'A5', 'hat_swap': 'C1', 'hat_damage': 'C1', 'hat_shatter': 'C1', 'hatless_kin': 'C2', 'hatless_scorn': 'C2',
     'hatless_monster': 'C2', 'puff_response': 'C2',
     'myon_stick': 'S1', 'myon_brave': 'S1', 'species_fatigue': 'S1', 'rare_forms': 'S2', 'kotatsu_winter': 'S2', 'kotatsu_summer': 'S2', 'sunbathe': 'S2',
-    'alice_chores': 'S3', 'patchouli_vomit': 'S3', 'chen_speed': 'S3', 'marisa_sumo': 'S3',
+    'alice_chores': 'S3', 'patchouli_vomit': 'S3', 'chen_speed': 'S3', 'marisa_sumo': 'S3', 'sumo_edge': 'S3',
     'colony_hunt': 'B2', 'colony_ration': 'B2', 'colony_migrate': 'B2', 'colony_mold_exile': 'B2',
     'perf_crowd_30': 'B2', 'perf_crowd_60': 'B2', 'perf_crowd_100': 'B2',
     'sweet_sleep': 'R5', 'sweet_hold': 'R5', 'sweet_calm': 'R5', 'sweet_edge': 'R5',

@@ -9,6 +9,8 @@ public record BodyCondition(int wound, int burns, int mold, int filling,
     public boolean readyForPlay() { return wound == 0 && burns == 0; }
     public boolean readyForAffection() { return wound == 0 && burns == 0; }
     public boolean readyForGroupPlay() { return wound == 0 && burns == 0; }
+    /** Real resource contests and defending close kin still happen through a minor level-1 scratch. */
+    public boolean readyForContest() { return !dying && painSeverity() <= 1; }
     public boolean readyForWildEvent() { return wound == 0 && burns == 0; }
     public boolean readyForHouseCare() { return wound == 0 && burns == 0; }
     public boolean readyForAgitation() { return wound == 0; }

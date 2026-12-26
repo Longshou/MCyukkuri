@@ -31,6 +31,8 @@ public final class TrunkBow {
     private static final float LEANS = .1f;
     /** The most the trunk bends from the foot to the chin and the whole body rocks over its foot (radians). */
     private static final float BEND = 33 * Compose.DEGREES, ROCK = 30 * Compose.DEGREES;
+    /** Over a belly it is the most the head turns, and so much an arch may add to it on the trunk under the head. */
+    private static final float HEAD = 38 * Compose.DEGREES, ARCH = 60;
     /** Of the lean, the bend is done at this share and the rocking begins at that one. */
     private static final float BENT = .7f, ROCKS = .35f;
     /** Meeting another, the crown turns back up by this share of the bend, so the face stays in sight. */
@@ -43,6 +45,8 @@ public final class TrunkBow {
     private final boolean belly;
     /** The share of the trunk the body settles at the most, and how much of that widens the foot. */
     private final float gives, spreads;
+    /** Over a belly, how much further than the head a tall trunk leans out close under it: 0 when the mouth gets down without. */
+    private float arch;
     /** What the bow last applied does to the head of a body with a belly, and back. */
     private final Matrix4f head = new Matrix4f(), back = new Matrix4f();
     private final Matrix4f inverse = new Matrix4f(), frame = new Matrix4f(), bow = new Matrix4f();
@@ -80,8 +84,18 @@ public final class TrunkBow {
         float trunk = lifted.y - CHIN, plainTrunk = mouth.y - CHIN, plainHeight = (float) shape.height();
         float gives = round ? SINK * t : 1 - (plainTrunk - SINK * plainHeight) / trunk;
         float spreads = round ? gives : SINK * plainHeight / plainTrunk;
-        return new TrunkBow(belly.height(t), belly.front(t), belly.foot(t), lifted.y, true,
+        var bow = new TrunkBow(belly.height(t), belly.front(t), belly.foot(t), lifted.y, true,
                 round ? mouth.y : plain.place(1, Toward.GROUND, mouth).y, gives, spreads);
+        // The head bends no further than it has to for its face to stay in sight; a tall trunk leans out in an arch for the rest of the way.
+        if (bow.place(1, Toward.GROUND, lifted).y > bow.low) {
+            float less = 0, more = ARCH;
+            for (int i = 0; i < 12; i++) {
+                bow.arch = (less + more) / 2;
+                if (bow.place(1, Toward.GROUND, lifted).y > bow.low) less = bow.arch; else more = bow.arch;
+            }
+            bow.arch = more;
+        }
+        return bow;
     }
 
     private static float sin(float a) { return (float) Math.sin(a); }
@@ -91,9 +105,9 @@ public final class TrunkBow {
         sunk = gives * held.low;
         wide = 1 / (float) Math.sqrt(1 - spreads * held.low);
         float left = 1 - Math.min(1, held.lean / BENT), over = Math.max(0, held.lean - ROCKS) / (1 - ROCKS);
-        float curved = BEND * (1 - left * left), rocked = ROCK * over * over;
-        // Over a belly the sole stays flat on the ground while the waist above it takes the whole turn.
-        bend = belly ? curved + rocked : curved;
+        float curved = (belly ? HEAD : BEND) * (1 - left * left), rocked = ROCK * over * over;
+        // Over a belly the sole stays flat on the ground: the waist above it takes the whole turn.
+        bend = curved;
         rock = belly ? 0 : rocked;
         crownBack = belly || held.toward == Toward.GROUND ? 0 : BACK;
     }
@@ -101,7 +115,7 @@ public final class TrunkBow {
     private float turn(float y) {
         if (y < trunk) {
             float u = Math.max(0, y) / trunk;
-            return bend * (belly ? u * u : u);
+            return bend * (belly ? u * u * (1 + arch * u * u * u * u * (1 - u)) : u);
         }
         return bend * (1 - crownBack * Clips.smooth((y - trunk) / (height - trunk)));
     }

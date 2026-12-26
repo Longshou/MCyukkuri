@@ -73,18 +73,56 @@ public final class NativeDialogue {
         return species + "/" + tier + "/" + event + (quirk == null || quirk.isEmpty() ? "" : "/" + quirk);
     }
     /**
-     * Baby and juvenile can fall back to young, and young to juvenile. Species lines keep their own quirk and
-     * adults keep their own tier. Shared lines are used when the species has no applicable line.
+     * Baby and juvenile can fall back to young, and young to juvenile. Species lines keep their own quirk first;
+     * when a quirked species has only tic-neutral lines for the event, those are used before falling back to shared lines.
+     * Adults keep their own tier. Any variant the species has no row for is filled from the shared {@code * / *}
+     * pool; the species' own lines keep first place for every variant they cover ({@code null} and {@code "plain"}
+     * are treated as the same variant).
      */
     public static List<Line> choices(String species, String tier, String quirk, String event) {
-        var exact = EVENTS.get(indexKey(species, tier, quirk, event));
-        if (exact != null) return exact;
-        var fallback = switch (tier) {
-            case "baby", "juvenile" -> EVENTS.get(indexKey(species, "young", quirk, event));
-            case "young" -> EVENTS.get(indexKey(species, "juvenile", quirk, event));
+        return resolveChoices(EVENTS, species, tier, quirk, event);
+    }
+
+    static List<Line> resolveChoices(Map<String, List<Line>> events, String species, String tier, String quirk, String event) {
+        var exact = events.get(indexKey(species, tier, quirk, event));
+        var specific = exact != null ? exact : tierFallback(events, species, tier, quirk, event);
+        if (specific == null && quirk != null && !quirk.isEmpty()) {
+            var neutral = events.get(indexKey(species, tier, null, event));
+            specific = neutral != null ? neutral : tierFallback(events, species, tier, null, event);
+        }
+        var shared = events.get(indexKey("*", "*", null, event));
+        if (specific == null) return shared != null ? shared : List.of();
+        return mergeWithShared(specific, shared);
+    }
+
+    private static List<Line> tierFallback(Map<String, List<Line>> events, String species, String tier, String quirk, String event) {
+        return switch (tier) {
+            case "baby", "juvenile" -> events.get(indexKey(species, "young", quirk, event));
+            case "young" -> events.get(indexKey(species, "juvenile", quirk, event));
             default -> null;
         };
-        return fallback != null ? fallback : EVENTS.getOrDefault(indexKey("*", "*", null, event), List.of());
+    }
+
+    private static List<Line> mergeWithShared(List<Line> specific, List<Line> shared) {
+        if (shared == null || shared.isEmpty()) return specific;
+        Set<String> covered = new HashSet<>();
+        for (Line line : specific) covered.add(variantKey(line.variant()));
+        List<Line> extra = null;
+        for (Line line : shared) {
+            if (!covered.contains(variantKey(line.variant()))) {
+                if (extra == null) extra = new ArrayList<>();
+                extra.add(line);
+            }
+        }
+        if (extra == null) return specific;
+        List<Line> merged = new ArrayList<>(specific.size() + extra.size());
+        merged.addAll(specific);
+        merged.addAll(extra);
+        return List.copyOf(merged);
+    }
+
+    private static String variantKey(String variant) {
+        return variant == null || variant.isEmpty() ? "plain" : variant;
     }
     /** Resolved event id and candidate lines after owner-relation routing and safe fallback. */
     public record Resolved(String event, List<Line> choices) {}
@@ -166,11 +204,25 @@ public final class NativeDialogue {
             default -> false;
         };
     }
+    /** One-shot rescue, help, alarm, and kin-distress calls that may enter the post-line speech gap (periodic repeats like {@code water_help} keep it). */
+    public static boolean ignoresGap(String event) {
+        return switch (event) {
+            case "family_alarm_call", "family_alarm_answer", "braid_rescue_offer",
+                 "braid_rescue_grip", "braid_rescue_mouth_grip",
+                 "child_spotted", "pile_thief_seen", "pile_call_others",
+                 "kin_plea_nuzzle", "kin_plea_kowtow", "kin_plea_cry", "kin_charge",
+                 "kin_plea_nuzzle_more", "kin_plea_kowtow_more", "kin_plea_cry_more", "kin_charge_more",
+                 "kin_grip_cry", "kin_released_sob" -> true;
+            default -> false;
+        };
+    }
     public static int priority(String event) {
         return switch (event) {
             // A child missing, seen again and pressed close: the shout and the cries break in, the calls and the words after take their turn.
             case "child_call_tears", "child_spotted", "child_sees_parent", "child_answer_cry" -> 3;
-            case "child_call_ask", "child_call_loud", "child_answer_here", "reunion_relief", "reunion_child", "reunion_scold", "reunion_comfort", "reunion_home", "kin_returned" -> 2;
+            case "child_call_ask", "child_call_loud", "child_search_ask_peer", "child_search_blame", "child_search_grumble",
+                 "child_answer_here", "child_lost_brave", "reunion_relief", "reunion_brief", "reunion_child",
+                 "reunion_scold", "reunion_comfort", "reunion_home", "kin_returned" -> 2;
             // Somebody at the food pile: the gasp breaks in, what is said to the thief and over the food keeps its turn.
             case "pile_thief_seen", "pile_call_others" -> 3;
             case "pile_shout_yukkuri", "pile_shout_human", "pile_press_yukkuri", "pile_press_human", "pile_scold_away", "pile_look_after",
@@ -197,7 +249,7 @@ public final class NativeDialogue {
             case "give_up_search" -> 3;
             // A parent's plea or charge for its young in a person's hand, the young's wail and sob, and the parent's first words on reaching it:
             // cries of the moment, never swallowed by chatter.
-            case "kin_plea_nuzzle", "kin_plea_kowtow", "kin_plea_cry", "kin_charge", "kin_grip_cry", "kin_reunion" -> 3;
+            case "kin_plea_nuzzle", "kin_plea_kowtow", "kin_plea_cry", "kin_charge", "kin_grip_cry", "kin_reunion", "kin_stand", "kin_beg" -> 3;
             // The heavier plea at a further blow, and the sob as the hand opens, come inside the 5 s grip while the first plea or the
             // wail (rank 3) still runs: they break in on it, as the hand's new act does.
             case "kin_plea_nuzzle_more", "kin_plea_kowtow_more", "kin_plea_cry_more", "kin_charge_more", "kin_released_sob" -> 4;
@@ -206,11 +258,11 @@ public final class NativeDialogue {
             case "kin_huddle", "kin_lift_calm", "kin_lift_tense", "owner_welcome_leap", "owner_welcome_calm", "owner_welcome_hang_back",
                  "owner_welcome_torn", "gentle_owner_torn", "gentle_owner_flinch",
                  "owner_welcome_aloof", "jealous_puff", "jealous_shove", "jealous_gave_up", "quarrel_apology", "quarrel_apology_answered",
-                 "kin_comfort_come", "kin_comfort_pressed", "kin_comfort_received" -> 2;
+                 "kin_comfort_come", "kin_comfort_pressed", "kin_comfort_received", "kin_beside" -> 2;
             // A discipline beat's own words come in the same tick as the scold's generic answer (rank 2) and must replace it.
             case "scold_endure", "scold_shrink", "scold_break", "scold_crushed", "scold_contrast_dazed", "scold_contrast_ashamed" -> 3;
             // Peer-wake call/shout breaks in on and replaces any running blocked-lane complaint (rank 2); a peer startled awake cries out at once.
-            case "wake_call", "wake_shout", "wake_startle_peer", "owner_grip_release", "owner_abandoned" -> 3;
+            case "wake_call", "wake_shout", "wake_startle_peer", "wake_dazed", "owner_grip_release", "owner_abandoned" -> 3;
             // The wail of a blow on a cowed pet, and the betrayal a tick after the hand that comforted it struck, replace the struck cry and the
             // discipline beat of the same blow (said at rank 3).
             case "flick_cry_out", "betrayed" -> 4;
@@ -284,8 +336,10 @@ public final class NativeDialogue {
             // Seeing someone eat the dead: the guard's alarm outranks chatter and the drive, relent and give-up words, the witness's disgust and the
             // eater's shame or defiance answer something happening right now (the guard's alarm is a cry of the moment, with the other 3s).
             case "corpse_eater_seen" -> 3;
-            case "corpse_guard_drive", "corpse_guard_relent", "corpse_guard_give_up", "corpse_eater_unwilling",
-                 "corpse_eater_ashamed", "corpse_eater_defiant", "corpse_eater_tempt" -> 2;
+            case "corpse_guard_warn", "corpse_guard_drive", "corpse_guard_relent", "corpse_guard_give_up", "corpse_eater_unwilling",
+                 "corpse_eater_ashamed", "corpse_eater_defiant", "corpse_eater_tempt",
+                 "carrion_drawn", "carrion_look", "carrion_stench_retreat",
+                 "corpse_eater_tempt_ashamed", "corpse_eater_tempt_greedy", "corpse_eater_tempt_desperate", "corpse_eater_tempt_hollow" -> 2;
             // Settlement calls and headwear beats: a hunt call, a ration, a scolding or a torn / mended ornament answers something that just happened.
             case "accessory_torn", "famine" -> 3;
             // The farewell's and the mould exile's beats are in step with their poses: none may be swallowed by chatter.

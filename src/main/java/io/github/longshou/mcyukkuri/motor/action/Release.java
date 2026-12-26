@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.perception.CompanionMemory;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.family.BraidFetch;
+import io.github.longshou.mcyukkuri.family.Fetch;
 import io.github.longshou.mcyukkuri.family.ParentCarry.Hold;
 import io.github.longshou.mcyukkuri.headwear.HatGeometry;
 import io.github.longshou.mcyukkuri.headwear.HullBounds;
@@ -82,7 +83,7 @@ public final class Release implements Action, MotorOwner {
     private SeatTarget seat;
     private boolean released, cabinOnly, counted, nestOnly;
     private BlockPos nest;
-    private Vec3 endpoint, stand;
+    private Vec3 endpoint, stand, preferNear;
     private String placement;
     private Outcome outcome;
     /** This set-down's own search: footprints it failed at and stands it failed to reach or route to. They end with the action. */
@@ -100,6 +101,13 @@ public final class Release implements Action, MotorOwner {
     private Outcome brimResult;
 
     public Release(YukkuriEntity child) { this(child, null); }
+
+    /** A ground set-down that prefers endpoints nearest {@code point} (for example, beside the mother). */
+    public static Release near(YukkuriEntity child, Vec3 point) {
+        var release = new Release(child);
+        release.preferNear = point;
+        return release;
+    }
 
     /** A set-down onto {@code host}'s cabin floor only (a head rider lowered to the floor its parent can feed it on). */
     public static Release toCabin(YukkuriEntity child, SurfaceHost host) {
@@ -195,6 +203,7 @@ public final class Release implements Action, MotorOwner {
     private Hop brimHop(YukkuriEntity carrier) {
         if (carrier.isPassenger() || ParentCarry.hold(carrier, child) != Hold.BRIM || ParentCarry.brimSeat(carrier, child) == null
                 || ParentCarry.lowering(carrier, child, 0) >= 0 || ParentCarry.placingLeft(carrier, child) > 0
+                || Fetch.prefersLift(child) && ContactGeometry.braided(carrier)
                 || !SurfaceApproach.supportedGround(carrier, carrier.position())) return null;
         var ability = BodyAbility.of(child);
         if (!ability.canJump() || ability.turnRate() <= 0) return null;
@@ -303,6 +312,8 @@ public final class Release implements Action, MotorOwner {
                 var at = floorUnder(ParentCarry.groundPoint(carrier, child, yaw));
                 if (at != null && !turnable.contains(at) && !onPad(bed, at) && open(carrier, at, exit)) turnable.add(at);
             }
+            if (pass != 0 && preferNear != null)
+                turnable.sort(Comparator.comparingDouble(at -> at.distanceToSqr(preferNear)));
             if (turnHere) for (var at : turnable) if (admits(carrier, here, at)) return choose(carrier, here, at, where);
             // Endpoints she walks for lie at least half her width apart: a closer one is reached from the same stands.
             var walked = new ArrayList<Vec3>();
@@ -378,7 +389,7 @@ public final class Release implements Action, MotorOwner {
             var at = floorUnder(carrier.position().add(x, 0, z));
             if (at != null && !out.contains(at) && !onPad(bed, at) && open(carrier, at, exit)) out.add(at);
         }
-        out.sort(Comparator.comparingDouble(carrier::distanceToSqr));
+        out.sort(Comparator.comparingDouble(preferNear != null && bed == null ? at -> at.distanceToSqr(preferNear) : carrier::distanceToSqr));
         return out;
     }
 

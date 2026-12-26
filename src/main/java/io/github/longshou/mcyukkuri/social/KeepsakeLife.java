@@ -14,6 +14,7 @@ import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.interaction.ItemContact;
 import io.github.longshou.mcyukkuri.life.CareBlockEntity;
 import io.github.longshou.mcyukkuri.life.NestDoorway;
+import io.github.longshou.mcyukkuri.life.Participation;
 import io.github.longshou.mcyukkuri.life.PlacedDollEntity;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.TravelRange;
@@ -136,13 +137,9 @@ public final class KeepsakeLife implements MotorOwner {
     }
 
     private boolean bodyEligible(boolean allowDailyActive) {
-        return entity.isAlive() && !entity.isRemoved() && !entity.inert()
-                && !entity.life().isSleeping() && !entity.isPanicking()
-                && !entity.isLeashed() && !entity.isPassenger()
-                && !entity.isInWaterOrBubble() && !entity.isOnFire()
+        return Participation.physicallyPresent(entity) && !entity.isLeashed()
                 && !entity.species().catchingBreath()
-                && !WildEvents.reserved(entity) && !entity.isCommandPlaying()
-                && !entity.operations().active() && (allowDailyActive || !entity.dailyLife().active())
+                && !WildEvents.reserved(entity) && (allowDailyActive || !entity.dailyLife().active())
                 && !entity.playLife().active() && !entity.family().active()
                 && !entity.house().active() && !entity.groupInteraction().active()
                 && !entity.social().active() && !entity.habitat().active()
@@ -620,7 +617,7 @@ public final class KeepsakeLife implements MotorOwner {
         var level = (ServerLevel) player.level();
         for (var body : level.getEntitiesOfClass(YukkuriEntity.class, doll.getBoundingBox().inflate(Keepsakes.WITH_RADIUS),
                 b -> b.isAlive() && !b.inert() && Keepsakes.fond(b, doll.doll()))) {
-            if (Senses.perceives(body, doll.position(), null, Cue.PICKUP_ITEM) != null) body.keepsake().tookDoll(player, doll);
+            if (Senses.perceives(body, Senses.soundPoint(doll), null, Cue.PICKUP_ITEM) != null) body.keepsake().tookDoll(player, doll);
         }
     }
 

@@ -1,8 +1,11 @@
 """Stable line layout for motion_corrections.json: one line per top-level key, model non-clip key and clip."""
 import json
+import re
 
 
-def compact(value): return json.dumps(value, separators=(',', ':'), ensure_ascii=False)
+def compact(value):
+    """Zero has one spelling: the exporters that share the resource reach it with either sign."""
+    return re.sub(r'(?<=[\[,:])-0\.0(?=[,\]}])', '0.0', json.dumps(value, separators=(',', ':'), ensure_ascii=False))
 
 
 def dump_resource(data):

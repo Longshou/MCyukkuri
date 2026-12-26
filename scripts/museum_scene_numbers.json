@@ -482,6 +482,13 @@
     "bandit_melon": "DN-19",
     "bandit_night": "WT-35",
     "family_search_glass": "FM-35",
-    "bean_bow": "FM-36"
+    "bean_bow": "FM-36",
+    "kin_stand": "FM-37",
+    "kin_stand_afloat": "PD-50",
+    "sumo_edge": "SC-10",
+    "predator_boat": "PD-51",
+    "thunder_captain": "PD-52",
+    "convoy_night_boat": "PD-53",
+    "carrion_guard_afloat": "PD-54"
   }
 }

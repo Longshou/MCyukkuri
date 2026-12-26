@@ -126,4 +126,12 @@ public final class PredatorPlayMove {
     /** The low escort height a nip comes in at over the prey's own ground, 1.5..2.2 blocks (project design: low and
      *  close, never the hunting stoop's climb): a bolder hunter skims lower. */
     public static double nipHeight(int boldness) { return 2.2 - .7 * Temperament.ramp(boldness, 36, 90); }
+
+    /** Only a natural play-budget end keeps the teasing touch count for finishing stoops; interrupts/stops clear it. */
+    public static boolean resetsPlayNips(String reason) { return !"budget".equals(reason); }
+
+    /** Interrupting a playful pursuit (or post-budget finishing stoop) ends the pursuit instead of turning it into a lethal hunt. */
+    public static boolean stopsOnInterrupt(boolean pursuit, boolean playing, boolean teasing, boolean touchedPrey) {
+        return pursuit && (playing || teasing || touchedPrey);
+    }
 }

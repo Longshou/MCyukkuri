@@ -7,7 +7,7 @@ import org.joml.Vector3f;
 
 /**
  * A Marisa's braid bent along its whole chain (hand_right, hand_right_braid_1.., the tail hand_right_tip) to one point
- * per render (a Grab's reach and hold, ParentCarryPresentation), over the clip's own braid, and the hat it carries.
+ * per render (a Grab's reach and hold, ParentCarryPresentation), over the clip's own braid.
  * The solve is {@link BraidChain}: every segment keeps its posed length, so the braid never stretches or loses its tip.
  */
 final class BraidPose {
@@ -54,12 +54,6 @@ final class BraidPose {
     Vector3f drawnTip(){return resolve()?o.rideBelly(posedTip()):null;}
     /** How far a pregnant belly carries the posed tip, and with it what the braid holds (model units). */
     Vector3f tipLift(){if(!resolve())return new Vector3f();var tip=posedTip();return o.rideBelly(new Vector3f(tip)).sub(tip);}
-
-    /** Carry the hat (bone {@code hat} and every bone under it) so its braid grip lies on the braid tip, by this share. */
-    void holdHat(int hat,float share,Vector3f grip){
-        if(hat<0||share<=0||!resolve())return;
-        Overlays.holdHat(o.bones(),o.world(),chain,rest,hat,share,grip);
-    }
 
     /** BraidChain constrains the bend toward model forward/down; each posed segment turns about its joint, weighted over the clip. */
     void pose(){

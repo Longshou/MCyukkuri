@@ -189,4 +189,16 @@ class PredatorPlayMoveTest {
         }
         assertTrue(nipHeight(90) < nipHeight(38));
     }
+
+    @Test void onlyBudgetEndKeepsPlayNipsAndInterruptStopsPlayPursuit() {
+        assertFalse(resetsPlayNips("budget"));
+        assertTrue(resetsPlayNips("interrupted"));
+        assertTrue(resetsPlayNips("stopped"));
+        assertTrue(resetsPlayNips("death"));
+        assertTrue(stopsOnInterrupt(true, true, false, false));
+        assertTrue(stopsOnInterrupt(true, false, true, false));
+        assertTrue(stopsOnInterrupt(true, false, false, true));
+        assertFalse(stopsOnInterrupt(true, false, false, false));
+        assertFalse(stopsOnInterrupt(false, true, true, true));
+    }
 }

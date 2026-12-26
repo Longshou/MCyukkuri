@@ -300,7 +300,13 @@ public final class ShelterBlockEntity extends BlockEntity {
     private boolean reservedByLargeBed(BlockPos at){return largeBeds.stream().anyMatch(pos->!pos.equals(at)&&pos.distSqr(at)<4);}
     private boolean acceptsAt(int slot,YukkuriEntity entity){
         var members=new LinkedHashMap<UUID,Integer>();
-        residents.forEach((id,place)->{if(place==slot)members.put(id,level instanceof ServerLevel server&&server.getEntity(id) instanceof YukkuriEntity y?NestOccupancy.stage(y):2);});
+        var data = level instanceof ServerLevel server ? FamilyData.get(server) : null;
+        residents.forEach((id,place)->{
+            if(place!=slot)return;
+            var person = data == null ? null : data.person(id);
+            if(person != null && person.status != FamilyData.Status.ALIVE)return;
+            members.put(id,level instanceof ServerLevel server&&server.getEntity(id) instanceof YukkuriEntity y?NestOccupancy.stage(y):2);
+        });
         return NestOccupancy.accepts(slot<beds().size()&&largeBeds.contains(beds().get(slot)),members,entity);
     }
     private Integer parentSlot(YukkuriEntity entity, YukkuriEntity foster) {

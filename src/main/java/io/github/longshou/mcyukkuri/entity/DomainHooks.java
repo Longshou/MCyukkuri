@@ -33,7 +33,15 @@ public final class DomainHooks {
     private static final List<Function<YukkuriEntity, SeveranceCues.ActiveVerdict>> VERDICTS = new CopyOnWriteArrayList<>();
     private static final List<Function<YukkuriEntity, SeveranceCues.SiblingAnswerCue>> ANSWERS = new CopyOnWriteArrayList<>();
 
+    private static final List<Predicate<YukkuriEntity>> ESCAPES = new CopyOnWriteArrayList<>();
+
     private DomainHooks() {}
+
+    /** Where an add-on takes a frightened body off by its own means (the captain paddles her hull away). */
+    public static void escape(Predicate<YukkuriEntity> seat) { ESCAPES.add(seat); }
+
+    /** Whether this body has such a way off now: it is not held where it sits, and it does not bolt on its own feet. */
+    public static boolean escapes(YukkuriEntity body) { return ESCAPES.stream().anyMatch(seat -> seat.test(body)); }
 
     /** An add-on that runs a parent's severance verdict supplies what the verdict gives off (its spoken beat, its answer to a sibling's plea). */
     public static void severanceCues(Function<YukkuriEntity, SeveranceCues.ActiveVerdict> verdict, Function<YukkuriEntity, SeveranceCues.SiblingAnswerCue> answer) {

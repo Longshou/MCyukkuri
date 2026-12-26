@@ -144,7 +144,7 @@ final class YukkuriInteractions {
     boolean canBeLeashed() { return owner.profile().petable() && (owner.pet().isPet() || owner.status().identity().free()); }
     Vec3 getLeashOffset() { return new Vec3(0, owner.getBbHeight() * .24, -owner.getBbWidth() * .49); }
     boolean shouldStayCloseToLeashHolder() {
-        return !owner.life().hasUrgentNeed() && !owner.pet().busy() && owner.life().mealTicks() == 0 && !owner.isCommandPlaying() && !owner.operations().active();
+        return owner.unoccupied();
     }
     void dropLeash(boolean broadcast, boolean dropItem) {
         var holder = owner.getLeashHolder();

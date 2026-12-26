@@ -214,8 +214,7 @@ final class PlayAboard implements Intent {
             // A worse danger (the rain's thunder, a predator) replaces this fright: the drive starts the new one at once.
             // the clap over and the rain going on: a young on its huddle seat goes back to huddling instead of staying tucked
             // her landing under way: the rain hide ends with it (the young follows her ashore at once, not after the drive's sustain)
-            if (now.equals("none") || rank(now) > rank(cause) || cause.equals("rain") && leavesWithParent(body, hat, now)
-                    || "thunder".equals(cause) && now.equals("rain") && "brim".equals(where) && BrimHuddle.at(body, hat)) return over();
+            if (now.equals("none") || rank(now) != rank(cause) || cause.equals("rain") && leavesWithParent(body, hat, now)) return over();
             return false;
         }, (int) number("play_deadline") + 1, act, ClipMarkers.of(act).ticks("tucked", 12), () -> false));
         return pause(act, (int) number("play_loops"));
@@ -249,7 +248,7 @@ final class PlayAboard implements Intent {
             case "hard_rock" -> 4;
             case "thunder" -> 3;
             case "predator" -> 2;
-            case "rushing_player" -> 1;
+            case "person" -> 1;
             case "rain" -> 0;
             default -> -1;
         };
@@ -372,11 +371,10 @@ final class PlayAboard implements Intent {
         if (body.status().reactions().weather().thunderFrightened(body.level().getGameTime())) return "thunder";
         double range = number("play_fear_range");
         if (!body.level().getEntitiesOfClass(YukkuriEntity.class, hat.getBoundingBox().inflate(range),
-                y -> y.isAlive() && y.getVariant().isPredator() && Senses.sees(body, y)).isEmpty()) return "predator";
-        for (var player : body.level().players()) {
-            if (player.isSpectator() || !player.isSprinting() || player.distanceToSqr(hat) > range * range) continue;
-            if (player.getLookAngle().dot(hat.position().subtract(player.position())) > 0) return "rushing_player";
-        }
+                y -> y.isAlive() && y.getVariant().isPredator() && y.predator().menacing() && Senses.sees(body, y)).isEmpty()) return "predator";
+        var threat = body.status().reactions().threat().evidence();
+        if (threat != null && threat.predator()) return "predator";
+        if (body.person().afraid()) return "person";
         // Rain on its own place: nothing on the hat is a roof, so the drops it has taken are past its own tolerance while it rides.
         if (body.life().rainOnBody() && body.life().wetPastTolerance())
             return "rain";

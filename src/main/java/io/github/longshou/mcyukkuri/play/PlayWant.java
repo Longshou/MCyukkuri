@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.play;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.life.Participation;
 import io.github.longshou.mcyukkuri.mind.MindLife;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.perception.Cue;
@@ -46,14 +47,11 @@ public final class PlayWant {
     public static boolean bodyReady(YukkuriEntity entity, boolean tub, boolean active) {
         return entity.outing().permitsPerformance(true)
                 && (active || entity.childhood().canExercise())
-                && entity.isAlive() && !entity.isRemoved() && !entity.inert()
-                && !entity.isPanicking() && !entity.isCommandPlaying() && !entity.isPassenger()
-                && !entity.operations().active() && !entity.groupInteraction().active()
+                && Participation.physicallyPresent(entity) && !Participation.distressed(entity) && !entity.groupInteraction().active()
                 && !(active
-                        ? entity.life().nutrition() < 15 || entity.life().energy() < 15
-                                || entity.isOnFire() || entity.isInWaterOrBubble()
+                        ? entity.life().nutrition() < 15
                         : entity.life().hasUrgentNeed())
-                && !entity.life().isSleeping() && entity.life().mealTicks() == 0
+                && entity.life().mealTicks() == 0
                 && (active || !entity.species().catchingBreath())
                 && entity.life().energy() >= (active ? 15 : 35)
                 && (tub || entity.body().condition().readyForPlay())

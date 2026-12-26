@@ -624,6 +624,27 @@ for _cp_label, _cp_partner_slot, _cp_mate_slot, _cp_pred_slot, _cp_x, _cp_side, 
     _cp_allow.append(dict(kind='death', who=f'uuid={_uuid_text("carrion_guard", _cp_partner_slot)} ', match=r'core hurt \(status\)',
                           why='partner core is hurt on purpose so survivors witness a fresh death before the eater arrives'))
 
+def _carrion_guard_verify(window):
+    """Temptation speaks before opening the mouth, and guards never warn or step in on sniff alone."""
+    for slot in ('cp_pred_bold', 'cp_pred_protest', 'cp_pred_low'):
+        pred = _uuid_text('carrion_guard', slot)
+        tempt = re.search(rf'\[cannibal\][^\n]*uuid={pred} [^\n]* tempt_start\b', window)
+        open_m = re.search(rf'\[cannibal\][^\n]*uuid={pred} [^\n]* probe_attempt\b', window)
+        if not tempt or not open_m or tempt.start() > open_m.start():
+            return f'{slot} did not speak temptation before opening mouth'
+    for warn in re.finditer(r'\[cannibal\][^\n]* guard warn [^\n]*mouth=(\w+) bite=(\w+)\b', window):
+        if warn[1] == 'false' and warn[2] == 'false':
+            return f'guard warned on sniff alone: {warn[0]}'
+    for mate_slot, pred_slot in (('cp_mate_bold', 'cp_pred_bold'), ('cp_mate_protest', 'cp_pred_protest')):
+        pred = _uuid_text('carrion_guard', pred_slot)
+        mate = _uuid_text('carrion_guard', mate_slot)
+        open_m = re.search(rf'\[cannibal\][^\n]*uuid={pred} [^\n]* probe_attempt\b', window)
+        guard = re.search(rf'\[cannibal\][^\n]*uuid={mate} [^\n]* started mode=GUARD\b', window)
+        if not open_m or not guard or guard.start() < open_m.start():
+            return f'{mate_slot} stepped into GUARD before {pred_slot} opened mouth'
+    return None
+
+
 add('carrion_guard', 'body', '灵梦来啃伴侣的遗体：胆大的赶它，深情的含泪抗议，冷淡的躲开', '饿灵梦来啃伴侣的遗体，活着的那只怎么办？',
     '三个栏里各有一对伴侣，开场时其中一只死去，约 7 秒后各来一只饿极了的灵梦啃遗体。看活着的那只怎么办。'
     '左栏（感情深、胆子极大）：冲上去撞开灵梦。中栏（感情深、胆量一般）：守在遗体旁，含着泪一次次鼓脸抗议，不动手。'
@@ -635,7 +656,7 @@ add('carrion_guard', 'body', '灵梦来啃伴侣的遗体：胆大的赶它，�
         ('读中栏·中胆伴侣', f'yukkuri status {sel("cp_mate_protest")} raw'),
         ('读右栏·低亲密伴侣', f'yukkuri status {sel("cp_mate_low")} raw'),
     ],
-    smoke=dict(ticks=1600, allow_fate=_cp_allow, expect=[
+    smoke=dict(ticks=1600, allow_fate=_cp_allow, verify=_carrion_guard_verify, expect=[
         *[rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion_guard", slot)} [^\n]* probe_attempt\b'
           for slot in ('cp_pred_bold', 'cp_pred_protest', 'cp_pred_low')],
         rf'\[cannibal\][^\n]*uuid={_uuid_text("carrion_guard", "cp_mate_bold")} [^\n]* started mode=GUARD\b',
@@ -1157,6 +1178,15 @@ add('marisa_sumo', 'species', '魔理沙相扑，总赢帕琪和橙', '魔理沙
         *[f'yukkuri scenario sumo {sel(a)} {sel(b)}' for a, b in (('m1', 'm2'), ('m3', 'pa'), ('m4', 'ch'))]],
     env=DAY, spot='sumo', note=NEW, vantage=(0, 10))
 
+add('sumo_edge', 'species', '背后是水的相扑', '水边相扑',
+    '魔理沙和帕琪在水边相扑：帕琪背后是水，魔理沙背后是石墙。被推开的踉跄着往后退，退到水边再迈一步就要落水时一屁股坐下，撞到墙也就地坐下，谁也不会被推进水里',
+    '首局立即；之后约 10–60 秒', [
+        # One block of dry ground round either body: a bout opens nowhere narrower.
+        box(3, -1, -3, 6, -1, 3, 'minecraft:water'), box(-4, 0, -3, -4, 0, 3, 'minecraft:cobblestone'),
+        yk('marisa', -1, 0, 'm', yaw=-90, lead=True, **pair_ready()), yk('patchouli', 1, 0, 'pa', yaw=90, **pair_ready()),
+        f'yukkuri scenario bond {sel("m")} {sel("pa")}', f'yukkuri scenario sumo {sel("m")} {sel("pa")}'],
+    env=DAY, spot='sumo', note=NEW, vantage=(0, 6), protagonists=['m', 'pa'])
+
 # Alice's housekeeping needs the forage field's burrow
 _ac = {k: uid('alice_chores', k) for k in ('alice', 'reimu')}
 add('alice_chores', 'forage', '爱丽丝和灵梦一起做家务', '爱丽丝和灵梦一起做家务',
@@ -1505,12 +1535,12 @@ add(_walk_home, 'family', '天晚了，亲油抱赤油和小子油回窝', '天�
                    childhood=CHILDHOOD_HOPPING), sel('mother'), tries=1, first=1),
           Retry(home('small_child', 10, 0), sel('small_child'), tries=1, first=41)],
     env={'time': 'night'}, spot='carry_home', vantage=(.5, 13, 180, 20),
-    note='看会跳的赤油在帽檐座位上转向落点、蹲身蓄力，再从帽檐跳下并落稳。没有安全跳路时由亲油用辫子托放。',
+    note='赤油由亲油用辫子从帽檐平稳放回窝里（carry lowering hold=brim → dismount cause=release → carry put down hold=brim cause=release）。',
     reads=[('读亲油与幼体的承托', 'yukkuri status @e[tag=scn,distance=..48] raw')],
     smoke=dict(ticks=2200, expect=[r'\[family\][^\n]*carry pickup .*purpose=RETRIEVE .*childStage=BABY\b',
-                                  r'\[action\][^\n]*uuid=(\S+) [^\n]* start id=hop owner=brim_release [^\n]*departure=worn_brim\b'
-                                  r'[\s\S]*\[body\][^\n]*uuid=\1 [^\n]* dismount [^\n]*cause=hop_takeoff\b'
-                                  r'[\s\S]*\[action\][^\n]*uuid=\1 [^\n]* end id=hop outcome=DONE [^\n]*legs=1 peak=(?!0\.00)'],
+                                  r'\[family\][^\n]*carry lowering hold=brim child=(\S+)\b'
+                                  r'[\s\S]*\[body\][^\n]*uuid=\1 [^\n]* dismount [^\n]*cause=release\b'
+                                  r'[\s\S]*\[family\][^\n]*carry put down [^\n]*hold=brim cause=release [^\n]*child=\1\b'],
                forbid=_carry_transport_forbid))
 
 _FLIGHT_FAM = {'reimu': None, 'marisa': None}

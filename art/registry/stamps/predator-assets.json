@@ -34,7 +34,7 @@
   ],
   "reads": {
     "files": {
-      "standards/yukkuri-library/assembled/marisa/runtime.model.json": "8f881b78da419390bea8e886221f0aea2c704a4f",
+      "standards/yukkuri-library/assembled/marisa/runtime.model.json": "c2665b5a2dc86cc5f3e70bacfa2933e53146444b",
       "standards/yukkuri-library/ecology/house-yukkuri/config.json": "ac59ed426a17b3dbdce9bb1c09be0a453662e27b",
       "standards/yukkuri-library/ecology/house-yukkuri/mesh_geometry.py": "a3b2b286f4c6a4326b5f28c278b126e7b4973edf",
       "standards/yukkuri-library/geometry.py": "3003d74495ddd26a33f6f51d3313c02d2626f85e",
@@ -46,8 +46,8 @@
   "ledger": {
     "path": "art/source/predator-runtime/provenance.json",
     "kind": "predator",
-    "blob": "d6c0293821e8a25f1244f918d8f17634bb8831dc",
+    "blob": "84c0feab7be496d4374302b9cf8b60aaf632188f",
     "inputs_digest": "2b3f2fb6065c93c296d26d360a42ae7e512bcb90b72c99fa24747ca3c9f21c52",
-    "outputs_digest": "782fff0442a448719b001ad4eaa4f1a1e406abdcca9526356a631d9d93bb20a7"
+    "outputs_digest": "7e20dd22b279d3324bc76a924c12368b030cf90643bdc0c9c9c20f10ff003d2f"
   }
 }

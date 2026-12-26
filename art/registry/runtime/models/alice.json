@@ -5,7 +5,7 @@
   "selected_model_sha256": "f27dd9b9377bd80f903878a2a28b4a8a07e22ee6b5c40741fdec95599a5fbf07",
   "selected_rig": "standards/yukkuri-library/assembled/alice/animation-rig.json",
   "selected_rig_sha256": "947e690b59e33a06151150ecbfbe2e31eab197be73f52643cd4c3decd1802026",
-  "selected_runtime_sha256": "b8787e3b5926a8990d98ddbc73cf782774ea956aa0071691707c47fd825e656f",
+  "selected_runtime_sha256": "a5986ab92696100ca5befddb2c0b908c02d9969a82fe807bb0ab5e6678efa854",
   "snapshot": "art/source/rounded-runtime/alice/selected/alice.bbmodel",
   "retargeting": {
     "source_weights_preserved": true,
@@ -16,7 +16,7 @@
   "runtime_acceptance": "pending_current_verification",
   "appearance_note": "Confirmed rounded-body baseline; selected hair-contact revision and Deibu face/bow remain pending visual confirmation",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri/alice.json",
-  "runtime_sha256": "ed910f0dda1f36271f1395335a1300e275c28095d189795e390c9236543d2331",
+  "runtime_sha256": "9d53caf1e2f8f8769347bdb9d29ad4f3acac40feaa6851f1b7f6a8b68f41086f",
   "rig": "art/source/rounded-runtime/alice/animation-rig.json",
   "bone_count": 262,
   "clips": [

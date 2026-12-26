@@ -15,6 +15,7 @@ import io.github.longshou.mcyukkuri.settlement.SettlementData;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.MCYukkuri;
+import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
 import io.github.longshou.mcyukkuri.dialogue.SpeechAddress;
 import io.github.longshou.mcyukkuri.dialogue.SpeechCount;
 import io.github.longshou.mcyukkuri.entity.SpeciesProfile;
@@ -22,6 +23,7 @@ import io.github.longshou.mcyukkuri.entity.SpeciesTraits;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
+import io.github.longshou.mcyukkuri.family.FamilyTetherMath;
 import io.github.longshou.mcyukkuri.headwear.Recognition;
 import io.github.longshou.mcyukkuri.human.HumanCommerce;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
@@ -61,6 +63,9 @@ public final class SpeciesLife {
     public static final double URGENCY_BOOST = .3;
     private String urgency;
     private static final int VOMIT_COOLDOWN = 3600, FAST_MEAL_TICKS = 600, NARRATE_COOLDOWN = 400, COUNT_COOLDOWN = 2400;
+    private static final int SAME_COUNT_COOLDOWN = 24000, EARSHOT_COUNT_COOLDOWN = 1200;
+    private record CountNote(long tick, int quantity, String signature) {}
+    private final Map<String, CountNote> lastCounts = new HashMap<>();
     private static final float NARRATE_CHANCE = .3f;
     /** Household and blood relations are not "peers"; a companion is an unrelated member of the same group. */
     private static final Set<Bonds.Kin> NOT_PEERS = EnumSet.of(Bonds.Kin.BIO, Bonds.Kin.CARE, Bonds.Kin.MATE, Bonds.Kin.HOUSEHOLD);
@@ -188,25 +193,42 @@ public final class SpeciesLife {
     private void speakNarration(String event) {
         long now = entity.level().getGameTime();
         if (entity.level().isClientSide || now - lastNarrate < NARRATE_COOLDOWN || entity.getRandom().nextFloat() >= NARRATE_CHANCE) return;
+        if (NativeDialogue.choices(entity.getVariant().dialogueSpecies(), entity.speechTier(), entity.myon().quirk(), event).isEmpty()) return;
         // Incidental narration must not take the speech slot of the act's own delayed line.
         if (!entity.hasDelayedLine() && entity.speak(event)) { lastNarrate = now; narrated++; }
     }
 
-    private boolean count(String base, int quantity) {
+    /** True if this body actually announced the same count and roster within {@code withinTicks}. */
+    public boolean recentlyCounted(String base, int quantity, String signature, long withinTicks) {
+        var note = lastCounts.get(base);
+        if (note == null) return false;
+        long age = entity.level().getGameTime() - note.tick();
+        return age >= 0 && age < withinTicks && note.quantity() == quantity && note.signature().equals(signature);
+    }
+
+    private boolean count(String base, int quantity, String signature) {
         long now = entity.level().getGameTime();
         if (quantity < 1 || now - lastCount < COUNT_COOLDOWN) return false;
+        if (recentlyCounted(base, quantity, signature, SAME_COUNT_COOLDOWN)) return false;
+        if (SpeechCount.event(base, quantity, entity.skills().speechCap()) == null) return false;
+        if (!entity.level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(12),
+                other -> other != entity && other.isAlive()
+                        && other.species().recentlyCounted(base, quantity, signature, EARSHOT_COUNT_COOLDOWN)).isEmpty())
+            return false;
+        // Start the cooldown on the attempt itself: a line queued behind another speaker returns false and must not fire again every feeding.
+        lastCount = now;
         boolean spoken = entity.speakCount(base, quantity);
         if (spoken) {
-            lastCount = now;
             counted++;
-            if (StatusEvents.trace()) GameplayLog.event(entity, "speech", "count base={} quantity={}", base, quantity);
+            lastCounts.put(base, new CountNote(now, quantity, signature));
         }
+        if (StatusEvents.trace()) GameplayLog.event(entity, "speech", "count base={} quantity={} spoken={}", base, quantity, spoken);
         return spoken;
     }
 
     /** A successful deposit gives the speaker a reason to count the real store. */
     public void countStock(int quantity) {
-        if (canChat() && entity.getRandom().nextFloat() < .4f) count(SpeechCount.STOCK, quantity);
+        if (canChat() && entity.getRandom().nextFloat() < .4f) count(SpeechCount.STOCK, quantity, Integer.toString(quantity));
     }
 
     private boolean canChat() {
@@ -233,10 +255,10 @@ public final class SpeciesLife {
      */
     public void countChildren() {
         if (!entity.family().adult() || !canChat()) return;
-        int children = entity.level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(12),
+        var ids = entity.level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(12),
                 c -> c != entity && c.isAlive() && entity.family().caresFor(c) && Recognition.recognizes(entity, c)
-                        && Senses.sees(entity, c)).size();
-        if (children >= 2) count(SpeechCount.CHILDREN, children);
+                        && Senses.sees(entity, c)).stream().map(YukkuriEntity::getUUID).sorted().toList();
+        if (ids.size() >= 2) count(SpeechCount.CHILDREN, ids.size(), ids.toString());
     }
 
     /** Retch when frightened, gulping or strained; the body owns the visible event and energy cost. */
@@ -300,11 +322,11 @@ public final class SpeciesLife {
         if (fatigue < 1) attribute.addOrUpdateTransientModifier(new AttributeModifier(FATIGUE_ID, fatigue - 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         else attribute.removeModifier(FATIGUE_ID);
         String reason = BodyAbility.frail(entity) ? null : urgentReason();
-        if (reason != null) {
-            if (!attribute.hasModifier(URGENCY_ID))
-                attribute.addTransientModifier(new AttributeModifier(URGENCY_ID, URGENCY_BOOST, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        double boost = URGENCY_BOOST * (entity.family().adult() ? 1 : FamilyTetherMath.ramp(entity.family().maturity()));
+        if (reason != null && boost >= 1e-4) {
+            attribute.addOrUpdateTransientModifier(new AttributeModifier(URGENCY_ID, boost, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
             if (urgency == null) GameplayLog.limited(entity, "urgency", "on", 100,
-                    "urgency speed on reason={} boost={} speed={} nutrition={} health={}", () -> new Object[]{reason, URGENCY_BOOST,
+                    "urgency speed on reason={} boost={} speed={} nutrition={} health={}", () -> new Object[]{reason, boost,
                     attribute.getValue(), entity.life().nutrition(), entity.getHealth()});
         } else if (urgency != null || attribute.hasModifier(URGENCY_ID)) {
             attribute.removeModifier(URGENCY_ID);
@@ -412,13 +434,14 @@ public final class SpeciesLife {
 
     private void countPeers() {
         var level = (ServerLevel) entity.level();
-        int peers = level.getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(8),
+        var ids = level.getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(8),
                 o -> o != entity && o.isAlive() && !o.isPassenger() && !o.life().isSleeping() && !o.isPanicking()
                         && o.profile().ecology() != SpeciesProfile.Ecology.PREDATOR
                         && o.status().reactions().threat().stage() == ThreatReaction.Stage.NONE
                         && Bonds.sameGroupId(entity, o) && !Bonds.kin(entity, o, NOT_PEERS)
-                        && Recognition.recognizes(entity, o) && Senses.sees(entity, o)).size();
-        if (peers >= 2) count(SpeechCount.PEERS, peers);
+                        && Recognition.recognizes(entity, o) && Senses.sees(entity, o))
+                .stream().map(YukkuriEntity::getUUID).sorted().toList();
+        if (ids.size() >= 2) count(SpeechCount.PEERS, ids.size(), ids.toString());
     }
 
     private void countFood() {
@@ -427,7 +450,7 @@ public final class SpeciesLife {
         int food = level.getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(5),
                 i -> i.isAlive() && i.getItem().is(YukkuriEntity.FOOD) && Senses.sees(entity, i, Cue.Need.FOOD))
                 .stream().mapToInt(i -> i.getItem().getCount()).sum();
-        if (food >= 2) count(SpeechCount.FOOD, food);
+        if (food >= 2) count(SpeechCount.FOOD, food, Integer.toString(food));
     }
 
     // ---- persistence ---------------------------------------------------------------------------------------
@@ -437,12 +460,33 @@ public final class SpeciesLife {
         tag.putDouble("SprintDebt", stamina.debt()); tag.putBoolean("CatchingBreath", stamina.resting());
         tag.putInt("Vomits", vomits); tag.putInt("Chores", chores);
         tag.putInt("Addressed", addressed); tag.putInt("Counted", counted); tag.putInt("Narrated", narrated);
+        if (lastCount >= 0) tag.putLong("LastCount", lastCount);
+        if (!lastCounts.isEmpty()) {
+            var counts = new CompoundTag();
+            lastCounts.forEach((base, note) -> {
+                var entry = new CompoundTag();
+                entry.putLong("T", note.tick());
+                entry.putInt("Q", note.quantity());
+                entry.putString("S", note.signature());
+                counts.put(base, entry);
+            });
+            tag.put("LastCounts", counts);
+        }
         return tag;
     }
     public void load(CompoundTag tag) {
         stamina.restore(tag.getDouble("SprintDebt"), tag.getBoolean("CatchingBreath"));
         vomits = Math.max(0, tag.getInt("Vomits")); chores = Math.max(0, tag.getInt("Chores"));
         addressed = Math.max(0, tag.getInt("Addressed")); counted = Math.max(0, tag.getInt("Counted")); narrated = Math.max(0, tag.getInt("Narrated"));
+        lastCount = tag.contains("LastCount") ? tag.getLong("LastCount") : Long.MIN_VALUE / 2;
+        lastCounts.clear();
+        if (tag.contains("LastCounts")) {
+            var counts = tag.getCompound("LastCounts");
+            for (String base : counts.getAllKeys()) {
+                var entry = counts.getCompound(base);
+                lastCounts.put(base, new CountNote(entry.getLong("T"), entry.getInt("Q"), entry.getString("S")));
+            }
+        }
         fatigueDebt = 0; fatigueSteps = fatigueCost = 0;
     }
 }

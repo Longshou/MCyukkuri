@@ -35,6 +35,10 @@ public final class HullBounds {
         double dx = x - HOME.x() / UNIT, dz = z - HOME.z() / UNIT;
         return (dx * dx + dz * dz) * unit * unit <= margin * margin;
     }
+    /** Whether a hit on a rider box at hull-local height {@code localHitY} is visible (above the rim/brim, or seen through the opening). */
+    public static boolean riderHitVisible(boolean throughOpening, double localHitY) {
+        return throughOpening || localHitY >= 0;
+    }
     public static double birthLimit(int count) { return DATA.number("hat_birth." + count + ".growth_max"); }
     public static List<Vec> birthSpots(int count) {
         return DATA.field("hat_birth." + count + ".spots").getAsJsonArray().asList().stream()

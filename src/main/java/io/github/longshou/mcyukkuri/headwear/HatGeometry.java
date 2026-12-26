@@ -33,20 +33,14 @@ public final class HatGeometry {
     public enum Role { HELPER, SELF }
     private static final float[] ANCHOR=floats(DATA.getAsJsonArray("anchor_worn"));
     private static final JsonObject DELIVERY=DATA.getAsJsonObject("delivery");
-    /** Authored gravity and speed bound in model units; the fewest and most ticks of a flight. */
+    /** Authored gravity and speed bound in model units. */
     public static final double GRAVITY=num("gravity"), MAX_SPEED=num("max_speed");
-    public static final int TMIN=(int)num("tmin"), TMAX=(int)num("tmax");
     private static double num(String key){return DELIVERY.get(key).getAsDouble();}
     private static float[] floats(JsonArray a){float[] out=new float[a.size()];for(int i=0;i<out.length;i++)out[i]=a.get(i).getAsFloat();return out;}
     /** The worn hat's seat on the head: the larger aquatic hat scales about it. */
     public static Vector3f anchor(){return new Vector3f(ANCHOR[0],ANCHOR[1],ANCHOR[2]);}
     /** The authored hat data (hat_vessel.json): its scale table. */
     public static JsonObject scales(){return DATA.getAsJsonObject("scale");}
-    /** Worn-hat clips keep their authored grip, including the larger aquatic hat. */
-    public static Vector3f gripWorn(boolean aquatic,boolean self){
-        var p=DATA.getAsJsonObject("placements").getAsJsonObject(aquatic?"aquatic":"land").getAsJsonObject(self?"self":"helper").getAsJsonArray("grip_worn");
-        return new Vector3f(p.get(0).getAsFloat(),p.get(1).getAsFloat(),p.get(2).getAsFloat());
-    }
     /** The worn hat of a hatted form (bone, lift and forward of its take-off motion), or null for a form without one. */
     public static JsonObject worn(String assetId){return WornHatGeometry.worn(assetId);}
     /** The authored hat geometry of a form with a brim, or null for other headwear. */

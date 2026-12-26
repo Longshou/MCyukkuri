@@ -50,10 +50,10 @@
       1.65
     ]
   ],
-  "recipe_sha256": "7806e426031917b35fec519c4caa1bcb585a265d55783fe769e68c7f9542dd9c",
+  "recipe_sha256": "b2dfe8903887057c7d1faf15df81d4a9ccf15f8a6476cbf873fc3bc284ddc625",
   "builder_sha256": "e49502e8c10518c6d7352a54e1b121ad0e74e09e607b16bea94e1625f570c998",
   "inputs": {
-    "standards\\yukkuri-library\\body-standard\\recipe.json": "7806e426031917b35fec519c4caa1bcb585a265d55783fe769e68c7f9542dd9c",
+    "standards\\yukkuri-library\\body-standard\\recipe.json": "b2dfe8903887057c7d1faf15df81d4a9ccf15f8a6476cbf873fc3bc284ddc625",
     "standards\\yukkuri-library\\body-standard\\profile.json": "4d302a3ca93ef9b78e2a3db5c849a26fe00051df65ba23bf2f84f1a616b571ad",
     "standards\\yukkuri-library\\body-standard\\build.py": "e49502e8c10518c6d7352a54e1b121ad0e74e09e607b16bea94e1625f570c998",
     "standards\\yukkuri-library\\body-standard\\expression_geometry.py": "2aaae48887ca2b3f9a1d3d9a5ee6f32fc25301a0d438dac6652ccb3b3c667315",
@@ -79,7 +79,7 @@
       "source_rig_sha256": "fd474448a295c8594c5857f10b6b390f5b88a6497fddc2091fe5e81da6674dce",
       "model_sha256": "1eaaa824108eb1fb3155991a0f86678b9ac0d2ba0df0ed46c81737cbd34f997b",
       "rig_sha256": "24abad91f3c7777fb9b0e217a1d52d0fead97eaaca8ea8799658745a6f30c9ab",
-      "runtime_sha256": "388e11e1416f959e7594389c8e873f190045b7262603aa25c2470363ac5075d6",
+      "runtime_sha256": "8df96522f47ff1d27135b8124e4c0d7c55d64db88f02289f7aa9cdf3123358a3",
       "elements": 97,
       "vertices": 23334
     },
@@ -90,7 +90,7 @@
       "source_rig_sha256": "d063193682107c1f1b15d53dc4fb386782e45f5ecc680f0398747263e978ec01",
       "model_sha256": "1d83642ceb20b5b161d58561db6560be03d57e0fb65915cb3c3f186f8110c29c",
       "rig_sha256": "0797aeb99a8d7d37eb11c8e7e827a639bdec7e04f9d1a4db086f81e822c77650",
-      "runtime_sha256": "d79ffc4c84738c4aa2212c29b85c7580d0cc818c2daf1679aba6f787b986b160",
+      "runtime_sha256": "20fa6fc443fd6ba2f4ea44afab82953a7734308c9b88a78d2034f6aa75957c30",
       "elements": 94,
       "vertices": 17034
     },
@@ -101,7 +101,7 @@
       "source_rig_sha256": "df21d1e7696f0b9e1664e5edae66bdc1a7e6fe3bdbe9a5d8f9e50653ffba564e",
       "model_sha256": "bec69f0078f747120e5da4b2808cc21cefbdc7070be6fef094983a006c650552",
       "rig_sha256": "222d9a947c33ee6eacc74d7ad3a4c5878f07a75a39f85181649e3abe2bac0f5a",
-      "runtime_sha256": "01159f3a31409be9a87fd25352c41efd85e7dc57bb60d17a922b8b623053fb64",
+      "runtime_sha256": "e677bc81e40b6be010ac83d1ccfe671a78a85beeb8bdd91e6bf00c9487765882",
       "elements": 159,
       "vertices": 29484
     },
@@ -112,7 +112,7 @@
       "source_rig_sha256": "d2dfd3f93b0cfa558a21dc58c657bbfe9b023d017646db90fc27ad8b5939d3a9",
       "model_sha256": "f27dd9b9377bd80f903878a2a28b4a8a07e22ee6b5c40741fdec95599a5fbf07",
       "rig_sha256": "947e690b59e33a06151150ecbfbe2e31eab197be73f52643cd4c3decd1802026",
-      "runtime_sha256": "b8787e3b5926a8990d98ddbc73cf782774ea956aa0071691707c47fd825e656f",
+      "runtime_sha256": "a5986ab92696100ca5befddb2c0b908c02d9969a82fe807bb0ab5e6678efa854",
       "elements": 151,
       "vertices": 36774
     },
@@ -123,7 +123,7 @@
       "source_rig_sha256": "caa8045cc242cb4d8df33ac4b1a0e1d1f43f4419ca9c583e878100291745aa8f",
       "model_sha256": "2ace30ad0fa800bd88e95887e0d89ffda0825fb313697cf7f4b359ed9e1c756a",
       "rig_sha256": "ef8abbeb26d238baabcbc7f83a2cb2a22a243e285a99b7a9b7f90d38c5fdaf14",
-      "runtime_sha256": "705589559206891ad6fcb0967342e1ad042ebceccb1c6e3fcdbe43993cf2163c",
+      "runtime_sha256": "1797c32aeac561565aa4c424c99b45e6573210b2537b4b1859326ad70ea5bbf8",
       "elements": 715,
       "vertices": 92550
     },
@@ -134,7 +134,7 @@
       "source_rig_sha256": "0411802f2fae1cf48c8bf973a4987a0772eda21e700bf120d43d0b08b7b457cf",
       "model_sha256": "8c7f3287f9206f7318247d7051fe017617d0629c2e066455a10d8039c874d810",
       "rig_sha256": "1bea0d8806f207f9843d2f3a36065ecc2076789f0495f27efe60c0ec156465ec",
-      "runtime_sha256": "b32c3a6b750fb9f63c9a41a717fe09bf4fe8f630616bb19b13cbed254f2edb5a",
+      "runtime_sha256": "f79a925493e0dc472894549c19bcd3078576aafb3ec3a702419a5ed760e70f17",
       "elements": 1290,
       "vertices": 60090
     },

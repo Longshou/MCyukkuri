@@ -34,4 +34,12 @@ class ParentCarryPresentationTest {
             assertEquals(distressed, MouthFace.resolve(distressed, 0f, 0f), distressed);
         }
     }
+
+    @Test void physicalSleepAndDeathFacesStayReadableOverMouthCarry() {
+        for (String state : new String[] {"struck.wound", "struck.knock", "pain", "spicy", "chilled", "stiff", "death", "sleep", "sleep.teary"}) {
+            String face = StateOverrides.face(state);
+            assertEquals(face, MouthFace.resolve(face, 0f, .5f), state);
+            assertEquals(face, MouthFace.resolve(face, .9f, 1f), state);
+        }
+    }
 }

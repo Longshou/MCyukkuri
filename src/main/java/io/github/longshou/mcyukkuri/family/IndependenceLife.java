@@ -17,9 +17,12 @@ import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.life.BehaviorContinuity;
 import io.github.longshou.mcyukkuri.life.NeedDesire;
+import io.github.longshou.mcyukkuri.life.Participation;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.motor.action.Face;
+import io.github.longshou.mcyukkuri.perception.Cue;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.settlement.SettlementData;
 import io.github.longshou.mcyukkuri.settlement.SettlementSociety;
 import io.github.longshou.mcyukkuri.settlement.ShelterBlockEntity;
@@ -209,8 +212,11 @@ public final class IndependenceLife extends DriveGoal {
         if (entity.level().isClientSide || entity.inert()) return;
         if (seeing != null && task != Task.SEE_OFF) {
             var child = seen();
-            // A busy attached parent hears the answer and still reacts from where it is, once.
-            if (child != null && !answeredBusy && attached() && child.independence().beat() >= ANSWER && !entity.life().isSleeping()) {
+            // A busy attached parent hears the answer and still reacts from where it is, once, when able and in range.
+            if (child != null && !answeredBusy && attached() && child.independence().beat() >= ANSWER
+                    && FarewellWindow.inRange(entity.distanceToSqr(child))
+                    && Participation.audience(entity, true)
+                    && Senses.perceives(entity, child.getEyePosition(), null, Cue.COMPANION_CALL) != null) {
                 answeredBusy = true;
                 entity.mind().felt(EmotionEvent.COMFORTED);
                 Performances.play(entity, "joy.farewell_comfort", Facts.of("gentle"));
@@ -321,7 +327,8 @@ public final class IndependenceLife extends DriveGoal {
 
     // ---- the child's goodbye -----------------------------------------------------------------------------------------------------
     private void farewell() {
-        if (!(level().getEntity(visitor) instanceof YukkuriEntity parent) || !parent.isAlive() || parent.isPanicking() || parent.isCommandPlaying()) {
+        if (!(level().getEntity(visitor) instanceof YukkuriEntity parent) || !Participation.physicallyPresent(parent)
+                || parent.isLeashed() || parent.shellRetraction().active()) {
             haltTask(); return;
         }
         if (!said) {
@@ -521,13 +528,18 @@ public final class IndependenceLife extends DriveGoal {
     }
 
     /** A child of this parent has begun its goodbye to it; the parent sees it off when it is free to. */
-    void seeOff(YukkuriEntity child) { answeredBusy = sawItGo = false; seeing = child.getUUID(); seeUntil = level().getGameTime() + SEE_OFF_LIMIT; }
+    void seeOff(YukkuriEntity child) {
+        if (seeing != null && !child.getUUID().equals(seeing)) return;
+        answeredBusy = sawItGo = sobbing = false;
+        contact = 0;
+        seeing = child.getUUID();
+        seeUntil = level().getGameTime() + SEE_OFF_LIMIT;
+    }
     boolean seeingOff(YukkuriEntity child) { return task == Task.SEE_OFF && running && child.getUUID().equals(seeing); }
     private boolean attached() { return entity.life().personality().temperament().is(Gate.ATTACHED); }
     private boolean steady() {
-        return wild() && entity.isAlive() && !entity.inert() && !entity.isPassenger() && !entity.isLeashed() && !entity.isPanicking()
-                && !entity.isCommandPlaying() && !entity.operations().active() && !entity.life().hasUrgentNeed() && !entity.life().isSleeping()
-                && !entity.isInWaterOrBubble() && !entity.isOnFire() && !entity.shellRetraction().active();
+        return wild() && Participation.physicallyPresent(entity) && !entity.isLeashed()
+                && !entity.life().hasUrgentNeed() && !entity.shellRetraction().active();
     }
     private boolean parentFree() {
         return steady() && !entity.life().protectsStep() && !BehaviorContinuity.emergency(entity) && !entity.duty().claimed();
@@ -619,9 +631,8 @@ public final class IndependenceLife extends DriveGoal {
         var home = entity.habitat().shelter();
         if (home == null) return null;
         return level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(PARENT_RANGE), other -> other != entity && other.isAlive()
-                        && (Bonds.parentOf(other, entity))
-                        && !other.isPanicking() && !other.isCommandPlaying() && !other.operations().active() && !other.family().active()
-                        && !other.life().isSleeping() && !other.life().hasUrgentNeed() && home.owns(other.getUUID())
+                        && Bonds.parentOf(other, entity) && other.independence().seeing == null
+                        && other.independence().steady() && !other.family().active() && home.owns(other.getUUID())
                         && entity.life().canRecognize(other) && other.life().canRecognize(entity))
                 .stream().filter(other -> other.hasLineOfSight(entity) || entity.life().reachable(other.blockPosition(), false))
                 .min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);

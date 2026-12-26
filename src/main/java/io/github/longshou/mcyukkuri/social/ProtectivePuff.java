@@ -3,6 +3,8 @@ package io.github.longshou.mcyukkuri.social;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
+import io.github.longshou.mcyukkuri.life.Participation;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -24,9 +26,18 @@ public final class ProtectivePuff {
         if (attacker == null || attacker == victim || !(victim.level() instanceof ServerLevel level)) return false;
         boolean puffed = victimCanPuff && puff(victim, victim, attacker);
         for (var parent : level.getEntitiesOfClass(YukkuriEntity.class,
-                victim.getBoundingBox().inflate(WITNESS_RANGE), e -> e != attacker && parentOf(victim, e)))
+                victim.getBoundingBox().inflate(WITNESS_RANGE),
+                e -> e != attacker && protects(e, victim)
+                        && victim.distanceToSqr(e) <= WITNESS_RANGE * WITNESS_RANGE
+                        && !(attacker instanceof LivingEntity living && e.kinWitness().answers(victim, living))
+                        && Senses.perceivedHarm(e, victim, attacker)))
             puff(parent, victim, attacker);
         return puffed;
+    }
+
+    /** The struck parent's own draw, taken once its head has cleared when the blow woke it; true when it puffs at the attacker. */
+    public static boolean answer(YukkuriEntity victim, Entity attacker) {
+        return attacker != null && attacker != victim && puff(victim, victim, attacker);
     }
 
     /** Recorded, still acknowledged parenthood that the parent can actually see (its own accessory present). */
@@ -34,9 +45,17 @@ public final class ProtectivePuff {
         return parent != victim && Bonds.parentOf(parent, victim) && parent.life().canRecognize(victim);
     }
 
+    /** A parent for its recognised young, or a mate for a recognised expecting or weak partner. */
+    private static boolean protects(YukkuriEntity guardian, YukkuriEntity other) {
+        return parentOf(other, guardian)
+                || guardian != other && Bonds.eitherMate(guardian, other)
+                && (other.family().pregnant() || other.family().laboring() || other.body().weak())
+                && guardian.life().canRecognize(other);
+    }
+
     private static boolean youngNear(YukkuriEntity parent) {
         return parent.level() instanceof ServerLevel level && !level.getEntitiesOfClass(YukkuriEntity.class,
-                parent.getBoundingBox().inflate(WITNESS_RANGE), e -> parentOf(e, parent)).isEmpty();
+                parent.getBoundingBox().inflate(WITNESS_RANGE), e -> protects(parent, e)).isEmpty();
     }
 
     private static boolean puff(YukkuriEntity parent, YukkuriEntity victim, Entity attacker) {
@@ -68,8 +87,10 @@ public final class ProtectivePuff {
 
     /** Alive and able to answer while riding, holding or standing: this response never moves the body. A broken (非油症) mind answers nothing. */
     private static boolean able(YukkuriEntity parent) {
-        return parent.isAlive() && !parent.body().dying() && !parent.inert() && !parent.life().isSleeping()
-                && !parent.mind().nonYukkuri() && !parent.grief().protecting();
+        var s = Participation.snapshot(parent);
+        return s.alive() && !s.removed() && !s.dying() && !s.inert() && s.awake()
+                && !s.nonYukkuri() && !s.operating() && !s.sedated() && !parent.grief().protecting()
+                && !"BOX".equals(parent.contactPose());
     }
 
     private ProtectivePuff() {}

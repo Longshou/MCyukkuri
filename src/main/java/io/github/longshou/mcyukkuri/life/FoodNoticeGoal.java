@@ -49,7 +49,7 @@ public final class FoodNoticeGoal extends DriveGoal {
         var life = owner.life();
         return player.isAlive() && !player.isSpectator() && owner.distanceToSqr(player) <= range * range
                 && life.seeksOfferedFood(player) && owner.hasLineOfSight(player)
-                && (LearnedFear.hungerOverrides(owner) || life.personality().fear(player.getUUID()) < BondLevels.SOCIAL_FEAR_LIMIT);
+                && (LearnedFear.hungerOverrides(owner) || !LearnedFear.waryOf(owner, player));
     }
 
     private boolean able() {

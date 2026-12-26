@@ -211,6 +211,31 @@ public final class Senses {
         return Hearing.audible(Hearing.radius(cue.loudness * scale, personality.boldness(), salient, asleep, panicking, layers), distance);
     }
 
+    /** Sound-ray origin for an entity, lifted above its supporting floor plane (mid-body, at least {@link Hearing#FLOOR_CLEARANCE}). */
+    public static Vec3 soundPoint(Entity source) {
+        return new Vec3(source.getX(), Hearing.soundY(source.getY(), source.getBbHeight()), source.getZ());
+    }
+
+    /**
+     * How strongly a sleeper hears/feels an approaching {@code mover} within {@code maxRange} open-air blocks,
+     * halved per solid wall layer (0 when out of earshot or behind too many walls).
+     */
+    public static double approachProximity(YukkuriEntity sleeper, LivingEntity mover, double maxRange) {
+        if (!mover.isAlive() || mover.isSpectator() || sleeper.level() != mover.level()) return 0;
+        return approachProximity(sleeper, mover.position(), soundPoint(mover), maxRange);
+    }
+
+    /** Point-based variant used when the emitter has just died (e.g. dying kin) so its final sound still carries. */
+    public static double approachProximity(YukkuriEntity sleeper, Vec3 at, Vec3 rayFrom, double maxRange) {
+        if (!sleeper.isAlive() || sleeper.body().dying() || maxRange <= 0) return 0;
+        double distSq = sleeper.distanceToSqr(at);
+        if (distSq > maxRange * maxRange) return 0;
+        int layers = layers(sleeper.level(), rayFrom, null, sleeper);
+        double effRange = maxRange * Math.pow(.5, Math.min(Math.max(layers, 0), Hearing.MAX_LAYERS));
+        if (distSq > effRange * effRange) return 0;
+        return Math.clamp(1.0 - Math.sqrt(distSq) / effRange, 0.0, 1.0);
+    }
+
     /** Every yukkuri within the longest carry of the cue (any ear), for the caller to ask {@link #hears} of each. */
     public static List<YukkuriEntity> withinReach(ServerLevel level, Vec3 at, Cue cue, YukkuriEntity initiator) {
         double reach = Math.max(SEARCH, Hearing.radius(cue.loudness, 0, cue.need != null, false, false, 0));

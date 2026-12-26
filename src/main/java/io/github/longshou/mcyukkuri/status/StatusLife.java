@@ -66,6 +66,7 @@ public final class StatusLife {
         if (PerceptionScan.due(entity.tickCount, entity.getId(), rescanKin)) {
             rescanKin = false;
             entity.component(YukkuriComponents.VIGILANCE).observeClip();
+            entity.person().look();
             entity.family().headcount().look();
         }
     }

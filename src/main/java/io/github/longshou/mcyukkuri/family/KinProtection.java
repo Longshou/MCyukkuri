@@ -53,6 +53,8 @@ public final class KinProtection extends DriveGoal implements MotorOwner {
     }
 
     private Choice choose(YukkuriEntity child, LivingEntity actor, boolean injured) {
+        if (!parent.isAlive() || parent.body().dying() || parent.inert()
+                || parent.mind().nonYukkuri() || parent.operations().active()) return Choice.FREEZE;
         var mind = parent.life().personality();
         double attachment = ramp(mind.attachment(), 25, 80);
         double bold = ramp(mind.boldness(), 25, 70);
@@ -64,13 +66,14 @@ public final class KinProtection extends DriveGoal implements MotorOwner {
         double freeze = .2 + .5 * (1 - bold) + .3 * fear;
         double selfish = (1 - attachment) * (.35 + .55 * bold);
         var glass = GlassSight.glassBetween(parent, parent.getEyePosition(), child);
-        Choice choice = guard > Math.max(freeze, selfish) ? (glass == null ? Choice.SHIELD : Choice.PRESS)
-                : selfish > freeze ? Choice.TURN_AWAY : Choice.FREEZE;
-        boolean guarding = choice == Choice.SHIELD || choice == Choice.PRESS;
+        // GlassSight.glassBetween returns null for both clear air and opaque solid walls: check sight before SHIELD.
+        boolean clearAir = glass == null && parent.hasLineOfSight(child);
+        var picked = KinProtectionRules.pick(guard > Math.max(freeze, selfish), selfish > freeze, glass != null, clearAir);
+        Choice choice = Choice.valueOf(picked.name());
+        boolean guarding = KinProtectionRules.guarding(picked);
         boolean puff = guarding && injured && ProtectivePuff.humanWitness(parent, child, actor);
-        YukkuriAction pose = guarding ? YukkuriAction.PUFF : YukkuriAction.BRACE;
-        String face = guarding ? (puff ? "puff_open" : "puff_teary")
-                : choice == Choice.FREEZE ? "horrified" : "angry";
+        YukkuriAction pose = guarding ? YukkuriAction.PUFF : KinProtectionRules.braces(picked) ? YukkuriAction.BRACE : YukkuriAction.IDLE;
+        String face = KinProtectionRules.faceFor(picked, puff);
         parent.forceReaction(pose, face, guarding ? "protect_taunt" : "");
         if (puff) Provocation.puffAt(parent, actor);
         if (choice != Choice.TURN_AWAY) parent.getLookControl().setLookAt(choice == Choice.PRESS ? child : actor, 30, 30);

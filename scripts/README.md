@@ -18,11 +18,13 @@
 | `<py> scripts/colab_smoke.py [--worktree P] [场景...]` | Colab 热池跑冒烟（默认 `highmem`）；`--as-played` 像玩家那样进场、不执行冒烟自带命令，逐条打印每个期望在第几秒出现；`--script` 把每个场景印成剧本（时刻、谁、脸、动作、台词、转了多少、走了多少，同 `scene_script.py`） |
 | `<py> scripts/colab_capture.py capture\|demo <场景...>` | Colab L4 跑截图或带字幕交互录像 |
 | `<py> scripts/colab_pool.py status\|stop` | 查看 Colab 热池状态或手动停机 |
+| `<py> scripts/event_matrix.py [--colab] [--machine highmem\|l4\|t4] [--preset full\|smoke]` | 多访客成对覆盖矩阵（30 情境 × 25 事件 × 12 体型，冻结逐 tick 步进与真实起始态等待，合并 `behaviour_rules.py` 并去重；精确率 `<80%` 的原因只记为 `hints`）；输出 `total_real_gaps` / `gaps_by_kind` 与 `night_watch` 兼容 JSON，`--rescore` 重评旧结果，`--compare OLD NEW [--compare-out]` 比对两版 |
 | `<py> scripts/smoke_museum.py [--worktree P] [场景...]` | 本机冒烟（`--repeat --compare`／`--layout`／`--as-played`／`--script`） |
 | `<py> scripts/smoke_baseline.py --lookup <场景>` | 只读查 `origin/main` 缓存冒烟基线 |
 | `<py> scripts/smoke_flakes.py --report [--days 7] [--scene ID]` | 偶发台账报告：主线／分支通过率与常见原因（`--backfill` 补录） |
-| `<py> scripts/behaviour_rules.py <log> [--explain RULE]` | 通用行为规则扫描（仅报告；复用 `smoke_checks.py`/`demo_digest.py`） |
+| `<py> scripts/behaviour_rules.py <log> [--explain RULE]` | 通用行为规则扫描（仅报告；复用 `smoke_checks.py`/`demo_digest.py`；`--check-moments` 静态校验 `moments.json`） |
 | `<py> scripts/behaviour_diff.py compare <base> <new>` | 对比两版场景行为指纹并过滤种子噪声（存于 `.local/smoke/fingerprints/`） |
+| `<py> scripts/night_watch.py [--worktree P] [--compare BASE] [--local-slots N]` | 一条命令巡检全部冒烟场景（及存在时的 `event_matrix.py`），可续跑；`--local-slots N` 让本机并发跑 N 批（`smoke_museum.py`，适合无人用机时段与 Colab 并行加速），产出简短中文 `report.html`（首屏先列退化/修好场景，单种子波动折叠进“可能只是偶然”）与 `report.json` |
 | `<py> scripts/preview.py faces\|video <主题> --before-rev REV` | 生成标准改前/改后表情或动作对比页 |
 | `<py> scripts/preview.py strip\|video ... --belly 0..1 [--birth <形态>]` | 画怀孕的身体（1 为满孕，与游戏同一套 `pose/Belly`）；配合 `labor`／`boat_labor` 片段画宫缩，`--birth` 画一只新生儿的娩出与落地；`video --sequence labor=7-12,labor=0-4.6,postpartum` 是从阵痛到产后的一整场 |
 | `<py> scripts/preview.py inbox video <卡片ID> [--fps 30]` | 重渲染放映室卡片的流畅 MP4（`inbox add --entry`／`moment --decision` 登记时自动渲染，`--no-video` 跳过） |
@@ -56,6 +58,10 @@
 - 每场校验场景期望、命运门槛（`smoke_fate.py`／`smoke_checks.py`、`allow_fate` 例外）与已校准 `GATING_CHECKS`（`ORPHAN`、`SPAWN`；其余与 `smoke.end` 只报告，回归在 `scripts/fixtures/timeline/`），运行前告警相对 `origin/main` 放宽的期望。
 - 两层（`smoke_tiers.py`）：FLOOR 包括命运门槛、空日志、`ORPHAN`／`SPAWN` 与场景已启用的 `FATE`／`LEDGER`／`PROGRESS`。PATH 是场景自己的期望（`expect`／`forbid`／`verify`／`END` 路径），`expect` 条目可用 `AnyOf(...)` 表示多种合法结局。PATH 失败才自动换种子重跑，2 次通过标 `FLAKY`，累计 2 次失败且主线同样失败标 `MAIN-FLAKY(过/次)`（见下）。单场景至多 3 次，显式 `--repeat` 与基线补跑不自动重跑。其余按 `scripts/smoke_known.json` 标 `KNOWN(<id>)` 或 `NEW`，FLOOR 失败只会有这两种标签。默认有 `NEW` 才因场景失败退出非零，`--strict` 对任意失败运行退出非零。
 - 偶发台账：每次冒烟（本机在写结果时，Colab 在 `colab_smoke.py` 收到结果时，并在本地重判标签）往主检出 `.local/smoke/flake-ledger.jsonl` 追加每个场景一行（时间、场景、提交、来源树、种子、是否通过、失败层、规范化原因、结果路径）。`<py> scripts/smoke_flakes.py --backfill [--days 14]` 补录 `.local/smoke/{colab-*,instance-*}/results.json` 与 `results/*.json`；`--report [--days 7] [--scene ID]` 按场景列主线提交（`origin/main` 的祖先）与分支提交的通过率及最常见原因，最差在前。`MAIN-FLAKY` 的判据：主线近 7 天在同一规范化原因上失败过，通过率低于 90% 且不少于 3 次；以 `origin/main` 的本地引用为准，先 `git fetch`。`smoke_baseline.py --lookup` 仍可只读查缓存基线。
+- 事件矩阵三条常用命令（与 `night_watch.py` 共用同口径 `judge_version=3`，`<80%` 精确率原因仅写入 `hints`）：
+  - 全量：`<py> scripts/event_matrix.py --colab --machine l4 --shards 4 --preset full --seed 20261226 --out <输出目录>`（可加 `--compare <旧JSON> <新JSON> --compare-out <差异JSON>`）
+  - 快速：`<py> scripts/event_matrix.py --colab --machine highmem --shards 1 --preset smoke --seed 20261226 --out <输出目录>`
+  - 单格复跑：`<py> scripts/event_matrix.py --cell <格ID> --moment <情境> --event <事件> --body <体型> --seed 20261226 --out <输出目录>`（单格亦可用 `--rescore <旧JSON> --out <目录>` 按新判据重评）
 
 ## Colab 热池
 
@@ -94,11 +100,14 @@
 |`behaviour_diff.py`|Compare scene behaviour fingerprints…|
 |`behaviour_rules.py`|General behaviour-rule checker over…|
 |`build_script_index.py`|Generate or verify the script index…|
+|`event_matrix.py`|Pairwise event x moment x body headless…|
+|`event_matrix_judge.py`|Judge, compare, and summarize…|
 |`gates.py`|One table of the checks a change must pass…|
 |`hair_swatches.py`|The swatches of the fine hair and…|
 |`javac_check.sh`|Compile src/main/java with javac…|
 |`javac_serial.py`|Run scripts/javac_check.sh for one…|
 |`jfr_summary.py`|Summarize a client JFR profile from the…|
+|`night_watch.py`|One command that watches over all museum…|
 |`package_ci_runtime.py`|Split a built CI jar into small compiled…|
 |`pkg.py`|Package lifecycle for the lead…|
 |`safe_edit.py`|Replace one exact occurrence in a file…|
@@ -298,6 +307,7 @@
 |`test_colab_pool.py`|colab_pool.py queueing: waiting jobs…|
 |`test_demo_digest.py`|Offline unit tests for demo_digest.py…|
 |`test_demo_record.py`|Offline unit tests for demo_record.py…|
+|`test_event_matrix.py`|Unit tests for event_matrix.py and…|
 |`test_export.py`|Pipeline negative controls and a real…|
 |`test_expression_geometry.py`|Expression geometry-offset contract…|
 |`test_face_layers.py`|Negative and positive tests for…|
@@ -309,6 +319,7 @@
 |`test_motion_compile_cache.py`|Motion cache negative controls and…|
 |`test_motion_diff.py`|Exact motion diff and splice tests…|
 |`test_museum_scenarios.py`|Deliberate-break log fixtures for museum…|
+|`test_night_watch.py`|Unit tests for scripts/night_watch.py.|
 |`test_pkg.py`|pkg.py local package registry and…|
 |`test_player.py`|Headless live player checks.|
 |`test_player_video.py`|Offline checks of the 放映室 video…|

@@ -19,7 +19,8 @@ public final class BehaviorContinuity {
 
     /** Real danger or physical incapacitation, excluding ordinary command-played performance clips (such as a badge bow). */
     public static boolean danger(YukkuriEntity entity) {
-        return entity.isPanicking() || entity.operations().controlling() || hazard(entity, null);
+        return entity.isPanicking() || entity.operations().controlling()
+                || entity.status().reactions().threat().hasHomeRequest() || hazard(entity, null);
     }
 
     /** Why the body is under compulsory control right now; its own reflex slot holds the body until this reason ends. */

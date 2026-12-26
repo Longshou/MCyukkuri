@@ -23,6 +23,7 @@ import io.github.longshou.mcyukkuri.event.WildEventData.Phase;
 import io.github.longshou.mcyukkuri.event.WildEventData.Scene;
 import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.life.Duty;
+import io.github.longshou.mcyukkuri.life.Participation;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
@@ -80,8 +81,8 @@ public final class BadgeArcs {
 
     /** Whether the participant may be pulled into an arc right now; no tasks, sessions, or migration that this would break. */
     static boolean usable(YukkuriEntity e) {
-        return e.isAlive() && !e.isRemoved() && !e.inert() && !e.isPanicking() && !e.pet().busy() && !e.operations().active() && !e.isInWaterOrBubble()
-                && !e.isOnFire() && !e.isPassenger() && !e.life().isSleeping() && e.hurtTime == 0 && e.family().brood() == null
+        return Participation.badgeUsable(e) && !e.pet().busy() && e.hurtTime == 0 && e.family().brood() == null
+                && !e.family().birthDuty() && !e.isVehicle() && !e.life().hasUrgentNonFoodNeed()
                 && !e.duty().holds(Duty.Kind.RULES) && !e.settlement().underway();
     }
     static Scene activeScene(ServerLevel level, YukkuriEntity e) {
@@ -107,8 +108,10 @@ public final class BadgeArcs {
         return scene != null && scene.begging != null && scene.begging.holdsFood(e);
     }
     private static boolean subjectReady(YukkuriEntity e, boolean allowMeal) {
-        return usable(e) && WildEvents.safe(e) && e.onGround() && !e.dailyLife().active() && !e.groupInteraction().active() && !e.playLife().active()
-                && !e.family().active() && (allowMeal || e.life().mealTicks() == 0);
+        return usable(e) && WildEvents.safe(e) && e.onGround() && !e.dailyLife().active() && !e.groupInteraction().active()
+                && !e.playLife().active() && !e.family().active() && !e.social().active() && !e.house().active()
+                && !e.habitat().active() && !e.moldExile().active() && !e.kindness().active()
+                && (allowMeal || e.life().mealTicks() == 0);
     }
 
     /** Null when the arc could start; otherwise a short machine reason (shown by the admin command). */
@@ -279,7 +282,11 @@ public final class BadgeArcs {
         Arc arc = Arc.byId(s.card);
         if (arc == null || loaded.size() < 2) { end(level, s, Phase.INTERRUPTED, "unknown_arc"); return; }
         for (var e : loaded) {
-            if (!usable(e)) { end(level, s, Phase.INTERRUPTED, "danger_or_unavailable"); return; }
+            // Hunger ends no arc: the hungry are who begs, pleads and snatches.
+            if (!usable(e) || arc != Arc.BEG_BITE && (e.life().mealTicks() > 0 || e.family().active())) {
+                end(level, s, Phase.INTERRUPTED, "danger_or_unavailable");
+                return;
+            }
             if (e.blockPosition().distSqr(s.origin.pos()) > 40 * 40) { end(level, s, Phase.INTERRUPTED, "left_region"); return; }
         }
         s.ticks++; s.phaseTicks++; WildEventData.get(level).setDirty();

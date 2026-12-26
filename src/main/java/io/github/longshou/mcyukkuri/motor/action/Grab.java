@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.motor.action;
 
+import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.family.BraidFetch;
@@ -92,7 +93,7 @@ public final class Grab implements Action {
     /** A refused grip needs a reachable stand the walk will actually move to. */
     private Vec3 nextContactStand(YukkuriEntity carrier) {
         if (awaitingLanding(target)) return null;
-        var holds = source != null && ContactGeometry.braided(carrier) ? List.of(Hold.BRAID) : ParentCarry.holdsFor(carrier, target);
+        var holds = source != null && ContactGeometry.braided(carrier) && !carrier.foodOnBraid() ? List.of(Hold.BRAID) : ParentCarry.holdsFor(carrier, target);
         // The brim lift takes the young off the ground at its clip's grip: the stand is where that grip lies on it.
         if (!holds.isEmpty() && holds.get(0) == Hold.BRIM)
             return SurfaceApproach.beside(carrier, target.position(), ParentCarry.brimReach(carrier), target,
@@ -130,7 +131,7 @@ public final class Grab implements Action {
     private boolean free(YukkuriEntity carrier, Vec3 at) {
         var body = carrier.getBoundingBox().move(at.subtract(carrier.position())).deflate(.005);
         return !body.intersects(target.getBoundingBox()) && carrier.level().getEntitiesOfClass(YukkuriEntity.class, body,
-                other -> other != carrier && other != target && other.getVehicle() == null).isEmpty();
+                other -> other != carrier && other != target && other.getVehicle() == null && !Encounter.givesWayTo(carrier, other)).isEmpty();
     }
 
     private Feasibility brimContact(YukkuriEntity carrier, Vec3 stand, float yaw) {
@@ -158,7 +159,7 @@ public final class Grab implements Action {
         if (attach instanceof AttachState.Held held)
             return Feasibility.of(Reason.NO_ROOM, 0, held.carrier() == carrier ? "already_held" : "target_held");
         if (awaitingLanding(target)) return Feasibility.of(Reason.NO_CONTACT, 0, "target_airborne");
-        if (source != null && ContactGeometry.braided(carrier)) {
+        if (source != null && ContactGeometry.braided(carrier) && !carrier.foodOnBraid()) {
             String problem = ParentCarry.holdProblem(carrier, target, Hold.BRAID, false, source);
             if (problem != null) return refusal(problem);
             var grip = ContactGeometry.braidGrip(carrier, target);

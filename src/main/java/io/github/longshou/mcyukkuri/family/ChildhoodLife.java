@@ -32,6 +32,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.phys.Vec3;
 import io.github.longshou.mcyukkuri.life.LargeNestBlock;
+import io.github.longshou.mcyukkuri.life.Participation;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.ToiletContact;
 import java.util.List;
@@ -328,7 +329,10 @@ public final class ChildhoodLife implements CareGoal.Work {
 
     /** It sails its own hat: an adult does, a young once its first voyage came back (AQUATIC 初航; the own-hat ways out of the
      *  water need it). */
-    public boolean canSail() { return entity.skills().knows(Ability.SAILING) || entity.family().adult(); }
+    public boolean canSail() {
+        return AbilityModifier.flag(entity, AbilityModifier.HAT_BOAT)
+                && (entity.skills().knows(Ability.SAILING) || entity.family().adult());
+    }
 
     /** Its first voyage came back: from now on it sails. */
     public void learnSailing(String how) {
@@ -372,7 +376,7 @@ public final class ChildhoodLife implements CareGoal.Work {
             for (var child : ((ServerLevel) entity.level()).getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(10),
                     other -> entity.family().caresFor(other) && CareApproach.sameFloor(entity, other) && childAvailable(other)
                             && other.childhood().needsAssistedFirstToilet() && other.life().nutrition() >= 30
-                            && !careRefused(other) && entity.careApproach().mayTry(other) && other.careApproach().observedParent() == null)) {
+                            && !careRefused(other) && entity.careApproach().mayTry(other) && !Participation.beingTended(other, entity))) {
                 double pressure = Math.max(child.life().bowel(), 100 * entity.life().personality().helpProbability(true, true));
                 offers.add(CareGoal.offer(entity, child, "first_toilet", pressure, true));
             }
@@ -380,7 +384,7 @@ public final class ChildhoodLife implements CareGoal.Work {
         if (!newborn || !landed || !childAvailable(entity) || needsAssistedFirstToilet()) return offers;
         if (!entity.isPassenger() && entity.tickCount >= begAfter && hungryForCare()) {
             var parent = availableParent();
-            if (parent != null && entity.hasLineOfSight(parent) && entity.careApproach().observedParent() == null)
+            if (parent != null && entity.hasLineOfSight(parent) && !Participation.beingTended(entity, null))
                 offers.add(CareGoal.offer(entity, parent, "beg_food", 100 - entity.life().nutrition(), !firstMealDone));
         }
         if (!crawled && practiceRest <= 0 && firstToiletDone && !entity.isPassenger() && safePracticeState())
@@ -535,14 +539,15 @@ public final class ChildhoodLife implements CareGoal.Work {
     }
 
     static boolean childAvailable(YukkuriEntity child) {
-        return child.isAlive() && !child.inert() && !child.isPanicking() && !child.isCommandPlaying()
-                && !child.operations().active() && !child.isOnFire() && !child.isInWaterOrBubble()
-                && !child.life().isSleeping() && child.life().mealTicks() == 0 && !child.family().awaitingLanding();
+        var s = Participation.snapshot(child);
+        return s.physicalBase(true, false, false) && child.life().mealTicks() == 0 && !child.family().awaitingLanding();
     }
 
     static boolean parentAvailable(YukkuriEntity parent) {
-        return parent != null && childAvailable(parent) && parent.family().adult() && !parent.life().hasUrgentNeed()
-                && !parent.family().laboring() && !parent.predator().active() && !parent.independence().active();
+        if (parent == null) return false;
+        return Participation.can(parent, Participation.Kind.CARE, false)
+                && parent.life().mealTicks() == 0 && !parent.family().awaitingLanding()
+                && parent.family().adult() && !parent.predator().active() && !parent.independence().active();
     }
 
     /** A mouth holding food or an item cannot lick the newborn clean; only the first-toilet steps read this. */

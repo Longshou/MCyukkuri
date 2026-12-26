@@ -222,4 +222,18 @@ class PerceptionMathTest {
         assertTrue(CompanionMath.retentionTicks(20, 20) < CompanionMath.retentionTicks(20, 80), "a more attached parent remembers longer");
         assertTrue(CompanionMath.retentionTicks(20, 20) > 0, "even the dullest, least attached parent keeps some memory");
     }
+
+    @Test void evictionDropsOldestAbsentChildBeforeAnyPresentOne() {
+        assertTrue(CompanionMath.evictCompare(false, 500, true, 10) < 0);
+        assertTrue(CompanionMath.evictCompare(true, 10, false, 500) > 0);
+        assertTrue(CompanionMath.evictCompare(false, 100, false, 200) < 0);
+        assertTrue(CompanionMath.evictCompare(true, 100, true, 200) < 0);
+    }
+
+    @Test void soundOriginLiftsAboveFloorPlaneForShortAndTallBodies() {
+        assertEquals(64.25, Hearing.soundY(64.0, 0.35), 1e-9);
+        assertEquals(64.30, Hearing.soundY(64.0, 0.60), 1e-9);
+        assertEquals(64.90, Hearing.soundY(64.0, 1.80), 1e-9);
+        assertTrue(Hearing.soundY(64.0, 0.0) > 64.0, "even a flat item clears the supporting floor plane");
+    }
 }

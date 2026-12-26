@@ -40,6 +40,9 @@ public final class Headcount {
         int tried, lefts, worry, glass;
         /** How many other places she has looked for it since she found its last one empty. */
         int places;
+        /** Farthest gap (blocks) during this separation and whether danger was perceived; scales the reunion's relief. */
+        double maxDistance;
+        boolean danger;
         boolean seek, apart, dismissed;
         long leftAt, noticedAt = -1, searchedAt = -1, triedRegion = Long.MIN_VALUE;
         BlockPos toldStayAt;
@@ -47,6 +50,8 @@ public final class Headcount {
         void clear() {
             account = Account.NONE;
             tried = worry = glass = places = 0;
+            maxDistance = 0;
+            danger = false;
             seek = apart = dismissed = false;
             noticedAt = searchedAt = -1;
             triedRegion = Long.MIN_VALUE;
@@ -564,6 +569,8 @@ public final class Headcount {
             value.putInt("Worry", kid.worry);
             value.putInt("Places", kid.places);
             value.putInt("Glass", kid.glass);
+            value.putDouble("MaxDistance", kid.maxDistance);
+            value.putBoolean("Danger", kid.danger);
             value.putBoolean("Dismissed", kid.dismissed);
             value.putLong("SearchedAt", kid.searchedAt);
             value.putLong("NoticedAt", kid.noticedAt);
@@ -589,6 +596,8 @@ public final class Headcount {
             kid.worry = value.getInt("Worry");
             kid.places = Math.max(0, value.getInt("Places"));
             kid.glass = value.getInt("Glass");
+            kid.maxDistance = Math.max(0, value.getDouble("MaxDistance"));
+            kid.danger = value.getBoolean("Danger");
             kid.dismissed = value.getBoolean("Dismissed");
             kid.searchedAt = value.getLong("SearchedAt");
             kid.noticedAt = value.getLong("NoticedAt");

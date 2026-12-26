@@ -66,7 +66,7 @@ class ContestOddsTest {
 
     @Test
     void sumoPushedFaceCoversAllFourFacesAndNeverRepeatsPrevious() {
-        Set<String> expected = Set.of("ashamed", "surprise", "teary_pant", "angry");
+        Set<String> expected = Set.of("confused", "surprise", "blank_confused", "impact");
         for (int boldness : new int[]{10, 50, 95}) {
             for (int selfControl : new int[]{15, 85}) {
                 Set<String> seen = new HashSet<>();
@@ -87,19 +87,41 @@ class ContestOddsTest {
     }
 
     @Test
-    void sumoPushedFaceLeansAngryForBoldAndAshamedForTimid() {
-        int boldAngry = 0, timidAngry = 0, timidAshamed = 0, boldAshamed = 0;
+    void sumoPushedFaceLeansGritForBoldAndPuzzledForTimid() {
+        int boldGrit = 0, timidGrit = 0, timidPuzzled = 0, boldPuzzled = 0;
         for (int i = 0; i < 200; i++) {
             double roll = i / 200.0;
             String boldFace = ContestOdds.sumoPushedFace(95, 20, "", roll);
             String timidFace = ContestOdds.sumoPushedFace(10, 85, "", roll);
-            if ("angry".equals(boldFace)) boldAngry++;
-            if ("angry".equals(timidFace)) timidAngry++;
-            if ("ashamed".equals(timidFace)) timidAshamed++;
-            if ("ashamed".equals(boldFace)) boldAshamed++;
+            if ("impact".equals(boldFace)) boldGrit++;
+            if ("impact".equals(timidFace)) timidGrit++;
+            if ("confused".equals(timidFace)) timidPuzzled++;
+            if ("confused".equals(boldFace)) boldPuzzled++;
         }
-        assertTrue(boldAngry > timidAngry);
-        assertTrue(timidAshamed > boldAshamed);
+        assertTrue(boldGrit > timidGrit);
+        assertTrue(timidPuzzled > boldPuzzled);
+    }
+
+    @Test
+    void sumoShoveFaceExcludesTearfulAndAshamedAndRepeats() {
+        Set<String> expected = Set.of("angry", "surprise", "pursed", "down_angry");
+        for (int boldness : new int[]{10, 50, 95}) {
+            for (int selfControl : new int[]{15, 85}) {
+                Set<String> seen = new HashSet<>();
+                for (int i = 0; i < 100; i++) {
+                    String face = ContestOdds.sumoShoveFace(boldness, selfControl, "", i / 100.0);
+                    assertTrue(expected.contains(face), "unexpected shove face " + face);
+                    seen.add(face);
+                }
+                assertEquals(expected, seen, "all four shove faces reachable for b=" + boldness + " c=" + selfControl);
+            }
+        }
+        for (String previous : expected) {
+            for (int i = 0; i < 50; i++) {
+                String next = ContestOdds.sumoShoveFace(60, 50, previous, i / 50.0);
+                assertFalse(previous.equals(next), "repeated previous shove face " + previous);
+            }
+        }
     }
 
     @Test
@@ -342,9 +364,10 @@ class ContestOddsTest {
 
     @Test
     void contestLoserFaceSplitsByPersonalityAndNeverPuffs() {
-        assertEquals("teary", ContestOdds.contestLoserFace(12, 80, 70));
-        assertEquals("down_angry", ContestOdds.contestLoserFace(85, 30, 70));
-        assertEquals("down_angry", ContestOdds.contestLoserFace(85, 80, 30));
+        assertEquals("ashamed", ContestOdds.contestLoserFace(12, 80, 70));
+        assertEquals("sad", ContestOdds.contestLoserFace(12, 80, 30));
+        assertEquals("annoyed", ContestOdds.contestLoserFace(85, 30, 70));
+        assertEquals("down_angry", ContestOdds.contestLoserFace(85, 30, 30));
         assertEquals("hmph", ContestOdds.contestLoserFace(85, 70, 70));
         for (int b = 0; b <= 100; b += 10) {
             for (int c = 0; c <= 100; c += 25) {
@@ -356,19 +379,28 @@ class ContestOddsTest {
     }
 
     @Test
-    void nursingOrPregnantParentsCannotStartOrContinueLeisureSumo() {
+    void aPlayedSumoIsLostWithoutTearsOrRage() {
+        assertEquals("closed_smile", ContestOdds.sumoLoserFace(85, 30, 70));
+        assertEquals("hmph", ContestOdds.sumoLoserFace(85, 30, 30));
+        assertEquals("ashamed", ContestOdds.sumoLoserFace(12, 30, 70));
+        assertEquals("confused_small", ContestOdds.sumoLoserFace(12, 80, 30));
+    }
+
+    @Test
+    void nursingPregnantOrRecoveringParentsCannotStartOrContinueLeisureSumo() {
         for (boolean inBout : new boolean[]{false, true}) {
-            assertTrue(ContestOdds.sumoEligible(true, false, false, false, inBout));
-            assertFalse(ContestOdds.sumoEligible(false, false, false, false, inBout));
-            assertFalse(ContestOdds.sumoEligible(true, false, true, false, inBout));
-            assertFalse(ContestOdds.sumoEligible(true, false, false, true, inBout));
+            assertTrue(ContestOdds.sumoEligible(true, false, false, false, false, inBout));
+            assertFalse(ContestOdds.sumoEligible(false, false, false, false, false, inBout));
+            assertFalse(ContestOdds.sumoEligible(true, false, true, false, false, inBout));
+            assertFalse(ContestOdds.sumoEligible(true, false, false, true, false, inBout));
+            assertFalse(ContestOdds.sumoEligible(true, false, false, false, true, inBout));
         }
     }
 
     @Test
     void falteringBlocksEntryButDoesNotEndSumoAfterAShove() {
-        assertFalse(ContestOdds.sumoEligible(true, true, false, false, false));
-        assertTrue(ContestOdds.sumoEligible(true, true, false, false, true));
+        assertFalse(ContestOdds.sumoEligible(true, true, false, false, false, false));
+        assertTrue(ContestOdds.sumoEligible(true, true, false, false, false, true));
     }
 
     /** The fear one blow leaves of the one that struck it (YukkuriPersonality.attacked). */

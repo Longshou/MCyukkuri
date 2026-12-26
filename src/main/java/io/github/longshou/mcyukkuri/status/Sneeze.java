@@ -84,7 +84,7 @@ public final class Sneeze {
         if (e.life().mealTicks() > 0 || !e.life().braidMealClip().isEmpty() || e.family().careChewTicks() > 0) return false;
         // Sleep
         String behavior = e.getBehaviorId();
-        if (e.life().isSleeping() || e.house().sleeping()
+        if (e.life().isSleeping()
                 || behavior.equals(Behaviors.SLEEP) || behavior.equals(Behaviors.SLEEP_ENTER)
                 || behavior.equals(Behaviors.HOUSE_SLEEP)) return false;
         // Standing still only: a route or steer in hand, or any real travel (a shove, a slide), would show the walk clip under

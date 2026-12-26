@@ -13,6 +13,7 @@ import io.github.longshou.mcyukkuri.body.RemainsCause;
 import io.github.longshou.mcyukkuri.body.RemainsRot;
 import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
+import io.github.longshou.mcyukkuri.entity.DomainHooks;
 import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.RemainsEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
@@ -44,9 +45,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.EnumSet;
+import java.util.Map;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
@@ -101,9 +104,27 @@ public final class Cannibalism extends DriveGoal {
     /** Short glance-back window after hearing {@link Cue#CARRION_ATTEMPT} with clear line of sight so a listener facing away can turn and verify by sight. */
     @Nullable private LivingEntity heardEater;
     @Nullable private Entity heardBody;
-    private boolean heardBiting;
+    private CannibalDrive.IntentCue heardCue = CannibalDrive.IntentCue.OPEN_MOUTH;
     private long heardUntil;
     private static final int HEARD_LOOK_TICKS = 20;
+    /** Unified guard observation memory for suspects near kin remains, plus remembered prior offenses (once-deceived). */
+    private static final class Watch {
+        LivingEntity eater;
+        Entity corpse;
+        Senses.Via via;
+        long lastSeenTick;
+        int lingerTicks;
+        boolean seenSniff, seenOpenMouth, seenBite, warned, offenseRecorded;
+        double lastSuspicion, distance;
+        Watch(LivingEntity eater, Entity corpse, Senses.Via via, long now) {
+            this.eater = eater; this.corpse = corpse; this.via = via; this.lastSeenTick = now;
+        }
+    }
+    private final Map<UUID, Watch> watches = new HashMap<>();
+    private final Map<UUID, Integer> priorOffenses = new HashMap<>();
+    private long warnCooldownUntil;
+    private static final int WATCH_EVERY = 10, WATCH_FADE_AFTER = 60, WATCH_DROP_AFTER = 140, WARN_COOLDOWN = 120;
+    private static final double WATCH_RANGE_SQ = 12.25;
     /** The way out of the smell it walks (AVOID); null once it has gone as far as it can. */
     private Path away;
     /** The point it leaves (AVOID). */
@@ -115,9 +136,15 @@ public final class Cannibalism extends DriveGoal {
     private int elapsed, biteClock, bites, scanWait, smellWait;
     /** Ticks still to look at a refused body before walking out of its smell (AVOID only; the body is {@link #body}). */
     private int glance;
-    /** Stench cringe & close-range probe state for non-offered carrion (reuses {@link #biteClock}/{@link #arrived} as the probe timer). */
-    private boolean stenchFlinched, probeCueSent;
-    private int flinchTicks, probeTotal;
+    /** Readable close-range carrion sequence: look around &amp; sniff -> speak temptation -> lower mouth -> bite. */
+    private enum ProbePhase { NONE, LOOK_ROUND, TEMPT, OPEN_MOUTH }
+    private boolean stenchFlinched, lookPending;
+    private ProbePhase probePhase = ProbePhase.NONE;
+    private int flinchTicks, probeTotal, temptWait, temptReadTicks;
+    private boolean temptAsked, temptSpoken, temptSettled;
+    private CannibalDrive.TemptStyle temptStyle = CannibalDrive.TemptStyle.PLAIN;
+    /** The body it has already bitten: coming back to it, it does not talk itself into it again (runtime only). */
+    @Nullable private UUID tastedBody;
     @Nullable private RemainsRot.Source carrionStench;
     private double carrionStenchExcess;
     /** Last body this eater backed away from due to stench, and the nutrition/body-peak excess then (condition-changed retry, runtime only). */
@@ -265,12 +292,17 @@ public final class Cannibalism extends DriveGoal {
         return eligibleBase() && !entity.bereaving() && !entity.isPanicking();
     }
     private boolean eligibleBase() { return able() && !entity.isCommandPlaying(); }
-    /** Fit to notice an eater and to hold ground from it: a one-shot clip (the shock at a death) does not close its eyes, the guard itself starts when the clip is over. */
-    private boolean able() {
+    /** Fit to notice, watch, and warn about a corpse eater: sitting in a floating hull still allows eyes and voice. */
+    private boolean canNotice() {
         return entity.isAlive() && !entity.inert()
                 && !entity.profile().houseBody() && !entity.profile().dangerToYukkuri() && !entity.life().isSleeping()
-                && !entity.body().dying() && !entity.operations().active() && !entity.isPassenger()
+                && !entity.body().dying() && !entity.operations().active()
+                && (!entity.isPassenger() || DomainHooks.escapes(entity))
                 && !entity.playLife().active() && !entity.isInWaterOrBubble() && !entity.mind().nonYukkuri();
+    }
+    /** Fit to act ashore (eating, hunting, avoiding, guarding, witnessing): eaters and ground guards stay ashore. */
+    private boolean able() {
+        return canNotice() && !entity.isPassenger();
     }
     /** True when another attacker (not {@code candidate}) recently dealt physical damage to this body. */
     private boolean struckByOther(@Nullable LivingEntity candidate) {
@@ -279,9 +311,13 @@ public final class Cannibalism extends DriveGoal {
         Entity attacker = source.getEntity() != null ? source.getEntity() : source.getDirectEntity();
         return attacker != null && attacker != candidate;
     }
+    /** Fit to watch and warn about {@code candidate}, ashore or seated in a floating hull. */
+    private boolean eligibleToWatch(@Nullable LivingEntity candidate) {
+        return canNotice() && !entity.isPanicking() && Pin.predatorHeld(entity) == null && !struckByOther(candidate);
+    }
     /** A body in flight, held by a predator or struck by another than {@code candidate} is not watching over anything. */
     private boolean eligibleForGuard(LivingEntity candidate) {
-        return able() && !entity.isPanicking() && Pin.predatorHeld(entity) == null && !struckByOther(candidate);
+        return eligibleToWatch(candidate) && !entity.isPassenger();
     }
     /** Prey never stands up to one of these over a body (user ruling 2026-12-24): it only looks on, or gets away by its own values. */
     private static boolean isPredator(@Nullable Entity candidate) {
@@ -311,19 +347,60 @@ public final class Cannibalism extends DriveGoal {
         if (heardBody != null) {
             long now = entity.level().getGameTime();
             if (now > heardUntil || active() || heardEater == null || !heardEater.isAlive() || !heardBody.isAlive()
-                    || !eligibleForGuard(heardEater)) {
+                    || !eligibleToWatch(heardEater)) {
                 clearHeardCue();
             } else {
                 entity.getLookControl().setLookAt(heardBody, 45, 45);
                 if (Senses.sees(entity, heardBody)) {
-                    var e = heardEater; var b = heardBody; boolean bit = heardBiting;
+                    var e = heardEater; var b = heardBody; var cue = heardCue;
                     clearHeardCue();
-                    onCarrionPerceived(e, b, Senses.Via.HEARD, bit);
+                    onCarrionPerceived(e, b, Senses.Via.HEARD, cue);
                 }
             }
         }
+        if ((entity.tickCount + entity.getId()) % WATCH_EVERY == 0) observeKinRemains();
     }
     private void clearHeardCue() { heardEater = null; heardBody = null; heardUntil = 0; }
+
+    /** Periodically observes visible bodies near kin remains so suspicion builds from real nearness and lingering (never foreknowledge). */
+    private void observeKinRemains() {
+        long now = entity.level().getGameTime();
+        if (!watches.isEmpty()) {
+            var it = watches.entrySet().iterator();
+            while (it.hasNext()) {
+                var w = it.next().getValue();
+                long unseen = now - w.lastSeenTick;
+                if (!w.eater.isAlive() || !w.corpse.isAlive() || unseen > WATCH_DROP_AFTER) {
+                    it.remove();
+                } else if (unseen > WATCH_FADE_AFTER) {
+                    w.lingerTicks = Math.max(0, w.lingerTicks - WATCH_EVERY * 2);
+                    w.seenSniff = false; w.seenOpenMouth = false; w.seenBite = false;
+                    w.warned = false; w.offenseRecorded = false;
+                }
+            }
+        }
+        if (active() || guardCooldown > 0 || !free() || !entity.family().adult() || !canNotice()
+                || entity.isPanicking() || Pin.predatorHeld(entity) != null) return;
+        var corpses = level().getEntitiesOfClass(RemainsEntity.class, entity.getBoundingBox().inflate(12, 4, 12),
+                r -> r.isAlive() && entity.distanceToSqr(r) <= GUARD_RANGE_SQ && relatedCorpse(r) && CorpseFood.edible(r.data())
+                        && Senses.sees(entity, r));
+        if (corpses.isEmpty()) return;
+        for (var corpse : corpses) {
+            var nearby = level().getEntitiesOfClass(YukkuriEntity.class, corpse.getBoundingBox().inflate(3.5, 2, 3.5),
+                    y -> y != entity && y.isAlive() && y.family().adult() && y.distanceToSqr(corpse) <= WATCH_RANGE_SQ
+                            && !y.life().isSleeping() && !y.body().dying() && !isPredator(y) && Senses.sees(entity, y));
+            for (var suspect : nearby) {
+                if (!eligibleToWatch(suspect)) continue;
+                var w = watches.computeIfAbsent(suspect.getUUID(), id -> new Watch(suspect, corpse, Senses.Via.SAW, now - WATCH_EVERY));
+                boolean counted = w.lastSeenTick == now; // beside two kin bodies it is still one stretch of lingering
+                w.eater = suspect; w.corpse = corpse; w.via = Senses.Via.SAW; w.lastSeenTick = now;
+                double dist = Math.sqrt(suspect.distanceToSqr(corpse));
+                w.distance = dist;
+                if (!counted && dist <= CannibalDrive.SUSPICION_LINGER_RANGE) w.lingerTicks = Math.min(240, w.lingerTicks + WATCH_EVERY);
+                evaluateWatch(w, now);
+            }
+        }
+    }
 
     /** A body its owner offered to this very individual (social/SelfOffering). */
     private boolean offeredToMe(CompoundTag data) {
@@ -460,47 +537,52 @@ public final class Cannibalism extends DriveGoal {
      * is quiet (a corpse's apology already said what it feels).
      */
     public boolean eatingFlesh() { return running && (mode == Mode.CARRION || mode == Mode.HUNT); }
+    /** True while actively hunting a live yukkuri. */
+    public boolean hunting() { return running && mode == Mode.HUNT; }
     /**
      * Shared entry point for any living creature (ordinary yukkuri, predator yukkuri, or other mob) probing or biting a yukkuri corpse.
      * Emits {@link Cue#CARRION_ATTEMPT} through {@link Senses} so perceiving kin decide to guard or witness without foreknowledge.
      */
     public static int notifyCarrionAttempt(LivingEntity eater, RemainsEntity remains, boolean biting) {
-        return notifyCarrionAttempt(eater, (Entity) remains, biting);
+        return notifyCarrionAttempt(eater, (Entity) remains, biting ? CannibalDrive.IntentCue.BITE : CannibalDrive.IntentCue.OPEN_MOUTH);
     }
 
     /** Shared entry point when a living creature feeds on a dropped {@code REMAINS} item stack. */
     public static int notifyCarrionAttempt(LivingEntity eater, ItemEntity droppedRemains, boolean biting) {
         if (droppedRemains == null || !droppedRemains.getItem().is(ModItems.REMAINS.get())) return 0;
-        return notifyCarrionAttempt(eater, (Entity) droppedRemains, biting);
+        return notifyCarrionAttempt(eater, (Entity) droppedRemains, biting ? CannibalDrive.IntentCue.BITE : CannibalDrive.IntentCue.OPEN_MOUTH);
     }
 
-    private static int notifyCarrionAttempt(LivingEntity eater, Entity corpse, boolean biting) {
+    static int notifyCarrionAttempt(LivingEntity eater, RemainsEntity remains, CannibalDrive.IntentCue cue) {
+        return notifyCarrionAttempt(eater, (Entity) remains, cue);
+    }
+
+    private static int notifyCarrionAttempt(LivingEntity eater, Entity corpse, CannibalDrive.IntentCue cue) {
         if (eater == null || !eater.isAlive() || corpse == null || !corpse.isAlive() || !(eater.level() instanceof ServerLevel level)) return 0;
         var witnesses = Senses.witnesses(level, eater.getEyePosition(), null, Cue.CARRION_ATTEMPT,
                 eater instanceof YukkuriEntity y ? y : null);
         int alerted = 0;
         for (var witness : witnesses) {
-            if (witness.body().cannibalism().onCarrionPerceived(eater, corpse, witness.via(), biting)) alerted++;
+            if (witness.body().cannibalism().onCarrionPerceived(eater, corpse, witness.via(), cue)) alerted++;
         }
         GameplayLog.event(eater, "cannibal", "carrion cue emitted kind={} body={} distance={} witnesses={} alerted={}",
-                biting ? "bite" : "probe", corpse.getUUID(), eater.position().distanceTo(corpse.position()), witnesses.size(), alerted);
+                cue.logKind, corpse.getUUID(), eater.position().distanceTo(corpse.position()), witnesses.size(), alerted);
         return alerted;
     }
 
     /** What this body itself perceived of a corpse eater at a kin body: its own memory of the sighting, which the guard and witness wants are read from. */
     private record Seen(LivingEntity eater, Entity corpse, Senses.Via via, boolean biting, long until) {}
-    /** A sighting stands for the bite cadence (a bite every 70 ticks renews it). */
-    private static final int SEEN_TICKS = 100;
+    /** A sighting stands for the bite cadence (a bite every 70 ticks renews it); a seated kin paddling ashore keeps it longer. */
+    private static final int SEEN_TICKS = 100, AFLOAT_SEEN_TICKS = 300;
     @Nullable private Seen seen;
 
     /**
-     * Sole trigger for noting a carrion attempt: invoked only when this body perceives {@link Cue#CARRION_ATTEMPT} through {@link Senses}.
-     * It writes only this body's own memory of what it saw (a heard-only listener turns toward the sound regardless of kinship and
-     * checks identity only after sight); whether and how it acts is its own want, offered in {@link #wants}.
+     * Sole cue entry for noting a carrion attempt: invoked only when this body perceives {@link Cue#CARRION_ATTEMPT} through {@link Senses}.
+     * Updates this body's own observation memory and runs the single suspicion weighing against its own numbers (no fixed delay).
      */
-    boolean onCarrionPerceived(LivingEntity candidate, Entity corpse, Senses.Via via, boolean biting) {
+    boolean onCarrionPerceived(LivingEntity candidate, Entity corpse, Senses.Via via, CannibalDrive.IntentCue cue) {
         if (candidate == null || candidate == entity || !candidate.isAlive() || corpse == null || !corpse.isAlive()) return false;
-        boolean baseEligible = !active() && guardCooldown == 0 && free() && entity.family().adult() && eligibleForGuard(candidate);
+        boolean baseEligible = !active() && guardCooldown == 0 && free() && entity.family().adult() && eligibleToWatch(candidate);
         if (!baseEligible) return false;
         boolean inRange = entity.distanceToSqr(corpse) <= GUARD_RANGE_SQ;
         if (via == Senses.Via.HEARD && inRange) entity.getLookControl().setLookAt(candidate, 30, 30);
@@ -509,15 +591,107 @@ public final class Cannibalism extends DriveGoal {
             if (via == Senses.Via.HEARD && inRange && entity.hasLineOfSight(corpse)) {
                 heardEater = candidate;
                 heardBody = corpse;
-                heardBiting = biting;
+                heardCue = cue;
                 heardUntil = entity.level().getGameTime() + HEARD_LOOK_TICKS;
             }
             return false;
         }
         clearHeardCue();
         if (!CannibalDrive.guardTrigger(true, true, relatedCorpse(corpse), true, inRange)) return false;
-        seen = new Seen(candidate, corpse, via, biting, entity.level().getGameTime() + SEEN_TICKS);
-        return true;
+        long now = entity.level().getGameTime();
+        var w = watches.computeIfAbsent(candidate.getUUID(), id -> new Watch(candidate, corpse, via, now));
+        if (w.corpse != corpse) {
+            w.corpse = corpse; w.lingerTicks = 0; w.seenSniff = false; w.seenOpenMouth = false; w.seenBite = false;
+            w.warned = false; w.offenseRecorded = false;
+        }
+        w.eater = candidate; w.via = via; w.lastSeenTick = now;
+        w.distance = Math.sqrt(candidate.distanceToSqr(corpse));
+        if (cue == CannibalDrive.IntentCue.SNIFF) w.seenSniff = true;
+        else if (cue == CannibalDrive.IntentCue.OPEN_MOUTH) { w.seenSniff = true; w.seenOpenMouth = true; }
+        else if (cue == CannibalDrive.IntentCue.BITE) { w.seenSniff = true; w.seenOpenMouth = true; w.seenBite = true; }
+        boolean reacted = evaluateWatch(w, now);
+        // Remember actual transgression only after evaluating this encounter, so first-time attempts count as prior=0 and returns as once-deceived.
+        if ((w.seenOpenMouth || w.seenBite) && !w.offenseRecorded) {
+            w.offenseRecorded = true;
+            priorOffenses.merge(candidate.getUUID(), 1, (a, b) -> Math.min(3, a + b));
+        }
+        return reacted;
+    }
+
+    /** Single weighing for every guard: turns suspicion into watching, warning, or escalating to GUARD/WITNESS. */
+    private boolean evaluateWatch(Watch w, long now) {
+        var p = entity.life().personality();
+        var data = corpseData(w.corpse);
+        var dead = data.hasUUID("Identity") ? data.getUUID("Identity") : null;
+        int affinity = YukkuriWorldData.get(level()).affinity(entity.getUUID(), w.eater.getUUID());
+        int prior = priorOffenses.getOrDefault(w.eater.getUUID(), 0);
+        // Never count an offense observed during this very encounter as a prior deception.
+        if (w.offenseRecorded) prior = Math.max(0, prior - 1);
+        final int priorShown = prior;
+        boolean sameKin = w.eater instanceof YukkuriEntity y && dead != null
+                && Bonds.corpseKin(y, dead, data.hasUUID("Partner") ? data.getUUID("Partner") : null);
+        boolean peakGrief = dead != null && entity.mind().feeling().griefStageFor(dead) == EmotionCourse.Stage.PEAK;
+        boolean lightGrief = dead != null && switch (entity.mind().feeling().griefStageFor(dead)) {
+            case ONSET, EASING -> true;
+            default -> false;
+        };
+        int griefWeight = CannibalDrive.griefWeight(peakGrief, lightGrief);
+        int fear = p.fear(w.eater.getUUID());
+        double suspicion = CannibalDrive.suspicion(w.distance, w.lingerTicks, w.seenSniff, w.seenOpenMouth, w.seenBite,
+                affinity, priorShown, sameKin);
+        double warnAt = CannibalDrive.warnThreshold(p.boldness(), p.selfControl(), fear, griefWeight);
+        double actAt = CannibalDrive.actThreshold(p.boldness(), p.selfControl(), fear, griefWeight);
+        w.lastSuspicion = suspicion;
+
+        if (suspicion >= CannibalDrive.SUSPICION_WATCH_AT) {
+            entity.getLookControl().setLookAt(w.eater, 30, 30);
+            GameplayLog.limited(entity, "cannibal", "watch:" + w.eater.getUUID(), 40,
+                    "guard watch suspect={} body={} suspicion={} warnAt={} actAt={} dist={} linger={} sniff={} mouth={} bite={} prior={}",
+                    () -> new Object[]{w.eater.getUUID(), w.corpse.getUUID(), Math.round(suspicion), Math.round(warnAt), Math.round(actAt),
+                        String.format(Locale.ROOT, "%.2f", w.distance), w.lingerTicks, w.seenSniff, w.seenOpenMouth, w.seenBite, priorShown});
+        }
+
+        boolean predator = isPredator(w.eater);
+        boolean steps = CannibalDrive.stepsIn(suspicion, actAt, w.seenOpenMouth || w.seenBite);
+        boolean willing = !predator && guardDrive(w.eater, w.corpse).willing();
+        int seenTicks = entity.isPassenger() ? AFLOAT_SEEN_TICKS : SEEN_TICKS;
+        if (willing) {
+            if (steps) {
+                if (seen == null || now > seen.until() || (w.seenBite && !seen.biting())) {
+                    seen = new Seen(w.eater, w.corpse, w.via, w.seenBite, now + seenTicks);
+                }
+                if (entity.isPassenger() && !w.warned && now >= warnCooldownUntil) {
+                    warnSuspect(w, now, p, priorShown, suspicion, warnAt, actAt);
+                }
+                return true;
+            }
+            if ((w.seenOpenMouth || w.seenBite) && suspicion >= warnAt && !w.warned && now >= warnCooldownUntil) {
+                warnSuspect(w, now, p, priorShown, suspicion, warnAt, actAt);
+                return true;
+            }
+            return false;
+        }
+        // Unwilling kin (witness) or predator observer: never warns, only recoils and watches once intent is clear (bite, or act threshold for non-predator).
+        if (w.seenBite || (!predator && steps)) {
+            if (seen == null || now > seen.until() || (w.seenBite && !seen.biting())) {
+                seen = new Seen(w.eater, w.corpse, w.via, w.seenBite, now + SEEN_TICKS);
+            }
+            return true;
+        }
+        return false;
+    }
+
+    private void warnSuspect(Watch w, long now, YukkuriPersonality p,
+                             int priorShown, double suspicion, double warnAt, double actAt) {
+        w.warned = true;
+        warnCooldownUntil = now + WARN_COOLDOWN;
+        String band = p.boldness() >= 65 ? "harsh" : p.boldness() < 35 ? "timid" : "plain";
+        Performances.play(entity, "anger.corpse_guard_warn", Facts.of("corpse_guard_warn").band(band));
+        entity.beat("corpse_guard_warn", "corpse_guard_warn");
+        GameplayLog.event(entity, "cannibal",
+                "guard warn suspect={} body={} suspicion={} warnAt={} actAt={} dist={} linger={} sniff={} mouth={} bite={} prior={} band={}",
+                w.eater.getUUID(), w.corpse.getUUID(), Math.round(suspicion), Math.round(warnAt), Math.round(actAt),
+                String.format(Locale.ROOT, "%.2f", w.distance), w.lingerTicks, w.seenSniff, w.seenOpenMouth, w.seenBite, priorShown, band);
     }
     private boolean kin(UUID dead, UUID deadPartner) {
         return Bonds.corpseKin(entity, dead, deadPartner);
@@ -636,6 +810,24 @@ public final class Cannibalism extends DriveGoal {
     public boolean holdsGroundFrom(@Nullable Entity threat) {
         return !isPredator(threat) && (guarding() || wouldGuard());
     }
+    /** Where a kin sitting in a floating hull wants to go ashore to guard a kin corpse, or null. */
+    @Nullable public Vec3 corpseGuardAt() {
+        var s = afloatGuardSeen();
+        return s == null ? null : s.corpse().position();
+    }
+    /** Strength of the seated kin's urge to come ashore and guard that corpse (0 when none). */
+    public double corpseGuardWant() {
+        var s = afloatGuardSeen();
+        return s == null ? 0 : guardDrive(s.eater(), s.corpse()).strength();
+    }
+    @Nullable private Seen afloatGuardSeen() {
+        var s = seen;
+        if (s == null || !entity.isPassenger() || !DomainHooks.escapes(entity) || entity.level().getGameTime() > s.until()
+                || !s.eater().isAlive() || !s.corpse().isAlive() || active() || guardCooldown > 0 || !free()
+                || !entity.family().adult() || !eligibleToWatch(s.eater()) || isPredator(s.eater())
+                || entity.body().healthRatio() <= .2f || entity.life().energy() < 10) return null;
+        return guardDrive(s.eater(), s.corpse()).willing() ? s : null;
+    }
     @Nullable private Desire guardOffer() {
         var s = seen;
         if (s == null || entity.level().getGameTime() > s.until() || !s.eater().isAlive() || !s.corpse().isAlive()
@@ -735,7 +927,8 @@ public final class Cannibalism extends DriveGoal {
             enter(Mode.WITNESS, "guard_witness");
             return true;
         }
-        guardAttacks = CannibalDrive.guardAttacks(p.boldness(), p.fear(eaterNow.getUUID()), powerDifference(eaterNow), combatFit());
+        guardAttacks = !entity.family().carry().carrying()
+                && CannibalDrive.guardAttacks(p.boldness(), p.fear(eaterNow.getUUID()), powerDifference(eaterNow), combatFit());
         enter(Mode.GUARD, guardAttacks ? "guard_attack" : "guard_puff");
         return true;
     }
@@ -790,7 +983,10 @@ public final class Cannibalism extends DriveGoal {
     }
     private boolean enter(Mode next, String reason) {
         mode = next; elapsed = 0; bites = 0; biteClock = 20; closeIn.breathe(20); lastReason = reason; hesitation = 0; arrived = false;
-        stenchFlinched = false; probeCueSent = false; flinchTicks = 0; probeTotal = 0; carrionStench = null; carrionStenchExcess = 0;
+        stenchFlinched = false; lookPending = false; probePhase = ProbePhase.NONE; flinchTicks = 0; probeTotal = 0;
+        temptWait = 0; temptReadTicks = 0; temptAsked = false; temptSpoken = false; temptSettled = false;
+        temptStyle = CannibalDrive.TemptStyle.PLAIN;
+        carrionStench = null; carrionStenchExcess = 0;
         return true;
     }
     private boolean ordinaryFoodAvailable() {
@@ -928,10 +1124,10 @@ public final class Cannibalism extends DriveGoal {
                 flinchTicks = CannibalDrive.flinchTicks(desire, p.selfControl());
                 EcologyMovement.halt(entity);
                 String band = desire >= .7 ? "high" : desire >= .45 ? "mid" : "low";
-                var facts = Facts.of("stench").band(band);
+                var facts = Facts.of("carrion_drawn").band(band);
                 Performances.play(entity, "sad.carrion_flinch", facts);
                 String face = Performances.face("sad.carrion_flinch", facts);
-                entity.beat("carrion_stench_flinch", "stench");
+                entity.beat("carrion_stench_flinch", "carrion_drawn");
                 GameplayLog.event(entity, "cannibal", "stench_flinch body={} distance={} excess={} desire={} ticks={} face={} action={}",
                         body.getUUID(), entity.position().distanceTo(body.position()), excess, desire, flinchTicks, face, Performances.clip("sad.carrion_flinch", facts));
                 return;
@@ -940,34 +1136,102 @@ public final class Cannibalism extends DriveGoal {
             return;
         }
         EcologyMovement.halt(entity);
-        // Close-range probe via biteClock/arrived: sniff and cringe first, then lower mouth and emit Cue.CARRION_ATTEMPT before biting.
+        if (bites > 0) {
+            if (biteClock > 0 || entity.life().mealTicks() > 0 || !entity.life().canAcceptBodyFood()) return;
+            takeCarrionBite(false);
+            return;
+        }
+        // Readable sequence before the first bite: look around & sniff -> speak temptation (held to be read) -> lower mouth -> bite.
+        // Hunger shortens every pause; on a body it has bitten before it goes straight to lowering its mouth.
+        double haste = CannibalDrive.haste(entity.life().nutrition(), entity.body().healthRatio());
         if (!arrived) {
             arrived = true;
-            probeTotal = CannibalDrive.probeTicks(desire, p.selfControl());
+            if (body.getUUID().equals(tastedBody)) {
+                temptStyle = CannibalDrive.TemptStyle.PLAIN;
+                probeTotal = 0;
+                lowerMouth(excess, p.selfControl(), haste);
+                return;
+            }
+            probePhase = ProbePhase.LOOK_ROUND;
+            probeTotal = CannibalDrive.hurried(CannibalDrive.probeTicks(desire, p.selfControl()), haste);
             biteClock = probeTotal;
-            probeCueSent = false;
+            temptWait = 0;
             String band = desire >= .65 ? "high" : desire >= .45 ? "mid" : "low";
-            var facts = Facts.of("").band(band);
+            String lookLine = entity.speechIdle() ? "carrion_look" : "";
+            lookPending = lookLine.isEmpty();
+            var facts = Facts.of(lookLine).band(band);
             Performances.play(entity, "sad.carrion_probe", facts);
             String sniffFace = Performances.face("sad.carrion_probe", facts);
-            entity.beat("carrion_probe_sniff", "");
-            GameplayLog.event(entity, "cannibal", "probe_start body={} distance={} excess={} desire={} duration={} face={} action={}",
-                    body.getUUID(), entity.position().distanceTo(body.position()), excess, desire, probeTotal, sniffFace, Performances.clip("sad.carrion_probe", facts));
+            entity.beat("carrion_probe_sniff", lookLine);
+            GameplayLog.event(entity, "cannibal", "probe_start body={} distance={} excess={} desire={} duration={} face={} action={} line={}",
+                    body.getUUID(), entity.position().distanceTo(body.position()), excess, desire, probeTotal, sniffFace, Performances.clip("sad.carrion_probe", facts), lookLine);
+            emitAttemptCue(CannibalDrive.IntentCue.SNIFF);
+            return;
         }
-        if (bites == 0 && !probeCueSent && entity.life().mealTicks() == 0) {
-            int probeElapsed = probeTotal - biteClock;
-            if (CannibalDrive.emitsAttemptCue(false, arrived, probeElapsed, false)) {
-                probeCueSent = true;
-                biteClock = Math.max(biteClock, 20);
-                Performances.play(entity, "disgust.carrion_tempt", Facts.of("corpse_eater_tempt"));
-                entity.beat("carrion_probe_attempt", "corpse_eater_tempt");
-                GameplayLog.event(entity, "cannibal", "probe_attempt body={} distance={} excess={} probeElapsed={} biteIn={}",
-                        body.getUUID(), entity.position().distanceTo(body.position()), excess, probeElapsed, biteClock);
-                emitAttemptCue(false);
+        switch (probePhase) {
+            case LOOK_ROUND -> {
+                if (lookPending) {
+                    if (entity.speechIdle()) {
+                        lookPending = false;
+                        entity.speak("carrion_look");
+                        entity.beat("carrion_probe_sniff", "carrion_look");
+                    } else if (++temptWait < CannibalDrive.hurried(CannibalDrive.TEMPT_SPEAK_TIMEOUT, haste)) {
+                        return;
+                    } else {
+                        lookPending = false;
+                    }
+                }
+                if (biteClock > 0) return;
+                probePhase = ProbePhase.TEMPT;
+                temptWait = 0; temptReadTicks = 0; temptAsked = false; temptSpoken = false; temptSettled = false;
             }
+            case TEMPT -> {
+                if (!temptAsked) {
+                    temptWait++;
+                    if (!entity.speechIdle() && temptWait < CannibalDrive.hurried(CannibalDrive.TEMPT_SPEAK_TIMEOUT, haste)) return;
+                    temptAsked = true;
+                    temptWait = 0;
+                    temptStyle = CannibalDrive.temptStyle(entity.life().nutrition(), entity.body().healthRatio(),
+                            p.friendliness(), p.selfControl(), p.boldness(), p.attachment(),
+                            entity.mind().unease(), entity.mind().mood().comfort());
+                    var facts = Facts.of(temptStyle.event).band(temptStyle.band)
+                            .whenSpoken(spoken -> { temptSpoken = spoken; temptSettled = true; });
+                    // A refused performance reports no outcome of its own: the silent pause stands in at once.
+                    if (!Performances.play(entity, "disgust.carrion_tempt", facts)) temptSettled = true;
+                    entity.beat("carrion_tempt", temptStyle.event);
+                    GameplayLog.event(entity, "cannibal", "tempt_start style={} event={} body={} nutrition={} unease={} comfort={}",
+                            temptStyle.band, temptStyle.event, body.getUUID(), entity.life().nutrition(),
+                            String.format(Locale.ROOT, "%.1f", entity.mind().unease()),
+                            String.format(Locale.ROOT, "%.2f", entity.mind().mood().comfort()));
+                    return;
+                }
+                if (!temptSettled) {
+                    if (++temptWait < CannibalDrive.TEMPT_HOLD_TIMEOUT) return;
+                    temptSettled = true;
+                }
+                // The reading pause starts when the words are over.
+                if (temptSpoken && entity.speechRemaining() > 0 && ++temptWait < 2 * CannibalDrive.TEMPT_HOLD_TIMEOUT) return;
+                int pause = temptSpoken ? CannibalDrive.readTicks(p.selfControl(), haste)
+                        : CannibalDrive.hurried(CannibalDrive.TEMPT_READ_FALLBACK, haste);
+                if (++temptReadTicks < pause) return;
+                lowerMouth(excess, p.selfControl(), haste);
+            }
+            case OPEN_MOUTH -> {
+                if (biteClock > 0 || entity.life().mealTicks() > 0 || !entity.life().canAcceptBodyFood()) return;
+                takeCarrionBite(false);
+            }
+            default -> { }
         }
-        if (biteClock > 0 || entity.life().mealTicks() > 0 || !entity.life().canAcceptBodyFood()) return;
-        takeCarrionBite(false);
+    }
+
+    private void lowerMouth(double excess, int selfControl, double haste) {
+        probePhase = ProbePhase.OPEN_MOUTH;
+        biteClock = CannibalDrive.openMouthTicks(selfControl, haste);
+        Performances.play(entity, "disgust.carrion_open_mouth", Facts.of(""));
+        entity.beat("carrion_probe_attempt", "");
+        GameplayLog.event(entity, "cannibal", "probe_attempt body={} distance={} excess={} probeElapsed={} biteIn={} style={}",
+                body.getUUID(), entity.position().distanceTo(body.position()), excess, probeTotal, biteClock, temptStyle.band);
+        emitAttemptCue(CannibalDrive.IntentCue.OPEN_MOUTH);
     }
 
     /** Offered fresh remains: no stench, no probe, no guard cue; preserves BD-20 two-half eating and hesitation. */
@@ -1015,14 +1279,14 @@ public final class Cannibalism extends DriveGoal {
         lastReason = "stench_retreat";
         finished = true;
         scanWait = Math.max(scanWait, backoff);
-        var walk = Facts.of("stench").band(tearful ? "tearful" : "plain");
+        var walk = Facts.of("carrion_stench_retreat").band(tearful ? "tearful" : "plain");
         Performances.play(entity, "sad.carrion_stench_walk", walk);
-        entity.beat("carrion_stench_retreat", "stench");
+        entity.beat("carrion_stench_retreat", "carrion_stench_retreat");
         // The walk out of the smell is its own want next (offered at once).
     }
 
-    private void emitAttemptCue(boolean biting) {
-        notifyCarrionAttempt(entity, body, biting);
+    private void emitAttemptCue(CannibalDrive.IntentCue cue) {
+        notifyCarrionAttempt(entity, body, cue);
     }
 
     private void takeCarrionBite(boolean offeredFlag) {
@@ -1040,9 +1304,10 @@ public final class Cannibalism extends DriveGoal {
         }
         bites++; biteClock = 70;
         stenchRefusedBody = null;
+        if (!offered) tastedBody = body.getUUID();
         GameplayLog.event(entity, "cannibal", "body meal handed off body={} offered={} rot={} bite={} portions={} half={} nutrition={}",
                 body.getUUID(), offered, RemainsRot.id(stage), bites, bite.portions(), bite.side(), entity.life().nutrition());
-        if (!offered && CannibalDrive.emitsAttemptCue(false, arrived, probeTotal, true)) emitAttemptCue(true);
+        if (!offered && CannibalDrive.emitsAttemptCue(false, arrived, probeTotal, true)) emitAttemptCue(CannibalDrive.IntentCue.BITE);
         if (bites == 1) {
             if (offered) {
                 UUID parent = data.hasUUID("Identity") ? data.getUUID("Identity") : body.getUUID();
@@ -1265,7 +1530,10 @@ public final class Cannibalism extends DriveGoal {
         }
         if (wasRunning && mode == Mode.HUNT) entity.getPersistentData().putInt(HUNT_COOLDOWN, 3000);
         if (wasRunning && mode == Mode.CARRION && bites > 0 && offeredBody) Performances.play(entity, "sad.offer_grief", Facts.of("offer_grief"));
-        if (wasRunning && wasGuard) endGuard();
+        if (wasRunning && wasGuard) {
+            if (target != null) watches.remove(target.getUUID());
+            endGuard();
+        }
         // Whoever stood watch over the body it mourns goes back to its side (nothing starts again: the grief course keeps running).
         var watchedData = corpseData(watched);
         if (wasRunning && watching && watchedData.hasUUID("Identity") && watchedData.getUUID("Identity").equals(entity.mind().feeling().about()))
@@ -1273,7 +1541,10 @@ public final class Cannibalism extends DriveGoal {
         if (wasRunning && mode == Mode.WITNESS) guardCooldown = WITNESS_COOLDOWN; // it has seen this and said so: its stop's short wait must not bring it back at once
         offeredBody = false;
         guardEnd = null;
-        stenchFlinched = false; probeCueSent = false; flinchTicks = 0; probeTotal = 0; carrionStench = null; carrionStenchExcess = 0;
+        stenchFlinched = false; lookPending = false; probePhase = ProbePhase.NONE; flinchTicks = 0; probeTotal = 0;
+        temptWait = 0; temptReadTicks = 0; temptAsked = false; temptSpoken = false; temptSettled = false;
+        temptStyle = CannibalDrive.TemptStyle.PLAIN;
+        carrionStench = null; carrionStenchExcess = 0;
         closeIn.stop();
         bodyStand = null; blockedStands.clear(); smellAt = null;
         mode = Mode.NONE; body = null; guardDrop = null; prey = null; eater = null; away = null; avoiding = null; glance = 0; witnessTicks = 0; half = null; refuseEnd = null;

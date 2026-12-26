@@ -9,12 +9,12 @@ class StruckStanceTest {
     private Inputs hit(int bold, int control, int friendly, int attached, int uneasy, int fear, double hp,
                        boolean baby, boolean open, boolean owner, boolean frozen) {
         return new Inputs(new Temperament(50, friendly, bold, attached, control), uneasy, fear, hp, 1, 10,
-                owner ? Identity.PET : Identity.WILD_FAMILY, baby, 0, open, owner, true, frozen, 0, 0);
+                owner ? Identity.PET : Identity.WILD_FAMILY, baby, 0, open, owner, true, frozen, 0, 0, 0);
     }
 
     private Inputs ownerHit(int bold, int control, int friendly, int attached, int uneasy, int fear, double tie, double dread) {
         return new Inputs(new Temperament(50, friendly, bold, attached, control), uneasy, fear, .9, 1, 10,
-                Identity.PET, false, 0, true, true, true, false, tie, dread);
+                Identity.PET, false, 0, true, true, true, false, tie, dread, 0);
     }
 
     @Test void ordinaryWildFleesAndDefiantBeggarChangesItsMind() {
@@ -73,5 +73,32 @@ class StruckStanceTest {
         assertNotEquals(PUFF_FIGHT, decide(afraid));
         assertEquals(PUFF_FIGHT, decide(ownerHit(85, 40, 20, 20, 0, 19, 0, 0)));
         assertNotEquals(PUFF_FIGHT, decide(ownerHit(85, 40, 20, 80, 0, 19, .9, 0)));
+    }
+
+    private static StruckStance wild(int bold, int friendly, double hp, int fear, double sway) {
+        return decide(new Inputs(new Temperament(50, friendly, bold, 50, 50), 30, fear, hp, 1, 10,
+                Identity.WILD_FAMILY, false, 0, true, false, true, false, 0, 0, sway));
+    }
+
+    /** The worse the wound the likelier it begs: a meek one soon, a proud one only after it has blustered long, the boldest and meanest never. */
+    @Test void badlyHurtTheWildBegByTheirPride() {
+        assertNotEquals(PLEAD, wild(30, 50, .9, 20, 0));
+        assertEquals(PLEAD, wild(30, 50, .3, 50, 0));
+        assertEquals(PUFF_FIGHT, wild(85, 40, .9, 19, 0));
+        assertNotEquals(PLEAD, wild(85, 40, .4, 40, 0));
+        assertEquals(PLEAD, wild(85, 40, .1, 60, 0));
+        for (double hp = 1; hp > .05; hp -= .1) assertNotEquals(PLEAD, wild(100, 5, hp, 40, 0), "holds out at " + hp);
+        // Near the edge the moment decides.
+        int begs = 0;
+        for (double hp = .7; hp > .3; hp -= .05) if (wild(55, 50, hp, 35, 1) == PLEAD && wild(55, 50, hp, 35, -1) != PLEAD) begs++;
+        assertTrue(begs > 0);
+    }
+
+    @Test void stanceWaitKeepsAnInFlightRamUntilGraceEnds() {
+        assertFalse(stanceExpires(99, 100, false));
+        assertTrue(stanceExpires(100, 100, false));
+        assertFalse(stanceExpires(100, 100, true));
+        assertFalse(stanceExpires(100 + RAM_GRACE_TICKS - 1, 100, true));
+        assertTrue(stanceExpires(100 + RAM_GRACE_TICKS, 100, true));
     }
 }

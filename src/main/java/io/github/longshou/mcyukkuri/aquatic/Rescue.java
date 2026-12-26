@@ -90,7 +90,7 @@ final class Rescue implements Intent {
         boolean aboard = hat != null && AquaticLife.aboard(helper, hat);
         var at = aboard ? hat.blockPosition() : helper.blockPosition();
         var f = faller.blockPosition();
-        return List.of(aboard, at.getX() >> 2, at.getY(), at.getZ() >> 2, f.getX() >> 2, f.getY(), f.getZ() >> 2);
+        return List.of(aboard, AquaticLife.stick(helper), at.getX() >> 2, at.getY(), at.getZ() >> 2, f.getX() >> 2, f.getY(), f.getZ() >> 2);
     }
 
     String incident() { return incident; }

@@ -9,6 +9,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.life.NestDoorway;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
+import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.motor.action.Face;
 import io.github.longshou.mcyukkuri.social.ContestOdds.Level;
@@ -31,13 +32,12 @@ public final class Contest {
     /** A winner's smug beat is seen for this long before it reaches for the prize (the low end of a short face hold), so the prize's own first face cannot paint over it.
      *  The wait does not end while the claim itself still waits for its turn. */
     public static final int GLOAT_TICKS = 30;
-    private static final int SHOVE_ENERGY = 2;
     /** The polite bow and the winner's thanks, then the prize is taken. */
     private static final int POLITE_BOW = 30, POLITE_THANKS = 64, POLITE_END = 96;
     /** The loser's complaint and the winner's claim. */
     private static final int COMPLAIN_LINE = 30, COMPLAIN_END = 86;
-    /** Three shoves at contact, then the decisive push-out that hands over the prize; a steady 1.4 s beat reads as a push, not a jolt. */
-    private static final int SUMO_START = 6, SUMO_FIRST_SHOVE = 48, SUMO_SHOVE_EVERY = 28, SUMO_SHOVES = 3, SUMO_END = 120;
+    /** The declaration, then the shoving match ({@link Tussle}), which ends by itself; a match that cannot come together any more ends here. */
+    private static final int SUMO_START = 6, SUMO_FIRST_SHOVE = 48, SUMO_END = 380;
     /** The opening glare starts on tick one, published by tick two. Let its bridge finish before the warning. */
     private static final int ATTACK_THREAT = 2 + FaceRules.BRIDGE_HOLD;
     /**
@@ -55,7 +55,9 @@ public final class Contest {
      *  rather than talking over a neighbour. */
     private static final int LINE_WAIT = FALTER_HOLD - 2;
     /** One full warning beat before the first charge; a wounded or winded loser breaks off at once. */
-    private static final int ATTACK_EVERY = 30, ATTACK_FIRST = ATTACK_THREAT + ATTACK_EVERY, ATTACK_ROUNDS = 3;
+    private static final int ATTACK_EVERY = 40, ATTACK_FIRST = ATTACK_THREAT + 30, ATTACK_ROUNDS = 3;
+    /** A blow's share of a full shove: it hits, it does not press. */
+    private static final double BLOW = .4;
     private static final ClipMarkers.Clip RAM = ClipMarkers.of(YukkuriAction.LUNGE_RAM.id());
     /** One exchange of blows costs both bodies this much wind, the fight's own drain toward the break-off. */
     private static final int ATTACK_ENERGY = 4;
@@ -90,12 +92,14 @@ public final class Contest {
         default String puffEntry(YukkuriEntity body) { return "anger.contest_puff_size"; }
     }
 
-    private final YukkuriEntity first, second, winner, loser;
+    private final YukkuriEntity first, second;
+    /** Drawn with the odds; a sumo settles them again by who really shoved whom off. */
+    private YukkuriEntity winner, loser;
+    private final Tussle tussle;
     private final Prize prize;
     private final Level level;
     private final double gap, heat;
     private int elapsed, rounds, endAt, chargeAt = -ATTACK_EVERY;
-    private String lastPushedFace = "";
     /** The puff bout (first, second): where each body is still stepping to (its one spacing move, or the faltering loser's half step
      *  back; null once it stands), by when, and the biggest size each can blow; and the least clear air seen between the two. */
     private final Vec3[] stand = new Vec3[2];
@@ -108,6 +112,7 @@ public final class Contest {
     private Contest(YukkuriEntity first, YukkuriEntity second, YukkuriEntity winner, Prize prize, Level level, double gap,
             double heat, int capFirst, int capSecond, int nerve) {
         this.first = first; this.second = second; this.winner = winner; this.loser = winner == first ? second : first;
+        tussle = level == Level.SUMO_DECIDE ? new Tussle(first, second) : null;
         this.prize = prize; this.level = level; this.gap = gap; this.heat = heat;
         puffCap[0] = capFirst; puffCap[1] = capSecond;
         // An approach line can still own the winner's turn. Keep the glare through the challenge, leaving the usual
@@ -150,9 +155,12 @@ public final class Contest {
         };
     }
 
+    /** The shoving match of a contest settled by sumo, else null. */
+    Tussle tussle() { return tussle; }
+
     /** Whether {@code body} steps in this tick to close the distance for contact. */
     boolean approaching(YukkuriEntity body) {
-        if (level == Level.SUMO_DECIDE) return body == winner && rounds < SUMO_SHOVES;
+        if (tussle != null) return tussle.closing(body);
         return level == Level.ATTACK_DECIDE && elapsed < endAt && elapsed - chargeAt >= RAM.ticks("settled");
     }
 
@@ -331,26 +339,11 @@ public final class Contest {
             // The challenged body answers the declaration with its own straining cry.
             beat(loser, null, "sumo_start", standoff(loser), "contest_tussle", FaceRules.Tier.SHORT);
         }
-        if (rounds < SUMO_SHOVES && t == SUMO_FIRST_SHOVE + SUMO_SHOVE_EVERY * rounds) shove(t);
-    }
-
-    private void shove(int t) {
-        if (!first.life().spendEnergy(SHOVE_ENERGY) || !second.life().spendEnergy(SHOVE_ENERGY)) {
-            endAt = Math.min(endAt, t + VERDICT_LAG);
-            GameplayLog.event(winner, "social", "contest exhausted prize={} rounds={}/{}", prize.kind(), rounds, SUMO_SHOVES);
-            return;
-        }
-        rounds++;
-        GroupInteractionGoal.shove(loser, winner, rounds == SUMO_SHOVES ? .11 : .06);
-        Performances.play(winner, "task.contest_shove", Facts.of(""));
-        var pp = loser.life().personality();
-        String face = ContestOdds.sumoPushedFace(pp.boldness(), pp.selfControl(), lastPushedFace, loser.getRandom().nextDouble());
-        lastPushedFace = face;
-        loser.forceReaction(face, "", FaceRules.Tier.SHORT);
-        loser.beat("sumo_pushed_back", "");
-        GameplayLog.event(loser, "social", "sumo pushed_back face={} round={} pusher={}", face, rounds, winner.getUUID());
-        // The decisive last shove ends the bout at once; its win and push-out beats are the ending's.
-        if (rounds == SUMO_SHOVES) endAt = Math.min(endAt, t + VERDICT_LAG);
+        if (t < SUMO_FIRST_SHOVE || !tussle.tick() && t < endAt) return;
+        winner = tussle.winner();
+        loser = tussle.loser();
+        rounds = tussle.rounds();
+        endAt = t;
     }
 
     private int idx(YukkuriEntity body) { return body == first ? 0 : 1; }
@@ -567,7 +560,8 @@ public final class Contest {
 
     private boolean ready() {
         double reach = reach(first, second);
-        return first.onGround() && second.onGround() && first.distanceToSqr(second) <= reach * reach
+        return first.motor().current() == null && second.motor().current() == null
+                && first.onGround() && second.onGround() && first.distanceToSqr(second) <= reach * reach
                 && facing(first, second) && facing(second, first);
     }
 
@@ -613,7 +607,7 @@ public final class Contest {
         boolean hit = loser.hurtInBout(((ServerLevel) first.level()).damageSources().mobAttack(winner), 1);
         if (hit) {
             rounds++;
-            GroupInteractionGoal.shove(loser, winner, .22);
+            GroupInteractionGoal.shove(loser, winner, BodyAbility.shoveSpeed(winner, loser) * BLOW);
         }
         GameplayLog.event(winner, "social", "contest attack round={} hit={} loserHealth={}/{} loserEnergy={} distance={} winnerEnergy={}",
                 rounds, hit, loser.getHealth(), loser.getMaxHealth(), loser.life().energy(),
@@ -639,7 +633,7 @@ public final class Contest {
                 relations.relate(loser.getUUID(), winner.getUUID(), -2);
                 relations.relate(winner.getUUID(), loser.getUUID(), -1);
                 foodQuarrel();
-                claim("smug");
+                claim(winner.gladFace("smug"));
             }
             case SUMO_DECIDE -> {
                 relations.relate(loser.getUUID(), winner.getUUID(), -1);
@@ -655,7 +649,7 @@ public final class Contest {
                 YukkuriSocial.quarrelled(winner, loser);
                 // The loser gave way at the break and the winner held its stare through it (which also clears the swing from the
                 // threat to the smug look); the claim follows the loser's own line.
-                claim("smug", winner.nextSpeech(2));
+                claim(winner.gladFace("smug"), winner.nextSpeech(2));
             }
             default -> {
                 relations.relate(loser.getUUID(), winner.getUUID(), -8);
@@ -674,7 +668,7 @@ public final class Contest {
                 if (loserFace == null) loserFace = ContestOdds.contestLoserFace(lp.boldness(), lp.selfControl(), lp.friendliness());
                 deferredBeat(loser, YukkuriAction.FLEE, "contest_lost", loserFace, "contest_lost", FaceRules.Tier.LONG,
                         FaceRules.Mood.lineStyle(loserFace));
-                claim("smug");
+                claim(winner.gladFace("smug"));
             }
         }
         prize.settle(winner, true, loser.getUUID());
@@ -701,15 +695,14 @@ public final class Contest {
         deferredBeat(winner, YukkuriAction.PROUD, "contest_won", face, prize.winLine(), FaceRules.Tier.LONG, style, notBefore);
     }
 
-    /** The contest push-out end: resource-claim and yield lines matching the prize and the loser's real pushed face. */
+    /** The end of the match, as its loser has caught itself or sat down: the winner's claim, and the loser's own feeling about it. */
     private void sumoEnd() {
         var lp = loser.life().personality();
-        String endFace = ContestOdds.sumoPushedFace(lp.boldness(), lp.selfControl(), lastPushedFace, loser.getRandom().nextDouble());
-        lastPushedFace = endFace;
+        String endFace = ContestOdds.contestLoserFace(lp.boldness(), lp.selfControl(), lp.friendliness());
         String winStyle = winner.life().personality().boldness() >= 50 ? "proud" : "plain";
         // The winner claims first and is off to its prize; the loser's longer hold leaves room for its complaint after that.
-        deferredBeat(winner, YukkuriAction.SUMO_WIN, "sumo_win", "smug", prize.winLine(), FaceRules.Tier.MEDIUM, winStyle);
-        deferredBeat(loser, YukkuriAction.SUMO_PUSH_OUT, "sumo_push_out", endFace, "contest_yield_complain", FaceRules.Tier.LONG,
+        deferredBeat(winner, YukkuriAction.SUMO_WIN, "sumo_win", winner.gladFace("smug"), prize.winLine(), FaceRules.Tier.MEDIUM, winStyle);
+        deferredBeat(loser, null, "sumo_push_out", endFace, "contest_yield_complain", FaceRules.Tier.LONG,
                 FaceRules.Mood.lineStyle(endFace));
         GameplayLog.event(winner, "social", "sumo completed prize={} winner={} loser={} winnerHealth={} loserHealth={} loserFace={}",
                 prize.kind(), winner.getUUID(), loser.getUUID(), winner.getHealth(), loser.getHealth(), endFace);
@@ -752,7 +745,7 @@ public final class Contest {
         String role = body == winner ? "winner" : "loser";
         body.getLookControl().setLookAt(body == first ? second : first, 30, 30);
         body.beat(name, line);
-        boolean shown = body.showWithDeferredLine(action, action.durationTicks(), face, line, tier, 2, style, notBefore,
+        boolean shown = body.showWithDeferredLine(action, action == null ? 0 : action.durationTicks(), face, line, tier, 2, style, notBefore,
                 res -> GameplayLog.event(body, "social", "contest speech prize={} role={} event={} spoken={}",
                         prize.kind(), role, line, res.spoken()));
         finishBeat(body, action, name, face, line, shown);

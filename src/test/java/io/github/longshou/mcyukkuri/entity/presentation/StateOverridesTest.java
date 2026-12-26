@@ -142,7 +142,11 @@ class StateOverridesTest {
     @Test void theChainHeadsAreTheOldOnes() {
         var order = StateOverrides.order();
         assertEquals(List.of("stiff", "seizure"), order.subList(0, 2), "the cold and the broken mind still come before every hold");
-        assertEquals(51, order.size());
+        assertEquals(53, order.size());
+        assertEquals("sleep", StateOverrides.face("sleep"));
+        assertEquals("teary_sleep", StateOverrides.face("sleep.teary"));
+        assertTrue(StateOverrides.bypass("sleep"));
+        assertTrue(StateOverrides.bypass("sleep.teary"));
         var full = order.indexOf("mouth.full");
         var fullWorried = order.indexOf("mouth.full_worried");
         for (var above : List.of("pain", "spicy", "chilled", "water.flight", "water.other")) assertTrue(order.indexOf(above) < full, above + " outranks the full mouth");

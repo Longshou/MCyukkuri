@@ -6,6 +6,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.headwear.HullBounds;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.motor.action.Await;
+import io.github.longshou.mcyukkuri.motor.action.HeadLeap;
 import io.github.longshou.mcyukkuri.motor.surface.SeatTarget;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -82,10 +83,23 @@ final class BrimHuddle {
         return captain == null ? 0 : hat.riders().yaw(captain.getUUID());
     }
 
-    /** A young on its parent's head that a huddle seat is open to: no cabin place for it, nobody huddling yet, and the leap is its own. */
+    /** A young on its parent's head that a huddle seat is open to: no cabin place for it, nobody else huddling or leaping to it. */
     static boolean wanted(YukkuriEntity young, PlacedHatEntity hat) {
-        return AquaticLife.jumper(young) && huddler(hat) == null && hat.places(young, SeatTarget.Kind.CABIN, 1).isEmpty()
+        return AquaticLife.jumper(young) && !seatTakenByOther(hat, young) && hat.places(young, SeatTarget.Kind.CABIN, 1).isEmpty()
                 && seat(young, hat) != null;
+    }
+
+    /** Whether another young is already huddling on {@code hat} or mid-leap from the captain's head toward it. */
+    private static boolean seatTakenByOther(PlacedHatEntity hat, YukkuriEntity self) {
+        var existing = huddler(hat);
+        if (existing != null && existing != self) return true;
+        var captain = hat.placeCarrier();
+        if (captain == null) return false;
+        for (var rider : captain.getPassengers()) {
+            if (rider != self && rider instanceof YukkuriEntity y
+                    && y.motor().current() instanceof HeadLeap leap && leap.forHost(hat)) return true;
+        }
+        return false;
     }
 
     /** Whether this young on the brim is sitting where its huddle seat is. */

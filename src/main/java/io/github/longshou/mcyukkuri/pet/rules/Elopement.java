@@ -189,7 +189,7 @@ final class Elopement {
                     visit.pet.getUUID(), body.position(), visit.edge, body.family().pentUp(), body.life().personality().boldness(),
                     visit.pet.life().nutrition(), visit.pet.life().hygiene());
     }
-    boolean continues() { return visit.reason == null && visit.phase != Phase.COURT && body.duty().holds(Duty.Kind.RULES); }
+    boolean continues() { return visit.reason == null && visit.phase != Phase.COURT && !(body == visit.wild && visit.wildDone) && body.duty().holds(Duty.Kind.RULES); }
     void tick() { if (continues()) visit.tick(body); }
     void stop() {
         running = false;
@@ -197,6 +197,12 @@ final class Elopement {
         if (visit.reason == null && visit.phase == Phase.COURT) {
             body.duty().release(Duty.Kind.RULES, Duty.End.DONE, "court");
             SurfaceApproach.stopWalking(body);
+            return;
+        }
+        if (body == visit.wild && visit.wildDone && visit.reason == null) {
+            body.duty().release(Duty.Kind.RULES, Duty.End.DONE, "wild_returned");
+            SurfaceApproach.stopWalking(body);
+            visit = null;
             return;
         }
         if (visit.reason == null) visit.end("interrupted");
@@ -265,6 +271,7 @@ final class Elopement {
         Phase phase = Phase.EDGE;
         long since;
         long crossedAt = -1;
+        boolean wildDone;
         String reason;
         /** When and why the visit ended: each body reads these on its own side (see {@link Elopement#settle}). */
         long endedAt, delay;
@@ -343,6 +350,7 @@ final class Elopement {
                     since = now; phase = Phase.CALL;
                 }
                 case CALL -> {
+                    if (!wild.hasLineOfSight(pet) || !free(pet)) { end("partner_unavailable"); return; }
                     wild.getLookControl().setLookAt(pet, 30, 30);
                     if (now - since == YukkuriAction.BANK_BECKON.durationTicks())
                         PetScenes.act(wild, YukkuriAction.PUFF, "happy", "", YukkuriAction.PUFF.durationTicks(), pet);
@@ -381,8 +389,12 @@ final class Elopement {
                 case COURT -> {}
                 case RETURN -> {
                     if (actor == wild) {
-                        if (wildStand != null && SurfaceApproach.walkResult(wild, wildStand, null, .9) == SurfaceApproach.Result.BLOCKED)
-                            wildStand = null;
+                        if (!pet.isAlive() || !free(pet)) { end("partner_unavailable"); return; }
+                        if (wildStand != null) {
+                            var step = SurfaceApproach.walkResult(wild, wildStand, null, .9);
+                            if (step == SurfaceApproach.Result.BLOCKED || step == SurfaceApproach.Result.ARRIVED) wildStand = null;
+                        }
+                        if (wildStand == null) wildDone = true;
                         return;
                     }
                     if (!SurfaceApproach.at(pet, petStand)) { move(pet, petStand, null); return; }

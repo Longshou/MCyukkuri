@@ -50,4 +50,11 @@ final class ConvoyChoice {
 
     /** How far (blocks) from her hat it keeps: 3 to 6, the bolder the further. */
     static double leash(int boldness) { return LEASH_MIN + LEASH_SPAN * Temperament.ramp(boldness, 20, 80); }
+
+    /** Launching from the bank forbids dusk/fatigue; staying afloat beside a parent keeps a calm dry dusk moored together. */
+    static boolean canStayAfloat(boolean hatBoat, boolean usableHat, boolean rain, boolean dusk, boolean alreadyAfloat,
+            double energy, double nutrition, double minEnergy, double minNutrition) {
+        return hatBoat && usableHat && !rain && nutrition >= minNutrition
+                && (alreadyAfloat ? dusk || energy >= minEnergy : !dusk && energy >= minEnergy);
+    }
 }

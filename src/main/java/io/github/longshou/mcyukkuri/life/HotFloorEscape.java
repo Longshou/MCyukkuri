@@ -3,9 +3,12 @@ package io.github.longshou.mcyukkuri.life;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.Motor;
+import io.github.longshou.mcyukkuri.motor.action.Pin;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.phys.Vec3;
 
 /** Real hot-floor damage starts a short, collision-respecting escape, never teleportation. */
@@ -19,6 +22,7 @@ public final class HotFloorEscape {
     public boolean active() { return entity.level().getGameTime() < escapeUntil && entity.isAlive() && !entity.isPassenger(); }
 
     public void burned() {
+        if (entity.coldStiff() || entity.inert() || entity.isPassenger() || Pin.predatorHeld(entity) != null) return;
         long now = entity.level().getGameTime();
         escapeUntil = now + 160;
         floorY = entity.getY();
@@ -33,8 +37,10 @@ public final class HotFloorEscape {
     private boolean hot(Vec3 at) {
         var feet = entity.getBoundingBox().move(at.subtract(entity.position())).deflate(.02);
         for (var pos : BlockPos.betweenClosed(BlockPos.containing(feet.minX, at.y-.1, feet.minZ),
-                BlockPos.containing(feet.maxX, at.y-.1, feet.maxZ)))
-            if (entity.level().getBlockState(pos).is(Blocks.MAGMA_BLOCK)) return true;
+                BlockPos.containing(feet.maxX, at.y-.1, feet.maxZ))) {
+            var state = entity.level().getBlockState(pos);
+            if (state.is(Blocks.MAGMA_BLOCK) || state.is(BlockTags.CAMPFIRES) && state.getValue(CampfireBlock.LIT)) return true;
+        }
         return false;
     }
 
@@ -42,8 +48,8 @@ public final class HotFloorEscape {
         Vec3 best = null;
         double distance = Double.MAX_VALUE;
         var origin = BlockPos.containing(entity.getX(), floorY, entity.getZ());
-        for (var pos : BlockPos.betweenClosed(origin.offset(-8, 0, -8), origin.offset(8, 0, 8))) {
-            var at = new Vec3(pos.getX()+.5, floorY, pos.getZ()+.5);
+        for (var pos : BlockPos.betweenClosed(origin.offset(-8, -1, -8), origin.offset(8, 1, 8))) {
+            var at = new Vec3(pos.getX()+.5, pos.getY(), pos.getZ()+.5);
             double d = entity.position().distanceToSqr(at);
             if (d >= distance || hot(at) || !clearGroundRoute(at)) continue;
             best = at; distance = d;
@@ -53,6 +59,11 @@ public final class HotFloorEscape {
 
     private boolean clearGroundRoute(Vec3 at) {
         var start = new Vec3(entity.getX(), floorY, entity.getZ());
+        if (Math.abs(at.y - floorY) > 1.05) return false;
+        if (!SurfaceApproach.supported(entity, at)) return false;
+        if (Math.abs(at.y - floorY) > .05) {
+            return entity.level().noCollision(entity, entity.getBoundingBox().move(at.subtract(entity.position())));
+        }
         int steps = Math.max(1, (int)Math.ceil(start.distanceTo(at)*4));
         for (int i=0; i<=steps; i++) if (!SurfaceApproach.supported(entity, start.lerp(at, (double)i/steps))) return false;
         return true;

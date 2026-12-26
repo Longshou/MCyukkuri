@@ -14,6 +14,7 @@ import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriView;
+import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.family.ParentCarry.Hold;
 import io.github.longshou.mcyukkuri.headwear.Headwear;
@@ -137,10 +138,14 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
 
     private static String expression(YukkuriView entity) {
         String face = ParentCarryPresentation.expression(entity, entity.getExpressionId());
-        if (FaceLibrary.openMouth(face)
-                && (!entity.getMouthItem().isEmpty() || !entity.getMouthBodyFood().isEmpty()
-                    || !entity.getCarriedItem().isEmpty() || ParentCarry.mouthCarrying(entity)
-                    || HeldItemPresentation.hasMouthKit(entity))) face = "teary_frown";
+        if (FaceLibrary.openMouth(face) && !ParentCarryPresentation.openingMouth(entity)
+                && !StateOverrides.face("death").equals(face)) {
+            if (HeldItemPresentation.stashedFull(entity)) face = StateOverrides.face("mouth.full_worried");
+            else if (!entity.getMouthItem().isEmpty() || !entity.getMouthBodyFood().isEmpty()
+                    || !entity.getCarriedItem().isEmpty() && !HeldItemPresentation.braidCarried(entity)
+                    || ParentCarry.mouthCarrying(entity) || HeldItemPresentation.hasMouthKit(entity))
+                face = "teary_frown";
+        }
         return FaceLibrary.expression(entity, face);
     }
 
@@ -506,7 +511,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             if(tool.equals("VIBRATE"))model.renderSurfaceProp("care_vibrator",1,1,pose,buffers,packedLight,OverlayTexture.NO_OVERLAY);
             if(contact.equals("ASSIST"))LiveBirthRenderer.renderDose(entity,pose,buffers,packedLight);
             if(contact.equals("HOOK")||contact.equals("WRAPPED"))OperationAttachments.render(entity,toolContact,start,pose,buffers,packedLight,partialTick);
-            if(delivery!=null)delivery.render(pose,buffers,packedLight,start,partialTick);
+            if(delivery!=null)delivery.render(model.bellySurface(),pose,buffers,packedLight,start,partialTick);
             if(fixed&&!preview)RestraintStraps.render(entity,partialTick,origin,pose.last().pose(),buffers,packedLight);
             // Translucent bevelled ice shell (R5 cold-stiff): drawn last in body space over opaque body, hair, headwear and wear.
             if(entity.visibleStiff())IceShellRenderer.render(model.takeIceShell(),pose,buffers,packedLight,OverlayTexture.NO_OVERLAY);

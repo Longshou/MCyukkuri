@@ -47,4 +47,46 @@ class KinReunionTest {
         assertTrue(KinReunion.greetsReturn(false, false, true, true), "subadult unchanged");
         assertFalse(KinReunion.greetsReturn(true, true, false, false), "grieving adult unchanged");
     }
+
+    @Test void childLostGraceLastsTwoToFiveSecondsByCharacter() {
+        int clingy = KinReunion.childLostGrace(100, 0, 0);
+        int calm = KinReunion.childLostGrace(0, 100, 100);
+        assertEquals(40, clingy);
+        assertEquals(100, calm);
+        assertTrue(clingy < KinReunion.childLostGrace(50, 50, 50));
+        assertTrue(KinReunion.childLostGrace(50, 50, 50) < calm);
+    }
+
+    @Test void reunionReliefGrowsWithTimeDistanceDangerAndAttachment() {
+        float brief = KinReunion.reunionRelief(20, 3, false, 60);
+        float shortStray = KinReunion.reunionRelief(200, 8, false, 60);
+        float longSearch = KinReunion.reunionRelief(900, 20, false, 60);
+        float dangerous = KinReunion.reunionRelief(300, 12, true, 60);
+        float detachedLong = KinReunion.reunionRelief(900, 20, false, 10);
+        float clingyLong = KinReunion.reunionRelief(900, 20, false, 95);
+
+        assertFalse(KinReunion.tearyReunion(brief), "a one-second separation is a glad look, not tears");
+        assertFalse(KinReunion.tearyReunion(shortStray), "a brief stray is a glad look, not tears");
+        assertFalse(KinReunion.tearyReunion(KinReunion.reunionRelief(440, 17, false, 92)),
+                "a 22-second parting stays dry even for a clingy parent");
+        assertFalse(KinReunion.tearyReunion(KinReunion.reunionRelief(100, 6, true, 92)),
+                "a 5-second rain parting stays dry until exposure lengthens");
+        assertTrue(KinReunion.tearyReunion(longSearch), "a long search ends in tears");
+        assertTrue(KinReunion.tearyReunion(dangerous), "danger deepens a medium search into tears");
+        assertTrue(brief < shortStray && shortStray < longSearch);
+        assertTrue(detachedLong < clingyLong);
+        assertTrue(KinReunion.reunionRelief(300, 6, false, 60) < KinReunion.reunionRelief(300, 24, false, 60));
+        assertTrue(KinReunion.reunionRelief(300, 6, false, 60) < KinReunion.reunionRelief(300, 6, true, 60));
+    }
+
+    @Test void lostChildProgressesThroughPlayNoticeCryOrBraveHome() {
+        int grace = 60;
+        assertEquals(KinReunion.ChildLostStage.PLAY, KinReunion.childLostStage(0, grace, 50, 50, 50, false));
+        assertEquals(KinReunion.ChildLostStage.PLAY, KinReunion.childLostStage(20, grace, 50, 50, 50, false));
+        assertEquals(KinReunion.ChildLostStage.NOTICE, KinReunion.childLostStage(30, grace, 50, 50, 50, false));
+        assertEquals(KinReunion.ChildLostStage.CRY, KinReunion.childLostStage(60, grace, 80, 20, 20, false));
+        assertEquals(KinReunion.ChildLostStage.BRAVE_HOME, KinReunion.childLostStage(60, grace, 20, 80, 75, false));
+        // Babies always cry rather than setting out alone even when bold.
+        assertEquals(KinReunion.ChildLostStage.CRY, KinReunion.childLostStage(60, grace, 0, 100, 100, true));
+    }
 }

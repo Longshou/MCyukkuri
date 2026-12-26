@@ -759,26 +759,26 @@ final class LifeMeal {
                 // Still cowed after its owner's discipline (F 6.1): plain food is eaten with tears and only a small sigh after, never the
                 // melt; a sweet or the fine grain lifts its recovery ladder one rung and shows that small contentment, still with its afterglow.
                 var feeling = eater.mind().feeling();
+                // A real sweet after a tease-miss soothes even before an owner scold (unscolded() stays gated for other pet aftermaths).
+                boolean teaseSweet = sweet && feeling.teaseMiss() && feeling.disciplined()
+                        && feeling.stage() != EmotionCourse.Stage.FADING && pleasant && !unhappy;
                 boolean chastened = feeling.chastened() && pleasant && !unhappy;
                 String chastenedFace = null;
-                if (chastened) {
+                if (teaseSweet) {
+                    chastenedFace = feeling.soothed(EmotionCourse.Kindness.TREAT);
+                    if (chastenedFace == null) chastenedFace = "teary_smile";
+                    feeling.clearTeaseMiss();
+                    finishFace = "closed_smile";
+                    GameplayLog.event(eater, "meal", "eat tearful=true ceiling_raised=true smile_after_swallow=true face={} item={} course={}",
+                            chastenedFace, swallowed.getItem(), feeling.describe());
+                } else if (chastened) {
                     boolean fine = uplifting(swallowed);
-                    boolean teaseSweet = sweet && feeling.teaseMiss();
-                    if (teaseSweet) {
-                        chastenedFace = feeling.soothed(EmotionCourse.Kindness.TREAT);
-                        if (chastenedFace == null) chastenedFace = "teary_smile";
-                        feeling.clearTeaseMiss();
-                        finishFace = "closed_smile";
-                        GameplayLog.event(eater, "meal", "eat tearful=true ceiling_raised=true smile_after_swallow=true face={} item={} course={}",
-                                chastenedFace, swallowed.getItem(), feeling.describe());
-                    } else {
-                        chastenedFace = fine ? feeling.soothed(EmotionCourse.Kindness.TREAT) : "side_teary";
-                        finishFace = fine ? chastenedFace : "pursed";
-                        GameplayLog.event(eater, "meal", "eat tearful={} ceiling_raised={} face={} item={} course={}", !fine, fine, chastenedFace,
-                                swallowed.getItem(), feeling.describe());
-                    }
+                    chastenedFace = fine ? feeling.soothed(EmotionCourse.Kindness.TREAT) : "side_teary";
+                    finishFace = fine ? chastenedFace : "pursed";
+                    GameplayLog.event(eater, "meal", "eat tearful={} ceiling_raised={} face={} item={} course={}", !fine, fine, chastenedFace,
+                            swallowed.getItem(), feeling.describe());
                 }
-                sated(nutritionBefore, pleasant, unhappy || chastened, guarded, defiant);
+                sated(nutritionBefore, pleasant, unhappy || chastened || teaseSweet, guarded, defiant);
                 // A raider that ate stolen food gloats over it: no melting contentment, its own smug swagger instead.
                 if (banditMeal && !unhappy) { content = false; meltFace = null; meltTail = null; finishFace = "smug"; gloating = true; }
                 if(spicy)o.entity().body().poisoned(Toxins.SPICY_DOSE);
@@ -839,7 +839,9 @@ final class LifeMeal {
                     // The jeer is heard by the pile's keepers when it really plays (a deferred line plays later), who answer by their own stats.
                     if (line.equals("food_delight_bandit")) {
                         var den = o.raidDen();
-                        eater.speakCueThen(line, null, () -> PileTheft.gloated(eater, den));
+                        if (eater.subspecies().congenital() == io.github.longshou.mcyukkuri.subspecies.SubspeciesLife.Congenital.NORMAL)
+                            eater.speakCueThen(line, null, () -> PileTheft.gloated(eater, den));
+                        else eater.speakCue(line, null);
                     } else eater.speakCue(line, line.equals("fed") ? "plain" : null);
                 }
                 // Stolen food is gloated over at the meal's finish (bandit smug), never shown with the sweet hearts of a glad feeding; hearts only over a glad smile that really shows.

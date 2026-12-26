@@ -20,6 +20,7 @@ import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.family.FamilyData;
+import io.github.longshou.mcyukkuri.life.Participation;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
@@ -288,10 +289,9 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
     }
 
     private boolean available() {
-        return entity.isAlive() && entity.habitat().wildLiver() && !entity.inert() && !entity.body().dying() && !entity.isPassenger()
-                && !entity.isPanicking() && !entity.isInWaterOrBubble() && !entity.isOnFire() && !entity.life().isSleeping()
-                && !entity.life().hasUrgentNeed() && entity.life().mealTicks() == 0 && !entity.isCommandPlaying()
-                && !entity.operations().active() && !entity.family().prioritizesBirth() && !entity.settlement().underway()
+        return Participation.physicallyPresent(entity) && entity.habitat().wildLiver()
+                && !entity.life().hasUrgentNeed() && entity.life().mealTicks() == 0
+                && !entity.family().prioritizesBirth() && !entity.settlement().underway()
                 && !WildEvents.reserved(entity);
     }
 
@@ -399,7 +399,7 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
     private boolean owesLeaving() {
         if (exile == null || exile.stage != Stage.TOLD || entity.body().mold() == 0 || stuck() || !exile.home.sameAs(currentHome())) return false;
         var by = driver();
-        return by != null && canLeave(exile.home, by);
+        return by != null && resident(by, exile.home) && canLeave(exile.home, by);
     }
 
     /** The sick housemate this resident has to answer next: one it sees for the first time, or one it already knows of. */
@@ -618,7 +618,8 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
         if (task == null || !available()) return false;
         return switch (task) {
             case WITNESS -> entity.body().mold() == 0 && resident(entity, home);
-            case LEAVE -> entity.body().mold() > 0 && exile != null && (exile.stage != Stage.TOLD || home.sameAs(currentHome()));
+            case LEAVE -> entity.body().mold() > 0 && exile != null
+                    && (exile.stage != Stage.TOLD || home.sameAs(currentHome()) && peer != null && peer.isAlive() && resident(peer, home));
             case APPEAL -> exile != null && entity.body().mold() > 0;
             case VISIT -> exile != null && entity.body().mold() == 0;
         };
@@ -908,8 +909,10 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
             // Only one that begged on the spot comes back to ask again.
             exile.stage = departure.answer() == Answer.CURSE || !departure.pleads() ? Stage.WITHDREW : Stage.AWAY;
             exile.driver = null;
-            for (var parent : partedParents(home))
-                Departure.parted(parent, entity, SeveranceVerdict.decide(verdictInputs(parent, entity, home)), "child_exiled");
+            for (var parent : partedParents(home)) {
+                var verdict = SeveranceVerdict.decide(verdictInputs(parent, entity, home));
+                if (verdict != Verdict.KEEP) Departure.parted(parent, entity, verdict, "child_exiled");
+            }
             entity.habitat().release();
             entity.life().releaseHome();
             entity.settlement().exile();

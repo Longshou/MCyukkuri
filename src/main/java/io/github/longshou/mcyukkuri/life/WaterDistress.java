@@ -151,7 +151,7 @@ public final class WaterDistress {
         if(phase==Phase.IMPACT&&elapsed>0)phaseTicks=Math.min(elapsed,Math.max(0,impactLength()-1));
         if(phase!=Phase.IMPACT){impactClip=YukkuriAction.WATER_PLUNGE;impactLogged=false;}
         enteredTick=entity.level().getGameTime();
-        if(!entity.inert()){entity.life().wakeInHat();if(!entity.predatorFlying())entity.getNavigation().stop();}
+        if(!entity.inert()){entity.life().wakeForDanger("water");if(!entity.predatorFlying())entity.getNavigation().stop();}
     }
     /** Entity-owned server clock, including disabled AI. YukkuriLife alone applies immersion damage. */
     public void tick(){
@@ -171,7 +171,7 @@ public final class WaterDistress {
             if(phase==Phase.IMPACT&&phaseTicks>=impactLength())set(Phase.STRUGGLE);
             if(phase!=Phase.IMPACT&&worn())set(Phase.EXHAUSTED);
             if(!entity.inert()&&!entity.isCommandPlaying()&&!entity.operations().active()
-                    &&callWait==0&&phase!=Phase.IMPACT&&(!wading||phase==Phase.EXHAUSTED)){entity.speak("water_help");callWait=phase==Phase.EXHAUSTED?90:55;}
+                    &&callWait==0&&phase!=Phase.IMPACT&&(!entity.profile().aquatic()&&!wading||phase==Phase.EXHAUSTED)){entity.speak("water_help");callWait=phase==Phase.EXHAUSTED?90:55;}
             return;
         }
         if(wading&&immersionTicks>0)wading=false;

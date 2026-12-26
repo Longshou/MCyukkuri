@@ -23,6 +23,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.life.EcologyMovement;
+import io.github.longshou.mcyukkuri.life.Participation;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import java.util.Comparator;
@@ -170,10 +171,18 @@ public final class SelfOffering extends DriveGoal {
     /** The dying body gives itself (its split is bound); otherwise the free adult's own state decides whether the gift can come up. */
     @Override protected boolean eligible() { return bound() || ready(); }
     private boolean ready() {
-        return YukkuriConfig.SELF_OFFERING.get() && entity.isAlive() && !entity.inert() && !entity.isPanicking() && !entity.isCommandPlaying() && free() && entity.family().adult()
-                && !entity.profile().dangerToYukkuri() && !entity.profile().houseBody() && !entity.life().isSleeping() && !entity.body().dying()
-                && !entity.isPassenger()
-                && !entity.operations().active() && !entity.playLife().active() && !entity.isInWaterOrBubble() && !entity.mind().nonYukkuri();
+        return YukkuriConfig.SELF_OFFERING.get() && Participation.can(entity, Participation.Kind.DUTY, true)
+                && free() && entity.family().adult()
+                && !entity.profile().dangerToYukkuri() && !entity.profile().houseBody()
+                && !entity.isVehicle() && !entity.isLeashed() && !entity.family().pregnant()
+                && !entity.family().birthDuty() && !entity.grieving() && entity.life().mealTicks() == 0
+                && !entity.playLife().active();
+    }
+    /** Shared check for whether the recipient can witness and accept the offering right now. */
+    private boolean recipientHolds(YukkuriEntity y) {
+        return y != null && y != entity && y.level() == entity.level()
+                && !y.profile().dangerToYukkuri()
+                && Participation.allowsPartner(Participation.snapshot(y), Participation.Kind.DUTY, true, false);
     }
     private boolean mine(YukkuriEntity other) {
         return Bonds.parentOf(entity, other);
@@ -222,8 +231,8 @@ public final class SelfOffering extends DriveGoal {
     }
     /** The one to give oneself to: a starving child first, then the partner. */
     private boolean fits(YukkuriEntity y, boolean ignoreHunger) {
-        return y != entity && y.isAlive() && entity.getBoundingBox().inflate(12, 4, 12).intersects(y.getBoundingBox())
-                && !y.body().dying() && !y.profile().dangerToYukkuri() && !y.life().isSleeping() && y.hasLineOfSight(entity)
+        return recipientHolds(y) && entity.getBoundingBox().inflate(12, 4, 12).intersects(y.getBoundingBox())
+                && y.hasLineOfSight(entity)
                 && !alreadyRescued(y) && (ignoreHunger || desperate(y) && !remedyAvailable(y))
                 && (mine(y) || y.getUUID().equals(entity.family().partner()));
     }
@@ -371,7 +380,7 @@ public final class SelfOffering extends DriveGoal {
     @Override public boolean stillValid() {
         if (meeting == null) return true;
         if (meeting.bound()) return entity.body().dying();
-        return elapsed <= 900 && child != null && child.isAlive() && !child.body().dying();
+        return elapsed <= 900 && recipientHolds(child);
     }
     @Override public ExecutorGate.Step advance() {
         if (declined) { declined = false; return ExecutorGate.Step.FAILED; }
@@ -390,7 +399,8 @@ public final class SelfOffering extends DriveGoal {
         entity.getLookControl().setLookAt(child, 30, 30);
         var before = m.stage();
         // The meeting is made when both stand at the site; once held, it lasts while the two are near and in sight.
-        boolean met = before == OfferingMeeting.Stage.CALL ? standing() : entity.distanceToSqr(child) <= 6 && entity.hasLineOfSight(child);
+        boolean met = before == OfferingMeeting.Stage.CALL ? standing()
+                : recipientHolds(child) && entity.distanceToSqr(child) <= 6 && entity.hasLineOfSight(child);
         if (before == OfferingMeeting.Stage.CALL && !met) walk();
         boolean late = walkBlocked || level().getGameTime() >= meetBy;
         boolean rescued = alreadyRescued(child);
@@ -438,7 +448,8 @@ public final class SelfOffering extends DriveGoal {
     /** Both bodies stand at their own side of the site (to within a step, whichever way each faces) and see each other. */
     private boolean standing() {
         var site = rendezvous.site();
-        return entity.position().subtract(site.a()).horizontalDistance() <= MEET_REACH
+        return recipientHolds(child)
+                && entity.position().subtract(site.a()).horizontalDistance() <= MEET_REACH
                 && child.position().subtract(site.b()).horizontalDistance() <= MEET_REACH
                 && entity.hasLineOfSight(child) && child.hasLineOfSight(entity);
     }
@@ -504,13 +515,16 @@ public final class SelfOffering extends DriveGoal {
     }
     /** A dying individual (core hurt for another reason) with a starving child close by gives that child its body too. */
     public boolean dedicate() {
+        // A mortal wound comes in fright: neither its own panic nor the young's keeps the dying parent from giving itself.
+        var s = Participation.snapshot(entity);
         if (!YukkuriConfig.SELF_OFFERING.get() || !free() || !entity.family().adult()
                 || entity.profile().dangerToYukkuri() || entity.profile().houseBody()
-                || entity.isInWaterOrBubble() || entity.isOnFire() || entity.isPassenger()
-                || entity.mind().nonYukkuri()) return false;
-        var near = level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(10, 3, 10), y -> y != entity && y.isAlive() && !y.body().dying()
-                && !y.profile().dangerToYukkuri() && mine(y) && y.life().nutrition() < 10 && y.hasLineOfSight(entity)
-                && !alreadyRescued(y));
+                || !s.awake() || s.inert() || s.passenger() || s.inWater() || s.onFire() || s.operating() || s.sedated() || s.nonYukkuri()
+                || s.laboring() || entity.isVehicle() || entity.family().birthDuty()) return false;
+        var near = level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(10, 3, 10),
+                y -> y != entity && y.isAlive() && !y.body().dying() && !y.isPassenger() && !y.profile().dangerToYukkuri()
+                        && mine(y) && y.life().nutrition() < 10 && y.hasLineOfSight(entity)
+                        && !alreadyRescued(y));
         var target = near.stream().min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
         if (target == null || remedyAvailable(target)) return false;
         int chance = offerChance(target), roll = entity.getRandom().nextInt(100);

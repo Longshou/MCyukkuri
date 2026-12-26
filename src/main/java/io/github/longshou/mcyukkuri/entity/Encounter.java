@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.entity;
 
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
+import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.life.NestDoorway;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriLife;
@@ -10,6 +11,7 @@ import io.github.longshou.mcyukkuri.motor.BodyContact;
 import io.github.longshou.mcyukkuri.motor.Motor;
 import io.github.longshou.mcyukkuri.motor.Passage;
 import io.github.longshou.mcyukkuri.motor.geom.YieldRule;
+import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.social.WakeMath;
@@ -147,9 +149,21 @@ public final class Encounter {
 
     public static boolean standFree(YukkuriEntity body, Vec3 stand) { return body.onGround() && standFree(body, body.position(), stand); }
 
-    /** A free stand to give {@code other} its way at that keeps off any person standing by, as a walk does. */
+    /** A free stand to give {@code other} its way at that keeps off any person standing by and avoids stepping into a placed hat. */
     private static boolean free(YukkuriEntity body, Vec3 from, Vec3 stand, Entity other) {
-        return standFree(body, from, stand) && !YukkuriGroundNavigation.crowds(body, stand, other);
+        return standFree(body, from, stand) && !YukkuriGroundNavigation.crowds(body, stand, other) && !intoPlacedHat(body, from, stand);
+    }
+
+    /** True when stepping from {@code from} to {@code stand} moves {@code body} deeper into a placed hat's walking footprint. */
+    private static boolean intoPlacedHat(YukkuriEntity body, Vec3 from, Vec3 stand) {
+        double foot = Occupancy.foot(body.getBbWidth());
+        var area = body.getBoundingBox().move(stand.subtract(body.position())).inflate(foot + .2);
+        for (var hat : body.level().getEntitiesOfClass(PlacedHatEntity.class, area, h -> h.isAlive() && h.blocksWalking(stand.y))) {
+            var box = YukkuriGroundNavigation.footprint(hat).box();
+            double to = box.gap(stand.x, stand.z);
+            if (to < foot && to < box.gap(from.x, from.z)) return true;
+        }
+        return false;
     }
 
     /** Another living body (not a rider, the mount or one on its way aside for it) stands where {@code body} would stand at {@code stand}. */
@@ -166,6 +180,26 @@ public final class Encounter {
         for (var other : body.level().getEntitiesOfClass(LivingEntity.class, box(body, stand), other -> other != body && other.isAlive()
                 && !other.isSpectator() && !body.hasPassenger(other) && body.getVehicle() != other)) ids.add(other.getId());
         return ids;
+    }
+
+    /** True when {@code actor} is carrying out a task and {@code other} is its own dependent young. */
+    public static boolean parentOnErrand(YukkuriEntity actor, YukkuriEntity other) {
+        return actor != other && !other.family().adult() && actor.family().caresFor(other)
+                && (actor.family().active() || actor.motor().current() != null || actor.family().laboring());
+    }
+
+    /** True when {@code other} can yield its stand to {@code actor} (either already stepping aside or its own young making way). */
+    public static boolean givesWayTo(YukkuriEntity actor, YukkuriEntity other) {
+        return other.motor().stepsAside() || parentOnErrand(actor, other) && other.onGround() && canYield(other)
+                && !other.life().isSleeping() && !other.isCommandPlaying() && !other.pairedContact();
+    }
+
+    /** True when a body that does not give way to {@code body} already occupies {@code stand}. */
+    public static boolean blockingStand(YukkuriEntity body, Vec3 stand) {
+        if (stand == null) return false;
+        return !body.level().getEntitiesOfClass(LivingEntity.class, box(body, stand), other -> other != body && other.isAlive()
+                && !other.isSpectator() && !body.hasPassenger(other) && body.getVehicle() != other
+                && !(other instanceof YukkuriEntity peer && givesWayTo(body, peer))).isEmpty();
     }
 
     /** Entity ids of other living bodies overlapping {@code body}, riding {@code host} or standing beside it (for {@code WorldSignature}). */
@@ -312,7 +346,7 @@ public final class Encounter {
         if (an.shunned == b || bn.shunned == a) return false;
         if (bn.encounter != null) {
             // b is passing someone: when it is the keeper nobody stops it, so this body gives way to it; when it is the yielder this body waits for it to settle.
-            if (bn.encounter.keeper != b) { an.waitFor(b); return true; }
+            if (bn.encounter.keeper != b) { if (parentOnErrand(a, b)) return false; an.waitFor(b); return true; }
             if (!canYield(a)) return false;
             var found = search(a, u.reverse(), b);
             new Encounter(bn, b, an, a, u.reverse(), found, "busy_keeper", true).open(cost(found), 0, gap);
@@ -324,7 +358,7 @@ public final class Encounter {
         if (food != null && food.getItem().getCount() == 1 && Senses.sees(a, b) && Senses.sees(b, a)
                 && food == b.life().foodAhead(hb)
                 && food.position().subtract(a.position()).multiply(1, 0, 1).dot(food.position().subtract(b.position())) < 0) return false;
-        boolean ay = canYield(a), by = canYield(b);
+        boolean ay = canYield(a) && !parentOnErrand(a, b), by = canYield(b) && !parentOnErrand(b, a);
         if (!ay && !by) return false;
         Found fa = ay ? search(a, u.reverse(), b) : null;
         Found fb = by ? search(b, u, a) : null;
@@ -351,7 +385,7 @@ public final class Encounter {
      * wait (the other is stepping aside or in an encounter or at a nest doorway, the walk is about the other, or neither can give way).
      */
     static boolean settle(YukkuriGroundNavigation an, YukkuriEntity a, YukkuriEntity b) {
-        if (a == b || !b.isAlive() || an.encounter != null || !mobile(a) || a.careApproach().cooperatingWith(b)
+        if (a == b || !b.isAlive() || an.encounter != null || !mobile(a) || a.careApproach().cooperatingWith(b) || parentOnErrand(a, b)
                 || NestDoorway.at(b, b.position()) != null || NestDoorway.doorstep(b) != null
                 || !(b.directNavigation() instanceof YukkuriGroundNavigation bn) || bn.encounter != null
                 || a.groupInteraction().meeting(b) || opponents(a, b) || a.family().comingTogether(b) || an.walksTo(b) || bn.walksTo(a) || bn.makingRoomFor(a)
@@ -413,7 +447,8 @@ public final class Encounter {
             // Stepping aside is a small thing: a timid yielder looks uneasy, never startled (rule 2: mild notices, no onset face).
             String face = gentle ? "closed_smile" : rough ? "angry" : style.equals("timid") ? "confused_small" : style.equals("proud") ? "down_angry" : asleep ? "confused_small" : "pursed";
             String line = gentle || rough ? "" : asleep ? "lane_blocked_sleep" : "lane_blocked";
-            beat(yielder, yielderNav, "yielder", "yield_notice", face, line, FaceRules.Tier.MEDIUM, style);
+            if (comfortable(yielder))
+                beat(yielder, yielderNav, "yielder", "yield_notice", face, line, FaceRules.Tier.MEDIUM, style);
         } else {
             // The line and its face take the speaker's own style: a meek body apologises (a mild uneasy look), a prideful one goes
             // smug and a plain one stays plain. Stepping aside is a small thing: no startle and no work face (G3, E3). A body in

@@ -93,7 +93,7 @@ final class PoseNeighbors {
     }
 
     /** Every neighbour whose loose parts can meet this body's: those it keeps crowd spacing with and one it walks up to or nuzzles face
-     *  to face press its hair, all push its brim. Two cheek to cheek only touch, by their clips alone. */
+     *  to face press its hair; the one it lies against pushes its {@code brim}. Two cheek to cheek only touch, by their clips alone. */
     static void beside(YukkuriEntity self, float partial, WallYield.Bounds own, WallClearance clearance, boolean brim) {
         boolean crowd = self.usesCrowdSpacing();
         int partner = self.cheekToCheek() ? -1 : self.nuzzlePartnerId();
@@ -111,7 +111,7 @@ final class PoseNeighbors {
             if (!own.overlaps(theirs, delta.x, delta.y, delta.z)) continue;
             var face = peer.getId() == partner || crowd && peer.usesCrowdSpacing() && self.bedTurn(bed, distance, peer) != Turn.PASS
                     ? clearance.passingFace(self, peer, partial, own, theirs, delta) : null;
-            if (brim && !peer.isPassenger() && peer.isAlive()) clearance.brimBeside(self, peer, delta, face);
+            if (brim && peer.embracing() && peer.isAlive()) clearance.brimBeside(self, peer, delta, face);
         }
     }
 

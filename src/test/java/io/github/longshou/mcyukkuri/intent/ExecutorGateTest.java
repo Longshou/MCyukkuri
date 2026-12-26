@@ -80,7 +80,7 @@ class ExecutorGateTest {
     }
 
     private static Chooser<Stub> wire(AtomicLong clock, AtomicBoolean motorBusy, Stub... stubs) {
-        var chooser = new Chooser<Stub>(s -> s.offers, (d, id) -> 1.0, s -> s.commitment, s -> s.valid, s -> s.busy, null);
+        var chooser = new Chooser<Stub>(s -> s.offers, d -> 1.0, s -> s.commitment, s -> s.valid, s -> s.busy, null);
         chooser.bind(List.of(stubs));
         var port = port(chooser, clock, motorBusy);
         for (var s : stubs) s.attach(port);
@@ -257,7 +257,7 @@ class ExecutorGateTest {
         var chooser = new Chooser<Stub>(s -> {
             if (s == kind && !s.active) cleanReRank.set(true);
             return s.active ? List.of() : List.of(offer("kindness", "company", "weak", 55, Tier.ORDINARY, () -> world[0]));
-        }, (d, id) -> 1.0, s -> s.commitment, s -> s.valid, s -> s.busy, null);
+        }, d -> 1.0, s -> s.commitment, s -> s.valid, s -> s.busy, null);
         chooser.bind(List.of(kind));
         kind.attach(port(chooser, clock, motorBusy));
 
@@ -294,7 +294,7 @@ class ExecutorGateTest {
         life.refusesWhenDeclined = true;
         life.acceptBegin = false;
         var chooser = new Chooser<Stub>(s -> List.of(offer("life", "drink", null, 50, Tier.ORDINARY, () -> world[0])),
-                (d, id) -> 1.0, s -> s.commitment, s -> s.valid, s -> s.busy, null);
+                d -> 1.0, s -> s.commitment, s -> s.valid, s -> s.busy, null);
         chooser.bind(List.of(life));
         life.attach(port(chooser, clock, motorBusy));
 

@@ -70,7 +70,7 @@ final class RenderPose implements Overlays.Contact {
     private final BrimTip.Push push=new BrimTip.Push();
     private final List<RenderPose> besides=new ArrayList<>();
     private double pushed;
-    private boolean posed;
+    private boolean posed,embracing;
     /** The head and the hat as last drawn, rest to posed model units. */
     private final Matrix4f headFrame=new Matrix4f(),hatFrame=new Matrix4f();
     private final int headBone,hatBone;
@@ -139,18 +139,19 @@ final class RenderPose implements Overlays.Contact {
         return out.stream().mapToInt(Integer::intValue).toArray();
     }
     /**
-     * Push the hat off the actors "beside" this one, each at its offset in model units and turned by its yaw against the shared
+     * In an embrace, push the hat off the actors "beside" this one that are in it too, each at its offset in model units and turned by its yaw against the shared
      * ground, as last drawn. "step" is the seconds since the frame before; without it the hat stands settled.
      */
     private void pushHat(JsonObject request) {
-        if(brim==null||besides.isEmpty())return;
+        embracing=BrimTip.embrace(request.get("action").getAsString());
+        if(brim==null||!embracing)return;
         float scale=request.get("scale").getAsFloat();
         var hatOf=new Matrix4f().rotateY(yaw(request)).scale(scale).mul(world[hatBone]);
         var toHat=new Matrix4f(hatOf).invert();
         float share=brim.free(world[headBone],world[hatBone],hatOf.transformDirection(new Vector3f(0,1,0)).normalize().y);
         push.begin(share==1);
         if(share>0)for(int i=0;i<besides.size();i++){
-            var peer=besides.get(i);if(!peer.posed)continue;
+            var peer=besides.get(i);if(!peer.posed||!peer.embracing)continue;
             var beside=request.getAsJsonArray("beside").get(i).getAsJsonObject();
             var at=Rig.floats(beside.getAsJsonArray("offset"));float size=beside.get("scale").getAsFloat();
             var from=new Matrix4f(toHat).translate(at[0],at[1],at[2]).rotateY(yaw(beside)).scale(size);
@@ -205,7 +206,7 @@ final class RenderPose implements Overlays.Contact {
     /**
      * The pregnant body as the game draws it (YukkuriModel, PregnancyFaces): the skin in small triangles and the face laid on it come
      * apart from the model's own ("skin", on her face atlas), which draw nothing. In a birth they open round the child
-     * (LiveBirthRenderer): {@code child} is another registered model at its {@code scale}, {@code progress} how far it is; it comes
+     * (LiveBirthRenderer): {@code child} is another registered model at its {@code scale}, {@code progress} how far it is, {@code extension} how far her opening is out; it comes
      * in its own texture.
      */
     private void pregnant(JsonObject out,JsonObject spec,float[] output,float scale,Matrix4f turn,boolean packed){
@@ -239,7 +240,7 @@ final class RenderPose implements Overlays.Contact {
             }
         }
         if(opening!=null){
-            opening.opening(piece->fan(piece,scale,turn,hers));
+            opening.opening(bellySurface,piece->fan(piece,scale,turn,hers));
             var its=new ArrayList<Float>();if(spec.get("progress").getAsFloat()>0)opening.child(piece->fan(piece,scale,turn,its));
             out.add("birth_child",vertexData(floatsOf(its),packed));
         }
@@ -249,11 +250,12 @@ final class RenderPose implements Overlays.Contact {
         RenderPose peer;try{peer=registered(spec.get("child").getAsString());}catch(IOException e){throw new UncheckedIOException(e);}
         float ratio=spec.get("scale").getAsFloat()/scale,progress=spec.get("progress").getAsFloat(),half=(float)BodyShape.of(data.get("id").getAsString()).halfWidth();
         var own=BodyShape.of(data.get("id").getAsString()).outlet();
-        var child=new BirthOpening.Child(BirthOpening.mesh(peer.rest,peer.ranges(part->organ(part).isEmpty()&&!part.get("name").getAsString().contains("puff"))),
-                (float)BodyShape.of(peer.data.get("id").getAsString()).height(),ratio,progress,progress>0,-(half+shape.reach(belly)+2.4f/scale),.24f/scale);
-        var opening=new BirthOpening(shape,bellySkin.ordinary(),BirthOpening.extended(bones,clips.get("anatomy_mamu_extend"),bindings,rest,ranges(part->organ(part).equals("mamu"))),
+        var mesh=BirthOpening.mesh(peer.rest,peer.ranges(part->organ(part).isEmpty()&&!part.get("name").getAsString().contains("puff")));
+        float height=(float)BodyShape.of(peer.data.get("id").getAsString()).height(),top=height*BirthOpening.CROWN,floor=.24f/scale;for(int i=1;i<mesh.length;i+=8)top=Math.max(top,mesh[i]);
+        var child=new BirthOpening.Child(mesh,height,ratio,progress,progress>0,Math.max(floor,shape.edge(belly,0)-top*ratio),-(half+shape.reach(belly)+2.4f/scale),floor);
+        var opening=new BirthOpening(shape,bellySkin.ordinary(),BirthOpening.extended(bones,clips.get("anatomy_mamu_extend"),bindings,rest,ranges(part->organ(part).equals("mamu")&&!part.get("name").getAsString().contains("mamu_mark"))),
                 BirthOpening.extended(bones,clips.get("anatomy_mamu_extend"),bindings,rest,ranges(part->part.get("name").getAsString().contains("mamu_mark"))),
-                new Vector3f((float)own.x(),(float)own.y(),(float)own.z()),belly,contraction,progress<0?null:child,1);
+                new Vector3f((float)own.x(),(float)own.y(),(float)own.z()),belly,contraction,child,spec.get("extension").getAsFloat());
         opening.follow(world[root]);
         return opening;
     }
@@ -285,9 +287,9 @@ final class RenderPose implements Overlays.Contact {
         hatShare=PregnancyAttachments.hatShare(hatBone>=0?pose[hatBone]:null);
         if(bellySkin==null)bellySkin=new BellySkin(rest,ranges(part->OfflineModel.group(part.get("name").getAsString()).equals("body")),shape);
         bellySkin.pose(belly,(i,p)->p.set(skin(i)),(point,at,first)->shape.swell(point,at,world[root],rootInverse,belly,contraction,Belly.Layer.SKIN,bowing),
-                (i,p)->p.set(skinLight.normal(i)));
+                (point,at,first)->shape.swell(rootInverse.transformPosition(point),at,belly,contraction,Belly.Layer.SKIN),(i,p)->p.set(skinLight.normal(i)));
         bellySurface.begin(world[root]);
-        bellySkin.draw(first->false,(points,normals,uv)->bellySurface.add(points[0],points[1],points[2],normals[0],normals[1],normals[2]));
+        bellySkin.lie(first->false,bellySurface);
     }
     private Vector3f skin(int i){return skin(i,world);}
     private Vector3f skin(int i,Matrix4f[] bones){var p=new Vector3f();Skin.base(i,p,scratch,source,bindings,bones,retention>0?retain:null,puff,offsets,features,featureTransforms);return p;}
@@ -328,6 +330,7 @@ final class RenderPose implements Overlays.Contact {
         if(anatomy!=null)Overlays.extendAnatomy(bones,pose,clips.get("anatomy_"+anatomy.part()+"_extend"),anatomy.amount());
         var clip=data.getAsJsonObject("clips").getAsJsonObject(action);
         if(data.has("behavior_clips")&&data.getAsJsonObject("behavior_clips").has(action))clip=data.getAsJsonObject("behavior_clips").getAsJsonObject(action);
+        boolean braidWorks=clip.has("braid_use")&&clip.get("braid_use").getAsBoolean();
         puff=clip.has("puff_envelope")?Clips.puffEnvelope(Rig.floats(clip.getAsJsonArray("puff_envelope")),clips.get(action).time(t)):0;
         if(request.has("scratch"))puff=0;
         retention=request.has("retention")?request.get("retention").getAsFloat():0;
@@ -403,7 +406,7 @@ final class RenderPose implements Overlays.Contact {
                 for(int i=0;i<n;i++){var p=parts.get(i).getAsJsonObject();names[i]=p.get("name").getAsString();starts[i]=start(p);counts[i]=count(p);}
                 wallYield=WallYield.of(data.get("id").getAsString(),bones,bindings,rest,names,starts,counts);}
             var wallFrame=turn==null?new Matrix4f():new Matrix4f(turn);
-            if(wallYield!=null){if(yield)wallYield.solve((i,target)->target.set(skin(i)),world,wallFrame.scale(scale/16),faces,kind->false);else wallYield.clear();}
+            if(wallYield!=null){if(yield)wallYield.solve((i,target)->target.set(skin(i)),world,wallFrame.scale(scale/16),faces,kind->kind.equals("lock")&&braidWorks);else wallYield.clear();}
         }
         boolean wantPaper=request.has("paperCover")&&request.get("paperCover").isJsonArray();
         List<String> accPrefixes=new ArrayList<>();
@@ -441,7 +444,7 @@ final class RenderPose implements Overlays.Contact {
                     else{pMesh.add(tp.x);pMesh.add(tp.y);pMesh.add(tp.z);}
                 }
                 if(turn!=null)turn.transformPosition(p);
-                if(pressed){float keep=WallYield.press(faces,p.x/16,p.y/16,p.z/16);p.x*=keep;p.z*=keep;}
+                if(pressed){float keep=WallYield.press(faces,p.x/16,p.y/16,p.z/16);if(wallYield!=null)keep+=(1-keep)*wallYield.whole(origName);p.x*=keep;p.z*=keep;}
                 int k=i*8;output[k]=p.x;output[k+1]=p.y;output[k+2]=p.z;output[k+3]=source[k+3];output[k+4]=source[k+4];}
             float layer=Skin.faceLayerLift(origName)*scale;
             if(layer>0){

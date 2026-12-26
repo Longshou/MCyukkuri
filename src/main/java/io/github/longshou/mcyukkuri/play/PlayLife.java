@@ -12,11 +12,14 @@ import io.github.longshou.mcyukkuri.intent.ExecutorGate;
 import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Tier;
+import io.github.longshou.mcyukkuri.life.Participation;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.PlayMotion;
 import io.github.longshou.mcyukkuri.motor.TrampolineMotion;
+import io.github.longshou.mcyukkuri.perception.Cue;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.pet.rules.HouseRule;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath.Choice;
 import io.github.longshou.mcyukkuri.social.Contest;
@@ -269,7 +272,7 @@ public final class PlayLife {
             return List.of(offerAt(at, 75));
         }
         if (cooldown > 0 || entity.inert() || entity.groupInteraction().active() || entity.agitation().hunting()
-                || entity.mind().feeling().subdued()) return List.of();
+                || Participation.distressed(entity)) return List.of();
         boolean outing = entity.outing().onOuting();
         boolean day = entity.level().isDay();
         List<PlayBlockEntity> candidates;
@@ -386,11 +389,18 @@ public final class PlayLife {
     private boolean contestsStation(PlayBlockEntity target) {
         if (entity.outing().onOuting() || target.kind() == PlayBlock.Kind.POOL) return false;
         var prize = new StationPrize(target);
-        var center = Vec3.atCenterOf(target.getBlockPos());
-        return entity.level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(6), o -> o != entity && o.isAlive()
-                && !o.outing().onOuting() && !o.playLife().active() && !o.playLife().waiting() && o.playLife().cooldown == 0
-                && o.distanceToSqr(center) <= MAX_APPROACH_SQR && entity.hasLineOfSight(o) && PlayWant.wants(o, target))
-                .stream().anyMatch(rival -> entity.groupInteraction().contest(rival, prize));
+        var pos = target.getBlockPos();
+        var center = Vec3.atCenterOf(pos);
+        return entity.level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(6), o -> {
+            if (o == entity || !Participation.partnerHolds(entity, o, Participation.Kind.CONTEST, false)
+                    || o.outing().onOuting() || o.playLife().active() || o.playLife().waiting() || o.playLife().cooldown != 0)
+                return false;
+            var held = o.drive().held();
+            if (held != null && DOMAIN.equals(held.key().domain()) && !pos.equals(held.key().target())) return false;
+            return o.distanceToSqr(center) <= MAX_APPROACH_SQR && Senses.sees(entity, o)
+                    && Senses.sees(o, center, p -> PlayBlock.facility(entity.level(), p) == target, Cue.Need.PLAY)
+                    && PlayWant.wants(o, target);
+        }).stream().anyMatch(rival -> entity.groupInteraction().contest(rival, prize));
     }
 
     /**

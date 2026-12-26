@@ -6,7 +6,7 @@ import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import java.util.function.ToDoubleBiFunction;
+import java.util.function.ToDoubleFunction;
 
 /**
  * Pure chooser state machine (no Minecraft types), driven by {@link Drive}: ranks keyed offers across executors by {@link Tier}, score,
@@ -29,7 +29,7 @@ public final class Chooser<E> {
                                DriveMath.Key heldKey, List<DriveMath.Key> failed) {}
 
     private final Function<E, List<Desire>> offerReader;
-    private final ToDoubleBiFunction<String, String> weightLookup;
+    private final ToDoubleFunction<Desire> weightLookup;
     private final Function<E, Commitment> commitmentCheck;
     private final Predicate<E> validCheck;
     private final Predicate<E> busyCheck;
@@ -48,7 +48,7 @@ public final class Chooser<E> {
     private DriveMath.Key top;
     private String blocked;
 
-    public Chooser(Function<E, List<Desire>> offerReader, ToDoubleBiFunction<String, String> weightLookup,
+    public Chooser(Function<E, List<Desire>> offerReader, ToDoubleFunction<Desire> weightLookup,
                    Function<E, Commitment> commitmentCheck, Predicate<E> validCheck, Predicate<E> busyCheck,
                    Consumer<TopChange<E>> onTopChange) {
         this.offerReader = Objects.requireNonNull(offerReader, "offerReader");
@@ -207,7 +207,7 @@ public final class Chooser<E> {
             var offers = offerReader.apply(executor);
             if (offers == null) continue;
             for (var d : offers) {
-                double w = weightLookup.applyAsDouble(d.domain(), d.intentId());
+                double w = weightLookup.applyAsDouble(d);
                 all.add(new Offer<>(executor, d, DriveMath.score(d.desire(), w, d.costEstimate())));
             }
         }

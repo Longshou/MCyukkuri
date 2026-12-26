@@ -6,6 +6,9 @@ public interface MotorOwner {
 
     boolean active();
 
+    /** A cosmetic act: it runs while active, and any other owner that asks for the body replaces it. */
+    default boolean yields() { return false; }
+
     /** Still active by its own word, but nobody has driven it for a while: whoever ran the errand went on with something else without
      *  ending it. A walk it left behind must not steer the feet against the one the body is on now. */
     default boolean dropped() { return false; }

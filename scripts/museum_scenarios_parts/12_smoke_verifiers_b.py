@@ -622,12 +622,18 @@ def _street_give_way_verify(window):
         return 'the bold body stepped aside for a person'
     if not re.search(rf'uuid={marisa} [^\n]* action=give_way_refused [^\n]* cause=awe\b', window):
         return 'the bold body was never asked, so its refusal was not shown'
+    if not re.search(rf'\[choreo\][^\n]*uuid={reimu} [^\n]* beat=give_way_notice face=surprise line=none\b', window):
+        notice = re.search(rf'\[move\][^\n]*uuid={reimu} [^\n]* action=give_way_notice [^\n]* person=true\b', window)
+        before = window[:notice.start()] if notice else ''
+        watched = re.search(rf'\[social\][^\n]*uuid={reimu} [^\n]* human watch target=\S+ [^\n]*attitude=(?:WARY|KEEP_OFF)\b', before)
+        surprised = re.search(rf'\[presentation\][^\n]*uuid={reimu} [^\n]* face=surprise\b', before)
+        if not (watched and surprised):
+            return 'the awed body showed no surprise reaction on noticing the approaching person'
     return None
 
 
 _smoke('street_give_way', 300, [
     rf'\[move\][^\n]*uuid={_uuid_text("street_give_way", "reimu")} [^\n]* action=give_way_notice [^\n]* person=true [^\n]*deference=0\.8\d*',
-    rf'\[choreo\][^\n]*uuid={_uuid_text("street_give_way", "reimu")} [^\n]* beat=give_way_notice face=surprise line=none\b',
     rf'\[move\][^\n]*uuid={_uuid_text("street_give_way", "reimu")} [^\n]* action=give_way [^\n]*walker_type=[^\n]*caretaker_brother',
     rf'\[move\][^\n]*uuid={_uuid_text("street_give_way", "reimu")} [^\n]* action=give_way_done [^\n]*distance=0\.[4-7]\d* gap=0\.[3-5]\d* max_step=0\.[0-2]\d*',
     rf'\[move\][^\n]*uuid={_uuid_text("street_give_way", "marisa")} [^\n]* action=give_way_refused [^\n]* cause=awe ',

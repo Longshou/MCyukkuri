@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.social;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.life.Participation;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.pet.rules.HouseRule;
@@ -63,7 +64,7 @@ public final class RumpShow {
         var data = YukkuriWorldData.get(level);
         level.sendParticles(ParticleTypes.NOTE, dancer.getX(), dancer.getEyeY() + .2, dancer.getZ(), 1, .15, .05, .15, 0);
         for (var watcher : level.getEntitiesOfClass(YukkuriEntity.class, dancer.getBoundingBox().inflate(WATCH_RANGE),
-                w -> w != dancer && w.isAlive() && !w.isPassenger())) {
+                w -> w != dancer && Participation.seesAsObserver(w))) {
             if (!Senses.sees(watcher, dancer)) continue;
             if (RumpDancer.shy(dancer) && watcher != companion && Senses.sees(dancer, watcher) && !Bonds.comfortFamily(dancer, watcher)
                     && data.affinity(dancer.getUUID(), watcher.getUUID()) < BondLevels.AFFINITY_ACQUAINTED) {
@@ -71,11 +72,12 @@ public final class RumpShow {
                 Performances.play(dancer, "joy.shy_rump", Facts.of(""));
                 return true;
             }
+            if (!Participation.audience(watcher, true)) continue;
             boolean known = data.affinity(watcher.getUUID(), dancer.getUUID()) >= BondLevels.AFFINITY_ACQUAINTED;
             if (watcher != companion && !known) continue;
             if (known) watchers.add(watcher.getUUID());
             if (known) Performances.play(watcher, "joy.known_rump", Facts.of("known_peer"));
-            else Performances.play(watcher, "neutral.peer_answer", Facts.of("known_peer"));
+            else Performances.play(watcher, "neutral.peer_answer", Facts.of("peer"));
             level.sendParticles(ParticleTypes.NOTE, watcher.getX(), watcher.getEyeY() + .1, watcher.getZ(), 1, .05, .05, .05, 0);
         }
         return false;
@@ -95,7 +97,7 @@ public final class RumpShow {
     /** Danced to its end: the leisure is had (boredom, a little energy), the dancer is lighter (stress relief) and each acquainted body
      *  that watched likes it a little more. */
     public void finished() {
-        DailyLife.complete(dancer, DailyLife.Kind.DANCE, 0);
+        DailyLife.complete(dancer, DailyLife.Kind.DANCE, 0, true);
         float before = dancer.mind().unease();
         dancer.mind().add(-3, "rump_dance");
         int fond = 0;

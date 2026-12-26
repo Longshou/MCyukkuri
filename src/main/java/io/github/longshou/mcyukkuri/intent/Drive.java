@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.intent;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.social.PersonMath;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.List;
 import java.util.Locale;
@@ -40,8 +41,16 @@ public final class Drive implements ExecutorGate.Port<Drive.Executor> {
 
     public Drive(YukkuriEntity body) {
         this.body = body;
-        this.chooser = new Chooser<>(Executor::offers, DriveWeights::of, Executor::commitment, Executor::stillValid,
+        this.chooser = new Chooser<>(Executor::offers, this::weight, Executor::commitment, Executor::stillValid,
                 Executor::busy, this::logTopChange);
+    }
+
+    /** The want's own weight, less what a person on this body's mind takes off an ordinary act that needs peace ({@code drive/unguarded.json}). */
+    private double weight(Desire desire) {
+        double base = DriveWeights.of(desire.domain(), desire.intentId());
+        if (desire.tier() != Tier.ORDINARY) return base;
+        double openness = DriveWeights.of("unguarded", desire.domain() + "." + desire.intentId(), DriveWeights.of("unguarded", desire.domain(), 0));
+        return base * (openness == 0 ? 1 : PersonMath.ease(openness, body.person().alert()));
     }
 
     /** Binds executors once every READY component exists (add-on and land Goals alike). */

@@ -44,12 +44,14 @@ import io.github.longshou.mcyukkuri.motor.MouthOccupancy;
 import io.github.longshou.mcyukkuri.motor.MouthReach.Take;
 import io.github.longshou.mcyukkuri.motor.action.GlassPress;
 import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
+import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.ExcitedLeak;
 
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Identity;
 import io.github.longshou.mcyukkuri.status.LearnedFear;
 import io.github.longshou.mcyukkuri.status.RainShelter;
+import io.github.longshou.mcyukkuri.status.Sky;
 import io.github.longshou.mcyukkuri.cognition.Ability;
 import io.github.longshou.mcyukkuri.cognition.SkillMath.Attempt;
 import io.github.longshou.mcyukkuri.pet.social.BadgeArcs;
@@ -282,7 +284,7 @@ public final class YukkuriLife {
     /** Project design: baseline thirst, +1 dryness per minute awake (two for the young), i.e. the drink threshold of 40 after about 40 minutes; severe thirst only slows. */
     private static final int THIRST_INTERVAL = 1200;
     public static final float THIRST_THRESHOLD = 40;
-    private static final int DRINK_TICKS = 40;
+    public static final int DRINK_TICKS = 40;
     private static final float SEVERE_THIRST = 90;
     public static final int PAPER_COVER_WEAR_BIT = 1 << 13;
     private final List<ItemStack> paperCover = new ArrayList<>(3);
@@ -316,15 +318,15 @@ public final class YukkuriLife {
                 && !entity.isPanicking() && !entity.isCommandPlaying() && !entity.operations().active()
                 && !entity.family().awaitingLanding() && !entity.family().laboring() && !entity.family().birthDuty()
                 && !entity.isOnFire() && !entity.isInWaterOrBubble() && !hotFloor.active() && !entity.body().dying()
-                && !rainOnBody() && !temperature.unsafeSleep();
+                && !rainOnBody() && !temperature.unsafeSleep() && !(inStorm() && !fatigueActive() && (carrier || energy > 0));
     }
     /** A nap is leisure: a body that really needs food stays awake to eat it; only a full sleep at energy 0 still starts.
      *  A body still walking to or resting at a warmth refuge does not nap over it: it warms first and the refuge hands it over to sleep. */
     public boolean wantsFatigueRest() { return wantsCollapse() || canNap(); }
-    /** The sleep nothing else may outrank: the body is spent (energy 0), or its carrier's own domain asked for the night rest on its seat. */
+    /** The sleep nothing else may outrank when calm and safe: the body is spent (energy 0), or its carrier's own domain asked for the night rest on its seat. */
     public boolean wantsCollapse() {
         boolean asked = carrierRestAsked();
-        return !isSleeping() && !wokenByPeer() && !entity.family().stemFoodUrgent() && !temperature.active()
+        return !isSleeping() && mayLieDown() && !entity.family().stemFoodUrgent() && !temperature.active()
                 && (asked || energy <= 0) && canFatigueRest(asked);
     }
     private boolean carrierRestAsked() { return level().getGameTime() < carrierRestUntil; }
@@ -350,6 +352,7 @@ public final class YukkuriLife {
     public String carrierRestHold() { return carrierRestHold(false); }
     private String carrierRestHold(boolean strandedHunger) {
         if (isSleeping()) return "asleep";
+        if (!mayLieDown()) return knownDangerNear() ? "danger" : dazed() ? "dazed" : wokenByPeer() ? "woken_by_peer" : "alert";
         if (restWait > 0) return "rest_wait";
         if (!drowsy()) return "not_drowsy";
         if (entity.family().stemFoodUrgent()) return "stem_food";
@@ -367,6 +370,7 @@ public final class YukkuriLife {
         carrierRestStranded = carrierRest && carrierRestStrandedAsk;
         fullFatigueSleep = carrierRest || energy <= 0;
         fatigueLength = fullFatigueSleep ? sleepDuration() : 20 + entity.getRandom().nextInt(41);
+        sleepStartEnergy = energy;
         fatigueTicks = 1; napReady = false;
         SurfaceApproach.halt(entity);
         GameplayLog.event(entity,"sleep","begin source=fatigue full={} duration={} boldness={} energy={} carrier={}",fullFatigueSleep,fatigueLength,personality.boldness(),energy,carrierRest);
@@ -427,10 +431,11 @@ public final class YukkuriLife {
      * Hands an evening/tired pet already settled in its nest directly into real Task.SLEEP (F16 chain 11).
      */
     public boolean bedtimeSleep(BlockPos stand) {
-        if (stand == null || isSleeping() || !entity.isAlive() || entity.isPanicking() || mealTicks() > 0) return false;
+        if (stand == null || isSleeping() || !entity.isAlive() || entity.isPanicking() || mealTicks() > 0 || !mayLieDown()) return false;
         stopGoal();
         targetBlock = stand;
         task = Task.SLEEP;
+        sleepStartEnergy = energy;
         resetSleep();
         GameplayLog.event(entity, "petting", "sleep nest={} energy={} day_time={}",
                 stand, Math.round(energy), Math.floorMod(level().getDayTime(), 24000L));
@@ -438,27 +443,157 @@ public final class YukkuriLife {
     }
 
     public void wakeForDanger(String reason) {
-        if (!isSleeping()) return;
-        float before=energy;
-        energy=Math.max(50,energy);
-        GameplayLog.event(entity,"sleep","woken by danger reason={} sleepiness={} -> {}",reason,100-before,100-energy);
-        stopFatigueRest();
-        interrupt();
-        if(entity.house().sleeping())entity.house().stop();
+        if (!inSleepTask()) return;
+        var cause = "damage".equals(reason) ? SleepWakeMath.WakeCause.DAMAGE
+                : "environment".equals(reason) || "hot_floor".equals(reason) ? SleepWakeMath.WakeCause.ENVIRONMENT
+                : SleepWakeMath.WakeCause.DANGER;
+        wakeUnified(cause, reason, null, cause == SleepWakeMath.WakeCause.ENVIRONMENT, 0, true);
+    }
+
+    private static boolean mortalAttacker(LivingEntity attacker) {
+        return attacker instanceof YukkuriEntity peer
+                && (peer.profile().dangerToYukkuri() || peer.cannibalism().hunting());
+    }
+
+    /**
+     * Wakes a sleeping body struck by {@code attacker}, or shortens an active waking daze on a subsequent blow.
+     * Returns true when this blow woke the body into a daze.
+     */
+    public boolean wakeForStrike(LivingEntity attacker, float amount, float maxHealth) {
+        double pain = Math.clamp(amount / Math.max(1f, maxHealth), 0.0, 1.0);
+        boolean sleeping = inSleepTask();
+        if (attacker != null || sleeping) {
+            sleepAlert = Math.max(sleepAlert, (float) SleepWakeMath.wakeAlert(
+                    SleepWakeMath.WakeCause.DAMAGE, pain, personality.boldness(), !entity.family().adult()));
+        }
+        if (sleeping) {
+            var daze = wakeUnified(SleepWakeMath.WakeCause.DAMAGE, "damage", attacker, false, pain, true);
+            return !daze.snapped();
+        }
+        long now = entity.level().getGameTime();
+        if (dazedFromStrike() && now > dazeStartedAt) {
+            int before = dazeTicksLeft();
+            int after = SleepWakeMath.shortenDaze(before, pain);
+            groggyUntil = after > 0 ? now + after : -100;
+            if (after == 0) groggySpeed = 1.0;
+            else groggySpeed = Math.max(groggySpeed, 0.82);
+            GameplayLog.event(entity, "sleep", "daze shortened reason=second_blow remaining={} -> {} pain={}",
+                    before, after, Math.round(pain * 100) / 100.0);
+            return false;
+        }
+        boolean justWoke = !wakeBlowTaken && (dazed()
+                || disturbedWakeAt >= 0 && now - disturbedWakeAt <= SleepWakeMath.justWokeWindow(dazeSleepDepth));
+        if (justWoke) {
+            String prev = dazeCause == null ? "snapped" : dazeCause.name().toLowerCase(java.util.Locale.ROOT);
+            var daze = SleepWakeMath.daze(SleepWakeMath.WakeCause.DAMAGE, dazeSleepDepth, energy,
+                    personality.boldness(), personality.intelligence(), !entity.family().adult(), pain, false,
+                    mortalAttacker(attacker));
+            wakeBlowTaken = true;
+            restWait = Math.max(restWait, SleepWakeMath.calmWait(SleepWakeMath.WakeCause.DAMAGE, personality.boldness(), true));
+            if (!daze.snapped()) {
+                groggyUntil = now + daze.ticks();
+                dazeStartedAt = now;
+                groggyDuration = daze.ticks();
+                groggySpeed = daze.speedScale();
+                dazeCause = SleepWakeMath.WakeCause.DAMAGE;
+                groggyPlayer = attacker == null ? null : attacker.getUUID();
+                groggyRefocused = false;
+                cancelGroggyScold();
+                GameplayLog.event(entity, "sleep", "daze promoted reason=first_blow_after_wake prev={} ticks={} pain={}",
+                        prev, daze.ticks(), Math.round(pain * 100) / 100.0);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Wakes a sleeping body that heard a loud kin alarm or nearby blow through the shared perception layer. */
+    public boolean wakeForAlarm(LivingEntity danger, String reason) {
+        if (!wakeableByVoice() || entity.coldStiff()) return false;
+        var daze = wakeUnified(SleepWakeMath.WakeCause.ALARM, reason, danger, false, 0, true);
+        if (daze.snapped()) Performances.play(entity, "fear.wake_startled", Facts.of("wake_startle_peer"));
+        else Performances.play(entity, "fear.wake_dazed", Facts.of("wake_dazed"));
+        return true;
+    }
+
+    /** Wakes a sleeping body touched or lifted without harm, with mild alertness and a dazed wake clip. */
+    public boolean wakeForContact(LivingEntity actor, String reason) {
+        if (!inSleepTask() || drugSleep() > 0) return false;
+        wakeUnified(SleepWakeMath.WakeCause.APPROACH, reason, actor, false, 0, false);
+        Performances.play(entity, "fear.wake_dazed", Facts.of("wake_dazed"));
+        return true;
     }
 
     private long scoldWokeAt = -100;
     private long groggyUntil = -100;
+    private long dazeStartedAt = -100;
+    private long disturbedWakeAt = -100;
+    private SleepWakeMath.WakeCause dazeCause;
+    private double dazeSleepDepth;
     private double groggySpeed = 1.0;
+    private float sleepStartEnergy = 100f;
+    private float sleepAlert;
     private UUID groggyPlayer;
     private int groggyDuration;
-    private boolean groggyScoldPending, groggyRefocused;
+    private boolean groggyScoldPending, groggyRefocused, wakeBlowTaken;
+    private long approachNextAt = -100;
+
     /** It was woken by its owner's scold this very moment: the wake face stands in for the scold's own first reaction. */
     public boolean justWoken() { return entity.level().getGameTime() - scoldWokeAt < 2; }
-    /** True while still unfocused and slowed after being woken by a loud scold. */
-    public boolean groggy() { return entity.level().getGameTime() < groggyUntil; }
-    /** Movement pace multiplier while groggy (1.0 when clear). */
-    public double groggySpeed() { return groggy() ? groggySpeed : 1.0; }
+    /** True while still dazed/groggy after being woken (scold, blow, alarm or startled approach). */
+    public boolean dazed() { return entity.level().getGameTime() < groggyUntil; }
+    /** Alias for {@link #dazed()} kept for existing callers. */
+    public boolean groggy() { return dazed(); }
+    /** True while still in the waking daze caused by a physical blow in sleep. */
+    public boolean dazedFromStrike() { return dazed() && dazeCause == SleepWakeMath.WakeCause.DAMAGE; }
+    /** Remaining ticks of the active waking daze, or 0 when clear. */
+    public int dazeTicksLeft() { return (int) Math.max(0, groggyUntil - entity.level().getGameTime()); }
+    /** Current sleep depth in [0, 1] (0 when not in a sleep task, 1.0 in drugged sleep). */
+    public double sleepDepth() {
+        if (!inSleepTask()) return 0;
+        int slept = fatigueActive() ? fatigueTicks : Math.max(sleepTicks, 0);
+        int len = fatigueActive() ? fatigueLength : sleepDuration();
+        return SleepWakeMath.depth(slept, len, sleepStartEnergy, drugSleep() > 0, sleepTime());
+    }
+    /** True during a thunderstorm or while still frightened by a recent thunderclap. */
+    public boolean inStorm() {
+        return Sky.open(level(), entity.blockPosition()) == Sky.STORM
+                || entity.status().reactions().weather().thunderFrightened(level().getGameTime());
+    }
+    /** Combined arousal in [0, 1] from post-wake alertness, perceived person alertness, mood activation and storm tension. */
+    public double sleepArousal() {
+        double base = Math.max(Math.max(sleepAlert, entity.person().alert()),
+                Math.clamp((entity.mind().mood().activation() - 0.6) / 2.4, 0.0, 1.0));
+        // Grief is unrest, not danger: it keeps a rested body up and gives way as it ebbs or the body tires.
+        var feeling = entity.mind().feeling();
+        if (feeling.kind() == EmotionCourse.Kind.GRIEF) base = Math.max(base, feeling.pull());
+        return inStorm() ? Math.max(base, 0.35) : base;
+    }
+    /** True while this body knows of a live or freshly remembered danger, a person who harmed it still in mind, a fresh blow, or active terror. */
+    public boolean knownDangerNear() {
+        var threat = entity.status().reactions().threat();
+        var feeling = entity.mind().feeling();
+        var hurtBy = entity.getLastHurtByMob();
+        boolean recentBlow = hurtBy != null && hurtBy.isAlive()
+                && entity.tickCount - entity.getLastHurtByMobTimestamp() < 100;
+        return entity.isPanicking() || threat.stage() != io.github.longshou.mcyukkuri.status.ThreatReaction.Stage.NONE
+                || threat.remembered() != null || entity.person().knowsHarm() || recentBlow
+                || feeling.kind() == EmotionCourse.Kind.TERROR && feeling.stage() != EmotionCourse.Stage.FADING;
+    }
+    /** Single gate for every way into sleep: nobody lies down while dazed, woken by a peer, knowing a danger near, or still too aroused. */
+    public boolean mayLieDown() {
+        return !wokenByPeer() && !dazed() && wantsSleepNow();
+    }
+    /** Current rest desire weighed against arousal and known danger. */
+    public double currentRestDesire() {
+        return NeedDesire.rest(energy, restTime(), sleepArousal(), knownDangerNear());
+    }
+    /** True when the weighed sleep desire clears the entry floor. */
+    public boolean wantsSleepNow() {
+        return currentRestDesire() >= SleepWakeMath.SLEEP_ENTRY_FLOOR;
+    }
+    /** Movement pace multiplier while groggy/dazed (1.0 when clear). */
+    public double groggySpeed() { return dazed() ? groggySpeed : 1.0; }
     public boolean groggyScoldPending() { return groggyScoldPending; }
     /** Clears any queued post-groggy scold (for example when scolded again while still clearing her head). */
     public void cancelGroggyScold() {
@@ -466,73 +601,138 @@ public final class YukkuriLife {
         groggyPlayer = null;
         groggyRefocused = false;
     }
-    /** Whether a loud word can wake it now: asleep, and not in a drugged sleep. */
-    public boolean wakeableByVoice() { return isSleeping() && drugSleep() <= 0; }
+    /** Whether a loud sound or word can wake it now: in any sleep task (including wake stretch), and not in a drugged sleep. */
+    public boolean wakeableByVoice() { return inSleepTask() && drugSleep() <= 0; }
+
+    /** The single waking path for every cause: computes depth, daze and alertness, ends sleep, and logs what happened. */
+    private SleepWakeMath.Daze wakeUnified(SleepWakeMath.WakeCause cause, String reason, LivingEntity source,
+                                           boolean giveEnergy, double painFraction, boolean startled) {
+        float before = energy;
+        int sleptTicks = fatigueActive() ? fatigueTicks : Math.max(sleepTicks, 0);
+        int sleepLen = fatigueActive() ? fatigueLength : sleepDuration();
+        double depth = cause == SleepWakeMath.WakeCause.SCOLD
+                ? (sleepLen <= 0 ? 0 : Math.round(sleptTicks * 100.0 / sleepLen) / 100.0)
+                : SleepWakeMath.depth(sleptTicks, sleepLen, sleepStartEnergy, drugSleep() > 0, sleepTime());
+        SleepWakeMath.Daze daze = switch (cause) {
+            case SCOLD -> SleepWakeMath.scoldDaze(before, sleptTicks, sleepLen,
+                    personality.boldness(), personality.intelligence(), !entity.family().adult());
+            case APPROACH -> startled
+                    ? SleepWakeMath.daze(cause, depth, before, personality.boldness(), personality.intelligence(),
+                            !entity.family().adult(), 0, false)
+                    : new SleepWakeMath.Daze(SleepWakeMath.HALF_AWAKE_TICKS, 0.72, depth);
+            default -> SleepWakeMath.daze(cause, depth, before, personality.boldness(), personality.intelligence(),
+                    !entity.family().adult(), painFraction, false,
+                    cause == SleepWakeMath.WakeCause.DAMAGE && mortalAttacker(source));
+        };
+        if (giveEnergy) energy = Math.max(50, energy);
+        float alert = (float) (cause == SleepWakeMath.WakeCause.APPROACH && !startled
+                ? SleepWakeMath.halfAwakeAlert(personality.boldness())
+                : SleepWakeMath.wakeAlert(cause, painFraction, personality.boldness(), !entity.family().adult()));
+        sleepAlert = Math.max(sleepAlert, alert);
+        int calm = SleepWakeMath.calmWait(cause, personality.boldness(), startled);
+        if (calm > 0) restWait = Math.max(restWait, calm);
+        if (cause == SleepWakeMath.WakeCause.SCOLD) {
+            String face = startled ? "startle" : "grumpy";
+            GameplayLog.event(entity, "sleep",
+                    "woke by=owner_scold wake_face={} groggy_ticks={} groggy_speed={} sleep_depth={} sleepiness={} -> {}",
+                    face, daze.ticks(), Math.round(daze.speedScale() * 100) / 100.0, depth, 100 - before, 100 - energy);
+        } else if (cause == SleepWakeMath.WakeCause.PEER) {
+            GameplayLog.event(entity, "sleep", "woke by=peer waker=#{} waker_uuid={} style={} energy={} grace={}",
+                    source == null ? -1 : source.getId(), source == null ? "none" : source.getUUID(),
+                    startled ? WakeMath.Style.ROUGH : WakeMath.Style.GENTLE, energy, WakeMath.GRACE);
+        } else {
+            GameplayLog.event(entity, "sleep",
+                    "woken by danger reason={} sleepiness={} -> {} sleep_depth={} groggy_ticks={} groggy_speed={} alert={}",
+                    reason, 100 - before, 100 - energy,
+                    Math.round(depth * 100) / 100.0, daze.ticks(), Math.round(daze.speedScale() * 100) / 100.0,
+                    Math.round(sleepAlert * 100) / 100.0);
+        }
+        if (cause == SleepWakeMath.WakeCause.DAMAGE || cause == SleepWakeMath.WakeCause.DANGER
+                || cause == SleepWakeMath.WakeCause.ENVIRONMENT) doses.stopSedation();
+        stopFatigueRest();
+        interrupt();
+        if (entity.house().sleeping() || entity.house().enteringSleep()) entity.house().stop();
+        long now = entity.level().getGameTime();
+        dazeSleepDepth = depth;
+        if (cause == SleepWakeMath.WakeCause.DAMAGE) {
+            wakeBlowTaken = true;
+            disturbedWakeAt = -100;
+        } else {
+            wakeBlowTaken = false;
+            disturbedWakeAt = now;
+        }
+        if (daze.snapped()) {
+            groggyUntil = -100;
+            groggySpeed = 1.0;
+            dazeCause = null;
+            groggyDuration = 0;
+            cancelGroggyScold();
+        } else {
+            groggyUntil = now + daze.ticks();
+            dazeStartedAt = now;
+            groggyDuration = daze.ticks();
+            groggySpeed = daze.speedScale();
+            dazeCause = cause;
+            groggyRefocused = false;
+            if (cause == SleepWakeMath.WakeCause.SCOLD && source != null) {
+                groggyPlayer = source.getUUID();
+                groggyScoldPending = true;
+            } else {
+                groggyPlayer = source == null ? null : source.getUUID();
+                groggyScoldPending = false;
+            }
+        }
+        return daze;
+    }
+
     /**
      * The owner's scold woke it: comes out with its own face (startled and afraid, or grumpy). A tired, deep-sleeping, timid or
      * young sleeper stays groggy and slowed for a while before the scold lands (returns true when the scold is deferred).
      */
     public boolean wakeForScold(Player scolder, boolean startled) {
         if (!wakeableByVoice()) return false;
-        float before = energy;
-        int sleptTicks = fatigueActive() ? fatigueTicks : Math.max(sleepTicks, 0);
-        int sleepLen = fatigueActive() ? fatigueLength : sleepDuration();
-        var grog = CommandMath.wakeGroggy(before, sleptTicks, sleepLen, personality.boldness(), personality.intelligence(),
-                !entity.family().adult());
-        energy = Math.max(50, energy);
-        String face = startled ? "startle" : "grumpy";
-        double depth = sleepLen <= 0 ? 0 : Math.round(sleptTicks * 100.0 / sleepLen) / 100.0;
-        GameplayLog.event(entity, "sleep",
-                "woke by=owner_scold wake_face={} groggy_ticks={} groggy_speed={} sleep_depth={} sleepiness={} -> {}",
-                face, grog.ticks(), Math.round(grog.speedScale() * 100) / 100.0, depth, 100 - before, 100 - energy);
-        stopFatigueRest();
-        interrupt();
-        if (entity.house().sleeping()) entity.house().stop();
-        long now = entity.level().getGameTime();
-        scoldWokeAt = now;
+        var daze = wakeUnified(SleepWakeMath.WakeCause.SCOLD, "owner_scold", scolder, true, 0, startled);
+        scoldWokeAt = entity.level().getGameTime();
         if (startled) Performances.play(entity, "fear.scold_woken", Facts.of("wake_startle"));
         else Performances.play(entity, "anger.wake_grumpy", Facts.of("wake_grumpy"));
-        if (grog.snapped() || scolder == null) {
-            groggyUntil = -100;
-            groggySpeed = 1.0;
+        if (daze.snapped() || scolder == null) {
             cancelGroggyScold();
             return false;
         }
-        groggyUntil = now + grog.ticks();
-        groggyDuration = grog.ticks();
-        groggySpeed = grog.speedScale();
-        groggyPlayer = scolder.getUUID();
-        groggyScoldPending = true;
-        groggyRefocused = false;
         return true;
     }
     private void tickGroggy() {
         long now = entity.level().getGameTime();
-        // Real danger clears her head at once: a groggy pace never slows an escape.
-        if (groggy() && (entity.hurtTime > 0 || entity.isPanicking() || entity.fallDistance > 1
-                || BehaviorContinuity.hazard(entity, groggyPlayer))) {
-            GameplayLog.event(entity, "sleep", "groggy ended scold_cancelled reason=alarm player={}", groggyPlayer);
+        boolean scold = dazeCause == SleepWakeMath.WakeCause.SCOLD;
+        boolean struckDaze = dazeCause == SleepWakeMath.WakeCause.DAMAGE;
+        // Real danger clears her head at once, so a groggy pace never slows an escape; a blow's own waking daze outlasts that blow's
+        // hurt flash and is shortened by a second one.
+        if (dazed() && (entity.fallDistance > 1 || entity.isInWaterOrBubble() || entity.isOnFire() || entity.isPanicking()
+                || !struckDaze && (entity.hurtTime > 0
+                        || entity.status().reactions().threat().stage() == io.github.longshou.mcyukkuri.status.ThreatReaction.Stage.RETREAT)
+                || scold && BehaviorContinuity.hazard(entity, groggyPlayer))) {
+            if (groggyScoldPending) GameplayLog.event(entity, "sleep", "groggy ended scold_cancelled reason=alarm player={}", groggyPlayer);
             groggyUntil = -100;
             groggySpeed = 1.0;
+            dazeCause = null;
             cancelGroggyScold();
         }
-        if (!groggyScoldPending) return;
-        if (now < groggyUntil) {
-            // Halfway through clearing her head she slowly turns to locate who shouted.
-            if (!groggyRefocused && now >= groggyUntil - groggyDuration / 2) {
-                groggyRefocused = true;
-                var p = groggyPlayer == null ? null : level().getPlayerByUUID(groggyPlayer);
-                if (p != null && p.isAlive() && !p.isSpectator() && p.level() == level()) {
-                    entity.getLookControl().setLookAt(p, 12, 12);
-                }
-                entity.showReaction("waking", "", FaceRules.Tier.SHORT);
+        if (dazed() && !struckDaze && !groggyRefocused && now >= groggyUntil - groggyDuration / 2) {
+            groggyRefocused = true;
+            var p = groggyPlayer == null ? null : level().getEntity(groggyPlayer);
+            if (p == null && groggyPlayer != null) p = level().getPlayerByUUID(groggyPlayer);
+            if (p != null && p.isAlive() && !p.isSpectator() && p.level() == level()) {
+                entity.getLookControl().setLookAt(p, 12, 12);
             }
-            return;
+            if (scold) entity.showReaction("waking", "", FaceRules.Tier.SHORT);
         }
+        if (!groggyScoldPending) return;
+        if (now < groggyUntil) return;
         UUID pid = groggyPlayer;
         int waited = groggyDuration;
         groggyUntil = -100;
         groggySpeed = 1.0;
+        dazeCause = null;
         cancelGroggyScold();
         var p = pid == null ? null : level().getPlayerByUUID(pid);
         if (p == null || !p.isAlive() || p.isRemoved() || p.isSpectator() || p.level() != level() || entity.isPanicking()) {
@@ -548,6 +748,113 @@ public final class YukkuriLife {
             entity.mind().spike(ExcitedLeak.Stimulus.SCOLD);
         }
         if (talked.answered()) KinWitness.seen(entity, p, KinWitness.Act.SCOLD);
+    }
+
+    /** Passive continuous decay of post-wake alertness and peaceful approach habituation. */
+    private void tickSleepAlert() {
+        if (sleepAlert > 0) {
+            boolean wounded = entity.body().weak() || entity.getHealth() < entity.getMaxHealth() * 0.9f;
+            float decay = SleepWakeMath.alertDecayPerTick(personality.boldness(), wounded, knownDangerNear());
+            sleepAlert = Math.max(0f, sleepAlert - decay);
+        }
+    }
+
+    /** Checks whether a nearby moving/looming person or predator disturbs a sleeper (depth, temper, habituation and guard). */
+    private void tickSleepApproach() {
+        if (!inSleepTask() || wakeAt > 0 || drugSleep() > 0 || entity.inert() || entity.coldStiff()) return;
+        long now = level().getGameTime();
+        if (now < approachNextAt || entity.tickCount % 5 != 0) return;
+        LivingEntity nearest = null;
+        double bestDistSq = 8.0 * 8.0;
+        for (var actor : level().getEntitiesOfClass(LivingEntity.class, entity.getBoundingBox().inflate(8.0, 6, 8.0),
+                e -> e != entity && e.isAlive() && !e.isSpectator()
+                        && (e instanceof Player || e instanceof HumanNpc
+                                || e instanceof YukkuriEntity y && y.profile().dangerToYukkuri() && !entity.profile().dangerToYukkuri()
+                                        && !y.life().isSleeping() && entity.status().reactions().threat().couldMenace(y)))) {
+            double d = entity.distanceToSqr(actor);
+            if (d < bestDistSq) { bestDistSq = d; nearest = actor; }
+        }
+        if (nearest == null) return;
+        boolean person = nearest instanceof Player || nearest instanceof HumanNpc;
+        double loudness, maxRange;
+        if (person) {
+            boolean sneaking = nearest.isShiftKeyDown();
+            boolean sprinting = nearest.isSprinting();
+            // A player's own delta movement is not tracked on the server; its accepted packet movement is.
+            boolean moving = nearest.getKnownMovement().horizontalDistanceSqr() > 0.0004 || sprinting;
+            boolean quiet = sneaking || !moving;
+            maxRange = sprinting ? 7.5 : quiet ? 2.5 : 5.5;
+            loudness = sprinting ? 1.45 : quiet ? 0.35 : 1.0;
+        } else {
+            // A silent flying predator may slip closer to a deep sleeper than one walking on the ground, but not always.
+            boolean airborne = !nearest.onGround();
+            maxRange = airborne ? 7.0 : 8.0;
+            loudness = airborne ? 0.85 : 1.15;
+        }
+        feelDisturbance(nearest, loudness, maxRange, person ? SleepWakeMath.WakeCause.APPROACH : SleepWakeMath.WakeCause.ALARM, person, false);
+    }
+
+    /**
+     * One shared sleep-disturbance path (loudness, distance, depth, boldness, age, habit and guard) for people, predators,
+     * nearby blows, lifted young and cries.
+     */
+    public boolean feelDisturbance(LivingEntity source, double loudness, double maxRange, SleepWakeMath.WakeCause cause) {
+        return feelDisturbance(source, loudness, maxRange, cause, source instanceof Player || source instanceof HumanNpc, false);
+    }
+
+    /** As above, allowing a newly dead source (such as dying kin in {@code FamilyLife#died}) to still be heard. */
+    public boolean feelDisturbance(LivingEntity source, double loudness, double maxRange, SleepWakeMath.WakeCause cause, boolean allowDead) {
+        return feelDisturbance(source, loudness, maxRange, cause, source instanceof Player || source instanceof HumanNpc, allowDead);
+    }
+
+    private boolean feelDisturbance(LivingEntity source, double loudness, double maxRange, SleepWakeMath.WakeCause cause, boolean isPerson, boolean allowDead) {
+        if (!inSleepTask() || wakeAt > 0 || drugSleep() > 0 || entity.inert() || entity.coldStiff()) return false;
+        double proximity = allowDead
+                ? Senses.approachProximity(entity, source.position(), Senses.soundPoint(source), maxRange)
+                : Senses.approachProximity(entity, source, maxRange);
+        if (proximity <= 0) return false;
+        long now = level().getGameTime();
+        UUID id = source.getUUID();
+        double hab = isPerson && entity.person().knows(id) ? entity.person().quiet() : 0.0;
+        boolean familiar = entity.pet().ownedBy(id);
+        if (!familiar && isPerson) {
+            var contact = SocialDisposition.contact(entity, source);
+            familiar = contact.closeness() >= BondLevels.TRUST_FAMILIAR && contact.fear() < BondLevels.AFFECTION_FEAR_LIMIT;
+        }
+        double guard = Math.max(sleepAlert, Math.max(entity.person().alert(), personality.fear(id) / 100.0));
+        double depth = sleepDepth();
+        var result = SleepWakeMath.disturb(depth, proximity, loudness,
+                personality.boldness(), familiar, hab, guard, !entity.family().adult());
+        // After SLEEP_ON or a mere TWITCH, listen again at the next 5t clock; only a half or full wake closes the ear for 40t.
+        approachNextAt = now + (result.outcome().ordinal() >= SleepWakeMath.ApproachOutcome.HALF_AWAKE.ordinal() ? 40 : 5);
+        // A mere twitch makes nothing of who came: else its own twitch would put it on its guard and wake it at the next look.
+        if (isPerson && result.outcome().ordinal() >= SleepWakeMath.ApproachOutcome.HALF_AWAKE.ordinal()) entity.person().noteApproach(source, true);
+        GameplayLog.limited(entity, "sleep", "approach:" + result.outcome(), 40,
+                "approach outcome={} actor={} reason={} depth={} hab={} guard={} prox={} loud={} score={}",
+                result.outcome().name().toLowerCase(java.util.Locale.ROOT), id, result.reason(),
+                Math.round(depth * 100) / 100.0, Math.round(hab * 100) / 100.0,
+                Math.round(guard * 100) / 100.0, Math.round(proximity * 100) / 100.0,
+                Math.round(loudness * 100) / 100.0, Math.round(result.score() * 100) / 100.0);
+        switch (result.outcome()) {
+            case SLEEP_ON -> { return false; }
+            case TWITCH -> { entity.getLookControl().setLookAt(source, 12, 12); return false; }
+            case HALF_AWAKE -> {
+                wakeUnified(cause, "disturb_half_awake", source, false, 0, false);
+                entity.getLookControl().setLookAt(source, 15, 15);
+                Performances.play(entity, "fear.wake_dazed", Facts.of("wake_dazed"));
+                if (source instanceof YukkuriEntity y && y.profile().dangerToYukkuri()) entity.status().reactions().threat().heardPredator(source, now);
+                return true;
+            }
+            case START_UP -> {
+                wakeUnified(cause, "disturb_startle", source, false, 0, true);
+                entity.mind().mood().spike(2.2f);
+                entity.getLookControl().setLookAt(source, 30, 30);
+                Performances.play(entity, "fear.wake_startled", Facts.of("wake_startle_peer"));
+                if (source instanceof YukkuriEntity y && y.profile().dangerToYukkuri()) entity.status().reactions().threat().heardPredator(source, now);
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Until this tick a peer-woken body does not lie down again, and whom it answered by keeping its place (not saved: a reload forgets both). */
@@ -566,24 +873,31 @@ public final class YukkuriLife {
      */
     public boolean wakeByPeer(YukkuriEntity waker, WakeMath.Style style) {
         if (!wakeableByVoice() || entity.coldStiff()) return false;
-        GameplayLog.event(entity, "sleep", "woke by=peer waker=#{} waker_uuid={} style={} energy={} grace={}",
-                waker.getId(), waker.getUUID(), style, energy, WakeMath.GRACE);
-        stopFatigueRest();
-        interrupt();
-        if (entity.house().sleeping()) entity.house().stop();
+        wakeUnified(SleepWakeMath.WakeCause.PEER, "peer", waker, false, 0, style == WakeMath.Style.ROUGH);
         wokenUntil = level().getGameTime() + WakeMath.GRACE;
         restWait = Math.max(restWait, WakeMath.GRACE);
         holdsAgainst = null;
         return true;
     }
 
+    /** Labour gets through any sleep, a drugged one too. */
+    public void wakeForLabour() {
+        if (!inSleepTask()) return;
+        doses.stopSedation();
+        interrupt();
+    }
+
     public void wakeForService() {
-        if (!isSleeping()) return;
+        if (!wakeableByVoice()) return;
+        float before = energy;
+        energy = Math.max(50, energy);
+        GameplayLog.event(entity, "sleep", "woken by=service sleepiness={} -> {}", 100 - before, 100 - energy);
+        stopFatigueRest();
         interrupt();
         if (entity.house().sleeping()) entity.house().stop();
     }
     private void accountEnvironmentalWake() {
-        if(energy>=50 || !isSleeping())return;
+        if(energy>=50 || !inSleepTask())return;
         if(entity.isPanicking() || entity.isOnFire() || entity.isInWaterOrBubble() || hotFloor.active()
                 || rainOnBody() || temperature.unsafeSleep() && !coldPaperSleepAllowed()) {
             GameplayLog.event(entity,"sleep","woken during interruption sleepiness={} -> 50",100-energy);
@@ -981,7 +1295,10 @@ public final class YukkuriLife {
         if (EcologyRoutines.predator(entity)) return entity.predator().spent();
         return hungryAwake() && !entity.childhood().shouldStayWithParents() && energy < (isSleeping() ? FOOD_TRIP_ENERGY : BodyAbility.TIRED_ENERGY);
     }
-    public boolean isSleeping() { return fatigueActive() || (task == Task.SLEEP || foundCover.sleeping()) && sleepTicks >= 20 && wakeAt == 0 || entity.house().sleeping(); }
+    /** The one question for whether this body is actively asleep (eyes closed, not entering or mid-stretch). A drugged sleep counts wherever the body is. */
+    public boolean isSleeping() { return drugSleep() > 0 || fatigueActive() || (task == Task.SLEEP || foundCover.sleeping()) && sleepTicks >= 20 && wakeAt == 0 || entity.house().sleeping(); }
+    /** True whenever this body holds any sleep task (entering, asleep, finishing its wake stretch, or drugged sleep). */
+    public boolean inSleepTask() { return drugSleep() > 0 || fatigueActive() || task == Task.SLEEP || foundCover.sleeping() || entity.house().sleeping() || entity.house().enteringSleep(); }
     /** Lying down to sleep or already asleep (the settling steps of the sleep task count). */
     public boolean goingToSleep() { return (task == Task.SLEEP || foundCover.sleeping()) && wakeAt == 0 || isSleeping(); }
     public boolean outingResting() { return outingRest; }
@@ -997,11 +1314,8 @@ public final class YukkuriLife {
                 && !entity.isInWaterOrBubble() && !entity.isOnFire() && mealTicks() == 0) energy = Math.min(100, energy + .5f);
     }
     public void wakeInHat() {
-        if (task != Task.SLEEP) return;
-        boolean rested = sleepTicks >= 220;
-        if(sleepTicks>=20)GameplayLog.event(entity,"sleep","end source=hat ticks={} energy={} nutrition={} rested={}",sleepTicks,energy,nutrition,rested);
-        task = Task.NONE; resetSleep(); restWait = restInterval();
-        if (rested && !entity.family().woke()) Performances.play(entity, "neutral.wake", Facts.of("awake"));
+        if (!wakeableByVoice()) return;
+        wakeUnified(SleepWakeMath.WakeCause.ENVIRONMENT, "lifted_from_hat", null, false, 0, false);
     }
     public boolean wantsCrawl() {
         return task == Task.FOOD && mealTicks() == 0 && targetFood != null && targetFood.isAlive()
@@ -1162,6 +1476,8 @@ public final class YukkuriLife {
         }
         if (!entity.isAlive()) return;
         tickGroggy();
+        tickSleepAlert();
+        tickSleepApproach();
         accessory.tick();
         denRaid.look();
         foundCover.look();
@@ -1204,7 +1520,7 @@ public final class YukkuriLife {
         }
         if (ageTicks % 20 == 0) {
             if(starving())entity.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,40,0,false,false,true));
-            boolean slow = starving() || energy <= 25 || dryness >= SEVERE_THIRST;
+            boolean slow = starving() || energy <= 25 && !BodyAbility.runsOnAdrenaline(entity) || dryness >= SEVERE_THIRST;
             if(slow)entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,40,1,false,false,true));
             if(slow != observedNeedSlowness) {
                 observedNeedSlowness = slow;
@@ -1233,13 +1549,15 @@ public final class YukkuriLife {
         }
         temperature.tick();
         if (!entity.isAlive() || entity.inert()) return;
-        if(isSleeping() && (entity.isPanicking() || entity.isOnFire() || entity.isInWaterOrBubble()
+        if(inSleepTask() && (entity.isPanicking() || entity.isOnFire() || entity.isInWaterOrBubble()
                 || rainOnBody() || temperature.unsafeSleep() && !coldPaperSleepAllowed())) wakeForDanger("environment");
         if (entity.isPanicking() || entity.isOnFire() || entity.isInWaterOrBubble()) {
-            if (mealTicks() > 0 || task != Task.NONE || foundCover.active() || sprayDelay()>0 || drugSleep()>0) interrupt();
+            if (sprayDelay() > 0 || drugSleep() > 0) doses.stopSedation();
+            if (mealTicks() > 0 || task != Task.NONE || foundCover.active()) interrupt();
             return;
         }
         doses.tickSpray();
+        doses.tickDrugSleep();
         if (!garbage.rummaging() && !meal.tickChew()) return;
         if (homeWait == 0) { homeWait = 200; if(maintainHome())homeWait=20; }
     }
@@ -1324,7 +1642,7 @@ public final class YukkuriLife {
                 "interrupted source=life ticks={} energy={} nutrition={} panic={} water={} fire={}", () -> new Object[]{
                     sleepTicks,energy,nutrition,entity.isPanicking(),entity.isInWaterOrBubble(),entity.isOnFire()});
         meal.clearInterrupted(); doses.clearReturnBottle();
-        doses.stopSedation();drinkTicks=0;
+        drinkTicks=0;
         endFoodGlass();
         endFoodBeg(false);
         resetSleep(); toiletTicks = 0; task = Task.NONE; targetFood = null; targetBlock = null;
@@ -1506,10 +1824,10 @@ public final class YukkuriLife {
             energy = Math.min(100, energy + (entity.family().repressed() && !drugged ? .8f * rest : rest));
         }
         int stretch = ClipMarkers.of(Behaviors.WAKE).length();
-        if (drugged && drugSleep() == 0) wakeAt = SLEEP_TICKS + stretch;
+        if (drugged && drugSleep() == 0) { wakeAt = sleepTicks + stretch; wakeCause = "drug_ended"; }
         else if (wakeAt == 0 && drugSleep() == 0) {
             String need = sleepTicks % 20 == 0 ? needWakeCause() : null;
-            if (sleepTicks >= 20 && cover.humanNearBench()) wakeAt = sleepTicks + stretch;
+            if (sleepTicks >= 20 && cover.humanNearBench()) wakeNow("human_near");
             else if (sleepTicks >= sleepDuration() && nutrition < 15) wakeNow("hunger");
             else if (need != null) wakeNow(need);
             else if (sleepTicks >= SLEEP_TICKS && (!sleepTime() || cover.restingAtBench())) wakeAt = sleepTicks + stretch;
@@ -1583,7 +1901,7 @@ public final class YukkuriLife {
             case BEG -> NeedDesire.begErrand(nutrition, t.attached(), t.caring());
             case BED_CLAIM -> NeedDesire.bedClaim(energy, restTime());
             case OUTING_REST -> NeedDesire.outingRest(energy);
-            case REST -> NeedDesire.rest(energy, restTime());
+            case REST -> NeedDesire.rest(energy, restTime(), sleepArousal(), knownDangerNear());
             case NAP -> NeedDesire.nap(energy);
         };
     }
@@ -1711,7 +2029,7 @@ public final class YukkuriLife {
             want(out, Want.BED_CLAIM, "bed", band(energy), restTime(), comfortDue(), home.nextBedSearch());
         // Asleep it says nothing: a line that waits for its turn is said before it settles down, as before a stroll.
         if (entity.hasDelayedLine()) return;
-        if (!entity.isPassenger() && homeProvider().ordinaryRestAllowed(this) && entity.outing().restsHere()) want(out, Want.OUTING_REST, "outing", band(energy), level().isRainingAt(entity.blockPosition()), dryStand(entity.blockPosition()), SurfaceApproach.supportedGround(entity, entity.position()));
+        if (!entity.isPassenger() && homeProvider().ordinaryRestAllowed(this) && mayLieDown() && entity.outing().restsHere()) want(out, Want.OUTING_REST, "outing", band(energy), level().isRainingAt(entity.blockPosition()), dryStand(entity.blockPosition()), SurfaceApproach.supportedGround(entity, entity.position()));
         if (mayRest())
             want(out, Want.REST, "energy=" + Math.round(energy), band(energy), restTime(), temperature.unsafeSleep(), bedLook, comfortDue(), quietSite(entity.blockPosition()));
         if (canNap()) want(out, Want.NAP, "nap", band(energy));
@@ -1899,9 +2217,10 @@ public final class YukkuriLife {
 
     private boolean startOutingRest() {
         var here = entity.blockPosition();
-        if (!dryStand(here) || !SurfaceApproach.supportedGround(entity, entity.position()) || level().isRainingAt(here)) return false;
+        if (!mayLieDown() || !dryStand(here) || !SurfaceApproach.supportedGround(entity, entity.position()) || level().isRainingAt(here)) return false;
         targetBlock = null;
         task = Task.SLEEP;
+        sleepStartEnergy = energy;
         resetSleep();
         outingRest = true;
         GameplayLog.event(entity, "pet", "outing rest begin energy={} band={}", energy, entity.outing().restBand());
@@ -1967,7 +2286,7 @@ public final class YukkuriLife {
     /** A nap is the body's own choice at the end of its tether, not a reflex: the collapse at energy 0 stays the fatigue goal's. */
     private boolean canNap() {
         boolean encountering = entity.getNavigation() instanceof YukkuriGroundNavigation g && g.encountering();
-        return !isSleeping() && !wokenByPeer() && !entity.family().stemFoodUrgent() && !temperature.active()
+        return !isSleeping() && mayLieDown() && !entity.family().stemFoodUrgent() && !temperature.active()
                 && napReady && energy > 0 && energy <= 25 && nutrition >= 30 && !encountering && canFatigueRest(false);
     }
 
@@ -2045,7 +2364,9 @@ public final class YukkuriLife {
         return spentHungry() && dryStand(here) && !level().isRainingAt(here);
     }
     private boolean wantsOrdinarySleep() {
-        return !entity.family().stemFoodUrgent() && restWait == 0 && drowsy() && !entity.family().mealAwaits() && needWakeCause() == null;
+        return !entity.family().stemFoodUrgent() && restWait == 0 && drowsy() && mayLieDown()
+                && !(inStorm() && energy > 15)
+                && !entity.family().mealAwaits() && needWakeCause() == null;
     }
 
     /**
@@ -2286,7 +2607,8 @@ public final class YukkuriLife {
             }
             case TEMPERATURE -> {
                 if (!temperature.tickGoal()) stopGoal();
-                else if (!entity.family().stemFoodUrgent() && restWait == 0 && (energy <= restThreshold() || restTime()) && temperature.beginSleepAtRefuge()) {
+                else if (!entity.family().stemFoodUrgent() && restWait == 0 && drowsy() && mayLieDown()
+                        && temperature.beginSleepAtRefuge()) {
                     task = Task.SLEEP; resetSleep(); targetBlock = null;
                 }
             }
@@ -2433,7 +2755,7 @@ public final class YukkuriLife {
                 if (temperature.hasTemporarySleepSite() && !temperature.canSleepAtRefuge()) { stopGoal(); break; }
                 if(level().isRainingAt(entity.blockPosition())){doses.clearDrugSleep();stopGoal();homeWait=0;break;}
                 entity.getNavigation().stop(); sleepTicks++;
-                if (sleepTicks == 1) entity.speak("sleep");
+                if (sleepTicks == 1) { sleepStartEnergy = energy; entity.speak("sleep"); }
                 entity.keepsake().onSleepTick(sleepTicks, wakeAt > 0);
                 boolean drugged = drugSleep() > 0;
                 if(drugged){doses.tickDrugSleep();sleepTicks=Math.min(sleepTicks,600);}
@@ -2465,7 +2787,7 @@ public final class YukkuriLife {
                 }
                 // Waking rested it lies there one long stretch and yawn (the wake clip); hunger gets it straight up to eat.
                 int stretch = ClipMarkers.of(Behaviors.WAKE).length();
-                if (drugged && drugSleep() == 0) wakeAt = SLEEP_TICKS + stretch; // a drug's sleep keeps its own finite wake
+                if (drugged && drugSleep() == 0) { wakeAt = sleepTicks + stretch; wakeCause = "drug_ended"; } // a drug's sleep wakes right as it wears off, never as rested
                 else if (wakeAt == 0 && drugSleep() == 0) {
                     // Real needs end a sleep at once, with the thresholds the daytime plan uses (checked once a second, like the nest sample).
                     String need = sleepTicks % 20 == 0 ? needWakeCause() : null;
@@ -2875,7 +3197,7 @@ public final class YukkuriLife {
 
     private boolean seesOfferedWindowFood(Player player) {
         return !player.isSpectator() && seeksOfferedFood(player) && (LearnedFear.hungerOverrides(entity)
-                || personality.fear(player.getUUID()) < BondLevels.SOCIAL_FEAR_LIMIT);
+                || !LearnedFear.waryOf(entity, player));
     }
 
     private void seekFoodAtGlass() {
@@ -3279,8 +3601,9 @@ public final class YukkuriLife {
             if (way == IntentRunner.Result.DONE) {
                 if (meal.inspectsStrangeFood(targetFood)) return;
                 var rivals = level().getEntitiesOfClass(YukkuriEntity.class, targetFood.getBoundingBox().inflate(1.5), other ->
-                        other != entity && other.isAlive() && other.life().canEat() && entity.hasLineOfSight(other)
-                                && !other.life().foodRejected(targetFood));
+                        other != entity && other.isAlive() && other.life().canEat() && Senses.sees(entity, other)
+                                && !other.life().foodRejected(targetFood)
+                                && (!other.life().contestsFood() || targetFood.equals(other.life().targetFood)));
                 int wait=nutrition<FoodOrder.STARVING_BELOW?0:queueBudget;
                 // Only a portion too small for everyone is contested. Two fed-enough adults stage a contest at it (the verdict lands in
                 // foodVerdict); a starving body never stands to contest and takes it, and a pair that cannot stage one (a child, a pair
@@ -3289,7 +3612,8 @@ public final class YukkuriLife {
                 boolean scarce = targetFood.getItem().getCount() <= rivals.size();
                 boolean looksHungry = looksHungry();
                 // A fed body does not pull a rival that visibly looks hungry into a contest: that one goes first by the order below.
-                if (scarce && nutrition >= FoodOrder.STARVING_BELOW && rivals.stream().anyMatch(rival -> rival.life().contestsFood() && rival.life().standsToContestFood()
+                if (scarce && nutrition >= FoodOrder.STARVING_BELOW && rivals.stream().anyMatch(rival -> rival.life().contestsFood()
+                        && targetFood.equals(rival.life().targetFood) && rival.life().standsToContestFood()
                         && (looksHungry || !rival.life().looksHungry())
                         && entity.groupInteraction().contest(rival, ContestPrizes.food(targetFood)))) return;
                 boolean behindRival = scarce && rivals.stream().anyMatch(rival ->

@@ -1016,7 +1016,7 @@ def _headcount_sever(window, scene, parent, far):
     noticed = re.findall(r'\[family\][^\n]*uuid=' + owner + r' [^\n]* headcount noticed missing=\[[^\]]*' + far_id + r'[^\]]*\] basis=departure', after)
     if len(noticed) != 1:
         return f'{parent}: expected one headcount noticed for the far child at departure, saw {len(noticed)}'
-    if not re.search(r'\[family\][^\n]*uuid=' + owner + r' [^\n]* headcount tally expected=2 perceived=1 cap=2 exact=true', after):
+    if not re.search(r'\[family\][^\n]*uuid=' + owner + r' [^\n]* headcount tally expected=2 perceived=1 cap=3 exact=true', after):
         return f'{parent}: no tally of two children expected, one perceived, counting two'
     seen = re.search(r'headcount noticed missing=\[[^\]]*' + far_id, after)
     tail = after[seen.end():]

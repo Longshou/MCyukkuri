@@ -12,9 +12,9 @@ public final class SpeechTiming {
      * caller gave it) of a higher priority than the line it breaks in on. Inside the gap after a finished line, a new urgent event enters
      * at once while repeats of the same cry keep the gap. After an ordinary line (priority below 2) a further quiet keeps chatter apart.
      */
-    private boolean available(long now, int incomingPriority, boolean urgent, String incomingEvent) {
+    private boolean available(long now, int incomingPriority, boolean urgent, String incomingEvent, boolean freshCall) {
         if (now < end) return urgent && incomingPriority > priority;
-        if (urgent && distinct(incomingEvent)) return true;
+        if (urgent && (freshCall || distinct(incomingEvent))) return true;
         if (now < opens(incomingPriority)) return urgent && incomingPriority > priority;
         return !(now < quiet && incomingPriority < 2);
     }
@@ -37,7 +37,11 @@ public final class SpeechTiming {
     }
 
     public boolean canSpeak(long now, int incomingPriority, boolean urgent, String incomingEvent) {
-        return available(now, incomingPriority, urgent, incomingEvent);
+        return canSpeak(now, incomingPriority, urgent, incomingEvent, false);
+    }
+
+    public boolean canSpeak(long now, int incomingPriority, boolean urgent, String incomingEvent, boolean freshCall) {
+        return available(now, incomingPriority, urgent, incomingEvent, freshCall);
     }
 
     /** Whether the speaker is between lines: nothing running and the gap after the last one over. */
@@ -50,7 +54,11 @@ public final class SpeechTiming {
     }
 
     public long nextStart(long now, int incomingPriority, boolean urgent, String incomingEvent) {
-        if (urgent && distinct(incomingEvent)) return incomingPriority > priority ? now : Math.max(now, end);
+        return nextStart(now, incomingPriority, urgent, incomingEvent, false);
+    }
+
+    public long nextStart(long now, int incomingPriority, boolean urgent, String incomingEvent, boolean freshCall) {
+        if (urgent && (freshCall || distinct(incomingEvent))) return incomingPriority > priority ? now : Math.max(now, end);
         return Math.max(now, Math.max(opens(incomingPriority), incomingPriority < 2 ? quiet : 0));
     }
 
@@ -73,7 +81,11 @@ public final class SpeechTiming {
     }
 
     public boolean admit(long now, int duration, int incomingPriority, boolean urgent, String incomingEvent) {
-        if (!available(now, incomingPriority, urgent, incomingEvent)) return false;
+        return admit(now, duration, incomingPriority, urgent, incomingEvent, false);
+    }
+
+    public boolean admit(long now, int duration, int incomingPriority, boolean urgent, String incomingEvent, boolean freshCall) {
+        if (!available(now, incomingPriority, urgent, incomingEvent, freshCall)) return false;
         begin(now, duration, incomingPriority, false, incomingEvent);
         return true;
     }

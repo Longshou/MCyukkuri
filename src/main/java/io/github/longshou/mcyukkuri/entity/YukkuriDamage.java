@@ -5,6 +5,7 @@ import io.github.longshou.mcyukkuri.body.BodyFood;
 import io.github.longshou.mcyukkuri.body.BodyHit;
 import io.github.longshou.mcyukkuri.body.BodyWound;
 import io.github.longshou.mcyukkuri.body.HurtResult;
+import io.github.longshou.mcyukkuri.body.InjuryModel;
 import io.github.longshou.mcyukkuri.entity.component.Interrupt;
 import io.github.longshou.mcyukkuri.entity.component.InterruptContext;
 import io.github.longshou.mcyukkuri.entity.component.InterruptPhase;
@@ -20,6 +21,7 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
 /** One synchronous hurt/death transaction owner; public entity overrides delegate once. */
@@ -61,7 +63,7 @@ final class YukkuriDamage {
         // A melee swing at a stiff body is chiselling (InteractionDispatch#chisel); only a sweep of another target reaches here, and the shell takes nothing from it.
         if(owner.coldStiff()&&source.is(DamageTypes.PLAYER_ATTACK)&&source.getDirectEntity() instanceof Player)return HurtResult.REJECTED;
         // A body kept still for the scene start cannot step off a hot block, so the floor does not burn it until the hold ends.
-        if(source.is(DamageTypes.HOT_FLOOR)&&owner.getTags().contains(SceneHold.TAG))return HurtResult.REJECTED;
+        if(InjuryModel.underfoot(source)&&owner.getTags().contains(SceneHold.TAG))return HurtResult.REJECTED;
         exhaustionDamageDepth++;
         Transaction previous=current;
         try {
@@ -73,7 +75,7 @@ final class YukkuriDamage {
                 return HurtResult.REJECTED;
             current=transaction;
             boolean accepted=owner.hurtBase(source,amount);
-            if(accepted && source.is(DamageTypes.HOT_FLOOR))owner.life().hotFloor().burned();
+            if(accepted && InjuryModel.underfoot(source) && !owner.coldStiff() && !owner.inert())owner.life().hotFloor().burned();
             boolean physicalHit=accepted&&transaction.hit.physical()&&!YukkuriLife.isWaterDamage(source);
             boolean notify=physicalHit&&owner.isAlive();
             // One activation spike for the impact, including a knock that leaves no wound.
@@ -83,7 +85,8 @@ final class YukkuriDamage {
             boolean breaks=notify&&kind!=BodyHit.Kind.BOUT;
             var interruption=InterruptContext.hurt(source);
             if(breaks) {
-                owner.life().wakeForDanger("damage");
+                var attacker = source.getEntity() instanceof LivingEntity other && other != owner ? other : null;
+                owner.life().wakeForStrike(attacker, amount, owner.getMaxHealth());
                 owner.interrupt(interruption,InterruptPhase.BEFORE_INJURY);
             }
             var result=settle(transaction,accepted);
@@ -104,14 +107,12 @@ final class YukkuriDamage {
                 if(breaks) owner.interrupt(interruption,InterruptPhase.AFTER_STATUS_HURT);
                 // One draw per accepted hit on a carrying parent: it may shake one young loose (ParentCarry#struck).
                 owner.family().carry().struck(result.loss());
-                if(kind!=BodyHit.Kind.BOUT&&source.getEntity() instanceof YukkuriEntity attacker)
-                    GroupInteractionGoal.witnessedAttack(owner,attacker);
                 owner.operations().damaged(source);
                 owner.settlement().attackedBy(source,false);
                 if(breaks) owner.interrupt(interruption,InterruptPhase.AFTER_ATTACK_NOTIFICATIONS);
             }
             // Every hit by something (an attacker, a projectile, a falling thing) or a blow, bite or bout shows its face at once (E12); burns and the like do not; a fall that hurts does.
-            if(notify&&owner.isAlive()&&!owner.body().dying()&&kind!=BodyHit.Kind.ATTACHMENT&&(source.getDirectEntity()!=null||kind==BodyHit.Kind.BLOW
+            if(notify&&owner.isAlive()&&!owner.body().dying()&&!owner.life().dazedFromStrike()&&kind!=BodyHit.Kind.ATTACHMENT&&(source.getDirectEntity()!=null||kind==BodyHit.Kind.BLOW
                     ||kind==BodyHit.Kind.BITE||kind==BodyHit.Kind.BITE_WOUND||kind==BodyHit.Kind.BOUT||source.is(DamageTypeTags.IS_FALL)&&result.loss()>0))
             {
                 int span=owner.struckBeat(result.loss()>0);
@@ -119,6 +120,9 @@ final class YukkuriDamage {
             }
             if(physicalHit && kind!=BodyHit.Kind.BOUT && kind!=BodyHit.Kind.ATTACHMENT)
                 owner.status().reactions().threat().struck(source, result.loss(), kind, "hurt");
+            // After KinWitness.struck runs inside threat().struck so a kin responder is skipped here.
+            if(notify&&owner.isAlive()&&kind!=BodyHit.Kind.BOUT&&source.getEntity() instanceof YukkuriEntity attacker)
+                GroupInteractionGoal.witnessedAttack(owner,attacker,result.loss());
             // After the stance exists: the claim follows the reaction chosen for this blow.
             if(notify&&owner.isAlive()&&source.getEntity() instanceof Player attackerPlayer)HomeClaim.attacked(owner,attackerPlayer);
             return result;

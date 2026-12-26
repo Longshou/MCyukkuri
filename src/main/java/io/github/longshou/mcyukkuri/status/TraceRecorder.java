@@ -19,6 +19,7 @@ import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.FamilyNest;
 import io.github.longshou.mcyukkuri.headwear.JunkHeadwear;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
+import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.life.PlacedDollEntity;
 import io.github.longshou.mcyukkuri.play.RollingToyEntity;
 import io.github.longshou.mcyukkuri.social.PlacedTreasureEntity;
@@ -34,6 +35,7 @@ import io.github.longshou.mcyukkuri.motor.MouthOccupancy.Purpose;
 import io.github.longshou.mcyukkuri.motor.surface.HostFrame;
 import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
 import io.github.longshou.mcyukkuri.motor.surface.SurfaceHost;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -50,7 +52,9 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -77,6 +81,11 @@ public final class TraceRecorder {
     private static final int SCHEMA = 1;
     private static final int MAX_ACTORS = 512;
     private static final int LIGHT_POSITION_TICKS = 40;
+    private static final int DENSE_PERSON_TICKS = 10;
+    private static final int PERSON_SENSE_TICKS = 10;
+    private static final double PERSON_RANGE_SQR = 48 * 48;
+    private static final double PERSON_SENSE_RANGE_SQR = 24 * 24;
+    private static final double PERSON_MOVE_THRESHOLD_SQR = 0.5 * 0.5;
     private static final double JUMP_SUSPECT = .25;
     private static final double GROUNDED_VERTICAL_SLACK = .6;
     /** Existing local-interaction range; scope only, never a gameplay decision. */
@@ -88,6 +97,7 @@ public final class TraceRecorder {
     private static final StackWalker WALKER = StackWalker.getInstance();
     private static final Object LOG_LOCK = new Object();
     private static final Map<UUID, ActorCache> ACTORS = new HashMap<>();
+    private static final Map<UUID, PersonCache> PEOPLE = new HashMap<>();
     private static final Map<ResourceKey<Level>, SceneWindow> WINDOWS = new HashMap<>();
 
     private static Mode mode = Mode.OFF;
@@ -126,12 +136,25 @@ public final class TraceRecorder {
         private JsonObject previousLight;
         private long previousLightTick;
         private boolean lifeKnown;
+        private JsonArray seenPeople = new JsonArray();
+        private long lastSeenTick = Long.MIN_VALUE;
 
         private ActorCache(Entity entity, SceneWindow window) {
             this.level = (ServerLevel) entity.level();
             this.uuid = entity.getUUID();
             this.window = window;
         }
+    }
+
+    private static final class PersonCache {
+        private final ServerLevel level;
+        private Vec3 lastPos;
+        private long lastTick = Long.MIN_VALUE;
+        private String lastName = "";
+        private String lastItem = "";
+        private int lastFlags;
+
+        private PersonCache(ServerLevel level) { this.level = level; }
     }
 
     public static Mode mode() { return mode; }
@@ -158,6 +181,7 @@ public final class TraceRecorder {
         costSummary();
         mode = next;
         ACTORS.clear();
+        PEOPLE.clear();
         modeStartedNanos = System.nanoTime();
         modeTicks = modeWorkNanos = modeRecorderNanos = modeBytes = 0;
         lastTickEndNanos = mode == Mode.OFF ? 0 : System.nanoTime();
@@ -174,6 +198,7 @@ public final class TraceRecorder {
         lastTickLevel = event.getServer().overworld();
         lastTick = lastTickLevel.getGameTime();
         ACTORS.clear();
+        PEOPLE.clear();
         WINDOWS.clear();
         RANDOM_SEEDED.clear();
         modeStartedNanos = System.nanoTime();
@@ -186,6 +211,7 @@ public final class TraceRecorder {
         stopWatchdog();
         mode = Mode.OFF;
         ACTORS.clear();
+        PEOPLE.clear();
         WINDOWS.clear();
         ModRandom.clear();
         RANDOM_SEEDED.clear();
@@ -290,6 +316,7 @@ public final class TraceRecorder {
         SceneWindow window = new SceneWindow(scene, actualField, level.getGameTime(), box);
         WINDOWS.put(level.dimension(), window);
         ACTORS.clear();
+        PEOPLE.clear();
         JsonObject body = new JsonObject();
         body.addProperty("scene", scene);
         body.addProperty("field", actualField);
@@ -449,6 +476,13 @@ public final class TraceRecorder {
         List<Entity> sampled = new ArrayList<>();
         for (Entity entity : entities) if (selected.containsKey(entity.getUUID())) sampled.add(entity);
         sampled.sort(Comparator.comparing(Entity::getUUID));
+        List<LivingEntity> people = collectPeople(level, entities, sampled, current);
+        Set<UUID> seenPeopleNow = new HashSet<>();
+        for (LivingEntity person : people) {
+            seenPeopleNow.add(person.getUUID());
+            samplePerson(person, current);
+        }
+        PEOPLE.entrySet().removeIf(entry -> entry.getValue().level == level && !seenPeopleNow.contains(entry.getKey()));
         for (Entity entity : sampled) {
             ActorCache cache = cacheFor(entity, selected.get(entity.getUUID()));
             if (!cache.lifeKnown) {
@@ -457,7 +491,7 @@ public final class TraceRecorder {
                 emit(entity, cache.window, "life", life);
                 cache.lifeKnown = true;
             }
-            if (entity instanceof YukkuriEntity y) sampleYukkuri(y, cache);
+            if (entity instanceof YukkuriEntity y) sampleYukkuri(y, cache, people);
             else if (entity instanceof PlacedHatEntity hat) sampleSimple(hat, cache, placedHatState(hat));
             else if (entity instanceof PlacedDollEntity doll) sampleSimple(doll, cache, placedDollState(doll));
             else if (entity instanceof PlacedTreasureEntity treasure) sampleSimple(treasure, cache, placedTreasureState(treasure));
@@ -482,14 +516,118 @@ public final class TraceRecorder {
         return true;
     }
 
-    private static void sampleYukkuri(YukkuriEntity entity, ActorCache cache) {
+    private static List<LivingEntity> collectPeople(ServerLevel level, Iterable<Entity> entities, List<Entity> sampled, SceneWindow current) {
+        if (sampled.isEmpty() && current == null) return List.of();
+        List<LivingEntity> out = new ArrayList<>();
+        for (ServerPlayer player : level.players()) {
+            if (player.isRemoved()) continue;
+            if (current != null && current.box() != null && current.box().inflate(16).contains(player.position()) || nearAny(player, sampled)) {
+                out.add(player);
+            }
+        }
+        for (Entity entity : entities) {
+            if (!(entity instanceof HumanNpc npc) || npc.isRemoved()) continue;
+            if (current != null && current.box() != null && current.box().inflate(16).contains(npc.position()) || nearAny(npc, sampled)) {
+                out.add(npc);
+            }
+        }
+        return out;
+    }
+
+    private static boolean nearAny(Entity person, List<Entity> sampled) {
+        for (Entity actor : sampled) {
+            if (actor instanceof YukkuriEntity && person.distanceToSqr(actor) <= PERSON_RANGE_SQR) return true;
+        }
+        return false;
+    }
+
+    private static void samplePerson(LivingEntity person, SceneWindow window) {
+        ServerLevel level = (ServerLevel) person.level();
+        long now = level.getGameTime();
+        PersonCache cache = PEOPLE.computeIfAbsent(person.getUUID(), ignored -> new PersonCache(level));
+        Vec3 pos = person.position();
+        Vec3 vel = person.getDeltaMovement();
+        boolean npc = person instanceof HumanNpc;
+        boolean spec = person instanceof ServerPlayer sp && sp.isSpectator();
+        boolean sneak = person.isShiftKeyDown();
+        boolean swing = person.swinging;
+        boolean use = person.isUsingItem();
+        int flags = (npc ? 1 : 0) | (spec ? 2 : 0) | (sneak ? 4 : 0) | (swing ? 8 : 0) | (use ? 16 : 0);
+        String name = person.getName().getString();
+        String item = person.getMainHandItem().isEmpty() ? "" : BuiltInRegistries.ITEM.getKey(person.getMainHandItem().getItem()).toString();
+        int cadence = mode == Mode.DENSE ? DENSE_PERSON_TICKS : LIGHT_POSITION_TICKS;
+        boolean moved = cache.lastPos == null || pos.distanceToSqr(cache.lastPos) >= PERSON_MOVE_THRESHOLD_SQR;
+        boolean due = cache.lastTick == Long.MIN_VALUE || now - cache.lastTick >= cadence;
+        boolean changed = flags != cache.lastFlags || !item.equals(cache.lastItem) || !name.equals(cache.lastName);
+        if (!due && !moved && !changed) return;
+        JsonObject body = new JsonObject();
+        body.add("p", vec2(pos));
+        if (vel.lengthSqr() > 1.0E-5) body.add("v", vec2(vel));
+        if (cache.lastTick == Long.MIN_VALUE || !name.equals(cache.lastName)) body.addProperty("name", name);
+        if (npc) body.addProperty("npc", true);
+        if (spec) body.addProperty("spec", true);
+        if (sneak) body.addProperty("sneak", true);
+        if (swing) body.addProperty("swing", true);
+        if (use) body.addProperty("use", true);
+        if (cache.lastTick == Long.MIN_VALUE || !item.equals(cache.lastItem)) body.addProperty("item", item);
+        emit(level, window, person.getUUID().toString(), "pl", body, now);
+        cache.lastPos = pos;
+        cache.lastTick = now;
+        cache.lastName = name;
+        cache.lastItem = item;
+        cache.lastFlags = flags;
+    }
+
+    private static JsonArray vec2(Vec3 value) {
+        return vec(Math.round(value.x * 100.0) / 100.0, Math.round(value.y * 100.0) / 100.0, Math.round(value.z * 100.0) / 100.0);
+    }
+
+    private static JsonElement personState(YukkuriEntity entity) {
+        var awareness = entity.person();
+        var fix = awareness.fix();
+        var sender = awareness.sender();
+        if (fix == null && sender == null) return JsonNull.INSTANCE;
+        JsonObject out = new JsonObject();
+        out.addProperty("id", fix == null ? null : fix.id().toString());
+        out.addProperty("perceived", fix != null && fix.perceived());
+        out.addProperty("att", awareness.attitude().name());
+        out.addProperty("wary", Math.round(awareness.wariness() * 100.0) / 100.0);
+        out.addProperty("alert", Math.round(awareness.alert() * 100.0) / 100.0);
+        out.addProperty("room", Math.round(awareness.room() * 100.0) / 100.0);
+        var ward = awareness.ward();
+        out.addProperty("ward", ward == null ? null : ward.getUUID().toString());
+        if (awareness.knowsHarm()) out.addProperty("harm", true);
+        if (sender != null) out.addProperty("sender", sender.getUUID().toString());
+        return out;
+    }
+
+    private static JsonArray seenPeople(YukkuriEntity entity, ActorCache cache, List<LivingEntity> people, long now) {
+        if (people.isEmpty()) {
+            if (!cache.seenPeople.isEmpty()) cache.seenPeople = new JsonArray();
+            cache.lastSeenTick = now;
+            return cache.seenPeople;
+        }
+        if (cache.lastSeenTick != Long.MIN_VALUE && now - cache.lastSeenTick < PERSON_SENSE_TICKS) return cache.seenPeople;
+        JsonArray out = new JsonArray();
+        for (LivingEntity person : people) {
+            if (person instanceof ServerPlayer sp && sp.isSpectator()) continue;
+            if (person.distanceToSqr(entity) <= PERSON_SENSE_RANGE_SQR && Senses.sees(entity, person)) {
+                out.add(person.getUUID().toString());
+            }
+        }
+        cache.seenPeople = out;
+        cache.lastSeenTick = now;
+        return out;
+    }
+
+    private static void sampleYukkuri(YukkuriEntity entity, ActorCache cache, List<LivingEntity> people) {
         long now = entity.level().getGameTime();
         JsonObject profile = profile(entity);
         if (!profile.equals(cache.profile)) {
             emit(entity, cache.window, "pr", profile);
             cache.profile = profile;
         }
-        JsonObject full = yukkuriState(entity);
+        JsonObject full = yukkuriState(entity, cache, people, now);
         if (mode == Mode.DENSE) {
             emit(entity, cache.window, "st", full);
             cache.emitted = full;
@@ -586,7 +724,17 @@ public final class TraceRecorder {
 
     private static JsonObject cheapState(JsonObject full) {
         JsonObject out = new JsonObject();
-        for (String key : new String[]{"att", "veh", "hold", "dep", "distress", "g", "w", "wr", "iw", "iwr", "hp", "phase", "int", "goals", "stage", "parents"}) out.add(key, full.get(key));
+        for (String key : new String[]{"att", "veh", "hold", "dep", "distress", "g", "w", "wr", "iw", "iwr", "hp", "phase", "int", "goals", "stage", "parents", "partner", "owner", "preg", "lab", "seen"}) out.add(key, full.get(key));
+        // Keep only discrete PersonAwareness transitions in light mode so volatile wary/alert/room floats do not spam rows.
+        JsonElement person = full.get("person");
+        if (person == null || person.isJsonNull()) out.add("person", JsonNull.INSTANCE);
+        else {
+            JsonObject p = person.getAsJsonObject();
+            JsonObject slim = new JsonObject();
+            for (String key : new String[]{"id", "perceived", "att", "ward", "harm", "sender"})
+                if (p.has(key)) slim.add(key, p.get(key));
+            out.add("person", slim);
+        }
         JsonElement action = full.get("act");
         if (action == null || action.isJsonNull()) out.add("act", JsonNull.INSTANCE);
         else {
@@ -612,7 +760,7 @@ public final class TraceRecorder {
         return out;
     }
 
-    private static JsonObject yukkuriState(YukkuriEntity entity) {
+    private static JsonObject yukkuriState(YukkuriEntity entity, ActorCache cache, List<LivingEntity> people, long now) {
         JsonObject out = new JsonObject();
         out.addProperty("tc", entity.tickCount);
         Vec3 position = entity.position();
@@ -740,6 +888,14 @@ public final class TraceRecorder {
         parents.addProperty("mother", entity.family().mother() == null ? null : entity.family().mother().toString());
         parents.addProperty("father", entity.family().father() == null ? null : entity.family().father().toString());
         out.add("parents", parents);
+        UUID partner = entity.family().partner();
+        out.addProperty("partner", partner == null ? null : partner.toString());
+        UUID owner = entity.pet().owner();
+        out.addProperty("owner", owner == null ? null : owner.toString());
+        out.addProperty("preg", entity.family().pregnant());
+        out.addProperty("lab", entity.family().laboring());
+        out.add("seen", seenPeople(entity, cache, people, now));
+        out.add("person", personState(entity));
         BlockPos home = entity.life().homeStand();
         out.add("home", home == null ? JsonNull.INSTANCE : vec(home.getX(), home.getY(), home.getZ()));
         var nest = FamilyNest.bedOccupancy(entity, home);

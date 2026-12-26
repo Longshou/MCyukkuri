@@ -4,7 +4,7 @@ NEWBORNS = '@e[type=#mcylab:yukkuri,distance=..48,nbt={YukkuriFamily:{Stage:"BAB
 
 
 def _caught_birth_release_verify(log):
-    # A caught newborn leaves the hat before the catcher takes the empty hat back: carried out (release) or by its own hop.
+    # A caught newborn waits to be lifted out of the hat by its parent (cause=release) before the catcher takes the empty hat back.
     events = list(re.finditer(r'\[(family|headwear|body)\] \w+ #\d+ uuid=(\S+)[^\n]*', log))
     caught = [e for e in events if e[1] == 'family' and ' birth landed ' in e[0] and 'outcome=HAT' in e[0]]
     if not caught:
@@ -12,7 +12,7 @@ def _caught_birth_release_verify(log):
     for birth in caught:
         child = birth[2]
         off = next((e for e in events if e.start() > birth.start() and e[1] == 'body' and e[2] == child
-                    and ' dismount ' in e[0] and re.search(r'cause=(?:release|hop_takeoff)', e[0])), None)
+                    and ' dismount ' in e[0] and re.search(r'cause=release\b', e[0])), None)
         if off is None:
             return f'caught newborn never left the hat: {child}'
         recovered = next((e for e in events if e.start() > birth.start() and e[1] == 'headwear'
@@ -176,6 +176,64 @@ def _birth_family_ring(sid, far):
 
 _birth_family_ring('birth_family_ring', True)
 _birth_family_ring('birth_family_ring_near', False)
+
+# A person strikes an expecting mother before her family, stays a moment and goes. Four kin with different numbers: who stands up to the
+# person, who begs, who runs; and who comes back once the person is gone. They live in the nest under the open roof, so they stay about it; the
+# leaf walls north are somewhere to hide.
+_ks = {k: uid('kin_stand', k) for k in ('mother', 'mate', 'teen_fond', 'teen_shy', 'teen_cool')}
+_ks_kin = f'Mother:{uuid_nbt(_ks["mother"])},Father:{uuid_nbt(_ks["mate"])}'
+_ks_txt = {k: _uuid_text('kin_stand', k) for k in _ks}
+
+
+def _kin_stand_verify(log):
+    """Each of the four makes up its own mind at the first blow, not all alike, and whoever ran goes back."""
+    first = {}
+    for m in re.finditer(r'\[kin\][^\n]*uuid=(\S+) [^\n]*stands kin=\d+ victim=\S+ choice=(\w+)', log):
+        first.setdefault(m[1], m[2])
+    choices = {name: first.get(_ks_txt[name]) for name in ('mate', 'teen_fond', 'teen_shy', 'teen_cool')}
+    if not all(choices.values()):
+        return f'someone who saw the blow gave no answer: {choices}'
+    if choices['mate'] not in ('RAM', 'PUFF', 'SHIELD'):
+        return f'the bold mate did not stand up to the person: {choices}'
+    if len(set(choices.values())) < 2:
+        return f'all of them did the same: {choices}'
+    ran = {m[1] for m in re.finditer(r'\[kin\][^\n]*uuid=(\S+) [^\n]*stands kin=\d+ victim=\S+ choice=FLEE', log)}
+    for who in ran:
+        if not re.search(rf'\[kin\][^\n]*uuid={who} [^\n]*(?:goes back|came back|found nobody) ', log):
+            return f'one that ran never set out to come back: {who}'
+    return None
+
+
+add('kin_stand', 'family', '你打怀孕的灵梦：家人各有各的反应', '你打怀孕的灵梦：家人各有各的反应',
+    '怀孕的灵梦在棚下的大窝里，胆大的伴侣和三只大孩子都在旁边。你走近时，它们先看你：有的只是盯着，有的退开，有的挡到自己人前面。你打灵梦一下，胆大的伴侣冲上来顶你或挡在中间，'
+    '黏它的孩子护着它或哭着求你别打，胆小又冷淡的逃到树叶后面躲着看。你走远以后，逃走的确认你不在了，再一点点挪回来，舔舔受伤的灵梦。',
+    '走近、打一下、走开，各看约 20 秒', [
+        *shed(0, -1, half=4), *large_nest(0, -1, 'mcyukkuri:large_yukkuri_nest'),
+        yk_on_nest('reimu', 0, -1, 'mother', large=True, uuid=_ks['mother'], label='怀孕的灵梦', yaw=0, lead=True, boldness=45,
+                   kin=f'Partner:{uuid_nbt(_ks["mate"])}', **pair_ready()),
+        yk('marisa', 3, -1, 'mate', uuid=_ks['mate'], label='伴侣·胆大', yaw=0, boldness=92, friendliness=60, attachment=70,
+           kin=f'Partner:{uuid_nbt(_ks["mother"])}', **pair_ready()),
+        yk('reimu', -2, 1, 'teen_fond', uuid=_ks['teen_fond'], stage='teen', label='大孩子·黏妈妈', yaw=0, boldness=50, friendliness=80,
+           attachment=90, kin=_ks_kin, **pair_ready()),
+        yk('reimu', -2, -2, 'teen_shy', uuid=_ks['teen_shy'], stage='teen', label='大孩子·胆小黏人', yaw=0, boldness=8, friendliness=80,
+           attachment=92, kin=_ks_kin, **pair_ready()),
+        yk('marisa', 3, 2, 'teen_cool', uuid=_ks['teen_cool'], stage='teen', label='大孩子·胆小冷淡', yaw=0, boldness=8, friendliness=35,
+           attachment=30, kin=_ks_kin, **pair_ready()),
+        box(-7, 0, -8, -3, 1, -8, 'minecraft:oak_leaves[persistent=true]'), box(3, 0, -8, 7, 1, -8, 'minecraft:oak_leaves[persistent=true]'),
+        f'yukkuri scenario birth {sel("mother")} {sel("mate")} pregnant'], env=DAY, spot='hurt_kin', vantage=(0, 13),
+    at_spawn=[home(name, 0, -1) for name in _ks],
+    reads=[('读怀孕的灵梦', f'yukkuri status {sel("mother")} raw'), ('读伴侣', f'yukkuri status {sel("mate")} raw'),
+           ('读胆小冷淡的', f'yukkuri status {sel("teen_cool")} raw')],
+    smoke=dict(ticks=3400, verify=_kin_stand_verify,
+        commands=[*_passer_by(10, [(0, 12), (0, 12), (.4, 3)], 30, 860)[:-1],   # before anyone has strolled off
+                  *((t, f'execute at {sel("mother")} positioned ~ ~ ~1.4 run yukkuri scenario tool_operator move') for t in (109, 229)),
+                  *((t, f'damage {sel("mother")} 1 minecraft:player_attack by {OPERATOR}') for t in (110, 230)),
+                  *_passer_by(0, [(.4, 3), (.4, 3), (0, 26)], 430, 740)[1:]],
+        expect=[r'\[person\][^\n]* attitude \w+ -> \w+ person=',
+                r'\[kin\][^\n]* stands kin=\d+ victim=\S+ choice=(?:RAM|SHIELD|PUFF) ',
+                r'\[person\][^\n]* looks whether it has gone ',
+                r'\[kin\][^\n]* (?:came back|stays by kin) '],
+        forbid=[r'\[body\][^\n]* death settled']))
 land_birth('birth_stem_caught','茎生实子落进父油的帽子', '茎生实子落进父油的帽子', 'stem', 'marisa',
            '魔理沙父油把帽子放到茎下，帽口对准果实。果实熟了各自脱落：落在帽上的都坐上帽子，落在帽檐上的先坐一下再滚进帽里，帽里挤满时从外侧滚落、落地摔伤；'
     '落到帽外的也摔伤。每次落点都不同，可以重开多看几次。',

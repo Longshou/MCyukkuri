@@ -14,8 +14,8 @@
   "inputs": {
     "buckets": {
       "art/source/placement-fit/swatches/": "2aad7c37ce35fd408fb37fdc162b9d33ac057eada107e98bcdeb495cecdd7956",
-      "src/main/resources/assets/mcyukkuri/yukkuri/": "aa3f365a75e8bad34532e7dd1e6c1e9b7504da0da17a315332b46a84495c5df9",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "18bb366ce800ced97dbeef2a167a4798fe578beb1b5dc749db8e32974bc2dbf5",
+      "src/main/resources/assets/mcyukkuri/yukkuri/": "bd29bc0781f22c928058c47ca17efd9e6a860946d744a1035ff6bcba4f1a86f1",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "2c5f5f7ce5f9bb7d9a6319fcb510f2b3f2798b4b0a45400cde144d8edf78a8d0",
       "standards/yukkuri-library/drafts/remains/": "bd69364bc3580b8745c55b4a3da64e69589e9a4c4bbadc3cba88c65c58a8f8d4",
       "standards/yukkuri-library/expressions/presets/": "b45080e2b9fc6ed3e15b7e11817a7e79338e3e1760720b1c42ae8626e2022302"
     }
@@ -208,8 +208,8 @@
     "buckets": {
       "art/source/placement-fit/swatches/": "2aad7c37ce35fd408fb37fdc162b9d33ac057eada107e98bcdeb495cecdd7956",
       "src/main/resources/assets/mcyukkuri/textures/": "acf256af979256d967be6d5bb2e1469ec03707281ea5d6d79367b2f4714ce3f9",
-      "src/main/resources/assets/mcyukkuri/yukkuri/": "722528e7cb1b6b060992047c286b1b1ec01968fd80da64240c846602831f39ff",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "18bb366ce800ced97dbeef2a167a4798fe578beb1b5dc749db8e32974bc2dbf5",
+      "src/main/resources/assets/mcyukkuri/yukkuri/": "15a7acf4d20a6eb0ae6635ffd6d4223a68c9488e957323167dfe611ec8c217fa",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "2c5f5f7ce5f9bb7d9a6319fcb510f2b3f2798b4b0a45400cde144d8edf78a8d0",
       "standards/yukkuri-library/": "83292a53b29775ec5319a5cfaa4ec5b99d535caa67df9b03ae1ad91dd7dc8e25",
       "standards/yukkuri-library/assembled/alice/textures/": "32190a2d5d3fe9b3cf17d3f82ee539c7cc9cb587aef60a1c116a01e7b2f3574d",
       "standards/yukkuri-library/assembled/chen/textures/": "98beebadbb006bcfdc8e5a9f123540bdcaa1435fa5027c3659b56665951130d8",
@@ -232,10 +232,10 @@
   },
   "listed": {},
   "producers": {
-    "alice-appearance": "f6c05ff60eec49cd",
-    "placement-fit": "1cee223020aef49a",
-    "predator-assets": "d82f1cfa93a1639c",
-    "rare-forms": "142995d86561125a",
+    "alice-appearance": "a6d23c47c44d55bf",
+    "placement-fit": "fe2f49c6f76b13ae",
+    "predator-assets": "97de56cfac0b4e8f",
+    "rare-forms": "48347a1e325e7454",
     "subspecies": "384791b4e6d87a17"
   }
 }

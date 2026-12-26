@@ -4,7 +4,9 @@ import io.github.longshou.mcyukkuri.dialogue.ReactionSpeech;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
-import io.github.longshou.mcyukkuri.motor.Motor;
+import io.github.longshou.mcyukkuri.motor.BodyAbility;
+import io.github.longshou.mcyukkuri.motor.MotorOwner;
+import io.github.longshou.mcyukkuri.motor.action.Stagger;
 import io.github.longshou.mcyukkuri.pet.PetScenes;
 import io.github.longshou.mcyukkuri.pet.rules.HouseRule;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath.Choice;
@@ -15,11 +17,14 @@ import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.event.WildEvents;
+import io.github.longshou.mcyukkuri.family.CareScan;
 import io.github.longshou.mcyukkuri.headwear.Recognition;
+import io.github.longshou.mcyukkuri.life.Participation;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.settlement.SettlementSociety;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality.Trait;
 import io.github.longshou.mcyukkuri.intent.Commitment;
@@ -40,25 +45,36 @@ import net.minecraft.world.phys.Vec3;
 public final class GroupInteractionGoal {
     private enum Kind { SUMO, BULLY, PROTECT, CONTEST }
     /** A bout nobody ticks (its goal never took the body) ends at this age in game ticks. */
-    private static final int STALE = 300;
+    private static final int STALE = 460;
     private static final class Bout {
         final YukkuriEntity first, second;
         final Kind kind;
         YukkuriEntity protectedPeer;
         Contest contest;
+        /** The shoving match of a friendly sumo; a contest settled by one keeps its own. */
+        Tussle tussle;
+        Tussle tussle() { return contest == null ? tussle : contest.tussle(); }
         long created;
         int ticks, contactTicks;
         boolean ended;
         /** The bout opens without the shared reaction (a contest or a keepsake snatch plays its own beats). */
         boolean silent;
         Choice rule = Choice.ALLOW;
-        String lastPushedFace = "";
-        Bout(YukkuriEntity first, YukkuriEntity second, Kind kind) { this.first=first;this.second=second;this.kind=kind; }
+        Bout(YukkuriEntity first, YukkuriEntity second, Kind kind) {
+            this.first=first;this.second=second;this.kind=kind;
+            if(kind==Kind.SUMO)tussle=new Tussle(first,second);
+        }
     }
     private final YukkuriEntity entity;
     private final PeerDefense defense;
     private final GoTo.Travel approach = new GoTo.Travel();
+    private final CareScan scan = new CareScan();
     private Bout bout;
+    /** The bout's hold on this body's feet for a shove it takes part in; a body thrown off its balance is in nobody's hands. */
+    private final MotorOwner feet = new MotorOwner() {
+        @Override public String ownerId() { return DOMAIN; }
+        @Override public boolean active() { return GroupInteractionGoal.this.active() && !(entity.motor().current() instanceof Stagger); }
+    };
     private int cooldown, scanWait;
     private boolean defending, joined;
     public GroupInteractionGoal(YukkuriEntity entity) { this.entity=entity;defense=new PeerDefense(entity); }
@@ -102,28 +118,30 @@ public final class GroupInteractionGoal {
     public void clock() {
         defense.checkOpponent();
         if(cooldown>0)cooldown--;if(scanWait>0)scanWait--;
-        if(active()&&!valid())stop();
+        scan.tick();
+        if(active()&&!valid())breakInvalid();
         else if(bout!=null&&bout.ended)leave(bout);
     }
     public CompoundTag save() { var tag=new CompoundTag();tag.putInt("Cooldown",cooldown);return tag; }
     public void load(CompoundTag tag) { interrupt();cooldown=Math.clamp(tag.getInt("Cooldown"),0,24000); }
     private ServerLevel level() { return (ServerLevel)entity.level(); }
-    /** Free of every other engagement; the needs are asked separately, because a contest is fought by the needy. */
-    private static boolean free(YukkuriEntity e) {
-        return !WildEvents.reserved(e) && !e.groupInteraction().defense().active() && e.isAlive()&&!e.isRemoved()&&!e.isPanicking()&&!e.isCommandPlaying()&&!e.operations().active()
-                &&!e.life().isSleeping()&&e.life().mealTicks()==0&&e.body().condition().readyForGroupPlay()
-                &&!e.dailyLife().active()&&!e.playLife().active()&&!e.family().active()&&!e.house().active()
-                &&!e.independence().active()&&!e.forageTrip().outing()&&!e.settlement().active()&&!e.settlement().duties().active()
-                &&!e.moldExile().active();
+    /** Free of every other engagement; minor level-1 scratches and needs are checked per kind. */
+    private static boolean free(YukkuriEntity e) { return free(e, Participation.Kind.CONTEST); }
+    private static boolean free(YukkuriEntity e, Participation.Kind kind) {
+        return !e.groupInteraction().defense().active()
+                && Participation.can(e, kind, true)
+                && e.life().mealTicks()==0
+                && !e.dailyLife().active()&&!e.playLife().active()&&!e.family().active()&&!e.house().active()
+                && !e.independence().active()&&!e.forageTrip().outing()&&!e.settlement().active()&&!e.settlement().duties().active()
+                && !e.moldExile().active();
     }
     private static boolean available(YukkuriEntity e) {
-        return free(e)
-                &&!(e.groupInteraction().active()?e.life().nutrition()<15||e.life().energy()<15||e.isOnFire()||e.isInWaterOrBubble():e.life().hasUrgentNeed())
-                &&e.life().nutrition()>=(e.groupInteraction().active()?15:40)&&e.life().energy()>=(e.groupInteraction().active()?15:35);
+        return free(e) && e.body().condition().readyForGroupPlay()
+                && Participation.hasReserve(Participation.snapshot(e), e.groupInteraction().active());
     }
     /** A contest starts and runs with any needs, tired included (a sleepy or hungry body is who contests a bed), but not in fire or water. */
     private static boolean contestant(YukkuriEntity e) {
-        return free(e)&&!e.isOnFire()&&!e.isInWaterOrBubble()&&e.family().adult();
+        return free(e)&&e.family().adult();
     }
     private static boolean space(YukkuriEntity e) {
         if(e.isPassenger()||!e.onGround())return false;
@@ -136,14 +154,24 @@ public final class GroupInteractionGoal {
     }
     private static boolean sumoEligible(YukkuriEntity e) {
         var family = e.family();
-        return ContestOdds.sumoEligible(family.adult(), e.life().faltering(), family.tendsUnweaned(),
-                family.pregnant(), e.groupInteraction().active());
+        boolean active = e.groupInteraction().active();
+        boolean sound = active
+                ? e.getHealth() > Math.max(3.0, e.getMaxHealth() * ContestOdds.FIGHT_HEALTH)
+                : ContestOdds.fitToFight(e.getHealth(), e.getMaxHealth(), e.life().energy());
+        return sound && ContestOdds.sumoEligible(family.adult(), e.life().faltering(), family.tendsUnweaned(),
+                family.pregnant(), family.recovery() > 0, active)
+                && Participation.can(e, Participation.Kind.PLAY, active)
+                && (active || DailyLife.wellAndFree(e, false));
     }
     public boolean challenge(YukkuriEntity peer) { return challengeable(peer)&&reserve(peer,Kind.SUMO); }
     private boolean challengeable(YukkuriEntity peer) {
-        if(peer==entity||huntsApart(peer)||peer.level()!=entity.level()||cooldown>0||peer.groupInteraction().cooldown>0||active()||peer.groupInteraction().active()
-                ||!available(entity)||!available(peer)||!sumoEligible(entity)||!sumoEligible(peer)
-                ||entity.distanceToSqr(peer)>16||!entity.hasLineOfSight(peer)||!challengeSpace(entity)||!challengeSpace(peer))return false;
+        return entity.species().traits().sumo() > 0 && available(entity) && sumoEligible(entity) && challengeSpace(entity)
+                && challengeablePeer(peer);
+    }
+    private boolean challengeablePeer(YukkuriEntity peer) {
+        if(peer==entity||peer.level()!=entity.level()||cooldown>0||peer.groupInteraction().cooldown>0||active()||peer.groupInteraction().active()
+                ||entity.distanceToSqr(peer)>16||Bonds.eitherMate(entity,peer)||huntsApart(peer)
+                ||!available(peer)||!sumoEligible(peer)||!challengeSpace(peer)||!entity.hasLineOfSight(peer))return false;
         var relations=YukkuriWorldData.get(level());
         if(relations.affinity(entity.getUUID(),peer.getUUID())<BondLevels.AFFINITY_ACQUAINTED||relations.affinity(peer.getUUID(),entity.getUUID())<BondLevels.AFFINITY_ACQUAINTED)return false;
         return true;
@@ -154,7 +182,7 @@ public final class GroupInteractionGoal {
      * does not tussle.
      */
     public boolean contest(YukkuriEntity rival, Contest.Prize prize) {
-        if(huntsApart(rival)||rival.level()!=entity.level()||cooldown>0||rival.groupInteraction().cooldown>0||active()||rival.groupInteraction().active()
+        if(rival==entity||Bonds.eitherMate(entity,rival)||huntsApart(rival)||rival.level()!=entity.level()||cooldown>0||rival.groupInteraction().cooldown>0||active()||rival.groupInteraction().active()
                 ||!contestant(entity)||!contestant(rival))return false;
         // The bout must be runnable where the pair stands: an out-of-reach or out-of-sight rival would take both cooldowns and
         // then fail the running bout's own validity before either side puffed.
@@ -167,29 +195,30 @@ public final class GroupInteractionGoal {
     }
     /** A predator and its prey settle nothing by puffing and shoving: neither stands up to nor gives way to the other. */
     private boolean huntsApart(YukkuriEntity peer) { return entity.profile().dangerToYukkuri()!=peer.profile().dangerToYukkuri(); }
-    /** The pushed body is shoved away from the pusher; the one sumo and contest contact. */
-    static void shove(YukkuriEntity pushed, YukkuriEntity pusher) {
-        shove(pushed, pusher, .13);
+    /** The one shove of every bout, contest blow and jealous push: it throws {@code pushed} off its balance at {@code speed} blocks a step
+     *  ({@link BodyAbility#shoveSpeed}). A cue the pushed body reads: it totters off in its own deciding pass (takePush). */
+    static void shove(YukkuriEntity pushed, YukkuriEntity pusher, double speed) {
+        pushed.groupInteraction().push=new Stagger(pusher.position(),speed);
     }
-    /** A push (a bout's contact or a jealous shove) is a cue the pushed body reads: it moves itself by it in its own deciding pass (takePush). */
-    static void shove(YukkuriEntity pushed, YukkuriEntity pusher, double strength) {
-        pushed.groupInteraction().push=new Push(pusher.position(),strength);
-    }
-    private record Push(Vec3 from, double strength) {}
-    private Push push;
-    /** The body's own deciding pass: it is moved away from where the push came from, through the motor. */
+    /** The bout has become earnest: a contest, or a friendly sumo from its first shove on. */
+    public boolean inEarnest() { return bout!=null&&(bout.contest!=null||bout.tussle!=null&&bout.tussle.rounds()>0); }
+    private Stagger push;
+    /** A shove has just hit this body and it has not moved by it yet. */
+    boolean shoved() { return push!=null; }
     public void takePush() {
         var pushed=push;
         if(pushed==null)return;
         push=null;
-        Vec3 direction=entity.position().subtract(pushed.from).multiply(1,0,1).normalize();
-        if(direction.lengthSqr()<.01)direction=new Vec3(1,0,0);
-        Motor.velocity(entity,direction.scale(pushed.strength),"pushed");entity.hurtMarked=true;
+        if(bout!=null&&bout.tussle()!=null)entity.beat("sumo_pushed_back","");
+        entity.motor().run(feet,pushed);
+    }
+    private static boolean canReserve(YukkuriEntity self, YukkuriEntity peer, Kind kind) {
+        if (self.groupInteraction().bout != null || peer.groupInteraction().bout != null) return false;
+        return kind == Kind.SUMO || kind == Kind.CONTEST || space(self) && space(peer);
     }
     private boolean reserve(YukkuriEntity peer, Kind kind) { return reserve(peer, kind, false); }
     private boolean reserve(YukkuriEntity peer, Kind kind, boolean ownOpening) {
-        if(bout!=null||peer.groupInteraction().bout!=null)return false;
-        if(kind!=Kind.SUMO&&kind!=Kind.CONTEST&&(!space(entity)||!space(peer)))return false;
+        if (!canReserve(entity, peer, kind)) return false;
         // The bout is one shared record; this body opens it, the peer is named in it and joins it on its own tick (join).
         bout=new Bout(entity,peer,kind);peer.groupInteraction().bout=bout;bout.created=level().getGameTime();
         bout.silent=kind==Kind.CONTEST||ownOpening;
@@ -219,7 +248,6 @@ public final class GroupInteractionGoal {
     private void leave(Bout ended) {
         if(bout!=ended)return;
         if(joined)entity.life().personality().releaseRelation((entity==ended.first?ended.second:ended.first).getUUID());
-        else cooldown=2400;
         bout=null;defending=false;joined=false;
         entity.getNavigation().stop();
     }
@@ -241,17 +269,21 @@ public final class GroupInteractionGoal {
             var held=entity.drive().held();
             if(held!=null&&DOMAIN.equals(held.key().domain()))return List.of(held.desire());
             var peer=entity==bout.first?bout.second:bout.first;
-            return List.of(Desire.offer(DOMAIN,"bout",peer.getUUID(),90,0,Tier.ORDINARY,()->List.of(entity.blockPosition()),()->"bout "+bout.kind));
+            // The rival stands right here: a body drawn into a bout breaks off a stroll at once instead of walking on past it.
+            return List.of(Desire.offer(DOMAIN,"bout",peer.getUUID(),90,0,Tier.ORDINARY,()->List.of(entity.blockPosition()),()->"bout "+bout.kind).aside(0));
         }
         if(scanWait>0||cooldown>0||!available(entity)||entity.inert())return List.of();
+        boolean canSumo=entity.species().traits().sumo()>0&&challengeSpace(entity)&&sumoEligible(entity);
+        boolean canBully=entity.life().personality().temperament().is(Gate.HARSH)&&entity.family().adult()&&space(entity);
+        if(!canSumo&&!canBully)return List.of();
         var out=new ArrayList<Desire>();
-        for(var peer:level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(4),e->e!=entity&&!e.inert())) {
+        for(var peer:scan.nearby(entity,4,40+Math.floorMod(entity.getId(),20),e->e!=entity&&!e.inert())) {
             var id=peer.getUUID();
-            if(entity.species().traits().sumo()>0&&challengeable(peer))
+            if(canSumo&&challengeablePeer(peer))
                 out.add(Desire.offer(DOMAIN,"sumo",id,sumoWant(entity.species().traits().sumo(),
                         entity.dailyLife().boredom(),entity.life().energy()),0,Tier.ORDINARY,
                         ()->List.of(entity.blockPosition(),peer.blockPosition()),()->"sumo"));
-            if(bullies(peer,keepsakeOf(peer)))
+            if(canBully&&bulliesPeer(peer,keepsakeOf(peer)))
                 out.add(Desire.offer(DOMAIN,"bully",id,45,0,Tier.ORDINARY,()->List.of(entity.blockPosition(),peer.blockPosition()),()->"bully"));
         }
         return out;
@@ -280,16 +312,19 @@ public final class GroupInteractionGoal {
 
     /** Whether picking on {@code peer} is within this body's temper and the world's rules; pure, the roll and the rule come at the start. */
     private boolean bullies(YukkuriEntity peer, boolean keepsake) {
-        var personality=entity.life().personality();
+        return entity.life().personality().temperament().is(Gate.HARSH)&&entity.family().adult()&&space(entity)
+                &&bulliesPeer(peer,keepsake);
+    }
+    private boolean bulliesPeer(YukkuriEntity peer, boolean keepsake) {
         // A provocative species (Marisa) picks fights sooner, and everybody picks on the easily bullied (Chen).
-        return personality.temperament().is(Gate.HARSH)&&available(peer)&&!peer.groupInteraction().active()
+        return !Bonds.eitherMate(entity,peer)&&peer.groupInteraction().cooldown==0&&!peer.groupInteraction().active()
+                &&entity.getBbWidth()>peer.getBbWidth()*1.3&&available(peer)
                 &&!SettlementSociety.sparesHatlessBlame(entity,peer)&&!SettlementSociety.sparesHatlessBlame(peer,entity)
-                &&peer.groupInteraction().cooldown==0&&entity.family().adult()&&entity.getBbWidth()>peer.getBbWidth()*1.3
                 &&(YukkuriWorldData.get(level()).affinity(entity.getUUID(),peer.getUUID())<=BondLevels.AFFINITY_HOSTILE||
                         !entity.treasure().full()&&peer.treasure().count()>0&&YukkuriWorldData.get(level()).affinity(entity.getUUID(),
                         peer.getUUID())<=BondLevels.AFFINITY_NEUTRAL||
                         keepsake&&YukkuriWorldData.get(level()).affinity(entity.getUUID(), peer.getUUID())<=BondLevels.AFFINITY_NEUTRAL)
-                &&entity.hasLineOfSight(peer)&&space(entity)&&space(peer);
+                &&space(peer)&&entity.hasLineOfSight(peer);
         // A hatless stranger is despised and bullied through headwear.Contempt and the sanction, not here.
     }
 
@@ -297,9 +332,9 @@ public final class GroupInteractionGoal {
         boolean keepsake=keepsakeOf(peer);
         if(!bullies(peer,keepsake))return false;
         var personality=entity.life().personality();
-        cooldown = 600;
         // A doll the peer keeps is a stronger motive than a mood: the snatch does not wait on the escalation roll.
         if (!keepsake && entity.getRandom().nextInt(100) >= personality.escalationScore()) return false;
+        cooldown = 600;
         Choice choice = Choice.ALLOW;
         if (peer.pet().isPet() && peer.pet().ownedBy(entity.pet().owner())) {
             choice = entity.pet().conscience().tempted(HouseRule.NO_BULLYING, personality.escalationScore() / 100.0, 1);
@@ -319,17 +354,21 @@ public final class GroupInteractionGoal {
         tick();
         return active()?ExecutorGate.Step.RUNNING:ExecutorGate.Step.DONE;
     }
-    private boolean live(YukkuriEntity e) { return e.level()==entity.level()&&level().getEntity(e.getUUID())==e&&(bout.kind==Kind.CONTEST?stillContesting(e):available(e)); }
-    /** A running contest outlasts the wounds it deals: only death, dying, panic, sleep, commands, operations, events, defense or fire and water end it early. */
+    private boolean live(YukkuriEntity e) {
+        return e.level() == entity.level() && level().getEntity(e.getUUID()) == e
+                && (bout.kind == Kind.CONTEST || bout.kind == Kind.PROTECT || bout.kind == Kind.BULLY && e != bout.first
+                        ? stillContesting(e) : available(e));
+    }
+    /** A running contest, like standing up for a struck friend, outlasts wounds and needs: only a body no longer free to act, an event or its own defense ends it early. */
     private static boolean stillContesting(YukkuriEntity e) {
-        return e.isAlive()&&!e.isRemoved()&&!e.body().dying()&&!e.isPanicking()&&!e.life().isSleeping()
-                &&!e.isOnFire()&&!e.isInWaterOrBubble()&&!e.isCommandPlaying()&&!e.operations().active()
-                &&!WildEvents.reserved(e)&&!e.groupInteraction().defense().active();
+        return Participation.physicallyPresent(e)&&!WildEvents.reserved(e)&&!e.groupInteraction().defense().active();
     }
     private boolean valid() {
         if(active()&&level().getGameTime()-bout.created>=STALE)return false;
         if(!active()||bout.first.isPassenger()||bout.second.isPassenger()||!live(bout.first)||!live(bout.second)||bout.first.distanceToSqr(bout.second)>36)return false;
-        if(bout.ticks >= (bout.contest == null ? 240 : bout.contest.endAt()))return false;
+        if(bout.ticks >= (bout.contest != null ? bout.contest.endAt() : bout.kind == Kind.SUMO ? STALE : 240))return false;
+        if ((bout.kind == Kind.SUMO || bout.kind == Kind.CONTEST || bout.kind == Kind.BULLY)
+                && Bonds.eitherMate(bout.first, bout.second)) return false;
         if (bout.kind == Kind.SUMO && (!sumoEligible(bout.first) || !sumoEligible(bout.second))) return false;
         if (bout.kind == Kind.BULLY && (SettlementSociety.sparesHatlessBlame(bout.first, bout.second)
                 || SettlementSociety.sparesHatlessBlame(bout.second, bout.first))) return false;
@@ -340,17 +379,23 @@ public final class GroupInteractionGoal {
     /** Whether the running bout still holds (the executor's {@code stillValid}). */
     public boolean canContinueToUse() { return valid(); }
     private void tick() {
-        if(!valid()){stop();return;}
+        if(!valid()){breakInvalid();return;}
         join();
         var current=bout;var peer=entity==current.first?current.second:current.first;
         entity.getLookControl().setLookAt(peer,30,30);
         if(current.kind==Kind.CONTEST) {
             faceContestant(current.contest, peer);
+            if(current.contest.tussle()!=null)current.contest.tussle().act(entity,feet);
             if(entity==current.first){current.ticks++;if(current.contest.tick(current.ticks))stop();}
             return;
         }
-        double contact=(entity.getBbWidth()+peer.getBbWidth())*.5+.15;
+        var tussle=current.tussle;
+        double contact=tussle!=null?tussle.stance():(entity.getBbWidth()+peer.getBbWidth())*.5+.15;
         boolean touching = entity.distanceToSqr(peer) <= contact * contact;
+        if(tussle!=null){
+            tussle.act(entity,feet);
+            if(!tussle.closing(entity)){approach.stop();touching=true;}
+        }
         // Before contact each body walks to the other by its own route; only the touch itself is the bout's.
         if (!touching) {
             var stand = SurfaceApproach.beside(entity, peer, contact - .05, .25, contact);
@@ -372,7 +417,7 @@ public final class GroupInteractionGoal {
         }
         if(entity!=current.first)return;
         current.ticks++;
-        if(entity.distanceToSqr(peer)>contact*contact)return;
+        if(entity.distanceToSqr(peer)>contact*contact&&current.contactTicks<20)return;
         current.contactTicks++;
         if(current.contactTicks<20)return;
         if(current.kind==Kind.BULLY) {
@@ -410,40 +455,26 @@ public final class GroupInteractionGoal {
             return;
         }
         if(current.kind==Kind.PROTECT) {
-            stop();Provocation.puffAt(entity, peer);entity.showReaction("neutral","known_peer",FaceRules.Tier.MEDIUM);
+            stop();Provocation.puffAt(entity, peer);
+            if (current.protectedPeer != null && current.protectedPeer.isBaby())
+                Performances.play(entity, "anger.protect_taunt", Facts.of("protect_taunt").to(peer));
+            else Performances.play(entity, "anger.puff_stand", Facts.of("puff").to(peer));
             GameplayLog.event(entity, "social", "protection puff directed attacker={} protected={}",
                     peer.getUUID(), current.protectedPeer == null ? null : current.protectedPeer.getUUID());
             return;
         }
-        // Match Contest.SUMO_SHOVE_EVERY (28 ticks) so a pushed-back face shows cleanly past a 20-tick lead-in before the next shove.
-        if(current.contactTicks%28!=0)return;
-        if(!entity.life().spendEnergy(2)||!peer.life().spendEnergy(2)){stop();return;}
-        boolean firstStronger=Contest.might(entity)>=Contest.might(peer);
-        var pusher=firstStronger?entity:peer;
-        var pushed=firstStronger?peer:entity;
-        shove(pushed,pusher);
-        if(current.contactTicks<112) {
-            var pp = pushed.life().personality();
-            String pushedFace = ContestOdds.sumoPushedFace(pp.boldness(), pp.selfControl(), current.lastPushedFace, pushed.getRandom().nextDouble());
-            current.lastPushedFace = pushedFace;
-            pushed.forceReaction(pushedFace, "", FaceRules.Tier.SHORT);
-            pushed.beat("sumo_pushed_back", "");
-            GameplayLog.event(pushed, "social", "sumo pushed_back face={} contact={} pusher={}",
-                    pushedFace, current.contactTicks, pusher.getUUID());
-            return;
-        }
-        var winner=pusher;var loser=pushed;
+        if(!tussle.tick())return;
+        var winner=tussle.winner();var loser=tussle.loser();
         var lp = loser.life().personality();
-        String endFace = ContestOdds.sumoPushedFace(lp.boldness(), lp.selfControl(), current.lastPushedFace, loser.getRandom().nextDouble());
-        current.lastPushedFace = endFace;
+        String endFace = ContestOdds.sumoLoserFace(lp.boldness(), lp.selfControl(), lp.friendliness());
         stop();
         winner.beat("sumo_win", "sumo_win");
-        winner.showWithDeferredLine(YukkuriAction.SUMO_WIN, YukkuriAction.SUMO_WIN.durationTicks(), "smug", "sumo_win", FaceRules.Tier.MEDIUM, 2,
+        winner.showWithDeferredLine(YukkuriAction.SUMO_WIN, YukkuriAction.SUMO_WIN.durationTicks(), winner.gladFace("smug"), "sumo_win", FaceRules.Tier.MEDIUM, 2,
                 res -> GameplayLog.event(winner, "social", "sumo speech role=winner event=sumo_win spoken={}", res.spoken()));
         // Its line comes after the winner's: the longer hold leaves room for both.
         loser.beat("sumo_push_out", "sumo_lose");
         String loserStyle = FaceRules.Mood.lineStyle(endFace);
-        loser.showWithDeferredLine(YukkuriAction.SUMO_PUSH_OUT, YukkuriAction.SUMO_PUSH_OUT.durationTicks(), endFace, "sumo_lose", FaceRules.Tier.LONG, 2, loserStyle,
+        loser.showWithDeferredLine(null, 0, endFace, "sumo_lose", FaceRules.Tier.LONG, 2, loserStyle,
                 res -> GameplayLog.event(loser, "social", "sumo speech role=loser event=sumo_lose spoken={}", res.spoken()));
         var relations=YukkuriWorldData.get(level());relations.relate(entity.getUUID(),peer.getUUID(),1);relations.relate(peer.getUUID(),entity.getUUID(),1);
         entity.life().personality().experienced(Trait.FRIENDLINESS, 1, "sumo");
@@ -474,27 +505,30 @@ public final class GroupInteractionGoal {
     }
 
     /** Only present, awake witnesses with actual sight react to an attack. No later knowledge is fabricated. */
-    public static void witnessedAttack(YukkuriEntity victim,YukkuriEntity attacker) {
+    public static void witnessedAttack(YukkuriEntity victim,YukkuriEntity attacker) { witnessedAttack(victim, attacker, 1f); }
+    public static void witnessedAttack(YukkuriEntity victim,YukkuriEntity attacker,float loss) {
         if(!(victim.level() instanceof ServerLevel level))return;
         var relations=YukkuriWorldData.get(level);
         for(var witness:level.getEntitiesOfClass(YukkuriEntity.class,victim.getBoundingBox().inflate(6),e->e!=victim&&e!=attacker)) {
-            if(!available(witness)||witness.inert()||!witness.hasLineOfSight(victim)||!witness.hasLineOfSight(attacker))continue;
-            // A recognised parent answers through the family puff response, which already drew for this same hit.
-            if(ProtectivePuff.parentOf(victim, witness))continue;
+            // Carrying, labouring, and hat-boat parents still witness and fear an attack; only stepping in requires DUTY.
+            var s=Participation.snapshot(witness);
+            if(!s.physicalBase(s.aboard(),false,false)||!Senses.perceivedHarm(witness,victim,attacker))continue;
+            // A recognised parent or KinWitness responder already answered for this same hit.
+            if(ProtectivePuff.parentOf(victim, witness)||witness.kinWitness().answers(victim, attacker))continue;
             if (casualWitness(witness, victim, attacker)) {
                 noticeScuffle(witness, attacker, EmotionEvent.FRIGHTENED);
                 continue;
             }
             // Kin and friends of the victim tremble; anyone else only starts (G3). Played at once: a witness that steps in to protect
             // shows its own surprise over it below.
-            witness.mind().felt(EmotionEvent.FRIGHTENED);
+            if (!witness.mind().feltWitnessed(EmotionEvent.FRIGHTENED, victim, attacker, loss, 100)) continue;
             Performances.play(witness, "fear.witnessed_attack", Facts.of("afraid").relation(Performances.relation(witness, victim)));
             // Kin and friends defend only someone they can actually recognise: without its accessory the victim is a stranger to them.
             boolean close=witness.life().canRecognize(victim)&&(Bonds.careKin(witness, victim)||relations.affinity(witness.getUUID(),victim.getUUID())>=BondLevels.AFFINITY_ATTACHED);
             var goal=witness.groupInteraction();
-            if(!close||!witness.family().adult()||goal.cooldown>0||goal.active())continue;
+            if(!close||!witness.family().adult()||goal.cooldown>0||goal.active()||!free(witness,Participation.Kind.DUTY))continue;
             if(witness.getBbWidth()<attacker.getBbWidth()*.7||witness.getHealth()<witness.getMaxHealth()*.6)continue;
-            if(!available(attacker))continue;
+            if(!free(attacker,Participation.Kind.DUTY)||!space(witness)||!space(attacker))continue;
             goal.cooldown = 600;
             float roll = witness.getRandom().nextFloat();
             float chance = witness.life().personality().helpProbability(true, true);
@@ -509,7 +543,7 @@ public final class GroupInteractionGoal {
         }
     }
     private void faceContestant(Contest contest, YukkuriEntity peer) {
-        double contact = Contest.reach(entity, peer);
+        double contact = contest.sumo() ? contest.tussle().stance() : Contest.reach(entity, peer);
         float bearing = SurfaceApproach.yaw(entity.position(), peer.position());
         if (contest.approaching(entity) && entity.distanceToSqr(peer) > contact * contact) {
             if (!contest.sumo()) {
@@ -544,6 +578,23 @@ public final class GroupInteractionGoal {
         // Cancel walking but leave real recoil intact, facing the body that pushed.
         SurfaceApproach.stopWalking(entity);
         SurfaceApproach.face(entity, bearing);
+    }
+
+    private void breakInvalid() {
+        var current = bout;
+        boolean frightenedBreak = current != null && !current.ended && current.kind == Kind.SUMO
+                && (current.first.isPanicking() || Participation.distressed(current.first)
+                        || current.second.isPanicking() || Participation.distressed(current.second));
+        YukkuriEntity scared = frightenedBreak
+                ? (current.first.isPanicking() || Participation.distressed(current.first) ? current.first : current.second)
+                : null;
+        YukkuriEntity other = scared == null ? null : (scared == current.first ? current.second : current.first);
+        stop();
+        if (!frightenedBreak) return;
+        GameplayLog.event(current.first, "social", "bout broken off kind=SUMO reason=fright frightened=#{} peer=#{}",
+                scared.getId(), other.getId());
+        if (other.isAlive() && !other.isPanicking() && !Participation.distressed(other) && !other.hasReaction())
+            other.showReaction("confused_small", "", FaceRules.Tier.SHORT);
     }
 
     public void stop() {

@@ -210,7 +210,8 @@ final class KinAbsence {
             if (memory != null && overdue(id) && !memory.confirmed) {
                 GameplayLog.event(e, "family", "missing kin reunited kin={} away={} at={}", id, memory.away, peer.blockPosition());
                 if (KinReunion.greetsReturn(e.grieving(), family.adult(), family.subadult(), family.selfLostLastTick())) {
-                    Performances.play(e, "joy.kin_return", Facts.of(family.adult() || family.subadult() ? "kin_returned" : "child_sees_parent"));
+                    boolean teary = KinReunion.tearyReunion(KinReunion.reunionRelief(memory.away, 0, false, e.life().personality().attachment()));
+                    Performances.play(e, "joy.kin_return", Facts.of(family.adult() || family.subadult() ? "kin_returned" : "child_sees_parent").band(teary ? "missed" : ""));
                     BirthStaging.affection(e);
                 }
             }
@@ -444,8 +445,9 @@ final class KinAbsence {
                 searching, next, next == Phase.SEARCH && !sweep.isEmpty() ? sweep.getFirst() : destination,
                 family.stageId(), e.life().nutrition());
         if (next == Phase.MOVED_ON) {
-            Performances.play(e, "sad.kin_gone", Facts.of("lost_parent").stage(baby() ? "young" : "adult"));
-            BirthStaging.tears(e);
+            boolean teary = baby() || KinReunion.tearyReunion(KinReunion.reunionRelief(memory.away, 0, false, e.life().personality().attachment()));
+            Performances.play(e, "sad.kin_gone", Facts.of("lost_parent").stage(baby() ? "young" : "adult").band(teary ? "missed" : ""));
+            if (teary) BirthStaging.tears(e);
             family.stop();
         }
     }

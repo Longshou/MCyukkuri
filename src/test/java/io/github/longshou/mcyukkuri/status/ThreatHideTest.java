@@ -31,4 +31,20 @@ class ThreatHideTest {
         // A body with a way out is not cut short by the cornered rules; its ordinary hide timeout runs.
         assertEquals(Release.NONE, release(3000, false, false, true, 1000));
     }
+
+    @Test void peerHandoffKeepsActiveDefensePanicOrBrokenMind() {
+        assertTrue(shouldOverwritePeer(false, false, false));
+        assertFalse(shouldOverwritePeer(true, false, false));
+        assertFalse(shouldOverwritePeer(false, true, false));
+        assertFalse(shouldOverwritePeer(false, false, true));
+    }
+
+    @Test void onlyLiveAdultUnheldPredatorsMenacePrey() {
+        assertTrue(menacingBody(true, false, false, true, false));
+        assertFalse(menacingBody(false, false, false, true, false));
+        assertFalse(menacingBody(true, true, false, true, false));
+        assertFalse(menacingBody(true, false, true, true, false));
+        assertFalse(menacingBody(true, false, false, false, false));
+        assertFalse(menacingBody(true, false, false, true, true));
+    }
 }

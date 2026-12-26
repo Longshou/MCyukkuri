@@ -81,6 +81,9 @@ public final class PetScenes {
     /** As above, picking the line in {@code style} when non-null so each branch's line matches its face. */
     public static void act(YukkuriEntity y, String action, String face, String event, int ticks, Entity look, FaceRules.Tier tier, String style) {
         if (!(y.level() instanceof ServerLevel level) || !y.isAlive()) return;
+        // A scene is played awake: a sleeper wakes for it, a drugged one shows nothing.
+        y.life().wakeForService();
+        if (y.life().isSleeping()) return;
         if (look != null) y.getLookControl().setLookAt(look, 30, 30);
         // The clip's own cry would hold the face (rule 4) against the face and line this beat brings.
         boolean played = action != null && y.playAction(action, event == null);

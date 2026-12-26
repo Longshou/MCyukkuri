@@ -264,4 +264,97 @@ class CannibalDriveTest {
         assertFalse(fact.equals(CannibalDrive.offerFact(12, 1.4f, .3f)));
         assertFalse(fact.equals(CannibalDrive.offerFact(8, 1.4f, .42f)));
     }
+
+    @Test
+    void temptStyleReflectsNumbersAcrossAllFourBranches() {
+        // High friendliness/self-control/attachment leans ashamed.
+        assertEquals(CannibalDrive.TemptStyle.ASHAMED,
+                CannibalDrive.temptStyle(2.0f, 1.0f, 35, 35, 30, 80, 10f, 0.0f));
+        // Low friendliness & self-control with boldness leans greedy (carrion_guard raider stats).
+        assertEquals(CannibalDrive.TemptStyle.GREEDY,
+                CannibalDrive.temptStyle(2.0f, 1.0f, 10, 10, 50, 50, 10f, 0.0f));
+        // Near-zero nutrition or low health leans desperate.
+        assertEquals(CannibalDrive.TemptStyle.DESPERATE,
+                CannibalDrive.temptStyle(0.1f, 0.35f, 10, 10, 50, 50, 10f, 0.0f));
+        // High unease and deeply negative comfort leans hollow.
+        assertEquals(CannibalDrive.TemptStyle.HOLLOW,
+                CannibalDrive.temptStyle(2.0f, 1.0f, 10, 10, 40, 50, 80f, -0.8f));
+        // Neutral middle stats with no pressure fall back to plain.
+        assertEquals(CannibalDrive.TemptStyle.PLAIN,
+                CannibalDrive.temptStyle(3.0f, 1.0f, 20, 20, 20, 20, 0f, 0.0f));
+    }
+
+    @Test
+    void suspicionWeighsEvidenceAndLeavesPassersByAndMourningKinAlone() {
+        // A hot-headed non-grieving guard has the lowest warn threshold (30), yet a passer-by walking past stays well below it.
+        double hotWarn = CannibalDrive.warnThreshold(95, 10, 0, CannibalDrive.griefWeight(false, false));
+        double hotAct = CannibalDrive.actThreshold(95, 10, 0, CannibalDrive.griefWeight(false, false));
+        assertEquals(30.0, hotWarn, 1e-9);
+        assertEquals(62.0, hotAct, 1e-9);
+        double passerBy = CannibalDrive.suspicion(2.2, 0, false, false, false, 0, 0, false);
+        assertTrue(passerBy < hotWarn, "passer-by must not be warned: " + passerBy + " >= " + hotWarn);
+
+        // Mourning kin standing beside the dead for a long time are trusted until they open mouth or bite.
+        double mourningKin = CannibalDrive.suspicion(1.3, 240, false, false, false, 20, 0, true);
+        assertTrue(mourningKin < hotWarn, "mourning kin must not be warned: " + mourningKin);
+        double kinBiting = CannibalDrive.suspicion(1.3, 240, true, true, true, 20, 0, true);
+        assertTrue(kinBiting >= hotAct, "kin biting must override trust: " + kinBiting);
+
+        // Evidence rises monotonically: nearness < lingering < sniffing < open mouth < bite.
+        double nearOnly = CannibalDrive.suspicion(1.5, 0, false, false, false, 0, 0, false);
+        double lingering = CannibalDrive.suspicion(1.5, 140, false, false, false, 0, 0, false);
+        double sniffing = CannibalDrive.suspicion(1.5, 140, true, false, false, 0, 0, false);
+        double openMouth = CannibalDrive.suspicion(1.5, 140, true, true, false, 0, 0, false);
+        double biting = CannibalDrive.suspicion(1.5, 140, true, true, true, 0, 0, false);
+        assertTrue(nearOnly < lingering && lingering < sniffing && sniffing < openMouth && openMouth < biting);
+    }
+
+    @Test
+    void hotHeadedAndOnceDeceivedGuardsActEarlierWhileGrievingAndTimidActLater() {
+        double hotWarn = CannibalDrive.warnThreshold(95, 10, 0, 0);
+        double calmWarn = CannibalDrive.warnThreshold(50, 50, 0, 0);
+        double timidWarn = CannibalDrive.warnThreshold(10, 50, 20, 0);
+        double grievingWarn = CannibalDrive.warnThreshold(50, 50, 0, CannibalDrive.griefWeight(true, false));
+        double lightGriefWarn = CannibalDrive.warnThreshold(50, 50, 0, CannibalDrive.griefWeight(false, true));
+        assertTrue(hotWarn < calmWarn);
+        assertTrue(calmWarn < lightGriefWarn && lightGriefWarn < grievingWarn);
+        assertTrue(calmWarn < timidWarn);
+
+        // Hot-headed non-grieving guard warns on sniffing and steps in on open mouth before the bite.
+        double sniffOnly = CannibalDrive.suspicion(1.5, 0, true, false, false, 0, 0, false);
+        double mouthFirst = CannibalDrive.suspicion(1.5, 120, true, true, false, 0, 0, false);
+        assertTrue(sniffOnly >= hotWarn && sniffOnly < CannibalDrive.actThreshold(95, 10, 0, 0));
+        assertTrue(mouthFirst >= CannibalDrive.actThreshold(95, 10, 0, 0));
+
+        // Grieving bold mate (carrion_guard cp_mate_bold: B=95, SC=95, PEAK grief) warns on open mouth and acts on bite,
+        // unless once-deceived (priorOffenses=1), which pushes open mouth across actThreshold.
+        double boldGriefWarn = CannibalDrive.warnThreshold(95, 95, 0, CannibalDrive.griefWeight(true, false));
+        double boldGriefAct = CannibalDrive.actThreshold(95, 95, 0, CannibalDrive.griefWeight(true, false));
+        assertTrue(sniffOnly < boldGriefWarn, "grieving bold mate watches quietly while eater sniffs");
+        assertTrue(mouthFirst >= boldGriefWarn && mouthFirst < boldGriefAct, "warns on open mouth first time");
+        double mouthRepeat = CannibalDrive.suspicion(1.5, 120, true, true, false, 0, 1, false);
+        assertTrue(mouthRepeat >= boldGriefAct, "once-deceived guard acts earlier on open mouth");
+    }
+
+    @Test
+    void standingNearNeverBecomesAnAttackHoweverOftenItOffended() {
+        // A once-deceived hot head beside one that only lingers: far past the threshold, yet it has not reached for the body.
+        double near = CannibalDrive.suspicion(1.0, 240, false, false, false, -30, 2, false);
+        double actAt = CannibalDrive.actThreshold(95, 10, 0, 0);
+        assertTrue(near >= actAt);
+        assertFalse(CannibalDrive.stepsIn(near, actAt, false));
+        assertTrue(CannibalDrive.stepsIn(near, actAt, true));
+    }
+
+    @Test
+    void theStarvingHurryAndTheSelfControlledHesitate() {
+        double starving = CannibalDrive.haste(0f, 1f), peckish = CannibalDrive.haste(3f, 1f);
+        assertEquals(1.0, starving, 1e-9);
+        assertEquals(0.0, peckish, 1e-9);
+        assertTrue(CannibalDrive.hurried(45, starving) < CannibalDrive.hurried(45, peckish));
+        assertTrue(CannibalDrive.openMouthTicks(85, peckish) > CannibalDrive.openMouthTicks(20, peckish));
+        assertTrue(CannibalDrive.openMouthTicks(50, starving) < CannibalDrive.openMouthTicks(50, peckish));
+        assertTrue(CannibalDrive.readTicks(50, starving) > 0);
+        assertTrue(CannibalDrive.openMouthTicks(0, starving) >= 15, "even the starving one's open mouth is seen");
+    }
 }

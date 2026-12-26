@@ -4,9 +4,16 @@ package io.github.longshou.mcyukkuri.perception;
 public final class Hearing {
     /** Wall layers beyond this add nothing: a thick wall is as good as three. */
     public static final int MAX_LAYERS = 3;
+    /** Vertical lift (blocks) keeping a sound ray origin above the supporting floor plane. */
+    public static final double FLOOR_CLEARANCE = 0.25;
     private static final double TIMID = 1.15, BOLD = .9, SALIENT = 1.25, ASLEEP = .4, PANIC = .6;
 
     private Hearing() {}
+
+    /** Height above the floor for a sound emitted at {@code footY} by a body of height {@code bbHeight}. */
+    public static double soundY(double footY, double bbHeight) {
+        return footY + Math.max(FLOOR_CLEARANCE, bbHeight * 0.5);
+    }
 
     /** Blocks the sound reaches this listener; {@code layers} is the number of solid cells between source and ear. */
     public static double radius(double loudness, int boldness, boolean salient, boolean asleep, boolean panicking, int layers) {

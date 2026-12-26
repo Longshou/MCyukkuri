@@ -11,12 +11,14 @@ import io.github.longshou.mcyukkuri.family.CareApproach;
 import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.family.DrivenOut;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
+import io.github.longshou.mcyukkuri.family.KinWitness;
 import io.github.longshou.mcyukkuri.settlement.ForageGoal;
 import io.github.longshou.mcyukkuri.settlement.ForageTrip;
 import io.github.longshou.mcyukkuri.settlement.MoldExile;
 import io.github.longshou.mcyukkuri.shop.ShopWindow;
 import io.github.longshou.mcyukkuri.social.Cannibalism;
 import io.github.longshou.mcyukkuri.social.GroupInteractionGoal;
+import io.github.longshou.mcyukkuri.social.PersonGoal;
 import io.github.longshou.mcyukkuri.social.SelfOffering;
 import io.github.longshou.mcyukkuri.social.TreasureLife;
 import io.github.longshou.mcyukkuri.explore.ExpeditionDrive;
@@ -55,6 +57,10 @@ public final class PresentationGoals {
             (e, drive) -> drive.active() ? Behaviors.MARISA_EXPLORE : null);
     public static final Source<WildLookAroundGoal> WILD_LOOK_AROUND = observed("wild_look_around", WildLookAroundGoal::activity);
     public static final Source<Goal> PROTECTION = state("protection", e -> e.grief().activity());
+    /** The person on its mind: the look whether they have gone, and cowering with nowhere to go. */
+    public static final Source<PersonGoal> PERSON = observed("person", PersonGoal::activity);
+    /** Hidden, watching over the kin it ran from. */
+    public static final Source<KinWitness> KIN = observed("kin", KinWitness::activity);
     public static final Source<Goal> MIND = state("mind", e -> e.mind().active() ? e.mind().activity() : null);
     public static final Source<Goal> THREAT = state("threat", e -> nonIdle(e.status().reactions().threat().activity()));
     public static final Source<Goal> WEATHER = state("weather", e -> e.status().reactions().weather().stage() == WeatherReaction.Stage.NONE

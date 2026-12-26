@@ -10,6 +10,7 @@ import io.github.longshou.mcyukkuri.pet.rules.RulesMath.Choice;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.PunishmentReaction;
 import io.github.longshou.mcyukkuri.life.NestDoorway;
+import io.github.longshou.mcyukkuri.life.Participation;
 import io.github.longshou.mcyukkuri.life.Duty.End;
 import io.github.longshou.mcyukkuri.life.Duty.Kind;
 import io.github.longshou.mcyukkuri.life.TravelRange;
@@ -186,6 +187,7 @@ public final class FamilyLife {
     private double landingFromAim=Double.NaN,landingImpactVy,airVy;
     private final ParentCarry carry;
     private Task task=Task.NONE;
+    private boolean followingCall;
     private YukkuriEntity target;
     private Vec3 searchAt;
     /** Looking for it elsewhere: the last sighting there is no way to for now (null: she has been there, or goes there). */
@@ -221,6 +223,9 @@ public final class FamilyLife {
     private final Conductor birth;
     /** Pre-labour cabin eligibility evaluated once per brood (HatBirth.fits logs its decision). */
     private UUID cabinCheckedBrood, cabinHatId;
+    /** Ticks running for which the chosen cabin has not held her, and how many of them she waits for it. */
+    private static final int CABIN_PATIENCE=600;
+    private int cabinUnready;
     /** When a live brood reached term while a recruited catcher was still approaching (bounded by CATCH_WAIT). */
     private UUID termWaitBrood;
     private long termWaitStart;
@@ -645,6 +650,11 @@ public final class FamilyLife {
     public boolean atHome() { return FamilySeparation.atHome(entity); }
     /** The tick it last came home after a real absence, or -1; kin at home who see it come in may welcome it. */
     public long cameHomeAt() { return separation.cameHome(); }
+    /** Whether the last reunion this body felt was strong enough for tears. */
+    public boolean lastReunionTeary() { return separation.lastReunionTeary(); }
+    public boolean reunionTeary(YukkuriEntity peer) { return peer != null && separation.reunionTeary(peer.getUUID()); }
+    /** Normalized developmental maturity in [0, 1] shared by tether, urgency and follow curves. */
+    public double maturity() { return FamilyTether.maturity(entity); }
     /** Both rest in the same home: one shelter, or one nest. */
     public boolean sharesHome(YukkuriEntity other) {
         var home=entity.habitat().shelter();
@@ -689,16 +699,20 @@ public final class FamilyLife {
         if (carry.lifting() || glass.active()) return "";
         if (searchingChild()) {
             String band = call.worry().band;
-            if (call.running(searchChild)) return StateOverrides.activity("search.found");
+            if (call.running(searchChild)) return StateOverrides.activity("search.found", separation.reunionTeary(searchChild) ? "missed" : call.worry().band);
             var doing = call.activity() == null && lookedFrom >= 0 ? Behaviors.CALL_LISTEN : call.activity();
             return StateOverrides.activity(doing == null ? "search.walk" : switch (doing) {
-                case Behaviors.CALL_CHILD -> "search.call";
+                case Behaviors.CALL_CHILD, Behaviors.BECKON_CHILD -> "search.call";
                 case Behaviors.CALL_UNANSWERED -> "search.droop";
                 default -> "search.listen";
             }, band);
         }
+        if (call.beckoningMissing()) {
+            var doing = call.activity();
+            return StateOverrides.activity(Behaviors.BECKON_CHILD.equals(doing) ? "search.call" : "search.listen", call.worry().band);
+        }
         // The young that heard its parent search for it cries out as it runs to her.
-        if (task == Task.FOLLOW && target != null && call.calledFor(target.getUUID())) return StateOverrides.activity("reunion.run");
+        if (task == Task.FOLLOW && target != null && call.calledFor(target.getUUID())) return StateOverrides.activity("reunion.run", separation.reunionTeary(target.getUUID()) ? "missed" : forlorn() ? "loud" : "");
         return "";
     }
     /** The quiet face of a parent with a young still missing, whatever ordinary thing it does meanwhile; null when none is. */
@@ -814,7 +828,7 @@ public final class FamilyLife {
         return !entity.level().isClientSide&&entity.isAlive()&&!entity.inert()&&!entity.isPanicking()&&!entity.isCommandPlaying()&&(!entity.isPassenger()||cabinBirth())
                 &&!entity.operations().active()&&!awaitingLanding
                 &&(staging ? !entity.isOnFire()&&!entity.isInWaterOrBubble()&&!life.hotFloor().active()&&!entity.body().dying()
-                        : !life.hasUrgentNeed()&&life.mealTicks()==0);
+                        : !(life.hasUrgentNeed()&&!(laboring()&&tiredOnly()))&&life.mealTicks()==0);
     }
     /** The mother's birth choreography is running (bound placement, labour or recovery). */
     boolean birthActive() { return birth.active(); }
@@ -882,7 +896,7 @@ public final class FamilyLife {
     /** The body's own decision-tick owner of its birth actions (the launch, the rim roll, the impact bounce). */
     private static final MotorOwner BIRTH_BODY=new MotorOwner(){@Override public String ownerId(){return "birth_body";}@Override public boolean active(){return true;}};
     /** Cosmetic greeting turn or welcome hop: yields immediately when a goal needs the motor. */
-    private static final MotorOwner BIRTH_GREET=new MotorOwner(){@Override public String ownerId(){return "birth_greet";}@Override public boolean active(){return false;}};
+    private static final MotorOwner BIRTH_GREET=new MotorOwner(){@Override public String ownerId(){return "birth_greet";}@Override public boolean active(){return true;} @Override public boolean yields(){return true;}};
     /** The one drawn birth impulse, kept (and saved) exactly as drawn; the body leaves on its own first decision tick. */
     void launch(BirthLaunch.Plan plan,FamilyData.Brood brood,int index,PlacedHatEntity hat){
         launch=plan;launched=false;
@@ -1009,14 +1023,14 @@ public final class FamilyLife {
         if(entity.tickCount%40==0)retryMotherBurrow();
         if(entity.isPanicking()||entity.isCommandPlaying()||(task!=Task.FEED_CHILD&&urgentNeed()&&!courtship.finishingContact()))stop();
         if(prioritizesBirth()) {
-            if(entity.life().isSleeping())entity.life().interrupt();
+            entity.life().wakeForLabour();
             if(entity.dailyLife().active())entity.dailyLife().stop();
             if(entity.playLife().active())entity.playLife().stop();
         }
         var brood=brood();
         boolean expecting=pregnant(brood);
         // Labour wakes a sleeping mother (a night pregnancy used to wait until morning, or for ever in a hat).
-        if(expecting&&brood.elapsed>=brood.duration-60&&entity.life().isSleeping())entity.life().interrupt();
+        if(expecting&&brood.elapsed>=brood.duration-60)entity.life().wakeForLabour();
         // An expecting mother shows it at a glance: a stem on her head or a swelling belly, and a small heart now and then.
         if(expecting&&brood.incidentSource==null&&entity.tickCount%60==0)
             level().sendParticles(ParticleTypes.HEART,entity.getX(),entity.getY()+entity.getBbHeight()+.15,entity.getZ(),1,.12,.04,.12,0);
@@ -1025,6 +1039,14 @@ public final class FamilyLife {
         // A birth still running for an older brood never holds a new one back: it ends, and its hat goes to the hat errand.
         if(expecting&&liveBirth() instanceof LiveBirth old&&!brood.id.equals(old.broodId()))birth.stop("brood_replaced");
         if(!expecting){cabinCheckedBrood=null;cabinHatId=null;termWaitBrood=null;termWaitStart=0;}
+        // The cabin is chosen for her boat, not for this instant: a turned head, a hop or a young up on hers passes. One that stays
+        // unready (the hat gone, grounded or turned over, or she is off it) is lost, and she gives birth ashore.
+        cabinUnready=expecting&&cabinHatId!=null&&!deliverySupported()?cabinUnready+1:0;
+        if(cabinUnready>CABIN_PATIENCE){
+            GameplayLog.event(entity,"family","birth cabin lost brood={} hat={} active={}",brood.id,cabinHatId,birth.active());
+            if(birth.active()&&liveBirth() instanceof LiveBirth running&&running.cabinChosen())birth.stop("cabin_unready");
+            cabinHatId=null;
+        }
         if(expecting&&!birth.active()){
             if(brood.kind==FamilyData.BirthKind.LIVE&&brood.elapsed>=brood.duration-LiveBirth.APPROACH_LEAD&&!brood.id.equals(cabinCheckedBrood)){
                 cabinCheckedBrood=brood.id;
@@ -1140,7 +1162,7 @@ public final class FamilyLife {
             GameplayLog.event(entity,"family","stem {} brood={} elapsed={} duration={} fruit={} nutrition={}->{} health={}",
                     elapsed==brood.duration?"ripe":"first draw",brood.id,elapsed,brood.duration,unborn,before,entity.life().nutrition(),entity.getHealth());
         // The attack's release and fright response keep their own timing.
-        if(entity.isAlive()&&elapsed==Math.min(StemDrain.LEGACY_DRAW_TICKS,brood.duration)&&brood.incidentSource!=null)
+        if(entity.isAlive()&&!entity.life().isSleeping()&&elapsed==Math.min(StemDrain.LEGACY_DRAW_TICKS,brood.duration)&&brood.incidentSource!=null)
             Performances.play(entity, "fear.stem_drain_realize", Facts.of("aftermath_realize"));
     }
     /** One loaded tick of live gestation: "" when it ran, else why it waits. */
@@ -1257,10 +1279,15 @@ public final class FamilyLife {
         return attachedStem(b)||b!=null&&!b.cancelled&&!b.complete()&&b.kind==FamilyData.BirthKind.LIVE
                 &&b.duration-b.elapsed<=shoreBirthLead()&&!cabinBirth();
     }
+    private boolean tiredOnly(){
+        var life=entity.life();
+        return life.nutrition()>=30&&life.toiletPressure()<90&&life.wetness()<=40
+                &&!entity.isInWaterOrBubble()&&!entity.isOnFire();
+    }
     /** Pregnancy can advance aboard; labour and birth roles require her own ground support. */
     private boolean gestationReady(){
         return !entity.level().isClientSide&&entity.isAlive()&&!entity.inert()&&(supported()||onHost())&&!entity.operations().active()&&!entity.dailyLife().active()
-                &&!entity.isPanicking()&&!entity.isCommandPlaying()&&!entity.life().hasUrgentNeed()&&!entity.life().isSleeping()&&entity.life().mealTicks()==0
+                &&!entity.isPanicking()&&!entity.isCommandPlaying()&&!(entity.life().hasUrgentNeed()&&!(laboring()&&tiredOnly()))&&!entity.life().isSleeping()&&entity.life().mealTicks()==0
                 &&entity.body().condition().readyForDelivery();
     }
     // ==== greeting and landing ====
@@ -1385,6 +1412,10 @@ public final class FamilyLife {
         if(motor.current() instanceof Face&&motor.owner()!=null&&beats.ownerId().equals(motor.owner().ownerId())||Math.abs(Mth.wrapDegrees(yaw-entity.yBodyRot))<=Face.FACE_ARRIVED)return;
         motor.run(beats,new Face(yaw));
     }
+    /** True while this adult is walking to or actively comforting {@code child}. */
+    public boolean comforting(YukkuriEntity child) { return comfortTicks > 0 && child.getUUID().equals(comfortBaby); }
+    /** True while this adult is beside its fallen newborn actively stroking it. */
+    public boolean comfortContact() { return comfortTicks > 0 && comfortNear > 0; }
     /** A parent hurries to a newborn that fell hard, worried, nuzzles it and licks it (project original; nuzzling is Wiki E06). */
     public void comfort(YukkuriEntity baby){
         if(entity.level().isClientSide||baby==null||baby==entity||!adult()||entity.inert()||!entity.isAlive())return;
@@ -1400,6 +1431,17 @@ public final class FamilyLife {
         // Her outlet is no comfort stand while a child is still inside her: standing there holds the whole delivery.
         var outlet=birthOutlet(baby);
         boolean inside=outlet!=null&&inBirthOutlet(outlet,entity.position());
+        if(Participation.beingTended(baby,entity)){
+            comfortNear=0;entity.getLookControl().setLookAt(baby,20,20);
+            double watch=near+Math.max(1.2,entity.getBbWidth()+.4),gap=entity.position().subtract(baby.position()).multiply(1,0,1).length();
+            if(inside||gap>watch+.3){
+                var stand=SurfaceApproach.beside(entity,baby,watch,.4,Double.POSITIVE_INFINITY,at->outlet==null||!inBirthOutlet(outlet,at));
+                if(stand==null)SurfaceApproach.halt(entity);else SurfaceApproach.walkAround(entity,stand,baby,1.0);
+            }else SurfaceApproach.halt(entity);
+            GameplayLog.limited(entity,"comfort","wait_turn."+baby.getUUID(),200,
+                    "comfort waits at watch distance while child is tended baby={} distance={}",baby.getUUID(),Math.round(gap*100)/100.0);
+            return;
+        }
         if(inside||entity.position().subtract(baby.position()).multiply(1,0,1).length()>near+.2||Math.abs(entity.getY()-baby.getY())>.35||!entity.hasLineOfSight(baby)
                 ||!supported()||!baby.family().supported()){
             comfortNear=0;entity.getLookControl().setLookAt(baby,20,20);
@@ -1732,7 +1774,14 @@ public final class FamilyLife {
     /** This body's own previous-tick lost state, for its own reunion beat (KinAbsence); never another body's evidence. */
     boolean selfLostLastTick() { return separation.selfLostLastTick(); }
     private boolean freeForFamily() {
-        return !entity.dailyLife().active()&&!entity.isPanicking()&&!entity.isCommandPlaying()&&!urgentNeed()&&entity.life().mealTicks()==0&&!awaitingLanding;
+        return !entity.dailyLife().active()&&!entity.isPanicking()&&!entity.isCommandPlaying()
+                &&entity.life().mealTicks()==0&&!awaitingLanding
+                &&(!urgentNeed()||offeringPhysicalReady()&&(task==Task.ATTEND&&activeAttendee==offeringAttendance&&offeringAttendance.isRecipient()
+                        ||offeringAttendance.hasRecipientCall()));
+    }
+    private boolean offeringPhysicalReady() {
+        return !entity.isInWaterOrBubble()&&!entity.isOnFire()&&!entity.life().isSleeping()
+                &&!entity.body().dying()&&!entity.operations().active()&&!entity.isPassenger();
     }
     /** An adult with a dependent young out of reach goes to find it before standing round a labour. */
     private boolean searchDue() { return childSearchCandidate()!=null; }
@@ -1754,6 +1803,7 @@ public final class FamilyLife {
         boolean callingErrand=errand()&&!searchDue()&&call.heard()==null&&(offeringAttendance.pick()!=null||birthAttendance.pick()!=null);
         if(task!=Task.NONE&&!callingErrand)return List.of(familyOffer("resume",97,"resume_"+task.name().toLowerCase(Locale.ROOT)));
         if(comfortTicks>0&&adult())return List.of(familyOffer("comfort",97,"comfort"));
+        if(offeringAttendance.hasRecipientCall())return List.of(familyOffer("attend_offering",95,"attend"));
         var motherPrep=motherPrepOffer();
         if(motherPrep!=null)return List.of(motherPrep);
         var catchOffer=catchBirthOffer();
@@ -1779,13 +1829,17 @@ public final class FamilyLife {
         var foster = fosterParent();
         if (foster != null && !ParentCarry.awaitsCarrier(entity)) {
             var caregiver = closestParent();
-            if (caregiver != null && !withinFollowDistance(caregiver) && followAdmits(caregiver)
+            if (caregiver != null && !withinFollowDistance(caregiver) && !tether.holdsBackFromFollow(caregiver) && followAdmits(caregiver)
                     && (Bonds.parentOf(caregiver, entity)
                     || caregiver.life().nutrition() >= 35 && !ParentCarry.needsCarry(entity)))
                 return List.of(familyOffer("foster_follow",62,"foster_follow"));
         }
         if(emergencyForaging())return List.of();
-        if(heard!=null&&heardBeckon(heard))return List.of(familyOffer("answer_call",74,"beckon"));
+        if((heard!=null&&heardBeckon(heard)&&FamilyDutyMath.answersCall(Fetch.prefersLift(entity),tether.holdsBackFromFollow(heard)))
+                ||(followingCall&&task==Task.FOLLOW&&target!=null&&target.isAlive()
+                        &&target.level()==entity.level()&&entity.distanceToSqr(target)<256
+                        &&FamilyDutyMath.answersCall(Fetch.prefersLift(entity),tether.holdsBackFromFollow(target))))
+            return List.of(familyOffer("answer_call",74,heard!=null&&heardBeckon(heard)?"beckon":"beckon_follow"));
         if(subadult() && feeding.canCare())return List.of(mealOffer("child_feed",70,Tier.ORDINARY,"sibling_feed"));
         if(absence().canStart())return List.of(familyOffer("absence",78,"kin_overdue"));
         if(ordinaryLandFree(entity) && watch.canStart())return List.of(familyOffer("watch_home",72,"watch_home"));
@@ -1809,15 +1863,15 @@ public final class FamilyLife {
         // A travelling child that can locate its escort follows the live body before answering an old call.
         if(familyTravelling()){
             var escort=migrationEscort();
-            if(escort!=null&&!withinFollowDistance(escort)&&followAdmits(escort))return List.of(familyOffer("migration_follow",60,"migration_follow"));
+            if(escort!=null&&!withinFollowDistance(escort)&&!tether.holdsBackFromFollow(escort)&&followAdmits(escort))return List.of(familyOffer("migration_follow",60,"migration_follow"));
         }
         // Only a child not kept to its nest leaves to answer a call; one at home stays there for the parent to come.
-        if(heard!=null)return List.of(familyOffer("answer_call",74,"parent_call"));
+        if(heard!=null&&FamilyDutyMath.answersCall(Fetch.prefersLift(entity),tether.holdsBackFromFollow(heard)))return List.of(familyOffer("answer_call",74,"parent_call"));
         var parent=closestParent();
         // a young that watched her sail off (or was told to wait) keeps to its spot instead of walking after her along the bank
         if(tether.staying())
             return tether.leavingParent()!=null?List.of(familyOffer("watch_leave",45,"watch_leave")):List.of();
-        if(parent!=null&&!withinFollowDistance(parent)&&followAdmits(parent))return List.of(familyOffer("follow_parent",58,"follow_parent"));
+        if(parent!=null&&!withinFollowDistance(parent)&&!tether.holdsBackFromFollow(parent)&&followAdmits(parent))return List.of(familyOffer("follow_parent",58,"follow_parent"));
         return tether.leavingParent()!=null?List.of(familyOffer("watch_leave",45,"watch_leave")):List.of();
     }
     /** An adult's errands compete by strength: every one that applies is offered, and the chooser takes the strongest
@@ -1848,7 +1902,7 @@ public final class FamilyLife {
                     .stream().anyMatch(other->entity.distanceToSqr(other)>6.25&&entity.hasLineOfSight(other));
             if(child)offers.add(familyOffer("wait_child",40,"wait_child"));
         }
-        if(courtshipCandidateExists())offers.add(familyOffer("courtship",45,"courtship"));
+        if(courtshipCandidateExists())offers.add(familyOffer("courtship",45,"courtship").aside(0.25));
         return offers;
     }
     private boolean nearTermPrep(FamilyData.Brood b){
@@ -1925,7 +1979,7 @@ public final class FamilyLife {
             case "stay_home" -> { task=Task.STAY_HOME;target=null;taskTicks=0;yield true; }
             case "migration_follow" -> { var escort=migrationEscort(); if(escort==null||withinFollowDistance(escort)||!followAdmits(escort))yield false;
                 target=escort;task=Task.FOLLOW;taskTicks=0;yield true; }
-            case "follow_parent" -> { var parent=closestParent(); if(parent==null||withinFollowDistance(parent)||!followAdmits(parent))yield false;
+            case "follow_parent" -> { var parent=closestParent(); if(parent==null||withinFollowDistance(parent)||tether.holdsBackFromFollow(parent)||!followAdmits(parent))yield false;
                 tether.edgeCue(tether.leash());target=parent;task=Task.FOLLOW;taskTicks=0;yield true; }
             case "fetch_hat" -> { choreHat=hatChore(); if(choreHat==null)yield false;task=Task.FETCH_HAT;taskTicks=0;yield true; }
             case "first_meal" -> feeding.startFirstMealCare();
@@ -2086,6 +2140,17 @@ public final class FamilyLife {
     public boolean claimHomeWatch() { return watch.start(); }
 
 
+    /** The bold lost child's own walk home; false when it has nowhere to walk or cannot (afloat, carried, busy), and it cries instead. */
+    boolean startBraveHome(Vec3 goal) {
+        if (goal == null || entity.distanceToSqr(goal) < 2 || task != Task.NONE || !ordinaryLandFree(entity)) return false;
+        task = Task.SEARCH;
+        searchChild = null;
+        target = null;
+        searchAt = goal;
+        taskTicks = 0;
+        GameplayLog.event(entity, "family", "child brave home started toward={}", GameplayLog.at(goal));
+        return true;
+    }
     private void answerParentCall(YukkuriEntity parent) {
         var at = call.answer(parent);
         // One it can see it goes to; a call from out of sight it follows to where it came from.
@@ -2093,6 +2158,7 @@ public final class FamilyLife {
         task = direct ? Task.FOLLOW : Task.SEARCH;
         target = direct ? parent : null;
         searchAt = direct ? null : at;
+        followingCall = direct && call.answeringBeckon();
         taskTicks = 0;
     }
 
@@ -2314,12 +2380,31 @@ public final class FamilyLife {
     }
 
     private boolean canSearchForChild(UUID id) {
-        if (!headcount().searchingAllowed(id) || sentOff(id)) return false;
+        if (!headcount().searchingAllowed(id) || sentOff(id) || withCoParent(id)) return false;
         if (!headcount().memory().current(id)) return !carry.carrying();
         var child = visibleChild(id);
         if (child == null) return false;
         return ordinaryLandFree(child) && carry.canSearchWhileCarrying(child) && escortsMigratingChild(child)
                 && !safeInSharedHome(child);
+    }
+    /** Another living care-parent this body sees calmly right beside where the child was last seen (and not missing/seeking it itself):
+     *  the child is with that parent, so this parent need not launch a duplicate search. */
+    private boolean withCoParent(UUID id) {
+        var entry = headcount().memory().entry(id);
+        var lastAt = entry == null ? null : entry.lastPos();
+        if (lastAt == null || !headcount().memory().local(entry) || call.hearsColdCry(id)) return false;
+        if (entry.cry() >= 0 && entry.cry() > entry.lastTick()) return false;
+        var data = FamilyData.get(level());
+        var person = data.person(id);
+        if (person == null) return false;
+        for (var parentId : new UUID[]{person.mother, person.father}) {
+            if (parentId == null || parentId.equals(entity.getUUID())) continue;
+            if (!(level().getEntity(parentId) instanceof YukkuriEntity other) || !other.isAlive()) continue;
+            if (!Senses.sees(entity, other) || other.life().isSleeping() || other.isPanicking()
+                    || other.family().searchingFor(id) || other.family().headcount().seeking(id)) continue;
+            if (other.distanceToSqr(lastAt) <= 4.0 * 4.0 && other.family().headcount().memory().current(id)) return true;
+        }
+        return false;
     }
     /** She told this young herself to go and it is on its way: out of her sight is where she sent it, not lost. */
     private boolean sentOff(UUID id) {
@@ -2354,7 +2439,9 @@ public final class FamilyLife {
      *  the way it waddles; it breaks into the hopping run only a good two blocks behind. */
     double followPace(YukkuriEntity other) {
         double heel=(entity.getBbWidth()+other.getBbWidth())/2,radius=followRadius(),gap=entity.distanceTo(other);
-        return gap<=radius?Mth.clampedLerp(.4,1,(gap-heel)/(radius-heel)):Math.min(1.15,1+.075*(gap-radius));
+        if(gap<=radius)return Mth.clampedLerp(.4,1,(gap-heel)/(radius-heel));
+        double chase=adult()?1:FamilyTetherMath.ramp(maturity());
+        return 1+(Math.min(1.15,1+.075*(gap-radius))-1)*chase;
     }
     /** Offered only when the walk to that other is not the one that just found no route (a changed stand, start or occupant reopens it). */
     private boolean followAdmits(YukkuriEntity other) {
@@ -2420,22 +2507,38 @@ public final class FamilyLife {
     /** Whom an idle adult keeps within {@link io.github.longshou.mcyukkuri.life.TravelRange#nurseRadius}: its nearest unweaned young, else its
      *  mate in the last ticks before her labour, where it last saw her. The young that follow it are then at hand when she cries out. */
     public BlockPos strollAnchor() {
-        var young=nearestUnweanedYoung();
+        var young=entity.life().homeStand()==null?unhousedUnweanedYoung():nearestUnweanedYoung();
         if(young!=null)return young;
         var mate=partner();
         return mate!=null&&level().getEntity(mate) instanceof YukkuriEntity mother&&mother.isAlive()&&mother.family().nearTermPrep(mother.family().brood())
                 ?absence().lastSeen(mate):null;
     }
-    /** The closest of this parent's own unweaned BABY young at the same home stand, else null (see {@link #tendsUnweaned}). */
+    /** A family with no home yet: where this parent last saw its closest unweaned young that has none either, so it does not
+     *  stroll off from a newborn in the open. Only the stroll reads it; {@link #nearestUnweanedYoung()} serves {@link #tendsUnweaned()}. */
+    private BlockPos unhousedUnweanedYoung() {
+        if(!adult())return null;
+        BlockPos nearest=null;double best=Double.MAX_VALUE;
+        for(var id:FamilyData.get(level()).children(entity.getUUID()))
+            if(level().getEntity(id) instanceof YukkuriEntity child&&child.isAlive()&&child.family().stage()==Stage.BABY&&child.life().homeStand()==null){
+                var seen=headcount().lastSeen(id);
+                if(seen==null)continue;
+                double d=entity.distanceToSqr(Vec3.atBottomCenterOf(seen));
+                if(d<best){best=d;nearest=seen;}
+            }
+        return nearest;
+    }
+    /** The closest of this parent's own unweaned BABY young at the same home stand, or within nursing range when homeless (see {@link #tendsUnweaned}). */
     private BlockPos nearestUnweanedYoung() {
         if(!adult())return null;
         var home=entity.life().homeStand();
-        if(home==null)return null;
         var shelter=entity.habitat().shelter();
+        double nurseRangeSqr=TravelRange.NURSE_RADIUS*TravelRange.NURSE_RADIUS;
         YukkuriEntity nearest=null;double best=Double.MAX_VALUE;
         for(var id:FamilyData.get(level()).children(entity.getUUID()))
             if(level().getEntity(id) instanceof YukkuriEntity child&&child.isAlive()&&child.family().stage()==Stage.BABY
-                    &&(home.equals(child.life().homeStand())||shelter!=null&&shelter==child.habitat().shelter())){
+                    &&caresFor(child)
+                    &&(home==null?child.life().homeStand()==null&&entity.distanceToSqr(child)<=nurseRangeSqr
+                        :home.equals(child.life().homeStand())||shelter!=null&&shelter==child.habitat().shelter())){
                 double d=entity.distanceToSqr(child);
                 if(d<best){best=d;nearest=child;}
             }
@@ -2486,7 +2589,8 @@ public final class FamilyLife {
         if(task==Task.NONE||entity.isPanicking()||entity.life().mealTicks()>0||entity.isCommandPlaying())return false;
         if(task!=Task.COMFORT&&comfortTicks>0&&adult()&&yieldsTask())return false;
         if(task==Task.FEED_CHILD)return feeding.canContinue();
-        if(urgentNeed()&&!courtship.finishingContact())return false;
+        boolean offeringRecipient=task==Task.ATTEND&&activeAttendee==offeringAttendance&&offeringAttendance.isRecipient();
+        if(offeringRecipient?!offeringPhysicalReady():urgentNeed()&&!courtship.finishingContact())return false;
         if(task==Task.ABSENCE)return absence().active();
         if(task==Task.WATCH_HOME)return watch.active()&&!hasExecutableChildCare();
         if(task==Task.WATCH_CHILD)return tether.watchContinues(target);
@@ -2514,6 +2618,7 @@ public final class FamilyLife {
         if (task == Task.FOLLOW && target != null) {
             if (target == denialResponse()) return true;
             if (call.answeringBeckon()) return target.isAlive() && target.level() == entity.level();
+            if (followingCall) return target.isAlive() && target.level() == entity.level() && entity.distanceToSqr(target) < 256;
             UUID foster = fosterParent();
             if (target.getUUID().equals(foster)) {
                 if (!isActiveFoster(target) || target.life().nutrition() < 35) return false;
@@ -2557,7 +2662,7 @@ public final class FamilyLife {
                 if (caregiver != null && (Bonds.parentOf(caregiver, entity) || !ParentCarry.needsCarry(entity))) escort = caregiver;
             }
             if(escort!=null){
-                if(task!=Task.FOLLOW||target!=escort){task=Task.FOLLOW;target=escort;taskTicks=1;call.stop();}
+                if(task!=Task.FOLLOW||target!=escort){task=Task.FOLLOW;target=escort;followingCall=false;taskTicks=1;call.stop();}
             }else{
                 var heard=call.heard();
                 if(heard!=null)answerParentCall(heard);
@@ -2586,12 +2691,14 @@ public final class FamilyLife {
                 boolean denial = target == denialResponse();
                 if(denial&&call.addressMother(target)){stop();return;}
                 var stand=followStand(target);
-                if(!denial&&(!entity.life().canRecognize(target)||tether.staying())||stand==null||!denial&&followReached(target,stand)){stop();return;}
+                boolean holdBack=!denial&&!(followingCall&&!Fetch.prefersLift(entity))&&!(call.calledFor(target.getUUID())||heardBeckon(target))&&tether.holdsBackFromFollow(target);
+                if(!denial&&(!entity.life().canRecognize(target)||tether.staying()||holdBack)||stand==null||!denial&&followReached(target,stand)){stop();return;}
                 entity.getLookControl().setLookAt(target,20,20);
                 var other=target;  // the walk's test outlives this task: it must not read the field stop() clears
                 // Only avoid the body when walking to an offset gathering stand; other.position() itself lies inside its inflated box.
                 var avoid=gatherAt(other)!=null?other:null;
-                var result=route.tick("follow",entity,stand,other.family().searchingFor(entity.getUUID())?RUN:followPace(other),()->followReached(other,stand),avoid);
+                double pace=other.family().searchingFor(entity.getUUID())?1+(RUN-1)*(adult()?1:FamilyTetherMath.ramp(maturity())):followPace(other);
+                var result=route.tick("follow",entity,stand,pace,()->followReached(other,stand),avoid);
                 if(result!=IntentRunner.Result.RUNNING)stop();
             }
             case STAY_HOME -> {
@@ -2739,12 +2846,20 @@ public final class FamilyLife {
             if(!supported())return;
             if(reunionAt==null||taskTicks%10==1||!reunionStandFree(target,reunionAt)||!SurfaceApproach.supported(entity,reunionAt))
                 reunionAt=reunionStand(target);
-            if(reunionAt==null){endChildSearch(End.FAILED,"no_reunion_stand");return;}
+            if(reunionAt==null){
+                if(!target.motor().stepsAside()){
+                    route.stop();
+                    SurfaceApproach.halt(entity);
+                    return;
+                }
+                endChildSearch(End.FAILED,"no_reunion_stand");return;
+            }
             var at=reunionAt;
-            if(route.tick("child_reunion",entity,at,call.running(searchChild)?RUN:1.1,()->SurfaceApproach.arrived(entity,at),target)==IntentRunner.Result.EXHAUSTED)
+            if(route.tick("child_reunion",entity,at,call.running(searchChild)?RUN:Math.min(RUN,1.05*call.worry().speed()),()->SurfaceApproach.arrived(entity,at),target)==IntentRunner.Result.EXHAUSTED)
                 endChildSearch(End.FAILED,"no_reunion_route");
             return;
         }
+        if(call.askPeerNearby(searchChild))return;
         if(lookedFrom>=0) {
             // She has called from here, listened and looked round: on to the next place, unless something presses her more just now.
             SurfaceApproach.halt(entity);
@@ -2763,7 +2878,7 @@ public final class FamilyLife {
             sightStand=SurfaceApproach.lookStand(entity,searchAt);
         }
         var stand=sightStand==null?searchAt:sightStand;
-        var result=route.tick("child_search",entity,stand,1.1,()->SurfaceApproach.arrived(entity,stand));
+        var result=route.tick("child_search",entity,stand,Math.min(RUN,1.0*call.worry().speed()),()->SurfaceApproach.arrived(entity,stand));
         boolean stopped=result==IntentRunner.Result.EXHAUSTED||result==IntentRunner.Result.LOST;
         if(result!=IntentRunner.Result.DONE&&!stopped)return;
         // Neighbours in the lane say nothing about the child: she still knows where she saw it, and goes again once the way changed.
@@ -2844,7 +2959,7 @@ public final class FamilyLife {
                 task,searchChild!=null?searchChild:target==null?null:target.getUUID(),taskTicks,feeding.carrying());
         courtship.reset();
         reunionAt=null;reunionWait=0;sightStand=null;sightStandFor=null;
-        if(task==Task.FEED_CHILD)entity.careApproach().cancel();task=Task.NONE;target=null;searchAt=null;passedOver=null;lookedFrom=-1;searchChild=null;taskTicks=0;feeding.reset();
+        if(task==Task.FEED_CHILD)entity.careApproach().cancel();task=Task.NONE;target=null;followingCall=false;searchAt=null;passedOver=null;lookedFrom=-1;searchChild=null;taskTicks=0;feeding.reset();
         wait=Math.max(wait,40);
     }
     // ==== death and save ====
@@ -2855,29 +2970,36 @@ public final class FamilyLife {
         // remain in the world ledger. The dead body must not retain their live presentation.
         gestation=null;spentStemCount=0;endBreedingPeriod();stop();birth.stop("mother_died");entity.syncFamily();
         var witnesses = new LinkedHashSet<YukkuriEntity>();
+        var lastCry = source.getEntity() instanceof LivingEntity && !entity.coldStiff() ? Cue.DEATH_SCREAM : Cue.DYING_CRY;
         if (entity.expedition().active()) {
-            var lastCry = source.getEntity() instanceof LivingEntity ? Cue.DEATH_SCREAM : Cue.DYING_CRY;
             for (var witness : Senses.witnesses(level(), entity.getEyePosition(), null, lastCry, entity)) {
                 var other = witness.body();
                 if (other.component(YukkuriComponents.COMPANION_MEMORY).together(entity) && Senses.awake(other) && other.life().canRecognize(entity))
                     witnesses.add(other);
             }
         }
-        for(var other:level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(16),other->other!=entity&&other.isAlive()))
-            if(age<1200&&Bonds.parentOf(other, entity)&&other.life().canRecognize(entity)
-                    &&Senses.perceives(other,entity.getEyePosition(),null,Cue.DYING_CRY)!=null) {
+        double kinRange = lastCry.loud ? 32 : 16;
+        for(var other:level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(kinRange),other->other!=entity&&other.isAlive())) {
+            boolean hearsCry = !other.life().isSleeping() || lastCry.loud && other.life().wakeableByVoice();
+            if(age<1200&&Bonds.parentOf(other, entity)&&other.life().canRecognize(entity)&&hearsCry
+                    &&Senses.perceives(other,entity.getEyePosition(),null,lastCry)!=null) {
+                if (other.life().isSleeping()) other.life().wakeForDanger("kin_death");
                 other.family().headcount().forget(entity.getUUID());
                 // A newborn lost at birth: the parents stare blankly, then cry.
                 witnesses.remove(other);
                 other.life().personality().experienced(Trait.BOLDNESS, -3, "birth_loss");
                 other.bereave(EmotionEvent.BIRTH_LOSS,entity.getUUID(),entity.blockPosition());
-            } else if(deathKin(other)
-                    &&!other.life().isSleeping()&&entity.distanceToSqr(other)<100&&other.life().canRecognize(entity)
-                    &&(Senses.perceives(other,entity.getEyePosition(),null,Cue.DYING_CRY)!=null || PunishmentReaction.isHuman(source.getEntity())
+            } else if(deathKin(other)&&hearsCry
+                    &&(lastCry.loud||entity.distanceToSqr(other)<100)&&other.life().canRecognize(entity)
+                    &&(Senses.perceives(other,entity.getEyePosition(),null,lastCry)!=null || PunishmentReaction.isHuman(source.getEntity())
                         && source.getEntity() instanceof LivingEntity punisher && Senses.sawHarm(other, entity, punisher))) {
                 witnesses.add(other);
+            } else if (other.life().isSleeping() && deathKin(other) && other.life().canRecognize(entity)) {
+                other.life().feelDisturbance(entity, 1.40, 10.0, io.github.longshou.mcyukkuri.life.SleepWakeMath.WakeCause.ALARM, true);
             }
+        }
         for (var other : witnesses) {
+            if (other.life().isSleeping()) other.life().wakeForDanger("kin_death");
             if (deathKin(other)) {
                 // Kin and the mate who see it die first grieve where they stand.
                 other.family().absence().witness(entity.getUUID(),entity.blockPosition());

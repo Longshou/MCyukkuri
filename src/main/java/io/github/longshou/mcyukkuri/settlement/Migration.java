@@ -751,7 +751,11 @@ final class Migration {
         // Settling in: the old griefs and failures belong to the old ground; a hunt may be called at once.
         c.deaths.clear(); c.famineDays = c.shortDays = c.failDays = c.huntFails = 0; c.outings = c.fruitful = 0;
         c.settledUntil = now + SETTLE_TICKS; c.pressure100 = 0; c.pressureMain = ""; c.pressureText = "";
-        c.hunt.calledAt = 0; c.clearRations();
+        c.hunt.phase = Commons.HuntPhase.IDLE; c.hunt.departed = false;
+        c.hunt.chief = null; c.hunt.muster = null; c.hunt.dest = null;
+        c.hunt.party.clear(); c.hunt.defied.clear(); c.hunt.done.clear(); c.hunt.mustered.clear();
+        c.hunt.calledAt = 0; c.hunt.departAt = 0; c.hunt.deadline = 0; c.hunt.outcome = "";
+        c.clearRations();
         data.setDirty();
         Performances.play(caller, "joy.migrant_hello", Facts.of("hello"));
         for (YukkuriEntity m : settledMembers) m.mind().add(-4, "migrate_settled");

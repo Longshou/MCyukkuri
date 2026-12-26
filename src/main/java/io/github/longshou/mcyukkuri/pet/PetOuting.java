@@ -324,7 +324,8 @@ public final class PetOuting extends DriveGoal {
             }
         } else if (stand != null) {
             var result = SurfaceApproach.walkResult(pet, stand, null, 1);
-            if (shelter ? result == SurfaceApproach.Result.ARRIVED : atHome()) arrived(shelter ? "shelter" : "home");
+            if (atHome()) arrived("home");
+            else if (shelter && result == SurfaceApproach.Result.ARRIVED) arrived("shelter");
             else if (result == SurfaceApproach.Result.BLOCKED || result == SurfaceApproach.Result.ARRIVED) {
                 // Pets already home stand beside the bowl: a pet in sight of it within four blocks has reached a crowded yard.
                 if (!shelter && withinYard(CROWDED_YARD_SQR)) arrived("home");

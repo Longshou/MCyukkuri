@@ -36,7 +36,7 @@
   "models": {
     "reimu": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/reimu.json",
-      "base_sha256": "ff1c178218ec22d3a631ecbf08c6b05090f0f4b595a43d3a2993ab0d83579328",
+      "base_sha256": "74a51f0c17e440e7b69bfa02087fbc115944e4895615ab37d65cfe698cf2631a",
       "parts": [
         "crown",
         "back_hair",
@@ -2455,7 +2455,7 @@
     },
     "marisa": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json",
-      "base_sha256": "1b8f63ce2d969681b78dd720f3460d4080a1ac25e2814184e4409783293b8a6a",
+      "base_sha256": "df5ef58ae16ef8f9c85f05d00ae7f18ce97d24502a6f870017e4140f22c949b4",
       "parts": [
         "crown",
         "back_hair",
@@ -2828,7 +2828,7 @@
     },
     "marisa_tsumuri": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/marisa_tsumuri.json",
-      "base_sha256": "7ea5a3bc7a06acd761678179a6965dccc89e6dc22d059de27988cd721eb4a023",
+      "base_sha256": "950d5fbd81b784c8f388d4a4b653519ff5a9951d5aec2fff2df4ebd594f2fe9b",
       "parts": [
         "crown",
         "back_hair",
@@ -3409,7 +3409,7 @@
     },
     "chen": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/chen.json",
-      "base_sha256": "6551a28236b6f49b2d6f2f808b2d28625883f568638b9d4bf3ff4abcc5f7c97c",
+      "base_sha256": "fc6e598336c059acaf08520ffa3c69e28b330440eabf052f3e756e02d94af020",
       "parts": [
         "chen_cap",
         "chen_crown",
@@ -3656,7 +3656,7 @@
     },
     "alice": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/alice.json",
-      "base_sha256": "ed910f0dda1f36271f1395335a1300e275c28095d189795e390c9236543d2331",
+      "base_sha256": "9d53caf1e2f8f8769347bdb9d29ad4f3acac40feaa6851f1b7f6a8b68f41086f",
       "parts": [
         "alice_hair_cap_left",
         "alice_hair_cap_right",
@@ -3879,7 +3879,7 @@
     },
     "patchouli": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/patchouli.json",
-      "base_sha256": "1d0d4a32c730cf980c7a6900692b2d9b70af7c292ce21809108ce92a4200eeeb",
+      "base_sha256": "0d929818a7066fb558dd9c731df17e9e48b68ae9f56b11522ddf44a78be233e8",
       "parts": [
         "patchouli_cap",
         "patchouli_back",
@@ -4851,17 +4851,17 @@
     },
     "remilia": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json",
-      "base_sha256": "6244f69be76fe1c850316a48090487ab0b6784765f894e11f23a09ceeed8be50",
+      "base_sha256": "4307eb88f414b8b80957d7d491eb369168d25f53e90b35875b56c1e3824c449d",
       "unchanged": "Rounded hair crown with the mob cap ruffle resting on it."
     },
     "flandre": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/flandre.json",
-      "base_sha256": "68f5a4a7d2dce3fe4d3a83e5c0f5f1d183aaa07a263c475d24d04ac6656b29ed",
+      "base_sha256": "3fd49441925aefd206a3b38357201376c084724a12c01cfe4a0576fe48530675",
       "unchanged": "Rounded hair crown with the mob cap ruffle resting on it."
     },
     "myon": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/myon.json",
-      "base_sha256": "714ed735db3b0785f0a89dfefcf45bee525d4dd793cbcc6f9016e30634578e52",
+      "base_sha256": "95467df064f6172df73264e510a8b58dac60126254270cd9badea7d47b307a4e",
       "derived_from": "alice",
       "parts": [
         "alice_hair_cap_left",
@@ -5029,7 +5029,7 @@
     },
     "myon_redeye": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/myon_redeye.json",
-      "base_sha256": "9636e5d090965c4bff9be8bf5bcf8e271906660fdb3d01c4cd90286fe49d4926",
+      "base_sha256": "dec391c1b83a687fc633dec1d09c3cced8289af24e202e0e35ed81bb394042a0",
       "derived_from": "alice",
       "parts": [
         "alice_hair_cap_left",
@@ -5197,7 +5197,7 @@
     },
     "chen_longtail": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/chen_longtail.json",
-      "base_sha256": "7aec2c4e7df3125d1e24ff604b9114ffa3afd540b7493ed90a192c5147291b56",
+      "base_sha256": "27e9270b8f133273d82161897ef9b9b1254aaf77a30c2c5dfbb7ba04f224b19a",
       "derived_from": "chen",
       "parts": [
         "chen_cap",
@@ -5416,7 +5416,7 @@
     },
     "chen_roundtail": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/chen_roundtail.json",
-      "base_sha256": "4636fe9e0e48c831f4d4c919c1b2cb97d475cd13ad7e4ce8b7a436a04bbd6307",
+      "base_sha256": "503a3be82e7ab15e9ae45ef16ea2f404e7ac29beaf14d32697df0b657348517f",
       "derived_from": "chen",
       "parts": [
         "chen_cap",
@@ -5635,7 +5635,7 @@
     },
     "marisa_kotatsu": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/marisa_kotatsu.json",
-      "base_sha256": "94e03fe90e912e6e5a47962e38623c3eb7fc02ecfe29732b11b80859e8929b2a",
+      "base_sha256": "3f2d8bf269fc86d8e9090ee579b4a7cb29f678aa8a996112cea8c4365494b9d7",
       "derived_from": "marisa",
       "parts": [
         "crown",
@@ -5774,5 +5774,5 @@
       ]
     }
   },
-  "runtime_sha256": "5502eb04529e5d02ded95690e365cb832fd67275dcad707473d8e7bcff7637ca"
+  "runtime_sha256": "af5d5bfb433b7ca1f33bf1dbf581dd5fdf8ff779be33bb940b04ed50362e907f"
 }

@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.family;
 
 import io.github.longshou.mcyukkuri.entity.Behaviors;
+import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
@@ -74,6 +75,9 @@ final class LiveBirth extends Choreography {
     /** Her turns from facing the catcher a meeting site tries, in sixteenths, the least first (her stand and the catcher's
      *  outside the brim may need more room than one eighth leaves beside a wall or a tree). */
     private static final float[] TURNS={0,22.5f,-22.5f,45,-45,67.5f,-67.5f,90,-90,112.5f,-112.5f,135,-135,157.5f,-157.5f,180};
+    /** Holds of a push that pass with the mother's own state: its time waits for her. A blocked outlet or lost ground keeps running
+     *  out of time, so the birth can turn to another exit. */
+    private static final Set<String> MOTHER_HOLDS=Set.of("mother_not_ready","mother_moving");
     private static final Set<String> LABOUR=Set.of("exit","exit_any","push"),
             STEM_LABOUR=Set.of("stem_site","drop");
     /** Where the newborns are meant to come down ({@code Receiver}); a placed hat's host is set once it is down. */
@@ -223,6 +227,7 @@ final class LiveBirth extends Choreography {
         if(b==null||b.cancelled){if("place".equals(beat())||attending())jump(null,"brood_gone");return;}
         if(b.complete())return;
         String before=hold;hold=advance(b);
+        if("push".equals(beat())&&MOTHER_HOLDS.contains(hold))pauseBeat();
         // A completed brood no longer has the outlet to read: a held release (outlet_blocked) resumes here on the tick the last child ships.
         if(b.complete())return;
         if(!hold.equals(before))deliveryReadout(hold.isEmpty()?"resumed":beat().startsWith("exit")?"exit_wait":beat().equals("push")
@@ -291,9 +296,11 @@ final class LiveBirth extends Choreography {
         // Failed entity insertion pauses at this child's release, never running into the next child's clock.
         var child=data.birth(b,pushing,o.level(),at,hat,nominal,aimedCatch&&hat!=null&&exit!=null&&qualified(hat));
         if(child==null)return data.birthBlock(b);
-        if(cabin!=null)GameplayLog.event(m,"family","hat birth exit index={} labour={} animation={} exit_marker={} land_marker={} flight_ticks={} start={} aim={} velocity={}",
+        if(cabin!=null&&nominal!=null)GameplayLog.event(m,"family","hat birth exit index={} labour={} animation={} exit_marker={} land_marker={} flight_ticks={} start={} aim={} velocity={}",
                 pushing,delivery,LiveBirthGeometry.animationTick(delivery),ClipMarkers.of(cabin.clip()).markers().get("exit"),
                 ClipMarkers.of(cabin.clip()).markers().get("land"),nominal.ticks(),at,nominal.aim(),nominal.velocity());
+        else if(cabin!=null)GameplayLog.event(m,"family","hat birth exit index={} labour={} animation={} nominal=null",
+                pushing,delivery,LiveBirthGeometry.animationTick(delivery));
         deliveryReadout("release","spawned",hat);
         BirthStaging.emerge(m,child.position());
         if(pushing>0)Performances.play(m,"body.birth_tired",Facts.of("")); // later children come easier but tire her more
@@ -645,7 +652,7 @@ final class LiveBirth extends Choreography {
         }
         @Override public String id(){return "attend_hat";}
         @Override public SurfaceHost host(){return hat;}
-        @Override public boolean unloads(){return false;}
+        @Override public java.util.UUID unloadTarget(){return null;}
         @Override public boolean satisfied(){return false;}
         @Override public long deadline(){return until;}
         @Override public List<Method> methods(){return stands;}
@@ -705,7 +712,12 @@ final class LiveBirth extends Choreography {
         @Override public SurfaceHost host(){return hat;}
         @Override public boolean satisfied(){return prop.worn()&&!(c.motor().current() instanceof TakeProp);}
         @Override public long deadline(){return deadline;}
-        @Override public List<Method> methods(){return stands;}
+        @Override public List<Method> methods(){
+            var out=new ArrayList<>(stands);
+            // Read at each pick: a side somebody sits on waits while another is free (stable, so still nearest first).
+            out.sort(Comparator.comparing(m->((From)m).taken()));
+            return out;
+        }
         private final class From implements Method {
             private final int index;
             private final HatGeometry.Stand stand;
@@ -713,6 +725,10 @@ final class LiveBirth extends Choreography {
             private boolean acted;
             private From(int index,HatGeometry.Stand stand){this.index=index;this.stand=stand;}
             @Override public String id(){return "stand_"+index;}
+            private boolean taken(){
+                var floor=SurfaceApproach.floor(c,stand.at());
+                return floor!=null&&Encounter.blockingStand(c,floor);
+            }
             @Override public Feasibility applicable(){
                 if((at=SurfaceApproach.floor(c,stand.at()))==null)return Feasibility.of(Reason.NO_SUPPORT,0,"no_floor");
                 // Only a stand the braid or the mouth reaches the hat from (TakeProp asks the same of the body there).
@@ -720,8 +736,10 @@ final class LiveBirth extends Choreography {
             }
             @Override public Set<Reason> reduces(){return Set.of(Reason.NO_PATH,Reason.NO_PROGRESS,Reason.NO_CONTACT,Reason.NO_SUPPORT);}
             @Override public Step next(){
-                if(!SurfaceApproach.arrived(c,at)){acted=false;return new Step.Do(new Walk(at));}
-                if(!GoTo.at(c,at,stand.yaw())){acted=false;return new Step.Do(new Face(stand.yaw()));}
+                if(c.position().subtract(at).horizontalDistance()>Walk.STAND_ARRIVED||Math.abs(c.getY()-at.y)>=.08){
+                    acted=false;return new Step.Do(Walk.stand(at,1));
+                }
+                if(Math.abs(Mth.wrapDegrees(stand.yaw()-c.yBodyRot))>Face.FACE_ARRIVED){acted=false;return new Step.Do(new Face(stand.yaw()));}
                 if(acted)return null;
                 acted=true;return new Step.Do(new TakeProp(prop));
             }

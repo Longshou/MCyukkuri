@@ -10,6 +10,7 @@ import io.github.longshou.mcyukkuri.entity.component.InterruptContext;
 import io.github.longshou.mcyukkuri.entity.component.InterruptPhase;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
+import io.github.longshou.mcyukkuri.family.KinWitness;
 import io.github.longshou.mcyukkuri.headwear.Recognition;
 import io.github.longshou.mcyukkuri.human.HumanCommerce;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
@@ -85,7 +86,8 @@ public final class ThreatReaction {
     private UUID knownDanger;
     private long knownAt = Long.MIN_VALUE / 2;
     /** How long a seen predator stays the source after it leaves sight: the same grace the hide stage gives a lost danger. */
-    static final int SAME_DANGER = 3600, HEARD = 160, SIGHT_MEMORY = 80;
+    public static final int SIGHT_MEMORY = 80, HEARD = 160;
+    static final int SAME_DANGER = 3600;
     /** A peer perceived this close is still on the body, whatever it struck last. */
     private static final double PEER_CLOSE = 3;
     /** How long a danger must stay out of the senses ({@link #source} null) before a body hiding from it calls it gone. */
@@ -106,10 +108,12 @@ public final class ThreatReaction {
     /** A struck flight on a lead that pulled the runner up short: the stance is judged again with no way out (see StruckResponse). */
     public boolean heldBack() { return response.heldBack(); }
     public boolean fightingBack() { return response.fighting(); }
+    public UUID fightingOpponent() { return response.fightingOpponent(); }
     public boolean seesThreat() { return perceived() != null; }
     public YukkuriAction stanceAction() { return response.action(); }
     public FlightPlanner flight() { return flight; }
     LivingEntity peekHomeRequest() { return response.peekHomeRequest(); }
+    public boolean hasHomeRequest() { return response.peekHomeRequest() != null; }
     void clearHomeRequest() { response.clearHomeRequest(); }
     void boltFrom(LivingEntity danger) { response.flee(danger, false); }
     /** Its way out is by air; without room to take off it is on foot like anyone's. */
@@ -173,15 +177,18 @@ public final class ThreatReaction {
      */
     public Fix contact(LivingEntity danger) {
         long now = y.level().getGameTime();
-        if (Senses.sees(y, danger)) return Fix.of(danger, now, danger instanceof HumanNpc, isPredatorThreat(danger));
+        if (Senses.sees(y, danger)) return Fix.of(danger, now, PunishmentReaction.isHuman(danger), isPredatorThreat(danger));
         var held = evidence.fix(now);
-        return held != null && held.id().equals(danger.getUUID()) ? held : null;
+        if (held != null && held.id().equals(danger.getUUID())) return held;
+        var person = y.person().fix();
+        return person != null && person.id().equals(danger.getUUID()) ? person : null;
     }
     public boolean cornered(LivingEntity from) { return flight.cornered(from == null ? null : contact(from)); }
     private Fix take(LivingEntity danger, boolean struck) {
         long now = y.level().getGameTime();
+        boolean human = PunishmentReaction.isHuman(danger);
         // A danger known by report keeps its place in mind (and its point) for the report's window; one in sight for a beat past it.
-        evidence.perceive(danger, now, danger instanceof HumanNpc ? ThreatEvidence.LIVE_TICKS : SIGHT_MEMORY, danger instanceof HumanNpc,
+        evidence.perceive(danger, now, human ? ThreatEvidence.LIVE_TICKS : SIGHT_MEMORY, human,
                 isPredatorThreat(danger), struck);
         return evidence.fix(now);
     }
@@ -200,13 +207,16 @@ public final class ThreatReaction {
         return "threat:" + stage.name().toLowerCase(Locale.ROOT) + (s == null ? "" : " from " + s.id() + (s.perceived() ? "" : " last") + " d=" + Math.round(s.distance(y))) + " seal=" + seal.describe();
     }
 
-    private boolean menacing(YukkuriEntity p) {
-        if (!p.isAlive() || p.isPassenger()) return false;
+    /** Whether {@code p} is a predator this body has to fear, seen or not: free, grown, able, not its housemate and not educated to leave it alone. */
+    public boolean couldMenace(YukkuriEntity p) {
+        if (!ThreatHide.menacingBody(p.isAlive(), p.isPassenger(), p.inert(), p.family().adult(), p.childhood().nestling())) return false;
         var owner = y.pet().owner();
         if (owner != null && owner.equals(p.pet().owner())) return false;
-        if (p.predator().obedient() && HumanCommerce.protectedAnimal(y)) return false;   // an educated predator honours a protected pet
+        return !(p.predator().obedient() && HumanCommerce.protectedAnimal(y));   // an educated predator honours a protected pet
+    }
+    private boolean menacing(YukkuriEntity p) {
         // Noticed by sight only: awake, in range and view cone, no wall between but the twigs it peeps through.
-        return Senses.sees(y, p) || DenBarrier.peeks(y, p);
+        return couldMenace(p) && (Senses.sees(y, p) || DenBarrier.peeks(y, p));
     }
     /** Observe a real street act, independent of the resident's appearance or attitude alone. */
     private boolean menacing(HumanNpc person) {
@@ -232,7 +242,10 @@ public final class ThreatReaction {
 
     /** Every few ticks: look around, then alarm or notice. */
     void scan() {
-        if (!Reactions.prey(y) || y.life().isSleeping()) { evidence.clear(); heardId = null; startleFrom = null; return; }
+        // A rider, a carried young or a mother in labour has no struck goal to end its daze: it takes in the blow from here.
+        if (!Reactions.freeToReact(y)) response.dazeOver();
+        boolean seated = Reactions.freeInHat(y);
+        if (!Reactions.prey(y) && !seated || y.life().isSleeping()) { evidence.clear(); heardId = null; startleFrom = null; return; }
         var level = (ServerLevel) y.level();
         long now = level.getGameTime();
         if (startleFrom != null && now >= startleUntil) {
@@ -253,6 +266,20 @@ public final class ThreatReaction {
                 && (held instanceof YukkuriEntity peer ? menacing(peer) : held instanceof HumanNpc person && menacing(person)))
             take(held, evidence.struckBy(held.getUUID()));
         if (best != null && (evidence.knows(best.getUUID()) || !evidence.struckPerceived(now))) take(best, false);
+        if (seated) {
+            if (best == null) { calmLostSince = 0; return; }
+            double d = Math.sqrt(closestDistanceSq);
+            if (!fresh(best, now)) knownAt = now;
+            boolean hunting = best instanceof YukkuriEntity predator && predator.predator().active();
+            if ((d <= alarmRange() || hunting && d <= Math.max(14, sightRange)) && now >= alarmUntil && !y.isPanicking() && fresh(best, now)) {
+                alarmUntil = now + 120;
+                know(best, now);
+                if (!standsUpTo(best)) fright(best, false, false, false);
+                GameplayLog.event(y, "threat", "alarm threat #{} seated=true d={}", best.getId(), String.format(Locale.ROOT, "%.2f", d));
+                warnKin(best, false);
+            }
+            return;
+        }
         if (best == null) {
             if (stage == Stage.NONE && familyAlarmActive && evidence() == null
                     && !y.family().carry().bound() && !y.isPanicking()) {
@@ -266,7 +293,7 @@ public final class ThreatReaction {
         double d = Math.sqrt(closestDistanceSq);
         // A known danger still in sight stays known: one that never leaves is announced once, not again and again.
         if (!fresh(best, now)) knownAt = now;
-        boolean hunting = best instanceof YukkuriEntity predator && predator.predator().active();
+        boolean hunting = best instanceof YukkuriEntity predator && predator.predator().huntingNow();
         if ((d <= alarmRange() || hunting && d <= Math.max(14, sightRange)) && now >= alarmUntil && !y.isPanicking() && Reactions.alarmable(y)) {
             alarmUntil = now + 120;
             // Fleeing again from a danger that is still close is real; crying out and warning everyone again is not.
@@ -293,7 +320,24 @@ public final class ThreatReaction {
     }
     /** Preserve the existing panic/FleeGoal route for predators; cruel residents use this goal's direct retreat. */
     private void fleeFromPredator(LivingEntity danger) {
-        if (danger instanceof YukkuriEntity predator) y.frightenFrom(predator);
+        if (danger instanceof YukkuriEntity predator) {
+            if (!y.isPanicking() && !y.myon().brave()) y.family().carry().startFlight("predator", fixFor(predator));
+            y.frightenFrom(predator);
+        }
+    }
+    /** Current tracked fix for {@code danger}, or a fresh fix marked predator when appropriate. */
+    public Fix fixFor(LivingEntity danger) {
+        long now = y.level().getGameTime();
+        var fix = evidence.fix(now);
+        return fix != null && fix.id().equals(danger.getUUID()) ? fix : Fix.of(danger, now, false, isPredatorThreat(danger));
+    }
+    /** Calls kin within earshot to warn of {@code danger} (used when cornered on water). */
+    public void cryForHelp(LivingEntity danger) {
+        if (danger != null) warnKin(danger, false);
+    }
+    /** Wakes or remembers a predator perceived during sleep through the shared disturbance path. */
+    public void heardPredator(LivingEntity predator, long now) {
+        heard(predator, now, HEARD, false);
     }
     /** Not yet announced (cried or heard) within {@link #SAME_DANGER} ticks. */
     private boolean fresh(LivingEntity danger, long now) {
@@ -372,7 +416,7 @@ public final class ThreatReaction {
     private void fright(LivingEntity danger, boolean notice, boolean startle, boolean expedition, boolean warning) {
         boolean predator = isPredatorThreat(danger);
         var stimulus = predator ? ExcitedLeak.Stimulus.PREDATOR : ExcitedLeak.Stimulus.SCARE;
-        y.mind().felt(EmotionEvent.FRIGHTENED, stimulus);
+        y.mind().felt(EmotionEvent.FRIGHTENED, stimulus, PunishmentReaction.isHuman(danger) ? danger.getUUID() : null);
         AlarmRole role = predator ? familyAlarmRole() : AlarmRole.NONE;
         String event = switch (role) {
             case PARENT -> "family_alarm_call";
@@ -400,22 +444,30 @@ public final class ThreatReaction {
         long now = y.level().getGameTime();
         for (var witness : Senses.witnesses((ServerLevel) y.level(), y.getEyePosition(), null, Cue.THREAT_ALARM, y)) {
             var z = witness.body();
-            if (!Reactions.prey(z) || !Reactions.kin(y, z) && !y.component(YukkuriComponents.COMPANION_MEMORY).together(z)) continue;
-            if (!hurt && danger instanceof HumanNpc && z.status().identity().companion()) continue;
+            if ((!Reactions.prey(z) && !Reactions.freeInHat(z)) || !Reactions.kin(y, z) && !y.component(YukkuriComponents.COMPANION_MEMORY).together(z)) continue;
+            if (!hurt && PunishmentReaction.isHuman(danger) && z.status().identity().companion()) continue;
             if (PunishmentReaction.decidesAsPlantParent(z, y, danger) && Senses.perceivedHarm(z, y, danger)) continue;
             // A parent paying penance to the owner who strikes its young answers through the penance, not by fleeing the owner.
             if (z.pet().conscience().payingTo(danger) && ProtectivePuff.parentOf(y, z)) continue;
-            // Nor does a parent already pleading for this young in that hand (family/KinWitness): it stays at the feet it begs at.
-            if (z.kinWitness().pleadingFor(y, danger)) continue;
+            // Nor does one that stands up for its kin or pleads for it (family/KinWitness): it stays where it stands.
+            if (z.kinWitness().answers(y, danger)) continue;
             z.status().reactions().threat().heard(danger, now);
         }
     }
     void heard(LivingEntity danger, long now) { heard(danger, now, HEARD, false); }
     /**
-     * Someone chisels at this body frozen stiff: it takes no blow and answers nothing, but its kin within earshot learn who it is,
-     * as for any strike on it (the one entry for every swing; the sight of the break itself is {@code FamilyLife#died}).
+     * Someone chisels at this body frozen stiff: it takes no blow and answers nothing, but its kin within earshot learn who it is
+     * and non-kin sight witnesses learn fear too (the one entry for every swing; the sight of the break itself is {@code FamilyLife#died}).
      */
-    public void chiselled(LivingEntity actor) { warnKin(actor, true); }
+    public void chiselled(LivingEntity actor) {
+        warnKin(actor, true);
+        LearnedFear.witnessed(y, actor, "chisel");
+        if (PunishmentReaction.isHuman(actor)) {
+            for (var witness : Senses.witnesses((ServerLevel) y.level(), y.getEyePosition(), null, Cue.THREAT_ALARM, y)) {
+                if (witness.body() != y && witness.body() != actor) witness.body().person().harmed(actor);
+            }
+        }
+    }
     /** A guard's visible warning or shoo. The threat goal drives the body off without dropping loot already in its mouth. */
     public void warnedBy(LivingEntity guard) {
         long now = y.level().getGameTime();
@@ -475,14 +527,20 @@ public final class ThreatReaction {
         int before = 0;
         if (actor != null) {
             if (!human) attackedBy(actor);
+            KinWitness.struck(y, actor);
             warnKin(actor, true);
+            for (var bystander : y.level().getEntitiesOfClass(YukkuriEntity.class, y.getBoundingBox().inflate(8.0, 3, 8.0),
+                    b -> b != y && b != actor && b.isAlive() && b.life().isSleeping() && !Bonds.careOrMate(b, y)))
+                bystander.life().feelDisturbance(actor, 1.35, 8.0, io.github.longshou.mcyukkuri.life.SleepWakeMath.WakeCause.ALARM);
             if (actor instanceof Player player) HumanNpc.witnessedStreetHurt(y, player);
             if (human) before = PunishmentReaction.recordHuman(y, actor, incident, loss);
             else if (loss > 0 && !(kind == BodyHit.Kind.BITE_WOUND && actor instanceof YukkuriEntity peer
                     && peer.sanction().target() == y)) LearnedFear.witnessed(y, actor, "hurt");
         }
         if (!y.isAlive()) return;
-        boolean puff = !human && ProtectivePuff.witnessedHit(y, actor, !homeResponse);
+        boolean dazed = y.life().dazedFromStrike();
+        // Parents who see the blow draw at once; a sleeper does not yet know what hit it, so its own answer waits out the daze.
+        boolean puff = !human && ProtectivePuff.witnessedHit(y, actor, !homeResponse && !dazed);
         if (!human) y.life().personality().hurt(actor == null ? null : actor.getUUID());
         if (y.body().dying()) return;
         // A broken mind takes the blow where it stands: damage and knockback stay, but no flight, puff, stand or flinch face.
@@ -492,7 +550,7 @@ public final class ThreatReaction {
             GameplayLog.event(y, "threat", "struck stance=BROKEN attacker={} loss={}", actor == null ? "none" : actor.getUUID(), loss);
             return;
         }
-        if (human && loss > 0) y.mind().felt(EmotionEvent.FRIGHTENED, EmotionEvent.FRIGHTENED.delta(),
+        if (human && loss > 0) y.mind().shockOnly(EmotionEvent.FRIGHTENED, EmotionEvent.FRIGHTENED.delta(),
                 "owner_act:" + actor.getUUID() + ":" + y.level().getGameTime(), actor.getUUID());
         SurfaceApproach.halt(y);
         // A blow on a pet at its secret act (or one that denied) is the catch; the penance then takes the blow as its verdict.
@@ -507,13 +565,23 @@ public final class ThreatReaction {
         }
         if (y.shellRetracts()) {
             response.clear("struck");
+            if (actor != null) y.setLastHurtByMob(actor);
+            if (human) y.mind().feeling().frightened(EmotionCourse.FIRM_FRIGHT);
             y.setPanicTicks(112);
             y.shellRetraction().tick(112);
             return;
         }
-        if (!homeResponse && (puff || actor instanceof YukkuriEntity peer && (y.profile().dangerToYukkuri()
-                ? y.predator().retaliate(peer) : !peer.profile().dangerToYukkuri() && y.getVariant() != YukkuriVariant.MYON
-                && !y.newbornStage() && y.groupInteraction().defense().respond(peer)) || y.myon().standGround(source))) {
+        if (dazed && !homeResponse) {
+            unanswered = source;
+            if (human && loss > 0 && y.pet().ownedBy(actor.getUUID()) && loss >= unansweredDiscipline) {
+                unansweredDiscipline = loss;
+                unansweredDisciplineActor = actor;
+            }
+        } else {
+            unanswered = null;
+            clearDeferredDiscipline();
+        }
+        if (!homeResponse && !dazed && answers(source, actor, puff)) {
             response.clear("struck");
             y.setPanicTicks(0);
             return;
@@ -543,8 +611,38 @@ public final class ThreatReaction {
             var choice = response.decide(actor, loss, kind);
             if (human) logHuman(actor, incident, before, choice);
             // The owner's blow on its own pet (a flick, a strike, a slap of the hand) is a beat of the aftermath: after a scold it wails.
-            if (human && loss > 0) y.mind().feeling().disciplined(actor, EmotionCourse.Discipline.BLOW, EmotionCourse.Discipline.blow(loss));
+            // If woken into a daze by the blow, hold it until the head clears so wake_dazed plays first.
+            // A pet that stands defiant (PUFF_FIGHT) keeps its anger rather than switching into a disciplined grief/terror beat.
+            if (human && loss > 0 && !dazed && choice != StruckStance.PUFF_FIGHT)
+                y.mind().feeling().disciplined(actor, EmotionCourse.Discipline.BLOW, EmotionCourse.Discipline.blow(loss));
         }
+    }
+
+    /** The blow that woke it, whose answer (and any owner discipline aftermath) waits for its head to clear. */
+    private DamageSource unanswered;
+    private float unansweredDiscipline;
+    private LivingEntity unansweredDisciplineActor;
+    /** The answers that take the body over in place of a struck stance: its puff, a hunter's or a fighter's counter, a Myon's stand. */
+    private boolean answers(DamageSource source, LivingEntity actor, boolean puff) {
+        return puff || actor instanceof YukkuriEntity peer && (y.profile().dangerToYukkuri()
+                ? y.predator().retaliate(peer) : !peer.profile().dangerToYukkuri() && y.getVariant() != YukkuriVariant.MYON
+                && !y.newbornStage() && y.groupInteraction().defense().respond(peer)) || y.myon().standGround(source);
+    }
+    /** Replays any deferred owner-blow discipline beat once the waking daze clears. */
+    void replayDiscipline(LivingEntity actor) {
+        float loss = unansweredDiscipline;
+        var by = unansweredDisciplineActor;
+        clearDeferredDiscipline();
+        if (loss > 0 && by != null && by.isAlive() && by.level() == y.level())
+            y.mind().feeling().disciplined(by, EmotionCourse.Discipline.BLOW, EmotionCourse.Discipline.blow(loss));
+    }
+    void clearDeferredDiscipline() { unansweredDiscipline = 0; unansweredDisciplineActor = null; }
+    /** Its head has cleared: true when it now answers the one who woke it with a blow as an awake body would. */
+    boolean answersAfterDaze(LivingEntity actor) {
+        var source = unanswered;
+        unanswered = null;
+        return source != null && source.getEntity() == actor
+                && answers(source, actor, !PunishmentReaction.isHuman(actor) && ProtectivePuff.answer(y, actor));
     }
 
     void humanIncident(LivingEntity actor, String incident) {
@@ -564,18 +662,18 @@ public final class ThreatReaction {
                 actor.getUUID(), incident, name, before, y.life().personality().fear(actor.getUUID()), y.getHealth());
     }
     private void heard(LivingEntity danger, long now, int window, boolean warning) {
-        if(y.life().isSleeping())return;
         if (danger == y || !danger.isAlive()) return;
+        if (y.life().isSleeping() && !y.life().wakeForAlarm(danger, warning ? "territory_warn" : "kin_alarm")) return;
         // A report names one danger: a body already looking at another one keeps its eyes on that.
         if (!evidence.perceivedNow(now) || evidence.knows(danger.getUUID())) {
-            evidence.perceive(danger, now, window, danger instanceof HumanNpc, isPredatorThreat(danger), false);
+            evidence.perceive(danger, now, window, PunishmentReaction.isHuman(danger), isPredatorThreat(danger), false);
             heardId = danger.getUUID();
         }
         boolean stands = standsUpTo(danger);
         boolean expedition = !stands && y.expedition().alarm();
         if (!fresh(danger, now)) return;
         know(danger, now);
-        if (!stands && now >= noticeUntil && stage == Stage.NONE) { noticeUntil = now + 400; fright(danger, true, false, expedition, warning); }
+        if (!stands && !y.life().dazed() && now >= noticeUntil && stage == Stage.NONE) { noticeUntil = now + 400; fright(danger, true, false, expedition, warning); }
     }
 
     boolean wants() {
@@ -586,7 +684,7 @@ public final class ThreatReaction {
         if (s == null || !Reactions.free(y) || s.human() && y.isLeashed() || y.grief().protecting()
                 || y.cannibalism().holdsGroundFrom(s.live()) || s.predator() && y.myon().brave()
                 || y.groupInteraction().defense().active() || y.myon().fighting() || y.isPanicking()
-                || y.bereaving()
+                || y.bereaving() || y.kinWitness().engaged()
                 || y.family().carry().shelteredFrom(s) || y.level().getGameTime() < cooldownUntil) return false;
         return stage != Stage.NONE || s.distanceSqr(y) <= alarmRangeSq() || s.id().equals(heardId);
     }
@@ -597,7 +695,7 @@ public final class ThreatReaction {
         if (stage == Stage.STRUCK || holdingStance()) return Reactions.freeToReact(y) && !y.isPanicking();
         // A death seen mid-flight stops the flight for the shock too (P2, see wants); the flight starts again after it.
         var s = evidence();
-        return stage != Stage.NONE && Reactions.free(y) && !y.bereaving() && !(s != null && s.human() && y.isLeashed()) && !y.grief().protecting()
+        return stage != Stage.NONE && Reactions.free(y) && !y.bereaving() && !y.kinWitness().engaged() && !(s != null && s.human() && y.isLeashed()) && !y.grief().protecting()
             && !y.cannibalism().holdsGroundFrom(s == null ? null : s.live()) && !(s != null && s.predator() && y.myon().brave())
             && !y.groupInteraction().defense().active() && !y.myon().fighting()
             && !y.isPanicking() && !y.family().carry().shelteredFrom(s); }

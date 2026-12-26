@@ -54,6 +54,9 @@ public final class Unload implements HostIntent {
 
     @Override public SurfaceHost host() { return hat; }
 
+    /** Each young's {@link Fetch} names the child it asks to hop out (fallback only for newborns). */
+    @Override public java.util.UUID unloadTarget() { return null; }
+
     @Override public boolean satisfied() { return riders().isEmpty() && !carrying() && (current == null || current.satisfied()); }
 
     @Override public long deadline() { return started + DEADLINE_TICKS; }

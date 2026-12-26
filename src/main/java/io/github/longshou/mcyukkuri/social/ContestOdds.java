@@ -218,8 +218,10 @@ public final class ContestOdds {
         return boldness >= 50;
     }
 
-    /** The four varied faces a body pushed back in friendly sumo can show: embarrassed, startled, flustered, indignant. */
-    static final String[] SUMO_PUSHED_FACES = { "ashamed", "surprise", "teary_pant", "angry" };
+    /** What a body thrown off its balance by a shove can look like: puzzled how that happened, startled, at its wits' end, gritting its teeth. */
+    static final String[] SUMO_PUSHED_FACES = { "confused", "surprise", "blank_confused", "impact" };
+    /** Active shove faces during {@code sumo_shove}: confrontational or startled, never tearful or ashamed. */
+    static final String[] SUMO_SHOVE_FACES = { "angry", "surprise", "pursed", "down_angry" };
     /** The standoff faces: a focused look for a friendly sumo, a glare for a fierce resource bout. Smug is earned by the win alone. */
     static final String[] STANDOFF_FACES = { "pursed", "angry", "angry_stare", "down_angry" };
 
@@ -235,7 +237,7 @@ public final class ContestOdds {
     }
 
     /**
-     * Picks one of the four pushed-back faces for a sumo shove or push-out, weighted by boldness and self-control while keeping
+     * Picks one of the four pushed-back faces for a sumo shove, weighted by boldness and self-control while keeping
      * every face reachable and excluding {@code previousFace} so consecutive shoves vary cleanly.
      */
     public static String sumoPushedFace(int boldness, int selfControl, String previousFace, double roll) {
@@ -247,32 +249,56 @@ public final class ContestOdds {
             0.25 + 0.45 * (1.0 - c) + 0.20 * (1.0 - b),
             0.25 + 0.65 * b + 0.25 * (1.0 - c)
         };
+        return pickFace(SUMO_PUSHED_FACES, weights, previousFace, roll);
+    }
+
+    /** Picks one of the four active shove faces during {@code sumo_shove} (no tearful or ashamed faces mid-bout). */
+    public static String sumoShoveFace(int boldness, int selfControl, String previousFace, double roll) {
+        double b = Math.clamp(boldness, 0, 100) / 100.0;
+        double c = Math.clamp(selfControl, 0, 100) / 100.0;
+        double[] weights = {
+            0.25 + 0.65 * b + 0.25 * (1.0 - c),
+            0.35 + 0.30 * (1.0 - b) + 0.15 * (1.0 - c),
+            0.25 + 0.45 * c + 0.20 * (1.0 - b),
+            0.25 + 0.40 * (1.0 - b) + 0.25 * c
+        };
+        return pickFace(SUMO_SHOVE_FACES, weights, previousFace, roll);
+    }
+
+    private static String pickFace(String[] pool, double[] weights, String previousFace, double roll) {
         double total = 0;
-        for (int i = 0; i < SUMO_PUSHED_FACES.length; i++) {
-            if (SUMO_PUSHED_FACES[i].equals(previousFace)) weights[i] = 0;
+        for (int i = 0; i < pool.length; i++) {
+            if (pool[i].equals(previousFace)) weights[i] = 0;
             total += weights[i];
         }
         double target = Math.clamp(roll, 0.0, 0.999999999) * total;
         double acc = 0;
-        for (int i = 0; i < SUMO_PUSHED_FACES.length; i++) {
+        for (int i = 0; i < pool.length; i++) {
             if (weights[i] <= 0) continue;
             acc += weights[i];
-            if (target < acc) return SUMO_PUSHED_FACES[i];
+            if (target < acc) return pool[i];
         }
-        return SUMO_PUSHED_FACES[0].equals(previousFace) ? SUMO_PUSHED_FACES[1] : SUMO_PUSHED_FACES[0];
+        return pool[0].equals(previousFace) ? pool[1] : pool[0];
     }
 
     /**
-     * The contest loser's parting face from its own personality: fierce sulk or haughty hmph for a defiant body, teary for a timid
-     * one. Never {@code puff_open}, so a loser walking away never puffs its cheeks while backing off.
+     * The contest loser's parting face from its own personality: a defiant body sulks (glowering only when it is neither friendly nor
+     * master of itself) or turns up its nose, a timid one is ashamed or downcast. No tears over a prize (E1), and never
+     * {@code puff_open}, so a loser walking away never puffs its cheeks while backing off.
      */
     public static String contestLoserFace(int boldness, int selfControl, int friendliness) {
-        if (!defiant(boldness)) return "teary";
-        return selfControl < 50 || friendliness < 45 ? "down_angry" : "hmph";
+        if (!defiant(boldness)) return friendliness >= 50 ? "ashamed" : "sad";
+        return selfControl >= 50 ? "hmph" : friendliness < 45 ? "down_angry" : "annoyed";
+    }
+
+    /** The loser of a sumo played for fun: a good loser laughs it off, a proud one will not look, a timid one is embarrassed or downcast. */
+    public static String sumoLoserFace(int boldness, int selfControl, int friendliness) {
+        if (friendliness >= 50 && (defiant(boldness) || selfControl >= 50)) return "closed_smile";
+        return defiant(boldness) ? "hmph" : friendliness >= 50 ? "ashamed" : "confused_small";
     }
 
     /** Only entry requires steady footing. Each shove costs energy, and a running bout has its own fatigue limit. */
-    public static boolean sumoEligible(boolean adult, boolean faltering, boolean tendingUnweaned, boolean pregnant, boolean inBout) {
-        return adult && (inBout || !faltering) && !tendingUnweaned && !pregnant;
+    public static boolean sumoEligible(boolean adult, boolean faltering, boolean tendingUnweaned, boolean pregnant, boolean recovering, boolean inBout) {
+        return adult && (inBout || !faltering) && !tendingUnweaned && !pregnant && !recovering;
     }
 }

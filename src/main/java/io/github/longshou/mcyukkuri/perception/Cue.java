@@ -20,8 +20,8 @@ public enum Cue {
     OFFERING_CALL(12, null, false),
     /** A mother in labour straining and crying out: heard by her mate and young near enough. */
     LABOUR(10, null, false),
-    /** A smack or scolding landing on a yukkuri: heard by whoever cannot see it. */
-    BLOW(10, null, false),
+    /** A smack or scolding landing on a yukkuri: loud enough to wake kin sleeping nearby. */
+    BLOW(10, null, true),
     /** A resident calls a street abuser off aloud. */
     REBUKE(8, null, false),
     /** A burrow giving way: loud enough to wake its sleepers, heard through the earth by everyone near. */

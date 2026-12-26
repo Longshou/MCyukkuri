@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.family;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.intent.Conductor;
+import io.github.longshou.mcyukkuri.life.Participation;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
@@ -55,7 +56,8 @@ final class BirthAttendance implements TableauAttendee {
         var e = me();
         var own = o.brood();
         if (e.level().isClientSide || o.stage() == FamilyLife.Stage.BABY || o.laboring() || own != null && !own.cancelled && !own.complete()
-                || Conductor.roleOf(e) != null || e.life().isSleeping() || !FamilyLife.ordinaryLandFree(e) || o.carry().carrying()) return null;
+                || Conductor.roleOf(e) != null || !Participation.physicallyPresent(e)
+                || e.offering().active() || !FamilyLife.ordinaryLandFree(e) || o.carry().carrying()) return null;
         YukkuriEntity best = null;
         double bestPull = 0;
         for (var m : e.level().getEntitiesOfClass(YukkuriEntity.class, e.getBoundingBox().inflate(FamilyTableau.reach(1)),
@@ -110,7 +112,9 @@ final class BirthAttendance implements TableauAttendee {
     @Override public boolean canContinue() {
         var m = mother();
         var e = me();
-        if (m == null || e.distanceToSqr(m) > 24 * 24 || e.level().getGameTime() - begun >= LIMIT) return false;
+        if (m == null || !Participation.physicallyPresent(e) || e.offering().active()
+                || !FamilyLife.ordinaryLandFree(e)
+                || e.distanceToSqr(m) > 24 * 24 || e.level().getGameTime() - begun >= LIMIT) return false;
         var birth = m.family().liveBirth();
         if (birth == null) return false;
         // Delivery may finish while the last newborn is still in the air: the ring waits for its landing and greeting too.

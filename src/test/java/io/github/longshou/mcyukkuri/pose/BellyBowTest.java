@@ -33,6 +33,9 @@ class BellyBowTest {
             var plain = TrunkBow.of(shape, rest.y);
             float want = plain == null ? rest.y : plain.place(1, Toward.GROUND, rest).y, way = bow.reach(lifted, 0, Toward.GROUND);
             assertEquals(want, bow.place(way, Toward.GROUND, lifted).y, .05f, id + " " + amount);
+            var world = Rig.matrices(1);
+            bow.apply(new Rig.Bone[]{new Rig.Bone("root", -1, 0, 0, 0)}, world, 0, Held.at(Toward.GROUND, way));
+            assertTrue(world[0].m11() > Math.cos(Math.toRadians(39)), "the face stays in sight " + id + " " + amount);
         }
     }
 

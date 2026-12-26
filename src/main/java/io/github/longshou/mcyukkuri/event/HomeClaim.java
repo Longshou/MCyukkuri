@@ -23,6 +23,7 @@ import io.github.longshou.mcyukkuri.human.TownAware;
 import io.github.longshou.mcyukkuri.life.CareBlockEntity;
 import io.github.longshou.mcyukkuri.life.NestComfort;
 import io.github.longshou.mcyukkuri.life.NestDoorway;
+import io.github.longshou.mcyukkuri.life.Participation;
 import io.github.longshou.mcyukkuri.life.PetNestBlock;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
@@ -539,8 +540,7 @@ public final class HomeClaim {
     // --- movement (used by HomeClaimGoal) ---------------------------------------------------------------------
     public static boolean mayAct(YukkuriEntity y) {
         if (declaring(y)) return false;
-        if (!decisionReady(y) || !y.isAlive() || y.inert() || y.isPanicking() || y.isCommandPlaying() || y.operations().active() || y.life().isSleeping()
-                || y.life().mealTicks()!=0 || y.isInWaterOrBubble() || y.isPassenger()) return false;
+        if (!decisionReady(y) || !Participation.snapshot(y).physicalBase(false, false, false) || y.life().mealTicks() != 0) return false;
         var life=y.life(); // Only hunger may be answered here; other urgent needs go back to their own goals.
         return !life.hasUrgentNeed() || life.nutrition()<30 && life.energy()>=25 && life.wetness()<=40 && !y.isOnFire();
     }

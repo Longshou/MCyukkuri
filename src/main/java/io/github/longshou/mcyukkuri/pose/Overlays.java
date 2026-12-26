@@ -161,12 +161,6 @@ public final class Overlays {
             Compose.local(world[i].set(world[bone.parent()]),bone,v);
         }
     }
-    public static void holdHat(Rig.Bone[] bones,Matrix4f[] world,int[] chain,float[] rest,int hat,float share,Vector3f grip){
-        int n=chain.length;
-        var move=new Matrix4f().translation(world[chain[n-1]].transformPosition(new Vector3f(rest[3*n],rest[3*n+1],rest[3*n+2]))
-                .sub(world[hat].transformPosition(new Vector3f(grip))).mul(share));
-        for(int i=0;i<bones.length;i++)if(Rig.descends(bones,i,hat))world[i].set(new Matrix4f(move).mul(world[i]));
-    }
     public static Matrix4f item(Rig.Bone[] bones,Matrix4f[] world,Clips.Track prop,Clips.Track grip,float time,float hold){
         var bone=bones[prop.bone];float[] v=new float[6];prop.sample(time,v);
         var turn=new Quaternionf().rotationZYX(v[5]*Compose.DEGREES,v[4]*Compose.DEGREES,v[3]*Compose.DEGREES);

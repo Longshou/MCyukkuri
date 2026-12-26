@@ -24,6 +24,7 @@ import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.pet.social.BadgeArcs;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import io.github.longshou.mcyukkuri.status.LearnedFear;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import io.github.longshou.mcyukkuri.status.WeatherReaction;
 import java.util.ArrayList;
@@ -210,7 +211,7 @@ public final class ForageGoal extends DriveGoal {
     private String showHunger() {
         Player person = null;
         for (var player : level().players()) {
-            if (player.isSpectator() || entity.life().personality().fear(player.getUUID()) >= BondLevels.SOCIAL_FEAR_LIMIT
+            if (player.isSpectator() || LearnedFear.waryOf(entity, player)
                     || !Senses.sees(entity, player)) continue;
             if (person == null || entity.distanceToSqr(player) < entity.distanceToSqr(person)) person = player;
         }
@@ -249,7 +250,7 @@ public final class ForageGoal extends DriveGoal {
                 p -> !givenUp() && p.isAlive() && !p.isSpectator() && entity.life().seeksOfferedFood(p)
                         && entity.social().begs().allows(now, nutrition, FoodNoticeGoal.key(p))
                         && Senses.sees(entity, p, Cue.Need.FOOD)
-                        && entity.life().personality().fear(p.getUUID()) < BondLevels.SOCIAL_FEAR_LIMIT)) {
+                        && !LearnedFear.waryOf(entity, p))) {
             if (holder == null || entity.distanceToSqr(player) < entity.distanceToSqr(holder)) holder = player;
         }
         if (holder == null) { parked = 0; attendingHolder = false; }

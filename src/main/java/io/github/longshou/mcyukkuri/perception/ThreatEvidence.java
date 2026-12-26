@@ -72,6 +72,8 @@ public final class ThreatEvidence {
     /** The danger the body knows of at {@code now} (perceived, or within its memory), or null. */
     public Fix fix(long now) {
         if (id == null) return null;
+        // Logged off or unloaded: the body cannot know that, so the last perceived point stays.
+        if (ref != null && ref.isRemoved() && !ref.isDeadOrDying() && !ref.getRemovalReason().shouldDestroy()) ref = null;
         if (now >= until || ref != null && !ref.isAlive()) { clear(); return null; }
         if (ref == null) return new Fix(id, at, seenAt, null, human, predator);
         // While perceived the point is where the danger is now (a sighting a few ticks old would lag a fast mover); after that it is kept.

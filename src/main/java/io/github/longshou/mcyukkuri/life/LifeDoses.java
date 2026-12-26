@@ -83,7 +83,7 @@ final class LifeDoses {
 
     boolean spray(){
         if(!canSpray())return false;
-        o.entity().playAction("doze_off");// playing an action resets the life state, so the delay is set after it
+        o.entity().playAction("doze_off");
         o.interrupt();sprayDelay=90;o.entity().setPersistenceRequired();Performances.play(o.entity(),"body.spray_drowsy",Facts.of("spray_drowsy"));
         o.level().sendParticles(ParticleTypes.CLOUD,o.entity().getX(),o.entity().getEyeY(),o.entity().getZ(),8,.15,.08,.15,.015);return true;
     }
@@ -92,7 +92,14 @@ final class LifeDoses {
         if(sprayDelay>0&&--sprayDelay==0){o.interrupt();drugSleep=400;o.beginDrugSleep();o.entity().family().stop();o.entity().social().stop();o.entity().groupInteraction().stop();
                 o.entity().playLife().stop();}
     }
-    void tickDrugSleep() { if (drugSleep > 0) drugSleep--; }
+    private long drugCounted = -1;
+    /** The drug wears off once a tick, whether the body lies in its own sleep or is held, strapped or broken down meanwhile. */
+    void tickDrugSleep() {
+        long now = o.level().getGameTime();
+        if (drugSleep == 0 || drugCounted == now) return;
+        drugCounted = now;
+        drugSleep--;
+    }
     void clearDrugSleep() { drugSleep = 0; }
     void spicyTicks(int ticks) { spicyTicks = ticks; }
     boolean returnBottle() { return returnDoseBottle; }

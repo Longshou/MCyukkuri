@@ -9,8 +9,152 @@ record CannibalDrive(double score, double threshold) {
     static final double GUARD_FEAR_WEIGHT = .25;
     /** Stench above the eater's own shared tolerance (RemainsRot) takes this much of the carrion score per excess unit. */
     static final double STENCH_WEIGHT = 3.0;
-    /** Ticks of close-range sniffing and cringing at the body before the eater lowers its mouth and emits {@code Cue.CARRION_ATTEMPT}. */
+    /** Observable intent cues a carrion eater emits toward perceiving observers. */
+    enum IntentCue {
+        SNIFF("sniff"),
+        OPEN_MOUTH("probe"),
+        BITE("bite");
+
+        final String logKind;
+        IntentCue(String logKind) { this.logKind = logKind; }
+    }
+
+    /** How a starving carrion eater talks itself into taking a bite, chosen by its own numbers. */
+    enum TemptStyle {
+        ASHAMED("ashamed", "corpse_eater_tempt_ashamed"),
+        GREEDY("greedy", "corpse_eater_tempt_greedy"),
+        DESPERATE("desperate", "corpse_eater_tempt_desperate"),
+        HOLLOW("hollow", "corpse_eater_tempt_hollow"),
+        PLAIN("plain", "corpse_eater_tempt");
+
+        final String band;
+        final String event;
+        TemptStyle(String band, String event) { this.band = band; this.event = event; }
+    }
+
+    /** Ticks of close-range sniffing and looking around at the body before talking itself into it. */
     static final int PROBE_CUE_DELAY = 15;
+    /** Silent pause in place of a temptation line that could not be said. */
+    static final int TEMPT_READ_FALLBACK = 30;
+    /** Safety caps so a busy crowd can never stall an eater's temptation beat. */
+    static final int TEMPT_SPEAK_TIMEOUT = 130;
+    static final int TEMPT_HOLD_TIMEOUT = 120;
+
+    /** How much hunger rushes the pauses before the first bite (0..1): from nutrition 2.5 down, or the need of a hurt body. */
+    static double haste(float nutrition, float healthRatio) {
+        return Math.max(Temperament.ramp(2.5 - nutrition, 0, 2.5), needUrgency(nutrition, healthRatio));
+    }
+
+    /** A pause of {@code ticks} at leisure, cut down to 40% for the most starved. */
+    static int hurried(int ticks, double haste) {
+        return (int) Math.round(ticks * (1 - .6 * Math.clamp(haste, 0, 1)));
+    }
+
+    /** The reading pause after the words, longer for a self-controlled one. */
+    static int readTicks(int selfControl, double haste) {
+        return hurried((int) Math.round(10 + 10 * Temperament.ramp(selfControl, 20, 85)), haste);
+    }
+
+    /** Ticks the mouth stays lowered before the first bite (a guard's time to step in): a self-controlled one hesitates longer.
+     *  Hunger cuts this one half as much, so that it is still seen. */
+    static int openMouthTicks(int selfControl, double haste) {
+        return hurried((int) Math.round(24 + 12 * Temperament.ramp(selfControl, 20, 85)), haste * .5);
+    }
+
+    /**
+     * Guard suspicion and threshold constants:
+     * nearness + lingering + sniff + open mouth + bite + prior knowledge (affinity, prior witnessed offenses, kin trust).
+     */
+    static final double SUSPICION_WATCH_AT = 12.0;
+    static final double SUSPICION_NEAR_RANGE = 3.2;
+    static final double SUSPICION_LINGER_RANGE = 2.8;
+    static final int SUSPICION_LINGER_FLOOR = 20;
+    static final int SUSPICION_LINGER_FULL = 200;
+    static final double WARN_BASE = 48.0;
+    static final double ACT_GAP = 32.0;
+    static final int GRIEF_PEAK_WEIGHT = 16;
+    static final int GRIEF_LIGHT_WEIGHT = 8;
+
+    /**
+     * Chooses how a starving eater talks itself into eating a dead kind from its own numbers:
+     * high friendliness/self-control/attachment leans {@link TemptStyle#ASHAMED};
+     * low friendliness &amp; self-control with boldness leans {@link TemptStyle#GREEDY};
+     * near-zero nutrition or low health leans {@link TemptStyle#DESPERATE};
+     * high unease or deeply negative comfort leans {@link TemptStyle#HOLLOW}.
+     */
+    static TemptStyle temptStyle(float nutrition, float healthRatio, int friendliness, int selfControl,
+                                 int boldness, int attachment, float unease, float comfort) {
+        double ashamed = 0.55 * Temperament.ramp(friendliness, 5, 45)
+                + 0.45 * Temperament.ramp(selfControl, 5, 45)
+                + 0.35 * Temperament.ramp(attachment, 40, 90);
+        double greedy = 0.50 * (1 - Temperament.ramp(friendliness, 0, 35))
+                + 0.40 * (1 - Temperament.ramp(selfControl, 0, 35))
+                + 0.35 * Temperament.ramp(boldness, 35, 85);
+        double desperate = 0.70 * Temperament.ramp(1.8 - nutrition, 0, 1.8)
+                + 0.65 * Temperament.ramp(0.75 - healthRatio, 0, 0.45);
+        double hollow = 0.65 * Temperament.ramp(unease, 35, 85)
+                + 0.55 * Temperament.ramp(-comfort - 0.2, 0, 0.65);
+
+        TemptStyle best = TemptStyle.PLAIN;
+        double top = 0.45;
+        if (ashamed > top) { top = ashamed; best = TemptStyle.ASHAMED; }
+        if (greedy > top) { top = greedy; best = TemptStyle.GREEDY; }
+        if (desperate > top) { top = desperate; best = TemptStyle.DESPERATE; }
+        if (hollow > top) { best = TemptStyle.HOLLOW; }
+        return best;
+    }
+
+    /**
+     * How much active grief slows a guard's suspicion response (distracted by mourning).
+     */
+    static int griefWeight(boolean peakGrief, boolean lightGrief) {
+        return peakGrief ? GRIEF_PEAK_WEIGHT : lightGrief ? GRIEF_LIGHT_WEIGHT : 0;
+    }
+
+    /**
+     * Unified suspicion score built purely from what the guard itself has observed about a suspect beside a kin corpse:
+     * nearness, lingering time, sniffing/probing, lowering mouth, biting, affinity, prior witnessed offenses
+     * (once-deceived), and trust for fellow kin while only standing near (never overrides open mouth or bite).
+     */
+    static double suspicion(double distanceToBody, int lingerTicks, boolean seenSniff, boolean seenOpenMouth,
+                            boolean seenBite, int affinity, int priorOffenses, boolean sameKinOfDead) {
+        double near = 18.0 * Temperament.ramp(SUSPICION_NEAR_RANGE - distanceToBody, 0, 2.2);
+        double linger = 22.0 * Temperament.ramp(lingerTicks, SUSPICION_LINGER_FLOOR, SUSPICION_LINGER_FULL);
+        double behaviour = (seenSniff ? 18.0 : 0) + (seenOpenMouth ? 45.0 : 0) + (seenBite ? 80.0 : 0);
+        double kinTrust = sameKinOfDead && !seenOpenMouth && !seenBite ? -30.0 : 0;
+        double known = affinity < 0
+                ? 12.0 * Temperament.ramp(-affinity, 0, 30)
+                : -15.0 * Temperament.ramp(affinity, 0, 40);
+        double prior = 20.0 * Math.min(2, Math.max(0, priorOffenses));
+        return Math.max(0, near + linger + behaviour + known + prior + kinTrust);
+    }
+
+    /**
+     * Guard warning threshold shifted by the guard's own numbers:
+     * bold and impulsive (hot-headed) guards warn earlier; cautious, timid, fearful, or grieving guards warn later.
+     */
+    static double warnThreshold(int boldness, int selfControl, int fearOfEater, int griefWeight) {
+        return WARN_BASE
+                - 10.0 * Temperament.ramp(boldness, 50, 95)
+                + 12.0 * Temperament.ramp(50 - boldness, 0, 40)
+                + 10.0 * Temperament.ramp(selfControl, 50, 95)
+                - 8.0 * Temperament.ramp(50 - selfControl, 0, 40)
+                + 12.0 * Temperament.ramp(fearOfEater, 0, 40)
+                + griefWeight;
+    }
+
+    /** Threshold at which a guard escalates from watching/warning to active intervention (shove/puff/ram or witness). */
+    static double actThreshold(int boldness, int selfControl, int fearOfEater, int griefWeight) {
+        return warnThreshold(boldness, selfControl, fearOfEater, griefWeight) + ACT_GAP;
+    }
+
+    /**
+     * Whether suspicion turns into stepping in (guard or witness): only over one seen to open its mouth or bite.
+     * Standing near or sniffing, however long and however often it offended before, is watched only.
+     */
+    static boolean stepsIn(double suspicion, double actAt, boolean reaching) {
+        return reaching && suspicion >= actAt;
+    }
 
     static CannibalDrive hunt(float nutrition, Temperament traits, int fear, double powerDifference, int scorn) {
         double score = 55 + (12 - nutrition) * 3 + traits.boldness() * .25

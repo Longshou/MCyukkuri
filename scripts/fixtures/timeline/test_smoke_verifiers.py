@@ -68,6 +68,8 @@ class Progress(unittest.TestCase):
 
     def test_stationary_course_with_advancing_elapsed_is_progress(self):
         self.assertFalse(self.verdicts(grief(1300)))
+        labelled = [state(t, goals=['EmotionCourse.CourseGoal(peak)@3'], behavior='mourn') for t in range(1300)]
+        self.assertFalse(self.verdicts(grief(1300), labelled))
 
     def test_course_whose_elapsed_does_not_advance_still_fails(self):
         frozen = [record('ch', 20, key='mood.feeling', a='none', b='grief stage=peak strength=0.18 elapsed=20/3583 about=x')]

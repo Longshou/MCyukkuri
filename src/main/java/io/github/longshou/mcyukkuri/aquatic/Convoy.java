@@ -10,6 +10,7 @@ import io.github.longshou.mcyukkuri.intent.Intent;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Method;
 import io.github.longshou.mcyukkuri.intent.Step;
+import io.github.longshou.mcyukkuri.motor.AbilityModifier;
 import io.github.longshou.mcyukkuri.motor.action.Paddle;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
@@ -59,11 +60,15 @@ final class Convoy implements Intent {
 
     // ---------------------------------------------------------------- the held choice
 
-    /** The young can paddle its own hat out now: fed, rested, a day with no rain or dusk, a hat to put on the water. */
-    static boolean able(YukkuriEntity young) {
+    /** The young can paddle its own hat out now: fed, rested, a day with no rain or dusk, a floating hat to put on the water. */
+    static boolean able(YukkuriEntity young) { return able(young, false); }
+
+    static boolean able(YukkuriEntity young, boolean alreadyAfloat) {
         var life = young.life();
-        return life.energy() >= ENERGY && life.nutrition() >= NUTRITION && !AquaticLife.dusk(young.level()) && !AquaticLife.rain(young)
-                && HatProp.usable(young) && (life.custody().worn() || AquaticLife.hat(young) != null);
+        return ConvoyChoice.canStayAfloat(AbilityModifier.flag(young, AbilityModifier.HAT_BOAT),
+                HatProp.usable(young) && (life.custody().worn() || AquaticLife.hat(young) != null),
+                AquaticLife.rain(young), AquaticLife.dusk(young.level()), alreadyAfloat,
+                life.energy(), life.nutrition(), ENERGY, NUTRITION);
     }
 
     /** The choice this young holds for this parent hat, or null when it has made none for it. */
@@ -101,7 +106,10 @@ final class Convoy implements Intent {
 
     /** It is going out with her on its own hat and she is afloat aboard hers: what keeps it alongside. */
     static boolean wanted(YukkuriEntity young, YukkuriEntity parent, PlacedHatEntity parentHat) {
-        return AquaticLife.afloat(parentHat) && AquaticLife.aboard(parent, parentHat) && picked(young, parentHat) == ConvoyChoice.Choice.CONVOY && able(young);
+        var own = AquaticLife.hat(young);
+        boolean ownAfloat = own != null && AquaticLife.aboard(young, own) && AquaticLife.afloat(own);
+        return AquaticLife.afloat(parentHat) && AquaticLife.aboard(parent, parentHat)
+                && picked(young, parentHat) == ConvoyChoice.Choice.CONVOY && able(young, ownAfloat);
     }
 
     /** A young of hers she can see paddling its own hat that has fallen behind the furthest leash, or null. */

@@ -3,9 +3,9 @@ package io.github.longshou.mcyukkuri.aquatic;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.family.CareApproach;
-import io.github.longshou.mcyukkuri.family.FamilyLife;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
+import io.github.longshou.mcyukkuri.interaction.ItemContact;
 import io.github.longshou.mcyukkuri.intent.Intent;
 import io.github.longshou.mcyukkuri.intent.Commitment;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
@@ -67,7 +67,7 @@ final class Care implements Intent {
 
     /** A frightened brim rider needs her braid only when the cabin is full and her head has real room. */
     static boolean needsShelter(YukkuriEntity child, PlacedHatEntity hat) {
-        return child.family().stage() == FamilyLife.Stage.BABY && PlayAboard.onBrim(child, hat)
+        return PlayAboard.onBrim(child, hat)
                 // rain is no reason to go up on her head, which is no roof either: a child the cabin cannot take huddles on the brim
                 && !PlayAboard.fear(child, hat).equals("none") && !PlayAboard.fear(child, hat).equals("rain")
                 // a huddler keeps its seat against her through the thunder too (it hides there and goes back to shivering)
@@ -123,17 +123,20 @@ final class Care implements Intent {
 
     /** Its care is due now: hungry, and unable to eat by itself (fed by her), or gasping after the water (comforted). */
     static boolean hungry(YukkuriEntity parent, YukkuriEntity child) {
-        return child.isAlive() && parent.family().caresFor(child) && !child.family().canEatIndependently() && child.life().canReceiveCareFood()
+        return child.isAlive() && !child.life().isSleeping() && !child.isPanicking() && !child.family().awaitingLanding()
+                && !child.careApproach().heldByOther(parent) && !child.isInWaterOrBubble()
+                && parent.family().caresFor(child) && !child.family().canEatIndependently() && child.life().canReceiveCareFood()
                 && parent.careApproach().mayTry(child)
                 && (!child.childhood().firstMealDone() || child.life().nutrition() < parent.life().nutrition() - parent.species().traits().dote());
     }
 
-    /** Gasping after the water (or its incident closed a moment ago and it has dried enough to be nuzzled), or cold:
+    /** Gasping after the water (or its incident closed a moment ago), or cold, once dry enough to be nuzzled:
      *  the young she comforts. */
     static boolean upset(YukkuriEntity child) {
-        return child.isAlive() && (child.waterDistress().phase() == WaterDistress.Phase.RECOVER
-                || child.waterDistress().closedWithin((long) PlayAboard.number("comfort_again")) && CareApproach.dry(child)
-                || child.life().temperature().cold());
+        return child.isAlive() && CareApproach.dry(child)
+                && (child.waterDistress().phase() == WaterDistress.Phase.RECOVER
+                        || child.waterDistress().closedWithin((long) PlayAboard.number("comfort_again"))
+                        || child.life().temperature().cold());
     }
 
     @Override public String id() { return feed ? "feed_young" : "comfort_young"; }
@@ -155,13 +158,16 @@ final class Care implements Intent {
     /** A feeding that did not hand the food over puts the portion she took back into her hold, if the stores have capacity. */
     @Override public void ended(IntentRunner.Result result) {
         parent.careApproach().cancel();
-        if (!feed) settled.run();
-        if (!feed || done) return;
+        if (!feed) { if (done) settled.run(); return; }
+        if (done || !parent.isAlive()) return;
         var hat = AquaticLife.riding(parent);
         var larder = HullLarder.of(hat);
         var held = parent.family().carrying();
-        if (larder != null && !held.isEmpty() && parent.family().putBackCareFood(one -> larder.keep(hat, one, parent)))
+        if (held.isEmpty()) return;
+        if (larder != null && parent.family().putBackCareFood(one -> larder.keep(hat, one, parent)))
             GameplayLog.event(parent, "aquatic", "feed_young put back item={} child={} result={}", held.getItem(), child.getUUID(), result);
+        else if (parent.family().putBackCareFood(one -> ItemContact.release(parent, one, 20) != null))
+            GameplayLog.event(parent, "aquatic", "feed_young released item={} child={} result={}", held.getItem(), child.getUUID(), result);
     }
 
     /** The rider stays on her own floor. The receiver's goal walks to her. */
@@ -212,6 +218,8 @@ final class Care implements Intent {
                 }
                 if (ticks >= NUZZLE) {
                     done = true;
+                    child.mind().soothe(4, "care_nuzzle");
+                    parent.mind().soothe(2, "care_nuzzle");
                     GameplayLog.event(parent, "aquatic", "comfort_young done child={}", child.getUUID());
                 }
             }

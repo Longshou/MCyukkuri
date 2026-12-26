@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.life;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.family.FamilyLife.Stage;
+import io.github.longshou.mcyukkuri.family.FamilyTetherMath;
 import io.github.longshou.mcyukkuri.status.Identity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
@@ -36,8 +37,18 @@ public final class TravelRange {
     }
 
     public static int stroll(YukkuriEntity animal) {
-        return animal.family().stage() == Stage.BABY ? BABY_RADIUS
+        return animal.family().stage() == Stage.BABY ? babyRadius(animal)
                 : (int)Math.round(20 * animal.life().personality().exploreMultiplier());
+    }
+
+    /** Smooth baby wander/search radius growing with age, body size, mobility/vitality and temper (replaces the flat 3-block switch). */
+    public static int babyRadius(YukkuriEntity animal) {
+        var family = animal.family();
+        var traits = animal.life().personality().temperament();
+        double m = FamilyTetherMath.maturity(family.age(), family.scale(), family.adultScale());
+        double maxHealth = Math.max(1.0, animal.getMaxHealth());
+        return FamilyTetherMath.band(m, traits.curious(), traits.timid(), traits.attached(),
+                animal.life().energy(), animal.getHealth() / maxHealth, animal.crawler()).farBlocks();
     }
 
     /** How far an adult may stroll from its nearest unweaned young or near-term mate ({@code FamilyLife.strollAnchor}), shifted
@@ -57,7 +68,7 @@ public final class TravelRange {
     }
     /** A home limits voluntary baby errands, never escape, carrying or the family's march. */
     public static boolean babyDestination(YukkuriEntity animal, BlockPos destination) {
-        return babyDestination(animal, destination, BABY_RADIUS);
+        return babyDestination(animal, destination, babyRadius(animal));
     }
 
     /** Whether a way ends in its own bed. Such a way may leave the baby's range: a den's mouth can lie farther from the bed than that. */
@@ -72,6 +83,7 @@ public final class TravelRange {
         BlockPos home = animal.life().homeStand();
         if (home == null) return animal.distanceToSqr(Vec3.atBottomCenterOf(destination)) <= openRange * openRange;
         var shelter = animal.habitat().shelter();
-        return shelter != null && shelter.contains(destination) || destination.distSqr(home) <= BABY_RADIUS * BABY_RADIUS;
+        int r = babyRadius(animal);
+        return shelter != null && shelter.contains(destination) || destination.distSqr(home) <= r * r;
     }
 }

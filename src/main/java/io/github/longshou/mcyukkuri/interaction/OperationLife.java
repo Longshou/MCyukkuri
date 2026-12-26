@@ -154,6 +154,8 @@ public final class OperationLife {
     public boolean controlling(){return table!=null||pose!=Pose.NONE&&pose!=Pose.SLIDE;}
     public Pose pose(){return table!=null?Pose.FIXED:pose;}
     public boolean pinned(){return pose==Pose.PIN;}
+    /** True while receiving a gentle hand stroke (not a restraint, lift, pin, or surgical operation). */
+    public boolean rubbing(){return pose==Pose.RUB&&table==null;}
     public int rollRemaining(){return remaining;}
     /** Starts the roll motor action from the deciding pass ({@code OperationGoal}), never from the component tick. */
     public void driveRoll(){
@@ -192,7 +194,7 @@ public final class OperationLife {
         return true;
     }
     public ItemStack inserted(){return inserted.copy();}
-    public void damaged(DamageSource source){if(pose!=Pose.NONE&&!pinned()&&!ownDamage)end("interrupted");}
+    public void damaged(DamageSource source){if(pose!=Pose.NONE&&!OperationRules.keptThroughInterrupt(restrained())&&!ownDamage)end("interrupted");}
     /** Whether a ground-pinned body is currently in an active in-place struggle burst (no movement off anchor). */
     public boolean pinStruggling(){
         if(!pinned()||table!=null||entity.body().dying()||entity.mind().active()||entity.life().isSleeping()||entity.coldStiff())return false;
@@ -227,7 +229,7 @@ public final class OperationLife {
         return cooldown==0 && (pose==Pose.NONE && inserted.isEmpty() || table!=null && !insertedTool);
     }
     public void strap(LivingEntity actor, BlockPos pos) {
-        stopForContact();
+        stopForContact(actor, true, "table_strap");
         table=pos.immutable();tableOperator=actor.getUUID();
         staffTable=actor instanceof HumanNpc;
         Motor.velocity(entity,Vec3.ZERO,"table_strap");
@@ -259,7 +261,7 @@ public final class OperationLife {
         return pose == Pose.PIN && actor.getUUID().equals(operator) || actor.getUUID().equals(tableOperator);
     }
     boolean releaseStaffBinding(LivingEntity actor) {
-        return pinned()&&actor.getUUID().equals(operator) ? release(actor) : unstrap("released");
+        return pinned() ? actor.getUUID().equals(operator) && release(actor) : unstrap("released");
     }
     boolean release(LivingEntity actor) {
         if (table!=null && !pinned()) return unstrap("released");
@@ -392,6 +394,10 @@ public final class OperationLife {
                 yield true;
             }
             case DISLIKE -> {
+                if (entity.life().isSleeping()) {
+                    statApplied = false;
+                    yield true;
+                }
                 float factor = entity.life().personality().slighted(player.getUUID());
                 if (factor > 0) entity.mind().feltScaled(EmotionEvent.INSULTED, factor, player.getUUID(),
                         "owner_act:" + player.getUUID() + ":" + entity.level().getGameTime());
@@ -638,7 +644,8 @@ public final class OperationLife {
     private boolean begin(LivingEntity actor,Pose next,int duration,Tool binding,BlockPos support,BodyWound wound){
         if(!entity.isAlive()||pose!=Pose.NONE)return false;
         if((next==Pose.WRAPPED||next==Pose.HOOK)&&support==null&&table==null)return false;
-        stopForContact();
+        boolean rough = next == Pose.WRAPPED || next == Pose.VIBRATE || next == Pose.BOX || next == Pose.HOOK;
+        stopForContact(actor, rough, "contact");
         if (next != Pose.ROLL) entity.component(YukkuriComponents.BODY_ROLL).stop("operation");
         pose=next;operator=actor.getUUID();remaining=duration;elapsed=0;turn=abrasion=0;anchor=last=entity.position();
         rollAction=null;rollStarted=false;
@@ -655,8 +662,15 @@ public final class OperationLife {
         entity.syncOperationWound(attachedWound);
         return true;
     }
-    private void stopForContact() {
-        entity.life().interrupt();entity.social().stop();entity.house().stop();entity.family().stop();
+    private void stopForContact(LivingEntity actor, boolean rough, String reason) {
+        // Drug sleep stays limp and uninterrupted through physical handling; a normal sleeper wakes according to the contact.
+        if (OperationRules.interruptsLifeOnContact(entity.life().drugSleep() > 0)) {
+            if (entity.life().isSleeping()) {
+                if (rough) entity.life().wakeForDanger(reason);
+                else entity.life().wakeForContact(actor, reason);
+            } else entity.life().interrupt();
+        }
+        entity.social().stop();entity.house().stop();entity.family().stop();
         entity.getNavigation().stop();entity.setPersistenceRequired();
     }
     BlockPos ceiling(){
@@ -698,9 +712,9 @@ public final class OperationLife {
             var state=level.getBlockState(table);
             if(!state.is(ModBlocks.RESTRAINT.get())
                     ||entity.position().distanceToSqr(surface)>.25||entity.isPassenger()){unstrap("support_lost");return;}
-            if(entity.life().hasUrgentNeed()||entity.body().dying()){unstrap("body_need");return;}
-            if(entity.isInWaterOrBubble()||entity.isOnFire()){unstrap("danger");return;}
-            if(staffTable&&(!(level.getEntity(tableOperator) instanceof HumanNpc staff)
+            if(OperationRules.autoUnstraps(pinned())&&(entity.life().hasUrgentNeed()||entity.body().dying())){unstrap("body_need");return;}
+            if(OperationRules.autoUnstraps(pinned())&&(entity.isInWaterOrBubble()||entity.isOnFire())){unstrap("danger");return;}
+            if(OperationRules.autoUnstraps(pinned())&&staffTable&&(!(level.getEntity(tableOperator) instanceof HumanNpc staff)
                     ||InteractionDispatch.reachRefusal(staff,entity,InteractionDispatch.TOOL_REACH)!=null)){
                 unstrap("staff_unreachable");return;
             }
@@ -833,7 +847,7 @@ public final class OperationLife {
     }
     public boolean end(){return !pinned()&&(table!=null?unstrap("interrupted"):end("interrupted"));}
 
-    public void interrupt() { if(!pinned())end("interrupted"); }
+    public void interrupt() { if(!OperationRules.keptThroughInterrupt(restrained()))end("interrupted"); }
 
     public void died() {
         if(pinned())end("death");

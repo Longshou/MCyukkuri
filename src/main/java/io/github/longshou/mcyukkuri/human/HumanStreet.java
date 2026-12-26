@@ -2308,6 +2308,8 @@ final class HumanStreet {
             if (!finished && npc.isUsingItem() && npc.holdsPicnicFood()) npc.stopUsingItem();
             if (!companions.isEmpty()) {
                 if (!homeward) GameplayLog.event(npc, "npc-care", "action=outing_turn reason=interrupted");
+                // Leashed pets are not dragged through a panic sprint.
+                if (npc.getLastDamageSource() != null || npc.isOnFire()) detachLeads("panic");
                 homeward = true;
             }
             npc.getNavigation().stop();

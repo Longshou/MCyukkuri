@@ -94,7 +94,7 @@ class NeedDesireTest {
     /** What a body turns to on its way between its bed (at 0) and a full bowl: a block per evaluation, a portion gives 10, hunger and tiredness grow. */
     private static List<String> evening(float nutrition, float energy, double here, double bowl) {
         var offers = new ArrayList<Desire>();
-        var chooser = new Chooser<List<Desire>>(body -> List.copyOf(body), (domain, intent) -> 1, body -> Commitment.SOFT, body -> true, body -> false, null);
+        var chooser = new Chooser<List<Desire>>(body -> List.copyOf(body), d -> 1, body -> Commitment.SOFT, body -> true, body -> false, null);
         chooser.bind(List.of(offers));
         var turns = new ArrayList<String>();
         for (int step = 0; step < 200; step++) {

@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.settlement;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.family.FamilyData;
+import io.github.longshou.mcyukkuri.life.Participation;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.ArrayList;
@@ -102,8 +103,8 @@ public final class CommonHunt {
         var known = hunt.chief == null ? null : FamilyData.get(level).person(hunt.chief);
         boolean lost = hunt.chief == null || known != null && (known.status == FamilyData.Status.DEAD || known.status == FamilyData.Status.REMOVED)
                 || chief != null && (!group.id.equals(chief.settlement().groupId()) || !hunt.chief.equals(group.leader));
-        boolean unable = chief != null && (chief.inert() || chief.isPanicking() || chief.life().isSleeping()
-                || chief.life().hasUrgentNeed() || chief.isCommandPlaying() || chief.operations().active());
+        boolean unable = chief != null && (!Participation.snapshot(chief).physicalBase(false, false, false)
+                || chief.life().hasUrgentNeed());
         boolean missing = chief == null && now >= (hunt.phase == Commons.HuntPhase.MUSTER ? hunt.departAt : hunt.deadline);
         if (hunt.phase != Commons.HuntPhase.RETURN && (lost || unable || missing || now >= hunt.deadline)) {
             hunt.phase = Commons.HuntPhase.RETURN;

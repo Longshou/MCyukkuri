@@ -2,6 +2,8 @@ package io.github.longshou.mcyukkuri.aquatic;
 
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.headwear.HullBounds;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.intent.Desire;
@@ -53,8 +55,9 @@ final class BoatToilet implements Intent {
     private final Runnable onRelieved;
     private HostMove hop;
     private Vec3 out;
-    /** Strained (the clip started), relieved (the stool really left), finished (the clip played to its end: she sits back down). */
-    private boolean strained, relieved, finished;
+    /** Strained (the clip started), relieved (the stool really left), finished (the clip played to its end: she sits back down),
+     *  stayedOnBrim (the cabin filled while a young was on the brim, so it stayed safely instead of failing a completed relief). */
+    private boolean strained, relieved, finished, stayedOnBrim;
     /** The stool this intent let go and the clip tick after its planned landing, watched only to report where it really came down. */
     private ItemEntity stool;
     private int landTick;
@@ -73,7 +76,7 @@ final class BoatToilet implements Intent {
         var kind = loosened ? ToiletNeeds.Kind.STOOL : life.leadingToiletNeed();
         double from = AquaticGoal.num("toilet_from", 70);
         double pressure = loosened ? life.bowel() : life.toiletPressure();
-        if ((loosened ? pressure < 10 : pressure < from) || body.leafSwaddle().wrapped()
+        if ((loosened ? pressure < 10 || life.constipated() : pressure < from) || body.leafSwaddle().wrapped()
                 || life.isSleeping() || life.mealTicks() > 0 || body.family().birthRole() != null || !hat.steady()) return;
         var place = PlayAboard.place(body, hat);
         boolean adult = body.family().adult();
@@ -101,7 +104,7 @@ final class BoatToilet implements Intent {
 
     @Override public String id() { return "boat_toilet"; }
     @Override public long deadline() { return started + (long) AquaticGoal.num("toilet_deadline", 600); }
-    @Override public boolean satisfied() { return finished && relieved && (body.family().adult() || "cabin".equals(PlayAboard.place(body, hat))); }
+    @Override public boolean satisfied() { return finished && relieved && (body.family().adult() || stayedOnBrim || "cabin".equals(PlayAboard.place(body, hat))); }
     @Override public List<Method> methods() { return List.of(Plan.of(id(), this::derive)); }
 
     private List<Supplier<Step>> derive() {
@@ -184,8 +187,15 @@ final class BoatToilet implements Intent {
                 var at = plan.release().at();
                 ToiletContact.stream(body, at.add(a.x(), a.y(), a.z()), at.add(b.x(), b.y(), b.z()), amount / (path.size() - 1));
             }
+            life.personality().relieveFear();
+            Performances.play(body, "joy.toilet_relief", Facts.of("toilet_done"));
             GameplayLog.event(body, "needs", "relieved source=boat kind=URINE pressure={} -> {} lands={}", before, life.urine(), plan.lands());
             return true;
+        }
+        if (plan != null && (!hat.steady() || PlayAboard.place(body, hat) == null || !open(out))) {
+            GameplayLog.event(body, "aquatic", "boat_toilet refused hat={} place={} reason=not_open_or_steady bladder={}",
+                    hat.getUUID(), PlayAboard.place(body, hat), Math.round(before));
+            return false;
         }
         stool = plan == null ? null : body.life().relieveOutboard(plan.release().at(), plan.push());
         if (stool == null) {
@@ -278,6 +288,7 @@ final class BoatToilet implements Intent {
             GameplayLog.event(body, "aquatic", "boat_toilet back hat={} place=cabin", hat.getUUID());
             return new Step.Do(move.action());
         }
+        if (relieved) stayedOnBrim = true;
         GameplayLog.limited(body, "aquatic", "toilet_back:none", 200, "boat_toilet stays on brim hat={} reason={}", hat.getUUID(),
                 move.refusal());
         return null;
@@ -303,12 +314,7 @@ final class BoatToilet implements Intent {
 
     /** Water at the level of the hull's own surface just beyond the rim. */
     private boolean open(Vec3 dir) {
-        var at = hat.position();
-        for (double reach = rim(); reach <= rim() + CLEAR + 1e-6; reach += .09) {
-            double y = HullAfloat.surface(body.level(), at.x + dir.x * reach, at.y - 2, at.z + dir.z * reach);
-            if (Double.isNaN(y) || Math.abs(y - at.y) > 1) return false;
-        }
-        return true;
+        return Waters.openBeyondRim(hat, dir, CLEAR);
     }
 
     private float releaseYaw(Vec3 dir) { return yawToward(body.life().urinating() ? dir : dir.reverse()); }

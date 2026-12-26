@@ -170,12 +170,15 @@ final class PeerWake {
     /** The answer after its transition beat: a body that gives way steps off the waker's line by the shared give-way, one that keeps its place stays. */
     private void followThrough(Answer answer) {
         answered = true;
-        if (!sleeper.isAlive() || !waker.isAlive()) return;
+        if (answer.yields()) sleeper.life().holdPlaceAgainst(null);
+        if (!sleeper.isAlive() || sleeper.isRemoved() || !waker.isAlive() || waker.isRemoved()
+                || sleeper.level() != waker.level() || sleeper.inert() || sleeper.isPanicking()
+                || sleeper.isPassenger() || sleeper.operations().active() || sleeper.life().isSleeping()
+                || sleeper.distanceToSqr(waker) > 16) return;
         if (!answer.yields()) {
             GameplayLog.event(sleeper, "social", "wake follow answer={} give_way=none keeps_place=true waker=#{}", answer.name().toLowerCase(Locale.ROOT), waker.getId());
             return;
         }
-        sleeper.life().holdPlaceAgainst(null);
         // The step is its answer: it goes before any walk of its own it has set out on since it woke.
         sleeper.getNavigation().stop();
         boolean gave = YukkuriGroundNavigation.giveWay(sleeper, waker, toward);

@@ -6,7 +6,7 @@
   "code": {
     "scripts/export_motion_corrections.py": "7152783225775484fc9ea43570724f55e34625db",
     "scripts/motion_compile_cache.py": "7b00d39401fd77b2ff4add7809a5170b5be69a13",
-    "scripts/motion_layout.py": "9342240194d930c6b3758191b279a66219c14f1a",
+    "scripts/motion_layout.py": "0c9d7e925e14b259ec7a3295479679ebe38babc9",
     "scripts/placement_fit.py": "8e0550a14d685aaf5cf0d8254ff47b7424b408b1",
     "scripts/pose_check.py": "65be25fbd36cf157091af3085501872192ab2285",
     "scripts/pose_client.cjs": "d652229fc017a7b51354d07c66d652adf54e1d9f",
@@ -38,14 +38,14 @@
     "src/main/java/io/github/longshou/mcyukkuri/motor/geom/GeometryJson.java": "787db87b7d5539c3d26177ca4659cdd0448ef116",
     "src/main/java/io/github/longshou/mcyukkuri/motor/geom/SideProfile.java": "6ee9bb0a55409ef6368e186e53b615f4a1fc6016",
     "src/main/java/io/github/longshou/mcyukkuri/motor/geom/Vec.java": "932ed4681385a850d27d4ce522b594546ef16d19",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/Belly.java": "94f28695ce9738d6c56a3950778f5309a6a8e92c",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/Belly.java": "4a1e219a981ace2fe974b1ddfabd4c8685ee05b7",
     "src/main/java/io/github/longshou/mcyukkuri/pose/BellyHold.java": "314c62a24501883fabe828ab7f63a98fd84a0e0e",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/BellySkin.java": "95ec78f63d881883490d30d8c8e5430ef6b07775",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/BellySurface.java": "2566f5a9f14514b0f45be229b678651bf5f2c813",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/BirthOpening.java": "a0203c8e118db18c5b647d205378e1cbccae8bae",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/BellySkin.java": "074e5a4c01b570f9464c1ed9cb99914eaa8dfd54",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/BellySurface.java": "42519e8f2968552f3777615df0a6022469535b5e",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/BirthOpening.java": "c82532e9e5235c5a0d775652251eb4e5a555558e",
     "src/main/java/io/github/longshou/mcyukkuri/pose/BodyEffectLook.java": "55f26d46758119cbf5c78a0744c0669161ccd942",
     "src/main/java/io/github/longshou/mcyukkuri/pose/BraidClearance.java": "72d6cfc3520ac75c7ea61787266d0fdbc58120be",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/BrimTip.java": "b2a521e2df7e65f5d1357fb29b1debd279ab6642",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/BrimTip.java": "33621530c30a951156e4a77d345e27d60ee864dd",
     "src/main/java/io/github/longshou/mcyukkuri/pose/ClipBlend.java": "4134957580ef1c1e9d91267c97445098d5bf6a91",
     "src/main/java/io/github/longshou/mcyukkuri/pose/Clips.java": "86dccd58acaf8b8bfc91843f60e2cdb9cb1257bd",
     "src/main/java/io/github/longshou/mcyukkuri/pose/Compose.java": "7e6d590f05ecc61689427af8de4a3ec0c8f19221",
@@ -58,7 +58,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/pose/Intensity.java": "ae9bea310c5491a2cc8457f59e834b9349bf98a2",
     "src/main/java/io/github/longshou/mcyukkuri/pose/LeashRing.java": "4e021320eeb0e28eebdd58809563c984d57cbe1b",
     "src/main/java/io/github/longshou/mcyukkuri/pose/LipGrip.java": "5442f11efd2a94998ff31bcb37d82f7aa98fa7b6",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/Overlays.java": "fa3b73f1325a76b1684c386acb9fb23ee4b223af",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/Overlays.java": "91eecc265c96be5b25249681f39328b6868d9c1c",
     "src/main/java/io/github/longshou/mcyukkuri/pose/PaperTent.java": "4457333f6ddbbcfbe0d111561b8297f208759349",
     "src/main/java/io/github/longshou/mcyukkuri/pose/PresentationModels.java": "e1bda5bf8827639e21090ce9f215f08efe79effe",
     "src/main/java/io/github/longshou/mcyukkuri/pose/ReproductionPose.java": "c101233a0d49e1341c51c8de258014d2f825f77a",
@@ -67,8 +67,8 @@
     "src/main/java/io/github/longshou/mcyukkuri/pose/SkinLight.java": "21ec87a45f64be0d425c1b355e4a4f0ec48627d0",
     "src/main/java/io/github/longshou/mcyukkuri/pose/Splice.java": "54c4a1032abff18b69670434a0bd8631246362a0",
     "src/main/java/io/github/longshou/mcyukkuri/pose/SplitMesh.java": "3b0304fd5eaeb1fc35633fc5105816eb9ce27225",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/TrunkBow.java": "44f9852db06ee3a03aa0098f7222dda43893c6f4",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/WallYield.java": "5094e7e55463e00173097dcd4627db76b0769647",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/TrunkBow.java": "b0180b387f8a28844dc1773304977ec1897bb924",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/WallYield.java": "080c5e812c4367bf7908335b2a4207b0ccdea9e3",
     "src/main/java/io/github/longshou/mcyukkuri/pose/check/Geometry.java": "18f74ad8c360be01944d02bfe636ea769a75f926",
     "src/main/java/io/github/longshou/mcyukkuri/pose/check/PoseChecks.java": "d7ff372bfe4ef3a5f7d8ccfc249fd544ecbd72e6",
     "src/main/java/io/github/longshou/mcyukkuri/pose/check/PoseGeometry.java": "c6d70f67d933e4712ae3dbfcfcff18dd902ab3b9",
@@ -77,7 +77,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/OfflineModel.java": "829991372a25ad75c20ee2ef301444b785d2b6d0",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/PoseCli.java": "e917bfb5f88dec7b46c2b19a5069f4edd033effc",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/PreviewMotion.java": "4114819cc530f98d9b122d4270ec8c7e48cc740e",
-    "src/main/java/io/github/longshou/mcyukkuri/pose/cli/RenderPose.java": "6b8670b446a1c837482f4376486a53f4a0f41aff",
+    "src/main/java/io/github/longshou/mcyukkuri/pose/cli/RenderPose.java": "e022ba99d897743d104bcce73feb42bc0370fdd1",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/ReviewActor.java": "10a48da5e8827808e64a79ace9a7d019b6dcd7cf",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/ReviewEffects.java": "7b50cbe42a796464667070b82ea73f1157059a35",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/ReviewMarks.java": "a540d24a539fd03cd0d02c59e2a42b29d38edb0f",
@@ -88,17 +88,17 @@
     "standards/yukkuri-library/motion_library.py": "60f799ab41b1774cee19214b17e5ec09d9dc51bf",
     "standards/yukkuri-library/motions/variants/contact-safe/author.py": "9b307314e1d20c2140685cb49e19be350609aeda",
     "standards/yukkuri-library/motions/variants/contact-safe/braid_chain.py": "cc4afdcad5f7e8c52363047d43d9507609b7b4e1",
-    "standards/yukkuri-library/motions/variants/lore/aquatic_tools.py": "4e6cf97279d8dae97eae5eb3cf0933b0de269608",
-    "standards/yukkuri-library/motions/variants/lore/author.py": "c87d6582b93b1a379e2d5cdad9a5dac9143ea4d7",
+    "standards/yukkuri-library/motions/variants/lore/aquatic_tools.py": "8a8a4c7ffa76f0f166ae5eb1516c2313f8300586",
+    "standards/yukkuri-library/motions/variants/lore/author.py": "53f832fffc76d274efa746cb29631299de24b143",
     "standards/yukkuri-library/motions/variants/lore/braid_keys.py": "e7163a883560a3f57ca325241f796d2d735ea1a9",
     "standards/yukkuri-library/motions/variants/lore/carry_hold_preview.py": "ad5c78bdf1d40cbe93cc18783c525e529d78315e",
-    "standards/yukkuri-library/motions/variants/lore/hat.py": "5e20260af763d5d4aa7e4314d834bb391dd0ff87",
+    "standards/yukkuri-library/motions/variants/lore/hat.py": "527d4bec518a0f5b6b32ed7a42920017a887e8f5",
     "standards/yukkuri-library/motions/variants/lore/side_profile.py": "29fdeb582fb6fba2d4a296f06a7b3ed57d1d98ce"
   },
   "inputs": {
     "files": {
       "art/source/motion-corrections/README.md": "f985fd66931be100eea07624640869a2f93c15e7",
-      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "f616a4ebf16f96ce7260ba4cded19ce93bd21f3f",
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "916759994a0847ed034dee81f38edc024d8938d9",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/hat_vessel.json": "b526237d967de2ddb8565a439bf890d64c199c81",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/aquatic_basin_hat.json": "865589648913dfa4e13ec421ab0028074fa2b78e",
@@ -117,7 +117,7 @@
       "standards/yukkuri-library/interactions/marisa-hat-vessel/build.py": "1a96bf45f77b325794cc5382e471f5b65aae085b",
       "standards/yukkuri-library/interactions/marisa-hat-vessel/check_cabin.py": "2f17991ea978759458c4a7364dd7b518a468f727",
       "standards/yukkuri-library/interactions/marisa-hat-vessel/delivery.py": "e865b946750d2e7098aff622c1f3805659fe639e",
-      "standards/yukkuri-library/interactions/marisa-hat-vessel/manifest.json": "814621ee73a2abef138a0a81ad34bf04dbcd67fa",
+      "standards/yukkuri-library/interactions/marisa-hat-vessel/manifest.json": "3eedea8e353b5dc54edd4cbb26548d436d5194a4",
       "standards/yukkuri-library/interactions/marisa-hat-vessel/recipe.json": "a7f7e23d49579949623bd1c7689aceff2989e2e9",
       "standards/yukkuri-library/interactions/toilet-contact/recipe.json": "de3f3d8d692defd53e8b96d4829d540de6908d64",
       "standards/yukkuri-library/motions/README.md": "4452459bfc4f4db2717f4ad341c906c66e36c724",
@@ -141,7 +141,7 @@
       "standards/yukkuri-library/motions/procedural/index.json": "be2788b10529f4fb049e5fe4a5b9782ccedbfe71",
       "standards/yukkuri-library/motions/procedural/packages/18efffb79da7c8b1c311.zip": "4348bc1602503786cf2b8ce69051f916571701e3",
       "standards/yukkuri-library/motions/procedural/packages/7a393afd9041c10d410f.zip": "76b698efff263e09ee0b85d12a1a3200ac9d94ac",
-      "standards/yukkuri-library/motions/tiers.json": "6737ac0eb8490a28fae50eb2a77f4e08d9b2edb9",
+      "standards/yukkuri-library/motions/tiers.json": "f59295e59f143dc8b80801d56834993ca72b8e6e",
       "standards/yukkuri-library/motions/variants/contact-safe/README.md": "b2c8af720e8d11b3ba6f827e76a09cfc3785f2be",
       "standards/yukkuri-library/motions/variants/lore/README.md": "d236f1172bc22a71e3669ca86a53c61d48910e7f",
       "standards/yukkuri-library/motions/variants/lore/aquatic_family_preview.py": "cc92e0fecd1219310cf4f76761e0c347391ae428",
@@ -168,18 +168,16 @@
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json",
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/side_profile.json",
     "src/main/resources/assets/mcyukkuri/yukkuri_props/aquatic_basin_hat.json",
-    "standards/yukkuri-library/expressions/registry.json",
     "standards/yukkuri-library/interactions/toilet-contact/recipe.json"
   ],
   "reads": {
     "files": {
-      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "f616a4ebf16f96ce7260ba4cded19ce93bd21f3f",
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "916759994a0847ed034dee81f38edc024d8938d9",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/hat_vessel.json": "b526237d967de2ddb8565a439bf890d64c199c81",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/live_birth_pose.json": "b3ae9153896530a5d3bcfcb619f41045dce12009",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/side_profile.json": "71349f29d080b3d22283fa7f550932aa65099173",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/aquatic_basin_hat.json": "865589648913dfa4e13ec421ab0028074fa2b78e",
-      "standards/yukkuri-library/expressions/registry.json": "ad5bd569099ce96ccba6b10929ebfc1b79fd24fb",
       "standards/yukkuri-library/interactions/toilet-contact/recipe.json": "de3f3d8d692defd53e8b96d4829d540de6908d64"
     }
   },
@@ -190,19 +188,16 @@
     "src/main/resources/assets/mcyukkuri/yukkuri": "22bd7990c18f"
   },
   "producers": {
-    "placement-fit": "1cee223020aef49a",
+    "placement-fit": "fe2f49c6f76b13ae",
     "source:standards/yukkuri-library/interactions/aquatic-marisa-hat/export.py": "f40ceaa2f652b8fa",
-    "source:standards/yukkuri-library/interactions/marisa-hat-vessel/build.py": "8f30c2dc72ca9d98"
+    "source:standards/yukkuri-library/interactions/marisa-hat-vessel/build.py": "077c7e7b380b337e"
   },
-  "untraced": [
-    "java"
-  ],
   "ledger": {
     "path": "art/source/motion-corrections/manifest.json",
     "kind": "motion_corrections",
-    "blob": "d8007abd0d66bc0837b20a062e07d72fdb86cacc",
-    "inputs_digest": "8e852da3c4b520e2e57b1bbd5ce9ded3dc94fc507651b337531e575e69082f67",
-    "outputs_digest": "3a114b2d659f12d23e93314cad17287d4120dc39c721648a6171612fb3db5097"
+    "blob": "9f3d5d39c0807c4dc7cf88b175bcb0e3a0ca1ee8",
+    "inputs_digest": "1361d3fab29555124c80fd4ebc5cb9e801a3ec8398a54e9ae98939194a7c86c6",
+    "outputs_digest": "5d3a1677977007269a8f36a6649c506eb905691e5d377b4453bd8795293d448e"
   },
   "input_slices": {
     "texture_names": "cefb8f06953d6daca784de9214a7d2725c93c5117f7485dfa25bcd5ba99f1a68"

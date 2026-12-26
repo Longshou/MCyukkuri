@@ -1,6 +1,5 @@
 {
  "head": {"scale": 1.18, "lift": 3.1, "look_up": 4, "pivot": [0, 4, 2]},
- "opening": {"ordinary": [0, 1.281, -4.647], "full": [0, 1.598, -8.715]},
  "rump_mark": {"scale": 1.1, "y": [1.75, 2.2], "z": 7.88},
  "guard": {
   "reimu": {

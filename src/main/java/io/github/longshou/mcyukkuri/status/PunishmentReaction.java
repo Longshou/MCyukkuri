@@ -69,14 +69,17 @@ public final class PunishmentReaction {
         } else GameplayLog.event(target, "punishment", "victim actor={} incident={} response=collapse", punisher.getUUID(), incident);
         // A parent paying penance to this very owner takes the child's punishment as its own verdict (before it is a mere witness).
         target.pet().conscience().treatedBy(punisher, Penance.Verdict.PUNISHED, loss > 0);
+        target.person().harmed(punisher);
         witness(target, punisher, incident, loss > 0);
         return before;
     }
 
-    public static void peer(YukkuriEntity target, YukkuriEntity punisher, String incident, boolean bitten) {
-        // Sanction already recorded its affinity change, and an accepted bite recorded its damage relation.
-        if (bitten) witness(target, punisher, incident, false);
-        else respond(target, punisher, incident, 0, 12, false);
+    public static final int PEER_FEAR_GAIN = 12;
+
+    public static void peer(YukkuriEntity target, YukkuriEntity punisher, String incident, boolean handled) {
+        // Sanction already recorded its affinity change and handed active bullying choices off; an accepted bite recorded its damage relation.
+        if (handled) witness(target, punisher, incident, false);
+        else respond(target, punisher, incident, 0, PEER_FEAR_GAIN, false);
     }
 
     /** A handover has a visible response without adding a punishment memory. */
@@ -107,10 +110,22 @@ public final class PunishmentReaction {
             witness(target, punisher, incident, humanInjury);
             return;
         }
+        if (target.mind().nonYukkuri()) {
+            GameplayLog.event(target, "punishment", "victim actor={} incident={} response=non_yukkuri",
+                    punisher.getUUID(), incident);
+            witness(target, punisher, incident, humanInjury);
+            return;
+        }
         var personality = target.life().personality();
         int before = personality.fear(punisher.getUUID());
         personality.relationshipChanged(punisher.getUUID(), closenessChange, fearGain);
         int fear = personality.fear(punisher.getUUID());
+        if (!ThreatHide.shouldOverwritePeer(false, target.groupInteraction().defense().active(), target.isPanicking())) {
+            GameplayLog.event(target, "punishment", "victim actor={} incident={} response=kept_active fear={} -> {}",
+                    punisher.getUUID(), incident, before, fear);
+            witness(target, punisher, incident, humanInjury);
+            return;
+        }
         double wary = ramp(fear, 15, 65);
         double esteem = ramp(SocialDisposition.selfEsteem(target), 40, 65);
         double bold = ramp(personality.boldness(), 30, 80);
@@ -161,10 +176,13 @@ public final class PunishmentReaction {
             if (target.pet().conscience().taking(punisher) && observer.pet().isPet() && observer.pet().ownedBy(punisher.getUUID())
                     && !ProtectivePuff.parentOf(target, observer)) continue;
             // Hearing the blow moves a witness; only seeing the punisher at it teaches fear of the punisher.
-            if (Senses.sawHarm(observer, target, punisher) && LearnedFear.eligible(observer) && !observer.operations().active())
-                LearnedFear.remember(observer, target, punisher, incident);
-            // A parent pleading for its young in this hand answers through its plea (family/KinWitness), not with a flinch of its own.
-            if (observer.kinWitness().pleadingFor(target, punisher)) continue;
+            if (Senses.sawHarm(observer, target, punisher)) {
+                if (LearnedFear.eligible(observer) && !observer.operations().active())
+                    LearnedFear.remember(observer, target, punisher, incident);
+                if (isHuman(punisher)) observer.person().harmed(punisher);
+            }
+            // One that stands up for its kin or pleads for it answers that way (family/KinWitness), not with a flinch of its own.
+            if (observer.kinWitness().answers(target, punisher)) continue;
             boolean glass = !observer.hasLineOfSight(target) || !observer.hasLineOfSight(punisher);
             if (decidesAsPlantParent(observer, target, punisher)) {
                 String choice = observer.kinProtection().witnessed(target, punisher, humanInjury);

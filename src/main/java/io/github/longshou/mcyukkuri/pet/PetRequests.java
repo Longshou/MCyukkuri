@@ -179,13 +179,16 @@ public final class PetRequests {
         double esteem = SocialDisposition.selfEsteem(animal);
         double wary = SocialDisposition.wariness(animal, bond);
         double insistence = SocialDisposition.insistence(personality, esteem, wary, bond);
-        boolean demand = (kind == Kind.FOOD || kind == Kind.SNACK) && wary < .5
+        boolean predator = animal.getVariant().isPredator();
+        boolean threatens = !predator && animal.pet().puffsAtOwner();
+        boolean demand = threatens && (kind == Kind.FOOD || kind == Kind.SNACK) && wary < .5
                 && NeedWarnings.insistence(personality.temperament()) >= .75;
         String band = kind == Kind.WATER ? animal.life().dryness() >= 70 ? "thirsty" : "water"
-                : wary >= .5 ? "wary"
-                : insistence >= .52 ? "insist"
-                : switch (kind) { case FOOD, WARM -> "food"; case WALK -> "walk"; default -> "plain"; };
-        var facts = Facts.of(event).band(demand ? "demand" : band);
+                : kind == Kind.WARM ? wary >= .5 ? "wary" : "warm"
+                : wary >= .5 ? predator ? "water" : "wary"
+                : threatens && insistence >= .52 ? "insist"
+                : switch (kind) { case FOOD -> predator ? "water" : "food"; case WALK -> "walk"; default -> "plain"; };
+        var facts = Facts.of(event).band(demand ? "demand" : band).to(animal.pet().presentOwner());
         // the insulting demand line is for strays facing strangers; a pet asks its keeper
         if (!Performances.play(animal, "anger.request_voice", facts)) return false;
         GameplayLog.event(animal,"request","beat=ask face={} line={} kind={}",
@@ -297,7 +300,9 @@ public final class PetRequests {
         boolean food = kind == Kind.FOOD;
         boolean pressing = (food ? Belief.foodUrgency(life.nutrition()) : Belief.waterUrgency(life.dryness())) >= .5;
         boolean drool = food && pressing;
-        String line = food ? "food_found" : pressing ? "" : "mood_good";
+        boolean calm = animal.pet().calm() && !animal.strongMoment() && !animal.mind().feeling().subdued();
+        if (!drool && !calm) return;
+        String line = food ? "food_found" : pressing || !calm ? "" : "mood_good";
         var facts = Facts.of(line).band(pressing ? "pressing" : "");
         String face = Performances.face(drool ? "body.supply_found_drool" : "joy.supply_found", facts);
         if (drool) Performances.play(animal, "body.supply_found_drool", facts);

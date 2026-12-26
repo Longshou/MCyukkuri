@@ -12,6 +12,7 @@ import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.human.HumanCommerce;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
+import io.github.longshou.mcyukkuri.life.Participation;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.pet.social.BadgeArcPolicy.Arc;
 import io.github.longshou.mcyukkuri.social.BondLevels;
@@ -59,10 +60,9 @@ public final class WildEvents {
                 : s.phase==Phase.SEPARATED ? Behaviors.EVENT_SEPARATED : Behaviors.event(s.kind.name().toLowerCase(Locale.ROOT));
     }
     public static boolean safe(YukkuriEntity e) {
-        return e.isAlive() && !e.isRemoved() && !e.inert() && !e.isPanicking() && !e.isCommandPlaying()
+        return Participation.physicallyPresent(e) && !e.grieving()
                 && e.family().brood()==null && !e.family().awaitingLanding() && !ParentCarry.awaitsCarrier(e)
-                && !e.operations().active() && !e.pet().busy() && !e.isInWaterOrBubble() && !e.isOnFire() && !e.isPassenger()
-                && !e.life().isSleeping() && e.life().energy()>=15 && e.life().nutrition()>=10
+                && !e.pet().busy() && e.life().energy()>=15 && e.life().nutrition()>=10
                 && e.body().condition().readyForWildEvent() && e.life().wetness()<50;
     }
     public static boolean available(YukkuriEntity e) {

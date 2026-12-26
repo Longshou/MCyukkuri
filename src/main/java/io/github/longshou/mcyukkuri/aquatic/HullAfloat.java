@@ -18,6 +18,7 @@ import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.motor.action.Climb;
 import io.github.longshou.mcyukkuri.motor.action.Right;
 import io.github.longshou.mcyukkuri.motor.surface.Floor;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.StatusEvents;
 import java.util.ArrayList;
@@ -315,7 +316,7 @@ public final class HullAfloat implements PlacedHatBehavior {
     private void noticeDrift(Vec3 actual) {
         if (driftNoticed || hat.isVehicle() || drive.horizontalDistanceSqr() != 0 || actual.horizontalDistanceSqr() == 0) return;
         var owner = hat.owner();
-        if (owner == null || !owner.isAlive() || owner.distanceToSqr(hat) > 16 * 16 || !owner.hasLineOfSight(hat)) return;
+        if (owner == null || !owner.isAlive() || owner.distanceToSqr(hat) > 16 * 16 || !Senses.sees(owner, hat)) return;
         var fromOwner = hat.position().subtract(owner.position());
         if (fromOwner.horizontalDistanceSqr() <= fromOwner.subtract(actual).horizontalDistanceSqr()) return;
         driftNoticed = true;
@@ -360,7 +361,7 @@ public final class HullAfloat implements PlacedHatBehavior {
     @Override public boolean shake(PlacedHatEntity hat, Player by) {
         if (hat.level().isClientSide) return true;
         interruptRighting(hat, by, "player_shake");
-        if (phase != Phase.UPRIGHT) return true;
+        if (phase != Phase.UPRIGHT) return !hat.getPassengers().isEmpty();
         // An empty hull is no longer shaken into an item: it takes hits (hit), which rock it the same way.
         if (hat.getPassengers().isEmpty()) return false;
         shakeTick = hat.level().getGameTime();
@@ -399,10 +400,9 @@ public final class HullAfloat implements PlacedHatBehavior {
         for (var p : List.copyOf(hat.getPassengers())) if (p instanceof YukkuriEntity y) {
             // The young on a rider's head go over with her, thrown the same way, and are rescued like the rest.
             ParentCarry.shedHead(y, thrownVelocity(y.position()), "thrown");
-            boolean captain = y.getUUID().equals(hat.ownerYukkuri());
-            if (captain) y.motor().interrupt("capsized");
+            y.motor().interrupt("capsized");
             Motor.dismount(y, y.position(), thrownVelocity(y.position()), "thrown");
-            if (captain) y.waterDistress().plunge(YukkuriAction.BOAT_THROWN);
+            y.waterDistress().plunge(YukkuriAction.BOAT_THROWN);
             // Water is no fright to a body made for it, but being thrown out of its own hull is: the course a land body gets on
             // climbing out (WaterDistress.shaken) starts here for the aquatic one, stronger for the timid and the uncontrolled.
             if (y.profile().aquatic()) {
@@ -572,6 +572,10 @@ public final class HullAfloat implements PlacedHatBehavior {
         return (phase == Phase.UPRIGHT || phase == Phase.ROCKING) && (hat.hasPassenger(rider)
                 || hat.profile().inOpening(local.x, local.z)
                 && local.y >= hat.profile().surface(local.x, local.z) - Occupancy.MARGIN / hat.unit());
+    }
+    @Override public String statusMessage(PlacedHatEntity hat) {
+        if (phase == Phase.INVERTED) return "帽船（倒扣）：左键敲击可收回";
+        return "帽船（空，储粮 " + larder.count() + "/" + HullLarder.Counts.CAPACITY + "）：左键敲击可收回";
     }
     @Override public String detail(PlacedHatEntity hat) {
         double load = hat.loadRatio(), capacity = HullBounds.capacity(scale(hat));

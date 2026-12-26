@@ -85,4 +85,15 @@ public enum EmotionEvent {
         if (attacker == null) return null;
         return (human ? "owner_act:" : "hit:") + attacker + ":" + now;
     }
+    /** Shared same-tick dedupe id for all witness reports of the same attacker blow (scuffle, attack, wound). */
+    public static String witnessEventId(UUID attacker, long now) {
+        String base = woundEventId(false, attacker, now);
+        return base == null ? null : "witness:" + base;
+    }
+    /** Scales a witnessed harm event by injury severity ({@code loss} HP) and bond {@code closeness} (0..1) to the victim. */
+    public static float witnessScale(float loss, float closeness) {
+        float harm = .5f + .5f * Sweetness.ramp(loss, .5f, 3f);
+        float bond = .35f + .65f * Math.clamp(closeness, 0f, 1f);
+        return Math.clamp(harm * bond, .1f, 1f);
+    }
 }

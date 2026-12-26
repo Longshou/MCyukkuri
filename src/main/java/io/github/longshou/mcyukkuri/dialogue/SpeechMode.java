@@ -9,8 +9,12 @@ public enum SpeechMode {
     }
 
     public boolean canSpeak(SpeechTiming timing, long now, int priority, boolean urgent, String event) {
+        return canSpeak(timing, now, priority, urgent, event, false);
+    }
+
+    public boolean canSpeak(SpeechTiming timing, long now, int priority, boolean urgent, String event, boolean freshCall) {
         if (this == SYNCHRONIZED && !urgent)
             return now >= timing.end() || timing.ordinaryRunning(now);
-        return timing.canSpeak(now, priority, urgent, event);
+        return timing.canSpeak(now, priority, urgent, event, freshCall);
     }
 }

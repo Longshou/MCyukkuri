@@ -25,6 +25,7 @@
   "take_seat": 1,
   "hide_aboard": 1,
   "boat_toilet": 1,
+  "boat_drink": 1,
   "boat_dance": 1,
   "toilet_from": 70,
   "toilet_want": 40,

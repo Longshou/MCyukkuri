@@ -50,8 +50,11 @@ import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -160,11 +163,16 @@ public final class EmotionCourse {
             boolean wary = this == PEAK && strength <= FIRM_FRIGHT && about == null && !danger;
             return CourseFaces.face(Kind.TERROR, this, wary ? CourseFaces.BOLD : lean);
         }
+
+        /** Whether an existing emotion course blocks a new pet aftermath (toilet/picky/tease-miss). */
+        boolean blocksPetAftermath(Kind kind, boolean disciplined, int beat) {
+            return kind != null && this != FADING && (!disciplined || beat > 0 || kind == Kind.TERROR);
+        }
     }
     /** The opening beat of the clock. The peak look can show as soon as the trigger reaction ends. */
     static final int ONSET_TICKS = 100;
     /** The fright any threat that is not a predator starts or a flight from it gives: firm, short of the full one (1) of a predator. */
-    static final float FIRM_FRIGHT = .6f;
+    public static final float FIRM_FRIGHT = .6f;
     private static final float PEAK_END = .25f, EASING_END = .65f;
     /** One easing-joy dance reaction: two 2.4 s loops of the dance (inside the medium face hold); the line comes round again for the next. */
     private static final int DANCE_REACTION_TICKS = 96;
@@ -204,10 +212,96 @@ public final class EmotionCourse {
     private Stage publishedStage;
     private GriefFocus griefFocus;
     /** Whether anyone was in sight at the last read of {@link #hasAudience} (not saved: read again within a second). */
-    private boolean audience;
+    private boolean audience, lookedForAbout;
     private long audienceRead = Long.MIN_VALUE / 2;
     private static final int AUDIENCE_TICKS = 20;
     private static final int BEAT_FIRST = 60, BEAT_RETRY = 30;
+
+    /** Pure salience, displacement and same-kind renewal rules for competing emotion courses (#2, #3). */
+    static final class Precedence {
+        static final float HYSTERESIS = .05f, FADING_FLOOR = .15f;
+
+        static float weight(Kind kind) {
+            return switch (kind) {
+                case TERROR -> 1.25f;
+                case PARTING -> 1.15f;
+                case GRIEF, RAGE -> 1.00f;
+                case JOY -> .75f;
+            };
+        }
+
+        static float salience(Kind kind, float strength, int elapsed, int length) {
+            return Stage.pull(strength, elapsed, length) * weight(kind);
+        }
+
+        static boolean protectedOrigin(EmotionEvent origin, int beat) {
+            return origin == EmotionEvent.KIN_LOST || origin == EmotionEvent.DISCIPLINED && beat > 0;
+        }
+
+        static boolean replacesSameKind(float curStrength, EmotionEvent curOrigin, int curBeat, float inPower, EmotionEvent inOrigin, int inBeat) {
+            if (protectedOrigin(curOrigin, curBeat) && !protectedOrigin(inOrigin, inBeat)) return false;
+            return inPower >= curStrength;
+        }
+
+        static boolean overtakes(Kind curKind, float curStrength, int curElapsed, int curLength, boolean curFading,
+                                 Kind inKind, float inPower) {
+            if (curKind == null || curKind == inKind) return true;
+            if (curFading) return inPower >= FADING_FLOOR;
+            float curSal = salience(curKind, curStrength, curElapsed, curLength);
+            float inSal = salience(inKind, inPower, 0, 300);
+            if (inKind == Kind.TERROR && inPower >= FIRM_FRIGHT && curKind != Kind.TERROR) return inSal > curSal;
+            return inSal > curSal + HYSTERESIS;
+        }
+
+        record FightPlan(boolean endActive, boolean stashGrief) {}
+
+        static FightPlan fightBack(Kind curKind, boolean disciplined, boolean otherAbout) {
+            if (curKind == Kind.GRIEF) return new FightPlan(true, true);
+            if (curKind == Kind.TERROR && (!disciplined || otherAbout)) return new FightPlan(true, false);
+            return new FightPlan(false, false);
+        }
+
+        static boolean canRebalance(Kind curKind, float curStrength, int curElapsed, int curLength, boolean curFading,
+                                    boolean fighting, Kind candKind, float candPower, boolean candFading) {
+            if (curKind == Kind.RAGE && fighting) return false;
+            if (curKind == null) return true;
+            if (candFading) return false;
+            return overtakes(curKind, curStrength, curElapsed, curLength, curFading, candKind, candPower);
+        }
+
+        private Precedence() {}
+    }
+
+    /** A displaced course held alongside the foreground slot so it ages naturally and resumes once the stronger feeling ebbs. */
+    private static final class Slot {
+        final Kind kind;
+        float strength;
+        int length, elapsed;
+        UUID about;
+        BlockPos where;
+        EmotionEvent origin;
+        int beat, rung;
+        long rungSince;
+        PetAftermath.Kind aftermathKind;
+        boolean aftermathWithdrawn, aftermathSulk;
+        int lineTicks, recallTicks;
+        boolean firstLineSaid;
+        boolean approachConsidered, recalled;
+
+        Slot(Kind kind) { this.kind = kind; }
+
+        float salience() { return Precedence.salience(kind, strength, elapsed, length); }
+        boolean fading(UUID owner) {
+            boolean shallow = kind == Kind.GRIEF && origin == EmotionEvent.KIN_LOST && !disciplined()
+                    && GriefBand.classify(strength, GriefBand.jitter(owner, about)) != GriefBand.DEEP;
+            return Stage.at(elapsed, length, shallow) == Stage.FADING;
+        }
+        boolean disciplined() { return origin == EmotionEvent.DISCIPLINED; }
+        boolean unscolded() { return aftermathKind != null && beat == 0; }
+    }
+
+    /** Displaced non-foreground courses keyed by kind (at most 5 slots total; active foreground lives in the fields below). */
+    private final Slot[] displaced = new Slot[Kind.values().length];
 
     EmotionCourse(YukkuriEntity entity) { this.entity = entity; }
 
@@ -274,15 +368,17 @@ public final class EmotionCourse {
     private boolean hurt() { return kind == Kind.GRIEF && (about == null && origin == EmotionEvent.SOCIAL_HURT || disciplined()); }
     /** The aftermath of its owner's discipline (any stage): the recovery ladder paints its face. */
     public boolean disciplined() { return kind != null && origin == EmotionEvent.DISCIPLINED; }
+    /** Unscolded pet aftermath (picky refusal, toilet accident, tease miss): mild sulk until an owner scold escalates it (#11). */
+    private boolean unscolded() { return disciplined() && aftermathKind != null && beat == 0; }
     /** Whether the contrast startle (ashamed or dazed, see {@link CourseFaces#contrast}) was shown since {@code tick}: a betrayal then adds only its line. */
     public boolean contrastSince(long tick) { return contrastAt >= tick; }
     /** Still cowed by its owner's discipline: the aftermath has not reached its fading tail (tearful meals, the nest time-out). */
-    public boolean chastened() { return disciplined() && stage() != Stage.FADING; }
+    public boolean chastened() { return disciplined() && !unscolded() && stage() != Stage.FADING; }
     /**
      * Low over what its owner's hand did and not yet through the worst of it: a discipline aftermath, or the grief of its accessory lost (taken, shattered or burned)
      * (F 6.2.10 受罚后: scold, ornament lost, sent to the nest). What its own young comes to comfort ({@link KinComfort}).
      */
-    public boolean cowed() { return kind != null && stage() != Stage.FADING && (disciplined() || origin == EmotionEvent.ACCESSORY_LOST); }
+    public boolean cowed() { return kind != null && stage() != Stage.FADING && (disciplined() && !unscolded() || origin == EmotionEvent.ACCESSORY_LOST); }
     private boolean grieving() { return kind == Kind.GRIEF && stage() != Stage.FADING && stage() != Stage.NONE; }
     /** Grief still at its onset or peak: too stricken to go and plead or to start anything of its own. */
     public boolean stricken() { return kind == Kind.GRIEF && (stage() == Stage.ONSET || stage() == Stage.PEAK); }
@@ -486,6 +582,7 @@ public final class EmotionCourse {
 
     /** The pose it falls into when it has nothing else to do, or null. */
     public YukkuriAction idle() {
+        if (entity.kinWitness().holdingStand()) return null;
         Stage s = shownStage().presentation();
         if (kind == null || s == Stage.FADING) return null;
         if (aftermathSulk && beat == 0) return YukkuriAction.SULK;
@@ -629,16 +726,39 @@ public final class EmotionCourse {
     }
 
     /**
-     * Anger answering a blow the body fights on through (HD-04): the anger starts or renews, and a fright still in its onset,
-     * the one this same blow just raised, gives way to it. A heavier hurt, low health or a real fear of this opponent is not
-     * fought on ({@link YukkuriEntity#fightsOn}), so its fright stays.
+     * Anger answering a blow the body stands up to (HD-04): the choice to stand has already weighed the fright against its nerve, so a
+     * fright still running gives way and the face goes with the act. A body whose nerve breaks turns the other way ({@link #frightened}).
      */
-    public boolean fightBack(UUID by) {
-        if (kind == Kind.TERROR && stage() == Stage.ONSET) {
-            GameplayLog.event(entity, "emotion", "course ended kind=terror overtaken=fight about={}", about);
-            clear();
+    public boolean fightBack(UUID by) { return fightBack(by, EmotionEvent.WOUND_DISTRESS.course.power()); }
+    public boolean fightBack(UUID by, float power) {
+        var plan = Precedence.fightBack(kind, disciplined(), by != null && !by.equals(about));
+        Slot grief = plan.stashGrief() ? snapshotActive() : null;
+        if (plan.endActive()) {
+            GameplayLog.event(entity, "emotion", "course {} kind={} overtaken=fight about={}",
+                    grief != null ? "stashed" : "ended", kind.name().toLowerCase(Locale.ROOT), about);
+            clearActiveFields();
         }
-        return begin(Kind.RAGE, EmotionEvent.WOUND_DISTRESS.course.power(), by, entity.blockPosition());
+        boolean angry = begin(Kind.RAGE, power, by, entity.blockPosition());
+        // Put grief back after begin() so a scolding's grief does not block the anger.
+        if (grief != null) {
+            if (angry) displaced[Kind.GRIEF.ordinal()] = grief;
+            else if (kind == null) loadActive(grief);
+        }
+        return angry;
+    }
+
+    /** Afraid of exactly this one: whatever it was doing to them, its nerve is gone. */
+    public boolean fears(UUID other) { return kind == Kind.TERROR && stage() != Stage.FADING && other.equals(about); }
+
+    /** Angry with exactly this one: its anger covers what it fears of them. */
+    public boolean ragesAt(UUID other) { return kind == Kind.RAGE && stage() != Stage.FADING && other.equals(about); }
+
+    /** It has made sure that the one it was frightened of is gone: the fright goes over into its tail. */
+    public void outlived(UUID danger) {
+        if (kind != Kind.TERROR || !danger.equals(about) || disciplined() || stage() == Stage.FADING) return;
+        GameplayLog.event(entity, "emotion", "course outlived kind=terror about={} elapsed={}->{}/{}", danger, elapsed, fadingStart(), length);
+        elapsed = fadingStart();
+        lineClock.stageChanged();
     }
 
     /** Being thrown starts the fright before impact. Its cause stays with the course through recovery and reload. */
@@ -800,7 +920,7 @@ public final class EmotionCourse {
     public boolean petAftermath(PetAftermath.Kind cause, BlockPos at) {
         if (entity.level().isClientSide || !entity.isAlive() || entity.body().dying() || entity.profile().dangerToYukkuri()
                 || cause == null || !entity.pet().isPet() || entity.pet().owner() == null) return false;
-        if (kind != null && stage() != Stage.FADING && !disciplined()) return false;
+        if (stage().blocksPetAftermath(kind, disciplined(), beat)) return false;
         var p = entity.life().personality();
         var assessment = PetAftermath.assess(cause, new PetAftermath.Subject(
                 p.selfControl(), p.attachment(), p.friendliness(), p.boldness(), entity.getUUID().getLeastSignificantBits()));
@@ -965,33 +1085,48 @@ public final class EmotionCourse {
         return FaceRules.recovery(p.attachment(), p.selfControl(), entity.mind().unease());
     }
 
-    /** Start a course of {@code next} at strength 0-1. A weaker kind does not replace a stronger one before it fades. */
+    /** Start a course of {@code next} at strength 0-1. The stronger and nearer feeling leads; displaced ones return once it ebbs. */
     public boolean begin(Kind next, float power, UUID cause, BlockPos at) { return start(next, power, cause, at, null); }
 
     /** The course an event sets off ({@link EmotionEvent#course}); its kind may be the temperament's own ({@link #wronged}). */
-    boolean begin(EmotionEvent event, UUID actor) {
+    boolean begin(EmotionEvent event, UUID actor) { return begin(event, actor, 1f); }
+
+    boolean begin(EmotionEvent event, UUID actor, float scale) {
         // Its owner's own hand taking the ornament during the aftermath is part of it (the ORNAMENT beat), not a new grief. Losing it
         // any other way (fire, breaking, another body's mouth) is still mourned.
         if (event == EmotionEvent.ACCESSORY_LOST && actor != null && chastened() && entity.pet().ownedBy(actor)) return false;
         var course = event.course;
         Kind next = course.kind() == null ? wrongedKind() : course.kind();
-        return start(next, course.kind() == null && next == Kind.GRIEF ? course.power() * .5f : course.power(), null, null, event);
+        float power = (course.kind() == null && next == Kind.GRIEF ? course.power() * .5f : course.power()) * Math.clamp(scale, 0f, 1f);
+        return start(next, power, actor, entity.blockPosition(), event);
     }
 
     /**
-     * A resolved cause ends its course early: the grief of a lost accessory when it is worn again, the longing of a pet whose owner is
-     * back. The course jumps to its fading stage, so the body stops being subdued and a relief can begin at once; it still winds
-     * down through the fading face and tail instead of vanishing. Only the course that this event's cause set off is touched.
+     * A resolved cause ends its course early (foreground or displaced): the grief of a lost accessory when it is worn again, the longing
+     * of a pet whose owner is back. Only the course whose own origin matches {@code cause} is touched (finding a hat never ends mourning).
      */
     public boolean resolve(EmotionEvent cause) {
-        if (kind == null || origin != cause || stage() == Stage.FADING) return false;
-        int to = fadingStart();
-        GameplayLog.event(entity, "emotion", "course resolved kind={} cause={} stage={} elapsed={}->{}/{}",
-                kind.name().toLowerCase(Locale.ROOT), cause.name().toLowerCase(Locale.ROOT), stage().name().toLowerCase(Locale.ROOT), elapsed, to, length);
-        elapsed = to;
-        lineClock.stageChanged();
-        recallClock.schedule(0);
-        return true;
+        boolean resolved = false;
+        if (kind != null && origin == cause && stage() != Stage.FADING) {
+            int to = fadingStart();
+            GameplayLog.event(entity, "emotion", "course resolved kind={} cause={} stage={} elapsed={}->{}/{}",
+                    kind.name().toLowerCase(Locale.ROOT), cause.name().toLowerCase(Locale.ROOT), stage().name().toLowerCase(Locale.ROOT), elapsed, to, length);
+            elapsed = to;
+            lineClock.stageChanged();
+            recallClock.schedule(0);
+            resolved = true;
+        }
+        for (Slot slot : displaced) {
+            if (slot != null && slot.origin == cause && !slot.fading(entity.getUUID())) {
+                int to = ONSET_TICKS + (int) Math.ceil(EASING_END * (slot.length - ONSET_TICKS));
+                slot.elapsed = to;
+                slot.lineTicks = Math.min(slot.lineTicks, 40);
+                slot.recallTicks = 0;
+                resolved = true;
+            }
+        }
+        if (resolved) rebalance();
+        return resolved;
     }
 
     /** Kin is dying in its sight: grief starts as far as it loved, free to walk to the dying one; cold survivors start none; the death renews it into the full course. */
@@ -1006,34 +1141,161 @@ public final class EmotionCourse {
         return start(Kind.GRIEF, c * .5f, null, null, EmotionEvent.KIN_DYING);
     }
 
+    private boolean disciplinedBlocks(Kind next, UUID cause, EmotionEvent source) {
+        if (source == EmotionEvent.DISCIPLINED) return false;
+        if (disciplined() && !unscolded()) {
+            if (next == Kind.JOY) return true;
+            if (stage() != Stage.FADING && cause != null && cause.equals(about)) return true;
+        }
+        for (Slot slot : displaced) {
+            if (slot != null && slot.disciplined() && !slot.unscolded()) {
+                if (next == Kind.JOY) return true;
+                if (!slot.fading(entity.getUUID()) && cause != null && cause.equals(slot.about)) return true;
+            }
+        }
+        return false;
+    }
+
+    private Slot snapshotActive() {
+        if (kind == null) return null;
+        var s = new Slot(kind);
+        s.strength = strength; s.length = length; s.elapsed = elapsed;
+        s.about = about; s.where = where; s.origin = origin;
+        s.beat = beat; s.rung = rung; s.rungSince = rungSince;
+        s.aftermathKind = aftermathKind; s.aftermathWithdrawn = aftermathWithdrawn; s.aftermathSulk = aftermathSulk;
+        s.lineTicks = lineClock.ticks; s.firstLineSaid = lineClock.firstLineSaid;
+        s.recallTicks = recallClock.ticks;
+        if (griefFocus != null) { s.approachConsidered = griefFocus.peakSeen; s.recalled = griefFocus.recalled; }
+        return s;
+    }
+
+    private void loadActive(Slot s) {
+        kind = s.kind; strength = s.strength; length = s.length; elapsed = s.elapsed;
+        about = s.about; where = s.where; origin = s.origin;
+        beat = s.beat; rung = s.rung; rungSince = s.rungSince;
+        aftermathKind = s.aftermathKind; aftermathWithdrawn = s.aftermathWithdrawn; aftermathSulk = s.aftermathSulk;
+        lineClock.ticks = s.lineTicks; lineClock.firstLineSaid = s.firstLineSaid;
+        recallClock.ticks = s.recallTicks;
+        griefFocus = s.kind == Kind.GRIEF ? new GriefFocus(s.approachConsidered) : null;
+        if (griefFocus != null) griefFocus.recalled = s.recalled;
+        beatClock = ONSET_TICKS + BEAT_FIRST; lastBeat = ""; beatStage = null;
+        publishedStage = null; publishedActivity = null;
+        lookedForAbout = false;
+    }
+
+    private void stashActive() {
+        if (kind == null) return;
+        displaced[kind.ordinal()] = snapshotActive();
+    }
+
+    private void clearActiveFields() {
+        kind = null; strength = 0; length = elapsed = 0; about = null; where = null; origin = null;
+        griefFocus = null;
+        beat = rung = 0; rungSince = 0;
+        aftermathKind = null; aftermathWithdrawn = false; aftermathSulk = false;
+        publishedStage = null; publishedActivity = null;
+        lookedForAbout = false;
+    }
+
+    private boolean promoteDisplaced() {
+        int best = bestDisplaced();
+        if (best < 0) return false;
+        Slot next = displaced[best];
+        displaced[best] = null;
+        loadActive(next);
+        GameplayLog.event(entity, "emotion", "course resumed kind={} strength={} elapsed={}/{} about={}",
+                kind.name().toLowerCase(Locale.ROOT), Math.round(strength * 100) / 100f, elapsed, length, about);
+        return true;
+    }
+
+    private int bestDisplaced() {
+        int best = -1;
+        float bestSal = -1f;
+        for (int i = 0; i < displaced.length; i++) {
+            Slot s = displaced[i];
+            if (s == null) continue;
+            float sal = s.salience();
+            if (best < 0 || sal > bestSal) { best = i; bestSal = sal; }
+        }
+        return best;
+    }
+
+    private void rebalance() {
+        int best = bestDisplaced();
+        if (best < 0) return;
+        Slot cand = displaced[best];
+        if (Precedence.canRebalance(kind, strength, elapsed, length, stage() == Stage.FADING, entity.fighting(),
+                cand.kind, Stage.pull(cand.strength, cand.elapsed, cand.length), cand.fading(entity.getUUID()))) {
+            stashActive();
+            displaced[best] = null;
+            loadActive(cand);
+        }
+    }
+
+    private boolean hasDisplacedNegative() {
+        for (Slot s : displaced) if (s != null && s.kind != Kind.JOY) return true;
+        return false;
+    }
+
     private boolean start(Kind next, float power, UUID cause, BlockPos at, EmotionEvent source) {
         if (entity.level().isClientSide || !entity.isAlive() || next == null || power <= 0 || entity.profile().dangerToYukkuri()) return false;
-        Stage now = stage();
-        if (kind != null && now != Stage.FADING && next.ordinal() > kind.ordinal()) return false;
-        if (disciplined() && source != EmotionEvent.DISCIPLINED) {
-            // Its recovery ladder is its way back to joy: no joy cuts in, whatever stage it is at.
-            if (next == Kind.JOY) return false;
-            // The fright or anger its owner's own hand raises (a blow's fright, the owner as its cause) is this aftermath already.
-            if (now != Stage.FADING && (cause == null ? source != null && next == Kind.TERROR : cause.equals(about))) return false;
-        }
-        boolean renewal = next == kind && now != Stage.FADING;
+        if (disciplinedBlocks(next, cause, source)) return false;
         power = Math.min(1, power);
-        if (renewal) power = Math.max(strength, power);
         var p = entity.life().personality();
+        boolean inBackground = kind != null && next != kind && displaced[next.ordinal()] != null;
+        if (inBackground) {
+            Slot bg = displaced[next.ordinal()];
+            int inBeat = source == EmotionEvent.DISCIPLINED ? Math.max(1, bg.beat) : 0;
+            if (!bg.fading(entity.getUUID()) && !Precedence.replacesSameKind(bg.strength, bg.origin, bg.beat, power, source, inBeat)) {
+                return true;
+            }
+        }
+        boolean renewal = next == kind && stage() != Stage.FADING;
+        if (renewal) {
+            int inBeat = source == EmotionEvent.DISCIPLINED ? Math.max(1, beat) : 0;
+            if (!Precedence.replacesSameKind(strength, origin, beat, power, source, inBeat)) {
+                // Lesser same-kind event never resets elapsed or wipes origin/about/griefFocus/firstLineSaid (#3).
+                float rem = Stage.pull(strength, elapsed, length);
+                if (power >= .5f * rem) {
+                    boolean shallow = origin == EmotionEvent.KIN_LOST && shallowGrief();
+                    float span = length(next, power, shallow, p, entity.mind().unease(), hasDependants());
+                    length = Math.clamp(Math.max(length, elapsed + Math.round(span * .25f)), 300, 24000);
+                }
+                return true;
+            }
+        }
+        boolean takesLead = kind == null || next == kind
+                || Precedence.overtakes(kind, strength, elapsed, length, stage() == Stage.FADING, next, power);
         boolean shallow = source == EmotionEvent.KIN_LOST
                 && GriefBand.classify(power, GriefBand.jitter(entity.getUUID(), cause != null || about == null ? cause : about)) != GriefBand.DEEP;
         float span = source == EmotionEvent.DISCIPLINED ? Chastening.length(power, recovery())
                 : length(next, power, shallow, p, entity.mind().unease(), hasDependants());
         if (next != Kind.PARTING) span *= .9f + .2f * entity.getRandom().nextFloat();
         int duration = Math.clamp(Math.round(span), 300, 24000);
-        if (renewal) duration = Math.max(duration, length - elapsed);
+        if (!takesLead) {
+            // Remember the weaker displaced course so it can resume if the stronger feeling ebbs quickly.
+            // Skip half-initialized discipline requests: their beat and rung are filled only after start() returns true.
+            if (source != EmotionEvent.DISCIPLINED) {
+                Slot slot = new Slot(next);
+                slot.strength = power; slot.length = duration; slot.elapsed = 0;
+                slot.about = cause; slot.where = at; slot.origin = source;
+                slot.lineTicks = ONSET_TICKS + 40;
+                displaced[next.ordinal()] = slot;
+            }
+            return false;
+        }
+        boolean sameIdentity = renewal && source == origin && Objects.equals(cause != null ? cause : about, about);
+        if (kind != null && next != kind) stashActive();
+        if (renewal) { power = Math.max(strength, power); duration = Math.max(duration, length - elapsed); }
+        else if (displaced[next.ordinal()] != null) displaced[next.ordinal()] = null;
         kind = next; strength = power; length = duration; elapsed = 0; origin = source;
-        if (source != EmotionEvent.DISCIPLINED) { beat = rung = 0; rungSince = 0; }
+        if (source != EmotionEvent.DISCIPLINED) { beat = rung = 0; rungSince = 0; aftermathKind = null; aftermathWithdrawn = false; aftermathSulk = false; }
         // A renewal that brings no target of its own (a social hurt, kin still dying, a fright with no source) keeps what the course mourns.
         if (cause != null || about == null) { about = cause; where = at; }
-        griefFocus = kind == Kind.GRIEF ? new GriefFocus(false) : null;
-        lineClock.begin(next, renewal);
-        if (!renewal) { beatClock = ONSET_TICKS + BEAT_FIRST; lastBeat = ""; beatStage = null; }
+        if (!sameIdentity) griefFocus = kind == Kind.GRIEF ? new GriefFocus(false) : null;
+        else if (kind == Kind.GRIEF && griefFocus == null) griefFocus = new GriefFocus(false);
+        if (!sameIdentity) lineClock.begin(next, renewal);
+        if (!renewal) { beatClock = ONSET_TICKS + BEAT_FIRST; lastBeat = ""; beatStage = null; lookedForAbout = false; }
         recallClock.schedule(0);
         String feeling = kind.name().toLowerCase(Locale.ROOT);
         int suppressed = renewal ? GameplayLog.admit(entity, "emotion", "renew_" + feeling, ONSET_TICKS) : 0;
@@ -1089,9 +1351,15 @@ public final class EmotionCourse {
      */
     void tick(boolean comforted, float kinWarmth) {
         if (legHugTicks > 0 && --legHugTicks == 0) legHugOwner = null;
-        if (kind == null) return;
-        Stage before = stage();
         int rate = comforted ? kinWarmth > 0 ? KinComfort.rate(kinWarmth) : 3 : entity.life().isSleeping() ? 2 : 1;
+        for (int i = 0; i < displaced.length; i++) {
+            Slot s = displaced[i];
+            if (s == null) continue;
+            s.elapsed += rate;
+            if (s.elapsed >= s.length) displaced[i] = null;
+        }
+        if (kind == null) { promoteDisplaced(); return; }
+        Stage before = stage();
         if (kinWarmth > 0) kinEased += rate - 1;
         elapsed += rate;
         if (elapsed >= length) { finish(); return; }
@@ -1109,6 +1377,8 @@ public final class EmotionCourse {
                 rungSince = entity.level().getGameTime();
             }
         }
+        // When the foreground feeling has ebbed below a still-strong displaced feeling, the displaced one comes back.
+        rebalance();
         if (lineClock.due(kind, now)) {
             if (voice(now)) lineClock.scheduleNext(kind, now, interval(now));
             else lineClock.waitForCalm();
@@ -1261,8 +1531,8 @@ public final class EmotionCourse {
     private boolean voice(Stage stage) {
         // An aftermath of discipline sobs at its peak and sniffles as it eases, on the face of the rung it is on; fading, it is quiet.
         if (disciplined()) {
-            // From the small teary smile up it sobs no more (held by its young, the rung rises while the stage still runs).
-            if (rung >= 2 || stage != Stage.PEAK && stage != Stage.EASING) return true;
+            // Unscolded picky/toilet/tease-miss aftermath stays quiet; from the small teary smile up it sobs no more.
+            if (unscolded() || rung >= 2 || stage != Stage.PEAK && stage != Stage.EASING) return true;
             if (!calm() || entity.woundComfort().embraceClip() != null) return false; // held by its young it does not sob over the embrace
             return entity.showReaction(stageFace(), stage == Stage.PEAK ? "chastened_sob" : "chastened_sniff", FaceRules.Tier.MEDIUM);
         }
@@ -1291,7 +1561,7 @@ public final class EmotionCourse {
         String event = switch (kind) {
             case GRIEF -> origin != EmotionEvent.KIN_LOST || about == null ? "" : peak ? (entity.life().temperature().cold() ? "mourn_sob_cold" : "mourn_sob") : "mourn_miss";
             case TERROR -> terrorWords(peak);
-            case RAGE -> "sulk_huff";
+            case RAGE -> "fume";
             case JOY -> peak ? "glow" : "glow_hum";
             case PARTING -> "parting_gaze";
         };
@@ -1301,6 +1571,11 @@ public final class EmotionCourse {
         // Acute physical pain (wound/weak crawl) or active cover-hiding outranks the terror aftermath line so shaken_after
         // never paints over a pain face (G1) or stomps cover_hide's hushed peek cycle with horrified.
         if (kind == Kind.TERROR && (entity.body().condition().needsPainExpression() || Behaviors.COVER_HIDE.equals(entity.getBehaviorId()))) return false;
+        if (kind == Kind.TERROR && !peak && event.equals("shaken_check") && !lookedForAbout) {
+            lookedForAbout = true;
+            lookForAbout();
+            return false;
+        }
         // No line to say: the course's own face already shows; a face-only hold would calm to a milder face and bounce back (G2/T2).
         if (event.isEmpty()) return true;
         // A line a running hold turned away was not said: it asks again when the body is calm, instead of spending its clock.
@@ -1308,10 +1583,30 @@ public final class EmotionCourse {
                 FaceRules.Tier.MEDIUM, null, kind == Kind.TERROR ? terrorStyle() : null);
     }
 
-    /** "Has it gone?" asks after a threat; fear of one's own mold, burn or wound has none, so only the shaking is spoken. */
+    /**
+     * "Has it gone?" asks after a threat it no longer perceives; fear of one's own mold, burn or wound has none, so only the shaking is
+     * spoken. About a person the body asks when it really looks round for them ({@link io.github.longshou.mcyukkuri.social.PersonGoal}).
+     */
     private String terrorWords(boolean peak) {
         if (peak) return "shaken_after";
-        return about == null ? "" : "shaken_check";
+        return about == null || aboutPerson() || perceivesAbout() || underThreat() ? "" : "shaken_check";
+    }
+    private Entity aboutEntity() { return about == null ? null : ((ServerLevel) entity.level()).getEntity(about); }
+    private boolean aboutPerson() { return PunishmentReaction.isHuman(aboutEntity()) || entity.person().knows(about); }
+    private boolean perceivesAbout() {
+        if (about == null) return false;
+        var rem = entity.status().reactions().threat().remembered();
+        if (rem != null && about.equals(rem.id())) return true;
+        var other = aboutEntity();
+        return other != null && other.isAlive()
+                && (Senses.sees(entity, other) || Senses.hears(entity, Senses.soundPoint(other), null, Cue.OWNER_STEP));
+    }
+    private void lookForAbout() {
+        if (where != null) entity.getLookControl().setLookAt(where.getX() + .5, where.getY() + 1, where.getZ() + .5, 30, 30);
+        else {
+            double ang = Math.toRadians(entity.getYRot() + 140);
+            entity.getLookControl().setLookAt(entity.getX() - Math.sin(ang) * 4, entity.getEyeY(), entity.getZ() + Math.cos(ang) * 4, 30, 30);
+        }
     }
 
     /**
@@ -1354,22 +1649,24 @@ public final class EmotionCourse {
         boolean ownChild = kind == Kind.PARTING && about != null
                 && FamilyData.get((ServerLevel)entity.level()).children(entity.getUUID()).contains(about);
         // The cautious tail after a pardon (beat 0: no scold since) closes with a small relieved word; an aftermath that faded by itself is quiet.
-        String closing = disciplined() ? beat == 0 ? "forgiven_tail" : null : switch (kind) {
+        String closing = disciplined() ? beat == 0 && !unscolded() ? "forgiven_tail" : null : switch (kind) {
             // The closing vow carries a lost one's share forward: only a deep grief over a confirmed death earns it.
             case GRIEF -> aboutDead() && !shallowGrief() ? "mourn_over" : null;
-            case TERROR -> about == null ? null : "shaken_over";
+            case TERROR -> about == null || aboutPerson() || !lookedForAbout || perceivesAbout() || underThreat() ? null : "shaken_over";
             case PARTING -> ownChild && partedFromAbout(16) ? "parting_over" : null;
             default -> null;
         };
-        boolean tail = closing != null || disciplined() || CourseFaces.face(kind, Stage.FADING, 0) != null;
-        // The fright of a wound that has not healed ends in the ache it leaves, not in a relieved smile (T5): the hurt is still real.
-        boolean aching = origin != null && origin.channel == Sweetness.Channel.PAIN && entity.getHealth() < entity.getMaxHealth();
+        boolean resumedNegative = hasDisplacedNegative();
+        boolean tail = !resumedNegative && (closing != null || disciplined() && !unscolded() || CourseFaces.face(kind, Stage.FADING, 0) != null);
+        // The fright of a wound that has not healed ends in the ache it leaves, not in a relieved smile (T5): derive from live body state (#7).
+        boolean aching = !resumedNegative && (kind == Kind.TERROR || origin != null && origin.channel == Sweetness.Channel.PAIN)
+                && (entity.body().condition().needsPainExpression() || entity.getHealth() < entity.getMaxHealth());
         GameplayLog.event(entity, "emotion", "course ended kind={} length={} about={} tail={}", kind.name().toLowerCase(Locale.ROOT), length, about,
-                !tail ? "none" : aching ? "ache" : "settled");
+                resumedNegative ? "resumed" : !tail ? "none" : aching ? "ache" : "settled");
         var ended = kind;
         clear();
         // A course whose last stage paints a face ends on one step only when it has a closing meaning (the closing vow, the ache of a
-        // wound, a closing word): a timer alone earns no relieved smile, the fading face just yields to the resting one.
+        // wound, a closing word): a timer alone earns no relieved smile, and a displaced negative course resuming skips any relief smile.
         if (tail && calm()) {
             if (closing != null && ended == Kind.GRIEF)
                 Performances.play(entity, "bittersweet.grief_closing", Facts.of(closing));
@@ -1379,10 +1676,8 @@ public final class EmotionCourse {
     }
 
     private void clear() {
-        kind = null; strength = 0; length = elapsed = 0; about = null; where = null; origin = null;
-        griefFocus = null;
-        beat = rung = 0; rungSince = 0;
-        aftermathKind = null; aftermathWithdrawn = false; aftermathSulk = false;
+        clearActiveFields();
+        promoteDisplaced();
     }
 
     // ---- save --------------------------------------------------------------------------------------------------------------------
@@ -1430,42 +1725,73 @@ public final class EmotionCourse {
         void load(ToIntFunction<String> getInt) { ticks = getInt.applyAsInt("RecallClock"); }
     }
 
-    void save(CompoundTag mind) {
-        if (kind == null) return;
+    private static CompoundTag saveSlot(Slot s) {
         var tag = new CompoundTag();
-        tag.putString("Kind", kind.name()); tag.putFloat("Strength", strength); tag.putInt("Length", length); tag.putInt("Elapsed", elapsed);
-        lineClock.save(tag::putInt);
-        recallClock.save(tag::putInt);
-        if (griefFocus != null) { tag.putBoolean("ApproachConsidered", griefFocus.peakSeen); tag.putBoolean("Recalled", griefFocus.recalled); }
-        if (about != null) tag.putUUID("About", about);
-        if (where != null) tag.putLong("Where", where.asLong());
-        if (origin != null) tag.putString("Origin", origin.name());
-        if (disciplined()) { tag.putInt("Beat", beat); tag.putInt("Rung", rung); tag.putLong("RungSince", rungSince); }
-        mind.put("Feeling", tag);
+        tag.putString("Kind", s.kind.name()); tag.putFloat("Strength", s.strength); tag.putInt("Length", s.length); tag.putInt("Elapsed", s.elapsed);
+        tag.putInt("LineClock", s.lineTicks);
+        if (s.firstLineSaid) tag.putInt("FirstLineSaid", 1);
+        tag.putInt("RecallClock", s.recallTicks);
+        if (s.kind == Kind.GRIEF) { tag.putBoolean("ApproachConsidered", s.approachConsidered); tag.putBoolean("Recalled", s.recalled); }
+        if (s.about != null) tag.putUUID("About", s.about);
+        if (s.where != null) tag.putLong("Where", s.where.asLong());
+        if (s.origin != null) tag.putString("Origin", s.origin.name());
+        if (s.disciplined()) { tag.putInt("Beat", s.beat); tag.putInt("Rung", s.rung); tag.putLong("RungSince", s.rungSince); }
+        if (s.aftermathKind != null) {
+            tag.putString("Aftermath", s.aftermathKind.name());
+            if (s.aftermathWithdrawn) tag.putBoolean("AftermathWithdrawn", true);
+            if (s.aftermathSulk) tag.putBoolean("AftermathSulk", true);
+        }
+        return tag;
+    }
+
+    private static Slot loadSlot(CompoundTag tag) {
+        Kind k;
+        try { k = Kind.valueOf(tag.getString("Kind")); } catch (IllegalArgumentException ex) { return null; }
+        var s = new Slot(k);
+        s.strength = Math.clamp(tag.getFloat("Strength"), 0f, 1f);
+        s.length = Math.clamp(tag.getInt("Length"), 300, 24000);
+        s.elapsed = Math.clamp(tag.getInt("Elapsed"), 0, s.length);
+        s.about = tag.hasUUID("About") ? tag.getUUID("About") : null;
+        s.where = tag.contains("Where") ? BlockPos.of(tag.getLong("Where")) : null;
+        s.origin = tag.contains("Origin") ? EmotionEvent.valueOf(tag.getString("Origin")) : null;
+        s.beat = tag.getInt("Beat");
+        s.rung = Math.clamp(tag.getInt("Rung"), 0, CourseFaces.LADDER.size() - 2);
+        s.rungSince = tag.getLong("RungSince");
+        if (tag.contains("Aftermath")) {
+            try { s.aftermathKind = PetAftermath.Kind.valueOf(tag.getString("Aftermath")); } catch (IllegalArgumentException ignored) {}
+            s.aftermathWithdrawn = tag.getBoolean("AftermathWithdrawn");
+            s.aftermathSulk = tag.getBoolean("AftermathSulk");
+        }
+        s.approachConsidered = tag.contains("ApproachConsidered") ? tag.getBoolean("ApproachConsidered") : Stage.at(s.elapsed, s.length) != Stage.ONSET;
+        s.recalled = tag.getBoolean("Recalled");
+        s.lineTicks = tag.contains("LineClock") ? tag.getInt("LineClock") : 200;
+        s.firstLineSaid = tag.getInt("FirstLineSaid") != 0;
+        s.recallTicks = tag.getInt("RecallClock");
+        return s;
+    }
+
+    void save(CompoundTag mind) {
+        if (kind != null) mind.put("Feeling", saveSlot(snapshotActive()));
+        ListTag list = new ListTag();
+        for (Slot s : displaced) if (s != null) list.add(saveSlot(s));
+        if (!list.isEmpty()) mind.put("DisplacedFeelings", list);
     }
     void load(CompoundTag mind) {
-        kind = null; strength = 0; length = elapsed = 0; about = null; where = null; origin = null; running = false;
-        publishedStage = null; publishedActivity = null;
-        griefFocus = null;
-        beat = rung = 0; rungSince = 0;
-        aftermathKind = null; aftermathWithdrawn = false; aftermathSulk = false; legHugOwner = null; legHugTicks = 0;
-        if (!mind.contains("Feeling")) return;
-        var tag = mind.getCompound("Feeling");
-        try { kind = Kind.valueOf(tag.getString("Kind")); } catch (IllegalArgumentException ex) { return; }
-        strength = Math.clamp(tag.getFloat("Strength"), 0f, 1f);
-        length = Math.clamp(tag.getInt("Length"), 300, 24000);
-        elapsed = Math.clamp(tag.getInt("Elapsed"), 0, length);
-        about = tag.hasUUID("About") ? tag.getUUID("About") : null;
-        where = tag.contains("Where") ? BlockPos.of(tag.getLong("Where")) : null;
-        origin = tag.contains("Origin") ? EmotionEvent.valueOf(tag.getString("Origin")) : null;
-        beat = tag.getInt("Beat");
-        rung = Math.clamp(tag.getInt("Rung"), 0, CourseFaces.LADDER.size() - 2);
-        rungSince = tag.getLong("RungSince");
-        if (kind == Kind.GRIEF) griefFocus = new GriefFocus(tag.contains("ApproachConsidered")
-                ? tag.getBoolean("ApproachConsidered") : stage() != Stage.ONSET);
-        if (griefFocus != null) griefFocus.recalled = tag.getBoolean("Recalled");
-        lineClock.load(tag::getInt, tag.contains("LineClock"));
-        recallClock.load(tag::getInt);
+        java.util.Arrays.fill(displaced, null);
+        clearActiveFields();
+        running = false;
+        legHugOwner = null; legHugTicks = 0;
+        if (mind.contains("Feeling")) {
+            Slot loaded = loadSlot(mind.getCompound("Feeling"));
+            if (loaded != null) loadActive(loaded);
+        }
+        if (mind.contains("DisplacedFeelings", Tag.TAG_LIST)) {
+            ListTag list = mind.getList("DisplacedFeelings", Tag.TAG_COMPOUND);
+            for (int i = 0; i < list.size(); i++) {
+                Slot s = loadSlot(list.getCompound(i));
+                if (s != null && s.kind != kind) displaced[s.kind.ordinal()] = s;
+            }
+        }
     }
 
     static float ramp(float x, float a, float b) { return Math.clamp((x - a) / (b - a), 0f, 1f); }

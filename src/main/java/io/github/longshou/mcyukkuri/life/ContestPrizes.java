@@ -11,6 +11,7 @@ import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 
 /** What a bed and a loose food portion are to a {@link Contest}: how badly a body wants them and what the verdict does to it. */
@@ -37,12 +38,16 @@ public final class ContestPrizes {
                 return (int) Math.round(Math.clamp(pull + weather + (grade - 1) * 6, 0, 100));
             }
             @Override public String winLine() { return "contest_won_bed"; }
-            /** A bed one of them has already taken is nobody's until the verdict. */
-            @Override public void opened(YukkuriEntity first, YukkuriEntity second) {
-                var address = GlobalPos.of(first.level().dimension(), bed);
-                for (var body : new YukkuriEntity[]{first, second}) if (address.equals(body.life().home())) body.life().releaseHome();
+            /** Transfer ownership only when a verdict is actually reached, so an aborted or too-tight contest keeps the prior claim. */
+            @Override public void settle(YukkuriEntity body, boolean won, UUID rival) {
+                if (won) {
+                    var address = GlobalPos.of(body.level().dimension(), bed);
+                    if (body.level() instanceof ServerLevel server && server.getEntity(rival) instanceof YukkuriEntity other
+                            && address.equals(other.life().home()))
+                        other.life().releaseHome();
+                }
+                body.life().bedVerdict(bed, won, rival);
             }
-            @Override public void settle(YukkuriEntity body, boolean won, UUID rival) { body.life().bedVerdict(bed, won, rival); }
         };
     }
 

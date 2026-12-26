@@ -13,7 +13,7 @@ public final class NestLayout {
     /** {@code grown}: one of the two big ones, which lie on opposite sides with the young between them. */
     public record Place(double x, double z, float width, double reach, boolean grown) {
         Place at(double x, double z) { return new Place(x, z, width, reach, grown); }
-        /** The daylight between the two bodies' boxes. Their headwear may meet: it gives way (pose/BrimTip). */
+        /** The daylight between the two bodies' boxes. Their hats may pass through each other a little. */
         public double gap(Place other) { return Math.max(Math.abs(x-other.x),Math.abs(z-other.z))-(width+other.width)*.5; }
         /** How deep the headwear of the two reaches into each other. */
         double brims(Place other) { return Math.max(0, reach+other.reach-Math.hypot(x-other.x,z-other.z)); }

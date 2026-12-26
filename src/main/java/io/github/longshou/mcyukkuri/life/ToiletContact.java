@@ -7,7 +7,6 @@ import io.github.longshou.mcyukkuri.random.ModRandom;
 import io.github.longshou.mcyukkuri.body.DetachedItems;
 import io.github.longshou.mcyukkuri.body.BodyEffects;
 import io.github.longshou.mcyukkuri.body.WoundPlacement;
-import io.github.longshou.mcyukkuri.family.LiveBirthGeometry;
 import net.minecraft.core.particles.ParticleTypes;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriView;
@@ -26,6 +25,7 @@ import net.minecraft.world.phys.Vec3;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
+import io.github.longshou.mcyukkuri.pose.Belly;
 import io.github.longshou.mcyukkuri.pose.PresentationModels;
 import java.util.List;
 import java.util.Map;
@@ -237,7 +237,7 @@ public final class ToiletContact {
 
     /** The same low front anatomical anchor as the leak artwork, under the current clip and handling pose. */
     public static Vec3 urineOutlet(YukkuriEntity actor) {
-        var from = LiveBirthGeometry.modelOutlet(actor, actor.livePregnancyProgress(), 0);
+        var from = Belly.of(actor.assetId()).outlet(actor.livePregnancyProgress(), 0);
         WoundPlacement.posedRoot(actor).transformPosition(from);
         WoundPlacement.transform(actor).transformPosition(from);
         return actor.position().add(new Vec3(from));

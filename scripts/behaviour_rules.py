@@ -133,10 +133,10 @@ RULES = {
         checks='Excludes sleeping, dead, and inert actors; requires at least one of `fs`, `pf`, `ev[emotion]`, `ev[threat]`, `ev[arbiter] speech queued` within `[t, t+60]`.',
     ),
     'strong_reaction_no_cause': dict(
-        severity='hint', tier='hint',
+        severity='med', tier='hint',
         source='playtest-1226 human intervention; PERFORMANCE_RULES G2',
-        summary='Strong emotion/terror/grief/rage course or high-intensity performance started with no logged precipitating event on the actor or nearby kin in the preceding 200 ticks.',
-        checks='Hint only: passive player presence is not always emitted as a trace `ev` row, so verify whether a player moved near without logging.',
+        summary='Strong emotion/terror/grief/rage course started with no logged precipitating event or perceived person in the preceding 200 ticks.',
+        checks='Hint on legacy logs lacking `pl`/`st.seen`; active `med` rule when `TraceRecorder` emits `pl`/`st.seen`/`st.person`.',
     ),
     'disproportionate_feeling': dict(
         severity='med', tier='rule',
@@ -223,10 +223,22 @@ RULES = {
         checks='Checks `ev[arbiter] speech queued event=puff` (or `pf` `facts.line=puff`) against `ev[action]`/`ch[behavior.animation]`/`st.animation` containing `puff`.',
     ),
     'pregnant_kin_abandoned': dict(
-        severity='med', tier='hint',
+        severity='high', tier='rule',
         source='playtest-1226 FM32 (attacked pregnant mother, family fled without defending)',
-        summary='Placeholder notice: pregnancy is not yet emitted in `[trace]` snapshots; cannot verify automatically until `TraceRecorder` logs it.',
-        checks='Checks only if `pregnant` ever appears in `st` payload (emits no hits on current traces).',
+        summary='A pregnant or labouring yukkuri was struck while a living awake mate/parent/adult child was nearby (<=12m), and the kin fled >10m away or showed no protect/comfort/return reaction.',
+        checks='Uses `st.preg`/`st.lab`, `st.partner`, `st.parents`, `ev[threat] struck`, and kin positions/reactions in `[t, t+200]`.',
+    ),
+    'no_reaction_to_person': dict(
+        severity='med', tier='rule',
+        source='playtest-1226 human presence ignored; PERFORMANCE_RULES G2',
+        summary='An awake, free yukkuri perceived a non-spectator person standing within 4 blocks for >=60 ticks with zero face, performance, emotion, threat, social, interaction, or speech reaction.',
+        checks='Uses `k=pl` person rows and `st.seen` (or future `st.person`); excludes sleeping, dead, held, or eating/labouring actors.',
+    ),
+    'sleeping_through_person': dict(
+        severity='high', tier='rule',
+        source='playtest-1226 FM34 (sleeping on beside a stranger who acts)',
+        summary='A sleeping yukkuri stayed asleep within 4 blocks of a non-spectator person who acted (swing, use, or moved >=1.5m in <=20t) with no wake or interrupt within 40 ticks.',
+        checks='Uses `k=pl` (`swing`/`use`/movement), `ev[sleep]`, and `st.sleeping`.',
     ),
     # Reused checks from smoke_checks.py (no second implementation).
     'fate_fail': dict(
@@ -292,6 +304,26 @@ def presentation_data(base=RUNTIME_PRES):
             for _, face in step.get('faces', ()):
                 pairs.add((clip, face))
         row_pairs[row_id] = pairs
+    clip_own_faces = {}
+    so_path = base / 'state_overrides.json'
+    if so_path.is_file():
+        so = json.loads(so_path.read_text(encoding='utf-8'))
+        for cname, face in (so.get('clip_faces') or {}).items():
+            if isinstance(face, str) and face:
+                clip_own_faces.setdefault(cname, set()).add(face)
+    mc_path = base / 'motion_corrections.json'
+    if mc_path.is_file():
+        mc = json.loads(mc_path.read_text(encoding='utf-8'))
+        for adata in (mc.get('models') or {}).values():
+            if not isinstance(adata, dict):
+                continue
+            for sec in ('clips', 'behavior_clips'):
+                for cname, cdata in (adata.get(sec) or {}).items():
+                    if not isinstance(cdata, dict):
+                        continue
+                    for span in (cdata.get('expression_spans') or ()):
+                        if isinstance(span, list) and len(span) >= 3 and isinstance(span[2], str) and span[2]:
+                            clip_own_faces.setdefault(cname, set()).add(span[2])
     return dict(
         faces=pf.get('faces', {}),
         rungs={k: v[1] for k, v in pf.get('rungs', {}).items()},
@@ -300,9 +332,86 @@ def presentation_data(base=RUNTIME_PRES):
         poles=pf.get('poles', {}),
         causes=pf.get('causes', {}),
         row_pairs=row_pairs,
+        clip_own_faces=clip_own_faces,
         moments=mm.get('moments', {}),
         performances=mm.get('performances', {}),
+        behaviors=mm.get('behaviors', {}),
+        reactions=mm.get('reactions', {}),
     )
+
+
+def _pair_contradiction(clip, face, pres, extra_clips=False):
+    """Return a short reason string if `(clip, face)` contradicts presentation semantics, else None."""
+    if not clip or not face:
+        return None
+    fam = face_family(face, pres)
+    f_info = pres['faces'].get(face) or (pres['faces'].get(face[:-2]) if face.endswith('_b') else None) or {}
+    inten = int(f_info.get('intensity', 0))
+    if clip in OFFENSIVE_CLIPS and fam in ('fear', 'sad'):
+        return f'{fam} face {face} during offensive {clip}'
+    if clip in SONG_CLIPS and fam in ('sad', 'anger', 'fear', 'disgust'):
+        return f'{fam} face {face} while singing ({clip})'
+    if clip in ('sumo_shove', 'sumo_ready') and fam in ('shy', 'fear', 'sad') and face not in ('surprise', 'pursed'):
+        return f'{fam} face {face} during active {clip}'
+    if clip == 'rump_dance' and fam in ('sad', 'anger', 'fear', 'disgust'):
+        return f'{fam} face {face} during joyful {clip}'
+    if clip == 'droop' and fam == 'joy' and inten >= 2:
+        return f'joy face {face} (i={inten}) on droop clip'
+    if clip == 'cower' and fam == 'anger' and face in ('angry', 'angry_stare', 'snarl'):
+        return f'anger face {face} on cower clip'
+    if clip == 'look_around' and fam == 'joy' and inten >= 3:
+        return f'strong joy {face} (i={inten}) on wary look_around'
+    if clip == 'doze_off' and fam == 'fear' and face in ('afraid', 'horrified', 'dread'):
+        return f'fear face {face} while dozing off'
+    if extra_clips:
+        if clip in ('joy_hop', 'joy_jump', 'proud', 'swagger_idle', 'play_bounce') and fam in ('sad', 'fear', 'disgust') and face not in ('teary_smile', 'brave_smile', 'surprise'):
+            return f'{fam} face {face} on upbeat clip {clip}'
+        if clip in ('sleep', 'sunbathe') and fam in ('anger', 'fear') and face not in ('grumpy_wake', 'sleep_teary'):
+            return f'{fam} face {face} on restful clip {clip}'
+        if clip in ('bereaved', 'hide_face', 'cold_stiff', 'water_struggle', 'labor') and fam == 'joy' and inten >= 2:
+            return f'joy face {face} (i={inten}) on distressed clip {clip}'
+        if clip == 'puff' and fam == 'joy' and inten >= 2:
+            return f'joy face {face} on {clip}'
+    return None
+
+
+def check_moments(pres=None):
+    """Static check over `moments.json`: broken face/row references and contradictory (clip, face) pairings."""
+    pres = pres or presentation_data()
+    moments = pres.get('moments', {})
+    faces = pres.get('faces', {})
+    issues = []
+
+    def _row_exists(rid):
+        if not rid:
+            return True
+        return rid in moments or rid.split('~', 1)[0] in moments
+
+    for row_id, row in sorted(moments.items()):
+        for step_idx, step in enumerate(row.get('steps', ())):
+            clip = step.get('clip') or ''
+            for _, face in step.get('faces', ()):
+                if face and face not in faces and not (face.endswith('_b') and face[:-2] in faces):
+                    issues.append(dict(row=row_id, step=step_idx, clip=clip, face=face,
+                                       reason=f'unknown face {face!r} (not in presentation_fit.json)'))
+                    continue
+                why = _pair_contradiction(clip, face, pres, extra_clips=True)
+                if why:
+                    issues.append(dict(row=row_id, step=step_idx, clip=clip, face=face, reason=why))
+    for table_name in ('behaviors', 'reactions'):
+        for key, ref in sorted(pres.get(table_name, {}).items()):
+            if isinstance(ref, str) and not _row_exists(ref):
+                issues.append(dict(row=f'{table_name}.{key}', step=-1, clip='', face='',
+                                   reason=f'missing moment row {ref!r}'))
+    for perf_id, pdef in sorted(pres.get('performances', {}).items()):
+        if not isinstance(pdef, dict):
+            continue
+        for branch in pdef.get('rows', ()):
+            ref = branch.get('row') if isinstance(branch, dict) else None
+            if ref and not _row_exists(ref):
+                issues.append(dict(row=f'performances.{perf_id}', step=-1, clip='', face='',
+                                   reason=f'missing moment row {ref!r}'))
+    return issues
 
 
 def face_family(face, pres):
@@ -352,12 +461,12 @@ def nearest_call(frames):
     return best.removeprefix(demo_digest.JAVA)
 
 
-def make_hit(rule, tick, actor, evidence, call_site='', win='', actor_label='', severity=None, extra=None):
+def make_hit(rule, tick, actor, evidence, call_site='', win='', actor_label='', severity=None, extra=None, tier=None):
     meta = RULES[rule]
     hit = dict(
         rule=rule,
         severity=severity or meta['severity'],
-        tier=meta['tier'],
+        tier=tier or meta['tier'],
         win=win or '',
         tick=int(tick) if tick is not None else -1,
         actor=actor or '',
@@ -540,7 +649,12 @@ def _build_family_graph(records, samples):
                     partners[fa].add(mo)
     for r in samples:
         u = r['u']
-        ps = r['state'].get('parents')
+        st = r['state']
+        partner = st.get('partner')
+        if isinstance(partner, str) and partner:
+            partners[u].add(partner)
+            partners[partner].add(u)
+        ps = st.get('parents')
         if isinstance(ps, dict):
             for par in ps.values():
                 if par:
@@ -552,6 +666,74 @@ def _build_family_graph(records, samples):
                     parents[u].add(par)
                     children[par].add(u)
     return partners, parents, children, born_at
+
+
+def _kept_off_person(st_obj, min_alert=0.4):
+    """Return `st.person` dict when the body actively perceives and shuns a person with high alert."""
+    person = st_obj.get('person') if isinstance(st_obj, dict) else None
+    if not isinstance(person, dict) or not person.get('perceived') or not person.get('id'):
+        return None
+    if str(person.get('att') or '').upper() != 'KEEP_OFF':
+        return None
+    alert = person.get('alert')
+    if alert is not None and float(alert) < min_alert:
+        return None
+    return person
+
+
+def _extract_people(records, samples):
+    """Index `k=pl` person snapshots and detect whether this trace includes person/seen awareness."""
+    pl_by_u = defaultdict(list)
+    has_seen_field = False
+    has_person_field = False
+    for r in records:
+        if r['k'] == 'pl' and r.get('u') and r.get('p') is not None:
+            pl_by_u[r['u']].append((r['t'], r))
+    for u in pl_by_u:
+        pl_by_u[u].sort(key=lambda x: x[0])
+    pl_ticks = {u: [item[0] for item in items] for u, items in pl_by_u.items()}
+    for r in samples:
+        st = r['state']
+        if 'seen' in st:
+            has_seen_field = True
+        if 'person' in st:
+            has_person_field = True
+    return pl_by_u, pl_ticks, (bool(pl_by_u) or has_seen_field or has_person_field), has_seen_field, has_person_field
+
+
+def _seen_at(st, target=None):
+    """Set of person UUIDs perceived in this state snapshot (supports `st.seen` and future `st.person`)."""
+    out = set()
+    if not st:
+        return out
+    seen = st.get('seen')
+    if isinstance(seen, list):
+        out.update(x for x in seen if isinstance(x, str))
+    person = st.get('person')
+    if isinstance(person, dict) and person.get('perceived') and person.get('id'):
+        out.add(person['id'])
+    return out if target is None else ({target} if target in out else set())
+
+
+def _person_near(pl_by_u, pl_ticks, actor_pos, t, max_dist=12.0, max_age=80, exclude_spectators=True):
+    """Return `(person_uid, dist, pl_row)` for the closest tracked person near `actor_pos` around tick `t`."""
+    if actor_pos is None or not pl_by_u:
+        return None
+    best = None
+    for pu, rows in pl_by_u.items():
+        ts = pl_ticks[pu]
+        i = bisect_right(ts, t) - 1
+        if i < 0:
+            continue
+        pt, row = rows[i]
+        if t - pt > max_age:
+            continue
+        if exclude_spectators and row.get('spec'):
+            continue
+        d = _dist(actor_pos, row.get('p'))
+        if d <= max_dist and (best is None or d < best[1]):
+            best = (pu, d, row)
+    return best
 
 
 def _extract_speech(records, raw=''):
@@ -676,6 +858,11 @@ def _clip_allowed_by_row(row_id, clip, face, pres):
     return (clip, face) in pairs or (clip, face[:-2] if face.endswith('_b') else face) in pairs
 
 
+def _clip_owns_face(clip, face, pres):
+    owned = pres.get('clip_own_faces', {}).get(clip) or ()
+    return face in owned or (face.endswith('_b') and face[:-2] in owned)
+
+
 def _check_window(records, samples, raw, win, pres, dense=False, smoke_findings=()):
     hits = []
     labels = _actor_labels(records)
@@ -692,6 +879,7 @@ def _check_window(records, samples, raw, win, pres, dense=False, smoke_findings=
     strikes = _extract_strikes(records)
     sleep_evs = _extract_sleep(records)
     pos, pos_ticks = _index_actor_positions(samples)
+    pl_by_u, pl_ticks, has_person_trace, has_seen_field, has_person_field = _extract_people(records, samples)
     profiles = {r['u']: r for r in records if r['k'] == 'pr' and r.get('u')}
     s_by_u = smoke_checks.actor_samples(samples)
 
@@ -759,12 +947,12 @@ def _check_window(records, samples, raw, win, pres, dense=False, smoke_findings=
     # Dedup helper inside this window.
     seen_hits = set()
 
-    def add(rule, tick, u, ev_pair, call='', sev=None, extra=None, dedup_bucket=None):
+    def add(rule, tick, u, ev_pair, call='', sev=None, extra=None, dedup_bucket=None, tier=None):
         bucket = (rule, u, dedup_bucket if dedup_bucket is not None else (tick // 200 if tick is not None else 0))
         if bucket in seen_hits:
             return
         seen_hits.add(bucket)
-        hits.append(make_hit(rule, tick, u, ev_pair, call, win, labels.get(u, ''), sev, extra))
+        hits.append(make_hit(rule, tick, u, ev_pair, call, win, labels.get(u, ''), sev, extra, tier=tier))
 
     # --- 1. face_clip_mismatch ---
     for r in all_evs:
@@ -775,7 +963,7 @@ def _check_window(records, samples, raw, win, pres, dense=False, smoke_findings=
                 face, clip, fit, fam, inten = m[1], m[2], m[3], m[4], int(m[5])
                 u, t = r['u'], r['t']
                 pf = _active_pf_row(pfs, u, t, window=100)
-                if pf and _clip_allowed_by_row(pf.get('row'), clip, face, pres):
+                if _clip_owns_face(clip, face, pres) or (pf and _clip_allowed_by_row(pf.get('row'), clip, face, pres)):
                     continue
                 # Filter out intentional/benign combinations so precision stays high:
                 # - mild neutral/task/body faces on confront/look/droop/affection are handled by transitions
@@ -821,7 +1009,7 @@ def _check_window(records, samples, raw, win, pres, dense=False, smoke_findings=
                 fam = face_family(face, pres)
                 if fam in ('fear', 'sad') and face not in ('surprise', 'impact_teary'):
                     pf = _active_pf_row(pfs, u, ft, window=100)
-                    if pf and _clip_allowed_by_row(pf.get('row'), cid, face, pres):
+                    if _clip_owns_face(cid, face, pres) or (pf and _clip_allowed_by_row(pf.get('row'), cid, face, pres)):
                         continue
                     add('face_clip_mismatch', t, u,
                         [f'offensive {cid} (owner={owner}) at t={t} with {fam} face={face} (from {fsrc}:{fid})',
@@ -870,8 +1058,13 @@ def _check_window(records, samples, raw, win, pres, dense=False, smoke_findings=
                 course = _course_at(courses, u, st)
                 about = course['about'] if course else None
                 recent = [p for p in player_seen.get(u, ()) if -200 <= p[0] - st <= 40
+                          and 'event=shaken_check' not in p[2]
                           and (about is None or p[1] is None or p[1] == about)]
-                # Also check recent strike on same actor by same attacker.
+                # Also check `st.seen` / future `st.person` and recent strike by same attacker.
+                st_now = _state_at(pos, pos_ticks, u, st)
+                seen_now = _seen_at(st_now[2]) if st_now and st - st_now[0] <= 40 else set()
+                seen_match = bool(seen_now and (about is None or about in seen_now))
+                near_pl = _person_near(pl_by_u, pl_ticks, st_now[1] if st_now else None, st, max_dist=10.0) if (st_now and not has_seen_field) else None
                 recent_strike = [s for s in strikes.get(u, ()) if 0 <= st - s[0] <= 200
                                  and (about is None or s[1] == about)]
                 if recent:
@@ -880,6 +1073,19 @@ def _check_window(records, samples, raw, win, pres, dense=False, smoke_findings=
                         [f'speaks shaken_check ("has it gone?") at t={st} (about={_short_uid(about)})',
                          f'perceived threat/human at t={pt}: {pmsg}'],
                         call or pcall, dedup_bucket=('gone', st // 200))
+                elif seen_match:
+                    who = about if (about and about in seen_now) else sorted(seen_now)[0]
+                    pobj = st_now[2].get('person') if st_now else None
+                    att_note = f' (person.att={pobj.get("att")})' if isinstance(pobj, dict) and pobj.get('id') == who and pobj.get('perceived') else ''
+                    add('false_speech_claim', st, u,
+                        [f'speaks shaken_check ("has it gone?") at t={st} (about={_short_uid(about)})',
+                         f'still perceives person {_short_uid(who)}{att_note} in st.seen/st.person at t={st_now[0]}'],
+                        call, dedup_bucket=('gone', st // 200))
+                elif near_pl and (about is None or near_pl[0] == about):
+                    add('false_speech_claim', st, u,
+                        [f'speaks shaken_check ("has it gone?") at t={st} (about={_short_uid(about)})',
+                         f'person {_short_uid(near_pl[0])} still only {near_pl[1]:.1f}m away at t={near_pl[2]["t"]}'],
+                        call, dedup_bucket=('gone', st // 200))
                 elif recent_strike:
                     rt, ratt, _, _, rmsg, rcall = recent_strike[-1]
                     add('false_speech_claim', st, u,
@@ -963,6 +1169,8 @@ def _check_window(records, samples, raw, win, pres, dense=False, smoke_findings=
                 course = _course_at(courses, u, t)
                 recent_strike = next((s for s in reversed(strikes.get(u, ())) if 0 <= t - s[0] <= 600), None)
                 recent_woken = last_stop if last_stop and last_stop[1] == 'woken_danger' and 0 <= t - last_stop[0] <= 600 else None
+                st_now = _state_at(pos, pos_ticks, u, t)
+                kept_off = _kept_off_person(st_now[2], min_alert=0.5) if st_now else None
                 if course and course['kind'] in ('terror', 'grief', 'rage') and course['stage'] in ('onset', 'peak', 'easing'):
                     # Exhaustion sleep (energy < 30) deep into a long grief course (>60s) is natural, not a danger bounce.
                     exhaustion_grief = (course['kind'] == 'grief' and course['stage'] == 'easing'
@@ -979,6 +1187,11 @@ def _check_window(records, samples, raw, win, pres, dense=False, smoke_findings=
                         [f'falls asleep at t={t} shortly after danger ({why})',
                          f'sleep begin energy={en} msg={msg[:80]}'],
                         call, dedup_bucket=('resleep_danger', t // 400))
+                elif kept_off:
+                    add('sleep_danger_anomaly', t, u,
+                        [f'falls asleep at t={t} while perceiving shunned person {_short_uid(kept_off["id"])} (att=KEEP_OFF alert={kept_off.get("alert")})',
+                         f'sleep begin energy={en} msg={msg[:80]}'],
+                        call, dedup_bucket=('resleep_person', kept_off['id'], t // 400))
                 elif last_stop and last_stop[1] == 'stopped' and 0 <= t - last_stop[0] <= 80 and en is not None and en >= 95:
                     add('sleep_danger_anomaly', t, u,
                         [f'sleep bounce: woke at t={last_stop[0]} (energy={last_stop[3]}) and re-slept {t - last_stop[0]}t later (energy={en})',
@@ -1040,6 +1253,7 @@ def _check_window(records, samples, raw, win, pres, dense=False, smoke_findings=
                 recent_birth = any(0 <= t - bt <= 600 for child, bt in born_at.items() if u in parents.get(child, ()))
                 st_now = _state_at(pos, pos_ticks, u, t)
                 hp = st_now[2].get('hp') if st_now else None
+                kept_off = _kept_off_person(st_now[2], min_alert=0.4) if st_now else None
                 if course and course['kind'] in ('terror', 'grief', 'parting', 'rage') and course['stage'] in ('onset', 'peak', 'easing'):
                     add('bad_context_bout_or_leisure', t, u,
                         [f'entered SUMO bout at t={t} while {course["kind"]}.{course["stage"]} course active',
@@ -1053,6 +1267,11 @@ def _check_window(records, samples, raw, win, pres, dense=False, smoke_findings=
                         [f'entered SUMO bout at t={t} while {why}',
                          f'msg: {msg[:90]}'],
                         nearest_call(r.get('at')), dedup_bucket=('bad_sumo', t // 300))
+                elif kept_off:
+                    add('bad_context_bout_or_leisure', t, u,
+                        [f'entered SUMO bout at t={t} while perceiving shunned person {_short_uid(kept_off["id"])} (att=KEEP_OFF alert={kept_off.get("alert")})',
+                         f'msg: {msg[:90]}'],
+                        nearest_call(r.get('at')), dedup_bucket=('person_sumo', kept_off['id'], t // 300))
         elif is_leisure:
             lkind = _parse_kv(msg, 'kind') or ''
             if lkind in NON_PRECIP_LEISURE:
@@ -1060,6 +1279,7 @@ def _check_window(records, samples, raw, win, pres, dense=False, smoke_findings=
                 recent_hit = next((s for s in reversed(strikes.get(u, ())) if 0 <= t - s[0] <= 200), None)
                 st_now = _state_at(pos, pos_ticks, u, t)
                 hp = st_now[2].get('hp') if st_now else None
+                kept_off = _kept_off_person(st_now[2], min_alert=0.4) if st_now else None
                 if (course and course['kind'] in ('terror', 'grief', 'parting') and course['stage'] in ('onset', 'peak')) or (hp is not None and hp <= 2.0):
                     why = f'{course["kind"]}.{course["stage"]} course' if course else f'dying hp={hp}'
                     add('bad_context_bout_or_leisure', t, u,
@@ -1071,6 +1291,11 @@ def _check_window(records, samples, raw, win, pres, dense=False, smoke_findings=
                         [f'started leisure kind={lkind} at t={t} only {t - recent_hit[0]}t after being struck',
                          f'strike at t={recent_hit[0]} loss={recent_hit[2]}'],
                         nearest_call(r.get('at')), dedup_bucket=('hurt_leisure', lkind, t // 300))
+                elif kept_off:
+                    add('bad_context_bout_or_leisure', t, u,
+                        [f'started leisure kind={lkind} at t={t} while perceiving shunned person {_short_uid(kept_off["id"])} (att=KEEP_OFF alert={kept_off.get("alert")})',
+                         f'msg: {msg[:90]}'],
+                        nearest_call(r.get('at')), dedup_bucket=('person_leisure', lkind, kept_off['id'], t // 300))
 
     # --- 6. unreacted_strong_event & strong_reaction_no_cause (hint) ---
     def _has_reaction(u, t0, t1):
@@ -1123,7 +1348,7 @@ def _check_window(records, samples, raw, win, pres, dense=False, smoke_findings=
                          f'no reaction (fs/pf/emotion/threat/speech) in 60t'],
                         call, sev='med', dedup_bucket=('unreacted_kin', victim, t // 200))
 
-    # strong_reaction_no_cause (hint)
+    # strong_reaction_no_cause (rule when person/seen trace is present, else hint on legacy logs)
     for u, crows in courses.items():
         for t, verb, kind, stage, strength, length, about, call in crows:
             if verb != 'begun' or kind not in ('terror', 'grief', 'rage') or strength < 0.4:
@@ -1145,11 +1370,152 @@ def _check_window(records, samples, raw, win, pres, dense=False, smoke_findings=
                         break
                 if found_cause:
                     break
+            if not found_cause and has_person_trace:
+                # Check whether the actor perceived any person (or stood near one when `seen` is absent) in [t-200, t+5].
+                for st_t, st_p, st_obj in pos.get(u, ()):
+                    if t - 200 <= st_t <= t + 5:
+                        if _seen_at(st_obj):
+                            found_cause = True
+                            break
+                        if not has_seen_field and _person_near(pl_by_u, pl_ticks, st_p, st_t, max_dist=16.0):
+                            found_cause = True
+                            break
             if not found_cause:
                 add('strong_reaction_no_cause', t, u,
                     [f'course begun kind={kind} strength={strength} at t={t} (about=null)',
-                     f'no logged cause event on actor or kin in [t-200, t+5]'],
-                    call, dedup_bucket=('no_cause', kind, t // 400))
+                     f'no logged cause event or perceived person on actor/kin in [t-200, t+5]'],
+                    call, sev='med' if has_person_trace else 'hint',
+                    tier='rule' if has_person_trace else 'hint',
+                    dedup_bucket=('no_cause', kind, t // 400))
+
+    # --- 6b. pregnant_kin_abandoned ---
+    for victim, srows in strikes.items():
+        if not srows:
+            continue
+        kin = set(partners.get(victim, ())) | set(parents.get(victim, ())) | {
+            ch for ch in children.get(victim, ())
+            if (cs := _state_at(pos, pos_ticks, ch, srows[0][0])) and cs[2].get('stage') == 'adult'
+        }
+        if not kin:
+            continue
+        for t, att, loss, stance, msg, call in srows:
+            if loss <= 0 or stance == 'wound' or _is_dead_at(deaths, victim, t + 5):
+                continue
+            vst = _state_at(pos, pos_ticks, victim, t)
+            if not vst or not (vst[2].get('preg') or vst[2].get('lab')):
+                continue
+            state_name = 'labour' if vst[2].get('lab') else 'pregnant'
+            for member in kin:
+                if member == att or _is_dead_at(deaths, member, t + 5):
+                    continue
+                if _sleeping_at(sleep_evs, s_by_u, member, t) is True:
+                    continue
+                mp0 = _state_at(pos, pos_ticks, member, t)
+                if not mp0 or _dist(mp0[1], vst[1]) > 12.0:
+                    continue
+                mp1 = _state_at(pos, pos_ticks, member, min(t + 200, win_end))
+                vp1 = _state_at(pos, pos_ticks, victim, min(t + 200, win_end))
+                fled_far = bool(mp1 and vp1 and _dist(mp1[1], vp1[1]) > 10.0)
+                defended = any(
+                    t - 10 <= er['t'] <= t + 200
+                    and re.search(r'protect|sacrifice|defend|stand|comfort|kin_comfort|kin_stand|attack', er.get('msg', ''))
+                    for er in evs_by_u.get(member, ())
+                )
+                if fled_far and not defended:
+                    add('pregnant_kin_abandoned', t, member,
+                        [f'{state_name} kin {_short_uid(victim)} struck at t={t} (loss={loss})',
+                         f'{_short_uid(member)} ended {_dist(mp1[1], vp1[1]):.1f}m away with no protect/defend/comfort in 200t'],
+                        call, dedup_bucket=('preg_abandoned', victim, t // 300))
+
+    # Track assigned pet owners from both `st.owner` and `ev` rows (`owner=<uuid>`) so pets calmly beside their own owner
+    # are not falsely flagged as ignoring a stranger (PersonAwareness.java:25,101 excludes a pet's owner).
+    owners_of = defaultdict(set)
+    for u, rows in pos.items():
+        for _, _, st_obj in rows:
+            ow = st_obj.get('owner')
+            if ow:
+                owners_of[u].add(ow)
+    for r in all_evs:
+        if r.get('u') and r.get('cat') in ('lesson', 'command', 'pet', 'owner'):
+            ow = _parse_kv(r.get('msg', ''), 'owner')
+            if ow and ow != 'none' and ow != 'null':
+                owners_of[r['u']].add(ow)
+
+    # --- 6c. no_reaction_to_person & sleeping_through_person (requires k=pl trace) ---
+    if pl_by_u:
+        # Pre-compute rushing persons (moved >= 1.5m within <= 20t).
+        person_active = defaultdict(list)
+        for pu, prows in pl_by_u.items():
+            for i, (pt, prow) in enumerate(prows):
+                if prow.get('spec'):
+                    continue
+                if prow.get('swing') or prow.get('use'):
+                    person_active[pu].append((pt, 'swing' if prow.get('swing') else 'use', prow.get('p')))
+                    continue
+                if i > 0:
+                    prev_t, prev_row = prows[i - 1]
+                    if 0 < pt - prev_t <= 20 and _dist(prev_row.get('p'), prow.get('p')) >= 1.5:
+                        person_active[pu].append((pt, 'rush', prow.get('p')))
+        for u, urows in pos.items():
+            if not urows or (u in s_by_u and smoke_checks.is_prop(s_by_u[u][0]['state'])):
+                continue
+            # Sleeping through an acting stranger within 4m.
+            for pu, acts in person_active.items():
+                for pt, act_kind, pp in acts:
+                    if act_kind == 'rush' and pu in owners_of.get(u, ()):
+                        continue
+                    ust = _state_at(pos, pos_ticks, u, pt)
+                    if not ust or _is_dead_at(deaths, u, pt) or _dist(ust[1], pp) > 4.0:
+                        continue
+                    sleeping = ust[2].get('sleeping') is True or _sleeping_at(sleep_evs, s_by_u, u, pt) is True
+                    if not sleeping:
+                        continue
+                    woke = any(
+                        pt <= et <= pt + 40 and v in ('woken_danger', 'woken', 'interrupted', 'stopped')
+                        for et, v, *_ in sleep_evs.get(u, ())
+                    ) or any(
+                        pt <= st_t <= pt + 40 and st_obj.get('sleeping') is False
+                        for st_t, _, st_obj in urows if st_t <= pt + 40
+                    )
+                    if not woke:
+                        add('sleeping_through_person', pt, u,
+                            [f'slept on while person {_short_uid(pu)} acted ({act_kind}) {_dist(ust[1], pp):.1f}m away at t={pt}',
+                             f'no wake/interrupt within 40t'],
+                            '', dedup_bucket=('sleep_person', pu, pt // 200))
+            # Awake, free body perceiving a person <=4m for >=60t with zero reaction.
+            if has_seen_field or has_person_field:
+                close_since = {}
+                for st_t, st_p, st_obj in urows:
+                    if _is_dead_at(deaths, u, st_t) or st_obj.get('sleeping') is True or _sleeping_at(sleep_evs, s_by_u, u, st_t) is True:
+                        close_since.clear()
+                        continue
+                    if (st_obj.get('att') or {}).get('kind', 'free') != 'free' or st_obj.get('lab'):
+                        close_since.clear()
+                        continue
+                    seen_now = _seen_at(st_obj)
+                    active_close = set()
+                    for pu in seen_now:
+                        if pu == st_obj.get('owner') or pu in owners_of.get(u, ()):
+                            continue
+                        prow = _person_near({pu: pl_by_u[pu]} if pu in pl_by_u else {}, pl_ticks, st_p, st_t, max_dist=4.0)
+                        if prow is None:
+                            continue
+                        active_close.add(pu)
+                        start_t = close_since.setdefault(pu, st_t)
+                        if st_t - start_t >= 60:
+                            ts = ev_ticks_u.get(u, ())
+                            reacted = _has_reaction(u, start_t, st_t) or any(
+                                r.get('cat') in ('person', 'social', 'interaction')
+                                for r in evs_by_u.get(u, ())[bisect_left(ts, start_t):bisect_right(ts, st_t)]
+                            )
+                            if not reacted:
+                                add('no_reaction_to_person', st_t, u,
+                                    [f'perceived person {_short_uid(pu)} within {prow[1]:.1f}m for {st_t - start_t}t since t={start_t}',
+                                     f'no face, pf, person, emotion, threat, social or speech reaction'],
+                                    '', dedup_bucket=('no_react_person', pu, start_t // 400))
+                    for pu in list(close_since):
+                        if pu not in active_close:
+                            del close_since[pu]
 
     # --- 7. disproportionate_feeling ---
     # 7a. Cry/teary on minor events (yield, rule_change, rule_breed_allowed, greeting, wait, play).
@@ -1322,7 +1688,7 @@ def _check_window(records, samples, raw, win, pres, dense=False, smoke_findings=
                 act = (s.get('act') or {}).get('id') or ''
                 att = (s.get('att') or {}).get('kind') or 'free'
                 v = s.get('v') or (0, 0, 0)
-                flying = anim.startswith('predator_') or act in ('hop', 'launch', 'flight') or att != 'free' or bool(s.get('veh'))
+                flying = anim.startswith('predator_') or act in ('hop', 'launch', 'flight', 'pinned') or att != 'free' or bool(s.get('veh'))
                 airborne = (not flying and s.get('g') is False and s.get('w') is False
                             and s.get('wr') is False and abs(v[1]) < 0.05)
                 if airborne:
@@ -1618,11 +1984,32 @@ def _check_window(records, samples, raw, win, pres, dense=False, smoke_findings=
         if f.get('check') == 'FATE' and f.get('verdict') != 'fail':
             continue
         sev = 'high' if f['verdict'] == 'fail' else 'med'
-        extra = {k: v for k, v in f.items() if k in ('duration', 'cycles', 'repeats', 'flips', 'residual', 'items')}
+        extra = {k: v for k, v in f.items() if k in ('duration', 'cycles', 'repeats', 'flips', 'residual', 'items', 'count')}
+        sev = 'high' if f['verdict'] == 'fail' else 'med'
+        tier = 'rule'
+        # Precision tuning from 26-scene Colab audit (wp-night-watch-1226):
+        # - face_clip_churn: single/double 1-2t dips (45/54 hits) are mostly invisible transition frames; keep count>=3 active.
+        if rule == 'face_clip_churn' and f['verdict'] != 'fail' and int(f.get('count') or 0) < 3:
+            sev, tier = 'low', 'hint'
+        # - stutter_rub: keep fail, cycles>=4, and non-watch_home stalls active; down-rank borderline cycles<=3 and stationary watch_home.
+        elif rule == 'stutter_rub' and f['verdict'] != 'fail':
+            st_at = _state_at(pos, pos_ticks, f.get('actor'), f.get('t') or win_start)
+            drv = ((st_at[2].get('drive') or {}).get('current') or '') if st_at else ''
+            if detail == 'dense stutter cycles' and int(f.get('cycles') or 0) <= 3:
+                sev, tier = 'low', 'hint'
+            elif detail == 'no observed progress' and drv.startswith('family:watch_home'):
+                sev, tier = 'low', 'hint'
+        # - stuck_loop: keep fail (>=20 repeats) and visible action loops active; down-rank low-repeat internal face/await replacements.
+        elif rule == 'stuck_loop' and f['verdict'] != 'fail' and int(f.get('repeats') or 0) < 10:
+            ts = ev_ticks_u.get(f.get('actor'), ())
+            t0 = (f.get('t') or win_start)
+            near_evs = evs_by_u.get(f.get('actor'), ())[bisect_left(ts, t0):bisect_right(ts, t0)]
+            if any(re.search(r'end id=(?:face|await)\b.*INTERRUPTED', r.get('msg', '')) for r in near_evs):
+                sev, tier = 'low', 'hint'
         add(rule, f.get('t') if f.get('t') is not None else win_start, f.get('actor'),
             [f'smoke_checks {f["check"]} ({f["verdict"]}): {detail}',
              f'extras={extra}' if extra else f'window={win}'],
-            '', sev=sev, extra=extra, dedup_bucket=(detail[:40], (f.get('t') or 0) // 200))
+            '', sev=sev, tier=tier, extra=extra, dedup_bucket=(detail[:40], (f.get('t') or 0) // 200))
 
     hits.sort(key=lambda h: (-SEV_RANK.get(h['severity'], 0), h['tick'], h['rule'], h['actor']))
     return hits
@@ -1724,7 +2111,18 @@ def main(argv=None):
     ap.add_argument('--dense', action='store_true', help='Force dense-mode checks (floating_body, supine_drift).')
     ap.add_argument('--explain', metavar='RULE', help='Explain one rule and exit.')
     ap.add_argument('--list-rules', action='store_true', help='List all rules and exit.')
+    ap.add_argument('--check-moments', action='store_true', help='Statically validate moments.json rows and cross-references.')
     args = ap.parse_args(argv)
+
+    if args.check_moments:
+        issues = check_moments()
+        if args.json:
+            print(json.dumps(dict(schema=1, count=len(issues), issues=issues), ensure_ascii=False, indent=2))
+        else:
+            print(f'moments.json static check: {len(issues)} issue(s)')
+            for it in issues:
+                print(f'  {it["row"]} step={it["step"]} ({it["clip"]}, {it["face"]}): {it["reason"]}')
+        return 0
 
     if args.list_rules:
         for name, meta in sorted(RULES.items()):

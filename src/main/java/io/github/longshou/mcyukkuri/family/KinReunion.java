@@ -28,6 +28,44 @@ public final class KinReunion {
         return .4 * (100 - friendliness) + .35 * boldness + .25 * (100 - selfControl) - .3 * Math.max(0, youngUnease - 50) > 48;
     }
 
+    /** Relief strength from which a reunion breaks into tears rather than a plain glad look. */
+    public static final float TEARY_REUNION = .45f;
+    /** Loaded-tick grace before a young that lost sight of its parent cries lost (2–5 s, shifted by character). */
+    public static int childLostGrace(int attachment, int boldness, int selfControl) {
+        double calm = .4 * (1 - Math.clamp(attachment, 0, 100) / 100.0)
+                + .35 * Math.clamp(boldness, 0, 100) / 100.0
+                + .25 * Math.clamp(selfControl, 0, 100) / 100.0;
+        return 40 + (int) Math.round(60 * Math.clamp(calm, 0, 1));
+    }
+    /** Continuous reunion relief (0..1) growing with time apart, farthest gap, danger and attachment. */
+    public static float reunionRelief(long apartTicks, double distanceBlocks, boolean danger, int attachment) {
+        double time = Math.clamp((apartTicks - 160.0) / 1200.0, 0, 1);
+        double dist = Math.clamp((distanceBlocks - 4.0) / 20.0, 0, 1);
+        double hazard = danger ? .35 * Math.clamp(apartTicks / 240.0, 0, 1) : 0;
+        double pull = Math.clamp(.65 * time + .25 * dist + hazard, 0, 1);
+        double bond = .55 + .70 * Math.clamp(attachment, 0, 100) / 100.0;
+        return (float) Math.clamp(pull * bond, 0, 1);
+    }
+    /** How a separated child is taking it: still playing within grace, pausing to notice and look around, crying, or bravely heading home. */
+    public enum ChildLostStage { PLAY, NOTICE, CRY, BRAVE_HOME }
+
+    /** Continuous lost-child stage progression from grace and temperament; babies never set out bravely alone. */
+    public static ChildLostStage childLostStage(int lostTicks, int grace, int attachment, int boldness, int selfControl, boolean baby) {
+        int noticeAt = Math.max(20, grace / 2);
+        if (lostTicks < noticeAt) return ChildLostStage.PLAY;
+        if (lostTicks < grace) return ChildLostStage.NOTICE;
+        if (baby) return ChildLostStage.CRY;
+        double brave = .55 * Math.clamp(boldness, 0, 100)
+                + .30 * Math.clamp(selfControl, 0, 100)
+                - .25 * Math.clamp(attachment, 0, 100);
+        return brave >= 28 ? ChildLostStage.BRAVE_HOME : ChildLostStage.CRY;
+    }
+
+    /** Whether a reunion relief is strong enough for tears ("missed" band); otherwise a plain glad look. */
+    public static boolean tearyReunion(float relief) {
+        return relief >= TEARY_REUNION;
+    }
+
     /** A body greets a returning kin with joy.kin_return unless grieving, or a dependent child that was lost on the previous tick of its own state (its lost->found tick plays joy.family_reunion instead). */
     public static boolean greetsReturn(boolean grieving, boolean adult, boolean subadult, boolean selfLostLastTick) {
         return !grieving && (adult || subadult || !selfLostLastTick);

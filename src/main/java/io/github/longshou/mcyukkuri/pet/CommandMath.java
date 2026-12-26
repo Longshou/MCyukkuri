@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.pet;
 
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Hearing;
+import io.github.longshou.mcyukkuri.life.SleepWakeMath;
 import io.github.longshou.mcyukkuri.perception.Sight;
 import io.github.longshou.mcyukkuri.social.OwnerFear;
 
@@ -73,20 +74,8 @@ public final class CommandMath {
     }
 
     public static WakeGroggy wakeGroggy(float energyBefore, int sleptTicks, int sleepLength, int boldness, int intelligence, boolean young) {
-        double fatigue = 1.0 - Math.clamp(energyBefore / 100.0, 0.0, 1.0);
-        double depth = sleepLength <= 0 ? 0.5 : Math.clamp(sleptTicks / (double) sleepLength, 0.0, 1.0);
-        double deepWeight = depth < 0.20 ? depth / 0.20 * 0.4
-                : depth > 0.85 ? (1.0 - depth) / 0.15 * 0.5
-                : 0.7 + 0.3 * Math.sin(depth * Math.PI);
-        double boldEase = Sight.ramp(boldness, 40, 90);
-        double smartEase = Sight.ramp(intelligence, 40, 85);
-        double youngAdd = young ? 0.18 : 0.0;
-        double raw = 0.35 * fatigue + 0.40 * deepWeight + youngAdd - 0.62 * boldEase - 0.18 * smartEase;
-        if (raw < 0.20) return new WakeGroggy(0, 1.0);
-        double grog = Math.clamp(raw, 0.0, 1.0);
-        int ticks = Math.clamp((int) Math.round(16 + grog * 44), 16, 60);
-        double speed = Math.clamp(1.0 - 0.52 * grog, 0.45, 0.88);
-        return new WakeGroggy(ticks, speed);
+        var d = SleepWakeMath.scoldDaze(energyBefore, sleptTicks, sleepLength, boldness, intelligence, young);
+        return new WakeGroggy(d.ticks(), d.speedScale());
     }
 
     // come

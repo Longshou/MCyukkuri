@@ -97,8 +97,18 @@ def parse_chain(text, pos=0):
             while text[pos].isspace():
                 pos += 1
             assert text[pos] == '(', text[pos - 30:pos + 30]
-            pos = balanced(text, pos)
-            node = Node('ref', call)
+            end = balanced(text, pos)
+            inner = text[pos + 1:end - 1].strip()
+            pos = end
+            base = None
+            if inner.startswith('Commands.'):
+                try:
+                    base, _ = parse_chain(inner)
+                except Exception:
+                    base = None
+            node = Node('ref', call, inner if base is not None else '')
+            if base is not None:
+                node.children.append(base)
     while True:
         k = pos
         while k < len(text) and text[k].isspace():
@@ -135,6 +145,12 @@ def load_tree():
             r = text.index('return', start) + len('return')
             node, _ = parse_chain(text[r:])
             methods[(cls, m.group(1))] = node
+        for m in re.finditer(r'<\s*(\w+)\s+extends\s+ArgumentBuilder<[^>]+>\s*>\s+\1\s+(\w+)\s*\(\s*\1\s+(\w+)\b[^)]*\)\s*\{', text):
+            param = m.group(3)
+            r = text.index('return', m.end()) + len('return')
+            tail = re.sub(rf'^\s*{re.escape(param)}\b', 'Commands.literal("__attach__")', text[r:], count=1)
+            node, _ = parse_chain(tail)
+            methods[(cls, m.group(2))] = node
         if path.name == 'YukkuriCommands.java':
             i = text.index('register(Commands.literal("yukkuri")')
             root, _ = parse_chain(text[i + len('register('):])
@@ -147,8 +163,17 @@ def load_tree():
                 key = (parts[-2], parts[-1]) if len(parts) >= 2 else (cls, parts[-1])
                 if key not in methods:
                     key = (cls, parts[-1])
-                node.children[i] = methods[key]
-                child = methods[key]
+                target = methods[key]
+                if child.arg_type and child.children:
+                    base = child.children[0]
+                    base.children.extend(target.children)
+                    base.children.extend(child.children[1:])
+                    base.executes = base.executes or target.executes or child.executes
+                    node.children[i] = base
+                    child = base
+                else:
+                    node.children[i] = target
+                    child = target
             resolve(child, cls)
     for (cls, _), node in methods.items():
         resolve(node, cls)

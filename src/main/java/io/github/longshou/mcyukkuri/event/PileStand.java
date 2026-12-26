@@ -37,7 +37,7 @@ final class PileStand {
 
     /** The thief has left once it is this far from the heap or was not seen for a while; the whole matter is forgotten after a time. */
     private static final double GONE = 5;
-    private static final int UNSEEN = 40, PATIENCE = 400, LASTS = 2400;
+    private static final int UNSEEN = 100, PATIENCE = 400, LASTS = 2400;
     /** The longest one drive at a thief that gives no way (ticks). */
     private static final int DRIVES = 200;
     /** How long a wavering one looks at the heap or the thief before its eyes go to the other, and the longest a beat waits for its words. */
@@ -114,6 +114,13 @@ final class PileStand {
         boolean seen = Senses.sees(body, thief);
         if (seen) { seenAt = now(); lastAt = thief.position(); }
         ticks++;
+        // Its nerve has broken since (a blow it did not stand up to): the act goes with the face.
+        if (bold && body.mind().feeling().fears(thief.getUUID())) { bold = pressing = false; enter(Beat.WAVER); }
+        // Before declaring a missing thief gone, turn to where it was last seen and sweep behind.
+        if (!seen && now() - seenAt > UNSEEN / 2 && checksBehind(beat)) {
+            float yaw = SurfaceApproach.yaw(body.position(), lastAt) + (now() - seenAt > UNSEEN * 3 / 4 ? 140 : 0);
+            SurfaceApproach.face(body, yaw);
+        }
         switch (beat) {
             case LISTEN -> listen(seen);
             case START -> { if (ended()) enter(Beat.TURN); }
@@ -141,7 +148,7 @@ final class PileStand {
                 enter(gone() ? Beat.SCOLD : Beat.DRIVE_OUT);
             }
             case DRIVE_OUT -> {
-                body.getLookControl().setLookAt(thief, 30, 30);
+                look(lastAt.add(0, thief.getBbHeight() * .7, 0));
                 if (gone()) enter(Beat.SCOLD);
                 else if (goal.driveOut(thief, courage) || ticks > DRIVES) enter(Beat.WATCH);
             }
@@ -196,9 +203,13 @@ final class PileStand {
             case START -> acted(Performances.play(body, "fear.pile_thief_seen", say("pile_thief_seen")));
             case CALL -> acted(Performances.play(body, bold ? "anger.pile_call_others" : "fear.pile_call_others", say("pile_call_others")));
             case SHOUT -> {
+                if (!body.mind().feeling().standsUpTo(thief.getUUID(), body.blockPosition())) {
+                    bold = false;
+                    enter(Beat.WAVER);
+                    return;
+                }
                 // Food stashed in its cheeks goes out before it opens its mouth.
                 body.component(YukkuriComponents.MOUTH).spitForAlarm("pile_guard");
-                body.mind().feeling().standsUpTo(thief.getUUID(), body.blockPosition());
                 acted(Performances.play(body, "anger.pile_shout", say(person ? "pile_shout_human" : "pile_shout_yukkuri")));
             }
             // The first stretch takes half of the way, the next one all of it.
@@ -334,10 +345,15 @@ final class PileStand {
         if (thief instanceof YukkuriEntity peer && Senses.sees(body, peer) && Expulsion.perceived(peer, body)) Expulsion.driveOff(peer, body, site);
     }
 
+    private boolean checksBehind(Beat b) {
+        return b == Beat.SHOUT || b == Beat.PUFF || b == Beat.PRESS || b == Beat.DRIVE_OUT
+                || b == Beat.WAVER || b == Beat.WATCH || b == Beat.CLOSE_IN;
+    }
+
     private boolean gone() {
         if (!thief.isAlive() || thief.isRemoved() || thief.level() != body.level() || now() - seenAt > UNSEEN) return true;
-        double from = flat(thief.position(), Vec3.atBottomCenterOf(site));
-        return from > GONE || from > 2.5 && thief instanceof YukkuriEntity peer && peer.fleeing();
+        double from = flat(lastAt, Vec3.atBottomCenterOf(site));
+        return from > GONE || from > 2.5 && thief instanceof YukkuriEntity peer && peer.fleeing() && Senses.sees(body, peer);
     }
 
     private double gap() { return flat(body.position(), lastAt); }

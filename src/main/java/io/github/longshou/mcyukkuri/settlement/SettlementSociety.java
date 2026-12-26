@@ -18,8 +18,10 @@ import io.github.longshou.mcyukkuri.status.YukkuriStatus;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.WeakHashMap;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
@@ -119,7 +121,7 @@ public final class SettlementSociety {
         var record = data.member(group, entity.getUUID());
         long now = level().getGameTime();
         // Handles the original accessory being returned while transported to another dimension.
-        if (entity.life().hasAccessory() && record.rejections > 0) { restored("accessory"); return; }
+        if ((entity.life().hasAccessory() || entity.life().accessoryCustodied()) && record.rejections > 0) { restored("accessory"); return; }
         if (now < record.nextObservation) return;
         var box = entity.getBoundingBox().inflate(6);
         // A slave already lives at the bottom of the pit: the harsh witnesses below are what put a member there, and the pit is
@@ -186,20 +188,27 @@ public final class SettlementSociety {
      * feels submitted and is splashed (hygiene). Project design; one witness gives a short order (pit_order) and the slave goes cleaning on it, the
      * rest only show faces.
      */
+    /** Clear line to the slave itself, or to the air right above it when looking down into a pit whose lip clips an eye-to-eye ray. */
+    private static boolean seesSlaveAtPit(YukkuriEntity viewer, YukkuriEntity slave) {
+        return Senses.sight(viewer, slave, null) == Sight.Line.CLEAR
+                || slave.getY() + 0.5 < viewer.getY()
+                && Senses.sees(viewer, Vec3.atCenterOf(slave.blockPosition().above()), (BlockPos) null, null);
+    }
+
     public void pitExcreted() {
         var group = entity.settlement().group();
         if (group == null || !accepted(entity)) return;
         long now = level().getGameTime();
         for (var slave : LoadedGroupMembers.query(level(), group.id, entity.getBoundingBox().inflate(7),
                 peer -> peer.isAlive() && peer.settlement().society().role() == SettlementData.Role.UNUN_SLAVE
-                        && Senses.sight(entity, peer, null) == Sight.Line.CLEAR)) {
+                        && seesSlaveAtPit(entity, peer))) {
             var last = MOCKED.get(slave);
             if (last != null && now - last < 400) continue;
             MOCKED.put(slave, now);
             var witnesses = new ArrayList<>(LoadedGroupMembers.query(level(), group.id, slave.getBoundingBox().inflate(6),
                     peer -> peer != slave && peer.isAlive() && !peer.inert() && !peer.life().isSleeping()
                             && accepted(peer) && peer.life().personality().temperament().is(Gate.HARSH)
-                            && Senses.sight(peer, slave, null) == Sight.Line.CLEAR));
+                            && seesSlaveAtPit(peer, slave)));
             if (witnesses.size() > 3) witnesses.subList(3, witnesses.size()).clear();
             boolean ordered = false;
             for (var witness : witnesses) {

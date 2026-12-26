@@ -31,8 +31,8 @@ public final class BirthLaunch {
     static final double YAW_SIGMA=8, YAW_MAX=25;
     /** A lined-up catch uses a quarter of the free push error, about a tenth of a block at a typical hat distance. */
     static final double CATCH_SPREAD=.25;
-    /** Upward speed of a live kit (blocks per tick) with its relative spread: it slides out and drops before her, only just off the ground. 项目设计 */
-    static final double LIFT=.03, LIFT_SPREAD=.1;
+    /** Upward speed of a live kit (blocks per tick) with its relative spread: next to none, it slides out and drops before her. 项目设计 */
+    static final double LIFT=.01, LIFT_SPREAD=.1;
     /** A cautious mother aims short; even the boldest aims inside half the room so the strongest push has floor left. */
     private static final double NEST_REACH_LOW=.28, NEST_REACH_HIGH=.42;
     /** How far a kit pushed out with neither hat nor nest comes to lie (blocks). 项目设计 */
@@ -53,7 +53,7 @@ public final class BirthLaunch {
         double low=LIFT*(1-LIFT_SPREAD),high=LIFT*(1+LIFT_SPREAD);
         double live=Math.hypot(speedFor(MAX_AIM,low,0)*PUSH_MAX,high);
         double hatHorizontal=HatGeometry.MAX_SPEED/16*PUSH_MAX,hatLift=0;
-        for(int ticks=LiveBirthGeometry.CATCH_ARC_TICKS;ticks<=HatGeometry.TMAX;ticks++)
+        for(int ticks=LiveBirthGeometry.CATCH_ARC_TICKS;ticks<=LiveBirthGeometry.CATCH_ARC_LONGEST;ticks++)
             hatLift=Math.max(hatLift,Ballistic.forward(new Vec(1,HAT_RISE,0),new Vec(1,0,0),ticks).y());
         MAX_SPEED=Math.max(live,Math.hypot(hatHorizontal,hatLift));
     }
@@ -108,14 +108,14 @@ public final class BirthLaunch {
     }
     /** Ground room covers the strongest push and longest fall without drawing or changing the actual impulse. */
     static double groundReach(double drop){
-        double speed=speedFor(GROUND_REACH,LIFT*(1-LIFT_SPREAD),0)*PUSH_MAX;
+        double speed=speedFor(GROUND_REACH,LIFT*(1-LIFT_SPREAD),-drop)*PUSH_MAX;
         return speed*Ballistic.glide(Math.ceil(Ballistic.airTicks(LIFT*(1+LIFT_SPREAD),-drop)));
     }
-    /** The first impulse of a push out of the outlet toward {@code direction} (unit, horizontal) for a planned reach. */
-    private static Vec3 impulse(RandomSource random,Vec3 direction,double distance,double push,double yawDeg){
+    /** The first impulse of a push out of the opening toward {@code direction} (unit, horizontal) for a planned reach on a floor {@code rise} above it. */
+    private static Vec3 impulse(RandomSource random,Vec3 direction,double distance,double rise,double push,double yawDeg){
         double vy=LIFT*(1-LIFT_SPREAD+random.nextDouble()*2*LIFT_SPREAD);
         var heading=direction.yRot((float)Math.toRadians(yawDeg));
-        double vh=speedFor(distance,vy,0)*push;
+        double vh=speedFor(distance,vy,rise)*push;
         return new Vec3(heading.x*vh,vy,heading.z*vh);
     }
     /** A live kit pushed out with no hat: into the large nest the mother lies in, otherwise down onto the ground before her. */
@@ -148,7 +148,7 @@ public final class BirthLaunch {
                     new Vec3(heading.x*nominal*push,vy,heading.z*nominal*push));
         }
         var direction=new Vec3(facing.x,0,facing.z).normalize();
-        var velocity=impulse(random,direction,GROUND_REACH,push,yaw);
+        var velocity=impulse(random,direction,GROUND_REACH,mother.getY()-start.y,push,yaw);
         return new Plan(Target.GROUND,null,start,start.add(direction.scale(GROUND_REACH)),Double.NaN,Math.hypot(velocity.x,velocity.z)/push,push,yaw,velocity);
     }
     /** A stem fruit coming away: a small toss in a random direction while it drops; where it lands is left to physics. */
@@ -170,7 +170,7 @@ public final class BirthLaunch {
     static Nominal risky(Vec3 start,Vec3 aim,float yaw){
         if(ahead(start,aim,yaw)<=0)return null;
         var d=aim.subtract(start);var h=Vec3.directionFromRotation(0,yaw);int ticks=LiveBirthGeometry.CATCH_ARC_TICKS;
-        while(ticks<HatGeometry.TMAX&&Ballistic.speedFor(d.horizontalDistance(),ticks)>HatGeometry.MAX_SPEED/16)ticks++;
+        while(ticks<LiveBirthGeometry.CATCH_ARC_LONGEST&&Ballistic.speedFor(d.horizontalDistance(),ticks)>HatGeometry.MAX_SPEED/16)ticks++;
         var v=Ballistic.forward(new Vec(d.x,Math.clamp(d.y,-HAT_RISE,HAT_RISE),d.z),new Vec(h.x,0,h.z),ticks);
         double factor=Math.min(1,HatGeometry.MAX_SPEED/16/v.hlen());
         return new Nominal(aim,new Vec3(v.x()*factor,v.y(),v.z()*factor),ticks);
@@ -184,7 +184,7 @@ public final class BirthLaunch {
     /** Qualifies the same discrete forward arc and worn envelope that Launch will execute, without a random draw. */
     static Nominal qualify(YukkuriEntity mother,FamilyData.Child child,PlacedHatEntity hat,Vec3 stand,Vec3 start,float yaw,Vec3 aim){
         if(Math.abs(aim.y-start.y)>HAT_RISE||start.subtract(aim).horizontalDistance()>MAX_AIM||!room(mother,child,hat,stand,yaw,aim))return null;
-        for(int ticks=Math.max(HatGeometry.TMIN,LiveBirthGeometry.CATCH_ARC_TICKS);ticks<=HatGeometry.TMAX;ticks++){
+        for(int ticks=LiveBirthGeometry.CATCH_ARC_TICKS;ticks<=LiveBirthGeometry.CATCH_ARC_LONGEST;ticks++){
             var plan=forward(start,aim,yaw,ticks);if(plan==null)return null;
             if(plan.velocity().horizontalDistance()>HatGeometry.MAX_SPEED/16)continue;
             if(catches(mother,child,hat,stand,start,yaw,plan))return plan;

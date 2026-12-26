@@ -35,7 +35,7 @@ public final class SkillMath {
     }
 
     public static int capBase(int intelligence) {
-        return 1 + (intelligence >= 35 ? 1 : 0) + (intelligence >= 65 ? 1 : 0);
+        return 3 + (intelligence >= 75 ? 1 : 0);
     }
 
     public static int capCeiling(int intelligence) {

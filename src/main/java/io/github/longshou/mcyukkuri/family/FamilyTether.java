@@ -41,8 +41,6 @@ import net.minecraft.world.phys.Vec3;
  * is the existing {@link ChildCall} beckon and the child's existing answer. Transient: a reload starts with no anchor remembered.
  */
 final class FamilyTether {
-    /** A caregiver within this reach anchors the young; one beyond the keep range is away and the home holds the young (blocks). */
-    private static final double TAKE = 12, KEEP = 24;
     /** The young looks back at the edge, hops back beyond the band and says a line now and then, each on its own pace (ticks). */
     private static final int GLANCE = 60, HOP = 200, LINE = 1200;
     /** A young at home that sees a caregiver leave alone watches it go once per outing (ticks; blocks). */
@@ -52,9 +50,6 @@ final class FamilyTether {
     private static final int WATCH = 400, WATCH_ROUND = 120;
     /** How far into the band the young notices its edge. */
     private static final double EDGE = .65;
-
-    /** The comfort interval of one young, in blocks from its anchor. */
-    private record Band(int near, int far) {}
 
     /** What a young remembers of a parent it watched leave (its own sight, not the family's account): where it stood, when and where it
      *  last saw her, and whether it was told to wait (and coldly). The anchor and the lost gate read it; nothing else does. */
@@ -80,6 +75,8 @@ final class FamilyTether {
     private static final int WAIT_LOOK = 160, WAIT_CALL = 400;
 
     private final FamilyLife o;
+    /** Where a young on its own feet was when it last had a caregiver by it: without nest or parent it holds near this (transient). */
+    private BlockPos settleSpot;
     /** The caregiver the young currently orbits (transient); null: the home holds it. */
     private UUID leashParent;
     /** The body last resolved on the young's own clock, null for the nest. */
@@ -108,14 +105,14 @@ final class FamilyTether {
         var anchor = anchor(remember);
         if (anchor == null) return null;
         var band = band(entity());
-        return new Leash(anchor, band.near(), band.far());
+        return new Leash(anchor, band.nearBlocks(), band.farBlocks());
     }
 
     /** A dependent young that is not kept to a home: the only young whose wander the family anchor holds. */
     private boolean dependent() {
         var e = entity();
         var family = e.family();
-        return !family.adult() && family.stage() != FamilyLife.Stage.BABY && e.childhood().shouldStayWithParents()
+        return !family.adult() && e.childhood().shouldStayWithParents()
                 && hasCaregiver() && !family.keptHome() && !e.isPassenger() && !e.isInWaterOrBubble()
                 && !family.familyTravelling() && !family.emergencyForaging() && !e.settlement().underway()
                 && (!e.expedition().active() || e.expedition().separated());
@@ -126,35 +123,61 @@ final class FamilyTether {
         return false;
     }
 
-    /** Wider with age; curiosity and boldness widen it, timidity and attachment narrow it. Far is clamped to 8 blocks, below both
-     *  the 8-block near band and the 16-block present distance of the young's lost gate ({@link KinReunion#nearby}). */
-    private static Band band(YukkuriEntity young) {
+    /** Smooth maturity in [0, 1] from loaded age and current body scale relative to adult size. */
+    static double maturity(YukkuriEntity young) {
         var family = young.family();
-        int base = family.stage() == FamilyLife.Stage.BABY ? 3 : family.subadult() ? 8 : 5;
-        var traits = young.life().personality().temperament();
-        double shift = 1 + .25 * traits.curious() - .20 * traits.timid() - .15 * traits.attached();
-        int far = Math.clamp((int) Math.round(base * shift), 3, 8);
-        return new Band(Math.max(2, (int) Math.round(far * .45)), far);
+        return FamilyTetherMath.maturity(family.age(), family.scale(), family.adultScale());
     }
 
-    private static double edge(Band band) { return band.near() + EDGE * (band.far() - band.near()); }
+    /** Smooth comfort band growing with age, body size, mobility/vitality and temperament (far capped at 8 blocks). */
+    static FamilyTetherMath.Band band(YukkuriEntity young) {
+        var traits = young.life().personality().temperament();
+        double maxHealth = Math.max(1.0, young.getMaxHealth());
+        return FamilyTetherMath.band(maturity(young), traits.curious(), traits.timid(), traits.attached(),
+                young.life().energy(), young.getHealth() / maxHealth, young.crawler());
+    }
 
-    /** The family anchor: the caregiver that is out and awake, else the nest, else the caregiver at home, else the spot where the young
-     *  watched its parent leave (pinned there, it does not follow her hat). */
+    /** Smooth maximum distance this young will trail behind a caregiver on foot during ordinary {@code follow_parent}. */
+    double trailReach() {
+        var e = entity();
+        var traits = e.life().personality().temperament();
+        double m = maturity(e);
+        double maxHealth = Math.max(1.0, e.getMaxHealth());
+        double far = band(e).far();
+        return FamilyTetherMath.trailReach(m, far, traits.curious(), traits.timid(), traits.attached(),
+                e.life().energy(), e.getHealth() / maxHealth, e.crawler());
+    }
+
+    /** True when {@code parent} is farther than this young's current on-foot follow reach: stay near the anchor instead of trailing. */
+    boolean holdsBackFromFollow(YukkuriEntity parent) {
+        var e = entity();
+        if (parent == null || e.family().adult() || !e.childhood().shouldStayWithParents()
+                || e.isPassenger() || e.isInWaterOrBubble() || !hasCaregiver() || e.family().keptHome()) return false;
+        if (!dependent() && !Fetch.prefersLift(e)) return false;
+        return e.distanceTo(parent) > trailReach();
+    }
+
+    private static double edge(FamilyTetherMath.Band band) { return band.near() + EDGE * (band.far() - band.near()); }
+
+    /** The family anchor: the caregiver that is out and awake within this young's take/keep reach, else the nest, else the caregiver
+     *  at home, else the spot where it watched its parent leave or settled on landing. */
     private BlockPos anchor(boolean remember) {
         var parent = presentCaregiver();
         if (remember) {
             anchorActor = parent;
             leashParent = parent == null ? null : parent.getUUID();
         }
-        if (parent != null) return parent.blockPosition();
+        if (parent != null) {
+            if (remember) settleSpot = null;
+            return parent.blockPosition();
+        }
         if (toldToStay()) return wait.spot;
         var nest = entity().family().nestStand();
         if (nest != null) return nest;
         var atHome = homeCaregiver();
         if (remember) anchorActor = atHome;
         if (atHome != null) return atHome.blockPosition();
-        return holding() ? wait.spot : null;
+        return holding() ? wait.spot : settleSpot;
     }
 
     private int patience() { return WaitMath.patience(entity().life().personality().selfControl(), wait.told && wait.cold); }
@@ -204,9 +227,9 @@ final class FamilyTether {
         var e = entity();
         if (e.isPassenger()) { endWait("aboard"); return; }
         // a young in the water is not waiting: it is in trouble and cries as it always did
-        if (e.isInWaterOrBubble()) return;
+        if (e.isInWaterOrBubble() || e.waterDistress().active()) { endWait("in_water"); return; }
         // one that is no longer where it waits (carried or driven off its spot) is just a lost young again
-        if (wait != null && e.distanceToSqr(Vec3.atBottomCenterOf(wait.spot)) > square(2 * band(e).far())) { endWait("left_spot"); return; }
+        if (wait != null && leftSpot(wait.spot)) { endWait("left_spot"); return; }
         long now = o.level().getGameTime();
         var parent = seenCaregiver();
         // One she told to wait holds its spot until she has gone (sat in her hat) and is back at its side: seen across the water, or
@@ -242,6 +265,12 @@ final class FamilyTether {
                 endWait("reunited");
             else if (!holding()) endWait("let_go");
         }
+    }
+
+    /** Carried or driven well off a spot it held to: the spot no longer says where it is. */
+    private boolean leftSpot(BlockPos spot) {
+        var e = entity();
+        return e.distanceToSqr(Vec3.atBottomCenterOf(spot)) > square(2 * band(e).far());
     }
 
     private void endWait(String reason) {
@@ -281,16 +310,18 @@ final class FamilyTether {
         GameplayLog.event(e, "family", "overload left ashore child answers parent={} answer={}", parent.getUUID(), answer);
     }
 
-    /** The caregiver beside the young now. It keeps the same caregiver while that one is near, so a walk at the range's rim does not toss the young between two anchors. */
+    /** The caregiver beside the young now, within this young's smooth take/keep reach. */
     private YukkuriEntity presentCaregiver() {
         var e = entity();
+        double m = maturity(e), far = band(e).far();
+        double take = FamilyTetherMath.takeRange(m, far), keep = FamilyTetherMath.keepRange(m, far);
         if (leashParent != null) {
             if (e.family().expectsCare(leashParent) && o.level().getEntity(leashParent) instanceof YukkuriEntity kept
                     && kept.isAlive() && e.life().canRecognize(kept) && !exiledCaregiver(e, kept)
-                    && present(kept) && e.distanceToSqr(kept) <= KEEP * KEEP) return kept;
+                    && present(kept) && e.distanceToSqr(kept) <= square(keep)) return kept;
         }
         YukkuriEntity best = null;
-        double nearest = TAKE * TAKE;
+        double nearest = square(take);
         for (var id : e.family().caregiverIds()) {
             if (id == null || !(o.level().getEntity(id) instanceof YukkuriEntity parent) || !parent.isAlive()) continue;
             if (!e.life().canRecognize(parent) || exiledCaregiver(e, parent) || !present(parent)) continue;
@@ -339,7 +370,10 @@ final class FamilyTether {
     void tick() {
         var e = entity();
         if (e.family().adult()) return;
+        if (e.isPassenger() || e.isInWaterOrBubble()) settleSpot = null;
+        else if (settleSpot == null && e.onGround() && !e.family().awaitingLanding()) settleSpot = e.blockPosition();
         if (e.tickCount % 20 != 0) return;
+        if (settleSpot != null && (!dependent() || leftSpot(settleSpot))) settleSpot = null;
         watchDeparture();
         seenLeaving.removeIf(id -> !(o.level().getEntity(id) instanceof YukkuriEntity parent) || !parent.isAlive() || !awayAlone(parent));
         if (e.isPassenger() || e.life().isSleeping() || e.isPanicking()) return;
@@ -520,12 +554,12 @@ final class FamilyTether {
         for (var id : o.headcount().roster()) {
             var seen = memory.entry(id);
             if (o.headcount().edgeCall(id, watchUntil)
-                    && e.distanceToSqr(seen.lastPos()) <= square(KEEP)
+                    && e.distanceToSqr(seen.lastPos()) <= square(FamilyTetherMath.KEEP_MAX)
                     && o.level().getEntity(id) instanceof YukkuriEntity child && child.isAlive()
                     && (!memory.current(id) || !child.life().isSleeping() && !child.isPanicking())) return child;
         }
         return o.headcount().perceivedNow().stream()
-                .filter(child -> e.distanceToSqr(child) <= square(KEEP) && child.family().stage() != FamilyLife.Stage.BABY
+                .filter(child -> e.distanceToSqr(child) <= square(FamilyTetherMath.KEEP_MAX) && child.family().stage() != FamilyLife.Stage.BABY
                         && !child.life().isSleeping() && !child.isPanicking() && child.life().mealTicks() == 0
                         && !child.playLife().active() && !child.groupInteraction().active() && !child.dailyLife().active()
                         && child.family().tether().anchoredOn(e) && e.distanceToSqr(child) > square(edge(band(child))))

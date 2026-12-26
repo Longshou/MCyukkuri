@@ -8,7 +8,7 @@
   "snapshot": "art/source/standard-runtime/remilia/remilia.bbmodel",
   "rig": "art/source/standard-runtime/remilia/animation-rig.json",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json",
-  "runtime_sha256": "6244f69be76fe1c850316a48090487ab0b6784765f894e11f23a09ceeed8be50",
+  "runtime_sha256": "4307eb88f414b8b80957d7d491eb369168d25f53e90b35875b56c1e3824c449d",
   "geometry_identifier": "remilia",
   "bone_count": 265,
   "clips": [

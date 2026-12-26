@@ -65,14 +65,15 @@ final class GlassVigil {
     private Phase phase;
     private IntentRunner leg;
     private long deadline, ramAt;
-    private int childSettledTicks;
+    private int childSettledTicks, hiddenTicks;
     private boolean childPressing;
     private String farewellReason;
-    private static final int WEARY_TICKS=200;
+    private static final int WEARY_TICKS=200, HIDDEN_GRACE_TICKS=40;
 
     GlassVigil(FamilyLife family) { this.family=family; parent=family.entity(); }
     boolean active() { return child!=null; }
     boolean tracks(java.util.UUID id) { return child != null && child.getUUID().equals(id); }
+    boolean holdsPane(BlockPos pane) { return active() && pane != null && pane.equals(glass); }
     boolean callingTo(YukkuriEntity target) { return child==target && (phase==Phase.WAIT || phase==Phase.MEET); }
     boolean finishing() { return active() && (phase==Phase.RAM || phase==Phase.CROSS || phase==Phase.FAREWELL); }
     String activity() {
@@ -113,7 +114,9 @@ final class GlassVigil {
     }
 
     private boolean usablePane(BlockPos pane, YukkuriEntity target) {
-        return GlassSight.stand(parent,target,pane)!=null && GlassSight.stand(target,parent,pane)!=null;
+        if (GlassSight.stand(parent,target,pane)==null || GlassSight.stand(target,parent,pane)==null) return false;
+        return parent.level().getEntitiesOfClass(YukkuriEntity.class, parent.getBoundingBox().inflate(16),
+                other -> other != parent && other.isAlive() && other.family().glass().holdsPane(pane)).isEmpty();
     }
 
     private boolean glassAt(BlockPos at) {
@@ -128,6 +131,18 @@ final class GlassVigil {
             if (now>=deadline) family.stop();
             return true;
         }
+        if (!child.isAlive() || child.isRemoved() || child.level()!=parent.level() || child.isPassenger()) {
+            GameplayLog.event(parent,"family","glass child gone child={} block={}",child.getUUID(),glass);
+            release();
+            return false;
+        }
+        if (sight==Sight.Line.HIDDEN && phase!=Phase.CROSS) {
+            if (++hiddenTicks>=HIDDEN_GRACE_TICKS) {
+                GameplayLog.event(parent,"family","glass child unseen child={} block={} ticks={}",child.getUUID(),glass,hiddenTicks);
+                release();
+                return false;
+            }
+        } else hiddenTicks=0;
         if (leg!=null) {
             leg.tick();
             if (leg.result()==IntentRunner.Result.RUNNING) return true;
@@ -187,7 +202,8 @@ final class GlassVigil {
         } else if (opening!=null && now>=ramAt) {
             // Let the child finish answering, reach its side of the pane and complete its glass press before breaking through.
             if (now<ramAt+120 && !childAtStand()) return true;
-            chooseRam();
+            if (childStand(child)!=null && sight!=Sight.Line.HIDDEN) chooseRam();
+            else { opening=null; }
         } else {
             family.call().tickGlass(child);
         }
@@ -222,7 +238,7 @@ final class GlassVigil {
 
     private boolean childAtStand() {
         var at=childStand(child);
-        if (at==null) return true;
+        if (at==null) return false;
         var current=child.motor().current();
         if (child.distanceToSqr(at)<=0.0225 && !(current instanceof Walk) && !(current instanceof GlassPress)) {
             return ++childSettledTicks>=2;
@@ -263,7 +279,8 @@ final class GlassVigil {
         phase=Phase.FAREWELL; farewellReason=reason;
         int length=EcologyPresentation.duration(Behaviors.GLASS_FAREWELL);
         deadline=family.level().getGameTime()+length;
-        Performances.play(parent, "sad.glass_farewell", Facts.of(""));
+        // Never play a sad farewell while fleeing in panic.
+        if (!reason.equals("danger") && !parent.isPanicking()) Performances.play(parent, "sad.glass_farewell", Facts.of(""));
         // "Can't get through now" is the giving-up of a wait; pulled away by panic, a need or another task she says nothing of it.
         boolean pulledAway=reason.equals("danger")||reason.equals("urgent_need")||reason.equals("interrupted");
         boolean spoken=!pulledAway&&parent.speak("give_up_search");
@@ -282,6 +299,6 @@ final class GlassVigil {
     private void release() {
         if (leg!=null) leg.stop("glass_vigil_ended");
         family.call().stop();
-        child=null; leg=null; opening=null;
+        child=null; leg=null; opening=null; hiddenTicks=0;
     }
 }

@@ -308,13 +308,14 @@ def _stray_child_flight(window, trace):
     _, start, parent = flight[0]
     def gap(child):
         return math.hypot(child[0] - parent[0], child[2] - parent[2])
-    # The operator strikes from three blocks south. A mother that bolts without the baby is no longer where it could run to: then it runs
-    # the way she does, off from the blow.
+    # The operator strikes from three blocks south. A mother that bolts without the baby, or that goes for the person (family/KinStand), is no
+    # longer where it could run to: then it runs off from the blow.
     def from_blow(child):
         return math.hypot(child[0] - start[0], child[2] - start[2] - 3)
-    left = any(row['u'] == mother and row['msg'].startswith('carry flight leaves') for row in events)
+    left = any(row['u'] == mother and row['msg'].startswith('carry flight leaves') for row in events) \
+        or re.search(rf'\[kin\][^\n]* uuid={mother} [^\n]* stands kin=\d+ victim={_stray_child_log} choice=(?!FLEE)', window) is not None
     if not any(gap(child) <= gap(start) - .4 or left and from_blow(child) >= from_blow(start) + .4 for _, child, _ in flight):
-        return 'The fleeing baby moved neither toward its mother nor, after she bolted, away from the blow'
+        return 'The fleeing baby moved neither toward its mother nor, with her gone or busy with the person, away from the blow'
     # A mother reaching for her young in the flight has it stand still for the lift (bracingForPickup); its steering is judged from the
     # moment her reach ends (a lift, or she leaves it), not from the blow.
     freed = max((row['t'] for row in events if row['u'] == mother and row['msg'].startswith('carry flight')
@@ -1281,7 +1282,7 @@ add('cold_stiff_witness', 'forage', '流浪：伴侣眼前冻僵的被凿碎，�
                verify=_cs_witness_verify))
 
 # The basket lifts a stiff body like one out cold and sets it down beside a lit fire, where it thaws; the same body is first refused a flame
-# to be set down in. A stiff body left 6 blocks from the same fire (outside the 4-block reach of its warmth) stays stiff.
+# to be set down in. A stiff body left ~13 blocks from the same fire (outside both its warmth reach and cold-seek search) stays stiff.
 _cf_lift = _uuid_text('cold_stiff_rewarm_fire', 'lift_body')
 _cf_left = _uuid_text('cold_stiff_rewarm_fire', 'left_body')
 
@@ -1303,7 +1304,7 @@ def _cs_rewarm_verify(log):
 
 add('cold_stiff_rewarm_fire', 'forage', '流浪：篮子端起冻僵的放到篝火边解冻，不放进火里，留在冷处的仍僵', '流浪：端到火边解冻',
     '雪夜里两只成年灵梦都快冻僵了，约 6 秒后冻成冰块。正前方点着一堆篝火，左边那只离火很远：用运输篮把它端起来（它不跳进篮子、不笑、不道谢），先试着放进左前方单独烧着的那格火里（放不进去，它还在篮里），再放到篝火边：'
-    '它先还僵着，十来秒后冰壳化开，抖着缓过来。右边那只离火八九格，留在原处一直僵着。',
+    '它先还僵着，十来秒后冰壳化开，抖着缓过来。右边那只离火较远，留在原处一直僵着。',
     '开场约 6 秒冻僵，端起放下在约 6 秒后，之后看半分钟', [
         _CS_FIELD,
         block(0, 0, 8, 'minecraft:campfire[lit=true]'),
@@ -1311,7 +1312,7 @@ add('cold_stiff_rewarm_fire', 'forage', '流浪：篮子端起冻僵的放到篝
         block(-16, 0, 12, 'minecraft:fire'),
         street_stray('cold_stiff_rewarm_fire', 'reimu', -10, 3, 'lift_body', nutrition=60, energy=70, rest_wait=0, yaw=180, label='被端起的灵梦', lead=True),
         set_status('lift_body', 'needs.cold_exposure', 2250),
-        street_stray('cold_stiff_rewarm_fire', 'reimu', 6, 14, 'left_body', nutrition=60, energy=70, rest_wait=0, yaw=180, label='留在冷处的灵梦'),
+        street_stray('cold_stiff_rewarm_fire', 'reimu', 12, 14, 'left_body', nutrition=60, energy=70, rest_wait=0, yaw=180, label='留在冷处的灵梦'),
         set_status('left_body', 'needs.cold_exposure', 2250),
     ], give=['minecraft:spyglass', 'mcyukkuri:yukkuri_carrier'], env={'time': 'night'}, spot='street', vantage=(-3, 19, 195, 15),
     note='待验证：新场景，尚未在游戏里实测。',

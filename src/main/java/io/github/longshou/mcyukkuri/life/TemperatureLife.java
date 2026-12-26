@@ -374,11 +374,15 @@ public final class TemperatureLife {
     /** The shell goes to pieces: no corpse (the carried items fall where it stood), the ordinary death for everything else. */
     private void shatter(Player player) {
         double window = stiffLeft;
-        stiff = false;
-        stiffLeft = stiffMax = chisel = 0;
         var source = level().damageSources().playerAttack(player);
-        entity.setHealth(0);
-        entity.dieWithoutRemains(source);
+        // Clear stiff only after dieWithoutRemains so FamilyLife.died still sees the body died silent and frozen.
+        try {
+            entity.setHealth(0);
+            entity.dieWithoutRemains(source);
+        } finally {
+            stiff = false;
+            stiffLeft = stiffMax = chisel = 0;
+        }
         GameplayLog.event(entity, "temperature", "chisel shatter player={} window={} alive={}", player.getUUID(), window, entity.isAlive());
     }
 
@@ -467,7 +471,12 @@ public final class TemperatureLife {
         if (!level().hasChunkAt(pos)) return false;
         var shelter = entity.habitat().shelter();
         if (shelter != null && shelter.contains(pos) && shelter.sound() && shelter.rainSheltered(pos)) return true;
-        return level().getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) > pos.getY();
+        // A rider sitting inside a hull cavity sits below the water surface block, which MOTION_BLOCKING counts as cover.
+        var top = pos;
+        int limit = Math.min(level().getMaxBuildHeight(), top.getY() + 4);
+        while (top.getY() < limit && !level().getFluidState(top).isEmpty()
+                && level().getBlockState(top).getCollisionShape(level(), top).isEmpty()) top = top.above();
+        return level().getHeight(Heightmap.Types.MOTION_BLOCKING, top.getX(), top.getZ()) > top.getY();
     }
     private boolean nestInsulated(BlockPos pos, boolean shade) {
         if (!shade) return false;
@@ -636,7 +645,7 @@ public final class TemperatureLife {
                 && toParent.horizontalDistanceSqr() > .04 ? parent : null;
     }
     private boolean mayUse(BlockPos pos) {
-        if (!TravelRange.babyDestination(entity,pos) || !level().hasChunkAt(pos)) return false;
+        if (!TravelRange.babyDestination(entity, pos, TravelRange.search(entity, 6)) || !level().hasChunkAt(pos)) return false;
         var state = level().getBlockState(pos);
         if (state.getBlock() instanceof ShelterBlock && !level().hasChunkAt(ShelterBlock.root(pos, state))) return false;
         var owner = ShelterBlock.shelter(level(), pos);

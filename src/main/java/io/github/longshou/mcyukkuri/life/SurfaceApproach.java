@@ -1038,14 +1038,14 @@ public final class SurfaceApproach {
 
     // ==== floor queries ====
     /**
-     * A person (the owner stroking the peer, a human) or any other body that does not step aside already stands on this stand: it is no
-     * stand to walk into. Another yukkuri yields to a push and is no obstacle; a carried body rides with its carrier.
+     * A person (the owner stroking the peer, a human) or any other body that does not step aside (including a yukkuri in paired
+     * contact, care, comfort, grip, pin or operation) already stands on this stand: it is no stand to walk into.
      */
-    private static boolean filled(YukkuriEntity actor,Vec3 at,Entity other){
+    public static boolean filled(YukkuriEntity actor,Vec3 at,Entity other){
         var stand=actor.getBoundingBox().move(at.subtract(actor.position())).deflate(.005);
         return !actor.level().getEntitiesOfClass(LivingEntity.class,stand,
                 body->body!=actor&&body!=other&&body.isAlive()&&!body.isSpectator()&&!body.isPassenger()
-                        &&!(body instanceof YukkuriEntity yukkuri&&yukkuri.nudgeable())).isEmpty();
+                        &&!(body instanceof YukkuriEntity yukkuri&&yukkuri.motor().stepsAside())).isEmpty();
     }
 
     /** Why {@link #floor} found no stand at {@code near}, for the rejection log: no collision top in reach, or the top it found fails one support test. */

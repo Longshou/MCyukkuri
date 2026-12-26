@@ -43,8 +43,8 @@ public final class LearnedFear {
     private LearnedFear() {}
 
     public static boolean eligible(YukkuriEntity body) {
-        if(!Reactions.prey(body)||body.body().dying()||body.life().isSleeping()
-                ||body.isInWaterOrBubble()||body.vehicleHat()!=null||body.isVehicle())return false;
+        if ((!Reactions.prey(body) && !Reactions.freeInHat(body)) || body.body().dying() || body.life().isSleeping()
+                || body.isInWaterOrBubble()) return false;
         var identity = body.status().identity();
         return (identity.free() || identity.companion()) && !body.settlement().society().slave();
     }
@@ -115,8 +115,9 @@ public final class LearnedFear {
         }
 
         private boolean available() {
+            boolean struckHome = body.status().reactions().threat().hasHomeRequest();
             return LearnedFear.eligible(body) && Reactions.free(body) && !body.isLeashed() && !body.isPanicking()
-                    && !body.life().hotFloor().active() && !hungerOverrides(body);
+                    && !body.life().hotFloor().active() && (struckHome || !hungerOverrides(body));
         }
 
         private boolean harmlessPeer(LivingEntity source) {
@@ -161,7 +162,8 @@ public final class LearnedFear {
                 if (source == body || !source.isAlive() || source instanceof Player player && (player.isSpectator() || player.isInvisible())
                         || !body.hasLineOfSight(source)) continue;
                 double distance = body.distanceToSqr(source);
-                if (harmlessPeer(source)) continue;
+                // A strange person is kept off by the attitude it takes (social/PersonGoal); only its own owner is fled home from here.
+                if (harmlessPeer(source) || PunishmentReaction.isHuman(source) && !body.pet().ownedBy(source.getUUID())) continue;
                 double radius = SocialDisposition.learnedRetreatRadius(body, source, body.life().personality().relation(source.getUUID()));
                 if (radius > 0 && distance <= radius * radius && distance < best && changed(source.blockPosition())) { nearest = source; best = distance; }
             }

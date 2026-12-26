@@ -155,6 +155,8 @@ public final class HouseLife implements EcologyRoutine {
     }
     public boolean active() { return active; }
     public boolean sleeping() { return active && sleepTicks >= 20 && (phase == Phase.REST && physicallyInside() || phase == Phase.HIDE && denRest); }
+    /** Settling into a rest inside the nest or corner before eyes close (sleep ticks 1..19). */
+    public boolean enteringSleep() { return active && sleepTicks > 0 && sleepTicks < 20 && (phase == Phase.REST && physicallyInside() || phase == Phase.HIDE && denRest); }
     public boolean wantsCrawl() {
         return active && interaction == 0 && (phase == Phase.ENTER || phase == Phase.LEAVE || phase == Phase.LIFT || phase == Phase.RETURN || phase == Phase.RETURN_EXIT
                 || phase == Phase.APPROACH && nest() != null
@@ -750,7 +752,8 @@ public final class HouseLife implements EcologyRoutine {
                     }
                     forgetPlanKeepingTargets();
                 }
-                sleepTicks++;
+                if (sleepTicks >= 20 || entity.life().mayLieDown()) sleepTicks++;
+                else sleepTicks = 0;
                 if (sleepTicks == 20) {
                     entity.speak("sleep");
                     GameplayLog.event(entity,"sleep","begin source=house home={} energy={} nutrition={}",nest,entity.life().energy(),entity.life().nutrition());
@@ -887,7 +890,8 @@ public final class HouseLife implements EcologyRoutine {
         if (spot != null && entity.distanceToSqr(Vec3.atBottomCenterOf(spot)) > .09) { route(Vec3.atBottomCenterOf(spot), 1.25); return; }
         movement.stop(); entity.getNavigation().stop(); hurry = false;
         if (denRest) {
-            sleepTicks++;
+            if (sleepTicks >= 20 || entity.life().mayLieDown()) sleepTicks++;
+            else sleepTicks = 0;
             if (sleepTicks == 20) {
                 entity.speak("sleep");
                 GameplayLog.event(entity,"sleep","begin source=corner site={} energy={} nutrition={}",den==null?null:den.site(),entity.life().energy(),entity.life().nutrition());

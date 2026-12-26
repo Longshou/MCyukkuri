@@ -39,9 +39,9 @@ class SkillMathTest {
 
     @Test
     void countingBaseAndCeilingFollowIntelligence() {
-        int[] intelligence = {0, 34, 35, 64, 65, 90, 100};
-        int[] bases = {1, 1, 2, 2, 3, 3, 3};
-        int[] ceilings = {3, 5, 5, 7, 7, 9, 9};
+        int[] intelligence = {0, 34, 35, 64, 65, 74, 75, 90, 100};
+        int[] bases = {3, 3, 3, 3, 3, 3, 4, 4, 4};
+        int[] ceilings = {3, 5, 5, 7, 7, 7, 8, 9, 9};
         for (int i = 0; i < intelligence.length; i++) {
             assertEquals(bases[i], SkillMath.capBase(intelligence[i]));
             assertEquals(ceilings[i], SkillMath.capCeiling(intelligence[i]));

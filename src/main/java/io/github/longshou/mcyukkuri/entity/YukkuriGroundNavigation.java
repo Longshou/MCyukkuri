@@ -430,7 +430,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     /** One straight walk over floor as level, dry, safe and allowed as the route's own cells. */
     private boolean opens(YukkuriEntity walker, Vec3 from, Vec3 to) {
         if (Math.abs(to.y - walker.getY()) > 1.0E-3 || to.distanceToSqr(walker.position()) > LOOK_AHEAD * LOOK_AHEAD
-                || crossesObstacle(from, to, walkingQuery.obstacle()) || blocksLevelStep(from, to) || !SurfaceApproach.clearWay(walker, from, to)) return false;
+                || crossesObstacle(from, to, walkingQuery.obstacle()) || blocksLevelStep(from, to, 0.12) || !SurfaceApproach.clearWay(walker, from, to)) return false;
         boolean home = TravelRange.keepBabyHome(walker), dry = WeatherReaction.keepDry(walker);
         var pit = GroupPits.avoidedCells(walker);
         if (GroupPits.inCells(pit, walker.blockPosition())) pit = List.of();
@@ -459,8 +459,12 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
 
     /** Sweep the actual collision box along a flat segment, including the sides of full blocks. */
     private boolean blocksLevelStep(Vec3 from, Vec3 to) {
+        return blocksLevelStep(from, to, 0);
+    }
+
+    private boolean blocksLevelStep(Vec3 from, Vec3 to, double margin) {
         var body = mob.getBoundingBox().move(from.subtract(mob.position())).deflate(1.0E-7);
-        double half = body.getXsize() * .5;
+        double half = body.getXsize() * .5 + margin;
         for (var shape : level.getBlockCollisions(mob, body.expandTowards(to.subtract(from)))) {
             for (var box : shape.toAabbs()) {
                 var blocked = new AABB(box.minX - half, box.minY - mob.getBbHeight() + 1.0E-7, box.minZ - half,
@@ -635,7 +639,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
             var dry = SurfaceApproach.shoreAim(walker, wanted);
             if (dry.distanceToSqr(wanted) > 1.0E-8) control.setWantedPosition(dry.x, dry.y, dry.z, control.getSpeedModifier());
             else if (align && (doorStep != null || SurfaceApproach.clearLastStep(walker, wanted)))
-                step(wanted, control.getSpeedModifier());
+                step(wanted, doorStep != null ? control.getSpeedModifier() : Math.min(control.getSpeedModifier(), .45));
         }
     }
 
@@ -673,7 +677,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     }
 
     /** The footprint of a placed hat (its brim on its yaw, solid), remains lying on the ground (its box, solid) or a free body (its box). */
-    private static Obstacle footprint(Entity e) {
+    static Obstacle footprint(Entity e) {
         if (e instanceof RemainsEntity) {
             var box = e.getBoundingBox();
             return new Obstacle(e, Detour.Box.aligned(e.getId(), box.minX, box.minZ, box.maxX, box.maxZ), e.getY(), true);
@@ -1013,12 +1017,15 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         if (turn.side() == 0) return to;
         if (moving) {
             way = turn.way();
-            if ((turn.id() != turnId || turn.side() != turnSide) && level.getEntity((int) turn.id()) instanceof Entity e) {
+            var obstacle = level.getEntity((int) turn.id());
+            if ((turn.id() != turnId || turn.side() != turnSide) && obstacle instanceof Entity e) {
                 int suppressed = GameplayLog.admit(mob, "move", "detour", 100);
                 if (suppressed >= 0) GameplayLog.limitedEvent(mob, "move", suppressed, "walking round {} {} #{} side={} at={} to={}",
                         kind(e), e.getUUID(), e.getId(), turn.side(), GameplayLog.at(at), GameplayLog.at(to));
             }
             turnId = turn.id(); turnSide = turn.side(); turnTick = now;
+            // Ask an idle body in our way to step aside right away instead of rubbing round it for a whole stall window.
+            if (obstacle instanceof YukkuriEntity) askWay(to);
         }
         return new Vec3(turn.x(), to.y, turn.z());
     }
@@ -1075,7 +1082,12 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         if (was == null) return;
         // Toward the same point only coming closer counts: neighbours can shove a held-up body to and fro.
         double moved = target.equals(aim) ? leftThen - left : sample.subtract(was).horizontalDistance();
-        if (moved >= gait(animal) * WINDOW / 2 || animal.position().distanceTo(target) < ARRIVING) {
+        if (moved >= gait(animal) * WINDOW / 2) {
+            blockedWindows = 0;
+            return;
+        }
+        if (animal.position().distanceTo(target) < ARRIVING) {
+            askWay(target);
             blockedWindows = 0;
             return;
         }
@@ -1216,13 +1228,14 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                 .expandTowards(walker.position().subtract(before).add(heading.scale(PERSON_PASSAGE_RANGE))).inflate(.6, 0, .6);
         double pace = travel.length() / ticks;
         var blockers = walker.level().getEntitiesOfClass(YukkuriEntity.class, area,
-                y -> Senses.sees(y, walker) && idleForPassage(y));
+                y -> Senses.sees(y, walker) && idleForPassage(y) && !y.social().contactWith(walker));
         blockers.sort(Comparator.comparingDouble(walker::distanceToSqr));
         for (var y : blockers) if (giveWay(y, walker, heading, pace, true)) return;
     }
 
     private static boolean idleForPassage(YukkuriEntity body) {
-        return body.getNavigation().isDone() && !body.getMoveControl().hasWanted() && body.motor().current() == null && !body.playLife().active();
+        return body.getNavigation().isDone() && !body.getMoveControl().hasWanted() && body.motor().current() == null
+                && !body.playLife().active() && !body.dailyLife().active();
     }
 
     /** Its feet are its own: a leash, a carry or an order to stay keeps it where it is. */
@@ -1264,7 +1277,9 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         // A step in progress is the walker's alone; a finished one (or one that found no room) is not asked again for
         // REASK_TICKS, so one pass gets one sidestep and no walker can repeat an ask another walker already made.
         if (nav.passage != null && !nav.passage.done) return nav.passage.walker.equals(walker.getUUID());
-        if (!canGiveWay(blocker) || !idleForPassage(blocker)
+        boolean defer = !person && walker instanceof YukkuriEntity p && Encounter.parentOnErrand(p, blocker)
+                && blocker.motor().current() == null && !blocker.careApproach().waiting();
+        if (!canGiveWay(blocker) || !defer && !idleForPassage(blocker)
                 || nav.passage != null && blocker.level().getGameTime() - nav.passage.began < REASK_TICKS) return false;
         var side = right(heading);
         var offset = blocker.position().subtract(walker.position());

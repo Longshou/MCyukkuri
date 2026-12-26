@@ -275,4 +275,17 @@ class PredatorFlightTest {
         // On a flat branch at y=7.0, a 1-block clearance still fits the worn bonnet.
         assertTrue(PredatorFlight.headroomTop(7.0, bodyHeight, bonnetHeight) < 8.0);
     }
+
+    @Test void swimmingFlyingPredatorLaunchesOutOfWaterUnlessBlocked() {
+        assertTrue(PredatorFlight.shouldEscapeWater(true, false, true, true, false, false, false, false, false));
+        assertFalse(PredatorFlight.shouldEscapeWater(false, false, true, true, false, false, false, false, false));
+        assertFalse(PredatorFlight.shouldEscapeWater(true, true, true, true, false, false, false, false, false));
+        assertFalse(PredatorFlight.shouldEscapeWater(true, false, false, true, false, false, false, false, false));
+        assertFalse(PredatorFlight.shouldEscapeWater(true, false, true, false, false, false, false, false, false));
+        assertFalse(PredatorFlight.shouldEscapeWater(true, false, true, true, true, false, false, false, false));
+        assertFalse(PredatorFlight.shouldEscapeWater(true, false, true, true, false, true, false, false, false));
+        assertFalse(PredatorFlight.shouldEscapeWater(true, false, true, true, false, false, true, false, false));
+        assertFalse(PredatorFlight.shouldEscapeWater(true, false, true, true, false, false, false, true, false));
+        assertFalse(PredatorFlight.shouldEscapeWater(true, false, true, true, false, false, false, false, true));
+    }
 }

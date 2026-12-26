@@ -301,7 +301,8 @@ def progress(rows, records=()):
         clocks = feeling_clocks[a['u']][ia:ib + 1]
         return (0 <= ia < ib and None not in clocks and all(c[0] == clocks[0][0] and c[2] == clocks[0][2] for c in clocks)
                 and all(x[1] <= y[1] for x, y in zip(clocks, clocks[1:])) and clocks[0][1] < clocks[-1][1] <= clocks[-1][2]
-                and any(str(goal).split('@')[0] == 'CourseGoal' for goal in b['state']['goals']))
+                and any((name := str(goal).split('@')[0]) == 'CourseGoal' or name == 'EmotionCourse.CourseGoal'
+                        or name.startswith('EmotionCourse.CourseGoal(') for goal in b['state']['goals']))
     for actor, samples in actor_samples(rows).items():
         if is_prop(samples[0]['state']):
             continue

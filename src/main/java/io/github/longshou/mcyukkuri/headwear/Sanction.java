@@ -12,6 +12,7 @@ import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.PunishmentReaction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
+import io.github.longshou.mcyukkuri.life.Participation;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
@@ -192,9 +193,10 @@ public final class Sanction {
     }
     /** A sound, free, harsh adult that would carry it out (see the class comment for who stays out). */
     static boolean executor(YukkuriEntity e, YukkuriEntity target, String reason) {
-        if (e == target || !e.isAlive() || e.inert() || !e.family().adult() || !YukkuriStatus.identity(e).free() || e.profile().dangerToYukkuri()
-                || e.profile().houseBody() || e.isPanicking() || e.life().isSleeping() || e.body().dying() || e.body().weak()
-                || e.operations().active() || e.mind().nonYukkuri() || e.isPassenger() || e.body().healthRatio() < .6f || BodyAbility.frail(e)
+        if (e == target || !Participation.can(e, Participation.Kind.DUTY, true) || !e.family().adult()
+                || !YukkuriStatus.identity(e).free() || e.profile().dangerToYukkuri()
+                || e.profile().houseBody() || e.body().weak() || e.grieving()
+                || e.body().healthRatio() < .6f || BodyAbility.frail(e)
                 || e.sanction().target != null && e.sanction().target != target) return false;
         if (!e.life().personality().temperament().is(Gate.HARSH)) return false;
         // A slave kept by the group is no stranger to it: the group's own harshness toward it is the pit mockery, not a beating.
@@ -250,8 +252,11 @@ public final class Sanction {
         return new Case(peer.getUUID(), "non_yukkuri", entity.getUUID(), level.getGameTime(), false);
     }
     private boolean valid() {
-        return target != null && target.isAlive() && !target.isRemoved() && target.level() == entity.level() && entity.isAlive()
-                && !entity.fleeing() && !entity.body().dying() && entity.body().healthRatio() >= .3f
+        return target != null && target.isAlive() && !target.isRemoved() && target.level() == entity.level()
+                && Participation.can(entity, Participation.Kind.DUTY, true)
+                && !entity.body().weak() && !BodyAbility.frail(entity)
+                && !target.isPassenger() && !target.coldStiff()
+                && !entity.fleeing() && entity.body().healthRatio() >= .3f
                 && entity.distanceToSqr(target) < CHASE_RANGE * CHASE_RANGE && ticks < GIVE_UP_TICKS && eligibleTarget(target)
                 && !(hatlessReason() && Recognition.junkCovered(target))
                 && !(reason.equals("hatless") && SettlementSociety.sparesHatlessBlame(entity, target)) && enabled();
@@ -366,9 +371,13 @@ public final class Sanction {
         if (target.isAlive()) target.mind().add(1, "bullied");
         GameplayLog.event(entity, "sanction", "act={} target={} reason={} step={}/{} health={} -> {} transferred={}",
                 what, target.getUUID(), reason, acts, ACTS, healthBefore, target.getHealth(), transferred);
-        // An accepted bite already decided through YukkuriDamage; pushes and real theft need the same handoff.
-        if (target.isAlive() && !damageAccepted && (transferred || what.equals("push"))) target.respondToBullying(entity);
-        if (!what.equals("snatch_failed")) PunishmentReaction.peer(target, entity, what, what.equals("bite"));
+        // An accepted bite already decided through YukkuriDamage; record fear before handing pushes and real theft to respondToBullying.
+        boolean handled = target.isAlive() && !damageAccepted && (transferred || what.equals("push"));
+        if (handled) {
+            target.life().personality().relationshipChanged(entity.getUUID(), 0, PunishmentReaction.PEER_FEAR_GAIN);
+            target.respondToBullying(entity);
+        }
+        if (!what.equals("snatch_failed")) PunishmentReaction.peer(target, entity, what, what.equals("bite") || handled);
         if (!target.isAlive()) finish(false);
     }
     /** Biting stops once the accused is badly hurt: the sanction stays bullying. */
@@ -385,9 +394,10 @@ public final class Sanction {
         var drive = Facts.of(line);
         if (Performances.play(entity, "anger.sanction_drive", drive))
             entity.beat("sanction_drive", line);
+        target.life().personality().relationshipChanged(entity.getUUID(), 0, PunishmentReaction.PEER_FEAR_GAIN);
         boolean resisted = target.respondToBullying(entity);
         target.mind().add(3, "drive_off_attempt");
-        PunishmentReaction.peer(target, entity, "drive_off", false);
+        PunishmentReaction.peer(target, entity, "drive_off", true);
         GameplayLog.event(entity, "sanction", "drive off attempted target={} response={}", target.getUUID(), resisted ? "counterattack" : "flee");
         finish(!resisted);
     }
@@ -407,7 +417,11 @@ public final class Sanction {
         }
         if (victim == null) return false;
         if (entity.level() instanceof ServerLevel level) {
-            if (!(nakedGround(why) && Recognition.junkCovered(victim)) && executorsOf(victim) == 0) {
+            // A case nobody got to act on stays open: this body does not take it up again (servedTarget), and it lapses by itself.
+            boolean spared = !victim.isAlive() || victim.body().dying() || victim.body().weak()
+                    || victim.body().healthRatio() <= HEALTH_FLOOR || !victim.body().coreIntact();
+            boolean concluded = done || performed > 0 || spared;
+            if (concluded && !(nakedGround(why) && Recognition.junkCovered(victim)) && executorsOf(victim) == 0) {
                 cases(level).remove(victim.getUUID());
                 Respite.get(level).grant(victim.getUUID(), level.getGameTime() + RESPITE_TICKS);
             }

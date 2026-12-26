@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.status;
 
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.headwear.Recognition;
 import io.github.longshou.mcyukkuri.life.NeedWarnings.Need;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
@@ -114,15 +115,30 @@ public final class Reactions {
         // A broken mind no longer steers: no flight from sight, no weather huddle.
         return prey(y) && freeToReact(y) && !y.mind().nonYukkuri();
     }
-    static boolean freeToReact(YukkuriEntity y) {
-        return !y.inert() && !y.isPassenger() && !y.isCommandPlaying() && !y.operations().active() && !y.pet().busy()
+    /** The same for one that sits in a hat on the water: it looks and shows what it feels from its seat, and the hull does the moving. */
+    public static boolean freeInHat(YukkuriEntity y) {
+        return thunderListener(y) && y.getVehicle() instanceof PlacedHatEntity && awareOfItself(y) && !y.mind().nonYukkuri();
+    }
+    static boolean freeToReact(YukkuriEntity y) { return !y.isPassenger() && awareOfItself(y); }
+    /** Same as {@link #free(YukkuriEntity)} except chewing food does not prevent a struck retreat home. */
+    static boolean freeToInterruptMeal(YukkuriEntity y) {
+        return prey(y) && !y.isPassenger() && awareCore(y) && !y.mind().nonYukkuri();
+    }
+    private static boolean awareOfItself(YukkuriEntity y) {
+        return awareCore(y) && y.life().mealTicks() == 0;
+    }
+    private static boolean awareCore(YukkuriEntity y) {
+        return !y.inert() && !y.isCommandPlaying() && !y.operations().active() && !y.pet().busy()
                 && !y.isInWaterOrBubble() && !y.isOnFire() && !y.waterDistress().active()
                 && !y.family().laboring() && !y.family().birthDuty()
-                && !y.family().awaitingLanding() && y.life().mealTicks() == 0;
+                && !y.family().awaitingLanding();
     }
-    /** Feeding does not hide danger; sleeping individuals do not perceive approaching predators. */
+    /** Feeding does not hide danger; sleeping, water-distressed, burning, broken, or labouring bodies do not raise a new alarm. */
     static boolean alarmable(YukkuriEntity y) {
-        return prey(y) && !y.life().isSleeping() && !y.isCommandPlaying() && !y.operations().active() && !y.pet().busy() && !y.isInWaterOrBubble();
+        return prey(y) && !y.life().isSleeping() && !y.isCommandPlaying() && !y.operations().active()
+                && !y.pet().busy() && !y.isInWaterOrBubble() && !y.waterDistress().active()
+                && !y.isOnFire() && !y.mind().nonYukkuri()
+                && !y.family().laboring() && !y.family().birthDuty() && !y.family().awaitingLanding();
     }
     static boolean kin(YukkuriEntity a, YukkuriEntity b) {
         if (!Recognition.recognizes(a, b)) return false;

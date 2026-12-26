@@ -46,6 +46,7 @@ import io.github.longshou.mcyukkuri.settlement.ForageGoal;
 import io.github.longshou.mcyukkuri.settlement.DenSeal;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.Kindness;
+import io.github.longshou.mcyukkuri.social.PersonGoal;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.ThreatReaction;
 import io.github.longshou.mcyukkuri.status.WeatherReaction;
@@ -81,7 +82,10 @@ final class YukkuriGoals {
     private PresentationGoals presentationGoals;
     private java.util.List<DomainHooks.Inputs> inputs;
 
-    void updateInputs() { for (var source : inputs) source.updateInputs(); }
+    void updateInputs() {
+        for (var source : inputs) source.updateInputs();
+        if (leaveHost != null) leaveHost.tickClock();
+    }
     private RoamingGoal roaming;
     private WildLookAroundGoal wildLook;
     private Kindness kindness;
@@ -91,6 +95,7 @@ final class YukkuriGoals {
     private TemptGoal tempt;
     private FoodNoticeGoal foodNotice;
     private HookRescueGoal hookRescue;
+    private LeaveHostGoal leaveHost;
     RoamingGoal roaming() { return roaming; }
     WildLookAroundGoal wildLook() { return wildLook; }
     Kindness kindness() { return kindness; }
@@ -107,7 +112,7 @@ final class YukkuriGoals {
         presentationGoals = new PresentationGoals(owner);
         goalSelector.addGoal(0, new EscapeWaterGoal());
         // A young the catch hat is unloading leaves on its own (walk to the brim or hop out); the taker's own goal only signals it.
-        executor(new LeaveHostGoal(owner));
+        executor(leaveHost = new LeaveHostGoal(owner));
         goalSelector.addGoal(0, new HotFloorGoal());
         goalSelector.addGoal(0, new HouseExitGoal());
         goalSelector.addGoal(0, new OperationGoal());
@@ -130,7 +135,9 @@ final class YukkuriGoals {
         executor(hookRescue);
         executor(owner.kinProtection());
         // A parent pleading for its young in a hand, going to lick it when let go and huddling home with it.
-        executor(owner.kinWitness());
+        executor(presentationGoals.bind(PresentationGoals.KIN, owner.kinWitness()));
+        // The person it has in mind: watched, kept off, looked for once out of sight.
+        executor(presentationGoals.bind(PresentationGoals.PERSON, new PersonGoal(owner)));
         goalSelector.addGoal(1, presentationGoals.bind(PresentationGoals.THREAT, new ThreatReaction.ThreatGoal(owner, hookRescue)));
         executor(new LearnedFear.RetreatGoal(owner));
         executor(presentationGoals.bind(PresentationGoals.WEATHER, new WeatherReaction.WeatherGoal(owner)));
@@ -188,7 +195,7 @@ final class YukkuriGoals {
                 boolean sweetHold = owner.life().holdsSweet(player);
                 if (!owner.life().canEat() && !sweetHold) return false;
                 if (!owner.life().seeksOfferedFood(player)) return false;
-                if (!(LearnedFear.hungerOverrides(owner) || owner.life().personality().fear(player.getUUID()) < BondLevels.SOCIAL_FEAR_LIMIT))
+                if (!(LearnedFear.hungerOverrides(owner) || !LearnedFear.waryOf(owner, player)))
                     return false;
                 if (sweetHold && owner.pet().isPet() && owner.pet().owned(player)) return true;
                 return !owner.social().takeFoodApproach(player);
@@ -376,7 +383,7 @@ final class YukkuriGoals {
                 boolean sweetHold = owner.life().holdsSweet(p);
                 if (!owner.life().canEat() && !sweetHold) continue;
                 if (!owner.life().seeksOfferedFood(p)) continue;
-                if (!(LearnedFear.hungerOverrides(owner) || owner.life().personality().fear(p.getUUID()) < BondLevels.SOCIAL_FEAR_LIMIT))
+                if (!(LearnedFear.hungerOverrides(owner) || !LearnedFear.waryOf(owner, p)))
                     continue;
                 best = p;
                 bestDist = d;
@@ -466,6 +473,7 @@ final class YukkuriGoals {
         FleeGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
         @Override public boolean canUse() { return Pin.predatorHeld(owner) != null
                 || owner.panicTicksValue() > 0 && !owner.predator().recoveringFlight()
+                && !owner.waterDistress().active() && !owner.family().laboring() && !owner.family().birthDuty() && !owner.family().awaitingLanding()
                 && !owner.grief().protecting() && !owner.cannibalism().guarding() && !owner.cannibalism().wouldGuard() && !owner.shellRetracts() && !owner.isPassenger()
                 && !owner.family().carry().shelteredFrom(owner.status().reactions().threat().evidence()); }
         @Override public void start() {
@@ -514,7 +522,7 @@ final class YukkuriGoals {
     }
     private final class HotFloorGoal extends Goal {
         HotFloorGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP)); }
-        @Override public boolean canUse() { return owner.life().hotFloor().active() && !owner.isInWaterOrBubble(); }
+        @Override public boolean canUse() { return owner.life().hotFloor().active() && !owner.isInWaterOrBubble() && !owner.coldStiff() && !owner.inert() && Pin.predatorHeld(owner) == null; }
         @Override public boolean requiresUpdateEveryTick() { return true; }
         @Override public void start() { owner.life().wakeForDanger("hot_floor"); owner.life().interrupt(); }
         @Override public void tick() { owner.life().hotFloor().tick(); }

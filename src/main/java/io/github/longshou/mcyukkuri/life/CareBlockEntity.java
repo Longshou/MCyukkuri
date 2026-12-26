@@ -184,9 +184,9 @@ public final class CareBlockEntity extends BlockEntity implements Container {
      *  takes an eligible one without room on its floor too, which then rests beside it ({@link NestOverflow}). */
     public boolean claim(YukkuriEntity entity) {
         if(!(level instanceof ServerLevel server))return false;
+        residents.keySet().removeIf(member->{var person=FamilyData.get(server).person(member);return person!=null&&person.status!=FamilyData.Status.ALIVE;});
         reconcileGrowth(server);
         if(!canClaim(entity))return false;
-        residents.keySet().removeIf(member->{var person=FamilyData.get(server).person(member);return person!=null&&person.status!=FamilyData.Status.ALIVE;});
         var id=entity.getUUID();
         if(!owns(id)&&!(largeNest()&&!residents.isEmpty())&&!hasRoomFor(entity)){
             GameplayLog.limited(entity,"home","nest_no_body_space",200,"nest claim refused reason=no_supported_body_space nest={} block={} bodyWidth={} occupants={}", () -> new Object[]{

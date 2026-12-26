@@ -4,7 +4,7 @@
   "path": "scripts/build_ecology_audio.py",
   "args": [],
   "code": {
-    "scripts/aquestalk_prosody.py": "b5283e92881451261b0dfa2927800e2b881fde0e",
+    "scripts/aquestalk_prosody.py": "bf3834d750db05e360acc3269f8a0442150f474f",
     "scripts/build_aquestalk_dialogue.py": "c5a86f4a1730be88932119735b1a272e8d01aa95",
     "scripts/build_ecology_audio.py": "bb6bf4a744b0aac147d8d7242d2a6883b8a9bb89"
   },

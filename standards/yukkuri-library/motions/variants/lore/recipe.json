@@ -20,7 +20,7 @@
     "paper": {"clips": ["paper_pull", "paper_cover_under", "paper_cover_child", "cold_shiver"], "braid_follow": true},
     "cold-stiff": {"clips": ["cold_curl", "cold_stiff", "cold_thaw"], "braid_follow": true},
     "non-yu": {"clips": ["seize_rigid", "seize_tremble"], "braid_follow": true},
-    "sumo": {"clips": ["sumo_ready", "sumo_shove", "sumo_push_out", "sumo_win"], "braid_follow": true},
+    "sumo": {"clips": ["sumo_ready", "sumo_shove", "sumo_win", "stagger", "stagger_catch", "stagger_sit"], "braid_follow": true},
     "offering": {"clips": ["offer_plea", "offer_split"], "braid_follow": true},
     "predator-pin": {"clips": ["pinned_struggle"], "braid_follow": true},
     "brim-huddle": {"clips": ["kid_brim_huddle"], "braid_follow": true},
@@ -3478,7 +3478,8 @@
       ],
       "markers": {
         "braid_busy": 0.35
-      }
+      },
+      "lie_out": 1.5
     },
     "hat_hold": {
       "label": "辫子扶帽接生",
@@ -3527,7 +3528,7 @@
     },
     "hat_on": {
       "label": "辫子拿回帽子",
-      "duration": 1.6,
+      "duration": 1.9,
       "loop": false,
       "requires": ["marisa_hat"],
       "hat": {
@@ -3551,6 +3552,10 @@
         "settle": [
           1.15,
           1.45
+        ],
+        "back": [
+          1.45,
+          1.85
         ]
       },
       "hover": 3.0,
@@ -3567,27 +3572,30 @@
       "faces": [
         [
           0,
-          0.5,
+          0.8,
           "neutral"
         ],
         [
-          0.5,
-          1.3,
+          0.8,
+          1.6,
           "closed_smile"
         ],
         [
-          1.3,
-          61.6,
+          1.6,
+          61.9,
           "happy"
         ]
       ],
-      "lore": "the young have climbed out; the braid lifts the hat, turns it back and puts it on (hat_off played backwards)",
+      "lore": "the young have climbed out; the braid reaches out, takes the rim, lifts the hat, turns it back and puts it on (hat_off played backwards, after the reach)",
       "triggers": [
         "the cradle is no longer needed"
       ],
       "markers": {
-        "braid_free": 1.25
-      }
+        "grip": 0.45,
+        "release": 1.55,
+        "braid_free": 1.55
+      },
+      "lie_out": 1.5
     },
     "hat_off_self": {
       "label": "自己摘帽放在身前",
@@ -3703,7 +3711,8 @@
       ],
       "markers": {
         "braid_busy": 0.4,
-        "braid_free": 1.45
+        "braid_free": 1.45,
+        "grip": 0.4
       }
     },
     "hat_off_aq": {
@@ -3744,6 +3753,8 @@
       "side_lean": -3,
       "bow": -10,
       "curl": 35,
+      "rim_edge": false,
+      "lie_down": 0.9,
       "faces": [
         [
           0,
@@ -3785,6 +3796,8 @@
       "lean": -6,
       "nod": -3,
       "curl": 35,
+      "rim_edge": false,
+      "lie_down": 0.9,
       "faces": [
         [
           0,
@@ -3819,7 +3832,7 @@
     },
     "hat_on_aq": {
       "label": "辫子拿回帽子（水生大帽）",
-      "duration": 1.6,
+      "duration": 1.9,
       "loop": false,
       "requires": ["marisa_hat"],
       "hat": {
@@ -3843,6 +3856,10 @@
         "settle": [
           1.15,
           1.45
+        ],
+        "back": [
+          1.45,
+          1.85
         ]
       },
       "hover": 13.4,
@@ -3856,32 +3873,34 @@
       "side_lean": -3,
       "bow": -10,
       "curl": 35,
+      "rim_edge": false,
+      "lie_down": 0.9,
       "faces": [
         [
           0,
-          0.5,
+          0.8,
           "neutral"
         ],
         [
-          0.5,
-          1.3,
+          0.8,
+          1.6,
           "closed_smile"
         ],
         [
-          1.3,
-          61.6,
+          1.6,
+          61.9,
           "happy"
         ]
       ],
-      "lore": "the young have climbed out; the braid lifts the hat, turns it back and puts it on (hat_off played backwards)",
+      "lore": "the young have climbed out; the braid reaches out, takes the rim, lifts the hat, turns it back and puts it on (hat_off played backwards, after the reach)",
       "triggers": [
         "the cradle is no longer needed"
       ],
       "markers": {
-        "grip": 0.15,
-        "hat_clear": 0.45,
-        "release": 1.25,
-        "braid_free": 1.25
+        "grip": 0.45,
+        "hat_clear": 0.75,
+        "release": 1.55,
+        "braid_free": 1.55
       }
     },
     "hat_off_self_aq": {
@@ -3898,6 +3917,12 @@
             0.95,
             0.3,
             0.25
+          ],
+          [
+            0.9,
+            0.95,
+            -0.25,
+            0.3
           ],
           [
             1.1,
@@ -3940,6 +3965,7 @@
       "side_lean": -3,
       "bow": -10,
       "curl": 35,
+      "rim_edge": false,
       "faces": [
         [
           0,
@@ -3974,6 +4000,12 @@
             0.87,
             0.1,
             0.5
+          ],
+          [
+            0.9,
+            0.95,
+            -0.25,
+            0.3
           ],
           [
             1.2,
@@ -4016,6 +4048,7 @@
       "side_lean": -3,
       "bow": -10,
       "curl": 35,
+      "rim_edge": false,
       "faces": [
         [
           0,
@@ -7476,8 +7509,8 @@
       "roll_keys": [[0, 0.5], [0.24, 3.8], [0.46, 4.5], [0.78, 1.2], [1.04, -0.5], [1.32, -3.6], [1.56, -4.2], [1.98, -1.0], [2.4, 0.5]],
       "reach_keys": [[0, 0.005], [0.46, 0.045], [0.82, 0.01], [1.04, 0.005], [1.56, 0.036], [2.02, 0.008], [2.4, 0.005]],
       "sway_keys": [[0, 0], [0.46, -0.024], [0.82, -0.006], [1.04, 0], [1.56, 0.022], [2.02, 0.005], [2.4, 0]],
-      "faces": [[0, 1.05, "cold"], [1.05, 1.75, "teary_pant"], [1.75, 2.4, "cold"]],
-      "lore": "Project design (BD-25 frail gait): a starving or exhausted yukkuri (BodyAbility.frail) dragging itself along with no spring or air time. Low slumped carriage (height 0.85-0.89), two uneven laboured drag-steps separated by weary stalls where the body sags and wobbles laterally; travel belongs to the motor (Slowness II / fatigue pace). Faces stay tired but awake and in discomfort (cold strained half-lidded eyes into teary_pant on the effort), never sleepy. Composed pitch and roll stay under 9 degrees.",
+      "faces": [[0, 1.05, "confused_small"], [1.05, 1.75, "teary_pant"], [1.75, 2.4, "confused_small"]],
+      "lore": "Project design (BD-25 frail gait): a starving or exhausted yukkuri (BodyAbility.frail) dragging itself along with no spring or air time. Low slumped carriage (height 0.85-0.89), two uneven laboured drag-steps separated by weary stalls where the body sags and wobbles laterally; travel belongs to the motor (Slowness II / fatigue pace). Faces stay tired and uneasy (confused_small into teary_pant on the effort), never freezing cold or sleepy. Composed pitch and roll stay under 9 degrees.",
       "triggers": [
         "frail ground walk (PresentationArbiter walking/panic when BodyAbility.frail and not crawling)"
       ]
@@ -8332,27 +8365,78 @@
       "triggers": ["sumo_prepare"]
     },
     "sumo_shove": {
-      "label": "相扑冲撞推挤",
-      "duration": 1.0,
-      "loop": true,
-      "requires": ["all"],
-      "faces": [
-        [0, 1.0, "smug"]
-      ],
-      "lore": "Ritual sumo charge and body-to-body shove (SC-09, W2): synced to the 20-tick (1.0 s) sumo contact cadence — coil low, surge forward into body-to-body clash with impact squash, grind laterally under braced pressure, then reset; body only, composed tilt <= 11 degrees.",
-      "triggers": ["sumo_push"]
-    },
-    "sumo_push_out": {
-      "label": "相扑被推出倾倒",
-      "duration": 1.6,
+      "label": "贴脸顶推",
+      "duration": 1.65,
       "loop": false,
       "requires": ["all"],
-      "faces": [
-        [0, 0.6, "landing"],
-        [0.6, 1.6, "ashamed"]
-      ],
-      "lore": "Sumo push-out loser reaction (SC-09, W2): driven backward off balance by the decisive shove, pitching back and tipping sideways with a yaw skid and landing wobble before righting upright; body only, composed tilt <= 11 degrees.",
-      "triggers": ["sumo_push_out"]
+      "markers": {"launch": 0.34, "impact": 0.5, "give": 1.1, "settled": 1.6},
+      "game_parameters": ["reach"],
+      "front_ratio": 0.503,
+      "reach": 0.16,
+      "flatten": 0.2,
+      "crouch": 0.2,
+      "draw_back": 0.09,
+      "follow": 0.07,
+      "wiggle": 7,
+      "tilt_max": 14,
+      "tilt_why": "用户 12-26「FM30可以把摔跤时的推搡做得更夸张一点」：发力前倾与顶开后的前冲",
+      "contact_tolerance": 0.01,
+      "faces": [[0, 0.5, "pursed"], [0.5, 1.15, "landing"], [1.15, 1.65, "pursed"]],
+      "lore": "One shove of a bout (user 12-26: 摔跤时的推搡做得更夸张一点; wiki SC-09, W2 sumo): both bodies play it on one clock. Sink back with a wiggle of the rear, dart in, meet cheek to cheek (impact) and flatten, strain in two swelling heaves with a shudder, burst through when the other gives (give). The one who gives leaves this clip at `give` for stagger. The motor owns the travel to the touch (motor/action/Clash): the front stands `reach` of the body height before the resting face from impact to give. front_ratio: resting skin front over height (4.83/9.6).",
+      "triggers": ["motor Clash: every shove of a sumo bout"]
+    },
+    "stagger": {
+      "label": "失衡踉跄后退",
+      "duration": 0.6,
+      "loop": true,
+      "requires": ["all"],
+      "markers": {"plant": 0.3},
+      "height_keys": [[0, 0.9], [0.13, 1.06], [0.3, 0.9], [0.43, 1.06], [0.6, 0.9]],
+      "hops": [[0.0, 0.05, 0.25, 0.32, 0.1, 0.0], [0.3, 0.35, 0.55, 0.6, 0.1, 0.0]],
+      "pitch_keys": [[0, 9], [0.14, 14], [0.3, 9], [0.44, 14], [0.6, 9]],
+      "yaw_keys": [[0, -11], [0.3, 11], [0.6, -11]],
+      "roll_keys": [[0, 12], [0.3, -12], [0.6, 12]],
+      "tilt_max": 19,
+      "tilt_why": "用户 12-26「比如最后败退时被推搡得踉跄几下，或者被推搡得远一些」：被外力推得失去平衡，后仰着左右歪倒着连退几步",
+      "faces": [[0, 0.6, "surprise"]],
+      "lore": "A body thrown off its balance totters backwards: two steps to the loop, each a short hop onto one side of the sole, leaning back and swaying over to the planted side. General: any push that is stronger than the footing (motor/action/Stagger), which owns the travel and ends on a planted step (plant: half the loop).",
+      "triggers": ["motor Stagger: each step of a body pushed off its balance"]
+    },
+    "stagger_catch": {
+      "label": "晃了几晃站稳",
+      "duration": 1.1,
+      "loop": false,
+      "requires": ["all"],
+      "markers": {"caught": 0.7},
+      "height_keys": [[0, 0.9], [0.18, 1.07], [0.42, 0.87], [0.66, 1.03], [0.88, 0.98], [1.1, 1]],
+      "pitch_keys": [[0, 9], [0.18, 16], [0.44, -9], [0.68, 5], [0.9, -2], [1.1, 0]],
+      "roll_keys": [[0, 8], [0.22, -6], [0.48, 5], [0.72, -2.5], [1.1, 0]],
+      "yaw_keys": [[0, -8], [0.3, 6], [0.6, -4], [0.9, 1.5], [1.1, 0]],
+      "reach_keys": [[0, 0], [0.18, -0.05], [0.44, 0.06], [0.68, -0.015], [1.1, 0]],
+      "tilt_max": 19,
+      "tilt_why": "踉跄后退的最后一步：后仰到快翻过去又往前扑回来，同 stagger",
+      "contact_tolerance": 0.01,
+      "faces": [[0, 0.6, "surprise"], [0.6, 1.1, "pursed"]],
+      "lore": "The last step of a stagger holds: the body rocks far back, throws itself forward again, bobs once and stands. caught: steady enough to act again.",
+      "triggers": ["motor Stagger: a body that catches itself"]
+    },
+    "stagger_sit": {
+      "label": "一屁股跌坐甩头站起",
+      "duration": 2.4,
+      "loop": false,
+      "requires": ["all"],
+      "markers": {"sit": 0.24, "dazed": 1.1, "shake": 1.3, "up": 2.0},
+      "height_keys": [[0, 0.95], [0.14, 1.09], [0.24, 0.72], [0.36, 1.02], [0.5, 0.84], [0.66, 0.93], [1.8, 0.92], [1.9, 0.82], [2.03, 1.1], [2.14, 0.9], [2.26, 1.02], [2.4, 1]],
+      "hops": [[0.22, 0.26, 0.44, 0.52, 0.09, 0.0], [1.88, 1.96, 2.1, 2.18, 0.05, 0.0]],
+      "pitch_keys": [[0, 11], [0.14, 24], [0.24, 31], [0.36, 23], [0.5, 27], [1.72, 25], [1.9, 20], [2.04, -7], [2.2, 2], [2.4, 0]],
+      "roll_keys": [[0, 6], [0.24, 0], [0.55, 0], [0.76, 8], [1.0, -8], [1.2, 4], [1.32, 0], [2.4, 0]],
+      "yaw_keys": [[0, -6], [0.24, 0], [0.62, 6], [0.88, 0], [1.1, -5], [1.3, 0], [1.38, 16], [1.48, -16], [1.58, 13], [1.68, -9], [1.78, 0], [2.4, 0]],
+      "tilt_max": 34,
+      "tilt_why": "用户 12-26「被推搡得踉跄几下，或者被推搡得远一些」：外力推倒、一屁股跌坐在地，身体后仰着坐在后底缘上，再甩甩头站起",
+      "contact_tolerance": 0.01,
+      "faces": [[0, 1.1, "landing"], [1.1, 2.4, "confused_small"]],
+      "lore": "A stagger that does not hold ends on the rump: tip back, thump down flat (sit), bounce, sway round dizzily, shake the head (shake) and hop up again (up: standing, able to act). Funny, never hurting: no tears.",
+      "triggers": ["motor Stagger: a body that loses its balance, or whose way ends at a wall or a brink"]
     },
     "sumo_win": {
       "label": "相扑胜者得意",
@@ -9328,8 +9412,10 @@
     "seize_tremble",
     "sumo_ready",
     "sumo_shove",
-    "sumo_push_out",
     "sumo_win",
+    "stagger",
+    "stagger_catch",
+    "stagger_sit",
     "rump_dance",
     "offer_plea",
     "offer_split",

@@ -131,6 +131,33 @@ class DialogueStyleTest {
                 choices, List.of("simple", "plain"), List.of(), Set.of(), rng).id());
     }
 
+    @Test void resolveChoicesMergesUncoveredSharedVariantsWhileKeepingSpeciesFirst() {
+        var spPlain = line("sp_plain", null);
+        var spTimid = line("sp_timid", "timid");
+        var shPlain = new NativeDialogue.Line("sh_plain", "k.sh_plain", "*", "*", List.of("greet"), 50, "", null, "plain", null, null);
+        var shTimid = new NativeDialogue.Line("sh_timid", "k.sh_timid", "*", "*", List.of("greet"), 50, "", null, "timid", null, null);
+        var shPolite = new NativeDialogue.Line("sh_polite", "k.sh_polite", "*", "*", List.of("greet"), 50, "", null, "polite", null, null);
+        var shHurt = new NativeDialogue.Line("sh_hurt", "k.sh_hurt", "*", "*", List.of("greet"), 50, "", null, "hurt_bad", null, null);
+
+        Map<String, List<NativeDialogue.Line>> table = Map.of(
+                "reimu/adult/greet", List.of(spPlain, spTimid),
+                "reimu/young/greet", List.of(spPlain),
+                "*/*/greet", List.of(shPlain, shTimid, shPolite, shHurt));
+
+        // Species plain (null) and timid keep first place; shared plain/timid stay out; shared polite/hurt_bad join.
+        var adult = NativeDialogue.resolveChoices(table, "reimu", "adult", null, "greet");
+        assertEquals(List.of("sp_plain", "sp_timid", "sh_polite", "sh_hurt"),
+                adult.stream().map(NativeDialogue.Line::id).toList());
+        // Baby falls back to young (only plain) and inherits shared timid/polite/hurt_bad.
+        var baby = NativeDialogue.resolveChoices(table, "reimu", "baby", null, "greet");
+        assertEquals(List.of("sp_plain", "sh_timid", "sh_polite", "sh_hurt"),
+                baby.stream().map(NativeDialogue.Line::id).toList());
+        // Unlisted species receives the full shared pool.
+        var marisa = NativeDialogue.resolveChoices(table, "marisa", "adult", null, "greet");
+        assertEquals(List.of("sh_plain", "sh_timid", "sh_polite", "sh_hurt"),
+                marisa.stream().map(NativeDialogue.Line::id).toList());
+    }
+
     @Test void shownResolvesChineseDialogueTextAndPlaceholders() {
         String keyWithSelf = NativeDialogue.lines().stream()
                 .map(NativeDialogue.Line::key)
@@ -150,5 +177,15 @@ class DialogueStyleTest {
         assertFalse(NativeDialogue.shown(keyWithMister, "reimu", true, true, null).contains("{mister}"));
 
         assertEquals("unknown.dialogue.key", NativeDialogue.shown("unknown.dialogue.key", "reimu", false, false, null));
+    }
+
+    @Test void forRelationStripsPetTagsForNonOwnersAndKeepsThemForOwners() {
+        var petWarm = List.of("pet_warm", "warm", "pet", "plain");
+        assertEquals(List.of("warm", "plain"), DialogueStyle.forRelation(petWarm, null));
+        assertEquals(List.of("warm", "plain"), DialogueStyle.forRelation(petWarm, SpeechAddress.HumanRelation.STRANGER));
+        assertEquals(List.of("fond", "pet_warm", "warm", "pet", "plain"),
+                DialogueStyle.forRelation(petWarm, SpeechAddress.HumanRelation.OWNER_FOND));
+        assertEquals(List.of("wary", "pet_warm", "warm", "pet", "plain"),
+                DialogueStyle.forRelation(petWarm, SpeechAddress.HumanRelation.OWNER_WARY));
     }
 }

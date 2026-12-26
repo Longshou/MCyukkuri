@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.client;
 
+import io.github.longshou.mcyukkuri.life.InfantFood;
 import io.github.longshou.mcyukkuri.motor.ContactGeometry;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 
@@ -53,9 +54,16 @@ final class HeldItemPresentation {
         return count == 2 ? .55f : count == 3 ? .8f : 1f;
     }
 
+    /** Hair-grip cargo sits on the braid tuft (mouth free) except while chewing mash for a child. */
+    static boolean braidCarried(YukkuriView entity) {
+        var carried = entity.getCarriedItem();
+        return !carried.isEmpty() && ContactGeometry.braided(entity)
+                && !Behaviors.FAMILY_CHEW.equals(entity.getBehaviorId()) && !InfantFood.isMash(carried);
+    }
+
     static boolean closedGrip(YukkuriView entity) {
         String behavior=entity.getBehaviorId();
-        return !entity.profile().houseBody()&&(!entity.getMouthItem().isEmpty()&&!entity.foodOnBraid()||!entity.getCarriedItem().isEmpty())
+        return !entity.profile().houseBody()&&(!entity.getMouthItem().isEmpty()&&!entity.foodOnBraid()||!entity.getCarriedItem().isEmpty()&&!braidCarried(entity))
                 &&!behavior.equals(Behaviors.FAMILY_CHEW)
                 &&!behavior.equals(Behaviors.BOAT_FEED_YOUNG);
     }

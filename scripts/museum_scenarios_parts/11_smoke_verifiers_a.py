@@ -1665,20 +1665,23 @@ _smoke('nuzzle_shapes', 2400, [
     (rf'\[daily\][^\n]*(?:uuid={_step_low} [^\n]*peer rub started partner={_step_high}'
      rf'|uuid={_step_high} [^\n]*peer rub started partner={_step_low}) mode=LEVEL\b'),
 ])
-_SUMO_PUSHED_FACES = {'ashamed', 'surprise', 'teary_pant', 'angry'}
+_SUMO_PUSHED_FACES = {'confused', 'surprise', 'blank_confused', 'impact'}
 
 
 def _verify_marisa_sumo(window):
-    """All three pairs complete sumo, pushed-back faces vary across the four allowed expressions with no
-    consecutive duplicates per subject, and winner/loser speak their sumo lines."""
+    """All three pairs complete sumo, every loser really totters off, pushed-back faces vary across the four allowed expressions with
+    no consecutive duplicates per subject, and winner/loser speak their sumo lines."""
     done = re.findall(r'\[social\][^\n]* sumo completed winner=([\w-]+) loser=([\w-]+) [^\n]*loserFace=(\w+)', window)
     if len(done) < 3:
         return f'expected at least 3 completed sumo bouts, saw {len(done)}'
-    beats = re.findall(r'\[choreo\][^\n]*uuid=([\w-]+) [^\n]*beat=(sumo_(?:pushed_back|push_out|win)) face=(\w+) line=(\w+)', window)
+    for _, loser, _ in done:
+        if not re.search(rf'\[action\][^\n]*uuid={loser} [^\n]*start id=stagger ', window):
+            return f'{loser} lost its bout without ever losing its balance'
+    beats = re.findall(r'\[choreo\][^\n]*uuid=([\w-]+) [^\n]*beat=(sumo_(?:pushed_back|win)) face=(\w+) line=(\w+)', window)
     pushed_faces = []
     per_actor = {}
     for who, beat, shown, line in beats:
-        if beat in ('sumo_pushed_back', 'sumo_push_out'):
+        if beat == 'sumo_pushed_back':
             if shown not in _SUMO_PUSHED_FACES:
                 return f'{who} {beat} used unexpected pushed face {shown}'
             pushed_faces.append(shown)
@@ -1687,8 +1690,8 @@ def _verify_marisa_sumo(window):
         return f'sumo pushed faces showed no variety: {pushed_faces}'
     for who, seq in per_actor.items():
         for (b1, f1), (b2, f2) in zip(seq, seq[1:]):
-            # Within one bout (pushed_back -> pushed_back or pushed_back -> push_out), consecutive faces must not repeat.
-            if b1 == 'sumo_pushed_back' and f1 == f2:
+            # Two shoves on end never leave the same face.
+            if f1 == f2:
                 return f'{who} repeated consecutive sumo pushed face {f1} across {b1}->{b2}'
     if not re.search(r'\[social\][^\n]* sumo speech role=winner event=sumo_win spoken=true\b', window):
         return 'no sumo winner spoke sumo_win'
@@ -1701,6 +1704,11 @@ _smoke('marisa_sumo', 1800, [
     r'\[social\][^\n]* sumo pushed_back face=',
 ])
 next(s for s in S if s.id == 'marisa_sumo').smoke['verify'] = _verify_marisa_sumo
+# Water behind the one, a wall behind the other: whoever is thrown that way sits down at the edge instead of going over it.
+_smoke('sumo_edge', 900, [
+    r'\[social\][^\n]* sumo completed winner=',
+    r'\[action\][^\n]* end id=stagger [^\n]*end=(?:brink|wall)\b',
+], forbid=[r'\[action\][^\n]* end id=stagger [^\n]*off_the_floor'])
 # The north claim leaves both a quarrel record and one of them walks up to make up and is answered; the hostile south pair has its
 # record too but neither approaches.
 _qn = [_uuid_text('quarrel_makeup', n) for n in ('claimer', 'rival')]
@@ -2065,18 +2073,16 @@ def _verify_punishment(window):
         # TN-08: the nerve a body keeps scales with its boldness, so a bold one is not frozen by the second blow.
         if victim == 'a3_defy' and hits[1][0] != 'DEFIANT':
             return f'{victim} must stay defiant through the second blow: {hits}'
-    for observer, victim, choice in (('a3_shrink', 'a3_plead', 'SHRINK'), ('a3_still', 'a3_freeze', 'FREEZE'),
-                                     ('a3_kin', 'a3_defy', '(?:TURN_TO_KIN|PROTECT)')):
+    for observer, victim, choice in (('a3_shrink', 'a3_plead', 'SHRINK'), ('a3_still', 'a3_freeze', 'FREEZE')):
         pattern = _punishment_witness.format(uuid=_uuid_text(_punishment_scene, observer),
                                              victim=_uuid_text(_punishment_scene, victim), actor=_fear_holder, response=choice)
         if len(re.findall(pattern, window)) != 2:
             return f'{observer} must show {choice} through glass on both blows'
     parent, child = (_uuid_text(_punishment_scene, name) for name in ('a3_kin', 'a3_defy'))
-    draw = rf'\[social\][^\n]* uuid={parent} t=(\d+)[^\n]* protection puff victim={child} attacker={_fear_holder} [^\n]* accepted=(true|false)'
-    shown = rf'\[punishment\][^\n]* uuid={parent} t=(\d+)[^\n]* witness victim={child} actor={_fear_holder} incident=hurt response=PROTECT\b'
-    draws = re.findall(draw, window)
-    if len(draws) != 2 or [tick for tick, accepted in draws if accepted == 'true'] != re.findall(shown, window):
-        return f'Expected one human-hit protective puff draw per blow and a puff for each accepted draw: {draws}'
+    # The mother makes up her mind about her struck child at each blow by the one weighing every kin has (family/KinStand).
+    stands = re.findall(rf'\[kin\][^\n]* uuid={parent} [^\n]* stands kin=\d+ victim={child} choice=(\w+)', window)
+    if len(stands) != 2 or stands[0] == 'FLEE':
+        return f'the attached mother must answer both blows on her child, and stand by it at the first: {stands}'
     return _struck_speech(window)
 
 _punishment_smoke['verify'] = _verify_punishment
@@ -2084,7 +2090,7 @@ _punishment_smoke['verify'] = _verify_punishment
 _smoke('learned_holder', 500, [
     rf'\[threat\][^\n]* uuid={_uuid_text("learned_holder","witness")} [^\n]* fear learned holder={_fear_holder} [^\n]*incident=vibrate fear=0 -> 15',
     rf'\[threat\][^\n]* uuid={_uuid_text("learned_holder","witness")} [^\n]* fear learned holder={_fear_holder} [^\n]*incident=vibrate fear=15 -> 30',
-    rf'\[threat\][^\n]* uuid={_uuid_text("learned_holder","witness")} [^\n]* learned retreat end result=away holder={_fear_holder}',
+    rf'\[social\][^\n]* uuid={_uuid_text("learned_holder","witness")} [^\n]* human retreat identity=\S+ player={_fear_holder} [^\n]*moving=true',
 ], forbid=[r'\[body\][^\n]* death settled',rf'\[threat\][^\n]* uuid={_uuid_text("learned_holder","screened")} [^\n]* fear learned'])
 next(s for s in S if s.id == 'learned_holder').smoke['commands'] = [
     (43, f'execute at {sel("target")} run tp {sel("witness")} ~2 ~ ~1 facing entity {sel("target")} eyes'),

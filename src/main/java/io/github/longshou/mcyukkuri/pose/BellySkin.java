@@ -33,7 +33,7 @@ public final class BellySkin {
     private final float[] mesh;
     private final int[] firsts;
     private final Corner[] corners;
-    private final Vector3f[] points,light,even;
+    private final Vector3f[] points,straight,light,even;
     /** Three corners a triangle; what it lies on; where its corners lie on the model triangle under its middle; the paint under them, or null. */
     private final int[][] triangles;
     private final Piece[][] pieces;
@@ -46,7 +46,7 @@ public final class BellySkin {
     private float soft;
     private Skin.Deform own;
     private final Vector3f p=new Vector3f(),q=new Vector3f(),n=new Vector3f();
-    private final Vector3f[] tri=three(),lit=three(),cut=three(),cutLit=three();
+    private final Vector3f[] tri=three(),lit=three(),cut=three(),cutLit=three(),upright=three(),cutUpright=three();
     /** The skin of every form is one flat colour, so a single place of its texture serves everywhere. */
     private final float[] uv=new float[6];
 
@@ -105,7 +105,7 @@ public final class BellySkin {
         for(var k:faces)for(int i=0;i<k.length;i++){int next=k[(i+1)%k.length];near.get(k[i]).add(next);near.get(next).add(k[i]);}
         beside=near.stream().map(set->set.stream().mapToInt(Integer::intValue).toArray()).toArray(int[][]::new);
         for(int i=0;i<6;i++)for(int k=0;k<3;k++)uv[i]+=mesh[(firsts[0]+k)*8+3+i%2]/3;
-        points=vectors();light=vectors();even=vectors();
+        points=vectors();straight=vectors();light=vectors();even=vectors();
         ordinary=new float[triangles.length*24];
         for(int t=0,at=0;t<triangles.length;t++)for(int i=0;i<3;i++,at+=8){
             var rest=corners[triangles[t][i]].rest;ordinary[at]=rest.x;ordinary[at+1]=rest.y;ordinary[at+2]=rest.z;
@@ -182,9 +182,13 @@ public final class BellySkin {
         return home;
     }
 
-    /** This frame's skin at this amount of belly: {@code posed} gives a model vertex on the ordinary body, {@code lit} its light there. */
-    public void pose(float belly,Skin.Deform posed,Move swell,Skin.Deform lit){
-        for(int i=0;i<corners.length;i++){place(corners[i],posed,points[i]);swell.swell(points[i],corners[i].rest,corners[i].first);}
+    /** This frame's skin at this amount of belly: {@code posed} gives a model vertex on the ordinary body, {@code lit} its light there; {@code straight}
+     *  moves a posed point to its place on the belly in the frame of the root bone, before the body bows. */
+    public void pose(float belly,Skin.Deform posed,Move swell,Move straight,Skin.Deform lit){
+        for(int i=0;i<corners.length;i++){
+            place(corners[i],posed,points[i]);straight.swell(this.straight[i].set(points[i]),corners[i].rest,corners[i].first);
+            swell.swell(points[i],corners[i].rest,corners[i].first);
+        }
         for(var l:light)l.zero();
         for(var k:faces)for(int i=0;i<k.length;i++){
             var at=points[k[i]];p.set(points[k[(i+1)%k.length]]).sub(at);q.set(points[k[(i+k.length-1)%k.length]]).sub(at);
@@ -209,6 +213,10 @@ public final class BellySkin {
                 share(piece.shape.getFirst(),0);share(piece.shape.get(i),1);share(piece.shape.get(i+1),2);out.draw(cut,cutLit,uv);
             }
         }
+    }
+    /** The whole skin for the face to lie on, without what lies on the model triangles that something else draws. */
+    public void lie(IntPredicate gone,BellySurface surface){
+        draw(gone,(points,normals,at)->surface.add(points,points==tri?upright:cutUpright,normals));
     }
     /** The belly's own paint over the skin, in its own texture; none where something else draws the skin. */
     public void paint(IntPredicate gone,Sheet out){
@@ -256,23 +264,25 @@ public final class BellySkin {
         return new Laid(new int[]{home},flat(List.of(shares,shares,shares)),new float[9]);
     }
     /** The corners of one piece of it this frame, and the light there. */
-    public void piece(Laid laid,int piece,Vector3f[] out,Vector3f[] normals){
+    public void piece(Laid laid,int piece,Vector3f[] out,Vector3f[] normals){piece(laid,piece,out,normals,cutUpright);}
+    /** The same with its corners before the body bows, in the frame of the root bone. */
+    public void piece(Laid laid,int piece,Vector3f[] out,Vector3f[] normals,Vector3f[] before){
         pick(laid.on[piece]);
         for(int i=0;i<3;i++){
             int at=(piece*3+i)*3;float a=laid.skin[at],b=laid.skin[at+1],c=laid.skin[at+2];
-            out[i].set(tri[0]).mul(a).fma(b,tri[1]).fma(c,tri[2]);normals[i].set(lit[0]).mul(a).fma(b,lit[1]).fma(c,lit[2]).normalize();
+            out[i].set(tri[0]).mul(a).fma(b,tri[1]).fma(c,tri[2]);before[i].set(upright[0]).mul(a).fma(b,upright[1]).fma(c,upright[2]);normals[i].set(lit[0]).mul(a).fma(b,lit[1]).fma(c,lit[2]).normalize();
         }
     }
     /** Where a vertex of {@link #ordinary} is this frame. */
     public void vertex(int index,Vector3f out){out.set(points[triangles[index/3][index%3]]);}
     private void pick(int t){
         for(int i=0;i<3;i++){
-            int k=triangles[t][i];tri[i].set(points[k]);
+            int k=triangles[t][i];tri[i].set(points[k]);upright[i].set(straight[k]);
             if(soft>=1)lit[i].set(light[k]);else{place(on[t][i],own,lit[i]);lit[i].lerp(light[k],soft).normalize();}
         }
     }
     private void share(float[] s,int i){
-        cut[i].set(tri[0]).mul(s[0]).fma(s[1],tri[1]).fma(s[2],tri[2]);cutLit[i].set(lit[0]).mul(s[0]).fma(s[1],lit[1]).fma(s[2],lit[2]).normalize();
+        cut[i].set(tri[0]).mul(s[0]).fma(s[1],tri[1]).fma(s[2],tri[2]);cutUpright[i].set(upright[0]).mul(s[0]).fma(s[1],upright[1]).fma(s[2],upright[2]);cutLit[i].set(lit[0]).mul(s[0]).fma(s[1],lit[1]).fma(s[2],lit[2]).normalize();
     }
     /** The unposed ordinary body in these triangles, vertices of eight floats. */
     public float[] ordinary(){return ordinary;}

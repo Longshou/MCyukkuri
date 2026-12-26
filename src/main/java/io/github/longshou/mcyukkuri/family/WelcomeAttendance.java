@@ -5,6 +5,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.intent.Conductor;
+import io.github.longshou.mcyukkuri.life.Participation;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
@@ -53,7 +54,8 @@ final class WelcomeAttendance implements TableauAttendee {
         var own = o.brood();
         if (e.level().isClientSide || o.stage() == FamilyLife.Stage.BABY || o.laboring()
                 || own != null && !own.cancelled && !own.complete()
-                || Conductor.roleOf(e) != null || e.life().isSleeping() || !FamilyLife.ordinaryLandFree(e) || o.carry().carrying()) return null;
+                || Conductor.roleOf(e) != null || !Participation.physicallyPresent(e) || e.grieving()
+                || e.offering().active() || !FamilyLife.ordinaryLandFree(e) || o.carry().carrying()) return null;
         YukkuriEntity best = null;
         double bestPull = 0;
         long now = e.level().getGameTime();
@@ -94,7 +96,9 @@ final class WelcomeAttendance implements TableauAttendee {
         var c = centre();
         var e = me();
         long now = e.level().getGameTime();
-        if (c == null || e.distanceToSqr(c) > 24 * 24 || now - begun >= LIMIT) return false;
+        if (c == null || !Participation.physicallyPresent(e) || e.offering().active()
+                || !FamilyLife.ordinaryLandFree(e)
+                || e.distanceToSqr(c) > 24 * 24 || now - begun >= LIMIT) return false;
         // The window only decides who is still drawn: one already on her way finishes the welcome, however long she had to make way.
         return !played || e.hasReaction() || now - playedAt < 15;
     }

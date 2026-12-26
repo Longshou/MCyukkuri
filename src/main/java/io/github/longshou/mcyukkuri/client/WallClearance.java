@@ -26,7 +26,7 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /** The block collision faces beside a body, measured each frame: its loose parts are drawn on their free side ({@link WallYield}),
- *  its rigid headwear ends at a wall ({@link WallCut}) and is pushed off a neighbour's head and hat ({@link BrimTip}), while the
+ *  its rigid headwear and a limb held out end at a wall ({@link WallCut}), and a hat in an embrace is pushed off the other's head and hat ({@link BrimTip}), while the
  *  body keeps its own collision box. */
 final class WallClearance {
     private double[] boxes = new double[48];
@@ -145,11 +145,11 @@ final class WallClearance {
         return faces.isEmpty() && !Double.isFinite(paperCeiling) && brim == null ? null : this;
     }
 
-    /** Whether the body wears its own wide hat, not one drawn as a prop or a piece of junk, on its own feet and with no young on the brim. */
+    /** Whether the body lies against another in its own wide hat, not one drawn as a prop or a piece of junk, with no young on the brim. */
     private static boolean givesWay(YukkuriView entity) {
-        return entity.hasVisibleAccessory() && entity.subspeciesKind().hatProp() == null
+        return entity.embracing() && entity.hasVisibleAccessory() && entity.subspeciesKind().hatProp() == null
                 && Headwear.visualJunk(entity.visibleHeadwear()) == null && YukkuriModel.get(entity.assetId()).brim() != null
-                && !entity.isPassenger() && (!entity.isVehicle() || ParentCarry.riders(entity, ParentCarry.Hold.BRIM).isEmpty());
+                && (!entity.isVehicle() || ParentCarry.riders(entity, ParentCarry.Hold.BRIM).isEmpty());
     }
 
     private static double hatSize(YukkuriView entity) {
@@ -226,13 +226,17 @@ final class WallClearance {
     /** Posed model units under {@code pose} to the faces' frame: blocks from the body axis, above the feet. */
     Matrix4f frame(Matrix4f pose, Matrix4f target) { return target.translation(-originX, -originY, -originZ).mul(pose).scale(1 / 16f); }
 
-    VertexConsumer tuck(VertexConsumer source) {
+    /** A loose part on the free side of the faces; by the share {@code whole} it keeps its shape instead and ends at a block wall. */
+    VertexConsumer tuck(VertexConsumer source, float whole) {
         if (faces.isEmpty()) return source;
+        if (whole > 0) source = cutAtWalls(source);
+        if (whole == 1) return source;
         tuck.source = source;
+        tuck.whole = whole;
         return tuck;
     }
 
-    /** Rigid headwear keeps its shape: it ends at a block wall, and never gives way to the body of another yukkuri. */
+    /** What keeps its shape ends at a block wall, and never gives way to the body of another yukkuri. */
     VertexConsumer cutAtWalls(VertexConsumer source) {
         if (walls.isEmpty()) return source;
         cut.source = source;
@@ -244,13 +248,13 @@ final class WallClearance {
 
     /**
      * Push the worn hat off the neighbours, as this frame poses both. {@code pose} draws the body, {@code crown} is where a pregnant belly carries its hat,
-     * {@code worn} are the bones on {@code hat}, and {@code share} is what a braid holding the hat leaves to the head.
+     * and {@code worn} are the bones on {@code hat}.
      */
-    void pushHat(Matrix4f pose, Matrix4f[] world, int head, int hat, int[] worn, Matrix4f crown, float share) {
+    void pushHat(Matrix4f pose, Matrix4f[] world, int head, int hat, int[] worn, Matrix4f crown) {
         if (brim == null) return;
         hatFrame.translation(-originX, -originY, -originZ).mul(pose).scale(1 / 16f)
                 .mul(crown).mul(world[hat]);
-        share *= brim.free(world[head], world[hat], hatFrame.transformDirection(pressed.set(0, 1, 0)).normalize().y);
+        float share = brim.free(world[head], world[hat], hatFrame.transformDirection(pressed.set(0, 1, 0)).normalize().y);
         push.begin(free && share == 1);
         if (share > 0) {
             hatFrame.invert(toHat);
@@ -275,17 +279,20 @@ final class WallClearance {
 
     /** The buffer below any of this class's own wrappers. */
     static VertexConsumer source(VertexConsumer buffer) {
-        return buffer instanceof Tuck tuck ? tuck.source : buffer instanceof Cut cut ? cut.source : buffer;
+        if (buffer instanceof Tuck tuck) buffer = tuck.source;
+        return buffer instanceof Cut cut ? cut.source : buffer;
     }
 
     void finishDraw() { tuck.source = null; cut.source = null; }
 
     private final class Tuck implements VertexConsumer {
         private VertexConsumer source;
+        private float whole;
 
         @Override public VertexConsumer addVertex(float x, float y, float z) {
             float side = x - originX, front = z - originZ, height = y - originY;
             float fraction = height < low || height > high ? 1 : WallYield.press(faces, side, height, front);
+            fraction += (1 - fraction) * whole;
             source.addVertex(originX + side * fraction, y, originZ + front * fraction);
             return this;
         }

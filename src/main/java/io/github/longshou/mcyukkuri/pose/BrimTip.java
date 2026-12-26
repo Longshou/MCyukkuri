@@ -6,7 +6,8 @@ import org.joml.Vector2f;
 import org.joml.Vector3f;
 
 /**
- * How a wide rigid brim gives way to the neighbours it meets. It neither bends nor passes through them: the whole hat is pushed
+ * How a wide rigid brim gives way to the one its wearer lies against ({@link #embrace}); at any other time a hat sits as the clip
+ * poses it and may pass through a neighbour a little. It neither bends nor passes through them: the whole hat is pushed
  * off them, sliding away over the head and tipping up on their side in one movement, just as far as it takes until every part of
  * them is either under the brim or beside it. Of two brims the one that lies over the other gives way and the other stays level
  * ({@link #over}). Everything is measured in the hat's own frame as posed, so a bow, a hop or a hat worn askew needs no rule of
@@ -63,6 +64,11 @@ public final class BrimTip {
             side = Math.max(side, vertices[i * 8]);
         }
         return side > 0 && high - low < side / 4 ? new BrimTip(vertices, brim, low) : null;
+    }
+
+    /** Whether two lie against each other in this clip: cheek to cheek, or a parent and its young in a hug. */
+    public static boolean embrace(String clip) {
+        return clip.startsWith("snuggle_") || clip.startsWith("kin_hug_") || clip.startsWith("kin_nestle_");
     }
 
     /** Whether the first of two hats that are free to give way lies over the second and so is the one that does: the larger, and of

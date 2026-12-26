@@ -15,10 +15,10 @@
   },
   "inputs": {
     "buckets": {
-      "src/main/resources/assets/mcyukkuri/yukkuri/": "aa3f365a75e8bad34532e7dd1e6c1e9b7504da0da17a315332b46a84495c5df9",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "4294fade2e59c7f4314338419d048f2782b8efc4be79b2aa8dcb5647dc897ebb",
+      "src/main/resources/assets/mcyukkuri/yukkuri/": "bd29bc0781f22c928058c47ca17efd9e6a860946d744a1035ff6bcba4f1a86f1",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "80b900bc53324a6604ad4faa683f004145fdab2e519a15e341532c83a0dd2031",
       "standards/yukkuri-library/drafts/body-marks/hair-wounds/": "800f463fe53126350a0355684d20f3679b8e33afd1f290ce40da19ae668c7cff",
-      "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/": "570fbdd46f1d1a565e5ae4b8f96b8223d95bc1d4449620b0026e57eea8af55ec"
+      "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/": "e1a5e7b22e9301857fa29a2648d1b54b33a8d4ce0e042335807f3c3cf199b2e3"
     }
   },
   "outputs": {
@@ -60,8 +60,8 @@
   ],
   "reads": {
     "buckets": {
-      "src/main/resources/assets/mcyukkuri/yukkuri/": "aa3f365a75e8bad34532e7dd1e6c1e9b7504da0da17a315332b46a84495c5df9",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "4294fade2e59c7f4314338419d048f2782b8efc4be79b2aa8dcb5647dc897ebb",
+      "src/main/resources/assets/mcyukkuri/yukkuri/": "bd29bc0781f22c928058c47ca17efd9e6a860946d744a1035ff6bcba4f1a86f1",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "80b900bc53324a6604ad4faa683f004145fdab2e519a15e341532c83a0dd2031",
       "standards/yukkuri-library/drafts/body-marks/hair-wounds/": "a9c9209941f4d6b6a15ae89a59a6ecba5c1d15eeccc9b4651ebcf1789c51b65e",
       "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/": "35ab227902707b0dcf84d85b69b468c442bf969ec099761712acf67efff8d558"
     }
@@ -93,18 +93,18 @@
     "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/species/remilia": "0d21a2f27b62"
   },
   "producers": {
-    "alice-appearance": "f6c05ff60eec49cd",
-    "placement-fit": "1cee223020aef49a",
-    "predator-assets": "d82f1cfa93a1639c",
-    "rare-forms": "142995d86561125a",
+    "alice-appearance": "a6d23c47c44d55bf",
+    "placement-fit": "fe2f49c6f76b13ae",
+    "predator-assets": "97de56cfac0b4e8f",
+    "rare-forms": "48347a1e325e7454",
     "source:standards/yukkuri-library/drafts/body-marks/hair-wounds/build.py": "afee228db7c8534c",
     "subspecies": "384791b4e6d87a17"
   },
   "ledger": {
     "path": "art/source/hair-wounds/manifest.json",
     "kind": "manifest_files",
-    "blob": "7b645e5a33854584f1df9cba15002802f38982e8",
+    "blob": "9058a7b8e48142fbec834073738fa05a652784ca",
     "inputs_digest": "70bf25d0546330aacf896a813468990abd0e54d8e90b263c5d584e247efd5ad3",
-    "outputs_digest": "12eb83ab729adbc30f4499fe6f5f3eccfb1eb9368c12ea970e00992d4597ebe8"
+    "outputs_digest": "08a2a1ad81483ef4dc271a223792664fc5c9920f5b8ac90f6b53a7d0aa02b1d1"
   }
 }

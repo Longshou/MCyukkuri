@@ -63,6 +63,12 @@ public final class AskLedger {
         return found;
     }
 
+    /** Game tick when {@code incident} was opened, or {@link Long#MAX_VALUE} when unknown/settled. */
+    public long openedAt(String incident) {
+        var i = open.get(incident);
+        return i == null ? Long.MAX_VALUE : i.opened;
+    }
+
     /** The one decision of {@code ask.helper()} for its incident: drawn now when there is none ({@code roll} uniform 0..1, accepted below {@code chance}), else the kept one. */
     public Decision decide(Ask ask, double chance, DoubleSupplier roll, Entity at) {
         prune();

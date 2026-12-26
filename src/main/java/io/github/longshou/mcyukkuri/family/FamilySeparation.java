@@ -9,10 +9,12 @@ import io.github.longshou.mcyukkuri.shop.ShopRegistry;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Identity;
+import io.github.longshou.mcyukkuri.status.ThreatReaction;
 import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
@@ -25,6 +27,13 @@ final class FamilySeparation {
     private final Headcount count;
     Headcount headcount() { return count; }
     private boolean lost, desperate;
+    /** Child separation clock, farthest gap seen, danger flag, and whether the last reunion was strong enough for tears. */
+    private int lostTicks;
+    private double lostMaxDist;
+    private boolean lostDanger, lastReunionTeary;
+    private UUID lastReunionPeer;
+    private long lastReunionAt = -1;
+    private KinReunion.ChildLostStage lastLostStage = KinReunion.ChildLostStage.PLAY;
     private int hungerDecision;
     /** Loaded ticks spent away from the home it has (none before it has one), and the tick it last came home after a real absence
      *  (transient; kin at home welcome it). */
@@ -33,6 +42,27 @@ final class FamilySeparation {
     /** An absence shorter than this (30 s, project design) is a step out of the door, not a homecoming. */
     private static final int ABSENCE=600;
     long cameHome(){return cameHome;}
+    boolean lastReunionTeary(){return lastReunionTeary;}
+    /** Whether the current or just-closed separation with {@code peer} warrants tears. */
+    boolean reunionTeary(UUID peer) {
+        if (peer == null) return false;
+        var e = o.entity();
+        var episode = count.existing(peer);
+        if (episode != null) {
+            long apart = Math.max(episode.worry, o.call().callingTicks(peer));
+            var found = o.level().getEntity(peer);
+            double dist = found instanceof YukkuriEntity other ? Math.max(episode.maxDistance, e.distanceTo(other)) : episode.maxDistance;
+            boolean danger = episode.danger || inDanger(e) || found instanceof YukkuriEntity other && inDanger(other);
+            return KinReunion.tearyReunion(KinReunion.reunionRelief(apart, dist, danger, e.life().personality().attachment()));
+        }
+        if (lost && java.util.Arrays.asList(o.caregiverIds()).contains(peer)) {
+            var found = o.level().getEntity(peer);
+            double dist = found instanceof YukkuriEntity other ? Math.max(lostMaxDist, e.distanceTo(other)) : lostMaxDist;
+            boolean danger = lostDanger || inDanger(e) || found instanceof YukkuriEntity other && inDanger(other);
+            return KinReunion.tearyReunion(KinReunion.reunionRelief(lostTicks, dist, danger, e.life().personality().attachment()));
+        }
+        return lastReunionTeary && (lastReunionPeer == null || peer.equals(lastReunionPeer)) && o.level().getGameTime() - lastReunionAt <= 400;
+    }
     FamilySeparation(FamilyLife owner){o=owner;absence=new KinAbsence(owner);count=new Headcount(owner);}
     KinAbsence absence(){return absence;}
     boolean emergencyForaging(){return desperate&&o.stage()==FamilyLife.Stage.BABY&&o.entity().life().nutrition()<10&&!o.awaitingLanding();}
@@ -144,17 +174,31 @@ final class FamilySeparation {
     private void pressure(float perSecond,float ceiling,String cause){
         o.entity().mind().add(Math.max(0,Math.min(perSecond,ceiling-o.entity().mind().unease())),cause);
     }
+    private static boolean inDanger(YukkuriEntity e) {
+        return e.isPanicking() || e.mind().feeling().terrified()
+                || e.status().reactions().threat().stage() != ThreatReaction.Stage.NONE
+                || e.status().reactions().threat().holdingStance()
+                || e.body().condition().hasSkinOrBurnDamage() || e.hurtTime > 0;
+    }
     /** The parent found its child during search or headcount. Comfort already owns the receiving pose. */
     void reunited(YukkuriEntity child,Reunion via){
         var e=o.entity();
+        var episode=count.existing(child.getUUID());
+        long apartTicks=Math.max(episode==null?0:episode.worry,o.call().callingTicks(child.getUUID()));
+        double distNow=e.distanceTo(child);
+        double maxDist=Math.max(episode==null?0:episode.maxDistance,distNow);
+        boolean danger=(episode!=null&&episode.danger)||inDanger(e)||inDanger(child);
         if (!count.close(child.getUUID())) return;
-        // One she had called for is a relief in tears; a young that strayed and is back at her side is a glad look.
-        boolean missed=o.call().missed(child.getUUID());
+        float relief=KinReunion.reunionRelief(apartTicks,maxDist,danger,e.life().personality().attachment());
+        boolean teary=KinReunion.tearyReunion(relief);
+        lastReunionTeary=teary;
+        lastReunionPeer=child.getUUID();
+        lastReunionAt=o.level().getGameTime();
         o.call().found(child.getUUID());
-        if(via!=Reunion.COMFORT_CONTACT)Performances.play(e, "joy.child_found", Facts.of(missed?"reunion_relief":"").band(missed?"missed":"").to(child));
+        if(via!=Reunion.COMFORT_CONTACT)Performances.play(e, "joy.child_found", Facts.of(teary?"reunion_relief":"reunion_brief").band(teary?"missed":"").to(child));
         BirthStaging.affection(e);
-        GameplayLog.event(e,"family","child search reunited child={} distance={} via={}",child.getUUID(),
-                Math.round(e.distanceTo(child)*100)/100.0,via);
+        GameplayLog.event(e,"family","child search reunited child={} distance={} maxDist={} apart={} danger={} relief={} teary={} line={} via={}",child.getUUID(),
+                Math.round(distNow*100)/100.0,Math.round(maxDist*100)/100.0,apartTicks,danger,Math.round(relief*100)/100.0,teary,teary?"reunion_relief":"reunion_brief",via);
     }
     void tick(){
         if(o.entity().tickCount%20!=0)return;
@@ -179,39 +223,83 @@ final class FamilySeparation {
         boolean wasLost=lost;lost=false;
         if(!o.adult()&&!o.subadult()&&!o.awaitingLanding()&&(o.mother()!=null||o.father()!=null)){
             boolean nearby=false,sameNest=false,expectsParent=false,nearHome=nearHome(e);
+            double farthest=0;
             for(UUID id:o.caregiverIds())if(id!=null){
                 // One it never perceived does not exist for it: it does not miss her and does not cry for her.
                 if(absence.unknown(id))continue;
                 // Its own memory only: one it last saw at (or going into) the home it stands at or near is where it is, so it is not lost.
                 expectsParent|=KinSightingMath.expectsAway(absence.gone(id),absence.placedAtHome(id),nearHome);
+                var seen=absence.point(id);
+                if(seen!=null)farthest=Math.max(farthest,e.position().distanceTo(seen));
                 if(o.level().getEntity(id) instanceof YukkuriEntity parent&&parent.isAlive()&&!parent.body().dying()){
                     nearby|=KinReunion.nearby(near(e,parent),absence.present(id),count.assess(id).remembered());sameNest|=FamilyNest.sameNest(e,parent);
                 }
             }
-            lost=KinReunion.lost(expectsParent,nearby,atHome(e),o.tether().waiting(),e.predator().practisingFirstFlight(),
+            boolean rawLost=KinReunion.lost(expectsParent,nearby,atHome(e),o.tether().waiting(),e.predator().practisingFirstFlight(),
                     e.expedition().active(),e.expedition().separated());
+            int grace=KinReunion.childLostGrace(p.attachment(),p.boldness(),p.selfControl());
+            int hadLostTicks=lostTicks;
+            double hadMaxDist=lostMaxDist;
+            boolean hadDanger=lostDanger;
+            Vec3 lastParentAt=null;
+            for(UUID id:o.caregiverIds())if(id!=null&&!absence.unknown(id)){
+                var seen=absence.point(id);
+                if(seen!=null&&(lastParentAt==null||e.position().distanceToSqr(seen)<e.position().distanceToSqr(lastParentAt)))lastParentAt=seen;
+            }
+            if(rawLost){
+                lostTicks=Math.min(lostTicks+20,1_000_000);
+                lostMaxDist=Math.max(lostMaxDist,farthest);
+                lostDanger|=inDanger(e);
+                lost=lostTicks>=grace;
+            }else{
+                lostTicks=0;lostMaxDist=0;lostDanger=false;
+            }
+            var lostStage=KinReunion.childLostStage(lostTicks,grace,p.attachment(),p.boldness(),p.selfControl(),o.stage()==FamilyLife.Stage.BABY);
+            if(lostStage==KinReunion.ChildLostStage.NOTICE&&lastLostStage==KinReunion.ChildLostStage.PLAY&&Senses.awake(e)&&!e.grieving()&&!o.disowned()){
+                e.showReaction("confused_small","",FaceRules.Tier.MEDIUM);
+                if(lastParentAt!=null)e.getLookControl().setLookAt(lastParentAt.x,lastParentAt.y+.3,lastParentAt.z,30,30);
+                GameplayLog.event(e,"family","child separation notice apart={} grace={}",lostTicks,grace);
+            }
+            lastLostStage=lostStage;
             if(lost)pressure(.2f,Math.max(60,100-.4f*p.boldness()),"lost_parent");
             else if(o.stage()==FamilyLife.Stage.BABY&&!sameNest)pressure(.07f,70-.5f*p.selfControl(),"separate_nest");
             // A child driven out of the family neither cries for her nor greets her: the turn from lost to not expecting her is no reunion.
             // Nor is a parent's death, returning home alone, or waiting: joy.family_reunion plays only when a living caregiver is actually near.
             if(lost!=wasLost&&!e.grieving()&&!o.disowned()){
                 if(lost){
-                    var facts = Facts.of("lost_parent").whenSpoken(spoken -> {
-                        if (!spoken) return;
-                        Headcount.cry(e);
-                        o.call().cried();
-                    });
-                    if (e.expedition().separated()) Performances.play(e, "fear.explore_lost", facts.stage("young"));
-                    else Performances.play(e, "sad.child_lost", facts);
-                    BirthStaging.tears(e);
+                    Vec3 braveGoal=null;
+                    if(lostStage==KinReunion.ChildLostStage.BRAVE_HOME&&!e.expedition().separated()){
+                        braveGoal=FamilyProvision.entranceStand(e);
+                        if(braveGoal==null)braveGoal=lastParentAt;
+                    }
+                    if(o.startBraveHome(braveGoal)){
+                        e.speakResolved("child_lost_brave",2,spoken->{if(spoken){Headcount.cry(e);o.call().cried();}});
+                        GameplayLog.event(e,"family","child separation lost=true stage=BRAVE_HOME apart={} grace={} boldness={} selfControl={} attachment={}",
+                                lostTicks,grace,p.boldness(),p.selfControl(),p.attachment());
+                    }else{
+                        var facts = Facts.of("lost_parent").whenSpoken(spoken -> {
+                            if (!spoken) return;
+                            Headcount.cry(e);
+                            o.call().cried();
+                        });
+                        if (e.expedition().separated()) Performances.play(e, "fear.explore_lost", facts.stage("young"));
+                        else Performances.play(e, "sad.child_lost", facts);
+                        BirthStaging.tears(e);
+                        GameplayLog.event(e,"family","child separation lost=true stage=CRY apart={} grace={} unease={} boldness={} sameNest={} nearby={}",lostTicks,grace,e.mind().unease(),p.boldness(),sameNest,nearby);
+                    }
                 }else if(nearby&&!e.isPanicking()){
+                    float relief=KinReunion.reunionRelief(hadLostTicks,hadMaxDist,hadDanger||inDanger(e),p.attachment());
+                    boolean teary=KinReunion.tearyReunion(relief);
+                    lastReunionTeary=teary;
+                    lastReunionPeer=null;
+                    lastReunionAt=o.level().getGameTime();
                     regainedAt=o.level().getGameTime();
-                    Performances.play(e,"joy.family_reunion",Facts.of("child_sees_parent"));
+                    Performances.play(e,"joy.family_reunion",Facts.of(teary?"child_sees_parent":"").band(teary?"missed":""));
                     BirthStaging.affection(e);
+                    GameplayLog.event(e,"family","child separation lost=false apart={} maxDist={} danger={} relief={} teary={} unease={} boldness={} sameNest={} nearby={}",hadLostTicks,Math.round(hadMaxDist*100)/100.0,hadDanger,Math.round(relief*100)/100.0,teary,e.mind().unease(),p.boldness(),sameNest,nearby);
                 }
-                GameplayLog.event(e,"family","child separation lost={} unease={} boldness={} sameNest={} nearby={}",lost,e.mind().unease(),p.boldness(),sameNest,nearby);
             }
-        }
+        }else{lostTicks=0;lostMaxDist=0;lostDanger=false;lastLostStage=KinReunion.ChildLostStage.PLAY;}
         if (o.adult() && Senses.awake(e) && !e.inert()) checkYoung(e);
         FamilyNest.tick(e);
     }
@@ -242,6 +330,9 @@ final class FamilySeparation {
             if ((episode == null || episode.worry == 0) && o.checkingInitialSearch(id)) continue;
             episode = count.episode(id);
             episode.worry += 20;
+            var knownAt = count.memory().entry(id).lastPos();
+            if (knownAt != null) episode.maxDistance = Math.max(episode.maxDistance, e.position().distanceTo(knownAt));
+            if (inDanger(e)) episode.danger = true;
             pressure(.12f, e.settlement().society().slave() ? MindLife.UNEASY : e.mind().breakpoint() - 10, "missing_child");
             if (episode.worry == 20) {
                 Performances.play(e, "sad.child_search_start", Facts.of("child_call_ask"));
@@ -268,7 +359,7 @@ final class FamilySeparation {
     }
     void load(CompoundTag tag){
         count.load(tag);
-        desperate=tag.getBoolean("EmergencyForaging");hungerDecision=Math.clamp(tag.getInt("HungerDecision"),0,1200);lost=false;
+        desperate=tag.getBoolean("EmergencyForaging");hungerDecision=Math.clamp(tag.getInt("HungerDecision"),0,1200);lost=false;lostTicks=0;lostMaxDist=0;lostDanger=false;lastLostStage=KinReunion.ChildLostStage.PLAY;
         absence.load(tag);
     }
 }

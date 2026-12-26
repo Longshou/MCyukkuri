@@ -107,6 +107,7 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
     private boolean available(boolean pile) {
         var identity=body.status().identity();
         return body.isAlive() && !body.inert() && !body.isPassenger() && !body.isPanicking() && !body.status().reactions().threat().holdingStance()
+                && (pile || !body.life().isSleeping() && !body.life().dazed())
                 && !body.profile().houseBody() && (!body.profile().aquatic() || pile) && !body.profile().dangerToYukkuri()
                 && !body.settlement().society().slave() && identity != Identity.STOCK
                 && !body.isCommandPlaying() && !body.operations().active() && body.life().mealTicks() == 0
@@ -153,6 +154,7 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
             return contact.closeness() < BondLevels.TRUST_FAMILIAR || contact.fear() >= BondLevels.AFFECTION_FEAR_LIMIT;
         }
         if (!(visitor instanceof Player || visitor instanceof HumanNpc)
+                || !Senses.sees(body, visitor)
                 || visitor.getUUID().equals(body.pet().owner())
                 || visitor instanceof Player player && body.life().seeksOfferedFood(player)) return false;
         var contact = SocialDisposition.contact(body, visitor);
@@ -264,14 +266,6 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
         if (seen == null) return false;
         var current = home();
         if (current == null || !current.site.equals(seen.home.site) || !visit(current, seen.intruder)) { seen = null; return false; }
-        if (body.life().isSleeping()) {
-            body.life().wakeForDanger("territory");
-            scanAt = body.level().getGameTime() + LOOK;
-            var target = seen.intruder;
-            seen = null;
-            GameplayLog.event(body, "home-claim", "territory woke target={} site={}", target.getUUID(), current.site);
-            return false;
-        }
         home = current;
         intruder = seen.intruder;
         nestVisit = seen.nest;
@@ -309,7 +303,9 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
 
     /** Its own nerve before {@code other}: against another yukkuri the difference in size counts too. */
     double courage(LivingEntity other) {
-        return resolve(body, contact(other), other instanceof YukkuriEntity ? body.getBbWidth() / other.getBbWidth() : 1);
+        double nerve = resolve(body, contact(other), other instanceof YukkuriEntity ? body.getBbWidth() / other.getBbWidth() : 1);
+        // A fright this very one gave it takes the nerve to stand up to them.
+        return body.mind().feeling().fears(other.getUUID()) ? nerve - .5 : nerve;
     }
 
     boolean yieldsTo(double courage, LivingEntity against) {
@@ -492,7 +488,7 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
             HomeClaim.declareHome(body, home.site);
         // An interruption before the look became a warning (an unrelated bout took the body) answered nothing: the same
         // visitor is a fresh encounter when the body is free again, instead of being suppressed for the rest of the visit.
-        if (elapsed < LOOK) intruder = null;
+        if (elapsed < LOOK || !visit(home, intruder)) intruder = null;
         else if (offence != null && offence.actor == intruder) offence = null;
     }
 

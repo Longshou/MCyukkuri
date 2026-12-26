@@ -58,7 +58,9 @@ public final class Belly {
     private final Matrix4f head=new Matrix4f();
     private final float lift,reach,height,grownHeight,farFront,grownFront;
     private final float wide,tall,front,back;
-    private final Vector3f outlet;
+    private final Vector3f outlet,navel;
+    /** Of the birth opening, how far its upper edge lies over its middle: it stays there under the mouth and the opening widens downwards. */
+    private static final float EDGE=.3f;
 
     /** The pregnant body of this model. */
     public static Belly of(String model){return ALL.computeIfAbsent(model,key->new Belly(BodyShape.of(key)));}
@@ -86,7 +88,7 @@ public final class Belly {
             if(r==HEAD)neck=high;
             share[r]=r>=HEAD?1:Math.min(1,high/neck);
         }
-        var own=body.outlet();outlet=new Vector3f((float)own.x(),(float)own.y(),(float)own.z());
+        navel=at(Rig.floats(TABLE.getAsJsonArray("navel")));var own=body.outlet();outlet=new Vector3f((float)own.x(),(float)own.y(),(float)own.z());
         float before=0,after=0;for(int r=0;r<n;r++){before=Math.max(before,-rest[r][0].z);after=Math.max(after,-full[r][0].z);}
         farFront=before;grownFront=after;reach=far-(float)body.halfWidth();grownHeight=head.transformPosition(new Vector3f(0,height,0)).y;
     }
@@ -113,7 +115,11 @@ public final class Belly {
     float foot(float belly){return -rest[0][0].z-move[0][0].z*Math.clamp(belly,0,1);}
     /** How much the head has grown. */
     public static float grown(float belly){return 1+(TABLE.getAsJsonObject("head").get("grow").getAsFloat()-1)*Math.clamp(belly,0,1);}
-    /** Where the birth opening is on this belly. */
+    /** Where the birth opening is on this belly: the navel. */
+    public Vector3f opening(float belly,float contraction){var p=new Vector3f(navel);swell(p,belly,contraction,Layer.SKIN);return p;}
+    /** The height of its upper edge, under which everything that is born comes out. */
+    public float edge(float belly,float contraction){return opening(belly,contraction).y+EDGE*tall;}
+    /** Where the low front outlet of the ordinary body has gone on this belly. */
     public Vector3f outlet(float belly,float contraction){var p=new Vector3f(outlet);swell(p,belly,contraction,Layer.SKIN);return p;}
 
     /** Move a point of the unposed body to its place on this belly. */

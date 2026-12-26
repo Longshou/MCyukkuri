@@ -8,7 +8,7 @@
   "snapshot": "art/source/standard-runtime/flandre/flandre.bbmodel",
   "rig": "art/source/standard-runtime/flandre/animation-rig.json",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri/flandre.json",
-  "runtime_sha256": "68f5a4a7d2dce3fe4d3a83e5c0f5f1d183aaa07a263c475d24d04ac6656b29ed",
+  "runtime_sha256": "3fd49441925aefd206a3b38357201376c084724a12c01cfe4a0576fe48530675",
   "geometry_identifier": "flandre",
   "bone_count": 273,
   "clips": [

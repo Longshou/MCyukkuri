@@ -6,6 +6,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Moments;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.life.ContestPrizes;
+import io.github.longshou.mcyukkuri.life.Participation;
 import io.github.longshou.mcyukkuri.life.Expulsion;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
@@ -44,6 +45,7 @@ public final class PileTheft {
         final BlockPos site, den;
         final Set<UUID> thieves = new HashSet<>(), cowed = new HashSet<>();
         long at, awakeAt;
+        boolean wakeScheduled;
         private int stock;
 
         Loss(ForagePileBlockEntity pile) { site = pile.getBlockPos(); den = pile.owner(); }
@@ -134,7 +136,10 @@ public final class PileTheft {
                     // A second mouthful during the startle must not cut the waking beat short. Woken, it answers what it sees then,
                     // not the thief it slept through.
                     if (loss.at < loss.awakeAt) {
+                        if (loss.wakeScheduled) continue;
+                        loss.wakeScheduled = true;
                         PetScenes.later(keeper, (int) (loss.awakeAt - loss.at), () -> {
+                            loss.wakeScheduled = false;
                             if (keeper.isAlive() && keeper.level() == level)
                                 respond(level, site, true, actor, seen || Senses.sees(keeper, actor), List.of(heard));
                         });
@@ -179,16 +184,19 @@ public final class PileTheft {
             if (fights && !stand && thief != null && thief.groupInteraction().active()) {
                 GameplayLog.event(keeper, "settlement", "den raid stand-off already on thief={}", thief.getUUID());
             } else if (fights && !stand) {
-                boolean warned = Performances.play(keeper, "anger.den_raid_defend",
+                boolean canDefend = keeper.family().adult() && Participation.can(keeper, Participation.Kind.DUTY, true);
+                boolean warned = canDefend && Performances.play(keeper, "anger.den_raid_defend",
                         Facts.of(thief == null ? "pile_shout_human" : "pile_shout_yukkuri").to(actor).band(traits.is(Gate.BOLD) ? "harsh" : ""));
-                if (warned && thief != null && !keeper.inert()
-                        && Expulsion.perceived(thief, keeper)
-                        && (driver == null || keeper.distanceToSqr(thief) < driver.distanceToSqr(thief))) driver = keeper;
+                if (warned) {
+                    keeper.mind().feeling().begin(EmotionCourse.Kind.RAGE, .5f, actor.getUUID(), keeper.blockPosition());
+                    if (thief != null && Expulsion.perceived(thief, keeper)
+                            && (driver == null || keeper.distanceToSqr(thief) < driver.distanceToSqr(thief))) driver = keeper;
+                }
             } else if (!fights) {
                 Performances.play(keeper, "fear.den_raided", Facts.of(thief == null ? "pile_plead_human" : "pile_plead_yukkuri").to(actor));
                 keeper.habitat().cowed();
+                keeper.mind().feeling().begin(EmotionCourse.Kind.TERROR, .5f, actor.getUUID(), keeper.blockPosition());
             }
-            if (!stand) keeper.mind().feeling().begin(fights ? EmotionCourse.Kind.RAGE : EmotionCourse.Kind.TERROR, .5f, actor.getUUID(), keeper.blockPosition());
         }
         if (driver != null) Expulsion.driveOff(thief, driver, site);
     }

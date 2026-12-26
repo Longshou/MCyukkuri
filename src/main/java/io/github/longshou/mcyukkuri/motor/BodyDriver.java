@@ -43,6 +43,8 @@ public final class BodyDriver {
     private final YukkuriEntity body;
     private final BlockPos.MutableBlockPos buoyancySample = new BlockPos.MutableBlockPos();
     public final BodyContact contact;
+    /** Whether this body is free to step aside for another (not in paired contact, care, comfort, grip, pin or operation). */
+    public boolean stepsAside() { return contact.free(); }
     /** Last tick's own turn (degrees) that swings the body on, none after a turn its action planned ({@link Motor#face}); and the ticks in
      *  which the body stepped somewhere and was turned by its action ({@link Motor#bodyTurn}). */
     float spin;
@@ -122,7 +124,7 @@ public final class BodyDriver {
                 refused(candidate, action, "not_interruptible");
                 return false;
             }
-            if (!sameOwner && owner.active()) {
+            if (!sameOwner && owner.active() && !owner.yields()) {
                 refused(candidate, action, "owner_active");
                 return false;
             }
@@ -141,7 +143,7 @@ public final class BodyDriver {
 
     /** An active owner other than {@code ownerId} holds the body with its action: {@link #run} would refuse an action of {@code ownerId}. */
     public boolean heldByOther(String ownerId) {
-        return current != null && owner != null && !ownerId.equals(owner.ownerId()) && owner.active();
+        return current != null && owner != null && !ownerId.equals(owner.ownerId()) && owner.active() && !owner.yields();
     }
 
     /** The latest {@link #run} was refused only because the current action is in an uninterruptible stretch: try again after it. */

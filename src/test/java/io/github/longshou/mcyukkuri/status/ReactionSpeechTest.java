@@ -72,7 +72,7 @@ class ReactionSpeechTest {
         assertEquals("child_curse_parent", ReactionSpeech.ousted(Answer.CURSE, true));
         assertEquals("driven_farewell", ReactionSpeech.ousted(Answer.FAREWELL, false));
         assertEquals("sever_farewell", ReactionSpeech.ousted(Answer.FAREWELL, true));
-        assertEquals("sulk_huff", ReactionSpeech.ousted(Answer.SHRUG, false));
+        assertEquals("fume", ReactionSpeech.ousted(Answer.SHRUG, false));
         assertEquals("sever_cold_leave", ReactionSpeech.ousted(Answer.SHRUG, true));
     }
 }

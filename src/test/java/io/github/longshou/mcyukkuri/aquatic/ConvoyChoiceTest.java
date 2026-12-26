@@ -68,4 +68,15 @@ class ConvoyChoiceTest {
         assertFalse(ConvoyChoice.reopen(Choice.SQUEEZE, Refusal.NONE, 1, Refusal.HULL_REFUSED, 2));
         assertFalse(ConvoyChoice.reopen(Choice.STAY, Refusal.NONE, 1, Refusal.NONE, 1));
     }
+
+    @Test void calmDuskKeepsAnAfloatConvoyTogetherButStopsABankLaunchAndNonBoatSpecies() {
+        assertFalse(ConvoyChoice.canStayAfloat(false, true, false, false, false, 80, 80, 30, 40));
+        assertFalse(ConvoyChoice.canStayAfloat(false, true, false, false, true, 80, 80, 30, 40));
+        assertFalse(ConvoyChoice.canStayAfloat(true, true, false, true, false, 80, 80, 30, 40));
+        assertTrue(ConvoyChoice.canStayAfloat(true, true, false, true, true, 80, 80, 30, 40));
+        assertTrue(ConvoyChoice.canStayAfloat(true, true, false, true, true, 10, 80, 30, 40));
+        assertFalse(ConvoyChoice.canStayAfloat(true, true, false, false, true, 10, 80, 30, 40));
+        assertFalse(ConvoyChoice.canStayAfloat(true, true, true, true, true, 80, 80, 30, 40));
+        assertFalse(ConvoyChoice.canStayAfloat(true, true, false, true, true, 80, 35, 30, 40));
+    }
 }
