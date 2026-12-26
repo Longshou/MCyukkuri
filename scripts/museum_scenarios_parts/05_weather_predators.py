@@ -2142,7 +2142,7 @@ add('pred_roof_shed', 'weather', '棚顶下的猎物：捕食种判断钻入、�
         box(3, 0, 3, 3, 2, 3, 'minecraft:oak_log[axis=y]'),
         box(-3, 3, -3, 3, 3, 3, 'minecraft:oak_planks'),
         *large_nest(-1, -1, 'mcyukkuri:large_yukkuri_nest'),
-        yk('patchouli', 0, 0, 'rs_prey', uuid=_rs_prey, stage='child', boldness=20, intelligence=60, nutrition=90, energy=95),
+        yk('patchouli', 1, 1, 'rs_prey', uuid=_rs_prey, stage='child', boldness=20, intelligence=60, nutrition=90, energy=95),
         yk('remilia', 10, 0, 'rs_pred', uuid=_rs_pred, lead=True, yaw=90, boldness=65, intelligence=70,
            self_control=45, nutrition=18, energy=90),
     ],
@@ -2150,10 +2150,10 @@ add('pred_roof_shed', 'weather', '棚顶下的猎物：捕食种判断钻入、�
     reads=[('读蕾米', f'yukkuri status {sel("rs_pred")} raw')],
     smoke=dict(ticks=1800, expect=[],
                forbid=[r'\[predator\][^\n]* beat=predator_(?:takeoff|chase|dive|search) face=(?:cry|open_cry|pressed_cry|teary\w*|impact_teary)\b'],
-               allow_fate=[dict(kind='death', who=f'uuid={_rs_prey} ',
+               allow_fate=[dict(kind='death', who=f'uuid={_uuid_text("pred_roof_shed", "prey")} ',
                                 match=r'cause=(?:mob\b|generic internal=leak\b)',
                                 why='the hungry predator may enter the open shed and kill the prey inside')],
-               verify=_verify_roof_hunt(_rs_pred, _rs_prey, expect_narrow=False)))
+               verify=_verify_roof_hunt(_uuid_text('pred_roof_shed', 'pred'), _uuid_text('pred_roof_shed', 'prey'), expect_narrow=False)))
 
 
 _rh_pred, _rh_prey = uid('pred_roof_hut', 'pred'), uid('pred_roof_hut', 'prey')
@@ -2164,7 +2164,7 @@ add('pred_roof_hut', 'weather', '小屋门缝里的猎物：捕食种落地走�
         box(-3, 0, -2, 1, 2, 2, 'minecraft:oak_planks'),
         box(-2, 0, -1, 0, 2, 1, 'minecraft:air'),
         box(1, 0, 0, 1, 1, 0, 'minecraft:air'),
-        yk('reimu', -1, 0, 'rh_prey', uuid=_rh_prey, boldness=25, intelligence=60, nutrition=90, energy=95),
+        yk('reimu', -2, 0, 'rh_prey', uuid=_rh_prey, boldness=25, intelligence=60, nutrition=90, energy=95),
         yk('flandre', 6, 0, 'rh_pred', uuid=_rh_pred, lead=True, yaw=90, boldness=65, intelligence=85,
            self_control=40, nutrition=18, energy=90),
     ],
@@ -2172,7 +2172,7 @@ add('pred_roof_hut', 'weather', '小屋门缝里的猎物：捕食种落地走�
     reads=[('读芙兰', f'yukkuri status {sel("rh_pred")} raw')],
     smoke=dict(ticks=1800, expect=[],
                forbid=[r'\[predator\][^\n]* beat=predator_(?:takeoff|chase|dive|search) face=(?:cry|open_cry|pressed_cry|teary\w*|impact_teary)\b'],
-               allow_fate=[dict(kind='death', who=f'uuid={_rh_prey} ',
+               allow_fate=[dict(kind='death', who=f'uuid={_uuid_text("pred_roof_hut", "prey")} ',
                                 match=r'cause=(?:mob\b|generic internal=leak\b)',
                                 why='the hungry clever predator may land outside the door gap, walk in, and bite the prey')],
-               verify=_verify_roof_hunt(_rh_pred, _rh_prey, expect_narrow=True)))
+               verify=_verify_roof_hunt(_uuid_text('pred_roof_hut', 'pred'), _uuid_text('pred_roof_hut', 'prey'), expect_narrow=True)))

@@ -4264,6 +4264,11 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 }
                 Vec3 contact = biteApproach(target);
                 if (contact == null || !flightSweepClear(animal.position(), contact)) {
+                    if (!retaliation && hasRoof(at) && !play.playing()) {
+                        preyEvidence.perceive(target, level().getGameTime(), PREY_MEMORY, false, false, false);
+                        beginSearch(false);
+                        if (beginSearchTactic()) { start(); return; }
+                    }
                     withdraw(contact == null ? "mouth_below_clearance" : "body_path_blocked", target, contact);
                     directFlight(animal.position().add(0, .8, 0), .85);
                     return;
