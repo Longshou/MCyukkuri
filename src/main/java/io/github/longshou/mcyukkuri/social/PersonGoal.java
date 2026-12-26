@@ -89,8 +89,8 @@ public final class PersonGoal extends DriveGoal {
         if (committed() && act != null) {
             var target = from != null ? from.getUUID() : fix == null ? null : fix.id();
             // What it has begun it sees through: having its room again is not the moment it turns its back,
-            // and a retreat already moving away stays urgent until it reaches its stand so a small step does not bounce back to another errand.
-            boolean holdUrgent = act == Act.KEEP_OFF && stand != null && person().press() > 0;
+            // and a retreat already moving toward its stand stays urgent even if turning away drops perceived() for a scan.
+            boolean holdUrgent = act == Act.KEEP_OFF && stand != null;
             return target == null ? List.of() : List.of(offer(act, target, act == Act.KEEP_OFF ? Math.max(60, want(act)) : want(act), holdUrgent));
         }
         var sender = body.isPassenger() ? null : person().sender();

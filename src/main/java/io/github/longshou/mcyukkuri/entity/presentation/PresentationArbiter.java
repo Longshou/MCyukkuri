@@ -270,6 +270,8 @@ public final class PresentationArbiter {
         // The history records the face the body really shows (a predator's puffed face is already its stare here), not the request.
         String want = e.visibleFace(chilled && !PresentationFit.fits(asked, clip) ? physical("chilled") : asked);
         String last = gate.lastFace();
+        // A body that begins fleeing, hiding or cowering while holding an angry face drops the anger hold at once (HD-04).
+        if (last != null && angerOnFlight(e, last) && !angerOnFlight(e, want)) overrideNow = true;
         // A smile from before does not carry over onto a work clip (E3) or a wary look_around (i >= 3): its own plain face starts as a new beat.
         boolean workStart = (PresentationFit.work(PresentationFit.RULES, clip) || lookAroundSuppresses(e, clip, last, now))
                 && last != null && FaceRules.Mood.of(last) == FaceRules.Mood.JOY;
@@ -545,7 +547,7 @@ public final class PresentationArbiter {
         // What the body is doing right now keeps its own face; hunger, tiredness and mild injury do not repaint it.
         if (e.life().grippingFood()) return physical("mouth.grip");
         String activity = e.activityFace();
-        if (!activity.isEmpty()) {
+        if (!activity.isEmpty() && !angerOnFlight(e, activity)) {
             // A predator pursuing prey keeps its own hunt/tease face (angry_stare -> playful open_smile) without FaceRules clamping it to a gentle closed_smile.
             if (e.predator().hunting() && e.predator().pursuing()) exempt = true;
             return comfort(e, from("activity", e.getBehaviorId(), activity));
@@ -573,7 +575,7 @@ public final class PresentationArbiter {
         String quiet = e.mind().fadingFace();
         boolean course = quiet != null;
         if (!course) quiet = e.family().missingFace();
-        String row = e.getExpressionId();
+        String row = angerOnFlight(e, e.getExpressionId()) ? StateOverrides.face("rest") : e.getExpressionId();
         boolean fades = quiet != null && row.equals(StateOverrides.face("rest"));
         String fallback = fades ? quiet : row;
         String sampled = source.equals("panic") || suppressesClipFace(e, clip) ? fallback
