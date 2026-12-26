@@ -36,16 +36,19 @@ const starts=[],known=b=>b?.child?{...b,child:children[job.children.findIndex(c=
 /* A growing list of numbers. */
 class List{
  constructor(){this.a=new Float64Array(1<<20);this.length=0;}
- push(...v){while(this.length+v.length>this.a.length){const b=new Float64Array(this.a.length*2);b.set(this.a);this.a=b;}for(const x of v)this.a[this.length++]=x;}
+ room(n){while(this.length+n>this.a.length){const b=new Float64Array(this.a.length*2);b.set(this.a);this.a=b;}}
+ push(...v){this.room(v.length);for(const x of v)this.a[this.length++]=x;}
 }
 function frame(f){
  const out=new List(),glass=new List();
  const add=(mesh,name,place,list=out)=>{
   const slot=job.slots[name];if(!slot)throw Error('No picture '+name);const v=new Float64Array(8);
-  for(let i=0;i<mesh.length;i+=8){
-   for(let k=0;k<8;k++)v[k]=mesh[i+k];if(place)place(v);
-   v[3]=(slot.x+v[3]*slot.size)/job.textureSize;v[4]=(slot.y+v[4]*slot.size)/job.textureSize;list.push(...v);
+  list.room(mesh.length);const a=list.a,su=slot.size/job.textureSize,x0=slot.x/job.textureSize,y0=slot.y/job.textureSize;let at=list.length;
+  for(let i=0;i<mesh.length;i+=8,at+=8){
+   if(place){for(let k=0;k<8;k++)v[k]=mesh[i+k];place(v);for(let k=0;k<8;k++)a[at+k]=v[k];}else for(let k=0;k<8;k++)a[at+k]=mesh[i+k];
+   a[at+3]=x0+a[at+3]*su;a[at+4]=y0+a[at+4]*su;
   }
+  list.length=at;
  };
  const clip=(job.mother.clips?'show:':'')+f.clip,span=mother.expressionSpan(clip,f.time),face=picture(f.face||span?.[2]||'neutral',(f.time-(span?.[0]||0))*20);
  mother.expression(face);mother.belly={amount:f.belly[0],contraction:f.belly[1]};mother.birth=known(f.birth);
@@ -93,35 +96,51 @@ function frame(f){
  return {out,glass};
 }
 const texture=fs.readFileSync(job.texture);
-/* Thin paint over the skin: blended where it is not hidden, a second pass with the depth of the first. */
-function blend(pixels,solid,glass,az,el,span){
- const {width:w,height:h,textureSize:size}=job,{right,up,eye}=raster.orthographicBasis(az,el),scale=h/(2*span),depth=new Float64Array(w*h).fill(-Infinity);
- // Only where the paint is does the depth matter.
- const box=[Infinity,-Infinity,Infinity,-Infinity];
- for(let k=0;k<glass.length;k+=8){const x=w/2+(glass[k]*right[0]+glass[k+2]*right[2])*scale,y=h/2-(glass[k]*up[0]+glass[k+1]*up[1]+glass[k+2]*up[2])*scale;box[0]=Math.min(box[0],x);box[1]=Math.max(box[1],x);box[2]=Math.min(box[2],y);box[3]=Math.max(box[3],y);}
- const walk=(list,visit)=>{
+/* The picture runtime/render.js draws (same light, culling and order), without a list a triangle: a birth has very many of them. The thin
+   paint of the belly is blended over it where nothing is before it. */
+function draw(solid,glass,view){
+ const {width:w,height:h,textureSize:size}=job,{right,up,eye}=raster.orthographicBasis(view.az*Math.PI/180,view.el*Math.PI/180),scale=h/(2*view.radius);
+ const pixels=new Uint8ClampedArray(w*h*4),depth=new Float64Array(w*h).fill(-Infinity),[ox,oy,oz]=view.center,colours=job.ground.colours;
+ const lit=(a,k)=>.78+.22*Math.max(0,a[k+5]*-.35+a[k+6]*.8+a[k+7]*-.48);
+ const pass=(list,thin)=>{
+  const a=list.a;
   for(let i=0;i<list.length;i+=24){
-   const t=[0,8,16].map(k=>{const x=list[i+k],y=list[i+k+1],z=list[i+k+2];return [w/2+(x*right[0]+z*right[2])*scale,h/2-(x*up[0]+y*up[1]+z*up[2])*scale,x*eye[0]+y*eye[1]+z*eye[2],list[i+k+3]*size,list[i+k+4]*size];});
-   const [a,b,c]=t;if(Math.max(a[0],b[0],c[0])<box[0]||Math.min(a[0],b[0],c[0])>box[1]||Math.max(a[1],b[1],c[1])<box[2]||Math.min(a[1],b[1],c[1])>box[3])continue;
-   const det=(b[1]-c[1])*(a[0]-c[0])+(c[0]-b[0])*(a[1]-c[1]);if(Math.abs(det)<1e-8)continue;
-   for(let y=Math.max(0,Math.floor(Math.max(box[2],Math.min(a[1],b[1],c[1]))));y<=Math.min(h-1,box[3],Math.ceil(Math.max(a[1],b[1],c[1])));y++)
-    for(let x=Math.max(0,Math.floor(Math.max(box[0],Math.min(a[0],b[0],c[0]))));x<=Math.min(w-1,box[1],Math.ceil(Math.max(a[0],b[0],c[0])));x++){
-     const u=((b[1]-c[1])*(x+.5-c[0])+(c[0]-b[0])*(y+.5-c[1]))/det,v=((c[1]-a[1])*(x+.5-c[0])+(a[0]-c[0])*(y+.5-c[1]))/det,k=1-u-v;
-     if(u<-1e-7||v<-1e-7||k<-1e-7)continue;
-     visit(y*w+x,u*a[2]+v*b[2]+k*c[2],list[i+3]<0?-1:(Math.min(size-1,Math.max(0,Math.floor(u*a[4]+v*b[4]+k*c[4])))*size+Math.min(size-1,Math.max(0,Math.floor(u*a[3]+v*b[3]+k*c[3]))))*4);
+   const x0=a[i]-ox,y0=a[i+1]-oy,z0=a[i+2]-oz,x1=a[i+8]-ox,y1=a[i+9]-oy,z1=a[i+10]-oz,x2=a[i+16]-ox,y2=a[i+17]-oy,z2=a[i+18]-oz;
+   if(!thin){
+    let nx=a[i+5],ny=a[i+6],nz=a[i+7];
+    if(nx!==a[i+13]||ny!==a[i+14]||nz!==a[i+15]||nx!==a[i+21]||ny!==a[i+22]||nz!==a[i+23]){
+     const ax=x1-x0,ay=y1-y0,az=z1-z0,bx=x2-x0,by=y2-y0,bz=z2-z0;nx=ay*bz-az*by;ny=az*bx-ax*bz;nz=ax*by-ay*bx;
     }
+    if(nx*eye[0]+ny*eye[1]+nz*eye[2]<=0)continue;
+   }
+   const ax=w/2+(x0*right[0]+z0*right[2])*scale,bx=w/2+(x1*right[0]+z1*right[2])*scale,cx=w/2+(x2*right[0]+z2*right[2])*scale;
+   const left=Math.max(0,Math.floor(Math.min(ax,bx,cx))),last=Math.min(w-1,Math.ceil(Math.max(ax,bx,cx)));if(left>last)continue;
+   const ay=h/2-(x0*up[0]+y0*up[1]+z0*up[2])*scale,by=h/2-(x1*up[0]+y1*up[1]+z1*up[2])*scale,cy=h/2-(x2*up[0]+y2*up[1]+z2*up[2])*scale;
+   const top=Math.max(0,Math.floor(Math.min(ay,by,cy))),low=Math.min(h-1,Math.ceil(Math.max(ay,by,cy)));if(top>low)continue;
+   const det=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);if(Math.abs(det)<1e-8)continue;
+   const da=x0*eye[0]+y0*eye[1]+z0*eye[2],db=x1*eye[0]+y1*eye[1]+z1*eye[2],dc=x2*eye[0]+y2*eye[1]+z2*eye[2],flat=a[i+3]<0?colours[-1-a[i+3]]:null;
+   const la=lit(a,i),lb=lit(a,i+8),lc=lit(a,i+16),ux=(by-cy)/det,uy=(cx-bx)/det,vx=(cy-ay)/det,vy=(ax-cx)/det;
+   for(let y=top;y<=low;y++){
+    let u=ux*(left+.5-cx)+uy*(y+.5-cy),v=vx*(left+.5-cx)+vy*(y+.5-cy),p=y*w+left;
+    for(let x=left;x<=last;x++,p++,u+=ux,v+=vx){
+     const k=1-u-v;if(u<-1e-7||v<-1e-7||k<-1e-7)continue;
+     const z=u*da+v*db+k*dc;if(thin?z<depth[p]-.001:z<=depth[p]+1e-7)continue;
+     let t=0;
+     if(!flat){
+      t=(Math.max(0,Math.min(size-1,Math.floor((u*a[i+4]+v*a[i+12]+k*a[i+20])*size)))*size+Math.max(0,Math.min(size-1,Math.floor((u*a[i+3]+v*a[i+11]+k*a[i+19])*size))))*4;
+      if(thin){const m=texture[t+3]/255;if(m>.01)for(let c=0;c<3;c++)pixels[p*4+c]=Math.round(texture[t+c]*m+pixels[p*4+c]*(1-m));continue;}
+      if(texture[t+3]<128)continue;
+     }
+     depth[p]=z;const shade=u*la+v*lb+k*lc;
+     pixels[p*4]=Math.floor((flat?flat[0]:texture[t])*shade);pixels[p*4+1]=Math.floor((flat?flat[1]:texture[t+1])*shade);pixels[p*4+2]=Math.floor((flat?flat[2]:texture[t+2])*shade);pixels[p*4+3]=255;
+    }
+   }
   }
  };
- walk(solid,(p,z,t)=>{if(z>depth[p]&&(t<0||texture[t+3]>=128))depth[p]=z;});
- walk(glass,(p,z,t)=>{const a=texture[t+3]/255;if(z<depth[p]-.001||a<.01)return;for(let c=0;c<3;c++)pixels[p*4+c]=Math.round(texture[t+c]*a+pixels[p*4+c]*(1-a));});
+ pass(solid,false);pass(glass,true);return pixels;
 }
 for(let i=0;i<job.frames.length;i++){
  const began=Date.now(),{out,glass}=frame(job.frames[i]),posed=Date.now();
- if(process.env.TIMES)console.log(i,'posed',posed-began,'triangles',out.length/24);
- for(const v of job.views){
-  const move=list=>{const m=list.a.slice(0,list.length);for(let k=0;k<m.length;k+=8)for(let c=0;c<3;c++)m[k+c]-=v.center[c];return m;};
-  const solid=move(out),pixels=raster.renderModel(solid,texture,job.width,job.height,v.az*Math.PI/180,v.el*Math.PI/180,v.radius,{centerY:0,textureSize:job.textureSize,colors:job.ground.colours});
-  if(glass.length)blend(pixels,solid,move(glass),v.az*Math.PI/180,v.el*Math.PI/180,v.radius);
-  fs.writeFileSync(path.join(job.work,`${i}-${v.name}.rgba`),Buffer.from(pixels));
- }
+ for(const v of job.views)fs.writeFileSync(path.join(job.work,`${i}-${v.name}.rgba`),Buffer.from(draw(out,glass,v).buffer));
+ if(process.env.TIMES)console.log(i,'posed',posed-began,'drawn',Date.now()-posed,'triangles',out.length/24);
 }
