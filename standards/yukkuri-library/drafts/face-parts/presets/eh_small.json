@@ -1,32 +1,29 @@
 {
-  "id": "fang_none",
-  "label": "小圆嘴不画牙",
-  "about": "嘴只张开一个小圆，不画牙，嘴里干净。",
+  "id": "eh_small",
+  "label": "诶？嘴更小",
+  "about": "嘴再小一圈，只张一条小圆缝。",
   "recipe": {
     "source": "drafts/face-parts/author.py",
-    "eye": "eye.neutral",
-    "brow": "brow.worry_calm",
+    "eye": "eye.peek",
+    "brow": "brow.one_up",
     "blush": "blush.normal",
     "tear": "tear.none",
-    "mouth": "mouth.small_o_pink",
+    "mouth": "mouth.eh_small",
     "effect": "effect.none"
   },
   "parts": {
-    "face_eye_left": "expressions/parts/d126c585f0291a16309c.png",
-    "face_eye_right": "expressions/parts/d126c585f0291a16309c.png",
+    "face_eye_left": "expressions/parts/6d15efbba2592d0edceb.png",
+    "face_eye_right": "expressions/parts/6d15efbba2592d0edceb.png",
     "face_brow_left": "expressions/parts/e77797ddf6d06dfc532d.png",
-    "face_brow_right": "expressions/parts/2209438ee68cdc39944a.png",
+    "face_brow_right": "expressions/parts/d19cd4f75e4bbb50a85d.png",
     "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
     "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
     "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
     "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
-    "face_mouth": "expressions/parts/d9daf979e2c947b8ee45.png",
+    "face_mouth": "drafts/face-parts/parts/7f7bdae3aadb2f120178.png",
     "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
   },
-  "predator_parts": {
-    "face_mouth": "drafts/face-parts/parts/0cd02d1f930ec8b30c19.png"
-  },
-  "open_mouth": false,
+  "open_mouth": true,
   "status": "draft",
   "origin": "project design"
 }

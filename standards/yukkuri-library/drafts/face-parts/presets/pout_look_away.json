@@ -1,14 +1,14 @@
 {
-  "id": "pout_aside",
-  "label": "扭开眼噘嘴",
-  "about": "眼睛和嘴都扭到一边，脸憋红了，不看你。",
+  "id": "pout_look_away",
+  "label": "噘着小嘴，不看你",
+  "about": "同一张小嘴，眼睛扭开，脸憋红了。",
   "recipe": {
     "source": "drafts/face-parts/author.py",
     "eye": "eye.peek",
     "brow": "brow.angry_strong",
     "blush": "blush.flush",
     "tear": "tear.none",
-    "mouth": "mouth.pout_aside",
+    "mouth": "mouth.pout_lips",
     "effect": "effect.none"
   },
   "parts": {
@@ -20,10 +20,9 @@
     "face_blush_right": "expressions/parts/088dd556db919dec1f3b.png",
     "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
     "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
-    "face_mouth": "drafts/face-parts/parts/8dd4dcf9884f92b48010.png",
+    "face_mouth": "drafts/face-parts/parts/f7a2f43c10202f6dbe51.png",
     "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
   },
-  "predator_parts": {},
   "open_mouth": false,
   "status": "draft",
   "origin": "project design"

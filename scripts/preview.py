@@ -397,17 +397,15 @@ DRAFT_FACES = ROOT/'standards/yukkuri-library/drafts/face-parts/presets'
 
 def draft_face(model, data, path):
     """(atlas, geometry patches) of a preset not in the face library, as the exporter would file it: with the form's hair
-    swatches, and on a predator with fangs in an open mouth of its own or with the parts the draft drew for it (`predator_parts`)."""
+    swatches, and on a predator with fangs in an open mouth of its own."""
     import hair_swatches
     from runtime_face_library import compose_preset
     preset, library = read(path), next(p for p in path.parents if (p/'components').is_dir())
     row = read(library/'expressions/runtime.json')['models'][model]
     common = {e['name']: e for e in read(library/'components/common/face.json')['elements']}
     source = library/'subspecies/predator'
-    predator = model in read(source/'species.json')['variants']
-    drawn = preset.get('predator_parts', {}) if predator else {}
-    atlas, patches = compose_preset(data, dict(preset, parts=preset['parts'] | drawn), ROOT/row['neutral_source'], common, library=library)
-    if predator and preset.get('open_mouth') and 'face_mouth' not in drawn:
+    atlas, patches = compose_preset(data, preset, ROOT/row['neutral_source'], common, library=library)
+    if preset.get('open_mouth') and model in read(source/'species.json')['variants']:
         import runpy
         author = runpy.run_path(str(source/'author_species.py'))
         shared = read(source/'species.json')
@@ -419,14 +417,15 @@ def draft_face(model, data, path):
 
 def face_stills(model, faces, args, stage, scale=None, camera=None, turn=0):
     """({face: image}, camera) of one resting body with every face in turn, drafts included, in a single render job. `face+symbol`
-    draws the overhead symbol above it, a draft's `mark` stands beside its eyes; the body is turned `turn` degrees."""
+    draws the overhead symbol above it, the mark a face keeps (registry `mark`) stands at its temple; the body is turned `turn` degrees."""
     a, _ = actor(model, None, 'idle', [0, 0, 0])
     if scale:
         a['scale'] = scale
     data, atlases = read(a['path']), []
     textures = ROOT/'src/main/resources/assets/mcyukkuri/textures/entity'/model
     drawn = {face: composed_preset(face.partition('+')[0], textures) for face in faces}
-    marks = {face: read(path).get('mark') for face, path in drawn.items() if path}
+    kept = read(ROOT/'standards/yukkuri-library/expressions/registry.json')['faces']
+    marks = {face: kept.get(face.partition('+')[0], {}).get('mark') for face in faces}
     # The two faces between which only the eyes turn white give the place and the pixel size of the eyes on the still.
     gauge = ['neutral', 'blank_confused'] if any(marks.values()) or any('+' in face for face in faces) else []
     shown = [*faces, *gauge]
@@ -475,17 +474,14 @@ def eye_boxes(open_eyes, white_eyes):
 
 
 def with_mark(still, mark, eyes):
-    """A draft's mark in the face's own pixel size, `out` columns outwards and `up` rows above the outer upper corner of the eye."""
-    left, right = eyes
-    pixel = (left[2]-left[0]+right[2]-right[0])/22
-    icon = Image.new('RGBA', (len(mark['rows'][0]), len(mark['rows'])))
-    for y, row in enumerate(mark['rows']):
-        for x, key in enumerate(row):
-            if key != '.':
-                icon.putpixel((x, y), (*mark['colors'][key], 255))
-    icon = icon.resize((max(1, round(icon.width*pixel)), max(1, round(icon.height*pixel))), Image.Resampling.NEAREST)
-    x = left[0]-mark['out']*pixel-icon.width if mark['side'] == 'left' else right[2]+mark['out']*pixel
-    still.paste(icon, (round(x), round(left[1]-mark['up']*pixel-icon.height)), icon)
+    """A mark at the temple in the face's own pixel size, as the game lays it on the plane of the eye card (client/MomentEmote.java)."""
+    folder = ROOT/'standards/yukkuri-library/emotes/assembled'
+    row = next(icon for icon in read(folder/'emotes.json')['emotes'] if icon['id'] == mark)
+    eye, pixel = eyes[row['eye'] == 'left'], sum(e[2]-e[0] for e in eyes)/22
+    with Image.open(folder/f'{mark}.png') as icon:
+        icon = icon.convert('RGBA').resize((round(16*pixel),)*2, Image.Resampling.NEAREST)
+    # The white of the eye that turned white starts two columns and one row inside its card.
+    still.paste(icon, (round(eye[0]+(row['spot'][0]-2)*pixel), round(eye[1]+(row['spot'][1]-1)*pixel)), icon)
     return still
 
 
@@ -1599,7 +1595,7 @@ def kit(args, stage):
         + E(' → '.join(step['clip'] for step in row['steps']))+'</li>' for ident, row in moments.items())+'</ul>'
     emotes = read(ASSETS/'textures/emote/emotes.json')
     shutil.copy2(ASSETS/'textures/emote/atlas.png',stage/'emotes.png')
-    body += '<h2>头顶符号</h2>'+media('emotes.png')+'<ul>'+''.join('<li>'+E(row['id']+'：'+row['meaning'])+'</li>' for row in emotes['emotes'])+'</ul>'
+    body += '<h2>头顶符号与太阳穴标记</h2>'+media('emotes.png')+'<ul>'+''.join('<li>'+E(row['id']+'：'+row['meaning'])+'</li>' for row in emotes['emotes'])+'</ul>'
     return body
 
 

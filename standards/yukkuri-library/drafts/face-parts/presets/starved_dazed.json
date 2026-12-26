@@ -1,30 +1,29 @@
 {
-  "id": "toppling",
-  "label": "白眼“哇——”",
-  "about": "换成白眼，嘴改成圆张口，和现在的方嘴尖叫分开。",
+  "id": "starved_dazed",
+  "label": "盯得发直",
+  "about": "眼睛留着一点亮光，脸上还有血色，只是盯住不动，口水拉成一条线。",
   "recipe": {
     "source": "drafts/face-parts/author.py",
-    "eye": "eye.blank",
+    "eye": "eye.small_glint",
     "brow": "brow.worry_tall_calm",
     "blush": "blush.normal",
     "tear": "tear.none",
-    "mouth": "mouth.wah",
-    "effect": "effect.none"
+    "mouth": "mouth.slack_wet",
+    "effect": "effect.thread"
   },
   "parts": {
-    "face_eye_left": "expressions/parts/8b678087ea009dbded48.png",
-    "face_eye_right": "expressions/parts/8b678087ea009dbded48.png",
+    "face_eye_left": "drafts/face-parts/parts/c6340ce46adad83a954f.png",
+    "face_eye_right": "drafts/face-parts/parts/c6340ce46adad83a954f.png",
     "face_brow_left": "expressions/parts/4d217992a9bb0ac5a8d0.png",
     "face_brow_right": "expressions/parts/92ada608be133733215c.png",
     "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
     "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
     "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
     "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
-    "face_mouth": "drafts/face-parts/parts/88d84ae6380be743528a.png",
-    "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
+    "face_mouth": "expressions/parts/eaff108e2993d956239d.png",
+    "face_effect_mouth": "expressions/parts/e5e0cb268a1eb2beced8.png"
   },
-  "predator_parts": {},
-  "open_mouth": true,
+  "open_mouth": false,
   "status": "draft",
   "origin": "project design"
 }

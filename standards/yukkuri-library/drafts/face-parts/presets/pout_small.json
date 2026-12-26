@@ -1,29 +1,28 @@
 {
-  "id": "wary_squint",
-  "label": "眯起眼打量",
-  "about": "不怕了，但不信你：眯着眼斜看，嘴抿成一条线。",
+  "id": "pout_small",
+  "label": "噘着小嘴",
+  "about": "嘴缩小了，只有四格宽，正在脸中间；眉毛压低。",
   "recipe": {
     "source": "drafts/face-parts/author.py",
-    "eye": "eye.side_lidded",
+    "eye": "eye.neutral",
     "brow": "brow.angry_strong",
     "blush": "blush.normal",
     "tear": "tear.none",
-    "mouth": "mouth.flat_mid",
+    "mouth": "mouth.pout_lips",
     "effect": "effect.none"
   },
   "parts": {
-    "face_eye_left": "drafts/face-parts/parts/38502d32de21588d205c.png",
-    "face_eye_right": "drafts/face-parts/parts/38502d32de21588d205c.png",
+    "face_eye_left": "expressions/parts/d126c585f0291a16309c.png",
+    "face_eye_right": "expressions/parts/d126c585f0291a16309c.png",
     "face_brow_left": "expressions/parts/4a98859cf98b258429a1.png",
     "face_brow_right": "expressions/parts/b264b54ca9cb1c185a10.png",
     "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
     "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
     "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
     "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
-    "face_mouth": "expressions/parts/42dc133c041ba64d3123.png",
+    "face_mouth": "drafts/face-parts/parts/f7a2f43c10202f6dbe51.png",
     "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
   },
-  "predator_parts": {},
   "open_mouth": false,
   "status": "draft",
   "origin": "project design"
