@@ -27,12 +27,12 @@ public enum CareAct {
     }
 
     /** What the young plays once it has let go of what it held. */
-    static final String RELIEVED = "rear_relieved";
+    private static final String RELIEVED = "rear_relieved";
     /** The braid is laid for a newborn; from this share of the parent's size on it is too big for it. */
     private static final double BRAID_SIZE = .22;
     /** How far back a braid that reaches round the young needs her (blocks at her own size). */
     private static final double STEP_BACK = .3;
-    final String giver, receiver;
+    private final String giver, receiver;
 
     CareAct(String giver, String receiver) { this.giver = giver; this.receiver = receiver; }
 
