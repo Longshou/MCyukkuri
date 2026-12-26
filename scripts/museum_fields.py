@@ -946,9 +946,16 @@ class WildField(Field):
 
     def terrain(self):
         x1, y1, z1, x2, y2, z2 = self._box
-        return [f'execute in {self.dimension} run clone from {self.source_dimension} '
+        slices = list(fill_boxes(x1, y1, z1, x2, y2, z2))
+        cmds = [f'execute in {self.dimension} run clone from {self.source_dimension} '
                 f'{bx1} {by1} {bz1} {bx2} {by2} {bz2} to {self.dimension} {bx1} {by1} {bz1}'
-                for bx1, by1, bz1, bx2, by2, bz2 in fill_boxes(x1, y1, z1, x2, y2, z2)]
+                for bx1, by1, bz1, bx2, by2, bz2 in slices]
+        # Vanilla tree bee nests ignore disable_mob_generation and spawn bees inside the reset box.
+        cmds += [f'execute in {self.dimension} run fill {bx1} {by1} {bz1} {bx2} {by2} {bz2} minecraft:air replace minecraft:bee_nest'
+                 for bx1, by1, bz1, bx2, by2, bz2 in slices]
+        cmds.append(f'execute in {self.dimension} run kill @e[type=minecraft:bee,'
+                    f'x={x1},y={y1},z={z1},dx={x2 - x1},dy={y2 - y1},dz={z2 - z1}]')
+        return cmds
 
     def biome_commands(self):
         return []
