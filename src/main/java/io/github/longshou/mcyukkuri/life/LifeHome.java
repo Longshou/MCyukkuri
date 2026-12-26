@@ -265,6 +265,14 @@ final class LifeHome {
                 || o.homeProvider() != HomeProvider.ORDINARY || o.entity().outing().onOuting() || o.entity().mind().feeling().mourning()
                 || o.level().getGameTime() < nextNestSearch || HomeClaim.holds(o.entity()) || HomeClaim.cooling(o.entity()));
     }
+    /** Read-only check for an unclaimed nest this body can reach and wants to claim now (never updates {@link #nextNestSearch}). */
+    BlockPos claimableBed(boolean wantsShelter) {
+        if (!mayLookForBed()) return null;
+        var bed = nearestCare(CareBlock.Kind.NEST, false);
+        if (bed == null || !walkToClaim(bed)) return null;
+        return BedClaimDrive.prefersBed(o.energy(), o.personality().boldness(), o.socialWait() == 0,
+                wantsShelter, o.entity().distanceToSqr(Vec3.atCenterOf(bed))) ? bed : null;
+    }
     BlockPos unclaimedSingleBed(boolean wantsShelter) {
         long now = o.level().getGameTime();
         if (!mayLookForBed()) return null;
@@ -275,9 +283,6 @@ final class LifeHome {
         nextNestSearch = BedClaimDrive.nextSearchAfter(now, deferred);
         return claimable && !deferred ? bed : null;
     }
-
-    /** When the next bed search may run: a refused bed claim reopens when the search has been tried again. */
-    long nextBedSearch() { return nextNestSearch; }
 
     void yieldedBed() { nextNestSearch = o.level().getGameTime() + 1200; }
 

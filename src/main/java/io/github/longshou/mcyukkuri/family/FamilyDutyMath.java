@@ -23,8 +23,8 @@ public final class FamilyDutyMath {
         return prefersLift && canLift;
     }
 
-    /** Only newborns keep the near follow limit when answering a parent's call; older young answer and walk to it. */
-    public static boolean answersCall(boolean prefersLift, boolean heldBack) {
+    /** Only newborns keep the near follow limit when following a parent's call; every young still answers so the parent hears where it is. */
+    public static boolean followsCall(boolean prefersLift, boolean heldBack) {
         return !prefersLift || !heldBack;
     }
 

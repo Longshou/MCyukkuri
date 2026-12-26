@@ -2025,8 +2025,10 @@ public final class YukkuriLife {
         var begged = eligibleForFoodBeg() ? findBegPlayer() : null;
         if (begged != null) want(out, Want.BEG, "beg", band(nutrition), begged.getUUID());
         if (!penned && !entity.isPassenger() && !entity.settlement().underway() && !hasUrgentNeed() && !entity.social().canContinue()
-                && !comfortDue() && home.mayLookForBed())
-            want(out, Want.BED_CLAIM, "bed", band(energy), restTime(), comfortDue(), home.nextBedSearch());
+                && !comfortDue() && home.mayLookForBed()) {
+            var bed = home.claimableBed(wantsOrdinarySleep() || restTime() || rainOutside() && !covered(entity.blockPosition()));
+            if (bed != null) want(out, Want.BED_CLAIM, "bed", bed, band(energy), restTime(), comfortDue());
+        }
         // Asleep it says nothing: a line that waits for its turn is said before it settles down, as before a stroll.
         if (entity.hasDelayedLine()) return;
         if (!entity.isPassenger() && homeProvider().ordinaryRestAllowed(this) && mayLieDown() && entity.outing().restsHere()) want(out, Want.OUTING_REST, "outing", band(energy), level().isRainingAt(entity.blockPosition()), dryStand(entity.blockPosition()), SurfaceApproach.supportedGround(entity, entity.position()));
