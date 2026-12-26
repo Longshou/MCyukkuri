@@ -477,7 +477,7 @@ def with_mark(still, mark, eyes):
     """A mark at the temple in the face's own pixel size, as the game lays it on the plane of the eye card (client/MomentEmote.java)."""
     folder = ROOT/'standards/yukkuri-library/emotes/assembled'
     row = next(icon for icon in read(folder/'emotes.json')['emotes'] if icon['id'] == mark)
-    eye, pixel = eyes[row['eye'] == 'left'], sum(e[2]-e[0] for e in eyes)/22
+    eye, pixel = eyes[row['eye'] == 'right'], sum(e[2]-e[0] for e in eyes)/22
     with Image.open(folder/f'{mark}.png') as icon:
         icon = icon.convert('RGBA').resize((round(16*pixel),)*2, Image.Resampling.NEAREST)
     # The white of the eye that turned white starts two columns and one row inside its card.
