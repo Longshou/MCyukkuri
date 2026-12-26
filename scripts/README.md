@@ -118,6 +118,7 @@
 
 |脚本|说明|
 |---|---|
+|`aquestalk_manifest.py`|Load and save the per-species AquesTalk…|
 |`aquestalk_prosody.py`|Native AquesTalk1 #> emotion prosody…|
 |`asset_export_checks.py`|Read-only, newline-compatible checks for…|
 |`build_aquestalk_dialogue.py`|Build native Japanese lines through…|

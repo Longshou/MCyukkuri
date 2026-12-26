@@ -24,6 +24,7 @@ import threading
 import numpy as np
 import soundfile as sf
 
+from aquestalk_manifest import DEFAULT_MANIFEST, load_manifest, save_manifest as write_manifest, voice_namespace
 from aquestalk_prosody import PROSODY_VERSION, classify_emotion, compile_emotion_clauses
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -213,13 +214,8 @@ def phonetics(text):
     return value if value.endswith(('。', '?', '、')) else value + '。'
 
 
-def voice_namespace(line):
-    origin = line.get('origin') or 'native'
-    return 'native' if origin == 'native' else 'native112' if origin == 'hakkei112' else 'original'
-
-
 def voice_ogg_path(line):
-    return VOICE_ASSETS / voice_namespace(line) / f'{line["id"]}.ogg'
+    return VOICE_ASSETS / voice_namespace(line.get('origin')) / f'{line["id"]}.ogg'
 
 
 def audition_src(ogg_rel_path):
@@ -298,7 +294,7 @@ def main():
     parser.add_argument('--keep-going', action='store_true', help='Record a failed line and continue with the rest')
     parser.add_argument('--checkpoint-every', type=int, default=200, help='Write the manifest every N processed lines (0 disables)')
     parser.add_argument('--failures-json', type=Path, default=ROOT / '.local/aquestalk-failures.json')
-    parser.add_argument('--manifest', type=Path, default=OUT / 'manifest.json', help='Manifest to read and write')
+    parser.add_argument('--manifest', type=Path, default=DEFAULT_MANIFEST, help='Manifest to read and write')
     parser.add_argument('--no-index', action='store_true', help='Skip the audition page')
     args = parser.parse_args()
 
@@ -348,7 +344,7 @@ def main():
     VOICE_ASSETS.mkdir(parents=True, exist_ok=True)
 
     prior_path = args.manifest
-    prior = json.loads(prior_path.read_text(encoding='utf-8')) if prior_path.exists() else {}
+    prior = load_manifest(prior_path) if prior_path.exists() else {}
     clips = dict(prior.get('clips', {}))
     player_hash = digest(player)
     preset_hash = digest(preset)
@@ -372,8 +368,7 @@ def main():
         return result
 
     def save_manifest():
-        args.manifest.parent.mkdir(parents=True, exist_ok=True)
-        args.manifest.write_text(json.dumps(manifest(), ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
+        write_manifest(args.manifest, manifest())
 
     todo = []
     for line in selected:

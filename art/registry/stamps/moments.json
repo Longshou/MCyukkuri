@@ -5,7 +5,8 @@
   "args": [],
   "code": {
     "scripts/FaceUsage.java": "bf5615efd57da84ad7af59c95d229aeadc394702",
-    "scripts/build_review_catalog.py": "59fe3f840a9ceb9d5c220e5c8e51c48991ac014d",
+    "scripts/aquestalk_manifest.py": "7fe772fbbb4df37a0dffa115f369bfd37d8fc873",
+    "scripts/build_review_catalog.py": "7676f8fa4eece27f81cb912c2cedceb25801088b",
     "scripts/check_presentation.py": "c0aa80e08fd4b8b7a10bc3d874504bf724be4a73",
     "scripts/export_moments.py": "71e519611514b2d50fb3aae22b2f0306233e1381",
     "scripts/face_catalog_data.py": "333ebe7765de14a46fa9043b56ebaec0d346e136",

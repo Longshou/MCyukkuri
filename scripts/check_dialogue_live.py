@@ -177,6 +177,17 @@ def _variant_key(variant):
     return 'plain' if not variant else variant
 
 
+def _lookup_species(events_idx, sp, ag, qk, ev):
+    spec = events_idx.get((sp, ag, qk, ev))
+    if spec:
+        return spec
+    if ag in ('baby', 'juvenile'):
+        return events_idx.get((sp, 'young', qk, ev))
+    if ag == 'young':
+        return events_idx.get((sp, 'juvenile', qk, ev))
+    return None
+
+
 def unreachable_lines(catalog_path=CATALOG):
     """Mirror NativeDialogue.resolveChoices across every real (species, age, quirk) profile.
 
@@ -203,12 +214,9 @@ def unreachable_lines(catalog_path=CATALOG):
         for sp, quirks in SPECIES_PROFILES:
             for qk in quirks:
                 for ag in AGE_TIERS:
-                    spec = events_idx.get((sp, ag, qk, ev))
-                    if not spec:
-                        if ag in ('baby', 'juvenile'):
-                            spec = events_idx.get((sp, 'young', qk, ev))
-                        elif ag == 'young':
-                            spec = events_idx.get((sp, 'juvenile', qk, ev))
+                    spec = _lookup_species(events_idx, sp, ag, qk, ev)
+                    if not spec and qk:
+                        spec = _lookup_species(events_idx, sp, ag, '', ev)
                     if not spec:
                         pool = shared
                     elif not shared:
