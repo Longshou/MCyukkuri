@@ -60,7 +60,7 @@ public final class BirthShow {
                 // A ring in the plane of her front, opening round the place and what comes out there.
                 float radius=one.get("ring").getAsFloat()*(.4f+.6f*far);
                 for(int i=0;i<count;i++){
-                    double turn=2*Math.PI*i/count;
+                    double turn=2*Math.PI*(i+.5)/count; // none before her mouth
                     out.add(new Speck(new Vector3f(a[0]+way[0]*far+radius*(float)Math.cos(turn),a[1]+way[1]*far-drop+radius*.8f*(float)Math.sin(turn),a[2]+way[2]*far),half,(float)turn,colour));
                 }
             }else for(int i=0;i<count;i++){

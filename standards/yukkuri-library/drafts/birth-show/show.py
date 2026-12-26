@@ -181,7 +181,7 @@ def film(name, columns, ticks, look, size, fps, shown=None):
 def mouths(version, model, kid, ticks):
     """How much of her mouth is missing at each of these ticks (0..1): the same moments drawn with nothing coming out, seen straight from the front.
     What her skin does moves the mouth to and from the eye only, so any other difference is something before it or a hole through it."""
-    look, size = [dict(name='m', az=0, el=0, center=[0, 6, -6], radius=3)], [300, 300]
+    look, size = [dict(name='m', az=0, el=0, center=[0, 6.4, -6], radius=3.6)], [360, 360]
     global moment
     real = scene(version, model, [kid], 'ground', ticks, look, size); full, whole = author.versions, moment
     def still():
@@ -197,7 +197,7 @@ def mouths(version, model, kid, ticks):
     finally: author.versions, moment = full, whole
     out = {}
     for t in ticks:
-        a, b = (np.asarray(background(p[t, 'm']), int)[:, 85:215] for p in (real, plain)); ink = b.sum(axis=2) < 470
+        a, b = (np.asarray(background(p[t, 'm']), int)[:, 115:245] for p in (real, plain)); ink = b.sum(axis=2) < 470
         rows = np.flatnonzero(ink.any(axis=1)); end = next((r for r, n in zip(rows, rows[1:]) if n-r > 9), rows[-1])     # the mark comes after a gap
         mask = ink.copy(); mask[end+1:] = False
         out[t] = float((np.abs(a-b).sum(axis=2)[mask] > 90).mean()) if mask.any() else 1.
