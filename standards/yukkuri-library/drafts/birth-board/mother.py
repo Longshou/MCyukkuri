@@ -26,9 +26,9 @@ def body(frame, c, height):
     k = lambda name: keyed(c[name], frame) if name in c else 0.
     press, rise = c['brace']*k('press'), k('rise')
     s = [1+.5*press-.45*rise, 1-press+rise, 1+.5*press-.45*rise]        # pressing: lower and wider; a breath: taller and slimmer
-    since = (frame-c['jelly_from'])/20
-    if since > 0:       # she lets go, and it dies away
-        shake = c['jelly']*math.sin(2*math.pi*c['jelly_hz']*since)*math.exp(-since*c['jelly_fade']); s = [s[0]-.6*shake, s[1]+shake, s[2]-.6*shake]
+    # Each time something comes free she lets go: soft as she is, she shakes, and it dies away.
+    shake = c['jelly']*sum(much*math.sin(2*math.pi*c['jelly_hz']*since)*math.exp(-since*c['jelly_fade']) for at, much in c['jelly_at'] if (since := (frame-at)/20) > 0)
+    s = [s[0]-.6*shake, s[1]+shake, s[2]-.6*shake]
     breath = k('pant')*(1-math.cos(2*math.pi*c['pant_hz']*frame/20))/2; s = [s[0]-.4*breath, s[1]+breath, s[2]-.4*breath]
     tremble = k('tremble')*math.sin(2*math.pi*9*frame/20)
     return s, [k('pitch'), 0., k('roll')+tremble], 0., [height*.005*tremble, 0.]
@@ -45,7 +45,10 @@ def rest(action, t, c, height):
     return [s[0]+.5*low-.4*breath, s[1]-low+breath, s[2]+.5*low-.4*breath], [keyed(c['rest_pitch'], f), r[1], r[2]], lift, shift
 
 
-def spans(faces, end): return [[a/20, (faces[i+1][0] if i+1 < len(faces) else end)/20, face] for i, (a, face) in enumerate(faces)]
+STAND_IN = 'relieved'       # what the exporter knows in place of the draft's own face
+
+
+def spans(faces, end): return [[a/20, (faces[i+1][0] if i+1 < len(faces) else end)/20, STAND_IN if face == 'birth_worn' else face] for i, (a, face) in enumerate(faces)]
 
 
 def check(row):
@@ -77,4 +80,5 @@ def clips(ident, row):
     root = next(i for i, bone in enumerate(model['bones']) if bone['name'] == 'root'); pivot = np.array(model['bones'][root]['pivot'])
     ground = lambda scale, rot: float(floor-((points-pivot)@(LIBRARY['TOOLS']['euler'](rot)[1]*np.array(scale))+pivot[1]).min())
     out = LIBRARY['compile_clips'](model, dict(cfg, clips=own), root, ground, LIBRARY['height_of'](model), recipe=cfg)
+    for clip in ('labor', 'postpartum'): out[clip]['expression_spans'] = [[a, b, 'birth_worn' if face == STAND_IN else face] for a, b, face in out[clip]['expression_spans']]
     path.write_text(json.dumps(out), encoding='utf-8'); return out
