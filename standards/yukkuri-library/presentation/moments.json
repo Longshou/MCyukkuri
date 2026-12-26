@@ -7302,13 +7302,7 @@
           "clip": "startle",
           "intensity": 1,
           "tempo": 1,
-          "faces": [[0, "impact_teary"]]
-        },
-        {
-          "clip": "idle",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "begging_mercy"]]
+          "faces": [[0, "impact_teary"], [0.5, "begging_mercy"]]
         }
       ]
     },
