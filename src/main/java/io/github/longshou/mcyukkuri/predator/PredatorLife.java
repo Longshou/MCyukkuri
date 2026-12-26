@@ -1896,20 +1896,33 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 if (mouthTouches(target) || animal.distanceToSqr(target) <= 1.82) {
                     SurfaceApproach.halt(animal);
                     if (ticks - lastHit >= SWOOP_GAP && biteTicks == 0) {
+                        roofWalkTicks = 0;
                         if (hit(target)) {
                             searchSpot = searchAway = null;
                             roofTactic = null; roofProbe = null;
                         }
                     }
-                } else {
-                    SurfaceApproach.walkResult(animal, target.position(), target, 1.0);
+                    return;
                 }
+                roofWalkTicks++;
+                Vec3 goal = !roofReachedInside && roofProbe.inside() != null ? roofProbe.inside() : target.position();
+                if (roofProbe.inside() != null && animal.position().subtract(roofProbe.inside()).horizontalDistanceSqr() < .64)
+                    roofReachedInside = true;
+                var chaseRes = SurfaceApproach.walkResult(animal, goal, roofReachedInside ? target : null, 1.0);
+                if (chaseRes == SurfaceApproach.Result.BLOCKED && !roofReachedInside && goal != target.position())
+                    chaseRes = SurfaceApproach.walkResult(animal, target.position(), target, 1.0);
+                if (chaseRes == SurfaceApproach.Result.BLOCKED || roofWalkTicks > 200)
+                    nextRoofTactic("walk_blocked", Reason.NO_PATH);
                 return;
             }
             roofWalkTicks++;
-            var res = SurfaceApproach.walkResult(animal, destination, null, 1.0);
+            Vec3 goal = !roofReachedInside && roofProbe.inside() != null ? roofProbe.inside() : destination;
+            if (roofProbe.inside() != null && animal.position().subtract(roofProbe.inside()).horizontalDistanceSqr() < .64)
+                roofReachedInside = true;
+            var res = SurfaceApproach.walkResult(animal, goal, null, 1.0);
             if (res == SurfaceApproach.Result.ARRIVED) {
-                nextRoofTactic("empty_inside", Reason.TARGET_GONE);
+                if (!roofReachedInside && goal != destination) roofReachedInside = true;
+                else nextRoofTactic("empty_inside", Reason.TARGET_GONE);
             } else if (res == SurfaceApproach.Result.BLOCKED || roofWalkTicks > 200) {
                 nextRoofTactic("walk_blocked", Reason.NO_PATH);
             }
