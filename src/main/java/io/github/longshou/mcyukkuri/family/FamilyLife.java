@@ -1835,10 +1835,10 @@ public final class FamilyLife {
                 return List.of(familyOffer("foster_follow",62,"foster_follow"));
         }
         if(emergencyForaging())return List.of();
-        if((heard!=null&&heardBeckon(heard)&&FamilyDutyMath.answersCall(Fetch.prefersLift(entity),tether.holdsBackFromFollow(heard)))
+        if((heard!=null&&heardBeckon(heard))
                 ||(followingCall&&task==Task.FOLLOW&&target!=null&&target.isAlive()
                         &&target.level()==entity.level()&&entity.distanceToSqr(target)<256
-                        &&FamilyDutyMath.answersCall(Fetch.prefersLift(entity),tether.holdsBackFromFollow(target))))
+                        &&FamilyDutyMath.followsCall(Fetch.prefersLift(entity),tether.holdsBackFromFollow(target))))
             return List.of(familyOffer("answer_call",74,heard!=null&&heardBeckon(heard)?"beckon":"beckon_follow"));
         if(subadult() && feeding.canCare())return List.of(mealOffer("child_feed",70,Tier.ORDINARY,"sibling_feed"));
         if(absence().canStart())return List.of(familyOffer("absence",78,"kin_overdue"));
@@ -1865,8 +1865,8 @@ public final class FamilyLife {
             var escort=migrationEscort();
             if(escort!=null&&!withinFollowDistance(escort)&&!tether.holdsBackFromFollow(escort)&&followAdmits(escort))return List.of(familyOffer("migration_follow",60,"migration_follow"));
         }
-        // Only a child not kept to its nest leaves to answer a call; one at home stays there for the parent to come.
-        if(heard!=null&&FamilyDutyMath.answersCall(Fetch.prefersLift(entity),tether.holdsBackFromFollow(heard)))return List.of(familyOffer("answer_call",74,"parent_call"));
+        // A child hearing its parent's call answers so she knows where it is; a newborn beyond follow reach still stays put to be fetched.
+        if(heard!=null)return List.of(familyOffer("answer_call",74,"parent_call"));
         var parent=closestParent();
         // a young that watched her sail off (or was told to wait) keeps to its spot instead of walking after her along the bank
         if(tether.staying())
@@ -2153,6 +2153,15 @@ public final class FamilyLife {
     }
     private void answerParentCall(YukkuriEntity parent) {
         var at = call.answer(parent);
+        if (!FamilyDutyMath.followsCall(Fetch.prefersLift(entity), tether.holdsBackFromFollow(parent))) {
+            // Answer in place so the parent hears the reply, then stay put for pickup instead of walking past the newborn limit.
+            task = Task.FOLLOW;
+            target = parent;
+            searchAt = null;
+            followingCall = false;
+            taskTicks = 0;
+            return;
+        }
         // One it can see it goes to; a call from out of sight it follows to where it came from.
         boolean direct = call.answeringBeckon() || Senses.sees(entity, parent);
         task = direct ? Task.FOLLOW : Task.SEARCH;
@@ -2691,7 +2700,7 @@ public final class FamilyLife {
                 boolean denial = target == denialResponse();
                 if(denial&&call.addressMother(target)){stop();return;}
                 var stand=followStand(target);
-                boolean holdBack=!denial&&!(followingCall&&!Fetch.prefersLift(entity))&&!(call.calledFor(target.getUUID())||heardBeckon(target))&&tether.holdsBackFromFollow(target);
+                boolean holdBack=!denial&&!(followingCall&&!Fetch.prefersLift(entity))&&!(!Fetch.prefersLift(entity)&&(call.calledFor(target.getUUID())||heardBeckon(target)))&&tether.holdsBackFromFollow(target);
                 if(!denial&&(!entity.life().canRecognize(target)||tether.staying()||holdBack)||stand==null||!denial&&followReached(target,stand)){stop();return;}
                 entity.getLookControl().setLookAt(target,20,20);
                 var other=target;  // the walk's test outlives this task: it must not read the field stop() clears
@@ -2821,6 +2830,11 @@ public final class FamilyLife {
         if(call.tickParent(searchChild,searchAt,visible))return;
         if(visible) {
             boolean clear=sight==Sight.Line.CLEAR,near=clear&&reached(target);
+            if(clear&&target.family().exploring()&&!target.life().hasUrgentNeed()&&!carry.pickupWanted(target)){
+                if(!headcount().out(searchChild))headcount().sawOut(target);
+                endChildSearch(End.DONE,"child_exploring");
+                return;
+            }
             if(clear&&call.spots(target)){route.stop();return;}
             if(clear&&carry.pickupWanted(target)){
                 // The words come before the grip: a mouth that holds the little one can say nothing.

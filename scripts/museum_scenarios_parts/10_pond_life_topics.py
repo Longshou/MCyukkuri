@@ -1042,8 +1042,11 @@ def _left_ashore_sever(window):
             sailed = re.search(r'\[aquatic\][^\n]*uuid=' + owner + r' [^\n]* set_out complete ', window)
             back = sailed and re.search(r'\[intent\][^\n]*uuid=' + owner + r' [^\n]* end id=come_ashore result=DONE', window[sailed.end():])
             for kid in (_uuid_text(sid, parent + '2'), big):
-                if not back and not re.search(r'uuid=' + owner + r' [^\n]* (?:social contact ended target=' + kid + r' greeted=true|child search reunited child=' + kid
-                                              + r'|carry pickup [^\n]*child=' + kid + r')\b', window):
+                # A greeting involves both bodies regardless of who spoke first.
+                greeted = (rf'(?:uuid={owner} [^\n]* social contact ended target={kid} greeted=true'
+                           rf'|uuid={kid} [^\n]* social contact ended target={owner} greeted=true'
+                           rf'|uuid={owner} [^\n]* (?:child search reunited child={kid}|carry pickup [^\n]*child={kid}))\b')
+                if not back and not re.search(greeted, window):
                     return f'{parent}: neither did anything with {kid} ashore nor came back from the water'
             continue
         lefts = [(m.start(), int(m[1]), int(m[2])) for m in re.finditer(fam + r'overload left ashore child=' + big + r' count=(\d+) limit=(\d+)', window)]
