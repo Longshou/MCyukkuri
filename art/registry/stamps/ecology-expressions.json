@@ -146,6 +146,13 @@
     "art/source/standard-runtime/house_marisa/",
     "art/source/standard-runtime/house_reimu/",
     "art/source/standard-runtime/remilia/",
+    "scripts/face_parts_allow.json",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu/afraid.png",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu/afraid_b.png",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu/leak_flow.png",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu/leak_startle.png",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu/sad.png",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu/squeezed_sob.png",
     "src/main/resources/assets/mcyukkuri/yukkuri/",
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/",
     "standards/yukkuri-library/assembled/alice/expression-inputs.json",
@@ -197,7 +204,8 @@
       "art/source/standard-runtime/house_marisa/": "f16d908b0444f06a8b05715899404fbbdbf5a05da19890100d42cc5397dd3788",
       "art/source/standard-runtime/house_reimu/": "f57b4f43734d5e1cc62d9ea6531b2c45bd5dc8888a54c289f40504963db036dc",
       "art/source/standard-runtime/remilia/": "76ce580b31f0417af80f3f9feb542e297815e0d4036dfeca777ef9ccc87413a4",
-      "src/main/resources/assets/": "ef5c5a58bf062a260394470caec8351f0658ac1f64d4b13349b68738df929dab",
+      "scripts/": "fa5ddc98166bd2bcef1ea14cf0db451c61fccc65947483fe95e8720118f70913",
+      "src/main/resources/assets/": "6e0d6e52beeddeb2fc5034beb8fa4fc22876093e5924db4666b34276e6ea6f0e",
       "standards/yukkuri-library/": "83292a53b29775ec5319a5cfaa4ec5b99d535caa67df9b03ae1ad91dd7dc8e25",
       "standards/yukkuri-library/assembled/alice/": "82a5c78032461096a4d4e05c65b0886fa2b2201383103eca0bb165b79605c082",
       "standards/yukkuri-library/assembled/chen/": "a5af090fa67174e6dc86f392544674793986a95c9797de7f0da59ec24352d9aa",
@@ -226,7 +234,8 @@
   },
   "listed": {
     "src/main/resources/assets/mcyukkuri/yukkuri": "22bd7990c18f",
-    "src/main/resources/assets/mcyukkuri/yukkuri_presentation": "6c6fbc49cf96"
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation": "6c6fbc49cf96",
+    "standards/yukkuri-library/expressions/parts": "154c3311568b"
   },
   "producers": {
     "alice-appearance": "a6d23c47c44d55bf",
