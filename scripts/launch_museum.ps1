@@ -22,8 +22,11 @@ $runtimeCommit = [string]$runtimeConfig.commit
 if ($runtimeCommit -notmatch '^[0-9a-f]{40}$') { throw 'The playground runtime has no valid CI commit. Update it with scripts/update_museum_runtime.py.' }
 & git -C $projectRoot cat-file -e "$runtimeCommit^{commit}" 2>$null
 if ($LASTEXITCODE -ne 0) { throw "Cannot verify runtime commit $runtimeCommit. Fetch its Git history before starting the playground." }
-# Compare committed and local source changes, while allowing unrelated documentation/art-source edits.
-& git -C $projectRoot diff --quiet $runtimeCommit -- src scripts build.gradle settings.gradle gradle.properties gradle
+# Compare what the Build is made from (its push paths): documents, tools and art sources may differ.
+$push = ((Get-Content -LiteralPath (Join-Path $projectRoot '.github/workflows/build.yml') -Raw) -split '(?m)^  pull_request:')[0]
+$buildInputs = @([regex]::Matches($push, "(?m)^\s+- '([^']+)'") | ForEach-Object { $_.Groups[1].Value })
+if (-not $buildInputs) { throw 'The Build workflow lists no push paths; startup stopped.' }
+& git -C $projectRoot diff --quiet $runtimeCommit -- $buildInputs
 if ($LASTEXITCODE -eq 1) {
     throw "Playground runtime is out of date (commit $runtimeCommit, CI $($runtimeConfig.run)). Code/resources/scenes differ from this checkout. Close the playground and run scripts/update_museum_runtime.py --run <successful Build run for this checkout>. No world was regenerated and no game was started."
 }
