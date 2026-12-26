@@ -1346,9 +1346,9 @@ public final class YukkuriSocial implements MotorOwner {
         }
         final Entity asked = target;
         final float askedNutrition = entity.life().nutrition();
-        // Wait up to 8s in the speech queue so a neighbour's greeting does not drop the food request on the gap.
-        duration = Math.max(duration, elapsed + 160);
-        entity.speakCueQueued(line, null, 160, asked, () -> {
+        // Wait up to 11s in the speech queue so neighbours' greetings do not drop the food request on the gap.
+        duration = Math.max(duration, elapsed + 220);
+        entity.speakCueQueued(line, null, 220, asked, () -> {
             if (!contactWith(asked)) return;
             lastFoodRequest = askedNutrition;
             foodDemand = demand;

@@ -36,7 +36,7 @@ public final class PersonMath {
     /** The attitude it already takes gives way only to one this much stronger, so a value on the edge does not flicker. */
     private static final double HOLD = .07;
     /** Minimum ticks between calm upward stage steps so a peaceful arrival reads as noticed -> looked -> wary -> draw_back. */
-    public static final long STAGE_BEAT = 12;
+    public static final long STAGE_BEAT = 10;
     /** The least felt wariness or mindedness at which a body is treated as afraid of a person. */
     public static final double FEARED = .45;
     /** The room (blocks) the most wary body wants round itself. */
