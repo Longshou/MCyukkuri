@@ -9,7 +9,7 @@
       "roll": [[140, 0], [150, 0], [240, 0]],
       "tremble": [[14, 0], [24, 0.4], [40, 0.6], [50, 0], [68, 0.2], [80, 0.9], [90, 1], [92, 0]],
       "pant": [[52, 0], [57, 0.012], [65, 0], [93, 0], [99, 0.026], [128, 0.014], [139, 0]],
-      "faces": [[0, "pursed"], [12, "landing"], [52, "confused"], [64, "pursed"], [74, "impact_teary"], [92, "confused"], [110, "relieved"], [140, "concerned"], [184, "landing"], [200, "concerned"], [218, "landing"], [232, "pursed"]],
+      "faces": [[0, "pursed"], [12, "landing"], [52, "confused"], [64, "pursed"], [74, "impact_teary"], [92, "confused"], [110, "relieved"], [128, "pursed"], [140, "concerned"], [184, "landing"], [200, "concerned"], [218, "landing"], [232, "pursed"]],
       "rest_pant": [[0, 0], [6, 0.026], [36, 0.024], [80, 0.016], [160, 0.012]],
       "rest_pitch": [[0, 7], [8, -2], [22, -3], [60, -2], [120, 0], [160, 0]],
       "rest_faces": [[0, "confused"], [18, "relieved"], [66, "closed_smile"]]

@@ -236,11 +236,11 @@ def films():
     nest = lambda z, yaw: dict(id='large_yukkuri_nest', at=[0, -1.75, z], scale=[1, 1, 1], turn=[0, yaw, 0])
     table = {
         # The hat lies where the game puts it before the outlet, the helper beside its end with her braid on the brim (hat_vessel.json, helper).
-        'live-hat': dict(base, ticks=[52, 268], kids=['marisa'], ways=[0], others=[helper(14, -13, 105)], props=[side('across')], ground=0,
+        'live-hat': dict(base, ticks=[52, 280], kids=['marisa'], ways=[0], others=[helper(14, -13, 105)], props=[side('across')], ground=0,
                          start={False: [[0, 1.76, -10.7]], True: [[0, 3.35, -11.6]]}, seats=[[0, 1.2, -25]], air={False: 5, True: 4}, tilt=[[0, 0, 9]], leave=[[14, 0, 5]],
                          views=[look('front', 0, 22, HER, CAP, [[0, 2, -14], [14, 7, -12]]), look('above', -36, 34, HER, CAP)]),
         # She lies in the big nest, nobody helps; the second comes a little sooner.
-        'live-nest': dict(base, ticks=[52, 396], kids=['reimu', 'marisa'], ways=[1, 0], props=[nest(-9, 0)], ground=-1.75,
+        'live-nest': dict(base, ticks=[52, 412], kids=['reimu', 'marisa'], ways=[1, 0], props=[nest(-9, 0)], ground=-1.75,
                           start={False: [[0, 2.68, -10.6], [0, 1.76, -10.7]], True: [[0, 3.35, -11.6]]*2}, seats=[[2.3, 0, -16.2], [-2.4, 0, -15.6]], air={False: None, True: None},
                           tilt=[[0, 12, -11], [0, -14, 9]], leave=[[12, -12, -5], [14, 0, 5]], views=[look('front', 0, 32, HER, [[-7, 0, -19], [7, 2, -12]]), look('above', -36, 36, HER, [[-7, 0, -19], [7, 2, -12]])]),
         # The hat lies along under the stalk and she helps from its far end.
