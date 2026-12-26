@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.perception.CompanionMemory;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
+import io.github.longshou.mcyukkuri.entity.presentation.Moments;
 import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 import io.github.longshou.mcyukkuri.pet.PetScenes;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath.Choice;
@@ -702,7 +703,7 @@ public final class FamilyLife {
             String band = call.worry().band;
             if (call.running(searchChild)) return StateOverrides.activity("search.found", separation.reunionTeary(searchChild) ? "missed" : call.worry().band);
             var doing = call.activity() == null && lookedFrom >= 0 ? Behaviors.CALL_LISTEN : call.activity();
-            return StateOverrides.activity(doing == null ? "search.walk" : switch (doing) {
+            return searching(doing == null ? "search.walk" : switch (doing) {
                 case Behaviors.CALL_CHILD, Behaviors.BECKON_CHILD -> "search.call";
                 case Behaviors.CALL_UNANSWERED -> "search.droop";
                 default -> "search.listen";
@@ -710,11 +711,23 @@ public final class FamilyLife {
         }
         if (call.beckoningMissing()) {
             var doing = call.activity();
-            return StateOverrides.activity(Behaviors.BECKON_CHILD.equals(doing) ? "search.call" : "search.listen", call.worry().band);
+            return searching(Behaviors.BECKON_CHILD.equals(doing) ? "search.call" : "search.listen", call.worry().band);
         }
         // The young that heard its parent search for it cries out as it runs to her.
         if (task == Task.FOLLOW && target != null && call.calledFor(target.getUUID())) return StateOverrides.activity("reunion.run", separation.reunionTeary(target.getUUID()) ? "missed" : forlorn() ? "loud" : "");
-        return "";
+        // Whoever else looks round for its own: the rows carry the plain worry, a forlorn one lets its eyes go ahead.
+        String behavior = entity.getBehaviorId();
+        return forlorn() && (Behaviors.SEARCH_FAMILY.equals(behavior) || Behaviors.CALL_LISTEN.equals(behavior)) ? lookingRound("") : "";
+    }
+    /** What she does in her search, at the worry it has come to: once she shouts, her eyes go ahead of her head on the look round. */
+    private String searching(String state, String band) {
+        String face = StateOverrides.activity(state, band);
+        return state.equals("search.listen") && band.equals(SearchWorry.SHOUTING.band) ? lookingRound(face) : face;
+    }
+    /** The eyes ahead of the head, in time with the look round while that is what the body plays; {@code otherwise} else. */
+    private String lookingRound(String otherwise) {
+        if (!YukkuriAction.LOOK_AROUND.id().equals(entity.getAnimationId())) return otherwise;
+        return Moments.face("behavior_search_worried", Math.max(0, entity.level().getGameTime() - entity.getAnimationStartTick()) / 20f, otherwise);
     }
     /** The quiet face of a parent with a young still missing, whatever ordinary thing it does meanwhile; null when none is. */
     public String missingFace() { return separation.worries() ? StateOverrides.activity("search.walk", call.worry().band) : null; }

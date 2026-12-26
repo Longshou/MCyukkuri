@@ -114,7 +114,7 @@
   "activities": {
     "search.walk": {"rows": [{"when": {"band": "loud"}, "face": "dread_for"}, {"when": {"band": "tearful"}, "face": "side_teary"}, {"face": "concerned"}]},
     "search.call": {"rows": [{"when": {"band": "loud"}, "face": "confused"}, {"when": {"band": "tearful"}, "face": "open_cry"}, {"face": "confused_small"}]},
-    "search.listen": {"rows": [{"when": {"band": "loud"}, "face": "anxious_wait"}, {"when": {"band": "tearful"}, "face": "holding_tears"}, {"face": "listening"}]},
+    "search.listen": {"rows": [{"when": {"band": "loud"}, "face": "anxious_wait"}, {"when": {"band": "tearful"}, "face": "holding_tears"}, {"face": "anxious_wait"}]},
     "search.droop": {"rows": [{"when": {"band": "tearful"}, "face": "side_teary"}, {"when": {"band": "loud"}, "face": "dread_for"}, {"face": "concerned"}]},
     "search.found": {"rows": [{"when": {"band": "missed"}, "face": "teary_smile"}, {"face": "open_smile"}]},
     "reunion.run": {"rows": [{"when": {"band": "missed"}, "face": "open_cry"}, {"when": {"band": "loud"}, "face": "anxious_wait"}, {"face": "open_smile"}]},

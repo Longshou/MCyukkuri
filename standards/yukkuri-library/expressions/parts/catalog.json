@@ -880,7 +880,8 @@
     "uneasy",
     "sheepish",
     "revulsion",
-    "craving"
+    "craving",
+    "worry"
    ],
    "intensity": [
     1,
@@ -3297,6 +3298,21 @@
     "rapture"
    ],
    "desc": "upside-down triangle in the middle of the face, blunt tip, both sides equally long; reads as pouting"
+  },
+  "eye.peek_back": {
+   "slot": "eye",
+   "files": [
+    "6ab2b6bec5677f143465",
+    "6ab2b6bec5677f143465"
+   ],
+   "fits": [
+    "worry"
+   ],
+   "intensity": [
+    1,
+    2
+   ],
+   "desc": "eye.peek turned to the other side"
   }
  }
 }

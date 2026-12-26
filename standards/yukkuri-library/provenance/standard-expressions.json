@@ -2,7 +2,7 @@
   "status": "approved",
   "date": "2026-09-12",
   "user_confirmation": "作为标准表情保存吧",
-  "count": 153,
+  "count": 155,
   "entries": [
     {
       "id": "neutral",
@@ -973,6 +973,20 @@
       "label": "嘴硬",
       "preset": "expressions/presets/pleased_aside.json",
       "note": "filed from drafts/face-parts after user review 2026-12-27"
+    },
+    {
+      "id": "search_here",
+      "code": "F64",
+      "label": "边找边看",
+      "preset": "expressions/presets/search_here.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-27"
+    },
+    {
+      "id": "search_there",
+      "code": "F65",
+      "label": "边找边看（另一边）",
+      "preset": "expressions/presets/search_there.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-27"
     }
   ],
   "deferred_ids": [],
@@ -1356,7 +1370,11 @@
     "expressions/thumbnails/admonish.png": "8522834d29eb9e2907ef65b95d2e66a999590e3c689f7fff0cc9eedeca384c51",
     "expressions/presets/pleased_aside.json": "07e296fea7f870c01adf25d7b8cad7191b8f1a2397d94da374ce74a0f8f4c3ba",
     "expressions/thumbnails/pleased_aside.png": "50b40e17f0efe477ffd1660a8add50f126514953e97d5090123c799c7e89081c",
-    "expressions/thumbnails/down_angry.png": "d49ee9c81cccf17c0353d1172118aacd57d266cc745d2457e5093d2e37197560"
+    "expressions/thumbnails/down_angry.png": "d49ee9c81cccf17c0353d1172118aacd57d266cc745d2457e5093d2e37197560",
+    "expressions/presets/search_here.json": "09fcd5b1ba2c7a87b038fc499108bdd537858fed2fb5f3ad25f9b906e02bd3e4",
+    "expressions/thumbnails/search_here.png": "be0d7e53a49343add5961235a685b1f7846b20f31dab3fb7f74fe905531fb4a7",
+    "expressions/presets/search_there.json": "af0403d638792c521e7e80482b1cb92121bf66f777b4e236e128b18b4bb14618",
+    "expressions/thumbnails/search_there.png": "84ecca30c05a10c5eb63221e9e4111094116097129259383dfe5c5203e74cda5"
   },
   "exports": {
     "assembled/alice/index.html": "b961aa40dc7b51ea1276104cc88fdd30d6da16908d3a04c186f82269316c17a3",

@@ -57,6 +57,20 @@
         }
       ]
     },
+    "sad_look_around_anxious_wait_short": {
+      "name": ["焦急地四下看", "左右张望着找，担心着谁"],
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"attachment": 0.6, "self_control": -0.4},
+      "steps": [
+        {
+          "clip": "look_around",
+          "intensity": 1,
+          "tempo": 1.6,
+          "faces": [[0, "anxious_wait"]]
+        }
+      ]
+    },
     "sad_look_around_concerned_short": {
       "name": ["担心地四下看", "低着头左右寻找，担心着谁"],
       "loop": false,
@@ -2249,8 +2263,20 @@
         }
       ]
     },
+    "behavior_search_worried": {
+      "name": ["焦急找家人", "更担心了：左右张望，眼睛先转过去，头再跟着转"],
+      "loop": true,
+      "steps": [
+        {
+          "clip": "look_around",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "search_here"], [1.6, "search_there"], [3.4, "search_here"]]
+        }
+      ]
+    },
     "behavior_search_family": {
-      "name": ["找家人", "张望着找家人"],
+      "name": ["找家人", "焦急地左右张望着找家人"],
       "loop": true,
       "steps": [
         {
@@ -2260,7 +2286,7 @@
           "faces": [
             [
               0,
-              "thinking"
+              "anxious_wait"
             ]
           ]
         }
@@ -2326,7 +2352,7 @@
       ]
     },
     "behavior_call_listen": {
-      "name": ["听回应", "呼唤后停下来，竖着耳朵听"],
+      "name": ["听回应", "呼唤后停下来，焦急地左右张望着听"],
       "loop": true,
       "steps": [
         {
@@ -2336,7 +2362,7 @@
           "faces": [
             [
               0,
-              "listening"
+              "anxious_wait"
             ]
           ]
         }
@@ -11384,7 +11410,7 @@
     "sad.scolded_cower": {"name": ["悲伤：被骂畏缩", "「悲伤：被骂畏缩」：按个体的悲伤程度停留"], "family": "sad", "cause": "scolded", "tag": "pleading", "intensity": 3, "rows": [{"when": {"band": "plead"}, "row": "sad_beg_cry_medium_t60"}, {"row": "sad_tremble_teary_medium_t60"}]},
     "sad.scramble_strain": {"name": ["悲伤：攀爬力竭", "「悲伤：攀爬力竭」：按个体的悲伤程度停留"], "family": "sad", "cause": "obstacle", "tag": "downcast", "intensity": 1, "rows": [{"row": "sad_idle_neutral_medium"}]},
     "sad.search_abandoned": {"name": ["悲伤：放弃寻找", "「悲伤：放弃寻找」：按个体的悲伤程度停留"], "family": "sad", "cause": "separation", "tag": "sorrow", "intensity": 3, "rows": [{"row": "sad_idle_teary_medium"}]},
-    "sad.search_child": {"name": ["悲伤：寻找孩子", "「悲伤：寻找孩子」：按个体的悲伤程度停留"], "family": "sad", "cause": "worry_other", "tag": "worry", "intensity": 1, "rows": [{"row": "sad_look_around_concerned_short"}]},
+    "sad.search_child": {"name": ["悲伤：寻找孩子", "孩子不见了，焦急地左右张望着找"], "family": "sad", "cause": "worry_other", "tag": "worry", "intensity": 2, "rows": [{"row": "sad_look_around_anxious_wait_short"}]},
     "sad.search_gave_up": {"name": ["悲伤：呼唤无回应", "「悲伤：呼唤无回应」：按个体的悲伤程度停留"], "family": "sad", "cause": "separation", "tag": "sorrow", "intensity": 2, "rows": [{"when": {"band": "attached"}, "row": "sad_idle_teary_medium"}, {"row": "sad_idle_hmph_medium"}]},
     "sad.search_lost_parent": {"name": ["悲伤：寻找失散亲人", "「悲伤：寻找失散亲人」：按个体的悲伤程度停留"], "family": "sad", "cause": "separation", "tag": "lonely", "intensity": 2, "rows": [{"row": "sad_idle_teary_medium"}]},
     "sad.settlement_hurt": {"name": ["悲伤：聚落受辱", "「悲伤：聚落受辱」：按个体的悲伤程度停留"], "family": "sad", "cause": "refused", "tag": "wronged", "intensity": 2, "rows": [{"row": "sad_idle_teary_medium"}]},

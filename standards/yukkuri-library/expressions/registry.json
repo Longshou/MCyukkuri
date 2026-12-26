@@ -2101,6 +2101,24 @@
       "tags": ["bashful"],
       "intensity": 2
     },
+    "search_here": {
+      "name": ["边找边看", "焦急地找人，眼睛先转向一边，头跟着转过去"],
+      "approved": {"card": "face-moods-r6.4", "rev": "8333e8db8ad2bde1cb3e81cbfa1b544df953d731"},
+      "kind": "standard",
+      "family": "fear",
+      "rung": -0.3,
+      "tags": ["worry"],
+      "intensity": 2
+    },
+    "search_there": {
+      "name": ["边找边看（另一边）", "焦急地找人，眼睛先转向另一边，头跟着转过去"],
+      "approved": {"card": "face-moods-r6.4", "rev": "8333e8db8ad2bde1cb3e81cbfa1b544df953d731"},
+      "kind": "standard",
+      "family": "fear",
+      "rung": -0.3,
+      "tags": ["worry"],
+      "intensity": 2
+    },
     "afraid_b": {
       "approved": {"card": "face-mouths-r4.4", "rev": "8a7d7836e80514ef5198123bc6d98989ac04cb2f"},
       "kind": "derived",

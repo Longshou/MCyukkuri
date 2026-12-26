@@ -153,7 +153,9 @@
     "starved_white": "expressions/presets/starved_white.json",
     "feigned_innocence": "expressions/presets/feigned_innocence.json",
     "admonish": "expressions/presets/admonish.json",
-    "pleased_aside": "expressions/presets/pleased_aside.json"
+    "pleased_aside": "expressions/presets/pleased_aside.json",
+    "search_here": "expressions/presets/search_here.json",
+    "search_there": "expressions/presets/search_there.json"
   },
   "parts": "expressions/parts/index.json",
   "source_coverage": "provenance/expression-coverage.json",
