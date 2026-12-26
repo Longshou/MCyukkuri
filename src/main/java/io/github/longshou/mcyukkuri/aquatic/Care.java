@@ -230,7 +230,8 @@ final class Care implements Intent {
                     GameplayLog.event(parent, "aquatic", "comfort_young done child={}", child.getUUID());
                 }
             }
-            return done ? new Outcome.Done(id()) : new Running(left, TravelMode.PASS);
+            // The motor drops an action whose measure stands still: the time left for all of it runs down, that for a contact does not in an act.
+            return done ? new Outcome.Done(id()) : new Running(deadline() - parent.level().getGameTime(), TravelMode.PASS);
         }
     }
 }

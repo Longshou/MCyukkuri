@@ -4,7 +4,7 @@
   "path": "scripts/export_subspecies.py",
   "args": [],
   "code": {
-    "scripts/FaceUsage.java": "bf5615efd57da84ad7af59c95d229aeadc394702",
+    "scripts/FaceUsage.java": "910c91593c5aa1bda3fe3608deffc2eb252e2c0d",
     "scripts/check_face_parts.py": "0abda6681d705568f7e5ad8fab92ef6dc705441d",
     "scripts/export_ecology_expressions.py": "f6efb362648515f9a019fc5358f7cbb67cd1ca02",
     "scripts/export_subspecies.py": "c487e6f3608e5bb05a5233c7824ce156595c4215",
