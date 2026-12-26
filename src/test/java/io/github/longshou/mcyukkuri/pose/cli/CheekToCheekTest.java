@@ -159,4 +159,42 @@ class CheekToCheekTest {
         }
         assertTrue(faults.isEmpty(), () -> "strands in the other's cheek (model units) or hats off the head (degrees): " + faults);
     }
+
+    /** How far apart in height the cheeks of a big and a small one may lie on the whole, and how fast the small one's cheek may go (model units of the big one, a second). */
+    private static final float APART = .8f, HASTE = 2.5f;
+
+    /** The height of the blush on this side of the face as one looks at it: the left one lies on the right side of the body. */
+    private static float cheek(Body own, String clip, String side, float seconds, float scale, float otherScale) throws Exception {
+        var frame = RenderPose.run(assets(), JsonParser.parseString("{op:render,id:'" + own.id + "',action:" + clip + ",time:" + seconds + ",expression:neutral,scale:" + scale
+                + ",size:" + scale / otherScale + "}").getAsJsonObject());
+        float[] v = Rig.floats(frame.getAsJsonArray("vertices"));
+        double sum = 0;
+        int n = 0;
+        for (var raw : own.data.getAsJsonArray("parts")) {
+            var part = raw.getAsJsonObject();
+            if (!part.get("name").getAsString().equals("face_blush_" + side)) continue;
+            for (int i = part.get("start").getAsInt(), end = i + part.get("count").getAsInt(); i < end; i++, n++) sum += v[i * 8 + 1];
+        }
+        return (float) (sum / n);
+    }
+
+    @Test void theCheeksOfTwoSizesMeet() throws Exception {
+        var assets = assets();
+        Body big = body(assets, "reimu"), small = body(assets, "marisa");
+        var faults = new ArrayList<String>();
+        for (float size : new float[]{.3f, .45f, .7f}) {
+            float apart = 0, fastest = 0, last = Float.NaN;
+            int n = 0;
+            for (float t = FROM; t <= TO; t += .1f, n++) {
+                float hers = cheek(big, "snuggle_left", "right", t, 1, size), its = cheek(small, "snuggle_right", "left", t, size, 1);
+                apart += hers - its;
+                if (n > 0) fastest = Math.max(fastest, Math.abs(its - last) / .1f);
+                last = its;
+            }
+            String line = "a young of " + size + ": its cheek " + apart / n + " below hers, at most " + fastest + " a second";
+            System.out.println("Sizes " + line);
+            if (Math.abs(apart / n) > APART || fastest > HASTE) faults.add(line);
+        }
+        assertTrue(faults.isEmpty(), () -> "cheeks that do not meet, or a hasty rub: " + faults);
+    }
 }
