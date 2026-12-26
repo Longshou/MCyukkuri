@@ -37,7 +37,7 @@ public final class Contest {
     /** The loser's complaint and the winner's claim. */
     private static final int COMPLAIN_LINE = 30, COMPLAIN_END = 86;
     /** The declaration, then the shoving match ({@link Tussle}), which ends by itself; a match that cannot come together any more ends here. */
-    private static final int SUMO_START = 6, SUMO_FIRST_SHOVE = 48, SUMO_END = 450;
+    private static final int SUMO_START = 6, SUMO_FIRST_SHOVE = 48, SUMO_END = 480;
     /** The opening glare starts on tick one, published by tick two. Let its bridge finish before the warning. */
     private static final int ATTACK_THREAT = 2 + FaceRules.BRIDGE_HOLD;
     /**

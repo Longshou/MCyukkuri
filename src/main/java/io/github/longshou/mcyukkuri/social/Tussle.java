@@ -18,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
  * send it, comes back and tries again. The first rounds only feel the other out; the last is each one's whole strength and throws.
  * Whoever is pushed off in the last round has lost, or sooner: whoever lands on its rump, and whoever has no breath left for another
  * shove. Each pants ({@link Breathe}) from when it stands, looking at the other; only when both have their breath back is the match over
- * for anybody.
+ * for anybody, and each has stood calm for a moment.
  */
 final class Tussle {
     private static final int ROUNDS = 3, SHOVE_ENERGY = 2;
@@ -30,6 +30,8 @@ final class Tussle {
     private static final double RUN_UP = .3, REACH = .25;
     /** The part of its throw by which the pair already slides while the one still holds against it. */
     private static final double YIELD = .25;
+    /** Breath back, the two still stand calm this long: a smile straight after the panting face would be a jump. */
+    private static final int CALM = FaceRules.BRIDGE_HOLD + 2;
     private static final long NEVER = -1;
 
     private final YukkuriEntity first, second;
@@ -136,7 +138,7 @@ final class Tussle {
     private void rest(long now) {
         firstPants = now + Breathe.ticks(first);
         secondPants = now + Breathe.ticks(second);
-        restedAt = Math.max(firstPants, secondPants);
+        restedAt = Math.max(firstPants, secondPants) + CALM;
         GameplayLog.event(pusher, "social", "tussle decided loser={} rounds={}/{} fell={} winded={} breath={}/{}", pushed.getUUID(), round, ROUNDS,
                 fell, winded, firstPants - now, secondPants - now);
     }
