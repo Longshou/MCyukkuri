@@ -149,6 +149,8 @@ const working=w=>v=>{
 const BENT=1.6,squeezed=(c,stand)=>{
  const base=stand(0,c.y),turn=rad(c.bend);
  return v=>{
+  // What it has on its head lies pressed on it until it is free.
+  if(v[1]>c.crown)v[1]=c.crown+(v[1]-c.crown)*(.35+.65*c.free);
   v[1]-=c.middle;turned(v,[0,0,0],c.turn);v[2]*=c.long;
   const d=c.out-v[2],q=ease(d/c.swell),h=.35*ease(-d/1.6),wide=d>0?c.sx+(c.broad-c.sx)*q:c.sx+(1-c.sx)*h,tall=d>0?c.sy+(c.high-c.sy)*q:c.sy+(1-c.sy)*h;
   const t=turn*Math.min(1,Math.max(0,d)/BENT),far=Math.max(0,d-BENT),up=v[1]*tall,down=turn?(1-Math.cos(t))*BENT/turn:0,ahead=d<=0?d-.08*Math.min(1,-d/.04):!turn?d:Math.sin(t)*BENT/turn+far*Math.cos(t);
@@ -184,7 +186,8 @@ const section=mesh=>{
   if(q[0]-p[0]<.15)continue;const b=(q[1]-p[1])/(q[0]-p[0]),a=p[1]-b*p[0];let n=0;for(const [y,z] of far){const over=z-a-b*y;if(over>.004){n=-1;break;}if(over>-.004)n++;}
   if(n>best[0])best=[n,a,b];
  }
- if(best[0]<3)return [];const out=[];for(let i=0;i<mesh.length;i+=8)if(Math.abs(mesh[i+2]-best[1]-best[2]*mesh[i+1])<.004)out.push([mesh[i],mesh[i+1]]);return out.length>8?out:[];
+ const out=[];if(best[0]<3){let last=-Infinity;for(const p of far)last=Math.max(last,p[1]);for(let i=0;i<mesh.length;i+=8)if(mesh[i+2]>last-.03)out.push([mesh[i],mesh[i+1]]);return out;}
+ for(let i=0;i<mesh.length;i+=8)if(Math.abs(mesh[i+2]-best[1]-best[2]*mesh[i+1])<.004)out.push([mesh[i],mesh[i+1]]);return out.length>8?out:[];
 };
 function frame(f){
  const solid=new List(),window=new List(),paint=new List(),child=new List();

@@ -186,7 +186,7 @@ def live(film, tick, side, bare=False):
         f['birth'] = dict({k: round(keyed(work[k], cycle), 4) for k in ('draw', 'low')}, give=0 if bare else round(give(cycle), 4), shut=0 if out == count and cycle > 95 else round(keyed(work['shut'], cycle), 4), y=round(mouth(cycle), 4))
         if not bare and nxt is not None and nxt == out and STRAIN < frame < M.BORN:
             at = lambda key: keyed(way[key], frame); swing = row['wobble']['child']*wobble(frame)
-            f['coming'] = dict(name=f'kid{nxt}', id=kids[nxt], scale=BIRTH, middle=6.1*BIRTH, sag=.18, swell=.85, broad=round(at('broad')*(1+swing), 4), high=round(at('high')*(1-swing), 4), clip='idle', time=0, face=turning('sleep', tick),
+            f['coming'] = dict(name=f'kid{nxt}', id=kids[nxt], scale=BIRTH, middle=6.1*BIRTH, crown=9.9*BIRTH, swell=.85, broad=round(at('broad')*(1+swing), 4), high=round(at('high')*(1-swing), 4), clip='idle', time=0, face=turning('sleep', tick),
                                ahead=round(middle(frame)+.035*at('shiver')*math.sin(2*math.pi*8*frame/20), 4), bend=round(at('bend'), 4), sx=round(at('sx'), 4), sy=round(at('sy'), 4), long=round(at('long')*(1-.5*swing), 4), turn=[0, 0, round(at('roll'), 4)], free=round(at('free'), 4))
     else:
         close = smooth((belly/(1-P.TAKEN)-.87)/.11) if nxt is None else smooth(tick/5)
