@@ -101,7 +101,8 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     /** Active peer wake and blocker wait while trying to leave a blocked nest doorway. */
     private PeerWake bedWake;
     private YukkuriEntity bedWakeSleeper;
-    private long bedWakeTick = -1000, bedWakeAskTick = -1000;
+    private long bedWakeTick = -1000;
+    private boolean tickingBedWake;
     private YukkuriEntity bedBlocker;
     private long bedBlockerTick = -1000;
     private int blockedWindows, turnSide, solidPlanned;
@@ -295,6 +296,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     }
 
     @Override public void stop(){
+        if (tickingBedWake) return;
         leaveRoute();
         clearBedWake();
         bedBlocker = null;
@@ -306,7 +308,6 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         bedWake = null;
         bedWakeSleeper = null;
         bedWakeTick = -1000;
-        bedWakeAskTick = -1000;
     }
 
     private boolean waitingForBedBlocker() {
@@ -324,12 +325,13 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
             clearBedWake();
             return false;
         }
-        if (isDone() && now - bedWakeAskTick > 1) {
-            clearBedWake();
-            return false;
-        }
         bedWakeTick = now;
-        if (!bedWake.tick(now)) {
+        // PeerWake.tick calls SurfaceApproach.haltInput -> navigation.stop(); preserve the active wake and route while holding still.
+        tickingBedWake = true;
+        boolean active;
+        try { active = bedWake.tick(now); }
+        finally { tickingBedWake = false; }
+        if (!active) {
             clearBedWake();
             return false;
         }
@@ -693,7 +695,6 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     public boolean exitBed(double speed) {
         var actor=(YukkuriEntity)mob;
         long now = level.getGameTime();
-        bedWakeAskTick = now;
         if (bedWake != null) return tickBedWake(actor);
         var bed=NestDoorway.leaving(actor);
         if(bed==null){bedBlocker=null;return false;}
