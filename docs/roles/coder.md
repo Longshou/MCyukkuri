@@ -6,9 +6,27 @@
 
 - Java 根为 `src/main/java/io/github/longshou/mcyukkuri/`；客户端只放 `client/`；服务端拥有生态状态与决策。
 - `YukkuriEntity` 委托 `YukkuriComponents` 登记组件（`ComponentKey`／`ComponentSpec`）；`YukkuriVersion` 为 1，`YukkuriVariant` ordinal 只能末尾追加；`registerGoals` 在父构造期运行，其中赋值字段不得带初始化器；显示只观察实际运行的 Goal，客户端只经 `YukkuriView` / `PlacedHatView` 读同步数据；行为 ID 用 `Behaviors`。
-- **决策与执行组织**：每个个体由 `YukkuriComponents` 持有唯一 `Drive`／`Chooser`；`DriveGoal` 与 `ExecutorGate` 的 `offers()` 与准入判定（`canUse`／`start`）只读不提交，胜出报价在首个存活 `tick` 复验后经 `begin` 提交。报价分 `Tier`（`CONTROL` > `URGENT` > `ORDINARY`），`Commitment` 滞后（`NONE`／`SOFT`）仅用于普通欲望之间，去已知地点的报价用 `Desire.aside` 报出绕路多远（换手规则见[欲望换手](../features/behavior-and-mind.md#状态中枢与显示)），不另写“看见食物就让开”的交接，`HARD` 仅限带明确退出的绑定片段。`YukkuriGoals` 将固定反射与控制槽放在 0–2，全部自驱执行器同在 `VOLUNTARY_PRIORITY`（3），闲逛与张望在 9–11。共享能力集中在：`GoTo`／`GoTo.Travel`、`CloseIn`（逼近另一具身体并出手）、`Rendezvous`／`ContactStand`、`ParentCarry`（及 `MouthOccupancy`／`HatCustody`）、`ItemContact.take`／`ItemContact.Stand`（从地上用嘴取物，及走到嘴够得着处）、`Senses`／`CompanionMemory`、`SpeechTurn`、`Attempts`／`WorldSignature`、`FlightPlanner`、`Step.Wait`。`Choreography`／`Conductor` 仅承接不可分的绑定拍并在该区间持 `HARD`；`Duty`／`DutyClaim`（`RULES`／`WATCH`／`SEARCH`／`SEAL`）只表示现实义务生命周期，不作序号分派。
+- **决策与执行组织**：
+  - 每个个体由 `YukkuriComponents` 持有唯一 `Drive`／`Chooser`；`DriveGoal` 与 `ExecutorGate` 的 `offers()` 与准入判定（`canUse`／`start`）只读不提交，胜出报价在首个存活 `tick` 复验后经 `begin` 提交。
+  - 报价分 `Tier`（`CONTROL` > `URGENT` > `ORDINARY`）。`Commitment` 滞后（`NONE`／`SOFT`）仅用于普通欲望之间，`HARD` 仅限带明确退出的绑定片段。
+  - 去已知地点的报价用 `Desire.aside` 报出绕路多远（换手规则见[欲望换手](../features/behavior-and-mind.md#状态中枢与显示)），不另写“看见食物就让开”的交接。
+  - `YukkuriGoals` 将固定反射与控制槽放在 0–2，全部自驱执行器同在 `VOLUNTARY_PRIORITY`（3），闲逛与张望在 9–11。
+  - `Choreography`／`Conductor` 仅承接不可分的绑定拍并在该区间持 `HARD`。
+  - `Duty`／`DutyClaim`（`RULES`／`WATCH`／`SEARCH`／`SEAL`）只表示现实义务生命周期，不作序号分派。
+- **共享能力**：`GoTo`／`GoTo.Travel`、`CloseIn`（逼近另一具身体并出手）、`Rendezvous`／`ContactStand`、`ParentCarry`（及 `MouthOccupancy`／`HatCustody`）、`ItemContact.take`／`ItemContact.Stand`（从地上用嘴取物，及走到嘴够得着处）、`Senses`／`CompanionMemory`、`SpeechTurn`、`Attempts`／`WorldSignature`、`FlightPlanner`、`Step.Wait`。
 - 不写防御性代码：不为代码契约排除的状态加空值校验、try/catch、兜底或默认值，只在真实外部边界校验。
-- **架构红线**（命中任一条退回）：(1) `motor/` 之外写位置、速度、朝向或骑乘；(2) 新增预约、租约、席位、票据或 `pending` 桥接状态（`Attempts` 预算与等待动作期限除外）；(3) 失败后原样重试、改记失败分类、同一失败计入两个预算、Blocked 后立刻再 `run` 同一动作、等待—到期—再等待的循环；(4) 为某场景加条件分支，或底座出现 `isAquatic`、`boatHome()!=null` 一类分支，`aquatic/`、`client/aquatic/`、`registry/`、`CommonRegistration` 以外不 import `aquatic.`；(5) 行为或编排里写跳高、时长、曲线、冲量数值（高度距离来自 `BodyAbility`，时长来自物理或 `ClipMarkers`）；(6) 新拒绝原因没有对应手段；(7) 失败时倒放、回座、瞬移或直接改成功状态；(8) 被动时钟移动身体、调用 `run` 或改其他实体状态；(9) 为同一事实新增第二份存储，或客户端自行推导乘员是否在帽里；(10) `motor/geom/` 引用 `net.minecraft.*`；(11) 保留旧路径“以防万一”。
+- **架构红线**（命中任一条退回）：
+  1. `motor/` 之外写位置、速度、朝向或骑乘；
+  2. 新增预约、租约、席位、票据或 `pending` 桥接状态（`Attempts` 预算与等待动作期限除外）；
+  3. 失败后原样重试、改记失败分类、同一失败计入两个预算、Blocked 后立刻再 `run` 同一动作、等待—到期—再等待的循环；
+  4. 为某场景加条件分支，或底座出现 `isAquatic`、`boatHome()!=null` 一类分支，`aquatic/`、`client/aquatic/`、`registry/`、`CommonRegistration` 以外不 import `aquatic.`；
+  5. 行为或编排里写跳高、时长、曲线、冲量数值（高度距离来自 `BodyAbility`，时长来自物理或 `ClipMarkers`）；
+  6. 新拒绝原因没有对应手段；
+  7. 失败时倒放、回座、瞬移或直接改成功状态；
+  8. 被动时钟移动身体、调用 `run` 或改其他实体状态；
+  9. 为同一事实新增第二份存储，或客户端自行推导乘员是否在帽里；
+  10. `motor/geom/` 引用 `net.minecraft.*`；
+  11. 保留旧路径“以防万一”。
 
 ## 2. 演出与试玩场景
 
