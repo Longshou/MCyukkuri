@@ -115,7 +115,7 @@ BODIES = {
     'baby': ('marisa', 'baby', 'NORMAL', 'NORMAL', 0, dict(boldness=35, friendliness=60, attachment=75, self_control=30, intelligence=35)),
     'predator': ('remilia', 'adult', 'NORMAL', 'NORMAL', 0, dict(boldness=80, friendliness=20, attachment=40, self_control=60, intelligence=60)),
     'tall': ('reimu', 'adult', 'NORMAL', 'NORMAL', 1, dict(boldness=50, friendliness=50, attachment=50, self_control=50, intelligence=50)),
-    'deficient': ('marisa', 'adult', 'NORMAL', 'SPARSE_HAIR', 0, dict(boldness=30, friendliness=55, attachment=60, self_control=35, intelligence=35)),
+    'deficient': ('marisa', 'adult', 'NORMAL', 'SPARSE_HAIR', 0, dict(boldness=30, friendliness=75, attachment=60, self_control=35, intelligence=35)),
 }
 
 LAND_BODIES = ('bold_kind', 'bold_mean', 'timid_kind', 'timid_mean', 'tall', 'deficient')
