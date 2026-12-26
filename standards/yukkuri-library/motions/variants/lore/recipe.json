@@ -3465,10 +3465,10 @@
       "duration": 3.5,
       "way": [[0, 180, "down", [0, 0, 0]], [0.1278, 184, "down", [1.4, 0.6, 0.6]], [0.2782, 118.0, "worn", [3.4, -2.6, -1.4]], [0.3296, 77.8, "worn", [7.07, -1.7, -4.32]], [0.381, 37.7, "worn", [11.06, 3.31, -7.48]], [0.4323, -2.5, "worn", [12.81, 11.56, -8.92]], [0.4837, -42.7, "worn", [10.83, 20.28, -7.5]], [0.5351, -82.8, "worn", [5.37, 26.15, -3.41]], [0.5865, -123.0, "worn", [-1.67, 26.86, 1.88]], [0.6378, -163.2, "worn", [-7.63, 22.15, 6.36]], [0.6892, -203.3, "worn", [-10.39, 14.01, 8.37]], [0.7406, -243.5, "worn", [-9.31, 5.69, 7.44]], [0.792, -283.7, "worn", [-5.58, 0.16, 4.48]], [0.8434, -323.8, "worn", [-1.63, -1.25, 1.35]], [0.8947, -364.0, "worn", [0.0, 0.5, -0.0]], [1, -360, "worn"]],
       "phases": {"carry": [1.05, 2.38], "body": [[0, 0], [0.32, 1], [1.05, 1], [1.45, 0]]},
-      "braid": [[0, "rest"], [0.5, "cock", 0.25], [0.82, "beside", 0.05], [1.05, "hook", 0], [1.4, "hook"], [1.58, "fling", 0.02], [2.0, "fling"], [2.36, "beside", 0.06], [2.5, "hook"], [2.72, "hook"], [2.84, "beside", 0.03], [3.0, "open", 0.04], [3.45, "rest", -0.2]],
+      "braid": [[0, "rest"], [0.5, "cock", 0.25], [0.82, "beside", 0.05], [1.05, "hook", 0], [1.4, "hook"], [1.6, "fling", 0.02], [1.98, "fling"], [2.22, "open", 0.04], [2.44, "beside", 0.05], [2.58, "hook"], [2.78, "hook"], [2.9, "beside", 0.03], [3.06, "open", 0.04], [3.48, "rest", -0.2]],
       "faces": [[0, 1.1, "neutral"], [1.1, 2.4, "open_smile"], [2.4, 63.5, "happy"]],
       "lore": "a second way of putting the hat back on: the tail flings it up, it turns over once in the air (gravity 9.8 blocks a second squared, constant spin) and lands on her head, and the tail closes round the brim and pulls it snug",
-      "markers": {"grip": 1.05, "release": 2.38, "braid_free": 2.75},
+      "markers": {"grip": 1.05, "release": 2.38, "braid_free": 2.8},
       "library_only": "the second way shown beside hat_on (hat-braid-r2), kept until the user has chosen"
     },
     "hat_off_self": {
