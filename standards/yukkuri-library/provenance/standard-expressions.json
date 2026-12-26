@@ -2,7 +2,7 @@
   "status": "approved",
   "date": "2026-09-12",
   "user_confirmation": "作为标准表情保存吧",
-  "count": 121,
+  "count": 124,
   "entries": [
     {
       "id": "neutral",
@@ -749,6 +749,27 @@
       "label": "起床气",
       "preset": "expressions/presets/grumpy_wake.json",
       "note": "filed from drafts/face-parts after user review 2026-12-17"
+    },
+    {
+      "id": "gloating",
+      "code": "F32",
+      "label": "得意忘形",
+      "preset": "expressions/presets/gloating.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-26"
+    },
+    {
+      "id": "disappointed",
+      "code": "F33",
+      "label": "泄气",
+      "preset": "expressions/presets/disappointed.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-26"
+    },
+    {
+      "id": "forlorn",
+      "code": "F34",
+      "label": "落寞",
+      "preset": "expressions/presets/forlorn.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-26"
     }
   ],
   "deferred_ids": [],
@@ -1068,7 +1089,13 @@
     "expressions/thumbnails/grumpy_wake.png": "ddf8bec593fafecc531a98f1d05ce69fd6ca1fac08d6f8bbe797e1eead2a4744",
     "expressions/parts/0f417ed2d4feb139fe26.png": "39c7924fae9b90b22468ac3b0a62b443d58011234e4d34988e34db33f4ec1f7f",
     "expressions/parts/b264b54ca9cb1c185a10.png": "98019991484f9981b197a6ac664415224f6971b105f926f35836fe8a6ec0af4d",
-    "expressions/parts/d6891b16fb1eadab121f.png": "8f5753329022ee20cb5303a39dd8871ef7064116e1e4035601a6ae8287041004"
+    "expressions/parts/d6891b16fb1eadab121f.png": "8f5753329022ee20cb5303a39dd8871ef7064116e1e4035601a6ae8287041004",
+    "expressions/presets/gloating.json": "a1ab4b586b68e7a0aa6fde241bb3e3d293f0dd01580639b9b7130b453f6da644",
+    "expressions/thumbnails/gloating.png": "5ccd412c1a5b7ac48788836cad002bad0bc43b301932e04d4efd2687daf1ca6c",
+    "expressions/presets/disappointed.json": "411baca7889037071c47e97360c93bf8ef484076f56bee36a9abd6779f741519",
+    "expressions/thumbnails/disappointed.png": "f9bcf508edd5bad44e507bbbddf908ec9a0e7c68b4127bb71601345861e2621a",
+    "expressions/presets/forlorn.json": "97e6744490e400e5066b39fd03dde9f5d9f0f44eed4c634e23e17ee1e016ac66",
+    "expressions/thumbnails/forlorn.png": "47eec5009c294ab4583ddeecfb6d2a7188eba3bf74c79fe4d7be421bedb680c3"
   },
   "exports": {
     "assembled/alice/index.html": "b961aa40dc7b51ea1276104cc88fdd30d6da16908d3a04c186f82269316c17a3",

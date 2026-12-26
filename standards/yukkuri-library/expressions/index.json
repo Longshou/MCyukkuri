@@ -121,7 +121,10 @@
     "proud_beam": "expressions/presets/proud_beam.json",
     "fond_look": "expressions/presets/fond_look.json",
     "annoyed": "expressions/presets/annoyed.json",
-    "grumpy_wake": "expressions/presets/grumpy_wake.json"
+    "grumpy_wake": "expressions/presets/grumpy_wake.json",
+    "gloating": "expressions/presets/gloating.json",
+    "disappointed": "expressions/presets/disappointed.json",
+    "forlorn": "expressions/presets/forlorn.json"
   },
   "parts": "expressions/parts/index.json",
   "source_coverage": "provenance/expression-coverage.json",

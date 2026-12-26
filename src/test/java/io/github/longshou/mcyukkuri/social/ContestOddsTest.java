@@ -365,7 +365,7 @@ class ContestOddsTest {
     @Test
     void contestLoserFaceSplitsByPersonalityAndNeverPuffs() {
         assertEquals("ashamed", ContestOdds.contestLoserFace(12, 80, 70));
-        assertEquals("sad", ContestOdds.contestLoserFace(12, 80, 30));
+        assertEquals("disappointed", ContestOdds.contestLoserFace(12, 80, 30));
         assertEquals("annoyed", ContestOdds.contestLoserFace(85, 30, 70));
         assertEquals("down_angry", ContestOdds.contestLoserFace(85, 30, 30));
         assertEquals("hmph", ContestOdds.contestLoserFace(85, 70, 70));
@@ -379,11 +379,18 @@ class ContestOddsTest {
     }
 
     @Test
+    void onlyABoldWinnerThatCaresLittleForOthersGloats() {
+        assertEquals("gloating", ContestOdds.contestWinnerFace(85, 30));
+        assertEquals("smug", ContestOdds.contestWinnerFace(85, 70));
+        assertEquals("smug", ContestOdds.contestWinnerFace(12, 30));
+    }
+
+    @Test
     void aPlayedSumoIsLostWithoutTearsOrRage() {
         assertEquals("closed_smile", ContestOdds.sumoLoserFace(85, 30, 70));
         assertEquals("hmph", ContestOdds.sumoLoserFace(85, 30, 30));
         assertEquals("ashamed", ContestOdds.sumoLoserFace(12, 30, 70));
-        assertEquals("confused_small", ContestOdds.sumoLoserFace(12, 80, 30));
+        assertEquals("disappointed", ContestOdds.sumoLoserFace(12, 80, 30));
     }
 
     @Test

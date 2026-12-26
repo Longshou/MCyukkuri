@@ -1806,6 +1806,33 @@
       ],
       "intensity": 1
     },
+    "gloating": {
+      "name": ["得意忘形", "半眯着眼咧嘴大笑，冲输的一方显摆"],
+      "approved": {"card": "face-moods.22", "rev": "a74a8c6cddd0266b6725e6ff9cb6a06aaf2fb97c"},
+      "kind": "standard",
+      "family": "joy",
+      "rung": 0.6,
+      "tags": ["gloat"],
+      "intensity": 3
+    },
+    "disappointed": {
+      "name": ["泄气", "垂着眼、嘴角往下，提不起劲，没到要哭的程度"],
+      "approved": {"card": "face-moods.30", "rev": "a74a8c6cddd0266b6725e6ff9cb6a06aaf2fb97c"},
+      "kind": "standard",
+      "family": "sad",
+      "rung": -0.3,
+      "tags": ["downcast"],
+      "intensity": 1
+    },
+    "forlorn": {
+      "name": ["落寞", "眼睛望着一旁、眼角挂着一点泪，哭过之后一个人发呆"],
+      "approved": {"card": "face-moods.31", "rev": "a74a8c6cddd0266b6725e6ff9cb6a06aaf2fb97c"},
+      "kind": "standard",
+      "family": "sad",
+      "rung": -0.3,
+      "tags": ["lonely", "sorrow"],
+      "intensity": 2
+    },
     "afraid_b": {
       "approved": {"card": "face-mouths-r4.4", "rev": "8a7d7836e80514ef5198123bc6d98989ac04cb2f"},
       "kind": "derived",

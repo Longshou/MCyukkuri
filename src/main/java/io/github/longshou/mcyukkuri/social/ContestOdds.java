@@ -287,14 +287,19 @@ public final class ContestOdds {
      * {@code puff_open}, so a loser walking away never puffs its cheeks while backing off.
      */
     public static String contestLoserFace(int boldness, int selfControl, int friendliness) {
-        if (!defiant(boldness)) return friendliness >= 50 ? "ashamed" : "sad";
+        if (!defiant(boldness)) return friendliness >= 50 ? "ashamed" : "disappointed";
         return selfControl >= 50 ? "hmph" : friendliness < 45 ? "down_angry" : "annoyed";
+    }
+
+    /** The winner's face: a bold body that cares little for others gloats over the loser, everyone else is simply proud. */
+    public static String contestWinnerFace(int boldness, int friendliness) {
+        return defiant(boldness) && friendliness < 45 ? "gloating" : "smug";
     }
 
     /** The loser of a sumo played for fun: a good loser laughs it off, a proud one will not look, a timid one is embarrassed or downcast. */
     public static String sumoLoserFace(int boldness, int selfControl, int friendliness) {
         if (friendliness >= 50 && (defiant(boldness) || selfControl >= 50)) return "closed_smile";
-        return defiant(boldness) ? "hmph" : friendliness >= 50 ? "ashamed" : "confused_small";
+        return defiant(boldness) ? "hmph" : friendliness >= 50 ? "ashamed" : "disappointed";
     }
 
     /** Only entry requires steady footing. Each shove costs energy, and a running bout has its own fatigue limit. */

@@ -217,7 +217,8 @@
     "delight",
     "glad",
     "playful",
-    "sleepy"
+    "sleepy",
+    "downcast"
    ],
    "intensity": [
     1,
@@ -1076,11 +1077,12 @@
    ],
    "fits": [
     "contempt",
-    "pride"
+    "pride",
+    "gloat"
    ],
    "intensity": [
     2,
-    2
+    3
    ],
    "forbid": [
     "asleep",
@@ -1603,7 +1605,9 @@
     "7454961f2ae5874b432a"
    ],
    "fits": [
-    "dazed"
+    "dazed",
+    "lonely",
+    "sorrow"
    ],
    "intensity": [
     2,
@@ -1784,7 +1788,8 @@
    "fits": [
     "ashamed",
     "distaste",
-    "sorrow"
+    "sorrow",
+    "downcast"
    ],
    "intensity": [
     1,
@@ -2620,11 +2625,12 @@
    "fits": [
     "surprise",
     "attentive",
-    "confusion"
+    "confusion",
+    "gloat"
    ],
    "intensity": [
     1,
-    2
+    3
    ],
    "forbid": [
     "sorrow",
@@ -2721,6 +2727,54 @@
     "threat"
    ],
    "desc": "one corner of a closed lip pulled down into a short hook, grumbling under the breath"
+  },
+  "mouth.grin_wide": {
+   "slot": "mouth",
+   "open": true,
+   "files": [
+    "11aab17d3ec363877836"
+   ],
+   "fits": [
+    "gloat",
+    "pride"
+   ],
+   "intensity": [
+    2,
+    3
+   ],
+   "forbid": [
+    "grief",
+    "sorrow",
+    "terror",
+    "pain",
+    "pleading"
+   ],
+   "desc": "wide flat-topped open grin with both corners pulled up, shallow tongue; reads as showing off over a loser"
+  },
+  "tear.outer_bead": {
+   "slot": "tear",
+   "files": [
+    "224e935d20a450f4aff1",
+    "359cf4919c43ade21836"
+   ],
+   "fits": [
+    "lonely",
+    "sorrow"
+   ],
+   "intensity": [
+    1,
+    2
+   ],
+   "forbid": [
+    "delight",
+    "glad",
+    "gloat",
+    "playful",
+    "pride",
+    "rapture",
+    "rage"
+   ],
+   "desc": "one small bead left at the outer corner of each eye; reads as having cried a while ago"
   }
  }
 }
