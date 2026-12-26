@@ -77,7 +77,7 @@ final class OfflineModel implements Overlays.Contact {
     }
     private Map<String, Clips.Clip> ways(Clips.Clip clip) {
         var ways = new HashMap<String, Clips.Clip>();
-        for (var way : new String[]{clip.pair.still(), clip.pair.lively()}) if (way != null) ways.put(way, Clips.read(clip(way), bones.length));
+        for (var way : new String[]{clip.pair.still(), clip.pair.lively()}) if (!way.isEmpty()) ways.put(way, Clips.read(clip(way), bones.length));
         return ways;
     }
     /** Another body this one does something to: its clip on the same clock, its size and where it stands (model units, degrees). */

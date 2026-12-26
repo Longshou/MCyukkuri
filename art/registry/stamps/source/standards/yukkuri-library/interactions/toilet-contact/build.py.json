@@ -6,7 +6,7 @@
   "code": {
     "scripts/placement_fit.py": "8e0550a14d685aaf5cf0d8254ff47b7424b408b1",
     "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a",
-    "standards/yukkuri-library/interactions/toilet-contact/build.py": "9f74777399ca174b18527e8bdc43a836155be671"
+    "standards/yukkuri-library/interactions/toilet-contact/build.py": "50cd931fe6bf9b5036f044787afdc2d894371e5b"
   },
   "inputs": {
     "files": {
@@ -38,19 +38,15 @@
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "b0cbe6f35e6b5aa6056fde33b2b3bafdd8051d60",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json": "a580996b51583ec61270f271115d665f95990866",
       "standards/yukkuri-library/interactions/toilet-contact/README.md": "145ab534c8d9078c6a870ef1e24b9c876a68ba7b",
-      "standards/yukkuri-library/interactions/toilet-contact/check_reach.cjs": "d3f173a0f18e83497bbeed9fff65d6444eec8a2d",
-      "standards/yukkuri-library/interactions/toilet-contact/preview.py": "81176e6b5a519fcc365af88fa55149ea67f67a71",
       "standards/yukkuri-library/interactions/toilet-contact/preview_outlet.py": "7f792173e23a10641d45872bfa65f79f4703933d",
-      "standards/yukkuri-library/interactions/toilet-contact/recipe.json": "de3f3d8d692defd53e8b96d4829d540de6908d64",
-      "standards/yukkuri-library/interactions/toilet-contact/render.cjs": "073b9c269d12e24c4a3f044c01dc73ed5c28f595"
+      "standards/yukkuri-library/interactions/toilet-contact/recipe.json": "7409a5e32adec1e9a7cb397b41caffe9b4fc2fab"
     }
   },
   "outputs": {
     "files": {
-      "art/source/toilet-contact/manifest.json": "647a9ae22f39cf84f85cb0ab0e7b09456a1dec96",
-      "art/source/toilet-contact/recipe.json": "de3f3d8d692defd53e8b96d4829d540de6908d64",
-      "src/main/resources/assets/mcyukkuri/textures/entity/care_tongue.png": "5f2ef7bb8e87ec280eef72668c00a18e00024e59",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/toilet_contact.json": "1c4d9e9149edd0615bc13ef416a48ea5bca7a5d2"
+      "art/source/toilet-contact/manifest.json": "9f303547cf06683e7cd6be03fa7ad2177e2f1ae1",
+      "art/source/toilet-contact/recipe.json": "7409a5e32adec1e9a7cb397b41caffe9b4fc2fab",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/toilet_contact.json": "4b901dec3f62f3114e466854f139e3909bc7303c"
     }
   },
   "read_patterns": [
@@ -88,7 +84,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "08c425a9f9556b728f21250fbec794585125eefa",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "b0cbe6f35e6b5aa6056fde33b2b3bafdd8051d60",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json": "a580996b51583ec61270f271115d665f95990866",
-      "standards/yukkuri-library/interactions/toilet-contact/recipe.json": "de3f3d8d692defd53e8b96d4829d540de6908d64"
+      "standards/yukkuri-library/interactions/toilet-contact/recipe.json": "7409a5e32adec1e9a7cb397b41caffe9b4fc2fab"
     }
   },
   "listed": {},
@@ -97,7 +93,7 @@
     "motion-corrections": "7eda22dc9a2cc9e7",
     "placement-fit": "fe2f49c6f76b13ae",
     "predator-assets": "97de56cfac0b4e8f",
-    "rare-forms": "48347a1e325e7454",
+    "rare-forms": "3d942383a2c328bc",
     "subspecies": "384791b4e6d87a17"
   }
 }

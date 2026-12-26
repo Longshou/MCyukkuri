@@ -67,9 +67,7 @@ def laps(starts, period, pitch, height, off):
 
 def tongue(starts, period, short=.8, long=1.2):
     """The tongue of the licking face under those licks: short as it is set, long while it drags, drawn back before the next."""
-    keys = [[starts[0]-.2, short]]
-    for t in starts: keys += [[t+.1*period, short], [t+.6*period, long], [t+.88*period, short+.1]]
-    return [[round(t, 3), h] for t, h in keys+[[starts[-1]+period, .7]]]
+    return [[round(t+q*period, 3), h] for t in starts for q, h in ((.1, short), (.6, long), (.88, short+.1))]
 
 
 def rocked(starts, period, pitch, height, reach, roll=(0,), toss=0.):
@@ -104,6 +102,8 @@ def rear(name, licked, label, starts, period, parent, child, near=None, lore='',
     after = merge(dict(pitch_keys=[[done, 1], [done+.45, -5]], height_keys=[[done, 1.05], [done+.45, .98]]),
                   dict(height_keys=[[done+.65, .94], [done+.95, .985], [done+1.3, .93], [done+1.75, 1.05]],
                        pitch_keys=[[done+1.3, -6], [done+1.75, 2], [done+2.2, -6], [done+2.6, 1], [done+3, -3]]))
+    if 'mouth_keys' in more:   # drawn out only while the licking face is on
+        more['mouth_keys'] = [[0, 1], [.75, 1], [.8, more['mouth_keys'][0][1]], *more['mouth_keys'], [end, 1]]
     CLIPS[name] = row(label+'：亲油', d, [[0, .8, 'look_down'], [.8, end, more.pop('face', 'licking')], [end, end+1.6, 'pursed'], [end+1.6, end+EASED, 'closed_smile']],
                       LOOK, parent, after, near=near and [[.5, 0], *near, [end+.4, 0]], markers={'done': done}, lore=lore,
                       triggers=['CareAct: the first toilet of a newborn, the assisted toilet and the cleaning of a swaddled one'], **more)
