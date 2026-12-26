@@ -322,6 +322,27 @@ class HairSimTest {
     }
 
     @Test
+    void aSquashedBodyTurnsRoundWithoutAJolt() {
+        // Read with its scale in it, the turn of the body jumped at 120 degrees and the lock flicked a third of a unit in one frame.
+        for (var rig : new Rig1[]{REIMU, PATCHOULI}) for (int way = -1; way <= 1; way += 2) {
+            var sim = sim(rig);
+            var s = sim.state();
+            Vector3f last = null, step = null;
+            float jolt = 0;
+            for (int i = 0; i <= 120; i++) {
+                var body = new Matrix4f().rotateY((float) Math.toRadians(way * 3 * i)).scale(1.02f, .97f, 1.02f);
+                sim.step(s, pose(rig, 0, 0, body), i == 0 ? 0 : 1/60f, null);
+                var end = new Matrix4f(body).invert().transformPosition(s.end(0));
+                var moved = last == null ? null : new Vector3f(end).sub(last);
+                if (i > 30) jolt = Math.max(jolt, moved.distance(step));
+                last = end; step = moved;
+            }
+            System.out.println("HairSim jolt in a full turn " + rig.id + " " + jolt);
+            assertTrue(jolt < .03f, rig.id + " turning " + way + ": " + jolt);
+        }
+    }
+
+    @Test
     void freeSwingDiesDown() {
         // Released from 50 deg out with the root fixed: after the fastest moment each burst of speed is smaller than the last, and
         // it comes to rest.

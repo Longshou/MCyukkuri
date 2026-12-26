@@ -850,7 +850,7 @@ def scene_take(take, clips, times, args, views, stage):
                            sizes=[prop.get('size', 1) if prop.get('from', 0) <= t < prop.get('until', math.inf) else 0 for t in times]))
     cameras = [dict(az=math.radians(v['angle'][0]), el=math.radians(v['angle'][1]), center=v['center'], radius=v['radius']) for v in views]
     return raster(ROOT, actors, textures, times, stage, args.size, [0, 0], args.node,
-                  dict(camera=cameras[0], views=cameras, floor=take.get('floor', [-48, 48, -48, 48]), step=1/args.fps))
+                  dict(camera=cameras[0], views=cameras, floor=take.get('floor', [-48, 48, -48, 48]), step=1/args.fps, clocks=times))   # one clock through all its clips, so the hair swings on from one into the next
 
 
 def filmed_take(take, times, args, views):
