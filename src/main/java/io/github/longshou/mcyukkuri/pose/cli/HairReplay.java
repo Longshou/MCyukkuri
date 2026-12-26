@@ -43,8 +43,8 @@ final class HairReplay {
         return sim == null ? null : new HairReplay(sim, bones);
     }
 
-    /** The belly of the body drawn next. */
-    void belly(Belly shape, float belly, float contraction) { sim.belly(state, shape, belly, contraction); }
+    /** The body drawn next: its size against an adult and its belly. */
+    void body(float size, Belly shape, float belly, float contraction) { state.size(size); sim.belly(state, shape, belly, contraction); }
 
     /** Advance to clip time t (no clock) or to the clock's frame, with world motion (null: in place). */
     void advance(Clips.Clip clip, float t, Float clock, PreviewMotion motion, Body body) {
