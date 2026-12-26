@@ -33,6 +33,7 @@ import re
 import shutil
 import sys
 import time
+import zipfile
 
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
@@ -58,9 +59,10 @@ STEPS_OBJ = 'mcylab_steps'   # per player: which group of the current scene's st
 WORLD = 'MCyukkuri-Museum'
 SPAWN = (0, FEET, 36, 180)
 LOBBY = (-42, -36, 42, 42)            # x1, z1, x2, z2 of the lobby plaza
+WILD_SEED = 2026                      # fixed seed for mcylab:wild and mcylab:wild_source
 HUMAN_SCENES = ROOT / 'src/main/java/io/github/longshou/mcyukkuri/human/HumanScenes.java'
 STAGING = (ROOT / '.local/experimental-map')
-ENV_TIME = {'noon': 'noon', 'dawn': '100', 'dusk': '12500', 'night': 'midnight'}
+ENV_TIME = {'noon': 'noon', 'morning': '1000', 'dawn': '100', 'dusk': '12500', 'night': 'midnight'}
 SPEEDS = (('1x', 20), ('3x', 60), ('5x', 100), ('10x', 200), ('20x', 400))
 SPRINTS = (1200, 6000, 24000)
 
@@ -211,7 +213,7 @@ PROBE_COMMANDS = {
     'scenario grow': 'yukkuri scenario grow @s 0', 'scenario lefts': 'yukkuri scenario lefts @s @s 0', 'scenario hold': 'yukkuri scenario hold @s on',
     'scenario aftermath': 'yukkuri scenario aftermath @s @s', 'scenario look_around': 'yukkuri scenario look_around @s',
     'scenario sumo': 'yukkuri scenario sumo @s @s', 'scenario badge': 'yukkuri scenario badge @s silver true', 'scenario stud': 'yukkuri scenario stud @s @s',
-    'scenario home': 'yukkuri scenario home @s 0 0 0', 'scenario twigs': 'yukkuri scenario twigs @s 2', 'scenario collapse': 'yukkuri scenario collapse @s', 'scenario birth': 'yukkuri scenario birth @s @s natural',
+    'scenario home': 'yukkuri scenario home @s 0 0 0', 'scenario burrow': 'yukkuri scenario burrow 0 64 0 south 5', 'scenario twigs': 'yukkuri scenario twigs @s 2', 'scenario collapse': 'yukkuri scenario collapse @s', 'scenario birth': 'yukkuri scenario birth @s @s natural',
     'scenario pending': 'yukkuri scenario pending @s @s', 'scenario date': 'yukkuri scenario date @s @s',
     'scenario forage_out': 'yukkuri scenario forage_out @s',
     'scenario community': 'yukkuri scenario community @s @e',
@@ -283,6 +285,36 @@ def village_controls(fn, guarded, f):
     ]))
 
 
+def _find_client_extra_jar():
+    props = (ROOT / 'gradle.properties').read_text(encoding='utf-8')
+    neo = re.search(r'^neo_version=(\S+)', props, re.M).group(1)
+    name = f'neoforge-{neo}-client-extra-aka-minecraft-resources.jar'
+    for base in (ROOT, *ROOT.parents):
+        candidate = base / 'build/moddev/artifacts' / name
+        if candidate.is_file():
+            return candidate
+    raise FileNotFoundError(f'Missing {name} under build/moddev/artifacts')
+
+
+def write_wild_dimensions(pack_root):
+    """Write the paired vanilla-noise dimensions (mob generation off): live mcylab:wild and read-only mcylab:wild_source."""
+    with zipfile.ZipFile(_find_client_extra_jar()) as jar:
+        noise = json.loads(jar.read('data/minecraft/worldgen/noise_settings/overworld.json'))
+    noise['disable_mob_generation'] = True
+    stem = {'type': 'minecraft:overworld',
+            'generator': {'type': 'minecraft:noise', 'settings': f'{NS}:wild',
+                          'biome_source': {'type': 'minecraft:multi_noise', 'preset': 'minecraft:overworld'}}}
+    files = {
+        f'data/{NS}/worldgen/noise_settings/wild.json': noise,
+        f'data/{NS}/dimension/wild.json': stem,
+        f'data/{NS}/dimension/wild_source.json': stem,
+    }
+    for rel, value in files.items():
+        path = pack_root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(js(value), encoding='utf-8')
+
+
 def build_pack(world):
     root = world / 'datapacks' / 'mcylab'
     functions = root / 'data' / NS / 'function'
@@ -297,12 +329,16 @@ def build_pack(world):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text('\n'.join(lines) + '\n', encoding='utf-8')
 
-    def guarded(name, chunks, lines):
+    def guarded(name, chunks, lines, checks=()):
         """A build step runs only when every chunk it touches is loaded; otherwise it asks to be run again in a second."""
-        return [f'execute unless loaded {x + 8} {FEET} {z + 8} run return run schedule function {NS}:{name} 1s replace' for x, z in sorted(chunks)] + lines
+        if not checks:
+            checks = (('minecraft:overworld', chunks, FEET),)
+        return [f'execute in {dim} unless loaded {x + 8} {y} {z + 8} run return run schedule function {NS}:{name} 1s replace'
+                for dim, group, y in checks for x, z in sorted(group)] + lines
 
     root.mkdir(parents=True, exist_ok=True)
     (root / 'pack.mcmeta').write_text(js({'pack': {'pack_format': 48, 'description': '油库里试玩场'}}), encoding='utf-8')
+    write_wild_dimensions(root)
     for kind in ('load', 'tick'):
         p = root / 'data/minecraft/tags/function' / f'{kind}.json'
         p.parent.mkdir(parents=True, exist_ok=True)
@@ -341,18 +377,18 @@ def build_pack(world):
             if not scenario.life_area:
                 cancel += [f'schedule clear {NS}:scn/{scenario.id}_{step}' for step in ('hold3', 'hold2', 'hold1', 'go')]
         # Java retains every UUID that visited the field, even after capture, death or unloading.
-        clear_entities = f'yukkuri clear {bx1} {by1} {bz1} {bx2} {by2} {bz2} {field_mark(f)}'
+        clear_entities = f'execute in {f.dimension} run yukkuri clear {bx1} {by1} {bz1} {bx2} {by2} {bz2} {field_mark(f)}'
         cancel_timers = [f'schedule clear {NS}:{name}' for name in UTIL_TIMERS]
         sweep = [f'function {NS}:util/speed_1x', 'gamerule randomTickSpeed 3', 'gamerule doDaylightCycle false', 'gamerule doWeatherCycle false'] + cancel_random_ticks + reset_spawning + cancel + cancel_late + cancel_timers + [clear_entities,
-                 f'function {NS}:field/{f.id}/terrain',
-                 f'yukkuri clear {bx1} {by1} {bz1} {bx2} {by2} {bz2}']  # Remove drops from rebuilt containers without resetting twice.
+                 f'execute in {f.dimension} run function {NS}:field/{f.id}/terrain',
+                 f'execute in {f.dimension} run yukkuri clear {bx1} {by1} {bz1} {bx2} {by2} {bz2}']  # Remove drops from rebuilt containers without resetting twice.
         if f.id == 'village':
             fn('field/village/reset', sweep)
             village_controls(fn, guarded, f)
             fn('menu/field/village/clear', [f'function {NS}:field/village/clear'])
             continue
-        fn(f'field/{f.id}/clear', sweep + [f'tellraw {near_field(f)} ' + _text(f'{f.title}：已清空（本场地所有油库里、遗骸、放下的帽子、掉落物和走出场地的个体，家族与认知等记录，地形已恢复）。', 'green')])
-        fn(f'read/{f.id}/lead', [f'execute positioned {f.cx} {FEET} {f.cz} run yukkuri readout yukkuri status @e[tag=scn_lead,limit=1,sort=nearest,distance=..140] raw'])
+        fn(f'field/{f.id}/clear', sweep + [f'execute in {f.dimension} run tellraw {near_field(f)} ' + _text(f'{f.title}：已清空（本场地所有油库里、遗骸、放下的帽子、掉落物和走出场地的个体，家族与认知等记录，地形已恢复）。', 'green')])
+        fn(f'read/{f.id}/lead', [f'execute in {f.dimension} positioned {f.cx} {f.base_y} {f.cz} run yukkuri readout yukkuri status @e[tag=scn_lead,limit=1,sort=nearest,distance=..140] raw'])
     start_guards = [
         f'execute if score #clearing {OBJ} matches 1 run return run tellraw @s ' + _text('全部清场正在进行，结束后可启动场景。', 'yellow'),
         f'execute unless score #ready {OBJ} matches 1 run return run tellraw @s ' + _text('试玩场尚未就绪，布置完成后可启动场景。', 'yellow'),
@@ -368,7 +404,7 @@ def build_pack(world):
             dx, dz = museum_scenarios.SHOP_ACCESS[s.id]
             body.append(f'summon minecraft:marker ~{dx} ~2 ~{dz} {{Tags:["mcylab_shop_access"]}}')
         if s.late:
-            late_lines = [f'execute positioned {ax}.0 {FEET} {az}.0 run {line}' for line in s.late if isinstance(line, str)]
+            late_lines = [f'execute in {f.dimension} positioned {ax}.0 {f.base_y} {az}.0 run {line}' for line in s.late if isinstance(line, str)]
             for ri, retry in enumerate(r for r in s.late if not isinstance(r, str)):
                 # a command the game may refuse for a while: attempt it every few ticks, only once its guard matches, a bounded number of times
                 base = f'scn/{s.id}_retry{ri}'
@@ -380,9 +416,9 @@ def build_pack(world):
                                    f'return run scoreboard players get #retry {OBJ}'])
                 for k in range(retry.tries):
                     nxt = f'schedule function {NS}:{base}_{k + 1} %dt replace' if k + 1 < retry.tries else ''
-                    fn(f'{base}_{k}', ([f'execute positioned {ax}.0 {FEET} {az}.0 unless entity {retry.guard} run ' + nxt % 20,
-                                        f'execute positioned {ax}.0 {FEET} {az}.0 if entity {retry.guard} unless function {NS}:{base}_try run ' + nxt % retry.every]
-                                       if nxt else [f'execute positioned {ax}.0 {FEET} {az}.0 if entity {retry.guard} run function {NS}:{base}_try']))
+                    fn(f'{base}_{k}', ([f'execute in {f.dimension} positioned {ax}.0 {f.base_y} {az}.0 unless entity {retry.guard} run ' + nxt % 20,
+                                        f'execute in {f.dimension} positioned {ax}.0 {f.base_y} {az}.0 if entity {retry.guard} unless function {NS}:{base}_try run ' + nxt % retry.every]
+                                       if nxt else [f'execute in {f.dimension} positioned {ax}.0 {f.base_y} {az}.0 if entity {retry.guard} run function {NS}:{base}_try']))
             fn(f'scn/{s.id}_late', late_lines)
         fn(f'scn/{s.id}', body)
         said = s.intro()
@@ -398,7 +434,7 @@ def build_pack(world):
             f'function {NS}:{clear_fn}',
             f'function {NS}:view/{s.id}',  # Bring the player first: what the scene says goes to whoever is near it.
         ] + env_commands(s.env)
-        start.append(f'execute positioned {ax}.0 {FEET} {az}.0 run function {NS}:scn/{s.id}')
+        start.append(f'execute in {f.dimension} positioned {ax}.0 {f.base_y} {az}.0 run function {NS}:scn/{s.id}')
         # Start hold: the mobs just summoned wait (NoAI, still falling and landing) while the player arrives and reads 3-2-1; the release
         # then starts the scene's late lines, retries and timed rules, so all of them count from the moment the player is in position.
         # A mob the scene made NoAI on purpose is skipped by the command and stays as authored.
@@ -406,7 +442,7 @@ def build_pack(world):
         # A scene that must open on a start already under way (a body sitting, resting) tags that body scn_free, so it keeps its AI through the countdown.
         # The release selects by tag, not by box: a held body that physics pushed out of the box is still released.
         held = f'@e[type=!player,tag=!scn_free,x={bx1},y={by1},z={bz1},dx={bx2 - bx1},dy={by2 - by1},dz={bz2 - bz1}]'
-        release = [f'execute positioned {ax}.0 {FEET} {az}.0 run {line}' for line in s.release_lines]
+        release = [f'execute in {f.dimension} positioned {ax}.0 {f.base_y} {az}.0 run {line}' for line in s.release_lines]
         if s.late:
             release.append(f'schedule function {NS}:scn/{s.id}_late 40t replace')
         for windows, base, phase in ((random_tick_windows, 'random_ticks', 'start'), (spawn_windows, 'spawning', 'start')):
@@ -420,7 +456,7 @@ def build_pack(world):
             for count in (3, 2, 1):  # one digit per COUNTDOWN_STEP ticks; the last digit is followed by the release
                 nxt = f'scn/{s.id}_hold{count - 1}' if count > 1 else f'scn/{s.id}_go'
                 fn(f'scn/{s.id}_hold{count}', [near + _text(f'{count}', 'yellow'), f'schedule function {NS}:{nxt} {COUNTDOWN_STEP}t replace'])
-            start += [f'yukkuri scenario hold {held} on', f'schedule function {NS}:scn/{s.id}_hold3 {HOLD_TICKS - COUNTDOWN_TICKS}t replace']
+            start += [f'execute in {f.dimension} run yukkuri scenario hold {held} on', f'schedule function {NS}:scn/{s.id}_hold3 {HOLD_TICKS - COUNTDOWN_TICKS}t replace']
         if s.id in random_tick_windows:
             first, duration, speed = random_tick_windows[s.id]
             base = f'scn/{s.id}_random_ticks'
@@ -438,15 +474,15 @@ def build_pack(world):
         if len(s.vantage) == 2:
             vdz = -abs(vdz)
         pitch = s.vantage[3] if len(s.vantage) > 3 else 20
-        place = f'{ax + vdx + .5} {FEET} {az + vdz + .5} positioned over motion_blocking_no_leaves'
+        place = f'{ax + vdx + .5} {f.base_y} {az + vdz + .5} positioned over motion_blocking_no_leaves'
         if len(s.vantage) > 4:  # An authored indoor floor lies below the naturally highest surface.
-            place = f'{ax + vdx + .5} {FEET + s.vantage[4]} {az + vdz + .5}'
-        fn(f'view/{s.id}', [f'execute positioned {place} run tp @s ~ ~ ~ {yaw} {pitch}'])
+            place = f'{ax + vdx + .5} {f.base_y + s.vantage[4]} {az + vdz + .5}'
+        fn(f'view/{s.id}', [f'execute in {f.dimension} positioned {place} run tp @s ~ ~ ~ {yaw} {pitch}'])
         start += [f'scoreboard players reset @s {STEPS_OBJ}', f'function {NS}:steps/{s.id}', f'function {NS}:view/{s.id}']
         fn(f'start/{s.id}', start)
         for i, (caption, command) in enumerate(s.reads):
             # Manual /function diagnostics keep the original anchor and executing player.
-            fn(f'read/{s.id}_{i}', [f'execute positioned {ax}.0 {FEET} {az}.0 run yukkuri readout {command}'])
+            fn(f'read/{s.id}_{i}', [f'execute in {f.dimension} positioned {ax}.0 {f.base_y} {az}.0 run yukkuri readout {command}'])
 
     # A field's jump and remote clear share one load and release. Each visitor's score keeps their latest scene choice.
     jump_numbers = {s.id: n for n, s in enumerate(museum_scenarios.S, 1)}
@@ -461,8 +497,15 @@ def build_pack(world):
         dispatcher = f'jump/field_{f.id}'
         clear_flag = f'#clear_{f.id}'
         field_jobs.append((dispatcher, clear_flag))
-        load = [f'execute in minecraft:overworld run forceload add {area}',
-                f'schedule function {NS}:{dispatcher} 1t replace']
+        load = [f'execute in {f.dimension} run forceload add {area}']
+        checks = [(f.dimension, chunks, f.base_y)]
+        releases = [f'execute in {f.dimension} run forceload remove {area}']
+        if f.source_dimension:
+            src_area = ' '.join(map(str, f.source_rect()))
+            load.append(f'execute in {f.source_dimension} run forceload add {src_area}')
+            checks.append((f.source_dimension, f.source_chunks(), f.base_y))
+            releases.append(f'execute in {f.source_dimension} run forceload remove {src_area}')
+        load.append(f'schedule function {NS}:{dispatcher} 1t replace')
         fn(f'menu/field/{f.id}/clear', start_guards + [
             f'scoreboard players set {clear_flag} {OBJ} 1',
             'tellraw @s ' + _text(f'{f.title}：正在清场……', 'yellow'),
@@ -476,9 +519,9 @@ def build_pack(world):
             ] + load)
             fn(f'jump/{s.id}_go', [f'scoreboard players reset @s {JUMP_OBJ}',
                                   f'yukkuri museum menu_seed {s.id} {f.id}', f'function {NS}:start/{s.id}'])
-            choices.append(f'execute as @a[scores={{{JUMP_OBJ}={n}}}] at @s in minecraft:overworld run function {NS}:jump/{s.id}_go')
+            choices.append(f'execute as @a[scores={{{JUMP_OBJ}={n}}}] at @s in {f.dimension} run function {NS}:jump/{s.id}_go')
             fn(f'num/{s.number.lower().replace("-", "")}', [f'function {NS}:jump/{s.id}'])
-        fn(dispatcher, guarded(dispatcher, chunks, choices + [f'forceload remove {area}']))
+        fn(dispatcher, guarded(dispatcher, chunks, choices + releases, checks=checks))
 
     # Run the same two-click comparison with the player standing on the front ledge.
     sanction = next(s for s in museum_scenarios.S if s.id == 'punishment')
@@ -525,15 +568,19 @@ def build_pack(world):
     marks = []
     for f in FIELDS:
         bx1, by1, bz1, bx2, by2, bz2 = f.clear_box()
-        marks.append(f'yukkuri field {bx1} {by1} {bz1} {bx2} {by2} {bz2} {field_mark(f)}')
+        marks.append(f'execute in {f.dimension} run yukkuri field {bx1} {by1} {bz1} {bx2} {by2} {bz2} {field_mark(f)}')
     fn('util/tag_fields', marks)
-    fn('util/lead', ['execute unless entity @e[tag=scn_lead,distance=..250] run return run tellraw @s ' + _text('这个场景没有主角（先生成一个场景）。', 'yellow'),
-                     'tp @s @e[tag=scn_lead,distance=..250,limit=1,sort=nearest]'])
+    fn('util/lead', ['execute at @s unless entity @e[tag=scn_lead,distance=..250] run return run tellraw @s ' + _text('这个场景没有主角（先生成一个场景）。', 'yellow'),
+                     'execute at @s run tp @s @e[tag=scn_lead,distance=..250,limit=1,sort=nearest]'])
+    all_checks = [(f.dimension, f.chunks(), f.base_y) for f in FIELDS] + [
+        (f.source_dimension, f.source_chunks(), f.base_y) for f in FIELDS if f.source_dimension]
     fn('util/clear_all_do', guarded('util/clear_all_do', rect_chunks(BY_ID['village'].rect()),
        [f'function {NS}:' + ('village/clear_loaded' if f.id == 'village' else f'field/{f.id}/clear') for f in FIELDS] +
-       [f'forceload remove {x} {z}' for f in FIELDS for x, z in sorted(f.chunks())] +
-       [f'scoreboard players reset #clearing {OBJ}', 'tellraw @a ' + _text('全部清场完成。', 'green')]))
-    loads = [f'forceload add {x} {z}' for f in FIELDS for x, z in sorted(f.chunks())]
+       [f'execute in {f.dimension} run forceload remove {x} {z}' for f in FIELDS for x, z in sorted(f.chunks())] +
+       [f'execute in {f.source_dimension} run forceload remove {x} {z}' for f in FIELDS if f.source_dimension for x, z in sorted(f.source_chunks())] +
+       [f'scoreboard players reset #clearing {OBJ}', 'tellraw @a ' + _text('全部清场完成。', 'green')], checks=all_checks))
+    loads = ([f'execute in {f.dimension} run forceload add {x} {z}' for f in FIELDS for x, z in sorted(f.chunks())]
+             + [f'execute in {f.source_dimension} run forceload add {x} {z}' for f in FIELDS if f.source_dimension for x, z in sorted(f.source_chunks())])
     fn('util/clear_all', [
         f'execute if score #clearing {OBJ} matches 1 run return run tellraw @a ' + _text('全部清场正在进行。', 'yellow'),
         *reset_spawning,
@@ -549,7 +596,7 @@ def build_pack(world):
     fn('guide', [book_command()])
 
     # ---------------------------------------------------------------- teleports
-    fn('go/lobby', [*reset_spawning, f'tp @s {SPAWN[0] + .5} {SPAWN[1]} {SPAWN[2] + .5} {SPAWN[3]} 0',
+    fn('go/lobby', [*reset_spawning, f'execute in minecraft:overworld run tp @s {SPAWN[0] + .5} {SPAWN[1]} {SPAWN[2] + .5} {SPAWN[3]} 0',
                     'tellraw @s ' + _text('大厅：按 M 打开菜单（今天要看的、生活区），或直接点木牌进入生活区；其余场景可用 /yukkuri go <编号>。', 'aqua')])
 
     # ---------------------------------------------------------------- welcome / waiting / alerts
@@ -602,11 +649,17 @@ def build_pack(world):
     for i, f in enumerate(built_fields):
         chunks = sorted(f.chunks())
         following = f'build/field_{built_fields[i + 1].id}' if i + 1 < len(built_fields) else 'complete'
-        fn(f'build/field_{f.id}', [f'forceload add {x} {z}' for x, z in chunks] + [f'schedule function {NS}:build/field_{f.id}_do 3s replace'])
-        # The fresh flat generator already provides the village's empty plains plot.
-        lines = [] if f.id == 'village' else [f'function {NS}:field/{f.id}/terrain'] + f.biome_commands()
-        lines += [f'forceload remove {x} {z}' for x, z in chunks]
-        fn(f'build/field_{f.id}_do', guarded(f'build/field_{f.id}_do', set(chunks), lines + [f'schedule function {NS}:{following} 1s replace']))
+        load_lines = [f'execute in {f.dimension} run forceload add {x} {z}' for x, z in chunks]
+        checks = [(f.dimension, chunks, f.base_y)]
+        lines = [] if f.id == 'village' else [f'execute in {f.dimension} run function {NS}:field/{f.id}/terrain'] + f.biome_commands()
+        lines += [f'execute in {f.dimension} run forceload remove {x} {z}' for x, z in chunks]
+        if f.source_dimension:
+            src_chunks = sorted(f.source_chunks())
+            load_lines += [f'execute in {f.source_dimension} run forceload add {x} {z}' for x, z in src_chunks]
+            checks.append((f.source_dimension, src_chunks, f.base_y))
+            lines += [f'execute in {f.source_dimension} run forceload remove {x} {z}' for x, z in src_chunks]
+        fn(f'build/field_{f.id}', load_lines + [f'schedule function {NS}:build/field_{f.id}_do 3s replace'])
+        fn(f'build/field_{f.id}_do', guarded(f'build/field_{f.id}_do', set(chunks), lines + [f'schedule function {NS}:{following} 1s replace'], checks=checks))
     fn('complete', [f'scoreboard players set #built {OBJ} 1', f'scoreboard players set #ready {OBJ} 1', f'function {NS}:util/tag_fields', 'say MCYMUSEUM_BUILD_COMPLETE',
                     f'schedule function {NS}:release_load 60s replace'])
     fn('release_load', [f'forceload remove {x} {z}' for x, z in sorted(initial)])
@@ -709,7 +762,8 @@ def level_metadata(seed):
     d['enabled_features'] = n.List[n.String](['minecraft:vanilla'])
     for key in ('wasModded', 'confirmedExperimentalSettings'):
         d[key] = n.Byte(1)
-    # a flat world whatever the seed was: the generator is replaced as a whole
+    # a flat overworld whatever the seed was (the generator is replaced as a whole); fixed seed for mcylab:wild / wild_source
+    d['WorldGenSettings']['seed'] = n.Long(WILD_SEED)
     generator = d['WorldGenSettings']['dimensions']['minecraft:overworld']['generator']
     generator['type'] = n.String('minecraft:flat')
     generator['settings'] = n.Compound({

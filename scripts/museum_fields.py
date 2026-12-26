@@ -57,9 +57,11 @@ def fillbiome_boxes(x1, z1, x2, z2, biome, y1=56, y2=100, limit=30000):
 class Field:
     reserved = False
 
-    def __init__(self, fid, title, group, cx, cz, hx, hz, biome, ground='minecraft:grass_block', blurb=''):
+    def __init__(self, fid, title, group, cx, cz, hx, hz, biome, ground='minecraft:grass_block', blurb='',
+                 dimension='minecraft:overworld', source_dimension=None, base_y=FEET):
         self.id, self.title, self.group, self.cx, self.cz, self.hx, self.hz = fid, title, group, cx, cz, hx, hz
         self.biome, self.ground, self.blurb = biome, ground, blurb
+        self.dimension, self.source_dimension, self.base_y = dimension, source_dimension, base_y
         self.x1, self.x2, self.z1, self.z2 = cx - hx, cx + hx, cz - hz, cz + hz
         self.scenarios = []
         self.anchor = (cx, cz)    # default block the scenarios stand around
@@ -67,6 +69,9 @@ class Field:
     def rect(self):
         x1, _, z1, x2, _, z2 = self.clear_box()
         return (x1, z1, x2, z2)
+
+    def source_rect(self):
+        return self.rect()
 
     def plot_rect(self, x, z):
         return self.x1, self.z1, self.x2, self.z2
@@ -77,6 +82,11 @@ class Field:
         # in an unloaded chunk reads as a predator stuck in the air).
         return {(x, z) for x in range((x1 // 16 - 1) * 16, (x2 // 16 + 1) * 16 + 1, 16)
                 for z in range((z1 // 16 - 1) * 16, (z2 // 16 + 1) * 16 + 1, 16)}
+
+    def source_chunks(self):
+        x1, z1, x2, z2 = self.source_rect()
+        return {(x, z) for x in range(x1 // 16 * 16, x2 // 16 * 16 + 1, 16)
+                for z in range(z1 // 16 * 16, z2 // 16 * 16 + 1, 16)}
 
     def clear_box(self):
         """Region that ``yukkuri clear`` sweeps: the field and its margin."""
@@ -922,7 +932,32 @@ class Park(Field):
         return out
 
 
+class WildField(Field):
+    """Real vanilla-noise terrain in a paired dimension: resets clone slices from the read-only source dimension."""
+    def __init__(self, fid, title, group, cx, cz, hx, hz, biome, *, box, anchor, base_y,
+                 dimension='mcylab:wild', source_dimension='mcylab:wild_source', blurb=''):
+        super().__init__(fid, title, group, cx, cz, hx, hz, biome, blurb=blurb,
+                         dimension=dimension, source_dimension=source_dimension, base_y=base_y)
+        self._box = box
+        self.anchor = anchor
+
+    def clear_box(self):
+        return self._box
+
+    def terrain(self):
+        x1, y1, z1, x2, y2, z2 = self._box
+        return [f'execute in {self.dimension} run clone from {self.source_dimension} '
+                f'{bx1} {by1} {bz1} {bx2} {by2} {bz2} to {self.dimension} {bx1} {by1} {bz1}'
+                for bx1, by1, bz1, bx2, by2, bz2 in fill_boxes(x1, y1, z1, x2, y2, z2)]
+
+    def biome_commands(self):
+        return []
+
+
 FIELDS = [
+    WildField('woodland', '林地', 'wild', -2, -81, 38, 25, 'minecraft:forest',
+              box=(-56, 48, -120, 48, 135, -44), anchor=(-4, -100), base_y=68,
+              blurb='真实森林与草甸坡地：三家不同性格野生油库里与东侧捕食种'),
     Dens('den', '野外住所', 'wild', -900, 300, 44, 36, 'minecraft:plains', blurb='山坡洞穴一家三口、独立、搬往大洞'),
     Forage('forage', '流浪与觅食', 'wild', -750, 300, 96, 72, 'minecraft:plains', blurb='村边纸箱、垃圾桶与挡风处；另有野生家庭演示'),
     Biomes('biomes', '群系聚落', 'biome', -884, 468, 128, 64, 'minecraft:plains', plots=BIOME_PLOTS, cols=4,

@@ -19,7 +19,8 @@
     "clips": "AC",
     "village": "VG",
     "park": "PK",
-    "grove": "PT"
+    "grove": "PT",
+    "woodland": "WL"
   },
   "numbers": {
     "den_family": "DN-01",
@@ -489,7 +490,7 @@
     "predator_boat": "PD-51",
     "thunder_captain": "PD-52",
     "convoy_night_boat": "PD-53",
-    "life_woodland": "PT-14",
+    "life_woodland": "WL-01",
     "life_pond": "PD-55",
     "life_park": "PK-26",
     "life_riverbank": "PD-56"
