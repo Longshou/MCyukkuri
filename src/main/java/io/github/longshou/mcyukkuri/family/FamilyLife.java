@@ -377,6 +377,7 @@ public final class FamilyLife {
     public boolean heardBeckonAfter(YukkuriEntity parent, long after) { return call.beckoned(parent.getUUID(), after); }
     public boolean listeningToBeckon() { return call.listeningToBeckon(); }
     public boolean isBeckoning() { return call.beckoning(); }
+    public boolean beckonSpeaking() { return call.beckonSpeaking(); }
     public int beckonRounds() { return call.beckonRounds(); }
     public String callActivity() { return call.activity(); }
     public void endBeckon() { call.endBeckon(); }
@@ -1021,7 +1022,7 @@ public final class FamilyLife {
         tether.tick();
         feeding.settleCareFood();
         if(entity.tickCount%40==0)retryMotherBurrow();
-        if(entity.isPanicking()||entity.isCommandPlaying()||(task!=Task.FEED_CHILD&&urgentNeed()&&!courtship.finishingContact()))stop();
+        if(entity.isPanicking()||entity.isCommandPlaying()||(task!=Task.FEED_CHILD&&urgentNeed()&&!courtship.finishingContact()&&(task!=Task.NONE||!call.beckoning())))stop();
         if(prioritizesBirth()) {
             entity.life().wakeForLabour();
             if(entity.dailyLife().active())entity.dailyLife().stop();
@@ -1825,6 +1826,12 @@ public final class FamilyLife {
             return List.of(familyOffer("brood",75,"brood"));
         return !adult() ? childOffers(heard) : adultOffers();
     }
+    private double callWant(boolean shaking) { return shaking ? 74 + 14 * (1 - maturity()) : 74; }
+    private double followWant(boolean shaking) { return shaking ? 58 + 22 * (1 - maturity()) : 58; }
+    private boolean heldBackFromFollow(YukkuriEntity parent) {
+        return tether.holdsBackFromFollow(parent)
+                && !(entity.mind().feeling().shaking() && !entity.crawler() && Senses.sees(entity, parent) && entity.distanceToSqr(parent) <= 16);
+    }
     private List<Desire> childOffers(YukkuriEntity heard) {
         var foster = fosterParent();
         if (foster != null && !ParentCarry.awaitsCarrier(entity)) {
@@ -1835,11 +1842,12 @@ public final class FamilyLife {
                 return List.of(familyOffer("foster_follow",62,"foster_follow"));
         }
         if(emergencyForaging())return List.of();
-        if((heard!=null&&heardBeckon(heard)&&FamilyDutyMath.answersCall(Fetch.prefersLift(entity),tether.holdsBackFromFollow(heard)))
+        boolean shaking = entity.mind().feeling().shaking();
+        if((heard!=null&&heardBeckon(heard)&&FamilyDutyMath.answersCall(Fetch.prefersLift(entity),entity.crawler()&&tether.holdsBackFromFollow(heard)))
                 ||(followingCall&&task==Task.FOLLOW&&target!=null&&target.isAlive()
                         &&target.level()==entity.level()&&entity.distanceToSqr(target)<256
-                        &&FamilyDutyMath.answersCall(Fetch.prefersLift(entity),tether.holdsBackFromFollow(target))))
-            return List.of(familyOffer("answer_call",74,heard!=null&&heardBeckon(heard)?"beckon":"beckon_follow"));
+                        &&FamilyDutyMath.answersCall(Fetch.prefersLift(entity),entity.crawler()&&tether.holdsBackFromFollow(target))))
+            return List.of(familyOffer("answer_call",callWant(shaking),heard!=null&&heardBeckon(heard)?"beckon":"beckon_follow"));
         if(subadult() && feeding.canCare())return List.of(mealOffer("child_feed",70,Tier.ORDINARY,"sibling_feed"));
         if(absence().canStart())return List.of(familyOffer("absence",78,"kin_overdue"));
         if(ordinaryLandFree(entity) && watch.canStart())return List.of(familyOffer("watch_home",72,"watch_home"));
@@ -1866,12 +1874,13 @@ public final class FamilyLife {
             if(escort!=null&&!withinFollowDistance(escort)&&!tether.holdsBackFromFollow(escort)&&followAdmits(escort))return List.of(familyOffer("migration_follow",60,"migration_follow"));
         }
         // Only a child not kept to its nest leaves to answer a call; one at home stays there for the parent to come.
-        if(heard!=null&&FamilyDutyMath.answersCall(Fetch.prefersLift(entity),tether.holdsBackFromFollow(heard)))return List.of(familyOffer("answer_call",74,"parent_call"));
+        if(heard!=null&&FamilyDutyMath.answersCall(Fetch.prefersLift(entity),tether.holdsBackFromFollow(heard)&&!(shaking&&!entity.crawler()&&entity.distanceToSqr(heard)<=16)))
+            return List.of(familyOffer("answer_call",callWant(shaking),"parent_call"));
         var parent=closestParent();
         // a young that watched her sail off (or was told to wait) keeps to its spot instead of walking after her along the bank
         if(tether.staying())
             return tether.leavingParent()!=null?List.of(familyOffer("watch_leave",45,"watch_leave")):List.of();
-        if(parent!=null&&!withinFollowDistance(parent)&&!tether.holdsBackFromFollow(parent)&&followAdmits(parent))return List.of(familyOffer("follow_parent",58,"follow_parent"));
+        if(parent!=null&&!withinFollowDistance(parent)&&!heldBackFromFollow(parent)&&followAdmits(parent))return List.of(familyOffer("follow_parent",followWant(shaking),"follow_parent"));
         return tether.leavingParent()!=null?List.of(familyOffer("watch_leave",45,"watch_leave")):List.of();
     }
     /** An adult's errands compete by strength: every one that applies is offered, and the chooser takes the strongest
@@ -1979,7 +1988,7 @@ public final class FamilyLife {
             case "stay_home" -> { task=Task.STAY_HOME;target=null;taskTicks=0;yield true; }
             case "migration_follow" -> { var escort=migrationEscort(); if(escort==null||withinFollowDistance(escort)||!followAdmits(escort))yield false;
                 target=escort;task=Task.FOLLOW;taskTicks=0;yield true; }
-            case "follow_parent" -> { var parent=closestParent(); if(parent==null||withinFollowDistance(parent)||tether.holdsBackFromFollow(parent)||!followAdmits(parent))yield false;
+            case "follow_parent" -> { var parent=closestParent(); if(parent==null||withinFollowDistance(parent)||heldBackFromFollow(parent)||!followAdmits(parent))yield false;
                 tether.edgeCue(tether.leash());target=parent;task=Task.FOLLOW;taskTicks=0;yield true; }
             case "fetch_hat" -> { choreHat=hatChore(); if(choreHat==null)yield false;task=Task.FETCH_HAT;taskTicks=0;yield true; }
             case "first_meal" -> feeding.startFirstMealCare();
@@ -2691,7 +2700,7 @@ public final class FamilyLife {
                 boolean denial = target == denialResponse();
                 if(denial&&call.addressMother(target)){stop();return;}
                 var stand=followStand(target);
-                boolean holdBack=!denial&&!(followingCall&&!Fetch.prefersLift(entity))&&!(call.calledFor(target.getUUID())||heardBeckon(target))&&tether.holdsBackFromFollow(target);
+                boolean holdBack=!denial&&!(followingCall&&!entity.crawler())&&!(call.calledFor(target.getUUID())||heardBeckon(target))&&heldBackFromFollow(target);
                 if(!denial&&(!entity.life().canRecognize(target)||tether.staying()||holdBack)||stand==null||!denial&&followReached(target,stand)){stop();return;}
                 entity.getLookControl().setLookAt(target,20,20);
                 var other=target;  // the walk's test outlives this task: it must not read the field stop() clears

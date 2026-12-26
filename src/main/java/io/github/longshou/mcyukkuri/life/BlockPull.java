@@ -99,20 +99,45 @@ public final class BlockPull {
                 bounds.getCenter().z + outward.z * depth * 0.5);
     }
 
-    public static boolean reaches(YukkuriEntity actor, Stand stand) {
-        return reaches(actor, stand, false);
+    public static boolean onBlock(YukkuriEntity actor, Stand stand) {
+        if (actor.getY() <= stand.feet().y + 0.02) return false;
+        var level = actor.level();
+        if (!level.hasChunkAt(stand.block())) return false;
+        VoxelShape shape = level.getBlockState(stand.block()).getShape(level, stand.block());
+        if (shape.isEmpty()) return false;
+        AABB bounds = shape.bounds().move(stand.block());
+        return actor.getBoundingBox().move(0, -0.03, 0).intersects(bounds);
     }
 
-    private static boolean reaches(YukkuriEntity actor, Stand stand, boolean requireTurnedMouth) {
+    private static boolean drySupport(YukkuriEntity body) {
+        if (body.isPassenger() || body.isInWaterOrBubble() || body.isOnFire()) return false;
+        if (body.onGround()) return true;
+        // Stepping off a low edge or a small bump clears onGround for a tick over dry ground.
+        return body.fallDistance < 0.25F && body.getDeltaMovement().y <= 0.05
+                && !body.level().noCollision(body, body.getBoundingBox().expandTowards(0, -0.25, 0));
+    }
+
+    public static boolean reaches(YukkuriEntity actor, Stand stand) {
         if (!actor.onGround() || actor.isPassenger() || actor.isInWaterOrBubble() || actor.isOnFire()) return false;
-        if (actor.position().subtract(stand.feet()).horizontalDistanceSqr() > 0.16
+        if (SurfaceApproach.tips(actor) != null || onBlock(actor, stand)) return false;
+        return withinReach(actor, stand, false, 0.40, 0.52);
+    }
+
+    private static boolean holding(YukkuriEntity actor, Stand stand, boolean requireTurnedMouth) {
+        if (!drySupport(actor)) return false;
+        return withinReach(actor, stand, requireTurnedMouth, 0.65, requireTurnedMouth ? 0.54 : 0.64);
+    }
+
+    private static boolean withinReach(YukkuriEntity actor, Stand stand, boolean requireTurnedMouth,
+                                       double maxStandHoriz, double mouthSlack) {
+        if (actor.position().subtract(stand.feet()).horizontalDistanceSqr() > maxStandHoriz * maxStandHoriz
                 || Math.abs(actor.getY() - stand.feet().y) > 0.25) return false;
         Vec3 face = liveFace(actor, stand.block(), stand.side());
         if (face == null) return false;
         Vec3 mouth = MouthPlacement.position(actor);
         if (face.y < actor.getY() - 0.12 || face.y > mouth.y + 0.95 * actor.getBbHeight()) return false;
         Vec3 rayStart = requireTurnedMouth ? mouth : new Vec3(actor.getX(), mouth.y, actor.getZ());
-        double maxHoriz = actor.getBbWidth() * 0.5 + (requireTurnedMouth ? 0.42 : 0.52);
+        double maxHoriz = actor.getBbWidth() * 0.5 + mouthSlack;
         if (rayStart.subtract(face).horizontalDistance() > maxHoriz) return false;
         BlockHitResult hit = actor.level().clip(new ClipContext(rayStart, face,
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, actor));
@@ -151,7 +176,7 @@ public final class BlockPull {
         @Override public String id() { return CLIP; }
 
         @Override public Feasibility check(YukkuriEntity body) {
-            if (!reaches(body, stand, false))
+            if (!reaches(body, stand))
                 return Feasibility.of(Reason.NO_CONTACT, 0, "out_of_reach");
             if (!(body.level() instanceof ServerLevel) || !valid.test(body, stand.block()))
                 return Feasibility.of(Reason.NO_CONTACT, 0, "source_unavailable");
@@ -168,7 +193,7 @@ public final class BlockPull {
         }
 
         @Override public Progress tick(YukkuriEntity body) {
-            if (!body.onGround() || body.isPassenger() || body.isInWaterOrBubble() || body.isOnFire())
+            if (!drySupport(body))
                 return Outcome.of(Reason.NO_SUPPORT, 0, "dry_ground_required");
             if (!(body.level() instanceof ServerLevel level))
                 return Outcome.of(Reason.NO_CONTACT, 0, "client");
@@ -176,13 +201,13 @@ public final class BlockPull {
             Motor.face(body, SurfaceApproach.yaw(body.position(), face != null ? face : stand.contact()));
             Motor.velocity(body, new Vec3(0, body.getDeltaMovement().y, 0), CLIP);
             if (!pulled) {
-                if (!reaches(body, stand, ticks >= tugTick))
+                if (!holding(body, stand, ticks >= tugTick))
                     return Outcome.of(Reason.NO_CONTACT, 0, "lost_contact");
                 if (!valid.test(body, stand.block()))
                     return Outcome.of(Reason.NO_CONTACT, 0, "source_unavailable");
                 if (!mouthFree(body))
                     return Outcome.of(Reason.NO_CONTACT, 0, "mouth_occupied");
-                if (ticks >= tugTick) {
+                if (ticks >= tugTick && body.onGround()) {
                     ItemStack stack = take.apply(level, stand.block());
                     if (stack.isEmpty()) return Outcome.of(Reason.NO_CONTACT, 0, "source_empty");
                     body.component(YukkuriComponents.MOUTH).set(purpose, stack);
@@ -190,8 +215,9 @@ public final class BlockPull {
                     committed.accept(stack);
                 }
             }
-            if (++ticks >= length) return new Outcome.Done("block=" + stand.block());
-            return new Running(length - ticks, TravelMode.PASS);
+            if (ticks < length) ticks++;
+            if (pulled && ticks >= length) return new Outcome.Done("block=" + stand.block());
+            return new Running(Math.max(1, length - ticks), TravelMode.PASS);
         }
 
         @Override public MotionPose pose() { return new MotionPose(CLIP, startTick, false); }

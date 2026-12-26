@@ -1384,6 +1384,9 @@ public final class FoundShelter implements MotorOwner {
             var pullStep = walk();
             if (pullStep == SurfaceApproach.Result.BLOCKED)
                 return abortPullAttempt("paper_approach_blocked");
+            if (pullStep == SurfaceApproach.Result.ARRIVED && body.onGround() && BlockPull.onBlock(body, paperStand)
+                    && SurfaceApproach.tryStraightStep(body, aim, 1))
+                return Step.ACTIVE;
             if (pullStep == SurfaceApproach.Result.ARRIVED && body.onGround() || BlockPull.reaches(body, paperStand)) {
                 travel.stop();
                 SurfaceApproach.halt(body);

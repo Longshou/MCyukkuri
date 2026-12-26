@@ -125,6 +125,7 @@ public final class BodyDriver {
                 return false;
             }
             if (!sameOwner && owner.active() && !owner.yields()) {
+                refusedBusy = current.brief();
                 refused(candidate, action, "owner_active");
                 return false;
             }
