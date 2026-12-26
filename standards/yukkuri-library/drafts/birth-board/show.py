@@ -27,21 +27,12 @@ import stalk as S
 ASSETS, OUT = ROOT/'src/main/resources/assets/mcyukkuri', M.OUT
 ACTING = P.read(HERE/'acting.json')
 PREPARATION, STRAIN, LATER, EMERGENCE, RESTING = 100, 28, 20, 64, 48       # LiveBirthGeometry
-BIRTH = P.read(ASSETS/'yukkuri_presentation/family.json')['growth']['birth']['live']['scale']
+BIRTH = .165        # within what a live child may be (family.json, growth.birth.live: 0.10 to 0.19)
 GRAVITY, DRAG = 1.28, .98       # the server's fall, model units a tick
 # One pixel of the face's mouths on her body, and the middle of the mark under her mouth.
 PIXEL, MARK = [.255, .286], [0, 3.75]
 # The outline and the inside of the face's open mouths (tools/face_palette.py, mouth.open_oval_wide), the soft outline of the closed ones, two greens of the floor, the green of the stalk.
 PALETTE = [[72, 53, 46], [166, 84, 72], [220, 137, 116], [128, 80, 68], [176, 190, 148], [168, 182, 141], [66, 186, 57]]
-# The drawn stages: rows from the top, `above` = rows over the mark. A outline, B the dark inside, C the light one, D the line of a closed mouth.
-OPENING = {
-    'LINE': dict(rows=['DDD'], above=.5),
-    'CRACK': dict(rows=['DDDDD'], above=.5),
-    'SLIT': dict(rows=['.AAAAA.', 'ABBBBBA', '.AAAAA.'], above=1.5),
-    'SMALL': dict(rows=['..AAAAA..', '.ABBBBBA.', 'ABBBBBBBA', '.ABCCCBA.', '..AAAAA..'], above=1),
-    'HALF': dict(rows=['..AAAAAA..', '.ABBBBBBA.', 'ABBBBBBBBA', 'ABBBBBBBBA', '.ABCCCCBA.', '..AAAAAA..'], above=.75),
-    'WIDE': dict(rows=['...AAAAAAAA...', '..ABBBBBBBBA..', '.ABBBBBBBBBBA.', 'ABBBBBBBBBBBBA', 'ABBBBBBBBBBBBA', 'ABBBCCCCCCBBBA', '.ABCCCCCCCCBA.', '..AAAAAAAAAA..'], above=.75),
-}
 smooth, keyed = S.smooth, M.keyed
 
 
@@ -119,7 +110,8 @@ def fall(film, i, since, start, new):
     if not new:
         wake = film['wake']; seconds = max(0, after)/20
         return dict(at=at, clip='first_wake' if after >= 0 else 'idle', time=min(seconds, 2) if after >= 0 else 0, face=face_of(wake, seconds) if after >= 0 else 'sleep')
-    return dict(at=at, **soft_landing(after, *film['tilt'][i], from_turn=film['leave'][i], q=min(1, since/land)))
+    spring = [keyed(ACTING['live']['way'][k], since) for k in ('wide', 'tall', 'deep')]; lies = laid_down(after, film['yaw'][i], (10, 0, 0), min(1, since/land)); wide, tall = lies['soft']
+    return dict(at=at, **dict(lies, soft=[wide*spring[0], tall*spring[1], wide*spring[2]]))
 
 
 def soft_landing(after, pitch, yaw, roll, from_turn=(0, 0, 0), q=1):
@@ -136,6 +128,18 @@ def soft_landing(after, pitch, yaw, roll, from_turn=(0, 0, 0), q=1):
     return dict(clip='idle', time=0, face=turning('sleep', max(0, after)), soft=[1+.5*flat-.5*breath, 1-flat+breath], turn=turn, lift=hop)
 
 
+def laid_down(after, yaw, leave, q):
+    """Flat for a moment, one small bounce, one that is hardly one, then it lies on the floor and breathes. Its place is that of its lowest point."""
+    hop, flat = 0., 0.
+    if after >= 0:
+        for begin, long, high, squash in ((2, 8, 1.0, .26), (12, 5, .25, .12)):
+            if begin <= after < begin+long: x = (after-begin)/long; hop = high*4*x*(1-x)
+            flat += squash*max(0, 1-abs(after-begin+1)/2.2)
+        flat += -.06*max(0, 1-abs(after-6)/3)+.1*max(0, 1-abs(after-18)/3)
+    tip = smooth(q); flat += .05*smooth((after-14)/10); breath = .015*math.sin(2*math.pi*after/44) if after > 20 else 0
+    return dict(clip='idle', time=0, face=turning('sleep', max(0, after)), soft=[1+.5*flat-.5*breath, 1-flat+breath], turn=[leave[0]*(1-tip), leave[1]+(yaw-leave[1])*tip, leave[2]*(1-tip)], lift=hop, low=True)
+
+
 def live(film, tick, new):
     """One moment of a live birth."""
     kids = film['kids']; count = len(kids); nxt, frame, out = course(tick, count); row = ACTING['live']; f = dict(children=[], tubes=[])
@@ -147,14 +151,13 @@ def live(film, tick, new):
     her = dict(name='mother', id='reimu', clip=('new:' if new else '')+clip, time=round(seconds, 4), belly=[round(belly, 4), round(press, 4)])
     her['face'] = face_of(data, seconds) if new else present_face(tick, count, data, seconds)
     if new:
-        cycle = frame if nxt is not None else M.BORN+frame
-        if nxt is None or frame < M.CYCLE:
-            if name := held(row['opening'], cycle): f['opening'] = OPENING[name]
+        cycle = frame if nxt is not None else M.BORN+min(frame, M.CYCLE-M.BORN-.01); work, way = row['body'], row['way']
+        f['birth'] = dict({k: round(keyed(work[k], cycle), 4) for k in ('draw', 'low', 'give')}, shut=held(work['shut'], cycle) if cycle < M.CYCLE else 0, y=round(keyed(way['y'], min(cycle, 92)), 4))
         i = nxt if nxt is not None and nxt == out else None
-        if i is not None and STRAIN < frame <= M.BORN:
-            way = row['children'][film['ways'][i]]; at = lambda key, else_: keyed(way[key], frame) if key in way else else_
-            f['coming'] = dict(name=f'kid{i}', id=kids[i], scale=BIRTH, middle=4.8*BIRTH, clip='idle', time=0, face=turning('sleep', tick), up=at('up', 0), out=at('out', 0), side=at('side', 0), under=at('under', None),
-                               turn=[at('pitch', 0), at('yaw', 0), at('roll', 0)], soft=[at('wide', 1), at('tall', 1)])
+        if i is not None and STRAIN < frame < M.BORN:
+            at = lambda key: round(keyed(way[key], frame), 4); shiver = .035*at('shiver')*math.sin(2*math.pi*8*frame/20)
+            f['coming'] = dict(name=f'kid{i}', id=kids[i], scale=BIRTH, middle=6.1*BIRTH, sag=.18, swell=.85, broad=at('broad'), high=at('high'), clip='idle', time=0, face=turning('sleep', tick), out=at('out')+shiver, y=at('y'), side=at('side'),
+                               sx=at('sx'), sy=at('sy'), long=at('long'), turn=[at('pitch'), 0, at('roll')], free=at('free'), tick=tick)
     else:
         close = smooth((belly/(1-P.TAKEN)-.87)/.11) if nxt is None else smooth(tick/5)
         if close > 0: her['birth'] = dict(child=kids[min(count-1, nxt if nxt is not None else count-1)], scale=BIRTH, progress=round(progress, 5) if nxt is not None else 0, extension=round(close, 4))
@@ -223,7 +226,7 @@ def hold_time(tick, count):
 HAT, FLAT = 'marisa_hat_turned', .2935
 # What a view has to hold: her face and front, the hat across before her or along under the stalk, the fruit.
 HER, CAP, LONG, FRUIT = [[-8.5, 0, -8], [8.5, 11.5, -5]], [[-9.5, 1, -32], [9.5, 3.2, -19]], [[-6, 0, -23], [6, 3.2, -5]], [[-3, 12, -17], [2, 20.5, -4]]
-LOW = [[-3, 8, -14], [2, 17, -4]]
+LOW, NEAR = [[-3, 8, -14], [2, 17, -4]], [[-8.6, 0, -9], [8.6, 9.6, -6]]
 def helper(x, z, yaw): return dict(name='helper', id='marisa', clip='hat_hold', at=[x, 0, z], yaw=yaw, bareheaded=True)
 
 
@@ -236,13 +239,13 @@ def films():
     nest = lambda z, yaw: dict(id='large_yukkuri_nest', at=[0, -1.75, z], scale=[1, 1, 1], turn=[0, yaw, 0])
     table = {
         # The hat lies where the game puts it before the outlet, the helper beside its end with her braid on the brim (hat_vessel.json, helper).
-        'live-hat': dict(base, ticks=[52, 280], kids=['marisa'], ways=[0], others=[helper(14, -13, 105)], props=[side('across')], ground=0,
-                         start={False: [[0, 1.76, -10.7]], True: [[0, 3.35, -11.6]]}, seats=[[0, 1.2, -25]], air={False: 5, True: 4}, tilt=[[0, 0, 9]], leave=[[14, 0, 5]],
-                         views=[look('front', 0, 22, HER, CAP, [[0, 2, -14], [14, 7, -12]]), look('above', -36, 34, HER, CAP)]),
+        'live-hat': dict(base, ticks=[52, 280], kids=['reimu'], others=[helper(14, -13, 105)], props=[side('across')], ground=0,
+                         start={False: [[0, 2.41, -10.7]], True: [[0, 2.72, -10.98]]}, seats=[[0, 1.14, -24.9]], air={False: 5, True: 4}, yaw=[0],
+                         size=[880, 740], near=[look('front', 0, 25, [[-8, .4, -9], [8, 9.6, -6]]), look('above', -40, 36, [[-7.4, .4, -9], [7.6, 9.4, -6]])], views=[look('front', 0, 25, NEAR, [[-8.6, 1, -30], [8.6, 3.2, -19]]), look('above', -40, 36, NEAR, [[-7, 1, -30], [8.6, 3.2, -19]])]),
         # She lies in the big nest, nobody helps; the second comes a little sooner.
-        'live-nest': dict(base, ticks=[52, 412], kids=['reimu', 'marisa'], ways=[1, 0], props=[nest(-9, 0)], ground=-1.75,
-                          start={False: [[0, 2.68, -10.6], [0, 1.76, -10.7]], True: [[0, 3.35, -11.6]]*2}, seats=[[2.3, 0, -16.2], [-2.4, 0, -15.6]], air={False: None, True: None},
-                          tilt=[[0, 12, -11], [0, -14, 9]], leave=[[12, -12, -5], [14, 0, 5]], views=[look('front', 0, 32, HER, [[-7, 0, -19], [7, 2, -12]]), look('above', -36, 36, HER, [[-7, 0, -19], [7, 2, -12]])]),
+        'live-nest': dict(base, ticks=[52, 412], kids=['reimu', 'marisa'], props=[nest(-9, 0)], ground=-1.75,
+                          start={False: [[0, 2.68, -10.6], [0, 1.76, -10.7]], True: [[0, 2.48, -10.92]]*2}, seats=[[2.3, 0, -16.2], [-2.4, 0, -15.6]], air={False: None, True: None},
+                          yaw=[10, -12], views=[look('front', 0, 32, HER, [[-7, 0, -19], [7, 2, -12]]), look('above', -36, 36, HER, [[-7, 0, -19], [7, 2, -12]])]),
         # The hat lies along under the stalk and she helps from its far end.
         'stem-hat': dict(grown, ticks=[-84, 92], kids=['marisa', 'reimu', 'marisa'], sizes=[.145, .152, .138], others=[helper(12.49, -26, 195)], props=[side('along')], ground=0,
                          seats=[[-1.7, 1.14, -15.9], [-1.2, 1.14, -12.7], [-1.9, 1.79, -9.4]], tilt=[[0, 8, 10], [0, -10, -9], [0, 5, 7]],
@@ -283,6 +286,9 @@ def pictures(film):
 def draw(film, wanted, size, looks):
     """(side, tick, view) -> picture, kept on disk by what is in it."""
     frames = {(new, t): film['moment'](film, t, new) for new, t in wanted}
+    if 'near' in film:      # both views stay close to her until the child is out, then they draw back to where it lands
+        for (_, t), f in frames.items():
+            q = smooth((t-190.5)/9); f['camera'] = {near['name']: dict(center=[round(a+(b-a)*q, 3) for a, b in zip(near['center'], far['center'])], radius=round(near['radius']+(far['radius']-near['radius'])*q, 3)) for near, far in zip(film['near'], film['views'])}
     film['faces'] = {a['face'] for f in frames.values() for a in [*f['actors'], *f['children'], *([f['coming']] if 'coming' in f else [])]} | {'sleep'}
     source = hashlib.sha256((HERE/'show.cjs').read_bytes()+json.dumps([film['props'], film['ground'], size, film.get('clips'), PALETTE, PIXEL, MARK], sort_keys=True).encode()).hexdigest()
     folder = OUT/'frames'; folder.mkdir(parents=True, exist_ok=True)
@@ -309,10 +315,10 @@ def draw(film, wanted, size, looks):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); sub = ap.add_subparsers(dest='do', required=True)
     for name in ('strip', 'film', 'sheet'):
-        p = sub.add_parser(name); p.add_argument('film'); p.add_argument('--size', type=int, nargs=2, default=SIZE)
+        p = sub.add_parser(name); p.add_argument('film'); p.add_argument('--size', type=int, nargs=2)
         if name == 'strip': p.add_argument('--at', type=float, nargs='+'); p.add_argument('--only', choices=['old', 'new']); p.add_argument('--view'); p.add_argument('--columns', type=int); p.add_argument('--near', type=float, nargs=4, help='center and radius of the picture'); p.add_argument('--out', default='strip')
         if name == 'sheet': p.add_argument('--moments', type=int, default=24); p.add_argument('--cell', type=int, default=480); p.add_argument('--columns', type=int, default=6)
-    args = ap.parse_args(); film = films()[args.film]; size = args.size
+    args = ap.parse_args(); film = films()[args.film]; size = args.size or film.get('size', SIZE)
     if args.do == 'strip':
         looks = [v for v in film['views'] if not args.view or v['name'] == args.view]
         if args.near: looks = [dict(v, center=args.near[:3], radius=args.near[3]) for v in looks]
