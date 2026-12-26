@@ -99,7 +99,7 @@ public final class TraceRecorder {
     static final double RING_RANGE = 32;
     private static final double RING_RANGE_SQR = RING_RANGE * RING_RANGE;
     private static final double RING_PERSON_RANGE_SQR = 48 * 48;
-    private static final int RING_HEAVY_TICKS = 10;
+    private static final int RING_HEAVY_TICKS = 20;
     private static final String[] DENSE_ONLY_KEYS = {"animation", "animationStart", "face", "pairPeer", "window_clip", "sukkiri", "stem"};
     private static final Map<UUID, ActorCache> ACTORS = new HashMap<>();
     private static final Map<UUID, PersonCache> PEOPLE = new HashMap<>();
@@ -171,7 +171,6 @@ public final class TraceRecorder {
         private long lastHeavyTick = Long.MIN_VALUE;
         private UUID lastVehicle;
         private Class<?> lastAttach;
-        private boolean lastCollision;
         private final SeenState seen = new SeenState();
 
         private RingActor(Entity entity) {
@@ -650,14 +649,12 @@ public final class TraceRecorder {
             Entity vehicle = y.getVehicle();
             UUID vehicleId = vehicle == null ? null : vehicle.getUUID();
             Class<?> attachClass = Attach.of(y).getClass();
-            boolean collision = y.horizontalCollision || y.verticalCollision;
             boolean heavyDue = cache.lastState == null
                     || cache.lastHeavyTick == Long.MIN_VALUE
                     || now - cache.lastHeavyTick >= RING_HEAVY_TICKS && Math.floorMod(now + y.getId(), RING_HEAVY_TICKS) == 0
                     || now - cache.lastHeavyTick >= RING_HEAVY_TICKS * 2L
                     || !Objects.equals(vehicleId, cache.lastVehicle)
-                    || attachClass != cache.lastAttach
-                    || collision && !cache.lastCollision;
+                    || attachClass != cache.lastAttach;
             String form = y.assetId();
             Object stage = y.family().stage();
             if (cache.profile == null || heavyDue || stage != cache.lastStage || !form.equals(cache.lastForm)) {
@@ -672,13 +669,12 @@ public final class TraceRecorder {
             }
             cache.lastVehicle = vehicleId;
             cache.lastAttach = attachClass;
-            cache.lastCollision = collision;
 
             JsonObject shared = sharedDense.get(id);
             if (cache.lastState == null) {
                 JsonObject full = shared != null ? shared : yukkuriState(y, cache.seen, people, now, true);
                 emitRing(level, id.toString(), "st", full, now, true);
-                cache.lastState = full;
+                cache.lastState = shallowCopy(full);
                 cache.lastHeavyTick = now;
                 added++;
             } else if (shared != null || heavyDue) {
@@ -686,7 +682,7 @@ public final class TraceRecorder {
                 JsonObject delta = changedKeys(cache.lastState, full);
                 if (!delta.isEmpty()) {
                     emitRing(level, id.toString(), "st", delta, now, false);
-                    cache.lastState = full;
+                    cache.lastState = shallowCopy(full);
                     added++;
                 }
                 cache.lastHeavyTick = now;
@@ -694,7 +690,6 @@ public final class TraceRecorder {
                 JsonObject delta = ringFastDelta(y, cache.lastState);
                 if (!delta.isEmpty()) {
                     emitRing(level, id.toString(), "st", delta, now, false);
-                    cache.lastState = mergeShallow(cache.lastState, delta);
                     added++;
                 }
             }
@@ -731,39 +726,54 @@ public final class TraceRecorder {
         return delta;
     }
 
-    private static JsonObject mergeShallow(JsonObject base, JsonObject delta) {
+    private static JsonObject shallowCopy(JsonObject base) {
         JsonObject out = new JsonObject();
         for (String key : base.keySet()) out.add(key, base.get(key));
-        for (String key : delta.keySet()) out.add(key, delta.get(key));
         return out;
     }
 
     private static void putInt(JsonObject prev, JsonObject delta, String key, int value) {
         JsonElement old = prev.get(key);
-        if (old == null || !old.isJsonPrimitive() || old.getAsInt() != value) delta.addProperty(key, value);
+        if (old == null || !old.isJsonPrimitive() || old.getAsInt() != value) {
+            delta.addProperty(key, value);
+            prev.addProperty(key, value);
+        }
     }
 
     private static void putLong(JsonObject prev, JsonObject delta, String key, long value) {
         JsonElement old = prev.get(key);
-        if (old == null || !old.isJsonPrimitive() || old.getAsLong() != value) delta.addProperty(key, value);
+        if (old == null || !old.isJsonPrimitive() || old.getAsLong() != value) {
+            delta.addProperty(key, value);
+            prev.addProperty(key, value);
+        }
     }
 
     private static void putFloat(JsonObject prev, JsonObject delta, String key, float value) {
         JsonElement old = prev.get(key);
-        if (old == null || !old.isJsonPrimitive() || Float.compare(old.getAsFloat(), value) != 0) delta.addProperty(key, value);
+        if (old == null || !old.isJsonPrimitive() || Float.compare(old.getAsFloat(), value) != 0) {
+            delta.addProperty(key, value);
+            prev.addProperty(key, value);
+        }
     }
 
     private static void putBool(JsonObject prev, JsonObject delta, String key, boolean value) {
         JsonElement old = prev.get(key);
-        if (old == null || !old.isJsonPrimitive() || old.getAsBoolean() != value) delta.addProperty(key, value);
+        if (old == null || !old.isJsonPrimitive() || old.getAsBoolean() != value) {
+            delta.addProperty(key, value);
+            prev.addProperty(key, value);
+        }
     }
 
     private static void putStr(JsonObject prev, JsonObject delta, String key, String value) {
         JsonElement old = prev.get(key);
         if (value == null) {
-            if (old != null && !old.isJsonNull()) delta.add(key, JsonNull.INSTANCE);
+            if (old != null && !old.isJsonNull()) {
+                delta.add(key, JsonNull.INSTANCE);
+                prev.add(key, JsonNull.INSTANCE);
+            }
         } else if (old == null || !old.isJsonPrimitive() || !value.equals(old.getAsString())) {
             delta.addProperty(key, value);
+            prev.addProperty(key, value);
         }
     }
 
@@ -776,7 +786,9 @@ public final class TraceRecorder {
                     && Double.compare(arr.get(1).getAsDouble(), value.y) == 0
                     && Double.compare(arr.get(2).getAsDouble(), value.z) == 0) return;
         }
-        delta.add(key, vec(value));
+        JsonArray next = vec(value);
+        delta.add(key, next);
+        prev.add(key, next);
     }
 
     private static void dropMissingRingActors(ServerLevel level, Set<UUID> active, long now) {
