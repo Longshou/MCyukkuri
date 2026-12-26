@@ -31,7 +31,7 @@ public final class BodyCommands {
                             context.getSource().sendSuccess(() -> Component.literal("aged " + total + " remains to " + ticks), true);
                             return total;
                         }))))
-                // Showcase starting point: the water clock of remains (6000 softened, 24000 dissolving); stages only move forward.
+                // Showcase starting point: the water clock of remains (at size 1: 600 softened, 1600 dissolving, 2400 gone); stages only move forward.
                 .then(Commands.literal("soak").then(Commands.argument("remains", EntityArgument.entities())
                         .then(Commands.argument("ticks", LongArgumentType.longArg(0)).executes(context -> {
                             int count = 0;

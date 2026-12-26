@@ -50,4 +50,8 @@ public enum YukkuriVariant {
     public String spawnEggId() { return assetId + "_spawn_egg"; }
     public int eggPrimaryColor() { return eggPrimaryColor; }
     public int eggSecondaryColor() { return eggSecondaryColor; }
+    public static YukkuriVariant fromAssetId(String id) {
+        for (var variant : values()) if (variant.assetId.equals(id)) return variant;
+        return null;
+    }
 }
