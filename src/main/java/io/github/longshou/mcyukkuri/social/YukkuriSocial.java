@@ -1253,7 +1253,7 @@ public final class YukkuriSocial implements MotorOwner {
         boolean bow = visitor || SocialDisposition.group(entity) == Disposition.Group.OWNED && "polite".equals(tone);
         greetingBody(bow ? "bow" : "greet");
         var greetFacts = Facts.of(line).to(target).reason(reason).phase("approached").tone(tone);
-        if (wariness >= .18) Performances.play(entity, "fear.human_greeting_wary", greetFacts);
+        if (wariness >= .32) Performances.play(entity, "fear.human_greeting_wary", greetFacts);
         else Performances.play(entity, "joy.human_greeting", greetFacts);
         if (visitor) entity.pet().lessons().performed(Ability.GREETING, true);
         GameplayLog.limited(entity, "social", "human_greeting", 200, "human greeting identity={} player={} line={} tone={} wariness={}", () -> new Object[]{
