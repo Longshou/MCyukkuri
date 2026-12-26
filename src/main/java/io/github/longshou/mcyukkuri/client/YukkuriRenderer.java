@@ -437,10 +437,9 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
                 else if (heldIndex == 0) HeldItemPresentation.meal(pose, model, entity, action, clock);
                 else HeldItemPresentation.mouth(pose,model);
                 if(mash){
-                    // It lies on her lower lip under the open mouth and gets less as she gives it.
+                    // It sits in her open mouth and gets less as she gives it.
                     float portionScale=entity.profile().portionScale()*(entity.careContact()?model.serving():1);
                     if(portionScale<=0){pose.popPose();continue;}
-                    if(entity.careContact())pose.translate(0,-ON_LIP,0);
                     pose.scale(portionScale,portionScale,portionScale);
                     PropModels.render("food_mash_serving",1,pose,buffers,packedLight,overlay);pose.popPose();continue;
                 }
@@ -541,9 +540,6 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             ReservationMark.render(entity, pose, buffers, packedLight);
         }
     }
-
-    /** How far under the middle of the mouth a serving lies that is being given (blocks at her own size). */
-    private static final float ON_LIP=.035f;
 
     /** The other body of a care act or a nuzzle, for the one that does it as well as for the one it is done to: where it is and what it plays ({@link YukkuriModel.Care}). */
     private static void configureCare(YukkuriView body,float partialTick,YukkuriModel model) {

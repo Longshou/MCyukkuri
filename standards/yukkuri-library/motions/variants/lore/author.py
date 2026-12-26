@@ -3089,8 +3089,19 @@ def mouth_tracks(model, samples, c):
     card = [model['vertices'][i*8+1] for p in model['parts'] if p['name'] == 'face_mouth' for i in range(p['start'], p['start']+p['count'])]
     lip = MOUTH_HOLD*(max(card)-model['bones'][bone]['pivot'][1])
     heights = [(round(t, 8), keyed(t, c['mouth_keys'])) for t in samples]
+    out = lips_out(model, bone, lip) if c.get('lips_on_skin') else lambda h: 0.
     return [{'bone': bone, 'channel': 'scale', 'keys': [[t, 1., round(h, 5), 1.] for t, h in heights]},
-            {'bone': bone, 'channel': 'position', 'keys': [[t, 0., round((1-h)*lip, 5), 0.] for t, h in heights]}]
+            {'bone': bone, 'channel': 'position', 'keys': [[t, 0., round((1-h)*lip, 5), round(out(h), 5)] for t, h in heights]}]
+
+
+def lips_out(model, bone, lip):
+    """How far the mouth card comes forward at a height, so that its lower lip, drawn up from where the chin falls back, does not sink into the skin
+    (`lips_on_skin`). Measured over the middle of the card, where the small mouths are painted."""
+    rest = sorted({(round(model['vertices'][i*8+1], 4), round(model['vertices'][i*8+2], 4)) for p in model['parts'] if p['name'] == 'face_mouth'
+                   for i in range(p['start'], p['start']+p['count'])})
+    ys, zs = zip(*rest); hold = model['bones'][bone]['pivot'][1]+lip; low = ys[0]+(ys[-1]-ys[0])/4
+    painted = [low+(hold-low)*k/12 for k in range(13)]
+    return lambda h: min(0., min(float(np.interp(hold-(hold-y)*h, ys, zs)-np.interp(y, ys, zs)) for y in painted))
 
 
 def pair_fields(c):

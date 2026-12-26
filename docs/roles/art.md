@@ -22,7 +22,7 @@
 
 ## 交付与检查
 
-- 废除多余的生图／裁定中间关卡：作者通过离线渲染条、`export.py motion` 与 `pose_check.py` 自查无穿模、浮空与硬错误后，**直接登记到「待你查看」由用户判定**。
+- 废除多余的生图／裁定中间关卡：作者通过离线渲染条、`export.py motion` 与 `pose_check.py` 自查无穿模、浮空与硬错误后，**直接登记到「待你查看」由用户判定**。不逐帧看片；要看动的给一段视频，图能看清的给图（用户 12-27：「不用你逐帧看了 需要用视频/动画看的就给我一段 图就能看的就给我图」）。
 - 动作包使用 `<py> scripts/export.py motion <片段> --beats F --model M [--contact TOL]` 与 `scripts/export.py --changed origin/main --write`，合并前确保 `export.py --check` 与 `gates.py --changed origin/main` 全通过；生成文件冲突只合并制作源再重导。
 - **登记命令**（必须用标准生成器，带 `--decision` 与 `--by "<模型> · <推理强度>"`）：
   - 表情／部件对比：`<py> scripts/preview.py faces <主题> --before-rev origin/main --decision "<看什么>" --by "<模型> · <推理强度>"`（或 `face_part_impact.py --changed origin/main --preview <主题> --before-rev origin/main --decision ... --by ...`）
