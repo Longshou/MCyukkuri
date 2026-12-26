@@ -29,6 +29,8 @@ const actors=job.actors.map((a,index)=>{
  if(a.draftClip)model.clips={...model.clips,[a.clip]:a.draftClip};
  // A staged scene's own clips (preview.py video --scene), each actor on its own clock.
  if(a.draftClips)model.clips={...model.clips,...a.draftClips};
+ // Faces of a staged scene that the game does not know yet: the geometry patches of each.
+ if(a.draftFaces)model.expression_patches={...model.expression_patches,...a.draftFaces};
  const pose=a.prop?null:new RuntimePose(model,a.scale,revised(a.id,model),fits[a.id]);
  // A worn prop hat (the aquatic basin hat): the game hides the model's own hat and draws the prop on hat_follow at its form's size.
  if(pose&&a.hat){
@@ -121,21 +123,23 @@ const posed=(clock,frame)=>{
   if(a.pose&&a.bow)a.pose.bow={anchor:living[a.id].mouth,y:0,toward:'GROUND'};
   if(a.pose)a.pose.leashLoop=a.leashSlot!=null?true:null;
   if(a.pose)a.pose.iceShell=a.iceSlot!=null?(Array.isArray(a.iceSchedule)?a.iceSchedule[frame]:(a.iceSpec||{growth:1,crack:0})):null;
+  if(a.pose)a.pose.hunger=a.hunger?.[frame]||null;
   if(a.pose)a.pose.blend=a.blendSchedule?a.blendSchedule[frame]:null;
   let phase=0;
   let selectedFace;
   const clip=a.clipSchedule?a.clipSchedule[frame]:a.clip;
   if(a.pose){
-   const span=!a.face&&a.pose.expressionSpan(clip,t);
-   let face=a.face||span?.[2]||'neutral';
+   // A staged scene can say its faces itself: one per frame, on the clock of the scene.
+   const span=!a.face&&!a.faceTrack&&a.pose.expressionSpan(clip,t);
+   let face=a.faceTrack?.[frame]||a.face||span?.[2]||'neutral';
    const animation=a.draftFace?null:faces?.animations[face];
    if(animation){
-    const elapsed=Math.floor((animation.hold_last&&span?t-span[0]:t)*20),cycle=animation.frame_ticks.reduce((a,b)=>a+b,0);
+    const elapsed=Math.floor((animation.hold_last&&span?t-span[0]:a.faceTrack?job.times[frame]:t)*20),cycle=animation.frame_ticks.reduce((a,b)=>a+b,0);
     let tick=animation.hold_last?Math.min(elapsed,cycle-1):elapsed%cycle;
     while(tick>=animation.frame_ticks[phase])tick-=animation.frame_ticks[phase++];
     face=animation.frames[phase];
    }
-   if(faces&&!a.draftFace&&!faces.models[a.id].selectable.includes(face))throw Error('Unknown face id: '+face);
+   if(faces&&!a.draftFace&&!a.draftFaces?.[face]&&!faces.models[a.id].selectable.includes(face))throw Error('Unknown face id: '+face);
    if(a.face&&!faces)throw Error('Checkout has no face library: '+job.root);
    a.pose.expression(face);selectedFace=face;
   }
@@ -146,6 +150,7 @@ const posed=(clock,frame)=>{
    const out=p.translucent?translucent:vertices;
    for(let i=p.start;i<p.start+p.count;i++){
     const k=i*8,v=Array.from(raw.slice(k,k+8));
+    if(a.hunger)v[0]*=a.hungerWidth[a.hunger[frame]];
     for(let c=0;c<3;c++)v[c]=(a.prop?v[c]*(a.sizes?a.sizes[frame]:a.scale):v[c])+a.offset[c];
     const slot=job.slots[p.slot];
     v[3]=(slot.x+(v[3]-slot.low[0])*slot.size)/job.textureSize;
@@ -196,6 +201,16 @@ const posed=(clock,frame)=>{
     for(let c=0;c<3;c++)v[c]+=a.offset[c];
     v[3]=(slot.x+(v[3]-slot.low[0])*slot.size)/job.textureSize;v[4]=(slot.y+(v[4]-slot.low[1])*slot.size)/job.textureSize;
     (mesh===a.pose.bellyPaint?translucent:vertices).push(...v);
+   }
+  }
+  if(a.pose?.hungerMesh){
+   const slot=job.slots[a.hungerSlots[a.hunger[frame]]],mesh=a.pose.hungerMesh;
+   for(let k=0;k<mesh.length;k+=8){
+    const v=mesh.slice(k,k+8);
+    v[0]*=a.hungerWidth[a.hunger[frame]];
+    for(let c=0;c<3;c++)v[c]+=a.offset[c];
+    v[3]=(slot.x+Math.min(.9999,Math.max(0,v[3]))*slot.size)/job.textureSize;v[4]=(slot.y+Math.min(.9999,Math.max(0,v[4]))*slot.size)/job.textureSize;
+    translucent.push(...v);
    }
   }
   if(a.pose&&a.leashSlot!=null&&a.pose.leashMesh){
