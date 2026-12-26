@@ -224,6 +224,8 @@ def page(only=None):
     """What the user looks at: all five side by side, then for every version old beside new, a strip of its moments, the other mothers, and three into the hat, on the cushion and afloat."""
     table = author.versions(); wanted = lambda name: not only or name in only; near = [dict(name=v['name'], az=v['az'], el=v['el'], center=[0, 5.4, -6.5], radius=9.6) for v in views('ground')]
     size, ticks = [400, 350], list(range(66, 312)); new = table['order']
+    if wanted('all'):
+        film('0 五种并排（上正面，下斜上方）', [('现在的', 'present', 'reimu', ['marisa'], 'ground'), *[(f'{k} {NAMES[n]}', n, 'reimu', ['marisa'], 'ground') for k, n in enumerate(new, 1)]], ticks, near, size, 20, shown=(320, 280))
     for number, name in enumerate(new, 1):
         if not wanted(name): continue
         row = table['versions'][name]
@@ -234,11 +236,9 @@ def page(only=None):
             for r, v in enumerate(close): strip.paste(pictures[t, v['name']], (c*330, r*290))
         strip.save(OUT/'page'/f'{number}b {row["name"]} 近看：使劲、探头、缩回、再使劲、出来、收口、喘气、看孩子.png')
         film(f'{number}c {row["name"]} 别的妈妈', [('魔理沙', name, 'marisa', ['reimu'], 'ground'), ('蕾米莉亚', name, 'remilia', ['flandre'], 'ground'), ('帕秋莉', name, 'patchouli', ['reimu'], 'ground'), ('胖灵梦', name, 'reimu_deibu', ['reimu'], 'ground')],
-             list(range(116, 260, 2)), [near[1]], [330, 290], 10)
+             list(range(116, 240, 2)), [near[1]], [300, 260], 10)
         film(f'{number}d {row["name"]} 三只生进帽子、两只生在软垫上、两只生在帽船里', [('帽子', name, 'reimu', ['marisa', 'reimu', 'marisa'], 'hat'), ('软垫', name, 'reimu', ['reimu', 'marisa'], 'nest'), ('帽船', name, 'marisa', ['marisa', 'reimu'], 'boat')],
-             list(range(116, 520, 2)), None, [430, 360], 10)
-    if wanted('all'):
-        film('0 五种并排（上正面，下斜上方）', [('现在的', 'present', 'reimu', ['marisa'], 'ground'), *[(f'{k} {NAMES[n]}', n, 'reimu', ['marisa'], 'ground') for k, n in enumerate(new, 1)]], ticks, near, size, 20, shown=(320, 280))
+             list(range(124, 502, 3)), None, [340, 290], 20/3)
     return 0
 
 
