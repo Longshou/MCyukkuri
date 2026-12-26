@@ -3,7 +3,6 @@ package io.github.longshou.mcyukkuri.pose;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import io.github.longshou.mcyukkuri.motor.geom.BodyShape;
 import io.github.longshou.mcyukkuri.motor.geom.GeometryJson;
 import io.github.longshou.mcyukkuri.pose.TrunkBow.Held;
 import io.github.longshou.mcyukkuri.pose.TrunkBow.Toward;
@@ -14,7 +13,7 @@ import org.junit.jupiter.api.Test;
 /** The bow over a belly: the lifted mouth comes down as low as it does without one, and the belly stays on its foot. */
 class BellyBowTest {
     private static final float[] AMOUNTS = {.1f, .25f, .5f, .75f, 1};
-    private static final String[] MODELS = {"reimu", "marisa", "remilia", "reimu_bean"};
+    private static final String[] MODELS = {"reimu", "marisa", "remilia", "patchouli", "reimu_deibu"};
 
     private static Vector3f mouth(String id) {
         var at = id.contains("_") ? GeometryJson.read("yukkuri_presentation/subspecies.json").field(id + ".mouth").getAsJsonArray()
@@ -25,14 +24,12 @@ class BellyBowTest {
     @Test void theMouthComesDownAsLowAsWithoutABelly() {
         for (var id : MODELS) for (float amount : AMOUNTS) {
             var belly = Belly.of(id);
-            var shape = BodyShape.of(id);
             var rest = mouth(id);
-            var bow = TrunkBow.of(shape, belly, amount, rest);
+            var bow = TrunkBow.of(belly, amount, rest);
             var lifted = new Vector3f(rest);
             belly.swell(lifted, amount, 0, Belly.Layer.FACE);
-            var plain = TrunkBow.of(shape, rest.y);
-            float want = plain == null ? rest.y : plain.place(1, Toward.GROUND, rest).y, way = bow.reach(lifted, 0, Toward.GROUND);
-            assertEquals(want, bow.place(way, Toward.GROUND, lifted).y, .05f, id + " " + amount);
+            float way = bow.reach(lifted, 0, Toward.GROUND);
+            assertEquals(rest.y, bow.place(way, Toward.GROUND, lifted).y, .05f, id + " " + amount);
             var world = Rig.matrices(1);
             bow.apply(new Rig.Bone[]{new Rig.Bone("root", -1, 0, 0, 0)}, world, 0, Held.at(Toward.GROUND, way));
             assertTrue(world[0].m11() > Math.cos(Math.toRadians(39)), "the face stays in sight " + id + " " + amount);
@@ -44,7 +41,7 @@ class BellyBowTest {
         for (var id : MODELS) for (float amount : AMOUNTS) for (float way = .2f; way <= 1.01f; way += .2f) {
             var belly = Belly.of(id);
             var rest = mouth(id);
-            var bow = TrunkBow.of(BodyShape.of(id), belly, amount, rest);
+            var bow = TrunkBow.of(belly, amount, rest);
             var world = Rig.matrices(1);
             var held = Held.at(Toward.GROUND, way);
             bow.apply(bones, world, 0, held);

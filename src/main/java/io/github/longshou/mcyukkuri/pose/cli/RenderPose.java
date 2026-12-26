@@ -379,8 +379,7 @@ final class RenderPose implements Overlays.Contact {
         if(request.has("bow")){
             // The bow of a tall body, or over a belly: to the height "y" or by a round body's "nod" (degrees); there at once, or as the game eases it to the tick "now".
             var bow=request.getAsJsonObject("bow");var mouth=new Vector3f(Rig.floats(bow.getAsJsonArray("anchor")));
-            var body=BodyShape.of(data.get("id").getAsString());
-            var trunk=trunkLight=bowing=belly>0?TrunkBow.of(body,shape,belly,mouth):TrunkBow.of(body,mouth.y);
+            var trunk=trunkLight=bowing=belly>0?TrunkBow.of(shape,belly,mouth):TrunkBow.of(BodyShape.of(data.get("id").getAsString()),mouth.y);
             if(belly>0)shape.swell(mouth,belly,0,Belly.Layer.FACE);
             if(trunk!=null){
                 var toward=TrunkBow.Toward.valueOf(bow.get("toward").getAsString());
