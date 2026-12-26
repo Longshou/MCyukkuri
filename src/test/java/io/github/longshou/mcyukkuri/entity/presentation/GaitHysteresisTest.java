@@ -56,4 +56,17 @@ class GaitHysteresisTest {
         }
         assertTrue(changes >= 1 && changes * GaitHysteresis.HOLD_TICKS <= 50);
     }
+
+    @Test void ambientStandsYieldToBriefPauseAndExpressiveStandsWaitToWalk() {
+        assertTrue(GaitHysteresis.yieldsToPause("droop"));
+        assertTrue(GaitHysteresis.yieldsToPause("look_around"));
+        assertTrue(GaitHysteresis.yieldsToPause("beg"));
+        assertFalse(GaitHysteresis.yieldsToPause("sleep"));
+        assertFalse(GaitHysteresis.yieldsToPause("greet"));
+        assertFalse(GaitHysteresis.yieldsToPause("snuggle_right"));
+        assertTrue(GaitHysteresis.waitsToWalk("greet"));
+        assertTrue(GaitHysteresis.waitsToWalk("droop"));
+        assertFalse(GaitHysteresis.waitsToWalk("idle"));
+        assertFalse(GaitHysteresis.waitsToWalk("swagger_idle"));
+    }
 }

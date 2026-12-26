@@ -4,6 +4,7 @@ package io.github.longshou.mcyukkuri.motor.geom;
 public final class Gait {
     public static final double HUMAN_WALK = 4.317 / 20;
     private static final double FAST_REQUEST = 1.15;
+    private static final double FAST_EXIT = .95;
     public static final double GROUND_ATTRIBUTE = .18, FLIGHT_ATTRIBUTE = .30;
     /** Ordinary dry ground: vanilla uses the control value for both acceleration and forward input. */
     static final double GROUND_TRAVEL = .98 / (1 - .60 * Ballistic.AIR_DRAG);
@@ -14,6 +15,11 @@ public final class Gait {
     /** Fast ground requests (between ordinary 1.0 and retreat 1.2) use the hop-run clip. */
     public static boolean isRunning(boolean crawling, boolean canJump, double requestedModifier, boolean explicitRun) {
         return !crawling && canJump && (fast(requestedModifier) || explicitRun);
+    }
+
+    /** Hysteresis overload for presentation: enters run at FAST_REQUEST (1.15) and keeps running until below FAST_EXIT (.95). */
+    public static boolean isRunning(boolean crawling, boolean canJump, double requestedModifier, boolean explicitRun, boolean wasRunning) {
+        return !crawling && canJump && (explicitRun || (wasRunning ? requestedModifier >= FAST_EXIT : fast(requestedModifier)));
     }
 
     public static boolean fast(double request) { return request >= FAST_REQUEST; }
