@@ -13,27 +13,27 @@
   "inputs": {
     "buckets": {
       "standards/yukkuri-library/subspecies/rare-forms/": "d4f4901b1536a9035c853d952380b753b75f3b2c5112d4f2a3ed815c3443c3e3",
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_longtail/": "843bf96788b2afb5fa76fe1cfe570f796858fb20f7bf924fc33dc54dbec764b3",
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_roundtail/": "b13e5b3d275cc022984ac98593b9dca8884fb8827a215f4125c8e46c47b3d134",
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/marisa_kotatsu/": "b9b1b0f2e94ddc16f6e580ad6a2a8c1de6ad3220a345b4ec71e21a59ecdeef49",
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/myon/": "a08d742c10a127b84352cd9797f572f8b32d793e55964f4976229f0c6ca4f0e1",
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/myon_redeye/": "59d42580abdb56cb3985261a725515b22e8797b970bb928f4d88c5ca35c3828a"
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_longtail/": "a6655818c11000e2637389a9788c84c20db704ce938241fb4500fc53cc602428",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_roundtail/": "3ed66d1446e7ca0c61b37cad9ea9735144e9f60b7f11d30d877b2bc27d3b8fc6",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/marisa_kotatsu/": "df518007aaabb5068a3ef546ad9a1af7d8a4f99584b41d36c893560735ad79b7",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/myon/": "e3942a6e385a3ef8ca806130f0ee765fe9faba8e3e58f064e27b1d5517e5ff96",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/myon_redeye/": "c112594dee54b5e9c193676b17b6c024c8949d62889b49d0b0609f60e6f3ca51"
     }
   },
   "outputs": {
     "buckets": {
       "art/source/rare-forms-runtime/": "c888626110405c3eec7c2459c7fa2a142770d46926b097c9ecfe57c5b43a3122",
       "art/source/rare-forms-runtime/chen_longtail/": "b0cc6896c5c11a8a3d735377338bcfa32a6b562380b806808d4b3747f5a97bca",
-      "art/source/rare-forms-runtime/chen_longtail/textures/": "68e1e46b7c5a2f1444294c23a94e782f8fb7ca9b091459daeb44d5b73714c0ee",
+      "art/source/rare-forms-runtime/chen_longtail/textures/": "5165f69d3de7d75ee68252b09f10d21e21a06ffaa1b488394ad5c1cc05ee5932",
       "art/source/rare-forms-runtime/chen_roundtail/": "30ce9890f83f01892dfb82990cc50f18897e49793d21626501f3941823b8697d",
-      "art/source/rare-forms-runtime/chen_roundtail/textures/": "f327148696cf0c553868e5f69ec9093056121d9b44a67a879b40418a397abe24",
+      "art/source/rare-forms-runtime/chen_roundtail/textures/": "e6a006197463c2b465f2a1597c4cd5747368e58a455ff770d574a2e5105c4163",
       "art/source/rare-forms-runtime/marisa_kotatsu/": "779c282fabdf43a3dc773f7c809cad6229ad90c95ac4fc69a60f83a14fcd4dbf",
-      "art/source/rare-forms-runtime/marisa_kotatsu/textures/": "cf99a10ee0556dbcd5b034395ff7092bae0a41097b40eac306ef08500e479660",
+      "art/source/rare-forms-runtime/marisa_kotatsu/textures/": "eef5d6636f59d980ce3dee875e76e230831cf2960e1d422e4a8b4e3c35b73f43",
       "art/source/rare-forms-runtime/myon/": "6b6f8ba5807d8b690834a83c42d771804685a2fd4051d56e9538b093280abf6f",
-      "art/source/rare-forms-runtime/myon/textures/": "a03f7782f52536c270de2b8e34b98909bd9acb6a8569fac15667d0564471ad1c",
+      "art/source/rare-forms-runtime/myon/textures/": "be4102fa09a0934b2cf05a84e6f179b068bf1b1d720cffbdf5e257d8500d3fb3",
       "art/source/rare-forms-runtime/myon_redeye/": "e6ba5a4f7848070d65ffda02ebca56d1d49387985eec142650f7859bf91beba7",
-      "art/source/rare-forms-runtime/myon_redeye/textures/": "a007933ee83d41467eb81d8f662687578ab2373a8197ea81bfe7b4acceaa7fda",
-      "src/main/resources/assets/mcyukkuri/textures/": "e645ed1e5c749b33324eaa849c4e449d01dccbf8593a33d0aad107dd295dac47",
+      "art/source/rare-forms-runtime/myon_redeye/textures/": "e4d4bafef55ca28ed485bf6145e310c12d8000e76fa47ad2e504ad0be9c76cde",
+      "src/main/resources/assets/mcyukkuri/textures/": "20772c8df9b2afa917631e707e4e80dd1f72413bd55a5fe55f0aba72a7c267bb",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "5e694e2526c164d00054de0ea55df39e5274e61ede2e96f4d8886a178b7b1518",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "be7fec28385d9d1ff5064b84b07d26dfa5b02c1233ad13db0297460fdab4b66e",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/": "0420498b64bc304b26f88545becb685cde22b1aa4639e0e93f5a422b9e6d672d",
@@ -71,7 +71,7 @@
     "buckets": {
       "art/source/placement-fit/swatches/": "33bd8525f35340ac966a9718fafe0c5c5f13cfefd548469231dac8602372cf90",
       "src/main/resources/assets/mcyukkuri/textures/": "720cf7806c4bf63732fed9fc5df24b9abe4a473ea586af31856e26a0496122fa",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "00b6f701475252412e8f60bae9ae5abaed12bca010415518c84ed6d68f9c5b1d",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "55761cc0711b280f956b102a3e2091a75ec7a6981f42a9aeb91466d83e197663",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/": "c83cd953a10608ddfddc8cd75b89e581a43c12190ee2189a130d31195452a35d",
       "src/main/resources/assets/mcyukkuri/yukkuri_wounds/": "2ced2b92b137d0c8d097bfdeb50ed5d58ed763dda0f9551662e1e463d92205b3",
       "standards/yukkuri-library/subspecies/deficient/": "d79f262e6d90e9465deb405d1aefe515dd1fff1c13dd1fcde9033d681c982cec",
@@ -90,26 +90,26 @@
       "standards/yukkuri-library/subspecies/predator/assembled/predator_remilia/": "8cbf5f0c895a10d1f7956ad7ea352160b8804a437e1cafdea115464dabd38405",
       "standards/yukkuri-library/subspecies/predator/assembled/remilia/": "318d56695f96db903e5fc3ed5356f1dfa06175e19c3c4e8ff0dbee680bc26335",
       "standards/yukkuri-library/subspecies/rare-forms/": "d4f4901b1536a9035c853d952380b753b75f3b2c5112d4f2a3ed815c3443c3e3",
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_longtail/": "843bf96788b2afb5fa76fe1cfe570f796858fb20f7bf924fc33dc54dbec764b3",
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_roundtail/": "b13e5b3d275cc022984ac98593b9dca8884fb8827a215f4125c8e46c47b3d134",
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/marisa_kotatsu/": "b9b1b0f2e94ddc16f6e580ad6a2a8c1de6ad3220a345b4ec71e21a59ecdeef49",
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/myon/": "a08d742c10a127b84352cd9797f572f8b32d793e55964f4976229f0c6ca4f0e1",
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/myon_redeye/": "59d42580abdb56cb3985261a725515b22e8797b970bb928f4d88c5ca35c3828a",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_longtail/": "a6655818c11000e2637389a9788c84c20db704ce938241fb4500fc53cc602428",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_roundtail/": "3ed66d1446e7ca0c61b37cad9ea9735144e9f60b7f11d30d877b2bc27d3b8fc6",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/marisa_kotatsu/": "df518007aaabb5068a3ef546ad9a1af7d8a4f99584b41d36c893560735ad79b7",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/myon/": "e3942a6e385a3ef8ca806130f0ee765fe9faba8e3e58f064e27b1d5517e5ff96",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/myon_redeye/": "c112594dee54b5e9c193676b17b6c024c8949d62889b49d0b0609f60e6f3ca51",
       "standards/yukkuri-library/subspecies/reimu-dos/": "600a614fa71c6ca330782297b696eb286dea70ffd8ece584d1e870b4e2124470",
       "standards/yukkuri-library/subspecies/reimu-dos/assembled/marisa_dos/": "74da64078f3413450cc6a6ddd3786fceb8e259ce96508b409038b64900351000",
       "standards/yukkuri-library/subspecies/reimu-dos/assembled/reimu_deibu/": "44bca580b2e7bb7156e41ba5d564364b83245d8e503bd5f9acde0f29ff93b1d8",
       "standards/yukkuri-library/subspecies/reimu-dos/assembled/reimu_wasa/": "da5f9f092fde0f8f2942513cd6da3f6546ea6f9dafa337d8be64615b49b09b45",
-      "standards/yukkuri-library/tools/": "afaf5ea7005cf9823a6727e852cef0ef1b172cc2de614d379c98347e3e2f6512"
+      "standards/yukkuri-library/tools/": "04e9d247da98454a7f63fb881d69978900ae1de814c42dc021f938459bb1a3d3"
     }
   },
   "listed": {
-    "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_longtail/textures": "0fd9f8c40e8f",
-    "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_roundtail/textures": "0fd9f8c40e8f",
-    "standards/yukkuri-library/subspecies/rare-forms/assembled/marisa_kotatsu/textures": "0fd9f8c40e8f",
-    "standards/yukkuri-library/subspecies/rare-forms/assembled/myon/textures": "384b69ea21ca",
-    "standards/yukkuri-library/subspecies/rare-forms/assembled/myon_redeye/textures": "384b69ea21ca"
+    "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_longtail/textures": "46e7a7303ba9",
+    "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_roundtail/textures": "46e7a7303ba9",
+    "standards/yukkuri-library/subspecies/rare-forms/assembled/marisa_kotatsu/textures": "46e7a7303ba9",
+    "standards/yukkuri-library/subspecies/rare-forms/assembled/myon/textures": "01a4b7943f0c",
+    "standards/yukkuri-library/subspecies/rare-forms/assembled/myon_redeye/textures": "01a4b7943f0c"
   },
   "producers": {
-    "source:standards/yukkuri-library/subspecies/rare-forms/build.py": "3dd60a03282fa547"
+    "source:standards/yukkuri-library/subspecies/rare-forms/build.py": "4cd6b52725572358"
   }
 }
