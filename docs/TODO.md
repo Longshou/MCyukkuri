@@ -91,8 +91,6 @@
 
 - 发束垂坠（SC-01 `species_fatigue`）：已接入待试玩。用户要求：发根发力、有垂坠弧形、末梢自然弯曲、手感重且轻柔，不像刚体、果冻或触手；帕秋莉动作幅度更小；「最满意的是魔理沙的辫子建模」。
 
-- 普通种发束与头饰精修（卡片 `models-now`，场景 `species_fatigue`、`worn_hat_boat`）：已接入待试玩。完成标准：用户看过全部模型的总览，指出的地方改完；「所有的改动只为了提高美术表现，如果改动不会让视觉效果变好，不如不改动」；「这种小穿模可以接受」。
-
 - 嘴型连贯（E13，`supine-knockdown`）：部分接入。12-16 第六轮裁决（`face-mouths-r6`）：睁眼抿嘴、焦急含食、害羞偷看通过（`wp-art-e13-r7` 已铺开 24 形态）；受惊瞬间「以后除了这两之外再加个捕食种的吧 主要是看虎牙拆分」，灵梦、魔理沙与蕾米莉亚对比 `face-afraid-r7` 12-16 通过，`wp-art-afraid-rollout` 已铺开 24 形态（蕾米莉亚、芙兰带虎牙；闭嘴 B 帧不变）。噗咕恢复整体膨胀（`cheek-off`）12-16 通过；鼓腮由用户另行探索，「方块鼓腮不需要了」，等用户给出成果后再列后续。12-14 第三轮逐脸裁决：睁眼噗咕、羞愧、咀嚼闭嘴、难吃闭嘴、嫌难吃摇头、生气、低头困惑、含泪噗咕、挤眼哭丧泪帧和伤心通过。抿嘴差异太小，鼓腮憋气与睁眼噗咕、含食与咀嚼闭嘴重复，固定台可用已有脸。害怕张嘴只宜一瞬，嘴里缺细节和虎牙；焦急含食的眼睛不协调，冻死太夸张，偷看眼睛偏小，挤眼哭丧可搭配张嘴。
   仍等用户：鼓腮由用户另行探索（「方块鼓腮不需要了」）；受击挤眼（含泪）的眼和嘴分别优化，「后续等我命令 先用着改后的」。
 
@@ -122,7 +120,7 @@
   - `stray_paper_young`：部分接入。点火后孩子偶尔挤不到妈妈身边的火前，平时少见，按用户「修了两轮还不稳、平时难碰到的先列给我判」不单独修。
   - `punishment`（`a3_freeze`）：部分接入。确认无逃路后才僵住，待冒烟确认。
   - `kin_stand_afloat`：已接入待试玩。伴侣不在感知内时不再拖住出航，待冒烟确认。
-  - `hat_sever_tearful`、`pocket_park_rest`、`alice_hunt`、`settle_desert`、`rescue_child`：已接入待试玩。
+  - `hat_sever_tearful`、`pocket_park_rest`、`sacrifice_hide`、`alice_hunt`、`settle_desert`、`rescue_child`：已接入待试玩。
   - `boat_toilet`、`yard_owner_return`、`rump_dance`：部分接入。
   - `nutrition_age`、`wall_tuck`、`oni_shop`、`home_greedy`、`care_attitude`：部分接入。`wall_tuck`、`home_greedy` 仍偶发失败。
   - `life_woodland`：未做。冒烟连续失败。
