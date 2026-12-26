@@ -574,11 +574,13 @@ final class YukkuriSync {
     }
     void animationId(String value) { owner.getEntityData().set(ANIMATION, clipFor(value)); }
     void animationStart(long value) { owner.getEntityData().set(ANIMATION_START, value); }
-    /** The one door of every shown face: a predator body never shows a puffed-cheek face (user 12-13), whoever asked (arbiter, preview, scene). */
+    /** The one door of every shown face: a predator body never shows a puffed-cheek face (user 12-13), and a chubby reimu sulks with a
+     *  face of its own (user 12-26), whoever asked (arbiter, preview, scene). */
     void expression(String value) { owner.getEntityData().set(EXPRESSION, visible(value)); }
     /** The face the body really shows for a requested one (the face history records this one, not the request). */
     String visible(String value) {
-        return owner.getVariant().isPredator() && YukkuriAction.puffFace(value) ? StateOverrides.activity("hunt.stare") : value;
+        if (owner.getVariant().isPredator() && YukkuriAction.puffFace(value)) return StateOverrides.activity("hunt.stare");
+        return (subspeciesFlags() & SubspeciesLife.DEIBU_FLAG) != 0 && value.equals("down_angry") ? StateOverrides.activity("deibu.sulk") : value;
     }
     void predatorFlight(boolean value) { owner.getEntityData().set(PREDATOR_FLIGHT, value); }
     void dialogue(String value) { owner.getEntityData().set(DIALOGUE, value); }

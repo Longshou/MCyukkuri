@@ -635,7 +635,7 @@ public final class Contest {
                 relations.relate(loser.getUUID(), winner.getUUID(), -2);
                 relations.relate(winner.getUUID(), loser.getUUID(), -1);
                 foodQuarrel();
-                claim(winner.gladFace("smug"));
+                claim(winFace());
             }
             case SUMO_DECIDE -> {
                 relations.relate(loser.getUUID(), winner.getUUID(), -1);
@@ -651,7 +651,7 @@ public final class Contest {
                 YukkuriSocial.quarrelled(winner, loser);
                 // The loser gave way at the break and the winner held its stare through it (which also clears the swing from the
                 // threat to the smug look); the claim follows the loser's own line.
-                claim(winner.gladFace("smug"), winner.nextSpeech(2));
+                claim(winFace(), winner.nextSpeech(2));
             }
             default -> {
                 relations.relate(loser.getUUID(), winner.getUUID(), -8);
@@ -670,7 +670,7 @@ public final class Contest {
                 if (loserFace == null) loserFace = ContestOdds.contestLoserFace(lp.boldness(), lp.selfControl(), lp.friendliness());
                 deferredBeat(loser, YukkuriAction.FLEE, "contest_lost", loserFace, "contest_lost", FaceRules.Tier.LONG,
                         FaceRules.Mood.lineStyle(loserFace));
-                claim(winner.gladFace("smug"));
+                claim(winFace());
             }
         }
         prize.settle(winner, true, loser.getUUID());
@@ -686,10 +686,15 @@ public final class Contest {
         if ("food".equals(prize.kind())) YukkuriSocial.quarrelled(winner, loser);
     }
 
-    /** The winner's claim over its smug face, for a prize taken at once rather than through the sumo's own win line. The state is
+    /** The winner's claim over its own face, for a prize taken at once rather than through the sumo's own win line. The state is
      *  LONG like the loser's verdict beat, so a fight's warning still speaking at the verdict does not swallow the claim line. */
     private void claim(String face) {
         claim(face, 0);
+    }
+
+    private String winFace() {
+        var p = winner.life().personality();
+        return winner.gladFace(ContestOdds.contestWinnerFace(p.boldness(), p.friendliness()));
     }
 
     private void claim(String face, long notBefore) {
@@ -703,7 +708,7 @@ public final class Contest {
         String endFace = ContestOdds.contestLoserFace(lp.boldness(), lp.selfControl(), lp.friendliness());
         String winStyle = winner.life().personality().boldness() >= 50 ? "proud" : "plain";
         // The winner claims first and is off to its prize; the loser's longer hold leaves room for its complaint after that.
-        deferredBeat(winner, YukkuriAction.SUMO_WIN, "sumo_win", winner.gladFace("smug"), prize.winLine(), FaceRules.Tier.MEDIUM, winStyle);
+        deferredBeat(winner, YukkuriAction.SUMO_WIN, "sumo_win", winFace(), prize.winLine(), FaceRules.Tier.MEDIUM, winStyle);
         deferredBeat(loser, null, "sumo_push_out", endFace, "contest_yield_complain", FaceRules.Tier.LONG,
                 FaceRules.Mood.lineStyle(endFace));
         GameplayLog.event(winner, "social", "sumo completed prize={} winner={} loser={} winnerHealth={} loserHealth={} loserFace={}",

@@ -951,9 +951,9 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
         return switch (r) {
             case NUZZLE_PLEA -> new String[]{"teary", "cry", "open_cry"}[i];
             case KOWTOW -> new String[]{"teary_frown", "cry", "horrified"}[i];
-            case CHARGE -> new String[]{"angry", "angry_stare", "angry_stare"}[i];
+            case CHARGE -> new String[]{"angry", "guard_roar", "guard_roar"}[i];
             case CRY_PLEA -> new String[]{"horrified", "cry", "open_cry"}[i];
-            case SHIELD -> new String[]{"puff_teary", "puff_open", "puff_open"}[i];
+            case SHIELD -> new String[]{"guard_tremble", "puff_open", "puff_open"}[i];
             case PUFF -> "puff_open";
         };
     }
@@ -963,7 +963,9 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
             case NUZZLE_PLEA -> stage < 3 ? YukkuriAction.NUZZLE : YukkuriAction.BEG;
             case KOWTOW -> stage < 3 ? YukkuriAction.BOW : YukkuriAction.COWER;
             case CHARGE -> YukkuriAction.BRACE;
-            case SHIELD, PUFF -> YukkuriAction.PUFF;
+            // It first only stands between them in tears; with the hand still there it puffs up.
+            case SHIELD -> stage < 2 ? YukkuriAction.STAND_GROUND : YukkuriAction.PUFF;
+            case PUFF -> YukkuriAction.PUFF;
             case CRY_PLEA -> stage < 3 ? YukkuriAction.BEG : YukkuriAction.COWER;
         };
     }

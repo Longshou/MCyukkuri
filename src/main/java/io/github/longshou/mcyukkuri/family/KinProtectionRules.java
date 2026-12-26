@@ -15,7 +15,7 @@ final class KinProtectionRules {
     static boolean guarding(Response response) { return response == Response.SHIELD || response == Response.PRESS; }
 
     static String faceFor(Response response, boolean puffed) {
-        return guarding(response) ? (puffed ? "puff_open" : "puff_teary")
+        return guarding(response) ? (puffed ? "puff_open" : "guard_tremble")
                 : response == Response.FREEZE ? "horrified" : "pursed";
     }
 

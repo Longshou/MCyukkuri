@@ -1,0 +1,32 @@
+{
+  "id": "starved_fixed",
+  "label": "眼睛发直",
+  "about": "眼睛里一点亮光也没有，叫它也听不见，口水拉成一条线。",
+  "recipe": {
+    "source": "drafts/face-parts/author.py",
+    "eye": "eye.fixed_stare",
+    "brow": "brow.worry_tall_calm",
+    "blush": "blush.none",
+    "tear": "tear.none",
+    "mouth": "mouth.slack_wet",
+    "effect": "effect.thread"
+  },
+  "parts": {
+    "face_eye_left": "drafts/face-parts/parts/14c1d6f6a2acfd32d973.png",
+    "face_eye_right": "drafts/face-parts/parts/14c1d6f6a2acfd32d973.png",
+    "face_brow_left": "expressions/parts/4d217992a9bb0ac5a8d0.png",
+    "face_brow_right": "expressions/parts/92ada608be133733215c.png",
+    "face_blush_left": "expressions/parts/0fa6d9dedc86a49f382f.png",
+    "face_blush_right": "expressions/parts/0fa6d9dedc86a49f382f.png",
+    "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_mouth": "drafts/face-parts/parts/eaff108e2993d956239d.png",
+    "face_effect_mouth": "drafts/face-parts/parts/e5e0cb268a1eb2beced8.png"
+  },
+  "predator_parts": {
+    "face_mouth": "drafts/face-parts/parts/03da9168e495321d9fd7.png"
+  },
+  "open_mouth": true,
+  "status": "draft",
+  "origin": "project design"
+}

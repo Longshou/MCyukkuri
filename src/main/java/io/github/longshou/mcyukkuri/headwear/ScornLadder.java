@@ -68,16 +68,18 @@ public final class ScornLadder {
         double t = tedium(r, z);
         double chance = Math.clamp(z * (1.0 - t) + 0.15, 0.0, 1.0);
         String pairPrev = lastPairEvent == null ? "" : lastPairEvent;
+        // Not a word: one that cares little for others looks down on it coldly, a friendly one only presses its lips.
+        String snub = profile.friendliness() < 50 ? "cold_look" : "pursed";
 
         if (r >= 4) {
-            String face = profile.harsh() ? "down_angry" : z >= 0.45 ? "pursed" : "dull";
+            String face = profile.harsh() ? "down_angry" : z >= 0.45 ? "pursed" : "speechless";
             return new Taunt(r, "scorn_bored", "", face, null, true, true, 2, z, t, chance);
         }
         if (r == 1 && !lastAtTarget.contains("hatless_scorn")) {
             return new Taunt(1, "scorn_first", "hatless_scorn", profile.harsh() ? "angry_stare" : "sneer", null, false, false, 1, z, t, chance);
         }
         if (r >= 2 && roll >= chance) {
-            return new Taunt(r, "scorn_snub", "", "pursed", null, true, false, 1, z, t, chance);
+            return new Taunt(r, "scorn_snub", "", snub, null, true, false, 1, z, t, chance);
         }
 
         double jeerScore = (profile.harsh() ? 0.5 : 0.0)
@@ -107,7 +109,7 @@ public final class ScornLadder {
             if (r >= 2 && c.event().equals(pairPrev)) continue;
             return new Taunt(r, c.beat(), c.event(), c.face(), c.clip(), false, false, 1, z, t, chance);
         }
-        return new Taunt(r, "scorn_snub", "", "pursed", null, true, false, 1, z, t, chance);
+        return new Taunt(r, "scorn_snub", "", snub, null, true, false, 1, z, t, chance);
     }
 
     /** Choose the target's reaction from its own stats, fear of the taunter, and how often it has been scorned. */
@@ -116,9 +118,11 @@ public final class ScornLadder {
         if (p.fearOfTaunter() >= 45 && (repeatedFromSameTaunter || r >= 2)) {
             return new TargetOutcome(TargetKind.LEAVE, "scorned_leave", "teary", null, "", true);
         }
+        // Jeered at, a bold one burns with anger and shame at once; the others only well up.
+        String shocked = p.boldness() >= 50 ? "humiliated" : "teary";
         if (r <= 1 && !repeatedFromSameTaunter) {
             String event = roll < (1.0 / 3.0) ? (p.sameGroup() ? "settlement_hurt" : "scorn_hurt") : "";
-            return new TargetOutcome(TargetKind.SHOCK, "scorned_shock", "teary", null, event, false);
+            return new TargetOutcome(TargetKind.SHOCK, "scorned_shock", shocked, null, event, false);
         }
         double answerDrive = 0.55 * ramp(p.boldness(), 40, 85) + 0.45 * ramp(p.selfEsteem(), 42, 70);
         double numbDrive = 0.55 * (1.0 - ramp(p.boldness(), 20, 65))
@@ -131,6 +135,6 @@ public final class ScornLadder {
             return new TargetOutcome(TargetKind.NUMB, "scorned_numb", "dull", YukkuriAction.DROOP, "", true);
         }
         String event = roll < (1.0 / 3.0) ? (p.sameGroup() ? "settlement_hurt" : "scorn_hurt") : "";
-        return new TargetOutcome(TargetKind.SHOCK, "scorned_shock", "teary", null, event, false);
+        return new TargetOutcome(TargetKind.SHOCK, "scorned_shock", shocked, null, event, false);
     }
 }

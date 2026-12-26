@@ -41,14 +41,10 @@
     "files": {}
   },
   "read_patterns": [
-    "src/main/resources/assets/mcyukkuri/textures/effects/leak_puddle.png",
-    "src/main/resources/assets/mcyukkuri/textures/props/body_wounds/leak_wet.png",
     "src/main/resources/assets/mcyukkuri/yukkuri/"
   ],
   "reads": {
     "files": {
-      "src/main/resources/assets/mcyukkuri/textures/effects/leak_puddle.png": "c1d48c333ff6df08f3c725f1c713a76c5ce9c3cc",
-      "src/main/resources/assets/mcyukkuri/textures/props/body_wounds/leak_wet.png": "571fb3bdf458a7f3f9fd421eb4fc33fc999108e9",
       "src/main/resources/assets/mcyukkuri/yukkuri/alice.json": "1453a49750a05cfffeb898ff9e415265a22fb305",
       "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "916759994a0847ed034dee81f38edc024d8938d9",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen.json": "e7a1144c997222dbb5202629215edb1d5495bb7a",

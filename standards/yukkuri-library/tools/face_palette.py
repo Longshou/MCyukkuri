@@ -18,7 +18,8 @@ Rendering contract:
     brown (`MOUTH_OPEN_INK` #48352e).
   - Tears: one opaque outlined teal palette (`TEAR_PALETTE`: #97bac7 / #bee0e4 / #fff8e9).
   - Blush: one 7x3 (17 px) mirrored oval footprint (L=[2,1,9,4], R=[1,1,8,4]), zero
-    geometry_offsets, 3 visible tiers + none (normal peach, happy pink, deep two-tone flush).
+    geometry_offsets, 3 visible tiers + none (normal peach, happy pink, deep two-tone flush). A face gone pale has
+    the pallor strokes in the same slot instead (`BLUSH_PALLOR`, footprint `PALLOR_*`; user 2026-12-26).
   - Drool: slim teal drool (`DROOL_PALETTE`: #71999d / #d8f5f1), no dark-brown outline.
 """
 from pathlib import Path
@@ -104,6 +105,7 @@ BLUSH_NORMAL = (244, 189, 164, 255)      # #f4bda4 — L1 normal peach
 BLUSH_HAPPY = (237, 173, 166, 255)       # #edada6 — L2 happy pink
 BLUSH_FLUSH_OUT = (228, 134, 126, 255)   # #e4867e — L3 deep shy/embarrassed outer
 BLUSH_FLUSH_CORE = (212, 108, 104, 255)  # #d46c68 — L3 deep shy/embarrassed 3 px core
+BLUSH_PALLOR = (118, 124, 168, 255)      # #767ca8 — grey-blue strokes in place of the blush, the blood gone from the face
 
 # Tears — single opaque outlined teal palette
 TEAR_OUTLINE = (151, 186, 199, 255)  # #97bac7
@@ -171,13 +173,16 @@ BROW_CLEAR_Y_MAX = 5  # inclusive row index on 17x6 brow tile
 BLUSH_LEFT_BBOX = (2, 1, 9, 4)
 BLUSH_RIGHT_BBOX = (1, 1, 8, 4)
 BLUSH_PIXEL_COUNT = 17
+PALLOR_LEFT_BBOX = (3, 1, 8, 5)
+PALLOR_RIGHT_BBOX = (2, 1, 7, 5)
+PALLOR_PIXEL_COUNT = 10
 MAX_OPEN_EYE_COLORS = 6
 # Emotion large-eye tier: one 11x11 round eye with a full 1 px INK outline (user: special large eyes keep this tier)
 LARGE_EYE_SIZE = (11, 11)
 LARGE_EYE_FACES = frozenset({'sparkle', 'pin_cry', 'pin_cry_b', 'tongue_cry', 'tongue_cry_b', 'dry_dead'})
 
 ALLOWED_BROW_COLORS = frozenset({BROW_CALM_SOURCE, BROW_STRONG_SOURCE})
-ALLOWED_BLUSH_COLORS = frozenset({BLUSH_NORMAL, BLUSH_HAPPY, BLUSH_FLUSH_OUT, BLUSH_FLUSH_CORE})
+ALLOWED_BLUSH_COLORS = frozenset({BLUSH_NORMAL, BLUSH_HAPPY, BLUSH_FLUSH_OUT, BLUSH_FLUSH_CORE, BLUSH_PALLOR})
 ALLOWED_MOUTH_COLORS = frozenset({
     MOUTH_SOFT_INK, MOUTH_OPEN_INK, MOUTH_CAVITY, MOUTH_TONGUE, MOUTH_TONGUE_HI,
     MOUTH_SOFT_FILL, MOUTH_TEETH, MOUTH_DRY_DARK, MOUTH_DRY_MID,

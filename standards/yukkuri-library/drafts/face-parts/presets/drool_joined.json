@@ -1,0 +1,33 @@
+{
+  "id": "drool_joined",
+  "label": "从舌头上漫下来",
+  "about": "从嘴里漫过嘴唇再挂下来，用眼泪那种蓝。",
+  "recipe": {
+    "source": "drafts/face-parts/author.py",
+    "eye": "eye.neutral",
+    "brow": "brow.soft_calm",
+    "blush": "blush.normal",
+    "tear": "tear.none",
+    "mouth": "mouth.oval_wet",
+    "effect": "effect.drop_oval"
+  },
+  "parts": {
+    "face_eye_left": "expressions/parts/d126c585f0291a16309c.png",
+    "face_eye_right": "expressions/parts/d126c585f0291a16309c.png",
+    "face_brow_left": "expressions/parts/9130e65ac17f97e8f4f2.png",
+    "face_brow_right": "expressions/parts/7b11ed6965bd64548cc5.png",
+    "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
+    "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
+    "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_mouth": "drafts/face-parts/parts/42bdcfa6d23e5a3d9797.png",
+    "face_effect_mouth": "drafts/face-parts/parts/1c13c2ffa2566102c280.png"
+  },
+  "predator_parts": {
+    "face_mouth": "drafts/face-parts/parts/f328aad799aaeaa91da1.png",
+    "face_effect_mouth": "drafts/face-parts/parts/1c13c2ffa2566102c280.png"
+  },
+  "open_mouth": true,
+  "status": "draft",
+  "origin": "project design"
+}

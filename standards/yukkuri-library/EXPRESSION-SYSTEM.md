@@ -1,0 +1,162 @@
+# 表情体系
+
+画新脸、改旧脸、给一段演出挑脸之前读这一页：先定心情在图上的位置，再按表选部件。部件画法与格子见 [face_palette.py](tools/face_palette.py)，登记与流程见[标准表情](STANDARD-EXPRESSIONS.md)，脸在动作里怎么停留、怎么换见[表情与动作适配](FACE-MOTION.md)，什么时候该有什么心情见[演出准则](../../docs/PERFORMANCE_RULES.md#表情)。
+
+带 `*` 的是还在等用户挑选的草稿（[drafts/face-parts](drafts/face-parts/author.py)），通过前不当现成的脸用。
+
+## 1. 用户定的规则（2026-12-26）
+
+- 眼型不轻易改变。生气主要靠嘴（和眉）表现，不画吊梢眼。
+- 不画锯齿嘴，它天生让人不想亲近。
+- 单眼眨、单眼眯只适合一闪而过，长时间保持的脸两只眼都睁开。
+- 被打懵、惊呆用白眼。
+- 油库里不轻易噗咕，不拿它表示一般的生气。
+- 口水的颜色要和捕食种的牙分得开，只从张开的嘴里流。
+- 眼睛以“亮闪闪”为准，凶的脸也要可爱。
+
+## 2. 眼睛：固定的一家
+
+量自现用部件（15×12 格）。标准眼 `eye.neutral` 有 21 张脸在用，是全家的样板。
+
+| 项目 | 标准 |
+| --- | --- |
+| 外形 | 竖着的圆，宽 9 高 10，占第 2～11 行；没有上眼皮线 |
+| 颜色 | 近黑的瞳填满整只眼，下沿一道暖棕 |
+| 亮点 | 左上角一大块白，12 像素，约占眼睛的五分之一；两只眼朝同一边，不镜像 |
+
+| 想表达 | 允许的变法 | 部件 |
+| --- | --- | --- |
+| 精神、感动、佩服 | 亮点放大，右下加一小点；像憧憬，不用在慌张、挨饿、讨好上 | `eye.bright` |
+| 往上看：仰望、求饶、忍泪 | 亮点移到顶上，下沿暖光加宽；不露下眼白；大亮点像憧憬，慌张和讨好不用 | `eye.look_up` |
+| 往旁边看：躲、找、斜眼盯 | 白边在一侧，亮点移到另一侧 | `eye.peek` |
+| 听动静 | 眼珠转到斜上方，两只朝同一边 | `eye.listen` |
+| 往下看：低落、害羞、看孩子 | 上面露一道眼白 | `eye.downcast` |
+| 垂眼望着一旁 | 略矮，外角留白 | `eye.side_glance_soft` |
+| 期待到极点 | 放大到 11×11，金色星星 | `eye.sparkle` |
+| 看不起、得意 | 平眼皮盖住上面三行，亮点保留 | `eye.smug_lidded` |
+| 懒得回嘴 | 平眼皮、眼珠朝前、没有亮点 | `eye.dead_fish` |
+| 灵胖赌气 | 平眼皮、眼珠转向下边一侧，只给灵胖 | `eye.sulk_aside` |
+| 挨了打偷看 | 一只挤着、一只睁开，最多一秒 | `eye.one_shut` |
+| 笑、睡、挤 | 闭成一条线 | `eye.happy`、`eye.sleep`、`eye.squeeze` |
+| 惊呆、打懵 | 全白，11×11 | `eye.blank` |
+| 有泪 | 眼睛不动，下面加薄泪光、泪洼或泪流 | `tear.sheen`、`tear.pool`、`tear.cry_stream` |
+
+不做：斜切的上眼皮、方或细长的瞳、缩小的瞳、去掉亮点（失神、濒死、尸体、“无话可说”除外）、瞳四周一圈白（像麻将牌）。
+
+## 3. 三条轴，各由哪个部件说
+
+眼型固定之后，眉定方向，嘴定种类与强弱，脸色和泪定程度，视线定“冲着谁”。
+
+| 部件 | 高兴 ↔ 难受 | 平静 ↔ 激动 | 冲上去 ↔ 退开 |
+| --- | --- | --- | --- |
+| 眉 | 舒展的短弧 ↔ 皱起 | 浅色 → 深色；常位 → 抬高 | 内端压低 ＝ 顶上去；内端抬起 ＝ 怕、求；一高一低 ＝ 拿不准 |
+| 嘴 | 嘴角向上 ↔ 向下 | 闭 → 小张 → 大张 | 抿平、方口 ＝ 顶住；波浪、瘪、垂 ＝ 撑不住 |
+| 视线 | — | 亮点变大 ＝ 更激动 | 直视 ＝ 顶；看旁边、看下 ＝ 躲；看上 ＝ 求 |
+| 脸色 | 粉红 ＝ 高兴 | 深红 ＝ 使劲、羞、怒 | 没有腮红、发青 ＝ 怕 |
+| 泪 | — | 薄泪光 → 泪洼 → 泪流 | 含泪又压眉 ＝ 怕也不退 |
+
+程度分三档。一档只动一个部件，二档动两个，三档连嘴带脸色一起动：
+
+| 心情 | 1 有一点 | 2 看得清 | 3 很强 |
+| --- | --- | --- | --- |
+| 生气 | 噘嘴 `pout_kiss`* `pout_aside`*、撇嘴 `annoyed`、扭头闭眼 `hmph` | 张口 `angry`、小张口喊 `indignant_start` | 大张口吼 `guard_roar`、长嘴角红脸 `angry_stare` |
+| 害怕 | 小嘴 `confused_small`、低头 `concerned` | 唇发颤 `anxious_wait`、脸发青 `dread_for` | `afraid`、`horrified`、`surprise` |
+| 伤心 | 垂眼 `disappointed` | 望着一旁 `forlorn`、含泪 `teary` | 张嘴哭 `open_cry`、闭眼哭 `cry` |
+| 高兴 | `quiet_content`、`closed_smile` | `open_smile`、`smug` | `happy`、`sparkle`、得意忘形 `gloating` |
+
+生气的六种嘴，眼睛都不变：噘（赌气）、抿（忍着、不让）、小张（喊一声）、大张（吼）、瘪（委屈）、垂着张（没底气）。
+
+三条要紧的教训（用户 2026-12-26）：嘴里不留看不懂的色块；一条斜线读成歪嘴，不读成疑惑；大亮点的眼睛读成憧憬、真心的笑，只给真的精神或佩服。
+
+## 4. 两种心情混在一起
+
+两种心情分给不同的部件，一个部件只说一种，不取中间值。
+
+| 混合 | 主要心情放在 | 另一种放在 | 脸 |
+| --- | --- | --- | --- |
+| 吃惊后火大 | 眉内端压低、张口 | 眉整体抬高 | `indignant_start` |
+| 护家人但害怕 | 眉压低、嘴抿紧 | 泪光 | `guard_tremble` |
+| 又气又羞 | 眉压低 | 红脸、眼看旁边、泪光、瘪嘴 | `humiliated` |
+| 嘴硬心虚 | 眉压低、张口 | 眼飘开、嘴角往下 | `bluster` |
+| 忍住不哭 | 泪光、瘪嘴 | 眼抬高 | `holding_tears` |
+| 赔笑 | 嘴角向上 | 眉内端抬起、红脸，嘴角是硬提的，加一滴汗或躲开的眼 | `fawn_stiff`* 等四种 |
+| 输得服气 | 亮眼、张口笑 | 眉内端抬起、红脸 | `good_loser` |
+| 恶心又想吃 | 眉拧紧、脸发青，或身子扭开、先闭眼 | 眼一直看着、口水 | `drawn_peek`* 等三种 |
+
+## 5. 容易看混的
+
+| 容易混 | 靠什么分开 |
+| --- | --- |
+| 怕出事／伤心／求饶 | 怕：脸没血色、看前面、嘴闭着发颤。伤心：往下看、有泪、嘴角垂。求饶：往上看、满泪、小张口 |
+| 看不起／困 | 看不起：亮点还在、眉平、嘴一条平线。困：眼闭或闭一只、嘴微张、有口水 |
+| 困惑／吃惊 | 困惑：不对称，眉一高一低、嘴偏一边，眼睛大小不变。吃惊：对称，白眼、张大嘴 |
+| 提防／心虚 | 提防：嘴抿紧、脸白、斜眼盯住不放。心虚：张着口没力气、眼飘开 |
+| 赌气／真生气 | 赌气：嘴往外噘、脸色平常。真生气：张口、红脸 |
+| 真笑／赔笑 | 真笑：眉舒展。赔笑：眉内端抬起、嘴线发颤、有汗珠 |
+
+## 6. 刘海挡住眉毛时
+
+灵梦的眉只露出内端一小点，小孩几乎全挡住。此时起作用的次序是：**嘴的大小和形状 ＞ 脸色（深红、没有、发青）＞ 泪 ＞ 视线 ＞ 身体动作**。
+
+- 只换了眉的两张脸，在灵梦身上就是同一张脸。
+- 四到六像素宽的小闭嘴（平线、短弧、双弯、小撇）离两三米就分不出来，不能靠它区分两种相反的心情；要么张口，要么加脸色、泪或视线。
+- 定稿前把新脸放在灵梦和 0.4 倍的小孩身上，按玩家两到四米看到的大小（脸宽约 100～200 像素，小孩减半），和同一格的现用脸并排看；不如现用的就丢掉。
+
+## 7. 符号
+
+头顶已有九种（汗滴、怒气、音符、惊叹、疑问、爱心、阴云、发抖、睡觉，`textures/emote/`），一步开头最多显示两秒，适合**事情发生的那一下**。画在脸上的跟着表情一起在，适合**一直带着的心情**。同一种心情只留一处来说，头顶和脸上不画两套（用户 2026-12-26）；具体怎么分工在“漫画符号”审阅页等用户定。
+
+| 脸上的符号 | 画法 | 说什么 | 现状 |
+| --- | --- | --- | --- |
+| 发青竖线 `blush.pallor` | 灰蓝短线，代替腮红 | 害怕、恶心 | 随“怕它出事”通过，已入库 |
+| 青筋 `vein`* | 太阳穴上四道红色弯折，13×12，压在头发外面 | 生气 | 待选；画在脸颊上不对（用户） |
+| 一滴汗 `sweat`* | 太阳穴一滴，7×11 | 尴尬、心虚、硬撑 | 待选 |
+| 甩出的汗 `spray`* | 头侧三滴，13×10 | 慌张的那一下 | 待选 |
+
+太阳穴不在任何脸部贴图槽位里，带 `*` 的三种若通过，要给头部加一小块贴片，预览里是直接叠在画面上的。在眼睛上方垂竖线表示沉重的画法试过，像划痕，不用。
+
+一张脸最多一种。先把符号盖住，脸自己读得出方向，再加符号加强，不拿符号代替画错的脸。
+
+## 8. 现用的脸在图上
+
+118 张标准脸（不算含泪的第二帧）里，表达心情的按格子排；身体状态、失神、尸体与专属脸不在图上。
+
+| | 冲上去 | 退开 | 垮下来 | 平平的 | 高兴 |
+| --- | --- | --- | --- | --- | --- |
+| 强 | `angry_stare` `guard_roar` `indignant_start` `puff_open` `puff` `impact` | `surprise` `horrified` | `cry` `open_cry` `blank_cry` `pin_cry` `tongue_cry` `pressed_cry` `squeezed_cry_tears` `impact_teary` `begging_mercy` `one_eye_peek` `puff_teary` `teary_tongue` | | `sparkle` `happy` `flushed_smile` `flushed_tongue` `gloating` |
+| 中 | `angry` `guard_tremble` `sneer` `cold_look` `envy` | `anxious_wait` `dread_for` `bluster` 与四张难吃脸 | `teary` `teary_frown` `side_teary` `squeezed_frown` `blank_frown` `pressed_teary` `humiliated` `holding_tears` `forlorn` `endure` `landing` `teary_pant` | `open_drool` | `open_smile` `good_loser` `proud_beam` `smug` `teary_smile` |
+| 弱 | `down_angry` `sulky_loser` `hmph` `annoyed` `speechless` `impatient` `grumpy_wake` | `confused_small` `concerned` `confused` `look_down` `blank_confused` `distaste` | `disappointed` `ashamed` `caught_mouthful` | `neutral` `thinking` `curious` `listening` `look_up_curious` `pursed` `mouth_full` `shy_peek` | `closed_smile` `satisfied` `quiet_content` `fond_look` `relieved` |
+
+**空的地方**：惊后的提防；赔笑、讨好；恶心又想吃；饿到发直；小惊喜（高兴只有星星眼一张够强）。伤心的强档最挤，十张里七张是张嘴大哭。
+
+**在灵梦身上几乎分不出的**（同一画面逐像素比，数字越小越像；全部配对的中位数是 30，6 以下离三米分不清）：
+
+| 脸 | 差值 | 说明 |
+| --- | --- | --- |
+| `flick_dull`／`hollow_smile` | 1 | 部件完全一样，留一张即可 |
+| `concerned`／`disappointed` | 3 | 眼睛相同，只差眉和小嘴；意思要靠动作分开 |
+| `neutral`／`thinking`／`mouth_full`／`confused_small`／`pursed`／`quiet_content` | 3～6 | 都是标准眼加小闭嘴；不安和满足看着一样 |
+| `happy`／`flushed_smile` | 4 | 只差腮红 |
+| `distaste_bleh`／`landing` | 5 | 都是挤眼小嘴 |
+| `look_down`／`curious` | 6 | 只差眉 |
+| `open_smile`／`proud_beam` | 7 | 只差眉 |
+
+**和第 1 节不合的**（只列出，未改）：
+
+| 脸 | 不合处 |
+| --- | --- |
+| `crooked_sneer` `snarl` `braced_glare` | 斜切上眼皮，吊梢眼；匪帮用 |
+| `envy` `impatient` `grumpy_wake` | 平眼皮加大块眼白或厚眼皮，亮点很小 |
+| `endure` `blank_frown` `mouth_full_worried` | 白眼用在忍耐、求助、担心上，不是被打懵 |
+| `sukkiri_smug` | 波折的 W 嘴 |
+| `drool` `open_drool` `sleep` `sleepy` `waking` | 口水近白，和虎牙同色，和嘴接不上；草稿 `drool_joined`* 从嘴里漫过嘴唇，用泪的颜色 |
+
+## 9. 依据
+
+各家说法一致的部分用在上面，只取道理，不取画：
+
+- 眉定方向、眼定强弱、嘴做确认，混合心情用不同部件说不同的话：[Animefacelab](https://animefacelab.com/tutorials/anime-facial-expressions/)、[PrismPlane](https://prismplane.jp/how_to_draw_facial_expressions/)、[How To Draw Comics Academy](https://www.howtodrawcomicsacademy.com/post/how-to-draw-facial-expressions)、[Multic](https://multic.com/guides/facial-expressions-guide/)。
+- 怕 ＝ 吃惊的眼加伤心的眉加发颤的嘴：[六种基本表情](https://learning.arif.no/en/courses/drawing-expressions/six-expressions)。生气的分档与嘴型：[Clip Studio 表情资料](https://www.clipstudio.net/oekaki/archives/152475)、[漫画怒り表情](https://manga.jpn.org/ikariwoarawasumkinahyougentekunikku.html)。困惑靠不对称：[漫画困惑表情](https://manga.jpn.org/konwakuwoarawasminohyougentekunikku.html)。困与伤心的区别：[小人表情](https://www.logray.jp/blog/chibi-expression-variants)。
+- 小尺寸：差一个像素意思就变，左上一点高光，圆大低 ＝ 可爱，窄斜 ＝ 有敌意：[像素眼睛与表情](https://pixeli.pebbly.space/knowledge/rules/33-eyes-and-expressions)；先按最小尺寸画再放大：[表情贴设计](https://emoteshowcase.com/blog/emote-expressions-guide/)。
+- 符号的含义、数量与“先画对脸”：[漫画符号一览](https://mangastudio.app/blogs/manga-symbols-explained)；头顶符号要和脸一致才读得快：[Cohn 等 2016](https://www.researchgate.net/publication/301826259_Meaning_above_the_head_combinatorial_constraints_on_the_visual_vocabulary_of_comics)。
+- 日本读者更看眼睛，美国读者更看嘴：[Yuki 等 2007](https://eprints.lib.hokudai.ac.jp/repo/huscap/all/22527/JESP43-2.pdf)。我们的眼型固定，所以嘴、脸色和视线要多担一些。

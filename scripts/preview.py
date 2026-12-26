@@ -14,6 +14,7 @@ plus local ffmpeg under `.local/tools/video-decode/` for video/capture). Run `sc
         # `clip~turn|hop|walk` (pose/cli/PreviewMotion.java); writes generator meta
         # --scene FILE: staged takes side by side with their own draft clips, bodies and props
     faces <topic> --pair "label|clip|old_face|new_face[|time]" [--model reimu marisa] [--before-rev REV]
+                    [--child SCALE] [--cover "image|caption"]   # new faces may be ids of drafts/face-parts: shown beside the face used there now
         [--decision Q] [--no-inbox] [--by "MODEL · EFFORT"]   # one verdict control per pair under its question; standard
         # before/after expression page with generator meta
     capture <topic> --source <view-dir> [--ticks A B --crop X Y W H --zoom Z] [--compare <dir>] [--decision Q]
@@ -391,6 +392,191 @@ def partner_spec(args):
     return clip, args.partner_offset or [20, 0, 0]
 
 
+DRAFT_FACES = ROOT/'standards/yukkuri-library/drafts/face-parts/presets'
+
+
+def draft_face(model, data, path):
+    """(atlas, geometry patches) of a preset not in the face library, as the exporter would file it: with the form's hair
+    swatches, and on a predator with fangs in an open mouth of its own or with the parts the draft drew for it (`predator_parts`)."""
+    import hair_swatches
+    from runtime_face_library import compose_preset
+    preset, library = read(path), next(p for p in path.parents if (p/'components').is_dir())
+    row = read(library/'expressions/runtime.json')['models'][model]
+    common = {e['name']: e for e in read(library/'components/common/face.json')['elements']}
+    source = library/'subspecies/predator'
+    predator = model in read(source/'species.json')['variants']
+    drawn = preset.get('predator_parts', {}) if predator else {}
+    atlas, patches = compose_preset(data, dict(preset, parts=preset['parts'] | drawn), ROOT/row['neutral_source'], common, library=library)
+    if predator and preset.get('open_mouth') and 'face_mouth' not in drawn:
+        import runpy
+        author = runpy.run_path(str(source/'author_species.py'))
+        shared = read(source/'species.json')
+        with Image.open(library/preset['parts']['face_mouth']) as mouth:
+            recipe = dict(author['variant_recipe'](shared, model), open_parts={mouth.convert('RGBA').tobytes()})
+        atlas = author['style_mouth_box'](atlas, tuple(shared['fangs']['uv']), recipe)
+    return hair_swatches.stamp(model, atlas), patches
+
+
+def face_stills(model, faces, args, stage, scale=None, camera=None, turn=0):
+    """({face: image}, camera) of one resting body with every face in turn, drafts included, in a single render job. `face+symbol`
+    draws the overhead symbol above it, a draft's `mark` stands beside its eyes; the body is turned `turn` degrees."""
+    a, _ = actor(model, None, 'idle', [0, 0, 0])
+    if scale:
+        a['scale'] = scale
+    data, atlases = read(a['path']), []
+    textures = ROOT/'src/main/resources/assets/mcyukkuri/textures/entity'/model
+    drawn = {face: composed_preset(face.partition('+')[0], textures) for face in faces}
+    marks = {face: read(path).get('mark') for face, path in drawn.items() if path}
+    # The two faces between which only the eyes turn white give the place and the pixel size of the eyes on the still.
+    gauge = ['neutral', 'blank_confused'] if any(marks.values()) or any('+' in face for face in faces) else []
+    shown = [*faces, *gauge]
+    for face in shown:
+        draft = drawn.get(face)
+        with Image.open(textures/('neutral.png' if draft else face.partition('+')[0]+'.png')) as known:
+            atlases.append(draft_face(model, data, draft)[0] if draft else known.convert('RGBA'))
+    a.update(clip='draft:faces', draftFace={}, faceSlots={f'{i}': i for i in range(len(shown))}, slots=[0],
+             draftClip=dict(duration=len(shown), loop=False, tracks=[], expression_spans=[[i, i+1, f'{i}'] for i in range(len(shown))]))
+    tile, columns = atlases[0].width, math.ceil(math.sqrt(len(shown)))
+    sheet_image = Image.new('RGBA', (tile*columns, tile*columns))
+    slots = [dict(x=i % columns*tile, y=i//columns*tile, size=tile, low=[0, 0]) for i in range(len(shown))]
+    for atlas, slot in zip(atlases, slots):
+        sheet_image.paste(atlas, (slot['x'], slot['y']))
+    with tempfile.TemporaryDirectory(dir=stage) as directory:
+        work = Path(directory)
+        (work/'texture.rgba').write_bytes(sheet_image.tobytes())
+        job = dict(root=str(ROOT), actors=[a], times=[i+.5 for i in range(len(shown))], slots=slots, textureSize=tile*columns,
+                   texture=str(work/'texture.rgba'), width=args.size[0], height=args.size[1], work=str(work),
+                   az=math.radians(args.view[0]+turn), el=math.radians(args.view[1]))
+        if camera:
+            job['camera'] = camera
+        write_json(work/'job.json', job)
+        subprocess.run([args.node, str(ROOT/'scripts/render_preview_strip.cjs'), str(work/'job.json')], check=True)
+        stills = []
+        for i in range(len(shown)):
+            still = Image.frombytes('RGBA', tuple(args.size), (work/f'{i}.rgba').read_bytes())
+            stills.append(Image.new('RGB', still.size, REVIEW_BG))
+            stills[-1].paste(still, (0, 0), still)
+        eyes = eye_boxes(*stills[-2:]) if gauge else None
+        for i, face in enumerate(faces):
+            if marks.get(face):
+                stills[i] = with_mark(stills[i], marks[face], eyes)
+            if '+' in face:
+                stills[i] = with_symbol(stills[i], face.partition('+')[2], eyes, overhead(model))
+        return dict(zip(faces, stills)), read(work/'camera.json')
+
+
+def eye_boxes(open_eyes, white_eyes):
+    """(left, top, right, bottom) of both eyes on a still, 11x11 face pixels each: where the dark eye turned white."""
+    from PIL import ImageChops
+    bands = [band.point(lambda v: 255 if v > 145 else 0) for band in ImageChops.difference(open_eyes, white_eyes).split()]
+    changed, half = ImageChops.multiply(ImageChops.multiply(*bands[:2]), bands[2]), open_eyes.width//2
+    left, right = changed.crop((0, 0, half, changed.height)).getbbox(), changed.crop((half, 0, changed.width, changed.height)).getbbox()
+    return left, (right[0]+half, right[1], right[2]+half, right[3])
+
+
+def with_mark(still, mark, eyes):
+    """A draft's mark in the face's own pixel size, `out` columns outwards and `up` rows above the outer upper corner of the eye."""
+    left, right = eyes
+    pixel = (left[2]-left[0]+right[2]-right[0])/22
+    icon = Image.new('RGBA', (len(mark['rows'][0]), len(mark['rows'])))
+    for y, row in enumerate(mark['rows']):
+        for x, key in enumerate(row):
+            if key != '.':
+                icon.putpixel((x, y), (*mark['colors'][key], 255))
+    icon = icon.resize((max(1, round(icon.width*pixel)), max(1, round(icon.height*pixel))), Image.Resampling.NEAREST)
+    x = left[0]-mark['out']*pixel-icon.width if mark['side'] == 'left' else right[2]+mark['out']*pixel
+    still.paste(icon, (round(x), round(left[1]-mark['up']*pixel-icon.height)), icon)
+    return still
+
+
+def overhead(model):
+    """Where the overhead symbol stands on a grown body and how large it is, in model units (pose/EmoteCue.java)."""
+    return (20 if model == 'marisa' else 13.92)+1.92, 6.4
+
+
+def with_symbol(still, symbol, eyes, place):
+    pixel, (foot, size) = (eyes[0][2]-eyes[0][0])/11, place
+    with Image.open(ROOT/f'standards/yukkuri-library/emotes/assembled/{symbol}.png') as icon:
+        icon = icon.convert('RGBA').resize((round(size*4*pixel),)*2, Image.Resampling.NEAREST)
+    # The top of a white eye is 5.83 units above the ground, a face pixel a quarter of a unit.
+    still.paste(icon, ((eyes[0][0]+eyes[1][2])//2-icon.width//2, round(eyes[0][1]-(foot-5.83)*4*pixel-icon.height)), icon)
+    return still
+
+
+def composed_preset(face, textures):
+    """The preset to compose a face from when there is no exported texture yet: a draft, or a face filed since the last export."""
+    draft, filed = DRAFT_FACES/(face+'.json'), ROOT/f'standards/yukkuri-library/expressions/presets/{face}.json'
+    return draft if draft.is_file() else filed if not (textures/(face+'.png')).is_file() and filed.is_file() else None
+
+
+def draft_spec(proposal):
+    """`face`, `face@degrees` (the body turned) or `face>face` (two beats) -> [(face, degrees)]."""
+    return [(face, float(turn or 0)) for face, _, turn in (beat.partition('@') for beat in proposal.split('>'))]
+
+
+def drafts(args, stage):
+    """Faces waiting for a choice, one table per scene: a row per form (and, with --child, the first form as a young one of that body
+    scale under the same camera), a column for the face shown there now and one for each proposal (`draft_spec`), numbered through
+    the page, each with a verdict of its own. The label is `name / scene`; a fifth field names the one form a scene is meant for.
+    --cover puts a picture above the tables, with a title after its caption it is an item to judge itself."""
+    rows = [([field.strip() for field in pair.split('|')]+[''])[:5] for pair in args.pair]
+    model_names, _, face_names = zh_labels()
+    symbol_names = {icon['id']: icon['meaning'] for icon in read(ROOT/'standards/yukkuri-library/emotes/assembled/emotes.json')['emotes']}
+    cells = [(own, beat) for _, _, old, new, own in rows for proposal in (old, *new.split(',')) for beat in draft_spec(proposal)]
+    stills, cameras = {}, {}
+    for own in dict.fromkeys(own for own, _ in cells):
+        forms = [(own, None)] if own else [*((model, None) for model in args.model), *([(args.model[0], args.child)] if args.child else [])]
+        for model, scale in forms:
+            camera = cameras.get(model) if scale else None
+            if not camera and any('+' in face for face, _ in (beat for _, beat in cells)):
+                foot, size = overhead(model)
+                camera = dict(center=[0, (foot+size-1)/2, .5], radius=(foot+size+2)/2/1.05)
+            for turn in dict.fromkeys(turn for of, (_, turn) in cells if of == own):
+                faces = list(dict.fromkeys(face for of, (face, at) in cells if of == own and at == turn))
+                images, seen = face_stills(model, faces, args, stage, scale, camera, turn)
+                camera = camera or seen
+                stills |= {(own, model, scale, face, turn): image for face, image in images.items()}
+            cameras.setdefault(model, camera)
+    question, body, number = question_at(item_questions(args.decision), 0), '', 0
+    for index, spec in enumerate(args.cover or [], 1):
+        picture, caption, title = (spec.split('|')+['', ''])[:3]
+        file = f'cover-{index}{Path(picture).suffix}'
+        shutil.copyfile(picture, stage/file)
+        if title:
+            number += 1
+            body += f'<h2>{number}. {E(title)}</h2>'
+        body += f'<p style="font-size:17px">{E(caption)}</p><img src="{file}" alt="{E(caption[:20])}" style="max-width:100%">\n'
+        body += verdict_control(args.topic, number, 'art', f'{number}. {title}', question) if title else ''
+    for scene, (label, _, old, new, own) in enumerate(rows, 1):
+        name, _, about = label.partition(' / ')
+        face, _, symbol = old.partition('+')
+        now = (face_names.get(face) or read(ROOT/f'standards/yukkuri-library/expressions/presets/{face}.json')['label']) + (f'<br>＋头顶“{E(symbol_names[symbol])}”' if symbol else '')
+        columns, controls = [('now', f'现在用的<br><small>{now}</small>', old)], ''
+        for proposal in new.split(','):
+            number += 1
+            presets = [read(DRAFT_FACES/(face+'.json')) for face, _ in draft_spec(proposal)]
+            title = '，'.join(preset['label'] for preset in presets)
+            says = presets[0]['about'] or '前后两拍：先别过脸去，忍不住又瞟回来。'
+            columns.append((str(number), f'<b>{number}. {E(title)}</b><br><small>{E(says)}</small>', proposal))
+            controls += verdict_control(args.topic, number, 'art', f'{number}. {name}：{title}', question)
+        body += (f'<h2>{E(name)}</h2><p style="font-size:17px">{E(about)}</p><table><tr><th></th>'
+                 + ''.join(f'<th style="vertical-align:top;font-weight:400;max-width:{args.size[0]*len(draft_spec(proposal))}px">{title}</th>'
+                           for _, title, proposal in columns) + '</tr>\n')
+        for form, scale in [(own, None)] if own else [*((model, None) for model in args.model), *([(args.model[0], args.child)] if args.child else [])]:
+            title = ('小孩 ' if scale else '') + model_names.get(form, form)
+            body += f'<tr><td class="n">{E(title)}</td>'
+            for key, _, proposal in columns:
+                body += '<td style="padding:2px 4px;white-space:nowrap">'
+                for beat, (face, turn) in enumerate(draft_spec(proposal), 1):
+                    file = f'scene-{scene}-{key}-{form}{"-child" if scale else ""}-{beat}.png'
+                    stills[own, form, scale, face, turn].save(stage/file)
+                    body += ('→' if beat > 1 else '') + f'<img src="{file}" alt="{E(title)} {E(key)}">'
+                body += '</td>'
+            body += '</tr>\n'
+        body += '</table>\n' + controls
+    return body
+
+
 def render_strip(args, stage, times, before=False, unyielded=False):
     source_root = Path(args.before).resolve() if before else ROOT
     # A before reference is another checkout's actual model, fit and motion inputs.
@@ -422,14 +608,8 @@ def render_strip(args, stage, times, before=False, unyielded=False):
             a['draftClip'] = dict(duration=draft['duration'], loop=draft.get('loop', False),
                                   tracks=[dict(t, bone=bones[t['bone']]) for t in draft['tracks']])
         if getattr(args, 'face_preset', None) and not before and not prop:
-            from runtime_face_library import compose_preset
             preset_path = Path(args.face_preset).resolve()
-            preset = read(preset_path)
-            selection = read(ROOT/'standards/yukkuri-library/expressions/runtime.json')
-            row = selection['models'][model]
-            library = preset_path.parents[2]
-            common = {e['name']: e for e in read(library/'components/common/face.json')['elements']}
-            atlas, patches = compose_preset(read(a['path']), preset, ROOT/row['neutral_source'], common, library=library)
+            atlas, patches = draft_face(model, read(a['path']), preset_path)
             a['face'] = preset_path.stem
             a['draftFace'] = patches
             draft_textures = stage/'draft-textures'
@@ -1041,7 +1221,10 @@ def video(args, stage):
 
 
 def faces(args, stage):
-    """Before/after runtime faces in the standard face-r6 layout: Reimu and Marisa rows, 改前 | 改后 columns."""
+    """Before/after runtime faces in the standard face-r6 layout: Reimu and Marisa rows, 改前 | 改后 columns.
+    Pairs whose new faces are all drafts are laid out by `drafts`."""
+    if all(len(fields := pair.split('|')) in (4, 5) and (DRAFT_FACES/(re.split('[,>@]', fields[3].strip())[0]+'.json')).is_file() for pair in args.pair):
+        return drafts(args, stage)
     rows = []
     for pair in args.pair:
         fields = [field.strip() for field in pair.split('|')]
@@ -2239,6 +2422,8 @@ def parser():
     fp.add_argument('topic', type=valid_topic)
     fp.add_argument('--pair', action='append', required=True, metavar='LABEL|CLIP|BEFORE|AFTER[|TIME]')
     fp.add_argument('--model', nargs='+', default=['reimu', 'marisa'])
+    fp.add_argument('--child', type=float, metavar='SCALE', help='draft faces: add the first model as a young one of this body scale')
+    fp.add_argument('--cover', action='append', metavar='IMAGE|CAPTION[|TITLE]', help='draft faces: a picture above the tables; with a title it gets a verdict')
     fp.add_argument('--before-rev', help='Git revision for the 改前 column')
     fp.add_argument('--size', type=int, nargs=2, default=[180, 180])
     fp.add_argument('--view', type=float, nargs=2, default=[0, 5], metavar=('AZ', 'EL'))

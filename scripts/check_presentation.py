@@ -349,7 +349,8 @@ def state_override_problems(doc=None):
     aquatic = set(cfg['aquatic_tags'])
     tiers = {'all': forms, 'full': [f for f in forms if f not in basic], 'basic': basic,
              'aquatic': [f for f in forms if tags[f] & aquatic],
-             'predator': [f for f in forms if 'prey' not in tags[f]]}
+             'predator': [f for f in forms if 'prey' not in tags[f]],
+             'deibu': F.vocabulary()['scopes']['forms']['deibu']['forms']}
     found = []
 
     def selectable(face, where, tier_forms):

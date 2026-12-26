@@ -1,0 +1,37 @@
+{
+  "id": "begging_mercy",
+  "label": "重伤求饶",
+  "group": "难过",
+  "recipe": {
+    "source": "expressions/parts/catalog.json",
+    "brow": "worry_strong",
+    "eye": "look_up",
+    "mouth": "frown_open_small",
+    "blush": "normal",
+    "tear": "pool",
+    "effect": "none"
+  },
+  "parts": {
+    "face_eye_left": "expressions/parts/a13cd48f5a66ec21c04e.png",
+    "face_eye_right": "expressions/parts/a13cd48f5a66ec21c04e.png",
+    "face_brow_left": "expressions/parts/5419c05d5a0eaa42aa20.png",
+    "face_brow_right": "expressions/parts/a9426c8b40206e4339d7.png",
+    "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
+    "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
+    "face_tear_left": "expressions/parts/b4de304488d21cfb7dc4.png",
+    "face_tear_right": "expressions/parts/b62de104d6bc1525861d.png",
+    "face_mouth": "expressions/parts/b50459080fb6a93c1efd.png",
+    "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
+  },
+  "sources": [],
+  "status": "accepted",
+  "art": "Project design; composed from the current eye, brow and mouth parts and one new part",
+  "aliases": [],
+  "origin": "project design",
+  "review_pair": null,
+  "review_decision": {
+    "status": "accepted",
+    "date": "2026-12-26",
+    "card": "face-moods-r2.18"
+  }
+}

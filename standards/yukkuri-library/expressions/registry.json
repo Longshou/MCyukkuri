@@ -1808,6 +1808,180 @@
       ],
       "intensity": 1
     },
+    "gloating": {
+      "name": ["得意忘形", "半眯着眼咧嘴大笑，冲输的一方显摆"],
+      "approved": {"card": "face-moods.22", "rev": "a74a8c6cddd0266b6725e6ff9cb6a06aaf2fb97c"},
+      "kind": "standard",
+      "family": "joy",
+      "rung": 0.6,
+      "tags": ["gloat"],
+      "intensity": 3
+    },
+    "disappointed": {
+      "name": ["泄气", "垂着眼、嘴角往下，提不起劲，没到要哭的程度"],
+      "approved": {"card": "face-moods.30", "rev": "a74a8c6cddd0266b6725e6ff9cb6a06aaf2fb97c"},
+      "kind": "standard",
+      "family": "sad",
+      "rung": -0.3,
+      "tags": ["downcast"],
+      "intensity": 1
+    },
+    "forlorn": {
+      "name": ["落寞", "眼睛望着一旁、眼角挂着一点泪，哭过之后一个人发呆"],
+      "approved": {"card": "face-moods.31", "rev": "a74a8c6cddd0266b6725e6ff9cb6a06aaf2fb97c"},
+      "kind": "standard",
+      "family": "sad",
+      "rung": -0.3,
+      "tags": ["lonely", "sorrow"],
+      "intensity": 2
+    },
+    "indignant_start": {
+      "name": ["吓一跳又火大", "眉毛高高挑起又压低，张着小口喊，刚被惊到就来了火"],
+      "approved": {"card": "face-moods-r2.1", "rev": "b02499a1be52d1b841bf4f693e22486ab2331128"},
+      "kind": "standard",
+      "family": "anger",
+      "rung": -0.5,
+      "tags": ["indignant"],
+      "intensity": 3
+    },
+    "guard_roar": {
+      "name": ["护亲怒吼", "压着眉、红着脸，张大嘴吼，露出舌头"],
+      "approved": {"card": "face-moods-r2.2", "rev": "b02499a1be52d1b841bf4f693e22486ab2331128"},
+      "kind": "standard",
+      "family": "anger",
+      "rung": -0.5,
+      "tags": ["threat", "indignant"],
+      "intensity": 3,
+      "open_mouth": true
+    },
+    "guard_tremble": {
+      "name": ["含泪也不退", "眼里含着泪，眉毛压低，嘴抿得紧紧的"],
+      "approved": {"card": "face-moods-r2.3", "rev": "b02499a1be52d1b841bf4f693e22486ab2331128"},
+      "kind": "standard",
+      "family": "anger",
+      "rung": -0.5,
+      "tags": ["threat", "indignant"],
+      "intensity": 3
+    },
+    "humiliated": {
+      "name": ["又气又羞", "红着脸躲开眼，眉毛压低，瘪着嘴快要哭了"],
+      "approved": {"card": "face-moods-r2.4", "rev": "b02499a1be52d1b841bf4f693e22486ab2331128"},
+      "kind": "standard",
+      "family": "sad",
+      "rung": -0.6,
+      "tags": ["wronged", "ashamed"],
+      "intensity": 2
+    },
+    "bluster": {
+      "name": ["嘴硬心虚", "眉毛还凶着，眼睛已经飘开，嘴张得没有底气"],
+      "approved": {"card": "face-moods-r2.5", "rev": "b02499a1be52d1b841bf4f693e22486ab2331128"},
+      "kind": "standard",
+      "family": "anger",
+      "rung": -0.2,
+      "tags": ["indignant"],
+      "intensity": 2
+    },
+    "cold_look": {
+      "name": ["冷眼看着", "半垂着眼，眉毛是平的，嘴只有一条短线"],
+      "approved": {"card": "face-moods-r2.7", "rev": "b02499a1be52d1b841bf4f693e22486ab2331128"},
+      "kind": "standard",
+      "family": "anger",
+      "rung": 0,
+      "tags": ["contempt"],
+      "intensity": 2
+    },
+    "sulky_loser": {
+      "name": ["输了憋着气", "灵胖扭开眼不看人，眼皮压平，嘴往下一撇"],
+      "approved": {"card": "face-moods-r2.8", "rev": "b02499a1be52d1b841bf4f693e22486ab2331128"},
+      "kind": "standard",
+      "family": "anger",
+      "rung": -0.3,
+      "tags": ["sulk"],
+      "intensity": 1,
+      "models": ["reimu_deibu", "reimu_wasa_deibu"],
+      "scope": {"forms": "deibu"}
+    },
+    "dread_for": {
+      "name": ["怕它出事", "脸颊发青，眉头抬起，看着前面，抿着的嘴发颤"],
+      "approved": {"card": "face-moods-r2.10", "rev": "b02499a1be52d1b841bf4f693e22486ab2331128"},
+      "kind": "standard",
+      "family": "fear",
+      "rung": -0.4,
+      "tags": ["worry", "dread"],
+      "intensity": 3
+    },
+    "holding_tears": {
+      "name": ["憋住眼泪", "抬着眼不让泪掉下来，瘪着嘴"],
+      "approved": {"card": "face-moods-r2.11", "rev": "b02499a1be52d1b841bf4f693e22486ab2331128"},
+      "kind": "standard",
+      "family": "sad",
+      "rung": -0.5,
+      "tags": ["sorrow", "lonely"],
+      "intensity": 2
+    },
+    "good_loser": {
+      "name": ["输得服气", "红着脸睁大亮晶晶的眼，咧开嘴笑"],
+      "approved": {"card": "face-moods-r2.13", "rev": "b02499a1be52d1b841bf4f693e22486ab2331128"},
+      "kind": "standard",
+      "family": "joy",
+      "rung": 0.35,
+      "tags": ["glad", "sheepish"],
+      "intensity": 2
+    },
+    "look_up_curious": {
+      "name": ["抬头打量人", "抬着眼，张着圆圆的小嘴，眼睛亮亮的"],
+      "approved": {"card": "face-moods-r2.15", "rev": "b02499a1be52d1b841bf4f693e22486ab2331128"},
+      "kind": "standard",
+      "family": "neutral",
+      "rung": 0,
+      "tags": ["attentive"],
+      "intensity": 1
+    },
+    "begging_mercy": {
+      "name": ["重伤求饶", "两只眼抬起来望着对方，含满泪，小口张着"],
+      "approved": {"card": "face-moods-r2.18", "rev": "b02499a1be52d1b841bf4f693e22486ab2331128"},
+      "kind": "standard",
+      "family": "sad",
+      "rung": -0.8,
+      "tags": ["pleading", "pain"],
+      "intensity": 3
+    },
+    "listening": {
+      "name": ["竖耳细听", "眼珠转向一边不动，眉头微抬，嘴收得小小的"],
+      "approved": {"card": "face-moods-r2.21", "rev": "b02499a1be52d1b841bf4f693e22486ab2331128"},
+      "kind": "standard",
+      "family": "neutral",
+      "rung": 0,
+      "tags": ["attentive"],
+      "intensity": 1
+    },
+    "caught_mouthful": {
+      "name": ["含食难为情", "嘴里塞着东西，红着脸垂下眼，眼里有点泪"],
+      "approved": {"card": "face-moods-r2.22", "rev": "b02499a1be52d1b841bf4f693e22486ab2331128"},
+      "kind": "standard",
+      "family": "shy",
+      "rung": -0.3,
+      "tags": ["ashamed"],
+      "intensity": 2
+    },
+    "one_eye_peek": {
+      "name": ["挨打偷瞄", "一只眼挤着哭，另一只睁开一点偷偷看"],
+      "approved": {"card": "face-moods-r2.23", "rev": "b02499a1be52d1b841bf4f693e22486ab2331128"},
+      "kind": "standard",
+      "family": "sad",
+      "rung": -0.8,
+      "tags": ["pain", "wronged"],
+      "intensity": 3
+    },
+    "speechless": {
+      "name": ["无话可说", "眼皮压平，眼珠朝前，嘴是一条平线"],
+      "approved": {"card": "face-moods-r2.24", "rev": "b02499a1be52d1b841bf4f693e22486ab2331128"},
+      "kind": "standard",
+      "family": "anger",
+      "rung": -0.2,
+      "tags": ["annoyed"],
+      "intensity": 1
+    },
     "afraid_b": {
       "approved": {"card": "face-mouths-r4.4", "rev": "8a7d7836e80514ef5198123bc6d98989ac04cb2f"},
       "kind": "derived",
