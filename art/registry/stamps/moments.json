@@ -32,7 +32,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/body/WoundShape.java": "863ff83b4fbe0333f9b7fbfa027a0ca40f164150",
     "src/main/java/io/github/longshou/mcyukkuri/body/WoundSurface.java": "099b6d343ae62b0d9562e9af8c66eeaf127be499",
     "src/main/java/io/github/longshou/mcyukkuri/dialogue/VoicePitch.java": "2492caf8d3922a60945fb3fe8cc27b1315928e7f",
-    "src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriVariant.java": "70e5aa7f1ae5a2c6abd8d9ba824cdb5bd6a95701",
+    "src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriVariant.java": "9df22054fffb11f29a02e3f651470be5a3f2b43c",
     "src/main/java/io/github/longshou/mcyukkuri/family/PregnancyAttachments.java": "dbe7349da2f5312393e76251b1270c5f7a68bb6e",
     "src/main/java/io/github/longshou/mcyukkuri/headwear/HatDamageGeometry.java": "f981c899327fed75c5a5db82ec366c18d8469012",
     "src/main/java/io/github/longshou/mcyukkuri/headwear/WornHatGeometry.java": "2dffd6ca37504c6565efbf8fe92a4e51344172cf",
@@ -118,23 +118,23 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa.json": "92993ded5ad55f5e029ca674e6fb15295fe02a99",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa_deibu.json": "703c46500c06183d7fc5fec9183762d62477646d",
       "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "08c425a9f9556b728f21250fbec794585125eefa",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json": "189dbb1754514c0577e9330ccbc326e0c664bd0c",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json": "a7e621566ba9da1e0acbf5a2f21d213e4908276d",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "b0cbe6f35e6b5aa6056fde33b2b3bafdd8051d60",
-      "standards/yukkuri-library/expressions/registry.json": "ad5bd569099ce96ccba6b10929ebfc1b79fd24fb",
-      "standards/yukkuri-library/motions/tiers.json": "f59295e59f143dc8b80801d56834993ca72b8e6e",
+      "standards/yukkuri-library/expressions/registry.json": "9b44ac0d4ee804387d595d95322e6193d1a86c54",
+      "standards/yukkuri-library/motions/tiers.json": "4d347754af7567e2c6520f30fd17e8ca9fe990ec",
       "standards/yukkuri-library/motions/variants/lore/recipe.json": "29fc6367a0f69619e9f170e20e15171beec52446",
       "standards/yukkuri-library/presentation/emotions.json": "d7100ab6fb49934253493cf905fc021c08b694e2",
       "standards/yukkuri-library/presentation/holds.json": "2a3ae94ab099496ce68749afd6157abadbba7f9c",
-      "standards/yukkuri-library/presentation/moments.json": "1f7ea2308947b096f77fc9c737677d4e670e9259",
+      "standards/yukkuri-library/presentation/moments.json": "48a85c1011706b1cbe94ff6df6eddfccc1104865",
       "standards/yukkuri-library/presentation/state_overrides.json": "8b66810bab5769ef5af386fbaea7bc17c36a569f",
-      "standards/yukkuri-library/presentation/transitions.json": "8ab779b8b98fdb397f36dfa717d0c300f0289ea2"
+      "standards/yukkuri-library/presentation/transitions.json": "5a8fff666d6690a204c51e651bffdafa3a2f25b2"
     }
   },
   "outputs": {
     "files": {
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/holds.json": "edd5ca6e618a254e5e70c73912f515cb661ab4e1",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/moments.json": "6ef544b0ed38456dfd796766d09f73fc254a68d1",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/presentation_fit.json": "f26a7aa3ec9bece506f1304a9d3fd8985d0f79e2",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/moments.json": "88933b9d87a7fa0a40c076b4d07bef9fa9f96eb1",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/presentation_fit.json": "7b77d085f223b9ee3a892dbc08ce8e3f4175a94c",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/state_overrides.json": "651d51d6bc6979393d745afcd1e0333d7ac3bcfd"
     }
   },
@@ -200,21 +200,21 @@
     "buckets": {
       "src/main/resources/assets/mcyukkuri/textures/": "849ef9d9774837a113fcb10bfdf9579b1f53d18ca34685fd8ee24b4a11306d01",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "bd29bc0781f22c928058c47ca17efd9e6a860946d744a1035ff6bcba4f1a86f1",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "ff1f8e54f4639e32d632edb3eb4923438face641013b5be50fd2beb70dfb453a",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "b5634951e996cc26a769fe2b95f5094a9b8140607805d8d255bcb3dddca7d33f",
       "standards/yukkuri-library/body-standard/": "8f1b37ae84f9c8df03bac76aff4e7d0bc62dc1a3072df96ef46a27c27485364b",
       "standards/yukkuri-library/components/common/": "0b4ecf24aaf677ba8db5583650f477e1ed7e8773b182b7a5c6029f462dc47f3f",
-      "standards/yukkuri-library/expressions/": "fba8c40b60518f1fd36a9ba475eeaf3adbc0f5ea3c1f8e38160755418f87748d",
+      "standards/yukkuri-library/expressions/": "e1caed165971887af72239e1855ec35aefdeea318cdb7207c77e75379ba04350",
       "standards/yukkuri-library/expressions/parts/": "bf3f6970b38839d97dbc768cd21a35d8a42593248f90c871edf793f247e79962",
-      "standards/yukkuri-library/expressions/presets/": "b45080e2b9fc6ed3e15b7e11817a7e79338e3e1760720b1c42ae8626e2022302",
-      "standards/yukkuri-library/motions/": "fb74f96f9624d044a93b163ab0a2710f9706fd814f612b0d37e43371d98fda8b",
+      "standards/yukkuri-library/expressions/presets/": "a3fb1e1c28c84bcac7c58997e0e9151a657011d73577d7d0649e7ecbf7dcdea8",
+      "standards/yukkuri-library/motions/": "1d5905217c9dc146d7171814b26dd9694dba5ee548b764f3ef174ffd3657ad5f",
       "standards/yukkuri-library/motions/variants/lore/": "4bc32eca42945252e97865c942d4db5b90d67307d3fc0f1ed9661d2ce0ea00b1",
-      "standards/yukkuri-library/presentation/": "17630a3194312156afe1233cdb08eab867c1dcece2a230d865c70f7c94e12abb"
+      "standards/yukkuri-library/presentation/": "c3990b87b321f8947dcb909269ba62bb94ee34449ae40af94c01c28a92a012d5"
     }
   },
   "listed": {
     "src/main/resources/assets/mcyukkuri/yukkuri": "22bd7990c18f"
   },
   "producers": {
-    "ecology-expressions": "80d186885ae2b797"
+    "ecology-expressions": "f0e7dd237cd231f9"
   }
 }

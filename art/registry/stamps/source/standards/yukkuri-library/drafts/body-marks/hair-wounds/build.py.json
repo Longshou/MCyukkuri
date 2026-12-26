@@ -83,7 +83,7 @@
   "reads": {
     "buckets": {
       "scripts/": "86ed4bcc0410ea1eeeef74eeed8bf9d602a12c038f8356594508bd75ead77879",
-      "src/main/java/io/github/longshou/": "164004699028332669ae158590419b15ecd2201a6f876ba6c250ea84fd9e1d16",
+      "src/main/java/io/github/longshou/": "66144c915d5de27186454201aad8e87b3162a981d387f8ad7987ad60887301e7",
       "wiki/art-references/ehentai/images/EH16/": "c7d56a790cd4253535ef4708bc866988bfd20bb11241ee6511fe4105d3de626d"
     }
   },
@@ -91,16 +91,16 @@
     "src/main/java/io/github/longshou/mcyukkuri/pose": "13c0b8890eea",
     "src/main/java/io/github/longshou/mcyukkuri/pose/check": "549e32ae5161",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli": "0750f9b189c0",
-    "src/main/resources/assets/mcyukkuri/textures/entity/marisa": "43c561c9b2ae",
-    "src/main/resources/assets/mcyukkuri/textures/entity/reimu": "43c561c9b2ae"
+    "src/main/resources/assets/mcyukkuri/textures/entity/marisa": "5701f3303ee4",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu": "5701f3303ee4"
   },
   "producers": {
     "alice-appearance": "a6d23c47c44d55bf",
-    "ecology-expressions": "80d186885ae2b797",
+    "ecology-expressions": "f0e7dd237cd231f9",
     "motion-corrections": "7eda22dc9a2cc9e7",
     "placement-fit": "fe2f49c6f76b13ae",
     "predator-assets": "97de56cfac0b4e8f",
-    "rare-forms": "48347a1e325e7454",
+    "rare-forms": "40247a77da8ac491",
     "subspecies": "384791b4e6d87a17"
   },
   "untraced": [
@@ -109,8 +109,8 @@
   "ledger": {
     "path": "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/manifest.json",
     "kind": "hair_wounds",
-    "blob": "f3f2f7299e2953a47dbd269245018ec64fa3b535",
-    "inputs_digest": "63a9e902ce98c8e28998f25fc9922171493b4390a5fa76b019f22e987b781bc7",
-    "outputs_digest": "0e0d0a088dfbd72341371cd3b863a9a9c76fc05b31f7347e73296374561ebd3f"
+    "blob": "facb2a206ca75527639c956acc59a97aee4adc1f",
+    "inputs_digest": "6dbe0556ceda9e779850d5c62d479c9674a097f7bfdb448409571ffc5c13db35",
+    "outputs_digest": "55c01fe509232d683883e4c34bd9ce98a92dd4b506d491052fbc4547eb67bac5"
   }
 }
