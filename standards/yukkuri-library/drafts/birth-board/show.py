@@ -268,6 +268,8 @@ HAT, FLAT = 'marisa_hat_turned', .2935
 # What a view has to hold: her face and front, the hat across before her or along under the stalk, the fruit.
 HER, CAP, LONG, FRUIT, WHOLE = [[-8.5, 0, -8], [8.5, 11.5, -5]], [[-9.5, 1, -32], [9.5, 3.2, -19]], [[-6, 0, -23], [6, 3.2, -5]], [[-3, 12, -17], [2, 20.5, -4]], [[-9, 0, -8], [9, 12, 4]]
 LOW, NEAR = [[-3, 8, -14], [2, 17, -4]], [[-8.6, 0, -9], [8.6, 9.6, -6]]
+# Close to the opening, a little from the side; when the child is out this picture draws back to where it lands.
+CLOSE = look('near', -40, 20, [[-4.6, 0, -14], [4.6, 9, -4]])
 def helper(x, z, yaw): return dict(name='helper', id='marisa', clip='hat_hold', at=[x, 0, z], yaw=yaw, bareheaded=True)
 
 
@@ -281,13 +283,13 @@ def films():
     nest = lambda z, yaw: dict(id='large_yukkuri_nest', at=[0, -1.75, z], scale=[1, 1, 1], turn=[0, yaw, 0])
     table = {
         # The hat lies where the game puts it before the outlet, the helper beside its end with her braid on the brim (hat_vessel.json, helper).
-        'live-hat': dict(base, ticks=[88, 250], kids=['reimu'], others=[helper(14, -13, 105)], props=[side('across')], ground=0,
-                         start=[[0, 2.41, -10.7]], seats=dict.fromkeys(('old', 'fixed', 'new'), [[0, 1.14, -24.9]]), air=dict(old=5, fixed=5, new=4), yaw=[0],
-                         size=[880, 740], views=[look('front', 0, 27, WHOLE, CAP), look('above', -40, 38, WHOLE, CAP)]),
-        # She lies in the big nest, nobody helps; the second comes a little sooner.
-        'live-nest': dict(base, ticks=[88, 372], kids=['reimu', 'marisa'], props=[nest(-11, 0)], ground=-1.75,
-                          start=[[0, 2.68, -10.6], [0, 1.76, -10.7]], seats=dict(old=[[2.3, 0, -16.2], [-2.4, 0, -15.6]], fixed=[[2.3, 0, -16.2], [-2.4, 0, -15.6]], new=[[2.3, 0, -18], [-2.4, 0, -17.4]]), air=dict(old=None, fixed=None, new=None),
-                          yaw=[10, -12], size=[880, 740], views=[look('front', 0, 34, WHOLE, [[-7, 0, -21], [7, 2, -12]]), look('above', -40, 38, WHOLE, [[-7, 0, -21], [7, 2, -12]])]),
+        'live-hat': dict(base, ticks=[96, 262], kids=['reimu'], others=[helper(14, -13, 105)], props=[side('across')], ground=0,
+                         start=[[0, 2.13, -10.57]], seats=dict.fromkeys(('old', 'fixed', 'new'), [[0, 1.14, -24.9]]), air=dict(old=5, fixed=5, new=4), yaw=[0],
+                         near=[CLOSE, look('above', -40, 38, WHOLE, CAP)], views=[look('near', -40, 20, NEAR, [[-5, 1, -29], [5, 3.2, -20]]), look('above', -40, 38, WHOLE, CAP)]),
+        # She lies in the big nest, nobody helps.
+        'live-nest': dict(base, ticks=[96, 262], kids=['marisa'], props=[nest(-12.5, 0)], ground=-1.75,
+                          start=[[0, 1.23, -10.72]], seats=dict(old=[[2.3, 0, -16.2]], fixed=[[2.3, 0, -16.2]], new=[[2.3, 0, -17]]), air=dict(old=None, fixed=None, new=None), yaw=[10],
+                          near=[dict(CLOSE, el=30), look('above', -40, 38, WHOLE, [[-7, 0, -21], [7, 2, -12]])], views=[look('near', -40, 30, NEAR, [[-4, 0, -21], [5, 2, -14]]), look('above', -40, 38, WHOLE, [[-7, 0, -21], [7, 2, -12]])]),
         # The hat lies along under the stalk and she helps from its far end.
         'stem-hat': dict(grown, ticks=[-84, 92], kids=['marisa', 'reimu', 'marisa'], sizes=[.145, .152, .138], others=[helper(12.49, -26, 195)], props=[side('along')], ground=0,
                          seats=[[-1.7, 1.14, -15.9], [-1.2, 1.14, -12.7], [-1.9, 1.79, -9.4]], tilt=[[0, 8, 10], [0, -10, -9], [0, 5, 7]],
@@ -296,8 +298,6 @@ def films():
                           seats=[[-2.4, 0, -12.8], [-1.0, 0, -8.9]], tilt=[[0, 10, -10], [0, -8, 9]],
                           views=[look('front', -26, 29, HER, LOW, [[-6, 0, -17], [6, 1, -5]]), look('above', -58, 32, HER, LOW, [[-6, 0, -17], [6, 1, -5]])]),
     }
-    # The same birth from close by, a little from the side; when the child is out the picture draws back to where it lands.
-    table['live-near'] = dict(table['live-hat'], ticks=[96, 224], near=[look('near', -55, 18, [[-4.4, 0, -14], [4.4, 9, -4]])], views=[look('near', -55, 18, NEAR, [[-4, 1, -29], [4, 3.2, -20]])])
     for name, film in table.items():
         film['name'] = name
         if film['moment'] is stem: film['stalk'] = S.Stalk('reimu', film['kids'], film['sizes'], ACTING['stem'])
@@ -385,13 +385,26 @@ def draw(film, wanted, size, looks):
     return {(*k, v['name']): Image.open(name(k, v)) for k in frames for v in looks}
 
 
+def face_picture(path):
+    """The face after a birth as a still: the two she has today, and the touched-up ones of this draft."""
+    shown = [('closed_smile', '现在：先是这张'), ('sleepy', '现在：接着这张'), ('birth_worn', '改过的 1（动画里用的）'), ('birth_worn_glad', '改过的 2')]; film = dict(films()['live-hat'], props=[]); film.pop('near'); size, view = [480, 380], dict(name='front', az=0, el=8, center=[0, 5, 0], radius=6)
+    film['moment'] = lambda _, k, who: dict(children=[], tubes=[], actors=[dict(name='still-'+who, id=who, clip='idle', time=0, face=shown[k][0])]); drawn = draw(film, [(who, k) for who in ('reimu', 'marisa') for k in range(4)], size, [view])
+    sheet = Image.new('RGB', (4*(size[0]+GAP)-GAP, 2*(size[1]+GAP)-GAP+BAR), '#fff'); pen = ImageDraw.Draw(sheet)
+    for k, (_, text) in enumerate(shown):
+        pen.text((k*(size[0]+GAP)+10, 4), text, font=P.font(24), fill='#222')
+        for n, who in enumerate(('reimu', 'marisa')): sheet.paste(drawn[who, k, 'front'], (k*(size[0]+GAP), BAR+n*(size[1]+GAP)))
+    sheet.save(path); print(path, sheet.size); return 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); sub = ap.add_subparsers(dest='do', required=True)
     for name in ('strip', 'film', 'sheet'):
         p = sub.add_parser(name); p.add_argument('film'); p.add_argument('--size', type=int, nargs=2)
         if name == 'strip': p.add_argument('--at', type=float, nargs='+'); p.add_argument('--only', choices=['old', 'fixed', 'new']); p.add_argument('--view'); p.add_argument('--columns', type=int); p.add_argument('--near', type=float, nargs=4, help='center and radius of the picture'); p.add_argument('--out', default='strip')
         if name == 'sheet': p.add_argument('--moments', type=int, default=24); p.add_argument('--cell', type=int, default=480); p.add_argument('--columns', type=int, default=6)
-    args = ap.parse_args(); film = films()[args.film]; size = args.size or film.get('size', SIZE)
+    sub.add_parser('faces'); args = ap.parse_args()
+    if args.do == 'faces': return face_picture(OUT/'faces.png')
+    film = films()[args.film]; size = args.size or film.get('size', SIZE)
     if args.do == 'strip':
         looks = [v for v in film['views'] if not args.view or v['name'] == args.view]
         if args.near: looks = [dict(v, center=args.near[:3], radius=args.near[3]) for v in looks]
