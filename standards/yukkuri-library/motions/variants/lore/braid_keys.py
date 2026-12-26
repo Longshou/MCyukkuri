@@ -305,19 +305,21 @@ def curl_tracks(model, samples, limb, keys, side, head, partner=0., inward=0., r
     the tip's: the root comes `lead` seconds later (a wanted movement: the tip goes first and the strand follows it) or earlier
     with a negative lead (a strand let go: it falls from above and the tip trails). Every segment glides through its own keys
     (`glide`) and the bones are turned onto the segments without twisting. Where the strand would dip into the ground (`head(t)` is
-    the matrix that carries it) its lower links curl as much further as clears it, the root not at all."""
-    bones = tail_chain(model, root_bone); n = len(bones); idx = np.arange(n)
+    the matrix that carries it) its lower links curl as much further as clears it, the root not at all.
+    A lock on one bone cannot bend: it swings a little, as far as a strand does near its root."""
+    names = {b['name']: i for i, b in enumerate(model['bones'])}
+    bones = tail_chain(model, root_bone) if f'{root_bone or "hand_right"}_tip' in names else [names[root_bone]]; n = len(bones); idx = np.arange(n)
     V = np.array(model['vertices']).reshape(-1, 8)[:, :3]; W = np.array(model['weights'])
     pivots = np.array([model['bones'][b]['pivot'] for b in bones], float)
     own = V[(W[:, 0] == bones[-1]) & (W[:, 2] < .5) | (W[:, 1] == bones[-1]) & (W[:, 2] >= .5)]
     rest = np.vstack([pivots, own[int(np.argmax(np.linalg.norm(own-pivots[-1], axis=1)))]]); seg = np.diff(rest, axis=0)
-    run = np.concatenate([[0.], np.cumsum(np.linalg.norm(seg, axis=1))]); middle = (run[1:]+run[:-1])/2/run[-1]
+    run = np.concatenate([[0.], np.cumsum(np.linalg.norm(seg, axis=1))]); middle = (run[1:]+run[:-1])/2/run[-1] if n > 1 else np.array(CURL_STATIONS[1:2])
     at = lambda values: np.interp(middle, CURL_STATIONS, values)
     posed = [(k[0], k[1], curl_shape(limb, limb['poses'][k[1]], partner)) for k in keys if k[1] != 'rest']; times, curl, front = [], [], []
     for t, name, *lead in keys:
         # A hanging strand heads nowhere: it leaves and meets rest on the heading of the pose nearest to it.
         _, near, pose = min(posed, key=lambda k: abs(k[0]-t))
-        times.append(t+(lead[0] if lead else 0.)*(1-idx/(n-1)))
+        times.append(t+(lead[0] if lead else 0.)*(1-idx/max(1, n-1)))
         curl.append(np.zeros(n) if name == 'rest' else at(pose['curl'])); front.append(at(pose['front'])-inward*middle*(near in limb.get('round', ())))
     times, curl, front = np.array(times), np.radians(np.array(curl, float)), np.radians(np.array(front, float))
     if (np.diff(times, axis=0) <= 0).any(): raise ValueError(f'{model["id"]}: two curl keys of one segment meet')

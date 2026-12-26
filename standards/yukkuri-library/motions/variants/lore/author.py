@@ -1240,12 +1240,13 @@ def clip_snuggle(action, t, c, height):
     # cheeks. The cheek is the pivot of everything: it is brought in once (`near_keys`) to a point straight beside the feet and only
     # slides up and down there, so the partner's skin is met and never entered whatever the partner's kind and size. `rub_keys` are the
     # strokes, up for the partner on the right while the other goes down; the body swings and stretches behind the cheek.
+    # Cheek comes to cheek of another size too: a small one lifts its near side by leaning back (`lean`, degrees), a big one sinks down (`sink`, share of the height).
     side, near, rub = c['side'], keyed(t, c['near_keys']), c['side']*keyed(t, c['rub_keys'])
     swing = c['side']*keyed(t-c['swing_lag'], c['rub_keys'])
-    h = 1+c['stretch']*rub+c['breath']*sum(bump((t-a)/(b-a)) for a, b in c['breaths'])
+    h = 1+c['stretch']*rub-c['sink']*near+c['breath']*sum(bump((t-a)/(b-a)) for a, b in c['breaths'])
     s = [h**-.5, h, h**-.5]
     turn = keyed(t, c['turn_keys'])
-    r = [c['pitch']*near, -side*(c['turn']*turn+c['swing_yaw']*swing), side*c['swing_roll']*rub]
+    r = [c['pitch']*near, -side*(c['turn']*turn+c['swing_yaw']*swing), side*(c['swing_roll']*rub+c['lean']*near)]
     x, y, z = c['cheek']; angle = math.radians(c['turn'])
     cheek = TOOLS['euler'](r) @ (np.array(s)*[side*x, y, z])
     shift = [near*(side*(x*math.cos(angle)-z*math.sin(angle)+c['slide']*height)-cheek[0]), -near*(cheek[2]+c['root_z'])]
@@ -2377,11 +2378,13 @@ def hair_chain_tracks(model, samples, c, cfg):
 def curl_limbs(model, c):
     """The hair strands a `curl_limb` clip moves from the tip, as (root bone, group, keys, side): the one on the partner's side by
     the clip's `curl_keys`, the other by its `curl_keys_far`. A body without such a strand on a side, or with one that has no
-    links, has none there (Marisa's only braid is on her right)."""
+    links, has none there (Marisa's only braid is on her right); but where the limb takes `any` strand, a loose lock on one bone moves too."""
     out = []
     for keys, side in (('curl_keys', c['side']), ('curl_keys_far', -c['side'])) if 'curl_limb' in c else ():
-        bone = 'hand_right' if side > 0 else 'hand_left'; group = appendage_group(model, bone)[1]
-        if c.get(keys) and group in (*FRONT_LOCK_GROUPS, 'braid_chain') and hair_chain_bones(model, bone): out.append((bone, group, c[keys], side))
+        for bone in (f'{kind}_{"right" if side > 0 else "left"}' for kind in ('hand', 'sideburn')) if c.get(keys) else ():
+            group = appendage_group(model, bone)[1]
+            if group and c['curl_limb'].get('any') or group in (*FRONT_LOCK_GROUPS, 'braid_chain') and hair_chain_bones(model, bone):
+                out.append((bone, group, c[keys], side))
     return out
 
 
@@ -2838,19 +2841,15 @@ def headwear_press_tracks(model, samples, c):
 
 def hat_tip_tracks(model, samples, c, height):
     """`hat_tip`: the worn hat tipped up on the side of the partner. `keys` are degrees (times a form's own `gain`, for a lower hanging
-    hat, and the clip's `hat_gain`), `hinge` the half width of the crown it sits on (share of the body height): it tips over the far
-    edge of the crown, which keeps the far brim off her hair and face, and slides out over that edge by up to `slide` (share of the
-    height). The partner is straight beside her, or as far in front as the clip's `turn` turns her to it."""
+    hat), `hinge` the half width of the crown it sits on (share of the body height): it tips over the far
+    edge of the crown, which keeps the far brim off her hair and face. The partner is straight beside her."""
     if 'hat_tip' not in c: return []
     tip = c['hat_tip']; bone = next(i for i, b in enumerate(model['bones']) if b['name'] == tip.get('bone', 'hat_follow'))
-    gain = tip.get('gain', {}).get(model['id'], 1.)*c.get('hat_gain', 1.); hinge, slide = tip['hinge']*height, gain*tip.get('slide', 0.)*height
-    angle = math.radians(c.get('turn', 0.)); x, z = c['side']*math.cos(angle), -math.sin(angle); top = max(a for _, a in tip['keys'])
-    turn, move = [], []
+    gain = tip.get('gain', {}).get(model['id'], 1.); hinge = tip['hinge']*height; turn, move = [], []
     for t in samples:
-        a = keyed(t, tip['keys']); q = math.radians(gain*a); n, m, k = -z*math.sin(q), x*math.sin(q), 1-math.cos(q); out = slide*a/top
-        R = np.array([[1-k*x*x, -m, -k*x*z], [m, 1-k, -n], [-k*x*z, n, 1-k*z*z]]); back = hinge*k+out
-        turn.append([round(t, 8), *[round(v, 5)+0. for v in TOOLS['to_euler'](R)]])
-        move.append([round(t, 8), round(-x*back, 5)+0., round(hinge*math.sin(q)-out*math.tan(q), 5), round(-z*back, 5)+0.])
+        q = math.radians(gain*keyed(t, tip['keys']))
+        turn.append([round(t, 8), 0., 0., round(math.degrees(c['side']*q), 5)+0.])
+        move.append([round(t, 8), round(-c['side']*hinge*(1-math.cos(q)), 5)+0., round(hinge*math.sin(q), 5), 0.])
     return [{'bone': bone, 'channel': 'rotation', 'keys': turn}, {'bone': bone, 'channel': 'position', 'keys': move}]
 
 
