@@ -14,6 +14,7 @@ import io.github.longshou.mcyukkuri.intent.Step;
 import io.github.longshou.mcyukkuri.motor.action.Face;
 import io.github.longshou.mcyukkuri.motor.action.Paddle;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Supplier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
@@ -27,14 +28,18 @@ final class LateBirthBoat implements Intent {
     private static final double GREET_GAP = 1.6;
 
     private final YukkuriEntity mate;
+    private final UUID broodId;
     private final LateFather state = new LateFather();
     private final long started;
 
     LateBirthBoat(YukkuriEntity mate, FamilyData.Brood brood) {
         this.mate = mate;
+        this.broodId = brood.id;
         this.started = mate.level().getGameTime();
         state.begin(mate, brood);
     }
+
+    UUID broodId() { return broodId; }
 
     @Override public String id() { return "late_birth"; }
     @Override public long deadline() { return started + (long) DriveWeights.of(AquaticGoal.DOMAIN, "late_birth_ticks"); }
