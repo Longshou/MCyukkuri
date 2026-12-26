@@ -7292,17 +7292,18 @@
         }
       ]
     },
-    "sad_startle_impact_teary_medium": {
-      "name": ["受击求饶", "受惊一缩，疼过了抬起眼，含满泪望着对方"],
+    "sad_beg_begging_mercy_medium_t60": {
+      "name": ["受击求饶", "伏低身子抬起眼，含满泪望着对方"],
       "loop": false,
       "hold": "MEDIUM",
       "lean": {"attachment": 0.6, "self_control": -0.4},
+      "ticks": 60,
       "steps": [
         {
-          "clip": "startle",
+          "clip": "beg",
           "intensity": 1,
           "tempo": 1,
-          "faces": [[0, "impact_teary"], [0.5, "begging_mercy"]]
+          "faces": [[0, "begging_mercy"]]
         }
       ]
     },
@@ -11313,7 +11314,7 @@
     "sad.stranger_look": {"name": ["悲伤：回望陌生人", "「悲伤：回望陌生人」：按个体的悲伤程度停留"], "family": "sad", "cause": "danger", "tag": "pleading", "intensity": 2, "rows": [{"row": "sad_look_around_blank_frown_medium"}]},
     "sad.stray_snubbed": {"name": ["悲伤：被冷落", "「悲伤：被冷落」：按个体的悲伤程度停留"], "family": "sad", "cause": "refused", "tag": "wronged", "intensity": 2, "rows": [{"row": "sad_shy_teary_frown_short"}]},
     "sad.street_warning": {"name": ["悲伤：街头被警告", "「悲伤：街头被警告」：按个体的悲伤程度停留"], "family": "sad", "cause": "worry_other", "tag": "lonely", "intensity": 1, "rows": [{"when": {"band": "wary"}, "row": "sad_idle_side_teary_short"}, {"row": "fear_idle_confused_small_short"}]},
-    "sad.struck_plea": {"name": ["悲伤：受击求饶", "「悲伤：受击求饶」：按个体的悲伤程度停留"], "family": "sad", "cause": "hurt", "tag": "pleading", "intensity": 3, "rows": [{"row": "sad_startle_impact_teary_medium"}]},
+    "sad.struck_plea": {"name": ["悲伤：受击求饶", "「悲伤：受击求饶」：按个体的悲伤程度停留"], "family": "sad", "cause": "hurt", "tag": "pleading", "intensity": 3, "rows": [{"row": "sad_beg_begging_mercy_medium_t60"}]},
     "sad.swaddle_retention": {"name": ["悲伤：襁褓憋闷", "「悲伤：襁褓憋闷」：按个体的悲伤程度停留"], "family": "sad", "cause": "hurt", "tag": "pain", "intensity": 2, "rows": [{"row": "sad_idle_squeezed_frown_medium"}]},
     "sad.toilet_accident": {"name": ["悲伤：如厕失误", "「悲伤：如厕失误」：按个体的悲伤程度停留"], "family": "sad", "cause": "mishap", "tag": "sheepish", "intensity": 2, "rows": [{"row": "shy_default"}]},
     "sad.wait_child": {"name": ["悲伤：等待孩子", "「悲伤：等待孩子」：按个体的悲伤程度停留"], "family": "sad", "cause": "wait", "tag": "lonely", "intensity": 1, "rows": [{"row": "sad_idle_neutral_medium"}]},
