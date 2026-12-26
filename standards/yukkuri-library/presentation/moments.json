@@ -5792,13 +5792,13 @@
         }
       ]
     },
-    "disgust_look_around_drawn_frown_short": {
-      "name": ["皱眉犯馋（短）", "皱着眉左右张望，嘴边挂下口水"],
+    "disgust_idle_drawn_frown_short": {
+      "name": ["皱眉犯馋（短）", "皱着眉直直看着，嘴边挂下口水"],
       "loop": false,
       "hold": "SHORT",
       "steps": [
         {
-          "clip": "look_around",
+          "clip": "idle",
           "intensity": 1,
           "tempo": 1,
           "faces": [[0, "drawn_frown"]]
@@ -11275,7 +11275,7 @@
     "sad.bullied_hatless": {"name": ["悲伤：无帽受欺", "「悲伤：无帽受欺」：当着旁人被欺负，又气又羞，按个体停留"], "family": "sad", "cause": "dominate", "tag": "wronged", "intensity": 2, "rows": [{"row": "sad_idle_humiliated_medium"}]},
     "sad.care_approach_failed": {"name": ["悲伤：照料接近失败", "「悲伤：照料接近失败」：按个体的悲伤程度停留"], "family": "sad", "cause": "obstacle", "tag": "downcast", "intensity": 1, "rows": [{"row": "sad_mood_droop_confused_small_short_t60"}]},
     "sad.carrion_flinch": {"name": ["悲伤：尸臭退缩", "「悲伤：尸臭退缩」：按个体的悲伤程度停留"], "family": "sad", "cause": "bad_food", "tag": "revulsion", "intensity": 2, "rows": [{"when": {"band": "high"}, "row": "sad_startle_horrified_medium_from_startle"}, {"when": {"band": "mid"}, "row": "sad_shake_bad_taste_small_medium"}, {"row": "sad_shake_distaste_medium"}]},
-    "sad.carrion_probe": {"name": ["悲伤：尸臭试探", "「悲伤：尸臭试探」：臭味浓时又恶心又馋：胆大的皱着眉张望，自制的侧着身偷看，其余先闭眼作呕再偷看；臭味淡时左右张望嗅探"], "family": "sad", "cause": "hunger", "tag": "downcast", "intensity": 1, "rows": [{"when": {"band": "bold"}, "row": "disgust_look_around_drawn_frown_short"}, {"when": {"band": "controlled"}, "row": "disgust_idle_drawn_peek_short"}, {"when": {"band": "waver"}, "row": "disgust_idle_drawn_waver_short"}, {"row": "sad_look_around_concerned_short"}]},
+    "sad.carrion_probe": {"name": ["悲伤：尸臭试探", "「悲伤：尸臭试探」：臭味浓时又恶心又馋：胆大的皱着眉盯着，自制的侧着身偷看，其余先闭眼作呕再偷看；臭味淡时左右张望嗅探"], "family": "sad", "cause": "hunger", "tag": "downcast", "intensity": 1, "rows": [{"when": {"band": "bold"}, "row": "disgust_idle_drawn_frown_short"}, {"when": {"band": "controlled"}, "row": "disgust_idle_drawn_peek_short"}, {"when": {"band": "waver"}, "row": "disgust_idle_drawn_waver_short"}, {"row": "sad_look_around_concerned_short"}]},
     "sad.carrion_stench_walk": {"name": ["悲伤：尸臭走避", "「悲伤：尸臭走避」：按个体的悲伤程度停留"], "family": "sad", "cause": "bad_food", "tag": "downcast", "intensity": 1, "rows": [{"when": {"band": "tearful"}, "row": "sad_idle_distaste_medium"}, {"row": "sad_idle_distaste_medium"}]},
     "sad.child_hungry": {"name": ["悲伤：幼体饥饿", "「悲伤：幼体饥饿」：按个体的悲伤程度停留"], "family": "sad", "cause": "hunger", "tag": "pleading", "intensity": 2, "rows": [{"row": "sad_idle_teary_short"}]},
     "sad.child_lost": {"name": ["悲伤：孩子走失", "「悲伤：孩子走失」：按个体的悲伤程度停留"], "family": "sad", "cause": "separation", "tag": "sorrow", "intensity": 3, "rows": [{"row": "sad_idle_tongue_cry_medium"}]},

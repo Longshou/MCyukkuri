@@ -1203,8 +1203,8 @@ public final class YukkuriLife {
     }
     /** A free stray with no one's lead sees held food from afar; pets, house bodies and the wild keep the plain reach. */
     public boolean widensFoodNotice() { return entity.status().identity() == Identity.STRAY && entity.getLeashHolder() == null; }
-    /** The fact that food before its eyes finds this body starved to its limit, for the performances of its greed. */
-    public String foodBand() { return HungerFace.starved(nutrition, personality.temperament()) ? "starved" : ""; }
+    /** Whether food before its eyes finds this body starved to its limit. */
+    public boolean faintForFood() { return HungerFace.starved(nutrition, personality.temperament()); }
 
     /** How far this body takes a held serving as an invitation now (see {@link HungerDrive#noticeRange}). */
     public double foodNoticeRange() {
@@ -1225,7 +1225,7 @@ public final class YukkuriLife {
         noticedPlayer = player.getUUID();
         noticedAt = now;
         noticeBeatUntil = now + beat;
-        Performances.play(entity, "body.food_notice_drool", Facts.of("").band(foodBand()));
+        Performances.play(entity, "body.food_notice_drool", Facts.of("").band(faintForFood() ? "starved" : ""));
         GameplayLog.limited(entity, "meal", "food_noticed", NOTICE_COOLDOWN, "noticed a held serving player={} distance={} beat={} nutrition={} boldness={}",
                 player.getUUID(), entity.distanceTo(player), beat, nutrition, personality.boldness());
         return true;
