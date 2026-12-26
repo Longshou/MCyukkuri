@@ -144,11 +144,14 @@ public final class ForageGoal extends DriveGoal {
 
     @Override protected List<Desire> wants() {
         if (!eligible()) return List.of();
+        if (!running && target == null && (entity.life().nutrition() >= 30 || entity.family().keepsToParent())) return List.of();
         double want = NeedDesire.graze(entity.life().nutrition(), target != null, running);
         return List.of(Desire.offer("forage", "graze", null, want, 0, Tier.ORDINARY,
                 () -> List.of(entity.blockPosition(), (int) (entity.life().nutrition() / 10)),
                 () -> target == null ? "search" : "plant=" + target.toShortString()));
     }
+
+    @Override public boolean refusesWhenDeclined() { return true; }
 
     @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
         if (!prepare()) return false;

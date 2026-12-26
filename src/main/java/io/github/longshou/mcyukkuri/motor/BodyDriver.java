@@ -57,6 +57,8 @@ public final class BodyDriver {
     private Outcome last, refusal;
     /** The action that produced {@link #last}: its own check refused it, or it ended running. */
     private String lastAction;
+    private String lastLoggedAction;
+    private Vec3 lastLoggedVelocity;
     /** The pose the last ended action showed on its final tick, and that tick (see {@link #endedPose()}). */
     private MotionPose endedPose = MotionPose.NONE;
     private long endedPoseTick = Long.MIN_VALUE;
@@ -184,8 +186,15 @@ public final class BodyDriver {
         if (body.level().isClientSide) return TravelMode.PASS;
         TravelMode mode = current == null ? fall() : drive();
         if (mode == TravelMode.PASS && body.isAlive() && body.isInWaterOrBubble() && !body.predatorFlying()) buoy();
-        if (StatusEvents.trace()) GameplayLog.event(body, "move",
-                "travel action={} at={} velocity={}", current == null ? "none" : current.id(), body.position(), body.getDeltaMovement());
+        if (StatusEvents.trace()) {
+            String action = current == null ? "none" : current.id();
+            Vec3 velocity = body.getDeltaMovement();
+            if (!"none".equals(action) || !action.equals(lastLoggedAction) || !velocity.equals(lastLoggedVelocity)) {
+                lastLoggedAction = action;
+                lastLoggedVelocity = velocity;
+                GameplayLog.event(body, "move", "travel action={} at={} velocity={}", action, body.position(), velocity);
+            }
+        }
         return mode;
     }
 
