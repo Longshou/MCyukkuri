@@ -86,9 +86,10 @@ class PersonMathTest {
 
     @Test void stagesAdvanceStepwiseUnlessUrgentAndSettlingScalesByIdentity() {
         assertEquals(Stage.NOTICED, advanceStage(null, Attitude.KEEP_OFF, .5, false, 0));
+        assertEquals(Attitude.WARY, stagedAttitude(Attitude.KEEP_OFF, Stage.NOTICED));
         assertEquals(Stage.NOTICED, advanceStage(Stage.NOTICED, Attitude.KEEP_OFF, .5, false, 4));
         assertEquals(Stage.LOOKED, advanceStage(Stage.NOTICED, Attitude.KEEP_OFF, .5, false, STAGE_BEAT));
-        assertEquals(Attitude.CURIOUS, stagedAttitude(Attitude.KEEP_OFF, Stage.LOOKED));
+        assertEquals(Attitude.WARY, stagedAttitude(Attitude.KEEP_OFF, Stage.LOOKED));
         assertEquals(Stage.WARY, advanceStage(Stage.LOOKED, Attitude.KEEP_OFF, .5, false, STAGE_BEAT));
         assertEquals(Attitude.WARY, stagedAttitude(Attitude.KEEP_OFF, Stage.WARY));
         assertEquals(Stage.DRAW_BACK, advanceStage(Stage.WARY, Attitude.KEEP_OFF, .5, false, STAGE_BEAT));

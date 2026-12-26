@@ -119,13 +119,13 @@ public final class Disposition {
 
     /** Settles the single tone before a presentation row is picked so the face row and line share one tone. */
     public static Tone tone(Answer a, Inputs i, boolean angry, boolean joy, boolean subdued) {
-        if (subdued || i.group() == Group.SLAVE) return Tone.TIMID;
+        if ((subdued && !angry) || i.group() == Group.SLAVE) return Tone.TIMID;
         var t = i.temperament();
         boolean harmed = i.ownerTie() <= 0 && (i.harmedSelf() || i.harmedKin());
         if (harmed && !angry) return Tone.CAREFUL;
-        if (a.guard() < .75 && a.stance() >= .38 && (t.cocky() >= .30 || t.selfControl() < 40 && t.boldness() >= 60))
+        if ((a.guard() < .75 || angry) && a.stance() >= .38 && (t.cocky() >= .30 || t.selfControl() < 40 && t.boldness() >= 60))
             return Tone.INSOLENT;
-        if (a.guard() < .70 && (a.stance() >= .18 || angry && t.boldness() >= 55 || joy && t.boldness() >= 70 && i.group() != Group.OWNED))
+        if ((a.guard() < .70 || angry) && (a.stance() >= .18 || angry && t.boldness() >= 55 || joy && t.boldness() >= 70 && i.group() != Group.OWNED))
             return Tone.PROUD;
         if (a.guard() >= .42 && (t.clever() >= .65 || harmed)) return Tone.CAREFUL;
         if (a.guard() >= .52 || t.timid() >= .75 && a.guard() >= .32) return Tone.TIMID;

@@ -1211,7 +1211,10 @@ public final class YukkuriSocial implements MotorOwner {
         }
         if (wariness > .50) {
             if (task == Task.OWNER_RETURN) hesitateAtOwner(wariness);
-            else stop();
+            else {
+                if (target instanceof LivingEntity person) entity.person().noteApproach(person, false);
+                stop();
+            }
             return;
         }
         if (!approachGreeting()) return;

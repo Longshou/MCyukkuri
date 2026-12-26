@@ -46,6 +46,16 @@ class DispositionTest {
         assertEquals(Tone.CAREFUL, tone(aClever, wildClever, false, false, false));
         assertEquals(Tone.TIMID, tone(aWildTimid, wildTimid, false, false, false));
         assertEquals(Tone.TIMID, tone(aSlave, slave, false, false, false));
+        // Rage onset/peak marks EmotionCourse.subdued()=true; a defiant raging body stays insolent/proud instead of turning timid.
+        var struckCocky = with(wildCocky, SpeciesLean.NEUTRAL, 1.0, -20, 14, true, false, Target.PERSON, false);
+        var aStruckCocky = reckon(struckCocky);
+        assertTrue(aStruckCocky.guard() >= .75, "disliked struck wild body has high guard");
+        assertEquals(Tone.INSOLENT, tone(aStruckCocky, struckCocky, true, false, true));
+        assertEquals(Tone.CAREFUL, tone(aStruckCocky, struckCocky, false, false, false));
+        var boldStray = base(new Temperament(50, 50, 70, 50, 60), Group.STRAY);
+        assertEquals(Tone.PROUD, tone(reckon(boldStray), boldStray, true, false, true));
+        assertEquals(Tone.TIMID, tone(aCocky, wildCocky, false, false, true));
+        assertEquals(Tone.TIMID, tone(aSlave, slave, true, false, true));
     }
 
     @Test void wildWarmsSlowerAndHistoryAndAgeAndSpeciesLeanOrder() {

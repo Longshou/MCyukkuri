@@ -91,10 +91,10 @@ public final class PersonMath {
         return current;
     }
 
-    /** Caps a raw attitude to match a stepwise stage so EASY does not snap straight to KEEP_OFF without looking or turning wary. */
+    /** Caps a raw attitude to match a stepwise stage so EASY does not snap straight to KEEP_OFF without first turning wary. */
     public static Attitude stagedAttitude(Attitude raw, Stage stage) {
         if (raw == Attitude.KEEP_OFF && stage.ordinal() < Stage.DRAW_BACK.ordinal())
-            return stage == Stage.WARY ? Attitude.WARY : Attitude.CURIOUS;
+            return Attitude.WARY;
         return raw;
     }
 
