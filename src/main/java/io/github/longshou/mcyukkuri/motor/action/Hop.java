@@ -120,7 +120,8 @@ public final class Hop implements Action {
         var origin = body.position();
         var ability = BodyAbility.of(body);
         return target.subtract(origin).horizontalDistance()
-                <= ability.runningReach(runUp.horizontalDistance(), target.y - origin.y) + ArcSolver.REACH_SLACK;
+                <= ArcSolver.runningReach(ability.hopHeight(), ability.hopReach() + ArcSolver.REACH_SLACK,
+                        runUp.horizontalDistance(), target.y - origin.y, ability.hopSpeed());
     }
     /** Real ground contact, before the landing clip finishes recovering. */
     public boolean contacted() { return seatHost == null && completedLegs > 0; }

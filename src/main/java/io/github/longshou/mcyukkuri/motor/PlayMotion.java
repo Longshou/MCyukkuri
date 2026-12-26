@@ -127,7 +127,7 @@ public final class PlayMotion {
         body.motor().propulsion(step.x, 0, step.z, Math.min(pace, Gait.HUMAN_WALK));
         boolean down = target.y <= body.getY() - STEP_DOWN;
         boolean rim = down && !SurfaceApproach.stands(body, body.position().add(step.x, 0, step.z));
-        if (body.onGround() && body.horizontalCollision && (rim || blockedByGeometry(body, step))
+        if (body.onGround() && body.horizontalCollision && (blockedByGeometry(body, step) || rim && !blockedByBody(body, step))
                 && !BodyAbility.cannotSpring(body)) {
             // On a rim or lip the walk is refused, but the body cannot stand where its next waypoint lies: step down to it.
             double rise = Math.clamp((target.y - body.getY()) + 0.22, 0.22, BodyAbility.of(body).hopHeight());
@@ -146,6 +146,12 @@ public final class PlayMotion {
     private static boolean blockedByGeometry(YukkuriEntity body, Vec3 step) {
         return body.level().getBlockCollisions(body,
                 body.getBoundingBox().expandTowards(step.x, 0, step.z).deflate(1.0E-4)).iterator().hasNext();
+    }
+
+    private static boolean blockedByBody(YukkuriEntity body, Vec3 step) {
+        return !body.level().getEntitiesOfClass(YukkuriEntity.class,
+                body.getBoundingBox().expandTowards(step.x, 0, step.z),
+                other -> other != body && other.isAlive() && !other.isPassenger()).isEmpty();
     }
 
     /** Downhill slide glide along the chute, turning forward first and capped by the body's gait ceiling. */

@@ -403,14 +403,22 @@ public final class Headcount {
     }
 
     /** The young she has with her, by what she saw or heard of them lately (one trailing behind her back too): none that is at home
-     *  while she is out, exploring or left for good. One she left to come back for is with her again once she is back beside it. */
+     *  while she is out, exploring or left for good. A mobile child that merely stepped off the spot she last saw it on is still
+     *  with her until that sighting grows old. One she left to come back for is with her again once she is back beside it. */
     public List<YukkuriEntity> company() {
-        return withinCall().stream().filter(y -> {
-            var id = y.getUUID();
+        var p = body().life().personality();
+        long retention = CompanionMath.retentionTicks(p.intelligence(), p.attachment());
+        return loaded(id -> {
+            var e = memory().entry(id);
+            if (e == null || !memory().local(e)) return false;
+            var a = assess(id);
+            boolean kept = memory().current(id) || a.protectedNear()
+                    || e.age(now()) < retention && e.observation().couldWalkOff();
+            if (!kept) return false;
             var account = account(id);
-            return account == Account.NONE && (assess(id).near() || !memory().entry(id).observation().home())
+            return account == Account.NONE && (a.near() || !e.observation().home())
                     || account == Account.LEFT_RETURN && !away(id, episode(id));
-        }).toList();
+        });
     }
 
     public void tellStay(UUID id, BlockPos at) {

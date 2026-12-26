@@ -60,7 +60,7 @@ public final class ShelterPlacement {
             if(!level.hasChunkAt(pos)||!level.getFluidState(pos).isEmpty()||level.getBlockEntity(pos)!=null)return false;
             var state=level.getBlockState(pos);
             if(!state.isAir()&&!state.is(Blocks.SHORT_GRASS)&&!state.is(Blocks.FERN)
-                    &&!state.is(Blocks.SNOW))return false;
+                    &&!state.is(Blocks.DEAD_BUSH)&&!state.is(Blocks.SNOW))return false;
             if(pos.getY()==plan.center.getY() && (!level.getFluidState(pos.below()).isEmpty()
                     ||!level.getBlockState(pos.below()).isFaceSturdy(level,pos.below(),Direction.UP)))return false;
         }
