@@ -7,6 +7,8 @@ import io.github.longshou.mcyukkuri.social.Temperament;
 final class HatToss {
     /** The share of tosses of one as bold or as merry as can be and well rested: a flourish, never a habit. */
     static final double MOST = .7;
+    /** How high the hat goes over her at full size, with its own height (blocks; `throw` of the clip). */
+    static final double RISE = 2.2;
 
     private HatToss() {}
 
