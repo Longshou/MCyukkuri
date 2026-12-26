@@ -351,7 +351,7 @@ public final class Hop implements Action {
         var brim = wornBrim == null ? null : brimClearance(body, brimYaw);
         float startYaw = delay == 0 && travelTurn(body) ? body.yBodyRot : yaw;
         var result = runUp == null
-                ? ArcSolver.lowest(from, to, ability.hopHeight(), ability.hopReach(), ability.scale(), ability.hopSpeed(),
+                ? ArcSolver.lowest(from, to, ability.hopHeight(), ability.hopReach(), ability.scale(), ability.leapSpeed(),
                         points -> clear(body, start, anchor, hosts, points, delay, startYaw, yaw, brim), visibleRise, diagnose)
                 : ArcSolver.running(from, to, ability.hopHeight(), ability.hopReach(), vec(runUp), ability.hopSpeed(),
                         points -> clear(body, start, anchor, hosts, points, delay, yaw));

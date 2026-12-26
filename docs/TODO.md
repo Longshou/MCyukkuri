@@ -181,6 +181,11 @@
   - `hat_left_ashore_sever`、`sacrifice_hide`、`carry_home`、`marisa_explore`、`alice_hunt`、`settle_desert`、`rescue_child`：已接入待试玩。`Headcount.company()` 保留刚移出视线点的可走动幼体；`ParentCarry.runToRefuge()` 落地后再选避难点；`SurfaceApproach` 换目标时重置 `doorwayWatch` 且 `Detour.open` 不让绕行角切进负 ID 实墙、`NestApproach.rim` 补上大窝圆角；`ExpeditionDrive` 开场让路时不抢朝向且 `idleForPassage` 不打断正在播反应的个体；`Hop.withinReach()` 与 `ArcSolver.running` 对齐；`ShelterPlacement.canPlace()` 放行 `DEAD_BUSH`；`Motor.groundTravel` 不拦截爬行幼体被外力推过岸沿的惯性，待冒烟确认。
   - 云端冒烟打包：未做。`colab_pool.py` 每个任务都上传整条分支，应以 GitHub 上已有的提交为基准。
   - `sweet_lure_box` 掉落表引用了不存在的物品，启动时报一条解析错误（加工所道具，旧有）：未做。
+  - `boat_toilet`：部分接入。`Gait.hop` 恢复 `.24+.60*size`，另设 `Gait.leap`/`leapSpeed`（`.48+.36*size`）供单次落点跳跃使用。
+  - `yard_owner_return`：部分接入。饲主回屋途中见 3 格内自家迎接宠物停步注视（`HumanNpc`、`YukkuriSocial.welcoming`）。
+  - `rump_dance`：部分接入。开跳释放日常让路提示，旁观者改为同主家养。
+  - `nutrition_age`、`wall_tuck`、`oni_shop`、`home_greedy`、`care_attitude`：部分接入。分别适配台词队列、精力 45、静止橱窗顾客、屋内站位与初始朝向。
+  - `kid_boat_play`、`rain_shelter_full`（约四到六成且少见，交用户看；`excited_leak`、`return_jealousy` 为掷骰）：未做。
 
 ## 流程与工具
 

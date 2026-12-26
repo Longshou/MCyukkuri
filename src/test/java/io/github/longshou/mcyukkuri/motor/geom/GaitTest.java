@@ -35,7 +35,12 @@ class GaitTest {
         assertTrue(Gait.swim(10, 1) < Gait.walk(10, 1));
         assertTrue(Gait.walk(10, 1) < Gait.HUMAN_WALK);
         assertTrue(Gait.hop(.45, 1) < Gait.hop(1, 1));
+        assertTrue(Gait.hop(.40, 1) < Gait.leap(.40, 1));
+        assertEquals(Gait.hop(1, 1), Gait.leap(1, 1), 1e-9);
+        assertEquals(Gait.HUMAN_WALK * (.24 + .60 * .40), Gait.hop(.40, 1), 1e-9);
+        assertEquals(Gait.HUMAN_WALK * (.48 + .36 * .40), Gait.leap(.40, 1), 1e-9);
         assertTrue(Gait.hop(1.5, Gait.temperament(100)) < Gait.HUMAN_WALK);
+        assertTrue(Gait.leap(1.5, Gait.temperament(100)) < Gait.HUMAN_WALK);
     }
 
     /** A walk from the origin facing {@code yaw} to a point: the widest it strays from the straight line and the ticks it takes, or -1 when it never gets there. */

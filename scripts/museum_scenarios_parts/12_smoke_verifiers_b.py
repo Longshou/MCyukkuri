@@ -506,6 +506,8 @@ _smoke('oni_shop', 1200, [r'\[shop\][^\n]* action=register shop=[^\n]*kind=ONI [
        forbid=[r'\[interaction\][^\n]* operation started; [^\n]* pose=PIN '],
        readout=[f'yukkuri status {STOCK} raw'])
 next(s for s in S if s.id == 'oni_shop').smoke['commands'] = [
+    # Keep a headless customer on the pavement in front of the oni shop window cage (x=13..17, glass z=14).
+    (70, _window_customer(15.5, 'oni_window_customer')),
     (100, f'execute at {BOOTH.format("reimu", 0)} positioned ~ ~1 ~ run yukkuri scenario tool_click {BOOTH.format("reimu", 0)} pin'),
     # The south-facing template puts the two counter leaves at x16 and x17 relative to the scene origin.
     (200, 'execute positioned ~17.5 ~2 ~2.5 run yukkuri scenario tool_operator enter'),

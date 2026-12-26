@@ -1123,7 +1123,13 @@ public final class DailyLife {
             sendSongNote(current, listener.getX(), listener.getEyeY() + .1, listener.getZ(), .05, .05, .05);
         }
         if (current.kind == Kind.DANCE) {
-            if (current.contact == 1) current.show = new RumpShow(leader, current.companion);
+            if (current.contact == 1) {
+                current.show = new RumpShow(leader, current.companion);
+                // Routine lane courtesy notices end as the dance begins so its happy face shows from tick 1.
+                leader.releaseReaction("yield_pass");
+                leader.releaseReaction("yield_way");
+                leader.releasePerformance("fear.give_way_notice");
+            }
             if (!current.show.shake()) { stop(); return; }
             if (current.show.loosens() && loosened(current)) return;
         }

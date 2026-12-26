@@ -80,6 +80,11 @@ public final class Gait {
         return HUMAN_WALK * Math.min(.94, (.24 + .60 * size) * temperament);
     }
 
+    /** Peak horizontal launch speed of a single aimed leap onto or off another surface (a brim, a ledge, a gap). */
+    public static double leap(double size, double temperament) {
+        return HUMAN_WALK * Math.min(.94, (.48 + .36 * size) * temperament);
+    }
+
     /** Keep light requests linear and leave headroom for stronger ones, even above the usual request range. */
     private static double ease(double value, double knee, double ceiling) {
         double excess = value - knee;
