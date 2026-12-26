@@ -181,7 +181,9 @@ def compatible(moment, event, body):
             return False
     if body == 'predator' and moment in ('near_term', 'in_labour', 'brooding', 'afloat_alone', 'afloat_young', 'carry_head', 'mother_young_afloat', 'mother_young_nest', 'guarding_pile', 'courting', 'in_bout', 'camp_night'):
         return False
-    if event in ADULT_KIN_EVENTS and moment in YOUNG_MOMENTS:
+    if event in ADULT_KIN_EVENTS and (moment in YOUNG_MOMENTS or body in ('juvenile', 'baby')):
+        return False
+    if moment == 'eating' and body == 'baby':
         return False
     if event in ('strike_mate', 'strike_child', 'strike_pregnant', 'pickup_child') and body == 'predator':
         return False
@@ -372,9 +374,11 @@ def generate_plan(preset='full', base_seed=20261226):
 def moment_warmup(moment):
     """Maximum tick cap when polling for the real beginning of a moment."""
     if moment in ('carry_mouth', 'carry_braid', 'carry_head', 'mother_young_afloat'):
-        return 360
+        return 520
     if moment in ('sing_dance', 'courting', 'in_labour', 'brooding', 'drugged_sleep', 'asleep_light', 'asleep_deep'):
-        return 280
+        return 320
+    if moment == 'in_bout':
+        return 160
     if moment in ('asleep_nest', 'asleep_open', 'care_newborn', 'searching_child', 'mourning', 'eating', 'afloat_alone', 'afloat_young'):
         return 200
     return 80
@@ -473,10 +477,11 @@ def _yk_cmd(body_id, x, y, z, u_str, cell_id, role, *, stage_override=None, scal
 
 def _shed_and_large_nest(cx, cz):
     out = []
-    for px in (cx - 2, cx + 2):
-        for pz in (cz - 2, cz + 2):
+    # Center the 6x6 roof symmetrically around the 2x2 large_yukkuri_nest at (cx..cx+1, cz..cz+1).
+    for px in (cx - 2, cx + 3):
+        for pz in (cz - 2, cz + 3):
             out.append(f'fill {px} {FEET} {pz} {px} {FEET + 2} {pz} minecraft:oak_log')
-    out.append(f'fill {cx - 2} {FEET + 3} {cz - 2} {cx + 2} {FEET + 3} {cz + 2} minecraft:oak_planks')
+    out.append(f'fill {cx - 2} {FEET + 3} {cz - 2} {cx + 3} {FEET + 3} {cz + 3} minecraft:oak_planks')
     for part in range(4):
         out.append(f'setblock {cx + (part & 1)} {FEET} {cz + (part >> 1)} mcyukkuri:large_yukkuri_nest[part={part}]')
     return out
@@ -510,7 +515,7 @@ def _build_cell_setup(cell, cx, cz, slot, game_time=0):
 
     main_u = u('main')
     stage_ovr = 'juvenile' if m == 'child_alone' else 'baby' if m == 'newborn' else None
-    energy = 2 if m in ('asleep_nest', 'asleep_open', 'asleep_deep') else 35 if m == 'asleep_light' else 95 if m in ('sing_dance', 'courting') else 85
+    energy = 2 if m in ('asleep_nest', 'asleep_open', 'asleep_light', 'asleep_deep') else 95 if m in ('sing_dance', 'courting') else 85
     nut = 5 if m == 'starving' else 25 if m == 'eating' else 95 if m in ('sing_dance', 'courting') else 85
     boredom = 95 if m == 'sing_dance' else None
     affection = 30 if m == 'sing_dance' else None
@@ -546,6 +551,7 @@ def _build_cell_setup(cell, cx, cz, slot, game_time=0):
     elif m in ('asleep_nest', 'asleep_light', 'asleep_deep'):
         terrain += _shed_and_large_nest(cx, cz)
         nest_pos = (cx, cz)
+        main_x, main_z = cx + 0.5, cz + 2.2
         setup.append(_yk_cmd(b, main_x, main_y, main_z, main_u, cid, 'main', energy=energy, nutrition=nut))
         late.append(f'yukkuri scenario home {main_u} {cx} {FEET} {cz}')
     elif m == 'drugged_sleep':
@@ -561,10 +567,11 @@ def _build_cell_setup(cell, cx, cz, slot, game_time=0):
         terrain += _shed_and_large_nest(cx, cz)
         terrain.append(f'setblock {cx} {FEET} {cz + 4} minecraft:campfire[lit=true]')
         nest_pos = (cx, cz)
+        main_x, main_z = cx + 0.0, cz + 2.4
         mate_u, c1 = u('kin'), u('child')
-        setup.append(_yk_cmd(b, main_x, main_y, main_z + 2.5, main_u, cid, 'main', energy=85, nutrition=85))
-        setup.append(_yk_cmd(kin_body, main_x + 1.5, main_y, main_z + 2.5, mate_u, cid, 'kin', energy=85, nutrition=85))
-        setup.append(_yk_cmd('baby', main_x + 0.5, main_y, main_z + 1.5, c1, cid, 'child', stage_override='baby', energy=80, nutrition=80))
+        setup.append(_yk_cmd(b, main_x, main_y, main_z, main_u, cid, 'main', energy=85, nutrition=85))
+        setup.append(_yk_cmd(kin_body, main_x + 1.8, main_y, main_z, mate_u, cid, 'kin', energy=85, nutrition=85))
+        setup.append(_yk_cmd('baby', main_x + 0.9, main_y, cz + 2.9, c1, cid, 'child', stage_override='baby', energy=80, nutrition=80))
         late += [
             f'yukkuri scenario home {main_u} {cx} {FEET} {cz}',
             f'yukkuri scenario home {mate_u} {cx} {FEET} {cz}',
@@ -576,18 +583,22 @@ def _build_cell_setup(cell, cx, cz, slot, game_time=0):
     elif m == 'mother_young_nest':
         terrain += _shed_and_large_nest(cx, cz)
         nest_pos = (cx, cz)
+        main_x, main_z = cx + 0.2, cz + 2.2
         c1 = u('child')
         setup.append(_yk_cmd(b, main_x, main_y, main_z, main_u, cid, 'main', energy=85, nutrition=85))
-        setup.append(_yk_cmd('baby', main_x + 0.9, main_y, main_z + 0.5, c1, cid, 'child', stage_override='baby', energy=80, nutrition=80))
+        setup.append(_yk_cmd('baby', cx + 1.4, main_y, main_z, c1, cid, 'child', stage_override='baby', energy=80, nutrition=80))
         late += [
             f'yukkuri scenario home {main_u} {cx} {FEET} {cz}',
             f'yukkuri scenario home {c1} {cx} {FEET} {cz}',
             f'yukkuri scenario kin {main_u} {c1} false',
         ]
     elif m == 'eating':
+        food_item = 'minecraft:beef' if b == 'predator' else 'minecraft:apple'
         setup.append(_yk_cmd(b, main_x, main_y, main_z, main_u, cid, 'main', energy=energy, nutrition=25))
-        setup.append(f'summon minecraft:item {main_x:.2f} {main_y:.2f} {main_z + 1.0:.2f} {{Item:{{id:"minecraft:apple",count:2}},Tags:["scn","cell_{cid}"]}}')
-    elif m in ('sing_dance', 'courting', 'in_bout', 'mourning'):
+        setup.append(f'summon minecraft:item {main_x:.2f} {main_y:.2f} {main_z + 1.0:.2f} {{Item:{{id:"{food_item}",count:2}},Tags:["scn","cell_{cid}"]}}')
+    elif m == 'sing_dance':
+        setup.append(_yk_cmd(b, main_x, main_y, main_z, main_u, cid, 'main', energy=energy, nutrition=nut, boredom=boredom, affection=affection))
+    elif m in ('courting', 'in_bout', 'mourning'):
         mate_u = u('kin')
         kin_extra = 'SexDrive:1200' if m == 'courting' else None
         if m == 'courting':
@@ -608,30 +619,32 @@ def _build_cell_setup(cell, cx, cz, slot, game_time=0):
         elif m == 'in_bout':
             late.append(f'yukkuri scenario sumo {main_u} {mate_u}')
     elif m in ('carry_mouth', 'carry_braid'):
-        terrain += _shed_and_large_nest(cx, cz - 10)
-        nest_pos = (cx, cz - 10)
-        setup.append(_yk_cmd(b, main_x, main_y, main_z - 2.0, main_u, cid, 'main', energy=energy, nutrition=nut))
+        terrain += _shed_and_large_nest(cx, cz - 8)
+        nest_pos = (cx, cz - 8)
+        setup.append(_yk_cmd(b, main_x, main_y, cz - 2.5, main_u, cid, 'main', energy=energy, nutrition=nut))
         c1 = u('child')
-        setup.append(_yk_cmd('baby', main_x + 0.8, main_y, main_z + 0.5, c1, cid, 'child', stage_override='baby', energy=80, nutrition=80))
-        late += [f'yukkuri scenario home {main_u} {cx} {FEET} {cz - 10}', f'yukkuri scenario home {c1} {cx} {FEET} {cz - 10}', f'yukkuri scenario kin {main_u} {c1} false']
+        setup.append(_yk_cmd('baby', main_x + 0.8, main_y, cz - 1.0, c1, cid, 'child', stage_override='baby', energy=80, nutrition=80))
+        late += [f'yukkuri scenario home {main_u} {cx} {FEET} {cz - 8}', f'yukkuri scenario home {c1} {cx} {FEET} {cz - 8}', f'yukkuri scenario kin {main_u} {c1} false']
         if m == 'carry_braid':
             c2 = u('child2')
-            setup.append(_yk_cmd('baby', main_x - 0.8, main_y, main_z + 0.5, c2, cid, 'child2', stage_override='baby', energy=80, nutrition=80))
-            late += [f'yukkuri scenario home {c2} {cx} {FEET} {cz - 10}', f'yukkuri scenario kin {main_u} {c2} false']
+            setup.append(_yk_cmd('baby', main_x - 0.8, main_y, cz - 1.0, c2, cid, 'child2', stage_override='baby', energy=80, nutrition=80))
+            late += [f'yukkuri scenario home {c2} {cx} {FEET} {cz - 8}', f'yukkuri scenario kin {main_u} {c2} false']
     elif m == 'care_newborn':
         terrain += _shed_and_large_nest(cx, cz)
         nest_pos = (cx, cz)
+        main_x, main_z = cx + 0.2, cz + 2.2
         c1 = u('child')
         setup.append(_yk_cmd(b, main_x, main_y, main_z, main_u, cid, 'main', energy=85, nutrition=85))
-        setup.append(_yk_cmd('baby', main_x + 0.9, main_y, main_z + 0.5, c1, cid, 'child', stage_override='baby', energy=75, nutrition=20))
-        setup.append(f'summon minecraft:item {main_x + 1.5:.2f} {main_y:.2f} {main_z:.2f} {{Item:{{id:"minecraft:apple",count:2}},Tags:["scn","cell_{cid}"]}}')
+        setup.append(_yk_cmd('baby', cx + 1.4, main_y, main_z, c1, cid, 'child', stage_override='baby', energy=75, nutrition=20))
+        setup.append(f'summon minecraft:item {cx + 0.8:.2f} {main_y:.2f} {cz + 2.8:.2f} {{Item:{{id:"minecraft:apple",count:2}},Tags:["scn","cell_{cid}"]}}')
         late += [f'yukkuri scenario home {main_u} {cx} {FEET} {cz}', f'yukkuri scenario kin {main_u} {c1} true']
     elif m in ('near_term', 'in_labour', 'brooding'):
         terrain += _shed_and_large_nest(cx, cz)
         nest_pos = (cx, cz)
+        main_x, main_z = cx + 0.2, cz + 2.2
         mate_u = u('kin')
         setup.append(_yk_cmd(b, main_x, main_y, main_z, main_u, cid, 'main', energy=85, nutrition=95))
-        setup.append(_yk_cmd('bold_mean', main_x + 1.8, main_y, main_z, mate_u, cid, 'kin', energy=85, nutrition=95))
+        setup.append(_yk_cmd('bold_mean', cx + 1.8, main_y, main_z, mate_u, cid, 'kin', energy=85, nutrition=95))
         late += [
             f'yukkuri scenario home {main_u} {cx} {FEET} {cz}',
             f'yukkuri scenario home {mate_u} {cx} {FEET} {cz}',
@@ -673,8 +686,9 @@ def _build_cell_setup(cell, cx, cz, slot, game_time=0):
         late += [f'yukkuri scenario bond {main_u} {mate_u}', f'yukkuri scenario mate {main_u} {mate_u}']
     if e in ('strike_child', 'pickup_child') and 'child' not in roles:
         c1 = u('child')
-        child_x = bank_x if is_pond else main_x + 1.6
-        setup.append(_yk_cmd('baby', child_x, bank_y, main_z + 0.6, c1, cid, 'child', stage_override='baby', energy=80, nutrition=80))
+        child_x = bank_x if is_pond else main_x - 2.2 if m == 'in_bout' else main_x + 1.6
+        child_z = main_z + 1.5 if m == 'in_bout' else main_z + 0.6
+        setup.append(_yk_cmd('baby', child_x, bank_y, child_z, c1, cid, 'child', stage_override='baby', energy=80, nutrition=80))
         late.append(f'yukkuri scenario kin {main_u} {c1} false')
     if e == 'strike_pregnant':
         if 'kin' not in roles:
@@ -684,9 +698,10 @@ def _build_cell_setup(cell, cx, cz, slot, game_time=0):
         else:
             mate_u = roles['kin']
         if nest_pos is None:
-            nest_cx = cx - 8 if is_pond else cx
-            terrain += _shed_and_large_nest(nest_cx, cz)
-            nest_pos = (nest_cx, cz)
+            nest_cx = cx - 8 if is_pond else cx - 4 if m == 'in_bout' else cx
+            nest_cz = cz - 4 if m == 'in_bout' else cz
+            terrain += _shed_and_large_nest(nest_cx, nest_cz)
+            nest_pos = (nest_cx, nest_cz)
         late.append(f'yukkuri scenario home {mate_u} {nest_pos[0]} {FEET} {nest_pos[1]}')
         late.append(f'yukkuri scenario birth {mate_u} {main_u} near_term')
     if e == 'strike_stranger':
@@ -1226,6 +1241,29 @@ def _shard_slice(cells, controls, shard_spec):
     return chosen + chosen_ctrl
 
 
+def run_colab_single(worktree, moment, event, body, cell_id, seed, out_dir, machine='highmem'):
+    import colab_pool as pool
+    source = pool.require_clean_worktree(worktree, purpose='Colab event matrix single cell')
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    pool.run_pooled_job(
+        source=source,
+        job_kind='matrix',
+        requested_machine=machine,
+        job_payload={
+            'moment': moment,
+            'event': event,
+            'body': body,
+            'cell': cell_id,
+            'seed': seed,
+        },
+        stage_dir=out_dir,
+        extract_to=out_dir,
+        timeout=900,
+        label=f'Colab matrix {cell_id}',
+    )
+
+
 def run_colab_sharded(worktree, preset, shards, base_seed, out_dir, machine='highmem'):
     import colab_pool as pool
     source = pool.require_clean_worktree(worktree, purpose='Colab event matrix')
@@ -1339,6 +1377,9 @@ def main():
         }]
         if args.dry_run:
             print(json.dumps({'cells': cells, 'controls': controls}, indent=2))
+            return 0
+        if args.colab:
+            run_colab_single(worktree, args.moment, args.event, args.body, args.cell or 'single', args.seed, out_dir, machine=args.machine)
             return 0
         recs = run_local(worktree, cells + controls, out_dir, label='single')
         write_outputs(recs, out_dir, commit, label='single')
