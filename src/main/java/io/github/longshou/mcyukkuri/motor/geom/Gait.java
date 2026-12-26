@@ -75,10 +75,14 @@ public final class Gait {
         return .94 + .015 * Math.sin(2 * Math.PI * seconds / 1.2);
     }
 
-    /** A growing body's reach and its peak horizontal launch pace are separate budgets.
-     *  Keep the baby floor high enough for a hopping young (even timid) to clear its own hopReach up onto a hat brim. */
+    /** A growing body's reach and its peak horizontal launch pace are separate budgets. */
     public static double hop(double size, double temperament) {
-        return HUMAN_WALK * Math.min(.94, (.36 + .48 * size) * temperament);
+        return HUMAN_WALK * Math.min(.94, (.24 + .60 * size) * temperament);
+    }
+
+    /** Peak horizontal launch speed of a single aimed leap onto or off another surface (a brim, a ledge, a gap). */
+    public static double leap(double size, double temperament) {
+        return HUMAN_WALK * Math.min(.94, (.48 + .36 * size) * temperament);
     }
 
     /** Keep light requests linear and leave headroom for stronger ones, even above the usual request range. */
