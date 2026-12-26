@@ -35,9 +35,9 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa.json": "92993ded5ad55f5e029ca674e6fb15295fe02a99",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa_deibu.json": "703c46500c06183d7fc5fec9183762d62477646d",
       "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "08c425a9f9556b728f21250fbec794585125eefa",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "b0cbe6f35e6b5aa6056fde33b2b3bafdd8051d60",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "d4f5fd52ba876dddd1fb351ecae2972df46787c1",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json": "a580996b51583ec61270f271115d665f95990866",
-      "standards/yukkuri-library/interactions/toilet-contact/README.md": "145ab534c8d9078c6a870ef1e24b9c876a68ba7b",
+      "standards/yukkuri-library/interactions/toilet-contact/README.md": "f7b4b4dbdcef06f54f9a3f3acccdbc784f372074",
       "standards/yukkuri-library/interactions/toilet-contact/preview_outlet.py": "7f792173e23a10641d45872bfa65f79f4703933d",
       "standards/yukkuri-library/interactions/toilet-contact/recipe.json": "7409a5e32adec1e9a7cb397b41caffe9b4fc2fab"
     }
@@ -82,7 +82,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa.json": "92993ded5ad55f5e029ca674e6fb15295fe02a99",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa_deibu.json": "703c46500c06183d7fc5fec9183762d62477646d",
       "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "08c425a9f9556b728f21250fbec794585125eefa",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "b0cbe6f35e6b5aa6056fde33b2b3bafdd8051d60",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "d4f5fd52ba876dddd1fb351ecae2972df46787c1",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json": "a580996b51583ec61270f271115d665f95990866",
       "standards/yukkuri-library/interactions/toilet-contact/recipe.json": "7409a5e32adec1e9a7cb397b41caffe9b4fc2fab"
     }
@@ -90,10 +90,10 @@
   "listed": {},
   "producers": {
     "alice-appearance": "a6d23c47c44d55bf",
-    "motion-corrections": "7eda22dc9a2cc9e7",
+    "motion-corrections": "aed38938b21d11ff",
     "placement-fit": "fe2f49c6f76b13ae",
     "predator-assets": "97de56cfac0b4e8f",
-    "rare-forms": "3d942383a2c328bc",
+    "rare-forms": "f77c0b28eae9dab8",
     "subspecies": "384791b4e6d87a17"
   }
 }

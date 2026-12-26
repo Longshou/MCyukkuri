@@ -33,7 +33,7 @@
       "art/source/standard-runtime/remilia/": "10dbce393db5b73d3577e59e3ac266a35fcc7d44510eec812e1ab6657e4f3716",
       "art/source/standard-runtime/remilia/textures/": "3dd1bd27123347136529206aadddd9bf1bb73aced3d1ebd16b87a44de266671d",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "79357a3809c007d8d0148d1cdfda9da8610588de0caef42644fe943ec0f7834d",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "ed16ac03e1b0bb2d7f5932ce91e68f44acbb7bab2981ae0e01a335b06d6a851a",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "6794910018e98e4bd68f76430d606e312bb374316004155ab1498e574dd84e30",
       "standards/yukkuri-library/ecology/body-wounds/": "f09b4d45568c0e160386f773c6a220554588e238ba505cb583b6c8534eead421"
     }
   },
@@ -62,9 +62,9 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json": "cb19c82e29766bbeced51aa8668fc70ff1ce0438",
       "src/main/resources/assets/mcyukkuri/yukkuri/patchouli.json": "c064d4020b57c41d20c6fea885c648fadd551c7d",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu.json": "e234a10d216fc60fda48cbfe39ec0924485b51ae",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json": "a7e621566ba9da1e0acbf5a2f21d213e4908276d",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json": "456cbbd17cfedf247bf5786a51e0c883afaf7926",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "b0cbe6f35e6b5aa6056fde33b2b3bafdd8051d60",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "d4f5fd52ba876dddd1fb351ecae2972df46787c1",
       "src/main/resources/assets/mcyukkuri/yukkuri_wounds/flandre.json": null,
       "src/main/resources/assets/mcyukkuri/yukkuri_wounds/house_marisa.json": null,
       "src/main/resources/assets/mcyukkuri/yukkuri_wounds/house_reimu.json": null,
@@ -76,7 +76,7 @@
   "producers": {
     "alice-appearance": "a6d23c47c44d55bf",
     "predator-assets": "97de56cfac0b4e8f",
-    "rare-forms": "40247a77da8ac491",
+    "rare-forms": "f77c0b28eae9dab8",
     "subspecies": "384791b4e6d87a17"
   },
   "ledger": {

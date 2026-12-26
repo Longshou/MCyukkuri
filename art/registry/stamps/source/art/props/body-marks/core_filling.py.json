@@ -6,7 +6,7 @@
   "code": {
     "art/props/body-marks/core_filling.py": "287f99736ded8c23b79fc9401421525499550907",
     "standards/yukkuri-library/expressions/derived/faces.py": "34c615f7636fd360d56d2c5be7997b4dd48de2fa",
-    "standards/yukkuri-library/tools/face_palette.py": "8db4a83fb9f98a149d0c53db7162da92a7d13614"
+    "standards/yukkuri-library/tools/face_palette.py": "3f50ca242cac42d2ed2e86f3ba31ed021e9d0d45"
   },
   "inputs": {
     "files": {
