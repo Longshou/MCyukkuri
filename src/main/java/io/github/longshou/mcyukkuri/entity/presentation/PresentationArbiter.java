@@ -664,9 +664,10 @@ public final class PresentationArbiter {
         return !face.isEmpty() && !angerOnFlight(e, face);
     }
 
-    /** A body bolting or in a threat response never wears an angry face (HD-04): a held angry-stare or puff beat yields to the fright. */
+    /** A body bolting, hiding or cowering never wears an angry face (HD-04): a held angry-stare or puff beat yields to the fright. */
     private static boolean angerOnFlight(YukkuriEntity e,String face){
-        return e.fleeing()&&FaceRules.Mood.of(face)==FaceRules.Mood.ANGRY;
+        return (e.fleeing()||Behaviors.THREAT_HIDE.equals(e.getBehaviorId())||YukkuriAction.COWER.id().equals(e.getAnimationId()))
+                &&FaceRules.Mood.of(face)==FaceRules.Mood.ANGRY;
     }
 
     /**
