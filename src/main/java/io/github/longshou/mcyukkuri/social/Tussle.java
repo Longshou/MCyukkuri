@@ -17,7 +17,8 @@ import net.minecraft.world.phys.Vec3;
  * ({@link Clash}); the one that pushes less gives and slides off ({@link Stagger}) as far as the other's weight, strength and breath
  * send it, comes back and tries again. The first rounds only feel the other out; the last is each one's whole strength and throws.
  * Whoever is pushed off in the last round has lost, or sooner: whoever lands on its rump, and whoever has no breath left for another
- * shove. Then both stand and pant ({@link Breathe}), looking at each other; only after that is the match over for anybody.
+ * shove. Each pants ({@link Breathe}) from when it stands, looking at the other; only when both have their breath back is the match over
+ * for anybody.
  */
 final class Tussle {
     private static final int ROUNDS = 3, SHOVE_ENERGY = 2;
@@ -29,8 +30,6 @@ final class Tussle {
     private static final double RUN_UP = .3, REACH = .25;
     /** The part of its throw by which the pair already slides while the one still holds against it. */
     private static final double YIELD = .25;
-    /** The face of a body out of breath: its mouth open, its eyes on the other. */
-    private static final String PANTING = "confused";
     private static final long NEVER = -1;
 
     private final YukkuriEntity first, second;
@@ -43,7 +42,7 @@ final class Tussle {
     private String lastFace = "";
     /** The one pushed last is still on its way; it landed on its rump; somebody has no breath left for another shove. */
     private boolean reeling, fell, winded;
-    /** Until when each of the two pants once it is decided, and when both have their breath back. */
+    /** Until when each of the two pants, known once both stand after the last shove, and when both have their breath back. */
     private long firstPants = NEVER, secondPants = NEVER, restedAt = NEVER;
 
     Tussle(YukkuriEntity first, YukkuriEntity second) {
@@ -75,12 +74,7 @@ final class Tussle {
     /** The shared clock, ticked by one of the two; true once the match is decided and both have their breath back. */
     boolean tick() {
         long now = first.level().getGameTime();
-        if (restedAt != NEVER) {
-            if (now < restedAt) return false;
-            first.cancelReaction();
-            second.cancelReaction();
-            return true;
-        }
+        if (restedAt != NEVER) return now >= restedAt;
         if (clashAt != NEVER) {
             int t = (int) (now - clashAt);
             if (t == Clash.IMPACT) impact();
@@ -122,20 +116,27 @@ final class Tussle {
         slide = pushed.position().subtract(pusher.position()).multiply(1, 0, 1).normalize().scale(speed * YIELD);
     }
 
-    /** A body's own part, on its own tick: its side of the running clash, or its panting when it is decided. */
+    /** A body's own part, on its own tick: its side of the running clash, or its panting from when it stands after the last one. */
     void act(YukkuriEntity body, MotorOwner feet) {
         var action = body.motor().current();
         if (clashAt != NEVER && !(action instanceof Clash)) body.motor().run(feet, new Clash(body == first ? second : first, clashAt, middle, slide));
-        else if (body.level().getGameTime() < restedAt && !(action instanceof Breathe))
-            body.motor().run(feet, new Breathe(body == first ? firstPants : secondPants, restedAt));
+        else if (clashAt == NEVER && decided() && !busy(body) && !(action instanceof Breathe)) {
+            // The set jaw goes with the effort.
+            body.cancelReaction();
+            body.motor().run(feet, new Breathe(() -> pants(body), () -> restedAt == NEVER || body.level().getGameTime() < restedAt));
+        }
     }
 
-    /** It is decided and both stand: they pant and look at each other, the fitter one for the shorter time. The look ends with the match ({@link #tick}). */
+    private boolean pants(YukkuriEntity body) {
+        long until = body == first ? firstPants : secondPants;
+        return until == NEVER || body.level().getGameTime() < until;
+    }
+
+    /** It is decided and both stand: from here the fitter one has its breath back sooner. */
     private void rest(long now) {
         firstPants = now + Breathe.ticks(first);
         secondPants = now + Breathe.ticks(second);
         restedAt = Math.max(firstPants, secondPants);
-        for (var body : new YukkuriEntity[]{first, second}) body.holdReaction(PANTING, "", (int) (restedAt - now) + 5);
         GameplayLog.event(pusher, "social", "tussle decided loser={} rounds={}/{} fell={} winded={} breath={}/{}", pushed.getUUID(), round, ROUNDS,
                 fell, winded, firstPants - now, secondPants - now);
     }

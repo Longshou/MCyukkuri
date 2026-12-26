@@ -8442,8 +8442,8 @@
       "height_keys": [[0, 0.93], [0.24, 1.03], [0.58, 0.92], [0.84, 1.02], [1.2, 0.93]],
       "pitch_keys": [[0, -3], [0.24, 1.5], [0.58, -3.5], [0.84, 1], [1.2, -3]],
       "contact_tolerance": 0.01,
-      "faces": [],
-      "lore": "Out of breath after an effort (user 12-26: 完成动作后再加喘气等缓和态吧): the whole body heaves, two quick breaths to the loop, each a swell up and a sag. The face is the caller's. How long it goes on is the body's fitness (motor/action/Breathe).",
+      "faces": [[0, 1.2, "confused"]],
+      "lore": "Out of breath after an effort (user 12-26: 完成动作后再加喘气等缓和态吧): the whole body heaves, two quick breaths to the loop, each a swell up and a sag. The face looks out with its mouth a little open, without tears (teary_pant is for the exhausted). How long it goes on is the body's fitness (motor/action/Breathe).",
       "triggers": ["motor Breathe: both bodies of a shoving match once it is decided"]
     },
     "sumo_win": {

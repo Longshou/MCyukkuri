@@ -17,7 +17,8 @@ plus local ffmpeg under `.local/tools/video-decode/` for video/capture). Run `sc
         # before/after expression page with generator meta
     capture <topic> --source <view-dir> [--ticks A B --crop X Y W H --zoom Z] [--compare <dir>] [--decision Q]
     motion <topic> [--storyboard/--animatic/--strip/--capture/--review] [--decision Q]
-    collection <topic> --source <dir> [--decision Q]
+    collection <topic> --source <dir> [--decision Q | --verdict-item "label|question"... --by "MODEL · EFFORT"]
+        # --verdict-item: one per file in name order, each under its video with its own verdict control
     viewer <topic> --model M --clip C [--expression E] [--decision Q]   # live 3D snapshot link
     moment <ID> [--model M] [--paper-cover]   # direct live player.html?entry=<ID> link
     kit | hub   # expression/symbol usage kit or refresh live player catalog
@@ -1179,6 +1180,13 @@ def collection(args, stage):
     videos = sorted(p for p in source.iterdir() if p.suffix.lower() in ('.mp4', '.png'))
     if not videos:
         raise ValueError(f'No mp4 or png files: {source}')
+    items = verdict_item_questions(args.verdict_item)
+    if items:
+        if len(items) != len(videos):
+            raise ValueError(f'--verdict-item needs one per file: {len(items)} for {len(videos)}')
+        return ''.join(f'<h2>{n}. {E(label)}</h2>' + media(copy_media(p, stage, p.stem), '', loop=p.suffix.lower() == '.mp4')
+                       + verdict_control(args.topic, n, 'motion', f'{n}. {label}', question)
+                       for n, (p, (label, question)) in enumerate(zip(videos, items), 1))
     # Videos open straight into looping playback, as every page shown to the user (docs/roles/art.md).
     return ''.join(media(copy_media(p, stage, p.stem), p.stem, loop=p.suffix.lower() == '.mp4') for p in videos)
 
@@ -2054,6 +2062,10 @@ def parser():
             p.add_argument('--review', help='capture-review JSON; displayed without interpreting verdicts')
         else:
             p.add_argument('--source', required=True)
+            p.add_argument('--verdict-item', action='append', metavar='LABEL|QUESTION',
+                           help='one per file in name order: its heading, its question and its own verdict control')
+            p.add_argument('--by', help='model · effort responsible, shown on the inbox card (required with --verdict-item)')
+            p.add_argument('--no-inbox', action='store_true', help='keep the page out of the review inbox')
     ib = commands.add_parser('inbox').add_subparsers(dest='action', required=True)
     for action in ('add', 'remove'):
         p = ib.add_parser(action)
@@ -2251,7 +2263,8 @@ def main():
             verdict_items = verdict_item_questions(getattr(args, 'verdict_item', None))
             if verdict_items and questions:
                 raise ValueError('--verdict-item replaces the per-section controls; drop --decision')
-            if (args.command in ('faces', 'video') and not getattr(args, 'no_inbox', False)
+            reviewed = args.command in ('faces', 'video') or bool(verdict_items)
+            if (reviewed and not getattr(args, 'no_inbox', False)
                     and (questions or verdict_items) and not (args.by or '').strip()):
                 raise ValueError('--by "<模型> · <推理强度>" is required to register a faces/video card on the review inbox '
                                  '(or pass --no-inbox).')
@@ -2271,13 +2284,13 @@ def main():
                 if appended is not None:
                     body = appended + body
                 title = args.title or args.topic
-                if args.command in ('faces', 'video'):
+                if reviewed:
                     doc = review_page(title, body, f'preview.py {args.command}')
                 else:
                     doc = page(title, body)
                 (stage/'index.html').write_text(doc, encoding='utf-8')
                 write_json(stage/'topic.json', dict(title=title, command=args.command, inputs=vars(args)))
-            per_item = args.command in ('faces', 'video') and (questions or verdict_items)
+            per_item = reviewed and (questions or verdict_items)
             if (per_item or questions) and not getattr(args, 'no_inbox', False):
                 from build_player_entries import moment_entry_id
 

@@ -505,6 +505,8 @@ public final class PresentationArbiter {
         String reaction=state.reactionFace();
         if(!reaction.isEmpty()&&!angerOnFlight(e,reaction))return comfort(e,reaction(reaction));
         if(e.body().dying()){overrideNow=true;return physical("death");}
+        // Out of breath after an effort (motor Breathe) it pants, whatever it feels about it.
+        if(YukkuriAction.CATCH_BREATH.id().equals(clip))return physicalFace(clipFace(clip,start));
         String leakFace=e.mind().leakFace();
         if(!leakFace.isEmpty())return reflexFace(from("leak","",leakFace));
         // Pain outranks the chase, but a body fighting on through one light wound keeps its fighting face (HD-04).

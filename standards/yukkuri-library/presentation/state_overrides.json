@@ -57,6 +57,7 @@
     "agitation": {"priority": 170, "bypass": true}
   },
   "clip_faces": {
+    "catch_breath": "confused",
     "stagger": "surprise",
     "stagger_catch": "surprise",
     "stagger_sit": "surprise",

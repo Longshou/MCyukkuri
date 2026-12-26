@@ -11,19 +11,21 @@ import io.github.longshou.mcyukkuri.motor.Progress;
 import io.github.longshou.mcyukkuri.motor.Reason;
 import io.github.longshou.mcyukkuri.motor.Running;
 import io.github.longshou.mcyukkuri.motor.TravelMode;
+import java.util.function.BooleanSupplier;
 
-/** A body gets its breath back after an effort: it stands and pants, the longer the less energy and health it has left, and then stands
- *  and waits for one that still pants. Anything may call it away. */
+/**
+ * A body gets its breath back after an effort: it stands and pants, the clip's own face over its moods, and once it has its breath it
+ * stands there as long as there is something to wait for (one that still pants). Anything may call it away.
+ */
 public final class Breathe implements Action {
     public static final String ID = "breathe";
     /** The shortest and the longest (ticks) a body pants: the freshest and the most spent one. */
     private static final int FRESH = 20, SPENT = 60;
 
-    private final long until, rested;
-    private long started, now;
+    private final BooleanSupplier pants, waits;
+    private long started, stood = -1, now;
 
-    /** @param until the game tick until which it pants; @param rested until which it stands there in all */
-    public Breathe(long until, long rested) { this.until = until; this.rested = rested; }
+    public Breathe(BooleanSupplier pants, BooleanSupplier waits) { this.pants = pants; this.waits = waits; }
 
     /** How long this body needs now. */
     public static int ticks(YukkuriEntity body) {
@@ -45,15 +47,14 @@ public final class Breathe implements Action {
     @Override public Progress tick(YukkuriEntity body) {
         SurfaceApproach.haltInput(body);
         now = body.level().getGameTime();
-        long left = rested - now;
-        return left > 0 ? new Running(left, TravelMode.PASS) : new Outcome.Done("breathed");
+        if (stood < 0 && !pants.getAsBoolean()) stood = now;
+        // Standing still is what it is here for: time itself is its progress.
+        return stood < 0 || waits.getAsBoolean() ? new Running(started - now, TravelMode.PASS) : new Outcome.Done("breathed");
     }
 
     @Override public MotionPose pose() {
-        return now < until ? new MotionPose(YukkuriAction.CATCH_BREATH.id(), started, true) : new MotionPose(YukkuriAction.IDLE.id(), until, true);
+        return stood < 0 ? new MotionPose(YukkuriAction.CATCH_BREATH.id(), started, true) : new MotionPose(YukkuriAction.IDLE.id(), stood, true);
     }
 
-    @Override public int progressWindow() { return SPENT; }
-
-    @Override public String startDetail() { return "pants=" + (until - started) + " rested=" + (rested - started); }
+    @Override public String endDetail(Outcome outcome) { return "panted=" + ((stood < 0 ? now : stood) - started) + " stood=" + (stood < 0 ? 0 : now - stood); }
 }
