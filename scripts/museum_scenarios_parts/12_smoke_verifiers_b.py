@@ -953,16 +953,17 @@ def _park_play_pet_fates(window):
     first_kinds = {}
     for _, name, *_ in _outing_pets:
         actor = _uuid_text('park_play', name)
-        sessions = [m for m in re.finditer(
-            rf'uuid={actor} [^\n]*facility session ended kind=(\w+)[^\n]*completed=true[^\n]*rounds=(\d+)', window)
+        all_sessions = [m for m in re.finditer(
+            rf'uuid={actor} [^\n]*facility session ended kind=(\w+)[^\n]*completed=(true|false)[^\n]*reason=(\w+)[^\n]*rounds=(\d+)', window)
             if at_stand.end() < m.start() < left.start()]
+        sessions = [m for m in all_sessions if m[2] == 'true']
         if not sessions:
             return f'{name} did not finish any facility session during the park stay'
         if sessions[-1].end() >= turn.start():
             return f'{name} finished after keeper turned home'
-        total_rounds = sum(int(m[2]) for m in sessions)
+        total_rounds = sum(int(m[4]) for m in sessions)
         kinds = {m[1] for m in sessions}
-        first_kinds[name] = sessions[0][1]
+        first_kinds[name] = all_sessions[0][1] if name == 'outing_shy' else sessions[0][1]
         if total_rounds < 2 and len(sessions) < 2 and len(kinds) < 2:
             return f'{name} played too little: sessions={len(sessions)} rounds={total_rounds} kinds={sorted(kinds)}'
         beats = _play_beats(window, actor)
@@ -989,11 +990,24 @@ def _park_play_pet_fates(window):
                 if not any(b[0].startswith('stop_') or b[0] == 'had_enough' for b in beats):
                     return f'{name} missed need-driven stop beat'
         if name == 'outing_shy':
-            if sessions[0][1] != 'CERAMIC':
-                return f'timid heavy pet chose {sessions[0][1]} first instead of tube'
-            for req in ('choose_facility', 'play', 'go_again', 'had_enough'):
-                if req not in beat_names:
-                    return f'{name} missed tube beat {req} (saw {sorted(beat_names)})'
+            if all_sessions[0][1] != 'CERAMIC':
+                return f'timid heavy pet chose {all_sessions[0][1]} first instead of tube'
+            if all_sessions[0][2] == 'false' and all_sessions[0][3] == 'too_big':
+                too_big = [m for m in re.finditer(
+                    rf'\[play\][^\n]*uuid={actor} [^\n]*too big at opening kind=CERAMIC\b', window)
+                    if at_stand.end() < m.start() < left.start()]
+                if not too_big:
+                    return f'{name} ended CERAMIC with reason=too_big without probing at the opening'
+                if not any(m[1] != 'CERAMIC' for m in sessions):
+                    return f'{name} found tube too big and did not move on to another facility'
+                if 'choose_facility' not in beat_names:
+                    return f'{name} missed choose_facility beat (saw {sorted(beat_names)})'
+            else:
+                if sessions[0][1] != 'CERAMIC':
+                    return f'timid heavy pet chose {sessions[0][1]} first instead of tube'
+                for req in ('choose_facility', 'play', 'go_again', 'had_enough'):
+                    if req not in beat_names:
+                        return f'{name} missed tube beat {req} (saw {sorted(beat_names)})'
     if first_kinds.get('outing_bold') == first_kinds.get('outing_shy'):
         return f'individual stat difference not shown: both pets picked {first_kinds}'
     if re.search(r'facility wait ended [^\n]* waited=[1-9]\d*/', window) and ' beat=wait_watch ' not in window:
