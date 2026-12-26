@@ -292,6 +292,22 @@ class BehaviourRulesTest(unittest.TestCase):
             {'v': 1, 'run': 'fx', 'seq': 1, 't': 200, 'dim': 'minecraft:overworld', 'win': 'fx', 'u': 'a1', 'k': 'ev', 'src': 'server', 'cat': 'arbiter', 'msg': 'speech queued event=shaken_check class=BEAT by=#166:pile_plead_human reason=turn', 'pos': [0, 64, 0], 'at': ['social/PersonGoal.java:267']},
         ]
         self.assertFalse(any(h['rule'] == 'false_speech_claim' for h in br.analyze_records(self_shaken)['hits']))
+        # c013 regression: fresh st.seen=[] and st.person.perceived=False supersede an older strike 129t earlier.
+        c013_ok = [
+            {'v': 1, 'run': 'fx', 'seq': 1, 't': 5461, 'dim': 'minecraft:overworld', 'win': 'fx', 'u': 'a1', 'k': 'ev', 'src': 'server', 'cat': 'threat', 'msg': 'struck stance=FLEE attacker=p1 loss=2.0 exit=true', 'pos': [0, 64, 0], 'at': []},
+            {'v': 1, 'run': 'fx', 'seq': 2, 't': 5461, 'dim': 'minecraft:overworld', 'win': 'fx', 'u': 'a1', 'k': 'ev', 'src': 'server', 'cat': 'emotion', 'msg': 'course begun kind=terror strength=0.6 length=1600 about=p1 at=null', 'pos': [0, 64, 0], 'at': []},
+            _st(3, 5585, 'a1', seen=[], person={'id': 'p1', 'perceived': False, 'att': 'KEEP_OFF', 'wary': 0.8, 'alert': 0.7}),
+            {'v': 1, 'run': 'fx', 'seq': 4, 't': 5590, 'dim': 'minecraft:overworld', 'win': 'fx', 'u': 'a1', 'k': 'ev', 'src': 'server', 'cat': 'arbiter', 'msg': 'speech queued event=shaken_check class=BEAT by=none reason=turn', 'pos': [0, 64, 0], 'at': []},
+        ]
+        self.assertFalse(any(h['rule'] == 'false_speech_claim' for h in br.analyze_records(c013_ok)['hits']))
+        # Legacy log without st.seen/st.person still flags shaken_check right after a strike.
+        c013_legacy = [
+            {'v': 1, 'run': 'fx', 'seq': 1, 't': 5461, 'dim': 'minecraft:overworld', 'win': 'fx', 'u': 'a1', 'k': 'ev', 'src': 'server', 'cat': 'threat', 'msg': 'struck stance=FLEE attacker=p1 loss=2.0 exit=true', 'pos': [0, 64, 0], 'at': []},
+            {'v': 1, 'run': 'fx', 'seq': 2, 't': 5461, 'dim': 'minecraft:overworld', 'win': 'fx', 'u': 'a1', 'k': 'ev', 'src': 'server', 'cat': 'emotion', 'msg': 'course begun kind=terror strength=0.6 length=1600 about=p1 at=null', 'pos': [0, 64, 0], 'at': []},
+            _st(3, 5585, 'a1'),
+            {'v': 1, 'run': 'fx', 'seq': 4, 't': 5590, 'dim': 'minecraft:overworld', 'win': 'fx', 'u': 'a1', 'k': 'ev', 'src': 'server', 'cat': 'arbiter', 'msg': 'speech queued event=shaken_check class=BEAT by=none reason=turn', 'pos': [0, 64, 0], 'at': []},
+        ]
+        self.assertTrue(any(h['rule'] == 'false_speech_claim' for h in br.analyze_records(c013_legacy)['hits']))
         # Owner walking beside their sleeping pet (`rush`, non-swing) is not a stranger waking alarm.
         owner_walk_sleep = [
             {'v': 1, 'run': 'fx', 'seq': 1, 't': 100, 'dim': 'minecraft:overworld', 'win': 'fx', 'u': 'p1', 'k': 'pl', 'src': 'server', 'p': [0.5, 64.0, 0.0]},

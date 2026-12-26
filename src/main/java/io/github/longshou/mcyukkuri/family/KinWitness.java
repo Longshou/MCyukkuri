@@ -79,8 +79,8 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
     private static final int REUNITED_TICKS = 1200;
     /** How long a parent on the way home waits for a young that has fallen behind before it goes back to it. */
     private static final int COMES_ON = 100;
-    /** The huddle lasts while the parent's fright is at its peak, within half a minute to a minute (F 「好一阵」). */
-    private static final int HUDDLE_MIN = 600, HUDDLE_MAX = 1200;
+    /** The huddle lasts while the parent's fright is at its peak, within 10 to 20 seconds (matching the player-patience trembling span). */
+    private static final int HUDDLE_MIN = 200, HUDDLE_MAX = 400;
     /** A plea beat repeats after its clip and a short breath; the huddle trembles every three seconds. */
     private static final int BEAT_GAP = 16, TREMBLE_EVERY = 60;
     /** Words in the huddle are occasional: each of the pair speaks again ten to twenty-five seconds after the last (its own hash picks the spot),
