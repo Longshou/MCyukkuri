@@ -170,7 +170,7 @@ GRIP = {'land': (1.8, .44, -8.5, 47, 1.85, 2.15), 'aquatic': (2.18, .24, -9.6, 4
 FAR, SHORT = 1.2, 1.5  # moved apart more than this, the tail holds the edge that much less far down instead, up to so many units
 # The same tail beside the edge, open, on its way round it and out again; and under the big brim, the tuft's end against it, pushing it up.
 BESIDE = {'land': (1.5, .2, -10, -4), 'aquatic': (2.5, .4, -14, -5)}
-UNDER = {'aquatic': (.28, -2.19, -76, -39)}
+UNDER = {'aquatic': (-.07, -2.3, -85, -47.5, .72, .3)}  # with a curve of its own that leaves the root past her cheek
 # Free poses of the braid: the way it curls up to, in the head's frame, and every joint's turn in degrees, the root first and the tuft last.
 POSES = {
     'cock': dict(toward=[.6, 0., .8], angles=[8, 8, 18, 30, 38, 40, 40]),
@@ -324,7 +324,7 @@ class Hat:
         """The hat at `q` on its bone (position, rotation, scale), and the braid at its edge: closed round it, open beside it, and under it."""
         *track, L = bone_track(np.linalg.inv(head), self.pose(q, head), self.rig.pivot(self.rig.hat), self.edge)
         R = L[:3, :3]/np.linalg.norm(L[:3, :3], axis=0); at = self.at(L, self.edge), R@self.out, R@np.array([0., 1., 0.]); grip = np.array(GRIP[self.variant])
-        open_ = {name: hooked(self.rig, *at, np.r_[pose[self.variant], grip[4:]], False) for name, pose in (('beside', BESIDE), ('under', UNDER)) if self.variant in pose}
+        open_ = {name: hooked(self.rig, *at, np.r_[pose[self.variant], grip[len(pose[self.variant]):]], False) for name, pose in (('beside', BESIDE), ('under', UNDER)) if self.variant in pose}
         return track, {'hook': hooked(self.rig, *at, grip), **open_}
 
 
