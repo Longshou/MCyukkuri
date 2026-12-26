@@ -314,7 +314,8 @@ public final class LateFather {
                 }
                 if (stand == null || standFor != m || stand.distanceTo(m.position()) > 1.5) {
                     standFor = m;
-                    stand = SurfaceApproach.beside(e, m.position(), 1.4, null);
+                    stand = SurfaceApproach.beside(e, m.position(),
+                            Math.max(1.4, (e.getBbWidth() + m.getBbWidth()) / 2.0 + 0.6), m, at -> true);
                 }
                 if (stand == null) { state.arrivedAtMother(); return; }
                 var res = SurfaceApproach.walkResult(e, stand, m, 1.0);
