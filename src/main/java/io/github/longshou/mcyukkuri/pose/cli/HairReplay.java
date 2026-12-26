@@ -1,17 +1,15 @@
 package io.github.longshou.mcyukkuri.pose.cli;
 
 import io.github.longshou.mcyukkuri.pose.Belly;
-import io.github.longshou.mcyukkuri.pose.BellyHold;
 import io.github.longshou.mcyukkuri.pose.Clips;
-import io.github.longshou.mcyukkuri.pose.Compose;
 import io.github.longshou.mcyukkuri.pose.HairSim;
 import io.github.longshou.mcyukkuri.pose.Rig;
 import io.github.longshou.mcyukkuri.pose.Skin;
 import org.joml.Matrix4f;
 
 /**
- * The game's hair simulation behind a preview frame: the clip (and an optional world-motion preset) is played at the game's
- * 60 frames a second from a settled start up to the requested time, and the solved chains turn the frame's chain bones.
+ * The game's hair simulation behind a preview frame: the body as it is drawn (and an optional world-motion preset) is played at the
+ * game's 60 frames a second from a settled start up to the requested time, and the solved chains turn the frame's chain bones.
  * <p>
  * Without a clock every frame replays from the clip start (a loop from whole periods, at least two seconds, earlier). With a
  * clock (seconds since the video started) consecutive frames continue one run, so world motion and loops carry their history,
@@ -19,47 +17,42 @@ import org.joml.Matrix4f;
  */
 final class HairReplay {
     static final float FRAME = 1/60f;
+    /**
+     * The bones of the drawn body {@code elapsed} seconds into its clip (negative before a loop's start): with all that moves it besides the
+     * clip, or the locks are solved for a body that stands elsewhere and are bent back to it at their roots.
+     */
+    @FunctionalInterface interface Body { Matrix4f[] pose(float elapsed); }
     private final HairSim sim;
     private final HairSim.State state;
-    private final float[][] defaults, pose;
-    private final Compose composer;
-    private final Matrix4f[] world, moved;
+    private final Matrix4f[] moved;
     private final Matrix4f frame = new Matrix4f(), inverse = new Matrix4f();
     private Clips.Clip runClip;
     private String runMotion;
     private int runFrame;
 
-    private HairReplay(HairSim sim, Rig.Bone[] bones, float[][] defaults) {
-        this.sim = sim; this.defaults = defaults;
+    private HairReplay(HairSim sim, Rig.Bone[] bones) {
+        this.sim = sim;
         state = sim.state();
-        pose = Rig.values(bones.length);
-        composer = new Compose(bones);
-        world = Rig.matrices(bones.length);
         moved = Rig.matrices(bones.length);
     }
 
     /** The replay of a form's hair simulation, or null when the form has none. */
-    static HairReplay of(String id, Rig.Bone[] bones, float[][] defaults, float[] rest, Skin.Binding[] bindings,
+    static HairReplay of(String id, Rig.Bone[] bones, float[] rest, Skin.Binding[] bindings,
             String[] names, int[] starts, int[] counts) {
         var sim = HairSim.of(id, bones, rest, bindings, names, starts, counts);
-        return sim == null ? null : new HairReplay(sim, bones, defaults);
+        return sim == null ? null : new HairReplay(sim, bones);
     }
 
-    private BellyHold hold;
-    private float belly;
-    /** The belly of the body drawn next, and how its locks lie on it (null: they hang). */
-    void belly(Belly shape, BellyHold hold, float belly, float contraction) {
-        this.hold = hold; this.belly = belly;
-        sim.belly(state, shape, belly, contraction);
-    }
+    /** The body drawn next: its size against an adult and its belly. */
+    void body(float size, Belly shape, float belly, float contraction) { state.size(size); sim.belly(state, shape, belly, contraction); }
 
     /** Advance to clip time t (no clock) or to the clock's frame, with world motion (null: in place). */
-    void advance(Clips.Clip clip, float t, Float clock, PreviewMotion motion) {
+    void advance(Clips.Clip clip, float t, Float clock, PreviewMotion motion, Body body) {
         if (clock == null) {
             float span = clip.loop ? clip.duration * (float) Math.ceil(2 / clip.duration) : Math.clamp(t, 0, clip.duration);
             int frames = Math.round(span / FRAME);
             state.reset();
-            for (int i = 0; i <= frames; i++) step(clip, t - span + i * FRAME, null, 0, i == 0);
+            for (int i = 0; i <= frames; i++) step(body.pose(t - (frames - i) * FRAME), null, 0, i == 0);
             runMotion = null;
             return;
         }
@@ -70,18 +63,13 @@ final class HairReplay {
             int warm = clip.loop ? Math.round(clip.duration * (float) Math.ceil(2 / clip.duration) / FRAME) : 0;
             state.reset();
             runMotion = kind; runFrame = begun - warm;
-            step(clip, -warm * FRAME, motion, runFrame * FRAME, true);
+            step(body.pose(t - (target - runFrame) * FRAME), motion, runFrame * FRAME, true);
         }
         runClip = clip;
-        while (runFrame < target) { runFrame++; step(clip, (runFrame - begun) * FRAME, motion, runFrame * FRAME, false); }
+        while (runFrame < target) { runFrame++; step(body.pose(t - (target - runFrame) * FRAME), motion, runFrame * FRAME, false); }
     }
 
-    private void step(Clips.Clip clip, float elapsed, PreviewMotion motion, float clock, boolean first) {
-        float time = clip.loop ? ((elapsed % clip.duration) + clip.duration) % clip.duration : Math.clamp(elapsed, 0, clip.duration);
-        for (int b = 0; b < pose.length; b++) System.arraycopy(defaults[b], 0, pose[b], 0, 9);
-        clip.sample(time, pose);
-        if (hold != null) hold.pose(pose, belly, 0);
-        composer.world(pose, world, -1, 1, null);
+    private void step(Matrix4f[] world, PreviewMotion motion, float clock, boolean first) {
         move(world, motion, clock);
         sim.step(state, moved, first ? 0 : FRAME, null);
     }

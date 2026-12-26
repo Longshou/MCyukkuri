@@ -409,12 +409,12 @@ public final class HairSim {
             else {
                 move(s, delta);
                 delta.transformPosition(s.bodyAt);
-                s.bodyTurn.premul(delta.getNormalizedRotation(q));
+                s.bodyTurn.premul(delta.getUnnormalizedRotation(q));
             }
         }
         if (s.ready) ride(s, world[root]);
         s.bodyAt.set(world[root].m30(), world[root].m31(), world[root].m32());
-        world[root].getNormalizedRotation(s.bodyTurn);
+        world[root].getUnnormalizedRotation(s.bodyTurn);
         if (!s.ready || dt > RESTART_GAP || dt < 0) {
             for (int i = 0; i < chains.length; i++) for (int k = 0; k < chains[i].rest.length; k++) {
                 s.pos[i][k].set(s.target[i][k]); s.last[i][k].set(s.target[i][k]); s.vel[i][k].zero();
@@ -450,7 +450,7 @@ public final class HairSim {
 
     /** The hair goes along with what the body has done since the last call, but for the share it feels. */
     private void ride(State s, Matrix4f body) {
-        body.getNormalizedRotation(turned).mul(s.bodyTurn.conjugate(q));
+        body.getUnnormalizedRotation(turned).mul(s.bodyTurn.conjugate(q));
         q.identity().slerp(turned, 1 - FELT);
         a.set(body.m30(), body.m31(), body.m32()).sub(s.bodyAt).mul(1 - FELT).add(s.bodyAt);
         move(s, m.translation(a).rotate(q).translate(-s.bodyAt.x, -s.bodyAt.y, -s.bodyAt.z));
