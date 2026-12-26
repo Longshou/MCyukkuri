@@ -78,7 +78,6 @@ public final class TraceRecorder {
         }
     }
 
-    private static final int SCHEMA = 1;
     private static final int MAX_ACTORS = 512;
     private static final int LIGHT_POSITION_TICKS = 40;
     private static final int DENSE_PERSON_TICKS = 10;
@@ -96,9 +95,20 @@ public final class TraceRecorder {
     private static final int CALLER_FRAMES = 8;
     private static final StackWalker WALKER = StackWalker.getInstance();
     private static final Object LOG_LOCK = new Object();
+    private static final String VIEWER_PROP = "mcyukkuri.viewer";
+    static final double RING_RANGE = 32;
+    private static final double RING_RANGE_SQR = RING_RANGE * RING_RANGE;
+    private static final double RING_PERSON_RANGE_SQR = 48 * 48;
+    private static final String[] DENSE_ONLY_KEYS = {"animation", "animationStart", "face", "pairPeer", "window_clip", "sukkiri", "stem"};
     private static final Map<UUID, ActorCache> ACTORS = new HashMap<>();
     private static final Map<UUID, PersonCache> PEOPLE = new HashMap<>();
     private static final Map<ResourceKey<Level>, SceneWindow> WINDOWS = new HashMap<>();
+    private static final TraceRing RING = new TraceRing();
+    private static final TraceRing.CostStats RING_COST = new TraceRing.CostStats();
+    private static final Map<UUID, RingActor> RING_ACTORS = new HashMap<>();
+    private static final Map<UUID, PersonCache> RING_PEOPLE = new HashMap<>();
+    private static final Set<ResourceKey<Level>> RING_LEVELS = new HashSet<>();
+    private static volatile boolean ringEnabled;
 
     private static Mode mode = Mode.OFF;
     private static String run = "unstarted";
@@ -122,6 +132,11 @@ public final class TraceRecorder {
 
     private record SceneWindow(String scene, String field, long start, AABB box) {}
 
+    private static final class SeenState {
+        private JsonArray seenPeople = new JsonArray();
+        private long lastSeenTick = Long.MIN_VALUE;
+    }
+
     private static final class ActorCache {
         private final ServerLevel level;
         private final UUID uuid;
@@ -136,13 +151,25 @@ public final class TraceRecorder {
         private JsonObject previousLight;
         private long previousLightTick;
         private boolean lifeKnown;
-        private JsonArray seenPeople = new JsonArray();
-        private long lastSeenTick = Long.MIN_VALUE;
+        private final SeenState seen = new SeenState();
 
         private ActorCache(Entity entity, SceneWindow window) {
             this.level = (ServerLevel) entity.level();
             this.uuid = entity.getUUID();
             this.window = window;
+        }
+    }
+
+    private static final class RingActor {
+        private final ServerLevel level;
+        private final UUID uuid;
+        private JsonObject profile;
+        private JsonObject lastState;
+        private final SeenState seen = new SeenState();
+
+        private RingActor(Entity entity) {
+            this.level = (ServerLevel) entity.level();
+            this.uuid = entity.getUUID();
         }
     }
 
@@ -158,6 +185,22 @@ public final class TraceRecorder {
     }
 
     public static Mode mode() { return mode; }
+    static boolean ringEnabled() { return ringEnabled; }
+    static TraceRing.CostStats ringCost() { return RING_COST; }
+    private static boolean ringSampling() { return ringEnabled || PlaytestMarkService.hasPendingMarks(); }
+
+    private static boolean ringInterested(Entity entity) {
+        return ringSampling() && entity != null && !entity.level().isClientSide && RING_ACTORS.containsKey(entity.getUUID());
+    }
+
+    private static boolean ringInterested(ServerLevel level) {
+        return ringSampling() && (RING_LEVELS.contains(level.dimension()) || PlaytestMarkService.hasPendingMarksFor(level));
+    }
+
+    static TraceRing.Snapshot freezeRing(ServerLevel level, Vec3 anchor, long now, String dimId, String winScene, String winField) {
+        if (!ringEnabled) sampleRingLevel(level, level.getAllEntities(), Map.of(), List.of(anchor), false);
+        return RING.snapshot(now, dimId, winScene, winField);
+    }
 
     /** Returns the current run seed once per actor. Reloads in the same run keep the actor's random stream. */
     public static Long runSeedForFirstAdd(UUID id) {
@@ -200,6 +243,13 @@ public final class TraceRecorder {
         ACTORS.clear();
         PEOPLE.clear();
         WINDOWS.clear();
+        RING.clear();
+        RING_COST.reset();
+        RING_ACTORS.clear();
+        RING_PEOPLE.clear();
+        RING_LEVELS.clear();
+        PlaytestMarkService.reset();
+        ringEnabled = System.getProperty(VIEWER_PROP) != null;
         RANDOM_SEEDED.clear();
         modeStartedNanos = System.nanoTime();
         modeTicks = modeWorkNanos = modeRecorderNanos = modeBytes = 0;
@@ -207,12 +257,19 @@ public final class TraceRecorder {
     }
 
     public static void stopping(ServerStoppingEvent event) {
+        PlaytestMarkService.flushAll(event.getServer());
         costSummary();
         stopWatchdog();
         mode = Mode.OFF;
+        ringEnabled = false;
         ACTORS.clear();
         PEOPLE.clear();
         WINDOWS.clear();
+        RING.clear();
+        RING_COST.reset();
+        RING_ACTORS.clear();
+        RING_PEOPLE.clear();
+        RING_LEVELS.clear();
         ModRandom.clear();
         RANDOM_SEEDED.clear();
         serverThread = null;
@@ -234,15 +291,30 @@ public final class TraceRecorder {
     private static long lastTickEndNanos() { return lastTickEndNanos; }
 
     public static void tickPre(ServerTickEvent.Pre event) {
-        tickStartNanos = mode == Mode.OFF ? 0 : System.nanoTime();
+        tickStartNanos = (mode == Mode.OFF && !ringSampling()) ? 0 : System.nanoTime();
     }
 
     public static void tickPost(ServerTickEvent.Post event) {
-        if (mode == Mode.OFF) return;
+        boolean tracing = mode != Mode.OFF;
+        boolean ringing = ringSampling();
+        if (!tracing && !ringing) return;
         long recorderStart = System.nanoTime();
         long start = tickStartNanos;
         MinecraftServer server = event.getServer();
-        for (ServerLevel level : server.getAllLevels()) sampleLevel(level);
+        for (ServerLevel level : server.getAllLevels()) {
+            if (tracing) sampleLevel(level, ringing);
+            else sampleRing(level, level.getAllEntities(), Map.of());
+        }
+        if (ringing) {
+            PlaytestMarkService.tick(server);
+            if (!ringEnabled && !PlaytestMarkService.hasPendingMarks() && (!RING_ACTORS.isEmpty() || RING.recordCount() > 0)) {
+                RING.clear();
+                RING_ACTORS.clear();
+                RING_PEOPLE.clear();
+                RING_LEVELS.clear();
+            }
+        }
+        if (!tracing) return;
         lastTickLevel = server.overworld();
         lastTick = lastTickLevel.getGameTime();
         long recorder = System.nanoTime() - recorderStart;
@@ -383,22 +455,30 @@ public final class TraceRecorder {
         if (event.getLevel().isClientSide()) return;
         Entity entity = event.getEntity();
         ActorCache cache = ACTORS.remove(entity.getUUID());
-        if (cache == null || mode == Mode.OFF) return;
-        Entity.RemovalReason reason = entity.getRemovalReason();
-        String out = reason == null ? "unloaded" : switch (reason) {
-            case KILLED -> "killed";
-            case DISCARDED -> "discarded";
-            case UNLOADED_TO_CHUNK, UNLOADED_WITH_PLAYER -> "unloaded";
-            case CHANGED_DIMENSION -> "changed_dimension";
-        };
+        RingActor ringActor = RING_ACTORS.remove(entity.getUUID());
+        if (cache == null && ringActor == null) return;
+        boolean emitTrace = cache != null && mode != Mode.OFF;
+        boolean emitRing = ringActor != null && ringSampling();
+        if (!emitTrace && !emitRing) return;
         JsonObject life = new JsonObject();
-        life.addProperty("out", out);
+        life.addProperty("out", removalReason(entity));
         if (entity instanceof ItemEntity item) {
             life.addProperty("item", BuiltInRegistries.ITEM.getKey(item.getItem().getItem()).toString());
             life.addProperty("age", item.getAge());
             life.addProperty("lifespan", item.lifespan);
         }
-        emit(entity, cache.window, "life", life);
+        if (emitTrace) emit(entity, cache.window, "life", life);
+        if (emitRing) emitRing((ServerLevel) entity.level(), entity.getUUID().toString(), "life", life, entity.level().getGameTime(), false);
+    }
+
+    private static String removalReason(Entity entity) {
+        Entity.RemovalReason reason = entity.getRemovalReason();
+        return reason == null ? "unloaded" : switch (reason) {
+            case KILLED -> "killed";
+            case DISCARDED -> "discarded";
+            case UNLOADED_TO_CHUNK, UNLOADED_WITH_PLAYER -> "unloaded";
+            case CHANGED_DIMENSION -> "changed_dimension";
+        };
     }
 
     private static UUID recordedParent(Entity entity) {
@@ -427,8 +507,9 @@ public final class TraceRecorder {
         return made;
     }
 
-    private static void sampleLevel(ServerLevel level) {
+    private static void sampleLevel(ServerLevel level, boolean ringing) {
         var entities = level.getAllEntities();
+        Map<UUID, JsonObject> sharedDense = ringing ? new HashMap<>() : Map.of();
         Map<UUID, SceneWindow> selected = new HashMap<>();
         SceneWindow current = currentWindow(level);
         for (Entity entity : entities) if (direct(entity)) selected.put(entity.getUUID(), current);
@@ -491,7 +572,7 @@ public final class TraceRecorder {
                 emit(entity, cache.window, "life", life);
                 cache.lifeKnown = true;
             }
-            if (entity instanceof YukkuriEntity y) sampleYukkuri(y, cache, people);
+            if (entity instanceof YukkuriEntity y) sampleYukkuri(y, cache, people, ringing ? sharedDense : null);
             else if (entity instanceof PlacedHatEntity hat) sampleSimple(hat, cache, placedHatState(hat));
             else if (entity instanceof PlacedDollEntity doll) sampleSimple(doll, cache, placedDollState(doll));
             else if (entity instanceof PlacedTreasureEntity treasure) sampleSimple(treasure, cache, placedTreasureState(treasure));
@@ -508,6 +589,113 @@ public final class TraceRecorder {
             emit(level, cache.window, cache.uuid.toString(), "life", life, level.getGameTime());
             iterator.remove();
         }
+        if (ringing) sampleRing(level, entities, sharedDense);
+    }
+
+    private static void sampleRing(ServerLevel level, Iterable<Entity> entities, Map<UUID, JsonObject> sharedDense) {
+        List<Vec3> anchors = new ArrayList<>();
+        if (ringEnabled) for (ServerPlayer player : level.players()) if (!player.isRemoved()) anchors.add(player.position());
+        PlaytestMarkService.collectAnchors(level, anchors);
+        sampleRingLevel(level, entities, sharedDense, anchors, true);
+    }
+
+    private static void sampleRingLevel(ServerLevel level, Iterable<Entity> entities, Map<UUID, JsonObject> sharedDense,
+                                        List<Vec3> anchors, boolean recordCost) {
+        long t0 = recordCost ? System.nanoTime() : 0;
+        long now = level.getGameTime();
+        if (recordCost) RING.prune(now);
+        if (anchors.isEmpty()) {
+            RING_LEVELS.remove(level.dimension());
+            dropMissingRingActors(level, Set.of(), now);
+            RING_PEOPLE.entrySet().removeIf(entry -> entry.getValue().level == level);
+            return;
+        }
+        RING_LEVELS.add(level.dimension());
+        List<YukkuriEntity> actors = new ArrayList<>();
+        List<LivingEntity> people = new ArrayList<>();
+        for (Entity entity : entities) {
+            if (entity.isRemoved()) continue;
+            if (entity instanceof YukkuriEntity y && nearAnyAnchor(y, anchors, RING_RANGE_SQR)) actors.add(y);
+            else if ((entity instanceof ServerPlayer || entity instanceof HumanNpc) && nearAnyAnchor(entity, anchors, RING_PERSON_RANGE_SQR))
+                people.add((LivingEntity) entity);
+        }
+        actors.sort(Comparator.comparing(Entity::getUUID));
+        Set<UUID> seenPeopleNow = new HashSet<>();
+        int added = 0;
+        for (LivingEntity person : people) {
+            seenPeopleNow.add(person.getUUID());
+            added += sampleRingPerson(person, now);
+        }
+        RING_PEOPLE.entrySet().removeIf(entry -> entry.getValue().level == level && !seenPeopleNow.contains(entry.getKey()));
+
+        Set<UUID> active = new HashSet<>(actors.size() * 2);
+        for (YukkuriEntity y : actors) {
+            UUID id = y.getUUID();
+            active.add(id);
+            RingActor cache = RING_ACTORS.get(id);
+            if (cache == null) {
+                cache = new RingActor(y);
+                RING_ACTORS.put(id, cache);
+                JsonObject life = new JsonObject();
+                life.addProperty("in", "scope_enter");
+                emitRing(level, id.toString(), "life", life, now, false);
+                added++;
+            }
+            JsonObject profile = profile(y);
+            if (!profile.equals(cache.profile)) {
+                emitRing(level, id.toString(), "pr", profile, now, true);
+                cache.profile = profile;
+                added++;
+            }
+            JsonObject full = sharedDense.get(id);
+            if (full == null) full = yukkuriState(y, cache.seen, people, now, true);
+            if (cache.lastState == null) {
+                emitRing(level, id.toString(), "st", full, now, true);
+                cache.lastState = full;
+                added++;
+            } else {
+                JsonObject delta = changedKeys(cache.lastState, full);
+                if (!delta.isEmpty()) {
+                    emitRing(level, id.toString(), "st", delta, now, false);
+                    cache.lastState = full;
+                    added++;
+                }
+            }
+        }
+        dropMissingRingActors(level, active, now);
+        if (recordCost) RING_COST.record(System.nanoTime() - t0, actors.size(), added);
+    }
+
+    private static void dropMissingRingActors(ServerLevel level, Set<UUID> active, long now) {
+        var it = RING_ACTORS.entrySet().iterator();
+        while (it.hasNext()) {
+            RingActor cache = it.next().getValue();
+            if (cache.level != level || active.contains(cache.uuid)) continue;
+            JsonObject life = new JsonObject();
+            life.addProperty("out", "scope_exit");
+            emitRing(level, cache.uuid.toString(), "life", life, now, false);
+            it.remove();
+        }
+    }
+
+    private static boolean nearAnyAnchor(Entity entity, List<Vec3> anchors, double maxSqr) {
+        for (Vec3 anchor : anchors) if (entity.distanceToSqr(anchor) <= maxSqr) return true;
+        return false;
+    }
+
+    private static int sampleRingPerson(LivingEntity person, long now) {
+        ServerLevel level = (ServerLevel) person.level();
+        PersonCache cache = RING_PEOPLE.computeIfAbsent(person.getUUID(), ignored -> new PersonCache(level));
+        JsonObject body = personPayload(person, cache, now, DENSE_PERSON_TICKS);
+        if (body == null) return 0;
+        emitRing(level, person.getUUID().toString(), "pl", body, now, false);
+        return 1;
+    }
+
+    private static void emitRing(ServerLevel level, String uuid, String kind, JsonObject body, long tick, boolean full) {
+        var entry = new TraceRing.Entry(tick, level.dimension().location().toString(), uuid, kind, body, full);
+        RING.add(entry.tick(), entry.dim(), entry.uuid(), entry.kind(), entry.body(), entry.full());
+        if (PlaytestMarkService.hasPendingMarksFor(level)) PlaytestMarkService.appendEntry(entry);
     }
 
     private static boolean include(Entity entity, Map<UUID, SceneWindow> selected, SceneWindow window) {
@@ -545,6 +733,11 @@ public final class TraceRecorder {
         ServerLevel level = (ServerLevel) person.level();
         long now = level.getGameTime();
         PersonCache cache = PEOPLE.computeIfAbsent(person.getUUID(), ignored -> new PersonCache(level));
+        JsonObject body = personPayload(person, cache, now, mode == Mode.DENSE ? DENSE_PERSON_TICKS : LIGHT_POSITION_TICKS);
+        if (body != null) emit(level, window, person.getUUID().toString(), "pl", body, now);
+    }
+
+    private static JsonObject personPayload(LivingEntity person, PersonCache cache, long now, int cadence) {
         Vec3 pos = person.position();
         Vec3 vel = person.getDeltaMovement();
         boolean npc = person instanceof HumanNpc;
@@ -555,11 +748,10 @@ public final class TraceRecorder {
         int flags = (npc ? 1 : 0) | (spec ? 2 : 0) | (sneak ? 4 : 0) | (swing ? 8 : 0) | (use ? 16 : 0);
         String name = person.getName().getString();
         String item = person.getMainHandItem().isEmpty() ? "" : BuiltInRegistries.ITEM.getKey(person.getMainHandItem().getItem()).toString();
-        int cadence = mode == Mode.DENSE ? DENSE_PERSON_TICKS : LIGHT_POSITION_TICKS;
         boolean moved = cache.lastPos == null || pos.distanceToSqr(cache.lastPos) >= PERSON_MOVE_THRESHOLD_SQR;
         boolean due = cache.lastTick == Long.MIN_VALUE || now - cache.lastTick >= cadence;
         boolean changed = flags != cache.lastFlags || !item.equals(cache.lastItem) || !name.equals(cache.lastName);
-        if (!due && !moved && !changed) return;
+        if (!due && !moved && !changed) return null;
         JsonObject body = new JsonObject();
         body.add("p", vec2(pos));
         if (vel.lengthSqr() > 1.0E-5) body.add("v", vec2(vel));
@@ -570,12 +762,12 @@ public final class TraceRecorder {
         if (swing) body.addProperty("swing", true);
         if (use) body.addProperty("use", true);
         if (cache.lastTick == Long.MIN_VALUE || !item.equals(cache.lastItem)) body.addProperty("item", item);
-        emit(level, window, person.getUUID().toString(), "pl", body, now);
         cache.lastPos = pos;
         cache.lastTick = now;
         cache.lastName = name;
         cache.lastItem = item;
         cache.lastFlags = flags;
+        return body;
     }
 
     private static JsonArray vec2(Vec3 value) {
@@ -601,7 +793,7 @@ public final class TraceRecorder {
         return out;
     }
 
-    private static JsonArray seenPeople(YukkuriEntity entity, ActorCache cache, List<LivingEntity> people, long now) {
+    private static JsonArray seenPeople(YukkuriEntity entity, SeenState cache, List<LivingEntity> people, long now) {
         if (people.isEmpty()) {
             if (!cache.seenPeople.isEmpty()) cache.seenPeople = new JsonArray();
             cache.lastSeenTick = now;
@@ -620,14 +812,24 @@ public final class TraceRecorder {
         return out;
     }
 
-    private static void sampleYukkuri(YukkuriEntity entity, ActorCache cache, List<LivingEntity> people) {
+    private static JsonObject lightCopy(JsonObject dense) {
+        JsonObject out = dense.deepCopy();
+        for (String key : DENSE_ONLY_KEYS) out.remove(key);
+        return out;
+    }
+
+    private static void sampleYukkuri(YukkuriEntity entity, ActorCache cache, List<LivingEntity> people, Map<UUID, JsonObject> sharedDense) {
         long now = entity.level().getGameTime();
         JsonObject profile = profile(entity);
         if (!profile.equals(cache.profile)) {
             emit(entity, cache.window, "pr", profile);
             cache.profile = profile;
         }
-        JsonObject full = yukkuriState(entity, cache, people, now);
+        boolean shareForRing = sharedDense != null && RING_ACTORS.containsKey(entity.getUUID());
+        boolean buildDense = mode == Mode.DENSE || shareForRing;
+        JsonObject raw = yukkuriState(entity, cache.seen, people, now, buildDense);
+        if (shareForRing) sharedDense.put(entity.getUUID(), raw);
+        JsonObject full = (mode == Mode.DENSE || !shareForRing) ? raw : lightCopy(raw);
         if (mode == Mode.DENSE) {
             emit(entity, cache.window, "st", full);
             cache.emitted = full;
@@ -760,7 +962,7 @@ public final class TraceRecorder {
         return out;
     }
 
-    private static JsonObject yukkuriState(YukkuriEntity entity, ActorCache cache, List<LivingEntity> people, long now) {
+    private static JsonObject yukkuriState(YukkuriEntity entity, SeenState seen, List<LivingEntity> people, long now, boolean dense) {
         JsonObject out = new JsonObject();
         out.addProperty("tc", entity.tickCount);
         Vec3 position = entity.position();
@@ -838,18 +1040,18 @@ public final class TraceRecorder {
             out.add("drive", value);
         }
         out.addProperty("behavior", entity.getBehaviorId());
-        if (mode == Mode.DENSE) {
+        if (dense) {
             out.addProperty("animation", entity.getAnimationId());
             out.addProperty("animationStart", entity.getAnimationStartTick());
             out.addProperty("face", entity.getExpressionId());
             if (entity.pairedContact()) out.addProperty("pairPeer", entity.nuzzlePartnerId());
         }
-        if (mode == Mode.DENSE && entity.getBehaviorId().startsWith("window_")) {
+        if (dense && entity.getBehaviorId().startsWith("window_")) {
             String moment = entity.getMomentId();
             float elapsed = (entity.level().getGameTime() - entity.getAnimationStartTick()) / 20f;
             out.addProperty("window_clip", moment.isEmpty() ? entity.getAnimationId() : Moments.frame(moment, elapsed).clip());
         }
-        if(mode==Mode.DENSE&&(entity.getAnimationId().startsWith("sukkiri_")||entity.agitation().agitated())){
+        if (dense && (entity.getAnimationId().startsWith("sukkiri_") || entity.agitation().agitated())) {
             JsonObject performance=new JsonObject();
             performance.addProperty("clip",entity.getAnimationId());
             performance.addProperty("face",entity.getExpressionId());
@@ -894,7 +1096,7 @@ public final class TraceRecorder {
         out.addProperty("owner", owner == null ? null : owner.toString());
         out.addProperty("preg", entity.family().pregnant());
         out.addProperty("lab", entity.family().laboring());
-        out.add("seen", seenPeople(entity, cache, people, now));
+        out.add("seen", seenPeople(entity, seen, people, now));
         out.add("person", personState(entity));
         BlockPos home = entity.life().homeStand();
         out.add("home", home == null ? JsonNull.INSTANCE : vec(home.getX(), home.getY(), home.getZ()));
@@ -905,7 +1107,7 @@ public final class TraceRecorder {
         needs.addProperty("en", entity.life().energy());
         needs.addProperty("wet", entity.life().wetness());
         out.add("need", needs);
-        if (mode == Mode.DENSE && entity.broodCount() > 0) {
+        if (dense && entity.broodCount() > 0) {
             var brood = entity.family().brood();
             if (brood != null && brood.kind == FamilyData.BirthKind.STEM && !brood.cancelled && !brood.complete()) {
                 JsonObject stem = new JsonObject();
@@ -1107,14 +1309,37 @@ public final class TraceRecorder {
     }
 
     static void event(Entity source, String category, String message, int suppressed, Object[] values) {
-        if (!recorded(source)) return;
+        boolean trace = recorded(source);
+        boolean ring = ringInterested(source);
+        if (!trace && !ring) return;
         JsonObject body = new JsonObject();
         body.addProperty("cat", category);
         body.addProperty("msg", GameplayLog.format(message, values));
         body.add("pos", block(source.blockPosition()));
         if (suppressed > 0) body.addProperty("sup", suppressed);
         body.add("at", callers());
-        emit(source, windowFor(source), "ev", body);
+        if (trace) emit(source, windowFor(source), "ev", body);
+        if (ring) emitRing((ServerLevel) source.level(), source.getUUID().toString(), "ev", body, source.level().getGameTime(), false);
+    }
+
+    static void ringLog(Entity source, String category, String message, Object[] values) {
+        if (!ringInterested(source)) return;
+        ServerLevel level = (ServerLevel) source.level();
+        String variant = source instanceof YukkuriEntity y ? y.getVariant().assetId() : source.getType().getDescriptionId();
+        String dim = level.dimension().location().toString();
+        String line = "[" + category + "] " + variant + " #" + source.getId() + " uuid=" + source.getUUID()
+                + " t=" + level.getGameTime() + " dim=" + dim + " pos=" + source.blockPosition().toShortString()
+                + " " + GameplayLog.format(message, values);
+        RING.addLog(level.getGameTime(), dim, source.getUUID().toString(), line);
+        if (PlaytestMarkService.hasPendingMarksFor(level)) PlaytestMarkService.appendLog(dim, line);
+    }
+
+    static void ringWorldLog(ServerLevel level, String category, String message, Object[] values) {
+        if (!ringInterested(level)) return;
+        String dim = level.dimension().location().toString();
+        String line = "[" + category + "] t=" + level.getGameTime() + " dim=" + dim + " " + GameplayLog.format(message, values);
+        RING.addLog(level.getGameTime(), dim, null, line);
+        if (PlaytestMarkService.hasPendingMarksFor(level)) PlaytestMarkService.appendLog(dim, line);
     }
 
     /**
@@ -1122,7 +1347,9 @@ public final class TraceRecorder {
      * whether it showed, and the code that asked for it.
      */
     public static void performed(YukkuriEntity body, String semantic, String row, Facts facts, boolean shown) {
-        if (!recorded(body)) return;
+        boolean trace = recorded(body);
+        boolean ring = ringInterested(body);
+        if (!trace && !ring) return;
         JsonObject out = new JsonObject();
         out.addProperty("sem", semantic);
         out.addProperty("row", row);
@@ -1139,7 +1366,8 @@ public final class TraceRecorder {
         known.add("capability", capabilities);
         out.add("facts", known);
         out.add("at", callers());
-        emit(body, windowFor(body), "pf", out);
+        if (trace) emit(body, windowFor(body), "pf", out);
+        if (ring) emitRing((ServerLevel) body.level(), body.getUUID().toString(), "pf", out, body.level().getGameTime(), false);
     }
 
     /**
@@ -1148,13 +1376,16 @@ public final class TraceRecorder {
      * presenter's behaviour row), its id, the face shown and, when the face gate lowered it, the face that was wanted.
      */
     public static void faceSource(YukkuriEntity body, String from, String id, String face, String want) {
-        if (!recorded(body)) return;
+        boolean trace = recorded(body);
+        boolean ring = ringInterested(body);
+        if (!trace && !ring) return;
         JsonObject out = new JsonObject();
         out.addProperty("from", from);
         out.addProperty("id", id);
         out.addProperty("face", face);
         if (!face.equals(want)) out.addProperty("want", want);
-        emit(body, windowFor(body), "fs", out);
+        if (trace) emit(body, windowFor(body), "fs", out);
+        if (ring) emitRing((ServerLevel) body.level(), body.getUUID().toString(), "fs", out, body.level().getGameTime(), false);
     }
 
     /** The mod frames that led here, nearest first and without the logging classes: {@code package/File.java:line} under the mod root. */
@@ -1180,7 +1411,9 @@ public final class TraceRecorder {
 
     static void world(ServerLevel level, String category, String message, int suppressed, Object[] values) {
         SceneWindow window = currentWindow(level);
-        if (mode == Mode.OFF || window == null) return;
+        boolean trace = mode != Mode.OFF && window != null;
+        boolean ring = ringInterested(level);
+        if (!trace && !ring) return;
         String formatted = GameplayLog.format(message, values);
         // SceneGeometry emits its dedicated geo row; duplicating the human-readable MCYGEOMETRY payload as ev breaks its reader.
         if (category.equals("layout") && formatted.startsWith("MCYGEOMETRY")) return;
@@ -1189,16 +1422,20 @@ public final class TraceRecorder {
         body.addProperty("msg", formatted);
         body.add("pos", JsonNull.INSTANCE);
         if (suppressed > 0) body.addProperty("sup", suppressed);
-        emit(level, window, null, "ev", body, level.getGameTime());
+        if (trace) emit(level, window, null, "ev", body, level.getGameTime());
+        if (ring) emitRing(level, null, "ev", body, level.getGameTime(), false);
     }
 
     static void changed(YukkuriEntity entity, String key, String before, String after) {
-        if (!recorded(entity)) return;
+        boolean trace = recorded(entity);
+        boolean ring = ringInterested(entity);
+        if (!trace && !ring) return;
         JsonObject body = new JsonObject();
         body.addProperty("key", key);
         body.addProperty("a", before);
         body.addProperty("b", after);
-        emit(entity, windowFor(entity), "ch", body);
+        if (trace) emit(entity, windowFor(entity), "ch", body);
+        if (ring) emitRing((ServerLevel) entity.level(), entity.getUUID().toString(), "ch", body, entity.level().getGameTime(), false);
     }
 
     static void relationChanged(UUID from, UUID to, int before, int after) {
@@ -1223,22 +1460,14 @@ public final class TraceRecorder {
 
     private static void emit(ServerLevel level, SceneWindow window, String uuid, String kind, JsonObject body, long tick) {
         if (mode == Mode.OFF) return;
-        JsonObject envelope = new JsonObject();
-        envelope.addProperty("v", SCHEMA);
+        String runId;
         long seq;
         synchronized (LOG_LOCK) {
-            envelope.addProperty("run", run);
+            runId = run;
             seq = ++sequence;
         }
-        envelope.addProperty("seq", seq);
-        envelope.addProperty("t", tick);
-        envelope.addProperty("dim", level.dimension().location().toString());
-        envelope.addProperty("win", window == null ? null : window.scene());
-        envelope.addProperty("u", uuid);
-        envelope.addProperty("k", kind);
-        envelope.addProperty("src", "server");
-        if (kind.equals("st")) envelope.add("st", body); // The state velocity key v cannot replace the envelope's schema v.
-        else for (String key : body.keySet()) envelope.add(key, body.get(key));
+        JsonObject envelope = TraceRing.envelope(runId, seq, tick, level.dimension().location().toString(),
+                window == null ? null : window.scene(), uuid, kind, body);
         String line = GSON.toJson(envelope);
         MCYukkuri.LOGGER.info("[trace] {}", line);
         modeBytes += line.getBytes(StandardCharsets.UTF_8).length + 1L;

@@ -165,7 +165,8 @@ def validate_builds():
 # ============================================================================== guide book
 def book_command():
     pages = ['油库里试玩场\n\n按 M 打开菜单。「待看」汇总待试玩项目，「场景」按场地列出表演，选择后直接到观察点。\n\n'
-             '「实用」可重开、清场、回大厅，或调整倍速、时间、天气和观察标签。推进一段时间后恢复原速度。']
+             '「实用」可重开、清场、回大厅，或调整倍速、时间、天气和观察标签。推进一段时间后恢复原速度。\n\n'
+             '看到不对的地方按 J「记一笔」，自动留住前 30 秒与截图。']
     pages.append('与油库里互动\n\n双手空着右键交谈或摸摸自家宠物；按互动键（默认 R）对准个体打开互动轮盘，中心圆盘进档案窗。\n'
                  '手持食水右键喂食。工具直接对个体右键，剪刀会询问剪哪里。\n'
                  '手持饰物右键归还，潜行右键挂在上方支撑物下。观察状态也可用望远镜或观察笔记。')
@@ -557,7 +558,8 @@ def build_pack(world):
     # ---------------------------------------------------------------- welcome / waiting / alerts
     fn('waiting', ['tag @s add museum_waiting', 'tellraw @s ' + _text('正在布置试玩场（约 1 分钟），请稍候……完成后自动传送到大厅。', 'yellow')])
     fn('welcome', ['tag @s add museum_visitor', 'gamemode creative @s', f'tp @s {SPAWN[0] + .5} {SPAWN[1]} {SPAWN[2] + .5} {SPAWN[3]} 0', f'function {NS}:guide',
-                   'tellraw @s ' + _text('欢迎来到试玩场！按 M 打开菜单：待看、场景、实用、动作、表情。', 'aqua')])
+                   'tellraw @s ' + _text('欢迎来到试玩场！按 M 打开菜单：待看、场景、实用、动作、表情。', 'aqua'),
+                   'tellraw @s ' + js({'translate': 'mark.mcyukkuri.welcome_hint', 'color': 'yellow', 'with': [{'keybind': 'key.mcyukkuri.mark'}]})])
     shapes, blocks, items, entities = probe_lines([line for lines in texts.values() for line in lines])
     probes = {'commands': ['yukkuri clear air 0 64 0 0 64 0'] + [PROBE_COMMANDS[s] for s in sorted(shapes) if s in PROBE_COMMANDS],
               'blocks': [f'setblock 0 -64 0 {b}' for b in blocks], 'items': [f'give @s {i}' for i in items],

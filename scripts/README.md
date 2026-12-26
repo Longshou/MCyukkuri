@@ -110,6 +110,7 @@
 |`night_watch.py`|One command that watches over all museum…|
 |`package_ci_runtime.py`|Split a built CI jar into small compiled…|
 |`pkg.py`|Package lifecycle for the lead…|
+|`playtest_marks.py`|List, inspect, and archive playtest…|
 |`safe_edit.py`|Replace one exact occurrence in a file…|
 |`scene_script.py`|Print what a scene shows as a script to…|
 |`update_museum_runtime.py`|Install a successful CI runtime for this…|
@@ -324,6 +325,7 @@
 |`test_player.py`|Headless live player checks.|
 |`test_player_video.py`|Offline checks of the 放映室 video…|
 |`test_playtest_list.py`|The playtest list: appearance items stay…|
+|`test_playtest_marks.py`|Unit tests for scripts/playtest_marks.py.|
 |`test_presentation.py`|Negative and positive fixture tests for…|
 |`test_preview.py`|Offline CLI boundary checks…|
 |`test_preview_hub.py`|Offline tests and negative controls for…|
