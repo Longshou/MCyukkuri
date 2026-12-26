@@ -1,27 +1,29 @@
 {
-  "id": "open_drool_blue",
-  "label": "口水换成水蓝色",
+  "id": "pout_kiss",
+  "label": "噘着嘴",
+  "about": "嘴往前撅成一个小“3”，眉毛压低。",
   "recipe": {
     "source": "drafts/face-parts/author.py",
     "eye": "eye.neutral",
-    "brow": "brow.soft_calm",
+    "brow": "brow.angry_strong",
     "blush": "blush.normal",
     "tear": "tear.none",
-    "mouth": "mouth.open_oval_wide",
-    "effect": "effect.drip"
+    "mouth": "mouth.pout_three",
+    "effect": "effect.none"
   },
   "parts": {
     "face_eye_left": "expressions/parts/d126c585f0291a16309c.png",
     "face_eye_right": "expressions/parts/d126c585f0291a16309c.png",
-    "face_brow_left": "expressions/parts/9130e65ac17f97e8f4f2.png",
-    "face_brow_right": "expressions/parts/7b11ed6965bd64548cc5.png",
+    "face_brow_left": "expressions/parts/4a98859cf98b258429a1.png",
+    "face_brow_right": "expressions/parts/b264b54ca9cb1c185a10.png",
     "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
     "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
     "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
     "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
-    "face_mouth": "expressions/parts/561dbc71858458c6edf9.png",
-    "face_effect_mouth": "drafts/face-parts/parts/23f8d9fe9639c3b0c846.png"
+    "face_mouth": "drafts/face-parts/parts/5d2dd27e24d61e757546.png",
+    "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
   },
+  "predator_parts": {},
   "open_mouth": false,
   "status": "draft",
   "origin": "project design"

@@ -1,13 +1,14 @@
 {
-  "id": "ingratiating",
-  "label": "赔笑讨好（眯眼）",
+  "id": "fawn_teeth",
+  "label": "咬着牙傻笑",
+  "about": "不知道怎么办，咬着牙咧开嘴，越笑越尴尬。",
   "recipe": {
     "source": "drafts/face-parts/author.py",
     "eye": "eye.happy",
     "brow": "brow.worry_calm",
     "blush": "blush.flush",
     "tear": "tear.none",
-    "mouth": "mouth.wavy_smile",
+    "mouth": "mouth.teeth_smile",
     "effect": "effect.none"
   },
   "parts": {
@@ -19,10 +20,45 @@
     "face_blush_right": "expressions/parts/088dd556db919dec1f3b.png",
     "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
     "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
-    "face_mouth": "drafts/face-parts/parts/abea5e979c46acdd6348.png",
+    "face_mouth": "drafts/face-parts/parts/19abfb6428b4363a2e5e.png",
     "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
+  },
+  "predator_parts": {
+    "face_mouth": "drafts/face-parts/parts/4d2da5bc1ebe00b2bac4.png"
   },
   "open_mouth": false,
   "status": "draft",
-  "origin": "project design"
+  "origin": "project design",
+  "mark": {
+    "rows": [
+      "..x..",
+      "..x..",
+      ".xyx.",
+      ".xyx.",
+      "xyyyx",
+      "xwyyx",
+      "xwyyx",
+      ".xxx."
+    ],
+    "side": "left",
+    "out": 1,
+    "up": -4,
+    "colors": {
+      "x": [
+        70,
+        132,
+        176
+      ],
+      "y": [
+        140,
+        200,
+        226
+      ],
+      "w": [
+        255,
+        255,
+        255
+      ]
+    }
+  }
 }

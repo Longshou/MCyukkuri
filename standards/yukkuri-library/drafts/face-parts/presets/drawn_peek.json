@@ -1,0 +1,32 @@
+{
+  "id": "drawn_peek",
+  "label": "又偷看",
+  "about": "",
+  "recipe": {
+    "source": "drafts/face-parts/author.py",
+    "eye": "eye.peek",
+    "brow": "brow.knit_calm",
+    "blush": "blush.pallor",
+    "tear": "tear.none",
+    "mouth": "mouth.slack_wet",
+    "effect": "effect.drop"
+  },
+  "parts": {
+    "face_eye_left": "expressions/parts/6d15efbba2592d0edceb.png",
+    "face_eye_right": "expressions/parts/6d15efbba2592d0edceb.png",
+    "face_brow_left": "expressions/parts/3dc19618d818cf7c83e1.png",
+    "face_brow_right": "expressions/parts/af8c8e5bcfdccd4652d9.png",
+    "face_blush_left": "expressions/parts/ad0be37f1e3af51a2124.png",
+    "face_blush_right": "expressions/parts/9aac3c918a8a8c005332.png",
+    "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_mouth": "drafts/face-parts/parts/eaff108e2993d956239d.png",
+    "face_effect_mouth": "drafts/face-parts/parts/eaefd67a292cfc1cea05.png"
+  },
+  "predator_parts": {
+    "face_mouth": "drafts/face-parts/parts/03da9168e495321d9fd7.png"
+  },
+  "open_mouth": true,
+  "status": "draft",
+  "origin": "project design"
+}

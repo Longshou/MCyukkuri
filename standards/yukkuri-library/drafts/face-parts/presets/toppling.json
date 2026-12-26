@@ -1,28 +1,30 @@
 {
-  "id": "off_balance",
-  "label": "站不稳了",
+  "id": "toppling",
+  "label": "白眼“哇——”",
+  "about": "换成白眼，嘴改成圆张口，和现在的方嘴尖叫分开。",
   "recipe": {
     "source": "drafts/face-parts/author.py",
-    "eye": "eye.look_up",
+    "eye": "eye.blank",
     "brow": "brow.worry_tall_calm",
     "blush": "blush.normal",
     "tear": "tear.none",
-    "mouth": "mouth.gasp_oval_wide",
+    "mouth": "mouth.wah",
     "effect": "effect.none"
   },
   "parts": {
-    "face_eye_left": "expressions/parts/a13cd48f5a66ec21c04e.png",
-    "face_eye_right": "expressions/parts/a13cd48f5a66ec21c04e.png",
+    "face_eye_left": "expressions/parts/8b678087ea009dbded48.png",
+    "face_eye_right": "expressions/parts/8b678087ea009dbded48.png",
     "face_brow_left": "expressions/parts/4d217992a9bb0ac5a8d0.png",
     "face_brow_right": "expressions/parts/92ada608be133733215c.png",
     "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
     "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
     "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
     "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
-    "face_mouth": "expressions/parts/8dfe7419494560173348.png",
+    "face_mouth": "drafts/face-parts/parts/88d84ae6380be743528a.png",
     "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
   },
-  "open_mouth": false,
+  "predator_parts": {},
+  "open_mouth": true,
   "status": "draft",
   "origin": "project design"
 }

@@ -1,0 +1,51 @@
+{
+  "id": "mark_gloom",
+  "label": "半边脸发暗",
+  "about": "从刘海往下垂几道竖线，心里沉着事，还没到哭。",
+  "recipe": {
+    "source": "drafts/face-parts/author.py",
+    "eye": "eye.downcast",
+    "brow": "brow.worry_calm",
+    "blush": "blush.normal",
+    "tear": "tear.none",
+    "mouth": "mouth.mild_frown",
+    "effect": "effect.none"
+  },
+  "parts": {
+    "face_eye_left": "expressions/parts/cb3be6921449b7f86bf4.png",
+    "face_eye_right": "expressions/parts/cb3be6921449b7f86bf4.png",
+    "face_brow_left": "expressions/parts/e77797ddf6d06dfc532d.png",
+    "face_brow_right": "expressions/parts/2209438ee68cdc39944a.png",
+    "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
+    "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
+    "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_mouth": "expressions/parts/4556ba6094eb038a55de.png",
+    "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
+  },
+  "predator_parts": {},
+  "open_mouth": false,
+  "status": "draft",
+  "origin": "project design",
+  "mark": {
+    "rows": [
+      "g.g.g.g.g.g",
+      "g.g.g.g.g.g",
+      "g.g.g.g.g..",
+      "g.g.g.g.g..",
+      "g.g.g.g....",
+      "g.g...g....",
+      "..g........"
+    ],
+    "side": "left",
+    "out": -9,
+    "up": -4,
+    "colors": {
+      "g": [
+        98,
+        102,
+        150
+      ]
+    }
+  }
+}

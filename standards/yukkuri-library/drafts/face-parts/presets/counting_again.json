@@ -1,27 +1,29 @@
 {
-  "id": "first_unease",
-  "label": "咦，人呢",
+  "id": "counting_again",
+  "label": "愣一下",
+  "about": "愣在那里，嘴只张开一点点，心里又数了一遍。",
   "recipe": {
     "source": "drafts/face-parts/author.py",
-    "eye": "eye.peek",
+    "eye": "eye.neutral",
     "brow": "brow.one_up",
     "blush": "blush.normal",
     "tear": "tear.none",
-    "mouth": "mouth.askew",
+    "mouth": "mouth.apart",
     "effect": "effect.none"
   },
   "parts": {
-    "face_eye_left": "expressions/parts/6d15efbba2592d0edceb.png",
-    "face_eye_right": "expressions/parts/6d15efbba2592d0edceb.png",
+    "face_eye_left": "expressions/parts/d126c585f0291a16309c.png",
+    "face_eye_right": "expressions/parts/d126c585f0291a16309c.png",
     "face_brow_left": "expressions/parts/e77797ddf6d06dfc532d.png",
     "face_brow_right": "expressions/parts/d19cd4f75e4bbb50a85d.png",
     "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
     "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
     "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
     "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
-    "face_mouth": "drafts/face-parts/parts/b28da1ac8e1740c1a150.png",
+    "face_mouth": "drafts/face-parts/parts/f7a2f43c10202f6dbe51.png",
     "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
   },
+  "predator_parts": {},
   "open_mouth": false,
   "status": "draft",
   "origin": "project design"

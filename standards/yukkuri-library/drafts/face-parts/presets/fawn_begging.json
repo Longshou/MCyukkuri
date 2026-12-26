@@ -1,27 +1,29 @@
 {
-  "id": "ingratiating_sweat",
-  "label": "脸上的小汗珠",
+  "id": "fawn_begging",
+  "label": "从下往上看着笑",
+  "about": "亮点缩小，露出下眼白，嘴角发颤：讨好里带着求你。",
   "recipe": {
     "source": "drafts/face-parts/author.py",
-    "eye": "eye.happy",
+    "eye": "eye.up_small",
     "brow": "brow.worry_calm",
     "blush": "blush.flush",
-    "tear": "tear.sweat",
+    "tear": "tear.none",
     "mouth": "mouth.wavy_smile",
     "effect": "effect.none"
   },
   "parts": {
-    "face_eye_left": "expressions/parts/2a7e89ac7d125a63ccf0.png",
-    "face_eye_right": "expressions/parts/2a7e89ac7d125a63ccf0.png",
+    "face_eye_left": "drafts/face-parts/parts/46bf15792a89530dc593.png",
+    "face_eye_right": "drafts/face-parts/parts/46bf15792a89530dc593.png",
     "face_brow_left": "expressions/parts/e77797ddf6d06dfc532d.png",
     "face_brow_right": "expressions/parts/2209438ee68cdc39944a.png",
     "face_blush_left": "expressions/parts/cef8e0a1ebaf2b15b078.png",
     "face_blush_right": "expressions/parts/088dd556db919dec1f3b.png",
-    "face_tear_left": "drafts/face-parts/parts/379baf57a40d3db1ebd7.png",
+    "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
     "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
     "face_mouth": "drafts/face-parts/parts/abea5e979c46acdd6348.png",
     "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
   },
+  "predator_parts": {},
   "open_mouth": false,
   "status": "draft",
   "origin": "project design"

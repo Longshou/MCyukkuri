@@ -1,14 +1,15 @@
 {
-  "id": "drawn_disgust",
-  "label": "嫌臭又移不开眼",
+  "id": "wary_turned",
+  "label": "侧着身子回头盯",
+  "about": "身子已经转开随时要跑，眼睛还留在你身上。靠动作来说，脸上不加东西。",
   "recipe": {
     "source": "drafts/face-parts/author.py",
     "eye": "eye.peek",
     "brow": "brow.knit_calm",
     "blush": "blush.none",
     "tear": "tear.none",
-    "mouth": "mouth.retch",
-    "effect": "effect.drip_tongue"
+    "mouth": "mouth.tiny_pout",
+    "effect": "effect.none"
   },
   "parts": {
     "face_eye_left": "expressions/parts/6d15efbba2592d0edceb.png",
@@ -19,10 +20,11 @@
     "face_blush_right": "expressions/parts/0fa6d9dedc86a49f382f.png",
     "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
     "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
-    "face_mouth": "drafts/face-parts/parts/23cac3ff453e7f0e6a1a.png",
-    "face_effect_mouth": "drafts/face-parts/parts/3f165bffd39267cb5d57.png"
+    "face_mouth": "expressions/parts/8fc2dfed79c35378c4bd.png",
+    "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
   },
-  "open_mouth": true,
+  "predator_parts": {},
+  "open_mouth": false,
   "status": "draft",
   "origin": "project design"
 }
