@@ -204,6 +204,7 @@ UNDER = {'aquatic': (.28, -2.19, -76, -39)}
 POSES = {
     'cock': dict(toward=[.6, 0., .8], angles=[8, 8, 18, 30, 38, 40, 40]),
     'open': dict(toward=[1., 0., -.1], angles=[26, 14, 14, 14, 12, 6, -8]),
+    'fling': dict(toward=[1., 0., -.35], angles=[46, 26, 26, 24, 20, 14, 6]),
 }
 
 
@@ -266,22 +267,24 @@ def laid(rig, edge, out, up, grip):
     return np.vstack([joints, last]), stretch
 
 
-def worked(rig, t, keys, hook):
-    """The braid at `t` between its keys [time, pose, lead]: "rest", one of the POSES, or, at the brim as it is now, "hook" (closed round it),
-    "beside" (open, outside the edge) and "under" (against it from below).
+def worked(rig, t, keys, grips):
+    """The braid at `t` between its keys [time, pose, lead]: "rest", one of the POSES, or, at the brim as it is then (`grips(t)`), "hook"
+    (closed round it), "beside" (open, outside the edge) and "under" (against it from below). A hold it goes over from or to without
+    touching the brim in between stays where that key had it: thrown off, the hat flies on without the braid.
 
     It moves as a hand does, from its end: a key's time is the tuft's, and every joint above follows later, the root `lead` seconds
     after it. With a negative lead (a braid let go) the root falls first and the tail trails behind."""
-    n = len(rig.joints)
-    def pose(name):
-        if name in hook: return hook[name]
-        if name == 'rest': return [np.eye(3)]*n, np.zeros(n-1)
-        axis = np.cross([0., -1., 0.], POSES[name]['toward']); return [rotation(axis, a) for a in POSES[name]['angles']], np.zeros(n-1)
-    turns, spread = [], np.zeros(n-1)
+    n = len(rig.joints); now = grips(t)
+    def pose(k, other):
+        if keys[k][1] in now: return (now if keys[other][1] in now or keys[k][1] != 'hook' else grips(keys[k][0]))[keys[k][1]]
+        if keys[k][1] == 'rest': return [np.eye(3)]*n, np.zeros(n-1)
+        axis = np.cross([0., -1., 0.], POSES[keys[k][1]]['toward']); return [rotation(axis, a) for a in POSES[keys[k][1]]['angles']], np.zeros(n-1)
+    turns, spread, seen = [], np.zeros(n-1), {}
     for i in range(n):
         times = [k[0]+(k[2] if len(k) > 2 else 0.)*(1-i/(n-1)) for k in keys]
-        j = max([j for j, x in enumerate(times) if x <= t], default=-1); a = pose(keys[max(j, 0)][1]); b = pose(keys[min(j+1, len(keys)-1)][1])
-        q = smooth((t-times[j])/(times[j+1]-times[j])) if 0 <= j < len(keys)-1 else 0.
+        j = max([j for j, x in enumerate(times) if x <= t], default=-1); pair = max(j, 0), min(j+1, len(keys)-1)
+        if pair not in seen: seen[pair] = pose(*pair), pose(*pair[::-1])
+        a, b = seen[pair]; q = smooth((t-times[j])/(times[j+1]-times[j])) if 0 <= j < len(keys)-1 else 0.
         turns.append(a[0][i]@braid_chain.partial(a[0][i].T@b[0][i], q))
         if i: spread[i-1] = a[1][i-1]*(1-q)+b[1][i-1]*q
     bones = np.diff(rig.joints, axis=0)
@@ -366,26 +369,29 @@ def compile_hat(model, cfg, root, ground, height, name, c):
     The tail closes round the edge of the brim and carries the hat by it (`phases.carry`: from when to when, along `way`), turning it over
     with its opening toward her, so that it comes over her head like a lid; `reverse` puts it on, otherwise she takes it off and sets it
     down. `braid` holds the keys of the braid itself (worked), `phases.body` how far she is out toward the set-down hat."""
-    rig = Rig(model, root); hat = Hat(json.loads(METRICS.read_text(encoding='utf-8')), rig, c); d = c['duration']; n = math.ceil(d/cfg['sample_seconds'])
-    a, b = c['phases']['carry']; on = c['hat'].get('reverse', False); keys = Keys(); stretch = 1.
-    for t in (d*i/n for i in range(n+1)):
+    a, b = c['phases']['carry']; on = c['hat'].get('reverse', False)
+    def state(t):
         q = min(1., max(0., (t-a)/(b-a))); s, r, step = reaching(c, keyed(t, c['phases']['body']))
-        pos = [step[0], ground(s, r), step[1]]; (hp, hr, hs), grips = hat.drawn(q if on else 1-q, rig.chain((pos, r, s)))
-        braid, far = worked(rig, t, c['braid'], grips); stretch = max(stretch, far)
-        keys.add(t, root_p=pos, root_r=r, root_s=s, hat_p=hp, hat_r=hr, hat_s=hs, **braid)
-    return keys.tracks(root, rig), {'stretch': stretch}
+        return [step[0], ground(s, r), step[1]], r, s, q if on else 1-q
+    return worn_tracks(model, cfg, root, c, state, c['braid'])
 
 
 def compile_hold(model, cfg, root, ground, height, c):
     """The helper keeps the set-down hat's brim in her braid and cheers with each contraction."""
-    rig = Rig(model, root); hat = Hat(json.loads(METRICS.read_text(encoding='utf-8')), rig, c); d = c['duration']; n = math.ceil(d/cfg['sample_seconds'])
-    keys = Keys(); stretch = 1.
-    for t in (d*i/n for i in range(n+1)):
+    def state(t):  # (in the game the set-down hat is its own entity)
         s, r, step = reaching(c, 1.)
         if .3 <= t < 1.4: r[0] += c['nod']*bump(((t-.3)/.55) % 1)
         lift = .03*height*bump((t-1.8)/.6) if t >= 1.8 else 0.  # the birth: a little hop of joy
-        pos = [step[0], ground(s, r)+lift, step[1]]; (hp, hr, hs), grips = hat.drawn(0., rig.chain((pos, r, s)))  # (in the game the set-down hat is its own entity)
-        braid, far = worked(rig, t, [[0, 'hook']], grips); stretch = max(stretch, far)
+        return [step[0], ground(s, r)+lift, step[1]], r, s, 0.
+    return worn_tracks(model, cfg, root, c, state, [[0, 'hook']])
+
+
+def worn_tracks(model, cfg, root, c, state, braid_keys):
+    """The body, the hat and the braid of a clip from `state(t)`: her position, rotation and scale, and how far the hat is on her head."""
+    rig = Rig(model, root); hat = Hat(json.loads(METRICS.read_text(encoding='utf-8')), rig, c); d = c['duration']; n = math.ceil(d/cfg['sample_seconds'])
+    drawn = lambda t: hat.drawn(state(t)[3], rig.chain(state(t)[:3])); keys = Keys(); stretch = 1.
+    for t in (d*i/n for i in range(n+1)):
+        pos, r, s, _ = state(t); (hp, hr, hs), _ = drawn(t); braid, far = worked(rig, t, braid_keys, lambda u: drawn(u)[1]); stretch = max(stretch, far)
         keys.add(t, root_p=pos, root_r=r, root_s=s, hat_p=hp, hat_r=hr, hat_s=hs, **braid)
     return keys.tracks(root, rig), {'stretch': stretch}
 
@@ -393,11 +399,11 @@ def compile_hold(model, cfg, root, ground, height, c):
 def care_tracks(model, root, samples, keys, c):
     """The braid of a clip whose body is authored elsewhere (`keys`: its root track): the tail curls up against the big brim she wears."""
     rig = Rig(model, root); hat = Hat(json.loads(METRICS.read_text(encoding='utf-8')), rig, dict(hat=dict(variant='aquatic', role='self'), edge=c['edge']))
-    laid_ = Keys()
+    out = Keys()
     for i, t in enumerate(samples):
         _, grips = hat.drawn(1., rig.chain(tuple(keys[channel][i][1:] for channel in ('position', 'rotation', 'scale'))))
-        laid_.add(t, **worked(rig, t, c['braid'], grips)[0])
-    return laid_.braid(rig)
+        out.add(t, **worked(rig, t, c['braid'], lambda _: grips)[0])
+    return out.braid(rig)
 
 
 def keyed(t, keys):
