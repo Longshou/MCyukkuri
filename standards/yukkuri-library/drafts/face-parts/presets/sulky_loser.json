@@ -1,6 +1,6 @@
 {
   "id": "sulky_loser",
-  "label": "输了憋着气",
+  "label": "灵胖专用：输了憋着气",
   "recipe": {
     "source": "drafts/face-parts/author.py",
     "eye": "eye.sulk_aside",

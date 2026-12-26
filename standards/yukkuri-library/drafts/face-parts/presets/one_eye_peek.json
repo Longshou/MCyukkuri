@@ -1,6 +1,6 @@
 {
-  "id": "hurt_plea",
-  "label": "重伤求饶",
+  "id": "one_eye_peek",
+  "label": "挨了打偷偷瞄一眼",
   "recipe": {
     "source": "drafts/face-parts/author.py",
     "eye": "eye.one_shut",

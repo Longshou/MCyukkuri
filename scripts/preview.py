@@ -13,7 +13,7 @@ plus local ffmpeg under `.local/tools/video-decode/` for video/capture). Run `sc
         # them with one per listed form; --append continues the numbering; supports world-motion suffixes
         # `clip~turn|hop|walk` (pose/cli/PreviewMotion.java); writes generator meta
     faces <topic> --pair "label|clip|old_face|new_face[|time]" [--model reimu marisa] [--before-rev REV]
-                    [--child SCALE]   # new faces may be ids of drafts/face-parts: shown beside the face used there now
+                    [--child SCALE] [--cover "image|caption"]   # new faces may be ids of drafts/face-parts: shown beside the face used there now
         [--decision Q] [--no-inbox] [--by "MODEL · EFFORT"]   # one verdict control per pair under its question; standard
         # before/after expression page with generator meta
     capture <topic> --source <view-dir> [--ticks A B --crop X Y W H --zoom Z] [--compare <dir>] [--decision Q]
@@ -447,12 +447,18 @@ def face_stills(model, faces, args, stage, scale=None, camera=None):
         return stills, read(work/'camera.json')
 
 
+def draft_name(face):
+    preset = DRAFT_FACES/(face+'.json')
+    return read(preset)['label'] if preset.is_file() else ''
+
+
 def drafts(args, stage):
     """Faces waiting for a choice, each beside the one shown there now: one row 现在用的, one row 新画的, a column per form and,
-    with --child, the first form as a young one of that body scale under the same camera. The label is `name / scene`."""
-    rows = [[field.strip() for field in pair.split('|')] for pair in args.pair]
+    with --child, the first form as a young one of that body scale under the same camera. The label is `name / scene`; a fifth
+    field names the one form a face is meant for, shown instead of the page's forms. --cover puts a picture above the pairs."""
+    rows = [([field.strip() for field in pair.split('|')]+[''])[:5] for pair in args.pair]
     model_names, _, face_names = zh_labels()
-    faces = list(dict.fromkeys(face for _, _, old, new in rows for face in (old, new)))
+    faces = list(dict.fromkeys(face for _, _, old, new, own in rows if not own for face in (old, new)))
     columns, camera = [], None
     for model in args.model:
         stills, cam = face_stills(model, faces, args, stage)
@@ -461,12 +467,18 @@ def drafts(args, stage):
     if args.child:
         name, model, _ = columns[0]
         columns.append(('小孩 '+name, model+'-child', face_stills(model, faces, args, stage, args.child, camera)[0]))
-    question, body = question_at(item_questions(args.decision), 0), ''
-    for number, (label, _, old, new) in enumerate(rows, 1):
+    page_columns, question, body = columns, question_at(item_questions(args.decision), 0), ''
+    for number, spec in enumerate(args.cover or [], 1):
+        picture, _, caption = spec.partition('|')
+        file = f'cover-{number}{Path(picture).suffix}'
+        shutil.copyfile(picture, stage/file)
+        body += f'<p style="font-size:17px">{E(caption)}</p><img src="{file}" alt="{E(caption[:20])}" style="max-width:100%">\n'
+    for number, (label, _, old, new, own) in enumerate(rows, 1):
         name, _, scene = label.partition(' / ')
+        columns = [(model_names.get(own, own), own, face_stills(own, [old, new], args, stage)[0])] if own else page_columns
         body += (f'<h2>{number}. {E(name)}</h2><p style="font-size:17px">{E(scene)}</p>'
                  + '<table><tr><th></th>' + ''.join(f'<th>{E(title)}</th>' for title, _, _ in columns) + '</tr>\n')
-        for side, title, face in (('before', '现在用的<br>'+E(face_names.get(old, old)), old), ('after', '新画的', new)):
+        for side, title, face in (('before', '现在用的<br>'+E(draft_name(old) or face_names.get(old, old)), old), ('after', '新画的', new)):
             body += f'<tr><td class="n">{title}</td>'
             for form, key, stills in columns:
                 file = f'pair-{number}-{key}-{side}.png'
@@ -983,7 +995,7 @@ def video(args, stage):
 def faces(args, stage):
     """Before/after runtime faces in the standard face-r6 layout: Reimu and Marisa rows, 改前 | 改后 columns.
     Pairs whose new faces are all drafts are laid out by `drafts`."""
-    if all(pair.count('|') == 3 and (DRAFT_FACES/(pair.rpartition('|')[2].strip()+'.json')).is_file() for pair in args.pair):
+    if all(len(fields := pair.split('|')) in (4, 5) and (DRAFT_FACES/(fields[3].strip()+'.json')).is_file() for pair in args.pair):
         return drafts(args, stage)
     rows = []
     for pair in args.pair:
@@ -2172,6 +2184,7 @@ def parser():
     fp.add_argument('--pair', action='append', required=True, metavar='LABEL|CLIP|BEFORE|AFTER[|TIME]')
     fp.add_argument('--model', nargs='+', default=['reimu', 'marisa'])
     fp.add_argument('--child', type=float, metavar='SCALE', help='draft faces: add the first model as a young one of this body scale')
+    fp.add_argument('--cover', action='append', metavar='IMAGE|CAPTION', help='draft faces: a picture above the pairs')
     fp.add_argument('--before-rev', help='Git revision for the 改前 column')
     fp.add_argument('--size', type=int, nargs=2, default=[180, 180])
     fp.add_argument('--view', type=float, nargs=2, default=[0, 5], metavar=('AZ', 'EL'))

@@ -1,6 +1,6 @@
 {
   "id": "listening",
-  "label": "停下细听",
+  "label": "竖着耳朵听动静",
   "recipe": {
     "source": "drafts/face-parts/author.py",
     "eye": "eye.listen",

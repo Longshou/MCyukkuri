@@ -3,23 +3,23 @@
   "label": "嘴硬心虚",
   "recipe": {
     "source": "drafts/face-parts/author.py",
-    "eye": "eye.flare_small",
+    "eye": "eye.peek",
     "brow": "brow.angry_strong",
     "blush": "blush.normal",
     "tear": "tear.none",
-    "mouth": "mouth.tremble",
+    "mouth": "mouth.frown_open_small",
     "effect": "effect.none"
   },
   "parts": {
-    "face_eye_left": "drafts/face-parts/parts/fcb0a6976cc6d7d46e25.png",
-    "face_eye_right": "drafts/face-parts/parts/4efccd524edc6fabf8aa.png",
+    "face_eye_left": "expressions/parts/6d15efbba2592d0edceb.png",
+    "face_eye_right": "expressions/parts/6d15efbba2592d0edceb.png",
     "face_brow_left": "expressions/parts/4a98859cf98b258429a1.png",
     "face_brow_right": "expressions/parts/b264b54ca9cb1c185a10.png",
     "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
     "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
     "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
     "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
-    "face_mouth": "drafts/face-parts/parts/e8fb8e2222adc83e2850.png",
+    "face_mouth": "expressions/parts/b50459080fb6a93c1efd.png",
     "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
   },
   "open_mouth": false,
