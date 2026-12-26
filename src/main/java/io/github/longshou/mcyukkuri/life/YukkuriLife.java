@@ -3599,7 +3599,7 @@ public final class YukkuriLife {
             }
             if (foodRoute == null) entity.getLookControl().setLookAt(targetFood, 20, 20);
             else if (!braidAtFood(groundFoodContact(targetFood))) return;
-            var way = foodRoute != null ? IntentRunner.Result.DONE : itemStand.come("life_walk", entity, targetFood, foodPace(), walk);
+            var way = foodRoute != null || meal.inspecting(targetFood) ? IntentRunner.Result.DONE : itemStand.come("life_walk", entity, targetFood, foodPace(), walk);
             if (way == IntentRunner.Result.DONE) {
                 if (meal.inspectsStrangeFood(targetFood)) return;
                 var rivals = level().getEntitiesOfClass(YukkuriEntity.class, targetFood.getBoundingBox().inflate(1.5), other ->

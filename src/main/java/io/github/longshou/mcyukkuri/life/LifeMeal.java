@@ -243,6 +243,11 @@ final class LifeMeal {
     private Item inspecting;
     private int inspectTicks;
 
+    /** True while this body is already paused beside {@code food} looking it over, so a slight push does not send it walking away. */
+    boolean inspecting(ItemEntity food) {
+        return inspecting != null && inspecting == food.getItem().getItem() && o.entity().distanceToSqr(food) <= 1.0;
+    }
+
     /**
      * A free individual (stray or wild) at a ground portion of a kind it has not yet looked over pauses, looking at it, for
      * 8..80 ticks (timid ones longer, clever ones shorter), then eats normally. A body below nutrition 30 skips it. The kind is
@@ -267,7 +272,8 @@ final class LifeMeal {
             inspecting = null;
             return false;
         }
-        o.entity().getNavigation().stop();
+        SurfaceApproach.halt(o.entity());
+        SurfaceApproach.face(o.entity(), SurfaceApproach.yaw(o.entity().position(), food.position()));
         o.entity().getLookControl().setLookAt(food, 20, 20);
         return true;
     }
