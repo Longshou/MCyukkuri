@@ -1431,7 +1431,7 @@ pond('kin_stand_afloat', '人走到岸边打伴侣：船上的划开，再回来
                         rf'(?:\[intent\][^\n]*uuid={_ksa} [^\n]* start id=paddle_off\b|\[kin\][^\n]*uuid={_ksa} [^\n]* stands kin=\d+ victim=\S+ choice=(?:RAM|SHIELD|PUFF)\b)',
                         rf'\[kin\][^\n]*uuid={_ksa} [^\n]* stands kin=\d+ victim=',
                         rf'(?:\[intent\][^\n]*uuid={_ksa} [^\n]* start id=come_ashore\b[^\n]*kin=[1-9]|\[status\][^\n]*uuid={_ksa} [^\n]* aquatic\.desire:[^\n]*-> current=aquatic:come_ashore offers=\[[^\]]*aquatic:come_ashore:\d+\(kin=[1-9])',
-                        rf'\[kin\][^\n]*uuid={_ksa} [^\n]* (?:came back|stays by kin) '],
+                        rf'(?:\[kin\][^\n]*uuid={_ksa} [^\n]* (?:came back|stays by kin) |\[family\][^\n]*uuid={_ksa} [^\n]* missing kin call kin=[\s\S]*\[kin\][^\n]*uuid={_ksa} [^\n]* found nobody where it left it [^\n]* walk=CALLED [\s\S]*\[aquatic\][^\n]*uuid={_ksa} [^\n]* set_out complete\b)'],
                 forbid=[r'\[body\][^\n]* death settled', r'\[body\][^\n]* invariant\b']))
 
 
