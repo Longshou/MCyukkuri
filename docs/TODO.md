@@ -177,7 +177,7 @@
   - `punishment`（`a3_freeze`）：部分接入。已改为确认无逃路后才僵住（先试逃、失败再僵），待冒烟确认。
   - `hat_sever_tearful`：已接入待试玩。改为仅在存在可认领的窝时才提出 `bed_claim`（`LifeHome.claimableBed` 只读查询）。
   - `kin_stand_afloat`：已接入待试玩。除此前上岸寻偶呼唤外，`AquaticGoal` 的 `breed` 需求现要求伴侣在感知内（看见或 `COMPANION_MEMORY.current`），不再被远处看不见的伴侣拖住不出航，待冒烟确认。
-  - `hat_left_ashore_sever`、`sacrifice_hide`、`carry_home`、`marisa_explore`、`alice_hunt`、`settle_desert`、`rescue_child`：已接入待试玩。`Headcount.company()` 保留刚移出视线点的可走动幼体；`ParentCarry.runToRefuge()` 落地后再选避难点；`SurfaceApproach` 换目标时重置 `doorwayWatch`；`ExpeditionDrive` 开场让路时不抢朝向；`Hop.withinReach()` 与 `ArcSolver.running` 对齐；`ShelterPlacement.canPlace()` 放行 `DEAD_BUSH`；`Motor.groundTravel` 不拦截爬行幼体被外力推过岸沿的惯性，待冒烟确认。
+  - `hat_left_ashore_sever`、`sacrifice_hide`、`carry_home`、`marisa_explore`、`alice_hunt`、`settle_desert`、`rescue_child`：已接入待试玩。`Headcount.company()` 保留刚移出视线点的可走动幼体；`ParentCarry.runToRefuge()` 落地后再选避难点；`SurfaceApproach` 换目标时重置 `doorwayWatch` 且 `Detour.open` 不让绕行角切进负 ID 实墙、`NestApproach.rim` 补上大窝圆角；`ExpeditionDrive` 开场让路时不抢朝向且 `idleForPassage` 不打断正在播反应的个体；`Hop.withinReach()` 与 `ArcSolver.running` 对齐；`ShelterPlacement.canPlace()` 放行 `DEAD_BUSH`；`Motor.groundTravel` 不拦截爬行幼体被外力推过岸沿的惯性，待冒烟确认。
   - `forage`、`den_lead_away`、`training_walk`：未做。偶发，未见行为错误，待观察／交用户判断。
   - `event_matrix.py`：未做。`searching_child` 出生点与棚柱重叠；“捕食种来到”应从接近到能听见时起算，现在从出现起算会误判睡过头。
   - 云端冒烟打包：未做。`colab_pool.py` 每个任务都上传整条分支，应以 GitHub 上已有的提交为基准。

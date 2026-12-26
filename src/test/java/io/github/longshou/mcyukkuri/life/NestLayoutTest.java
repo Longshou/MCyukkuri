@@ -33,7 +33,7 @@ class NestLayoutTest {
     /** Into a nest a body steps over the low lip straight before its spot and goes round those who lie there; on an aerie it lands. */
     private NestLayout.Place lieDown(NestResting.Bed bed,NestLayout.Place body,NestLayout.Place kept,boolean middle){
         double foot=body.width()*.5+ARRIVAL,side=.8-foot;
-        var solid=new ArrayList<>(NestApproach.rim(0,0,0,1,bed.levelHalf(),bed.box(),1,.8-ARRIVAL+Detour.PAST+ARRIVAL));
+        var solid=new ArrayList<>(NestApproach.rim(0,0,0,1,bed.levelHalf(),bed.box(),1,.8-ARRIVAL+Detour.PAST+ARRIVAL,bed.softBox()?0:bed.corner()));
         for(var o:lying)solid.add(Detour.Box.aligned(0,o.x()-o.width()/2,o.z()-o.width()/2,o.x()+o.width()/2,o.z()+o.width()/2));
         var spot=NestLayout.choose(bed.levelHalf(),body,kept,lying,front,middle,p->takes(bed,p)
                 &&(bed==AERIE||front==null||!Detour.through(Math.clamp(p.x(),-side,side),1.05+body.width()*.5,p.x(),p.z(),foot,solid).shut()),ARRIVAL);

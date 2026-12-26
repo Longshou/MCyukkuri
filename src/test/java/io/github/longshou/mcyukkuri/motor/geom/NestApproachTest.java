@@ -32,7 +32,7 @@ class NestApproachTest {
 
     /** Steps from one point to the other round these, in a large nest that opens to the south; the smallest gap kept to each, or null when it never arrives. */
     private static double[] walk(double x, double z, double tx, double tz, double foot, List<Detour.Box> sleepers) {
-        return walk(NestApproach.rim(0, 0, 0, 1, 14.6 / 16, 14.6 / 16, 1.1, .75), x, z, tx, tz, foot, sleepers);
+        return walk(NestApproach.rim(0, 0, 0, 1, 14.6 / 16, 14.6 / 16, 1.1, .75, 5.5 / 16), x, z, tx, tz, foot, sleepers);
     }
 
     private static double[] walk(List<Detour.Box> rim, double x, double z, double tx, double tz, double foot, List<Detour.Box> sleepers) {
@@ -84,7 +84,7 @@ class NestApproachTest {
 
     @Test void theRimTurnsWithTheEntrance() {
         // Opening to the east: the back lies to the west, and nothing stands in the opening.
-        var rim = NestApproach.rim(10, 20, 1, 0, .9, .9, 1.1, .7);
+        var rim = NestApproach.rim(10, 20, 1, 0, .9, .9, 1.1, .7, 0);
         assertEquals(.1, rim.get(0).gap(9.2, 20), 1e-9);
         for (var wall : rim) assertTrue(wall.gap(11, 20.6) >= .1 - 1e-9);
         assertTrue(rim.stream().anyMatch(wall -> wall.gap(11, 20.8) < 0));
