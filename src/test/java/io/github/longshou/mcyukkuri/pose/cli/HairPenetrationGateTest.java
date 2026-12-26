@@ -44,7 +44,7 @@ class HairPenetrationGateTest {
         var raw = model.clip(play.clip);
         var clip = Clips.read(raw, model.bones.length);
         var motion = play.motion == null ? null : new PreviewMotion(play.motion);
-        var hair = HairReplay.of(model.id, model.bones, model.defaults, model.vertices, model.bindings, partNames(model), starts(model, "start"), starts(model, "count"));
+        var hair = HairReplay.of(model.id, model.bones, model.vertices, model.bindings, partNames(model), starts(model, "start"), starts(model, "count"));
         assertNotNull(hair, model.id + " has no hair simulation");
         var chainBones = chainBones(model);
         var body = new ArrayList<Integer>();
@@ -60,16 +60,20 @@ class HairPenetrationGateTest {
         var lockVertices = new java.util.TreeSet<Integer>();
         for (int i : lock) for (int v = i; v < i + 3; v++) lockVertices.add(v);
         var featureInverse = new Matrix4f();
+        HairReplay.Body posed = seconds -> {
+            for (int b = 0; b < model.pose.length; b++) System.arraycopy(model.defaults[b], 0, model.pose[b], 0, 9);
+            clip.sample(clip.loop ? (seconds % clip.duration + clip.duration) % clip.duration : seconds, model.pose);
+            model.compose();
+            return model.world;
+        };
         int frames = Math.round(play.seconds * 60);
         float worst = 0, when = 0, height = 0, rootWorst = 0, rootMove = 0, zoneMove = 0;
         var drawn = new java.util.HashMap<Integer, Vector3d>();
         for (int f = 0; f <= frames; f++) {
             float clock = f / 60f;
-            hair.advance(clip, clock, clock, motion);
+            hair.advance(clip, clock, clock, motion, posed);
             if (f % stride != 0) continue;
-            for (int b = 0; b < model.pose.length; b++) System.arraycopy(model.defaults[b], 0, model.pose[b], 0, 9);
-            clip.sample(clock, model.pose);
-            model.compose();
+            posed.pose(clock);
             Compose.features(model.bones, model.world, model.featureTransforms, featureInverse);
             for (int v : lockVertices) if (model.vertices[v * 8 + 1] >= ROOT_Y) drawn.put(v, point(model, v));
             if (!Boolean.getBoolean("hairgate.authored")) hair.apply(model.world, motion, clock);
