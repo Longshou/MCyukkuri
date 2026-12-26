@@ -66,7 +66,7 @@ final class Tussle {
     /** The distance the two take up for a charge. */
     double stance() { return Clash.touch(first, second) + RUN_UP; }
 
-    private boolean decided() { return round == ROUNDS || fell || winded; }
+    boolean decided() { return round == ROUNDS || fell || winded; }
 
     private static boolean busy(YukkuriEntity body) {
         var action = body.motor().current();
