@@ -173,6 +173,7 @@
 - 聚落与驱逐场景（`den_mold_keep`、`den_mold_exile`、`den_mold_child_exile`、`colony_mold_exile`、`colony_migrate`、`settle_pit`、`settle_pit_drive`）：已接入待试玩。修法（wp-red-settle3-1223）：油霉见闻与驱逐令改为每只病者一份记录，说到哪一步、谁来赶都不会被打断忘掉（`MoldExile`）；大窝里躺哪儿由一处决定（`BedSpot`、`NestLayout`），窝里绕着睡着的同窝和窝沿走；行军逐站走、走不通换办法，亲油先接幼体再上路（`March`）；走路的进度、绕人、让路各归一处判断（`Walk`、`RouteProgress`）。完成标准：试玩场里各场演出自然、没有成员停在半路或站在窝沿过夜。遗留：`colony_mold_exile` 偶发失败，被赶者第二次离开时因油霉变虚弱、在场景时限内走不出范围。
 
 - 12-26 夜巡遗留：未做。完成标准：下列各场两颗种子都过，或规则改定后场景同步。
+  - `stray_paper_young`：部分接入。盖纸已稳定；点火后孩子偶尔挤不到妈妈身边的火前，只喊冷。平时少见，按用户 12-26「修了两轮还不稳、平时难碰到的先列给我判」不再单独修。
   - `pocket_park_rest`：未做。`ceramic_tunnel.json` 内沿间距（0.875）窄于成体灵梦碰撞箱（0.92），需加宽内沿或放宽 `PlayMotion` 净空。
   - `punishment`（`a3_freeze`）：部分接入。已改为确认无逃路后才僵住（先试逃、失败再僵），待冒烟确认。
   - `hat_sever_tearful`：已接入待试玩。改为仅在存在可认领的窝时才提出 `bed_claim`（`LifeHome.claimableBed` 只读查询）。

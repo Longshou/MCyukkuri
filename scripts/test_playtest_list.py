@@ -393,5 +393,25 @@ class UnlinkedRowTests(unittest.TestCase):
         self.assertTrue(all(row['scenes'] for row in ROWS))
 
 
+class LifeAreaMenuTests(unittest.TestCase):
+    def test_scenes_catalog_lists_only_the_four_life_areas(self):
+        catalog = playtest_list.life_areas_catalog()
+        self.assertEqual([g['title'] for g in catalog['groups']], ['生活区'])
+        fields = catalog['groups'][0]['fields']
+        self.assertEqual([f['id'] for f in fields], ['life'])
+        self.assertEqual([s['id'] for s in fields[0]['scenes']],
+                         ['life_woodland', 'life_pond', 'life_park', 'life_riverbank'])
+
+    def test_cards_only_menu_lists_only_open_inbox_playtest_cards(self):
+        cards = [('pile_guard', 'MD-38 偷粮堆'), ('kin_stand', 'FM-37 护孕')]
+        passed = f'playtest.pile_guard.{JUDGED}'
+        records = {passed: dict(id=passed, verdict='pass', ts='2026-12-11T12:00:00+00:00', reasons=[], note='')}
+        with mock.patch.object(playtest_list, 'inbox_scenes', return_value=cards), \
+                mock.patch('review_verdicts.latest', return_value=records):
+            payload = playtest_list.menu_payload(until=commit(SAME), cards_only=True)
+        self.assertIsNone(payload['since'])
+        self.assertEqual([row['scenes'][0]['id'] for row in payload['items']], ['kin_stand'])
+
+
 if __name__ == '__main__':
     unittest.main()

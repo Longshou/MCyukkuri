@@ -804,6 +804,7 @@ public final class Hop implements Action {
             exitBlocked.accept(body, outcome.reason());
     }
     @Override public boolean interruptible() { return !launched && recovery == 0; }
+    @Override public boolean brief() { return true; }
     @Override public boolean airborne() { return launched; }
     @Override public MotionPose pose() {
         if (legTurn != null) return legTurn.pose();

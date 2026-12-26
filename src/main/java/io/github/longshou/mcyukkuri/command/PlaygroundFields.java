@@ -13,6 +13,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
@@ -32,6 +33,21 @@ public final class PlaygroundFields extends SavedData {
 
     static PlaygroundFields get(ServerLevel level) {
         return level.getServer().overworld().getDataStorage().computeIfAbsent(FACTORY, NAME);
+    }
+
+    /** Returns the registered playground field id containing {@code pos}, or {@code null} outside every field. */
+    public static String fieldAt(ServerLevel level, Vec3 pos) {
+        PlaygroundFields data = level.getServer().overworld().getDataStorage().get(FACTORY, NAME);
+        if (data == null) return null;
+        String dim = level.dimension().location().toString();
+        for (var entry : data.fields.entrySet()) {
+            Field field = entry.getValue();
+            if (field.dimension.equals(dim) && field.box.contains(pos)) {
+                String name = entry.getKey();
+                return name.startsWith("fld_") ? name.substring(4) : name;
+            }
+        }
+        return null;
     }
 
     static int register(ServerLevel level, String name, AABB box) {

@@ -25,6 +25,9 @@ public interface Action {
     /** Whether another request may end it now; most actions can be let go of at any tick. */
     default boolean interruptible() { return true; }
 
+    /** A brief self-ending physical beat (a small hop, pose gesture, leap): another owner waits for it instead of counting a refusal as failure. */
+    default boolean brief() { return false; }
+
     /** Keep the physical state ({@link BodyDriver} then settles it); never roll back, re-seat or teleport. */
     default void abort(YukkuriEntity body, String why) {}
 
