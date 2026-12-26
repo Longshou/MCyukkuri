@@ -49,6 +49,7 @@ import io.github.longshou.mcyukkuri.body.BodyWound;
 import io.github.longshou.mcyukkuri.body.WoundTags;
 import io.github.longshou.mcyukkuri.body.CorpseFood;
 import io.github.longshou.mcyukkuri.body.HairParts;
+import io.github.longshou.mcyukkuri.body.HungerLook;
 import io.github.longshou.mcyukkuri.body.ModelFingerprint;
 import io.github.longshou.mcyukkuri.body.MouthPlacement;
 import io.github.longshou.mcyukkuri.body.RemainsRot;
@@ -311,7 +312,7 @@ public final class YukkuriModel {
     private boolean[] woundAccessoryVertices;
     private boolean adultStatePose;
     private float pregnancyBelly,pregnancyContraction;
-    private int drain;
+    private int drain, hunger;
     /** The aquatic Marisa's larger hat: the hat bone scaled about its seat on the head. */
     private float hatScale=1;
     private String hatProp;
@@ -336,6 +337,13 @@ public final class YukkuriModel {
     private int drainTint(String part){
         var skin=HairWoundAssets.model(id);
         return drain==0||skin==null||!skin.body.equals(part)?0xFFFFFF:HairWoundAssets.DRAIN_TINT[drain-1];
+    }
+    /** On top of that a hungry body loses the shine of its skin and the pink of its cheeks. */
+    private int hungerTint(String part,int tint){
+        if(hunger==0)return tint;
+        var skin=HairWoundAssets.model(id);
+        return skin!=null&&skin.body.equals(part)?HungerLook.tinted(tint,HungerLook.SKIN_TINT[hunger-1])
+                :part.startsWith("face_blush")?HungerLook.tinted(tint,HungerLook.BLUSH_TINT[hunger-1]):tint;
     }
     public void setPregnancy(float belly,float contraction){pregnancyBelly=belly;pregnancyContraction=contraction;}
     public void setDelivery(LiveBirthRenderer.Delivery value){delivery=value;}
@@ -1672,7 +1680,7 @@ public final class YukkuriModel {
                     continue;
                 }
             }
-            int tint=woundDisplay!=null?woundDisplay.tint(part.name):drainTint(part.name);
+            int tint=hungerTint(part.name,woundDisplay!=null?woundDisplay.tint(part.name):drainTint(part.name));
             var curled=tailCurl==null?null:tailCurl.part(partIndex);
             var lifted=cardNormals.get(part.name);
             // Each face slot keeps its own depth layer so overlapping ink of two slots never z-fights.
@@ -1853,7 +1861,8 @@ public final class YukkuriModel {
                 if(wounds==injuries)wounds=new ArrayList<>(injuries);
                 wounds.add(mark);
             }
-            boolean compatible=(drawingSurfaceMarks||leakOpacity>0||contactWound!=null||floorBurn||!wounds.isEmpty())
+            int hollow=BodySigns.hunger(entity.visibleSigns());
+            boolean compatible=(drawingSurfaceMarks||leakOpacity>0||hollow>0||contactWound!=null||floorBurn||!wounds.isEmpty())
                     &&woundGeometryCompatible();
             if((drawingSurfaceMarks||leakOpacity>0)&&!compatible){
                 leakOpacity=0;
@@ -1863,6 +1872,7 @@ public final class YukkuriModel {
             drawingWoundedBody=false;
             setExpression(expression);
             drain=entity.aftermathDrain();
+            hunger=hollow;
             float health=entity.getMaxHealth()<=0?1:Math.clamp(entity.getHealth()/entity.getMaxHealth(),0,1);
             adultStatePose=adultPose;
             hatMotion=entity.hatMotion();
@@ -1896,8 +1906,9 @@ public final class YukkuriModel {
             long surfaceStart=woundDisplay==null?0:WoundLod.start();
             // The puff uses a different skin mesh; keep its clip instead of pinning the body to the sole decal.
             int soleOpacity=ExcitedLeak.soleOpacity(leakOpacity,puffAmount,entity.contactPose().equals("FIXED")||entity.contactPose().equals("SUPINE"));
-            var contact=compatible&&(drawingSurfaceMarks||soleOpacity>0||contactWound!=null)
-                    ?WoundRenderer.render(entity,expression,soleOpacity,world,stack,buffer,buffers,light,overlay,drawEvidence):null;
+            if(puffAmount>0)hollow=0; // neither is a puffed cheek hollow
+            var contact=compatible&&(drawingSurfaceMarks||soleOpacity>0||hollow>0||contactWound!=null)
+                    ?WoundRenderer.render(entity,expression,soleOpacity,hollow,world,stack,buffer,buffers,light,overlay,drawEvidence):null;
             if(woundDisplay!=null){WoundLod.time(WoundLod.SURFACE,surfaceStart);long displayStart=WoundLod.start();
                 woundDisplay.render(world,pregnancyBelly,stack,buffers,light,overlay);WoundLod.time(WoundLod.DISPLAY,displayStart);WoundLod.drawn(!woundDisplay.simple);}
             if(leakOpacity>0&&!ExcitedLeak.FLOW_FACE.equals(expression))
@@ -1911,7 +1922,7 @@ public final class YukkuriModel {
             if (!entity.visibleStiff()) { iceFits.remove(entity); activeIceShell = null; }
             PoseTap.model(entity, this, accessory, hairLoss, bridgeWeight, bridgeFrom);
             return contact;
-        }finally{if(clearance!=null)clearance.finishDraw();wallClearance=null;wallTurns=null;drawEvidence=null;wear=0;retention=0;wearClear=false;woundDisplay=null;drain=0;adultStatePose=false;drawingWoundedBody=false;drawingSurfaceMarks=false;mouthHolding=false;carryLoad=carryLean=carryCurlLeft=carryCurlRight=carryMouth=carryCheeks=stashCheeks=hatInBraid=0;hatMotion="";hatScale=1;hatProp=null;hatDamageDraw.reset();setCare(null);setBraidReach(null,0);
+        }finally{if(clearance!=null)clearance.finishDraw();wallClearance=null;wallTurns=null;drawEvidence=null;wear=0;retention=0;wearClear=false;woundDisplay=null;drain=hunger=0;adultStatePose=false;drawingWoundedBody=false;drawingSurfaceMarks=false;mouthHolding=false;carryLoad=carryLean=carryCurlLeft=carryCurlRight=carryMouth=carryCheeks=stashCheeks=hatInBraid=0;hatMotion="";hatScale=1;hatProp=null;hatDamageDraw.reset();setCare(null);setBraidReach(null,0);
                 pressingDish=false;dishTarget=null;setBow(TrunkBow.Toward.GROUND,Float.NaN);
                 setBoardingPose(Float.NaN,0,1,0);setExpression("");setReproductiveAnatomy(null);}
     }

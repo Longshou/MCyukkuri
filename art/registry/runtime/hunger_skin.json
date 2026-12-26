@@ -1,0 +1,11 @@
+{
+  "builder": "art/props/body-marks/hunger.py",
+  "runtime_textures": [
+    "src/main/resources/assets/mcyukkuri/textures/props/body_wounds/hunger_1.png",
+    "src/main/resources/assets/mcyukkuri/textures/props/body_wounds/hunger_2.png",
+    "src/main/resources/assets/mcyukkuri/textures/props/body_wounds/hunger_3.png"
+  ],
+  "use": "hollow cheeks of a hungry body, one picture per step of body/HungerLook, laid on the front of the skin (body/SurfaceMark.hunger, client/WoundRenderer)",
+  "origin": "project original; no external reference image",
+  "standard_status": "pending_user_confirmation"
+}

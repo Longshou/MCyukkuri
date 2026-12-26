@@ -177,7 +177,7 @@ TABLE.append(exporter('source:'+PREDATOR_AUTHOR, PREDATOR_AUTHOR, [
     'standards/yukkuri-library/body-standard/inputs/marisa/', 'standards/yukkuri-library/body-standard/profile.json',
     'standards/yukkuri-library/ecology/house-yukkuri/mesh_geometry.py'], check=None, note='Source authoring command.'))
 TABLE += [exporter('source:'+p, p, [Path(p).parent.as_posix()+'/']) for p in [
-    'art/props/body-marks/core_filling.py', 'standards/yukkuri-library/emotes/emotes.py',
+    'art/props/body-marks/core_filling.py', 'art/props/body-marks/hunger.py', 'standards/yukkuri-library/emotes/emotes.py',
     'art/props/family-life/fit_stem.py',
     'standards/yukkuri-library/expressions/derived/faces.py',
     *['standards/yukkuri-library/drafts/care-props/'+p+'.py' for p in
@@ -438,6 +438,7 @@ EXTRA_SOURCE_INPUTS = {
         'standards/yukkuri-library/expressions/derived/faces.py',
         'standards/yukkuri-library/tools/face_palette.py',
     ],
+    'source:art/props/body-marks/hunger.py': ['src/main/java/io/github/longshou/mcyukkuri/body/HungerLook.java'],
     'source:art/props/predators/build.py': [
         'standards/yukkuri-library/subspecies/predator/assembled/',
         'standards/yukkuri-library/ecology/house-yukkuri/mesh_geometry.py',

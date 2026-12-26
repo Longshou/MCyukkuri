@@ -10,6 +10,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriView;
 import io.github.longshou.mcyukkuri.family.LiveBirthGeometry;
 import io.github.longshou.mcyukkuri.mind.ExcitedLeak;
 import java.util.*;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import net.minecraft.client.renderer.*;
 import net.minecraft.client.renderer.texture.TextureManager;
@@ -29,7 +30,8 @@ final class WoundRenderer {
     private static final ResourceLocation[] MATERIALS=Stream.concat(Stream.of(
             "scratch","dent","tear","scorch","scar","dirt_1","dirt_2","dirt_3",
             "mold_1","mold_2","mold_3","mold_4","char")
-            .map(name->"textures/props/body_wounds/"+name+".png"), Stream.of(SurfaceMark.LEAK_WET_TEXTURE))
+            .map(name->"textures/props/body_wounds/"+name+".png"), Stream.concat(Stream.of(SurfaceMark.LEAK_WET_TEXTURE),
+            IntStream.rangeClosed(1,HungerLook.STEPS).mapToObj(SurfaceMark::hungerTexture)))
             .map(MCYukkuri::id).toArray(ResourceLocation[]::new);
     private static final DrawnBodyCache<Object,Geometry> CACHE=new DrawnBodyCache<>(DrawnBodyCache.MAX_BODIES);
     private static final Map<TopologyKey,Topology> TOPOLOGIES=new BoundedRenderCache<>(MAX_TOPOLOGIES);
@@ -110,10 +112,11 @@ final class WoundRenderer {
         final List<SurfaceMark> marks=new ArrayList<>();
         List<Face> patchFaces=List.of();
         private final boolean wet, supineWet;
-        Geometry(WoundSurface mesh,List<BodyWound> wounds,List<SkinDecal> signs,String expression,boolean wet,boolean supineWet,BodyWound.Site contact){
+        private final int hunger;
+        Geometry(WoundSurface mesh,List<BodyWound> wounds,List<SkinDecal> signs,String expression,boolean wet,boolean supineWet,int hunger,BodyWound.Site contact){
             this.mesh=mesh;this.wounds=List.copyOf(wounds);this.signs=List.copyOf(signs);restSet=mesh.restSet(expression);
             this.contact=contact;
-            this.wet=wet;this.supineWet=supineWet;
+            this.wet=wet;this.supineWet=supineWet;this.hunger=hunger;
             drawBody=false;topology=topology(mesh,expression);int count=mesh.weights.length;
             var coreSign=signs.stream().filter(s->s.kind()==WoundKind.CORE).findFirst().orElse(null);
             var coreWound=coreSign==null?null:wounds.stream().filter(w->BodySigns.deep(w)&&w.triangle()==coreSign.triangle()
@@ -125,6 +128,7 @@ final class WoundRenderer {
             for(var sign:signs)if(mesh.valid(sign))author(sign);
             if(supineWet)SurfaceMark.supineWetness(mesh,marks);
             else if(wet)SurfaceMark.soleTexture(mesh,SurfaceMark.LEAK_WET_MATERIAL,marks);
+            if(hunger>0)SurfaceMark.hunger(mesh,hunger,marks);
             if(cavity!=null)clipMarks();
             boolean ink=false,tone=false,textured=false;for(var mark:marks)if(mark.material()<16)ink=true;else if(mark.material()<32)tone=true;else textured=true;
             woundMarks=ink;toneMarks=tone;texturedMarks=textured;
@@ -308,7 +312,7 @@ final class WoundRenderer {
         var id=new SignKey(seed,packed,weak,wounds.stream().map(HairWoundRenderer.VisibleWound::new).toList(),asset);
         var result=List.copyOf(BodySigns.of(WoundSurface.get(asset),seed,packed,wounds,healthFraction));SIGNS.put(key,Map.entry(id,result),frame);return result;
     }
-    static Contact render(YukkuriView e,String expression,int leakOpacity,Matrix4f[] world,PoseStack stack,VertexConsumer body,MultiBufferSource buffers,int light,int overlay,DrawEvidence evidence){
+    static Contact render(YukkuriView e,String expression,int leakOpacity,int hunger,Matrix4f[] world,PoseStack stack,VertexConsumer body,MultiBufferSource buffers,int light,int overlay,DrawEvidence evidence){
         float health=e.getMaxHealth()<=0?1:Math.clamp(e.getHealth()/e.getMaxHealth(),0,1);
         boolean house=e.profile().houseBody();var wounds=house?scorchOnly(e.visibleWounds()):e.visibleWounds();var signs=signs(e,e.getUUID(),e.assetId(),e.visibleSigns(),health,wounds);
         // House bodies keep independent mould and baked-sole signs, but omit wounds and old wound scars.
@@ -327,14 +331,14 @@ final class WoundRenderer {
             }
         }
         boolean supine=e.contactPose().equals("FIXED")||e.contactPose().equals("SUPINE");
-        return render(e,e.assetId(),expression,all,signs,LiveBirthGeometry.drawnBelly(e),LiveBirthRenderer.contraction(e,0),health,e.profile().houseBody(),leakOpacity,supine,world,stack,body,buffers,light,overlay,evidence,contact);
+        return render(e,e.assetId(),expression,all,signs,LiveBirthGeometry.drawnBelly(e),LiveBirthRenderer.contraction(e,0),health,e.profile().houseBody(),leakOpacity,supine,hunger,world,stack,body,buffers,light,overlay,evidence,contact);
     }
     static void render(Object key,String asset,String expression,List<BodyWound> wounds,List<SkinDecal> signs,float pregnancy,float healthFraction,boolean house,
                        Matrix4f[] world,PoseStack stack,VertexConsumer body,MultiBufferSource buffers,int light,int overlay){
-        render(key,asset,expression,wounds,signs,pregnancy,0,healthFraction,house,0,false,world,stack,body,buffers,light,overlay,null,null);
+        render(key,asset,expression,wounds,signs,pregnancy,0,healthFraction,house,0,false,0,world,stack,body,buffers,light,overlay,null,null);
     }
     private static Contact render(Object key,String asset,String expression,List<BodyWound> wounds,List<SkinDecal> signs,float pregnancy,float contraction,float healthFraction,boolean house,
-                       int leakOpacity,boolean supine,Matrix4f[] world,PoseStack stack,VertexConsumer body,MultiBufferSource buffers,int light,int overlay,DrawEvidence evidence,BodyWound.Site contact){
+                       int leakOpacity,boolean supine,int hunger,Matrix4f[] world,PoseStack stack,VertexConsumer body,MultiBufferSource buffers,int light,int overlay,DrawEvidence evidence,BodyWound.Site contact){
         var propBuffers=evidence==null?buffers:evidence.buffers("prop",buffers);
         if(evidence!=null){body=evidence.buffer("body",body);buffers=evidence.buffers("body",buffers);}
         // Mechanical wounds, scars and heat now share the authored hair/skin renderer.
@@ -342,12 +346,12 @@ final class WoundRenderer {
         wounds=without(wounds,WoundKind.SCAR);
         signs=drawnSigns(signs);
         boolean wet=leakOpacity>0,supineWet=wet&&supine;
-        if(!wet&&signs.isEmpty()&&contact==null&&!projectsSurface(wounds)){CACHE.remove(key);return null;}
+        if(!wet&&hunger==0&&signs.isEmpty()&&contact==null&&!projectsSurface(wounds)){CACHE.remove(key);return null;}
         long frame=PoseNeighbors.frame;
         var mesh=WoundSurface.get(asset);var geometry=CACHE.get(key,frame);
         String faceExpression=deforms(wounds)?YukkuriModel.get(asset).geometryExpression(expression):"";
-        if(geometry==null||geometry.mesh!=mesh||geometry.wet!=wet||geometry.supineWet!=supineWet||!Objects.equals(geometry.contact,contact)||!geometry.same(wounds,signs)||!geometry.accepts(faceExpression)){
-            geometry=new Geometry(mesh,wounds,signs,faceExpression,wet,supineWet,contact);CACHE.put(key,geometry,frame);}
+        if(geometry==null||geometry.mesh!=mesh||geometry.wet!=wet||geometry.supineWet!=supineWet||geometry.hunger!=hunger||!Objects.equals(geometry.contact,contact)||!geometry.same(wounds,signs)||!geometry.accepts(faceExpression)){
+            geometry=new Geometry(mesh,wounds,signs,faceExpression,wet,supineWet,hunger,contact);CACHE.put(key,geometry,frame);}
         // The puff morph is off while wound geometry is drawn, so the wounded skin keeps its rest shape.
         var temp=geometry.temp;for(int i:geometry.uniqueVertices){var dest=geometry.posed[i].zero();var w=mesh.weights[i];for(int k=0;
                 k<w.length;k+=2){world[(int)w[k]].transformPosition(geometry.rest[i],temp);dest.fma(w[k+1],temp);}}
@@ -377,7 +381,9 @@ final class WoundRenderer {
             for(int i=0;i<geometry.marks.size();i++){var mark=geometry.marks.get(i);if(mark.material()>=16&&mark.material()<32)drawMark(geometry,mark,stack,tone,light,overlay,mark.material()-16,255);}
         }
         // Authored transparency preserves the subtle bruise and skin lip; geometry and UVs are cached with the injury.
-        if(geometry.texturedMarks)for(int material=0;material<MATERIALS.length;material++){
+        // The hollows of hunger lie deepest, so they are drawn before what lies on them.
+        if(geometry.texturedMarks)for(int n=0;n<MATERIALS.length;n++){
+            int material=(n+SurfaceMark.HUNGER_MATERIAL-32)%MATERIALS.length;
             VertexConsumer texture=null;
             for(var mark:geometry.marks)if(mark.material()==32+material){
                 if(texture==null)texture=buffers.getBuffer(RenderType.entityTranslucent(MATERIALS[material]));

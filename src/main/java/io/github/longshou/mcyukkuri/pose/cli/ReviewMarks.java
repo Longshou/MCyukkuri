@@ -23,21 +23,23 @@ import java.util.BitSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.BiConsumer;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /** Poses the selected runtime overlays alongside the live review actor. */
 final class ReviewMarks {
-    static final class Wet {
+    /** A texture laid on the skin: the wet sole, the marks of hunger. */
+    static final class Laid {
         private final WoundSurface mesh;
         private final List<SurfaceMark> marks = new ArrayList<>();
         private final Vector3f[] rest, posed, normals;
         private final int[] vertices, triangles, slots;
         private final Vector3f temp = new Vector3f(), point = new Vector3f(), normal = new Vector3f(), edge = new Vector3f();
 
-        Wet(String id) {
+        Laid(String id, BiConsumer<WoundSurface, List<SurfaceMark>> author) {
             mesh = WoundSurface.get(id);
-            SurfaceMark.soleTexture(mesh, SurfaceMark.LEAK_WET_MATERIAL, marks);
+            author.accept(mesh, marks);
             var groups = new HashMap<NormalKey, Integer>();
             for (var mark : marks) {
                 int first = mark.a().triangle();

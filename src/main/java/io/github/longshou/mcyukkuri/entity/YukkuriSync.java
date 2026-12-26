@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.entity;
 
 import io.github.longshou.mcyukkuri.body.BodyFood;
+import io.github.longshou.mcyukkuri.body.BodySigns;
 import io.github.longshou.mcyukkuri.body.DetachedItems;
 import io.github.longshou.mcyukkuri.body.BodyWound;
 import io.github.longshou.mcyukkuri.body.WoundTags;
@@ -274,7 +275,7 @@ final class YukkuriSync {
         return maximum<=0?0:Math.clamp(Math.round(owner.getHealth()/maximum*12),0,12);
     }
     void syncBody() {
-        if (owner.body() == null || owner.level().isClientSide) return;
+        if (owner.body() == null || owner.life() == null || owner.level().isClientSide) return;
         setChanged(WOUND, Math.max(owner.body().wound(), owner.body().burns()));
         // BodyLife returns an immutable copy; ordered record equality includes emission clocks.
         var wounds = owner.body().wounds();
@@ -283,7 +284,7 @@ final class YukkuriSync {
             sentWounds = wounds;
         }
         setChanged(HAIR_LOSS, owner.body().hairLoss());
-        setChanged(BODY_SIGNS, owner.body().signs());
+        setChanged(BODY_SIGNS, owner.body().signs() | owner.life().hungerLook() << BodySigns.HUNGER_SHIFT);
         setChanged(SYNDROME_PREVENTED, owner.mind().preventionRemaining() > 0);
     }
     <T> void setChanged(EntityDataAccessor<T> key, T value) {

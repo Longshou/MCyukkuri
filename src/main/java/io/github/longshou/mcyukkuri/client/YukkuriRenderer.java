@@ -10,6 +10,7 @@ import io.github.longshou.mcyukkuri.client.capture.PoseTap;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import io.github.longshou.mcyukkuri.body.BodySigns;
+import io.github.longshou.mcyukkuri.body.HungerLook;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
@@ -147,6 +148,11 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
                 face = "teary_frown";
         }
         return FaceLibrary.expression(entity, face);
+    }
+
+    /** How narrow the body has become: drained by a stem or starved, whichever took more. */
+    private static float thinned(YukkuriView entity) {
+        return Math.min(HairWoundAssets.drainWidth(entity.aftermathDrain()), HungerLook.width(BodySigns.hunger(entity.visibleSigns())));
     }
 
     private ResourceLocation textureAt(YukkuriView entity, String expression) {
@@ -290,7 +296,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
                 float r = Math.clamp(health, 0f, 1f);
                 float liveW = BodySigns.sagWidth(health, open);
                 float liveH = BodySigns.sagHeight(health, open);
-                float drainW = HairWoundAssets.drainWidth(entity.aftermathDrain());
+                float drainW = thinned(entity);
                 float endXz = splitLook.scaleXz(r);
                 float endY = splitLook.scaleY(r);
                 float sx = Mth.lerp(u, liveW * drainW, endXz);
@@ -308,7 +314,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
                 pose.popPose();
             } else {
             pose.scale(BodySigns.sagWidth(health,open),BodySigns.sagHeight(health,open),BodySigns.sagWidth(health,open));
-            pose.scale(HairWoundAssets.drainWidth(entity.aftermathDrain()),1,1);
+            pose.scale(thinned(entity),1,1);
             if(tool.equals("VIBRATE"))pose.translate(Math.sin((entity.ageTicks()+partialTick)*2)*.008,0,0);
             String expression = expression(entity);
             var buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(textureAt(entity, expression)));

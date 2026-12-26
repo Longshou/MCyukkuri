@@ -7,6 +7,28 @@ import org.joml.Vector3f;
 public record SurfaceMark(WoundSurface.Hit a,WoundSurface.Hit b,WoundSurface.Hit c,int material,float offset,float[] uv) {
     public static final int LEAK_WET_MATERIAL=45;
     public static final String LEAK_WET_TEXTURE="textures/props/body_wounds/leak_wet.png";
+    /** The skin of a hungry body, one texture for each step of {@link HungerLook}. */
+    public static final int HUNGER_MATERIAL=46;
+    public static String hungerTexture(int step){return "textures/props/body_wounds/hunger_"+step+".png";}
+
+    /**
+     * What hunger does to the face: one square picture over the front of the skin, as wide as the body and hanging from its top.
+     * It lies under dirt, mould and wounds and under every part of the face.
+     */
+    public static void hunger(WoundSurface mesh,int step,List<SurfaceMark> marks){
+        var bounds=mesh.bounds();float width=bounds[3]-bounds[0],height=bounds[4]-bounds[1];
+        for(int i=0;i<mesh.skinCount;i+=3){
+            if(!(mesh.normal(i).z<-.3f))continue;
+            // The cheeks: the outer thirds, below the middle of the eyes.
+            float[] uv=new float[6];float low=Float.MAX_VALUE,out=0;
+            for(int j=0;j<3;j++){var p=mesh.rest(i+j);uv[j*2]=(bounds[3]-p.x)/width;uv[j*2+1]=(bounds[4]-p.y)/width;low=Math.min(low,p.y-bounds[1]);out=Math.max(out,Math.abs(uv[j*2]-.5f));}
+            if(low>height*.5f||out<.17f)continue;
+            // A little larger than the triangle: lifted off the skin, two of them would part where it bends.
+            float over=.05f;var wide=new float[6];
+            for(int j=0;j<3;j++)for(int k=0;k<2;k++)wide[j*2+k]=uv[j*2+k]*(1+3*over)-over*(uv[k]+uv[2+k]+uv[4+k]);
+            marks.add(new SurfaceMark(new WoundSurface.Hit(i,-over,-over,0),new WoundSurface.Hit(i,1+2*over,-over,0),new WoundSurface.Hit(i,-over,1+2*over,0),HUNGER_MATERIAL+step-1,.018f,wide));
+        }
+    }
 
     public static void soleTexture(WoundSurface mesh,int material,List<SurfaceMark> marks){
         var bounds=mesh.bounds();float cx=(bounds[0]+bounds[3])*.5f,cz=(bounds[2]+bounds[5])*.5f;

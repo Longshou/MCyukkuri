@@ -18,10 +18,13 @@ import net.minecraft.nbt.CompoundTag;
  * never a surface dot. Precise core hits use the shared {@link BodyCavity} mesh and the actual source ray.
  */
 public final class BodySigns {
-    public static final int MOLD_MASK = 15, FOOT_BURNED = 16, CORE_HURT = 32, DYING = 64, FACE_MARKS = 128;
+    public static final int MOLD_MASK = 15, FOOT_BURNED = 16, CORE_HURT = 32, DYING = 64, FACE_MARKS = 128, HUNGER_SHIFT = 8;
     private static final Map<WoundSurface, int[]> SOLE_SITES = new ConcurrentHashMap<>();
 
     private BodySigns() {}
+
+    /** The step of {@link HungerLook} the skin shows. */
+    public static int hunger(int packed) { return packed >> HUNGER_SHIFT & 3; }
 
     public static int pack(int mold, boolean footBurned, boolean coreHurt, boolean dying) {
         return Math.clamp(mold, 0, 15) | (footBurned ? FOOT_BURNED : 0) | (coreHurt ? CORE_HURT : 0) | (dying ? DYING : 0);
