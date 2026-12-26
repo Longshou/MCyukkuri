@@ -96,8 +96,8 @@
   "reads": {
     "files": {
       "art/props/palette.json": "14f5c90a553e6e049880502e1004b37d73254283",
-      "src/main/resources/assets/mcyukkuri/lang/en_us.json": "b8945e4211ae0b4df0fa7583f8af092c7eb91ed2",
-      "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "d2d09a6261652518bd3224d64e1e029bd700da96",
+      "src/main/resources/assets/mcyukkuri/lang/en_us.json": "9a2d69016037d984963b549e0790c9535fc687f2",
+      "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "1b1ffb5a694d79c36cd35c56f99be827038a9ad8",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/index.json": "a1d48fb170fe62c9b6b675fca202299e18875d10"
     }
   },
