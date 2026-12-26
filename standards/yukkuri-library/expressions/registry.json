@@ -1633,6 +1633,8 @@
       ],
       "intensity": 3
     },
+    "feeding": {"name": ["小嘴喂食", "低头看着孩子，小嘴圆圆张开，把嘴里的食物递过去"], "kind": "standard", "family": "task", "rung": 0, "tags": ["hold"], "intensity": 0},
+    "suckling": {"name": ["小嘴接食", "眯着眼，小嘴圆圆张开接过食物"], "kind": "standard", "family": "task", "rung": 0, "tags": ["chew"], "intensity": 0},
     "mouth_full": {
       "name": ["含食鼓腮", "平静睁眼配单侧鼓腮圆弧平嘴，嘴里含满食物"],
       "approved": {"card": "face-mouths-r4.6", "rev": "8a7d7836e80514ef5198123bc6d98989ac04cb2f"},

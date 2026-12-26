@@ -10,7 +10,7 @@
   "status": "pending_confirmation",
   "basis": "wiki species/myon L05《赤い眼のみょん》：红眼个体遭群落迷信；DEVELOPMENT_PLAN 4.2 红眼作为稀有外观",
   "operations": {
-    "recoloured_eye_pixels": 7810
+    "recoloured_eye_pixels": 7898
   },
   "textures": {
     "afraid": "bd3ab94f76205de34a72143a7af0fc1489060583a8f88fc4237b0c54646e90a2",
@@ -56,6 +56,7 @@
     "dying_closed_b": "6168485a6f5299730eaf4b2eb11fae93c1e8b6c1851be2f923a6d7705a97c04d",
     "endure": "ee38c2a78b4273a5bae5f81ce2d947cc8036c27547853c45edcc7b2e69a88718",
     "envy": "533c0b8632b246a95540302220dd6ace0b55c5ef5fbbfad0356ef9157e35837d",
+    "feeding": "4cd3ac40d9d32b2072f9842edf1b680cb46dad9ecd428735dd23b546b4e80c0f",
     "flick_dull": "89913495edec1992a7c4f163417afae33ab7ea320feecb0601b8fd13d056e4d3",
     "flushed_smile": "d6bede60222b08229f6bb14d110c69a3227650edc5eb58d955b1e2063d61f555",
     "flushed_tongue": "89db8d2f28d178734db747e651386f8db2cd6dce7cb2d71d5e46cc01d78cd243",
@@ -116,6 +117,7 @@
     "squeezed_frown_b": "2e77026033fdff30bb36b0581d5d0d14815b944f3188819ebf685064def7a276",
     "squeezed_sob": "cfbad05aa04b932f6676fa27358273caa87a3c92e06f5e5b0474833d7e50ec04",
     "state_recover": "e5efb48cab8cbdbc55fac91e8c9466deace70dd7a28e2b2edb0575520e64b36c",
+    "suckling": "0166be43d7c7d9cdce66477c2b763079f62abf6ee1c29ede2de14240e99608d8",
     "sukkiri_dazed": "b3eb2f790fcc16ba96e04256008605a0af8d6185ffa10c5ac849df4eb8f15799",
     "sukkiri_grin": "6e3f9c21c056f33f992989655d0933890aa6ef74d65aaad57b5a26b35b638002",
     "sukkiri_manic": "6d0662325d862d59fd4db3bdf059bc532bb302f14847f7f061a35b8713ae8694",
