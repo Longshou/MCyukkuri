@@ -436,7 +436,7 @@ add('life_riverbank', 'pond', '河岸混居', '河岸混居生活区',
         yk('marisa', bank_dx(0) - 1, 0, 'rb_ab', uuid=_rb_ab, aquatic=True, stage='baby', childhood=CHILDHOOD_CRAWLING_READY,
            boldness=30, friendliness=72, attachment=80, kin=kin_of(Mother=_rb_am, Father=_rb_ad), nutrition=92),
         afloat_now('rb_am', water_at(0, 5), True, sel('rb_ab'), food=6, stick=True),
-        afloat_now('rb_ad', water_at(-4, 11), True, food=6, stick=True),
+        afloat_now('rb_ad', water_at(-4, 11), True, sel('rb_ad'), food=6, stick=True),
     ],
     at_spawn=[
         *(home(n, -11, -2) for n in ('rb_pm', 'rb_pd')),
