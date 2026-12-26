@@ -96,8 +96,8 @@ public final class GroupInteractionGoal {
     public String activity() {
         if (!active()) return Behaviors.IDLE;
         if (defending) return Behaviors.PROTECT_PEER;
-        // A decided match has nothing left to set itself for: neither looks proud before its own answer to the result.
-        if (bout.tussle() != null && bout.tussle().decided()) return Behaviors.IDLE;
+        // After its last shove a match has nothing left to set itself for: neither looks proud before its own answer to the result.
+        if (bout.tussle() != null && bout.tussle().over()) return Behaviors.IDLE;
         return switch (bout.kind) {
             case BULLY -> Behaviors.BULLY_PEER;
             case CONTEST -> bout.contest == null ? Behaviors.CONTEST_FACEOFF

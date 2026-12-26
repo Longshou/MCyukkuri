@@ -66,7 +66,10 @@ final class Tussle {
     /** The distance the two take up for a charge. */
     double stance() { return Clash.touch(first, second) + RUN_UP; }
 
-    boolean decided() { return round == ROUNDS || fell || winded; }
+    private boolean decided() { return round == ROUNDS || fell || winded; }
+
+    /** Both stand after the last shove. The last clash is still a clash, though it is settled that no other follows. */
+    boolean over() { return restedAt != NEVER; }
 
     private static boolean busy(YukkuriEntity body) {
         var action = body.motor().current();

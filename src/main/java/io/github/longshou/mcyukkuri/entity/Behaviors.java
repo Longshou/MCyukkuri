@@ -1,5 +1,7 @@
 package io.github.longshou.mcyukkuri.entity;
 
+import io.github.longshou.mcyukkuri.pose.BrimTip;
+
 /** Stable wire IDs. Values are byte-for-byte legacy spellings, not enum names. */
 public final class Behaviors {
     public static final String MARISA_EXPLORE = "marisa_explore";
@@ -329,6 +331,12 @@ public final class Behaviors {
                     SEEK_FOOD, SEEK_WATER, SEEK_TOILET, CHEW, SWALLOW, MEAL_CONTENT, MEAL_BANDIT -> true;
             default -> false;
         };
+    }
+
+    /** Whether a body on its own feet stands about like one of a crowd. One that lies against another never does, whatever it is about:
+     *  a neighbour's nearness would press its hair through its own head. */
+    public static boolean standsAbout(String behavior, String clip, boolean restingFeet) {
+        return !BrimTip.embrace(clip) && (crowdSpacing(behavior) || clip.equals("idle") && restingFeet);
     }
 
     private Behaviors() {}

@@ -121,7 +121,7 @@ public interface YukkuriView {
     String getBehaviorId();
     default boolean usesCrowdSpacing() {
         return !isPassenger() && !isVehicle() && nuzzlePartnerId() < 0 && carePartnerId() < 0 && contactPose().equals("NONE")
-                && (Behaviors.crowdSpacing(getBehaviorId()) || getAnimationId().equals("idle") && motorAction().isEmpty());
+                && Behaviors.standsAbout(getBehaviorId(), getAnimationId(), motorAction().isEmpty());
     }
     long getBehaviorStartTick();
     /** Entity id of the owner from whom the real forbidden song is held back behind a wall, or {@code -1}. */
