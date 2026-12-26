@@ -522,6 +522,7 @@ public final class DailyLife {
     private String visiblePeerRefusal(YukkuriEntity peer, boolean comfort) {
         var kind = comfort ? Participation.Kind.COMFORT : Participation.Kind.PLAY;
         if (!Participation.partnerHolds(entity, peer, kind, false)) return "unavailable";
+        if (comfort && (Participation.frightened(peer) || peer.mind().feeling().kind() == EmotionCourse.Kind.TERROR)) return "frightened";
         if (comfort && Participation.beingTended(peer, entity)) return "being_tended";
         if (!peer.onGround()) return "airborne";
         if (invitations.containsKey(peer.getUUID())) return "recent_invitation";
