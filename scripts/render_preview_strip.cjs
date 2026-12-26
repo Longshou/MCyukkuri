@@ -82,10 +82,10 @@ if(still&&mover){
 }
 // A care pair: this body goes to the other as its clip says, and the motion they share falls to them by their sizes (pose/SkinGap).
 const approach=(a,other,frame)=>{
- const turn=-a.yaw*Math.PI/180,[x,y,z]=other.offset.map((v,i)=>v-a.offset[i]),part=(own,peer)=>2/(1+Math.pow(own/peer,1.5));
- a.pose.part=part(a.scale,other.scale);
+ const turn=-a.yaw*Math.PI/180,[x,y,z]=other.offset.map((v,i)=>v-a.offset[i]);
+ a.pose.size=a.scale/other.scale;
  return {id:other.pose.id,action:other.clipSchedule?other.clipSchedule[frame]:other.clip,time:other.clipTimes?other.clipTimes[frame]:job.times[frame],scale:other.scale,
-  part:part(other.scale,a.scale),yaw:other.yaw-a.yaw,offset:[x*Math.cos(turn)+z*Math.sin(turn),y,z*Math.cos(turn)-x*Math.sin(turn)]};
+  yaw:other.yaw-a.yaw,offset:[x*Math.cos(turn)+z*Math.sin(turn),y,z*Math.cos(turn)-x*Math.sin(turn)]};
 };
 // A child under way; once born it no longer moves with her, slides out and drops before her as in a ground birth (BirthLaunch) and lies there.
 const child=(a,frame)=>{

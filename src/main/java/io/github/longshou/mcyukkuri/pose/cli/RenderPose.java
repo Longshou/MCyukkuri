@@ -304,14 +304,14 @@ final class RenderPose implements Overlays.Contact {
                 ranges(part->organ(part).isEmpty()&&!part.get("name").getAsString().startsWith("face_")&&!part.get("name").getAsString().startsWith("puff_")));
         return gapBody;
     }
-    /** Brings this body to the registered one it does something to: its clip, clock, part and scale, its offset (model units) and yaw as this one sees it. */
+    /** Brings this body to the registered one it does something to: its clip, clock and scale, its offset (model units) and yaw as this one sees it. */
     private void approach(JsonObject spec,Clips.Clip clip,float seconds,float part,float scale){
         RenderPose peer;try{peer=registered(spec.get("id").getAsString());}catch(IOException e){throw new UncheckedIOException(e);}
         var at=Rig.floats(spec.getAsJsonArray("offset"));float ratio=spec.get("scale").getAsFloat()/scale;
         var to=new Vector3f(at[0],at[1],at[2]).div(scale);
         var theirs=new Matrix4f().translate(to).rotateY((float)Math.toRadians(spec.get("yaw").getAsFloat())).scale(ratio)
                 .mul(SkinGap.root(peer.clips,peer.clips.get(spec.get("action").getAsString()),spec.get("time").getAsFloat(),
-                        spec.has("part")?spec.get("part").getAsFloat():1,peer.bones,peer.root,peer.defaults[peer.root]));
+                        SkinGap.part(ratio),peer.bones,peer.root,peer.defaults[peer.root]));
         SkinGap.approach(pose[root],clips,clip,seconds,part,gapBody(),world[root],peer.gapBody(),theirs,to);
         compose();
     }
@@ -324,7 +324,7 @@ final class RenderPose implements Overlays.Contact {
     Drawn draw(JsonObject request, ReviewPair.Anatomy anatomy){
         String action=request.get("action").getAsString();float t=request.get("time").getAsFloat();
         for(int i=0;i<pose.length;i++)System.arraycopy(defaults[i],0,pose[i],0,9);
-        float share=request.has("part")?request.get("part").getAsFloat():1;
+        float share=request.has("size")?SkinGap.part(request.get("size").getAsFloat()):1;
         SkinGap.sample(clips,clips.get(action),t,share,defaults,pose);
         if(request.has("blend")&&!request.get("blend").isJsonNull()){
             var b=request.getAsJsonObject("blend");

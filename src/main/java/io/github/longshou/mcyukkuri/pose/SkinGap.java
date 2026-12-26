@@ -15,7 +15,7 @@ public final class SkinGap {
     /** The farthest a body moves out of its stand toward the other, and back from it (model units). */
     private static final float FAR = 6, BACK = 1.6f;
     /** Of a care pair, how fast the smaller one's part of the motion grows as the other gets bigger (project design). */
-    private static final double SMALLER_MOVES = 1.5;
+    private static final double SMALLER_MOVES = 2.5;
 
     /**
      * One body at rest (model units): its bare skin as the half spaces of its convex hull ({@code nx, ny, nz, distance} rows), and the

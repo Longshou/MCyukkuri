@@ -68,9 +68,17 @@ final class OfflineModel implements Overlays.Contact {
         var overrides = data.getAsJsonObject("behavior_clips");
         return overrides != null && overrides.has(name) ? overrides.getAsJsonObject(name) : PoseChecks.obj(data.getAsJsonObject("clips"), name);
     }
-    void sample(String name, float t) {
+    void sample(String name, float t) { sample(name, t, 1); }
+    /** With the share of a motion of two that falls to this one ({@link SkinGap#part}). */
+    void sample(String name, float t, float part) {
         for (int i = 0; i < pose.length; i++) System.arraycopy(defaults[i], 0, pose[i], 0, 9);
-        Clips.read(clip(name), bones.length).sample(t, pose); compose(); updateFeatures();
+        var clip = Clips.read(clip(name), bones.length);
+        SkinGap.sample(ways(clip), clip, t, part, defaults, pose); compose(); updateFeatures();
+    }
+    private Map<String, Clips.Clip> ways(Clips.Clip clip) {
+        var ways = new HashMap<String, Clips.Clip>();
+        for (var way : new String[]{clip.pair.still(), clip.pair.lively()}) if (way != null) ways.put(way, Clips.read(clip(way), bones.length));
+        return ways;
     }
     /** Another body this one does something to: its clip on the same clock, its size and where it stands (model units, degrees). */
     record Tended(OfflineModel body, String clip, float scale, Vector3f at, float yaw) {}
@@ -91,7 +99,7 @@ final class OfflineModel implements Overlays.Contact {
     float approach(String name, float t, Tended other) {
         var clip = Clips.read(clip(name), bones.length);
         var theirs = new Matrix4f().translate(other.at).rotateY((float) Math.toRadians(other.yaw)).scale(other.scale).mul(other.body.world[other.body.root]);
-        SkinGap.approach(pose[root], Map.of(), clip, t, 1, gapBody(), world[root], other.body.gapBody(), theirs, other.at);
+        SkinGap.approach(pose[root], ways(clip), clip, t, SkinGap.part(1 / other.scale), gapBody(), world[root], other.body.gapBody(), theirs, other.at);
         compose(); updateFeatures();
         return SkinGap.between(gapBody(), world[root], other.body.gapBody(), theirs, new Vector3f(other.at.x, 0, other.at.z).normalize(), 0);
     }
@@ -144,8 +152,8 @@ final class OfflineModel implements Overlays.Contact {
         region.addProperty("radius", (double) radius); region.addProperty("why", "authored braid root ring bounds"); out.add(region); return out;
     }
     JsonObject frame(String clip, double seconds, int index, Tended tended) {
-        sample(clip, (float) seconds); var f = new JsonObject(); var c = clip(clip);
-        if (tended != null) { tended.body.sample(tended.clip, (float) seconds); f.addProperty("touch", approach(clip, (float) seconds, tended)); }
+        sample(clip, (float) seconds, tended == null ? 1 : SkinGap.part(1 / tended.scale)); var f = new JsonObject(); var c = clip(clip);
+        if (tended != null) { tended.body.sample(tended.clip, (float) seconds, SkinGap.part(tended.scale)); f.addProperty("touch", approach(clip, (float) seconds, tended)); }
         f.addProperty("v", 1); f.addProperty("k", "pose"); f.addProperty("src", "offline"); f.addProperty("run", "offline"); f.addProperty("u", id); f.add("win", JsonNull.INSTANCE); f.addProperty("dim", "offline"); f.addProperty("seq", index);
         f.addProperty("t", Math.floor(seconds * 20)); f.addProperty("pt", seconds * 20 - Math.floor(seconds * 20)); f.addProperty("f", index);
         f.addProperty("model", id); f.addProperty("fp", fingerprint); f.addProperty("clip", clip); f.addProperty("ct", Clips.read(c, bones.length).time((float) seconds));
