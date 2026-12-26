@@ -163,20 +163,20 @@ def validate_builds():
 
 
 # ============================================================================== guide book
+def _book_page(heading, body):
+    return _q(js({'text': '', 'extra': [
+        {'text': heading + '\n\n', 'bold': True, 'color': 'dark_blue'},
+        {'text': body, 'color': 'black'},
+    ]}))
+
+
 def book_command():
-    by_id = {s.id: s for s in museum_scenarios.S}
-    pages = ['油库里试玩场\n\n按 M 打开菜单。「今天要看的」列出今日待看卡片，「生活区」列出四个自由生态区。\n\n'
-             '「实用」可重开、清场、回大厅，或调整倍速、时间、天气和观察标签。'
-             '其余场景仍留在世界里，输入 /yukkuri go <编号>（如 PD-03）可直达。\n\n'
-             '看到不对的地方按 J「记一笔」，自动留住前 30 秒与截图。']
-    pages.append('与油库里互动\n\n双手空着右键交谈或摸摸自家宠物；按互动键（默认 R）对准个体打开互动轮盘，中心圆盘进档案窗。\n'
-                 '手持食水右键喂食。工具直接对个体右键，剪刀会询问剪哪里。\n'
-                 '手持饰物右键归还，潜行右键挂在上方支撑物下。观察状态也可用望远镜或观察笔记。')
-    lines = [f'· {by_id[sid].title}（{by_id[sid].number}）\n  {by_id[sid].watch}' for sid in museum_scenarios.LIFE_AREAS if sid in by_id]
-    pages.append('生活区（无脚本）\n\n' + '\n'.join(lines[:2]))
-    if len(lines) > 2:
-        pages.append('生活区（续）\n\n' + '\n'.join(lines[2:]))
-    items = ','.join(_q(js({'text': page})) for page in pages)
+    pages = [
+        _book_page('菜单', '按 M 打开菜单：\n\n去各个地方、\n回大厅、重开、\n调时间都在这里。'),
+        _book_page('记下问题', '按 J：\n\n看到不对的\n就记一句，\n会自动截图。'),
+        _book_page('互动', '空手右键：\n摸摸或说话\n\n拿食物右键：喂\n\n对准它按 R：\n有更多动作'),
+    ]
+    items = ','.join(pages)
     return 'give @s minecraft:written_book[minecraft:written_book_content={title:"油库里试玩场导览",author:"MCyukkuri",pages:[' + items + ']}]'
 
 
