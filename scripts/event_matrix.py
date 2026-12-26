@@ -1072,7 +1072,26 @@ def run_batch(st, batch, batch_idx, worktree, controls_map, out_dir):
                         trace_snips.append(f'[st_dt={t - t_ev_c:+d}] b={bf[0]} f={bf[1]} sl={bf[2]} hp={bf[3]}')
                         last_bf = bf
             hdr = [f'meta: cid={cid} {c["moment"]} x {c["event"]} x {c["body"]} t_start={t_start} t_event={t_ev_c} t_blow={cell_t_blow.get(cid)} t_hp_drop={rec.get("t_hp_drop")} t_end={t_end} ready_ok={cell_ready.get(cid)} wait={t_ev_c - t_start}t rules_kept={len(rec.get("rule_hits", ()))} rules_dedup={rec.get("rule_deduped", 0)}']
-            out_lines = hdr + ['--- key events ---'] + key_lines[:60] + ['--- main trace transitions ---'] + trace_snips[:80] + ['--- log ---']
+            hit_ticks = [h['tick'] for h in rec.get('rule_hits', ()) if isinstance(h, dict) and isinstance(h.get('tick'), int)]
+            hit_lines = []
+            if hit_ticks:
+                seen_hit = set()
+                for _, ln in per_cell[cid]['raw']:
+                    if 'accessory.detail:' in ln or 'accessory.contacts:' in ln:
+                        continue
+                    tm = re.search(r'\bt=(\d+)\b', ln)
+                    if not tm:
+                        continue
+                    t_ln = int(tm.group(1))
+                    if any(ht - 100 <= t_ln <= ht + 20 for ht in hit_ticks) and ln not in seen_hit:
+                        seen_hit.add(ln)
+                        hit_lines.append(ln)
+                if len(hit_lines) > 300:
+                    hit_lines = hit_lines[:150] + ['... (truncated) ...'] + hit_lines[-150:]
+            out_lines = hdr + ['--- key events ---'] + key_lines[:60] + ['--- main trace transitions ---'] + trace_snips[:80]
+            if hit_lines:
+                out_lines += ['--- rule hit window ---'] + hit_lines
+            out_lines += ['--- log ---']
             if len(meaningful) > 120:
                 meaningful = meaningful[:50] + ['... (truncated) ...'] + meaningful[-70:]
             out_lines += meaningful

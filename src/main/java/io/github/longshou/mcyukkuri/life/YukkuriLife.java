@@ -2288,7 +2288,7 @@ public final class YukkuriLife {
     /** A nap is the body's own choice at the end of its tether, not a reflex: the collapse at energy 0 stays the fatigue goal's. */
     private boolean canNap() {
         boolean encountering = entity.getNavigation() instanceof YukkuriGroundNavigation g && g.encountering();
-        return !isSleeping() && mayLieDown() && !entity.family().stemFoodUrgent() && !temperature.active()
+        return !isSleeping() && restWait == 0 && mayLieDown() && !entity.family().stemFoodUrgent() && !temperature.active()
                 && napReady && energy > 0 && energy <= 25 && nutrition >= 30 && !encountering && canFatigueRest(false);
     }
 

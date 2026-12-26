@@ -79,8 +79,8 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
     private static final int REUNITED_TICKS = 1200;
     /** How long a parent on the way home waits for a young that has fallen behind before it goes back to it. */
     private static final int COMES_ON = 100;
-    /** The huddle lasts while the parent's fright is at its peak, within half a minute to a minute (F 「好一阵」). */
-    private static final int HUDDLE_MIN = 600, HUDDLE_MAX = 1200;
+    /** The huddle lasts while the parent's fright is at its peak, within 10 to 20 seconds (matching the player-patience trembling span). */
+    private static final int HUDDLE_MIN = 200, HUDDLE_MAX = 400;
     /** A plea beat repeats after its clip and a short breath; the huddle trembles every three seconds. */
     private static final int BEAT_GAP = 16, TREMBLE_EVERY = 60;
     /** Words in the huddle are occasional: each of the pair speaks again ten to twenty-five seconds after the last (its own hash picks the spot),
@@ -709,15 +709,15 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
         if (!kin.onGround() || kin.operations().active() || (!resume && kin.pet().recoveringFromGrip())
                 || resume && (!Senses.sees(body, kin) || body.distanceToSqr(kin) > RANGE * RANGE)) {
             if (resume || now - since < REUNION_TICKS) {
-                walkBeside(kin, side, 1.15);
+                walkBeside(kin, side, 1.2);
                 return;
             }
             home("child_unsettled");
             return;
         }
-        // Whether it is let lick it or not, one that stood up for its kin goes to its side.
+        // Whether it is let lick it or not, one that stood up for its kin runs to its side.
         if (blow && !resume && now - since < REUNION_TICKS && !besideKin(side)) {
-            if (walkBeside(kin, side, 1) == SurfaceApproach.Result.BLOCKED) body.getLookControl().setLookAt(kin, 30, 30);
+            if (walkBeside(kin, side, 1.2) == SurfaceApproach.Result.BLOCKED) body.getLookControl().setLookAt(kin, 30, 30);
             return;
         }
         String cause = comfort.interruption();
