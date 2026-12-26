@@ -98,7 +98,7 @@ final class LiveBirthRenderer {
         for(int i=1;i+1<polygon.size();i++){
             BirthOpening.Vertex[] tri={polygon.getFirst(),polygon.get(i),polygon.get(i+1)};
             var normal=new Vector3f(tri[1].point()).sub(tri[0].point()).cross(new Vector3f(tri[2].point()).sub(tri[0].point()));if(normal.lengthSquared()<1e-12)continue;normal.normalize();
-            for(int k=0;k<4;k++){var v=tri[Math.min(k,2)];var lit=v.light()==null?normal:v.light();buffer.addVertex(stack.last().pose(),v.point().x/16,v.point().y/16,v.point().z/16).setColor(Math.round(r*v.tone()),Math.round(g*v.tone()),Math.round(b*v.tone()),
+            for(int k=0;k<4;k++){var v=tri[Math.min(k,2)];var lit=v.light()==null?normal:v.light();buffer.addVertex(stack.last().pose(),v.point().x/16,v.point().y/16,v.point().z/16).setColor(r,g,b,
                     Math.round(Math.clamp(v.alpha(),0,1)*255)).setUv(v.u(),v.v()).setOverlay(overlay).setLight(light).setNormal(stack.last(),lit.x,lit.y,lit.z);}
         }
     }

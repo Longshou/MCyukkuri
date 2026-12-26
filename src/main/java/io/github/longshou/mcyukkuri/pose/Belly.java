@@ -60,7 +60,7 @@ public final class Belly {
     private final float wide,tall,front,back;
     private final Vector3f outlet,navel;
     /** Of the birth opening, how far its upper edge lies over its middle: it stays there under the mouth and the opening widens downwards. */
-    static final float EDGE=.3f;
+    private static final float EDGE=.3f;
 
     /** The pregnant body of this model. */
     public static Belly of(String model){return ALL.computeIfAbsent(model,key->new Belly(BodyShape.of(key)));}

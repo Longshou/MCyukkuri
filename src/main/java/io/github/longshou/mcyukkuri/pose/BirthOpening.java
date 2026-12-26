@@ -13,13 +13,12 @@ import org.joml.Vector3f;
  * preview draw the same birth.
  */
 public final class BirthOpening {
-    /** {@code light} is the posed normal of the skin there, null for a piece lit by its own plane; {@code tone} how bright it is, 1 as its texture says. */
-    public record Vertex(Vector3f point,float u,float v,float alpha,Vector3f light,float tone){
-        public Vertex(Vector3f point,float u,float v,float alpha,Vector3f light){this(point,u,v,alpha,light,1);}
+    /** {@code light} is the posed normal of the skin there, null for a piece lit by its own plane. */
+    public record Vertex(Vector3f point,float u,float v,float alpha,Vector3f light){
         public Vertex(Vector3f point,float u,float v){this(point,u,v,1,null);}
         Vertex mix(Vertex other,float q){
             return new Vertex(new Vector3f(point).lerp(other.point,q),u+(other.u-u)*q,v+(other.v-v)*q,alpha+(other.alpha-alpha)*q,
-                    light==null?null:new Vector3f(light).lerp(other.light,q).normalize(),tone);
+                    light==null?null:new Vector3f(light).lerp(other.light,q).normalize());
         }
     }
     /**
@@ -35,14 +34,10 @@ public final class BirthOpening {
     /** Up to this share of its way the child comes through; on the rest of it, it slides free. */
     private static final float THROUGH=.8f;
     private final List<Vertex[]> skin=new ArrayList<>(),child=new ArrayList<>(),mamu=new ArrayList<>();
-    /** The hole through her skin, and its edge in short pieces where the skin round it is not flat. */
-    private final List<Vector3f> hole,rim;
+    private final List<Vector3f> hole;
     private final Vector3f center;
     /** The plane the child comes through, along her skin from the upper edge of the opening down: its z at {@code middle}, and how much that rises with y. */
-    private final float plane,middle,lean,markU,markV,skinU,skinV;
-    /** How her skin stands out round the opening just now; null when it stays flat. */
-    private final BirthShow.Mould mould;
-    private final float stretch;
+    private final float plane,middle,lean,markU,markV;
     /** Root pose of the mother's current motion; the patch is built in rest space and placed with it. */
     private final Matrix4f root=new Matrix4f(),rest=new Matrix4f();
 
@@ -52,10 +47,6 @@ public final class BirthOpening {
      * settling after a birth. {@code extension} 0..1 brings the opening out of the skin.
      */
     public BirthOpening(Belly shape,float[] body,float[] base,float[] ink,Vector3f site,float belly,float contraction,Child child,float extension){
-        this(shape,body,base,ink,site,belly,contraction,child,extension,null,0);
-    }
-    /** The same in this way to show a birth, at this frame of it. */
-    public BirthOpening(Belly shape,float[] body,float[] base,float[] ink,Vector3f site,float belly,float contraction,Child child,float extension,BirthShow show,float frame){
         // The opening rides the belly as it is, and leans with the skin there: every point keeps its depth over the skin.
         var outlet=shape.opening(belly,contraction);var ride=new Vector3f(outlet).sub(site);float edge=shape.edge(belly,contraction);
         var ordinary=new ArrayList<Vertex[]>();
@@ -65,9 +56,7 @@ public final class BirthOpening {
             var tri=triangle(body,i);for(var v:tri)shape.swell(v.point,belly,contraction,Belly.Layer.SKIN);skin.add(tri);
         }
         float inkU=0,inkV=0;for(int i=0;i<ink.length;i+=8){inkU+=ink[i+3];inkV+=ink[i+4];}
-        markU=inkU/(ink.length/8);markV=inkV/(ink.length/8);skinU=body[3];skinV=body[4];
-        float tall=(edge-outlet.y)/Belly.EDGE;var shaped=show==null?null:show.mould(frame,outlet,tall);
-        mould=shaped==null||shaped.still()?null:shaped;stretch=show==null?0:show.stretch(frame);float gape=shaped==null?0:shaped.gape()*tall;
+        markU=inkU/(ink.length/8);markV=inkV/(ink.length/8);
         // Its skin is hers, whatever its own texture says.
         var parts=new ArrayList<Vertex[]>();
         for(int i=0;i<base.length;i+=24){var tri=triangle(base,i);for(int k=0;k<3;k++)tri[k]=new Vertex(tri[k].point,body[3],body[4]);parts.add(tri);}
@@ -81,8 +70,8 @@ public final class BirthOpening {
         }
         // Use the actual curved component's front at its own site, not a second outlet.
         plane=frontSurface(mamu,outlet.x,outlet.y,outlet.z)-.015f;middle=outlet.y;
-        float tallest=child==null?1.7f*gape:child.height*child.scale*CROWN,low=child==null?edge-tallest:Math.max(edge-tallest,child.floor);
-        lean=child==null&&gape<=0?0:Math.max(0,(frontSurface(skin,outlet.x,edge,plane)-frontSurface(skin,outlet.x,low,plane))/(edge-low));
+        float tallest=child==null?0:child.height*child.scale*CROWN,low=child==null?0:Math.max(edge-tallest,child.floor);
+        lean=child==null?0:Math.max(0,(frontSurface(skin,outlet.x,edge,plane)-frontSurface(skin,outlet.x,low,plane))/(edge-low));
         boolean visible=child!=null&&child.visible;
         if(child!=null)emerge(child,outlet.x,edge);
         var section=new ArrayList<Vector3f>();
@@ -90,21 +79,11 @@ public final class BirthOpening {
             Vector3f a=tri[k].point,b=tri[(k+1)%3].point;float before=ahead(a),after=ahead(b);
             if(before<=0!=after<=0)section.add(new Vector3f(a).lerp(b,before/(before-after)));
         }
-        // A sleeve is as wide as the widest of what it goes round.
-        if(visible&&shaped!=null&&shaped.sleeve()>0)for(var tri:this.child)for(var v:tri){
-            float before=ahead(v.point);if(before<=0&&before>-shaped.sleeve())section.add(new Vector3f(v.point));
-        }
-        // It gapes a little while on its own, before it draws together again.
-        if(gape>.02f)for(int i=0;i<18;i++){
-            double turn=i*Math.PI/9;float x=outlet.x+gape*(float)Math.cos(turn),y=edge-gape*.85f+gape*.85f*(float)Math.sin(turn);section.add(new Vector3f(x,y,planeAt(y)));
-        }
         var sectionHull=hull(section);hole=sectionHull.size()>2?sectionHull:List.of();center=new Vector3f(outlet.x,outlet.y,plane);
         if(hole.size()>2){
             center.x=0;center.y=0;for(var p:hole){center.x+=p.x/hole.size();center.y+=p.y/hole.size();}center.z=planeAt(center.y);
             for(var p:hole){var radial=new Vector3f(p).sub(center);radial.z=0;if(radial.lengthSquared()>1e-10)p.fma(.018f,radial.normalize());p.z=planeAt(p.y);}
         }
-        if(mould!=null)mould.open(hole,center);
-        rim=mould==null?hole:rounded(hole);
         float halfWidth=0,halfHeight=0,holeWidth=0,holeDepth=0;
         for(var tri:mamu)for(var vertex:tri){halfWidth=Math.max(halfWidth,Math.abs(vertex.point.x-outlet.x));halfHeight=Math.max(halfHeight,Math.abs(vertex.point.y-outlet.y));}
         for(var p:hole){holeWidth=Math.max(holeWidth,Math.abs(p.x-outlet.x));holeDepth=Math.max(holeDepth,outlet.y-p.y);}
@@ -135,17 +114,16 @@ public final class BirthOpening {
         float[] mesh=child.vertices;float scale=child.scale,height=child.height,half=height/2,top=0,near=Float.MAX_VALUE,far=-Float.MAX_VALUE;
         for(int i=1;i<mesh.length;i+=8)top=Math.max(top,mesh[i]);
         float free=Clips.smooth((child.progress-THROUGH)/(1-THROUGH)),crush=top>height*CROWN?1-(1-free)*(1-(CROWN-1)*height/(top-height)):1;
-        float longer=1+stretch*(1-free),thinner=1-.3f*stretch*(1-free);
-        for(int i=0;i<mesh.length;i+=8){float depth=(mesh[i+2]*longer-lean*pressed(mesh[i+1],height,crush))*scale;near=Math.min(near,depth);far=Math.max(far,depth);}
+        for(int i=0;i<mesh.length;i+=8){float depth=(mesh[i+2]-lean*pressed(mesh[i+1],height,crush))*scale;near=Math.min(near,depth);far=Math.max(far,depth);}
         float out=Math.min(1,child.progress/THROUGH)*(far-near+.03f),squeeze=child.visible?Clips.smooth(child.progress/.12f)*(1-Clips.smooth((child.progress-.78f)/.22f)):0;
         // First as if its feet stood at the middle of the opening: z is how far each point still is behind the plane.
         float highest=-Float.MAX_VALUE;
         for(int i=0;i<mesh.length;i+=24){
             var tri=triangle(mesh,i);
             for(var v:tri){
-                float px=v.point.x,py=pressed(v.point.y,height,crush),behind=(v.point.z*longer-lean*py)*scale-near-out;
+                float px=v.point.x,py=pressed(v.point.y,height,crush),behind=(v.point.z-lean*py)*scale-near-out;
                 float pressure=squeeze*(float)Math.exp(-Math.pow(behind/.60,2)),nx=Math.min(1,Math.abs(px/6)),ny=Math.min(1,Math.abs((py-half)/half));
-                float sx=thinner*(1-.24f*pressure)*(float)Math.sqrt(1-.32f*ny*ny*pressure),sy=thinner*(1-.18f*pressure)*(float)Math.sqrt(1-.32f*nx*nx*pressure);
+                float sx=(1-.24f*pressure)*(float)Math.sqrt(1-.32f*ny*ny*pressure),sy=(1-.18f*pressure)*(float)Math.sqrt(1-.32f*nx*nx*pressure);
                 v.point.set(x+px*scale*sx,((py-half)*sy+half)*scale,behind);
             }
             for(int k=0;k<3;k++){
@@ -197,107 +175,29 @@ public final class BirthOpening {
     public void follow(Matrix4f pose){root.set(pose);rest.set(pose).invert();}
     private Vector3f at(Vector3f p){return root.transformPosition(new Vector3f(p));}
     private List<Vertex> placed(List<Vertex> polygon){
-        var out=new ArrayList<Vertex>(polygon.size());for(var v:polygon)out.add(new Vertex(at(v.point),v.u,v.v,v.alpha,v.light,v.tone));return out;
+        var out=new ArrayList<Vertex>(polygon.size());for(var v:polygon)out.add(new Vertex(at(v.point),v.u,v.v,v.alpha,v.light));return out;
     }
     /**
      * Cut a posed triangle of her skin or face where the child comes through: false leaves it whole, otherwise {@code draw} takes the
      * convex pieces around the hole. {@code light} gives the normals of its corners, null for its own plane.
      */
     public boolean cut(Vector3f[] posed,Vector3f[] light,float[] uv,float alphaA,float alphaB,float alphaC,Consumer<List<Vertex>> draw){
-        if(hole.size()<3&&mould==null)return false;
+        if(hole.size()<3)return false;
         // The hole is cut in rest space; the posed skin is brought back there and the pieces placed again.
         Vector3f[] points={rest.transformPosition(new Vector3f(posed[0])),rest.transformPosition(new Vector3f(posed[1])),rest.transformPosition(new Vector3f(posed[2]))};
-        float depth=(points[0].z+points[1].z+points[2].z)/3;
-        if(depth>planeAt((points[0].y+points[1].y+points[2].y)/3)+1.6f&&(mould==null||depth>0))return false;
-        List<Vertex> remaining=new ArrayList<>();for(int i=0;i<3;i++)remaining.add(new Vertex(points[i],uv[i*2],uv[i*2+1],i==0?alphaA:i==1?alphaB:alphaC,light==null?null:new Vector3f(light[i])));
-        if(!moulded(remaining)&&!open(remaining))return false;
-        pieces(remaining,draw);return true;
-    }
-    private boolean moulded(List<Vertex> polygon){
-        if(mould==null)return false;
+        if((points[0].z+points[1].z+points[2].z)/3>planeAt((points[0].y+points[1].y+points[2].y)/3)+1.6f)return false;
         float left=Float.MAX_VALUE,right=-Float.MAX_VALUE,bottom=Float.MAX_VALUE,top=-Float.MAX_VALUE;
-        for(var v:polygon){left=Math.min(left,v.point.x);right=Math.max(right,v.point.x);bottom=Math.min(bottom,v.point.y);top=Math.max(top,v.point.y);}
-        return mould.covers(left,right,bottom,top);
-    }
-    /** Whether the hole may reach into this polygon. */
-    private boolean open(List<Vertex> polygon){
-        if(hole.size()<3)return false;
-        float left=Float.MAX_VALUE,right=-Float.MAX_VALUE,bottom=Float.MAX_VALUE,top=-Float.MAX_VALUE,west=Float.MAX_VALUE,east=-Float.MAX_VALUE,low=Float.MAX_VALUE,high=-Float.MAX_VALUE;
         for(var p:hole){left=Math.min(left,p.x);right=Math.max(right,p.x);bottom=Math.min(bottom,p.y);top=Math.max(top,p.y);}
-        for(var v:polygon){west=Math.min(west,v.point.x);east=Math.max(east,v.point.x);low=Math.min(low,v.point.y);high=Math.max(high,v.point.y);}
-        return west<=right&&east>=left&&low<=top&&high>=bottom;
+        if(Math.min(points[0].x,Math.min(points[1].x,points[2].x))>right||Math.max(points[0].x,Math.max(points[1].x,points[2].x))<left
+                ||Math.min(points[0].y,Math.min(points[1].y,points[2].y))>top||Math.max(points[0].y,Math.max(points[1].y,points[2].y))<bottom)return false;
+        List<Vertex> remaining=new ArrayList<>();for(int i=0;i<3;i++)remaining.add(new Vertex(points[i],uv[i*2],uv[i*2+1],i==0?alphaA:i==1?alphaB:alphaC,light==null?null:new Vector3f(light[i])));
+        around(remaining,draw);return true;
     }
-    /** What is left of a polygon of her front round the hole, standing out as the skin does there, posed. */
-    private void pieces(List<Vertex> polygon,Consumer<List<Vertex>> draw){
-        if(!moulded(polygon)){around(polygon,draw);return;}
-        cells(polygon,BirthShow.Mould.GRID*BirthShow.Mould.WIDE,draw);
-    }
-    /** Cut a polygon along the lines of a grid, the same for every triangle, so no gap opens between two; into small cells where the skin is moulded finely. */
-    private void cells(List<Vertex> polygon,float grid,Consumer<List<Vertex>> draw){
-        boolean large=grid>BirthShow.Mould.GRID;
-        float left=Float.MAX_VALUE,right=-Float.MAX_VALUE,bottom=Float.MAX_VALUE,top=-Float.MAX_VALUE;
-        for(var v:polygon){left=Math.min(left,v.point.x);right=Math.max(right,v.point.x);bottom=Math.min(bottom,v.point.y);top=Math.max(top,v.point.y);}
-        for(int i=(int)Math.floor(left/grid);i<=Math.floor(right/grid);i++){
-            var column=band(band(polygon,0,i*grid,true),0,(i+1)*grid,false);if(column.size()<3)continue;
-            for(int j=(int)Math.floor(bottom/grid);j<=Math.floor(top/grid);j++){
-                var cell=band(band(column,1,j*grid,true),1,(j+1)*grid,false);if(cell.size()<3)continue;
-                if(large&&mould.fine(i*grid,j*grid,grid)){cells(cell,BirthShow.Mould.GRID,draw);continue;}
-                if(large)cell=dense(cell);
-                float tone=large?1:mould.tone((i+.5f)*grid,(j+.5f)*grid);
-                Consumer<List<Vertex>> stand=piece->{
-                    var out=new ArrayList<Vertex>(piece.size());
-                    for(var v:piece){
-                        var p=v.point;Vector3f lit=null;
-                        if(v.light!=null)lit=root.transformDirection(mould.light(rest.transformDirection(new Vector3f(v.light)).normalize(),p.x,p.y)).normalize();
-                        out.add(new Vertex(at(new Vector3f(p.x,p.y,p.z-mould.out(p.x,p.y))),v.u,v.v,v.alpha,lit,tone));
-                    }
-                    draw.accept(out);
-                };
-                if(open(cell))cutOut(cell,stand);else stand.accept(cell);
-            }
-        }
-    }
-    /** A large cell gets the corners of the small ones beside it on its edge, so the two meet. */
-    private static List<Vertex> dense(List<Vertex> cell){
-        var out=new ArrayList<Vertex>();
-        for(int i=0;i<cell.size();i++){
-            Vertex a=cell.get(i),b=cell.get((i+1)%cell.size());out.add(a);
-            int axis=Math.abs(a.point.x-b.point.x)<1e-5f?1:Math.abs(a.point.y-b.point.y)<1e-5f?0:-1;if(axis<0)continue;
-            float grid=BirthShow.Mould.GRID,from=a.point.get(axis),to=b.point.get(axis);
-            for(int k=1;k<BirthShow.Mould.WIDE;k++){
-                float line=(from<to?(float)Math.floor(from/grid+1e-3f)+k:(float)Math.ceil(from/grid-1e-3f)-k)*grid,q=(line-from)/(to-from);
-                if(q>1e-3f&&q<.999f)out.add(a.mix(b,q));
-            }
-        }
-        return out;
-    }
-    private static List<Vector3f> rounded(List<Vector3f> hole){
-        var out=new ArrayList<Vector3f>();
-        for(int i=0;i<hole.size();i++){
-            Vector3f a=hole.get(i),b=hole.get((i+1)%hole.size());int pieces=Math.max(1,(int)Math.ceil(a.distance(b)/BirthShow.Mould.GRID));
-            for(int k=0;k<pieces;k++)out.add(new Vector3f(a).lerp(b,k/(float)pieces));
-        }
-        return out;
-    }
-    /** What of a polygon lies above (or not above) a line across x (axis 0) or y (axis 1). */
-    private static List<Vertex> band(List<Vertex> input,int axis,float line,boolean above){
-        var output=new ArrayList<Vertex>(input.size()+1);if(input.isEmpty())return output;
-        var previous=input.getLast();float pd=(previous.point.get(axis)-line)*(above?1:-1);
-        for(var current:input){
-            float cd=(current.point.get(axis)-line)*(above?1:-1);
-            if(pd>0&&cd<0||pd<0&&cd>0)output.add(previous.mix(current,pd/(pd-cd)));
-            if(cd>=0)output.add(current);previous=current;pd=cd;
-        }
-        return output;
-    }
-    private void around(List<Vertex> polygon,Consumer<List<Vertex>> draw){
-        if(hole.size()<3)draw.accept(placed(polygon));else cutOut(polygon,piece->draw.accept(placed(piece)));
-    }
-    /** Subtract the convex hole, keeping every exterior strip of the textured polygon. */
-    private void cutOut(List<Vertex> remaining,Consumer<List<Vertex>> draw){
+    /** Subtract the convex hole, keeping every exterior strip of the textured triangle. */
+    private void around(List<Vertex> remaining,Consumer<List<Vertex>> draw){
         for(int edge=0;edge<hole.size()&&!remaining.isEmpty();edge++){
             Vector3f a=hole.get(edge),b=hole.get((edge+1)%hole.size());
-            var piece=clip(remaining,a,b,false);if(piece.size()>2)draw.accept(piece);
+            draw.accept(placed(clip(remaining,a,b,false)));
             remaining=clip(remaining,a,b,true);
         }
     }
@@ -305,29 +205,17 @@ public final class BirthOpening {
     public void child(Consumer<List<Vertex>> draw){for(var tri:child)draw.accept(placed(front(List.of(tri))));}
     /** Her opening in her own texture: the authored component, only cut and stretched, in the light of the {@code belly} it lies on. */
     public void opening(BellySurface belly,Consumer<List<Vertex>> draw){
-        Consumer<List<Vertex>> lying=piece->{
+        Consumer<List<Vertex>> lit=piece->{
             var out=new ArrayList<Vertex>(piece.size());for(var v:piece)out.add(new Vertex(v.point,v.u,v.v,v.alpha,belly.light(v.point)));draw.accept(out);
         };
-        for(var tri:mamu){
-            if(mould==null){around(List.of(tri),lying);continue;}
-            // A little further over the skin, whose cells are flat between their corners.
-            var lit=new ArrayList<Vertex>(3);for(var v:tri)lit.add(new Vertex(new Vector3f(v.point).sub(0,0,.025f),v.u,v.v,v.alpha,belly.light(at(v.point))));
-            if(lit.stream().anyMatch(v->v.light==null))lit.replaceAll(v->new Vertex(v.point,v.u,v.v,v.alpha,null));
-            pieces(lit,draw);
-        }
-        for(int i=0;i<rim.size();i++){
-            Vector3f a=rim.get(i),b=rim.get((i+1)%rim.size());
+        for(var tri:mamu)if(hole.size()>2)around(new ArrayList<>(List.of(tri)),lit);else lit.accept(placed(List.of(tri)));
+        for(int i=0;i<hole.size();i++){
+            Vector3f a=hole.get(i),b=hole.get((i+1)%hole.size());
             // The inner wall joins the curved authored mamu, or her skin as it is drawn beyond it, to the clipping
             // plane, so there is no independent oval painted over it and no gap around the emerging child.
             float skinA=belly.front(a.x,a.y,a.z),skinB=belly.front(b.x,b.y,b.z);
             var lipA=new Vector3f(a.x,a.y,Math.min(frontSurface(mamu,a.x,a.y,a.z),skinA));var lipB=new Vector3f(b.x,b.y,Math.min(frontSurface(mamu,b.x,b.y,b.z),skinB));
             var backA=behind(a,skinA);var backB=behind(b,skinB);
-            if(mould!=null){
-                // Where the skin stands out it has a thick soft edge before it is dark inside.
-                float outA=mould.out(a.x,a.y),outB=mould.out(b.x,b.y),thick=Math.min(.3f,.12f+.35f*Math.max(outA,outB));
-                lipA.z-=outA;lipB.z-=outB;var innerA=new Vector3f(lipA.x,lipA.y,Math.min(lipA.z+thick,backA.z));var innerB=new Vector3f(lipB.x,lipB.y,Math.min(lipB.z+thick,backB.z));
-                draw.accept(placed(List.of(flesh(lipB),flesh(lipA),flesh(innerA),flesh(innerB))));lipA=innerA;lipB=innerB;
-            }
             draw.accept(placed(List.of(ink(lipB),ink(lipA),ink(backA),ink(backB))));
             draw.accept(placed(List.of(ink(behind(center,center.z)),ink(backB),ink(backA))));
         }
@@ -335,7 +223,6 @@ public final class BirthOpening {
     /** The place in the dark behind an edge of the hole: behind the plane and her skin there, whichever lies deeper. */
     private static Vector3f behind(Vector3f p,float skin){return new Vector3f(p.x,p.y,Math.max(p.z,skin)+.16f);}
     private Vertex ink(Vector3f point){return new Vertex(point,markU,markV);}
-    private Vertex flesh(Vector3f point){return new Vertex(point,skinU,skinV,1,null,.8f);}
     private float surfaceZ(float x,float y){
         return frontSurface(skin,x,y,planeAt(y)+.025f)-.005f;
     }

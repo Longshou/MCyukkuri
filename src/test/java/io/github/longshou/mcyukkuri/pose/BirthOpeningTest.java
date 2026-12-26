@@ -31,49 +31,6 @@ class BirthOpeningTest {
         return out.stream().mapToInt(Integer::intValue).toArray();
     }
 
-    /** A version's skin is cut into small cells and stands out: seen from the front it still covers all of her, but for the hole the present one has too. */
-    @Test void theMouldedSkinHasNoGaps() throws IOException {
-        var row = new BirthShow(JsonParser.parseString("""
-                {"progress": [[28, 0], [60, 0.6], [92, 1]],
-                 "skin": {"firm": [[0, 1]], "firm_wide": 4.4, "lump": [[0, 0.8]], "lump_wide": 1.7, "lump_x": 1, "lump_y": -0.5,
-                          "pleats": 6, "pleat": [[0, 0.4]], "pleat_wide": 2, "twist": 1, "shade": 1}}""").getAsJsonObject());
-        var model = model("reimu");
-        var mesh = Rig.floats(model.getAsJsonArray("vertices"));
-        var shape = Belly.of("reimu");
-        var skin = new BellySkin(mesh, parts(model, LeashRing::bodySurface), shape).ordinary();
-        var base = BirthOpening.mesh(mesh, parts(model, name -> name.equals("mamu_base")));
-        var ink = BirthOpening.mesh(mesh, parts(model, name -> name.equals("mamu_mark")));
-        var at = BodyShape.of("reimu").outlet();
-        var site = new Vector3f((float) at.x(), (float) at.y(), (float) at.z());
-        var born = BirthOpening.mesh(mesh, parts(model, name -> !name.startsWith("mamu") && !name.startsWith("peni") && !name.contains("puff")));
-        for (float frame : new float[]{10, 40, 60}) {
-            float progress = row.progress(frame);
-            var child = new BirthOpening.Child(born, (float) BodyShape.of("reimu").height(), .14f, progress, progress > 0, 1, -12, .25f);
-            var plain = new BirthOpening(shape, skin, base, ink, site, 1, 0, child, 1);
-            var shown = new BirthOpening(shape, skin, base, ink, site, 1, 0, child, 1, row, frame);
-            float[] area = {0, 0, 0};
-            for (int i = 0; i < 2; i++) {
-                var opening = i == 0 ? plain : shown;
-                opening.follow(new Matrix4f());
-                for (int k = 0; k < skin.length; k += 24) {
-                    var points = new Vector3f[3];
-                    for (int c = 0; c < 3; c++) shape.swell(points[c] = new Vector3f(skin[k + c * 8], skin[k + c * 8 + 1], skin[k + c * 8 + 2]), 1, 0, Belly.Layer.SKIN);
-                    float whole = area(points[0], points[1], points[2]);
-                    if (whole >= 0) continue; // the front looks along -z
-                    int side = i;
-                    if (i == 0) area[2] += whole;
-                    if (!opening.cut(points, null, new float[6], 1, 1, 1, piece -> {
-                        for (int c = 1; c + 1 < piece.size(); c++) area[side] += area(piece.getFirst().point(), piece.get(c).point(), piece.get(c + 1).point());
-                    })) area[side] += whole;
-                }
-            }
-            assertEquals(area[0], area[1], .02f, "a gap at " + frame);
-            assertEquals(progress > 0, area[2] - area[0] < -.05f, "the hole at " + frame);
-        }
-    }
-
-    private static float area(Vector3f a, Vector3f b, Vector3f c) { return ((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)) / 2; }
-
     @Test void theChildComesOutUnderTheEdgeAndGoesDown() throws IOException {
         for (var id : new String[]{"reimu", "remilia", "reimu_deibu"}) {
             var model = model(id);
