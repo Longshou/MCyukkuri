@@ -2585,6 +2585,18 @@
         }
       ]
     },
+    "behavior_hat_on_toss": {
+      "name": ["抛帽戴回", "接生后用辫子把帽子抛起来，落到头上"],
+      "loop": false,
+      "steps": [
+        {
+          "clip": "hat_on_toss",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": []
+        }
+      ]
+    },
     "behavior_hat_hold": {
       "name": ["扶帽接生", "用辫子扶着帽子接生"],
       "loop": true,
@@ -10874,6 +10886,7 @@
     "midwife": "behavior_midwife",
     "hat_off": "behavior_hat_off",
     "hat_on": "behavior_hat_on",
+    "hat_on_toss": "behavior_hat_on_toss",
     "hat_hold": "behavior_hat_hold",
     "hat_off_self": "behavior_hat_off_self",
     "hat_on_self": "behavior_hat_on_self",

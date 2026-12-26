@@ -922,6 +922,8 @@
       "duration": 2.4,
       "loop": false,
       "requires": ["aquatic_marisa"],
+      "edge": {"out": 5},
+      "braid": {"holds": [{"reach": [0.5, 1.12, 0.2], "tail": "under", "until": 1.65}]},
       "faces": [
         [
           0,
@@ -3238,655 +3240,135 @@
       ]
     },
     "hat_off": {
+      "base": "hat_on",
       "label": "辫子摘帽放下",
-      "duration": 1.6,
-      "loop": false,
-      "requires": ["marisa_hat"],
-      "hat": {
-        "variant": "land",
-        "role": "helper"
-      },
-      "phases": {
-        "reach": [
-          0,
-          0.35
-        ],
-        "lift": [
-          0.35,
-          0.6
-        ],
-        "carry": [
-          0.6,
-          1.15
-        ],
-        "settle": [
-          1.15,
-          1.45
-        ]
-      },
-      "hover": 3.0,
-      "hover_out": 3.0,
-      "lift": 5.5,
-      "swing_out": [
-        1.0,
-        0.35,
-        -0.25
-      ],
-      "side_lean": -3,
-      "bow": -6,
-      "curl": 35,
-      "faces": [
-        [
-          0,
-          0.5,
-          "neutral"
-        ],
-        [
-          0.5,
-          1.3,
-          "closed_smile"
-        ],
-        [
-          1.3,
-          61.6,
-          "happy"
-        ]
-      ],
-      "lore": "the braid hooks the brim, lifts the hat off, turns it over and presses it down upside down before the mother's outlet, its soft crown squashed under it (afloat, less), and keeps hold of its brim (user, 2026-10-14: the father works the hat with his braid)",
-      "triggers": [
-        "a Marisa catching for her mate reaches her place beside the outlet"
-      ],
-      "markers": {
-        "braid_busy": 0.35
-      },
-      "lie_out": 1.5
+      "duration": 1.9,
+      "hat": {"variant": "land", "role": "helper"},
+      "phases": {"carry": [0.263, 1.523], "braid": {"holds": [{"reach": [0, 0.721, 0.129], "close": [0.202, 1.11]}]}, "body": [[0, 0, 0, 0, 0, 0, 0], [0.407, -1, 10.94, -2, 0.035, -0.969, 0.118], [0.896, 1.5, -6, 3, -0.03, 0, 0.1], [1.396, -5, -14.224, -6, 0.05, 0.153, 0.472], [1.85, -4, -12, -4, 0.02, -0.3, 0.5]]},
+      "faces": [[0, 0.5, "neutral"], [0.5, 1.5, "closed_smile"], [1.5, 61.9, "happy"]],
+      "lore": "the tail of her braid curls out and closes round the edge of the brim, tips the hat off, turns it over and presses it down upside down before the mother's outlet, its soft crown squashed under it (afloat, less), and keeps hold of its brim (user, 2026-10-14: the father works the hat with his braid)",
+      "triggers": ["a Marisa catching for her mate reaches her place beside the outlet"],
+      "markers": {"braid_busy": 0.25}
     },
     "hat_hold": {
+      "base": "hat_off",
       "label": "辫子扶帽接生",
       "duration": 2.4,
       "loop": true,
-      "requires": ["marisa_hat"],
-      "hat": {
-        "variant": "land",
-        "role": "helper"
-      },
-      "crouch": 0.05,
-      "lean": -5,
+      "phases": {},
+      "held_body": [-4, -12, -4, 0.02, -0.3, 0.5],
       "nod": -3,
-      "curl": 35,
-      "faces": [
-        [
-          0,
-          0.5,
-          "neutral"
-        ],
-        [
-          0.5,
-          1.2,
-          "open_smile"
-        ],
-        [
-          1.2,
-          1.75,
-          "teary"
-        ],
-        [
-          1.75,
-          2.3,
-          "happy"
-        ],
-        [
-          2.3,
-          62.4,
-          "closed_smile"
-        ]
-      ],
-      "lore": "hatless, her braid holding the brim of the turned-over hat, she cheers with each contraction and greets each newborn",
-      "triggers": [
-        "midwife with the hat set down"
-      ]
+      "faces": [[0, 0.5, "neutral"], [0.5, 1.2, "open_smile"], [1.2, 1.75, "teary"], [1.75, 2.3, "happy"], [2.3, 62.4, "closed_smile"]],
+      "lore": "hatless, the tail of her braid closed round the brim of the turned-over hat, she cheers with each contraction and greets each newborn",
+      "triggers": ["midwife with the hat set down"],
+      "markers": {}
     },
     "hat_on": {
       "label": "辫子拿回帽子",
-      "duration": 1.9,
+      "duration": 2.4,
       "loop": false,
       "requires": ["marisa_hat"],
-      "hat": {
-        "variant": "land",
-        "role": "helper",
-        "reverse": true
-      },
-      "phases": {
-        "reach": [
-          0,
-          0.35
-        ],
-        "lift": [
-          0.35,
-          0.6
-        ],
-        "carry": [
-          0.6,
-          1.15
-        ],
-        "settle": [
-          1.15,
-          1.45
-        ],
-        "back": [
-          1.45,
-          1.85
-        ]
-      },
-      "hover": 3.0,
-      "hover_out": 3.0,
-      "lift": 5.5,
-      "swing_out": [
-        1.0,
-        0.35,
-        -0.25
-      ],
-      "side_lean": -3,
-      "bow": -6,
-      "curl": 35,
-      "faces": [
-        [
-          0,
-          0.8,
-          "neutral"
-        ],
-        [
-          0.8,
-          1.6,
-          "closed_smile"
-        ],
-        [
-          1.6,
-          61.9,
-          "happy"
-        ]
-      ],
-      "lore": "the young have climbed out; the braid reaches out, takes the rim, lifts the hat, turns it back and puts it on (hat_off played backwards, after the reach)",
-      "triggers": [
-        "the cradle is no longer needed"
-      ],
-      "markers": {
-        "grip": 0.45,
-        "release": 1.55,
-        "braid_free": 1.55
-      },
-      "lie_out": 1.5
+      "hat": {"variant": "land", "role": "helper", "reverse": true},
+      "edge": {"out": 0, "along": 3},
+      "way": [[0, 180, "down"], [0.143, 164.245, "down", [1.674, 0.299, 0.819]], [0.55, 71.212, "worn", [1.947, -0.751, -1.202]], [0.834, -5.764, "worn", [0.644, 1.411, 0.95]], [1, 0, "worn"]],
+      "phases": {"carry": [0.343, 1.807], "braid": {"holds": [{"reach": [0, 0.685, 0.132], "close": [-0.027, 0.917], "open": [1.031, 1.56], "until": 1.502}]}, "body": [[0, 0, 0, 0, 0, 0, 0], [0.287, -4, -20.906, -4, 0, 0.252, 1.061], [0.708, -2, -11.07, -6, 0.045, 0, 0.3], [1.117, 1.5, -4, 3, -0.035, 0, 0], [1.674, -1.5, 0, -1, 0.055, 0, 0], [1.9, 0.4, 0, 0, -0.015, 0, 0], [2.2, 0, 0, 0, 0, 0, 0]]},
+      "faces": [[0, 0.55, "neutral"], [0.55, 1.8, "closed_smile"], [1.8, 62.4, "happy"]],
+      "lore": "the young have climbed out; the tail of the braid goes straight for the brim and closes round its edge while the hat already tips up, carries it over her head like a lid and lets go as it lands: one movement, the root following the end",
+      "triggers": ["the cradle is no longer needed"],
+      "markers": {"grip": 0.3, "release": 1.8, "braid_free": 1.5}
+    },
+    "hat_on_toss": {
+      "base": "hat_on",
+      "label": "辫子抛帽戴回",
+      "duration": 3.12,
+      "way": [],
+      "throw": {"go": 0.285, "land": 0.817, "turn": 95.753, "at": [4.306, -1.311, -2.349], "touch": [-372.5, -0.6, 2.7, 0]},
+      "phases": {"carry": [0.394, 2.46], "braid": {"holds": [{"reach": [0, 0.669, 0.066], "close": [0.205, 0.798], "open": [0.587, 1.175], "until": 0.902}, {"reach": [0, 2.391, 0.166], "close": [1.931, 2.775], "open": [2.421, 2.724], "until": 2.364}], "via": [[1.329, "fling"], [1.9, "ready"]]}, "body": [[0, 0, 0, 0, 0, 0, 0], [0.32, -4, -17.869, -4, 0, 0.23, 2.084], [0.744, -2, -14, -7, 0.05, 0, 0.5], [1.278, 3.5, -7, 4, -0.065, 0, 0], [1.464, 3, 0, 1, 0, 0, 0], [1.945, 1, 1, 0, 0, 0, 0], [2.15, -2, 0, -1.5, 0.075, 0, 0], [2.39, -1, -1, -4, 0.03, 0, 0], [2.66, 0.6, 0, 0.8, -0.015, 0, 0], [2.98, 0, 0, 0, 0, 0, 0]]},
+      "faces": [[0, 0.6, "neutral"], [0.6, 2.45, "open_smile"], [2.45, 63.12, "happy"]],
+      "lore": "a flourish of the bold and the cheerful (HatToss), never with a child in the hat: the tail flings the hat up, it turns over once in the air (gravity 9.8 blocks a second squared, even spin) and lands on her head, and the tail catches the brim and pulls it snug (user 12-26: 这个创意可以)",
+      "markers": {"grip": 0.35, "release": 2.45, "braid_free": 2.35}
     },
     "hat_off_self": {
+      "base": "hat_on_self",
       "label": "自己摘帽放在身前",
-      "duration": 1.8,
-      "loop": false,
-      "requires": ["marisa_hat"],
-      "hat": {
-        "variant": "land",
-        "role": "self"
-      },
-      "phases": {
-        "reach": [
-          0,
-          0.35
-        ],
-        "lift": [
-          0.35,
-          0.6
-        ],
-        "carry": [
-          0.6,
-          1.1
-        ],
-        "settle": [
-          1.1,
-          1.4
-        ],
-        "back": [
-          1.4,
-          1.8
-        ]
-      },
-      "hover": 0.8,
-      "hover_out": -0.5,
-      "lift": 5.5,
-      "swing_out": [
-        1.0,
-        0.2,
-        -0.6
-      ],
-      "side_lean": -3,
-      "bow": -10,
-      "curl": 35,
-      "faces": [
-        [
-          0,
-          1.8,
-          "pursed"
-        ]
-      ],
+      "duration": 2.4,
+      "hat": {"variant": "land", "role": "self"},
+      "phases": {"carry": [0.277, 1.526], "braid": {"holds": [{"reach": [0, 0.641, 0.254], "close": [0.311, 1.596], "open": [1.047, 1.741], "until": 1.603}]}, "body": [[0, 0, 0, 0, 0, 0, 0], [0.311, -1, 0.471, -2, 0.035, 0.641, -0.781], [1.022, 1.5, 3, 2, -0.03, 0, -0.4], [1.647, -7, 8, -4, 0.05, -0.165, -2.13], [1.95, -1, 2, -1, -0.012, 0, -0.6], [2.3, 0, 0, 0, 0, 0, 0]]},
+      "faces": [[0, 2.4, "pursed"]],
       "lore": "a mother with no Marisa to catch for her sets her own hat, turned over, before her outlet with her braid, presses its crown flat and lets go (user: a single parent catches by herself)",
-      "triggers": [
-        "a hatted Marisa mother about to deliver alone"
-      ],
-      "markers": {
-        "braid_busy": 0.35,
-        "braid_free": 1.4
-      }
+      "triggers": ["a hatted Marisa mother about to deliver alone"],
+      "markers": {"braid_busy": 0.25, "braid_free": 1.6}
     },
     "hat_on_self": {
+      "base": "hat_on",
       "label": "自己拿回帽子",
-      "duration": 1.8,
-      "loop": false,
-      "requires": ["marisa_hat"],
-      "hat": {
-        "variant": "land",
-        "role": "self",
-        "reverse": true
-      },
-      "phases": {
-        "reach": [
-          0,
-          0.35
-        ],
-        "lift": [
-          0.35,
-          0.6
-        ],
-        "carry": [
-          0.6,
-          1.1
-        ],
-        "settle": [
-          1.1,
-          1.4
-        ],
-        "back": [
-          1.4,
-          1.8
-        ]
-      },
-      "hover": 0.8,
-      "hover_out": -0.5,
-      "lift": 5.5,
-      "swing_out": [
-        1.0,
-        0.2,
-        -0.6
-      ],
-      "side_lean": -3,
-      "bow": -10,
-      "curl": 35,
-      "faces": [
-        [
-          0,
-          1.8,
-          "pursed"
-        ]
-      ],
-      "lore": "she leans out, takes the rim with her braid and puts the hat back on (hat_off_self played backwards)",
-      "triggers": [
-        "the cradle is no longer needed"
-      ],
-      "markers": {
-        "braid_busy": 0.4,
-        "braid_free": 1.45,
-        "grip": 0.4
-      }
+      "duration": 2.5,
+      "hat": {"variant": "land", "role": "self", "reverse": true},
+      "edge": {"out": 90, "along": -7},
+      "way": [[0, 180, "down"], [0.129, 164.353, "down", [-0.374, 1.014, 1.149]], [0.486, 93.427, "worn", [2.152, -0.185, -2.601]], [0.804, -7.52, "worn", [1.459, 2.107, 1.311]], [1, 0, "worn"]],
+      "phases": {"carry": [0.533, 1.803], "braid": {"holds": [{"reach": [0, 0.854, 0.103], "close": [0.153, 0.804], "open": [0.944, 1.699], "until": 1.633}]}, "body": [[0, 0, 0, 0, 0, 0, 0], [0.339, -7, 4.547, -3, 0, 0.58, -2.689], [0.777, -4, 5.372, -4, 0.045, 0, -1.6], [1.284, 2, 2, 2, -0.035, 0, 0], [1.768, -2, 0, -1, 0.055, 0, 0], [2, 0.5, 0, 0, -0.015, 0, 0], [2.3, 0, 0, 0, 0, 0, 0]]},
+      "faces": [[0, 2.5, "pursed"]],
+      "lore": "she leans out, the tail of her braid closes round the near edge of the brim and tips the hat back over her head",
+      "markers": {"grip": 0.5, "release": 1.8, "braid_busy": 0.5, "braid_free": 1.6}
     },
     "hat_off_aq": {
+      "base": "hat_on_aq",
       "label": "辫子摘帽放下（水生大帽）",
-      "duration": 1.6,
-      "loop": false,
-      "requires": ["marisa_hat"],
-      "hat": {
-        "variant": "aquatic",
-        "role": "helper"
-      },
-      "phases": {
-        "reach": [
-          0,
-          0.35
-        ],
-        "lift": [
-          0.35,
-          0.6
-        ],
-        "carry": [
-          0.6,
-          1.15
-        ],
-        "settle": [
-          1.15,
-          1.45
-        ]
-      },
-      "hover": 13.4,
-      "hover_out": 6.0,
-      "lift": 3.5,
-      "swing_out": [
-        1.0,
-        0.35,
-        -0.25
-      ],
-      "side_lean": -3,
-      "bow": -10,
-      "curl": 35,
-      "rim_edge": false,
-      "lie_down": 0.9,
-      "faces": [
-        [
-          0,
-          0.5,
-          "neutral"
-        ],
-        [
-          0.5,
-          1.3,
-          "closed_smile"
-        ],
-        [
-          1.3,
-          61.6,
-          "happy"
-        ]
-      ],
-      "lore": "the braid hooks the brim, lifts the hat off, turns it over and presses it down upside down before the mother's outlet, its soft crown squashed under it (afloat, less), and keeps hold of its brim (user, 2026-10-14: the father works the hat with his braid)",
-      "triggers": [
-        "a Marisa catching for her mate reaches her place beside the outlet"
-      ],
-      "markers": {
-        "grip": 0.35,
-        "hat_clear": 0.6,
-        "release": 1.45,
-        "braid_busy": 0.35
-      }
+      "duration": 2,
+      "hat": {"variant": "aquatic", "role": "helper"},
+      "phases": {"carry": [0.158, 1.795], "braid": {"holds": [{"reach": [0, 0.766, 0.16], "close": [0.457, 1]}]}, "body": [[0, 0, 0, 0, 0, 0, 0], [0.341, -1, 2.306, -2, 0.035, 0, 0], [1.039, 1.5, -5, 3, -0.03, 0, 0.1], [1.632, -4, -17.039, -7, 0.05, 0.426, 1.135], [1.95, -3, -10, -6, 0.02, 0.4, 0.4]]},
+      "faces": [[0, 0.4, "neutral"], [0.4, 1.75, "closed_smile"], [1.75, 62, "happy"]],
+      "lore": "the tail of her braid pushes the edge of the big brim up, closes round it, tips the hat off and sets it down turned over on the water before the mother's outlet, keeping hold of its brim (user, 2026-10-14: the father works the hat with his braid)",
+      "triggers": ["a Marisa catching for her mate reaches her place beside the outlet"],
+      "markers": {"grip": 0.15, "hat_clear": 0.7, "release": 1.75, "braid_busy": 0.15}
     },
     "hat_hold_aq": {
+      "base": "hat_off_aq",
       "label": "辫子扶帽接生（水生大帽）",
       "duration": 2.4,
       "loop": true,
-      "requires": ["marisa_hat"],
-      "hat": {
-        "variant": "aquatic",
-        "role": "helper"
-      },
-      "crouch": 0.05,
-      "lean": -6,
+      "phases": {},
+      "held_body": [-3, -10, -6, 0.02, 0.4, 0.4],
       "nod": -3,
-      "curl": 35,
-      "rim_edge": false,
-      "lie_down": 0.9,
-      "faces": [
-        [
-          0,
-          0.5,
-          "neutral"
-        ],
-        [
-          0.5,
-          1.2,
-          "open_smile"
-        ],
-        [
-          1.2,
-          1.75,
-          "teary"
-        ],
-        [
-          1.75,
-          2.3,
-          "happy"
-        ],
-        [
-          2.3,
-          62.4,
-          "closed_smile"
-        ]
-      ],
-      "lore": "hatless, her braid holding the brim of the turned-over hat, she cheers with each contraction and greets each newborn",
-      "triggers": [
-        "midwife with the hat set down"
-      ]
+      "faces": [[0, 0.5, "neutral"], [0.5, 1.2, "open_smile"], [1.2, 1.75, "teary"], [1.75, 2.3, "happy"], [2.3, 62.4, "closed_smile"]],
+      "lore": "hatless, the tail of her braid closed round the brim of the turned-over hat, she cheers with each contraction and greets each newborn",
+      "triggers": ["midwife with the hat set down"],
+      "markers": {}
     },
     "hat_on_aq": {
+      "base": "hat_on",
       "label": "辫子拿回帽子（水生大帽）",
-      "duration": 1.9,
-      "loop": false,
-      "requires": ["marisa_hat"],
-      "hat": {
-        "variant": "aquatic",
-        "role": "helper",
-        "reverse": true
-      },
-      "phases": {
-        "reach": [
-          0,
-          0.35
-        ],
-        "lift": [
-          0.35,
-          0.6
-        ],
-        "carry": [
-          0.6,
-          1.15
-        ],
-        "settle": [
-          1.15,
-          1.45
-        ],
-        "back": [
-          1.45,
-          1.85
-        ]
-      },
-      "hover": 13.4,
-      "hover_out": 6.0,
-      "lift": 3.5,
-      "swing_out": [
-        1.0,
-        0.35,
-        -0.25
-      ],
-      "side_lean": -3,
-      "bow": -10,
-      "curl": 35,
-      "rim_edge": false,
-      "lie_down": 0.9,
-      "faces": [
-        [
-          0,
-          0.8,
-          "neutral"
-        ],
-        [
-          0.8,
-          1.6,
-          "closed_smile"
-        ],
-        [
-          1.6,
-          61.9,
-          "happy"
-        ]
-      ],
-      "lore": "the young have climbed out; the braid reaches out, takes the rim, lifts the hat, turns it back and puts it on (hat_off played backwards, after the reach)",
-      "triggers": [
-        "the cradle is no longer needed"
-      ],
-      "markers": {
-        "grip": 0.45,
-        "hat_clear": 0.75,
-        "release": 1.55,
-        "braid_free": 1.55
-      }
+      "duration": 2.6,
+      "hat": {"variant": "aquatic", "role": "helper", "reverse": true},
+      "edge": {"out": 5},
+      "way": [[0, 180, "down"], [0.136, 159.617, "down", [1.649, 1.755, -0.536]], [0.445, 119.579, "worn", [-2.711, -1.505, -0.643]], [0.855, 8.461, "worn", [-2.864, 3.069, -0.14]], [1, 0, "worn"]],
+      "phases": {"carry": [0.37, 1.923], "braid": {"holds": [{"reach": [0, 0.76, 0.057], "close": [-0.008, 0.751], "open": [1.258, 1.727], "until": 1.706}]}, "body": [[0, 0, 0, 0, 0, 0, 0], [0.329, -3, -14.015, -7, 0, 0.421, 0.982], [0.817, -2, -7.592, -8, 0.045, 0.3, 0.3], [1.23, 1.5, -3, 4, -0.035, 0, 0], [1.804, -1.5, 0, -2, 0.055, 0, 0], [2.187, 0.4, 0, 0, -0.015, 0, 0], [2.4, 0, 0, 0, 0, 0, 0]]},
+      "faces": [[0, 0.6, "neutral"], [0.6, 1.9, "closed_smile"], [1.9, 62.6, "happy"]],
+      "markers": {"grip": 0.35, "hat_clear": 0.75, "release": 1.9, "braid_free": 1.7}
     },
     "hat_off_self_aq": {
+      "base": "hat_on_self_aq",
       "label": "自己摘帽放在身前（水生大帽）",
-      "duration": 1.8,
-      "loop": false,
-      "requires": ["marisa_hat"],
-      "hat": {
-        "variant": "aquatic",
-        "role": "self",
-        "stick": [
-          [
-            0.6,
-            0.95,
-            0.3,
-            0.25
-          ],
-          [
-            0.9,
-            0.95,
-            -0.25,
-            0.3
-          ],
-          [
-            1.1,
-            0.87,
-            0.1,
-            0.5
-          ]
-        ]
-      },
-      "phases": {
-        "reach": [
-          0,
-          0.35
-        ],
-        "lift": [
-          0.35,
-          0.6
-        ],
-        "carry": [
-          0.6,
-          1.1
-        ],
-        "settle": [
-          1.1,
-          1.4
-        ],
-        "back": [
-          1.4,
-          1.8
-        ]
-      },
-      "hover": 13.6,
-      "hover_out": 2.0,
-      "lift": 3.5,
-      "swing_out": [
-        1.0,
-        0.2,
-        -0.6
-      ],
-      "side_lean": -3,
-      "bow": -10,
-      "curl": 35,
-      "rim_edge": false,
-      "faces": [
-        [
-          0,
-          1.8,
-          "pursed"
-        ]
-      ],
+      "duration": 2.5,
+      "hat": {"variant": "aquatic", "role": "self", "stick": [[0.5, 1.06, 0.06, 0.3], [0.9, 0.71, 0.45, 0.56], [1.3, 1.35, 0.03, 0.43], [1.7, 0.82, 0.16, 0.23]]},
+      "way": [[0, 180, "down"], [0.132, 167.718, "down", [2.755, 0.894, -2.398]], [0.592, 96.583, "worn", [-2.525, 0.693, 0.724]], [0.863, -1.98, "worn", [-1.252, 2.221, 4.938]], [1, 0, "worn"]],
+      "phases": {"carry": [0.153, 1.845], "braid": {"holds": [{"reach": [0, 0.778, 0.041], "close": [0.438, 1.5], "open": [1.105, 1.835], "until": 1.774}]}, "body": [[0, 0, 0, 0, 0, 0, 0], [0.267, -1, -1.092, -2, 0.035, -0.379, 0.103], [1.05, 1.5, 2, 2, -0.03, -0.436, 0], [1.681, -5, 6, -6, 0.05, 1.175, -1.094], [2.05, -1, 1, -1, -0.012, 0.2, -0.2], [2.4, 0, 0, 0, 0, 0, 0]]},
+      "faces": [[0, 2.5, "pursed"]],
       "lore": "a mother with no Marisa to catch for her sets her own hat, turned over, before her outlet with her braid, presses its crown flat and lets go (user: a single parent catches by herself)",
-      "triggers": [
-        "a hatted Marisa mother about to deliver alone"
-      ],
-      "markers": {
-        "grip": 0.35,
-        "hat_clear": 0.6,
-        "release": 1.4,
-        "braid_busy": 0.35,
-        "braid_free": 1.4
-      }
+      "triggers": ["a hatted Marisa mother about to deliver alone"],
+      "markers": {"grip": 0.15, "hat_clear": 0.7, "release": 1.8, "braid_busy": 0.15, "braid_free": 1.75}
     },
     "hat_on_self_aq": {
+      "base": "hat_on_aq",
       "label": "自己拿回帽子（水生大帽）",
-      "duration": 1.8,
-      "loop": false,
-      "requires": ["marisa_hat"],
-      "hat": {
-        "variant": "aquatic",
-        "role": "self",
-        "reverse": true,
-        "stick": [
-          [
-            0.7,
-            0.87,
-            0.1,
-            0.5
-          ],
-          [
-            0.9,
-            0.95,
-            -0.25,
-            0.3
-          ],
-          [
-            1.2,
-            0.95,
-            0.3,
-            0.25
-          ]
-        ]
-      },
-      "phases": {
-        "reach": [
-          0,
-          0.35
-        ],
-        "lift": [
-          0.35,
-          0.6
-        ],
-        "carry": [
-          0.6,
-          1.1
-        ],
-        "settle": [
-          1.1,
-          1.4
-        ],
-        "back": [
-          1.4,
-          1.8
-        ]
-      },
-      "hover": 13.6,
-      "hover_out": 2.0,
-      "lift": 3.5,
-      "swing_out": [
-        1.0,
-        0.2,
-        -0.6
-      ],
-      "side_lean": -3,
-      "bow": -10,
-      "curl": 35,
-      "rim_edge": false,
-      "faces": [
-        [
-          0,
-          1.8,
-          "pursed"
-        ]
-      ],
-      "lore": "she leans out, takes the rim with her braid and puts the hat back on (hat_off_self played backwards)",
-      "triggers": [
-        "the cradle is no longer needed"
-      ],
-      "markers": {
-        "grip": 0.4,
-        "hat_clear": 0.7,
-        "release": 1.45,
-        "braid_busy": 0.4,
-        "braid_free": 1.45
-      }
+      "duration": 2.6,
+      "hat": {"variant": "aquatic", "role": "self", "reverse": true, "stick": [[0.8, 1.06, -0.2, 0.72], [1.2, 1.89, -0.77, 0.17], [1.6, 1.39, 0.89, -0.04]]},
+      "edge": {"out": 52},
+      "way": [[0, 180, "down"], [0.192, 179.387, "down", [0.904, 0.772, -0.468]], [0.616, 95.246, "worn", [-1.628, -0.149, 1.968]], [0.838, -4.414, "worn", [-1.13, 4.209, 3.899]], [1, 0, "worn"]],
+      "phases": {"carry": [0.468, 1.958], "braid": {"holds": [{"reach": [0, 0.65, 0.054], "close": [-0.07, 1.13], "open": [0.831, 1.72], "until": 1.636}]}, "body": [[0, 0, 0, 0, 0, 0, 0], [0.466, -5, 9.356, -6, 0, 1.935, 0.137], [0.816, -3, 7.016, -6, 0.045, 0.583, -0.2], [1.138, 1.5, 1, 3, -0.035, 0, 0], [1.85, -1.5, 0, -2, 0.055, 0, 0], [2.1, 0.4, 0, 0, -0.015, 0, 0], [2.4, 0, 0, 0, 0, 0, 0]]},
+      "faces": [[0, 2.6, "pursed"]],
+      "lore": "she leans out, the tail of her braid closes round the near edge of the brim and tips the hat back over her head",
+      "markers": {"grip": 0.45, "hat_clear": 0.8, "release": 1.95, "braid_busy": 0.45, "braid_free": 1.6}
     },
     "bereaved": {
       "label": "呆滞后哭泣",

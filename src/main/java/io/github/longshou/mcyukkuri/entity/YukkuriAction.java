@@ -95,6 +95,7 @@ public enum YukkuriAction {
     HAT_OFF("hat_off"),
     HAT_HOLD("hat_hold"),
     HAT_ON("hat_on"),
+    HAT_ON_TOSS("hat_on_toss"),
     HAT_OFF_SELF("hat_off_self"),
     HAT_ON_SELF("hat_on_self"),
     HAT_OFF_AQ("hat_off_aq"),

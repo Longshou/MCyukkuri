@@ -25,7 +25,7 @@
 | `<py> scripts/behaviour_rules.py <log> [--explain RULE]` | 通用行为规则扫描（仅报告；复用 `smoke_checks.py`/`demo_digest.py`；`--check-moments` 静态校验 `moments.json`） |
 | `<py> scripts/behaviour_diff.py compare <base> <new>` | 对比两版场景行为指纹并过滤种子噪声（存于 `.local/smoke/fingerprints/`） |
 | `<py> scripts/night_watch.py [--worktree P] [--compare BASE] [--local-slots N]` | 一条命令巡检全部冒烟场景（及存在时的 `event_matrix.py`），可续跑；`--local-slots N` 让本机并发跑 N 批（`smoke_museum.py`，适合无人用机时段与 Colab 并行加速），产出简短中文 `report.html`（首屏先列退化/修好场景，单种子波动折叠进“可能只是偶然”）与 `report.json` |
-| `<py> scripts/preview.py faces\|video <主题> --before-rev REV` | 生成标准改前/改后表情或动作对比页 |
+| `<py> scripts/preview.py faces\|video <主题> --before-rev REV` | 生成标准改前/改后表情或动作对比页；`video` 给几个 `--view` 时加 `--one-item`，同一片段的几个机位合成一条、只判一次 |
 | `<py> scripts/preview.py strip\|video ... --belly 0..1 [--birth <形态>]` | 画怀孕的身体（1 为满孕，与游戏同一套 `pose/Belly`）；配合 `labor`／`boat_labor` 片段画宫缩，`--birth` 画一只新生儿的娩出与落地；`video --sequence labor=7-12,labor=0-4.6,postpartum` 是从阵痛到产后的一整场 |
 | `<py> scripts/preview.py inbox video <卡片ID> [--fps 30]` | 重渲染放映室卡片的流畅 MP4（`inbox add --entry`／`moment --decision` 登记时自动渲染，`--no-video` 跳过） |
 | `<py> scripts/preview.py inbox add\|remove\|set-by\|prune` / `verdicts` | 管理「待你查看」（prune 移除当前结论为通过的演示／试玩卡片、放映室卡片与全部通过的逐项复审卡；放映室卡片的结论记在卡片自己的编号下；手动试玩卡一律列出，纯观看场景也是（有手动卡的场景按动手场景算，由卡自己的结论验收，不再录演示）；各待审计数在页内随结论每 5 秒自动更新）与读用户裁决 |

@@ -87,6 +87,7 @@ public final class Behaviors {
     public static final String HAT_ON_AQ = "hat_on_aq";
     public static final String HAT_ON_SELF = "hat_on_self";
     public static final String HAT_ON_SELF_AQ = "hat_on_self_aq";
+    public static final String HAT_ON_TOSS = "hat_on_toss";
     public static final String HAT_SLIPPING = "hat_slipping";
     public static final String HAT_WALK = "hat_walk";
     public static final String HEAT_RELIEF = "heat_relief";

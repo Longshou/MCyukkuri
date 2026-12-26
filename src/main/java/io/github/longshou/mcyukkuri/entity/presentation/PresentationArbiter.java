@@ -784,7 +784,7 @@ public final class PresentationArbiter {
                 && e.family().courtAnimationStart() >= 0) return true;
         return switch (behavior) {
             case Behaviors.LABOR, Behaviors.POSTPARTUM, Behaviors.NUZZLE,
-                    Behaviors.HAT_OFF, Behaviors.HAT_ON, Behaviors.HAT_OFF_SELF, Behaviors.HAT_ON_SELF,
+                    Behaviors.HAT_OFF, Behaviors.HAT_ON, Behaviors.HAT_ON_TOSS, Behaviors.HAT_OFF_SELF, Behaviors.HAT_ON_SELF,
                     Behaviors.HAT_OFF_AQ, Behaviors.HAT_ON_AQ, Behaviors.HAT_OFF_SELF_AQ, Behaviors.HAT_ON_SELF_AQ,
                     Behaviors.HAT_HOLD, Behaviors.HAT_HOLD_AQ -> true;
             default -> false;
