@@ -49,7 +49,8 @@ final class RenderPose implements Overlays.Contact {
     private TrunkBow bowing;
     private SkinLight skinLight;
     /** The request's pregnant body ("belly": amount and contraction), drawn as the game draws it. */
-    private float belly,contraction;
+    private float belly,contraction,frame;
+    private BirthShow show;
     private boolean[] hatGroup;private Belly.Layer[] layers;
     private float hatShare;
     private final Matrix4f rootInverse=new Matrix4f();
@@ -195,6 +196,12 @@ final class RenderPose implements Overlays.Contact {
     private void readBelly(JsonObject request){
         var spec=request.has("belly")&&!request.get("belly").isJsonNull()?request.getAsJsonObject("belly"):null;
         belly=spec==null?0:spec.get("amount").getAsFloat();contraction=spec==null?0:spec.get("contraction").getAsFloat();
+        // In one of the ways to show a birth ("show" and the "frame" of the labour clip) the child takes its share ("take") as it comes.
+        var birth=belly>0&&request.has("birth")&&!request.get("birth").isJsonNull()?request.getAsJsonObject("birth"):null;
+        show=birth==null||!birth.has("show")?null:new BirthShow(birth.getAsJsonObject("show"));
+        if(show==null)return;
+        frame=birth.get("frame").getAsFloat();contraction=show.contraction(frame);
+        if(birth.has("child"))belly*=1-birth.get("take").getAsFloat()*Clips.smooth((show.progress(frame)-.42f)/.58f);
     }
     /** The start and count pairs of the chosen parts, for {@link BirthOpening}. */
     private int[] ranges(Predicate<JsonObject> chosen){
@@ -211,10 +218,16 @@ final class RenderPose implements Overlays.Contact {
      */
     private void pregnant(JsonObject out,JsonObject spec,float[] output,float scale,Matrix4f turn,boolean packed){
         var opening=spec==null?null:opening(spec,scale);
-        var hers=new ArrayList<Float>();
+        var hers=new ArrayList<Float>();var toned=new ArrayList<Float>();
+        // Skin that is darker in a fold comes apart, with its brightness in fourteenths instead of a place in a texture.
+        java.util.function.Consumer<List<BirthOpening.Vertex>> skinned=piece->{
+            if(show==null||piece.getFirst().tone()>=1){fan(piece,scale,turn,hers);return;}
+            float shade=(Math.round(piece.getFirst().tone()*14)+.5f)/16;
+            fan(piece.stream().map(v->new BirthOpening.Vertex(v.point(),shade,.5f,1,v.light())).toList(),scale,turn,toned);
+        };
         var uv=new float[6];
         bellySkin.draw(first->false,(points,normals,at)->{
-            if(opening!=null&&normals[0].z<0&&opening.cut(points,normals,at,1,1,1,piece->fan(piece,scale,turn,hers)))return;
+            if(opening!=null&&normals[0].z<0&&opening.cut(points,normals,at,1,1,1,skinned))return;
             for(int j=0;j<3;j++)vertex(points[j],at[j*2],at[j*2+1],new Vector3f(normals[j]),scale,turn,hers);
         });
         var marks=new ArrayList<Float>();
@@ -240,22 +253,42 @@ final class RenderPose implements Overlays.Contact {
             }
         }
         if(opening!=null){
-            opening.opening(bellySurface,piece->fan(piece,scale,turn,hers));
-            var its=new ArrayList<Float>();if(spec.get("progress").getAsFloat()>0)opening.child(piece->fan(piece,scale,turn,its));
+            opening.opening(bellySurface,skinned);
+            var its=new ArrayList<Float>();if((show==null?spec.get("progress").getAsFloat():spec.has("child")?show.progress(frame):0)>0)opening.child(piece->fan(piece,scale,turn,its));
             out.add("birth_child",vertexData(floatsOf(its),packed));
         }
         out.add("skin",vertexData(floatsOf(hers),packed));
+        if(show==null)return;
+        out.add("birth_skin",vertexData(floatsOf(toned),packed));
+        var air=new ArrayList<Float>();for(var speck:show.specks(frame))speck(speck,scale,turn,air);
+        out.add("birth_specks",vertexData(floatsOf(air),packed));
+    }
+    /** A little turned block of one colour of the sheet, its places on x in sixteenths. */
+    private static void speck(BirthShow.Speck speck,float scale,Matrix4f turn,List<Float> out){
+        var place=new Matrix4f().translation(speck.middle()).rotateZ(speck.turn()).rotateY(speck.turn()*.6f).scale(speck.half());
+        for(int axis=0;axis<3;axis++)for(int side=-1;side<=1;side+=2){
+            var normal=new Vector3f().setComponent(axis,side);Vector3f u=new Vector3f().setComponent((axis+1)%3,1),v=new Vector3f(normal).cross(u);
+            float[][] corners={{-1,-1},{1,-1},{1,1},{-1,1}};
+            for(int k:new int[]{0,1,2,0,2,3})vertex(place.transformPosition(new Vector3f(normal).fma(corners[k][0],u).fma(corners[k][1],v)),(speck.colour()+.5f)/16,.5f,
+                    place.transformDirection(new Vector3f(normal)).normalize(),scale,turn,out);
+        }
     }
     private BirthOpening opening(JsonObject spec,float scale){
+        if(!spec.has("child"))return laid(null,spec.get("extension").getAsFloat());
         RenderPose peer;try{peer=registered(spec.get("child").getAsString());}catch(IOException e){throw new UncheckedIOException(e);}
-        float ratio=spec.get("scale").getAsFloat()/scale,progress=spec.get("progress").getAsFloat(),half=(float)BodyShape.of(data.get("id").getAsString()).halfWidth();
-        var own=BodyShape.of(data.get("id").getAsString()).outlet();
+        float ratio=spec.get("scale").getAsFloat()/scale,progress=show==null?spec.get("progress").getAsFloat():show.progress(frame),half=(float)BodyShape.of(data.get("id").getAsString()).halfWidth();
         var mesh=BirthOpening.mesh(peer.rest,peer.ranges(part->organ(part).isEmpty()&&!part.get("name").getAsString().contains("puff")));
         float height=(float)BodyShape.of(peer.data.get("id").getAsString()).height(),top=height*BirthOpening.CROWN,floor=.24f/scale;for(int i=1;i<mesh.length;i+=8)top=Math.max(top,mesh[i]);
-        var child=new BirthOpening.Child(mesh,height,ratio,progress,progress>0,Math.max(floor,shape.edge(belly,0)-top*ratio),-(half+shape.reach(belly)+2.4f/scale),floor);
+        var child=new BirthOpening.Child(mesh,height,ratio,progress,progress>0,Math.max(floor,shape.edge(belly,0)-top*ratio),
+                // Aboard her hat she has no room to push it clear of her: it is born right before the opening.
+                spec.has("aboard")?shape.opening(belly,0).z-(float)BodyShape.of(peer.data.get("id").getAsString()).halfWidth()*ratio:-(half+shape.reach(belly)+2.4f/scale),floor);
+        return laid(child,spec.get("extension").getAsFloat());
+    }
+    private BirthOpening laid(BirthOpening.Child child,float extension){
+        var own=BodyShape.of(data.get("id").getAsString()).outlet();
         var opening=new BirthOpening(shape,bellySkin.ordinary(),BirthOpening.extended(bones,clips.get("anatomy_mamu_extend"),bindings,rest,ranges(part->organ(part).equals("mamu")&&!part.get("name").getAsString().contains("mamu_mark"))),
                 BirthOpening.extended(bones,clips.get("anatomy_mamu_extend"),bindings,rest,ranges(part->part.get("name").getAsString().contains("mamu_mark"))),
-                new Vector3f((float)own.x(),(float)own.y(),(float)own.z()),belly,contraction,child,spec.get("extension").getAsFloat());
+                new Vector3f((float)own.x(),(float)own.y(),(float)own.z()),belly,contraction,child,extension,show,frame);
         opening.follow(world[root]);
         return opening;
     }
