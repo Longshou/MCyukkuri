@@ -142,7 +142,10 @@ public final class SurfaceApproach {
     /** A contact-stand request that found no stand: the peer and reach it was asked for, the peer's body and this body's cell then. */
     private record NoContact(UUID peer, AABB body, BlockPos cell, double distance, double maxHeight, double maxDistance, long until, int refusals) {
         boolean sameAsk(Entity other, double distance, double maxHeight, double maxDistance) {
-            return peer.equals(other.getUUID()) && this.distance == distance && this.maxHeight == maxHeight && this.maxDistance == maxDistance;
+            return peer.equals(other.getUUID())
+                    && Math.abs(this.distance - distance) < .02
+                    && Math.abs(this.maxHeight - maxHeight) < .02
+                    && (this.maxDistance == maxDistance || Math.abs(this.maxDistance - maxDistance) < .02);
         }
         boolean unchanged(YukkuriEntity actor, Entity other) {
             return sameBody(body, other.getBoundingBox()) && cell.equals(actor.blockPosition());

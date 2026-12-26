@@ -830,6 +830,9 @@ public final class DailyLife {
             // The bout it was called away from leaves its face for a moment; once the dance's own face gets through, the usual rule holds.
             if (session.preemptedSumo && RumpDancer.faceFree(session.leader)) session.preemptedSumo = false;
         }
+        // M2: singing only happens while relaxed, content or glad; a troubled feeling or fear face ends the song where it stands.
+        if (session.kind == Kind.SING && (PresentationFit.troubled(PresentationFit.RULES, session.leader.presentedFace())
+                || PresentationFit.troubled(PresentationFit.RULES, session.leader.getExpressionId()))) return false;
         if (session.kind != Kind.SING && session.leader.isPassenger()) return false;
         // An unanswered leisure invitation resolves on the leader's tick, including when its audience disappears.
         if (waiting) return session.leader == entity && (session.kind != Kind.NUZZLE || session.invitationOpen());

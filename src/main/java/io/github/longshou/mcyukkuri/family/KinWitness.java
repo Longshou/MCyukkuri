@@ -120,8 +120,8 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
     /** The stand beside a moving person or body, looked for again every half second. */
     private Vec3 aim;
     private long aimAt;
-    /** This answer is to a blow, not to a grip; whether a seated body chose to stand up so it paddles ashore without waiting; the tick it was given. */
-    private boolean blow, stood, callingAtKept;
+    /** This answer is to a blow, not to a grip; whether a seated body chose to stand up so it paddles ashore without waiting; whether the shield taunt has been spoken. */
+    private boolean blow, stood, callingAtKept, shieldSpoken;
     private long answeredAt = Long.MIN_VALUE;
     private YukkuriEntity answeredFor;
     /** Where the one it left was when it last knew, what it is worth to it and what it dares. */
@@ -247,13 +247,27 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
             default -> Reaction.CRY_PLEA;
         };
         stage = again ? 2 : 1;
-        nextBeat = now + clip(reaction, stage).durationTicks();
+        shieldSpoken = false;
         // What it feels goes with what it does.
         if (!defies && (choice == KinStand.Choice.PLEAD || choice.defies())) body.mind().feeling().fledFrom(person);
         body.getLookControl().setLookAt(person, 30, 30);
         body.interruptSpeech();
-        body.forceReaction(clip(reaction, stage), face(reaction, stage), defies ? victim.family().adult() ? "kin_stand" : "protect_taunt" : "kin_beg", person);
-        if (!mobile) { phase = Phase.AWAY; stood = defies && Reactions.freeInHat(body); return; }
+        if (!mobile) {
+            body.forceReaction(clip(reaction, stage), face(reaction, stage), defies ? victim.family().adult() ? "kin_stand" : "protect_taunt" : "kin_beg", person);
+            phase = Phase.AWAY; stood = defies && Reactions.freeInHat(body); return;
+        }
+        // A mobile shield runs to the spot between kin and attacker first, then stands and puffs (never puffs mid-travel).
+        var stand = reaction == Reaction.SHIELD ? KinProtection.shieldStand(body, victim, person.position()) : null;
+        if (reaction == Reaction.SHIELD && stand != null && !SurfaceApproach.arrived(body, stand)) {
+            aim = stand;
+            aimAt = now + 10;
+            nextBeat = now;
+        } else {
+            aim = null;
+            shieldSpoken = true;
+            nextBeat = now + clip(reaction, stage).durationTicks();
+            body.forceReaction(clip(reaction, stage), face(reaction, stage), defies ? victim.family().adult() ? "kin_stand" : "protect_taunt" : "kin_beg", person);
+        }
         phase = Phase.PLEAD;
         body.drive().urgent();
     }
@@ -666,9 +680,25 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
             return;
         }
         if (reaction == Reaction.SHIELD) {
-            if (aim == null || now >= aimAt) { aim = KinProtection.shieldStand(body, kin, actor.position()); aimAt = now + 10; }
-            if (aim != null && !SurfaceApproach.arrived(body, aim)
-                    && SurfaceApproach.walkResult(body, aim, kin, 1.2) == SurfaceApproach.Result.MOVING) return;
+            // Finish a running puff beat before chasing a moving victim again, so standing and travelling do not toggle every few ticks.
+            if (aim == null && now < nextBeat) {
+                SurfaceApproach.halt(body);
+                SurfaceApproach.face(body, SurfaceApproach.yaw(body.position(), actor.position()));
+                return;
+            }
+            if (aim == null || now >= aimAt) {
+                var next = KinProtection.shieldStand(body, kin, actor.position());
+                aim = next != null && SurfaceApproach.arrived(body, next) ? null : next;
+                aimAt = now + 10;
+            }
+            if (aim != null && !SurfaceApproach.arrived(body, aim)) {
+                var walk = SurfaceApproach.walkResult(body, aim, kin, 1.2);
+                if (walk == SurfaceApproach.Result.MOVING || walk == SurfaceApproach.Result.WAITING) {
+                    if (body.reactionAction() == YukkuriAction.PUFF) body.cancelReaction();
+                    return;
+                }
+            }
+            aim = null;
         }
         double reach = switch (reaction) {
             case SHIELD, PUFF -> Double.MAX_VALUE;
@@ -683,8 +713,10 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
         SurfaceApproach.face(body, SurfaceApproach.yaw(body.position(), actor.position()));
         if (now < nextBeat) return;
         var clip = clip(reaction, stage);
+        String say = reaction == Reaction.SHIELD && !shieldSpoken ? (kin.family().adult() ? "kin_stand" : "protect_taunt") : "";
+        if (reaction == Reaction.SHIELD) shieldSpoken = true;
         // One face per stage, held through the repeated plea (a looping action keeps its face).
-        PetScenes.act(body, clip, face(reaction, stage), "", clip.durationTicks(), actor);
+        PetScenes.act(body, clip, face(reaction, stage), say, clip.durationTicks(), actor);
         nextBeat = now + clip.durationTicks() + (reaction == Reaction.SHIELD || reaction == Reaction.PUFF ? 0 : BEAT_GAP);
     }
 
@@ -923,7 +955,7 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
         stopCalling();
         back.stop();
         returnTo = null; returnAt = 0; returnFails = 0;
-        phase = null; kin = null; actor = null; reaction = null; shove = null; reunited = null; blow = false; stood = false; keptAt = null; heardAt = null; heardUntil = 0;
+        phase = null; kin = null; actor = null; reaction = null; shove = null; reunited = null; blow = false; stood = false; shieldSpoken = false; keptAt = null; heardAt = null; heardUntil = 0;
         stage = shoves = 0; until = homeFrom = 0; settled = leader = waits = calledHome = fetching = wentBack = stays = false;
     }
 
