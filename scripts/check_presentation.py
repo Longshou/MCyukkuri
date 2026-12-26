@@ -398,6 +398,14 @@ def state_override_problems(doc=None):
             found.append(f'clip_faces {clip}: not a recipe clip')
             continue
         selectable(face, f'clip_faces {clip}', [form for form in forms if clip in have[form]])
+    # The acts between parent and young ask for the face of their clip by name; without an entry the server stops at the first tick of one.
+    source = (ROOT/'src/main/java/io/github/longshou/mcyukkuri/family/CareAct.java').read_text(encoding='utf-8')
+    played = {clip for pair in re.findall(r'\b[A-Z_]+\("([a-z_]+)", "([a-z_]+)"\)', source) for clip in pair}
+    played |= set(re.findall(r'String [A-Z_]+ = "([a-z_]+)"', source))
+    played |= {'boat_'+clip for clip in played} & set(clips)
+    found.extend(f'clip_faces: no face for the care clip {clip}' for clip in sorted(played - set(doc['clip_faces'])))
+    if not played:
+        found.append('clip_faces: found no clip of a care act in CareAct.java')
     return found
 
 

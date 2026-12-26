@@ -45,9 +45,9 @@ class UsageMapTests(unittest.TestCase):
     def test_surprise_blast_radius_is_high_and_slot_aware(self):
         face = self.usage['faces']['surprise']
         self.assertTrue(face['high'])
-        self.assertEqual(face['counts']['rows'], 30)
-        self.assertEqual(face['counts']['entries'], 61)
-        self.assertEqual(face['counts']['clips'], 19)
+        self.assertEqual(face['counts']['rows'], 31)
+        self.assertEqual(face['counts']['entries'], 62)
+        self.assertEqual(face['counts']['clips'], 21)
         self.assertEqual(face['counts']['states'], 5)
         self.assertGreaterEqual(face['counts']['java_sites'], 41)
         self.assertEqual([tuple(x) for x in face['derived_dependents']], [('afraid', 'eye'), ('leak_startle', 'brow')])
@@ -56,7 +56,7 @@ class UsageMapTests(unittest.TestCase):
 
         rc, out = run_tool('surprise')
         self.assertEqual(rc, 0)
-        self.assertIn('BLAST RADIUS [HIGH]: 1 face | 30 rows | 61 entries | 19 clips | 5 states', out)
+        self.assertIn('BLAST RADIUS [HIGH]: 1 face | 31 rows | 62 entries | 21 clips | 5 states', out)
         self.assertIn('WARNING: HIGH BLAST RADIUS', out)
         self.assertIn('derived dependents  afraid:eye, leak_startle:brow', out)
         self.assertIn(f'  mouth: {mouth}', out)
