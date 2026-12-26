@@ -11414,6 +11414,15 @@
     "bittersweet.grief_vow": {"name": ["苦乐：悲伤的誓言", "「悲伤的誓言」：悲伤过后含泪立誓"], "family": "bittersweet", "cause": "loss", "tag": "tearful_smile", "intensity": 2, "rows": [{"row": "bittersweet_idle_teary_smile_medium"}]},
     "bittersweet.grief_closing": {"name": ["苦乐：悲伤收束", "「悲伤收束」：悲伤收尾时含泪而笑"], "family": "bittersweet", "cause": "loss", "tag": "tearful_smile", "intensity": 2, "rows": [{"row": "bittersweet_idle_teary_smile_medium"}]},
     "bittersweet.alarm_relief": {"name": ["苦乐：警报解除", "「警报解除」：危险过去，含泪笑起来"], "family": "bittersweet", "cause": "danger", "tag": "tearful_smile", "intensity": 2, "rows": [{"row": "bittersweet_idle_teary_smile_short"}]},
-    "bittersweet.water_relief": {"name": ["苦乐：甩水松气", "「甩水松气」：甩干身上的水，含泪松口气"], "family": "bittersweet", "cause": "danger", "tag": "tearful_smile", "intensity": 2, "rows": [{"row": "bittersweet_idle_teary_smile_short"}]}
+    "bittersweet.water_relief": {"name": ["苦乐：甩水松气", "「甩水松气」：甩干身上的水，含泪松口气"], "family": "bittersweet", "cause": "danger", "tag": "tearful_smile", "intensity": 2, "rows": [{"row": "bittersweet_idle_teary_smile_short"}]},
+    "neutral.play_too_big_push": {"name": ["游具：探头试钻", "在游具开口处短促探头推一下"], "family": "neutral", "cause": "obstacle", "tag": "effort", "intensity": 1, "rows": [{"row": "fear_idle_pursed_short"}]},
+    "anger.play_too_big_bold": {"name": ["游具：钻不进怪游具", "胆大的油库里怪游具太窄，准备再试一次"], "family": "anger", "cause": "obstacle", "tag": "indignant", "intensity": 2, "rows": [{"when": {"band": "again"}, "row": "anger_stamp_angry_medium"}, {"row": "anger_mood_flick_angry_medium"}]},
+    "anger.play_too_big_vain": {"name": ["游具：嫌游具太小", "爱面子的油库里嘴硬说都是游具做得太小"], "family": "anger", "cause": "refused", "tag": "sulk", "intensity": 1, "rows": [{"row": "anger_mood_flick_hmph_medium_t40"}]},
+    "fear.play_too_big_timid": {"name": ["游具：钻不进退开", "胆小的油库里发现太窄后有点不安地退开"], "family": "fear", "cause": "obstacle", "tag": "uneasy", "intensity": 1, "rows": [{"row": "fear_droop_confused_small_medium"}]},
+    "joy.play_too_big_parent": {"name": ["游具：目送幼体钻过", "亲油看孩子轻松钻过游具，骄傲地微笑"], "family": "joy", "cause": "achievement", "tag": "pride", "intensity": 2, "rows": [{"row": "joy_proud_satisfied_medium_t80"}]},
+    "fear.late_birth_surprise": {"name": ["晚归：初见新生儿一惊", "没赶上分娩的伴侣忽然看见孩子，先愣住"], "family": "fear", "cause": "sudden", "tag": "startle", "intensity": 3, "rows": [{"row": "sad_idle_surprise_medium"}]},
+    "joy.late_birth_overjoyed": {"name": ["晚归：初见新生儿欢喜", "没赶上分娩的伴侣高兴地贴近伴侣祝贺"], "family": "joy", "cause": "birth", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_medium"}]},
+    "sad.late_birth_sorry": {"name": ["晚归：错过分娩道歉", "没赶上分娩的伴侣愧疚地垂头向伴侣道歉"], "family": "sad", "cause": "shame", "tag": "ashamed", "intensity": 2, "rows": [{"row": "sad_idle_ashamed_medium"}]},
+    "joy.late_birth_boast": {"name": ["晚归：装作一直都在", "粗心的伴侣得意挺胸，吹嘘得像一直守在旁边"], "family": "joy", "cause": "achievement", "tag": "pride", "intensity": 2, "rows": [{"row": "joy_proud_smug_medium"}]}
   }
 }

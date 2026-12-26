@@ -1235,7 +1235,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
 
     private static boolean idleForPassage(YukkuriEntity body) {
         return body.getNavigation().isDone() && !body.getMoveControl().hasWanted() && body.motor().current() == null
-                && !body.playLife().active() && !body.dailyLife().active();
+                && !body.playLife().active() && !body.dailyLife().active() && !body.expedition().openingBeat();
     }
 
     /** Its feet are its own: a leash, a carry or an order to stay keeps it where it is. */

@@ -330,27 +330,39 @@ _form_lines += [
     f'damage {sel("anvil")} 100 minecraft:falling_anvil', f'damage {sel("struck")} 100 minecraft:mob_attack',
     f'damage {sel("frozen")} 100 minecraft:freeze', set_status('mold', 'health.mold', 8),
     yk('reimu', 0, 10, 'drowned', dy=-1, label='溺死', **pair_ready()), f'damage {sel("drowned")} 100 minecraft:drown',
-    remains(-5, 10, 'soaking', dy=-1, soak=5400, cause='minecraft:drown', category='drowned', food=0),
-    remains(5, 10, 'melting', dy=-1, soak=23400, cause='minecraft:mob_attack', category='violent'),
-    remains(12, -10, 'dry_control', soak=23400, cause='minecraft:mob_attack', category='violent'),
+    remains(-5, 10, 'soaking', dy=-1, soak=400, cause='minecraft:drown', category='drowned', food=0),
+    remains(5, 10, 'melting', dy=-1, soak=2200, ident=uid('remains_forms', 'melting'), cause='minecraft:mob_attack', category='violent', food=0),
+    remains(12, -10, 'dry_control', soak=2200, cause='minecraft:mob_attack', category='violent', food=0),
     remains(22, 0, 'offered', cause='offering', category='offered', food=6, capacity=6, food_left=3.0, dimensions=(1.44, 0.72)),
     yk('reimu', -3, -7, 'buried_baby', stage='baby', **pair_ready()), f'damage {sel("buried_baby")} 100 minecraft:starve']
 _buried_remains = '@e[type=mcyukkuri:yukkuri_remains,distance=..2,limit=1,sort=nearest]'
 _buried_at = 'execute positioned ~-3 ~ ~-7'
 _legacy_remains_path = 'Remains.components."minecraft:custom_data".FactoryOwner'
-add('remains_forms', 'body', '九种死因遗体，溶化与立碑', '九种死因遗体，溶化与立碑',
+_melting_id = uid('remains_forms', 'melting')
+_melting_ribbon = (f'execute unless entity {sel("melting")} if entity '
+                   f'@e[type=minecraft:item,nbt={{Item:{{id:"mcyukkuri:reimu_ribbon",count:1,'
+                   f'components:{{"minecraft:custom_data":{{Owner:{uuid_nbt(_melting_id)}}}}}}}}}] '
+                   'run say MCY_WATER_ORNAMENT_LEFT')
+add('remains_forms', 'body', '九种死因遗体，泡水消融与立碑', '九种死因遗体，泡水消融与立碑',
     '前面一排七只灵梦从右到左各有各的死法：寿命到了（约 10 秒）、饿死、烧死、被铁砧压死、被打死、冻死、病死（约 25 秒内）；远处水池里一只溺死；'
     '最左边是一具献身劈成两半的遗体。遗体按死因换脸、姿势和表面：寿终灰白、饿死干瘪、烧死焦黑带灰、压死扁平带馅渍、打死歪倒垂舌、冻死挺圆结霜、病死发黄起霉点、溺死白眼泡胀。'
-    '水池里另有两具泡过水的：一具约 30–60 秒后泡软，另一具溶化成沉底的残渣。你前方约 5 格偏右是一只已安葬的饿死赤油：右键小土冢或石碑，读出“无名之墓”、死因和安葬日。'
+    '水池里另有两具泡过水的：一具约 10 秒后泡软（整具从刚落水算约 30 秒泡软、80 秒溶化、120 秒消融，小体型更快），另一具溶化中约 10 秒后化作馅色粒子消散，只留下原主头饰（干燥对照在陆上不继续消融）。'
+    '你前方约 5 格偏右是一只已安葬的饿死赤油：右键小土冢或石碑，读出“无名之墓”、死因和安葬日。'
     '拿铁锹在草地上右键其他遗体也能安葬，有名字的写作“某某之墓”。',
-    '约 30–60 秒', _form_lines,
+    '约 10–30 秒', _form_lines,
     give=['minecraft:iron_shovel'], note=NEW, vantage=(-2, -21, 0, 14),
     late=[f'{_buried_at} run data modify entity {_buried_remains} {_legacy_remains_path} set value '
           + uuid_nbt(uid('remains_forms', 'legacy_factory')),
           f'{_buried_at} rotated 0 0 run yukkuri body bury {_buried_remains}'],
     reads=[('读遗体', 'yukkuri body info @e[type=mcyukkuri:yukkuri_remains,distance=..40,sort=nearest]')],
-    smoke=dict(ticks=200, expect=[r'\[remains\][^\n]*legacy factory claim cleared',
-                                 r'\[remains\][^\n]* buried by \S+ grave=[^\n]* facing=north [^\n]* stage=baby category=starved'],
+    smoke=dict(ticks=400,
+               commands=[(380, _melting_ribbon),
+                         (380, f'execute if entity {sel("dry_control")} run say MCY_DRY_CONTROL_STAYS')],
+               expect=[r'\[remains\][^\n]*legacy factory claim cleared',
+                       r'\[remains\][^\n]* buried by \S+ grave=[^\n]* facing=north [^\n]* stage=baby category=starved',
+                       r'\[body\][^\n]* remains water stage dry -> softened; soak=600\b',
+                       rf'\[body\][^\n]* remains water stage dissolving -> gone; soak=2400 food 0\.0 -> 0 [^\n]*identity={_uuid_text("remains_forms", "melting")} ornament=mcyukkuri:reimu_ribbon junk=none carried=0',
+                       r'MCY_WATER_ORNAMENT_LEFT', r'MCY_DRY_CONTROL_STAYS'],
                forbid=[r'\[body\][^\n]* invariant\b']),
     capture=dict(shots=(1, 30, 60, 100, 200, 400), sequences=()))
 
@@ -984,6 +996,7 @@ def hat(damage, mend=0):
 add('hat_damage', 'headwear', '头饰破了，安心时自己长好', '头饰破了，安心时自己长好',
     '四只灵梦：完好／轻损（毛边小缺口）／撕裂（缺一大块）／撕裂但一直不安。安心时头饰一级级自己长好，每升一级开心说台词；不安的那只不自愈',
     '轻损→完好、撕裂→轻损各约 2.5 分钟（可倍速）', [
+        box(-11, 0, -5, 11, 0, 5, 'minecraft:oak_fence'), box(-10, 0, -4, 10, 0, 4, 'minecraft:air'),
         yk('reimu', -5, 0, 'ok', yaw=180, lead=True, label='完好', **pair_ready()),
         yk('reimu', -2, 0, 'frayed', yaw=180, label='轻损', extra=hat(1), **pair_ready()),
         yk('reimu', 1, 0, 'torn', yaw=180, label='撕裂', extra=hat(2, 6000), **pair_ready()),
@@ -999,9 +1012,9 @@ add('hat_shatter', 'headwear', '头饰碎成几块，自己舔回拼好', '头�
         yk('reimu', 0, 0, 'owner', yaw=180, lead=True, **pair_ready())],
     env=DAY, late=[set_status('owner', 'accessory.state', 'shatter')], note=NEW, vantage=(0, 8),
     reads=[('读头饰', f'yukkuri status {sel("owner")} raw')],
-    # The owner gathers the shards naturally (started, then each piece licked up); only the 10-minute natural knit is accelerated at the
-    # grief's peak, so the loss's course can end with the loss and the relief begin at once instead of the owner crying on for a hat it wears again.
-    smoke=dict(ticks=1300, commands=[(900, set_status('owner', 'accessory.state', 'knit'))],
+    # The owner gathers the shards naturally (started, then each piece licked up); only the 10-minute natural knit is accelerated during the
+    # grief's peak (shortened to ~700t by wp-fright-1226 / PERFORMANCE_RULES T7), so the loss's course can end with the loss and relief begin at once.
+    smoke=dict(ticks=1300, commands=[(450, set_status('owner', 'accessory.state', 'knit'))],
                expect=[r'\[headwear\][^\n]* shard gathering started ',
                        r'\[headwear\][^\n]* piece gathered held=0 -> 1 total=[23]\b[\s\S]*\[headwear\][^\n]* piece gathered held=1 -> 2 total=[23]\b',
                        r'\[emotion\][^\n]* course begun kind=grief [^\n]*about=null',

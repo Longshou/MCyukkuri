@@ -300,9 +300,11 @@ public final class RoamingGoal extends Goal {
         var p = animal.life().personality();
         if (animal.family().partner() != null && animal.level() instanceof ServerLevel level
                 && level.getEntity(animal.family().partner()) instanceof YukkuriEntity mate && mate.isAlive()
+                && !mate.isInWaterOrBubble() && !mate.isPassenger()
                 && Senses.sees(animal, mate) && animal.life().canRecognize(mate) && animal.distanceToSqr(mate) <= 576) return mate.blockPosition();
         return animal.level().getEntitiesOfClass(YukkuriEntity.class, animal.getBoundingBox().inflate(16), peer -> peer != animal
-                && peer.isAlive() && Senses.sees(animal, peer) && animal.life().canRecognize(peer)
+                && peer.isAlive() && !peer.isInWaterOrBubble() && !peer.isPassenger()
+                && Senses.sees(animal, peer) && animal.life().canRecognize(peer)
                 && p.trust(peer.getUUID()) > 0).stream()
                 .max(Comparator.comparing((YukkuriEntity peer) -> peer.life().faltering())
                         .thenComparingInt(peer -> p.trust(peer.getUUID())))

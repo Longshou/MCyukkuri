@@ -2025,8 +2025,10 @@ public final class YukkuriLife {
         var begged = eligibleForFoodBeg() ? findBegPlayer() : null;
         if (begged != null) want(out, Want.BEG, "beg", band(nutrition), begged.getUUID());
         if (!penned && !entity.isPassenger() && !entity.settlement().underway() && !hasUrgentNeed() && !entity.social().canContinue()
-                && !comfortDue() && home.mayLookForBed())
-            want(out, Want.BED_CLAIM, "bed", band(energy), restTime(), comfortDue(), home.nextBedSearch());
+                && !comfortDue() && home.mayLookForBed()) {
+            var bed = home.claimableBed(wantsOrdinarySleep() || restTime() || rainOutside() && !covered(entity.blockPosition()));
+            if (bed != null) want(out, Want.BED_CLAIM, "bed", bed, band(energy), restTime(), comfortDue());
+        }
         // Asleep it says nothing: a line that waits for its turn is said before it settles down, as before a stroll.
         if (entity.hasDelayedLine()) return;
         if (!entity.isPassenger() && homeProvider().ordinaryRestAllowed(this) && mayLieDown() && entity.outing().restsHere()) want(out, Want.OUTING_REST, "outing", band(energy), level().isRainingAt(entity.blockPosition()), dryStand(entity.blockPosition()), SurfaceApproach.supportedGround(entity, entity.position()));
@@ -2286,7 +2288,7 @@ public final class YukkuriLife {
     /** A nap is the body's own choice at the end of its tether, not a reflex: the collapse at energy 0 stays the fatigue goal's. */
     private boolean canNap() {
         boolean encountering = entity.getNavigation() instanceof YukkuriGroundNavigation g && g.encountering();
-        return !isSleeping() && mayLieDown() && !entity.family().stemFoodUrgent() && !temperature.active()
+        return !isSleeping() && restWait == 0 && mayLieDown() && !entity.family().stemFoodUrgent() && !temperature.active()
                 && napReady && energy > 0 && energy <= 25 && nutrition >= 30 && !encountering && canFatigueRest(false);
     }
 
@@ -3597,7 +3599,7 @@ public final class YukkuriLife {
             }
             if (foodRoute == null) entity.getLookControl().setLookAt(targetFood, 20, 20);
             else if (!braidAtFood(groundFoodContact(targetFood))) return;
-            var way = foodRoute != null ? IntentRunner.Result.DONE : itemStand.come("life_walk", entity, targetFood, foodPace(), walk);
+            var way = foodRoute != null || meal.inspecting(targetFood) ? IntentRunner.Result.DONE : itemStand.come("life_walk", entity, targetFood, foodPace(), walk);
             if (way == IntentRunner.Result.DONE) {
                 if (meal.inspectsStrangeFood(targetFood)) return;
                 var rivals = level().getEntitiesOfClass(YukkuriEntity.class, targetFood.getBoundingBox().inflate(1.5), other ->

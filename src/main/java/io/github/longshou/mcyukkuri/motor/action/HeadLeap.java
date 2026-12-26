@@ -80,6 +80,7 @@ public final class HeadLeap implements Action {
 
     @Override public boolean airborne() { return launched && !landed; }
     @Override public boolean interruptible() { return !launched; }
+    @Override public boolean brief() { return true; }
 
     @Override public Progress tick(YukkuriEntity body) {
         if (landed) {

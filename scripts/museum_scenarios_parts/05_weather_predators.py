@@ -356,8 +356,13 @@ def _verify_nutrition_age(window, trace):
         return f'The exhausted body hopped: {hops[0]}'
     if not any(row[2] == 'joy_jump' for row in control):
         return 'The healthy control never hopped for joy'
-    if not re.search(rf'\[body\][^\n]* uuid={_uuid_text("nutrition_age", "tired")} [^\n]*frail body withholds hop beat=frail_clip clip=joy_jump [^\n]*face=\S+ line=\S*food_delight\b', window):
+    tired_id = _uuid_text('nutrition_age', 'tired')
+    if not re.search(rf'\[body\][^\n]* uuid={tired_id} [^\n]*frail body withholds hop beat=frail_clip clip=joy_jump behavior=swallow [^\n]*face=\S+ line=', window):
         return 'The exhausted body\'s joy hop was not withheld in the log'
+    # Under the one-line speech queue (wp-one-line-queue-1224), food_delight may wait behind the control's line and speak after frail_clip.
+    if not (re.search(rf'\[body\][^\n]* uuid={tired_id} [^\n]*frail body withholds hop beat=frail_clip clip=joy_jump [^\n]*line=\S*food_delight\b', window)
+            or re.search(rf'\[speech\][^\n]* uuid={tired_id} [^\n]*line event=food_delight\b', window)):
+        return 'The exhausted body never said food_delight for its withheld joy hop'
 
 
 next(s for s in S if s.id == 'nutrition_age').smoke = dict(

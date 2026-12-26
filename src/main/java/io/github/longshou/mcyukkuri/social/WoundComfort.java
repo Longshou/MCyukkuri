@@ -180,6 +180,8 @@ public final class WoundComfort implements CareGoal.Work {
      */
     private String interruption;
     private long hurtAt = -1;
+    /** Tracks the hurt body's fright state so nearby kin notice as soon as it calms down. */
+    private boolean wasFrightened;
     /** The young this kin itself saw hurt (a parent that begged for it in a person's hand), and when: its own witness, not the young's record. */
     private UUID sawHurt;
     private long sawHurtAt;
@@ -314,6 +316,16 @@ public final class WoundComfort implements CareGoal.Work {
         scan.tick();
         // The moment of a hit (or the comforting that follows it) is what a kin that saw it comes for.
         if (entity.hurtTime > 0 || receiving() && hurtAt >= 0) hurtAt = entity.level().getGameTime();
+        boolean nowFrightened = frightened(entity);
+        if (wasFrightened && !nowFrightened && (entity.body().condition().hasSkinOrBurnDamage()
+                || entity.body().dying() || entity.body().mold() > 0
+                || hurtAt >= 0 && entity.level().getGameTime() - hurtAt <= WITNESS_WINDOW)) {
+            for (var other : level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(NOTICE_RANGE),
+                    o -> o != entity && o.isAlive() && Bonds.comfortFamily(o, entity) && Senses.sees(o, entity))) {
+                other.woundComfort().noticeNow();
+            }
+        }
+        wasFrightened = nowFrightened;
         if (licking() && session.victim.getUUID().equals(sawHurt)) sawHurtAt = entity.level().getGameTime();
         // Riding the cowed parent is never losing sight of her: keep the hesitation clock alive while carried.
         if (kinSeen != null && entity.getVehicle() != null && entity.getVehicle().getUUID().equals(kinSeen))

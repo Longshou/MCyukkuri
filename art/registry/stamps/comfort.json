@@ -28,7 +28,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/body/WoundShape.java": "863ff83b4fbe0333f9b7fbfa027a0ca40f164150",
     "src/main/java/io/github/longshou/mcyukkuri/body/WoundSurface.java": "099b6d343ae62b0d9562e9af8c66eeaf127be499",
     "src/main/java/io/github/longshou/mcyukkuri/dialogue/VoicePitch.java": "2492caf8d3922a60945fb3fe8cc27b1315928e7f",
-    "src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriVariant.java": "70e5aa7f1ae5a2c6abd8d9ba824cdb5bd6a95701",
+    "src/main/java/io/github/longshou/mcyukkuri/entity/YukkuriVariant.java": "9df22054fffb11f29a02e3f651470be5a3f2b43c",
     "src/main/java/io/github/longshou/mcyukkuri/family/PregnancyAttachments.java": "dbe7349da2f5312393e76251b1270c5f7a68bb6e",
     "src/main/java/io/github/longshou/mcyukkuri/headwear/HatDamageGeometry.java": "f981c899327fed75c5a5db82ec366c18d8469012",
     "src/main/java/io/github/longshou/mcyukkuri/headwear/WornHatGeometry.java": "2dffd6ca37504c6565efbf8fe92a4e51344172cf",
@@ -145,6 +145,7 @@
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json",
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json",
     "src/main/resources/assets/mcyukkuri/yukkuri_props/aquatic_basin_hat.json",
+    "standards/yukkuri-library/expressions/registry.json",
     "standards/yukkuri-library/interactions/braid-water-rescue/recipe.json",
     "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json",
     "standards/yukkuri-library/motion_library.py",
@@ -205,6 +206,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json": "a580996b51583ec61270f271115d665f95990866",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/aquatic_basin_hat.json": "865589648913dfa4e13ec421ab0028074fa2b78e",
+      "standards/yukkuri-library/expressions/registry.json": "ad5bd569099ce96ccba6b10929ebfc1b79fd24fb",
       "standards/yukkuri-library/interactions/braid-water-rescue/recipe.json": "2fa9118e2b0dc29029b972e4abecc53d215c9420",
       "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json": "a5b621db247a74492c3cc0e62dc0215fa4b3bdf9",
       "standards/yukkuri-library/motion_library.py": "60f799ab41b1774cee19214b17e5ec09d9dc51bf",
@@ -243,6 +245,9 @@
   "producers": {
     "placement-fit": "fe2f49c6f76b13ae"
   },
+  "untraced": [
+    "java"
+  ],
   "input_slices": {
     "lore_recipe_slice": "817889a52660542216f5df59f7dfe722fb0cec1e84c4c2300512a16bbd043a7c",
     "texture_names": "cefb8f06953d6daca784de9214a7d2725c93c5117f7485dfa25bcd5ba99f1a68"

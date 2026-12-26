@@ -32,7 +32,7 @@
    - 日文台词优先使用平假名与空格断句；若含新汉字，先确认 `scripts/aquestalk_prosody.py` 的 `KANJI_READINGS` 已收录读音（否则补录），并在 `classify_emotion` 核对情绪归类。
    - 将本次新增或改动句子的 ID 列表写入临时文件 `.local/tmp/ids.json`（JSON 字符串数组；若为 `shared_runtime` 行，ID 须展开为 `<line_id>.<species>.<age>`），从工作树根目录带音频依赖路径运行：
      `PYTHONUTF8=1 PYTHONPATH=F:/yukkuri/.local/python-audio <py> scripts/build_aquestalk_dialogue.py --player F:/yukkuri/.local/tools/aquestalk/aquestalkplayer_20250606/aquestalkplayer/AquesTalkPlayer.exe --ids-json .local/tmp/ids.json`
-   - 只提交生成的 OGG（`src/main/resources/assets/mcyukkuri/sounds/voice/original/`）与 `art/audio/aquestalk/manifest.json`；WAV 母带留在 `.local/aquestalk-masters/`，不提交。
+   - 只提交生成的 OGG（`src/main/resources/assets/mcyukkuri/sounds/voice/original/`）、`art/audio/aquestalk/manifest.json` 与 `art/audio/aquestalk/clips/`；WAV 母带留在 `.local/aquestalk-masters/`，不提交。
 5. **导出运行资源**：运行 `PYTHONUTF8=1 <py> scripts/export_dialogue.py`，更新 `catalog.json`、`lang/{zh_cn,ja_jp,en_us}.json` 与 `sounds.json`。
 6. **只读检查**：
    - `PYTHONUTF8=1 <py> scripts/export_dialogue.py --check`

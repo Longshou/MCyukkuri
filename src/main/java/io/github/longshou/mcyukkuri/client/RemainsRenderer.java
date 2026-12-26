@@ -8,6 +8,7 @@ import io.github.longshou.mcyukkuri.body.HalfFood;
 import io.github.longshou.mcyukkuri.entity.RemainsEntity;
 import io.github.longshou.mcyukkuri.family.FamilyGeometry;
 import io.github.longshou.mcyukkuri.family.RemainsStem;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.*;
 import net.minecraft.client.renderer.entity.*;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -24,6 +25,10 @@ public final class RemainsRenderer extends EntityRenderer<RemainsEntity>{
     private record Cached(ItemStack source,CompoundTag data,RemainsAssets.Look look,YukkuriModel.RemainsInputs inputs,RemainsStem stem){}
     private static final Map<RemainsEntity,Cached> CACHE=new WeakHashMap<>();
     static void reload(){CACHE.clear();RemainsBake.reload();SplitHalfMesh.reload();}
+    static void dissolve(RemainsEntity entity){
+        if(entity.level() instanceof ClientLevel level)
+            BodyEffectsRenderer.queueDissolve(level,entity.position(),entity.getBbWidth(),entity.getBbHeight(),asset(entity.data()),entity.isInWater());
+    }
     private static Cached cached(RemainsEntity entity){
         var source=entity.syncedRemains();var hit=CACHE.get(entity);
         if(hit!=null&&hit.source()==source)return hit;

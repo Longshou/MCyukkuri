@@ -1,6 +1,6 @@
 # 油库里对白的 AquesTalk1 配音
 
-台词来源见[对白说明](../../dialogue/README.md)，发声路线与《油库里日记》素材边界见[原声研究](../DIARY_AUDIO_RESEARCH.md)。制作参数保存在 [recipe.json](recipe.json)；[manifest.json](manifest.json) 按条记录台词来源、实际送进合成器的文本、音标参考、时长、音频与工具指纹。
+台词来源见[对白说明](../../dialogue/README.md)，发声路线与《油库里日记》素材边界见[原声研究](../DIARY_AUDIO_RESEARCH.md)。制作参数保存在 [recipe.json](recipe.json)；[manifest.json](manifest.json) 保存共享顶层元数据与 `clips_dir`／`species` 索引，逐条记录按种族拆分到 `clips/<species>.json`（每行一条、紧凑分隔符、按键排序），经 `scripts/aquestalk_manifest.py` 统一读写。
 
 ## 覆盖与声线
 
@@ -21,9 +21,9 @@
 
 ## 文件与母带
 
-语音 OGG 直接单一源保存在 `src/main/resources/assets/mcyukkuri/sounds/voice/{native,native112,original}/`，不再在 `art/audio/aquestalk/ogg/` 保存重复副本，格式为 32 kHz 单声道 Vorbis。[manifest.json](manifest.json) 的 `ogg` 字段直接指向运行态路径，导出器 `scripts/export_dialogue.py` 原地校验哈希并生成 `catalog.json`、`sounds.json` 与多语言条目。
+语音 OGG 直接单一源保存在 `src/main/resources/assets/mcyukkuri/sounds/voice/{native,native112,original}/`，不再在 `art/audio/aquestalk/ogg/` 保存重复副本，格式为 32 kHz 单声道 Vorbis。`clips/<species>.json` 省略与 [manifest.json](manifest.json) 顶层值相同的字段（`engine`、`prosody_version`、`player_sha256`、`preset_sha256`、`recipe_sha256`、`engine_sha256`）以及可由条目 ID 与 `origin` 推导的 `ogg`／`master`；`scripts/aquestalk_manifest.py` 加载时自动补回全部字段，导出器 `scripts/export_dialogue.py` 原地校验哈希并生成 `catalog.json`、`sounds.json` 与多语言条目。
 
-录音只提交 OGG，WAV 母带保存在本机 `--masters-directory`（默认 `.local/aquestalk-masters/`，不入库），manifest 用 `master`／`master_sha256` 记录本机路径与指纹。早期旧条目的 `wav`／`wav_sha256` 仅保留历史制作指纹，历史 `masters/` 目录已移出仓库，缓存检查只读取对应的 OGG。
+录音只提交 OGG，WAV 母带保存在本机 `--masters-directory`（默认 `.local/aquestalk-masters/`，不入库），加载后的记录用 `master`／`master_sha256` 表示本机路径与指纹（分片中仅保留 `master_sha256` 与偏离默认规则的 `master`）。早期旧条目的 `wav`／`wav_sha256` 仅保留历史制作指纹，历史 `masters/` 目录已移出仓库，缓存检查只读取对应的 OGG。
 
 ## 制作
 
@@ -33,14 +33,14 @@
 - `--player`、`--work-directory`：本机播放器与临时目录。
 - `--masters-directory`：本机 WAV 母带目录，默认 `.local/aquestalk-masters/`。
 - `--keep-going`：单条失败记入 `--failures-json`（默认 `.local/aquestalk-failures.json`）后继续；全部完成后若仍有失败，进程以非零退出。
-- `--checkpoint-every`：每 N 条写一次 manifest，默认 100；中断后可复用已完成录音继续。
-- `--manifest`：读写指定的 manifest；并行分片时每个进程用一份私有的基础副本，完成后合并。
+- `--checkpoint-every`：每 N 条写一次 manifest 与有变动的种族分片，默认 200；中断后可复用已完成录音继续。
+- `--manifest`：读写指定的 manifest 顶层文件（同级 `clips/` 存放种族分片）；并行分片时每个进程用一份私有的基础目录副本，完成后合并。
 - `--no-index`：跳过试听页生成，供并行分片使用。
 
 缓存复用比较台词、实际合成输入、声线参数、来源哈希、工具／引擎指纹与 OGG 哈希。带 `wav` 的旧录音视为已审定的历史成品，不因音标写法差异重新录制；新录音按 `input_mode` 比较实际输入。
 
 ## 合成输入
 
-全部配音经 `scripts/aquestalk_prosody.py` 按情绪（平静、开心、得意、疑问、生气、委屈、困倦、受惊）拆句并编排 AquesTalk1 原生 `#>` 重音、停顿气口、语速与强弱音量后，直接调用本机 AquesTalk1 引擎合成再重采样为 32 kHz 单声道 Vorbis（保持同一角色锁死音色与零底噪）。显示用日文原文不变，[manifest.json](manifest.json) 记录实际输入与情绪标签。
+全部配音经 `scripts/aquestalk_prosody.py` 按情绪（平静、开心、得意、疑问、生气、委屈、困倦、受惊）拆句并编排 AquesTalk1 原生 `#>` 重音、停顿气口、语速与强弱音量后，直接调用本机 AquesTalk1 引擎合成再重采样为 32 kHz 单声道 Vorbis（保持同一角色锁死音色与零底噪）。显示用日文原文不变，`clips/<species>.json` 记录实际输入与情绪标签。
 
 声音文件、AquesTalkPlayer 与字典不进入模组资源。使用条件以[官方下载与许可说明](https://www.a-quest.com/products/aquestalkplayer.html)为准。

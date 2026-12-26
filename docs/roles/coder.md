@@ -13,11 +13,12 @@
 ## 2. 演出与试玩场景
 
 - 玩家看得见的瑕疵必须杜绝（穿模、凭空生灭、瞬移、溺水、卡住）；表情与演出遵循[演出准则](../PERFORMANCE_RULES.md)，尽量组装“基本动作＋表情库”；库里不满足这段演出时不硬凑，按[美术需求](art.md)在报告里申报新美术。
-- 试玩场景源在 `scripts/museum_*.py`：
+- 试玩场景源在 `scripts/museum_*.py`（四个无脚本生活区在 `scripts/museum_scenarios_parts/15_life_areas.py`）：
+  - **生活区与菜单**：试玩场大厅木牌与 `M` 菜单（`playtest_list.py` 生成的 `playtest.json`／`scenes.json` 与 `ViewerScreen`）只列出「生活区」和「今天要看的」（待看页里尚未通过的试玩卡）。其余场景仍构建在世界里供卡片、`/yukkuri go <编号>` 与脚本（含 `night_watch.py`）使用；审阅页 `/playtest` 照旧。
   - **一场一出戏**：单场景只演一件事，名称即玩家所见；在真实对应场地布景并给清晰观察点，不重叠穿模。
-  - **真实起点**：只设初态数值与环境，不用 `NoAI`、不指定 Goal、不写死成功结果；落地后命令在召唤 2 秒后执行；看点只写代码真实行为。
+  - **真实起点**：只设初态数值与环境，不用 `NoAI`、不指定 Goal、不写死成功结果；普通场景落地后命令在召唤 2 秒后执行，生活区进场即开演且不冻结时间天气；看点只写代码真实行为。
   - **要玩家动手的场景**：在 `scripts/museum_steps.json` 按顺序写步骤，每步一条「动作 → 会看到什么」；进场时只说步骤，看点不再显示；多于五步自动分段。
-  - 改动 `scripts/museum_*.py` 后跑 `<py> scripts/check_museum_pack.py` 与 `<py> scripts/smoke_museum.py --layout <场景>`。
+  - 改动 `scripts/museum_*.py` 后跑 `<py> scripts/check_museum_pack.py` 与 `<py> scripts/smoke_museum.py --layout <场景>`（本机繁忙时改走 `colab_smoke.py --layout`）。
 
 ## 3. 日志留痕
 

@@ -85,6 +85,7 @@ import java.util.LinkedHashMap;
 import java.util.Locale;
 import net.minecraft.nbt.Tag;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 
 /** One real hat (her own hat turned upside down, its soft crown pressed down: HatGeometry) set down by its Marisa owner: on
  *  the ground to catch her young, or on water where it floats ({@link PlacedHatBehavior}). Every body aboard keeps its own
@@ -951,17 +952,26 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
      * back or an owner recognising it ({@link #recognisedBy}) loses nothing. Null with {@link #lastRefusal} when the water does not fit.
      */
     public static PlacedHatEntity setDownFromItem(ServerLevel level, ItemStack item, Player by, Vec3 at, float yaw) {
+        return placeFromItem(level, item, at, yaw, by.getRandom(), by.getUUID(), null);
+    }
+    /** Place an aquatic hat item without a player (e.g. left floating where its wearer's remains dissolved in water). */
+    public static PlacedHatEntity setDownFromItem(ServerLevel level, ItemStack item, Vec3 at, float yaw, RandomSource random, String placer) {
+        return placeFromItem(level, item, at, yaw, random, null, placer);
+    }
+    private static PlacedHatEntity placeFromItem(ServerLevel level, ItemStack item, Vec3 at, float yaw,
+                                                 RandomSource random, UUID playerId, String placer) {
         var kind = ModItems.aquaticHatKind(item);
         var form = HullProfile.of(kind.hullForm());
         float scale = AccessoryItem.scaleOf(item);
         var spot = BlockPos.containing(at);
         if (!PlacedHatBehavior.waterFits(level, at, form, scale)) {
             lastRefusal = "not_carried_water " + spot.toShortString();
-            GameplayLog.world(level, "hat", "hat refused reason=not_carried_water player={} at={} item={}", by.getUUID(), GameplayLog.at(at), item.getItem());
+            GameplayLog.world(level, "hat", "hat refused reason=not_carried_water by={} at={} item={}",
+                    playerId != null ? playerId : placer, GameplayLog.at(at), item.getItem());
             return null;
         }
         var hat = ModEntities.PLACED_HAT.get().create(level);
-        hat.setUUID(ModRandom.identity(by.getRandom()));
+        hat.setUUID(ModRandom.identity(random));
         ModRandom.seedEntity(hat);
         hat.formId(form.id());
         hat.syncHullScale(scale);
@@ -975,7 +985,9 @@ public final class PlacedHatEntity extends Entity implements PlacedHatView, Surf
             lastRefusal = "entity_add_failed";
             return null;
         }
-        GameplayLog.event(hat, "hat", "placed by_player={} hat={} at={} scale={} form={} item_owner={}", by.getUUID(), hat.getUUID(),
+        if (playerId != null) GameplayLog.event(hat, "hat", "placed by_player={} hat={} at={} scale={} form={} item_owner={}", playerId, hat.getUUID(),
+                GameplayLog.at(hat.position()), hat.hullScale(), hat.formId(), AccessoryItem.ownerOf(hat.accessory));
+        else GameplayLog.event(hat, "hat", "placed by={} hat={} at={} scale={} form={} item_owner={}", placer, hat.getUUID(),
                 GameplayLog.at(hat.position()), hat.hullScale(), hat.formId(), AccessoryItem.ownerOf(hat.accessory));
         return hat;
     }

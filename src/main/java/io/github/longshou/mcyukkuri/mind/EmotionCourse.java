@@ -168,12 +168,34 @@ public final class EmotionCourse {
         boolean blocksPetAftermath(Kind kind, boolean disciplined, int beat) {
             return kind != null && this != FADING && (!disciplined || beat > 0 || kind == Kind.TERROR);
         }
+
+        /** Pure course length math (ticks), kept on Stage so pure-Java tests never load EmotionCourse's entity imports. */
+        static float length(Kind kind, float strength, boolean shallow, int attachmentPct, int selfControlPct,
+                            int boldnessPct, int friendlinessPct, float unease, boolean dependants) {
+            float attachment = attachmentPct / 100f, self = selfControlPct / 100f, bold = boldnessPct / 100f, friendly = friendlinessPct / 100f;
+            float worry = Math.clamp((unease - 35f) / (80f - 35f), 0f, 1f);
+            return switch (kind) {
+                case GRIEF -> (shallow ? GriefBand.briefLength(strength) : 1200f + (4400f - 1200f) * strength)
+                        * FaceRules.recovery(attachmentPct, selfControlPct, unease) * (dependants ? .7f : 1);
+                case TERROR -> (400f + (1800f - 400f) * strength) * (1.35f - .7f * bold) * (1.2f - .4f * self) * (1 + .4f * worry);
+                case RAGE -> (400f + (1400f - 400f) * strength) * (1.4f - .8f * self) * (1.2f - .4f * friendly);
+                case JOY -> (400f + (2400f - 400f) * strength) * (.7f + .6f * friendly) * (1 - .4f * worry);
+                case PARTING -> (600f + (2400f - 600f) * strength) * (.7f + .6f * attachment);
+            };
+        }
+
+        static double easingWant(float courseStrength, double timid, boolean rage) {
+            double lean = rage ? 1 - Math.clamp(timid, 0, 1) : Math.clamp(timid, 0, 1);
+            return rage ? 16 + 12 * Math.clamp(courseStrength, 0f, 1f) + 6 * lean
+                    : 6 + 6 * Math.clamp(courseStrength, 0f, 1f) + 4 * lean;
+        }
     }
     /** The opening beat of the clock. The peak look can show as soon as the trigger reaction ends. */
     static final int ONSET_TICKS = 100;
     /** The fright any threat that is not a predator starts or a flight from it gives: firm, short of the full one (1) of a predator. */
     public static final float FIRM_FRIGHT = .6f;
-    private static final float PEAK_END = .25f, EASING_END = .65f;
+    static final float PEAK_END = .25f;
+    private static final float EASING_END = .65f;
     /** One easing-joy dance reaction: two 2.4 s loops of the dance (inside the medium face hold); the line comes round again for the next. */
     private static final int DANCE_REACTION_TICKS = 96;
 
@@ -659,15 +681,22 @@ public final class EmotionCourse {
         return kind == Kind.TERROR && strength > FIRM_FRIGHT && (s == Stage.ONSET || s == Stage.PEAK);
     }
 
+    /** Whether a pet aftermath withdrawal still holds the body (only through onset and peak; easing lives on with its face). */
+    private boolean holdsAftermath() {
+        return aftermathWithdrawn && kind != null && (stage() == Stage.ONSET || stage() == Stage.PEAK);
+    }
+
     /** The stage whose body behaviour this course wants to execute now, or null when it owns no goal. */
     Stage goalStage() {
-        // Pet aftermath withdrawal and post-relief leg-hug share the easing stage (yields to meals, commands and urgent needs).
-        if (legHugTicks > 0 || aftermathWithdrawn && kind != null && stage() != Stage.FADING) return Stage.EASING;
+        // Pet aftermath withdrawal (peak only) and post-relief leg-hug share the easing stage (yields to meals, commands and urgent needs).
+        if (legHugTicks > 0 || holdsAftermath()) return Stage.EASING;
         // A scolded pet keeps going about its living (its owner's commands included): the aftermath owns no goal, only face, pace and spirits.
         if (kind == null || carried() || dying() || hurt() || disciplined()) return null;
         Stage s = stage().presentation();
         return switch (kind) {
-            case GRIEF, TERROR -> s == Stage.PEAK || s == Stage.EASING ? s : null;
+            case GRIEF -> s == Stage.PEAK || s == Stage.EASING ? s : null;
+            // After the trembling peak a frightened body lives on normally: only its easing face, look-around idle, subdued play and person keeping-off stay.
+            case TERROR -> s == Stage.PEAK ? s : null;
             case RAGE -> s == Stage.PEAK ? Stage.EASING : null;
             case PARTING -> s == Stage.PEAK ? Stage.PEAK : null;
             case JOY -> null;
@@ -753,12 +782,24 @@ public final class EmotionCourse {
     /** Angry with exactly this one: its anger covers what it fears of them. */
     public boolean ragesAt(UUID other) { return kind == Kind.RAGE && stage() != Stage.FADING && other.equals(about); }
 
-    /** It has made sure that the one it was frightened of is gone: the fright goes over into its tail. */
-    public void outlived(UUID danger) {
-        if (kind != Kind.TERROR || !danger.equals(about) || disciplined() || stage() == Stage.FADING) return;
-        GameplayLog.event(entity, "emotion", "course outlived kind=terror about={} elapsed={}->{}/{}", danger, elapsed, fadingStart(), length);
-        elapsed = fadingStart();
+    /**
+     * It has made sure that the one it was frightened of is gone: a peak fright eases (never skipping straight to fading relief),
+     * and an easing fright goes over into its tail. Returns true only when it reached fading.
+     */
+    public boolean outlived(UUID danger) {
+        if (kind != Kind.TERROR || !danger.equals(about) || disciplined() || stage() == Stage.FADING) return false;
+        if (stage() == Stage.EASING) {
+            GameplayLog.event(entity, "emotion", "course outlived kind=terror about={} elapsed={}->{}/{}", danger, elapsed, fadingStart(), length);
+            elapsed = fadingStart();
+            lineClock.stageChanged();
+            return true;
+        }
+        int to = easingStart();
+        GameplayLog.event(entity, "emotion", "course outlived kind=terror about={} stage={} elapsed={}->{}/{}",
+                danger, stage().name().toLowerCase(Locale.ROOT), elapsed, to, length);
+        elapsed = to;
         lineClock.stageChanged();
+        return false;
     }
 
     /** Being thrown starts the fright before impact. Its cause stays with the course through recovery and reload. */
@@ -1289,6 +1330,10 @@ public final class EmotionCourse {
         if (renewal) { power = Math.max(strength, power); duration = Math.max(duration, length - elapsed); }
         else if (displaced[next.ordinal()] != null) displaced[next.ordinal()] = null;
         kind = next; strength = power; length = duration; elapsed = 0; origin = source;
+        if (next == Kind.TERROR) {
+            entity.dailyLife().stop();
+            entity.drive().urgent();
+        }
         if (source != EmotionEvent.DISCIPLINED) { beat = rung = 0; rungSince = 0; aftermathKind = null; aftermathWithdrawn = false; aftermathSulk = false; }
         // A renewal that brings no target of its own (a social hurt, kin still dying, a fright with no source) keeps what the course mourns.
         if (cause != null || about == null) { about = cause; where = at; }
@@ -1309,21 +1354,13 @@ public final class EmotionCourse {
     }
 
     /**
-     * Ticks of a whole course. Grief: 2-10 minutes by closeness, longer for the attached and the uneasy, shorter for the
-     * self-controlled and for a parent with young to feed. Fright: 30 s-3 min, longer for the timid. Anger: 20 s-2 min, longer for
-     * the quick-tempered. Joy: 20 s-2 min, longer for the friendly.
+     * Ticks of a whole course (user 12-26: visible held reactions match player patience; slow life stays unshortened).
+     * Grief: 1-3.7 min by closeness (deep mate/child peak ~40-60 s of stillness), longer for the attached and uneasy, shorter for
+     * the self-controlled and a parent with young. Fright: 20 s-1.5 min (~1 min total and ~15 s peak trembling for an ordinary blow),
+     * longer for the timid. Anger: 20-70 s (~11-16 s peak sulk), longer for the quick-tempered. Joy: 20 s-2 min. Parting: 30 s-2 min.
      */
     private static float length(Kind kind, float strength, boolean shallow, YukkuriPersonality p, float unease, boolean dependants) {
-        float attachment = p.attachment() / 100f, self = p.selfControl() / 100f, bold = p.boldness() / 100f, friendly = p.friendliness() / 100f;
-        float worry = ramp(unease, 35, 80);
-        return switch (kind) {
-            case GRIEF -> (shallow ? GriefBand.briefLength(strength) : lerp(2400, 12000, strength))
-                    * FaceRules.recovery(p.attachment(), p.selfControl(), unease) * (dependants ? .7f : 1);
-            case TERROR -> lerp(600, 3600, strength) * (1.35f - .7f * bold) * (1.2f - .4f * self) * (1 + .4f * worry);
-            case RAGE -> lerp(400, 2400, strength) * (1.4f - .8f * self) * (1.2f - .4f * friendly);
-            case JOY -> lerp(400, 2400, strength) * (.7f + .6f * friendly) * (1 - .4f * worry);
-            case PARTING -> lerp(600, 2400, strength) * (.7f + .6f * attachment);
-        };
+        return Stage.length(kind, strength, shallow, p.attachment(), p.selfControl(), p.boldness(), p.friendliness(), unease, dependants);
     }
 
     /** Closeness to the lost one (0-1), resolving its recorded partner copy when present (the one rule is {@link Bonds#closeness}). */
@@ -1907,8 +1944,7 @@ public final class EmotionCourse {
             return 44 + 18 * Math.clamp(attached, 0, 1) + 10 * Math.clamp(courseStrength, 0f, 1f);
         }
         static double easingWant(float courseStrength, double timid, boolean rage) {
-            double lean = rage ? 1 - Math.clamp(timid, 0, 1) : Math.clamp(timid, 0, 1);
-            return (rage ? 16 : 14) + 12 * Math.clamp(courseStrength, 0f, 1f) + 6 * lean;
+            return Stage.easingWant(courseStrength, timid, rage);
         }
 
         private final YukkuriEntity y;
@@ -1961,7 +1997,7 @@ public final class EmotionCourse {
                         io.github.longshou.mcyukkuri.intent.Tier.ORDINARY,
                         () -> List.of(y.blockPosition(), owner == null ? "" : owner), () -> "leg_hug"));
             }
-            if (f.aftermathWithdrawn && f.stage() != Stage.FADING) {
+            if (f.holdsAftermath()) {
                 var aftermath = f.aftermathKind;
                 return List.of(Desire.offer(DOMAIN, "aftermath", aftermath, aftermathWithdrawWant(t.timid(), f.strength), 0,
                         io.github.longshou.mcyukkuri.intent.Tier.ORDINARY,
@@ -1999,7 +2035,7 @@ public final class EmotionCourse {
             var f = f();
             var stage = f.goalStage();
             return stage != null && stage == committedStage && (f.legHugTicks > 0) == committedLegHug
-                    && (f.legHugTicks <= 0 && f.aftermathWithdrawn && f.stage() != Stage.FADING) == committedAftermath
+                    && (f.legHugTicks <= 0 && f.holdsAftermath()) == committedAftermath
                     && baseEligible(f, stage);
         }
 
@@ -2014,7 +2050,7 @@ public final class EmotionCourse {
             if (stage == null || !baseEligible(f, stage)) return false;
             committedStage = stage;
             committedLegHug = f.legHugTicks > 0;
-            committedAftermath = !committedLegHug && f.aftermathWithdrawn && f.stage() != Stage.FADING;
+            committedAftermath = !committedLegHug && f.holdsAftermath();
             f.running = true;
             f.runningStage = stage;
             ticks = 0;

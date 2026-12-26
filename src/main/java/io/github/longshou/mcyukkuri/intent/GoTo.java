@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.intent;
 
 import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.Action;
 import io.github.longshou.mcyukkuri.motor.Feasibility;
@@ -145,6 +146,7 @@ public final class GoTo implements Intent {
          * how to get past it and when to give up.
          */
         public boolean admits(YukkuriEntity body, Vec3 stand) {
+            if (body.getNavigation() instanceof YukkuriGroundNavigation ground && ground.refuses(stand)) return false;
             if (active() && ((GoTo) runner.intent()).target.distanceTo(stand) < TravelRetry.ELSEWHERE) return true;
             var world = worldAt(body, stand);
             long now = body.level().getGameTime();

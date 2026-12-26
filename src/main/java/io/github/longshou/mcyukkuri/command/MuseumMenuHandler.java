@@ -5,6 +5,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import io.github.longshou.mcyukkuri.network.MuseumMenuPayload;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.TraceRecorder;
+import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Pattern;
 import net.minecraft.commands.CommandSourceStack;
@@ -80,6 +81,28 @@ public final class MuseumMenuHandler {
                             data.putString(FIELD, StringArgumentType.getString(context, "field"));
                             return 1;
                         }))));
+    }
+
+    static LiteralArgumentBuilder<CommandSourceStack> goCommand() {
+        return Commands.literal("go").then(Commands.argument("target", StringArgumentType.word()).executes(context -> {
+            var source = context.getSource();
+            String raw = StringArgumentType.getString(context, "target").trim().toLowerCase(Locale.ROOT);
+            String normalized = raw.replace("-", "");
+            var functions = source.getServer().getFunctions();
+            String path = normalized.matches("[a-z0-9_]+") && functions.get(id("num/" + normalized)).isPresent()
+                    ? "num/" + normalized
+                    : ID.matcher(raw).matches() && functions.get(id("jump/" + raw)).isPresent() ? "jump/" + raw : null;
+            if (path == null) {
+                source.sendFailure(Component.translatable("viewer.mcyukkuri.go.missing", raw));
+                return 0;
+            }
+            var player = source.getPlayerOrException();
+            GameplayLog.world(source.getLevel(), "museum", "player={} action=GO target={} function={}",
+                    player.getUUID(), raw, path);
+            source.getServer().getCommands().performPrefixedCommand(
+                    player.createCommandSourceStack().withLevel(source.getServer().overworld()), "function " + id(path));
+            return 1;
+        }));
     }
 
     private MuseumMenuHandler() {}

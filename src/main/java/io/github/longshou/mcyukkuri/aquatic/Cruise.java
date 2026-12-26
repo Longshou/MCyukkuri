@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.aquatic;
 
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.intent.Intent;
 import io.github.longshou.mcyukkuri.intent.Method;
 import io.github.longshou.mcyukkuri.intent.Step;
@@ -10,8 +11,10 @@ import io.github.longshou.mcyukkuri.social.PersonMath;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -68,7 +71,7 @@ final class Cruise implements Intent {
         if (!planned) {
             planned = true;
             if (owner.life().energy() >= (danger == null ? ENERGY : ENERGY_AWAY))
-                goal = danger == null ? Waters.wander(hat, MIN, MAX) : Waters.away(hat, danger, MIN, MAX_AWAY);
+                goal = danger == null ? cruiseGoal(hat) : Waters.away(hat, danger, MIN, MAX_AWAY);
         }
         if (goal != null && Waters.surface(owner.level(), goal).subtract(hat.position()).horizontalDistance() > ARRIVE) {
             // A young of hers relieving itself over the rim is not paddled into its own stool: she drifts until it is back in the hollow.
@@ -102,5 +105,20 @@ final class Cruise implements Intent {
         if (restEnd == 0) restEnd = owner.level().getGameTime() + (danger == null ? REST : REST_AWAY);
         return List.of(() -> new Step.Wait(() -> satisfied() || danger != null && owner.person().press() >= PersonMath.URGENT_PRESS,
                 REST + 20, Behaviors.BOAT_DRIFT));
+    }
+
+    /** Near-term mate afloat: cruise within an attachment-weighted ring around her hull so an attached mate hears labour. */
+    private BlockPos cruiseGoal(PlacedHatEntity hat) {
+        if (owner.family().partner() instanceof UUID id && owner.level() instanceof ServerLevel level
+                && level.getEntity(id) instanceof YukkuriEntity mother && mother != owner && mother.isAlive()
+                && mother.family().nearTerm() && mother.distanceTo(owner) <= AquaticLife.FAMILY_RANGE
+                && owner.life().canRecognize(mother) && owner.hasLineOfSight(mother)
+                && AquaticLife.hat(mother) instanceof PlacedHatEntity her
+                && AquaticLife.afloat(her) && AquaticLife.aboard(mother, her)) {
+            int far = (int) Math.round(3 + 8 * (1 - owner.life().personality().attachment() / 100.0));
+            var near = Waters.around(hat, her, 2, far);
+            if (near != null) return near;
+        }
+        return Waters.wander(hat, MIN, MAX);
     }
 }

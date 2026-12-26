@@ -19,6 +19,9 @@ class GaitHysteresisTest {
         assertEquals("idle", GaitHysteresis.hold("run", "idle", false, 0));
         assertEquals("idle", GaitHysteresis.hold("run", "idle", false, GaitHysteresis.HOLD_TICKS - 1));
         assertEquals("swagger_idle", GaitHysteresis.hold("swagger_walk", "swagger_idle", false, 1));
+        // A brief pause holding a walk clip keeps the current walk gait rather than snapping run -> waddle on tick 1.
+        assertEquals("run", GaitHysteresis.hold("run", "waddle", false, 0));
+        assertEquals("waddle", GaitHysteresis.hold("waddle", "run", false, 0));
         // Starting to move shows its walk at once, and expressive clips are never held.
         assertEquals("run", GaitHysteresis.hold("idle", "run", true, 0));
         assertEquals("puff", GaitHysteresis.hold("run", "puff", true, 1));
@@ -32,7 +35,7 @@ class GaitHysteresisTest {
     }
 
     @Test void theHoldOnlyDampsGaitChatterWhileStillMoving() {
-        // walk<->run style flicker while moving holds for 0.5 s, then switches.
+        // walk<->run style flicker while moving holds for 1.0 s, then switches.
         assertEquals("swagger_walk", GaitHysteresis.hold("swagger_walk", "run", true, 1));
         assertEquals("swagger_walk", GaitHysteresis.hold("swagger_walk", "run", true, GaitHysteresis.HOLD_TICKS - 1));
         assertEquals("run", GaitHysteresis.hold("swagger_walk", "run", true, GaitHysteresis.HOLD_TICKS));
@@ -52,5 +55,18 @@ class GaitHysteresisTest {
             }
         }
         assertTrue(changes >= 1 && changes * GaitHysteresis.HOLD_TICKS <= 50);
+    }
+
+    @Test void ambientStandsYieldToBriefPauseAndExpressiveStandsWaitToWalk() {
+        assertTrue(GaitHysteresis.yieldsToPause("droop"));
+        assertTrue(GaitHysteresis.yieldsToPause("look_around"));
+        assertTrue(GaitHysteresis.yieldsToPause("beg"));
+        assertFalse(GaitHysteresis.yieldsToPause("sleep"));
+        assertFalse(GaitHysteresis.yieldsToPause("greet"));
+        assertFalse(GaitHysteresis.yieldsToPause("snuggle_right"));
+        assertTrue(GaitHysteresis.waitsToWalk("greet"));
+        assertTrue(GaitHysteresis.waitsToWalk("droop"));
+        assertFalse(GaitHysteresis.waitsToWalk("idle"));
+        assertFalse(GaitHysteresis.waitsToWalk("swagger_idle"));
     }
 }

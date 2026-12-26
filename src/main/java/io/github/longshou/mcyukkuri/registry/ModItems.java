@@ -130,24 +130,29 @@ public final class ModItems {
         return holder;
     }
     public static Item accessoryFor(YukkuriVariant variant) { return ACCESSORIES.get(variant.accessory()).get(); }
-    public static Item accessoryFor(YukkuriEntity entity) {
-        var kind = entity.subspecies().kind();
+    public static Item accessoryFor(YukkuriVariant variant, SubspeciesLife.Kind kind) {
         return kind.aquatic() ? AQUATIC_HATS.get(kind).get()
                 : kind == SubspeciesLife.Kind.SHELL_MARISA ? MARISA_SHELL.get()
                 : kind == SubspeciesLife.Kind.KOTATSU_MARISA ? MARISA_KOTATSU.get()
-                : accessoryFor(entity.getVariant());
+                : accessoryFor(variant);
+    }
+    public static Item accessoryFor(YukkuriEntity entity) {
+        return accessoryFor(entity.getVariant(), entity.subspecies().kind());
     }
     public static SubspeciesLife.Kind aquaticHatKind(ItemStack stack) {
         for(var entry:AQUATIC_HATS.entrySet())if(stack.is(entry.getValue().get()))return entry.getKey();
         return SubspeciesLife.Kind.NORMAL;
     }
     /** Canonical loose accessory shape per kind; age, congenital body shape and obesity do not create item variants. */
-    public static String accessoryModelFor(YukkuriEntity entity) {
-        return switch (entity.subspecies().kind()) {
+    public static String accessoryModelFor(YukkuriVariant variant, SubspeciesLife.Kind kind) {
+        return switch (kind) {
             case SHELL_MARISA -> "marisa_tsumuri";
             case KOTATSU_MARISA -> "marisa_kotatsu";
-            default -> entity.getVariant().assetId();
+            default -> variant.assetId();
         };
+    }
+    public static String accessoryModelFor(YukkuriEntity entity) {
+        return accessoryModelFor(entity.getVariant(), entity.subspecies().kind());
     }
 
     private ModItems() {}

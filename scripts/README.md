@@ -30,7 +30,7 @@
 | `<py> scripts/preview.py inbox video <卡片ID> [--fps 30]` | 重渲染放映室卡片的流畅 MP4（`inbox add --entry`／`moment --decision` 登记时自动渲染，`--no-video` 跳过） |
 | `<py> scripts/preview.py inbox add\|remove\|set-by\|prune` / `verdicts` | 管理「待你查看」（prune 移除当前结论为通过的演示／试玩卡片、放映室卡片与全部通过的逐项复审卡；放映室卡片的结论记在卡片自己的编号下；手动试玩卡一律列出，纯观看场景也是（有手动卡的场景按动手场景算，由卡自己的结论验收，不再录演示）；各待审计数在页内随结论每 5 秒自动更新）与读用户裁决 |
 | `<py> scripts/demo_record.py` / `demo_digest.py <场景>` | 录交互演示（客户端冻结世界逐 tick 步进，每帧同一时刻渲染，均匀 20 fps）或按 `段:秒` 出诊断摘要 |
-| `<py> scripts/playtest_list.py` / `feedback_intake.py` | 生成待试玩清单与归档试玩日志 |
+| `<py> scripts/playtest_list.py` / `feedback_intake.py` | 输出待办试玩清单、生成试玩场「今天要看的」卡片与「生活区」菜单 JSON，及归档试玩日志 |
 | `<py> scripts/safe_edit.py replace <文件> <旧> <新>` | 精确单处替换，保换行与 UTF-8 |
 | `<py> scripts/check_doc_refs.py --check [文件...]` | 查文档死链、锚点、Java 名与场景号 |
 | `<py> scripts/build_museum_full.py --install` / `check_museum_pack.py` | 重建试玩场或离线核对数据包 |
@@ -83,7 +83,7 @@
 
 ## 试玩场生成
 
-- 根目录 `启动动作博物馆.cmd` 调 `launch_museum.ps1`：缺失或过期时经 `build_museum_full.py --install` 整库重建 `.local/experimental-map/museum`，开场前用 `playtest_list.py` 刷游戏内「待看」清单（只留亲手操作场景，提示取 `museum_steps.json` 的步骤，没有步骤的取 `playtest_watch.json`）。
+- 根目录 `启动动作博物馆.cmd` 调 `launch_museum.ps1`：缺失或过期时经 `build_museum_full.py --install` 整库重建 `.local/experimental-map/museum`，开场前用 `playtest_list.py` 刷游戏内菜单（`playtest.json` 只留待看页未通过的试玩卡即「今天要看的」，`scenes.json` 只留四个「生活区」；审阅页 `/playtest` 仍走 `menu_payload()` 默认模式；其余场景仍留在世界里，用 `/yukkuri go <编号>` 直达）。
 - 地形在 `museum_fields.py`（加工所见 `museum_plant_slice.py`），场景拆在 `scripts/museum_scenarios_parts/` 经 `museum_scenarios.py` 暴露，词汇在 `museum_dsl.py`，动作目录读 `viewer_catalog.json`（`museum_actions.py`）。
 - 编号记 `museum_scene_numbers.json` 只按场地末尾追加；`museum_scenarios.py` 与 `check_museum_pack.py` 离线核对编号、命令树与观察点。
 
@@ -110,6 +110,7 @@
 |`night_watch.py`|One command that watches over all museum…|
 |`package_ci_runtime.py`|Split a built CI jar into small compiled…|
 |`pkg.py`|Package lifecycle for the lead…|
+|`playtest_marks.py`|List, inspect, and archive playtest…|
 |`safe_edit.py`|Replace one exact occurrence in a file…|
 |`scene_script.py`|Print what a scene shows as a script to…|
 |`update_museum_runtime.py`|Install a successful CI runtime for this…|
@@ -118,6 +119,7 @@
 
 |脚本|说明|
 |---|---|
+|`aquestalk_manifest.py`|Load and save the per-species AquesTalk…|
 |`aquestalk_prosody.py`|Native AquesTalk1 #> emotion prosody…|
 |`asset_export_checks.py`|Read-only, newline-compatible checks for…|
 |`build_aquestalk_dialogue.py`|Build native Japanese lines through…|
@@ -324,6 +326,7 @@
 |`test_player.py`|Headless live player checks.|
 |`test_player_video.py`|Offline checks of the 放映室 video…|
 |`test_playtest_list.py`|The playtest list: appearance items stay…|
+|`test_playtest_marks.py`|Unit tests for scripts/playtest_marks.py.|
 |`test_presentation.py`|Negative and positive fixture tests for…|
 |`test_preview.py`|Offline CLI boundary checks…|
 |`test_preview_hub.py`|Offline tests and negative controls for…|

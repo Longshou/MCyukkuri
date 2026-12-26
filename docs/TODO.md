@@ -124,7 +124,7 @@
 
 - 抿嘴兜底（E3、T1）：已接入待试玩。惊吓逃跑中喘气时 `breathless` 把恐惧的脸画成 `pursed`（`pred_range_watch` 灵梦 t=7266、9950）；脸闸 `FaceRules` 最低档在情绪低谷后把 `closed_smile` 等压成 `pursed`（`rump_dance_boat` t=7251、7312、7390）。修法（944ba1ce3、420fbf92b）：演出层 `PresentationArbiter.breathless` 惊慌时保留 `panicFace`、有情绪过程时保留该阶段脸，平静才用 `teary_pant`（注册表 `exhausted` 标签）；`gate_upper` 最低一级改 `neutral`，低谷后的笑容落 `neutral`／`satisfied`／族最低档（`side_teary`、`hmph`、`confused_small`）；新演出行片段自成新拍，舞脸首刻即 `happy` → `pred_range_watch` 1/1（逃跑 887 刻无 `pursed`）、`rump_dance_boat` 1/1（舞 91/91 `happy`，脸闸 6 次替换均无 `pursed`）。
 
-- 护尸（BD-17 `carrion`、BD-37 `carrion_guard`）：已接入待试玩。12-07 `f5b85409e`：「BD17 这些场景触发条件太苛刻了 这里留个todo 其他生物来食用尸体的时候也有类似护尸反应」。12-24：「这个场景原来设置是非捕食种啃食吧 橙哪有胆子反抗捕食种 捕食种哪会被猎物吓跑」——对捕食种不再护尸，BD-37 改由非捕食种啃食（规则见[身体与遗体](features/species-and-body.md)）。12-26（`wp-carrion-1226`）：饿油在张口前按可看清的顺序闻臭被拉回（`carrion_drawn`）、张望嗅探（`carrion_look`＋`SNIFF`）、等上一句说完按性格说动念词（`corpse_eater_tempt_*`）并留出阅读停顿，护尸者按怀疑权重（距离／逗留／嗅探／张嘴／下口／好感与既往记录）先盯着、先警告（`corpse_guard_warn`）、再行动。已补（`wp-water-life-1226` 二轮）：坐在自家漂浮帽船上的成年亲属可盯着、出声警告，愿意出手时划回岸边护尸（食尸仍只在陆上；游泳与其他乘坐态仍不参与，见[身体与遗体](features/species-and-body.md)）。
+- 护尸（BD-17 `carrion`、BD-37 `carrion_guard`）：已接入待试玩。12-07 `f5b85409e`：「BD17 这些场景触发条件太苛刻了 这里留个todo 其他生物来食用尸体的时候也有类似护尸反应」。12-24：「这个场景原来设置是非捕食种啃食吧 橙哪有胆子反抗捕食种 捕食种哪会被猎物吓跑」——对捕食种不再护尸，BD-37 改由非捕食种啃食（规则见[身体与遗体](features/species-and-body.md)）。12-26（`wp-carrion-1226`）：饿油在张口前按可看清的顺序闻臭被拉回（`carrion_drawn`）、张望嗅探（`carrion_look`＋`SNIFF`）、等上一句说完按性格说动念词（`corpse_eater_tempt_*`）并留出阅读停顿，护尸者按怀疑权重（距离／逗留／嗅探／张嘴／下口／好感与既往记录）先盯着、先警告（`corpse_guard_warn`）、再行动。
 
 - 大家庭窝位溢出（FM-34 `nest_overflow`、`night_sleep`）：已接入待试玩。1.2 倍亲油与伴侣及多只幼油共用大窝时，放不下的那只曾无家游荡、误触发归家守望或驱赶。现在已有居民的大窝照样收下它的住址（日志 `overflow=true`），它在窝边睡（`NestOverflow`：优先棚下、窝沿外、避开同伴）；窝里不留位子，困了的各挑走得到的空处躺下（wp-bed-place-1224，`BedSpot`、`NestLayout`）。
 
@@ -172,15 +172,20 @@
 
 - 聚落与驱逐场景（`den_mold_keep`、`den_mold_exile`、`den_mold_child_exile`、`colony_mold_exile`、`colony_migrate`、`settle_pit`、`settle_pit_drive`）：已接入待试玩。修法（wp-red-settle3-1223）：油霉见闻与驱逐令改为每只病者一份记录，说到哪一步、谁来赶都不会被打断忘掉（`MoldExile`）；大窝里躺哪儿由一处决定（`BedSpot`、`NestLayout`），窝里绕着睡着的同窝和窝沿走；行军逐站走、走不通换办法，亲油先接幼体再上路（`March`）；走路的进度、绕人、让路各归一处判断（`Walk`、`RouteProgress`）。完成标准：试玩场里各场演出自然、没有成员停在半路或站在窝沿过夜。遗留：`colony_mold_exile` 偶发失败，被赶者第二次离开时因油霉变虚弱、在场景时限内走不出范围。
 
-- 12-26 夜巡遗留：未做。完成标准：下列各场两颗种子都过，或规则改定后场景同步。
-  - `carrion_guard_afloat`：未做。水上母油常巡航离开啃食声的听觉范围（6 格），没能在船上警告或为守遗体靠岸。
-  - `pocket_park_rest`：未做。`ceramic_tunnel.json` 内沿间距（0.875）窄于成体灵梦碰撞箱（0.92），需加宽内沿或放宽 `PlayMotion` 净空。
+- 12-26 夜巡遗留：部分接入。完成标准：下列各场两颗种子都过，或规则改定后场景同步。
+  - `stray_paper_young`：部分接入。盖纸已稳定；点火后孩子偶尔挤不到妈妈身边的火前，只喊冷。平时少见，按用户 12-26「修了两轮还不稳、平时难碰到的先列给我判」不再单独修。
+  - `pocket_park_rest`：已接入待试玩。修复陶管地面高度（3/16）和碰肩误跳；过大体改由 `PlayFit` 试钻、按性格反应并避重试 4–6 分钟（`wp-react-1226`，270 句已配音）。
   - `punishment`（`a3_freeze`）：部分接入。已改为确认无逃路后才僵住（先试逃、失败再僵），待冒烟确认。
-  - `hat_sever_tearful`：未做。岸上母油在“认领窝”（随即失败）与“出航”两个分数相近的愿望间来回换，出航前重复点名数次；认领窝应在真有可认的窝时才提出。
-  - `kin_stand_afloat`：部分接入。水上伴侣会靠岸回去找挨打的一方，但受击方走远时常找不到，14 次约过 3 次。
-  - `event_matrix.py`：未做。`searching_child` 出生点与棚柱重叠；“捕食种来到”应从接近到能听见时起算，现在从出现起算会误判睡过头。
+  - `hat_sever_tearful`：已接入待试玩。改为仅在存在可认领的窝时才提出 `bed_claim`（`LifeHome.claimableBed` 只读查询）。
+  - `kin_stand_afloat`：已接入待试玩。除此前上岸寻偶呼唤外，`AquaticGoal` 的 `breed` 需求现要求伴侣在感知内（看见或 `COMPANION_MEMORY.current`），不再被远处看不见的伴侣拖住不出航，待冒烟确认。
+  - `hat_left_ashore_sever`、`sacrifice_hide`、`carry_home`、`marisa_explore`、`alice_hunt`、`settle_desert`、`rescue_child`：已接入待试玩。各自根因已在共用层修好，云端各连过 3 次。
   - 云端冒烟打包：未做。`colab_pool.py` 每个任务都上传整条分支，应以 GitHub 上已有的提交为基准。
   - `sweet_lure_box` 掉落表引用了不存在的物品，启动时报一条解析错误（加工所道具，旧有）：未做。
+  - `boat_toilet`：部分接入。`Gait.hop` 恢复 `.24+.60*size`，另设 `Gait.leap`/`leapSpeed`（`.48+.36*size`）供单次落点跳跃使用。
+  - `yard_owner_return`：部分接入。饲主回屋途中见 3 格内自家迎接宠物停步注视（`HumanNpc`、`YukkuriSocial.welcoming`）。
+  - `rump_dance`：部分接入。开跳释放日常让路提示，旁观者改为同主家养。
+  - `nutrition_age`、`wall_tuck`、`oni_shop`、`home_greedy`、`care_attitude`：部分接入。分别适配台词队列、精力 45、静止橱窗顾客、屋内站位与初始朝向。
+  - `kid_boat_play`、`rain_shelter_full`（约四到六成且少见，交用户看；`excited_leak`、`return_jealousy` 为掷骰）：未做。
 
 ## 流程与工具
 

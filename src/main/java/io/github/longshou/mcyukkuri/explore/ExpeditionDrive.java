@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.explore;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.FamilyLife.Stage;
@@ -112,6 +113,11 @@ public final class ExpeditionDrive extends DriveGoal {
     /** How the leader shows its pride (both the rally and the return): a cocky one struts (smug), the rest beam. */
     private String proudBand() { return traits().cocky() >= Temperament.LOW35 ? "proud" : "beaming"; }
     public boolean active() { return origin != null; }
+    /** True while standing for the rally opening beats (look, hop, proud, call, or the rally clip before stepping out). */
+    public boolean openingBeat() {
+        return active() && opening != null && (opening != Opening.APPROACH
+                || body.hasReaction() && body.reactionEntry().startsWith("joy.explore_rally"));
+    }
     public boolean separated() { return active() && "lost_captain".equals(homeward); }
     private boolean departing() {
         return now() <= answerAt || body.hasReaction() && body.reactionEntry().startsWith("joy.explore_depart");
@@ -749,7 +755,9 @@ public final class ExpeditionDrive extends DriveGoal {
             }
             if (addressee != null && level().getEntity(addressee) instanceof YukkuriEntity peer && peer.isAlive() && Senses.sees(body, peer))
                 anchor = peer.position();
-            Motor.face(body, SurfaceApproach.yaw(body.position(), anchor != null ? anchor : Vec3.atBottomCenterOf(waypoint)));
+            // Do not fight a passing step-aside turn while standing for the opening beats.
+            if (!(body.getNavigation() instanceof YukkuriGroundNavigation nav && nav.yielding()))
+                Motor.face(body, SurfaceApproach.yaw(body.position(), anchor != null ? anchor : Vec3.atBottomCenterOf(waypoint)));
             if (body.hasReaction() || opening == Opening.CALL && body.hasDelayedLine()) return; // the call has to be out before anyone answers it
             if (opening == Opening.LOOK && traits().curious() >= Temperament.TOP16) {
                 opening = Opening.HOP;

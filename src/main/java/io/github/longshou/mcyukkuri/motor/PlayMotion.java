@@ -12,6 +12,7 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -74,7 +75,8 @@ public final class PlayMotion {
         BlockPos pos = BlockPos.containing(candidate);
         if (!level.hasChunkAt(pos)) return false;
         if (!level.getFluidState(pos).isEmpty()) return false;
-        if (!level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)) return false;
+        var below = level.getBlockState(pos.below());
+        if (!below.is(Blocks.DIRT_PATH) && !below.isFaceSturdy(level, pos.below(), Direction.UP)) return false;
         var box = body.getBoundingBox().move(candidate.subtract(body.position()));
         if (level.getBlockCollisions(body, box).iterator().hasNext()) return false;
         out.add(candidate);
@@ -127,7 +129,7 @@ public final class PlayMotion {
         body.motor().propulsion(step.x, 0, step.z, Math.min(pace, Gait.HUMAN_WALK));
         boolean down = target.y <= body.getY() - STEP_DOWN;
         boolean rim = down && !SurfaceApproach.stands(body, body.position().add(step.x, 0, step.z));
-        if (body.onGround() && body.horizontalCollision && (rim || blockedByGeometry(body, step))
+        if (body.onGround() && body.horizontalCollision && (blockedByGeometry(body, step) || rim && !blockedByBody(body, step))
                 && !BodyAbility.cannotSpring(body)) {
             // On a rim or lip the walk is refused, but the body cannot stand where its next waypoint lies: step down to it.
             double rise = Math.clamp((target.y - body.getY()) + 0.22, 0.22, BodyAbility.of(body).hopHeight());
@@ -142,10 +144,49 @@ public final class PlayMotion {
         return false;
     }
 
+    /**
+     * Short head-first push straight at a facility's opening with no hop-up and no clipping: stops once the body's front
+     * touches collision geometry or reaches {@code stopDist} from {@code target}. Returns {@code true} while still turning
+     * or pushing forward, {@code false} once contact or {@code stopDist} is reached.
+     */
+    public static boolean probeOpening(YukkuriEntity body, Vec3 target, double stopDist) {
+        body.getNavigation().stop();
+        body.getMoveControl().setWantedPosition(body.getX(), body.getY(), body.getZ(), 0);
+        Vec3 delta = target.subtract(body.position()).multiply(1, 0, 1);
+        double dist = delta.length();
+        if (dist <= stopDist) {
+            Motor.velocity(body, new Vec3(0, body.getDeltaMovement().y, 0), "play_probe_stop");
+            return false;
+        }
+        float targetYaw = SurfaceApproach.yaw(body.position(), target);
+        Motor.face(body, targetYaw);
+        double yawGap = Math.abs(Mth.wrapDegrees(targetYaw - body.yBodyRot));
+        if (yawGap > TURN_FIRST_DEG) {
+            Motor.velocity(body, new Vec3(0, body.getDeltaMovement().y, 0), "play_turn");
+            return true;
+        }
+        double pace = Math.min(BodyAbility.of(body).walkSpeed() * 0.55, 0.06);
+        double speed = Math.min(pace, dist - stopDist);
+        Vec3 step = delta.scale(speed / dist);
+        if (blockedByGeometry(body, step)) {
+            Motor.velocity(body, new Vec3(0, body.getDeltaMovement().y, 0), "play_probe_stop");
+            return false;
+        }
+        body.motor().propulsion(step.x, 0, step.z, pace);
+        Motor.velocity(body, new Vec3(step.x, body.getDeltaMovement().y, step.z), "play_probe");
+        return true;
+    }
+
     /** Only a lip or rim in the world is hopped: a neighbour body in the way is left to contact and yielding. */
     private static boolean blockedByGeometry(YukkuriEntity body, Vec3 step) {
         return body.level().getBlockCollisions(body,
                 body.getBoundingBox().expandTowards(step.x, 0, step.z).deflate(1.0E-4)).iterator().hasNext();
+    }
+
+    private static boolean blockedByBody(YukkuriEntity body, Vec3 step) {
+        return !body.level().getEntitiesOfClass(YukkuriEntity.class,
+                body.getBoundingBox().expandTowards(step.x, 0, step.z),
+                other -> other != body && other.isAlive() && !other.isPassenger()).isEmpty();
     }
 
     /** Downhill slide glide along the chute, turning forward first and capped by the body's gait ceiling. */

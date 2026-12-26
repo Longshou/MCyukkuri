@@ -48,7 +48,7 @@ public final class Beckoning {
         if (settled.test(child)
                 || !entering.test(child) && family.beckonAnswered(child.getUUID()) && parent.distanceToSqr(child) <= 2.5 * 2.5)
             return State.ANSWERED;
-        if (parent.level().getGameTime() >= deadline) return State.UNANSWERED;
+        if (parent.level().getGameTime() >= deadline && !family.beckonSpeaking()) return State.UNANSWERED;
         SurfaceApproach.face(parent, SurfaceApproach.yaw(parent.position(), known.lastPos()));
         family.beckon(child.getUUID());
         return State.CALLING;

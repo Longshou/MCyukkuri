@@ -141,7 +141,10 @@ final class BirthAttendance implements TableauAttendee {
             case NO_SLOT -> { giveUp(m, "no_slot"); return; }
             case BLOCKED -> { giveUp(m, "slots_blocked"); return; }
             case MOVING -> { return; }
-            case ARRIVED -> GameplayLog.event(e, "family", "birth attendance in place mother={} ring={}", mother, Math.round(e.distanceTo(m) * 10) / 10.0);
+            case ARRIVED -> {
+                markAtBirth(m);
+                GameplayLog.event(e, "family", "birth attendance in place mother={} ring={}", mother, Math.round(e.distanceTo(m) * 10) / 10.0);
+            }
             case STAYING -> { }
         }
         // Only at its place: on the way a look at the mother every tick would undo the walk's own turns.
@@ -173,11 +176,17 @@ final class BirthAttendance implements TableauAttendee {
         o.stop();
     }
 
+    private void markAtBirth(YukkuriEntity m) {
+        var b = m.family().liveBirth() == null ? null : m.family().liveBirth().brood();
+        if (b != null && me().getUUID().equals(b.father)) FamilyData.get(o.level()).markFatherAtBirth(b);
+    }
+
     /**
      * The newborn greeted by this body's own character (no fixed script): a warm one is glad, a curious one stares in surprise, a
      * clinging older sibling who is neither warm nor patient pouts, the rest only look.
      */
     private void greet(YukkuriEntity m, YukkuriEntity newborn) {
+        markAtBirth(m);
         var e = me();
         Temperament t = e.life().personality().temperament();
         boolean mate = Bonds.eitherMate(m, e);

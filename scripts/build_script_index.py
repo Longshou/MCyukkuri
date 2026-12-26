@@ -50,6 +50,7 @@ EXACT_GROUP = {
     'pkg.py': '包管理、门禁与工具',
     'safe_edit.py': '包管理、门禁与工具',
     'update_museum_runtime.py': '包管理、门禁与工具',
+    'aquestalk_manifest.py': '统一导出与资源生成',
     'aquestalk_prosody.py': '统一导出与资源生成',
     'asset_export_checks.py': '统一导出与资源生成',
     'build_aquestalk_dialogue.py': '统一导出与资源生成',

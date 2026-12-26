@@ -241,10 +241,10 @@ add('park_picnic', 'park', '主人在公园长椅上分苹果', '主人在公园
 # The pocket park lot beside the pet yard on one street: the template's ceramic tunnel is placed from its marker, the owner leads the pets
 # along the street to the park, sits on a bench to watch, and leads them home. Offsets are from the town anchor (the yard's centre).
 _REST_PARK = (8, -4)
-_rest_pets = [('reimu', 'rest_shy', -2, 5, 95), ('marisa', 'rest_bold', 2, 95, 5)]
+_rest_pets = [('reimu', 'rest_shy', -2, 5, 95, 1.0), ('marisa', 'rest_bold', 2, 95, 5, 1.15)]
 add('pocket_park_rest', 'town', '主人带两只宠物去口袋公园，坐长椅看它们钻陶管', '主人带两只宠物去口袋公园，坐长椅看它们钻陶管',
-    '街边一座口袋公园，圆形铺地中央有一条陶管（地块自带），两侧各有一排长椅。院主牵着灵梦和魔理沙沿街走到公园，解绳后走到长椅上坐下，'
-    '身体朝陶管，头跟着玩的那只转。两只宠物自己决定谁先钻陶管，胆小的灵梦不会跑远。玩够或等久了，院主站起来、重新系绳、牵它们回院。',
+    '街边一座口袋公园，圆形铺地中央有一条陶管（地块自带），两侧各有一排长椅。院主牵着灵梦（常规体型能钻过去）和大体型魔理沙（太宽钻不进）沿街走到公园，解绳后走到长椅上坐下，'
+    '身体朝陶管，头跟着玩的那只转。灵梦钻陶管，大体型魔理沙在口子处短推试钻后按性格怪陶管或嫌它太小，之后好一阵不再去试。玩够或等久了，院主站起来、重新系绳、牵它们回院。',
     '约 2 分钟', [
         box(-12, -1, -9, 22, -1, 10, 'minecraft:stone_bricks'),
         box(-12, 0, -9, 22, 9, 10, 'minecraft:air'),
@@ -256,9 +256,9 @@ add('pocket_park_rest', 'town', '主人带两只宠物去口袋公园，坐长�
         block(_REST_PARK[0] + 5, 0, _REST_PARK[1], 'minecraft:air'),
         (human('caretaker_sister', 0, -2, 'rest_keeper', 0, yaw=180, label='院主')[:-1]
          + f',YardBowl:{_yard_pos(*_PARK_BOWL)}L,HumanHome:{_yard_pos(*_PARK_HOME)}L}}'),
-        *(line for kind, name, x, bold, bond in _rest_pets
+        *(line for kind, name, x, bold, bond, scale in _rest_pets
           for line in _lot_pet('pocket_park_rest', 'rest_keeper', kind, x, name, boldness=bold, attachment=bond, nutrition=100,
-                               energy=(85, 100))),
+                               energy=(85, 100), adult_scale=scale)),
     ], env=DAY, vantage=(13, -8, 30, 20),
     reads=[('读灵梦', f'yukkuri status {sel("rest_shy")} raw'), ('读魔理沙', f'yukkuri status {sel("rest_bold")} raw')])
 

@@ -9,19 +9,24 @@ import io.github.longshou.mcyukkuri.body.GraveBlockEntity;
 import io.github.longshou.mcyukkuri.interaction.ItemContact;
 import io.github.longshou.mcyukkuri.life.Facilities;
 import io.github.longshou.mcyukkuri.life.PlacedDollEntity;
+import io.github.longshou.mcyukkuri.headwear.HatScale;
 import io.github.longshou.mcyukkuri.headwear.JunkHeadwear;
 import io.github.longshou.mcyukkuri.headwear.Headwear;
+import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
+import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife;
 import io.github.longshou.mcyukkuri.registry.ModBlocks;
 import io.github.longshou.mcyukkuri.registry.ModEntities;
 import io.github.longshou.mcyukkuri.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.*;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -46,7 +51,9 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
+import java.util.Objects;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.UUID;
 
 /** Persistent physical remains. Only deliberate collection transfers them to an inventory. */
@@ -54,6 +61,9 @@ public final class RemainsEntity extends Entity {
     /** Translation key of the remains name ("X's remains"); its one argument is the name the body had alive. */
     public static final String NAMED="item.mcyukkuri.yukkuri_remains.named";
     private static final String CARRIED_ITEMS = "CarriedItems";
+    private static final byte DISSOLVE_EVENT = 42;
+    private static volatile Consumer<RemainsEntity> dissolveEffect = entity -> {};
+    public static void installDissolveEffect(Consumer<RemainsEntity> effect) { dissolveEffect = Objects.requireNonNull(effect); }
     private static final EntityDataAccessor<ItemStack> REMAINS=SynchedEntityData.defineId(RemainsEntity.class,EntityDataSerializers.ITEM_STACK);
     public RemainsEntity(EntityType<? extends RemainsEntity> type,Level level){super(type,level);ModRandom.construct(this);}
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder){builder.define(REMAINS,ItemStack.EMPTY);}
@@ -79,18 +89,112 @@ public final class RemainsEntity extends Entity {
         MCYukkuri.LOGGER.info("[remains] #{} is now {} (rot {})",getId(),RemainsRot.id(now),rot);
     }
     /**
-     * Water softens and then dissolves the body; a stage never reverses. Dissolving takes the remaining filling into the water:
-     * the shared food balance becomes zero, which the log records with the real before value.
+     * Water softens, dissolves and finally breaks up the body; a stage never reverses. Dissolving takes the remaining filling
+     * into the water (shared food balance becomes zero). Once gone, worn headwear and any carried items stay, filling particles
+     * puff in the water, and the entity is discarded.
      */
     private void refreshWater(){
-        int now=RemainsWater.stageFor(soak),before=waterStage;if(now<=before)return;
-        var stack=remains();var old=data();float food=CorpseFood.remaining(old);
+        var old=data();
+        int now=RemainsWater.stageFor(soak,dimension(old,"SourceScale",1f)),before=waterStage;
+        if(now<=before)return;
+        if(now==RemainsWater.GONE){dissolveAway(before,old);return;}
+        var stack=remains();float food=CorpseFood.remaining(old);
         CustomData.update(DataComponents.CUSTOM_DATA,stack,tag->{tag.putInt(RemainsWater.STAGE,now);if(now==RemainsWater.DISSOLVING)CorpseFood.dissolve(tag);});
         setRemains(stack);var after=data();
         // At most two transitions per body, each a real resource change: never throttled.
         GameplayLog.event(this,"body","remains water stage {} -> {}; soak={} food {} -> {} category={} identity={}",
                 RemainsWater.id(before),RemainsWater.id(now),soak,food,CorpseFood.remaining(after),RemainsCause.of(after),
                 after.hasUUID("Identity")?after.getUUID("Identity"):"none");
+    }
+    private void dissolveAway(int before,CompoundTag old){
+        if(level().isClientSide||isRemoved())return;
+        var at=position().add(0,.05,0);
+        int carriedBefore=old.getList(CARRIED_ITEMS,Tag.TAG_COMPOUND).size();
+        boolean carriedDone=dropCarriedItems(at);
+        var current=data();
+        var junk=JunkHeadwear.read(current);
+        String junkId=junk==null?"none":junk.id();
+        boolean junkDone=releaseJunk(()->dropPermanent(JunkHeadwear.item(),at));
+        String ornament=dropAccessory(at);
+        if(!carriedDone||!junkDone||ornament==null){
+            if(waterStage<RemainsWater.DISSOLVING){
+                var stack=remains();
+                CustomData.update(DataComponents.CUSTOM_DATA,stack,tag->{tag.putInt(RemainsWater.STAGE,RemainsWater.DISSOLVING);CorpseFood.dissolve(tag);});
+                setRemains(stack);
+            }
+            GameplayLog.limited(this,"body","remains_dissolve_deferred",40,
+                    "remains dissolve waiting for drop carriedDone={} junkDone={} ornament={}",carriedDone,junkDone,ornament);
+            return;
+        }
+        GameplayLog.event(this,"body","remains water stage {} -> gone; soak={} food {} -> 0 category={} identity={} ornament={} junk={} carried={}",
+                RemainsWater.id(before),soak,CorpseFood.remaining(old),RemainsCause.of(old),
+                old.hasUUID("Identity")?old.getUUID("Identity"):"none",ornament,junkId,carriedBefore);
+        level().broadcastEntityEvent(this,DISSOLVE_EVENT);
+        discard();
+    }
+    private boolean dropCarriedItems(Vec3 at){
+        var items=data().getList(CARRIED_ITEMS,Tag.TAG_COMPOUND);
+        if(items.isEmpty())return true;
+        while(!items.isEmpty()){
+            var stack=ItemStack.parseOptional(registryAccess(),items.getCompound(0));
+            if(!stack.isEmpty()&&ItemContact.release(this,stack,at,Vec3.ZERO)==null)break;
+            items.removeFirst();
+        }
+        var remains=remains();
+        CustomData.update(DataComponents.CUSTOM_DATA,remains,tag->{
+            if(items.isEmpty())tag.remove(CARRIED_ITEMS);else tag.put(CARRIED_ITEMS,items);
+        });
+        setRemains(remains);
+        return items.isEmpty();
+    }
+    private boolean dropPermanent(ItemStack stack,Vec3 at){
+        var drop=ItemContact.release(this,stack,at,Vec3.ZERO);
+        if(drop==null)return false;
+        drop.setUnlimitedLifetime();
+        return true;
+    }
+    private String dropAccessory(Vec3 at){
+        var current=data();
+        if(!current.getBoolean("Accessory"))return "none";
+        var variant=YukkuriVariant.fromAssetId(current.getString("Variant"));
+        if(variant==null)return "none";
+        int flags=current.getInt("SubspeciesFlags");
+        var rawKind=SubspeciesLife.kindFromFlags(flags);
+        var kind=rawKind==SubspeciesLife.Kind.RETIRED_8||!rawKind.fits(variant)?SubspeciesLife.Kind.NORMAL:rawKind;
+        var stack=new ItemStack(ModItems.accessoryFor(variant,kind));
+        int damage=Headwear.visualLevel(current.getInt("Headwear"));
+        float renderScale=dimension(current,"RenderScale",1f);
+        int medal=current.getInt("Medal");
+        CustomData.update(DataComponents.CUSTOM_DATA,stack,tag->{
+            tag.putString("Variant",variant.assetId());
+            tag.putString("SourceModel",ModItems.accessoryModelFor(variant,kind));
+            if(current.hasUUID("Identity"))tag.putUUID("Owner",current.getUUID("Identity"));
+            tag.putFloat("HatScale",HatScale.of(renderScale,flags));
+            if(damage>0&&damage<=Headwear.TORN)tag.putInt("HatDamage",damage);
+            tag.putInt("BadgeTier",medal);
+            tag.putString("BadgeVariant",variant.assetId());
+        });
+        String itemId=BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+        String result;
+        if(ModItems.aquaticHatKind(stack).aquatic()&&level() instanceof ServerLevel server&&placeAquaticHat(server,stack)!=null)
+            result=itemId+"(placed_hat)";
+        else if(dropPermanent(stack,at))result=itemId;
+        else return null;
+        var remains=remains();
+        CustomData.update(DataComponents.CUSTOM_DATA,remains,tag->tag.remove("Accessory"));
+        setRemains(remains);
+        return result;
+    }
+    private PlacedHatEntity placeAquaticHat(ServerLevel server,ItemStack stack){
+        var surface=BlockPos.containing(getX(),getY()+.05,getZ());
+        if(!server.getFluidState(surface).is(FluidTags.WATER))return null;
+        while(surface.getY()<server.getMaxBuildHeight()-1&&server.getFluidState(surface.above()).is(FluidTags.WATER))
+            surface=surface.above();
+        return PlacedHatEntity.setDownFromItem(server,stack,new Vec3(getX(),surface.getY(),getZ()),getYRot(),random,"remains_dissolved");
+    }
+    @Override public void handleEntityEvent(byte id){
+        if(id==DISSOLVE_EVENT)dissolveEffect.accept(this);
+        else super.handleEntityEvent(id);
     }
     /** Set the soaking clock (/yukkuri body soak); the stage still only moves forward. */
     public void setSoak(long ticks){soak=Math.max(0,ticks);refreshWater();}
@@ -319,7 +423,7 @@ public final class RemainsEntity extends Entity {
         super.tick();
         if(level().isClientSide){if(tickCount%10==0)rotParticles();return;}
         if(++rot%20==0)refreshStage();
-        if(isInWater()&&++soak%20==0)refreshWater();
+        if(isInWater()&&++soak%20==0){refreshWater();if(isRemoved())return;}
         boolean afloat=isInWaterOrBubble();
         var motion=getDeltaMovement();
         // Dissolved residue has lost its body and settles to the bottom.

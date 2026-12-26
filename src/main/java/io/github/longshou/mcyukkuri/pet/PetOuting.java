@@ -319,7 +319,8 @@ public final class PetOuting extends DriveGoal {
             // This leg ends at a fixed stand sampled behind the resident. Moving the resident's body
             // must not invalidate its path between samples.
             if (stand != null) {
-                var result = SurfaceApproach.walkResult(pet, stand, null, 1.15);
+                double speed = closeApproach || pet.distanceTo(owner) > 4.0 ? 1.15 : 1.0;
+                var result = SurfaceApproach.walkResult(pet, stand, null, speed);
                 if (result == SurfaceApproach.Result.BLOCKED || result == SurfaceApproach.Result.ARRIVED) stand = null;
             }
         } else if (stand != null) {

@@ -519,6 +519,15 @@ def check_menu(texts, findings):
                 or f'function mcylab:steps/{s.id}' not in start
                 or not any(f'function mcylab:scn/{s.id}' in line for line in start)):
             findings.append(f'scenario {s.id}: jump must load, seed, start, view and release')
+        if f'start/{s.id}' in texts and s.life_area:
+            start_lines = texts[f'start/{s.id}']
+            if any('yukkuri scenario hold' in line for line in start_lines):
+                findings.append(f'life area {s.id}: must start at once without hold')
+            if 'gamerule doDaylightCycle true' not in start_lines or 'gamerule doWeatherCycle true' not in start_lines:
+                findings.append(f'life area {s.id}: must enable ordinary daylight and weather cycles')
+        num_fn = f'num/{s.number.lower().replace("-", "")}'
+        if texts.get(num_fn) != [f'function mcylab:jump/{s.id}']:
+            findings.append(f'scenario {s.id}: lookup function {num_fn} missing or wrong')
         position = re.match(r'execute positioned (\S+) (\S+) (\S+).* run tp @s ~ ~ ~ ', view[0]) if view else None
         if s.vantage is None or not position:
             findings.append(f'scenario {s.id}: missing vantage teleport')
@@ -544,7 +553,7 @@ def check_menu(texts, findings):
 
     controls = re.compile(r'minecraft:(?:\w*_?command_block|\w+_button|\w+_sign|text_display)\b')
     for name, lines in texts.items():
-        if name.startswith('build/') or name.endswith('/terrain'):
+        if (name.startswith('build/') and name != 'build/lobby') or name.endswith('/terrain'):
             if any(controls.search(line) for line in lines):
                 findings.append(f'{name}: obsolete in-world controls')
 

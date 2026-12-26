@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.family;
 
 import io.github.longshou.mcyukkuri.perception.CompanionMemory;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.random.ModRandom;
@@ -145,6 +146,8 @@ public final class FamilyData extends SavedData {
         int emptyAt=-1;
         public float variation;
         public boolean cancelled;
+        /** Whether the brood's mate actually perceived the birth while it ran, and whether its one-time late discovery ran. */
+        public boolean fatherAtBirth, fatherMetLate;
         public final List<Child> children = new ArrayList<>();
         public boolean complete() { return children.stream().allMatch(child -> child.born || child.eggLost); }
         public int unborn() { return (int)children.stream().filter(child -> !child.born && !child.eggLost).count(); }
@@ -344,6 +347,26 @@ public final class FamilyData extends SavedData {
         return null;
     }
     public Brood brood(UUID id) { return id == null ? null : broods.get(id); }
+    /** Marks that the brood's mate perceived the birth while it ran (persisted so a return does not replay late discovery). */
+    public void markFatherAtBirth(Brood brood) {
+        if (brood == null || brood.fatherAtBirth) return;
+        brood.fatherAtBirth = true;
+        setDirty();
+    }
+    /** Marks that the brood's mate already began its one-time late discovery reaction. */
+    public void markFatherMetLate(Brood brood) {
+        if (brood == null || brood.fatherMetLate) return;
+        brood.fatherMetLate = true;
+        setDirty();
+    }
+    /** Completed, non-cancelled broods for {@code fatherId} that he neither witnessed at birth nor already discovered late. */
+    public List<Brood> unseenCompletedBroodsFor(UUID fatherId) {
+        var out = new ArrayList<Brood>();
+        for (var b : broods.values()) {
+            if (!b.cancelled && b.complete() && !b.fatherAtBirth && !b.fatherMetLate && fatherId.equals(b.father)) out.add(b);
+        }
+        return out;
+    }
     public Person register(YukkuriEntity entity) {
         GlobalPos position = GlobalPos.of(entity.level().dimension(), entity.blockPosition());
         // computeIfAbsent can resize before finding even an existing record; parent backfill also invalidates the index.
@@ -802,6 +825,13 @@ public final class FamilyData extends SavedData {
         refusals.remove(brood.id);
         child.born=true;Person person=people.get(child.id);person.status=Status.ALIVE;locate(person,GlobalPos.of(level.dimension(),entity.blockPosition()));
         if (actualMother != null && actualMother == mother) actualMother.family().headcount().memory().born(entity.getUUID());
+        if (actualFather != null && Senses.awake(actualFather)
+                && (Senses.sees(actualFather, entity)
+                        || actualFather.getVehicle() != null && actualFather.getVehicle() == entity.getVehicle()
+                        || FamilyNest.hears(actualFather, entity)
+                        || actualFather.family().birthRole() != null)) {
+            brood.fatherAtBirth = true;
+        }
         CompanionMemory.changedCompany(entity, false);
         trackStemCompletion(brood,level);
         YukkuriWorldData.get(level).relate(child.id,brood.mother,30);YukkuriWorldData.get(level).relate(brood.mother,child.id,35);
@@ -968,7 +998,10 @@ public final class FamilyData extends SavedData {
             if(brood.fastStem)value.putBoolean("FastStem",true);
             if(brood.emptyAt>=0)value.putInt("StemEmptyAt",brood.emptyAt);
             if(brood.detachedHolder!=null)value.putUUID("DetachedHolder",brood.detachedHolder);
-            value.putFloat("Variation",brood.variation);value.putBoolean("Cancelled",brood.cancelled);ListTag children=new ListTag();
+            value.putFloat("Variation",brood.variation);value.putBoolean("Cancelled",brood.cancelled);
+            if(brood.fatherAtBirth)value.putBoolean("FatherAtBirth",true);
+            if(brood.fatherMetLate)value.putBoolean("FatherMetLate",true);
+            ListTag children=new ListTag();
             for(Child child:brood.children) {
                 CompoundTag c=new CompoundTag();c.putUUID("Id",child.id);c.putString("Variant",child.variant.name());c.putFloat("AdultScale",child.adultScale);c.putFloat("BirthScale",child.birthScale);
                 c.putInt("SubspeciesFlags",child.subspeciesFlags);
@@ -1023,6 +1056,7 @@ public final class FamilyData extends SavedData {
                 if(value.contains("StemEmptyAt",Tag.TAG_INT))brood.emptyAt=Math.clamp(value.getInt("StemEmptyAt"),0,brood.elapsed);
                 brood.detachedHolder=value.hasUUID("DetachedHolder")?value.getUUID("DetachedHolder"):null;
                 brood.variation=Math.clamp(value.getFloat("Variation"),.85f,1.15f);brood.cancelled=value.getBoolean("Cancelled");
+                brood.fatherAtBirth=value.getBoolean("FatherAtBirth");brood.fatherMetLate=value.getBoolean("FatherMetLate");
                 for(Tag childEntry:value.getList("Children",Tag.TAG_COMPOUND)) {
                     CompoundTag c=(CompoundTag)childEntry;Child child=new Child();child.id=c.getUUID("Id");child.variant=YukkuriVariant.valueOf(c.getString("Variant"));
                     child.subspeciesFlags=Math.clamp(c.getInt("SubspeciesFlags"),0,255);

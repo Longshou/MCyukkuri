@@ -1016,7 +1016,7 @@ final class Ashore implements Intent {
 
     @Override public void ended(IntentRunner.Result result) {
         if (result == IntentRunner.Result.DONE) {
-            boolean seeking = owner.family().headcount().seekingAny();
+            boolean seeking = owner.family().headcount().seekingAny() || owner.kinWitness().seekingKin();
             owner.family().headcount().look();
             owner.family().headcount().meet();
             // the outing is over and has done her good: the next one waits until she is bored ashore again;

@@ -92,7 +92,7 @@ public final class Motor {
         var control = body.getMoveControl();
         // (Vanilla's move control has already consumed its order by now - hasWanted() is false while the body is being driven - so the
         // driven step itself says it walks, and the order's coordinates are what it walks toward.)
-        if (!body.level().isClientSide && driving && limited.horizontalDistanceSqr() > 1.0E-10 && body.onGround()
+        if (!body.level().isClientSide && driving && !body.crawlShoved() && limited.horizontalDistanceSqr() > 1.0E-10 && body.onGround()
                 && !body.isInLiquid() && !body.isPassenger() && (body.motor().current() == null || body.motor().current() instanceof Walk) && BodyAbility.of(body).turnRate() > 0
                 && SurfaceApproach.overWater(body)) {
             var from = body.position();

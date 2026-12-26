@@ -57,8 +57,9 @@ class Retry:
 
 class Scenario:
     def __init__(self, sid, field, title, hint, watch, wait, lines, give=(), env=None, spot=None, retry='按 M，在「实用」里重开',
-                 asks='', note='', sub=None, vantage=(0, 14), reads=(), late=(), at_spawn=(), smoke=None, capture=None, protagonists=(), demo_ticks=None, demo_stop=None, demo_offset=None, demo_track=(), demo_tracks=()):
+                 asks='', note='', sub=None, vantage=(0, 14), reads=(), late=(), at_spawn=(), smoke=None, capture=None, protagonists=(), demo_ticks=None, demo_stop=None, demo_offset=None, demo_track=(), demo_tracks=(), life_area=False):
         self.id, self.field, self.title, self.hint = sid, field, title, hint
+        self.life_area = life_area
         # self.number is set once every scenario exists (``_number_scenes``), so that the pond tour order is known.
         self.watch, self.wait, self.retry, self.asks, self.note = watch, wait, retry, asks, note
         # Set from HANDS_ON once every scenario exists (below): the player must act to see the scene even without an item.
@@ -134,6 +135,10 @@ class Scenario:
                          'tellraw @s ' + _text(f'{following}。没反应：{self.retry}。', 'yellow',
                                                command=f'function mcylab:steps/{self.id}' if several else None)])
         if not said:
+            if self.life_area:
+                said.append(['tellraw @s ' + _text(text, color) for text, color in
+                             ((f'【{self.label}】生活区：自由逛看或打扰，没有脚本。', 'gold'), (self.watch, 'aqua'))])
+                return said
             # Until every hand scene has its steps, one that hands the player an item or is listed in HANDS_ON does not claim to run by
             # itself, unless it was seen to (RUNS_ALONE).
             spare = '给你的东西用不用都行。' if self.give else ''
@@ -257,6 +262,7 @@ _PARTS = (
     '12_smoke_verifiers_b.py',
     '13_fates_and_ends.py',
     '14_factory_slice.py',
+    '15_life_areas.py',
 )
 for _part_name in _PARTS:
     _part_path = _PARTS_DIR / _part_name

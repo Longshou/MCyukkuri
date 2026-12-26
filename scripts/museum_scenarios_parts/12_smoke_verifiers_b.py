@@ -506,6 +506,8 @@ _smoke('oni_shop', 1200, [r'\[shop\][^\n]* action=register shop=[^\n]*kind=ONI [
        forbid=[r'\[interaction\][^\n]* operation started; [^\n]* pose=PIN '],
        readout=[f'yukkuri status {STOCK} raw'])
 next(s for s in S if s.id == 'oni_shop').smoke['commands'] = [
+    # Keep a headless customer on the pavement in front of the oni shop window cage (x=13..17, glass z=14).
+    (70, _window_customer(15.5, 'oni_window_customer')),
     (100, f'execute at {BOOTH.format("reimu", 0)} positioned ~ ~1 ~ run yukkuri scenario tool_click {BOOTH.format("reimu", 0)} pin'),
     # The south-facing template puts the two counter leaves at x16 and x17 relative to the scene origin.
     (200, 'execute positioned ~17.5 ~2 ~2.5 run yukkuri scenario tool_operator enter'),
@@ -1332,6 +1334,10 @@ def _pocket_rest_verify(window):
     sessions = [m for m in re.finditer(r'facility session ended kind=CERAMIC[^\n]*completed=true\b', window)]
     if not any(sat.start() < m.start() < stood.start() for m in sessions):
         return 'no tunnel session was completed while the keeper sat'
+    bold_id = _uuid_text('pocket_park_rest', 'rest_bold')
+    too_big = [m for m in re.finditer(rf'\[play\][^\n]*uuid={bold_id} [^\n]*too big at opening kind=CERAMIC\b', window)]
+    if not any(sat.start() < m.start() < stood.start() for m in too_big):
+        return 'the oversized pet did not probe and react at the tunnel opening while the keeper sat'
     return _verify_outing_pace(window)
 
 

@@ -279,8 +279,8 @@ public final class PersonGoal extends DriveGoal {
         if (ticks < LOOK_ROUND) return Step.RUNNING;
         GameplayLog.event(body, "person", "believes the person gone person={} after={} minded={}", fix.id(), fix.age(now()), round(person().minded()));
         boolean wasAfraid = fears(fix.id());
-        body.mind().feeling().outlived(fix.id());
-        if (wasAfraid) Performances.play(body, "joy.mood_turn", Facts.of("shaken_over").band("closing"));
+        boolean eased = body.mind().feeling().outlived(fix.id());
+        if (wasAfraid && eased) Performances.play(body, "joy.mood_turn", Facts.of("shaken_over").band("closing"));
         person().believeGone();
         return Step.DONE;
     }

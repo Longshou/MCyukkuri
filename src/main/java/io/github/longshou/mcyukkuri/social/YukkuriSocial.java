@@ -326,6 +326,7 @@ public final class YukkuriSocial implements MotorOwner {
 
     public boolean humanContact() { return task == Task.PLAYER || task == Task.OWNER_RETURN; }
     public boolean contactWith(Entity person) { return humanContact() && target == person; }
+    public boolean welcoming(Entity person) { return task == Task.OWNER_RETURN && target == person; }
     /** The actual completed contact in the current social goal, without probing eligibility. */
     public UUID observedGreeting() {
         return (humanContact() || task == Task.PEER) && greeted && !retreat ? target.getUUID() : null;

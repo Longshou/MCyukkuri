@@ -218,7 +218,14 @@ public final class Chooser<E> {
                 b.tier(), b.score(), b.key().equals(heldKey), b.key()));
         offered = List.copyOf(all);
         ranked = List.copyOf(out);
-        var choice = ranked.isEmpty() ? null : ranked.getFirst().key();
+        Offer<E> first = ranked.isEmpty() ? null : ranked.getFirst();
+        Offer<E> prevTop = top == null ? null : find(ranked, top);
+        // Keep the top ordinary wish from blinking on tiny (< SWITCH_SLACK) score crossings between unrelated desires.
+        var choice = first == null ? null
+                : prevTop != null && !first.key().equals(prevTop.key())
+                        && first.tier() == Tier.ORDINARY && prevTop.tier() == Tier.ORDINARY
+                        && first.score() < prevTop.score() + DriveMath.SWITCH_SLACK
+                        ? prevTop.key() : first.key();
         if (!Objects.equals(choice, top)) {
             var was = top;
             top = choice;

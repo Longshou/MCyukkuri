@@ -1304,10 +1304,10 @@ public final class SurfaceApproach {
         var body=other==null?null:against?contactCore(actor,other,destination):other.getBoundingBox();var peer=other==null?null:other.getUUID();
         long now=actor.level().getGameTime();
         if(current==null||current.navigation!=navigation||!Objects.equals(peer,current.peer)||now-current.touched>=200){
-            stopInput(actor);current=new Approach(actor,other,body,destination);
+            stopInput(actor);doorwayWatch.restart();current=new Approach(actor,other,body,destination);
         }else if(!sameBody(body,current.body)||current.destination.distanceToSqr(destination)>=ARRIVAL*ARRIVAL
                 ||at(actor,current.destination)&&!at(actor,destination)){
-            current=new Approach(actor,current,body,destination);
+            doorwayWatch.restart();current=new Approach(actor,current,body,destination);
         }
         if(current.goal!=null&&now-current.hatsChecked>=HATS_CHECK){
             current.hatsChecked=now;

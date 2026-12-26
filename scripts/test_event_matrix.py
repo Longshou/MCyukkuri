@@ -200,6 +200,9 @@ class EventMatrixTests(unittest.TestCase):
         # Verify juvenile age is genuinely < ADULT_START (336_000).
         juv = matrix._yk_cmd('juvenile', 0, 64, 0, '66666666-6666-6666-6666-666666666666', 'c_j', 'main')
         self.assertIn('Age:144000L', juv)
+        # The five traits stand where the game reads them, in its order.
+        bold = matrix._yk_cmd('bold_mean', 0, 64, 0, '66666666-6666-6666-6666-666666666666', 'c_b', 'main')
+        self.assertIn('Personality:{Version:1,Innate:[I;50,15,85,30,35]', bold)
         # Verify carry_mouth / carry_braid species restrictions and cruel_then_kind dual operators.
         self.assertTrue(matrix.compatible('carry_mouth', 'strike_once', 'bold_kind'))
         self.assertFalse(matrix.compatible('carry_mouth', 'strike_once', 'bold_mean'))

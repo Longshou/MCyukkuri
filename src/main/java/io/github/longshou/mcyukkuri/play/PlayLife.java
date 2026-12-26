@@ -5,6 +5,8 @@ import io.github.longshou.mcyukkuri.entity.WaitImpatience;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 import io.github.longshou.mcyukkuri.intent.Commitment;
 import io.github.longshou.mcyukkuri.intent.Desire;
@@ -22,12 +24,15 @@ import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.pet.rules.HouseRule;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath.Choice;
+import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.Contest;
 import io.github.longshou.mcyukkuri.social.Temperament;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -66,6 +71,14 @@ public final class PlayLife {
 
     /** A station given up: boredom it was given up at, the sulk hold, and the tick the body's memory of it fades. */
     private record Skip(int boredom, long holdUntil, long forgetAt) {}
+    /** A facility this body found itself too big for: body width at the attempt and the tick it forgets. */
+    private record TooBig(double width, long until) {}
+    /** Opening-probe sequence when a body discovers at the entrance that it does not fit. */
+    private enum Probe { NONE, PUSH, REACT, BACK_STEP, BACK_OFF }
+    private static final int PROBE_PUSH_MIN = 16, PROBE_PUSH_MAX = 40;
+    private static final int PROBE_BACK_STEP_MAX = 30, PROBE_BACK_OFF_MIN = 45, PROBE_BACK_OFF_MAX = 70;
+    private static final int PROBE_REACT_BOLD_FIRST = 45, PROBE_REACT_BOLD_SECOND = 35;
+    private static final int PROBE_REACT_VAIN = 50, PROBE_REACT_PARENT = 65;
 
     /** The drive domain of the playground executor: one choice per facility. */
     public static final String DOMAIN = "play";
@@ -78,6 +91,12 @@ public final class PlayLife {
     private boolean scanDay;
     private final Map<BlockPos, Skip> gaveUp = new HashMap<>();
     private final Map<BlockPos, Integer> refusedAt = new HashMap<>();
+    private final Map<BlockPos, TooBig> tooBigAt = new HashMap<>();
+    private Probe probe = Probe.NONE;
+    private PlayFit.Reaction probeReaction;
+    private UUID probeYoung;
+    private int probeTicks, probeAttempt;
+    private Vec3 probeMouth, probeBack, probeAside;
     private PlayBlockEntity facility, waitingFor;
     private BlockPos lastFacility;
     /** The station this body last won in a contest and the game time its win counts until (see {@link StationWin}). */
@@ -112,6 +131,7 @@ public final class PlayLife {
      * route), not the walk to it: its authored clip holds for that movement instead of the ground walk clip.
      */
     public boolean inFacilityMovement() {
+        if (probe != Probe.NONE) return probe == Probe.PUSH;
         if (facility == null || waypoint <= entryAt) return false;
         return switch (facility.kind()) {
             case SLIDE -> waypoint - interiorAt == 6;
@@ -221,10 +241,21 @@ public final class PlayLife {
         return s != null && entity.level().getGameTime() < s.holdUntil();
     }
 
-    /** True when {@code target} was refused or recently given up on (still occupied, or within the post-give-up sulk hold). */
+    private boolean tooBigRemembered(BlockPos pos) {
+        TooBig s = tooBigAt.get(pos);
+        return s != null && entity.level().getGameTime() < s.until() && entity.getBbWidth() >= s.width() - 1e-3;
+    }
+
+    private void rememberTooBig(BlockPos pos) {
+        if (tooBigAt.size() >= MAX_REMEMBERED_GIVEUPS) tooBigAt.clear();
+        long until = entity.level().getGameTime() + PlayFit.cooldownTicks(entity.life().personality().temperament().timid());
+        tooBigAt.put(pos.immutable(), new TooBig(entity.getBbWidth(), until));
+    }
+
+    /** True when {@code target} was refused, found too small, or recently given up on (still occupied, or within the post-give-up sulk hold). */
     public boolean avoids(PlayBlockEntity target) {
         var pos = target.getBlockPos();
-        if (skipped(refusedAt, pos)) return true;
+        if (skipped(refusedAt, pos) || tooBigRemembered(pos)) return true;
         return giveUpActive(pos) && (target.occupiedByOther(entity) || giveUpHeld(pos));
     }
 
@@ -243,6 +274,10 @@ public final class PlayLife {
         if (!gaveUp.isEmpty()) {
             long now = entity.level().getGameTime();
             gaveUp.values().removeIf(skip -> entity.dailyLife().boredom() > skip.boredom() + 10 || now >= skip.forgetAt());
+        }
+        if (!tooBigAt.isEmpty()) {
+            long now = entity.level().getGameTime();
+            tooBigAt.values().removeIf(s -> now >= s.until() || entity.getBbWidth() < s.width() - 1e-3);
         }
         if (!refusedAt.isEmpty()) refusedAt.values().removeIf(at -> entity.dailyLife().boredom() > at + 10);
         if (wonStation != null && wonStation() == null) wonStation = null;
@@ -288,7 +323,7 @@ public final class PlayLife {
         }
         var out = new ArrayList<Desire>();
         for (var f : candidates) {
-            if (f.isRemoved() || skipped(refusedAt, f.getBlockPos())) continue;
+            if (f.isRemoved() || skipped(refusedAt, f.getBlockPos()) || tooBigRemembered(f.getBlockPos())) continue;
             double score = PlayWant.preference(entity, f, lastFacility);
             if (score <= 0) continue;
             var pos = f.getBlockPos();
@@ -375,7 +410,7 @@ public final class PlayLife {
     public boolean parkExhausted(List<PlayBlockEntity> facilities) {
         for (var f : facilities) {
             if (f.isRemoved() || !PlayWant.wants(entity, f)) continue;
-            if (skipped(refusedAt, f.getBlockPos())) continue;
+            if (skipped(refusedAt, f.getBlockPos()) || tooBigRemembered(f.getBlockPos())) continue;
             if (f.occupiedByOther(entity) && giveUpActive(f.getBlockPos())) continue;
             return false;
         }
@@ -648,12 +683,13 @@ public final class PlayLife {
     }
 
     private List<Vec3> ceramicLocal(PlayBlockEntity target) {
-        // Symmetric tunnel: enter from whichever mouth is closer to where the body currently stands.
+        // Symmetric tunnel: enter from whichever mouth is closer to where the body currently stands; floor slab top is 3/16.
+        double floorY = 3 / 16.0;
         double bz = PlayGeometry.local(target.getBlockPos(), target.facing(), entity.position()).z;
         if (bz > 0) {
-            return List.of(new Vec3(0, 0, 2), new Vec3(0, .125, 1), new Vec3(0, .125, 0), new Vec3(0, .125, -1), new Vec3(0, 0, -2));
+            return List.of(new Vec3(0, 0, 2), new Vec3(0, floorY, 1), new Vec3(0, floorY, 0), new Vec3(0, floorY, -1), new Vec3(0, 0, -2));
         }
-        return List.of(new Vec3(0, 0, -2), new Vec3(0, .125, -1), new Vec3(0, .125, 0), new Vec3(0, .125, 1), new Vec3(0, 0, 2));
+        return List.of(new Vec3(0, 0, -2), new Vec3(0, floorY, -1), new Vec3(0, floorY, 0), new Vec3(0, floorY, 1), new Vec3(0, 0, 2));
     }
 
     public boolean begin(PlayBlockEntity target) {
@@ -663,17 +699,20 @@ public final class PlayLife {
         if (target.kind() == PlayBlock.Kind.TRAMPOLINE
                 && (!entity.childhood().canJump() || BodyAbility.cannotSpring(entity))) return refuse("cannot_jump");
         if (entity.distanceToSqr(Vec3.atCenterOf(target.getBlockPos())) > MAX_APPROACH_SQR) return refuse("far");
+        if (tooBigRemembered(target.getBlockPos())) return refuse("too_big");
         JuiceTub.Seat seat = null;
         boolean hurt = false;
         if (target.kind() == PlayBlock.Kind.POOL) {
             if (target.juice() == 0) return refuse("tub_empty");
-            if (JuiceTub.tooBig(entity.getBbWidth())) return refuse("too_big");
-            var seats = JuiceTub.seatsFor(JuiceTub.layout(), entity.getBbWidth(), target.juice());
-            if (seats.isEmpty()) return refuse("tub_shallow");
+            boolean poolTooBig = !PlayFit.fits(target.kind().id, entity.getBbWidth(), entity.getBbHeight());
+            if (!poolTooBig) {
+                var seats = JuiceTub.seatsFor(JuiceTub.layout(), entity.getBbWidth(), target.juice());
+                if (seats.isEmpty()) return refuse("tub_shallow");
+                seat = seats.get(Math.floorMod(entity.getUUID().hashCode(), seats.size()));
+            }
             hurt = entity.body().hasJuiceTreatableWound();
             soakRule = null;
             if (!tubPermitted(hurt)) return refuse("house_rule");
-            seat = seats.get(Math.floorMod(entity.getUUID().hashCode(), seats.size()));
         }
         var tub = seat == null ? null : JuiceTub.route(JuiceTub.layout(), seat);
         int localSeatAt = tub == null ? -1 : tub.seat();
@@ -683,7 +722,9 @@ public final class PlayLife {
                     new Vec3(0, .75, -.9), new Vec3(0, 1, -.4), new Vec3(0, 1, 0), new Vec3(0, 0, 2.8));
             case TRAMPOLINE -> List.of(new Vec3(0, 0, -1.7), new Vec3(0, PlayBlock.BED_HEIGHT, 0),
                     new Vec3(0, 0, Math.max(1.7, PlayBlock.RIM_RADIUS + entity.getBbWidth() / 2.0 + .22)));
-            case POOL -> tub.points().stream().map(p -> new Vec3(p[0], p[1], p[2])).toList();
+            case POOL -> tub != null ? tub.points().stream().map(p -> new Vec3(p[0], p[1], p[2])).toList()
+                    : List.of(new Vec3(0, 0, (JuiceTub.layout().stoolFrontZ() - 4) / 16.0),
+                            new Vec3(0, 0, JuiceTub.layout().stoolFrontZ() / 16.0));
         };
         var points = buildRoute(target, local);
         var first = points.getFirst();
@@ -832,6 +873,7 @@ public final class PlayLife {
         }
         if (!valid()) { stop(); return; }
         elapsed++;
+        if (probe != Probe.NONE) { tickTooBigProbe(); return; }
         Vec3 target = route.get(waypoint);
         double distance = target.subtract(entity.position()).horizontalDistance();
         entity.getLookControl().setLookAt(target.x, entity.getEyeY(), target.z, 25, 25);
@@ -922,6 +964,15 @@ public final class PlayLife {
             return;
         }
         approachWalk.stop();
+        if (waypoint == entryAt + 1 && !PlayFit.fits(facility.kind().id, entity.getBbWidth(), entity.getBbHeight())) {
+            Vec3 mouth = PlayGeometry.world(facility.getBlockPos(), facility.facing(),
+                    0, 0, PlayFit.mouthZ(facility.kind().id, interiorLocal.getFirst().z));
+            if (entity.position().subtract(mouth).horizontalDistance() <= entity.getBbWidth() / 2.0 + 1.0
+                    || distance <= 0.25) {
+                beginTooBigProbe();
+                return;
+            }
+        }
         // The facility's own route is no route of the navigation: pressed against a body on it, it asks the same way.
         if ((entity.horizontalCollision || entity.motor().contact.pushedThisTick(entity.level().getGameTime()))
                 && entity.getNavigation() instanceof YukkuriGroundNavigation way) way.askWay(target);
@@ -944,6 +995,148 @@ public final class PlayLife {
             double effort = facility.kind() == PlayBlock.Kind.SLIDE && rel >= 1 && rel <= 5 ? 0.85 : 1.0;
             PlayMotion.routeStep(entity, target, effort);
         }
+    }
+
+    private YukkuriEntity findFittingYoung() {
+        if (!entity.family().adult()) return null;
+        var center = Vec3.atCenterOf(facility.getBlockPos());
+        return entity.level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(8),
+                y -> y != entity && y.isAlive() && !y.family().adult() && Bonds.parentOf(entity, y)
+                        && y.distanceToSqr(center) <= 64
+                        && PlayFit.fits(facility.kind().id, y.getBbWidth(), y.getBbHeight())
+                        && Senses.sees(entity, y))
+                .stream().min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
+    }
+
+    private void beginTooBigProbe() {
+        var entry = interiorLocal.getFirst();
+        double mz = PlayFit.mouthZ(facility.kind().id, entry.z);
+        probeMouth = PlayGeometry.world(facility.getBlockPos(), facility.facing(), 0, 0, mz);
+        probeBack = route.get(entryAt);
+        double backZ = entry.z + (entry.z >= 0 ? 1.0 : -1.0);
+        int side = preferredSide(facility);
+        probeAside = probeBack;
+        for (int s : new int[]{side, -side}) {
+            Vec3 cand = PlayGeometry.world(facility.getBlockPos(), facility.facing(), s * 1.35, 0, backZ);
+            if (clearOfOthers(cand) && !entity.level().getBlockCollisions(entity,
+                    entity.getBoundingBox().move(cand.subtract(entity.position()))).iterator().hasNext()) {
+                probeAside = cand;
+                break;
+            }
+        }
+        probe = Probe.PUSH;
+        probeReaction = null;
+        probeYoung = null;
+        probeTicks = 0;
+        probeAttempt = 1;
+        Performances.play(entity, "neutral.play_too_big_push", Facts.of(""));
+    }
+
+    private void tickTooBigProbe() {
+        probeTicks++;
+        switch (probe) {
+            case PUSH -> {
+                boolean moving = PlayMotion.probeOpening(entity, probeMouth, entity.getBbWidth() / 2.0 + 0.04);
+                entity.getLookControl().setLookAt(probeMouth.x, entity.getEyeY(), probeMouth.z, 30, 30);
+                if (moving && probeTicks < PROBE_PUSH_MAX || probeTicks < PROBE_PUSH_MIN) return;
+                SurfaceApproach.stopWalking(entity);
+                var env = PlayFit.envelope(facility.kind().id);
+                if (probeAttempt == 1) {
+                    var young = findFittingYoung();
+                    probeYoung = young == null ? null : young.getUUID();
+                    probeReaction = PlayFit.reaction(young != null, entity.life().personality().temperament());
+                    GameplayLog.event(entity, "play", "too big at opening kind={} at={} width={} height={} clear={} reaction={} attempt={}",
+                            facility.kind(), facility.getBlockPos(),
+                            String.format(Locale.ROOT, "%.3f", entity.getBbWidth()),
+                            String.format(Locale.ROOT, "%.3f", entity.getBbHeight()),
+                            String.format(Locale.ROOT, "%.3f", env.clearWidthFor(entity.getBbHeight())),
+                            probeReaction, probeAttempt);
+                    switch (probeReaction) {
+                        case BOLD -> {
+                            Performances.play(entity, "anger.play_too_big_bold", Facts.of("play_too_big_bold"));
+                            probe = Probe.REACT;
+                        }
+                        case VAIN -> {
+                            Performances.play(entity, "anger.play_too_big_vain", Facts.of("play_too_big_vain"));
+                            probe = Probe.REACT;
+                        }
+                        case PARENT_PROUD -> {
+                            Performances.play(entity, "joy.play_too_big_parent", Facts.of("play_too_big_parent"));
+                            probe = Probe.REACT;
+                        }
+                        case TIMID -> {
+                            Performances.play(entity, "fear.play_too_big_timid", Facts.of("play_too_big_timid"));
+                            probe = Probe.BACK_OFF;
+                        }
+                    }
+                } else {
+                    GameplayLog.event(entity, "play", "too big at opening kind={} at={} width={} height={} clear={} reaction={} attempt={}",
+                            facility.kind(), facility.getBlockPos(),
+                            String.format(Locale.ROOT, "%.3f", entity.getBbWidth()),
+                            String.format(Locale.ROOT, "%.3f", entity.getBbHeight()),
+                            String.format(Locale.ROOT, "%.3f", env.clearWidthFor(entity.getBbHeight())),
+                            probeReaction, probeAttempt);
+                    Performances.play(entity, "anger.play_too_big_bold", Facts.of("").band("again"));
+                    probe = Probe.REACT;
+                }
+                probeTicks = 0;
+            }
+            case REACT -> {
+                SurfaceApproach.stopWalking(entity);
+                Vec3 look = probeMouth;
+                if (probeReaction == PlayFit.Reaction.PARENT_PROUD && probeYoung != null
+                        && entity.level() instanceof ServerLevel level
+                        && level.getEntity(probeYoung) instanceof YukkuriEntity y && y.isAlive()) {
+                    look = y.getEyePosition();
+                    PlayMotion.faceToward(entity, y.position());
+                }
+                entity.getLookControl().setLookAt(look.x, look.y, look.z, 30, 30);
+                int hold = switch (probeReaction) {
+                    case PARENT_PROUD -> PROBE_REACT_PARENT;
+                    case VAIN -> PROBE_REACT_VAIN;
+                    case BOLD -> probeAttempt == 1 ? PROBE_REACT_BOLD_FIRST : PROBE_REACT_BOLD_SECOND;
+                    case TIMID -> PROBE_BACK_OFF_MIN;
+                };
+                if (probeTicks < hold) return;
+                if (probeReaction == PlayFit.Reaction.BOLD && probeAttempt == 1) {
+                    probe = Probe.BACK_STEP;
+                    probeTicks = 0;
+                } else {
+                    probe = Probe.BACK_OFF;
+                    probeTicks = 0;
+                }
+            }
+            case BACK_STEP -> {
+                double dist = probeBack.subtract(entity.position()).horizontalDistance();
+                if (dist > 0.35 && probeTicks < PROBE_BACK_STEP_MAX) {
+                    PlayMotion.routeStep(entity, probeBack, 0.75);
+                    return;
+                }
+                probeAttempt = 2;
+                probe = Probe.PUSH;
+                probeTicks = 0;
+                Performances.play(entity, "neutral.play_too_big_push", Facts.of(""));
+            }
+            case BACK_OFF -> {
+                Vec3 exit = probeReaction == PlayFit.Reaction.TIMID ? probeBack : probeAside;
+                double dist = exit.subtract(entity.position()).horizontalDistance();
+                if (dist > 0.35 && probeTicks < PROBE_BACK_OFF_MAX) {
+                    PlayMotion.routeStep(entity, exit, 0.75);
+                    return;
+                }
+                SurfaceApproach.stopWalking(entity);
+                entity.getLookControl().setLookAt(probeMouth.x, entity.getEyeY(), probeMouth.z, 30, 30);
+                if (probeReaction == PlayFit.Reaction.TIMID && probeTicks < PROBE_BACK_OFF_MIN) return;
+                finishTooBig();
+            }
+            case NONE -> finishTooBig();
+        }
+    }
+
+    private void finishTooBig() {
+        rememberTooBig(facility.getBlockPos());
+        stopReason = "too_big";
+        stop();
     }
 
     private void finishPass(boolean trampoline) {
@@ -1058,9 +1251,10 @@ public final class PlayLife {
         }
         approachWalk.stop();
         waypointDeadline = asideDeadline = 0;
+        probe = Probe.NONE; probeReaction = null; probeYoung = null; probeTicks = probeAttempt = 0; probeMouth = probeBack = probeAside = null;
         springing = false; peakVoiced = false; playVoiced = false; stopReason = null;
         facility = null; route = List.of(); interiorLocal = List.of(); entryAt = 0; interiorAt = 0; asideAt = -1; soakAt = -1; soakTicks = 0; soakHurt = false; soakRule = null;
-        if (!log) { gaveUp.clear(); refusedAt.clear(); lastFacility = null; }
+        if (!log) { gaveUp.clear(); refusedAt.clear(); tooBigAt.clear(); lastFacility = null; }
         entity.getNavigation().stop();
     }
 

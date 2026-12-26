@@ -698,7 +698,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     boolean founding() { return task == Task.FOUND; }
     @Override public void passiveTick() {
         nestBuild.clock();
-        if (restlessAt == 0) restlessAt = level().getGameTime() + restTicks();
+        if (restlessAt == 0 && !SceneHold.held(animal)) restlessAt = level().getGameTime() + restTicks();
         PreyEyes.assess(animal);
         play.releaseStaleHold();
         if (naturalSpawn && !SceneHold.held(animal)) { // a scene hold defers the one-shot nest request until release
@@ -1273,7 +1273,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (pressure > 0) want(out, plan("found", null, Task.FOUND, () -> {}), Tier.ORDINARY, pressure);
         else if (animal.onGround() && nestBuild.seesSite())
             want(out, plan("found", null, Task.FOUND, () -> {}), Tier.ORDINARY, PredatorNeeds.SURVEY);
-        boolean restless = level().getGameTime() >= restlessAt;
+        boolean restless = restlessAt > 0 && level().getGameTime() >= restlessAt;
         if (restless && wildAdult && !nestBuild.wantsSurvey() && !animal.life().hasUrgentNeed() && (roost || energy >= PredatorNeeds.TIRED && !dark))
             want(out, spotPlan("perch", roost, Task.PERCH, () -> PerchSearch.find(animal, home == null ? animal.blockPosition() : home,
                     lastPerch, previousPerch, roost)), Tier.ORDINARY, PredatorNeeds.perch(lastIdle == Task.PATROL));

@@ -29,6 +29,7 @@ import uuid
 sys.dont_write_bytecode = True
 import event_matrix_judge as judge
 import headless_server as server
+from museum_dsl import personality
 import smoke_museum
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -114,7 +115,7 @@ BODIES = {
     'baby': ('marisa', 'baby', 'NORMAL', 'NORMAL', 0, dict(boldness=35, friendliness=60, attachment=75, self_control=30, intelligence=35)),
     'predator': ('remilia', 'adult', 'NORMAL', 'NORMAL', 0, dict(boldness=80, friendliness=20, attachment=40, self_control=60, intelligence=60)),
     'tall': ('reimu', 'adult', 'NORMAL', 'NORMAL', 1, dict(boldness=50, friendliness=50, attachment=50, self_control=50, intelligence=50)),
-    'deficient': ('marisa', 'adult', 'NORMAL', 'SPARSE_HAIR', 0, dict(boldness=30, friendliness=55, attachment=60, self_control=35, intelligence=35)),
+    'deficient': ('marisa', 'adult', 'NORMAL', 'SPARSE_HAIR', 0, dict(boldness=30, friendliness=75, attachment=60, self_control=35, intelligence=35)),
 }
 
 LAND_BODIES = ('bold_kind', 'bold_mean', 'timid_kind', 'timid_mean', 'tall', 'deficient')
@@ -452,7 +453,7 @@ def _yk_cmd(body_id, x, y, z, u_str, cell_id, role, *, stage_override=None, scal
     life = (
         f'Nutrition:{float(nutrition)}f,Energy:{float(energy)}f,Hygiene:90f,Bladder:0f,Urine:0f,Accessory:1b,'
         f'RestWait:{rest_wait},SocialWait:{social_wait},'
-        + ','.join(f'{k[0].upper() + k[1:]}:{v}' for k, v in traits.items())
+        + personality(**traits)
     )
     parts = [
         f'Tags:[{tags}]',
@@ -645,7 +646,8 @@ def _build_cell_setup(cell, cx, cz, slot, game_time=0):
         c1 = u('child')
         sight = (f'KnownYoung:[{{Child:{uuid_nbt(c1)},Maternal:1b,Dimension:"minecraft:overworld",'
                  f'X:{cx + 2.5}d,Y:{FEET}d,Z:{cz + 5.5}d,Heading:180f,Mode:"CLEAR",Tick:{game_time}L,Cry:-1L}}]')
-        setup.append(_yk_cmd(b, main_x - 1.5, main_y, main_z - 2.0, main_u, cid, 'main', energy=85, nutrition=85, extra=sight))
+        # Clear of the shed's south-east post (cx - 1, cz - 2).
+        setup.append(_yk_cmd(b, main_x - 1.5, main_y, main_z + 0.5, main_u, cid, 'main', energy=85, nutrition=85, extra=sight))
         setup.append(_yk_cmd('juvenile', cx + 3.5, main_y, cz - 3.5, c1, cid, 'child', stage_override='juvenile', energy=80, nutrition=80,
                              kin=f'Mother:{uuid_nbt(main_u)}'))
         late += [f'yukkuri scenario home {main_u} {cx - 3} {FEET} {cz - 4}', f'yukkuri scenario home {c1} {cx - 3} {FEET} {cz - 4}']
@@ -693,7 +695,8 @@ def _build_cell_setup(cell, cx, cz, slot, game_time=0):
         setup.append(_yk_cmd('bold_kind', stranger_x, bank_y, main_z + 0.5, su, cid, 'stranger', energy=85, nutrition=85))
     if e == 'peer_pushes':
         pu = u('peer')
-        peer_x = bank_x if is_pond else main_x + 1.4
+        # East of the searching mother stands the wall that hides her child.
+        peer_x = bank_x if is_pond else main_x - 3.0 if m == 'searching_child' else main_x + 1.4
         setup.append(_yk_cmd('bold_mean', peer_x, bank_y, main_z, pu, cid, 'peer', energy=90, nutrition=85))
         late.append(f'yukkuri scenario relate {main_u} {pu} -60')
     if e == 'predator_comes':
@@ -1052,7 +1055,7 @@ def run_batch(st, batch, batch_idx, worktree, controls_map, out_dir):
         main_u = metas[cid]['roles']['main']
         ctrl_key = (c['moment'], c['body'], c['seed'])
         ctrl_rec = None if c['event'] == 'control' else controls_map.get(ctrl_key)
-        rec = judge.judge_cell(timed, per_cell[cid], ctrl_rec, global_errors, rules_by_uuid.get(main_u))
+        rec = judge.judge_cell(dict(timed, traits=BODIES[timed['body']][5]), per_cell[cid], ctrl_rec, global_errors, rules_by_uuid.get(main_u))
         results.append(rec)
         if rec['verdict'] != 'ok':
             snip_dir = out_dir / 'nonok_logs'
@@ -1069,7 +1072,26 @@ def run_batch(st, batch, batch_idx, worktree, controls_map, out_dir):
                         trace_snips.append(f'[st_dt={t - t_ev_c:+d}] b={bf[0]} f={bf[1]} sl={bf[2]} hp={bf[3]}')
                         last_bf = bf
             hdr = [f'meta: cid={cid} {c["moment"]} x {c["event"]} x {c["body"]} t_start={t_start} t_event={t_ev_c} t_blow={cell_t_blow.get(cid)} t_hp_drop={rec.get("t_hp_drop")} t_end={t_end} ready_ok={cell_ready.get(cid)} wait={t_ev_c - t_start}t rules_kept={len(rec.get("rule_hits", ()))} rules_dedup={rec.get("rule_deduped", 0)}']
-            out_lines = hdr + ['--- key events ---'] + key_lines[:60] + ['--- main trace transitions ---'] + trace_snips[:80] + ['--- log ---']
+            hit_ticks = [h['tick'] for h in rec.get('rule_hits', ()) if isinstance(h, dict) and isinstance(h.get('tick'), int)]
+            hit_lines = []
+            if hit_ticks:
+                seen_hit = set()
+                for _, ln in per_cell[cid]['raw']:
+                    if 'accessory.detail:' in ln or 'accessory.contacts:' in ln:
+                        continue
+                    tm = re.search(r'\bt=(\d+)\b', ln)
+                    if not tm:
+                        continue
+                    t_ln = int(tm.group(1))
+                    if any(ht - 100 <= t_ln <= ht + 20 for ht in hit_ticks) and ln not in seen_hit:
+                        seen_hit.add(ln)
+                        hit_lines.append(ln)
+                if len(hit_lines) > 300:
+                    hit_lines = hit_lines[:150] + ['... (truncated) ...'] + hit_lines[-150:]
+            out_lines = hdr + ['--- key events ---'] + key_lines[:60] + ['--- main trace transitions ---'] + trace_snips[:80]
+            if hit_lines:
+                out_lines += ['--- rule hit window ---'] + hit_lines
+            out_lines += ['--- log ---']
             if len(meaningful) > 120:
                 meaningful = meaningful[:50] + ['... (truncated) ...'] + meaningful[-70:]
             out_lines += meaningful

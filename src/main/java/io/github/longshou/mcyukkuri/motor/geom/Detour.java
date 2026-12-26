@@ -199,7 +199,7 @@ public final class Detour {
      *  body turns: a neighbour that reaches only that far into it leaves a passage as wide as the body needs. */
     private static boolean open(List<double[]> corners, List<Box> boxes, Box except, double fx, double fz, double tx, double tz, double clear) {
         for (var p : corners)
-            for (var b : boxes) if (b != except && b.gap(p[0], p[1]) < room(b, fx, fz, tx, tz, clear) - PAST) return false;
+            for (var b : boxes) if (b != except && b.gap(p[0], p[1]) < room(b, fx, fz, tx, tz, clear) - (b.id() < 0 ? 0 : PAST)) return false;
         return true;
     }
 

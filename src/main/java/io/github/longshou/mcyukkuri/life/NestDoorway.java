@@ -292,7 +292,8 @@ public final class NestDoorway {
     public static List<Detour.Box> rim(YukkuriEntity actor, CareBlockEntity bed) {
         var d = shape(bed); var origin = bed.centre();
         double opening = passes(actor, d) + Occupancy.foot(actor.getBbWidth());
-        return NestApproach.rim(origin.x, origin.z, d.facing().getStepX(), d.facing().getStepZ(), bed.bed().levelHalf(), d.inner(), d.outer(), opening);
+        return NestApproach.rim(origin.x, origin.z, d.facing().getStepX(), d.facing().getStepZ(),
+                bed.bed().levelHalf(), d.inner(), d.outer(), opening, bed.bed().softBox() ? 0 : bed.bed().corner());
     }
 
     /** Whether a body of this width lying at {@code at} leaves a standard adult the way into the bed. */

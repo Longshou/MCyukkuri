@@ -20,6 +20,8 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
@@ -29,13 +31,15 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 /** Short-lived client shards and merged sticky traces for an already-completed body event. */
 public final class BodyEffectsRenderer {
-    private static final int MAX_TRACES = 128, MAX_PER_CHUNK = 32;
+    private static final int MAX_TRACES = 128, MAX_PER_CHUNK = 32, MAX_DISSOLVES = 32, DISSOLVE_STEP = 5, DISSOLVE_PUFFS = 3;
     private static final ArrayDeque<Fragment> FRAGMENTS = new ArrayDeque<>();
     /** In insertion order so pressure evicts the least recently refreshed trace first. */
     private static final ArrayDeque<Trace> TRACES = new ArrayDeque<>();
+    private static final ArrayDeque<DissolvePuff> DISSOLVES = new ArrayDeque<>();
     private static final EnumMap<Kind, RenderType> LAYERS = new EnumMap<>(Kind.class);
     static {
         for (var kind : Kind.values()) LAYERS.put(kind, RenderType.entityTranslucent(MCYukkuri.id(kind.texture)));
@@ -66,6 +70,48 @@ public final class BodyEffectsRenderer {
         long born;
         Trace(Kind kind, int tint, Vec3 position, float size, float yaw, long born) {
             this.kind = kind; this.tint = tint; this.position = position; this.size = size; this.yaw = yaw; this.born = born;
+        }
+    }
+
+    private static final class DissolvePuff {
+        final Vec3 at;
+        final float width, height;
+        final String asset;
+        final boolean inWater;
+        int age;
+        DissolvePuff(Vec3 at, float width, float height, String asset, boolean inWater) {
+            this.at = at; this.width = width; this.height = height; this.asset = asset; this.inWater = inWater;
+        }
+    }
+
+    /** Queues a short three-puff breakup in the body's own filling colours where remains dissolved in water. */
+    static void queueDissolve(ClientLevel level, Vec3 at, float width, float height, String asset, boolean inWater) {
+        resetFor(level);
+        while (DISSOLVES.size() >= MAX_DISSOLVES) DISSOLVES.removeFirst();
+        var burst = new DissolvePuff(at, width, height, asset, inWater);
+        emitDissolvePuff(level, burst, 0);
+        DISSOLVES.addLast(burst);
+    }
+
+    private static void emitDissolvePuff(ClientLevel level, DissolvePuff burst, int puff) {
+        Vector3f core = HairWoundAssets.coreColourFor(burst.asset);
+        Vector3f deep = HairWoundAssets.deepFillingFor(burst.asset);
+        float size = 1.05f - .15f * puff;
+        var lightDust = new DustParticleOptions(new Vector3f(core.x / 255f, core.y / 255f, core.z / 255f), size);
+        var darkDust = new DustParticleOptions(new Vector3f(deep.x / 255f, deep.y / 255f, deep.z / 255f), size * .9f);
+        var rng = level.random;
+        double h = Math.max(.2, burst.height), r = Math.max(.2, burst.width * .45);
+        for (int i = 0; i < 8; i++) {
+            double x = burst.at.x + (rng.nextDouble() * 2 - 1) * r;
+            double y = burst.at.y + h * (.1 + .8 * rng.nextDouble());
+            double z = burst.at.z + (rng.nextDouble() * 2 - 1) * r;
+            level.addParticle((i & 1) == 0 ? lightDust : darkDust, x, y, z, 0, .01, 0);
+        }
+        if (burst.inWater) for (int i = 0; i < 3; i++) {
+            double x = burst.at.x + (rng.nextDouble() * 2 - 1) * r;
+            double y = burst.at.y + h * (.15 + .5 * rng.nextDouble());
+            double z = burst.at.z + (rng.nextDouble() * 2 - 1) * r;
+            level.addParticle(ParticleTypes.BUBBLE, x, y, z, 0, .04, 0);
         }
     }
 
@@ -121,6 +167,14 @@ public final class BodyEffectsRenderer {
             }
         }
         TRACES.removeIf(trace -> now - trace.born >= trace.kind.lifetime);
+        for (Iterator<DissolvePuff> it = DISSOLVES.iterator(); it.hasNext();) {
+            var burst = it.next();
+            if (++burst.age % DISSOLVE_STEP == 0) {
+                int puff = burst.age / DISSOLVE_STEP;
+                if (puff < DISSOLVE_PUFFS) emitDissolvePuff(mc.level, burst, puff);
+                if (puff >= DISSOLVE_PUFFS - 1) it.remove();
+            }
+        }
     }
 
     private static void addTrace(Kind kind, int tint, Vec3 position, float size, float yaw, long now) {
@@ -216,6 +270,6 @@ public final class BodyEffectsRenderer {
 
     public static void unload(LevelEvent.Unload event) { if (event.getLevel() == clientLevel) clear(); }
     private static void resetFor(ClientLevel level) { if (clientLevel != level) { clear(); clientLevel = level; } }
-    private static void clear() { FRAGMENTS.clear(); TRACES.clear(); clientLevel = null; }
+    private static void clear() { FRAGMENTS.clear(); TRACES.clear(); DISSOLVES.clear(); clientLevel = null; }
     private BodyEffectsRenderer() {}
 }

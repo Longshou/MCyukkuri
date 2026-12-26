@@ -56,7 +56,7 @@ final class ChildCall {
     private int ticks, rounds;
     /** Parent: the child her rounds count for, the tick her current call began and the earliest tick of the next one. */
     private UUID called;
-    private long callStart = -1, nextCall;
+    private long callStart = -1, nextCall, retryAt;
     /** Parent: when she began to look for that child (-1: she does not), the stage her rounds were called in, when she last saw it, and when she last heard it answer. */
     private long since = -1, sighted = UNSEEN, spotted = UNSEEN, lastHeardAt = UNSEEN;
     private long nextPeerAsk, nextLament;
@@ -221,7 +221,7 @@ final class ChildCall {
         missingBeckon = o.headcount().unresolved(child);
         if (missingBeckon && since < 0) since = o.level().getGameTime();
         rounds = 0;
-        nextCall = 0;
+        nextCall = retryAt = 0;
     }
 
     long beckonReady() { return nextSpeech("addr_child"); }
@@ -232,6 +232,7 @@ final class ChildCall {
         boolean unresolved = missingBeckon && o.headcount().unresolved(child);
         if (unresolved && since < 0) since = now;
         if (phase == Phase.NONE) {
+            if (now < retryAt) return true;
             var worry = unresolved ? worry(child) : SearchWorry.ASKING;
             String line = !unresolved || rounds == 0 && worry == SearchWorry.ASKING ? "addr_child" : worry.line;
             if (now < nextCall || rounds >= rounds(e) && (!unresolved || worry == voiced)) return false;
@@ -255,11 +256,12 @@ final class ChildCall {
                 if (unresolved && !received(child) && lastHeardAt < callStart) lament(child);
             }
         }
-        return beckoning();
+        return beckoning() || now < retryAt;
     }
 
     int beckonRounds() { return rounds; }
     boolean beckoning() { return (phase == Phase.CALL || phase == Phase.LISTEN) && beckon; }
+    boolean beckonSpeaking() { return emitted != null && emitted.kind() == Kind.BECKON && o.level().getGameTime() <= emitted.speechEnd(); }
     boolean beckoningMissing() { return beckoning() && missingBeckon && since >= 0; }
     boolean answeringBeckon() { return phase == Phase.ANSWER && beckon; }
     boolean received(UUID child) { return reply != null && reply.equals(emitted) && child.equals(reply.child()); }
@@ -271,7 +273,7 @@ final class ChildCall {
         called = null;
         emitted = reply = null;
         rounds = 0;
-        nextCall = 0;
+        nextCall = retryAt = 0;
         since = -1;
         voiced = SearchWorry.ASKING;
         lastHeardAt = UNSEEN;
@@ -301,7 +303,7 @@ final class ChildCall {
         if (phase != Phase.ANSWER) stop();
         called = null;
         rounds = 0;
-        nextCall = 0;
+        nextCall = retryAt = 0;
         since = -1;
         voiced = SearchWorry.ASKING;
         sighted = spotted = lastHeardAt = UNSEEN;
@@ -514,7 +516,14 @@ final class ChildCall {
         if (kind == Kind.BECKON) GameplayLog.event(parent, "family", "beckon call child={} round={}/{} spoken={}",
                 child, number, rounds(parent), spoken);
         if (kind == Kind.GLASS) GameplayLog.event(parent, "family", "glass call child={} spoken={}", child, spoken);
-        if (!spoken) return;
+        if (!spoken) {
+            if (kind == Kind.BECKON && round == callStart && child.equals(called) && phase == Phase.CALL) {
+                phase = Phase.NONE;
+                rounds = Math.max(0, rounds - 1);
+                retryAt = o.level().getGameTime() + 20;
+            }
+            return;
+        }
         long now = o.level().getGameTime();
         var call = new FamilyCall(parent.getUUID(), child, now, parent.speechEnd(), now + interval(parent), kind);
         if (round == callStart && child.equals(called)) emitted = call;

@@ -1389,6 +1389,12 @@ public final class HumanNpc extends PathfinderMob {
             }
             if (goingHome()) {
                 clearAttention();
+                var pet = !finishingDoorway() ? welcomingPet() : null;
+                if (pet != null) {
+                    if (clearBeforeStopping(position())) getNavigation().stop();
+                    getLookControl().setLookAt(pet, 30, 30);
+                    return;
+                }
                 var home = Vec3.atBottomCenterOf(home());
                 if (finishingDoorway() || distanceToSqr(home) <= 2) {
                     if (clearBeforeStopping(home)) getNavigation().stop();
@@ -1436,6 +1442,12 @@ public final class HumanNpc extends PathfinderMob {
             if(desired==null || !reserveDose(patient, desired))return false;
             dose=desired;
             return true;
+        }
+        private YukkuriEntity welcomingPet() {
+            return level().getEntitiesOfClass(YukkuriEntity.class, getBoundingBox().inflate(3),
+                    y -> y.isAlive() && y.pet().ownedBy(getUUID()) && y.social().welcoming(HumanNpc.this)
+                            && distanceToSqr(y) <= 9 && hasLineOfSight(y))
+                    .stream().min(Comparator.comparingDouble(HumanNpc.this::distanceToSqr)).orElse(null);
         }
         private void clearAttention() {
             if (dose != null) returnUnusedDose();

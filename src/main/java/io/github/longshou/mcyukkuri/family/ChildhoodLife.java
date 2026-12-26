@@ -511,7 +511,11 @@ public final class ChildhoodLife implements CareGoal.Work {
         var stand = Vec3.atBottomCenterOf(practiceTarget);
         var result = crawl.tick("crawl", entity, stand, .40, () -> entity.distanceToSqr(stand) < .09);
         if (result == IntentRunner.Result.DONE) practiceTarget = null;
-        else if (result != IntentRunner.Result.RUNNING) stop();
+        else if (result != IntentRunner.Result.RUNNING) {
+            practiceTarget = null;
+            practiceRest = 40;
+            stop();
+        }
     }
 
     private void completeCrawl() {

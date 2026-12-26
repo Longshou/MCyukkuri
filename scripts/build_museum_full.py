@@ -164,25 +164,18 @@ def validate_builds():
 
 # ============================================================================== guide book
 def book_command():
-    pages = ['油库里试玩场\n\n按 M 打开菜单。「待看」汇总待试玩项目，「场景」按场地列出表演，选择后直接到观察点。\n\n'
-             '「实用」可重开、清场、回大厅，或调整倍速、时间、天气和观察标签。推进一段时间后恢复原速度。']
+    by_id = {s.id: s for s in museum_scenarios.S}
+    pages = ['油库里试玩场\n\n按 M 打开菜单。「今天要看的」列出今日待看卡片，「生活区」列出四个自由生态区。\n\n'
+             '「实用」可重开、清场、回大厅，或调整倍速、时间、天气和观察标签。'
+             '其余场景仍留在世界里，输入 /yukkuri go <编号>（如 PD-03）可直达。\n\n'
+             '看到不对的地方按 J「记一笔」，自动留住前 30 秒与截图。']
     pages.append('与油库里互动\n\n双手空着右键交谈或摸摸自家宠物；按互动键（默认 R）对准个体打开互动轮盘，中心圆盘进档案窗。\n'
                  '手持食水右键喂食。工具直接对个体右键，剪刀会询问剪哪里。\n'
                  '手持饰物右键归还，潜行右键挂在上方支撑物下。观察状态也可用望远镜或观察笔记。')
-    for gid, gtitle in GROUPS:
-        for f in FIELDS:
-            if f.group != gid:
-                continue
-            if f.id == 'village':
-                pages.append(f'{gtitle} · {f.title}\n\n{f.blurb}\n\n在「实用」页选择村庄样式。')
-                continue
-            if f.reserved:
-                continue
-            entries = [f'· {s.label}' + (f'（{s.tag}）' if s.tag else '') for s in f.scenarios]
-            # A book page shows about 14 short lines and does not scroll: the field's blurb on a page of its own, then six scenes a page.
-            pages.append(f'{gtitle} · {f.title}\n\n{f.blurb}\n\n共 {len(entries)} 个场景，见后页')
-            for start in range(0, len(entries), 6):
-                pages.append(f'{f.title}（{start // 6 + 1}）\n' + '\n'.join(entries[start:start + 6]))
+    lines = [f'· {by_id[sid].title}（{by_id[sid].number}）\n  {by_id[sid].watch}' for sid in museum_scenarios.LIFE_AREAS if sid in by_id]
+    pages.append('生活区（无脚本）\n\n' + '\n'.join(lines[:2]))
+    if len(lines) > 2:
+        pages.append('生活区（续）\n\n' + '\n'.join(lines[2:]))
     items = ','.join(_q(js({'text': page})) for page in pages)
     return 'give @s minecraft:written_book[minecraft:written_book_content={title:"油库里试玩场导览",author:"MCyukkuri",pages:[' + items + ']}]'
 
@@ -345,11 +338,12 @@ def build_pack(world):
         for scenario in f.scenarios:
             cancel += [f'schedule clear {NS}:smoke/{scenario.id}/{i}'
                        for i, _ in enumerate((scenario.smoke or {}).get('commands', ()))]
-            cancel += [f'schedule clear {NS}:scn/{scenario.id}_{step}' for step in ('hold3', 'hold2', 'hold1', 'go')]
+            if not scenario.life_area:
+                cancel += [f'schedule clear {NS}:scn/{scenario.id}_{step}' for step in ('hold3', 'hold2', 'hold1', 'go')]
         # Java retains every UUID that visited the field, even after capture, death or unloading.
         clear_entities = f'yukkuri clear {bx1} {by1} {bz1} {bx2} {by2} {bz2} {field_mark(f)}'
         cancel_timers = [f'schedule clear {NS}:{name}' for name in UTIL_TIMERS]
-        sweep = [f'function {NS}:util/speed_1x', 'gamerule randomTickSpeed 3'] + cancel_random_ticks + reset_spawning + cancel + cancel_late + cancel_timers + [clear_entities,
+        sweep = [f'function {NS}:util/speed_1x', 'gamerule randomTickSpeed 3', 'gamerule doDaylightCycle false', 'gamerule doWeatherCycle false'] + cancel_random_ticks + reset_spawning + cancel + cancel_late + cancel_timers + [clear_entities,
                  f'function {NS}:field/{f.id}/terrain',
                  f'yukkuri clear {bx1} {by1} {bz1} {bx2} {by2} {bz2}']  # Remove drops from rebuilt containers without resetting twice.
         if f.id == 'village':
@@ -418,12 +412,15 @@ def build_pack(world):
         for windows, base, phase in ((random_tick_windows, 'random_ticks', 'start'), (spawn_windows, 'spawning', 'start')):
             if s.id in windows:
                 release.append(f'schedule function {NS}:scn/{s.id}_{base}_{phase} {windows[s.id][0]}t replace')
-        near = f'execute positioned {ax}.0 {FEET} {az}.0 run title @a[distance=..80] actionbar '
-        fn(f'scn/{s.id}_go', [f'yukkuri scenario hold @e[tag=scn_hold] off', near + _text('')] + release)
-        for count in (3, 2, 1):  # one digit per COUNTDOWN_STEP ticks; the last digit is followed by the release
-            nxt = f'scn/{s.id}_hold{count - 1}' if count > 1 else f'scn/{s.id}_go'
-            fn(f'scn/{s.id}_hold{count}', [near + _text(f'{count}', 'yellow'), f'schedule function {NS}:{nxt} {COUNTDOWN_STEP}t replace'])
-        start += [f'yukkuri scenario hold {held} on', f'schedule function {NS}:scn/{s.id}_hold3 {HOLD_TICKS - COUNTDOWN_TICKS}t replace']
+        if s.life_area:
+            start += ['gamerule doDaylightCycle true', 'gamerule doWeatherCycle true'] + release
+        else:
+            near = f'execute positioned {ax}.0 {FEET} {az}.0 run title @a[distance=..80] actionbar '
+            fn(f'scn/{s.id}_go', [f'yukkuri scenario hold @e[tag=scn_hold] off', near + _text('')] + release)
+            for count in (3, 2, 1):  # one digit per COUNTDOWN_STEP ticks; the last digit is followed by the release
+                nxt = f'scn/{s.id}_hold{count - 1}' if count > 1 else f'scn/{s.id}_go'
+                fn(f'scn/{s.id}_hold{count}', [near + _text(f'{count}', 'yellow'), f'schedule function {NS}:{nxt} {COUNTDOWN_STEP}t replace'])
+            start += [f'yukkuri scenario hold {held} on', f'schedule function {NS}:scn/{s.id}_hold3 {HOLD_TICKS - COUNTDOWN_TICKS}t replace']
         if s.id in random_tick_windows:
             first, duration, speed = random_tick_windows[s.id]
             base = f'scn/{s.id}_random_ticks'
@@ -480,6 +477,7 @@ def build_pack(world):
             fn(f'jump/{s.id}_go', [f'scoreboard players reset @s {JUMP_OBJ}',
                                   f'yukkuri museum menu_seed {s.id} {f.id}', f'function {NS}:start/{s.id}'])
             choices.append(f'execute as @a[scores={{{JUMP_OBJ}={n}}}] at @s in minecraft:overworld run function {NS}:jump/{s.id}_go')
+            fn(f'num/{s.number.lower().replace("-", "")}', [f'function {NS}:jump/{s.id}'])
         fn(dispatcher, guarded(dispatcher, chunks, choices + [f'forceload remove {area}']))
 
     # Run the same two-click comparison with the player standing on the front ledge.
@@ -552,12 +550,13 @@ def build_pack(world):
 
     # ---------------------------------------------------------------- teleports
     fn('go/lobby', [*reset_spawning, f'tp @s {SPAWN[0] + .5} {SPAWN[1]} {SPAWN[2] + .5} {SPAWN[3]} 0',
-                    'tellraw @s ' + _text('大厅：按 M 打开场景菜单。', 'aqua')])
+                    'tellraw @s ' + _text('大厅：按 M 打开菜单（今天要看的、生活区），或直接点木牌进入生活区；其余场景可用 /yukkuri go <编号>。', 'aqua')])
 
     # ---------------------------------------------------------------- welcome / waiting / alerts
     fn('waiting', ['tag @s add museum_waiting', 'tellraw @s ' + _text('正在布置试玩场（约 1 分钟），请稍候……完成后自动传送到大厅。', 'yellow')])
     fn('welcome', ['tag @s add museum_visitor', 'gamemode creative @s', f'tp @s {SPAWN[0] + .5} {SPAWN[1]} {SPAWN[2] + .5} {SPAWN[3]} 0', f'function {NS}:guide',
-                   'tellraw @s ' + _text('欢迎来到试玩场！按 M 打开菜单：待看、场景、实用、动作、表情。', 'aqua')])
+                   'tellraw @s ' + _text('欢迎来到试玩场！按 M 打开菜单：今天要看的、生活区、实用、动作、表情；其余场景输入 /yukkuri go <编号> 直达。', 'aqua'),
+                   'tellraw @s ' + js({'translate': 'mark.mcyukkuri.welcome_hint', 'color': 'yellow', 'with': [{'keybind': 'key.mcyukkuri.mark'}]})])
     shapes, blocks, items, entities = probe_lines([line for lines in texts.values() for line in lines])
     probes = {'commands': ['yukkuri clear air 0 64 0 0 64 0'] + [PROBE_COMMANDS[s] for s in sorted(shapes) if s in PROBE_COMMANDS],
               'blocks': [f'setblock 0 -64 0 {b}' for b in blocks], 'items': [f'give @s {i}' for i in items],
@@ -615,12 +614,36 @@ def build_pack(world):
     return dict(fields=len(FIELDS), scenarios=len(museum_scenarios.S), functions=len(names)), texts
 
 
+def _lobby_sign(x, y, z, lines):
+    padded = (list(lines) + ['', '', '', ''])[:4]
+    msgs = ','.join(_q(js({'text': line})) for line in padded)
+    return f'setblock {x} {y} {z} minecraft:oak_wall_sign[facing=south]{{front_text:{{messages:[{msgs}]}},is_waxed:1b}}'
+
+
 def build_lobby():
     x1, z1, x2, z2 = LOBBY
-    return (big_fill(x1, GROUND + 1, z1, x2, GROUND + 8, z2, 'minecraft:air')
+    by_id = {s.id: s for s in museum_scenarios.S}
+    cmds = (big_fill(x1, GROUND + 1, z1, x2, GROUND + 8, z2, 'minecraft:air')
             + big_fill(x1, GROUND, z1, x2, GROUND, z2, 'minecraft:smooth_quartz')
             + [f'setblock {x} {GROUND} {z} minecraft:sea_lantern'
                for x in range(x1 + 4, x2, 8) for z in range(z1 + 4, z2, 8)])
+    # West board: 「生活区」 with one sign + direct-jump button per life area.
+    cmds += [f'fill -12 {FEET} 29 -1 {FEET + 3} 29 minecraft:oak_planks',
+             f'fill -12 {FEET} 29 -1 {FEET} 29 minecraft:chiseled_quartz_block',
+             _lobby_sign(-6, FEET + 3, 30, ['生活区', '点击下方按钮', '直接进入'])]
+    spots = ((-11, '三家与捕食种'), (-8, '水生与岸邻'), (-5, '流浪与公园'), (-2, '孕妇幼崽孤老'))
+    for sid, (bx, note) in zip(museum_scenarios.LIFE_AREAS, spots):
+        scene = by_id[sid]
+        cmds += [f'setblock {bx} {FEET + 1} 29 minecraft:command_block[facing=north]'
+                 f'{{Command:"execute as @p[distance=..16] run function {NS}:jump/{sid}"}}',
+                 f'setblock {bx} {FEET + 1} 30 minecraft:oak_button[face=wall,facing=south]',
+                 _lobby_sign(bx, FEET + 2, 30, [scene.title, note, scene.number])]
+    # East board: 「今天要看的」 pointer to the live M menu and /yukkuri go <number>.
+    cmds += [f'fill 3 {FEET} 29 7 {FEET + 3} 29 minecraft:oak_planks',
+             f'fill 3 {FEET} 29 7 {FEET} 29 minecraft:chiseled_quartz_block',
+             _lobby_sign(5, FEET + 3, 30, ['今天要看的']),
+             _lobby_sign(5, FEET + 2, 30, ['按 M 打开菜单', '查看今日待看卡片', '或 /yukkuri go', '输入编号直达场景'])]
+    return cmds
 
 
 def inputs_sha256():

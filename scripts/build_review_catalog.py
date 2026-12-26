@@ -3,6 +3,7 @@ from pathlib import Path
 import hashlib
 import json
 import shutil
+from aquestalk_manifest import DEFAULT_MANIFEST, load_manifest
 from preview_inventory import referenced_actions
 from review_models import compatible_revisions
 
@@ -67,7 +68,7 @@ def catalog():
                    for action, clip in clips.items()},
             textureSize=model.get('texture_size',128)))
     zh=read(ASSETS/'lang/zh_cn.json'); ja=read(ASSETS/'lang/ja_jp.json')
-    sounds=read(ASSETS/'sounds.json'); manifest=read(ROOT/'art/audio/aquestalk/manifest.json')['clips']
+    sounds=read(ASSETS/'sounds.json'); manifest=load_manifest(DEFAULT_MANIFEST)['clips']
     def sound_path(event):
         sound = sounds[event]['sounds'][0]
         name = sound['name'] if isinstance(sound, dict) else sound

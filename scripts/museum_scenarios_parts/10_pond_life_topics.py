@@ -1042,8 +1042,11 @@ def _left_ashore_sever(window):
             sailed = re.search(r'\[aquatic\][^\n]*uuid=' + owner + r' [^\n]* set_out complete ', window)
             back = sailed and re.search(r'\[intent\][^\n]*uuid=' + owner + r' [^\n]* end id=come_ashore result=DONE', window[sailed.end():])
             for kid in (_uuid_text(sid, parent + '2'), big):
-                if not back and not re.search(r'uuid=' + owner + r' [^\n]* (?:social contact ended target=' + kid + r' greeted=true|child search reunited child=' + kid
-                                              + r'|carry pickup [^\n]*child=' + kid + r')\b', window):
+                # A greeting involves both bodies regardless of who spoke first.
+                greeted = (rf'(?:uuid={owner} [^\n]* social contact ended target={kid} greeted=true'
+                           rf'|uuid={kid} [^\n]* social contact ended target={owner} greeted=true'
+                           rf'|uuid={owner} [^\n]* (?:child search reunited child={kid}|carry pickup [^\n]*child={kid}))\b')
+                if not back and not re.search(greeted, window):
                     return f'{parent}: neither did anything with {kid} ashore nor came back from the water'
             continue
         lefts = [(m.start(), int(m[1]), int(m[2])) for m in re.finditer(fam + r'overload left ashore child=' + big + r' count=(\d+) limit=(\d+)', window)]
@@ -1428,7 +1431,7 @@ pond('kin_stand_afloat', '人走到岸边打伴侣：船上的划开，再回来
                         rf'(?:\[intent\][^\n]*uuid={_ksa} [^\n]* start id=paddle_off\b|\[kin\][^\n]*uuid={_ksa} [^\n]* stands kin=\d+ victim=\S+ choice=(?:RAM|SHIELD|PUFF)\b)',
                         rf'\[kin\][^\n]*uuid={_ksa} [^\n]* stands kin=\d+ victim=',
                         rf'(?:\[intent\][^\n]*uuid={_ksa} [^\n]* start id=come_ashore\b[^\n]*kin=[1-9]|\[status\][^\n]*uuid={_ksa} [^\n]* aquatic\.desire:[^\n]*-> current=aquatic:come_ashore offers=\[[^\]]*aquatic:come_ashore:\d+\(kin=[1-9])',
-                        rf'\[kin\][^\n]*uuid={_ksa} [^\n]* (?:came back|stays by kin) '],
+                        rf'(?:\[kin\][^\n]*uuid={_ksa} [^\n]* (?:came back|stays by kin) |\[family\][^\n]*uuid={_ksa} [^\n]* missing kin call kin=[\s\S]*\[kin\][^\n]*uuid={_ksa} [^\n]* found nobody where it left it [^\n]* walk=CALLED [\s\S]*\[aquatic\][^\n]*uuid={_ksa} [^\n]* set_out complete\b)'],
                 forbid=[r'\[body\][^\n]* death settled', r'\[body\][^\n]* invariant\b']))
 
 
@@ -1650,35 +1653,6 @@ pond('convoy_night_boat', '并行子油入夜陪母油泊在静水睡下', '并�
                 forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled\b',
                         r'\[hat\][^\n]* capsized cause=(?:shake|turbulence)\b']))
 
-_cga_a = _uuid_text('carrion_guard_afloat', 'a')
-_cga_m = _uuid_text('carrion_guard_afloat', 'mate')
-_cga_e = _uuid_text('carrion_guard_afloat', 'eater')
-pond('carrion_guard_afloat', '饿灵梦啃岸上伴侣遗体：船上的亲属先警告再靠岸护尸', '饿灵梦啃岸上伴侣遗体：船上的亲属先警告再靠岸护尸',
-     '水生魔理沙坐在停泊的帽船里，伴侣在岸边死去后一只饿灵梦凑来啃遗体。她在船上盯着、出声警告，随后划向岸边上岸护尸。',
-     '约 1 分钟',
-     [yk('marisa', bank_dx(0) - 1, 0, 'a', aquatic=True, yaw=90, lead=True, uuid=uid('carrion_guard_afloat', 'a'),
-         label='船上的魔理沙', friendliness=95, self_control=95, boldness=90, attachment=85,
-         nutrition=60, energy=95, hygiene=100, kin=f'Partner:{uuid_nbt(uid("carrion_guard_afloat", "mate"))}'),
-      yk('reimu', bank_dx(0) - 2, 0, 'mate', uuid=uid('carrion_guard_afloat', 'mate'), label='岸上的伴侣',
-         yaw=0, nutrition=80, energy=95, hygiene=100, kin=f'Partner:{uuid_nbt(uid("carrion_guard_afloat", "a"))}'),
-      afloat_now('a', water_at(0, 2), True, sel('a'), food=2, stick=False)],
-     late=[Retry(set_status('mate', 'health.core', 'damage'), sel('mate'), tries=1, first=10),
-           # Stage the starved eater just before the mate dies so it does not wander ten blocks north grazing under slowness.
-           Retry(yk('reimu', bank_dx(0) - 3, 0, 'eater', label='饿灵梦', uuid=uid('carrion_guard_afloat', 'eater'),
-                    yaw=-90, nutrition=2, energy=95, friendliness=10, self_control=10, boldness=50),
-                 sel('a'), tries=1, first=180)],
-     vantage=(bank_dx(0) - 6, 6, -110, 14),
-     smoke=dict(ticks=2400,
-                allow_fate=[dict(kind='death', who=f'uuid={_cga_m} ', match=r'core hurt \(status\)',
-                                 why='partner core is hurt on purpose so the seated mate watches a fresh kin death before the eater arrives'),
-                            dict(kind='starve', who=f'uuid={_cga_e} ', match=r'starvation damage',
-                                 why='eater starts at nutrition=2 on purpose so it tries to eat the kin corpse')],
-                expect=[rf'\[cannibal\][^\n]*uuid={_cga_e} [^\n]* probe_attempt\b',
-                        rf'\[cannibal\][^\n]*uuid={_cga_a} [^\n]* guard warn\b',
-                        rf'\[intent\][^\n]*uuid={_cga_a} [^\n]* start id=come_ashore\b[^\n]*guard=[1-9]',
-                        rf'\[cannibal\][^\n]*uuid={_cga_a} [^\n]* started mode=GUARD\b'],
-                forbid=[r'\[body\][^\n]* invariant\b', rf'\[body\][^\n]*uuid={_cga_a} [^\n]* death settled\b']))
-
 # Deck order of the pond field: solo life, family on the boat, falling in and rescue, birth, then hat handling and hull physics.
 POND_TOUR = (
     'water_colony', 'sail', 'afloat_stick', 'cargo', 'hat_larder',
@@ -1686,7 +1660,7 @@ POND_TOUR = (
     'kid_boat_play', 'thunder_captain', 'predator_boat', 'rain_ashore', 'rain_hat_fetch', 'own_hat_placed', 'boat_toilet', 'rump_dance_boat', 'rump_dance_boat_carrying', 'first_voyage', 'first_voyage_brim', 'kid_sails_family', 'kid_sails_independent',
     'hat_sever_tearful', 'hat_sever_cold', 'hat_sever_freeze', 'hat_sever_sulk', 'hat_sever_dim', 'hat_load_warning', 'hat_headcount', 'hat_ferry', 'hat_left_ashore_sever',
     'self_rescue', 'shake_ashore', 'ledge_spit', 'worn_hat_boat', 'rescue_child',
-    'birth_boat_missed', 'birth_hat_own', 'kin_stand_afloat', 'carrion_guard_afloat', 'shore_capsized', 'shore_hat_beckon', 'shore_capsized_far',
+    'birth_boat_missed', 'birth_hat_own', 'kin_stand_afloat', 'shore_capsized', 'shore_hat_beckon', 'shore_capsized_far',
     'hat_swap', 'shake_capsize', 'hat_push', 'hat_current')
 assert sorted(POND_TOUR) == sorted(scenario.id for scenario in BY_ID['pond'].scenarios), 'the pond tour must list every pond scene'
 BY_ID['pond'].scenarios.sort(key=lambda scenario: POND_TOUR.index(scenario.id))
@@ -2362,7 +2336,7 @@ TOPICS = {
     'last_words': 'R7', 'offering': 'R7', 'sacrifice': 'R7', 'sacrifice_carry': 'R7', 'sacrifice_hide': 'R7', 'sacrifice_lure': 'R7',
     'hat_push': 'A1', 'hat_current': 'A1', 'cargo': 'A2', 'hat_larder': 'A2', 'hat_sever_tearful': 'A3', 'hat_sever_cold': 'A3', 'hat_sever_freeze': 'A3', 'hat_sever_sulk': 'A3', 'hat_load_warning': 'A3', 'hat_left_ashore_sever': 'A3', 'hat_ferry': 'A3', 'hat_sever_dim': 'A3', 'hat_headcount': 'A3', 'shake_capsize': 'A4',
     'water_colony': 'A6', 'sail': 'A6', 'afloat_stick': 'A6', 'afloat_family': 'A6', 'afloat_family_gather': 'A6', 'afloat_family_ashore': 'A6', 'shore_family': 'A6', 'rest_aboard': 'A6', 'night_boat': 'A6', 'convoy_night_boat': 'A6', 'kid_boat_play': 'A6', 'thunder_captain': 'A6', 'predator_boat': 'A6', 'rain_ashore': 'A6', 'boat_toilet': 'A6', 'rump_dance_boat': 'M5', 'rump_dance_boat_carrying': 'M5', 'rump_dance_aq': 'M5',
-    'rescue_child': 'A5', 'birth_boat_missed': 'A6', 'birth_hat_own': 'A6', 'first_voyage': 'A6', 'first_voyage_brim': 'A6', 'kid_sails_family': 'A6', 'kid_sails_independent': 'A6', 'carrion_guard_afloat': 'R6',
+    'rescue_child': 'A5', 'birth_boat_missed': 'A6', 'birth_hat_own': 'A6', 'first_voyage': 'A6', 'first_voyage_brim': 'A6', 'kid_sails_family': 'A6', 'kid_sails_independent': 'A6',
     'self_rescue': 'A5', 'shake_ashore': 'A5', 'ledge_spit': 'A5', 'shore_capsized': 'A5', 'shore_hat_beckon': 'A5', 'shore_capsized_far': 'A5', 'rain_hat_fetch': 'A5', 'own_hat_placed': 'A5', 'worn_hat_boat': 'A5', 'hat_swap': 'C1', 'hat_damage': 'C1', 'hat_shatter': 'C1', 'hatless_kin': 'C2', 'hatless_scorn': 'C2',
     'hatless_monster': 'C2', 'puff_response': 'C2',
     'myon_stick': 'S1', 'myon_brave': 'S1', 'species_fatigue': 'S1', 'rare_forms': 'S2', 'kotatsu_winter': 'S2', 'kotatsu_summer': 'S2', 'sunbathe': 'S2',

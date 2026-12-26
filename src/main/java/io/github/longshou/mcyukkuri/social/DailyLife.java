@@ -252,7 +252,8 @@ public final class DailyLife {
         var s = Participation.snapshot(e);
         // A longing look after someone keeps a body from play, not from the bowel's exercise nor out of a nuzzle it is pressed to.
         boolean kindOk = comfortReceiver
-                ? Participation.allowsPartner(s, Participation.Kind.COMFORT, continuing, false)
+                ? !Participation.frightened(e) && e.mind().feeling().kind() != EmotionCourse.Kind.TERROR
+                    && Participation.allowsPartner(s, Participation.Kind.COMFORT, continuing, false)
                     // Its own pressing need comes before being nuzzled; one already nuzzled bears it down to the danger line.
                     && (continuing ? Participation.hasReserve(s, true) : !s.urgentNeed())
                 : Participation.can(s, Participation.Kind.PLAY, continuing)
@@ -265,7 +266,8 @@ public final class DailyLife {
     }
     private static boolean dollAvailable(YukkuriEntity e, boolean continuing) {
         var s = Participation.snapshot(e);
-        return Participation.allowsPartner(s, Participation.Kind.COMFORT, continuing, false)
+        return !Participation.frightened(e) && e.mind().feeling().kind() != EmotionCourse.Kind.TERROR
+                && Participation.allowsPartner(s, Participation.Kind.COMFORT, continuing, false)
                 && Participation.hasReserve(s, continuing) && dailyFree(e, continuing, false);
     }
     private static boolean dailyFree(YukkuriEntity e, boolean continuing, boolean playerInvited) {
@@ -520,6 +522,7 @@ public final class DailyLife {
     private String visiblePeerRefusal(YukkuriEntity peer, boolean comfort) {
         var kind = comfort ? Participation.Kind.COMFORT : Participation.Kind.PLAY;
         if (!Participation.partnerHolds(entity, peer, kind, false)) return "unavailable";
+        if (comfort && (Participation.frightened(peer) || peer.mind().feeling().kind() == EmotionCourse.Kind.TERROR)) return "frightened";
         if (comfort && Participation.beingTended(peer, entity)) return "being_tended";
         if (!peer.onGround()) return "airborne";
         if (invitations.containsKey(peer.getUUID())) return "recent_invitation";
@@ -1123,7 +1126,13 @@ public final class DailyLife {
             sendSongNote(current, listener.getX(), listener.getEyeY() + .1, listener.getZ(), .05, .05, .05);
         }
         if (current.kind == Kind.DANCE) {
-            if (current.contact == 1) current.show = new RumpShow(leader, current.companion);
+            if (current.contact == 1) {
+                current.show = new RumpShow(leader, current.companion);
+                // Routine lane courtesy notices end as the dance begins so its happy face shows from tick 1.
+                leader.releaseReaction("yield_pass");
+                leader.releaseReaction("yield_way");
+                leader.releasePerformance("fear.give_way_notice");
+            }
             if (!current.show.shake()) { stop(); return; }
             if (current.show.loosens() && loosened(current)) return;
         }

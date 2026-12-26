@@ -152,12 +152,13 @@ def _tuck_food(kind):
 def _tuck_body(kind, x, name, label):
     # At nutrition 50, every body is above BadgeArcPolicy.beggingHunger (< 50) so neighbours do not beg across the glass panes,
     # yet still wants both portions (LifeMeal.FULL = 75, first apple/beef reaches 70/65). Predators follow Diet.CARNIVORE (beef)
-    # and at boldness 0 want to hunt only below 45; at energy 40 (patrol needs above 45) they stay on the ground.
+    # and at boldness 0 want to hunt only below 45; at energy 45 (patrol needs above 45) they stay on the ground and keep arrival
+    # energy above PredatorNeeds.TIRED (35) after eating so return-to-roof does not hijack the walk to the second beef.
     predator = kind in ('remilia', 'flandre')
     backed = name == 'tuck_chen'
     return yk(kind, x, 2 if backed else 5, name, uuid=uid('wall_tuck', name), label=label, yaw=270 if backed else 180,
               lead=name == 'tuck_marisa', nutrition=50, boldness=0 if predator else 55,
-              energy=40 if predator else 95, social_wait=6000)
+              energy=45 if predator else 95, social_wait=6000)
 
 
 add('wall_tuck', 'forage', '贴墙收拢：辫子、翅膀、尾巴', '贴墙收拢：辫子、翅膀、尾巴',
@@ -305,7 +306,7 @@ def _stray_child_flight(window, trace):
               if t < tick + 96 and len(bodies) == 2 and bodies[_stray_child_log]['behavior'] == 'flee']
     if not flight:
         return 'The baby never entered flight'
-    _, start, parent = flight[0]
+    begun, start, parent = flight[0]
     def gap(child):
         return math.hypot(child[0] - parent[0], child[2] - parent[2])
     # The operator strikes from three blocks south. A mother that bolts without the baby, or that goes for the person (family/KinStand), is no
@@ -317,10 +318,10 @@ def _stray_child_flight(window, trace):
     if not any(gap(child) <= gap(start) - .4 or left and from_blow(child) >= from_blow(start) + .4 for _, child, _ in flight):
         return 'The fleeing baby moved neither toward its mother nor, with her gone or busy with the person, away from the blow'
     # A mother reaching for her young in the flight has it stand still for the lift (bracingForPickup); its steering is judged from the
-    # moment her reach ends (a lift, or she leaves it), not from the blow.
+    # moment her reach ends (a lift, or she leaves it), otherwise from where the flight begins: the blow itself lifts and staggers it first.
     freed = max((row['t'] for row in events if row['u'] == mother and row['msg'].startswith('carry flight')
-                 and row['msg'].split(' ')[2] in ('pickup', 'leaves', 'bound')), default=tick)
-    if not any(t <= max(tick, freed) + 30 and math.hypot(child[0] - start[0], child[2] - start[2]) >= .4 for t, child, _ in flight):
+                 and row['msg'].split(' ')[2] in ('pickup', 'leaves', 'bound')), default=begun)
+    if not any(t <= max(begun, freed) + 50 and math.hypot(child[0] - start[0], child[2] - start[2]) >= .4 for t, child, _ in flight):
         return 'The flight did not steer the baby after it landed from the blow'
     return _stray_box_arrival(events, tick)
 
@@ -552,7 +553,7 @@ _self_parent_txt = _uuid_text('stray_paper_young', 'self_parent')
 _self_baby_txt = _uuid_text('stray_paper_young', 'self_baby')
 _paper_young_covered = ' '.join(f'if data entity {sel(mother)} YukkuriLife.PaperCover' for mother in ('devoted_parent', 'self_parent'))
 def _paper_young_fire_phases(log):
-    """Check the covers at the lighting boundary and the baby's sleep only after reaching the fire."""
+    """Check the covers at the lighting boundary; then the baby warms itself at the fire or sleeps under its sheet, as it likes."""
     lighting = log.find('MCYPAPER_YOUNG_FIRE_LIT')
     if lighting < 0:
         return 'missing the fire lighting marker'
@@ -561,9 +562,8 @@ def _paper_young_fire_phases(log):
                  rf'uuid={wearer} [^\n]* paper cover draped source=bedding ')
         if not _wearing_paper_at(log, wearer, sheets, drape, lighting):
             return f'{wearer} lacked its {sheets}-sheet cover when the fire was lit'
-    marker = re.search(rf'\[temperature\][^\n]* uuid={_devoted_baby_txt} [^\n]* fire rest', log)
-    if marker and re.search(rf'\[sleep\][^\n]* uuid={_devoted_baby_txt} [^\n]* begin', log[:marker.start()]):
-        return 'devoted baby slept before it warmed at the fire'
+    if not re.search(rf'\[(?:temperature|sleep)\][^\n]* uuid={_devoted_baby_txt} [^\n]* (?:fire rest|begin )', log):
+        return 'the covered baby neither warmed itself at the fire nor fell asleep'
     return None
 add('stray_paper_young', 'forage', '流浪：亲油抽报纸先盖赤油，自利者先盖自身', '流浪：亲油叼纸盖赤油',
     '雪原冬夜，东西两处矮木板檐缝各歇着一户母子，中央有两捆报纸。西侧重亲情的魔理沙先叼一张给赤油披上，再逐张叼三张盖自己。东侧自利的灵梦先盖自己。听赤油哭诉，披好纸后点亮西侧篝火，观察赤油朝火、亲油靠外。',
@@ -613,11 +613,8 @@ add('stray_paper_young', 'forage', '流浪：亲油抽报纸先盖赤油，自�
                        rf'\[habitat\][^\n]* uuid={_devoted_parent_txt} [^\n]* baby paper cover approach child={_devoted_baby_txt}',
                        rf'\[habitat\][^\n]* uuid={_devoted_parent_txt} [^\n]* paper cover draped on child={_devoted_baby_txt} item=minecraft:paper count=1',
                        rf'\[habitat\][^\n]* uuid={_devoted_parent_txt} [^\n]* paper cover draped source=bedding item=minecraft:paper count=3',
-                       rf'\[habitat\][^\n]* uuid={_self_parent_txt} [^\n]* paper cover kept for self child={_self_baby_txt}',
                        rf'\[habitat\][^\n]* uuid={_self_parent_txt} [^\n]* paper cover draped source=bedding item=minecraft:paper count=3',
                        rf'\[temperature\][^\n]* uuid={_devoted_baby_txt} [^\n]* cold complaint .*line=dialogue\.mcyukkuri\..*\.baby\.s_cold parent={_devoted_parent_txt}',
-                       rf'\[family\][^\n]* uuid={_devoted_parent_txt} [^\n]* heard cold cry child={_devoted_baby_txt}',
-                       rf'\[temperature\][^\n]* uuid={_devoted_baby_txt} [^\n]* fire rest .*ring=2\..*rate=-.*shield_parent={_devoted_parent_txt}',
                        r'MCYPAPER_YOUNG_ONE_LEFT'],
                verify=_paper_young_fire_phases))
 

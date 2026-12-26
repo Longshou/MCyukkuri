@@ -215,6 +215,7 @@ public final class FamilyLife {
     private final BirthAttendance birthAttendance;
     private final OfferingAttendance offeringAttendance;
     private final WelcomeAttendance welcomeAttendance;
+    private final LateFather.LandAttendance lateBirthAttendance;
     private TableauAttendee activeAttendee;
     /** The family anchor and comfort band of a dependent young, and the caring parent's glance at its young. */
     private final FamilyTether tether;
@@ -260,6 +261,7 @@ public final class FamilyLife {
         birthAttendance=new BirthAttendance(this);
         offeringAttendance=new OfferingAttendance(this);
         welcomeAttendance=new WelcomeAttendance(this);
+        lateBirthAttendance=new LateFather.LandAttendance(this);
         tether=new FamilyTether(this);
         glass=new GlassVigil(this);
         birth=new Conductor(entity,"Birth");
@@ -377,6 +379,7 @@ public final class FamilyLife {
     public boolean heardBeckonAfter(YukkuriEntity parent, long after) { return call.beckoned(parent.getUUID(), after); }
     public boolean listeningToBeckon() { return call.listeningToBeckon(); }
     public boolean isBeckoning() { return call.beckoning(); }
+    public boolean beckonSpeaking() { return call.beckonSpeaking(); }
     public int beckonRounds() { return call.beckonRounds(); }
     public String callActivity() { return call.activity(); }
     public void endBeckon() { call.endBeckon(); }
@@ -680,7 +683,7 @@ public final class FamilyLife {
      * ({@code WoundComfort}). One behind glass is seen but not to be run to. Null when there is none; read-only.
      */
     public YukkuriEntity regained() {
-        if (adult()) return null;
+        if (adult() || exploring() && !entity.life().hasUrgentNeed()) return null;
         for (var id : caregiverIds()) {
             if (id == null || !call.calledFor(id) && !separation.justFound()) continue;
             if (level().getEntity(id) instanceof YukkuriEntity parent && parent.isAlive() && entity.distanceToSqr(parent) <= RUNS_IN * RUNS_IN
@@ -1021,7 +1024,7 @@ public final class FamilyLife {
         tether.tick();
         feeding.settleCareFood();
         if(entity.tickCount%40==0)retryMotherBurrow();
-        if(entity.isPanicking()||entity.isCommandPlaying()||(task!=Task.FEED_CHILD&&urgentNeed()&&!courtship.finishingContact()))stop();
+        if(entity.isPanicking()||entity.isCommandPlaying()||(task!=Task.FEED_CHILD&&urgentNeed()&&!courtship.finishingContact()&&(task!=Task.NONE||!call.beckoning())))stop();
         if(prioritizesBirth()) {
             entity.life().wakeForLabour();
             if(entity.dailyLife().active())entity.dailyLife().stop();
@@ -1277,7 +1280,7 @@ public final class FamilyLife {
     public boolean shoreBirthDue(){
         var b=brood();
         return attachedStem(b)||b!=null&&!b.cancelled&&!b.complete()&&b.kind==FamilyData.BirthKind.LIVE
-                &&b.duration-b.elapsed<=shoreBirthLead()&&!cabinBirth();
+                &&b.duration-b.elapsed<=shoreBirthLead()&&b.id.equals(cabinCheckedBrood)&&!cabinBirth();
     }
     private boolean tiredOnly(){
         var life=entity.life();
@@ -1334,12 +1337,18 @@ public final class FamilyLife {
         if(!(greeting() instanceof LiveBirth.Welcome hello)||entity.life().isSleeping()||!(level().getEntity(hello.baby()) instanceof YukkuriEntity baby)||!baby.isAlive())return;
         long since=level().getGameTime()-hello.tick();boolean hurt=baby.family().bumped(),mate=partner()!=null&&partner().equals(baby.family().mother());
         if(greetingSupported())entity.getLookControl().setLookAt(baby,20,20);
-        if(since==0&&mate&&!hurt)Performances.play(entity, "joy.meet_kin", Facts.of("caregiver"));
+        if(since==0&&mate&&!hurt){
+            var b=FamilyData.get(level()).brood(baby.family().birthId());
+            if(b!=null&&entity.getUUID().equals(b.father))FamilyData.get(level()).markFatherAtBirth(b);
+            Performances.play(entity, "joy.meet_kin", Facts.of("caregiver"));
+        }
         if(hurt&&since==6&&greetingSupported()){
             entity.mind().felt(EmotionEvent.FRIGHTENED);Performances.play(entity, "fear.hurt_newborn", Facts.of("afraid"));BirthStaging.sweat(entity);
         }
         if(hurt&&since==6+MISS_SHOCK&&mate&&entity.distanceToSqr(baby)<256)comfort(baby);
         if(since==30&&!hurt&&answering()!=null){
+            var b=FamilyData.get(level()).brood(baby.family().birthId());
+            if(b!=null&&entity.getUUID().equals(b.father))FamilyData.get(level()).markFatherAtBirth(b);
             Performances.play(entity, "joy.family_together", Facts.of(""));boolean spoken=entity.speak(baby.family().firstWords());BirthStaging.affection(entity);
             GameplayLog.event(entity,"family","birth greeting child={} spoken={} host={}",baby.getUUID(),spoken,entity.getVehicle()==null?null:entity.getVehicle().getUUID());
         }
@@ -1800,7 +1809,7 @@ public final class FamilyLife {
         // as-is so a fresh admission (this body's own task, not yet held by this executor) picks it up at once, exactly as the
         // deleted first-match chain's own "task != NONE" first line did. Once held, wants() re-offers this same key every tick.
         // A passive errand gives way to a call this body itself perceives (its own decision, not a poke from the caller).
-        boolean callingErrand=errand()&&!searchDue()&&call.heard()==null&&(offeringAttendance.pick()!=null||birthAttendance.pick()!=null);
+        boolean callingErrand=errand()&&!searchDue()&&call.heard()==null&&(offeringAttendance.pick()!=null||birthAttendance.pick()!=null||lateBirthAttendance.pick()!=null);
         if(task!=Task.NONE&&!callingErrand)return List.of(familyOffer("resume",97,"resume_"+task.name().toLowerCase(Locale.ROOT)));
         if(comfortTicks>0&&adult())return List.of(familyOffer("comfort",97,"comfort"));
         if(offeringAttendance.hasRecipientCall())return List.of(familyOffer("attend_offering",95,"attend"));
@@ -1812,6 +1821,7 @@ public final class FamilyLife {
             var centre=offeringAttendance.pick();
             String kind="offering";
             if(centre==null){centre=birthAttendance.pick();kind="birth";}
+            if(centre==null){centre=lateBirthAttendance.pick();kind="late_birth";}
             if(centre==null){centre=welcomeAttendance.pick();kind="welcome";}
             if(centre!=null)return List.of(familyOffer("attend_"+kind,95,"attend"));
         }
@@ -1825,6 +1835,17 @@ public final class FamilyLife {
             return List.of(familyOffer("brood",75,"brood"));
         return !adult() ? childOffers(heard) : adultOffers();
     }
+    private double callWant(boolean shaking) { return shaking ? 74 + 14 * (1 - maturity()) : 74; }
+    private double followWant(boolean shaking) { return shaking ? 58 + 22 * (1 - maturity()) : 58; }
+    /** Called, a newborn that already hops comes the last few blocks by itself; one that crawls, or is farther off, answers and waits to be fetched. */
+    private boolean comesWhenCalled(YukkuriEntity parent) {
+        return FamilyDutyMath.followsCall(Fetch.prefersLift(entity),
+                tether.holdsBackFromFollow(parent) && (entity.crawler() || entity.distanceToSqr(parent) > 16));
+    }
+    private boolean heldBackFromFollow(YukkuriEntity parent) {
+        return tether.holdsBackFromFollow(parent)
+                && !(entity.mind().feeling().shaking() && !entity.crawler() && Senses.sees(entity, parent) && entity.distanceToSqr(parent) <= 16);
+    }
     private List<Desire> childOffers(YukkuriEntity heard) {
         var foster = fosterParent();
         if (foster != null && !ParentCarry.awaitsCarrier(entity)) {
@@ -1835,11 +1856,11 @@ public final class FamilyLife {
                 return List.of(familyOffer("foster_follow",62,"foster_follow"));
         }
         if(emergencyForaging())return List.of();
-        if((heard!=null&&heardBeckon(heard)&&FamilyDutyMath.answersCall(Fetch.prefersLift(entity),tether.holdsBackFromFollow(heard)))
+        boolean shaking = entity.mind().feeling().shaking();
+        if((heard!=null&&heardBeckon(heard))
                 ||(followingCall&&task==Task.FOLLOW&&target!=null&&target.isAlive()
-                        &&target.level()==entity.level()&&entity.distanceToSqr(target)<256
-                        &&FamilyDutyMath.answersCall(Fetch.prefersLift(entity),tether.holdsBackFromFollow(target))))
-            return List.of(familyOffer("answer_call",74,heard!=null&&heardBeckon(heard)?"beckon":"beckon_follow"));
+                        &&target.level()==entity.level()&&entity.distanceToSqr(target)<256&&comesWhenCalled(target)))
+            return List.of(familyOffer("answer_call",callWant(shaking),heard!=null&&heardBeckon(heard)?"beckon":"beckon_follow"));
         if(subadult() && feeding.canCare())return List.of(mealOffer("child_feed",70,Tier.ORDINARY,"sibling_feed"));
         if(absence().canStart())return List.of(familyOffer("absence",78,"kin_overdue"));
         if(ordinaryLandFree(entity) && watch.canStart())return List.of(familyOffer("watch_home",72,"watch_home"));
@@ -1847,7 +1868,7 @@ public final class FamilyLife {
             return List.of(familyOffer("seek_help",48,"seek_help"));
         if(exploring()&&!familyTravelling()&&!entity.life().hasUrgentNeed())return List.of();
         if(!entity.childhood().shouldStayWithParents())return List.of();
-        if(entity.getVehicle() instanceof YukkuriEntity)return List.of();
+        if(entity.getVehicle() instanceof YukkuriEntity || onHost())return List.of();
         // A baby a parent is coming to carry waits for the pickup, also on its way home: a walking baby slips the parent's mouth.
         if(ParentCarry.awaitsCarrier(entity)) {
             GameplayLog.limited(entity,"family","wait.carrier",1200,"baby waits for parent carry");
@@ -1865,13 +1886,13 @@ public final class FamilyLife {
             var escort=migrationEscort();
             if(escort!=null&&!withinFollowDistance(escort)&&!tether.holdsBackFromFollow(escort)&&followAdmits(escort))return List.of(familyOffer("migration_follow",60,"migration_follow"));
         }
-        // Only a child not kept to its nest leaves to answer a call; one at home stays there for the parent to come.
-        if(heard!=null&&FamilyDutyMath.answersCall(Fetch.prefersLift(entity),tether.holdsBackFromFollow(heard)))return List.of(familyOffer("answer_call",74,"parent_call"));
+        // A child hearing its parent's call answers so she knows where it is; a newborn beyond follow reach still stays put to be fetched.
+        if(heard!=null)return List.of(familyOffer("answer_call",callWant(shaking),"parent_call"));
         var parent=closestParent();
         // a young that watched her sail off (or was told to wait) keeps to its spot instead of walking after her along the bank
         if(tether.staying())
             return tether.leavingParent()!=null?List.of(familyOffer("watch_leave",45,"watch_leave")):List.of();
-        if(parent!=null&&!withinFollowDistance(parent)&&!tether.holdsBackFromFollow(parent)&&followAdmits(parent))return List.of(familyOffer("follow_parent",58,"follow_parent"));
+        if(parent!=null&&!withinFollowDistance(parent)&&!heldBackFromFollow(parent)&&followAdmits(parent))return List.of(familyOffer("follow_parent",followWant(shaking),"follow_parent"));
         return tether.leavingParent()!=null?List.of(familyOffer("watch_leave",45,"watch_leave")):List.of();
     }
     /** An adult's errands compete by strength: every one that applies is offered, and the chooser takes the strongest
@@ -1904,6 +1925,12 @@ public final class FamilyLife {
         }
         if(courtshipCandidateExists())offers.add(familyOffer("courtship",45,"courtship").aside(0.25));
         return offers;
+    }
+    /** Whether a live brood is in the stretch before term (twice {@link LiveBirth#APPROACH_LEAD}, covering pre-lead water life). */
+    public boolean nearTerm(){
+        var b=brood();
+        return b!=null&&!b.cancelled&&!b.complete()&&b.kind==FamilyData.BirthKind.LIVE
+                &&b.elapsed>=b.duration-2*LiveBirth.APPROACH_LEAD;
     }
     private boolean nearTermPrep(FamilyData.Brood b){
         return b!=null&&b.kind==FamilyData.BirthKind.LIVE&&b.elapsed>=b.duration-LiveBirth.APPROACH_LEAD
@@ -1963,6 +1990,7 @@ public final class FamilyLife {
             case "catch_birth" -> beginCatchBirth();
             case "attend_offering" -> beginAttend(offeringAttendance);
             case "attend_birth" -> beginAttend(birthAttendance);
+            case "attend_late_birth" -> beginAttend(lateBirthAttendance);
             case "attend_welcome" -> beginAttend(welcomeAttendance);
             case "answer_denial" -> { var caller=denialResponse(); if(caller==null)yield false;
                 target=caller;task=Task.FOLLOW;taskTicks=0;yield true; }
@@ -1979,7 +2007,7 @@ public final class FamilyLife {
             case "stay_home" -> { task=Task.STAY_HOME;target=null;taskTicks=0;yield true; }
             case "migration_follow" -> { var escort=migrationEscort(); if(escort==null||withinFollowDistance(escort)||!followAdmits(escort))yield false;
                 target=escort;task=Task.FOLLOW;taskTicks=0;yield true; }
-            case "follow_parent" -> { var parent=closestParent(); if(parent==null||withinFollowDistance(parent)||tether.holdsBackFromFollow(parent)||!followAdmits(parent))yield false;
+            case "follow_parent" -> { var parent=closestParent(); if(parent==null||withinFollowDistance(parent)||heldBackFromFollow(parent)||!followAdmits(parent))yield false;
                 tether.edgeCue(tether.leash());target=parent;task=Task.FOLLOW;taskTicks=0;yield true; }
             case "fetch_hat" -> { choreHat=hatChore(); if(choreHat==null)yield false;task=Task.FETCH_HAT;taskTicks=0;yield true; }
             case "first_meal" -> feeding.startFirstMealCare();
@@ -2153,6 +2181,15 @@ public final class FamilyLife {
     }
     private void answerParentCall(YukkuriEntity parent) {
         var at = call.answer(parent);
+        if (!comesWhenCalled(parent)) {
+            // Answer in place so the parent hears the reply, then stay put for pickup instead of walking past the newborn limit.
+            task = Task.FOLLOW;
+            target = parent;
+            searchAt = null;
+            followingCall = false;
+            taskTicks = 0;
+            return;
+        }
         // One it can see it goes to; a call from out of sight it follows to where it came from.
         boolean direct = call.answeringBeckon() || Senses.sees(entity, parent);
         task = direct ? Task.FOLLOW : Task.SEARCH;
@@ -2616,6 +2653,7 @@ public final class FamilyLife {
             var home=earlyHomeStand();return home!=null&&needsBedReturn(home);
         }
         if (task == Task.FOLLOW && target != null) {
+            if (onHost()) return false;
             if (target == denialResponse()) return true;
             if (call.answeringBeckon()) return target.isAlive() && target.level() == entity.level();
             if (followingCall) return target.isAlive() && target.level() == entity.level() && entity.distanceToSqr(target) < 256;
@@ -2691,7 +2729,8 @@ public final class FamilyLife {
                 boolean denial = target == denialResponse();
                 if(denial&&call.addressMother(target)){stop();return;}
                 var stand=followStand(target);
-                boolean holdBack=!denial&&!(followingCall&&!Fetch.prefersLift(entity))&&!(call.calledFor(target.getUUID())||heardBeckon(target))&&tether.holdsBackFromFollow(target);
+                boolean called=followingCall||call.calledFor(target.getUUID())||heardBeckon(target);
+                boolean holdBack=!denial&&(called?!comesWhenCalled(target):heldBackFromFollow(target));
                 if(!denial&&(!entity.life().canRecognize(target)||tether.staying()||holdBack)||stand==null||!denial&&followReached(target,stand)){stop();return;}
                 entity.getLookControl().setLookAt(target,20,20);
                 var other=target;  // the walk's test outlives this task: it must not read the field stop() clears
@@ -2821,6 +2860,11 @@ public final class FamilyLife {
         if(call.tickParent(searchChild,searchAt,visible))return;
         if(visible) {
             boolean clear=sight==Sight.Line.CLEAR,near=clear&&reached(target);
+            if(clear&&target.family().exploring()&&!target.life().hasUrgentNeed()&&!carry.pickupWanted(target)){
+                if(!headcount().out(searchChild))headcount().sawOut(target);
+                endChildSearch(End.DONE,"child_exploring");
+                return;
+            }
             if(clear&&call.spots(target)){route.stop();return;}
             if(clear&&carry.pickupWanted(target)){
                 // The words come before the grip: a mouth that holds the little one can say nothing.

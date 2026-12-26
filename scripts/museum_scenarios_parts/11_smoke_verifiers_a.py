@@ -1514,7 +1514,7 @@ for _sid, _at, _dx, _dz in (('home_greedy', 360, 7.7, 4.6), ('den_family', 6000,
             (699, 'execute if block ~5 ~ ~8 minecraft:oak_door[facing=south,half=lower,hinge=left,open=true] '
                   'if block ~5 ~1 ~8 minecraft:oak_door[facing=south,half=upper,hinge=left,open=true] '
                   'if block ~4 ~ ~8 minecraft:oak_planks if block ~6 ~ ~8 minecraft:oak_planks run say MCYCLAIM_DOOR_OPEN'),
-            (700, 'execute positioned ~8 ~ ~2.65 run yukkuri scenario tool_operator move'),
+            (700, 'execute positioned ~5.5 ~ ~4.5 run yukkuri scenario tool_operator move'),
             (702, f'yukkuri scenario care_click {sel("greedy")} decline_event'),
             (1310, f'execute at {sel("greedy")} positioned ~ ~ ~2 run yukkuri scenario tool_operator move'),
             (1312, f'damage {sel("greedy")} 1 minecraft:player_attack by @e[type=minecraft:player,name=MuseumOperator,distance=..64,limit=1]'),

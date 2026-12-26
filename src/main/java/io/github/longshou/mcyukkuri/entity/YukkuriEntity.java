@@ -580,9 +580,10 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public boolean isCrawling() { return sync().isCrawling(); }
     // ==== movement and shoving ====
     public boolean runningGait(String behavior) {
+        boolean wasRunning = YukkuriAction.RUN.id().equals(getAnimationId());
         return moveControl instanceof HouseCrawlControl ground && Gait.isRunning(isCrawling(), childhood.canJump() && !BodyAbility.cannotSpring(this),
                 ground.lastRequestedSpeed(), behavior.equals(Behaviors.FLEE) || behavior.equals(Behaviors.THREAT_RETREAT)
-                        || behavior.equals(Behaviors.RAIN_RUN));
+                        || behavior.equals(Behaviors.RAIN_RUN), wasRunning);
     }
     public long getCrawlStartTick() { return sync().getCrawlStartTick(); }
     /** Blocks the crawl gait covers per tick on average: one stroke's travel spread over its period, at this body's size and speed. */
@@ -856,6 +857,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if(isCrawling()){crawlNudgeX+=x;crawlNudgeZ+=z;}
         else push(x,0,z);
     }
+    public boolean crawlShoved() { return crawlNudgeX * crawlNudgeX + crawlNudgeZ * crawlNudgeZ > 1.0E-6; }
     private double crawlNudgeX,crawlNudgeZ;
     public IndependenceLife independence() { return independence; }
     public WinteringLife wintering() { return wintering; }
@@ -1357,6 +1359,16 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (!faceHeld() || !reactionEvent.equals(event)) return false;
         if (waitsToSay(event)) releasedLine = waitingLine.line().number();
         reactionTicks = 0;
+        endFaceHold();
+        return true;
+    }
+
+    /** Yield only a held performance row's look (such as a silent lane courtesy notice) to a new activity. */
+    public boolean releasePerformance(String entry) {
+        if (!faceHeld() || !reactionEntry.equals(entry)) return false;
+        reactionTicks = 0;
+        reactionMoment = "";
+        reactionEntry = "";
         endFaceHold();
         return true;
     }

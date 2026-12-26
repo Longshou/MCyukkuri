@@ -168,7 +168,7 @@ def remains(dx, dz, name, *, variant='reimu', food=6, capacity=6, rot=0, ident=N
             accessory=True, core_hurt=False, dy=0, soak=0, cause=None, category=None, age='adult', scale=1, dimensions=None,
             food_left=None, sweetness=None):
     """Remains lying on the ground, in the form a real death leaves them (``RemainsEntity.snapshot``). ``rot`` is the decay clock
-    (3600 stale, 10800 rotten; body/RemainsRot); ``soak`` the water clock (6000 softened, 24000 dissolving, body/RemainsWater); ``cause``/``category`` the
+    (3600 stale, 10800 rotten; body/RemainsRot); ``soak`` the water clock (at size 1: 600 softened, 1600 dissolving, 2400 gone, body/RemainsWater); ``cause``/``category`` the
     damage ID and cause category a death of that kind stores; ``ident`` the dead one's UUID, which relatives recognise before making their
     own eating or guarding decision; ``age`` its age stage at death (baby, juvenile, subadult, adult); ``sweetness`` the dead body's own
     frozen sweetness (0-100, body/BodyFood#tastedSweetness) a predator's bite tastes (wp-pred-relish)."""
@@ -182,7 +182,7 @@ def remains(dx, dz, name, *, variant='reimu', food=6, capacity=6, rot=0, ident=N
         width, height = dimensions
         data.extend([f'Width:{width}f', f'Height:{height}f'])
     if soak:
-        data += [f'Soak:{soak}L', f'WaterStage:{2 if soak >= 24000 else 1 if soak >= 6000 else 0}']
+        data += [f'Soak:{soak}L', f'WaterStage:{2 if soak >= 1600 else 1 if soak >= 600 else 0}']
     if cause:
         data.append(f'Cause:"{cause}"')
     if category:

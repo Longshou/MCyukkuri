@@ -41,10 +41,10 @@ class FetchOrderTest {
 
     @Test
     void onlyNewbornsKeepFollowLimitOnCallsAndOnlyPermittedParentsCountForHats() {
-        assertTrue(FamilyDutyMath.answersCall(false, true), "older young answer calls beyond follow reach");
-        assertTrue(FamilyDutyMath.answersCall(false, false));
-        assertTrue(FamilyDutyMath.answersCall(true, false), "newborn within reach still answers");
-        assertFalse(FamilyDutyMath.answersCall(true, true), "newborn beyond reach waits to be fetched");
+        assertTrue(FamilyDutyMath.followsCall(false, true), "older young follow calls beyond tether reach");
+        assertTrue(FamilyDutyMath.followsCall(false, false));
+        assertTrue(FamilyDutyMath.followsCall(true, false), "newborn within reach still follows");
+        assertFalse(FamilyDutyMath.followsCall(true, true), "newborn beyond reach answers in place and waits to be fetched");
 
         assertTrue(FamilyDutyMath.mayEmptyHat(false, false, false), "non-hat host has no hat-owner restriction");
         assertTrue(FamilyDutyMath.mayEmptyHat(true, true, false), "hat owner may empty its own hat");
