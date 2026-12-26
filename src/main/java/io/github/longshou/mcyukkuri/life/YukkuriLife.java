@@ -352,7 +352,7 @@ public final class YukkuriLife {
     public String carrierRestHold() { return carrierRestHold(false); }
     private String carrierRestHold(boolean strandedHunger) {
         if (isSleeping()) return "asleep";
-        if (!mayLieDown()) return knownDangerNear() ? "danger" : dazed() ? "dazed" : wokenByPeer() ? "woken_by_peer" : "alert";
+        if (!mayLieDown()) return knownDangerNear() ? "danger" : dazed() ? "dazed" : wokenByPeer() ? "woken_by_peer" : strongFeeling() ? "feeling" : "alert";
         if (restWait > 0) return "rest_wait";
         if (!drowsy()) return "not_drowsy";
         if (entity.family().stemFoodUrgent()) return "stem_food";
@@ -569,7 +569,13 @@ public final class YukkuriLife {
         if (feeling.kind() == EmotionCourse.Kind.GRIEF) base = Math.max(base, feeling.pull());
         return inStorm() ? Math.max(base, 0.35) : base;
     }
-    /** True while this body knows of a live or freshly remembered danger, a person who harmed it still in mind, a fresh blow, or active terror. */
+    /** True while a strong emotion course (terror, rage, grief, parting) is still active beyond its fading tail. */
+    private boolean strongFeeling() {
+        var feeling = entity.mind().feeling();
+        var kind = feeling.kind();
+        return kind != null && kind != EmotionCourse.Kind.JOY && feeling.stage() != EmotionCourse.Stage.FADING;
+    }
+    /** True while this body knows of a live or freshly remembered danger, a shunned person in sight, a person who harmed it still in mind, a fresh blow, or active terror. */
     public boolean knownDangerNear() {
         var threat = entity.status().reactions().threat();
         var feeling = entity.mind().feeling();
@@ -577,12 +583,12 @@ public final class YukkuriLife {
         boolean recentBlow = hurtBy != null && hurtBy.isAlive()
                 && entity.tickCount - entity.getLastHurtByMobTimestamp() < 100;
         return entity.isPanicking() || threat.stage() != io.github.longshou.mcyukkuri.status.ThreatReaction.Stage.NONE
-                || threat.remembered() != null || entity.person().knowsHarm() || recentBlow
+                || threat.remembered() != null || entity.person().knowsHarm() || entity.person().shunsPerceived() || recentBlow
                 || feeling.kind() == EmotionCourse.Kind.TERROR && feeling.stage() != EmotionCourse.Stage.FADING;
     }
-    /** Single gate for every way into sleep: nobody lies down while dazed, woken by a peer, knowing a danger near, or still too aroused. */
+    /** Single gate for every way into sleep: nobody lies down while dazed, woken by a peer, in a strong active feeling, knowing a danger near, or still too aroused. */
     public boolean mayLieDown() {
-        return !wokenByPeer() && !dazed() && wantsSleepNow();
+        return !wokenByPeer() && !dazed() && !strongFeeling() && wantsSleepNow();
     }
     /** Current rest desire weighed against arousal and known danger. */
     public double currentRestDesire() {
