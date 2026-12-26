@@ -483,6 +483,18 @@ public final class ScenarioCommands {
                                     String reason = ScenarioSetup.kin(parent, child, BoolArgumentType.getBool(c, "newborn"));
                                     return reason == null ? 1 : refused(c.getSource(), parent, "建立亲子", reason);
                                 })))))
+                .then(Commands.literal("burrow").then(Commands.argument("mouth", BlockPosArgument.blockPos())
+                        .then(Commands.argument("direction", StringArgumentType.word())
+                                .then(Commands.argument("cells", IntegerArgumentType.integer(5, 20)).executes(c -> {
+                                    var mouth = BlockPosArgument.getLoadedBlockPos(c, "mouth");
+                                    String reason = ScenarioSetup.burrow(c.getSource().getLevel(), mouth,
+                                            StringArgumentType.getString(c, "direction"), IntegerArgumentType.getInteger(c, "cells"));
+                                    if (reason != null) {
+                                        c.getSource().sendFailure(Component.literal(reason));
+                                        return 0;
+                                    }
+                                    return 1;
+                                })))))
                 .then(Commands.literal("home").then(Commands.argument("actor", EntityArgument.entity())
                         .then(Commands.argument("home", BlockPosArgument.blockPos()).executes(c -> {
                             var actor = yukkuri(c, "actor");

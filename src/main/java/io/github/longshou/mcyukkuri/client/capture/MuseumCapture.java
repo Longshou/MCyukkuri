@@ -22,6 +22,11 @@ import io.github.longshou.mcyukkuri.interaction.CareMenu;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -46,7 +51,7 @@ import org.lwjgl.glfw.GLFW;
 
 /** Opt-in render-target recorder. Scene actions still run through the museum's normal start functions. */
 public final class MuseumCapture {
-    private record Scene(String id, String field, int[] ticks, int[][] chunks, String view, String[] reads, JsonObject settings) {}
+    private record Scene(String id, String field, String dimension, int[] ticks, int[][] chunks, String view, String[] reads, JsonObject settings) {}
     private record Frame(int requested, long tick, long gameTime, long poseFrame, double seconds, String file,
                          boolean visible, boolean focused, boolean cameraReady, CaptureScreen.MagnifierFrame magnifier) {}
     private static final Gson JSON = new Gson();
@@ -228,6 +233,12 @@ public final class MuseumCapture {
 
     private MuseumCapture() {}
 
+    private static ServerLevel sceneLevel(MinecraftServer server, Scene scene) {
+        if (scene.dimension == null || scene.dimension.isEmpty()) return server.overworld();
+        var level = server.getLevel(ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(scene.dimension)));
+        return level != null ? level : server.overworld();
+    }
+
     private static Scene[] readPlan() {
         try {
             return JSON.fromJson(Files.readString(ROOT.resolve("plan.json")), Scene[].class);
@@ -253,7 +264,7 @@ public final class MuseumCapture {
     private static int manual(int[] ticks) {
         if (current != null) throw new IllegalStateException("A capture is already running");
         Minecraft mc = Minecraft.getInstance();
-        begin(new Scene("manual-" + System.currentTimeMillis(), "", ticks, new int[0][], "", new String[0],new JsonObject()));
+        begin(new Scene("manual-" + System.currentTimeMillis(), "", "", ticks, new int[0][], "", new String[0], new JsonObject()));
         start = CompletableFuture.completedFuture(mc.level.getGameTime());
         return 1;
     }
@@ -345,11 +356,12 @@ public final class MuseumCapture {
                 if (nextScene > 1) server.getCommands().performPrefixedCommand(source,
                         "function mcylab:field/" + PLAN[nextScene - 2].field + "/clear");
                 // Load the scene's field before sending the player to its fixed view.
-                for (int[] chunk : scene.chunks) server.overworld().getChunk(chunk[0] >> 4, chunk[1] >> 4);
+                var level = sceneLevel(server, scene);
+                for (int[] chunk : scene.chunks) level.getChunk(chunk[0] >> 4, chunk[1] >> 4);
                 server.getCommands().performPrefixedCommand(source, scene.view);
                 // Give the client two seconds to receive and render the terrain before starting the scene.
                 server.getCommands().performPrefixedCommand(source, "schedule function mcylab:capture/" + scene.id + " 40t");
-                return server.overworld().getGameTime() + 40;
+                return level.getGameTime() + 40;
             });
             return;
         }

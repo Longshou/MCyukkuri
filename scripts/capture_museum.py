@@ -259,10 +259,11 @@ def prepare_capture_run(builder, output, entries, *, lang='zh_cn', gui_scale=2,
     (functions / 'capture').mkdir()
     for scene, view_id, raw_settings, ticks in entries:
         settings = {key: value for key, value in raw_settings.items() if value is not None}
+        field = builder.BY_ID[scene.field]
         for point in ('look_at', 'position'):
             if point in settings:
                 x, y, z = settings[point]
-                settings = dict(settings, **{point: (scene.anchor[0] + x, builder.FEET + y, scene.anchor[1] + z)})
+                settings = dict(settings, **{point: (scene.anchor[0] + x, field.base_y + y, scene.anchor[1] + z)})
         view = f'function mcylab:view/{scene.id}'
         names = ''
         if hide_names:
@@ -278,7 +279,7 @@ def prepare_capture_run(builder, output, entries, *, lang='zh_cn', gui_scale=2,
             tick, commands = settings.pop('prepare')
             x, z = scene.anchor
             (functions / f'capture/{view_id}_prepare.mcfunction').write_text(
-                ''.join(f'execute positioned {x}.0 {builder.FEET} {z}.0 run {command}\n' for command in commands),
+                ''.join(f'execute in {field.dimension} positioned {x}.0 {field.base_y} {z}.0 run {command}\n' for command in commands),
                 encoding='utf-8')
             interactions += f'schedule function mcylab:capture/{view_id}_prepare {tick}t\n'
         camera = ''
@@ -294,7 +295,7 @@ def prepare_capture_run(builder, output, entries, *, lang='zh_cn', gui_scale=2,
             settings = dict(settings, offset=settings.get('offset', (-1.4, .65, .8)))
             cam = settings.get('camera', (4, 2, 4))   # where the camera hangs relative to the followed individual (blocks)
             ax, az = scene.anchor
-            anchor_pos = f'positioned {ax}.0 {builder.FEET} {az}.0 '
+            anchor_pos = f'in {field.dimension} positioned {ax}.0 {field.base_y} {az}.0 '
             clear = functions / f'field/{scene.field}/clear.mcfunction'
             schedule = settings.get('follow_schedule')
             if schedule and len(schedule) > 1:
@@ -329,10 +330,10 @@ def prepare_capture_run(builder, output, entries, *, lang='zh_cn', gui_scale=2,
             f'yukkuri status trace dense\nexecute as @a at @s run function mcylab:start/{scene.id}\n{camera}' + names + interactions
             + ('execute as @a run yukkuri observe off\n' if is_screen or vantage or scene.capture.get('observe') is False else '')
             + geometry, encoding='utf-8')
-        plan.append(dict(id=view_id, field=scene.field, ticks=ticks, settings=settings,
+        plan.append(dict(id=view_id, field=scene.field, dimension=field.dimension, ticks=ticks, settings=settings,
                          milestones=scene.smoke.get('milestones', []) if scene.smoke else [],
-                         chunks=sorted(builder.BY_ID[scene.field].chunks()), view=view,
-                         reads=[f'execute positioned {scene.anchor[0]}.0 {builder.FEET} {scene.anchor[1]}.0 run {command}'
+                         chunks=sorted(field.chunks()), view=view,
+                         reads=[f'execute in {field.dimension} positioned {scene.anchor[0]}.0 {field.base_y} {scene.anchor[1]}.0 run {command}'
                                 for _, command in scene.reads]))
     (output / 'plan.json').write_text(json.dumps(plan), encoding='utf-8')
     return instance, plan

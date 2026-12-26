@@ -46,7 +46,7 @@ def _life_board(sid, dx, dz, sign_lines, facing='south'):
         f'{{Command:"execute as @p[distance=..16] run function mcylab:jump/{sid}"}}',
         block(bx + fx, 1, bz + fz, f'minecraft:oak_button[face=wall,facing={facing}]'),
         block(bx, 2, bz, 'minecraft:oak_planks'),
-        _wall_sign(bx + fx, 2, bz + fz, facing, ['重新开始', '点击下方按钮']),
+        _wall_sign(bx + fx, 2, bz + fz, facing, ['重新开始', '点击下方按钮', '', '按 M 回大厅']),
     ]
 
 
@@ -154,72 +154,170 @@ def _life_smoke():
                 verify=_verify_life_area, verify_trace=True)
 
 
-# ---------------------------------------------------------------------------------------------------- 1. 林地 (grove)
+# ---------------------------------------------------------------------------------------------------- 1. 林地 (woodland, mcylab:wild)
+def _at(x, y, z, cmd):
+    return f'execute positioned {x}.0 {y}.0 {z}.0 run {cmd}'
+
+
+def _abs_large_nest(x, y, z, nest_block):
+    return [f'setblock {x + (p & 1)} {y} {z + (p >> 1)} {nest_block}[part={p}]' for p in range(4)]
+
+
+def _abs_home(name, x, y, z):
+    return f'yukkuri scenario home {sel(name, radius=80)} {x} {y} {z}'
+
+
+def _abs_sign(x, y, z, facing, lines):
+    padded = (list(lines) + ['', '', '', ''])[:4]
+    msgs = ','.join(_q(_sign_text(line)) for line in padded)
+    return f'setblock {x} {y} {z} minecraft:oak_wall_sign[facing={facing}]{{front_text:{{messages:[{msgs}]}},is_waxed:1b}}'
+
+
+def _woodland_terrain():
+    cmds = []
+    # Smooth aprons in front of H1 (south-dug at mouth -20,83,-67) and H2 (west-dug at mouth -25,73,-79),
+    # with worn coarse/rooted dirt strongest right outside each doorway.
+    for x, y, z, top in (
+        (-20, 81, -68, 'minecraft:coarse_dirt'),
+        (-21, 81, -68, 'minecraft:rooted_dirt'),
+        (-20, 80, -69, 'minecraft:coarse_dirt'),
+        (-19, 80, -69, 'minecraft:grass_block'),
+        (-24, 72, -79, 'minecraft:coarse_dirt'),
+        (-24, 72, -80, 'minecraft:rooted_dirt'),
+    ):
+        cmds += [f'setblock {x} {y - 1} {z} minecraft:dirt',
+                 f'setblock {x} {y} {z} {top}',
+                 f'setblock {x} {y + 1} {z} minecraft:air']
+    # Dig H1 and H2 through the mod's own Burrowing.plan and register them with Homes.recognise.
+    cmds += [
+        'yukkuri scenario burrow -20 83 -67 south 12',
+        'yukkuri scenario burrow -25 73 -79 west 10',
+    ]
+    # H3 windfall shelter on flat forest terrace (-16..-12, y=71..72, -87..-84) with a wild 2x2 nest.
+    for x in range(-15, -11):
+        for z in (-86, -85):
+            cmds.append(f'setblock {x} 74 {z} minecraft:oak_log[axis=x]')
+    cmds += [
+        'setblock -16 73 -86 minecraft:oak_log[axis=x]',
+        'setblock -16 73 -85 minecraft:oak_log[axis=x]',
+        'setblock -12 72 -86 minecraft:oak_log[axis=x]',
+        'setblock -12 73 -86 minecraft:oak_log[axis=x]',
+        'setblock -12 72 -85 minecraft:oak_log[axis=x]',
+        'setblock -12 73 -85 minecraft:oak_log[axis=x]',
+        'setblock -16 74 -86 minecraft:moss_carpet',
+        'setblock -16 74 -85 minecraft:oak_leaves[persistent=true]',
+    ]
+    for x in range(-15, -11):
+        for z in (-87, -84):
+            if (x + z) % 2 == 0:
+                cmds.append(f'setblock {x} 74 {z} minecraft:oak_leaves[persistent=true]')
+        for z in (-86, -85):
+            top = 'minecraft:moss_carpet' if (x + z) % 2 == 0 else 'minecraft:oak_leaves[persistent=true]'
+            cmds.append(f'setblock {x} 75 {z} {top}')
+    cmds.append('fill -15 72 -86 -13 73 -85 minecraft:air')
+    cmds += _abs_large_nest(-15, 72, -86, 'mcyukkuri:large_wild_nest')
+    cmds += [
+        'setblock -16 72 -84 minecraft:brown_mushroom',
+        'setblock -12 72 -87 minecraft:brown_mushroom',
+    ]
+    # Predator canopy aerie on east fancy oak (28,66,-88).
+    cmds.append('fill 25 73 -93 28 74 -90 minecraft:air replace minecraft:oak_leaves')
+    cmds += _abs_large_nest(26, 73, -92, 'mcyukkuri:predator_nest')
+    # Faint, broken trodden traces (coarse/rooted dirt and cut grass; no dirt_path road), strongest before dens.
+    for x, y, z, blk in (
+        (-6, 69, -96, 'minecraft:rooted_dirt'), (-8, 70, -94, 'minecraft:rooted_dirt'),
+        (-9, 70, -93, 'cut'), (-10, 71, -92, 'cut'),
+        (-11, 71, -90, 'minecraft:rooted_dirt'), (-12, 71, -88, 'minecraft:rooted_dirt'),
+        (-13, 71, -87, 'minecraft:coarse_dirt'), (-15, 71, -87, 'minecraft:rooted_dirt'),
+        (-14, 71, -84, 'minecraft:rooted_dirt'), (-15, 71, -84, 'minecraft:coarse_dirt'),
+        (-13, 71, -84, 'minecraft:coarse_dirt'), (-16, 71, -84, 'minecraft:rooted_dirt'),
+        (-17, 72, -83, 'minecraft:coarse_dirt'), (-18, 73, -83, 'minecraft:coarse_dirt'),
+        (-22, 76, -82, 'minecraft:coarse_dirt'), (-23, 72, -81, 'minecraft:coarse_dirt'),
+        (-15, 71, -83, 'minecraft:rooted_dirt'), (-15, 71, -82, 'minecraft:coarse_dirt'),
+        (-16, 71, -81, 'minecraft:coarse_dirt'), (-16, 71, -80, 'minecraft:coarse_dirt'),
+        (-16, 71, -79, 'cut'), (-16, 71, -78, 'minecraft:coarse_dirt'),
+        (-18, 74, -76, 'cut'), (-18, 75, -74, 'minecraft:coarse_dirt'),
+        (-19, 78, -70, 'minecraft:rooted_dirt'), (-20, 82, -67, 'minecraft:coarse_dirt'),
+    ):
+        if blk != 'cut':
+            cmds.append(f'setblock {x} {y} {z} {blk}')
+        cmds.append(f'setblock {x} {y + 1} {z} minecraft:air')
+    # Sparse natural ferns (incl. ravine lip warning) and 4 scattered sweet berry bushes.
+    for x, y, z, kind in (
+        (-17, 76, -70, 'large_fern'), (-28, 74, -85, 'fern'), (-23, 76, -75, 'large_fern'),
+        (-9, 70, -85, 'fern'), (-12, 71, -77, 'fern'), (-27, 79, -70, 'fern'),
+        (-22, 77, -96, 'large_fern'), (-13, 71, -78, 'large_fern'), (-7, 70, -89, 'fern'),
+        (-9, 70, -82, 'fern'), (-13, 72, -72, 'large_fern'), (-4, 68, -76, 'large_fern'),
+        (-1, 66, -83, 'fern'), (-1, 66, -74, 'fern'),
+    ):
+        if kind == 'large_fern':
+            cmds += [f'setblock {x} {y + 1} {z} minecraft:large_fern[half=lower]',
+                     f'setblock {x} {y + 2} {z} minecraft:large_fern[half=upper]']
+        else:
+            cmds.append(f'setblock {x} {y + 1} {z} minecraft:fern')
+    for bx, by, bz, age in ((-16, 72, -92, 3), (-22, 76, -87, 2), (-15, 72, -74, 2), (-9, 70, -76, 3)):
+        cmds.append(f'setblock {bx} {by + 1} {bz} minecraft:sweet_berry_bush[age={age}]')
+    # Low arrival sign + "start afresh" button behind (-4, 68, -100), naming M for the menu.
+    cmds += [
+        'setblock -2 68 -102 minecraft:oak_log[axis=y]',
+        'setblock -2 69 -102 minecraft:oak_planks',
+        _abs_sign(-2, 69, -101, 'south', ['林地生活区', '三家野生油库里', '与东侧捕食种', '按 M 打开菜单']),
+        'setblock -1 68 -102 minecraft:command_block[facing=north]'
+        '{Command:"execute as @p[distance=..16] run function mcylab:jump/life_woodland"}',
+        'setblock -1 68 -101 minecraft:oak_button[face=wall,facing=south]',
+        'setblock -1 69 -102 minecraft:oak_planks',
+        _abs_sign(-1, 69, -101, 'south', ['重新开始', '点击下方按钮', '', '按 M 打开菜单']),
+    ]
+    return cmds
+
+
 _wl_f1m, _wl_f1d, _wl_f1b, _wl_f1c = (uid('life_woodland', k) for k in ('f1m', 'f1d', 'f1b', 'f1c'))
 _wl_f2m, _wl_f2d, _wl_f2t, _wl_f2c = (uid('life_woodland', k) for k in ('f2m', 'f2d', 'f2t', 'f2c'))
 _wl_f3e, _wl_f3m, _wl_f3c, _wl_f3b = (uid('life_woodland', k) for k in ('f3e', 'f3m', 'f3c', 'f3b'))
 _wl_pred = uid('life_woodland', 'pred')
-_wl_gx, _wl_gz = BY_ID['grove'].cx, BY_ID['grove'].cz
-_wl_den_cmds, _wl_den_door = den(_wl_gx - 21, _wl_gz - 2, half=2, length=4)
-_wl_den_rel = (_wl_den_door[0] - _wl_gx, _wl_den_door[2] - _wl_gz)
 
-add('life_woodland', 'grove', '林地', '林地生活区',
-    '三户不同性格的林地家庭守着土丘洞与树下窝，东边高枝住着一只捕食种，草丛与浆果会自己长回',
+add('life_woodland', 'woodland', '林地', '林地生活区',
+    '真实森林坡地上三户野生油库里各守坡洞与倒木窝，东侧大橡树枝杈栖着一只捕食种，草果自行再生',
     '自由逛看（无脚本）', [
-        *_wl_den_cmds,
-        *_nest_shed(1, 9, half=3, height=3, large=True),
-        *_nest_shed(16, 1, half=3, height=3, large=True),
-        # Shallow 3x3 drinking hole on the south-west clearing edge (safe 1-block depth).
-        box(-9, -2, 9, -7, -2, 11, 'minecraft:gravel'),
-        box(-9, -1, 9, -7, -1, 11, 'minecraft:water'),
-        # Predator aerie on the eastern central oak's side branch (x=7..10, z=-9..-8, y=FEET+7).
-        box(6, 9, -10, 10, 10, -7, 'minecraft:air', 'replace minecraft:oak_leaves'),
-        *large_nest(7, -9, 'mcyukkuri:predator_nest', dy=8),
-        *_meadow_food(-24, -14, 24, 16,
-                      bushes=[(-14, -4), (-12, 6), (-3, -6), (7, 5), (12, -3), (20, 8), (-16, 10), (4, 15)], seed=211),
-        # Clear space around the doorway and the sign vantage (keep the den's flanking dirt walls at dx=-22,-20, dz=-2).
-        box(-21, 0, -2, -21, 2, -2, 'minecraft:air'),
-        box(-22, 0, -1, -20, 2, 1, 'minecraft:air'),
-        box(-4, 0, 17, 4, 2, 23, 'minecraft:air'),
-        *_life_board('life_woodland', -2, 18, ['林地生活区', '三家不同性格油库里', '东枝住着捕食种', '草果自行生长']),
-        # Family 1: bold warm Reimu + timid Marisa + baby + child (earth den).
-        yk('reimu', -22, 0, 'wl_f1m', uuid=_wl_f1m, lead=True, boldness=82, friendliness=92, attachment=90,
-           intelligence=65, self_control=70, kin=kin_of(Partner=_wl_f1d), nutrition=92, energy=95),
-        yk('marisa', -20, 0, 'wl_f1d', uuid=_wl_f1d, boldness=20, friendliness=78, attachment=82,
-           intelligence=72, self_control=80, kit='minecraft:stick', kin=kin_of(Partner=_wl_f1m), nutrition=92, energy=95),
-        yk('reimu', -21, -1, 'wl_f1b', uuid=_wl_f1b, stage='baby', childhood=CHILDHOOD_CRAWLING_READY,
-           boldness=40, friendliness=85, attachment=90, kin=kin_of(Mother=_wl_f1m, Father=_wl_f1d), nutrition=90),
-        yk('marisa', -21, 0, 'wl_f1c', uuid=_wl_f1c, stage='child', childhood=CHILDHOOD_HOPPING,
-           boldness=70, friendliness=60, attachment=55, kin=kin_of(Mother=_wl_f1m, Father=_wl_f1d), nutrition=90),
-        # Family 2: prickly Alice + careless Chen + teen + shy child (south shed).
-        yk_on_nest('alice', 0, 8, 'wl_f2m', large=True, uuid=_wl_f2m, boldness=60, friendliness=16, attachment=32,
-                   intelligence=78, self_control=45, kin=kin_of(Partner=_wl_f2d), nutrition=92, energy=95),
-        yk('chen', 3, 10, 'wl_f2d', uuid=_wl_f2d, boldness=90, friendliness=48, attachment=18,
-           intelligence=42, self_control=28, kin=kin_of(Partner=_wl_f2m), nutrition=92, energy=95),
-        yk('chen', 3, 8, 'wl_f2t', uuid=_wl_f2t, stage='teen', boldness=76, friendliness=40, attachment=24,
-           kin=kin_of(Mother=_wl_f2m, Father=_wl_f2d), nutrition=90, energy=92),
-        yk('alice', -1, 11, 'wl_f2c', uuid=_wl_f2c, stage='child', childhood=CHILDHOOD_HOPPING,
-           boldness=14, friendliness=65, attachment=78, kin=kin_of(Mother=_wl_f2m, Father=_wl_f2d), nutrition=90),
-        # Family 3: elder Patchouli + calm brave Myon + child + baby (east hollow shelter).
-        yk_on_nest('patchouli', 15, 0, 'wl_f3e', large=True, uuid=_wl_f3e, fam=_ELDER_FAM, boldness=12, friendliness=86, attachment=88,
-                   intelligence=88, self_control=85, kin=kin_of(Partner=_wl_f3m), nutrition=92, energy=90),
-        yk('myon', 16, 5, 'wl_f3m', uuid=_wl_f3m, boldness=88, friendliness=68, attachment=62,
-           intelligence=55, self_control=82, kin=kin_of(Partner=_wl_f3e), nutrition=92, energy=95),
-        yk('myon', 15, 5, 'wl_f3c', uuid=_wl_f3c, stage='child', childhood=CHILDHOOD_HOPPING,
-           boldness=45, friendliness=50, attachment=50, kin=kin_of(Mother=_wl_f3e, Father=_wl_f3m), nutrition=90),
-        yk('patchouli', 14, 5, 'wl_f3b', uuid=_wl_f3b, stage='baby', childhood=CHILDHOOD_CRAWLING_READY,
-           boldness=18, friendliness=75, attachment=82, kin=kin_of(Mother=_wl_f3e, Father=_wl_f3m), nutrition=90),
-        # Predator living at the eastern edge (well-fed so it perches/roams at first rather than rushing).
-        yk_on_nest('remilia', 7, -9, 'wl_pred', aerie=True, dy=8, uuid=_wl_pred,
-                   boldness=58, friendliness=16, attachment=20, nutrition=100, energy=100),
+        *_woodland_terrain(),
+        # Family 1: bold warm Reimu + timid Marisa (with stick) + baby + child (H1 burrow dug by Burrowing.plan).
+        _at(-20, 83, -64, yk('reimu', 0, 0, 'wl_f1m', uuid=_wl_f1m, lead=True, boldness=82, friendliness=92, attachment=90,
+           intelligence=65, self_control=70, kin=kin_of(Partner=_wl_f1d), nutrition=92, energy=95)),
+        _at(-20, 83, -65, yk('marisa', 0, 0, 'wl_f1d', uuid=_wl_f1d, boldness=20, friendliness=78, attachment=82,
+           intelligence=72, self_control=80, kit='minecraft:stick', kin=kin_of(Partner=_wl_f1m), nutrition=92, energy=95)),
+        _at(-21, 83, -63, yk('reimu', 0, 0, 'wl_f1b', uuid=_wl_f1b, stage='baby', childhood=CHILDHOOD_CRAWLING_READY,
+           boldness=40, friendliness=85, attachment=90, kin=kin_of(Mother=_wl_f1m, Father=_wl_f1d), nutrition=90)),
+        _at(-19, 83, -63, yk('marisa', 0, 0, 'wl_f1c', uuid=_wl_f1c, stage='child', childhood=CHILDHOOD_HOPPING,
+           boldness=70, friendliness=60, attachment=55, kin=kin_of(Mother=_wl_f1m, Father=_wl_f1d), nutrition=90)),
+        # Family 2: prickly Alice + careless Chen + teen + shy child (H2 burrow dug by Burrowing.plan).
+        _at(-28, 73, -79, yk('alice', 0, 0, 'wl_f2m', uuid=_wl_f2m, boldness=60, friendliness=16, attachment=32,
+           intelligence=78, self_control=45, kin=kin_of(Partner=_wl_f2d), nutrition=92, energy=95)),
+        _at(-27, 73, -79, yk('chen', 0, 0, 'wl_f2d', uuid=_wl_f2d, boldness=90, friendliness=48, attachment=18,
+           intelligence=42, self_control=28, kin=kin_of(Partner=_wl_f2m), nutrition=92, energy=95)),
+        _at(-29, 73, -79, yk('chen', 0, 0, 'wl_f2t', uuid=_wl_f2t, stage='teen', boldness=76, friendliness=40, attachment=24,
+           kin=kin_of(Mother=_wl_f2m, Father=_wl_f2d), nutrition=90, energy=92)),
+        _at(-28, 73, -78, yk('alice', 0, 0, 'wl_f2c', uuid=_wl_f2c, stage='child', childhood=CHILDHOOD_HOPPING,
+           boldness=14, friendliness=65, attachment=78, kin=kin_of(Mother=_wl_f2m, Father=_wl_f2d), nutrition=90)),
+        # Family 3: elder Patchouli + calm brave Myon + child + baby (H3 windfall log shelter + wild nest).
+        _at(-15, 72, -86, yk('patchouli', 0.5, 0.5, 'wl_f3e', dy=0.17, uuid=_wl_f3e, fam=_ELDER_FAM, boldness=12, friendliness=86, attachment=88,
+           intelligence=88, self_control=85, kin=kin_of(Partner=_wl_f3m), nutrition=92, energy=90)),
+        _at(-13, 72, -85, yk('myon', 0, 0, 'wl_f3m', uuid=_wl_f3m, boldness=88, friendliness=68, attachment=62,
+           intelligence=55, self_control=82, kin=kin_of(Partner=_wl_f3e), nutrition=92, energy=95)),
+        _at(-14, 72, -84, yk('myon', 0, 0, 'wl_f3c', uuid=_wl_f3c, stage='child', childhood=CHILDHOOD_HOPPING,
+           boldness=45, friendliness=50, attachment=50, kin=kin_of(Mother=_wl_f3e, Father=_wl_f3m), nutrition=90)),
+        _at(-15, 72, -84, yk('patchouli', 0, 0, 'wl_f3b', uuid=_wl_f3b, stage='baby', childhood=CHILDHOOD_CRAWLING_READY,
+           boldness=18, friendliness=75, attachment=82, kin=kin_of(Mother=_wl_f3e, Father=_wl_f3m), nutrition=90)),
+        # Predator on the east fancy oak aerie (well-fed so it perches/roams at first rather than rushing).
+        _at(26, 73, -92, yk_on_nest('remilia', 0, 0, 'wl_pred', aerie=True, uuid=_wl_pred,
+           boldness=58, friendliness=16, attachment=20, nutrition=100, energy=100)),
     ],
     at_spawn=[
-        *(home(n, *_wl_den_rel) for n in ('wl_f1m', 'wl_f1d', 'wl_f1b', 'wl_f1c')),
-        *(home(n, 0, 8) for n in ('wl_f2m', 'wl_f2d')),
-        *(home(n, 15, 0) for n in ('wl_f3e', 'wl_f3m', 'wl_f3b')),
-        f'yukkuri scenario home {sel("wl_pred")} ~7 ~8 ~-9',
+        *(_abs_home(n, -20, 83, -66) for n in ('wl_f1m', 'wl_f1d')),
+        *(_abs_home(n, -26, 73, -79) for n in ('wl_f2m', 'wl_f2d')),
+        *(_abs_home(n, -15, 72, -86) for n in ('wl_f3e', 'wl_f3m', 'wl_f3b')),
+        _abs_home('wl_pred', 26, 73, -92),
     ],
-    env=DAY, spot=None, vantage=(0, 22, 180, 12), life_area=True, smoke=_life_smoke())
+    env={'time': 'morning'}, spot=None, vantage=(0, 0, 30, 2, 0), life_area=True, smoke=_life_smoke())
 
 
 # ---------------------------------------------------------------------------------------------------- 2. 池塘 (pond)

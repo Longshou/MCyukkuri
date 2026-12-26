@@ -773,7 +773,7 @@ final class PredatorPlay {
     void intendPlay() {
         double floor = playFloor();
         boolean rearing = life.provisionChild() != null;
-        playful = !rearing && animal.life().nutrition() >= floor;
+        playful = !rearing && !animal.body().condition().hasSkinOrBurnDamage() && animal.life().nutrition() >= floor;
         playStarted = false;
         playStart = life.ticks;
         if (playful || rearing)

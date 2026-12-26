@@ -16,6 +16,7 @@ import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.settlement.BanditLook;
+import io.github.longshou.mcyukkuri.settlement.Burrowing;
 import io.github.longshou.mcyukkuri.settlement.NaturalShelter;
 import io.github.longshou.mcyukkuri.settlement.SettlementData;
 import io.github.longshou.mcyukkuri.settlement.SettlementEvents;
@@ -232,6 +233,21 @@ final class ScenarioSetup {
     static boolean collapse(YukkuriEntity y) {
         var shelter = y.habitat().shelter();
         return shelter != null && y.level() instanceof ServerLevel server && SettlementEvents.tryCollapse(server, shelter);
+    }
+
+    /** Dig a hollow through {@link Burrowing#plan} and register it with {@link Homes#recognise}, using the same path as survival excavation. */
+    static String burrow(ServerLevel level, BlockPos mouth, String directionName, int want) {
+        var dir = Direction.byName(directionName.toLowerCase(Locale.ROOT));
+        if (dir == null || !dir.getAxis().isHorizontal()) return "方向须为 north、south、east 或 west。";
+        var plan = Burrowing.plan(level, mouth, dir, want);
+        if (plan == null) return "该处不能按 Burrowing 规则挖出至少 " + Burrowing.MIN_CELLS + " 格的洞穴。";
+        for (var cell : plan.cells()) level.destroyBlock(cell, false);
+        var core = Homes.recognise(level, plan.doorway(), plan.facing());
+        if (core == null) return "挖出后没能识别为洞穴住所：" + plan.doorway().toShortString();
+        GameplayLog.world(level, "scenario", "burrow mouth={} dir={} want={} cells={} doorway={} facing={} beds={}",
+                mouth.toShortString(), dir.getName(), want, plan.cells().size(), plan.doorway().toShortString(),
+                plan.facing().getName(), core.beds().size());
+        return null;
     }
 
     /** The nest (or shelter, or house nest) at {@code pos} becomes this individual's home. */

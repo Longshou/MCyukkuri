@@ -307,6 +307,7 @@ def write_props(rundir, st):
         'enable-command-block': 'true', 'motd': 'mcy-smoke', 'max-tick-time': '-1',
         'sync-chunk-writes': 'false', 'enable-query': 'false', 'allow-flight': 'true',
         'network-compression-threshold': '-1', 'enforce-secure-profile': 'false', 'op-permission-level': '4',
+        'level-seed': '2026',
         'level-type': 'minecraft:flat',
         'generator-settings': json.dumps({'biome': 'minecraft:plains', 'features': False, 'lakes': False,
                                           'layers': [{'block': b, 'height': h} for b, h in FLAT_LAYERS],
