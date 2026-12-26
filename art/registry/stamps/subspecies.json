@@ -5,12 +5,12 @@
   "args": [],
   "code": {
     "scripts/FaceUsage.java": "bf5615efd57da84ad7af59c95d229aeadc394702",
-    "scripts/check_face_parts.py": "7c90ef894b93f04ea2016ac82553174a9767022f",
+    "scripts/check_face_parts.py": "0abda6681d705568f7e5ad8fab92ef6dc705441d",
     "scripts/export_ecology_expressions.py": "f6efb362648515f9a019fc5358f7cbb67cd1ca02",
     "scripts/export_subspecies.py": "c487e6f3608e5bb05a5233c7824ce156595c4215",
     "scripts/face_usage.py": "9de5201e8bf26eeb3d739afcaca7313241db84e2",
     "scripts/hair_swatches.py": "e2e9fe50f5dea06647873b745493f1dd81fb3f74",
-    "scripts/runtime_face_library.py": "94a3c2991af4e648b80b8b3f5ddf97920ccf7435",
+    "scripts/runtime_face_library.py": "3274c1ff8bc964aeabf4f8f31254dd719a3bcbe6",
     "standards/yukkuri-library/subspecies/deficient/bean_face.py": "cd63ee2acb03620ba851abb0160ae67ec71d18f8",
     "standards/yukkuri-library/subspecies/deficient/bean_hair.py": "29726e4fd52fc773d61d270c88f8c861849a2bd3"
   },
@@ -80,7 +80,7 @@
       "standards/yukkuri-library/ecology/house-yukkuri/": "efcc23c62c615c81d2721ef10993c9dc28f22301a64eb0c55804318a57cd5041",
       "standards/yukkuri-library/expressions/": "1f5e280a4db0edd8f86992ca1c68886b15a78efe0bbe6e88933cf06d1a2f2f50",
       "standards/yukkuri-library/expressions/presets/": "8c58b74a60f949e0e2dfa43bd6fe7a6b9bef692262793ad65b809e4a08a22113",
-      "standards/yukkuri-library/provenance/": "26a6157cda2fdcfd8d56b4ec265039125ead547055450ab63768e5c38b2d78b2"
+      "standards/yukkuri-library/provenance/": "d6b2c41f2d5cb307e75d768feabc3f3087a1a4d61f62a75164e66b2d991773c7"
     }
   },
   "listed": {},

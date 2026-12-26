@@ -25,7 +25,7 @@ MOTHER, CHILD, PAD = 'reimu', 'marisa', 'nest_lining'
 PAD_AT = [0, 0, -12.6]
 # One pixel of the face's mouths on her body, and the middle of the mark under her mouth.
 PIXEL, MARK = [.255, .286], [0, 3.75]
-# The outline and the inside of the face's open mouths (tools/face_palette.py, mouth.open_oval_wide), the soft outline of the closed ones,
+# The outline and the inside of the face's open mouths (tools/face_palette.py, mouth.open_oval_wet), the soft outline of the closed ones,
 # then the two greens of the floor.
 PALETTE = [[72, 53, 46], [166, 84, 72], [220, 137, 116], [128, 80, 68], [176, 190, 148], [168, 182, 141]]
 
