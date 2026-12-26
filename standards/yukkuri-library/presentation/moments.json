@@ -6001,6 +6001,188 @@
         }
       ]
     },
+    "joy_idle_fond_look_medium": {
+      "name": ["垂眼带笑望着", "垂着眼含笑望着亲近的对象，停留一拍"],
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {"attachment": 0.7, "friendliness": 0.3},
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "fond_look"]]
+        }
+      ]
+    },
+    "joy_idle_quiet_content_medium": {
+      "name": ["安心地微笑", "睁着眼轻轻微笑，安心地看着，停留一拍"],
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {"self_control": 0.6, "friendliness": 0.4},
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "quiet_content"]]
+        }
+      ]
+    },
+    "joy_idle_annoyed_relieved_medium": {
+      "name": ["先恼后松气", "先压着眉头不乐意，随后闭眼松一口气"],
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"self_control": -0.5, "attachment": 0.5},
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 0.5,
+          "faces": [[0, "annoyed"], [1.1, "relieved"]]
+        }
+      ]
+    },
+    "joy_proud_proud_beam_medium": {
+      "name": ["挺身自豪地笑", "挺起身子压着眉毛自豪地笑"],
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"boldness": 1},
+      "steps": [
+        {
+          "clip": "proud",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "proud_beam"]]
+        }
+      ]
+    },
+    "joy_nod_fond_look_medium": {
+      "name": ["垂眼含笑点头", "垂着眼含笑点一下头"],
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"attachment": 0.7, "friendliness": 0.3},
+      "steps": [
+        {
+          "clip": "nod",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "fond_look"]]
+        }
+      ]
+    },
+    "bittersweet_nod_teary_smile_medium": {
+      "name": ["含泪笑着点头", "眼含泪水笑着点一下头"],
+      "loop": false,
+      "hold": "MEDIUM",
+      "lean": {"attachment": 0.6, "self_control": -0.4},
+      "steps": [
+        {
+          "clip": "nod",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "teary_smile"]]
+        }
+      ]
+    },
+    "fear_idle_concerned_medium": {
+      "name": ["低头担心（中）", "低着头担心着亲人，停留一拍"],
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {"attachment": 0.7, "boldness": -0.3},
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "concerned"]]
+        }
+      ]
+    },
+    "fear_idle_anxious_wait_medium": {
+      "name": ["焦急干等（中）", "眉头拧紧、嘴唇发颤地干等着，停留一拍"],
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {"attachment": 0.5, "self_control": -0.5},
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "anxious_wait"]]
+        }
+      ]
+    },
+    "fear_look_around_anxious_wait_short": {
+      "name": ["焦急地张望", "眉头拧紧、嘴唇发颤地四下张望"],
+      "loop": true,
+      "hold": "SHORT",
+      "lean": {"attachment": 0.5, "self_control": -0.5},
+      "steps": [
+        {
+          "clip": "look_around",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "anxious_wait"]]
+        }
+      ]
+    },
+    "fear_tremble_anxious_wait_medium": {
+      "name": ["揪心发抖", "眉头拧紧、嘴唇发颤，身子微微发抖"],
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {"boldness": -0.7, "attachment": 0.3},
+      "steps": [
+        {
+          "clip": "tremble",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "anxious_wait"]]
+        }
+      ]
+    },
+    "fear_crouch_watch_concerned_medium": {
+      "name": ["蹲着担心地盯", "低着身子担心地盯着亲人"],
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {"attachment": 0.7, "boldness": -0.3},
+      "steps": [
+        {
+          "clip": "crouch_watch",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "concerned"]]
+        }
+      ]
+    },
+    "sad_idle_teary_frown_medium": {
+      "name": ["睁眼含泪撑着", "睁着眼含泪、嘴角下垂地撑着，停留一拍"],
+      "loop": true,
+      "hold": "MEDIUM",
+      "lean": {"attachment": 0.5, "self_control": 0.5},
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "teary_frown"]]
+        }
+      ]
+    },
+    "sad_idle_sad_short": {
+      "name": ["无泪伤心（短）", "垂下眼睑、嘴角微垂，不掉泪"],
+      "loop": true,
+      "hold": "SHORT",
+      "lean": {"self_control": 0.6, "attachment": 0.4},
+      "steps": [
+        {
+          "clip": "idle",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "sad"]]
+        }
+      ]
+    },
     "joy_idle_closed_smile_medium": {
       "name": ["闭眼微笑停留", "闭眼微笑着站住，停留一拍"],
       "loop": true,
