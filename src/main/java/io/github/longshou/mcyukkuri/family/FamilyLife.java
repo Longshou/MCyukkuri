@@ -1905,6 +1905,12 @@ public final class FamilyLife {
         if(courtshipCandidateExists())offers.add(familyOffer("courtship",45,"courtship").aside(0.25));
         return offers;
     }
+    /** Whether a live brood is in the stretch before term (twice {@link LiveBirth#APPROACH_LEAD}, covering pre-lead water life). */
+    public boolean nearTerm(){
+        var b=brood();
+        return b!=null&&!b.cancelled&&!b.complete()&&b.kind==FamilyData.BirthKind.LIVE
+                &&b.elapsed>=b.duration-2*LiveBirth.APPROACH_LEAD;
+    }
     private boolean nearTermPrep(FamilyData.Brood b){
         return b!=null&&b.kind==FamilyData.BirthKind.LIVE&&b.elapsed>=b.duration-LiveBirth.APPROACH_LEAD
                 &&!cabinBirth()&&!shoreLanding();
