@@ -681,15 +681,15 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
         if (!kin.onGround() || kin.operations().active() || (!resume && kin.pet().recoveringFromGrip())
                 || resume && (!Senses.sees(body, kin) || body.distanceToSqr(kin) > RANGE * RANGE)) {
             if (resume || now - since < REUNION_TICKS) {
-                walkBeside(kin, side, 1.15);
+                walkBeside(kin, side, 1.2);
                 return;
             }
             home("child_unsettled");
             return;
         }
-        // Whether it is let lick it or not, one that stood up for its kin goes to its side.
+        // Whether it is let lick it or not, one that stood up for its kin runs to its side.
         if (blow && !resume && now - since < REUNION_TICKS && !besideKin(side)) {
-            if (walkBeside(kin, side, 1) == SurfaceApproach.Result.BLOCKED) body.getLookControl().setLookAt(kin, 30, 30);
+            if (walkBeside(kin, side, 1.2) == SurfaceApproach.Result.BLOCKED) body.getLookControl().setLookAt(kin, 30, 30);
             return;
         }
         String cause = comfort.interruption();
