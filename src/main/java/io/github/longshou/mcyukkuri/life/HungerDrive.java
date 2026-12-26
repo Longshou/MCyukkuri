@@ -27,6 +27,12 @@ public final class HungerDrive {
 
     /** Below this nutrition the plan forages, begs and scavenges (the same line as {@code hasUrgentNeed}). */
     public static final float URGENT = 30;
+    /** Nutrition below which a body starts actively sweeping for wild plants: earlier than {@link #URGENT} so it feeds while still strong,
+     *  higher for clever bodies and those with dependent young. */
+    public static float seekThreshold(int intelligence, boolean hasDependentYoung) {
+        double bonus = 16 * Temperament.ramp(intelligence, 30, 90) + (hasDependentYoung ? 12 : 0);
+        return (float) Math.clamp(32 + bonus, URGENT, 65);
+    }
     /** Timid crop thieves yield almost at once. Bold, selfish eaters risk another second, never a swallow. */
     static int cropYieldTick(Temperament traits, int bite, int swallow) {
         double defiance = .65 * (1 - traits.timid()) + .35 * traits.selfish();

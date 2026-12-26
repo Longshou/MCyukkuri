@@ -783,3 +783,25 @@ add('family_tether', 'family', '暖亲油回头叫孩子，冷亲油不叫', '�
                        r'\[family\][^\n]*tether young anchor=BlockPos\{[^}]*\} parent=\S+ near=\d+ far=\d+ distance=[\d.]+'],
                forbid=[rf'uuid={_uuid_text("family_tether", "cold_parent")}[^\n]*tether watch',
                        r'death settled', r'\[body\][^\n]* invariant\b']))
+
+_nest_wake_ids = {name: uid('nest_exit_wakes_mate', name) for name in ('trapped', 'sleeper')}
+add('nest_exit_wakes_mate', 'family', '大窝出口被睡着的伴侣堵住，饿油叫醒它再出去吃草', '大窝出口被堵：叫醒伴侣去吃草',
+    '白天，一只饿着肚子的胆小帕秋莉站在大窝里，出口被睡着的伴侣爱丽丝堵住了。帕秋莉试过所有出口位置都过不去，于是轻声叫醒爱丽丝；爱丽丝让出窝口后，帕秋莉顺利出门吃草。',
+    '约 20–40 秒', [
+        *large_nest(0, 0, 'mcyukkuri:large_yukkuri_nest'),
+        yk('patchouli', 0.5 - 0.419, 0.5 - 0.313, 'trapped', dy=0.125, uuid=_nest_wake_ids['trapped'],
+           energy=95, nutrition=80, boldness=12, self_control=85, rest_wait=1200, lead=True),
+        yk('alice', 0.5 - 0.3385937254131, 0.5 + 0.4617187164724, 'sleeper', dy=0.125, uuid=_nest_wake_ids['sleeper'],
+           energy=0, nutrition=100, rest_wait=0),
+        f'yukkuri scenario bond {sel("trapped")} {sel("sleeper")}',
+        home('trapped', 0, 0), home('sleeper', 0, 0),
+        *[block(x, 0, z, 'minecraft:short_grass') for x in range(-1, 3) for z in (3, 4)]],
+    env=DAY, spot='pet_birth', vantage=(1, -6, 0, 8),
+    late=[Retry(f'yukkuri status set {sel("trapped")} needs.nutrition 15', sel('trapped'), tries=1, first=120)],
+    smoke=dict(ticks=1200,
+               expect=[rf'\[home\][^\n]*uuid={_uuid_text("nest_exit_wakes_mate", "trapped")} [^\n]*nest exit waking sleeper',
+                       rf'\[home\][^\n]*uuid={_uuid_text("nest_exit_wakes_mate", "trapped")} [^\n]*bed crossing nest=[^\n]*direction=out',
+                       rf'\[forage\][^\n]*uuid={_uuid_text("nest_exit_wakes_mate", "trapped")} [^\n]*gathered item=minecraft:short_grass'],
+               forbid=[r'death settled', r'\[body\][^\n]* invariant\b'],
+               readout=[f'yukkuri status {sel("trapped")} raw', f'yukkuri status {sel("sleeper")} raw']),
+    reads=[('读帕秋莉与爱丽丝', f'yukkuri status @e[tag=scn,distance=..24] raw')])
