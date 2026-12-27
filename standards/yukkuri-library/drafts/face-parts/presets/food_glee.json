@@ -1,0 +1,29 @@
+{
+  "id": "food_glee",
+  "label": "乐疯了",
+  "about": "眼睛笑成半个月亮，咧开嘴，两边嘴角都淌口水。",
+  "recipe": {
+    "source": "drafts/face-parts/author.py",
+    "eye": "eye.glee",
+    "brow": "brow.perked",
+    "blush": "blush.flush",
+    "tear": "tear.none",
+    "mouth": "mouth.grin_wet",
+    "effect": "effect.none"
+  },
+  "parts": {
+    "face_eye_left": "drafts/face-parts/parts/400aef4d33409e023cf3.png",
+    "face_eye_right": "drafts/face-parts/parts/400aef4d33409e023cf3.png",
+    "face_brow_left": "expressions/parts/55fb51b7a9747091a807.png",
+    "face_brow_right": "expressions/parts/d19cd4f75e4bbb50a85d.png",
+    "face_blush_left": "expressions/parts/cef8e0a1ebaf2b15b078.png",
+    "face_blush_right": "expressions/parts/088dd556db919dec1f3b.png",
+    "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_mouth": "drafts/face-parts/parts/54ff7ee3c73b4c79776a.png",
+    "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
+  },
+  "open_mouth": true,
+  "status": "draft",
+  "origin": "project design"
+}
