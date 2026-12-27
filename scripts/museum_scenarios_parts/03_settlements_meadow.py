@@ -1194,6 +1194,7 @@ add('person_attitudes', 'meadow', '野生一家、嚣张油、饿急油与流浪
                    (_pa_walk[-1][0] + 1, 'execute positioned ~0 ~ ~2.2 run yukkuri scenario tool_operator move'),
                    (320, 'say MCYATT_FOOD_BEGIN'),
                    (321, 'item replace entity @e[type=minecraft:player,name=MuseumOperator,limit=1] weapon.mainhand with minecraft:apple 16'),
+                   (360, f'execute at {sel("pa_wild_starving")} positioned ^ ^ ^4.5 run yukkuri scenario tool_operator move'),
                    (640, 'say MCYATT_STRIKE_BEGIN'),
                    (641, f'execute at {sel("pa_wild_insolent")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
                    (643, f'damage {sel("pa_wild_insolent")} 1 minecraft:player_attack by @e[type=minecraft:player,name=MuseumOperator,distance=..64,limit=1]'),

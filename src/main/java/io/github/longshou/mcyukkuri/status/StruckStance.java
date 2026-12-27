@@ -48,8 +48,8 @@ public enum StruckStance {
         double cowed = Math.clamp((i.fearAfter - 19.) / 41, 0, 1) * (1 - .60 * b);
         double drive = Math.clamp((t.boldness() + 25 * dep - 45.) / 27, 0, 1);
         // A low-manners bully with no young to protect boasts huge before being struck, then breaks into tears and begging fast once hurt.
-        double blusterBroken = !i.baby && i.dependantsNearby == 0 && i.fearAfter >= 18 && gesu >= .45 && sc < .35 && fr < .35
-                ? Math.clamp((i.fearAfter - 14.) / 10, .45, 1) * Math.clamp((.35 - sc) / .20, .5, 1) : 0;
+        double blusterBroken = !i.baby && i.dependantsNearby == 0 && i.fearAfter >= 12 && gesu >= .45 && sc < .35 && fr < .35
+                ? Math.clamp((i.fearAfter - 11.) / 12, .50, 1) * Math.clamp((.35 - sc) / .20, .5, 1) : 0;
         double fight = i.canFight && !i.baby
                 ? Math.max(0, .54 * b + .26 * gesu + .30 * dep + .14 * (1 - un) - .22 * tame * (1 - dep))
                 * (1 - .65 * cowed) * (1 - .9 * blusterBroken) * (.55 + .45 * i.healthRatio) * drive * (1 - .75 * i.ownerTie) * (1 - .80 * dread)
@@ -58,7 +58,7 @@ public enum StruckStance {
         double plead = !i.baby && gesu < .30 && (tame > 0 || !i.exitOpen || fr >= .65)
                 ? Math.max(tame, .60 * fr + .40 * att) * (.42 * un + .48 * weak + .28 * (1 - sc) + (soft ? .32 : 0))
                 * (!i.exitOpen ? 1.85 : soft ? 1.05 : .45) + .55 * dread : 0;
-        plead = Math.max(plead, Math.max(.95 * beaten, 1.25 * blusterBroken));
+        plead = Math.max(plead, Math.max(.95 * beaten, 1.45 * blusterBroken));
         double endure = i.baby ? 0 : Math.max(0, .28 + .54 * sc - .30 * un - .28 * weak)
                 * (!i.exitOpen ? .82 : soft ? .95 : .30);
 
