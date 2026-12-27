@@ -361,7 +361,7 @@ add('life_riverbank', 'riverbank', '河岸混居', '河岸混居生活区',
         _at(91, 63, 66, yk('marisa', 0, 0, 'rb_ab', uuid=_rb_ab, aquatic=True, stage='baby', childhood=CHILDHOOD_CRAWLING_READY,
            boldness=30, friendliness=72, attachment=80, kin=kin_of(Mother=_rb_am, Father=_rb_ad), nutrition=92)),
         _abs_afloat_now('rb_am', 104, 62, 70, True, 'rb_ab', food=6, stick=True),
-        _abs_afloat_now('rb_ad', 108, 62, 62, True, None, food=6, stick=True),
+        _abs_afloat_now('rb_ad', 108, 62, 62, True, 'rb_ad', food=6, stick=True),
     ],
     at_spawn=[
         *(_abs_home(n, 80, 63, 50) for n in ('rb_pm', 'rb_pd', 'rb_pt')),
