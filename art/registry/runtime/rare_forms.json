@@ -714,7 +714,7 @@
       "source": "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_roundtail/runtime.model.json",
       "recipe": "standards/yukkuri-library/subspecies/rare-forms/recipe.json",
       "runtime": "src/main/resources/assets/mcyukkuri/yukkuri/chen_roundtail.json",
-      "runtime_sha256": "f908a664c6a3d2f2f8acbda27e1966ff7b4acc818befee4a622541a0526f68c2",
+      "runtime_sha256": "7984d32098fe7bf214f00b3544612e15ad5e19f51943d36cdf2f30e23fc285d6",
       "snapshot": "art/source/rare-forms-runtime/chen_roundtail",
       "textures": [
         "admonish",

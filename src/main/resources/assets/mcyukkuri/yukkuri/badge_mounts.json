@@ -464,7 +464,7 @@
       "diameter": 0.09375
     },
     "chen_roundtail": {
-      "model_sha256": "f908a664c6a3d2f2f8acbda27e1966ff7b4acc818befee4a622541a0526f68c2",
+      "model_sha256": "7984d32098fe7bf214f00b3544612e15ad5e19f51943d36cdf2f30e23fc285d6",
       "part": "chen_hat_lower",
       "triangle": 26820,
       "weights": [

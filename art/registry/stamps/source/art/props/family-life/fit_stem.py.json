@@ -18,10 +18,10 @@
       "art/props/family-life/shed-stem-provenance.json": "3aecd58bc6899cc4901c416f29a6d831c454dcc8",
       "art/props/family-life/shed-stem.json": "d1229231231e6a5159a05b54d4b539eb4572b663",
       "src/main/resources/assets/mcyukkuri/yukkuri/alice.json": "1453a49750a05cfffeb898ff9e415265a22fb305",
-      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "6e3279f52fd9aa38e9029146fade1ccae940e49c",
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "696c4eb7835a0b089188adb29325d5742728b094",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen.json": "98cd191fa00a1ef45f141286b4c17734240aa214",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen_longtail.json": "3d67b7c8c0a6cc81d368e4d06e75b07fd9353506",
-      "src/main/resources/assets/mcyukkuri/yukkuri/chen_roundtail.json": "75c428f19d631d4af13c8869503401e013a6ccf7",
+      "src/main/resources/assets/mcyukkuri/yukkuri/chen_roundtail.json": "0753a0fbda2114f36bfe44ab40b008467e682fc9",
       "src/main/resources/assets/mcyukkuri/yukkuri/flandre.json": "a2f62110efcd9c85eb1ba1e685799f6bb3460163",
       "src/main/resources/assets/mcyukkuri/yukkuri/house_marisa.json": "68a937d15b1e0ee834671152ab82cf2af6f97305",
       "src/main/resources/assets/mcyukkuri/yukkuri/house_reimu.json": "f7a0b4a42014990e801fc352b559254abb9f2cc7",
@@ -42,7 +42,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa.json": "92993ded5ad55f5e029ca674e6fb15295fe02a99",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa_deibu.json": "703c46500c06183d7fc5fec9183762d62477646d",
       "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "08c425a9f9556b728f21250fbec794585125eefa",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "1ec799989028b70892a73518cf8bec565e220cbd",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "4ef6c4028b826d9093905a006803d9b80dd2a4ed",
       "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json": "a5b621db247a74492c3cc0e62dc0215fa4b3bdf9",
       "standards/yukkuri-v1/profiles/growth.json": "11eea7dd56c8f69dc2a949ab35df7f780da42a12"
     }
@@ -71,7 +71,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/patchouli.json": "c064d4020b57c41d20c6fea885c648fadd551c7d",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu.json": "e234a10d216fc60fda48cbfe39ec0924485b51ae",
       "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "08c425a9f9556b728f21250fbec794585125eefa",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "1ec799989028b70892a73518cf8bec565e220cbd",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "4ef6c4028b826d9093905a006803d9b80dd2a4ed",
       "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json": "a5b621db247a74492c3cc0e62dc0215fa4b3bdf9",
       "standards/yukkuri-v1/profiles/growth.json": "11eea7dd56c8f69dc2a949ab35df7f780da42a12"
     }

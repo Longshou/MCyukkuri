@@ -39,7 +39,7 @@
       "standards/yukkuri-library/drafts/body-marks/hair-wounds/README.md": "8f6d14480f601fd5bd7d9d4246ec907a304d4541",
       "standards/yukkuri-library/drafts/body-marks/hair-wounds/adapt.py": "62fed3a56c3f10b50d6fa021055a425c0200a6e0",
       "standards/yukkuri-library/drafts/body-marks/hair-wounds/select_runtime.py": "009217b11d2cf8ec058649cc38dd52ce7b034a9f",
-      "standards/yukkuri-library/subspecies/rare-forms/recipe.json": "f079c4da7ff8bd6465a7f3c2ebbd0880a2379a0c",
+      "standards/yukkuri-library/subspecies/rare-forms/recipe.json": "91827da5213c881c9c36783793ff38730d133dae",
       "wiki/art-references/ehentai/images/EH16/008.webp": "9289fc8f124c8841728e29f04608ca690cc1bbbf",
       "wiki/hakkei-reference/lore/entities-sources.md": "4185d23f10c43c88864a1b88ced3fe32d6d7159b",
       "wiki/hakkei-reference/lore/species/alice/README.md": "6ef4092ae78b4377dfb0337fba56e47dbb6a5e70",
@@ -96,22 +96,21 @@
   },
   "producers": {
     "alice-appearance": "a6d23c47c44d55bf",
-    "ecology-expressions": "da786d217686831c",
+    "ecology-expressions": "2ad03cf75d7013f9",
     "motion-corrections": "917111466e0ec22b",
-    "placement-fit": "3d97de30bb08e47a",
+    "placement-fit": "7abb67719509b5f9",
     "predator-assets": "8cdc23fc46bb9b9c",
-    "rare-forms": "0094f94d2fe903a8",
+    "rare-forms": "f1ad99cd8915cbb3",
     "subspecies": "384791b4e6d87a17"
   },
   "untraced": [
-    "java",
-    "javac"
+    "java"
   ],
   "ledger": {
     "path": "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/manifest.json",
     "kind": "hair_wounds",
-    "blob": "4c949a6dd90996fdcb861262a827cd5b7d28418b",
-    "inputs_digest": "47eba210ae3c4d6efcd16a9013e4477845ffedc56413719f7793deedf90724a1",
+    "blob": "251ccba633d7b425b263c038557b2259f56a7b8b",
+    "inputs_digest": "defe4236d130ed358217972b4d88600e438f690b4dcdc97bef76df1325b48472",
     "outputs_digest": "4742f88e64bf0cb081d6b6982a82dc308cb620ff5d0a8491d9334446be54829e"
   }
 }

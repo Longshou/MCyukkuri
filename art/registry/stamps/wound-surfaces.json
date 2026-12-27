@@ -32,8 +32,8 @@
       "art/source/standard-runtime/reimu/textures/": "c6d3b1836a90cf0855ff26350ba393be047a8ff5aaa99574f97270dd7108718b",
       "art/source/standard-runtime/remilia/": "10dbce393db5b73d3577e59e3ac266a35fcc7d44510eec812e1ab6657e4f3716",
       "art/source/standard-runtime/remilia/textures/": "9b5e22609d6bad20445c0ecfe959eee7d60049eb098c0d4070ddcc79dbfb0ea7",
-      "src/main/resources/assets/mcyukkuri/yukkuri/": "26419210e963d6294461ec07c01fc8dc5ff6d79c598e419d074107cccc24db55",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "e5e7ed1b8b4b7154f51b2052206404da671d7974b3715dadbea28a67026bc17a",
+      "src/main/resources/assets/mcyukkuri/yukkuri/": "10db772a320f4b28b54d65186daf5c1e32bd8eb1d21beee6b93559c857f342f7",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "6bcfe181ddf518f71bcd3282a332d05fb475ac477402298cbeb0161ce32bdd43",
       "standards/yukkuri-library/ecology/body-wounds/": "f09b4d45568c0e160386f773c6a220554588e238ba505cb583b6c8534eead421"
     }
   },
@@ -64,7 +64,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu.json": "e234a10d216fc60fda48cbfe39ec0924485b51ae",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json": "b65dd0a25b6cf9f1052925fe695807a23b2d51c7",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "1ec799989028b70892a73518cf8bec565e220cbd",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "4ef6c4028b826d9093905a006803d9b80dd2a4ed",
       "src/main/resources/assets/mcyukkuri/yukkuri_wounds/flandre.json": null,
       "src/main/resources/assets/mcyukkuri/yukkuri_wounds/house_marisa.json": null,
       "src/main/resources/assets/mcyukkuri/yukkuri_wounds/house_reimu.json": null,
@@ -76,7 +76,7 @@
   "producers": {
     "alice-appearance": "a6d23c47c44d55bf",
     "predator-assets": "8cdc23fc46bb9b9c",
-    "rare-forms": "0094f94d2fe903a8",
+    "rare-forms": "f1ad99cd8915cbb3",
     "subspecies": "384791b4e6d87a17"
   },
   "ledger": {

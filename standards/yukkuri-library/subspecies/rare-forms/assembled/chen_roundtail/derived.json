@@ -4,7 +4,7 @@
   "base_model": "chen",
   "base_form": null,
   "base_runtime_sha256": "7f2b078d628de6a65dcbcad1164f5843f588ee7ff302d08f27f9569112b5bfc3",
-  "runtime_sha256": "f908a664c6a3d2f2f8acbda27e1966ff7b4acc818befee4a622541a0526f68c2",
+  "runtime_sha256": "7984d32098fe7bf214f00b3544612e15ad5e19f51943d36cdf2f30e23fc285d6",
   "vertices": 31896,
   "parts": 127,
   "status": "pending_confirmation",

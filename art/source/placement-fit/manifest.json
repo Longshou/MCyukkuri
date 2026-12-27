@@ -5352,7 +5352,7 @@
     },
     "chen_roundtail": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/chen_roundtail.json",
-      "base_sha256": "f908a664c6a3d2f2f8acbda27e1966ff7b4acc818befee4a622541a0526f68c2",
+      "base_sha256": "7984d32098fe7bf214f00b3544612e15ad5e19f51943d36cdf2f30e23fc285d6",
       "derived_from": "chen",
       "parts": [
         "chen_cap",
@@ -5678,5 +5678,5 @@
       ]
     }
   },
-  "runtime_sha256": "a04d42c989ed123b16daaab668829e0e33641ee042bc11a03f1debdaaf2be871"
+  "runtime_sha256": "3f0181877ece11d3ee87955ee4332e50e560f8acd3e58d7ba8eafff21d537c68"
 }
