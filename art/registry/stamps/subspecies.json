@@ -8,7 +8,7 @@
     "scripts/check_face_parts.py": "0abda6681d705568f7e5ad8fab92ef6dc705441d",
     "scripts/export_ecology_expressions.py": "f6efb362648515f9a019fc5358f7cbb67cd1ca02",
     "scripts/export_subspecies.py": "c487e6f3608e5bb05a5233c7824ce156595c4215",
-    "scripts/face_usage.py": "99631be72f6dca0be81f1a0e97655c370860dc58",
+    "scripts/face_usage.py": "5de16337529364b1feb144939a54ebfe1b750892",
     "scripts/hair_swatches.py": "e2e9fe50f5dea06647873b745493f1dd81fb3f74",
     "scripts/runtime_face_library.py": "48906147be7d2d3e7d6697c4e355658e46c4af27",
     "standards/yukkuri-library/subspecies/deficient/bean_face.py": "cd63ee2acb03620ba851abb0160ae67ec71d18f8",
@@ -127,6 +127,6 @@
     "kind": "subspecies_textures",
     "blob": "e08d0a3d7340904cf4a05c22a520b821a4722182",
     "inputs_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "outputs_digest": "5ce587fcecf30180c6ef66c6dc9e29d96edde27c49ef6d4ab22a3d60d176578b"
+    "outputs_digest": "9da6c0519e9d30374c332a20ef6023c8a8b2e004a525ca60bcc797a0e9aefaba"
   }
 }

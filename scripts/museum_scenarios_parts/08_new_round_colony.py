@@ -1116,7 +1116,8 @@ add('shell_snap', 'species', '螺壳魔理沙受惊缩壳、慢慢探头', '螺�
            kin=kin_of(Mother=uid('shell_snap', 'shell')))],
     env=DAY, vantage=(0, 5),
     reads=[('读螺壳魔理沙', f'yukkuri status {sel("shell")} raw')],
-    smoke=dict(ticks=700, commands=[(100, f'damage {sel("shell")} 1 minecraft:player_attack by {OPERATOR}')],
+    smoke=dict(ticks=700, commands=[(98, f'execute at {sel("shell")} positioned ~ ~ ~-1.6 run yukkuri scenario tool_operator enter'),
+                                    (100, f'damage {sel("shell")} 1 minecraft:player_attack by {OPERATOR}')],
                expect=[r'\[shell\][^\n]* retraction active=true reason=fright[\s\S]*\[shell\][^\n]* retraction active=false reason=emerged'],
                forbid=[r'\[body\][^\n]* invariant']))
 

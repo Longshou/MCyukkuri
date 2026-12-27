@@ -26,13 +26,13 @@
       "art/source/ecology/textures/patchouli/": "28fc5d98dc5ad3adcc5771b02cb0afebd97ac7eb76ef085fea7bda8dad5715a3",
       "art/source/ecology/textures/reimu/": "d02812a1dc500b476897db885b3ebbe44a6cc5c819468a25b8cd8587b39e39c5",
       "art/source/placement-fit/swatches/": "2aad7c37ce35fd408fb37fdc162b9d33ac057eada107e98bcdeb495cecdd7956",
-      "art/source/remains/": "7426ed97a582a05f75733efd1502ceff126e5fa4dc7b0d233917b56b8703dff4",
+      "art/source/remains/": "13b3fd5d5dba75178154aa2a33617e049b512367bf789ebc4d2da7a66bd9c636",
       "art/source/remains/shared/": "7adbb5819d9b17e031e3fd99f2837d473353623d537d9e30d217d72a7196508d",
       "art/source/remains/textures/alice/": "0cb624bf68031664374cf358fa451576b1d2e79f9e881cade61deb417cc73dd2",
       "art/source/remains/textures/chen/": "7295967c071675e73079fc683f09092e6546de2fc59639dd72cc09586c9f5247",
       "art/source/remains/textures/flandre/": "b25cce31d3294733e668d8a38c3cd353b6cd799467b3c069a3e36e1176c47481",
       "art/source/remains/textures/marisa/": "c126a3cc5804b17f2249a03671e43c9b1957c6d1bbb138b7dcca449aa581dee9",
-      "art/source/remains/textures/marisa_tsumuri/": "50c96baaa5741299b562fb429f29991fc15bceddef23b15a2679dea3370cfa62",
+      "art/source/remains/textures/marisa_tsumuri/": "dbc7f1463c8c511b61d3353d4b459afba1365d9c3b1f6ad3cdf2d634afc3346c",
       "art/source/remains/textures/patchouli/": "edd70cb129343e249308044a1898a6180af6f676b70c228c9654962b7bbb59a6",
       "art/source/remains/textures/reimu/": "b4a78dfc7a817d659126d787ec880268a6f7d8840f74855450a6681de713659e",
       "art/source/remains/textures/reimu_deibu/": "0a6b6cac794534d5328f6a9832d94eaea4c1ab2c281b6dad89ec76d48a380624",
@@ -51,7 +51,7 @@
   },
   "outputs": {
     "buckets": {
-      "src/main/resources/assets/mcyukkuri/textures/": "c31af732c18532e5793ef1c4aa0233b3804ac548d880f676d189134d7fc3a722",
+      "src/main/resources/assets/mcyukkuri/textures/": "fff023b94638edb0b19be094232353b0c160c9bd4ee53b9534edb6855866e5e1",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "112bd4a621e8d3747193df018636de2bf13e477f22082dd07b01067e4319cbfb"
     }
   },
@@ -181,10 +181,10 @@
       "art/source/rare-forms-runtime/marisa_kotatsu/": "03769d2c5f929f2b38ad93ea8f52122bf662335a6363a90c56a85719583eb974",
       "art/source/rare-forms-runtime/myon/": "cf056a8b76156ad6da666656f316eac4a97842bcc3bfd6855e4af11fb7bb0afe",
       "art/source/rare-forms-runtime/myon_redeye/": "9f0f1754ba3b697a8f43d16545b2b69aa263d200372c136bb4a7582eb464be2e",
-      "art/source/remains/": "7426ed97a582a05f75733efd1502ceff126e5fa4dc7b0d233917b56b8703dff4",
+      "art/source/remains/": "13b3fd5d5dba75178154aa2a33617e049b512367bf789ebc4d2da7a66bd9c636",
       "art/source/remains/shared/": "7adbb5819d9b17e031e3fd99f2837d473353623d537d9e30d217d72a7196508d",
-      "art/source/remains/textures/": "71ae422bc9ee01ebbb4961a02c929d762c43b59c069c2beb17841842344cecc1",
-      "art/source/rounded-runtime/": "b02968b4535819a42cab7ff629579ce4da6b0d48c7338eac7dc25352d0bfd4db",
+      "art/source/remains/textures/": "fff35a5b95ba041caaf4d1aa832a2de1a05d2d7abc9d7339eb10fd2ef35c54da",
+      "art/source/rounded-runtime/": "40de20319db69b85355d2247e604a2832e3ecb1bfd02679bfd44d2bf1a4e89dc",
       "art/source/rounded-runtime/alice/": "baec9bbc09b39adff232622fc4ee55b7fa772603289e11e8ea88f2742b6dbe0e",
       "art/source/rounded-runtime/baseline/": "15453543d3d1d1814a649b960e15a7026d4a0dd1fc5b2427e04d448a385eb1cb",
       "art/source/rounded-runtime/chen/": "cf50d43a1f078e9246d1f62c05309edf8000c4c306a982dcd1ca71276bf8eff8",
@@ -237,8 +237,8 @@
     "placement-fit": "97859f936259af78",
     "predator-assets": "8cdc23fc46bb9b9c",
     "rare-forms": "367b542032820528",
-    "source:standards/yukkuri-library/drafts/remains/export.py": "18f2ae1468bdcf05",
-    "subspecies": "384791b4e6d87a17"
+    "source:standards/yukkuri-library/drafts/remains/export.py": "897d2226a42f4abd",
+    "subspecies": "1f34c54fc3824ee3"
   },
   "untraced": [
     "java"
