@@ -1045,7 +1045,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         super.checkFallDamage(dy, landed, surface, at);
     }
     @Override public boolean causeFallDamage(float distance,float multiplier,DamageSource damage) {
-        if (predator != null && predator.canCatchFall()) return false;
+        if (predator != null && predator.breaksFall()) return false;
         return family!=null&&family.awaitingLanding()?false:super.causeFallDamage(childhood.fallingHeight(distance),multiplier*Facilities.landing(Facilities.floor(this)),damage);
     }
 

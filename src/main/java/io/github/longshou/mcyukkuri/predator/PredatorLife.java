@@ -603,7 +603,12 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** Everything hunting needs besides hunger; stamina below the given floor is where the hunter must land instead. */
     private boolean huntAllowed(double energy) {
         return ready() && animal.family().adult() && animal.life().energy() >= energy
-                && CombatCourage.willing(animal) && order() != Order.PEACEFUL && order() != Order.RETURN;
+                && nerveToHunt() && order() != Order.PEACEFUL && order() != Order.RETURN;
+    }
+    /** A hurt hunter holds back while it can afford to; a starving one hunts hurt, since it cannot heal without eating. */
+    private boolean nerveToHunt() {
+        return CombatCourage.willing(animal) || !animal.life().personality().temperament().is(Gate.TIMID)
+                && animal.life().nutrition() < HungerDrive.URGENT;
     }
     /** Nutrition under which a new hunt is worth starting; being fed by the prey does not raise it (see stillHunting). */
     double huntLine() {
@@ -3688,6 +3693,11 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
 
     public boolean canCatchFall() {
         return EcologyRoutines.predator(animal) && !animal.childhood().nestling() && !animal.inert() && canSustainFlight();
+    }
+    /** Spent wings still spread: they cannot carry her any further, but she comes down on them unhurt. */
+    public boolean breaksFall() {
+        return EcologyRoutines.predator(animal) && !animal.childhood().nestling() && !animal.inert() && !animal.body().dying()
+                && animal.life().drugSleep() == 0 && animal.childhood().readyToFly();
     }
     public void catchFall() {
         if (animal.predatorFlying() || !canCatchFall()) return;
