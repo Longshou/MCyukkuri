@@ -260,8 +260,10 @@ _scene_end('colony_migrate', [('lead', _DRY), ('migrant_baby', _ASHORE)],
                ('$subject', r'seen:settlement:migration reached .*dependent=true')],
                post=[('$subject', _ASHORE)]))
 _scene_end('family_migrate', [('fm_mother', _DRY), ('fm_father', _DRY), ('fm_baby', _ASHORE)],
-           [('world', r'seen:settlement:migration phase=MARCH group=(?P<fgroup>\S+)'),
-            ('world', r'seen:settlement:event=migrate_done\b')],
+           [('world', r'seen:settlement:migration phase=PREPARE group=(?P<fgroup>\S+)'),
+            ('world', r'seen:settlement:migration phase=MARCH group=$fgroup\b'),
+            ('fm_mother', r'seen:settlement:migration reached\b'),
+            ('fm_father', r'seen:settlement:migration reached\b')],
            dict(each='fm_baby', steps=[
                ('parent_of:$subject', r'seen:family:carry pickup .*purpose=MIGRATE child=$subject childStage=BABY\b'),
                ('parent_of:$subject', r'seen:family:carry put down reason=arrived_destination .*purpose=MIGRATE child=$subject\b'),
