@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.UnaryOperator;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
@@ -92,7 +93,7 @@ public final class HatGeometry {
             double low=Double.MAX_VALUE,high=-Double.MAX_VALUE,side=0;int n=Math.max(1,brood.children.size());
             for(int i=0;i<brood.children.size();i++){
                 var child=brood.children.get(i);
-                var c=StemLine.release(brood.children.size(),i,mother.growthScale(),brood.variation,mother.getVariant(),child.variant,GrowthSize.physicalBirth(brood.kind,child));
+                var c=StemLine.release(brood.children.size(),i,mother.growthScale(),brood.variation,mother.getVariant(),child.variant,GrowthSize.physicalBirth(brood.kind,child),UnaryOperator.identity());
                 low=Math.min(low,c.z);high=Math.max(high,c.z);side+=c.x;
             }
             var under=turned(at,yaw,new Vec3(side/n,0,(low+high)/2),mother.getScale());

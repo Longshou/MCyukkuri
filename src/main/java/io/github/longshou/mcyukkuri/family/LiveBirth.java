@@ -42,6 +42,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -246,7 +247,7 @@ final class LiveBirth extends Choreography {
             for(int i=0;i<b.children.size();i++){
                 var child=b.children.get(i);
                 if(child.born||b.elapsed<b.duration+StemDrop.release(i))continue;
-                var at=FamilyGeometry.toWorld(m,ripeFruit(m,b,i));
+                var at=FamilyGeometry.toWorld(m,ripeFruit(m,b,i,point->LiveBirthGeometry.carried(m,point)));
                 // A blocked attachment delays the birth; it never spawns through the ceiling or into a wall.
                 if(FamilyData.get(o.level()).birth(b,i,o.level(),at,placedHat(),null)!=null){
                     if(b.incidentSource==null)Performances.play(m,"joy.birth_done",Facts.of(""));
@@ -444,10 +445,10 @@ final class LiveBirth extends Choreography {
         }
         return best==null?null:new GoTo("stem_drop_site",m,best,now()+NEST_GRACE).around(c).facing(facing);
     }
-    static Vec3 ripeFruit(YukkuriEntity mother,FamilyData.Brood brood,int index){
+    static Vec3 ripeFruit(YukkuriEntity mother,FamilyData.Brood brood,int index,UnaryOperator<Vec3> carried){
         var child=brood.children.get(index);
         return StemLine.release(brood.children.size(),index,mother.growthScale(),brood.variation,
-                mother.getVariant(),child.variant,GrowthSize.physicalBirth(brood.kind,child));
+                mother.getVariant(),child.variant,GrowthSize.physicalBirth(brood.kind,child),carried);
     }
 
     private record StemStand(Vec3 at,float yaw,double error,double span,double tossSpan,double axisLength){}
@@ -459,7 +460,7 @@ final class LiveBirth extends Choreography {
         var local=new ArrayList<Vec3>();
         var widths=new ArrayList<Double>();
         for(int i=0;i<brood.children.size();i++){
-            local.add(ripeFruit(mother,brood,i));
+            local.add(ripeFruit(mother,brood,i,UnaryOperator.identity()));
             widths.add(LiveBirthGeometry.unbornDimensions(brood.kind,brood.children.get(i)).scale(mother.getScale()).width()*.5);
         }
         Vec3 first=local.getFirst(),last=local.getLast();

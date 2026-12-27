@@ -89,11 +89,12 @@ public final class BirthWay {
     /** Whether this is the clip that stands for this ordinary one in one of the ways. */
     public static boolean plays(String clip,String ordinary){for(var way:ALL)if(way.clip(ordinary).equals(clip))return true;return false;}
 
-    /** Her root bone at this frame of a labour clip, as her model has it, in model units; a model without a pose of its own stands still. */
+    /** Her root bone at this frame of a clip a birth is played in (a labour, or tending the ripe stalk), as her model has it, in model units; a model without a pose of its own stands still. */
     public static Matrix4f root(String model,String clip,float frame){
         var out=new Matrix4f();var own=DATA.getAsJsonObject("variants").getAsJsonObject(model);if(own==null)return out;
         var tracks=own.getAsJsonObject("clips").getAsJsonObject(clip);if(tracks==null)return out;
-        var pivot=Rig.floats(own.getAsJsonArray("pivot"));float seconds=frame/20;
+        var pivot=Rig.floats(own.getAsJsonArray("pivot"));float seconds=frame/20,length=number(tracks,"duration");
+        if(tracks.get("loop").getAsBoolean())seconds%=length;
         Vector3f move=track(tracks,"position",seconds,0),turn=track(tracks,"rotation",seconds,0).mul((float)Math.PI/180),size=track(tracks,"scale",seconds,1);
         return out.translation(pivot[0]+move.x,pivot[1]+move.y,pivot[2]+move.z).rotateZYX(turn.z,turn.y,turn.x).scale(size).translate(-pivot[0],-pivot[1],-pivot[2]);
     }

@@ -9,6 +9,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.PresentationGoals.Action
 import io.github.longshou.mcyukkuri.event.HomeClaim;
 import io.github.longshou.mcyukkuri.family.LiveBirthGeometry;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
+import io.github.longshou.mcyukkuri.family.StemDrop;
 import io.github.longshou.mcyukkuri.interaction.OperationLife;
 import io.github.longshou.mcyukkuri.life.WaterDistress;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
@@ -1200,6 +1201,8 @@ public final class PresentationArbiter {
         if (reaction == YukkuriAction.COUGH_MUKYU && e.life().mealTicks() > 0) return reaction;
         if(behavior.equals(Behaviors.IDLE)||behavior.equals(Behaviors.TEND_BROOD)){
             if(e.life().temperature().curlingCold())return YukkuriAction.COLD_CURL;
+            // Under the heavy stalk she holds still until it is off: the fruit let go from where this pose has them.
+            if(e.stemTicks(0)>StemDrop.HEAVY)return YukkuriAction.BROOD;
             if(e.family().stemDepletionWarning())return YukkuriAction.TREMBLE;
             if(e.aftermathDrain()==3)return YukkuriAction.DROOP;
         }

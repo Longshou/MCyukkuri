@@ -3399,7 +3399,7 @@ def export_family(family, prune_only=False, check=False):
     authored_names=set(cfg['clips']) | set(contact_cfg['actions']) | set(contact_cfg['sequences']) | set(contact_cfg['braid_follow']['actions'])
     selection=cfg['export_families'][family]
     follows=selection.get('braid_follow',False)
-    include_birth=selection.get('birth_pose',False)
+    include_birth=selection.get('birth_pose')
     include_side_profile=selection.get('side_profile',False)
     contact_author=runpy.run_path(str(here.parent/'contact-safe/author.py'))
     names=selection['clips'] if 'clips' in selection else runpy.run_path(str(here/selection['clip_source']))[selection['clip_field']]
@@ -3425,10 +3425,10 @@ def export_family(family, prune_only=False, check=False):
         authored=compiled[ident]
         if include_birth:
             clips={}
-            for name in ways_clips:
-                if name not in authored:continue
-                clip=authored[name]
-                clips[name]=dict(duration=clip['duration'],loop=clip['loop'],**{tr['channel']:tr['keys'] for tr in clip['tracks'] if tr['bone']==root})
+            # Those of other families stand in the resource already, with its own bone names.
+            for name in [*ways_clips,*include_birth]:
+                clip,bone=(authored[name],root) if name in authored else (revision['clips'].get(name),revision['bone_names'].index('root'))
+                if clip:clips[name]=dict(duration=clip['duration'],loop=clip['loop'],**{tr['channel']:tr['keys'] for tr in clip['tracks'] if tr['bone']==bone})
             if clips:birth_poses['variants'][ident]=dict(pivot=pivot.tolist(),clips=clips)
         for clip in authored.values():
             for track in clip['tracks']:

@@ -798,7 +798,7 @@ public final class FamilyData extends SavedData {
         entity.subspecies().refreshStage();
         entity.life().personality().applyBirthProfile(child.birthProfile);
         // The newborn joins the world where the birth put it; its facing comes from the birth kind, never from a walk.
-        float facing = brood.detachedHolder != null ? 180 : brood.kind == BirthKind.LIVE ? mother.yBodyRot : 0;
+        float facing = brood.detachedHolder != null ? 180 : mother != null ? mother.yBodyRot : 0;
         Motor.relocate(entity, position, facing, "birth_spawn");
         entity.setPersistenceRequired();
         boolean cabin=mother!=null&&mother.family().cabinBirth();

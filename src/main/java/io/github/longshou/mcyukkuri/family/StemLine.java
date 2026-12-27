@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.family;
 import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.UnaryOperator;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
@@ -43,12 +44,13 @@ public record StemLine(List<Vec3> points,double[] radii,double[] along,List<Vec3
         var root=points.getFirst();var relative=points.stream().map(p->p.subtract(root)).toList();
         return new StemLine(wilt(root,relative,along,length(),radii,StemDrop.bend(shares,ticks)+StemDrop.shiver(count,ticks),STEEPEST),radii,along,full,fullAlong);
     }
-    /** Where this fruit is the moment it lets go of the stalk that its and the others' weight bends, relative to her feet at the size of her body. */
-    public static Vec3 release(int count,int index,float scale,float variation,YukkuriVariant parent,YukkuriVariant child,float birthScale){
+    /** Where this fruit is the moment it lets go of the stalk that its and the others' weight bends, relative to her feet at the size of her body.
+     *  {@code carried}: where her body's pose brings a point of the stalk; the fruit hangs straight down from there. */
+    public static Vec3 release(int count,int index,float scale,float variation,YukkuriVariant parent,YukkuriVariant child,float birthScale,UnaryOperator<Vec3> carried){
         var stalk=of(count,1,scale,variation,parent);float ticks=StemDrop.release(index);
         var socket=stalk.heavy(count,scale,variation,parent,ticks).at(stalk.fraction(FamilyGeometry.socket(count,index,scale,variation,parent)));
         var anchor=FamilyGeometry.hangingAnchor(child,birthScale);
-        return socket.add(FamilyGeometry.hangOffset(count,index,scale)).subtract(0,FamilyGeometry.pedicel(scale,child,birthScale)*StemDrop.stretch(index,ticks),0).subtract(anchor);
+        return carried.apply(socket.add(FamilyGeometry.hangOffset(count,index,scale))).subtract(0,FamilyGeometry.pedicel(scale,child,birthScale)*StemDrop.stretch(index,ticks),0).subtract(anchor);
     }
     public double length(){return fullAlong[fullAlong.length-1];}
     /** The point this share of the full length along what is drawn. */

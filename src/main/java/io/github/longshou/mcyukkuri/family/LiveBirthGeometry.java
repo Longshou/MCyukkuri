@@ -31,9 +31,14 @@ import net.minecraft.util.Mth;
 /** Shared pregnancy deformation and front delivery route; adapted from the approved viviparous prototype. */
 public final class LiveBirthGeometry {
     /** A place on her body at rest where it is in the released pose of the visible mother: the same exported root tracks and pivot. */
-    private static Vec3 releasePose(YukkuriEntity mother,Vec3 local,String clip){
+    private static Vec3 releasePose(YukkuriEntity mother,Vec3 local,String clip){return posed(mother,local,clip,BirthWay.BORN);}
+    private static Vec3 posed(YukkuriEntity mother,Vec3 local,String clip,float frame){
         float units=mother.growthScale()/16;
-        return new Vec3(BirthWay.root(mother.assetId(),clip,BirthWay.BORN).transformPosition(local.toVector3f().div(units)).mul(units));
+        return new Vec3(BirthWay.root(mother.assetId(),clip,frame).transformPosition(local.toVector3f().div(units)).mul(units));
+    }
+    /** A place on her body at rest where it is in the clip she plays now, as far as it is one a birth is played in. */
+    static Vec3 carried(YukkuriEntity mother,Vec3 local){
+        return posed(mother,local,mother.getAnimationId(),mother.level().getGameTime()-mother.getAnimationStartTick());
     }
     /** Forces the pose and body tables to load (resource warm-up). */
     public static void warm(){BodyShape.of("reimu");BirthWay.root("reimu","labor",0);}
