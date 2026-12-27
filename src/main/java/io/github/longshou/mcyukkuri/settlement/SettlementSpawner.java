@@ -73,23 +73,39 @@ public final class SettlementSpawner {
             VillageStrays.discover(seed);
             return;
         }
-        // Roll aquatic Marisa here instead of chunkgen finalizeSpawn, because neighbour chunks are now loaded and calm water is readable.
-        // Aquatic families use their own spatial spacing so a land group elsewhere in the same 128x128 tile never starves a river or lake.
+        // Roll aquatic Marisa here instead of chunkgen finalizeSpawn, because neighbour chunks are loaded and calm water/plants are readable.
+        // Aquatic families use the same persisted per-region ledger (own channel so a land group in the tile corner never starves a lake).
+        boolean onWater = !level.getFluidState(seed.blockPosition().below()).isEmpty() || seed.isInWater();
+        boolean wasAquatic = seed.profile().aquatic();
         BlockPos bank = seed.getVariant() == YukkuriVariant.MARISA ? calmWaterBank(level, seed.blockPosition(), 28) : null;
-        if (seed.getVariant() == YukkuriVariant.MARISA && seed.subspecies().kind() == SubspeciesLife.Kind.NORMAL && bank != null) {
-            var biome = level.getBiome(seed.blockPosition());
-            int oneIn = biome.is(Biomes.RIVER) || biome.is(Biomes.SWAMP) ? 1 : 2;
-            if (seed.getRandom().nextInt(oneIn) == 0)
-                seed.subspecies().set(SubspeciesLife.Kind.AQUATIC_MARISA, SubspeciesLife.Congenital.NORMAL);
+        if (bank != null && (wasAquatic || seed.subspecies().kind() == SubspeciesLife.Kind.NORMAL)) {
+            int regionSize = YukkuriConfig.DISCOVER_REGION_SIZE.get();
+            var data = SettlementData.get(level);
+            boolean noAquaticNear = level.getEntitiesOfClass(YukkuriEntity.class, new AABB(bank).inflate(64),
+                    y -> y != seed && y.profile().aquatic()).isEmpty();
+            if (noAquaticNear && data.discoverAquatic(bank, regionSize)) {
+                int plants = countWaterPlants(level, bank, 16);
+                int adultNeed = 2 * WATER_PLANTS_PER_ADULT;
+                var biome = level.getBiome(seed.blockPosition());
+                int oneIn = biome.is(Biomes.RIVER) || biome.is(Biomes.SWAMP) ? 1 : 2;
+                if (plants >= adultNeed && (wasAquatic || seed.getRandom().nextInt(oneIn) == 0)) {
+                    if (!wasAquatic) seed.subspecies().set(SubspeciesLife.Kind.AQUATIC_MARISA, SubspeciesLife.Congenital.NORMAL);
+                    var aqua = spawnAquaticFamily(level, bank, plants, seed);
+                    if (!aqua.isEmpty()) return;
+                    if (!wasAquatic) seed.subspecies().set(SubspeciesLife.Kind.NORMAL, SubspeciesLife.Congenital.NORMAL);
+                } else {
+                    trace("aquatic family skipped: plants=" + plants + "/" + adultNeed + " at " + bank.toShortString());
+                }
+            }
         }
         if (seed.profile().aquatic()) {
-            if (bank != null && level.getEntitiesOfClass(YukkuriEntity.class, new AABB(bank).inflate(64),
-                    y -> y != seed && y.profile().aquatic()).isEmpty()) {
-                var aqua = spawnAquaticFamily(level, bank, seed);
-                if (aqua.isEmpty()) seatIfAquatic(seed);
-                return;
-            }
-            seatIfAquatic(seed);
+            if (!onWater) seatIfAquatic(seed);
+            else seed.discard();
+            return;
+        }
+        // Chunk generation bypasses SpawnPlacements; never leave a land kind stranded on river or swamp water.
+        if (onWater) {
+            seed.discard();
             return;
         }
         if (!SettlementData.get(level).discover(seed.blockPosition(), YukkuriConfig.DISCOVER_REGION_SIZE.get())) {
@@ -517,17 +533,25 @@ public final class SettlementSpawner {
                 && level.getFluidState(p.above()).isEmpty()
                 && level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty();
     }
-    /** Counts calm-water edible plant cells (seagrass/kelp at surface) within {@code radius} of {@code bank}. */
+    /** True when a surface water plant is reachable from calm water (in a calm cell itself, or a lily pad beside one). */
+    private static boolean calmSurfaceReach(ServerLevel level, BlockPos plant) {
+        if (level.getBlockState(plant).is(Blocks.LILY_PAD)) {
+            var under = plant.below();
+            for (var d : Direction.Plane.HORIZONTAL) if (calmWater(level, under.relative(d))) return true;
+            return false;
+        }
+        return calmWater(level, plant);
+    }
+    /** Counts calm-water surface-reachable edible plant cells (seagrass, tall seagrass tips, kelp heads, lily pads) within {@code radius} of {@code bank}. */
     private static int countWaterPlants(ServerLevel level, BlockPos bank, int radius) {
         int[] count = {0};
         for (int dx = -radius; dx <= radius; dx++) {
             for (int dz = -radius; dz <= radius; dz++) {
                 int x = bank.getX() + dx, z = bank.getZ() + dz;
                 if (!level.hasChunkAt(x, z)) continue;
-                int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-                var surface = new BlockPos(x, top - 1, z);
-                if (!calmWater(level, surface)) continue;
-                Diet.AQUATIC.column(level, x, z, plant -> count[0]++);
+                Diet.AQUATIC.column(level, x, z, plant -> {
+                    if (calmSurfaceReach(level, plant)) count[0]++;
+                });
             }
         }
         return count[0];
@@ -554,13 +578,9 @@ public final class SettlementSpawner {
         return best;
     }
     /** Spawns an aquatic Marisa couple (+ 0-2 young) seated on calm water with a bank when plants can carry them; no terrestrial cave required. */
-    private static List<YukkuriEntity> spawnAquaticFamily(ServerLevel level, BlockPos bank, YukkuriEntity seed) {
-        int plants = countWaterPlants(level, bank, 16);
+    private static List<YukkuriEntity> spawnAquaticFamily(ServerLevel level, BlockPos bank, int plants, YukkuriEntity seed) {
         int adultNeed = 2 * WATER_PLANTS_PER_ADULT;
-        if (plants < adultNeed) {
-            trace("aquatic family skipped: " + plants + " water plants near " + bank.toShortString());
-            return List.of();
-        }
+        if (plants < adultNeed) return List.of();
         int maxChildren = Math.min(2, (plants - adultNeed) / WATER_PLANTS_PER_YOUNG);
         int children = ModRandom.world(level).nextInt(maxChildren + 1);
         int cap = Math.min(YukkuriConfig.LOCAL_SPAWN_CAP.get(), FamilyConfig.POPULATION_CAP.get());

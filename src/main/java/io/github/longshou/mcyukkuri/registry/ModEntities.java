@@ -102,19 +102,17 @@ public final class ModEntities {
     public static void registerSpawnPlacements(RegisterSpawnPlacementsEvent event) {
         for (var variant : YukkuriVariant.values()) {
             if (!variant.naturalSpawn()) continue;
-            var placement = variant == YukkuriVariant.MARISA ? SpawnPlacementTypes.NO_RESTRICTIONS : SpawnPlacementTypes.ON_GROUND;
-            event.register(forVariant(variant), placement, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+            event.register(forVariant(variant), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                     (entityType, level, reason, pos, random) -> {
                         if (!YukkuriConfig.NATURAL_SPAWNS.get() || level.getRawBrightness(pos, 0) <= 8
                                 || !level.getFluidState(pos).isEmpty()) return false;
                         var below = level.getBlockState(pos.below());
-                        var belowFluid = level.getFluidState(pos.below());
                         boolean waterBiome = variant == YukkuriVariant.MARISA && (level.getBiome(pos).is(Biomes.RIVER) || level.getBiome(pos).is(Biomes.SWAMP));
-                        boolean waterSurface = waterBiome && belowFluid.is(FluidTags.WATER) && belowFluid.isSource();
+                        // Spawn on dry banks only (never water surface): SettlementSpawner seats confirmed aquatic Marisas on their hat boats.
                         boolean groundOk = below.is(BlockTags.ANIMALS_SPAWNABLE_ON)
                                 || waterBiome && (below.is(BlockTags.DIRT) || below.is(BlockTags.SAND)
                                         || below.is(Blocks.GRAVEL) || below.is(Blocks.CLAY) || below.is(Blocks.MUD));
-                        if (!groundOk && !waterSurface) return false;
+                        if (!groundOk) return false;
                         if (waterBiome) {
                             return level.getLevel().getEntitiesOfClass(YukkuriEntity.class, new AABB(pos).inflate(64),
                                     y -> y.profile().aquatic()).isEmpty()
