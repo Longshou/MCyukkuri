@@ -2184,8 +2184,7 @@
       "rung": 0,
       "tags": ["sheepish"],
       "intensity": 2,
-      "mark": "sweat",
-      "reserved": "worn right after a greeting that slipped out (GreetingReflex After.STARTLE wires it)"
+      "mark": "sweat"
     },
     "forced_smile_teary": {
       "name": ["含着泪硬笑", "嘴角使劲往上提，嘴唇抖成波浪，眼里含泪，脸发青"],
@@ -2194,8 +2193,7 @@
       "family": "fear",
       "rung": -0.6,
       "tags": ["fright"],
-      "intensity": 3,
-      "reserved": "a greeting forced out in fear (GreetingReflex State.AFRAID wires it)"
+      "intensity": 3
     },
     "forced_smile_pain": {
       "name": ["疼得挤着眼还在笑", "疼得两眼挤成一团，嘴角还往上提着发抖；只用在挨打的那一下"],
@@ -2204,8 +2202,7 @@
       "family": "sad",
       "rung": -0.8,
       "tags": ["pain"],
-      "intensity": 3,
-      "reserved": "only the moment of a blow, never a lasting face (user 2026-12-28); GreetingReflex State.HURT and BEATEN wire it"
+      "intensity": 3
     },
     "pleased_aside": {
       "name": ["嘴硬", "偏过眼、红着脸撅起小嘴，心里高兴不肯承认"],
