@@ -44,7 +44,7 @@
       "diameter": 0.11875
     },
     "chen": {
-      "model_sha256": "fc6e598336c059acaf08520ffa3c69e28b330440eabf052f3e756e02d94af020",
+      "model_sha256": "98cc02eb4d983bbdea0387fcc14c0d0b112865d3b76763b81882145e51f499db",
       "part": "chen_hat_lower",
       "triangle": 26820,
       "weights": [
@@ -443,7 +443,7 @@
       "diameter": 0.1
     },
     "chen_longtail": {
-      "model_sha256": "27e9270b8f133273d82161897ef9b9b1254aaf77a30c2c5dfbb7ba04f224b19a",
+      "model_sha256": "75d0fb69868fb4bd7ff480f171fba1d2eb065f8a42f585559bafb56c6285a995",
       "part": "chen_hat_lower",
       "triangle": 26820,
       "weights": [
@@ -464,7 +464,7 @@
       "diameter": 0.09375
     },
     "chen_roundtail": {
-      "model_sha256": "503a3be82e7ab15e9ae45ef16ea2f404e7ac29beaf14d32697df0b657348517f",
+      "model_sha256": "bfb691e10a7c915b59d4f1b722576118ec728e5cdee585426425db0ac20e2452",
       "part": "chen_hat_lower",
       "triangle": 26820,
       "weights": [
