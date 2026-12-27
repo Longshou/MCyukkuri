@@ -69,7 +69,7 @@
     "standards\\yukkuri-library\\body-standard\\features\\alice-hakkei\\sync_inputs.py": "92a9ce6db143591fe0b75d440e337d66d57ed8abe8939c63ad400386210ae08b",
     "standards\\yukkuri-library\\body-standard\\features\\alice-hakkei\\author.py": "77973495dde5c081808ef6eb25552ca63bea4bc66b9bd4a7007ea10422e41801",
     "standards\\yukkuri-library\\characters\\marisa_tsumuri.json": "46b993ba8f6531720446070ee5eda6b5a99c8858f777e49a0f54916590b48770",
-    "standards\\yukkuri-library\\components\\marisa-tsumuri\\author.py": "9ba347ea843a9b12a1ec5746ed9ccd148d5abc8d58f0f26378e6016bf64762ce",
+    "standards\\yukkuri-library\\components\\marisa-tsumuri\\author.py": "6c9013f06b0d0d15e392bef4e92ac862d206bf1b6899b72b9ba6760efeaeb306",
     "standards\\yukkuri-library\\body-standard\\features\\deibu-mature\\recipe.json": "0fe00848712e8084c6aa99e820734d02386e80e5f50ba76b936d435744aa994b",
     "standards\\yukkuri-library\\body-standard\\features\\deibu-mature\\author.py": "786a413ba32563c712c7b9a6bed1b7545b7ba20c79222d2afa97fae4ff38954f"
   },
@@ -134,11 +134,11 @@
       "source_model_sha256": "afe72f3b96857ef8b3ea98b3d9bcc56847d033a3ea19e87b99dd82db95108614",
       "source_rig": "standards\\yukkuri-library\\body-standard\\inputs\\marisa_tsumuri\\animation-rig.json",
       "source_rig_sha256": "fa17423e7fba14b8cbf08ee833c25ca1cfcd58fef8aa904b80a215cacb71e060",
-      "model_sha256": "397202da554023ccc0f263aa9bc4eb491e46861fa4634eac1729da8da515817d",
-      "rig_sha256": "16d68e535e1de2ffb538664192d1c3d0c5b0cb07e3c226044eae775723cedfaf",
-      "runtime_sha256": "edb4ee1843c60daced2c02ce0854344eecea0ee798c6138f033456ae099f5266",
+      "model_sha256": "0410c05b586087caf71317422a0774319f476f7443952dc3686dc2c8d32667ce",
+      "rig_sha256": "1c63539e6ef238ab2b1e16431404c1fcaf911b16b650ee02931a611196570949",
+      "runtime_sha256": "5db456d21a85c6707b637710a8906ce2087e87fbcf467cf2ad3f0924036cab30",
       "elements": 86,
-      "vertices": 34968
+      "vertices": 35004
     },
     "reimu_wasa": {
       "source_model": "standards\\yukkuri-library\\body-standard\\inputs\\reimu_wasa\\reimu_wasa.bbmodel",

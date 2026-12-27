@@ -910,10 +910,10 @@
       "geometry_identifier": "marisa_tsumuri",
       "base_species": "marisa",
       "selected_model": "standards/yukkuri-library/assembled/marisa_tsumuri/marisa_tsumuri.bbmodel",
-      "selected_model_sha256": "397202da554023ccc0f263aa9bc4eb491e46861fa4634eac1729da8da515817d",
+      "selected_model_sha256": "0410c05b586087caf71317422a0774319f476f7443952dc3686dc2c8d32667ce",
       "selected_rig": "standards/yukkuri-library/assembled/marisa_tsumuri/animation-rig.json",
-      "selected_rig_sha256": "16d68e535e1de2ffb538664192d1c3d0c5b0cb07e3c226044eae775723cedfaf",
-      "selected_runtime_sha256": "edb4ee1843c60daced2c02ce0854344eecea0ee798c6138f033456ae099f5266",
+      "selected_rig_sha256": "1c63539e6ef238ab2b1e16431404c1fcaf911b16b650ee02931a611196570949",
+      "selected_runtime_sha256": "5db456d21a85c6707b637710a8906ce2087e87fbcf467cf2ad3f0924036cab30",
       "snapshot": "art/source/rounded-runtime/marisa_tsumuri/selected/marisa_tsumuri.bbmodel",
       "retargeting": {
         "source_weights_preserved": true,
@@ -925,7 +925,7 @@
       "runtime_acceptance": "pending_current_verification",
       "appearance_note": "Confirmed rounded-body baseline; selected hair-contact revision and Deibu face/bow remain pending visual confirmation",
       "runtime": "src/main/resources/assets/mcyukkuri/yukkuri/marisa_tsumuri.json",
-      "runtime_sha256": "73df81414531b0f7802bf849c77bf4b48ecf33bc80ece4a26c823761aea84f0d",
+      "runtime_sha256": "31ddf4b7d56f94c69d0a9f3c30e15b84a00deb2a1be8ded7daba78143ba4a7e7",
       "rig": "art/source/rounded-runtime/marisa_tsumuri/animation-rig.json",
       "bone_count": 269,
       "clips": [

@@ -191,7 +191,7 @@
       "diameter": 0.1
     },
     "marisa_tsumuri": {
-      "model_sha256": "73df81414531b0f7802bf849c77bf4b48ecf33bc80ece4a26c823761aea84f0d",
+      "model_sha256": "31ddf4b7d56f94c69d0a9f3c30e15b84a00deb2a1be8ded7daba78143ba4a7e7",
       "part": "shell_ring",
       "triangle": 16434,
       "weights": [
@@ -655,7 +655,7 @@
       "diameter": 0.11875
     },
     "accessory_marisa_tsumuri": {
-      "model_sha256": "42acb4803aad214a85b95fd27f8e10c331d57d2c6c2e446716220f2932c67ab3",
+      "model_sha256": "768c81600ae2fa3199cfbf0f96c3c6ae327bee4d8cb1787f1ce9bb308eed3f54",
       "part": "shell_ring",
       "triangle": 1836,
       "weights": [
@@ -1159,7 +1159,7 @@
       "diameter": 0.11875
     },
     "marisa_shell": {
-      "model_sha256": "3a48a427044923384d8144cbd7718113b926e40ef2a0afaf05d4f8f30b0302a2",
+      "model_sha256": "a47a89cadc20a152a2dbb5efd9e0ae050a0a897a0c37ef70fc84cb3f0d48c19c",
       "part": "shell_ring",
       "triangle": 1836,
       "weights": [
