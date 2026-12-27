@@ -889,7 +889,7 @@ def finish_run(run):
     return run
 
 
-def wait_build(sha, args):
+def wait_build(sha, args, poll=60):
     """Wait for a Build run of sha itself: the target is the tip of a push that changed a Build path."""
     print(f'waiting for Build run of {sha[:9]}', flush=True)
     appear_deadline = time.monotonic() + args.appear_timeout
@@ -899,14 +899,14 @@ def wait_build(sha, args):
             raise Fail(f'no Build run for {sha} appeared within {args.appear_timeout}s')
         if run and run['status'] == 'completed':
             return finish_run(run)
-        time.sleep(args.poll)
+        time.sleep(poll)
 
 
-def wait_run(run, args):
+def wait_run(run, args, poll=60):
     """Wait for a Build run found for an earlier push tip, whose commit covers the target on every Build path."""
     print(f'waiting for Build run {run["databaseId"]} of {run["headSha"][:9]}', flush=True)
     while run['status'] != 'completed':
-        time.sleep(args.poll)
+        time.sleep(poll)
         run = json.loads(installer.run_retry(
             ['gh', 'run', 'view', str(run['databaseId']), '--json', 'databaseId,status,conclusion,headSha'],
             root=MAIN))
@@ -915,16 +915,35 @@ def wait_run(run, args):
 
 def cmd_runtime(args):
     git(MAIN, 'fetch', '-q', 'origin', retry_net=True)
+    if args.local:
+        sha = git(MAIN, 'rev-parse', args.commit or 'origin/main')
+        poll = args.poll if args.poll is not None else 5
+        if args.dry_run:
+            code = subprocess.run([sys.executable, str(HERE / 'update_museum_runtime.py'),
+                                   '--local', '--commit', sha, '--dry-run'], cwd=MAIN).returncode
+            if code:
+                raise SystemExit(code)
+            return
+        require_main_branch()
+        require_clean(MAIN, 'main checkout')
+        if not args.commit:
+            git(MAIN, 'merge', '--ff-only', sha)
+        code = subprocess.run([sys.executable, str(MAIN / 'scripts/update_museum_runtime.py'),
+                               '--local', '--commit', sha, '--poll', str(poll)], cwd=MAIN).returncode
+        if code:
+            raise SystemExit(code)
+        return
+    poll = args.poll if args.poll is not None else 60
     while True:
         sha = git(MAIN, 'rev-parse', args.commit or 'origin/main')
         covering = installer.build_run(MAIN, sha)
         if covering is None:
-            run = wait_build(sha, args)
+            run = wait_build(sha, args, poll=poll)
         else:
             if covering['headSha'] != sha:
                 print(f'{sha[:9]} changes no Build path; its Build is run {covering["databaseId"]} of '
                       f'{covering["headSha"][:9]}', flush=True)
-            run = wait_run(covering, args)
+            run = wait_run(covering, args, poll=poll)
         if run['conclusion'] == 'cancelled':
             # A newer push cancels the older Build of the same branch; following main means following that push.
             git(MAIN, 'fetch', '-q', 'origin', retry_net=True)
@@ -936,7 +955,7 @@ def cmd_runtime(args):
             continue
         print(f'Build run {run["databaseId"]} succeeded; waiting for the museum client to close', flush=True)
         # Running smoke/capture servers keep the runtime dir they started with; the next update removes it once unused.
-        server.wait_closed(poll=args.poll)
+        server.wait_closed(poll=poll)
         if args.commit:
             break
         git(MAIN, 'fetch', '-q', 'origin', retry_net=True)
@@ -1048,9 +1067,10 @@ def main():
     p.add_argument('--local-smoke', action='store_true', help='run smoke locally via smoke_museum.py instead of Colab')
     p.add_argument('--dry-run', action='store_true', help='run every check on a temporary detached copy; no push/worktree/registry changes')
     p.set_defaults(run=cmd_land)
-    p = sub.add_parser('runtime', help='wait for CI on a commit, then fast-forward main and install the runtime')
+    p = sub.add_parser('runtime', help='install a local or CI runtime for main into the playground')
     p.add_argument('--commit')
-    p.add_argument('--poll', type=int, default=60)
+    p.add_argument('--local', action='store_true', help='assemble from locally compiled main classes and git resources (no Gradle)')
+    p.add_argument('--poll', type=int, default=None, help='poll seconds (default: 5 for --local, 60 for CI)')
     p.add_argument('--appear-timeout', type=int, default=600)
     p.add_argument('--dry-run', action='store_true', help='stop before fast-forwarding and installing')
     p.set_defaults(run=cmd_runtime)
