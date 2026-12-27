@@ -15,6 +15,7 @@ labels are FLAKY and MAIN-FLAKY (non-blocking), KNOWN and NEW (only NEW exits no
 """
 import argparse
 import json
+import os
 import secrets
 import subprocess
 import sys
@@ -22,6 +23,7 @@ import time
 from pathlib import Path
 
 sys.dont_write_bytecode = True
+import busy
 import colab_pool as pool
 import headless_server as server
 import smoke_flakes
@@ -114,6 +116,30 @@ def main():
 
     source = pool.require_clean_worktree(args.worktree, purpose='Colab smoke')
     validate_scenes_locally(source, args.scenes, args.layout)
+
+    local_runtime = (server.COMMON / '.local/experimental-map/museum-runtime.json').is_file()
+    if (args.machine == 'auto' and local_runtime and os.name == 'nt'
+            and os.environ.get('MCY_FORCE_COLAB') != '1' and not busy.is_playing()):
+        print('busy: user is not playing; running smoke locally via smoke_museum.py '
+              '(pass --machine highmem or MCY_FORCE_COLAB=1 for Colab)', flush=True)
+        cmd = [sys.executable, str(Path(__file__).resolve().parent / 'smoke_museum.py'),
+               '--worktree', str(source)]
+        if args.layout:
+            cmd.append('--layout')
+        if args.as_played:
+            cmd.append('--as-played')
+        if args.script:
+            cmd.append('--script')
+        if args.jfr:
+            cmd.append('--jfr')
+        if args.repeat is not None:
+            cmd += ['--repeat', str(args.repeat)]
+        if args.days is not None:
+            cmd += ['--days', str(args.days)]
+        if args.seed is not None:
+            cmd += ['--seed', str(args.seed)]
+        cmd.extend(args.scenes)
+        return subprocess.call(cmd, cwd=source, env={**os.environ, 'MCY_NO_COLAB': '1'})
 
     timestamp = time.strftime('%Y%m%d-%H%M%S')
     out_dir = server.COMMON / '.local/smoke' / f'colab-{timestamp}-{secrets.token_hex(2)}'

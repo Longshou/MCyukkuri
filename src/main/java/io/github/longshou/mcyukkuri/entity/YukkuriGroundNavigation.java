@@ -1431,7 +1431,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                 && !body.life().isSleeping() && body.nudgeable() && Encounter.canYield(body) && !body.pet().busy()
                 && body.pet().care().commands().current() != CommandMath.Command.STAY
                 && !body.life().holdingPaperCover() && !(body.life().restingInPlainGap() && body.life().temperature().cold())
-                && !body.life().protectsStep() && !body.pairedContact()
+                && !body.life().protectsStep() && !body.pairedContact() && body.woundComfort().embraceClip() == null
                 && !body.family().laboring() && !body.family().birthDuty() && !body.family().awaitingLanding()
                 && !body.childhood().needsCare()
                 && !(body.directNavigation() instanceof YukkuriGroundNavigation g && g.bedWake != null);

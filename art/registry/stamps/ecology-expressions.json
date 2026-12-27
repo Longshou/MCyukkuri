@@ -7,7 +7,7 @@
     "scripts/FaceUsage.java": "910c91593c5aa1bda3fe3608deffc2eb252e2c0d",
     "scripts/check_face_parts.py": "0abda6681d705568f7e5ad8fab92ef6dc705441d",
     "scripts/export_ecology_expressions.py": "f6efb362648515f9a019fc5358f7cbb67cd1ca02",
-    "scripts/face_usage.py": "9de5201e8bf26eeb3d739afcaca7313241db84e2",
+    "scripts/face_usage.py": "99631be72f6dca0be81f1a0e97655c370860dc58",
     "scripts/hair_swatches.py": "e2e9fe50f5dea06647873b745493f1dd81fb3f74",
     "scripts/runtime_face_library.py": "48906147be7d2d3e7d6697c4e355658e46c4af27",
     "standards/yukkuri-library/character_appearance.py": "49b8c83fba34d58f9c0d834fc55bcc74ecfc7f60",

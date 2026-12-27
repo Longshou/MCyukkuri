@@ -1,6 +1,6 @@
 // Render a 放映室 player entry to an MP4: headless Chrome steps the real player page (`?record=1`) at fixed frame
 // times, every frame is screenshotted into ffmpeg, and the entry's voice line is mixed in at its real time.
-//   node scripts/player_video.mjs --base URL --entry ID --out FILE --ffmpeg EXE --tools DIR [--fps 30] [--chrome EXE] [--tmp DIR]
+//   node scripts/player_video.mjs --base URL --entry ID --out FILE --ffmpeg EXE --tools DIR [--fps 30] [--chrome EXE] [--chrome-args "FLAGS"] [--tmp DIR]
 // `--tools` is the shared directory holding node_modules/puppeteer-core (.local/tools/player-render).
 import {spawn} from 'node:child_process';
 import {createRequire} from 'node:module';
@@ -50,13 +50,28 @@ async function sampleRate(ffmpeg, file) {
     return Number(match[1]);
 }
 
+export const DEFAULT_CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+export const DEFAULT_CHROME_ARGS = ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'];
+
+export function parseChromeArgs(raw) {
+    if (raw === undefined || raw === null || raw === '') return [...DEFAULT_CHROME_ARGS];
+    if (Array.isArray(raw)) return raw;
+    return String(raw).trim().split(/\s+/).filter(Boolean);
+}
+
 function options(argv) {
-    const result = {fps: 30, chrome: 'C:/Program Files/Google/Chrome/Application/chrome.exe', tmp: os.tmpdir()};
+    const result = {
+        fps: 30,
+        chrome: process.env.MCYUKKURI_CHROME || DEFAULT_CHROME,
+        'chrome-args': process.env.MCYUKKURI_CHROME_ARGS || '',
+        tmp: os.tmpdir(),
+    };
     for (let i = 0; i < argv.length; i += 2) result[argv[i].slice(2)] = argv[i + 1];
     for (const key of ['base', 'entry', 'out', 'ffmpeg', 'tools']) {
         if (!result[key]) throw new Error('missing --' + key);
     }
     result.fps = Number(result.fps);
+    result.chromeArgs = parseChromeArgs(result['chrome-args']);
     return result;
 }
 
@@ -66,7 +81,7 @@ async function render(opts) {
     const puppeteer = createRequire(path.join(opts.tools, 'package.json'))('puppeteer-core');
     const browser = await puppeteer.launch({
         executablePath: opts.chrome, headless: true, defaultViewport: FRAME,
-        args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist']});
+        args: opts.chromeArgs});
     const started = Date.now();
     try {
         const page = await browser.newPage();
