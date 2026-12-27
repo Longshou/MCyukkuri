@@ -8,11 +8,11 @@ draws their pixels in a free corner of the atlas.
 """
 import math
 
-FOOT = (6.62, 9.30, -3.72)          # middle of the foot on the surface of the hair
+FOOT = (6.60, 10.20, -4.40)         # middle of the foot, on the front corner of the hair, so that no block stands before the hollow
 UP = (.50, .864, -.06)              # from the foot to the tip
 FACING = 24                         # degrees the hollow is turned outward from straight ahead
 LENGTH = 3.42
-HEART = (5.75, 9.15, -3.1)          # inside the head: where the root ends, and what the root joint turns about
+HEART = (5.73, 10.05, -3.78)         # inside the head: where the root ends, and what the root joint turns about
 # Ring by ring from the neck up: way along the ear, half width, depth of the back behind the rims, depth of the hollow (minus: it stands out).
 RINGS = [(.30, 1.34, .92, -.42), (.72, 1.42, .98, .16), (1.18, 1.38, .92, .56), (1.66, 1.22, .78, .52), (2.12, .99, .60, .37),
          (2.56, .72, .43, .22), (2.94, .48, .29, .10), (3.26, .29, .18, .02)]
@@ -21,8 +21,6 @@ FRONT = (.94, .5, 0, -.5, -.94)         # columns across the front, outer rim to
 REACH = 1.15                            # how far the root runs out over the hair
 RIM = .25                               # thickness seen at the rim
 JOINTS = [('seg_1', 1.22), ('seg_2', 1.98), ('tip', 2.70)]
-# Hair in front of the root: two corners of a lock (its top counts) and where each of its strands ends.
-LOCKS = [((6.42, 0, -5.06), (7.00, 9.90, -4.78), (8.72, 9.05)), ((6.70, 0, -4.78), (6.96, 9.90, -3.98), (8.45, 8.85))]
 BLEND, SLANT = .44, 22                  # half width of a hand-over; the joints lie aslant, so that tip and outer rim roll in together
 CORNER, TEXEL = (144, 8), .27           # place of the painted ear in the atlas, model units a texel
 BACK_SIZE, FRONT_SIZE = (26, 20), (16, 20)
@@ -159,23 +157,6 @@ def _arc(ring, columns, middle):
     return at
 
 
-def _block(a, b, w, shade):
-    """An upright block of hair between two corners, in the pixels of her fringe."""
-    faces = []
-    for axis in range(3):
-        for end in (0, 1):
-            i, j = [k for k in range(3) if k != axis]
-            corner = lambda u, v: [((a, b)[end][axis] if k == axis else (a, b)[u if k == i else v][k]) for k in range(3)]
-            quad = [corner(0, 0), corner(1, 0), corner(1, 1), corner(0, 1)]
-            n = _cross(_sub(quad[1], quad[0]), _sub(quad[2], quad[0]))
-            if (n[axis] > 0) != (end == 1):
-                quad.reverse()
-            # one strand of the hair a block, the grain upright
-            put = [(p, [1.5 + 3 * shade + min(.9, .3 * abs(p[0] - a[0]) + .3 * abs(p[2] - a[2])), 64.5 + min(6.9, (b[1] - p[1]) / .27)], w) for p in quad]
-            faces += [[put[0], put[1], put[2]], [put[0], put[2], put[3]]]
-    return faces
-
-
 def build(side, hair, head_binding, names):
     """Parts of one ear: [name, [(point, (u, v), [first, second, share]) x 3 for every triangle]]. hair: triangles of the hair there, right side."""
     sign = -1 if side == 'left' else 1
@@ -222,18 +203,6 @@ def build(side, hair, head_binding, names):
     if _dot(_cross(_sub(b, a), _sub(c, a)), front) > 0:
         skin = [[t[0], t[2], t[1]] for t in skin]
     parts = [[f'chen_ear_block_{side}0', [mirrored(t) for t in skin]]]
-
-    # Two locks of her own hair, cut like her fringe, over the crease in front of the root; they stay with the head.
-    cells = []
-    for low, high, columns in LOCKS:
-        for k, bottom in enumerate(columns):
-            wide = [(high[0] - low[0]) / len(columns), (high[2] - low[2]) / len(columns)]
-            along_x = high[0] - low[0] > high[2] - low[2]
-            a = [low[0] + wide[0] * k, bottom, low[2]] if along_x else [low[0], bottom, low[2] + wide[1] * k]
-            b = [a[0] + wide[0], high[1], high[2]] if along_x else [high[0], high[1], a[2] + wide[1]]
-            cells += [mirrored(t) for t in _block(a, b, [top, top, 0.0], k)]
-    if cells:
-        parts.append([f'chen_ear_root_hair_{side}', cells])
     return parts
 
 
