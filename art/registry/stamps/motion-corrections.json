@@ -177,7 +177,6 @@
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json",
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/side_profile.json",
     "src/main/resources/assets/mcyukkuri/yukkuri_props/aquatic_basin_hat.json",
-    "standards/yukkuri-library/expressions/registry.json",
     "standards/yukkuri-library/interactions/toilet-contact/recipe.json"
   ],
   "reads": {
@@ -186,9 +185,8 @@
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/hat_vessel.json": "b526237d967de2ddb8565a439bf890d64c199c81",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/live_birth_pose.json": "b38c1ecde7bc5212cbcc84f182f15be47185b0a9",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/side_profile.json": "76853fe8faf682c7fd9fc505841c8019b0afbe5d",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/side_profile.json": "89e755502a70661228cb09eea5aea98f2ab15cad",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/aquatic_basin_hat.json": "865589648913dfa4e13ec421ab0028074fa2b78e",
-      "standards/yukkuri-library/expressions/registry.json": "6724c0ba40fc6dc0cbf4ecf2dc7c5ac4974f8b82",
       "standards/yukkuri-library/interactions/toilet-contact/recipe.json": "7409a5e32adec1e9a7cb397b41caffe9b4fc2fab"
     }
   },
@@ -203,13 +201,10 @@
     "source:standards/yukkuri-library/interactions/aquatic-marisa-hat/export.py": "f40ceaa2f652b8fa",
     "source:standards/yukkuri-library/interactions/marisa-hat-vessel/build.py": "077c7e7b380b337e"
   },
-  "untraced": [
-    "java"
-  ],
   "ledger": {
     "path": "art/source/motion-corrections/manifest.json",
     "kind": "motion_corrections",
-    "blob": "c5afa36541a7a9850e453dd391d0aec805ad1b78",
+    "blob": "cef0ef4fd9924c3c77999ebdee3fbf8b40be4368",
     "inputs_digest": "5fe55338220c899ee257563f191d1f15d6e1a595f63240d95f4ab732bf3964ec",
     "outputs_digest": "f15ebd334285c8913d89f02788866dbe8a4d69d69dc0730fdbec9e4f7c7c7caf"
   },
