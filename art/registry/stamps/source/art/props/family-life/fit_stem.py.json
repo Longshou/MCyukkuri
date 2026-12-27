@@ -4,16 +4,16 @@
   "path": "art/props/family-life/fit_stem.py",
   "args": [],
   "code": {
-    "art/props/family-life/fit_stem.py": "8cf8503ac680e0a9e167d2dcd56fb3488e73fee7",
-    "art/props/family-life/stem_growth.py": "c716303e87315024e2815b7e5b9058a7eae9d883",
+    "art/props/family-life/fit_stem.py": "eb246b1bdcef1245c196a067293c9b34edc4c533",
+    "art/props/family-life/stem_growth.py": "48ca2b080cf2428c8b0a55726e38364c06c32c11",
     "standards/yukkuri-library/motions/variants/lore/preview.py": "3251067758caff74b18753e24a2e7d06f9f4be0c"
   },
   "inputs": {
     "files": {
       "art/props/family-life/README.md": "8b968120432c6b41936d5fcb91e5249e2d68143b",
       "art/props/family-life/export_shed_stem.py": "7da352e94a4e4e1bc8dcdef209a186dda5c9835a",
-      "art/props/family-life/preview_stem.py": "062d7a1d70d2d94ecd3ec55682a17468239fdf35",
-      "art/props/family-life/provenance.json": "d9bed78d0481a12c77a7d44adb4591696eb73c67",
+      "art/props/family-life/preview_stem.py": "d78e1585336bc71496bb57bb5bfcbcdaa3f69114",
+      "art/props/family-life/provenance.json": "143b62cd34f62b7371e8a72ea293013ebe152609",
       "art/props/family-life/render_growth.cjs": "2c442e5652d064cab2aa38de762e2d8c8ecc1418",
       "art/props/family-life/shed-stem-provenance.json": "3aecd58bc6899cc4901c416f29a6d831c454dcc8",
       "art/props/family-life/shed-stem.json": "d1229231231e6a5159a05b54d4b539eb4572b663",
@@ -42,9 +42,9 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa.json": "92993ded5ad55f5e029ca674e6fb15295fe02a99",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa_deibu.json": "703c46500c06183d7fc5fec9183762d62477646d",
       "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "08c425a9f9556b728f21250fbec794585125eefa",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "d8773c40488af9a20d55dfe463ac3024bd383c40",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "7ccb57c8816ac0d381a980c76ad1b9083b5b076e",
       "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json": "a5b621db247a74492c3cc0e62dc0215fa4b3bdf9",
-      "standards/yukkuri-v1/profiles/growth.json": "11eea7dd56c8f69dc2a949ab35df7f780da42a12"
+      "standards/yukkuri-v1/profiles/growth.json": "a58e7bb9e9c0536344a846f56270a342d976a688"
     }
   },
   "outputs": {
@@ -71,19 +71,19 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/patchouli.json": "c064d4020b57c41d20c6fea885c648fadd551c7d",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu.json": "e234a10d216fc60fda48cbfe39ec0924485b51ae",
       "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "08c425a9f9556b728f21250fbec794585125eefa",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "d8773c40488af9a20d55dfe463ac3024bd383c40",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "7ccb57c8816ac0d381a980c76ad1b9083b5b076e",
       "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json": "a5b621db247a74492c3cc0e62dc0215fa4b3bdf9",
-      "standards/yukkuri-v1/profiles/growth.json": "11eea7dd56c8f69dc2a949ab35df7f780da42a12"
+      "standards/yukkuri-v1/profiles/growth.json": "a58e7bb9e9c0536344a846f56270a342d976a688"
     }
   },
   "listed": {},
   "producers": {},
   "input_slices": {
-    "art/props/family-life/recipe.json#inputs": "4abd5c848f112f34dbf6a17d913aecbbb37ee34b0f1359ef61b3fc430a5d96e2",
+    "art/props/family-life/recipe.json#inputs": "4cd8cb7668482937c376f052c41f00a7aaf4aa78956672085f57b088fbad7a72",
     "standards/yukkuri-v1/components/common/stem.json#inputs": "cceb27f3f8318e44ee8c918c8a24dc53460590598d8abfe4f9281592858c5691"
   },
   "output_slices": {
-    "art/props/family-life/recipe.json#count_length_scale": "c0196168bdcd138c15e6e87abed7a0b53fa8739d671dd5756334a44f7b898ee0",
-    "standards/yukkuri-v1/components/common/stem.json#fit": "0b94c37a1116020c497427ec5b8e47a2c3a87cc323225b194f626ed7ebd23b85"
+    "art/props/family-life/recipe.json#count_length_scale": "147fb17bcb27489e01994bf410094565532c2f66b1c6f75398cb5f537389851e",
+    "standards/yukkuri-v1/components/common/stem.json#fit": "911220cad0c4f4c819760e932a52c61ff75e4ae912fc1bc0b01c486d77edb02c"
   }
 }
