@@ -42,6 +42,11 @@ public final class HatBoardingMotion {
     private record Climb(int hatId, long startTick) {}
 
     private static final Map<Integer, Climb> CLIMBS = new HashMap<>();
+    private static final Set<Integer> SEEN_HATS = new HashSet<>();
+    private static final Set<Integer> SCRATCH_RIDERS = new HashSet<>();
+    private static final Set<Integer> CLIMBING = new HashSet<>();
+    private static final List<PlacedHatEntity> HATS = new ArrayList<>();
+    private static double localX, localZ;
 
     private HatBoardingMotion() {}
 
@@ -61,63 +66,82 @@ public final class HatBoardingMotion {
             return;
         }
         long now = level.getGameTime();
-        Set<Integer> seen = new HashSet<>();
-        List<PlacedHatEntity> hats = new ArrayList<>();
-        for (var entity : level.entitiesForRendering()) {
-            if (!(entity instanceof PlacedHatEntity hat) || hat.isRemoved()) continue;
-            PlacedHatView view = hat;
-            if (!view.profile().seated() || view.upsideDown() || view.state() == PlacedHatEntity.State.RESCUED) continue;
-            hats.add(hat);
-            int hatId = hat.getId();
-            seen.add(hatId);
-            Set<Integer> previous = KNOWN_RIDERS.get(hatId);
-            Set<Integer> current = new HashSet<>();
-            for (var passenger : hat.getPassengers()) {
-                if (!(passenger instanceof YukkuriEntity y)) continue;
-                current.add(y.getId());
-                if (previous != null && !previous.contains(y.getId())) {
-                    recordLanding(hat, y, now);
+        try {
+            for (var entity : level.entitiesForRendering()) {
+                if (!(entity instanceof PlacedHatEntity hat) || hat.isRemoved()) continue;
+                PlacedHatView view = hat;
+                if (!view.profile().seated() || view.upsideDown() || view.state() == PlacedHatEntity.State.RESCUED) continue;
+                HATS.add(hat);
+                int hatId = hat.getId();
+                SEEN_HATS.add(hatId);
+                Set<Integer> previous = KNOWN_RIDERS.get(hatId);
+                SCRATCH_RIDERS.clear();
+                for (var passenger : hat.getPassengers()) {
+                    if (!(passenger instanceof YukkuriEntity y)) continue;
+                    int riderId = y.getId();
+                    SCRATCH_RIDERS.add(riderId);
+                    if (previous != null && !previous.contains(riderId)) {
+                        recordLanding(hat, y, now);
+                    }
+                }
+                if (previous == null) {
+                    KNOWN_RIDERS.put(hatId, new HashSet<>(SCRATCH_RIDERS));
+                } else if (!previous.equals(SCRATCH_RIDERS)) {
+                    previous.clear();
+                    previous.addAll(SCRATCH_RIDERS);
                 }
             }
-            KNOWN_RIDERS.put(hatId, current);
-        }
-        KNOWN_RIDERS.keySet().retainAll(seen);
-        trackClimbs(level, hats, now);
-        Iterator<Map.Entry<Integer, Landing>> it = LANDINGS.entrySet().iterator();
-        while (it.hasNext()) {
-            var entry = it.next();
-            if (!seen.contains(entry.getKey()) || (now - entry.getValue().startTick()) / 20.0 > LANDING_DURATION) {
-                it.remove();
+            if (!KNOWN_RIDERS.isEmpty()) KNOWN_RIDERS.keySet().retainAll(SEEN_HATS);
+            trackClimbs(level, HATS, now);
+            if (!LANDINGS.isEmpty()) {
+                Iterator<Map.Entry<Integer, Landing>> it = LANDINGS.entrySet().iterator();
+                while (it.hasNext()) {
+                    var entry = it.next();
+                    if (!SEEN_HATS.contains(entry.getKey()) || (now - entry.getValue().startTick()) / 20.0 > LANDING_DURATION) {
+                        it.remove();
+                    }
+                }
             }
+        } finally {
+            SEEN_HATS.clear();
+            SCRATCH_RIDERS.clear();
+            HATS.clear();
         }
     }
 
     /** Latches each climbing yukkuri to the nearest hat, so a hat beside the target never answers her weight. */
     private static void trackClimbs(ClientLevel level, List<PlacedHatEntity> hats, long now) {
-        Set<Integer> climbing = new HashSet<>();
-        for (var entity : level.entitiesForRendering()) {
-            if (!(entity instanceof YukkuriEntity y) || y.isRemoved() || y.isPassenger()) continue;
-            YukkuriView view = y;
-            if (!CLIMB_CLIP.equals(view.getAnimationId())) continue;
-            long start = view.getAnimationStartTick();
-            if (now - start > (CLIMB_DURATION + 0.05) * 20) continue;
-            climbing.add(y.getId());
-            Climb latched = CLIMBS.get(y.getId());
-            if (latched != null && latched.startTick() == start && seenHat(hats, latched.hatId())) continue;
-            PlacedHatEntity nearest = null;
-            double best = Double.MAX_VALUE;
-            for (var hat : hats) {
-                double reach = HullBounds.RADIUS * hat.hullScale() / HullBounds.SCALE + 1.4;
-                double d = Math.hypot(y.getX() - hat.getX(), y.getZ() - hat.getZ());
-                if (d <= reach && d < best) {
-                    best = d;
-                    nearest = hat;
-                }
-            }
-            if (nearest == null) CLIMBS.remove(y.getId());
-            else CLIMBS.put(y.getId(), new Climb(nearest.getId(), start));
+        if (hats.isEmpty()) {
+            CLIMBS.clear();
+            return;
         }
-        CLIMBS.keySet().retainAll(climbing);
+        try {
+            for (var entity : level.entitiesForRendering()) {
+                if (!(entity instanceof YukkuriEntity y) || y.isRemoved() || y.isPassenger()) continue;
+                YukkuriView view = y;
+                if (!CLIMB_CLIP.equals(view.getAnimationId())) continue;
+                long start = view.getAnimationStartTick();
+                if (now - start > (CLIMB_DURATION + 0.05) * 20) continue;
+                CLIMBING.add(y.getId());
+                Climb latched = CLIMBS.get(y.getId());
+                if (latched != null && latched.startTick() == start && seenHat(hats, latched.hatId())) continue;
+                PlacedHatEntity nearest = null;
+                double best = Double.MAX_VALUE;
+                for (var hat : hats) {
+                    double reach = HullBounds.RADIUS * hat.hullScale() / HullBounds.SCALE + 1.4;
+                    double d = Math.hypot(y.getX() - hat.getX(), y.getZ() - hat.getZ());
+                    if (d <= reach && d < best) {
+                        best = d;
+                        nearest = hat;
+                    }
+                }
+                if (nearest == null) CLIMBS.remove(y.getId());
+                else CLIMBS.put(y.getId(), new Climb(nearest.getId(), start));
+            }
+            if (!CLIMBS.isEmpty()) CLIMBS.keySet().retainAll(CLIMBING);
+        } finally {
+            CLIMBING.clear();
+        }
     }
 
     private static boolean seenHat(List<PlacedHatEntity> hats, int id) {
@@ -129,10 +153,10 @@ public final class HatBoardingMotion {
         YukkuriView view = rider;
         double scale = hat.hullScale() / HullBounds.SCALE;
         double weight = Mth.clamp(view.growthScale() * view.getScale(), 0.25, 1.25);
-        double[] local = toHatLocal(hat, 1f, rider.getX() - hat.getX(), rider.getZ() - hat.getZ());
-        double dist = Math.hypot(local[0], local[1]);
-        double dirX = dist > 1e-4 ? local[0] / dist : 0;
-        double dirZ = dist > 1e-4 ? local[1] / dist : -1;
+        toHatLocal(hat, 1f, rider.getX() - hat.getX(), rider.getZ() - hat.getZ());
+        double dist = Math.hypot(localX, localZ);
+        double dirX = dist > 1e-4 ? localX / dist : 0;
+        double dirZ = dist > 1e-4 ? localZ / dist : -1;
         double radial = Mth.clamp(dist / Math.max(0.1, HullBounds.RADIUS * scale), 0.25, 1.0);
         boolean fromClimb = CLIMB_CLIP.equals(view.getAnimationId());
         double scaleFactor = fromClimb ? 0.7 : 1.0;
@@ -175,11 +199,11 @@ public final class HatBoardingMotion {
             double t = (now - climber.getAnimationStartTick() + partial) / 20.0;
             if (t < 0 || t > CLIMB_DURATION + 0.05) continue;
             var pos = climber.getPosition(partial);
-            double[] local = toHatLocal(hat, partial, pos.x - hatPos.x, pos.z - hatPos.z);
-            double dist = Math.hypot(local[0], local[1]);
+            toHatLocal(hat, partial, pos.x - hatPos.x, pos.z - hatPos.z);
+            double dist = Math.hypot(localX, localZ);
             if (dist > search || dist < 1e-4) continue;
-            double dirX = local[0] / dist;
-            double dirZ = local[1] / dist;
+            double dirX = localX / dist;
+            double dirZ = localZ / dist;
             double weight = Mth.clamp(climber.growthScale() * climber.getScale(), 0.25, 1.25);
             double tilt = climbTilt(t) * weight;
             double dip = climbDip(t) * weight * scale;
@@ -231,9 +255,10 @@ public final class HatBoardingMotion {
         return pairs[pairs.length - 1];
     }
 
-    private static double[] toHatLocal(PlacedHatView hat, float partial, double dx, double dz) {
+    private static void toHatLocal(PlacedHatView hat, float partial, double dx, double dz) {
         double theta = Math.toRadians(180 - Mth.rotLerp(partial, hat.previousYaw(), hat.getYRot()));
         double c = Math.cos(theta), s = Math.sin(theta);
-        return new double[]{dx * c - dz * s, dx * s + dz * c};
+        localX = dx * c - dz * s;
+        localZ = dx * s + dz * c;
     }
 }

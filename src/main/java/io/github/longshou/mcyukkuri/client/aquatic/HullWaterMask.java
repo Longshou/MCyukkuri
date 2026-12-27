@@ -18,6 +18,14 @@ public final class HullWaterMask {
     /** Just over the water surface the client draws (blocks); farther than this from the camera nothing is masked. */
     private static final float LIFT = .03f, RANGE = 64;
     private static final int SEGMENTS = 32;
+    private static final double[] COS = new double[SEGMENTS], SIN = new double[SEGMENTS];
+    static {
+        for (int i = 0; i < SEGMENTS; i++) {
+            double a = i * 2 * Math.PI / SEGMENTS;
+            COS[i] = Math.cos(a);
+            SIN[i] = Math.sin(a);
+        }
+    }
 
     private HullWaterMask() {}
 
@@ -44,11 +52,10 @@ public final class HullWaterMask {
             for (int face = 0; face < 2; face++)
                 for (int i = 0; i < SEGMENTS; i++) {
                     for (int corner = 0; corner < 4; corner++) {
-                        int index = i + (face == 0 ? corner - 1 : 2 - corner);
-                        double a = index * 2 * Math.PI / SEGMENTS;
+                        int index = (i + (face == 0 ? corner - 1 : 2 - corner)) & (SEGMENTS - 1);
                         double r = corner == 0 || corner == 3 ? 0 : radius;
-                        mask.addVertex(pose, (float) (at.x - camera.x + r * Math.cos(a)), y,
-                                (float) (at.z - camera.z + r * Math.sin(a)));
+                        mask.addVertex(pose, (float) (at.x - camera.x + r * COS[index]), y,
+                                (float) (at.z - camera.z + r * SIN[index]));
                     }
                 }
         }

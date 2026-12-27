@@ -15,42 +15,52 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 public final class DialogueAudio {
     private static final Map<UUID, Integer> SEEN = new HashMap<>();
     private static final Map<UUID, Voice> ACTIVE = new HashMap<>();
+    private static final Set<UUID> PRESENT = new HashSet<>();
     private static ClientLevel previousLevel;
     public static void tick(ClientTickEvent.Post event) {
         var mc = Minecraft.getInstance();
         if (mc.level != previousLevel) {
             ACTIVE.values().forEach(mc.getSoundManager()::stop);
-            ACTIVE.clear(); SEEN.clear(); previousLevel = mc.level;
+            ACTIVE.clear(); SEEN.clear(); PRESENT.clear(); previousLevel = mc.level;
         }
         if (mc.level == null || mc.isPaused()) return;
-        Set<UUID> present = new HashSet<>();
-        for (var entity : mc.level.entitiesForRendering()) {
-            if (!(entity instanceof YukkuriEntity source)) continue;
-            YukkuriView y=source;
-            UUID id = y.getUUID(); present.add(id);
-            if (EcologyAudio.songHidden(y, mc.player)) {
+        boolean hadEntries = !SEEN.isEmpty() || !ACTIVE.isEmpty();
+        try {
+            for (var entity : mc.level.entitiesForRendering()) {
+                if (!(entity instanceof YukkuriEntity source)) continue;
+                YukkuriView y = source;
+                UUID id = y.getUUID();
+                if (hadEntries) PRESENT.add(id);
+                if (EcologyAudio.songHidden(y, mc.player)) {
+                    Voice old = ACTIVE.remove(id);
+                    if (old != null) mc.getSoundManager().stop(old);
+                    continue;
+                }
+                int seq = y.speechSequence();
+                Integer prior = SEEN.put(id, seq);
+                if (prior != null && prior == seq) continue;
                 Voice old = ACTIVE.remove(id);
                 if (old != null) mc.getSoundManager().stop(old);
-                continue;
+                long now = mc.level.getGameTime();
+                long age = now - y.speechStart();
+                var line = NativeDialogue.byKey(y.getDialogueKey());
+                if (line == null || !y.isAlive() || y.isSilent() || age < 0 || (prior == null && age > 5)
+                        || now >= y.speechEnd()) continue;
+                String sound = line.soundFor(y.getVariant().dialogueSpecies(), y.speechVoiceTier());
+                if (sound.isEmpty()) continue;
+                Voice voice = new Voice(source, sound);
+                ACTIVE.put(id, voice); mc.getSoundManager().play(voice);
             }
-            Integer prior = SEEN.put(id, y.speechSequence());
-            if (prior != null && prior == y.speechSequence()) continue;
-            Voice old = ACTIVE.remove(id);
-            if (old != null) mc.getSoundManager().stop(old);
-            long age = mc.level.getGameTime() - y.speechStart();
-            var line = NativeDialogue.byKey(y.getDialogueKey());
-            if (line == null || !y.isAlive() || y.isSilent() || age < 0 || (prior == null && age > 5)
-                    || mc.level.getGameTime() >= y.speechEnd()) continue;
-            String sound = line.soundFor(y.getVariant().dialogueSpecies(), y.speechVoiceTier());
-            if (sound.isEmpty()) continue;
-            Voice voice = new Voice(source, sound);
-            ACTIVE.put(id, voice); mc.getSoundManager().play(voice);
+            if (hadEntries) {
+                if (!SEEN.isEmpty()) SEEN.keySet().retainAll(PRESENT);
+                if (!ACTIVE.isEmpty()) ACTIVE.entrySet().removeIf(entry -> {
+                    if (PRESENT.contains(entry.getKey()) && !entry.getValue().expired()) return false;
+                    mc.getSoundManager().stop(entry.getValue()); return true;
+                });
+            }
+        } finally {
+            PRESENT.clear();
         }
-        SEEN.keySet().retainAll(present);
-        ACTIVE.entrySet().removeIf(entry -> {
-            if (present.contains(entry.getKey()) && !entry.getValue().expired()) return false;
-            mc.getSoundManager().stop(entry.getValue()); return true;
-        });
     }
     private static final class Voice extends EntityBoundSoundInstance {
         private final YukkuriView owner;
