@@ -373,6 +373,7 @@ public final class NativeDialogue {
                  "sibling_stepin_plea_elder", "sibling_stepin_plea_younger", "sibling_stepin_soothed", "sibling_stepin_rebuffed",
                  "parent_stepin_soothe_elder", "parent_stepin_soothe_younger", "parent_stepin_nudge", "parent_stepin_ignore",
                  "mold_itch", "mold_self_aware", "mold_notice_unaware", "mold_shun_unaware",
+                 "malnutrition_start", "malnutrition_recover",
                  "keep_child", "drive_child_tearful", "drive_child_cold", "left_ashore_warm", "left_ashore_cold", "mold_sorrow_mate",
                  "drive_child_tearful_left", "drive_child_cold_left", "left_ashore_again_warm", "left_ashore_again_cold",
                  "left_ashore_last_warm", "left_ashore_last_cold", "wait_calm", "wait_ferry",

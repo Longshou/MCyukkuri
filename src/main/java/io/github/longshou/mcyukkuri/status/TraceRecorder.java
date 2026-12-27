@@ -1232,6 +1232,7 @@ public final class TraceRecorder {
         needs.addProperty("en", entity.life().energy());
         needs.addProperty("wet", entity.life().wetness());
         out.add("need", needs);
+        if (entity.malnourished()) out.addProperty("mal", true);
         if (dense && entity.broodCount() > 0) {
             var brood = entity.family().brood();
             if (brood != null && brood.kind == FamilyData.BirthKind.STEM && !brood.cancelled && !brood.complete()) {

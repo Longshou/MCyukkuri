@@ -47,6 +47,7 @@ import io.github.longshou.mcyukkuri.family.CareApproach;
 import io.github.longshou.mcyukkuri.family.ChildhoodLife;
 import io.github.longshou.mcyukkuri.family.DrivenOut;
 import io.github.longshou.mcyukkuri.cognition.Skills;
+import io.github.longshou.mcyukkuri.body.Conditions;
 import io.github.longshou.mcyukkuri.family.LeafSwaddle;
 import io.github.longshou.mcyukkuri.shop.ShopWindow;
 import io.github.longshou.mcyukkuri.family.FamilyData;
@@ -448,6 +449,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public CompoundTag agitationState() { return sync().agitationState(); }
     @Override public CompoundTag courtshipState() { return sync().courtshipState(); }
     public int aftermathDrain() { return sync().aftermathDrain(); }
+    @Override public int conditionMask() { return sync().componentData(Conditions.ACTIVE_MASK); }
     public boolean stemDepletionWarning() { return sync().stemDepletionWarning(); }
     public String waterDistressPhase() { return sync().waterDistressPhase(); }
     public long waterDistressStartTick() { return sync().waterDistressStartTick(); }
@@ -923,6 +925,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     /** The person it has in mind, as far as it knows. */
     public PersonAwareness person() { return component(YukkuriComponents.PERSON); }
     public Skills skills() { return component(YukkuriComponents.SKILLS); }
+    public Conditions conditions() { return component(YukkuriComponents.CONDITIONS); }
     /** Shop stock at its window: customers met by its own drives, a neighbour's departure seen off (docs/FEATURES.md). */
     public ShopWindow shopWindow() { return component(YukkuriComponents.SHOP_WINDOW); }
     public HabitatLife habitat() { return habitat; }
