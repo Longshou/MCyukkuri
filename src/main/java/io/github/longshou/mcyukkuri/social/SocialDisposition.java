@@ -76,9 +76,11 @@ public final class SocialDisposition {
         if (!owned && target == Disposition.Target.PERSON && entity.pet().isPet() && entity.pet().owner() != null) {
             fear = Math.max(fear, (int) Math.round(ownerDread(entity, entity.pet().owner()) * 60));
         }
-        String harmed = id == null ? "" : entity.person().harmedKind(id);
+        String harmed = id == null ? "" : entity.danger().offenseOf(id).victimKind();
+        boolean harmedSelf = "struck_me".equals(harmed);
+        boolean harmedKin = "struck_kin".equals(harmed) || "killed_kin".equals(harmed);
         return new Disposition.Inputs(personality.temperament(), group(entity), speciesLean(entity), grown(entity),
-                relation.closeness(), fear, "struck_me".equals(harmed), "struck_kin".equals(harmed),
+                relation.closeness(), fear, harmedSelf, harmedKin,
                 selfEsteem(entity), entity.mind().unease(), entity.body().healthRatio(),
                 owned ? ownerTie(entity) : 0, owned ? ownerDread(entity, id) : 0, target, tool);
     }
@@ -163,7 +165,12 @@ public final class SocialDisposition {
         double speed = 20 * person.getKnownMovement().horizontalDistance();
         double rush = Disposition.rushWariness(closing, prevClosing, entity.distanceTo(person), speed);
         var answer = disposition(entity, person, relation, Disposition.Target.PERSON, false);
-        return Math.max(answer.guard(), rush);
+        double guard = Math.max(answer.guard(), rush);
+        if (person != null && !entity.pet().ownedBy(person.getUUID())) {
+            var offense = entity.danger().offenseOf(person.getUUID());
+            if (offense.active()) guard = Math.max(guard, .50 + .45 * offense.strength());
+        }
+        return guard;
     }
 
     /** Peer wariness including the stranger baseline from {@link Disposition}. */

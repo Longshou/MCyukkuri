@@ -174,10 +174,5 @@ public final class Bonds {
         var p = y.life().personality();
         return p.trust(player) >= BondLevels.TRUST_FAMILIAR && p.fear(player) < BondLevels.AFFECTION_FEAR_LIMIT;
     }
-    /** Lifting never required positive trust; for an own owner it reads the shared owner-fear weight instead of the stranger limit. */
-    public static boolean acceptsLift(YukkuriEntity y, UUID player) {
-        if (y.pet().ownedBy(player)) return SocialDisposition.ownerDread(y, player) < OwnerFear.PLEAD_DREAD;
-        return y.life().personality().fear(player) < BondLevels.OPERATION_FEAR_LIMIT;
-    }
     private Bonds() {}
 }

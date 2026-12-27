@@ -112,7 +112,7 @@ KANJI_READINGS = (
     ('願', 'ねが'),
 )
 
-SLEEPY_EVENTS = {'sleep', 'lane_blocked_sleep', 'spray_drowsy'}
+SLEEPY_EVENTS = {'sleep', 'lane_blocked_sleep', 'spray_drowsy', 'greet_sleepy', 'greet_exhausted'}
 URGENT_EVENTS = {
     'afraid', 'watch_startle', 'wounded', 'hurt', 'hurt_flee', 'hurt_freeze', 'hurt_plea', 'hurt_tame_plea',
     'thunder', 'dying', 'dying_kin', 'kin_dying', 'sole_burned', 'boat_rock_startle',
@@ -132,6 +132,7 @@ URGENT_EVENTS = {
     'person_insolent_struck',
     'lifted_stranger_start', 'gripped_stranger_hold', 'kin_lift_attack',
     'boxed_fear', 'peer_retreat_fear',
+    'greet_afraid', 'greet_beaten', 'greet_hurt', 'greet_mouth_full',
 }
 ANGRY_EVENTS = {
     'fume', 'puff', 'food_complain', 'food_grudge', 'food_spit', 'beg_curse', 'beg_grudge',
@@ -154,6 +155,7 @@ ANGRY_EVENTS = {
     'child_search_grumble',
     'person_insolent_stand', 'person_insolent_near', 'person_insolent_food', 'person_insolent_leave', 'person_insolent_refuse', 'person_young_beside', 'kin_lift_protest',
     'shelter_contest_puff',
+    'greet_angry', 'greet_bothered', 'greet_after_resent', 'renamed_protest',
 }
 SAD_EVENTS = {
     'hungry', 'famine', 'cold', 'mourn_miss', 'mourn_recall', 'mourn_sob', 'mourn_sob_cold', 'family_died',
@@ -186,6 +188,8 @@ SAD_EVENTS = {
     'disowned_alone', 'toilet_accident', 'forage_gave_up', 'dish_wait_giveup', 'gulp_sick',
     'person_sent_off', 'kin_lift_follow', 'kin_lift_plead', 'kin_lift_dare_not',
     'lifted_stranger_hold', 'hook_rescue_start', 'person_struck_friend', 'person_struck_known',
+    'greet_shy', 'greet_plead', 'greet_broken', 'greet_after_sob',
+    'renamed_despair', 'renamed_broken',
 }
 CURIOUS_EVENTS = {
     'badge_ask', 'ask_food', 'ask_play', 'ask_snack', 'ask_walk', 'ask_water',
@@ -195,6 +199,7 @@ CURIOUS_EVENTS = {
     'child_search_ask_peer', 'wake_dazed', 'shaken_check',
     'person_stranger_near', 'person_curious_watch',
     'person_keeps_following', 'person_food_in_hand', 'peer_stranger_greet', 'person_struck_peer',
+    'greet_puzzled', 'greet_after_startle',
 }
 PROUD_EVENTS = {
     'badge_proud', 'shop_sold_proud', 'contest_won_bed', 'contest_won_doll', 'contest_won_food',

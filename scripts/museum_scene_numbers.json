@@ -501,6 +501,9 @@
     "nest_exit_wakes_mate": "FM-38",
     "food_table": "MD-45",
     "malnutrition_care": "MD-46",
+    "greet_forced": "MD-47",
+    "home_attacked": "MD-48",
+    "swaddle_grown": "MD-49",
     "family_migrate": "CL-07"
   }
 }

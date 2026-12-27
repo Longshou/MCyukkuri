@@ -307,6 +307,10 @@ public final class BellySkin {
     }
     /** Where a vertex of {@link #ordinary} is this frame. */
     public void vertex(int index,Vector3f out){out.set(points[triangles[index/3][index%3]]);if(press!=null)press.posed(out);}
+    /** Number of posed corners on the drawn belly surface. */
+    public int cornerCount(){return points.length;}
+    /** One posed corner of the drawn belly surface in model units. */
+    public void corner(int index,Vector3f out){out.set(points[index]);if(press!=null)press.posed(out);}
     private void pick(int t){
         for(int i=0;i<3;i++){
             int k=triangles[t][i];tri[i].set(points[k]);upright[i].set(straight[k]);

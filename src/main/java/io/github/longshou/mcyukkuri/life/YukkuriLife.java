@@ -530,6 +530,13 @@ public final class YukkuriLife {
         return true;
     }
 
+    /** Wakes a sleeping body greeted directly so its sleepy greeting reflex plays without being overwritten by wake_dazed. */
+    public boolean wakeForGreeting(LivingEntity actor) {
+        if (!inSleepTask() || drugSleep() > 0 || entity.coldStiff()) return false;
+        wakeUnified(SleepWakeMath.WakeCause.APPROACH, "greeting", actor, false, 0, false);
+        return true;
+    }
+
     private long scoldWokeAt = -100;
     private long groggyUntil = -100;
     private long dazeStartedAt = -100;
@@ -4008,7 +4015,11 @@ public final class YukkuriLife {
                 && ItemContact.take(entity, food, one -> beginMeal(one, thrower, false)) == Take.TAKEN;
         if (taken) {
             logGroundFood(food, item, "mouth");
-            if (thrower != null) GameplayLog.event(entity, "meal", "thrown_food_taken item={} thrower={} nutrition={}", item, thrower, nutrition);
+            if (thrower != null) {
+                var giver = level().getPlayerByUUID(thrower);
+                if (giver != null) entity.danger().easedByFood(thrower, entity.distanceTo(giver));
+                GameplayLog.event(entity, "meal", "thrown_food_taken item={} thrower={} nutrition={}", item, thrower, nutrition);
+            }
         }
         if (taken && entity.pet().ownedBy(breachOwner)) entity.pet().conscience().breach(HouseRule.NO_EATING_UNASKED);
         return taken;

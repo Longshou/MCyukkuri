@@ -1205,3 +1205,171 @@ add('person_attitudes', 'meadow', '野生一家、嚣张油、饿急油与流浪
                        r'\[social\][^\n]* human insult target=',
                        r'\[forage\][^\n]* hungry beg started'],
                forbid=[r'\[body\][^\n]* death settled']))
+
+
+_HA_NAMES = ('mom', 'dad', 'child', 'baby')
+_HA_IDS = {name: uid('home_attacked', name) for name in _HA_NAMES}
+
+
+def _home_attacked_verify(window):
+    if not re.search(r'\[person\][^\n]*stranger in home ground', window):
+        return 'family never noticed the stranger entering home ground'
+    if not re.search(r'\[threat\][^\n]*threat hide begun', window):
+        return 'no family member entered lasting hide after being attacked'
+    if not re.search(r'\[threat\][^\n]*home evacuated blows=', window):
+        return 'repeated blows at home did not trigger home evacuation'
+    return None
+
+
+_ha_kin = f'Mother:{uuid_nbt(_HA_IDS["mom"])},Father:{uuid_nbt(_HA_IDS["dad"])}'
+add('home_attacked', 'meadow', '家里进了陌生人并连打两次：全家警醒、带娃躲藏并避开旧窝', '家里遇袭：逃离、躲藏与疏散',
+    '草坡窝前住着一家四口（父母、子油和赤油），东西两旁与北边远端各有蕨丛遮蔽。'
+    '陌生人走进窝前 8 格时全家警醒停下玩耍；第一下后父母带或呼唤孩子逃进遮蔽并躲一阵（不 4 秒冒头），'
+    '连打第二下后全家暂时避开旧窝，人走远 1 到 5 分钟后胆大的成体会先回来查看。',
+    '约 5 分钟（可加速）', [
+        *shed(0, 6, half=2),
+        block(0, 0, 6, 'mcyukkuri:straw_nest[facing=south]'),
+        box(-12, 0, 2, -6, 0, 8, 'minecraft:fern'),
+        box(6, 0, 2, 12, 0, 8, 'minecraft:fern'),
+        box(-10, 0, -24, 10, 0, -18, 'minecraft:fern'),
+        yk('reimu', -0.9, 8.8, 'ha_mom', uuid=_HA_IDS['mom'], label='母油', social_wait=0,
+           boldness=56, friendliness=52, intelligence=58, self_control=55, attachment=78, yaw=0, lead=True,
+           kin=f'Partner:{uuid_nbt(_HA_IDS["dad"])}', **pair_ready()),
+        yk('reimu', 0.9, 8.8, 'ha_dad', uuid=_HA_IDS['dad'], label='父油', social_wait=0,
+           boldness=66, friendliness=48, intelligence=56, self_control=52, attachment=72, yaw=0,
+           kin=f'Partner:{uuid_nbt(_HA_IDS["mom"])}', **pair_ready()),
+        yk('reimu', 0.1, 7.6, 'ha_child', uuid=_HA_IDS['child'], stage='child', label='子油', nutrition=85, energy=95, social_wait=0,
+           boldness=38, friendliness=56, intelligence=44, self_control=50, attachment=78, yaw=0, kin=_ha_kin),
+        yk('reimu', -0.4, 7.8, 'ha_baby', uuid=_HA_IDS['baby'], stage='baby', label='赤油', nutrition=85, energy=95, social_wait=0,
+           boldness=30, friendliness=56, intelligence=40, self_control=45, attachment=82, yaw=0, kin=_ha_kin),
+    ], env=DAY, vantage=(0, 18, 180, 14),
+    at_spawn=[home('ha_mom', 0, 6), home('ha_dad', 0, 6), home('ha_child', 0, 6), home('ha_baby', 0, 6)],
+    reads=[('读四口状态', 'yukkuri status @e[tag=scn,type=#mcylab:yukkuri,distance=..48]')],
+    smoke=dict(ticks=6200, verify=_home_attacked_verify,
+               commands=[
+                   (10, 'execute positioned ~0 ~ ~18 run yukkuri scenario tool_operator enter'),
+                   (40, 'execute positioned ~0 ~ ~14 run yukkuri scenario tool_operator move'),
+                   (70, 'execute positioned ~0 ~ ~11.5 run yukkuri scenario tool_operator move'),
+                   (95, 'execute positioned ~0 ~ ~9.8 run yukkuri scenario tool_operator move'),
+                   (120, 'say MCYHA_STRIKE1'),
+                   (121, f'execute at {sel("ha_mom")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
+                   (123, f'damage {sel("ha_mom")} 1 minecraft:player_attack by @e[type=minecraft:player,name=MuseumOperator,distance=..64,limit=1]'),
+                   (320, 'say MCYHA_10S'),
+                   (420, 'say MCYHA_STRIKE2'),
+                   (421, f'execute at {sel("ha_mom")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
+                   (423, f'damage {sel("ha_mom")} 1 minecraft:player_attack by @e[type=minecraft:player,name=MuseumOperator,distance=..64,limit=1]'),
+                   (460, 'yukkuri scenario tool_operator leave'),
+                   (1320, 'say MCYHA_1M'),
+                   (6120, 'say MCYHA_5M'),
+               ],
+               expect=[r'\[person\][^\n]*stranger in home ground',
+                       r'\[threat\][^\n]*threat hide begun',
+                       r'\[threat\][^\n]*home evacuated blows='],
+               forbid=[r'\[body\][^\n]* death settled']))
+
+
+_GF_NAMES = ('gentle', 'timid', 'insolent')
+_GF_IDS = {name: uid('greet_forced', name) for name in _GF_NAMES}
+_GF_TXT = {name: _uuid_text('greet_forced', name) for name in _GF_NAMES}
+
+
+def _gf_burst(start_tick, name, count=10, step=25):
+    cmds = []
+    for i in range(count):
+        t = start_tick + i * step
+        cmds.append((t, f'execute at {sel("gf_" + name)} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'))
+        cmds.append((t + 2, f'yukkuri scenario tool_operator use_on {sel("gf_" + name)}'))
+    return cmds
+
+
+def _greet_forced_verify(log):
+    for marker in ('MCYGF_ONCE', 'MCYGF_TEN', 'MCYGF_AFTER_WAIT', 'MCYGF_STRIKE'):
+        if marker not in log:
+            return f'missing marker {marker}'
+    once_at = log.find('MCYGF_ONCE')
+    ten_at = log.find('MCYGF_TEN')
+    wait_at = log.find('MCYGF_AFTER_WAIT')
+    strike_at = log.find('MCYGF_STRIKE')
+
+    def events_in(window, name):
+        return re.findall(
+            rf'\[social\][^\n]*uuid={_GF_TXT[name]}[^\n]*greet reflex [^\n]*state=(\w+) stage=(\w+) strain=([\d.]+)',
+            window,
+        )
+
+    once_g = events_in(log[once_at:ten_at], 'gentle')
+    once_t = events_in(log[once_at:ten_at], 'timid')
+    if not once_g or once_g[0][0] != 'GLAD':
+        return f'expected gentle first greet to be GLAD, got {once_g}'
+    if not once_t or once_t[0][0] not in ('SHY', 'AFRAID'):
+        return f'expected timid first greet to be SHY/AFRAID, got {once_t}'
+
+    ten_g = events_in(log[ten_at:wait_at], 'gentle')
+    ten_t = events_in(log[ten_at:wait_at], 'timid')
+    ten_i = events_in(log[ten_at:wait_at], 'insolent')
+    if len(ten_g) < 8 or not any(s == 'TORMENT_BROKEN' for s, _, _ in ten_g):
+        return f'gentle did not escalate to TORMENT_BROKEN over 10 greets: {ten_g}'
+    if not any(s == 'TORMENT_PLEAD' for s, _, _ in ten_t):
+        return f'timid never pleaded during repeated greets: {ten_t}'
+    if not any(s == 'ANGRY' for s, _, _ in ten_i):
+        return f'insolent never turned ANGRY during repeated greets: {ten_i}'
+
+    wait_g = events_in(log[wait_at:strike_at], 'gentle')
+    if not wait_g or wait_g[0][1] != 'FRESH':
+        return f'expected gentle stage to cool back to FRESH after waiting, got {wait_g}'
+
+    strike_t = events_in(log[strike_at:], 'timid')
+    strike_i = events_in(log[strike_at:], 'insolent')
+    if not strike_t or strike_t[0][0] == 'GLAD':
+        return f'timid answered GLAD after being struck: {strike_t}'
+    if not strike_i or strike_i[0][0] not in ('ANGRY', 'BEATEN'):
+        return f'expected insolent after strike to be ANGRY or BEATEN, got {strike_i}'
+    return None
+
+
+add('greet_forced', 'meadow', '温厚灵梦、胆小帕秋莉与嚣张魔理沙', '强迫回礼：挨打与连点折磨',
+    '草地上排着三只性格迥异的油库里：温厚耐心的灵梦、胆小怕生的帕秋莉、嚣张暴躁的魔理沙。'
+    '挨打、害怕、生气、含食或刚睡醒时右键招呼，它们都会先不由自主回礼再露出真情；'
+    '连着打招呼会从开心／害羞递进到困惑、烦躁、哀求（嚣张的辱骂），最后哭着嘶哑回礼，歇够再慢慢恢复。',
+    '约 2 分钟，按步骤操作', [
+        block(-3, 0, -3, 'minecraft:poppy'), block(3, 0, -3, 'minecraft:dandelion'),
+        yk('reimu', -2.4, 0.0, 'gf_gentle', uuid=_GF_IDS['gentle'], label='温厚耐心', nutrition=85, energy=95, social_wait=0,
+           boldness=50, friendliness=82, intelligence=58, self_control=80, attachment=75, yaw=0),
+        f'data modify entity {sel("gf_gentle")} {OWNED} set value {{Use:"companion",OwnerKind:"npc",Owner:{uuid_nbt(uid("greet_forced", "keeper"))}}}',
+        yk('patchouli', 0.0, 0.0, 'gf_timid', uuid=_GF_IDS['timid'], label='胆小怕生', nutrition=85, energy=95, social_wait=0,
+           boldness=22, friendliness=50, intelligence=60, self_control=32, attachment=65, yaw=0),
+        yk('marisa', 2.4, 0.0, 'gf_insolent', uuid=_GF_IDS['insolent'], label='嚣张暴躁', nutrition=85, energy=95, social_wait=0,
+           boldness=90, friendliness=16, intelligence=45, self_control=18, attachment=22, yaw=0),
+    ], env=DAY, vantage=(0, 8.5, 180, 14),
+    reads=[('读三只状态', 'yukkuri status @e[tag=scn,type=#mcylab:yukkuri,distance=..16]')],
+    smoke=dict(ticks=2120, verify=_greet_forced_verify,
+               commands=[
+                   (10, 'execute positioned ~0 ~ ~3 run yukkuri scenario tool_operator enter'),
+                   (20, 'say MCYGF_ONCE'),
+                   (22, f'execute at {sel("gf_gentle")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
+                   (24, f'yukkuri scenario tool_operator use_on {sel("gf_gentle")}'),
+                   (32, f'execute at {sel("gf_timid")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
+                   (34, f'yukkuri scenario tool_operator use_on {sel("gf_timid")}'),
+                   (42, f'execute at {sel("gf_insolent")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
+                   (44, f'yukkuri scenario tool_operator use_on {sel("gf_insolent")}'),
+                   (80, 'say MCYGF_TEN'),
+                   *_gf_burst(85, 'gentle', 10, 25),
+                   *_gf_burst(350, 'timid', 8, 25),
+                   *_gf_burst(565, 'insolent', 8, 25),
+                   (1975, 'say MCYGF_AFTER_WAIT'),
+                   (1977, f'execute at {sel("gf_gentle")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
+                   (1979, f'yukkuri scenario tool_operator use_on {sel("gf_gentle")}'),
+                   (2005, 'say MCYGF_STRIKE'),
+                   (2007, f'execute at {sel("gf_timid")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
+                   (2009, f'damage {sel("gf_timid")} 1 minecraft:player_attack by @e[type=minecraft:player,name=MuseumOperator,distance=..64,limit=1]'),
+                   (2022, f'execute at {sel("gf_timid")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
+                   (2024, f'yukkuri scenario tool_operator use_on {sel("gf_timid")}'),
+                   (2040, f'execute at {sel("gf_insolent")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
+                   (2042, f'damage {sel("gf_insolent")} 1 minecraft:player_attack by @e[type=minecraft:player,name=MuseumOperator,distance=..64,limit=1]'),
+                   (2055, f'execute at {sel("gf_insolent")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
+                   (2057, f'yukkuri scenario tool_operator use_on {sel("gf_insolent")}'),
+                   (2100, 'yukkuri scenario tool_operator leave'),
+               ],
+               expect=[r'\[social\][^\n]* greet reflex ',
+                       r'\[punishment\][^\n]* incident=forced_greet '],
+               forbid=[r'\[body\][^\n]* death settled']))
