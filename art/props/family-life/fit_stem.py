@@ -8,24 +8,22 @@ fruit (at the size standard's full fruit size, docs/FEATURES.md) hangs:
 - clear in front of the mother, so it drops straight to the ground without touching her face,
   hat or ears (the mother's runtime model, in the column the fruit falls through). At rest a fruit
   hangs plumb: its hanging anchor (crown top when none is registered) lies directly below its socket;
-- apart from the other fruit front to back, so a fruit falling first never lands on one still
-  hanging below it, and the hanging fruit read as separate in an oblique view;
+- apart from the other fruit front to back: no fruit's mesh cuts into its neighbour's, neither on the stalk at rest nor on the
+  ripe one that hangs down under their weight (recipe.json `drop`, family/StemDrop), and the hanging fruit read as separate;
 - hung directly below each socket on a vertical pedicel; the current recipe has zero horizontal reach,
   so spacing and maternal clearance must come from the sockets and main stalk instead of sideways twigs;
 - above the ground.
 
-Every stem-bearing mother and every child kind is checked, at the shortest individual variation
-(brood.variation). The fruit sockets keep one fruit's spacing front to back along the outer part of the
-arc: the farthest where Hakkei U hangs its farthest fruit, the nearest never past the Hakkei near
-socket. The canonical three sockets sat close to the root on a long stem; shortening it moves the near
-ones outward (project adaptation).
+The longest, for five, is less than half of what it was before (user 12-27: 「最大的长度，也就是演示中的这个长度的一半」): the
+fruit hang as close as they can, out to near the tip, and the more there are the smaller they are born
+(profiles/growth.json `max_scale_by_count`).
 
-Spacing is one fruit apart at the drawn size: the standard's full fruit (0.20) is the largest a fruit
-can be, and its depth boxes may overlap by at most `fruit_gap` (0.2 units: the rounded meshes then stay
-apart). The mother clearance measures her silhouette only where the fruit hangs (her own height band), so a
-fruit that hangs over her hat brim is not mistaken for one inside her face; it may not reach into her. The
-stalk itself must stay out of every hanging fruit's real mesh (ribbons and hat crowns included). A 5-fruit
-row may be wider than a catch hat's opening; fruit that miss it land beside it (lead decision).
+Every stem-bearing mother and every child kind is checked, at the shortest individual variation (brood.variation). The
+sockets lie along the outer part of the arc: the farthest near the tip, the nearest as far out as the mother asks and never
+past the Hakkei near socket, the others evenly between them, seen on the ground between the stalk at rest and the hanging one.
+Fruit are measured at the largest a fruit of this brood can be. The mother clearance measures her silhouette only where the
+fruit hangs (her own height band), so a fruit that hangs over her hat brim is not mistaken for one inside her face; it may not
+reach into her. The stalk itself must stay out of every hanging fruit's real mesh (ribbons and hat crowns included).
 
 Writes count_length_scale to recipe.json, and socket_layouts and capacity_scale (the old preview's
 copy of the lengths) to the stem component; then run scripts/export_family_assets.py.
@@ -44,8 +42,8 @@ GROWTH = ROOT/'standards/yukkuri-v1/profiles/growth.json'
 MODELS = ROOT/'src/main/resources/assets/mcyukkuri/yukkuri'
 MOTHERS = ['reimu', 'marisa', 'chen', 'alice', 'patchouli', 'remilia', 'flandre']
 SPACING = ['reimu', 'marisa']  # the young measured for spacing; tails and wings of other kinds are soft
-FIT = {'mother_clear': 0.0, 'fruit_gap': -0.2, 'stalk_clear': 0.0, 'ground_clear': 1.0, 'variation_min': 0.93, 'min_length': 0.6,
-       'far_socket': [-1.28, 1.89]}
+FIT = {'mother_clear': 0.0, 'fruit_cut': 0.06, 'stalk_clear': 0.0, 'ground_clear': 1.0, 'variation_min': 0.93, 'min_length': 0.6,
+       'far_socket': [-1.46, 1.93]}
 
 
 _MODELS = {}
@@ -81,6 +79,22 @@ class Stem:
         clearance = depth*min(1, max(0, rise/route))
         root = var['root']
         return np.array([root[0], root[1]+rise, root[2]+zy[0]*units*length-clearance])
+
+
+def largest(count):
+    """The largest a fruit of so many on one stem is born (GrowthSize.largestBirth)."""
+    return json.loads(GROWTH.read_text(encoding='utf-8'))['birth']['stem']['max_scale_by_count'][count-1]
+
+
+_POINTS = {}
+
+
+def points(kind):
+    """The corners of the child's idle mesh, model units at size 1."""
+    if kind not in _POINTS:
+        import stem_growth
+        _POINTS[kind] = np.unique(np.asarray(stem_growth.triangles(kind)).reshape(-1, 3).round(3), axis=0)
+    return _POINTS[kind]
 
 
 def fruit_boxes(recipe, size):
@@ -129,18 +143,31 @@ def solid(kind):
     return _SOLIDS[kind]
 
 
-def fits(stem, fruits, length, layout, mothers, spacing_kinds):
-    """Whether fruit at these reference sockets (far to near) hang clear on every mother for every child kind, and
-    apart for the spacing kinds; the worst margins."""
-    worst = dict(mother=9e9, gap=9e9, ground=9e9, stalk=-9e9)
-    pend = stem.s['pendant_length_reference']*stem.s['reference_units_to_model']
-    back = max(fruits[k]['back'] for k in spacing_kinds); front = max(-fruits[k]['front'] for k in spacing_kinds)
+def heavy(stem, length, mother):
+    """The stalk when its fruit are ripe (StemLine.heavy): how far along it each point is (shares), at rest and hanging down."""
+    import stem_growth
+    share = np.linspace(0, 1, 121); line = np.array([stem.point(stem.at(u), length, mother) for u in share])
+    along = np.r_[0, np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))]
+    hangs = stem_growth.wilt(line[0], line-line[0], along, along[-1], np.zeros(len(line)), math.radians(stem.r['drop']['bend']), math.radians(80))
+    return share, line, hangs
+
+
+def bases(stem, fruit, sockets):
+    """Where the feet of a fruit are that hangs from each of these sockets, all of one kind."""
+    pend = stem.s['pendant_length_reference']*stem.s['reference_units_to_model']; out = []
+    for index, sk in enumerate(sockets):  # the pedicel tip hangs plumb: the anchor sits right under its hang point
+        reach = hang_offset(stem.r, len(sockets), index)
+        out.append(np.array([sk[0]+reach[0]-fruit['anchor'][0], sk[1]-pend-fruit['crown'], sk[2]+reach[2]-fruit['anchor'][2]]))
+    return out
+
+
+def clear(stem, fruits, length, layout, mothers, spacing_kinds):
+    """Whether fruit at these reference sockets (far to near) hang clear of every mother, the ground and the stalk; the worst margins."""
+    worst = dict(mother=9e9, ground=9e9, stalk=-9e9)
     for mother in mothers:
         sockets = [stem.point(zy, length, mother) for zy in layout]
-        for kind, f in fruits.items():
-            for index, sk in enumerate(sockets):  # the pedicel tip hangs plumb: the anchor sits right under its hang point
-                reach = hang_offset(stem.r, len(sockets), index)
-                base = sk+[reach[0]-f['anchor'][0], -pend-f['crown'], reach[2]-f['anchor'][2]]
+        for f in fruits.values():
+            for base in bases(stem, f, sockets):
                 front_z = mother_front(mother, base[0]-f['half'], base[0]+f['half'], base[1], base[1]+f['height'])
                 worst['mother'] = min(worst['mother'], front_z-(base[2]+f['back']))
                 worst['ground'] = min(worst['ground'], base[1])
@@ -148,15 +175,24 @@ def fits(stem, fruits, length, layout, mothers, spacing_kinds):
         arc = np.array([stem.point(stem.at(u), length, mother) for u in np.linspace(0, 1, 160)])
         for kind in spacing_kinds:
             f = fruits[kind]
-            for index, sk in enumerate(sockets):
-                reach = hang_offset(stem.r, len(sockets), index)
-                base = sk+[reach[0]-f['anchor'][0], -pend-f['crown'], reach[2]-f['anchor'][2]]
+            for base in bases(stem, f, sockets):
                 worst['stalk'] = max(worst['stalk'], float(solid(kind).depth((arc-base)/f['size']).max())*f['size'])
-        for a, b in zip(sockets, sockets[1:]):  # far to near: the nearer fruit's front behind the farther one's back
-            worst['gap'] = min(worst['gap'], (b[2]-a[2])-back-front)
-    ok = (worst['mother'] >= FIT['mother_clear'] and worst['gap'] >= FIT['fruit_gap'] and worst['ground'] >= FIT['ground_clear']
-          and worst['stalk'] <= FIT['stalk_clear'])
-    return ok, worst
+    return worst['mother'] >= FIT['mother_clear'] and worst['ground'] >= FIT['ground_clear'] and worst['stalk'] <= FIT['stalk_clear'], worst
+
+
+def cuts(stem, fruits, length, layout, mother, spacing_kinds):
+    """How deep neighbouring fruit of any two kinds cut into one another, on the stalk at rest and on the ripe one."""
+    share, line, hangs = heavy(stem, length, mother); at = [stem.fraction(zy) for zy in layout]; worst = 0.
+    for pose in (line, hangs):
+        sockets = np.array([[np.interp(u, share, pose[:, k]) for k in range(3)] for u in at])
+        put = {kind: bases(stem, fruits[kind], sockets) for kind in spacing_kinds}
+        for i in range(len(at)-1):
+            for a in spacing_kinds:
+                for b in spacing_kinds:
+                    size, apart = fruits[a]['size'], put[b][i+1]-put[a][i]
+                    worst = max(worst, float(solid(b).depth(points(a)-apart/size).max())*size, float(solid(a).depth(points(b)+apart/size).max())*size)
+                    if worst > FIT['fruit_cut']: return worst
+    return worst
 
 
 def on_arc(stem, z_ref):
@@ -165,30 +201,39 @@ def on_arc(stem, z_ref):
     i = int(np.argmin(np.abs(pts[:, 0]-z_ref))); return pts[i]
 
 
-def solve(stem, fruits, count, mothers, spacing_kinds):
-    """The shortest stem on which count fruit hang clear: the farthest where Hakkei U hangs it, the rest one fruit apart
-    front to back toward the mother but never past the Hakkei near socket."""
-    back = max(fruits[k]['back'] for k in spacing_kinds); front = max(-fruits[k]['front'] for k in spacing_kinds)
-    far = FIT['far_socket']; near = stem.s['reference_sockets'][2]
-    span = (near[0]-far[0])/(count-1) if count > 1 else math.inf  # the authored arc the sockets may use
-    for length in np.arange(FIT['min_length'], 4.0, .01):
+def layouts(stem, length, count, mother):
+    """The ways to spread so many sockets between the farthest and a nearest one: evenly as they hang at rest, when ripe, or between."""
+    far = FIT['far_socket'][0]
+    if count == 1:
+        yield [on_arc(stem, far)]
+        return
+    share, line, hangs = heavy(stem, length, mother); spots = [on_arc(stem, z) for z in np.linspace(far, stem.s['reference_sockets'][2][0], 60)]
+    at = np.array([stem.fraction(zy) for zy in spots])
+    for near in range(len(spots)-1, count, -2):
+        for ripe in (.5, 0, 1):
+            z = np.interp(at, share, (1-ripe)*line[:, 2]+ripe*hangs[:, 2])
+            yield [on_arc(stem, np.interp(v, z[:near+1], [zy[0] for zy in spots[:near+1]])) for v in np.linspace(z[0], z[near], count)]
+
+
+def solve(stem, fruits, count, mothers, spacing_kinds, least):
+    """The shortest stem, no shorter than `least`, on which count fruit hang clear of the mother and of each other."""
+    for length in np.arange(least, 4.0, .02):
         L = length*FIT['variation_min']
-        one_fruit = (back+front+FIT['fruit_gap']+.05)/(stem.s['reference_units_to_model']*L)  # reference z between sockets
-        step = min(one_fruit, span)
-        layout = [on_arc(stem, far[0]+i*step) for i in range(count)]
-        ok, worst = fits(stem, fruits, L, layout, mothers, spacing_kinds)
-        if ok: return round(float(length), 2), layout, worst
+        for layout in layouts(stem, L, count, mothers[0]):
+            ok, worst = clear(stem, fruits, L, layout, mothers, spacing_kinds)
+            if not ok: continue
+            worst['cut'] = cuts(stem, fruits, L, layout, mothers[0], spacing_kinds)
+            if worst['cut'] <= FIT['fruit_cut']: return round(float(length), 2), layout, worst
     raise SystemExit(f'no stem fits {count} fruit')
 
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--check', action='store_true'); args = ap.parse_args()
     recipe = json.loads(RECIPE.read_text(encoding='utf-8')); stem_json = json.loads(STEM.read_text(encoding='utf-8'))
-    size = next(s['max_scale'] for s in json.loads(GROWTH.read_text(encoding='utf-8'))['stages'] if s['id'] == 'baby')
-    stem = Stem(recipe, stem_json); fruits = fruit_boxes(recipe, size)
+    stem = Stem(recipe, stem_json)
     lengths, layouts = [], {}
     for count in range(1, 6):
-        length, layout, worst = solve(stem, fruits, count, MOTHERS, SPACING)
+        length, layout, worst = solve(stem, fruit_boxes(recipe, largest(count)), count, MOTHERS, SPACING, lengths[-1] if lengths else FIT['min_length'])
         lengths.append(length); layouts[str(count)] = [[round(float(v), 4) for v in zy] for zy in layout]
         print(count, 'length', length, 'sockets', layouts[str(count)], {k: round(v, 2) for k, v in worst.items()})
     new_recipe = dict(recipe, count_length_scale=lengths)

@@ -46,7 +46,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE))
-from fit_stem import Stem  # noqa: E402
+from fit_stem import Stem, largest  # noqa: E402
 
 sys.path.insert(0, str(ROOT/'standards/yukkuri-library/motions/variants/lore'))
 import preview as P  # noqa: E402
@@ -431,10 +431,10 @@ def main():
     progress = [float(p) for p in np.round(np.arange(args.step, 1+1e-9, args.step), 4)]
     worst, failures, soft = {}, {}, {}
     # The ripe stalk may cross a hat brim near its root (Marisa); growth may cross it no deeper than the deepest ripe one.
-    brim = {m: max(C.check(G.living(c, 1, m, [k]*c, [b]*c, v), m)['body'] for c, v, b, k in product(range(1, 6), (0.93, 1.07), (0.10, 0.19), FIRM))
+    brim = {m: max(C.check(G.living(c, 1, m, [k]*c, [b]*c, v), m)['body'] for c, v, k in product(range(1, 6), (0.93, 1.07), FIRM) for b in (0.10, largest(c)))
             for m in MOTHERS}
     for count, mother in product(range(1, 6), MOTHERS):
-        for variance, birth, kind in product((0.93, 1.07), (0.10, 0.19), KINDS):
+        for variance, birth, kind in product((0.93, 1.07), (0.10, largest(count)), KINDS):
             # The ripe living pose is the accepted fit_stem layout; growth and remains may not be worse than it.
             ripe = C.check(G.living(count, 1, mother, [kind]*count, [birth]*count, variance), mother)
             for p in progress:

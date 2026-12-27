@@ -29,9 +29,9 @@ MAIN = ROOT.parent.parent if ROOT.parent.name == '.worktrees' else ROOT
 GREEN = [66, 186, 57]
 # Sample litters: mixed kinds as a pair's litter can be; the crowded end carries the largest births.
 CASES = [
-    ('reimu3', 'reimu', ['reimu', 'marisa', 'reimu'], [0.17, 0.12, 0.15], '灵梦 · 3 果'),
-    ('marisa3', 'marisa', ['marisa', 'reimu', 'marisa'], [0.15, 0.18, 0.11], '魔理沙 · 3 果'),
-    ('reimu5', 'reimu', ['marisa', 'reimu', 'marisa', 'reimu', 'marisa'], [0.19, 0.18, 0.19, 0.17, 0.19], '灵梦 · 5 果拥挤端'),
+    ('reimu3', 'reimu', ['reimu', 'marisa', 'reimu'], [0.165, 0.12, 0.15], '灵梦 · 3 果'),
+    ('marisa3', 'marisa', ['marisa', 'reimu', 'marisa'], [0.15, 0.165, 0.11], '魔理沙 · 3 果'),
+    ('reimu5', 'reimu', ['marisa', 'reimu', 'marisa', 'reimu', 'marisa'], [0.107, 0.106, 0.107, 0.105, 0.107], '灵梦 · 5 果拥挤端'),
 ]
 VIEWS = [('side', 1.3, 0.12), ('three', 0.62, 0.3)]
 
