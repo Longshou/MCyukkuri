@@ -29,10 +29,10 @@ public final class Sweets {
     public static boolean pudding(ItemStack stack) { return stack.is(ModItems.CUSTARD_PUDDING.get()); }
     public static boolean candy(ItemStack stack) { return stack.is(ModItems.SWEET_CANDY.get()); }
 
-    /** Nutrition gained from one sweet (the cookie keeps roughly the generic food formula of 2 x 5). */
-    public static float nutrition(ItemStack stack) { return candy(stack) ? 6 : pudding(stack) ? 15 : 10; }
-    /** Thirst added by one sweet. */
-    public static int dryness(ItemStack stack) { return candy(stack) ? 10 : pudding(stack) ? 0 : 15; }
+    /** Nutrition gained from one sweet (read from the shared food table). */
+    public static float nutrition(ItemStack stack) { return FoodTable.entry(stack).nutrition(); }
+    /** Thirst added by one sweet (read from the shared food table; negative values hydrate). */
+    public static int dryness(ItemStack stack) { return FoodTable.entry(stack).dryness(); }
 
     /** Premium grain is the pet shop's better grade: it never leaves the pet thirsty, calms it a little and restores health. */
     public static boolean premium(ItemStack stack) { return stack.is(ModItems.GRAIN_PREMIUM.get()); }
@@ -55,7 +55,9 @@ public final class Sweets {
         if (Indulgence.sweet(ownerSweet, lessonReward, demanded, greedy, nutritionBefore))
             y.life().personality().indulged(demanded ? "snack_demand" : "surplus_sweet");
         if (!ownerSweet) return null;
-        int stress = pudding(food) ? 12 : candy(food) ? 4 : 6, bored = pudding(food) ? 20 : candy(food) ? 8 : 10;
+        var entry = FoodTable.entry(food);
+        int stress = entry.stressDelta() < 0 ? -entry.stressDelta() : pudding(food) ? 12 : candy(food) ? 4 : 6;
+        int bored = entry.boredomDelta() > 0 ? entry.boredomDelta() : pudding(food) ? 20 : candy(food) ? 8 : 10;
         pet.addStress(-stress);
         y.dailyLife().entertained(bored);
         care.snackEaten();

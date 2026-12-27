@@ -185,11 +185,20 @@ final class YukkuriGoals {
         executor(presentationGoals.bind(PresentationGoals.HOME_CLAIM, homeClaim));
         // The owner's voice command (come, follow, stay, nest) competes through Drive.
         executor(new PetCommandGoal(owner));
-        tempt = new TemptGoal(owner, 1.15, Ingredient.of(YukkuriEntity.FOOD), false) {
+        tempt = new TemptGoal(owner, 1.15, stack -> io.github.longshou.mcyukkuri.life.FoodTable.feedableTo(stack, owner), false) {
             private Player teaseOwner;
             private PetSweetTease.Mode teaseMode;
             private int teaseTicks;
+            private Player watchedFood;
+            private int watchedFoodTicks;
             private final GoTo.Travel teaseTravel = new GoTo.Travel();
+
+            private io.github.longshou.mcyukkuri.life.FeedingResponse.Approach approachFor(Player p) {
+                var contact = io.github.longshou.mcyukkuri.social.SocialDisposition.contact(owner, p);
+                return io.github.longshou.mcyukkuri.life.FeedingResponse.approach(
+                        owner.pet().owned(p), owner.life().nutrition() < io.github.longshou.mcyukkuri.life.HungerDrive.STARVING,
+                        contact.closeness(), contact.wariness(), owner.life().personality().temperament());
+            }
 
             @Override public boolean canUse() {
                 // A free stray has its own wider, line-of-sight scan (FoodNoticeGoal); this one keeps pets, house bodies and the wild.
@@ -200,6 +209,7 @@ final class YukkuriGoals {
                 if (!owner.life().seeksOfferedFood(player)) return false;
                 if (!(LearnedFear.hungerOverrides(owner) || !LearnedFear.waryOf(owner, player)))
                     return false;
+                if (approachFor(player) == io.github.longshou.mcyukkuri.life.FeedingResponse.Approach.SHY_BACK) return false;
                 if (sweetHold && owner.pet().isPet() && owner.pet().owned(player)) return true;
                 return !owner.social().takeFoodApproach(player);
             }
@@ -213,6 +223,8 @@ final class YukkuriGoals {
                 teaseOwner = null;
                 teaseMode = null;
                 teaseTicks = 0;
+                watchedFood = player;
+                watchedFoodTicks = 0;
             }
             @Override public void tick() {
                 if (player != null && owner.pet().isPet() && owner.pet().owned(player) && owner.life().holdsSweet(player)) {
@@ -257,6 +269,18 @@ final class YukkuriGoals {
                     return;
                 }
                 teaseTravel.stop();
+                if (player != null) {
+                    watchedFood = player;
+                    if (owner.distanceToSqr(player) <= 16.0) watchedFoodTicks++;
+                    if (approachFor(player) == io.github.longshou.mcyukkuri.life.FeedingResponse.Approach.CAUTIOUS
+                            && owner.distanceToSqr(player) <= 2.4 * 2.4) {
+                        owner.getNavigation().stop();
+                        owner.getLookControl().setLookAt(player, 25, 25);
+                        if (watchedFoodTicks == 1 || watchedFoodTicks % 40 == 0)
+                            owner.showAmbient("confused_small", "", 36);
+                        return;
+                    }
+                }
                 super.tick();
             }
             @Override public void stop() {
@@ -264,9 +288,13 @@ final class YukkuriGoals {
                 Player watched = teaseOwner;
                 PetSweetTease.Mode mode = teaseMode;
                 int held = teaseTicks;
+                Player pulled = watchedFood;
+                int pulledTicks = watchedFoodTicks;
                 teaseOwner = null;
                 teaseMode = null;
                 teaseTicks = 0;
+                watchedFood = null;
+                watchedFoodTicks = 0;
                 super.stop();
                 if (watched != null && mode == PetSweetTease.Mode.LUNGE && held >= PetSweetTease.TEASE_TICKS
                         && watched.isAlive() && !owner.life().holdsSweet(watched)
@@ -276,6 +304,15 @@ final class YukkuriGoals {
                     if (owner.mind().feeling().petAftermath(PetAftermath.Kind.TEASE_MISS, owner.blockPosition())) {
                         GameplayLog.event(owner, "tease", "miss course=GRIEF owner={} ticks={}", watched.getUUID(), held);
                     }
+                } else if (pulled != null && mode == null && pulledTicks >= 20
+                        && pulled.isAlive() && !owner.life().holdsFoodFor(pulled)
+                        && !owner.life().hasMouthFood() && owner.life().mealTicks() == 0
+                        && owner.isAlive() && !owner.life().isSleeping() && !owner.isPanicking()
+                        && Senses.sees(owner, pulled)) {
+                    var t = owner.life().personality().temperament();
+                    String face = t.selfish() >= 0.55 ? "hmph" : t.timid() >= 0.55 ? "teary" : "confused_small";
+                    owner.showAmbient(face, "", 40);
+                    GameplayLog.event(owner, "tease", "food_withdrawn player={} ticks={} face={}", pulled.getUUID(), pulledTicks, face);
                 }
             }
         };
@@ -382,7 +419,7 @@ final class YukkuriGoals {
                 if (!p.isAlive() || p.isSpectator()) continue;
                 double d = owner.distanceToSqr(p);
                 if (d > bestDist) continue;
-                if (!p.getMainHandItem().is(YukkuriEntity.FOOD) && !p.getOffhandItem().is(YukkuriEntity.FOOD)) continue;
+                if (!owner.life().holdsFoodFor(p)) continue;
                 boolean sweetHold = owner.life().holdsSweet(p);
                 if (!owner.life().canEat() && !sweetHold) continue;
                 if (!owner.life().seeksOfferedFood(p)) continue;

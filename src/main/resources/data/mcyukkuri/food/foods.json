@@ -1,0 +1,765 @@
+{
+  "like_bonus": 12,
+  "fallback": {
+    "nutrition": 12,
+    "taste": 30,
+    "filling": 0.7,
+    "dryness": 0,
+    "diet": "plant",
+    "category": "other",
+    "effects": [],
+    "stress": 0,
+    "boredom": 0
+  },
+  "tags": {
+    "minecraft:leaves": {
+      "nutrition": 8,
+      "taste": 12,
+      "filling": 0.8,
+      "dryness": 4,
+      "diet": "plant",
+      "category": "leaves",
+      "effects": []
+    },
+    "minecraft:small_flowers": {
+      "nutrition": 6,
+      "taste": 32,
+      "filling": 0.4,
+      "dryness": 0,
+      "diet": "plant",
+      "category": "flower",
+      "effects": []
+    },
+    "minecraft:tall_flowers": {
+      "nutrition": 8,
+      "taste": 30,
+      "filling": 0.5,
+      "dryness": 0,
+      "diet": "plant",
+      "category": "flower",
+      "effects": []
+    },
+    "minecraft:flowers": {
+      "nutrition": 6,
+      "taste": 32,
+      "filling": 0.4,
+      "dryness": 0,
+      "diet": "plant",
+      "category": "flower",
+      "effects": []
+    },
+    "mcyukkuri:water_food": {
+      "nutrition": 14,
+      "taste": 20,
+      "filling": 0.9,
+      "dryness": -6,
+      "diet": "water",
+      "category": "water_plant",
+      "effects": ["juicy"]
+    },
+    "c:seeds": {
+      "nutrition": 6,
+      "taste": 24,
+      "filling": 0.4,
+      "dryness": 6,
+      "diet": "plant",
+      "category": "seed",
+      "effects": []
+    },
+    "minecraft:meat": {
+      "nutrition": 20,
+      "taste": 58,
+      "filling": 1.2,
+      "dryness": 0,
+      "diet": "meat",
+      "category": "raw_meat",
+      "effects": ["raw_meat"]
+    },
+    "minecraft:fishes": {
+      "nutrition": 16,
+      "taste": 54,
+      "filling": 1.0,
+      "dryness": -2,
+      "diet": "meat",
+      "category": "raw_meat",
+      "effects": ["raw_meat"]
+    }
+  },
+  "items": {
+    "minecraft:short_grass": {
+      "nutrition": 14,
+      "taste": 18,
+      "filling": 1.1,
+      "dryness": 5,
+      "diet": "plant",
+      "category": "grass",
+      "effects": []
+    },
+    "minecraft:tall_grass": {
+      "nutrition": 18,
+      "taste": 20,
+      "filling": 1.3,
+      "dryness": 5,
+      "diet": "plant",
+      "category": "grass",
+      "effects": []
+    },
+    "minecraft:fern": {
+      "nutrition": 12,
+      "taste": 16,
+      "filling": 1.0,
+      "dryness": 5,
+      "diet": "plant",
+      "category": "fern",
+      "effects": []
+    },
+    "minecraft:large_fern": {
+      "nutrition": 16,
+      "taste": 18,
+      "filling": 1.2,
+      "dryness": 5,
+      "diet": "plant",
+      "category": "fern",
+      "effects": []
+    },
+    "minecraft:dead_bush": {
+      "nutrition": 4,
+      "taste": 6,
+      "filling": 0.6,
+      "dryness": 12,
+      "diet": "plant",
+      "category": "grass",
+      "effects": ["bitter"]
+    },
+    "minecraft:wheat_seeds": {
+      "nutrition": 6,
+      "taste": 24,
+      "filling": 0.4,
+      "dryness": 6,
+      "diet": "plant",
+      "category": "seed",
+      "effects": []
+    },
+    "minecraft:pumpkin_seeds": {
+      "nutrition": 7,
+      "taste": 28,
+      "filling": 0.45,
+      "dryness": 6,
+      "diet": "plant",
+      "category": "seed",
+      "effects": []
+    },
+    "minecraft:melon_seeds": {
+      "nutrition": 6,
+      "taste": 26,
+      "filling": 0.4,
+      "dryness": 5,
+      "diet": "plant",
+      "category": "seed",
+      "effects": []
+    },
+    "minecraft:beetroot_seeds": {
+      "nutrition": 5,
+      "taste": 20,
+      "filling": 0.35,
+      "dryness": 6,
+      "diet": "plant",
+      "category": "seed",
+      "effects": []
+    },
+    "minecraft:torchflower_seeds": {
+      "nutrition": 6,
+      "taste": 26,
+      "filling": 0.4,
+      "dryness": 5,
+      "diet": "plant",
+      "category": "seed",
+      "effects": []
+    },
+    "minecraft:pitcher_pod": {
+      "nutrition": 6,
+      "taste": 24,
+      "filling": 0.4,
+      "dryness": 4,
+      "diet": "plant",
+      "category": "seed",
+      "effects": []
+    },
+    "minecraft:sweet_berries": {
+      "nutrition": 12,
+      "taste": 66,
+      "filling": 0.5,
+      "dryness": -6,
+      "diet": "plant",
+      "category": "berry",
+      "effects": ["juicy", "soft"]
+    },
+    "minecraft:glow_berries": {
+      "nutrition": 14,
+      "taste": 70,
+      "filling": 0.55,
+      "dryness": -8,
+      "diet": "plant",
+      "category": "berry",
+      "effects": ["juicy", "soft"]
+    },
+    "minecraft:melon_slice": {
+      "nutrition": 10,
+      "taste": 64,
+      "filling": 0.5,
+      "dryness": -15,
+      "diet": "plant",
+      "category": "berry",
+      "effects": ["juicy", "soft"]
+    },
+    "minecraft:apple": {
+      "nutrition": 20,
+      "taste": 68,
+      "filling": 0.9,
+      "dryness": -5,
+      "diet": "plant",
+      "category": "fruit",
+      "effects": ["juicy"]
+    },
+    "minecraft:glistering_melon_slice": {
+      "nutrition": 14,
+      "taste": 74,
+      "filling": 0.6,
+      "dryness": -10,
+      "diet": "plant",
+      "category": "fruit",
+      "effects": ["juicy"]
+    },
+    "minecraft:golden_apple": {
+      "nutrition": 28,
+      "taste": 92,
+      "filling": 1.0,
+      "dryness": -4,
+      "diet": "plant",
+      "category": "fruit",
+      "effects": ["calm", "heal", "juicy"],
+      "stress": -6,
+      "boredom": 8
+    },
+    "minecraft:enchanted_golden_apple": {
+      "nutrition": 35,
+      "taste": 96,
+      "filling": 1.2,
+      "dryness": -5,
+      "diet": "plant",
+      "category": "fruit",
+      "effects": ["calm", "heal", "juicy"],
+      "stress": -10,
+      "boredom": 12
+    },
+    "minecraft:brown_mushroom": {
+      "nutrition": 14,
+      "taste": 42,
+      "filling": 0.8,
+      "dryness": 2,
+      "diet": "plant",
+      "category": "mushroom",
+      "effects": []
+    },
+    "minecraft:red_mushroom": {
+      "nutrition": 8,
+      "taste": 14,
+      "filling": 0.6,
+      "dryness": 0,
+      "diet": "plant",
+      "category": "toxic",
+      "effects": ["toxic"]
+    },
+    "minecraft:mushroom_stew": {
+      "nutrition": 28,
+      "taste": 66,
+      "filling": 1.4,
+      "dryness": -15,
+      "diet": "plant",
+      "category": "mushroom",
+      "effects": ["warm", "juicy", "soft"]
+    },
+    "minecraft:rabbit_stew": {
+      "nutrition": 34,
+      "taste": 74,
+      "filling": 1.6,
+      "dryness": -12,
+      "diet": "meat",
+      "category": "cooked_meat",
+      "effects": ["warm", "soft"]
+    },
+    "minecraft:wheat": {
+      "nutrition": 16,
+      "taste": 34,
+      "filling": 1.0,
+      "dryness": 8,
+      "diet": "plant",
+      "category": "crop",
+      "effects": []
+    },
+    "minecraft:carrot": {
+      "nutrition": 16,
+      "taste": 50,
+      "filling": 0.9,
+      "dryness": -2,
+      "diet": "plant",
+      "category": "crop",
+      "effects": []
+    },
+    "minecraft:golden_carrot": {
+      "nutrition": 24,
+      "taste": 76,
+      "filling": 1.0,
+      "dryness": 0,
+      "diet": "plant",
+      "category": "crop",
+      "effects": ["calm"],
+      "stress": -2
+    },
+    "minecraft:potato": {
+      "nutrition": 12,
+      "taste": 30,
+      "filling": 1.0,
+      "dryness": 4,
+      "diet": "plant",
+      "category": "crop",
+      "effects": []
+    },
+    "minecraft:baked_potato": {
+      "nutrition": 24,
+      "taste": 62,
+      "filling": 1.3,
+      "dryness": 6,
+      "diet": "plant",
+      "category": "crop",
+      "effects": ["warm", "soft"]
+    },
+    "minecraft:beetroot": {
+      "nutrition": 10,
+      "taste": 22,
+      "filling": 0.7,
+      "dryness": 0,
+      "diet": "plant",
+      "category": "bitter",
+      "effects": ["bitter"]
+    },
+    "minecraft:beetroot_soup": {
+      "nutrition": 24,
+      "taste": 54,
+      "filling": 1.2,
+      "dryness": -12,
+      "diet": "plant",
+      "category": "crop",
+      "effects": ["warm", "juicy", "soft"]
+    },
+    "minecraft:seagrass": {
+      "nutrition": 15,
+      "taste": 22,
+      "filling": 1.0,
+      "dryness": -8,
+      "diet": "water",
+      "category": "water_plant",
+      "effects": ["juicy"]
+    },
+    "minecraft:kelp": {
+      "nutrition": 14,
+      "taste": 20,
+      "filling": 0.9,
+      "dryness": -6,
+      "diet": "water",
+      "category": "water_plant",
+      "effects": ["juicy"]
+    },
+    "minecraft:dried_kelp": {
+      "nutrition": 10,
+      "taste": 18,
+      "filling": 0.6,
+      "dryness": 8,
+      "diet": "water",
+      "category": "bitter",
+      "effects": ["bitter"]
+    },
+    "mcyukkuri:oil_grain_budget": {
+      "nutrition": 12,
+      "taste": 35,
+      "filling": 0.8,
+      "dryness": 15,
+      "diet": "plant",
+      "category": "grain",
+      "effects": []
+    },
+    "mcyukkuri:oil_grain_regular": {
+      "nutrition": 22,
+      "taste": 60,
+      "filling": 1.0,
+      "dryness": 15,
+      "diet": "plant",
+      "category": "grain",
+      "effects": []
+    },
+    "mcyukkuri:oil_grain_premium": {
+      "nutrition": 32,
+      "taste": 88,
+      "filling": 1.2,
+      "dryness": 0,
+      "diet": "plant",
+      "category": "grain",
+      "effects": ["calm", "heal"],
+      "stress": -2
+    },
+    "mcyukkuri:spicy_grain": {
+      "nutrition": 12,
+      "taste": 12,
+      "filling": 0.7,
+      "dryness": 45,
+      "diet": "plant",
+      "category": "spicy",
+      "effects": ["spicy"]
+    },
+    "minecraft:bread": {
+      "nutrition": 26,
+      "taste": 62,
+      "filling": 1.3,
+      "dryness": 8,
+      "diet": "plant",
+      "category": "bread",
+      "effects": ["warm"]
+    },
+    "mcyukkuri:sweet_candy": {
+      "nutrition": 6,
+      "taste": 92,
+      "filling": 0.2,
+      "dryness": 10,
+      "diet": "plant",
+      "category": "sweet",
+      "effects": ["sweet"],
+      "stress": -4,
+      "boredom": 8
+    },
+    "minecraft:cookie": {
+      "nutrition": 10,
+      "taste": 86,
+      "filling": 0.4,
+      "dryness": 15,
+      "diet": "plant",
+      "category": "sweet",
+      "effects": ["sweet"],
+      "stress": -6,
+      "boredom": 10
+    },
+    "mcyukkuri:custard_pudding": {
+      "nutrition": 15,
+      "taste": 95,
+      "filling": 0.7,
+      "dryness": 0,
+      "diet": "plant",
+      "category": "sweet",
+      "effects": ["sweet", "soft", "calm"],
+      "stress": -12,
+      "boredom": 20
+    },
+    "minecraft:pumpkin_pie": {
+      "nutrition": 22,
+      "taste": 88,
+      "filling": 1.0,
+      "dryness": 6,
+      "diet": "plant",
+      "category": "sweet",
+      "effects": ["sweet", "soft"],
+      "stress": -8,
+      "boredom": 14
+    },
+    "minecraft:cake": {
+      "nutrition": 20,
+      "taste": 96,
+      "filling": 0.8,
+      "dryness": 8,
+      "diet": "plant",
+      "category": "sweet",
+      "effects": ["sweet", "soft", "calm"],
+      "stress": -10,
+      "boredom": 16
+    },
+    "minecraft:sugar": {
+      "nutrition": 4,
+      "taste": 82,
+      "filling": 0.1,
+      "dryness": 12,
+      "diet": "plant",
+      "category": "sweet",
+      "effects": ["sweet"],
+      "stress": -3,
+      "boredom": 5
+    },
+    "minecraft:honey_bottle": {
+      "nutrition": 16,
+      "taste": 94,
+      "filling": 0.5,
+      "dryness": -4,
+      "diet": "plant",
+      "category": "honey",
+      "effects": ["sweet", "soft", "calm"],
+      "stress": -8,
+      "boredom": 14
+    },
+    "minecraft:egg": {
+      "nutrition": 14,
+      "taste": 44,
+      "filling": 0.7,
+      "dryness": -2,
+      "diet": "any",
+      "category": "egg",
+      "effects": ["soft"]
+    },
+    "mcyukkuri:yukkuri_stem": {
+      "nutrition": 22,
+      "taste": 76,
+      "filling": 1.0,
+      "dryness": -4,
+      "diet": "plant",
+      "category": "stem",
+      "effects": ["stem", "juicy"]
+    },
+    "mcyukkuri:food_scrap": {
+      "nutrition": 10,
+      "taste": 20,
+      "filling": 0.6,
+      "dryness": 5,
+      "diet": "scrap",
+      "category": "leftover",
+      "effects": []
+    },
+    "mcyukkuri:yukkuri_waste": {
+      "nutrition": 40,
+      "taste": 5,
+      "filling": 1.0,
+      "dryness": 10,
+      "diet": "waste",
+      "category": "waste",
+      "effects": ["waste"]
+    },
+    "minecraft:chorus_fruit": {
+      "nutrition": 16,
+      "taste": 16,
+      "filling": 0.8,
+      "dryness": 0,
+      "diet": "plant",
+      "category": "bitter",
+      "effects": ["bitter"]
+    },
+    "minecraft:cocoa_beans": {
+      "nutrition": 6,
+      "taste": 14,
+      "filling": 0.3,
+      "dryness": 6,
+      "diet": "plant",
+      "category": "bitter",
+      "effects": ["bitter"]
+    },
+    "minecraft:rotten_flesh": {
+      "nutrition": 12,
+      "taste": 4,
+      "filling": 0.8,
+      "dryness": 10,
+      "diet": "any",
+      "category": "spoilt",
+      "effects": ["spoilt"]
+    },
+    "minecraft:poisonous_potato": {
+      "nutrition": 8,
+      "taste": 6,
+      "filling": 0.6,
+      "dryness": 5,
+      "diet": "plant",
+      "category": "spoilt",
+      "effects": ["spoilt"]
+    },
+    "minecraft:spider_eye": {
+      "nutrition": 6,
+      "taste": 6,
+      "filling": 0.4,
+      "dryness": 5,
+      "diet": "any",
+      "category": "toxic",
+      "effects": ["toxic"]
+    },
+    "minecraft:pufferfish": {
+      "nutrition": 10,
+      "taste": 8,
+      "filling": 0.5,
+      "dryness": 5,
+      "diet": "meat",
+      "category": "toxic",
+      "effects": ["toxic"]
+    },
+    "minecraft:beef": {
+      "nutrition": 22,
+      "taste": 62,
+      "filling": 1.3,
+      "dryness": 0,
+      "diet": "meat",
+      "category": "raw_meat",
+      "effects": ["raw_meat"]
+    },
+    "minecraft:porkchop": {
+      "nutrition": 22,
+      "taste": 60,
+      "filling": 1.3,
+      "dryness": 0,
+      "diet": "meat",
+      "category": "raw_meat",
+      "effects": ["raw_meat"]
+    },
+    "minecraft:mutton": {
+      "nutrition": 18,
+      "taste": 56,
+      "filling": 1.1,
+      "dryness": 0,
+      "diet": "meat",
+      "category": "raw_meat",
+      "effects": ["raw_meat"]
+    },
+    "minecraft:chicken": {
+      "nutrition": 18,
+      "taste": 58,
+      "filling": 1.1,
+      "dryness": 0,
+      "diet": "meat",
+      "category": "raw_meat",
+      "effects": ["raw_meat"]
+    },
+    "minecraft:rabbit": {
+      "nutrition": 18,
+      "taste": 62,
+      "filling": 1.0,
+      "dryness": 0,
+      "diet": "meat",
+      "category": "raw_meat",
+      "effects": ["raw_meat"]
+    },
+    "minecraft:cooked_beef": {
+      "nutrition": 36,
+      "taste": 82,
+      "filling": 1.6,
+      "dryness": 4,
+      "diet": "meat",
+      "category": "cooked_meat",
+      "effects": ["warm"]
+    },
+    "minecraft:cooked_porkchop": {
+      "nutrition": 36,
+      "taste": 80,
+      "filling": 1.6,
+      "dryness": 4,
+      "diet": "meat",
+      "category": "cooked_meat",
+      "effects": ["warm"]
+    },
+    "minecraft:cooked_mutton": {
+      "nutrition": 28,
+      "taste": 74,
+      "filling": 1.4,
+      "dryness": 4,
+      "diet": "meat",
+      "category": "cooked_meat",
+      "effects": ["warm"]
+    },
+    "minecraft:cooked_chicken": {
+      "nutrition": 28,
+      "taste": 76,
+      "filling": 1.3,
+      "dryness": 4,
+      "diet": "meat",
+      "category": "cooked_meat",
+      "effects": ["warm"]
+    },
+    "minecraft:cooked_rabbit": {
+      "nutrition": 28,
+      "taste": 78,
+      "filling": 1.3,
+      "dryness": 3,
+      "diet": "meat",
+      "category": "cooked_meat",
+      "effects": ["warm"]
+    },
+    "minecraft:cod": {
+      "nutrition": 16,
+      "taste": 56,
+      "filling": 0.9,
+      "dryness": -4,
+      "diet": "meat",
+      "category": "raw_meat",
+      "effects": ["raw_meat"]
+    },
+    "minecraft:salmon": {
+      "nutrition": 18,
+      "taste": 58,
+      "filling": 1.0,
+      "dryness": -4,
+      "diet": "meat",
+      "category": "raw_meat",
+      "effects": ["raw_meat"]
+    },
+    "minecraft:tropical_fish": {
+      "nutrition": 12,
+      "taste": 50,
+      "filling": 0.7,
+      "dryness": -3,
+      "diet": "meat",
+      "category": "raw_meat",
+      "effects": ["raw_meat"]
+    },
+    "minecraft:cooked_cod": {
+      "nutrition": 24,
+      "taste": 70,
+      "filling": 1.2,
+      "dryness": 0,
+      "diet": "meat",
+      "category": "cooked_meat",
+      "effects": ["warm"]
+    },
+    "minecraft:cooked_salmon": {
+      "nutrition": 28,
+      "taste": 74,
+      "filling": 1.3,
+      "dryness": 0,
+      "diet": "meat",
+      "category": "cooked_meat",
+      "effects": ["warm"]
+    }
+  },
+  "species_likes": {
+    "reimu": {
+      "taste_bonus": 12,
+      "items": ["minecraft:apple", "minecraft:sweet_berries", "minecraft:bread", "mcyukkuri:sweet_candy", "mcyukkuri:oil_grain_regular", "minecraft:cookie"]
+    },
+    "marisa": {
+      "taste_bonus": 12,
+      "items": ["minecraft:brown_mushroom", "minecraft:mushroom_stew", "minecraft:cookie", "minecraft:honey_bottle", "minecraft:sweet_berries", "mcyukkuri:custard_pudding"]
+    },
+    "alice": {
+      "taste_bonus": 12,
+      "items": ["mcyukkuri:custard_pudding", "minecraft:cake", "minecraft:cookie", "minecraft:egg", "minecraft:honey_bottle", "minecraft:golden_apple"]
+    },
+    "chen": {
+      "taste_bonus": 12,
+      "items": ["minecraft:cookie", "mcyukkuri:sweet_candy", "minecraft:sweet_berries", "minecraft:glow_berries", "minecraft:pumpkin_pie", "mcyukkuri:custard_pudding"]
+    },
+    "patchouli": {
+      "taste_bonus": 12,
+      "items": ["mcyukkuri:custard_pudding", "minecraft:cake", "minecraft:sugar", "minecraft:honey_bottle", "minecraft:apple", "mcyukkuri:oil_grain_premium"]
+    },
+    "myon": {
+      "taste_bonus": 12,
+      "items": ["minecraft:bread", "minecraft:baked_potato", "minecraft:apple", "minecraft:sweet_berries", "minecraft:brown_mushroom", "mcyukkuri:oil_grain_regular"]
+    },
+    "remilia": {
+      "taste_bonus": 12,
+      "items": ["minecraft:cooked_beef", "minecraft:beef", "minecraft:cooked_rabbit", "minecraft:rabbit", "minecraft:rabbit_stew", "minecraft:cooked_chicken"]
+    },
+    "flandre": {
+      "taste_bonus": 12,
+      "items": ["minecraft:cooked_porkchop", "minecraft:porkchop", "minecraft:cooked_beef", "minecraft:beef", "minecraft:cooked_mutton", "minecraft:cooked_salmon"]
+    }
+  }
+}

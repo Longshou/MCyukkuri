@@ -21,7 +21,6 @@ import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.interaction.OperationLife;
 import io.github.longshou.mcyukkuri.life.Consumables;
-import io.github.longshou.mcyukkuri.life.FoodTaste;
 import io.github.longshou.mcyukkuri.life.Poops;
 import io.github.longshou.mcyukkuri.life.Sweets;
 import io.github.longshou.mcyukkuri.life.Taste;
@@ -33,6 +32,7 @@ import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Identity;
 import io.github.longshou.mcyukkuri.status.PunishmentReaction;
+import io.github.longshou.mcyukkuri.status.Sky;
 import io.github.longshou.mcyukkuri.status.ThreatReaction;
 import io.github.longshou.mcyukkuri.status.StatusEvents;
 import io.github.longshou.mcyukkuri.status.YukkuriStatus;
@@ -496,16 +496,21 @@ public final class MindLife {
      */
     public void ate(ItemStack swallowed, boolean petSweet, int taste, boolean glad) {
         if (entity.level().isClientSide) return;
-        if (Consumables.kind(swallowed) == Consumables.Kind.SPICY) { add(6, "spicy"); return; }
-        if (Sweets.is(swallowed)) { if (!petSweet && glad) add(-8, "sweets"); return; }
-        if (FoodTaste.grass(swallowed)) {
+        var entry = io.github.longshou.mcyukkuri.life.FoodTable.entry(swallowed, entity);
+        if (entry.spicy() || Consumables.kind(swallowed) == Consumables.Kind.SPICY) { add(6, "spicy"); return; }
+        if (entry.sweet() || Sweets.is(swallowed)) { if (!petSweet && glad) add(-8, "sweets"); return; }
+        if (entry.spoilt() || entry.toxic()) {
+            impulse(Sweetness.Channel.PAIN, EmotionEvent.BITTER_TASTE.delta(), null, "bitter", null, EmotionEvent.BITTER_TASTE.tau(), 100);
+            return;
+        }
+        if (entry.grassLike()) {
             float delta = Taste.grassUnease(taste, -3f, EmotionEvent.BITTER_TASTE.delta());
             if (delta > 0) impulse(Sweetness.Channel.PAIN, delta, null, "bitter", null, EmotionEvent.BITTER_TASTE.tau(), 100);
             else if (delta < 0 && glad) add(delta, "meal");
             return;
         }
-        if (swallowed.is(ModItems.WASTE.get())) { addSlavePressure(10, "waste_meal"); return; }
-        if (glad) add(-3, "meal");
+        if (entry.waste() || swallowed.is(ModItems.WASTE.get())) { addSlavePressure(10, "waste_meal"); return; }
+        if (glad) add(entry.warm() ? -5 : -3, "meal");
     }
 
     /**
@@ -651,10 +656,12 @@ public final class MindLife {
         if (threat != ThreatReaction.Stage.NONE) put("threat", 1.5f);
         if (life.temperature().cold()) put("cold", 1);
         if (life.wetness() >= 60) put("soaked", 1);
-        // The nearby weather is perceptible under a roof too; shelter and home still provide their ordinary relief.
-        if (entity.level().isRaining() && entity.level().getBiome(entity.blockPosition()).value()
-                .getPrecipitationAt(entity.blockPosition()) == Biome.Precipitation.RAIN)
-            put(entity.level().isThundering() ? "thunder" : "rain", entity.level().isThundering() ? 5 : 2.5f);
+        // Weather presses only on a body exposed to it (outdoors, partial floor, leaf gap, or leaking home).
+        if (life.rainOnBody()) {
+            var sky = Sky.open(entity.level(), entity.blockPosition());
+            if (sky.wet()) put(sky == Sky.STORM ? "thunder" : "rain", sky == Sky.STORM ? 5 : 2.5f);
+            else if (entity.habitat().leaking()) put("rain", 2.5f);
+        }
         if (entity.habitat().vagrant()) put("homeless", .3f);
         // Operation tools (OperationLife): a binding it cannot leave presses on it for the whole hold; the sling soothes a fed
         // one and troubles a hungry one; a calm one dozes in the box. Hair cut off by shears stays missing.
@@ -681,6 +688,8 @@ public final class MindLife {
         // Its graded bed (life/NestComfort): softness and relief against hurt pride or feeling unworthy of it.
         if (life.isSleeping() && life.bedRead() != null) put("bed", life.bedRead().unease());
         if (atHome(identity)) put("home", -1);
+        if (!life.rainOnBody() && Sky.open(entity.level(), entity.blockPosition()).wet() && hasKinNearby(6))
+            put("family_shelter", -1.5f);
         if (comforted()) put("comfort", -6);
         float rate = 0, comfort = soothed;
         for (var e : causes.entrySet()) {
@@ -791,9 +800,19 @@ public final class MindLife {
                         && entity.hasLineOfSight(other)).isEmpty();
     }
 
+    private boolean hasKinNearby(double range) {
+        if (!(entity.level() instanceof ServerLevel level)) return false;
+        var group = entity.settlement().groupId();
+        return !level.getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(range),
+                other -> other != entity && other.isAlive() && entity.hasLineOfSight(other)
+                        && (Bonds.biological(entity, other) || Bonds.recordedMate(entity, other)
+                                || Bonds.currentCarePair(entity, other)
+                                || group != null && group.equals(other.settlement().groupId()))).isEmpty();
+    }
+
     private boolean atHome(Identity identity) {
         var shelter = entity.habitat().shelter();
-        if (shelter != null && shelter.holds(entity)) return true;
+        if (shelter != null && shelter.holds(entity)) return !shelter.leaking();
         var stand = entity.life().homeStand();
         if (stand != null && entity.blockPosition().distSqr(stand) <= 9) return true;
         if (identity == Identity.HOUSE && entity.house().homeStand() != null && entity.blockPosition().distSqr(entity.house().homeStand()) <= 16) return true;
@@ -827,7 +846,8 @@ public final class MindLife {
     private void begin() {
         course = Course.FRENZY; courseTicks = 0; breakingTicks = 0; shoutClock = 0; witherClock = 0; rigid = false;
         poseTicks = boutTicks(false);
-        GameplayLog.event(entity, "mind", "non-yukkuri onset unease={} B={} sweetness={}", round(unease), round(breakpoint()), round(sweetness));
+        GameplayLog.event(entity, "mind", "non-yukkuri onset unease={} B={} sweetness={} causes={}",
+                round(unease), round(breakpoint()), round(sweetness), causesText());
         entity.interrupt(Interrupt.FRIGHT);
         heldTicks = 1; // a mood or idle action still held (a weak body's slump) ends now, so the first bout is the seizure
         releaseAction();

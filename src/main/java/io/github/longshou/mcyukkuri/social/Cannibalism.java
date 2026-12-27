@@ -193,6 +193,7 @@ public final class Cannibalism extends DriveGoal {
     private int puffs, strikes, puffClock, awayTicks, witnessTicks;
     /** The smell it is walking out of (null for a leaf swaddle) and how badly it wants out: set at AVOID's start, they set its pace, face and next wait. */
     private RemainsRot.Source avoiding;
+    private boolean planningAvoid;
     private double avoidDesire, avoidSpeed;
 
     /** Maximum distance (squared) from the remains at which a kin starts or continues a guard watch (12 blocks). */
@@ -887,12 +888,19 @@ public final class Cannibalism extends DriveGoal {
         enter(Mode.HUNT, "hunt");
         return true;
     }
+    /** True while planning or walking out of a reeking corpse smell so rain keepDry never traps the body in rot. */
+    public boolean avoidingSmell() { return mode == Mode.AVOID || planningAvoid; }
     /** Finds the way out of the smell, or as far off as it can get. */
     private boolean beginAvoid(AvoidKey key) {
         var smell = smelled();
         if (smell == null) return false;
         double clear = smell.worst() == null ? 5 : RemainsRot.leaveDistance(smell.worst().tolerance(), smell.worst().progress(), smell.desire());
-        away = entity.status().reactions().threat().flight().retreatClear(smell.at(), clear, clear + 2);
+        planningAvoid = true;
+        try {
+            away = entity.status().reactions().threat().flight().retreatClear(smell.at(), clear, clear + 2);
+        } finally {
+            planningAvoid = false;
+        }
         var turnedDown = key.turnedDown() != null && level().getEntity(key.turnedDown()) instanceof RemainsEntity r ? r : null;
         if (smell.worst() != null) GameplayLog.limited(entity, "cannibal", "avoid.decide", 100,
                 "stench body={} rot={} distance={} intensity={} tolerance={} excess={} desire={} leaveTo={} route={}", () -> new Object[]{

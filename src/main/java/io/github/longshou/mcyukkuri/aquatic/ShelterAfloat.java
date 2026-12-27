@@ -1,0 +1,69 @@
+package io.github.longshou.mcyukkuri.aquatic;
+
+import io.github.longshou.mcyukkuri.entity.Behaviors;
+import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.intent.Intent;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
+import io.github.longshou.mcyukkuri.intent.Method;
+import io.github.longshou.mcyukkuri.intent.Step;
+import io.github.longshou.mcyukkuri.motor.action.Paddle;
+import io.github.longshou.mcyukkuri.status.GameplayLog;
+import java.util.List;
+import java.util.function.Supplier;
+import net.minecraft.core.BlockPos;
+
+/**
+ * Sheltering from rain without leaving the hat boat: paddle to the nearest calm water cell under overhanging leaves, a bank
+ * overhang or a roof, then drift dry there until the rain clears, thunder frightens her ashore, or the cover stops keeping rain off.
+ */
+final class ShelterAfloat implements Intent {
+    private static final int DEADLINE = 2400;
+    private static final double ARRIVE = .8;
+
+    private final YukkuriEntity body;
+    private final BlockPos berth;
+    private final long started;
+
+    ShelterAfloat(YukkuriEntity body, BlockPos berth) {
+        this.body = body;
+        this.berth = berth;
+        this.started = body.level().getGameTime();
+    }
+
+    BlockPos berth() { return berth; }
+    @Override public String id() { return "shelter_afloat"; }
+    @Override public long deadline() { return started + DEADLINE; }
+    @Override public boolean satisfied() {
+        return !AquaticLife.rain(body) && !body.life().rainOnBody()
+                || body.status().reactions().weather().thunderFrightened(body.level().getGameTime());
+    }
+    @Override public List<Method> methods() { return List.of(Plan.of("paddle_to_cover", this::derive)); }
+
+    private List<Supplier<Step>> derive() {
+        var hat = AquaticLife.hat(body);
+        if (!AquaticLife.aboard(body, hat) || !AquaticLife.afloat(hat) || berth == null) return null;
+        var reseat = Ferry.reseat(body, hat);
+        if (reseat != null) return reseat;
+        var seat = Ferry.seat(body, hat);
+        if (seat != null) return seat;
+        if (!Waters.shelteredWater(hat, body, berth)) return null;
+        if (Waters.surface(body.level(), berth).subtract(hat.position()).horizontalDistance() > ARRIVE) {
+            var route = Waters.route(hat, berth);
+            Waters.log(hat, body, berth, route, "shelter_afloat");
+            if (route.isEmpty()) return null;
+            return List.of(() -> new Step.Do(new Paddle(Waters.leg(route), ARRIVE)));
+        }
+        GameplayLog.limited(body, "aquatic", "shelter_afloat.dry", 600,
+                "sheltered afloat under cover berth={} hat={} wetness={}",
+                berth.toShortString(), hat.getUUID(), Math.round(body.life().wetness()));
+        return List.of(() -> new Step.Wait(
+                () -> satisfied() || body.life().rainOnBody() || !Waters.shelteredWater(hat, body, berth),
+                DEADLINE, Behaviors.BOAT_DRIFT));
+    }
+
+    @Override public void ended(IntentRunner.Result result) {
+        if (result != IntentRunner.Result.DONE) {
+            GameplayLog.event(body, "aquatic", "shelter_afloat end result={} berth={}", result, berth == null ? "none" : berth.toShortString());
+        }
+    }
+}
