@@ -32,8 +32,8 @@ SPECIES = [H + 'lore/species/' + p for p in (
     'flandre/README', 'reimu/wasa-reimu', 'marisa/aquatic-marisa', 'marisa/tsumuri', 'marisa/kotatsu-marisa',
     'marisa/dos-marisa', 'forms')] + ['wiki/reimu-deibu-development']
 PAGES = [
-    ('百科：生活', 'yukkuri take-it-easy young strays clan home-declaration foraging food-and-diet hibernation mister-treasure humans'),
-    ('百科：举动', 'puff-puff rub-rub lick-lick stretch-stretch high-high eat-up locomotion speech vocabulary shithead'),
+    ('百科：生活', 'yukkuri theories take-it-easy young strays clan home-declaration foraging food-and-diet hibernation mister-treasure humans'),
+    ('百科：举动', 'puff-puff rub-rub lick-lick stretch-stretch high-high eat-up locomotion suii u-packs speech vocabulary shithead'),
     ('百科：身体', 'accessory piko-piko injuries paste-core anti-yukkuritis insanity poo-poo pee-pee reproduction stalk water-yukkuri'),
     ('百科：宠物', 'pets badges yukkurarium clothes care-manual pet-shop factory house-yukkuri'),
     ('百科：种族', 'types reimu marisa alice patchouli chen myon remilia flandre'),

@@ -463,7 +463,7 @@ public final class YukkuriSocial implements MotorOwner {
         }
         if (cowers) {
             boolean plead = dread >= OwnerFear.PLEAD_DREAD;
-            Performances.play(entity, "sad.scolded_cower", Facts.of("scolded").band(plead ? "plead" : "tremble"));
+            Performances.play(entity, "sad.scolded_cower", Facts.of("scolded").band(plead ? "plead" : "tremble").to(player));
             GameplayLog.event(entity, "social", "scold cower owner={} dread={} response={}", player.getUUID(), dread, plead ? "plead" : "tremble");
         } else if (gentle && ownerStance == OwnerFear.Stance.BROKEN) {
             entity.showReaction(YukkuriAction.COWER, "teary_frown", "gentle_owner_flinch", 45, FaceRules.Tier.MEDIUM, player);
@@ -474,8 +474,8 @@ public final class YukkuriSocial implements MotorOwner {
             GameplayLog.event(entity, "social", "gentle owner={} dread={} torn={} stance=torn", player.getUUID(),
                     Math.round(ownerDread * 100) / 100.0, Math.round(SocialDisposition.ownerTorn(entity, player.getUUID()) * 100) / 100.0);
         } else if (gentle || !entity.life().justWoken()) {
-            if (gentle) Performances.play(entity, "joy.human_gentle", Facts.of("gentle"));
-            else Performances.play(entity, "fear.scolded_startle", Facts.of("scolded"));
+            if (gentle) Performances.play(entity, "joy.human_gentle", Facts.of("gentle").to(player));
+            else Performances.play(entity, "fear.scolded_startle", Facts.of("scolded").to(player));
         }
         if (applied) ownerVerdict(player, gentle ? "kind_word" : "scold");
         else quarrelPeer = null;
@@ -1259,7 +1259,7 @@ public final class YukkuriSocial implements MotorOwner {
             welcomePhase = ContactPhase.GREETING;
             greetingBody(returnClip);
             Performances.play(entity, "joy.owner_welcome",
-                    Facts.of(returnClip.equals("joy_jump") ? "owner_welcome_leap" : "owner_welcome_calm"));
+                    Facts.of(returnClip.equals("joy_jump") ? "owner_welcome_leap" : "owner_welcome_calm").to(target));
             entity.pet().ownerWelcomed(target.getUUID(), returnClip);
             GameplayLog.event(entity, "pet", "owner return greeted owner={} clip={} distance={}",
                     target.getUUID(), returnClip, entity.distanceTo(target));

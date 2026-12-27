@@ -157,9 +157,9 @@ public final class Naming {
                 };
                 mind.perform(clip, stage == ForcedCall.Stage.BROKEN ? 70 : 60);
                 if (stage == ForcedCall.Stage.PUZZLED && young) {
-                    Performances.play(y, "sad.name_break", Facts.of(line));
+                    Performances.play(y, "sad.name_break", Facts.of(line).to(caller));
                 } else if (stage == ForcedCall.Stage.PUZZLED) {
-                    Performances.play(y, "sad.name_recoil", Facts.of(line).band(count >= 3 ? "broken" : "angry"));
+                    Performances.play(y, "sad.name_recoil", Facts.of(line).band(count >= 3 ? "broken" : "angry").to(caller));
                 } else {
                     y.forceReaction(face, line, io.github.longshou.mcyukkuri.entity.presentation.FaceRules.Tier.MEDIUM, caller);
                 }

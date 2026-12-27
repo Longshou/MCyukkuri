@@ -68,6 +68,10 @@ NON_OWNER_EVENTS = frozenset({
     'person_insolent_leave', 'person_insolent_refuse', 'person_insolent_struck',
     # Insolent forced greeting (GreetingReflex never selects greet_angry for a non-hostile owner)
     'greet_angry',
+    # Non-owner human encounters (PersonAwareness skips ownedBy; YukkuriSocial routes owner to caregiver)
+    'person_stranger_near', 'person_curious_watch',
+    # Non-owner child-lift reactions (KinWitness returns early on owned lifts)
+    'kin_lift_follow', 'kin_lift_protest', 'kin_lift_plead',
 })
 
 

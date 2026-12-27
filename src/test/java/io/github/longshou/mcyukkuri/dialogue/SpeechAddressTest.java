@@ -7,6 +7,7 @@ import io.github.longshou.mcyukkuri.status.Identity;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.IntUnaryOperator;
 import org.junit.jupiter.api.Test;
 
@@ -89,6 +90,62 @@ class SpeechAddressTest {
         assertEquals("fond", DialogueStyle.forRelation(base, HumanRelation.OWNER_FOND).getFirst());
         assertEquals(List.of("timid", "plain"), DialogueStyle.forRelation(base, HumanRelation.STRANGER));
         assertEquals(List.of("timid", "plain"), DialogueStyle.forRelation(base, null));
+    }
+
+    @Test void ownerTermIsStableDistinctAndStrictlyGatedToOwnOwner() {
+        UUID owner = UUID.fromString("00000000-0000-0000-0000-0000000000aa");
+        assertEquals(SpeechAddress.OwnerTerm.OWNER, SpeechAddress.ownerTerm(null, owner));
+        assertEquals(SpeechAddress.OwnerTerm.OWNER, SpeechAddress.ownerTerm(owner, null));
+        Set<SpeechAddress.OwnerTerm> seen = new java.util.HashSet<>();
+        for (int i = 0; i < 64; i++) {
+            UUID pet = new UUID(i * 31L + 7L, i * 17L + 3L);
+            var term = SpeechAddress.ownerTerm(pet, owner);
+            assertEquals(term, SpeechAddress.ownerTerm(pet, owner));
+            seen.add(term);
+        }
+        assertEquals(Set.of(SpeechAddress.OwnerTerm.values()), seen);
+
+        var base = List.of("pet_warm", "warm", "owner_sis", "pet", "plain");
+        assertEquals(List.of("owner_bro", "fond", "pet_warm", "warm", "pet", "plain"),
+                DialogueStyle.forRelation(base, HumanRelation.OWNER_FOND, SpeechAddress.OwnerTerm.BROTHER));
+        assertEquals(List.of("owner_sis", "wary", "pet_warm", "warm", "pet", "plain"),
+                DialogueStyle.forRelation(base, HumanRelation.OWNER_WARY, SpeechAddress.OwnerTerm.SISTER));
+        assertEquals(List.of("owner_master", "fond", "pet_warm", "warm", "pet", "plain"),
+                DialogueStyle.forRelation(base, HumanRelation.OWNER_FOND, SpeechAddress.OwnerTerm.MASTER));
+        assertEquals(List.of("hostile", "pet_warm", "warm", "pet", "plain"),
+                DialogueStyle.forRelation(base, HumanRelation.OWNER_HOSTILE, SpeechAddress.OwnerTerm.BROTHER));
+        assertEquals(List.of("warm", "plain"),
+                DialogueStyle.forRelation(base, HumanRelation.STRANGER, SpeechAddress.OwnerTerm.BROTHER));
+        assertEquals(List.of("warm", "plain"),
+                DialogueStyle.forRelation(base, null, SpeechAddress.OwnerTerm.SISTER));
+
+        // Beat-specific calls (e.g. pet_praised "glad", owner_picked_up "melt"/"stiff") keep beat and term aligned.
+        assertEquals(List.of("glad_owner_bro", "glad", "fond", "plain"),
+                DialogueStyle.forRelation(List.of("glad", "plain"), HumanRelation.OWNER_FOND, SpeechAddress.OwnerTerm.BROTHER, true));
+        assertEquals(List.of("owner_master", "fond", "plain"),
+                DialogueStyle.forRelation(List.of("plain"), HumanRelation.OWNER_FOND, SpeechAddress.OwnerTerm.MASTER, true));
+        assertEquals(List.of("glad", "plain"),
+                DialogueStyle.forRelation(List.of("glad", "plain"), HumanRelation.STRANGER, SpeechAddress.OwnerTerm.BROTHER, true));
+        assertEquals(List.of("hostile", "melt", "plain"),
+                DialogueStyle.forRelation(List.of("melt", "plain"), HumanRelation.OWNER_HOSTILE, SpeechAddress.OwnerTerm.BROTHER, true));
+
+        IntUnaryOperator rng = bound -> 0;
+        var plain = line("own_plain", "addr_human_owner", null);
+        var bro = line("own_bro", "addr_human_owner", "owner_bro");
+        var sis = line("own_sis", "addr_human_owner", "owner_sis");
+        var master = line("own_master", "addr_human_owner", "owner_master");
+        var pool = List.of(plain, bro, sis, master);
+
+        var broOrder = DialogueStyle.forRelation(List.of("pet", "plain"), HumanRelation.OWNER_FOND, SpeechAddress.OwnerTerm.BROTHER);
+        assertEquals("own_bro", NativeDialogue.selectLine(pool, broOrder, List.of(), Set.of(), rng).id());
+        // When own_bro is recent, fall back to plain 饲主 — never mix in owner_sis or owner_master.
+        assertEquals("own_plain", NativeDialogue.selectLine(pool, broOrder, List.of("k.own_bro"), Set.of(), rng).id());
+        var reused = NativeDialogue.selectLine(pool, broOrder, List.of("k.own_bro", "k.own_plain"), Set.of(), rng);
+        assertTrue(reused.id().equals("own_bro") || reused.id().equals("own_plain"));
+
+        var strangerOrder = DialogueStyle.forRelation(List.of("pet", "plain"), HumanRelation.STRANGER, SpeechAddress.OwnerTerm.BROTHER);
+        assertEquals("own_plain", NativeDialogue.selectLine(pool, strangerOrder, List.of(), Set.of(), rng).id());
+        assertNull(NativeDialogue.selectLine(List.of(bro, sis, master), strangerOrder, List.of(), Set.of(), rng));
     }
 
     @Test void fallbackUsesSharedOnlyWhenOwnerEmptyAndNoHarshAddress() {
