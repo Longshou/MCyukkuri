@@ -306,4 +306,25 @@ class PredatorFlightTest {
         assertFalse(Task.rainLethal(74, 1.0));
         assertFalse(Task.rainLethal(50, 0.7));
     }
+
+    @Test void rainIsACostNotABanWhenUncoveredAndExhaustedRestCoversHop() {
+        assertFalse(PredatorFlight.rainFlightBlocked(false, true, true, false));
+        assertFalse(PredatorFlight.rainFlightBlocked(true, true, false, false));
+        assertTrue(PredatorFlight.rainFlightBlocked(true, true, true, true), "covered wet hunter waits under cover");
+        assertTrue(PredatorFlight.rainFlightBlocked(true, false, true, false), "uncovered wet hunter skips non-shelter flights");
+        assertFalse(PredatorFlight.rainFlightBlocked(true, false, true, true), "uncovered wet hunter may fly/hop to cover");
+
+        double hopNeed = PredatorFlight.coverHopEnergy(5.0, 0.25);
+        assertEquals(3.0, hopNeed, 1e-6);
+        assertEquals(PredatorFlight.RainShelterAction.WAIT,
+                PredatorFlight.rainShelterAction(false, false, true, 1.0, 5.0, 0.25));
+        assertEquals(PredatorFlight.RainShelterAction.WAIT,
+                PredatorFlight.rainShelterAction(true, true, true, 1.0, 5.0, 0.25));
+        assertEquals(PredatorFlight.RainShelterAction.WAIT,
+                PredatorFlight.rainShelterAction(true, false, false, 10.0, 5.0, 0.25));
+        assertEquals(PredatorFlight.RainShelterAction.FLY_COVER,
+                PredatorFlight.rainShelterAction(true, false, true, hopNeed, 5.0, 0.25));
+        assertEquals(PredatorFlight.RainShelterAction.REST_THEN_COVER,
+                PredatorFlight.rainShelterAction(true, false, true, hopNeed - 0.5, 5.0, 0.25));
+    }
 }

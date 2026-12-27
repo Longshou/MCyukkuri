@@ -1365,6 +1365,11 @@ public final class YukkuriLife {
         if (!entity.level().isClientSide && entity.house().sleeping() && !entity.isPanicking()
                 && !entity.isInWaterOrBubble() && !entity.isOnFire() && mealTicks() == 0) energy = Math.min(100, energy + .5f);
     }
+    /** Grounded recovery between short hops (e.g. catching breath in rain before hopping to cover), reusing the fatigue-rest rate. */
+    public void recoverBreath(float amount) {
+        if (!entity.level().isClientSide && entity.onGround() && !entity.isPanicking()
+                && !entity.isInWaterOrBubble() && !entity.isOnFire() && mealTicks() == 0) energy = Math.min(100, energy + amount);
+    }
     public void wakeInHat() {
         if (!wakeableByVoice()) return;
         wakeUnified(SleepWakeMath.WakeCause.ENVIRONMENT, "lifted_from_hat", null, false, 0, false);

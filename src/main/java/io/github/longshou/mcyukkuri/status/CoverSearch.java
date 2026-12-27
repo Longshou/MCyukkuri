@@ -61,6 +61,12 @@ public final class CoverSearch {
         return scanCover(y, danger, offset, allowed, allowOccupied);
     }
 
+    /** Rain-only cover query for callers outside this package: prefers nearby dry roofs, falling back to a far home. */
+    public static BlockPos findCoverForRain(YukkuriEntity y, Vec3 danger, int offset) {
+        var choice = chooseCoverForRain(y, danger, offset, pos -> true, true);
+        return choice == null ? null : choice.pos();
+    }
+
     /** Rain-only cover query: scores nearby roofs (including home when inside scan range) so wet bodies duck under close cover, falling back to a far home. */
     static CoverChoice chooseCoverForRain(YukkuriEntity y, Vec3 danger, int offset, Predicate<BlockPos> allowed, boolean allowOccupied) {
         var scanned = scanCover(y, danger, offset, allowed, allowOccupied);

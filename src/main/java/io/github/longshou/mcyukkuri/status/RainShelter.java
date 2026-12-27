@@ -39,18 +39,18 @@ public final class RainShelter {
         return (6f + 10f * hunger) * healthFactor * (storm ? 0.5f : 1f);
     }
 
-    /** Max horizontal distance (blocks) a hungry dry body may dash out of cover for visible food in gentle rain (0 in a storm or when not hungry). */
+    /** Max horizontal distance (blocks) a hungry dry body may dash out of cover for visible food in rain (0 when disallowed). */
     public static int dashMaxRange(float nutrition, float healthRatio, boolean storm) {
-        if (nutrition >= DRY_NUTRITION || storm) return 0;
+        if (nutrition >= DRY_NUTRITION || storm && healthRatio < 0.5f) return 0;
         float hunger = Math.clamp((DRY_NUTRITION - nutrition) / DRY_NUTRITION, 0f, 1f);
         float healthFactor = Math.clamp(0.35f + 0.65f * healthRatio, 0.35f, 1f);
-        return (int) Math.max(1, Math.round((3.0 + 3.0 * hunger) * healthFactor));
+        return (int) Math.max(1, Math.round((3.0 + 3.0 * hunger) * healthFactor * (storm ? 0.5 : 1.0)));
     }
 
-    /** Whether taking cover is urgent right now: always when fed, in a storm, or wet past dash limit; dry starving bodies in gentle rain may dash briefly. */
+    /** Whether taking cover is urgent right now: always when fed or wet past dash limit, hurt, or in a storm. */
     public static boolean coverUrgent(float wetness, float tolerance, float healthRatio, boolean storm, float nutrition) {
         if (nutrition >= DRY_NUTRITION) return true;
-        return storm || wetness >= dashWetLimit(nutrition, healthRatio, storm);
+        return storm || healthRatio < 0.5f || wetness >= dashWetLimit(nutrition, healthRatio, storm);
     }
 
     /** Competing shelter desire on 0..95, rising with wetness past tolerance, lost health, storm, perceived spell length and cleverness. */

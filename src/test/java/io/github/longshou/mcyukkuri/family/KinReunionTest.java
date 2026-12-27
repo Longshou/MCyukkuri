@@ -104,6 +104,13 @@ class KinReunionTest {
         assertEquals(20f, KinReunion.separateNestCeiling(100), 1e-4);
     }
 
+    @Test void sleepingChildKeepsCountingRealAbsenceOnlyWhenAlreadyLost() {
+        assertEquals(0, KinReunion.advanceLostWhileAsleep(false, 0));
+        assertEquals(40, KinReunion.advanceLostWhileAsleep(false, 40));
+        assertEquals(120, KinReunion.advanceLostWhileAsleep(true, 100));
+        assertEquals(1_000_000, KinReunion.advanceLostWhileAsleep(true, 999_990));
+    }
+
     @Test void realReunionRequiresAbsenceTimeDistanceAndNotHiding() {
         assertFalse(KinReunion.isRealReunion(900, 20, true, true), "never call reunion while hiding");
         assertFalse(KinReunion.isRealReunion(120, 4, false, false), "brief step aside is not a reunion");

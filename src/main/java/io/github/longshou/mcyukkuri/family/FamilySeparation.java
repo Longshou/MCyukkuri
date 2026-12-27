@@ -233,9 +233,12 @@ final class FamilySeparation {
         boolean eligible=!o.adult()&&!o.subadult()&&!o.awaitingLanding()&&(o.mother()!=null||o.father()!=null);
         var action=KinReunion.lostAction(eligible,Senses.awake(e));
         // Sleep pauses being lost instead of forgetting it: no pressure while asleep, no second cry on wake, reunions stay intact.
-        if(action==KinReunion.LostAction.PAUSE)return;
-        boolean wasLost=lost;lost=false;
-        if(action==KinReunion.LostAction.EVALUATE){
+        // Only the lost-state block is guarded so FamilyNest.tick still runs, and time asleep counts toward real absence.
+        if (action == KinReunion.LostAction.PAUSE) {
+            lostTicks = KinReunion.advanceLostWhileAsleep(lost, lostTicks);
+        } else {
+            boolean wasLost=lost;lost=false;
+            if(action==KinReunion.LostAction.EVALUATE){
             boolean nearby=false,sameNest=false,expectsParent=false,nearHome=nearHome(e);
             double farthest=0;
             for(UUID id:o.caregiverIds())if(id!=null){
@@ -338,6 +341,7 @@ final class FamilySeparation {
                 }
             }
         }else{lostTicks=0;lostMaxDist=0;lostDanger=false;lastLostStage=KinReunion.ChildLostStage.PLAY;}
+        }
         if (o.adult() && Senses.awake(e) && !e.inert()) checkYoung(e);
         FamilyNest.tick(e);
     }

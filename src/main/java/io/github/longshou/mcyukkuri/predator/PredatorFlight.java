@@ -59,6 +59,27 @@ final class PredatorFlight {
             return ticks>(this==FIRST_FLIGHT?FIRST_FLIGHT_LIMIT:pursuit()?1200:OTHER_TASK_LIMIT);
         }
     }
+
+    /** Rain is a cost of flying, not a ban: under cover a wet/hurt hunter waits; uncovered it may fly or hop to cover (home first). */
+    static boolean rainFlightBlocked(boolean raining, boolean coveredHere, boolean rainLethal, boolean shelterFlight) {
+        if (!raining || !rainLethal) return false;
+        return coveredHere || !shelterFlight;
+    }
+
+    enum RainShelterAction { WAIT, FLY_COVER, REST_THEN_COVER }
+
+    /** Minimum flight energy to hop to a covered stand {@code distance} blocks away at {@code pace}, leaving a small buffer above zero. */
+    static double coverHopEnergy(double distance, double pace) {
+        return perchSeconds(distance, pace) + 1.0;
+    }
+
+    /** Action for an uncovered hunter in rain: wait under cover or without reachable cover; fly/hop if energy covers it, else rest just long enough. */
+    static RainShelterAction rainShelterAction(boolean raining, boolean coveredHere, boolean hasCover,
+                                               double energy, double coverDist, double pace) {
+        if (!raining || coveredHere || !hasCover) return RainShelterAction.WAIT;
+        return energy >= coverHopEnergy(coverDist, pace) ? RainShelterAction.FLY_COVER : RainShelterAction.REST_THEN_COVER;
+    }
+
     record Visit(UUID child, long groundCell, long standCell) {}
 
     /** Ticks a parent lingers beside a calmed fallen chick before lifting it home: personality shapes timing

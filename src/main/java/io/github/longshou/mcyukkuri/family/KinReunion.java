@@ -101,4 +101,9 @@ public final class KinReunion {
         if (!eligible) return LostAction.CLEAR;
         return awake ? LostAction.EVALUATE : LostAction.PAUSE;
     }
+
+    /** Real absence ticks keep advancing while an already-lost child sleeps, without changing {@code lost} or adding pressure. */
+    public static int advanceLostWhileAsleep(boolean lost, int lostTicks) {
+        return lost ? Math.min(lostTicks + 20, 1_000_000) : lostTicks;
+    }
 }
