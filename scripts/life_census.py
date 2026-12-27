@@ -38,7 +38,7 @@ def _tick_of(line):
 
 class Actor:
     __slots__ = ('uuid', 'species', 'stage', 'first', 'last', 'born', 'died', 'cause', 'parents', 'partner', 'home', 'nest', 'need',
-                 'pos', 'idle_from', 'idle_pos', 'behavior', 'drive', 'sleeping', 'out', 'min_need', 'name', 'yukkuri')
+                 'pos', 'idle_from', 'idle_pos', 'behavior', 'drive', 'sleeping', 'out', 'min_need', 'name', 'yukkuri', 'active')
 
     def __init__(self, uuid, t):
         self.uuid, self.first, self.last = uuid, t, t
@@ -51,6 +51,7 @@ class Actor:
         self.out = None
         self.min_need = None
         self.yukkuri = False
+        self.active = -1
 
 
 def read(path, idle_limit=IDLE_LIMIT):
@@ -70,7 +71,8 @@ def read(path, idle_limit=IDLE_LIMIT):
     def close_idle(a, t):
         if a.idle_from is not None and a.yukkuri and t - a.idle_from >= idle_limit:
             idles.append(dict(uuid=a.uuid, species=a.species, start=a.idle_from, ticks=t - a.idle_from, pos=a.idle_pos,
-                              behavior=a.behavior, drive=a.drive, stage=a.stage))
+                              behavior=a.behavior, drive=a.drive, stage=a.stage,
+                              silent=a.active < a.idle_from + 300))  # no event of its own after its first few seconds: most likely not ticking at all
         a.idle_from = a.idle_pos = None
 
     with open(path, encoding='utf-8', errors='replace') as log:
@@ -143,6 +145,8 @@ def read(path, idle_limit=IDLE_LIMIT):
             cat, msg = found['cat'], found['msg']
             a = actor(found['uuid'], t)
             a.name = found['who']
+            if cat not in ('move', 'status'):
+                a.active = t
             if cat == 'body':
                 death = DEATH.match(msg) or CORE_HURT.match(msg)
                 if death:
@@ -258,11 +262,23 @@ def table(census):
     deaths = Counter((d['species'], d['cause'], d['internal']) for d in census['deaths'] if d['settled'])
     rows.append(f'  births {len(census["births"])}; deaths {sum(deaths.values())}: '
                 + ('; '.join(f'{n}x {s} {c}/{i}' for (s, c, i), n in deaths.most_common()) or 'none'))
-    rows.append(f'  homes {census["homes"]}; low nutrition seen: {len(census["starving_low"])}; idle stretches >= {IDLE_LIMIT}: {len(census["idle"])}')
-    for idle in census['idle'][:8]:
+    rows.append(f'  homes {census["homes"]}; low nutrition seen: {len(census["starving_low"])}; idle stretches >= {IDLE_LIMIT}: '
+                f'{sum(not i.get("silent") for i in census["idle"])} (and {sum(bool(i.get("silent")) for i in census["idle"])} silent: no event at all, most likely out of the ticking chunks)')
+    for idle in [i for i in census['idle'] if not i.get('silent')][:8]:
         rows.append(f'    idle {idle["species"]} {idle["uuid"][:8]} from {idle["start"]} for {idle["ticks"]} ticks at {idle["pos"] and [round(v) for v in idle["pos"]]}'
                     f' behavior={idle["behavior"]} drive={idle["drive"]}')
     return '\n'.join(rows)
+
+
+def summary(paths):
+    """One line per census.json: the living at the start and the end, births, deaths by cause and the idle stretches over the limit."""
+    for path in paths:
+        census = json.loads(Path(path).read_text(encoding='utf-8'))
+        line = census['timeline']
+        deaths = Counter(f'{d["species"]}:{d["cause"]}/{d["internal"]}' for d in census['deaths'] if d['settled'])
+        idle = Counter(f'{i["species"]}:{i["behavior"]}' for i in census['idle'] if not i.get('silent'))
+        print(f'{path}: days={census["days"]} living {line[0]["total"]}->{line[-1]["total"]} births={len(census["births"])} '
+              f'deaths={sum(deaths.values())} {dict(deaths)} idle>={IDLE_LIMIT}={sum(idle.values())} (silent {sum(bool(i.get("silent")) for i in census["idle"])}) {dict(idle.most_common(5))}')
 
 
 def census_of(path, bucket=LIFE_DAY // 4, idle_limit=IDLE_LIMIT):
@@ -309,13 +325,10 @@ def story(path, who, lo=0, hi=1 << 60, quiet=QUIET):
                 yield f'{t} {found["cat"]} [{found["x"]},{found["y"]},{found["z"]}] {found["msg"][:220]}'
 
 
-def census_of(path, bucket=LIFE_DAY // 4, idle_limit=IDLE_LIMIT):
-    return build(read(path, idle_limit), bucket)
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('log', type=Path)
+    parser.add_argument('log', type=Path, nargs='+', help='a smoke log (or, with --summary, census.json files)')
+    parser.add_argument('--summary', action='store_true', help='one line per census.json instead of reading a log')
     parser.add_argument('--bucket', type=int, default=LIFE_DAY // 4)
     parser.add_argument('--idle', type=int, default=IDLE_LIMIT)
     parser.add_argument('--json', type=Path)
@@ -324,6 +337,10 @@ def main():
     parser.add_argument('--from', dest='lo', type=int, default=0)
     parser.add_argument('--to', dest='hi', type=int, default=1 << 60)
     args = parser.parse_args()
+    if args.summary:
+        summary(args.log)
+        return
+    args.log = args.log[0]
     if args.story:
         for row in story(args.log, args.story, args.lo, args.hi):
             print(row)
