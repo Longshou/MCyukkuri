@@ -147,7 +147,7 @@ public final class WeatherReaction {
         }
     }
     public static boolean rainAt(YukkuriEntity animal, BlockPos pos) {
-        return Sky.at(animal.level(), pos).wet();
+        return Sky.rainOnStand(animal, pos);
     }
     /** Hunger below this outranks staying dry: the body walks out into the rain to eat, and comes back in when fed. */
     static final float DRY_NUTRITION = 30;

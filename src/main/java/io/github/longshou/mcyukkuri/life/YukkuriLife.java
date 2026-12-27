@@ -1418,7 +1418,7 @@ public final class YukkuriLife {
     private boolean keepsPaperCover() {
         return entity.isAlive() && !entity.isRemoved()
                 && !entity.isPanicking() && !entity.isOnFire() && !entity.isInWaterOrBubble()
-                && !level().isRainingAt(entity.blockPosition()) && wetness < 50
+                && !rainOnBody() && wetness < 50
                 && !entity.isCommandPlaying() && !entity.operations().active() && !entity.pet().busy()
                 && mealTicks() == 0 && drinkTicks == 0 && toiletTicks == 0
                 && FoundShelter.canWearPaperCover(entity)
@@ -1439,17 +1439,9 @@ public final class YukkuriLife {
     public boolean wetPastTolerance() {
         return wetness >= RainShelter.tolerance(personality.boldness(), personality.intelligence());
     }
-    /** Whether rain falls directly on this body: starts at its top block and steps past any non-solid fluid it sits in
-     *  (a small rider in a hull cavity can have its top inside the surface water block, below the MOTION_BLOCKING heightmap,
-     *  while the sky above the water is open). */
+    /** The one shared question for every body: does rain fall on this body where it stands (whole footprint, hat height, leaking shelter included)? */
     public boolean rainOnBody() {
-        var pos = BlockPos.containing(entity.getX(), entity.getBoundingBox().maxY, entity.getZ());
-        int limit = Math.min(level().getMaxBuildHeight(), pos.getY() + 4);
-        while (pos.getY() < limit && !level().getFluidState(pos).isEmpty()
-                && level().getBlockState(pos).getCollisionShape(level(), pos).isEmpty()) {
-            pos = pos.above();
-        }
-        return level().isRainingAt(pos);
+        return Sky.rainOn(entity);
     }
 
     ServerLevel level() { return (ServerLevel)entity.level(); }
@@ -1555,7 +1547,7 @@ public final class YukkuriLife {
         if (++hygieneTicks >= YukkuriConfig.HYGIENE_INTERVAL.get()) { hygieneTicks = 0; hygiene = Math.max(0, hygiene - 1); }
         if (ageTicks % 20 == 0) {
             if (entity.isInWaterOrBubble()) wetness = Math.min(100, wetness + entity.subspecies().waterGain(8));
-            else if (entity.habitat().leaking() || rainOnBody()) wetness = Math.min(100, wetness + entity.subspecies().waterGain(3));
+            else if (rainOnBody()) wetness = Math.min(100, wetness + entity.subspecies().waterGain(3));
             else wetness = Math.max(0, wetness - 3);
             if (!entity.isInWaterOrBubble() && wetness >= YukkuriConfig.WET_DAMAGE_THRESHOLD.get() && ageTicks % 100 == 0) {
                 float before = entity.getHealth();
@@ -1824,7 +1816,7 @@ public final class YukkuriLife {
     }
     /** Returns false once the sleep finished waking and the body should get up. */
     public boolean tickCoverSleep(FoundShelter cover) {
-        if (level().isRainingAt(entity.blockPosition())) { doses.clearDrugSleep(); resetSleep(); return false; }
+        if (rainOnBody()) { doses.clearDrugSleep(); resetSleep(); return false; }
         entity.getNavigation().stop();
         sleepTicks++;
         if (sleepTicks == 1) entity.speak("sleep");
@@ -2070,7 +2062,7 @@ public final class YukkuriLife {
         }
         // Asleep it says nothing: a line that waits for its turn is said before it settles down, as before a stroll.
         if (entity.hasDelayedLine()) return;
-        if (!entity.isPassenger() && homeProvider().ordinaryRestAllowed(this) && mayLieDown() && entity.outing().restsHere()) want(out, Want.OUTING_REST, "outing", band(energy), level().isRainingAt(entity.blockPosition()), dryStand(entity.blockPosition()), SurfaceApproach.supportedGround(entity, entity.position()));
+        if (!entity.isPassenger() && homeProvider().ordinaryRestAllowed(this) && mayLieDown() && entity.outing().restsHere()) want(out, Want.OUTING_REST, "outing", band(energy), rainOnBody(), dryStand(entity.blockPosition()), SurfaceApproach.supportedGround(entity, entity.position()));
         if (mayRest()) {
             var here = entity.blockPosition();
             want(out, Want.REST, "energy=" + Math.round(energy), band(energy), restTime(), temperature.unsafeSleep(),
@@ -2263,7 +2255,7 @@ public final class YukkuriLife {
 
     private boolean startOutingRest() {
         var here = entity.blockPosition();
-        if (!mayLieDown() || !dryStand(here) || !SurfaceApproach.supportedGround(entity, entity.position()) || level().isRainingAt(here)) return false;
+        if (!mayLieDown() || !dryStand(here) || !SurfaceApproach.supportedGround(entity, entity.position()) || rainOnBody()) return false;
         targetBlock = null;
         task = Task.SLEEP;
         sleepStartEnergy = energy;
@@ -2289,7 +2281,7 @@ public final class YukkuriLife {
         boolean bedRefused = targetBlock != null && shutOut(targetBlock);
         if (bedRefused) {
             var nest = FamilyNest.care(entity);
-            if (FamilyNest.onOverflowSpot(entity, nest) && !level().isRainingAt(entity.blockPosition())
+            if (FamilyNest.onOverflowSpot(entity, nest) && !rainOnBody()
                     && quietSite(entity.blockPosition())) {
                 SurfaceApproach.halt(entity);
                 sleepBeside(nest);
@@ -2304,7 +2296,7 @@ public final class YukkuriLife {
         var spot = nestOccupancy == null ? null : FamilyNest.restPosition(entity, targetBlock);
         boolean atPlace = spot != null && nestOccupancy == Occupancy.INSIDE_SUPPORTED && SurfaceApproach.at(entity, spot);
         // With no free spot in reach it lies down where it is; in its bed that is its place.
-        boolean restShort = bedRefused && SurfaceApproach.supportedGround(entity, entity.position()) && !level().isRainingAt(entity.blockPosition());
+        boolean restShort = bedRefused && SurfaceApproach.supportedGround(entity, entity.position()) && !rainOnBody();
         boolean restsHere = restShort && nestOccupancy == Occupancy.PARTIAL || nestOccupancy == Occupancy.INSIDE_SUPPORTED
                 && (spot == null || entity.childhood().shouldStayWithParents() && (!shared || atPlace));
         if (bedRefused && !restsHere) targetBlock = null;
@@ -2317,7 +2309,7 @@ public final class YukkuriLife {
         // A slave in the open pit, or shop stock kept without a bed (the oni shop's pens), curls up where it stands at rest
         // time: dry ground is all it has.
         boolean penSleep = (penned || targetBlock == null && entity.status().identity() == Identity.STOCK)
-                && dryStand(entity.blockPosition()) && !level().isRainingAt(entity.blockPosition());
+                && dryStand(entity.blockPosition()) && !rainOnBody();
         if (targetBlock != null && !restsHere && settleIntoBed()) {
             if (targetBlock == null) return false;
             task = Task.HOME; pursuitTicks = 0; return true;
@@ -2413,14 +2405,14 @@ public final class YukkuriLife {
         boolean bedRefused = bed != null && shutOut(bed);
         if (bedRefused) {
             var nest = FamilyNest.care(entity);
-            if (FamilyNest.onOverflowSpot(entity, nest) && !level().isRainingAt(here) && quietSite(here)) return true;
+            if (FamilyNest.onOverflowSpot(entity, nest) && !rainOnBody() && quietSite(here)) return true;
             if (comfortDue()) return false;
         }
         var nestOccupancy = bed == null ? null : FamilyNest.bedOccupancy(entity, bed);
         boolean shared = nestOccupancy != null && FamilyNest.shared(entity, bed);
         var spot = nestOccupancy == null ? null : FamilyNest.restPosition(entity, bed);
         boolean atPlace = spot != null && nestOccupancy == Occupancy.INSIDE_SUPPORTED && SurfaceApproach.at(entity, spot);
-        boolean restShort = bedRefused && SurfaceApproach.supportedGround(entity, entity.position()) && !level().isRainingAt(here);
+        boolean restShort = bedRefused && SurfaceApproach.supportedGround(entity, entity.position()) && !rainOnBody();
         boolean restsHere = restShort && nestOccupancy == Occupancy.PARTIAL || nestOccupancy == Occupancy.INSIDE_SUPPORTED
                 && (spot == null || entity.childhood().shouldStayWithParents() && (!shared || atPlace));
         if (bedRefused && !restsHere) bed = null;
@@ -2430,7 +2422,7 @@ public final class YukkuriLife {
             bed = null;
         }
         if (bed != null) return quietSite(here);
-        boolean penSleep = (penned || entity.status().identity() == Identity.STOCK) && dryStand(here) && !level().isRainingAt(here);
+        boolean penSleep = (penned || entity.status().identity() == Identity.STOCK) && dryStand(here) && !rainOnBody();
         boolean shelteredPerch = homeProvider() == HomeProvider.PREDATOR && canFatigueRest();
         return quietSite(here) && (energy <= 10 || penSleep || restShort || spentHere(here)
                 || (shelteredPerch || entity.family().needsMash() && entity.childhood().landed()) && dryStand(here) && restable(here));
@@ -2447,12 +2439,12 @@ public final class YukkuriLife {
         var here = entity.blockPosition();
         return wantsOrdinarySleep() && homeProvider().ordinaryRestAllowed(this)
                 && (!temperature.unsafeSleep() || coldPaperSleepAllowed())
-                && quietSite(here) && !level().isRainingAt(here)
+                && quietSite(here) && !rainOnBody()
                 && (energy <= 10 || spentHere(here));
     }
     /** Too spent to go for food, on dry open ground: it lies down there, no roof or home needed. */
     private boolean spentHere(BlockPos here) {
-        return spentHungry() && dryStand(here) && !level().isRainingAt(here);
+        return spentHungry() && dryStand(here) && !rainOnBody();
     }
     private boolean wantsOrdinarySleep() {
         return !entity.family().stemFoodUrgent() && restWait == 0 && drowsy() && mayLieDown()
@@ -2722,7 +2714,7 @@ public final class YukkuriLife {
                 if (overflowSpot != null) {
                     var care = FamilyNest.care(entity);
                     var spotCell = BlockPos.containing(overflowSpot);
-                    if (care == null || !care.getBlockPos().equals(targetBlock) || level().isRainingAt(spotCell) || !quietSite(spotCell)) {
+                    if (care == null || !care.getBlockPos().equals(targetBlock) || Sky.rainOnStand(entity, spotCell) || !quietSite(spotCell)) {
                         stopGoal(); homeWait = 0; return;
                     }
                     if (SurfaceApproach.at(entity, overflowSpot) && FamilyNest.onOverflowSpot(entity, care)) {
@@ -2844,7 +2836,7 @@ public final class YukkuriLife {
             }
             case SLEEP -> {
                 if (temperature.hasTemporarySleepSite() && !temperature.canSleepAtRefuge()) { stopGoal(); break; }
-                if(level().isRainingAt(entity.blockPosition())){doses.clearDrugSleep();stopGoal();homeWait=0;break;}
+                if(rainOnBody()){doses.clearDrugSleep();stopGoal();homeWait=0;break;}
                 entity.getNavigation().stop(); sleepTicks++;
                 if (sleepTicks == 1) { sleepStartEnergy = energy; entity.speak("sleep"); }
                 entity.keepsake().onSleepTick(sleepTicks, wakeAt > 0);
@@ -3909,7 +3901,7 @@ public final class YukkuriLife {
 
     private Vec3 findOverflowSpot(CareBlockEntity care, boolean requireCover) {
         return FamilyNest.overflowSpot(entity, care,
-                pos -> quietSite(pos) && !level().isRainingAt(pos) && (!requireCover || covered(pos)),
+                pos -> quietSite(pos) && !Sky.rainOnStand(entity, pos) && (!requireCover || covered(pos)),
                 this::covered);
     }
 
