@@ -23,7 +23,7 @@
   "seats": {"note": "Several stalks on one forehead: for one, two or three of them, how far each root is moved to her right (model units) and to which side it is turned (degrees).", "1": [[0, 0]], "2": [[-1.9, -15], [1.9, 15]], "3": [[-2.7, -26], [0, 0], [2.7, 26]]},
   "material": {
     "stem": [66, 186, 57], "young": [103, 201, 70], "dry": [157, 135, 79],
-    "tones": {"deep": [30, 96, 42], "shadow": [38, 118, 48], "base": [56, 162, 54], "light": [94, 200, 68], "gleam": [164, 230, 102], "knot": [130, 204, 80]}
+    "tones": {"deep": [40, 116, 50], "shadow": [54, 146, 58], "base": [76, 188, 66], "light": [118, 218, 84], "gleam": [184, 244, 124], "knot": [152, 224, 96]}
   },
   "stalks": {
     "1": {"length": 3.6, "near": 1, "last": 0, "reach": 0.0, "sockets": [14], "side": [0],

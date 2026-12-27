@@ -263,7 +263,7 @@ final class LiveBirth extends Choreography {
                 var at=FamilyGeometry.toWorld(m,ripeFruit(m,b,i,point->LiveBirthGeometry.carried(m,point)));
                 // A blocked attachment delays the birth; it never spawns through the ceiling or into a wall.
                 if(FamilyData.get(o.level()).birth(b,i,o.level(),at,placedHat(),null)!=null){
-                    if(b.incidentSource==null){if(b.unborn()==0)Performances.play(m,"joy.birth_done",Facts.of(""));} // until the last one is out she looks forward to the next
+                    if(b.incidentSource==null){if(b.unborn()==0){if("joy.birth_await".equals(m.reactionEntry()))m.cancelReaction();Performances.play(m,"joy.birth_done",Facts.of(""));}} // until the last one is out she looks forward to the next
                     else Performances.play(m, "sad.birth_attachment_delayed", Facts.of("")); // the child is already out: "about to give birth" is over
                 }
             }
