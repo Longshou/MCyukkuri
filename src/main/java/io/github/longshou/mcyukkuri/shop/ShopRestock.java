@@ -4,7 +4,6 @@ import io.github.longshou.mcyukkuri.entity.SpeciesProfile;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
 import io.github.longshou.mcyukkuri.family.GrowthTiming;
-import io.github.longshou.mcyukkuri.family.FamilyLife;
 import io.github.longshou.mcyukkuri.human.Custody;
 import io.github.longshou.mcyukkuri.human.HumanCommerce;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
@@ -18,7 +17,6 @@ import io.github.longshou.mcyukkuri.registry.ModEntities;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality;
 import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
-import java.util.Comparator;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -30,20 +28,19 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * At each restock, outgoing captives are released beyond the shop footprint. Staff basket the next outgoing adults
- * and settle arriving young. Floor stock and captive stock share one capacity count.
+ * At each restock, unsold adults vanish directly and are replaced by fresh arrivals (deferred while a player watches
+ * the body at arm's length or is viewing/buying it, then removed on the next clear tick). Staff settle arriving young.
  */
 public final class ShopRestock {
     static final long PERIOD = 3 * ShopStock.DAY;
-    /** Both shops keep no grown animal in stock: any adult that comes in is crated away at the next restock. */
-    static final int KEEP_ADULTS = 0;
     private static final List<YukkuriVariant> LAND = List.of(YukkuriVariant.REIMU, YukkuriVariant.REIMU, YukkuriVariant.REIMU, YukkuriVariant.MARISA,
             YukkuriVariant.MARISA, YukkuriVariant.MARISA, YukkuriVariant.CHEN, YukkuriVariant.CHEN, YukkuriVariant.ALICE, YukkuriVariant.ALICE,
             YukkuriVariant.PATCHOULI, YukkuriVariant.MYON);
@@ -57,6 +54,7 @@ public final class ShopRestock {
         reconcileReservations(level, shop);
         ShopDates.tick(level, shop);
         if (shop.dock() == null) return;
+        sweepUnsold(level, shop);
         if (shop.nextRestock() == 0) { ShopRegistry.get(level).restocked(shop, now + PERIOD); return; }
         if (now < shop.nextRestock() || !level.isDay()) return;
         restock(level, shop);
@@ -115,14 +113,12 @@ public final class ShopRestock {
 
     private static List<CompoundTag> waitingStock(ServerLevel level, ShopRegistry.Entry shop) {
         var custody = YukkuriWorldData.get(level);
-        return ShopRegistry.stockBaskets(level, shop).stream().map(custody::captiveSnapshot)
-                .filter(snapshot -> !ShopStaff.shipOut(snapshot)).toList();
+        return ShopRegistry.stockBaskets(level, shop).stream().map(custody::captiveSnapshot).toList();
     }
 
     private static List<BlockPos> settleFamilies(ServerLevel level, ShopRegistry.Entry shop, List<YukkuriEntity> stock,
                                                  List<CompoundTag> waiting, DockBedding.Supply supply) {
-        var displayed = stock.stream().filter(y -> ShopTrade.stockOf(y, shop.id) && HumanCommerce.data(y).getBoolean("FamilyStock")
-                && !ShopStaff.shipOut(y)).toList();
+        var displayed = stock.stream().filter(y -> ShopTrade.stockOf(y, shop.id) && HumanCommerce.data(y).getBoolean("FamilyStock")).toList();
         var inTransit = waiting.stream().filter(ShopStaff::familyDelivery)
                 .map(tag -> (YukkuriEntity)EntityType.create(tag, level).orElseThrow()).toList();
         var families = ShopLitter.groups(displayed, inTransit, y -> new ShopLitter(y.family().mother(), y.family().father()));
@@ -189,15 +185,33 @@ public final class ShopRestock {
         registry.recordSpend(level, shop, deposit.buyer(), deposit.paid());
         boolean reacted = false;
         if (animal != null) {
-            var data = HumanCommerce.data(animal).copy();
-            data.putLong(ShopTrade.SHIP_AFTER, level.getGameTime() + PERIOD);
-            HumanCommerce.set(animal, data);
             reacted = animal.shopWindow().reservationEnded(deposit.buyer());
         }
         var name = animal == null ? Component.translatable("shop.mcyukkuri.reserve.animal") : animal.getDisplayName();
         registry.tell(level, deposit.buyer(), cancelled ? "reserve.cancelled" : "reserve.expired", name, deposit.paid());
         GameplayLog.world(level, "shop", "action=reserve result={} shop={} target={} buyer={} deposit_kept={} till={} reacted={}",
                 cancelled ? "cancelled" : "lapsed", shop.id, id, deposit.buyer(), deposit.paid(), shop.emeraldTill, reacted);
+    }
+
+    /** Removes unsold adults whose restock removal was deferred once nobody watches or is buying them. */
+    private static void sweepUnsold(ServerLevel level, ShopRegistry.Entry shop) {
+        if (shop.closed() || !shopLoaded(level, shop)) return;
+        var dock = level.getBlockEntity(shop.dock()) instanceof Container c ? c : null;
+        if (dock == null) return;
+        int removed = 0;
+        for (var y : ShopRegistry.liveStock(level, shop)) {
+            if (!HumanCommerce.data(y).getBoolean(ShopTrade.UNSOLD)) continue;
+            if (!y.family().adult() || shop.deposit(y.getUUID()) != null || shop.orders.containsKey(y.getUUID()) || y.pet().busy()) {
+                var tag = HumanCommerce.data(y).copy();
+                tag.remove(ShopTrade.UNSOLD);
+                HumanCommerce.set(y, tag);
+                continue;
+            }
+            if (watchedAtArmsLength(level, y) || buyerViewing(level, shop, y)) continue;
+            removeUnsold(level, shop, y, true);
+            removed++;
+        }
+        if (removed > 0) deliverArrivals(level, shop, ShopRegistry.liveStock(level, shop), waitingStock(level, shop), dock);
     }
 
     /** One restock now (also the operator command). Returns how many arrived. */
@@ -208,66 +222,85 @@ public final class ShopRestock {
         var tray = ShopRegistry.lendingTrayOf(level, shop);
         if (tray != null) ShopTrade.restockRestraint(level, shop, tray);
         registry.restocked(shop, level.getGameTime() + PERIOD);
-        var custody = YukkuriWorldData.get(level);
         var stock = ShopRegistry.liveStock(level, shop);
         var dock = level.getBlockEntity(shop.dock()) instanceof Container c ? c : null;
-        int shipped = 0, waitingLand = 0;
-        var departure = ShopRegistry.departure(level, shop);
-        if (dock != null && departure != null) for (int slot = 0; slot < dock.getContainerSize(); slot++) {
-            var stack = dock.getItem(slot);
-            if (!ShopStaff.shopBasket(level, shop, stack)) continue;
-            var token = CarrierContents.singleToken(stack);
-            if (ShopStaff.shipOut(custody.captiveSnapshot(token))) {
-                var species = custody.captiveSnapshot(token).getString("id");
-                ShopRegistry.releaseStockBasket(level, token, departure);
-                if (custody.hasToken(token)) continue;
-                dock.setItem(slot, new ItemStack(stack.getItem()));
-                shipped++;
-                GameplayLog.world(level, "shop", "action=restock result=shipped shop={} token={} species={}", shop.id, token, species);
+        int adults = 0, removed = 0, deferred = 0;
+        for (var y : stock) {
+            if (!y.family().adult()) continue;
+            adults++;
+            boolean reserved = shop.deposit(y.getUUID()) != null;
+            boolean ordered = shop.orders.containsKey(y.getUUID());
+            boolean busy = y.pet().busy();
+            boolean watched = watchedAtArmsLength(level, y);
+            boolean viewing = buyerViewing(level, shop, y);
+            if (ShopUnsold.mayRemoveNow(true, reserved, ordered, busy, watched, viewing)) {
+                removeUnsold(level, shop, y, false);
+                removed++;
+            } else if (!reserved && !ordered && !busy) {
+                var tag = HumanCommerce.data(y).copy();
+                tag.putBoolean(ShopTrade.UNSOLD, true);
+                HumanCommerce.set(y, tag);
+                deferred++;
+                GameplayLog.event(y, "shop", "action=restock result=deferred shop={} target={} reason={}",
+                        shop.id, y.getUUID(), watched ? "watched" : "buying");
             }
         }
-        for (var item : level.getEntitiesOfClass(ItemEntity.class, shop.bounds(),
-                i -> departure != null && i.isAlive() && ShopStaff.shopBasket(level, shop, i.getItem()))) {
-            var token = CarrierContents.singleToken(item.getItem());
-            var snapshot = custody.captiveSnapshot(token);
-            if (!ShopStaff.shipOut(snapshot)) continue;
-            ShopRegistry.releaseStockBasket(level, token, departure);
-            if (custody.hasToken(token)) continue;
-            item.setItem(new ItemStack(item.getItem().getItem()));
-            item.setTarget(shop.id);
-            shipped++;
-            GameplayLog.world(level, "shop", "action=restock result=shipped shop={} token={} species={}", shop.id, token, snapshot.getString("id"));
-        }
-        int waitingAdults = 0;
+        if (removed > 0) stock = ShopRegistry.liveStock(level, shop);
         var waiting = waitingStock(level, shop);
-        for (var snapshot : waiting) {
+        int[] delivered = dock == null ? new int[]{0, 0, 0} : deliverArrivals(level, shop, stock, waiting, dock);
+        GameplayLog.world(level, "shop", "action=restock result=done shop={} stock={} adults={} removed={} deferred={} free_land={} free_predator={} arrived={} next={}",
+                shop.id, stock.size(), adults, removed, deferred, delivered[0], delivered[1], delivered[2], shop.nextRestock());
+        return delivered[2];
+    }
+
+    private static boolean watchedAtArmsLength(ServerLevel level, YukkuriEntity y) {
+        var eye = y.getEyePosition();
+        for (var p : level.players()) {
+            if (!p.isAlive() || p.isSpectator()) continue;
+            double distSq = p.distanceToSqr(y);
+            if (distSq > ShopUnsold.WATCH_RANGE * ShopUnsold.WATCH_RANGE) continue;
+            var to = eye.subtract(p.getEyePosition());
+            double dot = to.lengthSqr() < 1e-6 ? 1.0 : p.getLookAngle().dot(to.normalize());
+            boolean visible = dot >= ShopUnsold.WATCH_FACING
+                    && level.clip(new ClipContext(p.getEyePosition(), eye, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, p)).getType() == HitResult.Type.MISS;
+            if (ShopUnsold.watchedAtArmsLength(true, distSq, dot, visible)) return true;
+        }
+        return false;
+    }
+
+    private static boolean buyerViewing(ServerLevel level, ShopRegistry.Entry shop, YukkuriEntity y) {
+        for (var p : level.players())
+            if (p.containerMenu instanceof ShopMenu menu && menu.viewingStock(shop, y.getUUID())) return true;
+        return false;
+    }
+
+    private static void removeUnsold(ServerLevel level, ShopRegistry.Entry shop, YukkuriEntity y, boolean deferred) {
+        int days = CommodityLife.forSaleDays(y);
+        String species = y.getVariant().assetId();
+        var id = y.getUUID();
+        y.life().releaseHome();
+        GameplayLog.event(y, "shop", "action=restock result=removed shop={} target={} species={} days={} deferred={}",
+                shop.id, id, species, days, deferred);
+        y.discard();
+    }
+
+    private static int[] deliverArrivals(ServerLevel level, ShopRegistry.Entry shop, List<YukkuriEntity> stock,
+                                         List<CompoundTag> waiting, Container dock) {
+        int waitingLand = 0;
+        for (var snapshot : waiting)
             if (shop.kind == ShopKind.ONI && !ShopStaff.predator(snapshot)) waitingLand++;
-            if ("adult".equals(FamilyLife.savedStageId(snapshot.getCompound("YukkuriFamily")))) waitingAdults++;
-        }
-        // Adults go out longest on the shelf first. Reservations, their grace period and current orders keep stock on sale.
-        int adults = waitingAdults + (int) stock.stream().filter(y -> y.family().adult() && !ShopStaff.shipOut(y)).count(), marked = 0;
-        var candidates = stock.stream().filter(y -> y.family().adult() && shop.deposit(y.getUUID()) == null
-                && level.getGameTime() >= HumanCommerce.data(y).getLong(ShopTrade.SHIP_AFTER)
-                && !shop.orders.containsKey(y.getUUID()) && !y.pet().busy() && !ShopStaff.shipOut(y))
-                .sorted(Comparator.comparingInt(CommodityLife::forSaleDays).reversed()).toList();
-        for (var y : candidates) {
-            if (adults - marked <= KEEP_ADULTS) break;
-            var tag = HumanCommerce.data(y).copy(); tag.putBoolean(ShopTrade.SHIP_OUT, true); HumanCommerce.set(y, tag);
-            marked++;
-            GameplayLog.event(y, "shop", "action=restock result=ship_marked shop={} days={}", shop.id, CommodityLife.forSaleDays(y));
-        }
         var familyRooms = shop.familyNests.isEmpty() ? List.<BlockPos>of() : settleFamilies(level, shop, stock, waiting, DockBedding.Supply.RESTOCK);
         ShopVacancy vacancies;
         if (shop.kind == ShopKind.PET) vacancies = ShopStaff.vacancies(level, shop, stock, waiting);
         else {
-            int staying = (int) stock.stream().filter(y -> !SpeciesProfile.of(y.getVariant()).dangerToYukkuri() && !ShopStaff.shipOut(y)).count();
+            int staying = (int) stock.stream().filter(y -> !SpeciesProfile.of(y.getVariant()).dangerToYukkuri()).count();
             vacancies = new ShopVacancy(Math.max(0, ShopStaff.oniPlaces(level, shop) - staying - waitingLand), 0, 0);
         }
         int land = vacancies.singles(), predators = vacancies.predators();
         int arrived = 0;
         var random = ModRandom.world(level);
         deliveries:
-        for (int i = 0; dock != null && i < land + predators + vacancies.families(); i++) {
+        for (int i = 0; i < land + predators + vacancies.families(); i++) {
             var slots = ShopStaff.openDockSlots(dock);
             if (slots.isEmpty() && i < land + predators) continue;
             var species = i >= land && i < land + predators ? PREDATORS : LAND;
@@ -307,9 +340,7 @@ public final class ShopRestock {
                 arrived++;
             }
         }
-        GameplayLog.world(level, "shop", "action=restock result=done shop={} stock={} adults={} ship_marked={} shipped={} free_land={} free_predator={} arrived={} next={}",
-                shop.id, stock.size(), adults, marked, shipped, land, predators, arrived, shop.nextRestock());
-        return arrived;
+        return new int[]{land, predators, arrived};
     }
 
     /** All chunks of the footprint hold their entities: only then is an absent reserved animal really gone. */
