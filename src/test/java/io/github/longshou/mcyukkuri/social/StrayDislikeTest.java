@@ -44,15 +44,15 @@ class StrayDislikeTest {
         var openYoung = StrayDislike.weigh(
                 new StrayDislike.Inputs(true, true, false, 0, 0, 0, false, true, 15, 0.5, false, false, KIND_CURIOUS, 48));
         assertEquals(StrayDislike.Style.NONE, openYoung.style());
-        // Lonely baby or warm approach pulls distaste downward.
+        // Lonely or warm approach pulls distaste downward.
         double baseline = StrayDislike.weigh(
-                new StrayDislike.Inputs(true, true, false, 0, 0, 1, false, true, 30, 0.0, false, false, KIND, 48)).distaste();
+                new StrayDislike.Inputs(true, true, false, 0, 0, 3, false, true, 50, 1.0, false, false, AVERAGE, 48)).distaste();
         double lonely = StrayDislike.weigh(
-                new StrayDislike.Inputs(true, true, false, 0, 0, 1, false, true, 30, 0.0, true, false, KIND, 48)).distaste();
+                new StrayDislike.Inputs(true, true, false, 0, 0, 3, false, true, 50, 1.0, true, false, AVERAGE, 48)).distaste();
         double approached = StrayDislike.weigh(
-                new StrayDislike.Inputs(true, true, false, 0, 0, 1, false, true, 30, 0.0, false, true, KIND, 48)).distaste();
-        assertTrue(lonely < baseline);
-        assertTrue(approached < baseline);
+                new StrayDislike.Inputs(true, true, false, 0, 0, 3, false, true, 50, 1.0, false, true, AVERAGE, 48)).distaste();
+        assertTrue(lonely > 0 && lonely < baseline);
+        assertTrue(approached > 0 && approached < baseline);
         // Grown, obedient pets carry stronger habitual dislike than untrained babies.
         double baby = StrayDislike.weigh(
                 new StrayDislike.Inputs(true, true, false, 0, 0, 2, false, true, 0, 0.0, false, false, AVERAGE, 48)).distaste();
