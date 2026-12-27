@@ -76,6 +76,7 @@ public final class ForageGoal extends DriveGoal {
     private long giveUpUntil;
     /** The last scan of this run found no food it could walk to (cleared when the run stops). */
     private boolean scanMissed;
+    private int emptyReportedAt;
     /** Currently walking to or waiting at a visible player holding edible food during this search. */
     private boolean attendingHolder;
     /** A search that came up empty here: neither scan nor sweep runs again until the body moves off, hunger widens it or a way opens. */
@@ -445,7 +446,7 @@ public final class ForageGoal extends DriveGoal {
         scanMissed = target == null;
     }
     private void beginPrepared() {
-        running = true; finished = false; parked = 0; attendingHolder = false; walkStart = entity.position(); faceHold.reset();
+        running = true; finished = false; parked = 0; emptyReportedAt = 0; attendingHolder = false; walkStart = entity.position(); faceHold.reset();
         GameplayLog.limited(entity,"forage","start",1200,"food search started target={} nutrition={}",target,entity.life().nutrition());
     }
     @Override public boolean stillValid() {
@@ -478,11 +479,18 @@ public final class ForageGoal extends DriveGoal {
             scanFood();
             if (target != null) {
                 attendingHolder = false;
+                emptyReportedAt = elapsed;
                 walkStart = entity.position();
                 GameplayLog.event(entity,"forage","food found target={} elapsed={}",target,elapsed);
                 searchSpot = null; return;
             }
             if ((attendingHolder || elapsed % 10 == 3) && attendFood()) return;
+            if (scanMissed && !level().isRaining() && elapsed >= emptyReportedAt + 600) {
+                emptyReportedAt = elapsed;
+                entity.settlement().noteEmptyForage(true);
+                GameplayLog.event(entity, "forage", "search still empty elapsed={} reach={} nutrition={}",
+                        elapsed, sweepReach(), entity.life().nutrition());
+            }
             if (searchSpot != null && ForageThreat.threatZone(entity, searchSpot)) {
                 searchSpot = null;
                 entity.getNavigation().stop();
@@ -542,7 +550,7 @@ public final class ForageGoal extends DriveGoal {
                     var col = plant.offset(dx, 0, dz);
                     if (level().hasChunkAt(col) && edible(col)) nearby++;
                 }
-                entity.settlement().noteFoundFood(plant, nearby);
+                entity.settlement().noteFoundFood(plant, nearby, 0);
                 GameplayLog.event(entity, "forage", "gathered item={} count=1 source={} holder=mouth", serving.getItem(), plant);
             } else stalledPlant = plant;
             finished = true;

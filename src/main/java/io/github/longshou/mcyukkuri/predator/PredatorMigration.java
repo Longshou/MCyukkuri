@@ -26,7 +26,7 @@ final class PredatorMigration {
     private static final int BEARINGS = 12;
     private static final int PREY_SCAN_RADIUS = 28;
     private static final long AVOID_OLD_TICKS = 24000;
-    private static final long FLIGHT_TIMEOUT = 900;
+    private static final long FLIGHT_TIMEOUT = 750;
 
     private final YukkuriEntity animal;
     private final PredatorLife life;

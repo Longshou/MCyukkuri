@@ -304,21 +304,34 @@ public final class SettlementLife {
         }
     }
 
-    /** Record fruitful foraging and remember lush ground far enough from the current home for future moves. */
-    public void noteFoundFood(BlockPos at, int nearbyGrass) {
+    /** Record fruitful foraging and remember lush ground far enough from the current home for future moves.
+     *  When food could only be found far from home ({@code tripDistance >= 36}), that proves the home ground itself is
+     *  barren rather than wiping bare-ground experience. */
+    public void noteFoundFood(BlockPos at, int nearbyGrass, int tripDistance) {
         if (entity.level().isClientSide || !entity.status().identity().free() || entity.profile().houseBody() || entity.profile().dangerToYukkuri()) return;
         var group = group();
         var home = group != null ? group.center : entity.habitat().address();
         boolean farAndRich = at != null && nearbyGrass >= 6 && (home == null || !at.closerThan(home, 24));
+        boolean farHaul = tripDistance >= 36;
         if (group != null && group.kind != SettlementData.Kind.BANDITS) {
             if (!Migration.moving(group)) {
-                group.commons.recordFruitfulTrip();
+                if (farHaul) {
+                    group.commons.emptyTrips = Math.min(8f, group.commons.emptyTrips + 0.5f);
+                    group.commons.recordBareGround(0.35f);
+                } else {
+                    group.commons.recordFruitfulTrip();
+                }
             }
             if (farAndRich) group.commons.rememberGoodSite(at);
             SettlementData.get(level()).setDirty();
         } else if (group == null) {
-            soloEmptyTrips = Math.max(0f, soloEmptyTrips - 1.0f);
-            soloBareGround = Math.max(0f, soloBareGround - 0.5f);
+            if (farHaul) {
+                soloEmptyTrips = Math.min(8f, soloEmptyTrips + 0.5f);
+                soloBareGround = Math.min(1f, soloBareGround + 0.35f);
+            } else {
+                soloEmptyTrips = Math.max(0f, soloEmptyTrips - 1.0f);
+                soloBareGround = Math.max(0f, soloBareGround - 0.5f);
+            }
             if (farAndRich) soloGoodSite = at.immutable();
         }
     }
@@ -368,14 +381,22 @@ public final class SettlementLife {
             return;
         }
         int householdSize = partner != null ? 2 : 1;
-        boolean hasPile = shelter != null && shelter.pile() != null;
-        float storeDays = food / Math.max(1f, householdSize * Rations.PER_MOUTH);
-        float storeShrunk = soloPeakStore > 0 ? Math.clamp((soloPeakStore - food) / (float) soloPeakStore, 0f, 1f)
-                : (hasPile && food == 0 && soloEmptyTrips >= 1f ? 0.7f : 0f);
+        float mouthWeight = householdSize;
         boolean newbornOrEgg = false;
         var brood = entity.family().brood();
         if (brood != null && !brood.cancelled && !brood.complete()
                 && (brood.kind == FamilyData.BirthKind.EGG || brood.progress() >= 0.65f)) newbornOrEgg = true;
+        for (var childId : FamilyData.get(level()).children(entity.getUUID())) {
+            if (level().getEntity(childId) instanceof YukkuriEntity child && child.isAlive() && child.childhood().shouldStayWithParents()) {
+                householdSize++;
+                mouthWeight += 0.5f;
+                if (child.family().age() < MigrationBalance.NEWBORN_TICKS) newbornOrEgg = true;
+            }
+        }
+        boolean hasPile = shelter != null && shelter.pile() != null;
+        float storeDays = food / Math.max(1f, mouthWeight * Rations.PER_MOUTH);
+        float storeShrunk = soloPeakStore > 0 ? Math.clamp((soloPeakStore - food) / (float) soloPeakStore, 0f, 1f)
+                : (hasPile && food == 0 && soloEmptyTrips >= 1f ? 0.7f : 0f);
         int sick = (entity.getHealth() < entity.getMaxHealth() * 0.6f || entity.body().condition().needsExtraRation()) ? 1 : 0;
         boolean stray = entity.status().identity() == Identity.STRAY;
         boolean winter = Seasons.on(level(), entity.blockPosition(), Season.WINTER);
