@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.family;
 
 import io.github.longshou.mcyukkuri.life.HungerDrive;
+import io.github.longshou.mcyukkuri.perception.CompanionMemory;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import io.github.longshou.mcyukkuri.body.MouthPlacement;
