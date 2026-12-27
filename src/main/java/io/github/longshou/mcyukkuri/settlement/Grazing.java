@@ -20,6 +20,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -53,7 +54,7 @@ public final class Grazing {
     /** Game ticks until a grazed tall plant is tall again (plus up to half again at random): 1 to 1.5 days. */
     public static final int TALL_DELAY = 24000;
     private static final int SCAN = 100, MAX_ENTRIES = 4096;
-    private enum Kind { SHORT_GRASS, FERN, TALL_GRASS, LARGE_FERN, SEAGRASS, TALL_SEAGRASS }
+    private enum Kind { SHORT_GRASS, FERN, TALL_GRASS, LARGE_FERN, SEAGRASS, TALL_SEAGRASS, LILY_PAD }
 
     /** True for a plant a yukkuri may graze. A double plant counts only through its lower half. */
     public static boolean edible(BlockState state) {
@@ -81,9 +82,14 @@ public final class Grazing {
         return true;
     }
 
-    /** Takes one seagrass plant (downgrading tall seagrass to short seagrass like land grass) and queues its regrowth. */
-    static boolean pickSeagrass(ServerLevel level, BlockPos pos) {
+    /** Takes one surface water plant (downgrading tall seagrass to short seagrass like land grass) and queues its regrowth. */
+    static boolean pickWaterPlant(ServerLevel level, BlockPos pos) {
         var state = level.getBlockState(pos);
+        if (state.is(Blocks.LILY_PAD)) {
+            if (!level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3)) return false;
+            Ledger.get(level).add(pos, level.getGameTime() + SHORT_DELAY + ModRandom.world(level).nextInt(SHORT_DELAY / 2), Kind.LILY_PAD);
+            return true;
+        }
         if (state.is(Blocks.TALL_SEAGRASS)) {
             var lower = state.getValue(DoublePlantBlock.HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos;
             if (!level.getBlockState(lower).is(Blocks.TALL_SEAGRASS) || !level.getBlockState(lower.above()).is(Blocks.TALL_SEAGRASS)) return false;
@@ -198,6 +204,11 @@ public final class Grazing {
             case SEAGRASS -> {
                 if (here.is(Blocks.WATER) && here.getFluidState().isSource() && Blocks.SEAGRASS.defaultBlockState().canSurvive(level, pos))
                     level.setBlock(pos, Blocks.SEAGRASS.defaultBlockState(), 2);
+            }
+            case LILY_PAD -> {
+                var below = level.getFluidState(pos.below());
+                if (here.isAir() && below.is(FluidTags.WATER) && below.isSource() && Blocks.LILY_PAD.defaultBlockState().canSurvive(level, pos))
+                    level.setBlock(pos, Blocks.LILY_PAD.defaultBlockState(), 2);
             }
             case TALL_SEAGRASS -> {
                 var above = level.getBlockState(pos.above());

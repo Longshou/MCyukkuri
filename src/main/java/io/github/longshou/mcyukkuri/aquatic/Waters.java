@@ -45,6 +45,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -920,16 +921,24 @@ final class Waters {
         return null;
     }
 
-    /** The calm water surface cell directly above {@code plant}, or null when the column is not calm loaded water. */
+    /** The calm water surface cell directly at {@code plant}, or beside a floating lily pad; null when none is calm loaded water. */
     static BlockPos surfaceCell(Level level, BlockPos plant) {
         if (!level.hasChunkAt(plant)) return null;
+        if (level.getBlockState(plant).is(Blocks.LILY_PAD)) {
+            var under = plant.below();
+            for (var d : Direction.Plane.HORIZONTAL) {
+                var beside = under.relative(d);
+                if (calm(level, beside)) return beside;
+            }
+            return null;
+        }
         int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, plant.getX(), plant.getZ());
         var cell = new BlockPos(plant.getX(), top - 1, plant.getZ());
-        return calm(level, cell) ? cell : null;
+        return cell.equals(plant) && calm(level, cell) ? cell : null;
     }
 
     /**
-     * Nearest calm, reachable water plant matching {@code body}'s diet within {@code range} of {@code hat}, so an owner
+     * Nearest calm, surface-reachable water plant matching {@code body}'s diet within {@code range} of {@code hat}, so an owner
      * aboard can graze straight from the hull instead of starving when landing keeps failing.
      */
     static BlockPos waterPlant(PlacedHatEntity hat, YukkuriEntity body, int range) {
@@ -944,7 +953,8 @@ final class Waters {
                 int x = centre.getX() + dx, z = centre.getZ() + dz;
                 if (!level.hasChunkAt(x, z)) continue;
                 diet.column(level, x, z, plant -> {
-                    if (from != null && surfaceCell(level, plant) != null && Math.abs(from.getY() - plant.getY()) <= Diet.WATER_REACH_DEPTH)
+                    var surf = from == null ? null : surfaceCell(level, plant);
+                    if (surf != null && surf.getY() == from.getY() && diet.mouthReaches(level, plant))
                         found.add(plant);
                 });
             }

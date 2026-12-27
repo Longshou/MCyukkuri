@@ -96,20 +96,26 @@ final class Provision implements Intent {
         return portion == null ? null : reach(new Pick(portion, this::eatIt));
     }
 
-    /** Paddle the hat within brim reach of a growing water plant, then bite it straight from the hull. */
+    private boolean inGrazeReach(PlacedHatEntity hat) {
+        var plantSpot = new Vec3(plant.getX() + .5, hat.getY(), plant.getZ() + .5);
+        return plantSpot.subtract(hat.position()).horizontalDistance() <= GRAZE_REACH;
+    }
+
+    /** Paddle the hat within brim reach of a surface water plant, then bite it straight from the hull. */
     private List<Supplier<Step>> grazePlant(PlacedHatEntity hat) {
         var diet = body.profile().diet();
-        if (!diet.edible(body.level().getBlockState(plant))) return null;
-        var goal = Waters.surfaceCell(body.level(), plant);
+        var level = body.level();
+        if (!diet.edible(level.getBlockState(plant)) || !diet.mouthReaches(level, plant)) return null;
+        var goal = Waters.surfaceCell(level, plant);
         if (goal == null) return null;
-        var spot = Waters.surface(body.level(), goal);
-        if (spot.subtract(hat.position()).horizontalDistance() > GRAZE_REACH) {
+        if (!inGrazeReach(hat)) {
             var route = Waters.route(hat, goal);
             Waters.log(hat, body, goal, route, "graze_aboard");
             if (route.isEmpty()) return null;
             var leg = Waters.leg(route);
+            var spot = Waters.surface(level, goal);
             return List.of(() -> act(leg.equals(spot)
-                    ? new Paddle(() -> leg, distance -> spot.subtract(hat.position()).horizontalDistance() <= GRAZE_REACH)
+                    ? new Paddle(() -> leg, distance -> inGrazeReach(hat))
                     : new Paddle(leg, ARRIVE)));
         }
         return List.of(() -> act(new Face(SurfaceApproach.yaw(body.position(), Vec3.atCenterOf(plant)))),
@@ -222,7 +228,10 @@ final class Provision implements Intent {
 
         @Override public Feasibility check(YukkuriEntity body) {
             if (!(body.level() instanceof ServerLevel srv)) return Feasibility.of(Reason.TARGET_GONE, 0, "no_server");
+            var hat = AquaticLife.riding(body);
             var diet = body.profile().diet();
+            if (hat == null || !inGrazeReach(hat) || !diet.mouthReaches(srv, plant))
+                return Feasibility.of(Reason.NO_CONTACT, 0, "out_of_reach");
             var serving = diet.yield(srv.getBlockState(plant));
             return !serving.isEmpty() && body.life().canEat() && body.life().seeksFood(serving)
                     ? Feasibility.pass() : Feasibility.of(Reason.TARGET_GONE, 0, "plant_gone");
