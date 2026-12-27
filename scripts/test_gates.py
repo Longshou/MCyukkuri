@@ -229,6 +229,22 @@ class CommandTests(unittest.TestCase):
 
 
 class RunTests(unittest.TestCase):
+    def setUp(self):
+        scratch = TREE / '.local/tmp'
+        scratch.mkdir(parents=True, exist_ok=True)
+        td = tempfile.TemporaryDirectory(dir=scratch)
+        self.addCleanup(td.cleanup)
+        # Keep fake gate passes out of the real repo's `.local/cache/gates/`.
+        import os
+        old = os.environ.get('MCY_GATE_CACHE_DIR')
+        os.environ['MCY_GATE_CACHE_DIR'] = td.name
+        def restore():
+            if old is None:
+                os.environ.pop('MCY_GATE_CACHE_DIR', None)
+            else:
+                os.environ['MCY_GATE_CACHE_DIR'] = old
+        self.addCleanup(restore)
+
     def test_the_first_failure_stops_the_run(self):
         calls = []
 
