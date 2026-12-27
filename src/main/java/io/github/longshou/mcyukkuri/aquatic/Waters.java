@@ -16,6 +16,7 @@ import io.github.longshou.mcyukkuri.motor.Feasibility;
 import io.github.longshou.mcyukkuri.motor.Reason;
 import io.github.longshou.mcyukkuri.motor.action.Beckon;
 import io.github.longshou.mcyukkuri.motor.action.Hop;
+import io.github.longshou.mcyukkuri.motor.action.Paddle;
 import io.github.longshou.mcyukkuri.motor.geom.GridPath;
 import io.github.longshou.mcyukkuri.motor.geom.HeightGrid;
 import io.github.longshou.mcyukkuri.motor.geom.Vec;
@@ -937,9 +938,18 @@ final class Waters {
         return cell.equals(plant) && calm(level, cell) ? cell : null;
     }
 
+    /** Horizontal reach (blocks) from the hat centre within which a body aboard bites a surface water plant without paddling. */
+    static final double GRAZE_REACH = 1.4;
+
+    static boolean inGrazeReach(PlacedHatEntity hat, BlockPos plant) {
+        var plantSpot = new Vec3(plant.getX() + .5, hat.getY(), plant.getZ() + .5);
+        return plantSpot.subtract(hat.position()).horizontalDistance() <= GRAZE_REACH;
+    }
+
     /**
      * Nearest calm, surface-reachable water plant matching {@code body}'s diet within {@code range} of {@code hat}, so an owner
-     * aboard can graze straight from the hull instead of starving when landing keeps failing.
+     * aboard can graze straight from the hull instead of starving when landing keeps failing. When she cannot paddle, only plants
+     * already inside {@link #inGrazeReach} are offered so she never starts a paddle she will refuse.
      */
     static BlockPos waterPlant(PlacedHatEntity hat, YukkuriEntity body, int range) {
         var diet = body.profile().diet();
@@ -947,7 +957,8 @@ final class Waters {
         var level = hat.level();
         var from = cell(hat);
         var centre = hat.blockPosition();
-        return kept(level, WatersKeys.key(level.dimension(), "water_plant", hat.getUUID(), hat.hullScale(), body.getUUID(), from == null ? centre : from, range), () -> {
+        boolean canRow = Paddle.canRow(body, hat).ok();
+        return kept(level, WatersKeys.key(level.dimension(), "water_plant", hat.getUUID(), hat.hullScale(), body.getUUID(), from == null ? centre : from, range, canRow), () -> {
             var found = new ArrayList<BlockPos>();
             for (int dx = -range; dx <= range; dx++) for (int dz = -range; dz <= range; dz++) {
                 int x = centre.getX() + dx, z = centre.getZ() + dz;
@@ -963,7 +974,7 @@ final class Waters {
             for (var p : found) {
                 if (asked++ >= ASKED) break;
                 var surf = surfaceCell(level, p);
-                if (surf != null && (surf.equals(from) || !route(hat, surf).isEmpty())) return p;
+                if (surf != null && (inGrazeReach(hat, p) || canRow && (surf.equals(from) || !route(hat, surf).isEmpty()))) return p;
             }
             return null;
         });
