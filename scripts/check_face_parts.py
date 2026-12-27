@@ -54,7 +54,7 @@ for _p in (Path(__file__).resolve().parent, LIB / 'tools'):
 import face_palette as fp  # noqa: E402
 
 # Animation pairs whose mouth legitimately animates between A and _b.
-MOUTH_ANIMATED_PAIRS = frozenset({'yawn'})
+MOUTH_ANIMATED_PAIRS = frozenset({'yawn', 'winded_open', 'winded_heavy', 'winded_squeeze'})
 
 CATALOG_SLOTS = (
     ('eye', ('face_eye_left', 'face_eye_right')),

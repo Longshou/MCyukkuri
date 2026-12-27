@@ -5,10 +5,10 @@
   "args": [],
   "code": {
     "scripts/FaceUsage.java": "910c91593c5aa1bda3fe3608deffc2eb252e2c0d",
-    "scripts/check_face_parts.py": "0abda6681d705568f7e5ad8fab92ef6dc705441d",
+    "scripts/check_face_parts.py": "01cf4746a053925523362451f362f4a7aaa834c3",
     "scripts/export_ecology_expressions.py": "f6efb362648515f9a019fc5358f7cbb67cd1ca02",
     "scripts/export_subspecies.py": "c487e6f3608e5bb05a5233c7824ce156595c4215",
-    "scripts/face_usage.py": "99631be72f6dca0be81f1a0e97655c370860dc58",
+    "scripts/face_usage.py": "5de16337529364b1feb144939a54ebfe1b750892",
     "scripts/hair_swatches.py": "e2e9fe50f5dea06647873b745493f1dd81fb3f74",
     "scripts/runtime_face_library.py": "48906147be7d2d3e7d6697c4e355658e46c4af27",
     "standards/yukkuri-library/subspecies/deficient/bean_face.py": "cd63ee2acb03620ba851abb0160ae67ec71d18f8",
@@ -117,7 +117,7 @@
       "standards/yukkuri-library/expressions/presets/satisfied.json": "16fdba654e114148274d98bc7b0ebd893bfd0966",
       "standards/yukkuri-library/expressions/runtime.json": "545af5ad267937bf2a59edc8b0a5167d87f17b31",
       "standards/yukkuri-library/geometry.py": "3003d74495ddd26a33f6f51d3313c02d2626f85e",
-      "standards/yukkuri-library/provenance/standard-expressions.json": "ad46a7a68e7577589332db60117589247cc50d16"
+      "standards/yukkuri-library/provenance/standard-expressions.json": "f31ba46e5b7c9513d02d9c1a90591547958b5093"
     }
   },
   "listed": {},
