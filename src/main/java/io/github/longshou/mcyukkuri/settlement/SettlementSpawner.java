@@ -494,14 +494,16 @@ public final class SettlementSpawner {
                     || !level.getFluidState(p.above()).isEmpty()) continue;
             if (!level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()) continue;
             for (var dir : Direction.Plane.HORIZONTAL) {
-                var bank = p.relative(dir);
-                if (!level.hasChunkAt(bank) || !level.getFluidState(bank).isEmpty() || !level.getFluidState(bank.below()).isEmpty()) continue;
-                if (!level.getBlockState(bank.below()).isFaceSturdy(level, bank.below(), Direction.UP)) continue;
-                if (!level.getBlockState(bank).getCollisionShape(level, bank).isEmpty()
-                        || !level.getBlockState(bank.above()).getCollisionShape(level, bank.above()).isEmpty()) continue;
-                double d = bank.distSqr(origin);
-                if (d < bestDist) { bestDist = d; best = bank.immutable(); }
-                break;
+                for (int dy = 0; dy <= 1; dy++) {
+                    var bank = p.relative(dir).above(dy);
+                    if (!level.hasChunkAt(bank) || !level.getFluidState(bank).isEmpty() || !level.getFluidState(bank.below()).isEmpty()) continue;
+                    if (!level.getBlockState(bank.below()).isFaceSturdy(level, bank.below(), Direction.UP)) continue;
+                    if (!level.getBlockState(bank).getCollisionShape(level, bank).isEmpty()
+                            || !level.getBlockState(bank.above()).getCollisionShape(level, bank.above()).isEmpty()) continue;
+                    double d = bank.distSqr(origin);
+                    if (d < bestDist) { bestDist = d; best = bank.immutable(); }
+                    break;
+                }
             }
         }
         return best;
