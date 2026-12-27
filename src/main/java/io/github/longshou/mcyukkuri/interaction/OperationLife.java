@@ -439,6 +439,7 @@ public final class OperationLife {
                 pet.conscience().treatedBy(player, Penance.Verdict.FORGIVEN, false);
                 yield true;
             }
+            case ALLOW_EAT -> entity.life().permitServing(player);
             case DISLIKE -> {
                 if (entity.life().isSleeping()) {
                     statApplied = false;

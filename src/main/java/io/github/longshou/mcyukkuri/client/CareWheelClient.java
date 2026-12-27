@@ -11,6 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.CalculatePlayerTurnEvent;
@@ -98,6 +99,12 @@ final class CareWheelClient {
 
     /** The individual under the crosshair within the voice's reach, null when there is none or a wall is in the way. */
     static YukkuriEntity pick(Minecraft mc) {
+        var hit = pickHit(mc);
+        return hit == null ? null : (YukkuriEntity) hit.getEntity();
+    }
+
+    /** The entity ray hit for the individual under the crosshair within the voice's reach, clipped by solid blocks. */
+    static EntityHitResult pickHit(Minecraft mc) {
         var player = mc.player;
         var from = player.getEyePosition();
         var look = player.getViewVector(1);
@@ -105,8 +112,7 @@ final class CareWheelClient {
         var wall = mc.level.clip(new ClipContext(from, from.add(look.scale(REACH)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
         double reach = wall.getType() == HitResult.Type.MISS ? REACH : wall.getLocation().distanceTo(from);
         var to = from.add(look.scale(reach));
-        var hit = ProjectileUtil.getEntityHitResult(player, from, to, new AABB(from, to).inflate(1),
+        return ProjectileUtil.getEntityHitResult(player, from, to, new AABB(from, to).inflate(1),
                 entity -> entity instanceof YukkuriEntity && entity.isAlive() && !entity.isSpectator(), reach * reach);
-        return hit == null ? null : (YukkuriEntity) hit.getEntity();
     }
 }

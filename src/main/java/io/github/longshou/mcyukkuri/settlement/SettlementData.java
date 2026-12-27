@@ -187,6 +187,7 @@ public final class SettlementData extends SavedData {
     private List<Group> cachedGroups;
     private List<Site> cachedSites;
     private final Set<Long> discovered = new HashSet<>();
+    private final Set<Long> aquaticDiscovered = new HashSet<>();
     private final NavigableSet<UUID> cleanupGroups = new TreeSet<>();
     private final ArrayDeque<UUID> cleanupRoots = new ArrayDeque<>();
     private Consumer<UUID> retain = cleanupRoots::add;
@@ -307,10 +308,15 @@ public final class SettlementData extends SavedData {
     public void remove(UUID id) { if (groups.remove(id) != null) { cachedGroups = null;cleanupGroups.remove(id);setDirty(); } }
     public void forgetDiscovery(AABB box) {
         int size = Math.max(16, YukkuriConfig.DISCOVER_REGION_SIZE.get());
-        if (discovered.removeIf(region -> {
+        boolean changed = discovered.removeIf(region -> {
             int x = ChunkPos.getX(region) * size, z = ChunkPos.getZ(region) * size;
             return x < box.maxX && x + size > box.minX && z < box.maxZ && z + size > box.minZ;
-        })) setDirty();
+        });
+        changed |= aquaticDiscovered.removeIf(region -> {
+            int x = ChunkPos.getX(region) * size, z = ChunkPos.getZ(region) * size;
+            return x < box.maxX && x + size > box.minX && z < box.maxZ && z + size > box.minZ;
+        });
+        if (changed) setDirty();
     }
 
     /** A successful household move changes membership without deleting the family ledger. */
@@ -461,6 +467,13 @@ public final class SettlementData extends SavedData {
         if (fresh) setDirty();
         return fresh;
     }
+    /** One natural aquatic family discovery attempt per region in the same persisted ledger, independent of land draws. */
+    public boolean discoverAquatic(BlockPos pos, int regionSize) {
+        int size = Math.max(16, regionSize);
+        boolean fresh = aquaticDiscovered.add(ChunkPos.asLong(Math.floorDiv(pos.getX(), size), Math.floorDiv(pos.getZ(), size)));
+        if (fresh) setDirty();
+        return fresh;
+    }
 
     /** Only a ledger-confirmed death/removal opens a witnessed succession. */
     public void refreshLeader(ServerLevel level, Group group) {
@@ -574,6 +587,7 @@ public final class SettlementData extends SavedData {
         tag.put("Sites", siteList);
         tag.put("Groups", list);
         tag.putLongArray("Discovered", discovered.stream().mapToLong(Long::longValue).toArray());
+        tag.putLongArray("AquaticDiscovered", aquaticDiscovered.stream().mapToLong(Long::longValue).toArray());
         return tag;
     }
 
@@ -581,6 +595,7 @@ public final class SettlementData extends SavedData {
         SettlementData data = new SettlementData();
         Map<UUID,UUID> siteOwners=new HashMap<>();Set<UUID> ambiguousSites=new HashSet<>();
         for (long region : tag.getLongArray("Discovered")) data.discovered.add(region);
+        for (long region : tag.getLongArray("AquaticDiscovered")) data.aquaticDiscovered.add(region);
         for (Tag entry : tag.getList("Sites", Tag.TAG_COMPOUND)) {
             CompoundTag value = (CompoundTag)entry;
             if (!value.hasUUID("Id") || !value.contains("Origin", Tag.TAG_LONG)) continue;

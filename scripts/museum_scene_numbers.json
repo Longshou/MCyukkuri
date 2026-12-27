@@ -20,7 +20,10 @@
     "village": "VG",
     "park": "PK",
     "grove": "PT",
-    "woodland": "WL"
+    "woodland": "WL",
+    "pond_wild": "PW",
+    "village_park": "VP",
+    "riverbank": "RB"
   },
   "numbers": {
     "den_family": "DN-01",
@@ -491,9 +494,6 @@
     "thunder_captain": "PD-52",
     "convoy_night_boat": "PD-53",
     "life_woodland": "WL-01",
-    "life_pond": "PD-55",
-    "life_park": "PK-26",
-    "life_riverbank": "PD-56",
     "person_attitudes": "MD-43",
     "pred_roof_shed": "WT-36",
     "pred_roof_hut": "WT-37",
@@ -501,9 +501,13 @@
     "nest_exit_wakes_mate": "FM-38",
     "food_table": "MD-45",
     "malnutrition_care": "MD-46",
+    "life_pond": "WL-02",
+    "life_park": "WL-03",
+    "life_riverbank": "WL-04",
     "greet_forced": "MD-47",
     "home_attacked": "MD-48",
     "swaddle_grown": "MD-49",
+    "hail_shout": "MD-50",
     "pee_reactions": "MD-57"
   }
 }

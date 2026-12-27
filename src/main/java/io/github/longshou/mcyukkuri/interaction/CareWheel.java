@@ -18,15 +18,16 @@ public final class CareWheel {
      * PET: the player's own pet (two rings, categories). FREE: wild, stray or house individuals (one ring, picking up on top, the gentle
      * ones clockwise from it and the rough ones the other way). OTHER: another owner's pet (one ring).
      * PENANCE: an own pet lying prone awaiting judgement (one ring). SUSPECTED: an own pet that answered a question with a denial (one ring:
-     * press, scold, flick, let go); both end with {@link #FULL_WHEEL}, the way back to the full wheel until the verdict changes. BOUND: fixed,
+     * press, scold, flick, let go); SERVING: an own pet waiting at food under the no-eating-unasked rule (allow_eat straight up). All three end with
+     * {@link #FULL_WHEEL}, the way back to the full wheel until the situation changes. BOUND: fixed,
      * hung or boxed by a tool (one ring, the release first). PINNED: held by a pin (the same four, "pull out pin" first, even when also on a
      * table). CARRIED: in the player's hand (one ring; it is set down, stroked and squeezed with the mouse, {@link HandHold}, never from here).
      * DISTANT: an own pet beyond arm's
-     * reach but in earshot (one ring of what can be said aloud, and its profile window to read). YARD: no pet aimed at (one ring: the four commands to every own pet in
+     * reach but in earshot (one ring of what can be said aloud, and its profile window to read). YARD: no pet aimed at (one ring: the greeting hail, plus the four commands when own pets are in
      * earshot; its hub is the roll call). ROLLCALL: one sector per own pet in earshot (name and bearing), each opens that pet's own wheel.
      */
     public enum Mode {
-        PET(true), FREE(false), OTHER(false), PENANCE(false), SUSPECTED(false), BOUND(false), PINNED(false), CARRIED(false), DISTANT(false), YARD(false), ROLLCALL(false);
+        PET(true), FREE(false), OTHER(false), PENANCE(false), SUSPECTED(false), SERVING(false), BOUND(false), PINNED(false), CARRIED(false), DISTANT(false), YARD(false), ROLLCALL(false);
 
         /** Two rings: the inner ring only opens a category, the outer ring holds the actions. Otherwise one ring of direct actions. */
         public final boolean categories;
@@ -54,7 +55,7 @@ public final class CareWheel {
     private static final List<Group> PET = List.of(
             new Group("warm", List.of("rub", "lift", "praise")),
             new Group("talk", List.of("ask", "ask_good", "question", "decline_event")),
-            new Group("command", List.of("cmd_come", "cmd_follow", "cmd_stay", "cmd_nest")),
+            new Group("command", List.of("cmd_come", "cmd_follow", "cmd_stay", "cmd_nest", "allow_eat")),
             new Group("wear", List.of("unwrap", "take_accessory", "remove_badge")),
             new Group("discipline", List.of("cold", "flick", "dislike", "lay_down")),
             new Group("play", List.of("sing", "exercise", "lie_command", "show_rump")));
@@ -63,10 +64,11 @@ public final class CareWheel {
     private static final List<Group> OTHER = single("rub", WheelService.PROFILE);
     private static final List<Group> PENANCE = single("rub", "cold", "flick", "cmd_nest", FULL_WHEEL);
     private static final List<Group> SUSPECTED = single("question", "cold", "flick", "rub", FULL_WHEEL);
+    private static final List<Group> SERVING = single("allow_eat", "cold", "flick", FULL_WHEEL);
     private static final List<Group> BOUND = single("release", "cold", "flick", "take_accessory");
     private static final List<Group> CARRIED = single("praise", WheelService.PROFILE, "unwrap", "take_accessory", "flick", "cold");
     private static final List<Group> DISTANT = single("cmd_come", "cmd_follow", "cmd_nest", "cold", "cmd_stay", "question", WheelService.PROFILE);
-    private static final List<Group> YARD = single("cmd_come", "cmd_follow", "cmd_nest", "cmd_stay");
+    private static final List<Group> YARD = single(WheelService.HAIL, "cmd_come", "cmd_follow", "cmd_nest", "cmd_stay");
 
     private CareWheel() {}
 
@@ -81,6 +83,7 @@ public final class CareWheel {
             case OTHER -> OTHER;
             case PENANCE -> PENANCE;
             case SUSPECTED -> SUSPECTED;
+            case SERVING -> SERVING;
             case BOUND, PINNED -> BOUND;
             case CARRIED -> CARRIED;
             case DISTANT -> DISTANT;
@@ -104,7 +107,7 @@ public final class CareWheel {
         if (mode == Mode.SUSPECTED && key.equals("rub")) return "rub.letgo";
         if (mode == Mode.SUSPECTED && key.equals("question")) return "question.press";
         if (mode == Mode.FREE && key.equals("cold")) return "cold.free";
-        if (mode == Mode.YARD) return key + ".all";
+        if (mode == Mode.YARD && !key.equals(WheelService.HAIL)) return key + ".all";
         if (mode == Mode.PENANCE && key.equals("cmd_nest")) return "cmd_nest.penance";
         if (mode == Mode.PINNED && key.equals("release")) return "release.pin";
         return key;
