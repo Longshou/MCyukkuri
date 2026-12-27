@@ -1784,91 +1784,32 @@
       "loop": true,
       "requires": ["all"],
       "markers": {
-        "flee": 1.5
+        "flee": 1.5,
+        "burst": 2.75
       },
       "height_keys": [
-        [
-          0,
-          1
-        ],
-        [
-          0.25,
-          1
-        ],
-        [
-          0.55,
-          1.03
-        ],
-        [
-          1.15,
-          1.03
-        ],
-        [
-          1.35,
-          1.02
-        ],
-        [
-          1.8,
-          1.02
-        ],
-        [
-          2.05,
-          1.04
-        ],
-        [
-          2.75,
-          1.04
-        ],
-        [
-          3.05,
-          1
-        ],
-        [
-          3.2,
-          1
-        ]
+        [0, 1],
+        [0.25, 1],
+        [0.55, 1.06],
+        [1.15, 1.06],
+        [1.35, 1.035],
+        [1.8, 1.035],
+        [2.05, 1.08],
+        [2.75, 1.08],
+        [3.05, 1],
+        [3.2, 1]
       ],
       "swell_keys": [
-        [
-          0,
-          1
-        ],
-        [
-          0.25,
-          1
-        ],
-        [
-          0.55,
-          1.06
-        ],
-        [
-          1.15,
-          1.055
-        ],
-        [
-          1.35,
-          1.035
-        ],
-        [
-          1.8,
-          1.035
-        ],
-        [
-          2.05,
-          1.07
-        ],
-        [
-          2.75,
-          1.068
-        ],
-        [
-          3.05,
-          1
-        ],
-        [
-          3.2,
-          1
-        ]
+        [0, 1],
+        [0.25, 1],
+        [0.55, 1.13],
+        [1.15, 1.12],
+        [1.35, 1.07],
+        [1.8, 1.07],
+        [2.05, 1.16],
+        [2.75, 1.15],
+        [3.05, 1],
+        [3.2, 1]
       ],
       "pitch_keys": [
         [
@@ -6350,6 +6291,7 @@
       "label": "帽船上鼓气威吓",
       "duration": 2.8,
       "loop": true,
+      "markers": {"burst": 2.35},
       "requires": ["aquatic_marisa"],
       "faces": [
         [
@@ -6363,7 +6305,7 @@
           "puff_open"
         ]
       ],
-      "lore": "Project design (user 2026-11-04 feedback 2: parents puff at an attacker; the triage item 2 check): the land puff lifts and swells 15% and leaves the braid at its land rest, which sinks it 1.5 model units into the hull aboard. Seated variant: puff face, a 5% swell with a small tremble and a 3 degree glare toward the attacker (the body yaw), no hop, the braid laid out at its boat rest.",
+      "lore": "Project design (user 2026-11-04 feedback 2: parents puff at an attacker; the triage item 2 check): the land puff lifts and swells 15% and leaves the braid at its land rest, which sinks it 1.5 model units into the hull aboard. Seated variant: puff face, a swell mostly upwards (8% wide, 12% high; the basin leaves no room at the sides) with a small tremble and a 3 degree glare toward the attacker (the body yaw), no hop, the braid laid out at its boat rest.",
       "triggers": [
         "protective puff while seated in the hat boat"
       ],

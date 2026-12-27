@@ -8052,7 +8052,7 @@
       "steps": [
         {
           "clip": "puff",
-          "intensity": 0.7,
+          "intensity": 0.65,
           "tempo": 0.35,
           "faces": [[0, "puff_open"]]
         }
@@ -8066,7 +8066,7 @@
       "steps": [
         {
           "clip": "puff",
-          "intensity": 1.15,
+          "intensity": 1.0,
           "tempo": 0.35,
           "faces": [[0, "puff_open"]]
         }
@@ -8080,7 +8080,7 @@
       "steps": [
         {
           "clip": "puff",
-          "intensity": 1.65,
+          "intensity": 1.35,
           "tempo": 0.35,
           "faces": [[0, "puff_open"]]
         }
@@ -8094,7 +8094,7 @@
       "steps": [
         {
           "clip": "puff",
-          "intensity": 2.2,
+          "intensity": 1.8,
           "tempo": 0.35,
           "faces": [[0, "puff_open"]]
         }
@@ -8108,7 +8108,7 @@
       "steps": [
         {
           "clip": "puff",
-          "intensity": 0.7,
+          "intensity": 0.65,
           "tempo": 0.35,
           "faces": [[0, "snarl"]]
         }
@@ -8122,7 +8122,7 @@
       "steps": [
         {
           "clip": "puff",
-          "intensity": 1.15,
+          "intensity": 1.0,
           "tempo": 0.35,
           "faces": [[0, "snarl"]]
         }
@@ -8136,7 +8136,7 @@
       "steps": [
         {
           "clip": "puff",
-          "intensity": 1.65,
+          "intensity": 1.35,
           "tempo": 0.35,
           "faces": [[0, "snarl"]]
         }
@@ -8150,7 +8150,7 @@
       "steps": [
         {
           "clip": "puff",
-          "intensity": 2.2,
+          "intensity": 1.8,
           "tempo": 0.35,
           "faces": [[0, "snarl"]]
         }
@@ -8163,7 +8163,7 @@
       "steps": [
         {
           "clip": "puff",
-          "intensity": 0.45,
+          "intensity": 0.4,
           "tempo": 0.35,
           "faces": [[0, "braced_glare"]]
         }
