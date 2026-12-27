@@ -56,6 +56,7 @@ from urllib.parse import urlencode
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
+import busy
 import headless_server as server
 from serve_review import REVIEW_BASE
 
@@ -2604,6 +2605,19 @@ def main():
                 print(f'试玩 {named.label if named else scene}：{"通过" if record["verdict"] == "pass" else "不通过"}{note}')
             print(json.dumps(records, ensure_ascii=False, sort_keys=True, indent=2))
             return 0
+        if args.command == 'video' or (args.command == 'inbox' and args.action == 'video'):
+            playing = busy.is_playing()
+            if playing and busy.should_route_colab(playing=playing):
+                no_external = (args.command == 'inbox' or (
+                    not getattr(args, 'scene', None) and not getattr(args, 'before', None)))
+                if no_external:
+                    reasons = ', '.join(busy.playing_reasons()) or 'forced'
+                    print(f'busy: user is playing ({reasons}); routing preview video to Colab', flush=True)
+                    ran, rc = busy.run_colab_command(ROOT, ['python3', 'scripts/preview.py', *sys.argv[1:]],
+                                                     machine='highmem', label='preview', timeout=2400)
+                    if ran:
+                        return rc
+            busy.apply_low_limits(playing=playing)
         if args.command not in ('inbox', 'hub'):
             if hasattr(args, 'columns') and args.columns < 1:
                 raise ValueError('columns must be positive')

@@ -474,20 +474,13 @@ def list_gates(gates=GATES):
 
 
 def yield_to_desktop():
-    """Run this process and the compilers and tests it starts (which inherit it) at below-normal CPU priority, so several
-    packages gating at once don't make the user's desktop lag (user 12-21: 「我的电脑开始卡顿」)."""
-    if sys.platform == 'win32':
-        import ctypes
-        ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(), 0x00004000)  # BELOW_NORMAL_PRIORITY_CLASS
-    else:
-        try:
-            os.nice(5)
-        except OSError:
-            pass
+    """Apply process priority (and 4-thread affinity while playing) via shared scripts/busy.py."""
+    import busy
+    busy.apply_low_limits()
 
 
 def main(argv=None):
-    yield_to_desktop()
+    import busy
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--changed', metavar='REV', help='the revision to compare with (merge base, working tree, untracked files)')
     parser.add_argument('--where', choices=('land', 'ci'), help='the place to run for (default: every gate)')
@@ -502,6 +495,32 @@ def main(argv=None):
         list_gates()
         return 0
     changed = changed_paths(ROOT, args.changed) if args.changed else None
+    selected = select(changed, args.where, GATES, ROOT)
+    playing = busy.is_playing()
+    if (not args.dry_run and args.changed and any(not g.quick for g in selected)
+            and busy.should_route_colab(playing=playing)):
+        tree_hash = clean_tree_hash(ROOT)
+        cached = load_gate_cache(tree_hash) if (tree_hash and not args.no_cache) else {}
+        need_heavy = any(not g.quick and cache_key_for(g, changed, ROOT, args.changed, args.where) not in cached
+                         and g.name not in cached for g in selected)
+        if need_heavy:
+            reasons = ', '.join(busy.playing_reasons()) or 'forced'
+            print(f'busy: user is playing ({reasons}); routing gates to Colab', flush=True)
+            remote = ['python3', 'scripts/gates.py', '--changed', args.changed]
+            if args.where:
+                remote += ['--where', args.where]
+            if args.keep_going:
+                remote.append('--keep-going')
+            if args.no_cache:
+                remote.append('--no-cache')
+            ran, rc = busy.run_colab_command(ROOT, remote, machine='highmem', label='gates', timeout=2400)
+            if ran:
+                if rc == 0 and tree_hash and not args.no_cache:
+                    for gate in selected:
+                        record_gate_pass(ROOT, cache_key_for(gate, changed, ROOT, args.changed, args.where),
+                                         tree_hash=tree_hash)
+                return rc
+    busy.apply_low_limits(playing=playing)
     return run_gates(changed, args.where, rev=args.changed, dry_run=args.dry_run,
                      keep_going=args.keep_going, use_cache=not args.no_cache)
 

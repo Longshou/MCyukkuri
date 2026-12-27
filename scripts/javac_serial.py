@@ -1,8 +1,9 @@
 """Run scripts/javac_check.sh for one worktree through a machine-wide FIFO queue.
 
 Usage: <py> scripts/javac_serial.py <worktree-dir> [--full] [maxlines]
-Two compiles at a time, and one per worktree: checks of the same worktree take turns because they share its class cache, and
-two of them writing it at once can drop classes that tests then fail to load.
+Routes to Colab while the user is playing (`scripts/busy.py`); falls back locally on 4 threads, lowest priority, 1 slot.
+When idle, runs up to 3 compiles at a time (if free memory allows), and always one per worktree because checks of the
+same worktree share its class cache and two writing it at once can drop classes that tests then fail to load.
 Waiters take a ticket (`.local/tmp/javac-queue/<start-ns>-<pid>`) and are served oldest first, so nobody starves; a ticket not
 refreshed for 90 s (its process died) is dropped, and a slot or worktree lock older than 15 minutes, or whose owner process is gone, is treated as stale.
 Slot 0 keeps the old lock name so a waiter started by the previous version still excludes correctly.
@@ -13,12 +14,17 @@ import os, shutil, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import busy
 import headless_server
 ROOT = str(headless_server.COMMON)
 TMP = os.path.join(ROOT, ".local", "tmp")
 QUEUE = os.path.join(TMP, "javac-queue")
-LOCKS = [os.path.join(TMP, "javac-serial.lock"), os.path.join(TMP, "javac-serial.lock.1")]
-SLOTS = 2
+LOCKS = [
+    os.path.join(TMP, "javac-serial.lock"),
+    os.path.join(TMP, "javac-serial.lock.1"),
+    os.path.join(TMP, "javac-serial.lock.2"),
+]
+SLOTS = 3
 BASH = r"C:\Program Files\Git\bin\bash.exe" if os.name == "nt" else (shutil.which("bash") or "bash")
 # The checkout that asked for the check supplies its own script; pkg.py lends this one the main checkout's copy.
 CHECK = os.environ.get("MCY_JAVAC_SCRIPT") or os.path.join(ROOT, "scripts", "javac_check.sh")
@@ -138,8 +144,22 @@ if __name__ == "__main__":
         print("USER HOLD: the user has forbidden local compiling and smoke runs for now. Do not retry, do not compile another way "
               "(no javac, no Gradle, no smoke_museum.py). Report javac and smoke as 'not run (user hold)' and finish the rest.", flush=True)
         sys.exit(3)
-    # Below normal priority; the shell, javac and the test JVM inherit it.
-    headless_server.below_normal_priority()
+    playing = busy.is_playing()
+    if busy.should_route_colab(playing=playing):
+        reasons = ", ".join(busy.playing_reasons()) or "forced"
+        print(f"busy: user is playing ({reasons}); routing javac to Colab", flush=True)
+        ran, rc = busy.run_colab_command(WORKTREE, ["bash", "scripts/javac_check.sh", ".", *sys.argv[2:]],
+                                         machine="highmem", label="javac", timeout=1800)
+        if ran:
+            if rc == 0 and os.path.isdir(WORKTREE):
+                try:
+                    import gates
+                    gates.record_gate_pass(WORKTREE, "javac")
+                except Exception:
+                    pass
+            sys.exit(rc)
+    SLOTS = busy.compile_slots(playing=playing)
+    busy.apply_low_limits(playing=playing)
     lock = None
     try:
         lock = acquire()

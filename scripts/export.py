@@ -32,6 +32,7 @@ import time
 from export_registry import load as read, save as write, shared_checkout
 from export_stamps import (RepoSnapshot, STAMP_DIR, check_stamp, load_trace,
                            stamp_path, trace_environment, trace_folder, write_stamp)
+import busy
 import headless_server as server
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -701,7 +702,7 @@ def _check_or_fallback(row, snap, logs):
 
 
 def main():
-    server.below_normal_priority()
+    playing = busy.is_playing()
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('command', nargs='?', choices=['motion'])
     ap.add_argument('clips', nargs='*')
@@ -730,6 +731,17 @@ def main():
     ap.add_argument('--report', type=Path, default=ROOT/'.local/reports/export/results.json')
     args = ap.parse_args()
     readonly = args.check or args.verify
+    heavy = (args.command == 'motion' or args.write or args.verify)
+    if heavy and busy.should_route_colab(playing=playing):
+        reasons = ', '.join(busy.playing_reasons()) or 'forced'
+        print(f'busy: user is playing ({reasons}); routing export to Colab', flush=True)
+        ran, rc = busy.run_colab_command(ROOT, ['python3', 'scripts/export.py', *sys.argv[1:]],
+                                         machine='highmem', label='export', timeout=3600)
+        if ran:
+            return rc
+    busy.apply_low_limits(playing=playing)
+    if playing and args.jobs > 1:
+        args.jobs = 1
     args.model = [name for value in args.model for name in value.split(',')]
     if args.dry_run and not args.register:
         ap.error('--dry-run requires --register')
