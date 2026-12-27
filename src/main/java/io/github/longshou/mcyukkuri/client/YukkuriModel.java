@@ -122,9 +122,9 @@ public final class YukkuriModel {
     public static final ResourceManagerReloadListener RELOAD = YukkuriModelLoader::reload;
     private static Map<String, YukkuriModel> models = Map.of();
     private static YukkuriModel[] loadedModels = new YukkuriModel[0];
-    private static Map<String, JsonObject> detachedBadges = Map.of();
+    private static Map<String, BadgeDraw.DetachedMount> detachedBadges = Map.of();
     /** Null preserves that table, retaining the original staged reload publication points. */
-    static void install(Map<String,YukkuriModel> loaded,Map<String,JsonObject> badges) {
+    static void install(Map<String,YukkuriModel> loaded,Map<String,BadgeDraw.DetachedMount> badges) {
         if(loaded!=null){
             models=loaded;
             loadedModels=loaded.values().toArray(YukkuriModel[]::new);
@@ -135,7 +135,7 @@ public final class YukkuriModel {
     boolean installBadgeMount(JsonObject mount){
         int first=mount.get("triangle").getAsInt();
         boolean belongs=parts.stream().anyMatch(p->p.name.equals(mount.get("part").getAsString())&&first>=p.start&&first+3<=p.start+p.count);
-        if(sourceHash.matches(mount.get("model_sha256").getAsString())&&belongs){badgeMount=mount;return true;}
+        if(sourceHash.matches(mount.get("model_sha256").getAsString())&&belongs){badgeMount=BadgeDraw.Mount.parse(mount);return true;}
         return false;
     }
     static final float DEGREES = Compose.DEGREES;
@@ -279,7 +279,7 @@ public final class YukkuriModel {
     }
     // ==== geometry and anatomy ====
     private boolean warnedWoundMismatch;
-    private JsonObject badgeMount;
+    private BadgeDraw.Mount badgeMount;
     private final BadgeDraw badgeDraw=new BadgeDraw(this);
     private final Binding[] bindings;
     private final ClipBlend fitted;
@@ -1285,8 +1285,8 @@ public final class YukkuriModel {
         return new Part(original.name,start,count,original.anatomy,original.cardNormal);
     }
 
-    JsonObject badgeMount(){return badgeMount;}
-    static JsonObject detachedBadge(String name){return detachedBadges.get(name);}
+    BadgeDraw.Mount badgeMount(){return badgeMount;}
+    static BadgeDraw.DetachedMount detachedBadge(String name){return detachedBadges.get(name);}
     String id(){return id;}
     List<Part> parts(){return parts;}
     float[] restVertices(){return restVertices;}
