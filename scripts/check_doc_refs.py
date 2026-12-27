@@ -26,8 +26,7 @@ import urllib.parse
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ('docs/FEATURES.md', 'docs/features/*.md', 'docs/TODO.md', 'docs/roles/*.md', 'AGENTS.md', 'scripts/README.md',
-        'art/CATALOG.md', 'wiki/**/*.md')
-GENERATED = 'wiki/reference-library/'
+        'art/CATALOG.md', 'wiki/**/*.md', 'wiki/llms.txt')
 SCENE_DOCS = {'docs/FEATURES.md', 'docs/TODO.md'}
 SCENE_NUMBERS = 'scripts/museum_scene_numbers.json'
 WATCH = 'scripts/playtest_watch.json'
@@ -248,7 +247,7 @@ def main():
         targets = [path for path in dict.fromkeys(args.paths)
                    if path in checks.tracked_set and (path.endswith('.md') or path in (SCENE_NUMBERS, WATCH))]
     else:
-        targets = [path for path in git_ls(*DOCS) if not path.startswith(GENERATED)]
+        targets = [path for path in git_ls(*DOCS)]
     code = checks.run(targets)
     return code if args.check else 0
 

@@ -22,31 +22,20 @@ def grid(width, height, start, *rows):
 
 def eye(start, *rows): return grid(15, 12, start, *rows)
 def mouth(start, *rows): return grid(14, 12, start, *rows)
+def tear(start, *rows): return grid(15, 16, start, *rows)
 
 
-# Part id -> rows. Both eyes take the same rows; a tear is mirrored for the right side. A predator gets the exporter's fangs in an open mouth.
+# Part id -> rows. Both eyes take the same rows, PAIRS says otherwise; a tear is mirrored for the right side. A predator gets the exporter's fangs in an open mouth.
 ART = {
-    # Lids that hang to the outer side, a dull iris with one small glint left in it.
-    'eye.droop_l': eye(4, '........AAA....', '.....AAAPPPA...', '..AAAPPPPPPA...', '...APPDPPPPA...', '...APPPPPPPA...', '....AHHHHHA....', '.....AAAAA.....'),
-    'eye.droop_r': eye(4, '....AAA........', '...APPPAAA.....', '...APPPPPPAAA..', '...APPPPDPPA...', '...APPPPPPPA...', '....AHHHHHA....', '.....AAAAA.....'),
-    'mouth.limp': mouth(4, '.....WWWW.....', '....WMMMMW....', '....WMTTMW....', '.....WWWW.....'),
-    # As large as an eye gets (eye.sparkle), nothing in it but the food.
-    'eye.wide_dark': eye(1, '.....AAAAA.....', '....ABBCCCA....', '...ABBBBCCCA...', '..ACBBBBCCCCA..', '..ACBBBCCCCCA..', '..ACCCCCCCCCA..', '..ACCCCCCCCCA..', '..ACCCCCCCBCA..',
-                         '...ACCCCCBCA...', '....AEEEEEA....', '.....AAAAA.....'),
-    # mouth.open_smile, with the drool of the wide oval mouth welling over the tongue.
-    'mouth.eager_wet': mouth(2, '..AAAAAAAAAA..', '..AMMMMMMMMA..', '..AMMMMMMMMA..', '..AMTTTTTTMA..', '...ATTTTUTA...', '....ATTTUA....', '.....AAAUA....'),
 }
 # Pairs of parts that differ from side to side.
-PAIRS = {'eye.droop': ('eye.droop_l', 'eye.droop_r')}
+PAIRS = {}
 # id: (label, what it says, eye, brow, blush, tear, mouth, effect)
 FACES = {
-    'hungry_listless': ('饿得没精神', '眼皮往下耷拉，眼里只剩一点小光，嘴松松地张着。', 'droop', 'worry_calm', 'normal', 'none', 'limp', 'none'),
-    'hungry_greedy': ('饿极了，看见吃的', '眼睛瞪到最大，嘴是平常张开的大小，淌一滴口水。', 'wide_dark', 'perked', 'normal', 'none', 'eager_wet', 'drop_low'),
 }
 # Page -> [(what is asked for, the scene, the face shown there now, the proposals[, the one form it is about])]. A proposal is a face, `face@degrees` with the body
 # turned that far, or `face>face` for two beats after each other.
 PAGES = {
-    'r7': [('饿极了，看见吃的', '饿了很久，忽然看见吃的。', 'open_drool', ['hungry_greedy'])],
 }
 
 

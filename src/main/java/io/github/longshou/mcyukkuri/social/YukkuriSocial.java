@@ -803,7 +803,7 @@ public final class YukkuriSocial implements MotorOwner {
 
     private boolean mayRequestFrom(LivingEntity person) {
         if (person instanceof HumanNpc resident && resident.attendingKiosk()) return resident.offersKioskFoodTo(entity);
-        return entity.life().seeksOfferedFood(person) || entity.status().identity().free();
+        return entity.life().seeksOfferedFood(person) || entity.status().identity() == Identity.STRAY;
     }
 
     private boolean offersFood(LivingEntity person) {

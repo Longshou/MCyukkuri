@@ -72,9 +72,13 @@ public final class SocialDisposition {
         var personality = entity.life().personality();
         java.util.UUID id = other == null ? null : other.getUUID();
         boolean owned = id != null && entity.pet().ownedBy(id);
+        int fear = relation.fear();
+        if (!owned && target == Disposition.Target.PERSON && entity.pet().isPet() && entity.pet().owner() != null) {
+            fear = Math.max(fear, (int) Math.round(ownerDread(entity, entity.pet().owner()) * 60));
+        }
         String harmed = id == null ? "" : entity.person().harmedKind(id);
         return new Disposition.Inputs(personality.temperament(), group(entity), speciesLean(entity), grown(entity),
-                relation.closeness(), relation.fear(), "struck_me".equals(harmed), "struck_kin".equals(harmed),
+                relation.closeness(), fear, "struck_me".equals(harmed), "struck_kin".equals(harmed),
                 selfEsteem(entity), entity.mind().unease(), entity.body().healthRatio(),
                 owned ? ownerTie(entity) : 0, owned ? ownerDread(entity, id) : 0, target, tool);
     }

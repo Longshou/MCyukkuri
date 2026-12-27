@@ -43,7 +43,7 @@ import net.minecraft.world.phys.Vec3;
  * hull gives it its room (the aquatic drive reads the same awareness).
  */
 public final class PersonGoal extends DriveGoal {
-    private enum Act { MEET, SIGN, FOLLOWED, KEEP_OFF, STAND_BY, WATCH, CHECK }
+    private enum Act { MEET, SIGN, FOLLOWED, KEEP_OFF, STAND_BY, WATCH, CHECK, LEAVE }
     /**
      * Lost this long (ticks) it wonders where the person is, later each time it found them still there. First it glances where they were;
      * with nobody there it asks, and looks round this long.
@@ -52,14 +52,11 @@ public final class PersonGoal extends DriveGoal {
     /** The least a person must have been on its mind for it to make sure they are gone, and to say so and be glad of it. */
     private static final double MINDED = .25;
     /** How long it keeps its eyes on the person once it has its room again. */
-    private static final int SETTLE = 40, STAND_BY = 160, PUFF_EVERY = 240, WALK_LIMIT = 160, ACT_HOLD = 45, SIGN_HOLD = 24, WARY_HOLD = 60;
+    private static final int SETTLE = 40, STAND_BY = 160, PUFF_EVERY = 240, WALK_LIMIT = 160, ACT_HOLD = 45, SIGN_HOLD = 24, WARY_HOLD = 60, INSOLENT_WAIT = 180;
     /** The shortest look at one who presses in before it answers. */
     private static final int FIRST_LOOK = 16;
-    /** One that slips away faces them this long (ticks) first; it cries out this often. */
-    private static final int STARTLE = 20;
-    private static final float CRY_OFTEN = .7F;
     /** A young one is reached for within {@link #REACH} (blocks). */
-    private static final double CURIOUS_STOP = 2.8, INGRATIATE_STOP = 2.6, REACH = 1.5;
+    private static final double REACH = 1.5;
     /** Coming on again this soon (ticks) after it had drawn back to its room is pressing on. */
     private static final long PRESSED_ON = 600;
 
@@ -69,17 +66,18 @@ public final class PersonGoal extends DriveGoal {
     private PersonMath.Answer answer;
     private LivingEntity from;
     /** Its wariness of the one it draws back from, as this began. */
-    private double wary;
+    private double wary, watchStop = Double.NaN;
     private Vec3 stand;
-    /** How fast it draws back. */
+    /** How fast it draws back, and its pause before slipping away. */
     private double pace;
+    private int startleBeat;
     private final Set<BlockPos> tried = new HashSet<>();
     private int ticks, settled;
-    private boolean cowers, acted;
+    private boolean cowers, lookedBack, insolentStood;
     /** The look and words belong to one stir; which lines a person has had is the speech matter's to remember. */
-    private long watchedFor = -1, spokenFor = -1, askedFor = -1, glancesFor = -1, drewBackAt, puffAt;
-    /** Whom it last drew back from as far as it wanted. */
-    private UUID drewBackFrom;
+    private long watchedFor = -1, spokenFor = -1, askedFor = -1, glancesFor = -1, drewBackAt, puffAt, insolentAt;
+    /** Whom it last drew back from as far as it wanted, and whom it was last insolent toward. */
+    private UUID drewBackFrom, insolentTo;
     private boolean roomed;
     private String spokenReason = "";
     private int glances;
@@ -121,9 +119,13 @@ public final class PersonGoal extends DriveGoal {
     }
 
     private Act choose(ThreatEvidence.Fix fix) {
+        boolean insolentGone = insolentTo != null && insolentTo.equals(fix.id()) && !person().knowsHarm()
+                && (!fix.perceived() && fix.age(now()) >= LOST * 3 || fix.perceived() && fix.distance(body) > PersonMath.NEAR + 2);
+        if (insolentGone) return Act.LEAVE;
         if (!fix.perceived()) return person().minded() >= MINDED && fix.age(now()) >= LOST * (1 + (glancesFor == person().stirredAt() ? glances : 0)) ? Act.CHECK : null;
+        // Hunger overcoming fear yields directly to the one begging path in YukkuriLife.
+        if (body.life().begging() && !person().knowsHarm() && !"came_running".equals(person().reason())) return null;
         var greeting = person().greeting();
-        // First it notices: whatever ordinary thing it does, and whatever it goes on to do about them.
         if (greeting == PersonAwareness.Greeting.MEET) return Act.MEET;
         var attitude = person().attitude();
         if (person().followed()) return Act.FOLLOWED;
@@ -134,7 +136,11 @@ public final class PersonGoal extends DriveGoal {
                 && fix.at().distanceTo(person().ward().position()) < 6) return Act.STAND_BY;
         if (body.isPassenger() && person().press() > 0 && DomainHooks.escapes(body)) return null;
         if (greeting == PersonAwareness.Greeting.SIGN) return Act.SIGN;
-        return attitude != Attitude.EASY && attitude != Attitude.INGRATIATE && watchedFor != person().stirredAt() ? Act.WATCH : null;
+        if (attitude == Attitude.INSOLENT && insolentTo != null && insolentTo.equals(fix.id())
+                && !insolentStood && now() - insolentAt >= INSOLENT_WAIT && fix.distance(body) <= PersonMath.NEAR) {
+            return Act.WATCH;
+        }
+        return attitude != Attitude.EASY && watchedFor != person().stirredAt() ? Act.WATCH : null;
     }
 
     private double want(Act of) {
@@ -147,6 +153,7 @@ public final class PersonGoal extends DriveGoal {
             case STAND_BY -> (58 + 24 * body.life().personality().attachment() / 100.0) * (1 - .6 * person().quiet());
             case WATCH -> 30 + 35 * person().alert();
             case CHECK -> 55 + 25 * person().minded();
+            case LEAVE -> 60;
         };
     }
 
@@ -170,8 +177,10 @@ public final class PersonGoal extends DriveGoal {
         wary = sent ? SocialDisposition.humanWariness(body, sender, body.life().personality().relation(sender.getUUID())) : person().wariness();
         answer = null;
         ticks = settled = 0;
-        cowers = acted = roomed = false;
+        cowers = lookedBack = roomed = false;
         pace = 1.1;
+        startleBeat = 16;
+        watchStop = Double.NaN;
         stand = null;
         tried.clear();
         still();
@@ -212,8 +221,15 @@ public final class PersonGoal extends DriveGoal {
             }
             case WATCH -> {
                 watchedFor = person().stirredAt();
-                // From afar it only watches.
-                if (wary > .3 || "careful".equals(tone) || body.life().personality().boldness() >= 50) look(reason, person().stage().id(), tone);
+                if (person().attitude() == Attitude.INSOLENT && insolentTo != null && insolentTo.equals(from.getUUID())
+                        && !insolentStood && now() - insolentAt >= INSOLENT_WAIT && body.distanceTo(from) <= PersonMath.NEAR) {
+                    insolentStood = true;
+                    facePerson();
+                    Performances.play(body, "anger.territory_warn", Facts.of("person_insolent_stand").to(from).reason("insolent_stand").phase("wary").tone("insolent"));
+                    GameplayLog.event(body, "social", "human insolent stand target={} distance={}", from.getUUID(), round(body.distanceTo(from)));
+                } else if (wary > .3 || "careful".equals(tone) || body.life().personality().boldness() >= 50) {
+                    look(reason, person().stage().id(), tone);
+                }
                 GameplayLog.event(body, "social", "human watch target={} wariness={} attitude={} stage={} reason={} tone={} ticks={}",
                         from.getUUID(), round(wary), person().attitude(), person().stage().id(), reason, tone, PersonMath.look(wary));
             }
@@ -223,12 +239,18 @@ public final class PersonGoal extends DriveGoal {
                 GameplayLog.event(body, "person", "looks whether it has gone person={} lost_for={} minded={}", fix.id(), fix.age(now()), round(person().minded()));
             }
             case STAND_BY -> GameplayLog.event(body, "person", "stands by its young person={} young={}", from.getUUID(), person().ward().getUUID());
+            case LEAVE -> {
+                insolentTo = null;
+                insolentStood = false;
+                Performances.play(body, "anger.human_retreat", Facts.of("person_insolent_leave").to(from).reason("insolent_leave").phase("ended").tone("insolent"));
+                GameplayLog.event(body, "social", "human insolent leave target={}", fix.id());
+            }
         }
         return true;
     }
 
     @Override public boolean stillValid() {
-        return act == Act.CHECK || act != null && from != null && from.isAlive() && from.level() == body.level();
+        return act == Act.CHECK || act == Act.LEAVE || act != null && from != null && from.isAlive() && from.level() == body.level();
     }
 
     @Override public Step advance() {
@@ -241,6 +263,7 @@ public final class PersonGoal extends DriveGoal {
             case STAND_BY -> standBy();
             case WATCH -> person().press() > 0 ? Step.DONE : hold(PersonMath.look(wary));
             case CHECK -> check();
+            case LEAVE -> Step.DONE;
         };
     }
 
@@ -265,73 +288,102 @@ public final class PersonGoal extends DriveGoal {
             person().greeted();
             answerPerson();
             ticks = 0;
-            return Step.RUNNING;
+            return answer == PersonMath.Answer.BEG ? Step.DONE : Step.RUNNING;
         }
         return switch (answer) {
-            case SLIP -> slip();
-            case CURIOUS -> approachAndAct(CURIOUS_STOP, true);
-            case BEG -> approachAndAct(INGRATIATE_STOP, false);
-            case GREET, SHOW_OFF -> hold(ACT_HOLD);
-            case WARY -> person().press() >= PersonMath.URGENT_PRESS ? Step.DONE : hold(WARY_HOLD);
+            case AVOID -> avoid();
+            case WATCH -> watchCloser();
+            case INSULT, GREET -> hold(ACT_HOLD);
+            case BEG -> Step.DONE;
         };
     }
 
     private void answerPerson() {
         var p = body.life().personality();
+        var t = p.temperament();
         var relation = p.relation(from.getUUID());
-        boolean owned = SocialDisposition.group(body) == Disposition.Group.OWNED;
+        var group = SocialDisposition.group(body);
+        boolean owned = group == Disposition.Group.OWNED;
         boolean known = relation.closeness() >= BondLevels.TRUST_AT_20;
-        boolean cocky = !owned && !known && p.boldness() >= 60 && !body.mind().feeling().subdued()
-                && SocialDisposition.disposition(body, from).insolence() >= .38;
-        answer = PersonMath.answer(person().attitude(), body.life().seeksOfferedFood(from), cocky);
+        boolean harmed = person().knowsHarm();
+        answer = PersonMath.answer(person().attitude(), person().begCourage(), harmed);
         // One in a hat on the water answers from its seat.
-        if (body.isPassenger() && (answer == PersonMath.Answer.SLIP || answer == PersonMath.Answer.CURIOUS || answer == PersonMath.Answer.BEG))
-            answer = PersonMath.Answer.WARY;
+        if (body.isPassenger() && (answer == PersonMath.Answer.AVOID || answer == PersonMath.Answer.BEG))
+            answer = PersonMath.Answer.WATCH;
         String reason = person().reason();
         String tone = SocialDisposition.tone(body, from);
+        double felt = wary * (1 - .55 * person().quiet());
         // The look is over: its held face would refuse what it answers with.
         body.cancelReaction();
         GameplayLog.event(body, "social", "human meet target={} answer={} attitude={} distance={} tone={}",
                 from.getUUID(), answer, person().attitude(), round(body.distanceTo(from)), tone);
         switch (answer) {
-            case SLIP -> {
-                // Startled, mostly with its own small cry, and off no faster than it is afraid.
-                String cry = body.getRandom().nextFloat() < CRY_OFTEN ? "person_slip_cry" : "";
+            case AVOID -> {
+                String cry = body.getRandom().nextDouble() < PersonMath.cryChance(felt, t.timid()) ? "person_slip_cry" : "";
                 Performances.play(body, "fear.human_retreat", Facts.of(cry).to(from).reason(reason).phase(PersonMath.Stage.DRAW_BACK.id()).tone(tone));
-                pace = .7 + .5 * wary;
+                pace = PersonMath.retreatPace(felt, t.timid());
+                startleBeat = PersonMath.startleBeat(felt);
+                lookedBack = body.getRandom().nextDouble() < PersonMath.lookBackChance(felt, t.curious());
             }
-            case WARY -> {
-                look(reason, "wary", tone);
+            case WATCH -> {
+                watchStop = PersonMath.watchCloserStop(t.boldness() / 100.0, t.curious(), wary, harmed, group == Disposition.Group.STRAY);
+                String watchLine = group == Disposition.Group.STRAY && body.life().seeksOfferedFood(from) ? "person_food_in_hand"
+                        : Double.isFinite(watchStop) ? "person_curious_watch" : "";
+                if (watchLine.isEmpty()) look(reason, "wary", tone);
+                else react("fear.human_watch", watchLine, reason, "wary", tone, t.boldness() >= 50 ? "bold" : "");
                 body.fillIdleReactionClip(YukkuriAction.LOOK_AROUND);
+                GameplayLog.event(body, "social", "human watch target={} wariness={} attitude={} stage={} reason={} tone={} stop={}",
+                        from.getUUID(), round(wary), person().attitude(), person().stage().id(), reason, tone,
+                        Double.isNaN(watchStop) ? "stay" : round(watchStop));
             }
-            case SHOW_OFF -> {
-                react("joy.human_greeting", "", "curious_approach", "approached", "proud".equals(tone) ? tone : "insolent", "");
-                // A boast of its own, not the greeting the others share: one beside it greeting does not silence it.
-                if (body.distanceTo(from) <= PersonMath.NEAR) body.speakTo("person_show_off", from);
-                body.fillIdleReactionClip(YukkuriAction.PROUD);
-                GameplayLog.event(body, "social", "human show off target={}", from.getUUID());
+            case INSULT -> {
+                boolean food = body.life().seeksOfferedFood(from);
+                String line = food ? "person_insolent_food" : "person_insolent_near";
+                insolentTo = from.getUUID();
+                insolentAt = now();
+                insolentStood = false;
+                Performances.play(body, "anger.territory_warn", Facts.of(line).to(from).reason(food ? "food_in_hand" : "insolent_near").phase("wary").tone("insolent"));
+                body.fillIdleReactionClip(YukkuriAction.PUFF);
+                GameplayLog.event(body, "social", "human insult target={} line={} distance={}", from.getUUID(), line, round(body.distanceTo(from)));
             }
             case GREET -> {
-                boolean warm = "welcoming".equals(tone) || "polite".equals(tone);
-                react("joy.human_greeting", known ? "person_known_near" : warm ? "person_curious_approach" : "person_stranger_near",
-                        "curious_approach", "approached", tone, "");
+                react("joy.human_greeting", known ? "person_known_near" : "person_stranger_near",
+                        "stranger_near", "approached", tone, "");
                 body.fillIdleReactionClip(owned ? YukkuriAction.BOW : YukkuriAction.GREET);
             }
-            case CURIOUS -> GameplayLog.event(body, "social", "human curious approach target={} distance={} tone={}",
-                    from.getUUID(), round(body.distanceTo(from)), tone);
-            case BEG -> GameplayLog.event(body, "social", "human ingratiate target={} distance={} tone={}",
-                    from.getUUID(), round(body.distanceTo(from)), tone);
+            case BEG -> {
+                // Hand straight off to the single HungryBeg path in YukkuriLife.
+                body.life().replanNow();
+                GameplayLog.event(body, "social", "human beg handoff target={} courage={} nutrition={}",
+                        from.getUUID(), round(person().begCourage()), Math.round(body.life().nutrition()));
+            }
         }
     }
 
-    /** A beat facing them, then off; {@link #keepOff} ends with a look back. */
-    private Step slip() {
-        if (ticks < STARTLE) {
+    /** A short beat facing them (shorter when panicked), then off to parent, den, cover, or away. */
+    private Step avoid() {
+        if (ticks < startleBeat) {
             facePerson();
             return Step.RUNNING;
         }
-        if (ticks == STARTLE) pickStand();
+        if (ticks == startleBeat) pickStand();
         return keepOff();
+    }
+
+    /** Watches from where it is; only an exceptionally bold and curious wild one edges slightly closer. */
+    private Step watchCloser() {
+        if (person().press() >= PersonMath.URGENT_PRESS || "came_running".equals(person().reason())) return Step.DONE;
+        if (!Double.isNaN(watchStop) && !body.isPassenger()) {
+            double dist = body.distanceTo(from);
+            if (dist > watchStop + .4 && ticks < WALK_LIMIT / 2) {
+                var dest = SurfaceApproach.beside(body, from, watchStop, 1.0);
+                if (dest != null && SurfaceApproach.walkResult(body, dest, from, .8) == SurfaceApproach.Result.MOVING)
+                    return Step.RUNNING;
+            }
+            watchStop = Double.NaN;
+            still();
+        }
+        return hold(WARY_HOLD);
     }
 
     private void sayFollowed(String tone) {
@@ -391,56 +443,23 @@ public final class PersonGoal extends DriveGoal {
                 && !(body.life().personality().temperament().is(Gate.TIMID) && body.person().wariness() >= .55)) line = "";
         if (line.isEmpty() && from != null && from.getUUID().equals(drewBackFrom) && now() - drewBackAt < PRESSED_ON
                 && !reason.startsWith("struck"))
-            line = "insolent".equals(tone) ? "person_insolent_shoo" : "person_keeps_following";
+            line = "insolent".equals(tone) ? "person_insolent_stand" : "person_keeps_following";
+        if ("sent_off".equals(reason) && "insolent".equals(tone)) line = "person_insolent_refuse";
         if (afraid) react("fear.human_retreat", line, reason, PersonMath.Stage.DRAW_BACK.id(), tone, "");
         else react("anger.human_retreat", line, reason, PersonMath.Stage.DRAW_BACK.id(), tone,
                 body.life().personality().boldness() >= 50 ? "bold" : "");
     }
 
-    /** CURIOUS and INGRATIATE as real visible acts: edge closer (stopping safely short) then greet/peek or bow/beg with settled tone. */
-    private Step approachAndAct(double stopDist, boolean curious) {
-        if (person().press() > 0) return Step.DONE;
-        if (!acted) {
-            double dist = body.distanceTo(from);
-            // Walked on before it got there: it goes back to its life.
-            if (dist > PersonMath.NEAR + 3) return Step.DONE;
-            if (dist > stopDist + .4 && ticks < WALK_LIMIT) {
-                var dest = SurfaceApproach.beside(body, from, stopDist, 1.0);
-                if (dest != null && SurfaceApproach.walkResult(body, dest, from, .85) == SurfaceApproach.Result.MOVING)
-                    return Step.RUNNING;
-            }
-            acted = true;
-            ticks = 0;
-            still();
-            facePerson();
-            String tone = SocialDisposition.tone(body, from);
-            boolean offered = body.life().seeksOfferedFood(from);
-            boolean owned = SocialDisposition.group(body) == Disposition.Group.OWNED;
-            if (curious) {
-                boolean warm = "welcoming".equals(tone) || "polite".equals(tone);
-                react(warm ? "joy.human_greeting" : "fear.human_watch", warm ? "person_curious_approach" : "person_curious_watch",
-                        "curious_approach", "approached", tone, "");
-                body.fillIdleReactionClip(warm ? YukkuriAction.GREET : YukkuriAction.LOOK_AROUND);
-            } else if (owned) {
-                react("joy.human_greeting", "person_curious_approach", "stranger_near", "approached", "polite", "");
-                body.fillIdleReactionClip(YukkuriAction.BOW);
-            } else {
-                String actReason = offered ? "food_in_hand" : "ingratiate";
-                if (offered) react("sad.beg_food", "person_food_in_hand", actReason, "approached", tone, "ask");
-                else react("fear.human_greeting_wary", "person_ingratiate", actReason, "approached", tone, "");
-                body.fillIdleReactionClip(YukkuriAction.BEG);
-            }
-            return Step.RUNNING;
-        }
-        facePerson();
-        return ticks >= ACT_HOLD ? Step.DONE : Step.RUNNING;
-    }
-
-    /** A young one goes behind the parent it sees; any other to a stand that gives it its room. With none it cowers where it is. */
+    /** Young go behind their parent; others to their den, behind cover, or an escape stand. With none they cower where they are. */
     private void pickStand() {
         int far = (int) Math.ceil(Math.max(3, person().room() - body.distanceTo(from) + 2));
-        for (int attempt = 0; attempt < 3; attempt++) {
-            var next = behindParent();
+        for (int attempt = 0; attempt < 4; attempt++) {
+            Vec3 next = behindParent();
+            if (next == null && attempt == 0) next = toDen();
+            if (next == null && attempt <= 1) {
+                BlockPos cover = CoverSearch.findCover(body, from.position(), attempt, p -> !tried.contains(p));
+                if (cover != null && cover.distSqr(body.blockPosition()) <= 256) next = Vec3.atBottomCenterOf(cover);
+            }
             if (next == null || tried.contains(BlockPos.containing(next))) next = CoverSearch.escapeStand(body, from, far, tried);
             if (next == null) break;
             tried.add(BlockPos.containing(next));
@@ -458,6 +477,16 @@ public final class PersonGoal extends DriveGoal {
         else
             Performances.play(body, "anger.human_cower", Facts.of("").to(from).reason(person().reason()).phase("draw_back").tone(SocialDisposition.tone(body, from)));
         logRetreat("moving=false response=cower");
+    }
+
+    private Vec3 toDen() {
+        var home = body.life().homeStand();
+        if (home == null || tried.contains(home)) return null;
+        Vec3 at = Vec3.atBottomCenterOf(home);
+        double distNow = body.distanceTo(from);
+        if (at.distanceTo(from.position()) <= distNow + 1.0 || body.position().distanceTo(at) < 1.2
+                || body.position().distanceTo(at) > 20 || !body.life().reachable(home, false)) return null;
+        return at;
     }
 
     private void logRetreat(String how) {
@@ -492,9 +521,9 @@ public final class PersonGoal extends DriveGoal {
             else if (walk == SurfaceApproach.Result.BLOCKED && body.onGround()) pickStand();
             return Step.RUNNING;
         }
-        // It has its room, or can get none: it keeps its eyes on the person a moment before it goes on with its day.
+        // It has its room, or can get none: curious/less-panicked bodies look back; others stay turned away.
         // If the person still presses inside its room, stay crouched or pick another stand without dropping to idle and restarting at once.
-        facePerson();
+        if (lookedBack || cowers) facePerson();
         if (++settled < SETTLE) return Step.RUNNING;
         var fix = person().fix();
         if (fix != null && fix.perceived() && person().press() > 0 && ticks < WALK_LIMIT * 2) {
@@ -583,6 +612,7 @@ public final class PersonGoal extends DriveGoal {
         from = null;
         stand = null;
         cowers = false;
+        watchStop = Double.NaN;
     }
 
     private static double round(double v) { return Math.round(v * 100) / 100.0; }

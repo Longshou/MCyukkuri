@@ -10,7 +10,7 @@
   "status": "pending_confirmation",
   "basis": "wiki species/myon L05《赤い眼のみょん》：红眼个体遭群落迷信；DEVELOPMENT_PLAN 4.2 红眼作为稀有外观",
   "operations": {
-    "recoloured_eye_pixels": 9723
+    "recoloured_eye_pixels": 10089
   },
   "textures": {
     "admonish": "fd6bcb7106e5034946f4a95de9af3a8d38e75ac0a2e132bbcf5739d85ce4e653",
@@ -24,6 +24,13 @@
     "bad_taste_closed": "adcf83566dcd85b6a79d499faf85df15b272d13c9a033df58689cb1f614cd2ef",
     "bad_taste_small": "cb6396bfce96ddfc22068313239aef9e52bc73752e97c54482c9c641d5900e83",
     "begging_mercy": "527be26cd872a7ffe0430bfe38d55e3ff70bb8a41b6c5e1ad82181e4f7f72790",
+    "birth_glad_closed": "855c33f7c496bda3cd36698f1b9208779684f2cf942ba69963f325159c8f2eca",
+    "birth_glad_heavy": "a99f8a23e2b3a69d8ea3da3effee1bec363fa09eb2fd7cea66fac7a3dddf6e8c",
+    "birth_glad_laugh": "83dce51e119dddc044daa204e6bd6d704457f090c040976a27bd8925b3ecd0d6",
+    "birth_glad_look": "a171f1d994bc846b0c899c0a2cf63593ff95b9cb076f969dd6b16ce7d370890c",
+    "birth_glad_relief": "7239e445e91f1652966c92ed4f326fe4c1adcc8f35015a4c8f12a2f92294ae0b",
+    "birth_glad_smile": "ccb687124f2a69253639f72da1633810713cdd74660cce112931ea9f9d541657",
+    "birth_glad_wink": "2367fe9f862fc262ae3cb69a7ccd2ee1f519649fdc03444308c3c11ed3b9324d",
     "blank_confused": "dd2b895cf86067fd08d8f2ffd80cd0f6c0e76d1a52c1d0b3989d9cdcb3199c61",
     "blank_cry": "85700bb9c2279532c001b74225243859d9d290fddf04bd781c7e13bbd88ae9e8",
     "blank_cry_b": "175ac32adf6a97c0983eb4300821895cf20822ca36e353bdc9160c576e639281",
@@ -74,12 +81,14 @@
     "flushed_smile": "d6bede60222b08229f6bb14d110c69a3227650edc5eb58d955b1e2063d61f555",
     "flushed_tongue": "89db8d2f28d178734db747e651386f8db2cd6dce7cb2d71d5e46cc01d78cd243",
     "fond_look": "aa81e6e4c26af1d0dfa0e78a89b028c3f2f68f5473914554c426ba15039e9d8d",
+    "food_squeal": "892752e0cac983958fedbf07d112483e7f9b647ed66ce9be8bf24e4ee7bc390d",
     "forlorn": "a168c64c8115e87296edf03f893491c7b985e5b12c8f3f2e85bbb7f63114fd9d",
     "frozen": "deaa00dbb350cf6a0fab26147ad38ea6e0083b951f8b4defa926c790232c9b82",
     "glazed_teary": "85651cbd6083e3325071423f0bd6bf1735e0ba791b1a92b1b5ccd396d424a21c",
     "glazed_teary_b": "1a044afac0ff5a6f1a3011d5b1e6920b39e9d8cca71d3c2934c64d8297169b45",
     "gloating": "847fd39085fc80bf8a9ddf66f35e54905c0c3aef2f3caf0e2b5e184d7c8c58a2",
     "good_loser": "93c732c61525894edad0c5a9e0a13fa611473bdcda95d700605236a04165a363",
+    "gruff_care": "5935b232376678d47a59c2051a0e95d97404ceb488d571572e44b27f8066f7a8",
     "grumpy_wake": "fcd19e112e3f01e3ba354808862e54e8a12659dc14e6ea6bb2c328208eee9bd7",
     "guard_roar": "1fc4cede8783af85387cc8f88302d927f78858053f799a045ddd9819cb399cb1",
     "guard_tremble": "505a9f1ac56bc927a1cce83da2e34209d15e4b544ca0f7b2015145fc7b801a04",

@@ -210,6 +210,9 @@ def check():
     ids, paths, hashes=set(),set(),set()
     for source in data['sources']:
         rows=[r for r in data['images'] if r['source_id']==source['id']]
+        if source.get('pictures_removed'):  # the user did not want these drawings; the text record stays
+            assert not rows,source['id']
+            continue
         assert set(source['selected_pages']).issubset({r['gallery_page'] for r in rows}),source['id']
     for row in data['images']:
         assert row['source_id'] in source_ids, row['id']
@@ -256,7 +259,7 @@ def catalog():
         if source['id'] in excluded:
             (out/f"{source['id']}.md").write_text(
                 f"# {source['id']} · 已撤出游戏参考\n\n"
-                "[游戏参考库](../../../reference-library/README.md)\n\n"
+                "[漫画与造型参考](../../README.md)\n\n"
                 "该入口超出当前纳入的实体范围，停止继续采集，不建立造型、情景或情绪参考。\n\n"
                 f"既有 {len(rows)} 个文件仅保留旧引用与出处追溯；技术记录见 [manifest](../manifest.json)。\n",
                 encoding='utf-8', newline='\n')

@@ -687,6 +687,7 @@ def render_page(data, *, title, depth, active_cat, breadcrumbs, body, page_class
         '</div>'
         '<div class="topbar-actions">'
         f'<a href="{E(cat_href("demos", to_wiki), quote=True)}" class="top-chip top-secondary">场景与录像</a>'
+        f'<a href="{E(to_out + "lore/index.html", quote=True)}" class="top-chip">Wiki</a>'
         f'<a href="{E(to_out + "inbox/index.html", quote=True)}" class="top-chip top-inbox">待你查看 <b id="pending-total" data-pending-badge="">—</b></a>'
         '</div>'
         '</header>'

@@ -409,6 +409,9 @@ public final class YukkuriModel {
     }
     /** The share of its full size the food at the lips has left in the clip last drawn. */
     float serving(){return clips.get(sampledClip).pair.serving(sampledTime);}
+    /** The clip drawn last and where it stood (seconds). */
+    String drawnClip(){return sampledClip;}
+    float drawnSeconds(){return sampledTime;}
     private final BraidPose braidPose=new BraidPose(this);
     private float boardingPitch=Float.NaN,boardingRoll,boardingSquash=1,boardingYaw;
     /** Bend a Marisa's braid to {@code tip} (model units) with this share of the clip's braid, for this render; null lets it go. */

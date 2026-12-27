@@ -171,7 +171,14 @@ final class StruckResponse implements MotorOwner {
                 body.interrupt(Interrupt.FRIGHT);
                 body.life().involuntaryRelease("fright", false);
             }
-            if (!fleeHome(danger, loss > 0)) flee(danger, loss > 0, kind == BodyHit.Kind.BLOW);
+            if (!fleeHome(danger, loss > 0)) {
+                if (PunishmentReaction.isHuman(danger) && !fromOwner && !id.companion()
+                        && p.temperament().cocky() >= .35 && p.boldness() >= 60) {
+                    startRetreat(danger, "person_insolent_struck", loss > 0);
+                } else {
+                    flee(danger, loss > 0, kind == BodyHit.Kind.BLOW);
+                }
+            }
         }
         else {
             // Fighting back overtakes fright/grief so face and feeling stay aligned; if the body cannot feel anger (e.g. disciplined by this owner), it endures instead.
@@ -184,6 +191,9 @@ final class StruckResponse implements MotorOwner {
             if (choice == StruckStance.PUFF_FIGHT && inputs.exitOpen() && initialDistance < 25 && !body.body().weak() && !body.isPassenger()
                     && (!PunishmentReaction.isHuman(actor) || PersonAttack.dares(p.boldness(), young > 0))) bump = new RamPerson(actor);
             String line = ReactionSpeech.struck(choice, loss > 0, ReactionSpeech.trustsCareFrom(id, inputs.trustedOwner()), bump != null);
+            if (choice == StruckStance.PLEAD && PunishmentReaction.isHuman(actor)
+                    && !fromOwner && !id.companion() && p.temperament().cocky() >= .35 && p.boldness() >= 60)
+                line = "person_insolent_struck";
             switch (choice) {
                 case FREEZE -> hold(YukkuriAction.BRACE, inputs.baby() ? "cry" : "horrified", line, inputs.freezeTicks());
                 // Held by a lead it has learned of, or pinned in place, a body that fights strains against it.
