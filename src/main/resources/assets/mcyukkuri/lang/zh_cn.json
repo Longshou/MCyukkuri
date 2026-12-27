@@ -48617,6 +48617,18 @@
   "dialogue.mcyukkuri.original.myon.kinbao.young.s_swaddle_show": "金宝！瞧，快看看ぞ！正在长大的我穿也帅极了ぞ！",
   "dialogue.mcyukkuri.original.remilia.young.s_swaddle_show": "瞧，走近一点看个仔细のだ！很合身吧のだ！",
   "dialogue.mcyukkuri.original.flandre.young.s_swaddle_show": "呜——！呐呐快看快看，这是芙兰最喜欢的布布哦！",
+  "dialogue.mcyukkuri.original.reimu.adult.db_deibu_developed": "呼哼！从今天起，这副圆滚滚的身子就是灵胖的啦哦！",
+  "dialogue.mcyukkuri.original.reimu.adult.db_idle_1": "呼呼，又大又软，灵胖可是最会慢慢来的油呢！",
+  "dialogue.mcyukkuri.original.reimu.adult.db_idle_2": "灵胖这么圆润，站在这儿就够威风了哦！",
+  "dialogue.mcyukkuri.original.reimu.adult.db_peer": "喂，瘦巴巴的油，快给灵胖让开大路哟！",
+  "dialogue.mcyukkuri.original.reimu.adult.db_parent_accept_care": "啧，真麻烦！等灵胖先歇够了再去管你呢！",
+  "dialogue.mcyukkuri.original.reimu.adult.db_parent_feed_care": "给，就这点碎渣，能从灵胖这儿讨到就偷着乐吧哦！",
+  "dialogue.mcyukkuri.original.reimu.adult.db_parent_meet_kin": "吵死了，灵胖的肚子还没吃饱呢，别挨这么近哟！",
+  "dialogue.mcyukkuri.original.reimu.adult.db_contest_won_food": "哼！好吃的当然先归灵胖，小不点一边看着去哦！",
+  "dialogue.mcyukkuri.original.reimu.adult.db_contest_puff": "敢和灵胖顶嘴？瞧瞧灵胖这身分量哟！",
+  "dialogue.mcyukkuri.original.reimu.adult.db_food_delight": "啊呜啊呜！这么多甜甜的，果然全都该进灵胖肚子里哦！",
+  "dialogue.mcyukkuri.original.reimu.adult.db_food_full": "嗝——灵胖吃得彭彭的啦，谁也别想叫灵胖干活呢！",
+  "dialogue.mcyukkuri.original.reimu.adult.db_home_declare": "这么宽敞的好窝，正配得上灵胖躺着享福哦！",
   "dialogue.mcyukkuri.original.cold.seek_warmth": "油呜……介里凉凉，想去暖一点的地方。",
   "dialogue.mcyukkuri.original.need_toilet_urine": "要嘘嘘了！",
   "dialogue.mcyukkuri.original.need_toilet_urine.timid_shy": "呜……要、要嘘嘘了……不能看哦……",
@@ -49762,5 +49774,6 @@
   "finder.mcyukkuri.row.ungenerated": "%s，%s（未生成）",
   "finder.mcyukkuri.msg.found": "%s：%s，约 %s 格",
   "finder.mcyukkuri.msg.near": "%s：就在附近",
-  "finder.mcyukkuri.msg.none": "这一带没有找到"
+  "finder.mcyukkuri.msg.none": "这一带没有找到",
+  "dialogue.self.mcyukkuri.reimu_deibu": "灵胖"
 }
