@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.network;
 
 import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.interaction.HandHold;
+import io.github.longshou.mcyukkuri.social.GreetingReflex;
 import java.util.function.Consumer;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -18,7 +19,20 @@ public final class HandPayload {
         registrar.playToServer(Act.TYPE, Act.CODEC, (payload, context) -> context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) HandHold.act(player, payload.entityId(), payload.act());
         }));
+        registrar.playToServer(Shout.TYPE, Shout.CODEC, (payload, context) -> context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) GreetingReflex.answerTargetedShout(player, payload.entityId());
+        }));
         registrar.playToClient(Lasting.TYPE, Lasting.CODEC, (payload, context) -> context.enqueueWork(() -> Lasting.receiver.accept(payload)));
+    }
+
+    /** A greeting shouted aloud with both hands empty at a body in sight out of arm's reach, up to voice range. */
+    public record Shout(int entityId) implements CustomPacketPayload {
+        private static final Type<Shout> TYPE = new Type<>(MCYukkuri.id("hand_shout"));
+        private static final StreamCodec<RegistryFriendlyByteBuf, Shout> CODEC = StreamCodec.of(
+                (buf, payload) -> buf.writeVarInt(payload.entityId()),
+                buf -> new Shout(buf.readVarInt()));
+
+        @Override public Type<Shout> type() { return TYPE; }
     }
 
     public record Act(int entityId, HandHold.Act act) implements CustomPacketPayload {
