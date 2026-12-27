@@ -11,7 +11,7 @@
     "scripts/export_living_assets.py": "b70be46266b5b3dca4ba585ab5541c9fa28a4436",
     "scripts/export_peripheral_assets.py": "697b4b6905a14f8ca61c7bc52f25440b08cd4e89",
     "scripts/export_rounded_runtime.py": "d589529d56e574aeb67c40415909ef733f343949",
-    "scripts/face_usage.py": "99631be72f6dca0be81f1a0e97655c370860dc58",
+    "scripts/face_usage.py": "5de16337529364b1feb144939a54ebfe1b750892",
     "scripts/hair_swatches.py": "e2e9fe50f5dea06647873b745493f1dd81fb3f74",
     "scripts/runtime_face_library.py": "48906147be7d2d3e7d6697c4e355658e46c4af27",
     "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a",
@@ -41,8 +41,8 @@
   "ledger": {
     "path": "art/props/care-facilities/provenance.json",
     "kind": "provenance",
-    "blob": "b156b14a9c4b615da3eb96ce3cbc2ed1a09b8c57",
-    "inputs_digest": "c3033ae1e874495689814f2aeaea9c4d444f007204755b052b1be8e18d2b3d71",
+    "blob": "67d570893ca354f012f24e6384ff0b18e4809492",
+    "inputs_digest": "9381abe0382576cce2fbf6b45a1e593754300af994960b112477c575aa5c8181",
     "outputs_digest": "b9149537396ba1b47e79e24423861f6862dc864847210581dc45e04a9cf596b4"
   }
 }
