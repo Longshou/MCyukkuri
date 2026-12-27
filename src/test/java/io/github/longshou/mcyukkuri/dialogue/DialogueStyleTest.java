@@ -161,22 +161,22 @@ class DialogueStyleTest {
     @Test void shownResolvesChineseDialogueTextAndPlaceholders() {
         String keyWithSelf = NativeDialogue.lines().stream()
                 .map(NativeDialogue.Line::key)
-                .filter(k -> NativeDialogue.shown(k, "reimu", false, false, null).contains("灵梦")
-                        && NativeDialogue.shown(k, "marisa", false, false, null).contains("魔理沙"))
+                .filter(k -> NativeDialogue.shown(k, "reimu", false, false, null, false).contains("灵梦")
+                        && NativeDialogue.shown(k, "marisa", false, false, null, false).contains("魔理沙"))
                 .findFirst().orElseThrow();
-        assertTrue(NativeDialogue.shown(keyWithSelf, "reimu", true, false, null).contains("窝"));
-        String custom = NativeDialogue.shown(keyWithSelf, "reimu", false, false, "小红");
+        assertTrue(NativeDialogue.shown(keyWithSelf, "reimu", true, false, null, false).contains("窝"));
+        String custom = NativeDialogue.shown(keyWithSelf, "reimu", false, false, "小红", false);
         assertTrue(custom.contains("小红"), custom);
         assertFalse(custom.contains("{self}"), custom);
 
         String keyWithMister = NativeDialogue.lines().stream()
                 .map(NativeDialogue.Line::key)
-                .filter(k -> NativeDialogue.shown(k, "reimu", false, false, null).contains("先生"))
+                .filter(k -> NativeDialogue.shown(k, "reimu", false, false, null, false).contains("先生"))
                 .findFirst().orElseThrow();
-        assertTrue(NativeDialogue.shown(keyWithMister, "reimu", true, true, null).contains("先森"));
-        assertFalse(NativeDialogue.shown(keyWithMister, "reimu", true, true, null).contains("{mister}"));
+        assertTrue(NativeDialogue.shown(keyWithMister, "reimu", true, true, null, false).contains("先森"));
+        assertFalse(NativeDialogue.shown(keyWithMister, "reimu", true, true, null, false).contains("{mister}"));
 
-        assertEquals("unknown.dialogue.key", NativeDialogue.shown("unknown.dialogue.key", "reimu", false, false, null));
+        assertEquals("unknown.dialogue.key", NativeDialogue.shown("unknown.dialogue.key", "reimu", false, false, null, false));
     }
 
     @Test void forRelationStripsPetTagsForNonOwnersAndKeepsThemForOwners() {
