@@ -17,6 +17,7 @@ import io.github.longshou.mcyukkuri.mind.MindLife;
 import io.github.longshou.mcyukkuri.motor.Motor;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
 import io.github.longshou.mcyukkuri.motor.action.JunkContact;
+import io.github.longshou.mcyukkuri.pet.WashProgression;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.EnumSet;
 import java.util.List;
@@ -32,8 +33,9 @@ import net.minecraft.world.phys.Vec3;
 public final class Grooming extends DriveGoal implements MotorOwner {
     /** Under this a body minds its own coat, and this much dirtier a companion is before it licks them. */
     private static final float SELF_MINDS = 70, PEER_MINDS = 55;
-    /** What one round of licking cleans, and the closeness a round on a companion adds each way. */
-    private static final float ROUND = 30;
+    /** What one round of licking cleans (kept under a wet cloth's wipe), the pause before licking again or after owner care, and closeness per companion round. */
+    private static final float ROUND = 15;
+    private static final int COOLDOWN = 400, OWNER_PAUSE = 160;
     private static final int CLOSER = 2;
     private static final double REACH = 5;
     private static final int APPROACH_LIMIT = 200;
@@ -43,6 +45,7 @@ public final class Grooming extends DriveGoal implements MotorOwner {
     private JunkContact lick;
     private boolean licked;
     private int ticks;
+    private long nextGroomAt = Long.MIN_VALUE / 2;
 
     public Grooming(YukkuriEntity entity) {
         super(entity);
@@ -56,8 +59,18 @@ public final class Grooming extends DriveGoal implements MotorOwner {
                 && (body.onGround() || body.getVehicle() instanceof PlacedHatEntity);
     }
 
+    private boolean handsOff(YukkuriEntity body) {
+        long now = body.level().getGameTime();
+        long ownerAt = body.lastOwnerAction();
+        return !body.operations().active() && !body.operations().cooling()
+                && now - body.life().lastWashAt() > WashProgression.SESSION_WINDOW
+                && (ownerAt < 0 || now - ownerAt > OWNER_PAUSE);
+    }
+
     @Override protected boolean eligible() {
-        return free(entity) && !entity.life().hasUrgentNeed() && entity.life().mealTicks() == 0 && entity.mind().unease() < MindLife.UNEASY
+        return free(entity) && handsOff(entity) && entity.level().getGameTime() >= nextGroomAt
+                && !entity.hasReaction() && !entity.life().groggyScoldPending()
+                && !entity.life().hasUrgentNeed() && entity.life().mealTicks() == 0 && entity.mind().unease() < MindLife.UNEASY
                 && !entity.family().active() && !entity.pet().busy() && !entity.dailyLife().active() && !entity.groupInteraction().active()
                 && !entity.isCommandPlaying() && !entity.family().carry().carrying()
                 && entity.component(YukkuriComponents.MOUTH).freeForExternalWork();
@@ -70,7 +83,7 @@ public final class Grooming extends DriveGoal implements MotorOwner {
         YukkuriEntity found = null;
         for (var other : entity.level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(REACH, 1, REACH),
                 y -> y != entity && soiled(y, PEER_MINDS))) {
-            if (!free(other) || other.getVehicle() != null || !(Bonds.eitherMate(entity, other) || entity.family().caresFor(other))
+            if (!free(other) || !handsOff(other) || other.getVehicle() != null || !(Bonds.eitherMate(entity, other) || entity.family().caresFor(other))
                     || !entity.life().canRecognize(other) || !entity.hasLineOfSight(other)) continue;
             if (found == null || other.life().hygiene() < found.life().hygiene()) found = other;
         }
@@ -102,7 +115,7 @@ public final class Grooming extends DriveGoal implements MotorOwner {
     }
 
     @Override public boolean stillValid() {
-        return !licked && eligible() && (peer == null || free(peer) && peer.getVehicle() == null
+        return !licked && eligible() && (peer == null || free(peer) && handsOff(peer) && peer.getVehicle() == null
                 && entity.distanceToSqr(peer) <= (REACH + 2) * (REACH + 2));
     }
 
@@ -130,6 +143,7 @@ public final class Grooming extends DriveGoal implements MotorOwner {
     }
 
     private boolean groom(YukkuriEntity subject) {
+        if (!eligible() || (subject != entity && (!free(subject) || !handsOff(subject)))) return false;
         float before = subject.life().hygiene();
         subject.life().changeHygiene(ROUND);
         if (subject != entity) {
@@ -138,6 +152,7 @@ public final class Grooming extends DriveGoal implements MotorOwner {
             relations.relate(subject.getUUID(), entity.getUUID(), CLOSER);
         }
         licked = true;
+        nextGroomAt = entity.level().getGameTime() + COOLDOWN;
         GameplayLog.event(entity, "social", "groomed subject={} hygiene={} -> {}", subject == entity ? "self" : subject.getUUID(),
                 Math.round(before), Math.round(subject.life().hygiene()));
         return true;

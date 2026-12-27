@@ -33,15 +33,16 @@ public final class PetCommands {
 
     /** Whether this pet hears its owner's voice from where the owner stands (the call is a mild sound: a sleeper never does). */
     public static boolean heard(YukkuriEntity pet, Player owner) {
-        return Senses.perceives(pet, owner.getEyePosition(), null, Cue.OWNER_CALL) != null;
+        return Senses.hears(pet, owner.getEyePosition(), null, Cue.OWNER_CALL);
     }
 
     /**
      * Whether this pet hears its owner's scold from where the owner stands: an awake pet hears it as it hears a call; a sleeper hears only the
-     * loud scold (and wakes), at its shorter carry.
+     * loud scold (and wakes), at its shorter carry. A drugged sleeper hears nothing and cannot be scolded while sleeping on.
      */
     public static boolean heardScold(YukkuriEntity pet, Player owner) {
-        return Senses.perceives(pet, owner.getEyePosition(), null, pet.life().isSleeping() ? Cue.OWNER_SCOLD : Cue.OWNER_CALL) != null;
+        if (pet.life().drugSleep() > 0) return false;
+        return Senses.hears(pet, owner.getEyePosition(), null, pet.life().isSleeping() ? Cue.OWNER_SCOLD : Cue.OWNER_CALL);
     }
 
     /** The owner who gave the command, while still here with the pet. */
@@ -70,7 +71,7 @@ public final class PetCommands {
         recalled = false;
         HandHold.commanded(pet, by, next);
         GameplayLog.event(pet, "command", "given kind={} owner={} distance={} hearing={}", next, owner.getUUID(), distance(owner),
-                Senses.perceives(pet, owner.getEyePosition(), null, Cue.OWNER_CALL));
+                Senses.hears(pet, owner.getEyePosition(), null, Cue.OWNER_CALL) ? Senses.Via.HEARD : "none");
         return true;
     }
 

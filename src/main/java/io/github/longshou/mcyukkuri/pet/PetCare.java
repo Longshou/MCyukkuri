@@ -362,6 +362,7 @@ public final class PetCare {
     }
 
     private void showNewcomerStage(Player player, NewcomerSettling.Stage stage, String kind) {
+        if ("rub".equals(kind) && animal.hasReaction()) return;
         if (animal.pet().conscience().payingTo(player) || animal.mind().feeling().chastened()) return;
         if (SocialDisposition.ownerDread(animal, player.getUUID()) >= 0.55) return;
         if (animal.showReaction(stage.clip, stage.face, "", Math.max(20, stage.clip.durationTicks()), FaceRules.Tier.MEDIUM, player))

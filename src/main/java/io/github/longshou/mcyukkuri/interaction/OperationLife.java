@@ -216,7 +216,8 @@ public final class OperationLife {
         return PinBehavior.struggling(elapsed,p.boldness(),p.selfControl(),entity.life().energy(),entity.body().weak());
     }
     boolean canRelease(){return active()||!inserted.isEmpty();}
-    boolean ready(){return !canRelease()&&cooldown==0;}
+    public boolean cooling(){return cooldown>0;}
+    public boolean ready(){return !canRelease()&&cooldown==0;}
     private boolean inHand(){return table==null&&(pose==Pose.LIFT||pose==Pose.GRIP);}
     /** Whether this player's own hand has the body, lifted or pressed down, and only this player ends that. */
     public boolean heldBy(Player player){return table==null&&pose!=Pose.NONE&&remaining==OperationRules.UNTIL_LET_GO&&player.getUUID().equals(operator);}
@@ -379,6 +380,8 @@ public final class OperationLife {
 
     private void finishContact(LivingEntity actor, CareAction action) {
         cooldown=20;actor.swing(InteractionHand.MAIN_HAND);
+        // Scold calls contact(false) inside YukkuriSocial.talk when it actually lands (never while groggy, never twice).
+        if (action == CareAction.COLD) return;
         entity.pet().contact(actor.getUUID(), action.positiveContact());
     }
 
@@ -400,12 +403,16 @@ public final class OperationLife {
         boolean statApplied=true;
         boolean done=switch(action){
             case COLD -> {
+                // A scold loud enough to wake a sleeper wakes it with its own face; a tired, deep, timid or young sleeper stays groggy before the scold lands.
+                var life = entity.life();
+                if (life.isSleeping() && !life.wakeableByVoice()) {
+                    statApplied = false;
+                    yield false;
+                }
                 // A scold that reaches a pet at its secret act (or one that denied) is the catch: the performance then takes the scold as its verdict.
                 entity.pet().conscience().interrupted(player,"scold");
                 // A follower that wandered off its owner's heel snaps back at the scold.
                 entity.pet().care().commands().scolded(player);
-                // A scold loud enough to wake a sleeper wakes it with its own face; a tired, deep, timid or young sleeper stays groggy before the scold lands.
-                var life = entity.life();
                 if (life.wakeableByVoice()) {
                     boolean startled = CommandMath.wakesStartled(life.personality().boldness(),
                             SocialDisposition.ownerDread(entity, player.getUUID()), !entity.family().adult());
@@ -715,6 +722,18 @@ public final class OperationLife {
             HandHold.tell(entity,operator,next==Pose.SUPINE?HandHold.Lasting.PRESSED:HandHold.Lasting.HELD);
         return true;
     }
+    /** Stops ongoing leisure/social/navigation and holds the shared contact pause for a wet-cloth wipe without disturbing passengers. */
+    public void stopForWash() {
+        if (OperationRules.interruptsLifeOnContact(entity.life().drugSleep() > 0)) entity.life().interrupt();
+        if (entity.dailyLife().active()) entity.dailyLife().stop();
+        entity.social().stop();
+        entity.house().stop();
+        entity.family().stop();
+        entity.getNavigation().stop();
+        entity.setPersistenceRequired();
+        cooldown = 20;
+    }
+
     private void stopForContact(LivingEntity actor, boolean rough, String reason) {
         // Drug sleep stays limp and uninterrupted through physical handling; a normal sleeper wakes according to the contact.
         if (OperationRules.interruptsLifeOnContact(entity.life().drugSleep() > 0)) {

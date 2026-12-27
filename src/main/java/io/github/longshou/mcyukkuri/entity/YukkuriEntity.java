@@ -2201,6 +2201,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
      *  is not dropped for a gap, a neighbour's quiet or turn, and may cut a running line below the urgent rank after its minimum dwell. */
     public void ownerAction() { ownerActionTick = level().getGameTime(); }
 
+    public long lastOwnerAction() { return ownerActionTick; }
+
     private boolean ownerLine() { return ownerActionTick == level().getGameTime(); }
 
     /** How long a running line is heard before an owner's reply may cut it, 15-30 ticks: a patient body finishes more of it. */

@@ -57,7 +57,13 @@ public enum CareAction {
     /** Said aloud, so it may be given from beyond arm's reach (the scold and the stern question as well as the commands). */
     public boolean voice() { return command() || this == COLD || this == QUESTION; }
 
-    boolean positiveContact() { return (!harmful() && this != QUESTION) || this == WRAP_HANG || this == VIBRATE; }
+    public boolean positiveContact() {
+        return switch (this) {
+            case COLD, QUESTION, ASK, ASK_GOOD, ABANDON, REMOVE_BADGE, TAKE_ACCESSORY, DECLINE_EVENT,
+                    CMD_COME, CMD_FOLLOW, CMD_STAY, CMD_NEST, CMD_FREE -> false;
+            default -> !harmful() || this == WRAP_HANG || this == VIBRATE;
+        };
+    }
 
     public static CareAction forTool(Tool tool){
         for(var action:values())if(action.tool==tool)return action;
