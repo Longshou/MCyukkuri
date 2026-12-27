@@ -10,9 +10,9 @@
   "braid_chain": "standards/yukkuri-library/motions/variants/contact-safe/braid_chain.py",
   "braid_chain_sha256": "f38b7be6913f7e07f0e36321c5ebe73c3e0c16bf8e426b05990baac7c8c0d80e",
   "lore_recipe": "standards/yukkuri-library/motions/variants/lore/recipe.json",
-  "lore_recipe_sha256": "8266e1f2f759e19620829e0123d344c3b110a48acfba4d21235cd9a7dacbcced",
+  "lore_recipe_sha256": "2209022148e0b12236d4f7f211426c97fe50cc3a500d2b898ecb54c0673fdc8c",
   "lore_author": "standards/yukkuri-library/motions/variants/lore/author.py",
-  "lore_author_sha256": "591de55ab6e474eebac171ed13aff55d5b07979793334660de6d5fd817dabdd9",
+  "lore_author_sha256": "dddda1c4c185b57076f566176823583bf345cfabbc03e0c327eddd9cc2b32719",
   "lore_hat": "standards/yukkuri-library/motions/variants/lore/hat.py",
   "lore_hat_sha256": "87169b2e5966b39950eb2d5d213f4e9338eec0a5a4a70a9d0e4bc21dfff822f6",
   "hat_vessel": "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json",
@@ -26,13 +26,13 @@
   "braid_rescue_author": "standards/yukkuri-library/interactions/braid-water-rescue/author.py",
   "braid_rescue_author_sha256": "f076bc22f9d8e17051182f318b7eee96b58d2622b355caadc278ee2a384cc244",
   "braid_rescue_geometry": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/braid_rescue.json",
-  "braid_rescue_geometry_sha256": "7d787b6ace3c164fe5f4e3061d3f327b02bce463cb88ed69e8b5fc2282f9c288",
+  "braid_rescue_geometry_sha256": "b61be752e4c1df906c0e2f175384d554e7edaee2318a5cceb88086b5949313c2",
   "exporter": "scripts/export_motion_corrections.py",
   "exporter_sha256": "4b6215d3ebed110fe70028d6b6d513e184844ac129599b6b2b29a7f6cd1ea528",
   "placement_fit": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json",
-  "placement_fit_sha256": "af5d5bfb433b7ca1f33bf1dbf581dd5fdf8ff779be33bb940b04ed50362e907f",
+  "placement_fit_sha256": "28ec57d97ef6562a65f8e14cde47f4685a6ff7b3840744f6bc37aac83c4210f6",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json",
-  "runtime_sha256": "4aa62d71e1e4f491c372fcbccb240fce890e371a5c5a7a1428bbac1be6d03f07",
+  "runtime_sha256": "780417b566631bc7d24e0c3071e2cb853e9725fc65d3d287369ff82f9d357db0",
   "models": {
     "alice": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/alice.json",
@@ -41,17 +41,17 @@
     },
     "chen": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/chen.json",
-      "sha256": "7f2b078d628de6a65dcbcad1164f5843f588ee7ff302d08f27f9569112b5bfc3",
+      "sha256": "98cc02eb4d983bbdea0387fcc14c0d0b112865d3b76763b81882145e51f499db",
       "placement_fit": true
     },
     "chen_longtail": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/chen_longtail.json",
-      "sha256": "270aa4ba994a2f4ac043a86439893c495bc3304c8d661f6727d82372cf70ea2a",
+      "sha256": "75d0fb69868fb4bd7ff480f171fba1d2eb065f8a42f585559bafb56c6285a995",
       "placement_fit": true
     },
     "chen_roundtail": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/chen_roundtail.json",
-      "sha256": "f908a664c6a3d2f2f8acbda27e1966ff7b4acc818befee4a622541a0526f68c2",
+      "sha256": "bfb691e10a7c915b59d4f1b722576118ec728e5cdee585426425db0ac20e2452",
       "placement_fit": true
     },
     "flandre": {
@@ -156,7 +156,7 @@
     }
   },
   "birth_pose": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/live_birth_pose.json",
-  "birth_pose_sha256": "cf4f83021e9e307912511a00ca4031b6cc3b1c0aa6503457b099ac0565abaed1",
+  "birth_pose_sha256": "bf3d73a0df5134e2b7822d57735643c0d90fde971c5604e8a62c3a0db7779a2c",
   "side_profile": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/side_profile.json",
-  "side_profile_sha256": "f17ecf42f60545e4ea6a57c87d1e571068667696a60bcb6da144bbf9a17ec524"
+  "side_profile_sha256": "1cee1720dfdc957483b332c4d6d76a6010e325f9f7a32ca32704f038494d694f"
 }
