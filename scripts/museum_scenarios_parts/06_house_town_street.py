@@ -1999,6 +1999,9 @@ add('swaddle_grown', 'meadow', '成体宠物穿襁褓：得意、害羞与怕冷
     vantage=(0, 6),
     smoke=dict(ticks=360, commands=[
         (10, 'yukkuri scenario tool_operator enter'),
+        (11, f'yukkuri scenario owner_at {sel("swaddle_g_bold")} watch'),
+        (12, f'yukkuri scenario owner_at {sel("swaddle_g_shy")} watch'),
+        (13, f'yukkuri scenario owner_at {sel("swaddle_g_cold")} watch'),
         (29, f'execute at {sel("swaddle_g_bold")} positioned ~ ~ ~-1.5 run yukkuri scenario tool_operator move'),
         (30, f'item replace entity {OPERATOR} weapon.mainhand with mcyukkuri:swaddle_cloth[minecraft:custom_data={{SwaddleStyle:"tiger"}}]'),
         (31, f'yukkuri scenario exam_counter open {sel("swaddle_g_bold")}'),
