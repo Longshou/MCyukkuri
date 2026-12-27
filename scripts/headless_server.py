@@ -303,7 +303,7 @@ def write_props(rundir, st):
         'rcon.password': st['rcon_password'], 'broadcast-rcon-to-ops': 'false',
         'server-port': st['game_port'], 'server-ip': '127.0.0.1', 'level-name': 'world',
         'view-distance': '4', 'simulation-distance': '4', 'spawn-protection': '0',
-        'generate-structures': 'false', 'spawn-monsters': 'false', 'spawn-npcs': 'false',
+        'generate-structures': 'true', 'spawn-monsters': 'false', 'spawn-npcs': 'false',
         'enable-command-block': 'true', 'motd': 'mcy-smoke', 'max-tick-time': '-1',
         'sync-chunk-writes': 'false', 'enable-query': 'false', 'allow-flight': 'true',
         'network-compression-threshold': '-1', 'enforce-secure-profile': 'false', 'op-permission-level': '4',

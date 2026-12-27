@@ -19,6 +19,7 @@ import net.minecraft.core.BlockPos;
 final class ShelterAfloat implements Intent {
     private static final int DEADLINE = 2400;
     private static final double ARRIVE = .8;
+    static final double ARRIVE_DRY = .25;
 
     private final YukkuriEntity body;
     private final BlockPos berth;
@@ -47,12 +48,16 @@ final class ShelterAfloat implements Intent {
         var seat = Ferry.seat(body, hat);
         if (seat != null) return seat;
         if (!Waters.shelteredWater(hat, body, berth)) return null;
-        if (Waters.surface(body.level(), berth).subtract(hat.position()).horizontalDistance() > ARRIVE) {
+        double dist = Waters.surface(body.level(), berth).subtract(hat.position()).horizontalDistance();
+        boolean wetNow = body.life().rainOnBody();
+        double stop = wetNow ? ARRIVE_DRY : ARRIVE;
+        if (dist > stop) {
             var route = Waters.route(hat, berth);
             Waters.log(hat, body, berth, route, "shelter_afloat");
             if (route.isEmpty()) return null;
-            return List.of(() -> new Step.Do(new Paddle(Waters.leg(route), ARRIVE)));
+            return List.of(() -> new Step.Do(new Paddle(Waters.leg(hat, route), stop)));
         }
+        if (wetNow) return null;
         GameplayLog.limited(body, "aquatic", "shelter_afloat.dry", 600,
                 "sheltered afloat under cover berth={} hat={} wetness={}",
                 berth.toShortString(), hat.getUUID(), Math.round(body.life().wetness()));

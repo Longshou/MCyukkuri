@@ -380,6 +380,7 @@ public final class WheelWait {
         if (body.hurtTime != 0) return "pain";
         if (body.life().isSleeping()) return "sleep";
         if (body.life().mealTicks() > 0) return "meal";
+        if (body.life().waitingForServing()) return "serving";
         if (body.pet().busy()) return "session";
         if (body.pet().care().walk().towed()) return "towed";
         if (BehaviorContinuity.danger(body)) return "danger";
