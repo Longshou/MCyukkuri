@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -560,8 +561,21 @@ public final class SiteBuilder {
                 if (hash(x, z, 81) >= density) continue;
                 int y = levelAt(x, z);
                 if (!get(x, y - 1, z).is(Blocks.GRASS_BLOCK) || !get(x, y, z).isAir()) continue;
-                set(x, y, z, flora(hash(x, z, 82)));
+                set(x, y, z, plantAt(dist, hash(x, z, 82), hash(x, z, 83)));
             }
+        }
+
+        BlockState plantAt(double dist, double roll, double ageRoll) {
+            BlockState chosen = flora(roll);
+            if (chosen.is(Blocks.SWEET_BERRY_BUSH)) {
+                if (dist <= plan.tier.hedge) return Blocks.FERN.defaultBlockState();
+                return chosen.setValue(SweetBerryBushBlock.AGE, ageRoll < .5 ? 2 : 3);
+            }
+            if (!pf.arid() && dist > plan.tier.hedge && roll < .02 && (pf == SiteProfile.FOREST || pf == SiteProfile.BIRCH
+                    || pf == SiteProfile.FLOWER || pf == SiteProfile.CHERRY || pf == SiteProfile.MEADOW)) {
+                return Blocks.SWEET_BERRY_BUSH.defaultBlockState().setValue(SweetBerryBushBlock.AGE, ageRoll < .5 ? 2 : 3);
+            }
+            return chosen;
         }
     }
     private SiteBuilder() {}

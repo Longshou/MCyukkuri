@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.settlement.site;
 
+import io.github.longshou.mcyukkuri.settlement.HomesteadScore;
 import io.github.longshou.mcyukkuri.settlement.site.SiteGeom.Kind;
 import io.github.longshou.mcyukkuri.settlement.site.SiteGeom.Part;
 import java.util.ArrayList;
@@ -192,14 +193,22 @@ public final class SitePlanner {
 
     private static double score(SitePlan plan, Ground ground) {
         double score = 0;
+        Part pit = null, granary = null;
         for (int i = 0; i < plan.parts.size(); i++) {
             var p = plan.parts.get(i);
             if (!plan.used(i)) { score -= p.kind() == Kind.POOL ? .5 : 1; continue; }
+            if (p.kind() == Kind.PIT) pit = p;
+            else if (p.kind() == Kind.GRANARY && granary == null) granary = p;
             if (!p.mound()) continue;
             // Uphill behind the door is a bank to dig into; a door far above or below the clearing is a poor address.
             int rise = backRise(p, plan.levelAt(i), ground);
             score += Math.max(-2, Math.min(5, rise)) * (p.kind() == Kind.HALL ? 1.5 : 1.0);
             score -= Math.max(0, Math.abs(plan.levelAt(i) - plan.level) - 2);
+        }
+        // Prefer orienting the site so the waste pit sits downwind (+X) of the plaza and granary.
+        if (pit != null) {
+            if (HomesteadScore.isDownwindOf(pit.x(), pit.z(), plan.ox, plan.oz)) score += 2.0;
+            if (granary != null && HomesteadScore.isDownwindOf(pit.x(), pit.z(), granary.x(), granary.z())) score += 2.0;
         }
         return score;
     }
@@ -288,7 +297,7 @@ public final class SitePlanner {
             if (d.place(p)) pit = p;
         }
         if (pit == null) return why("waste pit");
-        d.avoid.add(new double[]{pit.x(), pit.z(), village ? 10 : 8});
+        d.avoid.add(new double[]{pit.x(), pit.z(), village ? 14 : 11});
         // Homes face the clearing from the side where the terrain can provide a bank.
         if (tier.hall) {
             Part hall = null;
