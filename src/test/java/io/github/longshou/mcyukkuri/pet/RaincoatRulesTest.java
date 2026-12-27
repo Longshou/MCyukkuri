@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 
 class RaincoatRulesTest {
     private static Temperament traits(int boldness, int friendliness, int selfControl, int intelligence, int attachment) {
-        return new Temperament(boldness, friendliness, selfControl, intelligence, attachment);
+        return new Temperament(intelligence, friendliness, boldness, attachment, selfControl);
     }
 
     @Test void refusesWrongStageDuplicateSwaddleAndUnsettledBody() {
