@@ -222,6 +222,9 @@ public interface YukkuriView {
     boolean hasSpentStem();
     float livePregnancyProgress();
     int liveDeliveryTicks();
+    /** The same between two ticks, while it runs. */
+    float liveDeliveryTicks(float partialTick);
+    float stemTicks(float partialTick);
     int liveChildCount();
     float birthChildScale(int index);
     YukkuriSyncState.LiveChildren liveChildrenSync();

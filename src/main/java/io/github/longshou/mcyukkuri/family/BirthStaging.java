@@ -39,12 +39,10 @@ public final class BirthStaging {
             level.playSound(null, mother.getX(), mother.getY() + .1, mother.getZ(), SoundEvents.SLIME_SQUISH_SMALL, SoundSource.NEUTRAL, .3f, pitch);
     }
 
-    /** The release: a small squish at the outlet and a few sparks of relief where the newborn appears. */
+    /** The release: a small squish at the outlet. */
     public static void emerge(YukkuriEntity mother, Vec3 outlet) {
         if (!(server(mother) instanceof ServerLevel level)) return;
         level.playSound(null, outlet.x, outlet.y, outlet.z, SoundEvents.SLIME_BLOCK_PLACE, SoundSource.NEUTRAL, .35f, 1.5f);
-        level.sendParticles(ParticleTypes.POOF, outlet.x, outlet.y + .1, outlet.z, 3, .08, .04, .08, .01);
-        level.sendParticles(ParticleTypes.HAPPY_VILLAGER, outlet.x, outlet.y + .25, outlet.z, 3, .15, .1, .15, 0);
     }
 
     /** The newborn's first greeting, spoken once its eyes are open and smiling. */

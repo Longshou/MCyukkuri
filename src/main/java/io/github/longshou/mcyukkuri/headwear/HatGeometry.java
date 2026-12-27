@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.headwear;
 
 import com.google.gson.JsonArray;
+import io.github.longshou.mcyukkuri.family.StemLine;
 import io.github.longshou.mcyukkuri.motor.geom.GeometryJson;
 import com.google.gson.JsonObject;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
@@ -17,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.UnaryOperator;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
@@ -86,12 +88,12 @@ public final class HatGeometry {
         var forward=Vec3.directionFromRotation(0,yaw);float hatYaw=yaw+place.hatYawInMother();
         if(role==Role.SELF)return new Pose(flat(turned(at,yaw,place.offset().scale(mother.growthScale()/16),mother.getScale()),at),hatYaw,role,form);
         if(brood.kind==FamilyData.BirthKind.STEM){
-            // Every fruit's nominal drop point is straight below its socket, whose only fact used here is where it hangs:
+            // Every fruit drops straight down from where it lets go:
             // the hat's long axis follows the stem, so one opening spans the whole line and not merely its mean.
             double low=Double.MAX_VALUE,high=-Double.MAX_VALUE,side=0;int n=Math.max(1,brood.children.size());
             for(int i=0;i<brood.children.size();i++){
                 var child=brood.children.get(i);
-                var c=FamilyGeometry.childBase(brood.children.size(),i,1,mother.growthScale(),brood.variation,mother.getVariant(),child.variant,GrowthSize.physicalBirth(brood.kind,child));
+                var c=StemLine.release(brood.children.size(),i,mother.growthScale(),brood.variation,mother.getVariant(),child.variant,GrowthSize.physicalBirth(brood.kind,child),UnaryOperator.identity());
                 low=Math.min(low,c.z);high=Math.max(high,c.z);side+=c.x;
             }
             var under=turned(at,yaw,new Vec3(side/n,0,(low+high)/2),mother.getScale());

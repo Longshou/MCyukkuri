@@ -210,7 +210,7 @@ LANG_FILES = (ASSET_ROOT+'lang/zh_cn.json', ASSET_ROOT+'lang/ja_jp.json', ASSET_
 DEFICIENT_OWNED = ('art/source/subspecies-runtime/', ASSET_ROOT+'yukkuri/', ASSET_ROOT+'yukkuri_props/', ASSET_ROOT+'yukkuri_wounds/',
                    PRESENTATION_ROOT+'subspecies.json', 'art/source/rounded-runtime/',
                    'standards/yukkuri-library/subspecies/deficient/')
-LORE_EXPORTED = (PRESENTATION_ROOT+'motion_corrections.json', PRESENTATION_ROOT+'live_birth_pose.json',
+LORE_EXPORTED = (PRESENTATION_ROOT+'motion_corrections.json', PRESENTATION_ROOT+'live_birth_pose.json', ASSET_ROOT+'textures/entity/birth.png',
                  PRESENTATION_ROOT+'side_profile.json',
                  'art/source/motion-corrections/manifest.json')
 # Generated files each exporter writes, relative to the repository root; a trailing '/' covers a directory.
