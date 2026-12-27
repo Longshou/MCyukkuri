@@ -1486,5 +1486,85 @@
       12
     ],
     "sha256": "df1655f5a463d58a4cefba904118c69667aece8896f26707d959f316ff0c74b8"
+  },
+  "b104cb73e4d2daffac0a": {
+    "path": "expressions/parts/b104cb73e4d2daffac0a.png",
+    "size": [
+      15,
+      12
+    ],
+    "sha256": "314f057a4db689a42e60dd1cd7789b00636ed5c1cdad512aff516abbe7824426"
+  },
+  "eada476ca89ee4003e1c": {
+    "path": "expressions/parts/eada476ca89ee4003e1c.png",
+    "size": [
+      15,
+      12
+    ],
+    "sha256": "0e2b6df2f9460b3a333bd6c62cbe44885cac8f5b78ead1ad749b3ff2aa01e60d"
+  },
+  "287c9c6ffe3cff837ca4": {
+    "path": "expressions/parts/287c9c6ffe3cff837ca4.png",
+    "size": [
+      15,
+      12
+    ],
+    "sha256": "4d4242df0d563da75ed852c35d75f1fc9cfdf8a5fbec78cbf5377aaa2364c378"
+  },
+  "61a0e6cf6c7c0997dc88": {
+    "path": "expressions/parts/61a0e6cf6c7c0997dc88.png",
+    "size": [
+      15,
+      12
+    ],
+    "sha256": "edd60933b604e40ae865b7e091261040915e14fb32a5456850e2aa4a757e65e3"
+  },
+  "a1be8dc1223af1fdcbc3": {
+    "path": "expressions/parts/a1be8dc1223af1fdcbc3.png",
+    "size": [
+      15,
+      12
+    ],
+    "sha256": "5dfa7cd193a7d6cebc27d732bc36d3a1ea556f60275da919e37832969082d142"
+  },
+  "86c45faea64e8f301daf": {
+    "path": "expressions/parts/86c45faea64e8f301daf.png",
+    "size": [
+      15,
+      16
+    ],
+    "sha256": "632ce3564f0dbd5e883471830870c8484c99b3494530e652dfe88972be702931"
+  },
+  "41b9052a3b0a108f9062": {
+    "path": "expressions/parts/41b9052a3b0a108f9062.png",
+    "size": [
+      15,
+      16
+    ],
+    "sha256": "eb551a11422771e06d6772a7ff90ecc3dceb4047f52142d5ea4f1966f9268f9d"
+  },
+  "7a8266076bf427b3ab0e": {
+    "path": "expressions/parts/7a8266076bf427b3ab0e.png",
+    "size": [
+      15,
+      16
+    ],
+    "sha256": "ae003e6d8ef30f886eaccdc856e7d09cd427e4d51add4ae24a4c628fe396fd2e"
+  },
+  "7a23a4426febfd3b1745": {
+    "path": "expressions/parts/7a23a4426febfd3b1745.png",
+    "size": [
+      14,
+      12
+    ],
+    "sha256": "a6fe06078456c25ff2722a15b7e3703ddf70847acff6ca58e2f7749155f273c3"
+  },
+  "a4b6903fd12987d77ec6": {
+    "path": "expressions/parts/a4b6903fd12987d77ec6.png",
+    "size": [
+      14,
+      12
+    ],
+    "sha256": "20d849a72d00aefb4a76a3386bffb36c89ce04967627a0c2c63df3294621a5f9"
   }
 }

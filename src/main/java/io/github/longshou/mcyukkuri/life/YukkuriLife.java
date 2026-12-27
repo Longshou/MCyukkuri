@@ -207,6 +207,8 @@ public final class YukkuriLife {
     /** The held-food warning beat: who was noticed and when, and how long the body stands still looking. */
     private UUID noticedPlayer;
     private long noticedAt = Long.MIN_VALUE / 2, noticeBeatUntil;
+    /** The food whose first sight already put this starved body beside itself: a loose portion or the hand that holds one by id, a dish by place. */
+    private Object wildFor;
     private long lastWashAt = Long.MIN_VALUE / 2;
     private int washStreak;
     private static final int NOTICE_COOLDOWN = 600;
@@ -1229,14 +1231,28 @@ public final class YukkuriLife {
         if (player.getUUID().equals(noticedPlayer) && now < noticeBeatUntil) return true;
         if (player.getUUID().equals(noticedPlayer) && now - noticedAt < NOTICE_COOLDOWN || isSleeping() || mealTicks() > 0 || entity.isPanicking()) return false;
         double drive = (personality.boldness() / 100.0 + 1 - SocialDisposition.ramp(nutrition, 15, LifeMeal.FULL)) / 2;
-        int beat = 10 + (int) Math.round(30 * (1 - drive));
+        int wild = wildAt(player.getUUID());
+        int beat = Math.max(wild, 10 + (int) Math.round(30 * (1 - drive)));
         noticedPlayer = player.getUUID();
         noticedAt = now;
         noticeBeatUntil = now + beat;
-        Performances.play(entity, "body.food_notice_drool", Facts.of("").band(faintForFood() ? "starved" : ""));
+        if (wild == 0) Performances.play(entity, "body.food_notice_drool", Facts.of(""));
         GameplayLog.limited(entity, "meal", "food_noticed", NOTICE_COOLDOWN, "noticed a held serving player={} distance={} beat={} nutrition={} boldness={}",
                 player.getUUID(), entity.distanceTo(player), beat, nutrition, personality.boldness());
         return true;
+    }
+    /** Food at last: a body starved to its limit shouts and hops where it stands at the first sight of {@code food}, once for the same food.
+     *  The ticks it stands there; 0 when this food is no news or the body does not starve. */
+    private int wildAt(Object food) {
+        if (food.equals(wildFor) || !faintForFood()) return 0;
+        wildFor = food;
+        return Performances.play(entity, "body.food_notice_drool", Facts.of("").band("starved")) ? YukkuriAction.JOY_JUMP.durationTicks() : 0;
+    }
+    /** Whether the portion it goes for, or a dish with something in it, is before its eyes now. */
+    private boolean seesMealAhead() {
+        return targetFood != null ? Senses.sees(entity, targetFood, Cue.Need.FOOD)
+                : targetBlock != null && level().getBlockEntity(targetBlock) instanceof CareBlockEntity bowl && bowl.hasFood(this::seeksFood)
+                        && Senses.sees(entity, targetBlock, Cue.Need.FOOD);
     }
     public boolean acceptsFood(ItemStack food){ return meal.acceptsFood(food); }
     private boolean readyForFood(){ return meal.readyForFood(); }
@@ -3678,14 +3694,16 @@ public final class YukkuriLife {
             targetFood = null;
             foodRoute = null;
         }
+        if (planWait == 0 && entity.onGround() && faintForFood() && seesMealAhead()) planWait = wildAt(targetFood != null ? targetFood.getUUID() : targetBlock);
+        // The contest winner watches the portion through the claim beat, a starved body stands before the food for its shout. It can still be taken away.
+        if (planWait > 0 && (targetFood != null || targetBlock != null)) {
+            var at = targetFood != null ? targetFood.position() : Vec3.atCenterOf(targetBlock);
+            SurfaceApproach.halt(entity);
+            SurfaceApproach.face(entity, SurfaceApproach.yaw(entity.position(), at));
+            entity.getLookControl().setLookAt(at.x, at.y, at.z, 20, 20);
+            return;
+        }
         if (targetFood != null) {
-            // The contest winner watches the portion through the claim beat. It can still be taken away.
-            if (planWait > 0) {
-                SurfaceApproach.halt(entity);
-                SurfaceApproach.face(entity, SurfaceApproach.yaw(entity.position(), targetFood.position()));
-                entity.getLookControl().setLookAt(targetFood, 20, 20);
-                return;
-            }
             if (foodRoute == null) entity.getLookControl().setLookAt(targetFood, 20, 20);
             else if (!braidAtFood(groundFoodContact(targetFood))) return;
             var way = foodRoute != null || meal.inspecting(targetFood) ? IntentRunner.Result.DONE : itemStand.come("life_walk", entity, targetFood, foodPace(), walk);
@@ -3769,6 +3787,7 @@ public final class YukkuriLife {
                     var dropped = ItemContact.release(entity, one, 0);
                     if (dropped == null) return false;
                     targetFood = dropped;
+                    wildFor = dropped.getUUID();
                     foodRoute = groundFoodRoute(dropped);
                     GameplayLog.event(entity, "meal", "bowl spilled item={} source={} drop={} count={}",
                             one.getItem(), bowl.getBlockPos(), dropped.getUUID(), one.getCount());

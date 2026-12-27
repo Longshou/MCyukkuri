@@ -27,54 +27,15 @@ def tear(start, *rows): return grid(15, 16, start, *rows)
 
 # Part id -> rows. Both eyes take the same rows, PAIRS says otherwise; a tear is mirrored for the right side. A predator gets the exporter's fangs in an open mouth.
 ART = {
-    # Worn eyes, cartoon and pitiful: for the one look of malnutrition, on the dried face (dry_worn.py).
-    # 1 the eye of every day under a heavy soft lid that hangs to the outside, a small glint.
-    'eye.lid_l': eye(4, '.......AAAA....', '....AAACCCA....', '...ACCCCCCCA...', '...ACBBCCCCA...', '...ACBCCCCCA...', '....ACCCCDA....', '.....EEEEA.....', '......AAA......'),
-    'eye.lid_r': eye(4, '....AAAA.......', '....ACCCAAA....', '...ACCCCCCCA...', '...ACBBCCCCA...', '...ACBCCCCCA...', '....ACCCCDA....', '.....EEEEA.....', '......AAA......'),
-    # 2 round and soft: brown wells up from below, one weak glint.
-    'eye.soft': eye(3, '.....AAAAA.....', '....ACCCCCA....', '...ACBCCCCCA...', '...ACBCCCCCA...', '...ACCCCCCCA...', '...AECCCCCEA...', '...AFEEEEEFA...', '....AFFFFFA....', '.....AAAAA.....'),
-    # 3 half closed and gentle: an arched lid, the lower half of an eye hanging from it.
-    'eye.half': eye(5, '...AAAAAAAAA...', '..A.CCBCCCC.A..', '....CCCCCCC....', '....CEEEEEC....', '.....EEEEE.....'),
-    # 4 small tired button eyes.
-    'eye.button': eye(5, '.....CCCC......', '....CCCCCC.....', '....CBCCCC.....', '....CCCCCC.....', '....CCCCCC.....', '.....EEEE......'),
-    # 5 lids that fell shut, hanging to the outside.
-    'eye.shut_l': eye(7, '.........AA....', '......AAA......', '...AAA.........', '..A............'),
-    'eye.shut_r': eye(7, '....AA.........', '......AAA......', '.........AAA...', '............A..'),
-    # The one soft line under a tired eye, in the colour of the skin.
-    'tear.tired_high': tear(4, '.....GGGGG.....'),
-    # Food at last. The cheeks push the lower lid up: a beaming half moon, open and beside itself.
-    'eye.glee': eye(3, '.....AAAAA.....', '...AABBCCCAA...', '..ACBBBBCCCCA..', '..ACBBBCCCCCA..', '..ACCCCCCCBCA..', '..ACCCAAACCCA..', '..AAAA...AAAA..'),
-    'mouth.squeal_wet': mouth(2, '..AAAAAAAAAA..', '..AMMMMMMMMA..', '..AMMMMMMMMA..', '..AMTTTTTTMA..', '...ATTTTUTA...', '....ATTTUA....', '.....AAAUA....'),
-    'mouth.grin_wet': mouth(2, '..AA......AA..', '..AMAAAAAAMA..', '..AMMMMMMMMA..', '..UAMTTTTMAU..', '..U.ATTTTA.U..', '..U..AAAA..U..', '..OU......UO..', '..OO......OO..'),
-    'mouth.gape_wet': mouth(1, '....AAAAAA....', '...AMMMMMMA...', '...AMMMMMMA...', '...AMMMMMMA...', '...AMTTTTMA...', '...AMTTTTMA...', '...ATTTTUTA...', '....ATTTUA....', '.....AAAUA....'),
-    # After a birth: the eye that is open is tired as well.
-    'eye.down_soft': eye(4, '.....AAAAA.....', '...AABBBBBAA...', '..A.ACCCCCA.A..', '...ACBBCCCCA...', '...ACCCCCCCA...', '....AEEEEEA....', '.....AAAAA.....'),
-    'eye.up_soft': eye(3, '.....AAAAA.....', '....ACBBBCA....', '...ACBBBBCCA...', '...ACCBBCCCA...', '...ACCCCCCCA...', '...ACCCCCCCA...', '....AEEEEEA....', '.....FFFFF.....', '......AAA......'),
-    'tear.tired_open': tear(6, '......GGGGG....'),
-    'mouth.breath_smile': mouth(3, '...W......W...', '...WWWWWWWW...', '....WMMMMW....', '....WTTTTW....', '.....WWWW.....'),
 }
 # Pairs of parts that differ from side to side.
-PAIRS = {'eye.'+name: (f'eye.{name}_l', f'eye.{name}_r') for name in ('lid', 'shut')}
-PAIRS |= {'eye.one_soft': ('eye.sleep', 'eye.lid_r'), 'eye.one_glad': ('eye.happy', 'eye.lid_r')}
-WORN = {'lid': '眼皮沉', 'soft': '圆圆的，没什么亮光', 'half': '半睁着', 'button': '小小的豆豆眼', 'shut': '睁不开了'}
+PAIRS = {}
 # id: (label, what it says, eye, brow, blush, tear, mouth, effect)
 FACES = {
-    **{f'worn_{eye}': (label, '营养不良，没有力气；只用它的眼睛。', eye, 'worry_calm', 'none', 'none', 'neutral', 'none') for eye, label in WORN.items()},
-    'food_squeal': ('馋得直叫', '两眼挤成一团，张嘴叫起来，口水直流。', 'squeeze', 'perked', 'happy', 'none', 'squeal_wet', 'drop_low'),
-    'food_glee': ('乐疯了', '眼睛笑成半个月亮，咧开嘴，两边嘴角都淌口水。', 'glee', 'perked', 'flush', 'none', 'grin_wet', 'none'),
-    'food_gape': ('看呆了', '眼睛变成两颗小豆豆，下巴掉下来，口水往下滴。', 'button', 'perked', 'normal', 'none', 'gape_wet', 'drop_low'),
-    'birth_worn': ('累坏了，安心', '闭着眼，眼下有一道累出来的印子，嘴角带笑。', 'sleep', 'worry_calm', 'normal', 'tired_high', 'closed_smile', 'none'),
-    'birth_worn_glad': ('累坏了，高兴', '笑眯着眼，眼下有一道累出来的印子。', 'happy', 'worry_calm', 'normal', 'tired_high', 'closed_smile', 'none'),
-    'birth_open_down': ('低头看孩子', '睁着眼往下看孩子，抿嘴笑。', 'down_soft', 'worry_calm', 'normal', 'tired_open', 'closed_smile', 'none'),
-    'birth_open_up': ('抬头松一口气', '抬着眼，嘴微微张开，长出一口气。', 'up_soft', 'worry_calm', 'normal', 'tired_open', 'breath_smile', 'none'),
-    'birth_open_heavy': ('眼皮发沉，还在笑', '眼皮快撑不住了，看着前面轻轻笑。', 'lid', 'worry_calm', 'normal', 'tired_open', 'closed_smile', 'none'),
-    'birth_one_soft': ('睁一只眼看一看', '一只眼闭着歇气，一只眼勉强睁开，抿嘴笑。', 'one_soft', 'worry_calm', 'normal', 'tired_open', 'closed_smile', 'none'),
-    'birth_one_glad': ('眯一只眼笑开', '一只眼笑眯了，一只眼看着，张嘴喘着气笑。', 'one_glad', 'worry_calm', 'normal', 'tired_open', 'breath_smile', 'none'),
 }
 # Page -> [(what is asked for, the scene, the face shown there now, the proposals[, the one form it is about])]. A proposal is a face, `face@degrees` with the body
 # turned that far, or `face>face` for two beats after each other.
 PAGES = {
-    'food': [('饿极了，看见吃的', '饿了很久，忽然看见吃的。', 'open_drool', ['food_squeal', 'food_glee', 'food_gape'])],
 }
 
 

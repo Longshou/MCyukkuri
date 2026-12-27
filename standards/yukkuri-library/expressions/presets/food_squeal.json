@@ -1,0 +1,37 @@
+{
+  "id": "food_squeal",
+  "label": "馋得直叫",
+  "group": "睡眠 / 生理",
+  "recipe": {
+    "source": "expressions/parts/catalog.json",
+    "brow": "perked",
+    "eye": "squeeze",
+    "mouth": "squeal_wet",
+    "blush": "happy",
+    "tear": "none",
+    "effect": "drop_low"
+  },
+  "parts": {
+    "face_eye_left": "expressions/parts/f0a73afebc16f9a314ae.png",
+    "face_eye_right": "expressions/parts/2fe4bd43ffea53b76344.png",
+    "face_brow_left": "expressions/parts/55fb51b7a9747091a807.png",
+    "face_brow_right": "expressions/parts/d19cd4f75e4bbb50a85d.png",
+    "face_blush_left": "expressions/parts/4f872d58d23bdb669e29.png",
+    "face_blush_right": "expressions/parts/1890bec72eaae44508bf.png",
+    "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_mouth": "expressions/parts/a4b6903fd12987d77ec6.png",
+    "face_effect_mouth": "expressions/parts/1c13c2ffa2566102c280.png"
+  },
+  "sources": [],
+  "status": "accepted",
+  "art": "Project design; composed from the shared eye, brow and mouth parts",
+  "aliases": [],
+  "origin": "project design",
+  "review_pair": null,
+  "review_decision": {
+    "status": "accepted",
+    "date": "2026-12-27",
+    "card": "face-food-r8.1"
+  }
+}

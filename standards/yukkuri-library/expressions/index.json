@@ -155,7 +155,16 @@
     "admonish": "expressions/presets/admonish.json",
     "pleased_aside": "expressions/presets/pleased_aside.json",
     "search_here": "expressions/presets/search_here.json",
-    "search_there": "expressions/presets/search_there.json"
+    "search_there": "expressions/presets/search_there.json",
+    "gruff_care": "expressions/presets/gruff_care.json",
+    "food_squeal": "expressions/presets/food_squeal.json",
+    "birth_glad_closed": "expressions/presets/birth_glad_closed.json",
+    "birth_glad_smile": "expressions/presets/birth_glad_smile.json",
+    "birth_glad_look": "expressions/presets/birth_glad_look.json",
+    "birth_glad_relief": "expressions/presets/birth_glad_relief.json",
+    "birth_glad_heavy": "expressions/presets/birth_glad_heavy.json",
+    "birth_glad_wink": "expressions/presets/birth_glad_wink.json",
+    "birth_glad_laugh": "expressions/presets/birth_glad_laugh.json"
   },
   "parts": "expressions/parts/index.json",
   "source_coverage": "provenance/expression-coverage.json",

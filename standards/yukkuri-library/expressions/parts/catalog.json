@@ -29,13 +29,15 @@
    ],
    "fits": [
     "affection",
+    "annoyed",
     "content",
     "delight",
     "eager",
     "glad",
     "gloat",
     "playful",
-    "pride"
+    "pride",
+    "craving"
    ],
    "intensity": [
     1,
@@ -772,7 +774,8 @@
     "lick",
     "playful",
     "sleepy",
-    "sheepish"
+    "sheepish",
+    "relief"
    ],
    "intensity": [
     0,
@@ -1363,7 +1366,8 @@
    "fits": [
     "affection",
     "content",
-    "glad"
+    "glad",
+    "relief"
    ],
    "intensity": [
     1,
@@ -1984,11 +1988,12 @@
     "277652c84827edc40839"
    ],
    "fits": [
+    "annoyed",
     "asleep",
     "sorrow"
    ],
    "intensity": [
-    2,
+    1,
     2
    ],
    "forbid": [
@@ -2535,7 +2540,8 @@
     "surprise",
     "attentive",
     "confusion",
-    "gloat"
+    "gloat",
+    "craving"
    ],
    "intensity": [
     1,
@@ -3313,6 +3319,238 @@
     2
    ],
    "desc": "eye.peek turned to the other side"
+  },
+  "eye.downcast_lidded": {
+   "slot": "eye",
+   "files": [
+    "b104cb73e4d2daffac0a",
+    "b104cb73e4d2daffac0a"
+   ],
+   "fits": [
+    "annoyed"
+   ],
+   "intensity": [
+    1,
+    1
+   ],
+   "forbid": [
+    "asleep",
+    "dead",
+    "dying",
+    "delight",
+    "rapture",
+    "terror"
+   ],
+   "desc": "eye.downcast under a flat lid; reads as cross, looking down at a young"
+  },
+  "eye.lid_heavy": {
+   "slot": "eye",
+   "files": [
+    "eada476ca89ee4003e1c",
+    "287c9c6ffe3cff837ca4"
+   ],
+   "fits": [
+    "affection",
+    "relief"
+   ],
+   "intensity": [
+    1,
+    1
+   ],
+   "forbid": [
+    "asleep",
+    "dead",
+    "dying",
+    "rage",
+    "terror"
+   ],
+   "desc": "standard eye under a soft lid that hangs to the outer side, small glint; reads as tired out and still looking"
+  },
+  "eye.one_shut_soft": {
+   "slot": "eye",
+   "files": [
+    "5977a2811d629eb958f7",
+    "287c9c6ffe3cff837ca4"
+   ],
+   "fits": [
+    "affection",
+    "relief"
+   ],
+   "intensity": [
+    1,
+    1
+   ],
+   "forbid": [
+    "asleep",
+    "dead",
+    "dying",
+    "rage",
+    "terror"
+   ],
+   "desc": "one eye closed in a soft arc, the other half open under a hanging lid; tired and glad, for one beat"
+  },
+  "eye.one_shut_smile": {
+   "slot": "eye",
+   "files": [
+    "2a7e89ac7d125a63ccf0",
+    "287c9c6ffe3cff837ca4"
+   ],
+   "fits": [
+    "affection",
+    "relief"
+   ],
+   "intensity": [
+    1,
+    1
+   ],
+   "forbid": [
+    "asleep",
+    "dead",
+    "dying",
+    "rage",
+    "terror"
+   ],
+   "desc": "one eye closed in a smile, the other half open under a hanging lid; tired and glad, for one beat"
+  },
+  "eye.down_soft": {
+   "slot": "eye",
+   "files": [
+    "61a0e6cf6c7c0997dc88",
+    "61a0e6cf6c7c0997dc88"
+   ],
+   "fits": [
+    "affection",
+    "relief"
+   ],
+   "intensity": [
+    1,
+    1
+   ],
+   "forbid": [
+    "asleep",
+    "dead",
+    "dying",
+    "rage",
+    "terror"
+   ],
+   "desc": "lowered eye with a thin white strip above and a small lash at both ends; looks down at a young, tired and fond"
+  },
+  "eye.up_soft": {
+   "slot": "eye",
+   "files": [
+    "a1be8dc1223af1fdcbc3",
+    "a1be8dc1223af1fdcbc3"
+   ],
+   "fits": [
+    "affection",
+    "relief"
+   ],
+   "intensity": [
+    1,
+    1
+   ],
+   "forbid": [
+    "asleep",
+    "dead",
+    "dying",
+    "rage",
+    "terror"
+   ],
+   "desc": "standard eye looking up, smaller glint than eye.look_up; reads as letting a breath go"
+  },
+  "tear.tired_high": {
+   "slot": "tear",
+   "files": [
+    "86c45faea64e8f301daf",
+    "86c45faea64e8f301daf"
+   ],
+   "fits": [
+    "affection",
+    "relief"
+   ],
+   "intensity": [
+    1,
+    1
+   ],
+   "forbid": [
+    "asleep",
+    "dead",
+    "dying",
+    "rage",
+    "terror"
+   ],
+   "desc": "one soft line in the colour of the skin under a closed eye; worn out"
+  },
+  "tear.tired_open": {
+   "slot": "tear",
+   "files": [
+    "41b9052a3b0a108f9062",
+    "7a8266076bf427b3ab0e"
+   ],
+   "fits": [
+    "affection",
+    "relief"
+   ],
+   "intensity": [
+    1,
+    1
+   ],
+   "forbid": [
+    "asleep",
+    "dead",
+    "dying",
+    "rage",
+    "terror"
+   ],
+   "desc": "one soft line in the colour of the skin under an open eye, towards the nose; worn out"
+  },
+  "mouth.breath_smile": {
+   "slot": "mouth",
+   "open": true,
+   "files": [
+    "7a23a4426febfd3b1745"
+   ],
+   "fits": [
+    "affection",
+    "relief"
+   ],
+   "intensity": [
+    1,
+    1
+   ],
+   "forbid": [
+    "asleep",
+    "dead",
+    "dying",
+    "rage",
+    "terror",
+    "grief"
+   ],
+   "desc": "small open smile, a breath let out"
+  },
+  "mouth.squeal_wet": {
+   "slot": "mouth",
+   "open": true,
+   "files": [
+    "a4b6903fd12987d77ec6"
+   ],
+   "fits": [
+    "craving"
+   ],
+   "intensity": [
+    2,
+    2
+   ],
+   "forbid": [
+    "composed",
+    "dead",
+    "dying",
+    "grief",
+    "rage",
+    "terror",
+    "threat"
+   ],
+   "desc": "mouth.open_smile with drool welling over the tongue and the lower lip; shouts at the sight of food"
   }
  }
 }
