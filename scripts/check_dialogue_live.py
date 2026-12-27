@@ -66,6 +66,10 @@ NON_OWNER_EVENTS = frozenset({
     # Insolent reactions toward non-owner humans (never spoken to an owner)
     'person_insolent_near', 'person_insolent_stand', 'person_insolent_food',
     'person_insolent_leave', 'person_insolent_refuse', 'person_insolent_struck',
+    # Non-owner human encounters (PersonAwareness skips ownedBy; YukkuriSocial routes owner to caregiver)
+    'person_stranger_near', 'person_curious_watch',
+    # Non-owner child-lift reactions (KinWitness returns early on owned lifts)
+    'kin_lift_follow', 'kin_lift_protest', 'kin_lift_plead',
 })
 
 

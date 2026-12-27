@@ -35,6 +35,9 @@ def outputs():
         inputs[png.relative_to(ROOT).as_posix()] = sha(data)
         for path, content in ((texture_path, data), (model_path, model)):
             outs[path.relative_to(ROOT).as_posix()] = sha(content)
+    for png in sorted((SOURCE / 'compass').glob('*.png')):   # pictures the item's own models name (one for every direction of a needle)
+        path, data = ASSETS / f'textures/item/{png.name}', png.read_bytes()
+        result[path], inputs[png.relative_to(ROOT).as_posix()], outs[path.relative_to(ROOT).as_posix()] = data, sha(data), sha(data)
     provenance = {'status': STATUS, 'generator': 'standards/yukkuri-library/drafts/item-icons/draw.py',
                   'exporter': 'scripts/export_item_icons.py', 'inputs': inputs, 'outputs': outs}
     result[SOURCE / 'provenance.json'] = (json.dumps(provenance, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
