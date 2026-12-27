@@ -608196,7 +608196,7 @@
       "events": [
         "greet_mouth_full"
       ],
-      "japanese": "むぐっ…… ゆっくむぃしていってね！ せっかくの あまいもの、 こぼれちゃうよぉ……",
+      "japanese": "むぐっ…… ゆっくむいしていってね！ せっかくの あまいもの、 こぼれちゃうよぉ……",
       "chinese": "唔咕……油库唔洗跌一跌捏！好不容易吃上的甜甜，要掉出来啦哟……",
       "english": "Mugu... take it eamhy! My precious sweet is going to spill out...",
       "origin": "project-original",
@@ -608705,7 +608705,7 @@
       "events": [
         "greet_mouth_full"
       ],
-      "japanese": "もぐっ…… ゆっくむぃ！ おくちの なか、 まだ あまいの のこってるよぉ！",
+      "japanese": "もぐっ…… ゆっくむい！ おくちの なか、 まだ あまいの のこってるよぉ！",
       "chinese": "嚼咕……油库唔洗切！嘴里还留着甜滋滋的呢！",
       "english": "Mogu... take it eamhy! Still got sweet stuff in my mouth!",
       "origin": "project-original",
@@ -609213,7 +609213,7 @@
       "events": [
         "greet_mouth_full"
       ],
-      "japanese": "あむっ…… ゆっくむぃ！ ほぺっ！",
+      "japanese": "あむっ…… ゆっくむい！ ほぺっ！",
       "chinese": "啊呜……油库唔！鼓鼓！",
       "english": "Amu... yukumu! Full cheeks!",
       "origin": "project-original",
@@ -609252,7 +609252,7 @@
       "events": [
         "greet_hurt"
       ],
-      "japanese": "ぷぇぇ…… あまい の ほしい、 ゆっ……",
+      "japanese": "ぷえぇ…… あまい の ほしい、 ゆっ……",
       "chinese": "呜哇……要甜甜，油……",
       "english": "Pwee... want sweet, yu...",
       "origin": "project-original",
@@ -609291,7 +609291,7 @@
       "events": [
         "greet_beaten"
       ],
-      "japanese": "うぁぁん…… ゆーき…… まみぃ……",
+      "japanese": "うわあん…… ゆーき…… まみぃ……",
       "chinese": "哇啊啊……油库气……妈咪……",
       "english": "Waaah... yuuki... mummy...",
       "origin": "project-original",
@@ -609460,7 +609460,7 @@
       "events": [
         "greet_plead"
       ],
-      "japanese": "うぁん…… ゆー…… おなか すいた……",
+      "japanese": "うわん…… ゆー…… おなか すいた……",
       "chinese": "哇啊……油……饿饿嘛……",
       "english": "Waa... yuu... hungwy...",
       "origin": "project-original",
@@ -610308,7 +610308,7 @@
       "events": [
         "greet_mouth_full"
       ],
-      "japanese": "もごっ！ ゆっくむぃしていってね！ きのこ の ほう、 まもる の で いそがしい んだぜ！",
+      "japanese": "もごっ！ ゆっくむいしていってね！ きのこ の ほう、 まもる の で いそがしい んだぜ！",
       "chinese": "唔咯！油库唔洗跌一跌捏！嘴里的蘑菇宝贝可得守紧了贼！",
       "english": "Mogo! Take it eamhy! Busy keeping my mushroom treasure inside!",
       "origin": "project-original",
@@ -610609,7 +610609,7 @@
       "events": [
         "greet_after_startle"
       ],
-      "japanese": "うぉっ！ くちさん の やろう、 はんぎゃく しやがったぜ！",
+      "japanese": "うおっ！ くちさん の やろう、 はんぎゃく しやがったぜ！",
       "chinese": "喔！可恶的嘴先森，竟然造反了贼！",
       "english": "Whoa! Damn Mister Mouth just rebelled on me!",
       "origin": "project-original",
@@ -610791,7 +610791,7 @@
       "events": [
         "greet_sleepy"
       ],
-      "japanese": "ふぅわ…… ゆめ の たから、 にげちゃう…… ゆーきしちぇいっちぇね……",
+      "japanese": "ふわ…… ゆめ の たから、 にげちゃう…… ゆーきしちぇいっちぇね……",
       "chinese": "呼哇……梦里的宝物要跑掉啦……油库气洗切一切捏……",
       "english": "Fuwa... dream treasure is getting away... take it eashy...",
       "origin": "project-original",
@@ -610817,7 +610817,7 @@
       "events": [
         "greet_mouth_full"
       ],
-      "japanese": "うぐっ！ ゆっくむぃ！ おいも、 おとさない んだじぇ！",
+      "japanese": "うぐっ！ ゆっくむい！ おいも、 おとさない んだじぇ！",
       "chinese": "唔咕！油库唔洗切！嘴里的宝贝才不会吐出来嗒杰！",
       "english": "Ugu! Take it eamhy! Not dropping my yummy find!",
       "origin": "project-original",
@@ -611117,7 +611117,7 @@
       "events": [
         "greet_after_startle"
       ],
-      "japanese": "うぉっ！ くちさん、 かってに とびだした じぇ！",
+      "japanese": "うおっ！ くちさん、 かってに とびだした じぇ！",
       "chinese": "喔！嘴先森怎么自己蹦出来惹杰！",
       "english": "Whoa! Mister Mouth jumped out all on his own!",
       "origin": "project-original",
@@ -611273,7 +611273,7 @@
       "events": [
         "greet_shy"
       ],
-      "japanese": "ぉっ…… ゆーき！ ぼうし、 みろ！",
+      "japanese": "おっ…… ゆーき！ ぼうし、 みろ！",
       "chinese": "喔……油库气！看帽帽！",
       "english": "Oh... yuuki! Look hat!",
       "origin": "project-original",
@@ -611572,7 +611572,7 @@
       "events": [
         "greet_plead"
       ],
-      "japanese": "うぁ…… ゆー…… まみぃ！",
+      "japanese": "うわ…… ゆー…… まみぃ！",
       "chinese": "哇……油……妈咪！",
       "english": "Waa... yuu... mummy!",
       "origin": "project-original",
@@ -611624,7 +611624,7 @@
       "events": [
         "greet_after_startle"
       ],
-      "japanese": "おぉっ！ くち、 ぴょん！",
+      "japanese": "おおっ！ くち、 ぴょん！",
       "chinese": "喔！嘴嘴跳啦！",
       "english": "Oh! Mouf jumped!",
       "origin": "project-original",
@@ -611767,7 +611767,7 @@
       "events": [
         "renamed_broken"
       ],
-      "japanese": "……ぉう…… もう ねる……",
+      "japanese": "……おう…… もう ねる……",
       "chinese": "……哦……睡啦……",
       "english": "...Oh... sleep...",
       "origin": "project-original",
@@ -612420,7 +612420,7 @@
       "events": [
         "greet_mouth_full"
       ],
-      "japanese": "んっ、 ゆっくむぃしていってね…… はしたない わ、 のみこむ まで おまち ください な。",
+      "japanese": "んっ、 ゆっくむいしていってね…… はしたない わ、 のみこむ まで おまち ください な。",
       "chinese": "唔、油库唔洗跌一跌捏……真失体面哇，请等爱丽丝咽下去呢。",
       "english": "Mm, take it eamhy... how unseemly, please wait until I finish chewing.",
       "origin": "project-original",
@@ -612433,7 +612433,7 @@
       "events": [
         "greet_mouth_full"
       ],
-      "japanese": "ごくん…… まだ ほっぺ に…… ゆっくむぃ…… しつれい、 とかいは なのに くずれない わ。",
+      "japanese": "ごくん…… まだ ほっぺ に…… ゆっくむい…… しつれい、 とかいは なのに くずれない わ。",
       "chinese": "咕呜……腮帮里还有一点……油库唔……失礼了，都会派要端庄哇。",
       "english": "Gulp... still in my cheeks... take it eamh... excuse a city type's poor timing.",
       "origin": "project-original",
@@ -612929,7 +612929,7 @@
       "events": [
         "greet_mouth_full"
       ],
-      "japanese": "んぐっ…… ゆっくむぃ！ おくち ふく まで まって ぇ……",
+      "japanese": "んぐっ…… ゆっくむい！ おくち ふく まで まって ぇ……",
       "chinese": "唔咕……油库唔洗切！等擦擦嘴巴再说话惹哇……",
       "english": "Ngu... take it eamhy! Wait until I wipe my mouth...",
       "origin": "project-original",
@@ -619290,7 +619290,7 @@
         "greet_hurt"
       ],
       "japanese": "ひっ、さがれ！ ゆっくち しちぇいっちぇにぇ……ちいさい やつら には みせるな、だれか きて なのだ……",
-      "chinese": "嘶、退后！油库气洗切一切捏……不准让小家伙们看见……谁快来扶一下咚……",
+      "chinese": "嘶、退后！油库气洗切一切捏……不准让小油们看见……谁快来扶一下咚……",
       "english": "Hiss, back! Take it easy... don't let the little ones see... someone come help nanoda...",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_hurt"
@@ -619303,7 +619303,7 @@
         "greet_hurt"
       ],
       "japanese": "うー、いたみ なんか！ ゆっ、くち……だれか はやく この やつを おいやって くれ なのだ……",
-      "chinese": "呜——、区区一点疼算什么……油、库气……谁快把这家伙赶走呀咚……",
+      "chinese": "呜——、区区一点疼算什么……油、库气……谁快把这讨厌的赶走呀咚……",
       "english": "Uuu, tiny pain is nothing... yu-kuki... someone hurry and chase this off nanoda...",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_hurt"
@@ -619435,7 +619435,7 @@
         "greet_puzzled"
       ],
       "japanese": "なにを たくらんで いるの？ ゆっくち しちぇいっちぇにぇ……だれか この ふしぎ を みて なのだ！",
-      "chinese": "你在打什么主意？油库气洗切一切捏……谁来瞅瞅这家伙到底搞什么咚！",
+      "chinese": "你在打什么主意？油库气洗切一切捏……谁来瞅瞅这讨厌的到底搞什么咚！",
       "english": "What are you plotting? Take it easy... somebody inspect what this fool wants nanoda!",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_puzzled"
@@ -619461,7 +619461,7 @@
         "greet_bothered"
       ],
       "japanese": "もう よぶな、あっちへ いけ！ ゆっくち しちぇいっちぇにぇ……いもうと を みる ひま が ない なのだ！",
-      "chinese": "不许再叫了、给我走开！油库气洗切一切捏……都没空看护小家伙们了咚！",
+      "chinese": "不许再叫了、给我走开！油库气洗切一切捏……都没空看护小油们了咚！",
       "english": "Quit calling, go away! Take it easy... no time left to watch the little ones nanoda!",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_bothered"
@@ -619474,7 +619474,7 @@
         "greet_bothered"
       ],
       "japanese": "うーっ、めざわり なのだ！ ゆっくち……だれか いますぐ おいはらって くれ なのだ！",
-      "chinese": "呜——、碍眼死了咚！油库气……谁快点过来把这烦家伙赶走咚！",
+      "chinese": "呜——、碍眼死了咚！油库气……谁快点过来把这吵闹的赶走咚！",
       "english": "Uuu, what an eyesore nanoda! Yu-kuki... someone drive this nuisance away now nanoda!",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_bothered"
@@ -619513,7 +619513,7 @@
         "greet_plead"
       ],
       "japanese": "いもうと の まえ で こんな……ゆっくち しちぇいっちぇにぇ……はやく おわらせて なのだ……",
-      "chinese": "别在小家伙们面前这样逼我……油库气洗切一切捏……快点结束好不好咚……",
+      "chinese": "别在小油们面前这样逼我……油库气洗切一切捏……快点结束好不好咚……",
       "english": "Not in front of the little ones... take it easy... please just end it nanoda...",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_plead"
@@ -619747,7 +619747,7 @@
         "greet_sleepy"
       ],
       "japanese": "だまれ！ ねむい とき くらい ゆっくり していってね……だれか、あっちへ おいやれ なのだ……",
-      "chinese": "闭嘴！大姐头犯困的时候还要油库里洗跌一跌捏……谁快把这家伙赶远点咚……",
+      "chinese": "闭嘴！大姐头犯困的时候还要油库里洗跌一跌捏……谁快把这鲁莽的赶远点咚……",
       "english": "Silence! Even sleepy I have to say take it easy... somebody drive them away da...",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_sleepy"
@@ -619760,7 +619760,7 @@
         "greet_sleepy"
       ],
       "japanese": "うー、まぶた が おもい……ゆっくり していってね……いもうと を みる まで ねかせる なのだ……",
-      "chinese": "呜——、眼皮都沉了……油库里洗跌一跌捏……快让我安稳打个盹、别吵醒小家伙们咚……",
+      "chinese": "呜——、眼皮都沉了……油库里洗跌一跌捏……快让我安稳打个盹、别吵醒小油们咚……",
       "english": "Uuu, eyelids are heavy... take it easy... let me nap without waking the little ones da...",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_sleepy"
@@ -619799,7 +619799,7 @@
         "greet_hurt"
       ],
       "japanese": "ひっ、ちかよるな！ ゆっくり していってね……いもうと たち の まえ で よわみ は……だれか きて なのだ……",
-      "chinese": "嘶、别靠近！油库里洗跌一跌捏……不能在小家伙们面前露怯……谁快来扶一把咚……",
+      "chinese": "嘶、别靠近！油库里洗跌一跌捏……不能在小油们面前露怯……谁快来扶一把咚……",
       "english": "Hiss, stay away! Take it easy... can't look weak before the young... someone come help da...",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_hurt"
@@ -619918,7 +619918,7 @@
         "greet_exhausted"
       ],
       "japanese": "はぁ……あっちへ ゆけ、きいたか……ゆっくり していってね……だれか かわりに まもって くれ なのだ……",
-      "chinese": "喘……站远点、听见没有……油库里洗跌一跌捏……谁来替我护着小家伙们一会儿咚……",
+      "chinese": "喘……站远点、听见没有……油库里洗跌一跌捏……谁来替我护着小油们一会儿咚……",
       "english": "Pant... stand off, hear me... take it easy... somebody watch the young for a bit da...",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_exhausted"
@@ -619944,7 +619944,7 @@
         "greet_puzzled"
       ],
       "japanese": "なに を たくらんで いる のだ？ ゆっくり していってね……だれか、あやつ の き を さぐれ なのだ！",
-      "chinese": "你到底在打什么歪主意？油库里洗跌一跌捏……谁来瞧瞧这家伙想干什么咚！",
+      "chinese": "你到底在打什么歪主意？油库里洗跌一跌捏……谁来瞧瞧这怪东西想干什么咚！",
       "english": "What scheme are you hiding? Take it easy... somebody check what this fool wants da!",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_puzzled"
@@ -619970,7 +619970,7 @@
         "greet_bothered"
       ],
       "japanese": "もう よぶな、たちされ！ ゆっくり していってね……ちいさい やつら を まもる じゃま を する なのだ！",
-      "chinese": "不许再叫了、给我让开！油库里洗跌一跌捏……别耽误我照看小家伙们咚！",
+      "chinese": "不许再叫了、给我让开！油库里洗跌一跌捏……别耽误我照看小油们咚！",
       "english": "Quit calling, clear out! Take it easy... stop distracting me from guarding the young da!",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_bothered"
@@ -619983,7 +619983,7 @@
         "greet_bothered"
       ],
       "japanese": "うーっ、うるさくて かなわん！ ゆっくり していってね……だれか こいつ を とっとと おいだせ なのだ！",
-      "chinese": "呜——、烦死了真是没完没了！油库里洗跌一跌捏……谁快把这家伙轰出去咚！",
+      "chinese": "呜——、烦死了真是没完没了！油库里洗跌一跌捏……谁快把这吵闹的轰出去咚！",
       "english": "Uuu, annoyingly endless! Take it easy... someone throw this nuisance out already da!",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_bothered"
@@ -620022,7 +620022,7 @@
         "greet_plead"
       ],
       "japanese": "いもうと たち に までは……ゆっくり していってね……わたし だけ で いい から、だれか たすけて なのだ……",
-      "chinese": "至少别吓着小家伙们……油库里洗跌一跌捏……冲我来就好、谁来帮帮这边呀咚……",
+      "chinese": "至少别吓着小油们……油库里洗跌一跌捏……冲我来就好、谁来帮帮这边呀咚……",
       "english": "At least leave the little ones out... take it easy... take me instead, somebody help da...",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting and naming reflex; greet_plead"
@@ -620273,7 +620273,7 @@
       ],
       "variant": "owner_bro",
       "japanese": "うーっ、おにいさん、もう よぶな！ ゆっくち しちぇいっちぇにぇ……いもうと を まもる じゃま なのだ！",
-      "chinese": "呜——，大哥哥，不许再叫了！油库气洗切一切捏……耽误我护着小家伙们了咚！",
+      "chinese": "呜——，大哥哥，不许再叫了！油库气洗切一切捏……耽误我护着小油们了咚！",
       "english": "Uuu, big brother, stop calling! Take it easy... distracting me from the little ones nanoda!",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting owner form (owner_bro)"
@@ -620287,7 +620287,7 @@
       ],
       "variant": "owner_sis",
       "japanese": "うーっ、おねえさん、もう よぶな！ ゆっくち しちぇいっちぇにぇ……いもうと を まもる じゃま なのだ！",
-      "chinese": "呜——，大姐姐，不许再叫了！油库气洗切一切捏……耽误我护着小家伙们了咚！",
+      "chinese": "呜——，大姐姐，不许再叫了！油库气洗切一切捏……耽误我护着小油们了咚！",
       "english": "Uuu, big sister, stop calling! Take it easy... distracting me from the little ones nanoda!",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting owner form (owner_sis)"
@@ -620301,7 +620301,7 @@
       ],
       "variant": "owner_master",
       "japanese": "うーっ、ごしゅじん、もう よぶな！ ゆっくち しちぇいっちぇにぇ……いもうと を まもる じゃま なのだ！",
-      "chinese": "呜——，主人，不许再叫了！油库气洗切一切捏……耽误我护着小家伙们了咚！",
+      "chinese": "呜——，主人，不许再叫了！油库气洗切一切捏……耽误我护着小油们了咚！",
       "english": "Uuu, Master, stop calling! Take it easy... distracting me from the little ones nanoda!",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting owner form (owner_master)"
@@ -620525,7 +620525,7 @@
       ],
       "variant": "owner_bro",
       "japanese": "おにいさん、その さしず は なん の つもり？ ゆっくり していってね……だれか、りゆう を きけ なのだ！",
-      "chinese": "大哥哥，你这番发号施令是什么意图？油库里洗跌一跌捏……谁快问清楚缘由咚！",
+      "chinese": "大哥哥，这样发号施令是什么意图？油库里洗跌一跌捏……谁快问清楚缘由咚！",
       "english": "big brother, what is the meaning of these orders? Take it easy... somebody ask why da!",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting owner form (owner_bro)"
@@ -620539,7 +620539,7 @@
       ],
       "variant": "owner_sis",
       "japanese": "おねえさん、その さしず は なん の つもり？ ゆっくり していってね……だれか、りゆう を きけ なのだ！",
-      "chinese": "大姐姐，你这番发号施令是什么意图？油库里洗跌一跌捏……谁快问清楚缘由咚！",
+      "chinese": "大姐姐，这样发号施令是什么意图？油库里洗跌一跌捏……谁快问清楚缘由咚！",
       "english": "big sister, what is the meaning of these orders? Take it easy... somebody ask why da!",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting owner form (owner_sis)"
@@ -620553,7 +620553,7 @@
       ],
       "variant": "owner_master",
       "japanese": "ごしゅじん、その さしず は なん の つもり？ ゆっくり していってね……だれか、りゆう を きけ なのだ！",
-      "chinese": "主人，你这番发号施令是什么意图？油库里洗跌一跌捏……谁快问清楚缘由咚！",
+      "chinese": "主人，这样发号施令是什么意图？油库里洗跌一跌捏……谁快问清楚缘由咚！",
       "english": "Master, what is the meaning of these orders? Take it easy... somebody ask why da!",
       "origin": "project-original",
       "basis": "user 12-27 forced greeting owner form (owner_master)"
@@ -620869,7 +620869,7 @@
       "events": [
         "greet_mouth_full"
       ],
-      "japanese": "あむぐ！ ゆっくむぃしていってね！ ごちそう も ぱくぱく ゲーム だ お！",
+      "japanese": "あむぐ！ ゆっくむいしていってね！ ごちそう も ぱくぱく ゲーム だ お！",
       "chinese": "啊唔咕！油库唔洗跌一跌捏！嚼美味也是大吃特吃游戏哦！",
       "english": "Amugu! Take it eamhy! Gobbling treats is part of the game too!",
       "origin": "project-original",
@@ -621378,7 +621378,7 @@
       "events": [
         "greet_mouth_full"
       ],
-      "japanese": "もぐぅ！ ゆっくむぃ！ ほっぺ ぱんぱん ゲーム お！",
+      "japanese": "もぐぅ！ ゆっくむい！ ほっぺ ぱんぱん ゲーム お！",
       "chinese": "嚼咕！油库唔洗切！脸蛋鼓鼓比赛哦！",
       "english": "Mogu! Take it eamhy! Puffy-cheek contest!",
       "origin": "project-original",
@@ -621964,7 +621964,7 @@
       "events": [
         "greet_beaten"
       ],
-      "japanese": "うぁ…… ゆーき…… やめ……",
+      "japanese": "うわ…… ゆーき…… やめ……",
       "chinese": "哇……油库气……不玩……",
       "english": "Waa... yuuki... stop...",
       "origin": "project-original",
@@ -622985,7 +622985,7 @@
       "events": [
         "greet_mouth_full"
       ],
-      "japanese": "むぐ！ ゆっくむぃしていってね！ かみおえて から……",
+      "japanese": "むぐ！ ゆっくむいしていってね！ かみおえて から……",
       "chinese": "唔咕！油库唔洗跌一跌捏！咽下再言妙……",
       "english": "Mugu! Take it eamhy! Once I swallow...",
       "origin": "project-original",
@@ -623533,7 +623533,7 @@
       "events": [
         "greet_mouth_full"
       ],
-      "japanese": "むぐ！ ゆっくむぃ！ まって。",
+      "japanese": "むぐ！ ゆっくむい！ まって。",
       "chinese": "唔咕！油库唔洗切！稍候妙。",
       "english": "Mugu! Take it eamhy! Wait.",
       "origin": "project-original",
@@ -623856,7 +623856,7 @@
       "events": [
         "greet_after_startle"
       ],
-      "japanese": "むっ！ くち が！",
+      "japanese": "むっ、 くち が さき に うごいた みょ。",
       "chinese": "唔！口自先动妙！",
       "english": "Mm! Mouf slipped!",
       "origin": "project-original",
@@ -624178,7 +624178,7 @@
       "events": [
         "greet_beaten"
       ],
-      "japanese": "うぁ…… ゆっ…… やめ。",
+      "japanese": "うわ…… ゆっ…… やめ。",
       "chinese": "哇……油……别打。",
       "english": "Waa... yu... stop.",
       "origin": "project-original",
@@ -625256,7 +625256,7 @@
       "events": [
         "greet_mouth_full"
       ],
-      "japanese": "がぶ！ ゆっくむぃしていってね！ ほきゅう ちゅう だ お！",
+      "japanese": "がぶ！ ゆっくむいしていってね！ ほきゅう ちゅう だ お！",
       "chinese": "咔呜！油库唔洗跌一跌捏！补给中哦！",
       "english": "Gabu! Take it eamhy! Rations first!",
       "origin": "project-original",
@@ -625790,7 +625790,7 @@
       "events": [
         "greet_sleepy"
       ],
-      "japanese": "ふぅわ…… ゆーき…… けん とどかぬ……",
+      "japanese": "ふわ…… ゆーき…… けん とどかぬ……",
       "chinese": "呼哇……油库气……剑太远……",
       "english": "Fuwa... take it... sword far...",
       "origin": "project-original",
@@ -625804,7 +625804,7 @@
       "events": [
         "greet_mouth_full"
       ],
-      "japanese": "がぶ！ ゆっくむぃ！ ほきゅう！",
+      "japanese": "がぶ！ ゆっくむい！ ほきゅう！",
       "chinese": "咔呜！油库唔洗切！补给哦！",
       "english": "Gabu! Take it eamhy! Rations!",
       "origin": "project-original",
