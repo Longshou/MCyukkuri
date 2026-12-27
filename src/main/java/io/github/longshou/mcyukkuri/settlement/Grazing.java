@@ -25,6 +25,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoublePlantBlock;
@@ -141,12 +142,15 @@ public final class Grazing {
                 || !EventHooks.canEntityGrief(level, body)) return false;
         // Somebody may have come into sight on the way: one that would only take unseen does not bite now.
         if (!body.forageTrip().pilfer().mannerAt(pos).takes()) {
-            body.life().avoidField(pos);
+            body.forageTrip().pilfer().leave(pos);
             return false;
         }
-        var serving = WildFood.serving(level.getBlockState(pos));
+        var state = level.getBlockState(pos);
+        var serving = WildFood.serving(state);
         if (!body.life().beginCropMeal(serving, () -> !WildFood.take(level, pos, 1, body).isEmpty())) return false;
-        GameplayLog.event(body, "forage", "crop bite source={} count=1 holder=mouth", pos.toShortString());
+        var crop = (CropBlock) state.getBlock();
+        GameplayLog.event(body, "forage", "crop bite source={} age={}->{} count=1 holder=mouth", pos.toShortString(),
+                crop.getAge(state), crop.getAge(level.getBlockState(pos)));
         body.forageTrip().pilfer().took(pos, WildFood.Kind.CROP, serving);
         return true;
     }

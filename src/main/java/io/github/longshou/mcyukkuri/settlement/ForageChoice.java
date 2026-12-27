@@ -14,7 +14,13 @@ public final class ForageChoice {
         public boolean takes() { return this == FREE || this == SNEAK || this == CLAIM; }
     }
 
-    public enum Caught { RUN, APOLOGISE, TALK_BACK }
+    public enum Caught {
+        RUN, APOLOGISE, TALK_BACK;
+        /** It goes away from whoever caught it; one that talks back stands where it is. */
+        public boolean flees() { return this != TALK_BACK; }
+        /** What it took stays in its mouth; only the sorry one puts it down. */
+        public boolean keepsFood() { return this != APOLOGISE; }
+    }
 
     /** 0 when a meal is not yet wanted, 1 when empty. */
     public static double hunger(float nutrition) {
@@ -24,6 +30,27 @@ public final class ForageChoice {
     /** A find's worth: liking against distance. A hungrier body is less choosy, so the way counts for more and the liking for less. */
     public static double worth(double liking, double distance, double reach, double hunger) {
         return liking * (1 - .7 * hunger) - Math.clamp(distance / Math.max(1, reach), 0, 1) * (.25 + .75 * hunger);
+    }
+
+    /** The one way a remembered place or a find at hand is measured by when the two are compared. */
+    public static final double FAR = 64;
+
+    /** The worth of a find {@code distance} off, on the one measure for near and remembered ones. */
+    public static double worth(double liking, double distance, double hunger) {
+        return worth(liking, distance, FAR, hunger);
+    }
+
+    /** Whether something known that far off is worth going to: the hungrier, the nearer it has to be. */
+    public static boolean goes(double liking, double distance, double hunger) {
+        return distance <= FAR && worth(liking, distance, hunger) > 0;
+    }
+
+    /**
+     * Whether hunger presses hard enough for the makeshift, grass and fern. The line lies between about .22 and .46: a choosy body
+     * holds out longer, and each body's own is a little its own.
+     */
+    public static boolean makeshift(double hunger, double choosy, long individual) {
+        return hunger >= .28 + .12 * Math.clamp(choosy, 0, 1) + .5 * shift(individual, -1);
     }
 
     /** What the bees of a full hive take off its worth: much for a timid body, less the hungrier it is. */

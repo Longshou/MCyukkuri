@@ -80,7 +80,7 @@ public final class PitSlave {
         return entity.settlement().group() != null && entity.settlement().society().slave() && entity.family().adult();
     }
     /** A slave eats the droppings it is given or finds in its pit; another body only the last resort it is taking or chewing. */
-    public boolean eatsWaste() { return slave() || tasting || desperate && entity.life().mouth().is(ModItems.WASTE.get()); }
+    public boolean eatsWaste() { return slave() || tasting || entity.life().mouth().is(ModItems.WASTE.get()); }
     /** A slave whose group has a waste pit: it lives there. */
     public boolean penned() {
         if (!slave()) return false;

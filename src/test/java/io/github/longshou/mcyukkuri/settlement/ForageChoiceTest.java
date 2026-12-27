@@ -69,4 +69,40 @@ class ForageChoiceTest {
         // The same body that talked back runs from the one who has hurt it.
         assertEquals(Caught.RUN, ForageChoice.caught(.1, .9, .4, .7, 0, .3));
     }
+
+    @Test
+    void whatItKnowsIsWorthAWalkThatGetsShorterAsItHungers() {
+        double berry = .6, flower = .29;
+        assertTrue(ForageChoice.goes(berry, 45, .3));
+        assertFalse(ForageChoice.goes(berry, 45, .8));
+        assertTrue(ForageChoice.goes(berry, 15, .8));
+        // The liked less is gone to from less far.
+        assertFalse(ForageChoice.goes(flower, 45, .3));
+        assertTrue(ForageChoice.goes(flower, 20, .3));
+        assertFalse(ForageChoice.goes(berry, ForageChoice.FAR + 1, .1));
+    }
+
+    @Test
+    void aBerryFurtherOffOutweighsGrassUntilHungerTurnsIt() {
+        double grass = .16, berry = .6;
+        assertTrue(ForageChoice.worth(berry, 30, .3) > ForageChoice.worth(grass, 3, .3));
+        assertTrue(ForageChoice.worth(berry, 30, .9) < ForageChoice.worth(grass, 3, .9));
+    }
+
+    @Test
+    void grassIsTakenOnlyWhenHungerPressesAndAChoosyBodyHoldsOutLonger() {
+        for (long body = 0; body < 40; body++) {
+            assertFalse(ForageChoice.makeshift(ForageChoice.hunger(65), 0, body));
+            assertTrue(ForageChoice.makeshift(ForageChoice.hunger(35), 1, body));
+            assertTrue(!ForageChoice.makeshift(ForageChoice.hunger(45), 1, body) || ForageChoice.makeshift(ForageChoice.hunger(45), 0, body));
+        }
+    }
+
+    @Test
+    void theOneTalkingBackNeitherFleesNorDropsAndOnlyTheSorryOneDrops() {
+        assertFalse(Caught.TALK_BACK.flees());
+        assertTrue(Caught.RUN.flees() && Caught.RUN.keepsFood());
+        assertTrue(Caught.APOLOGISE.flees() && !Caught.APOLOGISE.keepsFood());
+        assertTrue(Caught.TALK_BACK.keepsFood());
+    }
 }

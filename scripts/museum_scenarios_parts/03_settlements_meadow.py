@@ -1397,7 +1397,7 @@ add('wild_food_day', 'meadow', '田、浆果丛和蜂巢旁的野生三只', '�
         box(-3, 0, 5, 3, 0, 6, 'minecraft:short_grass', 'keep'),
         yk('reimu', -4, 0, 'kind', uuid=uid('wild_food_day', 'kind'), label='温厚', nutrition=35, energy=95, yaw=180,
            boldness=45, friendliness=85, self_control=80, attachment=70),
-        yk('marisa', 0, 0, 'plain', uuid=uid('wild_food_day', 'plain'), label='普通', nutrition=35, energy=95, yaw=180,
+        yk('marisa', -1, -2, 'plain', uuid=uid('wild_food_day', 'plain'), label='普通', nutrition=35, energy=95, yaw=180,
            boldness=45, friendliness=40, self_control=40, attachment=40),
         yk('reimu', 4, 0, 'greedy', uuid=uid('wild_food_day', 'greedy'), label='嚣张', nutrition=35, energy=95, yaw=180, lead=True,
            boldness=85, friendliness=12, self_control=12, attachment=20),
@@ -1406,6 +1406,9 @@ add('wild_food_day', 'meadow', '田、浆果丛和蜂巢旁的野生三只', '�
            ('读蜂巢', 'data get block ~7 ~ ~0')],
     smoke=dict(ticks=4800,
                expect=[r'\[forage\][^\n]* wild take kind=(?:BERRY|HONEY|FLOWER)\b',
+                       # The three ways with the field: the kind one goes round it, the ordinary one takes on the sly, the scoundrel claims it.
+                       rf'\[forage\][^\n]*uuid={_WF_TXT["kind"]} [^\n]* left field be source=',
+                       rf'\[forage\][^\n]*uuid={_WF_TXT["plain"]} [^\n]* wild take kind=(?:CROP|MELON) [^\n]*owned=true manner=SNEAK\b',
                        rf'\[forage\][^\n]*uuid={_WF_TXT["greedy"]} [^\n]* wild take kind=(?:CROP|MELON) [^\n]*owned=true manner=CLAIM\b'],
                forbid=[rf'\[forage\][^\n]*uuid={_WF_TXT["kind"]} [^\n]* wild take [^\n]*owned=true',
                        r'\[body\][^\n]* invariant\b']))

@@ -139,11 +139,17 @@ public final class WildFood {
         for (var bee : level.getEntitiesOfClass(Bee.class, new AABB(pos).inflate(8, 4, 8), b -> b.getTarget() == null)) bee.setTarget(eater);
     }
 
-    /** The plants of one column around its surface: the ground plants on it, and a solid fruit or hive that is its top. */
-    public static void column(Level level, int x, int z, java.util.function.Consumer<BlockPos> found) {
+    /**
+     * The plants of one column: around its surface (the ground plants on it, a solid fruit, or a hive under the leaves) and, where
+     * a trunk, branch or overhang stands above the body's own height {@code around}, around that height too.
+     */
+    public static void column(Level level, int x, int z, int around, java.util.function.Consumer<BlockPos> found) {
         int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
         var probe = new BlockPos.MutableBlockPos();
         for (int y = top - 1; y <= top + 1; y++) if (kind(level.getBlockState(probe.set(x, y, z))) != null) found.accept(probe.immutable());
+        // Under a roof of wood or rock: what grows or hangs a little above and below the body is in its sight as well.
+        for (int y = around - 1; y <= Math.min(around + 2, top - 2); y++)
+            if (kind(level.getBlockState(probe.set(x, y, z))) != null) found.accept(probe.immutable());
     }
 
     /**

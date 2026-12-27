@@ -2243,11 +2243,13 @@ public final class YukkuriLife {
                     && Senses.sees(entity, player, Cue.Need.FOOD)) return true;
         var diet = entity.profile().diet();
         if (!diet.picks()) return false;
+        // Looking over the plants costs the shared search budget; until it has looked, it does not know there is nothing.
+        if (!io.github.longshou.mcyukkuri.world.SearchBudget.take(level(), entity, io.github.longshou.mcyukkuri.world.SearchBudget.Purpose.FORAGE)) return true;
         var plants = new ArrayList<BlockPos>();
         var centre = entity.blockPosition();
         for (int dx = -reach; dx <= reach; dx++) for (int dz = -reach; dz <= reach; dz++)
-            if (level().hasChunkAt(centre.getX() + dx, centre.getZ() + dz)) diet.column(level(), centre.getX() + dx, centre.getZ() + dz, plants::add);
-        var finds = diet == Diet.ORDINARY ? entity.forageTrip().pilfer().rank(plants, reach) : plants;
+            if (level().hasChunkAt(centre.getX() + dx, centre.getZ() + dz)) diet.column(level(), centre.getX() + dx, centre.getZ() + dz, centre.getY(), plants::add);
+        var finds = diet == Diet.ORDINARY ? entity.forageTrip().pilfer().rank(plants, reach, true).finds() : plants;
         return finds.stream().limit(6).anyMatch(plant -> {
             var stand = diet.stand(entity, plant);
             return stand != null && reachable(stand, false);
@@ -4070,6 +4072,7 @@ public final class YukkuriLife {
     }
 
     private void logGroundFood(ItemEntity food, Item item, String holder) {
+        entity.forageTrip().pilfer().tookPicnic(food, new ItemStack(item));
         GameplayLog.event(entity, "meal", "pickup item={} count=1 source={} remaining={} holder={}", item, food.getUUID(),
                 food.getItem().getCount(), holder);
     }

@@ -895,7 +895,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
             for (int dx = -reach; dx <= reach; dx++) for (int dz = -reach; dz <= reach; dz++) {
                 int x = centre.getX() + dx, z = centre.getZ() + dz;
                 if (!level.hasChunkAt(x, z)) continue;
-                diet.column(level, x, z, plant -> {
+                diet.column(level, x, z, level.getSeaLevel(), plant -> {
                     var stand = diet.stand(body, plant);
                     if (stand != null) spots.add(Vec3.atBottomCenterOf(stand));
                 });

@@ -69,10 +69,10 @@ public enum Diet {
     }
 
     /** The plants of this diet in one column: a land plant on the column's own ground, or a surface water plant reachable without diving. */
-    public void column(Level level, int x, int z, Consumer<BlockPos> found) {
+    public void column(Level level, int x, int z, int around, Consumer<BlockPos> found) {
+        if (!water) { if (plants) WildFood.column(level, x, z, around, found); return; }
         int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
         var probe = new BlockPos.MutableBlockPos();
-        if (!water) { if (plants) WildFood.column(level, x, z, found); return; }
         // Check only the surface: depth-1 seagrass, tall seagrass upper tip, kelp head at top - 1, or floating lily pad at top - 1 / top.
         for (int y = top - 1; y <= top; y++) {
             if (y < level.getMinBuildHeight()) continue;

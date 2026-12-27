@@ -407,7 +407,7 @@ final class FamilyFeeding {
         }
         var finds=ForageThreat.plantSites(o.entity(),candidates).toList();
         // What grows on land is weighed as on any outing: the better finds first, somebody's field by her own lights.
-        if(diet==Diet.ORDINARY) { var pilfer=o.entity().forageTrip().pilfer(); finds=pilfer.rank(finds,16); pilfer.ask(); }
+        if(diet==Diet.ORDINARY) { var pilfer=o.entity().forageTrip().pilfer(); var ranked=pilfer.rank(finds,16,true); finds=ranked.finds(); pilfer.ask(ranked.ask()); }
         for(var sites=finds.stream().limit(3).iterator();sites.hasNext();){
             var pos=sites.next();
             var stand=diet.stand(o.entity(),pos);

@@ -398,6 +398,17 @@ final class LifeMeal {
         return true;
     }
 
+    /** The unswallowed mouthful stays in the mouth as what it carries: the meal ends and nothing is put down. */
+    private boolean runOffWithMouthful() {
+        var food = mouth().copy();
+        if (food.isEmpty()) return false;
+        occupancy().clear(Purpose.MEAL);
+        occupancy().add(Purpose.FORAGE, food);
+        o.interrupt();
+        GameplayLog.event(o.entity(), "meal", "runs off with it item={} count={} holder=mouth", food.getItem(), food.getCount());
+        return true;
+    }
+
     void warnedAtCrop(UUID guard) {
         cropWarning = new CropWarning(guard, HungerDrive.cropYieldTick(o.personality().temperament(), mealTicks, swallowTick()));
     }
@@ -743,17 +754,22 @@ final class LifeMeal {
             if (cropWarning != null && mealTicks >= cropWarning.yieldAt()) {
                 var guard = o.level().getEntity(cropWarning.guard());
                 cropWarning = null;
-                o.interrupt();
-                if (guard instanceof HumanNpc resident) o.entity().status().reactions().threat().warnedBy(resident);
-                return false;
+                var how = guard instanceof HumanNpc speaking ? o.entity().forageTrip().pilfer().warned(speaking) : null;
+                // One that talks back goes on eating where it is. Nothing of another's on its mind: it lets go as it is shooed.
+                if (how == null || how.flees()) {
+                    if (how == null || !how.keepsFood() || !runOffWithMouthful()) o.interrupt();
+                    if (guard instanceof HumanNpc resident) o.entity().status().reactions().threat().warnedBy(resident);
+                    return false;
+                }
             }
             // Chewing what it took from somebody's field as they come: it gives it up, and one that does not say sorry runs.
             if (mealTicks % 10 == 5) {
                 var pilfer = o.entity().forageTrip().pilfer();
                 var how = pilfer.caught();
-                if (how != null && how != ForageChoice.Caught.TALK_BACK) {
-                    o.interrupt();
-                    if (how == ForageChoice.Caught.RUN) o.entity().status().reactions().threat().warnedBy(pilfer.caughtBy());
+                if (how != null && how.flees()) {
+                    if (!how.keepsFood() || !runOffWithMouthful()) o.interrupt();
+                    // The sorry one only puts it down; the other makes off.
+                    if (how.keepsFood()) o.entity().status().reactions().threat().warnedBy(pilfer.caughtBy());
                     return false;
                 }
             }
