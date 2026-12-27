@@ -34,8 +34,8 @@ import static io.github.longshou.mcyukkuri.social.SocialDisposition.ramp;
 public final class PersonAwareness {
     /** Out of sight and hearing a person is kept in mind this long at most; a wary body makes sure sooner that they are gone. */
     private static final int MEMORY = 2400;
-    /** Ticks between two looks for whom to mind. */
-    private static final int LOOK = 10;
+    /** Ticks between two looks for whom to mind (faster while actively perceiving a nearby person so a short sprint is never missed). */
+    private static final int LOOK = 10, ACTIVE_LOOK = 5;
     /** A person coming on faster than a walk (blocks a second) this near is no longer one that does nothing. */
     private static final double RUSH_NEAR = 7;
     /** What is left of its wariness of a person it is angry with. */
@@ -57,7 +57,7 @@ public final class PersonAwareness {
     private String reason = "stranger_near";
     private String harmedKind = "";
     private double wary, alert, minded, prevClosing, lastDistance = Double.MAX_VALUE;
-    private long lookAt, stirredAt, matter, stageAt = -1, seenAt, quietTicks, quietAt = -1, followingTicks, personAttackReadyAt, rushAt = Long.MIN_VALUE / 2;
+    private long lookAt, lastLookAt = -1, stirredAt, matter, stageAt = -1, seenAt, quietTicks, quietAt = -1, followingTicks, personAttackReadyAt, rushAt = Long.MIN_VALUE / 2;
     private boolean lastScanFound;
     private YukkuriEntity ward;
     private LivingEntity sentBy;
@@ -122,14 +122,17 @@ public final class PersonAwareness {
     public void look() {
         long now = now();
         if (now < lookAt) return;
-        lookAt = now + LOOK;
-        if (!minds()) { evidence.clear(); return; }
+        long step = lastLookAt < 0 ? LOOK : Math.clamp(now - lastLookAt, 1, LOOK);
+        lastLookAt = now;
+        if (!minds()) { lookAt = now + LOOK; evidence.clear(); return; }
         var held = evidence.lastPerceived();
         if (held != null && (held.isSpectator() || held.isInvisible() || body.pet().ownedBy(held.getUUID()))) {
+            lookAt = now + LOOK;
             believeGone();
             return;
         }
         var person = noticed(held);
+        lookAt = now + (person != null ? ACTIVE_LOOK : LOOK);
         if (person != null) perceive(person, person != held || now - seenAt > MEMORY / 2);
         else {
             lastScanFound = false;
@@ -138,7 +141,7 @@ public final class PersonAwareness {
                 quietAt = now;
             }
         }
-        judge();
+        judge(step);
     }
 
     /** The one that matters most among those it sees or hears walk: the fear of them against how far they are. */
@@ -157,8 +160,9 @@ public final class PersonAwareness {
     }
 
     private boolean perceivesNow(LivingEntity person) {
-        return Senses.sees(body, person) || !person.isShiftKeyDown() && person.getKnownMovement().horizontalDistanceSqr() > .001
-                && Senses.hears(body, Senses.soundPoint(person), null, Cue.OWNER_STEP);
+        double speed = 20 * person.getKnownMovement().horizontalDistance();
+        return Senses.sees(body, person) || !person.isShiftKeyDown() && speed > .63
+                && Senses.hears(body, Senses.soundPoint(person), null, Cue.OWNER_STEP, speed >= Disposition.RUSH_AT ? 1.6 : 1.0);
     }
 
     private void perceive(LivingEntity person, boolean fresh) {
@@ -312,7 +316,9 @@ public final class PersonAwareness {
         rawAttitude = Attitude.EASY;
     }
 
-    private void judge() {
+    private void judge() { judge(LOOK); }
+
+    private void judge(long step) {
         var fix = fix();
         if (fix == null) { believeGone(); return; }
         long now = now();
@@ -346,11 +352,11 @@ public final class PersonAwareness {
                 urgent = true;
                 if (sudden && wary > .6) body.mind().feltBy(EmotionEvent.FRIGHTENED, person.getUUID());
             } else if (stage.ordinal() >= Stage.WARY.ordinal() && distance < Math.min(lastDistance - .25, 6.5)) {
-                followingTicks += LOOK;
+                followingTicks += step;
                 if (followingTicks >= FOLLOW_TICKS && !knowsHarm() && !"came_running".equals(reason))
                     reason = "keeps_following";
             } else {
-                followingTicks = Math.max(0, followingTicks - LOOK);
+                followingTicks = Math.max(0, followingTicks - step);
             }
             // Hold brief startle caution (~4 s) after a sprint stops so a startled curious body does not snap back to CURIOUS at once.
             if (rushAt > Long.MIN_VALUE / 4) {
