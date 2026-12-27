@@ -16,9 +16,10 @@ import org.slf4j.LoggerFactory;
 
 /** Client-only frame clock with per-frame durations; the synchronized expression remains the authored face id. */
 final class FaceLibrary {
-    private static JsonObject data;
+    private record Anim(int[] ticks, String[] frames, int cycle, boolean holdLast) {}
+
     private static Map<String, Set<String>> selectable;
-    private static Map<String, Integer> cycles;
+    private static Map<String, Anim> animations;
     private static Map<String, String> labels;
     private static Set<String> openMouth;
     private static Map<String, String> marks;
@@ -33,11 +34,21 @@ final class FaceLibrary {
                 for (var face : model.getValue().getAsJsonObject().getAsJsonArray("selectable")) ids.add(face.getAsString());
                 faces.put(model.getKey(), ids);
             }
-            var durations = new HashMap<String, Integer>();
+            var parsedAnims = new HashMap<String, Anim>();
             for (var animation : library.getAsJsonObject("animations").entrySet()) {
+                var spec = animation.getValue().getAsJsonObject();
+                var tickJson = spec.getAsJsonArray("frame_ticks");
+                int[] ticks = new int[tickJson.size()];
                 int cycle = 0;
-                for (var frame : animation.getValue().getAsJsonObject().getAsJsonArray("frame_ticks")) cycle += frame.getAsInt();
-                durations.put(animation.getKey(), cycle);
+                for (int i = 0; i < ticks.length; i++) {
+                    int duration = tickJson.get(i).getAsInt();
+                    ticks[i] = duration;
+                    cycle += duration;
+                }
+                var frameJson = spec.getAsJsonArray("frames");
+                String[] frames = new String[frameJson.size()];
+                for (int i = 0; i < frames.length; i++) frames[i] = frameJson.get(i).getAsString();
+                parsedAnims.put(animation.getKey(), new Anim(ticks, frames, cycle, spec.has("hold_last")));
             }
             var names = new HashMap<String, String>();
             for (var label : library.getAsJsonObject("labels").entrySet()) {
@@ -51,9 +62,8 @@ final class FaceLibrary {
             openMouth = open;
             marks = kept;
             selectable = faces;
-            cycles = durations;
+            animations = parsedAnims;
             labels = names;
-            data = library;
             return models;
         } catch (IOException error) { throw new UncheckedIOException("Cannot load face library", error); }
     }
@@ -77,18 +87,16 @@ final class FaceLibrary {
             LoggerFactory.getLogger(FaceLibrary.class).error("Unknown face id {} on {}", expression, entity.assetId());
             throw new IllegalArgumentException("Unknown face id: " + expression);
         }
-        var animation = data.getAsJsonObject("animations").getAsJsonObject(expression);
+        var animation = animations.get(expression);
         if (animation != null) {
             // One duration per frame (e.g. a long welling hold, then a short running drop).
-            var ticks = animation.getAsJsonArray("frame_ticks");
             long now = entity.level().getGameTime();
-            int cycle = cycles.get(expression);
-            long tick = animation.has("hold_last")
-                    ? Math.min(now - entity.getExpressionStartTick(), cycle - 1)
-                    : now % cycle;
+            long tick = animation.holdLast
+                    ? Math.min(now - entity.getExpressionStartTick(), animation.cycle - 1)
+                    : now % animation.cycle;
             int frame = 0;
-            while (tick >= ticks.get(frame).getAsInt()) tick -= ticks.get(frame++).getAsInt();
-            expression = animation.getAsJsonArray("frames").get(frame).getAsString();
+            while (tick >= animation.ticks[frame]) tick -= animation.ticks[frame++];
+            expression = animation.frames[frame];
         }
         return expression;
     }

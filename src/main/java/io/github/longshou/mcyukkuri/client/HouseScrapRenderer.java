@@ -41,7 +41,7 @@ public final class HouseScrapRenderer extends ItemEntityRenderer {
     static String smallProp(ItemStack item){
         if(item.is(ModItems.NEST_LINT.get()))return "nest_lint";
         if(!item.is(ModItems.HOUSE_EGG.get()))return null;
-        var data=item.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();
+        var data=item.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).getUnsafe();
         return data.getInt("Progress")>88?"house_egg_cracked":"house_egg";
     }
     static float smallScale(String prop){return prop.equals("nest_lint")?.65f:HouseEggGeometry.MODEL_SCALE;}

@@ -13,6 +13,14 @@ import net.minecraft.resources.ResourceLocation;
 public final class HullLarderRenderer {
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath("mcyukkuri", "textures/props/aquatic_basin_hat_stores.png");
     private static final int SEGMENTS = 32;
+    private static final double[] COS = new double[SEGMENTS], SIN = new double[SEGMENTS];
+    static {
+        for (int i = 0; i < SEGMENTS; i++) {
+            double a = i * 2 * Math.PI / SEGMENTS;
+            COS[i] = Math.cos(a);
+            SIN[i] = Math.sin(a);
+        }
+    }
     private HullLarderRenderer() {}
 
     public static void render(PlacedHatView hat, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
@@ -26,9 +34,9 @@ public final class HullLarderRenderer {
         for (int i = 0; i < SEGMENTS; i++) {
             // Degenerate quads form the disc; the same texture repeats without changing its texel size.
             for (int corner = 0; corner < 4; corner++) {
-                int index = (i + (corner == 2 ? 1 : 0)) % SEGMENTS;
-                double r = corner == 0 || corner == 3 ? 0 : f * radius, a = index * 2 * Math.PI / SEGMENTS;
-                float x = (float) (Math.cos(a) * r), z = (float) (centreZ + Math.sin(a) * r);
+                int index = (i + (corner == 2 ? 1 : 0)) & (SEGMENTS - 1);
+                double r = corner == 0 || corner == 3 ? 0 : f * radius;
+                float x = (float) (COS[index] * r), z = (float) (centreZ + SIN[index] * r);
                 vertices.addVertex(matrix, x, y, z).setColor(255, 255, 255, 255).setUv(x + .5f, z + .5f)
                         .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(matrix, 0, 1, 0);
             }
