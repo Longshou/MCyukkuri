@@ -913,6 +913,8 @@ final class LiveBirth extends Choreography {
         if("linger".equals(beat()))return LiveBirthGeometry.restingBelly(now()-beatTick());
         var b=brood();return b==null||b.complete()&&!b.cancelled?LiveBirthGeometry.restingBelly(0):0;
     }
+    /** Since when she rests after the last birth, or -1. */
+    long restSince(){return live&&"linger".equals(beat())?beatTick():-1;}
     String hold(){return hold;}
     /** The labour (or the drops) is on: the catcher holds the hat's brim, or cheers beside the outlet. */
     boolean attending(){return live?LABOUR.contains(beat()):STEM_LABOUR.contains(beat());}
