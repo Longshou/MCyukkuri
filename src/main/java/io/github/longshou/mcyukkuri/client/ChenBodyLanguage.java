@@ -83,7 +83,7 @@ final class ChenBodyLanguage {
     private final int[] ears = new int[2];
     private final Tail[] tails = new Tail[2];
     private final Set<Integer> tailBones = new HashSet<>();
-    private final float gain;
+    private final float gain, raise;
     /** Seconds each dial takes over the ease of its state: the root of the tail follows a feeling first, the tip last. */
     private final float[] late = new float[DIALS];
 
@@ -92,6 +92,7 @@ final class ChenBodyLanguage {
 
     private ChenBodyLanguage(Rig.Bone[] bones, JsonObject form) {
         gain = form.get("gain").getAsFloat();
+        raise = form.get("raise").getAsFloat();
         float weight = form.get("weight").getAsFloat();
         for (var dial : Dial.values()) late[dial.ordinal()] = switch (dial) {
             case TAIL_ROOT, TAIL_OUT -> .5f * weight;
@@ -246,7 +247,7 @@ final class ChenBodyLanguage {
         for (int k = 0; k < n; k++) {
             float u = n == 1 ? .5f : k / (n - 1f), share = ROOT_SHARE + (1 - ROOT_SHARE) * u, at = m.phase[side] - LAG * u;
             float lift = u < .5f ? mix(m.get(Dial.TAIL_ROOT), m.get(Dial.TAIL_MID), 2 * u) : mix(m.get(Dial.TAIL_MID), m.get(Dial.TAIL_TIP), 2 * u - 1);
-            float rise = tail.rise[k] + gain * (lift + share * m.get(Dial.BOB) * m.swing(at * 1.3f + .4f, snap, side)) + tremble(m, u * 5 + side * 2);
+            float rise = tail.rise[k] + (lift > 0 ? raise : gain) * lift + gain * (share * m.get(Dial.BOB) * m.swing(at * 1.3f + .4f, snap, side)) + tremble(m, u * 5 + side * 2);
             float heading = tail.heading[k] + Math.max(-tail.inward, gain * (m.get(Dial.TAIL_OUT) + share * m.get(Dial.SWAY) * m.swing(at, snap, side) * sign));
             float flat = tail.length[k] * (float) Math.cos(rise * Compose.DEGREES);
             if (wrap > .001f) heading = mix(heading, round(x, z, Math.max(flat, .3f * tail.length[k])), wrap);
