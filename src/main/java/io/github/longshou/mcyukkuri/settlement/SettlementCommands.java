@@ -183,23 +183,39 @@ public final class SettlementCommands {
         var terrain = new SiteBuilder.LevelTerrain(level);
         long seed = ModRandom.world(level).nextLong();
         int palette = SiteWorld.palette(level.getBiome(pos));
-        // Face the available banks; the planner chooses the shape of each dwelling from its own ground.
-        int rotation = SitePlanner.bestRotation(tier, seed, pos.getX(), pos.getZ(), palette, terrain);
-        var plan = SitePlanner.plan(tier, seed, rotation, pos.getX(), pos.getZ(), palette, terrain, false);
-        if (plan == null) { source.sendFailure(Component.translatable("commands.mcyukkuri.settlement.site.fail", SitePlanner.lastFailure())); return 0; }
-        if (!SiteBuilder.loaded(level, plan)) {
-            source.sendFailure(Component.translatable("commands.mcyukkuri.settlement.site.fail", "the area is not loaded")); return 0;
-        }
-        // A record matches its plaza column. This command rebuilds the blocks from a new plan, so an empty record left on the
-        // column would describe other homes than the ones built; an occupied one is refused instead of being built over.
         var data = SettlementData.get(level);
-        var stale = data.siteAt(plan.ox, plan.oz);
-        if (stale != null && data.group(stale.group) != null) {
-            source.sendFailure(Component.literal("A community already lives on the site at " + stale.origin.toShortString() + "; clear the area first"));
-            return 0;
+        io.github.longshou.mcyukkuri.settlement.site.SitePlan plan;
+        SiteBuilder.Result result;
+        if (tier == SiteTier.DEMO) {
+            int rotation = SitePlanner.bestRotation(tier, seed, pos.getX(), pos.getZ(), palette, terrain);
+            plan = SitePlanner.plan(tier, seed, rotation, pos.getX(), pos.getZ(), palette, terrain, false);
+            if (plan == null) { source.sendFailure(Component.translatable("commands.mcyukkuri.settlement.site.fail", SitePlanner.lastFailure())); return 0; }
+            if (!SiteBuilder.loaded(level, plan)) {
+                source.sendFailure(Component.translatable("commands.mcyukkuri.settlement.site.fail", "the area is not loaded")); return 0;
+            }
+            var existing = data.siteAt(plan.ox, plan.oz);
+            if (existing != null && data.group(existing.group) != null) {
+                source.sendFailure(Component.literal("A community already lives on the site at " + existing.origin.toShortString() + "; clear the area first"));
+                return 0;
+            }
+            var clip = new BoundingBox(plan.minX, level.getMinBuildHeight(), plan.minZ, plan.maxX, level.getMaxBuildHeight() - 1, plan.maxZ);
+            result = SiteBuilder.build(level, plan, clip, terrain, true, false);
+        } else {
+            var built = SiteAccess.buildVerified(level, tier, seed, pos.getX(), pos.getZ(), palette, terrain, 16);
+            if (built == null) {
+                source.sendFailure(Component.translatable("commands.mcyukkuri.settlement.site.fail", SitePlanner.lastFailure()));
+                return 0;
+            }
+            plan = built.plan();
+            result = built.result();
+            var existing = data.siteAt(plan.ox, plan.oz);
+            if (existing != null && data.group(existing.group) != null) {
+                result.before().forEach((at, state) -> level.setBlock(at, state, 3));
+                source.sendFailure(Component.literal("A community already lives on the site at " + existing.origin.toShortString() + "; clear the area first"));
+                return 0;
+            }
         }
-        var clip = new BoundingBox(plan.minX, level.getMinBuildHeight(), plan.minZ, plan.maxX, level.getMaxBuildHeight() - 1, plan.maxZ);
-        var result = SiteBuilder.build(level, plan, clip, terrain, true, false);
+        var stale = data.siteAt(plan.ox, plan.oz);
         if (stale != null) data.removeSite(stale.id);
         var site = data.addSite(plan, false);
         boolean leader = populate && (led != null ? led : ModRandom.world(level).nextInt(100) < YukkuriConfig.LEADER_CHANCE.get());
@@ -211,7 +227,10 @@ public final class SettlementCommands {
         }
         var members = SettlementSpawner.spawnAtSite(level, site, composition.apply(leader), true);
         String name = tier.name().toLowerCase(Locale.ROOT);
-        if (members.isEmpty()) { source.sendFailure(Component.translatable("commands.mcyukkuri.settlement.site.empty", name, result.blocks(), SettlementSpawner.lastFailure())); return 0; }
+        if (members.isEmpty()) {
+            if (tier != SiteTier.DEMO) { result.before().forEach((at, state) -> level.setBlock(at, state, 3)); data.removeSite(site.id); }
+            source.sendFailure(Component.translatable("commands.mcyukkuri.settlement.site.empty", name, result.blocks(), SettlementSpawner.lastFailure())); return 0;
+        }
         // The demo scenes can name the second parent of the first household before any member moves.
         if (tier == SiteTier.DEMO) members.get(1).addTag("mcyukkuri.demo_subject");
         source.sendSuccess(() -> Component.translatable("commands.mcyukkuri.settlement.site.built", name, result.blocks(), members.size()), true);
