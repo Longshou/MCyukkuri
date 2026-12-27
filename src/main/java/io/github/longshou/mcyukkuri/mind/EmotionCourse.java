@@ -2025,7 +2025,7 @@ public final class EmotionCourse {
                     () -> List.of(kind, stage, aboutKey), () -> id));
         }
 
-        @Override public Commitment commitment() { return Commitment.NONE; }
+        @Override public Commitment commitment() { return committedStage == Stage.PEAK ? Commitment.SOFT : Commitment.NONE; }
 
         @Override public boolean stillValid() {
             var f = f();

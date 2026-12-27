@@ -57,7 +57,7 @@ public final class PersonAwareness {
     private String reason = "stranger_near";
     private String harmedKind = "";
     private double wary, alert, minded, prevClosing, lastDistance = Double.MAX_VALUE;
-    private long lookAt, lastLookAt = -1, stirredAt, matter, stageAt = -1, seenAt, quietTicks, quietAt = -1, followingTicks, personAttackReadyAt, rushAt = Long.MIN_VALUE / 2;
+    private long lookAt, lastLookAt = -1, stirredAt, stageAt = -1, seenAt, quietTicks, quietAt = -1, followingTicks, personAttackReadyAt, rushAt = Long.MIN_VALUE / 2;
     private boolean lastScanFound;
     private YukkuriEntity ward;
     private LivingEntity sentBy;
@@ -89,7 +89,6 @@ public final class PersonAwareness {
     public Stage stage() { return fix() == null ? Stage.NOTICED : stage; }
     public String reason() { return fix() == null ? "stranger_near" : reason; }
     public String harmedKind(UUID person) { return harmedBy != null && harmedBy.equals(person) ? harmedKind : ""; }
-    public long matter() { return matter; }
     public boolean canStrikePerson() { return now() >= personAttackReadyAt; }
     public void recordPersonStrike(int cooldownTicks) { personAttackReadyAt = now() + Math.max(1, cooldownTicks); }
     public double wariness() { return wary; }
@@ -172,7 +171,6 @@ public final class PersonAwareness {
         boolean same = prev != null && prev.id().equals(person.getUUID());
         boolean continuous = awake && same && lastScanFound && prev.perceived() && now - seenAt <= LIVE;
         if (prev != null && !same) {
-            matter++;
             minded = 0;
             rawAttitude = Attitude.EASY;
             stage = Stage.NOTICED;
@@ -186,7 +184,6 @@ public final class PersonAwareness {
             reason = body.life().personality().relation(person.getUUID()).closeness() >= BondLevels.TRUST_AT_20
                     ? "known_near" : "stranger_near";
         } else if (prev == null) {
-            matter++;
             rawAttitude = Attitude.EASY;
             stage = Stage.NOTICED;
             stageAt = now;

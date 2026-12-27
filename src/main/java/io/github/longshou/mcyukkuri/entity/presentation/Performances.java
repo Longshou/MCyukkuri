@@ -55,7 +55,7 @@ public final class Performances {
         if (!ExpressionClips.hasClip(body.assetId(), Moments.clip(row))) fallback(body, semantic, row, family);
         fit(body, semantic, authored, family);
         boolean shown = body.showPerformance(semantic, row, face(semantic, facts), facts.line(), facts.listener(),
-                facts.onSpoken(), facts.priority(), speechDelay, facts.tone());
+                facts.onSpoken(), facts.priority(), speechDelay, facts.tone(), facts.reason(), facts.phase());
         if (StatusEvents.trace())
             GameplayLog.event(body, "presentation", "play semantic={} row={} face={} tone={} line={} shown={}",
                     semantic, row, face(semantic, facts), facts.tone(), facts.line(), shown);

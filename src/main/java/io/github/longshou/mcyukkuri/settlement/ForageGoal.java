@@ -8,9 +8,11 @@ import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.intent.Chooser;
+import io.github.longshou.mcyukkuri.intent.Commitment;
 import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.intent.DriveGoal;
+import io.github.longshou.mcyukkuri.intent.DriveMath;
 import io.github.longshou.mcyukkuri.intent.ExecutorGate.Step;
 import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
@@ -59,9 +61,10 @@ public final class ForageGoal extends DriveGoal {
     private final YukkuriEntity entity;
     private BlockPos target;
     private BlockPos searchSpot;
+    private Vec3 walkStart;
     /** A plant whose walk stalled: the next search passes it over once, so the same tuft is not re-picked at once. */
     private BlockPos stalledPlant;
-    private boolean running;
+    private boolean running, finished;
     private int elapsed;
     private long scanAfter, bitePauseUntil;
     /** Ticks spent waiting at a food holder's hand that cannot be asked (counted in the 10-tick attend steps). */
@@ -126,6 +129,7 @@ public final class ForageGoal extends DriveGoal {
         return BadgeArcs.running(entity) && BadgeArcs.handlesFoodHunger(entity);
     }
     private boolean baseEligible() {
+        float nutrition = entity.life().nutrition();
         return !entity.pet().care().walk().towed()
                 && (committed() || !entity.duty().claimed())
                 && !entity.isPassenger() && !entity.profile().houseBody() && !entity.family().awaitingLanding()
@@ -133,8 +137,13 @@ public final class ForageGoal extends DriveGoal {
                 && !entity.groupInteraction().active() && entity.life().raidDen() == null
                 && !entity.settlement().duties().pit().penned() && EventHooks.canEntityGrief(level(), entity)
                 && grazes() && entity.life().canEat()
+                && (nutrition < HungerDrive.URGENT || entity.life().seeksFood(new ItemStack(Items.SHORT_GRASS)) && !entity.family().keepsToParent())
                 && !SettlementSeasons.forageBlocked(entity) && !feedsChildFirst() && !yieldsToMarch()
                 && !yieldsToBadgeBeg() && !entity.forageTrip().provisioningFirst();
+    }
+
+    @Override public Commitment commitment() {
+        return running && (target != null || entity.life().nutrition() < HungerDrive.URGENT) ? Commitment.SOFT : Commitment.NONE;
     }
 
     @Override protected boolean eligible() {
@@ -148,10 +157,27 @@ public final class ForageGoal extends DriveGoal {
     }
     @Override protected List<Desire> wants() {
         if (!eligible()) return List.of();
-        double want = NeedDesire.graze(entity.life().nutrition(), target != null, running, seekThreshold());
-        return List.of(Desire.offer("forage", "graze", null, want, 0, Tier.ORDINARY,
-                () -> List.of(entity.blockPosition(), (int) (entity.life().nutrition() / 10)),
+        float nutrition = entity.life().nutrition();
+        double want = NeedDesire.graze(nutrition, target != null, running, seekThreshold());
+        Tier tier = entity.life().hungryUrgent() ? Tier.URGENT : Tier.ORDINARY;
+        // Urgent graze beats ordinary errands but stays below concrete food sites (38), meal (40), winter meal (42) and first_meal (45).
+        if (tier == Tier.URGENT) want = Math.min(want, target != null ? 36 : 34);
+        return List.of(Desire.offer("forage", "graze", null, want, 0, tier,
+                () -> {
+                    var at = entity.blockPosition();
+                    Object where = target == null && nutrition >= seekThreshold()
+                            ? (at.getX() >> 4) + "," + (at.getZ() >> 4)
+                            : target == null && nutrition >= HungerDrive.URGENT
+                            ? (at.getX() >> 3) + "," + (at.getZ() >> 3) : at;
+                    return List.of(where, (int) (entity.life().nutrition() / 10));
+                },
                 () -> target == null ? "search" : "plant=" + target.toShortString()));
+    }
+
+    @Override public double progress() {
+        if (!running || target == null || walkStart == null) return 0;
+        var dest = Vec3.atBottomCenterOf(target);
+        return DriveMath.wayCovered(walkStart.distanceTo(dest), entity.position().distanceTo(dest));
     }
 
     @Override public boolean refusesWhenDeclined() { return scanMissed; }
@@ -180,13 +206,17 @@ public final class ForageGoal extends DriveGoal {
     }
     private void scanFood() {
         long now = level().getGameTime();
-        if (now < scanAfter || !SearchBudget.take(level(), entity, Purpose.FORAGE)) return;
+        if (now < scanAfter) return;
+        if (!SearchBudget.take(level(), entity, Purpose.FORAGE)) { scanAfter = now + 20; return; }
         scanAfter = now + Math.max(1, Math.round(40 / MyonLife.forageScale(entity)));
         float n = entity.life().nutrition();
         double scale = MyonLife.forageScale(entity) * entity.life().personality().exploreMultiplier() * HungerDrive.reachScale(n);
         // A body looking for food sees as far as it will sweep (the route cap still bounds what it can walk); beyond the fed reach the scan samples every second column.
         int near = (int)Math.round(TravelRange.search(entity, 6) * scale);
-        findFood(n < seekThreshold() ? (int)Math.round(TravelRange.search(entity, 12) * scale) : near, near);
+        float seek = seekThreshold();
+        findFood(n < seek ? (int)Math.round(TravelRange.search(entity, 12) * scale) : near, near);
+        // A non-hungry scan that found no grass waits longer before re-offering instead of churning null <-> graze every 2 s.
+        if (target == null && n >= seek) scanAfter = now + 160;
     }
     /** How far the sweep sends a leg: hunger sends it farther (the path range still caps what it can walk). */
     private int sweepReach() { return (int)Math.round(TravelRange.search(entity, 12) * HungerDrive.reachScale(entity.life().nutrition())); }
@@ -359,7 +389,7 @@ public final class ForageGoal extends DriveGoal {
         scanMissed = target == null;
     }
     private void beginPrepared() {
-        running = true; parked = 0; attendingHolder = false; faceHold.reset();
+        running = true; finished = false; parked = 0; attendingHolder = false; walkStart = entity.position(); faceHold.reset();
         GameplayLog.limited(entity,"forage","start",1200,"food search started target={} nutrition={}",target,entity.life().nutrition());
     }
     @Override public boolean stillValid() {
@@ -371,9 +401,9 @@ public final class ForageGoal extends DriveGoal {
     }
     @Override public Step advance() {
         elapsed++;
-        if (!stillValid()) return Step.DONE;
+        if (finished || !stillValid()) return Step.DONE;
         stepBody();
-        return running && stillValid() ? Step.RUNNING : Step.DONE;
+        return !finished && running && stillValid() ? Step.RUNNING : Step.DONE;
     }
     private void stepBody() {
         if (entity.level().getGameTime() < bitePauseUntil) {
@@ -389,6 +419,7 @@ public final class ForageGoal extends DriveGoal {
             scanFood();
             if (target != null) {
                 attendingHolder = false;
+                walkStart = entity.position();
                 GameplayLog.event(entity,"forage","food found target={} elapsed={}",target,elapsed);
                 searchSpot = null; return;
             }
@@ -445,6 +476,7 @@ public final class ForageGoal extends DriveGoal {
                     && entity.life().beginCropMeal(new ItemStack(Items.SHORT_GRASS), () -> Grazing.graze(level(), target))) {
                 GameplayLog.event(entity, "forage", "gathered item={} count=1 source={} holder=mouth", Items.SHORT_GRASS, target);
             }
+            finished = true;
             stop();
         } else {
             Vec3 stand = Vec3.atBottomCenterOf(target);
@@ -462,7 +494,7 @@ public final class ForageGoal extends DriveGoal {
         SearchBudget.cancel(level(),entity,Purpose.FORAGE,0);
         targetWalk.stop();
         holderWalk.stop(); holderWalking = false;
-        running = false; searchSpot = null; scanMissed = false; attendingHolder = false; faceHold.reset();
+        running = false; finished = false; searchSpot = null; walkStart = null; scanMissed = false; attendingHolder = false; faceHold.reset();
         bitePauseUntil = 0;
         target = null; entity.getNavigation().stop();
     }

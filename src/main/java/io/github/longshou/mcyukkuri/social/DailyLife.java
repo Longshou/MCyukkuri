@@ -183,7 +183,9 @@ public final class DailyLife {
     public boolean inContact() { return observedContactTicks() > 0; }
     /** True only during the short bound side-rub contact. */
     public boolean inPairContact() { return active() && session.pair != null && !session.pair.complete(); }
-    public Commitment commitment() { return inPairContact() || observedGreetingWait() > 0 ? Commitment.HARD : Commitment.NONE; }
+    public Commitment commitment() {
+        return inPairContact() || observedGreetingWait() > 0 ? Commitment.HARD : active() ? Commitment.SOFT : Commitment.NONE;
+    }
     public boolean allowInterrupt() {
         if (observedGreetingWait() > 0) return BehaviorContinuity.emergency(entity);
         return !inPairContact() || BehaviorContinuity.emergency(entity)
@@ -570,7 +572,9 @@ public final class DailyLife {
             if (invite == null || !invite.welcome && cooldown > 0) continue;
             // Comfort is not play: a frightened or grieving body may still accept a nuzzle from a calm peer, never a song/dance/exercise.
             boolean comfortJoin = invite.kind == Kind.NUZZLE;
-            if (!available(entity, false, invite.kind == Kind.EXERCISE, false, comfortJoin)) continue;
+            if (!available(entity, false, invite.kind == Kind.EXERCISE, false, comfortJoin)
+                    || !unafraidOf(leader) || !invite.welcome && !trustsPeer(leader)
+                    || invite.kind == Kind.EXERCISE && !entity.childhood().canExercise()) continue;
             var id = leader.getUUID();
             out.add(Desire.offer(DOMAIN, "join", id, 65 + .15 * entity.life().personality().attachment(), 0,
                     Tier.ORDINARY, () -> peerFacts(id), () -> "invited=" + invite.kind));

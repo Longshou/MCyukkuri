@@ -27,6 +27,8 @@ public final class HungerDrive {
 
     /** Below this nutrition the plan forages, begs and scavenges (the same line as {@code hasUrgentNeed}). */
     public static final float URGENT = 30;
+    /** Below this nutrition food-seeking promotes to urgent tier so recurring errands cannot starve the body. */
+    public static final float STARVING = 15;
     /** Nutrition below which a body starts actively sweeping for wild plants: earlier than {@link #URGENT} so it feeds while still strong,
      *  higher for clever bodies and those with dependent young. */
     public static float seekThreshold(int intelligence, boolean hasDependentYoung) {

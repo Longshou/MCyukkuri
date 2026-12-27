@@ -2461,6 +2461,8 @@ public final class ParentCarry {
         lifting = null;
         // The purpose already started with the Grab; only a carry that lost it meanwhile begins it here.
         if (purpose == null) begin(null, child);
+        // Grant the full errand-walk grace from pickup so the handoff out of land_search does not drop the child immediately.
+        else if (purpose == Purpose.ERRAND) errandSeen = carrier.level().getGameTime();
         pauses.remove(child.getUUID());
         GameplayLog.event(carrier, "family", "carry pickup hold={} purpose={} child={} childStage={} seat={} nutrition={} volume={}/{} aboard={}",
                 hold(carrier, child).key(), purpose, child.getUUID(), child.family().stage(), child.position(), child.life().nutrition(),

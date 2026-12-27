@@ -145,6 +145,7 @@ class NeedDesireTest {
                 "searching desire must not drop when crossing URGENT");
         assertTrue(NeedDesire.graze(0, false, false, 60) < 56, "blind grass search must stay below starving carrion");
         for (float n = 0; n < HungerDrive.URGENT; n += 5) {
+            assertTrue(NeedDesire.meal(n) > NeedDesire.graze(n, true, true), "meal must beat graze at n=" + n);
             assertTrue(NeedDesire.garbageErrand(n, 50) >= NeedDesire.graze(n, true, true, 65) * 1.15 + 5, "bin must beat graze at n=" + n);
             assertTrue(NeedDesire.stallErrand(n, 0.5, 0.5) >= NeedDesire.graze(n, true, true, 65) * 1.15 + 5, "stall must beat graze at n=" + n);
         }

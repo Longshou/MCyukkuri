@@ -579,6 +579,7 @@ public final class YukkuriSocial implements MotorOwner {
 
     public Step stepPeer() {
         tickGoal();
+        if (peerTask() && elapsed >= duration && !holdingPeerGreeting()) stop();
         return peerBlocked ? Step.FAILED : peerTask() ? Step.RUNNING : Step.DONE;
     }
 

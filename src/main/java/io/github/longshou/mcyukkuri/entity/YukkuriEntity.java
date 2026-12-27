@@ -283,6 +283,14 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     private final ShellRetraction shellRetraction = new ShellRetraction(this);
     private int reactionTicks;
     private final SpeechTiming speechTiming = new SpeechTiming();
+    private String lastChorusKey = "";
+    private long lastChorusTick = Long.MIN_VALUE / 2;
+
+    /** Whether the reaction that opens this matter has been shown at {@code severity} or worse ({@link SpeechTiming#matterOpened}). */
+    public boolean speechMatterOpened(String key, int severity) { return speechTiming.matterOpened(key, severity); }
+    public boolean speechMatterOpenedUnder(String prefix, int severity) { return speechTiming.openedUnder(prefix, severity); }
+    public void openSpeechMatter(String key, int severity) { speechTiming.openMatter(key, severity); }
+    public void clearSpeechMatter(String key) { speechTiming.clearMatter(key); }
     /** Up to 16 distinct spoken keys, oldest first. */
     private static final int SPEECH_MEMORY = 16;
     /** A neighbour whose line ended less than this many ticks ago still holds the turn; the radius is the shared quiet range. */
@@ -317,7 +325,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     /** A line as it was asked for: {@code owner} when it answers what the owner did that very tick, {@code relation} to the person it is said to (or null),
      *  {@code listenerKind} the general class of the listener ({@code to_human}/{@code to_predator}/{@code to_mate}/{@code to_kin}/{@code to_peer}, or null). */
     private record Utterance(long number, String event, String tier, String style, String tone, int floor, boolean owner,
-                             SpeechAddress.HumanRelation relation, String listenerKind, java.util.function.Consumer<Boolean> outcome) {}
+                             SpeechAddress.HumanRelation relation, String listenerKind, java.util.function.Consumer<Boolean> outcome,
+                             UUID listenerId, String semantic, String reason, String phase) {}
     /** The body's one line that is not said yet: its clip has not reached it, or the gap or somebody's turn is still on. It belongs to the reaction it came with,
      *  unless that reaction gave up only its look ({@link #releaseReaction}). */
     private record WaitingLine(Utterance line, SpeechTurn.Rank rank, long due, long deadline, long plannedEnd) {}
@@ -1223,6 +1232,28 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
             else say(due.line(), SpeechMode.DEFERRED, due.deadline());
         }
         if (level().getGameTime() >= speechEnd()) sync().dialogue("");
+        if (tickCount % 20 == 0) {
+            // A matter ends when it is really over, not when the act about it stops or starts again.
+            boolean nobodyInMind = person().fix() == null;
+            UUID owner = pet().owner();
+            var menace = status().reactions().threat().remembered();
+            boolean protectActive = kinProtection.active() || kinWitness.engaged() || status().reactions().threat().responding();
+            var feeling = mind.feeling();
+            boolean terrorOpen = feeling.kind() == EmotionCourse.Kind.TERROR && !feeling.fading();
+            boolean reunionOpen = woundComfort.active() || family.searchingChild();
+            boolean spottedOpen = reunionOpen || family.lost();
+            speechTiming.clearMatchingMatters(k ->
+                    // Its owner is never "a person in mind" (PersonAwareness leaves it out), so nothing holds that matter open.
+                    k.startsWith("human:") && (nobodyInMind || owner != null && k.startsWith("human:" + owner + ":"))
+                    || k.startsWith("wait_child:") && family.waitChildResolved(k.substring("wait_child:".length()))
+                    || k.startsWith("child_search:") && family.childSearchResolved(k.substring("child_search:".length()))
+                    || "lost_parent".equals(k) && !family.missesKin()
+                    || ("protect".equals(k) || k.startsWith("protect:")) && !protectActive
+                            && (menace == null || k.startsWith("protect:") && !k.endsWith(menace.id().toString()))
+                    || "shaken_after".equals(k) && !terrorOpen
+                    || k.startsWith("spotted:") && !spottedOpen
+                    || k.startsWith("reunion:") && !reunionOpen);
+        }
         components.tick(ComponentSpec.TickPhase.BEFORE_ALIVE_CHECK);
         if (!isAlive()) return;
         components.tick(ComponentSpec.TickPhase.AFTER_ALIVE_CHECK);
@@ -1690,12 +1721,19 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
      *  with its lead-in (Performances#play) plays it first on its own clock, its clip restarted with it, and holds the lead's ticks longer. */
     public boolean showPerformance(String semantic, String moment, String face, String dialogue, Entity listener,
                                    java.util.function.Consumer<Boolean> onSpoken, int priorityFloor, int speechDelay) {
-        return showPerformance(semantic, moment, face, dialogue, listener, onSpoken, priorityFloor, speechDelay, "");
+        return showPerformance(semantic, moment, face, dialogue, listener, onSpoken, priorityFloor, speechDelay, "", "", "");
     }
 
     /** A selected presentation row with an optional pre-settled {@code tone} handed unchanged to dialogue selection. */
     public boolean showPerformance(String semantic, String moment, String face, String dialogue, Entity listener,
                                    java.util.function.Consumer<Boolean> onSpoken, int priorityFloor, int speechDelay, String tone) {
+        return showPerformance(semantic, moment, face, dialogue, listener, onSpoken, priorityFloor, speechDelay, tone, "", "");
+    }
+
+    /** A selected presentation row carrying settled {@code tone} plus episode {@code reason} and {@code phase} for the speech matter gate. */
+    public boolean showPerformance(String semantic, String moment, String face, String dialogue, Entity listener,
+                                   java.util.function.Consumer<Boolean> onSpoken, int priorityFloor, int speechDelay,
+                                   String tone, String reason, String phase) {
         if (level().isClientSide) return false;
         boolean decorative = Moments.decorative(moment);
         if (decorative && ambientDropped(face)) return false;
@@ -1721,10 +1759,20 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         }
         faceBound = Moments.bound(moment);
         int delay = Math.max(Moments.delay(moment), speechDelay);
-        var line = asked(reactionEvent, null, tone, priorityFloor, listener, onSpoken);
-        if (delay > 0) sayAfter(line, delay); else sayNow(line);
+        var line = asked(reactionEvent, null, tone, priorityFloor, listener, onSpoken, semantic, reason, phase);
+        if (delay > 0 && !dialogue.isEmpty()) sayAfter(line, delay);
+        else sayNow(line);
         if (decorative) decorate();
         return true;
+    }
+
+    private boolean mayJoinChorus(String key, boolean urgent) {
+        long now = level().getGameTime();
+        int count = 0;
+        for (var other : speakersWithin(SpeechTurn.TURN_RADIUS)) {
+            if (other.lastChorusKey.equals(key) && now - other.lastChorusTick <= SpeechTurn.CHORUS_WINDOW) count++;
+        }
+        return SpeechTurn.mayJoinChorus(count, urgent);
     }
 
     /** Sets a visible clip on an active performance whose authored row clip is still {@code idle}, without triggering a command lock. */
@@ -2068,7 +2116,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
 
     /** Say a line of this event in the given voice tier (its fallback chain as {@link NativeDialogue#select}). */
     public boolean speak(String event, String tier) {
-        return sayNow(new Utterance(++linesAsked, event, tier, null, null, 0, ownerLine(), null, null, null));
+        return sayNow(new Utterance(++linesAsked, event, tier, null, null, 0, ownerLine(), null, null, null, null, "", "", ""));
     }
 
     /** Say a line through ordinary turn-taking and report its real outcome once: said now, said after waiting for its turn, or not said. */
@@ -2175,11 +2223,17 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
 
     /** A line of this body asked for now. */
     private Utterance asked(String event, String style, int floor, Entity listener, java.util.function.Consumer<Boolean> outcome) {
-        return asked(event, style, null, floor, listener, outcome);
+        return asked(event, style, null, floor, listener, outcome, "", "", "");
     }
 
     private Utterance asked(String event, String style, String tone, int floor, Entity listener, java.util.function.Consumer<Boolean> outcome) {
-        return new Utterance(++linesAsked, event, speechTier(), style, tone, floor, ownerLine(), humanRelation(listener), listenerKind(listener), outcome);
+        return asked(event, style, tone, floor, listener, outcome, "", "", "");
+    }
+
+    private Utterance asked(String event, String style, String tone, int floor, Entity listener, java.util.function.Consumer<Boolean> outcome,
+                            String semantic, String reason, String phase) {
+        return new Utterance(++linesAsked, event, speechTier(), style, tone, floor, ownerLine(), humanRelation(listener), listenerKind(listener), outcome,
+                listener == null ? null : listener.getUUID(), semantic == null ? "" : semantic, reason == null ? "" : reason, phase == null ? "" : phase);
     }
 
     private static SpeechTurn.Rank rank(Utterance line) {
@@ -2289,6 +2343,29 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
             natural = NativeDialogue.priority(event);
         }
         int priority = Math.max(asked.floor(), natural);
+        // Single episode-matter and nearby-chorus gate for every speech path (showPerformance, forceReaction, showReaction, speak, PetScenes.act).
+        // Muffled grunts replace event with mouth_muffle so they never consume the real matter.
+        var temp = life().temperature();
+        float food = life().nutrition();
+        boolean humanListener = asked.relation() != null || "to_human".equals(asked.listenerKind());
+        SpeechTiming.Matter matter = "mouth_muffle".equals(event) ? null : SpeechTiming.matterFor(
+                asked.semantic(), event, asked.listenerId() == null ? null : asked.listenerId().toString(),
+                humanListener, asked.reason(), asked.phase(),
+                temp.curlingCold() ? 3 : temp.shivering() ? 2 : 1,
+                food < 10 ? 3 : food < 20 ? 2 : 1);
+        String chorusKey = matter != null ? matter.key() : asked.semantic();
+        if (!asked.owner()) {
+            // Lines with an onSpoken callback own their trigger/gating (e.g. a lost child crying to parents, cold complaint to a parent).
+            if (asked.outcome() == null && matter != null && !speechTiming.allowsMatter(matter.key(), matter.severity())) return said(asked, false);
+            // A line addressed directly to one yukkuri (mate, kin, peer) is personal, not a group chorus; human/predator crowd calls still share the cap.
+            boolean partnerLine = "to_mate".equals(asked.listenerKind())
+                    || "to_kin".equals(asked.listenerKind())
+                    || "to_peer".equals(asked.listenerKind());
+            if (asked.outcome() == null && !partnerLine && !chorusKey.isEmpty() && !mayJoinChorus(chorusKey, urgent)) {
+                if (matter != null) speechTiming.admitMatter(matter.key(), matter.severity());
+                return said(asked, false);
+            }
+        }
         boolean synchronizedBeat = mode == SpeechMode.SYNCHRONIZED;
         var rank = SpeechTurn.Rank.of(priority, urgent, asked.owner(), asked.relation() != null);
         if (waitingLine != null && !synchronizedBeat
@@ -2320,6 +2397,13 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (synchronizedBeat) traceSpeechCut(now);
         speechTiming.begin(now, duration, priority, rank == SpeechTurn.Rank.ADDRESSED, event);
         endWaiting("superseded");
+        if (!asked.owner()) {
+            if (matter != null) speechTiming.admitMatter(matter.key(), matter.severity());
+            if (!chorusKey.isEmpty()) {
+                lastChorusKey = chorusKey;
+                lastChorusTick = now;
+            }
+        }
         showSpeech(event, babbles ? "dialogue.mcyukkuri.deficient.babble" : line.key(), tier, now);
         if (asked.event().equals("newborn")) BirthStaging.greeting(this);
         return said(asked, true);
@@ -2384,6 +2468,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public void onRemovedFromLevel() {
         endWaiting("removed");
         recentSpeech.clear();
+        speechTiming.clearAllMatters();
         super.onRemovedFromLevel();
     }
 
