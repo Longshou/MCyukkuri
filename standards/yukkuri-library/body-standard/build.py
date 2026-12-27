@@ -375,7 +375,7 @@ def export(ident):
                 a=int(rig['bones'][a]['name'].split('_')[3]);b=int(rig['bones'][b]['name'].split('_')[3])
                 weights.append([names[e['bone']+'_deform_'+str(a)],names[e['bone']+'_deform_'+str(b)],q])
             else:
-                chain_w=hair_chains['binding'](ident,e['name'],e['bone'],vv[i+1],names)
+                chain_w=hair_chains['binding'](ident,e['name'],e['bone'],vv[i+1],names,vv[i:i+3],rig['bones'])
                 weights.append(chain_w if chain_w is not None else continuous_binding(vv[i+1],names) if flexible else [names[e['bone']],names[e['bone']],0])
         flat.extend(round(v,7) for v in vv)
         parts.append(dict(name=e['name'],start=start,count=len(vv)//8,anatomy=e['bone'].removeprefix('anatomy_') if e['bone'].startswith('anatomy_') else ''))
