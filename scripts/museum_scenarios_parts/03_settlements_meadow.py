@@ -1312,3 +1312,47 @@ add('greet_forced', 'meadow', '温厚灵梦、胆小帕秋莉与嚣张魔理沙'
                expect=[r'\[social\][^\n]* greet reflex ',
                        r'\[punishment\][^\n]* incident=forced_greet '],
                forbid=[r'\[body\][^\n]* death settled']))
+
+
+# Treasures are for the young (user 12-27, 12-28): a juvenile goes after pretty things near home, lays them by the bed and plays with
+# them, the baby plays in the nest, the grown mother walks past the same things.
+_tr = {name: uid('treasures', name) for name in ('mother', 'child', 'baby')}
+_tr_txt = {name: _uuid_text('treasures', name) for name in _tr}
+
+
+def _treasures_verify(log):
+    grown = re.search(rf'\[treasure\][^\n]*uuid={_tr_txt["mother"]} [^\n]*(picked up|stored item|play picked up)', log)
+    if grown:
+        return f'the grown mother took part: {grown.group(0)[:200]}'
+    order = [rf'\[treasure\][^\n]*uuid={_tr_txt["child"]} [^\n]*picked up drop=',
+             rf'\[treasure\][^\n]*uuid={_tr_txt["child"]} [^\n]*stored item=']
+    at = 0
+    for pattern in order:
+        found = re.compile(pattern).search(log, at)
+        if not found:
+            return f'the child did not bring a treasure home: {pattern}'
+        at = found.end()
+    played = [who for who in ('child', 'baby')
+              if re.search(rf'\[treasure\][^\n]*uuid={_tr_txt[who]} [^\n]*play laid down display=[0-9a-f]', log)]
+    return None if played else 'neither child picked a kept treasure up to play and laid it down again'
+
+
+add('treasures', 'meadow', '孩子捡宝物回窝、叼着玩，亲油不动心', '寻宝是孩子的事',
+    '一家三口住在棚子下的大窝里：亲油、子油和赤油，窝边摆着子油自己的一颗钻石，草地上散着几样小东西。'
+    '看子油走过去叼起一样，拖回窝边放下；无聊时把自己的宝物叼起来高兴一会儿又放回去，赤油也会在窝边玩。亲油从旁边走过不去捡。',
+    '约 2 分钟', [
+        *shed(0, -4, half=4), *large_nest(0, -4, 'mcyukkuri:large_yukkuri_nest'),
+        yk_on_nest('reimu', 0, -4, 'tr_mother', large=True, uuid=_tr['mother'], label='亲油', yaw=0),
+        yk('reimu', 1.5, -1.5, 'tr_child', uuid=_tr['child'], label='子油', stage='child', yaw=0, lead=True, boldness=60,
+           intelligence=85, extra='YukkuriDailyLife:{Boredom:80}', kin=kin_of(Mother=_tr['mother'])),
+        yk('reimu', -1.5, -2.5, 'tr_baby', uuid=_tr['baby'], label='赤油', stage='baby', yaw=0, intelligence=85,
+           extra='YukkuriDailyLife:{Boredom:80}', kin=kin_of(Mother=_tr['mother'])),
+        kept_treasure('minecraft:diamond', -.9, -1.6, _tr['child'], 'tr_kept'),
+        item('minecraft:emerald', 1, 1, 0, 'tr_emerald', lasting=True),
+        item('minecraft:amethyst_shard', 1, -3, 0, 'tr_shard', lasting=True),
+        item('minecraft:quartz', 1, 3, -1, 'tr_quartz', lasting=True),
+    ], at_spawn=[home(who, 0, -4) for who in ('tr_mother', 'tr_child', 'tr_baby')], env=DAY, vantage=(0, 7, 180, 22),
+    reads=[('读子油', f'yukkuri status {sel("tr_child")} raw'), ('读亲油', f'yukkuri status {sel("tr_mother")} raw')],
+    smoke=dict(ticks=5000, verify=_treasures_verify,
+               expect=[r'\[treasure\][^\n]* stored item=', r'\[treasure\][^\n]* play picked up item='],
+               forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled']))

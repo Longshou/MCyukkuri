@@ -88,7 +88,7 @@ public final class MindMood {
      * else pulls), and whether real comfort, sleep or a good meal speeds the climb out of a low.
      */
     public static final class Pulls {
-        float negative, positive;
+        float negative, positive, content;
         String cause;
         boolean acute, soothing;
 
@@ -102,6 +102,8 @@ public final class MindMood {
         public Pulls positive(float weight) { positive = Math.max(positive, Math.min(1, weight)); return this; }
         /** Comfort, sleep or a good meal: the climb out of a low goes faster. */
         public Pulls soothing() { soothing = true; return this; }
+        /** A standing cause of ease: it lifts the point the mood rests at, not a joy of its own. */
+        public Pulls content(float lift) { content = lift; return this; }
     }
 
     // ==== state ====
@@ -131,7 +133,7 @@ public final class MindMood {
         float meal = mealPull();
         if (relishLeft > 0) relishLeft--;
         float n = pulls.negative, p = Math.max(pulls.positive, meal);
-        float targetC = pulls.acute ? -n : Math.clamp(p - n + t.restComfort() * (1 - Math.max(p, n)), -1f, 1f);
+        float targetC = pulls.acute ? -n : Math.clamp(p - n + t.restComfort() * (1 - Math.max(p, n)) + pulls.content, -1f, 1f);
         float targetA = Math.max(t.restActivation(), 4 * Math.max(p, n));
         if (n > 0 && pulls.cause != null && (targetC < 0 || comfort < 0)) low = pulls.cause;
         if (targetC < comfort) comfort -= Math.min(comfort - targetC, t.fall());
