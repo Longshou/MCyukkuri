@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.life.NeedWarnings;
 import io.github.longshou.mcyukkuri.life.YukkuriLife;
+import io.github.longshou.mcyukkuri.motor.action.Breathe;
 import io.github.longshou.mcyukkuri.settlement.BanditLook;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
@@ -60,7 +61,7 @@ public final class EcologyPresentation {
                 yield rest != null ? condition(rest) : hungerFace(entity);
             }
             case COLD -> "cold";
-            case OVERHEATING -> "teary_pant";
+            case OVERHEATING -> Breathe.face(entity);
             case BREEDING -> throw new IllegalStateException();
         };
         YukkuriAction action = switch (need) {
