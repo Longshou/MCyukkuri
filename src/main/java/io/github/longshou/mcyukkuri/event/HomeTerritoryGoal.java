@@ -357,7 +357,7 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
             if (!yielded) {
                 if (ram != null) body.motor().cancel(this, "territory_yielded");
                 yielded = true;
-                if (child == null) Performances.play(body, "fear.territory_yield", Facts.of("afraid"));
+                if (child == null) Performances.play(body, "fear.territory_yield", Facts.of("territory_yield_fear"));
                 else Performances.play(body, "sad.protect_child_flee", Facts.of("protect_child_flee"));
                 GameplayLog.event(body, "home-claim", "territory yield target={} child={} resolve={}",
                         intruder.getUUID(), child == null ? null : child.getUUID(), courage);

@@ -30,6 +30,7 @@ final class PeerWake {
     private final YukkuriEntity waker, sleeper;
     private final Style style;
     private final Vec3 toward;
+    private final boolean nestExit;
     private final long start;
     private final int[] lengths;
     private final int contact;
@@ -52,7 +53,11 @@ final class PeerWake {
 
     /** {@code toward}: where the waker is going (the sleeper, once awake, gives way off that line). */
     PeerWake(YukkuriEntity waker, YukkuriEntity sleeper, Style style, Vec3 toward) {
-        this.waker = waker; this.sleeper = sleeper; this.style = style; this.toward = toward;
+        this(waker, sleeper, style, toward, false);
+    }
+
+    PeerWake(YukkuriEntity waker, YukkuriEntity sleeper, Style style, Vec3 toward, boolean nestExit) {
+        this.waker = waker; this.sleeper = sleeper; this.style = style; this.toward = toward; this.nestExit = nestExit;
         this.start = waker.level().getGameTime();
         if (style == Style.GENTLE) {
             lengths = new int[]{length("joy.wake_call", "wake_call"), length("joy.wake_touch", "")};
@@ -181,7 +186,7 @@ final class PeerWake {
         }
         // The step is its answer: it goes before any walk of its own it has set out on since it woke.
         sleeper.getNavigation().stop();
-        boolean gave = YukkuriGroundNavigation.giveWay(sleeper, waker, toward);
+        boolean gave = YukkuriGroundNavigation.giveWay(sleeper, waker, toward, nestExit);
         GameplayLog.event(sleeper, "social", "wake follow answer={} give_way={} waker=#{}", answer.name().toLowerCase(Locale.ROOT), gave ? "started" : "no_room", waker.getId());
     }
 }

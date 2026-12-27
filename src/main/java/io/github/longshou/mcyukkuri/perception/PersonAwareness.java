@@ -1,11 +1,16 @@
 package io.github.longshou.mcyukkuri.perception;
 
+import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
+import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.social.BondLevels;
+import io.github.longshou.mcyukkuri.social.Bonds;
+import io.github.longshou.mcyukkuri.social.Disposition;
 import io.github.longshou.mcyukkuri.social.PersonMath;
 import io.github.longshou.mcyukkuri.social.PersonMath.Attitude;
+import io.github.longshou.mcyukkuri.social.PersonMath.Stage;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Identity;
@@ -13,6 +18,7 @@ import io.github.longshou.mcyukkuri.status.PunishmentReaction;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.UUID;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -28,10 +34,10 @@ import static io.github.longshou.mcyukkuri.social.SocialDisposition.ramp;
 public final class PersonAwareness {
     /** Out of sight and hearing a person is kept in mind this long at most; a wary body makes sure sooner that they are gone. */
     private static final int MEMORY = 2400;
-    /** Ticks between two looks for whom to mind. */
-    private static final int LOOK = 10;
-    /** A person coming on at this pace (blocks a second) this near is no longer one that does nothing. */
-    private static final double RUSH = 2.5, RUSH_NEAR = 6;
+    /** Ticks between two looks for whom to mind (faster while actively perceiving a nearby person so a short sprint is never missed). */
+    private static final int LOOK = 10, ACTIVE_LOOK = 5;
+    /** A person coming on faster than a walk (blocks a second) this near is no longer one that does nothing. */
+    private static final double RUSH_NEAR = 7;
     /** What is left of its wariness of a person it is angry with. */
     private static final double ANGRY = .5;
     /** Its young count as near the person within this distance (blocks). */
@@ -41,12 +47,17 @@ public final class PersonAwareness {
     /** Sent away by somebody it steps back this far (blocks), if it gets to it this soon (ticks). */
     private static final double SENT_ROOM = 5;
     private static final int SENT = 60;
+    /** Sustained closing after the body turned wary escalates to keeps_following (ticks). */
+    private static final long FOLLOW_TICKS = 20;
 
     private final YukkuriEntity body;
     private final ThreatEvidence evidence = new ThreatEvidence();
-    private Attitude attitude = Attitude.EASY;
-    private double wary, alert, minded;
-    private long lookAt, stirredAt, seenAt, quietTicks, quietAt = -1;
+    private Attitude attitude = Attitude.EASY, rawAttitude = Attitude.EASY;
+    private Stage stage = Stage.NOTICED;
+    private String reason = "stranger_near";
+    private String harmedKind = "";
+    private double wary, alert, minded, prevClosing, lastDistance = Double.MAX_VALUE;
+    private long lookAt, lastLookAt = -1, stirredAt, stageAt = -1, seenAt, quietTicks, quietAt = -1, followingTicks, personAttackReadyAt, rushAt = Long.MIN_VALUE / 2;
     private boolean lastScanFound;
     private YukkuriEntity ward;
     private LivingEntity sentBy;
@@ -75,12 +86,22 @@ public final class PersonAwareness {
     /** The person is before its eyes or in its ears right now. */
     public boolean perceives(UUID person) { var fix = fix(); return fix != null && fix.perceived() && fix.id().equals(person); }
     public Attitude attitude() { return fix() == null ? Attitude.EASY : attitude; }
+    public Stage stage() { return fix() == null ? Stage.NOTICED : stage; }
+    public String reason() { return fix() == null ? "stranger_near" : reason; }
+    public String harmedKind(UUID person) { return harmedBy != null && harmedBy.equals(person) ? harmedKind : ""; }
+    public boolean canStrikePerson() { return now() >= personAttackReadyAt; }
+    public void recordPersonStrike(int cooldownTicks) { personAttackReadyAt = now() + Math.max(1, cooldownTicks); }
     public double wariness() { return wary; }
     /** How much a person is on its mind, 0-1; every want that needs peace is worth that much less ({@link PersonMath#ease}). */
     public double alert() { return fix() == null ? 0 : alert; }
     /** The most a person was on its mind since it noticed them, 0-1: how much it matters to it whether they are gone. */
     public double minded() { return fix() == null ? 0 : minded; }
-    public double room() { return PersonMath.room(wary, quiet()); }
+    public double room() { return PersonMath.room(wary, quiet(), Disposition.marginScale(knowsHarm(), body.life().personality().temperament())); }
+    /** The single settled tone id for the person currently in mind. */
+    public String tone() {
+        var fix = fix();
+        return SocialDisposition.tone(body, fix == null ? null : fix.live(), Disposition.Target.PERSON, false);
+    }
     /** The young it would stand by, or null. */
     public YukkuriEntity ward() { return ward != null && ward.isAlive() ? ward : null; }
     /** Since when the person has done nothing that matters to it. */
@@ -89,7 +110,7 @@ public final class PersonAwareness {
         if (fix() == null) return 0;
         return ramp(quietTicks, 0, settling());
     }
-    private int settling() { return PersonMath.settling(body.life().personality().boldness() / 100.0); }
+    private int settling() { return PersonMath.settling(body.life().personality().boldness() / 100.0, SocialDisposition.group(body)); }
 
     private boolean minds() {
         return !body.profile().houseBody() && body.status().identity() != Identity.STOCK
@@ -100,14 +121,17 @@ public final class PersonAwareness {
     public void look() {
         long now = now();
         if (now < lookAt) return;
-        lookAt = now + LOOK;
-        if (!minds()) { evidence.clear(); return; }
+        long step = lastLookAt < 0 ? LOOK : Math.clamp(now - lastLookAt, 1, LOOK);
+        lastLookAt = now;
+        if (!minds()) { lookAt = now + LOOK; evidence.clear(); return; }
         var held = evidence.lastPerceived();
         if (held != null && (held.isSpectator() || held.isInvisible() || body.pet().ownedBy(held.getUUID()))) {
+            lookAt = now + LOOK;
             believeGone();
             return;
         }
         var person = noticed(held);
+        lookAt = now + (person != null ? ACTIVE_LOOK : LOOK);
         if (person != null) perceive(person, person != held || now - seenAt > MEMORY / 2);
         else {
             lastScanFound = false;
@@ -116,7 +140,7 @@ public final class PersonAwareness {
                 quietAt = now;
             }
         }
-        judge();
+        judge(step);
     }
 
     /** The one that matters most among those it sees or hears walk: the fear of them against how far they are. */
@@ -135,8 +159,9 @@ public final class PersonAwareness {
     }
 
     private boolean perceivesNow(LivingEntity person) {
-        return Senses.sees(body, person) || !person.isShiftKeyDown() && person.getKnownMovement().horizontalDistanceSqr() > .001
-                && Senses.hears(body, Senses.soundPoint(person), null, Cue.OWNER_STEP);
+        double speed = 20 * person.getKnownMovement().horizontalDistance();
+        return Senses.sees(body, person) || !person.isShiftKeyDown() && speed > .63
+                && Senses.hears(body, Senses.soundPoint(person), null, Cue.OWNER_STEP, speed >= Disposition.RUSH_AT ? 1.6 : 1.0);
     }
 
     private void perceive(LivingEntity person, boolean fresh) {
@@ -145,7 +170,32 @@ public final class PersonAwareness {
         var prev = fix();
         boolean same = prev != null && prev.id().equals(person.getUUID());
         boolean continuous = awake && same && lastScanFound && prev.perceived() && now - seenAt <= LIVE;
-        if (prev != null && !same) minded = 0;
+        if (prev != null && !same) {
+            minded = 0;
+            rawAttitude = Attitude.EASY;
+            stage = Stage.NOTICED;
+            stageAt = now;
+            prevClosing = 0;
+            lastDistance = Double.MAX_VALUE;
+            followingTicks = 0;
+            rushAt = Long.MIN_VALUE / 2;
+            harmedKind = "";
+            harmedBy = null;
+            reason = body.life().personality().relation(person.getUUID()).closeness() >= BondLevels.TRUST_AT_20
+                    ? "known_near" : "stranger_near";
+        } else if (prev == null) {
+            rawAttitude = Attitude.EASY;
+            stage = Stage.NOTICED;
+            stageAt = now;
+            prevClosing = 0;
+            lastDistance = Double.MAX_VALUE;
+            followingTicks = 0;
+            rushAt = Long.MIN_VALUE / 2;
+            harmedKind = "";
+            harmedBy = null;
+            reason = body.life().personality().relation(person.getUUID()).closeness() >= BondLevels.TRUST_AT_20
+                    ? "known_near" : "stranger_near";
+        }
         evidence.perceive(person, now, MEMORY, person instanceof HumanNpc, false, false);
         seenAt = now;
         lastScanFound = awake;
@@ -166,12 +216,37 @@ public final class PersonAwareness {
                 why, person.getUUID(), body.distanceTo(person)});
     }
 
-    /** A blow or another harm by {@code person} to this body, or one it perceived: it knows where they are and is not used to them any more. */
-    public void harmed(LivingEntity person) {
-        if (!PunishmentReaction.isHuman(person) || body.pet().ownedBy(person.getUUID()) || !minds()) return;
-        harmedBy = person.getUUID();
+    /** A blow or another harm by {@code person} to {@code victim} (self, kin, friend, known, or stranger): tracks the true relation. */
+    public void harmed(LivingEntity person, YukkuriEntity victim) {
+        if (!PunishmentReaction.isHuman(person) || body.pet().ownedBy(person.getUUID()) || !minds() || victim == null) return;
+        String kind = classifyHarm(victim);
         perceive(person, true);
+        boolean keepStronger = person.getUUID().equals(harmedBy) && PersonMath.harmRank(harmedKind) > PersonMath.harmRank(kind);
+        harmedBy = person.getUUID();
+        if (!keepStronger) {
+            harmedKind = kind;
+            reason = kind;
+        }
+        // Strangers watching a blow start wary (calm ones watch or step aside) without downgrading an ongoing retreat.
+        String effective = harmedKind;
+        stage = "struck_peer".equals(effective) || "struck_known".equals(effective)
+                ? (stage.ordinal() > Stage.WARY.ordinal() ? stage : Stage.WARY)
+                : Stage.DRAW_BACK;
+        stageAt = now();
         judge();
+    }
+
+    private String classifyHarm(YukkuriEntity victim) {
+        if (victim == body) return "struck_me";
+        if (!body.life().canRecognize(victim)) return "struck_peer";
+        if (Bonds.careOrMate(body, victim)) return "struck_kin";
+        if (body.level() instanceof ServerLevel sl
+                && YukkuriWorldData.get(sl).affinity(body.getUUID(), victim.getUUID()) >= BondLevels.AFFINITY_ATTACHED)
+            return "struck_friend";
+        if (body.life().personality().relation(victim.getUUID()).closeness() >= BondLevels.TRUST_AT_20
+                || body.component(YukkuriComponents.COMPANION_MEMORY).together(victim))
+            return "struck_known";
+        return "struck_peer";
     }
 
     /** True while this body still has in mind a person who harmed it (or its kin) and has not yet grown used to them staying calm. */
@@ -223,29 +298,69 @@ public final class PersonAwareness {
     public void believeGone() {
         evidence.clear();
         harmedBy = null;
+        harmedKind = "";
+        reason = "stranger_near";
         lastScanFound = false;
-        wary = alert = minded = 0;
+        wary = alert = minded = prevClosing = 0;
+        lastDistance = Double.MAX_VALUE;
+        followingTicks = 0;
+        rushAt = Long.MIN_VALUE / 2;
         quietTicks = 0;
         quietAt = -1;
+        stage = Stage.NOTICED;
+        stageAt = -1;
         attitude = Attitude.EASY;
+        rawAttitude = Attitude.EASY;
     }
 
-    private void judge() {
+    private void judge() { judge(LOOK); }
+
+    private void judge(long step) {
         var fix = fix();
         if (fix == null) { believeGone(); return; }
+        long now = now();
         var p = body.life().personality();
         var relation = p.relation(fix.id());
         double distance = fix.distance(body);
         var person = fix.live();
+        boolean urgent = knowsHarm() || body.mind().feeling().ragesAt(fix.id());
+        boolean rushing = false;
         if (person != null) {
+            double closing = SocialDisposition.closingSpeed(body, person);
+            double personSpeed = 20 * person.getKnownMovement().horizontalDistance();
+            rushing = distance < RUSH_NEAR && Disposition.isApproachRush(closing, prevClosing, personSpeed);
             // One that stood up to them does not cringe from them the moment after.
-            wary = SocialDisposition.humanWariness(body, person, relation) * (body.mind().feeling().ragesAt(fix.id()) ? ANGRY : 1);
-            var toward = body.position().subtract(person.position()).multiply(1, 0, 1).normalize();
-            if (distance < RUSH_NEAR && 20 * person.getKnownMovement().dot(toward) > RUSH * (1 - .4 * wary)) {
+            wary = SocialDisposition.humanWariness(body, person, relation, prevClosing) * (body.mind().feeling().ragesAt(fix.id()) ? ANGRY : 1);
+            if (knowsHarm() && !body.mind().feeling().ragesAt(fix.id())) {
+                double witnessFloor = switch (harmedKind) {
+                    case "struck_friend" -> .48;
+                    case "struck_known" -> .38;
+                    case "struck_peer" -> .28;
+                    default -> 0;
+                };
+                if (witnessFloor > wary) wary = witnessFloor;
+            }
+            prevClosing = closing;
+            if (rushing) {
                 boolean sudden = quiet() > .1;
                 stir("rush", person);
+                rushAt = now;
+                reason = "came_running";
+                urgent = true;
                 if (sudden && wary > .6) body.mind().feltBy(EmotionEvent.FRIGHTENED, person.getUUID());
+            } else if (stage.ordinal() >= Stage.WARY.ordinal() && distance < Math.min(lastDistance - .25, 6.5)) {
+                followingTicks += step;
+                if (followingTicks >= FOLLOW_TICKS && !knowsHarm() && !"came_running".equals(reason))
+                    reason = "keeps_following";
+            } else {
+                followingTicks = Math.max(0, followingTicks - step);
             }
+            // Hold brief startle caution (~4 s) after a sprint stops so a startled curious body does not snap back to CURIOUS at once.
+            if (rushAt > Long.MIN_VALUE / 4) {
+                double rushFloor = .48 * (1 - ramp(now - rushAt, 20, 80));
+                if (rushFloor > wary) wary = rushFloor;
+            }
+            lastDistance = distance;
         }
         ward = body.family().adult() ? body.family().headcount().perceivedNow().stream()
                 .filter(y -> body.family().caresFor(y) && fix.at().distanceTo(y.position()) < YOUNG_NEAR)
@@ -253,14 +368,36 @@ public final class PersonAwareness {
         var home = body.life().homeStand();
         double keeps = ward != null ? 1 : home != null && Vec3.atBottomCenterOf(home).distanceTo(fix.at()) < 5 ? .5 : 0;
         boolean offers = person != null && body.life().seeksOfferedFood(person);
+        boolean activeRush = "came_running".equals(reason) && (rushing || rushAt > Long.MIN_VALUE / 4 && now - rushAt < 80);
+        if (!knowsHarm() && !rushing && !activeRush && !"keeps_following".equals(reason)) {
+            if (ward != null) reason = "young_beside";
+            else if (offers) reason = "food_in_hand";
+            else reason = relation.closeness() >= BondLevels.TRUST_AT_20 ? "known_near" : "stranger_near";
+        }
         var t = p.temperament();
-        var next = PersonMath.attitude(new PersonMath.Reading(wary, quiet(), ramp(relation.closeness(), 0, BondLevels.TRUST_AT_20), t.boldness() / 100.0, t.curious(),
-                keeps * (.3 + .7 * t.attached()), offers ? 1 - ramp(body.life().nutrition(), 30, 90) : 0, distance), attitude);
+        var group = SocialDisposition.group(body);
+        var disp = SocialDisposition.disposition(body, person, relation, Disposition.Target.PERSON, false);
+        boolean harmed = knowsHarm() || body.mind().feeling().ragesAt(fix.id());
+        var raw = PersonMath.attitude(new PersonMath.Reading(wary, quiet(),
+                ramp(relation.closeness(), 0, Disposition.settleCloseness(group)),
+                t.boldness() / 100.0, t.curious(),
+                keeps * (.3 + .7 * t.attached()), offers ? 1 - ramp(body.life().nutrition(), 30, 90) : 0, distance,
+                t.timid(), disp.insolence(), harmed, group == Disposition.Group.OWNED), rawAttitude);
+        rawAttitude = raw;
+        double pressRaw = Math.clamp((room() - distance) / Math.max(.01, room()), 0, 1);
+        var nextStage = PersonMath.advanceStage(stage, raw, room() > 0 && raw == Attitude.KEEP_OFF ? pressRaw : 0,
+                urgent || (person != null && rushing), stageAt < 0 ? 0 : now - stageAt);
+        if (nextStage != stage) {
+            stage = nextStage;
+            stageAt = now;
+        }
+        var next = PersonMath.stagedAttitude(raw, stage);
         alert = next == Attitude.EASY || next == Attitude.INGRATIATE ? .3 * PersonMath.alert(wary, quiet(), distance) : PersonMath.alert(wary, quiet(), distance);
         if (person != null) minded = Math.max(minded, alert);
         if (next == attitude) return;
-        GameplayLog.event(body, "person", "attitude {} -> {} person={} wary={} quiet={} room={} distance={} ward={} perceived={}", attitude, next, fix.id(),
-                round(wary), round(quiet()), round(room()), round(distance), ward == null ? "none" : ward.getId(), person != null);
+        GameplayLog.event(body, "person", "attitude {} -> {} person={} wary={} quiet={} room={} distance={} stage={} reason={} ward={} perceived={}",
+                attitude, next, fix.id(), round(wary), round(quiet()), round(room()), round(distance), stage.id(), reason,
+                ward == null ? "none" : ward.getId(), person != null);
         attitude = next;
         body.drive().urgent();
     }
@@ -269,7 +406,8 @@ public final class PersonAwareness {
 
     public String describe() {
         var fix = fix();
-        return fix == null ? "none" : attitude.name().toLowerCase(java.util.Locale.ROOT) + " person=" + fix.id() + " d=" + round(fix.distance(body))
+        return fix == null ? "none" : attitude.name().toLowerCase(java.util.Locale.ROOT) + " stage=" + stage.id() + " reason=" + reason
+                + " person=" + fix.id() + " d=" + round(fix.distance(body))
                 + " perceived=" + fix.perceived() + " wary=" + round(wary) + " quiet=" + round(quiet()) + " alert=" + round(alert);
     }
 }

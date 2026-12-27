@@ -778,7 +778,10 @@ public final class WeatherReaction {
             return List.of(sought ? desire.aside(0) : desire);
         }
         // A body settled into its huddle is not drawn off by a calmer errand (a vagrant's house-hunting); it ends itself.
-        @Override public Commitment commitment() { return weather().stage == Stage.HUDDLE ? Commitment.SOFT : Commitment.NONE; }
+        @Override public Commitment commitment() {
+            var stage = weather().stage;
+            return stage == Stage.HUDDLE || stage == Stage.RUN ? Commitment.SOFT : Commitment.NONE;
+        }
         @Override public boolean stillValid() { return weather().keeps(); }
         @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
             if (!weather().commitPlan()) return false;

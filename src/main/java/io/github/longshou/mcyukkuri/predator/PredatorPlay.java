@@ -528,7 +528,7 @@ final class PredatorPlay {
             }
             // When accepted, hurtBlow -> ThreatReaction.struck -> StruckResponse owns the single sad.struck_plea/hurt_plea
             // reaction (audit #8a); only an unaccepted hit needs a fallback startle.
-            if (!accepted) Performances.play(target, "fear.struck", Facts.of("afraid"));
+            if (!accepted) Performances.play(target, "fear.struck", Facts.of("predator_swat"));
         }
         GameplayLog.event(animal, "predator", "swat impact prey=#{} uuid={} accepted={} damage={} wound=blunt health={} -> {} alive={} toss={} toss_up={} distance={} knocked={}",
                 target.getId(), target.getUUID(), accepted, SWAT_DAMAGE, before, target.getHealth(), target.isAlive(),
@@ -773,7 +773,7 @@ final class PredatorPlay {
     void intendPlay() {
         double floor = playFloor();
         boolean rearing = life.provisionChild() != null;
-        playful = !rearing && animal.life().nutrition() >= floor;
+        playful = !rearing && !animal.body().condition().hasSkinOrBurnDamage() && animal.life().nutrition() >= floor;
         playStarted = false;
         playStart = life.ticks;
         if (playful || rearing)

@@ -113,6 +113,7 @@ import io.github.longshou.mcyukkuri.intent.Chooser;
 import io.github.longshou.mcyukkuri.intent.Commitment;
 import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Drive;
+import io.github.longshou.mcyukkuri.intent.DriveMath;
 import io.github.longshou.mcyukkuri.intent.ExecutorGate;
 import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
@@ -227,6 +228,7 @@ public final class YukkuriLife {
     private Vec3 refusedServingFrom;
     /** Dry stand beside its large nest when it finds no room there tonight. */
     private Vec3 overflowSpot;
+    private Vec3 walkStart;
     private int pursuitTicks, queueTicks, queueBudget, winterNeedCheckAt;
     private boolean useBowlNicely;
     /** True while the body's current PUFF reaction is its own dish guard (a warn at an approacher or a claim on arrival). */
@@ -1469,6 +1471,8 @@ public final class YukkuriLife {
      * body. Seasonal dormancy (a summer Kotatsu) makes the body drowsy all day but never ends, so it does not hold one sleep going. Every life
      * sleep (the ordinary one and the energy-0 fatigue one) ends by this: it goes on while it is the body's own sleep time. */
     private boolean sleepTime() { return entity.profile().houseBody() ? !level().isNight() : level().isNight(); }
+    /** True while it is this body's own night/day sleep window (used to keep fed bodies from waking resting nest-mates). */
+    public boolean inSleepTime() { return sleepTime(); }
 
     public void tick() {
         if (entity.level().isClientSide || !entity.isAlive()) return;
@@ -1529,6 +1533,8 @@ public final class YukkuriLife {
             GameplayLog.event(entity,"needs","starvation damage accepted={} health={} -> {}",accepted,before,entity.getHealth());
         }
         if (ageTicks % 20 == 0) {
+            if (nutrition >= 45 || nutrition >= 36 && !entity.family().needsMash())
+                entity.clearSpeechMatter("hungry");
             if(starving())entity.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,40,0,false,false,true));
             boolean slow = starving() || energy <= 25 && !BodyAbility.runsOnAdrenaline(entity) || dryness >= SEVERE_THIRST;
             if(slow)entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,40,1,false,false,true));
@@ -1655,7 +1661,7 @@ public final class YukkuriLife {
         drinkTicks=0;
         endFoodGlass();
         endFoodBeg(false);
-        resetSleep(); toiletTicks = 0; task = Task.NONE; targetFood = null; targetBlock = null;
+        resetSleep(); toiletTicks = 0; task = Task.NONE; targetFood = null; targetBlock = null; walkStart = null;
         planWait = 20; entity.getNavigation().stop();
     }
     public boolean wash(UUID player) {
@@ -1866,6 +1872,28 @@ public final class YukkuriLife {
         return BehaviorContinuity.emergency(entity) || entity.family().carry().setDownDue() || !protectsStep();
     }
 
+    /** True when hunger itself should preempt recurring ordinary errands (nutrition alone, never speech state). */
+    public boolean hungryUrgent() {
+        return canEat() && nutrition < HungerDrive.STARVING;
+    }
+
+    private static boolean isFoodWant(Want want) {
+        return want == Want.MEAL || want == Want.WINTER_MEAL || want == Want.CROP
+                || want == Want.STALL || want == Want.GARBAGE || want == Want.RAID || want == Want.BEG;
+    }
+
+    private Tier foodTier(Want want) {
+        return hungryUrgent() && isFoodWant(want) ? Tier.URGENT : Tier.ORDINARY;
+    }
+
+    private double offerStrength(Want want) {
+        double base = strength(want);
+        if (foodTier(want) != Tier.URGENT) return base;
+        // Tier.URGENT already beats ordinary errands; cap below first_meal (45), land_search (56-70), keep_off (88) and kin (95).
+        double cap = want == Want.WINTER_MEAL ? 42 : want == Want.MEAL ? 40 : 38;
+        return Math.min(base, cap);
+    }
+
     /** The offers of this body now: each want it feels, or while a task runs that task's own at its present strength and, unless its step is
      *  indivisible, the wants for a thing near enough to take it from there. Reads only. */
     public List<Desire> offers() {
@@ -1880,7 +1908,8 @@ public final class YukkuriLife {
             drinkWant(out, doing);
             if (!homeProvider().routineDue(this)) foodWants(out, doing);
         }
-        out.add(Desire.offer(DOMAIN, doing.id(), doing == Want.RESUME ? null : entity.drive().held().key().target(), strength(doing), 0, Tier.ORDINARY,
+        out.add(Desire.offer(DOMAIN, doing.id(), doing == Want.RESUME ? null : entity.drive().held().key().target(),
+                offerStrength(doing), 0, foodTier(doing),
                 () -> List.of(task, entity.blockPosition()), () -> "task=" + task));
         return out;
     }
@@ -1923,7 +1952,7 @@ public final class YukkuriLife {
         world.add(entity.blockPosition());
         world.add(hasUrgentNeed());
         Collections.addAll(world, facts);
-        out.add(Desire.offer(DOMAIN, want.id(), null, strength(want), 0, Tier.ORDINARY, () -> world, () -> why));
+        out.add(Desire.offer(DOMAIN, want.id(), null, offerStrength(want), 0, foodTier(want), () -> world, () -> why));
     }
 
     /** The same for a thing whose place it knows, that far aside as a share of its search reach. */
@@ -1987,7 +2016,7 @@ public final class YukkuriLife {
 
     /** An errand to the one thing at {@code at}: given up, it is refused apart from the others of its kind, for as long as {@code facts} hold. */
     private void errand(List<Desire> out, Want want, String why, BlockPos at, Supplier<Object> facts) {
-        out.add(Desire.offer(DOMAIN, want.id(), at, strength(want), 0, Tier.ORDINARY, facts, () -> why).aside(aside(Vec3.atBottomCenterOf(at))));
+        out.add(Desire.offer(DOMAIN, want.id(), at, offerStrength(want), 0, foodTier(want), facts, () -> why).aside(aside(Vec3.atBottomCenterOf(at))));
     }
 
     private void collectWants(List<Desire> out) {
@@ -2042,8 +2071,12 @@ public final class YukkuriLife {
         // Asleep it says nothing: a line that waits for its turn is said before it settles down, as before a stroll.
         if (entity.hasDelayedLine()) return;
         if (!entity.isPassenger() && homeProvider().ordinaryRestAllowed(this) && mayLieDown() && entity.outing().restsHere()) want(out, Want.OUTING_REST, "outing", band(energy), level().isRainingAt(entity.blockPosition()), dryStand(entity.blockPosition()), SurfaceApproach.supportedGround(entity, entity.position()));
-        if (mayRest())
-            want(out, Want.REST, "energy=" + Math.round(energy), band(energy), restTime(), temperature.unsafeSleep(), bedLook, comfortDue(), quietSite(entity.blockPosition()));
+        if (mayRest()) {
+            var here = entity.blockPosition();
+            want(out, Want.REST, "energy=" + Math.round(energy), band(energy), restTime(), temperature.unsafeSleep(),
+                    bedLook, comfortDue(), here, homeStand(), dryStand(here), restable(here),
+                    entity.family().homeCarryDue(), quietSite(here));
+        }
         if (canNap()) want(out, Want.NAP, "nap", band(energy));
     }
 
@@ -2056,7 +2089,8 @@ public final class YukkuriLife {
         if (want == null) return false;
         if (want == Want.RESUME) return running();
         boolean started = start(want);
-        if (!started) targetBlock = null;
+        if (!started) { targetBlock = null; walkStart = null; }
+        else walkStart = targetBlock != null || overflowSpot != null ? entity.position() : null;
         return started;
     }
 
@@ -2358,10 +2392,55 @@ public final class YukkuriLife {
 
     /** The winter meal yields to a thirst, a full bowel or a cold that can really be answered. */
 
+    /** Pure progress through the active meal, nap or walk on {@code 0..1}. */
+    public double progress() {
+        if (mealTicks() > 0) return Math.clamp(mealTicks() / (double) Math.max(1, meal.mealEnd()), 0, 1);
+        if (task == Task.NAP && fatigueLength > 0) return Math.clamp(fatigueTicks / (double) fatigueLength, 0, 1);
+        if (task == Task.SLEEP || task == Task.NAP || queueTicks > 0 || walkStart == null) return 0;
+        var dest = overflowSpot != null ? overflowSpot : targetBlock != null ? Vec3.atBottomCenterOf(targetBlock) : null;
+        return dest == null ? 0 : DriveMath.wayCovered(walkStart.distanceTo(dest), entity.position().distanceTo(dest));
+    }
+
+    /** Pure mirror of {@link #startRest()}'s cheap gates so {@code life:rest} is not offered only to be declined at begin. */
+    private boolean canRestNow() {
+        var here = entity.blockPosition();
+        if (entity.settlement().underway()) return dryStand(here) && restable(here);
+        boolean awaitsCarrier = ParentCarry.awaitsCarrier(entity);
+        if (awaitsCarrier && energy > 10) return false;
+        boolean penned = penned();
+        var bed = penned || awaitsCarrier ? null : homeStand();
+        if (bed != null && entity.family().homeCarryDue()) return false;
+        boolean bedRefused = bed != null && shutOut(bed);
+        if (bedRefused) {
+            var nest = FamilyNest.care(entity);
+            if (FamilyNest.onOverflowSpot(entity, nest) && !level().isRainingAt(here) && quietSite(here)) return true;
+            if (comfortDue()) return false;
+        }
+        var nestOccupancy = bed == null ? null : FamilyNest.bedOccupancy(entity, bed);
+        boolean shared = nestOccupancy != null && FamilyNest.shared(entity, bed);
+        var spot = nestOccupancy == null ? null : FamilyNest.restPosition(entity, bed);
+        boolean atPlace = spot != null && nestOccupancy == Occupancy.INSIDE_SUPPORTED && SurfaceApproach.at(entity, spot);
+        boolean restShort = bedRefused && SurfaceApproach.supportedGround(entity, entity.position()) && !level().isRainingAt(here);
+        boolean restsHere = restShort && nestOccupancy == Occupancy.PARTIAL || nestOccupancy == Occupancy.INSIDE_SUPPORTED
+                && (spot == null || entity.childhood().shouldStayWithParents() && (!shared || atPlace));
+        if (bedRefused && !restsHere) bed = null;
+        if (bed != null && !restsHere && ((shared ? !atPlace : entity.distanceToSqr(Vec3.atBottomCenterOf(bed)) > .16)
+                || !restable(here) || nestOccupancy != null && nestOccupancy != Occupancy.INSIDE_SUPPORTED)) {
+            if (!spentHere(here)) return !comfortDue();
+            bed = null;
+        }
+        if (bed != null) return quietSite(here);
+        boolean penSleep = (penned || entity.status().identity() == Identity.STOCK) && dryStand(here) && !level().isRainingAt(here);
+        boolean shelteredPerch = homeProvider() == HomeProvider.PREDATOR && canFatigueRest();
+        return quietSite(here) && (energy <= 10 || penSleep || restShort || spentHere(here)
+                || (shelteredPerch || entity.family().needsMash() && entity.childhood().landed()) && dryStand(here) && restable(here));
+    }
+
     /** Sleepy, and nothing keeps it from lying down now: what its want to rest is offered on. */
     boolean mayRest() {
         return !entity.inert() && !entity.isPassenger() && homeProvider().ordinaryRestAllowed(this) && wantsOrdinarySleep()
-                && (!temperature.unsafeSleep() || coldPaperSleepAllowed()) && (!ParentCarry.awaitsCarrier(entity) || energy <= 10);
+                && (!temperature.unsafeSleep() || coldPaperSleepAllowed()) && (!ParentCarry.awaitsCarrier(entity) || energy <= 10)
+                && canRestNow();
     }
     /** Whether the life sleep would accept this spot now (and stay asleep here), so another goal that holds it up (a prowl) lets go. */
     public boolean wantsRest() {
@@ -2749,7 +2828,7 @@ public final class YukkuriLife {
                                 entity.pet().lessons().performed(Ability.TOILET, false);
                                 if (entity.pet().isPet()) entity.mind().feeling().petAftermath(PetAftermath.Kind.TOILET, targetBlock);
                             }
-                            if(toiletAccident)Performances.play(entity, "sad.toilet_accident", Facts.of("")); // an accident is not relief
+                            if(toiletAccident)Performances.play(entity, "sad.toilet_accident", Facts.of("toilet_accident")); // an accident is not relief
                             else Performances.play(entity,"joy.toilet_done",Facts.of("toilet_done"));
                             if (toiletPit) {
                                 entity.settlement().society().pitExcreted();
@@ -3061,7 +3140,7 @@ public final class YukkuriLife {
         var away = fromDish();
         if (++queueTicks >= queueBudget) {
             var waiting = personality.temperament();
-            Performances.play(entity, "sad.dish_gave_up", Facts.of("").band(waiting.is(Gate.WARY) ? "wary" : "plain"));
+            Performances.play(entity, "sad.dish_gave_up", Facts.of("dish_wait_giveup").band(waiting.is(Gate.WARY) ? "wary" : "plain"));
             GameplayLog.event(entity, "meal", "dish wait gave_up supply={} guard={} waited={}", targetBlock, guard.getUUID(), queueTicks);
             refuseDishRoute("dish_guarded");
             return true;
@@ -3804,6 +3883,7 @@ public final class YukkuriLife {
         resetDishGuardState();
         foodRoute = null;
         overflowSpot = null;
+        walkStart = null;
         task = Task.NONE; targetFood = null; targetBlock = null; toiletPitCell = null; resetSleep(); toiletTicks = drinkTicks = 0; planWait = 30;
         entity.getNavigation().stop();
     }
@@ -4168,6 +4248,6 @@ public final class YukkuriLife {
         pickiness=bounded(tag,"Pickiness",Taste.innate(entity.getUUID()));
         personality.load(tag.getCompound("Personality"));
         task=denRaid.load(tag) ? Task.RAID : Task.NONE;
-        targetFood=null; targetBlock=null; refusedServings.clear(); refusedServingFrom=null; resetSleep(); toiletTicks=0; homeWait=20; planWait=0;
+        targetFood=null; targetBlock=null; walkStart=null; refusedServings.clear(); refusedServingFrom=null; resetSleep(); toiletTicks=0; homeWait=20; planWait=0;
     }
 }

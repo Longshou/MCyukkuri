@@ -24,6 +24,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 /** The victim's response window. ThreatGoal steers a held stance and FleeGoal owns flight. */
 final class StruckResponse implements MotorOwner {
@@ -250,21 +251,31 @@ final class StruckResponse implements MotorOwner {
             var home = body.habitat().shelter();
             var young = home == null ? List.<YukkuriEntity>of() : dependants(home);
             var line = ReactionSpeech.leadTaunt(!young.isEmpty());
-            long speechAt = body.nextSpeech(NativeDialogue.priority(line));
-            if (body.hasDelayedLine() || speechAt > now) {
-                nextTaunt = Math.max(now + 4, speechAt);
-                lead(threat);
-                return true;
-            }
             var target = actor;
-            boolean shown = Performances.play(body, "sad.lead_taunt", Facts.of(line).whenSpoken(spoken -> {
-                if (!spoken || !body.isAlive() || !target.isAlive() || target.level() != body.level()) return;
+            // The words open the matter of drawing this attacker off and are not said again while it lasts; the puffing that draws it
+            // goes on, however often the run itself starts over.
+            var matter = "protect:" + target.getUUID();
+            boolean opens = !body.speechMatterOpened(matter, 2);
+            if (opens) {
+                long speechAt = body.nextSpeech(NativeDialogue.priority(line));
+                if (body.hasDelayedLine() || speechAt > now) {
+                    nextTaunt = Math.max(now + 4, speechAt);
+                    lead(threat);
+                    return true;
+                }
+            }
+            Consumer<Boolean> lure = drawn -> {
+                if (!drawn || !body.isAlive() || !target.isAlive() || target.level() != body.level()) return;
                 if (target instanceof YukkuriEntity predator && predator.profile().dangerToYukkuri())
                     for (var child : young)
                         if (predator.predator().divert(body, child)) break;
                 GameplayLog.limited(body, "threat", "lead_taunt", 60, "lead away taunt distance={} attacker={}", () -> new Object[]{
                         body.distanceTo(target), target.getUUID()});
-            }));
+            };
+            var facts = Facts.of(opens ? line : "").to(target);
+            boolean shown = Performances.play(body, "sad.lead_taunt", opens ? facts.whenSpoken(lure) : facts);
+            if (shown && opens) body.openSpeechMatter(matter, 2);
+            else if (shown) lure.accept(true);
             if (shown && spaced) {
                 SurfaceApproach.halt(body);
                 body.getLookControl().setLookAt(actor, 30, 30);

@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.life;
 
+import io.github.longshou.mcyukkuri.body.InjuryModel;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.Motor;
@@ -7,6 +8,8 @@ import io.github.longshou.mcyukkuri.motor.action.Pin;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.phys.Vec3;
@@ -19,6 +22,10 @@ public final class HotFloorEscape {
     private double floorY;
 
     HotFloorEscape(YukkuriEntity entity) { this.entity = entity; }
+    /** Underfoot heat or damaging contact plants (sweet berry bush, cactus) the body must jump out of at once. */
+    public static boolean triggeredBy(DamageSource s) {
+        return InjuryModel.underfoot(s) || s.is(DamageTypes.SWEET_BERRY_BUSH) || s.is(DamageTypes.CACTUS);
+    }
     public boolean active() { return entity.level().getGameTime() < escapeUntil && entity.isAlive() && !entity.isPassenger(); }
 
     public void burned() {
@@ -34,12 +41,17 @@ public final class HotFloorEscape {
         GameplayLog.event(entity, "body", "hot floor jump escape={} verticalSpeed={} health={}", destination, entity.getDeltaMovement().y, entity.getHealth());
     }
 
-    private boolean hot(Vec3 at) {
+    private boolean hazard(Vec3 at) {
         var feet = entity.getBoundingBox().move(at.subtract(entity.position())).deflate(.02);
         for (var pos : BlockPos.betweenClosed(BlockPos.containing(feet.minX, at.y-.1, feet.minZ),
                 BlockPos.containing(feet.maxX, at.y-.1, feet.maxZ))) {
             var state = entity.level().getBlockState(pos);
             if (state.is(Blocks.MAGMA_BLOCK) || state.is(BlockTags.CAMPFIRES) && state.getValue(CampfireBlock.LIT)) return true;
+        }
+        for (var pos : BlockPos.betweenClosed(BlockPos.containing(feet.minX, feet.minY, feet.minZ),
+                BlockPos.containing(feet.maxX, feet.maxY, feet.maxZ))) {
+            var state = entity.level().getBlockState(pos);
+            if (state.is(Blocks.SWEET_BERRY_BUSH) || state.is(Blocks.CACTUS)) return true;
         }
         return false;
     }
@@ -51,7 +63,7 @@ public final class HotFloorEscape {
         for (var pos : BlockPos.betweenClosed(origin.offset(-8, -1, -8), origin.offset(8, 1, 8))) {
             var at = new Vec3(pos.getX()+.5, pos.getY(), pos.getZ()+.5);
             double d = entity.position().distanceToSqr(at);
-            if (d >= distance || hot(at) || !clearGroundRoute(at)) continue;
+            if (d >= distance || hazard(at) || !clearGroundRoute(at)) continue;
             best = at; distance = d;
         }
         return best;
@@ -70,7 +82,7 @@ public final class HotFloorEscape {
     }
 
     public void tick() {
-        if (entity.onGround() && !hot(entity.position())) {
+        if (entity.onGround() && !hazard(entity.position())) {
             GameplayLog.event(entity, "body", "hot floor escaped health={} destination={}", entity.getHealth(), destination);
             escapeUntil = 0; return;
         }

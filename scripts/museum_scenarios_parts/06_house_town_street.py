@@ -3225,9 +3225,9 @@ def _grip_kin_wild_check(window):
     seen = [(_field(m, 'act'), _field(m, 'reaction'), _field(m, 'stage')) for v, _, m in _gk_rows(window, 'witness ') if v == pa]
     if seen[:1] != [('grip', 'charge', '1')] or [s for _, _, s in seen] != ['1', '2']:
         return f'The bold stray mother charges the stranger gripping her young and her anger rises a stage per act, got {seen}'
-    shoves = [_field(m, 'damage') for v, _, m in _gk_rows(window, 'charge shove ') if v == pa]
-    if not 1 <= len(shoves) <= 2 or set(shoves) != {'0'}:
-        return f'She shoves the stranger once, the boldest a second time, and never hurts it, got {shoves}'
+    shoves = [_field(m, 'damage') for _, _, m in _dc_rows(window, 'home-claim', 'territory ram ')]
+    if not 1 <= len(shoves) <= 2 or not set(shoves) <= {'0', '0.0', '0.5'}:
+        return f'She rams the stranger once, the boldest a second time (0.5 damage rule, 0.0 on invulnerable fake player), got {shoves}'
     if not [m for v, _, m in _gk_rows(window, 'comfort_lick ') if v == pa and _field(m, 'started') == 'true']:
         return 'Let go, the stray mother licks her young'
     if not [m for v, _, m in _gk_rows(window, 'nest_huddle ') if v == pa]:
@@ -3236,7 +3236,7 @@ def _grip_kin_wild_check(window):
 
 
 add('grip_kin_wild', 'meadow', '当着野生亲油的面用力抓孩子：胆大的亲油冲撞你', '当着野生亲油的面抓孩子',
-    '一对流浪的母子，母亲胆子很大。你用力抓起小油，弹它额头后松手：母亲怒骂着冲过来撞你（只是推一下，不会伤到你；特别胆大的会再撞一次），'
+    '一对流浪的母子，母亲胆子很大。你用力抓起小油，弹它额头后松手：母亲怒骂着冲过来撞你（按统一对人攻击规则造成 0.5 伤害并冷却约 3 秒；特别胆大的会再撞一次），'
     '松手后它过去舔孩子，然后母子俩带着惊惧挤在一起发抖好一阵。',
     '约 40 秒', [
         *_call_court,
@@ -3247,10 +3247,10 @@ add('grip_kin_wild', 'meadow', '当着野生亲油的面用力抓孩子：胆大
     env=DAY, vantage=(0, 14, 180, 20),
     smoke=dict(ticks=950, commands=_gkw_cmds, verify=_grip_kin_wild_check,
                expect=[r'\[kin\][^\n]*witness parent=\d+ child=\S+ act=grip reaction=charge stage=1 ',
-                       r'\[kin\][^\n]*charge shove target=\S+ damage=0',
+                       r'\[home-claim\][^\n]*territory ram target=\S+ damage=(?:0(?:\.0)?|0\.5)',
                        r'\[kin\][^\n]*comfort_lick parent=\d+ child=\S+ started=true ',
                        r'\[kin\][^\n]*aftershock ', r'\[kin\][^\n]*nest_huddle parent='],
-               forbid=[r'territory ram', r'reaction=(?:nuzzle_plea|kowtow)']))
+               forbid=[r'\[kin\][^\n]*charge shove', r'reaction=(?:nuzzle_plea|kowtow)']))
 
 # ====================================================================================================== a cowed parent comforted by its young
 # social/WoundComfort (the young as licker) + family/KinComfort: after the owner scolds a parent, takes its hat or sends it to its nest, its

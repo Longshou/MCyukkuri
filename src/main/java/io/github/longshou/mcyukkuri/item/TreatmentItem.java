@@ -66,7 +66,7 @@ public final class TreatmentItem extends Item {
                             player.getUUID(),kind,reason,before,entity.getHealth(),entity.getMaxHealth(),entity.body().wounds().size(),
                             entity.status().marks().scarCount(),entity.body().mold()});
                 // A freshly hurt animal is still bolting or curled up for a few seconds; say so instead of failing silently.
-                if(entity.isPanicking()){ entity.mind().felt(EmotionEvent.FRIGHTENED); Performances.play(entity, "fear.treatment_refused", Facts.of("afraid").to(player)); }
+                if(entity.isPanicking()){ entity.mind().felt(EmotionEvent.FRIGHTENED); Performances.play(entity, "fear.treatment_refused", Facts.of("treatment_panic").to(player)); }
                 else InteractionDispatch.refuse(player,entity,"treatment","condition");
                 return InteractionResult.FAIL;
             }

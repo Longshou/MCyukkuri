@@ -80,6 +80,11 @@ final class KinAbsence {
         return memory != null && (memory.confirmed || memory.away >= expectation());
     }
 
+    /** A search for one of them is under way: taken up, and neither ended by its return nor given up. */
+    boolean missing() {
+        return kin.values().stream().anyMatch(m -> !m.confirmed && m.away > 0 && m.phase != Phase.WAIT && m.phase != Phase.MOVED_ON);
+    }
+
     boolean movedOn() { return kin.values().stream().anyMatch(m -> m.phase == Phase.MOVED_ON); }
 
     boolean expectingReturn(UUID id) {

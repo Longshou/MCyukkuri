@@ -147,7 +147,7 @@ public final class HookRescueGoal extends DriveGoal {
         if(hooked==null||!hooked.kin().getUUID().equals(offer.desire().target()))return false;
         target=hooked.kin();wound=hooked.wound();
         ticks=contactTicks=0;result=null;contact=stand=null;
-        Performances.play(helper, "fear.hook_rescue", Facts.of("afraid"));
+        Performances.play(helper, "fear.hook_rescue", Facts.of("hook_rescue_start"));
         var personality=helper.life().personality();
         GameplayLog.event(helper,"social","hook rescue cue target={} wound={} fear={} attachment={} boldness={} friendliness={}",
                 target.getUUID(),wound,personality.fear(target.operations().operator()),personality.attachment(),
@@ -202,7 +202,7 @@ public final class HookRescueGoal extends DriveGoal {
         if(contactTicks<WARNING_TICKS)return;
         if(target.operations().releaseHook(helper,wound))result="released";
         else{
-            Performances.play(helper, "fear.hook_rescue", Facts.of("afraid"));
+            Performances.play(helper, "fear.hook_rescue", Facts.of(""));
             result="no_reach";
         }
     }

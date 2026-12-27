@@ -157,6 +157,7 @@
     ["hat_off", "接生摘帽"],
     ["hat_hold", "扶帽接生"],
     ["hat_on", "接生后戴回帽子"],
+    ["hat_on_toss", "抛起帽子用头接住"],
     ["hat_off_self", "独自摘帽"],
     ["hat_on_self", "独自戴回帽子"],
     ["hat_off_aq", "水生接生摘帽"],

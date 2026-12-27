@@ -74,6 +74,12 @@ public final class CareDecisionLedger {
         return true;
     }
 
+    /** The child did not take what was brought through to its mouth: this opportunity is over, and the same portion is not offered
+     *  again until the next one, when the child is hungrier. */
+    public void turnedDown(YukkuriEntity child, Need need, boolean urgent) {
+        decisions.put(new Key(child.getUUID(), need), new Decision(false, now() + (urgent ? URGENT_REFUSAL_TICKS : DECISION_TICKS)));
+    }
+
     /** A completed handoff or release ends this need's episode; a cancelled retry keeps its decision. */
     public void complete(YukkuriEntity child, Need need) {
         if (child != null) complete(child.getUUID(), need);

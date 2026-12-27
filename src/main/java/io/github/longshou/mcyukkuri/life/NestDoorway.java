@@ -308,16 +308,22 @@ public final class NestDoorway {
         return stand(actor,bed,actor.position());
     }
     public static Vec3 stand(YukkuriEntity actor, CareBlockEntity bed, Vec3 destination) {
+        var options = stands(actor, bed, destination);
+        return options.isEmpty() ? null : options.getFirst();
+    }
+
+    /** All distinct body-sized points outside the actual opening, ordered from the one closest to {@code destination}. */
+    public static List<Vec3> stands(YukkuriEntity actor, CareBlockEntity bed, Vec3 destination) {
         var shape = shape(bed);
         double room = shape.opening() - passFoot(actor) - SurfaceApproach.ARRIVAL;
         if (room < 0) {
             GameplayLog.limited(actor, "home", "doorway.narrow", 400, "nest doorway too narrow nest={} opening={} foot={} width={}", () -> new Object[]{
                         bed.getBlockPos(), shape.opening(), passFoot(actor), actor.getBbWidth()});
-            return null;
+            return List.of();
         }
         var origin = bed.centre();
         double preferred = Math.clamp(shape.lateral(destination.subtract(origin)), -room, room);
-        return stand(shape, origin, actor.getBbWidth(), room, preferred, at -> SurfaceApproach.restingFloor(actor, at));
+        return stands(shape, origin, actor.getBbWidth(), room, preferred, at -> SurfaceApproach.restingFloor(actor, at));
     }
 
     /** Placement and refits use the same opening and stand candidates as a standard adult walker. */
@@ -328,15 +334,16 @@ public final class NestDoorway {
         var shape = shape(state, facing, large ? NestResting.LARGE.box() : PetNestBlock.entranceReach(state));
         var adult = LiveBirthGeometry.adultDimensions(YukkuriVariant.REIMU);
         double room = shape.opening() - adult.width() * .5 - SurfaceApproach.ARRIVAL;
-        return room >= 0 && stand(shape, origin, adult.width(), room, 0,
-                at -> SurfaceApproach.restingFloor(level, adult, at)) != null;
+        return room >= 0 && !stands(shape, origin, adult.width(), room, 0,
+                at -> SurfaceApproach.restingFloor(level, adult, at)).isEmpty();
     }
 
-    private static Vec3 stand(Doorway shape, Vec3 origin, double width, double room, double preferred, Function<Vec3, Vec3> floor) {
+    private static List<Vec3> stands(Doorway shape, Vec3 origin, double width, double room, double preferred, Function<Vec3, Vec3> floor) {
+        var out = new ArrayList<Vec3>(4);
         for (double x : new double[]{preferred, -room, room, 0}) {
             var at = floor.apply(origin.add(shape.offset(x, shape.outer() + width * .5 + .05)));
-            if (at != null) return at;
+            if (at != null && out.stream().noneMatch(existing -> existing.distanceToSqr(at) < 1e-4)) out.add(at);
         }
-        return null;
+        return out;
     }
 }

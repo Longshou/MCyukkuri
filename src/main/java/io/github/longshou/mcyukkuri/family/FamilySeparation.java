@@ -117,12 +117,21 @@ final class FamilySeparation {
         var episode = count.episode(id);
         int fan = FamilyDutyMath.searchWaypoints(p.attachment(), p.selfControl());
         for (int tried = 0; tried <= fan; tried++) {
-            var offset = FamilyDutyMath.searchPlace(seen.heading(), episode.places++, fan, FamilyDutyMath.searchSpread(p.intelligence()),
+            int idx = episode.places + tried;
+            var offset = FamilyDutyMath.searchPlace(seen.heading(), idx, fan, FamilyDutyMath.searchSpread(p.intelligence()),
                     KinAbsence.SEARCH_RADIUS * p.exploreMultiplier());
             var at = offset == null ? FamilyProvision.entranceStand(e) : SurfaceApproach.floor(e, seen.lastPos().add(offset[0], 0, offset[1]));
-            if (at != null && FamilyLife.withinSearch(e, at) && SurfaceApproach.canApproach(e, at)) return at;
+            if (at != null && FamilyLife.withinSearch(e, at) && SurfaceApproach.canApproach(e, at)) {
+                // Keep pointing at this waypoint until the parent actually checks or fails it, so mid-walk interruption resumes here.
+                episode.places = idx;
+                return at;
+            }
         }
         return e.position();
+    }
+
+    void advancePlace(UUID id) {
+        count.episode(id).places++;
     }
 
     void searchedLastSight(UUID id) {
@@ -174,7 +183,7 @@ final class FamilySeparation {
     private void pressure(float perSecond,float ceiling,String cause){
         o.entity().mind().add(Math.max(0,Math.min(perSecond,ceiling-o.entity().mind().unease())),cause);
     }
-    private static boolean inDanger(YukkuriEntity e) {
+    static boolean inDanger(YukkuriEntity e) {
         return e.isPanicking() || e.mind().feeling().terrified()
                 || e.status().reactions().threat().stage() != ThreatReaction.Stage.NONE
                 || e.status().reactions().threat().holdingStance()
@@ -265,6 +274,7 @@ final class FamilySeparation {
             else if(o.stage()==FamilyLife.Stage.BABY&&!sameNest)pressure(.07f,70-.5f*p.selfControl(),"separate_nest");
             // A child driven out of the family neither cries for her nor greets her: the turn from lost to not expecting her is no reunion.
             // Nor is a parent's death, returning home alone, or waiting: joy.family_reunion plays only when a living caregiver is actually near.
+            if (!lost && wasLost) e.clearSpeechMatter("spotted:child_sees_parent");
             if(lost!=wasLost&&!e.grieving()&&!o.disowned()){
                 if(lost){
                     Vec3 braveGoal=null;
@@ -287,16 +297,18 @@ final class FamilySeparation {
                         BirthStaging.tears(e);
                         GameplayLog.event(e,"family","child separation lost=true stage=CRY apart={} grace={} unease={} boldness={} sameNest={} nearby={}",lostTicks,grace,e.mind().unease(),p.boldness(),sameNest,nearby);
                     }
-                }else if(nearby&&!e.isPanicking()){
-                    float relief=KinReunion.reunionRelief(hadLostTicks,hadMaxDist,hadDanger||inDanger(e),p.attachment());
-                    boolean teary=KinReunion.tearyReunion(relief);
-                    lastReunionTeary=teary;
-                    lastReunionPeer=null;
-                    lastReunionAt=o.level().getGameTime();
-                    regainedAt=o.level().getGameTime();
-                    Performances.play(e,"joy.family_reunion",Facts.of(teary?"child_sees_parent":"").band(teary?"missed":""));
-                    BirthStaging.affection(e);
-                    GameplayLog.event(e,"family","child separation lost=false apart={} maxDist={} danger={} relief={} teary={} unease={} boldness={} sameNest={} nearby={}",hadLostTicks,Math.round(hadMaxDist*100)/100.0,hadDanger,Math.round(relief*100)/100.0,teary,e.mind().unease(),p.boldness(),sameNest,nearby);
+                }else{
+                    if(nearby&&!e.isPanicking()){
+                        float relief=KinReunion.reunionRelief(hadLostTicks,hadMaxDist,hadDanger||inDanger(e),p.attachment());
+                        boolean teary=KinReunion.tearyReunion(relief);
+                        lastReunionTeary=teary;
+                        lastReunionPeer=null;
+                        lastReunionAt=o.level().getGameTime();
+                        regainedAt=o.level().getGameTime();
+                        Performances.play(e,"joy.family_reunion",Facts.of(teary?"child_sees_parent":"").band(teary?"missed":""));
+                        BirthStaging.affection(e);
+                        GameplayLog.event(e,"family","child separation lost=false apart={} maxDist={} danger={} relief={} teary={} unease={} boldness={} sameNest={} nearby={}",hadLostTicks,Math.round(hadMaxDist*100)/100.0,hadDanger,Math.round(relief*100)/100.0,teary,e.mind().unease(),p.boldness(),sameNest,nearby);
+                    }
                 }
             }
         }else{lostTicks=0;lostMaxDist=0;lostDanger=false;lastLostStage=KinReunion.ChildLostStage.PLAY;}
@@ -318,9 +330,11 @@ final class FamilySeparation {
             if (a.sight() == Sight.Line.GLASS && !e.life().reachable(count.lastSeen(id), false)) count.episode(id).glass += 20;
             else if (episode != null && (a.visible() || !a.remembered())) episode.glass = 0;
             if (a.settled()) {
+                e.clearSpeechMatter("child_search:" + id);
                 if (episode != null) episode.worry = 0;
                 continue;
             }
+            if ((episode == null || episode.worry == 0) && o.calmAtHome(id)) continue;
             // Either parent searches as long as this lasts. The father only stops then; the mother feels it and gives the young up.
             if (!count.memory().entry(id).maternal()) {
                 count.episode(id).worry += 20;
@@ -335,17 +349,20 @@ final class FamilySeparation {
             if (inDanger(e)) episode.danger = true;
             pressure(.12f, e.settlement().society().slave() ? MindLife.UNEASY : e.mind().breakpoint() - 10, "missing_child");
             if (episode.worry == 20) {
-                Performances.play(e, "sad.child_search_start", Facts.of("child_call_ask"));
+                if (!e.speechMatterOpened("child_search:" + id, 1)
+                        && Performances.play(e, "sad.child_search_start", Facts.of("child_call_ask")))
+                    e.openSpeechMatter("child_search:" + id, 1);
                 var known = count.memory().entry(id);
                 GameplayLog.event(e, "family", "child search clock started child={} limit={} age={} emptied={} seen={}", id, searchLimit(),
                         known.age(o.level().getGameTime()), count.memory().vacant(id), known.observation());
             }
             if (episode.worry >= searchLimit() && !o.glass().tracks(id)) {
+                e.clearSpeechMatter("child_search:" + id);
                 // The decision depends only on this absence. A present body also needs household cleanup.
                 if (o.level().getEntity(id) instanceof YukkuriEntity child && child.isAlive())
                     Bonds.sever(o.level(), e.getUUID(), e, child, "search_abandoned");
                 else FamilyData.get(o.level()).dismissChild(e, id, "search_abandoned");
-                Performances.play(e, "sad.search_abandoned", Facts.of(""));
+                Performances.play(e, "sad.search_abandoned", Facts.of("give_up_search"));
                 BirthStaging.caption(e,"搜寻太久，母油放弃寻找；断亲是双方的，孩子也不再认母油");
                 if (o.searchingFor(id)) o.stop();
             }

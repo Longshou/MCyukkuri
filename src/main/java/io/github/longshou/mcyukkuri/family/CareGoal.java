@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.family;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.intent.Chooser;
+import io.github.longshou.mcyukkuri.intent.Commitment;
 import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.intent.DriveGoal;
@@ -23,6 +24,8 @@ public final class CareGoal extends DriveGoal {
         boolean startCare(String need, YukkuriEntity target);
         boolean canContinue();
         boolean inContact();
+        default boolean refusesWhenDeclined() { return false; }
+        default double progress() { return 0; }
         void tickGoal();
         void stop();
     }
@@ -38,9 +41,15 @@ public final class CareGoal extends DriveGoal {
     }
 
     public static Desire offer(YukkuriEntity actor, YukkuriEntity target, String need, double pressure, boolean urgent) {
+        boolean areaSearch = "gather_leaves".equals(need);
         return Desire.offer("care", need, target.getUUID(), pressure, actor.distanceTo(target),
                 urgent ? Tier.URGENT : Tier.ORDINARY,
-                () -> List.of(actor.blockPosition(), target.blockPosition(), target.getVehicle() == null ? -1 : target.getVehicle().getId()),
+                () -> {
+                    var at = actor.blockPosition();
+                    // Leaf gathering scans an 8-block radius around the parent, so refusal follows the cell rather than one step.
+                    if (areaSearch) return List.of((at.getX() >> 3) + "," + (at.getZ() >> 3));
+                    return List.of(at, target.blockPosition(), target.getVehicle() == null ? -1 : target.getVehicle().getId());
+                },
                 () -> need + " target=" + target.getUUID());
     }
 
@@ -52,6 +61,12 @@ public final class CareGoal extends DriveGoal {
         return work.get().offers();
     }
 
+    @Override public Commitment commitment() {
+        var current = work.get();
+        return current.inContact() ? Commitment.HARD : committed() && current.canContinue() ? Commitment.SOFT : Commitment.NONE;
+    }
+    @Override public double progress() { return work.get().progress(); }
+    @Override public boolean refusesWhenDeclined() { return work.get().refusesWhenDeclined(); }
     @Override public boolean stillValid() { return work.get().canContinue(); }
     @Override public boolean busy() { return work.get().inContact() && !BehaviorContinuity.emergency(body); }
     /** A body on its way somewhere can turn to one that needs it at any step; one in the middle of any other act finishes that first. */
@@ -65,8 +80,9 @@ public final class CareGoal extends DriveGoal {
     }
 
     @Override public ExecutorGate.Step advance() {
-        work.get().tickGoal();
-        return ExecutorGate.Step.RUNNING;
+        var current = work.get();
+        current.tickGoal();
+        return current.canContinue() ? ExecutorGate.Step.RUNNING : ExecutorGate.Step.DONE;
     }
 
     @Override public void end(String reason) { work.get().stop(); }

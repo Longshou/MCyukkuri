@@ -202,7 +202,7 @@ final class HumanStreet {
         if (!own && (!y.status().identity().free() || Custody.harmRefusal(null, y, y.blockPosition()) != null)) return false;
         if (y.life().mealTicks() > 0 || !y.component(YukkuriComponents.MOUTH).freeForExternalWork()) return false;
         var relation = y.life().personality().relation(npc.getUUID());
-        return SocialDisposition.humanWariness(y, npc, relation) <= .50
+        return SocialDisposition.humanWariness(y, npc, relation) <= .65
                 && (own || y.social().contactWith(npc) || y.status().identity() == Identity.STRAY && npc.distanceToSqr(y) <= CONTACT_SQ)
                 && (lastPetted != y || eligibleMeal(y))
                 && !remembersScold(y);
@@ -590,7 +590,7 @@ final class HumanStreet {
     private void kick(YukkuriEntity y, Vec3 away) {
         float health = y.getHealth();
         y.nudge(away.x * .12, away.z * .12);
-        Performances.play(y, "fear.street_kicked", Facts.of(""));
+        Performances.play(y, "fear.street_kicked", Facts.of("street_kicked"));
         var personality = y.life().personality();
         int closeness = personality.relation(npc.getUUID()).closeness();
         personality.relationshipChanged(npc.getUUID(), Math.min(-8, -1 - closeness), 18);

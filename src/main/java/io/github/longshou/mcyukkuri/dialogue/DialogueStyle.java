@@ -21,8 +21,8 @@ public final class DialogueStyle {
 
     public static List<String> preferences(Temperament t, Identity identity, boolean subdued, boolean joy, boolean angry,
                                            float unease, String species) {
-        boolean isTimid = subdued || unease >= 55f || t.is(Gate.TIMID);
-        boolean isCocky = !subdued && unease < 65f && (t.cocky() >= 0.60 || (t.is(Gate.HARSH) && t.is(Gate.BOLDISH)));
+        boolean isTimid = !angry && (subdued || unease >= 55f || t.is(Gate.TIMID));
+        boolean isCocky = (!subdued || angry) && unease < 65f && (t.cocky() >= 0.60 || (t.is(Gate.HARSH) && t.is(Gate.BOLDISH)));
         boolean isPolite = !subdued && !angry && !isCocky
                 && ((identity.companion() && (t.is(Gate.CLEVER) || t.is(Gate.PATIENT) || "patchouli".equals(species)))
                 || ("patchouli".equals(species) && t.is(Gate.CLEVER) && !t.is(Gate.HARSH)));
@@ -46,6 +46,42 @@ public final class DialogueStyle {
             if (joy) order.add("proud");
         } else if (isProud) {
             addTagged(order, idTag, "proud");
+        }
+        if (idTag != null) order.add(idTag);
+        order.add("plain");
+        return List.copyOf(new ArrayList<>(order));
+    }
+
+    /**
+     * Preference chain built from an already-settled {@link io.github.longshou.mcyukkuri.social.Disposition.Tone} id so dialogue
+     * follows the exact same tone that selected the presentation row instead of re-deriving one independently.
+     */
+    public static List<String> forTone(String tone, Identity identity) {
+        String idTag = identityTag(identity);
+        Set<String> order = new LinkedHashSet<>();
+        switch (tone) {
+            case "welcoming" -> {
+                addTagged(order, idTag, "welcoming");
+                addTagged(order, idTag, "warm");
+                order.add("polite");
+            }
+            case "polite" -> {
+                addTagged(order, idTag, "polite");
+                order.add("warm");
+            }
+            case "timid" -> addTagged(order, idTag, "timid");
+            case "proud" -> addTagged(order, idTag, "proud");
+            case "insolent" -> {
+                addTagged(order, idTag, "insolent");
+                addTagged(order, idTag, "cocky");
+                addTagged(order, idTag, "proud");
+            }
+            case "careful" -> {
+                addTagged(order, idTag, "careful");
+                order.add("wary");
+                addTagged(order, idTag, "timid");
+            }
+            default -> addTagged(order, idTag, tone);
         }
         if (idTag != null) order.add(idTag);
         order.add("plain");
