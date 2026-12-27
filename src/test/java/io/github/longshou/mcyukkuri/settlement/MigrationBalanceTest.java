@@ -116,19 +116,51 @@ class MigrationBalanceTest {
         assertTrue(leakyHunted.deaths() > 0f);
     }
 
-    @Test void settlementRulesKeepWinterBlockAndBoldnessOrder() {
+    @Test void settlementRulesMatchMainNumbersAndWinterBlock() {
         var winter = MigrationBalance.evaluate(MigrationBalance.Inputs.settlement(
                 4f, 6, 2, 2, 2, 0, 9, false, 0f, 0, false, false, true, 0, 6, false, false, 50, 50, 50, 2.0), 3);
         assertFalse(winter.leave());
         assertEquals("winter", winter.blockedReason());
 
+        // Main parity: hold is 0 even with newborn/sick/high attachment, so famine alone (1.0) moves an average village.
+        var famineOnly = MigrationBalance.evaluate(MigrationBalance.Inputs.settlement(
+                0f, 10, 2, 0, 0, 0, 9, false, 0f, 0, false, true, false, 5, 10, false, true, 50, 50, 95, 5.0), 0);
+        assertEquals(0f, famineOnly.hold(), 1e-6f);
+        assertEquals(1.0f, famineOnly.total(), 1e-6f);
+        assertEquals(1.0f, famineOnly.threshold(), 1e-6f);
+        assertTrue(famineOnly.leave());
+
+        // Main parity: deaths alone (weighted 3.0 on pop 10 -> 1.0).
+        var deathsOnly = MigrationBalance.evaluate(MigrationBalance.Inputs.settlement(
+                3f, 10, 0, 0, 0, 0, 9, false, 0f, 0, false, false, false, 0, 10, false, false, 50, 50, 50, 0.0), 2);
+        assertEquals(1.0f, deathsOnly.total(), 1e-6f);
+        assertTrue(deathsOnly.leave());
+
+        // Main parity: lost homes (0.4) + worn out (0.4) + crowded (0.2) = 1.0.
+        var homesWornCrowded = MigrationBalance.evaluate(MigrationBalance.Inputs.settlement(
+                0f, 10, 0, 0, 0, 0, 9, false, 0.75f, 3, true, false, false, 0, 10, false, false, 50, 50, 50, 0.0), 0);
+        assertEquals(0.4f, homesWornCrowded.homeless(), 1e-6f);
+        assertEquals(0.4f, homesWornCrowded.wornOut(), 1e-6f);
+        assertEquals(0.2f, homesWornCrowded.crowded(), 1e-6f);
+        assertEquals(1.0f, homesWornCrowded.total(), 1e-6f);
+        assertTrue(homesWornCrowded.leave());
+
+        // Main parity: settlement threshold is 1 + (boldness - 50) / 250 (bold higher, timid lower).
         var bold = MigrationBalance.evaluate(MigrationBalance.Inputs.settlement(
                 0f, 10, 0, 0, 0, 9, 9, true, 0f, 0, false, false, false, 0, 10, false, false, 90, 80, 30, 1.0), 0);
         var timid = MigrationBalance.evaluate(MigrationBalance.Inputs.settlement(
                 0f, 10, 0, 0, 0, 9, 9, true, 0f, 0, false, false, false, 0, 10, false, false, 10, 30, 80, 1.0), 0);
-        assertTrue(bold.threshold() < timid.threshold());
-        assertTrue(bold.leave());
-        assertFalse(timid.leave());
+        assertEquals(1.16f, bold.threshold(), 1e-6f);
+        assertEquals(0.84f, timid.threshold(), 1e-6f);
+        assertFalse(bold.leave());
+        assertTrue(timid.leave());
+    }
+
+    @Test void householdSearchRejectsBareOrNegativeGround() {
+        assertFalse(MigrationBalance.viableHouseholdSite(0, 15.0));
+        assertFalse(MigrationBalance.viableHouseholdSite(1, 30.0));
+        assertFalse(MigrationBalance.viableHouseholdSite(4, 9.9));
+        assertTrue(MigrationBalance.viableHouseholdSite(2, 10.0));
     }
 
     @Test void siteChoicePrefersKnownRichSafeCoverAndRelaxesOnLongHungryRoad() {

@@ -15,6 +15,9 @@ final class MigrationBalance {
     static final double MIN_THREAT_GAP = 24.0;
     /** Below this distance walked on scouting legs, families keep higher standards before settling on unknown ground. */
     static final double SCOUT_MIN_SETTLE_DIST = 24.0;
+    /** Minimum habitat quality and edible plants required before a household voluntarily settles on a searched site. */
+    static final double MIN_SITE_SCORE = 10.0;
+    static final int MIN_SITE_GRASS = 2;
 
     record Inputs(
             boolean settlementRules,
@@ -144,12 +147,11 @@ final class MigrationBalance {
             homeless = in.settledCooldown() ? 0f : 0.4f * Math.clamp((in.homelessShare() - 0.25f) / 0.5f, 0f, 1f);
             wornOut = in.huntFails() >= 3 ? 0.4f : in.huntFails() == 2 ? 0.2f : 0f;
             crowded = in.crowded() ? 0.2f : 0f;
-            hold = 0.08f * attachNorm + 0.08f * sickShare + (in.hasNewbornOrEgg() ? 0.08f : 0f);
-            // Bold and clever leaders leave in time; timid and attached ones wait longer.
-            threshold = Math.clamp(1.0f - (boldness - 50) / 250f - (intel - 50) / 500f + (attach - 50) / 500f, 0.60f, 1.40f);
+            // Settlements keep main's exact rule: push >= 1.0 + (boldness - 50) / 250, no holds, no too_weak block.
+            hold = 0f;
+            threshold = 1.0f + (boldness - 50) / 250f;
             if (in.settledCooldown()) blocked = "settled";
             else if (in.winter()) blocked = "winter";
-            else if (in.tooWeakToWalk()) blocked = "too_weak";
         } else {
             emptyTrips = Math.min(0.65f, Math.max(0f, in.emptyTrips()) * (0.14f + 0.06f * cleverNorm));
             hunger = Math.min(0.70f, Math.max(0f, in.hungryDays()) * 0.45f);
@@ -217,6 +219,11 @@ final class MigrationBalance {
     static float decayCounter(float current, long deltaTicks, float perDay) {
         if (current <= 0f || deltaTicks <= 0L) return Math.max(0f, current);
         return Math.max(0f, current - perDay * (deltaTicks / 24000f));
+    }
+
+    /** True when a searched site actually carries food and clears the minimum household quality floor. */
+    static boolean viableHouseholdSite(int grassCount, double score) {
+        return grassCount >= MIN_SITE_GRASS && score >= MIN_SITE_SCORE;
     }
 
     /** Higher is better for picking a migration destination; returns -Infinity when the ground cannot shelter the household. */

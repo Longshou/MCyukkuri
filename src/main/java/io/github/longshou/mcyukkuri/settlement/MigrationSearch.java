@@ -94,8 +94,9 @@ final class MigrationSearch {
                     result.add(plaza);
             }
             result.sort(Comparator.comparingDouble(group.center::distSqr));
+            return result;
         }
-        // Remembered good meadows seen on trips and walks come next (and first for families, lone ones and strays).
+        // Remembered good meadows seen on trips and walks come first for families, lone ones and strays.
         var remembered = new ArrayList<BlockPos>();
         for (var site : group.commons.goodSites) {
             double distSqr = site.distSqr(group.center);
@@ -131,6 +132,10 @@ final class MigrationSearch {
         var walker = level.getEntity(weakest) instanceof YukkuriEntity member && member.isAlive() ? member : owner;
         if (now >= Math.min(deadline, horizon) || siteIndex >= sites.size() && (nearby || columns >= COLUMNS)) {
             if (candidate != null) return Result.FOUND;
+            if (simple && !nearby) {
+                failure = "no_food_ground";
+                return Result.NOT_FOUND;
+            }
             return localGround(level, walker, group);
         }
         if (lastSlice == now) return Result.DEFERRED;
@@ -139,7 +144,7 @@ final class MigrationSearch {
         lastSlice = now;
         try (lease; var scope = lease.bind(walker)) {
             boolean fromList = siteIndex < sites.size();
-            var next = fromList ? sites.get(siteIndex++) : naturalSite(level, group);
+            var next = fromList ? sites.get(siteIndex++) : naturalSite(level, owner, group);
             if (next == null || !tried.add(next)) return Result.DEFERRED;
             var targets = Migration.approaches(walker, next, false);
             if (targets.isEmpty()) return Result.DEFERRED;
@@ -163,8 +168,15 @@ final class MigrationSearch {
                 return Result.FOUND;
             }
             boolean known = knownSites.contains(next);
+            int grass = countGrass(level, next, 10);
             double hunger01 = Math.clamp((60.0 - owner.life().nutrition()) / 60.0, 0.0, 1.0);
-            double score = assessGround(level, next, from, group.threat > 0 ? group.threatPos : null, known, true);
+            double threatDist = group.threat > 0 && group.threatPos != null ? Math.sqrt(next.distSqr(group.threatPos)) : Double.POSITIVE_INFINITY;
+            double originDist = Math.sqrt(next.distSqr(from));
+            double score = MigrationBalance.siteScore(grass, hasWater(level, next, 14), hasCover(level, next, 12), threatDist, originDist, known, true);
+            if (!MigrationBalance.viableHouseholdSite(grass, score)) {
+                failure = "no_food_ground";
+                return Result.DEFERRED;
+            }
             if (score > bestScore) {
                 bestScore = score;
                 candidate = next;
@@ -267,10 +279,23 @@ final class MigrationSearch {
         return Result.NOT_FOUND;
     }
 
-    private BlockPos naturalSite(ServerLevel level, SettlementData.Group group) {
+    private BlockPos naturalSite(ServerLevel level, YukkuriEntity owner, SettlementData.Group group) {
         int index = columns++;
         int min = YukkuriConfig.MIGRATE_MIN_DISTANCE.get();
         int max = Math.max(min, YukkuriConfig.MIGRATE_MAX_DISTANCE.get() * 2);
+        if (!simple) {
+            // Exact main search for settlements: random bearing (within +/-120 deg away from threat) and random distance.
+            var random = owner.getRandom();
+            double angle = random.nextDouble() * 2 * Math.PI;
+            var danger = group.threatPos;
+            if (danger != null && group.threat > 0) {
+                double away = Math.atan2(from.getZ() - danger.getZ(), from.getX() - danger.getX());
+                angle = away + (random.nextDouble() - .5) * Math.PI * 4 / 3;
+            }
+            double distance = min + random.nextDouble() * (max - min);
+            var column = from.offset((int) Math.round(Math.cos(angle) * distance), 0, (int) Math.round(Math.sin(angle) * distance));
+            return level.hasChunkAt(column) ? level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column) : null;
+        }
         int ring = index / BEARINGS;
         int slot = index % BEARINGS;
         // Fan out systematically left and right from the escape bearing so good meadows are not missed by chance.
