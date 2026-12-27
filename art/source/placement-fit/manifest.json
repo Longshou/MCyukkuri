@@ -3409,7 +3409,7 @@
     },
     "chen": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/chen.json",
-      "base_sha256": "7f2b078d628de6a65dcbcad1164f5843f588ee7ff302d08f27f9569112b5bfc3",
+      "base_sha256": "98cc02eb4d983bbdea0387fcc14c0d0b112865d3b76763b81882145e51f499db",
       "parts": [
         "chen_cap",
         "chen_crown",
@@ -3490,9 +3490,7 @@
         "chen_hat_scallop_7",
         "chen_hat_scallop_8",
         "chen_ear_block_left0",
-        "chen_ear_root_hair_left",
         "chen_ear_block_right0",
-        "chen_ear_root_hair_right",
         "chen_earring_0",
         "chen_earring_1",
         "chen_earring_2",
@@ -5165,7 +5163,7 @@
     },
     "chen_longtail": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/chen_longtail.json",
-      "base_sha256": "270aa4ba994a2f4ac043a86439893c495bc3304c8d661f6727d82372cf70ea2a",
+      "base_sha256": "75d0fb69868fb4bd7ff480f171fba1d2eb065f8a42f585559bafb56c6285a995",
       "derived_from": "chen",
       "parts": [
         "chen_cap",
@@ -5247,9 +5245,7 @@
         "chen_hat_scallop_7",
         "chen_hat_scallop_8",
         "chen_ear_block_left0",
-        "chen_ear_root_hair_left",
         "chen_ear_block_right0",
-        "chen_ear_root_hair_right",
         "chen_earring_0",
         "chen_earring_1",
         "chen_earring_2",
@@ -5352,7 +5348,7 @@
     },
     "chen_roundtail": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/chen_roundtail.json",
-      "base_sha256": "7984d32098fe7bf214f00b3544612e15ad5e19f51943d36cdf2f30e23fc285d6",
+      "base_sha256": "bfb691e10a7c915b59d4f1b722576118ec728e5cdee585426425db0ac20e2452",
       "derived_from": "chen",
       "parts": [
         "chen_cap",
@@ -5434,9 +5430,7 @@
         "chen_hat_scallop_7",
         "chen_hat_scallop_8",
         "chen_ear_block_left0",
-        "chen_ear_root_hair_left",
         "chen_ear_block_right0",
-        "chen_ear_root_hair_right",
         "chen_earring_0",
         "chen_earring_1",
         "chen_earring_2",
@@ -5678,5 +5672,5 @@
       ]
     }
   },
-  "runtime_sha256": "3f0181877ece11d3ee87955ee4332e50e560f8acd3e58d7ba8eafff21d537c68"
+  "runtime_sha256": "28ec57d97ef6562a65f8e14cde47f4685a6ff7b3840744f6bc37aac83c4210f6"
 }

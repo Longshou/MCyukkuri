@@ -4888,7 +4888,7 @@
           "source_sha256": "472fe29234e30d49378ebc000bb19757e139835ce65c4861b7e43e290b8f0056",
           "snapshot": "art/source/rounded-runtime/alice/textures/angry.png",
           "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/alice/angry.png",
-          "sha256": "e68a6d2f777c0074067ec0fe45ab7a2aadfe712abf8f95a76f0527e5a9e7493e",
+          "sha256": "dfbe1f95e19e8eac42d259c1a64be5134c0cbf838e6d79be0d62099d50c101c0",
           "mature_face": false
         },
         "surprise": {
@@ -4961,10 +4961,10 @@
       "geometry_identifier": "chen",
       "base_species": "reimu",
       "selected_model": "standards/yukkuri-library/assembled/chen/chen.bbmodel",
-      "selected_model_sha256": "7df769616990ae202437a254dff3b26c7d554311ba19e69acb0613c96554359d",
+      "selected_model_sha256": "de73428ead80a8fcc5e51278c8952e2b4a53a395fe028cb809f64d2c618051d2",
       "selected_rig": "standards/yukkuri-library/assembled/chen/animation-rig.json",
-      "selected_rig_sha256": "1b949fefbe0dfda6e86b1241e001c199d36c55ebd6130073eafeac123036650b",
-      "selected_runtime_sha256": "37854c99777fee355a127f44e22bbf4d19909356a04513e49a3bedcaafdeb91a",
+      "selected_rig_sha256": "c2533d27fddbd995b8e884ddcb09d589a60e7e25860204482ecbdecf59e02800",
+      "selected_runtime_sha256": "d5af037d64c8688b57fa8ba4fa79282fc8cac011b3e026cc5097a045bbb6c010",
       "snapshot": "art/source/rounded-runtime/chen/selected/chen.bbmodel",
       "retargeting": {
         "source_weights_preserved": true,
@@ -4975,7 +4975,7 @@
       "runtime_acceptance": "pending_current_verification",
       "appearance_note": "Confirmed rounded-body baseline; selected hair-contact revision and Deibu face/bow remain pending visual confirmation",
       "runtime": "src/main/resources/assets/mcyukkuri/yukkuri/chen.json",
-      "runtime_sha256": "7f2b078d628de6a65dcbcad1164f5843f588ee7ff302d08f27f9569112b5bfc3",
+      "runtime_sha256": "98cc02eb4d983bbdea0387fcc14c0d0b112865d3b76763b81882145e51f499db",
       "rig": "art/source/rounded-runtime/chen/animation-rig.json",
       "bone_count": 287,
       "clips": [
@@ -8843,7 +8843,7 @@
         "source": "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_longtail/runtime.model.json",
         "recipe": "standards/yukkuri-library/subspecies/rare-forms/recipe.json",
         "runtime": "src/main/resources/assets/mcyukkuri/yukkuri/chen_longtail.json",
-        "runtime_sha256": "270aa4ba994a2f4ac043a86439893c495bc3304c8d661f6727d82372cf70ea2a",
+        "runtime_sha256": "75d0fb69868fb4bd7ff480f171fba1d2eb065f8a42f585559bafb56c6285a995",
         "snapshot": "art/source/rare-forms-runtime/chen_longtail",
         "textures": [
           "admonish",
@@ -9052,7 +9052,7 @@
         "source": "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_roundtail/runtime.model.json",
         "recipe": "standards/yukkuri-library/subspecies/rare-forms/recipe.json",
         "runtime": "src/main/resources/assets/mcyukkuri/yukkuri/chen_roundtail.json",
-        "runtime_sha256": "7984d32098fe7bf214f00b3544612e15ad5e19f51943d36cdf2f30e23fc285d6",
+        "runtime_sha256": "bfb691e10a7c915b59d4f1b722576118ec728e5cdee585426425db0ac20e2452",
         "snapshot": "art/source/rare-forms-runtime/chen_roundtail",
         "textures": [
           "admonish",

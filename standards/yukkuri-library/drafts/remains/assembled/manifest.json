@@ -131,17 +131,17 @@
       "natural": {
         "face": "old_dead",
         "face_source": "standards/yukkuri-library/assembled/chen/textures/old_dead.png",
-        "sha256": "695ca3638b172d414694b74882430ff875c372073d54bf09559be249abfd1890"
+        "sha256": "f88e3bf9c504d73223774f68358117ead461833932ee1f4ce7cd9f4e7fcc6377"
       },
       "starved": {
         "face": "dry_dead",
         "face_source": "src/main/resources/assets/mcyukkuri/textures/entity/chen/dry_dead.png",
-        "sha256": "e36d85c9eed9a0c95fbf09bab2846d9351ab97188d6fd233a3510ccc8fd9ff26"
+        "sha256": "3c63e84421e5175dcaa8f9f2f6c34fa85de375706e70230af34fed73ec152a17"
       },
       "burned": {
         "face": "blank_cry",
         "face_source": "standards/yukkuri-library/assembled/chen/textures/blank_cry.png",
-        "sha256": "de9ceefe8053f635199acd4ca4acbf9a6413c7877072e380807a318abc076620"
+        "sha256": "5ed34458091f063376a7fb984c0828c7557cb3f5a1e394194dad59b9e58e180f"
       },
       "crushed": {
         "face": "squashed",
@@ -156,37 +156,37 @@
       "drowned": {
         "face": "dying_blank",
         "face_source": "standards/yukkuri-library/assembled/chen/textures/dying_blank.png",
-        "sha256": "8c487587a419dada476ca717d60714b9b7b90d3555932c2c8c8bd284c97092fc"
+        "sha256": "6a91e06b6ede5ce61ee509e6dd883a35aaf8fb3d4c2d766a6a2a2e3ba8294d7d"
       },
       "frozen": {
         "face": "cold",
         "face_source": "standards/yukkuri-library/assembled/chen/textures/cold.png",
-        "sha256": "bda2b7193cb5c0bdb09f751e58781c7bd68c895c3e8c19d3017b177c5868b8c4"
+        "sha256": "daecb84702c32f40e6d07ffe5c5fe2ed487640accf93d7c237dd27e8a4df7207"
       },
       "sick": {
         "face": "dying_closed",
         "face_source": "standards/yukkuri-library/assembled/chen/textures/dying_closed.png",
-        "sha256": "b946492a359d9376487fa9bc2c191dfa5e6259bd1fdcd9846a951223bce442e7"
+        "sha256": "9dc7f72a548603ad2eccab0fdb5ce3bdc6969d1288b10c193b9e5bf57fe2b1ed"
       },
       "retained": {
         "face": "old_dead",
         "face_source": "standards/yukkuri-library/assembled/chen/textures/old_dead.png",
-        "sha256": "bb526fca6bc3232493e72b52ed5fa36a31cdc22614f65ff0bcab3d4edce7fd23"
+        "sha256": "13dab5af56012ee14025864b957672e0a99fb45d53de1e6b531b78f639285163"
       },
       "offered": {
         "face": "dying_closed",
         "face_source": "standards/yukkuri-library/assembled/chen/textures/dying_closed.png",
-        "sha256": "bd39d3d184499bb78632e065523a3589bacce0fb4ff483661165770a9366fb88"
+        "sha256": "95b8e9da3788e08a9b1bd01618335da4710a4b61caefd8782540a3ffff000b8f"
       },
       "dissolving": {
         "face": "dying_blank",
         "face_source": "standards/yukkuri-library/assembled/chen/textures/dying_blank.png",
-        "sha256": "fc9ea514ad1c8445d72e4d3870c47d7dd235b37a2a601f7bceca16c812da5b01"
+        "sha256": "000561347f0cad1b719b2fdc30ce44a7a0b2264640be8fc96a3bc9b69eb44efb"
       },
       "stem_fruit": {
         "face": "sleep",
         "face_source": "standards/yukkuri-library/assembled/chen/textures/sleep.png",
-        "sha256": "f61c9ad5e9953efba19dcd213b992402a1f186aa24da2f005105b541a953f49d"
+        "sha256": "926094657aaa176b937f0b6c7dd58ac7f60f08cc1b490dc35cf28d9b13aac500"
       }
     },
     "alice": {

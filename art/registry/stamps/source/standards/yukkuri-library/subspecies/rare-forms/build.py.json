@@ -10,14 +10,14 @@
   },
   "inputs": {
     "buckets": {
-      "art/source/rounded-runtime/": "4c352117db6b3d65f8ae989f175d28a6c503eba13464907a329472a5d57d1b7c",
+      "art/source/rounded-runtime/": "9a3f2fc899a6cc14836d4c6aa091d9f829999c0685cb96544f295d98c9797629",
       "art/source/rounded-runtime/alice/": "19b90eef8b7e2e0bc128cdbf2be6e2c5e006ac0bf380f69c05520f24ba3db680",
       "art/source/rounded-runtime/alice/selected/": "4dbf2865faa5637de9fdcce7143001a96f04a66e000bb1b762a99f2d19af15b6",
       "art/source/rounded-runtime/alice/textures/": "24603215b7f3851800df30d60e6d3e5d504a380ab4cb95f498d0d2e33cb69618",
       "art/source/rounded-runtime/baseline/": "41617d17bab8240f6b92d0d3f7276d9f47261e1409aa1f88ae00735051d8a842",
       "art/source/rounded-runtime/baseline/src/main/": "da309894861bdb55851f6ba7da919f39dffbe075eb509755a4b26954434dea8b",
-      "art/source/rounded-runtime/chen/": "a55cb4f26361a29ffc82ff64f83bb397e26feee4ac5dfbb831d73100707fc43e",
-      "art/source/rounded-runtime/chen/selected/": "5a9a0273ca08ec44eed513869b772da503291ee03cca12a40699efa5b6b05a41",
+      "art/source/rounded-runtime/chen/": "bd5c778998c2af3bb9def053c6fcc65445ceac3b0facb7b801596567d4fe8b52",
+      "art/source/rounded-runtime/chen/selected/": "af0dfbf1af27e377c12c5f5aee38ccf76c925d58f4fbf9f62212e3438f2d9799",
       "art/source/rounded-runtime/chen/textures/": "e7357c39b4fef865a00db81b3c9745a6bc58497e77456552d57c47601526c74b",
       "art/source/rounded-runtime/marisa/": "2659fa40e6395fce2850ec3d4a5c35f32bb31d6e0a1d0e7438c2691662279408",
       "art/source/rounded-runtime/marisa/selected/": "a752f181c4515b52ce7b68d18c15e794dd411078dc3919d6a147e3b981e73a23",
@@ -40,15 +40,15 @@
       "art/source/rounded-runtime/reimu_wasa_deibu/": "31a10770e105c44890b33701d751731d8e3bd53441a9c246a0280d69cb3e44d9",
       "art/source/rounded-runtime/reimu_wasa_deibu/textures/": "412589f0491a7978ac92ee71928fff900acda0c4296198ee4a9bd68f0fcdf937",
       "src/main/resources/assets/mcyukkuri/textures/": "30c0f04ad7b444923702a02496efd21dd48d2af34ebb74441911b3be9043beb9",
-      "src/main/resources/assets/mcyukkuri/yukkuri/": "7e748f519d8e0e8a1f14263859249fe674e6eab2d6f6e3299f47ab6f3924045d",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "f49d57b67c512b0e7d06197c46ec1f5726d956a604a4bef6547a62c74882c9c8",
+      "src/main/resources/assets/mcyukkuri/yukkuri/": "9f949d736e41b0347d275faaea818ddd7d6b2e079117f89bfaede2dab4730c50",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "ace2668cd1401fce13680b02a2c3ffd66d01ad4c841459d72589dc3dce03c311",
       "standards/yukkuri-library/subspecies/rare-forms/": "1cad2f17eaa514d8361154de299b7dfb959f7620f4f9c95d445e5331c87fbde2"
     }
   },
   "outputs": {
     "buckets": {
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_longtail/": "f65ac383b471ef4a4bb556513b11f3c5d6489b863d88429dff697aa881520779",
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_roundtail/": "ac2a620e491dfe434806eef3f5ac1a29cb97fbc5e6fce93c3e240dabab0c879d",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_longtail/": "c5255d6958685bd4bf9504c36d8a6473a93fd35304d37adb29652bc297581f85",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_roundtail/": "ef2c1808bbeaf993a24f0221db17751a419b56bbfe0fdea8716ddc654ab0a97f",
       "standards/yukkuri-library/subspecies/rare-forms/assembled/marisa_kotatsu/": "05f4ff65d3c7d371c9b54da1209663df401f884ee8198ae782994b099247943c",
       "standards/yukkuri-library/subspecies/rare-forms/assembled/myon/": "07f147430847e76c2c6e9c6369170cb0b05c1feb383c12dd6ee36621caf40dcb",
       "standards/yukkuri-library/subspecies/rare-forms/assembled/myon_redeye/": "ddd026a4df9a40e055332806d271da053cec9bb8daa5d208e650b9c446993732"
@@ -74,11 +74,11 @@
     "buckets": {
       "art/source/placement-fit/swatches/": "4140fa4cd7dc0f215aca59ff032bebd881ad25ceb449c43957b1345614bdd6c1",
       "art/source/rounded-runtime/alice/": "1c2a4afe9e236aeb08075c45179f6357a58bc9a40bb043dc4c0fe1701af05f26",
-      "art/source/rounded-runtime/chen/": "08947d8bdbd6ee606724b1031fd91e7da618798c7a84e351fe40d385078aae16",
+      "art/source/rounded-runtime/chen/": "941179f552bb5befb036fc44e8a6e6baa7d51744cfda1cc0e00acd2a9ed6270b",
       "art/source/rounded-runtime/marisa/": "24571bce63831d32a6b603cdcf69400c3be7f737112b1c32e7b32a05403fe9a5",
       "src/main/resources/assets/mcyukkuri/textures/": "cf0763b0c22e1adc29dc1d7b1cfbe8c479f7164bde578005712589f70cc3d055",
-      "src/main/resources/assets/mcyukkuri/yukkuri/": "c8063fb37730ca4fd7dc789f83bdbd9014e15d1250d021f0014fc0dd9f5b4f76",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "f49d57b67c512b0e7d06197c46ec1f5726d956a604a4bef6547a62c74882c9c8",
+      "src/main/resources/assets/mcyukkuri/yukkuri/": "fdb29524f9df486ccf523498e0f5547160802332288a1f230269309a5be9787b",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "ace2668cd1401fce13680b02a2c3ffd66d01ad4c841459d72589dc3dce03c311",
       "standards/yukkuri-library/subspecies/rare-forms/": "d17218cdc7f9a6c1dd967e2c081e09e88cb756ecaf1eae5ec1ab6dedf04e2a72"
     }
   },

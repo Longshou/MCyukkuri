@@ -12,10 +12,10 @@
       "art/props/hat-damage/preview.py": "98e7741c9b7a6c5115a6a49ddc27bb89422f1e7f",
       "art/props/hat-damage/recipe.json": "25778fa9dc4401e496cffb76d30fb4b84c40fa57",
       "src/main/resources/assets/mcyukkuri/yukkuri/alice.json": "1453a49750a05cfffeb898ff9e415265a22fb305",
-      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "696c4eb7835a0b089188adb29325d5742728b094",
-      "src/main/resources/assets/mcyukkuri/yukkuri/chen.json": "98cd191fa00a1ef45f141286b4c17734240aa214",
-      "src/main/resources/assets/mcyukkuri/yukkuri/chen_longtail.json": "3d67b7c8c0a6cc81d368e4d06e75b07fd9353506",
-      "src/main/resources/assets/mcyukkuri/yukkuri/chen_roundtail.json": "0753a0fbda2114f36bfe44ab40b008467e682fc9",
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "3ab75ef75ea1f4f36fa3cf52a90689d73ab2e243",
+      "src/main/resources/assets/mcyukkuri/yukkuri/chen.json": "45db69e12f8b470c6c97177f4c598e86cd623f88",
+      "src/main/resources/assets/mcyukkuri/yukkuri/chen_longtail.json": "16e4601da97217988f47a2dbb6f6b10150641344",
+      "src/main/resources/assets/mcyukkuri/yukkuri/chen_roundtail.json": "d208798924dcda445a48aa74b4ddc108e51d881f",
       "src/main/resources/assets/mcyukkuri/yukkuri/flandre.json": "a2f62110efcd9c85eb1ba1e685799f6bb3460163",
       "src/main/resources/assets/mcyukkuri/yukkuri/house_marisa.json": "68a937d15b1e0ee834671152ab82cf2af6f97305",
       "src/main/resources/assets/mcyukkuri/yukkuri/house_reimu.json": "f7a0b4a42014990e801fc352b559254abb9f2cc7",
@@ -60,7 +60,7 @@
   "producers": {
     "alice-appearance": "a6d23c47c44d55bf",
     "predator-assets": "8cdc23fc46bb9b9c",
-    "rare-forms": "f1ad99cd8915cbb3",
+    "rare-forms": "0b1911682329de72",
     "subspecies": "384791b4e6d87a17"
   }
 }

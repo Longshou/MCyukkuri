@@ -17,7 +17,8 @@
     "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a",
     "standards/yukkuri-library/drafts/block-props/kit.py": "f930ce1a25aca48a3019fac9924a0033e93f3319",
     "standards/yukkuri-library/drafts/care-props/supplies.py": "16abc2cf188562df5ca503cf26078c2a83898e4e",
-    "standards/yukkuri-library/drafts/item-icons/draw.py": "20d4ed788987bc38382dc6a9a27e04200278a0a3",
+    "standards/yukkuri-library/drafts/item-icons/compass.py": "208e214620bfadb47ce52a54a8ca3fe068665d79",
+    "standards/yukkuri-library/drafts/item-icons/draw.py": "e38275ba232f9937659e58c47d530ca2259afe3b",
     "standards/yukkuri-library/drafts/operation-tools/icons.py": "6646266b25c9d5adc4b4f69f36cbc89047888484"
   },
   "inputs": {
@@ -41,8 +42,8 @@
   "ledger": {
     "path": "art/props/care-facilities/provenance.json",
     "kind": "provenance",
-    "blob": "67d570893ca354f012f24e6384ff0b18e4809492",
-    "inputs_digest": "9381abe0382576cce2fbf6b45a1e593754300af994960b112477c575aa5c8181",
+    "blob": "d0e61fc7d9386eee1c04e618562c67264beb6882",
+    "inputs_digest": "ba41e854cdcfd09532778af000c842b696bcbe3d9f3a1e74f15ff65ae2748813",
     "outputs_digest": "b9149537396ba1b47e79e24423861f6862dc864847210581dc45e04a9cf596b4"
   }
 }

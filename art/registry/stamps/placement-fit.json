@@ -72,14 +72,14 @@
       "art/source/standard-runtime/house_marisa/textures/": "677093cc5397aabbbdaeb1315fae244b9977f8ba8b493e088626d980dd6f2920",
       "art/source/standard-runtime/house_reimu/textures/": "80d8eb458337ca6909f86a19d3b47df0d309c3070c6d30e027909c8de01c2686",
       "scripts/": "e6a82b1993ac7a312b57c7cb239fcec57483f32d867cf4ac3ef24b3d40c3b5a4",
-      "src/main/resources/assets/mcyukkuri/textures/": "90016da40169b36ab7b3aa6aebaa34d3aa11746b1bd6208403f7485f9b82460b",
+      "src/main/resources/assets/mcyukkuri/textures/": "f9c41db1df09e627f9d212afe857746cee514a417f4561bbed331573ed48583c",
       "standards/yukkuri-library/expressions/": "1f5e280a4db0edd8f86992ca1c68886b15a78efe0bbe6e88933cf06d1a2f2f50",
       "standards/yukkuri-library/presentation/": "c6a11d62e63944ca4f44a46a2b4d4ecbffbb0f207e87e91988a78e2fa86f0402",
       "standards/yukkuri-library/presentation/placement-fit/": "dfd913bf45337f21bf3573dba2dfd88b5d76d4cf5e038b2092e4d6e3d55c031e",
       "standards/yukkuri-library/presentation/placement-fit/styles/": "247276c06e3222720df5825d53ceb7a60f1dda65d8902020950b715b2880967d",
       "standards/yukkuri-library/subspecies/rare-forms/": "d17218cdc7f9a6c1dd967e2c081e09e88cb756ecaf1eae5ec1ab6dedf04e2a72",
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_longtail/": "16cc7dd2cf435c641b94dc3149f6ca6c0984b45fe09fa9f29626153ba8a4bfbe",
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_roundtail/": "8a32ecdd33f28c9a39830e317b5e0a3e2f9058059f1777fdb3f8db51305f711e",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_longtail/": "c92d66f81869b3f96481e992d0e1a7d8c537d066e2b03700c86fbf8cc47aa908",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_roundtail/": "cd71b8227fc138dd80bab59112cdbbe4c4b5c30dac95e3f6a7b09ee8fe853ef9",
       "standards/yukkuri-library/subspecies/rare-forms/assembled/marisa_kotatsu/": "0d8935ca04decd75ed442f11e084409edfc3dc2342e14993ca4a3ed293c662ce",
       "standards/yukkuri-library/subspecies/rare-forms/assembled/myon/": "deb2417ab15ef995cc5d58d03ed65da6d10e1e5d0e17e4635455761f36b37963",
       "standards/yukkuri-library/subspecies/rare-forms/assembled/myon_redeye/": "45636f60ff85cebf965cf07408ca7aafd93adbced55c9d11cad4d28d956e203c"
@@ -113,14 +113,14 @@
   "producers": {
     "alice-appearance": "a6d23c47c44d55bf",
     "predator-assets": "8cdc23fc46bb9b9c",
-    "rare-forms": "f1ad99cd8915cbb3",
+    "rare-forms": "0b1911682329de72",
     "subspecies": "384791b4e6d87a17"
   },
   "ledger": {
     "path": "art/source/placement-fit/manifest.json",
     "kind": "placement_fit",
-    "blob": "984a6017760ae73f0375c17a87f4f573374a4772",
-    "inputs_digest": "c579512e61cafa033987e2ec6f89b831b522f04c86d6b7ba639935c3fd5ae908",
-    "outputs_digest": "587211b6a52dbbc271a346589b405f6b0b8f08ea05b5e61e9f53bd24027dad90"
+    "blob": "81351687ccf909ab91bb9b88a5c9bf797d8ff2c4",
+    "inputs_digest": "3c2d3645713fe18fcf49e8146f0db5f89f977b2fb9183b1c85d5f346731cc31e",
+    "outputs_digest": "7467ae90b5d2ece80b1abea3745cf196396dc8248b48354d7f5dc5604f3c0c08"
   }
 }
