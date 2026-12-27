@@ -182,6 +182,9 @@ public final class DialogueStyle {
             if ("plain".equals(beat)) {
                 if (termTag != null) out.add(termTag);
                 out.add(tag);
+            } else if (relation == SpeechAddress.HumanRelation.OWNER_HOSTILE) {
+                out.add(tag);
+                if (!tag.equals(beat) && !SpeechAddress.isOwnerTermVariant(beat)) out.add(beat);
             } else {
                 if (termTag != null && !SpeechAddress.isOwnerTermVariant(beat)) out.add(beat + "_" + termTag);
                 if (!tag.equals(beat) && !SpeechAddress.isOwnerTermVariant(beat)) out.add(beat);
