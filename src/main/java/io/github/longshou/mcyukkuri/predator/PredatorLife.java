@@ -3443,10 +3443,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
     private boolean followFlightPath(Vec3 goal, double speed) {
         var navigation = animal.getNavigation();
-        boolean exactStand = task == Task.FOUND
-                || (task == Task.RETURN || task == Task.LAND) && destination != null && goal.distanceToSqr(destination) < .0004;
-        if (!exactStand) return navigation.moveTo(goal.x, goal.y, goal.z, speed);
-        // A founder or landing leg needs the actual target stand; a partial path hovers short until timeout.
+        if (task != Task.FOUND) return navigation.moveTo(goal.x, goal.y, goal.z, speed);
+        // A founder needs the actual survey point or supported stand. A partial path cannot complete that leg.
         var path = navigation.createPath(BlockPos.containing(goal), 0);
         return path != null && path.canReach() && navigation.moveTo(path, speed);
     }
