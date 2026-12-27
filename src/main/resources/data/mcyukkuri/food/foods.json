@@ -390,6 +390,15 @@
       "category": "water_plant",
       "effects": ["juicy"]
     },
+    "minecraft:lily_pad": {
+      "nutrition": 14,
+      "taste": 20,
+      "filling": 0.9,
+      "dryness": -6,
+      "diet": "water",
+      "category": "water_plant",
+      "effects": ["juicy"]
+    },
     "minecraft:dried_kelp": {
       "nutrition": 10,
       "taste": 18,

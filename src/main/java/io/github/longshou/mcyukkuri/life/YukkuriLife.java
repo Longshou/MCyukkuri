@@ -2087,7 +2087,8 @@ public final class YukkuriLife {
         // The house body's own routine outranks every errand of the day; a body that cannot sleep as it is warms first.
         boolean routine = homeProvider().routineDue(this);
         if (temperature.wantsRefuge() && (!routine || temperature.unsafeSleep()))
-            want(out, Want.WARMTH, temperature.unsafeSleep() ? "unsafe" : "uncomfortable", temperature.feltBand(), temperature.unsafeSleep(), temperature.heatSourceCount());
+            want(out, Want.WARMTH, temperature.unsafeSleep() ? "unsafe" : "uncomfortable",
+                    temperature.feltBand(), temperature.unsafeSleep(), temperature.urgentColdNow(), temperature.heatSourceCount());
         if (routine) return;
         if (!penned && canEat()) {
             // A pending care of the young is not pushed aside by a long walk to the winter stock.

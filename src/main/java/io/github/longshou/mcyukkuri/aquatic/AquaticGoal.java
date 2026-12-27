@@ -533,10 +533,11 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         }
         // Water plants growing beside calm water can be grazed straight from the hull when hungry, without risking a failed landing.
         var waterPlant = eat > 0 && catchable == null ? Waters.waterPlant(hat, body, 12) : null;
-        var plantWorld = waterPlant == null ? null : List.of(region(hat), waterPlant);
+        boolean canRow = Paddle.canRow(body, hat).ok();
+        var plantWorld = waterPlant == null ? null : List.of(region(hat), waterPlant, canRow);
         if (waterPlant != null) {
             out.add(Desire.of(DOMAIN, "graze_aboard", floor(eat + num("eat_bonus", 15)), plantWorld,
-                    () -> List.of(regionOrEmpty(AquaticLife.hat(body)), waterPlant),
+                    () -> { var h = AquaticLife.hat(body); return List.of(regionOrEmpty(h), waterPlant, h != null && Paddle.canRow(body, h).ok()); },
                     () -> "plant=" + waterPlant.toShortString() + " nutrition=" + Math.round(life.nutrition()),
                     () -> Provision.graze(body, waterPlant)));
         }

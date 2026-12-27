@@ -49,7 +49,7 @@ final class Provision implements Intent {
     /** The longest meal aboard, forage trip and chewing wait (ticks); blocks from the food's water a paddled hat counts as there. */
     // CHEW covers a whole meal with its delight: a meal that outlasted the wait counted as a failed one and was refused after.
     private static final int EAT = 600, FORAGE = 1600, CHEW = 240;
-    private static final double ARRIVE = .6, GRAZE_REACH = 1.4;
+    private static final double ARRIVE = .6;
 
     private final YukkuriEntity body;
     private final ItemEntity food;
@@ -96,18 +96,21 @@ final class Provision implements Intent {
         return portion == null ? null : reach(new Pick(portion, this::eatIt));
     }
 
-    /** Paddle the hat within brim reach of a growing water plant, then bite it straight from the hull. */
+    /** Paddle the hat within brim reach of a surface water plant, then bite it straight from the hull. */
     private List<Supplier<Step>> grazePlant(PlacedHatEntity hat) {
         var diet = body.profile().diet();
-        if (!diet.edible(body.level().getBlockState(plant))) return null;
-        var spot = Waters.surface(body.level(), plant);
-        if (spot.subtract(hat.position()).horizontalDistance() > GRAZE_REACH) {
-            var route = Waters.route(hat, plant);
-            Waters.log(hat, body, plant, route, "graze_aboard");
+        var level = body.level();
+        if (!diet.edible(level.getBlockState(plant)) || !diet.mouthReaches(level, plant)) return null;
+        var goal = Waters.surfaceCell(level, plant);
+        if (goal == null) return null;
+        if (!Waters.inGrazeReach(hat, plant)) {
+            var route = Waters.route(hat, goal);
+            Waters.log(hat, body, goal, route, "graze_aboard");
             if (route.isEmpty()) return null;
-            var leg = Waters.leg(route);
+            var leg = Waters.leg(hat, route);
+            var spot = Waters.surface(level, goal);
             return List.of(() -> act(leg.equals(spot)
-                    ? new Paddle(() -> leg, distance -> Waters.surface(body.level(), plant).subtract(hat.position()).horizontalDistance() <= GRAZE_REACH)
+                    ? new Paddle(() -> leg, distance -> Waters.inGrazeReach(hat, plant))
                     : new Paddle(leg, ARRIVE)));
         }
         return List.of(() -> act(new Face(SurfaceApproach.yaw(body.position(), Vec3.atCenterOf(plant)))),
@@ -122,7 +125,7 @@ final class Provision implements Intent {
         var route = Waters.route(hat, water);
         Waters.log(hat, body, water, route, "forage");
         if (route.isEmpty()) return null;
-        var leg = Waters.leg(route);
+        var leg = Waters.leg(hat, route);
         // The last leg ends where the mouth really reaches the item, the earlier ones at the route leg's own arrival radius.
         return List.of(() -> act(leg.equals(Waters.surface(body.level(), water)) ? new Paddle(() -> leg, distance -> pick.check(body).ok())
                 : new Paddle(leg, ARRIVE)));
@@ -220,7 +223,10 @@ final class Provision implements Intent {
 
         @Override public Feasibility check(YukkuriEntity body) {
             if (!(body.level() instanceof ServerLevel srv)) return Feasibility.of(Reason.TARGET_GONE, 0, "no_server");
+            var hat = AquaticLife.riding(body);
             var diet = body.profile().diet();
+            if (hat == null || !Waters.inGrazeReach(hat, plant) || !diet.mouthReaches(srv, plant))
+                return Feasibility.of(Reason.NO_CONTACT, 0, "out_of_reach");
             var serving = diet.yield(srv.getBlockState(plant));
             return !serving.isEmpty() && body.life().canEat() && body.life().seeksFood(serving)
                     ? Feasibility.pass() : Feasibility.of(Reason.TARGET_GONE, 0, "plant_gone");

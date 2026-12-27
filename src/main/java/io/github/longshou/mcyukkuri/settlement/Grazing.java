@@ -20,6 +20,9 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -52,7 +55,7 @@ public final class Grazing {
     /** Game ticks until a grazed tall plant is tall again (plus up to half again at random): 1 to 1.5 days. */
     public static final int TALL_DELAY = 24000;
     private static final int SCAN = 100, MAX_ENTRIES = 4096;
-    private enum Kind { SHORT_GRASS, FERN, TALL_GRASS, LARGE_FERN, SEAGRASS }
+    private enum Kind { SHORT_GRASS, FERN, TALL_GRASS, LARGE_FERN, SEAGRASS, TALL_SEAGRASS, LILY_PAD }
 
     /** True for a plant a yukkuri may graze. A double plant counts only through its lower half. */
     public static boolean edible(BlockState state) {
@@ -80,9 +83,23 @@ public final class Grazing {
         return true;
     }
 
-    /** Takes one seagrass plant out of its water and queues its regrowth; false (nothing changed) when none grows there. */
-    static boolean pickSeagrass(ServerLevel level, BlockPos pos) {
-        if (!level.getBlockState(pos).is(Blocks.SEAGRASS) || !level.setBlock(pos, Blocks.WATER.defaultBlockState(), 3)) return false;
+    /** Takes one surface water plant (downgrading tall seagrass to short seagrass like land grass) and queues its regrowth. */
+    static boolean pickWaterPlant(ServerLevel level, BlockPos pos) {
+        var state = level.getBlockState(pos);
+        if (state.is(Blocks.LILY_PAD)) {
+            if (!level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3)) return false;
+            Ledger.get(level).add(pos, level.getGameTime() + SHORT_DELAY + ModRandom.world(level).nextInt(SHORT_DELAY / 2), Kind.LILY_PAD);
+            return true;
+        }
+        if (state.is(Blocks.TALL_SEAGRASS)) {
+            var lower = state.getValue(DoublePlantBlock.HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos;
+            if (!level.getBlockState(lower).is(Blocks.TALL_SEAGRASS) || !level.getBlockState(lower.above()).is(Blocks.TALL_SEAGRASS)) return false;
+            if (!level.setBlock(lower.above(), Blocks.WATER.defaultBlockState(), 3)) return false;
+            if (!level.setBlock(lower, Blocks.SEAGRASS.defaultBlockState(), 3)) return false;
+            Ledger.get(level).add(lower, level.getGameTime() + TALL_DELAY + ModRandom.world(level).nextInt(TALL_DELAY / 2), Kind.TALL_SEAGRASS);
+            return true;
+        }
+        if (!state.is(Blocks.SEAGRASS) || !level.setBlock(pos, Blocks.WATER.defaultBlockState(), 3)) return false;
         Ledger.get(level).add(pos, level.getGameTime() + SHORT_DELAY + ModRandom.world(level).nextInt(SHORT_DELAY / 2), Kind.SEAGRASS);
         return true;
     }
@@ -168,6 +185,13 @@ public final class Grazing {
                     ledger.byDue.add(entry); // wait until the chunk is there again, without blocking other due work
                     continue;
                 }
+                if (entry.kind == Kind.LILY_PAD && !level.getEntities((Entity) null,
+                        new AABB(pos.getX(), pos.getY() - 0.5, pos.getZ(), pos.getX() + 1, pos.getY() + 0.5, pos.getZ() + 1),
+                        e -> e instanceof LivingEntity || e.isPickable()).isEmpty()) {
+                    ledger.entries.remove(entry);
+                    ledger.add(pos, now + SHORT_DELAY / 4, entry.kind);
+                    continue;
+                }
                 regrow(level, pos, entry.kind);
                 ledger.entries.remove(entry);
             }
@@ -185,6 +209,19 @@ public final class Grazing {
             case SEAGRASS -> {
                 if (here.is(Blocks.WATER) && here.getFluidState().isSource() && Blocks.SEAGRASS.defaultBlockState().canSurvive(level, pos))
                     level.setBlock(pos, Blocks.SEAGRASS.defaultBlockState(), 2);
+            }
+            case LILY_PAD -> {
+                var below = level.getFluidState(pos.below());
+                if (here.isAir() && below.is(FluidTags.WATER) && below.isSource() && Blocks.LILY_PAD.defaultBlockState().canSurvive(level, pos))
+                    level.setBlock(pos, Blocks.LILY_PAD.defaultBlockState(), 2);
+            }
+            case TALL_SEAGRASS -> {
+                var above = level.getBlockState(pos.above());
+                if (here.is(Blocks.SEAGRASS) && above.is(Blocks.WATER) && above.getFluidState().isSource()
+                        && pos.getY() + 1 < level.getMaxBuildHeight()) {
+                    level.setBlock(pos, Blocks.TALL_SEAGRASS.defaultBlockState().setValue(DoublePlantBlock.HALF, DoubleBlockHalf.LOWER), 2);
+                    level.setBlock(pos.above(), Blocks.TALL_SEAGRASS.defaultBlockState().setValue(DoublePlantBlock.HALF, DoubleBlockHalf.UPPER), 2);
+                }
             }
             case TALL_GRASS, LARGE_FERN -> {
                 Block small = kind == Kind.TALL_GRASS ? Blocks.SHORT_GRASS : Blocks.FERN;
