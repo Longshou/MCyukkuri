@@ -29,6 +29,7 @@ final class MomentEmote {
     /** Face pixels a mark stands in front of the eyes: before the fringe of every form and most hat brims. */
     private static final float BEFORE_HAIR = 6;
     private static final ResourceLocation ATLAS = MCYukkuri.id("textures/emote/atlas.png");
+    private static final Vector3f TMP_NORMAL = new Vector3f(), TMP_CORNER = new Vector3f(), TMP_AT = new Vector3f();
     /** {@code eye} is null for a symbol above the head; else the card it stands by, {@code column} and {@code row} on it. */
     private record Icon(float u, float v, float du, float dv, String eye, int column, int row) {}
     private static final Map<String, Icon> ICONS = read();
@@ -91,16 +92,18 @@ final class MomentEmote {
         var icon = step != null && step.eye != null ? step : ICONS.get(FaceLibrary.mark(e, face));
         var card = icon == null ? null : model.eyeCard(icon.eye);
         if (card == null) return;
-        var normal = new Vector3f(card.down()).cross(card.right()).normalize();
-        var corner = new Vector3f(card.corner()).fma(icon.column, card.right()).fma(icon.row, card.down())
-                .fma(BEFORE_HAIR * card.right().length(), normal);
+        TMP_NORMAL.set(card.down()).cross(card.right()).normalize();
+        TMP_CORNER.set(card.corner()).fma(icon.column, card.right()).fma(icon.row, card.down())
+                .fma(BEFORE_HAIR * card.right().length(), TMP_NORMAL);
         var out = buffers.getBuffer(RenderType.entityCutoutNoCull(ATLAS));
+        var last = pose.last();
+        var mat = last.pose();
         for (int i = 0; i < 4; i++) {
             int right = i == 1 || i == 2 ? 1 : 0, down = i < 2 ? 1 : 0;
-            var at = new Vector3f(corner).fma(right * CELL, card.right()).fma(down * CELL, card.down());
-            out.addVertex(pose.last().pose(), at.x, at.y, at.z).setColor(255, 255, 255, 255)
+            TMP_AT.set(TMP_CORNER).fma(right * CELL, card.right()).fma(down * CELL, card.down());
+            out.addVertex(mat, TMP_AT.x, TMP_AT.y, TMP_AT.z).setColor(255, 255, 255, 255)
                     .setUv(icon.u + right * icon.du, icon.v + down * icon.dv)
-                    .setOverlay(overlay).setLight(light).setNormal(pose.last(), normal.x, normal.y, normal.z);
+                    .setOverlay(overlay).setLight(light).setNormal(last, TMP_NORMAL.x, TMP_NORMAL.y, TMP_NORMAL.z);
         }
     }
 
