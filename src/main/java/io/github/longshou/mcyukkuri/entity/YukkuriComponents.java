@@ -54,6 +54,7 @@ import io.github.longshou.mcyukkuri.motor.BodyRoll;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy;
 import io.github.longshou.mcyukkuri.family.IndependenceLife;
 import io.github.longshou.mcyukkuri.body.BodyLife;
+import io.github.longshou.mcyukkuri.body.Conditions;
 import io.github.longshou.mcyukkuri.headwear.Sanction;
 import io.github.longshou.mcyukkuri.settlement.ForageTrip;
 import io.github.longshou.mcyukkuri.family.CareApproach;
@@ -117,6 +118,7 @@ public final class YukkuriComponents {
     public static final ComponentKey<MindLife> MIND = new ComponentKey<>("mind", MindLife.class);
     public static final ComponentKey<IndependenceLife> INDEPENDENCE = new ComponentKey<>("independence", IndependenceLife.class);
     public static final ComponentKey<BodyLife> BODY = new ComponentKey<>("body", BodyLife.class);
+    public static final ComponentKey<Conditions> CONDITIONS = new ComponentKey<>("conditions", Conditions.class);
     public static final ComponentKey<Sanction> SANCTION = new ComponentKey<>("sanction", Sanction.class);
     public static final ComponentKey<ForageTrip> FORAGE_TRIP = new ComponentKey<>("forageTrip", ForageTrip.class);
     public static final ComponentKey<CareApproach> CARE_APPROACH = new ComponentKey<>("careApproach", CareApproach.class);
@@ -355,6 +357,11 @@ public final class YukkuriComponents {
                 .interrupt(Interrupt.PET_LOCK, InterruptPhase.MAIN, 70, (c, ctx) -> c.interruptContact())
                 .interrupt(Interrupt.REMOVED, InterruptPhase.MAIN, 45, (c, ctx) -> c.interruptContact())
                 .interrupt(Interrupt.DEATH, InterruptPhase.DEATH_ONCE, 50, (c, ctx) -> c.abandon()).build(),
+        ComponentSpec.ready(CONDITIONS, Conditions::new)
+                .sync(Conditions.ACTIVE_MASK)
+                .tick(355, Conditions::tick)
+                .save(215, (c, tag) -> { CompoundTag saved = c.save(); if (!saved.isEmpty()) tag.put("YukkuriConditions", saved); })
+                .load(205, (c, ctx) -> c.load(ctx.root().getCompound("YukkuriConditions"))).build(),
         ComponentSpec.ready(BODY, YukkuriEntity::body)
                 .tick(360, BodyLife::tick)
                 .save(220, (c, tag) -> tag.put("YukkuriBody", c.save()))
