@@ -37,6 +37,9 @@ VESSEL = json.loads((P.ASSETS.parents[4]/'standards/yukkuri-library/interactions
 CLIPS = ['idle', 'waddle', 'hop', 'brood', 'labor', 'postpartum', 'first_wake', 'hat_cradle', 'sleep', 'wake', 'bereaved', 'midwife',
          'boat_drift', 'boat_brood', 'boat_labor'] + [f'{c}{s}' for c in ('hat_off', 'hat_hold', 'hat_on', 'hat_off_self', 'hat_on_self') for s in ('', '_aq')]
 
+LORE = json.loads((HERE/'recipe.json').read_text(encoding='utf-8'))['clips']
+LASTS = {k: next(LORE[i]['duration'] for i in (k, LORE[k].get('base'), LORE.get(LORE[k].get('base'), {}).get('base')) if i and 'duration' in LORE[i]) for k in CLIPS if k in LORE}  # how long each clip runs
+
 
 def b64(fmt, values): return base64.b64encode(struct.pack(f'<{len(values)}{fmt}', *values)).decode()
 
@@ -266,18 +269,18 @@ def delivered(mother, rot_m, births, kinds, pose, hat, region='catch', boat=Fals
 
 def captions_live(t_off, t_del, births, end, t_out, t_on, who):
     return [[0, t_off, who[0]], [t_off, t_del, who[1]], [t_del, births[0]-.1, who[2]], [births[0]-.1, end+.6, '孩子一个个被推出来，划一道弧线越过帽檐，落进帽里各自的位置'],
-            [end+.6, t_out, '产后休息；子油在帽里初醒'], [t_out, t_on, '子油一个个跳出帽子，落在帽子另一侧'], [t_on, t_on+2.6, who[3]]]
+            [end+.6, t_out, '产后休息；子油在帽里初醒'], [t_out, t_on, '子油一个个跳出帽子，落在帽子另一侧'], [t_on, t_on+LASTS['hat_on']+1, who[3]]]
 
 
 def scene_land_live():
     mother, rot_m = [0, 0, 0], 0
     f = set_down(mother, rot_m, 'land', 'helper'); nest, rot_n = f['hat'], f['rot_hat']; father, rot_f = f['helper'], f['rot_helper']
     pose, hat = DL.Pose(nest, rot_n, 1.), DL.Hat(VESSEL, 'nest')
-    t_off = 2.4; t_del = t_off+1.6; births = live_birth(t_del, 2); end = births[-1]
+    t_off = 2.4; t_del = t_off+LASTS['hat_off']; births = live_birth(t_del, 2); end = births[-1]
     babies, places = delivered(mother, rot_m, births, ['reimu', 'marisa'], pose, hat)
     t_out = end+RECOVERY+.6; adults = [[father[0], father[2], WIDTH/2], [mother[0], mother[2], WIDTH/2]]
     t_on = hop_out(pose, hat, babies, places, t_out, adults)+.7
-    return dict(id='land_live', title='陆生胎生：魔理沙父亲用辫子摘帽 接生', duration=t_on+2.6, span=24, center=6, focus=[6, -14], az=.45, el=.5,
+    return dict(id='land_live', title='陆生胎生：魔理沙父亲用辫子摘帽 接生', duration=t_on+LASTS['hat_on']+1, span=24, center=6, focus=[6, -14], az=.45, el=.5,
                 captions=captions_live(t_off, t_del, births, end, t_out, t_on, ['灵梦母亲临产，魔理沙父亲赶到帽子要放的地方旁边',
                                        '辫子勾住帽檐摘下帽子，倒过来按在出口前方，帽顶被压扁', '母亲随收缩用力，父亲用辫子扶着帽檐打气', '父亲用辫子把帽子拿起、翻回、戴好']),
                 ground='land', actors=[
@@ -285,7 +288,7 @@ def scene_land_live():
              clips=[[0, 'brood', 0], [t_del, 'labor', 0], [end, 'postpartum', 0], [end+RECOVERY, 'idle', 0]]),
         dict(model='marisa', scale=1, pos=key([0, *away_from(father, mother, 22)], [t_off-.2, *father]), yaw=key([0, rot_f], [t_off-.2, rot_f]),
              hat=[[0, 1], [t_del, 0], [t_on, 1]], contraction=[t_del,end],
-             clips=[[0, 'waddle', 0], [t_off-.2, 'idle', 0], [t_off, 'hat_off', 0], [t_del, 'hat_hold', 0], [t_on, 'hat_on', 0], [t_on+1.6, 'idle', 0]])]+babies,
+             clips=[[0, 'waddle', 0], [t_off-.2, 'idle', 0], [t_off, 'hat_off', 0], [t_del, 'hat_hold', 0], [t_on, 'hat_on', 0], [t_on+LASTS['hat_on'], 'idle', 0]])]+babies,
                 props=[dict(kind='nest', scale=1, visible=[t_del, t_on], pos=key([0, *nest]), yaw=key([0, rot_n]))])
 
 
@@ -348,7 +351,7 @@ def scene_land_stem(models):
         if best is None or d > best[0]: best = (d, rot_n, spot, rot_f)
     _, rot_n, father, rot_f = best; nest = at
     pose, hat = DL.Pose(nest, rot_n, 1.), DL.Hat(VESSEL, 'nest')
-    t_off = 2.4; t_hold = t_off+1.6; drops = [6.4+.4*i for i in range(count)]; r = radius(FRUIT)
+    t_off = 2.4; t_hold = t_off+LASTS['hat_off']; drops = [6.4+.4*i for i in range(count)]; r = radius(FRUIT)
     contacts = []
     for i, base in enumerate(bases):
         R = root_matrix(models['reimu'], 'brood', drops[i]); p0 = add(mother, ry(rot_m, list(R[:3, :3]@np.array(base)+R[:3, 3])))
@@ -366,16 +369,16 @@ def scene_land_stem(models):
         babies[i] = b; landed.append((i, place))
     t_out = max(t for t, *_ in order)+4.4; adults = [[father[0], father[2], WIDTH/2], [mother[0], mother[2], WIDTH/2]]
     t_on = hop_out(pose, hat, [babies[i] for i, _ in landed], [p for _, p in landed], t_out, adults)+.7
-    return dict(id='land_stem', title='陆生茎生：实子直直落下，落进魔理沙倒放的帽子', duration=t_on+2.6, span=28, center=8, focus=[0, -20], az=.95, el=.45,
+    return dict(id='land_stem', title='陆生茎生：实子直直落下，落进魔理沙倒放的帽子', duration=t_on+LASTS['hat_on']+1, span=28, center=8, focus=[0, -20], az=.95, el=.45,
                 captions=[[0, t_off, '灵梦头上的茎结满实子，魔理沙父亲赶来'], [t_off, t_hold, '辫子摘帽，倒过来顺着茎的方向按在实子正下方，帽顶压扁'],
                           [t_hold, drops[0], '实子成熟，父亲在帽子另一头用辫子扶着帽檐等着'],
                           [drops[0], order[-1][0]+.8, '实子一个个直直落下：落进帽里的就地坐好，碰到帽檐的弹一下跳进去'],
-                          [order[-1][0]+.8, t_out, '母亲产后休息，子油在帽里各自的位置初醒'], [t_out, t_on, '子油一个个跳出帽子'], [t_on, t_on+2.6, '父亲用辫子戴回帽子']],
+                          [order[-1][0]+.8, t_out, '母亲产后休息，子油在帽里各自的位置初醒'], [t_out, t_on, '子油一个个跳出帽子'], [t_on, t_on+LASTS['hat_on']+1, '父亲用辫子戴回帽子']],
                 ground='land', stem=dict(actor=0, count=count, progress=key([0, .62], [6.0, 1]), drops=drops, kinds=kinds),
                 actors=[dict(model='reimu', scale=1, pos=key([0, *mother]), yaw=key([0, rot_m]), clips=[[0, 'brood', 0], [drops[-1]+.4, 'postpartum', 0], [drops[-1]+.4+RECOVERY, 'idle', 0]]),
                         dict(model='marisa', scale=1, pos=key([0, *away_from(father, mother, 22)], [t_off-.2, *father]), yaw=key([0, rot_f], [t_off-.2, rot_f]),
                              hat=[[0, 1], [t_hold, 0], [t_on, 1]],
-                             clips=[[0, 'waddle', 0], [t_off-.2, 'idle', 0], [t_off, 'hat_off', 0], [t_hold, 'hat_hold', 0], [t_on, 'hat_on', 0], [t_on+1.6, 'idle', 0]])]+babies,
+                             clips=[[0, 'waddle', 0], [t_off-.2, 'idle', 0], [t_off, 'hat_off', 0], [t_hold, 'hat_hold', 0], [t_on, 'hat_on', 0], [t_on+LASTS['hat_on'], 'idle', 0]])]+babies,
                 props=[dict(kind='nest', scale=1, visible=[t_hold, t_on], pos=key([0, *nest]), yaw=key([0, rot_n]))])
 
 
@@ -403,7 +406,7 @@ def scene_dock_miss():
     edge = mother[0]-VESSEL['placements']['land']['mother_half']; drop = VESSEL['float']['bank_drop']
     f = set_down(mother, rot_m, 'aquatic', 'helper'); hat_at, rot_hat = f['hat'], f['rot_hat']; father, rot_f = f['helper'], f['rot_helper']
     pose, hat = DL.Pose(hat_at, rot_hat, AQ), DL.Hat(VESSEL, 'bowl')
-    t_shore = 3.0; t_off = 5.2; t_del = t_off+1.6; births = live_birth(t_del, 2); fail = births[1]
+    t_shore = 3.0; t_off = 5.2; t_del = t_off+LASTS['hat_off_aq']; births = live_birth(t_del, 2); fail = births[1]
     babies, _ = delivered(mother, rot_m, births, ['marisa']*2, pose, hat, fail=1, ground=hat_at[1], mother_id='marisa')
     lost = babies[1]; splash = lost['pos'][-1][1:]; lost['pos'].append([lost['landed']+1.2, *add(splash, [0, -7, 0])]); lost['visible'] = [fail-EMERGE, lost['landed']+1.2]
     boat_path = key([0, -30, -drop, 30], [t_shore-.4, edge-16, -drop, 4])
@@ -442,16 +445,16 @@ def scene_self():
     """A Marisa mother with no Marisa to catch for her sets her own hat before her outlet, as far out as her braid reaches."""
     mother, rot_m = [0, 0, 0], 0; f = set_down(mother, rot_m, 'land', 'self'); nest, rot_n = f['hat'], f['rot_hat']
     pose, hat = DL.Pose(nest, rot_n, 1.), DL.Hat(VESSEL, 'nest')
-    t_off = 2.0; t_del = t_off+1.8; births = live_birth(t_del, 2); end = births[-1]
+    t_off = 2.0; t_del = t_off+LASTS['hat_off_self']; births = live_birth(t_del, 2); end = births[-1]
     babies, places = delivered(mother, rot_m, births, ['marisa', 'marisa'], pose, hat, mother_id='marisa')
     t_out = end+RECOVERY+.6; adults = [[mother[0], mother[2], WIDTH/2]]
     t_on = hop_out(pose, hat, babies, places, t_out, adults)+.7
-    return dict(id='self', title='单亲魔理沙：自己用辫子把帽子倒过来放在出口前', duration=t_on+2.6, span=22, center=6, focus=[0, -14], az=.6, el=.45,
+    return dict(id='self', title='单亲魔理沙：自己用辫子把帽子倒过来放在出口前', duration=t_on+LASTS['hat_on']+1, span=22, center=6, focus=[0, -14], az=.6, el=.45,
                 captions=captions_live(t_off, t_del, births, end, t_out, t_on, ['没有伴侣接生的魔理沙母亲临产', '俯身用辫子摘帽，倒过来按在自己出口前，帽顶压扁',
                                        '她把帽子放在辫子够得到的地方，再随收缩用力', '她俯身用辫子拿回帽子戴好']),
                 ground='land', actors=[dict(model='marisa', scale=1, pos=key([0, *mother]), yaw=key([0, rot_m]), belly=belly_keys(births, end), contraction=[t_del, end],
                                             hat=[[0, 1], [t_del, 0], [t_on, 1]],
-                                            clips=[[0, 'brood', 0], [t_off, 'hat_off_self', 0], [t_del, 'labor', 0], [end, 'postpartum', 0], [end+RECOVERY, 'idle', 0], [t_on, 'hat_on_self', 0], [t_on+1.8, 'idle', 0]])]+babies,
+                                            clips=[[0, 'brood', 0], [t_off, 'hat_off_self', 0], [t_del, 'labor', 0], [end, 'postpartum', 0], [end+RECOVERY, 'idle', 0], [t_on, 'hat_on_self', 0], [t_on+LASTS['hat_on_self'], 'idle', 0]])]+babies,
                 props=[dict(kind='nest', scale=1, visible=[t_del, t_on], pos=key([0, *nest]), yaw=key([0, rot_n]))])
 
 

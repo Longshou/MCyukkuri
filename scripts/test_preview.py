@@ -621,6 +621,17 @@ assert.deepEqual(viewerRoute(''),{model:null,action:'idle',expression:'auto',aut
         self.assertNotEqual(both.returncode, 0)
         self.assertIn('--verdict-item replaces the per-section controls', both.stderr)
 
+    def test_video_angles_can_share_one_item(self):
+        result = self.run_cli('video', 'test-video-angles', '--model', 'reimu', '--clip', 'idle', '--fps', '4', '--size', '64', '64',
+                              '--view', '20', '18', '--view', '75', '20', '--one-item', '--decision', '两个角度都看，自然吗？', '--no-inbox')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        markup = (self.out/'test-video-angles/index.html').read_text(encoding='utf-8')
+        self.assertEqual(markup.count('data-verdict-id='), 1)
+        self.assertEqual(markup.count('<video '), 2)
+        self.assertIn('<h2>1. 待机</h2>', markup)
+        for angle in ('机位 20°', '机位 75°'):
+            self.assertIn(angle, markup)
+
     def test_demo_card_writes_the_playtest_verdict_of_a_watch_only_scene(self):
         import playtest_list
         import preview

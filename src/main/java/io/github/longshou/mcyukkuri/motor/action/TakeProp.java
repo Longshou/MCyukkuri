@@ -30,6 +30,7 @@ public final class TakeProp implements Action {
     private long startTick;
     private boolean holding, begun;
     private final StowStep take = new StowStep();
+    private String clip;
 
     public TakeProp(Prop prop) {
         if (prop == null) throw new IllegalArgumentException("TakeProp needs the prop");
@@ -55,6 +56,7 @@ public final class TakeProp implements Action {
 
     @Override public void start(YukkuriEntity body) {
         begun = false;
+        clip = prop.takeClip();
         if (take.start(body, Stow.regrip(body, "take_prop"))) return;
         begun = true;
         startTick = body.level().getGameTime();
@@ -103,5 +105,5 @@ public final class TakeProp implements Action {
     /** The clip's {@code grip} marker in ticks, or its first tick when the clip authors none. */
     public int gripTicks() { return ClipMarkers.of(clip()).ticks(GRIP_MARKER, 0); }
 
-    private String clip() { return prop.clip(true); }
+    private String clip() { return clip == null ? prop.clip(true) : clip; }
 }

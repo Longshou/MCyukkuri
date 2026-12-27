@@ -25,6 +25,16 @@ public interface Action {
     /** Whether another request may end it now; most actions can be let go of at any tick. */
     default boolean interruptible() { return true; }
 
+    /** Ticks until the body stands level again; 0 while it does. A body tipped out of its upright stance is all this action's: nothing else
+     *  may begin, no word is said and no other face shows until then; only what hits it and a fresh {@link #blow} break in. */
+    default int tipped() { return 0; }
+
+    /** The face it wears while it is {@link #tipped}, "" for the clip's own. */
+    default String look() { return ""; }
+
+    /** The body does not do this but has it done to it: it also takes a body that is still tipped by the blow before. */
+    default boolean blow() { return false; }
+
     /** A brief self-ending physical beat (a small hop, pose gesture, leap): another owner waits for it instead of counting a refusal as failure. */
     default boolean brief() { return false; }
 

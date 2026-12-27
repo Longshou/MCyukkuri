@@ -464,7 +464,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (face.isEmpty()) face = offering.activityFace();
         if (face.isEmpty()) face = cannibalism.activityFace();
         if (face.isEmpty() && component(YukkuriComponents.MOUTH).isStashedFull())
-            face = StateOverrides.face(isPanicking() || status().reactions().threat().responding() ? "mouth.full_worried" : "mouth.full");
+            face = StateOverrides.face(isPanicking() || status().reactions().threat().responding() ? "mouth.full_worried"
+                    : pet().conscience().catchPending() || pet().conscience().inPenance() ? "mouth.full_ashamed" : "mouth.full");
         if (face.isEmpty()) face = woundComfort.activityFace();
         if (face.isEmpty()) face = family.activityFace();
         if (face.isEmpty()) face = homeTerritory().activityFace();
@@ -575,7 +576,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public int carePartnerId() { return sync().carePartnerId(); }
     public BlockPos occupiedBed() { return level().isClientSide ? sync().occupiedBed() : FamilyNest.occupiedBed(this); }
     public float boardingDistance(BlockPos bed) { return level().isClientSide ? sync().boardingDistance() : life().boardingDistance(bed); }
-    public float careContactProgress() { return sync().careContactProgress(); }
+    public boolean careContact() { return sync().careContact(); }
     public float toiletVolume() { return level().isClientSide?sync().toiletVolume():(float)DetachedItems.wasteAmount(this); }
     public boolean isCrawling() { return sync().isCrawling(); }
     // ==== movement and shoving ====
@@ -2105,6 +2106,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         long now = level().getGameTime();
         if (owner && rank == SpeechTurn.Rank.ADDRESSED) return speechTiming.ownerStart(now, ownerDwell());
         long own = speechTiming.nextStart(now, priority, urgent, event, freshCall);
+        // Nobody chats or answers while it is tipped off its balance; only a cry comes out.
+        if (priority <= 2) own = Math.max(own, now + motor().tipped());
         if (priority < 2) {
             long busy = nearbyBusyUntil(now, NEARBY_RADIUS, NEARBY_QUIET_TICKS);
             return busy > 0 ? Math.max(own, busy + NEARBY_QUIET_TICKS) : own;

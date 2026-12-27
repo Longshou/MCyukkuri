@@ -919,36 +919,6 @@ TEAR_ART = {
     ],
 }
 
-DROOL_ART = {
-    # Approved r2 slim teal drool sprites (y <= 9, zero dark-brown outline; drool_slim_b reuses existing 48de96a6e0)
-    'drool_open_a': [
-        '..............',
-        '..............',
-        '.........NN...',
-        '.........VN...',
-        '.........VNN..',
-        '.........VNN..',
-        '.........VN...',
-        '.........NN...',
-        '..............',
-        '..............',
-        '..............',
-    ],
-    'drool_slim_a': [
-        '..............',
-        '..............',
-        '..............',
-        '.........NN...',
-        '.........VN...',
-        '.........VNN..',
-        '.........VNN..',
-        '.........VN...',
-        '.........NN...',
-        '..............',
-        '..............',
-    ],
-}
-
 # ---------------------------------------------------------------------------
 # Per-face slot classification across all 109 kept standard presets
 # ---------------------------------------------------------------------------
@@ -1235,17 +1205,6 @@ TEAR_ASSIGN = {
     # Note: pin_cry keeps its existing opaque outlined teal pool (97ba504385/0c07c0e278).
 }
 
-DROOL_ASSIGN = {
-    'drool': 'drool_slim_a',
-    'drool_b': 'drool_slim_b',
-    'open_drool': 'drool_open_a',
-    'open_drool_b': 'drool_slim_b',
-    'sleep': 'drool_slim_a',
-    'sleep_b': 'drool_slim_b',
-    'sleepy': 'drool_slim_b',
-    'waking': 'drool_slim_b',
-}
-
 # Clean per-face geometry_offsets (zero brow/blush offsets, zero 28x24 mouth scale hacks,
 # zero eye scale hacks except untouched unfocused grey eye; 1:1 A/B tear offsets).
 CLEAN_TEAR_DOWN = {'face_tear_left': {'position': [0, -0.145, 0]}, 'face_tear_right': {'position': [0, -0.145, 0]}}
@@ -1323,7 +1282,7 @@ def build_parts():
             rrel, rdata = fp.encode_part(rim)
             built[rkey] = (rrel, rdata, list(rim.size))
 
-    for group in (BROW_ART, EYE_ART, MOUTH_ART, TEAR_ART, DROOL_ART):
+    for group in (BROW_ART, EYE_ART, MOUTH_ART, TEAR_ART):
         for key, rows in group.items():
             register(key, fp.draw_grid(rows, DRAW_PAL))
 
@@ -1351,7 +1310,6 @@ def build_parts():
         ('eye_smug_r', '8ea6755ac7'),
         ('mouth_angry', fp.STD_PARTS['mouth_angry']),
         ('mouth_confused', 'd9daf979e2'),
-        ('drool_slim_b', fp.STD_PARTS['drool_slim']),
     ):
         paths[key] = fp.part_path(prefix)
     return built, paths
@@ -1411,10 +1369,6 @@ def compute_all():
         # Tears
         if fid in TEAR_ASSIGN:
             p['face_tear_left'], p['face_tear_right'] = pair_paths(paths, TEAR_ASSIGN[fid])
-
-        # Drool
-        if fid in DROOL_ASSIGN:
-            p['face_effect_mouth'] = paths[DROOL_ASSIGN[fid]]
 
         # Geometry offsets
         if fid in UNFOCUSED_EYE_FACES:

@@ -1,0 +1,37 @@
+{
+  "id": "wary_squint",
+  "label": "眯眼提防",
+  "group": "害怕",
+  "recipe": {
+    "source": "expressions/parts/catalog.json",
+    "brow": "angry_strong",
+    "eye": "side_lidded",
+    "mouth": "flat_mid",
+    "blush": "normal",
+    "tear": "none",
+    "effect": "none"
+  },
+  "parts": {
+    "face_eye_left": "expressions/parts/38502d32de21588d205c.png",
+    "face_eye_right": "expressions/parts/38502d32de21588d205c.png",
+    "face_brow_left": "expressions/parts/4a98859cf98b258429a1.png",
+    "face_brow_right": "expressions/parts/b264b54ca9cb1c185a10.png",
+    "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
+    "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
+    "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_mouth": "expressions/parts/42dc133c041ba64d3123.png",
+    "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
+  },
+  "sources": [],
+  "status": "accepted",
+  "art": "Project design; composed from the shared eye, brow and mouth parts",
+  "aliases": [],
+  "origin": "project design",
+  "review_pair": null,
+  "review_decision": {
+    "status": "accepted",
+    "date": "2026-12-26",
+    "card": "face-complex-r1.2"
+  }
+}

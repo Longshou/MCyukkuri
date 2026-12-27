@@ -9,7 +9,7 @@ import org.joml.Vector3d;
 /** Read-only, deterministic checks shared by capture and the CLI. JSON is the external evidence boundary. */
 public final class PoseChecks {
     private PoseChecks() {}
-    public static final List<String> METRICS = List.of("pass", "tilt", "gap", "wet", "held", "yaw", "posejump", "plane");
+    public static final List<String> METRICS = List.of("pass", "tilt", "gap", "wet", "held", "yaw", "posejump", "plane", "touch");
     public static JsonElement need(JsonObject o, String key) {
         if (!o.has(key) || o.get(key).isJsonNull()) throw new IllegalArgumentException("missing context: " + key);
         return o.get(key);
@@ -69,7 +69,7 @@ public final class PoseChecks {
         return m;
     }
     private static String unit(String metric) {
-        return switch (metric) { case "pass", "wet", "plane" -> "mu"; case "tilt", "yaw" -> "deg"; case "posejump" -> "deg/s"; default -> "block"; };
+        return switch (metric) { case "pass", "wet", "plane", "touch" -> "mu"; case "tilt", "yaw" -> "deg"; case "posejump" -> "deg/s"; default -> "block"; };
     }
     private static JsonObject result(JsonObject frame, String metric) {
         var r = new JsonObject(); r.add("t", need(frame, "t")); r.addProperty("metric", metric);
@@ -113,6 +113,8 @@ public final class PoseChecks {
                     case "held" -> held(f, r);
                     case "yaw" -> yaw(stream, i, r);
                     case "posejump" -> jump(stream, i, r);
+                    // How far the skins of two are apart while the one tends the other: report only, a clip is not on it all the time.
+                    case "touch" -> { r.addProperty("value", n(f, "touch")); r.addProperty("verdict", "pass"); }
                     default -> throw new AssertionError(metric);
                 }
             } catch (IllegalArgumentException | IllegalStateException | IndexOutOfBoundsException e) {

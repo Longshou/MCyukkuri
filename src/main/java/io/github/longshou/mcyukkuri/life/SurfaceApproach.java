@@ -1540,6 +1540,9 @@ public final class SurfaceApproach {
 
     public static void face(YukkuriEntity actor, float yaw) { Motor.swing(actor, yaw); }
 
+    /** Stands turned aside so that a sidelong glance falls on {@code at}: the faces that glance have their pupils to the body's own left. */
+    public static void glanceAt(YukkuriEntity actor, Vec3 at) { face(actor, yaw(actor.position(), at) + 40); }
+
     public static float yaw(Vec3 from, Vec3 to) {
         Vec3 delta = to.subtract(from);
         return (float)(Math.toDegrees(Math.atan2(delta.z, delta.x))-90);

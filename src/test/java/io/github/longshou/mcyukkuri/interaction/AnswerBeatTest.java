@@ -77,6 +77,11 @@ class AnswerBeatTest {
         assertEquals("smug", proud.face());
         assertEquals(YukkuriAction.PROUD, proud.clip());
 
+        var aloof = AnswerBeat.praised(stats(0, 50, 80, 80, 20, false, false));
+        assertEquals("aloof", aloof.variant(), "standoffish and self-controlled: pleased, but it will not own to it");
+        assertEquals("pleased_aside", aloof.face());
+        assertEquals("flushed_smile", AnswerBeat.praised(stats(0, 50, 80, 80, 20, false, false), .4f, false).face(), "praise upon praise gets the better of it");
+
         var glad = AnswerBeat.praised(stats(0, 50, 50, 80, 70, false, false));
         assertEquals("glad", glad.variant());
         assertEquals("happy", glad.face());

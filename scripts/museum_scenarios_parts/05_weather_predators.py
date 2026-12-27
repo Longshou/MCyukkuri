@@ -1834,7 +1834,7 @@ def _explore_trace(window, trace):
             if visible is not None and not warned <= visible < flight:
                 return f'{name} visible alarm {visible} outside alarm turn {warned} to flight {flight}'
             for t, state in samples[name]:
-                if warned <= t < regroup and state['behavior'] == 'shaken' and state['face'] == 'confused_small':
+                if warned <= t < regroup and state['behavior'] == 'shaken' and state['face'] in ('wary_turned', 'confused_small'):
                     return f'{name} calmed during peak cowering at {t}'
                 if first <= t <= max(home, warned + 200) and state['face'] in ('open_smile', 'closed_smile', 'happy', 'smug', 'sparkle'):
                     return f"{name} smiled {state['face']} at {t} after alarm {first} through arrival {home}"

@@ -142,9 +142,13 @@ public final class ForageGoal extends DriveGoal {
         return baseEligible() && !searchedOut() && (target != null || level().getGameTime() >= scanAfter);
     }
 
+    /** This body's proactive forage threshold: cleverer bodies and parents with dependent young look before getting slow. */
+    private float seekThreshold() {
+        return HungerDrive.seekThreshold(entity.life().personality().intelligence(), entity.family().hasDependentYoung());
+    }
     @Override protected List<Desire> wants() {
         if (!eligible()) return List.of();
-        double want = NeedDesire.graze(entity.life().nutrition(), target != null, running);
+        double want = NeedDesire.graze(entity.life().nutrition(), target != null, running, seekThreshold());
         return List.of(Desire.offer("forage", "graze", null, want, 0, Tier.ORDINARY,
                 () -> List.of(entity.blockPosition(), (int) (entity.life().nutrition() / 10)),
                 () -> target == null ? "search" : "plant=" + target.toShortString()));
@@ -166,10 +170,11 @@ public final class ForageGoal extends DriveGoal {
                 || !EventHooks.canEntityGrief(level(), entity) || !grazes()) return false;
         if (!entity.life().canEat()) return false;
         if (SettlementSeasons.forageBlocked(entity) || feedsChildFirst() || yieldsToMarch() || entity.forageTrip().provisioningFirst()) return false;
-        if (entity.life().nutrition() >= HungerDrive.URGENT) fruitless.forget();
+        float seek = seekThreshold();
+        if (entity.life().nutrition() >= seek) fruitless.forget();
         if (searchedOut()) return false;
         scanFood();
-        if (target == null && (entity.life().nutrition() >= 30 || entity.family().keepsToParent())) return false;
+        if (target == null && (entity.life().nutrition() >= seek || entity.family().keepsToParent())) return false;
         elapsed = 0; searchSpot = null; parked = 0;
         return true;
     }
@@ -179,16 +184,16 @@ public final class ForageGoal extends DriveGoal {
         scanAfter = now + Math.max(1, Math.round(40 / MyonLife.forageScale(entity)));
         float n = entity.life().nutrition();
         double scale = MyonLife.forageScale(entity) * entity.life().personality().exploreMultiplier() * HungerDrive.reachScale(n);
-        // An urgent body sees as far as it will sweep (the route cap still bounds what it can walk); beyond the fed reach the scan samples every second column.
+        // A body looking for food sees as far as it will sweep (the route cap still bounds what it can walk); beyond the fed reach the scan samples every second column.
         int near = (int)Math.round(TravelRange.search(entity, 6) * scale);
-        findFood(n < HungerDrive.URGENT ? (int)Math.round(TravelRange.search(entity, 12) * scale) : near, near);
+        findFood(n < seekThreshold() ? (int)Math.round(TravelRange.search(entity, 12) * scale) : near, near);
     }
     /** How far the sweep sends a leg: hunger sends it farther (the path range still caps what it can walk). */
     private int sweepReach() { return (int)Math.round(TravelRange.search(entity, 12) * HungerDrive.reachScale(entity.life().nutrition())); }
     /** The search here already came up empty and would run unchanged: the body rests on its other drives instead of re-running it. Pure read. */
     private boolean searchedOut() {
         float n = entity.life().nutrition();
-        if (n >= HungerDrive.URGENT) return false;
+        if (n >= seekThreshold()) return false;
         return fruitless.stands(entity.getX(), entity.getZ(), sweepReach(), HungerDrive.sweepAttempts(n),
                 HungerDrive.retryWidening(entity.life().personality().boldness()));
     }
@@ -360,7 +365,7 @@ public final class ForageGoal extends DriveGoal {
     @Override public boolean stillValid() {
         if (yieldsToMarch() || yieldsToBadgeBeg() || entity.groupInteraction().active() || entity.life().raidDen() != null) return false;
         return running && entity.life().mealTicks() == 0 && !entity.life().isSleeping() && !entity.family().awaitingLanding() && entity.life().canEat()
-                && (target != null || entity.life().nutrition() < 30 && !searchedOut())
+                && (target != null || entity.life().nutrition() < seekThreshold() && !searchedOut())
                 && !SettlementSeasons.forageBlocked(entity) && !feedsChildFirst() && !entity.forageTrip().provisioningFirst()
                 && !entity.isInWaterOrBubble() && EventHooks.canEntityGrief(level(), entity);
     }

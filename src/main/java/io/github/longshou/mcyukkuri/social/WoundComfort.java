@@ -295,7 +295,6 @@ public final class WoundComfort implements CareGoal.Work {
     public boolean soothed() { return relief > 0; }
     public int victimId() { return licking() ? session.victim.getId() : -1; }
     public boolean helping(YukkuriEntity target) { return licking() && session.victim == target; }
-    public float contactProgress() { return licking() && inContact() ? Math.min(1f, session.contact / 20f) : 0f; }
     /** What this body shows while it looks for the parent it lost sight of (null: it is not looking). */
     public String seekActivity() { return seek == null ? null : seek.listening ? Behaviors.CALL_LISTEN : Behaviors.SEARCH_FAMILY; }
     public String activity() {

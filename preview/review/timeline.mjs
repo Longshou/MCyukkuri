@@ -28,10 +28,8 @@ export function sampleTimeline(track, clips, seconds, expression) {
             emote: step.emote, stepSeconds: elapsed};
 }
 
-export function emoteFrame(sample, elapsed, duration, leak) {
-    const tick = Math.floor(elapsed * 20);
-    const sweat = Boolean(leak && tick >= leak.beat.puddleAt && tick < leak.sweatUntil);
-    return {face: sample.face, sweat, elapsed, duration, stepSeconds: sample.stepSeconds, symbol: sample.emote ?? ''};
+export function emoteFrame(sample, elapsed, duration) {
+    return {face: sample.face, sweat: false, elapsed, duration, stepSeconds: sample.stepSeconds, symbol: sample.emote ?? ''};
 }
 
 export function leakSteps(steps, leak, end = leak.beat.endAt) {

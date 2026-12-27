@@ -1337,7 +1337,10 @@ public final class YukkuriSocial implements MotorOwner {
         boolean demand = !keeper && entity.getRandom().nextDouble() < chance;
         String line = keeper ? "ask_food" : demand ? "human_food_demand" : "human_food_ask";
         String tone = SocialDisposition.tone(entity, target);
-        Performances.play(entity, "sad.beg_food", Facts.of("").to(target).band(demand ? "demand" : "ask")
+        // One that fears the person and likes people all the same begs with a smile it has to put on.
+        boolean fawns = !demand && !keeper && wariness > .3 && personality().friendliness() >= 50;
+        Performances.play(entity, "sad.beg_food", Facts.of("").to(target)
+                .band(demand ? "demand" : !fawns ? "ask" : personality().selfControl() >= 50 ? "fawn_stiff" : "fawn_aside")
                 .reason("food_in_hand").phase("approached").tone(tone));
         if (entity.subspecies().congenital() != SubspeciesLife.Congenital.NORMAL) {
             GameplayLog.limited(entity, "social", "food_request_unsaid", 200, "human food request unvoiced target={}", target.getUUID());

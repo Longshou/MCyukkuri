@@ -121,7 +121,7 @@ public final class BodyDriver {
         }
         if (current != null) {
             boolean sameOwner = candidate.ownerId() != null && candidate.ownerId().equals(owner.ownerId());
-            if (!current.interruptible()) {
+            if (!current.interruptible() && !(action.blow() && current.tipped() > 0)) {
                 refusedBusy = true;
                 refused(candidate, action, "not_interruptible");
                 return false;
@@ -153,6 +153,9 @@ public final class BodyDriver {
     public boolean refusedBusy() { return refusedBusy; }
 
     public Action current() { return current; }
+
+    /** Ticks until the body stands level again ({@link Action#tipped}); 0 while it does. */
+    public int tipped() { return current == null ? 0 : current.tipped(); }
 
     /** Read-only trace view of the running action's own progress watchdog. */
     public record ActionTrace(String id, String owner, double metric, int window) {}

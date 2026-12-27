@@ -141,7 +141,7 @@ public final class FoodNoticeGoal extends DriveGoal {
         }
         approach.stop();
         owner.getNavigation().stop();
-        if (waited++ % 60 == 0) Performances.play(owner, "body.food_wait_drool", Facts.of(""));
+        if (waited++ % 60 == 0) Performances.play(owner, "body.food_wait_drool", Facts.of("").band(owner.life().faintForFood() ? "starved" : ""));
         return Step.RUNNING;
     }
 

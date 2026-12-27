@@ -185,7 +185,7 @@ final class StruckResponse implements MotorOwner {
                 case FREEZE -> hold(YukkuriAction.BRACE, inputs.baby() ? "cry" : "horrified", line, inputs.freezeTicks());
                 // Held by a lead it has learned of, or pinned in place, a body that fights strains against it.
                 case PUFF_FIGHT -> hold(tetherHolds() || body.operations().pinned() ? YukkuriAction.STRUGGLE : YukkuriAction.PUFF, "angry", line, 50);
-                case PLEAD -> hold(YukkuriAction.BEG, "cry", line, 48);
+                case PLEAD -> hold(YukkuriAction.BEG, "begging_mercy", line, 48);
                 case ENDURE -> hold(YukkuriAction.STAND_GROUND, inputs.baby() ? "cry" : "teary", line, 40);
                 case FLEE, LEAD_AWAY, SEAL, DAZED -> throw new IllegalStateException("Cannot hold " + choice);
             }

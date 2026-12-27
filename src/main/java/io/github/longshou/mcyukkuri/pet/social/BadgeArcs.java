@@ -29,7 +29,6 @@ import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.pet.PetScenes;
 import io.github.longshou.mcyukkuri.pet.social.BadgeArcPolicy.Arc;
-import io.github.longshou.mcyukkuri.pet.stage.Staging;
 import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.settlement.Rumours;
 import java.util.ArrayList;
@@ -244,7 +243,6 @@ public final class BadgeArcs {
             holder.mind().felt(EmotionEvent.FRIGHTENED);
             face = "cry"; line = "afraid";
             PetScenes.act(holder, "tremble", face, line, 60, peer);
-            Staging.sweat(holder);
             reply = "scared";
         } else if (kind) {
             face = "happy";
@@ -368,7 +366,6 @@ public final class BadgeArcs {
                     // Turned partly aside: the full sulk turn hid the envious glance.
                     PetScenes.act(o, snark ? "puff" : "ignore", face, cue, snark ? 70 : 80, sub);
                     o.beat(snark ? "plaza_snark" : "plaza_envy", cue);
-                    if (snark) Staging.anger(level, o.position().add(0, o.getBbHeight(), 0));
                     GameplayLog.event(o, "badge", "badge envy subject={} insistence={} cue={} voiced={}",
                             sub.getUUID(), insistence, cue, o.speechSequence() != speech);
                 }
@@ -450,7 +447,6 @@ public final class BadgeArcs {
                 if (t == 1) {
                     PetScenes.act(o, "puff", "angry", null, 50, sub);
                     o.beat("plaza_provoke_puff", "");
-                    Staging.anger(level, o.position().add(0, o.getBbHeight(), 0));
                 }
                 if (t >= 40) { quiet(o); next(s); }
             }
@@ -464,7 +460,7 @@ public final class BadgeArcs {
                     if (wariness >= .5 || SocialDisposition.confidence(esteem) < .35 && !p.temperament().is(Gate.PATIENT)) {
                         s.result = "flee"; sub.mind().felt(EmotionEvent.FRIGHTENED);
                         face = "cry"; line = "afraid";
-                        PetScenes.act(sub, "tremble", face, line, 60, o); Staging.sweat(sub);
+                        PetScenes.act(sub, "tremble", face, line, 60, o);
                     } else if (SocialDisposition.insistence(p, esteem, wariness, bond) >= .2) {
                         s.result = "retort";
                         face = "angry"; line = "badge_plaza_retort";
@@ -597,11 +593,11 @@ public final class BadgeArcs {
             case 2 -> {
                 if (s.result.equals("guard")) {
                     if (t == 1) PetScenes.act(sub, (String) null, "angry", "badge_retort", 70, o);
-                    if (sub.distanceToSqr(o) <= 6.25) { PetScenes.act(sub, "stand_ground", "angry", null, 50, o); Staging.anger(level, sub.position().add(0, sub.getBbHeight(), 0)); next(s); }
+                    if (sub.distanceToSqr(o) <= 6.25) { PetScenes.act(sub, "stand_ground", "angry", null, 50, o); next(s); }
                     else if (t >= 160) next(s);
                 } else {
                     if (t == 1) { if (sub.level() instanceof ServerLevel && sub.isAlive()) sub.mind().felt(EmotionEvent.FRIGHTENED); PetScenes.act(sub,
-                            "tremble", "cry", "afraid", 70, o); Staging.sweat(sub); }
+                            "tremble", "cry", "afraid", 70, o); }
                     if (t >= 60) { quiet(sub); next(s); }
                 }
             }

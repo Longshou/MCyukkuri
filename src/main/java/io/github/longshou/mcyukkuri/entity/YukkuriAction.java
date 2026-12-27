@@ -83,8 +83,6 @@ public enum YukkuriAction {
     BOAT_EAT("boat_eat"),
     BOAT_DRINK("boat_drink"),
     BOAT_BOARD("boat_board"),
-    BOAT_FEED_YOUNG("boat_feed_young"),
-    BOAT_NUZZLE("boat_nuzzle"),
     BOAT_TOILET("boat_toilet"),
     KID_BRIM_SPLASH("kid_brim_splash"),
     KID_MIMIC_PADDLE("kid_mimic_paddle"),
@@ -97,6 +95,7 @@ public enum YukkuriAction {
     HAT_OFF("hat_off"),
     HAT_HOLD("hat_hold"),
     HAT_ON("hat_on"),
+    HAT_ON_TOSS("hat_on_toss"),
     HAT_OFF_SELF("hat_off_self"),
     HAT_ON_SELF("hat_on_self"),
     HAT_OFF_AQ("hat_off_aq"),
@@ -242,14 +241,15 @@ public enum YukkuriAction {
     // F8 non-yukkuri syndrome (lore recipe non-yu family): motionless taut rigid lock-up and convulsive in-place seizure tremor.
     SEIZE_RIGID("seize_rigid"),
     SEIZE_TREMBLE("seize_tremble"),
-    // A bout's phases (lore recipe sumo family): the braced stance, one shove cheek to cheek (motor Clash), the winner's pose; and the
-    // body pushed off its balance (motor Stagger): the tottering steps, the catch, or down on its rump and up again.
+    // A bout's phases (lore recipe sumo family): the braced stance, one shove cheek to cheek (motor Clash), the winner's pose; the body
+    // that was shoved (motor Stagger): rocked back, thrown and caught, or down on its rump and up again; and both out of breath (motor Breathe).
     SUMO_READY("sumo_ready"),
     SUMO_SHOVE("sumo_shove"),
     SUMO_WIN("sumo_win"),
     STAGGER("stagger"),
     STAGGER_CATCH("stagger_catch"),
     STAGGER_SIT("stagger_sit"),
+    CATCH_BREATH("catch_breath"),
     // Knock-down onto the back (lore knockdown family): supine slide, one failed struggle per loop, the roll back up, and the braid
     // pulling a hat that was pushed back straight again.
     SUPINE_SLIDE("supine_slide"),

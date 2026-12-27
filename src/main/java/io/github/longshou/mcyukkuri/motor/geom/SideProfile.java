@@ -38,6 +38,8 @@ public final class SideProfile {
         }
     }
     private static final Table NUZZLE = table("snuggle", JSON.number("snuggle.height_band"), 45);
+    /** Reach toward the front while two push each other, its cells lying across: {@code right} from the body's left to its right, {@code left} mirrored. */
+    private static final Table PRESS = table("press", JSON.number("press.height_band"), 0);
     /** Cells a pregnant body may reach beyond the ordinary one, in front and behind. */
     private static final int ROOM = 6;
 
@@ -116,6 +118,12 @@ public final class SideProfile {
      *  {@code still} has the {@code mover}, its feet {@code dy} blocks higher, at its left. Null when their cheeks share no height. */
     public static Contact nuzzle(Body still, Body mover, double dy) {
         return contact(NUZZLE.of(still).left(), still.scale(), NUZZLE.of(mover).right(), mover.scale(), dy, 0);
+    }
+
+    /** The centre distance (blocks) at which two that push each other face to face just meet with the foremost of their skin, hair and hats,
+     *  {@code b}'s feet {@code dy} blocks above {@code a}'s. */
+    public static double press(Body a, Body b, double dy) {
+        return touching(PRESS.of(a).right(), a.scale(), PRESS.of(b).left(), b.scale(), dy, 0);
     }
 
     /** The closest stand among the offsets {@code behind} (blocks): a little in front or behind lets bows and hair pass each

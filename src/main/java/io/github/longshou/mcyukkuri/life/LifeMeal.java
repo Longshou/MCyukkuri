@@ -54,7 +54,6 @@ import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -851,9 +850,6 @@ final class LifeMeal {
                         else eater.speakCue(line, null);
                     } else eater.speakCue(line, line.equals("fed") ? "plain" : null);
                 }
-                // Stolen food is gloated over at the meal's finish (bandit smug), never shown with the sweet hearts of a glad feeding; hearts only over a glad smile that really shows.
-                if (!harmful && !grass && !waste && !unhappy && !guilty && !chastened && !banditMeal && (!glad || shown && FaceRules.valence(face) > 0))
-                    o.level().sendParticles(ParticleTypes.HEART, eater.getX(), eater.getY()+eater.getBbHeight(), eater.getZ(), 3, .1, .05, .1, 0);
                 if (bowlMeal) { bowlMeal = false; eater.pet().routineCompleted(Ability.FOOD_GUARD); }
                 }
             }

@@ -20,8 +20,6 @@ import net.minecraft.world.phys.HitResult;
  * anchors together. A serving never becomes a projectile.</p>
  */
 public final class FamilyFeedingContact {
-    /** Number of uninterrupted mouth-contact ticks required before ownership may change. */
-    public static final int REQUIRED_CONTACT_TICKS = 20;
     /** Extra clearance beyond two body radii while their mouths meet. */
     public static final double MOUTH_CLEARANCE = ContactStand.MOUTH_CLEARANCE;
     /** What the lean of the care pose and the reach of the lips still close between two mouths (blocks), once a tall body has bowed. */

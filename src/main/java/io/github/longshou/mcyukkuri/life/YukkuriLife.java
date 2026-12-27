@@ -19,6 +19,7 @@ import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.shop.ShopKind;
 import io.github.longshou.mcyukkuri.shop.ShopTrade;
 import io.github.longshou.mcyukkuri.social.Contest;
+import io.github.longshou.mcyukkuri.social.HungerFace;
 import io.github.longshou.mcyukkuri.social.Provocation;
 import io.github.longshou.mcyukkuri.social.YukkuriSocial;
 import io.github.longshou.mcyukkuri.social.Temperament;
@@ -1208,6 +1209,9 @@ public final class YukkuriLife {
     }
     /** A free stray with no one's lead sees held food from afar; pets, house bodies and the wild keep the plain reach. */
     public boolean widensFoodNotice() { return entity.status().identity() == Identity.STRAY && entity.getLeashHolder() == null; }
+    /** Whether food before its eyes finds this body starved to its limit. */
+    public boolean faintForFood() { return HungerFace.starved(nutrition, personality.temperament()); }
+
     /** How far this body takes a held serving as an invitation now (see {@link HungerDrive#noticeRange}). */
     public double foodNoticeRange() {
         return widensFoodNotice() ? HungerDrive.noticeRange(nutrition, personality.boldness(),
@@ -1227,7 +1231,7 @@ public final class YukkuriLife {
         noticedPlayer = player.getUUID();
         noticedAt = now;
         noticeBeatUntil = now + beat;
-        Performances.play(entity, "body.food_notice_drool", Facts.of(""));
+        Performances.play(entity, "body.food_notice_drool", Facts.of("").band(faintForFood() ? "starved" : ""));
         GameplayLog.limited(entity, "meal", "food_noticed", NOTICE_COOLDOWN, "noticed a held serving player={} distance={} beat={} nutrition={} boldness={}",
                 player.getUUID(), entity.distanceTo(player), beat, nutrition, personality.boldness());
         return true;
@@ -1465,6 +1469,8 @@ public final class YukkuriLife {
      * body. Seasonal dormancy (a summer Kotatsu) makes the body drowsy all day but never ends, so it does not hold one sleep going. Every life
      * sleep (the ordinary one and the energy-0 fatigue one) ends by this: it goes on while it is the body's own sleep time. */
     private boolean sleepTime() { return entity.profile().houseBody() ? !level().isNight() : level().isNight(); }
+    /** True while it is this body's own night/day sleep window (used to keep fed bodies from waking resting nest-mates). */
+    public boolean inSleepTime() { return sleepTime(); }
 
     public void tick() {
         if (entity.level().isClientSide || !entity.isAlive()) return;

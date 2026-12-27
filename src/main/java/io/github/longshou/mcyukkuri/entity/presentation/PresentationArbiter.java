@@ -452,6 +452,12 @@ public final class PresentationArbiter {
         if(struckNow()&&!e.body().dying()){overrideNow=true;return physical(struckWound&&!struckFierce&&!predatorPress?"struck.wound":"struck.knock");}
         String clip=e.getAnimationId();
         long start=e.getAnimationStartTick();
+        // Tipped out of its upright stance (Action#tipped) the body wears the face of that, whatever it feels, says or suffers meanwhile.
+        if(e.motor().tipped()>0&&!e.body().dying()&&clip.equals(e.motor().current().pose().clip())){
+            overrideNow=true;
+            String look=e.motor().current().look();
+            return physicalFace(look.isEmpty()?clipFace(clip,start):from("clip",clip,look));
+        }
         // While the pane squashes the face (the clip's own span) the press's look stands: no mood, line or resting face changes it.
         if(!e.body().dying()&&e.motor().current() instanceof GlassPress press&&clip.equals(GlassPress.CLIP)
                 &&!ExpressionClips.sample(e.assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,"").isEmpty()){
@@ -467,10 +473,8 @@ public final class PresentationArbiter {
         // The climax and its daze are the body's own state: their authored faces follow each other as drawn.
         if(YukkuriAction.sukkiri(clip)&&!e.body().dying()){overrideNow=true;
             return physicalFace(from("clip",clip,ExpressionClips.sukkiri(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f)));}
-        // Two faces pressed together strain, and a body thumping down on its rump squeezes its eyes shut, whatever either feels.
-        if((YukkuriAction.SUMO_SHOVE.id().equals(clip)||YukkuriAction.STAGGER_SIT.id().equals(clip)
-                &&e.level().getGameTime()-start<ClipMarkers.of(clip).ticks("dazed"))&&!e.body().dying()){overrideNow=true;
-            return physicalFace(clipFace(clip,start));}
+        // Two faces pressed together strain, whatever either feels.
+        if(YukkuriAction.SUMO_SHOVE.id().equals(clip)&&!e.body().dying()){overrideNow=true;return physicalFace(clipFace(clip,start));}
         // Only ready and win lock the authored sumo face. The ready clip's playful grin is for the opening of a friendly sumo: in a
         // contest, and once shoves fall, the bout's own faces (focused, a glare, thrown off balance) outrank it.
         if(YukkuriAction.sumoFixedFace(clip)&&!e.body().dying()
@@ -504,6 +508,8 @@ public final class PresentationArbiter {
         String reaction=state.reactionFace();
         if(!reaction.isEmpty()&&!angerOnFlight(e,reaction)&&!distressOnHunt(e,reaction))return comfort(e,reaction(reaction));
         if(e.body().dying()){overrideNow=true;return physical("death");}
+        // Out of breath after an effort (motor Breathe) it pants, whatever it feels about it.
+        if(YukkuriAction.CATCH_BREATH.id().equals(clip))return physicalFace(clipFace(clip,start));
         String leakFace=e.mind().leakFace();
         if(!leakFace.isEmpty())return reflexFace(from("leak","",leakFace));
         // Pain outranks the chase, but a body fighting on through one light wound keeps its fighting face (HD-04).
@@ -530,6 +536,9 @@ public final class PresentationArbiter {
             String said=e.woundComfort().activityFace();
             return comfort(e,said.isEmpty()?physicalFace(clipFace(clip,start)):from("activity",e.getBehaviorId(),said));
         }
+        // One in a care act shows the face of what its mouth and body are doing in it: licking, a small open mouth that gives or takes.
+        var act = e.careApproach().shown();
+        if (act != null && clip.equals(act.clip())) return comfort(e, physicalFace(clipFace(clip, start)));
         String linger=state.lingerFace();
         if(!linger.isEmpty()&&!angerOnFlight(e,linger)&&!distressOnHunt(e,linger))return comfort(e,from("linger",state.reactionEvent(),linger));
         if (source.equals("water_distress")) {
@@ -568,7 +577,7 @@ public final class PresentationArbiter {
                 && (e.life().energy() <= 25 || !e.getVariant().isPredator())) return baseline(weaknessBaseline(e));
         switch(e.getBehaviorId()){
             case Behaviors.TOILET,Behaviors.GROUND_TOILET,Behaviors.BOAT_TOILET,Behaviors.TOILET_ACCIDENT,
-                 Behaviors.FIRST_TOILET_ASSIST,Behaviors.FIRST_TOILET_WAIT,Behaviors.FIRST_TOILET_STIMULATED->{clip=e.getBehaviorId();start=e.getBehaviorStartTick();}
+                 Behaviors.FIRST_TOILET_WAIT->{clip=e.getBehaviorId();start=e.getBehaviorStartTick();}
         }
         if (!e.getMomentId().isEmpty() && clip.equals(e.getAnimationId())) {
             String selected = Moments.face(e.getMomentId(), (e.level().getGameTime()-e.getAnimationStartTick())/20f, "");
@@ -784,12 +793,12 @@ public final class PresentationArbiter {
 
     private static boolean continuingFamilyPose(YukkuriEntity e, String behavior) {
         if (e.family().flying() || e.family().awaitingLanding()
-                || e.family().careChewTicks() > 0 || e.family().careContactProgress() > 0) return true;
+                || e.family().careChewTicks() > 0 || e.careApproach().acting()) return true;
         if ((behavior.equals(Behaviors.PAIRING) || behavior.equals(Behaviors.PAIRING_ACCEPT))
                 && e.family().courtAnimationStart() >= 0) return true;
         return switch (behavior) {
             case Behaviors.LABOR, Behaviors.POSTPARTUM, Behaviors.NUZZLE,
-                    Behaviors.HAT_OFF, Behaviors.HAT_ON, Behaviors.HAT_OFF_SELF, Behaviors.HAT_ON_SELF,
+                    Behaviors.HAT_OFF, Behaviors.HAT_ON, Behaviors.HAT_ON_TOSS, Behaviors.HAT_OFF_SELF, Behaviors.HAT_ON_SELF,
                     Behaviors.HAT_OFF_AQ, Behaviors.HAT_ON_AQ, Behaviors.HAT_OFF_SELF_AQ, Behaviors.HAT_ON_SELF_AQ,
                     Behaviors.HAT_HOLD, Behaviors.HAT_HOLD_AQ -> true;
             default -> false;
@@ -1040,6 +1049,12 @@ public final class PresentationArbiter {
                 state.animationId(embrace);
                 state.animationStart(e.woundComfort().contactSince());
             }
+        }
+        // Two in a care act play its two clips on the one clock of their contact, whatever holds them there (the ground, a hull).
+        var act = state.requestedAction() == null ? e.careApproach().shown() : null;
+        if (act != null) {
+            state.animationId(act.clip());
+            state.animationStart(act.since());
         }
         // EcologyPresentation.expression reads this new behavior/start; keep fallback evaluation here.
         state.behavior(behavior);

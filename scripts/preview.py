@@ -12,12 +12,16 @@ plus local ffmpeg under `.local/tools/video-decode/` for video/capture). Run `sc
         [--no-inbox] [--by "MODEL · EFFORT"]   # one verdict control per section under its question; --verdict-item replaces
         # them with one per listed form; --append continues the numbering; supports world-motion suffixes
         # `clip~turn|hop|walk` (pose/cli/PreviewMotion.java); writes generator meta
+        # --scene FILE: staged takes side by side with their own draft clips, bodies and props; an actor may carry `faces`
+        # ([[second, face], ...], drafts included), a section `one_film` (all cameras in one)
     faces <topic> --pair "label|clip|old_face|new_face[|time]" [--model reimu marisa] [--before-rev REV]
+                    [--child SCALE] [--cover "image|caption"]   # new faces may be ids of drafts/face-parts: shown beside the face used there now
         [--decision Q] [--no-inbox] [--by "MODEL · EFFORT"]   # one verdict control per pair under its question; standard
         # before/after expression page with generator meta
     capture <topic> --source <view-dir> [--ticks A B --crop X Y W H --zoom Z] [--compare <dir>] [--decision Q]
     motion <topic> [--storyboard/--animatic/--strip/--capture/--review] [--decision Q]
-    collection <topic> --source <dir> [--decision Q]
+    collection <topic> --source <dir> [--decision Q | --verdict-item "label|question"... --by "MODEL · EFFORT"]
+        # --verdict-item: one per file in name order, each under its video with its own verdict control
     viewer <topic> --model M --clip C [--expression E] [--decision Q]   # live 3D snapshot link
     moment <ID> [--model M] [--paper-cover]   # direct live player.html?entry=<ID> link
     kit | hub   # expression/symbol usage kit or refresh live player catalog
@@ -34,11 +38,13 @@ plus local ffmpeg under `.local/tools/video-decode/` for video/capture). Run `sc
 import argparse
 import base64
 from contextlib import contextmanager, nullcontext
+from functools import cache
 import html
 from html.parser import HTMLParser
 import json
 import math
 import os
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import re
 import shutil
@@ -182,6 +188,10 @@ def zh_labels():
         for fam in vc.get('families', ()):
             for cid, label in fam.get('clips', ()):
                 clip_names[cid] = label
+    # A clip kept in the library only (a second version shown for comparison) has its name in the recipe.
+    for cid, clip in read(ROOT / 'standards/yukkuri-library/motions/variants/lore/recipe.json')['clips'].items():
+        if 'library_only' in clip:
+            clip_names.setdefault(cid, clip.get('label', cid))
     fl_path = ASSETS / 'yukkuri_presentation/face_library.json'
     if fl_path.is_file():
         fl = read(fl_path)
@@ -260,7 +270,7 @@ def beat_times(args):
 
 def actor(model, prop, clip, offset, root=ROOT):
     assets = root/'src/main/resources/assets/mcyukkuri'
-    path = assets / ('yukkuri_props' if prop else 'yukkuri') / f'{prop or model}.json'
+    path = Path(prop) if prop and prop.endswith('.json') else assets / ('yukkuri_props' if prop else 'yukkuri') / f'{prop or model}.json'
     data = read(path)
     if prop:
         textures = []
@@ -388,6 +398,187 @@ def partner_spec(args):
     return clip, args.partner_offset or [20, 0, 0]
 
 
+DRAFT_FACES = ROOT/'standards/yukkuri-library/drafts/face-parts/presets'
+
+
+def draft_face(model, data, path):
+    """(atlas, geometry patches) of a preset not in the face library, as the exporter would file it: with the form's hair
+    swatches, and on a predator with fangs in an open mouth of its own."""
+    import hair_swatches
+    from runtime_face_library import compose_preset
+    preset, library = read(path), next(p for p in path.parents if (p/'components').is_dir())
+    row = read(library/'expressions/runtime.json')['models'][model]
+    common = {e['name']: e for e in read(library/'components/common/face.json')['elements']}
+    source = library/'subspecies/predator'
+    atlas, patches = compose_preset(data, preset, ROOT/row['neutral_source'], common, library=library)
+    if preset.get('open_mouth') and model in read(source/'species.json')['variants']:
+        import runpy
+        author = runpy.run_path(str(source/'author_species.py'))
+        shared = read(source/'species.json')
+        with Image.open(library/preset['parts']['face_mouth']) as mouth:
+            recipe = dict(author['variant_recipe'](shared, model), open_parts={mouth.convert('RGBA').tobytes()})
+        atlas = author['style_mouth_box'](atlas, tuple(shared['fangs']['uv']), recipe)
+    return hair_swatches.stamp(model, atlas), patches
+
+
+def face_stills(model, faces, args, stage, scale=None, camera=None, turn=0):
+    """({face: image}, camera) of one resting body with every face in turn, drafts included, in a single render job. `face+symbol`
+    draws the overhead symbol above it, the mark a face keeps (registry `mark`) stands at its temple; the body is turned `turn` degrees."""
+    a, _ = actor(model, None, 'idle', [0, 0, 0])
+    if scale:
+        a['scale'] = scale
+    data, atlases = read(a['path']), []
+    textures = ROOT/'src/main/resources/assets/mcyukkuri/textures/entity'/model
+    drawn = {face: composed_preset(face.partition('+')[0], textures) for face in faces}
+    kept = read(ROOT/'standards/yukkuri-library/expressions/registry.json')['faces']
+    marks = {face: kept.get(face.partition('+')[0], {}).get('mark') for face in faces}
+    # The two faces between which only the eyes turn white give the place and the pixel size of the eyes on the still.
+    gauge = ['neutral', 'blank_confused'] if any(marks.values()) or any('+' in face for face in faces) else []
+    shown = [*faces, *gauge]
+    for face in shown:
+        draft = drawn.get(face)
+        with Image.open(textures/('neutral.png' if draft else face.partition('+')[0]+'.png')) as known:
+            atlases.append(draft_face(model, data, draft)[0] if draft else known.convert('RGBA'))
+    a.update(clip='draft:faces', draftFace={}, faceSlots={f'{i}': i for i in range(len(shown))}, slots=[0],
+             draftClip=dict(duration=len(shown), loop=False, tracks=[], expression_spans=[[i, i+1, f'{i}'] for i in range(len(shown))]))
+    tile, columns = atlases[0].width, math.ceil(math.sqrt(len(shown)))
+    sheet_image = Image.new('RGBA', (tile*columns, tile*columns))
+    slots = [dict(x=i % columns*tile, y=i//columns*tile, size=tile, low=[0, 0]) for i in range(len(shown))]
+    for atlas, slot in zip(atlases, slots):
+        sheet_image.paste(atlas, (slot['x'], slot['y']))
+    with tempfile.TemporaryDirectory(dir=stage) as directory:
+        work = Path(directory)
+        (work/'texture.rgba').write_bytes(sheet_image.tobytes())
+        job = dict(root=str(ROOT), actors=[a], times=[i+.5 for i in range(len(shown))], slots=slots, textureSize=tile*columns,
+                   texture=str(work/'texture.rgba'), width=args.size[0], height=args.size[1], work=str(work),
+                   az=math.radians(args.view[0]+turn), el=math.radians(args.view[1]))
+        if camera:
+            job['camera'] = camera
+        write_json(work/'job.json', job)
+        subprocess.run([args.node, str(ROOT/'scripts/render_preview_strip.cjs'), str(work/'job.json')], check=True)
+        stills = []
+        for i in range(len(shown)):
+            still = Image.frombytes('RGBA', tuple(args.size), (work/f'{i}.rgba').read_bytes())
+            stills.append(Image.new('RGB', still.size, REVIEW_BG))
+            stills[-1].paste(still, (0, 0), still)
+        eyes = eye_boxes(*stills[-2:]) if gauge else None
+        for i, face in enumerate(faces):
+            if marks.get(face):
+                stills[i] = with_mark(stills[i], marks[face], eyes)
+            if '+' in face:
+                stills[i] = with_symbol(stills[i], face.partition('+')[2], eyes, overhead(model))
+        return dict(zip(faces, stills)), read(work/'camera.json')
+
+
+def eye_boxes(open_eyes, white_eyes):
+    """(left, top, right, bottom) of both eyes on a still, 11x11 face pixels each: where the dark eye turned white."""
+    from PIL import ImageChops
+    bands = [band.point(lambda v: 255 if v > 145 else 0) for band in ImageChops.difference(open_eyes, white_eyes).split()]
+    changed, half = ImageChops.multiply(ImageChops.multiply(*bands[:2]), bands[2]), open_eyes.width//2
+    left, right = changed.crop((0, 0, half, changed.height)).getbbox(), changed.crop((half, 0, changed.width, changed.height)).getbbox()
+    return left, (right[0]+half, right[1], right[2]+half, right[3])
+
+
+def with_mark(still, mark, eyes):
+    """A mark at the temple in the face's own pixel size, as the game lays it on the plane of the eye card (client/MomentEmote.java)."""
+    folder = ROOT/'standards/yukkuri-library/emotes/assembled'
+    row = next(icon for icon in read(folder/'emotes.json')['emotes'] if icon['id'] == mark)
+    eye, pixel = eyes[row['eye'] == 'right'], sum(e[2]-e[0] for e in eyes)/22
+    with Image.open(folder/f'{mark}.png') as icon:
+        icon = icon.convert('RGBA').resize((round(16*pixel),)*2, Image.Resampling.NEAREST)
+    # The white of the eye that turned white starts two columns and one row inside its card.
+    still.paste(icon, (round(eye[0]+(row['spot'][0]-2)*pixel), round(eye[1]+(row['spot'][1]-1)*pixel)), icon)
+    return still
+
+
+def overhead(model):
+    """Where the overhead symbol stands on a grown body and how large it is, in model units (pose/EmoteCue.java)."""
+    return (20 if model == 'marisa' else 13.92)+1.92, 6.4
+
+
+def with_symbol(still, symbol, eyes, place):
+    pixel, (foot, size) = (eyes[0][2]-eyes[0][0])/11, place
+    with Image.open(ROOT/f'standards/yukkuri-library/emotes/assembled/{symbol}.png') as icon:
+        icon = icon.convert('RGBA').resize((round(size*4*pixel),)*2, Image.Resampling.NEAREST)
+    # The top of a white eye is 5.83 units above the ground, a face pixel a quarter of a unit.
+    still.paste(icon, ((eyes[0][0]+eyes[1][2])//2-icon.width//2, round(eyes[0][1]-(foot-5.83)*4*pixel-icon.height)), icon)
+    return still
+
+
+def composed_preset(face, textures):
+    """The preset to compose a face from when there is no exported texture yet: a draft, or a face filed since the last export."""
+    draft, filed = DRAFT_FACES/(face+'.json'), ROOT/f'standards/yukkuri-library/expressions/presets/{face}.json'
+    return draft if draft.is_file() else filed if not (textures/(face+'.png')).is_file() and filed.is_file() else None
+
+
+def draft_spec(proposal):
+    """`face`, `face@degrees` (the body turned) or `face>face` (two beats) -> [(face, degrees)]."""
+    return [(face, float(turn or 0)) for face, _, turn in (beat.partition('@') for beat in proposal.split('>'))]
+
+
+def drafts(args, stage):
+    """Faces waiting for a choice, one table per scene: a row per form (and, with --child, the first form as a young one of that body
+    scale under the same camera), a column for the face shown there now and one for each proposal (`draft_spec`), numbered through
+    the page, each with a verdict of its own. The label is `name / scene`; a fifth field names the one form a scene is meant for.
+    --cover puts a picture above the tables, with a title after its caption it is an item to judge itself."""
+    rows = [([field.strip() for field in pair.split('|')]+[''])[:5] for pair in args.pair]
+    model_names, _, face_names = zh_labels()
+    symbol_names = {icon['id']: icon['meaning'] for icon in read(ROOT/'standards/yukkuri-library/emotes/assembled/emotes.json')['emotes']}
+    cells = [(own, beat) for _, _, old, new, own in rows for proposal in (old, *new.split(',')) for beat in draft_spec(proposal)]
+    stills, cameras = {}, {}
+    for own in dict.fromkeys(own for own, _ in cells):
+        forms = [(own, None)] if own else [*((model, None) for model in args.model), *([(args.model[0], args.child)] if args.child else [])]
+        for model, scale in forms:
+            camera = cameras.get(model) if scale else None
+            if not camera and any('+' in face for face, _ in (beat for _, beat in cells)):
+                foot, size = overhead(model)
+                camera = dict(center=[0, (foot+size-1)/2, .5], radius=(foot+size+2)/2/1.05)
+            for turn in dict.fromkeys(turn for of, (_, turn) in cells if of == own):
+                faces = list(dict.fromkeys(face for of, (face, at) in cells if of == own and at == turn))
+                images, seen = face_stills(model, faces, args, stage, scale, camera, turn)
+                camera = camera or seen
+                stills |= {(own, model, scale, face, turn): image for face, image in images.items()}
+            cameras.setdefault(model, camera)
+    questions, body, number = item_questions(args.decision), '', 0
+    for index, spec in enumerate(args.cover or [], 1):
+        picture, caption, title = (spec.split('|')+['', ''])[:3]
+        file = f'cover-{index}{Path(picture).suffix}'
+        shutil.copyfile(picture, stage/file)
+        if title:
+            number += 1
+            body += f'<h2>{number}. {E(title)}</h2>'
+        body += f'<p style="font-size:17px">{E(caption)}</p><img src="{file}" alt="{E(caption[:20])}" style="max-width:100%">\n'
+        body += verdict_control(args.topic, number, 'art', f'{number}. {title}', question_at(questions, number-1)) if title else ''
+    for scene, (label, _, old, new, own) in enumerate(rows, 1):
+        name, _, about = label.partition(' / ')
+        face, _, symbol = old.partition('+')
+        now = (face_names.get(face) or read(ROOT/f'standards/yukkuri-library/expressions/presets/{face}.json')['label']) + (f'<br>＋头顶“{E(symbol_names[symbol])}”' if symbol else '')
+        columns, controls = [('now', f'现在用的<br><small>{now}</small>', old)], ''
+        for proposal in new.split(','):
+            number += 1
+            presets = [read(DRAFT_FACES/(face+'.json')) for face, _ in draft_spec(proposal)]
+            title = '，'.join(preset['label'] for preset in presets)
+            says = presets[0]['about'] or '前后两拍：先别过脸去，忍不住又瞟回来。'
+            columns.append((str(number), f'<b>{number}. {E(title)}</b><br><small>{E(says)}</small>', proposal))
+            controls += verdict_control(args.topic, number, 'art', f'{number}. {name}：{title}', question_at(questions, number-1))
+        body += (f'<h2>{E(name)}</h2><p style="font-size:17px">{E(about)}</p><table><tr><th></th>'
+                 + ''.join(f'<th style="vertical-align:top;font-weight:400;max-width:{args.size[0]*len(draft_spec(proposal))}px">{title}</th>'
+                           for _, title, proposal in columns) + '</tr>\n')
+        for form, scale in [(own, None)] if own else [*((model, None) for model in args.model), *([(args.model[0], args.child)] if args.child else [])]:
+            title = ('小孩 ' if scale else '') + model_names.get(form, form)
+            body += f'<tr><td class="n">{E(title)}</td>'
+            for key, _, proposal in columns:
+                body += '<td style="padding:2px 4px;white-space:nowrap">'
+                for beat, (face, turn) in enumerate(draft_spec(proposal), 1):
+                    file = f'scene-{scene}-{key}-{form}{"-child" if scale else ""}-{beat}.png'
+                    stills[own, form, scale, face, turn].save(stage/file)
+                    body += ('→' if beat > 1 else '') + f'<img src="{file}" alt="{E(title)} {E(key)}">'
+                body += '</td>'
+            body += '</tr>\n'
+        body += '</table>\n' + controls
+    return body
+
+
 def render_strip(args, stage, times, before=False, unyielded=False):
     source_root = Path(args.before).resolve() if before else ROOT
     # A before reference is another checkout's actual model, fit and motion inputs.
@@ -419,14 +610,8 @@ def render_strip(args, stage, times, before=False, unyielded=False):
             a['draftClip'] = dict(duration=draft['duration'], loop=draft.get('loop', False),
                                   tracks=[dict(t, bone=bones[t['bone']]) for t in draft['tracks']])
         if getattr(args, 'face_preset', None) and not before and not prop:
-            from runtime_face_library import compose_preset
             preset_path = Path(args.face_preset).resolve()
-            preset = read(preset_path)
-            selection = read(ROOT/'standards/yukkuri-library/expressions/runtime.json')
-            row = selection['models'][model]
-            library = preset_path.parents[2]
-            common = {e['name']: e for e in read(library/'components/common/face.json')['elements']}
-            atlas, patches = compose_preset(read(a['path']), preset, ROOT/row['neutral_source'], common, library=library)
+            atlas, patches = draft_face(model, read(a['path']), preset_path)
             a['face'] = preset_path.stem
             a['draftFace'] = patches
             draft_textures = stage/'draft-textures'
@@ -532,12 +717,35 @@ def render_strip(args, stage, times, before=False, unyielded=False):
             if getattr(args, 'ice_schedule', None):
                 a['iceSchedule'] = args.ice_schedule
         actors.append(a)
+    fields = {}
+    if getattr(args, 'wall', None):
+        # Faces span the floor to 1.25 blocks; the unyielded pass shows the same wall with the model as authored.
+        turn = args.yaw + args.yaw[-1:]
+        fields['wall'] = dict(yaws=[turn[0]+(turn[1]-turn[0])*i/max(1, len(times)-1) for i in range(len(times))], faces=[[x/math.hypot(x, z), z/math.hypot(x, z), d, 0, 1.25] for x, z, d in args.wall],
+                              **{'yield': not unyielded})
+    if getattr(args, 'clocks', None):
+        fields['clocks'] = args.clocks
+    if getattr(args, 'step', None):
+        fields['step'] = args.step
+    if before or unyielded:
+        fields['camera'] = read(stage/'camera.json')
+    elif getattr(args, 'camera', None):
+        fields['camera'] = dict(center=args.camera[:3], radius=args.camera[3])
+    return raster(source_root, actors, textures, times, stage, args.size, args.view, args.node, fields, keep_camera=not before)
+
+
+def raster(source_root, actors, textures, times, stage, size, view, node, fields, keep_camera=False):
+    """Pack the textures and draw every frame of these actors through render_preview_strip.cjs; with `views` in the fields, a list of
+    frames per camera."""
     loaded = []
     for path, tint, low, extent in textures:
         with Image.open(path) as image:
             image = image.convert('RGBA')
-            if image.width != image.height:
-                raise ValueError(f'Non-square texture: {path}')
+            if image.width != image.height:   # UVs run 0..1 on both axes: whole texels stretch to a square tile
+                side = max(image.size)
+                if side % min(image.size):
+                    raise ValueError(f'Texture sides are no multiple of each other: {path}')
+                image = image.resize((side, side), Image.NEAREST)
             if tint:
                 channels = image.split()
                 image = Image.merge('RGBA', tuple(channels[i].point(lambda v, c=tint[i]: round(v*c/255)) for i in range(3)) + (channels[3],))
@@ -558,28 +766,169 @@ def render_strip(args, stage, times, before=False, unyielded=False):
         work = Path(directory)
         texture = work/'texture.rgba'
         texture.write_bytes(atlas.tobytes())
-        job = dict(root=str(source_root), actors=actors, times=times, slots=slots, textureSize=side,
-                   texture=str(texture), width=args.size[0], height=args.size[1], work=str(work),
-                   az=math.radians(args.view[0]), el=math.radians(args.view[1]))
-        if getattr(args, 'wall', None):
-            # Faces span the floor to 1.25 blocks; the unyielded pass shows the same wall with the model as authored.
-            turn = args.yaw + args.yaw[-1:]
-            job['wall'] = dict(yaws=[turn[0]+(turn[1]-turn[0])*i/max(1, len(times)-1) for i in range(len(times))], faces=[[x/math.hypot(x, z), z/math.hypot(x, z), d, 0, 1.25] for x, z, d in args.wall],
-                               **{'yield': not unyielded})
-        if getattr(args, 'clocks', None):
-            job['clocks'] = args.clocks
-        if getattr(args, 'step', None):
-            job['step'] = args.step
-        if before or unyielded:
-            job['camera'] = read(stage/'camera.json')
-        elif getattr(args, 'camera', None):
-            job['camera'] = dict(center=args.camera[:3], radius=args.camera[3])
-        write_json(work/'job.json', job)
-        subprocess.run([args.node, str(ROOT/'scripts/render_preview_strip.cjs'), str(work/'job.json')], check=True)
-        if not before:
+        write_json(work/'job.json', dict(root=str(source_root), actors=actors, times=times, slots=slots, textureSize=side,
+                   texture=str(texture), width=size[0], height=size[1], work=str(work),
+                   az=math.radians(view[0]), el=math.radians(view[1]), **fields))
+        subprocess.run([node, str(ROOT/'scripts/render_preview_strip.cjs'), str(work/'job.json')], check=True)
+        if keep_camera:
             shutil.copy2(work/'camera.json', stage/'camera.json')
-        frames = [Image.frombytes('RGBA', tuple(args.size), (work/f'{i}.rgba').read_bytes()) for i in range(len(times))]
-    return frames
+        def frames(prefix=''):
+            return [Image.frombytes('RGBA', tuple(size), (work/f'{prefix}{i}.rgba').read_bytes()) for i in range(len(times))]
+        return [frames(f'{n}-') for n in range(len(fields['views']))] if 'views' in fields else frames()
+
+
+def linear(t, keys):
+    """A value (number or list) between [seconds, value] keys."""
+    if t <= keys[0][0]:
+        return keys[0][1]
+    for (a, x), (b, y) in zip(keys, keys[1:]):
+        if t < b:
+            q = (t-a)/(b-a)
+            return [u+(v-u)*q for u, v in zip(x, y)] if isinstance(x, list) else x+(y-x)*q
+    return keys[-1][1]
+
+
+def scene_take(take, clips, times, args, views, stage):
+    """The frames of one take of a staged scene, a list per camera: several bodies, each through its own chain of clips on its own clock (`steps`:
+    [clip, seconds] or [clip, seconds, from]), and the props they carry or that lie on the ground."""
+    assets = ROOT/'src/main/resources/assets/mcyukkuri'
+    library = read(assets/'yukkuri_presentation/face_library.json')
+    actors, textures = [], []
+    def prop_images(mesh):
+        prop, images = actor(None, mesh, None, [0, 0, 0])
+        first = len(textures)
+        textures.extend(images)
+        return prop['path'], list(range(first, len(textures)))
+    for spec in take['actors']:
+        model = spec['model']
+        a, _ = actor(model, None, spec['steps'][0][0], spec.get('offset', [0, 0, 0]))
+        a.update(scale=spec.get('scale', 1), yaw=spec.get('yaw', 0))
+        own = {name: per_model[model] for name, per_model in clips.items() if model in per_model}
+        bones = {b['name']: i for i, b in enumerate(read(a['path'])['bones'])}
+        played = {step[0] for step in spec['steps']}
+        played |= {own[name]['pair'].get(way) for name in played & own.keys() if 'pair' in own[name] for way in ('still', 'lively')}   # mixed in by the two sizes
+        a['draftClips'] = {name: dict(clip, tracks=[dict(t, bone=bones[t['bone']]) for t in clip['tracks']]) for name, clip in own.items() if name in played}
+        schedule, clocks, blends, faces = [], [], [], {'neutral'}
+        shipped = {name: own.get(name) or resolved_clip(ROOT, model, name) for name in played}
+        for t in times:
+            at = 0.
+            for index, (name, seconds, *start) in enumerate(spec['steps']):
+                if t < at+seconds or index == len(spec['steps'])-1:
+                    break
+                at += seconds
+            clip = shipped[name]
+            clock = (start[0] if start else 0)+t-at
+            schedule.append(name)
+            clocks.append(clock % clip['duration'] if clip.get('loop') else min(clock, clip['duration']))
+            if 'faces' not in spec:
+                faces |= {face for _, _, face in clip.get('expression_spans', [])}
+            weight = (t-at)*20/spec.get('blend', 4)
+            if index and weight < 1:
+                before_name, before_seconds, *before_start = spec['steps'][index-1]
+                before = shipped[before_name]
+                last = (before_start[0] if before_start else 0)+before_seconds
+                blends.append(dict(action=before_name, time=last % before['duration'] if before.get('loop') else min(last, before['duration']),
+                                   weight=weight))
+            else:
+                blends.append(None)
+        a.update(clip=schedule[0], clipSchedule=schedule, clipTimes=clocks)
+        if any(blends):
+            a['blendSchedule'] = blends
+        if 'faces' in spec:   # [seconds, face], drafts included, on the clock of the scene
+            a['faceTrack'] = [[face for at, face in spec['faces'] if at <= t][-1] for t in times]
+            faces |= set(a['faceTrack'])
+        faces |= {frame for face in list(faces) for frame in library['animations'].get(face, {}).get('frames', [])}
+        folder = assets/'textures/entity'/model
+        a['draftFaces'] = {}
+        a['faceSlots'] = {face: len(textures)+i for i, face in enumerate(sorted(faces))}
+        a['slots'] = list(a['faceSlots'].values())
+        for face in sorted(faces):
+            path, draft = folder/f'{face}.png', composed_preset(face, folder)
+            if draft:
+                atlas, a['draftFaces'][face] = draft_face(model, read(a['path']), draft)
+                (stage/'draft-textures').mkdir(exist_ok=True)   # a folder of its own: what lies in the stage goes to the page
+                handle, name = tempfile.mkstemp(suffix='.png', dir=stage/'draft-textures')
+                os.close(handle)
+                path = Path(name)
+                atlas.save(path)
+            textures.append((path, None, [0, 0], [1, 1]))
+        if 'track' in spec:
+            a['track'] = [linear(t, spec['track']) for t in times]
+        if 'tends' in spec:   # the other body of a care pair (its index in the take)
+            a['tends'] = spec['tends']
+        for prop in spec.get('carried', []):
+            path, slots = prop_images(prop['mesh'])
+            a.setdefault('carried', []).append(dict(path=path, slots=slots, point=prop['point'], upright=prop.get('upright', False),
+                sizes=[linear(t, prop['sizes']) if prop['sizes'][0][0] <= t < prop['sizes'][-1][0] else [0, 0, 0] for t in times]))
+        actors.append(a)
+    for prop in take.get('props', []):
+        path, slots = prop_images(prop['mesh'])
+        actors.append(dict(id=prop['mesh'], prop=True, path=path, clip=None, offset=prop['at'], slots=slots, scale=1, yaw=prop.get('yaw', 0),
+                           sizes=[prop.get('size', 1) if prop.get('from', 0) <= t < prop.get('until', math.inf) else 0 for t in times]))
+    cameras = [dict(az=math.radians(v['angle'][0]), el=math.radians(v['angle'][1]), center=v['center'], radius=v['radius']) for v in views]
+    return raster(ROOT, actors, textures, times, stage, args.size, [0, 0], args.node,
+                  dict(camera=cameras[0], views=cameras, floor=take.get('floor', [-48, 48, -48, 48]), step=1/args.fps, clocks=times))   # one clock through all its clips, so the hair swings on from one into the next
+
+
+def filmed_take(take, times, args, views):
+    """A take of an earlier page beside the new ones: column `column` of its videos, `{view}` in the path counting the cameras from 1."""
+    w, h = args.size
+    columns = []
+    for view in range(1, len(views)+1):
+        raw = subprocess.run([str(ffmpeg_path()), '-hide_banner', '-loglevel', 'error', '-i', take['video'].format(view=view),
+                              '-vf', f'fps={args.fps},crop={w}:{h}:{w*take["column"]}:0', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'],
+                             check=True, stdout=subprocess.PIPE).stdout
+        frames = [Image.frombytes('RGBA', (w, h), raw[k:k+w*h*4]) for k in range(0, len(raw), w*h*4)]
+        for image in frames:   # its own label goes
+            ImageDraw.Draw(image).rectangle((0, 0, w, h//13), fill=REVIEW_BG)
+        columns.append([frames[min(i, len(frames)-1)] for i in range(len(times))])
+    return columns
+
+
+def scene(args, stage):
+    """Staged scenes side by side (preview.py video --scene): a file holds the drafts' compiled clips and sections, each section
+    its takes in one picture, one film per camera (with `one_film` all in one), and one verdict control for every take that carries a question."""
+    body, number = '', getattr(args, 'verdict_start', 0)
+    label_font = font(max(14, args.size[1]//22))
+    for index, path in enumerate(args.scene, 1):
+        data = read(Path(path))
+        clips = read(Path(path).parent/data['clips'])
+        for order, section in enumerate(data['sections'], 1):
+            seconds = max(take['seconds'] for take in section['takes'])
+            times = [i/args.fps for i in range(round(seconds*args.fps))]
+            films = []
+            with ThreadPoolExecutor(4) as pool:   # each take is a renderer process of its own
+                taken = list(pool.map(lambda take: filmed_take(take, times, args, section['views']) if 'video' in take
+                                      else scene_take(take, clips, times, args, section['views'], stage), section['takes']))
+            for view, columns in zip(section['views'], zip(*taken)):
+                w, h = args.size
+                frames = []
+                for shown in zip(*columns):
+                    frame = Image.new('RGB', (w*len(shown), h), REVIEW_BG)
+                    for i, (image, take) in enumerate(zip(shown, section['takes'])):
+                        frame.paste(image, (i*w, 0), image)
+                        ImageDraw.Draw(frame).text((i*w+8, 6), take['label'], font=label_font, fill='#222', stroke_width=2, stroke_fill=REVIEW_BG)
+                    frames.append(frame)
+                films.append((view['label'], frames))
+            if section.get('one_film'):   # the cameras under each other
+                stacked = []
+                for shown in zip(*(frames for _, frames in films)):
+                    frame = Image.new('RGB', (shown[0].width, sum(image.height for image in shown)))
+                    for i, image in enumerate(shown):
+                        frame.paste(image, (0, i*image.height))
+                    stacked.append(frame)
+                films = [('，'.join(label for label, _ in films), stacked)]
+            rows = []
+            for label, frames in films:
+                name = f'{section["id"]}-{len(rows)+1}.mp4'
+                encode_video(frames, stage/name, args.fps)
+                rows.append(f'<p>{E(label)}</p><video autoplay loop muted controls preload="metadata" src="{E(name, quote=True)}"></video>')
+            body += f'<h2>{E(section["title"])}</h2>' + ''.join(f'<p>{E(line)}</p>' for line in section.get('text', [])) + ''.join(rows)
+            for take in section['takes']:
+                if 'question' in take:
+                    number += 1
+                    body += verdict_control(args.topic, number, 'motion', take['label'], take['question'])
+    return body
 
 
 def strip(args, stage):
@@ -621,6 +970,7 @@ def strip(args, stage):
     return body
 
 
+@cache   # a staged scene asks for every frame of every body
 def resolved_clip(root, model, clip):
     """Runtime clip payload after the loader's clip revisions."""
     assets = root/'src/main/resources/assets/mcyukkuri'
@@ -664,6 +1014,8 @@ WORLD_MOTIONS = {'turn': ('转身', 3.6), 'hop': ('跳跃前进', 3.2), 'walk': 
 
 def video(args, stage):
     """Every frame of each clip at its real speed from the front, as one loopable MP4."""
+    if args.scene:
+        return scene(args, stage)
     questions = item_questions(getattr(args, 'decision', None))
     items = verdict_item_questions(getattr(args, 'verdict_item', None))
     start = getattr(args, 'verdict_start', 0)
@@ -825,6 +1177,7 @@ def video(args, stage):
             if motion and motion not in WORLD_MOTIONS:
                 raise ValueError(f'Unknown world motion {motion!r}; use one of {", ".join(WORLD_MOTIONS)}')
             clip, face_override = spec.split('@', 1) if '@' in spec else (spec, args.face)
+            one_item, angles = getattr(args, 'one_item', False) and len(views) > 1, []
             for view in views:
                 row_html, col_before = [], False
                 for model in models:
@@ -871,8 +1224,11 @@ def video(args, stage):
                     name = (f'{model}-{slug}' if multi or args.append else slug) + angle + '.mp4'
                     encode_video(frames, stage/name, args.fps)
                     m_zh = model_names.get(model, model) + (f'（{args.scale:g}×）' if getattr(args, 'scale', None) else '')
-                    row_html.append(f'<tr><td class="n">{E(m_zh)}</td><td>{video_tag(name)}</td></tr>')
+                    row_html.append(f'<tr><td class="n">{E(m_zh)}{f"<br>机位 {view[0]:g}°" if one_item else ""}</td><td>{video_tag(name)}</td></tr>')
                     rendered += 1
+                if one_item:  # every angle of the clip under one heading and one verdict
+                    angles += row_html
+                    row_html = angles if view is views[-1] else []
                 if row_html:
                     section_no += 1
                     clip_zh = clip_names_zh.get(clip, clip)
@@ -883,9 +1239,9 @@ def video(args, stage):
                              + (f' + {partner_zh}' if partner_zh else '')
                              + (f' · {WORLD_MOTIONS[motion][0]}' if motion else '')
                              + (' · 近景' if args.camera else '')
-                             + (f' · 机位 {view[0]:g}°' if len(views) > 1 else ''))
+                             + (f' · 机位 {view[0]:g}°' if len(views) > 1 and not one_item else ''))
                     col_hdr = '改前 ｜ 改后' if col_before else '预览'
-                    caption = f'{"机位 %g°" % view[0] if view[0] else "正对机位"} · {args.fps} fps'
+                    caption = f'{"%d 个机位" % len(views) if one_item else "机位 %g°" % view[0] if view[0] else "正对机位"} · {args.fps} fps'
                     body += f'<h2>{section_no}. {E(label)}</h2><p>{E(caption)}</p><table><tr><th></th><th>{col_hdr}</th></tr>' + ''.join(row_html) + '</table>\n'
                     if not items:
                         body += verdict_control(args.topic, section_no, 'motion', f'{section_no}. {label}',
@@ -898,7 +1254,12 @@ def video(args, stage):
 
 
 def faces(args, stage):
-    """Before/after runtime faces in the standard face-r6 layout: Reimu and Marisa rows, 改前 | 改后 columns."""
+    """Before/after runtime faces in the standard face-r6 layout: Reimu and Marisa rows, 改前 | 改后 columns.
+    Pairs whose new faces are all drafts, and a page of pictures only (--cover), are laid out by `drafts`."""
+    if not args.pair and not args.cover:
+        raise ValueError('faces needs a --pair or a --cover')
+    if all(len(fields := pair.split('|')) in (4, 5) and (DRAFT_FACES/(re.split('[,>@]', fields[3].strip())[0]+'.json')).is_file() for pair in args.pair):
+        return drafts(args, stage)
     rows = []
     for pair in args.pair:
         fields = [field.strip() for field in pair.split('|')]
@@ -1179,6 +1540,13 @@ def collection(args, stage):
     videos = sorted(p for p in source.iterdir() if p.suffix.lower() in ('.mp4', '.png'))
     if not videos:
         raise ValueError(f'No mp4 or png files: {source}')
+    items = verdict_item_questions(args.verdict_item)
+    if items:
+        if len(items) != len(videos):
+            raise ValueError(f'--verdict-item needs one per file: {len(items)} for {len(videos)}')
+        return ''.join(f'<h2>{n}. {E(label)}</h2>' + media(copy_media(p, stage, p.stem), '', loop=p.suffix.lower() == '.mp4')
+                       + verdict_control(args.topic, n, 'motion', f'{n}. {label}', question)
+                       for n, (p, (label, question)) in enumerate(zip(videos, items), 1))
     # Videos open straight into looping playback, as every page shown to the user (docs/roles/art.md).
     return ''.join(media(copy_media(p, stage, p.stem), p.stem, loop=p.suffix.lower() == '.mp4') for p in videos)
 
@@ -1266,7 +1634,7 @@ def kit(args, stage):
         + E(' → '.join(step['clip'] for step in row['steps']))+'</li>' for ident, row in moments.items())+'</ul>'
     emotes = read(ASSETS/'textures/emote/emotes.json')
     shutil.copy2(ASSETS/'textures/emote/atlas.png',stage/'emotes.png')
-    body += '<h2>头顶符号</h2>'+media('emotes.png')+'<ul>'+''.join('<li>'+E(row['id']+'：'+row['meaning'])+'</li>' for row in emotes['emotes'])+'</ul>'
+    body += '<h2>头顶符号与太阳穴标记</h2>'+media('emotes.png')+'<ul>'+''.join('<li>'+E(row['id']+'：'+row['meaning'])+'</li>' for row in emotes['emotes'])+'</ul>'
     return body
 
 
@@ -2054,6 +2422,10 @@ def parser():
             p.add_argument('--review', help='capture-review JSON; displayed without interpreting verdicts')
         else:
             p.add_argument('--source', required=True)
+            p.add_argument('--verdict-item', action='append', metavar='LABEL|QUESTION',
+                           help='one per file in name order: its heading, its question and its own verdict control')
+            p.add_argument('--by', help='model · effort responsible, shown on the inbox card (required with --verdict-item)')
+            p.add_argument('--no-inbox', action='store_true', help='keep the page out of the review inbox')
     ib = commands.add_parser('inbox').add_subparsers(dest='action', required=True)
     for action in ('add', 'remove'):
         p = ib.add_parser(action)
@@ -2083,8 +2455,10 @@ def parser():
     commands.add_parser('verdicts', help='print the latest verdict per id as JSON')
     fp = commands.add_parser('faces', help='before/after runtime faces in the standard review layout (Reimu + Marisa)')
     fp.add_argument('topic', type=valid_topic)
-    fp.add_argument('--pair', action='append', required=True, metavar='LABEL|CLIP|BEFORE|AFTER[|TIME]')
+    fp.add_argument('--pair', action='append', default=[], metavar='LABEL|CLIP|BEFORE|AFTER[|TIME]')
     fp.add_argument('--model', nargs='+', default=['reimu', 'marisa'])
+    fp.add_argument('--child', type=float, metavar='SCALE', help='draft faces: add the first model as a young one of this body scale')
+    fp.add_argument('--cover', action='append', metavar='IMAGE|CAPTION[|TITLE]', help='draft faces: a picture above the tables; with a title it gets a verdict')
     fp.add_argument('--before-rev', help='Git revision for the 改前 column')
     fp.add_argument('--size', type=int, nargs=2, default=[180, 180])
     fp.add_argument('--view', type=float, nargs=2, default=[0, 5], metavar=('AZ', 'EL'))
@@ -2128,6 +2502,9 @@ def parser():
     vd.add_argument('--clip', nargs='+', default=['idle'],
                     help='one video per clip; CLIP@FACE shows that face, CLIP~MOTION adds a world-motion preset the hair feels '
                          '(turn, hop, walk)')
+    vd.add_argument('--scene', nargs='+', metavar='FILE',
+                    help='staged scenes with their own draft clips, several bodies on their own clocks and props (JSON written by a draft '
+                         'package); takes stand side by side, a take may be a column of an earlier page\'s video, each take with a question gets a verdict control')
     vd.add_argument('--sequence', action='append', metavar='CLIP[=SEC],CLIP[=FROM-TO],...',
                     help='comma-separated clip chain rendered as one continuous video per model (optional =SEC cuts a clip early, =FROM-TO plays that part of it), with phase and face timeline under each video; repeat for variants')
     vd.add_argument('--transition-ticks', type=int, default=0,
@@ -2147,6 +2524,8 @@ def parser():
     vd.add_argument('--scale', type=float, help='growth/body scale of --model (e.g. 0.45 for a child)')
     vd.add_argument('--view', type=float, nargs=2, action='append', metavar=('AZ', 'EL'),
                     help='camera azimuth/elevation (default 0 10); repeat for several camera angles of each clip')
+    vd.add_argument('--one-item', action='store_true',
+                    help='all --view angles of a --clip make one item with one verdict (without it, one item per angle)')
     vd.add_argument('--leash-loop', action='store_true', help='wrap the live-fitted vanilla lead rope loop around each model')
     vd.add_argument('--ice-shell', action='store_true', help='wrap the live-fitted bevelled cold-stiff ice shell around each model')
     vd.add_argument('--ice-crack', type=int, default=0, choices=(0, 1, 2, 3), help='chisel crack stage 0..3 on --ice-shell')
@@ -2251,7 +2630,8 @@ def main():
             verdict_items = verdict_item_questions(getattr(args, 'verdict_item', None))
             if verdict_items and questions:
                 raise ValueError('--verdict-item replaces the per-section controls; drop --decision')
-            if (args.command in ('faces', 'video') and not getattr(args, 'no_inbox', False)
+            reviewed = args.command in ('faces', 'video') or bool(verdict_items)
+            if (reviewed and not getattr(args, 'no_inbox', False)
                     and (questions or verdict_items) and not (args.by or '').strip()):
                 raise ValueError('--by "<模型> · <推理强度>" is required to register a faces/video card on the review inbox '
                                  '(or pass --no-inbox).')
@@ -2271,13 +2651,13 @@ def main():
                 if appended is not None:
                     body = appended + body
                 title = args.title or args.topic
-                if args.command in ('faces', 'video'):
+                if reviewed:
                     doc = review_page(title, body, f'preview.py {args.command}')
                 else:
                     doc = page(title, body)
                 (stage/'index.html').write_text(doc, encoding='utf-8')
                 write_json(stage/'topic.json', dict(title=title, command=args.command, inputs=vars(args)))
-            per_item = args.command in ('faces', 'video') and (questions or verdict_items)
+            per_item = reviewed and (questions or verdict_items)
             if (per_item or questions) and not getattr(args, 'no_inbox', False):
                 from build_player_entries import moment_entry_id
 

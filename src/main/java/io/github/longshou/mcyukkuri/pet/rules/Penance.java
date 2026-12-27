@@ -456,9 +456,9 @@ public final class Penance {
             return;
         }
         if (mutters && !fearful) {
-            // Rotate between bracing with a frown and stealing an annoyed glance aside so defiant waiting stays alive, never frozen.
+            // Rotate between bracing with a frown and staring ahead with nothing left to say so defiant waiting stays alive, never frozen.
             if (segment++ % 2 == 0) enter(Phase.WAIT, "stiff", YukkuriAction.BRACE, "down_angry", "", (int) Math.min(60, left));
-            else enter(Phase.WAIT, "glare_away", YukkuriAction.THINK, "annoyed", "", (int) Math.min(50, left));
+            else enter(Phase.WAIT, "glare_away", YukkuriAction.THINK, "speechless", "", (int) Math.min(50, left));
             return;
         }
         double fright = Temperament.ramp(pet.life().personality().fear(owner.getUUID()), 15, 50);

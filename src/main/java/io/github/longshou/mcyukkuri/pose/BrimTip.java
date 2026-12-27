@@ -66,9 +66,9 @@ public final class BrimTip {
         return side > 0 && high - low < side / 4 ? new BrimTip(vertices, brim, low) : null;
     }
 
-    /** Whether two lie against each other in this clip: cheek to cheek, or a parent and its young in a hug. */
+    /** Whether two lie against each other in this clip: cheek to cheek, a parent and its young in a hug, or two pushing each other. */
     public static boolean embrace(String clip) {
-        return clip.startsWith("snuggle_") || clip.startsWith("kin_hug_") || clip.startsWith("kin_nestle_");
+        return clip.startsWith("snuggle_") || clip.startsWith("kin_hug_") || clip.startsWith("kin_nestle_") || clip.equals("sumo_shove");
     }
 
     /** Whether the first of two hats that are free to give way lies over the second and so is the one that does: the larger, and of

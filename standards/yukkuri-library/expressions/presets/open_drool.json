@@ -19,8 +19,8 @@
     "face_brow_right": "expressions/parts/7b11ed6965bd64548cc5.png",
     "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
     "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
-    "face_mouth": "expressions/parts/561dbc71858458c6edf9.png",
-    "face_effect_mouth": "expressions/parts/e10951b63d488091b5e4.png"
+    "face_mouth": "expressions/parts/42bdcfa6d23e5a3d9797.png",
+    "face_effect_mouth": "expressions/parts/d1f0e27ef38998eeffdd.png"
   },
   "sources": [
     {
@@ -46,7 +46,7 @@
   "review_pair": null,
   "review_decision": {
     "status": "accepted",
-    "date": "2026-09-12",
-    "note": "采用本批次复用前原版。"
+    "date": "2026-12-26",
+    "card": "face-drool-r1.1"
   }
 }

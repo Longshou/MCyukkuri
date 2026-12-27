@@ -340,7 +340,7 @@ class BehaviourRulesTest(unittest.TestCase):
         real_pres = br.presentation_data()
         self.assertIn('smug', real_pres['clip_own_faces'].get('sumo_ready', set()))
         self.assertIn('pursed', real_pres['clip_own_faces'].get('sumo_shove', set()))
-        self.assertIn('landing', real_pres['clip_own_faces'].get('stagger_sit', set()))
+        self.assertIn('blank_confused', real_pres['clip_own_faces'].get('stagger_sit', set()))
         pres = dict(real_pres, clip_own_faces=dict(real_pres['clip_own_faces'], sumo_shove={'landing', 'pursed'}))
         owned_ev = [
             {'v': 1, 'run': 'fx', 'seq': 1, 't': 100, 'dim': 'minecraft:overworld', 'win': 'fx', 'u': 'a1', 'k': 'ev',

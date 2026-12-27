@@ -4,7 +4,11 @@ import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
+import io.github.longshou.mcyukkuri.settlement.ForageThreat;
+import io.github.longshou.mcyukkuri.settlement.Grazing;
+import io.github.longshou.mcyukkuri.settlement.SettlementSeasons;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import io.github.longshou.mcyukkuri.status.WeatherReaction;
 import io.github.longshou.mcyukkuri.body.BodyFood;
 import io.github.longshou.mcyukkuri.body.CorpseFood;
 import io.github.longshou.mcyukkuri.body.FillingResource;
@@ -51,12 +55,18 @@ import java.util.EnumSet;
 import java.util.Map;
 import java.util.UUID;
 import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.pathfinder.Path;
+import net.neoforged.neoforge.event.EventHooks;
 
 /**
  * The smell of the dead and the taboo of eating one's own kind (komicolle 11518847: eating one's kind is forbidden yet not rare; the dead give off
@@ -137,7 +147,7 @@ public final class Cannibalism extends DriveGoal {
     private int glance;
     /** Readable close-range carrion sequence: look around &amp; sniff -> speak temptation -> lower mouth -> bite. */
     private enum ProbePhase { NONE, LOOK_ROUND, TEMPT, OPEN_MOUTH }
-    private boolean stenchFlinched, lookPending;
+    private boolean stenchFlinched, lookPending, peeks;
     private ProbePhase probePhase = ProbePhase.NONE;
     private int flinchTicks, probeTotal, temptWait, temptReadTicks;
     private boolean temptAsked, temptSpoken, temptSettled;
@@ -159,6 +169,9 @@ public final class Cannibalism extends DriveGoal {
     /** Remaining loaded ticks, so unloading pauses the cooldown just as it did before persistence. */
     private static final String HUNT_COOLDOWN = "CannibalHuntCooldown";
     private int huntCooldown() { return entity.getPersistentData().getInt(HUNT_COOLDOWN); }
+    private boolean plantFoodCached;
+    private long plantFoodCheckedAt = -1000;
+    @Nullable private BlockPos plantFoodPos;
     private boolean offeredBody;
     /** The half of an offered body it eats from (null for whole remains), the first-contact pause before its first bite, and whether it has arrived. */
     private HalfFood.Side half;
@@ -321,7 +334,9 @@ public final class Cannibalism extends DriveGoal {
     /** Stench disgust face while pushing through corpse odor before chewing (yields to chewing's own reluctant moment). */
     public String activityFace() {
         if (!running || mode != Mode.CARRION || offeredBody || entity.life().mealTicks() > 0 || carrionStenchExcess <= 0) return "";
-        return StateOverrides.activity("carrion.stench", RemainsRot.desire(carrionStenchExcess) >= .45 ? "craving" : "");
+        var p = entity.life().personality();
+        return StateOverrides.activity("carrion.stench", RemainsRot.desire(carrionStenchExcess) < .45 ? ""
+                : CannibalDrive.drawnStyle(p.boldness(), p.selfControl()).equals("bold") ? "bold" : "craving");
     }
 
     /** Every tick from the entity. */
@@ -491,7 +506,7 @@ public final class Cannibalism extends DriveGoal {
     public boolean wouldHuntOverScorn(YukkuriEntity target) {
         if (active()) return mode == Mode.HUNT && prey == target;
         return readyToHunt() && calm() && combatFit() && huntDrive(target).willing()
-                && findPrey() == target && !ordinaryFoodAvailable();
+                && findPrey() == target && !ordinaryFoodAvailable() && !plantFoodNearby();
     }
     private double powerDifference(LivingEntity target) {
         double own = entity.getBbWidth() * entity.body().healthRatio() * entity.species().traits().might();
@@ -717,6 +732,7 @@ public final class Cannibalism extends DriveGoal {
     @Nullable private RemainsEntity appetite(List<Desire> out) {
         float nutrition = entity.life().nutrition();
         if (nutrition >= 40 || ordinaryFoodAvailable()) return null;
+        Boolean plants = null;
         RemainsEntity refused = null;
         if (entity.life().canEat()) {
             var meal = level().getEntitiesOfClass(RemainsEntity.class, entity.getBoundingBox().inflate(12, 4, 12), this::mayEat).stream()
@@ -734,9 +750,16 @@ public final class Cannibalism extends DriveGoal {
                         && !CannibalDrive.stenchRetryAllowed(stenchRefusedNutrition, nutrition, stenchRefusedPeakExcess, peakExcess);
                 if (!blockedByStench && !walkRefused(meal.position())) {
                     var drive = carrionDrive(meal, guardFear(meal), excess);
-                    logDecision("carrion", meal, drive, true);
-                    if (drive.willing()) out.add(want(CARRION, meal.getUUID(), drive.strength(), Tier.ORDINARY, meal.getUUID(), nutritionBand()));
-                    else refused = meal;
+                    if (drive.willing()) {
+                        plants = plantFoodNearby();
+                        if (!plants) {
+                            logDecision("carrion", meal, drive, true);
+                            out.add(want(CARRION, meal.getUUID(), drive.strength(), Tier.ORDINARY, meal.getUUID(), nutritionBand()));
+                        }
+                    } else {
+                        logDecision("carrion", meal, drive, true);
+                        refused = meal;
+                    }
                 }
             }
         }
@@ -745,8 +768,15 @@ public final class Cannibalism extends DriveGoal {
             if (target != null) {
                 var drive = huntDrive(target);
                 boolean fit = combatFit();
-                logDecision("hunt", target, drive, fit);
-                if (fit && drive.willing()) out.add(want(HUNT, target.getUUID(), drive.strength(), Tier.ORDINARY, target.getUUID(), nutritionBand()));
+                if (fit && drive.willing()) {
+                    if (plants == null) plants = plantFoodNearby();
+                    if (!plants) {
+                        logDecision("hunt", target, drive, true);
+                        out.add(want(HUNT, target.getUUID(), drive.strength(), Tier.ORDINARY, target.getUUID(), nutritionBand()));
+                    }
+                } else {
+                    logDecision("hunt", target, drive, fit);
+                }
             }
         }
         return refused;
@@ -839,6 +869,7 @@ public final class Cannibalism extends DriveGoal {
         return true;
     }
     private boolean beginCarrion(RemainsEntity meal) {
+        if (plantFoodNearby()) return false;
         var stench = stenchSource(meal);
         double excess = stench == null ? 0 : stench.excess(entity.position());
         if (!decide("carrion", meal, carrionDrive(meal, guardFear(meal), excess), true)) return false;
@@ -848,6 +879,7 @@ public final class Cannibalism extends DriveGoal {
         return true;
     }
     private boolean beginHunt(YukkuriEntity target) {
+        if (plantFoodNearby()) return false;
         if (!decide("hunt", target, huntDrive(target), combatFit())) return false;
         prey = target;
         enter(Mode.HUNT, "hunt");
@@ -949,7 +981,7 @@ public final class Cannibalism extends DriveGoal {
         return EcologyMovement.reachable(entity, target.blockPosition());
     }
     private boolean enter(Mode next, String reason) {
-        mode = next; elapsed = 0; bites = 0; biteClock = 20; closeIn.breathe(20); lastReason = reason; hesitation = 0; arrived = false;
+        mode = next; elapsed = 0; bites = 0; biteClock = 20; closeIn.breathe(20); lastReason = reason; hesitation = 0; arrived = peeks = false;
         stenchFlinched = false; lookPending = false; probePhase = ProbePhase.NONE; flinchTicks = 0; probeTotal = 0;
         temptWait = 0; temptReadTicks = 0; temptAsked = false; temptSpoken = false; temptSettled = false;
         temptStyle = CannibalDrive.TemptStyle.PLAIN;
@@ -969,6 +1001,50 @@ public final class Cannibalism extends DriveGoal {
         return level().getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(8, 3, 8),
                 i -> i.isAlive() && !i.hasPickUpDelay() && entity.life().acceptsFood(i.getItem())
                         && reachable(i)).stream().findFirst().orElse(null);
+    }
+    /** Cached check for reachable wild grass within 8 blocks so starving bodies eat plants before turning on their own kind. */
+    private boolean plantFoodNearby() {
+        if (!entity.profile().diet().edible(Blocks.SHORT_GRASS.defaultBlockState())
+                || !EventHooks.canEntityGrief(level(), entity)
+                || SettlementSeasons.forageBlocked(entity)
+                || entity.settlement().duties().pit().penned()
+                || !entity.life().seeksFood(new ItemStack(Items.SHORT_GRASS))) return false;
+        long now = level().getGameTime();
+        var at = entity.blockPosition();
+        if (now - plantFoodCheckedAt < 20 || now - plantFoodCheckedAt < 40 && plantFoodPos != null && at.distSqr(plantFoodPos) <= 4)
+            return plantFoodCached;
+        plantFoodCheckedAt = now;
+        plantFoodPos = at;
+        var level = level();
+        var found = new ArrayList<BlockPos>();
+        var probe = new BlockPos.MutableBlockPos();
+        for (int dx = -8; dx <= 8; dx++) for (int dz = -8; dz <= 8; dz++) {
+            int x = at.getX() + dx, z = at.getZ() + dz;
+            if (!level.hasChunkAt(x, z)) continue;
+            int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            for (int y = top; y <= top + 1; y++) {
+                if (Math.abs(y - at.getY()) <= 3 && Grazing.edible(level.getBlockState(probe.set(x, y, z)))) found.add(probe.immutable());
+            }
+            if (top > at.getY() + 3) {
+                for (int y = at.getY(); y <= at.getY() + 1; y++) {
+                    if (Grazing.edible(level.getBlockState(probe.set(x, y, z)))) found.add(probe.immutable());
+                }
+            }
+        }
+        if (found.isEmpty()) { plantFoodCached = false; return false; }
+        int tests = 0;
+        var failed = new ArrayList<BlockPos>();
+        for (var sites = ForageThreat.plantSites(entity, found).iterator(); sites.hasNext();) {
+            var pos = sites.next();
+            if (!WeatherReaction.allowsStep(entity, pos) || !entity.life().dryStand(pos)
+                    || !entity.family().allowsForageWalk(Vec3.atBottomCenterOf(pos))) continue;
+            if (failed.stream().anyMatch(f -> f.distSqr(pos) <= 4)) continue;
+            if (++tests > 3) break;
+            if (entity.life().reachable(pos, false)) { plantFoodCached = true; return true; }
+            failed.add(pos);
+        }
+        plantFoodCached = false;
+        return false;
     }
     /** A living adult, free-living, unrecognised hatless yukkuri that is not a pet and not a monster; kin and group get no exemption. */
     private YukkuriEntity findPrey() {
@@ -1123,7 +1199,8 @@ public final class Cannibalism extends DriveGoal {
             probeTotal = CannibalDrive.hurried(CannibalDrive.probeTicks(desire, p.selfControl()), haste);
             biteClock = probeTotal;
             temptWait = 0;
-            String band = desire >= .65 ? "high" : desire >= .45 ? "mid" : "low";
+            String band = desire >= .45 ? CannibalDrive.drawnStyle(p.boldness(), p.selfControl()) : "low";
+            peeks = band.equals("controlled");
             String lookLine = entity.speechIdle() ? "carrion_look" : "";
             lookPending = lookLine.isEmpty();
             var facts = Facts.of(lookLine).band(band);
@@ -1134,6 +1211,10 @@ public final class Cannibalism extends DriveGoal {
                     body.getUUID(), entity.position().distanceTo(body.position()), excess, desire, probeTotal, sniffFace, Performances.clip("sad.carrion_probe", facts), lookLine);
             emitAttemptCue(CannibalDrive.IntentCue.SNIFF);
             return;
+        }
+        if (peeks) {
+            if (probePhase == ProbePhase.LOOK_ROUND) SurfaceApproach.glanceAt(entity, body.position());
+            else SurfaceApproach.face(entity, SurfaceApproach.yaw(entity.position(), body.position()));
         }
         switch (probePhase) {
             case LOOK_ROUND -> {

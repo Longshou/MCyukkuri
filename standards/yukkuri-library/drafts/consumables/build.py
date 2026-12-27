@@ -3,15 +3,15 @@
 Medicine and the bottles need no world model: they are vanilla item/generated models of their inventory icons. The
 reproductive filling is its 16x16 inventory icon extruded into a one-pixel-thick plate (block-props/kit.py extrude),
 and the oral *_serving doses are stepped voxel shapes built with block-props/kit.py and icon ramps from item-icons/draw.py.
-food_mash_serving and oil_grain_serving remain authored by care-props/small.py."""
+oil_grain_serving remains authored by care-props/small.py."""
 import argparse,importlib.util,io,json,sys
 from pathlib import Path
 HERE=Path(__file__).resolve().parent;ROOT=HERE.parents[3]
 sys.path.insert(0,str(ROOT/'scripts'))
 from asset_export_checks import check_output,fingerprints,preserve_equivalent_png,preserve_negative_zero_mesh_json,provenance
 sys.path.insert(0,str(HERE.parent/'care-props'))
-import small as care_small   # shared-palette kit design: food mash dollop and oil-grain pellets
-KIT={'food_mash_serving':care_small.food_mash_serving,'oil_grain_serving':care_small.oil_grain_serving}
+import small as care_small   # shared-palette kit design: oil-grain pellets
+KIT={'oil_grain_serving':care_small.oil_grain_serving}
 if 'block_props_kit' not in sys.modules:   # loaded under its own name: care-props also has a `kit`
  _spec=importlib.util.spec_from_file_location('block_props_kit',HERE.parent/'block-props/kit.py')
  sys.modules['block_props_kit']=_module=importlib.util.module_from_spec(_spec);_spec.loader.exec_module(_module)
@@ -68,7 +68,22 @@ def _droplet(name,ramp_name,step,glint_step):
     if not (x in (1,6) and z in (1,4)):part.cell((x,2,z),mat)
    if 3<=x<=4 and 2<=z<=3:part.cell((x,3,z),mat)
  return scaled_block(b,0.15)
+def _mouthful():
+ """Any food once it is chewed soft: a golden lump about the middle of the mouth, its back half in there (user 12-27: the place of the food and
+ its model). Plans from the bottom up, each from the front of the mouth to the back."""
+ plans=['....... ..###.. .#####. .#####. ..###.. .......','..###.. .#####. ####### ####### .#####. ..###..','..###.. ####### ####### ####### ####### ..###..',
+        '..###.. .#####. ####### ####### .#####. ..###..','....... ..##... .####.. .#####. ..###.. .......']
+ flecks={(2,3,0):('BLOND',4),(4,1,0):('AMBER',2),(4,2,0):('BLOND',3),(1,2,1):('BLOND',3),(3,4,2):('BLOND',4),(6,2,3):('BLOND',3),(0,2,2):('BLOND',3)}
+ b=block_kit.Block('food_mash_serving',offset=(-3.5,-2.5,-2.3))
+ golden=block_kit.Material('AMBER',step=3,top=1,bottom=-1,pattern=lambda cell,face:flecks.get(cell,0))
+ part=b.part('mouthful')
+ for y,plan in enumerate(plans):
+  for z,line in enumerate(plan.split()):
+   for x,c in enumerate(line):
+    if c=='#':part.cell((x,y,z),golden)
+ return scaled_block(b,0.17)
 SERVINGS={
+ 'food_mash_serving':_mouthful,
  'water_serving':lambda:_droplet('water_serving','WATER',2,4),
  'yogurt_serving':lambda:_droplet('yogurt_serving','YOGURT',3,4),
  'stimulant_serving':_pill_capsule,

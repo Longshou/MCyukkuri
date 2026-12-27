@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.perception.CompanionMemory;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
+import io.github.longshou.mcyukkuri.entity.presentation.Moments;
 import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 import io.github.longshou.mcyukkuri.pet.PetScenes;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath.Choice;
@@ -467,8 +468,6 @@ public final class FamilyLife {
     public int careChewTicks() { return feeding.chewTicks(); }
     /** Client-sync source: the child a caregiver is currently approaching, or {@code -1}. */
     public int careTargetId() { return task == Task.FEED_CHILD && target != null ? target.getId() : entity.careApproach().feedingTarget(); }
-    /** Client-sync source: uninterrupted mouth-contact progress, from zero through twenty. */
-    public int careContactProgress() { return entity.careApproach().feedingTarget() >= 0 ? entity.careApproach().contactTicks() : 0; }
     private String courtActivity() { return courtship.courtActivity(); }
     public long courtAnimationStart() { return courtship.courtAnimationStart(); }
     public YukkuriAction courtContactAction() { return courtship.contactAction(); }
@@ -704,7 +703,7 @@ public final class FamilyLife {
             String band = call.worry().band;
             if (call.running(searchChild)) return StateOverrides.activity("search.found", separation.reunionTeary(searchChild) ? "missed" : call.worry().band);
             var doing = call.activity() == null && lookedFrom >= 0 ? Behaviors.CALL_LISTEN : call.activity();
-            return StateOverrides.activity(doing == null ? "search.walk" : switch (doing) {
+            return searching(doing == null ? "search.walk" : switch (doing) {
                 case Behaviors.CALL_CHILD, Behaviors.BECKON_CHILD -> "search.call";
                 case Behaviors.CALL_UNANSWERED -> "search.droop";
                 default -> "search.listen";
@@ -712,11 +711,23 @@ public final class FamilyLife {
         }
         if (call.beckoningMissing()) {
             var doing = call.activity();
-            return StateOverrides.activity(Behaviors.BECKON_CHILD.equals(doing) ? "search.call" : "search.listen", call.worry().band);
+            return searching(Behaviors.BECKON_CHILD.equals(doing) ? "search.call" : "search.listen", call.worry().band);
         }
         // The young that heard its parent search for it cries out as it runs to her.
         if (task == Task.FOLLOW && target != null && call.calledFor(target.getUUID())) return StateOverrides.activity("reunion.run", separation.reunionTeary(target.getUUID()) ? "missed" : forlorn() ? "loud" : "");
-        return "";
+        // Whoever else looks round for its own: the rows carry the plain worry, a forlorn one lets its eyes go ahead.
+        String behavior = entity.getBehaviorId();
+        return forlorn() && (Behaviors.SEARCH_FAMILY.equals(behavior) || Behaviors.CALL_LISTEN.equals(behavior)) ? lookingRound("") : "";
+    }
+    /** What she does in her search, at the worry it has come to: once she shouts, her eyes go ahead of her head on the look round. */
+    private String searching(String state, String band) {
+        String face = StateOverrides.activity(state, band);
+        return state.equals("search.listen") && band.equals(SearchWorry.SHOUTING.band) ? lookingRound(face) : face;
+    }
+    /** The eyes ahead of the head, in time with the look round while that is what the body plays; {@code otherwise} else. */
+    private String lookingRound(String otherwise) {
+        if (!YukkuriAction.LOOK_AROUND.id().equals(entity.getAnimationId())) return otherwise;
+        return Moments.face("behavior_search_worried", Math.max(0, entity.level().getGameTime() - entity.getAnimationStartTick()) / 20f, otherwise);
     }
     /** The quiet face of a parent with a young still missing, whatever ordinary thing it does meanwhile; null when none is. */
     public String missingFace() { return separation.worries() ? StateOverrides.activity("search.walk", call.worry().band) : null; }
@@ -1412,7 +1423,13 @@ public final class FamilyLife {
             entity.mind().felt(EmotionEvent.FRIGHTENED);Performances.play(entity, "fear.newborn_hurt_turn", Facts.of("newborn_hurt_fear"));BirthStaging.sweat(entity);BirthStaging.caption(entity,"母油见孩子摔伤，惊慌地转向它");
         }
         if(age==88){Performances.play(entity, "joy.family_nuzzle", Facts.of("nuzzle"));BirthStaging.affection(entity);if(baby.family().bumped())BirthStaging.caption(entity,"母油蹭脸安抚摔伤的孩子，随后轻舔");}
+        if(age>=88&&rubsNewborn(baby))entity.careApproach().tick(baby,CareAct.Work.RUB);
         if(age==116){Performances.play(entity, "joy.home_glad", Facts.of(""));BirthStaging.affection(entity);}
+    }
+    /** Whether the newborn lies so near that her nuzzle after the birth is a real one, cheek to cheek, without either going anywhere for it. */
+    private boolean rubsNewborn(YukkuriEntity baby){
+        return comfortTicks==0&&supported()&&baby.family().supported()&&!Participation.beingTended(baby,entity)
+                &&entity.position().subtract(baby.position()).multiply(1,0,1).length()<=FamilyFeedingContact.mouthDistance(entity,baby)+.3;
     }
     /** One bounded turn toward the baby (Face) from a decision tick; a running turn of these beats is left alone. */
     private void turnTo(YukkuriEntity baby){
@@ -1461,11 +1478,18 @@ public final class FamilyLife {
             if(stand==null)SurfaceApproach.halt(entity);else SurfaceApproach.walkAround(entity,stand,baby,1.1);
             return;
         }
-        // The head looks where the body turns: a head left on an older target drags the body yaw back off the turn every tick, restarting it.
-        SurfaceApproach.halt(entity);entity.getLookControl().setLookAt(baby,20,20);turnTo(baby);comfortNear++;
+        // Close by, they rub cheeks: the same real contact as every other care. Where that does not come about (it is wet, she has another within
+        // her, no ground for it) she stays beside it and looks at it.
+        var rub=outlet==null?entity.careApproach().tick(baby,CareAct.Work.RUB):CareApproach.Result.FAILED;
+        if(rub==CareApproach.Result.APPROACHING)return;
+        if(rub==CareApproach.Result.FAILED){
+            // The head looks where the body turns: a head left on an older target drags the body yaw back off the turn every tick, restarting it.
+            SurfaceApproach.halt(entity);entity.getLookControl().setLookAt(baby,20,20);turnTo(baby);
+        }
+        comfortNear++;
         if(comfortNear==10){Performances.play(entity, "joy.comfort_nuzzle", Facts.of("nuzzle"));BirthStaging.affection(entity);BirthStaging.caption(entity,"蹭脸安抚");}
         if(comfortNear==70){Performances.play(entity, "joy.home_glad", Facts.of(""));BirthStaging.affection(entity);BirthStaging.caption(entity,"轻轻舔舐安抚");}
-        if(comfortNear>=130){comfortTicks=0;comfortNear=0;}
+        if(comfortNear>=130||rub==CareApproach.Result.CONTACT&&entity.careApproach().actOver()){comfortTicks=0;comfortNear=0;entity.careApproach().cancel();}
     }
     /**
      * The room a labouring mother's outlet needs right now, at the yaw she holds: the next unborn child's release box (the box
@@ -3003,7 +3027,7 @@ public final class FamilyLife {
                 task,searchChild!=null?searchChild:target==null?null:target.getUUID(),taskTicks,feeding.carrying());
         courtship.reset();
         reunionAt=null;reunionWait=0;sightStand=null;sightStandFor=null;
-        if(task==Task.FEED_CHILD)entity.careApproach().cancel();task=Task.NONE;target=null;followingCall=false;searchAt=null;passedOver=null;lookedFrom=-1;searchChild=null;taskTicks=0;feeding.reset();
+        if(task==Task.FEED_CHILD||task==Task.COMFORT)entity.careApproach().cancel();task=Task.NONE;target=null;followingCall=false;searchAt=null;passedOver=null;lookedFrom=-1;searchChild=null;taskTicks=0;feeding.reset();
         wait=Math.max(wait,40);
     }
     // ==== death and save ====

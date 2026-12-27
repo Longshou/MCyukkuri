@@ -117,6 +117,7 @@ def outputs(bases=False):
     approved = read(LIB/index['standard_set'])['entries']
     selection = read(LIB/'expressions/runtime.json')
     faces = {r['id']: read(LIB/r['preset']) for r in approved}
+    registry = read(LIB/'expressions/registry.json')['faces']
     files = {}
     models = {}
     common = {e['name']: e for e in read(LIB/'components/common/face.json')['elements']}
@@ -128,7 +129,9 @@ def outputs(bases=False):
             data = (ROOT/source).read_bytes()
             files[ASSETS/'textures/entity'/ident/(name+'.png')] = data if name.startswith(hair_swatches.GRADED) else hair_swatches.stamped(ident, data)
         patches = {}
-        for name, preset in faces.items():
+        # A face drawn for some forms only (registry `models`) stays off every other one.
+        own = {name: preset for name, preset in faces.items() if ident in registry[name].get('models', [ident])}
+        for name, preset in own.items():
             assert preset['status'] == 'accepted', name
             composed = None
             if 'texture_source' in row:
@@ -154,10 +157,9 @@ def outputs(bases=False):
                 patches[name] = composed[1]
         models[ident] = dict(bone_names=[b['name'] for b in model['bones']],clips={},
                             expression_patches=patches,
-                            selectable=sorted(set(faces)|set(row['existing_textures'])|set(row['legacy_faces'])))
+                            selectable=sorted(set(own)|set(row['existing_textures'])|set(row['legacy_faces'])))
     if bases:
         return files
-    registry = read(LIB/'expressions/registry.json')['faces']
     animations = {a: dict(frames=[a, a+'_b'], frame_ticks=row['frame_ticks']) for a, row in registry.items() if 'frame_ticks' in row}
     for face, animation in animations.items():
         if registry[face].get('hold_last'):
@@ -167,7 +169,8 @@ def outputs(bases=False):
     shared = set.intersection(*(set(m['selectable']) for m in models.values()))
     assert all(a == b['frames'][0] and set(b['frames']) <= shared and len(b['frame_ticks']) == len(b['frames']) >= 2
                and all(t > 0 for t in b['frame_ticks']) for a,b in animations.items())
-    files[ASSETS/'yukkuri_presentation/face_library.json'] = encoded(dict(format=1,faces=list(faces),animations=animations,open_mouth=[a for a, row in registry.items() if row.get('open_mouth')],models=models,labels={n:[p['group'],p['label']] for n,p in faces.items()},face_fallback=selection['face_fallback']))
+    files[ASSETS/'yukkuri_presentation/face_library.json'] = encoded(dict(format=1,faces=list(faces),animations=animations,open_mouth=[a for a, row in registry.items() if row.get('open_mouth')],
+        marks={a: mark for a, row in registry.items() if (mark := registry[row.get('frame_of', a)].get('mark'))},models=models,labels={n:[p['group'],p['label']] for n,p in faces.items()},face_fallback=selection['face_fallback']))
     ledger = read(ROOT/'art/runtime-sources.json')
     ledger['face_library'] = dict(selection='standards/yukkuri-library/expressions/runtime.json',
         exporter='scripts/export_ecology_expressions.py', helper='scripts/runtime_face_library.py',

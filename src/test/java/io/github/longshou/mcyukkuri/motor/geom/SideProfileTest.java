@@ -54,6 +54,23 @@ class SideProfileTest {
         assertEquals(18 * UNIT, SideProfile.touching(hatted, UNIT, hatted, UNIT, .25 * UNIT, .5 * UNIT), 1e-9);
     }
 
+    private static double press(String a, double scaleA, String b, double scaleB) {
+        return SideProfile.press(new SideProfile.Body(a, scaleA * UNIT, 0), new SideProfile.Body(b, scaleB * UNIT, 0), 0) / UNIT;
+    }
+
+    @Test void twoThatPushEachOtherStandWhereTheirHairAndHatsMeetNotTheirBareFaces() {
+        // Two bare faces meet at 12.7 units; hair and hats used to go up to 7 units into each other there.
+        double plain = press("reimu", 1, "reimu", 1);
+        assertTrue(plain > 13 && plain < 14.5, "reimu " + plain);
+        for (String other : new String[]{"marisa", "chen", "patchouli", "remilia", "alice"}) {
+            double there = press("reimu", 1, other, 1);
+            assertTrue(there > 12.7 && there < 17, other + " " + there);
+            assertEquals(there, press(other, 1, "reimu", 1), .6, other + " from its own side");
+        }
+        assertTrue(press("reimu_deibu", 1.5, "reimu", 1) > plain, "a big one keeps the other farther off");
+        assertTrue(press("marisa_tsumuri", 1, "marisa_tsumuri", 1) > plain, "a hard shell does too");
+    }
+
     @Test void aRiseRequiresOverlappingPosedCellsAndNonPenetratingSeparation() {
         var body = box(6);
         assertNull(SideProfile.contact(body, UNIT, body, UNIT, 4 * UNIT, 0));

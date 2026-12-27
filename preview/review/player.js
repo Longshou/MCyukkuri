@@ -243,7 +243,7 @@ async function playEntry(data, entry) {
         const alpha = leak && (leak.traceOpacity[tick - leak.beat.puddleAt] ?? 0);
         const payload = {op: 'render', id, action: sample.clip, time: sample.time,
             intensity: sample.intensity, expression: face, scale: actor.scale,
-            emote: emoteFrame(sample, elapsed, duration, leak)};
+            emote: emoteFrame(sample, elapsed, duration)};
         const streamVisible = alpha > 0 && face !== 'leak_flow';
         const covered = cover.checked;
         if (covered) {
@@ -301,7 +301,7 @@ async function playEntry(data, entry) {
         if (marks) marks.draw(mark, mark && (rich ? floatVertices(mark.vertices) : mark.vertices), markMap);
         if (drawFloor) drawFloor(seconds);
         setMap(material, map);
-        emote.set(frame.emote);
+        emote.set(frame.emote, data.faceMarks[face], rich ? floatVertices(frame.vertices) : frame.vertices, actor.eyes);
         const caption = speech?.caption(elapsed) || sample.caption;
         $('caption').textContent = caption ?? '';
         $('caption').hidden = !caption;

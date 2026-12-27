@@ -229,7 +229,7 @@ def scan_topics(out, topic_rules, scenario_map, lib_cat_to_wiki, action_labels=N
     reserved = {'inbox', 'wiki', 'library'}
     tool_names = {
         'kit': ('基础表情与动作目录', '已认可表情引用统计与基础动作速查'),
-        'emotes': ('头顶符号图鉴', '9 种头顶情绪符号与触发语境'),
+        'emotes': ('情绪符号图鉴', '头顶符号与太阳穴标记，各自说什么'),
         'models': ('三维模型旧版总览', '全部运行模型与贴图核对列表'),
     }
     if not out.is_dir():

@@ -315,8 +315,8 @@ class EmotionWalkthroughTest {
     @Test void theShowcaseQuotesTheseTrajectories() {
         // scripts/build_player_entries.py WALKTHROUGHS (the live-player page `cross_showcase`) quotes exactly these face streams.
         var expected = List.of(
-            "[happy×20, surprise×100, afraid×138, confused_small×362] | [happy×20, surprise×16, horrified×357, teary×227]",
-            "[neutral×20, surprise×100, afraid×84, confused_small×249, neutral×167] | [neutral×20, surprise×16, horrified×84, afraid×174, confused_small×326]",
+            "[happy×20, surprise×100, afraid×138, wary_turned×220, confused_small×142] | [happy×20, surprise×16, horrified×357, teary×227]",
+            "[neutral×20, surprise×100, afraid×84, wary_turned×133, confused_small×116, neutral×167] | [neutral×20, surprise×16, horrified×84, afraid×174, wary_turned×277, confused_small×49]",
             "[teary×20, neutral×10, teary_smile×20, closed_smile×47, neutral×12, satisfied×10, closed_smile×511] | [teary×20, neutral×10, teary_smile×20, closed_smile×47, neutral×53, satisfied×10, closed_smile×470]",
             "[puff_open×40, braced_glare×40, surprise×12, afraid×79, neutral×421] | [puff_open×20, braced_glare×40, surprise×12, afraid×121, neutral×379]",
             "[satisfied×20, neutral×20, endure×20, cold×100, neutral×10, endure×290, neutral×10, cold×790, frozen×100] | [satisfied×20, neutral×20, afraid×20, cold×100, afraid×300, cold×800, frozen×100]",
