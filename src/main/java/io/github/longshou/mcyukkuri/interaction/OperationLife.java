@@ -542,6 +542,7 @@ public final class OperationLife {
                 if(entity.pet().conscience().payingTo(player))entity.social().talk(player,false);
                 yield entity.pet().care().commands().give(player,CommandMath.Command.NEST);
             }
+            case CMD_POINT -> entity.pet().care().commands().give(player,CommandMath.Command.POINT);
             case CMD_FREE -> entity.pet().care().commands().free(player);
             default -> throw new IllegalArgumentException(action.name());
         };
@@ -707,6 +708,7 @@ public final class OperationLife {
         if(wound!=null)GameplayLog.event(entity,"interaction","binding wound; pose={} wound={} triangle={} u={} v={}",
                 pose,attachedWound,wound.triangle(),wound.u(),wound.v());
         entity.syncOperation(pose().name(),0);
+        entity.syncOperationOperator(actor.getId());
         entity.syncOperationAnchor(table!=null?table:ceiling);
         if(table!=null)entity.syncTableTool(pose.name());
         entity.syncOperationWound(attachedWound);

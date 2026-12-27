@@ -22,7 +22,9 @@ public enum CareAction {
     /** "Have you been good?" (a probe) and the stern questioning; both answered by the pet's own record (pet/rules/Interrogation). */
     ASK_GOOD(52,0), QUESTION(53,0),
     /** The owner's voice commands (pet/PetCommands): called, follow, stay and nest; "free" lets a follower or a stayer go. Heard at the voice reach, not only at arm's length. */
-    CMD_COME(54,0), CMD_FOLLOW(55,0), CMD_STAY(56,0), CMD_NEST(57,0), CMD_FREE(58,0);
+    CMD_COME(54,0), CMD_FOLLOW(55,0), CMD_STAY(56,0), CMD_NEST(57,0), CMD_FREE(58,0),
+    /** Finger pointing at the crosshair's place (pet/PetCommands): requires sight to begin, never heard through walls. */
+    CMD_POINT(59,0);
 
     /** The care wheel's actions are group 0; the shop card's are group SHOP. */
     public static final int SHOP = 3;

@@ -59,7 +59,7 @@ final class HandHoldClient {
             return;
         }
         LASTING.put(payload.entityId(), payload.state());
-        if (!payload.state().inHand() && Minecraft.getInstance().level != null) {
+        if (!payload.state().busyHand() && Minecraft.getInstance().level != null) {
             told = body(payload.entityId());
             toldFor = TOLD_TICKS;
         }
@@ -73,12 +73,19 @@ final class HandHoldClient {
         return null;
     }
 
+    /** The pet this player is pointing for, null when not pointing. */
+    static YukkuriEntity pointing() {
+        for (var entry : LASTING.entrySet()) if (entry.getValue() == Lasting.POINT && body(entry.getKey()) instanceof YukkuriEntity y) return y;
+        return null;
+    }
+
     private static void send(YukkuriEntity body, HandHold.Act act) { PacketDistributor.sendToServer(new HandPayload.Act(body.getId(), act)); }
 
     private static void click(InputEvent.InteractionKeyMappingTriggered event) {
         if (CareWheelHud.active() || event.isPickBlock()) return;
         var hand = held();
-        if (event.isUseItem() && spent || hand != null) {
+        var busy = hand != null ? hand : pointing();
+        if (event.isUseItem() && spent || busy != null) {
             event.setCanceled(true);
             event.setSwingHand(false);
         }
@@ -87,7 +94,7 @@ final class HandHoldClient {
             return;
         }
         if (spent) return;
-        var ends = hand != null ? hand : commanded();
+        var ends = busy != null ? busy : commanded();
         if (ends == null) return;
         event.setCanceled(true);
         event.setSwingHand(false);
@@ -138,13 +145,14 @@ final class HandHoldClient {
         var mc = Minecraft.getInstance();
         if (mc.level == null || LASTING.isEmpty() || mc.options.hideGui || CareWheelHud.active()) return;
         var body = held();
+        if (body == null) body = pointing();
         if (body == null) body = aimed != null ? aimed : toldFor > 0 && told != null && told.isAlive() ? told : null;
         var state = body == null ? null : LASTING.get(body.getId());
         if (state == null) return;
         String key = "hand.mcyukkuri." + state.name().toLowerCase(Locale.ROOT);
         var use = mc.options.keyUse.getTranslatedKeyMessage();
         var what = Component.translatable(key, body.getDisplayName());
-        var ends = Component.translatable(state.inHand() || aimed == body ? "hand.mcyukkuri.end" : "hand.mcyukkuri.end.aim", use, Component.translatable(key + ".end"));
+        var ends = Component.translatable(state.busyHand() || aimed == body ? "hand.mcyukkuri.end" : "hand.mcyukkuri.end.aim", use, Component.translatable(key + ".end"));
         var font = mc.font;
         int gap = 8, w = font.width(what) + gap + font.width(ends), x = (g.guiWidth() - w) / 2, y = g.guiHeight() - MARGIN;
         g.fill(x - 5, y - 3, x + w + 5, y + 11, WheelPalette.FILL_DEAD);

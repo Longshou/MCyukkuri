@@ -980,12 +980,14 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     }
     public String contactPose(){ return sync().contactPose(); }
     public float contactTurn(){ return sync().contactTurn(); }
+    public int contactOperator(){ return sync().contactOperator(); }
     public String hatMotion(){ return sync().hatMotion(); }
     public float hatPhase(){ return sync().hatPhase(); }
     public float hatPhase(float partial){ return sync().hatPhase(partial); }
     public void syncHatMotion(String motion,float phase){ sync().syncHatMotion(motion, phase); }
     public int visibleHairLoss(){ return sync().visibleHairLoss(); }
     public void syncOperation(String pose,float turn){ sync().syncOperation(pose, turn); }
+    public void syncOperationOperator(int entityId){ sync().syncOperationOperator(entityId); }
     public void syncOperationAnchor(BlockPos anchor){ sync().syncOperationAnchor(anchor); }
     public BlockPos contactAnchor(){ return sync().contactAnchor(); }
     public void syncOperationWound(UUID wound){sync().syncOperationWound(wound);}

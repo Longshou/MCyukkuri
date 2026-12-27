@@ -19,8 +19,9 @@ public final class HandHold {
     public enum Act { STROKE, SQUEEZE, EASE, END }
 
     /** What goes on until the player ends it, as the line on that player's screen names it. */
-    public enum Lasting { NONE, HELD, PRESSED, COME, FOLLOW, STAY, NEST;
+    public enum Lasting { NONE, HELD, PRESSED, COME, FOLLOW, STAY, NEST, POINT;
         public boolean inHand() { return this == HELD || this == PRESSED; }
+        public boolean busyHand() { return inHand() || this == POINT; }
     }
 
     private HandHold() {}
@@ -35,6 +36,8 @@ public final class HandHold {
                 case EASE -> hand.ease();
                 case END -> hand.letGo(player);
             }
+        } else if (act == Act.END && body.pet().owned(player) && body.pet().care().commands().current() == CommandMath.Command.POINT) {
+            body.pet().care().commands().lowerPoint(player);
         } else if (act == Act.END && body.pet().owned(player) && body.pet().care().commands().active())
             InteractionDispatch.perform(player, body, CareAction.CMD_FREE);
     }
@@ -45,12 +48,20 @@ public final class HandHold {
             case FOLLOW -> Lasting.FOLLOW;
             case STAY -> Lasting.STAY;
             case NEST -> Lasting.NEST;
+            case POINT -> Lasting.POINT;
         };
     }
 
     /** Tells the pet's owner's screen that this command runs from now on, or (null) that none does. */
     public static void commanded(YukkuriEntity pet, UUID owner, CommandMath.Command command) {
         tell(pet, owner, command == null ? Lasting.NONE : of(command));
+    }
+
+    /** Broadcasts whether this player's arm is raised to point at the crosshair for this pet (for first- and third-person rendering). */
+    public static void tellPointing(YukkuriEntity pet, UUID player, boolean active) {
+        if (player == null) return;
+        if (((ServerLevel) pet.level()).getServer().getPlayerList().getPlayer(player) instanceof ServerPlayer online && !(online instanceof FakePlayer))
+            PacketDistributor.sendToPlayersTrackingEntityAndSelf(online, new HandPayload.Pointing(online.getId(), pet.getId(), active));
     }
 
     static void tell(YukkuriEntity body, UUID player, Lasting state) {

@@ -19,6 +19,7 @@ public final class HandPayload {
             if (context.player() instanceof ServerPlayer player) HandHold.act(player, payload.entityId(), payload.act());
         }));
         registrar.playToClient(Lasting.TYPE, Lasting.CODEC, (payload, context) -> context.enqueueWork(() -> Lasting.receiver.accept(payload)));
+        registrar.playToClient(Pointing.TYPE, Pointing.CODEC, (payload, context) -> context.enqueueWork(() -> Pointing.receiver.accept(payload)));
     }
 
     public record Act(int entityId, HandHold.Act act) implements CustomPacketPayload {
@@ -41,5 +42,18 @@ public final class HandPayload {
         public static void installClientReceiver(Consumer<Lasting> consumer) { receiver = consumer; }
 
         @Override public Type<Lasting> type() { return TYPE; }
+    }
+
+    /** Whether this player's arm is currently pointing at the crosshair for this pet (sent to trackers and self for arm posing). */
+    public record Pointing(int playerId, int petId, boolean active) implements CustomPacketPayload {
+        private static final Type<Pointing> TYPE = new Type<>(MCYukkuri.id("hand_pointing"));
+        private static final StreamCodec<RegistryFriendlyByteBuf, Pointing> CODEC = StreamCodec.of(
+                (buf, payload) -> { buf.writeVarInt(payload.playerId()); buf.writeVarInt(payload.petId()); buf.writeBoolean(payload.active()); },
+                buf -> new Pointing(buf.readVarInt(), buf.readVarInt(), buf.readBoolean()));
+        private static Consumer<Pointing> receiver;
+
+        public static void installClientReceiver(Consumer<Pointing> consumer) { receiver = consumer; }
+
+        @Override public Type<Pointing> type() { return TYPE; }
     }
 }

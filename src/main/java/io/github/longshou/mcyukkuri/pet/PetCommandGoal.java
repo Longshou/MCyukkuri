@@ -6,6 +6,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.cognition.Ability;
+import io.github.longshou.mcyukkuri.cognition.SkillMath.Attempt;
 import io.github.longshou.mcyukkuri.family.FamilyNest;
 import io.github.longshou.mcyukkuri.life.Facilities;
 import io.github.longshou.mcyukkuri.intent.Chooser;
@@ -55,10 +56,10 @@ public final class PetCommandGoal extends DriveGoal {
     private Command command;
     private Arrival arrival;
     private long begun, startedAt, commandBegan, lureAt, lookingUntil, yawnUntil;
-    private int wait, dwell, lookbacks, comeRing;
-    private boolean trailing, distracted, fidgeted, restless, hopOk, scolded, settled, facingWall, bedtime;
+    private int wait, dwell, lookbacks, comeRing, handledSeq;
+    private boolean trailing, distracted, fidgeted, restless, hopOk, scolded, settled, facingWall, bedtime, goingPoint, arrivedPoint, rewardPoint;
     private Entity lure;
-    private Vec3 anchor, comeOwnerAt;
+    private Vec3 anchor, comeOwnerAt, pointTarget;
     /** The farthest a staying pet has been pushed from where it was told to stay. */
     private double drift;
 
@@ -118,14 +119,17 @@ public final class PetCommandGoal extends DriveGoal {
         hopOk = !BodyAbility.cannotSpring(pet) && pet.childhood().canJump();
         begun = startedAt = pet.level().getGameTime();
         commandBegan = commands().issued();
-        trailing = distracted = fidgeted = settled = facingWall = bedtime = false;
+        trailing = distracted = fidgeted = settled = facingWall = bedtime = goingPoint = arrivedPoint = rewardPoint = false;
         lookbacks = 0;
         comeRing = 0;
+        handledSeq = 0;
         comeOwnerAt = owner.position();
+        pointTarget = null;
         lookingUntil = yawnUntil = 0;
         lure = null;
         lureAt = begun + CommandMath.LURE_ROLL;
-        anchor = pet.position();
+        var override = commands().takeAnchorOverride();
+        anchor = override != null ? override : pet.position();
         drift = 0;
         restless = pet.getRandom().nextDouble() < CommandMath.restlessness(traits.selfControl());
         int obedience = pet.pet().obedience();
@@ -148,6 +152,10 @@ public final class PetCommandGoal extends DriveGoal {
                 commands().started(CommandMath.stayTicks(obedience, traits.selfControl(), pet.skills().grade(Ability.WAIT)));
                 acknowledge();
             }
+            case POINT -> {
+                commands().started(CommandMath.followTicks(obedience, traits.attachment()));
+                acknowledge();
+            }
             case NEST -> {
                 boolean directScold = traits.recentlyScolded(owner.getUUID()) || pet.pet().conscience().payingTo(owner);
                 bedtime = !directScold && PetBedtime.ready(pet.level().getDayTime(), pet.life().energy(), pet.life().drowsy());
@@ -164,15 +172,18 @@ public final class PetCommandGoal extends DriveGoal {
         return kind == EmotionCourse.Kind.GRIEF || kind == EmotionCourse.Kind.TERROR;
     }
 
-    /** What the call shows at once: the pet's face turns to the owner in the manner its dread and tie to the owner give it. */
-    private void acknowledge() {
-        String face = switch (arrival) {
+    private String arrivalFace() {
+        return switch (arrival) {
             case EAGER -> "happy";
             case PLAIN -> "closed_smile";
             case WARY -> "teary";
             case AFRAID -> "afraid";
         };
-        pet.showReaction(face, "", FaceRules.Tier.SHORT);
+    }
+
+    /** What the call shows at once: the pet's face turns to the owner in the manner its dread and tie to the owner give it. */
+    private void acknowledge() {
+        pet.showReaction(arrivalFace(), "", FaceRules.Tier.SHORT);
         pet.getLookControl().setLookAt(owner, 30, 30);
     }
 
@@ -184,6 +195,7 @@ public final class PetCommandGoal extends DriveGoal {
             case FOLLOW -> follow();
             case STAY -> stay();
             case NEST -> nest();
+            case POINT -> point();
         }
     }
 
@@ -310,6 +322,95 @@ public final class PetCommandGoal extends DriveGoal {
         return best;
     }
 
+    // point
+
+    private Vec3 ownerHandPos() {
+        return owner.getEyePosition().add(owner.getLookAngle().scale(0.65)).add(0, -0.25, 0);
+    }
+
+    private void lookAtHand() {
+        var hand = ownerHandPos();
+        pet.getLookControl().setLookAt(hand.x, hand.y, hand.z, 30, 30);
+    }
+
+    private void point() {
+        int seq = commands().settledSeq();
+        if (seq != handledSeq) {
+            handledSeq = seq;
+            var spot = commands().settledSpot();
+            if (spot != null && Senses.sees(pet, owner)) {
+                int grade = pet.skills().grade(Ability.READ_HAND);
+                if (grade == 0) {
+                    commands().markUntaughtWatched();
+                    pet.pet().lessons().openFeedback(owner, Ability.READ_HAND, true);
+                    goingPoint = arrivedPoint = false;
+                    pointTarget = null;
+                    beat(YukkuriAction.LOOK_AROUND, "confused_small", "cmd_point_watch");
+                    GameplayLog.event(pet, "command", "point attempt grade=0 result=LOOK_HAND seq={}", seq);
+                } else {
+                    var attempt = pet.skills().attempt(Ability.READ_HAND);
+                    if (attempt == Attempt.DONE) {
+                        commands().setUnderstood(spot, CommandMath.followTicks(pet.pet().obedience(), pet.life().personality().attachment()));
+                        pointTarget = spot;
+                        goingPoint = true;
+                        arrivedPoint = rewardPoint = false;
+                        beat(YukkuriAction.NOD, arrivalFace(), "cmd_point_go");
+                        GameplayLog.event(pet, "command", "point attempt grade={} result=DONE seq={} spot={}", grade, seq, PetCommands.format(spot));
+                    } else if (attempt == Attempt.CLUMSY) {
+                        pet.pet().lessons().openFeedback(owner, Ability.READ_HAND, false);
+                        goingPoint = arrivedPoint = false;
+                        beat(YukkuriAction.LOOK_AROUND, "confused_small", "cmd_point_watch");
+                        GameplayLog.event(pet, "command", "point attempt grade={} result=CLUMSY seq={}", grade, seq);
+                    } else {
+                        goingPoint = arrivedPoint = false;
+                        beat(YukkuriAction.SHY, "pursed", "cmd_point_watch");
+                        GameplayLog.event(pet, "command", "point attempt grade={} result=DEFIED seq={}", grade, seq);
+                    }
+                }
+            } else if (spot != null) {
+                GameplayLog.event(pet, "command", "point ignored reason=not_seen seq={}", seq);
+            }
+        }
+        if (goingPoint && pointTarget != null) {
+            if (pet.position().distanceToSqr(pointTarget) <= PointingMath.ARRIVE_RADIUS * PointingMath.ARRIVE_RADIUS) {
+                goingPoint = false;
+                arrivedPoint = true;
+                SurfaceApproach.halt(pet);
+                SurfaceApproach.face(pet, SurfaceApproach.yaw(pet.position(), owner.position()));
+                pet.getLookControl().setLookAt(owner, 30, 30);
+                switch (arrival) {
+                    case EAGER -> beat(hopOk ? YukkuriAction.JOY_JUMP : YukkuriAction.GREET, "happy", "cmd_point_arrived");
+                    case PLAIN -> beat(YukkuriAction.GREET, "closed_smile", "cmd_point_arrived");
+                    case WARY -> beat(YukkuriAction.SHY, "teary", "cmd_point_arrived");
+                    case AFRAID -> beat(YukkuriAction.TREMBLE, "afraid", "cmd_point_arrived");
+                }
+                if (!rewardPoint) {
+                    rewardPoint = true;
+                    pet.skills().practise(Ability.READ_HAND, 1, "daily");
+                    pet.pet().lessons().openFeedback(owner, Ability.READ_HAND, true);
+                }
+                GameplayLog.event(pet, "command", "point arrived seq={} spot={} grade={} looked_back=true", handledSeq,
+                        PetCommands.format(pointTarget), pet.skills().grade(Ability.READ_HAND));
+                return;
+            }
+            double speed = hopOk || arrival.speed < 1.15 ? arrival.speed : 1;
+            if (SurfaceApproach.walkResult(pet, pointTarget, null, speed) == SurfaceApproach.Result.BLOCKED) {
+                goingPoint = false;
+                SurfaceApproach.halt(pet);
+                beat(YukkuriAction.LOOK_AROUND, "confused_small", "cmd_lost");
+                GameplayLog.event(pet, "command", "point unreachable seq={} spot={}", handledSeq, PetCommands.format(pointTarget));
+            }
+            return;
+        }
+        if (arrivedPoint && pointTarget != null && pet.distanceToSqr(pointTarget) > 2.25) {
+            SurfaceApproach.walkResult(pet, pointTarget, null, 1);
+            return;
+        }
+        SurfaceApproach.halt(pet);
+        if (arrivedPoint) pet.getLookControl().setLookAt(owner, 30, 30);
+        else lookAtHand();
+    }
+
     // stay
 
     private void stay() {
@@ -403,6 +504,7 @@ public final class PetCommandGoal extends DriveGoal {
     @Override public void end(String reason) {
         if (command == Command.STAY) GameplayLog.event(pet, "command", "stay held drift={} restless={} fidgeted={}", Math.round(drift * 10) / 10.0, restless, fidgeted);
         SurfaceApproach.stopWalking(pet);
+        pointTarget = null;
         lure = null;
         owner = null;
         command = null;

@@ -54,7 +54,7 @@ public final class CareWheel {
     private static final List<Group> PET = List.of(
             new Group("warm", List.of("rub", "lift", "praise")),
             new Group("talk", List.of("ask", "ask_good", "question", "decline_event")),
-            new Group("command", List.of("cmd_come", "cmd_follow", "cmd_stay", "cmd_nest")),
+            new Group("command", List.of("cmd_come", "cmd_follow", "cmd_stay", "cmd_point", "cmd_nest")),
             new Group("wear", List.of("unwrap", "take_accessory", "remove_badge")),
             new Group("discipline", List.of("cold", "flick", "dislike", "lay_down")),
             new Group("play", List.of("sing", "exercise", "lie_command", "show_rump")));

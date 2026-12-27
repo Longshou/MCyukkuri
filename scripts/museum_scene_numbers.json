@@ -503,6 +503,7 @@
     "malnutrition_care": "MD-46",
     "greet_forced": "MD-47",
     "home_attacked": "MD-48",
-    "swaddle_grown": "MD-49"
+    "swaddle_grown": "MD-49",
+    "hand_point": "MD-73"
   }
 }

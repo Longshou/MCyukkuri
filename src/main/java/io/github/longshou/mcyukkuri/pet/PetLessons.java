@@ -331,6 +331,24 @@ public final class PetLessons {
         animal.mind().ease(5, "warm", animal.pet().owner(), 200);
         animal.life().personality().experienced(Trait.SELF_CONTROL, 1, "lesson_reward");
     }
+    /** Opens the existing praise/sweet feedback window for a live gesture attempt without starting a directed lesson or cooldown. */
+    public void openFeedback(Player trainer, Ability skill, boolean success) {
+        if (animal.level().isClientSide || !animal.isAlive() || !animal.pet().isPet() || !animal.pet().owned(trainer)) return;
+        if (state == State.RUNNING) return;
+        if (state == State.AWAITING && (kind != skill || !trainer.getUUID().equals(owner))) return;
+        kind = skill; owner = trainer.getUUID(); completed = success; state = State.AWAITING; feedbackLeft = FEEDBACK_WINDOW;
+        if (markCard != null) Staging.removeCard(level(), markCard);
+        markCard = Staging.card(level(), animal.position().add(0, animal.getBbHeight() + .6, 0),
+                Component.translatable("pet.mcyukkuri.card.feedback"), FEEDBACK_WINDOW + 10, 1.6f);
+    }
+    /** Gives the owner a fresh feedback window after lowering the pointing hand when the pet just responded to it. */
+    public void refreshFeedback(UUID trainer, Ability skill) {
+        if (animal.level().isClientSide || state != State.AWAITING || kind != skill || !trainer.equals(owner)) return;
+        feedbackLeft = FEEDBACK_WINDOW;
+        if (markCard != null) Staging.removeCard(level(), markCard);
+        markCard = Staging.card(level(), animal.position().add(0, animal.getBbHeight() + .6, 0),
+                Component.translatable("pet.mcyukkuri.card.feedback"), FEEDBACK_WINDOW + 10, 1.6f);
+    }
     private void end() {
         state = State.IDLE;
         feedbackLeft = routineObserveLeft = 0;

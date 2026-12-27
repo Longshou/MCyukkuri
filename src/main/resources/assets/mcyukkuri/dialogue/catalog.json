@@ -677509,6 +677509,159 @@
     "variant": "cocky"
   },
   {
+    "id": "cmd_point_watch.plain",
+    "key": "dialogue.mcyukkuri.original.cmd_point_watch.plain",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "cmd_point_watch"
+    ],
+    "ticks": 171,
+    "sound": ""
+  },
+  {
+    "id": "cmd_point_watch.timid",
+    "key": "dialogue.mcyukkuri.original.cmd_point_watch.timid",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "cmd_point_watch"
+    ],
+    "ticks": 175,
+    "sound": "",
+    "variant": "timid"
+  },
+  {
+    "id": "cmd_point_watch.warm",
+    "key": "dialogue.mcyukkuri.original.cmd_point_watch.warm",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "cmd_point_watch"
+    ],
+    "ticks": 119,
+    "sound": "",
+    "variant": "warm"
+  },
+  {
+    "id": "cmd_point_watch.cocky",
+    "key": "dialogue.mcyukkuri.original.cmd_point_watch.cocky",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "cmd_point_watch"
+    ],
+    "ticks": 155,
+    "sound": "",
+    "variant": "cocky"
+  },
+  {
+    "id": "cmd_point_go.plain",
+    "key": "dialogue.mcyukkuri.original.cmd_point_go.plain",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "cmd_point_go"
+    ],
+    "ticks": 107,
+    "sound": ""
+  },
+  {
+    "id": "cmd_point_go.timid",
+    "key": "dialogue.mcyukkuri.original.cmd_point_go.timid",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "cmd_point_go"
+    ],
+    "ticks": 103,
+    "sound": "",
+    "variant": "timid"
+  },
+  {
+    "id": "cmd_point_go.warm",
+    "key": "dialogue.mcyukkuri.original.cmd_point_go.warm",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "cmd_point_go"
+    ],
+    "ticks": 147,
+    "sound": "",
+    "variant": "warm"
+  },
+  {
+    "id": "cmd_point_go.cocky",
+    "key": "dialogue.mcyukkuri.original.cmd_point_go.cocky",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "cmd_point_go"
+    ],
+    "ticks": 123,
+    "sound": "",
+    "variant": "cocky"
+  },
+  {
+    "id": "cmd_point_arrived.plain",
+    "key": "dialogue.mcyukkuri.original.cmd_point_arrived.plain",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "cmd_point_arrived"
+    ],
+    "ticks": 87,
+    "sound": ""
+  },
+  {
+    "id": "cmd_point_arrived.timid",
+    "key": "dialogue.mcyukkuri.original.cmd_point_arrived.timid",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "cmd_point_arrived"
+    ],
+    "ticks": 163,
+    "sound": "",
+    "variant": "timid"
+  },
+  {
+    "id": "cmd_point_arrived.warm",
+    "key": "dialogue.mcyukkuri.original.cmd_point_arrived.warm",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "cmd_point_arrived"
+    ],
+    "ticks": 115,
+    "sound": "",
+    "variant": "warm"
+  },
+  {
+    "id": "cmd_point_arrived.cocky",
+    "key": "dialogue.mcyukkuri.original.cmd_point_arrived.cocky",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "cmd_point_arrived"
+    ],
+    "ticks": 119,
+    "sound": "",
+    "variant": "cocky"
+  },
+  {
     "id": "deficient_babble",
     "key": "dialogue.mcyukkuri.deficient.babble",
     "origin": "project-original",

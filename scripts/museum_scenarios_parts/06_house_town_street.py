@@ -4401,3 +4401,88 @@ add('pet_owner_hand', 'house', '抱起、放下、松手与弃养：按关系与
                        r'\[interaction\][^\n]*owner_hand moment=abandoned variant=confused ',
                        r'\[interaction\][^\n]*owner_hand moment=abandoned variant=hostile '],
                forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled\b']))
+
+# ====================================================================================================== pointing for pets & player arm (MD-73)
+_hp_untaught = _uuid_text('hand_point', 'untaught')
+_hp_taught = _uuid_text('hand_point', 'taught')
+_hp_baby = _uuid_text('hand_point', 'baby')
+
+
+def _look_floor(dx, dz):
+    return f'execute positioned ~{dx} ~-0.05 ~{dz} run yukkuri scenario tool_operator look_pos'
+
+
+_hp_cmds = [
+    (1, 'yukkuri scenario tool_operator enter'),
+    *_owner_assign('hp_untaught', 'hp_taught', 'hp_baby'),
+    # Phase 1: untaught pet stares at the pointing hand instead of walking, then learns grade 1 from praise (+1) and a sweet (+2).
+    (20, _owner_to(-3, 5)),
+    (25, f'yukkuri scenario care_click {sel("hp_untaught")} cmd_point'),
+    (26, _look_floor(-3, -2)),
+    (65, f'yukkuri scenario care_click {sel("hp_untaught")} wheel_praise'),
+    (75, f'yukkuri scenario care_click {sel("hp_untaught")} hand_end'),
+    (80, f'yukkuri scenario care_click {sel("hp_untaught")} owner_sweet_candy'),
+    # Phase 2: trained pet ignores a quick sweep (< 1s per spot), walks to spot A once still > 1s, moves to spot B, stays on right click, frees on second.
+    (190, _owner_to(3, 5)),
+    (195, f'yukkuri scenario care_click {sel("hp_taught")} cmd_point'),
+    (196, _look_floor(6, -2)),
+    (208, _look_floor(1, -2)),
+    (220, _look_floor(4, -3)),
+    (360, _look_floor(7, 1)),
+    (520, f'yukkuri scenario care_click {sel("hp_taught")} hand_end'),
+    (550, f'yukkuri scenario care_click {sel("hp_taught")} hand_end'),
+    (580, 'yukkuri scenario tool_operator leave'),
+]
+
+
+def _hand_point_check(window):
+    # Untaught pet must watch the hand rather than walk on the settled point, then learn read_hand grade 1 via praise + sweet.
+    if not re.search(rf'\[command\][^\n]*uuid={_hp_untaught} [^\n]*point attempt grade=0 result=LOOK_HAND ', window):
+        return 'Untaught pet must stare at the pointing hand (result=LOOK_HAND)'
+    if re.search(rf'\[command\][^\n]*uuid={_hp_untaught} [^\n]*point attempt grade=\d+ result=DONE ', window):
+        return 'Untaught pet must not understand and walk to the pointed spot before learning'
+    if not re.search(rf'\[skill\][^\n]*uuid={_hp_untaught} [^\n]*learned ability=READ_HAND grade=1 source=feedback', window):
+        return 'Untaught pet must learn READ_HAND grade 1 from praise and sweet feedback'
+    # Taught pet: quick sweep stops must NOT settle; spot A (4,-3) and spot B (7,1) must settle and be reached, then lowered -> STAY -> released.
+    settled = re.findall(rf'\[command\][^\n]*uuid={_hp_taught} t=(\d+) [^\n]*point settled seq=(\d+) spot=\(([-\d.]+),([-\d.]+),([-\d.]+)\) still=(\d+)', window)
+    if len(settled) < 2:
+        return f'Taught pet must receive two settled points (A and B), got {settled}'
+    if int(settled[0][5]) < 21 or int(settled[1][5]) < 21:
+        return f'Points must settle strictly after 1 second (>= 21 ticks), got {settled}'
+    if not re.search(rf'\[command\][^\n]*uuid={_hp_taught} [^\n]*point arrived seq=1 [^\n]*looked_back=true', window):
+        return 'Taught pet must arrive at spot A and look back'
+    if not re.search(rf'\[command\][^\n]*uuid={_hp_taught} [^\n]*point arrived seq=2 [^\n]*looked_back=true', window):
+        return 'Taught pet must arrive at spot B and look back'
+    if not re.search(rf'\[command\][^\n]*uuid={_hp_taught} [^\n]*point lowered -> STAY ', window):
+        return 'Right click must lower the hand and leave the pet staying at the last understood spot'
+    if not re.search(rf'\[command\][^\n]*uuid={_hp_taught} [^\n]*ended kind=STAY reason=released ', window):
+        return 'Second right click must free the pet from STAY'
+    return None
+
+
+add('hand_point', 'meadow', '指路与手臂：停稳一秒才认、教看手势、单双手', '指路与玩家手臂',
+    '左边未学「看手势」的灵梦：对它选「指挥」→「指那边」，指稳超过 1 秒它仍只盯着你的手；收手后夸它并喂甜食就能学会。'
+    '右边熟练的魔理沙：晃得太快不理会，指稳超过 1 秒才走过去回头看；右键收手它留在最后看懂处，再右键放开。'
+    '切到第三人称，抱起小灵梦（单手）和成体魔理沙（双手）、按住左键捏以及指路时看手臂动作。',
+    '约 35 秒', [
+        *_call_court,
+        block(4, -1, -3, 'minecraft:light_blue_wool'),
+        block(7, -1, 1, 'minecraft:yellow_wool'),
+        block(-3, -1, -2, 'minecraft:pink_wool'),
+        yk('reimu', -3, 2, 'hp_untaught', uuid=uid('hand_point', 'untaught'), label='未学·灵梦', lead=True, yaw=0,
+           boldness=60, attachment=80, intelligence=60, self_control=75, nutrition=50, extra=_CALM),
+        yk('marisa', 3, 1, 'hp_taught', uuid=uid('hand_point', 'taught'), label='熟练·魔理沙', yaw=0,
+           boldness=50, attachment=90, intelligence=80, self_control=100, friendliness=80, skills={'read_hand': 9}, extra=_CALM),
+        yk('reimu', 0, 2, 'hp_baby', uuid=uid('hand_point', 'baby'), stage='baby', label='单手·赤油', yaw=0,
+           boldness=50, attachment=80, extra=_CALM),
+        *own('hp_untaught'), *own('hp_taught'), *own('hp_baby')],
+    give=['mcyukkuri:sweet_candy 16'], env=DAY, vantage=(0, 8, 180, 22),
+    smoke=dict(ticks=630, commands=_hp_cmds, verify=_hand_point_check,
+               expect=[r'\[command\][^\n]*point settled seq=1 ',
+                       r'\[command\][^\n]*point attempt grade=0 result=LOOK_HAND ',
+                       r'\[skill\][^\n]*learned ability=READ_HAND grade=1 source=feedback',
+                       r'\[command\][^\n]*point arrived seq=1 [^\n]*looked_back=true',
+                       r'\[command\][^\n]*point arrived seq=2 [^\n]*looked_back=true',
+                       r'\[command\][^\n]*point lowered -> STAY ',
+                       r'\[command\][^\n]*ended kind=STAY reason=released '],
+               forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled\b']))
