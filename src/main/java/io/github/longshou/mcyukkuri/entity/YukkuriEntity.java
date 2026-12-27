@@ -55,6 +55,7 @@ import io.github.longshou.mcyukkuri.family.FamilyLife;
 import io.github.longshou.mcyukkuri.family.FamilyNest;
 import io.github.longshou.mcyukkuri.family.KinProtection;
 import io.github.longshou.mcyukkuri.family.KinWitness;
+import io.github.longshou.mcyukkuri.perception.DangerMemory;
 import io.github.longshou.mcyukkuri.perception.PersonAwareness;
 import io.github.longshou.mcyukkuri.perception.ThreatEvidence;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -935,6 +936,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public Drive drive() { return component(YukkuriComponents.DRIVE); }
     /** The person it has in mind, as far as it knows. */
     public PersonAwareness person() { return component(YukkuriComponents.PERSON); }
+    /** The one lasting, saved memory of danger (humans, hunters, hostile kin, dangerous places, home wear). */
+    public DangerMemory danger() { return component(YukkuriComponents.DANGER); }
     public Skills skills() { return component(YukkuriComponents.SKILLS); }
     public Conditions conditions() { return component(YukkuriComponents.CONDITIONS); }
     /** Shop stock at its window: customers met by its own drives, a neighbour's departure seen off (docs/FEATURES.md). */

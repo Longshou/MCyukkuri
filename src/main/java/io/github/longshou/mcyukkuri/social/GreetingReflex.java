@@ -35,8 +35,6 @@ import net.minecraft.world.entity.player.Player;
  * After the reflex line finishes, the true feeling surfaces as a short after-beat.
  */
 public final class GreetingReflex {
-    /** Window (ticks, 30 s) during which a recent blow from this caller counts as "just beaten by them". */
-    private static final int RECENT_BLOW_TICKS = 600;
     /** Minimum interval (ticks) between witness torment notifications triggered by one victim. */
     private static final int WITNESS_INTERVAL = 100;
     /** Gap (ticks) after the reflex line finishes before the after-beat surfaces. */
@@ -51,7 +49,7 @@ public final class GreetingReflex {
         SLEEPY("greet_sleepy", "waking", YukkuriAction.GREET, After.STARTLE),
         MOUTH_FULL("greet_mouth_full", "mouth_full", YukkuriAction.GREET, null),
         HURT("greet_hurt", "squeezed_frown", YukkuriAction.BRACE, After.SOB),
-        AFRAID("greet_afraid", "afraid", YukkuriAction.TREMBLE, After.STARTLE),
+        AFRAID("greet_afraid", "forced_smile_teary", YukkuriAction.TREMBLE, After.STARTLE),
         BEATEN("greet_beaten", "teary_frown", YukkuriAction.TREMBLE, After.SOB),
         ANGRY("greet_angry", "angry", YukkuriAction.PUFF, After.RESENT),
         EXHAUSTED("greet_exhausted", "sleepy", YukkuriAction.DROOP, null),
@@ -74,7 +72,7 @@ public final class GreetingReflex {
     }
 
     public enum After {
-        STARTLE("greet_after_startle", "confused_small", YukkuriAction.MOOD_FLICK),
+        STARTLE("greet_after_startle", "blurted_clamp", YukkuriAction.MOOD_FLICK),
         SOB("greet_after_sob", "squeezed_sob", YukkuriAction.COWER),
         RESENT("greet_after_resent", "hmph", YukkuriAction.SULK);
 
@@ -124,16 +122,13 @@ public final class GreetingReflex {
     }
 
     /**
-     * Single query for "was I just struck by this caller?" (wp-danger-1227 replaces the backing lookup with lasting memory).
+     * Single query for "does this body remember being directly struck by this caller?"
+     * Backed solely by {@code body.danger().offenseOf(caller)}; own owner slaps stay under {@link OwnerFear}.
      */
     public static boolean recentlyStruckBy(YukkuriEntity entity, UUID caller) {
-        if (caller == null) return false;
-        var last = entity.getLastHurtByMob();
-        if (last != null && last.getUUID().equals(caller) && entity.tickCount - entity.getLastHurtByMobTimestamp() <= RECENT_BLOW_TICKS) {
-            return true;
-        }
-        if (entity.mind().since(caller, "wounded") <= RECENT_BLOW_TICKS) return true;
-        return "struck_me".equals(entity.person().harmedKind(caller));
+        if (caller == null || entity.pet().ownedBy(caller)) return false;
+        var offense = entity.danger().offenseOf(caller);
+        return offense.active() && "struck_me".equals(offense.victimKind());
     }
 
     public static boolean isHiding(YukkuriEntity entity) {
@@ -473,6 +468,8 @@ public final class GreetingReflex {
                     || entity.life().personality().fear(caller.getUUID()) >= 20;
             return worried ? "mouth_full_worried" : "mouth_full";
         }
+        // Eyes screwed up and smiling: only while the blow itself still stings, never as the face it keeps.
+        if ((state == State.HURT || state == State.BEATEN) && entity.hurtTime > 0) return "forced_smile_pain";
         if (state == State.AFRAID && !fleeing && !hiding && entity.life().personality().boldness() < 40) {
             return "fawn_aside";
         }

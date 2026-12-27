@@ -122,8 +122,8 @@ def registry_problems(usage=None):
 def face_problems(doc=None):
     """Problems of the face atoms Java reads (FaceRules: the mood of a face off the plain rung, its valence); a test feeds a broken doc."""
     doc = doc or read(LIB/'expressions/registry.json')
-    temple = {icon['id'] for icon in read(ASSETS/'textures/emote/emotes.json')['emotes'] if 'eye' in icon}
-    found = [f'{face}: mark {row["mark"]!r} is not one of the marks at the temple {sorted(temple)}'
+    temple = {icon['id'] for icon in read(ASSETS/'textures/emote/emotes.json')['emotes'] if 'pieces' in icon}
+    found = [f'{face}: mark {row["mark"]!r} is not one of the marks on the face {sorted(temple)}'
              for face, row in doc['faces'].items() if 'mark' in row and row['mark'] not in temple]
     for face, row in doc['faces'].items():
         if row.get('frame_of'):

@@ -164,7 +164,10 @@
     "birth_glad_relief": "expressions/presets/birth_glad_relief.json",
     "birth_glad_heavy": "expressions/presets/birth_glad_heavy.json",
     "birth_glad_wink": "expressions/presets/birth_glad_wink.json",
-    "birth_glad_laugh": "expressions/presets/birth_glad_laugh.json"
+    "birth_glad_laugh": "expressions/presets/birth_glad_laugh.json",
+    "blurted_clamp": "expressions/presets/blurted_clamp.json",
+    "forced_smile_teary": "expressions/presets/forced_smile_teary.json",
+    "forced_smile_pain": "expressions/presets/forced_smile_pain.json"
   },
   "parts": "expressions/parts/index.json",
   "source_coverage": "provenance/expression-coverage.json",
