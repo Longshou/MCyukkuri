@@ -82,7 +82,7 @@ public final class GreetingReflex {
     }
 
     /** Result returned to {@link YukkuriSocial#clickedTalk} / {@link YukkuriSocial#answerGreeting}. */
-    public record Reply(boolean spoke, State state, ForcedCall.Outcome outcome, boolean fleeing, boolean hiding) {}
+    public record Answered(boolean spoke, State state, ForcedCall.Outcome outcome, boolean fleeing, boolean hiding) {}
 
     private GreetingReflex() {}
 
@@ -219,12 +219,12 @@ public final class GreetingReflex {
     }
 
     /** Player right-click entry (non-owned) and forced greeting entry. */
-    public static Reply answerPlayer(YukkuriEntity entity, Player player) {
+    public static Answered answerPlayer(YukkuriEntity entity, Player player) {
         return answer(entity, player, true, "click");
     }
 
     /** Peer greeting entry (routes non-apology peer greetings through the exact same reflex). */
-    public static Reply answerPeer(YukkuriEntity entity, YukkuriEntity peer, String why) {
+    public static Answered answerPeer(YukkuriEntity entity, YukkuriEntity peer, String why) {
         return answer(entity, peer, false, why);
     }
 
@@ -232,20 +232,20 @@ public final class GreetingReflex {
      * Core reflex handler for both player clicks and peer greetings.
      * Unconscious, dying, stiff, inert, and broken-mind bodies stay silent.
      */
-    private static Reply answer(YukkuriEntity entity, LivingEntity caller, boolean directPlayer, String why) {
+    private static Answered answer(YukkuriEntity entity, LivingEntity caller, boolean directPlayer, String why) {
         if (!canSpeak(entity)) {
             GameplayLog.limited(entity, "social", "greet_silent", 40,
                     "greet reflex silent caller={} why={} dying={} sleeping={} drugSleep={} nonYukkuri={}",
                     caller == null ? null : caller.getUUID(), why,
                     entity.body().dying(), entity.life().isSleeping(), entity.life().drugSleep(), entity.mind().nonYukkuri());
-            return new Reply(false, State.GLAD, null, isFleeing(entity), isHiding(entity));
+            return new Answered(false, State.GLAD, null, isFleeing(entity), isHiding(entity));
         }
 
         long now = entity.level().getGameTime();
         boolean woke = false;
         if (entity.life().isSleeping()) {
             woke = entity.life().wakeForGreeting(caller);
-            if (!woke) return new Reply(false, State.SLEEPY, null, false, false);
+            if (!woke) return new Answered(false, State.SLEEPY, null, false, false);
         }
 
         boolean fleeing = isFleeing(entity);
@@ -331,7 +331,7 @@ public final class GreetingReflex {
                 Math.round(outcome.strain() * 100) / 100f,
                 Math.round(outcome.level() * 100) / 100f,
                 outcome.streak(), face, lineEvent, hiding, fleeing);
-        return new Reply(true, state, outcome, fleeing, hiding);
+        return new Answered(true, state, outcome, fleeing, hiding);
     }
 
     private static boolean ownerSafeForAfter(YukkuriEntity entity, LivingEntity caller) {
