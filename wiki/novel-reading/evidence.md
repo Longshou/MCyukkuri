@@ -1,6 +1,6 @@
 # 小说原文片段
 
-[证据索引](../reference-library/evidence.json) · [作品目录](README.md) · [设定差异](../hakkei-reference/lore/conflicts.md)
+[证据索引](evidence.json) · [作品目录](README.md) · [设定差异](../hakkei-reference/lore/conflicts.md)
 
 在索引的 `passages` 中按 `subjects`（种族、成长阶段）、`topics`（行为、生态、身体、社会）或 `situation` 查找。每条有原句、中文释义、正文定位、可用于制作的观察和对照来源。沿 `source` 到 `sources` 查作品卡与原文入口。小说里的叙述、角色说法和游戏采用规则各按所在来源理解。
 

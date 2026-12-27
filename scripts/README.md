@@ -129,6 +129,7 @@
 |`build_aquestalk_dialogue.py`|Build native Japanese lines through…|
 |`build_art_catalog.py`|Build art/CATALOG.md from tracked files…|
 |`build_ecology_audio.py`|Build two original, wordless yukkuri…|
+|`build_lore_wiki.py`|Build the local text wiki…|
 |`build_speech_tiers.py`|Generate art/dialogue/speech-tiers.json…|
 |`catalogue_hakkei_dialogue.py`|Read original Hakkei U CSVs, preserve…|
 |`daily_diverse_lines.py`|High-frequency daily dialogue lines with…|
@@ -294,9 +295,7 @@
 |`wiki_assets.py`|The expression / motion / performance…|
 |`wiki_ehentai_reference.py`|Archive selected public E-Hentai…|
 |`wiki_fandom.py`|Cache yukkuri.fandom.com wiki pages for…|
-|`wiki_image_tags.py`|Tag every wiki image with one resumable…|
 |`wiki_reference_library.py`|Maintain the wiki manga reference…|
-|`wiki_reference_topics.py`|Build/check game reference views from…|
 
 ### 单元测试
 
@@ -306,6 +305,7 @@
 |`test_asset_index.py`|Offline tests of the asset index…|
 |`test_behaviour_diff.py`|Unit tests for scripts/behaviour_diff.py.|
 |`test_behaviour_rules.py`|Unit tests for…|
+|`test_build_lore_wiki.py`|The local text wiki builds without dead…|
 |`test_build_script_index.py`|Unit tests and negative controls for…|
 |`test_busy.py`|Unit tests for scripts/busy.py playing…|
 |`test_capture_readout.py`|Offline unit tests for capture_readout.py…|

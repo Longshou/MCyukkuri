@@ -28,4 +28,4 @@
 
 ## 出处
 
-按动作、表情和场景找画面见[制作画面](../reference-library/image-evidence.md)与[参考库](../reference-library/README.md)；[身体动作与展示](../hakkei-reference/lore/behavior-actions.md)；表情与过渡规则见[演出准则](../../docs/PERFORMANCE_RULES.md)。
+按动作、表情和场景找画面见[制作画面](../art-references/README.md)与[参考库](../art-references/README.md)；[身体动作与展示](../hakkei-reference/lore/behavior-actions.md)；表情与过渡规则见[演出准则](../../docs/PERFORMANCE_RULES.md)。

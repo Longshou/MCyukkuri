@@ -11,6 +11,7 @@ import sys
 import build_review_catalog
 import build_preview_library
 from build_player_entries import write_entries
+from build_lore_wiki import Site
 from build_wiki_pages import build_wiki, check_wiki
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -90,6 +91,7 @@ def build(out, node='node', render=False):
     shutil.copy2(ROOT/'preview/review/player.html', out/'player.html')
     refresh_inbox(out, data['entries'])
     build_wiki(catalog, library, data, out)
+    Site(out/'lore').build()
     print(out/'index.html')
     return data
 

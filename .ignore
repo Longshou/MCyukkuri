@@ -1,6 +1,0 @@
-# Search tools (ripgrep) skip the generated picture tables: open them by path when you look for a picture.
-wiki/reference-library/*.md
-wiki/reference-library/*.json
-wiki/reference-library/*.html
-wiki/reference-library/topics/
-!wiki/reference-library/README.md

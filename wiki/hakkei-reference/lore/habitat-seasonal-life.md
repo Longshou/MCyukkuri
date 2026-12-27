@@ -170,7 +170,7 @@
 
 冬季必须保留反例：[N15](../../novel-reading/cards/N15.md)キノコ馬采用“寒冷本身不杀死油库里”的机制，与 N07 以及[EH15](../../art-references/ehentai/works/EH15.md)的冻死描写不同。本项目继续按 A3 取储粮与暖巢，不把相反作品揉成统一生理规律。[EH23](../../art-references/ehentai/works/EH23.md)第 5、6 页有室内暖炉、软垫、进食与休息，可以补足原先悲剧冬季资料偏多的场景表现。
 
-按[住所](../../reference-library/topics/habitat.md)、[季节与迁徙](../../reference-library/topics/environment.md)同时查图片和文字；具体比较见[交叉核对](../../reference-library/cross-checks.md)。
+按[住所](../../art-references/README.md)、[季节与迁徙](../../art-references/README.md)同时查图片和文字；具体比较见[交叉核对](../../novel-reading/cross-checks.md)。
 
 [共通生态](ecology.md) · [群落专题](../../yukkuri-communities.md) · [水生魔理沙](species/marisa/aquatic-marisa.md)
 

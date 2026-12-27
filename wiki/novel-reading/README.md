@@ -1,10 +1,10 @@
 # 小说与设定文
 
-[Wiki](../README.md) · [世界观与生态来源](../hakkei-reference/sources-lore.md) · [对白与情节来源](../hakkei-reference/sources-events.md) · [统一参考库](../reference-library/README.md) · [功能分册索引](../../docs/FEATURES.md)
+[Wiki](../README.md) · [世界观与生态来源](../hakkei-reference/sources-lore.md) · [对白与情节来源](../hakkei-reference/sources-events.md) · [统一参考库](../art-references/README.md) · [功能分册索引](../../docs/FEATURES.md)
 
 [按情境查小说原句和释义](evidence.md) · [按种族、阶段与情境查作品对白](../hakkei-reference/dialogue/evidence.md)
 
-本目录归档已完成核读的 119 张小说与设定文作品卡（`N01`–`N34`、`N36`–`N120`，编号 `N35` 空缺）。每张[作品卡](cards.json)保存作品题名、作者或转载署名、原始 URL、实际阅读范围、具体事实和该篇的限制。卡片只证明所记作品；未读续篇、评论、题名和搜索摘要不补成剧情或通则。同作译版、转载和改编关系见[交叉核对](../reference-library/cross-checks.md)，不重复计作独立见证。
+本目录归档已完成核读的 119 张小说与设定文作品卡（`N01`–`N34`、`N36`–`N120`，编号 `N35` 空缺）。每张[作品卡](cards.json)保存作品题名、作者或转载署名、原始 URL、实际阅读范围、具体事实和该篇的限制。卡片只证明所记作品；未读续篇、评论、题名和搜索摘要不补成剧情或通则。同作译版、转载和改编关系见[交叉核对](cross-checks.md)，不重复计作独立见证。
 
 ## 高优先级综述点名的作品
 
@@ -38,7 +38,7 @@
 
 ## 卡片范围
 
-`cards.json` 是作品卡的结构化目录；卡片中的“范围与限制”同时记录原文位置、作者关系、异作前提和不能推出的结论。文字卡进入游戏参考库时，另由 [game-annotations.json](../reference-library/game-annotations.json)标明具体用途或排除理由；这不改变原作事实与来源范围。
+`cards.json` 是作品卡的结构化目录；卡片中的“范围与限制”同时记录原文位置、作者关系、异作前提和不能推出的结论。文字卡进入游戏参考库时，另由 [game-annotations.json](../art-references/README.md)标明具体用途或排除理由；这不改变原作事实与来源范围。
 
 ## 新增非 e-hentai 来源核读（`yugyakuss.seesaa.net`，2026-11-27）
 

@@ -1,0 +1,6747 @@
+{
+ "sources": {
+  "EH01-001": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH01.md",
+   "path": "wiki/art-references/ehentai/images/EH01/001.jpg"
+  },
+  "EH01-002": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH01.md",
+   "path": "wiki/art-references/ehentai/images/EH01/002.jpg"
+  },
+  "EH01-004": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH01.md",
+   "path": "wiki/art-references/ehentai/images/EH01/004.jpg"
+  },
+  "EH02-005": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH02.md",
+   "path": "wiki/art-references/ehentai/images/EH02/005.webp"
+  },
+  "EH02-006": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH02.md",
+   "path": "wiki/art-references/ehentai/images/EH02/006.webp"
+  },
+  "EH02-007": {
+   "medium": "manga",
+   "edition": "中文译页",
+   "record": "wiki/art-references/ehentai/works/EH02.md"
+  },
+  "EH02-008": {
+   "medium": "manga",
+   "edition": "中文译页",
+   "record": "wiki/art-references/ehentai/works/EH02.md",
+   "path": "wiki/art-references/ehentai/images/EH02/008.webp"
+  },
+  "EH03-002": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH03.md",
+   "path": "wiki/art-references/ehentai/images/EH03/002.webp"
+  },
+  "EH03-003": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH03.md",
+   "path": "wiki/art-references/ehentai/images/EH03/003.webp"
+  },
+  "EH03-007": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH03.md",
+   "path": "wiki/art-references/ehentai/images/EH03/007.webp"
+  },
+  "EH06-006": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH06.md"
+  },
+  "EH08-005": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH08.md",
+   "path": "wiki/art-references/ehentai/images/EH08/005.webp"
+  },
+  "EH08-006": {
+   "medium": "manga",
+   "edition": "现存中文图页",
+   "record": "wiki/art-references/ehentai/works/EH08.md",
+   "path": "wiki/art-references/ehentai/images/EH08/006.webp"
+  },
+  "EH11-007": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH11.md"
+  },
+  "EH13-001": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH13.md"
+  },
+  "EH14-005": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH14.md",
+   "path": "wiki/art-references/ehentai/images/EH14/005.jpg"
+  },
+  "EH14-007": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH14.md"
+  },
+  "EH16-009": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH16.md",
+   "path": "wiki/art-references/ehentai/images/EH16/009.webp"
+  },
+  "EH18-002": {
+   "medium": "illustrated_prose",
+   "edition": "中文译页",
+   "record": "wiki/art-references/ehentai/works/EH18.md"
+  },
+  "EH18-003": {
+   "medium": "illustrated_prose",
+   "edition": "中文译页",
+   "record": "wiki/art-references/ehentai/works/EH18.md",
+   "path": "wiki/art-references/ehentai/images/EH18/003.webp"
+  },
+  "EH18-007": {
+   "medium": "illustrated_prose",
+   "edition": "中文译页",
+   "record": "wiki/art-references/ehentai/works/EH18.md",
+   "path": "wiki/art-references/ehentai/images/EH18/007.webp"
+  },
+  "EH19-008": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH19.md"
+  },
+  "EH22-003": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH22.md",
+   "path": "wiki/art-references/ehentai/images/EH22/003.webp"
+  },
+  "EH22-005": {
+   "medium": "manga",
+   "edition": "现存中文译页",
+   "record": "wiki/art-references/ehentai/works/EH22.md",
+   "path": "wiki/art-references/ehentai/images/EH22/005.jpg"
+  },
+  "EH25-005": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH25.md",
+   "path": "wiki/art-references/ehentai/images/EH25/005.webp"
+  },
+  "EH26-006": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH26.md"
+  },
+  "EH27-004": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH27.md",
+   "path": "wiki/art-references/ehentai/images/EH27/004.jpg"
+  },
+  "EH27-005": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH27.md",
+   "path": "wiki/art-references/ehentai/images/EH27/005.jpg"
+  },
+  "EH27-006": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH27.md",
+   "path": "wiki/art-references/ehentai/images/EH27/006.jpg"
+  },
+  "EH28-002": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH28.md"
+  },
+  "EH28-003": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH28.md"
+  },
+  "EH28-005": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH28.md"
+  },
+  "EH30-001": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH30.md",
+   "path": "wiki/art-references/ehentai/images/EH30/001.webp"
+  },
+  "EH30-002": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH30.md",
+   "path": "wiki/art-references/ehentai/images/EH30/002.webp"
+  },
+  "EH31-003": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH31.md",
+   "path": "wiki/art-references/ehentai/images/EH31/003.webp"
+  },
+  "EH32-002": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH32.md",
+   "path": "wiki/art-references/ehentai/images/EH32/002.jpg"
+  },
+  "EH32-004": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH32.md",
+   "path": "wiki/art-references/ehentai/images/EH32/004.jpg"
+  },
+  "EH32-006": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH32.md",
+   "path": "wiki/art-references/ehentai/images/EH32/006.jpg"
+  },
+  "EH32-009": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH32.md",
+   "path": "wiki/art-references/ehentai/images/EH32/009.jpg"
+  },
+  "EH34-002": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH34.md"
+  },
+  "EH34-004": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH34.md"
+  },
+  "EH34-007": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH34.md"
+  },
+  "EH34-010": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH34.md"
+  },
+  "EH34-011": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH34.md"
+  },
+  "EH34-012": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH34.md"
+  },
+  "EH34-019": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH34.md"
+  },
+  "EH34-020": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH34.md"
+  },
+  "EH34-025": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH34.md"
+  },
+  "EH34-026": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH34.md"
+  },
+  "EH35-003": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH35.md"
+  },
+  "EH35-004": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH35.md"
+  },
+  "EH35-005": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH35.md"
+  },
+  "EH36-001": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH36.md"
+  },
+  "EH36-004": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/ehentai/works/EH36.md"
+  },
+  "M01-003": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/works/M01.md",
+   "path": "wiki/art-references/images/M01/003-33d8597a.png"
+  },
+  "M01-010": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/works/M01.md",
+   "path": "wiki/art-references/images/M01/010-10b2a225.png"
+  },
+  "M01-011": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/works/M01.md",
+   "path": "wiki/art-references/images/M01/011-18593ba7.png"
+  },
+  "M01-012": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/works/M01.md",
+   "path": "wiki/art-references/images/M01/012-5eaa4063.png"
+  },
+  "M02-003": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/works/M02.md"
+  },
+  "M03-001": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/works/M03.md"
+  },
+  "M03-005": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/works/M03.md"
+  },
+  "M03-008": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/works/M03.md"
+  },
+  "M03-011": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/works/M03.md"
+  },
+  "M04-006": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/works/M04.md",
+   "path": "wiki/art-references/images/M04/006-3ba5ffba.png"
+  },
+  "M04-010": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/works/M04.md",
+   "path": "wiki/art-references/images/M04/010-e86eb4ce.png"
+  },
+  "M05-004": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/works/M05.md",
+   "path": "wiki/art-references/images/M05/004-20d45aa1.jpg"
+  },
+  "M05-005": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/works/M05.md",
+   "path": "wiki/art-references/images/M05/005-80f729af.jpg"
+  },
+  "M05-006": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/works/M05.md",
+   "path": "wiki/art-references/images/M05/006-7e2563fe.jpg"
+  },
+  "M06-002": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/works/M06.md"
+  },
+  "M06-007": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/works/M06.md"
+  },
+  "M07-003": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/works/M07.md"
+  },
+  "M07-011": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/works/M07.md"
+  },
+  "M08-005": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/works/M08.md",
+   "path": "wiki/art-references/images/M08/005-fa0b846e.png"
+  },
+  "M09-003": {
+   "medium": "manga",
+   "edition": "日文转载",
+   "record": "wiki/art-references/works/M09.md",
+   "path": "wiki/art-references/images/M09/003-8c1b90a4.png"
+  },
+  "M09-004": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/works/M09.md",
+   "path": "wiki/art-references/images/M09/004-06ee7dc1.png"
+  },
+  "M09-005": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/works/M09.md",
+   "path": "wiki/art-references/images/M09/005-f264c7a1.png"
+  },
+  "M09-006": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/works/M09.md",
+   "path": "wiki/art-references/images/M09/006-643d4e04.png"
+  },
+  "M09-007": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/works/M09.md",
+   "path": "wiki/art-references/images/M09/007-90a631ed.png"
+  },
+  "M09-010": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/works/M09.md",
+   "path": "wiki/art-references/images/M09/010-28b2cd68.png"
+  },
+  "M09-011": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/works/M09.md",
+   "path": "wiki/art-references/images/M09/011-40c3c222.png"
+  },
+  "M10-005": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/works/M10.md"
+  },
+  "M10-009": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/works/M10.md"
+  },
+  "M11-001": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/works/M11.md",
+   "path": "wiki/art-references/images/M11/001-448b8bdf.jpg"
+  },
+  "M11-005": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/works/M11.md",
+   "path": "wiki/art-references/images/M11/005-232350cd.jpg"
+  },
+  "M11-006": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/works/M11.md",
+   "path": "wiki/art-references/images/M11/006-8e2b74c7.jpg"
+  },
+  "M11-007": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/works/M11.md",
+   "path": "wiki/art-references/images/M11/007-06e42e96.jpg"
+  },
+  "M12-001": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/works/M12.md"
+  },
+  "M12-002": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/works/M12.md"
+  },
+  "M12-003": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/works/M12.md"
+  },
+  "M12-004": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/works/M12.md"
+  },
+  "M12-008": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/works/M12.md"
+  },
+  "M12-009": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/works/M12.md"
+  },
+  "M12-011": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/works/M12.md"
+  },
+  "M15-003": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/works/M15.md"
+  },
+  "M15-007": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/works/M15.md"
+  },
+  "N100": {
+   "medium": "novel",
+   "edition": "原文",
+   "record": "wiki/novel-reading/cards/N100.md"
+  },
+  "N102": {
+   "medium": "novel",
+   "edition": "原文",
+   "record": "wiki/novel-reading/cards/N102.md"
+  },
+  "N105": {
+   "medium": "novel",
+   "edition": "原文",
+   "record": "wiki/novel-reading/cards/N105.md"
+  },
+  "N13": {
+   "medium": "novel",
+   "edition": "原文",
+   "record": "wiki/novel-reading/cards/N13.md"
+  },
+  "N14": {
+   "medium": "novel",
+   "edition": "原文",
+   "record": "wiki/novel-reading/cards/N14.md"
+  },
+  "N27": {
+   "medium": "novel",
+   "edition": "原文",
+   "record": "wiki/novel-reading/cards/N27.md"
+  },
+  "N28": {
+   "medium": "novel",
+   "edition": "原文",
+   "record": "wiki/novel-reading/cards/N28.md"
+  },
+  "N36": {
+   "medium": "novel",
+   "edition": "原文",
+   "record": "wiki/novel-reading/cards/N36.md"
+  },
+  "N37": {
+   "medium": "novel",
+   "edition": "原文",
+   "record": "wiki/novel-reading/cards/N37.md"
+  },
+  "N38": {
+   "medium": "novel",
+   "edition": "原文",
+   "record": "wiki/novel-reading/cards/N38.md"
+  },
+  "N40": {
+   "medium": "novel",
+   "edition": "原文",
+   "record": "wiki/novel-reading/cards/N40.md"
+  },
+  "N41": {
+   "medium": "novel",
+   "edition": "原文",
+   "record": "wiki/novel-reading/cards/N41.md"
+  },
+  "N42": {
+   "medium": "novel",
+   "edition": "原文",
+   "record": "wiki/novel-reading/cards/N42.md"
+  },
+  "N43": {
+   "medium": "novel",
+   "edition": "原文",
+   "record": "wiki/novel-reading/cards/N43.md"
+  },
+  "N54": {
+   "medium": "novel",
+   "edition": "原文",
+   "record": "wiki/novel-reading/cards/N54.md"
+  },
+  "N70": {
+   "medium": "novel",
+   "edition": "原文",
+   "record": "wiki/novel-reading/cards/N70.md"
+  },
+  "N71": {
+   "medium": "novel",
+   "edition": "原文",
+   "record": "wiki/novel-reading/cards/N71.md"
+  },
+  "N72": {
+   "medium": "novel",
+   "edition": "原文",
+   "record": "wiki/novel-reading/cards/N72.md"
+  },
+  "N73": {
+   "medium": "novel",
+   "edition": "原文",
+   "record": "wiki/novel-reading/cards/N73.md"
+  },
+  "N74": {
+   "medium": "novel",
+   "edition": "原文",
+   "record": "wiki/novel-reading/cards/N74.md"
+  },
+  "N75": {
+   "medium": "novel",
+   "edition": "原文",
+   "record": "wiki/novel-reading/cards/N75.md"
+  },
+  "N76": {
+   "medium": "novel",
+   "edition": "原文",
+   "record": "wiki/novel-reading/cards/N76.md"
+  },
+  "N79": {
+   "medium": "novel",
+   "edition": "原文",
+   "record": "wiki/novel-reading/cards/N79.md"
+  },
+  "N84": {
+   "medium": "novel",
+   "edition": "原文",
+   "record": "wiki/novel-reading/cards/N84.md"
+  },
+  "game/reimu-dos-variants/deibu-1.png": {
+   "medium": "manga",
+   "edition": "图页刊载",
+   "record": "wiki/art-references/game/reimu-dos-variants/README.md"
+  }
+ },
+ "passages": [
+  {
+   "id": "N54-P01",
+   "source": "N54",
+   "locator": "守田犬进田找到菜虫后",
+   "language": "ja",
+   "text": "だが、どうにか見つけ、ちぇんのところにもっていく。",
+   "zh_gloss": "不过总算找到了，把它带到橙那里。",
+   "subjects": [
+    {
+     "species": "橙",
+     "stage": null
+    }
+   ],
+   "topics": [
+    "行为",
+    "社会"
+   ],
+   "situation": "不让访客进入田地，由守田犬代取虫子",
+   "analysis": "守田犬先制止橙跟进，随后交付虫子，橙吃掉。禁入、代取和吃下在本篇均有实际行动。",
+   "comparison": {
+    "relation": "N73 另有食物转交，参与者和许可条件不同。",
+    "refs": [
+     "wiki/novel-reading/cards/N73.md"
+    ]
+   }
+  },
+  {
+   "id": "N54-P02",
+   "source": "N54",
+   "locator": "吃完睡着、用鼻尖碰也没醒之后",
+   "language": "ja",
+   "text": "自分の小屋の中にちぇんを引き込み、小屋の前で眠る。",
+   "zh_gloss": "把橙拉进自己的小屋，自己睡在屋前。",
+   "subjects": [
+    {
+     "species": "橙",
+     "stage": null
+    }
+   ],
+   "topics": [
+    "行为",
+    "生态"
+   ],
+   "situation": "在犬舍临时安置熟睡的橙",
+   "analysis": "守田犬叙述把睡着的橙移进犬舍并在门前过夜。橙仅说亲代不见了，年龄与长期去处未确定。",
+   "comparison": {
+    "relation": "N75 的长期同住是另一种安排。",
+    "refs": [
+     "wiki/novel-reading/cards/N75.md"
+    ]
+   }
+  },
+  {
+   "id": "N54-P03",
+   "source": "N54",
+   "locator": "翌晨主人喂橙之后",
+   "language": "ja",
+   "text": "主人にだめと言われて、結局引き下がった。",
+   "zh_gloss": "主人说不行，最后它退开了。",
+   "subjects": [
+    {
+     "species": "橙",
+     "stage": null
+    }
+   ],
+   "topics": [
+    "社会",
+    "行为"
+   ],
+   "situation": "橙想把自己的一份分给守田犬，被第三方阻止",
+   "analysis": "分食意图已出现，交付因主人反对而中止；橙后来改用道谢和靠近回应。",
+   "comparison": {
+    "relation": "和 N73 已交付的食物区分。",
+    "refs": [
+     "wiki/novel-reading/cards/N73.md"
+    ]
+   }
+  },
+  {
+   "id": "N70-P01",
+   "source": "N70",
+   "locator": "建群后说明平常如何分工",
+   "language": "ja",
+   "text": "昨日狩りに行ったものは今日は掃除か子育て。",
+   "zh_gloss": "昨天去采猎的，今天打扫或者照顾孩子。",
+   "subjects": [
+    {
+     "species": "通用油库里",
+     "stage": null
+    }
+   ],
+   "topics": [
+    "社会",
+    "生态"
+   ],
+   "situation": "共同巢居里的采集、清洁和育幼轮换",
+   "analysis": "叙述给出该群轮换例子。接下来明确说体弱灵梦只承担清洁和育幼，轮换允许按能力调整。",
+   "comparison": {
+    "relation": "N71 的分工发生在实验室内，组织规模不同。",
+    "refs": [
+     "wiki/novel-reading/cards/N71.md"
+    ]
+   }
+  },
+  {
+   "id": "N70-P02",
+   "source": "N70",
+   "locator": "帕秋莉报告秋储不足后，旁白解释备冬困难",
+   "language": "ja",
+   "text": "虫や草花は保存の途中で腐ってしまう可能性がある",
+   "zh_gloss": "虫和草花在储存时可能腐坏。",
+   "subjects": [
+    {
+     "species": "通用油库里",
+     "stage": null
+    }
+   ],
+   "topics": [
+    "生态"
+   ],
+   "situation": "储粮短缺时还要考虑食物耐放程度",
+   "analysis": "旁白明确写的是腐坏风险，场景里没有发现实物变质。可将现存数量与预计还能存放多久分开。",
+   "comparison": {
+    "relation": "L06 也区分日常吃的易腐物与耐放冬粮。",
+    "refs": [
+     "wiki/hakkei-reference/world/resources-ecology.md"
+    ]
+   }
+  },
+  {
+   "id": "N70-P03",
+   "source": "N70",
+   "locator": "领袖公开道歉后，会议形成决定",
+   "language": "ja",
+   "text": "しばらく掃除係を全て狩り係にすること",
+   "zh_gloss": "暂时把清洁人员全部调去采猎。",
+   "subjects": [
+    {
+     "species": "通用油库里",
+     "stage": null
+    }
+   ],
+   "topics": [
+    "社会",
+    "生态"
+   ],
+   "situation": "粮少时集体改派人手，结伴采集",
+   "analysis": "会议同时约定延长采集时间和不得落单；后文写到调动带来的疲劳和越冬后恢复常规。分开记录会议决定、付出的负担和采集结果。",
+   "comparison": {
+    "relation": "与 N72 并读可比较越冬前调度和越冬中负担。",
+    "refs": [
+     "wiki/novel-reading/cards/N72.md"
+    ]
+   }
+  },
+  {
+   "id": "N79-P01",
+   "source": "N79",
+   "locator": "早晨采食受挫后回到自贩机下",
+   "language": "ja",
+   "text": "新聞紙の切れ端の下にもぐり込んでから、震えながら眠りについた。",
+   "zh_gloss": "钻进碎报纸底下后，一边发抖一边睡着了。",
+   "subjects": [
+    {
+     "species": "魔理沙",
+     "stage": "子油"
+    }
+   ],
+   "topics": [
+    "行为",
+    "生态",
+    "身体"
+   ],
+   "situation": "在自贩机底部缝隙用废报纸避风",
+   "analysis": "叙述写出钻到缝隙深处、裹在纸下和发抖。后来仍因饥饿醒来；这处临时遮蔽物只提供少许暖意。",
+   "comparison": {
+    "relation": "N28 有随身保暖物和雪屋，庇护条件不同。",
+    "refs": [
+     "wiki/novel-reading/cards/N28.md"
+    ]
+   }
+  },
+  {
+   "id": "N79-P02",
+   "source": "N79",
+   "locator": "夜间离开庭院后，再找到草时",
+   "language": "ja",
+   "text": "それを噛み切り、咀嚼し、飲み下すことがどうしてもできない。",
+   "zh_gloss": "却怎么也咬不断、嚼不动、咽不下去。",
+   "subjects": [
+    {
+     "species": "魔理沙",
+     "stage": "子油"
+    }
+   ],
+   "topics": [
+    "身体",
+    "行为"
+   ],
+   "situation": "虚弱时已够到食物，仍无法进食",
+   "analysis": "叙述明确它还能张口衔草。把接触食物、咬断和吞咽分成可观察的结果；本篇无法单独判定寒冷和饥饿各自的影响。",
+   "comparison": {
+    "relation": "参照城市中的觅食条件；仅为本作个案。",
+    "refs": [
+     "wiki/city-life.md"
+    ]
+   }
+  },
+  {
+   "id": "N100-P01",
+   "source": "N100",
+   "locator": "一行逃到较远处停下，橙哭出声后",
+   "language": "ja",
+   "text": "まりさが近づいて、ちぇんの涙を舐めとる。",
+   "zh_gloss": "魔理沙靠近，舔去橙的眼泪。",
+   "subjects": [
+    {
+     "species": "魔理沙",
+     "stage": null
+    },
+    {
+     "species": "橙",
+     "stage": "成油"
+    }
+   ],
+   "topics": [
+    "行为",
+    "社会"
+   ],
+   "situation": "脱险后靠近哭泣的同伴并舔去眼泪",
+   "analysis": "直接写到靠近、舔拭、橙道谢、魔理沙无言微笑。橙此前提到怀孕且落在后面；接触之后是否完全平复未交代。",
+   "comparison": {
+    "relation": "N27 也有舔泪，互动关系和缘由不同。",
+    "refs": [
+     "wiki/novel-reading/cards/N27.md"
+    ]
+   }
+  },
+  {
+   "id": "N100-P02",
+   "source": "N100",
+   "locator": "永琳为受伤美铃治疗后，旁白解释村中旧做法",
+   "language": "ja",
+   "text": "オレンジジュースと小麦粉で治してきた",
+   "zh_gloss": "过去一直用橙汁和小麦粉治疗。",
+   "subjects": [
+    {
+     "species": "通用油库里",
+     "stage": null
+    }
+   ],
+   "topics": [
+    "身体",
+    "社会"
+   ],
+   "situation": "村里的旧护理材料与新接诊方式",
+   "analysis": "两种旧材料是旁白提到的当地习惯；新医者接诊确有一例，原文未交代两种材料各自用法或疗效。",
+   "comparison": {
+    "relation": "L36 提及同类材料；游戏中各材料作用另见护理条目。",
+    "refs": [
+     "wiki/hakkei-reference/world/health-care.md"
+    ]
+   }
+  },
+  {
+   "id": "N102-P01",
+   "source": "N102",
+   "locator": "亲魔理沙招呼幼体练习之后，第一段水上动作",
+   "language": "ja",
+   "text": "帽子の中から取り出した枝をオール代わりに",
+   "zh_gloss": "把从帽里取出的树枝当作桨。",
+   "subjects": [
+    {
+     "species": "魔理沙",
+     "stage": "成油"
+    }
+   ],
+   "topics": [
+    "行为"
+   ],
+   "situation": "亲代先登已漂浮的帽船，从帽内取桨示范",
+   "analysis": "前文写一家在池边取帽并使其漂浮，接着亲代上船取桨。原文没有交代登船时如何固定帽子。",
+   "comparison": {
+    "relation": "N13 的河流场景另有明确的稳船动作。",
+    "refs": [
+     "wiki/novel-reading/cards/N13.md"
+    ]
+   }
+  },
+  {
+   "id": "N102-P02",
+   "source": "N102",
+   "locator": "幼体跟做后，亲代表扬之前",
+   "language": "ja",
+   "text": "初めはたどたどしかった子供たちの帽子乗り",
+   "zh_gloss": "孩子们起初笨拙的帽船操控。",
+   "subjects": [
+    {
+     "species": "魔理沙",
+     "stage": "子油"
+    }
+   ],
+   "topics": [
+    "行为"
+   ],
+   "situation": "幼体模仿划船，动作从迟疑到熟练",
+   "analysis": "在场人类观察到动作变熟练。原文写孩子们都上了船，未说明它们逐只上船的先后或练习时长。",
+   "comparison": {
+    "relation": "N14 有另一种学桨场景，可对照练习条件。",
+    "refs": [
+     "wiki/novel-reading/cards/N14.md"
+    ]
+   }
+  },
+  {
+   "id": "N102-P03",
+   "source": "N102",
+   "locator": "有人提供点心后，幼体驶向浮托盘",
+   "language": "ja",
+   "text": "帽子から盆の上に乗り込むと",
+   "zh_gloss": "从帽子登上托盘时。",
+   "subjects": [
+    {
+     "species": "魔理沙",
+     "stage": "子油"
+    }
+   ],
+   "topics": [
+    "行为",
+    "生态"
+   ],
+   "situation": "幼体从帽船移到邻近浮托盘取食",
+   "analysis": "叙述明确发生船到浮面的转移，后文写亲代太大，无法上盘。这一段没有靠岸动作或可用的间距数值。",
+   "comparison": {
+    "relation": "与 N13 的岸边登船分列。",
+    "refs": [
+     "wiki/novel-reading/cards/N13.md"
+    ]
+   }
+  },
+  {
+   "id": "N84-P01",
+   "source": "N84",
+   "locator": "广场跑步前，帕秋莉提出也想参赛之后",
+   "language": "ja",
+   "text": "ちぇんは合図を送る係を申し出た",
+   "zh_gloss": "橙主动提出担任发令者。",
+   "subjects": [
+    {
+     "species": "橙",
+     "stage": "子油"
+    },
+    {
+     "species": "帕秋莉",
+     "stage": "子油"
+    }
+   ],
+   "topics": [
+    "社会",
+    "行为"
+   ],
+   "situation": "同伴自愿接替发令，让想参赛的孩子加入",
+   "analysis": "橙主动换角色，随后用尾巴举树枝发令。魔理沙原本想和橙比赛，对换人并不高兴；帕秋莉的速度属于本篇罕见变异。",
+   "comparison": {
+    "relation": "以本篇赛跑为例；活动分工可对照其他作品。",
+    "refs": [
+     "wiki/hakkei-reference/events/special-events.md"
+    ]
+   }
+  },
+  {
+   "id": "N13-P01",
+   "source": "N13",
+   "locator": "开头，亲魔理沙示范的第一步",
+   "language": "ja",
+   "text": "帽子を浮かべ、木の棒を使って流れないように固定する。",
+   "zh_gloss": "让帽子浮在水上，用木棍稳住，防止漂走。",
+   "subjects": [
+    {
+     "species": "魔理沙",
+     "stage": "成油"
+    }
+   ],
+   "topics": [
+    "行为"
+   ],
+   "situation": "渡水教学、登帽前固定船",
+   "analysis": "叙述直接写到先把帽子放上水面再固定。可参考河流中先稳住载体的动作安排。",
+   "comparison": {
+    "relation": "N09 同作者；N102 也先放帽船，但在平静温泉池练习",
+    "refs": [
+     "wiki/novel-reading/cards/N09.md",
+     "wiki/novel-reading/cards/N102.md"
+    ]
+   }
+  },
+  {
+   "id": "N13-P02",
+   "source": "N13",
+   "locator": "两只幼体自行登帽，一只险些落水",
+   "language": "ja",
+   "text": "一匹が落ちそうになったが、親まりさがきっちりサポートしていたため事なきを得た。",
+   "zh_gloss": "一只差点掉下去，亲魔理沙在旁协助，才平安无事。",
+   "subjects": [
+    {
+     "species": "魔理沙",
+     "stage": "成油"
+    },
+    {
+     "species": "魔理沙",
+     "stage": "子油"
+    }
+   ],
+   "topics": [
+    "行为"
+   ],
+   "situation": "幼体模仿登船、亲代近身照看",
+   "analysis": "叙述明确有险情和亲代协助。协助的具体触点和动作幅度未交代。",
+   "comparison": {
+    "relation": "同类教学情景；N102 未写同一救援动作",
+    "refs": [
+     "wiki/novel-reading/cards/N102.md"
+    ]
+   }
+  },
+  {
+   "id": "N13-P03",
+   "source": "N13",
+   "locator": "登船成功后，无帽灵梦也要下水",
+   "language": "ja",
+   "text": "みずのなかでゆっくりしてるととけちゃうよ！",
+   "zh_gloss": "在水里待久了会化掉呀！",
+   "subjects": [
+    {
+     "species": "灵梦",
+     "stage": "成油"
+    }
+   ],
+   "topics": [
+    "身体",
+    "行为"
+   ],
+   "situation": "劝阻无帽幼体下水",
+   "analysis": "亲灵梦用水伤解释拒绝，后文叙述也说幼体曾见浸水过久的个体溶化。本篇未给出时间或速率。",
+   "comparison": {
+    "relation": "与水伤设定方向相同，作品之间耐水范围有异",
+    "refs": [
+     "wiki/hakkei-reference/lore/conflicts.md"
+    ]
+   }
+  },
+  {
+   "id": "N14-P01",
+   "source": "N14",
+   "locator": "开篇，水上群体的住所",
+   "language": "ja",
+   "text": "彼女らにとって家とは群のゆっくり全てが暮らす場所のことだ",
+   "zh_gloss": "对它们来说，家就是整个群体共同居住的地方。",
+   "subjects": [
+    {
+     "species": "水上魔理沙",
+     "stage": null
+    }
+   ],
+   "topics": [
+    "生态",
+    "社会"
+   ],
+   "situation": "水上群体共用居所",
+   "analysis": "叙述者直接定义这个群体的居所。可参考群体共住和晨起互动；只有本篇直接给出这套住所观。",
+   "comparison": {
+    "relation": "单篇群居制度",
+    "refs": [
+     "wiki/novel-reading/cards/N14.md"
+    ]
+   }
+  },
+  {
+   "id": "N14-P02",
+   "source": "N14",
+   "locator": "水上群体照料赤油，教桨段",
+   "language": "ja",
+   "text": "水上ゆっくりはオールの使い方から入る",
+   "zh_gloss": "水上的油库里从学习怎么用桨开始。",
+   "subjects": [
+    {
+     "species": "水上魔理沙",
+     "stage": "赤油"
+    }
+   ],
+   "topics": [
+    "行为",
+    "生态"
+   ],
+   "situation": "赤油学用桨",
+   "analysis": "叙述概括教学重点，紧接着的对白明确提醒咬住木棍。可参考器具教学；本篇只给这一支群体的起步方式。",
+   "comparison": {
+    "relation": "与另一作品的登船优先顺序不同",
+    "refs": [
+     "wiki/novel-reading/cards/N13.md"
+    ]
+   }
+  },
+  {
+   "id": "N14-P03",
+   "source": "N14",
+   "locator": "一家过河，壳型幼体下水之后",
+   "language": "ja",
+   "text": "そのまま川の底を通って河を渡ったのだ",
+   "zh_gloss": "它就这样沿着河底穿过了河。",
+   "subjects": [
+    {
+     "species": "壳魔理沙",
+     "stage": "子油"
+    }
+   ],
+   "topics": [
+    "身体",
+    "行为"
+   ],
+   "situation": "螺壳型从河底渡河",
+   "analysis": "叙述直接呈现河底渡水。同篇让后来夺壳的普通魔理沙失去保护，区分个体耐水性和外壳。",
+   "comparison": {
+    "relation": "异作中的完全潜水与项目采用的相对耐水分列",
+    "refs": [
+     "wiki/hakkei-reference/lore/conflicts.md"
+    ]
+   }
+  },
+  {
+   "id": "N27-P01",
+   "source": "N27",
+   "locator": "两只宠物反复说饿，主人尚未回来",
+   "language": "ja",
+   "text": "二頭で身体を寄せ合っていやいやするゆっくりたち。",
+   "zh_gloss": "两只油库里把身体贴在一起，扭动着抱怨。",
+   "subjects": [
+    {
+     "species": "魔理沙",
+     "stage": null
+    },
+    {
+     "species": "灵梦",
+     "stage": null
+    }
+   ],
+   "topics": [
+    "行为",
+    "社会"
+   ],
+   "situation": "留守饥饿、同伴贴靠",
+   "analysis": "叙述直接描写贴靠和抱怨。可参考等待中互相靠近；它们仍饿着，直到主人回来。",
+   "comparison": {
+    "relation": "与宠物篇的日常接触同类；此处留守情境来自本作",
+    "refs": [
+     "wiki/pet-life.md"
+    ]
+   }
+  },
+  {
+   "id": "N27-P02",
+   "source": "N27",
+   "locator": "主人将灵梦放到魔理沙面前后",
+   "language": "ja",
+   "text": "れいむはうなずきながらまりさの涙をなめとる。",
+   "zh_gloss": "灵梦一边点头，一边舔去魔理沙的眼泪。",
+   "subjects": [
+    {
+     "species": "魔理沙",
+     "stage": null
+    },
+    {
+     "species": "灵梦",
+     "stage": null
+    }
+   ],
+   "topics": [
+    "行为",
+    "社会"
+   ],
+   "situation": "争宠后直接道歉、舔泪安抚",
+   "analysis": "动作和对象都有直接叙述。可参考道歉的回应动作；人类如何处理冲突另按项目规则。",
+   "comparison": {
+    "relation": "与 N100 的舔泪安抚动作同向，双方关系与起因不同",
+    "refs": [
+     "wiki/novel-reading/cards/N100.md",
+     "wiki/hakkei-reference/lore/learning-social.md"
+    ]
+   }
+  },
+  {
+   "id": "N37-P01",
+   "source": "N37",
+   "locator": "开篇，行商队及随身货物",
+   "language": "ja",
+   "text": "葉っぱを編み込んだような風呂敷を各自が持っていた。",
+   "zh_gloss": "每个个体都带着一块像用叶子编成的包布。",
+   "subjects": [
+    {
+     "species": "通用油库里",
+     "stage": null
+    }
+   ],
+   "topics": [
+    "生态",
+    "行为"
+   ],
+   "situation": "往返山地与城市、携带货物",
+   "analysis": "有直接叙述支持各自带包和装货用途；外形用比拟描述，制作工艺不明。",
+   "comparison": {
+    "relation": "单篇载物样式；项目制作规则另见设定差异",
+    "refs": [
+     "wiki/hakkei-reference/lore/conflicts.md",
+     "wiki/city-life.md"
+    ]
+   }
+  },
+  {
+   "id": "N37-P02",
+   "source": "N37",
+   "locator": "行商抵达顾客家，桥下环境",
+   "language": "ja",
+   "text": "ぐちゃぐちゃの雑誌と湿ったダンボール箱でできた粗末な巣",
+   "zh_gloss": "用乱糟糟的杂志和湿纸箱搭成的简陋巢穴。",
+   "subjects": [
+    {
+     "species": "灵梦",
+     "stage": null
+    }
+   ],
+   "topics": [
+    "生态"
+   ],
+   "situation": "桥下避人、潮湿巢材",
+   "analysis": "叙述直接写出遮蔽处仍潮湿以及巢材组合。可参考环境和材质，巢的承重、排水和耐用时长未说明。",
+   "comparison": {
+    "relation": "同类城市栖所与物资环境见专题",
+    "refs": [
+     "wiki/novel-reading/cards/N73.md",
+     "wiki/city-life.md"
+    ]
+   }
+  },
+  {
+   "id": "N37-P03",
+   "source": "N37",
+   "locator": "尾声，行商联系减少后",
+   "language": "ja",
+   "text": "今の所まりさは自分の最終的な身の置き所を決めてはいない。",
+   "zh_gloss": "目前魔理沙还没决定自己最终去哪里安身。",
+   "subjects": [
+    {
+     "species": "魔理沙",
+     "stage": null
+    }
+   ],
+   "topics": [
+    "社会",
+    "生态"
+   ],
+   "situation": "交易联系中断、考虑返山或留下",
+   "analysis": "叙述明确把去留保留为未决。可参考旧路线失去价值后仍继续寻找当下可用的栖所。",
+   "comparison": {
+    "relation": "单篇结局状态",
+    "refs": [
+     "wiki/novel-reading/cards/N37.md"
+    ]
+   }
+  },
+  {
+   "id": "N38-P01",
+   "source": "N38",
+   "locator": "初夏，捕虫练习开始",
+   "language": "ja",
+   "text": "弱った虫から始まり、最終的には自分で餌を獲れるまで",
+   "zh_gloss": "从虚弱的虫开始，直到能自己捕到食物。",
+   "subjects": [
+    {
+     "species": "灵梦",
+     "stage": "子油"
+    }
+   ],
+   "topics": [
+    "行为",
+    "生态"
+   ],
+   "situation": "亲子捕虫练习",
+   "analysis": "叙述直接给出从容易目标起步的练习目标。下文换成会逃的蚱蜢，提供了一次可见的难度变化。",
+   "comparison": {
+    "relation": "与 N84 的亲代讲解和幼体实做相近",
+    "refs": [
+     "wiki/novel-reading/cards/N84.md",
+     "wiki/hakkei-reference/lore/learning-social.md"
+    ]
+   }
+  },
+  {
+   "id": "N38-P02",
+   "source": "N38",
+   "locator": "蚱蜢逃走后，亲灵梦提醒幼体",
+   "language": "ja",
+   "text": "そんなにいそいでたらつかまえられないよ！！",
+   "zh_gloss": "这么着急的话可抓不住呀！",
+   "subjects": [
+    {
+     "species": "灵梦",
+     "stage": "成油"
+    },
+    {
+     "species": "灵梦",
+     "stage": "子油"
+    }
+   ],
+   "topics": [
+    "行为",
+    "社会"
+   ],
+   "situation": "追虫失败、调整接近速度",
+   "analysis": "直接的亲代提示，紧接着有幼体放慢并报告成功。可以参考失败后的具体指导，文本没有定量给出距离或速度。",
+   "comparison": {
+    "relation": "同篇与 N38-P01 互补；共同呈现练习与反馈",
+    "refs": [
+     "wiki/hakkei-reference/lore/learning-social.md"
+    ]
+   }
+  },
+  {
+   "id": "N28-P01",
+   "source": "N28",
+   "locator": "入夜进简易雪屋，随后取出随身物品",
+   "language": "ja",
+   "text": "帽子の中から薄いシーツのような物を取り出し身体に巻きつける。",
+   "zh_gloss": "从帽中取出像薄床单一样的东西，把它裹在身上。",
+   "subjects": [
+    {
+     "species": "魔理沙",
+     "stage": null
+    }
+   ],
+   "topics": [
+    "行为",
+    "身体"
+   ],
+   "situation": "入夜避风、从帽内取保暖物",
+   "analysis": "叙述直接写了储存和裹身；装备是这只宠物旅行时携带的，原文未给出材质或保暖效果。",
+   "comparison": {
+    "relation": "同向的携带与躲雨见 N76，天气和装备不同",
+    "refs": [
+     "wiki/novel-reading/cards/N76.md",
+     "wiki/hakkei-reference/lore/habitat-seasonal-life.md"
+    ]
+   }
+  },
+  {
+   "id": "N28-P02",
+   "source": "N28",
+   "locator": "白天看雪原，说明站久会冷",
+   "language": "ja",
+   "text": "ゆっくり用に作られた服は着てはいるが寒いものはやはり寒い。",
+   "zh_gloss": "虽然穿着给油库里做的衣服，冷还是冷。",
+   "subjects": [
+    {
+     "species": "魔理沙",
+     "stage": null
+    }
+   ],
+   "topics": [
+    "身体",
+    "生态"
+   ],
+   "situation": "雪地等候、已穿衣仍冷",
+   "analysis": "叙述明确区分穿衣和实际受寒；此处是个体等待主人，不提供耐寒数值。",
+   "comparison": {
+    "relation": "其他作品的耐寒口径另见设定差异",
+    "refs": [
+     "wiki/hakkei-reference/lore/conflicts.md"
+    ]
+   }
+  },
+  {
+   "id": "N28-P03",
+   "source": "N28",
+   "locator": "说明主人为何能找到独行的宠物",
+   "language": "ja",
+   "text": "まりさの帽子には発信機が取り付けてあり",
+   "zh_gloss": "魔理沙的帽子上装了发信器。",
+   "subjects": [
+    {
+     "species": "魔理沙",
+     "stage": null
+    }
+   ],
+   "topics": [
+    "社会",
+    "行为"
+   ],
+   "situation": "主人追踪外出的宠物",
+   "analysis": "叙述直接给出本作装置，段落里的找回周期是叙述说明；故事结尾另有一次实际找回。",
+   "comparison": {
+    "relation": "单篇器具设定",
+    "refs": [
+     "wiki/novel-reading/cards/N28.md"
+    ]
+   }
+  },
+  {
+   "id": "N36-P01",
+   "source": "N36",
+   "locator": "人类试制叠层木屋，请一家试住",
+   "language": "ja",
+   "text": "「これはれいむのおうちにするよ！」とか言われた。",
+   "zh_gloss": "对方说了类似「这就当灵梦的家啦！」的话。",
+   "subjects": [
+    {
+     "species": "灵梦",
+     "stage": null
+    }
+   ],
+   "topics": [
+    "行为",
+    "社会"
+   ],
+   "situation": "试住后认屋",
+   "analysis": "叙述者转述认屋反应。木屋由人制作，认屋话语提供接受信号；持续适居还只是后续观察计划。",
+   "comparison": {
+    "relation": "N41 是同作者同一次试住的补充视角",
+    "refs": [
+     "wiki/novel-reading/cards/N41.md"
+    ]
+   }
+  },
+  {
+   "id": "N36-P02",
+   "source": "N36",
+   "locator": "叙述者离开后，两户邻居交谈",
+   "language": "ja",
+   "text": "お隣同士の家族でゆっくり仲良く話す声",
+   "zh_gloss": "邻居两家友好交谈的声音。",
+   "subjects": [
+    {
+     "species": "通用油库里",
+     "stage": null
+    }
+   ],
+   "topics": [
+    "社会"
+   ],
+   "situation": "新邻居入住后交谈",
+   "analysis": "叙述者离开时听见交流；能确认接触发生，长期邻里关系及对话内容未交代。",
+   "comparison": {
+    "relation": "本篇特定安置情景",
+    "refs": [
+     "wiki/novel-reading/cards/N36.md"
+    ]
+   }
+  },
+  {
+   "id": "N40-P01",
+   "source": "N40",
+   "locator": "爱丽丝回旧巢巡视并整理",
+   "language": "ja",
+   "text": "壊れている箇所を修繕し、食料庫を整理する。",
+   "zh_gloss": "修补坏掉的地方，整理食物库。",
+   "subjects": [
+    {
+     "species": "爱丽丝",
+     "stage": null
+    }
+   ],
+   "topics": [
+    "行为",
+    "生态"
+   ],
+   "situation": "旧巢整修、存粮整理",
+   "analysis": "叙述直接写做了两件事，未展开施工方法。能力强化背景限制对普通种的外推。",
+   "comparison": {
+    "relation": "N71 同作者也写存粮整理，场景与前提分别保留",
+    "refs": [
+     "wiki/novel-reading/cards/N71.md",
+     "wiki/hakkei-reference/lore/habitat-seasonal-life.md"
+    ]
+   }
+  },
+  {
+   "id": "N40-P02",
+   "source": "N40",
+   "locator": "爱丽丝考虑以后教帕秋莉维护",
+   "language": "ja",
+   "text": "修理の仕方はぱちゅりーに教えれば覚えてくれるだろう。",
+   "zh_gloss": "要是教帕秋莉怎么修，它大概能学会。",
+   "subjects": [
+    {
+     "species": "爱丽丝",
+     "stage": null
+    },
+    {
+     "species": "帕秋莉",
+     "stage": null
+    }
+   ],
+   "topics": [
+    "行为",
+    "社会"
+   ],
+   "situation": "考虑交接住所和维护知识",
+   "analysis": "这是爱丽丝的预计；本段未演出实际授课、验收或交付。",
+   "comparison": {
+    "relation": "可与 N41 已发生的试住反馈对照",
+    "refs": [
+     "wiki/novel-reading/cards/N41.md"
+    ]
+   }
+  },
+  {
+   "id": "N42-P01",
+   "source": "N42",
+   "locator": "帕秋莉在隐蔽处看见共同威胁",
+   "language": "ja",
+   "text": "放置すれば自分にも災いが降りかかってくる。",
+   "zh_gloss": "放着不管，灾祸也会落到自己头上。",
+   "subjects": [
+    {
+     "species": "帕秋莉",
+     "stage": null
+    }
+   ],
+   "topics": [
+    "社会",
+    "行为"
+   ],
+   "situation": "先前遭抢食的角色决定施援",
+   "analysis": "这是该段叙述给出的自保动机；下文确有协助脱险，和事后接纳是两个结果。",
+   "comparison": {
+    "relation": "同类救援与社会判断见学习专题",
+    "refs": [
+     "wiki/hakkei-reference/lore/learning-social.md"
+    ]
+   }
+  },
+  {
+   "id": "N42-P02",
+   "source": "N42",
+   "locator": "脱险后，两只道歉，帕秋莉回应",
+   "language": "ja",
+   "text": "たのみんなはゆるしてくれないとおもうわ",
+   "zh_gloss": "我想其他伙伴不会原谅你们。",
+   "subjects": [
+    {
+     "species": "帕秋莉",
+     "stage": null
+    },
+    {
+     "species": "灵梦",
+     "stage": null
+    },
+    {
+     "species": "魔理沙",
+     "stage": null
+    }
+   ],
+   "topics": [
+    "社会"
+   ],
+   "situation": "接受答话后指出群体仍有旧怨",
+   "analysis": "角色的判断能支持提出另迁，未报告群体投票或新住所的抵达。",
+   "comparison": {
+    "relation": "与 N27 直接同伴和解的结果不同，语境各自保留",
+    "refs": [
+     "wiki/novel-reading/cards/N27.md",
+     "wiki/hakkei-reference/lore/learning-social.md"
+    ]
+   }
+  },
+  {
+   "id": "N43-P01",
+   "source": "N43",
+   "locator": "家常劳作段，叙述晨间照料作物",
+   "language": "ja",
+   "text": "朝おきて水をまき、歌を歌って聞かせ",
+   "zh_gloss": "早上起来浇水，唱歌给它们听。",
+   "subjects": [
+    {
+     "species": "魔理沙",
+     "stage": null
+    },
+    {
+     "species": "灵梦",
+     "stage": null
+    }
+   ],
+   "topics": [
+    "生态",
+    "行为"
+   ],
+   "situation": "共同栽培、把植物当照料对象",
+   "analysis": "叙述写出劳动和对作物的演出。生长结果另有隐蔽魔法干预，不能凭此推出栽培规则。",
+   "comparison": {
+    "relation": "种植与采食的跨版本边界见设定差异",
+    "refs": [
+     "wiki/hakkei-reference/lore/conflicts.md"
+    ]
+   }
+  },
+  {
+   "id": "N43-P02",
+   "source": "N43",
+   "locator": "暴雨中找到没有归来的魔理沙",
+   "language": "ja",
+   "text": "自慢の帽子をプチトマトの茎を蔽うように被せ",
+   "zh_gloss": "把自己引以为傲的帽子盖在小番茄的茎上方。",
+   "subjects": [
+    {
+     "species": "魔理沙",
+     "stage": null
+    }
+   ],
+   "topics": [
+    "行为",
+    "生态"
+   ],
+   "situation": "冒雨护苗、把幼体的怕雨类比到植物",
+   "analysis": "叙述直接写出用帽遮盖和贴靠；误判来自角色对植物的理解，不证明该动作对作物有效。",
+   "comparison": {
+    "relation": "单篇情境；与项目的水伤口径分列",
+    "refs": [
+     "wiki/hakkei-reference/lore/conflicts.md"
+    ]
+   }
+  },
+  {
+   "id": "N43-P03",
+   "source": "N43",
+   "locator": "第三个夏天，尾声说明后来的生活",
+   "language": "ja",
+   "text": "近隣のゆっくり達にも食糧支援や越冬時の支援",
+   "zh_gloss": "也给附近的油库里提供食物和越冬支援。",
+   "subjects": [
+    {
+     "species": "灵梦",
+     "stage": null
+    }
+   ],
+   "topics": [
+    "生态",
+    "社会"
+   ],
+   "situation": "扩大耕作后向邻近同伴支援",
+   "analysis": "尾声概括支援结果，未交代运输和交接。保留本作特殊栽培前提。",
+   "comparison": {
+    "relation": "与 N37 的交易供给不同；均受可接触资源影响",
+    "refs": [
+     "wiki/novel-reading/cards/N37.md",
+     "wiki/city-life.md"
+    ]
+   }
+  },
+  {
+   "id": "N41-P01",
+   "source": "N41",
+   "locator": "母灵梦从试住木屋里出来向人类反馈",
+   "language": "ja",
+   "text": "ちょっとむしあついけどゆっくりできるよ！",
+   "zh_gloss": "有点闷热，不过可以悠悠地住呀！",
+   "subjects": [
+    {
+     "species": "灵梦",
+     "stage": "成油"
+    }
+   ],
+   "topics": [
+    "身体",
+    "社会"
+   ],
+   "situation": "试住、报告闷热",
+   "analysis": "角色同时表达不适和接受，随后人类提出挪到树荫；这里只给出这次试住反馈。",
+   "comparison": {
+    "relation": "N36 同作者同一事件，补上试住者视角",
+    "refs": [
+     "wiki/novel-reading/cards/N36.md"
+    ]
+   }
+  },
+  {
+   "id": "EH18-002-P01",
+   "source": "EH18-002",
+   "locator": "邮筒旁救助结束后，带回家的叙述",
+   "language": "zh",
+   "text": "从包里抽出一条毛巾将它的身体包裹起来，为了不压扁它而确保了足够的空间后，将它放进了包里。",
+   "subjects": [
+    {
+     "species": "魔理沙",
+     "stage": "子油"
+    }
+   ],
+   "topics": [
+    "行为",
+    "身体"
+   ],
+   "situation": "雨中救助、裹住并留足承托空间",
+   "analysis": "中文译页直接叙述用毛巾与空隙保护幼体。可参考搬运中避免挤压；伤害起因和特殊疗法不作一般护理依据。",
+   "comparison": {
+    "relation": "N28 也有包裹抱回，救助条件不同",
+    "refs": [
+     "wiki/novel-reading/cards/N28.md"
+    ]
+   }
+  },
+  {
+   "id": "EH18-003-P01",
+   "source": "EH18-003",
+   "locator": "次晨，小魔理沙招呼得到回应后",
+   "language": "zh",
+   "text": "魔理沙立刻睁大了双眼，用那只还不太灵便的脚脚，笨拙地跳了起来。",
+   "subjects": [
+    {
+     "species": "魔理沙",
+     "stage": "子油"
+    }
+   ],
+   "topics": [
+    "行为",
+    "身体"
+   ],
+   "situation": "受照料后迎接、跳跃仍受身体状态影响",
+   "analysis": "中文译页直接写睁眼、跳起以及步足仍不灵便。能参考喜悦与恢复程度同时可见的反应。",
+   "comparison": {
+    "relation": "与 N27 的归来招呼同类，角色及身体条件不同",
+    "refs": [
+     "wiki/novel-reading/cards/N27.md"
+    ]
+   }
+  },
+  {
+   "id": "N71-P01",
+   "source": "N71",
+   "locator": "清晨巢内整理存粮",
+   "language": "ja",
+   "text": "昔に作った虫団子を前に、最近作った干草を後ろに",
+   "zh_gloss": "把较早做的虫团放前面，近期做的干草放后面。",
+   "subjects": [
+    {
+     "species": "灵梦",
+     "stage": "成油"
+    }
+   ],
+   "topics": [
+    "行为",
+    "生态"
+   ],
+   "situation": "按制作先后摆放储粮",
+   "analysis": "叙述写明先后顺序。保鲜是整理的目的，本文未演出检测或处理腐坏。",
+   "comparison": {
+    "relation": "与 N40 同署名，均写到巢内物资管理。",
+    "refs": [
+     "wiki/novel-reading/cards/N40.md"
+    ]
+   }
+  },
+  {
+   "id": "N71-P02",
+   "source": "N71",
+   "locator": "整理存粮后清扫巢内",
+   "language": "ja",
+   "text": "お次は藁を束ねたほうきで巣のお掃除入ってきたごみを掃きだす",
+   "zh_gloss": "接着用扎成束的稻草扫帚，把进来的杂物扫出去。",
+   "subjects": [
+    {
+     "species": "灵梦",
+     "stage": "成油"
+    }
+   ],
+   "topics": [
+    "行为",
+    "生态"
+   ],
+   "situation": "用稻草束扫出巢内杂物",
+   "analysis": "叙述直接写了扫除。原文未交代扫帚如何制作或油库里用哪个部位持握。",
+   "comparison": {
+    "relation": "项目的工具边界见设定差异。",
+    "refs": [
+     "wiki/hakkei-reference/lore/conflicts.md"
+    ]
+   }
+  },
+  {
+   "id": "N71-P03",
+   "source": "N71",
+   "locator": "结尾揭示住所所在",
+   "language": "ja",
+   "text": "迷い竹林の中、えーりん実験室の地下にはすっきりルームというものがあった",
+   "zh_gloss": "迷途竹林中，永琳实验室地下有一个被称作悠闲房间的地方。",
+   "subjects": [],
+   "topics": [
+    "生态"
+   ],
+   "situation": "实验环境揭示",
+   "analysis": "叙述给出家庭生活的环境前提；这段限制对野外选址、长期自给的外推。",
+   "comparison": {
+    "relation": "N40 同署名，也有实验背景；两篇各自保留范围。",
+    "refs": [
+     "wiki/novel-reading/cards/N40.md"
+    ]
+   }
+  },
+  {
+   "id": "N72-P01",
+   "source": "N72",
+   "locator": "原住家庭越冬前的存粮",
+   "language": "ja",
+   "text": "越冬用の食料も「おうち」の中の片隅に置かれた大きいビニール袋にパンパンに詰まるほど貯めており",
+   "zh_gloss": "越冬用食物把家里一角的大塑料袋装得鼓鼓的。",
+   "subjects": [
+    {
+     "species": "通用油库里",
+     "stage": null
+    }
+   ],
+   "topics": [
+    "生态"
+   ],
+   "situation": "越冬前积攒并集中存放食物",
+   "analysis": "叙述明示袋子放在巢内一角且装满，容器来自这一篇的环境。",
+   "comparison": {
+    "relation": "N71 也有巢内储粮，作品各写不同容器。",
+    "refs": [
+     "wiki/novel-reading/cards/N71.md"
+    ]
+   }
+  },
+  {
+   "id": "N72-P02",
+   "source": "N72",
+   "locator": "夺巢后的进食段",
+   "language": "ja",
+   "text": "実に三日分ほどの食料をペロリと平らげてしまう",
+   "zh_gloss": "一转眼吃掉了大约三天份的食物。",
+   "subjects": [
+    {
+     "species": "魔理沙",
+     "stage": null
+    }
+   ],
+   "topics": [
+    "行为",
+    "生态"
+   ],
+   "situation": "未经同意占用住处后消耗库存",
+   "analysis": "叙述报告吃掉的量；原因在相邻文字中以猜测并列，份量不用于项目换算。",
+   "comparison": {
+    "relation": "单篇的库存消耗结果。",
+    "refs": [
+     "wiki/novel-reading/cards/N72.md"
+    ]
+   }
+  },
+  {
+   "id": "N72-P03",
+   "source": "N72",
+   "locator": "抢占者安排另一方留巢时的顾虑",
+   "language": "ja",
+   "text": "一番恐れるのは、自分と同じようなゆっくりが不在の内におうち宣言をされたり毛布やシート、食料などが取られる事だ。",
+   "zh_gloss": "最怕自己不在时，有别的油库里认屋，或拿走毛毯、垫布和食物。",
+   "subjects": [
+    {
+     "species": "魔理沙",
+     "stage": null
+    }
+   ],
+   "topics": [
+    "社会",
+    "生态"
+   ],
+   "situation": "外出时担心住所和物资被占",
+   "analysis": "这段写的是角色的顾虑与留守动机，未在此处演出第二次夺巢。",
+   "comparison": {
+    "relation": "认屋的不同写法见设定差异。",
+    "refs": [
+     "wiki/hakkei-reference/lore/conflicts.md"
+    ]
+   }
+  },
+  {
+   "id": "N73-P01",
+   "source": "N73",
+   "locator": "魔理沙对灵梦说要送它食物后",
+   "language": "ja",
+   "text": "まりさは、帽子の中から、野菜屑を取り出して、れいむに差し出します。",
+   "zh_gloss": "魔理沙从帽里取出蔬菜碎屑，递给灵梦。",
+   "subjects": [
+    {
+     "species": "魔理沙",
+     "stage": null
+    },
+    {
+     "species": "灵梦",
+     "stage": null
+    }
+   ],
+   "topics": [
+    "行为",
+    "社会"
+   ],
+   "situation": "从帽里取物、赠食",
+   "analysis": "叙述者直接交代出物和递给谁。可参考持有者和交接方向。",
+   "comparison": {
+    "relation": "N37 也有交付食物，但交易动机不同。",
+    "refs": [
+     "wiki/novel-reading/cards/N37.md"
+    ]
+   }
+  },
+  {
+   "id": "N73-P02",
+   "source": "N73",
+   "locator": "交代赠食与回赠的实际情况",
+   "language": "ja",
+   "text": "だけど実際には、れいむが貰う一方で、お返ししたことなど一度もありません。",
+   "zh_gloss": "实际上一直是灵梦收下东西，从来没有回赠过。",
+   "subjects": [
+    {
+     "species": "魔理沙",
+     "stage": null
+    },
+    {
+     "species": "灵梦",
+     "stage": null
+    }
+   ],
+   "topics": [
+    "社会"
+   ],
+   "situation": "长期单向赠食",
+   "analysis": "叙述明示无实际回赠，即使角色的对话谈到互助。",
+   "comparison": {
+    "relation": "与同篇赠食动作合看，区分馈赠与交易。",
+    "refs": [
+     "wiki/novel-reading/cards/N73.md"
+    ]
+   }
+  },
+  {
+   "id": "N73-P03",
+   "source": "N73",
+   "locator": "说明同行幼体与魔理沙的关系",
+   "language": "ja",
+   "text": "子まりさの母親が車に轢かれ、側で泣いていたところを、まりさが拾ってあげたのです。",
+   "zh_gloss": "子魔理沙的母亲遭遇车祸，它在旁哭泣时被魔理沙捡回。",
+   "subjects": [
+    {
+     "species": "魔理沙",
+     "stage": "子油"
+    },
+    {
+     "species": "魔理沙",
+     "stage": null
+    }
+   ],
+   "topics": [
+    "社会"
+   ],
+   "situation": "接受非亲生幼体",
+   "analysis": "叙述交代照料关系的起点，上句明确双方没有亲缘。",
+   "comparison": {
+    "relation": "N27 同为照料关系，但场景是人类饲养。",
+    "refs": [
+     "wiki/novel-reading/cards/N27.md"
+    ]
+   }
+  },
+  {
+   "id": "N74-P01",
+   "source": "N74",
+   "locator": "青年做完动作并倒转帽子后",
+   "language": "ja",
+   "text": "青年が何事かを唱えてハンカチを取り帽子を逆さまにすると甘い匂いがする物がたくさんまりさの目の前に落ちてきた。",
+   "zh_gloss": "青年说了几句、取走手帕，倒过帽子后有许多香甜的东西落到魔理沙眼前。",
+   "subjects": [
+    {
+     "species": "魔理沙",
+     "stage": null
+    }
+   ],
+   "topics": [
+    "行为",
+    "社会"
+   ],
+   "situation": "借帽表演、观众看到食物落下",
+   "analysis": "这是人物可见的演出结果，保留手帕、帽子和落物顺序，作品里的观看者推断另行理解。",
+   "comparison": {
+    "relation": "本篇用戏法作为叙事前提。",
+    "refs": [
+     "wiki/novel-reading/cards/N74.md"
+    ]
+   }
+  },
+  {
+   "id": "N74-P02",
+   "source": "N74",
+   "locator": "叙述解释为什么很难借到帽子",
+   "language": "ja",
+   "text": "ゆっくり出来なくなったり、仲間と認識されずいじめられたりするからだ。",
+   "zh_gloss": "有时无法安心，也可能不被当成伙伴而遭欺负。",
+   "subjects": [
+    {
+     "species": "魔理沙",
+     "stage": null
+    }
+   ],
+   "topics": [
+    "社会"
+   ],
+   "situation": "失饰及辨认风险",
+   "analysis": "这是叙述者给出的本篇一般说法，后文有亲代认不出子代的具体个案。",
+   "comparison": {
+    "relation": "与 N05 的认饰物情节并读，结果和恢复条件各按作品。",
+    "refs": [
+     "wiki/novel-reading/cards/N05.md",
+     "wiki/hakkei-reference/lore/conflicts.md"
+    ]
+   }
+  },
+  {
+   "id": "N74-P03",
+   "source": "N74",
+   "locator": "子魔理沙失去帽子后，亲代回来",
+   "language": "ja",
+   "text": "この後子まりさ達は帽子が無いために子供と認識されず、帰ってきた親まりさに追い出された。",
+   "zh_gloss": "随后子魔理沙因为没有帽子，未被认作孩子，被回家的亲魔理沙赶了出去。",
+   "subjects": [
+    {
+     "species": "魔理沙",
+     "stage": "子油"
+    },
+    {
+     "species": "魔理沙",
+     "stage": "成油"
+    }
+   ],
+   "topics": [
+    "社会",
+    "行为"
+   ],
+   "situation": "失饰后的亲缘识别失败",
+   "analysis": "叙述直接把未被认出和被赶出相连。个案不能决定各版本的身份或亲缘规则。",
+   "comparison": {
+    "relation": "项目识别边界另见设定差异。",
+    "refs": [
+     "wiki/hakkei-reference/lore/conflicts.md"
+    ]
+   }
+  },
+  {
+   "id": "N75-P01",
+   "source": "N75",
+   "locator": "河岸上，魔理沙让爱丽丝等一等后",
+   "language": "ja",
+   "text": "まりさはお帽子から、ストローを取り出した。",
+   "zh_gloss": "魔理沙从帽子里拿出吸管。",
+   "subjects": [
+    {
+     "species": "魔理沙",
+     "stage": null
+    }
+   ],
+   "topics": [
+    "行为"
+   ],
+   "situation": "从帽内取出取水工具",
+   "analysis": "叙述明确取物动作；来源是人类丢弃的饮料包装，原文没有自制过程。",
+   "comparison": {
+    "relation": "与 N28 的帽内携物同类，物件和用途不同。",
+    "refs": [
+     "wiki/novel-reading/cards/N28.md"
+    ]
+   }
+  },
+  {
+   "id": "N75-P02",
+   "source": "N75",
+   "locator": "魔理沙借出吸管并示范后",
+   "language": "ja",
+   "text": "ありすは物凄い勢いで水を吸い上げて飲み始めた。",
+   "zh_gloss": "爱丽丝猛力吸水，开始自己喝。",
+   "subjects": [
+    {
+     "species": "爱丽丝",
+     "stage": null
+    }
+   ],
+   "topics": [
+    "行为",
+    "身体"
+   ],
+   "situation": "示范后的实际饮水结果",
+   "analysis": "叙述明确写到自行吸水，可区分示范、交接和实际使用。只按本作的身体能力理解。",
+   "comparison": {
+    "relation": "同作直接结果，项目的水域规则另见设定差异。",
+    "refs": [
+     "wiki/hakkei-reference/lore/conflicts.md"
+    ]
+   }
+  },
+  {
+   "id": "N75-P03",
+   "source": "N75",
+   "locator": "台风来前，叙述平日的巢内准备",
+   "language": "ja",
+   "text": "日頃から、せっせと石を運び込みそれを積み上げて、おうちが浸水してきたら避難できるようにしていたし、ごはんも石の上に上げてある。",
+   "zh_gloss": "平时搬石头叠高，预留进水时避难的位置，并把食物抬到石头上。",
+   "subjects": [
+    {
+     "species": "魔理沙",
+     "stage": null
+    },
+    {
+     "species": "爱丽丝",
+     "stage": null
+    }
+   ],
+   "topics": [
+    "生态",
+    "行为"
+   ],
+   "situation": "预先备石、抬高库存",
+   "analysis": "叙述直接写到两种准备。台风后高处巢内未进水，避难石堆未实际启用。",
+   "comparison": {
+    "relation": "可与 N72 的越冬备物并读；各自保留用途和结果。",
+    "refs": [
+     "wiki/novel-reading/cards/N72.md"
+    ]
+   }
+  },
+  {
+   "id": "N105-P01",
+   "source": "N105",
+   "locator": "受伤魔理沙醒来后的叙述",
+   "language": "ja",
+   "text": "まりさはほどなく回復した。大きなまりさの髪や帽子に住んでいる、十匹ほどのれいむやぱちゅりーたちが、親切に世話をしてくれた。",
+   "zh_gloss": "魔理沙很快恢复了。住在大魔理沙头发和帽子里的约十只灵梦和帕秋莉亲切地照顾了它。",
+   "subjects": [
+    {
+     "species": "魔理沙",
+     "stage": null
+    },
+    {
+     "species": "灵梦",
+     "stage": null
+    },
+    {
+     "species": "帕秋莉",
+     "stage": null
+    },
+    {
+     "species": "DOS魔理沙",
+     "stage": null
+    }
+   ],
+   "topics": [
+    "生态",
+    "社会"
+   ],
+   "situation": "DOS 身上住户照料来访者",
+   "analysis": "叙述写到住户、照料和随后恢复，未交代护理方法或可复用的恢复参数。",
+   "comparison": {
+    "relation": "本作的 DOS 栖居设定与项目采用分列。",
+    "refs": [
+     "wiki/hakkei-reference/lore/conflicts.md"
+    ]
+   }
+  },
+  {
+   "id": "N105-P02",
+   "source": "N105",
+   "locator": "围上来的住户把受伤者搬上去",
+   "language": "ja",
+   "text": "そのゆっくりたちに抱えあげられ、まりさは大きなまりさの金髪の中に連れ込まれた。そこは優しい匂いに満ちた空間で、まりさの痛む肌をそっと包み、温めてくれた。",
+   "zh_gloss": "油库里们把魔理沙抬起带进大魔理沙的金发里；那里有温和的气味，包住它疼痛的身体并让它暖起来。",
+   "subjects": [
+    {
+     "species": "魔理沙",
+     "stage": null
+    },
+    {
+     "species": "DOS魔理沙",
+     "stage": null
+    },
+    {
+     "species": "通用油库里",
+     "stage": null
+    }
+   ],
+   "topics": [
+    "行为",
+    "社会"
+   ],
+   "situation": "集体搬运伤者进入庇护处",
+   "analysis": "叙述呈现抬起、转移和保暖感受，未说明具体握持部位或通道几何。",
+   "comparison": {
+    "relation": "与 EH18 译页的包裹照料可并读，承托方式不同。",
+    "refs": [
+     "wiki/art-references/ehentai/works/EH18.md"
+    ]
+   }
+  },
+  {
+   "id": "N105-P03",
+   "source": "N105",
+   "locator": "能起身后，从头顶到帽檐",
+   "language": "ja",
+   "text": "大きなまりさの帽子のつばに出て――頭の上から直接出られるよう、ちょっとした穴が帽子に開いていた――",
+   "zh_gloss": "出了大魔理沙的帽檐——帽子上开了个小洞，可以从头顶直接出去——",
+   "subjects": [
+    {
+     "species": "魔理沙",
+     "stage": null
+    },
+    {
+     "species": "DOS魔理沙",
+     "stage": null
+    }
+   ],
+   "topics": [
+    "生态",
+    "行为"
+   ],
+   "situation": "头顶住处与帽檐之间的出口",
+   "analysis": "叙述明确有孔和通向帽檐的功能；文字未给结构、坡度或安全尺度。",
+   "comparison": {
+    "relation": "本篇特例；作品提及的插画未经核对。",
+    "refs": [
+     "wiki/novel-reading/cards/N105.md"
+    ]
+   }
+  },
+  {
+   "id": "N76-P01",
+   "source": "N76",
+   "locator": "山屋里仍在下雨的清晨，三女子魔理沙拿出食物",
+   "language": "ja",
+   "text": "ぼうしから２０個のどんぐりを出した。",
+   "zh_gloss": "从帽里拿出二十个橡实。",
+   "subjects": [
+    {
+     "species": "魔理沙",
+     "stage": "子油"
+    }
+   ],
+   "topics": [
+    "行为",
+    "生态"
+   ],
+   "situation": "同行姐妹临时避雨时分享帽内食物",
+   "analysis": "叙述直接写取食和随后均分。份额仍不足以吃饱，原文未把分配完成写成补足需求。",
+   "comparison": {
+    "relation": "与 N28 同有帽内携物，装备与同行关系不同。",
+    "refs": [
+     "wiki/novel-reading/cards/N28.md"
+    ]
+   }
+  },
+  {
+   "id": "N76-P02",
+   "source": "N76",
+   "locator": "雨停后，姐妹等到地面水洼消退",
+   "language": "ja",
+   "text": "ようやく地面から水溜りが消えた。",
+   "zh_gloss": "地面的水洼终于消失了。",
+   "subjects": [
+    {
+     "species": "魔理沙",
+     "stage": "子油"
+    }
+   ],
+   "topics": [
+    "生态",
+    "行为"
+   ],
+   "situation": "雨停仍留在避雨处，等积水消退再出发",
+   "analysis": "叙述呈现可见的出发条件，具体时长依本篇天气和地面，和路线判断的理由分开。",
+   "comparison": {
+    "relation": "与 N75 台风后等地面干燥的选择同向。",
+    "refs": [
+     "wiki/novel-reading/cards/N75.md"
+    ]
+   }
+  }
+ ],
+ "speech": [
+  {
+   "id": "N54-S01",
+   "source": "N54",
+   "locator": "田边，守田犬说主人会介意之后",
+   "language": "ja",
+   "text": "わかるよー！",
+   "zh_gloss": "我懂哦——！",
+   "speaker": {
+    "species": "橙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "表示听懂之后继续为自己解释",
+   "habit": [
+    "口头禅"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "犬在次日的叙述中也专门提到这句口头禅。"
+  },
+  {
+   "id": "N54-S02",
+   "source": "N54",
+   "locator": "次晨橙到犬舍外道谢",
+   "language": "ja",
+   "text": "きのうはむしさんありがとう！",
+   "zh_gloss": "谢谢你昨天给我的虫先生！",
+   "speaker": {
+    "species": "橙",
+    "stage": null,
+    "state": "感激"
+   },
+   "situation": "回想昨夜的代取食物并道谢",
+   "habit": [
+    "称呼",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "以「むしさん」称呼食物。"
+  },
+  {
+   "id": "N70-S01",
+   "source": "N70",
+   "locator": "秋天出发采集之前，帕秋莉先回应领袖",
+   "language": "ja",
+   "text": "むきゅー…そうじゃないわ。",
+   "zh_gloss": "姆啾……不是那样。",
+   "speaker": {
+    "species": "帕秋莉",
+    "stage": null,
+    "state": "担忧"
+   },
+   "situation": "纠正对方以为自己身体不适的判断",
+   "habit": [
+    "口头禅",
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "先用感叹声，再用「わ」结束。"
+  },
+  {
+   "id": "N70-S02",
+   "source": "N70",
+   "locator": "帕秋莉劝领袖和大家商量后，魔理沙回应",
+   "language": "ja",
+   "text": "ごめんね！まりさがわるかったよ！",
+   "zh_gloss": "对不起！是魔理沙不好！",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": "成油",
+    "state": null
+   },
+   "situation": "承认瞒着群体独自处理的问题",
+   "habit": [
+    "自称",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "以名字自称并明确认错；公开道歉在后续会议中另有叙述。"
+  },
+  {
+   "id": "N79-S01",
+   "source": "N79",
+   "locator": "垃圾袋前被成体发现，幼体试图表示无敌意",
+   "language": "ja",
+   "text": "ゆ…ゆっくちしていってにぇ！",
+   "zh_gloss": "油……悠悠地待一会儿捏！",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": "子油",
+    "state": "紧张"
+   },
+   "situation": "对正在进食的陌生成体打招呼",
+   "habit": [
+    "幼语",
+    "口头禅"
+   ],
+   "axes": [
+    "common",
+    "stage",
+    "situation"
+   ],
+   "note": "保留「ゆっくち」「にぇ」和迟疑的起音。"
+  },
+  {
+   "id": "N79-S02",
+   "source": "N79",
+   "locator": "成体吞下口中食物后，第一次出声驱赶",
+   "language": "ja",
+   "text": "いますぐきえるのぜ。",
+   "zh_gloss": "马上消失的说。",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": "成油",
+    "state": "敌对"
+   },
+   "situation": "把靠近食物的幼体赶开",
+   "habit": [
+    "语尾",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "与同一场景里子油的口吻可直接对照。"
+  },
+  {
+   "id": "N79-S03",
+   "source": "N79",
+   "locator": "钻到报纸下面前，幼体自言自语",
+   "language": "ja",
+   "text": "まりしゃはしゅーやしゅーやしてゆっくちしゅるのじぇ",
+   "zh_gloss": "魔理虾要呼呀呼呀睡，悠悠一下哒杰。",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": "子油",
+    "state": "疲惫"
+   },
+   "situation": "回到临时窝后用睡觉的套话安慰自己",
+   "habit": [
+    "自称",
+    "幼语",
+    "语尾",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "stage",
+    "situation"
+   ],
+   "note": "保留睡眠拟声、名字和句尾的幼语写法。"
+  },
+  {
+   "id": "N100-S01",
+   "source": "N100",
+   "locator": "一行停下后，魔理沙对哭泣的橙说",
+   "language": "ja",
+   "text": "ちぇ、ちぇん、おちついてくれなのぜ",
+   "zh_gloss": "橙、橙，冷静一下的说。",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "停下喘气后请受惊同伴平静下来",
+   "habit": [
+    "称呼",
+    "语尾",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "开头叫名字时有结巴。"
+  },
+  {
+   "id": "N100-S02",
+   "source": "N100",
+   "locator": "魔理沙舔去眼泪后，橙的回应",
+   "language": "ja",
+   "text": "まりざ・・・ありがどうなんだよー",
+   "zh_gloss": "魔理沙……谢、谢谢你哦——",
+   "speaker": {
+    "species": "橙",
+    "stage": "成油",
+    "state": "哭泣"
+   },
+   "situation": "哭着感谢同伴的安抚",
+   "habit": [
+    "称呼",
+    "语尾",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "浊音和断续紧跟哭泣描写，保留原样。"
+  },
+  {
+   "id": "N102-S01",
+   "source": "N102",
+   "locator": "在池边浮起帽子后，亲代宣布练习",
+   "language": "ja",
+   "text": "まりさのまねしてやってみてね！！",
+   "zh_gloss": "试着学魔理沙做做看哦！！",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": "成油",
+    "state": null
+   },
+   "situation": "登船示范之前请幼体模仿",
+   "habit": [
+    "自称",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "用名字自称，邀请尝试。"
+  },
+  {
+   "id": "N102-S02",
+   "source": "N102",
+   "locator": "看到孩子划得比起初熟练时，亲代表扬",
+   "language": "ja",
+   "text": "ゆゆっ！！　みんな、じょうずだね！！",
+   "zh_gloss": "油油！！大家都做得很好呀！！",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": "成油",
+    "state": "喜悦"
+   },
+   "situation": "看到幼体掌握动作后表扬",
+   "habit": [
+    "口头禅",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "保留感叹后原有的全角空格。"
+  },
+  {
+   "id": "N102-S03",
+   "source": "N102",
+   "locator": "听见有人送点心后，亲代身后的孩子们",
+   "language": "ja",
+   "text": "ゆっくちちょうだいね！！",
+   "zh_gloss": "悠悠地给我一点捏！！",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": "子油",
+    "state": "喜悦"
+   },
+   "situation": "跟在亲代后向人类索要点心",
+   "habit": [
+    "幼语",
+    "情境套话"
+   ],
+   "axes": [
+    "stage",
+    "situation"
+   ],
+   "note": "上一句亲代用「ゆっくりちょうだいね」，这里保留孩子的发音。"
+  },
+  {
+   "id": "N84-S01",
+   "source": "N84",
+   "locator": "广场发令前，帕秋莉向伙伴说明自己想参加",
+   "language": "ja",
+   "text": "むきゅ、ぱちゅりーもいっしょにかけっこがしたいわ",
+   "zh_gloss": "姆啾，帕秋莉也想一起跑步呀。",
+   "speaker": {
+    "species": "帕秋莉",
+    "stage": "子油",
+    "state": null
+   },
+   "situation": "请求从发令者改为参赛者",
+   "habit": [
+    "口头禅",
+    "自称",
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "句前有迟疑，语尾仍是「わ」。"
+  },
+  {
+   "id": "N84-S02",
+   "source": "N84",
+   "locator": "橙接替发令后，在举树枝时喊",
+   "language": "ja",
+   "text": "あいずだよーはしってねー",
+   "zh_gloss": "发令啦——跑起来哦——",
+   "speaker": {
+    "species": "橙",
+    "stage": "子油",
+    "state": null
+   },
+   "situation": "同伴赛跑发令",
+   "habit": [
+    "情境套话",
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "本场景有同步举枝的可见提示。"
+  },
+  {
+   "id": "EH02-007-S01",
+   "source": "EH02-007",
+   "locator": "下格右上椭圆气泡，右列起、接左列",
+   "language": "zh",
+   "text": "这个孩子和芙兰爸爸很像do",
+   "speaker": {
+    "species": "蕾米莉亚",
+    "stage": null,
+    "state": null
+   },
+   "situation": "笑着说孩子像芙兰爸爸",
+   "habit": [
+    "称呼",
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "中文译页保留拉丁字母语尾；摘自气泡中间，略去前后拖音。"
+  },
+  {
+   "id": "EH02-008-S01",
+   "source": "EH02-008",
+   "locator": "左上椭圆气泡，右起两列",
+   "language": "zh",
+   "text": "大家都是芙兰和蕾咪的小孩do",
+   "speaker": {
+    "species": "蕾米莉亚",
+    "stage": null,
+    "state": "困惑"
+   },
+   "situation": "对孩子们的亲缘提出疑问",
+   "habit": [
+    "称呼",
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "同一中文译页将 do 用在疑问语气中。"
+  },
+  {
+   "id": "EH02-008-S02",
+   "source": "EH02-008",
+   "locator": "同一左上椭圆气泡，最左列",
+   "language": "zh",
+   "text": "认得出自己的小孩do",
+   "speaker": {
+    "species": "蕾米莉亚",
+    "stage": null,
+    "state": "困惑"
+   },
+   "situation": "接着说做爸爸至少要认得出自己的孩子",
+   "habit": [
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "这是同一气泡中的第二个短句。"
+  },
+  {
+   "id": "N13-S01",
+   "source": "N13",
+   "locator": "首次示范固定帽子后，两只子魔理沙同声回答",
+   "language": "ja",
+   "text": "ゆっくりりかいしたよ！",
+   "zh_gloss": "悠悠地明白啦！",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": "子油",
+    "state": null
+   },
+   "situation": "确认听懂亲代的渡水指令",
+   "habit": [
+    "情境套话",
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "stage",
+    "situation"
+   ],
+   "note": "以「ゆっくり」开头、以「したよ」收尾；仅记本场应答。"
+  },
+  {
+   "id": "N14-S01",
+   "source": "N14",
+   "locator": "起床后，群体同声问候",
+   "language": "ja",
+   "text": "ゆっくりしていってね！",
+   "zh_gloss": "油库里，慢慢来吧！",
+   "speaker": {
+    "species": "水上魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "群体晨间问候",
+   "habit": [
+    "口头禅",
+    "情境套话"
+   ],
+   "axes": [
+    "common",
+    "special",
+    "situation"
+   ],
+   "note": "群体在既有同伴之间齐声使用问候式。"
+  },
+  {
+   "id": "N14-S02",
+   "source": "N14",
+   "locator": "学桨时，赤油集体答话",
+   "language": "ja",
+   "text": "ゆっきゅりりきゃいしちゃたよ！",
+   "zh_gloss": "油、油库里地懂惹呀！",
+   "speaker": {
+    "species": "水上魔理沙",
+    "stage": "赤油",
+    "state": null
+   },
+   "situation": "赤油回应勿松开船桨的提醒",
+   "habit": [
+    "幼语",
+    "情境套话"
+   ],
+   "axes": [
+    "stage",
+    "special",
+    "situation"
+   ],
+   "note": "原文明确称赤油。保留「きゅ」「きゃ」「ちゃた」；可与 N13-S01 的同意图应答对照。"
+  },
+  {
+   "id": "N27-S01",
+   "source": "N27",
+   "locator": "主人回家，魔理沙扑向她",
+   "language": "ja",
+   "text": "ゆー！おねえさーん！",
+   "zh_gloss": "油——！大姐姐！",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": "急切"
+   },
+   "situation": "留守后迎接主人",
+   "habit": [
+    "称呼",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "前面的呼声和拉长的称呼一起出现。这里的对象是饲主。"
+  },
+  {
+   "id": "N27-S02",
+   "source": "N27",
+   "locator": "被提醒向灵梦道歉后，魔理沙扑过去",
+   "language": "ja",
+   "text": "ごべんねえええええ！",
+   "zh_gloss": "对不住呜——！",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": "哭泣"
+   },
+   "situation": "争宠后向受伤同伴道歉",
+   "habit": [
+    "情境套话"
+   ],
+   "axes": [
+    "special",
+    "situation"
+   ],
+   "note": "保留鼻音变化和拖长音。哭腔有明确叙述，阶段未知。"
+  },
+  {
+   "id": "N37-S01",
+   "source": "N37",
+   "locator": "赶路去见顾客，魔理沙抱怨太阳",
+   "language": "ja",
+   "text": "たいようさんはぜんぜんゆっくりしてないのぜ。",
+   "zh_gloss": "太阳先生一点也不悠闲，贼。",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": "炎热"
+   },
+   "situation": "盛夏赶路、抱怨烈日",
+   "habit": [
+    "称呼",
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "special",
+    "situation"
+   ],
+   "note": "「さん」用于环境对象，抱怨以「のぜ」结尾。"
+  },
+  {
+   "id": "N37-S02",
+   "source": "N37",
+   "locator": "顾客家快到了，爱丽丝回话",
+   "language": "ja",
+   "text": "あちあちさんなおかおはとかいはじゃないわ！",
+   "zh_gloss": "脸上一副烫烫先生的样子可不是都市派！",
+   "speaker": {
+    "species": "爱丽丝",
+    "stage": null,
+    "state": null
+   },
+   "situation": "同行即将见顾客，提醒魔理沙控制表情",
+   "habit": [
+    "口头禅",
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "「とかいは」用于评价行为，句末「わ」。"
+  },
+  {
+   "id": "N38-S01",
+   "source": "N38",
+   "locator": "初夏练习追虫，幼体终于抓到后报喜",
+   "language": "ja",
+   "text": "おかーしゃん！！ゆっくちつかまえちゃよ！！",
+   "zh_gloss": "妈妈酱！！窝悠悠地抓到惹！！",
+   "speaker": {
+    "species": "灵梦",
+    "stage": "子油",
+    "state": "兴奋"
+   },
+   "situation": "向母亲报告捕虫成功",
+   "habit": [
+    "称呼",
+    "幼语",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "stage",
+    "situation"
+   ],
+   "note": "「しゃん」「ち」「ちゃ」都是原文拼写。"
+  },
+  {
+   "id": "N38-S02",
+   "source": "N38",
+   "locator": "亲代先给幼体较容易的猎物，幼体开始吃",
+   "language": "ja",
+   "text": "むーちゃ！むーちゃ！ちあわちぇー！",
+   "zh_gloss": "嚼嚼！嚼嚼！好杏糊！",
+   "speaker": {
+    "species": "灵梦",
+    "stage": "子油",
+    "state": "满足"
+   },
+   "situation": "吃到亲代给的虫",
+   "habit": [
+    "口头禅",
+    "幼语"
+   ],
+   "axes": [
+    "common",
+    "stage",
+    "situation"
+   ],
+   "note": "咀嚼声重复两次，后接满足短句。"
+  },
+  {
+   "id": "M09-S01",
+   "source": "M09-003",
+   "locator": "第 3 图，中排左格，壳魔理沙闭眼贴地的答话",
+   "language": "ja",
+   "text": "まりちゃはへーきだよ！",
+   "zh_gloss": "玛丽恰没事的呀！",
+   "speaker": {
+    "species": "壳魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "滚停后回应亲代关心",
+   "habit": [
+    "自称",
+    "幼语"
+   ],
+   "axes": [
+    "species",
+    "special",
+    "situation"
+   ],
+   "note": "气泡用「まりちゃ」自称。具体成长阶段未从单格确定。"
+  },
+  {
+   "id": "EH08-S01",
+   "source": "EH08-006",
+   "locator": "第 6 图，中排左格，赤油张嘴",
+   "language": "zh",
+   "text": "饭饭！",
+   "speaker": {
+    "species": "灵梦",
+    "stage": "赤油",
+    "state": "期待"
+   },
+   "situation": "看到递来的食物后索食",
+   "habit": [
+    "幼语",
+    "情境套话"
+   ],
+   "axes": [
+    "stage",
+    "situation"
+   ],
+   "note": "中文图页的叠词原字；日文词形未知。"
+  },
+  {
+   "id": "EH22-S01",
+   "source": "EH22-005",
+   "locator": "第 5 图，左竖格下方，水上魔理沙答话",
+   "language": "zh",
+   "text": "油油？有什麼事嗎？大姊姊",
+   "speaker": {
+    "species": "水上魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "饲主呼唤后答话",
+   "habit": [
+    "称呼",
+    "情境套话"
+   ],
+   "axes": [
+    "special",
+    "situation"
+   ],
+   "note": "保留译页的「什麼」「姊」字形。气泡从右向左读。"
+  },
+  {
+   "id": "N28-S01",
+   "source": "N28",
+   "locator": "入夜决定在雪地留宿",
+   "language": "ja",
+   "text": "しかたないからきょうはここでのじゅくさんするんだぜ",
+   "zh_gloss": "没办法，今天就在这儿野宿先生吧，贼。",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "寒夜临时找遮蔽",
+   "habit": [
+    "称呼",
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "用「さん」称呼野宿，以「んだぜ」收尾。"
+  },
+  {
+   "id": "N28-S02",
+   "source": "N28",
+   "locator": "听见主人声音，试图让对方找到自己",
+   "language": "ja",
+   "text": "おにいさーんまりさはここだぜーここにいるんだぜー",
+   "zh_gloss": "哥哥——魔理沙在这里贼——就在这儿贼——",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "积雪里向搜寻者报位置",
+   "habit": [
+    "称呼",
+    "自称",
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "同一口气先喊人，再说自己在哪里。"
+  },
+  {
+   "id": "N28-S03",
+   "source": "N28",
+   "locator": "主人把魔理沙从雪里找出来后",
+   "language": "ja",
+   "text": "ただいまだぜおにいさん",
+   "zh_gloss": "我回来啦贼，哥哥。",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "被找到后向主人报归来",
+   "habit": [
+    "语尾",
+    "称呼",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "归来话和称呼可在被抱回时一同使用。"
+  },
+  {
+   "id": "N36-S01",
+   "source": "N36",
+   "locator": "试用木屋后的转述话语",
+   "language": "ja",
+   "text": "これはれいむのおうちにするよ！",
+   "zh_gloss": "这就当灵梦的家啦！",
+   "speaker": {
+    "species": "灵梦",
+    "stage": null,
+    "state": null
+   },
+   "situation": "宣布把试住处当家",
+   "habit": [
+    "自称",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "用种族名自称并点出住所，原文是人类的转述。"
+  },
+  {
+   "id": "N36-S02",
+   "source": "N36",
+   "locator": "新住户进屋后感谢建屋者",
+   "language": "ja",
+   "text": "おにいさんありがとう！ゆっくりさせてもらうよ！",
+   "zh_gloss": "哥哥谢谢！让我们好好悠闲一下吧！",
+   "speaker": {
+    "species": "通用油库里",
+    "stage": null,
+    "state": "高兴"
+   },
+   "situation": "入住后向提供住所的人道谢",
+   "habit": [
+    "称呼",
+    "情境套话"
+   ],
+   "axes": [
+    "common",
+    "situation"
+   ],
+   "note": "道谢后接一句接受安置。"
+  },
+  {
+   "id": "N40-S01",
+   "source": "N40",
+   "locator": "帕秋莉问爱丽丝是否来玩",
+   "language": "ja",
+   "text": "むきゅー、ありすもあそぶ？",
+   "zh_gloss": "姆啾，爱丽丝也来玩吗？",
+   "speaker": {
+    "species": "帕秋莉",
+    "stage": null,
+    "state": null
+   },
+   "situation": "邀请同伴参与玩耍",
+   "habit": [
+    "口头禅",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "短呼声放在问句前；本作有特定实验背景。"
+  },
+  {
+   "id": "N42-S01",
+   "source": "N42",
+   "locator": "脱险后回应道歉",
+   "language": "ja",
+   "text": "いいへんじだわ。",
+   "zh_gloss": "回答得挺好呀。",
+   "speaker": {
+    "species": "帕秋莉",
+    "stage": null,
+    "state": null
+   },
+   "situation": "肯定回应后继续说明群体的态度",
+   "habit": [
+    "语尾",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "用「だわ」收尾；后文还提出另行安置。"
+  },
+  {
+   "id": "N42-S02",
+   "source": "N42",
+   "locator": "灵梦和魔理沙向帕秋莉道歉",
+   "language": "ja",
+   "text": "ごめんなさい……",
+   "zh_gloss": "对不起……",
+   "speaker": {
+    "species": null,
+    "stage": null,
+    "state": "低落"
+   },
+   "situation": "脱险后为之前的行为道歉",
+   "habit": [
+    "情境套话"
+   ],
+   "axes": [
+    "situation"
+   ],
+   "note": "一行内有两句，作品未明确谁说第一句。"
+  },
+  {
+   "id": "N43-S01",
+   "source": "N43",
+   "locator": "尾声，准备浇水时的答话",
+   "language": "ja",
+   "text": "ゆっくちまくよ！！！・・・ぴゅー！",
+   "zh_gloss": "悠悠地洒惹！！！……噗——！",
+   "speaker": {
+    "species": null,
+    "stage": null,
+    "state": null
+   },
+   "situation": "回应准备浇水的询问",
+   "habit": [
+    "幼语",
+    "情境套话"
+   ],
+   "axes": [
+    "stage",
+    "situation"
+   ],
+   "note": "保留「ち」和动作拟声；仅凭该句不定具体种族或阶段。"
+  },
+  {
+   "id": "N43-S02",
+   "source": "N43",
+   "locator": "开始播种时，魔理沙招呼灵梦帮忙",
+   "language": "ja",
+   "text": "みてないでれーむもてつだうんだぜ！！！",
+   "zh_gloss": "别光看着，灵梦也来帮忙贼！！！",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "共同做事时叫同伴帮忙",
+   "habit": [
+    "称呼",
+    "语尾",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "直接点名对方并用「んだぜ」结束催促。"
+  },
+  {
+   "id": "N41-S01",
+   "source": "N41",
+   "locator": "从样屋出来后对人类说",
+   "language": "ja",
+   "text": "ちょっとむしあついけどゆっくりできるよ！",
+   "zh_gloss": "有点闷热，不过可以悠悠地住呀！",
+   "speaker": {
+    "species": "灵梦",
+    "stage": "成油",
+    "state": null
+   },
+   "situation": "试住后报告舒适程度",
+   "habit": [
+    "情境套话"
+   ],
+   "axes": [
+    "situation"
+   ],
+   "note": "同一句先报不适，再表达接受。"
+  },
+  {
+   "id": "EH18-002-S01",
+   "source": "EH18-002",
+   "locator": "邮筒旁，被人救起后的答话",
+   "language": "zh",
+   "text": "麻麻...被鸟先生...吃掉了嗒杰...",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": "子油",
+    "state": "虚弱"
+   },
+   "situation": "向救助者说明亲代下落",
+   "habit": [
+    "幼语",
+    "称呼",
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "stage",
+    "special",
+    "situation"
+   ],
+   "note": "译页用「麻麻」「鸟先生」「嗒杰」，并用停顿表现虚弱。"
+  },
+  {
+   "id": "EH18-003-S01",
+   "source": "EH18-003",
+   "locator": "早餐前，被提醒餐桌礼仪之后",
+   "language": "zh",
+   "text": "油库里，理解了哦。",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": "子油",
+    "state": "犹豫"
+   },
+   "situation": "对人类的吃饭提醒表示听懂",
+   "habit": [
+    "情境套话",
+    "幼语"
+   ],
+   "axes": [
+    "stage",
+    "situation"
+   ],
+   "note": "译页先发短声并停顿，再完整答话。"
+  },
+  {
+   "id": "EH31-003-S01",
+   "source": "EH31-003",
+   "locator": "上排右格，戴外出襁褓的灵梦宣布出门",
+   "language": "zh",
+   "text": "油粗门了哦！",
+   "speaker": {
+    "species": "灵梦",
+    "stage": null,
+    "state": "高兴"
+   },
+   "situation": "穿好外出衣后向主人报出门",
+   "habit": [
+    "幼语",
+    "情境套话"
+   ],
+   "axes": [
+    "stage",
+    "situation"
+   ],
+   "note": "中文图页的「油粗门」按气泡保留。"
+  },
+  {
+   "id": "EH32-002-S01",
+   "source": "EH32-002",
+   "locator": "上格右侧长气泡，身体颤抖的魔理沙",
+   "language": "zh",
+   "text": "人类先森",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": "虚弱"
+   },
+   "situation": "获救时确认眼前的人类",
+   "habit": [
+    "称呼",
+    "幼语"
+   ],
+   "axes": [
+    "stage",
+    "special",
+    "situation"
+   ],
+   "note": "竖排气泡的称呼写「先森」。"
+  },
+  {
+   "id": "EH32-009-S01",
+   "source": "EH32-009",
+   "locator": "下格左侧尖气泡",
+   "language": "zh",
+   "text": "喂！奴隶！",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "留守后再次向饲主索食",
+   "habit": [
+    "称呼",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "本篇这一时点的称呼变化。"
+  },
+  {
+   "id": "EH34-010-S01",
+   "source": "EH34-010",
+   "locator": "中排左格，破壳魔理沙旁的短句",
+   "language": "zh",
+   "text": "饅饅嗯？",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": "赤油",
+    "state": "困惑"
+   },
+   "situation": "刚出壳时发出疑问",
+   "habit": [
+    "幼语"
+   ],
+   "axes": [
+    "stage",
+    "situation"
+   ],
+   "note": "保留刊载的叠音和问号。"
+  },
+  {
+   "id": "EH34-011-S01",
+   "source": "EH34-011",
+   "locator": "上格左侧圆气泡",
+   "language": "zh",
+   "text": "眞是太可愛了ZE！簡直是犯規ZE！",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": "成油",
+    "state": "喜悦"
+   },
+   "situation": "大个体面对刚来吃饭的幼体",
+   "habit": [
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "两个短分句各用一次 ZE，依中文译页刊载。"
+  },
+  {
+   "id": "EH34-025-S01",
+   "source": "EH34-025",
+   "locator": "上格左侧圆气泡",
+   "language": "zh",
+   "text": "肯定是都玩累了ZE",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": "成油",
+    "state": null
+   },
+   "situation": "看着幼体们同被熟睡",
+   "habit": [
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "这是亲代猜测玩累了，气泡没有标点。"
+  },
+  {
+   "id": "M03-005-S01",
+   "source": "M03-005",
+   "locator": "底格右侧，爱丽丝想象如厕时的喊话",
+   "language": "ja",
+   "text": "うんうんさんおでかけするよ！",
+   "zh_gloss": "嗯嗯先生，要出门啦！",
+   "speaker": {
+    "species": "爱丽丝",
+    "stage": null,
+    "state": null
+   },
+   "situation": "拟人称呼排泄物的如厕想象",
+   "habit": [
+    "称呼",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "气泡与幻想画格同现，不能据此确定实际动作。"
+  },
+  {
+   "id": "M11-007-S01",
+   "source": "M11-007",
+   "locator": "上格左侧，魔理沙睁大眼睛说",
+   "language": "ja",
+   "text": "まりちゃはじめちぇみるのじぇ",
+   "zh_gloss": "玛丽恰头一次看见惹杰。",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": "期待"
+   },
+   "situation": "初见陌生事物，仰脸开口",
+   "habit": [
+    "自称",
+    "幼语",
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "stage",
+    "situation"
+   ],
+   "note": "用「まりちゃ」自称，保留「ちぇ」「のじぇ」的幼语。"
+  },
+  {
+   "id": "M12-008-S01",
+   "source": "M12-008",
+   "locator": "上格左下，魔理沙朝同伴说",
+   "language": "ja",
+   "text": "おひさまもまりさたちのみかたなのぜ",
+   "zh_gloss": "太阳先生也是魔理沙大家的同伴贼。",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": "高兴"
+   },
+   "situation": "招呼同伴一起享受阳光",
+   "habit": [
+    "称呼",
+    "自称",
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "「まりさたち」为包含同伴的自称；结尾用「なのぜ」。"
+  },
+  {
+   "id": "M04-006-S01",
+   "source": "M04-006",
+   "locator": "上排右格，亲灵梦对围在身边的幼体说",
+   "language": "ja",
+   "text": "きょうもげんきなうんうんさんだよっ！",
+   "zh_gloss": "今天嗯嗯先生也很有精神哦！",
+   "speaker": {
+    "species": "灵梦",
+    "stage": "成油",
+    "state": "高兴"
+   },
+   "situation": "亲代围看幼体如厕",
+   "habit": [
+    "称呼",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "以「さん」称呼排泄物，本格以正向鼓励为语境。"
+  },
+  {
+   "id": "EH32-006-S01",
+   "source": "EH32-006",
+   "locator": "上格，魔理沙垂头时的长气泡",
+   "language": "zh",
+   "text": "漏粗来乐noje",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": "消沉"
+   },
+   "situation": "如厕没赶上时自述",
+   "habit": [
+    "幼语",
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "stage",
+    "situation"
+   ],
+   "note": "保留中文图页近音字与拉丁字母语尾。"
+  },
+  {
+   "id": "N71-S01",
+   "source": "N71",
+   "locator": "清晨灵梦叫醒同伴",
+   "language": "ja",
+   "text": "まりさ、まりさ、ゆっくりしていってね！！",
+   "zh_gloss": "魔理沙，魔理沙，悠悠地待一会儿吧！！",
+   "speaker": {
+    "species": "灵梦",
+    "stage": "成油",
+    "state": null
+   },
+   "situation": "同伴刚醒时问候",
+   "habit": [
+    "称呼",
+    "口头禅"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "两次称呼后接固定问候。"
+  },
+  {
+   "id": "N71-S02",
+   "source": "N71",
+   "locator": "魔理沙外出采食前",
+   "language": "ja",
+   "text": "れいむ、ごはんとってくるからゆっくりまっててね",
+   "zh_gloss": "灵梦，我去找饭，你悠悠地等我吧。",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": "成油",
+    "state": null
+   },
+   "situation": "向留巢者交代去处",
+   "habit": [
+    "称呼",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "行动交代和等待请求在同一句。"
+  },
+  {
+   "id": "N71-S03",
+   "source": "N71",
+   "locator": "灵梦帮伴侣戴帽后",
+   "language": "ja",
+   "text": "ふふ、まりさ、きょうもかっこいいよ",
+   "zh_gloss": "呵呵，魔理沙今天也好帅哦。",
+   "speaker": {
+    "species": "灵梦",
+    "stage": "成油",
+    "state": "高兴"
+   },
+   "situation": "出门前称赞伴侣",
+   "habit": [
+    "称呼",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "称赞跟在戴帽的动作之后。"
+  },
+  {
+   "id": "N72-S01",
+   "source": "N72",
+   "locator": "采集者回到家时",
+   "language": "ja",
+   "text": "れいむ！ゆっくりもどったよ！",
+   "zh_gloss": "灵梦！我悠悠地回来啦！",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": "成油",
+    "state": null
+   },
+   "situation": "归巢时向同伴打招呼",
+   "habit": [
+    "称呼",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "先叫对象再报归来。"
+  },
+  {
+   "id": "N72-S02",
+   "source": "N72",
+   "locator": "幼体吃饱后犯困",
+   "language": "ja",
+   "text": "まりしゃなんぢゃかねむくなっちぇきちゃんだじぇ！",
+   "zh_gloss": "玛丽恰好像困起乃惹杰！",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": "子油",
+    "state": "困倦"
+   },
+   "situation": "吃饱后自述困意",
+   "habit": [
+    "自称",
+    "幼语",
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "stage",
+    "situation"
+   ],
+   "note": "保留「まりしゃ」「ぢゃ」「ちぇ」和「だじぇ」。"
+  },
+  {
+   "id": "N72-S03",
+   "source": "N72",
+   "locator": "越冬前给孩子交代次日安排",
+   "language": "ja",
+   "text": "おちびちゃんたち！あしたはそとさんにでるのもさいごだからゆっくりしようね！",
+   "zh_gloss": "小贝比酱！明天是最后一次去外面先生那里啦，好好悠悠吧！",
+   "speaker": {
+    "species": "灵梦",
+    "stage": "成油",
+    "state": null
+   },
+   "situation": "提前告知越冬前最后一次出门",
+   "habit": [
+    "称呼",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "用亲昵称呼和拟人词「そとさん」。"
+  },
+  {
+   "id": "N73-S01",
+   "source": "N73",
+   "locator": "魔理沙又一次请灵梦唱歌",
+   "language": "ja",
+   "text": "ねえ！まりさにおうたをきかせてよ！",
+   "zh_gloss": "喂！唱首歌给魔理沙听吧！",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "向同伴点歌",
+   "habit": [
+    "自称",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "请求把自称放在受益者位置。"
+  },
+  {
+   "id": "N73-S02",
+   "source": "N73",
+   "locator": "幼体想加入大人一起听歌",
+   "language": "ja",
+   "text": "おとうしゃんだけじゅるいよ！まりちゃもなきゃまにいれちぇにぇ！",
+   "zh_gloss": "爸拔自己听太狡猾惹！也把玛丽恰加进来惹捏！",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": "子油",
+    "state": null
+   },
+   "situation": "幼体要求一起参加",
+   "habit": [
+    "称呼",
+    "自称",
+    "幼语"
+   ],
+   "axes": [
+    "species",
+    "stage",
+    "situation"
+   ],
+   "note": "保留自称和多处近音。"
+  },
+  {
+   "id": "N73-S03",
+   "source": "N73",
+   "locator": "子灵梦说自己也会唱歌",
+   "language": "ja",
+   "text": "れいみゅもおうちゃうちゃえるよ。",
+   "zh_gloss": "灵缪也会唱歌歌哦。",
+   "speaker": {
+    "species": "灵梦",
+    "stage": "子油",
+    "state": null
+   },
+   "situation": "幼体提出也能表演",
+   "habit": [
+    "自称",
+    "幼语"
+   ],
+   "axes": [
+    "species",
+    "stage",
+    "situation"
+   ],
+   "note": "「れいみゅ」「おうちゃ」是原文拼写。"
+  },
+  {
+   "id": "N74-S01",
+   "source": "N74",
+   "locator": "魔理沙答应借帽时",
+   "language": "ja",
+   "text": "だいじにしてね！ぜったいだよ！",
+   "zh_gloss": "要好好爱惜哦！一定哦！",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "借出珍视的饰物前叮嘱",
+   "habit": [
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "用重复肯定强调借用边界。"
+  },
+  {
+   "id": "N74-S02",
+   "source": "N74",
+   "locator": "围观时向占着帽子的角色索还",
+   "language": "ja",
+   "text": "かえすんだぜ！おぼうしはまりさのものなんだぜ！",
+   "zh_gloss": "还回来贼！帽子是魔理沙的贼！",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "强调饰物归属并要求归还",
+   "habit": [
+    "自称",
+    "语尾",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "两句均以「んだぜ」结束。"
+  },
+  {
+   "id": "N74-S03",
+   "source": "N74",
+   "locator": "后段传开的说法",
+   "language": "ja",
+   "text": "まりさのぼうしをにんげんさんにわたすとあまあまをくれるんだよ！",
+   "zh_gloss": "把魔理沙的帽子交给人类先生，就会给甜甜哦！",
+   "speaker": {
+    "species": null,
+    "stage": null,
+    "state": null
+   },
+   "situation": "转述交换甜食的传闻",
+   "habit": [
+    "称呼",
+    "情境套话"
+   ],
+   "axes": [
+    "situation"
+   ],
+   "note": "本篇里的传闻台词，不能据此认定会发生交易。"
+  },
+  {
+   "id": "N75-S01",
+   "source": "N75",
+   "locator": "示范后自行喝到水，爱丽丝道谢",
+   "language": "ja",
+   "text": "ゆぅぅぅ、たすかったわ。まりさったらとってもとかいはね！",
+   "zh_gloss": "油呜呜，得救啦。魔理沙真是太都市派了！",
+   "speaker": {
+    "species": "爱丽丝",
+    "stage": null,
+    "state": "感激"
+   },
+   "situation": "获助后夸奖对方",
+   "habit": [
+    "称呼",
+    "口头禅"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "「とかいは」在这里用于道谢和夸奖。"
+  },
+  {
+   "id": "N75-S02",
+   "source": "N75",
+   "locator": "台风过后，爱丽丝答应等候",
+   "language": "ja",
+   "text": "わかったわ。私はあしでまといになるから、待ってるわ",
+   "zh_gloss": "知道啦。我会拖后腿，就在这儿等吧。",
+   "speaker": {
+    "species": "爱丽丝",
+    "stage": null,
+    "state": null
+   },
+   "situation": "判断不适合同行并答应等候",
+   "habit": [
+    "自称",
+    "语尾",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "此处用「私」自称，以「わ」结束。"
+  },
+  {
+   "id": "N75-S03",
+   "source": "N75",
+   "locator": "魔理沙开口邀请长期同住",
+   "language": "ja",
+   "text": "ありすがよければ、ずっとまりさのおうちにいてね！",
+   "zh_gloss": "爱丽丝愿意的话，就一直住在魔理沙家里吧！",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "把暂住改为长期同住的邀请",
+   "habit": [
+    "自称",
+    "称呼",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "保留角色名与以「おうち」指自己的家。"
+  },
+  {
+   "id": "N105-S01",
+   "source": "N105",
+   "locator": "巨大魔理沙靠近伤者，第一次开口",
+   "language": "ja",
+   "text": "ゆぅっくり、していってねぇ～？",
+   "zh_gloss": "悠悠——地待一会儿吧～？",
+   "speaker": {
+    "species": "DOS魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "用拖长音招呼陌生伤者",
+   "habit": [
+    "口头禅",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "台词有停顿和拖长音；体型来自紧随的叙述。"
+  },
+  {
+   "id": "N105-S02",
+   "source": "N105",
+   "locator": "受伤魔理沙开口请求",
+   "language": "ja",
+   "text": "……ゆっくり、させてぇぇぇ",
+   "zh_gloss": "……让我悠闲一会儿吧啊啊。",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": "虚弱"
+   },
+   "situation": "向靠近者请求休息与帮助",
+   "habit": [
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "从叙述知道说话声音细弱。"
+  },
+  {
+   "id": "N105-S03",
+   "source": "N105",
+   "locator": "照料后，魔理沙向住户道谢",
+   "language": "ja",
+   "text": "ありがとぉぉ、ゆっくりしていくよ……！",
+   "zh_gloss": "谢——谢，我会悠悠地待着哦……！",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": "感激"
+   },
+   "situation": "接受庇护后道谢",
+   "habit": [
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "道谢后紧接一句愿意留下休息。"
+  },
+  {
+   "id": "N76-S01",
+   "source": "N76",
+   "locator": "雨停见太阳时，同行姐妹中的一句招呼",
+   "language": "ja",
+   "text": "おひさまさん、ゆっくりしていってね！",
+   "zh_gloss": "太阳先生，悠悠地待一会儿吧！",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": "子油",
+    "state": "喜悦"
+   },
+   "situation": "久雨初晴，向太阳问候",
+   "habit": [
+    "称呼",
+    "口头禅"
+   ],
+   "axes": [
+    "common",
+    "stage",
+    "situation"
+   ],
+   "note": "固定问候用来招呼环境中的拟人对象。"
+  },
+  {
+   "id": "M01-003-S01",
+   "source": "M01-003",
+   "locator": "上排左格左侧，魔理沙的竖排气泡",
+   "language": "ja",
+   "text": "ちーちー！",
+   "zh_gloss": "嘘嘘！",
+   "speaker": {
+    "species": "家油魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "排尿前的短呼声",
+   "habit": [
+    "幼语",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "stage",
+    "situation"
+   ],
+   "note": "保留拉长音。"
+  },
+  {
+   "id": "M01-003-S02",
+   "source": "M01-003",
+   "locator": "中排左格，贴地挪动的魔理沙",
+   "language": "ja",
+   "text": "ゆっち！ゆっち！",
+   "zh_gloss": "油恰！油恰！",
+   "speaker": {
+    "species": "家油魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "在地面挪动时反复发声",
+   "habit": [
+    "幼语"
+   ],
+   "axes": [
+    "species",
+    "stage",
+    "situation"
+   ],
+   "note": "同一个短声重复两次。"
+  },
+  {
+   "id": "M01-003-S03",
+   "source": "M01-003",
+   "locator": "末排右格，魔理沙的右上方发声",
+   "language": "ja",
+   "text": "ちゅきりぃ！",
+   "zh_gloss": "舒胡惹！",
+   "speaker": {
+    "species": "家油魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "事后的舒畅呼声",
+   "habit": [
+    "幼语",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "stage",
+    "situation"
+   ],
+   "note": "保留词首的幼语音，不推广到其他场景。"
+  },
+  {
+   "id": "M01-011-S01",
+   "source": "M01-011",
+   "locator": "下段左格上方，魔理沙的气泡",
+   "language": "ja",
+   "text": "にげるのじぇ",
+   "zh_gloss": "要逃惹杰。",
+   "speaker": {
+    "species": "家油魔理沙",
+    "stage": null,
+    "state": "惊慌"
+   },
+   "situation": "受惊后喊着要逃",
+   "habit": [
+    "语尾",
+    "幼语"
+   ],
+   "axes": [
+    "species",
+    "stage",
+    "situation"
+   ],
+   "note": "截取句中能辨认的动词和幼语语尾。"
+  },
+  {
+   "id": "M07-011-S01",
+   "source": "M07-011",
+   "locator": "右侧气泡开头",
+   "language": "ja",
+   "text": "むきゅ",
+   "zh_gloss": "姆啾。",
+   "speaker": {
+    "species": "帕秋莉",
+    "stage": null,
+    "state": "喜悦"
+   },
+   "situation": "举起蜡烛嬉闹",
+   "habit": [
+    "口头禅"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "只录气泡开头的招牌短声。"
+  },
+  {
+   "id": "M09-006-S01",
+   "source": "M09-006",
+   "locator": "下格左下方，引号中的姐姐内心话",
+   "language": "ja",
+   "text": "おかーしゃんのあかちゃんなのに",
+   "zh_gloss": "明明也是麻麻的小贝比。",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": "委屈"
+   },
+   "situation": "幼体觉得亲代更照顾妹妹",
+   "habit": [
+    "幼语",
+    "称呼"
+   ],
+   "axes": [
+    "species",
+    "stage",
+    "situation"
+   ],
+   "note": "是角色心声，保留「しゃん」。"
+  },
+  {
+   "id": "M09-007-S01",
+   "source": "M09-007",
+   "locator": "上段左侧第一气泡的末行",
+   "language": "ja",
+   "text": "ゆっくちちよう！",
+   "zh_gloss": "一起悠悠吧！",
+   "speaker": {
+    "species": null,
+    "stage": null,
+    "state": null
+   },
+   "situation": "幼体发出共同休息的邀请",
+   "habit": [
+    "幼语",
+    "情境套话"
+   ],
+   "axes": [
+    "stage",
+    "situation"
+   ],
+   "note": "保留「ゆっくち」「ちよう」，说话者种族不确定。"
+  },
+  {
+   "id": "M09-007-S02",
+   "source": "M09-007",
+   "locator": "下排右格，帕秋莉的上方气泡",
+   "language": "ja",
+   "text": "みんなでいっしょにゆっくりしましょ？",
+   "zh_gloss": "大家一起悠悠地休息吧？",
+   "speaker": {
+    "species": "帕秋莉",
+    "stage": null,
+    "state": null
+   },
+   "situation": "邀请在旁的幼体回到群体",
+   "habit": [
+    "情境套话",
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "提议用问句语气。"
+  },
+  {
+   "id": "M09-007-S03",
+   "source": "M09-007",
+   "locator": "下排左格，魔理沙右侧气泡",
+   "language": "ja",
+   "text": "まりちゃはひちょりであしょんでりゅよ",
+   "zh_gloss": "玛丽恰自己玩就好惹。",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": "失落"
+   },
+   "situation": "从群体离开时用幼语说明去向",
+   "habit": [
+    "自称",
+    "幼语"
+   ],
+   "axes": [
+    "species",
+    "stage",
+    "situation"
+   ],
+   "note": "保留「ひちょり」「あしょんでりゅ」。"
+  },
+  {
+   "id": "M15-003-S01",
+   "source": "M15-003",
+   "locator": "上段最左格，大灵梦的上方气泡",
+   "language": "ja",
+   "text": "ゆっくりしていってね！",
+   "zh_gloss": "悠悠地待一会儿吧！",
+   "speaker": {
+    "species": "灵梦",
+    "stage": null,
+    "state": "喜悦"
+   },
+   "situation": "亲子向刚遇见的人类打招呼",
+   "habit": [
+    "口头禅",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "亲代面向人类的招呼，旁边幼体也发声。"
+  },
+  {
+   "id": "EH08-005-S01",
+   "source": "EH08-005",
+   "locator": "上段右下格，赤油左侧气泡",
+   "language": "zh",
+   "text": "拔拔？",
+   "speaker": {
+    "species": "灵梦",
+    "stage": "赤油",
+    "state": "担忧"
+   },
+   "situation": "找不到父母时呼唤父亲",
+   "habit": [
+    "称呼",
+    "幼语"
+   ],
+   "axes": [
+    "species",
+    "stage",
+    "situation"
+   ],
+   "note": "中文图页保留「拔拔」。"
+  },
+  {
+   "id": "EH08-005-S02",
+   "source": "EH08-005",
+   "locator": "上段右下格，赤油右侧气泡",
+   "language": "zh",
+   "text": "麻麻？",
+   "speaker": {
+    "species": "灵梦",
+    "stage": "赤油",
+    "state": "担忧"
+   },
+   "situation": "找不到父母时呼唤母亲",
+   "habit": [
+    "称呼",
+    "幼语"
+   ],
+   "axes": [
+    "species",
+    "stage",
+    "situation"
+   ],
+   "note": "中文图页保留「麻麻」。"
+  },
+  {
+   "id": "EH08-005-S03",
+   "source": "EH08-005",
+   "locator": "下段左上小格，赤油哭着说",
+   "language": "zh",
+   "text": "蓬蓬先森空空的哟？",
+   "speaker": {
+    "species": "灵梦",
+    "stage": "赤油",
+    "state": "饥饿"
+   },
+   "situation": "找不到亲油后表达肚子饿",
+   "habit": [
+    "称呼",
+    "语尾",
+    "幼语"
+   ],
+   "axes": [
+    "species",
+    "stage",
+    "situation"
+   ],
+   "note": "「先森」用来称呼自己的肚子。"
+  },
+  {
+   "id": "EH28-002-S01",
+   "source": "EH28-002",
+   "locator": "上格左侧大气泡",
+   "language": "zh",
+   "text": "是很能油庫裏的小寶寶呢！",
+   "speaker": {
+    "species": "灵梦",
+    "stage": null,
+    "state": "喜悦"
+   },
+   "situation": "亲代欣喜地夸小宝宝",
+   "habit": [
+    "称呼",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "保留图页的繁体词形。"
+  },
+  {
+   "id": "EH28-002-S02",
+   "source": "EH28-002",
+   "locator": "最下排右格，魔理沙气泡",
+   "language": "zh",
+   "text": "小寶寶很油庫裏哦",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": "喜悦"
+   },
+   "situation": "朝灵梦夸幼体",
+   "habit": [
+    "情境套话",
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "句尾使用「哦」，按图页截取。"
+  },
+  {
+   "id": "EH34-012-S01",
+   "source": "EH34-012",
+   "locator": "上格左侧，戴黑帽个体旁边的竖排字",
+   "language": "zh",
+   "text": "麻里掐也想快點穿！",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": "期待"
+   },
+   "situation": "看到同伴穿节庆服，催着也想穿",
+   "habit": [
+    "自称",
+    "幼语"
+   ],
+   "axes": [
+    "species",
+    "stage",
+    "situation"
+   ],
+   "note": "保留中文译页的自称近音。"
+  },
+  {
+   "id": "EH34-012-S02",
+   "source": "EH34-012",
+   "locator": "中格下方，魔理沙面前气泡",
+   "language": "zh",
+   "text": "豪冷JE",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": "寒冷"
+   },
+   "situation": "穿得不够暖时抱怨冷",
+   "habit": [
+    "语尾",
+    "幼语"
+   ],
+   "axes": [
+    "species",
+    "stage",
+    "situation"
+   ],
+   "note": "短截取保留「豪」和拉丁字母。"
+  },
+  {
+   "id": "EH34-019-S01",
+   "source": "EH34-019",
+   "locator": "上格右侧大气泡第一列",
+   "language": "zh",
+   "text": "來賽跑了JE！",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": "兴奋"
+   },
+   "situation": "喊同伴开始赛跑",
+   "habit": [
+    "语尾",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ],
+   "note": "中文译页赛跑口令使用 JE。"
+  },
+  {
+   "id": "EH34-019-S02",
+   "source": "EH34-019",
+   "locator": "上格右下方的小气泡",
+   "language": "zh",
+   "text": "魔理刷素不會輸滴JE！",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": "得意"
+   },
+   "situation": "比赛前自称不会输",
+   "habit": [
+    "自称",
+    "语尾",
+    "幼语"
+   ],
+   "axes": [
+    "species",
+    "stage",
+    "situation"
+   ],
+   "note": "保留「魔理刷」「素」「滴」和 JE。"
+  },
+  {
+   "id": "EH34-019-S03",
+   "source": "EH34-019",
+   "locator": "上格左上方气泡",
+   "language": "zh",
+   "text": "靈謬才素第一名呦！",
+   "speaker": {
+    "species": "灵梦",
+    "stage": null,
+    "state": "得意"
+   },
+   "situation": "赛跑时抢着说自己第一",
+   "habit": [
+    "自称",
+    "语尾",
+    "幼语"
+   ],
+   "axes": [
+    "species",
+    "stage",
+    "situation"
+   ],
+   "note": "保留「靈謬」「素」和「呦」。"
+  },
+  {
+   "id": "EH34-019-S04",
+   "source": "EH34-019",
+   "locator": "中格靠右、贴近地面的个体气泡",
+   "language": "zh",
+   "text": "地板先孫",
+   "speaker": {
+    "species": "灵梦",
+    "stage": null,
+    "state": "寒冷"
+   },
+   "situation": "觉得地面冷时抱怨",
+   "habit": [
+    "称呼",
+    "幼语"
+   ],
+   "axes": [
+    "species",
+    "stage",
+    "situation"
+   ],
+   "note": "只录能逐字辨认的地板称呼。"
+  },
+  {
+   "id": "EH01-001-S01",
+   "source": "EH01-001",
+   "locator": "左栏首格右上，浅发个体上方的气泡",
+   "language": "zh",
+   "text": "还给偶咪哟",
+   "speaker": {
+    "species": "通用油库里",
+    "stage": null,
+    "state": null
+   },
+   "situation": "被对方抢走东西后向对方喊还回来",
+   "habit": [
+    "语尾"
+   ],
+   "axes": [
+    "situation"
+   ]
+  },
+  {
+   "id": "EH01-002-S01",
+   "source": "EH01-002",
+   "locator": "左栏首格，浅发个体左上的气泡",
+   "language": "zh",
+   "text": "幽幽子大眼",
+   "speaker": {
+    "species": "通用油库里",
+    "stage": null,
+    "state": null
+   },
+   "situation": "和同伴贴在一起，称呼对方",
+   "habit": [
+    "称呼"
+   ],
+   "axes": [
+    "situation"
+   ]
+  },
+  {
+   "id": "EH01-004-S01",
+   "source": "EH01-004",
+   "locator": "第4行右栏上方",
+   "language": "zh",
+   "text": "送到家里咪哟！",
+   "speaker": {
+    "species": "通用油库里",
+    "stage": null,
+    "state": null
+   },
+   "situation": "叼着小橙送回家途中开口说要带回家",
+   "habit": [
+    "语尾"
+   ],
+   "axes": [
+    "situation"
+   ]
+  },
+  {
+   "id": "EH01-004-S02",
+   "source": "EH01-004",
+   "locator": "第4行右栏左侧竖排",
+   "language": "zh",
+   "text": "快放开哦",
+   "speaker": {
+    "species": "橙",
+    "stage": null,
+    "state": "被叼在嘴里"
+   },
+   "situation": "被叼在嘴里时抗议",
+   "habit": [
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH02-005-S01",
+   "source": "EH02-005",
+   "locator": "上格中左侧气球",
+   "language": "zh",
+   "text": "小妹妹去哪里了",
+   "speaker": {
+    "species": "通用油库里",
+    "stage": null,
+    "state": null
+   },
+   "situation": "找不到妹妹时在水边呼喊",
+   "habit": [
+    "称呼"
+   ],
+   "axes": [
+    "situation"
+   ]
+  },
+  {
+   "id": "EH02-006-S01",
+   "source": "EH02-006",
+   "locator": "上排左格上方",
+   "language": "zh",
+   "text": "才没有变多do",
+   "speaker": {
+    "species": "蕾米莉亚",
+    "stage": null,
+    "state": null
+   },
+   "situation": "反驳说数量没有变多",
+   "habit": [
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH02-006-S02",
+   "source": "EH02-006",
+   "locator": "上排左格下方",
+   "language": "zh",
+   "text": "一直都是有好多好多油do",
+   "speaker": {
+    "species": null,
+    "stage": null,
+    "state": null
+   },
+   "situation": "说油一直很多",
+   "habit": [
+    "语尾"
+   ],
+   "axes": [
+    "situation"
+   ]
+  },
+  {
+   "id": "EH03-002-S01",
+   "source": "EH03-002",
+   "locator": "上格左侧椭圆气泡，最右列",
+   "language": "zh",
+   "text": "麻理沙变成DOS了诺贼！",
+   "speaker": {
+    "species": "DOS魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "宣布自己变成DOS",
+   "habit": [
+    "口头禅",
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH03-002-S02",
+   "source": "EH03-002",
+   "locator": "上格右上椭圆气泡",
+   "language": "zh",
+   "text": "大家！希望油库里地听一下诺贼！",
+   "speaker": {
+    "species": "DOS魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "向众人喊话招呼",
+   "habit": [
+    "口头禅",
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH03-002-S03",
+   "source": "EH03-002",
+   "locator": "下格右上方最右气泡",
+   "language": "zh",
+   "text": "油哇啊啊！好厉害哟！",
+   "speaker": {
+    "species": "灵梦",
+    "stage": null,
+    "state": null
+   },
+   "situation": "惊叹对方变成DOS后很厉害",
+   "habit": [
+    "口头禅",
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH03-003-S01",
+   "source": "EH03-003",
+   "locator": "上排左格左上方三列气泡",
+   "language": "zh",
+   "text": "变成DOS之后就没有害怕的东西了诺贼！连人类也不怕了诺贼！",
+   "speaker": {
+    "species": "DOS魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "炫耀变成DOS后无所畏惧",
+   "habit": [
+    "口头禅",
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH03-003-S02",
+   "source": "EH03-003",
+   "locator": "下方大格中上部竖排气泡",
+   "language": "zh",
+   "text": "DOS们要从粪人类那取回油库里诺贼！",
+   "speaker": {
+    "species": "DOS魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "宣布要从人类手中夺回同伴",
+   "habit": [
+    "口头禅",
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH03-007-S01",
+   "source": "EH03-007",
+   "locator": "上格右侧对话框",
+   "language": "zh",
+   "text": "啊咕!?",
+   "speaker": {
+    "species": "DOS魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "被弹飞滑出时的惊叫",
+   "habit": [
+    "幼语"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH03-007-S02",
+   "source": "EH03-007",
+   "locator": "下排左格右上，最靠近中间分格线的气泡",
+   "language": "zh",
+   "text": "油…",
+   "speaker": {
+    "species": "DOS魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "哭泣中的低声呼唤",
+   "habit": [
+    "幼语"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH06-006-S01",
+   "source": "EH06-006",
+   "locator": "上格左上对话框",
+   "language": "zh",
+   "text": "油嗯",
+   "speaker": {
+    "species": "灵梦",
+    "stage": null,
+    "state": null
+   },
+   "situation": "从门缝探出时的小声试探",
+   "habit": [
+    "幼语"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH06-006-S02",
+   "source": "EH06-006",
+   "locator": "下格右侧对话框",
+   "language": "zh",
+   "text": "油哇啊！",
+   "speaker": {
+    "species": "通用油库里",
+    "stage": null,
+    "state": null
+   },
+   "situation": "被后院景象吓到",
+   "habit": [
+    "幼语"
+   ],
+   "axes": [
+    "situation"
+   ]
+  },
+  {
+   "id": "EH06-006-S03",
+   "source": "EH06-006",
+   "locator": "下格左侧对话框",
+   "language": "zh",
+   "text": "灵梦们真正的家先生在这种地方捏！",
+   "speaker": {
+    "species": "灵梦",
+    "stage": null,
+    "state": null
+   },
+   "situation": "发现后院的屋子，称那里才是灵梦们的家",
+   "habit": [
+    "称呼"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH11-007-S01",
+   "source": "EH11-007",
+   "locator": "单图左侧竖排引语最右列",
+   "language": "zh",
+   "text": "喂，灵梦！去那边诺杰！好挤诺杰！",
+   "speaker": {
+    "species": null,
+    "stage": null,
+    "state": null
+   },
+   "situation": "箱内拥挤，要求同伴挪位",
+   "habit": [
+    "幼语",
+    "语尾"
+   ],
+   "axes": [
+    "situation"
+   ]
+  },
+  {
+   "id": "EH11-007-S02",
+   "source": "EH11-007",
+   "locator": "单图左侧竖排引语中列",
+   "language": "zh",
+   "text": "油呜～这个住家有点挤捏？",
+   "speaker": {
+    "species": null,
+    "stage": null,
+    "state": null
+   },
+   "situation": "打量新住处，抱怨空间窄",
+   "habit": [
+    "幼语",
+    "语尾"
+   ],
+   "axes": [
+    "situation"
+   ]
+  },
+  {
+   "id": "EH11-007-S03",
+   "source": "EH11-007",
+   "locator": "单图左侧竖排引语最左列",
+   "language": "zh",
+   "text": "大哥哥，给偶新的家先生捏？",
+   "speaker": {
+    "species": null,
+    "stage": null,
+    "state": null
+   },
+   "situation": "向饲育者询问新家",
+   "habit": [
+    "称呼",
+    "自称"
+   ],
+   "axes": [
+    "situation"
+   ]
+  },
+  {
+   "id": "EH13-001-S01",
+   "source": "EH13-001",
+   "locator": "下格左上，两只幼灵梦上方的无框字",
+   "language": "zh",
+   "text": "我看 我看",
+   "speaker": {
+    "species": "灵梦",
+    "stage": null,
+    "state": null
+   },
+   "situation": "几只幼体凑近围观新家",
+   "habit": [
+    "幼语"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH13-001-S02",
+   "source": "EH13-001",
+   "locator": "下格中上，中央右侧幼灵梦上方的无框字",
+   "language": "zh",
+   "text": "大哥哥是可以慢慢来的人么?",
+   "speaker": {
+    "species": "灵梦",
+    "stage": null,
+    "state": null
+   },
+   "situation": "向大哥哥确认是否可以慢慢来",
+   "habit": [
+    "称呼"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH13-001-S03",
+   "source": "EH13-001",
+   "locator": "下格右上，最右一只幼灵梦上方的无框字",
+   "language": "zh",
+   "text": "是新家呢！",
+   "speaker": {
+    "species": "灵梦",
+    "stage": null,
+    "state": null
+   },
+   "situation": "看到新家时惊喜",
+   "habit": [
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH14-005-S01",
+   "source": "EH14-005",
+   "locator": "单幅画顶端中央星形气泡",
+   "language": "zh",
+   "text": "饅饅...乃",
+   "speaker": {
+    "species": "帕秋莉",
+    "stage": null,
+    "state": null
+   },
+   "situation": "受惊时的慌乱呼声",
+   "habit": [
+    "幼语"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH14-007-S01",
+   "source": "EH14-007",
+   "locator": "单幅画顶端中央椭圆气泡",
+   "language": "ja",
+   "text": "ゆっくりしていってね!",
+   "speaker": {
+    "species": null,
+    "stage": null,
+    "state": null
+   },
+   "situation": "同一段读书画面里出现的完整招呼语",
+   "habit": [
+    "口头禅",
+    "情境套话"
+   ],
+   "axes": [
+    "situation"
+   ]
+  },
+  {
+   "id": "EH16-009-S01",
+   "source": "EH16-009",
+   "locator": "图下右侧说明文字，写到脱离茎之后的引语",
+   "language": "zh",
+   "text": "油库里喜叠一叠馁！",
+   "speaker": {
+    "species": "通用油库里",
+    "stage": "赤油",
+    "state": null
+   },
+   "situation": "图页举例说明脱离茎后出生时的招呼语",
+   "habit": [
+    "口头禅",
+    "情境套话"
+   ],
+   "axes": [
+    "stage",
+    "situation"
+   ],
+   "note": "是正文列出的诞生招呼语，画中个体仍连着茎。"
+  },
+  {
+   "id": "EH18-007-S01",
+   "source": "EH18-007",
+   "locator": "浴室段，魔理沙念着拟声并用牙签划水之前",
+   "language": "zh",
+   "text": "那边的偷盗油库里！麻恰要逮捕你嗒杰～！",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "普通魔理沙在饭碗里扮演水上警察时喊话",
+   "habit": [
+    "自称",
+    "语尾",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH18-007-S02",
+   "source": "EH18-007",
+   "locator": "浴室段，魔理沙再次就任水上警察之后、旁白问力道之前",
+   "language": "zh",
+   "text": "好舒服啊啊",
+   "speaker": {
+    "species": "帕秋莉",
+    "stage": null,
+    "state": "放松"
+   },
+   "situation": "洗澡时享受的叹息",
+   "habit": [
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH19-008-S01",
+   "source": "EH19-008",
+   "locator": "灵梦头部左上，竖排引语末两列",
+   "language": "zh",
+   "text": "是好甜好甜先生哦！",
+   "speaker": {
+    "species": "灵梦",
+    "stage": null,
+    "state": "兴奋"
+   },
+   "situation": "认出对方拿出的是甜食时惊叹",
+   "habit": [
+    "称呼"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH22-003-S01",
+   "source": "EH22-003",
+   "locator": "上格左侧",
+   "language": "zh",
+   "text": "卑劣的傢伙！給我回來！",
+   "speaker": {
+    "species": "灵梦",
+    "stage": null,
+    "state": null
+   },
+   "situation": "追赶逃跑的同伴，大声威吓",
+   "habit": [
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH22-003-S02",
+   "source": "EH22-003",
+   "locator": "第三排右格上方竖排气泡（水上段，靠右）",
+   "language": "zh",
+   "text": "討厭啦！回不了家了！",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "被冲到水上后哀叹回不了家",
+   "habit": [
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH25-005-S01",
+   "source": "EH25-005",
+   "locator": "中格左侧下方",
+   "language": "zh",
+   "text": "油嗚",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": "哭泣"
+   },
+   "situation": "被训后流泪时的呜咽",
+   "habit": [
+    "口头禅"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH26-006-S01",
+   "source": "EH26-006",
+   "locator": "中格右上",
+   "language": "zh",
+   "text": "油！人类先生",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": "惊慌"
+   },
+   "situation": "身旁的同伴遭踩时，向面前的人类开口",
+   "habit": [
+    "称呼"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH27-004-S01",
+   "source": "EH27-004",
+   "locator": "上格最右无框竖排字",
+   "language": "zh",
+   "text": "完完全全就是！奴隶！nanoze！",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "仰头大笑，嘲弄对方为奴隶",
+   "habit": [
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH27-005-S01",
+   "source": "EH27-005",
+   "locator": "上格偏左，跳动的魔理沙右上方无框字",
+   "language": "zh",
+   "text": "魔理沙是！",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "奔跑时大声报出自己的名字",
+   "habit": [
+    "自称"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH27-005-S02",
+   "source": "EH27-005",
+   "locator": "下格最右一列无框竖排字",
+   "language": "zh",
+   "text": "魔理沙是自由的油库里！",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "宣布自己选择自由",
+   "habit": [
+    "自称"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH27-006-S01",
+   "source": "EH27-006",
+   "locator": "下格左侧两列无框竖排字",
+   "language": "zh",
+   "text": "魔理沙是有在油库里的油库里大胜利nanoze！",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "对方跑开后，魔理沙自称大胜利",
+   "habit": [
+    "自称",
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH28-003-S01",
+   "source": "EH28-003",
+   "locator": "上格左侧（魔理沙所在格）上方竖排气泡",
+   "language": "zh",
+   "text": "油…靈夢說得對…",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "听灵梦说家里越来越挤后，点明同意",
+   "habit": [
+    "称呼",
+    "口头禅"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH28-005-S01",
+   "source": "EH28-005",
+   "locator": "右上格右侧上部气泡",
+   "language": "zh",
+   "text": "油油！那邊好像有更多蟻蟻先生！",
+   "speaker": {
+    "species": "灵梦",
+    "stage": null,
+    "state": null
+   },
+   "situation": "发现地面有更多蚂蚁，招呼同伴",
+   "habit": [
+    "称呼"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH28-005-S02",
+   "source": "EH28-005",
+   "locator": "第二排左格右缘气泡",
+   "language": "zh",
+   "text": "油油？腳先生被什麼扎到了",
+   "speaker": {
+    "species": "灵梦",
+    "stage": null,
+    "state": null
+   },
+   "situation": "脚底传来刺痛，灵梦低头发问",
+   "habit": [
+    "称呼"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH28-005-S03",
+   "source": "EH28-005",
+   "locator": "下格右上气泡",
+   "language": "zh",
+   "text": "油油油!?",
+   "speaker": {
+    "species": null,
+    "stage": null,
+    "state": null
+   },
+   "situation": "被蚂蚁包围时的惊叫",
+   "habit": [
+    "口头禅"
+   ],
+   "axes": [
+    "situation"
+   ]
+  },
+  {
+   "id": "EH30-001-S01",
+   "source": "EH30-001",
+   "locator": "右上格，成年灵梦左侧无框字",
+   "language": "zh",
+   "text": "真的是非常有精神",
+   "speaker": {
+    "species": "灵梦",
+    "stage": null,
+    "state": null
+   },
+   "situation": "看着跑来跑去的小家伙，感叹它们有精神",
+   "habit": [
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH30-001-S02",
+   "source": "EH30-001",
+   "locator": "中段右侧气泡，中间两列",
+   "language": "zh",
+   "text": "鬆鬆軟軟的拖鞋先生",
+   "speaker": {
+    "species": "灵梦",
+    "stage": null,
+    "state": null
+   },
+   "situation": "贴着人类的鞋，夸她的拖鞋",
+   "habit": [
+    "称呼"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH30-002-S01",
+   "source": "EH30-002",
+   "locator": "下格左侧竖排气泡",
+   "language": "zh",
+   "text": "靈夢也想去公園玩油！",
+   "speaker": {
+    "species": "灵梦",
+    "stage": null,
+    "state": null
+   },
+   "situation": "被劝留在家里后抗议想去玩",
+   "habit": [
+    "自称",
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH30-002-S02",
+   "source": "EH30-002",
+   "locator": "下格左下竖排气泡",
+   "language": "zh",
+   "text": "靈夢的腳腳先生也很冷很冷油！",
+   "speaker": {
+    "species": "灵梦",
+    "stage": null,
+    "state": null
+   },
+   "situation": "抱怨脚冷",
+   "habit": [
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH32-004-S01",
+   "source": "EH32-004",
+   "locator": "下格左侧大气泡，后两列",
+   "language": "zh",
+   "text": "蓬蓬先森空空了nanoje",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "玩累后肚子空空，向人讨食",
+   "habit": [
+    "称呼",
+    "幼语",
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH34-002-S01",
+   "source": "EH34-002",
+   "locator": "下方格右侧气泡",
+   "language": "zh",
+   "text": "只要待在這兒就算是冬天先生也能暖呼呼了ZE！",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "在暖和的房间里对取暖的感想",
+   "habit": [
+    "称呼",
+    "语尾",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH34-004-S01",
+   "source": "EH34-004",
+   "locator": "第三排右格，戴帽魔理沙头顶的小气球",
+   "language": "zh",
+   "text": "饅嗯♪",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "听到同伴招呼吃早饭时闭眼应声",
+   "habit": [
+    "口头禅"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH34-004-S02",
+   "source": "EH34-004",
+   "locator": "第三排右格大气泡，左列后半句",
+   "language": "zh",
+   "text": "我們來吃早飯先生吧！",
+   "speaker": {
+    "species": "灵梦",
+    "stage": null,
+    "state": null
+   },
+   "situation": "招呼同伴一起吃早饭",
+   "habit": [
+    "称呼",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH34-004-S03",
+   "source": "EH34-004",
+   "locator": "第三排右格大气泡，右列前半句",
+   "language": "zh",
+   "text": "魔理沙不要管人類先生了啦",
+   "speaker": {
+    "species": "灵梦",
+    "stage": null,
+    "state": null
+   },
+   "situation": "劝同伴别理会人类，专心吃饭",
+   "habit": [
+    "称呼",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH34-007-S01",
+   "source": "EH34-007",
+   "locator": "上格中部偏右，魔理沙圆身右侧气泡",
+   "language": "zh",
+   "text": "大哥哥！好多好多天不見了ZE！",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "久别后见到大哥哥打招呼",
+   "habit": [
+    "语尾",
+    "称呼"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH34-007-S02",
+   "source": "EH34-007",
+   "locator": "下格左中部，灵梦头部右上方气泡",
+   "language": "zh",
+   "text": "噢、大哥哥！歡迎回來呦！",
+   "speaker": {
+    "species": "灵梦",
+    "stage": null,
+    "state": null
+   },
+   "situation": "迎接刚回家的人类哥哥",
+   "habit": [
+    "称呼",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH34-020-S01",
+   "source": "EH34-020",
+   "locator": "上格左上方气泡（左侧饅饅旁）",
+   "language": "zh",
+   "text": "饅饅乃就素要彼此共享JE！",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "借出玩具时提议彼此共享",
+   "habit": [
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH34-026-S01",
+   "source": "EH34-026",
+   "locator": "下右格左上气泡",
+   "language": "zh",
+   "text": "要好好跟大哥哥道別呦！",
+   "speaker": {
+    "species": null,
+    "stage": null,
+    "state": null
+   },
+   "situation": "提醒大家向即将离开的大哥哥道别",
+   "habit": [
+    "语尾",
+    "情境套话"
+   ],
+   "axes": [
+    "situation"
+   ]
+  },
+  {
+   "id": "EH34-026-S02",
+   "source": "EH34-026",
+   "locator": "下右格右上气泡",
+   "language": "zh",
+   "text": "大哥哥今天就要回去了ZE！",
+   "speaker": {
+    "species": null,
+    "stage": null,
+    "state": null
+   },
+   "situation": "宣布人类哥哥今天要离开",
+   "habit": [
+    "语尾",
+    "称呼"
+   ],
+   "axes": [
+    "situation"
+   ]
+  },
+  {
+   "id": "EH35-003-S01",
+   "source": "EH35-003",
+   "locator": "最下格左侧，飞翼角色上方的两列无框字",
+   "language": "zh",
+   "text": "带回去晾干之后保存起来咚",
+   "speaker": {
+    "species": "蕾米莉亚",
+    "stage": null,
+    "state": null
+   },
+   "situation": "叼着猎物飞回家前计划储存食物",
+   "habit": [
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH35-003-S02",
+   "source": "EH35-003",
+   "locator": "最下格右侧，飞翼角色身旁的两列无框字",
+   "language": "zh",
+   "text": "胖得圆滚滚的咚",
+   "speaker": {
+    "species": "蕾米莉亚",
+    "stage": null,
+    "state": null
+   },
+   "situation": "评价抓到的猎物肥胖",
+   "habit": [
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH35-004-S01",
+   "source": "EH35-004",
+   "locator": "上格右上角气泡",
+   "language": "zh",
+   "text": "粑粑啊！麻麻啊！",
+   "speaker": {
+    "species": "灵梦",
+    "stage": null,
+    "state": null
+   },
+   "situation": "哭着呼喊双亲",
+   "habit": [
+    "称呼"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH35-005-S01",
+   "source": "EH35-005",
+   "locator": "上格左侧气泡",
+   "language": "zh",
+   "text": "但素还似搞凑哒哟",
+   "speaker": {
+    "species": "灵梦",
+    "stage": null,
+    "state": null
+   },
+   "situation": "两只幼体把排泄物搬到角落后，灵梦抱怨仍有臭味",
+   "habit": [
+    "幼语",
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH35-005-S02",
+   "source": "EH35-005",
+   "locator": "上格右侧椭圆气泡，后两列",
+   "language": "zh",
+   "text": "骚微豪一点典惹诺杰",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "把排泄物搬到角落后，魔理沙带哭腔说好了一点",
+   "habit": [
+    "幼语",
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH36-001-S01",
+   "source": "EH36-001",
+   "locator": "中排左侧气泡",
+   "language": "zh",
+   "text": "油哇…豪高大诺杰…",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "仰头看见比自己高大的人类时惊叹",
+   "habit": [
+    "幼语",
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "EH36-004-S01",
+   "source": "EH36-004",
+   "locator": "中排右侧，魔理沙右上方的锯齿气泡",
+   "language": "zh",
+   "text": "油!!",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "看到人类时大喊",
+   "habit": [
+    "口头禅"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "game/reimu-dos-variants/deibu-1.png-S01",
+   "source": "game/reimu-dos-variants/deibu-1.png",
+   "locator": "上格左侧气泡",
+   "language": "ja",
+   "text": "うざい～",
+   "speaker": {
+    "species": "通用油库里",
+    "stage": null,
+    "state": "被抓握"
+   },
+   "situation": "被手指拧住时抱怨",
+   "habit": [
+    "情境套话"
+   ],
+   "axes": [
+    "situation"
+   ]
+  },
+  {
+   "id": "game/reimu-dos-variants/deibu-1.png-S02",
+   "source": "game/reimu-dos-variants/deibu-1.png",
+   "locator": "上格右侧气泡",
+   "language": "ja",
+   "text": "やめりょお～",
+   "speaker": {
+    "species": "通用油库里",
+    "stage": null,
+    "state": "被抓握"
+   },
+   "situation": "被拧时求饶",
+   "habit": [
+    "幼语"
+   ],
+   "axes": [
+    "situation"
+   ]
+  },
+  {
+   "id": "game/reimu-dos-variants/deibu-1.png-S03",
+   "source": "game/reimu-dos-variants/deibu-1.png",
+   "locator": "下格左侧竖排气泡",
+   "language": "ja",
+   "text": "ありえにぇッ",
+   "speaker": {
+    "species": "通用油库里",
+    "stage": null,
+    "state": null
+   },
+   "situation": "闻到让自己嫌恶的气味时大叫",
+   "habit": [
+    "幼语",
+    "情境套话"
+   ],
+   "axes": [
+    "situation"
+   ]
+  },
+  {
+   "id": "M01-010-S01",
+   "source": "M01-010",
+   "locator": "上部想象画面左上，无框字的前两行",
+   "language": "ja",
+   "text": "きょうはごちそっ！",
+   "speaker": {
+    "species": "通用油库里",
+    "stage": null,
+    "state": null
+   },
+   "situation": "人类想象油库里看见一顿大餐",
+   "habit": [
+    "情境套话"
+   ],
+   "axes": [
+    "situation"
+   ],
+   "note": "原格注明「想像」。"
+  },
+  {
+   "id": "M01-010-S02",
+   "source": "M01-010",
+   "locator": "上部想象画面左侧，无框字末行",
+   "language": "ja",
+   "text": "しあわせ～!!",
+   "speaker": {
+    "species": "通用油库里",
+    "stage": null,
+    "state": "进食"
+   },
+   "situation": "人类想象油库里吃到食物时发声",
+   "habit": [
+    "口头禅"
+   ],
+   "axes": [
+    "situation"
+   ],
+   "note": "原格注明「想像」。"
+  },
+  {
+   "id": "M01-012-S01",
+   "source": "M01-012",
+   "locator": "下排左格上部气泡（半睡中贴在人脸旁的油库里）",
+   "language": "ja",
+   "text": "ゆにゃ…おにーしゃ…",
+   "speaker": {
+    "species": "通用油库里",
+    "stage": null,
+    "state": null
+   },
+   "situation": "半睡中贴在人旁边呼唤",
+   "habit": [
+    "称呼",
+    "幼语"
+   ],
+   "axes": [
+    "situation"
+   ]
+  },
+  {
+   "id": "M01-012-S02",
+   "source": "M01-012",
+   "locator": "下排左格下部气泡",
+   "language": "ja",
+   "text": "だい…ちゅき…",
+   "speaker": {
+    "species": "通用油库里",
+    "stage": null,
+    "state": null
+   },
+   "situation": "睡梦中的呢喃",
+   "habit": [
+    "幼语"
+   ],
+   "axes": [
+    "situation"
+   ]
+  },
+  {
+   "id": "M02-003-S01",
+   "source": "M02-003",
+   "locator": "上方插图右侧，猫耳个体上方、猫字右下的手写字",
+   "language": "ja",
+   "text": "わからにゃ",
+   "speaker": {
+    "species": "橙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "看见要求认读的字时表示不认识",
+   "habit": [
+    "幼语"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "M02-003-S02",
+   "source": "M02-003",
+   "locator": "上方插图中左，三只魔理沙中最右一只的头顶",
+   "language": "ja",
+   "text": "きんばっじなのぜ!!",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "得意地炫耀自己拿到金徽章",
+   "habit": [
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "M03-001-S01",
+   "source": "M03-001",
+   "locator": "中间横格左侧的竖排气泡",
+   "language": "ja",
+   "text": "しあわちぇー！",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "边吃边感叹幸福",
+   "habit": [
+    "幼语"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "M03-008-S01",
+   "source": "M03-008",
+   "locator": "上格左侧，第一格中部气泡",
+   "language": "ja",
+   "text": "わかるよー",
+   "speaker": {
+    "species": "通用油库里",
+    "stage": null,
+    "state": null
+   },
+   "situation": "附和对方的话",
+   "habit": [
+    "语尾"
+   ],
+   "axes": [
+    "situation"
+   ]
+  },
+  {
+   "id": "M03-011-S01",
+   "source": "M03-011",
+   "locator": "第二排左格，妖梦头顶的无框手写字",
+   "language": "ja",
+   "text": "みょん!",
+   "speaker": {
+    "species": "妖梦",
+    "stage": null,
+    "state": null
+   },
+   "situation": "接到任务后用短声回应",
+   "habit": [
+    "口头禅"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "M04-010-S01",
+   "source": "M04-010",
+   "locator": "末排右格左侧锯齿气泡，最左列",
+   "language": "ja",
+   "text": "ゆっくりできないよぉ！",
+   "speaker": {
+    "species": "灵梦",
+    "stage": null,
+    "state": null
+   },
+   "situation": "被人类逼近时抱怨无法安心",
+   "habit": [
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "M05-004-S01",
+   "source": "M05-004",
+   "locator": "画面左上气泡",
+   "language": "ja",
+   "text": "こたっ！こたぁ!!",
+   "speaker": {
+    "species": "被炉魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "看到被炉遭砸时喊出被炉的简称",
+   "habit": [
+    "称呼",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "M05-005-S01",
+   "source": "M05-005",
+   "locator": "画面上方中央气泡",
+   "language": "ja",
+   "text": "こたぁあぁ",
+   "speaker": {
+    "species": "被炉魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "对着破损的被炉哭喊",
+   "habit": [
+    "称呼",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "M05-006-S01",
+   "source": "M05-006",
+   "locator": "左侧小圆身旁气泡",
+   "language": "ja",
+   "text": "ちゅぱーく！",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "小魔理沙鼓起脸颊、朝前吐出小颗粒时",
+   "habit": [
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "M06-002-S01",
+   "source": "M06-002",
+   "locator": "首幅画左上无框台词",
+   "language": "ja",
+   "text": "おにんぎょうしゃんただいみゃ！",
+   "speaker": {
+    "species": "爱丽丝",
+    "stage": "赤油",
+    "state": null
+   },
+   "situation": "外出回来向人形打招呼",
+   "habit": [
+    "幼语",
+    "称呼"
+   ],
+   "axes": [
+    "species",
+    "stage",
+    "situation"
+   ]
+  },
+  {
+   "id": "M06-002-S02",
+   "source": "M06-002",
+   "locator": "第二幅画左上无框台词第三行",
+   "language": "ja",
+   "text": "おいちくてちあわちぇ～だよ",
+   "speaker": {
+    "species": "爱丽丝",
+    "stage": "赤油",
+    "state": null
+   },
+   "situation": "吃东西时的满足感叹",
+   "habit": [
+    "幼语",
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "stage",
+    "situation"
+   ]
+  },
+  {
+   "id": "M06-007-S01",
+   "source": "M06-007",
+   "locator": "前段旁白结束后，第一幅插图上方引语第二行",
+   "language": "ja",
+   "text": "ありしゅ…もううごけにゃいよ…",
+   "speaker": {
+    "species": "爱丽丝",
+    "stage": "赤油",
+    "state": "受伤"
+   },
+   "situation": "体力衰弱，告诉身旁的玩偶自己已经动不了",
+   "habit": [
+    "自称",
+    "幼语"
+   ],
+   "axes": [
+    "species",
+    "stage",
+    "situation"
+   ]
+  },
+  {
+   "id": "M06-007-S02",
+   "source": "M06-007",
+   "locator": "玩偶贴脸后，下一幅图上方引语末行",
+   "language": "ja",
+   "text": "ありがちょ…",
+   "speaker": {
+    "species": "爱丽丝",
+    "stage": "赤油",
+    "state": null
+   },
+   "situation": "被照料后道谢",
+   "habit": [
+    "幼语"
+   ],
+   "axes": [
+    "species",
+    "stage",
+    "situation"
+   ]
+  },
+  {
+   "id": "M07-003-S01",
+   "source": "M07-003",
+   "locator": "插图右上椭圆气泡",
+   "language": "ja",
+   "text": "むきゅっ♪あまあまさんっ♪",
+   "speaker": {
+    "species": "帕秋莉",
+    "stage": null,
+    "state": null
+   },
+   "situation": "把伸过来的东西当成平常的甜食，开心招呼",
+   "habit": [
+    "口头禅",
+    "称呼"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "M08-005-S01",
+   "source": "M08-005",
+   "locator": "中段右侧星形框",
+   "language": "ja",
+   "text": "わかるよー!!",
+   "speaker": {
+    "species": "橙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "突然跳到人面前时大声说懂了",
+   "habit": [
+    "口头禅"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "M08-005-S02",
+   "source": "M08-005",
+   "locator": "第三格左上角气泡",
+   "language": "ja",
+   "text": "いまわかったよー!!",
+   "speaker": {
+    "species": "橙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "跳到人身旁，说自己刚刚弄明白",
+   "habit": [
+    "口头禅"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "M09-004-S01",
+   "source": "M09-004",
+   "locator": "中排左格左上",
+   "language": "ja",
+   "text": "まりちゃ わるいことしちぇないよぉ！",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "被姐姐训斥时为自己辩解",
+   "habit": [
+    "自称",
+    "幼语"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "M09-004-S02",
+   "source": "M09-004",
+   "locator": "下排左格左侧",
+   "language": "ja",
+   "text": "ゆっ！おかーしゃんもしかっちぇよぉ！",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "母亲上前制止时，小魔理沙请母亲也训斥对方",
+   "habit": [
+    "称呼",
+    "幼语"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "M09-005-S01",
+   "source": "M09-005",
+   "locator": "上排右格中央偏左，小魔理沙上方的气泡",
+   "language": "ja",
+   "text": "まりしゃわるいことちてないよ？？",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "被指责时替自己辩解",
+   "habit": [
+    "自称",
+    "幼语"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "M09-005-S02",
+   "source": "M09-005",
+   "locator": "下格左中部，小角色上方气泡",
+   "language": "ja",
+   "text": "おねーちゃん",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "被推开后向姐姐呼救",
+   "habit": [
+    "称呼"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "M09-010-S01",
+   "source": "M09-010",
+   "locator": "上格左侧",
+   "language": "ja",
+   "text": "おねーちゃんとおるすばん～♪",
+   "speaker": {
+    "species": "通用油库里",
+    "stage": null,
+    "state": null
+   },
+   "situation": "哼着歌看家",
+   "habit": [
+    "语尾",
+    "幼语"
+   ],
+   "axes": [
+    "situation"
+   ]
+  },
+  {
+   "id": "M09-010-S02",
+   "source": "M09-010",
+   "locator": "中格左侧",
+   "language": "ja",
+   "text": "お…おねーちゃん どうちたの？どうちておこるの？",
+   "speaker": {
+    "species": "通用油库里",
+    "stage": null,
+    "state": null
+   },
+   "situation": "对方发火时询问原因",
+   "habit": [
+    "称呼",
+    "幼语"
+   ],
+   "axes": [
+    "situation"
+   ]
+  },
+  {
+   "id": "M09-011-S01",
+   "source": "M09-011",
+   "locator": "上格左侧，第一格中部偏右气泡",
+   "language": "ja",
+   "text": "ごめんなちゃい…おねーちゃん…",
+   "speaker": {
+    "species": "通用油库里",
+    "stage": null,
+    "state": null
+   },
+   "situation": "向姐姐道歉",
+   "habit": [
+    "幼语",
+    "称呼"
+   ],
+   "axes": [
+    "situation"
+   ]
+  },
+  {
+   "id": "M10-005-S01",
+   "source": "M10-005",
+   "locator": "中段群集图右上，含「ゆっくりいただきま」的气泡左列",
+   "language": "ja",
+   "text": "むーしゃむーしゃ！",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "和同伴争着吃到饲料时",
+   "habit": [
+    "口头禅",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "M10-005-S02",
+   "source": "M10-005",
+   "locator": "中段群集图上沿偏左，紧靠「ちゅぷれりゅううう」右侧的气泡",
+   "language": "ja",
+   "text": "どいて！どいてね！まりさもたべるよ！",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "挤开别人抢食",
+   "habit": [
+    "自称"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "M10-005-S03",
+   "source": "M10-005",
+   "locator": "中段群集图左上，同一竖排气泡的右列",
+   "language": "ja",
+   "text": "まりさばっかりずるいよ！",
+   "speaker": {
+    "species": "灵梦",
+    "stage": null,
+    "state": null
+   },
+   "situation": "抱怨别人独占饲料",
+   "habit": [
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "M10-005-S04",
+   "source": "M10-005",
+   "locator": "中段群集图左上，同一竖排气泡的左列",
+   "language": "ja",
+   "text": "れいむにもちょうだいね！",
+   "speaker": {
+    "species": "灵梦",
+    "stage": null,
+    "state": null
+   },
+   "situation": "向同伴讨要饲料",
+   "habit": [
+    "自称",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "M10-009-S01",
+   "source": "M10-009",
+   "locator": "上排中格，魔理沙右侧的竖排气泡",
+   "language": "ja",
+   "text": "にんげんさん！まりさをたすけてね！",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "向人类求救",
+   "habit": [
+    "自称",
+    "称呼"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "M11-001-S01",
+   "source": "M11-001",
+   "locator": "中排右格右下，小魔理沙嘴叼根菜旁的气泡",
+   "language": "ja",
+   "text": "おやさいさん",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "边拖根菜边招呼蔬菜",
+   "habit": [
+    "称呼"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "M11-005-S01",
+   "source": "M11-005",
+   "locator": "中排左侧大格上方气泡",
+   "language": "ja",
+   "text": "おでかけなのじぇ？",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "问大家要不要出门",
+   "habit": [
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "M11-005-S02",
+   "source": "M11-005",
+   "locator": "中排左格气泡",
+   "language": "ja",
+   "text": "まーちゃもいっちょにおでかけしゅるのじぇ！",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "要求一起出门",
+   "habit": [
+    "自称",
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "M11-005-S03",
+   "source": "M11-005",
+   "locator": "中排左格气泡",
+   "language": "ja",
+   "text": "れーみゅもおでかけしゅるよっ！",
+   "speaker": {
+    "species": "灵梦",
+    "stage": null,
+    "state": null
+   },
+   "situation": "要求一起出门",
+   "habit": [
+    "自称",
+    "幼语",
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "M11-006-S01",
+   "source": "M11-006",
+   "locator": "中排中央上方",
+   "language": "ja",
+   "text": "へんなことをいうおちびなのぜ",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "把听到的人声当成小孩在说话，笑着评论",
+   "habit": [
+    "语尾",
+    "称呼"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "M12-001-S01",
+   "source": "M12-001",
+   "locator": "上格右侧气泡",
+   "language": "ja",
+   "text": "ただいまなのぜー",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "回家时打招呼",
+   "habit": [
+    "语尾",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "M12-001-S02",
+   "source": "M12-001",
+   "locator": "下格右侧气泡",
+   "language": "ja",
+   "text": "きょうはごはんさんたいりょうにとれたのぜ！",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "炫耀带回大量食物",
+   "habit": [
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "M12-002-S01",
+   "source": "M12-002",
+   "locator": "上格右上，进食画面顶端无框字",
+   "language": "ja",
+   "text": "いただきまーす",
+   "speaker": {
+    "species": null,
+    "stage": null,
+    "state": null
+   },
+   "situation": "开饭前的招呼",
+   "habit": [
+    "情境套话"
+   ],
+   "axes": [
+    "situation"
+   ]
+  },
+  {
+   "id": "M12-003-S01",
+   "source": "M12-003",
+   "locator": "下格右上",
+   "language": "ja",
+   "text": "おとーしゃ",
+   "speaker": {
+    "species": "通用油库里",
+    "stage": null,
+    "state": null
+   },
+   "situation": "清理排泄物的场景中，幼体唤父亲",
+   "habit": [
+    "幼语",
+    "称呼"
+   ],
+   "axes": [
+    "situation"
+   ]
+  },
+  {
+   "id": "M12-004-S01",
+   "source": "M12-004",
+   "locator": "上格右侧",
+   "language": "ja",
+   "text": "どうしたのぜ？もうおねむのじかんのはずなのぜ？",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "催促该睡觉时追问对方为何还醒着",
+   "habit": [
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "M12-009-S01",
+   "source": "M12-009",
+   "locator": "上格右上",
+   "language": "ja",
+   "text": "すごいよぉぉ！まりさぁ！",
+   "speaker": {
+    "species": "灵梦",
+    "stage": null,
+    "state": null
+   },
+   "situation": "称赞对方的回答",
+   "habit": [
+    "称呼",
+    "语尾"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "M12-009-S02",
+   "source": "M12-009",
+   "locator": "上格右下",
+   "language": "ja",
+   "text": "まりちゃもぬくちすりゅ",
+   "speaker": {
+    "species": "魔理沙",
+    "stage": null,
+    "state": null
+   },
+   "situation": "回应对方的蹭脸",
+   "habit": [
+    "自称",
+    "幼语"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  },
+  {
+   "id": "M12-011-S01",
+   "source": "M12-011",
+   "locator": "下格左上气泡，关灯后",
+   "language": "ja",
+   "text": "よるさんがきゅうにきたのぜ",
+   "speaker": {
+    "species": "通用油库里",
+    "stage": null,
+    "state": null
+   },
+   "situation": "灯被拉灭后惊呼夜晚突然来了",
+   "habit": [
+    "语尾"
+   ],
+   "axes": [
+    "situation"
+   ]
+  },
+  {
+   "id": "M15-007-S01",
+   "source": "M15-007",
+   "locator": "下方大格左上，锯齿气泡右列接左列",
+   "language": "ja",
+   "text": "おにいさぁん、ありがと",
+   "speaker": {
+    "species": "灵梦",
+    "stage": null,
+    "state": null
+   },
+   "situation": "从住处向照料者大声道谢",
+   "habit": [
+    "称呼",
+    "情境套话"
+   ],
+   "axes": [
+    "species",
+    "situation"
+   ]
+  }
+ ]
+}

@@ -14,7 +14,7 @@
 
 ## 1. 入口与目录
 
-- [功能说明](docs/FEATURES.md)｜[演出准则](docs/PERFORMANCE_RULES.md)｜[待办](docs/TODO.md)（在跑包登记在 `.local/pkg/active.json`）｜[设定卡](wiki/setting/README.md)（按“要做什么”查必须成立的设定）｜[Wiki](wiki/README.md)｜[术语表](wiki/glossary.md)｜[素材目录](art/CATALOG.md)｜[脚本说明](scripts/README.md)
+- [功能说明](docs/FEATURES.md)｜[演出准则](docs/PERFORMANCE_RULES.md)｜[待办](docs/TODO.md)（在跑包登记在 `.local/pkg/active.json`）｜[设定卡](wiki/setting/README.md)（按“要做什么”查必须成立的设定）｜[Wiki 目录](wiki/llms.txt)（每页回答什么问题、怎么查）｜[术语表](wiki/glossary.md)｜[素材目录](art/CATALOG.md)｜[脚本说明](scripts/README.md)
 - 目录：`src/main/{java,resources,templates}`、`standards/yukkuri-library/`（制作源）、`art/`（选用快照与源）、`scripts/`、`preview/`、`docs/roles/`、`.local/` 与 `.worktrees/`（不提交）。改动都在自己的工作树里做，不在主检出 `F:/yukkuri` 直接改（主检出只由合入脚本快进）；不提交外部游戏资源、凭据或运行世界。
 
 ## 2. 协作
@@ -22,7 +22,7 @@
 - 与用户交流用简体中文；代理间任务说明、报告与消息用英文；仓库文档用中文；代码、标识与提交信息用英文。
 - 用户的意思就是验收标准，不添加用户没表达的要求；不自行新增用户没表达过的规则、数字门槛、审查关卡、角色或流程脚本。
 - 未经明确允许，禁止 computer use、桌面或浏览器自动化；页面效果由用户手工查看。例外：放映室条目出视频可用无窗口浏览器渲染（用户 12-17 允许），代理不借此查看或判断页面效果。
-- 成品一完成直接登记到“待你查看”页并写明要用户判断什么；方案与设计不登记，用户已提要求不等批直接做（见 [lead.md](docs/roles/lead.md#与用户协作)）。包外可优化点只写进报告，不自行扩范围。
+- 成品一完成直接登记到“待你查看”页并写明要用户判断什么；方案不登记到页面，在对话里说明（见 [lead.md](docs/roles/lead.md#与用户协作)）。包外可优化点只写进报告，不自行扩范围。
 
 ## 3. 设计理念
 
