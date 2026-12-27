@@ -13,6 +13,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import io.github.longshou.mcyukkuri.MCYukkuri;
 import java.util.UUID;
 import io.github.longshou.mcyukkuri.event.WildEvents;
+import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.family.LiveBirthGeometry;
 import io.github.longshou.mcyukkuri.social.FatReimuShift;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality.BirthProfile;
@@ -129,7 +130,8 @@ public final class SubspeciesLife {
         initializeBirth(birthFlags(entity.getUUID(), entity.getVariant(), null, null) & 15);
         // Marisa that appear by open water are often the aquatic kind [original rate]; where she joins the world (her hat afloat)
         // is the add-on's natural-spawn hook (entity.DomainHooks). Not during chunk generation: no reads into neighbour chunks then.
-        if (reason == MobSpawnType.NATURAL && kind == Kind.NORMAL && entity.getVariant() == YukkuriVariant.MARISA
+        if (reason == MobSpawnType.NATURAL && !YukkuriConfig.COMMUNITIES.get()
+                && kind == Kind.NORMAL && entity.getVariant() == YukkuriVariant.MARISA
                 && nearOpenWater()
                 && new Random(entity.getUUID().getMostSignificantBits() ^ 0x41515541L).nextInt(4) == 0)
             set(Kind.AQUATIC_MARISA, Congenital.NORMAL);
