@@ -9,9 +9,9 @@
   "inputs": {
     "buckets": {
       "standards/yukkuri-library/drafts/remains/": "685eb0e562a2935ba264c401a1ab90ada0eaeae95a015dd45187c937e5706f74",
-      "standards/yukkuri-library/drafts/remains/assembled/": "86adcada2900b8c5532b23e279c8f0db4280710010056f43eb7005168bc5cfe1",
+      "standards/yukkuri-library/drafts/remains/assembled/": "d6db90b21f0482561faf53a0982df14f8d3ca830fab42ba360a170edfb4905ac",
       "standards/yukkuri-library/drafts/remains/assembled/alice/": "7823aee9b7eebca36298ac7dbf4c5be7b4b8489566411e1433aab4cdbbd1c15c",
-      "standards/yukkuri-library/drafts/remains/assembled/chen/": "8908241a172e68f18df6d90ac1374e18672f1ab624d2521cda7c14793fa6dd91",
+      "standards/yukkuri-library/drafts/remains/assembled/chen/": "ed2285f97bfa907cfc142b02426c46ea36906b4fb7b9e729aa35b1bf7a325403",
       "standards/yukkuri-library/drafts/remains/assembled/flandre/": "31207ed025fa1b8ded74cc87a800e0bdeb90db7bc2cec69bbd60152a6783bcc6",
       "standards/yukkuri-library/drafts/remains/assembled/marisa/": "682f42a79aa81e562103ef8f27b4c1bfcad35a7b95f06dccf66bbb83354c6a77",
       "standards/yukkuri-library/drafts/remains/assembled/marisa_tsumuri/": "de77f9ad4fe6e50ce6b9d1dc458145a1eccfb1d0b47a2fa263d5bd0cb569e6ed",
@@ -33,9 +33,9 @@
   "reads": {
     "buckets": {
       "standards/yukkuri-library/drafts/remains/": "685eb0e562a2935ba264c401a1ab90ada0eaeae95a015dd45187c937e5706f74",
-      "standards/yukkuri-library/drafts/remains/assembled/": "86adcada2900b8c5532b23e279c8f0db4280710010056f43eb7005168bc5cfe1",
+      "standards/yukkuri-library/drafts/remains/assembled/": "d6db90b21f0482561faf53a0982df14f8d3ca830fab42ba360a170edfb4905ac",
       "standards/yukkuri-library/drafts/remains/assembled/alice/": "7823aee9b7eebca36298ac7dbf4c5be7b4b8489566411e1433aab4cdbbd1c15c",
-      "standards/yukkuri-library/drafts/remains/assembled/chen/": "8908241a172e68f18df6d90ac1374e18672f1ab624d2521cda7c14793fa6dd91",
+      "standards/yukkuri-library/drafts/remains/assembled/chen/": "ed2285f97bfa907cfc142b02426c46ea36906b4fb7b9e729aa35b1bf7a325403",
       "standards/yukkuri-library/drafts/remains/assembled/flandre/": "31207ed025fa1b8ded74cc87a800e0bdeb90db7bc2cec69bbd60152a6783bcc6",
       "standards/yukkuri-library/drafts/remains/assembled/marisa/": "682f42a79aa81e562103ef8f27b4c1bfcad35a7b95f06dccf66bbb83354c6a77",
       "standards/yukkuri-library/drafts/remains/assembled/marisa_tsumuri/": "de77f9ad4fe6e50ce6b9d1dc458145a1eccfb1d0b47a2fa263d5bd0cb569e6ed",
@@ -50,13 +50,13 @@
   },
   "listed": {},
   "producers": {
-    "source:standards/yukkuri-library/drafts/remains/build.py": "7c2fac53024e0d39"
+    "source:standards/yukkuri-library/drafts/remains/build.py": "cb295d7656e9a284"
   },
   "ledger": {
     "path": "art/source/remains/manifest.json",
     "kind": "remains_export",
-    "blob": "a520839e5125f50eada1759491304ca47d6efbc1",
+    "blob": "89ab12fe5fbf3eedd55fc5e4df0bf0a471c0e0ed",
     "inputs_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "outputs_digest": "78bd9fa4d916d135e534597f2951288af01d9b543f69421b70ce3dea02fe0a7f"
+    "outputs_digest": "3994a76155da3f49ed9bc85496e64a42f7f616f08e2044b36554ee95daa7656d"
   }
 }

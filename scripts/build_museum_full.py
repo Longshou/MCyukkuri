@@ -176,7 +176,7 @@ def book_command():
     pages = [
         _book_page('菜单', '按 M 打开菜单：\n\n去各个地方、\n回大厅、重开、\n调时间都在这里。'),
         _book_page('记下问题', '按 J：\n\n看到不对的\n就记一句，\n会自动截图。'),
-        _book_page('互动', '空手右键：\n摸摸或说话\n\n拿食物右键：喂\n\n对准它按 R：\n有更多动作'),
+        _book_page('互动', '空手右键：\n打招呼（远了喊）\n\n拿食物右键：喂\n\n对准它按 R：\n摸摸和更多动作'),
     ]
     items = ','.join(pages)
     return 'give @s minecraft:written_book[minecraft:written_book_content={title:"油库里试玩场导览",author:"MCyukkuri",pages:[' + items + ']}]'
@@ -703,7 +703,7 @@ def build_lobby():
     cmds += [f'fill -12 {FEET} 29 -1 {FEET + 3} 29 minecraft:oak_planks',
              f'fill -12 {FEET} 29 -1 {FEET} 29 minecraft:chiseled_quartz_block',
              _lobby_sign(-6, FEET + 3, 30, ['生活区', '点击下方按钮', '直接进入'])]
-    spots = ((-11, '三家与捕食种'), (-8, '水生与岸邻'), (-5, '流浪与公园'), (-2, '孕妇幼崽孤老'))
+    spots = ((-11, '聚落与独户'), (-8, '林湖水陆邻'), (-5, '村镇公园'), (-2, '河湾孕幼老'))
     for sid, (bx, note) in zip(museum_scenarios.LIFE_AREAS, spots):
         scene = by_id[sid]
         cmds += [f'setblock {bx} {FEET + 1} 29 minecraft:command_block[facing=north]'
@@ -783,6 +783,7 @@ def level_metadata(seed):
         d[key] = n.Byte(1)
     # a flat overworld whatever the seed was (the generator is replaced as a whole); fixed seed for mcylab:wild / wild_source
     d['WorldGenSettings']['seed'] = n.Long(WILD_SEED)
+    d['WorldGenSettings']['generate_features'] = n.Byte(1)
     generator = d['WorldGenSettings']['dimensions']['minecraft:overworld']['generator']
     generator['type'] = n.String('minecraft:flat')
     generator['settings'] = n.Compound({

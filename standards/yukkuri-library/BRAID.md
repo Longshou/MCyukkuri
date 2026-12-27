@@ -14,7 +14,8 @@
 - 非魔理沙多骨发束／尾链（保持静止外廓与旧骨索引不变，新骨追加到 `rig.bones` 末尾）：
   - 灵梦（`reimu`、`reimu_face`、`reimu_deibu`）：`body-standard/features/hair-chains/author.py` 导出，左右鬓发各 6 骨链 `hand_{side}` → `hand_{side}_lock_1`（`y=7.80`）→ `lock_2`（`6.55`）→ `lock_3`（`5.25`）→ `lock_4`（`4.00`，刚性携带纸筒与筒内发束防穿筒）→ `hand_{side}_tip`（`1.75`，纸筒下沿）→ 纸筒下黑发梢 `hand_{side}_tip_2`（`1.13`）（发梢长约 1.2、分两段各约 0.6，细分成横向切片，按 `hair-chains/author.py` 的 `TUFTS` 逐段过渡蒙皮，可沿长度弯曲；发梢末段 `lock_tip_*` 沿用上方发束的截面宽度、从发束底端接着往下，是一个平头发尾，不做更细的末节；新骨追加在两侧发链之后）；各关节采用以枢轴为中心的分段 smoothstep 蒙皮（`y ≥ 8.42` 刚性归根骨，`y ≤ 4.00` 刚性归纸筒骨），防止大角度弯曲时发根内拉变细。
   - 帕秋莉（`patchouli`）：`body-standard/features/hair-chains/author.py` 导出，左右长脸颊发束各 6 骨链 `hand_{side}` → `hand_{side}_lock_1..4`（`y=7.45/5.50/3.55/1.90`）→ `hand_{side}_tip`（`y=0.80`，携带发结）→ `hand_{side}_tip_2`（`y=0.39`，携带贴地发尾簇，在 `0.25–0.55` 间过渡蒙皮）。
-  - 橙与长尾橙（`chen`、`chen_longtail`）：`body-standard/features/hair-chains/author.py` 导出，左右双尾各 7 骨链 `chen_tail_{side}` → `chen_tail_{side}_seg_1..5`（相邻尾段重心连线中点）→ `chen_tail_{side}_tip`；`rare-forms/build.py:build_tail` 按根尾骨枢轴变形并同步变换 `chen_longtail` 追加子骨枢轴，`chen_roundtail` 保持单骨刚性；客户端 `CarryTailCurl.java` 按部件绑定骨求逆以兼容子骨动画。
+  - 橙与长尾橙（`chen`、`chen_longtail`）：`body-standard/features/hair-chains/author.py` 导出，左右双尾各 7 骨链 `chen_tail_{side}` → `chen_tail_{side}_seg_1..5`（相邻尾段重心连线中点）→ `chen_tail_{side}_tip`；`rare-forms/build.py:build_tail` 按根尾骨枢轴变形并同步变换 `chen_longtail` 追加子骨枢轴，`chen_roundtail` 保持单骨刚性；客户端 `CarryTailCurl.java` 按部件绑定骨求逆以兼容子骨动画。尾段按沿尾长度的位置在关节处平滑过渡（`TAIL_BLEND`），弯曲时不脱节。
+  - 橙的耳朵：`body-standard/features/chen-ear/author.py` 建模与绑骨。整只是一张带耳窝的壳，最下两圈跟着头发走（不受耳骨影响），往上过渡到 `chen_ear_{side}`（转轴在头里面）→ `seg_1` → `seg_2` → `tip`，外缘另有 `rim`；耳环挂在自己的骨 `chen_earring` 上，随耳朵走并按自重摆。
 
 | 形态 | 辫子 | 能做的辫子动作 |
 | --- | --- | --- |
