@@ -4565,7 +4565,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                     : !nerveToHunt() ? "nerve"
                     : order() == Order.PEACEFUL || order() == Order.RETURN ? "order"
                     : nutrition >= line ? "full"
-                    : PerchScore.midday(dayTime, clear) ? "midday" : "timid";
+                    : ActivityClock.predatorMiddayShade(dayTime, clear, me.predatorClockShift()) ? "midday" : "timid";
             GameplayLog.event(animal, "predator", "heard_shout come=false reason={} shouter={} nutrition={} line={} boldness={} time={}",
                     why, shouter.getUUID(), Math.round(nutrition * 10) / 10f, Math.round(line * 10) / 10f, boldness, Math.floorMod(dayTime, 24000));
             return;

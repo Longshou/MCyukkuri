@@ -1,5 +1,7 @@
 package io.github.longshou.mcyukkuri.predator;
 
+import io.github.longshou.mcyukkuri.life.ActivityClock;
+
 /** Open ground sight lines and branch height contribute equally across their design ranges. */
 final class PerchScore {
     static final int MIN_HEIGHT = 4, MAX_HEIGHT = 14;
@@ -34,7 +36,7 @@ final class PerchScore {
     /** Whether a shout heard from afar draws this hunter to come and look, by its hunger, courage (boldness), and hour of the day. */
     static boolean investigatesShout(double nutrition, double huntLine, int boldness, long dayTime, boolean clear) {
         long time = Math.floorMod(dayTime, 24000);
-        boolean midday = midday(dayTime, clear);
+        boolean midday = ActivityClock.predatorMiddayShade(dayTime, clear, 0);
         boolean night = time >= 13000 && time < 23000;
         if (nutrition >= huntLine) return false;
         if (midday && boldness < 60 && nutrition > huntLine - 10) return false;
