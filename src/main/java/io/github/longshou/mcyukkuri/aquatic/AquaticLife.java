@@ -49,6 +49,10 @@ import net.minecraft.world.phys.AABB;
  * and rain). Reads only, apart from the spawn seating.
  */
 public final class AquaticLife {
+    /** How near (blocks) her hull she is at home on the bank. */
+    private static final double AT_BOAT = 3;
+    /** The last tick each grown aquatic body was on its water or at its boat (not saved: a reload counts afresh). */
+    private static final Map<YukkuriEntity, Long> HOME_AT = Collections.synchronizedMap(new WeakHashMap<>());
     /** How far (blocks) a parent looks for her young and a young for its parent's hat. */
     static final double FAMILY_RANGE = 16;
 
@@ -62,6 +66,39 @@ public final class AquaticLife {
         DomainHooks.seatedLeisure(BoatDance::seat);
         DomainHooks.escape(y -> { var hat = hat(y); return aboard(y, hat) && afloat(hat); });
         DomainHooks.severanceCues(LeaveBehind::activeVerdict, LeaveBehind::siblingAnswer);
+        DomainHooks.homing(new DomainHooks.Homing() {
+            @Override public boolean away(YukkuriEntity y) { return homesick(y) && !atHome(y); }
+            @Override public boolean longAway(YukkuriEntity y) { return ticksAway(y) > WaterHome.TELLS; }
+            @Override public float longing(YukkuriEntity y) {
+                long ticks = ticksAway(y);
+                return ticks <= WaterHome.GRACE ? 0 : WaterHome.longing(ticks, y.life().personality().temperament(), besideWater(y));
+            }
+        });
+    }
+
+    /** Whether the water is this body's own home now: an aquatic one past the family's care (a dependent young is at home with its family). */
+    static boolean homesick(YukkuriEntity y) {
+        return y.level() instanceof ServerLevel && y.profile().aquatic() && selfReliant(y);
+    }
+
+    /** On the water (in it or aboard a hull there), or on the bank at its own boat afloat. */
+    static boolean atHome(YukkuriEntity y) {
+        if (y.isInWaterOrBubble() || y.getRootVehicle() instanceof PlacedHatEntity ride && onWater(ride)) return true;
+        var own = hat(y);
+        return afloat(own) && y.distanceToSqr(own) <= AT_BOAT * AT_BOAT;
+    }
+
+    static boolean besideWater(YukkuriEntity y) { return !Waters.edges(y, y.position(), 2, false).isEmpty(); }
+
+    /** Loaded ticks since this grown body was last on its water or at its boat (0 while it is, and for anyone else). */
+    static long ticksAway(YukkuriEntity y) {
+        if (!homesick(y)) return 0;
+        long now = y.level().getGameTime();
+        if (atHome(y)) {
+            HOME_AT.put(y, now);
+            return 0;
+        }
+        return now - HOME_AT.computeIfAbsent(y, body -> now);
     }
 
     /** Her own hat while it is set down (ridden or not), else null. */

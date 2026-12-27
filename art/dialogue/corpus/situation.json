@@ -226,6 +226,7 @@
     {"id":"rule_confess","event":"rule_confess","zh":"主动向饲主坦白偷破家规","ja":"自分から飼い主にルール違反を打ち明ける","en":"Voluntarily confess breaking a house rule to the owner","basis":["P"],"status":"ready"},
     {"id":"rule_guilty_shy","event":"rule_guilty_shy","zh":"破戒未暴露时见到饲主心虚紧张","ja":"ばれずにいる間に飼い主と目が合い後ろめたい","en":"Feel nervous guilt encountering the owner after an undiscovered breach","basis":["P"],"status":"ready"},
     {"id":"sukkiri_hide","event":"sukkiri_hide","zh":"偷偷把私生小贝比酱藏到遮挡后","ja":"内緒のおちびちゃんを物陰に隠す","en":"Slip behind cover to hide a secret brood from the owner","basis":["P"],"status":"ready"},
+    {"id":"want_water_home","event":"want_water_home","zh":"水生种想回水上","ja":"水上に帰りたがる","en":"An aquatic one wants to be back on the water","basis":["P"],"status":"ready"},
     {"id":"ask_water","event":"ask_water","zh":"向饲主要水","ja":"飼い主に水をねだる","en":"Ask the owner for water","basis":["P"],"status":"ready"},
     {"id":"pit_order","event":"pit_order","zh":"嗯嗯坑边对奴隶的短令","ja":"うんうん穴のそばで奴隷への短い命令","en":"Short order to the pit slave","basis":["P"],"status":"ready"},
     {"id":"newborn","event":"newborn","zh":"新生","ja":"新生","en":"Newborn","basis":["P"],"status":"ready","axis_refs":["common.newborn_welcome_reply"]},

@@ -606963,6 +606963,214 @@
     "sound": "voice.original.flandre.young.s_swaddle_show"
   },
   {
+    "id": "marisa.baby.want_water_home_1",
+    "key": "dialogue.mcyukkuri.original.marisa.baby.want_water_home_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "baby",
+    "events": [
+      "want_water_home"
+    ],
+    "ticks": 60,
+    "sound": "voice.original.marisa.baby.want_water_home_1",
+    "variant": "plain"
+  },
+  {
+    "id": "marisa.baby.want_water_home_2",
+    "key": "dialogue.mcyukkuri.original.marisa.baby.want_water_home_2",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "baby",
+    "events": [
+      "want_water_home"
+    ],
+    "ticks": 59,
+    "sound": "voice.original.marisa.baby.want_water_home_2",
+    "variant": "timid"
+  },
+  {
+    "id": "marisa.baby.want_water_home_3",
+    "key": "dialogue.mcyukkuri.original.marisa.baby.want_water_home_3",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "baby",
+    "events": [
+      "want_water_home"
+    ],
+    "ticks": 45,
+    "sound": "voice.original.marisa.baby.want_water_home_3",
+    "variant": "cocky"
+  },
+  {
+    "id": "marisa.baby.want_water_home_4",
+    "key": "dialogue.mcyukkuri.original.marisa.baby.want_water_home_4",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "baby",
+    "events": [
+      "want_water_home"
+    ],
+    "ticks": 54,
+    "sound": "voice.original.marisa.baby.want_water_home_4",
+    "variant": "pet"
+  },
+  {
+    "id": "marisa.juvenile.want_water_home_1",
+    "key": "dialogue.mcyukkuri.original.marisa.juvenile.want_water_home_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "juvenile",
+    "events": [
+      "want_water_home"
+    ],
+    "ticks": 52,
+    "sound": "voice.original.marisa.juvenile.want_water_home_1",
+    "variant": "plain"
+  },
+  {
+    "id": "marisa.juvenile.want_water_home_2",
+    "key": "dialogue.mcyukkuri.original.marisa.juvenile.want_water_home_2",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "juvenile",
+    "events": [
+      "want_water_home"
+    ],
+    "ticks": 60,
+    "sound": "voice.original.marisa.juvenile.want_water_home_2",
+    "variant": "timid"
+  },
+  {
+    "id": "marisa.juvenile.want_water_home_3",
+    "key": "dialogue.mcyukkuri.original.marisa.juvenile.want_water_home_3",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "juvenile",
+    "events": [
+      "want_water_home"
+    ],
+    "ticks": 49,
+    "sound": "voice.original.marisa.juvenile.want_water_home_3",
+    "variant": "cocky"
+  },
+  {
+    "id": "marisa.juvenile.want_water_home_4",
+    "key": "dialogue.mcyukkuri.original.marisa.juvenile.want_water_home_4",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "juvenile",
+    "events": [
+      "want_water_home"
+    ],
+    "ticks": 75,
+    "sound": "voice.original.marisa.juvenile.want_water_home_4",
+    "variant": "pet"
+  },
+  {
+    "id": "marisa.young.want_water_home_1",
+    "key": "dialogue.mcyukkuri.original.marisa.young.want_water_home_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "want_water_home"
+    ],
+    "ticks": 50,
+    "sound": "voice.original.marisa.young.want_water_home_1",
+    "variant": "plain"
+  },
+  {
+    "id": "marisa.young.want_water_home_2",
+    "key": "dialogue.mcyukkuri.original.marisa.young.want_water_home_2",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "want_water_home"
+    ],
+    "ticks": 56,
+    "sound": "voice.original.marisa.young.want_water_home_2",
+    "variant": "timid"
+  },
+  {
+    "id": "marisa.young.want_water_home_3",
+    "key": "dialogue.mcyukkuri.original.marisa.young.want_water_home_3",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "want_water_home"
+    ],
+    "ticks": 51,
+    "sound": "voice.original.marisa.young.want_water_home_3",
+    "variant": "cocky"
+  },
+  {
+    "id": "marisa.young.want_water_home_4",
+    "key": "dialogue.mcyukkuri.original.marisa.young.want_water_home_4",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "want_water_home"
+    ],
+    "ticks": 76,
+    "sound": "voice.original.marisa.young.want_water_home_4",
+    "variant": "pet"
+  },
+  {
+    "id": "marisa.adult.want_water_home_1",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.want_water_home_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "want_water_home"
+    ],
+    "ticks": 86,
+    "sound": "voice.original.marisa.adult.want_water_home_1",
+    "variant": "plain"
+  },
+  {
+    "id": "marisa.adult.want_water_home_2",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.want_water_home_2",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "want_water_home"
+    ],
+    "ticks": 70,
+    "sound": "voice.original.marisa.adult.want_water_home_2",
+    "variant": "timid"
+  },
+  {
+    "id": "marisa.adult.want_water_home_3",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.want_water_home_3",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "want_water_home"
+    ],
+    "ticks": 57,
+    "sound": "voice.original.marisa.adult.want_water_home_3",
+    "variant": "cocky"
+  },
+  {
+    "id": "marisa.adult.want_water_home_4",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.want_water_home_4",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "want_water_home"
+    ],
+    "ticks": 83,
+    "sound": "voice.original.marisa.adult.want_water_home_4",
+    "variant": "pet"
+  },
+  {
     "id": "cold.seek_warmth",
     "key": "dialogue.mcyukkuri.original.cold.seek_warmth",
     "origin": "project-original",

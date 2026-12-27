@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.life;
 
+import io.github.longshou.mcyukkuri.entity.DomainHooks;
 import io.github.longshou.mcyukkuri.play.JuiceTub;
 import io.github.longshou.mcyukkuri.pet.CommandMath;
 import io.github.longshou.mcyukkuri.pet.PetAftermath;
@@ -409,7 +410,7 @@ public final class YukkuriLife {
         String need = fatigueTicks % 20 == 0 ? needWakeCause() : null;
         if (carrierRestStranded && "hunger".equals(need)) need = null;
         if (need != null) stopFatigueRest(need);
-        else if (fatigueTicks > fatigueLength && !sleepTime()) stopFatigueRest("rested");
+        else if (fatigueTicks > fatigueLength && !sleepsOn()) stopFatigueRest("rested");
     }
     public void stopFatigueRest() { stopFatigueRest(null); }
     /** Ends the rest; {@code cause} names the real reason when one ended it, and the [sleep] end line then says night= too. */
@@ -602,7 +603,8 @@ public final class YukkuriLife {
     }
     /** Single gate for every way into sleep: nobody lies down while dazed, woken by a peer, in a strong active feeling, knowing a danger near, or still too aroused. */
     public boolean mayLieDown() {
-        return !wokenByPeer() && !dazed() && !strongFeeling() && wantsSleepNow();
+        return !wokenByPeer() && !dazed() && !strongFeeling() && wantsSleepNow()
+                && (energy <= SleepWakeMath.dozeEnergy(personality.boldness()) || !DomainHooks.away(entity));
     }
     /** Current rest desire weighed against arousal and known danger. */
     public double currentRestDesire() {
@@ -1500,6 +1502,8 @@ public final class YukkuriLife {
      * body. Seasonal dormancy (a summer Kotatsu) makes the body drowsy all day but never ends, so it does not hold one sleep going. Every life
      * sleep (the ordinary one and the energy-0 fatigue one) ends by this: it goes on while it is the body's own sleep time. */
     private boolean sleepTime() { return entity.profile().houseBody() ? !level().isNight() : level().isNight(); }
+    /** A full sleep lasts through the sleep time, except away from home: that one is light and ends with one stretch. */
+    private boolean sleepsOn() { return sleepTime() && !DomainHooks.away(entity); }
     /** True while it is this body's own night/day sleep window (used to keep fed bodies from waking resting nest-mates). */
     public boolean inSleepTime() { return sleepTime(); }
 
@@ -1875,7 +1879,7 @@ public final class YukkuriLife {
             if (sleepTicks >= 20 && cover.humanNearBench()) wakeNow("human_near");
             else if (sleepTicks >= sleepDuration() && nutrition < 15) wakeNow("hunger");
             else if (need != null) wakeNow(need);
-            else if (sleepTicks >= SLEEP_TICKS && (!sleepTime() || cover.restingAtBench())) wakeAt = sleepTicks + stretch;
+            else if (sleepTicks >= SLEEP_TICKS && (!sleepsOn() || cover.restingAtBench())) wakeAt = sleepTicks + stretch;
         }
         if (wakeAt > 0 && sleepTicks >= wakeAt) {
             String cause = wakeCause != null ? wakeCause : sleepTicks > SLEEP_TICKS + stretch ? "rested_dawn" : "rested";
@@ -2933,7 +2937,7 @@ public final class YukkuriLife {
                     else if (need != null) wakeNow(need);
                     // A sleep taken at its own rest time (the night, or a house body's day) goes on past the full stretch, so a night sleep
                     // lasts until that time is over; the rested wake clip then runs as usual.
-                    else if (sleepTicks >= SLEEP_TICKS && !sleepTime()) wakeAt = sleepTicks + stretch;
+                    else if (sleepTicks >= SLEEP_TICKS && !sleepsOn()) wakeAt = sleepTicks + stretch;
                 }
                 if (wakeAt > 0 && sleepTicks >= wakeAt) {
                     // The sleep ran past a full one only because its sleep time was still on, so it got up at that time's end (dawn; dusk for a

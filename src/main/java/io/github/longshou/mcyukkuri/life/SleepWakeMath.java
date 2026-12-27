@@ -238,6 +238,11 @@ public final class SleepWakeMath {
         return Math.max(0.0, Math.max(habit, adjustedTired));
     }
 
+    /** The energy at or under which a body away from where it rests at ease still gives in to sleep: only when spent, a bold one sooner. */
+    public static float dozeEnergy(int boldness) {
+        return 8 + .1f * Math.clamp(boldness, 0, 100);
+    }
+
     /**
      * Whether a perceived thunderclap (already attenuated by walls inside {@code Senses.witnesses})
      * wakes a sleeper given its depth, distance in blocks, boldness and age.

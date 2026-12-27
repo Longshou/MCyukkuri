@@ -50,6 +50,26 @@ pond('sail', '捡棍放帽出航，饿了返岸', '捡棍放帽出航，饿了�
                 forbid=[r'\[body\][^\n]* invariant\b', r'\[hat\][^\n]* pickup cause=grounded',
                         r'\[body\][^\n]* death settled into remains'], readout=_HULL_READOUT))
 
+add('water_home', 'meadow', '办完岸上的事想回水上，没船的到水边将就', '办完岸上的事想回水上，没船的到水边将就',
+     '水池西边草地上的亲油吃饱了、一点也不无聊，帽船就泊在岸边：她不用任何事催，自己回到帽船上。远处另一只水生亲油没有帽子，回不到水上：她念叨着想回去，自己走到水边坐着',
+     '约 30–60 秒',
+     [box(2, -2, -4, 9, -1, 4, 'minecraft:water'),
+      yk('marisa', -2, -2, 'a', aquatic=True, yaw=-90, lead=True, uuid=uid('water_home', 'a'), nutrition=95, energy=95, hygiene=100),
+      yk('marisa', -13, 5, 'b', aquatic=True, yaw=-90, uuid=uid('water_home', 'b'), accessory=False, nutrition=95, energy=95, hygiene=100),
+      afloat_now('a', '~3.6 ~-1 ~-1.5', False)],
+     env=DAY, vantage=(-6, 8, -90, 25),
+     note='日志：a 的 [intent] start id=set_out（why 中 wish=，不等无聊）→ [hat] boarded … own=true → end id=set_out result=DONE；'
+          'b 的 [intent] start id=water_side → [aquatic] water_side water=… → 走到岸边 → end id=water_side result=DONE，台词 want_water_home。' + _DESIRE_NOTE,
+     reads=[('读有船的亲油', f'yukkuri status {sel("a")} raw'), ('读没船的亲油', f'yukkuri status {sel("b")} raw')],
+     smoke=dict(ticks=1600,
+                expect=[rf'\[intent\][^\n]*uuid={_uuid_text("water_home", "a")} [^\n]* start id=set_out\b',
+                        rf'\[intent\][^\n]*uuid={_uuid_text("water_home", "a")} [^\n]* end id=set_out result=DONE\b',
+                        rf'\[intent\][^\n]*uuid={_uuid_text("water_home", "b")} [^\n]* start id=water_side\b',
+                        rf'\[intent\][^\n]*uuid={_uuid_text("water_home", "b")} [^\n]* end id=water_side result=DONE\b'],
+                forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled into remains', r'\[body\][^\n]* cause=drown'],
+                readout=[f'yukkuri status {sel(n)} raw' for n in ('a', 'b')]))
+
+
 def bank_boarding_result(window):
     """After the parent boards her hull the young is lifted from the bank into its seat: no hop ashore and no blocked step in
     between, and the set-out completes with it aboard."""
@@ -2335,7 +2355,7 @@ TOPICS = {
     'body_mold': 'R5', 'wound_materials': 'R5', 'thermal_body': 'R5', 'wound_sources': 'R5', 'punishment': 'R5', 'learned_holder': 'R5', 'hook_kin_rescue': 'R5', 'learned_fire': 'R5', 'wound_leak': 'R5', 'treatment_severe': 'R5', 'treatment_scars': 'R5', 'treatment_care': 'R5', 'magma_sole': 'R5', 'core_exposed': 'R5', 'core_filling': 'R5', 'remains_rot': 'R6', 'remains_forms': 'R6', 'carrion': 'R6', 'carrion_guard': 'R6', 'cannibal_hunt': 'R6',
     'last_words': 'R7', 'offering': 'R7', 'sacrifice': 'R7', 'sacrifice_carry': 'R7', 'sacrifice_hide': 'R7', 'sacrifice_lure': 'R7',
     'hat_push': 'A1', 'hat_current': 'A1', 'cargo': 'A2', 'hat_larder': 'A2', 'hat_sever_tearful': 'A3', 'hat_sever_cold': 'A3', 'hat_sever_freeze': 'A3', 'hat_sever_sulk': 'A3', 'hat_load_warning': 'A3', 'hat_left_ashore_sever': 'A3', 'hat_ferry': 'A3', 'hat_sever_dim': 'A3', 'hat_headcount': 'A3', 'shake_capsize': 'A4',
-    'water_colony': 'A6', 'sail': 'A6', 'afloat_stick': 'A6', 'afloat_family': 'A6', 'afloat_family_gather': 'A6', 'afloat_family_ashore': 'A6', 'shore_family': 'A6', 'rest_aboard': 'A6', 'night_boat': 'A6', 'convoy_night_boat': 'A6', 'kid_boat_play': 'A6', 'thunder_captain': 'A6', 'predator_boat': 'A6', 'rain_ashore': 'A6', 'boat_toilet': 'A6', 'rump_dance_boat': 'M5', 'rump_dance_boat_carrying': 'M5', 'rump_dance_aq': 'M5',
+    'water_colony': 'A6', 'sail': 'A6', 'water_home': 'A6', 'afloat_stick': 'A6', 'afloat_family': 'A6', 'afloat_family_gather': 'A6', 'afloat_family_ashore': 'A6', 'shore_family': 'A6', 'rest_aboard': 'A6', 'night_boat': 'A6', 'convoy_night_boat': 'A6', 'kid_boat_play': 'A6', 'thunder_captain': 'A6', 'predator_boat': 'A6', 'rain_ashore': 'A6', 'boat_toilet': 'A6', 'rump_dance_boat': 'M5', 'rump_dance_boat_carrying': 'M5', 'rump_dance_aq': 'M5',
     'rescue_child': 'A5', 'birth_boat_missed': 'A6', 'birth_hat_own': 'A6', 'first_voyage': 'A6', 'first_voyage_brim': 'A6', 'kid_sails_family': 'A6', 'kid_sails_independent': 'A6',
     'self_rescue': 'A5', 'shake_ashore': 'A5', 'ledge_spit': 'A5', 'shore_capsized': 'A5', 'shore_hat_beckon': 'A5', 'shore_capsized_far': 'A5', 'rain_hat_fetch': 'A5', 'own_hat_placed': 'A5', 'worn_hat_boat': 'A5', 'hat_swap': 'C1', 'hat_damage': 'C1', 'hat_shatter': 'C1', 'hatless_kin': 'C2', 'hatless_scorn': 'C2',
     'hatless_monster': 'C2', 'puff_response': 'C2',

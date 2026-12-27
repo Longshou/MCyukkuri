@@ -185,6 +185,15 @@
       "category": "seed",
       "effects": []
     },
+    "minecraft:sugar_cane": {
+      "nutrition": 10,
+      "taste": 45,
+      "filling": 0.6,
+      "dryness": 0,
+      "diet": "plant",
+      "category": "vegetable",
+      "effects": []
+    },
     "minecraft:sweet_berries": {
       "nutrition": 12,
       "taste": 66,

@@ -73,7 +73,7 @@ import net.minecraft.world.phys.Vec3;
  * from this body's real state to the body's {@link Drive} and executes the aquatic choice when it wins. An owner ashore wants the
  * water (a constant preference less what pulls her ashore, dusk and rain: {@code set_out}) or her hat back
  * ({@code resolve_own_hat}); afloat she wants the bank (hunger with nothing aboard or afloat to eat and food of hers lying ashore,
- * tiredness, a hull sinking under her young, no stick, wet weather, a mate, young left ashore, dusk: {@code come_ashore}) or cruises
+ * a hull sinking under her young, no stick, wet weather, a mate, young left ashore, dusk: {@code come_ashore}) or cruises
  * in daylight ({@code cruise}). She eats, feeds and comforts her young,
  * and rescues a young in the water once she accepts its incident. A young boards or follows its parent ashore, eats aboard,
  * and once able tries its own hat ({@code first_voyage}), then comes ashore and takes it back. Who goes
@@ -233,6 +233,8 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         day = null;
         help = null;
         boardingHat = null;
+        // the time away is read every tick, so a moment back on the water is never missed
+        if (body.tickCount % 20 == 0) AquaticLife.ticksAway(body);
         if (danceLoosenedHat != null) {
             var current = AquaticLife.hat(body);
             if (current == null || !danceLoosenedHat.equals(current.getUUID()) || !AquaticLife.aboard(body, current)
@@ -262,10 +264,25 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         var out = new ArrayList<Desire>();
         if (help != null) out.add(help.watch() ? watch(help.faller(), help.incident(), help.until())
                 : rescue(help.faller(), help.incident(), help.ask()));
+        if (body.family().adult() && body.profile().aquatic() && !body.isPassenger()
+                && (!HatProp.usable(body) || body.life().custody().lost())) offerWaterSide(out);
         if (day != null && day.hat() == AquaticLife.hat(body) && day.aboard() == AquaticLife.aboard(body, day.hat()))
             owner(out, day);
         else if (!body.family().adult() && !(body.childhood().canSail() && AquaticLife.selfReliant(body))) young(out);
         return out;
+    }
+
+    /** How much she wants to be on the water now ({@link WaterHome#wish}). */
+    private double homeWish() {
+        return WaterHome.wish(body.life().personality().attachment(), AquaticLife.ticksAway(body), AquaticLife.dusk(body.level()),
+                body.life().energy(), AquaticLife.rain(body));
+    }
+
+    /** With no hull to get onto the water she goes and sits by it, asking on the way. */
+    private void offerWaterSide(List<Desire> out) {
+        if (AquaticLife.atHome(body) || AquaticLife.besideWater(body)) return;
+        out.add(Desire.of(DOMAIN, "water_side", floor(homeWish()), () -> List.of(body.blockPosition()),
+                () -> "away=" + AquaticLife.ticksAway(body), () -> new WaterSide(body)));
     }
 
     private static double floor(double desire) { return desire >= num("floor", 20) ? desire : 0; }
@@ -384,7 +401,6 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
                 && (Senses.sees(body, mate) || body.component(YukkuriComponents.COMPANION_MEMORY).current(mateId));
         double breed = body.family().ready(false) && mateNear && !body.mind().feeling().mourning()
                 ? num("breed_need", 35) : 0;
-        double tired = dusk && !nightAshore ? 0 : Math.max(0, num("voyage_energy", 30) - life.energy()) * num("tired_slope", 2);
         double birthWant = birth ? num("birth_ashore_want", 200) : 0;
         long night = Math.floorDiv(body.level().getDayTime(), 24000L);
         LeaveBehind.offer(out, body, steadyFooting() && !saving);
@@ -409,7 +425,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
             // A missing stick never keeps her ashore: SetOut takes one lying (or afloat beside the bank) within reach first, and afloat
             // she goes for sticks on the water or comes ashore for one (fetch_stick, come_ashore).
             boolean nearStick = !stick && Waters.stick(body, 10, true) != null;
-            double pull = Math.max(Math.max(Math.max(landHunger, weather), breed), tired);
+            double pull = Math.max(Math.max(landHunger, weather), breed);
             boolean asleep = young.stream().anyMatch(y -> y.life().isSleeping() && !AquaticLife.aboard(y, hat)) || headcount.sleeperNear();
             boolean noRoom = noRoom();
             // a search for a child ends at the child (greeting, halt) before she turns to the water
@@ -421,14 +437,14 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
             // Hungry (herself or a dependent in fair weather) with nothing on this bank to eat, the water is where she looks for food
             // (from afloat she sees the banks across it): that is an errand, so a child her hull cannot take does not keep them ashore starving.
             double hungerSeek = landFood ? 0 : foodNeed;
-            // An outing for its own sake is wanted as she grows bored ashore (the last one took that away); an errand, for food or for the
-            // child she left across the water, however content she is.
+            // The water is home: the wish to be back on it is there from the first moment ashore; an errand across it, for food or for the
+            // child she left there, is wanted at least as much.
             boolean errand = hungerSeek > 0 || !headcount.away().isEmpty();
-            double outing = num("water_life", 60) * (errand ? 1 : Math.min(1, body.dailyLife().boredom() / num("outing_bored", 20)));
+            double wish = homeWish(), outing = errand ? Math.max(wish, num("water_life", 60)) : wish;
             boolean wetHeld = rain && (dusk || soaked
                     || life.wetness() >= RainShelter.dashWetLimit(life.nutrition(), body.body().healthRatio(), body.level().isThundering()));
             double setOut = asleep || noRoom && hungerSeek == 0 || searching || birth || nursery || overladen || feedDue || wetHeld ? 0
-                    : outing + hungerSeek - 2 * pull - (nightAshore ? num("night_pull", 60) : 0) - (rain ? num("rain_pull", 60) : 0);
+                    : outing + hungerSeek - 2 * pull - (nightAshore ? num("night_pull", 60) : 0);
             // Setting out begins with gathering her young: one she sees strayed from her side pulls the same way, not to a walk home first.
             if (floor(setOut) > 0 && body.family().strayInSight()) setOut += num("stray_pull", 25);
             var world = setOutFacts(body.blockPosition(), stick, nearStick, young.size(), noRoom, searching, birth, nursery, overladen, landFood, feedDue, headcount.summary());
@@ -459,9 +475,11 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
                             () -> List.of(cellOrZero(AquaticLife.hat(body)), riderId), () -> "aboard child=" + riderId, () -> Ashore.come(body)).on(riderId));
                 }
             }
+            // The way to her hull failed: she still wants the water, and goes to sit by it.
+            if (setOutFailed || !usable) offerWaterSide(out);
             if (usable && boardable) out.add(Desire.of(DOMAIN, "set_out", floor(setOut), world, this::liveSetOutWorld, () -> String.format(Locale.ROOT,
-                    "pull=%.0f hunger=%.0f land_food=%b weather=%.0f breed=%.0f tired=%.0f stick=%b stick_near=%b dusk=%b rain=%b young=%d asleep=%b no_room=%b searching=%b nursery=%b overladen=%b",
-                    pull, hunger, landFood, weather, breed, tired, stick, nearStick, dusk, rain, young.size(), asleep, noRoom, searching, nursery, overladen),
+                    "wish=%.0f pull=%.0f hunger=%.0f land_food=%b weather=%.0f breed=%.0f stick=%b stick_near=%b dusk=%b rain=%b young=%d asleep=%b no_room=%b searching=%b nursery=%b overladen=%b",
+                    wish, pull, hunger, landFood, weather, breed, stick, nearStick, dusk, rain, young.size(), asleep, noRoom, searching, nursery, overladen),
                     () -> new SetOut(body, this::leftAshore, () -> pressure)));
             // Newborns ashore go through family loading, never the solo reclaim that may finish aboard without them.
             if (hat != null && !birth && !nursery && (unloadedNewborns.isEmpty() || !boardable)
@@ -588,7 +606,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         boolean waterlessThirst = DrinkAboard.waterless(body, hat);
         double thirstPull = waterlessThirst ? NeedDesire.drink(life.dryness(), true) : 0;
         double pull = Math.max(Math.max(Math.max(verdictPull, kinPull), thirstPull),
-                Math.max(Math.max(Math.max(fed ? 0 : landHunger, toHave ? num("stick_need", 50) : 0), Math.max(heavy ? num("load_need", 70) : 0, tired)),
+                Math.max(Math.max(Math.max(fed ? 0 : landHunger, toHave ? num("stick_need", 50) : 0), heavy ? num("load_need", 70) : 0),
                 Math.max(Math.max(birthWant, headFeed ? num("head_feed_need", 70) : 0),
                         Math.max(Math.max(weather, breed), Math.max(nightAshore ? num("night_pull", 60) : 0, youngPull)))));
         // Which bank she lands on follows what draws her most: the food she is hungry for, the child her verdict is for, or the child she
@@ -599,9 +617,9 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
                 : youngPull > 0 && youngPull >= pull ? fetch : null;
         // Where she lies is the hull's four-cell region, not its cell: a landing that failed (its dock paddles the hull cell to cell) is not
         // offered again on the same facts until she has really moved on, and then the next bank is another try.
-        var world = afloatFacts(region(hat), stick, young.size(), ashore, birth, heavy, floor(tired) > 0, nightAshore, landFood, headFeed, verdictAshore, kinPull > 0, waterlessThirst, headcount.summary());
-        Supplier<String> why = () -> String.format(Locale.ROOT, "kin=" + Math.round(kinPull) + " hunger=%.0f food_aboard=%b land_food=%b stick=%b stick_ashore=%b weather=%.0f breed=%.0f birth=%.0f young_ashore=%d ids=%s dusk=%b rain=%b heavy=%b tired=%.0f head_feed=%b",
-                hunger, food, landFood, stick, toHave, weather, breed, birthWant, ashore, pulling.keySet(), dusk, rain, heavy, tired, headFeed);
+        var world = afloatFacts(region(hat), stick, young.size(), ashore, birth, heavy, nightAshore, landFood, headFeed, verdictAshore, kinPull > 0, waterlessThirst, headcount.summary());
+        Supplier<String> why = () -> String.format(Locale.ROOT, "kin=" + Math.round(kinPull) + " hunger=%.0f food_aboard=%b land_food=%b stick=%b stick_ashore=%b weather=%.0f breed=%.0f birth=%.0f young_ashore=%d ids=%s dusk=%b rain=%b heavy=%b head_feed=%b",
+                hunger, food, landFood, stick, toHave, weather, breed, birthWant, ashore, pulling.keySet(), dusk, rain, heavy, headFeed);
         // The weather pull is an urgent retreat like the land goal's shelter run: it starts on the evaluation that notices it, no sustain;
         // labour's shore requirement is urgent unless saving a drowning child (a child held in her mouth is carry_ashore's: that
         // landing keeps its own commitment and is not preempted).
@@ -659,21 +677,16 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         }
         out.add(ashoreDesire);
         out.add(Desire.of(DOMAIN, "cruise", dusk || life.carrierRestOpen() ? 0 : floor(num("cruise_want", 30)), world, this::liveAfloatWorld, () -> "energy=" + Math.round(life.energy()), () -> new Cruise(body)));
-        // By day she has no grounded rest, and a body too tired to make the bank cannot wait on the water for energy she will
-        // never recover there: when her landing has failed, or this stop has no brim exit either, she rests where she lies
-        // instead, exactly as night_rest does minus the voyage (RestAboard, below come_ashore so a real way ashore always wins).
-        // Waking with energy restored flips the come_ashore world's tired fact (line 392) and re-admits the failed landing.
-        boolean resting = runner != null && runner.intent() instanceof RestAboard;
+        // The water is where she rests: tired by day she lies down on the still hull (RestAboard, below come_ashore so a real need
+        // ashore wins). With no way ashore (her landing failed, or no brim exit here) hunger alone does not keep her up either.
         boolean shoreFailed = drive().refused(key("come_ashore"), world);
-        if (!dusk && life.drowsy() && life.mayLieDown() && !life.carrierRestOpen() && Waters.moored(hat)
-                && (resting || shoreFailed || Waters.brimAshore(hat, body) == null)) {
-            // A real way ashore always wins: while come_ashore still competes the rest sits just below it in every band; once the
-            // landing has failed its facts, the rest is itself the way out and keeps its own weight above cruise.
+        if (!dusk && life.drowsy() && life.mayLieDown() && !life.carrierRestOpen() && Waters.moored(hat)) {
+            boolean stranded = shoreFailed || Waters.brimAshore(hat, body) == null;
             double restWant = num("rest_aboard_want", 40);
             double shoreWant = floor(pull);
             if (!shoreFailed && shoreWant > 0) restWant = Math.min(restWant, Math.max(0, shoreWant - 1));
             out.add(Desire.of(DOMAIN, "rest_aboard", floor(restWant), () -> List.of(regionOrEmpty(AquaticLife.hat(body))),
-                    () -> "energy=" + Math.round(life.energy()), () -> new RestAboard(body)));
+                    () -> "energy=" + Math.round(life.energy()), () -> new RestAboard(body, stranded)));
         }
         // The night is slept in the hull on still water (R6); she settles once her body is drowsy, after what pulls her ashore (young left
         // there, hunger, load) and the care of the young aboard (feed_want 55) outrank it.
@@ -745,9 +758,9 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
     }
 
     private static List<Object> afloatFacts(List<Integer> region, boolean stick, int youngCount, long ashore, boolean birth,
-                                            boolean heavy, boolean tired, boolean nightAshore, boolean landFood,
+                                            boolean heavy, boolean nightAshore, boolean landFood,
                                             boolean headFeed, boolean verdictAshore, boolean kinPull, boolean waterlessThirst, Object summary) {
-        return List.of(region, stick, youngCount, ashore, birth, heavy, List.of(tired, nightAshore), landFood, headFeed, verdictAshore, kinPull, waterlessThirst, summary);
+        return List.of(region, stick, youngCount, ashore, birth, heavy, nightAshore, landFood, headFeed, verdictAshore, kinPull, waterlessThirst, summary);
     }
 
     /** Pure live fact reader for owner afloat {@code come_ashore}/{@code cruise}, sampled once at refusal independent of offer eligibility. */
@@ -758,7 +771,6 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         var young = body.family().headcount().perceivedNow();
         long night = Math.floorDiv(body.level().getDayTime(), 24000L);
         boolean nightAshore = dusk && (rain || shoreNight == night);
-        double tired = dusk && !nightAshore ? 0 : Math.max(0, num("voyage_energy", 30) - life.energy()) * num("tired_slope", 2);
         boolean hasLarderFood = hat != null && HullLarder.of(hat) != null && HullLarder.of(hat).has(life::seeksFood);
         double hunger = Math.max(0, num("hunger_from", 55) - life.nutrition()) * num("hunger_slope", 3);
         double youngHunger = !rain && !dusk && !hasLarderFood && hat != null
@@ -776,7 +788,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
                 && hungryYoung(body, y, hat) && hat.places(y, SeatTarget.Kind.CABIN, 1).isEmpty());
         boolean verdictAshore = !saving(AquaticLife.splashing(body)) && LeaveBehind.wantsAshore(body);
         boolean kinPull = hat != null && hurtKinAshore(hat) != null;
-        return afloatFacts(regionOrEmpty(hat), stick, young.size(), ashore, birth, heavy, floor(tired) > 0, nightAshore,
+        return afloatFacts(regionOrEmpty(hat), stick, young.size(), ashore, birth, heavy, nightAshore,
                 landFood, headFeed, verdictAshore, kinPull, DrinkAboard.waterless(body, hat), headcount.summary());
     }
 
@@ -1220,7 +1232,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
                     double restWant = num("rest_aboard_want", 40);
                     if (!ownShoreFailed && shoreWant > 0) restWant = Math.min(restWant, Math.max(0, shoreWant - 1));
                     out.add(Desire.of(DOMAIN, "rest_aboard", floor(restWant), () -> List.of(regionOrEmpty(AquaticLife.hat(body))),
-                            () -> "own_hat energy=" + Math.round(body.life().energy()), () -> new RestAboard(body)));
+                            () -> "own_hat energy=" + Math.round(body.life().energy()), () -> new RestAboard(body, true)));
                 }
             }
         } else if (convoying && AquaticLife.ashore(body)) {
@@ -1267,7 +1279,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
             out.add(Desire.of(DOMAIN, "rest_aboard", floor(num("rest_aboard_want", 40)),
                     List.of(world, region(hat)),
                     () -> List.of(parentWorldReader.get(), regionOrEmpty(AquaticLife.hat(parent))),
-                    () -> "parent=" + parent.getUUID() + " energy=" + Math.round(body.life().energy()), () -> new RestAboard(body)));
+                    () -> "parent=" + parent.getUUID() + " energy=" + Math.round(body.life().energy()), () -> new RestAboard(body, true)));
         var rest = TakeSeat.offer(body, hat);
         if (rest != null)
             out.add(Desire.of(DOMAIN, "take_seat", num("take_seat_want", 70), rest::world, rest::why, () -> rest));
