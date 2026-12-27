@@ -33,15 +33,19 @@
 | 往旁边看：躲、找、斜眼盯 | 白边在一侧，亮点移到另一侧；看向身体自己的左边，盯人时身子要往右转开（`SurfaceApproach.glanceAt`） | `eye.peek`、`eye.side_lidded` |
 | 听动静 | 眼珠转到斜上方，两只朝同一边 | `eye.listen` |
 | 往下看：低落、害羞、看孩子 | 上面露一道眼白 | `eye.downcast` |
+| 凶着脸看孩子 | 平眼皮压住往下看的眼，亮点和眼白都留着 | `eye.downcast_lidded` |
 | 垂眼望着一旁 | 略矮，外角留白 | `eye.side_glance_soft` |
 | 期待到极点 | 放大到 11×11，金色星星 | `eye.sparkle` |
 | 看不起、得意 | 平眼皮盖住上面三行，亮点保留 | `eye.smug_lidded` |
 | 懒得回嘴 | 平眼皮、眼珠朝前、没有亮点 | `eye.dead_fish` |
 | 灵胖赌气 | 平眼皮、眼珠转向下边一侧，只给灵胖 | `eye.sulk_aside` |
 | 挨了打偷看 | 一只挤着、一只睁开，最多一秒 | `eye.one_shut` |
+| 累坏了 | 软眼皮往外耷、小亮点；眼下一道肤色的淡印子 `tear.tired_open`、`tear.tired_high` | `eye.lid_heavy`、`eye.down_soft`、`eye.up_soft` |
 | 笑、睡、挤 | 闭成一条线 | `eye.happy`、`eye.sleep`、`eye.squeeze` |
 | 惊呆、打懵 | 全白，11×11 | `eye.blank` |
 | 有泪 | 眼睛不动，下面加薄泪光、泪洼或泪流 | `tear.sheen`、`tear.pool`、`tear.cry_stream` |
+
+营养不良只有一个样子（干皱皮第二级，`dry_face.py`）：眼睛半睁，脸边不画皱褶。
 
 不做：斜切的上眼皮、方或细长的瞳、缩小的瞳、去掉亮点（失神、濒死、尸体、“无话可说”除外）、瞳四周一圈白（像麻将牌）。
 
@@ -77,6 +81,7 @@
 | 混合 | 主要心情放在 | 另一种放在 | 脸 |
 | --- | --- | --- | --- |
 | 吃惊后火大 | 眉内端压低、张口 | 眉整体抬高 | `indignant_start` |
+| 凶着脸心疼孩子 | 眉压低、平眼皮 | 红脸、往下看、嘴软软张开一点像在嘟囔；教训用 `admonish`，做疼孩子的事用这张 | `gruff_care` |
 | 护家人但害怕 | 眉压低、嘴抿紧 | 泪光 | `guard_tremble` |
 | 又气又羞 | 眉压低 | 红脸、眼看旁边、泪光、瘪嘴 | `humiliated` |
 | 嘴硬心虚 | 眉压低、张口 | 眼飘开、嘴角往下 | `bluster` |
@@ -123,15 +128,15 @@
 
 ## 8. 现用的脸在图上
 
-133 张标准脸（不算含泪的第二帧）里，表达心情的按格子排；身体状态、失神、尸体与专属脸不在图上。
+142 张标准脸（不算含泪的第二帧）里，表达心情的按格子排；身体状态、失神、尸体与专属脸不在图上。
 
 | | 冲上去 | 退开 | 垮下来 | 平平的 | 高兴 |
 | --- | --- | --- | --- | --- | --- |
 | 强 | `angry_stare` `guard_roar` `indignant_start` `puff_open` `puff` `impact` | `surprise` `horrified` | `cry` `open_cry` `blank_cry` `pin_cry` `tongue_cry` `pressed_cry` `squeezed_cry_tears` `impact_teary` `begging_mercy` `one_eye_peek` `puff_teary` `teary_tongue` | | `sparkle` `happy` `flushed_smile` `flushed_tongue` `gloating` |
-| 中 | `angry` `guard_tremble` `sneer` `cold_look` `envy` | `anxious_wait` `search_here` `search_there` `dread_for` `bluster` `drawn_recoil` `drawn_peek` `drawn_frown` 与四张难吃脸 | `teary` `teary_frown` `side_teary` `squeezed_frown` `blank_frown` `pressed_teary` `humiliated` `holding_tears` `forlorn` `endure` `landing` `teary_pant` | `open_drool` `starved_white` | `open_smile` `good_loser` `proud_beam` `smug` `teary_smile` |
-| 弱 | `down_angry` `admonish` `sulky_loser` `hmph` `annoyed` `speechless` `impatient` `grumpy_wake` | `confused_small` `concerned` `confused` `look_down` `blank_confused` `distaste` `wary_turned` `wary_squint` `fawn_stiff` `fawn_aside` `feigned_innocence` `pleased_aside` | `disappointed` `ashamed` `caught_mouthful` | `neutral` `thinking` `curious` `listening` `look_up_curious` `pursed` `mouth_full` `shy_peek` | `closed_smile` `satisfied` `quiet_content` `fond_look` `relieved` |
+| 中 | `angry` `guard_tremble` `sneer` `cold_look` `envy` | `anxious_wait` `search_here` `search_there` `dread_for` `bluster` `drawn_recoil` `drawn_peek` `drawn_frown` 与四张难吃脸 | `teary` `teary_frown` `side_teary` `squeezed_frown` `blank_frown` `pressed_teary` `humiliated` `holding_tears` `forlorn` `endure` `landing` `teary_pant` | `open_drool` `food_squeal` `starved_white` | `open_smile` `good_loser` `proud_beam` `smug` `teary_smile` |
+| 弱 | `down_angry` `admonish` `gruff_care` `sulky_loser` `hmph` `annoyed` `speechless` `impatient` `grumpy_wake` | `confused_small` `concerned` `confused` `look_down` `blank_confused` `distaste` `wary_turned` `wary_squint` `fawn_stiff` `fawn_aside` `feigned_innocence` `pleased_aside` | `disappointed` `ashamed` `caught_mouthful` | `neutral` `thinking` `curious` `listening` `look_up_curious` `pursed` `mouth_full` `shy_peek` | `closed_smile` `satisfied` `quiet_content` `fond_look` `relieved` 生完孩子的七张 `birth_glad_*` |
 
-**空的地方**：饿久了的无神脸 `hungry_listless`*，饿极了忽然看见吃的 `hungry_greedy`*（在挑）；小惊喜（高兴只有星星眼一张够强）。伤心的强档最挤，十张里七张是张嘴大哭。
+**空的地方**：小惊喜（高兴只有星星眼一张够强）。伤心的强档最挤，十张里七张是张嘴大哭。
 
 **在灵梦身上几乎分不出的**（同一画面逐像素比，数字越小越像；全部配对的中位数是 30，6 以下离三米分不清）：
 

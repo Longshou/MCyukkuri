@@ -27,6 +27,45 @@ def face_boxes(model):
 DRAINED={('teary',1):1,('neutral',2):2,('neutral',3):3}
 # HairWoundAssets.DRAIN_TINT: the skin under these decals is greyed by the stage tint.
 DRAIN_TINT=[(240,238,240),(222,220,224),(204,202,210)]
+# Grade 2 is the one look of malnutrition (user 2026-12-27: 「营养不良就不分档位了」). At rest it has half-open eyes (card face-hunger-r3.1,
+# rev 351fe98493): A outline, B glint, C iris, E the light at its foot. Under every other living face the same body shows: one soft line
+# under the eyes in the colour of the skin, no upright strokes, and no big shining eye.
+WORN=2
+HALF_EYE=(5,('...AAAAAAAAA...','..A.CCBCCCC.A..','....CCCCCCC....','....CEEEEEC....','.....EEEEE.....'))
+# Where the everyday eye (eye.neutral) holds these inks, and what they are on a form whose everyday eye is another one.
+EYE_INKS={'A':((6,2),(72,53,46,255)),'B':((5,4),(255,248,233,255)),'C':((7,7),(50,41,35,255)),'E':((7,10),(118,82,57,255))}
+
+
+def body_skin(model,atlas):
+    """The colour of the body itself, at the middle of its first triangle (the most frequent colour of an atlas may be that of wings or hair)."""
+    part=next(p for p in model['parts'] if p['name'].endswith('body_surface'));v=model['vertices'];n=part['start']
+    x,y=(sum(v[(n+k)*8+axis] for k in range(3))/3*size for axis,size in ((3,atlas.width),(4,atlas.height)))
+    return atlas.convert('RGBA').getpixel((int(x),int(y)))[:3]
+
+
+def _half_eye(everyday):
+    """The half-open eye in the inks of the form's everyday eye card."""
+    inks={key:everyday.getpixel(at) if everyday.getpixel((6,2))[3] else ink for key,(at,ink) in EYE_INKS.items()}
+    card=Image.new('RGBA',everyday.size);top,rows=HALF_EYE
+    for y,row in enumerate(rows,top):
+        for x,key in enumerate(row):
+            if key in inks:card.putpixel((x,y),inks[key])
+    return card
+
+
+def _under_eye(part,skin,stage,row):
+    draw=ImageDraw.Draw(part);draw.line([(4,row),(5,row+1),(9,row+1),(10,row)],fill=_shade(skin,stage,[.22,.32,.42][stage-1]),width=1)
+
+
+def _worn(atlas,boxes,skin,everyday):
+    """What a living face of the worn grade shares with the resting one."""
+    for name,box in boxes.items():
+        part=atlas.crop(box)
+        if name.startswith('face_tear_') and part.getbbox() is None:
+            _under_eye(part,skin,WORN,6);atlas.paste(part,box[:2])
+        elif name.startswith('face_eye_') and everyday is not None and part.tobytes()==(card:=everyday.crop(box)).tobytes():
+            atlas.paste(_half_eye(card),box[:2])
+    return atlas
 
 
 def _skin(atlas):
@@ -47,14 +86,15 @@ def _blocks(part,cells,colour,unit):
     for x,y in cells:draw.rectangle([round(x*unit),round(y*unit),round((x+2)*unit)-1,round((y+2)*unit)-1],fill=colour)
 
 
-def _drained(atlas,boxes,stage,sibling):
+def _drained(atlas,boxes,stage,sibling,skin):
     """Sunken, dull, drooping eyes; worried brows; no smile, no blush; darker hollows under the eyes and cheeks."""
-    skin=_skin(atlas)
     teary=sibling('teary') if sibling and stage>1 else None
     for name,box in boxes.items():
         w,h=box[2]-box[0],box[3]-box[1]
         if name.startswith('face_brow_') and teary is not None:
             atlas.paste(teary.crop(box),box[:2])
+        elif name.startswith('face_eye_') and stage==WORN:
+            atlas.paste(_half_eye(atlas.crop(box)),box[:2])
         elif name.startswith('face_eye_'):
             part=atlas.crop(box);px=part.load()
             cells=[(x,y) for y in range(h) for x in range(w) if px[x,y][3]>=128]
@@ -81,10 +121,8 @@ def _drained(atlas,boxes,stage,sibling):
         elif name.startswith('face_tear_'):
             part=atlas.crop(box) if stage==1 else Image.new('RGBA',(w,h))
             # Hollows under the eyes, just below the lower lid.
-            draw=ImageDraw.Draw(part);bag=_shade(skin,stage,[.22,.32,.42][stage-1])
-            row=8 if stage==1 else 6
-            draw.line([(4,row),(5,row+1),(9,row+1),(10,row)],fill=bag,width=1)
-            if stage==3:draw.line([(5,row+2),(9,row+2)],fill=_shade(skin,stage,.2),width=1)
+            row=8 if stage==1 else 6;_under_eye(part,skin,stage,row)
+            if stage==3:ImageDraw.Draw(part).line([(5,row+2),(9,row+2)],fill=_shade(skin,stage,.2),width=1)
             atlas.paste(part,box[:2])
         elif name.startswith('face_blush_'):
             # Pale: no blush; sunken cheeks as short hollow strokes.
@@ -117,11 +155,12 @@ def _preblend(rgba, skin):
     return tuple(round(c * a + s * (1.0 - a)) for c, s in zip(rgba[:3], skin)) + (255,)
 
 
-def apply_style(atlas,boxes,expression,grade,sibling=None):
-    """sibling(name) returns the same model's atlas of another expression (or None)."""
+def apply_style(atlas,boxes,expression,grade,sibling=None,body=None):
+    """sibling(name) returns the same model's atlas of another expression (or None); body is the colour of its skin (body_skin)."""
     atlas=atlas.copy().convert('RGBA')
-    if (expression,grade) in DRAINED:return _drained(atlas,boxes,DRAINED[expression,grade],sibling)
-    skin=_skin(atlas)
+    worn=grade==WORN and not expression.startswith('remains_')
+    skin=body if worn and body else _skin(atlas)
+    if (expression,grade) in DRAINED:return _drained(atlas,boxes,DRAINED[expression,grade],sibling,skin)
     crease=_preblend([(126,81,43,105),(91,61,38,145),(58,44,33,180)][grade-1],skin)
     lid2=_preblend((76,62,48,220),skin)
     lid3=_preblend((92,76,58,230),skin)
@@ -131,7 +170,7 @@ def apply_style(atlas,boxes,expression,grade,sibling=None):
             part=Image.new('RGBA',(w,h));draw=ImageDraw.Draw(part)
             # A few short, disconnected dry strokes. Curving these toward the
             # mouth outlines a second chin instead of suggesting burned skin.
-            if grade>=2:draw.line([(2,0),(2,1)],fill=crease,width=1)
+            if grade>=2 and not worn:draw.line([(2,0),(2,1)],fill=crease,width=1)
             if grade==3:draw.line([(6,2),(6,3)],fill=crease,width=1)
             if name.endswith('right'):part=part.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
             atlas.paste(part,box[:2])
@@ -151,7 +190,7 @@ def apply_style(atlas,boxes,expression,grade,sibling=None):
                     draw.line([(2,6),(4,7),(7,7),(10,6),(12,5)],fill=lid3,width=1)
                     if name.endswith('right'):part=part.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
             draw=ImageDraw.Draw(part)
-            if grade>=2:draw.line([(1,7),(1,8)],fill=crease,width=1)
+            if grade>=2 and not worn:draw.line([(1,7),(1,8)],fill=crease,width=1)
             atlas.paste(part,box[:2])
         elif name=='face_mouth':
             part=atlas.crop(box);draw=ImageDraw.Draw(part)
@@ -163,4 +202,4 @@ def apply_style(atlas,boxes,expression,grade,sibling=None):
                         amount=[.18,.38,.55][grade-1]
                         part.putpixel((px,py),(round(r*(1-amount)),round(g*(1-amount*.5)),round(b*(1-amount*.35)),a))
             atlas.paste(part,box[:2])
-    return atlas
+    return _worn(atlas,boxes,skin,sibling('neutral') if sibling else None) if worn else atlas

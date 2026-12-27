@@ -14,7 +14,7 @@ import numpy as np
 from PIL import Image
 import build
 from species import registry, LABELS, ASSETS
-from dry_face import face_boxes, apply_style
+from dry_face import WORN, apply_style, body_skin, face_boxes
 
 HERE=build.HERE;ROOT=build.ROOT;OUT=HERE/'assembled/species';WORK=build.WORK/'species'
 KINDS=build.KINDS
@@ -60,6 +60,10 @@ def run(node,script,jobs,label,check=False):
     proc=subprocess.run([node,str(script),str(path)]+(['--check'] if check else []),capture_output=True,text=True,encoding='utf-8')
     if proc.returncode:raise RuntimeError(label+'\n'+proc.stdout[-1200:]+'\n'+proc.stderr[-2400:])
 
+def dry_grades(info):
+    """The grades of its dried faces: those of its burns, and the look of malnutrition, which every form can have."""
+    return sorted({*info['thermal_grades'],WORN})
+
 def sibling(model):
     def load(name):
         path=ASSETS/f'textures/entity/{model}/{name}.png'
@@ -70,11 +74,12 @@ def faces_only(model,args):
     """Redraws only the named expressions' dry atlases; meshes and manifests are left to a full run."""
     folder=OUT/model;info=MODELS[model]
     m=json.loads((ASSETS/f'yukkuri/{model}.json').read_text(encoding='utf-8'));m['texture_size']=info['texture_size'];boxes=face_boxes(m)
-    written=[]
-    for name in args.faces:
+    written=[];skin=body_skin(m,sibling(model)('neutral'))
+    known=sorted({p.stem.removeprefix('dry-').rsplit('-',1)[0] for p in folder.glob('dry-*.png')})
+    for name in known if args.faces==['known'] else args.faces:
         path=ASSETS/f'textures/entity/{model}/{name}.png'
-        for grade in info['thermal_grades']:
-            image=apply_style(Image.open(path),boxes,name,grade,sibling(model))
+        for grade in args.grades or dry_grades(info):
+            image=apply_style(Image.open(path),boxes,name,grade,sibling(model),skin)
             b=io.BytesIO();image.save(b,format='PNG');target=folder/f'dry-{name}-{grade}.png';put(target,b.getvalue(),args.check);written.append(target)
     return written
 
@@ -82,15 +87,15 @@ def produce(model,args):
     folder=OUT/model;folder.mkdir(parents=True,exist_ok=True);info=MODELS[model]
     if info['house']:
         # Only this generator's former samples are retired; no source inputs.
-        for old in [*folder.glob('*.json.gz'),*folder.glob('dry-*-1.png'),*folder.glob('dry-*-2.png')]:
+        for old in [*folder.glob('*.json.gz'),*folder.glob('dry-*-1.png')]:
             if args.check:raise ValueError('House mechanical sample must be removed: '+str(old))
             old.unlink()
     m=json.loads((ASSETS/f'yukkuri/{model}.json').read_text(encoding='utf-8'));m['texture_size']=info['texture_size'];boxes=face_boxes(m)
-    expressions=[]
+    expressions=[];skin=body_skin(m,sibling(model)('neutral'))
     for path in sorted((ASSETS/f'textures/entity/{model}').glob('*.png')):
         expressions.append(path.stem)
-        for grade in info['thermal_grades']:
-            image=apply_style(Image.open(path),boxes,path.stem,grade,sibling(model))
+        for grade in dry_grades(info):
+            image=apply_style(Image.open(path),boxes,path.stem,grade,sibling(model),skin)
             b=io.BytesIO();image.save(b,format='PNG');put(folder/f'dry-{path.stem}-{grade}.png',b.getvalue(),args.check)
     jobs=meshes(model);run(args.node,HERE/'export.cjs',jobs,'export-'+model,args.check)
     growth=CAT['growth']['house']['stages'] if info['house'] else CAT['growth']['stages']
@@ -103,7 +108,7 @@ def produce(model,args):
         core_example=None if info['house'] else damage(model,3,True),protected_parts=info['protected_parts'])
     put(folder/'manifest.json',encoded(meta),args.check)
     if args.preview:render(model,args,jobs)
-    print(('Verified ' if args.check else 'Adapted ')+model+f': {len(jobs)} meshes, {len(expressions)*len(info['thermal_grades'])} face atlases',flush=True)
+    print(('Verified ' if args.check else 'Adapted ')+model+f': {len(jobs)} meshes, {len(expressions)*len(dry_grades(info))} face atlases',flush=True)
 
 def camera(model,close=False,site='skin'):
     info=MODELS[model];s=info['fit']['scale'];o=info['fit']['offset']
@@ -186,7 +191,8 @@ def render(model,args,mesh_jobs):
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--node',default='node');ap.add_argument('--check',action='store_true');ap.add_argument('--preview',action='store_true');ap.add_argument('--preview-root',type=Path,default=ROOT);ap.add_argument('--models',nargs='*');ap.add_argument('--workers',type=int,default=4)
-    ap.add_argument('--faces',type=lambda v:v.split(','),help='comma-separated expressions: redraw only their dry atlases and their manifest output hashes')
+    ap.add_argument('--faces',type=lambda v:v.split(','),help='comma-separated expressions, or `known` for those a form has already: redraw only their dry atlases and their manifest output hashes')
+    ap.add_argument('--grades',type=int,nargs='*',help='with --faces: only these grades')
     args=ap.parse_args();WORK.mkdir(parents=True,exist_ok=True);OUT.mkdir(parents=True,exist_ok=True)
     global CAT, MODELS
     # A face-only redraw uses the selected grades and atlas sizes, without rebuilding the wound meshes.

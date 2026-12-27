@@ -16,7 +16,8 @@ Rendering contract:
   - Mouth line: authored on 14x12 with 1 px outline (= 2 rt-px on 28x24), zero scale hacks.
     Soft/small mouths use warm brown (`MOUTH_SOFT_INK` #805044); wide-open mouths use deep
     brown (`MOUTH_OPEN_INK` #48352e).
-  - Tears: one opaque outlined teal palette (`TEAR_PALETTE`: #97bac7 / #bee0e4 / #fff8e9).
+  - Tears: one opaque outlined teal palette (`TEAR_PALETTE`: #97bac7 / #bee0e4 / #fff8e9). The slot also holds the one soft line
+    under a tired eye (`TIRED_LINE`; user 2026-12-27).
   - Blush: one 7x3 (17 px) mirrored oval footprint (L=[2,1,9,4], R=[1,1,8,4]), zero
     geometry_offsets, 3 visible tiers + none (normal peach, happy pink, deep two-tone flush). A face gone pale has
     the pallor strokes in the same slot instead (`BLUSH_PALLOR`, footprint `PALLOR_*`; user 2026-12-26).
@@ -113,6 +114,7 @@ TEAR_OUTLINE = (151, 186, 199, 255)  # #97bac7
 TEAR_FILL = (190, 224, 228, 255)     # #bee0e4
 TEAR_GLINT = SCLERA                  # #fff8e9
 TEAR_PALETTE = (TEAR_OUTLINE, TEAR_FILL, TEAR_GLINT)
+TIRED_LINE = EYE_LIGHT                # #c49e7a — the line under the eyes of a mother after a birth
 
 # Sugar-water leak stream (derived leak_startle / leak_flow)
 LEAK_CORE = (248, 236, 160, 255)     # #f8eca0
@@ -187,7 +189,7 @@ ALLOWED_EYE_COLORS = frozenset({
     EYE_DEAD_DARK, EYE_DEAD_MID, EYE_DEAD_LIGHT,
     EYE_DYING_DARK, EYE_DYING_MID, EYE_DYING_LIGHT,
 })
-ALLOWED_TEAR_COLORS = frozenset(TEAR_PALETTE)
+ALLOWED_TEAR_COLORS = frozenset({*TEAR_PALETTE, TIRED_LINE})
 ALLOWED_EFFECT_COLORS = frozenset({*TEAR_PALETTE, LEAK_CORE, LEAK_EDGE, LEAK_SHINE})
 
 ALLOWED_SLOT_COLORS = {
