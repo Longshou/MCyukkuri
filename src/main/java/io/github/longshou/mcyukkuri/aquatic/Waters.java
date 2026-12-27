@@ -20,6 +20,7 @@ import io.github.longshou.mcyukkuri.motor.geom.GridPath;
 import io.github.longshou.mcyukkuri.motor.geom.HeightGrid;
 import io.github.longshou.mcyukkuri.motor.geom.Vec;
 import io.github.longshou.mcyukkuri.motor.surface.Floor;
+import io.github.longshou.mcyukkuri.settlement.Diet;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Sky;
 import io.github.longshou.mcyukkuri.status.StatusEvents;
@@ -917,6 +918,14 @@ final class Waters {
         return null;
     }
 
+    /** The calm water surface cell directly above {@code plant}, or null when the column is not calm loaded water. */
+    static BlockPos surfaceCell(Level level, BlockPos plant) {
+        if (!level.hasChunkAt(plant)) return null;
+        int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, plant.getX(), plant.getZ());
+        var cell = new BlockPos(plant.getX(), top - 1, plant.getZ());
+        return calm(level, cell) ? cell : null;
+    }
+
     /**
      * Nearest calm, reachable water plant matching {@code body}'s diet within {@code range} of {@code hat}, so an owner
      * aboard can graze straight from the hull instead of starving when landing keeps failing.
@@ -933,14 +942,16 @@ final class Waters {
                 int x = centre.getX() + dx, z = centre.getZ() + dz;
                 if (!level.hasChunkAt(x, z)) continue;
                 diet.column(level, x, z, plant -> {
-                    if (calm(level, plant)) found.add(plant);
+                    if (from != null && surfaceCell(level, plant) != null && Math.abs(from.getY() - plant.getY()) <= Diet.WATER_REACH_DEPTH)
+                        found.add(plant);
                 });
             }
             found.sort(Comparator.comparingDouble(p -> p.distSqr(centre)));
             int asked = 0;
             for (var p : found) {
                 if (asked++ >= ASKED) break;
-                if (p.equals(from) || !route(hat, p).isEmpty()) return p;
+                var surf = surfaceCell(level, p);
+                if (surf != null && (surf.equals(from) || !route(hat, surf).isEmpty())) return p;
             }
             return null;
         });

@@ -524,9 +524,10 @@ public final class SettlementSpawner {
             for (int dz = -radius; dz <= radius; dz++) {
                 int x = bank.getX() + dx, z = bank.getZ() + dz;
                 if (!level.hasChunkAt(x, z)) continue;
-                Diet.AQUATIC.column(level, x, z, plant -> {
-                    if (calmWater(level, plant)) count[0]++;
-                });
+                int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                var surface = new BlockPos(x, top - 1, z);
+                if (!calmWater(level, surface)) continue;
+                Diet.AQUATIC.column(level, x, z, plant -> count[0]++);
             }
         }
         return count[0];

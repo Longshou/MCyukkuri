@@ -56,32 +56,45 @@ public enum Diet {
     /** One portion of the plant this diet picks, to judge whether such a meal is sought at all. */
     public ItemStack sample() { return new ItemStack(water ? Items.SEAGRASS : Items.SHORT_GRASS); }
 
-    /** The plants of this diet in one column: a land plant on the column's own ground, a water plant in its topmost water cell. */
+    /** Maximum depth below the calm water surface where an aquatic body grazes submerged plants from her hat. */
+    public static final int WATER_REACH_DEPTH = 8;
+
+    /** The plants of this diet in one column: a land plant on the column's own ground, or the topmost water plant within {@link #WATER_REACH_DEPTH}. */
     public void column(Level level, int x, int z, Consumer<BlockPos> found) {
         int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
         var probe = new BlockPos.MutableBlockPos();
-        for (int y = water ? top - 1 : top, last = water ? top - 1 : top + 1; y <= last; y++)
-            if (edible(level.getBlockState(probe.set(x, y, z)))) found.accept(probe.immutable());
+        if (!water) {
+            for (int y = top; y <= top + 1; y++)
+                if (edible(level.getBlockState(probe.set(x, y, z)))) found.accept(probe.immutable());
+            return;
+        }
+        int floor = Math.max(level.getMinBuildHeight(), top - WATER_REACH_DEPTH);
+        for (int y = top - 1; y >= floor; y--) {
+            var state = level.getBlockState(probe.set(x, y, z));
+            if (edible(state)) { found.accept(probe.immutable()); return; }
+            if (!state.getFluidState().is(net.minecraft.tags.FluidTags.WATER) || !state.getCollisionShape(level, probe).isEmpty()) return;
+        }
     }
 
     /** Whether a plant of this diet grows here. */
     public boolean edible(BlockState state) {
-        return water ? state.is(Blocks.SEAGRASS) || state.is(Blocks.KELP) : plants && Grazing.edible(state);
+        return water ? state.is(Blocks.SEAGRASS) || state.is(Blocks.TALL_SEAGRASS) || state.is(Blocks.KELP) : plants && Grazing.edible(state);
     }
 
     /** The portion one plant of this diet gives; empty when nothing of this diet grows at {@code state}. */
     public ItemStack yield(BlockState state) {
         if (!edible(state)) return ItemStack.EMPTY;
-        return water ? new ItemStack(state.is(Blocks.SEAGRASS) ? Items.SEAGRASS : Items.KELP) : Grazing.yield(state);
+        return water ? new ItemStack(state.is(Blocks.KELP) ? Items.KELP : Items.SEAGRASS) : Grazing.yield(state);
     }
 
     /** Picks the plant at {@code pos} for real: a land plant falls back one stage, a water plant leaves the water it grew in;
      *  seagrass and grazed grass grow back later, a kelp stem sends up a new head. */
     public boolean harvest(ServerLevel level, BlockPos pos) {
-        if (!edible(level.getBlockState(pos))) return false;
+        var state = level.getBlockState(pos);
+        if (!edible(state)) return false;
         // A picked kelp head takes its stem with it on the next block update and drops nothing: no second portion is minted.
         if (!water) return Grazing.graze(level, pos);
-        return level.getBlockState(pos).is(Blocks.SEAGRASS) ? Grazing.pickSeagrass(level, pos)
+        return (state.is(Blocks.SEAGRASS) || state.is(Blocks.TALL_SEAGRASS)) ? Grazing.pickSeagrass(level, pos)
                 : level.setBlock(pos, Blocks.WATER.defaultBlockState(), 3);
     }
 

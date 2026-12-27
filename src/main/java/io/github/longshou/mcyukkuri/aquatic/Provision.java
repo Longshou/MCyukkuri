@@ -100,14 +100,16 @@ final class Provision implements Intent {
     private List<Supplier<Step>> grazePlant(PlacedHatEntity hat) {
         var diet = body.profile().diet();
         if (!diet.edible(body.level().getBlockState(plant))) return null;
-        var spot = Waters.surface(body.level(), plant);
+        var goal = Waters.surfaceCell(body.level(), plant);
+        if (goal == null) return null;
+        var spot = Waters.surface(body.level(), goal);
         if (spot.subtract(hat.position()).horizontalDistance() > GRAZE_REACH) {
-            var route = Waters.route(hat, plant);
-            Waters.log(hat, body, plant, route, "graze_aboard");
+            var route = Waters.route(hat, goal);
+            Waters.log(hat, body, goal, route, "graze_aboard");
             if (route.isEmpty()) return null;
             var leg = Waters.leg(route);
             return List.of(() -> act(leg.equals(spot)
-                    ? new Paddle(() -> leg, distance -> Waters.surface(body.level(), plant).subtract(hat.position()).horizontalDistance() <= GRAZE_REACH)
+                    ? new Paddle(() -> leg, distance -> spot.subtract(hat.position()).horizontalDistance() <= GRAZE_REACH)
                     : new Paddle(leg, ARRIVE)));
         }
         return List.of(() -> act(new Face(SurfaceApproach.yaw(body.position(), Vec3.atCenterOf(plant)))),
