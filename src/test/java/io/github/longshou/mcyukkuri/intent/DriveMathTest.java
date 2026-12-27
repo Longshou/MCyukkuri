@@ -302,15 +302,15 @@ class DriveMathTest {
         world[0] = "regionB";
         chooser.failed(dynamic, 120);
         assertFalse(chooser.selected(dynamic, 130, 0), "unchanged failure facts must stay excluded");
-        assertFalse(chooser.selected(dynamic, 10_000, 0), "time alone must never lift a refusal");
+        assertFalse(chooser.selected(dynamic, 120 + DriveMath.LAPSE_TICKS - 20, 0), "a fresh refusal holds on unchanged facts");
 
         // Facts change to regionC -> immediately reopened.
         world[0] = "regionC";
-        assertTrue(chooser.selected(dynamic, 10_010, 0));
+        assertTrue(chooser.selected(dynamic, 120 + DriveMath.LAPSE_TICKS - 10, 0));
 
         // Pure snapshot never triggers an extra poll.
         int beforeSnapshot = dynamic.polls;
-        var snap = chooser.snapshot(10_015);
+        var snap = chooser.snapshot(120 + DriveMath.LAPSE_TICKS - 5);
         assertNotNull(snap);
         assertEquals(5, snap.age());
         assertEquals(beforeSnapshot, dynamic.polls);
@@ -346,7 +346,7 @@ class DriveMathTest {
 
         // Next morning cooldown lifts while body is still at B: MUST remain refused (never reopened on unchanged failure facts B).
         eligible[0] = true;
-        assertFalse(c.selected(dynamic, 24_000, 0), "reappearing at failure facts B must stay refused");
+        assertFalse(c.selected(dynamic, 3_000, 0), "reappearing at failure facts B must stay refused");
 
         // Moving back to admission facts A differs from failure facts B -> reopens cleanly.
         world[0] = "A";
@@ -363,6 +363,18 @@ class DriveMathTest {
         assertTrue(refusals.refused(oldest, "region-0"), "65th+ refusal must never evict an unrelated earlier refusal");
         assertFalse(refusals.admits(oldest, "region-0"));
         assertTrue(refusals.admits(oldest, "region-changed"), "changed facts lift only that choice");
+    }
+
+    @Test
+    void aRefusalAlsoLapsesWhenTheWantHasGrownOrItIsOld() {
+        var refusals = new DriveMath.Refusals();
+        var key = new DriveMath.Key("predator", "hunt", "prey");
+        refusals.refuse(key, "branch", 50, 1000);
+        assertFalse(refusals.admits(key, "branch", 50 + DriveMath.LAPSE_RISE - 1, 1000 + DriveMath.LAPSE_TICKS - 1));
+        assertTrue(refusals.admits(key, "branch", 50 + DriveMath.LAPSE_RISE, 1100), "a hungrier body tries again");
+        refusals.refuse(key, "branch", 65, 1100);
+        assertFalse(refusals.admits(key, "branch", 70, 1200), "the next failure records the stronger want");
+        assertTrue(refusals.admits(key, "branch", 65, 1100 + DriveMath.LAPSE_TICKS), "old news lapses");
     }
 
     @Test

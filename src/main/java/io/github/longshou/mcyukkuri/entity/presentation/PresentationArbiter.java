@@ -9,6 +9,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.PresentationGoals.Action
 import io.github.longshou.mcyukkuri.event.HomeClaim;
 import io.github.longshou.mcyukkuri.family.LiveBirthGeometry;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
+import io.github.longshou.mcyukkuri.family.StemDrop;
 import io.github.longshou.mcyukkuri.interaction.OperationLife;
 import io.github.longshou.mcyukkuri.life.WaterDistress;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
@@ -21,6 +22,7 @@ import io.github.longshou.mcyukkuri.motor.action.GlassPress;
 import io.github.longshou.mcyukkuri.motor.action.Pin;
 import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
+import io.github.longshou.mcyukkuri.pose.BirthWay;
 import io.github.longshou.mcyukkuri.settlement.BanditLook;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.EcologyPresentation;
@@ -475,6 +477,11 @@ public final class PresentationArbiter {
         // The climax and its daze are the body's own state: their authored faces follow each other as drawn.
         if(YukkuriAction.sukkiri(clip)&&!e.body().dying()){overrideNow=true;
             return physicalFace(from("clip",clip,ExpressionClips.sukkiri(e.subspecies().assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f)));}
+        // A labour is acted to its end with its own faces; in the rest after it something that happens still shows on her.
+        if((BirthWay.labour(clip)||BirthWay.resting(clip)&&state.reactionFace().isEmpty())&&!e.body().dying()){
+            overrideNow=true;
+            return physicalFace(from("clip",clip,e.family().birthFace(ExpressionClips.sample(e.assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,StateOverrides.face("rest")))));
+        }
         // Two faces pressed together strain, whatever either feels.
         if(YukkuriAction.SUMO_SHOVE.id().equals(clip)&&!e.body().dying()){overrideNow=true;return physicalFace(clipFace(clip,start));}
         // Only ready and win lock the authored sumo face. The ready clip's playful grin is for the opening of a friendly sumo: in a
@@ -1017,6 +1024,9 @@ public final class PresentationArbiter {
         // picks the clip (user 12-01 水生摇臀), whichever path asked for the dance (a session, a joined song, a joy).
         if (action == YukkuriAction.RUMP_DANCE && e.life().custody().worn() && e.subspeciesKind().hatProp() != null)
             action = YukkuriAction.RUMP_DANCE_AQ;
+        // Labour and the rest after it look as was drawn for this birth.
+        if (action == YukkuriAction.LABOR || action == YukkuriAction.BOAT_LABOR || action == YukkuriAction.POSTPARTUM)
+            action = YukkuriAction.byId(e.family().birthWay().clip(action.id())).orElseThrow();
         String flightAnimation = state.requestedAction() == null && pose == null ? predatorAnimation(e, actions) : null;
         if (flightAnimation == null && state.requestedAction() == null && pose == null && !e.isPassenger() && !HomeClaim.declaring(e))
             action = heldGait(e, action, movingHere);
@@ -1037,7 +1047,7 @@ public final class PresentationArbiter {
                 if(start>=0&&e.getAnimationStartTick()!=start)state.animationStart(start);
             }
             // Partners sample the authoritative contraction, rescaling the shorter hat clips.
-            int phase = action == YukkuriAction.LABOR || action == YukkuriAction.BOAT_LABOR ? e.liveDeliveryTicks()
+            int phase = BirthWay.labour(action.id()) ? e.liveDeliveryTicks()
                     : (action == YukkuriAction.MIDWIFE || action == YukkuriAction.HAT_HOLD || action == YukkuriAction.HAT_HOLD_AQ)
                     && e.family().midwifeTarget() != null ? e.family().midwifeTarget().liveDeliveryTicks() : -1;
             if (phase >= 0) {
@@ -1213,6 +1223,8 @@ public final class PresentationArbiter {
         if (reaction == YukkuriAction.COUGH_MUKYU && e.life().mealTicks() > 0) return reaction;
         if(behavior.equals(Behaviors.IDLE)||behavior.equals(Behaviors.TEND_BROOD)){
             if(e.life().temperature().curlingCold())return YukkuriAction.COLD_CURL;
+            // Under the heavy stalk she holds still until it is off: the fruit let go from where this pose has them.
+            if(e.stemTicks(0)>StemDrop.HEAVY)return YukkuriAction.BROOD;
             if(e.family().stemDepletionWarning())return YukkuriAction.TREMBLE;
         }
         if(behavior.equals(Behaviors.COLD_SHIVER)&&e.life().temperature().curlingCold())return YukkuriAction.COLD_CURL;

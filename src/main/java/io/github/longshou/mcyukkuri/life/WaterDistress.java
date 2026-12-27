@@ -41,6 +41,14 @@ public final class WaterDistress {
             if (!onGround) return AIR;
             return wholeFootprintDryAndSupported ? STAND : EDGE;
         }
+
+        static boolean safeDrinkWater(boolean solidFloor, boolean dropsDown) {
+            return solidFloor && !dropsDown;
+        }
+
+        static boolean walkOutAllowed(boolean inWater, boolean stillSource) {
+            return !inWater || stillSource;
+        }
     }
     /** A fall in the water that is over within a couple of seconds (a step off a bank edge) leaves no fright; a real struggle starts here. */
     private static final int SHAKEN_FROM=60;

@@ -81,6 +81,7 @@
     "sorrow": ["cry", "teary", "side_teary"],
     "scold": {"brace": "endure", "shrink": "teary_frown", "break": "open_cry", "sob": "squeezed_cry_tears"},
     "cry_out": "open_cry",
+    "birth_rest": ["birth_glad_closed", "birth_glad_smile", "birth_glad_look", "birth_glad_relief", "birth_glad_heavy", "birth_glad_wink", "birth_glad_laugh"],
     "dazed": "confused_small",
     "contrast": {"understands": "ashamed", "blank": "confused_small"},
     "hunger": {

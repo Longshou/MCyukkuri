@@ -9,6 +9,7 @@
   "board_parent": 1,
   "follow_ashore": 1,
   "eat_aboard": 1,
+  "graze_aboard": 1,
   "forage": 1,
   "fetch_stick": 1,
   "feed_young": 1,

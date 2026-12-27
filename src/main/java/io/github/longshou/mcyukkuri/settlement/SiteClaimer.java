@@ -67,6 +67,12 @@ public final class SiteClaimer {
                 if (!player.isSpectator() && player.distanceToSqr(site.origin.getX() + .5, site.origin.getY(), site.origin.getZ() + .5) <= reach) { near = true; break; }
             if (!near || !SiteBuilder.loaded(level, plan)) continue;
             SiteLife.clearLanes(level, site);
+            var bad = SiteBuilder.validate(level, plan);
+            if (bad != null) {
+                site.failures++;
+                site.retryAt = level.getGameTime() + (site.failures >= 5 ? RETRY_TICKS * 4L : RETRY_TICKS);
+                continue;
+            }
             boolean leader = ModRandom.world(level).nextInt(100) < YukkuriConfig.LEADER_CHANCE.get();
             var members = SettlementSpawner.spawnAtSite(level, site, SettlementComposition.forTier(site.tier, ModRandom.world(level), leader));
             if (members.isEmpty()) {

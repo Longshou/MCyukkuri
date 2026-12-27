@@ -1,0 +1,31 @@
+package io.github.longshou.mcyukkuri.settlement;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import org.junit.jupiter.api.Test;
+
+class SiteAccessTest {
+    @Test void homeMissingRejectsAnyBrokenLinkAndAcceptsCompleteRoundTrip() {
+        assertNull(SiteAccessPolicy.homeMissing("HOME@0,64,0", true, 6, 4, true, true, true));
+        assertTrue(SiteAccessPolicy.homeMissing("HOME@0,64,0", false, 6, 4, true, true, true).contains("survey"));
+        assertTrue(SiteAccessPolicy.homeMissing("HOME@0,64,0", true, 2, 4, true, true, true).contains("beds"));
+        assertTrue(SiteAccessPolicy.homeMissing("HOME@0,64,0", true, 6, 4, false, true, true).contains("round-trip"));
+        assertTrue(SiteAccessPolicy.homeMissing("HOME@0,64,0", true, 6, 4, true, false, true).contains("plaza"));
+        assertTrue(SiteAccessPolicy.homeMissing("HOME@0,64,0", true, 6, 4, true, true, false).contains("food"));
+    }
+
+    @Test void siteMissingChecksPlazaHomesStoreAndPit() {
+        assertNull(SiteAccessPolicy.siteMissing(true, null, true, true, true, true));
+        assertNull(SiteAccessPolicy.siteMissing(true, null, false, false, false, false));
+        assertEquals("no plaza", SiteAccessPolicy.siteMissing(false, null, true, true, true, true));
+        assertEquals("HOME bad", SiteAccessPolicy.siteMissing(true, "HOME bad", true, true, true, true));
+        assertTrue(SiteAccessPolicy.siteMissing(true, null, true, false, true, true).contains("granary"));
+        assertTrue(SiteAccessPolicy.siteMissing(true, null, true, true, true, false).contains("pit"));
+    }
+
+    @Test void candidateShiftsExpandOutwardFromOrigin() {
+        assertArrayEquals(new int[]{0}, SiteAccessPolicy.candidateShifts(0));
+        assertArrayEquals(new int[]{0, 6}, SiteAccessPolicy.candidateShifts(6));
+        assertArrayEquals(new int[]{0, 8, 16}, SiteAccessPolicy.candidateShifts(16));
+    }
+}

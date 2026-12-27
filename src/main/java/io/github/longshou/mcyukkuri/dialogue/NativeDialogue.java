@@ -338,7 +338,7 @@ public final class NativeDialogue {
                  "contest_won_doll",
                  "sumo_start", "sumo_win", "sumo_lose",
                  "doll_snatch_claim", "doll_stolen", "doll_snatch_defy", "doll_snatch_flee",
-                 "addr_human_hostile_wary", "addr_human_hostile_old", "addr_human_hostile_man",
+                 "addr_human_hostile_wary", "addr_human_hostile_rude",
                  "addr_predator_remilia", "addr_predator_flandre" -> 2;
             // A junk headwear being put on, refused, mocked or taken off answers the person handling the wearer right now.
             case "junk_thanks", "junk_unsure", "junk_indignant", "junk_afraid",

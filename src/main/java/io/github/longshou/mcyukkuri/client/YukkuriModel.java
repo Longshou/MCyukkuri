@@ -5,11 +5,14 @@ import io.github.longshou.mcyukkuri.client.capture.DrawEvidence;
 import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.pose.check.PoseGeometry;
 
+import io.github.longshou.mcyukkuri.motor.geom.BodyShape;
 import io.github.longshou.mcyukkuri.pose.Belly;
 import io.github.longshou.mcyukkuri.pose.BellyHold;
 import io.github.longshou.mcyukkuri.pose.BellySkin;
 import io.github.longshou.mcyukkuri.pose.BellySurface;
 import io.github.longshou.mcyukkuri.pose.BirthOpening;
+import io.github.longshou.mcyukkuri.pose.BirthWay;
+import io.github.longshou.mcyukkuri.pose.SoftSkin;
 import io.github.longshou.mcyukkuri.pose.Clips;
 import io.github.longshou.mcyukkuri.pose.Clips.Clip;
 import io.github.longshou.mcyukkuri.pose.Clips.Track;
@@ -334,6 +337,8 @@ public final class YukkuriModel {
     private final Matrix4f rootInverse=new Matrix4f();
     private final Vector3f restPoint=new Vector3f();
     private LiveBirthRenderer.Delivery delivery;
+    /** What her soft body does in a labour this frame, or null. */
+    private SoftSkin softSkin;
     private String reproductiveAnatomy;
     private float reproductiveAmount;
     private ReproductionPose.MamuPlacement mamuPlacement;
@@ -348,11 +353,12 @@ public final class YukkuriModel {
         var skin=HairWoundAssets.model(id);
         return drain==0||skin==null||!skin.body.equals(part)?0xFFFFFF:HairWoundAssets.DRAIN_TINT[drain-1];
     }
-    public void setPregnancy(float belly,float contraction){pregnancyBelly=belly;pregnancyContraction=contraction;}
+    public void setPregnancy(float belly,float contraction){softSkin=null;pregnancyBelly=belly;pregnancyContraction=contraction;}
     public void setDelivery(LiveBirthRenderer.Delivery value){delivery=value;}
-    /** Current selected mesh, retaining the visible parts and UVs for the unborn child's emergence. */
-    float[] deliveryVertices(){
-        return BirthOpening.mesh(restVertices,ranges(part->part.anatomy.isEmpty()&&!part.name.contains("puff")));
+    /** This one as an unborn child on its way out, in its visible parts and their texture. */
+    BirthOpening.Unborn unborn(BirthWay way){
+        return BirthOpening.unborn(way,restVertices,ranges(part->part.anatomy.isEmpty()&&bodySurface(part.name)&&!part.name.contains("puff")),
+                ranges(part->part.anatomy.isEmpty()&&!bodySurface(part.name)&&!part.name.contains("puff")),(float)BodyShape.of(id).height());
     }
     private BellySkin bellySkin(){
         int puffed=puffAmount>0&&puffSurface!=null?1:0;
@@ -362,11 +368,6 @@ public final class YukkuriModel {
     }
     /** Her unposed skin as a pregnant body is drawn. */
     float[] bellyVertices(){return bellySkin().ordinary();}
-    /** The skin or the mark of the selected model's actual mamu, in its authored fully extended pose. No shared pose is mutated. */
-    float[] deliveryMamuVertices(boolean mark){
-        return BirthOpening.extended(bones,clips.get("anatomy_mamu_extend"),bindings,restVertices,
-                ranges(part->part.anatomy.equals("mamu")&&part.name.contains("mamu_mark")==mark));
-    }
     // ==== attachments ====
     private int[] gripBones;
     private Vector3f[] gripPoints;
@@ -1496,7 +1497,6 @@ public final class YukkuriModel {
                 if(pregnancyBelly>.001f)itemAttachment.translateLocal(braidPose.tipLift().div(16));
             }
         }
-        if (delivery != null) delivery.follow(world[rootBone()]);
         Compose.features(bones,world,featureTransforms,featureParentInverse);
         if (dishTarget != null) {
             boolean drinking = behavior.equals(Behaviors.DRINK);
@@ -1661,7 +1661,8 @@ public final class YukkuriModel {
                 belly.swell(point,rest,world[rootBone()],rootInverse,pregnancyBelly,pregnancyContraction,Belly.Layer.SKIN,bowing);
                 clearOver(first,point);
             },(point,rest,first)->belly.swell(rootInverse.transformPosition(point),rest,pregnancyBelly,pregnancyContraction,Belly.Layer.SKIN),this::woundVertexNormal);
-            bellySkin().lie(this::patched,pregnantSurface);
+            bellySkin().press(softSkin);bellySkin().lie(this::patched,pregnantSurface);
+            if(delivery!=null)delivery.open(pregnantSurface,world[rootBone()],pregnancyBelly,pregnancyContraction);
             if(woundDisplay!=null)for(var part:parts)if(bodySurface(part.name))
                 for(int first=part.start;first<part.start+part.count;first+=3)woundDisplay.pregnancySurface(first,pregnantSurface);
         }
@@ -1700,7 +1701,7 @@ public final class YukkuriModel {
             boolean belly=pregnancyBelly>.001f&&bodySurface(parts.get(partIndex).name);
             if(belly&&!bellyDrawn){
                 bellyDrawn=true;var skinBuffer=buffer;
-                bellySkin().draw(this::patched,(points,normals,uv)->bellyTriangle(points,normals,uv,observe,bound,stack,skinBuffer,light,overlay,tint));
+                bellySkin().draw(this::patched,(points,normals,uv)->bellyTriangle(points,normals,uv,observe,bound,stack,skinBuffer,light,overlay,tint,false));
             }
             for (int first = part.start; first < part.start + part.count; first += 3) {
                 // A face on a belly lies on the skin that is left there, so a hole leaves it out where the hole is drawn.
@@ -1766,8 +1767,8 @@ public final class YukkuriModel {
     /** Whether the wound art draws this triangle of the skin. */
     private boolean patched(int first){return woundDisplay!=null&&woundDisplay.replaced(first);}
     /** One triangle of the pregnant skin or its paint, opened where the child comes through. */
-    private void bellyTriangle(Vector3f[] points,Vector3f[] normals,float[] uv,ContactBounds observe,int bound,PoseStack stack,VertexConsumer buffer,int light,int overlay,int tint){
-        if(delivery!=null&&normals[0].z<-.15f&&delivery.drawMotherTriangle(stack,buffer,light,overlay,points,normals,uv))return;
+    private void bellyTriangle(Vector3f[] points,Vector3f[] normals,float[] uv,ContactBounds observe,int bound,PoseStack stack,VertexConsumer buffer,int light,int overlay,int tint,boolean paint){
+        if(delivery!=null&&normals[0].z<-.15f&&(paint?delivery.drawPaint(stack,buffer,light,overlay,points,normals,uv,tint):delivery.drawMotherTriangle(stack,buffer,light,overlay,points,normals,uv)))return;
         var pose=stack.last();
         for(int i=0;i<4;i++){
             int corner=Math.min(i,2);var point=points[corner];
@@ -1967,7 +1968,7 @@ public final class YukkuriModel {
     private void renderBellyPaint(PoseStack stack,MultiBufferSource buffers,int light,int overlay){
         int shown=Math.round(255*Clips.smooth(pregnancyBelly/BELLY_PAINT));
         var buffer=evidenceBuffers("body",buffers).getBuffer(RenderType.entityTranslucent(BELLY_TEXTURE));
-        bellySkin().paint(this::patched,(points,normals,uv)->bellyTriangle(points,normals,uv,null,-1,stack,buffer,light,overlay,shown<<24|0xFFFFFF));
+        bellySkin().paint(this::patched,(points,normals,uv)->bellyTriangle(points,normals,uv,null,-1,stack,buffer,light,overlay,shown<<24|0xFFFFFF,true));
     }
 
     /** Keep only leak A's mouth-effect card after the expression returns to ordinary life. */
@@ -2346,12 +2347,13 @@ public final class YukkuriModel {
         byte group=rigidGroups()[index];
         Belly.of(id).swell(target,rest,world[rootBone()],rootInverse,group==1?pregnancyBelly*hatShare:pregnancyBelly,pregnancyContraction,
                 switch(group){case 2->Belly.Layer.SKIN;case 3->Belly.Layer.FACE;case 4->Belly.Layer.MARK;default->Belly.Layer.WORN;},bowing);
+        if(softSkin!=null)softSkin.posed(target);
         if(group==1)target.add(hatCarry);
     }
     /** This frame's root for the belly; the hat lets go of it as a clip moves the hat away from its rest mount. */
     private void rideBelly(){
         int hat=hatFollowBone();
-        rootInverse.set(world[rootBone()]).invert();hatCarry.zero();
+        rootInverse.set(world[rootBone()]).invert();hatCarry.zero();softSkin=delivery==null?null:delivery.softSkin(world[rootBone()]);
         hatShare=PregnancyAttachments.hatShare(hat>=0?pose[hat]:null);
         crown.set(world[rootBone()]).mul(Belly.of(id).crown(pregnancyBelly*hatShare,pregnancyContraction,new Matrix4f())).mul(rootInverse);
     }

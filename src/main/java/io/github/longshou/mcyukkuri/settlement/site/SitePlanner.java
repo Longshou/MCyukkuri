@@ -155,19 +155,27 @@ public final class SitePlanner {
      * shifted candidates are considered when their probe finds a bank. Null when none fits.
      */
     public static SitePlan choose(SiteTier tier, long seed, int cx, int cz, int palette, Ground ground, int shift) {
-        SitePlan best = null;
-        double bestScore = -1e9;
+        var all = candidates(tier, seed, cx, cz, palette, ground, shift);
+        return all.isEmpty() ? null : all.getFirst();
+    }
+
+    /** All strict terrain-passing plans around {@code (cx, cz)}, sorted best score first. */
+    public static List<SitePlan> candidates(SiteTier tier, long seed, int cx, int cz, int palette, Ground ground, int shift) {
+        record Scored(SitePlan plan, double score) {}
+        var out = new ArrayList<Scored>();
         String why = null;
         int step = Math.max(1, shift);
         for (int dx = -shift; dx <= shift; dx += step) for (int dz = -shift; dz <= shift; dz += step) for (int rotation = 0; rotation < 4; rotation++) {
             if ((dx != 0 || dz != 0) && !slopes(ground, cx + dx, cz + dz, rotation)) continue;
             var plan = plan(tier, seed, rotation, cx + dx, cz + dz, palette, ground, true);
             if (plan == null) { why = lastFailure(); continue; }
-            double score = score(plan, ground);
-            if (score > bestScore) { bestScore = score; best = plan; }
+            out.add(new Scored(plan, score(plan, ground)));
         }
-        if (best == null) FAILURE.set(why);
-        return best;
+        out.sort((a, b) -> Double.compare(b.score(), a.score()));
+        if (out.isEmpty()) FAILURE.set(why);
+        var plans = new ArrayList<SitePlan>(out.size());
+        for (var s : out) plans.add(s.plan());
+        return plans;
     }
     /** A cheap look before planning: the ground behind the clearing rises, the ground in front of it does not. */
     private static boolean slopes(Ground ground, int ox, int oz, int rotation) {

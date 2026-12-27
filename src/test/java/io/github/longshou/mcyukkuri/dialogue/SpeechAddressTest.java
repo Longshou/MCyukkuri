@@ -43,11 +43,13 @@ class SpeechAddressTest {
     }
 
     @Test void humanGreetingUsesOwnerAddressUnlessHostile() {
-        assertEquals("addr_human_owner", SpeechAddress.human(HumanRelation.OWNER_FOND, false, false));
-        assertEquals("addr_human_owner", SpeechAddress.human(HumanRelation.OWNER_WARY, true, true));
-        assertEquals("addr_human_hostile_wary", SpeechAddress.human(HumanRelation.OWNER_HOSTILE, false, false));
-        assertEquals("addr_human_hostile_old", SpeechAddress.human(HumanRelation.OWNER_HOSTILE, true, true));
-        assertEquals("addr_human_hostile_man", SpeechAddress.human(HumanRelation.OWNER_HOSTILE, false, true));
+        assertEquals("addr_human_owner", SpeechAddress.human(HumanRelation.OWNER_FOND, true));
+        assertEquals("addr_human_owner", SpeechAddress.human(HumanRelation.OWNER_WARY, true));
+        assertEquals("addr_human_hostile_wary", SpeechAddress.human(HumanRelation.OWNER_HOSTILE, true));
+        assertEquals("addr_human_hostile_wary", SpeechAddress.human(HumanRelation.HOSTILE, false));
+        assertEquals("addr_human_hostile_rude", SpeechAddress.human(HumanRelation.HOSTILE, true));
+        assertEquals("addr_human_kind", SpeechAddress.human(HumanRelation.FRIEND, true));
+        assertEquals("addr_human_kind", SpeechAddress.human(HumanRelation.STRANGER, true));
     }
 
     @Test void towardRoutesListedEventsForOwnersAndPreservesPriorities() {

@@ -14,17 +14,25 @@ import io.github.longshou.mcyukkuri.motor.Reason;
 import io.github.longshou.mcyukkuri.motor.Running;
 import io.github.longshou.mcyukkuri.motor.TravelMode;
 import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 
 /** Play the visible beat, then transfer the real piece at contact. */
 public final class JunkContact implements Action {
     private final YukkuriAction clip;
     private final String face, line;
     private final BooleanSupplier transfer;
+    private final Predicate<YukkuriEntity> place;
     private final int length, contact;
     private long started;
     private int elapsed;
 
     public JunkContact(YukkuriAction clip, String face, String line, BooleanSupplier transfer) {
+        this(clip, face, line, transfer, body -> JunkHeadwear.available(body) && JunkHeadwear.onDryGround(body));
+    }
+
+    /** The same beat for another small act of the body's own, which says where it may go on ({@code place}). */
+    public JunkContact(YukkuriAction clip, String face, String line, BooleanSupplier transfer, Predicate<YukkuriEntity> place) {
+        this.place = place;
         this.clip = clip;
         this.face = face;
         this.line = line;
@@ -43,7 +51,7 @@ public final class JunkContact implements Action {
     }
 
     @Override public Progress tick(YukkuriEntity body) {
-        if (!JunkHeadwear.available(body) || !JunkHeadwear.onDryGround(body)) return new Outcome.Interrupted("left_dry_contact");
+        if (!place.test(body)) return new Outcome.Interrupted("left_dry_contact");
         if (++elapsed == contact && !transfer.getAsBoolean()) return Outcome.of(Reason.NO_CONTACT, 0, "junk_transfer_refused");
         if (elapsed >= length) return new Outcome.Done("junk_contact");
         return new Running(length - elapsed, TravelMode.CONSUMED);

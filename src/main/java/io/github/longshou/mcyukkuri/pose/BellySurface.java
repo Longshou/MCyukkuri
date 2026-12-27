@@ -61,16 +61,10 @@ public final class BellySurface {
         return null;
     }
 
-    /** How far ahead (z in the frame of the root bone) the skin is drawn at this place of its front, or {@code otherwise} beside it. */
-    float front(float x,float y,float otherwise){
-        float best=Float.MAX_VALUE;
-        for(int i=0;i<count;i++){
-            Vector3f a=triangles.get(i).posed[0],b=triangles.get(i).posed[1],c=triangles.get(i).posed[2];
-            float det=(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x),u=((x-a.x)*(c.y-a.y)-(y-a.y)*(c.x-a.x))/det,v=((b.x-a.x)*(y-a.y)-(b.y-a.y)*(x-a.x))/det;
-            if(u>=-1e-4f&&v>=-1e-4f&&u+v<=1.0001f)best=Math.min(best,a.z+(b.z-a.z)*u+(c.z-a.z)*v);
-        }
-        return best==Float.MAX_VALUE?otherwise:best;
-    }
+    /** Takes the corners of one triangle. */
+    @FunctionalInterface interface Corners { void take(Vector3f a,Vector3f b,Vector3f c); }
+    /** Every triangle of the front as it is drawn, in the frame of the root bone. */
+    void fronts(Corners out){for(int i=0;i<count;i++){var p=triangles.get(i).posed;out.take(p[0],p[1],p[2]);}}
 
     /** Lay a posed triangle of a face card on the skin before it, {@code layer} further over it, and draw it piece by piece. */
     public void lay(Vector3f[] card,float layer,Pane draw){

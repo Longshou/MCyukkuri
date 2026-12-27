@@ -4,7 +4,7 @@
   "path": "standards/yukkuri-library/drafts/body-marks/hair-wounds/build.py",
   "args": [],
   "code": {
-    "preview/review/pose.js": "49d55e72df3fd638790d05aed94a4a9890692840",
+    "preview/review/pose.js": "ea4b59414103310eff508489e248b4f15a8f7477",
     "scripts/pose_client.cjs": "d652229fc017a7b51354d07c66d652adf54e1d9f",
     "scripts/pose_worker.cjs": "d7cd9dfe6a28b51376198f9533ef10c74dd9280d",
     "src/main/java/io/github/longshou/mcyukkuri/body/BodyCavity.java": "b5108946b5739b6589993159cd7c2cf84b35c1f9",
@@ -42,7 +42,7 @@
       "standards/yukkuri-library/subspecies/rare-forms/recipe.json": "f079c4da7ff8bd6465a7f3c2ebbd0880a2379a0c",
       "wiki/art-references/ehentai/images/EH16/008.webp": "9289fc8f124c8841728e29f04608ca690cc1bbbf",
       "wiki/hakkei-reference/lore/entities-sources.md": "4185d23f10c43c88864a1b88ced3fe32d6d7159b",
-      "wiki/hakkei-reference/lore/species/alice/README.md": "2d2587ca16ff784dd771874257b1ead1cdee657d",
+      "wiki/hakkei-reference/lore/species/alice/README.md": "6ef4092ae78b4377dfb0337fba56e47dbb6a5e70",
       "wiki/hakkei-reference/lore/species/chen/README.md": "4843accebf36c8fcb4922765e10abfa2aac4b947",
       "wiki/hakkei-reference/world/rules.md": "68f66d85726fb7343c3f733f329a5f744b160f48"
     }
@@ -83,12 +83,12 @@
   "reads": {
     "buckets": {
       "scripts/": "f1d7de522c8783563e980af849d12790a1f7c3ee8a2be9f487396c75ffbccaa8",
-      "src/main/java/io/github/longshou/": "8983e61c91740acb9e98cc84e2ad9006f1800cd234125ce01024c4ba44fe3532",
+      "src/main/java/io/github/longshou/": "1398f704bab6ef5b23cfb592c47a1ab620435428ced2de9e84c48f476494c576",
       "wiki/art-references/ehentai/images/EH16/": "c7d56a790cd4253535ef4708bc866988bfd20bb11241ee6511fe4105d3de626d"
     }
   },
   "listed": {
-    "src/main/java/io/github/longshou/mcyukkuri/pose": "5975859defcc",
+    "src/main/java/io/github/longshou/mcyukkuri/pose": "88ec63384e3a",
     "src/main/java/io/github/longshou/mcyukkuri/pose/check": "549e32ae5161",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli": "0750f9b189c0",
     "src/main/resources/assets/mcyukkuri/textures/entity/marisa": "2274718b0966",
@@ -97,7 +97,7 @@
   "producers": {
     "alice-appearance": "a6d23c47c44d55bf",
     "ecology-expressions": "d6f4509b433905f9",
-    "motion-corrections": "81748ca6fd7b1e02",
+    "motion-corrections": "917111466e0ec22b",
     "placement-fit": "fe2f49c6f76b13ae",
     "predator-assets": "8cdc23fc46bb9b9c",
     "rare-forms": "367b542032820528",
@@ -109,8 +109,8 @@
   "ledger": {
     "path": "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/manifest.json",
     "kind": "hair_wounds",
-    "blob": "6ce6909645064ee224c670eca5dd075d36faa1f7",
-    "inputs_digest": "5c78be043ebb86fa865e4bc0c2b08fe319dde9ea20b6ea548feb738df9859764",
+    "blob": "7cbd7a89bb7f7a8cedd82a39f5a7c88ca1e630a2",
+    "inputs_digest": "e5358c264801bdc48757871ef1bf8830d693d31b928975f1a2653c383ded7e39",
     "outputs_digest": "6f3042b05ca837dc0f13431e6abb04c4b268606aa9f2fff82b71612c875499c4"
   }
 }
