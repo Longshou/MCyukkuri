@@ -446,12 +446,12 @@ def status_path(line):
 
 
 def export_status(lines):
-    """{family: status} from export.py's one result line per family."""
+    """{family: (status, line)} from export.py's one result line per family."""
     found = {}
     for line in lines:
         hit = STATUS_LINE.match(line)
         if hit:
-            found[hit.group(1)] = hit.group(2)
+            found[hit.group(1)] = (hit.group(2), line)
     return found
 
 
@@ -471,58 +471,41 @@ def run_export(tree, args):
 
 
 def refresh_stamps(tree, gate):
-    """After the rebase: re-verify the families whose stamps went STALE and commit the refreshed stamps, so the landing
-    stops only on real drift. MODIFIED output is hand-edited and a failing verify means the package must re-export."""
+    """Check exported outputs against stamps without blocking landings on STALE stamps whose output is unchanged.
+    Daily refresh (`export.py --verify --stale --jobs 3`) restamps them in one batch. MODIFIED outputs, broken families,
+    or STALE stamps without verified unchanged output stop the landing."""
     start = time.monotonic()
     absent = [need for need in gate.needs if not (tree/need).exists()]
     if absent:
-        # The same recovery a generated conflict uses: the exporters need the sources a sparse checkout leaves out.
         if sparse_patterns(tree):
             print('export check: disabling the sparse checkout so the exporters can read standards/ and art/source/', flush=True)
             git(tree, 'sparse-checkout', 'disable')
         absent = [need for need in gate.needs if not (tree/need).exists()]
         if absent:
             raise Fail(f'export-check: {", ".join(absent)} missing from this checkout')
-    code, lines = run_export(tree, ['--check'])
+    code, lines = run_export(tree, ['--check', '--allow-stale'])
     found = export_status(lines)
     if code and not found:
         raise Fail(f'export.py --check exited {code} without a family status')
-    modified = sorted(name for name, status in found.items() if status == 'MODIFIED')
-    broken = sorted(name for name, status in found.items() if status in ('FAIL', 'MISSING', 'BLOCKED'))
+    modified = sorted(name for name, (status, _) in found.items() if status == 'MODIFIED')
+    broken = sorted(name for name, (status, _) in found.items() if status in ('FAIL', 'MISSING', 'BLOCKED'))
     if modified:
         raise Fail('hand-edited export output: ' + ', '.join(modified) + '; re-export or revert it, then rerun land')
     if broken:
         raise Fail('export check failed: ' + ', '.join(broken) + '; re-export with `export.py --changed origin/main --write`')
-    stale = sorted(name for name, status in found.items() if status == 'STALE')
-    if code and not stale:
+    stale_unchanged = sorted(name for name, (status, line) in found.items() if status == 'STALE' and 'output unchanged;' in line)
+    stale_other = sorted(name for name, (status, line) in found.items() if status == 'STALE' and 'output unchanged;' not in line)
+    if stale_other:
+        raise Fail(f'export check stale without verified unchanged output: {", ".join(stale_other)}; '
+                   'run `export.py --verify --stale --jobs 3` or `--changed origin/main --write`')
+    if code:
         raise Fail(f'export.py --check exited {code}; see the lines above')
-    check_seconds = time.monotonic() - start
-    if not stale:
-        print(f'export check: PASS in {check_seconds:.1f}s', flush=True)
-        return
-    print(f'export check: {len(stale)} STALE family(ies) after the rebase ({", ".join(stale)}); verifying', flush=True)
-    verify_start = time.monotonic()
-    code, lines = run_export(tree, ['--verify', '--jobs', '3', *[f'--family={name}' for name in stale]])
-    failed = sorted(name for name, status in export_status(lines).items() if status in EXPORT_FAIL)
-    if code or failed:
-        raise Fail(f'export verify failed for {", ".join(failed or stale)} (exit {code}): the package must re-export '
-                   'with `export.py --changed origin/main --write`')
-    dirty = [path for path in map(status_path, git(tree, 'status', '--porcelain').splitlines()) if not is_stamp(path)]
-    if dirty:
-        raise Fail('the stamp verify changed files outside ' + export.STAMP_DIR + ': ' + ', '.join(dirty))
-    git(tree, 'add', '--', export.STAMP_DIR)
-    staged = git(tree, 'diff', '--cached', '--name-only').splitlines()
-    if staged:
-        git(tree, 'commit', '-q', '-m', REFRESH_MESSAGE, '--', export.STAMP_DIR)
-    print(f'stamp refresh: {len(stale)} family(ies) verified in {time.monotonic()-verify_start:.1f}s '
-          f'(check {check_seconds:.1f}s); committed {len(staged)} stamp file(s)', flush=True)
-    # A PASS that wrote no stamp (no read trace) or left a dependent family STALE must not slip through: the export-check
-    # gate is skipped after this, so confirm the whole check is clean now.
-    code, lines = run_export(tree, ['--check'])
-    left = sorted(name for name, status in export_status(lines).items() if status in EXPORT_FAIL)
-    if code or left:
-        raise Fail(f'export check still fails after the stamp refresh for {", ".join(left) or "the registries"} (exit {code}): '
-                   'the package must re-export with `export.py --changed origin/main --write`')
+    elapsed = time.monotonic() - start
+    if stale_unchanged:
+        print(f'export check: {len(stale_unchanged)} STALE family(ies) with unchanged output (deferred to daily refresh): '
+              f'{", ".join(stale_unchanged)} ({elapsed:.1f}s)', flush=True)
+    else:
+        print(f'export check: PASS in {elapsed:.1f}s', flush=True)
 
 
 def check_tree(tree, scenes, local_smoke=False, sync_info=None):
