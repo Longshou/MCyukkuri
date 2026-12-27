@@ -440,20 +440,34 @@ public final class SettlementSpawner {
         ShelterPlacement.removeSurfaceNest(level, nest);
         rollback(level, added, List.of(), seed, snapshot, seedPartner);
     }
+    private static boolean allChunksLoaded(ServerLevel level, int minX, int minZ, int maxX, int maxZ) {
+        for (int cx = minX >> 4; cx <= maxX >> 4; cx++)
+            for (int cz = minZ >> 4; cz <= maxZ >> 4; cz++)
+                if (!level.hasChunk(cx, cz)) return false;
+        return true;
+    }
     /** Discovers a real settlement: natural caves if available, else a planned site (trodden ground, store den, downwind pit). */
     private static List<YukkuriEntity> spawnNaturalSettlement(ServerLevel level, BlockPos origin, Preset preset, YukkuriEntity seed) {
         var natural = spawn(level, origin, preset, seed);
         if (!natural.isEmpty()) return natural;
         var tier = seed.getRandom().nextInt(3) == 0 ? SiteTier.VILLAGE : SiteTier.BAND;
+        int ox = origin.getX(), oz = origin.getZ(), r = tier.bound + 2;
+        int shift = allChunksLoaded(level, ox - r - 16, oz - r - 16, ox + r + 16, oz + r + 16) ? 16 : 0;
+        if (shift == 0 && !allChunksLoaded(level, ox - r, oz - r, ox + r, oz + r)) {
+            trace("natural site deferred: chunks unloaded near " + origin.toShortString());
+            return List.of();
+        }
         var terrain = new SiteBuilder.LevelTerrain(level);
-        var plan = SitePlanner.choose(tier, ModRandom.world(level).nextLong(), origin.getX(), origin.getZ(),
-                SiteWorld.palette(level.getBiome(origin)), terrain, 16);
+        var plan = SitePlanner.choose(tier, ModRandom.world(level).nextLong(), ox, oz,
+                SiteWorld.palette(level.getBiome(origin)), terrain, shift);
         if (plan == null || !SiteBuilder.loaded(level, plan)) {
             trace("natural site failed: " + (plan == null ? SitePlanner.lastFailure() : "unloaded"));
             return List.of();
         }
         var data = SettlementData.get(level);
         if (data.siteAt(plan.ox, plan.oz) != null) return List.of();
+        int cap = Math.min(YukkuriConfig.COMMUNITY_SPAWN_CAP.get(), YukkuriConfig.COMMUNITY_POPULATION_CAP.get());
+        if (FamilyData.get(level).population(level, new BlockPos(plan.ox, plan.level, plan.oz)) > cap - 6) return List.of();
         var clip = new BoundingBox(plan.minX, level.getMinBuildHeight(), plan.minZ, plan.maxX, level.getMaxBuildHeight() - 1, plan.maxZ);
         SiteBuilder.build(level, plan, clip, terrain, true, false);
         var site = data.addSite(plan, false);
