@@ -27,6 +27,7 @@ import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
 import io.github.longshou.mcyukkuri.motor.action.RamPerson;
 import io.github.longshou.mcyukkuri.motor.geom.RamContact;
+import io.github.longshou.mcyukkuri.perception.DangerMath;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.settlement.DenBarrier;
 import io.github.longshou.mcyukkuri.social.BondLevels;
@@ -132,9 +133,15 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
         return dx * dx + dz * dz <= reach * reach && Math.abs(visitor.getY() - cell.getY()) < 1.5;
     }
 
+    private boolean standsAgainst(LivingEntity visitor) {
+        return visitor != null && !(visitor instanceof YukkuriEntity) && body.danger().isHostile(visitor.getUUID())
+                && Senses.sees(body, visitor)
+                && body.status().reactions().threat().standsAtHomeAgainst(visitor.getUUID(), visitor.position());
+    }
+
     private boolean visit(Home at, LivingEntity visitor) {
         return visitor.isAlive() && !visitor.isRemoved() && visitor.level() == body.level()
-                && !visitor.isSpectator() && nearHome(at, visitor) && !raiding(at, visitor);
+                && !visitor.isSpectator() && (nearHome(at, visitor) || standsAgainst(visitor)) && !raiding(at, visitor);
     }
 
     private boolean raiding(Home at, LivingEntity visitor) {
@@ -157,7 +164,7 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
     }
 
     private boolean stranger(Home at, LivingEntity visitor) {
-        if (visitor == body || !visit(at, visitor) || !intrudes(at, visitor) || !body.hasLineOfSight(visitor)) return false;
+        if (visitor == body || !visit(at, visitor) || !intrudes(at, visitor) && !standsAgainst(visitor) || !body.hasLineOfSight(visitor)) return false;
         if (visitor instanceof YukkuriEntity peer) {
             if (!Senses.sees(body, peer)) return false;
             if (peer.profile().dangerToYukkuri() || peer.isPassenger() || !Recognition.recognizes(body, peer)
@@ -216,7 +223,8 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
     }
 
     private LivingEntity visitor(Home at) {
-        return body.level().getEntitiesOfClass(LivingEntity.class, new AABB(at.mouth).minmax(new AABB(at.refuge)).inflate(RADIUS),
+        double reach = Math.max(RADIUS, DangerMath.HOME_GROUND_RADIUS);
+        return body.level().getEntitiesOfClass(LivingEntity.class, new AABB(at.mouth).minmax(new AABB(at.refuge)).inflate(reach),
                 visitor -> visitor != intruder
                         && (at.softNest && visitor instanceof YukkuriEntity ? nestVisitor(at, visitor) : stranger(at, visitor)))
                 .stream().min(Comparator.comparingDouble(body::distanceToSqr)).orElse(null);
@@ -327,6 +335,9 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
     }
 
     boolean yieldsTo(double courage, LivingEntity against) {
+        if (against != null && !(against instanceof YukkuriEntity) && body.danger().isHostile(against.getUUID())) {
+            return !body.status().reactions().threat().standsAtHomeAgainst(against.getUUID(), against.position());
+        }
         return TerritoryResponse.yields(body.family().adult(), body.body().weak() || body.body().mold() > 0, body.family().carry().carrying(), courage,
                 against instanceof YukkuriEntity peer ? resolve(peer, body) : Double.NaN);
     }
@@ -396,7 +407,7 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
     boolean driveOut(LivingEntity intruder, double courage) {
         if (!(intruder instanceof YukkuriEntity peer)) {
             if (ram != null) return body.motor().current() != ram;
-            if (courage < .45 || body.body().healthRatio() < .65) return true;
+            if (!standsAgainst(intruder) && (courage < .45 || body.body().healthRatio() < .65)) return true;
             var trial = new RamPerson(intruder);
             if (trial.check(body).ok()) {
                 // One stroke per visit: a motor refusal ends the escalation instead of retrying the same action every tick.

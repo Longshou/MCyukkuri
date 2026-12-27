@@ -16,7 +16,17 @@ public final class FlightCarryMath {
 
     public record Choice(boolean gather, double score, long patience) {}
 
+    public enum CalmReturn { NONE, SECOND_TRIP_THREAT, SEARCH_MEMORY_SPOT }
+
     private FlightCarryMath() {}
+
+    /** Once safe after fleeing, run a second threat-carry trip or check the last remembered child spot once when calm. */
+    public static CalmReturn calmReturn(boolean hasMissed, boolean done, int trips, int maxTrips,
+                                        boolean safeNow, boolean hasThreat, boolean hasMemoryEntry) {
+        if (!hasMissed || done || trips >= maxTrips || !safeNow) return CalmReturn.NONE;
+        if (hasThreat) return CalmReturn.SECOND_TRIP_THREAT;
+        return hasMemoryEntry ? CalmReturn.SEARCH_MEMORY_SPOT : CalmReturn.NONE;
+    }
 
     /** Continuous weighing: only the coldest, most terrified, or a child far behind the attacker is left. */
     public static Choice weighGather(Inputs in) {

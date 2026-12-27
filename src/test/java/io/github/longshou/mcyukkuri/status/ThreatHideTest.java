@@ -47,4 +47,23 @@ class ThreatHideTest {
         assertFalse(menacingBody(true, false, false, false, false));
         assertFalse(menacingBody(true, false, false, true, true));
     }
+
+    @Test void corneredReleaseScalesWithHungerAndThirstAndReengagesIfDangerApproaches() {
+        float starving = needPressure(5f, 0f, 40f);
+        float parched = needPressure(80f, 95f, 40f);
+        float mild = needPressure(30f, 25f, 40f);
+        assertTrue(starving > mild && parched > mild && mild > 0f);
+        assertEquals(Release.URGENT, release(130, false, true, true, starving, 0));
+        assertEquals(Release.URGENT, release(130, false, true, true, parched, 0));
+        assertEquals(Release.NONE, release(130, false, true, true, 0f, 0));
+        // Non-urgent rising hunger/thirst also pulls CORNERED_CAP downward once hits have stopped.
+        assertEquals(Release.CORNERED_CAP, release(220, false, true, false, starving, FRESH_HIT));
+        assertEquals(Release.NONE, release(220, false, true, false, 0f, FRESH_HIT));
+        // Released cornered body stays free well past 2 s so it can eat/drink, until danger closes in or hits again.
+        assertTrue(staysReleased(200, CORNERED_COOLDOWN, 8.0, 8.0, false));
+        assertFalse(staysReleased(CORNERED_COOLDOWN, CORNERED_COOLDOWN, 8.0, 8.0, false));
+        assertFalse(staysReleased(100, CORNERED_COOLDOWN, 5.5, 8.0, false));
+        assertFalse(staysReleased(100, CORNERED_COOLDOWN, 2.4, 3.5, false));
+        assertFalse(staysReleased(100, CORNERED_COOLDOWN, 8.0, 8.0, true));
+    }
 }

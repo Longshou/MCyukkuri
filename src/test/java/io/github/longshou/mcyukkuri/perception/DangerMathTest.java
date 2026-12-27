@@ -106,4 +106,11 @@ class DangerMathTest {
         assertEquals(0f, DangerMath.afterSafeFood(0.1f), 1e-6f);
         assertEquals(0f, DangerMath.afterSafeFood(0f), 1e-6f);
     }
+
+    @Test void forcedGreetingIsNotRecordedAsWitnessHarm() {
+        assertFalse(DangerMath.recordsWitnessHarm(DangerMath.WitnessKind.FORCED, true));
+        assertFalse(DangerMath.recordsWitnessHarm(DangerMath.WitnessKind.FORCED, false));
+        assertTrue(DangerMath.recordsWitnessHarm(DangerMath.WitnessKind.HURT, true));
+        assertFalse(DangerMath.recordsWitnessHarm(DangerMath.WitnessKind.HURT, false));
+    }
 }

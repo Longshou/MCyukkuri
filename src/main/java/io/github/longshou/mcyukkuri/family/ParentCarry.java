@@ -2621,9 +2621,31 @@ public final class ParentCarry {
                 boolean safeNow = threat == null || !threat.perceived() && threat.distanceSqr(carrier) > 64.0
                         || threat.distanceSqr(carrier) > 144.0;
                 if (safeNow) {
-                    missedReturnDone = true;
-                    missedYoung.clear();
-                    if (threat != null && trips < MAX_TRIPS) decide("second_trip", threat, threat.id(), now, 2);
+                    UUID bestId = null;
+                    CompanionMemory.Entry bestEntry = null;
+                    double bestDist = Double.MAX_VALUE;
+                    for (UUID id : missedYoung) {
+                        var entry = hc.memory().entry(id);
+                        if (entry == null || entry.lastPos() == null) continue;
+                        double d2 = carrier.position().distanceToSqr(entry.lastPos());
+                        if (d2 < bestDist) { bestDist = d2; bestId = id; bestEntry = entry; }
+                    }
+                    switch (FlightCarryMath.calmReturn(!missedYoung.isEmpty(), missedReturnDone, trips, MAX_TRIPS,
+                            safeNow, threat != null, bestId != null)) {
+                        case SECOND_TRIP_THREAT -> {
+                            missedReturnDone = true;
+                            missedYoung.clear();
+                            decide("second_trip", threat, threat.id(), now, trips + 1);
+                        }
+                        case SEARCH_MEMORY_SPOT -> {
+                            missedReturnDone = true;
+                            missedYoung.clear();
+                            if (carrier.family().requestMissedChildCheck(bestId, bestEntry.lastPos()))
+                                GameplayLog.event(carrier, "family", "carry calm return check child={} at={}",
+                                        bestId, GameplayLog.at(bestEntry.lastPos()));
+                        }
+                        case NONE -> { }
+                    }
                 }
             }
         }

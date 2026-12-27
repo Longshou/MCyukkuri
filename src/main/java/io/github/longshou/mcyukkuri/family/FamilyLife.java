@@ -205,6 +205,9 @@ public final class FamilyLife {
     /** She has come to where she looks for it and looks round since this tick (-1: on her way). */
     private long lookedFrom=-1;
     private UUID searchChild;
+    private UUID missedCheckChild;
+    private Vec3 missedCheckAt;
+    private boolean missedSpotCheck;
     private boolean resumingSearch;
     private Vec3 searchStart;
     private Vec3 reunionAt;
@@ -1970,7 +1973,9 @@ public final class FamilyLife {
         // Under way with the group, the march's carry owns only a dependent she knows needs carrying (not an unrelated lost-child search).
         var search = land ? childSearchCandidate() : null;
         if (search != null) {
-            var pull = searchPull(search.child(), visibleChild(search.child()), headcount().assess(search.child()), entity.settlement().underway());
+            var pull = search.child().equals(missedCheckChild) && missedCheckAt != null
+                    ? new FamilySearchPolicy.SearchPull(true, 62, Tier.URGENT, "missed_child_check")
+                    : searchPull(search.child(), visibleChild(search.child()), headcount().assess(search.child()), entity.settlement().underway());
             offers.add(familyOffer("land_search", pull.desire(),
                     entity.settlement().underway() ? "migration_carry" : pull.why()).on(search.child()).as(pull.tier()));
         }
@@ -2185,9 +2190,23 @@ public final class FamilyLife {
         return true;
     }
 
+    /** Schedules a single calm return check to the last remembered spot of a child missed during flight. */
+    boolean requestMissedChildCheck(UUID childId, Vec3 lastPos) {
+        if (childId == null || lastPos == null || !adult() || !canSearchForChild(childId) || !withinSearch(entity, lastPos))
+            return false;
+        missedCheckChild = childId;
+        missedCheckAt = lastPos;
+        childSearch = null;
+        childSearchChecked = Long.MIN_VALUE;
+        return true;
+    }
+
     private boolean startLandChildSearch(UUID child, boolean elsewhere) {
-        var seen = separation.lastSeen(child);
+        boolean missedCheck = child.equals(missedCheckChild) && missedCheckAt != null;
+        var seen = missedCheck ? missedCheckAt : separation.lastSeen(child);
         if (!canSearchDuty() || !canSearchForChild(child) || seen == null && !elsewhere) return false;
+        if (missedCheck) { missedCheckChild = null; missedCheckAt = null; }
+        missedSpotCheck = missedCheck;
         boolean coldCry = call.hearsColdCry(child);
         if (coldCry) GameplayLog.event(entity, "family", "heard cold cry child={} heardFrom={}", child, GameplayLog.at(seen));
         var prevEp = headcount().existing(child);
@@ -2415,6 +2434,12 @@ public final class FamilyLife {
     }
 
     private ChildSearch scanChildSearch(boolean pickupOnly) {
+        if (!pickupOnly && missedCheckChild != null && missedCheckAt != null) {
+            if (canSearchForChild(missedCheckChild) && withinSearch(entity, missedCheckAt))
+                return new ChildSearch(missedCheckChild, false, false);
+            missedCheckChild = null;
+            missedCheckAt = null;
+        }
         ChildSearch closest = null;
         double best = Double.MAX_VALUE;
         for (var id : headcount().roster()) {
@@ -2822,7 +2847,7 @@ public final class FamilyLife {
         if(searchingChild())return ordinaryLandFree(entity)
                 &&((carry.lifting()||target!=null&&target.getUUID().equals(searchChild)&&target.getVehicle()==entity)&&target!=null&&target.level()==entity.level()&&target.isAlive()&&caresFor(target)&&target.childhood().shouldStayWithParents()
                 &&(ordinaryLandFree(target)||target.getVehicle()==entity)
-                ||canSearchForChild(searchChild)&&(glass.active()||separation.lastSeen(searchChild)!=null||separation.looksOn(searchChild)));
+                ||canSearchForChild(searchChild)&&(glass.active()||separation.lastSeen(searchChild)!=null||separation.looksOn(searchChild)||missedSpotCheck&&searchAt!=null));
         if(task==Task.SEARCH&&call.waitingAtGlass())return true;
         // Her other family errands are weighed only between stretches of a wait; the next stretch is the same wait (its matter stays open).
         if(task==Task.WAIT_CHILD)return taskTicks<240&&freeToWait()&&waitsFor(target);
@@ -3092,9 +3117,9 @@ public final class FamilyLife {
         if(result!=IntentRunner.Result.DONE&&!stopped)return;
         // Neighbours in the lane say nothing about the child: she still knows where she saw it, and goes again once the way changed.
         boolean there=!stopped||entity.distanceToSqr(searchAt)<=36&&Senses.sees(entity,searchAt.add(0,.3,0),BlockPos.containing(searchAt),null);
-        if(there&&searchAt.equals(separation.lastSeen(searchChild))) {
+        if(there&&(searchAt.equals(separation.lastSeen(searchChild))||missedSpotCheck)) {
             GameplayLog.event(entity,"family","child search checked last sight child={} at={} outcome={}",searchChild,GameplayLog.at(searchAt),result);
-            separation.searchedLastSight(searchChild);
+            if(searchAt.equals(separation.lastSeen(searchChild)))separation.searchedLastSight(searchChild);
         }
         if(!separation.looksOn(searchChild)){
             if(passedOver!=null)separation.advancePlace(searchChild);
@@ -3109,6 +3134,7 @@ public final class FamilyLife {
     private void endChildSearch(End end, String reason) {
         entity.duty().release(Kind.SEARCH,end,reason);
         resumingSearch=false;
+        missedSpotCheck=false;
         stop();
     }
     private boolean receivingComfortFromSearchTarget() {

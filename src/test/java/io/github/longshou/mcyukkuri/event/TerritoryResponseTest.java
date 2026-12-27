@@ -39,4 +39,23 @@ class TerritoryResponseTest {
         assertEquals(COMPLAIN, respond(true, true, true, false));
         assertEquals(CHASE, respond(false, true, false, false), "outside a pile offence a familiar visitor is not special-cased here");
     }
+
+    @Test void boldResidentStandsAtHomeAgainstRememberedHarmerWhileTimidOrBeatenFlees() {
+        assertTrue(TerritoryResponse.standsAtHome(new TerritoryResponse.HomeStand(
+                true, true, false, false, 85, 80, true, 1.0, 1.25, 0.45f, 2000L, 6.0, 25)));
+        assertTrue(TerritoryResponse.standsAtHome(new TerritoryResponse.HomeStand(
+                true, true, false, false, 80, 40, false, 1.0, 1.25, 0.45f, 2400L, 7.0, 30)));
+        assertFalse(TerritoryResponse.standsAtHome(new TerritoryResponse.HomeStand(
+                true, true, false, false, 25, 50, false, 1.0, 1.25, 0.45f, 2400L, 8.0, 30)));
+        assertFalse(TerritoryResponse.standsAtHome(new TerritoryResponse.HomeStand(
+                true, true, false, false, 75, 40, false, 0.6, 1.25, 0.95f, 40L, 3.0, 70)));
+        assertFalse(TerritoryResponse.standsAtHome(new TerritoryResponse.HomeStand(
+                true, true, false, false, 50, 60, true, 0.85, 1.25, 0.85f, 100L, 4.0, 50)));
+        assertFalse(TerritoryResponse.standsAtHome(new TerritoryResponse.HomeStand(
+                true, false, false, false, 90, 90, true, 1.0, 1.25, 0.25f, 3000L, 8.0, 0)));
+        assertFalse(TerritoryResponse.standsAtHome(new TerritoryResponse.HomeStand(
+                true, true, false, true, 90, 90, true, 1.0, 1.25, 0.25f, 3000L, 8.0, 0)));
+        assertFalse(TerritoryResponse.standsAtHome(new TerritoryResponse.HomeStand(
+                false, true, false, false, 90, 90, true, 1.0, 1.25, 0.25f, 3000L, 8.0, 0)));
+    }
 }

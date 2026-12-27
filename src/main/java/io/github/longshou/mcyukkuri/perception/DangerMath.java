@@ -9,6 +9,8 @@ package io.github.longshou.mcyukkuri.perception;
 public final class DangerMath {
     public enum SourceKind { HUMAN, PREDATOR, PEER, POINT }
 
+    public enum WitnessKind { HURT, FORCED }
+
     public enum HideStep { QUIET, PEEP, STEP_OUT }
 
     public static final int MAX_ACTORS = 8;
@@ -185,5 +187,10 @@ public final class DangerMath {
     public static float afterSafeFood(float currentStrength) {
         if (currentStrength <= 0f) return 0f;
         return Math.max(0f, currentStrength - 0.18f);
+    }
+
+    /** Only real harm writes into DangerLedger and home harm; forced calls stay outside harm memory. */
+    public static boolean recordsWitnessHarm(WitnessKind kind, boolean isHuman) {
+        return isHuman && kind == WitnessKind.HURT;
     }
 }
