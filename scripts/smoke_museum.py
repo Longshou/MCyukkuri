@@ -25,6 +25,7 @@ from contextlib import contextmanager
 import hashlib
 import importlib
 import inspect
+import copy
 import json
 import math
 import os
@@ -44,6 +45,7 @@ from zipfile import ZipFile
 
 sys.dont_write_bytecode = True
 import headless_server as server
+import life_census
 import scene_script
 import smoke_fate as fate
 import smoke_slots as slots
@@ -450,6 +452,14 @@ def beats(smoke, window, released, view):
     return found
 
 
+def sprint_chunked(st, ticks, chunk=12000):
+    """``server.sprint`` in pieces of at most ``chunk`` ticks: it waits for the end of each sprint for ten minutes at most, and a
+    five-day life-area window is 120000 ticks."""
+    while ticks > 0:
+        server.sprint(st, min(chunk, ticks))
+        ticks -= chunk
+
+
 def run_scene(st, scene, builder, run_index, seed, pool, jfr=False, as_played=False, script=False):
     """Run one scene on the server and return a future of its result: the checks of the finished window read only the copied
     log, so they run on ``pool`` (one worker, so output stays in scene order) while the next scene's setup uses the server."""
@@ -460,7 +470,9 @@ def run_scene(st, scene, builder, run_index, seed, pool, jfr=False, as_played=Fa
     clear_all(st, builder.FIELDS)
     field = builder.BY_ID[scene.field]
     load_field(st, field, field.base_y, fast=True)
-    server.run_cmd(st, 'yukkuri status trace dense')
+    long_run = scene.smoke.get('days') is not None
+    # A long run writes the light trace (a position every 40 ticks): five days of the dense one are several GB of log.
+    server.run_cmd(st, f'yukkuri status trace {"light" if long_run else "dense"}')
     server.run_cmd(st, 'kill @e[tag=mcyv]')
     server.run_cmd(st, 'summon minecraft:marker 0 100 0 {Tags:["mcyv"]}')
     if jfr:
@@ -509,7 +521,7 @@ def run_scene(st, scene, builder, run_index, seed, pool, jfr=False, as_played=Fa
             print(f'PASS {scene.id}: saved entity data survived chunk reload ({", ".join(paths)})', flush=True)
     readings = []
     for stop in (*(t + hold_ticks(builder) for t in scene.smoke.get('readout_at', ())), scene.smoke['ticks'] + hold_ticks(builder)):
-        server.sprint(st, stop - elapsed)
+        sprint_chunked(st, stop - elapsed)
         elapsed = stop
         if 'readout_at' in scene.smoke:
             tick = re.search(r'\d+', server.run_cmd(st, 'time query gametime'))[0]
@@ -546,8 +558,13 @@ def run_scene(st, scene, builder, run_index, seed, pool, jfr=False, as_played=Fa
         rerun = subprocess.list2cmdline([sys.executable, str(Path(__file__).resolve()), '--worktree',
                         str(builder.ROOT), '--seed', str(seed), scene.id])
         observations_dir = log.with_suffix('')
-        reports = smoke_checks.report_log(log, observations_dir, {scene.id: scene.smoke}, seed, rerun, dense=True,
+        reports = smoke_checks.report_log(log, observations_dir, {scene.id: scene.smoke}, seed, rerun, dense=not long_run,
                                           only=scene.id)
+        if long_run:
+            census = life_census.census_of(log)
+            (observations_dir / 'census.json').write_text(json.dumps(census, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+            for row in life_census.table(census).splitlines():
+                print(f'CENSUS {scene.id}: {row}', flush=True)
         gating_checks = GATING_CHECKS.union(scene.smoke.get('gating_checks', ()))
         # The visitor is moved onto a pedestal that the scene builds under him: no creature that spawned badly.
         problems += [problem for problem in gated_problems(reports, gating_checks)
@@ -592,6 +609,7 @@ def run_scene(st, scene, builder, run_index, seed, pool, jfr=False, as_played=Fa
                     seed=seed, rerun=rerun, observations=str(observations_dir / 'checks.json'), checks=checks, lost_lines=lost,
                     **({'behaviour': behaviour_summary} if behaviour_summary is not None else {}),
                     **({'beats': came, 'visitor': met} if as_played else {}),
+                    **({'days': scene.smoke['days']} if long_run else {}),
                     **({'tick_stats': tick_stats} if tick_stats is not None else {}),
                     reasons=list(dict.fromkeys(reason for reason, _, _ in problems)), problems=[text for _, text, _ in problems],
                     failures=[list(problem) for problem in problems])
@@ -989,7 +1007,7 @@ def print_table(table, title):
         print(f'  FLAKY: {flaky}; MAIN-FLAKY: {main_flaky}; Known failures: {known} scene(s); NEW failures: {new} scene(s)', flush=True)
 
 
-def record_runs(source, commit, dirty, repeat, table, results, aborted=None, ledger=True):
+def record_runs(source, commit, dirty, repeat, table, results, aborted=None, ledger=True, fingerprints=True):
     RESULTS.mkdir(parents=True, exist_ok=True)
     record = RESULTS / f'{commit}-{time.strftime("%Y%m%d-%H%M%S")}-{secrets.token_hex(3)}.json'
     record.write_text(json.dumps(dict(commit=commit, dirty=dirty, source=str(source), checker=fate.CHECKER, repeat=repeat,
@@ -997,7 +1015,7 @@ def record_runs(source, commit, dirty, repeat, table, results, aborted=None, led
     print(f'Results written to {record}', flush=True)
     if ledger:
         smoke_flakes.append(smoke_flakes.rows_from_runs(results, commit, source, record, dirty), dedupe=True)
-    if not dirty:
+    if not dirty and fingerprints:
         try:
             import behaviour_diff
             fps = []
@@ -1150,6 +1168,17 @@ def compare(source, args, table):
     return baseline_ok
 
 
+def with_days(scene, days):
+    """The scene for a long run: a life area whose window is ``days`` game days, with its trace-fed verifier left out (the census
+    reads the idle stretches) and every other check as it is. Other scenes come back unchanged, so the caller can refuse them."""
+    if not scene.life_area:
+        return scene
+    long_scene = copy.copy(scene)
+    long_scene.smoke = {key: value for key, value in scene.smoke.items() if key not in ('verify', 'verify_trace')}
+    long_scene.smoke.update(ticks=round(days * 24000), days=days)
+    return long_scene
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--worktree', type=Path, help='Compile this worktree into an isolated mod (no Gradle)')
@@ -1160,6 +1189,9 @@ def main():
                         help='Print each scene as a script: when, who, face, clip, turn, distance, words (scene_script.py)')
     parser.add_argument('--jfr', action='store_true', help='Record a JFR profile per scene (adds ~2-3 s per scene; reports server hot methods)')
     parser.add_argument('--repeat', type=int, help='Run every scene N times in one server session without automatic reruns')
+    parser.add_argument('--days', type=float,
+                        help='Run each life area for N game days (24000 ticks each; default is its ten minutes) with the light trace and write a '
+                             'census.json (life_census.py) of the living, births, deaths and idle stretches; no automatic reruns')
     parser.add_argument('--baseline', action='store_true',
                         help='Run the merge-base of this tree with origin/main instead, topping its cached counts up to --repeat runs')
     parser.add_argument('--base-commit', help='With --baseline: this commit instead of the merge-base')
@@ -1173,6 +1205,10 @@ def main():
     rerun = args.repeat is None and not args.as_played
     if args.repeat is None:
         args.repeat = 1
+    if args.days is not None:
+        rerun = False
+        if args.days <= 0 or args.layout or args.as_played or args.baseline or args.compare:
+            parser.error('--days is above 0 and takes no --layout, --as-played, --baseline or --compare')
     if (args.repeat < 1 or args.slots is not None and args.slots < 1
             or args.layout and (args.repeat > 1 or args.baseline or args.compare) or args.baseline and args.compare
             or args.as_played and (args.layout or args.baseline or args.compare)):
@@ -1193,12 +1229,17 @@ def main():
     selected = [scenes[sid] for sid in args.scenes] if args.scenes else [
         scene for scene in scenes.values() if args.layout or not scene.smoke.get('opt_in')
     ]
+    if args.days is not None:
+        selected = [with_days(scene, args.days) for scene in selected if scene.life_area or args.scenes]
+        if not all(scene.smoke.get('days') for scene in selected):
+            parser.error('--days runs life areas only: ' + ', '.join(scene.id for scene in selected if not scene.smoke.get('days')))
     label = f'{source.name}: ' + ' '.join(dict.fromkeys(scene.id for scene in selected))
     if args.layout:
         return 0 if all(session(source, args.worktree is not None, builder, selected, args, label)) else 1
     for scene in selected:
         fate.check_allowances(scene.smoke.get('allow_fate', ()))
-    warn_smoke_drift(source, selected)
+    if args.days is None:
+        warn_smoke_drift(source, selected)
     commit, dirty = git(source, 'rev-parse', 'HEAD'), bool(git(source, 'status', '--porcelain'))
     ledger = smoke_known.issues()
     try:
@@ -1221,7 +1262,9 @@ def main():
         for entry_id in smoke_known.fixed(ledger, sid, row['passed'] == row['runs'], row['checks']):
             print(f'FIXED?({entry_id}) {sid}: passed without this known failure; delete the entry if it stays fixed',
                   flush=True)
-    record_runs(source, commit, dirty, args.repeat, table, results, aborted, ledger=not args.as_played)
+    long_runs = args.days is not None  # ten minutes of a life area are the ledger's and the fingerprints' unit, not five days
+    record_runs(source, commit, dirty, args.repeat, table, results, aborted, ledger=not (args.as_played or long_runs),
+                fingerprints=not long_runs)
     if aborted is not None:
         raise aborted
     comparison_ok = compare(source, args, table) if args.compare else True

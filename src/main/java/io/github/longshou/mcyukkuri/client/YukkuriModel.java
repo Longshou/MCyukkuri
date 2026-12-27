@@ -240,6 +240,10 @@ public final class YukkuriModel {
     }
 
     void poseFingerprint(String value) { poseFingerprint = value; }
+    String sampledClip() { return sampledClip == null ? "" : sampledClip; }
+    float sampledTime() { return sampledTime; }
+    float sampledDuration() { var clip = sampledClip == null ? null : clips.get(sampledClip); return clip == null ? 0f : clip.duration; }
+    boolean sampledLoop() { var clip = sampledClip == null ? null : clips.get(sampledClip); return clip != null && clip.loop; }
 
     /** Snapshot before renderLiving clears its transient inputs; no animation is sampled here. */
     public JsonObject capturePose(boolean accessory, int hairLoss) {

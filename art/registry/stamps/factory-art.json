@@ -47,9 +47,9 @@
   ],
   "reads": {
     "files": {
-      "src/main/resources/assets/mcyukkuri/lang/en_us.json": "9a680250f1c600d9ca5c4558f87aac790a0e89d9",
-      "src/main/resources/assets/mcyukkuri/lang/ja_jp.json": "3040c9ab99b7873e1d4e16a77fbe6f90ad03c65b",
-      "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "15bfc8845bf4e87f195e4d0709821fc985cfd582"
+      "src/main/resources/assets/mcyukkuri/lang/en_us.json": "7e5bc1853e82b51feeeb78555258f2fbd8044e12",
+      "src/main/resources/assets/mcyukkuri/lang/ja_jp.json": "9d8d7961cb6d8d550e586d9ccea3432952641bde",
+      "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "b995f8f53fe5d25f32fb0cf6d5cdcb20f60ac090"
     }
   },
   "listed": {
@@ -68,7 +68,7 @@
     "src/main/resources/assets/mcyukkuri/sounds/voice": "6a8c26d5fb4a",
     "src/main/resources/assets/mcyukkuri/sounds/voice/native": "e380b3be7138",
     "src/main/resources/assets/mcyukkuri/sounds/voice/native112": "d89dedb5c3fe",
-    "src/main/resources/assets/mcyukkuri/sounds/voice/original": "42664d3deedd",
+    "src/main/resources/assets/mcyukkuri/sounds/voice/original": "bb231f3b3a46",
     "src/main/resources/assets/mcyukkuri/textures": "e94c6208c418",
     "src/main/resources/assets/mcyukkuri/textures/block": "5066ab3e5242",
     "src/main/resources/assets/mcyukkuri/textures/effects": "0a26722fc80a",
@@ -139,7 +139,7 @@
     "src/main/resources/assets/mcyukkuri/yukkuri_props": "49529879ff26",
     "src/main/resources/assets/mcyukkuri/yukkuri_wounds": "341eee39af61",
     "src/main/resources/assets/mcyukkuri/yukkuri_wounds/hair": "edbc645d234a",
-    "src/main/resources/data/mcyukkuri": "838d52084e3d",
+    "src/main/resources/data/mcyukkuri": "af018daeaaa0",
     "src/main/resources/data/mcyukkuri/advancement": "3fe61211f371",
     "src/main/resources/data/mcyukkuri/advancement/recipes": "abb4635f7eea",
     "src/main/resources/data/mcyukkuri/advancement/recipes/care": "ea0ff0d36921",
@@ -148,12 +148,13 @@
     "src/main/resources/data/mcyukkuri/body": "19f02c385693",
     "src/main/resources/data/mcyukkuri/damage_type": "455f16b9b454",
     "src/main/resources/data/mcyukkuri/drive": "fbb6aaba7125",
+    "src/main/resources/data/mcyukkuri/food": "ff211fb17f67",
     "src/main/resources/data/mcyukkuri/loot_table": "2a12da17d27c",
     "src/main/resources/data/mcyukkuri/loot_table/blocks": "4efb38b287c5",
     "src/main/resources/data/mcyukkuri/neoforge": "9bf444f77d18",
     "src/main/resources/data/mcyukkuri/neoforge/biome_modifier": "10e02d4a8ec3",
     "src/main/resources/data/mcyukkuri/playgrounds": "f9bb54753505",
-    "src/main/resources/data/mcyukkuri/recipe": "231dc2cf1b34",
+    "src/main/resources/data/mcyukkuri/recipe": "d2ed9a4e5a9a",
     "src/main/resources/data/mcyukkuri/shelters": "3f597a51dac1",
     "src/main/resources/data/mcyukkuri/structure": "0fe694753dcd",
     "src/main/resources/data/mcyukkuri/structure/village": "7fccd2191550",

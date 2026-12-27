@@ -163,6 +163,19 @@ public class CareBlock extends Block implements EntityBlock {
         }
         if (stack.getItem() instanceof DyeItem dye && CareStyles.styled(id()))
             return restyle(dye.getDyeColor(), stack, level, owner(state, pos), player);
+        if (kind == Kind.BOWL && FoodTable.bowlFood(stack)) {
+            if (level.isClientSide) return ItemInteractionResult.SUCCESS;
+            if (!(level.getBlockEntity(pos) instanceof CareBlockEntity care)) return ItemInteractionResult.CONSUME;
+            int placed = care.insertFood(stack, player.isSecondaryUseActive());
+            if (placed > 0) {
+                if (!player.getAbilities().instabuild) stack.shrink(placed);
+                level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.6f, 1.1f);
+                GameplayLog.event(player, "interaction", "bowl filled item={} placed={} at={} total={}",
+                        stack.getItem(), placed, pos.toShortString(), care.foodCount());
+                return ItemInteractionResult.CONSUME;
+            }
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
     private static ItemInteractionResult refillWaterer(ItemStack stack, Level level, BlockPos pos, Player player,

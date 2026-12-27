@@ -261,9 +261,10 @@ public final class ShelterBlockEntity extends BlockEntity {
         for(int slot=0;slot<naturalBeds.size();slot++)if(!residents.containsValue(slot)&&!reservedByLargeBed(naturalBeds.get(slot)))return slot;
         return -1;
     }
+    public boolean leaking() { return moisture >= 60; }
     public boolean rainSheltered(BlockPos pos) {
-        return kind()==ShelterBlock.Kind.CARDBOARD?sound()&&moisture<90:
-                level.getHeight(Heightmap.Types.MOTION_BLOCKING,pos.getX(),pos.getZ())>pos.getY();
+        return kind()==ShelterBlock.Kind.CARDBOARD?sound()&&!leaking():
+                sound()&&!leaking()&&level.getHeight(Heightmap.Types.MOTION_BLOCKING,pos.getX(),pos.getZ())>pos.getY();
     }
     public BlockPos bed(UUID id) { Integer slot=residents.get(id);return slot==null||slot>=beds().size()?null:beds().get(slot); }
     // ---- cells, family nest and personal nests
