@@ -32,6 +32,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.saveddata.SavedData;
 import java.util.Collection;
+import java.util.Collections;
 
 /** Dimension-local communities. Unloaded members are never treated as dead. */
 public final class SettlementData extends SavedData {
@@ -127,6 +128,7 @@ public final class SettlementData extends SavedData {
 
         /** A confirmed office vacancy; never an invitation to elect from a missing record. */
         public boolean vacant() { return vacancyConfirmed && leader == null; }
+        public Set<UUID> memberIds() { return Collections.unmodifiableSet(members.keySet()); }
     }
 
     public enum SiteState { SEED, FOUNDED, THRIVING, STRAINED, DECLINING, ABANDONED }

@@ -215,7 +215,7 @@ add('life_woodland', 'woodland', '林地', '林地生活区',
         _abs_home('wl_pred', 26, 73, -92),
         *_couples(('wl_f1m', 'wl_f1d'), ('wl_f2m', 'wl_f2d'), ('wl_f3e', 'wl_f3m')),
     ],
-    env={'time': 'morning'}, spot=None, vantage=(0, 0, 30, 2, 0), life_area=True, smoke=_life_smoke())
+    env={'time': 'morning'}, give=('mcyukkuri:yukkuri_compass',), spot=None, vantage=(0, 0, 30, 2, 0), life_area=True, smoke=_life_smoke())
 
 
 # ---------------------------------------------------------------------------------------------------- 2. 池塘 (pond)
@@ -288,7 +288,7 @@ add('life_pond', 'pond', '池塘', '池塘生活区',
         *(home(n, -11, -1) for n in ('lp_cm', 'lp_cd', 'lp_cb')),
         *_couples(('lp_am', 'lp_ad'), ('lp_cm', 'lp_cd')),
     ],
-    env=DAY, vantage=(-16, 9, -108, 12), life_area=True, smoke=_life_smoke())
+    env=DAY, give=('mcyukkuri:yukkuri_compass',), vantage=(-16, 9, -108, 12), life_area=True, smoke=_life_smoke())
 
 
 # ---------------------------------------------------------------------------------------------------- 3. 街区公园 (park)
@@ -369,7 +369,7 @@ add('life_park', 'park', '街区公园', '街区公园生活区',
     at_spawn=[
         *(home(n, -23, -19) for n in ('pk_reimu_mom', 'pk_reimu_baby')),
     ],
-    env=DAY, spot='gate', vantage=(0, 14, 180, 12), life_area=True, smoke=_life_smoke())
+    env=DAY, give=('mcyukkuri:yukkuri_compass',), spot='gate', vantage=(0, 14, 180, 12), life_area=True, smoke=_life_smoke())
 
 
 # ---------------------------------------------------------------------------------------------------- 4. 河岸混居 (riverbank)
@@ -442,6 +442,6 @@ add('life_riverbank', 'pond', '河岸混居', '河岸混居生活区',
         home('rb_el', -20, 12),
         *_couples(('rb_pm', 'rb_pd'), ('rb_bm', 'rb_bd'), ('rb_am', 'rb_ad')),
     ],
-    env=DAY, vantage=(-19, 6, -98, 12), life_area=True, smoke=_life_smoke())
+    env=DAY, give=('mcyukkuri:yukkuri_compass',), vantage=(-19, 6, -98, 12), life_area=True, smoke=_life_smoke())
 
 _number_scenes()

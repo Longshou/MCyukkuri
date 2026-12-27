@@ -62,6 +62,7 @@ import io.github.longshou.mcyukkuri.social.YukkuriPersonality;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife;
 import java.util.Comparator;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -205,6 +206,11 @@ public final class FamilyData extends SavedData {
                 person.status == Status.ALIVE && !custody.isCaptured(person.id)
                         && PopulationIndex.within(person.village.pos().getX() - centre.getX(),
                                 person.village.pos().getZ() - centre.getZ(), radius));
+    }
+
+    /** Calls {@code consumer} for every alive/unborn record indexed in the 32-block buckets overlapping the square around (x, z). */
+    public void forEachNear(ResourceKey<Level> dimension, int x, int z, int radius, Consumer<Person> consumer) {
+        positions.forEach(dimension, x, z, radius, consumer);
     }
 
     private void forgetPerson(UUID id) {

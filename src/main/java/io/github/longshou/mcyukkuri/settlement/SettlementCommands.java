@@ -19,6 +19,8 @@ import io.github.longshou.mcyukkuri.settlement.site.SiteBuilder;
 import io.github.longshou.mcyukkuri.settlement.site.SitePlanner;
 import io.github.longshou.mcyukkuri.settlement.site.SiteTier;
 import io.github.longshou.mcyukkuri.settlement.site.SiteWorld;
+import io.github.longshou.mcyukkuri.world.FinderLogic;
+import io.github.longshou.mcyukkuri.world.YukkuriFinder;
 import java.util.Collection;
 import java.util.Locale;
 import java.util.function.Function;
@@ -47,6 +49,10 @@ public final class SettlementCommands {
                 .then(Commands.literal("migrate").executes(context -> migrate(context.getSource())))
                 .then(Commands.literal("slave").then(Commands.argument("targets", EntityArgument.entities())
                         .executes(context -> slave(context.getSource(), EntityArgument.getEntities(context, "targets")))))
+                .then(Commands.literal("finder")
+                        .executes(context -> finder(context.getSource(), "any"))
+                        .then(Commands.argument("form", StringArgumentType.word())
+                                .executes(context -> finder(context.getSource(), StringArgumentType.getString(context, "form")))))
                 .then(CommonsCommands.command());
     }
     private static SettlementData.Group nearest(CommandSourceStack source) {
@@ -252,6 +258,25 @@ public final class SettlementCommands {
         if (members.isEmpty()) { source.sendFailure(Component.translatable("commands.mcyukkuri.settlement.blocked")); return 0; }
         source.sendSuccess(() -> Component.translatable("commands.mcyukkuri.settlement.spawned", members.size()), true);
         return members.size();
+    }
+    private static int finder(CommandSourceStack source, String formId) {
+        var form = FinderLogic.LivingForm.byId(formId);
+        var origin = BlockPos.containing(source.getPosition());
+        var viewer = source.getEntity() == null ? null : source.getEntity().getUUID();
+        var result = YukkuriFinder.search(source.getLevel(), origin, viewer, new FinderLogic.Filter("", "", form));
+        source.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
+                "finder form=%s count=%d dead=%d structMs=%.2f pending=%s",
+                form.id, result.entries().size(), result.deadKeys().size(), result.structureMs(), result.structuresPending())), false);
+        for (int i = 0; i < Math.min(10, result.entries().size()); i++) {
+            var e = result.entries().get(i);
+            double dist = e.distance(origin.getX(), origin.getZ());
+            String dir = FinderLogic.directionKey(e.x() - origin.getX(), e.z() - origin.getZ());
+            source.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
+                    "  %s form=%s led=%s gen=%s n=%d sp=%s at=%d,%d,%d dir=%s dist=%.0f",
+                    e.key(), e.form().id, e.hasLeader(), e.generated(), e.count(), e.species(),
+                    e.x(), e.y(), e.z(), dir, dist)), false);
+        }
+        return result.entries().size();
     }
     private SettlementCommands() {}
 }

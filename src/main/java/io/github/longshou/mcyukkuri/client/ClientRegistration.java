@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.client;
 
 import io.github.longshou.mcyukkuri.network.CarrierPayload;
+import io.github.longshou.mcyukkuri.network.FinderPayload;
 import io.github.longshou.mcyukkuri.network.MuseumMenuPayload;
 import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.client.aquatic.HatBoardingMotion;
@@ -56,6 +57,7 @@ public final class ClientRegistration {
         }
         MuseumMenuPayload.State.installClientReceiver(ViewerScreen::receiveState);
         CarrierPayload.Menu.installClientReceiver(CarrierScreen::open);
+        FinderPayload.Open.installClientReceiver(FinderScreen::open);
         CareWheelClient.hook(modBus);
         HandHoldClient.hook(modBus);
         if (Boolean.getBoolean("mcyukkuri.clientProfile")) {
