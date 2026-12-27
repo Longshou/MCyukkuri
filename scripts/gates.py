@@ -157,8 +157,8 @@ GATES = (
     Gate('stem-growth', STEM_GROWTH_SOURCES, ('{py}', 'art/props/family-life/stem_growth.py', '--check'), 'land',
          'growing and withered stem geometry clearance check',
          ignore=('**/*.md',), needs=('art/props/family-life', 'standards/yukkuri-v1')),
-    Gate('export-check', EXPORT_SOURCES, ('{py}', 'scripts/export.py', '--check'), 'land',
-         'every exported output still matches the stamp of its exporter, inputs and arguments (about 8 s); land runs it itself and re-verifies STALE stamps',
+    Gate('export-check', EXPORT_SOURCES, ('{py}', 'scripts/export.py', '--check', '--allow-stale'), 'land',
+         'every exported output still matches its stamp (STALE stamps whose output is unchanged pass and are refreshed daily; MODIFIED or broken families stop)',
          ignore=('**/*.md',), needs=('art/source', 'standards/yukkuri-library/body-standard'), traces=True, quick=False),
 )
 
