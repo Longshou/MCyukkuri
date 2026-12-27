@@ -243,6 +243,10 @@ public final class YukkuriModel {
     }
 
     void poseFingerprint(String value) { poseFingerprint = value; }
+    String sampledClip() { return sampledClip == null ? "" : sampledClip; }
+    float sampledTime() { return sampledTime; }
+    float sampledDuration() { var clip = sampledClip == null ? null : clips.get(sampledClip); return clip == null ? 0f : clip.duration; }
+    boolean sampledLoop() { var clip = sampledClip == null ? null : clips.get(sampledClip); return clip != null && clip.loop; }
 
     /** Snapshot before renderLiving clears its transient inputs; no animation is sampled here. */
     public JsonObject capturePose(boolean accessory, int hairLoss) {
@@ -1863,7 +1867,7 @@ public final class YukkuriModel {
             }
             drawingWoundedBody=false;
             setExpression(expression);
-            drain=entity.aftermathDrain();
+            drain=entity.dryGrade();
             float health=entity.getMaxHealth()<=0?1:Math.clamp(entity.getHealth()/entity.getMaxHealth(),0,1);
             adultStatePose=adultPose;
             hatMotion=entity.hatMotion();

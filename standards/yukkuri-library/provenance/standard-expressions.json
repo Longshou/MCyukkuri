@@ -2,7 +2,7 @@
   "status": "approved",
   "date": "2026-09-12",
   "user_confirmation": "作为标准表情保存吧",
-  "count": 155,
+  "count": 164,
   "entries": [
     {
       "id": "neutral",
@@ -987,6 +987,69 @@
       "label": "边找边看（另一边）",
       "preset": "expressions/presets/search_there.json",
       "note": "filed from drafts/face-parts after user review 2026-12-27"
+    },
+    {
+      "id": "gruff_care",
+      "code": "F66",
+      "label": "凶着脸嘟囔",
+      "preset": "expressions/presets/gruff_care.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-27"
+    },
+    {
+      "id": "food_squeal",
+      "code": "F67",
+      "label": "馋得直叫",
+      "preset": "expressions/presets/food_squeal.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-27"
+    },
+    {
+      "id": "birth_glad_closed",
+      "code": "F68",
+      "label": "累了，闭眼笑",
+      "preset": "expressions/presets/birth_glad_closed.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-27"
+    },
+    {
+      "id": "birth_glad_smile",
+      "code": "F69",
+      "label": "累了，眯眼笑",
+      "preset": "expressions/presets/birth_glad_smile.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-27"
+    },
+    {
+      "id": "birth_glad_look",
+      "code": "F70",
+      "label": "累了，低头看孩子",
+      "preset": "expressions/presets/birth_glad_look.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-27"
+    },
+    {
+      "id": "birth_glad_relief",
+      "code": "F71",
+      "label": "累了，抬头松口气",
+      "preset": "expressions/presets/birth_glad_relief.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-27"
+    },
+    {
+      "id": "birth_glad_heavy",
+      "code": "F72",
+      "label": "累了，眼皮发沉",
+      "preset": "expressions/presets/birth_glad_heavy.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-27"
+    },
+    {
+      "id": "birth_glad_wink",
+      "code": "F73",
+      "label": "累了，睁一只眼",
+      "preset": "expressions/presets/birth_glad_wink.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-27"
+    },
+    {
+      "id": "birth_glad_laugh",
+      "code": "F74",
+      "label": "累了，眯一只眼笑开",
+      "preset": "expressions/presets/birth_glad_laugh.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-27"
     }
   ],
   "deferred_ids": [],
@@ -1354,7 +1417,7 @@
     "expressions/presets/fawn_aside.json": "ac0ef47b6ddb72323a09cf9096ef50bb07e431f9b2d509f801e63f2c476fe6a4",
     "expressions/presets/fawn_stiff.json": "d3cde9ab0b05b8cfb572520f3f9cdfd64edab9881be13866d4b694c33fca834f",
     "expressions/presets/feigned_innocence.json": "a4e66b2a36dc71bbfba18497732ae1559e2a6d349e971df954d3540c9beab655",
-    "expressions/presets/starved_white.json": "aa57cddd2d22ac109089841b1a1720524258f0a6c8f58feb18a32397e98c1932",
+    "expressions/presets/starved_white.json": "20937f9b4af1c6a23fe3736d4aa6b866fb97fa79e840ffaea03a9e531cfe7aa4",
     "expressions/presets/wary_squint.json": "499ca0aa97f6e8ba05d947364da39e450d4a04b1037ac9ed4efa64f98f3ab058",
     "expressions/presets/wary_turned.json": "2051d9eae59c9c4168604588646204d1b74c84d685ae90906f265ea83ee99ca6",
     "expressions/thumbnails/drawn_frown.png": "b689cb4e9597c967d782ce79fc495294aaefc335d66867a81be9380741a79a72",
@@ -1374,7 +1437,25 @@
     "expressions/presets/search_here.json": "09fcd5b1ba2c7a87b038fc499108bdd537858fed2fb5f3ad25f9b906e02bd3e4",
     "expressions/thumbnails/search_here.png": "be0d7e53a49343add5961235a685b1f7846b20f31dab3fb7f74fe905531fb4a7",
     "expressions/presets/search_there.json": "af0403d638792c521e7e80482b1cb92121bf66f777b4e236e128b18b4bb14618",
-    "expressions/thumbnails/search_there.png": "84ecca30c05a10c5eb63221e9e4111094116097129259383dfe5c5203e74cda5"
+    "expressions/thumbnails/search_there.png": "84ecca30c05a10c5eb63221e9e4111094116097129259383dfe5c5203e74cda5",
+    "expressions/presets/gruff_care.json": "daf946db08c884c8791da195272a2097f63acdbb311479b4f9dcee4f42429896",
+    "expressions/thumbnails/gruff_care.png": "ec16ec93836b0a165909274146a1d8833349becf39b5117061c17727a4f7c511",
+    "expressions/presets/food_squeal.json": "a7a5e12b6d2f08dc57f24ab58715ee44baad8c2696a58060b6792f934222c926",
+    "expressions/thumbnails/food_squeal.png": "b0736d7a1df05c27c1a7c7c715a81d49816b7ed476d56dadb59c76300b4213a6",
+    "expressions/presets/birth_glad_closed.json": "0748cfea8f59b11653a8e2fa443ec4ecaa91289ac96064eb752695577f4f4a83",
+    "expressions/thumbnails/birth_glad_closed.png": "fa9c2c5fea73afe394e9daa53f17bac970603cd3c633ddccc5d24636a3ca0f63",
+    "expressions/presets/birth_glad_smile.json": "f942f148fa3b2214ecaf488a352483ebbc02c839e69ca6bad1d700c0c5ccf47d",
+    "expressions/thumbnails/birth_glad_smile.png": "6f5a9e40dbfa7ee8c987f7bf662b7b3a54dea447b6e08a0929fddaf69e709294",
+    "expressions/presets/birth_glad_look.json": "d6a82369ab52e5883aac79f44c00293d00410e2460f6a9c4c843bb1809633187",
+    "expressions/thumbnails/birth_glad_look.png": "0dff6e88c638727b863b6df39f2c057924c3c3cb762880b6d4d165f4b8d21205",
+    "expressions/presets/birth_glad_relief.json": "aa7c2a8300c51410cc4b482dd9c16752bd058a807a73ee4edf960e7d260f6afd",
+    "expressions/thumbnails/birth_glad_relief.png": "642be745f5137b92e9b3f45582bede2acc560cdd0ea5dddc3fb70034190ef268",
+    "expressions/presets/birth_glad_heavy.json": "3088c092b36550ea82f2779228bf644b330e665a57f3f491923cda918f3514f7",
+    "expressions/thumbnails/birth_glad_heavy.png": "ceb60c63625c61923fc10b9e3a42bbc9d60ec49b6ad1b790f53cef3a6af1fa47",
+    "expressions/presets/birth_glad_wink.json": "62edce0de3f7b693e69431d1291172ce701294bab8029495acb96b6194681c9f",
+    "expressions/thumbnails/birth_glad_wink.png": "06f689c2487db387eb1b30a746417ce9c88d049346e4d9d09bb25ab67870f645",
+    "expressions/presets/birth_glad_laugh.json": "84f77a9d4239a2c4bfd5708d1893c5d33478d43d6ae832e9f2590da13ad78788",
+    "expressions/thumbnails/birth_glad_laugh.png": "7839c173bb9b555f5384186d247e192c2e2a213a1a95fcd087803251bfde271e"
   },
   "exports": {
     "assembled/alice/index.html": "b961aa40dc7b51ea1276104cc88fdd30d6da16908d3a04c186f82269316c17a3",

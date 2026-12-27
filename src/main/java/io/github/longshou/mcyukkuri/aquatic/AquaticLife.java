@@ -244,7 +244,8 @@ public final class AquaticLife {
     /** The weather is ending her time on the water for good: the night in rain, rain she has taken past her own tolerance, or thunder
      *  she is frightened by. The hull comes up with her then; a daytime errand ashore leaves it moored. */
     static boolean weatherAshore(YukkuriEntity y) {
-        return dusk(y.level()) && rain(y) || y.life().rainOnBody() && y.life().wetPastTolerance()
+        return dusk(y.level()) && rain(y) && y.life().rainOnBody()
+                || y.life().rainOnBody() && y.life().wetPastTolerance()
                 || y.status().reactions().weather().thunderFrightened(y.level().getGameTime());
     }
 

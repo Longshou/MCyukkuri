@@ -94,7 +94,7 @@
 | `thermal.cjs`、`assembled/thermal.json` | 按高度分布的横向干瘦形变与热损连续覆盖配方与两种发色各六个足部／全身等级样例；无局部圆形裁切 |
 | `assembled/manifest.json` | 制作源／角色输入与输出指纹；游戏选用独立登记在 `art/source/hair-wounds/manifest.json` |
 | `species.py`、`species.cjs`、`species.json` | 真实模型清单、接收部件、体表坐标映射、独立饰物组、热损材质及露核内层发片登记；未分类的新模型／部件拒绝生成 |
-| `adapt.py`、`assembled/species/` | 全品种拟合网格、各自表情的干枯图集、成长／热损配置及输入输出指纹；家油仅烧伤。`--faces neutral,teary` 只重画这些表情的干枯图集并更新其输出指纹，不跑网格 |
+| `adapt.py`、`assembled/species/` | 全品种拟合网格、各自表情的干枯图集、成长／热损配置及输入输出指纹；家油仅烧伤。`--faces neutral,teary` 只重画这些表情的干枯图集并更新其输出指纹，不跑网格；`--faces known` 指已有的全部表情，`--grades 2` 只画第二级（营养不良的样子，家油也有） |
 | `select_runtime.py` | 只选取既有轮廓、材质、表情图集和真实模型发面绑定；生成快照、运行资源与来源指纹，不重新创作美术 |
 
 网格沿用现有 `xyz/u/v/normal` 顶点布局，负 `u` 对应逐三角颜色与材料索引。`profile` 给出局部 U/V/N 基、伤因／等级、皮面 `outline` 与发面 `hairOutline` 两个轮廓、实际裁切半径 `cutRadius` 及固定核心位置。不能把皮面轮廓直接套到头发上。`surfaceEdits` 的每行为 `[vertexIndex,x,y,z,nx,ny,nz]`，用于皮面与头发共同压陷，不包含烧伤删发或开洞；保留原始索引用于定位。`surfacePatches` 保存 `{triangle, part, vertices}`：渲染时跳过指定原三角形，使用保留 UV 的细分面，并给皮面、头发和五官施加相同凹陷场。不能仅移动稀疏的眼睛顶点，否则会被密集皮面误挡。导出样例基于各自角色 `idle:0` 的实际拟合，不能作为无骨骼的固定贴片直接盖到未裁切模型上。

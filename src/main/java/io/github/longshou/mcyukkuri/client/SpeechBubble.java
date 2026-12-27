@@ -40,6 +40,7 @@ public final class SpeechBubble {
         int width=layout.width;
         float alpha = (float)Math.min(1, left / 10.0);
         if (alpha < .08f) return;
+        PlaytestMarkClient.observeBubble(entity, entity.getDialogueKey(), layout.text, layout.totalLines);
         float bottom = -7, top = bottom - count * (mc.font.lineHeight + 2) - 6;
         pose.pushPose();
         double modelTop = entity.profile().houseBody() ? .35 : entity.getVariant().assetId().endsWith("marisa") ? 1.25 : .87;
@@ -101,10 +102,10 @@ public final class SpeechBubble {
             Layout cached=LAYOUTS.get(cacheKey);
             if(cached!=null&&cached.language==language&&cached.font==font)return cached;
             List<FormattedCharSequence> lines=font.split(Component.literal(text),LINE_WIDTH);
-            int count=Math.min(4,lines.size()),width=24;
+            int totalLines=lines.size(),count=Math.min(4,totalLines),width=24;
             int[] widths=new int[count];
             for(int i=0;i<count;i++){widths[i]=font.width(lines.get(i));width=Math.max(width,widths[i]);}
-            Layout layout=new Layout(List.copyOf(lines.subList(0,count)),widths,count,width,language,font);
+            Layout layout=new Layout(List.copyOf(lines.subList(0,count)),widths,count,width,totalLines,text,language,font);
             LAYOUTS.put(cacheKey,layout);
             return layout;
         }
@@ -123,7 +124,7 @@ public final class SpeechBubble {
         synchronized(LAYOUTS){LAYOUTS.clear();}
     }
 
-    private record Layout(List<FormattedCharSequence> lines,int[] widths,int count,int width,Language language,Font font){}
+    private record Layout(List<FormattedCharSequence> lines,int[] widths,int count,int width,int totalLines,String text,Language language,Font font){}
 
     private static void quad(VertexConsumer out, Matrix4f matrix, float x0, float y0, float x1, float y1, float z, int color, int light) {
         out.addVertex(matrix, x0, y0, z).setColor(color).setLight(light);

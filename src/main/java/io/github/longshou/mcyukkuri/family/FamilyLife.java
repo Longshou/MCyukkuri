@@ -142,6 +142,7 @@ public final class FamilyLife {
     public boolean watchingHome() { return task == Task.WATCH_HOME; }
     /** A feed errand still looking for food holds nothing in the mouth: it is cheap to give up for a stronger errand. */
     public boolean searchingFood() { return task == Task.FEED_CHILD && feeding.carrying().isEmpty(); }
+    public boolean takeGiftForYoung(YukkuriEntity child, ItemStack one) { return feeding.takeGift(child, one); }
     /** The held errand's strength now: a feed that has found no food yet weighs less than one with the meal in hand
      *  (a newborn's first meal keeps its own: her ordinary appetite does not call her off it). */
     public Desire heldDesire(Desire held) {
@@ -174,8 +175,7 @@ public final class FamilyLife {
     private UUID partner;
     private float birthScale;
     private int conceptions, recovery, wait, taskTicks, spentStemCount;
-    /** She was drained by a stem and has not yet fed or slept back above the thinning thresholds (saved with her). */
-    private boolean stemDrained;
+    private float nourishmentCarry;
     private float spentStemVariation=1;
     private boolean initialized, awaitingLanding, juvenileVoice;
     private boolean sterile;
@@ -1003,8 +1003,6 @@ public final class FamilyLife {
         FamilyData.get(level()).importPartner(entity);
         if(!entity.isAlive()){if(entity.isVehicle())entity.motor().interrupt("carrier_dead");return;}
         carry.tick();
-        // The drain look fades with her recovery, not with the brood.
-        if(stemDrained&&drainStage()==0)stemDrained=false;
         var finished=brood();
         if(finished!=null&&!finished.cancelled&&finished.kind==FamilyData.BirthKind.STEM&&finished.complete())finishStem(finished);
         else if(finished!=null&&!finished.cancelled&&finished.kind==FamilyData.BirthKind.LIVE&&finished.complete())delivered(finished);
@@ -1145,7 +1143,10 @@ public final class FamilyLife {
             GameplayLog.event(entity, "growth", "age boundary age={} stage={} subadult={} elder={} nourishment={} scale={}",
                     age, stage, subadult(), elder(), nourishment, scale);
         if(becameAdult)entity.subspecies().resolveAdultDeibu();
-        if(entity.life().nutrition()>=45&&entity.getHealth()>=entity.getMaxHealth()*.6)nourishment++;
+        if(entity.life().nutrition()>=45&&entity.getHealth()>=entity.getMaxHealth()*.6){
+            nourishmentCarry+=entity.conditions().effects().growth();
+            if(nourishmentCarry>=1f){int add=(int)nourishmentCarry;nourishment+=add;nourishmentCarry-=add;}
+        }
         if(!awaitingLanding&&entity.tickCount%GROW_INTERVAL==0&&entity.life().nutrition()>=35)grow(false);
     }
     private UUID stemWarningBrood;
@@ -1176,7 +1177,8 @@ public final class FamilyLife {
         float before=entity.life().nutrition(),spent=Math.min(cost,before);
         entity.life().spendNutrition(spent);
         if(brood.fastStem&&entity.life().nutrition()<=0&&brood.emptyAt<0)brood.emptyAt=elapsed;
-        if(entity.life().nutrition()<StemDrain.THIN_NUTRITION)stemDrained=true;
+        float strain=io.github.longshou.mcyukkuri.body.MalnutritionRule.stemDrawSpike(spent,cost-spent,entity.life().nutrition());
+        if(strain>0f)entity.conditions().spike(io.github.longshou.mcyukkuri.body.MalnutritionRule.ID,strain,"stem_birth");
         if(spent<cost){
             float healthBefore=entity.getHealth();
             float damage=brood.fastStem?StemDrain.damage(cost-spent,healthBefore,elapsed,brood.emptyAt)
@@ -1264,6 +1266,8 @@ public final class FamilyLife {
     void delivered(FamilyData.Brood b){
         if(gestation==null||!gestation.equals(b.id))return;
         gestation=null;recovery=Math.max(recovery,FamilyConfig.RECOVERY.get());
+        float birthStrain=io.github.longshou.mcyukkuri.body.MalnutritionRule.liveBirthSpike(b.children.size(),entity.life().nutrition());
+        entity.conditions().spike(io.github.longshou.mcyukkuri.body.MalnutritionRule.ID,birthStrain,"live_birth");
         GameplayLog.event(entity,"family","delivery complete brood={} recovery={} newborn={}",b.id,LiveBirthGeometry.RECOVERY,b.children.getLast().id);
     }
     /** Visible pregnancy and the brief post-delivery recovery of the mother's belly. */
@@ -1679,7 +1683,9 @@ public final class FamilyLife {
         var brood=FamilyData.get(level()).unreceivedAftermath(entity.getUUID(),gestation);
         if(brood==null)return;
         endBreedingPeriod();gestation=brood.id;conceptions++;recovery=FamilyConfig.RECOVERY.get();
-        spentStemCount=0;stemDrained=true;
+        spentStemCount=0;
+        entity.conditions().spike(io.github.longshou.mcyukkuri.body.MalnutritionRule.ID,
+                io.github.longshou.mcyukkuri.body.MalnutritionRule.AFTERMATH_SPIKE,"aftermath");
         stop();entity.setPersistenceRequired();
         entity.life().applyEnvironment(0,0,8);entity.pet().addStress(25);
         entity.mind().felt(EmotionEvent.FRIGHTENED);Performances.play(entity,"fear.aftermath",Facts.of("aftermath_shock"));
@@ -1706,10 +1712,10 @@ public final class FamilyLife {
     private static boolean attachedStem(FamilyData.Brood b){
         return b!=null&&b.kind==FamilyData.BirthKind.STEM&&!b.cancelled&&!b.complete();
     }
-    /** Visible drain: 0 none, 1 carrying after an attack, 2 thinning, 3 weak. */
+    /** Active aftermath stem carrying: 0 none, 1 carrying. Chronic depletion lives in {@code Conditions}. */
     public int drainStage() {
-        var b=brood();boolean aftermath=attachedStem(b)&&b.incidentSource!=null;
-        return StemDrain.stage(aftermath,stemDrained,entity.life().nutrition(),entity.life().energy());
+        var b=brood();
+        return StemDrain.stage(attachedStem(b)&&b.incidentSource!=null);
     }
     /** Manufactured filling has no identified father and does not create or replace a partner. */
     public void assisted(UUID brood) {
@@ -1727,6 +1733,7 @@ public final class FamilyLife {
                 &&!entity.life().hasUrgentNeed()&&!entity.life().isSleeping()&&entity.life().mealTicks()==0
                 &&entity.life().nutrition()>=65&&entity.life().energy()>=50&&entity.life().hygiene()>=40
                 &&entity.getHealth()>=entity.getMaxHealth()*.8&&entity.body().condition().readyForReproduction()
+                &&!entity.conditions().blocksConception()
                 &&nestStand()!=null;
     }
     public void partnerConceived(UUID other) {
@@ -3223,6 +3230,7 @@ public final class FamilyLife {
                 || entity.getUUID().equals(other.family().fosterParent()) && other.family().orphaned();
     }
     private void tickPressure() {
+        if (entity.conditions().blocksConception()) return;
         var life = entity.life();
         var body = entity.body();
         var liked = visibleLikedAdult();
@@ -3256,7 +3264,7 @@ public final class FamilyLife {
         tag.putBoolean("Initialized",initialized);tag.putBoolean("AwaitingLanding",awaitingLanding);tag.putBoolean("JuvenileVoice",juvenileVoice);
         tag.putBoolean("Sterile",sterile);tag.putInt("Stimulation",stimulation);
         tag.putFloat("PentUp", pentUp);
-        tag.putBoolean("BabyTalk",babyTalk);tag.putInt("SexDrive",sexDrive);tag.putBoolean("StemDrained",stemDrained);
+        tag.putBoolean("BabyTalk",babyTalk);tag.putInt("SexDrive",sexDrive);
         if(awaitingLanding&&launch!=null)tag.put("BirthLaunch",BirthLaunch.save(launch));
         if(awaitingLanding&&launch!=null&&launched)tag.putBoolean("BirthLaunched",true);
         birth.save(tag);
@@ -3282,7 +3290,6 @@ public final class FamilyLife {
         sterile=tag.getBoolean("Sterile");stimulation=Math.clamp(tag.getInt("Stimulation"),0,1200);
         pentUp = pressureEligible() ? Math.clamp(tag.getFloat("PentUp"), 0, 100) : 0;
         babyTalk=tag.getBoolean("BabyTalk");sexDrive=Math.clamp(tag.getInt("SexDrive"),0,BREEDING_PERIOD_TICKS);
-        stemDrained=tag.getBoolean("StemDrained");
         launch=awaitingLanding&&tag.contains("BirthLaunch",Tag.TAG_COMPOUND)
                 ?BirthLaunch.load(tag.getCompound("BirthLaunch")):null;
         launched=launch!=null&&tag.getBoolean("BirthLaunched");

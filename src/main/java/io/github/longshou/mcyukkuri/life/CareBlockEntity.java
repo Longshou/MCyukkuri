@@ -247,23 +247,23 @@ public final class CareBlockEntity extends BlockEntity implements Container {
         return before;
     }
     public boolean hasFood() {
-        return hasFood(stack -> stack.is(YukkuriEntity.FOOD));
+        return hasFood(FoodTable::bowlFood);
     }
     public boolean hasFood(Predicate<ItemStack> accepts) {
         return !peekFood(accepts).isEmpty();
     }
     ItemStack peekFood(Predicate<ItemStack> accepts) {
         if (kind() != CareBlock.Kind.BOWL) return ItemStack.EMPTY;
-        for (var stack : items) if (!stack.isEmpty() && stack.is(YukkuriEntity.FOOD) && accepts.test(stack)) return stack;
+        for (var stack : items) if (!stack.isEmpty() && FoodTable.bowlFood(stack) && accepts.test(stack)) return stack;
         return ItemStack.EMPTY;
     }
     /** Called only after the consumer rechecks distance, line of sight and hunger. */
     public ItemStack takeFood() {
-        return takeFood(stack -> stack.is(YukkuriEntity.FOOD));
+        return takeFood(FoodTable::bowlFood);
     }
     public ItemStack takeFood(Predicate<ItemStack> accepts) {
         if (kind() != CareBlock.Kind.BOWL) return ItemStack.EMPTY;
-        for (int i=0; i<items.size(); i++) if (items.get(i).is(YukkuriEntity.FOOD) && accepts.test(items.get(i))) return removeItem(i, 1);
+        for (int i=0; i<items.size(); i++) if (FoodTable.bowlFood(items.get(i)) && accepts.test(items.get(i))) return removeItem(i, 1);
         return ItemStack.EMPTY;
     }
     /** The bowl keeps its portion until the actual receiver takes it. A refused spawn or mouth leaves the bowl intact. */
@@ -271,14 +271,40 @@ public final class CareBlockEntity extends BlockEntity implements Container {
         if (kind() != CareBlock.Kind.BOWL) return false;
         for (int slot = 0; slot < items.size(); slot++) {
             var source = items.get(slot);
-            if (!source.is(YukkuriEntity.FOOD) || !accepts.test(source)) continue;
+            if (!FoodTable.bowlFood(source) || !accepts.test(source)) continue;
             if (!receiver.test(source.copyWithCount(1))) return false;
             removeItem(slot, 1);
             return true;
         }
         return false;
     }
-    public int foodCount() { return items.stream().filter(s -> s.is(YukkuriEntity.FOOD)).mapToInt(ItemStack::getCount).sum(); }
+    /** Inserts one portion (or up to a stack when {@code all}) into the bowl; returns the number placed. */
+    int insertFood(ItemStack stack, boolean all) {
+        if (kind() != CareBlock.Kind.BOWL || !FoodTable.bowlFood(stack)) return 0;
+        boolean stocked = hasFood();
+        int left = all ? stack.getCount() : 1;
+        int placed = 0;
+        for (int slot = 0; slot < items.size() && left > 0; slot++) {
+            ItemStack cur = items.get(slot);
+            if (cur.isEmpty()) {
+                int take = Math.min(left, getMaxStackSize(stack));
+                items.set(slot, stack.copyWithCount(take));
+                left -= take;
+                placed += take;
+            } else if (ItemStack.isSameItemSameComponents(cur, stack) && cur.getCount() < getMaxStackSize(cur)) {
+                int take = Math.min(left, getMaxStackSize(cur) - cur.getCount());
+                cur.grow(take);
+                left -= take;
+                placed += take;
+            }
+        }
+        if (placed > 0) {
+            changed();
+            if (!stocked && hasFood()) announce(Cue.FOOD_IN_BOWL, null);
+        }
+        return placed;
+    }
+    public int foodCount() { return items.stream().filter(FoodTable::bowlFood).mapToInt(ItemStack::getCount).sum(); }
     private void changed() {
         setChanged();
     }
@@ -319,7 +345,7 @@ public final class CareBlockEntity extends BlockEntity implements Container {
         if (kind() == CareBlock.Kind.WATERER) tag.putInt("Water", water);
         tag.putInt("FoodCount",foodCount());
         if(!pattern.isEmpty())tag.putString("Pattern",pattern);
-        ItemStack food = items.stream().filter(stack -> stack.is(YukkuriEntity.FOOD)).findFirst().orElse(ItemStack.EMPTY);
+        ItemStack food = items.stream().filter(FoodTable::bowlFood).findFirst().orElse(ItemStack.EMPTY);
         if (!food.isEmpty()) tag.put("DisplayFood", food.copyWithCount(1).save(registries));
         return tag;
     }

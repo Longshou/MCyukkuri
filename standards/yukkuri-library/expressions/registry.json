@@ -2066,7 +2066,7 @@
     },
     "starved_white": {
       "name": ["饿翻白眼", "翻着白眼，脸上没有血色，口水拉成一条线"],
-      "approved": {"card": "face-complex-r1.13", "rev": "73b1e171918bf1212fef43f36651a4de5815f15c"},
+      "approved": {"card": "face-hunger-r2.3", "rev": "fe5eeb6f5f3eed9f075c248e209666ed551b1dbb"},
       "kind": "standard",
       "family": "body",
       "rung": 0,
@@ -2090,6 +2090,88 @@
       "family": "anger",
       "rung": -0.2,
       "tags": ["annoyed"],
+      "intensity": 1
+    },
+    "gruff_care": {
+      "name": ["凶着脸嘟囔", "压着眉、压着眼皮往下看，脸有点红，嘴软软地张开一点嘟囔；脸是凶的，心里疼它"],
+      "approved": {"card": "face-gruff-r1.2", "rev": "62982ba75f57be06f27ba6e79644ee1d52b6dc8d"},
+      "kind": "standard",
+      "family": "anger",
+      "rung": -0.2,
+      "tags": ["annoyed"],
+      "intensity": 1
+    },
+    "food_squeal": {
+      "name": ["馋得直叫", "两眼挤成一团，张嘴叫起来，口水直流"],
+      "approved": {"card": "face-food-r8.1", "rev": "351fe98493e48506249ebc3ec43534fe9388d07b"},
+      "kind": "standard",
+      "family": "body",
+      "rung": 0,
+      "tags": ["craving"],
+      "intensity": 2,
+      "open_mouth": true
+    },
+    "birth_glad_closed": {
+      "name": ["累了，闭眼笑", "闭着眼，眼下一道累出来的印子，抿嘴笑"],
+      "approved": {"card": "birth-faces-r7.1", "rev": "351fe98493e48506249ebc3ec43534fe9388d07b"},
+      "kind": "standard",
+      "family": "joy",
+      "rung": 0,
+      "tags": ["affection", "relief"],
+      "intensity": 1
+    },
+    "birth_glad_smile": {
+      "name": ["累了，眯眼笑", "笑眯着眼，眼下一道累出来的印子"],
+      "approved": {"card": "birth-faces-r7.1", "rev": "351fe98493e48506249ebc3ec43534fe9388d07b"},
+      "kind": "standard",
+      "family": "joy",
+      "rung": 0,
+      "tags": ["affection", "relief"],
+      "intensity": 1
+    },
+    "birth_glad_look": {
+      "name": ["累了，低头看孩子", "睁着眼往下看孩子，抿嘴笑"],
+      "approved": {"card": "birth-faces-r7.1", "rev": "351fe98493e48506249ebc3ec43534fe9388d07b"},
+      "kind": "standard",
+      "family": "joy",
+      "rung": 0,
+      "tags": ["affection", "relief"],
+      "intensity": 1
+    },
+    "birth_glad_relief": {
+      "name": ["累了，抬头松口气", "抬着眼，嘴微微张开，长出一口气"],
+      "approved": {"card": "birth-faces-r7.1", "rev": "351fe98493e48506249ebc3ec43534fe9388d07b"},
+      "kind": "standard",
+      "family": "joy",
+      "rung": 0,
+      "tags": ["affection", "relief"],
+      "intensity": 1
+    },
+    "birth_glad_heavy": {
+      "name": ["累了，眼皮发沉", "眼皮快撑不住了，看着前面轻轻笑"],
+      "approved": {"card": "birth-faces-r7.1", "rev": "351fe98493e48506249ebc3ec43534fe9388d07b"},
+      "kind": "standard",
+      "family": "joy",
+      "rung": 0,
+      "tags": ["affection", "relief"],
+      "intensity": 1
+    },
+    "birth_glad_wink": {
+      "name": ["累了，睁一只眼", "一只眼闭着歇气，一只眼勉强睁开，抿嘴笑"],
+      "approved": {"card": "birth-faces-r7.1", "rev": "351fe98493e48506249ebc3ec43534fe9388d07b"},
+      "kind": "standard",
+      "family": "joy",
+      "rung": 0,
+      "tags": ["affection", "relief"],
+      "intensity": 1
+    },
+    "birth_glad_laugh": {
+      "name": ["累了，眯一只眼笑开", "一只眼笑眯了，一只眼看着，张嘴喘着气笑"],
+      "approved": {"card": "birth-faces-r7.1", "rev": "351fe98493e48506249ebc3ec43534fe9388d07b"},
+      "kind": "standard",
+      "family": "joy",
+      "rung": 0,
+      "tags": ["affection", "relief"],
       "intensity": 1
     },
     "pleased_aside": {

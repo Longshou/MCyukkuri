@@ -6,6 +6,9 @@ import io.github.longshou.mcyukkuri.interaction.CareAction;
 import io.github.longshou.mcyukkuri.interaction.FoodAnswer;
 import io.github.longshou.mcyukkuri.interaction.InteractionDispatch;
 import io.github.longshou.mcyukkuri.life.Consumables;
+import io.github.longshou.mcyukkuri.life.FeedingResponse;
+import io.github.longshou.mcyukkuri.life.FoodTable;
+import io.github.longshou.mcyukkuri.life.HungerDrive;
 import io.github.longshou.mcyukkuri.life.InfantFood;
 import io.github.longshou.mcyukkuri.life.Sweets;
 import io.github.longshou.mcyukkuri.life.Toxins;
@@ -56,10 +59,7 @@ final class YukkuriInteractions {
                 return InteractionDispatch.openCutter(server,owner)?InteractionResult.CONSUME:InteractionResult.FAIL;
             return InteractionResult.sidedSuccess(owner.level().isClientSide);
         }
-        boolean food = stack.is(YukkuriEntity.FOOD) && owner.profile().diet().plants() || Toxins.dose(stack) > 0 || InfantFood.isMash(stack)
-                || Consumables.kind(stack) == Consumables.Kind.SPICY
-                || owner.profile().diet().eats(stack) || owner.profile().houseBody() && stack.is(ModItems.FOOD_SCRAP.get())
-                || stack.is(ModItems.WASTE.get()) && (owner.level().isClientSide || owner.life().acceptsFood(stack));
+        boolean food = FoodTable.feedableTo(stack, owner);
         if(!food)return owner.mobInteractBase(player,hand);
         if(owner.level().isClientSide)return InteractionResult.SUCCESS;
         // A broken mind takes no food by hand and shows no refusal: the face is held and the item stays in the hand.
@@ -86,8 +86,9 @@ final class YukkuriInteractions {
             return InteractionResult.CONSUME;
         }
         if(prepared&&!InteractionDispatch.requireReach(player,owner,3))return InteractionResult.FAIL;
+        boolean weakHand = !prepared && owner.life().isWeakForHandFeed() && FoodTable.easyForWeak(stack) && owner.life().acceptsFood(stack);
         boolean mayFeed = prepared ? owner.life().canReceiveCareFood(stack)
-                : owner.life().acceptsFood(stack) && (owner.life().canEat() || owner.life().canTakeSweet(stack));
+                : weakHand || owner.life().acceptsFood(stack) && (owner.life().canEat() || owner.life().canTakeSweet(stack));
         if (!mayFeed) {
             GameplayLog.limited(owner,"interaction","food_unaccepted",20,"food refused; player={} item={} reason={} nutrition={}",
                     player.getUUID(),stack.getItem(),owner.life().fed(stack)?"full":"cannot_eat",owner.life().nutrition());
@@ -96,12 +97,26 @@ final class YukkuriInteractions {
         }
         int before=stack.getCount();
         ItemStack one = stack.copyWithCount(1);
+        boolean harmful = Consumables.kind(one) == Consumables.Kind.SPICY || Toxins.dose(one) > 0;
+        YukkuriEntity youngForGift = !prepared && !weakHand && !harmful ? hungryYoungForOffer() : null;
+        if (youngForGift != null && owner.life().nutrition() >= 50f
+                && owner.life().personality().temperament().caring() >= 0.48
+                && owner.family().takeGiftForYoung(youngForGift, one)) {
+            if (!player.getAbilities().instabuild) stack.shrink(1);
+            Performances.play(owner, "joy.food_for_child", Facts.of("food_for_child").to(player));
+            GameplayLog.event(owner, "meal", "feed_response answer=TAKE_HOME item={} feeder={} young={}",
+                    one.getItem(), player.getUUID(), youngForGift.getUUID());
+            return InteractionResult.CONSUME;
+        }
         boolean fed = prepared ? owner.life().beginPreparedMeal(ownerMash ? InfantFood.mash(one, player.getUUID()) : one, player.getUUID())
+                : weakHand && (owner.body().dying() || !owner.life().canEat())
+                ? owner.life().beginWeakHandMeal(one, player.getUUID())
                 : owner.life().beginOfferedMeal(one, player);
         if (fed && !player.getAbilities().instabuild) stack.shrink(1);
+        if (fed && !owner.family().adult()) notifyParentsOfFeed(player, one, harmful);
         if (prepared && !fed) declines(player, one);
-        GameplayLog.event(owner,"interaction","food offered; player={} item={} meal_started={} item_count={} -> {} prepared={}",
-                player.getUUID(),one.getItem(),fed,before,stack.getCount(),prepared);
+        GameplayLog.event(owner,"interaction","food offered; player={} item={} meal_started={} item_count={} -> {} prepared={} weak={}",
+                player.getUUID(),one.getItem(),fed,before,stack.getCount(),prepared,weakHand);
         return InteractionResult.CONSUME;
     }
     /** It does not take {@code food} from {@code giver}: it looks at what is held out and answers ({@link FoodAnswer}). */
@@ -134,10 +149,37 @@ final class YukkuriInteractions {
                 answer, shown, giver.getUUID(), food.getItem(), owner.life().nutrition(), contact.wariness());
     }
 
-    private boolean hungryYoungNear() {
-        return owner.family().adult() && !owner.level().getEntitiesOfClass(YukkuriEntity.class, owner.getBoundingBox().inflate(YOUNG_NEAR),
+    private YukkuriEntity hungryYoungForOffer() {
+        if (!owner.family().adult()) return null;
+        return owner.level().getEntitiesOfClass(YukkuriEntity.class, owner.getBoundingBox().inflate(YOUNG_NEAR),
                 young -> young != owner && young.isAlive() && !young.family().adult() && owner.family().caresFor(young)
-                        && young.life().needsFood() && Senses.sees(owner, young)).isEmpty();
+                        && young.life().needsFood() && Senses.sees(owner, young)).stream().findFirst().orElse(null);
+    }
+
+    private boolean hungryYoungNear() {
+        return hungryYoungForOffer() != null;
+    }
+
+    private void notifyParentsOfFeed(Player feeder, ItemStack food, boolean harmful) {
+        for (var parent : owner.level().getEntitiesOfClass(YukkuriEntity.class, owner.getBoundingBox().inflate(10),
+                p -> p != owner && p.isAlive() && p.family().adult() && p.family().caresFor(owner) && Senses.sees(p, owner))) {
+            var contact = SocialDisposition.contact(parent, feeder);
+            var mood = FeedingResponse.parentSawFeed(harmful, parent.pet().owned(feeder), contact.closeness(), contact.wariness());
+            parent.getLookControl().setLookAt(feeder, 25, 25);
+            switch (mood) {
+                case GLAD -> {
+                    parent.life().personality().relationshipChanged(feeder.getUUID(), 3, 0);
+                    Performances.play(parent, "joy.food_full", Facts.of("request_thanks").to(feeder));
+                }
+                case WARY -> Performances.play(parent, "fear.food_suspicious", Facts.of("food_suspicious").to(feeder));
+                case ANGRY -> {
+                    parent.life().personality().relationshipChanged(feeder.getUUID(), -6, 4);
+                    Performances.play(parent, "anger.food_proud", Facts.of("scorn_hurt").to(feeder));
+                }
+            }
+            GameplayLog.event(parent, "interaction", "parent_saw_feed young={} player={} item={} mood={}",
+                    owner.getUUID(), feeder.getUUID(), food.getItem(), mood);
+        }
     }
 
     /** A pet of any owner or an unowned individual takes a lead; a house body never does. Who may attach it is decided in InteractionDispatch. */

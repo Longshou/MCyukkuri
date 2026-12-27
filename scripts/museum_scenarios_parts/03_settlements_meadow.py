@@ -295,6 +295,79 @@ add('care_attitude', 'meadow', '照料时的态度：洗涤与油粮', '照料�
                r'\[meal\][^\n]* swallowed item=mcyukkuri:oil_grain_premium '],
                verify=_dirt_snub_verify, verify_trace=True))
 
+add('food_table', 'meadow', '食物表与多种喂食方式', '食物表与多种喂食方式',
+    '面前三只性格不同的成体（左起：胆怯谨慎的爱丽丝、温柔有礼的灵梦与她的饿宝宝、大胆贪吃的魔理沙），脚前摆着六种食物（嫩草、苹果、甜浆果、棕蘑菇、布丁、超辣油粮）和一个空食盆。',
+    '约 1–3 分钟', [
+        yk('alice', -6, 0, 'food_shy', uuid=uid('food_table', 'shy'), nutrition=50, boldness=15, friendliness=45, self_control=55, picky=70, yaw=180, lead=True, label='胆小谨慎·爱丽丝'),
+        yk('reimu', 0, 0, 'food_polite', uuid=uid('food_table', 'polite'), nutrition=56, boldness=50, friendliness=88, attachment=80, self_control=78, picky=45, yaw=180, label='温柔亲油·灵梦'),
+        yk('reimu', 2, 0, 'food_child', uuid=uid('food_table', 'child'), stage='baby', nutrition=24, yaw=180, label='饿宝宝'),
+        f'yukkuri scenario kin {sel("food_polite")} {sel("food_child")} false',
+        yk('marisa', 6, 0, 'food_bold', uuid=uid('food_table', 'bold'), nutrition=52, boldness=88, friendliness=20, self_control=20, picky=40, yaw=180, label='大胆贪吃·魔理沙'),
+        item('minecraft:short_grass', 1, -5, 2.5, name='ft_grass'),
+        item('minecraft:apple', 1, -3, 2.5, name='ft_apple'),
+        item('minecraft:sweet_berries', 1, -1, 2.5, name='ft_berry'),
+        item('minecraft:brown_mushroom', 1, 1, 2.5, name='ft_mush'),
+        item('mcyukkuri:custard_pudding', 1, 3, 2.5, name='ft_pudding'),
+        item('mcyukkuri:spicy_grain', 1, 5, 2.5, name='ft_spicy'),
+        block(0, 0, 4, 'mcyukkuri:food_bowl'),
+    ], give=[
+        'minecraft:spyglass', 'mcyukkuri:custard_pudding 4', 'mcyukkuri:sweet_candy 4',
+        'minecraft:apple 8', 'mcyukkuri:oil_grain_regular 8', 'minecraft:short_grass 4', 'mcyukkuri:spicy_grain 2',
+    ], env=DAY, vantage=(0, 11),
+    reads=[(label, f'yukkuri status {sel(n)} raw') for n, label in [
+        ('food_shy', '读胆小爱丽丝'), ('food_polite', '读亲油灵梦'), ('food_child', '读幼体'), ('food_bold', '读贪吃魔理沙')]],
+    smoke=dict(ticks=320, forbid=[], commands=[
+        (40, f'yukkuri scenario care_click {sel("food_bold")} premium_grain'),
+        (45, f'yukkuri scenario care_click {sel("food_polite")} premium_grain'),
+        (140, f'yukkuri scenario care_click {sel("food_shy")} budget_grain'),
+    ], expect=[
+        r'\[meal\][^\n]* swallowed item=',
+        r'\[meal\][^\n]* remembered good_food ',
+        r'\[meal\][^\n]* feed_response ',
+    ]))
+
+
+_mal_sick, _mal_well = (_uuid_text('malnutrition_care', n) for n in ('sick', 'well'))
+
+
+def _malnutrition_care_verify(window):
+    if not re.search(rf'\[body\][^\n]*uuid={_mal_sick}[^\n]* condition malnutrition false->true\b', window):
+        return 'mal_sick must enter malnutrition at setup'
+    if not re.search(rf'\[body\][^\n]*uuid={_mal_sick}[^\n]* condition malnutrition true->false\b', window):
+        return 'mal_sick must recover from malnutrition after sustained premium feeding'
+    if re.search(rf'\[body\][^\n]*uuid={_mal_well}[^\n]* condition malnutrition false->true\b', window):
+        return 'mal_well must stay healthy throughout'
+    return None
+
+
+add('malnutrition_care', 'meadow', '营养不良对比与调理恢复', '营养不良对比与恢复',
+    '左边的灵梦营养不良（干皱脸、肤色发灰略窄、卡片显示「营养不良」，无档位），右边的灵梦健康饱满，方便并排对比。'
+    '给左边的灵梦喂高级油粮或苹果保持营养≥75并让它在丝绒窝休息，可看到她逐步恢复；用 /tick rate 60 加快观察。',
+    '约 5 分钟（可加速）', [
+        *shed(-3, -4), block(-3, 0, -4, 'mcyukkuri:velvet_nest[facing=south]'),
+        *shed(3, -4), block(3, 0, -4, 'mcyukkuri:velvet_nest[facing=south]'),
+        yk('reimu', -3, 0, 'mal_sick', uuid=uid('malnutrition_care', 'sick'), yaw=0,
+           nutrition=70, energy=85, boldness=50, friendliness=75, attachment=75, label='营养不良·灵梦'),
+        yk('reimu', 3, 0, 'mal_well', uuid=uid('malnutrition_care', 'well'), yaw=0,
+           nutrition=85, energy=85, boldness=50, friendliness=75, attachment=75, label='健康·灵梦'),
+        *own('mal_sick'), *own('mal_well'),
+        home('mal_sick', -3, -4), home('mal_well', 3, -4),
+        item('mcyukkuri:oil_grain_premium', 1, -3, 1.8, name='mal_grain_a'),
+        item('minecraft:apple', 1, -2.4, 2.1, name='mal_apple_a'),
+    ], give=['minecraft:spyglass', 'mcyukkuri:oil_grain_premium 16', 'minecraft:apple 16'],
+    env=DAY, vantage=(0, 8),
+    late=[f'yukkuri status set {sel("mal_sick")} health.malnutrition 20.5'],
+    reads=[('读营养不良灵梦', f'yukkuri status {sel("mal_sick")} raw'),
+           ('读健康灵梦', f'yukkuri status {sel("mal_well")} raw')],
+    smoke=dict(ticks=5800, forbid=[r'\[body\][^\n]* death settled\b'], commands=[
+        (40, f'yukkuri scenario care_click {sel("mal_sick")} premium_grain'),
+        (2800, f'yukkuri scenario care_click {sel("mal_sick")} premium_grain'),
+    ], expect=[
+        r'\[body\][^\n]* condition malnutrition false->true\b',
+        r'\[meal\][^\n]* swallowed item=mcyukkuri:oil_grain_premium ',
+        r'\[body\][^\n]* condition malnutrition true->false\b',
+    ], verify=_malnutrition_care_verify))
+
 
 _wash_t, _wash_b = (_uuid_text('pet_wetcloth', n) for n in ('timid', 'bold'))
 

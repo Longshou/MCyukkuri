@@ -5,6 +5,7 @@ import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.headwear.HatGeometry;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatBehavior;
 import io.github.longshou.mcyukkuri.headwear.HatScale;
+import io.github.longshou.mcyukkuri.headwear.HeadTop;
 import io.github.longshou.mcyukkuri.headwear.HullBounds;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.headwear.HullSurface;
@@ -20,6 +21,7 @@ import io.github.longshou.mcyukkuri.motor.geom.HeightGrid;
 import io.github.longshou.mcyukkuri.motor.geom.Vec;
 import io.github.longshou.mcyukkuri.motor.surface.Floor;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import io.github.longshou.mcyukkuri.status.Sky;
 import io.github.longshou.mcyukkuri.status.StatusEvents;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -685,6 +687,34 @@ final class Waters {
         int sides = 0;
         for (var d : Direction.Plane.HORIZONTAL) if (!calm(level, p.relative(d))) sides++;
         return sides + (level.canSeeSky(p.above()) ? 0 : 2);
+    }
+
+    /** True when a body seated aboard this floating hat at calm cell {@code p} sits dry under overhanging leaves, a bank or a roof. */
+    static boolean shelteredWater(PlacedHatEntity hat, YukkuriEntity body, BlockPos p) {
+        var level = hat.level();
+        if (!calm(level, p)) return false;
+        double seatY = surface(level, p).y + Math.max(0.0, body.getY() - hat.getY());
+        double topY = seatY + HeadTop.height(body);
+        double half = body.getBbWidth() * 0.5;
+        double cx = p.getX() + 0.5, cz = p.getZ() + 0.5;
+        return Sky.roofCoversFootprint(level, cx - half, cz - half, cx + half, cz + half, seatY, topY);
+    }
+
+    /** Nearest reachable calm water cell under overhead cover (leaves, bank overhang, roof) within {@code range}, or null. */
+    static BlockPos rainShelter(PlacedHatEntity hat, YukkuriEntity body, int range) {
+        var from = cell(hat);
+        if (from == null) return null;
+        if (shelteredWater(hat, body, from)) return from;
+        var found = new ArrayList<BlockPos>();
+        for (var p : BlockPos.betweenClosed(from.offset(-range, 0, -range), from.offset(range, 0, range)))
+            if (shelteredWater(hat, body, p)) found.add(p.immutable());
+        found.sort(Comparator.comparingDouble(p -> p.distSqr(from)));
+        int asked = 0;
+        for (var p : found) {
+            if (asked++ >= ASKED) break;
+            if (!route(hat, p).isEmpty()) return p;
+        }
+        return null;
     }
 
     /** Still water a hull lies on through the night: a calm cell whose eight neighbours are all calm too (room for the hull, no current

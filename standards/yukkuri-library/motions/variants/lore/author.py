@@ -1919,38 +1919,28 @@ def supine_folds(model, c):
     return tracks
 
 
+# Degrees each joint of a plait turns toward the ground beside one on her back, root to tuft; its swing at the blow; how far the root turns out from the cheek; and
+# how deep it may lie in the cheek (model units): a root in its place matters more than a little contact (user 2026-12-27).
+SUPINE_BEND, SUPINE_SWING, SUPINE_OUT, SUPINE_TOUCH = (18, 30, 26, 14, 6, 0, 0), (0, 1, 3, 5, 7, 8, 8), 15, .25
+
+
 def supine_braid(model, name, samples, tracks, c, height):
-    """Drape the plait backwards under gravity. Its upper lock slides under the brim, the tuft trails on the ground."""
-    chain = hair_chain_bones(model, 'hand_right')
-    spec = {'hair_chain_keys': {'hand_right': {'group': 'braid_chain'}}, 'loop': False}
-    ident = model['id']
-    # A kotatsu's fixed skirt catches the plait at its front edge, before it can reach the ground.
-    caught = ident == 'marisa_kotatsu'
-    bend = (2, 3, 3, 2, 2, 0, -2) if caught else (20, 34, 27, 10, 5, 0, -23)
-    # Side clearance over the temple and maximum travel along the scalp, in fitted model units.
-    out, back = {'marisa': (.36, 2.44), 'marisa_face': (.36, 2.44), 'marisa_tsumuri': (.25, 5.66),
-                 'marisa_bean': (.55, 2.69), 'house_marisa': (.31, 1.94), 'marisa_kotatsu': (0., 0.)}[ident]
-    angles = [dict(bone=b, channel='rotation', keys=[]) for b in chain]
-    slide = dict(bone=chain[0], channel='position', keys=[])
-    braid = TOOLS['skinned'](model, lambda n: n.startswith('braid_lock_'))
-    for t, pitch, _, _ in tracks[1]['keys']:
-        # Unbend progressively with the roll onto the base, staying tucked clear of the cheek.
-        amount = smooth(pitch/c['lie'])
-        for k, (tr, angle) in enumerate(zip(angles, bend)):
-            tr['keys'].append([t, round(-angle*amount, 5), 0., round(12*amount, 5) if k == 0 and not caught else 0.])
-        # Bow around the round cheek on the way back to the standing pose.
-        dx, dz = out*amount+.08*back*math.sin(math.pi*amount), back*amount
-        if dz:
-            M = TOOLS['palette'](model, tracks+angles, t)
-            y = TOOLS['posed'](M, braid)[:, 1].min()
-            row = M[tracks[0]['bone'], 1]
-            # Leave 0.025 units for inter-key drift. When the body rocks away the tuft can lift off.
-            dz = min(dz, (y+row[0]*dx-.025)/-row[2])
-        slide['keys'].append([t, round(dx, 5), 0., round(dz, 5)])
-    tracks.extend(angles)
-    if not caught: tracks.append(slide)
+    """The plait of one on her back hangs from its root, which stays where it grows, down the side of the head: joint turns only, no joint is moved.
+    It trails the roll of the body, the tuft last, and swings out from the blow that threw her down."""
+    chain = hair_chain_bones(model, 'hand_right'); n = len(chain)
+    # A kotatsu's fixed skirt catches the plait at its front edge, before it can hang down.
+    caught = model['id'] == 'marisa_kotatsu'
+    bend = (2, 3, 3, 2, 2, 0, -2) if caught else SUPINE_BEND
+    pitch = [k[:2] for k in tracks[1]['keys']]; end = c['duration']
+    for k, bone in enumerate(chain):
+        keys = []
+        for t, _ in pitch:
+            amount = smooth(float(np.interp(t-.09*k/(n-1), *zip(*pitch)))/c['lie']); swing = 0.
+            if 'impact' in c['markers'] and not caught: swing = SUPINE_SWING[k]*math.sin(2*math.pi*max(0., t/.6-.15*k/(n-1)))*(1-t/end)**2
+            keys.append([t, round(swing-bend[k]*amount, 5), 0., round(SUPINE_OUT*amount, 5) if k == 0 and not caught else 0.])
+        tracks.append(dict(bone=bone, channel='rotation', keys=keys))
     BRAID_KEYS['continuity'](model, name, tracks)
-    appendage_gate(model, name, samples, tracks, spec, height, TOOLS['palette'])
+    appendage_gate(model, name, samples, tracks, {'hair_chain_keys': {'hand_right': {'group': 'braid_chain'}}, 'loop': False, 'touch': SUPINE_TOUCH}, height, TOOLS['palette'])
 
 
 def supine_body(pitch, flat, length, squash, c):
@@ -2471,7 +2461,7 @@ def appendage_gate(model, name, samples, all_tracks, c, height, palette):
             spec_map.update(c[field])
     if not spec_map:
         return {}
-    touch = BRAID_KEYS['TOUCH']
+    touch = c.get('touch', BRAID_KEYS['TOUCH'])
     span = lambda p: list(range(p['start'], p['start']+p['count']))
     bmap = {b['name']: i for i, b in enumerate(model['bones'])}
     root = bmap['root']
