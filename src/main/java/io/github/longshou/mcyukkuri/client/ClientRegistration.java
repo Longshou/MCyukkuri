@@ -104,6 +104,9 @@ public final class ClientRegistration {
         NeoForge.EVENT_BUS.addListener(EntityJoinLevelEvent.class, PoseNeighbors::join);
         NeoForge.EVENT_BUS.addListener(EntityLeaveLevelEvent.class, PoseNeighbors::leave);
         NeoForge.EVENT_BUS.addListener(LevelEvent.Unload.class, PoseNeighbors::unload);
+        NeoForge.EVENT_BUS.addListener(EntityJoinLevelEvent.class, BodyFoodMouthRenderer::join);
+        NeoForge.EVENT_BUS.addListener(EntityLeaveLevelEvent.class, BodyFoodMouthRenderer::leave);
+        NeoForge.EVENT_BUS.addListener(LevelEvent.Unload.class, BodyFoodMouthRenderer::unload);
         NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, RenderLevelStageEvent.class, PoseNeighbors::stage);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, true, InputEvent.InteractionKeyMappingTriggered.class, HatInteractionTrace::trace);
 

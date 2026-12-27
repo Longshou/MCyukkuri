@@ -27,7 +27,7 @@ public final class PropItemRenderer extends BlockEntityWithoutLevelRenderer {
         if(stack.is(ModItems.HOUSE_EGG.get()))name=HouseScrapRenderer.smallProp(stack);
         if(InfantFood.isMash(stack))name="food_mash_serving";
         if(stack.is(ModItems.REMAINS.get())){
-            var data=stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();
+            var data=stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).getUnsafe();
             pose.pushPose();pose.translate(.5,.2,.5);
             // Inventory icons fit the slot; the carried body retains the dead individual's size.
             float scale=context==ItemDisplayContext.GUI?(RemainsRenderer.asset(data).startsWith("house_")?2.5f:.8f):RemainsRenderer.renderScale(data);
@@ -41,8 +41,10 @@ public final class PropItemRenderer extends BlockEntityWithoutLevelRenderer {
             pose.popPose();
             return;
         }
-        if(stack.getItem() instanceof AccessoryItem){
-            String selected="accessory_"+stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getString("SourceModel");
+        boolean accessory=stack.getItem() instanceof AccessoryItem;
+        var accessoryTag=accessory?stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).getUnsafe():null;
+        if(accessory){
+            String selected="accessory_"+accessoryTag.getString("SourceModel");
             var kind=ModItems.aquaticHatKind(stack);
             if(kind.aquatic())name=kind.wornHat();
             else if(PropModels.has(selected))name=selected;
@@ -53,32 +55,30 @@ public final class PropItemRenderer extends BlockEntityWithoutLevelRenderer {
         float scale=gui?12/Math.max(1,PropModels.extent(name)):1;
         if(!gui&&stack.is(ModItems.HOUSE_EGG.get()))scale=HouseEggGeometry.MODEL_SCALE;
         if(!gui&&(stack.getItem() instanceof ShelterItem||stack.getItem() instanceof PlayItem))scale=12/Math.max(1,PropModels.extent(name));
-        if(!gui&&stack.getItem() instanceof AccessoryItem){
-            var tag=stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();
-            float size=tag.contains("SourceScale")?tag.getFloat("SourceScale"):1;
+        if(!gui&&accessory){
+            float size=accessoryTag.contains("SourceScale")?accessoryTag.getFloat("SourceScale"):1;
             // A held or dropped hat is drawn at the one hat size of its kind (HatScale), like the worn and set-down hat.
             size=HatScale.of(size,ModItems.aquaticHatKind(stack).ordinal());
             if(Float.isFinite(size))scale*=Math.clamp(size,.05f,4f);
         }
         pose.scale(scale,scale,scale);PropModels.center(name,pose,false);
-        if(stack.getItem() instanceof AccessoryItem&&hatDamage(stack)>0)
-            PropModels.renderHat(name,hatDamage(stack),-1,pose,buffers,light,overlay);
+        int damage=accessory?hatDamage(accessoryTag):0;
+        if(accessory&&damage>0)
+            PropModels.renderHat(name,damage,-1,pose,buffers,light,overlay);
         else PropModels.render(name,8,pose,buffers,light,overlay);
         if(!gui&&stack.getItem() instanceof CarrierItem)
             CarrierPresentation.render(stack,pose.last(),buffers,light,overlay);
-        if(stack.getItem() instanceof AccessoryItem){
-            var tag=stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();
-            YukkuriModel.renderDetachedBadge(name,tag.getInt("BadgeTier"),pose,buffers,light,overlay);
+        if(accessory){
+            YukkuriModel.renderDetachedBadge(name,accessoryTag.getInt("BadgeTier"),pose,buffers,light,overlay);
         }
         pose.popPose();
     }
-    private static int hatDamage(ItemStack stack){
-        var tag=stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();
+    private static int hatDamage(net.minecraft.nbt.CompoundTag tag){
         return tag.getInt("HatPieces")>0?3:Math.clamp(tag.getInt("HatDamage"),0,2);
     }
     /** One shared cloth patch for every piece, tinted by the source accessory's colour family. */
     private static void renderShard(ItemStack stack,ItemDisplayContext context,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
-        var tag=stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();
+        var tag=stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).getUnsafe();
         String name=HatDamageMask.shard();
         if(!PropModels.has(name))return;
         int[] tint=HatDamageMask.tint(tag.getString("SourceModel"));

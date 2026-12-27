@@ -11,7 +11,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/body/BodyLife.java": "00e92bce2e32c6a75c9a381c05c81821e4189405",
     "src/main/java/io/github/longshou/mcyukkuri/body/BodySigns.java": "3656c223adb622ca9b22869fa700f919646c4346",
     "src/main/java/io/github/longshou/mcyukkuri/body/InjuryModel.java": "a2e75fecb1f7aeba2c7ecdee8bec797c0594a466",
-    "src/main/java/io/github/longshou/mcyukkuri/interaction/OperationLife.java": "73b1a513fd76a5408c4163e2150e769b3916187e",
+    "src/main/java/io/github/longshou/mcyukkuri/interaction/OperationLife.java": "e1ee86d294a4c485125df8ddcc46ed5b9bbb63be",
     "standards/yukkuri-library/body-standard/features/deibu-mature/author.py": "9a52956c4b4368c2ceb189cb9ede86ab198c2848",
     "standards/yukkuri-library/drafts/body-marks/cavity.cjs": "a7c34199e860a4ab6ce539dd43b739a6188483eb",
     "standards/yukkuri-library/drafts/body-marks/export_wounds.py": "a599d13ebbca17a18d067c07f0f004cfbe58c37f",
@@ -91,16 +91,16 @@
     "src/main/java/io/github/longshou/mcyukkuri/pose": "88ec63384e3a",
     "src/main/java/io/github/longshou/mcyukkuri/pose/check": "549e32ae5161",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli": "0750f9b189c0",
-    "src/main/resources/assets/mcyukkuri/textures/entity/marisa": "2274718b0966",
-    "src/main/resources/assets/mcyukkuri/textures/entity/reimu": "2274718b0966"
+    "src/main/resources/assets/mcyukkuri/textures/entity/marisa": "cc28575173bd",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu": "cc28575173bd"
   },
   "producers": {
     "alice-appearance": "a6d23c47c44d55bf",
-    "ecology-expressions": "d6f4509b433905f9",
+    "ecology-expressions": "7c8abe2cf060698b",
     "motion-corrections": "917111466e0ec22b",
     "placement-fit": "fe2f49c6f76b13ae",
     "predator-assets": "8cdc23fc46bb9b9c",
-    "rare-forms": "367b542032820528",
+    "rare-forms": "dbb67b948c11d59d",
     "subspecies": "384791b4e6d87a17"
   },
   "untraced": [
@@ -109,8 +109,8 @@
   "ledger": {
     "path": "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/manifest.json",
     "kind": "hair_wounds",
-    "blob": "7cbd7a89bb7f7a8cedd82a39f5a7c88ca1e630a2",
-    "inputs_digest": "e5358c264801bdc48757871ef1bf8830d693d31b928975f1a2653c383ded7e39",
-    "outputs_digest": "6f3042b05ca837dc0f13431e6abb04c4b268606aa9f2fff82b71612c875499c4"
+    "blob": "caa7bdfe18090f6d4267ce656f440a9e9f6fba3e",
+    "inputs_digest": "4705ab4fe2d460743786b183957bd851711bf086d6faf60d165f2258a57bdc14",
+    "outputs_digest": "04a8e620b25d3f73ed417a6d6fb55dda150bb1fe83976f8ce16893d135faec0e"
   }
 }

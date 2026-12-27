@@ -17,7 +17,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/": "bd29bc0781f22c928058c47ca17efd9e6a860946d744a1035ff6bcba4f1a86f1",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "2c5f5f7ce5f9bb7d9a6319fcb510f2b3f2798b4b0a45400cde144d8edf78a8d0",
       "standards/yukkuri-library/drafts/remains/": "bd69364bc3580b8745c55b4a3da64e69589e9a4c4bbadc3cba88c65c58a8f8d4",
-      "standards/yukkuri-library/expressions/presets/": "fb2560dfa96a2a82d5e3b6fa013c9e89ef448b6638d8d34f2981f17f0c55b491"
+      "standards/yukkuri-library/expressions/presets/": "2e4b05b6b67445dffd3d5ee1769082771475414173bb1632f0b97aaeaccd0173"
     }
   },
   "outputs": {
@@ -230,9 +230,9 @@
       "standards/yukkuri-library/body-standard/": "8f1b37ae84f9c8df03bac76aff4e7d0bc62dc1a3072df96ef46a27c27485364b",
       "standards/yukkuri-library/drafts/remains/": "91490ac5511430e34849ed9adeb8b42427eb2a28e86eda9713c2019191661da4",
       "standards/yukkuri-library/ecology/house-yukkuri/": "b4a536879b7d3abd0a92f8933898dd609655a720e104834964e42963c85b45f9",
-      "standards/yukkuri-library/expressions/parts/": "0c0f300f9d393f75bfdf7d2361407023ee33417be184fb7799a30d6a50b9297c",
+      "standards/yukkuri-library/expressions/parts/": "cf32f3efc684ca9fb6df7191f5502e19864a28634881a3ae84dc08ee190d0ccc",
       "standards/yukkuri-library/expressions/presets/": "54ad9a6e69d4e1a90712aeebb0111b96d404d3dffa9da14ac7391507feae2a57",
-      "standards/yukkuri-library/provenance/": "4d9a1fb8fffaca748184ee5f002294d03a10e0bd51bec878e6da40281ccbc8cb",
+      "standards/yukkuri-library/provenance/": "c8dc5ce15b774af451115dea99f980276d60488ae0b3fddb5f9c5d99324d72de",
       "standards/yukkuri-library/subspecies/predator/": "dddb7d88ae1961b16cd9a170238918cfb5924f70af85fdd8f458c69edcdb346b",
       "standards/yukkuri-library/subspecies/predator/assembled/flandre/": "557313866700a4f311778e254d756a84e2660bb03d286205df534bdb870a24e6",
       "standards/yukkuri-library/subspecies/predator/assembled/remilia/": "6bee1f4adee300bdcab6736604f40d735bdc304879bd17606d6fca6306f3df30",
