@@ -48480,6 +48480,18 @@
   "dialogue.mcyukkuri.original.myon.kinbao.young.s_swaddle_show": "ちんぽ！ ほれ、みて くれ ぞ！ そだちざかり に も ばっちり ぞ！",
   "dialogue.mcyukkuri.original.remilia.young.s_swaddle_show": "ほら、もっと ちかく で みる が いい のだ！ にあってる だろう のだ！",
   "dialogue.mcyukkuri.original.flandre.young.s_swaddle_show": "うーっ！ ねえねえ みて みて、ふらん の きにいり の ぬの だよ！",
+  "dialogue.mcyukkuri.original.reimu.adult.db_deibu_developed": "ふふん！ きょうから この まるまるの からだは でいぶの もの よー！",
+  "dialogue.mcyukkuri.original.reimu.adult.db_idle_1": "ふふっ、おおきくて ぷにぷに、でいぶは いちばん ゆっくりな ゆ よー！",
+  "dialogue.mcyukkuri.original.reimu.adult.db_idle_2": "でいぶ こんなに まるいから、ここに いるだけで じゅうぶん いばっていい ね！",
+  "dialogue.mcyukkuri.original.reimu.adult.db_peer": "ねえ、ほそい ゆっ、さっさと でいぶに みちを あけて よー！",
+  "dialogue.mcyukkuri.original.reimu.adult.db_parent_accept_care": "ちっ、めんどう だなー！ でいぶが やすんでから みてあげる よ！",
+  "dialogue.mcyukkuri.original.reimu.adult.db_parent_feed_care": "ほら、これだけの くず でも でいぶから もらえるだけ ありがたく おもえ よー！",
+  "dialogue.mcyukkuri.original.reimu.adult.db_parent_meet_kin": "うるさい なー、でいぶの おなか まだ いっぱい じゃないのに ちかよらないで よー！",
+  "dialogue.mcyukkuri.original.reimu.adult.db_contest_won_food": "ふふん！ おいしいのは もちろん でいぶが さき よ、ちびは すみで みてて ね！",
+  "dialogue.mcyukkuri.original.reimu.adult.db_contest_puff": "でいぶに さからう の？ この たいかくを よく みる が いい よー！",
+  "dialogue.mcyukkuri.original.reimu.adult.db_food_delight": "あむあむ！ こんな あまいもの、やっぱり ぜんぶ でいぶの おなかに はいるべき ね！",
+  "dialogue.mcyukkuri.original.reimu.adult.db_food_full": "ぷっ…… でいぶは もう ぽんぽん よ、だれにも でいぶに しごと なんて させない ね！",
+  "dialogue.mcyukkuri.original.reimu.adult.db_home_declare": "こんな ひろい おうち、でいぶが ごろごろ するのに ぴったり ね！",
   "dialogue.mcyukkuri.original.cold.seek_warmth": "ゆぅ……ここは寒い、もっと暖かいところへいきたい。",
   "dialogue.mcyukkuri.original.need_toilet_urine": "おしっこ でそう！",
   "dialogue.mcyukkuri.original.need_toilet_urine.timid_shy": "ゆぅ……おしっこ でそうだよ……みないでね……",
@@ -49742,5 +49754,6 @@
   "finder.mcyukkuri.row.ungenerated": "%s、%s（未生成）",
   "finder.mcyukkuri.msg.found": "%s：%s、約%sブロック",
   "finder.mcyukkuri.msg.near": "%s：すぐ近く",
-  "finder.mcyukkuri.msg.none": "この辺りには見つかりません"
+  "finder.mcyukkuri.msg.none": "この辺りには見つかりません",
+  "dialogue.self.mcyukkuri.reimu_deibu": "でいぶ"
 }
