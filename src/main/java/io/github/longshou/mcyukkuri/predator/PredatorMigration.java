@@ -40,6 +40,9 @@ final class PredatorMigration {
     private long avoidHomeUntil;
     private Vec3 relocatingTo;
     private Vec3 pendingFollow;
+    private Vec3 offeredTarget;
+    private String offeredReason;
+    private long offeredUntil;
     private long relocatingSince;
 
     PredatorMigration(YukkuriEntity animal, PredatorLife life) {
@@ -82,6 +85,9 @@ final class PredatorMigration {
         hungryNights = 0.0;
         emptyFlights = 0;
         pendingFollow = null;
+        offeredTarget = null;
+        offeredReason = null;
+        offeredUntil = 0L;
     }
 
     void noteEmptyFlight() {
@@ -104,6 +110,9 @@ final class PredatorMigration {
             animal.life().releaseHome();
         }
         pendingFollow = target;
+        offeredTarget = null;
+        offeredReason = null;
+        offeredUntil = 0L;
         nextReviewAt = 0L;
         GameplayLog.event(animal, "predator", "relocation follow mate target={}", target);
     }
@@ -120,6 +129,13 @@ final class PredatorMigration {
             return;
         }
         long now = level().getGameTime();
+        if (offeredTarget != null && now < offeredUntil) {
+            Vec3 target = offeredTarget;
+            String text = offeredReason == null ? "" : offeredReason;
+            life.offerRelocate(out, target, () -> beginFlight(target, text));
+            return;
+        }
+        offeredTarget = null;
         if (now < nextReviewAt) return;
         nextReviewAt = now + 600;
         var score = assess(now);
@@ -130,7 +146,10 @@ final class PredatorMigration {
                     "relocation deferred reason=no_prey_perch {}", score.text());
             return;
         }
-        String text = score.text();
+        offeredTarget = target;
+        offeredReason = score.text();
+        offeredUntil = now + 200;
+        String text = offeredReason;
         life.offerRelocate(out, target, () -> beginFlight(target, text));
     }
 
@@ -212,6 +231,9 @@ final class PredatorMigration {
         }
         relocatingTo = target;
         relocatingSince = now;
+        offeredTarget = null;
+        offeredReason = null;
+        offeredUntil = 0L;
         var partnerId = animal.family().partner();
         if (partnerId != null && level().getEntity(partnerId) instanceof YukkuriEntity mate && mate.isAlive()) {
             mate.predator().migration().follow(target, oldHome);
