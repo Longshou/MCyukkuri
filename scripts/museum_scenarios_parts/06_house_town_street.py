@@ -4415,23 +4415,28 @@ def _look_floor(dx, dz):
 _hp_cmds = [
     (1, 'yukkuri scenario tool_operator enter'),
     *_owner_assign('hp_untaught', 'hp_taught', 'hp_baby'),
-    # Phase 1: untaught pet stares at the pointing hand instead of walking, then learns grade 1 from praise (+1) and a sweet (+2).
-    (20, _owner_to(-3, 5)),
-    (25, f'yukkuri scenario care_click {sel("hp_untaught")} cmd_point'),
-    (26, _look_floor(-3, -2)),
+    # Phase 1a: untaught pet stares at the pointing hand instead of walking; praise teaches +1 (0 -> 1).
+    (25, f'yukkuri scenario owner_at {sel("hp_untaught")} watch'),
+    (26, f'yukkuri scenario care_click {sel("hp_untaught")} cmd_point'),
+    (27, _look_floor(-3, -2)),
     (65, f'yukkuri scenario care_click {sel("hp_untaught")} wheel_praise'),
-    (75, f'yukkuri scenario care_click {sel("hp_untaught")} hand_end'),
-    (80, f'yukkuri scenario care_click {sel("hp_untaught")} owner_sweet_candy'),
+    (70, f'yukkuri scenario care_click {sel("hp_untaught")} hand_end'),
+    # Phase 1b: after joy_jump finishes, point again -> lower hand (refreshes feedback window) -> feed sweet (+2 -> 3, grade 1).
+    (120, f'yukkuri scenario owner_at {sel("hp_untaught")} watch'),
+    (121, f'yukkuri scenario care_click {sel("hp_untaught")} cmd_point'),
+    (122, _look_floor(-3, -2)),
+    (155, f'yukkuri scenario care_click {sel("hp_untaught")} hand_end'),
+    (170, f'yukkuri scenario care_click {sel("hp_untaught")} owner_sweet_candy'),
     # Phase 2: trained pet ignores a quick sweep (< 1s per spot), walks to spot A once still > 1s, moves to spot B, stays on right click, frees on second.
-    (190, _owner_to(3, 5)),
-    (195, f'yukkuri scenario care_click {sel("hp_taught")} cmd_point'),
-    (196, _look_floor(6, -2)),
-    (208, _look_floor(1, -2)),
-    (220, _look_floor(4, -3)),
-    (360, _look_floor(7, 1)),
-    (520, f'yukkuri scenario care_click {sel("hp_taught")} hand_end'),
-    (550, f'yukkuri scenario care_click {sel("hp_taught")} hand_end'),
-    (580, 'yukkuri scenario tool_operator leave'),
+    (240, f'yukkuri scenario owner_at {sel("hp_taught")} watch'),
+    (241, f'yukkuri scenario care_click {sel("hp_taught")} cmd_point'),
+    (242, _look_floor(6, -2)),
+    (254, _look_floor(1, -2)),
+    (266, _look_floor(4, -3)),
+    (440, _look_floor(7, 1)),
+    (620, f'yukkuri scenario care_click {sel("hp_taught")} hand_end'),
+    (650, f'yukkuri scenario care_click {sel("hp_taught")} hand_end'),
+    (680, 'yukkuri scenario tool_operator leave'),
 ]
 
 
@@ -4477,7 +4482,7 @@ add('hand_point', 'meadow', '指路与手臂：停稳一秒才认、教看手势
            boldness=50, attachment=80, extra=_CALM),
         *own('hp_untaught'), *own('hp_taught'), *own('hp_baby')],
     give=['mcyukkuri:sweet_candy 16'], env=DAY, vantage=(0, 8, 180, 22),
-    smoke=dict(ticks=630, commands=_hp_cmds, verify=_hand_point_check,
+    smoke=dict(ticks=720, commands=_hp_cmds, verify=_hand_point_check,
                expect=[r'\[command\][^\n]*point settled seq=1 ',
                        r'\[command\][^\n]*point attempt grade=0 result=LOOK_HAND ',
                        r'\[skill\][^\n]*learned ability=READ_HAND grade=1 source=feedback',

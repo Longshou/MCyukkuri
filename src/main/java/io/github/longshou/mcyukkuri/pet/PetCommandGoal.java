@@ -345,7 +345,7 @@ public final class PetCommandGoal extends DriveGoal {
                     pet.pet().lessons().openFeedback(owner, Ability.READ_HAND, true);
                     goingPoint = arrivedPoint = false;
                     pointTarget = null;
-                    beat(YukkuriAction.LOOK_AROUND, "confused_small", "cmd_point_watch");
+                    PetScenes.act(pet, YukkuriAction.LOOK_AROUND, "confused_small", "cmd_point_watch", 20, owner);
                     GameplayLog.event(pet, "command", "point attempt grade=0 result=LOOK_HAND seq={}", seq);
                 } else {
                     var attempt = pet.skills().attempt(Ability.READ_HAND);
