@@ -62,33 +62,8 @@ CHAIN_SPECS = {
 }
 
 
-# Chen's ear is a sheet that bends along its length: `joints` are the distances from the middle of its foot (`foot`: the right ear's x and
-# y; the left one is its mirror) over which the parts of the ear hand over to the next bone, `blend` the half width of each hand-over.
-# The distance runs along `length` (toward the tip) turned outward by `slant` degrees: the joints then lie oblique to the ear, so
-# that bending them rolls its outer rim in together with its tip, as a cat's ear rolls up. `cell` is the grid the blocks are cut into.
-# The weight of a vertex depends on its place alone, so blocks that touch keep touching.
-EAR = {'foot': (6.53, 8.25), 'length': (.436, .9), 'slant': 24, 'joints': [('seg_1', .62), ('seg_2', 1.5), ('tip', 2.4)], 'blend': .44, 'cell': .275}
-
-
-def ear_way():
-    """Unit x and y of the direction along which the right ear bends."""
-    a = math.atan2(*EAR['length']) + math.radians(EAR['slant'])
-    return math.sin(a), math.cos(a)
-
-
-def _ear_binding(root_name, x, y, names):
-    out, up = ear_way()
-    u = (abs(x) - EAR['foot'][0]) * out + (y - EAR['foot'][1]) * up
-    bones = [names[root_name]] + [names[f'{root_name}_{suffix}'] for suffix, _ in EAR['joints']]
-    for k, (_, at) in enumerate(EAR['joints']):
-        if u < at + EAR['blend']:
-            q = _smoothstep((u - at + EAR['blend']) / (2 * EAR['blend']))
-            return [bones[k], bones[k + 1], round(q, 7)] if q > 0 else [bones[k], bones[k], 0.0]
-    return [bones[-1], bones[-1], 0.0]
-
-
 # A tail bends smoothly over this much (model units) to each side of a joint; its bars are cut into pieces of TAIL_CELL for it.
-TAIL_BLEND, TAIL_CELL = .5, .36
+TAIL_BLEND, TAIL_CELL = .5, .62
 
 
 def _tail_binding(root_name, point, names, bones):
@@ -124,33 +99,8 @@ def _tail_binding(root_name, point, names, bones):
 
 def _segment_tails(elements, mesh, vertices, atlas_size):
     grid = [round(i * TAIL_CELL, 4) for i in range(80)]
-    return [_subdivide_element(e, grid, mesh, vertices, atlas_size, depths=grid)
+    return [_subdivide_element(e, (), mesh, vertices, atlas_size, depths=grid)
             if e['name'].startswith(e['bone']) and e['bone'] in ('chen_tail_left', 'chen_tail_right') and not e.get('chain_subdivided') else e for e in elements]
-
-
-def _segment_ears(elements, rig, mesh, vertices, atlas_size):
-    by_name = {b['name']: b for b in rig['bones']}
-    grid = [round(i * EAR['cell'], 4) for i in range(60)]
-    result = []
-    for e in elements:
-        if e['bone'].startswith('chen_ear_') and not e['name'].startswith('chen_earring') and not e.get('chain_subdivided'):
-            e = _subdivide_element(e, grid, mesh, vertices, atlas_size, columns=[-x for x in reversed(grid)] + grid)
-        result.append(e)
-    for side, sign in (('left', -1), ('right', 1)):
-        root = f'chen_ear_{side}'
-        if root not in by_name or f'{root}_tip' in by_name:
-            continue
-        points = [vertices(e, atlas_size) for e in result if e['name'].startswith(f'chen_ear_block_{side}')]
-        zs = [v[i + 2] for v in points for i in range(0, len(v), 8)]
-        parent = root
-        for suffix, at in EAR['joints']:
-            # On the middle line of the ear, where the hand-over is half done.
-            reach = at / math.cos(math.radians(EAR['slant']))
-            pivot = [round(sign * (EAR['foot'][0] + reach * EAR['length'][0]), 7), round(EAR['foot'][1] + reach * EAR['length'][1], 7),
-                     round((min(zs) + max(zs)) / 2, 7)]
-            rig['bones'] = list(rig['bones']) + [{'name': f'{root}_{suffix}', 'parent': parent, 'pivot': pivot}]
-            parent = f'{root}_{suffix}'
-    return result
 
 
 def has_chain(ident):
@@ -289,7 +239,7 @@ def segment(ident, elements, rig, mesh, vertices, atlas_size):
                 appended.append({'name': name, 'parent': parent, 'pivot': pivot})
                 parent = name
         rig['bones'] = list(rig['bones']) + appended
-        return _segment_ears(_segment_tails(elements, mesh, vertices, atlas_size), rig, mesh, vertices, atlas_size)
+        return _segment_tails(elements, mesh, vertices, atlas_size)
 
     joints = spec['joints']
     sub_prefixes = spec['subdivide_prefixes']
@@ -392,15 +342,11 @@ def _tuft_binding(tuft, bones, y):
 
 
 def binding(ident, part_name, hand_bone, y, names, point=None, bones=None):
-    """Continuous two-bone skinning with joint-centered smoothstep falloff along a segmented hair/tail/ear chain."""
+    """Continuous two-bone skinning with joint-centered smoothstep falloff along a segmented hair/tail chain."""
     spec = CHAIN_SPECS.get(ident)
     if spec is None:
         return None
     if 'tail_chain' in spec:
-        if hand_bone in ('chen_ear_left', 'chen_ear_right'):
-            if part_name.startswith('chen_earring'):   # stiff, it hangs from the foot of the ear
-                return [names[hand_bone], names[hand_bone], 0.0]
-            return _ear_binding(hand_bone, point[0], y, names)
         if hand_bone not in ('chen_tail_left', 'chen_tail_right'):
             return None
         if not part_name.startswith(hand_bone):

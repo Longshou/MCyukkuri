@@ -141,6 +141,8 @@ public final class HairSim {
     private final Vector3f[] authored, authoredBefore, drawn;
     /** Authored length of the segment above each particle at the current substep. */
     private final float[] span;
+    private int[] riders = {}, parents = {};
+    private Matrix4f[] carried = {};
 
     private HairSim(Profile profile, Chain[] chains, int root, Ring[] rings) {
         this.profile = profile; this.chains = chains; this.root = root; this.rings = rings;
@@ -209,7 +211,9 @@ public final class HairSim {
             var reach = reach(rings, points, chain, rest, bindings);
             chains.add(new Chain(chain, points, radius, floor, reach[0], reach[1], Math.signum(points[0].x)));
         }
-        return new HairSim(profile, chains.toArray(Chain[]::new), root, rings);
+        var sim = new HairSim(profile, chains.toArray(Chain[]::new), root, rings);
+        sim.riders(bones);
+        return sim;
     }
 
     private static boolean bound(Skin.Binding w, int bone) {
@@ -605,6 +609,7 @@ public final class HairSim {
     /** Turn each chain bone of the authored pose in world (sim space) so the lock runs through the simulated particles. */
     public void apply(State s, Matrix4f[] world) {
         if (!s.ready) return;
+        for (int i = 0; i < riders.length; i++) carried[i].set(world[parents[i]]).invert().mul(world[riders[i]]);
         for (int i = 0; i < chains.length; i++) {
             var chain = chains[i]; var t = drawn; var pos = s.pos[i];
             targets(chain, world, t);
@@ -621,5 +626,18 @@ public final class HairSim {
                 start.set(chain.rest[k + 1]); w.transformPosition(start);
             }
         }
+        for (int i = 0; i < riders.length; i++) world[riders[i]].set(world[parents[i]]).mul(carried[i]);
+    }
+
+    /** The bones that hang on a chain without being part of it go along with it as posed: the riders, parents first, and the parent of each. */
+    private void riders(Rig.Bone[] bones) {
+        var chained = new java.util.HashSet<Integer>();
+        for (var chain : chains) for (int bone : chain.bones) chained.add(bone);
+        var found = new ArrayList<Integer>();
+        for (int i = 0; i < bones.length; i++)
+            if (!chained.contains(i) && (chained.contains(bones[i].parent) || found.contains(bones[i].parent))) found.add(i);
+        riders = found.stream().mapToInt(i -> i).toArray();
+        parents = found.stream().mapToInt(i -> bones[i].parent).toArray();
+        carried = Rig.matrices(riders.length);
     }
 }

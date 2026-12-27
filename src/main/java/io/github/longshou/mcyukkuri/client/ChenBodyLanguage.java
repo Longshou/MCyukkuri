@@ -34,10 +34,14 @@ final class ChenBodyLanguage {
     static final HairSim.Profile EAR = new HairSim.Profile(
             new float[]{12, 9, 7, 5.5f}, new float[]{1, .7f, .55f, .45f}, new float[]{20, 25, 35, 45}, new float[]{0}, .5f, 1, 0, 0, 99, 0, 0, 1, 0, .8f);
 
-    /** The muscles of an ear: laid back, opening turned outward, folded down to the side, and the bend of each joint along it (rolling it in, minus: out). */
-    private static final int BACK = 0, TURN = 1, OUT = 2, CURL = 3, EAR_MUSCLES = 6;
-    /** The way her ears bend (body-standard/features/hair-chains/author.py EAR): x and y of the right one. */
-    private static final float BEND_X = .7656f, BEND_Y = .6433f;
+    /** Her earring hangs by its own weight from where it goes through the ear. */
+    static final HairSim.Profile EARRING = new HairSim.Profile(
+            new float[]{1.6f}, new float[]{.35f}, new float[]{75}, new float[]{0}, 1, 1, 0, 0, 99, 0, 0, 0, 1, 1);
+
+    /** The muscles of an ear: laid back, opening turned outward, folded down to the side, the bend of each joint along it (rolling it in, minus: out) and its outer rim, likewise. */
+    private static final int BACK = 0, TURN = 1, OUT = 2, CURL = 3, RIM = 6, EAR_MUSCLES = 7;
+    /** What the joints and the rim of the right ear turn about (axes() of body-standard/features/chen-ear/author.py). */
+    private static final Vector3f BEND = new Vector3f(-0.5702f, 0.7386f, -0.3597f), RIM_BEND = new Vector3f(0.5000f, 0.8640f, -0.0600f);
 
     private enum Move { FLICK, SWIVEL, OPEN, PRESS, ROLL, SWEEP, LASH, HOOK, TWITCH, SLACKEN }
     /** One kind of move of a state: how often against the others, its size (degrees; a share for OPEN and PRESS) and its seconds, both as a range. */
@@ -150,7 +154,7 @@ final class ChenBodyLanguage {
 
     /** The bones of the two tails, or of the two ears, for the simulation of their weight. */
     List<int[]> tailChains() { return List.of(tails[0].bones, tails[1].bones); }
-    List<int[]> earChains() { return List.of(ears[0].bones, ears[1].bones); }
+    List<int[]> earChains() { return List.of(Arrays.copyOf(ears[0].bones, 4), Arrays.copyOf(ears[1].bones, 4)); }
     boolean tailBone(int bone) { return tailBones.contains(bone); }
     /** Whether the table leaves the tails to this clip though it does not key them. */
     static boolean keepsTails(String clip) { return table.keepsTails.contains(clip); }
@@ -330,7 +334,7 @@ final class ChenBodyLanguage {
                     if (s > 0 && s < 1) haste = .6f;
                     for (int i = 0; i < EAR_MUSCLES; i++) want[i] += (want[i] - calm[i]) * act.size * stay(s - .05f * Math.max(0, i - 2));
                 }
-                case ROLL -> { for (int k = 0; k < 3; k++) want[CURL + k] += act.size * (.6f + .2f * k) * pull(s - .16f * k); }
+                case ROLL -> { for (int k = 0; k < 3; k++) want[CURL + k] += act.size * (.6f + .2f * k) * pull(s - .16f * k); want[RIM] += .6f * act.size * pull(s - .1f); }
                 default -> { }
             }
         }
@@ -340,7 +344,9 @@ final class ChenBodyLanguage {
         set(m.angles[side][0], Math.max(now[BACK], -1), -sign * Math.max(now[TURN], -4), -sign * Math.max(now[OUT], -3));
         var bend = new Vector3f();
         for (int k = 1; k < ears[side].bones.length; k++) {
-            new Quaternionf().rotateAxis(now[CURL + k - 1] * Compose.DEGREES, -BEND_Y, sign * BEND_X, 0).getEulerAnglesZYX(bend);
+            // The rim comes after the joints along the ear; the left ear is the right one's mirror.
+            var axis = k <= 3 ? BEND : RIM_BEND;
+            new Quaternionf().rotateAxis(now[CURL + k - 1] * Compose.DEGREES, axis.x, sign * axis.y, sign * axis.z).getEulerAnglesZYX(bend);
             set(m.angles[side][k], bend.x / Compose.DEGREES, bend.y / Compose.DEGREES, bend.z / Compose.DEGREES);
         }
     }
