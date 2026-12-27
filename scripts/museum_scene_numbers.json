@@ -498,6 +498,7 @@
     "pred_roof_shed": "WT-36",
     "pred_roof_hut": "WT-37",
     "temper_parents": "MD-44",
-    "nest_exit_wakes_mate": "FM-38"
+    "nest_exit_wakes_mate": "FM-38",
+    "food_table": "MD-45"
   }
 }
