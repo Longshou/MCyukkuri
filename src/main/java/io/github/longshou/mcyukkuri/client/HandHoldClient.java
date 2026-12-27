@@ -1,0 +1,154 @@
+package io.github.longshou.mcyukkuri.client;
+
+import io.github.longshou.mcyukkuri.MCYukkuri;
+import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.interaction.HandHold;
+import io.github.longshou.mcyukkuri.interaction.HandHold.Lasting;
+import io.github.longshou.mcyukkuri.network.HandPayload;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.network.chat.Component;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/**
+ * The mouse on a body that something goes on with ({@link HandHold}), and the one line that says what goes on and how it ends. A hand that
+ * holds or presses down a body is busy: the use button ends that anywhere, the attack button strokes (a tap) or squeezes (held down), and
+ * neither reaches the world. Under a standing command the use button with empty hands, aimed at that pet from anywhere the voice
+ * carries, ends the command; otherwise every button keeps its ordinary meaning.
+ */
+final class HandHoldClient {
+    /** Ticks the attack button is down before it squeezes; let go sooner, it strokes. */
+    private static final int SQUEEZE_AFTER = 4;
+    /** Ticks a new command shows its line without being aimed at, so that its owner reads how it ends. */
+    private static final int TOLD_TICKS = 80;
+    private static final int MARGIN = 84;
+
+    private static final Map<Integer, Lasting> LASTING = new HashMap<>();
+    private static ClientLevel level;
+    /** How long the attack button has been down on the held body, whether it squeezes, and whether it was tapped since the last tick. */
+    private static int down;
+    private static boolean squeezing, tapped;
+    /** The use button ended something and has not come up since: it must not go on to act on the world. */
+    private static boolean spent;
+    private static YukkuriEntity aimed, told;
+    private static int toldFor;
+
+    private HandHoldClient() {}
+
+    static void hook(IEventBus modBus) {
+        HandPayload.Lasting.installClientReceiver(HandHoldClient::receive);
+        modBus.addListener(RegisterGuiLayersEvent.class, event -> event.registerAbove(VanillaGuiLayers.SELECTED_ITEM_NAME, MCYukkuri.id("hand_line"), HandHoldClient::render));
+        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, HandHoldClient::tick);
+        NeoForge.EVENT_BUS.addListener(InputEvent.InteractionKeyMappingTriggered.class, HandHoldClient::click);
+    }
+
+    private static void receive(HandPayload.Lasting payload) {
+        if (payload.state() == Lasting.NONE) {
+            LASTING.remove(payload.entityId());
+            return;
+        }
+        LASTING.put(payload.entityId(), payload.state());
+        if (!payload.state().inHand() && Minecraft.getInstance().level != null) {
+            told = body(payload.entityId());
+            toldFor = TOLD_TICKS;
+        }
+    }
+
+    private static YukkuriEntity body(int id) { return Minecraft.getInstance().level.getEntity(id) instanceof YukkuriEntity y && y.isAlive() ? y : null; }
+
+    /** The body in this player's hand, lifted or pressed down, null when the hands are free. */
+    static YukkuriEntity held() {
+        for (var entry : LASTING.entrySet()) if (entry.getValue().inHand() && body(entry.getKey()) instanceof YukkuriEntity y) return y;
+        return null;
+    }
+
+    private static void send(YukkuriEntity body, HandHold.Act act) { PacketDistributor.sendToServer(new HandPayload.Act(body.getId(), act)); }
+
+    private static void click(InputEvent.InteractionKeyMappingTriggered event) {
+        if (CareWheelHud.active() || event.isPickBlock()) return;
+        var hand = held();
+        if (event.isUseItem() && spent || hand != null) {
+            event.setCanceled(true);
+            event.setSwingHand(false);
+        }
+        if (event.isAttack()) {
+            tapped = hand != null;
+            return;
+        }
+        if (spent) return;
+        var ends = hand != null ? hand : commanded();
+        if (ends == null) return;
+        event.setCanceled(true);
+        event.setSwingHand(false);
+        spent = true;
+        send(ends, HandHold.Act.END);
+    }
+
+    /** The pet under the crosshair whose command the empty hand would end now. */
+    private static YukkuriEntity commanded() {
+        var player = Minecraft.getInstance().player;
+        return aimed != null && player.getMainHandItem().isEmpty() && player.getOffhandItem().isEmpty() ? aimed : null;
+    }
+
+    private static void tick(ClientTickEvent.Post event) {
+        var mc = Minecraft.getInstance();
+        if (mc.level != level) {
+            level = mc.level;
+            LASTING.clear();
+            told = null;
+            down = 0;
+            squeezing = false;
+        }
+        aimed = null;
+        if (mc.level == null || mc.player == null || LASTING.isEmpty() && down == 0 && !squeezing && !spent) {
+            tapped = false;
+            return;
+        }
+        if (toldFor > 0) toldFor--;
+        if (!mc.options.keyUse.isDown()) spent = false;
+        var hand = held();
+        boolean free = mc.screen == null && !CareWheelHud.active() && hand != null && LASTING.get(hand.getId()) == Lasting.HELD;
+        if (free && mc.options.keyAttack.isDown()) {
+            if (++down == SQUEEZE_AFTER) {
+                squeezing = true;
+                send(hand, HandHold.Act.SQUEEZE);
+            }
+        } else {
+            if (hand != null && squeezing) send(hand, HandHold.Act.EASE);
+            else if (free && (tapped || down > 0)) send(hand, HandHold.Act.STROKE);
+            down = 0;
+            squeezing = false;
+        }
+        tapped = false;
+        if (hand == null && !LASTING.isEmpty() && CareWheelClient.pick(mc) instanceof YukkuriEntity y && LASTING.containsKey(y.getId())) aimed = y;
+    }
+
+    private static void render(GuiGraphics g, DeltaTracker delta) {
+        var mc = Minecraft.getInstance();
+        if (mc.level == null || LASTING.isEmpty() || mc.options.hideGui || CareWheelHud.active()) return;
+        var body = held();
+        if (body == null) body = aimed != null ? aimed : toldFor > 0 && told != null && told.isAlive() ? told : null;
+        var state = body == null ? null : LASTING.get(body.getId());
+        if (state == null) return;
+        String key = "hand.mcyukkuri." + state.name().toLowerCase(Locale.ROOT);
+        var use = mc.options.keyUse.getTranslatedKeyMessage();
+        var what = Component.translatable(key, body.getDisplayName());
+        var ends = Component.translatable(state.inHand() || aimed == body ? "hand.mcyukkuri.end" : "hand.mcyukkuri.end.aim", use, Component.translatable(key + ".end"));
+        var font = mc.font;
+        int gap = 8, w = font.width(what) + gap + font.width(ends), x = (g.guiWidth() - w) / 2, y = g.guiHeight() - MARGIN;
+        g.fill(x - 5, y - 3, x + w + 5, y + 11, WheelPalette.FILL_DEAD);
+        g.drawString(font, what, x, y, WheelPalette.TEXT, false);
+        g.drawString(font, ends, x + w - font.width(ends), y, WheelPalette.LINE, false);
+    }
+}

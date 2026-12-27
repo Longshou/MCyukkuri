@@ -18,13 +18,9 @@ final class CareWheelTest {
 
     @Test void deletedAndMergedVerbsAreNowhereInAnyWheel() {
         for (var mode : CareWheel.Mode.values())
-            for (String gone : List.of("shake_home", "collect_nearest", "favor", "punch", "slap", "confiscate"))
+            for (String gone : List.of("shake_home", "collect_nearest", "favor", "punch", "slap", "strike", "confiscate"))
                 assertFalse(keys(mode).contains(gone), mode + " still offers " + gone);
-        // the merged verbs: one heavy blow, one accessory removal, wherever the old pair was offered
-        for (var mode : List.of(CareWheel.Mode.PET, CareWheel.Mode.FREE)) {
-            assertTrue(keys(mode).contains("strike"), mode.name());
-            assertTrue(keys(mode).contains("take_accessory"), mode.name());
-        }
+        for (var mode : List.of(CareWheel.Mode.PET, CareWheel.Mode.FREE)) assertTrue(keys(mode).contains("take_accessory"), mode.name());
     }
 
     @Test void everyWheelListsEachActionOnceAndKeepsCategoriesReadable() {
@@ -38,9 +34,9 @@ final class CareWheelTest {
         }
     }
 
-    @Test void theOwnPetWheelIsSixCategoriesAndKeepsItsPraiseAndStrike() {
+    @Test void theOwnPetWheelIsSixCategoriesAndKeepsItsPraise() {
         var groups = CareWheel.groups(CareWheel.Mode.PET).stream().map(CareWheel.Group::key).toList();
-        assertEquals(List.of("warm", "talk", "discipline", "command", "play", "care"), groups);
+        assertEquals(List.of("warm", "talk", "command", "wear", "discipline", "play"), groups);
         assertTrue(CareWheel.groups(CareWheel.Mode.PET).get(0).actions().containsAll(List.of("rub", "praise", "lift")));
     }
 
@@ -48,15 +44,10 @@ final class CareWheelTest {
         var penance = keys(CareWheel.Mode.PENANCE);
         assertTrue(penance.remove(CareWheel.FULL_WHEEL));
         assertTrue(keys(CareWheel.Mode.PET).containsAll(penance));
-        for (var role : List.of(CareWheel.Mode.PET, CareWheel.Mode.FREE, CareWheel.Mode.OTHER))
-            assertTrue(CareWheel.offers(role, "release"), role + " cannot release a restrained body");
-        assertEquals(Set.of("rub", "release"), keys(CareWheel.Mode.OTHER));
-        assertFalse(CareWheel.offers(CareWheel.Mode.OTHER, "strike"), "another owner's pet is never struck from the wheel");
-        assertFalse(CareWheel.offers(CareWheel.Mode.FREE, "abandon"));
+        for (var bound : List.of(CareWheel.Mode.BOUND, CareWheel.Mode.PINNED)) assertTrue(CareWheel.offers(bound, "release"), bound.name());
+        assertEquals(Set.of("rub", WheelService.PROFILE), keys(CareWheel.Mode.OTHER));
         assertFalse(CareWheel.offers(CareWheel.Mode.PET, "adopt"));
-        assertTrue(CareWheel.Mode.PET.categories && CareWheel.Mode.FREE.categories && CareWheel.Mode.OTHER.categories);
-        for (var single : List.of(CareWheel.Mode.PENANCE, CareWheel.Mode.SUSPECTED, CareWheel.Mode.GRIPPED, CareWheel.Mode.BOUND, CareWheel.Mode.PINNED, CareWheel.Mode.CARRIED))
-            assertFalse(single.categories, single.name());
+        for (var mode : CareWheel.Mode.values()) assertEquals(mode == CareWheel.Mode.PET, mode.categories, mode.name());
     }
 
     @Test void onlyThePetsOwnStateLeavesAButtonClickable() {
@@ -86,19 +77,18 @@ final class CareWheelTest {
         assertEquals("cmd_come", CareWheel.labelKey(CareWheel.Mode.DISTANT, "cmd_come"));
     }
 
-    @Test void aGrippedPetGetsFourSectorsWithTheLetGoOnTop() {
-        var gripped = CareWheel.groups(CareWheel.Mode.GRIPPED).stream().map(CareWheel.Group::key).toList();
-        assertEquals(List.of("release", "cold", "flick", "take_accessory"), gripped);
-        assertEquals(gripped, CareWheel.groups(CareWheel.Mode.BOUND).stream().map(CareWheel.Group::key).toList(), "a restrained pet gets the same four");
-        assertEquals(gripped, CareWheel.groups(CareWheel.Mode.PINNED).stream().map(CareWheel.Group::key).toList(), "a pinned body gets the same four with pull-out-pin on top");
-        assertEquals("release.grip", CareWheel.labelKey(CareWheel.Mode.GRIPPED, "release"));
+    @Test void aBoundPetGetsFourSectorsWithTheReleaseOnTop() {
+        var bound = CareWheel.groups(CareWheel.Mode.BOUND).stream().map(CareWheel.Group::key).toList();
+        assertEquals(List.of("release", "cold", "flick", "take_accessory"), bound);
+        assertEquals(bound, CareWheel.groups(CareWheel.Mode.PINNED).stream().map(CareWheel.Group::key).toList(), "a pinned body gets the same four with pull-out-pin on top");
         assertEquals("release.pin", CareWheel.labelKey(CareWheel.Mode.PINNED, "release"));
         assertEquals("release", CareWheel.labelKey(CareWheel.Mode.BOUND, "release"));
     }
 
-    @Test void aCarriedPetIsPutDownStrokedPraisedOrScolded() {
-        assertEquals(List.of("release", "rub", "praise", "cold"), CareWheel.groups(CareWheel.Mode.CARRIED).stream().map(CareWheel.Group::key).toList());
-        assertEquals("release.carried", CareWheel.labelKey(CareWheel.Mode.CARRIED, "release"));
+    @Test void whatTheMouseDoesToAHeldBodyIsNotOnItsWheel() {
+        var carried = keys(CareWheel.Mode.CARRIED);
+        for (String mouse : List.of("release", "rub", "grip", "lift")) assertFalse(carried.contains(mouse), mouse);
+        assertTrue(carried.containsAll(List.of("praise", "cold", "flick", "take_accessory", "unwrap")));
     }
 
     @Test void penanceAndDenialEndWithTheWayBackToTheFullWheel() {
@@ -107,7 +97,7 @@ final class CareWheelTest {
             assertEquals(CareWheel.FULL_WHEEL, groups.get(groups.size() - 1).key(), mode.name());
             assertEquals(5, groups.size(), mode.name());
         }
-        for (var mode : List.of(CareWheel.Mode.PET, CareWheel.Mode.GRIPPED, CareWheel.Mode.CARRIED, CareWheel.Mode.DISTANT))
+        for (var mode : List.of(CareWheel.Mode.PET, CareWheel.Mode.CARRIED, CareWheel.Mode.DISTANT))
             assertFalse(CareWheel.offers(mode, CareWheel.FULL_WHEEL), mode + " has no situation to leave");
     }
 
@@ -159,18 +149,18 @@ final class CareWheelTest {
     }
 
     @Test void aCategoryWithNothingLeftIsDropped() {
-        var snapshot = WheelSnapshot.build(CareWheel.Mode.FREE, key -> !key.equals("adopt"), key -> null);
+        var snapshot = WheelSnapshot.build(CareWheel.Mode.PET, key -> !CareWheel.groups(CareWheel.Mode.PET).get(3).actions().contains(key), key -> null);
         var groups = snapshot.views().stream().map(WheelSnapshot.View::key).toList();
-        assertEquals(List.of("gentle", "rough", "ornament"), groups);
+        assertEquals(List.of("warm", "talk", "command", "discipline", "play"), groups);
         var none = WheelSnapshot.build(CareWheel.Mode.FREE, key -> false, key -> null);
         assertTrue(none.views().isEmpty());
     }
 
     @Test void aRefusalByTheWorldIsStillShownInItsCategory() {
-        var snapshot = WheelSnapshot.build(CareWheel.Mode.PET, key -> true, key -> key.equals("strike") ? "reach" : null);
+        var snapshot = WheelSnapshot.build(CareWheel.Mode.PET, key -> true, key -> key.equals("flick") ? "reach" : null);
         var discipline = snapshot.views().stream().filter(view -> view.key().equals("discipline")).findFirst().orElseThrow();
-        var strike = discipline.entries().stream().filter(entry -> entry.key().equals("strike")).findFirst().orElseThrow();
-        assertEquals("reach", strike.reason());
-        assertEquals(6, discipline.entries().size());
+        var flick = discipline.entries().stream().filter(entry -> entry.key().equals("flick")).findFirst().orElseThrow();
+        assertEquals("reach", flick.reason());
+        assertEquals(4, discipline.entries().size());
     }
 }

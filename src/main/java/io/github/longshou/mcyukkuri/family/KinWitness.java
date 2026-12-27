@@ -71,7 +71,7 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
     private static final double RANGE = 12;
     /** Kin this near (blocks) are asked whether they perceived a blow; their senses decide. */
     private static final double SCAN = 24;
-    /** The longest plea (a grip lasts 5 s; the hand may also hold on through a reload of the scene). */
+    /** How long a plea stays fresh without its body having looked at the hand again; while the hand holds the young it goes on. */
     private static final int PLEA_TICKS = 400;
     /** Time for the let-go young to land out of the hand before the parent gives up the lick and only takes it home. */
     private static final int REUNION_TICKS = 200;
@@ -108,6 +108,8 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
     private int stage, shoves;
     /** When the step began; when the walk home began (0: still waiting for the lick to end); when the huddle ends (0: not settled). */
     private long since, homeFrom, nextBeat, until, nextWords;
+    /** When the pleading body last had its young in that hand before it. */
+    private long heldAt;
     private boolean leader, settled;
     /** Leading its young home it has stopped for it to catch up; it goes back for it, has done so once, and stays with it when it will not come on. */
     private boolean waits, calledHome, fetching, wentBack, stays;
@@ -337,6 +339,8 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
                             : Senses.perceives(parent, young.getEyePosition(), null, Cue.RELEASED_CRY) != null ? "heard" : null;
                     if (via != null) witness.released(via);
                 }
+                // The hand that only held its young now squeezes it: that is another matter than the lift.
+                else if (act == Act.GRIP && witness.liftAlarm) witness.gripped(young, actor);
                 else if (act != Act.LIFT && act != Act.GRIP) witness.escalate(young, actor, act);
                 continue;
             }
@@ -378,7 +382,7 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
     /** This parent's plea for {@code young} owns its answer to what {@code actor} does to it (no separate witness flinch or flight). */
     public boolean pleadingFor(YukkuriEntity young, LivingEntity actor) {
         // The grip itself may just have ended (the release being witnessed), so only the plea's own clock marks it stale.
-        return phase == Phase.PLEAD && kin == young && this.actor == actor && body.level().getGameTime() - since < PLEA_TICKS;
+        return phase == Phase.PLEAD && kin == young && this.actor == actor && body.level().getGameTime() - Math.max(since, heldAt) < PLEA_TICKS;
     }
 
     private void lifted(YukkuriEntity young, LivingEntity person) {
@@ -438,7 +442,7 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
     }
 
     private void gripped(YukkuriEntity young, LivingEntity person) {
-        if (pleadingFor(young, person)) return;
+        if (pleadingFor(young, person) && !liftAlarm) return;
         var p = body.life().personality();
         boolean owned = body.pet().ownedBy(person.getUUID());
         double dread = SocialDisposition.ownerDread(body, person.getUUID());
@@ -582,8 +586,7 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
         if (phase == Phase.PLEAD && blow) return now - since < 2 * STAND_TICKS;
         return switch (phase) {
             // Judged seen when it began; a parent kowtowing to the hand does not un-see the young held in it.
-            case PLEAD -> now - since < PLEA_TICKS && actor.isAlive()
-                    && kin.operations().pose() == (liftAlarm ? OperationLife.Pose.LIFT : OperationLife.Pose.GRIP)
+            case PLEAD -> actor.isAlive() && inHand(kin)
                     && body.distanceToSqr(kin) <= RANGE * RANGE;
             // A lick begun is seen through to the huddle (its own session bounds it) whenever the body is free again.
             case REUNION -> now - since < REUNION_TICKS + HOME_TICKS || reunited != null;
@@ -714,8 +717,15 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
         return !actor.isAlive() || now - since > STAND_TICKS || now - since > 40 && (fix == null || fix.age(now) > 60 || fix.at().distanceTo(kin.position()) > MOVED_OFF);
     }
 
+    /** In a person's hand, whether it only holds the young or squeezes it. */
+    private static boolean inHand(YukkuriEntity young) {
+        var pose = young.operations().pose();
+        return pose == OperationLife.Pose.LIFT || pose == OperationLife.Pose.GRIP;
+    }
+
     private void plead() {
         long now = body.level().getGameTime();
+        if (!blow) heldAt = now;
         if (blow && shove == null && stoodLongEnough(now)) {
             stopMoving();
             GameplayLog.event(body, "kin", "stood by kin body={} victim={} reaction={} after={}", body.getId(), kin.getUUID(), id(reaction), now - since);

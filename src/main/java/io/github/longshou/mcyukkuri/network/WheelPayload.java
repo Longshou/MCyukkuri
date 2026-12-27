@@ -72,6 +72,7 @@ public final class WheelPayload {
                         buf.writeUtf(entry.key(), KEY);
                         buf.writeUtf(entry.reason(), KEY);
                         buf.writeUtf(entry.label(), KEY);
+                        buf.writeBoolean(entry.running());
                     }
                 },
                 buf -> {
@@ -79,7 +80,7 @@ public final class WheelPayload {
                     var mode = buf.readEnum(CareWheel.Mode.class);
                     var entries = new ArrayList<WheelSnapshot.Entry>();
                     for (int count = buf.readVarInt(); count > 0; count--)
-                        entries.add(new WheelSnapshot.Entry(buf.readUtf(KEY), buf.readUtf(KEY), buf.readUtf(KEY)));
+                        entries.add(new WheelSnapshot.Entry(buf.readUtf(KEY), buf.readUtf(KEY), buf.readUtf(KEY), buf.readBoolean()));
                     return new Sync(entity, new WheelSnapshot(mode, entries));
                 });
         private static Consumer<Sync> receiver;

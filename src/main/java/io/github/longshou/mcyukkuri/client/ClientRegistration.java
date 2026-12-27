@@ -59,6 +59,7 @@ public final class ClientRegistration {
         CarrierPayload.Menu.installClientReceiver(CarrierScreen::open);
         FinderPayload.Open.installClientReceiver(FinderScreen::open);
         CareWheelClient.hook(modBus);
+        HandHoldClient.hook(modBus);
         if (Boolean.getBoolean("mcyukkuri.clientProfile")) {
             NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, ClientProfile::tick);
             NeoForge.EVENT_BUS.addListener(RenderFrameEvent.Post.class, ClientProfile::frame);
