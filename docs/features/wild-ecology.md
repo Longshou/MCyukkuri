@@ -166,7 +166,7 @@
 
 ### 自然发现与宝物
 
-- 每维度按 `discovery.discoverRegionSize`（默认 128×128）区域抽一次并保存，刷怪蛋、指令、放出和旧档不补员；自然刷怪的非捕食非水生陆地刷新要求半径 56 格内尚无其他油库里，且在区块生成绕过 `SpawnPlacements` 时，已发现区域内多余的未成组自然刷新个体仅约 1/10 保留为独居流浪，其余弃置以避免在既有家庭与聚落旁堆积孤油；水生魔理沙在河流／沼泽独立按 64 格内无其他水生个体判定。自然发现的森林聚落之间保持 `discovery.settlementMinSpacing`（默认 480 格）最小间距。初始家庭 25% 单亲带 1–5 幼体，其余双亲（20% 无幼体）。预算 `communitySpawnCap` 96、`communityPopulationCap` 128；配置 `discovery.communities`、`forestCommunityChance` 10、`smallFamilyChance` 90、`banditChance` 8（非聚落抽样中，余 2% 为独居流浪）、`patchouliLeaderChance` 50、户数 6–12、`householdMaxChildren` 5。族规阈值和字幕为项目原创；小说 N05／L17 只读到后记，不当续篇。
+- 每维度按 `discovery.discoverRegionSize`（默认 128×128）区域抽一次并保存，刷怪蛋、指令、放出和旧档不补员；自然刷怪的非捕食非水生陆地刷新要求半径 56 格内尚无其他油库里，且在区块生成绕过 `SpawnPlacements` 时，已发现区域内多余的未成组自然刷新个体仅约 1/10 保留为独居流浪，其余弃置以避免在既有家庭与聚落旁堆积孤油；水生魔理沙在河流／沼泽独立按 64 格内无其他水生个体判定。自然发现的森林聚落之间保持 `discovery.settlementMinSpacing`（默认 480 格）最小间距。初始家庭 25% 单亲带 1–5 幼体，其余双亲（20% 无幼体）。预算 `communitySpawnCap` 96、`communityPopulationCap` 128；配置 `discovery.communities`、`forestCommunityChance` 15、`smallFamilyChance` 90、`banditChance` 8（非聚落抽样中，余 2% 为独居流浪）、`patchouliLeaderChance` 50、户数 6–12、`householdMaxChildren` 5。族规阈值和字幕为项目原创；小说 N05／L17 只读到后记，不当续篇。
 - **宝物**（依据 11518880）：标签 `mcyukkuri:yukkuri_treasure` 的小物，有家的成年自由个体闲逛约 1/10 机会叼回，每只最多 3 件。在自己床位低头放下，成为平铺在地上的贴图，这是唯一存放形式。途中 400 tick 无进展就地放下；入口被挡不改去别处。放好后欢呼。玩家右键拿走：主人看见听见按失窃反应，没看见则下次才难过；潜行空手右键住所全取，住户恐惧升、不安 +15。蛮横同类赢欺负时抢嘴够得着的宝物带回家。
 
 ## 野外事件

@@ -87,7 +87,7 @@ public final class YukkuriConfig {
                 .defineInRange("discoverRegionSize", 128, 32, 512);
         SETTLEMENT_MIN_SPACING = builder.comment("Minimum horizontal distance in blocks between naturally discovered forest settlements.")
                 .defineInRange("settlementMinSpacing", 480, 64, 1024);
-        FOREST_CHANCE = builder.defineInRange("forestCommunityChance", 10, 0, 100);
+        FOREST_CHANCE = builder.defineInRange("forestCommunityChance", 15, 0, 100);
         FAMILY_CHANCE = builder.defineInRange("smallFamilyChance", 90, 0, 100);
         LEADER_CHANCE = builder.defineInRange("patchouliLeaderChance", 50, 0, 100);
         FOREST_MIN_HOUSEHOLDS = builder.defineInRange("forestMinHouseholds", 6, 3, 24);
