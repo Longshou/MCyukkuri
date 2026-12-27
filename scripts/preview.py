@@ -523,7 +523,8 @@ def draft_spec(proposal):
 def drafts(args, stage):
     """Faces waiting for a choice, one table per scene: a row per form (and, with --child, the first form as a young one of that body
     scale under the same camera), a column for the face shown there now and one for each proposal (`draft_spec`), numbered through
-    the page, each with a verdict of its own. The label is `name / scene`; a fifth field names the one form a scene is meant for.
+    the page, each with a verdict of its own. The face shown now may be several beats too. The label is `name / scene`; a fifth field
+    names the one form a scene is meant for. A row wider than the text takes the width of the window, its pictures shrink to fit.
     --cover puts a picture above the tables, with a title after its caption it is an item to judge itself."""
     rows = [([field.strip() for field in pair.split('|')]+[''])[:5] for pair in args.pair]
     model_names, _, face_names = zh_labels()
@@ -534,7 +535,9 @@ def drafts(args, stage):
         forms = [(own, None)] if own else [*((model, None) for model in args.model), *([(args.model[0], args.child)] if args.child else [])]
         for model, scale in forms:
             camera = cameras.get(model) if scale else None
-            if not camera and any('+' in face for face, _ in (beat for _, beat in cells)):
+            if args.close:
+                camera = dict(center=[0, 4.6, .5], radius=6.4)
+            elif not camera and any('+' in face for face, _ in (beat for _, beat in cells)):
                 foot, size = overhead(model)
                 camera = dict(center=[0, (foot+size-1)/2, .5], radius=(foot+size+2)/2/1.05)
             for turn in dict.fromkeys(turn for of, (_, turn) in cells if of == own):
@@ -555,8 +558,12 @@ def drafts(args, stage):
         body += verdict_control(args.topic, number, 'art', f'{number}. {title}', question_at(questions, number-1)) if title else ''
     for scene, (label, _, old, new, own) in enumerate(rows, 1):
         name, _, about = label.partition(' / ')
-        face, _, symbol = old.partition('+')
-        now = (face_names.get(face) or read(ROOT/'standards/yukkuri-library/expressions/registry.json')['faces'][face]['name'][0]) + (f'<br>＋头顶“{E(symbol_names[symbol])}”' if symbol else '')
+        now = []
+        for face, _ in draft_spec(old):
+            face, _, symbol = face.partition('+')
+            now.append(E(face_names.get(face) or read(ROOT/'standards/yukkuri-library/expressions/registry.json')['faces'][face]['name'][0])
+                       + (f'<br>＋头顶“{E(symbol_names[symbol])}”' if symbol else ''))
+        now = ' → '.join(now)
         columns, controls = [('now', f'现在用的<br><small>{now}</small>', old)], ''
         for proposal in new.split(','):
             number += 1
@@ -565,8 +572,10 @@ def drafts(args, stage):
             says = presets[0]['about'] or '前后两拍：先别过脸去，忍不住又瞟回来。'
             columns.append((str(number), f'<b>{number}. {E(title)}</b><br><small>{E(says)}</small>', proposal))
             controls += verdict_control(args.topic, number, 'art', f'{number}. {name}：{title}', question_at(questions, number-1))
-        body += (f'<h2>{E(name)}</h2><p style="font-size:17px">{E(about)}</p><table><tr><th></th>'
-                 + ''.join(f'<th style="vertical-align:top;font-weight:400;max-width:{args.size[0]*len(draft_spec(proposal))}px">{title}</th>'
+        wide = f'min({args.size[0]}px,(96vw - 130px)/{sum(len(draft_spec(proposal)) for *_, proposal in columns)} - 12px)'
+        body += (f'<h2>{E(name)}</h2><p style="font-size:17px">{E(about)}</p>'
+                 '<table style="width:max-content;position:relative;left:50%;transform:translateX(-50%)"><tr><th></th>'
+                 + ''.join(f'<th style="vertical-align:top;font-weight:400;max-width:calc({wide}*{len(draft_spec(proposal))})">{title}</th>'
                            for _, title, proposal in columns) + '</tr>\n')
         for form, scale in [(own, None)] if own else [*((model, None) for model in args.model), *([(args.model[0], args.child)] if args.child else [])]:
             title = ('小孩 ' if scale else '') + model_names.get(form, form)
@@ -576,7 +585,7 @@ def drafts(args, stage):
                 for beat, (face, turn) in enumerate(draft_spec(proposal), 1):
                     file = f'scene-{scene}-{key}-{form}{"-child" if scale else ""}-{beat}.png'
                     stills[own, form, scale, face, turn].save(stage/file)
-                    body += ('→' if beat > 1 else '') + f'<img src="{file}" alt="{E(title)} {E(key)}">'
+                    body += ('→' if beat > 1 else '') + f'<img src="{file}" alt="{E(title)} {E(key)}" style="display:inline-block;vertical-align:middle;width:{wide}">'
                 body += '</td>'
             body += '</tr>\n'
         body += '</table>\n' + controls
@@ -2466,6 +2475,7 @@ def parser():
     fp.add_argument('--pair', action='append', default=[], metavar='LABEL|CLIP|BEFORE|AFTER[|TIME]')
     fp.add_argument('--model', nargs='+', default=['reimu', 'marisa'])
     fp.add_argument('--child', type=float, metavar='SCALE', help='draft faces: add the first model as a young one of this body scale')
+    fp.add_argument('--close', action='store_true', help='draft faces: fill the picture with the face, every form at one scale')
     fp.add_argument('--cover', action='append', metavar='IMAGE|CAPTION[|TITLE]', help='draft faces: a picture above the tables; with a title it gets a verdict')
     fp.add_argument('--before-rev', help='Git revision for the 改前 column')
     fp.add_argument('--size', type=int, nargs=2, default=[180, 180])

@@ -1,0 +1,29 @@
+{
+  "id": "broken_drained",
+  "label": "垂着眼，哭到没劲",
+  "about": "眼睛垂下去不敢看人，脸哭得发青，眼泪还在流，嘴瘪着合不上。",
+  "recipe": {
+    "source": "drafts/face-parts/author.py",
+    "eye": "eye.downcast",
+    "brow": "brow.worry_tall_strong",
+    "blush": "blush.pallor",
+    "tear": "tear.pool_stream_b",
+    "mouth": "mouth.wail_slack",
+    "effect": "effect.none"
+  },
+  "parts": {
+    "face_eye_left": "expressions/parts/cb3be6921449b7f86bf4.png",
+    "face_eye_right": "expressions/parts/cb3be6921449b7f86bf4.png",
+    "face_brow_left": "expressions/parts/76defdc561158725ec85.png",
+    "face_brow_right": "expressions/parts/b75685439fea3215545c.png",
+    "face_blush_left": "expressions/parts/ad0be37f1e3af51a2124.png",
+    "face_blush_right": "expressions/parts/9aac3c918a8a8c005332.png",
+    "face_tear_left": "expressions/parts/a1812008f6bb8540b507.png",
+    "face_tear_right": "expressions/parts/3954697fa6e2db1b8cc6.png",
+    "face_mouth": "drafts/face-parts/parts/e072752f6858dbf7157e.png",
+    "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
+  },
+  "open_mouth": true,
+  "status": "draft",
+  "origin": "project design"
+}

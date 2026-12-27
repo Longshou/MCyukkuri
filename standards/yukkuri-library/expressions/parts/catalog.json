@@ -68,7 +68,8 @@
     "dying",
     "exhausted",
     "frozen",
-    "uneasy"
+    "uneasy",
+    "pain"
    ],
    "intensity": [
     0,
@@ -364,10 +365,12 @@
    "fits": [
     "grief",
     "pain",
-    "pleading"
+    "pleading",
+    "fright",
+    "sheepish"
    ],
    "intensity": [
-    4,
+    2,
     4
    ],
    "forbid": [
@@ -2834,7 +2837,8 @@
     "dread",
     "revulsion",
     "craving",
-    "exhausted"
+    "exhausted",
+    "fright"
    ],
    "intensity": [
     2,
@@ -3551,6 +3555,48 @@
     "threat"
    ],
    "desc": "mouth.open_smile with drool welling over the tongue and the lower lip; shouts at the sight of food"
+  },
+  "mouth.clamped": {
+   "slot": "mouth",
+   "files": [
+    "edcb405dc5ce5e33400b"
+   ],
+   "fits": [
+    "sheepish"
+   ],
+   "intensity": [
+    2,
+    2
+   ],
+   "forbid": [
+    "delight",
+    "grief",
+    "rage",
+    "terror"
+   ],
+   "desc": "both lips sucked in between two short upright strokes; reads as shut too late after a slip of the tongue"
+  },
+  "mouth.tremble_smile": {
+   "slot": "mouth",
+   "files": [
+    "38195763f569eb0f61e2"
+   ],
+   "fits": [
+    "fright",
+    "pain"
+   ],
+   "intensity": [
+    3,
+    3
+   ],
+   "forbid": [
+    "content",
+    "delight",
+    "glad",
+    "playful",
+    "rage"
+   ],
+   "desc": "wide wavering line with both corners pulled up; reads as a forced smile that shakes"
   }
  }
 }

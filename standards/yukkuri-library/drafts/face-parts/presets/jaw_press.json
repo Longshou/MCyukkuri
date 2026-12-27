@@ -1,14 +1,14 @@
 {
-  "id": "through_teeth",
-  "label": "瞪着眼，咬牙挤出来",
-  "about": "眼睛直瞪着对方，上下牙咬紧，脸气红了。",
+  "id": "jaw_press",
+  "label": "瞪着眼，嘴绷得紧紧的",
+  "about": "眼睛直瞪着对方，脸气红了，嘴唇用力绷平，不肯张开。",
   "recipe": {
     "source": "drafts/face-parts/author.py",
     "eye": "eye.neutral",
     "brow": "brow.angry_strong",
     "blush": "blush.flush",
     "tear": "tear.none",
-    "mouth": "mouth.teeth",
+    "mouth": "mouth.jaw_press",
     "effect": "effect.none"
   },
   "parts": {
@@ -20,12 +20,11 @@
     "face_blush_right": "expressions/parts/088dd556db919dec1f3b.png",
     "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
     "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
-    "face_mouth": "drafts/face-parts/parts/fe2801ff1e2a7909bf44.png",
+    "face_mouth": "drafts/face-parts/parts/cb570ca7a1315e62f58c.png",
     "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
   },
   "open_mouth": false,
   "status": "draft",
   "origin": "project design",
-  "mark": "vein",
-  "fang_mouth": "drafts/face-parts/parts/f47b65a38c153b596087.png"
+  "mark": "vein"
 }
