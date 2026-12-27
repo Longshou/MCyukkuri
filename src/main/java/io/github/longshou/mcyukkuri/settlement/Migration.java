@@ -73,7 +73,8 @@ import io.github.longshou.mcyukkuri.family.FamilyLife;
  * and phases are project design.
  */
 final class Migration {
-    private static final int SIGHT_RANGE = 12, SIGHT_REPEAT = 2400, OMEN_REPEAT = 12000, ATTACK_REPEAT = 200, ARRIVE_RANGE = 8; // [original] pacing
+    static final int SIGHT_REPEAT = 2400;
+    private static final int SIGHT_RANGE = 12, OMEN_REPEAT = 12000, ATTACK_REPEAT = 200, ARRIVE_RANGE = 8; // [original] pacing
     /** The leader reviews the pressure once a minute (families review every 20 seconds); a failed site search waits two minutes. */
     private static final int REVIEW_TICKS = 1200, FAMILY_REVIEW_TICKS = 400, NO_SITE_TICKS = 2400;
     static final int DISCUSS_TICKS = 600, PREPARE_TICKS = 600, FAMILY_PREPARE_TICKS = 400, SETTLE_TICKS = 48000;

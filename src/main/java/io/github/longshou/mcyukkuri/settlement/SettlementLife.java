@@ -62,10 +62,10 @@ public final class SettlementLife {
     /** The move (its start time) this member has already heard out at the gathering, and packed its mouthful for. */
     private long discussedFor = -1, packedFor = -1;
     private long lastWaitLook = Long.MIN_VALUE / 2;
-    /** Transient lived-experience tracker used only while this free individual has no group yet; moved into group.commons on group creation. */
+    /** Lived-experience tracker for free individuals with no group yet; saved in optional SoloExp tag and moved into group.commons on group creation. */
     private float soloEmptyTrips, soloHungryDays, soloBareGround, soloLeakingDays;
     private int soloPeakStore, soloThreat;
-    private long soloLastSample, soloReviewAt;
+    private long soloLastSample, soloReviewAt, soloThreatDecayAt, soloPeakDecayAt, soloLastFedAt;
     private BlockPos soloThreatPos, soloGoodSite;
 
     public SettlementLife(YukkuriEntity entity) {
@@ -334,6 +334,23 @@ public final class SettlementLife {
                 soloBareGround = Math.max(0f, soloBareGround - 0.5f);
             }
             if (farAndRich) soloGoodSite = at.immutable();
+        }
+    }
+
+    /** Record a real non-toxic meal (garbage, begging, handout, dropped food) for a stray so town-fed strays stay rooted. */
+    public void noteTownMeal() {
+        if (entity.level().isClientSide || entity.status().identity() != Identity.STRAY) return;
+        long now = level().getGameTime();
+        soloLastFedAt = now;
+        soloEmptyTrips = 0f;
+        soloBareGround = 0f;
+        soloHungryDays = 0f;
+        var group = group();
+        if (group != null && Migration.isSimple(group) && !Migration.moving(group)) {
+            group.commons.emptyTrips = 0f;
+            group.commons.bareGround = 0f;
+            group.commons.hungryDays = 0f;
+            SettlementData.get(level()).setDirty();
         }
     }
 
