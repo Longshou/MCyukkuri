@@ -1667,7 +1667,8 @@
       "tags": [
         "hold"
       ],
-      "intensity": 0
+      "intensity": 0,
+      "mark": "tense_two"
     },
     "crooked_sneer": {
       "name": ["歪嘴冷笑", "斜眼睨人，单侧嘴角上挑，带着挑衅的轻蔑"],
@@ -1719,7 +1720,8 @@
       "tags": [
         "worry"
       ],
-      "intensity": 2
+      "intensity": 2,
+      "mark": "tense"
     },
     "concerned": {
       "name": ["担心", "低着头担心着某个亲人"],
@@ -2174,6 +2176,36 @@
       "tags": ["affection", "relief"],
       "intensity": 1
     },
+    "blurted_clamp": {
+      "name": ["说漏嘴赶紧抿住", "话已经出口了，才把两片嘴唇抿进去，脸红，太阳穴挂一滴汗"],
+      "approved": {"card": "face-greet-r1.2", "rev": "cc0a7f0ded46e0b5d099e1db33f13c9be6dab14b"},
+      "kind": "standard",
+      "family": "shy",
+      "rung": 0,
+      "tags": ["sheepish"],
+      "intensity": 2,
+      "mark": "sweat",
+      "reserved": "worn after a greeting that slipped out: GreetingReflex After.STARTLE, an enum constant the emitter scan does not read"
+    },
+    "forced_smile_teary": {
+      "name": ["含着泪硬笑", "嘴角使劲往上提，嘴唇抖成波浪，眼里含泪，脸发青"],
+      "approved": {"card": "face-greet-r1.5", "rev": "cc0a7f0ded46e0b5d099e1db33f13c9be6dab14b"},
+      "kind": "standard",
+      "family": "fear",
+      "rung": -0.6,
+      "tags": ["fright"],
+      "intensity": 3,
+      "reserved": "a greeting forced out in fear: GreetingReflex State.AFRAID, an enum constant the emitter scan does not read"
+    },
+    "forced_smile_pain": {
+      "name": ["疼得挤着眼还在笑", "疼得两眼挤成一团，嘴角还往上提着发抖；只用在挨打的那一下"],
+      "approved": {"card": "face-greet-r1.7", "rev": "cc0a7f0ded46e0b5d099e1db33f13c9be6dab14b"},
+      "kind": "standard",
+      "family": "sad",
+      "rung": -0.8,
+      "tags": ["pain"],
+      "intensity": 3
+    },
     "pleased_aside": {
       "name": ["嘴硬", "偏过眼、红着脸撅起小嘴，心里高兴不肯承认"],
       "approved": {"card": "face-moods-r4.2", "rev": "c3edad0dbad5c00e23bcc08ab47ca308b32e2e20"},
@@ -2190,7 +2222,8 @@
       "family": "fear",
       "rung": -0.3,
       "tags": ["worry"],
-      "intensity": 2
+      "intensity": 2,
+      "mark": "tense"
     },
     "search_there": {
       "name": ["边找边看（另一边）", "焦急地找人，眼睛先转向另一边，头跟着转过去"],
@@ -2199,7 +2232,8 @@
       "family": "fear",
       "rung": -0.3,
       "tags": ["worry"],
-      "intensity": 2
+      "intensity": 2,
+      "mark": "tense"
     },
     "afraid_b": {
       "approved": {"card": "face-mouths-r4.4", "rev": "8a7d7836e80514ef5198123bc6d98989ac04cb2f"},
@@ -2258,7 +2292,8 @@
         "fright",
         "dread"
       ],
-      "intensity": 2
+      "intensity": 2,
+      "mark": "tense_three"
     },
     "sad": {
       "name": ["伤心", "垂下眼睑，嘴角微垂，无泪"],

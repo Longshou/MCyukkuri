@@ -504,6 +504,7 @@
     "life_pond": "WL-02",
     "life_park": "WL-03",
     "life_riverbank": "WL-04",
-    "greet_forced": "MD-47"
+    "greet_forced": "MD-47",
+    "swaddle_grown": "MD-49"
   }
 }

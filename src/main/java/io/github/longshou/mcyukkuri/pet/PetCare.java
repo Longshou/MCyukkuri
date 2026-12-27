@@ -7,6 +7,8 @@ import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.mind.Sweetness;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 
+import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
+import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality.Trait;
@@ -18,7 +20,9 @@ import io.github.longshou.mcyukkuri.interaction.OperationLife;
 import io.github.longshou.mcyukkuri.item.SwaddleStyle;
 import io.github.longshou.mcyukkuri.pet.stage.Staging;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import java.util.HashSet;
 import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -30,6 +34,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Moments;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 
 /**
@@ -49,6 +54,10 @@ public final class PetCare {
     private final PetCommands commands;
     private UUID wearOwner;
     private int swaddleClock;
+    private long swaddleOnAt = Long.MIN_VALUE / 2, swaddlePeerAt = Long.MIN_VALUE / 2;
+    private int swaddleShrinks, swaddleWrapId;
+    private boolean swaddleUnnoticed;
+    private final Set<UUID> swaddleShownPeers = new HashSet<>();
     private int day = Integer.MIN_VALUE, snacks, habits, habitLeft;
     private boolean swaddle;
     private SwaddleStyle swaddleStyle = SwaddleStyle.KNIT;
@@ -72,7 +81,7 @@ public final class PetCare {
     public PetCommands commands() { return commands; }
     public PetWalk walk() { return walk; }
 
-    // worn gear: the swaddle (a warming cloth for the young)
+    // worn gear: the swaddle (a warming cloth for any age)
     public boolean swaddled() { return swaddle; }
     /**
      * Bit 1 swaddle, bits 6-8 the swaddle's style: what the client draws (the leaf swaddle adds its own bits, YukkuriEntity.wornBits).
@@ -80,29 +89,139 @@ public final class PetCare {
     public int wearBits() { return swaddle ? 2 | swaddleStyle.ordinal() << 6 : 0; }
     private void syncWear() { animal.syncWear(); }
     private void say(Player player, String key) { player.displayClientMessage(Component.translatable("pet.mcyukkuri." + key, animal.getDisplayName()), true); }
-    /** Right-click with the swaddle cloth: wrap the owner's own baby or young one (never one that can live on its own). */
+    /** Right-click with the swaddle cloth: wrap the owner's own pet at any growth stage. */
     public boolean putOnSwaddle(Player player, ItemStack stack) {
         var pet = animal.pet();
-        String why = swaddle ? "already" : !swaddleAge() ? "too_old"
+        String why = swaddle ? "already"
                 : animal.isInWaterOrBubble() || animal.isOnFire() || animal.isPanicking() ? "not_calm" : null;
         if (why != null) { say(player, "swaddle.refuse." + why); return false; }
-        swaddle = true; swaddleStyle = SwaddleStyle.of(stack); wearOwner = player.getUUID(); swaddleClock = 0; syncWear();
+        swaddle = true; swaddleStyle = SwaddleStyle.of(stack); wearOwner = player.getUUID(); swaddleClock = 0;
+        swaddleOnAt = animal.level().getGameTime(); swaddlePeerAt = swaddleOnAt + 120;
+        swaddleShrinks = 0; swaddleWrapId++; swaddleShownPeers.clear(); swaddleUnnoticed = false;
+        syncWear();
         if (!player.getAbilities().instabuild) stack.shrink(1);
-        GameplayLog.event(animal, "interaction", "swaddle on player={} style={}", player.getUUID(), swaddleStyle.id);
+        var feeling = swaddleFeeling(player.getUUID());
+        GameplayLog.event(animal, "interaction", "swaddle on player={} style={} feeling={}", player.getUUID(), swaddleStyle.id, feeling.id());
         pet.contact(player.getUUID(), true);
-        Performances.play(animal, "joy.swaddled", Facts.of("swaddle_on"));
+        if (swaddleBeatState().canPerform()) playSwaddlePutOn(feeling, player);
+        else if (animal.life().isSleeping() && !animal.body().dying() && animal.hurtTime == 0 && !animal.family().birthDuty())
+            swaddleUnnoticed = true;
         requests.answer(PetRequests.Kind.WARM);
         return true;
     }
+    private SwaddleReaction.BeatState swaddleBeatState() {
+        boolean calm = !animal.isPanicking() && !animal.fleeing() && !animal.mind().feeling().terrified()
+                && !animal.isInWaterOrBubble() && !animal.isOnFire();
+        boolean carried = animal.isPassenger() || animal.family().carry().bound()
+                || animal.operations().pose() == OperationLife.Pose.LIFT
+                || animal.operations().pose() == OperationLife.Pose.GRIP;
+        return new SwaddleReaction.BeatState(animal.isAlive(), swaddle, !animal.life().isSleeping(), calm,
+                !animal.operations().active(), animal.hurtTime > 0, animal.body().dying(),
+                animal.family().birthDuty(), carried);
+    }
+    private void clearSwaddleRun() {
+        swaddleWrapId++; swaddleUnnoticed = false; swaddleShownPeers.clear();
+    }
+    private void thenSwaddle(int wrapId, Runnable next) {
+        String expected = animal.reactionMoment();
+        int wait = expected.isEmpty() ? 0 : Math.max(1, Moments.ticks(expected) - 1);
+        PetScenes.later(animal, wait, () -> {
+            if (SwaddleReaction.canContinue(swaddleBeatState(), wrapId, swaddleWrapId, expected, animal.reactionMoment()))
+                next.run();
+        });
+    }
+    private void playSwaddlePutOn(SwaddleReaction.Feeling feeling, Player player) {
+        int wrapId = swaddleWrapId;
+        switch (feeling) {
+            case ASHAMED -> {
+                if (!Performances.play(animal, "shy.swaddled_look", Facts.of("").to(player))) return;
+                thenSwaddle(wrapId, () -> {
+                    if (!Performances.play(animal, "shy.swaddled_ashamed", Facts.of(feeling.line).to(player))) return;
+                    thenSwaddle(wrapId, () -> Performances.play(animal, "fear.swaddled_peep", Facts.of("").to(player)));
+                });
+            }
+            case PROUD -> {
+                if (!Performances.play(animal, "neutral.swaddled_look", Facts.of("").to(player))) return;
+                thenSwaddle(wrapId, () -> {
+                    if (!Performances.play(animal, "joy.swaddled_puff", Facts.of("").to(player))) return;
+                    thenSwaddle(wrapId, () -> {
+                        if (!Performances.play(animal, "joy.swaddled_proud", Facts.of(feeling.line).to(player))) return;
+                        thenSwaddle(wrapId, () -> Performances.play(animal, "joy.swaddled_hop", Facts.of("").to(player)));
+                    });
+                });
+            }
+            case WARM -> Performances.play(animal, "joy.swaddled", Facts.of(feeling.line).to(player));
+        }
+    }
+    private void playSwaddleShrink(YukkuriEntity peer) {
+        int wrapId = swaddleWrapId;
+        if (!Performances.play(animal, "shy.swaddled_shrink", Facts.of(SwaddleReaction.Feeling.ASHAMED.laterLine).to(peer))) return;
+        GameplayLog.event(animal, "interaction", "swaddle shrink peer={} style={} kin={}", peer.getUUID(), swaddleStyle.id, Bonds.careOrMate(animal, peer));
+        thenSwaddle(wrapId, () -> Performances.play(animal, "fear.swaddled_peep", Facts.of("").to(peer)));
+    }
+    private void playSwaddleShow(YukkuriEntity peer, int affinity) {
+        int wrapId = swaddleWrapId;
+        if (!Performances.play(animal, "joy.swaddled_puff", Facts.of("").to(peer))) return;
+        GameplayLog.event(animal, "interaction", "swaddle show peer={} style={} affinity={}", peer.getUUID(), swaddleStyle.id, affinity);
+        thenSwaddle(wrapId, () -> {
+            if (!Performances.play(animal, "joy.swaddled_show", Facts.of(SwaddleReaction.Feeling.PROUD.laterLine).to(peer))) return;
+            thenSwaddle(wrapId, () -> Performances.play(animal, "joy.swaddled_hop", Facts.of("").to(peer)));
+        });
+    }
+    private boolean swaddleGrown() { return animal.family().adult() || animal.family().subadult(); }
+    private SwaddleReaction.Feeling swaddleFeeling(UUID ownerId) {
+        boolean wary = ownerId != null && SocialDisposition.ownerDread(animal, ownerId) >= 0.30;
+        return SwaddleReaction.choose(swaddleGrown(), swaddleStyle.id, animal.life().personality().temperament(),
+                animal.life().temperature().cold(), wary);
+    }
+    private void tickSwaddlePeer() {
+        if (!swaddleBeatState().canPerform() || animal.hasReaction() || animal.faceHeld()) return;
+        UUID ownerId = wearOwner != null ? wearOwner : animal.pet().owner();
+        if (swaddleUnnoticed) {
+            swaddleUnnoticed = false;
+            Player owner = ownerId == null ? null : animal.level().getPlayerByUUID(ownerId);
+            playSwaddlePutOn(swaddleFeeling(ownerId), owner);
+            return;
+        }
+        if (!swaddleGrown()) return;
+        long now = animal.level().getGameTime();
+        if (now < swaddlePeerAt) return;
+        var feeling = swaddleFeeling(ownerId);
+        if (feeling == SwaddleReaction.Feeling.WARM) return;
+        if (feeling == SwaddleReaction.Feeling.ASHAMED && swaddleShrinks > 0) return;
+        var world = YukkuriWorldData.get(level());
+        var peers = animal.level().getEntitiesOfClass(YukkuriEntity.class, animal.getBoundingBox().inflate(5.0),
+                p -> p != animal && p.isAlive() && !p.life().isSleeping() && animal.hasLineOfSight(p));
+        for (var peer : peers) {
+            boolean kin = Bonds.careOrMate(animal, peer);
+            int affinity = world.affinity(animal.getUUID(), peer.getUUID());
+            boolean stranger = !kin && affinity < BondLevels.AFFINITY_ACQUAINTED;
+            boolean friend = !kin && affinity >= BondLevels.AFFINITY_ACQUAINTED;
+            if (SwaddleReaction.wantsShrink(true, feeling, kin || stranger, swaddleShrinks)) {
+                if (now - swaddleOnAt < 200 || animal.getRandom().nextFloat() >= SwaddleReaction.SHRINK_CHANCE) {
+                    swaddlePeerAt = now + 200;
+                    return;
+                }
+                swaddleShrinks++;
+                swaddlePeerAt = now + 1800;
+                playSwaddleShrink(peer);
+                return;
+            }
+            if (SwaddleReaction.wantsShow(true, feeling, friend, swaddleShownPeers.contains(peer.getUUID()))) {
+                swaddleShownPeers.add(peer.getUUID());
+                swaddlePeerAt = now + 900;
+                playSwaddleShow(peer, affinity);
+                return;
+            }
+        }
+    }
     /** CareAction.UNWRAP. */
     public boolean takeOffSwaddle(Player player) {
-        swaddle = false; syncWear();
+        swaddle = false; clearSwaddleRun(); syncWear();
         giveBack(swaddleStyle.stack(), player);
         GameplayLog.event(animal, "interaction", "swaddle off reason=owner player={} style={}", player.getUUID(), swaddleStyle.id);
         return true;
     }
-    /** Only a baby or young one that cannot live independently yet is swaddled; adults never. */
-    private boolean swaddleAge() { return !animal.family().adult() && !animal.childhood().canLiveIndependently(); }
     /** The lead goes back to the player who held it (nothing for creative mode); at a fence post or for a dead holder it drops at the pet. */
     public void returnLead(Entity holder) {
         var lead = new ItemStack(Items.LEAD);
@@ -127,7 +246,7 @@ public final class PetCare {
         if (animal.level().isClientSide) return;
         if (animal.isLeashed()) animal.dropLeash(true, true);
         if (swaddle) { animal.spawnAtLocation(swaddleStyle.stack()); GameplayLog.event(animal, "interaction", "swaddle off reason=death dropped=1 style={}", swaddleStyle.id); }
-        swaddle = false; syncWear();
+        swaddle = false; clearSwaddleRun(); syncWear();
     }
     /** Ordinary session locks and carrier capture return the lead to its holder. */
     public void released() {
@@ -137,7 +256,7 @@ public final class PetCare {
     }
     private void stripWear(Player preferred) {
         if (swaddle) { giveBack(swaddleStyle.stack(), preferred); GameplayLog.event(animal, "interaction", "swaddle off reason=owner_changed style={}", swaddleStyle.id); }
-        swaddle = false; syncWear();
+        swaddle = false; clearSwaddleRun(); syncWear();
     }
     private void tickWear() {
         if (animal.isLeashed()) {
@@ -152,12 +271,15 @@ public final class PetCare {
                 animal.dropLeash(true, true);
         }
         if (swaddle) {
-            // The cloth comes off by itself once the young one can live on its own, or when it is soaked or burning; the owner gets it back.
-            if (animal.tickCount % 20 == 5 && (!animal.pet().isPet() || !swaddleAge() || animal.isInWaterOrBubble() || animal.isOnFire())) {
-                swaddle = false; syncWear(); giveBack(swaddleStyle.stack(), null);
-                GameplayLog.event(animal, "interaction", "swaddle off reason={} style={}", !animal.pet().isPet() ? "not_pet" : !swaddleAge() ? "outgrown"
+            // The cloth comes off by itself when ownership ends, or when it is soaked or burning; it stays on as the wearer grows up.
+            if (animal.tickCount % 20 == 5 && (!animal.pet().isPet() || animal.isInWaterOrBubble() || animal.isOnFire())) {
+                swaddle = false; clearSwaddleRun(); syncWear(); giveBack(swaddleStyle.stack(), null);
+                GameplayLog.event(animal, "interaction", "swaddle off reason={} style={}", !animal.pet().isPet() ? "not_pet"
                         : animal.isOnFire() ? "fire" : "water", swaddleStyle.id);
-            } else if (++swaddleClock >= 1200) { swaddleClock = 0; animal.mind().soothe(1, "pet"); } // calms it: stress eases twice as fast while swaddled
+            } else {
+                if (++swaddleClock >= 1200) { swaddleClock = 0; animal.mind().soothe(1, "pet"); } // calms it: stress eases twice as fast while swaddled
+                if (animal.tickCount % 40 == 17) tickSwaddlePeer();
+            }
         }
         if (animal.level().getGameTime() % 40 == 0 && animal.visibleWear() != animal.wornBits()) syncWear();
     }
