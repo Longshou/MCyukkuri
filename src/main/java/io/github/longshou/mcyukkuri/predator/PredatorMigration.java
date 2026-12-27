@@ -168,7 +168,9 @@ final class PredatorMigration {
                 var standPos = findCanopyPerch(level, top);
                 boolean covered = standPos != null;
                 Vec3 feet = covered ? life.landingFeet(standPos) : Vec3.atBottomCenterOf(top.above(4));
-                if (feet == null || !life.canFlyToFeet(feet)) continue;
+                if (feet == null || !level.getWorldBorder().isWithinBounds(BlockPos.containing(feet))
+                        || !CanopySite.clearBody(level, animal, feet)
+                        || !level.getFluidState(BlockPos.containing(feet)).isEmpty()) continue;
                 var preyList = level.getEntitiesOfClass(YukkuriEntity.class,
                         new AABB(feet.x, feet.y, feet.z, feet.x, feet.y, feet.z).inflate(PREY_SCAN_RADIUS, 16, PREY_SCAN_RADIUS),
                         y -> y.isAlive() && !y.profile().dangerToYukkuri() && !y.profile().houseBody() && !HumanCommerce.protectedAnimal(y));

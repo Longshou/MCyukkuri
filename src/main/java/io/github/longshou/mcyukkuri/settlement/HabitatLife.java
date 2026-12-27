@@ -328,10 +328,6 @@ public final class HabitatLife {
     }
     private boolean migrationAllowsWork() {
         boolean underway = Migration.underway(entity);
-        if (underway && entity.life().nutrition() < 30)
-            GameplayLog.limited(entity, "habitat", "migration.hungry", 1200,
-                    "home work refused reason=migration_unsettled group={} nutrition={} carried={} home={} task={}",
-                    entity.settlement().groupId(), entity.life().nutrition(), carrying().getCount(), home, task);
         if (underway && carryingMoveFood() && entity.life().nutrition() < HungerDrive.URGENT && entity.life().canEat()) return true;
         return !underway;
     }
