@@ -152,7 +152,8 @@ public final class SocialDisposition {
     /** Wariness toward {@code person}, comparing closing speed against {@code prevClosing} to detect sudden lunges without flagging normal walks. */
     public static double humanWariness(YukkuriEntity entity, Entity person, Relation relation, double prevClosing) {
         double closing = closingSpeed(entity, person);
-        double rush = Disposition.rushWariness(closing, prevClosing, entity.distanceTo(person));
+        double speed = 20 * person.getKnownMovement().horizontalDistance();
+        double rush = Disposition.rushWariness(closing, prevClosing, entity.distanceTo(person), speed);
         var answer = disposition(entity, person, relation, Disposition.Target.PERSON, false);
         return Math.max(answer.guard(), rush);
     }

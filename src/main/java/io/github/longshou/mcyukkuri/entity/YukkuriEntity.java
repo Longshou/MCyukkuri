@@ -1660,6 +1660,14 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         forceReaction(expression, dialogue, tier, listener, style);
         return true;
     }
+    /** A reaction whose line uses a pre-settled {@code tone} (never re-derived in DialogueStyle.preferences) and is addressed to {@code listener}. */
+    public boolean showReactionTone(String expression, String dialogue, FaceRules.Tier tier, Entity listener, String tone) {
+        if (level().isClientSide || !displaces(tier, urgent(dialogue))) return false;
+        int hold = personalHold(tier, expression);
+        startReaction(expression, dialogue, hold, tier, hold, presentation.lead(expression));
+        sayNow(asked(reactionEvent, null, tone, 0, listener, null));
+        return true;
+    }
     /** A reaction that ends any held one (pain, danger, panic); its line is spoken, or nothing when it has none
      *  ({@code ""} or {@code null}, the entry callers use for a face-only reaction). */
     public void forceReaction(String expression, String dialogue, FaceRules.Tier tier) {

@@ -21,8 +21,8 @@ public final class DialogueStyle {
 
     public static List<String> preferences(Temperament t, Identity identity, boolean subdued, boolean joy, boolean angry,
                                            float unease, String species) {
-        boolean isTimid = subdued || unease >= 55f || t.is(Gate.TIMID);
-        boolean isCocky = !subdued && unease < 65f && (t.cocky() >= 0.60 || (t.is(Gate.HARSH) && t.is(Gate.BOLDISH)));
+        boolean isTimid = !angry && (subdued || unease >= 55f || t.is(Gate.TIMID));
+        boolean isCocky = (!subdued || angry) && unease < 65f && (t.cocky() >= 0.60 || (t.is(Gate.HARSH) && t.is(Gate.BOLDISH)));
         boolean isPolite = !subdued && !angry && !isCocky
                 && ((identity.companion() && (t.is(Gate.CLEVER) || t.is(Gate.PATIENT) || "patchouli".equals(species)))
                 || ("patchouli".equals(species) && t.is(Gate.CLEVER) && !t.is(Gate.HARSH)));

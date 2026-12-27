@@ -100,6 +100,11 @@ public final class Performances {
     /** Familiar closeness floor for own young/kin or self-directed events (zeros stranger guard in Disposition.reckon). */
     private static final int KIN_CLOSENESS = 20;
 
+    /** The single settled tone id for {@code body} addressing {@code listener} (non-kin, kin, or self). */
+    public static String tone(YukkuriEntity body, Entity listener) {
+        return toneFor(body, listener);
+    }
+
     /** Ensures {@code facts.tone()} is settled once before row selection and speech; preserves any caller-supplied tone. */
     static Facts withTone(YukkuriEntity body, Facts facts) {
         return facts.tone().isEmpty() ? facts.tone(toneFor(body, facts.listener())) : facts;

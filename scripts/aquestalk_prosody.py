@@ -184,7 +184,7 @@ SAD_EVENTS = {
     'leader_gone_fear', 'aftermath_shock', 'territory_yield_fear', 'learned_nest_safe',
     'disowned_alone', 'toilet_accident', 'forage_gave_up', 'dish_wait_giveup', 'gulp_sick',
     'person_sent_off', 'kin_lift_follow', 'kin_lift_plead', 'kin_lift_dare_not',
-    'lifted_stranger_hold', 'hook_rescue_start',
+    'lifted_stranger_hold', 'hook_rescue_start', 'person_struck_friend', 'person_struck_known',
 }
 CURIOUS_EVENTS = {
     'badge_ask', 'ask_food', 'ask_play', 'ask_snack', 'ask_walk', 'ask_water',
@@ -193,7 +193,7 @@ CURIOUS_EVENTS = {
     'cmd_lost', 'scold_contrast_dazed', 'soothe_dazed', 'wake_failed', 'carrion_look', 'corpse_eater_tempt_greedy',
     'child_search_ask_peer', 'wake_dazed', 'shaken_check',
     'person_stranger_near', 'person_curious_watch', 'person_curious_approach',
-    'person_keeps_following', 'person_food_in_hand', 'peer_stranger_greet',
+    'person_keeps_following', 'person_food_in_hand', 'peer_stranger_greet', 'person_struck_peer',
 }
 PROUD_EVENTS = {
     'badge_proud', 'shop_sold_proud', 'contest_won_bed', 'contest_won_doll', 'contest_won_food',

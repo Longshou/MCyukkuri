@@ -611976,9 +611976,9 @@
         "witnessed_attack"
       ],
       "variant": "plain",
-      "japanese": "ゆぅ！ ともだちが ばんって たたかれたよぉ こわいよぉ！",
-      "chinese": "油呜！亲油被咚地打到惹，好口怕哟！",
-      "english": "Yuu! My friend got smacked right there, so scary!",
+      "japanese": "ゆぅ！ ほかの こが ばんって たたかれたよぉ こわいよぉ！",
+      "chinese": "油呜！那只油被咚地打到惹，好口怕哟！",
+      "english": "Yuu! That yukkuri got smacked right there, so scary!",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 witnessed_attack"
     },
@@ -612145,8 +612145,8 @@
       ],
       "variant": "plain",
       "japanese": "みゃ！ つよく たたかれたよー！ わかるよー いたそうだよー！",
-      "chinese": "喵！打得好重哟——！瓦卡呜哟，亲油好疼！",
-      "english": "Mya! That hit was so hard! My kin looks so hurt!",
+      "chinese": "喵！打得好重哟——！瓦卡呜哟，那只油好疼！",
+      "english": "Mya! That hit was so hard! That yukkuri looks so hurt!",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 witnessed_attack"
     },
@@ -612200,9 +612200,9 @@
         "witnessed_attack"
       ],
       "variant": "plain",
-      "japanese": "むきゅ！ いま ばんって なかまに あたっちゃったわ！",
-      "chinese": "姆啾！刚才砰一下打中亲油惹哇！",
-      "english": "Mukyu! Just now something slammed into our kin!",
+      "japanese": "むきゅ！ いま ばんって ほかの こに あたっちゃったわ！",
+      "chinese": "姆啾！刚才砰一下打中那只油惹哇！",
+      "english": "Mukyu! Just now something slammed into that yukkuri!",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 witnessed_attack"
     },
@@ -612259,9 +612259,9 @@
         "witnessed_attack"
       ],
       "variant": "plain",
-      "japanese": "みょん！ ともだちが どんと やられて びっくりしたみょん！",
-      "chinese": "咪呦！亲油被砰地打痛惹，咪呦吓一跳哦！",
-      "english": "Myon! My friend got smacked hard, that startled Youmu!",
+      "japanese": "みょん！ なかまが どんと やられて びっくりしたみょん！",
+      "chinese": "咪呦！同伴被砰地打痛惹，咪呦吓一跳哦！",
+      "english": "Myon! That peer got smacked hard, that startled Youmu!",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 witnessed_attack"
     },
@@ -612376,9 +612376,9 @@
         "witnessed_attack"
       ],
       "variant": "plain",
-      "japanese": "うー めのまえで ともだちを たたくなんて こわいのだ！",
-      "chinese": "呜——就在窝面前打亲油，好坏好口怕咚！",
-      "english": "Uuu— hitting my friend right in front of me, so mean and scary!",
+      "japanese": "うー めのまえで ほかの こを たたくなんて こわいのだ！",
+      "chinese": "呜——就在窝面前打那只油，好坏好口怕咚！",
+      "english": "Uuu— hitting that yukkuri right in front of me, so mean and scary!",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 witnessed_attack"
     },
@@ -612432,9 +612432,9 @@
         "witnessed_attack"
       ],
       "variant": "plain",
-      "japanese": "うー ともだちが たたかれちゃった おとが おおきくて こわいのぉ！",
-      "chinese": "呜——亲油挨打惹，刚才好响好口怕哦！",
-      "english": "Uuu— my friend got hit, it was so loud and scary!",
+      "japanese": "うー ほかの こが たたかれちゃった おとが おおきくて こわいのぉ！",
+      "chinese": "呜——那只油挨打惹，刚才好响好口怕哦！",
+      "english": "Uuu— that yukkuri got hit, it was so loud and scary!",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 witnessed_attack"
     },
@@ -627457,6 +627457,774 @@
       "english": "Uuu... I have a bad feeling—moving away...",
       "origin": "project-original",
       "basis": "project-original; wp-attitude-1227 peer_retreat_fear"
+    },
+    {
+      "id": "reimu.adult.rl_person_struck_friend_plain_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "person_struck_friend"
+      ],
+      "variant": "plain",
+      "japanese": "ゆぅ！ れいむの ともだちを たたかないでよ！ おこるよ！",
+      "chinese": "油呜！别打灵梦的好朋友哟！灵梦要生气了哦！",
+      "english": "Yuu! Don't hit Reimu's friend! Reimu's getting mad!",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
+    },
+    {
+      "id": "reimu.young.rl_person_struck_friend_plain_1",
+      "species": "reimu",
+      "age": "young",
+      "events": [
+        "person_struck_friend"
+      ],
+      "variant": "plain",
+      "japanese": "ゆぅぅ！ ともだちが たたかれちゃったよ！ やめてよ！",
+      "chinese": "油呜呜！好朋友被咚地打到惹，快住手哟！",
+      "english": "Yuuu! My friend got smacked! Stop it!",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
+    },
+    {
+      "id": "marisa.adult.rl_person_struck_friend_plain_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "person_struck_friend"
+      ],
+      "variant": "plain",
+      "japanese": "ゆ！ まりさの ともだちを なぐるとは いいどきょうだぜ！",
+      "chinese": "油！竟敢当着魔理沙的面打好朋友，找打吗贼！",
+      "english": "Yu! Daring to hit Marisa's friend right in front of me, da ze!",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
+    },
+    {
+      "id": "marisa.young.rl_person_struck_friend_plain_1",
+      "species": "marisa",
+      "age": "young",
+      "events": [
+        "person_struck_friend"
+      ],
+      "variant": "plain",
+      "japanese": "ゆぅ！ ともだちが ぶたれちゃったじぇ！ やめろだじぇ！",
+      "chinese": "油呜！好朋友挨打惹杰，魔理沙好生气嗒杰！",
+      "english": "Yuu! My friend got hit, Marisa's mad, da ze!",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
+    },
+    {
+      "id": "alice.adult.rl_person_struck_friend_plain_1",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "person_struck_friend"
+      ],
+      "variant": "plain",
+      "japanese": "ゆぅ！ ありすの ともだちを ぶつなんて ひどすぎるわ！",
+      "chinese": "油呜！怎么能打爱丽丝的朋友哇，太过分了呢！",
+      "english": "Yuu! How dare you strike Alice's friend—that's awful!",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
+    },
+    {
+      "id": "alice.young.rl_person_struck_friend_plain_1",
+      "species": "alice",
+      "age": "young",
+      "events": [
+        "person_struck_friend"
+      ],
+      "variant": "plain",
+      "japanese": "ゆぅぅ！ おともだちが たたかれたわ！ もう やめてね！",
+      "chinese": "油呜呜！小伙伴被打哭惹，不许再打哇！",
+      "english": "Yuuu! My friend got hit! Stop hitting them!",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
+    },
+    {
+      "id": "chen.adult.rl_person_struck_friend_plain_1",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "person_struck_friend"
+      ],
+      "variant": "plain",
+      "japanese": "みゃう！ ちぇんの ともだちが たたかれたよー！ はなれてよー！",
+      "chinese": "喵呜！橙的好朋友挨打了哟——，快离远点哟——！",
+      "english": "Myau! Chen's friend got hit—back off!",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
+    },
+    {
+      "id": "chen.young.rl_person_struck_friend_plain_1",
+      "species": "chen",
+      "age": "young",
+      "events": [
+        "person_struck_friend"
+      ],
+      "variant": "plain",
+      "japanese": "みゃ！ ともだちが たたかれて いたそうだよー！ こわいよー！",
+      "chinese": "喵！好朋友被打到好痛哟——，瓦卡呜哟好怕哟——！",
+      "english": "Mya! My friend looks so hurt—so scary!",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
+    },
+    {
+      "id": "patchouli.adult.rl_person_struck_friend_plain_1",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "person_struck_friend"
+      ],
+      "variant": "plain",
+      "japanese": "むきゅ！ ぱちゅりーの ともだちを きずつけないでわ！ さがるわ！",
+      "chinese": "姆啾！请不要伤害帕秋莉的朋友哇，我会退开戒备的！",
+      "english": "Mukyu! Please don't hurt Patchouli's friend—I'm backing away!",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
+    },
+    {
+      "id": "patchouli.young.rl_person_struck_friend_plain_1",
+      "species": "patchouli",
+      "age": "young",
+      "events": [
+        "person_struck_friend"
+      ],
+      "variant": "plain",
+      "japanese": "むきゅぅ！ ともだちが ばんって たたかれちゃったわ！ こわいわ！",
+      "chinese": "姆啾呜！好朋友被砰一下打中惹，吓坏帕秋莉哇！",
+      "english": "Mukyuu! My friend got smacked, that scared Patchouli!",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
+    },
+    {
+      "id": "myon.miyo.adult.rl_person_struck_friend_plain_1",
+      "species": "myon",
+      "age": "adult",
+      "events": [
+        "person_struck_friend"
+      ],
+      "variant": "plain",
+      "japanese": "みょん！ ともだちに てを ださないでほしいみょん！",
+      "chinese": "咪呦！那是妖梦的朋友，请立刻停手哦！",
+      "english": "Myon! That's Youmu's friend—please stop right now!",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines",
+      "quirk": "miyo"
+    },
+    {
+      "id": "myon.miyo.young.rl_person_struck_friend_plain_1",
+      "species": "myon",
+      "age": "young",
+      "events": [
+        "person_struck_friend"
+      ],
+      "variant": "plain",
+      "japanese": "みょんうぅ！ ともだちが どんと やられたみょん！ やめてみょん！",
+      "chinese": "咪呦呜！好朋友被砰地打到惹，快停下哦！",
+      "english": "Myonuu! My friend got hit hard—stop it!",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines",
+      "quirk": "miyo"
+    },
+    {
+      "id": "myon.kinbao.adult.rl_person_struck_friend_plain_1",
+      "species": "myon",
+      "age": "adult",
+      "events": [
+        "person_struck_friend"
+      ],
+      "variant": "plain",
+      "japanese": "ちーんぽ！ ともだちを なぐるなんて ひどいよ、 てを ひっこめて！",
+      "chinese": "金寶！动金寶的朋友干嘛，快把手缩回去金寶！",
+      "english": "Chinpo! Don't hit my friend—pull your hand back!",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines",
+      "quirk": "kinbao"
+    },
+    {
+      "id": "myon.kinbao.young.rl_person_struck_friend_plain_1",
+      "species": "myon",
+      "age": "young",
+      "events": [
+        "person_struck_friend"
+      ],
+      "variant": "plain",
+      "japanese": "ちーんぽうぅ！ ともだちが ぶたれちゃったよぉ、 こわいよぉ！",
+      "chinese": "金寶呜！好朋友挨揍惹，好吓油呀！",
+      "english": "Chinpo-uu! My friend got whacked, so scary!",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines",
+      "quirk": "kinbao"
+    },
+    {
+      "id": "remilia.adult.rl_person_struck_friend_plain_1",
+      "species": "remilia",
+      "age": "adult",
+      "events": [
+        "person_struck_friend"
+      ],
+      "variant": "plain",
+      "japanese": "うー！ れみりあの ともだちを きずつけるとは ゆるさないのだ！",
+      "chinese": "呜——！竟敢在蕾米莉亚面前伤我朋友，失礼至极咚！",
+      "english": "Uu—! Daring to hurt Remilia's friend in front of me! Unforgivable!",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
+    },
+    {
+      "id": "remilia.young.rl_person_struck_friend_plain_1",
+      "species": "remilia",
+      "age": "young",
+      "events": [
+        "person_struck_friend"
+      ],
+      "variant": "plain",
+      "japanese": "うー！ れみの ともだちを たたかないでなのだ！ さがってなのだ！",
+      "chinese": "呜——不许打蕾米的好朋友咚！快退开咚！",
+      "english": "Uu— don't hit Remi's friend! Step back!",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
+    },
+    {
+      "id": "flandre.adult.rl_person_struck_friend_plain_1",
+      "species": "flandre",
+      "age": "adult",
+      "events": [
+        "person_struck_friend"
+      ],
+      "variant": "plain",
+      "japanese": "うー！ ふらんの ともだちを たたかないでね、 いやなのぉ！",
+      "chinese": "呜——！别打芙兰的朋友哦，芙兰不喜欢这样呢！",
+      "english": "Uu—! Don't hit Flandre's friend, I hate that!",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
+    },
+    {
+      "id": "flandre.young.rl_person_struck_friend_plain_1",
+      "species": "flandre",
+      "age": "young",
+      "events": [
+        "person_struck_friend"
+      ],
+      "variant": "plain",
+      "japanese": "うー…… ともだちが いたそうで、 ふらん ふるえちゃうのぉ……",
+      "chinese": "呜——好朋友被打痛惹，芙兰要发抖惹哦……",
+      "english": "Uu— my friend looks hurt, Flandre's shaking...",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
+    },
+    {
+      "id": "reimu.adult.rl_person_struck_known_plain_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "person_struck_known"
+      ],
+      "variant": "plain",
+      "japanese": "ゆぅ…… しってる こ なのに、 どうして たたくのぉ……",
+      "chinese": "油呜……刚才那只是灵梦认识的油哟，你怎么动手打呀……",
+      "english": "Yuu... I know that yukkuri—why did you hit them...?",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
+    },
+    {
+      "id": "reimu.young.rl_person_struck_known_plain_1",
+      "species": "reimu",
+      "age": "young",
+      "events": [
+        "person_struck_known"
+      ],
+      "variant": "plain",
+      "japanese": "ゆぅ…… しってる こが ぶたれちゃったよぉ、 さがるよぉ……",
+      "chinese": "油呜……认识的那只挨打惹，灵梦先退远点哟……",
+      "english": "Yuu... the one I know got hit, Reimu's backing away...",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
+    },
+    {
+      "id": "marisa.adult.rl_person_struck_known_plain_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "person_struck_known"
+      ],
+      "variant": "plain",
+      "japanese": "ゆっ、 しってる ゆまで なぐるのかぜ？ まりさに ちかづくなぜ！",
+      "chinese": "油，熟面孔也说打就打？离魔理沙远点贼！",
+      "english": "Yu, hitting even someone I know? Stay back from Marisa, da ze!",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
+    },
+    {
+      "id": "marisa.young.rl_person_struck_known_plain_1",
+      "species": "marisa",
+      "age": "young",
+      "events": [
+        "person_struck_known"
+      ],
+      "variant": "plain",
+      "japanese": "ゆぅ…… しってる こが やられたじぇ、 こわいじぇ……",
+      "chinese": "油呜……那只熟油被揍惹，好凶嗒杰……",
+      "english": "Yuu... that familiar one got hit, so mean, da ze...",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
+    },
+    {
+      "id": "alice.adult.rl_person_struck_known_plain_1",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "person_struck_known"
+      ],
+      "variant": "plain",
+      "japanese": "ゆぅ、 しってる こが たたかれたわ、 きょりを とるわね。",
+      "chinese": "油呜，那位认识的油竟被打了哇，爱丽丝得拉开距离呢。",
+      "english": "Yuu, an acquaintance was just struck—Alice should keep her distance.",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
+    },
+    {
+      "id": "alice.young.rl_person_struck_known_plain_1",
+      "species": "alice",
+      "age": "young",
+      "events": [
+        "person_struck_known"
+      ],
+      "variant": "plain",
+      "japanese": "ゆぅ…… しってる こが ぶたれちゃったわ、 こわいわ……",
+      "chinese": "油呜……认识的大油被打到惹，爱丽丝有点怕哇……",
+      "english": "Yuu... one I know got hit, Alice is a bit scared...",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
+    },
+    {
+      "id": "chen.adult.rl_person_struck_known_plain_1",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "person_struck_known"
+      ],
+      "variant": "plain",
+      "japanese": "みゃ…… しってる こが たたかれたよー、 ちぇん さがるよー",
+      "chinese": "喵……认识的那只挨打了哟——，橙小心一点先躲远点哟——",
+      "english": "Mya... that one Chen knows got hit—backing up carefully!",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
+    },
+    {
+      "id": "chen.young.rl_person_struck_known_plain_1",
+      "species": "chen",
+      "age": "young",
+      "events": [
+        "person_struck_known"
+      ],
+      "variant": "plain",
+      "japanese": "みゃう…… しってる こが ぶたれちゃったよー、 こわいよー……",
+      "chinese": "喵呜……熟油被砰一下打到惹，瓦卡呐奈哟好吓油……",
+      "english": "Myau... one I know got smacked, so scary...",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
+    },
+    {
+      "id": "patchouli.adult.rl_person_struck_known_plain_1",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "person_struck_known"
+      ],
+      "variant": "plain",
+      "japanese": "むきゅ…… しってる こが たたかれたわ、 けいかいするわね。",
+      "chinese": "姆啾……认识的那只挨了打哇，我必须保持警惕呢。",
+      "english": "Mukyu... someone I know was struck—I need to stay on guard.",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
+    },
+    {
+      "id": "patchouli.young.rl_person_struck_known_plain_1",
+      "species": "patchouli",
+      "age": "young",
+      "events": [
+        "person_struck_known"
+      ],
+      "variant": "plain",
+      "japanese": "むきゅ…… しってる こが たたかれて こわいわ、 さがるわ……",
+      "chinese": "姆啾……认识的那只被吓哭惹，帕秋莉往后缩缩哇……",
+      "english": "Mukyu... one I know got hit, Patchouli's shrinking back...",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
+    },
+    {
+      "id": "myon.miyo.adult.rl_person_struck_known_plain_1",
+      "species": "myon",
+      "age": "adult",
+      "events": [
+        "person_struck_known"
+      ],
+      "variant": "plain",
+      "japanese": "みょん…… しってる こを ぶったみょん、 もう やめてみょん。",
+      "chinese": "咪呦……您打到了认识的那位，请不要再出手哦。",
+      "english": "Myon... you struck someone I know—please don't do that again.",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines",
+      "quirk": "miyo"
+    },
+    {
+      "id": "myon.miyo.young.rl_person_struck_known_plain_1",
+      "species": "myon",
+      "age": "young",
+      "events": [
+        "person_struck_known"
+      ],
+      "variant": "plain",
+      "japanese": "みょん…… しってる こが やられたみょん、 ちょっと さがるみょん……",
+      "chinese": "咪呦……那只熟油被砰地打中惹，咪呦先退开哦……",
+      "english": "Myon... that familiar one got hit, Youmu's stepping back...",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines",
+      "quirk": "miyo"
+    },
+    {
+      "id": "myon.kinbao.adult.rl_person_struck_known_plain_1",
+      "species": "myon",
+      "age": "adult",
+      "events": [
+        "person_struck_known"
+      ],
+      "variant": "plain",
+      "japanese": "ちーんぽ、 しってる こを ぶつなんて いやな やつだね！",
+      "chinese": "金寶，居然打认识的油，看着真让人不痛快金寶！",
+      "english": "Chinpo, hitting someone I know—what a rude move!",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines",
+      "quirk": "kinbao"
+    },
+    {
+      "id": "myon.kinbao.young.rl_person_struck_known_plain_1",
+      "species": "myon",
+      "age": "young",
+      "events": [
+        "person_struck_known"
+      ],
+      "variant": "plain",
+      "japanese": "ちーんぽ…… しってる こが ぶたれたよぉ、 とおくに いるよぉ……",
+      "chinese": "金寶……熟面孔被打惹，窝先离远点哦……",
+      "english": "Chinpo... a familiar one got hit, keeping my distance...",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines",
+      "quirk": "kinbao"
+    },
+    {
+      "id": "remilia.adult.rl_person_struck_known_plain_1",
+      "species": "remilia",
+      "age": "adult",
+      "events": [
+        "person_struck_known"
+      ],
+      "variant": "plain",
+      "japanese": "うー、 れみりあの まえで しってる こを たたくなんて らんぼうなのだ！",
+      "chinese": "呜——当着蕾米莉亚打熟面孔，动作太粗鲁了咚！",
+      "english": "Uu— striking an acquaintance in front of Remilia—how rough!",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
+    },
+    {
+      "id": "remilia.young.rl_person_struck_known_plain_1",
+      "species": "remilia",
+      "age": "young",
+      "events": [
+        "person_struck_known"
+      ],
+      "variant": "plain",
+      "japanese": "うー…… しってる こが たたかれたのだ、 こっちに こないでなのだ……",
+      "chinese": "呜——认识的那只挨打惹，别过来这边咚……",
+      "english": "Uu— one I know got hit, don't come this way...",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
+    },
+    {
+      "id": "flandre.adult.rl_person_struck_known_plain_1",
+      "species": "flandre",
+      "age": "adult",
+      "events": [
+        "person_struck_known"
+      ],
+      "variant": "plain",
+      "japanese": "うー…… しってる こが ぶたれちゃったね、 ようすを みるのぉ……",
+      "chinese": "呜——刚刚打到认识的油了呢，芙兰先退开看情况哦……",
+      "english": "Uu— you hit someone I know, Flandre's watching from back here...",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
+    },
+    {
+      "id": "flandre.young.rl_person_struck_known_plain_1",
+      "species": "flandre",
+      "age": "young",
+      "events": [
+        "person_struck_known"
+      ],
+      "variant": "plain",
+      "japanese": "うー…… しってる こが たたかれちゃった、 こわいね……",
+      "chinese": "呜——那只认识的油被拍到惹，芙兰有点害怕呢……",
+      "english": "Uu— that one I know got smacked, kinda scary...",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
+    },
+    {
+      "id": "reimu.adult.rl_person_struck_peer_plain_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "person_struck_peer"
+      ],
+      "variant": "plain",
+      "japanese": "ゆぅ…… ほかの こが ぶたれちゃったよぉ、 はなれていようよ……",
+      "chinese": "油呜……那只油被打了一记哟，灵梦还是离远点哦……",
+      "english": "Yuu... that yukkuri got hit—Reimu better keep her distance...",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
+    },
+    {
+      "id": "reimu.young.rl_person_struck_peer_plain_1",
+      "species": "reimu",
+      "age": "young",
+      "events": [
+        "person_struck_peer"
+      ],
+      "variant": "plain",
+      "japanese": "ゆぅ…… いま ほかの こが たたかれちゃったよぉ、 こわいよぉ……",
+      "chinese": "油呜……刚刚砰地打到那只油惹，好口怕哟……",
+      "english": "Yuu... that yukkuri just got smacked, so scary...",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
+    },
+    {
+      "id": "marisa.adult.rl_person_struck_peer_plain_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "person_struck_peer"
+      ],
+      "variant": "plain",
+      "japanese": "ゆぅ…… いまの おと こわいぜ、 ひとまず さがって みるぜ……",
+      "chinese": "油呜……刚才那一下打得好响贼，先退一步看看贼……",
+      "english": "Yuu... that hit sounded loud, stepping back to watch, da ze...",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
+    },
+    {
+      "id": "marisa.young.rl_person_struck_peer_plain_1",
+      "species": "marisa",
+      "age": "young",
+      "events": [
+        "person_struck_peer"
+      ],
+      "variant": "plain",
+      "japanese": "ゆぅ…… しらない こが ぶたれたじぇ、 ふるえちゃうじぇ……",
+      "chinese": "油呜……那只陌生的油被打了杰，吓得发抖嗒杰……",
+      "english": "Yuu... that strange yukkuri got hit, shaking, da ze...",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
+    },
+    {
+      "id": "alice.adult.rl_person_struck_peer_plain_1",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "person_struck_peer"
+      ],
+      "variant": "plain",
+      "japanese": "ゆぅ…… きゅうに ほかの こを ぶつなんて、 さがった ほうが いいわね。",
+      "chinese": "油呜……居然突然动手打那只油哇，还是先退开为妙呢。",
+      "english": "Yuu... hitting that yukkuri out of nowhere—better step back.",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
+    },
+    {
+      "id": "alice.young.rl_person_struck_peer_plain_1",
+      "species": "alice",
+      "age": "young",
+      "events": [
+        "person_struck_peer"
+      ],
+      "variant": "plain",
+      "japanese": "ゆぅ…… おおきな おとだったわ、 ちかよれないわ……",
+      "chinese": "油呜……好响的一下，爱丽丝不敢靠过去哇……",
+      "english": "Yuu... that was so loud, Alice won't go near...",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
+    },
+    {
+      "id": "chen.adult.rl_person_struck_peer_plain_1",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "person_struck_peer"
+      ],
+      "variant": "plain",
+      "japanese": "みゃう…… ほかの こが たたかれたよー、 ちぇん さがるよー……",
+      "chinese": "喵呜……那只油挨打了哟——，橙先躲开一点哟——……",
+      "english": "Myau... that yukkuri got hit—Chen's backing off...",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
+    },
+    {
+      "id": "chen.young.rl_person_struck_peer_plain_1",
+      "species": "chen",
+      "age": "young",
+      "events": [
+        "person_struck_peer"
+      ],
+      "variant": "plain",
+      "japanese": "みゃう…… すごい おとだったよー、 おみみが ぺたんこだよー……",
+      "chinese": "喵呜……打得好重哟——，橙怕得耳朵都贴平了哟——……",
+      "english": "Myau... that hit was loud—Chen's ears are pinned flat...",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
+    },
+    {
+      "id": "patchouli.adult.rl_person_struck_peer_plain_1",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "person_struck_peer"
+      ],
+      "variant": "plain",
+      "japanese": "むきゅぅ…… ほかの こが たたかれたわ、 さがっておく ほうが いいわ……",
+      "chinese": "姆啾呜……刚才那只油被击中了哇，先拉开距离比较稳妥……",
+      "english": "Mukyuu... that yukkuri just got struck—safer to step back...",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
+    },
+    {
+      "id": "patchouli.young.rl_person_struck_peer_plain_1",
+      "species": "patchouli",
+      "age": "young",
+      "events": [
+        "person_struck_peer"
+      ],
+      "variant": "plain",
+      "japanese": "むきゅぅ…… びっくりする おとだったわ、 うしろに さがるわ……",
+      "chinese": "姆啾呜……好吓油的一下哇，我往后退哇……",
+      "english": "Mukyuu... such a scary hit, stepping back...",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
+    },
+    {
+      "id": "myon.miyo.adult.rl_person_struck_peer_plain_1",
+      "species": "myon",
+      "age": "adult",
+      "events": [
+        "person_struck_peer"
+      ],
+      "variant": "plain",
+      "japanese": "みょん…… きゅうに てを だされたみょん、 はなれて ようすを みるみょん……",
+      "chinese": "咪呦……有人突然动手了哦，请先保持距离哦……",
+      "english": "Myon... someone struck suddenly—keeping my distance to watch...",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines",
+      "quirk": "miyo"
+    },
+    {
+      "id": "myon.miyo.young.rl_person_struck_peer_plain_1",
+      "species": "myon",
+      "age": "young",
+      "events": [
+        "person_struck_peer"
+      ],
+      "variant": "plain",
+      "japanese": "みょん…… さっき おおきな おとが して、 ほかの こが たたかれたみょん……",
+      "chinese": "咪呦……刚才好大声，那只油被打到了哦……",
+      "english": "Myon... loud smack just now, that yukkuri got hit...",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines",
+      "quirk": "miyo"
+    },
+    {
+      "id": "myon.kinbao.adult.rl_person_struck_peer_plain_1",
+      "species": "myon",
+      "age": "adult",
+      "events": [
+        "person_struck_peer"
+      ],
+      "variant": "plain",
+      "japanese": "ちーんぽ…… しらない こまで ぶつのか、 きをつけた ほうが いいよ……",
+      "chinese": "金寶……连不相干的油都打吗，看着不太妙金寶……",
+      "english": "Chinpo... hitting even a stranger yukkuri—better watch out...",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines",
+      "quirk": "kinbao"
+    },
+    {
+      "id": "myon.kinbao.young.rl_person_struck_peer_plain_1",
+      "species": "myon",
+      "age": "young",
+      "events": [
+        "person_struck_peer"
+      ],
+      "variant": "plain",
+      "japanese": "ちーんぽ…… いまの おと こわかったよ、 そっと さがるよ……",
+      "chinese": "金寶……那一下好响，窝偷偷往后挪哦……",
+      "english": "Chinpo... that smack sounded scary, quietly backing up...",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines",
+      "quirk": "kinbao"
+    },
+    {
+      "id": "remilia.adult.rl_person_struck_peer_plain_1",
+      "species": "remilia",
+      "age": "adult",
+      "events": [
+        "person_struck_peer"
+      ],
+      "variant": "plain",
+      "japanese": "うー…… いまのは らんぼうな おとだったのだ、 ようすを みるのだ……",
+      "chinese": "呜——刚才那一下声响不小咚，还是先观望一下咚……",
+      "english": "Uu— that was a rough smack, better watch from back here...",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
+    },
+    {
+      "id": "remilia.young.rl_person_struck_peer_plain_1",
+      "species": "remilia",
+      "age": "young",
+      "events": [
+        "person_struck_peer"
+      ],
+      "variant": "plain",
+      "japanese": "うー…… ほかの こが たたかれたのだ、 こっちへ こないでなのだ……",
+      "chinese": "呜——那只油被拍到了咚，别往这边来咚……",
+      "english": "Uu— that yukkuri got smacked, don't come over here...",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
+    },
+    {
+      "id": "flandre.adult.rl_person_struck_peer_plain_1",
+      "species": "flandre",
+      "age": "adult",
+      "events": [
+        "person_struck_peer"
+      ],
+      "variant": "plain",
+      "japanese": "うー…… きゅうに どんと いって ほかの こが ぶたれたね…… さがるのぉ……",
+      "chinese": "呜——突然响了一下，那只油挨打了呢……先退远点哦……",
+      "english": "Uu— sudden smack and that yukkuri got hit... stepping back...",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
+    },
+    {
+      "id": "flandre.young.rl_person_struck_peer_plain_1",
+      "species": "flandre",
+      "age": "young",
+      "events": [
+        "person_struck_peer"
+      ],
+      "variant": "plain",
+      "japanese": "うー…… おとが おおきくて こわいのぉ、 とおくから みるね……",
+      "chinese": "呜——好大声好吓油哦，芙兰躲远点看呢……",
+      "english": "Uu— so loud and scary, Flandre will watch from far away...",
+      "origin": "project-original",
+      "basis": "wp-attitude-1227 join: non-kin witness harm reaction lines"
     }
   ]
 }

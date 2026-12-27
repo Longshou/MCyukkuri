@@ -113,6 +113,10 @@ class DispositionTest {
         assertTrue(rushWariness(5.6, 5.6, 3.0) > .5);
         assertTrue(isRush(4.75, 0.4));
         assertTrue(rushWariness(4.75, 0.4, 3.0) > .4);
+        assertFalse(isApproachRush(4.3, 0.0, 4.3));
+        assertTrue(isApproachRush(4.47, 0.0, 5.6));
+        assertTrue(rushWariness(4.47, 0.0, 5.3, 5.6) > .1);
+        assertFalse(isApproachRush(0.5, 0.0, 5.6));
 
         assertEquals(0.5f, PersonAttack.DAMAGE);
         int impulsive = PersonAttack.cooldownTicks(new Temperament(50, 30, 90, 30, 10));

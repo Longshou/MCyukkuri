@@ -137,16 +137,27 @@ public final class Disposition {
     }
 
     /** Whether a person's closing motion (blocks/s) counts as a rush rather than a normal walk (4.3 b/s). */
-    public static final double SPRINT_START = 4.65, SPRINT_FULL = 5.8, RUSH_AT = 5.0, LUNGE_JUMP = 2.2, LUNGE_MIN = SPRINT_START;
+    public static final double SPRINT_START = 4.65, SPRINT_FULL = 5.8, RUSH_AT = 5.0, LUNGE_JUMP = 2.2, LUNGE_MIN = SPRINT_START,
+            RUSH_SIDE_CLOSING = 3.6;
 
     public static boolean isRush(double closingSpeed, double prevClosingSpeed) {
         return closingSpeed >= RUSH_AT || closingSpeed >= LUNGE_MIN && closingSpeed - prevClosingSpeed >= LUNGE_JUMP;
     }
 
+    /** True for a head-on rush or a sprint (speed >= 5.0 b/s) angled toward this body (closing >= 3.6 b/s, never normal walking). */
+    public static boolean isApproachRush(double closingSpeed, double prevClosingSpeed, double personSpeed) {
+        return isRush(closingSpeed, prevClosingSpeed) || personSpeed >= RUSH_AT && closingSpeed >= RUSH_SIDE_CLOSING;
+    }
+
     /** Wariness spike from a real rush or lunge toward this body; ordinary walking (4.3 b/s) produces 0. */
     public static double rushWariness(double closingSpeed, double prevClosingSpeed, double distance) {
-        if (!isRush(closingSpeed, prevClosingSpeed)) return 0;
-        double pace = Math.max(.65, ramp(closingSpeed, SPRINT_START, SPRINT_FULL));
+        return rushWariness(closingSpeed, prevClosingSpeed, distance, closingSpeed);
+    }
+
+    /** Wariness spike from a head-on or angled sprint toward this body; ordinary walking (4.3 b/s) produces 0. */
+    public static double rushWariness(double closingSpeed, double prevClosingSpeed, double distance, double personSpeed) {
+        if (!isApproachRush(closingSpeed, prevClosingSpeed, personSpeed)) return 0;
+        double pace = Math.max(.65, ramp(Math.max(closingSpeed, personSpeed), SPRINT_START, SPRINT_FULL));
         return .85 * pace * (1 - ramp(distance, 1.5, 7.0));
     }
 

@@ -227,7 +227,7 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
         if (saw) {
             heardAt = null;
             heardUntil = 0;
-            if (human && !owned) body.person().harmed(person, false);
+            if (human && !owned) body.person().harmed(person, victim);
             else if (!human) body.status().reactions().threat().rememberFix(Fix.of(person, now, person instanceof HumanNpc, isPredator(person)));
         } else {
             heardAt = victim.position();
@@ -726,8 +726,8 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
             nextBeat = now;
         }
         if (reaction == Reaction.CHARGE && shoves < (stage >= 2 && body.life().personality().boldness() >= SECOND_SHOVE_BOLDNESS ? 2 : 1)) {
-            // Hard grip stays a non-damaging shove (grip_kin_wild Q9); lift attack uses PersonAttack.DAMAGE (0.5 health, 3s cooldown).
-            var stroke = liftAlarm ? new RamPerson(actor) : RamPerson.shove(actor);
+            // Every charge at a person (lift, grip, or blow) follows the single person-attack rule (PersonAttack.DAMAGE = 0.5 health, ~3 s cooldown).
+            var stroke = new RamPerson(actor);
             if (stroke.check(body).ok()) {
                 if (body.motor().run(this, stroke)) { shove = stroke; shoves++; return; }
                 shoves = 2;

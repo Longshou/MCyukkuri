@@ -1,9 +1,12 @@
 package io.github.longshou.mcyukkuri.perception;
 
+import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
+import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.social.BondLevels;
+import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.Disposition;
 import io.github.longshou.mcyukkuri.social.PersonMath;
 import io.github.longshou.mcyukkuri.social.PersonMath.Attitude;
@@ -15,6 +18,7 @@ import io.github.longshou.mcyukkuri.status.PunishmentReaction;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.UUID;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -52,6 +56,7 @@ public final class PersonAwareness {
     private Stage stage = Stage.NOTICED;
     private String reason = "stranger_near";
     private String harmedKind = "";
+    private boolean harmedSameSpecies;
     private double wary, alert, minded, prevClosing, lastDistance = Double.MAX_VALUE;
     private long lookAt, stirredAt, stageAt = -1, seenAt, quietTicks, quietAt = -1, followingTicks, personAttackReadyAt;
     private boolean lastScanFound;
@@ -85,6 +90,7 @@ public final class PersonAwareness {
     public Stage stage() { return fix() == null ? Stage.NOTICED : stage; }
     public String reason() { return fix() == null ? "stranger_near" : reason; }
     public String harmedKind(UUID person) { return harmedBy != null && harmedBy.equals(person) ? harmedKind : ""; }
+    public boolean harmedSameSpecies() { return harmedBy != null && harmedSameSpecies; }
     public boolean canStrikePerson() { return now() >= personAttackReadyAt; }
     public void recordPersonStrike(int cooldownTicks) { personAttackReadyAt = now() + Math.max(1, cooldownTicks); }
     public double wariness() { return wary; }
@@ -171,6 +177,7 @@ public final class PersonAwareness {
             lastDistance = Double.MAX_VALUE;
             followingTicks = 0;
             harmedKind = "";
+            harmedSameSpecies = false;
             harmedBy = null;
             reason = body.life().personality().relation(person.getUUID()).closeness() >= BondLevels.TRUST_AT_20
                     ? "known_near" : "stranger_near";
@@ -204,16 +211,33 @@ public final class PersonAwareness {
                 why, person.getUUID(), body.distanceTo(person)});
     }
 
-    /** A blow or another harm by {@code person} to this body ({@code self}) or its kin: it knows where they are and resets habituation. */
-    public void harmed(LivingEntity person, boolean self) {
-        if (!PunishmentReaction.isHuman(person) || body.pet().ownedBy(person.getUUID()) || !minds()) return;
+    /** A blow or another harm by {@code person} to {@code victim} (self, kin, friend, known, or stranger): tracks the true relation. */
+    public void harmed(LivingEntity person, YukkuriEntity victim) {
+        if (!PunishmentReaction.isHuman(person) || body.pet().ownedBy(person.getUUID()) || !minds() || victim == null) return;
+        String kind = classifyHarm(victim);
+        boolean sameSpecies = body.getVariant() == victim.getVariant();
         perceive(person, true);
         harmedBy = person.getUUID();
-        harmedKind = self ? "struck_me" : "struck_kin";
-        reason = harmedKind;
-        stage = Stage.DRAW_BACK;
+        harmedKind = kind;
+        harmedSameSpecies = sameSpecies;
+        reason = kind;
+        // Strangers watching a blow start wary (calm ones watch or step aside); self, kin, and friends draw back immediately.
+        stage = "struck_peer".equals(kind) || "struck_known".equals(kind) ? Stage.WARY : Stage.DRAW_BACK;
         stageAt = now();
         judge();
+    }
+
+    private String classifyHarm(YukkuriEntity victim) {
+        if (victim == body) return "struck_me";
+        if (!body.life().canRecognize(victim)) return "struck_peer";
+        if (Bonds.careOrMate(body, victim)) return "struck_kin";
+        if (body.level() instanceof ServerLevel sl
+                && YukkuriWorldData.get(sl).affinity(body.getUUID(), victim.getUUID()) >= BondLevels.AFFINITY_ATTACHED)
+            return "struck_friend";
+        if (body.life().personality().relation(victim.getUUID()).closeness() >= BondLevels.TRUST_AT_20
+                || body.component(YukkuriComponents.COMPANION_MEMORY).together(victim))
+            return "struck_known";
+        return "struck_peer";
     }
 
     /** True while this body still has in mind a person who harmed it (or its kin) and has not yet grown used to them staying calm. */
@@ -266,6 +290,7 @@ public final class PersonAwareness {
         evidence.clear();
         harmedBy = null;
         harmedKind = "";
+        harmedSameSpecies = false;
         reason = "stranger_near";
         lastScanFound = false;
         wary = alert = minded = prevClosing = 0;
@@ -291,9 +316,19 @@ public final class PersonAwareness {
         boolean rushing = false;
         if (person != null) {
             double closing = SocialDisposition.closingSpeed(body, person);
-            rushing = distance < RUSH_NEAR && Disposition.isRush(closing, prevClosing);
+            double personSpeed = 20 * person.getKnownMovement().horizontalDistance();
+            rushing = distance < RUSH_NEAR && Disposition.isApproachRush(closing, prevClosing, personSpeed);
             // One that stood up to them does not cringe from them the moment after.
             wary = SocialDisposition.humanWariness(body, person, relation, prevClosing) * (body.mind().feeling().ragesAt(fix.id()) ? ANGRY : 1);
+            if (knowsHarm() && !body.mind().feeling().ragesAt(fix.id())) {
+                double witnessFloor = switch (harmedKind) {
+                    case "struck_friend" -> .48;
+                    case "struck_known" -> .38;
+                    case "struck_peer" -> .28;
+                    default -> 0;
+                };
+                if (witnessFloor > wary) wary = witnessFloor;
+            }
             prevClosing = closing;
             if (rushing) {
                 boolean sudden = quiet() > .1;

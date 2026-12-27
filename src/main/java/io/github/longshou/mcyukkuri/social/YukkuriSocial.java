@@ -1152,7 +1152,7 @@ public final class YukkuriSocial implements MotorOwner {
                         String peerLine = kin != null ? SpeechAddress.kin(kin)
                                 : bond.closeness() >= BondLevels.AFFINITY_CLOSE ? "known_peer"
                                 : bond.closeness() < BondLevels.AFFINITY_ACQUAINTED ? "peer_stranger_greet" : "peer";
-                        entity.showReaction(peerGreetingFace(peer), peerLine, FaceRules.Tier.MEDIUM);
+                        entity.showReaction(peerGreetingFace(peer), peerLine, FaceRules.Tier.SHORT);
                         relations.relate(entity.getUUID(), peer.getUUID(), 2);
                     }
 
@@ -1409,7 +1409,7 @@ public final class YukkuriSocial implements MotorOwner {
     public void startGreeting(YukkuriEntity peer, String why) {
         greetingBody("greet");
         String line = "apology".equals(why) ? "quarrel_apology" : "first_meet".equals(why) ? "peer_stranger_greet" : "hello";
-        entity.showReaction("apology".equals(why) ? "side_teary" : peerGreetingFace(peer), line, FaceRules.Tier.MEDIUM);
+        entity.showReaction("apology".equals(why) ? "side_teary" : peerGreetingFace(peer), line, FaceRules.Tier.SHORT);
         logGreet(peer, why);
     }
     private String peerGreetingFace(YukkuriEntity peer) {
@@ -1428,7 +1428,7 @@ public final class YukkuriSocial implements MotorOwner {
         greetingBody(clip);
         entity.getLookControl().setLookAt(peer, 30, 30);
         String line = "apology".equals(why) ? "quarrel_apology_answered" : "first_meet".equals(why) ? "peer_stranger_greet" : "hello";
-        entity.showReaction(peerGreetingFace(peer), line, FaceRules.Tier.MEDIUM);
+        entity.showReaction(peerGreetingFace(peer), line, FaceRules.Tier.SHORT);
         noteContact(peer);
         GameplayLog.limited(entity, "social", "answer." + peer.getUUID(), 200,
                 "greet answer from={} to={} why={} answer={}", entity.getUUID(), peer.getUUID(), why, clip);
