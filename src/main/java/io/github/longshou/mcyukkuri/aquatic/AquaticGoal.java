@@ -531,6 +531,15 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
                     () -> List.of(regionOrEmpty(AquaticLife.hat(body)), catchId),
                     () -> "item=" + catchable.getItem().getItem() + " at=" + GameplayLog.at(catchable.position()), () -> Provision.forage(body, catchable)).on(catchId));
         }
+        // Water plants growing beside calm water can be grazed straight from the hull when hungry, without risking a failed landing.
+        var waterPlant = eat > 0 && catchable == null ? Waters.waterPlant(hat, body, 12) : null;
+        var plantWorld = waterPlant == null ? null : List.of(region(hat), waterPlant);
+        if (waterPlant != null) {
+            out.add(Desire.of(DOMAIN, "graze_aboard", floor(eat + num("eat_bonus", 15)), plantWorld,
+                    () -> List.of(regionOrEmpty(AquaticLife.hat(body)), waterPlant),
+                    () -> "plant=" + waterPlant.toShortString() + " nutrition=" + Math.round(life.nutrition()),
+                    () -> Provision.graze(body, waterPlant)));
+        }
         // no stick aboard (never had one, or lost it: one state) and one afloat in sight she can paddle to: fetch it.
         // A capsize or a righting changes the hull itself, so what failed before it is not a fact of this hull any more.
         var floating = stick ? null : Waters.floatingStick(hat, (int) num("stick_sight", 16));
@@ -562,7 +571,8 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         // no stick aboard pulls her ashore only when one lies there to be had; hunger only with nothing aboard or afloat she can eat
         boolean toHave = !stick && Waters.stick(body, 12, false) != null;
         boolean fed = food && !drive().refused(key("eat_aboard"), eatWorld)
-                || catchable != null && !drive().refused(key("forage", catchable.getUUID()), forageWorld);
+                || catchable != null && !drive().refused(key("forage", catchable.getUUID()), forageWorld)
+                || waterPlant != null && !drive().refused(key("graze_aboard"), plantWorld);
         // The hull sits low and rocks under her young's weight (its load warning): a parent who reads it so takes the family ashore to
         // unload before it goes over, by what she reads of it (a dim parent may read it wrong and keep going: FEATURES 载重).
         boolean heavy = overladen(body, hat);

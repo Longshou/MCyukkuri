@@ -917,6 +917,35 @@ final class Waters {
         return null;
     }
 
+    /**
+     * Nearest calm, reachable water plant matching {@code body}'s diet within {@code range} of {@code hat}, so an owner
+     * aboard can graze straight from the hull instead of starving when landing keeps failing.
+     */
+    static BlockPos waterPlant(PlacedHatEntity hat, YukkuriEntity body, int range) {
+        var diet = body.profile().diet();
+        if (!diet.picks() || !body.life().seeksFood(diet.sample())) return null;
+        var level = hat.level();
+        var from = cell(hat);
+        var centre = hat.blockPosition();
+        return kept(level, WatersKeys.key(level.dimension(), "water_plant", hat.getUUID(), hat.hullScale(), body.getUUID(), from == null ? centre : from, range), () -> {
+            var found = new ArrayList<BlockPos>();
+            for (int dx = -range; dx <= range; dx++) for (int dz = -range; dz <= range; dz++) {
+                int x = centre.getX() + dx, z = centre.getZ() + dz;
+                if (!level.hasChunkAt(x, z)) continue;
+                diet.column(level, x, z, plant -> {
+                    if (calm(level, plant)) found.add(plant);
+                });
+            }
+            found.sort(Comparator.comparingDouble(p -> p.distSqr(centre)));
+            int asked = 0;
+            for (var p : found) {
+                if (asked++ >= ASKED) break;
+                if (p.equals(from) || !route(hat, p).isEmpty()) return p;
+            }
+            return null;
+        });
+    }
+
     /** The calm cell a food item floats in, or one beside the dry stand it lies on; null when it is nowhere near calm water. */
     static BlockPos foodCell(Level level, ItemEntity item) {
         var p = item.blockPosition();

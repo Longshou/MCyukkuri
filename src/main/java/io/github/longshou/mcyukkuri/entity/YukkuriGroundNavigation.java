@@ -733,8 +733,14 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         // Where it stands tells, not the route: a way round that the bodies leave no room to walk holds it just as well.
         if(now-bedHeldTick>BED_HELD_PATIENCE||actor.position().distanceToSqr(bedHeldAt)>.25){bedHeldSince=now;bedHeldAt=actor.position();}
         bedHeldTick=now;
-        if(now-bedHeldSince>=BED_HELD_PATIENCE&&urgentNestExit(actor)&&!birthInNest(actor,bed)
-                &&hopOut(actor,doors.getFirst(),bedBlockers(actor,bed,doors.getFirst())))return true;
+        if(now-bedHeldSince>=BED_HELD_PATIENCE&&urgentNestExit(actor)&&!birthInNest(actor,bed)){
+            for(var door:doors){
+                var doorBlockers=bedBlockers(actor,bed,door);
+                if(hopOut(actor,door,doorBlockers))return true;
+            }
+            GameplayLog.limited(actor,"home","exit_hop_failed",400,
+                    "nest exit stalled held={} at={} doors={} nest={}",now-bedHeldSince,GameplayLog.at(actor.position()),doors.size(),bed.getBlockPos());
+        }
         var rim=NestDoorway.rim(actor,bed);
         for(var door:doors){
             if(aim(door,false,rim)!=null){

@@ -79,7 +79,10 @@ public final class CoverSearch {
                 double crowd = coverCrowding(y, spot, occupied, nearby);
                 double stench = RemainsRot.feltPressure(y, spot);
                 double diff = depth - preferred;
-                double score = 0.8 * Math.sqrt(pos.distSqr(origin)) + 6.0 * diff * diff + crowd + (stench > 0 ? 40.0 * stench : 0.0);
+                double wetFactor = Math.clamp(y.life().wetness() / 50.0, 0.0, 1.0);
+                double distWeight = 0.8 + 1.6 * wetFactor;
+                double diffWeight = 6.0 * (1.0 - 0.5 * wetFactor);
+                double score = distWeight * Math.sqrt(pos.distSqr(origin)) + diffWeight * diff * diff + crowd + (stench > 0 ? 40.0 * stench : 0.0);
                 candidates.add(new Scored(pos.immutable(), depth, crowd, score));
                 break;
             }

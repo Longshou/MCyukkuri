@@ -27,6 +27,8 @@ import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.pet.social.BadgeArcs;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.LearnedFear;
+import io.github.longshou.mcyukkuri.status.RainShelter;
+import io.github.longshou.mcyukkuri.status.Sky;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import io.github.longshou.mcyukkuri.status.WeatherReaction;
 import java.util.ArrayList;
@@ -366,9 +368,26 @@ public final class ForageGoal extends DriveGoal {
             diet().column(level, x, z, found::add);
         }
         target = null; stand = null; int tests = 0, skippedNear = 0;
+        boolean underRain = level.isRaining() && !Sky.rainOn(entity);
+        int dashRange = underRain ? RainShelter.dashMaxRange(entity.life().nutrition(), entity.body().healthRatio(), level.isThundering()) : 0;
+        boolean allowDash = underRain && dashRange > 0 && !WeatherReaction.keepDry(entity);
+        var ordered = new ArrayList<BlockPos>();
+        if (underRain) {
+            var dry = new ArrayList<BlockPos>();
+            var exposed = new ArrayList<BlockPos>();
+            for (var pos : ForageThreat.plantSites(entity, found).toList()) {
+                var at = diet().stand(entity, pos);
+                if (at == null) continue;
+                if (!Sky.rainOnStand(entity, at)) dry.add(pos);
+                else if (allowDash && centre.distSqr(at) <= dashRange * dashRange) exposed.add(pos);
+            }
+            ordered.addAll(dry);
+            ordered.addAll(exposed);
+        } else {
+            ForageThreat.plantSites(entity, found).forEach(ordered::add);
+        }
         var failed = new ArrayList<BlockPos>();
-        for (var sites = ForageThreat.plantSites(entity, found).iterator(); sites.hasNext();) {
-            var pos = sites.next();
+        for (var pos : ordered) {
             var at = diet().stand(entity, pos);
             if (at == null || !WeatherReaction.allowsStep(entity,at) || !entity.life().dryStand(at)
                     || !entity.family().allowsForageWalk(Vec3.atBottomCenterOf(at))) continue;
@@ -448,6 +467,7 @@ public final class ForageGoal extends DriveGoal {
                             || !WeatherReaction.allowsStep(entity,BlockPos.containing(point))
                             || !entity.family().allowsForageWalk(point)) { refused[1]++; continue; }
                     var candidate = BlockPos.containing(point);
+                    if (level().isRaining() && !Sky.rainOn(entity) && Sky.rainOnStand(entity, candidate)) { refused[1]++; continue; }
                     if (ForageThreat.threatZone(entity, candidate)) { refused[2]++; continue; }
                     if (entity.life().reachableAndBack(candidate) && entity.life().navigate(candidate,searchSpeed(),false)) { searchSpot = candidate; break; }
                     refused[3]++;
