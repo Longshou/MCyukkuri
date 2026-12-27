@@ -1348,9 +1348,10 @@ add('treasures', 'meadow', '孩子捡宝物回窝、叼着玩，亲油不动心'
         yk('reimu', -1.5, -2.5, 'tr_baby', uuid=_tr['baby'], label='赤油', stage='baby', yaw=0, intelligence=85,
            extra='YukkuriDailyLife:{Boredom:80}', kin=kin_of(Mother=_tr['mother'])),
         kept_treasure('minecraft:diamond', -.9, -1.6, _tr['child'], 'tr_kept'),
-        item('minecraft:emerald', 1, 1, 0, 'tr_emerald', lasting=True),
-        item('minecraft:amethyst_shard', 1, -3, 0, 'tr_shard', lasting=True),
-        item('minecraft:quartz', 1, 3, -1, 'tr_quartz', lasting=True),
+        # Inside the young one's tether round its mother at the nest.
+        item('minecraft:emerald', 1, 2, -2, 'tr_emerald', lasting=True),
+        item('minecraft:amethyst_shard', 1, -2, -3, 'tr_shard', lasting=True),
+        item('minecraft:quartz', 1, 2, -5, 'tr_quartz', lasting=True),
     ], at_spawn=[home(who, 0, -4) for who in ('tr_mother', 'tr_child', 'tr_baby')], env=DAY, vantage=(0, 7, 180, 22),
     reads=[('读子油', f'yukkuri status {sel("tr_child")} raw'), ('读亲油', f'yukkuri status {sel("tr_mother")} raw')],
     smoke=dict(ticks=5000, verify=_treasures_verify,
