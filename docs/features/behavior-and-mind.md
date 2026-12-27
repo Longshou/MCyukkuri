@@ -113,7 +113,7 @@
 | 好奇 `EXPLORER`／羞怯拒绝 `SHY_REFUSAL`／反对搬迁 `OBJECTS_TO_MOVE`／抗议驱逐 `PROTESTS_EXILE` | 好奇 ≥0.55／胆小且依恋／较大胆且黏人／嚣张 ≥0.35 |
 | 凶悍 `HARSH`／自私 `SELFISH`／贪婪 `GREEDY`／拒绝共猎 `DEFIES_HUNT` | 自私 ≥0.60／≥0.75／≥0.85／凶悍且疏离 |
 | 和善 `KINDLY`／温厚 `WARM`／深切关爱 `DEVOTED` | 关爱 ≥0.40／≥0.60／≥0.75 |
-| 制作襁褓 `SWADDLER`／献身 `SELF_OFFER`／顺从 `DOCILE`／等候饲主 `WAITS_FOR_OWNER` | 温厚且机灵分 ≥0.50／深切关爱且不胆小／温厚且耐心 ≥0.40／温厚且依恋 |
+| 制作襁褓 `SWADDLER`／献身 `SELF_OFFER`／顺从 `DOCILE`／等候饲主 `WAITS_FOR_OWNER` | 关爱不低（`KINDLY`）且机灵分 ≥0.30／深切关爱且不胆小／温厚且耐心 ≥0.40／温厚且依恋 |
 | 冲动 `IMPULSIVE`／躁动 `RESTLESS`／耐心 `PATIENT`／克制 `STOIC`／从容 `COMPOSED`／守规 `KEEPS_RULE` | 耐心 ≤0.40／≤0.25／≥0.60／≥0.75／≥0.85／耐心 ≥0.40 或黏人 |
 | 冷淡 `ALOOF`／疏离 `DETACHED`／依恋 `ATTACHED`／黏人 `CLINGY`／重亲情 `DEVOTED_KIN` | 依恋分 <0.25／≤0.40／≥0.60／≥0.75／≥0.85 |
 | 机灵 `CLEVER`／敏锐 `SHARP`／失饰辨识 `SEES_PAST_HAT` | 机灵分 ≥0.60／≥0.75／智力 ≥75 |
