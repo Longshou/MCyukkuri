@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.status;
 
+import io.github.longshou.mcyukkuri.body.RemainsRot;
 import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
@@ -46,9 +47,9 @@ public final class CoverSearch {
         var life = y.life();
         double preferred = preferredDepth(y, level);
         var home = life.homeStand();
-        if (home != null && allowed.test(home) && life.covered(home) && Sky.at(level, home) == Sky.CLEAR
+        if (home != null && allowed.test(home) && life.covered(home) && !Sky.rainOnStand(y, home)
                 && !Encounter.occupied(y, Vec3.atBottomCenterOf(home)) && life.reachable(home, false)
-                && farther(home, y, danger))
+                && farther(home, y, danger) && RemainsRot.feltPressure(y, Vec3.atBottomCenterOf(home)) <= 0)
             return new CoverChoice(home, coverDepth(level, home), preferred, 0);
         var origin = y.blockPosition();
         int radius = TravelRange.search(y, 16);
@@ -75,8 +76,9 @@ public final class CoverSearch {
                 if (!occupied && !Encounter.standFree(y, spot, spot)) continue;
                 int depth = coverDepth(level, pos);
                 double crowd = coverCrowding(y, spot, occupied, nearby);
+                double stench = RemainsRot.feltPressure(y, spot);
                 double diff = depth - preferred;
-                double score = 0.8 * Math.sqrt(pos.distSqr(origin)) + 6.0 * diff * diff + crowd;
+                double score = 0.8 * Math.sqrt(pos.distSqr(origin)) + 6.0 * diff * diff + crowd + (stench > 0 ? 40.0 * stench : 0.0);
                 candidates.add(new Scored(pos.immutable(), depth, crowd, score));
                 break;
             }

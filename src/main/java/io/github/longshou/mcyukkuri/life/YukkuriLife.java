@@ -1920,11 +1920,17 @@ public final class YukkuriLife {
             case RESUME, DRUG_SLEEP -> 100;
             case STALL_CARRY, GARBAGE_CARRY -> 98;
             case DRINK -> NeedDesire.drink(dryness, needsDrink());
-            case RAIN_HOME -> 68;
+            case RAIN_HOME -> {
+                var p = personality();
+                float tol = RainShelter.tolerance(p.boldness(), p.intelligence());
+                boolean storm = level().isThundering();
+                double cover = RainShelter.coverDesire(wetness, tol, entity.body().healthRatio(), storm, nutrition, 0, p.intelligence(), entity.family().adult());
+                yield Math.max(24, cover - 2);
+            }
             case RELIEF -> NeedDesire.relief(toiletPressure());
             case WARMTH -> NeedDesire.warmth(temperature.unsafeSleep());
-            case WINTER_MEAL -> NeedDesire.meal(nutrition) + 2;
-            case MEAL -> NeedDesire.meal(nutrition);
+            case WINTER_MEAL -> NeedDesire.meal(nutrition) + 2 + stormPrepBonus();
+            case MEAL -> NeedDesire.meal(nutrition) + stormPrepBonus();
             case CROP -> NeedDesire.cropErrand(nutrition, 1 - t.timid());
             case STALL -> NeedDesire.stallErrand(nutrition, 1 - t.timid(), t.patient());
             case RAID -> NeedDesire.raidErrand(nutrition, 1 - t.timid(), t.selfish());
@@ -1935,6 +1941,11 @@ public final class YukkuriLife {
             case REST -> NeedDesire.rest(energy, restTime(), sleepArousal(), knownDangerNear());
             case NAP -> NeedDesire.nap(energy);
         };
+    }
+
+    private double stormPrepBonus() {
+        boolean darkening = rainOutside() || level().isThundering() || level().getRainLevel(1.0f) >= 0.25f;
+        return !rainOnBody() && RainShelter.preparesForStorm(darkening, personality.intelligence(), entity.family().adult(), nutrition) ? 12 : 0;
     }
 
     /** An offer of one want. Its refusal facts are the body's block and what that want itself turns on: its own need band and the target
@@ -2024,10 +2035,10 @@ public final class YukkuriLife {
             if (water != null) want(out, Want.DRINK, "rinse", false, band(dryness), water);
         }
         // Getting out of the rain is the status module's weather reaction (WeatherReaction.WeatherGoal); here only the walk back to the own nest.
-        if (!entity.isPassenger() && rainOutside() && !covered(entity.blockPosition()) && nutrition >= 30 && !entity.settlement().underway()
+        if (!entity.isPassenger() && rainOutside() && !covered(entity.blockPosition()) && !entity.settlement().underway()
                 && !ParentCarry.awaitsCarrier(entity) && !comfortDue()) {
             var nest = homeStand();
-            if (nest != null && !fliesHome(nest)) want(out, Want.RAIN_HOME, "rain", nest, comfortDue(), covered(nest), shutOut(nest));
+            if (nest != null && !fliesHome(nest) && covered(nest)) want(out, Want.RAIN_HOME, "rain", nest, comfortDue(), covered(nest), shutOut(nest));
         }
         float pressure = toiletPressure();
         if (pressure >= 40 && !entity.isPassenger() && !entity.leafSwaddle().wrapped() && toiletTripWorthIt()

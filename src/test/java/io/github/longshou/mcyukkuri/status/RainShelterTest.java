@@ -20,4 +20,38 @@ class RainShelterTest {
         assertEquals("afraid", RainShelter.face(false, 90, false), "a young body is afraid in the rain");
         assertEquals("rain_run", RainShelter.line());
     }
+
+    @Test void hungryBodyMayDashBrieflyBeforeShelterBecomesUrgent() {
+        float tol = RainShelter.tolerance(50, 50);
+        float limit = RainShelter.dashWetLimit(0f, 1.0f, false);
+        assertEquals(36f, limit, 1e-4);
+        assertEquals(0f, RainShelter.dashWetLimit(30f, 1.0f, false), 1e-4);
+        assertTrue(RainShelter.dashWetLimit(0f, 1.0f, true) < limit, "storm shortens dash window");
+        assertTrue(RainShelter.dashWetLimit(0f, 0.4f, false) < limit, "hurt body shortens dash window");
+
+        assertFalse(RainShelter.coverUrgent(10f, tol, 1.0f, false, 0f));
+        double dashCover = RainShelter.coverDesire(10f, tol, 1.0f, false, 0f, 0, 50, true);
+        assertTrue(dashCover < 38.0, "dry starving dash stays below urgent meal (38..42): " + dashCover);
+
+        assertTrue(RainShelter.coverUrgent(limit, tol, 1.0f, false, 0f));
+        double soakedCover = RainShelter.coverDesire(limit, tol, 1.0f, false, 0f, 600, 50, true);
+        assertTrue(soakedCover > 55.0, "wet starving body outranks meal before soaking: " + soakedCover);
+        assertTrue(RainShelter.coverDesire(80f, tol, 1.0f, false, 0f, 600, 50, true) > soakedCover);
+        assertTrue(RainShelter.coverDesire(50f, tol, 0.4f, false, 50f, 600, 50, true)
+                > RainShelter.coverDesire(50f, tol, 1.0f, false, 50f, 600, 50, true));
+        assertTrue(RainShelter.coverDesire(50f, tol, 1.0f, true, 50f, 600, 50, true)
+                > RainShelter.coverDesire(50f, tol, 1.0f, false, 50f, 600, 50, true));
+        assertTrue(RainShelter.coverDesire(50f, tol, 1.0f, false, 50f, 1200, 50, true)
+                > RainShelter.coverDesire(50f, tol, 1.0f, false, 50f, 0, 50, true));
+    }
+
+    @Test void cleverAdultsPrepareAndShelterEarlyWithoutShiftingOrdinaryBodies() {
+        assertFalse(RainShelter.darkeningEarlyCover(true, false, 50, true));
+        assertFalse(RainShelter.darkeningEarlyCover(true, false, 80, false));
+        assertTrue(RainShelter.darkeningEarlyCover(true, false, 80, true));
+        assertTrue(RainShelter.darkeningEarlyCover(false, true, 80, true));
+        assertFalse(RainShelter.preparesForStorm(true, 50, true, 40f));
+        assertTrue(RainShelter.preparesForStorm(true, 75, true, 40f));
+        assertFalse(RainShelter.preparesForStorm(true, 75, true, 80f));
+    }
 }

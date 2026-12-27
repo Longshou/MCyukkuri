@@ -9,13 +9,18 @@ import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 /**
  * Pure stat-scaled intervals and presentation choices for going under cover from rain. Rain wets a body every 20 ticks;
  * how much of it a body takes before it turns for cover is an interval shifted by its personality — timid and clever
- * bodies start at the first drops, bold ones only once it is really wet — not a fixed trigger.
+ * bodies start at the first drops, bold ones only once it is really wet — not a fixed trigger. Hunger never forbids
+ * cover: a hungry body may dash out briefly while still dry, and shelter takes priority again before soaking threatens.
  */
 public final class RainShelter {
+    /** Nutrition below which a dry body may risk a brief dash into rain for nearby food before retreating under cover again. */
+    public static final float DRY_NUTRITION = 30f;
     /** Wetness of rain on the body at which a body goes for cover: from the first drops (timid) to a soaking (bold). */
     private static final double TIMID = .5, BOLD = 5.5;
     /** How much of that interval a clever body takes off (it notices the weather sooner). */
     private static final double NOTICE = .3;
+    /** Intelligence threshold where an adult reads darkening clouds and acts before getting wet. */
+    private static final int CLEVER_EARLY_INT = 70, CLEVER_PREPARE_INT = 65;
 
     private RainShelter() {}
 
@@ -24,6 +29,44 @@ public final class RainShelter {
         double later = Sight.ramp(boldness, 20, 80);
         double notice = 1 - NOTICE * Sight.ramp(intelligence, 20, 80);
         return (float) (TIMID + (BOLD - TIMID) * later * notice);
+    }
+
+    /** Wetness ceiling for a hungry body making a brief dash outdoors (0 when not hungry enough to risk rain). */
+    public static float dashWetLimit(float nutrition, float healthRatio, boolean storm) {
+        if (nutrition >= DRY_NUTRITION) return 0f;
+        float hunger = Math.clamp((DRY_NUTRITION - nutrition) / DRY_NUTRITION, 0f, 1f);
+        float healthFactor = Math.clamp(0.35f + 0.65f * healthRatio, 0.35f, 1f);
+        return (14f + 22f * hunger) * healthFactor * (storm ? 0.5f : 1f);
+    }
+
+    /** Whether taking cover is urgent right now: always when fed or wet past dash limit, hurt, or in a storm. */
+    public static boolean coverUrgent(float wetness, float tolerance, float healthRatio, boolean storm, float nutrition) {
+        if (nutrition >= DRY_NUTRITION) return true;
+        return storm || healthRatio < 0.5f || wetness >= dashWetLimit(nutrition, healthRatio, storm);
+    }
+
+    /** Competing shelter desire on 0..95, rising with wetness past tolerance, lost health, storm, perceived spell length and cleverness. */
+    public static double coverDesire(float wetness, float tolerance, float healthRatio, boolean storm, float nutrition,
+                                     int rainRunTicks, int intelligence, boolean adult) {
+        if (!coverUrgent(wetness, tolerance, healthRatio, storm, nutrition)) {
+            float limit = Math.max(1f, dashWetLimit(nutrition, healthRatio, storm));
+            return Math.clamp(24.0 + 14.0 * Math.clamp(wetness / limit, 0f, 1f), 24.0, 38.0);
+        }
+        float wetSpan = Math.clamp((wetness - tolerance) / Math.max(1f, 100f - tolerance), 0f, 1f);
+        float loss = Math.clamp(1f - healthRatio, 0f, 1f);
+        float spell = Math.clamp(rainRunTicks / 1200f, 0f, 1f);
+        double clever = adult ? Sight.ramp(intelligence, 45, 90) : 0.0;
+        return Math.clamp(52.0 + 28.0 * wetSpan + 12.0 * loss + (storm ? 10.0 : 0.0) + 6.0 * spell + 4.0 * clever, 52.0, 95.0);
+    }
+
+    /** Clever, experienced adults turn for cover as soon as rain clouds darken or a storm builds. */
+    public static boolean darkeningEarlyCover(boolean darkening, boolean storm, int intelligence, boolean adult) {
+        return adult && intelligence >= CLEVER_EARLY_INT && (darkening || storm);
+    }
+
+    /** Clever, experienced adults grab food slightly earlier when the sky darkens before they take cover. */
+    public static boolean preparesForStorm(boolean darkening, int intelligence, boolean adult, float nutrition) {
+        return adult && intelligence >= CLEVER_PREPARE_INT && darkening && nutrition < 65f;
     }
 
     /**
