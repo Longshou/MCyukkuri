@@ -1333,8 +1333,8 @@ def _hail_shout_verify(log):
     h_at = log.find('MCYHS_HAIL')
 
     click_win = log[c_at:s_at]
-    if not re.search(rf'\[social\][^\n]*uuid={_HS_TXT["near"]}[^\n]*greet reflex [^\n]*why=click', click_win):
-        return 'in-reach click did not make near reimu answer with why=click'
+    if not re.search(rf'\[social\][^\n]*uuid={_HS_TXT["near"]}[^\n]*greet reflex [^\n]*why=click[^\n]*hiding_giveaway=false muffled=false', click_win):
+        return 'in-reach calm reimu standing in tall grass did not answer normally with why=click hiding_giveaway=false muffled=false'
 
     shout_win = log[s_at:h_at]
     if not re.search(rf'\[social\][^\n]*uuid={_HS_TXT["far"]}[^\n]*greet reflex [^\n]*why=shout', shout_win):
@@ -1344,14 +1344,16 @@ def _hail_shout_verify(log):
 
     hail_win = log[h_at:]
     near_h = re.search(rf'\[social\][^\n]*uuid={_HS_TXT["near"]}[^\n]* t=(\d+) [^\n]*greet reflex [^\n]*why=hail', hail_win)
-    grass_h = re.search(rf'\[social\][^\n]*uuid={_HS_TXT["grass"]}[^\n]* t=(\d+) [^\n]*greet reflex [^\n]*why=hail[^\n]*hiding_giveaway=true muffled=true', hail_win)
+    grass_h = re.search(rf'\[social\][^\n]*uuid={_HS_TXT["grass"]}[^\n]* t=(\d+) [^\n]*greet reflex [^\n]*why=hail[^\n]*hiding_giveaway=true (muffled=true|muffled=false muffle_queued=true)', hail_win)
     hunter_h = re.search(rf'\[social\][^\n]*uuid={_HS_TXT["hunter"]}[^\n]* t=(\d+) [^\n]*greet reflex [^\n]*why=hail', hail_win)
     if not near_h:
         return 'near reimu did not answer all-round hail'
     if not grass_h:
-        return 'grass chen did not answer muffled hail with hiding_giveaway=true muffled=true'
+        return 'hiding grass chen did not answer muffled hail with hiding_giveaway=true and real muffled/muffle_queued flag'
     if not hunter_h:
         return 'hunter remilia did not answer all-round hail'
+    if not re.search(rf'\[predator\][^\n]*uuid={_HS_TXT["hunter"]}[^\n]*heard_shout ignored reason=busy', hail_win):
+        return 'hunter already investigating shout was restarted by second hail'
     if int(grass_h[1]) <= int(near_h[1]):
         return f'expected near quick reimu ({near_h[1]}) to answer hail before hidden timid chen ({grass_h[1]})'
     if re.search(rf'\[social\][^\n]*uuid={_HS_TXT["sleep"]}[^\n]*greet reflex [^\n]*why=hail', hail_win):
@@ -1378,11 +1380,16 @@ add('hail_shout', 'meadow', '打招呼与隔空喊话全景', '隔空喊话：�
         box(12, 0, -3, 12, 2, 3, 'minecraft:stone_bricks'),
         box(6, 0, -3, 12, 2, -3, 'minecraft:stone_bricks'),
         box(6, 0, 3, 12, 2, 3, 'minecraft:stone_bricks'),
+        # Leafy hedge hiding the hunter's ground line of sight on arrival while letting the shout pass at full range (BlockTags.LEAVES).
+        box(-8, 0, -7, -8, 2, -1, 'minecraft:oak_leaves[persistent=true]'),
+        box(-13, 0, -1, -8, 2, -1, 'minecraft:oak_leaves[persistent=true]'),
         box(-7, 0, 2, -7, 0, 6, 'minecraft:oak_fence'),
         box(-3, 0, 2, -3, 0, 6, 'minecraft:oak_fence'),
         box(-7, 0, 2, -3, 0, 2, 'minecraft:oak_fence'),
         box(-7, 0, 6, -3, 0, 6, 'minecraft:oak_fence'),
         *_hs_grass_patch(-6, 3, -4, 5),
+        # Calm grass tuft under hs_near: standing in grass without hiding must answer normally (not muffled/trembling).
+        *_hs_grass_patch(0, 2, 0, 2),
         yk('reimu', 0.0, 2.2, 'hs_near', uuid=_HS_IDS['near'], label='近处·伸手可及', nutrition=85, energy=95, rest_wait=12000,
            social_wait=0, boldness=80, friendliness=75, intelligence=80, self_control=65, attachment=65, yaw=180),
         yk('marisa', 0.0, 10.0, 'hs_far', uuid=_HS_IDS['far'], label='前方·10格看得见', nutrition=85, energy=95, rest_wait=12000,
@@ -1396,22 +1403,22 @@ add('hail_shout', 'meadow', '打招呼与隔空喊话全景', '隔空喊话：�
     ], env={'time': 'morning'}, vantage=(0, 14, 180, 35),
     late=[Retry(yk('remilia', -11.0, -5.0, 'hs_hunter', uuid=_HS_IDS['hunter'], label='捕食种·闻声查看', nutrition=30, energy=95, rest_wait=12000,
                    social_wait=0, boldness=75, friendliness=30, intelligence=60, self_control=50, attachment=30, yaw=135),
-                sel('hs_near'), tries=1, first=80)],
+                sel('hs_near'), tries=1, first=120)],
     reads=[('读六只状态', 'yukkuri status @e[tag=scn,type=#mcylab:yukkuri,distance=..20]')],
-    smoke=dict(ticks=360, verify=_hail_shout_verify,
+    smoke=dict(ticks=380, verify=_hail_shout_verify,
                commands=[
                    (10, 'execute positioned ~0 ~ ~0 run yukkuri scenario tool_operator enter'),
                    (20, 'say MCYHS_CLICK'),
                    (22, f'yukkuri scenario tool_operator use_on {sel("hs_near")}'),
                    (170, 'say MCYHS_SHOUT'),
                    (172, f'yukkuri scenario tool_operator shout {sel("hs_far")}'),
-                   (200, 'say MCYHS_HAIL'),
-                   (202, 'yukkuri scenario tool_operator hail'),
-                   (340, 'yukkuri scenario tool_operator leave'),
+                   (220, 'say MCYHS_HAIL'),
+                   (222, 'yukkuri scenario tool_operator hail'),
+                   (360, 'yukkuri scenario tool_operator leave'),
                ],
                expect=[r'\[social\][^\n]* greet reflex [^\n]*why=click',
                        r'\[social\][^\n]* greet reflex [^\n]*why=shout',
                        r'\[social\][^\n]* hail all ',
-                       r'\[social\][^\n]* hiding_giveaway=true muffled=true',
+                       r'\[social\][^\n]* hiding_giveaway=true (muffled=true|muffle_queued=true)',
                        r'\[predator\][^\n]* heard_shout come=true'],
                forbid=[r'\[body\][^\n]* death settled']))

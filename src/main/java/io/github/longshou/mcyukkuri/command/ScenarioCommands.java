@@ -25,6 +25,8 @@ import io.github.longshou.mcyukkuri.item.AccessoryItem;
 import io.github.longshou.mcyukkuri.item.CarrierContents;
 import io.github.longshou.mcyukkuri.item.CarrierRelease;
 import io.github.longshou.mcyukkuri.interaction.CareAction;
+import io.github.longshou.mcyukkuri.interaction.HandClickRules;
+import io.github.longshou.mcyukkuri.interaction.WheelService;
 import io.github.longshou.mcyukkuri.mind.Sweetness;
 import io.github.longshou.mcyukkuri.pose.BirthWay;
 import io.github.longshou.mcyukkuri.social.BondLevels;
@@ -80,11 +82,14 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import io.github.longshou.mcyukkuri.family.FamilyData;
@@ -942,6 +947,24 @@ public final class ScenarioCommands {
         if (player == null) return 0;
         var target = EntityArgument.getEntity(c, "target");
         player.lookAt(EntityAnchorArgument.Anchor.EYES, target.getEyePosition());
+        var from = player.getEyePosition();
+        var look = player.getViewVector(1);
+        var wall = player.level().clip(new ClipContext(from, from.add(look.scale(WheelService.VOICE)),
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+        double blockDist = wall.getType() == HitResult.Type.MISS ? Double.POSITIVE_INFINITY : wall.getLocation().distanceTo(from);
+        double reach = Math.min(WheelService.VOICE, blockDist);
+        var to = from.add(look.scale(reach));
+        var hit = ProjectileUtil.getEntityHitResult(player, from, to, new AABB(from, to).inflate(1),
+                entity -> entity == target && entity.isAlive() && !entity.isSpectator(), reach * reach);
+        double entityDist = hit == null ? Double.POSITIVE_INFINITY : hit.getLocation().distanceTo(from);
+        boolean bothEmpty = player.getMainHandItem().isEmpty() && player.getOffhandItem().isEmpty();
+        var choice = HandClickRules.emptyUse(false, false, true, bothEmpty, false,
+                entityDist, blockDist, player.entityInteractionRange(), WheelService.VOICE);
+        if (choice == HandClickRules.EmptyUse.GREET) {
+            if (target instanceof YukkuriEntity y) y.social().clickedTalk(player);
+            return 1;
+        }
+        if (choice != HandClickRules.EmptyUse.SHOUT) return 0;
         GreetingReflex.answerTargetedShout(player, target.getId());
         return 1;
     }

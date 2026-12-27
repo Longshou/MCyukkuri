@@ -3832,7 +3832,7 @@ add('pet_sandbox_yard', 'house', '宠物互动自由试玩院', '宠物互动自
         block(3, 0, 3, 'mcyukkuri:food_bowl'),
         block(4, 0, 3, 'mcyukkuri:waterer'),
         block(2, 0, 3, 'minecraft:oak_sign[rotation=0]{front_text:{messages:['
-              '\'{"text":"不准擅吃"}\',\'{"text":"放苹果进盆"}\',\'{"text":"流口水时空手"}\',\'{"text":"右键准吃一份"}\']}}'),
+              '\'{"text":"不准擅吃"}\',\'{"text":"放苹果进盆"}\',\'{"text":"流口水时按住R"}\',\'{"text":"选「准它吃」"}\']}}'),
         block(-5, 0, 5, 'minecraft:oak_wall_sign[facing=east]{front_text:{messages:['
               '\'{"text":"偷唱小角"}\',\'{"text":"关好不准唱歌"}\',\'{"text":"绕东边听闷唱"}\',\'{"text":"再转角抓现行"}\']}}'),
         block(5, 0, -8, 'minecraft:oak_wall_sign[facing=south]{front_text:{messages:['

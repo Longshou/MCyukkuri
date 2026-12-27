@@ -4346,6 +4346,15 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     public void heardShout(LivingEntity shouter) {
         if (shouter == null || !shouter.isAlive() || shouter.level() != animal.level()) return;
         if (animal.life().isSleeping() || animal.inert() || animal.mind().nonYukkuri() || !animal.family().adult()) return;
+        long now = level().getGameTime();
+        // A hunter already pursuing, eating, searching or running a roof tactic is not started anew by repeat shouts.
+        if (task == Task.CHASE || task == Task.DIVE || task == Task.EAT || roofTactic != null
+                || (searchSpot != null && now < searchUntil)) {
+            GameplayLog.limited(animal, "predator", "heard_shout_busy", 40,
+                    "heard_shout ignored reason=busy shouter={} task={} searchLeft={} roof={}",
+                    shouter.getUUID(), task, searchSpot != null ? Math.max(0L, searchUntil - now) : 0L, roofTactic != null);
+            return;
+        }
         var me = animal.life();
         int boldness = me.personality().trait(Trait.BOLDNESS);
         double nutrition = me.nutrition();
@@ -4369,7 +4378,6 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (spot == null) spot = shouter.position();
         var delta = spot.subtract(animal.position());
         double dist = delta.horizontalDistance();
-        long now = level().getGameTime();
         searchSpot = spot;
         searchAway = dist > .5 ? spot.add(delta.x / dist * 4, 0, delta.z / dist * 4) : spot;
         searchUntil = Math.max(searchUntil, now + PerchScore.searchTicks(boldness, nutrition, line, me.energy()) + (long) (dist * 25) + 80);
@@ -4379,6 +4387,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         roofProbe = null;
         roofReachedInside = false;
         roofWalkTicks = 0;
+        if (task == Task.PROWL || task == Task.PATROL) stop();
         GameplayLog.event(animal, "predator", "heard_shout come=true shouter={} spot={} for={} nutrition={} line={} boldness={} time={}",
                 shouter.getUUID(), GameplayLog.at(spot), searchUntil - now, Math.round(nutrition * 10) / 10f, Math.round(line * 10) / 10f,
                 boldness, Math.floorMod(dayTime, 24000));

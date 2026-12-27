@@ -143,4 +143,21 @@ class ForcedCallTest {
         assertEquals(6, brkI, "impatient adult breaks on 6th full answer");
         assertEquals(6, brkB, "baby breaks on 6th full answer");
     }
+
+    @Test void peerGreetingsKeepOriginalThresholdsAndStreakWindow() {
+        assertEquals(ForcedCall.Stage.FRESH, ForcedCall.stageOf(1.54f, ForcedCall.Kind.GREET, true));
+        assertEquals(ForcedCall.Stage.PUZZLED, ForcedCall.stageOf(1.55f, ForcedCall.Kind.GREET, true));
+        assertEquals(ForcedCall.Stage.BOTHERED, ForcedCall.stageOf(2.65f, ForcedCall.Kind.GREET, true));
+        assertEquals(ForcedCall.Stage.PLEADING, ForcedCall.stageOf(4.00f, ForcedCall.Kind.GREET, true));
+        assertEquals(ForcedCall.Stage.BROKEN, ForcedCall.stageOf(5.60f, ForcedCall.Kind.GREET, true));
+        // Player thresholds stay higher at the same levels.
+        assertEquals(ForcedCall.Stage.FRESH, ForcedCall.stageOf(1.99f, ForcedCall.Kind.GREET, false));
+        assertEquals(ForcedCall.Stage.PLEADING, ForcedCall.stageOf(5.60f, ForcedCall.Kind.GREET, false));
+
+        var peer = new ForcedCall();
+        peer.press(ForcedCall.Kind.GREET, CALLER, 0L, false, NEUTRAL, true);
+        var p2 = peer.press(ForcedCall.Kind.GREET, CALLER, 450L, false, NEUTRAL, true);
+        assertEquals(1, p2.streak(), "peer streak resets after the original 400-tick window");
+        assertEquals(ForcedCall.Stage.FRESH, p2.stage());
+    }
 }
