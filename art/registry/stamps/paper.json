@@ -88,9 +88,9 @@
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli/ReviewProps.java": "1c4725fef30960498465f4ca4826db00504cae4d",
     "standards/yukkuri-library/body-standard/features/marisa-single-braid/check_runtime_clearance.py": "f82c85418875a03bb3692ba45d5138bdfe52212e",
     "standards/yukkuri-library/interactions/braid-water-rescue/author.py": "8c75d72815692d574414af8bfe7bad8ff6735268",
-    "standards/yukkuri-library/motions/variants/contact-safe/author.py": "9b307314e1d20c2140685cb49e19be350609aeda",
+    "standards/yukkuri-library/motions/variants/contact-safe/author.py": "f31d3a1c60e38c7ae9ae0a15d1ca6ded33f0326a",
     "standards/yukkuri-library/motions/variants/contact-safe/braid_chain.py": "cc4afdcad5f7e8c52363047d43d9507609b7b4e1",
-    "standards/yukkuri-library/motions/variants/lore/aquatic_tools.py": "1f59140fd4aff0999072ef6738caa418fa61e4c7",
+    "standards/yukkuri-library/motions/variants/lore/aquatic_tools.py": "50ef2e68b82cced135f20e0cddbf44e4925fe2bb",
     "standards/yukkuri-library/motions/variants/lore/author.py": "0048f8117f690b5c766d71107b1675e7f2cc040a",
     "standards/yukkuri-library/motions/variants/lore/braid_keys.py": "239798f21ec159d9596930df0deca9ddfbd5587f",
     "standards/yukkuri-library/motions/variants/lore/carry_hold_preview.py": "ad5c78bdf1d40cbe93cc18783c525e529d78315e",
@@ -214,7 +214,7 @@
       "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json": "a5b621db247a74492c3cc0e62dc0215fa4b3bdf9",
       "standards/yukkuri-library/interactions/toilet-contact/recipe.json": "7409a5e32adec1e9a7cb397b41caffe9b4fc2fab",
       "standards/yukkuri-library/motion_library.py": "60f799ab41b1774cee19214b17e5ec09d9dc51bf",
-      "standards/yukkuri-library/motions/variants/contact-safe/recipe.json": "689a5ec5c43c40b276b33164eb3a4deda6ffce13"
+      "standards/yukkuri-library/motions/variants/contact-safe/recipe.json": "00c25a39cb9cd50897010f0b8cd2c3c5286a851d"
     }
   },
   "listed": {
