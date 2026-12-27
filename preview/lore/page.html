@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{title}}</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-kind="{{kind}}">
+<header>
+<button id="menu" aria-label="目录">☰</button>
+<a class="brand" href="index.html">油库里</a>
+<div class="find"><input id="q" type="search" autocomplete="off" aria-label="搜索"><div id="hits" hidden></div></div>
+</header>
+<div class="frame">
+<nav class="side">{{side}}</nav>
+<main><h1>{{title}}</h1>{{body}}{{back}}</main>
+<nav class="toc">{{toc}}</nav>
+</div>
+<div id="light" hidden><figure><div><img alt=""><i></i></div><figcaption></figcaption></figure></div>
+<script src="app.js" defer></script>
+</body>
+</html>

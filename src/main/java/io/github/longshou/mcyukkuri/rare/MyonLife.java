@@ -72,6 +72,8 @@ public final class MyonLife {
     // Real contact and attack recovery leave room for both combatants to respond.
     private static final int STRIKE_COOLDOWN = 32, FOE_MEMORY = 200, STICK_SEARCH = 200, TWIG_REACH = 12;
     private static final float STICK_DAMAGE = 1.5f, BARE_DAMAGE = 1f;
+    /** A person this far off (blocks) after it turned on them has backed off: the fight is over. */
+    private static final double BACKED_OFF = 4;
     /** It fights what is within this (squared) distance. */
     private static final double FOE_RANGE_SQR = 256;
     private final YukkuriEntity entity;
@@ -80,6 +82,8 @@ public final class MyonLife {
     private int searchCooldown, foeTicks, pulling;
     private final CloseIn closeIn;
     private UUID foe;
+    /** Blows landed on the person it is fighting. */
+    private int struck;
     /** The foe has given up: it is only watched now. */
     private boolean drivenOff;
     private record Twig(BlockPos stand, BlockPos branch) {}
@@ -183,8 +187,12 @@ public final class MyonLife {
     public boolean standGround(DamageSource source) {
         if (!myon() || !(source.getEntity() instanceof LivingEntity attacker) || attacker == entity || !brave()) return false;
         if (kanroken && entity.getRandom().nextInt(8) == 0 && source.getEntity() instanceof Player) { drop(); return false; }
+        if (PunishmentReaction.isHuman(attacker) && !PersonAttack.dares(entity.life().personality().boldness(), youngBeside())) return false;
         engage(attacker);
         return true;
+    }
+    private boolean youngBeside() {
+        return !entity.level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(6), entity.family()::caresFor).isEmpty();
     }
     /** A predator or attacker frightens the group: a healthy Myon confronts it instead, and stands its ground before one that is no threat now. */
     public boolean confront(YukkuriEntity threat) {
@@ -206,6 +214,7 @@ public final class MyonLife {
         if (fresh && !entity.mind().feeling().fightBack(attacker.getUUID(), EmotionCourse.FIRM_FRIGHT)) return false;
         foe = attacker.getUUID(); foeTicks = FOE_MEMORY; drivenOff = false;
         if (fresh) {
+            struck = 0;
             GameplayLog.event(entity,"myon","foe selected #{} uuid={}; armed={} health={}/{} memory={}",
                     attacker.getId(),attacker.getUUID(),kanroken,entity.getHealth(),entity.getMaxHealth(),foeTicks);
             if (kanroken) Performances.play(entity, "anger.myon_draw", Facts.of("kanroken_draw"));
@@ -241,7 +250,10 @@ public final class MyonLife {
         float damage = human ? PersonAttack.DAMAGE : kanroken ? STICK_DAMAGE : BARE_DAMAGE;
         int cooldown = human ? PersonAttack.cooldownTicks(entity.life().personality().temperament()) : STRIKE_COOLDOWN;
         closeIn.breathe(cooldown);
-        if (human) entity.person().recordPersonStrike(cooldown);
+        if (human) {
+            entity.person().recordPersonStrike(cooldown);
+            struck++;
+        }
         entity.lookAt(target, 30, 30);
         float before=target.getHealth();
         boolean accepted=target.hurt(entity.damageSources().mobAttack(entity),damage);
@@ -380,8 +392,11 @@ public final class MyonLife {
             var target = foeEntity();
             if (target == null) return;
             var fix = closeIn.watch(target);
-            // Out of view it is what it was when last seen.
-            boolean on = fix != null && fix.perceived() ? comesOn(target) : !drivenOff;
+            // Out of view it is what it was when last seen. A person is let be once its blow or two are dealt or they step back.
+            boolean on = fix != null && fix.perceived() && !PunishmentReaction.isHuman(target) ? comesOn(target) : !drivenOff;
+            if (on && PunishmentReaction.isHuman(target)
+                    && (struck >= PersonAttack.blows(entity.life().personality().boldness()) || entity.distanceTo(target) > BACKED_OFF))
+                on = false;
             if (!on) {
                 if (drivenOff) takeUp(); // another may come while it looks after this one
                 else standDown(target);

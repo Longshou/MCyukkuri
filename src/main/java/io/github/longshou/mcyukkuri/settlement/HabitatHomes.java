@@ -37,7 +37,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
@@ -401,9 +404,54 @@ final class HabitatHomes {
         if(found==Result.NOT_FOUND)pendingDig=digContext();
     }
 
-    record SurfaceSite(BlockPos pos, boolean covered) {}
+    record SurfaceSite(BlockPos pos, HomesteadScore.Roof roof, double score) {
+        boolean covered() { return roof != HomesteadScore.Roof.NONE; }
+    }
 
-    /** The site a vagrant would lay a bed on and the bedding it would gather (read-only apart from the sites it has retired). */
+    /** Evaluate a 2x2 surface patch using the shared {@link HomesteadScore} rules. */
+    private HomesteadScore.Site evaluateSurface(BlockPos origin) {
+        var around = o.entity().blockPosition();
+        var roof = ShelterPlacement.surfaceRoof(level(), origin);
+        int windBanks = 0;
+        if (roof != HomesteadScore.Roof.NONE) {
+            for (var dir : Direction.Plane.HORIZONTAL) {
+                int bx = origin.getX() + (dir == Direction.EAST ? 2 : dir == Direction.WEST ? -1 : 0);
+                int bz = origin.getZ() + (dir == Direction.SOUTH ? 2 : dir == Direction.NORTH ? -1 : 0);
+                var wall = new BlockPos(bx, origin.getY(), bz);
+                if (level().hasChunkAt(wall) && NaturalShelter.earth(level(), wall)) windBanks++;
+            }
+        }
+        int waterDist = 5;
+        boolean drinkWaterNear = false;
+        if (roof != HomesteadScore.Roof.NONE) {
+            for (var p : BlockPos.betweenClosed(origin.offset(-12, -2, -12), origin.offset(13, 2, 13))) {
+                if (!level().hasChunkAt(p) || !level().getFluidState(p).is(FluidTags.WATER)) continue;
+                int d = (int)Math.max(Math.abs(p.getX() - origin.getX()), Math.abs(p.getZ() - origin.getZ()));
+                waterDist = Math.min(waterDist, d);
+                drinkWaterNear = true;
+                if (waterDist <= 1) break;
+            }
+        }
+        int foodNear = 0;
+        if (roof != HomesteadScore.Roof.NONE) {
+            for (var p : BlockPos.betweenClosed(origin.offset(-10, -2, -10), origin.offset(11, 2, 11))) {
+                if (!level().hasChunkAt(p)) continue;
+                var st = level().getBlockState(p);
+                if (Grazing.edible(st) || st.is(Blocks.SWEET_BERRY_BUSH)) {
+                    if (++foodNear >= 8) break;
+                }
+            }
+        }
+        double otherFamilyDist = 64.0;
+        for (var core : Homes.loadedWithin(level(), origin.offset(-20, -4, -20), origin.offset(21, 4, 21))) {
+            if (core.residentIds().isEmpty()) continue;
+            otherFamilyDist = Math.min(otherFamilyDist, Math.sqrt(core.getBlockPos().distSqr(origin)));
+        }
+        return new HomesteadScore.Site(roof, true, windBanks, waterDist, drinkWaterNear, foodNear,
+                otherFamilyDist, Math.sqrt(around.distSqr(origin)));
+    }
+
+    /** The covered site a vagrant would lay a bed on and the bedding it would gather; never open meadow. */
     private SurfaceWork lookSurfaceNest() {
         var entity = o.entity();
         if (entity.family().carry().mouthBusy() || !o.carrying().isEmpty() && !HabitatLife.nestBedding(o.carrying())) return null;
@@ -415,12 +463,15 @@ final class HabitatHomes {
             lookedForCover = false;
         }
         var sites = new ArrayList<SurfaceSite>();
-        for (var pos : BlockPos.betweenClosed(around.offset(-SURFACE_SEARCH, -1, -SURFACE_SEARCH), around.offset(SURFACE_SEARCH, 1, SURFACE_SEARCH))) {
-            if (!refusedSurfaceSites.contains(pos) && Departure.allowsAddress(entity, pos) && ShelterPlacement.surfaceGround(level(), pos))
-                sites.add(new SurfaceSite(pos.immutable(), ShelterPlacement.surfaceCovered(level(), pos)));
+        for (var pos : BlockPos.betweenClosed(around.offset(-SURFACE_SEARCH, -2, -SURFACE_SEARCH), around.offset(SURFACE_SEARCH, 2, SURFACE_SEARCH))) {
+            if (!refusedSurfaceSites.contains(pos) && Departure.allowsAddress(entity, pos) && ShelterPlacement.surfaceGround(level(), pos)) {
+                var eval = evaluateSurface(pos);
+                if (!HomesteadScore.acceptableHome(eval)) continue;
+                sites.add(new SurfaceSite(pos.immutable(), eval.roof(), HomesteadScore.score(eval)));
+            }
         }
-        // Under cover first (a canopy or an overhang over the whole bed), then the nearest open patch.
-        sites.sort(Comparator.comparing((SurfaceSite site) -> !site.covered()).thenComparingDouble(site -> around.distSqr(site.pos())));
+        // Solid roof (windfall/rock ledge) beats leaf canopy; wind banks, food and spacing from other families all count.
+        sites.sort(Comparator.comparingDouble(SurfaceSite::score).reversed());
         int routes = 0;
         for (var site : sites) {
             if (routes == 8) break;
@@ -437,6 +488,11 @@ final class HabitatHomes {
                 }
             }
             return new SurfaceWork(site, bedding);
+        }
+        // No cave, no bank and no roofed cover in reach: look round once before roaming toward shelter (never build in the open).
+        if (!lookedForCover) {
+            lookedForCover = Performances.play(entity, "fear.no_cover_look",
+                    Facts.of("mood_bad").band(entity.mind().stage() == MindLife.Stage.CALM ? "calm" : "distressed"));
         }
         return null;
     }
@@ -527,8 +583,8 @@ final class HabitatHomes {
     private static final int DIG_SEARCH=24;
     /** Route tests one dig choice spends, best plan first; nearby faces of one mound share their route, so a few decide it. */
     private static final int DIG_ROUTES=4;
-    /** Ground a surface nest may go on around the vagrant: the nearby patch it can see, out to a tree canopy close by. */
-    private static final int SURFACE_SEARCH=8;
+    /** Ground a surface nest may go on around the vagrant: reaches nearby windfalls, ledges and tree canopies. */
+    private static final int SURFACE_SEARCH=12;
     /** Cells the household wants in a new hollow: a nest and a store for the first, two more for everyone else. */
     private int wantedCells() { return Math.min(NaturalShelter.MAX_CELLS-2,4+2*o.householdNeed()); }
     /** A digger already at the working face needs the stand until the block comes loose. */
@@ -559,7 +615,14 @@ final class HabitatHomes {
             }
             if(atFace!=null&&!digStandTaken(face))plans.add(atFace);
         }
-        plans.sort(Comparator.comparingDouble(plan->Math.sqrt(plan.mouth().distSqr(origin))-plan.cells().size()*6));
+        plans.sort(Comparator.comparingDouble((Burrowing.Plan plan) -> {
+            double spacing = 0;
+            for (var core : Homes.loadedWithin(level(), plan.doorway().offset(-16, -4, -16), plan.doorway().offset(16, 4, 16))) {
+                if (!core.residentIds().isEmpty() && core.getBlockPos().distSqr(plan.doorway()) < 144) spacing += 30;
+            }
+            double food = nearbyFood(plan.mouth()) ? -10 : 0;
+            return Math.sqrt(plan.mouth().distSqr(origin)) - plan.cells().size() * 6 + spacing + food;
+        }));
         int routes=Math.min(DIG_ROUTES,plans.size());
         for(int i=0;i<routes&&best==null;i++)if(o.entity().life().reachable(plans.get(i).mouth(),false))best=plans.get(i);
         if(best==null) {
@@ -922,23 +985,42 @@ final class HabitatHomes {
         GameplayLog.event(o.entity(),"habitat","dig end doorway={} extension=false outcome={} cells={}",plan.doorway(),outcome,plan.cells().size());
         o.stop();
     }
-    /** No soil face to dig into here: walk on a good way and look again. */
+    /** No cave, bank or cover here: a single adult looks for company first; otherwise roam toward banks or tree cover. */
     private BlockPos lookRoam() {
-        if(ShelterBlock.foundInterior(level(),o.entity().blockPosition())!=null)return null;
-        roamWait=300;
-        int tests=0;
-        int span=40;
-        for(int attempt=0;attempt<8;attempt++) {
-            int dx=o.entity().getRandom().nextInt(2*span+1)-span,dz=o.entity().getRandom().nextInt(2*span+1)-span;
-            if(dx*dx+dz*dz<100)continue;
-            var column=o.entity().blockPosition().offset(dx,0,dz);
-            if(!level().hasChunkAt(column))continue;
-            var ground=level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,column);
-            if(!level().hasChunkAt(ground)||ShelterBlock.foundInterior(level(),ground)!=null||!o.entity().life().dryStand(ground))continue;
-            // Two route tests a turn; the rest of the eight draws come on the next turns (75 ticks later, 300 in all).
-            if(!o.entity().life().reachable(ground,false)){if(++tests==2){roamWait=75;break;}continue;}
+        var entity = o.entity();
+        if (ShelterBlock.foundInterior(level(), entity.blockPosition()) != null) return null;
+        // Singles are the exception and seek company when another non-predator adult is within sight/reach.
+        if (entity.family().adult() && entity.family().partner() == null
+                && entity.settlement().group() == null && !entity.family().hasDependentYoung()) {
+            var peer = level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(32, 8, 32),
+                    y -> y != entity && y.isAlive() && !y.profile().dangerToYukkuri() && !y.profile().houseBody()
+                            && y.family().adult() && !y.habitat().roaming())
+                    .stream().min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
+            if (peer != null && entity.distanceToSqr(peer) > 25 && entity.life().reachable(peer.blockPosition(), false)) {
+                roamWait = 200;
+                return peer.blockPosition().immutable();
+            }
+        }
+        roamWait = 300;
+        int tests = 0;
+        int span = 40;
+        BlockPos fallback = null;
+        for (int attempt = 0; attempt < 12; attempt++) {
+            int dx = entity.getRandom().nextInt(2 * span + 1) - span, dz = entity.getRandom().nextInt(2 * span + 1) - span;
+            if (dx * dx + dz * dz < 100) continue;
+            var column = entity.blockPosition().offset(dx, 0, dz);
+            if (!level().hasChunkAt(column)) continue;
+            var ground = level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
+            if (!level().hasChunkAt(ground) || ShelterBlock.foundInterior(level(), ground) != null || !entity.life().dryStand(ground)) continue;
+            // Two route tests a turn; prefer ground with a canopy overhead or a nearby slope/bank.
+            boolean shelteredOrSlope = level().getHeight(Heightmap.Types.MOTION_BLOCKING, ground.getX(), ground.getZ()) > ground.getY()
+                    || Math.abs(level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, ground.getX() + 3, ground.getZ()) - ground.getY()) >= 2
+                    || Math.abs(level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, ground.getX(), ground.getZ() + 3) - ground.getY()) >= 2;
+            if (!shelteredOrSlope && fallback == null) { fallback = ground.immutable(); continue; }
+            if (!entity.life().reachable(ground, false)) { if (++tests == 2) { roamWait = 75; break; } continue; }
             return ground.immutable();
         }
+        if (fallback != null && tests < 2 && entity.life().reachable(fallback, false)) return fallback;
         return null;
     }
     private boolean beginRoam(BlockPos ground) {

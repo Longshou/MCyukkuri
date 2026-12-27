@@ -32,6 +32,7 @@ import time
 from export_registry import load as read, save as write, shared_checkout
 from export_stamps import (RepoSnapshot, STAMP_DIR, check_stamp, load_trace,
                            stamp_path, trace_environment, trace_folder, write_stamp)
+import busy
 import headless_server as server
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -701,13 +702,14 @@ def _check_or_fallback(row, snap, logs):
 
 
 def main():
-    server.below_normal_priority()
+    playing = busy.is_playing()
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('command', nargs='?', choices=['motion'])
     ap.add_argument('clips', nargs='*')
     select = ap.add_mutually_exclusive_group()
     select.add_argument('--family', action='append')
     select.add_argument('--changed', nargs='?', const='HEAD', metavar='REV')
+    select.add_argument('--stale', action='store_true', help='Select only families whose stamps are currently STALE (for daily --verify)')
     select.add_argument('--rebuild-motion', action='store_true')
     select.add_argument('--register', type=Path, metavar='ENTRY')
     select.add_argument('--registries', action='store_true')
@@ -716,6 +718,7 @@ def main():
     mode.add_argument('--check', action='store_true', help='Fast stamp check (PASS/STALE/MODIFIED; falls back to --verify when unstamped)')
     mode.add_argument('--verify', action='store_true', help='Full re-render compare (writes/refreshes stamp on PASS)')
     mode.add_argument('--write', action='store_true', help='Run selected exporters in write mode and refresh their stamps')
+    ap.add_argument('--allow-stale', action='store_true', help='With --check: do not fail on STALE stamps whose output is unchanged')
     ap.add_argument('--dry-run', action='store_true', help='Inspect --register destinations and fingerprints without writing')
     ap.add_argument('--jobs', type=int, default=1, help='Concurrent independent read-only checks/verifications (default: 1)')
     ap.add_argument('--full', action='store_true', help='Force motion compilation without cache reuse')
@@ -730,6 +733,17 @@ def main():
     ap.add_argument('--report', type=Path, default=ROOT/'.local/reports/export/results.json')
     args = ap.parse_args()
     readonly = args.check or args.verify
+    heavy = (args.command == 'motion' or args.write or args.verify)
+    if heavy and busy.should_route_colab(playing=playing):
+        reasons = ', '.join(busy.playing_reasons()) or 'forced'
+        print(f'busy: user is playing ({reasons}); routing export to Colab', flush=True)
+        ran, rc = busy.run_colab_command(ROOT, ['python3', 'scripts/export.py', *sys.argv[1:]],
+                                         machine='highmem', label='export', timeout=3600)
+        if ran:
+            return rc
+    busy.apply_low_limits(playing=playing)
+    if playing and args.jobs > 1:
+        args.jobs = 1
     args.model = [name for value in args.model for name in value.split(',')]
     if args.dry_run and not args.register:
         ap.error('--dry-run requires --register')
@@ -768,8 +782,19 @@ def main():
             ap.error('motion beats support per-frame metrics; use pose_check.py --frames for temporal metrics')
         args.check = readonly
         return motion(args, rows)
+    if args.stale and not args.verify:
+        ap.error('--stale requires --verify')
+    if args.allow_stale and not args.check:
+        ap.error('--allow-stale requires --check')
     selected = args.family
-    if args.changed is not None:
+    if args.stale:
+        snap_stale = RepoSnapshot(ROOT)
+        selected = [ident for ident, row in rows.items()
+                    if row['check'] is not None and (hit := check_stamp(ROOT, row, snap_stale, OUTPUTS)) is not None and hit[0] == 'STALE']
+        if not selected:
+            print('export: no STALE stamps to refresh', flush=True)
+            return 0
+    elif args.changed is not None:
         selected = sorted(affected(rows, changed_files(args.changed)))
         if 'motion-corrections' in selected:
             families = read(ROOT/LORE/'recipe.json')['export_families']
@@ -806,7 +831,8 @@ def main():
             for row, res in zip(checks, results):
                 if res['status'] == 'PASS':
                     _stamp_after_pass(rows, row, snap, logs, stamped)
-        failed = {r['id'] for r in results if r['status'] in fail_statuses}
+        failed = {r['id'] for r in results if r['status'] in fail_statuses
+                  and not (args.allow_stale and r['status'] == 'STALE' and 'output unchanged;' in r['detail'])}
         checks = []
     for row in checks:
         # Independent checks always run, even when a producer check fails.
@@ -827,7 +853,8 @@ def main():
                 snap.refresh()
                 _stamp_after_pass(rows, row, snap, logs, stamped)
         results.append(result)
-        if result['status'] in fail_statuses:
+        if result['status'] in fail_statuses and not (
+                args.allow_stale and result['status'] == 'STALE' and 'output unchanged;' in result['detail']):
             failed.add(row['id'])
     if not readonly:
         registries(ROOT, False)

@@ -1134,19 +1134,37 @@ def _person_attitudes_verify(log):
     run_window = log[run_at:]
     if not re.search(r'\[person\][^\n]* person stirs why=rush ', run_window):
         return 'sprint (5.6 b/s) did not trigger a rush stir'
-    attitudes = set(re.findall(r'\[person\][^\n]* attitude \w+ -> (\w+) ', log))
-    if len(attitudes) < 2:
-        return f'expected distinct attitudes across the six bodies, got {sorted(attitudes)}'
-    if not re.search(r'\[social\][^\n]* human (?:curious approach|ingratiate|insolent shoo) ', log):
-        return 'expected at least one curious, ingratiate, or insolent act'
+    # Those the walk reaches notice and answer, none with nothing and not all alike. They go on living: one may be out of talking
+    # distance when the person arrives.
+    answers = {}
+    for who, answer in re.findall(r'\[social\][^\n]*uuid=(\S+) [^\n]*human meet target=\S+ answer=(\w+)', walk_window):
+        answers.setdefault(who, answer)
+    missing = [name for name, text in _PA_TXT.items() if text not in answers]
+    if len(missing) > 1:
+        return f'these never turned to answer the person who walked up: {missing}'
+    if len(set(answers.values())) < 3:
+        return f'expected at least three different answers, got {answers}'
+    if sum(answer == 'SLIP' for answer in answers.values()) > 2:
+        return f'no more than two of the six should slip away, got {answers}'
+    again = walk_window.find('MCYATT_AGAIN')
+    if again < 0 or not re.search(r'\[social\][^\n]* human sign target=', walk_window[again:]):
+        return 'nobody gave the small sign to the person coming up again'
     return None
 
 
-_pa_walk = _pa_steps(60, 0, 12, 0, 4.5, 4.3)
-_pa_run = _pa_steps(160, 0, 10, 0, 3.0, 5.6)
+# Up to talking distance of all six, a stay, a walk away, then a run back in and a blow.
+_pa_walk = _pa_steps(60, 0, 12, 0, 1.5, 4.3)
+_pa_leave = _pa_steps(260, 0, 1.5, 0, 12, 4.3)
+# Away long enough to count as coming up anew; it walks up to the owned one, wherever it has got to.
+_pa_back = [(530 + i, f'execute at @e[tag={tag("pa_owned")},limit=1] positioned ~ ~ ~{12 - i * .215:.3f} run yukkuri scenario tool_operator step')
+            for i in range(1, 50)]
+# The run goes at the cocky one, wherever it has got to.
+_pa_run = [(620 + i, f'execute at @e[tag={tag("pa_cocky")},limit=1] positioned ~ ~ ~{8 - i * .28:.2f} run yukkuri scenario tool_operator step')
+           for i in range(1, 24)]
 add('person_attitudes', 'meadow', '林边草地六种性情与身份面对你：走近、跑近与挨打', '六种态度面对你',
     '林边开阔草地上站着六只性格与身份不同的油库里：友善好奇的流浪灵梦、有主有礼貌的妖梦、机灵警惕的野生爱丽丝、嚣张嘴臭的野生魔理沙、胆小怕生的野生帕秋莉、胆小想讨好的流浪橙。'
-    '你可以自己走近、疾跑冲近，再空手轻打嚣张的魔理沙一下，看它们各自怎样分阶段反应。',
+    '你走到它们说话的距离，它们先停下转过身看你，再按各自的性情打招呼、凑近、讨食、显摆、戒备或溜开。'
+    '待一会儿、走开过十来秒再走回来、疾跑冲过去，再空手轻打嚣张的魔理沙一下，看它们各自怎样。',
     '约 30 秒，按步骤操作', [
         yk('reimu', -4.5, 0, 'pa_curious', uuid=_PA_IDS['curious'], label='友善好奇·流浪', nutrition=90, energy=95, social_wait=0,
            boldness=75, friendliness=85, intelligence=75, self_control=60, attachment=65, yaw=0, lead=True,
@@ -1165,18 +1183,25 @@ add('person_attitudes', 'meadow', '林边草地六种性情与身份面对你：
            extra='YukkuriPet:{TownRoots:1b}'),
     ], env=DAY, vantage=(0, 12, 180, 12),
     reads=[('读六只态度', 'yukkuri status @e[tag=scn,type=#mcylab:yukkuri,distance=..20]')],
-    smoke=dict(ticks=520, verify=_person_attitudes_verify,
+    smoke=dict(ticks=940, verify=_person_attitudes_verify,
                commands=[
                    (10, 'execute positioned ~0 ~ ~12 run yukkuri scenario tool_operator enter'),
                    *_pa_walk,
-                   (_pa_walk[-1][0] + 1, 'execute positioned ~0 ~ ~4.5 run yukkuri scenario tool_operator move'),
-                   (145, 'execute positioned ~0 ~ ~10 run yukkuri scenario tool_operator move'),
-                   (159, 'say MCYATT_RUN_BEGIN'),
+                   (_pa_walk[-1][0] + 1, 'execute positioned ~0 ~ ~1.5 run yukkuri scenario tool_operator move'),
+                   *_pa_leave,
+                   (_pa_leave[-1][0] + 1, 'execute positioned ~0 ~ ~12 run yukkuri scenario tool_operator move'),
+                   (528, 'say MCYATT_AGAIN'),
+                   # Set down beside it first, so the jump there is not taken for a dash.
+                   (529, f'execute at {sel("pa_owned")} positioned ~ ~ ~12 run yukkuri scenario tool_operator move'),
+                   *_pa_back,
+                   (_pa_back[-1][0] + 1, f'execute at {sel("pa_owned")} positioned ~ ~ ~1.5 run yukkuri scenario tool_operator move'),
+                   (618, 'say MCYATT_RUN_BEGIN'),
+                   (619, f'execute at {sel("pa_cocky")} positioned ~ ~ ~8 run yukkuri scenario tool_operator move'),
                    *_pa_run,
-                   (_pa_run[-1][0] + 1, 'execute positioned ~0 ~ ~3.0 run yukkuri scenario tool_operator move'),
-                   (240, f'execute at {sel("pa_cocky")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
-                   (242, f'damage {sel("pa_cocky")} 1 minecraft:player_attack by @e[type=minecraft:player,name=MuseumOperator,distance=..64,limit=1]'),
-                   (460, 'yukkuri scenario tool_operator leave'),
+                   (_pa_run[-1][0] + 1, f'execute at {sel("pa_cocky")} positioned ~ ~ ~1.56 run yukkuri scenario tool_operator move'),
+                   (700, f'execute at {sel("pa_cocky")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
+                   (702, f'damage {sel("pa_cocky")} 1 minecraft:player_attack by @e[type=minecraft:player,name=MuseumOperator,distance=..64,limit=1]'),
+                   (900, 'yukkuri scenario tool_operator leave'),
                ],
                expect=[r'\[person\][^\n]* attitude \w+ -> \w+ person=',
                        r'\[person\][^\n]* person stirs why=rush '],

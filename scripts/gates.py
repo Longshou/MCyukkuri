@@ -71,7 +71,7 @@ BRAID_SWEEP_SOURCES = ('src/main/resources/assets/mcyukkuri/yukkuri/marisa.json'
 # import preview and script modules.
 EXPORT_SOURCES = ('standards/', 'art/', 'wiki/hakkei-reference/', 'wiki/art-references/', 'preview/review/pose.js', 'scripts/export*',
                   'scripts/build_ecology_audio.py', 'scripts/check_face_parts.py', 'scripts/face_parts_allow.json',
-                  'scripts/motion_braid_sweep.py', 'scripts/motion_compile_cache.py', 'scripts/motion_layout.py', 'scripts/placement_fit.py',
+                  'scripts/hair_swatches.py', 'scripts/motion_braid_sweep.py', 'scripts/motion_compile_cache.py', 'scripts/motion_layout.py', 'scripts/placement_fit.py',
                   'scripts/presentation_fit.py', 'scripts/rounded_wound_surface.cjs',
                   'src/main/java/io/github/longshou/mcyukkuri/body/BodyCavity.java',
                   'src/main/java/io/github/longshou/mcyukkuri/body/BodyLife.java',
@@ -110,12 +110,13 @@ class Gate:
     ignore: tuple = ()  # changed paths matching these globs never select the gate (documents)
     needs: tuple = ()  # paths a sparse worktree may lack: the gate fails with a clear message instead of a traceback
     traces: bool = False  # also selected by the exact input paths the export stamps record (stamp_inputs)
+    quick: bool = True  # False for heavy gates (compile, JDK presentation, full export check) skipped on disjoint main moves
 
 
 GATES = (
-    Gate('javac', ('**/*.java',) + JAVA_TEST_DATA, ('{py}', '{here}/javac_serial.py', '{tree}', '{full}'), 'land',
-         'compiles src/main/java and runs the pure unit tests through the machine-wide queue (incremental for a self-check, '
-         'a full compile when landing)', retry_missing_class=True),
+    Gate('javac', ('**/*.java',) + JAVA_TEST_DATA, ('{py}', '{here}/javac_serial.py', '{tree}'), 'land',
+         'compiles src/main/java and runs the pure unit tests through the machine-wide queue (incremental; retries full on stale cache)',
+         retry_missing_class=True, quick=False),
     Gate('museum-import', ('scripts/museum_*',), ('{py}', '-c', 'import museum_scenarios'), 'land',
          'the launcher imports museum_scenarios; an import-time assertion stops world generation', cwd='scripts'),
     Gate('museum-pack', ('scripts/museum_*',), ('{py}', 'scripts/check_museum_pack.py'), 'land',
@@ -138,7 +139,8 @@ GATES = (
          'face timing (FACE-MOTION.md), the face registry and its emitters, presentation atoms, selector reachability, coverage and '
          'classification, every rule at zero; land only: it reads the body standard, the predator rig and runs the project JDK',
          ignore=('**/*.md',), needs=('standards/yukkuri-library/body-standard/recipe.json', 'standards/yukkuri-library/provenance',
-                                     'standards/yukkuri-library/subspecies/predator/assembled/remilia/animation-rig.json')),
+                                     'standards/yukkuri-library/subspecies/predator/assembled/remilia/animation-rig.json'),
+         quick=False),
     Gate('face-layers', FACE_LAYER_SOURCES, ('{py}', 'scripts/check_face_layers.py', '--check'), 'both',
          'no two face slots draw ink on one depth (z-fighting)'),
     Gate('face-parts', FACE_PARTS_SOURCES, ('{py}', 'scripts/check_face_parts.py', '--check'), 'both',
@@ -155,9 +157,9 @@ GATES = (
     Gate('stem-growth', STEM_GROWTH_SOURCES, ('{py}', 'art/props/family-life/stem_growth.py', '--check'), 'land',
          'growing and withered stem geometry clearance check',
          ignore=('**/*.md',), needs=('art/props/family-life', 'standards/yukkuri-v1')),
-    Gate('export-check', EXPORT_SOURCES, ('{py}', 'scripts/export.py', '--check'), 'land',
-         'every exported output still matches the stamp of its exporter, inputs and arguments (about 8 s); land runs it itself and re-verifies STALE stamps',
-         ignore=('**/*.md',), needs=('art/source', 'standards/yukkuri-library/body-standard'), traces=True),
+    Gate('export-check', EXPORT_SOURCES, ('{py}', 'scripts/export.py', '--check', '--allow-stale'), 'land',
+         'every exported output still matches its stamp (STALE stamps whose output is unchanged pass and are refreshed daily; MODIFIED or broken families stop)',
+         ignore=('**/*.md',), needs=('art/source', 'standards/yukkuri-library/body-standard'), traces=True, quick=False),
 )
 
 # A test gate runs when its subject `scripts/<name>.py` changes. `subject` replaces the derived subject (a checker whose
@@ -201,6 +203,8 @@ PY_TEST_OFF = {
     'test_player.py': 'needs the preview workbench built by scripts/build_preview_hub.py',
     'test_preview_hub.py': 'needs the preview workbench built by scripts/build_preview_hub.py',
 }
+# Suites taking ~1-10 minutes; still run once by the author (cached by git tree), skipped on disjoint main moves.
+PY_TEST_SLOW = ('test_preview.py', 'test_pkg.py', 'test_export.py')
 
 
 def python_test_gates():
@@ -214,7 +218,8 @@ def python_test_gates():
         why = PY_TEST_OFF.get(name, 'python unittest')
         if where == 'land':
             why += '; land only: not run in the CI sparse checkout (reads trees it lacks, or Windows tooling)'
-        gates.append(Gate(f'py-test-{path.stem.removeprefix("test_")}', triggers, ('{py}', f'scripts/{name}'), where, why))
+        gates.append(Gate(f'py-test-{path.stem.removeprefix("test_")}', triggers, ('{py}', f'scripts/{name}'), where, why,
+                          quick=name not in PY_TEST_SLOW))
     return tuple(gates)
 
 
@@ -326,26 +331,98 @@ def run_command(argv, cwd):
     proc = subprocess.Popen(argv, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                             text=True, encoding='utf-8', errors='replace')
     lines = []
-    for line in proc.stdout:
-        sys.stdout.write(line)
-        sys.stdout.flush()
-        lines.append(line)
+    with proc.stdout:
+        for line in proc.stdout:
+            sys.stdout.write(line)
+            sys.stdout.flush()
+            lines.append(line)
     return proc.wait(), ''.join(lines)
 
 
+def gate_cache_dir(tree=ROOT):
+    """Shared cache directory keyed by git tree hash (override with MCY_GATE_CACHE_DIR for tests)."""
+    override = os.environ.get('MCY_GATE_CACHE_DIR')
+    if override:
+        return Path(override)
+    done = subprocess.run(['git', 'rev-parse', '--path-format=absolute', '--git-common-dir'],
+                          cwd=tree, text=True, capture_output=True)
+    if done.returncode:
+        return Path(tree) / '.local/cache/gates'
+    return Path(done.stdout.strip()).parent / '.local/cache/gates'
+
+
+def clean_tree_hash(tree):
+    """40-hex git tree SHA of HEAD when the working tree has no tracked or untracked edits, else None."""
+    if not Path(tree).is_dir():
+        return None
+    status = subprocess.run(['git', 'status', '--porcelain'], cwd=tree, text=True, capture_output=True)
+    if status.returncode or status.stdout.strip():
+        return None
+    done = subprocess.run(['git', 'rev-parse', 'HEAD^{tree}'], cwd=tree, text=True, capture_output=True)
+    sha = done.stdout.strip()
+    return sha if done.returncode == 0 and re.fullmatch(r'[0-9a-f]{40}', sha) else None
+
+
+def cache_key_for(gate, changed, tree, rev, where=None):
+    """Cache key matching command_for: full commands ignore changed-file subsets; rev-scoped commands include hit files."""
+    full = changed is None or any(matches(path, trigger) for path in changed for trigger in gate.full_triggers)
+    if not full and any(tok == '{rev}' for tok in gate.cmd):
+        files = sorted(path for path in (changed or ()) if any(matches(path, trigger) for trigger in gate.triggers))
+        import hashlib
+        digest = hashlib.sha256('\0'.join(files).encode('utf-8')).hexdigest()[:12]
+        return f'{gate.name}:files:{digest}'
+    return gate.name
+
+
+def load_gate_cache(tree_hash, cache_dir=None):
+    if not tree_hash:
+        return {}
+    path = (cache_dir or gate_cache_dir()) / f'{tree_hash}.json'
+    if not path.is_file():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding='utf-8'))
+        return data.get('passed', {}) if data.get('tree') == tree_hash and isinstance(data.get('passed'), dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def record_gate_pass(tree, key, tree_hash=None, cache_dir=None):
+    """Atomically record a passing gate key for a clean git tree hash."""
+    sha = clean_tree_hash(tree) if tree_hash is None else tree_hash
+    if not sha:
+        return False
+    folder = cache_dir or gate_cache_dir(tree)
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f'{sha}.json'
+    import headless_server as server
+    with server.instance_lock('MCyukkuriGateCache'):
+        passed = load_gate_cache(sha, folder)
+        passed[key] = {'ts': int(time.time())}
+        payload = {'tree': sha, 'passed': passed}
+        tmp = path.with_name(f'{path.name}.{os.getpid()}.tmp')
+        tmp.write_text(json.dumps(payload, indent=2, sort_keys=True) + '\n', encoding='utf-8', newline='\n')
+        os.replace(tmp, path)
+    return True
+
+
 def run_gates(changed, where, tree=ROOT, rev=None, dry_run=False, gates=GATES, runner=run_command, skip=(),
-              keep_going=False):
+              keep_going=False, use_cache=True, cache_dir=None):
     """Run the selected gates in table order; the first failure stops the run unless `keep_going`, which runs every gate
     and ends with the failed gate names. `skip` leaves out gates the caller has already run itself (pkg.py land runs
-    export-check to refresh the stamps it verifies). Returns a process exit code."""
+    export-check to refresh the stamps it verifies). Clean trees cache passing gates by git tree hash. Returns a process exit code."""
     selected = [gate for gate in select(changed, where, gates, tree) if gate.name not in skip]
     if not selected:
         print('gates: no gate applies to these changes')
         return 0
+    tree_hash = clean_tree_hash(tree) if (use_cache and not dry_run) else None
+    folder = (cache_dir or gate_cache_dir(tree)) if tree_hash else None
+    cached = load_gate_cache(tree_hash, folder) if tree_hash else {}
     failed = []
     for gate in selected:
         argv, cwd = command_for(gate, changed, tree, rev, where)
         label = ' '.join(argv)
+        key = cache_key_for(gate, changed, tree, rev, where)
         absent = [need for need in gate.needs if not (tree / need).exists()]
         if absent and not dry_run:
             print(f'FAIL {gate.name}: {", ".join(absent)} missing from this checkout (sparse worktree?); '
@@ -356,6 +433,9 @@ def run_gates(changed, where, tree=ROOT, rev=None, dry_run=False, gates=GATES, r
             continue
         if dry_run:
             print(f'DRY-RUN {gate.name} [{gate.where}]: {label}')
+            continue
+        if use_cache and tree_hash and (key in cached or gate.name in cached):
+            print(f'CACHED {gate.name} (tree {tree_hash[:9]})')
             continue
         start = time.monotonic()
         code, output = runner(argv, cwd)
@@ -372,6 +452,9 @@ def run_gates(changed, where, tree=ROOT, rev=None, dry_run=False, gates=GATES, r
                 return 1
             failed.append(gate.name)
             continue
+        if tree_hash:
+            record_gate_pass(tree, key, tree_hash=tree_hash, cache_dir=folder)
+            cached[key] = {'ts': int(time.time())}
         print(f'PASS {gate.name} ({seconds:.1f}s)')
     if failed:
         print(f'gates: {len(failed)} of {len(selected)} failed: {", ".join(failed)}')
@@ -394,20 +477,13 @@ def list_gates(gates=GATES):
 
 
 def yield_to_desktop():
-    """Run this process and the compilers and tests it starts (which inherit it) at below-normal CPU priority, so several
-    packages gating at once don't make the user's desktop lag (user 12-21: 「我的电脑开始卡顿」)."""
-    if sys.platform == 'win32':
-        import ctypes
-        ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(), 0x00004000)  # BELOW_NORMAL_PRIORITY_CLASS
-    else:
-        try:
-            os.nice(5)
-        except OSError:
-            pass
+    """Apply process priority (and 4-thread affinity while playing) via shared scripts/busy.py."""
+    import busy
+    busy.apply_low_limits()
 
 
 def main(argv=None):
-    yield_to_desktop()
+    import busy
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--changed', metavar='REV', help='the revision to compare with (merge base, working tree, untracked files)')
     parser.add_argument('--where', choices=('land', 'ci'), help='the place to run for (default: every gate)')
@@ -415,12 +491,41 @@ def main(argv=None):
     parser.add_argument('--dry-run', action='store_true', help='print the commands of the selected gates, run none')
     parser.add_argument('--keep-going', action='store_true',
                         help='run every selected gate even after a failure and end with the failed gate names')
+    parser.add_argument('--no-cache', action='store_true',
+                        help='ignore and do not update the git-tree gate cache')
     args = parser.parse_args(argv)
     if args.list:
         list_gates()
         return 0
     changed = changed_paths(ROOT, args.changed) if args.changed else None
-    return run_gates(changed, args.where, rev=args.changed, dry_run=args.dry_run, keep_going=args.keep_going)
+    selected = select(changed, args.where, GATES, ROOT)
+    playing = busy.is_playing()
+    if (not args.dry_run and args.changed and any(not g.quick for g in selected)
+            and busy.should_route_colab(playing=playing)):
+        tree_hash = clean_tree_hash(ROOT)
+        cached = load_gate_cache(tree_hash) if (tree_hash and not args.no_cache) else {}
+        need_heavy = any(not g.quick and cache_key_for(g, changed, ROOT, args.changed, args.where) not in cached
+                         and g.name not in cached for g in selected)
+        if need_heavy:
+            reasons = ', '.join(busy.playing_reasons()) or 'forced'
+            print(f'busy: user is playing ({reasons}); routing gates to Colab', flush=True)
+            remote = ['python3', 'scripts/gates.py', '--changed', args.changed]
+            if args.where:
+                remote += ['--where', args.where]
+            if args.keep_going:
+                remote.append('--keep-going')
+            if args.no_cache:
+                remote.append('--no-cache')
+            ran, rc = busy.run_colab_command(ROOT, remote, machine='highmem', label='gates', timeout=2400)
+            if ran:
+                if rc == 0 and tree_hash and not args.no_cache:
+                    for gate in selected:
+                        record_gate_pass(ROOT, cache_key_for(gate, changed, ROOT, args.changed, args.where),
+                                         tree_hash=tree_hash)
+                return rc
+    busy.apply_low_limits(playing=playing)
+    return run_gates(changed, args.where, rev=args.changed, dry_run=args.dry_run,
+                     keep_going=args.keep_going, use_cache=not args.no_cache)
 
 
 if __name__ == '__main__':

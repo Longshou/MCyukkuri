@@ -246,7 +246,7 @@ public final class NativeDialogue {
                     "newborn_hurt_fear", "red_eye_omen", "witnessed_attack", "learned_witness_fear",
                     "learned_cue_fear", "learned_cue_owner", "fire_fear", "predator_swat", "predator_cornered",
                     "shelter_removed_fear", "street_kicked",
-                    "person_came_running", "person_struck_me", "person_struck_kin", "person_struck_friend", "person_struck_known",
+                    "person_came_running", "person_slip_cry", "person_struck_me", "person_struck_kin", "person_struck_friend", "person_struck_known",
                     "lifted_stranger_start", "gripped_stranger_hold", "kin_lift_attack" -> 3; // sole_burned: the hot-foot cry must not be cut by the same hit's wounded; leak: the involuntary accident outranks the urge line it follows
             // Seeing newborns unexpectedly after missing the birth, and the play-equipment too-big opening beats.
             case "late_birth_surprise" -> 3;
@@ -348,7 +348,7 @@ public final class NativeDialogue {
                  "person_stranger_near", "person_curious_watch", "person_insolent_shoo",
                  "person_known_near", "person_keeps_following", "person_young_beside",
                  "person_tool_in_hand", "person_sent_off", "person_food_in_hand",
-                 "person_curious_approach", "person_ingratiate", "person_insolent_stand",
+                 "person_curious_approach", "person_ingratiate", "person_insolent_stand", "person_show_off",
                  "kin_lift_follow", "kin_lift_protest", "kin_lift_plead", "kin_lift_dare_not",
                  "lifted_stranger_hold", "lifted_known_start", "lifted_known_hold", "lifted_put_down",
                  "peer_stranger_greet", "owner_slight", "boxed_fear", "peer_retreat_fear", "person_struck_peer",
