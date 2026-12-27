@@ -10,19 +10,22 @@ import math
 FOOT = (6.62, 9.30, -3.72)          # middle of the foot on the surface of the hair
 UP = (.50, .864, -.06)              # from the foot to the tip
 FACING = 24                         # degrees the hollow is turned outward from straight ahead
-LENGTH = 3.55
+LENGTH = 3.42
 HEART = (5.75, 9.15, -3.1)          # inside the head: where the root ends, and what the root joint turns about
 # Ring by ring from the neck up: way along the ear, half width, depth of the back behind the rims, depth of the hollow (minus: it stands out).
 RINGS = [(.30, 1.34, .92, -.42), (.72, 1.42, .98, .16), (1.18, 1.38, .92, .56), (1.66, 1.22, .78, .52), (2.12, .99, .60, .37),
-         (2.56, .72, .43, .22), (2.94, .46, .29, .10), (3.28, .22, .16, .02)]
+         (2.56, .72, .43, .22), (2.94, .48, .29, .10), (3.26, .29, .18, .02)]
 BACK = (-90, -58, -28, 0, 28, 58, 90)   # columns round the back, inner rim to outer rim
 FRONT = (.94, .5, 0, -.5, -.94)         # columns across the front, outer rim to inner rim, as shares of its half width
+REACH = 1.15                            # how far the root runs out over the hair
 RIM = .25                               # thickness seen at the rim
 JOINTS = [('seg_1', 1.22), ('seg_2', 1.98), ('tip', 2.70)]
+# Hair in front of the root: two corners of a lock (its top counts) and where each of its strands ends.
+LOCKS = [((6.42, 0, -5.06), (7.00, 9.90, -4.78), (8.72, 9.05)), ((6.70, 0, -4.78), (6.96, 9.90, -3.98), (8.45, 8.85))]
 BLEND, SLANT = .44, 22                  # half width of a hand-over; the joints lie aslant, so that tip and outer rim roll in together
 CORNER, TEXEL = (144, 8), .27           # place of the painted ear in the atlas, model units a texel
 BACK_SIZE, FRONT_SIZE = (26, 20), (16, 20)
-RING_AT = (1.02, 1.0)                   # where the ring hangs: way along the ear, share of the half width
+RING_AT = (1.66, .98)                   # where the ring hangs: way along the ear, share of the half width
 
 
 def _add(a, b, k=1.0): return [a[i] + b[i] * k for i in range(3)]
@@ -101,7 +104,7 @@ def _shell(hair):
         away = _unit(_add(away, up, -_dot(away, up)))
         for spread in (1.0, .75, .5, .25, 0, -.3, -.7, -1.2):   # as wide as there is hair to lie on
             way = _unit([-up[i] + away[i] * spread for i in range(3)])
-            far = _hit(point, way, hair, 1.9)
+            far = _hit(point, way, hair, REACH)
             if far is not None:
                 break
         else:
@@ -155,27 +158,21 @@ def _arc(ring, columns, middle):
     return at
 
 
-def _wedge(root, tip, wide, thick):
-    """A lock of fur or hair: four edges running to a point; root and tip are points, wide and thick vectors at the root."""
-    base = [_add(_add(root, wide, a), thick, b) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-    middle = [_add(_add(_add(root, _sub(tip, root), .55), wide, a * .72), thick, b * .8) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+def _block(a, b, w, shade):
+    """An upright block of hair between two corners, in the pixels of her fringe."""
     faces = []
-    for low, high in ((base, middle),):
-        for k in range(4):
-            n = (k + 1) % 4
-            faces += [(low[k], low[n], high[n]), (low[k], high[n], high[k])]
-    for k in range(4):
-        faces.append((middle[k], middle[(k + 1) % 4], tip))
+    for axis in range(3):
+        for end in (0, 1):
+            i, j = [k for k in range(3) if k != axis]
+            corner = lambda u, v: [((a, b)[end][axis] if k == axis else (a, b)[u if k == i else v][k]) for k in range(3)]
+            quad = [corner(0, 0), corner(1, 0), corner(1, 1), corner(0, 1)]
+            n = _cross(_sub(quad[1], quad[0]), _sub(quad[2], quad[0]))
+            if (n[axis] > 0) != (end == 1):
+                quad.reverse()
+            # one strand of the hair a block, the grain upright
+            put = [(p, [1.5 + 3 * shade + min(.9, .3 * abs(p[0] - a[0]) + .3 * abs(p[2] - a[2])), 64.5 + min(6.9, (b[1] - p[1]) / .27)], w) for p in quad]
+            faces += [[put[0], put[1], put[2]], [put[0], put[2], put[3]]]
     return faces
-
-
-def _oriented(faces, inside):
-    """The faces with their fronts away from a point inside them."""
-    result = []
-    for face in faces:
-        n = _cross(_sub(face[1], face[0]), _sub(face[2], face[0]))
-        result.append(face if _dot(n, _sub(face[0], inside)) >= 0 else (face[0], face[2], face[1]))
-    return result
 
 
 def build(side, hair, head_binding, names):
@@ -224,31 +221,17 @@ def build(side, hair, head_binding, names):
         skin = [[t[0], t[2], t[1]] for t in skin]
     parts = [[f'chen_ear_block_{side}0', [mirrored(t) for t in skin]]]
 
-    def locks(name, wedges):
-        triangles = []
-        for root, end, wide, thick, uv, w_root, w_end in wedges:
-            inside = _add(root, _sub(end, root), .4)
-            for face in _oriented(_wedge(root, end, wide, thick), inside):
-                cells = []
-                for p in face:
-                    share = min(1.0, max(0.0, _dot(_sub(p, root), _sub(end, root)) / _dot(_sub(end, root), _sub(end, root))))
-                    across = _dot(_sub(p, root), _unit(wide))
-                    cells.append((p, [uv[0] + min(max(4 + across / .3, .1), 7.9), uv[1] + .3 + 7.2 * share], w_end if share > .5 else w_root))
-                triangles.append(mirrored(cells))
-        parts.append([name, triangles])
-
-    top_w, give = [top, top, 0.0], [top, bones[''], .22]
-    fur = lambda s, x, ahead: _place(s, x, ahead)
-    # Fur at the inner edge of the hollow, bending with it.
-    locks(f'chen_ear_root_fur_{side}0', [
-        (fur(.55, -.62, .02), fur(1.75, -.28, .20), _add([0, 0, 0], out, .24), _add([0, 0, 0], front, .07), (48, 64), [bones[''], bones[''], 0.0], [bones[''], bones['_seg_1'], .6]),
-        (fur(.45, -.12, .02), fur(1.35, .18, .16), _add([0, 0, 0], out, .24), _add([0, 0, 0], front, .07), (48, 64), [bones[''], bones[''], 0.0], [bones[''], bones['_seg_1'], .25])])
-    # Broad locks of her own hair over the crease in front of the root.
-    locks(f'chen_ear_root_hair_{side}', [
-        (place, end, wide, thick, uv, top_w, give) for place, end, wide, thick, uv in (
-            ([6.30, 10.42, -4.35], [6.62, 9.02, -5.02], [.46, .10, .02], [.03, .07, .17], (0, 64)),
-            ([6.72, 10.12, -4.25], [7.22, 8.72, -4.86], [.44, .16, .06], [.05, .07, .17], (8, 64)),
-            ([6.98, 9.72, -3.95], [7.58, 8.42, -4.42], [.36, .18, .22], [.10, .06, .15], (0, 64)))])
+    # Two locks of her own hair, cut like her fringe, over the crease in front of the root; they stay with the head.
+    cells = []
+    for low, high, columns in LOCKS:
+        for k, bottom in enumerate(columns):
+            wide = [(high[0] - low[0]) / len(columns), (high[2] - low[2]) / len(columns)] if len(columns) else 0
+            along_x = high[0] - low[0] > high[2] - low[2]
+            a = [low[0] + wide[0] * k, bottom, low[2]] if along_x else [low[0], bottom, low[2] + wide[1] * k]
+            b = [a[0] + wide[0], high[1], high[2]] if along_x else [high[0], high[1], a[2] + wide[1]]
+            cells += [mirrored(t) for t in _block(a, b, [top, top, 0.0], k)]
+    if cells:
+        parts.append([f'chen_ear_root_hair_{side}', cells])
     return parts
 
 
@@ -275,7 +258,7 @@ def ring_place():
 def paint(image):
     """The pixels of the ear: her hair's brown at the root, breaking up into the dark tip in strands; rim, fur and skin in the hollow."""
     hair, strand, dark, dark_strand = (132, 83, 68), (141, 92, 77), (101, 61, 52), (110, 70, 61)
-    cream, cream_deep, pink, pink_deep = (246, 231, 200), (228, 206, 172), (226, 153, 148), (194, 122, 119)
+    cream, cream_deep, pink, pink_deep = (246, 231, 200), (235, 216, 183), (226, 153, 148), (194, 122, 119)
     noise = lambda a, b: ((a * 73856093 ^ b * 19349663 ^ 0x5bd1e995) >> 3) % 97 / 97
     w_at = lambda s: next((a[1] + (b[1] - a[1]) * (s - a[0]) / (b[0] - a[0]) for a, b in zip(RINGS, RINGS[1:]) if a[0] <= s <= b[0]), RINGS[0][1] if s < 1 else .1)
     for px in range(BACK_SIZE[0]):
@@ -301,5 +284,5 @@ def paint(image):
             elif a > .12 + .22 * noise(3, py):
                 colour = pink_deep if a < .42 and s < 1.6 or inside < .5 and s < 1.2 else pink
             else:
-                colour = cream_deep if noise(px, 9 + py // 2) > .72 or s < .8 and noise(px, 4) > .5 else cream
+                colour = cream_deep if noise(px, 9 + (py + 2 * (px % 3)) // 6) > .70 else cream
             image.putpixel((x0 + px, CORNER[1] + py), colour + (255,))
