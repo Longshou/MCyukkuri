@@ -962,7 +962,7 @@ class WildField(Field):
 
 
 FIELDS = [
-    WildField('woodland', '林地', 'wild', -2, -81, 38, 25, 'minecraft:forest',
+    WildField('woodland', '林地', 'wild', 2, -81, 42, 30, 'minecraft:forest',
               box=(-56, 48, -120, 48, 135, -44), anchor=(-4, -100), base_y=68,
               blurb='真实森林与草甸坡地：生成器造出的一处聚落、一户独住家庭与东侧捕食种'),
     WildField('pond_wild', '林间池塘', 'wild', 104, -92, 40, 28, 'minecraft:forest',

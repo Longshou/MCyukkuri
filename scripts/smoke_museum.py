@@ -669,8 +669,10 @@ def check_layout(st, builder, scene):
         # Creation records run synchronously before the actor's first physics tick (including delayed flying predators).
         created = [row for row in geometry_rows(server.log_text(st, geometry_offset)) if not row['player']]
         geometry_offset = server.log_offset(st)
-        rows = [row for row in created + geometry(st, field.dimension) if row['player'] or row['uuid'] not in existing
-                or (field.x1 <= row['box'][0] <= field.x2 and field.z1 <= row['box'][2] <= field.z2)]
+        rows = [row for row in created + geometry(st, field.dimension)
+                if (row['player'] or row['uuid'] not in existing
+                    or (field.x1 <= row['box'][0] <= field.x2 and field.z1 <= row['box'][2] <= field.z2))
+                and not (field.source_dimension and row['type'] == 'minecraft:bee' and not row['tags'])]
         snapshots.append(dict(tick=tick, entities=rows))
         for row in rows:
             box = row['box']

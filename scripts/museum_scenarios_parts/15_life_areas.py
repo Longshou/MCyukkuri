@@ -193,19 +193,19 @@ _lp_be, _lp_bc, _lp_bb = (uid('life_pond', k) for k in ('be', 'bc', 'bb'))
 add('life_pond', 'pond_wild', '池塘', '池塘生活区',
     '林间天然湖湾浮着两家水生魔理沙的帽船，西岸树下由生成器落下一户陆生家庭',
     '自由逛看（无脚本）', [
-        *_abs_life_board('life_pond', 96, 63, -98, 'east', ['池塘生活区', '两家水生魔理沙', '西岸一户陆生家', '按 M 打开菜单']),
+        *_abs_life_board('life_pond', 96, 64, -98, 'east', ['池塘生活区', '两家水生魔理沙', '西岸一户陆生家', '按 M 打开菜单']),
         # Land family on the gentle west bank (under real oak canopy; built by the mod's own spawner).
         'yukkuri settlement spawn family 92 64 -96',
         # Aquatic Family A: bold warm mother + steady father (two hat boats) + baby + child + teen on the shore.
         _at(100, 63, -92, yk('marisa', 0, 0, 'lp_am', uuid=_lp_am, aquatic=True, lead=True, yaw=-90,
            boldness=84, friendliness=84, attachment=90, intelligence=68, self_control=72,
            kin=kin_of(Partner=_lp_ad), nutrition=95, energy=95)),
-        _at(100, 63, -94, yk('marisa', 0, 0, 'lp_ad', uuid=_lp_ad, aquatic=True, yaw=-90,
+        _at(100, 64, -94, yk('marisa', 0, 0, 'lp_ad', uuid=_lp_ad, aquatic=True, yaw=-90,
            boldness=68, friendliness=62, attachment=70, intelligence=60, self_control=65,
            kin=kin_of(Partner=_lp_am), nutrition=95, energy=95)),
-        _at(99, 63, -92, yk('marisa', 0, 0, 'lp_ab', uuid=_lp_ab, aquatic=True, stage='baby', childhood=CHILDHOOD_CRAWLING_READY,
+        _at(99, 64, -92, yk('marisa', 0, 0, 'lp_ab', uuid=_lp_ab, aquatic=True, stage='baby', childhood=CHILDHOOD_CRAWLING_READY,
            boldness=35, friendliness=80, attachment=88, kin=kin_of(Mother=_lp_am, Father=_lp_ad), nutrition=92)),
-        _at(99, 63, -94, yk('marisa', 0, 0, 'lp_ac', uuid=_lp_ac, aquatic=True, stage='child', childhood=CHILDHOOD_HOPPING,
+        _at(99, 64, -94, yk('marisa', 0, 0, 'lp_ac', uuid=_lp_ac, aquatic=True, stage='child', childhood=CHILDHOOD_HOPPING,
            boldness=72, friendliness=60, attachment=58, kin=kin_of(Mother=_lp_am, Father=_lp_ad), nutrition=92)),
         _at(101, 63, -92, yk('marisa', 0, 0, 'lp_at', uuid=_lp_at, aquatic=True, stage='teen', kit='minecraft:stick',
            boldness=78, friendliness=45, attachment=26, kin=kin_of(Mother=_lp_am, Father=_lp_ad), nutrition=92, energy=94)),
@@ -222,7 +222,7 @@ add('life_pond', 'pond_wild', '池塘', '池塘生活区',
         _abs_afloat_now('lp_ad', 116, 62, -90, True, 'lp_ac', food=6, stick=True),
         _abs_afloat_now('lp_be', 112, 62, -84, True, 'lp_bb', food=6, stick=True),
     ],
-    env={'time': 'morning'}, spot=None, vantage=(2, -2, -70, 6, 1), life_area=True, smoke=_life_smoke())
+    env={'time': 'morning'}, spot=None, vantage=(2, -2, -70, 9, 2), life_area=True, smoke=_life_smoke())
 
 
 # ---------------------------------------------------------------------------------------------------- 3. 街区公园 (WL-03, mcylab:wild village_taiga)
@@ -315,7 +315,7 @@ add('life_riverbank', 'riverbank', '河岸混居', '河岸混居生活区',
         'yukkuri scenario burrow 80 63 51 north 12',
         'yukkuri scenario burrow 75 64 57 west 12',
         *_abs_large_nest(83, 64, 63, 'mcyukkuri:large_wild_nest'),
-        *_abs_life_board('life_riverbank', 96, 63, 49, 'south', ['河岸混居生活区', '孕妇与幼崽之家', '老人与对湾帽船', '按 M 打开菜单']),
+        *_abs_life_board('life_riverbank', 111, 64, 60, 'south', ['河岸混居生活区', '孕妇与幼崽之家', '老人与对湾帽船', '按 M 打开菜单']),
         # Land Family 1: pregnant mother + bold caring father + teen (north bluff burrow, doorway 80,63,50).
         _at(80, 63, 51, yk('reimu', 0, 0, 'rb_pm', uuid=_rb_pm, lead=True,
            boldness=42, friendliness=90, attachment=90, intelligence=66, self_control=74,
@@ -337,7 +337,7 @@ add('life_riverbank', 'riverbank', '河岸混居', '河岸混居生活区',
            boldness=20, friendliness=80, attachment=90, kin=kin_of(Mother=_rb_bm, Father=_rb_bd), nutrition=90)),
         _at(76, 64, 56, yk('chen', 0, 0, 'rb_nb2', uuid=_rb_nb2, stage='baby', share=0.0, childhood=CHILDHOOD_CRAWLING_READY,
            boldness=75, friendliness=55, attachment=60, kin=kin_of(Mother=_rb_bm, Father=_rb_bd), nutrition=90)),
-        _at(75, 64, 58, yk('alice', 0, 0, 'rb_nb3', uuid=_rb_nb3, stage='baby', share=0.0, childhood=CHILDHOOD_CRAWLING_READY,
+        _at(76, 64, 57, yk('alice', 0, 0, 'rb_nb3', uuid=_rb_nb3, stage='baby', share=0.0, childhood=CHILDHOOD_CRAWLING_READY,
            boldness=45, friendliness=70, attachment=82, kin=kin_of(Mother=_rb_bm, Father=_rb_bd), nutrition=90)),
         # Elder Patchouli on her covered wild nest under the birch canopy by the shore.
         _at(83, 64, 63, yk_on_nest('patchouli', 0, 0, 'rb_el', large=True, uuid=_rb_el, fam=_ELDER_FAM,
@@ -359,6 +359,6 @@ add('life_riverbank', 'riverbank', '河岸混居', '河岸混居生活区',
         *(_abs_home(n, 74, 64, 57) for n in ('rb_bm', 'rb_bd', 'rb_nb1', 'rb_nb2', 'rb_nb3')),
         _abs_home('rb_el', 83, 64, 63),
     ],
-    env={'time': 'morning'}, spot=None, vantage=(-1, -6, 28, 6, 1), life_area=True, smoke=_life_smoke())
+    env={'time': 'morning'}, spot=None, vantage=(14, 5, 76, 8, 1), life_area=True, smoke=_life_smoke())
 
 _number_scenes()

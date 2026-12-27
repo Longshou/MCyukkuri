@@ -783,6 +783,7 @@ def level_metadata(seed):
         d[key] = n.Byte(1)
     # a flat overworld whatever the seed was (the generator is replaced as a whole); fixed seed for mcylab:wild / wild_source
     d['WorldGenSettings']['seed'] = n.Long(WILD_SEED)
+    d['WorldGenSettings']['generate_features'] = n.Byte(1)
     generator = d['WorldGenSettings']['dimensions']['minecraft:overworld']['generator']
     generator['type'] = n.String('minecraft:flat')
     generator['settings'] = n.Compound({
