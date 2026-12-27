@@ -19,6 +19,7 @@ import net.neoforged.neoforge.client.event.ModelEvent;
 /** The turntable in the cells of a guide rail that have no fixed beam (corner, tee, cross), always at rest east-west. */
 public final class LoadingArmRailRenderer implements BlockEntityRenderer<LoadingArmRailBlockEntity> {
     private static final ResourceLocation TURNTABLE = MCYukkuri.id("block/loading_arm_rail_turntable");
+    private static final ModelResourceLocation TURNTABLE_MODEL = ModelResourceLocation.standalone(TURNTABLE);
 
     public LoadingArmRailRenderer(BlockEntityRendererProvider.Context context) {}
 
@@ -26,12 +27,12 @@ public final class LoadingArmRailRenderer implements BlockEntityRenderer<Loading
         event.registerBlockEntityRenderer(PlantWorld.RAIL_ENTITY.get(), LoadingArmRailRenderer::new);
     }
 
-    public static void models(ModelEvent.RegisterAdditional event) { event.register(ModelResourceLocation.standalone(TURNTABLE)); }
+    public static void models(ModelEvent.RegisterAdditional event) { event.register(TURNTABLE_MODEL); }
 
     @Override public void render(LoadingArmRailBlockEntity rail, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         if (!rail.getBlockState().getValue(LoadingArmRailBlock.SHAPE).junction()) return;
         var minecraft = Minecraft.getInstance();
         minecraft.getBlockRenderer().getModelRenderer().renderModel(pose.last(), buffers.getBuffer(RenderType.cutout()), null,
-                minecraft.getModelManager().getModel(ModelResourceLocation.standalone(TURNTABLE)), 1, 1, 1, light, OverlayTexture.NO_OVERLAY);
+                minecraft.getModelManager().getModel(TURNTABLE_MODEL), 1, 1, 1, light, OverlayTexture.NO_OVERLAY);
     }
 }

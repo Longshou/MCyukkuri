@@ -71,7 +71,7 @@ public final class ChildhoodLife implements CareGoal.Work {
     private Vec3 lastPosition;
     private double crawlDistance;
     private int taskTicks;
-    private boolean newborn, landed, firstMealDone = true, firstToiletDone = true, crawled;
+    private boolean newborn, landed = true, firstMealDone = true, firstToiletDone = true, crawled;
     private int practiceRest;
     private long begAfter;
     private boolean kinWater;

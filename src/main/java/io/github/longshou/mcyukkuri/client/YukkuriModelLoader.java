@@ -78,11 +78,12 @@ final class YukkuriModelLoader {
         try (var stream = manager.getResourceOrThrow(MCYukkuri.id("yukkuri/badge_mounts.json")).open()) {
             var data=JsonParser.parseString(new String(stream.readAllBytes(),StandardCharsets.UTF_8)).getAsJsonObject();
             var mounts=data.getAsJsonObject("variants");
-            Map<String,JsonObject> props=new HashMap<>();
+            Map<String,BadgeDraw.DetachedMount> props=new HashMap<>();
             for(var entry:data.getAsJsonObject("detached").entrySet()) {
                 try(var prop=manager.getResourceOrThrow(MCYukkuri.id("yukkuri_props/"+entry.getKey()+".json")).open()) {
                     var fingerprint=ModelFingerprint.of(prop.readAllBytes());
-                    if(fingerprint.matches(entry.getValue().getAsJsonObject().get("model_sha256").getAsString()))props.put(entry.getKey(),entry.getValue().getAsJsonObject());
+                    var mount=entry.getValue().getAsJsonObject();
+                    if(fingerprint.matches(mount.get("model_sha256").getAsString()))props.put(entry.getKey(),BadgeDraw.DetachedMount.parse(mount));
                 }
             }
             YukkuriModel.install(null,Map.copyOf(props));

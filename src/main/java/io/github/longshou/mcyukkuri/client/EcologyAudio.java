@@ -7,6 +7,7 @@ import io.github.longshou.mcyukkuri.registry.ModSounds;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -21,6 +22,7 @@ public final class EcologyAudio {
     private static ClientLevel previous;
     private static final Map<UUID,Long> SEEN=new HashMap<>();
     private static final Map<UUID,Song> ACTIVE=new HashMap<>();
+    private static final Set<UUID> PRESENT=new HashSet<>();
     /** True when the viewer is the owner behind a wall during a forbidden secret song (holds back real song/voice/bubble/notes). */
     public static boolean songHidden(YukkuriView e, Player viewer) {
         if (viewer == null || !e.getBehaviorId().equals(Behaviors.SING) || e.silencedOwnerId() != viewer.getId()) return false;
@@ -28,29 +30,37 @@ public final class EcologyAudio {
     }
     public static void tick(ClientTickEvent.Post event) {
         var mc=Minecraft.getInstance();
-        if(mc.level!=previous){ACTIVE.values().forEach(mc.getSoundManager()::stop);ACTIVE.clear();SEEN.clear();previous=mc.level;}
+        if(mc.level!=previous){ACTIVE.values().forEach(mc.getSoundManager()::stop);ACTIVE.clear();SEEN.clear();PRESENT.clear();previous=mc.level;}
         if(mc.level==null||mc.isPaused())return;
-        var present=new HashSet<UUID>();
-        for(var visible:mc.level.entitiesForRendering())if(visible instanceof YukkuriEntity source){
-            YukkuriView e=source;
-            present.add(e.getUUID());
-            if(!e.getBehaviorId().equals(Behaviors.SING)||songHidden(e,mc.player)){
-                var prior=ACTIVE.remove(e.getUUID());
-                if(prior!=null)mc.getSoundManager().stop(prior);
-                continue;
+        boolean hadEntries=!SEEN.isEmpty()||!ACTIVE.isEmpty();
+        try{
+            for(var visible:mc.level.entitiesForRendering())if(visible instanceof YukkuriEntity source){
+                YukkuriView e=source;
+                UUID id=e.getUUID();
+                if(hadEntries)PRESENT.add(id);
+                if(!e.getBehaviorId().equals(Behaviors.SING)||songHidden(e,mc.player)){
+                    var prior=ACTIVE.remove(id);
+                    if(prior!=null)mc.getSoundManager().stop(prior);
+                    continue;
+                }
+                long start=e.getBehaviorStartTick();
+                Long old=SEEN.put(id,start);
+                if(old!=null&&old==start)continue;
+                long age=e.level().getGameTime()-start;
+                if(age<0||age>5||e.isSilent()||!e.isAlive())continue;
+                Song song=new Song(source);var prior=ACTIVE.put(id,song);
+                if(prior!=null)mc.getSoundManager().stop(prior);mc.getSoundManager().play(song);
             }
-            Long old=SEEN.put(e.getUUID(),e.getBehaviorStartTick());
-            if(old!=null&&old==e.getBehaviorStartTick())continue;
-            long age=e.level().getGameTime()-e.getBehaviorStartTick();
-            if(age<0||age>5||e.isSilent()||!e.isAlive())continue;
-            Song song=new Song(source);var prior=ACTIVE.put(e.getUUID(),song);
-            if(prior!=null)mc.getSoundManager().stop(prior);mc.getSoundManager().play(song);
+            if(hadEntries){
+                if(!SEEN.isEmpty())SEEN.keySet().retainAll(PRESENT);
+                if(!ACTIVE.isEmpty())ACTIVE.entrySet().removeIf(entry->{
+                    if(PRESENT.contains(entry.getKey())&&!entry.getValue().expired())return false;
+                    mc.getSoundManager().stop(entry.getValue());return true;
+                });
+            }
+        }finally{
+            PRESENT.clear();
         }
-        SEEN.keySet().retainAll(present);
-        ACTIVE.entrySet().removeIf(entry->{
-            if(present.contains(entry.getKey())&&!entry.getValue().expired())return false;
-            mc.getSoundManager().stop(entry.getValue());return true;
-        });
     }
     private static final class Song extends EntityBoundSoundInstance {
         private final YukkuriView owner;
