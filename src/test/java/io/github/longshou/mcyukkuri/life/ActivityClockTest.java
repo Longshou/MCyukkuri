@@ -18,23 +18,46 @@ class ActivityClockTest {
         assertTrue(ActivityClock.predatorRestTime(24000 + 6000, 0));
     }
 
-    @Test void petPredatorHabituationShiftsSmoothlyTowardOwnerDay() {
-        assertEquals(0.0, ActivityClock.predatorHabituation(false, 100));
-        assertEquals(0.0, ActivityClock.predatorHabituation(true, 0));
-        assertEquals(0.5, ActivityClock.predatorHabituation(true, 50));
-        assertEquals(1.0, ActivityClock.predatorHabituation(true, 100));
+    @Test void keptPredatorsAlwaysTargetPeopleHoursAndTransitionSmoothly() {
+        assertEquals(0.0, ActivityClock.predatorTarget(false));
+        assertEquals(1.0, ActivityClock.predatorTarget(true));
 
-        // Fully habituated pet predator sleeps at night with its owner and wakes by day.
+        // Kept predator (owned or in shop) sleeps at night on people's hours and wakes by day.
         assertFalse(ActivityClock.predatorRestTime(6000, 1.0));
         assertTrue(ActivityClock.predatorRestTime(18000, 1.0));
         assertFalse(ActivityClock.predatorRestTime(12999, 1.0));
         assertTrue(ActivityClock.predatorRestTime(13000, 1.0));
 
-        // Half-habituated pet shifts halfway (start = 7000, duration = 11000 -> [7000, 18000)).
-        assertFalse(ActivityClock.predatorRestTime(6999, 0.5));
-        assertTrue(ActivityClock.predatorRestTime(7000, 0.5));
-        assertTrue(ActivityClock.predatorRestTime(17999, 0.5));
-        assertFalse(ActivityClock.predatorRestTime(18000, 0.5));
+        // Character shifts the transition interval across [1, 3] Minecraft days.
+        int fastAdopt = ActivityClock.transitionTicks(true, 100, 100);
+        int midAdopt = ActivityClock.transitionTicks(true, 50, 50);
+        int slowAdopt = ActivityClock.transitionTicks(true, 0, 0);
+        assertEquals(24_000, fastAdopt);
+        assertEquals(48_000, midAdopt);
+        assertEquals(72_000, slowAdopt);
+
+        int fastWild = ActivityClock.transitionTicks(false, 100, 0);
+        int slowWild = ActivityClock.transitionTicks(false, 0, 100);
+        assertEquals(24_000, fastWild);
+        assertEquals(72_000, slowWild);
+
+        // Adoption ramps smoothly without jumping straight to 1.0.
+        double shift = 0.0;
+        for (int i = 0; i < midAdopt / 2; i++) shift = ActivityClock.stepClockShift(shift, true, 50, 50);
+        assertEquals(0.5, shift, 1e-6);
+        assertFalse(ActivityClock.predatorRestTime(6999, shift));
+        assertTrue(ActivityClock.predatorRestTime(7000, shift));
+        assertTrue(ActivityClock.predatorRestTime(17999, shift));
+        assertFalse(ActivityClock.predatorRestTime(18000, shift));
+        for (int i = 0; i < midAdopt; i++) shift = ActivityClock.stepClockShift(shift, true, 50, 50);
+        assertEquals(1.0, shift, 1e-9);
+
+        // Release / abandonment ramps smoothly back to wild without jumping to 0.0.
+        double release = 1.0;
+        release = ActivityClock.stepClockShift(release, false, 50, 50);
+        assertTrue(release > 0.99 && release < 1.0);
+        for (int i = 0; i < midAdopt * 2; i++) release = ActivityClock.stepClockShift(release, false, 50, 50);
+        assertEquals(0.0, release, 1e-9);
     }
 
     @Test void ecologyDispatchAndMiddayShadeFollowClock() {

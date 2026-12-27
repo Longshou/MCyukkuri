@@ -21,7 +21,7 @@ final class PerchSearch {
     static Vec3 find(YukkuriEntity body, BlockPos centre, Long last, Long previous, boolean roost) {
         var level = (ServerLevel) body.level();
         var zones = body.predator().foreignTerritories(centre, RADIUS);
-        boolean midday = ActivityClock.predatorMiddayShade(level.getDayTime(), !level.isRaining(), body.life().predatorHabituation());
+        boolean midday = ActivityClock.predatorMiddayShade(level.getDayTime(), !level.isRaining(), body.life().predatorClockShift());
         var columns = new HashSet<BlockPos>();
         columns.add(centre);
         double rotation = body.getRandom().nextDouble() * Math.PI / 8;

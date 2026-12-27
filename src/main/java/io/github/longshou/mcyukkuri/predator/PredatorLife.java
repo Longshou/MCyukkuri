@@ -618,12 +618,12 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         return CombatCourage.willing(animal) || !animal.life().personality().temperament().is(Gate.TIMID)
                 && animal.life().nutrition() < HungerDrive.URGENT;
     }
-    /** Wild predator roost/sleep schedule (daytime sleep, dusk/night active, pet shifted by owner trust) or rain. */
+    /** Predator roost/sleep schedule (wild daytime sleep, kept people's hours, smooth shift on adopt/release) or rain. */
     private boolean roostTime() { return animal.life().inSleepTime() || level().isRaining(); }
     /** Nutrition under which a new hunt is worth starting; being fed by the prey does not raise it (see stillHunting). */
     double huntLine() {
         boolean midday = wildAdult() && ActivityClock.predatorMiddayShade(level().getDayTime(), !level().isRaining(),
-                animal.life().predatorHabituation());
+                animal.life().predatorClockShift());
         double threshold = order() == Order.HUNT ? 75 : PerchScore.huntThreshold(animal.life().personality().trait(Trait.BOLDNESS), midday);
         if (provisionChild() != null) threshold += 75 + 10 * animal.life().personality().temperament().caring()
                 - PerchScore.huntThreshold(animal.life().personality().trait(Trait.BOLDNESS), false);
