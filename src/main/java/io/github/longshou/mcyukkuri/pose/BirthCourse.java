@@ -95,9 +95,9 @@ public final class BirthCourse {
         return new Vector3f(0,centre.y+foot,centre.z);
     }
     /** How far its way has turned down so far ahead of her skin (radians). */
-    float turn(float ahead,float frame){return (float)Math.toRadians(child("bend",frame))*Math.clamp(ahead/(soft.bent*share),0,1);}
+    private float turn(float ahead,float frame){return (float)Math.toRadians(child("bend",frame))*Math.clamp(ahead/(soft.bent*share),0,1);}
     /** How far a point of its axis this far ahead of her skin has sunk (negative), and how far it is before the skin. */
-    float[] hang(float ahead,float frame){
+    private float[] hang(float ahead,float frame){
         float whole=(float)Math.toRadians(child("bend",frame)),bent=soft.bent*share,t=turn(ahead,frame),far=Math.max(0,ahead-bent);
         if(ahead<=0)return new float[]{0,ahead-.08f*Math.min(1,-ahead/.04f)};
         if(whole==0)return new float[]{0,ahead};

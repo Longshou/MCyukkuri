@@ -158,6 +158,8 @@ public final class FamilyData extends SavedData {
         public final List<Child> children = new ArrayList<>();
         public boolean complete() { return children.stream().allMatch(child -> child.born || child.eggLost); }
         public int unborn() { return (int)children.stream().filter(child -> !child.born && !child.eggLost).count(); }
+        /** The first child still inside; the last one when none is. */
+        public int nextUnborn() { int next = 0; while (next < children.size() - 1 && children.get(next).born) next++; return next; }
         public float progress() { return Math.min(1, elapsed/(float)Math.max(1,duration)); }
         private void startStemClock() { fastStem=true;duration=StemDrain.duration(variation); }
         int drawInterval() { return fastStem?StemDrain.DRAW_TICKS:StemDrain.LEGACY_DRAW_TICKS; }
