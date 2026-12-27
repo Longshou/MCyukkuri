@@ -88,7 +88,7 @@
 
 - 胎生两种样子与茎生脱落（FM-01 `birth_land_caught`、FM-11 `birth_nest_safe`、`birth_nest_stem`、PD-20 `birth_hat_own`、`pred_birth`）：已接入待试玩，等用户看游戏录像（卡片 `birth-game`）。用户 12-27：「我希望原版和新版都保留，随机出现。但是都需要调整」；生完的脸七张「都留 随机出」。完成标准：两种样子、七张脸都随机出现，动作与通过的录像一致，孩子落下时不跳位。规则见[胎生的两种样子](features/family-and-breeding.md#胎生的两种样子)。
 
-- 螺壳魔理沙换外形：未做。用户 12-27：现在游戏里的改成キリライターあき画的那种（`wiki/art-references/images/M09/011-40c3c222.png` 及 M09 同篇）；等建模参考图判完再出方案。
+- 螺壳魔理沙换外形：未做。用户 12-27：现在游戏里的改成キリライターあき画的那种（`wiki/art-references/images/M09/011-40c3c222.png` 及 M09 同篇）；参考画格见[建模参考](../wiki/art-references/README.md#建模参考)，方案等用户定。
 - 脸侧汗滴：未做。用户 12-27：「在脸颊一侧画汗滴，表示紧张等情绪。这种我之前没有看到在表情中应用过」，参考 `wiki/art-references/ehentai/images/EH01/008.jpg`。
 
 - 发束垂坠（SC-01 `species_fatigue`）：已接入待试玩。用户要求：发根发力、有垂坠弧形、末梢自然弯曲、手感重且轻柔，不像刚体、果冻或触手；帕秋莉动作幅度更小；「最满意的是魔理沙的辫子建模」。
