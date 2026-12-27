@@ -84,12 +84,21 @@ final class ChenBodyLanguage {
     private final Tail[] tails = new Tail[2];
     private final Set<Integer> tailBones = new HashSet<>();
     private final float gain;
+    /** Seconds each dial takes over the ease of its state: the root of the tail follows a feeling first, the tip last. */
+    private final float[] late = new float[DIALS];
 
     /** The joints of one tail from its root, and for each the length, elevation and outward heading (degrees) of the piece behind it at rest. */
     private record Tail(int[] bones, float[] length, float[] rise, float[] heading, float x, float y, float z, float thick, float inward) {}
 
     private ChenBodyLanguage(Rig.Bone[] bones, JsonObject form) {
         gain = form.get("gain").getAsFloat();
+        float weight = form.get("weight").getAsFloat();
+        for (var dial : Dial.values()) late[dial.ordinal()] = switch (dial) {
+            case TAIL_ROOT, TAIL_OUT -> .5f * weight;
+            case TAIL_MID, WRAP, SWAY, BOB -> weight;
+            case TAIL_TIP -> 1.5f * weight;
+            default -> 0;
+        };
         for (int side = 0; side < 2; side++) {
             String name = side == 0 ? "left" : "right";
             var chain = new ArrayList<Integer>();
@@ -188,7 +197,7 @@ final class ChenBodyLanguage {
             float want = state.weak[i] + (state.strong[i] - state.weak[i]) * strength;
             if (fresh) { m.now[i] = want; m.speed[i] = 0; continue; }
             // A critically damped spring: starts and ends softly and never swings past the state it goes to.
-            float w = 4.7f / state.ease, off = m.now[i] - want, push = m.speed[i] + w * off, fade = (float) Math.exp(-w * dt);
+            float w = 4.7f / (state.ease + late[i]), off = m.now[i] - want, push = m.speed[i] + w * off, fade = (float) Math.exp(-w * dt);
             m.now[i] = want + (off + push * dt) * fade;
             m.speed[i] = (m.speed[i] - w * push * dt) * fade;
         }

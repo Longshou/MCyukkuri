@@ -37,7 +37,7 @@ class ChenBodyLanguageTest {
                 > ChenBodyLanguage.feeling("idle", "fear", List.of(), 2, List.of("bold")).strength());
     }
 
-    /** Through every state and into the next: no joint jumps between two frames, no tail goes under the ground, and the clip comes back whole. */
+    /** Through every state and into the next: no joint jumps (frames short enough that a fast swing is no jump), no tail goes under the ground, and the clip comes back whole. */
     @Test void statesFlowIntoOneAnotherAboveTheGround() throws IOException {
         for (var form : FORMS) {
             var bones = Rig.bones(read("yukkuri/" + form + ".json").getAsJsonArray("bones"));
@@ -47,16 +47,16 @@ class ChenBodyLanguageTest {
             var motion = new ChenBodyLanguage.Motion(form.hashCode());
             Vector3f[] last = null;
             float apart = 0;
-            for (int f = 0; f < STATES.size() * 120; f++) {
-                layer.step(motion, 100 + f / 60., new ChenBodyLanguage.Feeling(STATES.get(f / 120), 1), true, true);
+            for (int f = 0; f < STATES.size() * 480; f++) {
+                layer.step(motion, 100 + f / 240., new ChenBodyLanguage.Feeling(STATES.get(f / 480), 1), true, true);
                 var pose = Rig.values(bones.length);
                 layer.lay(motion, pose);
                 compose.world(pose, world, -1, 1, null);
                 var at = new Vector3f[bones.length];
                 for (int b = 0; b < bones.length; b++) {
                     at[b] = world[b].transformPosition(new Vector3f(bones[b].x, bones[b].y, bones[b].z));
-                    if (last != null && layer.tailBone(b)) assertTrue(at[b].distance(last[b]) < 2.2f, form + " jumps in " + STATES.get(f / 120));
-                    if (layer.tailBone(b)) assertTrue(at[b].y > .4f, form + " goes underground in " + STATES.get(f / 120));
+                    if (last != null && layer.tailBone(b)) assertTrue(at[b].distance(last[b]) < 1.5f, form + " jumps in " + STATES.get(f / 480));
+                    if (layer.tailBone(b)) assertTrue(at[b].y > .4f, form + " goes underground in " + STATES.get(f / 480));
                 }
                 if (!form.equals("chen_roundtail")) apart = Math.max(apart, Math.abs(at[bone(bones, "chen_tail_left_tip")].x + at[bone(bones, "chen_tail_right_tip")].x));
                 last = at;
