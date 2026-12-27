@@ -122,6 +122,8 @@
 
 已知的既有冒烟失败按场景、失败签名与条目号登记在 [scripts/smoke_known.json](../scripts/smoke_known.json)；冒烟据此把失败标为 `KNOWN(<条目号>)` 或 `NEW`，修好即删条目。
 
+- 新宠物适应（`pet_newcomer`）：未做。主线 12-27 连续失败：第二次湿布擦洗被拒（`action=wash reason=condition`），「胆小·甲」到不了安心。
+
 - 和好、目击与陪伴（`quarrel_makeup`、`learned_holder`、`company_visit`）：已接入待试玩。
 
 - 争抢后的物品与游玩（`toy_contest`、`doll_contest`）：已接入待试玩（`doll_contest` 已通过）。完成标准：叼取放下布偶和宝物不被分心打断、胜者在床边放下、游具持续受阻会放弃。
