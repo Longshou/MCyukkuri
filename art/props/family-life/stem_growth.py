@@ -36,6 +36,7 @@ Remains (frozen at the death progress): the grown part of the living pose at tha
 """
 from pathlib import Path
 import argparse
+from concurrent.futures import ProcessPoolExecutor
 from itertools import product
 import json
 import math
@@ -46,7 +47,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE))
-from fit_stem import Stem, largest  # noqa: E402
+from fit_stem import FIT, Stem, largest  # noqa: E402
 
 sys.path.insert(0, str(ROOT/'standards/yukkuri-library/motions/variants/lore'))
 import preview as P  # noqa: E402
@@ -59,7 +60,8 @@ MOTHERS = ['reimu', 'marisa']
 # As fit_stem's spacing set: tails, wings and long hair of the other kinds are soft and only reported.
 FIRM = ['reimu', 'marisa']
 # Allowed: fruit skin grazing hair by LIMIT['mother'], the stalk root embedded within ROOT_EMBED of the root.
-LIMIT = {'mother': 0.15, 'fruit': 0.0, 'ground': 0.0, 'stalk': 0.0, 'body': 0.15}
+# The folded tip of a small Marisa's hat may lean against the stalk, as far as fit_stem allows it.
+LIMIT = {'mother': 0.15, 'fruit': 0.0, 'ground': 0.0, 'stalk': FIT['stalk'], 'body': 0.15}
 ROOT_EMBED = 3.0  # arc length from the root where the stalk may still run through hair or a hat brim
 SUBDIVISIONS = 2  # StemLine.SUBDIVISIONS
 
@@ -425,22 +427,16 @@ def order(G):
     return bad
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--check', action='store_true', help='accepted for scripts/export.py; the script never writes and always exits non-zero on a failure')
-    ap.add_argument('--step', type=float, default=0.01)
-    args = ap.parse_args()
+def clearance(count, step):
+    """The worst of every pose with so many children: (worst, failures, only soft parts)."""
     G, form = Growth(), read(REMAINS)['forms']['starved']
-    misordered = order(G)
-    for row in misordered:
-        print('ORDER count/mother/variance/index emerges', row[4], 'before stalk and pedicel are done at', row[5], row[:4])
     C = Checker(G)
-    progress = [float(p) for p in np.round(np.arange(args.step, 1+1e-9, args.step), 4)]
+    progress = [float(p) for p in np.round(np.arange(step, 1+1e-9, step), 4)]
     worst, failures, soft = {}, {}, {}
     # The ripe stalk may cross a hat brim near its root (Marisa); growth may cross it no deeper than the deepest ripe one.
     brim = {m: max(C.check(G.living(c, 1, m, [k]*c, [b]*c, v), m)['body'] for c, v, k in product(range(1, 6), (0.93, 1.07), FIRM) for b in (0.10, largest(c)))
             for m in MOTHERS}
-    for count, mother in product(range(1, 6), MOTHERS):
+    for mother in MOTHERS:
         for variance, birth, kind in product((0.93, 1.07), (0.10, largest(count)), KINDS):
             # The ripe living pose is the accepted fit_stem layout; growth and remains may not be worse than it.
             ripe = C.check(G.living(count, 1, mother, [kind]*count, [birth]*count, variance), mother)
@@ -457,6 +453,22 @@ def main():
                             rec['p'] = [min(rec['p'][0], p), max(rec['p'][1], p)]
                             if (v < rec['worst']) if k == 'ground' else (v > rec['worst']):
                                 rec['worst'], rec['at'] = v, (variance, birth, kind, p)
+    return worst, failures, soft
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--check', action='store_true', help='accepted for scripts/export.py; the script never writes and always exits non-zero on a failure')
+    ap.add_argument('--step', type=float, default=0.01)
+    args = ap.parse_args()
+    misordered = order(Growth())
+    for row in misordered:
+        print('ORDER count/mother/variance/index emerges', row[4], 'before stalk and pedicel are done at', row[5], row[:4])
+    worst, failures, soft = {}, {}, {}
+    with ProcessPoolExecutor(5) as pool:
+        for found in pool.map(clearance, range(1, 6), [args.step]*5):
+            for table, part in zip((worst, failures, soft), found):
+                table.update(part)
     for (phase, count), s in sorted(worst.items()):
         print(phase, count, {k: round(v, 2) for k, v in s.items()})
     for label, table in (('SOFT', soft), ('FAIL', failures)):
