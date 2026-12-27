@@ -170,6 +170,10 @@ public final class Conditions {
 
     private void notice() {
         var life = entity.life();
+        if (entity.mind().muted()) {
+            noticedMask = activeMask;
+            return;
+        }
         if (entity.hasReaction() || life.isSleeping() || entity.isPanicking() || life.mealTicks() > 0
                 || entity.hasDelayedLine() || entity.level().getGameTime() < entity.nextSpeech(0)) return;
         ConditionData.Spec spec = ConditionTable.current().get(MalnutritionRule.ID);
