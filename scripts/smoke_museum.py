@@ -672,8 +672,7 @@ def check_layout(st, builder, scene):
         geometry_offset = server.log_offset(st)
         rows = [row for row in created + geometry(st, field.dimension)
                 if (row['player'] or row['uuid'] not in existing
-                    or (field.x1 <= row['box'][0] <= field.x2 and field.z1 <= row['box'][2] <= field.z2))
-                and not (field.source_dimension and row['type'] == 'minecraft:bee' and not row['tags'])]
+                    or (field.x1 <= row['box'][0] <= field.x2 and field.z1 <= row['box'][2] <= field.z2))]
         snapshots.append(dict(tick=tick, entities=rows))
         for row in rows:
             box = row['box']
