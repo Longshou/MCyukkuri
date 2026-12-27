@@ -63,9 +63,23 @@ public final class SwaddleReaction {
         return grown && feeling == Feeling.ASHAMED && isKinOrStranger && shrinksDone == 0;
     }
 
-    /** Whether a proud grown pet shows off its cloth to a friend who comes by. */
-    public static boolean wantsShow(boolean grown, Feeling feeling, boolean isFriend) {
-        return grown && feeling == Feeling.PROUD && isFriend;
+    /** Pure snapshot of the conditions required to start or continue a cloth swaddle performance beat. */
+    public record BeatState(boolean alive, boolean wrapped, boolean awake, boolean calm, boolean free,
+                            boolean hurt, boolean dying, boolean birthing, boolean carried) {
+        public boolean canPerform() {
+            return alive && wrapped && awake && calm && free && !hurt && !dying && !birthing && !carried;
+        }
+    }
+
+    /** Whether a chained swaddle beat may play its next row: body still eligible, same wrap, and prior row still showing. */
+    public static boolean canContinue(BeatState state, int chainWrapId, int currentWrapId, String expectedRow, String showingRow) {
+        return state.canPerform() && chainWrapId == currentWrapId
+                && expectedRow != null && !expectedRow.isEmpty() && expectedRow.equals(showingRow);
+    }
+
+    /** Whether a proud grown pet shows off its cloth to a friend who has not seen this wrapping yet. */
+    public static boolean wantsShow(boolean grown, Feeling feeling, boolean isFriend, boolean alreadyShown) {
+        return grown && feeling == Feeling.PROUD && isFriend && !alreadyShown;
     }
 
     private SwaddleReaction() {}

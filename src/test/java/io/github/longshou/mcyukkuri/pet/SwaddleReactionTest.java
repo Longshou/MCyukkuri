@@ -46,9 +46,28 @@ final class SwaddleReactionTest {
         assertFalse(SwaddleReaction.wantsShrink(true, Feeling.PROUD, true, 0));
         assertFalse(SwaddleReaction.wantsShrink(false, Feeling.ASHAMED, true, 0));
 
-        assertTrue(SwaddleReaction.wantsShow(true, Feeling.PROUD, true));
-        assertFalse(SwaddleReaction.wantsShow(true, Feeling.PROUD, false));
-        assertFalse(SwaddleReaction.wantsShow(true, Feeling.ASHAMED, true));
-        assertFalse(SwaddleReaction.wantsShow(false, Feeling.PROUD, true));
+        assertTrue(SwaddleReaction.wantsShow(true, Feeling.PROUD, true, false));
+        assertFalse(SwaddleReaction.wantsShow(true, Feeling.PROUD, true, true));
+        assertFalse(SwaddleReaction.wantsShow(true, Feeling.PROUD, false, false));
+        assertFalse(SwaddleReaction.wantsShow(true, Feeling.ASHAMED, true, false));
+        assertFalse(SwaddleReaction.wantsShow(false, Feeling.PROUD, true, false));
+    }
+
+    @Test void chainStopsWhenStateOrShownRowChanges() {
+        var ready = new SwaddleReaction.BeatState(true, true, true, true, true, false, false, false, false);
+        assertTrue(ready.canPerform());
+        assertTrue(SwaddleReaction.canContinue(ready, 1, 1, "shy_swaddled_look", "shy_swaddled_look"));
+        // Unwrapped, re-wrapped, hurt, dying, sleeping, not calm, busy, birthing, carried, or another row replaced it.
+        assertFalse(SwaddleReaction.canContinue(new SwaddleReaction.BeatState(true, false, true, true, true, false, false, false, false), 1, 1, "shy_swaddled_look", "shy_swaddled_look"));
+        assertFalse(SwaddleReaction.canContinue(ready, 1, 2, "shy_swaddled_look", "shy_swaddled_look"));
+        assertFalse(SwaddleReaction.canContinue(new SwaddleReaction.BeatState(true, true, true, true, true, true, false, false, false), 1, 1, "shy_swaddled_look", "shy_swaddled_look"));
+        assertFalse(SwaddleReaction.canContinue(new SwaddleReaction.BeatState(true, true, true, true, true, false, true, false, false), 1, 1, "shy_swaddled_look", "shy_swaddled_look"));
+        assertFalse(SwaddleReaction.canContinue(new SwaddleReaction.BeatState(true, true, false, true, true, false, false, false, false), 1, 1, "shy_swaddled_look", "shy_swaddled_look"));
+        assertFalse(SwaddleReaction.canContinue(new SwaddleReaction.BeatState(true, true, true, false, true, false, false, false, false), 1, 1, "shy_swaddled_look", "shy_swaddled_look"));
+        assertFalse(SwaddleReaction.canContinue(new SwaddleReaction.BeatState(true, true, true, true, false, false, false, false, false), 1, 1, "shy_swaddled_look", "shy_swaddled_look"));
+        assertFalse(SwaddleReaction.canContinue(new SwaddleReaction.BeatState(true, true, true, true, true, false, false, true, false), 1, 1, "shy_swaddled_look", "shy_swaddled_look"));
+        assertFalse(SwaddleReaction.canContinue(new SwaddleReaction.BeatState(true, true, true, true, true, false, false, false, true), 1, 1, "shy_swaddled_look", "shy_swaddled_look"));
+        assertFalse(SwaddleReaction.canContinue(ready, 1, 1, "shy_swaddled_look", ""));
+        assertFalse(SwaddleReaction.canContinue(ready, 1, 1, "shy_swaddled_look", "joy_swaddled_puff"));
     }
 }
