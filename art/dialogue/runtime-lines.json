@@ -1091,7 +1091,7 @@
       "species": "marisa",
       "age": "young",
       "japanese": "ぷきゅっ ぷきゅーっ",
-      "chinese": "噗啾！噗啾——！",
+      "chinese": "噗咕！噗咕——！",
       "source": {
         "file": "yukkuri/marisa/serifu.csv",
         "line": 5832,
@@ -2211,7 +2211,7 @@
       "species": "reimu",
       "age": "young",
       "japanese": "ぷきゅっ ぷきゅーっ",
-      "chinese": "噗啾！噗啾——！",
+      "chinese": "噗咕！噗咕——！",
       "source": {
         "file": "yukkuri/reimu/serifu.csv",
         "line": 5832,
@@ -3594,7 +3594,7 @@
       "species": "alice",
       "age": "young",
       "japanese": "ぷきゅっ ぷきゅーっ",
-      "chinese": "噗啾！噗啾——！",
+      "chinese": "噗咕！噗咕——！",
       "source": {
         "file": "yukkuri/arisu/serifu.csv",
         "line": 5832,
@@ -4284,8 +4284,8 @@
       "id": "chen.adult.o_happy",
       "species": "chen",
       "age": "adult",
-      "japanese": "にゃっ、 おひさま が ぽかぽか で おしっぽ まで ぴょんぴょん だよー！",
-      "chinese": "喵，太阳先森暖乎乎的，尾巴都跟着一蹦一蹦哟——！",
+      "japanese": "にゃっ、おひさま ぽかぽか よー！",
+      "chinese": "喵，太阳先森暖乎乎哟——！",
       "events": [
         "fed",
         "gentle",
@@ -4297,8 +4297,8 @@
         "file": "art/dialogue/species-original.json",
         "id": "chen.adult.o_happy"
       },
-      "source_sha256": "a732bf918118c289a1091f51d365e4960aadf7eb9997c4b883a74a57194fd2d3",
-      "english": "Nya, the sun is so warm even my tail is bouncing!"
+      "source_sha256": "fdc5e124f9956d958481a4091dab098b78b3612896d7ccb7cc16b453043ffcc8",
+      "english": "Nya, sunny and warm!"
     },
     {
       "id": "chen.adult.o_toilet",
@@ -4510,8 +4510,8 @@
       "id": "chen.adult.o_puff",
       "species": "chen",
       "age": "adult",
-      "japanese": "にゃーっ！ ぷくーっ、 おみみ が ぴーんって おこってる よー！",
-      "chinese": "喵——！噗咕——，耳朵都气得竖起来哟——！",
+      "japanese": "ぷくーっ！ おこらせるな よー！",
+      "chinese": "噗咕——！别惹橙哟——！",
       "events": [
         "puff",
         "mine",
@@ -4522,8 +4522,8 @@
         "file": "art/dialogue/species-original.json",
         "id": "chen.adult.o_puff"
       },
-      "source_sha256": "56d02c9077edf69647c6428b2b8db06232b53b38b19727622a778951bdc3067b",
-      "english": "Nyaa! Puff, my ears are standing straight up because I'm mad!"
+      "source_sha256": "c3046a2601f0b3fe5e26ef58c3fea7ecf1d22c4cc2640a3d80fea8be394ca82a",
+      "english": "Pukuu—! Don't anger Chen!"
     },
     {
       "id": "chen.adult.o_confused",
@@ -4649,8 +4649,8 @@
       "id": "chen.young.o_happy",
       "species": "chen",
       "age": "young",
-      "japanese": "にゃっ♪ おしっぽ ふりふり、 げんき いっぱい だよー！",
-      "chinese": "喵♪ 尾巴晃晃，元气满满哟——！",
+      "japanese": "にゃっ♪ うれしい よぅ！",
+      "chinese": "喵♪ 好开心哟——！",
       "events": [
         "fed",
         "gentle",
@@ -4662,8 +4662,8 @@
         "file": "art/dialogue/species-original.json",
         "id": "chen.young.o_happy"
       },
-      "source_sha256": "40db22942d2e665c3505e9316eb7768c8e24a8f4752d761af438d7cbaf40f747",
-      "english": "Nya! Tail wagging, full of energy!"
+      "source_sha256": "e5fac91c743f64fa967859fc7282592d1ed5c648108d24719a0c6038af6f6332",
+      "english": "Nya♪ Happy!"
     },
     {
       "id": "chen.young.o_toilet",
@@ -4875,8 +4875,8 @@
       "id": "chen.young.o_puff",
       "species": "chen",
       "age": "young",
-      "japanese": "にゃーっ！ ぷきゅーっ、 しっぽ ばたん って しちゃう よー！",
-      "chinese": "喵——！噗啾——，尾巴气得啪嗒啪嗒拍地哟——！",
+      "japanese": "ぷくーっ！ おこった よぅ！",
+      "chinese": "噗咕——！气死橙了哟——！",
       "events": [
         "puff",
         "mine",
@@ -4887,8 +4887,8 @@
         "file": "art/dialogue/species-original.json",
         "id": "chen.young.o_puff"
       },
-      "source_sha256": "4abee322620cc67f314e9804f1aec3e243cd46f3bcdecef090941c779e735a1a",
-      "english": "Nyaa! Puff, my tail is thumping mad!"
+      "source_sha256": "12e0702771eac38442cf299a62597368f91f4fb4d5e7595fc9108b481b395c81",
+      "english": "Pukuu—! So mad!"
     },
     {
       "id": "chen.young.o_confused",
@@ -5605,8 +5605,8 @@
       "id": "patchouli.young.o_puff",
       "species": "patchouli",
       "age": "young",
-      "japanese": "むきゅ。 ぷきゅー…… まだ つかれてる のに、 いや だわ。",
-      "chinese": "姆啾。噗啾——……窝还累着呢，不要惹哇。",
+      "japanese": "むきゅ。 ぷくー…… まだ つかれてる のに、 いや だわ。",
+      "chinese": "姆啾。噗咕——……窝还累着呢，不要惹哇。",
       "events": [
         "puff",
         "mine",
@@ -5617,7 +5617,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "patchouli.young.o_puff"
       },
-      "source_sha256": "9f9e32d8a14bc5527ca2238993e6bc382f6a74fe18bf4a3007630915056fd990",
+      "source_sha256": "a951cdbc892b1d21a20a02c7ba77f1d6c8316b7c46a34dcda7ac62d44879c3a8",
       "english": "Mukyu. Puff... I'm still tired, I don't wanna."
     },
     {
@@ -15540,9 +15540,9 @@
       "id": "chen.adult.o_permit_glad",
       "species": "chen",
       "age": "adult",
-      "japanese": "にゃーっ！ おちびちゃん と かけっこ できる よー！ しっぽ が とまらない よー！",
-      "chinese": "喵——！能跟小贝比酱赛跑追尾巴哟——！开心得尾巴停不下来哟——！",
-      "english": "Nyaa! I get to race around with little ones! My tail won't stop wagging!",
+      "japanese": "にゃーっ！ おちびちゃんと かけっこ だ よー！",
+      "chinese": "喵——！能跟小贝比酱赛跑哟——！",
+      "english": "Nyaa! Can race the baby!",
       "events": [
         "permit_glad"
       ],
@@ -15551,7 +15551,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "chen.adult.o_permit_glad"
       },
-      "source_sha256": "42561ee8b11668a65e9514c8622d54f660fc55efad68b6b24c165a0c913f48ce"
+      "source_sha256": "9c4f2da0c85659971a0646b4187a39c82297907afb34e6d36317653ae9816c14"
     },
     {
       "id": "chen.adult.o_courtship_held",
@@ -23495,9 +23495,9 @@
       "id": "chen.adult.o_mood_good",
       "species": "chen",
       "age": "adult",
-      "japanese": "にゃっ、 おみみ ぴーん！ きょう は どこ まで も はしれそう だよー！",
-      "chinese": "喵，耳朵竖得直直的！今天感觉能跑好远好远哟——！",
-      "english": "Nya, ears perked! I feel like I could run anywhere today!",
+      "japanese": "にゃっ！ きょうは げんき だ よー！",
+      "chinese": "喵！今天好有劲，能跑好远哟——！",
+      "english": "Nya! Full of energy today!",
       "events": [
         "mood_good"
       ],
@@ -23506,7 +23506,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "chen.adult.o_mood_good"
       },
-      "source_sha256": "9cf4c1e482fb007fe57cb124e3cc8edc4bd9c160577c5b204c439a3e7cd280f7"
+      "source_sha256": "67ddc76989a4985f6317bc7aab57ac1fbf1bff3be5b49209302556a9cf603fd8"
     },
     {
       "id": "chen.adult.o_mood_ok",
@@ -23716,9 +23716,9 @@
       "id": "chen.young.o_request_thanks",
       "species": "chen",
       "age": "young",
-      "japanese": "にゃっ、 ありがとよー！ おしっぽ ぶんぶん だよー！",
-      "chinese": "喵，谢谢哟——！尾巴呼呼甩起来哟——！",
-      "english": "Nya, thanks! Tail going swish-swish!",
+      "japanese": "にゃっ、ありがと よぅ！",
+      "chinese": "喵，谢谢哟——！",
+      "english": "Nya, thank you!",
       "events": [
         "request_thanks"
       ],
@@ -23727,7 +23727,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "chen.young.o_request_thanks"
       },
-      "source_sha256": "0e353ad81770b2c2d3e6367d6158fa41f71358bcc526b71c978b0a78a51e4a28"
+      "source_sha256": "d0d38455b7aaf88e2dfc1af357e2d9579f417497de44ded9365b752e428ab1fa"
     },
     {
       "id": "chen.young.o_request_sulk",
@@ -28434,29 +28434,6 @@
         "hello"
       ],
       "english": "Chake it eashy!"
-    },
-    {
-      "id": "alice.baby.h112_0091",
-      "origin": "hakkei112",
-      "species": "alice",
-      "age": "baby",
-      "japanese": "ゆっくち…… にげりゅわ……！",
-      "chinese": "油库气滴……逃肘惹哇！",
-      "source": {
-        "file": "油库里八景ver1.12/油库里八景ver1.12/text/arisu/aka/akama_serifu.txt",
-        "line": 91,
-        "key": "ma_aka_hanyou_escape_1_3",
-        "raw": "\"ゆっくち…… にげりゅわ……！\""
-      },
-      "translation": {
-        "file": "油库里八景ver1.12/油库里八景ver1.12/translate/arisu/aka/akama_serifu.txt",
-        "line": 91
-      },
-      "source_sha256": "9b4a91588addf7bb6e1fb92cf893e717c58de5ace1d913ff89b39e5335851766",
-      "events": [
-        "narrate_flee"
-      ],
-      "english": "Gotta get away... gotta run...!"
     },
     {
       "id": "alice.baby.h112_0175",

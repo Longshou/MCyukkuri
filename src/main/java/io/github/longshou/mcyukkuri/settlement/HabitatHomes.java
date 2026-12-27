@@ -613,6 +613,7 @@ final class HabitatHomes {
         if(value==null||!value.owns(o.entity().getUUID()))return "destroyed";
         if(value.flooded())return "flooded";
         if(!value.sound())return "destroyed";
+        if(value.moisture()>=75)return "leaking";
         if(denFound)return "predator_at_den";
         if(shortFoodTicks>=shortagePatience())return "food_shortage";
         return noExtension&&value.crowded()&&!level().isNight()?"crowded":null;
@@ -649,7 +650,7 @@ final class HabitatHomes {
             SearchBudget.probe(level());
             if(!currentCore(core))return;
             if(!core.getBlockPos().equals(search.old)&&core.residentIds().isEmpty()&&core.kind()==ShelterBlock.Kind.BURROW
-                    &&core.sound()&&core.capacity()>=search.minimum
+                    &&core.sound()&&!core.leaking()&&core.capacity()>=search.minimum
                     &&(!search.deficit.equals("food_shortage") || nearbyFood(core.entrance()))
                     &&(!search.deficit.equals("predator_at_den") || core.getBlockPos().distSqr(search.old)>=144)
                     &&routeFromGround(o.entity(),core.entrance())) {

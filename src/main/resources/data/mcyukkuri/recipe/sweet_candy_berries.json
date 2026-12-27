@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "minecraft:sweet_berries" },
+    { "item": "minecraft:sugar" }
+  ],
+  "result": {
+    "id": "mcyukkuri:sweet_candy",
+    "count": 4
+  }
+}

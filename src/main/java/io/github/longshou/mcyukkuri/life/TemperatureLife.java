@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.life;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import io.github.longshou.mcyukkuri.status.Sky;
 import io.github.longshou.mcyukkuri.status.Sneeze;
 import io.github.longshou.mcyukkuri.status.SneezeRules;
 
@@ -441,7 +442,7 @@ public final class TemperatureLife {
     private Conditions sample(BlockPos pos, HeatSources sources, boolean basking) {
         if (!level().hasChunkAt(pos)) return new Conditions(.8, false, false, 0, false, .8, null);
         boolean shade = shaded(pos), nestInsulated = nestInsulated(pos, shade);
-        boolean dryPaper = shade && !level().isRainingAt(pos) && entity.life().wetness() < 50;
+        boolean dryPaper = shade && !Sky.rainOnStand(entity, pos) && entity.life().wetness() < 50;
         double bedding = !nestInsulated && dryPaper && entity.life().usingPaperBedding(pos)
                 ? YukkuriConfig.PAPER_BEDDING_INSULATION.get() : 0;
         double cover = !nestInsulated && dryPaper && entity.life().usingPaperCoverAt(pos)
@@ -785,7 +786,7 @@ public final class TemperatureLife {
     public boolean beginSleepAtRefuge() {
         if (!active() || restTicks < 20 || !available() || waterTakesPriority()
                 || !reached(target, FamilyNest.bedOccupancy(entity, target), targetFire != null) || !safeStand(target, entity.getBoundingBox()) || !mayUse(target)
-                || level().isRainingAt(target)) return false;
+                || Sky.rainOnStand(entity, target)) return false;
         var at = sample(entity.blockPosition());
         if (!comfortable(at.felt()) || !refuge(at)) return false;
         temporarySleepSite = target;
@@ -800,7 +801,7 @@ public final class TemperatureLife {
         return temporarySleepSite != null && available()
                 && reached(temporarySleepSite, FamilyNest.bedOccupancy(entity, temporarySleepSite), false)
                 && safeStand(temporarySleepSite, entity.getBoundingBox()) && mayUse(temporarySleepSite)
-                && !level().isRainingAt(temporarySleepSite) && comfortable(current.felt())
+                && !Sky.rainOnStand(entity, temporarySleepSite) && comfortable(current.felt())
                 && (sampleTicks != 0 || !waterTakesPriority());
     }
     public void stop() {
@@ -811,7 +812,7 @@ public final class TemperatureLife {
                 "refuge stopped warming={} sun={} target={} elapsed={} restTicks={} felt={}", seekingWarmth, basking, target, taskTicks, restTicks, current.felt());
         // Only another sun bask rests for a minute: a real heat source or shade can still meet a new thermal need.
         if ("rested".equals(gate) && basking) baskCooldown = BASK_REST;
-        cooldown = "lost_refuge".equals(gate) ? 0 : Math.max(cooldown, 60);
+        cooldown = "lost_refuge".equals(gate) ? 0 : "unwarmed".equals(gate) ? Math.max(cooldown, 200) : Math.max(cooldown, 60);
         walk.stop();
         target = targetFire = temporarySleepSite = checkedTarget = null; taskTicks = restTicks = 0; basking = false;
     }

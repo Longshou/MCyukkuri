@@ -10860,20 +10860,6 @@
         }
       ]
     },
-    "anger_nod_gruff_care_medium": {
-      "name": ["凶着脸点头", "压着眉嘟囔着点一下头"],
-      "loop": false,
-      "hold": "MEDIUM",
-      "lean": {"attachment": 1},
-      "steps": [
-        {
-          "clip": "nod",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [[0, "gruff_care"]]
-        }
-      ]
-    },
     "joy_idle_gruff_care_relieved_medium": {
       "name": ["先凶后松气", "先凶着脸低头嘟囔，随后闭眼松一口气"],
       "loop": false,
@@ -11381,7 +11367,7 @@
     "sad.pile_mourn": {"name": ["悲伤：对着少了的粮垂头", "取粮者走后回到粮堆前，含泪垂下头"], "family": "sad", "cause": "theft", "tag": "wronged", "intensity": 2, "rows": [{"row": "sad_droop_teary_long"}]},
     "anger.pile_friend_took": {"name": ["生气：朋友没说一声就拿", "好朋友没打招呼就取粮，撇着嘴抱怨一句"], "family": "anger", "cause": "theft", "tag": "sulk", "intensity": 1, "rows": [{"row": "anger_mood_flick_hmph_medium_t40"}]},
     "fear.child_spotted": {"name": ["惊吓：望见走失的孩子", "寻子途中忽然望见孩子，一愣之后跑过去"], "family": "fear", "cause": "sudden", "tag": "startle", "intensity": 3, "rows": [{"row": "fear_startle_surprise_short"}]},
-    "joy.reunion_home": {"name": ["喜悦：贴够了一起回家", "重逢相拥之后笑着点头，招呼孩子一道回去"], "family": "joy", "cause": "reunion", "tag": "affection", "intensity": 1, "rows": [{"when": {"tone": "welcoming"}, "row": "joy_nod_fond_look_medium"}, {"when": {"tone": "timid"}, "row": "bittersweet_nod_teary_smile_medium"}, {"when": {"tone": "careful"}, "row": "bittersweet_nod_teary_smile_medium"}, {"when": {"tone": "insolent"}, "row": "anger_nod_gruff_care_medium"}, {"row": "joy_nod_closed_smile_medium"}]},
+    "joy.reunion_home": {"name": ["喜悦：贴够了一起回家", "重逢相拥之后笑着点头，招呼孩子一道回去"], "family": "joy", "cause": "reunion", "tag": "affection", "intensity": 1, "rows": [{"when": {"tone": "welcoming"}, "row": "joy_nod_fond_look_medium"}, {"when": {"tone": "timid"}, "row": "bittersweet_nod_teary_smile_medium"}, {"when": {"tone": "careful"}, "row": "bittersweet_nod_teary_smile_medium"}, {"when": {"tone": "insolent"}, "row": "anger_idle_gruff_care_medium"}, {"row": "joy_nod_closed_smile_medium"}]},
     "neutral.food_muffled": {"name": ["平常：嘴里塞满接不了", "嘴里还有东西，鼓着腮摇头"], "family": "neutral", "cause": "meal", "tag": "plain", "intensity": 0, "rows": [{"row": "neutral_shake_mouth_full_short"}]},
     "disgust.food_smells_bad": {"name": ["嫌恶：闻着不对", "递来的东西发苦或有毒，把头扭开"], "family": "disgust", "cause": "bad_food", "tag": "distaste", "intensity": 1, "rows": [{"row": "disgust_mood_flick_distaste_medium"}]},
     "neutral.food_later": {"name": ["平常：现在没空吃", "手头有事，摇头请对方先放着"], "family": "neutral", "cause": "meal", "tag": "plain", "intensity": 0, "rows": [{"row": "neutral_shake_neutral_medium"}]},

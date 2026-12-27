@@ -117,7 +117,7 @@ final class YukkuriDamage {
             if(notify&&owner.isAlive()&&!owner.body().dying()&&!owner.life().dazedFromStrike()&&kind!=BodyHit.Kind.ATTACHMENT&&(source.getDirectEntity()!=null||kind==BodyHit.Kind.BLOW
                     ||kind==BodyHit.Kind.BITE||kind==BodyHit.Kind.BITE_WOUND||kind==BodyHit.Kind.BOUT||source.is(DamageTypeTags.IS_FALL)&&result.loss()>0))
             {
-                int span=owner.struckBeat(result.loss()>0);
+                int span=owner.struckBeat(result.loss()>0&&!owner.operations().settlingFlick());
                 GameplayLog.limited(owner,"body","struck_beat",10,"struck beat cause={} kind={} loss={} span={}",source.type().msgId(),kind,result.loss(),span);
             }
             if(physicalHit && kind!=BodyHit.Kind.BOUT && kind!=BodyHit.Kind.ATTACHMENT)

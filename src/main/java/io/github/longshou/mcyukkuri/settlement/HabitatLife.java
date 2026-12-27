@@ -241,7 +241,7 @@ public final class HabitatLife {
     }
     public boolean leaking() {
         var value=shelter();
-        return value!=null&&value.moisture()>=60&&value.holds(entity);
+        return value!=null&&value.leaking()&&value.holds(entity);
     }
     public boolean choose(ShelterBlockEntity value) {
         return choose(value, null);
@@ -314,9 +314,8 @@ public final class HabitatLife {
         seasonal.clock();
         if(entity.tickCount%100!=0)return;
         var value=shelter();boolean inside=value!=null&&value.holds(entity);
-        int wet=inside&&value.moisture()>=60?3:0;
         int hygiene=inside&&value.dirt()>=50?2:0;
-        entity.life().applyEnvironment(wet,hygiene+(value==null&&vagrant()&&!entity.life().isSleeping()?1:0),0);
+        entity.life().applyEnvironment(0,hygiene+(value==null&&vagrant()&&!entity.life().isSleeping()?1:0),0);
         seasonal.quarrelIfNeeded(value);
     }
     private boolean ready() {
@@ -766,7 +765,7 @@ public final class HabitatLife {
             var food=pile.take(entity.life()::seeksFood);
             if(!food.isEmpty()) {
                 if(!entity.life().beginMeal(food,null,false))pile.returnFood(food);
-                else if(stealing){String line = SpeciesLife.theftLine(entity, CommunityRules.granaryWitness(entity) != null); Performances.play(entity, "joy.tell_steal", Facts.of(line)); CommunityRules.granaryTheft(entity,pile.getBlockPos());PileTheft.report(level(),pile,entity,before);}
+                else if(stealing){String line = SpeciesLife.theftLine(entity, CommunityRules.granaryWitness(entity) != null); if(!line.isEmpty())Performances.play(entity, "joy.tell_steal", Facts.of(line)); CommunityRules.granaryTheft(entity,pile.getBlockPos());PileTheft.report(level(),pile,entity,before);}
                 else if(Rations.governs(entity))Rations.ateAllowance(entity);
             }
             stealing=false;stop();return;

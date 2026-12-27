@@ -127,7 +127,7 @@
       "standards/yukkuri-library/motions/variants/lore/recipe.json": "5189e48a7ecca24f5948ddfb14c748d19dcc255a",
       "standards/yukkuri-library/presentation/emotions.json": "4ecd7388916d447314e1a198d636f089e24e4ac7",
       "standards/yukkuri-library/presentation/holds.json": "2a3ae94ab099496ce68749afd6157abadbba7f9c",
-      "standards/yukkuri-library/presentation/moments.json": "02ce67b7db6ddf6a5673e330924f440a27ca6f7f",
+      "standards/yukkuri-library/presentation/moments.json": "13eae98919dc20cf09e2f35172a89253e6dad1fa",
       "standards/yukkuri-library/presentation/state_overrides.json": "584689b39d02654ea77ff8e1d7d19f6e81191f3e",
       "standards/yukkuri-library/presentation/transitions.json": "518186990f25f825533f2f999292a2f8a300501f"
     }
@@ -135,7 +135,7 @@
   "outputs": {
     "files": {
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/holds.json": "edd5ca6e618a254e5e70c73912f515cb661ab4e1",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/moments.json": "7915959f7e27b9a868169fe461ced82f8193e4cf",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/moments.json": "146396606dcf6f128ad73bed7c69693bd8ee28a3",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/presentation_fit.json": "4db32e6eb96a9c96fe6e4c7c5ce77b8ef7f4bc3a",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/state_overrides.json": "073c5866d5ab1e5826945d1ab75e2d10fa33d460"
     }
@@ -223,7 +223,7 @@
       "standards/yukkuri-library/expressions/presets/": "fb2560dfa96a2a82d5e3b6fa013c9e89ef448b6638d8d34f2981f17f0c55b491",
       "standards/yukkuri-library/motions/": "c6be13b1f54fdfb0ac9b5a489ceb73a5741b7ae914b32f7dd1bb68af71a965e3",
       "standards/yukkuri-library/motions/variants/lore/": "b33a9bc1ad3c63453e74e8a269e0b47ce400e157ecebf2274467fd65a5330d75",
-      "standards/yukkuri-library/presentation/": "e4f1dde67d486397142385f06c326c772f36564b3b040545d362c7257cea5bf3"
+      "standards/yukkuri-library/presentation/": "c6eb5098fc76204f247922ce1454bf563610f96539b89b62594ed358e39ae055"
     }
   },
   "listed": {
