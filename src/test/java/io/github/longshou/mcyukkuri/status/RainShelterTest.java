@@ -43,6 +43,10 @@ class RainShelterTest {
                 > RainShelter.coverDesire(50f, tol, 1.0f, false, 50f, 600, 50, true));
         assertTrue(RainShelter.coverDesire(50f, tol, 1.0f, false, 50f, 1200, 50, true)
                 > RainShelter.coverDesire(50f, tol, 1.0f, false, 50f, 0, 50, true));
+        assertTrue(RainShelter.coverDesire(3f, tol, 1.0f, false, 50f, 600, 50, true) < 60.0,
+                "barely wet body can still flee strong corpse stench");
+        assertTrue(RainShelter.coverDesire(70f, tol, 1.0f, false, 50f, 600, 50, true) > 90.0,
+                "heavily wet body beats corpse-smell avoidance (max 90) well before soaking damage starts at 100");
     }
 
     @Test void cleverAdultsPrepareAndShelterEarlyWithoutShiftingOrdinaryBodies() {

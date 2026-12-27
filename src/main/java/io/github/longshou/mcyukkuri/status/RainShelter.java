@@ -53,10 +53,11 @@ public final class RainShelter {
             return Math.clamp(24.0 + 14.0 * Math.clamp(wetness / limit, 0f, 1f), 24.0, 38.0);
         }
         float wetSpan = Math.clamp((wetness - tolerance) / Math.max(1f, 100f - tolerance), 0f, 1f);
+        double wetUrgency = Math.sqrt(wetSpan);
         float loss = Math.clamp(1f - healthRatio, 0f, 1f);
         float spell = Math.clamp(rainRunTicks / 1200f, 0f, 1f);
         double clever = adult ? Sight.ramp(intelligence, 45, 90) : 0.0;
-        return Math.clamp(52.0 + 28.0 * wetSpan + 12.0 * loss + (storm ? 10.0 : 0.0) + 6.0 * spell + 4.0 * clever, 52.0, 95.0);
+        return Math.clamp(52.0 + 43.0 * wetUrgency + 12.0 * loss + (storm ? 10.0 : 0.0) + 6.0 * spell + 4.0 * clever, 52.0, 95.0);
     }
 
     /** Clever, experienced adults turn for cover as soon as rain clouds darken or a storm builds. */

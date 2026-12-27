@@ -83,8 +83,10 @@ public final class WeatherReaction {
     private BlockPos cover;
     private CoverChoice chosenCover;
     private float outwardYaw;
-    /** Shelter approach retry gate: a failed cell is not retried until its world signature changes. */
+    /** Shelter approach retry gate: a failed cell is not retried until its world signature changes (reset if moved far or much wetter). */
     private Attempts shelterAttempts = new Attempts();
+    private BlockPos exhaustedAt;
+    private int exhaustedWetBand = -1;
     /** The search on foot walked its last random leg: the next one is taken as soon as it ends. */
     private boolean searchLeg;
     private final GoTo.Travel searchWalk = new GoTo.Travel();
@@ -161,7 +163,7 @@ public final class WeatherReaction {
         }
         if (sky == Sky.CLEAR && stage == Stage.NONE && !y.level().isRaining() && !y.habitat().leaking()) {
             spoke = false;
-            shelterAttempts = new Attempts();
+            resetShelterAttempts();
         }
     }
     public static boolean rainAt(YukkuriEntity animal, BlockPos pos) {
@@ -170,7 +172,8 @@ public final class WeatherReaction {
     /** Hunger below this allows a brief dash into rain for nearby food while still dry ({@link RainShelter#dashWetLimit}). */
     static final float DRY_NUTRITION = RainShelter.DRY_NUTRITION;
     public static boolean keepDry(YukkuriEntity animal) {
-        if (!Reactions.prey(animal) || !animal.level().isRaining() || rainAt(animal, animal.blockPosition())) return false;
+        if (!Reactions.prey(animal) || !animal.level().isRaining() || Sky.rainOn(animal)
+                || animal.status().reactions().weather().running()) return false;
         if (BehaviorContinuity.emergency(animal) || animal.family().birthDuty()
                 || animal.life().leavingFoundShelter() || animal.social().fetchingOwnHat()
                 || animal.cannibalism().avoidingSmell()) return false;
@@ -329,7 +332,7 @@ public final class WeatherReaction {
         } else if (stage != Stage.NONE) GameplayLog.limited(y, "weather", "end", 1200,
                 "shelter response ended stage={} phaseTicks={} cover={} at={}", stage, ticks, cover, y.blockPosition().toShortString());
         if (!y.level().isRaining() && !y.habitat().leaking() || !Sky.rainOn(y)) {
-            shelterAttempts = new Attempts();
+            resetShelterAttempts();
             failedSearch.clear();
         }
         stage = Stage.NONE; ticks = 0; cover = null; chosenCover = null; searchLeg = false; searchTarget = null; searchWalk.stop(); shakeAfterWater = false;
@@ -348,11 +351,33 @@ public final class WeatherReaction {
         return WorldSignature.of(targetVec, y.position(), Encounter.occupantIds(y, targetVec));
     }
 
+    private void resetShelterAttempts() {
+        shelterAttempts = new Attempts();
+        exhaustedAt = null;
+        exhaustedWetBand = -1;
+    }
+
+    private void refreshShelterAttempts() {
+        if (!shelterAttempts.exhausted()) return;
+        int wetBand = (int) (y.life().wetness() / 30f);
+        if (exhaustedAt == null || y.blockPosition().distSqr(exhaustedAt) >= 9 || wetBand > exhaustedWetBand) {
+            resetShelterAttempts();
+        }
+    }
+
+    private void noteExhausted() {
+        if (shelterAttempts.exhausted() && exhaustedAt == null) {
+            exhaustedAt = y.blockPosition();
+            exhaustedWetBand = (int) (y.life().wetness() / 30f);
+        }
+    }
+
     private void recordShelterFailure(BlockPos cell, Reason reason) {
         if (cell == null) return;
         String key = coverKey(cell);
         var sig = shelterSignature(cell);
         if (!shelterAttempts.excluded(key, sig)) shelterAttempts.fail(key, reason, 0, sig);
+        noteExhausted();
     }
 
     private void pickCover() {
@@ -366,6 +391,7 @@ public final class WeatherReaction {
                 return;
             }
         }
+        refreshShelterAttempts();
         if (shelterAttempts.exhausted()) { chosenCover = null; cover = null; return; }
         chosenCover = CoverSearch.chooseCover(y, null, 0, pos -> !shelterAttempts.excluded(coverKey(pos), shelterSignature(pos)), false);
         cover = chosenCover == null ? null : chosenCover.pos();
@@ -374,6 +400,7 @@ public final class WeatherReaction {
     private boolean retargetCover(Reason reason) {
         BlockPos previous = cover;
         recordShelterFailure(previous, reason);
+        refreshShelterAttempts();
         if (shelterAttempts.exhausted()) return false;
         var next = CoverSearch.chooseCover(y, null, 0, pos -> !shelterAttempts.excluded(coverKey(pos), shelterSignature(pos)), false);
         if (next != null && !next.pos().equals(previous)) {
@@ -587,20 +614,28 @@ public final class WeatherReaction {
                     searchTarget = null;
                     searchLeg = false;
                 }
-                if (legDone || !searchLeg && ticks % 80 == 1) {
-                    for (int attempt = 0; attempt < 3 && !searchLeg; attempt++) {
-                        var next = DefaultRandomPos.getPos(y, TravelRange.search(y, 14), 3);
+                if (legDone || !searchLeg && ticks % 20 == 1) {
+                    int range = Math.max(14, TravelRange.search(y, 14));
+                    for (int attempt = 0; attempt < 6 && !searchLeg; attempt++) {
+                        var next = DefaultRandomPos.getPos(y, range, 3);
                         if (next == null || y.distanceToSqr(next) < 4) continue;
                         var pos = BlockPos.containing(next);
                         var sig = shelterSignature(pos);
                         if (sig.equals(failedSearch.get(pos))) continue;
-                        if (life.dryStand(pos) && TravelRange.babyDestination(y, pos)
-                                && searchWalk.admits(y, Vec3.atBottomCenterOf(pos))) {
+                        // Escaping rain ignores voluntary baby home radius (TravelRange).
+                        if (life.dryStand(pos) && searchWalk.admits(y, Vec3.atBottomCenterOf(pos))) {
                             searchLeg = true;
                             searchTarget = pos;
+                            GameplayLog.limited(y, "weather", "search.leg", 400,
+                                    "search leg started target={} wetness={} range={}", pos.toShortString(), Math.round(life.wetness()), range);
                         } else {
                             failedSearch.put(pos, sig);
                         }
+                    }
+                    if (!searchLeg) {
+                        GameplayLog.limited(y, "weather", "search.none", 400,
+                                "search leg unavailable at={} wetness={} failed={} exhausted={}",
+                                y.blockPosition().toShortString(), Math.round(life.wetness()), failedSearch.size(), shelterAttempts.exhausted());
                     }
                 }
                 if (!raining && !y.habitat().leaking()) { stage = Stage.SHAKE; ticks = 0; y.beat("rain_shake", ""); }
