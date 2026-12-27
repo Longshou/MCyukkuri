@@ -955,6 +955,9 @@ class WildField(Field):
                  for bx1, by1, bz1, bx2, by2, bz2 in slices]
         cmds.append(f'execute in {self.dimension} run kill @e[type=minecraft:bee,'
                     f'x={x1},y={y1},z={z1},dx={x2 - x1},dy={y2 - y1},dz={z2 - z1}]')
+        # Keep the read-only clone source empty so structure/ambient spawns never waste ticks during wild scenes.
+        cmds.append(f'execute in {self.source_dimension} run kill @e[type=!minecraft:player,'
+                    f'x={x1},y={y1},z={z1},dx={x2 - x1},dy={y2 - y1},dz={z2 - z1}]')
         return cmds
 
     def biome_commands(self):

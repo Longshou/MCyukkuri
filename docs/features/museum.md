@@ -30,7 +30,7 @@
 场地与清场：
 
 - 「捕食种林地」用林间空地和两株带侧枝的大橡树演示[捕食种](species-and-body.md#捕食种)的树冠住处，从东南坡上观察。
-- 四个生活区（`WL-01` `life_woodland`、`WL-02` `life_pond`、`WL-03` `life_park`、`WL-04` `life_riverbank`）全部运行在独立噪声维度 `mcylab:wild`（固定种子 `2026`，关闭原版生物生成），重开先清场再从只读基准 `mcylab:wild_source` 分片 `clone` 还原；旧平地生活区已删。各区住所由模组自身生成器／`Burrowing.plan` 或自然树冠／村庄街景提供，不手工搭棚铺草地：
+- 四个生活区（`WL-01` `life_woodland`、`WL-02` `life_pond`、`WL-03` `life_park`、`WL-04` `life_riverbank`）全部运行在独立噪声维度 `mcylab:wild`（固定种子 `2026`，开启结构生成以便生成真实村庄，主世界平地保持空结构；关闭原版生物生成并在重开时清空 `mcylab:wild_source` 对应盒内非玩家实体），重开先清场再从只读基准 `mcylab:wild_source` 分片 `clone` 还原；旧平地生活区已删。各区住所由模组自身生成器／`Burrowing.plan` 或自然树冠／村庄街景提供，不手工搭棚铺草地：
   - `WL-01` 林地：`yukkuri settlement spawn band -27 75 -84`（西移避开陡溪）与 `yukkuri settlement spawn family 26 69 -62`，东侧大橡树保留捕食种树冠巢。
   - `WL-02` 池塘（`lake_NE`）：两家水生魔理沙帽船浮于湖湾，西岸由 `yukkuri settlement spawn family` 生成一户陆生家庭。
   - `WL-03` 街区公园（`village_taiga`）：沿用自然生成村庄的主街、纸箱屋、长椅与四只垃圾桶（补入余粮与少量掉落），南侧平草安放四座新游具（隧道、蹦床、滑梯、果汁池）与滚动玩具，三名路人居民沿街往来。

@@ -22,6 +22,7 @@ import io.github.longshou.mcyukkuri.social.PlacedTreasureEntity;
 import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
@@ -101,22 +102,26 @@ public final class ModEntities {
     public static void registerSpawnPlacements(RegisterSpawnPlacementsEvent event) {
         for (var variant : YukkuriVariant.values()) {
             if (!variant.naturalSpawn()) continue;
-            event.register(forVariant(variant), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+            var placement = variant == YukkuriVariant.MARISA ? SpawnPlacementTypes.NO_RESTRICTIONS : SpawnPlacementTypes.ON_GROUND;
+            event.register(forVariant(variant), placement, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                     (entityType, level, reason, pos, random) -> {
                         if (!YukkuriConfig.NATURAL_SPAWNS.get() || level.getRawBrightness(pos, 0) <= 8
                                 || !level.getFluidState(pos).isEmpty()) return false;
                         var below = level.getBlockState(pos.below());
+                        var belowFluid = level.getFluidState(pos.below());
                         boolean waterBiome = variant == YukkuriVariant.MARISA && (level.getBiome(pos).is(Biomes.RIVER) || level.getBiome(pos).is(Biomes.SWAMP));
+                        boolean waterSurface = waterBiome && belowFluid.is(FluidTags.WATER) && belowFluid.isSource();
                         boolean groundOk = below.is(BlockTags.ANIMALS_SPAWNABLE_ON)
                                 || waterBiome && (below.is(BlockTags.DIRT) || below.is(BlockTags.SAND)
                                         || below.is(Blocks.GRAVEL) || below.is(Blocks.CLAY) || below.is(Blocks.MUD));
-                        if (!groundOk) return false;
+                        if (!groundOk && !waterSurface) return false;
                         if (waterBiome) {
                             return level.getLevel().getEntitiesOfClass(YukkuriEntity.class, new AABB(pos).inflate(64),
                                     y -> y.profile().aquatic()).isEmpty()
                                     && level.getLevel().getEntitiesOfClass(YukkuriEntity.class, new AABB(pos).inflate(24)).size()
                                             < YukkuriConfig.LOCAL_SPAWN_CAP.get();
                         }
+                        if (variant == YukkuriVariant.MARISA && !below.is(BlockTags.ANIMALS_SPAWNABLE_ON)) return false;
                         if (variant.isPredator()) {
                             return level.getLevel().getEntitiesOfClass(YukkuriEntity.class,
                                     new AABB(pos).inflate(32)).size() < YukkuriConfig.LOCAL_SPAWN_CAP.get();

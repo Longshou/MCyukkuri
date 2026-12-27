@@ -11,7 +11,7 @@ _ELDER_FAM = (f'Version:2,Initialized:1b,Stage:"ADULT",Age:960000L,Nourishment:9
               f'Maturity:{MATURITY}L,Lifespan:{LIFESPAN}L,AdultScale:1f,Scale:1f')
 _LIFE_TICKS = ticks(600)   # 10 minutes game time
 _LIFE_FORBID = [
-    r'\[body\][^\n]* death settled [^\n]*cause=(?:starve|drown|freeze|soaking)\b',
+    r'\[body\][^\n]* death settled [^\n]*cause=(?:starve|drown|freeze|soaking|inWall)\b',
     r'\[body\][^\n]* death settled [^\n]*internal=(?:starve|stem_nutrition_depletion|drown|freeze|soaking)\b',
 ]
 

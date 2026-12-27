@@ -43,6 +43,10 @@ final class SceneGeometry {
             if (!player && !(entity instanceof ItemEntity) && !(entity instanceof LivingEntity)
                     && !entity.getTags().contains("scn") && !entity.getTags().contains("scn_prop")
                     && !BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getNamespace().equals("mcyukkuri")) continue;
+            // Real-noise lab dimensions can hold vanilla structure/nest mobs (bees, outpost allays/golems) far outside the plot.
+            if (source.getLevel().dimension().location().getNamespace().equals("mcylab") && !player
+                    && !entity.getTags().contains("scn")
+                    && !BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getNamespace().equals("mcyukkuri")) continue;
             var box = player ? new AABB(entity.getX() - .3, entity.getY(), entity.getZ() - .3,
                     entity.getX() + .3, entity.getY() + 1.8, entity.getZ() + .3) : entity.getBoundingBox();
             var row = new JsonObject();

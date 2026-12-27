@@ -75,10 +75,10 @@ public final class SettlementSpawner {
         }
         // Roll aquatic Marisa here instead of chunkgen finalizeSpawn, because neighbour chunks are now loaded and calm water is readable.
         // Aquatic families use their own spatial spacing so a land group elsewhere in the same 128x128 tile never starves a river or lake.
-        BlockPos bank = seed.getVariant() == YukkuriVariant.MARISA ? calmWaterBank(level, seed.blockPosition(), 16) : null;
+        BlockPos bank = seed.getVariant() == YukkuriVariant.MARISA ? calmWaterBank(level, seed.blockPosition(), 28) : null;
         if (seed.getVariant() == YukkuriVariant.MARISA && seed.subspecies().kind() == SubspeciesLife.Kind.NORMAL && bank != null) {
             var biome = level.getBiome(seed.blockPosition());
-            int oneIn = biome.is(Biomes.RIVER) || biome.is(Biomes.SWAMP) ? 2 : 3;
+            int oneIn = biome.is(Biomes.RIVER) || biome.is(Biomes.SWAMP) ? 1 : 2;
             if (seed.getRandom().nextInt(oneIn) == 0)
                 seed.subspecies().set(SubspeciesLife.Kind.AQUATIC_MARISA, SubspeciesLife.Congenital.NORMAL);
         }
@@ -93,6 +93,13 @@ public final class SettlementSpawner {
             return;
         }
         if (!SettlementData.get(level).discover(seed.blockPosition(), YukkuriConfig.DISCOVER_REGION_SIZE.get())) {
+            // Chunk generation bypasses SpawnPlacements; drop most extra ungrouped spawns inside an already-discovered region
+            // so lone wild singles stay the exception rather than crowding beside existing groups.
+            if (!seed.getVariant().isPredator() && seed.settlement().group() == null
+                    && FamilyData.get(level).snapshotPartner(seed.getUUID()) == null
+                    && seed.getRandom().nextInt(10) != 0) {
+                seed.discard();
+            }
             return;
         }
         int spacing = YukkuriConfig.SETTLEMENT_MIN_SPACING.get();
@@ -372,7 +379,7 @@ public final class SettlementSpawner {
         if (probe == null || !EventHooks.canEntityGrief(level, probe)) return List.of();
         BlockPos bestPos = null;
         double bestScore = Double.NEGATIVE_INFINITY;
-        for (var pos : BlockPos.betweenClosed(origin.offset(-16, -3, -16), origin.offset(16, 3, 16))) {
+        for (var pos : BlockPos.betweenClosed(origin.offset(-24, -4, -24), origin.offset(24, 4, 24))) {
             if (!level.hasChunkAt(pos) || !ShelterPlacement.surfaceClear(level, pos)) continue;
             var roof = ShelterPlacement.surfaceRoof(level, pos);
             if (roof == HomesteadScore.Roof.NONE) continue;
