@@ -2308,7 +2308,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     }
 
     /** What the running line answers; a deficient body's babble answers nothing and goes by its own name. */
-    private String spokenEvent() {
+    public String spokenEvent() {
         var line = NativeDialogue.byKey(getDialogueKey());
         return line == null ? "none" : line.events().isEmpty() ? line.id() : line.events().getFirst();
     }
@@ -2353,8 +2353,9 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (life().isSleeping() && !urgent && !"sleep".equals(event) && !"sleep".equals(asked.event())
                 && !(asked.owner() && life().drugSleep() <= 0))
             return lost(asked, rank(asked), "sleeping");
-        if (!babbles && mouthObstructed()) {
+        if (!babbles && mouthObstructed() && !"greet_mouth_full".equals(event)) {
             // Cheeks full of food: chatter stays silent and every other line comes out as a muffled interjection.
+            // The forced mouth-full greeting reflex keeps its own muffled greeting word instead of generic mouth_muffle.
             event = ReactionSpeech.mouthMuffled(natural);
             if (event.isEmpty()) return said(asked, false);
             choices = NativeDialogue.resolve(variant.dialogueSpecies(), tier, myon.quirk(), event, asked.relation()).choices();

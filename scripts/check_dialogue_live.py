@@ -66,6 +66,8 @@ NON_OWNER_EVENTS = frozenset({
     # Insolent reactions toward non-owner humans (never spoken to an owner)
     'person_insolent_near', 'person_insolent_stand', 'person_insolent_food',
     'person_insolent_leave', 'person_insolent_refuse', 'person_insolent_struck',
+    # Insolent forced greeting (GreetingReflex never selects greet_angry for a non-hostile owner)
+    'greet_angry',
 })
 
 
