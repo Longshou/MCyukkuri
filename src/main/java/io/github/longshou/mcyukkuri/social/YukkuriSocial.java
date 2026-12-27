@@ -552,6 +552,14 @@ public final class YukkuriSocial implements MotorOwner {
         var reunion = regular ? entity.moldExile().reunionPeer() : null;
         if (reunion != null && contactReady(reunion)) offers.add(peerOffer("reunion", reunion, 54));
         for (var peer : entity.level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(8), this::visiblePeer)) {
+            var dislike = SocialDisposition.strayDislike(entity, peer);
+            if (dislike.avoids()) {
+                if (!entity.outing().onEscortLead() && !entity.isLeashed() && entity.life().nutrition() >= 15
+                        && entity.distanceTo(peer) < dislike.keepDistance() && contactReady(peer)) {
+                    offers.add(peerOffer("avoid_stray", peer, 42 + 24 * dislike.distaste()));
+                }
+                continue;
+            }
             if (answers(peer)) {
                 offers.add(peerOffer("answer", peer, answerWant()));
                 continue;
@@ -601,6 +609,16 @@ public final class YukkuriSocial implements MotorOwner {
             }
             case "morning" -> morningPending = false;
             case "greet" -> entity.life().deferSocial(240 - personality().attachment());
+            case "avoid_stray" -> {
+                task = Task.PEER;
+                duration = 120;
+                elapsed = 0;
+                greeted = false;
+                retreat = true;
+                greetWhy = "avoid_stray";
+                protectContact(peer);
+                return true;
+            }
         }
         approachPeer(why.equals("greet") ? null : why);
         return true;
@@ -1101,6 +1119,10 @@ public final class YukkuriSocial implements MotorOwner {
             return;
         }
         if (task == Task.PEER && retreat) {
+            if ("avoid_stray".equals(greetWhy) && target instanceof YukkuriEntity peer) {
+                tickAvoidStray(peer);
+                return;
+            }
             if (!greeted) {
                 greeted = true;
                 boolean afraid = personality().fear(target.getUUID()) > BondLevels.FEAR_AT_15;
@@ -1210,6 +1232,38 @@ public final class YukkuriSocial implements MotorOwner {
 
     private ContactPhase contactPhase() {
         return task == Task.OWNER_RETURN ? welcomePhase : ContactPhase.APPROACH;
+    }
+
+    private void tickAvoidStray(YukkuriEntity peer) {
+        var dislike = SocialDisposition.strayDislike(entity, peer);
+        if (!dislike.avoids() || entity.distanceTo(peer) >= dislike.keepDistance()) {
+            stop();
+            return;
+        }
+        if (!greeted) {
+            greeted = true;
+            entity.getLookControl().setLookAt(peer, 30, 30);
+            var bond = personality().relation(peer.getUUID());
+            if (dislike.speaks() && entity.headwear().readyForHatlessContact(peer)) {
+                entity.showReaction("sneer", "pet_stray_disgust", FaceRules.Tier.MEDIUM, peer);
+                entity.headwear().coolHatlessContact(peer, 600);
+                entity.headwear().perform(Contempt.strayAct(entity, peer));
+                if (bond.closeness() > -10) personality().relationshipChanged(peer.getUUID(), -1, 0);
+            } else if (!dislike.speaks()) {
+                entity.showAmbient("pursed", "", 40);
+            }
+            GameplayLog.event(entity, "social", "stray avoid target={} distaste={} style={} keep={} dirt={} closeness={}",
+                    peer.getUUID(), Math.round(dislike.distaste() * 100) / 100.0, dislike.style().id(),
+                    Math.round(dislike.keepDistance() * 100) / 100.0, peer.status().marks().dirt(), bond.closeness());
+        }
+        if (elapsed % 10 == 1) {
+            var route = entity.status().reactions().threat().flight().retreatRoute(peer.position(), dislike.keepDistance() + 0.5);
+            if (route != null) SurfaceApproach.startRetreat(entity, route, 1.0);
+            else {
+                SurfaceApproach.halt(entity);
+                stop();
+            }
+        }
     }
 
     private void tickHumanContact() {

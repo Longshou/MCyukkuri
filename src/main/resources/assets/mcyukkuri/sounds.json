@@ -474717,6 +474717,1158 @@
       }
     ]
   },
+  "voice.original.pet_stray_disgust.proud_dirty.alice.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.proud_dirty",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.proud_dirty.alice.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.proud_dirty.alice.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.proud_dirty",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.proud_dirty.alice.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.proud_dirty.alice.young": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.proud_dirty",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.proud_dirty.alice.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.proud_dirty.alice.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.proud_dirty",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.proud_dirty.alice.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.proud_dirty.chen.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.proud_dirty",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.proud_dirty.chen.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.proud_dirty.chen.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.proud_dirty",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.proud_dirty.chen.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.proud_dirty.chen.young": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.proud_dirty",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.proud_dirty.chen.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.proud_dirty.chen.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.proud_dirty",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.proud_dirty.chen.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.proud_dirty.flandre.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.proud_dirty",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.proud_dirty.flandre.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.proud_dirty.flandre.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.proud_dirty",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.proud_dirty.flandre.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.proud_dirty.flandre.young": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.proud_dirty",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.proud_dirty.flandre.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.proud_dirty.flandre.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.proud_dirty",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.proud_dirty.flandre.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.proud_dirty.marisa.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.proud_dirty",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.proud_dirty.marisa.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.proud_dirty.marisa.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.proud_dirty",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.proud_dirty.marisa.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.proud_dirty.marisa.young": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.proud_dirty",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.proud_dirty.marisa.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.proud_dirty.marisa.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.proud_dirty",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.proud_dirty.marisa.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.proud_dirty.myon.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.proud_dirty",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.proud_dirty.myon.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.proud_dirty.myon.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.proud_dirty",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.proud_dirty.myon.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.proud_dirty.myon.young": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.proud_dirty",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.proud_dirty.myon.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.proud_dirty.myon.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.proud_dirty",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.proud_dirty.myon.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.proud_dirty.patchouli.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.proud_dirty",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.proud_dirty.patchouli.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.proud_dirty.patchouli.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.proud_dirty",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.proud_dirty.patchouli.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.proud_dirty.patchouli.young": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.proud_dirty",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.proud_dirty.patchouli.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.proud_dirty.patchouli.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.proud_dirty",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.proud_dirty.patchouli.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.proud_dirty.reimu.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.proud_dirty",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.proud_dirty.reimu.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.proud_dirty.reimu.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.proud_dirty",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.proud_dirty.reimu.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.proud_dirty.reimu.young": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.proud_dirty",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.proud_dirty.reimu.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.proud_dirty.reimu.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.proud_dirty",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.proud_dirty.reimu.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.proud_dirty.remilia.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.proud_dirty",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.proud_dirty.remilia.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.proud_dirty.remilia.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.proud_dirty",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.proud_dirty.remilia.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.proud_dirty.remilia.young": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.proud_dirty",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.proud_dirty.remilia.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.proud_dirty.remilia.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.proud_dirty",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.proud_dirty.remilia.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.cocky_smell.alice.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.cocky_smell",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.cocky_smell.alice.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.cocky_smell.alice.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.cocky_smell",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.cocky_smell.alice.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.cocky_smell.alice.young": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.cocky_smell",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.cocky_smell.alice.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.cocky_smell.alice.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.cocky_smell",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.cocky_smell.alice.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.cocky_smell.chen.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.cocky_smell",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.cocky_smell.chen.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.cocky_smell.chen.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.cocky_smell",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.cocky_smell.chen.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.cocky_smell.chen.young": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.cocky_smell",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.cocky_smell.chen.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.cocky_smell.chen.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.cocky_smell",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.cocky_smell.chen.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.cocky_smell.flandre.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.cocky_smell",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.cocky_smell.flandre.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.cocky_smell.flandre.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.cocky_smell",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.cocky_smell.flandre.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.cocky_smell.flandre.young": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.cocky_smell",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.cocky_smell.flandre.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.cocky_smell.flandre.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.cocky_smell",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.cocky_smell.flandre.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.cocky_smell.marisa.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.cocky_smell",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.cocky_smell.marisa.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.cocky_smell.marisa.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.cocky_smell",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.cocky_smell.marisa.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.cocky_smell.marisa.young": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.cocky_smell",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.cocky_smell.marisa.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.cocky_smell.marisa.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.cocky_smell",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.cocky_smell.marisa.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.cocky_smell.myon.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.cocky_smell",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.cocky_smell.myon.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.cocky_smell.myon.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.cocky_smell",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.cocky_smell.myon.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.cocky_smell.myon.young": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.cocky_smell",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.cocky_smell.myon.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.cocky_smell.myon.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.cocky_smell",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.cocky_smell.myon.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.cocky_smell.patchouli.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.cocky_smell",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.cocky_smell.patchouli.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.cocky_smell.patchouli.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.cocky_smell",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.cocky_smell.patchouli.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.cocky_smell.patchouli.young": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.cocky_smell",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.cocky_smell.patchouli.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.cocky_smell.patchouli.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.cocky_smell",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.cocky_smell.patchouli.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.cocky_smell.reimu.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.cocky_smell",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.cocky_smell.reimu.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.cocky_smell.reimu.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.cocky_smell",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.cocky_smell.reimu.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.cocky_smell.reimu.young": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.cocky_smell",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.cocky_smell.reimu.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.cocky_smell.reimu.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.cocky_smell",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.cocky_smell.reimu.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.cocky_smell.remilia.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.cocky_smell",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.cocky_smell.remilia.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.cocky_smell.remilia.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.cocky_smell",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.cocky_smell.remilia.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.cocky_smell.remilia.young": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.cocky_smell",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.cocky_smell.remilia.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.pet_stray_disgust.cocky_smell.remilia.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.pet_stray_disgust.cocky_smell",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/pet_stray_disgust.cocky_smell.remilia.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.cocky_back.alice.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.cocky_back",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.cocky_back.alice.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.cocky_back.alice.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.cocky_back",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.cocky_back.alice.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.cocky_back.alice.young": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.cocky_back",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.cocky_back.alice.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.cocky_back.alice.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.cocky_back",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.cocky_back.alice.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.cocky_back.chen.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.cocky_back",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.cocky_back.chen.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.cocky_back.chen.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.cocky_back",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.cocky_back.chen.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.cocky_back.chen.young": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.cocky_back",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.cocky_back.chen.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.cocky_back.chen.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.cocky_back",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.cocky_back.chen.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.cocky_back.flandre.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.cocky_back",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.cocky_back.flandre.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.cocky_back.flandre.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.cocky_back",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.cocky_back.flandre.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.cocky_back.flandre.young": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.cocky_back",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.cocky_back.flandre.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.cocky_back.flandre.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.cocky_back",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.cocky_back.flandre.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.cocky_back.marisa.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.cocky_back",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.cocky_back.marisa.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.cocky_back.marisa.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.cocky_back",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.cocky_back.marisa.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.cocky_back.marisa.young": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.cocky_back",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.cocky_back.marisa.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.cocky_back.marisa.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.cocky_back",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.cocky_back.marisa.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.cocky_back.myon.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.cocky_back",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.cocky_back.myon.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.cocky_back.myon.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.cocky_back",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.cocky_back.myon.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.cocky_back.myon.young": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.cocky_back",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.cocky_back.myon.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.cocky_back.myon.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.cocky_back",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.cocky_back.myon.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.cocky_back.patchouli.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.cocky_back",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.cocky_back.patchouli.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.cocky_back.patchouli.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.cocky_back",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.cocky_back.patchouli.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.cocky_back.patchouli.young": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.cocky_back",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.cocky_back.patchouli.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.cocky_back.patchouli.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.cocky_back",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.cocky_back.patchouli.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.cocky_back.reimu.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.cocky_back",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.cocky_back.reimu.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.cocky_back.reimu.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.cocky_back",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.cocky_back.reimu.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.cocky_back.reimu.young": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.cocky_back",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.cocky_back.reimu.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.cocky_back.reimu.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.cocky_back",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.cocky_back.reimu.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.cocky_back.remilia.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.cocky_back",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.cocky_back.remilia.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.cocky_back.remilia.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.cocky_back",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.cocky_back.remilia.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.cocky_back.remilia.young": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.cocky_back",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.cocky_back.remilia.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.cocky_back.remilia.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.cocky_back",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.cocky_back.remilia.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.proud_defiant.alice.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.proud_defiant",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.proud_defiant.alice.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.proud_defiant.alice.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.proud_defiant",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.proud_defiant.alice.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.proud_defiant.alice.young": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.proud_defiant",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.proud_defiant.alice.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.proud_defiant.alice.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.proud_defiant",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.proud_defiant.alice.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.proud_defiant.chen.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.proud_defiant",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.proud_defiant.chen.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.proud_defiant.chen.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.proud_defiant",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.proud_defiant.chen.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.proud_defiant.chen.young": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.proud_defiant",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.proud_defiant.chen.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.proud_defiant.chen.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.proud_defiant",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.proud_defiant.chen.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.proud_defiant.flandre.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.proud_defiant",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.proud_defiant.flandre.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.proud_defiant.flandre.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.proud_defiant",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.proud_defiant.flandre.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.proud_defiant.flandre.young": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.proud_defiant",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.proud_defiant.flandre.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.proud_defiant.flandre.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.proud_defiant",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.proud_defiant.flandre.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.proud_defiant.marisa.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.proud_defiant",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.proud_defiant.marisa.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.proud_defiant.marisa.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.proud_defiant",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.proud_defiant.marisa.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.proud_defiant.marisa.young": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.proud_defiant",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.proud_defiant.marisa.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.proud_defiant.marisa.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.proud_defiant",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.proud_defiant.marisa.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.proud_defiant.myon.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.proud_defiant",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.proud_defiant.myon.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.proud_defiant.myon.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.proud_defiant",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.proud_defiant.myon.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.proud_defiant.myon.young": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.proud_defiant",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.proud_defiant.myon.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.proud_defiant.myon.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.proud_defiant",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.proud_defiant.myon.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.proud_defiant.patchouli.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.proud_defiant",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.proud_defiant.patchouli.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.proud_defiant.patchouli.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.proud_defiant",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.proud_defiant.patchouli.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.proud_defiant.patchouli.young": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.proud_defiant",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.proud_defiant.patchouli.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.proud_defiant.patchouli.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.proud_defiant",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.proud_defiant.patchouli.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.proud_defiant.reimu.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.proud_defiant",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.proud_defiant.reimu.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.proud_defiant.reimu.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.proud_defiant",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.proud_defiant.reimu.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.proud_defiant.reimu.young": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.proud_defiant",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.proud_defiant.reimu.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.proud_defiant.reimu.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.proud_defiant",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.proud_defiant.reimu.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.proud_defiant.remilia.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.proud_defiant",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.proud_defiant.remilia.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.proud_defiant.remilia.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.proud_defiant",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.proud_defiant.remilia.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.proud_defiant.remilia.young": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.proud_defiant",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.proud_defiant.remilia.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.stray_shun_retort.proud_defiant.remilia.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.stray_shun_retort.proud_defiant",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/stray_shun_retort.proud_defiant.remilia.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
   "voice.original.mold_sorrow_mate.sorry.alice.baby": {
     "subtitle": "dialogue.mcyukkuri.original.mold_sorrow_mate.sorry",
     "sounds": [
