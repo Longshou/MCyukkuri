@@ -46,7 +46,7 @@ public record Temperament(int intelligence, int friendliness, int boldness, int 
             case KINDLY -> caring() >= LOW35;
             case WARM -> caring() >= TOP35;
             case DEVOTED -> caring() >= TOP16;
-            case SWADDLER -> is(Gate.WARM) && clever() >= .50;
+            case SWADDLER -> is(Gate.KINDLY) && clever() >= .30;
             case SELF_OFFER -> is(Gate.DEVOTED) && !is(Gate.TIMID);
             case DOCILE -> is(Gate.WARM) && patient() >= LOW35;
             case WAITS_FOR_OWNER -> is(Gate.WARM) && is(Gate.ATTACHED);

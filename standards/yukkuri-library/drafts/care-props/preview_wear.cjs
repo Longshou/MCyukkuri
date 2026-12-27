@@ -371,7 +371,7 @@ function groundLeaf(P) {
 }
 
 // ---- atlas: tinted copies of the raw textures, built on demand --------------------------------------------------------
-const ATLAS = 2048, atlas = new Uint8Array(ATLAS * ATLAS * 4), regions = new Map(), raws = {};
+const ATLAS = 4096, atlas = new Uint8Array(ATLAS * ATLAS * 4), regions = new Map(), raws = {};
 let shelfX = 0, shelfY = 0, shelfH = 0;
 for (const [name, t] of Object.entries(tasks.textures)) raws[name] = {w: t.w, h: t.h, data: fs.readFileSync(t.file)};
 function place(w, hgt) {

@@ -72,7 +72,7 @@ public final class PetCare {
     public PetCommands commands() { return commands; }
     public PetWalk walk() { return walk; }
 
-    // worn gear: the swaddle (a warming cloth for the young)
+    // worn gear: the swaddle (a warming cloth for any age)
     public boolean swaddled() { return swaddle; }
     /**
      * Bit 1 swaddle, bits 6-8 the swaddle's style: what the client draws (the leaf swaddle adds its own bits, YukkuriEntity.wornBits).
@@ -80,10 +80,10 @@ public final class PetCare {
     public int wearBits() { return swaddle ? 2 | swaddleStyle.ordinal() << 6 : 0; }
     private void syncWear() { animal.syncWear(); }
     private void say(Player player, String key) { player.displayClientMessage(Component.translatable("pet.mcyukkuri." + key, animal.getDisplayName()), true); }
-    /** Right-click with the swaddle cloth: wrap the owner's own baby or young one (never one that can live on its own). */
+    /** Right-click with the swaddle cloth: wrap the owner's own pet at any growth stage. */
     public boolean putOnSwaddle(Player player, ItemStack stack) {
         var pet = animal.pet();
-        String why = swaddle ? "already" : !swaddleAge() ? "too_old"
+        String why = swaddle ? "already"
                 : animal.isInWaterOrBubble() || animal.isOnFire() || animal.isPanicking() ? "not_calm" : null;
         if (why != null) { say(player, "swaddle.refuse." + why); return false; }
         swaddle = true; swaddleStyle = SwaddleStyle.of(stack); wearOwner = player.getUUID(); swaddleClock = 0; syncWear();
@@ -101,8 +101,6 @@ public final class PetCare {
         GameplayLog.event(animal, "interaction", "swaddle off reason=owner player={} style={}", player.getUUID(), swaddleStyle.id);
         return true;
     }
-    /** Only a baby or young one that cannot live independently yet is swaddled; adults never. */
-    private boolean swaddleAge() { return !animal.family().adult() && !animal.childhood().canLiveIndependently(); }
     /** The lead goes back to the player who held it (nothing for creative mode); at a fence post or for a dead holder it drops at the pet. */
     public void returnLead(Entity holder) {
         var lead = new ItemStack(Items.LEAD);
@@ -152,10 +150,10 @@ public final class PetCare {
                 animal.dropLeash(true, true);
         }
         if (swaddle) {
-            // The cloth comes off by itself once the young one can live on its own, or when it is soaked or burning; the owner gets it back.
-            if (animal.tickCount % 20 == 5 && (!animal.pet().isPet() || !swaddleAge() || animal.isInWaterOrBubble() || animal.isOnFire())) {
+            // The cloth comes off by itself when ownership ends, or when it is soaked or burning; it stays on as the wearer grows up.
+            if (animal.tickCount % 20 == 5 && (!animal.pet().isPet() || animal.isInWaterOrBubble() || animal.isOnFire())) {
                 swaddle = false; syncWear(); giveBack(swaddleStyle.stack(), null);
-                GameplayLog.event(animal, "interaction", "swaddle off reason={} style={}", !animal.pet().isPet() ? "not_pet" : !swaddleAge() ? "outgrown"
+                GameplayLog.event(animal, "interaction", "swaddle off reason={} style={}", !animal.pet().isPet() ? "not_pet"
                         : animal.isOnFire() ? "fire" : "water", swaddleStyle.id);
             } else if (++swaddleClock >= 1200) { swaddleClock = 0; animal.mind().soothe(1, "pet"); } // calms it: stress eases twice as fast while swaddled
         }

@@ -63,7 +63,7 @@ public final class LeafSwaddle implements CareGoal.Work {
     /** Leaves a parent still carries this long without any wrap task and without a dependent child in range are put down. */
     static final int CARRY_LIMIT = 2400;
     static final int FOLD_TICKS = 60;
-    private static final int SEARCH_RADIUS = 12, LEAF_RADIUS = 8, REFUSAL_TICKS = 1200, PHASE_LIMIT = 300, GATHER_LIMIT = 900, SOIL_RETRY = 100;
+    private static final int SEARCH_RADIUS = 12, LEAF_RADIUS = 16, REFUSAL_TICKS = 1200, PHASE_LIMIT = 300, GATHER_LIMIT = 900, SOIL_RETRY = 100;
 
     private enum Task { NONE, GATHER, FOLD, WRAP, UNWRAP, ASSIST, CLEAN, REWRAP }
 

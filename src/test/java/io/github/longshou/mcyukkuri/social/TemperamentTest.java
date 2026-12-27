@@ -75,7 +75,7 @@ class TemperamentTest {
         boundary(Gate.ALOOF,                  new Temperament(50, 50, 50, 34, 50), new Temperament(50, 50, 50, 35, 50));
         boundary(Gate.ATTACHED,               new Temperament(50, 50, 50, 56, 50), new Temperament(50, 50, 50, 55, 50));
         boundary(Gate.SEES_PAST_HAT,          new Temperament(75, 50, 50, 50, 50), new Temperament(74, 50, 50, 50, 50));
-        boundary(Gate.SWADDLER,               new Temperament(50, 80, 50, 50, 50), new Temperament(49, 80, 50, 50, 50));
+        boundary(Gate.SWADDLER,               new Temperament(38, 80, 50, 50, 50), new Temperament(37, 80, 50, 50, 50));
     }
 
     private static void boundary(Gate gate, Temperament inside, Temperament outside) {

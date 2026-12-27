@@ -47698,7 +47698,6 @@
   "operation.mcyukkuri.unwrap": "Remove swaddle",
   "operation.mcyukkuri.help.unwrap": "Takes the swaddle cloth off and returns it. The face stays free and movement is never blocked.",
   "pet.mcyukkuri.swaddle.refuse.already": "It is already wrapped in a swaddle cloth.",
-  "pet.mcyukkuri.swaddle.refuse.too_old": "A swaddle cloth is only for young ones that cannot live on their own yet.",
   "pet.mcyukkuri.swaddle.refuse.not_calm": "It is wet, burning or frightened right now. Calm things down first.",
   "shop.mcyukkuri.tab.4": "Orders",
   "shop.mcyukkuri.tab.5": "Rental",

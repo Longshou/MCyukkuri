@@ -47581,7 +47581,6 @@
   "operation.mcyukkuri.unwrap": "おくるみをはずす",
   "operation.mcyukkuri.help.unwrap": "おくるみをはずして取り戻します。顔は出たままで、動きも妨げません。",
   "pet.mcyukkuri.swaddle.refuse.already": "もうおくるみをかけています。",
-  "pet.mcyukkuri.swaddle.refuse.too_old": "おくるみは、まだ自立できない幼い子だけに使えます。",
   "pet.mcyukkuri.swaddle.refuse.not_calm": "今はぬれていたり、燃えていたり、おびえています。落ち着かせてから。",
   "shop.mcyukkuri.tab.4": "納品",
   "shop.mcyukkuri.tab.5": "貸出",
