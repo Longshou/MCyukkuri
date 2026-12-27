@@ -169,7 +169,9 @@ def even(line, step, closed=True):
 
 
 def crack(parts, spot, line, wide=.26, thin=.10):
-    """A dark line on the surface, running out thin."""
+    """A dark line on the surface, running out thin; neighbours lie at different heights, so that they may cross."""
+    lift = LIFT+.025*(parts['lines'] % 3)
+    parts['lines'] += 1
     points = even(line, .45, False)
     lump = spot.lump
     def shown(p):
@@ -184,7 +186,7 @@ def crack(parts, spot, line, wide=.26, thin=.10):
         n = math.hypot(dx, dy)
         if n < 1e-6: continue
         side = (-dy/n, dx/n)
-        c = [spot.on(q[0]+side[0]*s, q[1]+side[1]*s, LIFT) for q, s in ((a, w0/2), (a, -w0/2), (b, -w1/2), (b, w1/2))]
+        c = [spot.on(q[0]+side[0]*s, q[1]+side[1]*s, lift) for q, s in ((a, w0/2), (a, -w0/2), (b, -w1/2), (b, w1/2))]
         if all(shown(p) for p in c): parts['cracks'] += quad(*c, CRACK)
 
 
@@ -262,7 +264,7 @@ def whole():
     parts = {}
     for e in A.elements():
         parts[e['name']] = [tuple((e['vertices'][v], tuple(c/A.ATLAS for c in f['uv'][v])) for v in f['vertices']) for f in e['faces'].values()]
-    return parts | {'break': [], 'cracks': []}
+    return parts | {'break': [], 'cracks': [], 'lines': 0}
 
 
 # Where it breaks. The front bite takes a piece out of the edge, the side break goes through the wall, the back one shows from behind.
@@ -319,4 +321,12 @@ def crumbling():
     return parts
 
 
-STATES = {1: chipped, 2: broken, 3: crumbling}
+def state(build):
+    def made():
+        parts = build()
+        del parts['lines']
+        return parts
+    return made
+
+
+STATES = {1: state(chipped), 2: state(broken), 3: state(crumbling)}

@@ -8,7 +8,7 @@
     "scripts/placement_fit.py": "8e0550a14d685aaf5cf0d8254ff47b7424b408b1",
     "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a",
     "standards/yukkuri-library/components/marisa-tsumuri/author.py": "4af9dcf62598afe443d9c1bef70904b4695c7ca1",
-    "standards/yukkuri-library/components/marisa-tsumuri/broken.py": "65ba1de6aa8c7f448b739882af7861be7eb633e9"
+    "standards/yukkuri-library/components/marisa-tsumuri/broken.py": "f6d3b66d5c24542110948c6681b0ab25b571c97d"
   },
   "inputs": {
     "files": {
@@ -55,9 +55,9 @@
       "src/main/resources/assets/mcyukkuri/yukkuri_props/accessory_marisa_kotatsu.json": "c90460f0c78cfcb6af2f5c2011292acdaa95caef",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/accessory_marisa_sparse.json": "d3853e777349f6298973092228a771c0e77decb3",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/accessory_marisa_tsumuri.json": "e32872e881b3356d1e3c65288b281a8ea6292e9c",
-      "src/main/resources/assets/mcyukkuri/yukkuri_props/accessory_marisa_tsumuri_broken_1.json": "57a6f2fb4c444170e84d0aefa14829b2d0077e74",
-      "src/main/resources/assets/mcyukkuri/yukkuri_props/accessory_marisa_tsumuri_broken_2.json": "a7968015af43f4e0b4a4126ff0d1e6823ee5dfa6",
-      "src/main/resources/assets/mcyukkuri/yukkuri_props/accessory_marisa_tsumuri_broken_3.json": "eafd5769ed5498943ff45e24c8bbe5ff87393418",
+      "src/main/resources/assets/mcyukkuri/yukkuri_props/accessory_marisa_tsumuri_broken_1.json": "928a8c1c12e4d4026d274367f5d08b97f6ca1d92",
+      "src/main/resources/assets/mcyukkuri/yukkuri_props/accessory_marisa_tsumuri_broken_2.json": "2f2a8c09767b969c72e881ca2149be9989c63677",
+      "src/main/resources/assets/mcyukkuri/yukkuri_props/accessory_marisa_tsumuri_broken_3.json": "3d843010524b3084f91206b0afba7a4a646f1bcf",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/accessory_myon.json": "4e58e25148efcc6e355c4756314892b78446d9ec",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/accessory_myon_redeye.json": "cf7a18a6b671f5f58b8cafa4af68e9615bfa92d8",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/accessory_patchouli.json": "9e21575ddef40f1670879bf8efa1ec598e559060",
