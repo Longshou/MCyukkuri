@@ -23,6 +23,9 @@ final class ThreatHide {
     static final double RE_ENGAGE_CLOSE = 3.5;
     /** Covers the rest of the attack memory, so the same blow is not answered twice. */
     static final int PEER_COOLDOWN = 200;
+    /** Open-rain wetness where hiding yields to seeking cover once the danger is no longer close or hitting. */
+    static final float RAIN_SOAK_WET = 50f, RAIN_SEVERE_WET = 75f;
+    static final int RAIN_HIDE_WAIT = 60;
     /** The old hide timeout's own wait, kept for a released cornered hide. */
     static final int CORNERED_COOLDOWN = 600;
 
@@ -76,5 +79,17 @@ final class ThreatHide {
         int capWait = Math.round(CORNERED_CAP - (CORNERED_CAP - 140) * p);
         if (ticks >= capWait && sinceHit >= FRESH_HIT) return Release.CORNERED_CAP;
         return Release.NONE;
+    }
+
+    /** True when a body hiding in open rain should get up to seek a roof rather than soak to death. */
+    static boolean releaseForRain(int ticks, float wetness, boolean rainExposed, boolean closeOrPursuing, long sinceHit) {
+        if (!rainExposed || closeOrPursuing || sinceHit < FRESH_HIT) return false;
+        return wetness >= RAIN_SEVERE_WET || wetness >= RAIN_SOAK_WET && ticks >= RAIN_HIDE_WAIT;
+    }
+
+    /** Keeps a rain-released non-pursuing peer off so running toward a roof near it does not drive the body back into rain. */
+    static boolean staysReleasedForRainPeer(long elapsedTicks, long maxCooldown, double currentDist, double peerClose, boolean freshHit) {
+        if (freshHit || elapsedTicks >= maxCooldown) return false;
+        return !(Double.isFinite(currentDist) && currentDist <= peerClose);
     }
 }

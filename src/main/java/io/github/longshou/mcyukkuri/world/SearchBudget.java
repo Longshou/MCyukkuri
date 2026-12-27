@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.world;
 import com.mojang.logging.LogUtils;
 import java.lang.ref.WeakReference;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
@@ -15,11 +16,12 @@ import net.minecraft.world.level.Level;
 /** Server-thread admission only: tickets contain identities, never searches or world-edit continuations. */
 public final class SearchBudget {
     public static final long PER_TICK = 12288, LEGACY_COST = 4096;
+    private static final long HEAD_WINDOW = 120, IDLE_TTL = 240;
     private static final long SURVEY_UNITS = 121, PATH_UNITS = 256;
     public enum Result { FOUND, NOT_FOUND, DEFERRED;
         public static Result of(boolean found) { return found ? FOUND : NOT_FOUND; }
     }
-    public enum Purpose { FIND_HOME, PREDATOR_NEST, SETTLE, RELOCATE, PICK_SITE, NAVIGATE, WEATHER,
+    public enum Purpose { FIND_HOME, PREDATOR_NEST, SETTLE, RELOCATE, PICK_SITE, NAVIGATE,
         FORAGE, FORAGE_TRIP, FAMILY_FEED, DIG, GRANARY, BEDDING, LEGACY_ANONYMOUS }
     public record Cost(long probes, long surveys, long paths) {
         public Cost {
@@ -52,8 +54,13 @@ public final class SearchBudget {
             return value != null && key.owner.equals(value.getUUID()) && current(level, value);
         }
     }
+    private static final class Ticket {
+        final Identity identity;
+        long lastRequested, headSince = -1, upper;
+        Ticket(Identity identity, long now, long upper) { this.identity = identity; lastRequested = now; this.upper = upper; }
+    }
     private static final class Ledger {
-        final SearchBudgetQueue<Key, Identity> waiting = new SearchBudgetQueue<>();
+        final LinkedHashMap<Key, Ticket> waiting = new LinkedHashMap<>();
         int stamp;
         boolean initialized, exclusive;
         long now, used;
@@ -66,13 +73,17 @@ public final class SearchBudget {
                 if (initialized) now = add(now, Integer.toUnsignedLong(tick - stamp));
                 initialized = true; stamp = tick; used = 0; exclusive = false;
                 if (!waiting.isEmpty()) {
-                    waiting.removeIf((k, v) -> !v.identity.valid(server, k)
-                            || now - v.lastRequested >= SearchBudgetQueue.IDLE_TTL
-                            || v.headSince >= 0 && now - v.headSince >= SearchBudgetQueue.HEAD_WINDOW, now);
+                    waiting.entrySet().removeIf(e -> !e.getValue().identity.valid(server, e.getKey())
+                            || now - e.getValue().lastRequested >= IDLE_TTL
+                            || e.getValue().headSince >= 0 && now - e.getValue().headSince >= HEAD_WINDOW);
+                    head();
                 }
             }
         }
-        void head() { waiting.touchHead(now); }
+        void head() { if (!waiting.isEmpty()) {
+            var first = waiting.firstEntry().getValue();
+            if (first.headSince < 0) first.headSince = now;
+        } }
     }
     private static final Map<MinecraftServer, Ledger> SERVERS = new IdentityHashMap<>();
     private static final AtomicLong GENERATIONS = new AtomicLong();
@@ -85,37 +96,45 @@ public final class SearchBudget {
 
     public static Lease request(ServerLevel level, Entity owner, Purpose purpose, long generation, Cost upper) {
         if (!current(level, owner)) return null;
-        return request(level, new Key(level.dimension(), owner.getUUID(), purpose), new Identity(new WeakReference<>(owner), generation), upper.units(), true);
+        return request(level, new Key(level.dimension(), owner.getUUID(), purpose), new Identity(new WeakReference<>(owner), generation), upper.units());
     }
     public static Lease request(ServerLevel level, UUID virtualOwner, Purpose purpose, long generation, Cost upper) {
-        return request(level, new Key(level.dimension(), virtualOwner, purpose), new Identity(null, generation), upper.units(), true);
+        return request(level, new Key(level.dimension(), virtualOwner, purpose), new Identity(null, generation), upper.units());
     }
-    private static Lease request(ServerLevel level, Key key, Identity identity, long upper, boolean enqueue) {
+    private static Lease request(ServerLevel level, Key key, Identity identity, long upper) {
         var server = level.getServer();
         // Validate incoming identity before it can replace a same-key ticket, including the empty-queue fast path.
         if (server.getLevel(key.dimension) != level || !identity.valid(server, key)) return null;
         var ledger = ledger(server); ledger.begin(server);
         var ticket = ledger.waiting.get(key);
-        if (ticket != null && !ticket.identity.same(identity)) { ledger.waiting.remove(key, ledger.now); ticket = null; }
+        if (ticket != null && !ticket.identity.same(identity)) { ledger.waiting.remove(key); ledger.head(); ticket = null; }
         // A request that can never fit must not become the head of the queue.  Callers split
         // their searches into bounded slices and retry those; retaining this ticket would
         // otherwise hold every smaller request behind it until the idle timeout.
         if (upper > PER_TICK) {
-            if (ticket != null) ledger.waiting.remove(key, ledger.now);
+            if (ticket != null) ledger.waiting.remove(key);
+            ledger.head();
             LogUtils.getLogger().error("Search request exceeds the per-tick budget: {} {} upper={} limit={}",
                     key.dimension, key.purpose, upper, PER_TICK);
             return null;
         }
         if (ticket != null) { ticket.lastRequested = ledger.now; ticket.upper = upper; }
-        ledger.waiting.pruneHead(ledger.now, (k, v) -> v.identity.valid(server, k));
-        boolean first = ledger.waiting.isFirstOrEmpty(key);
+        while (!ledger.waiting.isEmpty()) {
+            var front = ledger.waiting.firstEntry();
+            var frontTicket = front.getValue();
+            if (frontTicket.identity.valid(server, front.getKey())
+                    && ledger.now - frontTicket.lastRequested < IDLE_TTL
+                    && !(frontTicket.headSince >= 0 && ledger.now - frontTicket.headSince >= HEAD_WINDOW)) break;
+            ledger.waiting.remove(front.getKey());
+            ledger.head();
+        }
+        boolean first = ledger.waiting.isEmpty() || ledger.waiting.firstEntry().getKey().equals(key);
         boolean fits = upper <= PER_TICK && upper <= PER_TICK - Math.min(PER_TICK, ledger.used);
         if (ledger.active != null || ledger.exclusive || !first || !fits) {
-            if (enqueue) ledger.waiting.enqueueIfAbsent(key, identity, ledger.now, upper);
-            else if (ticket != null) ledger.waiting.remove(key, ledger.now);
-            return null;
+            if (ticket == null) ledger.waiting.put(key, new Ticket(identity, ledger.now, upper));
+            ledger.head(); return null;
         }
-        ledger.waiting.remove(key, ledger.now);
+        ledger.waiting.remove(key); ledger.head();
         ledger.used = add(ledger.used, upper);
         var lease = new Lease(server, ledger, key, upper);
         ledger.active = lease;
@@ -124,21 +143,10 @@ public final class SearchBudget {
     /** Fixed, non-refundable compatibility admission. Anonymous callers share one bucket per dimension. */
     public static boolean take(ServerLevel level) { return take(level, null, Purpose.LEGACY_ANONYMOUS); }
     public static boolean take(ServerLevel level, Entity owner, Purpose purpose) {
-        return take(level, owner, purpose, true);
-    }
-    /** Non-enqueueing admission: a refusal cancels any matching ticket at once so one body never holds up others. */
-    public static boolean takeOrCancel(ServerLevel level, Entity owner, Purpose purpose) {
-        return take(level, owner, purpose, false);
-    }
-    private static boolean take(ServerLevel level, Entity owner, Purpose purpose, boolean enqueue) {
         var cost = new Cost(LEGACY_COST, 0, 0);
         var lease = owner == null ? request(level, ANONYMOUS, Purpose.LEGACY_ANONYMOUS, 0, cost)
-                : current(level, owner) ? request(level, new Key(level.dimension(), owner.getUUID(), purpose),
-                        new Identity(new WeakReference<>(owner), 0), cost.units(), enqueue) : null;
-        if (lease == null) {
-            if (!enqueue && owner != null) cancel(level, owner, purpose, 0);
-            return false;
-        }
+                : request(level, owner, purpose, 0, cost);
+        if (lease == null) return false;
         try (lease) { lease.actual = LEGACY_COST; }
         return true;
     }
@@ -189,9 +197,6 @@ public final class SearchBudget {
     public static void survey(Level level) { charge(level, null, SURVEY_UNITS); }
     /** A path-capable API attempt, including assignNaturalHome's possible early return; not an A* count. */
     public static void path(Entity owner) { charge(owner.level(), owner, PATH_UNITS); }
-    public static void cancel(ServerLevel level, Entity owner, Purpose purpose) {
-        cancel(level, owner, purpose, 0);
-    }
     public static void cancel(ServerLevel level, Entity owner, Purpose purpose, long generation) {
         cancel(level.getServer(), new Key(level.dimension(), owner.getUUID(), purpose), new Identity(new WeakReference<>(owner), generation));
     }
@@ -209,16 +214,17 @@ public final class SearchBudget {
     private static void cancel(MinecraftServer server, Key key, Identity identity) {
         var ledger = SERVERS.get(server); if (ledger == null) return;
         var ticket = ledger.waiting.get(key);
-        if (ticket != null && ticket.identity.same(identity)) ledger.waiting.remove(key, ledger.now);
+        if (ticket != null && ticket.identity.same(identity)) { ledger.waiting.remove(key); ledger.head(); }
     }
     public static void leaving(ServerLevel level, Entity owner) {
         var ledger = SERVERS.get(level.getServer()); if (ledger == null) return;
-        ledger.waiting.removeIf((k, v) -> k.dimension.equals(level.dimension()) && v.identity.entity != null
-                && v.identity.entity.get() == owner, ledger.now);
+        ledger.waiting.entrySet().removeIf(e -> e.getKey().dimension.equals(level.dimension()) && e.getValue().identity.entity != null
+                && e.getValue().identity.entity.get() == owner);
+        ledger.head();
     }
     public static void clear(ServerLevel level) {
         var ledger = SERVERS.get(level.getServer()); if (ledger == null) return;
-        ledger.waiting.removeIf((k, v) -> k.dimension.equals(level.dimension()), ledger.now);
+        ledger.waiting.keySet().removeIf(k -> k.dimension.equals(level.dimension())); ledger.head();
     }
     public static void clear(MinecraftServer server) { SERVERS.remove(server); }
     private SearchBudget() {}

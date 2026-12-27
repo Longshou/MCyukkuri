@@ -70,6 +70,7 @@ public final class ThreatReaction {
     private long alarmUntil, noticeUntil, cooldownUntil, lostSince, calmLostSince;
     /** Active cornered release so hunger/thirst can eat and drink without restarting hide after 2 s or going blind. */
     private UUID releasedDangerId;
+    private boolean releasedForRainPeer;
     private long releasedAt = Long.MIN_VALUE / 2;
     private double releasedDist = Double.POSITIVE_INFINITY;
     /** Prior home-stand decision for one hostile human so steps near the distance threshold do not flip every tick. */
@@ -464,21 +465,28 @@ public final class ThreatReaction {
     private boolean holdingCorneredRelease(UUID id, double dist, long now) {
         if (releasedDangerId == null || now >= cooldownUntil) {
             releasedDangerId = null;
+            releasedForRainPeer = false;
             return false;
         }
         if (id == null || !id.equals(releasedDangerId)) return false;
         boolean freshHit = id.equals(lastHitBy) && now - lastHitAt < ThreatHide.FRESH_HIT && lastHitAt > releasedAt;
-        if (!ThreatHide.staysReleased(now - releasedAt, ThreatHide.CORNERED_COOLDOWN, dist, releasedDist, freshHit)) {
+        boolean hold = releasedForRainPeer
+                ? ThreatHide.staysReleasedForRainPeer(now - releasedAt, ThreatHide.CORNERED_COOLDOWN, dist, PEER_CLOSE, freshHit)
+                : ThreatHide.staysReleased(now - releasedAt, ThreatHide.CORNERED_COOLDOWN, dist, releasedDist, freshHit);
+        if (!hold) {
             releasedDangerId = null;
+            releasedForRainPeer = false;
             cooldownUntil = now;
             return false;
         }
         return true;
     }
 
-    private void releaseCornered(Fix s, long now) {
+    private void releaseCornered(Fix s, long now) { releaseCornered(s, now, false); }
+    private void releaseCornered(Fix s, long now, boolean rainPeer) {
         settleFamilyAlarm();
         releasedDangerId = s == null ? null : s.id();
+        releasedForRainPeer = rainPeer && s != null && !s.predator() && !s.human();
         releasedAt = now;
         releasedDist = s == null ? Double.POSITIVE_INFINITY : s.distance(y);
         end(ThreatHide.CORNERED_COOLDOWN);
@@ -619,6 +627,7 @@ public final class ThreatReaction {
         lastHitBy = danger.getUUID();
         lastHitAt = now;
         releasedDangerId = null;
+        releasedForRainPeer = false;
         know(danger, now);
         cooldownUntil = now;
     }
@@ -671,6 +680,7 @@ public final class ThreatReaction {
                 lastHitBy = actor.getUUID();
                 lastHitAt = now;
                 releasedDangerId = null;
+                releasedForRainPeer = false;
                 if (actor.getUUID().equals(standActor)) { standActor = null; standState = null; }
                 know(actor, now);
                 cooldownUntil = now;
@@ -842,6 +852,7 @@ public final class ThreatReaction {
             if (now < cooldownUntil) return false;
         } else if (releasedDangerId != null) {
             releasedDangerId = null;
+            releasedForRainPeer = false;
         }
         return stage != Stage.NONE || s.distanceSqr(y) <= alarmRangeSq() || s.id().equals(heardId)
                 || y.danger().isHostile(s.id());
@@ -901,7 +912,7 @@ public final class ThreatReaction {
         know(s, now);
     }
     /** The bound flight with the young is over: the response to the same danger may start again at once. */
-    public void resume() { releasedDangerId = null; cooldownUntil = 0; }
+    public void resume() { releasedDangerId = null; releasedForRainPeer = false; cooldownUntil = 0; }
     void end(int cooldown) {
         if (stage == Stage.STRUCK) response.clear("goal_end");
         flight.forgetRoute();
@@ -962,7 +973,11 @@ public final class ThreatReaction {
                 if (s != null && (s.perceived() || seal.active()) && seal.drive(s.live())) return;
                 boolean waiting = youngWaitingInCover();
                 boolean cornered = s != null && flight.fleeBlocked(s) && !safeAt(s);
-                boolean peerScuffle = s != null && !s.human() && !s.predator() && !pursuing(s, now);
+                boolean peer = s != null && !s.human() && !s.predator();
+                boolean peerScuffle = peer && !pursuing(s, now);
+                boolean closeOrPursuing = s != null && (peer ? pursuing(s, now) : s.perceived() && s.distanceSqr(y) <= 144);
+                boolean rainExposed = Sky.rainOn(y);
+                long sinceHit = now - lastHitAt;
                 int hideTarget = y.danger().hideTicks(s == null ? null : s.id(), HomeGround.harmAtHome(y, y.blockPosition()), cornered);
                 if (waiting) hideTarget = Math.max(hideTarget, YOUNG_HIDE_HOLD);
                 hideStep = DangerMath.hideStep(ticks, hideTarget);
@@ -977,19 +992,27 @@ public final class ThreatReaction {
                 // A body that cannot flee must not starve or parch in a corner: hunger/thirst lower the wait and keep it free up to 30 s unless danger closes in.
                 boolean urgent = y.life().hasUrgentNeed() || y.life().dryness() >= YukkuriLife.THIRST_THRESHOLD;
                 float pressure = ThreatHide.needPressure(y.life().nutrition(), y.life().dryness(), YukkuriLife.THIRST_THRESHOLD);
-                switch (ThreatHide.release(ticks, peerScuffle, cornered, urgent, pressure, now - lastHitAt)) {
+                switch (ThreatHide.release(ticks, peerScuffle, cornered, urgent, pressure, sinceHit)) {
                     case PEER_SCUFFLE -> { settleFamilyAlarm(); flight.threatLost(); end(ThreatHide.PEER_COOLDOWN); return; }
                     case URGENT, CORNERED_CAP -> { releaseCornered(s, now); return; }
                     case NONE -> { }
+                }
+                if (ThreatHide.releaseForRain(ticks, y.life().wetness(), rainExposed, closeOrPursuing, sinceHit)) {
+                    releaseCornered(s, now, peer);
+                    return;
                 }
                 if (hideStep == HideStep.STEP_OUT && !y.family().adult() && ticks < hideTarget + 200 && adultCaregiverHiding()) {
                     y.getNavigation().stop();
                     return;
                 }
                 if (ticks >= hideTarget || lostSince != 0 && now - lostSince >= hideTarget) {
-                    settleFamilyAlarm();
-                    flight.threatLost();
-                    end(20);
+                    if (ThreatHide.releaseForRain(hideTarget, y.life().wetness(), rainExposed, closeOrPursuing, sinceHit)) {
+                        releaseCornered(s, now, peer);
+                    } else {
+                        settleFamilyAlarm();
+                        flight.threatLost();
+                        end(20);
+                    }
                     return;
                 }
                 y.getNavigation().stop();

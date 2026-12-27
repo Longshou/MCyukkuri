@@ -66,4 +66,19 @@ class ThreatHideTest {
         assertFalse(staysReleased(100, CORNERED_COOLDOWN, 2.4, 3.5, false));
         assertFalse(staysReleased(100, CORNERED_COOLDOWN, 8.0, 8.0, true));
     }
+
+    @Test void openRainReleasesNonPursuingHideWithoutIgnoringCloseDanger() {
+        assertFalse(releaseForRain(RAIN_HIDE_WAIT, RAIN_SOAK_WET, false, false, FRESH_HIT), "under a roof stays hidden");
+        assertFalse(releaseForRain(RAIN_HIDE_WAIT, RAIN_SOAK_WET - 1f, true, false, FRESH_HIT), "below soaking band stays hidden");
+        assertFalse(releaseForRain(RAIN_HIDE_WAIT - 1, RAIN_SOAK_WET, true, false, FRESH_HIT), "waits brief beat at moderate wetness");
+        assertTrue(releaseForRain(RAIN_HIDE_WAIT, RAIN_SOAK_WET, true, false, FRESH_HIT));
+        assertTrue(releaseForRain(0, RAIN_SEVERE_WET, true, false, FRESH_HIT), "severely soaked gets up immediately");
+        assertFalse(releaseForRain(RAIN_HIDE_WAIT, RAIN_SEVERE_WET, true, true, FRESH_HIT), "close or pursuing danger holds hide");
+        assertFalse(releaseForRain(RAIN_HIDE_WAIT, RAIN_SEVERE_WET, true, false, FRESH_HIT - 1), "fresh hit holds hide");
+        // Released non-pursuing peer stays released even when running toward a roof near it, until it closes in or strikes.
+        assertTrue(staysReleasedForRainPeer(100, CORNERED_COOLDOWN, 6.0, 3.0, false));
+        assertFalse(staysReleasedForRainPeer(100, CORNERED_COOLDOWN, 3.0, 3.0, false));
+        assertFalse(staysReleasedForRainPeer(100, CORNERED_COOLDOWN, 9.0, 3.0, true));
+        assertFalse(staysReleasedForRainPeer(CORNERED_COOLDOWN, CORNERED_COOLDOWN, 9.0, 3.0, false));
+    }
 }
