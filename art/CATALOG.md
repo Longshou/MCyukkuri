@@ -200,7 +200,6 @@
 
 ## 未归类
 
-- [src/main/resources/assets/mcyukkuri/yukkuri_presentation/chen_body_language.json](../src/main/resources/assets/mcyukkuri/yukkuri_presentation/chen_body_language.json)
 - [src/main/resources/assets/mcyukkuri/yukkuri_presentation/holds.json](../src/main/resources/assets/mcyukkuri/yukkuri_presentation/holds.json)
 - [src/main/resources/assets/mcyukkuri/yukkuri_presentation/pregnancy.json](../src/main/resources/assets/mcyukkuri/yukkuri_presentation/pregnancy.json)
 - [src/main/resources/assets/mcyukkuri/yukkuri_presentation/presentation_fit.json](../src/main/resources/assets/mcyukkuri/yukkuri_presentation/presentation_fit.json)
