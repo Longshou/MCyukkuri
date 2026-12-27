@@ -248,6 +248,7 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
             default -> Reaction.CRY_PLEA;
         };
         stage = again ? 2 : 1;
+        if (again) body.clearSpeechMatter("protect:" + person.getUUID());
         shieldSpoken = false;
         // What it feels goes with what it does.
         if (!defies && (choice == KinStand.Choice.PLEAD || choice.defies())) body.mind().feeling().fledFrom(person);

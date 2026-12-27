@@ -35,6 +35,4 @@ public abstract class DriveGoal extends Goal implements Drive.Executor, Executor
     @Override public final void start() { gate.start(); }
     @Override public final void tick() { gate.tick(eligible()); }
     @Override public final void stop() { gate.stop(); }
-    @Override public final Chooser.SwitchTry tryBeginForSwitch(Chooser.Offer<Drive.Executor> offer) { return gate.tryBegin(offer); }
-    @Override public final void cancelPendingSwitch(String reason) { gate.cancelPending(reason); }
 }

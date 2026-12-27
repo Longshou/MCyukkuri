@@ -671,6 +671,7 @@ public final class FamilyLife {
     }
     /** A parent on her way to a child she searches for (the aquatic life does not set out under it); current family work only. */
     public boolean lost() { return separation.selfLostLastTick(); }
+    public boolean waitingChild() { return task == Task.WAIT_CHILD; }
     public boolean searchingChild() { return task==Task.SEARCH&&searchChild!=null; }
     /** She would go now to a young that has strayed from her side and that she sees plainly: an outing that gathers it first answers the same worry. */
     public boolean strayInSight() {
@@ -2452,9 +2453,18 @@ public final class FamilyLife {
     }
 
     public boolean waitChildResolved(String id) {
-        if (!(level().getEntity(UUID.fromString(id)) instanceof YukkuriEntity child) || !child.isAlive()) return true;
+        UUID uuid;
+        try { uuid = UUID.fromString(id); } catch (IllegalArgumentException ignored) { return true; }
+        if (!(level().getEntity(uuid) instanceof YukkuriEntity child) || !child.isAlive()) return true;
         double dSq = entity.distanceToSqr(child);
         return dSq < 4.0 || dSq > 100.0 || !entity.hasLineOfSight(child);
+    }
+
+    public boolean childSearchResolved(String id) {
+        UUID uuid;
+        try { uuid = UUID.fromString(id); } catch (IllegalArgumentException ignored) { return true; }
+        var ep = headcount().existing(uuid);
+        return ep == null || ep.worry == 0;
     }
 
     private boolean withinOwnGround(Vec3 at) {
@@ -2713,14 +2723,12 @@ public final class FamilyLife {
         var home=mother.habitat().shelter();
         if(FamilyData.ordinaryWildBurrow(mother,entity,home)&&!home.owns(entity.getUUID()))entity.habitat().choose(home);
     }
-    /** Pure progress through the active family task on {@code 0..1}. */
+    /** Pure progress through the active land child search approach on {@code 0..1}. */
     public double progress() {
-        if (task == Task.SEARCH && searchAt != null) {
-            if (lookedFrom >= 0) return 0.5 + 0.5 * Math.clamp((level().getGameTime() - lookedFrom) / (double) LOOK_ROUND, 0, 1);
-            return searchStart == null ? 0 : 0.5 * DriveMath.wayCovered(searchStart.distanceTo(searchAt), entity.position().distanceTo(searchAt));
+        if (task == Task.SEARCH && searchChild != null && searchAt != null && searchStart != null
+                && lookedFrom < 0 && !glass.active() && target == null) {
+            return DriveMath.wayCovered(searchStart.distanceTo(searchAt), entity.position().distanceTo(searchAt));
         }
-        if (task == Task.WAIT_CHILD) return Math.clamp(taskTicks / 600.0, 0, 1);
-        if (task == Task.FOLLOW && target != null) return Math.clamp(1.0 - entity.distanceTo(target) / 16.0, 0, 1);
         return 0;
     }
 
@@ -2772,12 +2780,17 @@ public final class FamilyLife {
                 &&(ordinaryLandFree(target)||target.getVehicle()==entity)
                 ||canSearchForChild(searchChild)&&(glass.active()||separation.lastSeen(searchChild)!=null||separation.looksOn(searchChild)));
         if(task==Task.SEARCH&&call.waitingAtGlass())return true;
+        if(task==Task.WAIT_CHILD) {
+            return taskTicks < 240 && !ordinaryLandFree(entity) && !entity.predator().rearing()
+                    && target != null && target.isAlive() && target.level() == entity.level()
+                    && target.childhood().shouldStayWithParents() && entity.life().canRecognize(target)
+                    && entity.distanceToSqr(target) <= 100 && entity.hasLineOfSight(target);
+        }
         double followRange = task == Task.FOLLOW && familyTravelling() ? FAMILY_SEARCH_RANGE * FAMILY_SEARCH_RANGE : 256;
         int timeCap = switch (task) {
             case COURT, RECEIVE_COURT -> courtship.roundTimeCap();
             case FOLLOW, SEARCH -> Integer.MAX_VALUE; // the walk ends itself
             case WATCH_LEAVE -> FamilyTether.watchLeaveTicks();
-            case WAIT_CHILD -> 600;
             default -> 240;
         };
         return taskTicks<timeCap
@@ -2948,7 +2961,7 @@ public final class FamilyLife {
         var sight=headcount().assess(searchChild).sight();
         boolean visible=sight!=Sight.Line.HIDDEN;
         var seen=separation.lastSeen(searchChild);
-        if(seen!=null&&!seen.equals(passedOver)&&!seen.equals(searchAt)){searchAt=seen;passedOver=null;lookedFrom=-1;}
+        if(seen!=null&&!seen.equals(passedOver)&&!seen.equals(searchAt)){searchAt=seen;searchStart=entity.position();passedOver=null;lookedFrom=-1;}
         if(!visible)reunionAt=null;
         if(glass.active()&&glass.tick(sight))return;
         if(sight==Sight.Line.GLASS&&!carry.lifting()&&taskTicks%10==1&&separation.admission(searchChild,target,entity.duty().holds(Kind.WATCH)).startsVigil()){
@@ -3009,7 +3022,8 @@ public final class FamilyLife {
                 endChildSearch(End.FAILED,"no_reunion_stand");return;
             }
             var at=reunionAt;
-            if(route.tick("child_reunion",entity,at,call.running(searchChild)?RUN:Math.min(RUN,1.05*call.worry().speed()),()->SurfaceApproach.arrived(entity,at),target)==IntentRunner.Result.EXHAUSTED)
+            var child=target;
+            if(route.tick("child_reunion",entity,at,call.running(searchChild)?RUN:Math.min(RUN,1.05*call.worry().speed()),()->reached(child)||SurfaceApproach.arrived(entity,at),target)==IntentRunner.Result.EXHAUSTED)
                 endChildSearch(End.FAILED,"no_reunion_route");
             return;
         }
@@ -3055,7 +3069,6 @@ public final class FamilyLife {
     private void endChildSearch(End end, String reason) {
         entity.duty().release(Kind.SEARCH,end,reason);
         resumingSearch=false;
-        if(end==End.DONE)route.complete();
         stop();
     }
     private boolean receivingComfortFromSearchTarget() {
@@ -3120,7 +3133,7 @@ public final class FamilyLife {
                 task,searchChild!=null?searchChild:target==null?null:target.getUUID(),taskTicks,feeding.carrying());
         courtship.reset();
         reunionAt=null;reunionWait=0;sightStand=null;sightStandFor=null;
-        if(task==Task.FEED_CHILD||task==Task.COMFORT)entity.careApproach().cancel();task=Task.NONE;target=null;followingCall=false;searchAt=null;passedOver=null;lookedFrom=-1;searchChild=null;taskTicks=0;feeding.reset();
+        if(task==Task.FEED_CHILD||task==Task.COMFORT)entity.careApproach().cancel();task=Task.NONE;target=null;followingCall=false;searchAt=null;searchStart=null;passedOver=null;lookedFrom=-1;searchChild=null;taskTicks=0;feeding.reset();
         wait=Math.max(wait,40);
     }
     // ==== death and save ====

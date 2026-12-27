@@ -124,7 +124,7 @@ public final class SpeechTiming {
     public static boolean humanMatterSemantic(String semantic) {
         return "fear.human_retreat".equals(semantic) || "anger.human_retreat".equals(semantic)
                 || "fear.human_watch".equals(semantic) || "anger.human_cower".equals(semantic)
-                || "fear.cower".equals(semantic) || "anger.territory_warn".equals(semantic)
+                || "fear.cower".equals(semantic)
                 || "joy.human_greeting".equals(semantic) || "fear.human_greeting_wary".equals(semantic)
                 || "sad.beg_food".equals(semantic) || "joy.mood_turn".equals(semantic);
     }
@@ -145,12 +145,18 @@ public final class SpeechTiming {
     /** Resolves the episode matter key and severity shared by every speech path (returns null for ungated events). */
     public static Matter matterFor(String semantic, String event, String listenerId, String reason, String phase,
                                    int coldSeverity, int hungrySeverity) {
+        return matterFor(semantic, event, listenerId, true, reason, phase, coldSeverity, hungrySeverity);
+    }
+
+    /** Resolves the episode matter key and severity; {@code humanListener} prevents predator/yukkuri listeners from entering the {@code human:} namespace. */
+    public static Matter matterFor(String semantic, String event, String listenerId, boolean humanListener, String reason, String phase,
+                                   int coldSeverity, int hungrySeverity) {
         String sem = semantic == null ? "" : semantic;
         String ev = event == null ? "" : event;
         String rsn = reason == null ? "" : reason;
         String ph = phase == null ? "" : phase;
         boolean hasListener = listenerId != null && !listenerId.isEmpty();
-        if ("sad.cold_complaint".equals(sem) || "cold".equals(ev)) {
+        if ("sad.cold_complaint".equals(sem) || sem.isEmpty() && "cold".equals(ev)) {
             return new Matter("cold", Math.max(1, coldSeverity));
         }
         if ("hungry".equals(ev) && (sem.isEmpty() || "sad.forage_hungry".equals(sem) || "sad.child_hungry".equals(sem)
@@ -159,15 +165,16 @@ public final class SpeechTiming {
             return new Matter("hungry", Math.max(1, hungrySeverity));
         }
         // Key human matters by person AND reason so a new reason (e.g. came_running) is never silenced by stranger_near.
-        if (hasListener && (humanMatterSemantic(sem) || !rsn.isEmpty())) {
+        if (humanListener && hasListener && (humanMatterSemantic(sem) || !rsn.isEmpty())) {
             String reasonKey = !rsn.isEmpty() ? rsn : (!sem.isEmpty() ? sem : ev);
             return new Matter("human:" + listenerId + ":" + reasonKey, humanPhaseRank(ph, sem));
         }
         if ("sad.wait_child".equals(sem) && hasListener) {
             return new Matter("wait_child:" + listenerId, 1);
         }
-        if ("lost_parent".equals(ev) || "sad.child_lost".equals(sem) || "sad.child_missing".equals(sem)
-                || "fear.lost_parent".equals(sem) || "sad.search_lost_parent".equals(sem)) {
+        if ("sad.child_lost".equals(sem) || "sad.child_missing".equals(sem)
+                || "fear.lost_parent".equals(sem) || "sad.search_lost_parent".equals(sem)
+                || sem.isEmpty() && "lost_parent".equals(ev)) {
             return new Matter("lost_parent", 1);
         }
         if ("protect_taunt".equals(ev) || "kin_stand".equals(ev) || "kin_beg".equals(ev)

@@ -1661,7 +1661,7 @@ public final class YukkuriLife {
         drinkTicks=0;
         endFoodGlass();
         endFoodBeg(false);
-        resetSleep(); toiletTicks = 0; task = Task.NONE; targetFood = null; targetBlock = null;
+        resetSleep(); toiletTicks = 0; task = Task.NONE; targetFood = null; targetBlock = null; walkStart = null;
         planWait = 20; entity.getNavigation().stop();
     }
     public boolean wash(UUID player) {
@@ -2089,7 +2089,8 @@ public final class YukkuriLife {
         if (want == null) return false;
         if (want == Want.RESUME) return running();
         boolean started = start(want);
-        if (!started) targetBlock = null;
+        if (!started) { targetBlock = null; walkStart = null; }
+        else walkStart = targetBlock != null || overflowSpot != null ? entity.position() : null;
         return started;
     }
 
@@ -2296,7 +2297,7 @@ public final class YukkuriLife {
             }
             if (yieldsToComfort()) return false;
             var beside = findOverflowSpot(nest, false);
-            if (beside != null && walkable(beside)) { overflowSpot = beside; walkStart = entity.position(); task = Task.HOME; pursuitTicks = 0; return true; }
+            if (beside != null && walkable(beside)) { overflowSpot = beside; task = Task.HOME; pursuitTicks = 0; return true; }
         }
         var nestOccupancy = targetBlock == null ? null : FamilyNest.bedOccupancy(entity, targetBlock);
         boolean shared = nestOccupancy != null && FamilyNest.shared(entity,targetBlock);
@@ -2311,7 +2312,7 @@ public final class YukkuriLife {
                 || nestOccupancy != null && nestOccupancy != Occupancy.INSIDE_SUPPORTED)) {
             if (spentHere(entity.blockPosition())) targetBlock = null;
             else if (yieldsToComfort()) return false;
-            else { walkStart = entity.position(); task = Task.HOME; pursuitTicks = 0; return true; }
+            else { task = Task.HOME; pursuitTicks = 0; return true; }
         }
         // A slave in the open pit, or shop stock kept without a bed (the oni shop's pens), curls up where it stands at rest
         // time: dry ground is all it has.
@@ -2319,7 +2320,7 @@ public final class YukkuriLife {
                 && dryStand(entity.blockPosition()) && !level().isRainingAt(entity.blockPosition());
         if (targetBlock != null && !restsHere && settleIntoBed()) {
             if (targetBlock == null) return false;
-            walkStart = entity.position(); task = Task.HOME; pursuitTicks = 0; return true;
+            task = Task.HOME; pursuitTicks = 0; return true;
         }
         boolean shelteredPerch = homeProvider() == HomeProvider.PREDATOR && targetBlock == null && canFatigueRest();
         if (!quietSite(entity.blockPosition())) return false;
@@ -2391,15 +2392,13 @@ public final class YukkuriLife {
 
     /** The winter meal yields to a thirst, a full bowel or a cold that can really be answered. */
 
-    /** Pure progress through the active meal, rest or walk home on {@code 0..1}. */
+    /** Pure progress through the active meal, nap or walk on {@code 0..1}. */
     public double progress() {
-        if (mealTicks() > 0) return Math.clamp(mealTicks() / (double) Math.max(1, meal.swallowTick()), 0, 1);
-        if (task == Task.SLEEP || task == Task.NAP) return Math.clamp(energy / 100.0, 0, 1);
-        if (walkStart != null && targetBlock != null) {
-            var dest = Vec3.atBottomCenterOf(targetBlock);
-            return DriveMath.wayCovered(walkStart.distanceTo(dest), entity.position().distanceTo(dest));
-        }
-        return 0;
+        if (mealTicks() > 0) return Math.clamp(mealTicks() / (double) Math.max(1, meal.mealEnd()), 0, 1);
+        if (task == Task.NAP && fatigueLength > 0) return Math.clamp(fatigueTicks / (double) fatigueLength, 0, 1);
+        if (task == Task.SLEEP || task == Task.NAP || queueTicks > 0 || walkStart == null) return 0;
+        var dest = overflowSpot != null ? overflowSpot : targetBlock != null ? Vec3.atBottomCenterOf(targetBlock) : null;
+        return dest == null ? 0 : DriveMath.wayCovered(walkStart.distanceTo(dest), entity.position().distanceTo(dest));
     }
 
     /** Pure mirror of {@link #startRest()}'s cheap gates so {@code life:rest} is not offered only to be declined at begin. */
@@ -3884,6 +3883,7 @@ public final class YukkuriLife {
         resetDishGuardState();
         foodRoute = null;
         overflowSpot = null;
+        walkStart = null;
         task = Task.NONE; targetFood = null; targetBlock = null; toiletPitCell = null; resetSleep(); toiletTicks = drinkTicks = 0; planWait = 30;
         entity.getNavigation().stop();
     }
@@ -4248,6 +4248,6 @@ public final class YukkuriLife {
         pickiness=bounded(tag,"Pickiness",Taste.innate(entity.getUUID()));
         personality.load(tag.getCompound("Personality"));
         task=denRaid.load(tag) ? Task.RAID : Task.NONE;
-        targetFood=null; targetBlock=null; refusedServings.clear(); refusedServingFrom=null; resetSleep(); toiletTicks=0; homeWait=20; planWait=0;
+        targetFood=null; targetBlock=null; walkStart=null; refusedServings.clear(); refusedServingFrom=null; resetSleep(); toiletTicks=0; homeWait=20; planWait=0;
     }
 }

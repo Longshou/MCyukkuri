@@ -897,7 +897,7 @@ final class LifeMeal {
         };
     }
 
-    private int mealEnd() {
+    int mealEnd() {
         // A bite taken against the house rule under the owner's eyes ends with the swallow: no savouring or bliss clip after it,
         // the bound penance takes the body at once.
         if (o.entity().pet().conscience().catchPending()) return swallowTick() + SWALLOW_TICKS;

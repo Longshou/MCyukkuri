@@ -567,9 +567,9 @@ class DriveMathTest {
         assertTrue(c.continues(e1, 120, 0, false));
         assertNull(c.shouldRelease(e1, 120, 0, false));
 
-        // Real urgent danger (95) still preempts immediately.
-        e2.offers = List.of(offer("kin", "protect", "c1", 95, Tier.URGENT, "w"));
+        // A live urgent offer (even lower-scoring than the vanished one) still preempts immediately.
+        e2.offers = List.of(offer("family", "first_meal", null, 45, Tier.URGENT, "w"));
         assertFalse(c.continues(e1, 130, 0, false));
-        assertEquals("drive_switch:kin:protect@c1", c.releaseReason(e1));
+        assertEquals("drive_switch:family:first_meal", c.releaseReason(e1));
     }
 }

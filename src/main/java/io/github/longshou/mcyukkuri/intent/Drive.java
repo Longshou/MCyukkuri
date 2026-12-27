@@ -37,12 +37,6 @@ public final class Drive implements ExecutorGate.Port<Drive.Executor> {
 
         /** Pure: the active {@link Intent} when this executor runs an {@link IntentRunner}, else null. */
         default Intent runningIntent() { return null; }
-
-        /** Pre-begins this executor for a cross-executor switch before the incumbent ends. */
-        default Chooser.SwitchTry tryBeginForSwitch(Chooser.Offer<Executor> offer) { return Chooser.SwitchTry.STARTED; }
-
-        /** Cleans up a pre-begun switch handoff that never claimed its tick. */
-        default void cancelPendingSwitch(String reason) {}
     }
 
     private final YukkuriEntity body;
@@ -51,9 +45,7 @@ public final class Drive implements ExecutorGate.Port<Drive.Executor> {
     public Drive(YukkuriEntity body) {
         this.body = body;
         this.chooser = new Chooser<>(Executor::offers, this::weight, Executor::commitment, Executor::stillValid,
-                Executor::busy, this::logTopChange, this::holdOf,
-                offer -> offer.executor().tryBeginForSwitch(offer),
-                stale -> stale.executor().cancelPendingSwitch("switch_aborted"));
+                Executor::busy, this::logTopChange, this::holdOf);
     }
 
     private DriveMath.Hold holdOf(Chooser.Offer<Executor> offer, long heldTicks) {

@@ -546,6 +546,8 @@ final class YukkuriGoals {
         @Override protected boolean eligible() { return owner.life().eligible(); }
         @Override protected List<Desire> wants() { return owner.life().offers(); }
         @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return owner.life().begin(offer); }
+        /** A want that could not begin stays out of the ranking until the body's own facts change (not retried every evaluation). */
+        @Override public boolean refusesWhenDeclined() { return true; }
         @Override public double progress() { return owner.life().progress(); }
         @Override public boolean stillValid() { return owner.life().valid(); }
         @Override public Commitment commitment() { return owner.life().commitment(); }
@@ -564,6 +566,7 @@ final class YukkuriGoals {
         }
         @Override protected boolean eligible() { return owner.life().foundCover().eligible(); }
         @Override protected List<Desire> wants() { return owner.life().foundCover().offers(); }
+        @Override public boolean refusesWhenDeclined() { return true; }
         @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return owner.life().foundCover().begin(offer); }
         @Override public boolean stillValid() { return owner.life().foundCover().stillValid(); }
         @Override public Commitment commitment() { return owner.life().foundCover().commitment(); }
@@ -600,6 +603,7 @@ final class YukkuriGoals {
         PitSlaveGoal() { super(owner); setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
         @Override protected boolean eligible() { return true; }
         @Override protected List<Desire> wants() { return owner.settlement().duties().pit().offers(); }
+        @Override public boolean refusesWhenDeclined() { return true; }
         @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return owner.settlement().duties().pit().begin(offer); }
         @Override public boolean stillValid() { return owner.settlement().duties().pit().stillValid(); }
         @Override public Step advance() { return owner.settlement().duties().pit().advance(); }
@@ -724,6 +728,7 @@ final class YukkuriGoals {
         DestinationGoal() { super(Flag.MOVE); }
         @Override protected List<Desire> wants() { return roaming.offers(); }
         @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return roaming.begin(offer.desire()); }
+        @Override public boolean refusesWhenDeclined() { return true; }
         @Override public boolean stillValid() { return roaming.canContinueToUse(); }
         @Override public Step advance() { return roaming.advance(); }
         @Override public void end(String reason) { roaming.stop(); }
@@ -871,7 +876,7 @@ final class YukkuriGoals {
             return owner.family().offers();
         }
         @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) { return owner.family().begin(offer.desire()); }
-        @Override public boolean refusesWhenDeclined() { owner.family().takeFailed(); return true; }
+        @Override public boolean refusesWhenDeclined() { return owner.family().takeFailed(); }
         @Override public double progress() { return owner.family().progress(); }
         @Override public boolean stillValid() { return owner.family().canContinue(); }
         // A child in the mouth or mid-lift (not one riding a migration) is an indivisible stretch: the chooser may not evict it for a higher-scoring want
@@ -884,7 +889,8 @@ final class YukkuriGoals {
         }
         @Override protected boolean interruptible() { return BehaviorContinuity.emergency(owner) || !owner.family().bound(); }
         @Override public Commitment commitment() {
-            return owner.family().bound() || owner.family().awaited() ? Commitment.HARD : owner.family().active() ? Commitment.SOFT : Commitment.NONE;
+            return owner.family().bound() || owner.family().awaited() ? Commitment.HARD
+                    : owner.family().active() && !owner.family().waitingChild() ? Commitment.SOFT : Commitment.NONE;
         }
         @Override public Step advance() {
             owner.family().tickGoal();

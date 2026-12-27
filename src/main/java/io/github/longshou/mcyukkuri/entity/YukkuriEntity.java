@@ -285,6 +285,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     private final SpeechTiming speechTiming = new SpeechTiming();
     private String lastChorusKey = "";
     private long lastChorusTick = Long.MIN_VALUE / 2;
+    private long lastPersonStir = Long.MIN_VALUE;
 
     public boolean hasSpeechMatter(String key) { return speechTiming.hasMatter(key); }
     public int speechMatterSeverity(String key) { return speechTiming.matterSeverity(key); }
@@ -1234,6 +1235,9 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (tickCount % 20 == 0) {
             long now = level().getGameTime();
             var fix = person().fix();
+            long stirred = person().stirredAt();
+            boolean personStirred = stirred != lastPersonStir;
+            lastPersonStir = stirred;
             String activePerson = fix != null && (fix.perceived() || fix.age(now) < 200) ? fix.id().toString() : null;
             boolean protectActive = kinProtection.active() || kinWitness.engaged() || status().reactions().threat().responding();
             var feeling = mind.feeling();
@@ -1241,8 +1245,10 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
             boolean reunionOpen = woundComfort.active() || family.searchingChild();
             boolean spottedOpen = reunionOpen || family.lost();
             speechTiming.clearMatchingMatters(k ->
-                    k.startsWith("human:") && (activePerson == null || !k.startsWith("human:" + activePerson + ":"))
+                    k.startsWith("human:") && (personStirred || activePerson == null || !k.startsWith("human:" + activePerson + ":"))
                     || k.startsWith("wait_child:") && family.waitChildResolved(k.substring("wait_child:".length()))
+                    || k.startsWith("child_search:") && family.childSearchResolved(k.substring("child_search:".length()))
+                    || "lost_parent".equals(k) && !family.lost()
                     || ("protect".equals(k) || k.startsWith("protect:")) && !protectActive
                     || "shaken_after".equals(k) && !terrorOpen
                     || k.startsWith("spotted:") && !spottedOpen
@@ -2296,18 +2302,24 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         // Muffled grunts replace event with mouth_muffle so they never consume the real matter.
         var temp = life().temperature();
         float food = life().nutrition();
+        boolean humanListener = asked.relation() != null || "to_human".equals(asked.listenerKind());
         SpeechTiming.Matter matter = "mouth_muffle".equals(event) ? null : SpeechTiming.matterFor(
                 asked.semantic(), event, asked.listenerId() == null ? null : asked.listenerId().toString(),
-                asked.reason(), asked.phase(),
+                humanListener, asked.reason(), asked.phase(),
                 temp.curlingCold() ? 3 : temp.shivering() ? 2 : 1,
                 food < 10 ? 3 : food < 20 ? 2 : 1);
         String chorusKey = matter != null ? matter.key() : asked.semantic();
         if (!asked.owner()) {
             // Lines with an onSpoken callback own their trigger/gating (e.g. a lost child crying to parents, cold complaint to a parent).
             if (asked.outcome() == null && matter != null && !speechTiming.allowsMatter(matter.key(), matter.severity())) return said(asked, false);
-            // A line addressed directly to one yukkuri with no episode matter (e.g. partner match intro) is not a group chorus.
-            boolean partnerLine = matter == null && asked.listenerId() != null;
-            if (asked.outcome() == null && !partnerLine && !chorusKey.isEmpty() && !mayJoinChorus(chorusKey, urgent)) return said(asked, false);
+            // A line addressed directly to one yukkuri (mate, kin, peer) is personal, not a group chorus; human/predator crowd calls still share the cap.
+            boolean partnerLine = "to_mate".equals(asked.listenerKind())
+                    || "to_kin".equals(asked.listenerKind())
+                    || "to_peer".equals(asked.listenerKind());
+            if (asked.outcome() == null && !partnerLine && !chorusKey.isEmpty() && !mayJoinChorus(chorusKey, urgent)) {
+                if (matter != null) speechTiming.admitMatter(matter.key(), matter.severity());
+                return said(asked, false);
+            }
         }
         boolean synchronizedBeat = mode == SpeechMode.SYNCHRONIZED;
         var rank = SpeechTurn.Rank.of(priority, urgent, asked.owner(), asked.relation() != null);
@@ -2411,6 +2423,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public void onRemovedFromLevel() {
         endWaiting("removed");
         recentSpeech.clear();
+        speechTiming.clearAllMatters();
         super.onRemovedFromLevel();
     }
 

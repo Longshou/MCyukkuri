@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.life;
 
+import io.github.longshou.mcyukkuri.body.InjuryModel;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.Motor;
@@ -7,6 +8,8 @@ import io.github.longshou.mcyukkuri.motor.action.Pin;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.phys.Vec3;
@@ -19,6 +22,10 @@ public final class HotFloorEscape {
     private double floorY;
 
     HotFloorEscape(YukkuriEntity entity) { this.entity = entity; }
+    /** Underfoot heat or damaging contact plants (sweet berry bush, cactus) the body must jump out of at once. */
+    public static boolean triggeredBy(DamageSource s) {
+        return InjuryModel.underfoot(s) || s.is(DamageTypes.SWEET_BERRY_BUSH) || s.is(DamageTypes.CACTUS);
+    }
     public boolean active() { return entity.level().getGameTime() < escapeUntil && entity.isAlive() && !entity.isPassenger(); }
 
     public void burned() {

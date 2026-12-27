@@ -89,6 +89,7 @@ public final class LeafSwaddle implements CareGoal.Work {
     private final CareScan scan = new CareScan();
     private int contactTicks, taskTicks, carryIdle;
     private long gatherRetryAt;
+    private boolean barrenDeclined;
     private BlockPos refusedCarryDrop;
     private final Map<UUID, Long> refusedUntil = new HashMap<>();
 
@@ -350,11 +351,9 @@ public final class LeafSwaddle implements CareGoal.Work {
     private static boolean canAssist(YukkuriEntity child) { return child.life().bowel() >= 10 && !child.life().constipated(); }
 
     @Override public boolean inContact() { return contactTicks > 0; }
+    @Override public boolean refusesWhenDeclined() { return barrenDeclined; }
     @Override public double progress() {
-        if (caring()) return contactProgress();
-        if (task == Task.FOLD) return Math.clamp(taskTicks / (float) FOLD_TICKS, 0, 1);
-        if (task == Task.GATHER) return Math.clamp(leafCount() / (float) LEAVES_PER_WRAP, 0, 1);
-        return 0;
+        return task == Task.FOLD && taskTicks < FOLD_TICKS ? Math.clamp(taskTicks / (float) FOLD_TICKS, 0, 1) : 0;
     }
 
     @Override public List<Desire> offers() {
@@ -386,6 +385,7 @@ public final class LeafSwaddle implements CareGoal.Work {
     }
 
     @Override public boolean startCare(String need, YukkuriEntity child) {
+        barrenDeclined = false;
         if (entity.family().hasUrgentlyHungryChild()) return false;
         refusedUntil.entrySet().removeIf(entry -> entry.getValue() <= entity.level().getGameTime());
         if (need.equals("tend_wrap")) {
@@ -402,6 +402,7 @@ public final class LeafSwaddle implements CareGoal.Work {
             if (plants.refused()) {
                 gatherRetryAt = entity.level().getGameTime() + 100;
             } else {
+                barrenDeclined = true;
                 GameplayLog.limited(entity, "family", "leaf_swaddle.no_leaves." + child.getUUID(), 1200,
                         "leaf swaddle refused child={} reason=no_reachable_leaf_block carried={}", () -> new Object[]{child.getUUID(), leafCount()});
                 // No leaf to be had is a fact about the ground round her, whichever child she had in mind.

@@ -226,5 +226,11 @@ class SpeechTimingTest {
         assertTrue(timing.admitMatter(relief.key(), relief.severity()));
         assertFalse(timing.allowsMatter(relief.key(), relief.severity()));
         assertTrue(timing.allowsMatter(scold.key(), scold.severity()), "distinct reunion stage may speak once");
+
+        // Non-cold / non-human / periodic warnings must not collide with unrelated matters.
+        assertEquals(null, SpeechTiming.matterFor("anger.request_voice", "cold", "owner1", true, "", "", 2, 1));
+        assertEquals(null, SpeechTiming.matterFor("fear.cower", "flee", "predator1", false, "", "", 1, 1));
+        assertEquals(null, SpeechTiming.matterFor("anger.territory_warn", "puff", "p1", true, "", "", 1, 1));
+        assertEquals(null, SpeechTiming.matterFor("sad.owner_abandoned", "lost_parent", null, false, "", "", 1, 1));
     }
 }

@@ -73,8 +73,6 @@ public final class ForageGoal extends DriveGoal {
     private long giveUpUntil;
     /** The last scan of this run found no food it could walk to (cleared when the run stops). */
     private boolean scanMissed;
-    /** The last prepare() skipped scanning only because the shared SearchBudget slot was busy. */
-    private boolean budgetDeferred;
     /** Currently walking to or waiting at a visible player holding edible food during this search. */
     private boolean attendingHolder;
     /** A search that came up empty here: neither scan nor sweep runs again until the body moves off, hunger widens it or a way opens. */
@@ -162,6 +160,8 @@ public final class ForageGoal extends DriveGoal {
         float nutrition = entity.life().nutrition();
         double want = NeedDesire.graze(nutrition, target != null, running, seekThreshold());
         Tier tier = entity.life().hungryUrgent() ? Tier.URGENT : Tier.ORDINARY;
+        // Urgent graze beats ordinary errands but stays below concrete food sites (38), meal (40), winter meal (42) and first_meal (45).
+        if (tier == Tier.URGENT) want = Math.min(want, target != null ? 36 : 34);
         return List.of(Desire.offer("forage", "graze", null, want, 0, tier,
                 () -> {
                     var at = entity.blockPosition();
@@ -180,7 +180,7 @@ public final class ForageGoal extends DriveGoal {
         return DriveMath.wayCovered(walkStart.distanceTo(dest), entity.position().distanceTo(dest));
     }
 
-    @Override public boolean refusesWhenDeclined() { return !budgetDeferred; }
+    @Override public boolean refusesWhenDeclined() { return scanMissed; }
 
     @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
         if (!prepare()) return false;
@@ -190,7 +190,6 @@ public final class ForageGoal extends DriveGoal {
 
     private boolean prepare() {
         scanMissed = false;
-        budgetDeferred = false;
         if (entity.isPassenger() || entity.profile().houseBody() || entity.family().awaitingLanding() || entity.life().mealTicks() > 0
                 || entity.life().isSleeping() || entity.isInWaterOrBubble() || entity.groupInteraction().active()
                 || entity.life().raidDen() != null || entity.settlement().duties().pit().penned()
@@ -208,7 +207,7 @@ public final class ForageGoal extends DriveGoal {
     private void scanFood() {
         long now = level().getGameTime();
         if (now < scanAfter) return;
-        if (!SearchBudget.take(level(), entity, Purpose.FORAGE)) { budgetDeferred = true; scanAfter = now + 20; return; }
+        if (!SearchBudget.take(level(), entity, Purpose.FORAGE)) { scanAfter = now + 20; return; }
         scanAfter = now + Math.max(1, Math.round(40 / MyonLife.forageScale(entity)));
         float n = entity.life().nutrition();
         double scale = MyonLife.forageScale(entity) * entity.life().personality().exploreMultiplier() * HungerDrive.reachScale(n);
@@ -495,7 +494,7 @@ public final class ForageGoal extends DriveGoal {
         SearchBudget.cancel(level(),entity,Purpose.FORAGE,0);
         targetWalk.stop();
         holderWalk.stop(); holderWalking = false;
-        running = false; finished = false; searchSpot = null; scanMissed = false; attendingHolder = false; faceHold.reset();
+        running = false; finished = false; searchSpot = null; walkStart = null; scanMissed = false; attendingHolder = false; faceHold.reset();
         bitePauseUntil = 0;
         target = null; entity.getNavigation().stop();
     }
