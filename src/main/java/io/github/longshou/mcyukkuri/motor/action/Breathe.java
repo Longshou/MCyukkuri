@@ -28,10 +28,22 @@ public final class Breathe implements Action {
     public Breathe(BooleanSupplier pants, BooleanSupplier waits) { this.pants = pants; this.waits = waits; }
 
     /** How long this body needs now. */
-    public static int ticks(YukkuriEntity body) {
-        double fit = Math.clamp(body.life().energy() / 100.0, 0, 1) * body.body().healthRatio();
-        return (int) Math.round(SPENT - (SPENT - FRESH) * fit);
+    public static int ticks(YukkuriEntity body) { return (int) Math.round(SPENT - (SPENT - FRESH) * fit(body)); }
+
+    /** What is left of its strength, 0..1. */
+    private static double fit(YukkuriEntity body) { return Math.clamp(body.life().energy() / 100.0, 0, 1) * body.body().healthRatio(); }
+
+    /** The face of a body that is out of breath and nothing worse: no tears (`teary_pant` is for pain, fright and drowning). */
+    public static String face(YukkuriEntity body) { return face(fit(body), body.life().personality().selfControl()); }
+
+    /** The less strength is left, the heavier the eyes, until they are squeezed shut; one with self-control bears up longer. */
+    static String face(double fit, double selfControl) {
+        double bearing = fit + (selfControl - 50) / 400;
+        return bearing >= .6 ? "winded_open" : bearing >= .3 ? "winded_heavy" : "winded_squeeze";
     }
+
+    /** Whether this is the face of a body out of breath. */
+    public static boolean pants(String face) { return face.equals("teary_pant") || face.startsWith("winded_"); }
 
     @Override public String id() { return ID; }
 
