@@ -249,21 +249,21 @@ final class RenderPose implements Overlays.Contact {
         }
         if(opening!=null){
             var ring=new ArrayList<Float>();opening.mark(piece->fan(piece,scale,turn,ring));out.add("birth_mark",vertexData(floatsOf(ring),packed));
-            var its=new ArrayList<Float>();opening.child(piece->fan(piece,scale,turn,its));out.add("birth_child",vertexData(floatsOf(its),packed));
+            var its=new ArrayList<Float>();opening.child((points,normals,at)->{for(int j=0;j<3;j++)vertex(points[j],at[j*2],at[j*2+1],new Vector3f(normals[j]),scale,turn,its);});out.add("birth_child",vertexData(floatsOf(its),packed));
         }
         out.add("skin",vertexData(floatsOf(hers),packed));
     }
     private RenderPose unborn(){try{return registered(birth.get("child").getAsString());}catch(IOException e){throw new UncheckedIOException(e);}}
     private static float height(RenderPose child){return (float)BodyShape.of(child.data.get("id").getAsString()).height();}
-    private final Map<String,float[]> unbornMeshes=new HashMap<>();
+    private final Map<String,BirthOpening.Unborn> unbornMeshes=new HashMap<>();
     /** The unborn child of this model as it is drawn on its way out. */
-    private float[] unbornMesh(BirthWay way){
-        return unbornMeshes.computeIfAbsent(way.id,key->BirthOpening.child(way,rest,ranges(part->organ(part).isEmpty()&&OfflineModel.group(part.get("name").getAsString()).equals("body")&&!part.get("name").getAsString().contains("puff")),
+    private BirthOpening.Unborn unbornMesh(BirthWay way){
+        return unbornMeshes.computeIfAbsent(way.id,key->BirthOpening.unborn(way,rest,ranges(part->organ(part).isEmpty()&&OfflineModel.group(part.get("name").getAsString()).equals("body")&&!part.get("name").getAsString().contains("puff")),
                 ranges(part->organ(part).isEmpty()&&!OfflineModel.group(part.get("name").getAsString()).equals("body")&&!part.get("name").getAsString().contains("puff")),height(this)));
     }
     private BirthOpening opening(float scale){
         var way=BirthWay.byId(birth.get("way").getAsString());var peer=unborn();float ratio=birth.get("scale").getAsFloat()/scale,frame=birth.get("frame").getAsFloat(),half=(float)BodyShape.of(data.get("id").getAsString()).halfWidth();
-        var mesh=peer.unbornMesh(way);float height=height(peer),top=height*BirthOpening.CROWN,floor=.24f/scale;for(int i=1;i<mesh.length;i+=8)top=Math.max(top,mesh[i]);
+        var mesh=peer.unbornMesh(way);float height=height(peer),top=height*BirthOpening.CROWN,floor=.24f/scale;for(int i=1;i<mesh.vertices().length;i+=8)top=Math.max(top,mesh.vertices()[i]);
         var child=frame<BirthWay.BORN?new BirthOpening.Child(mesh,height,ratio,Math.max(floor,shape.edge(belly,0)-top*ratio),-(half+shape.reach(belly)+2.4f/scale),floor,course):null;
         return new BirthOpening(way,shape,bellySurface,world[root],belly,contraction,frame,press,child,birth.get("shown").getAsFloat());
     }

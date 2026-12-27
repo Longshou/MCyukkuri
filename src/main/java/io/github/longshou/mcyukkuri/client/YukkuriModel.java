@@ -345,8 +345,8 @@ public final class YukkuriModel {
     public void setPregnancy(float belly,float contraction){softSkin=null;pregnancyBelly=belly;pregnancyContraction=contraction;}
     public void setDelivery(LiveBirthRenderer.Delivery value){delivery=value;}
     /** This one as an unborn child on its way out, in its visible parts and their texture. */
-    float[] deliveryVertices(BirthWay way){
-        return BirthOpening.child(way,restVertices,ranges(part->part.anatomy.isEmpty()&&bodySurface(part.name)&&!part.name.contains("puff")),
+    BirthOpening.Unborn unborn(BirthWay way){
+        return BirthOpening.unborn(way,restVertices,ranges(part->part.anatomy.isEmpty()&&bodySurface(part.name)&&!part.name.contains("puff")),
                 ranges(part->part.anatomy.isEmpty()&&!bodySurface(part.name)&&!part.name.contains("puff")),(float)BodyShape.of(id).height());
     }
     private BellySkin bellySkin(){

@@ -29,7 +29,7 @@ import org.joml.Vector3f;
 
 /** Client-only view of the saved litter. Clipping and emergence never create an entity. */
 final class LiveBirthRenderer {
-    private static final Map<YukkuriModel,Map<BirthWay,float[]>> CHILDREN=new WeakHashMap<>();
+    private static final Map<YukkuriModel,Map<BirthWay,BirthOpening.Unborn>> CHILDREN=new WeakHashMap<>();
     /** The course of the last child a mother here was seen to bear: her skin still swings on from it when it is out. */
     private static final Map<YukkuriView,BirthCourse> LAST=new WeakHashMap<>();
     private static final ResourceLocation MARK=MCYukkuri.id("textures/entity/birth.png");
@@ -84,7 +84,7 @@ final class LiveBirthRenderer {
             // One newborn size: this body is the entity that will spawn — its own birth size times its form scale
             // (GrowthSize.physicalBirth, which is what its growth scale comes to). Her growth scale only turns that
             // size into her model units, so a small or large mother never draws the child at another size.
-            child=!coming?null:new BirthOpening.Child(CHILDREN.computeIfAbsent(YukkuriModel.get(childId),key->new IdentityHashMap<>()).computeIfAbsent(way,key->YukkuriModel.get(childId).deliveryVertices(key)),
+            child=!coming?null:new BirthOpening.Child(CHILDREN.computeIfAbsent(YukkuriModel.get(childId),key->new IdentityHashMap<>()).computeIfAbsent(way,key->YukkuriModel.get(childId).unborn(key)),
                     (float)BodyShape.of(childId).height(),mother.birthChildScale(next)/Math.max(.001f,mother.growthScale()),
                     (float)LiveBirthGeometry.visibleExitHeight(mother,next)*16/mother.growthScale(),-(float)LiveBirthGeometry.visibleExitFront(mother,next)*16/mother.growthScale(),
                     (float)LiveBirthGeometry.FLOOR*16/mother.growthScale(),press==null?null:LAST.get(mother));
@@ -110,7 +110,11 @@ final class LiveBirthRenderer {
             if(child!=null){
                 var raw=buffers.getBuffer(RenderType.entityCutoutNoCull(MCYukkuri.id("textures/entity/"+childId+"/sleep.png")));
                 var buffer=evidence==null?raw:evidence.buffer("prop",raw);
-                birth.child(piece->polygon(pose,buffer,light,OverlayTexture.NO_OVERLAY,piece,255,255,255));
+                var last=pose.last();
+                birth.child((points,normals,uv)->{
+                    for(int k=0;k<4;k++){int corner=Math.min(k,2);var point=points[corner];buffer.addVertex(last.pose(),point.x/16,point.y/16,point.z/16).setColor(255,255,255,255).setUv(uv[corner*2],uv[corner*2+1])
+                            .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(last,normals[corner].x,normals[corner].y,normals[corner].z);}
+                });
             }
             var raw=buffers.getBuffer(RenderType.entityCutoutNoCull(MARK));
             var ink=evidence==null?raw:evidence.buffer("body",raw);

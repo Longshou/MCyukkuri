@@ -56,11 +56,11 @@ class BirthOpeningTest {
         var peer = model(born);
         Predicate<String> seen = name -> !name.startsWith("mamu") && !name.startsWith("peni") && !name.contains("puff");
         float height = (float) BodyShape.of(born).height();
-        var mesh = BirthOpening.child(way, Rig.floats(peer.getAsJsonArray("vertices")), parts(peer, name -> seen.test(name) && LeashRing.bodySurface(name)),
+        var mesh = BirthOpening.unborn(way, Rig.floats(peer.getAsJsonArray("vertices")), parts(peer, name -> seen.test(name) && LeashRing.bodySurface(name)),
                 parts(peer, name -> seen.test(name) && !LeashRing.bodySurface(name)), height);
         var opening = new BirthOpening(way, shape, surface, root, belly, contraction, frame, press, new BirthOpening.Child(mesh, height, SIZE, end, -12, .25f, course), 1);
         var out = new Seen();
-        opening.child(piece -> { for (var v : piece) out.add(v.point()); });
+        opening.child((points, light, uv) -> { for (var p : points) out.add(p); });
         return out;
     }
 
