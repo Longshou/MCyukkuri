@@ -172,7 +172,8 @@ public final class WeatherReaction {
     public static boolean keepDry(YukkuriEntity animal) {
         if (!Reactions.prey(animal) || !animal.level().isRaining() || rainAt(animal, animal.blockPosition())) return false;
         if (BehaviorContinuity.emergency(animal) || animal.family().birthDuty()
-                || animal.life().leavingFoundShelter() || animal.social().fetchingOwnHat()) return false;
+                || animal.life().leavingFoundShelter() || animal.social().fetchingOwnHat()
+                || animal.cannibalism().avoidingSmell()) return false;
         var life = animal.life();
         return life.nutrition() >= DRY_NUTRITION
                 || life.wetness() >= RainShelter.dashWetLimit(life.nutrition(), animal.body().healthRatio(), animal.level().isThundering());
