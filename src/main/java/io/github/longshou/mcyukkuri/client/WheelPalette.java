@@ -12,7 +12,7 @@ import net.minecraft.network.chat.Component;
 final class WheelPalette {
     static final int TEXT = 0xfff5f2e8, TEXT_GREY = 0xffa9b0aa, TEXT_HOVER = 0xff1c170f, CAPTION = 0xffdce3dc, NAME = 0xfff6e7c6;
     static final int FILL = 0xa0181f1b, FILL_OPEN = 0xc03a483e, FILL_GREY = 0x78202422, FILL_HOVER = 0xe6f0b857, FILL_GHOST = 0x50202a24;
-    static final int FILL_DANGER = 0xa0682a26, FILL_DANGER_HOVER = 0xe6e06d62, FILL_ACCENT = 0xa0386644, FILL_DEAD = 0xa014241c;
+    static final int FILL_DANGER = 0xa0682a26, FILL_DANGER_HOVER = 0xe6e06d62, FILL_ACCENT = 0xa0386644, FILL_RUNNING = 0xe03f8c56, FILL_DEAD = 0xa014241c;
     static final int LINE = 0xe6ffe6aa;
     /** The window's own backing: the wheel's fill, denser so a page of text stays readable over the world. */
     static final int PANEL = 0xe0141a17, EDGE = 0x90ffe6aa, CARD_EDGE = 0x606b7f70, STRIP = 0xb0141a17, FILL_ACCENT_DIM = 0x7026422f;

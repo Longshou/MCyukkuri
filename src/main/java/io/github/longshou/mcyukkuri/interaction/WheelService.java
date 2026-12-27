@@ -78,8 +78,7 @@ public final class WheelService {
         if (operations.restrained()) {
             if (operations.pinned()) return CareWheel.Mode.PINNED;
             return switch (operations.pose()) {
-                case GRIP -> CareWheel.Mode.GRIPPED;
-                case LIFT -> CareWheel.Mode.CARRIED;
+                case LIFT, GRIP -> CareWheel.Mode.CARRIED;
                 default -> CareWheel.Mode.BOUND;
             };
         }
@@ -95,13 +94,13 @@ public final class WheelService {
     static boolean applies(Player player, YukkuriEntity target, String key) {
         var role = role(player, target);
         boolean own = role == CareWheel.Mode.PET;
-        // Another's pet and a free one are only ever offered what their own wheel offers, whatever situation wheel they are in.
-        if (!own && !CareWheel.offers(role, key)) return false;
+        // Another's pet and a free one are only ever offered what their own wheel offers, whatever situation wheel they are in, and to be set free.
+        if (!own && !key.equals("release") && !CareWheel.offers(role, key)) return false;
         return switch (key) {
             case "remove_badge" -> target.pet().visibleGrade() != BadgeGrade.NONE && (own || target.pet().collectible());
             case "take_accessory" -> !target.operations().takingAccessory()
                     && (target.life().hasAccessory() || target.headwear().reassembling() || target.life().custody().junk() != null);
-            case "unwrap" -> own && target.pet().care().swaddled();
+            case "unwrap" -> own && target.pet().care().swaddled() || target.leafSwaddle().worn();
             case "ask_good", "question" -> own;
             case "adopt" -> target.status().identity().free();
             case "decline_event" -> target.social().canDismissFoodRequest(player) || WildEvents.canDecline(target, player);
@@ -114,10 +113,9 @@ public final class WheelService {
         return Arrays.stream(CareAction.values()).filter(value -> value.key().equals(key)).findFirst().orElse(null);
     }
 
-    /** The action key a click on this wheel key runs now ({@link CareWheel#actsAs}): the toggles lift a standing command, 放倒 rolls a pet already on its back. */
+    /** The action key a click on this wheel key runs now ({@link CareWheel#actsAs}): 放倒 rolls a pet already on its back. */
     private static String actsAs(Player player, YukkuriEntity target, String key) {
-        var current = target.pet().care().commands().current();
-        return CareWheel.actsAs(key, current == null ? null : "cmd_" + current.name().toLowerCase(Locale.ROOT), target.operations().laidOutBy(player));
+        return CareWheel.actsAs(key, target.operations().laidOutBy(player));
     }
 
     private static CareAction effective(Player player, YukkuriEntity target, String key) {
@@ -198,11 +196,13 @@ public final class WheelService {
 
     /** What the server offers this player at this individual now (the same snapshot the client is sent). */
     static WheelSnapshot snapshot(Player player, YukkuriEntity target) {
+        var current = target.pet().care().commands().current();
+        String command = current == null || !target.pet().owned(player) ? "" : "cmd_" + current.name().toLowerCase(Locale.ROOT);
         return WheelSnapshot.build(mode(player, target), key -> applies(player, target, key), key -> refusal(player, target, key),
                 key -> {
                     String now = actsAs(player, target, key);
                     return now.equals(key) ? "" : now;
-                });
+                }, command::equals);
     }
 
     private static String refusal(Player player, YukkuriEntity target, String key) {
@@ -245,11 +245,12 @@ public final class WheelService {
     public static void describe(ServerPlayer player, YukkuriEntity target, boolean full) {
         if (full) chooseFull(player, target);
         var snapshot = snapshot(player, target);
-        GameplayLog.event(target, "interaction", "wheel_open pet={} mode={} shown={} enabled={} acts_as={}", target.getId(), snapshot.mode(),
+        GameplayLog.event(target, "interaction", "wheel_open pet={} mode={} shown={} enabled={} acts_as={} running={}", target.getId(), snapshot.mode(),
                 String.join(",", snapshot.entries().stream().map(WheelSnapshot.Entry::key).toList()),
                 String.join(",", snapshot.entries().stream().filter(WheelSnapshot.Entry::enabled).map(WheelSnapshot.Entry::key).toList()),
                 String.join(",", snapshot.entries().stream().filter(entry -> !entry.label().isEmpty())
-                        .map(entry -> entry.key() + ">" + entry.label()).toList()));
+                        .map(entry -> entry.key() + ">" + entry.label()).toList()),
+                String.join(",", snapshot.entries().stream().filter(WheelSnapshot.Entry::running).map(WheelSnapshot.Entry::key).toList()));
     }
 
     /** The player chose an entry of the wheel (an action key, {@link #PROFILE}, or a yard navigation key). */

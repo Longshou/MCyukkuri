@@ -6,6 +6,7 @@ import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.motor.Motor;
+import io.github.longshou.mcyukkuri.social.GreetingReflex;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.PunishmentReaction;
 import java.util.List;
@@ -17,8 +18,10 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
@@ -105,27 +108,69 @@ public final class Naming {
             return "own name: accepted";
         }
         int count = mind.named();
+        long now = y.level().getGameTime();
+        var call = mind.forcedCall().press(ForcedCall.Kind.NAME, namer, now, false, GreetingReflex.profileOf(y));
+        ForcedCall.Stage stage = call.stage();
+        // Reload-saved naming memory still pushes repeat renames at least into protest.
+        if (count >= 3 && stage == ForcedCall.Stage.PUZZLED) stage = ForcedCall.Stage.BOTHERED;
+        LivingEntity caller = namer != null && y.level() instanceof ServerLevel sl && sl.getEntity(namer) instanceof LivingEntity living
+                ? living : null;
         float soften = namer != null && y.pet().isPet() && y.pet().ownedBy(namer) ? .6f : 1f;
         float delta;
-        String line = mind.pick("renamed_upset", young ? "afraid" : "request_sulk");
+        String event = switch (stage) {
+            case FRESH, PUZZLED -> "renamed_upset";
+            case BOTHERED -> "renamed_protest";
+            case PLEADING -> "renamed_despair";
+            case BROKEN -> "renamed_broken";
+        };
+        String line = mind.pick(event, mind.pick("renamed_upset", young ? "afraid" : "request_sulk"));
         if (young) {
             delta = Math.min(50, 25 + 10 * (count - 1)) * soften;
-            if (show) {
-                mind.perform("struggle", 60);
-                Performances.play(y, "sad.name_break", Facts.of(line));
-            }
         } else {
             delta = Math.min(30, 12 + 6 * (count - 1)) * soften;
-            if (show) {
-                mind.perform(count >= 3 ? "hide_face" : "sulk", count >= 3 ? 60 : 72);
-                Performances.play(y, "sad.name_recoil", Facts.of(line).band(count >= 3 ? "broken" : "angry"));
-            }
         }
         // Never fatal, not even through the sickness: naming alone stops short of the breaking point.
         delta = Math.max(0, Math.min(delta, ceiling(y) - mind.unease()));
         mind.add(delta, "renamed");
-        String result = (young ? "young" : "adult") + " denied name '" + name + "' (naming " + count + ", unease +" + Math.round(delta)
-                + " -> " + Math.round(mind.unease()) + ", line " + line + ")";
+        GreetingReflex.drainEnergy(y, call.energyCost());
+        if (namer != null && (call.closenessDelta() != 0 || call.fearGain() != 0)) {
+            y.life().personality().relationshipChanged(namer,
+                    Math.round(call.closenessDelta() * soften),
+                    Math.max(0, Math.round(call.fearGain() * soften)));
+        }
+        GreetingReflex.interruptForCall(y, caller, call);
+        if (show && GreetingReflex.canSpeak(y)) {
+            boolean woke = y.life().isSleeping() && y.life().wakeForGreeting(caller);
+            if (!y.life().isSleeping() || woke) {
+                if (caller != null) y.ownerAction();
+                String clip = switch (stage) {
+                    case FRESH, PUZZLED -> young ? "struggle" : "sulk";
+                    case BOTHERED -> call.angry() && !y.getVariant().isPredator() ? "puff" : "mood_flick";
+                    case PLEADING -> "hide_face";
+                    case BROKEN -> "tremble";
+                };
+                String face = switch (stage) {
+                    case FRESH, PUZZLED -> young ? "teary" : "angry";
+                    case BOTHERED -> call.angry() ? "angry" : "teary_frown";
+                    case PLEADING -> "squeezed_frown";
+                    case BROKEN -> "squeezed_sob";
+                };
+                mind.perform(clip, stage == ForcedCall.Stage.BROKEN ? 70 : 60);
+                if (stage == ForcedCall.Stage.PUZZLED && young) {
+                    Performances.play(y, "sad.name_break", Facts.of(line).to(caller));
+                } else if (stage == ForcedCall.Stage.PUZZLED) {
+                    Performances.play(y, "sad.name_recoil", Facts.of(line).band(count >= 3 ? "broken" : "angry").to(caller));
+                } else {
+                    y.forceReaction(face, line, io.github.longshou.mcyukkuri.entity.presentation.FaceRules.Tier.MEDIUM, caller);
+                }
+            }
+        }
+        if (show && call.torment() && caller != null) {
+            PunishmentReaction.forcedCall(y, caller, call, "forced_name");
+        }
+        String result = (young ? "young" : "adult") + " denied name '" + name + "' (naming " + count
+                + ", stage " + stage + ", strain " + Math.round(call.strain() * 100) / 100f
+                + ", unease +" + Math.round(delta) + " -> " + Math.round(mind.unease()) + ", line " + line + ")";
         MCYukkuri.LOGGER.info("[mind] {} #{} {}", y.getVariant().assetId(), y.getId(), result);
         return result;
     }

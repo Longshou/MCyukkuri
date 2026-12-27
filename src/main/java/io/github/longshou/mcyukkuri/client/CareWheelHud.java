@@ -30,7 +30,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /**
  * The care wheel as a translucent HUD overlay (not a screen: the player keeps moving, the world is not dimmed, the camera is frozen by
  * {@link CareWheelClient}). The wheel key is held: the mouse moves a virtual pointer from the centre, the category under it fans out its
- * actions at once, and releasing the key runs the action under the pointer. Releasing on the dead zone, a category or empty ring cancels.
+ * actions at once, and releasing the key runs the action under the pointer. Releasing on the dead zone, a category or empty ring chooses
+ * nothing; the wheel closes with the key in every case. Where the wheel leads to another one (the roll call, a pet of it, the yard, the
+ * full wheel), resting the pointer there a moment brings that one up in its place, under the same press.
  * All layout and hit testing is {@link WheelGeometry}, drawn at a scale that follows the window; what is offered is the server's
  * {@link WheelSnapshot}. The wheel appears at once as a placeholder and fills in when the server answers.
  */
@@ -44,13 +46,18 @@ final class CareWheelHud {
     private static final double GAIN = 1.25;
     /** Ticks a wheel waits for the server's answer before it gives up (the server may answer with a message only). */
     private static final int WAIT_TICKS = 40;
-    /** A follow-up wheel (opened with the key up) waits this long for the key to be pressed and released again. */
-    private static final int LATCH_TICKS = 200;
-    private static final Set<String> DANGER = Set.of("discipline", "rough", "cold", "flick", "strike", "dislike", "grip", "lay_down");
+    /** Ticks the pointer rests on an entry that leads to another wheel before that one comes up. */
+    private static final int REST_TICKS = 7;
+    private static final Set<String> DANGER = Set.of("discipline", "cold", "flick", "dislike", "lay_down");
 
     /** One action as drawn: the key sent on release, its refusal reason (empty when it can be done) and what the player reads. */
-    private record Slot(String key, String reason, Component label, ItemStack icon, Component tip) {
+    private record Slot(String key, String reason, Component label, ItemStack icon, Component tip, boolean running) {
         boolean enabled() { return reason.isEmpty(); }
+        /** Leads to another wheel instead of doing something. */
+        boolean leads() {
+            return key.equals(WheelService.ROLL_CALL) || key.equals(WheelService.YARD) || key.equals(CareWheel.FULL_WHEEL)
+                    || key.startsWith(WheelService.PET_PREFIX);
+        }
     }
 
     /** One sector: a category with its actions, or in a one-ring mode a single direct action. */
@@ -61,14 +68,13 @@ final class CareWheelHud {
             Map.entry("lift", new ItemStack(Items.SADDLE)), Map.entry("ask", new ItemStack(Items.PAPER)),
             Map.entry("ask_good", new ItemStack(Items.WRITABLE_BOOK)), Map.entry("question", new ItemStack(Items.SPYGLASS)),
             Map.entry("decline_event", new ItemStack(Items.BARRIER)), Map.entry("cold", new ItemStack(Items.GOAT_HORN)),
-            Map.entry("flick", new ItemStack(Items.SNOWBALL)), Map.entry("strike", new ItemStack(Items.STICK)),
-            Map.entry("dislike", new ItemStack(Items.COBWEB)), Map.entry("grip", new ItemStack(Items.STRING)),
+            Map.entry("flick", new ItemStack(Items.SNOWBALL)), Map.entry("dislike", new ItemStack(Items.COBWEB)),
             Map.entry("lay_down", new ItemStack(Items.HAY_BLOCK)),
             Map.entry("sing", new ItemStack(Items.NOTE_BLOCK)), Map.entry("exercise", new ItemStack(Items.LEATHER_BOOTS)),
             Map.entry("lie_command", new ItemStack(Items.WHITE_CARPET)), Map.entry("show_rump", new ItemStack(Items.MELON_SLICE)),
             Map.entry("remove_badge", new ItemStack(Items.NAME_TAG)), Map.entry("take_accessory", new ItemStack(Items.SHEARS)),
             Map.entry("unwrap", new ItemStack(Items.WHITE_WOOL)), Map.entry("release", new ItemStack(Items.LEVER)),
-            Map.entry("abandon", new ItemStack(Items.OAK_DOOR)), Map.entry("adopt", new ItemStack(Items.CAKE)),
+            Map.entry("adopt", new ItemStack(Items.CAKE)),
             Map.entry("cmd_come", new ItemStack(Items.BELL)), Map.entry("cmd_follow", new ItemStack(Items.LEAD)),
             Map.entry("cmd_stay", new ItemStack(Items.ANVIL)), Map.entry("cmd_nest", new ItemStack(Items.WHITE_BED)),
             Map.entry(WheelService.PROFILE, new ItemStack(Items.BOOK)),
@@ -77,9 +83,7 @@ final class CareWheelHud {
             // categories
             Map.entry("warm", new ItemStack(Items.HONEY_BOTTLE)), Map.entry("talk", new ItemStack(Items.WRITABLE_BOOK)),
             Map.entry("discipline", new ItemStack(Items.BLAZE_ROD)), Map.entry("command", new ItemStack(Items.BELL)),
-            Map.entry("play", new ItemStack(Items.NOTE_BLOCK)), Map.entry("care", new ItemStack(Items.SHEARS)),
-            Map.entry("gentle", new ItemStack(Items.HONEY_BOTTLE)), Map.entry("rough", new ItemStack(Items.BLAZE_ROD)),
-            Map.entry("ornament", new ItemStack(Items.NAME_TAG)), Map.entry("contact", new ItemStack(Items.HONEY_BOTTLE)));
+            Map.entry("play", new ItemStack(Items.NOTE_BLOCK)), Map.entry("wear", new ItemStack(Items.WHITE_WOOL)));
 
     private static CareWheelHud current;
 
@@ -94,9 +98,7 @@ final class CareWheelHud {
     private double px, py;
     private double lastMouseX, lastMouseY;
     private WheelGeometry.Hit hit = WheelGeometry.Hit.NONE;
-    private int age;
-    /** Whether the key has been down since this wheel showed; a wheel only runs on the release that follows a press. */
-    private boolean pressed;
+    private int age, rested;
 
     private CareWheelHud(int entityId, Component target) {
         this.entityId = entityId;
@@ -104,7 +106,6 @@ final class CareWheelHud {
         var mouse = Minecraft.getInstance().mouseHandler;
         lastMouseX = mouse.xpos();
         lastMouseY = mouse.ypos();
-        pressed = CareWheelClient.KEY.isDown();
     }
 
     static boolean active() { return current != null; }
@@ -153,8 +154,8 @@ final class CareWheelHud {
         }
         // Where the wheel leads to the pet's profile, or a yard wheel to the roll call and back, is an item like any other.
         switch (mode) {
-            case PET, FREE, OTHER -> list.add(synthetic(WheelService.PROFILE, true));
-            case GRIPPED, BOUND, PINNED, CARRIED, PENANCE, SUSPECTED -> list.add(synthetic(WheelService.PROFILE, false));
+            case PET -> list.add(synthetic(WheelService.PROFILE, true));
+            case BOUND, PINNED, PENANCE, SUSPECTED -> list.add(synthetic(WheelService.PROFILE, false));
             case YARD -> list.add(synthetic(WheelService.ROLL_CALL, false));
             case ROLLCALL -> list.add(synthetic(WheelService.YARD, false));
             default -> { }
@@ -164,7 +165,7 @@ final class CareWheelHud {
     }
 
     private static Sector synthetic(String key, boolean category) {
-        var slot = new Slot(key, "", Component.translatable("wheel.mcyukkuri.label." + key), icon(key), Component.translatable("wheel.mcyukkuri.tip." + key));
+        var slot = new Slot(key, "", Component.translatable("wheel.mcyukkuri.label." + key), icon(key), Component.translatable("wheel.mcyukkuri.tip." + key), false);
         return new Sector(key, category ? Component.translatable("wheel.mcyukkuri.group." + key) : slot.label(), slot.icon(), List.of(slot));
     }
 
@@ -175,18 +176,19 @@ final class CareWheelHud {
             // A roll-call sector reads as the pet's name with the way it lies from where the player looks; nothing more is known here.
             var pet = Minecraft.getInstance().level.getEntity(Integer.parseInt(entry.key().substring(WheelService.PET_PREFIX.length())));
             var label = Component.literal(entry.label() + " ").append(pet == null ? Component.literal("?") : pet.getDisplayName());
-            return new Slot(entry.key(), "", label, new ItemStack(Items.NAME_TAG), Component.translatable("wheel.mcyukkuri.hint.rollcall"));
+            return new Slot(entry.key(), "", label, new ItemStack(Items.NAME_TAG), Component.translatable("wheel.mcyukkuri.hint.rollcall"), false);
         }
-        // An item whose action follows the pet's state (CareWheel.actsAs: 可以动了 on a toggle, 滚动 on a pet already laid out) reads as the action
+        // An item whose action follows the pet's state (CareWheel.actsAs: 滚动 on a pet already laid out) reads as the action
         // the click runs now, on the same key and icon; a contextual label the design names (原谅它（摸摸）...) says in its tip which action it is.
         String acts = entry.label();
         String labelKey = acts.isEmpty() ? CareWheel.labelKey(mode, entry.key()) : acts;
         var help = Component.translatable("operation.mcyukkuri.help." + (acts.isEmpty() ? entry.key() : acts));
         Component tip = !entry.enabled()
                 ? Component.translatable("wheel.mcyukkuri.greyed", Component.translatable("operation.mcyukkuri.refuse." + entry.reason()))
+                : entry.running() ? Component.translatable("wheel.mcyukkuri.running", Minecraft.getInstance().options.keyUse.getTranslatedKeyMessage())
                 : !acts.isEmpty() || labelKey.equals(entry.key()) ? help
                 : Component.translatable("wheel.mcyukkuri.tip.base", Component.translatable("wheel.mcyukkuri.label." + entry.key()), help);
-        return new Slot(entry.key(), entry.reason(), Component.translatable("wheel.mcyukkuri.label." + labelKey), icon(entry.key()), tip);
+        return new Slot(entry.key(), entry.reason(), Component.translatable("wheel.mcyukkuri.label." + labelKey), icon(entry.key()), tip, entry.running());
     }
 
     // pointer and release
@@ -228,11 +230,8 @@ final class CareWheelHud {
         if (hit.kind() == WheelGeometry.Kind.GROUP) open = hit.group();
     }
 
-    /**
-     * Once per client tick: follows the pointer and carries out the release.
-     * @param clicked the key went down since the last tick (a tap shorter than a tick still counts as the press a follow-up wheel waits for)
-     */
-    static void tick(boolean clicked) {
+    /** Once per client tick: follows the pointer, brings up the wheel it rests on and carries out the release. */
+    static void tick() {
         var hud = current;
         if (hud == null) return;
         var mc = Minecraft.getInstance();
@@ -250,38 +249,49 @@ final class CareWheelHud {
             }
         }
         hud.age++;
+        var before = hud.chosen();
         hud.movePointer();
-        boolean down = CareWheelClient.KEY.isDown();
-        if (down || clicked) hud.pressed = true;
-        if (hud.pressed && !down) {
+        var slot = hud.chosen();
+        if (!CareWheelClient.KEY.isDown()) {
             // Released before the server answered: nothing was chosen.
-            if (hud.awaiting()) close();
-            else hud.release();
-        } else if (hud.age > (hud.awaiting() ? WAIT_TICKS : hud.pressed ? Integer.MAX_VALUE : LATCH_TICKS)) close();
+            hud.release(slot);
+            return;
+        }
+        if (hud.awaiting()) {
+            if (hud.age > WAIT_TICKS) close();
+            return;
+        }
+        hud.rested = slot != null && slot == before && slot.leads() ? hud.rested + 1 : 0;
+        if (hud.rested >= REST_TICKS) hud.follow(slot);
     }
 
-    /** The key came up: the action under the pointer runs; anything else cancels. */
-    private void release() {
-        if (hit.kind() != WheelGeometry.Kind.ENTRY) {
+    /** The entry under the pointer, null on the dead zone, a category or empty ring. */
+    private Slot chosen() {
+        return hit.kind() == WheelGeometry.Kind.ENTRY ? sectors.get(hit.group()).slots().get(hit.entry()) : null;
+    }
+
+    /** The key came up: the action under the pointer runs, anything else chooses nothing; the wheel is gone. */
+    private void release(Slot slot) {
+        if (slot == null || slot.leads()) {
             close();
             return;
         }
-        var slot = sectors.get(hit.group()).slots().get(hit.entry());
         if (!slot.enabled()) {
             Minecraft.getInstance().player.displayClientMessage(Component.translatable("operation.mcyukkuri.refuse." + slot.reason()), true);
             close();
             return;
         }
         PacketDistributor.sendToServer(new WheelPayload.Act(entityId, slot.key()));
-        if (slot.key().equals(WheelService.ROLL_CALL) || slot.key().equals(WheelService.YARD) || slot.key().startsWith(WheelService.PET_PREFIX)
-                || slot.key().equals(CareWheel.FULL_WHEEL)) {
-            // The server answers with the next wheel: it shows at once and waits for the key to be pressed and released again.
-            int nextEntity = slot.key().equals(CareWheel.FULL_WHEEL) ? entityId
-                    : slot.key().startsWith(WheelService.PET_PREFIX) ? Integer.parseInt(slot.key().substring(WheelService.PET_PREFIX.length()))
-                    : WheelService.NO_TARGET;
-            current = new CareWheelHud(nextEntity, target);
-            current.pressed = false;
-        } else close(false);
+        close(false);
+    }
+
+    /** The pointer rested on an entry that leads to another wheel: the server answers with it, and it takes this one's place under the same press. */
+    private void follow(Slot slot) {
+        PacketDistributor.sendToServer(new WheelPayload.Act(entityId, slot.key()));
+        int next = slot.key().equals(CareWheel.FULL_WHEEL) ? entityId
+                : slot.key().startsWith(WheelService.PET_PREFIX) ? Integer.parseInt(slot.key().substring(WheelService.PET_PREFIX.length()))
+                : WheelService.NO_TARGET;
+        current = new CareWheelHud(next, target);
     }
 
     // drawing
@@ -296,8 +306,7 @@ final class CareWheelHud {
         var font = Minecraft.getInstance().font;
         double s = scale();
         int w = g.guiWidth(), h = g.guiHeight();
-        // A follow-up wheel (after the roll call or back to the yard) waits for the key to be pressed again: say so.
-        Component caption = Component.translatable("wheel.mcyukkuri.hint." + (awaiting() ? "wait" : pressed ? "hold" : "again")), sub = null;
+        Component caption = Component.translatable("wheel.mcyukkuri.hint." + (awaiting() ? "wait" : "hold")), sub = null;
         ItemStack centreIcon = null;
         g.pose().pushPose();
         g.pose().translate(w / 2.0, h / 2.0, 0);
@@ -316,6 +325,8 @@ final class CareWheelHud {
                 boolean opened = open == i, here = hit.kind() == WheelGeometry.Kind.GROUP && hit.group() == i;
                 sector(g, WheelGeometry.INNER_FROM, WheelGeometry.INNER_TO, mid - half, mid + half,
                         opened || here ? FILL_OPEN : DANGER.contains(sector.key()) ? FILL_DANGER : FILL);
+                if (sector.slots().stream().anyMatch(Slot::running))
+                    sector(g, WheelGeometry.INNER_FROM, WheelGeometry.INNER_FROM + 3, mid - half, mid + half, WheelPalette.FILL_RUNNING);
                 badge(g, font, sector.label(), sector.icon(), (WheelGeometry.INNER_FROM + WheelGeometry.INNER_TO) / 2, mid, .85f, .66f, true,
                         opened ? 0xffffe6aa : TEXT);
                 if (here) sub = Component.translatable("wheel.mcyukkuri.hint.group");
@@ -374,7 +385,8 @@ final class CareWheelHud {
         if (!slot.enabled()) return FILL_GREY;
         boolean danger = DANGER.contains(slot.key());
         if (over) return danger ? FILL_DANGER_HOVER : FILL_HOVER;
-        if (plain && (slot.key().equals("release") || slot.key().equals("rub"))) return FILL_ACCENT;
+        if (slot.running()) return WheelPalette.FILL_RUNNING;
+        if (plain && (slot.key().equals("release") || slot.key().equals("lift"))) return FILL_ACCENT;
         return danger ? FILL_DANGER : FILL;
     }
 
