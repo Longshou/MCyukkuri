@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.random.ModRandom;
 
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.RelationshipCleanup;
+import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.settlement.site.SitePlan;
 import io.github.longshou.mcyukkuri.settlement.site.SitePlanner;
@@ -303,9 +304,10 @@ public final class SettlementData extends SavedData {
     }
     public void remove(UUID id) { if (groups.remove(id) != null) { cachedGroups = null;cleanupGroups.remove(id);setDirty(); } }
     public void forgetDiscovery(AABB box) {
+        int size = Math.max(16, YukkuriConfig.DISCOVER_REGION_SIZE.get());
         if (discovered.removeIf(region -> {
-            int x = ChunkPos.getX(region) * 64, z = ChunkPos.getZ(region) * 64;
-            return x < box.maxX && x + 64 > box.minX && z < box.maxZ && z + 64 > box.minZ;
+            int x = ChunkPos.getX(region) * size, z = ChunkPos.getZ(region) * size;
+            return x < box.maxX && x + size > box.minX && z < box.maxZ && z + size > box.minZ;
         })) setDirty();
     }
 
@@ -447,9 +449,13 @@ public final class SettlementData extends SavedData {
         setDirty();
     }
 
-    /** One natural community attempt per 64 x 64 area, persisted even after population loss. */
+    /** One natural community attempt per {@code regionSize} x {@code regionSize} area, persisted even after population loss. */
     public boolean discover(BlockPos pos) {
-        boolean fresh = discovered.add(ChunkPos.asLong(Math.floorDiv(pos.getX(), 64), Math.floorDiv(pos.getZ(), 64)));
+        return discover(pos, YukkuriConfig.DISCOVER_REGION_SIZE.get());
+    }
+    public boolean discover(BlockPos pos, int regionSize) {
+        int size = Math.max(16, regionSize);
+        boolean fresh = discovered.add(ChunkPos.asLong(Math.floorDiv(pos.getX(), size), Math.floorDiv(pos.getZ(), size)));
         if (fresh) setDirty();
         return fresh;
     }
