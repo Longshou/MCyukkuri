@@ -7401,6 +7401,21 @@
         }
       ]
     },
+    "sad_shake_endure_short_t60": {
+      "name": ["扭身忍耐", "扭着身体，绷着脸忍耐"],
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"attachment": 0.6, "self_control": -0.4},
+      "ticks": 60,
+      "steps": [
+        {
+          "clip": "shake",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "endure"]]
+        }
+      ]
+    },
     "sad_shake_squeezed_frown_short_t60": {
       "name": ["甩头皱眉", "甩着身体，皱着眉忍耐"],
       "loop": false,
@@ -11708,7 +11723,7 @@
     "sad.wound_licked": {"name": ["悲伤：舔伤落泪", "「悲伤：舔伤落泪」：按个体的悲伤程度停留"], "family": "sad", "cause": "worry_other", "tag": "lonely", "intensity": 1, "rows": [{"row": "fear_idle_confused_small_short"}]},
     "sad.wrap_overflow": {"name": ["悲伤：襁褓溢出", "「悲伤：襁褓溢出」：按个体的悲伤程度停留"], "family": "sad", "cause": "mishap", "tag": "sheepish", "intensity": 2, "rows": [{"row": "sad_idle_ashamed_medium"}]},
     "sad.wrap_soiled": {"name": ["悲伤：襁褓弄脏", "「悲伤：襁褓弄脏」：按个体的悲伤程度停留"], "family": "sad", "cause": "mishap", "tag": "sheepish", "intensity": 2, "rows": [{"row": "sad_idle_ashamed_medium"}]},
-    "sad.wrap_stuck": {"name": ["悲伤：裹久便秘", "「悲伤：裹久便秘」：皱着脸扭动忍耐"], "family": "sad", "cause": "toilet", "tag": "urge", "intensity": 2, "rows": [{"row": "sad_shake_squeezed_frown_short_t60"}]},
+    "sad.wrap_stuck": {"name": ["悲伤：裹久便秘", "「悲伤：裹久便秘」：皱着脸扭动忍耐"], "family": "sad", "cause": "toilet", "tag": "urge", "intensity": 2, "rows": [{"row": "sad_shake_endure_short_t60"}]},
     "sad.name_recoil": {"name": ["悲伤：命名受挫", "「悲伤：命名受挫」：按个体的悲伤程度停留"], "family": "sad", "cause": "provocation", "tag": "wronged", "intensity": 2, "rows": [{"when": {"band": "broken"}, "row": "sad_idle_teary_medium"}, {"row": "sad_idle_angry_medium"}]},
     "sad.study_unsure": {"name": ["悲伤：答不出来", "「悲伤：答不出来」：按个体的悲伤程度停留"], "family": "sad", "cause": "obstacle", "tag": "downcast", "intensity": 1, "rows": [{"when": {"band": "missing"}, "row": "sad_idle_endure_medium"}, {"row": "sad_idle_confused_medium"}]},
     "sad.lead_turn": {"name": ["悲伤：牵引转身", "「悲伤：牵引转身」：按个体的悲伤程度停留"], "family": "sad", "cause": "wait", "tag": "downcast", "intensity": 1, "rows": [{"when": {"band": "waiting"}, "row": "sad_idle_neutral_medium"}, {"row": "sad_idle_neutral_medium"}]},

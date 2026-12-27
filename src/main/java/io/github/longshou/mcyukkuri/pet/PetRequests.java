@@ -195,7 +195,9 @@ public final class PetRequests {
         var facts = Facts.of(event).band(demand ? "demand" : band).to(animal.pet().presentOwner());
         // the insulting demand line is for strays facing strangers; a pet asks its keeper
         String moment = kind == Kind.TOILET ? "sad.need_care" : "anger.request_voice";
-        if (!Performances.play(animal, moment, facts)) return false;
+        boolean shown = kind == Kind.TOILET ? Performances.play(animal, "sad.need_care", facts)
+                : Performances.play(animal, "anger.request_voice", facts);
+        if (!shown) return false;
         GameplayLog.event(animal,"request","beat=ask face={} line={} kind={}",
                 Performances.face(moment, facts),event,kind);
         dropCard();
