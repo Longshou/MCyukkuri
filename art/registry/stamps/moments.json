@@ -127,7 +127,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa_deibu.json": "703c46500c06183d7fc5fec9183762d62477646d",
       "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "08c425a9f9556b728f21250fbec794585125eefa",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json": "3d9ada40cf7ac5ac669932f3545e85311e7e7c9b",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "3a36b08187b168c39eb15afe8e22312eb95b4e9b",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "b653ee7a0bfbc61e412ec97f013d1cfa2a16bdbf",
       "standards/yukkuri-library/expressions/registry.json": "9e8ada26f138c0f11bd1e4cc1048480667b313d5",
       "standards/yukkuri-library/motions/tiers.json": "9b62858fbf93a57ee03c5eeaf5814efe475b3369",
       "standards/yukkuri-library/motions/variants/lore/recipe.json": "7f56a6421197ff89c00b5002b1c6ce438b97be50",
@@ -221,7 +221,7 @@
     "buckets": {
       "src/main/resources/assets/mcyukkuri/textures/": "2cdde20b7d19bcda0c0d063c865514a07cfc3db6b02996e5d01cb328eeddae69",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "17d2a3f29b608f4314088f3f9e37348fd7c8934f2031de825061615badd4a2d0",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "a283dc86e6fbca8fae14546d5619e2b56c67e717ebb643b21dec139b4ccba308",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "ee3d2c3036017e2f76d15602fe13ecb3aa5f584c504680162807ba731e73e6e6",
       "standards/yukkuri-library/body-standard/": "cee9a37a6df6fc0be4e4344535782b58649622c834ae1c0dfb4b43f613553793",
       "standards/yukkuri-library/components/common/": "0b4ecf24aaf677ba8db5583650f477e1ed7e8773b182b7a5c6029f462dc47f3f",
       "standards/yukkuri-library/expressions/": "be2945a688cd71639f6eb52f6b9d906ca4e23b3b05b94a75e216a3ec81485ab7",
@@ -236,6 +236,6 @@
     "src/main/resources/assets/mcyukkuri/yukkuri": "22bd7990c18f"
   },
   "producers": {
-    "ecology-expressions": "c06a74b0db20a467"
+    "ecology-expressions": "84990bfac2391efe"
   }
 }
