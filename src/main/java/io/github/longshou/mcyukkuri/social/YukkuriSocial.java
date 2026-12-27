@@ -1242,7 +1242,7 @@ public final class YukkuriSocial implements MotorOwner {
             return;
         }
         var dislike = SocialDisposition.strayDislike(entity, peer, approachedBy(peer));
-        if (!dislike.avoids() || entity.distanceTo(peer) >= dislike.keepDistance()) {
+        if (!dislike.avoids() || entity.distanceTo(peer) >= dislike.keepDistance() + 0.35) {
             stop();
             return;
         }
@@ -1780,10 +1780,8 @@ public final class YukkuriSocial implements MotorOwner {
             if (contactWaits.size() >= 64) contactWaits.remove(contactWaits.keySet().iterator().next());
             if (!avoidStray) {
                 contactWaits.put(target.getUUID(), new ContactWait(entity.tickCount + 600, personality().lastInteraction(target.getUUID())));
-            } else if (target instanceof YukkuriEntity peer && peer.isAlive() && visiblePeer(peer)) {
-                var dislike = SocialDisposition.strayDislike(entity, peer, approachedBy(peer));
-                if (dislike.avoids() && entity.distanceTo(peer) < dislike.keepDistance())
-                    contactWaits.put(target.getUUID(), new ContactWait(entity.tickCount + 100, personality().lastInteraction(target.getUUID())));
+            } else {
+                contactWaits.put(target.getUUID(), new ContactWait(entity.tickCount + 60, personality().lastInteraction(target.getUUID())));
             }
         }
         if (protectedContact != null) { personality().releaseRelation(protectedContact); protectedContact = null; }
