@@ -253,7 +253,8 @@ public final class NativeDialogue {
                     "lifted_stranger_start", "gripped_stranger_hold", "kin_lift_attack",
                     "greet_sleepy", "greet_mouth_full", "greet_hurt", "greet_afraid",
                     "greet_beaten", "greet_angry", "greet_plead", "greet_broken",
-                    "renamed_protest", "renamed_despair", "renamed_broken" -> 3; // sole_burned: the hot-foot cry must not be cut by the same hit's wounded; leak: the involuntary accident outranks the urge line it follows
+                    "renamed_protest", "renamed_despair", "renamed_broken",
+                    "raincoat_birth_ask" -> 3; // sole_burned: the hot-foot cry must not be cut by the same hit's wounded; leak: the involuntary accident outranks the urge line it follows
             // Seeing newborns unexpectedly after missing the birth, and the play-equipment too-big opening beats.
             case "late_birth_surprise" -> 3;
             case "late_birth_overjoyed", "late_birth_sorry", "late_birth_boast",

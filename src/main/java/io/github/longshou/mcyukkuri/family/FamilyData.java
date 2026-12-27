@@ -814,6 +814,7 @@ public final class FamilyData extends SavedData {
         try { added=level.addFreshEntity(entity); }
         finally { spawning.remove(child.id); }
         if(!added)return refuse(brood,level,"entity_rejected");
+        if(mother!=null&&brood.kind==BirthKind.LIVE&&mother.pet().care().raincoated())entity.family().coatCrushed(mother);
         // One drawn impulse, then physics. A steady, lined-up catch narrows the departure from the qualified arc.
         double spread=aimedCatch?BirthLaunch.CATCH_SPREAD:1;
         if(mother!=null&&brood.kind==BirthKind.LIVE)entity.family().launch(hat!=null

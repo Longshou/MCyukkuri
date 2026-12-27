@@ -36,10 +36,10 @@ final class CareWearRenderer {
     private static final ResourceLocation TRIM = MCYukkuri.id("textures/misc/swaddle_trim.png");
     private static final ResourceLocation NEWSPAPER_TOP = MCYukkuri.id("textures/block/newspaper_stack_top.png");
     private static final ResourceLocation NEWSPAPER_FOLD = MCYukkuri.id("textures/block/newspaper_stack_fold.png");
-    static final int PAPER_COVER = 1 << 13;
+    static final int PAPER_COVER = 1 << 13, RAINCOAT = 1 << 14;
     private static final int BINS = 24, CELLS = 32, SWADDLE = 2, LEAF_WORN = 4, LEAF_OPEN = 8, RINGS = 9;
-    /** A cloth or leaf wrap lies closed on the body (an opened leaf lies flat on the ground instead). */
-    static boolean wrapOnBody(int bits) { return (bits & (SWADDLE | LEAF_WORN)) != 0 && (bits & LEAF_OPEN) == 0; }
+    /** A cloth, raincoat or leaf wrap lies closed on the body (an opened leaf lies flat on the ground instead). */
+    static boolean wrapOnBody(int bits) { return (bits & (SWADDLE | LEAF_WORN | RAINCOAT)) != 0 && (bits & LEAF_OPEN) == 0; }
     /** Height cells of the skin table (the lower three quarters of the body: every rim, the leaf and the hair fade above them). */
     private static final int SKIN_CELLS = CELLS * 3 / 4;
     /** Lowest edge of every shell, as a fraction of the body height. */
@@ -53,7 +53,7 @@ final class CareWearRenderer {
 
     // ---- cloth swaddle styles (order of item.SwaddleStyle) ----------------------------------------------------------------
     private static final int FOLD = 0, FRILL = 1;
-    private static final int PLAIN = 0, LETTER = 1, MARK = 2, OUTING = 3, POMPOMS = 4;
+    private static final int PLAIN = 0, LETTER = 1, MARK = 2, OUTING = 3, POMPOMS = 4, BUTTONS = 5;
     /**
      * One style: body fabric tile and colour, edge fabric and colour, accent (a one-line piping under the folded edge, the flap's topstitch,
      * lace frill), trim colour (bow, pompoms, letter), rim kind, crossover front flap, fixture, rim height at the back and the front, extra
@@ -81,6 +81,9 @@ final class CareWearRenderer {
             new Style(fabric("gingham"), WHITE, fabric("cotton"), rgb(250, 250, 252), rgb(70, 96, 170), rgb(70, 96, 170), FOLD, true, PLAIN, .42f, .20f, .010f, .16f, .022f),
             // floral: cream with small flowers folded over pale green with a green line, crossover flap and green bow (project design)
             new Style(fabric("floral"), WHITE, fabric("cotton"), rgb(214, 236, 200), rgb(120, 180, 110), rgb(120, 180, 110), FOLD, true, PLAIN, .42f, .20f, .010f, .16f, .022f)};
+    /** Simple yellow waterproof raincoat on the shared wear renderer (finer art ordered separately). */
+    private static final Style RAINCOAT_STYLE = new Style(fabric("cotton"), rgb(238, 198, 56), fabric("cotton"), rgb(252, 224, 102),
+            rgb(184, 140, 28), rgb(96, 68, 32), FOLD, false, BUTTONS, .47f, .21f, .018f, .13f, .022f);
     /**
      * The cloth hugs the skin: it stands CLOTH_INSET plus SHELL_OUT of the body height clear of it (a little less at the ground, so the
      * bottom rounds in) plus the style's fullness low on the body, a few hundredths of the body height in all, so the hair, sidelocks and
@@ -184,15 +187,15 @@ final class CareWearRenderer {
 
     static void render(YukkuriModel model, int wear, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         // A retention swelling alone (bits 9-12, after the leaf is gone) is the body itself (YukkuriModel), nothing worn.
-        if ((wear & (SWADDLE | LEAF_WORN | PAPER_COVER)) == 0) return;
-        boolean paper = (wear & (SWADDLE | LEAF_WORN | PAPER_COVER)) == PAPER_COVER;
+        if ((wear & (SWADDLE | LEAF_WORN | PAPER_COVER | RAINCOAT)) == 0) return;
+        boolean paper = (wear & (SWADDLE | LEAF_WORN | PAPER_COVER | RAINCOAT)) == PAPER_COVER;
         if (paper) {
             // The sampled fold already supplies all the geometry that paper uses.
             paperTent(buffers, pose.last(), model.takePaperTent(), light, overlay);
             return;
         }
-        boolean cloth = (wear & SWADDLE) != 0, leaf = !cloth && (wear & LEAF_WORN) != 0, open = leaf && (wear & LEAF_OPEN) != 0;
-        float[] pts = model.posedWear(wear, cloth);
+        boolean coat = (wear & RAINCOAT) != 0, cloth = !coat && (wear & SWADDLE) != 0, leaf = !coat && !cloth && (wear & LEAF_WORN) != 0, open = leaf && (wear & LEAF_OPEN) != 0;
+        float[] pts = model.posedWear(wear, cloth || coat);
         int body = model.wearBodyLength();
         if (body < 9) return;
         float[] frame = frame(pts, body);
@@ -202,8 +205,9 @@ final class CareWearRenderer {
         // Everything is measured from the body skin alone; the hair, sidelocks and braids are lifted over the wrap as the model draws them
         // (clearHair). One buffer at a time: a batched source may flush the previous one when another texture is requested.
         profile(pts, body, cx, cz, minY, h);
-        if ((cloth || leaf && !open) && !skinTable(SKIN)) return;
-        if (cloth) swaddle(buffers, last, STYLES[wear >> 6 & 7], initial(model.id()), cx, cz, minY, h, light, overlay);
+        if ((coat || cloth || leaf && !open) && !skinTable(SKIN)) return;
+        if (coat) swaddle(buffers, last, RAINCOAT_STYLE, 0, cx, cz, minY, h, light, overlay);
+        else if (cloth) swaddle(buffers, last, STYLES[wear >> 6 & 7], initial(model.id()), cx, cz, minY, h, light, overlay);
         if (open) groundLeaf(buffers.getBuffer(RenderType.entityCutoutNoCull(LEAF)), last, cx, cz, h, light, overlay);
         else if (leaf) leafWrap(buffers.getBuffer(RenderType.entityCutoutNoCull(LEAF)), last, cx, cz, minY, h, wear >> 4 & 3, wear >> 6 & 7,
                 pts, body, (wear >> 9 & 15) / 15f, light, overlay);
@@ -227,18 +231,18 @@ final class CareWearRenderer {
      * would fall inside the cloth or leaf. False when nothing is wrapped (no wear, the leaf opened for care).
      */
     static boolean prepareClearance(YukkuriModel model, int wear) {
-        boolean cloth = (wear & SWADDLE) != 0, leaf = !cloth && (wear & LEAF_WORN) != 0 && (wear & LEAF_OPEN) == 0;
-        if (!cloth && !leaf) return false;
-        float[] pts = model.posedWear(wear);
+        boolean coat = (wear & RAINCOAT) != 0, cloth = !coat && (wear & SWADDLE) != 0, leaf = !coat && !cloth && (wear & LEAF_WORN) != 0 && (wear & LEAF_OPEN) == 0;
+        if (!coat && !cloth && !leaf) return false;
+        float[] pts = model.posedWear(wear, coat || cloth);
         int body = model.wearBodyLength();
         float[] frame = body < 9 ? null : frame(pts, body);
         if (frame == null) return false;
         clearCx = frame[0]; clearCz = frame[1]; clearMinY = frame[2]; clearH = frame[3];
         profile(pts, body, clearCx, clearCz, clearMinY, clearH);
         if (!skinTable(CLEAR_SKIN)) return false;
-        clearStyle = cloth ? STYLES[wear >> 6 & 7] : null;
+        clearStyle = coat ? RAINCOAT_STYLE : cloth ? STYLES[wear >> 6 & 7] : null;
         clearLeafLift = leafLift((wear >> 9 & 15) / 15f);
-        clearTop = (cloth ? Math.max(clearStyle.back, clearStyle.front) : LEAF_TOP_BACK) + CLEAR_RIM + CLEAR_FADE;
+        clearTop = (clearStyle != null ? Math.max(clearStyle.back, clearStyle.front) : LEAF_TOP_BACK) + CLEAR_RIM + CLEAR_FADE;
         return true;
     }
 
@@ -629,6 +633,22 @@ final class CareWearRenderer {
                 for (int end = 0; end < 2; end++) {
                     float at = a + (end == 0 ? -.13f : .1f), drop = end == 0 ? .07f : .11f;
                     cube(b, pose, style.trim, light, overlay, clothPoint(f - drop, at, (style.fold + .045f) * h, cx, cz, minY, h, PT), .042f * h, POMPOM_UV);
+                }
+            }
+            case BUTTONS -> {
+                // Simple raincoat front placket seam and two dark brown snap buttons down the center below the mouth.
+                float front = (float) (-Math.PI / 2), top = topAt(front) - bandAt(front);
+                if (style.accent != null) {
+                    float pu = (POMPOM_UV[0] + 4) / 64f, pv = (POMPOM_UV[1] + 4) / 64f, liftStrip = .008f * h;
+                    float[] p0 = clothPoint(CUP_BASE, front - .05f, liftStrip, cx, cz, minY, h, new float[3]);
+                    float[] p1 = clothPoint(CUP_BASE, front + .05f, liftStrip, cx, cz, minY, h, new float[3]);
+                    float[] p2 = clothPoint(top, front + .05f, liftStrip, cx, cz, minY, h, new float[3]);
+                    float[] p3 = clothPoint(top, front - .05f, liftStrip, cx, cz, minY, h, new float[3]);
+                    quad(b, pose, style.accent, light, overlay, 0, 0, -1, pu, pv, pu, pv, pu, pv, pu, pv, p0, p1, p2, p3);
+                }
+                for (float t : new float[]{.35f, .72f}) {
+                    float f = CUP_BASE + (top - CUP_BASE) * t;
+                    cube(b, pose, style.trim, light, overlay, clothPoint(f, front, .016f * h, cx, cz, minY, h, PT), .022f * h, POMPOM_UV);
                 }
             }
             default -> { }

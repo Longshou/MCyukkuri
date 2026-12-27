@@ -168,6 +168,7 @@ final class Courtship {
     private static boolean contactReady(YukkuriEntity body) {
         var s = Participation.snapshot(body);
         return s.physicalBase(s.aboard(), false, false) && !body.isVehicle()
+                && !body.pet().care().raincoated()
                 && !body.pet().busy() && body.body().coreIntact()
                 && !body.grieving() && !body.predator().active();
     }
@@ -252,6 +253,7 @@ final class Courtship {
     boolean ready(boolean needHome) {
         var s = Participation.snapshot(o.entity());
         return o.entity().status().identity().canConceive()&&o.adult()&&!o.sterile()&&!o.elder()&&o.recovery()==0
+                &&!o.entity().pet().care().raincoated()
                 &&s.physicalBase(s.aboard(), false, false)&&o.entity().body().coreIntact()
                 &&!o.entity().predator().active()&&!o.entity().agitation().blocksCourtship()
                 &&!o.entity().pet().busy()&&!o.entity().grieving()

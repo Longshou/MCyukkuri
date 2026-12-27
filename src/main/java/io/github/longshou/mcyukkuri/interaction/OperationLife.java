@@ -260,7 +260,7 @@ public final class OperationLife {
     boolean allowsWhileHeld(CareAction action){
         return switch(action){
             case COLD,FLICK,TAKE_ACCESSORY -> true;
-            case UNWRAP -> inHand();
+            case UNWRAP,REMOVE_RAINCOAT -> inHand();
             case RUB,PRAISE,GRIP -> pose==Pose.LIFT&&setDown==null;
             default -> false;
         };
@@ -534,6 +534,7 @@ public final class OperationLife {
             case QUESTION -> entity.pet().conscience().questioned(player,Interrogation.Kind.QUESTION);
             case REMOVE_BADGE -> entity.pet().confiscate(player);
             case UNWRAP -> entity.leafSwaddle().worn()?entity.leafSwaddle().takenOff(player):entity.pet().care().takeOffSwaddle(player);
+            case REMOVE_RAINCOAT -> entity.pet().care().takeOffRaincoat(player);
             case RELEASE -> release(player);
             case CMD_COME -> entity.pet().care().commands().give(player,CommandMath.Command.COME);
             case CMD_FOLLOW -> entity.pet().care().commands().give(player,CommandMath.Command.FOLLOW);

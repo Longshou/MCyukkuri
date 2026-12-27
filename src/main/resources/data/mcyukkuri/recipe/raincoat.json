@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {"item": "minecraft:leather"},
+    {"item": "minecraft:leather"},
+    {"item": "minecraft:honeycomb"},
+    {"item": "minecraft:yellow_dye"}
+  ],
+  "result": {"id": "mcyukkuri:raincoat", "count": 1}
+}

@@ -2017,6 +2017,86 @@ add('swaddle_grown', 'meadow', '成体宠物穿襁褓：得意、害羞与怕冷
                        r'\[interaction\] reimu [^\n]*swaddle on player=\S+ style=knit feeling=warm'],
                forbid=[r'\[body\][^\n]* invariant\b']))
 
+# Grown pets with the raincoat (MD-67): dry in rain vs bare control, water pool still wets, blocks mating, live birth asks & hurts newborn.
+_rc_chest = ','.join(
+    f'{{Slot:{i}b,id:"{item}",count:{cnt}}}'
+    for i, (item, cnt) in enumerate((('mcyukkuri:raincoat', 2), ('minecraft:leather', 4), ('minecraft:honeycomb', 2), ('minecraft:yellow_dye', 2)))
+)
+add('raincoat', 'meadow', '成体雨衣：雨中不湿、水池仍湿、禁配与临产求脱', '成体雨衣：雨中不湿、水池仍湿、禁配与临产求脱',
+    '雨天的草地：中间穿着雨衣的魔理沙待在雨里不会湿、也不躲雨，旁边的裸身灵梦会淋湿并跑向西边石檐；'
+    '东边水池里的爱丽丝穿着雨衣仍会进水打湿，雨衣不会自动脱落；北边一对成体有一只穿雨衣，不会求偶交配；'
+    '南边大窝里临产胎生的灵梦穿着雨衣，会主动找主人开口求脱下，不脱就分娩会压伤新生儿。'
+    '箱子和背包备有雨衣及合成材料（2 皮革＋1 蜜脾＋1 黄色染料）。',
+    '约 1 分钟', [
+        # West 4x4 stone roof for bare pet fleeing rain
+        box(-9, 2, -2, -5, 2, 1, 'minecraft:stone_bricks'),
+        *(box(x, 0, z, x, 1, z, 'minecraft:stone_brick_wall') for x in (-9, -5) for z in (-2, 1)),
+        # East 3x3 shallow water pool
+        box(5, -1, -1, 7, -1, 1, 'minecraft:water[level=0]'),
+        # South nest canopy for near-term pregnant mother
+        box(-8, 2, 3, -5, 2, 6, 'minecraft:stone_bricks'),
+        *(box(x, 0, z, x, 1, z, 'minecraft:stone_brick_wall') for x in (-8, -5) for z in (3, 6)),
+        *large_nest(-7, 4, 'mcyukkuri:large_wild_nest'),
+        block(0, 0, 4, 'minecraft:crafting_table'),
+        block(2, 0, 4, f'minecraft:chest[facing=north]{{Items:[{_rc_chest}]}}'),
+        yk('reimu', -2, 0, 'rc_bare', stage='adult', grade=1, label='未穿对照', boldness=30, intelligence=60,
+           nutrition=90, energy=100, hygiene=100), *own('rc_bare'),
+        yk('marisa', 0, 0, 'rc_dry', stage='adult', grade=1, label='雨衣', lead=True, boldness=45, intelligence=60,
+           nutrition=90, energy=100, hygiene=100), *own('rc_dry'),
+        yk('alice', 6, 0, 'rc_pool', dy=-0.6, stage='adult', grade=1, label='水池雨衣', boldness=55, intelligence=60,
+           nutrition=90, energy=100, hygiene=100), *own('rc_pool'),
+        yk('reimu', 1, -5, 'rc_mate_a', label='雨衣禁配', **pair_ready()), *own('rc_mate_a'),
+        yk('marisa', 3, -5, 'rc_mate_b', label='配对对照', **pair_ready()), *own('rc_mate_b'),
+        yk('reimu', -6.5, 5.2, 'rc_mother', label='临产穿雨衣', friendliness=85, attachment=90, intelligence=75,
+           **pair_ready()), *own('rc_mother'),
+        yk('marisa', -4, 4, 'rc_father', label='父油', **pair_ready()), *own('rc_father'),
+        f'data modify entity {sel("rc_pool")} YukkuriPet.Care merge value {{Raincoat:1b}}',
+        f'data modify entity {sel("rc_pool")} YukkuriPet.Care.WearOwner set from entity @s UUID',
+        f'data modify entity {sel("rc_mate_a")} YukkuriPet.Care merge value {{Raincoat:1b}}',
+        f'data modify entity {sel("rc_mate_a")} YukkuriPet.Care.WearOwner set from entity @s UUID',
+    ],
+    at_spawn=[
+        f'yukkuri scenario bond {sel("rc_mother")} {sel("rc_father")}',
+        home('rc_mother', -7, 4),
+        f'yukkuri scenario birth {sel("rc_mother")} {sel("rc_father")} caught',
+        f'data modify entity {sel("rc_mother")} YukkuriPet.Care merge value {{Raincoat:1b}}',
+        f'data modify entity {sel("rc_mother")} YukkuriPet.Care.WearOwner set from entity @s UUID',
+    ],
+    give=['mcyukkuri:raincoat 2', 'minecraft:leather 4', 'minecraft:honeycomb 2', 'minecraft:yellow_dye 2',
+          'minecraft:crafting_table 1'],
+    env={'time': 'noon', 'weather': 'rain'},
+    reads=[('读裸身对照', f'yukkuri status {sel("rc_bare")} raw'),
+           ('读雨中雨衣', f'yukkuri status {sel("rc_dry")} raw'),
+           ('读水池雨衣', f'yukkuri status {sel("rc_pool")} raw'),
+           ('读禁配对', f'yukkuri status {sel("rc_mate_a")} raw'),
+           ('读临产母油', f'yukkuri status {sel("rc_mother")} raw')],
+    vantage=(0, 8, 180, 20),
+    smoke=dict(ticks=900, commands=[
+        (10, 'yukkuri scenario tool_operator enter'),
+        (11, f'yukkuri scenario owner_at {sel("rc_bare")} watch'),
+        (12, f'yukkuri scenario owner_at {sel("rc_dry")} watch'),
+        (13, f'yukkuri scenario owner_at {sel("rc_pool")} watch'),
+        (14, f'yukkuri scenario owner_at {sel("rc_mate_a")} watch'),
+        (15, f'yukkuri scenario owner_at {sel("rc_mate_b")} watch'),
+        (16, f'yukkuri scenario owner_at {sel("rc_mother")} watch'),
+        (17, f'yukkuri scenario owner_at {sel("rc_father")} watch'),
+        (29, f'execute at {sel("rc_dry")} positioned ~ ~ ~-1.5 run yukkuri scenario tool_operator move'),
+        (30, f'item replace entity {OPERATOR} weapon.mainhand with mcyukkuri:raincoat'),
+        (31, f'yukkuri scenario exam_counter open {sel("rc_dry")}'),
+        (90, f'execute at {sel("rc_mother")} positioned ~ ~ ~-1.8 run yukkuri scenario tool_operator move'),
+        (200, f'yukkuri status {sel("rc_bare")} raw'),
+        (201, f'yukkuri status {sel("rc_dry")} raw'),
+        (202, f'yukkuri status {sel("rc_pool")} raw'),
+        (450, f'execute at {sel("rc_dry")} positioned ~ ~ ~-1.5 run yukkuri scenario tool_operator move'),
+        (451, f'yukkuri scenario care_click {sel("rc_dry")} wheel_remove_raincoat'),
+        (780, 'yukkuri scenario tool_operator leave')],
+               expect=[r'\[interaction\] marisa [^\n]*raincoat on player=\S+ wetness=',
+                       r'\[interaction\] marisa [^\n]*raincoat off reason=owner player=\S+',
+                       r'\[request\][^\n]*started kind=UNCOAT owner=\S+ raincoat=true',
+                       r'\[family\][^\n]*birth raincoat injury mother=\S+ lost='],
+               forbid=[r'\[body\][^\n]* invariant\b',
+                       r'\[interaction\] alice [^\n]*raincoat off\b']))
+
 def lead_walk_check(window):
     """The refused lead is tried once; the owner's pet hops, is alarmed and relieved in order;
     every stray strains in bouts that each end, is spent once, and never strains after that; every stray answered snap-on and release."""
