@@ -39,8 +39,6 @@ import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.HungerFace;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
 import io.github.longshou.mcyukkuri.rare.MyonLife;
@@ -60,6 +58,8 @@ import net.neoforged.neoforge.event.VanillaGameEvent;
 public final class ForageGoal extends DriveGoal {
     private final YukkuriEntity entity;
     private BlockPos target;
+    /** The dry cell the body takes {@link #target} from: the plant itself on land, the bank above a water plant. */
+    private BlockPos stand;
     private BlockPos searchSpot;
     private Vec3 walkStart;
     /** A plant whose walk stalled: the next search passes it over once, so the same tuft is not re-picked at once. */
@@ -111,11 +111,13 @@ public final class ForageGoal extends DriveGoal {
         }
     }
 
-    private boolean grass(BlockPos pos) { return level().hasChunkAt(pos) && Grazing.edible(level().getBlockState(pos)); }
-    private boolean edible(BlockPos pos) { return grass(pos) && entity.life().seeksFood(new ItemStack(Items.SHORT_GRASS)); }
-    /** This goal searches the meadow grass: a diet whose own plants are other ones (the water plants of an aquatic Marisa) has no
-     *  search and no sweep here, so hunger never walks it inland after food it does not pick. */
-    private boolean grazes() { return entity.profile().diet().edible(Blocks.SHORT_GRASS.defaultBlockState()); }
+    private Diet diet() { return entity.profile().diet(); }
+    private boolean edible(BlockPos pos) {
+        return level().hasChunkAt(pos) && diet().edible(level().getBlockState(pos)) && seeksPlants();
+    }
+    /** Whether it would eat the plant its diet picks (the meadow grass, or an aquatic Marisa's water plants). */
+    private boolean seeksPlants() { return entity.life().seeksFood(diet().sample()); }
+    private boolean grazes() { return diet().picks(); }
     /** A parent not yet hungry herself leaves the plants to the meal she owes her hungry child (below 40 her own hunger wins). */
     private boolean feedsChildFirst() { return entity.life().nutrition() >= 40 && entity.family().hasChildAwaitingFeed(); }
     /** A plant out in the cold is not worth leaving a warm place for unless the body is truly hungry (below 30 it goes out anyway). */
@@ -137,7 +139,7 @@ public final class ForageGoal extends DriveGoal {
                 && !entity.groupInteraction().active() && entity.life().raidDen() == null
                 && !entity.settlement().duties().pit().penned() && EventHooks.canEntityGrief(level(), entity)
                 && grazes() && entity.life().canEat()
-                && (nutrition < HungerDrive.URGENT || entity.life().seeksFood(new ItemStack(Items.SHORT_GRASS)) && !entity.family().keepsToParent())
+                && (nutrition < HungerDrive.URGENT || seeksPlants() && !entity.family().keepsToParent())
                 && !SettlementSeasons.forageBlocked(entity) && !feedsChildFirst() && !yieldsToMarch()
                 && !yieldsToBadgeBeg() && !entity.forageTrip().provisioningFirst();
     }
@@ -353,39 +355,35 @@ public final class ForageGoal extends DriveGoal {
     private double searchSpeed() { return entity.life().nutrition() < 20 ? 1.12 : 1; }
     private void findFood(int reach, int nearReach) {
         var found = new ArrayList<BlockPos>();
-        boolean seeksGrass = entity.life().seeksFood(new ItemStack(Items.SHORT_GRASS));
         var centre = entity.blockPosition();
         var level = level();
-        var probe = new BlockPos.MutableBlockPos();
         // Food within reach is a plant on that column's own ground, whatever its height: a member standing on the burrow
         // hill top sees the meadow below it (a few layers around its own feet never showed it anything down there).
-        if (seeksGrass) for (int dx = -reach; dx <= reach; dx++) for (int dz = -reach; dz <= reach; dz++) {
+        if (seeksPlants()) for (int dx = -reach; dx <= reach; dx++) for (int dz = -reach; dz <= reach; dz++) {
             int x = centre.getX() + dx, z = centre.getZ() + dz;
             if (!level.hasChunkAt(x, z)) continue;
             if (Math.max(Math.abs(dx), Math.abs(dz)) > nearReach && ((dx ^ dz) & 1) != 0) continue;
-            int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-            for (int y = top; y <= top + 1; y++) {
-                if (Grazing.edible(level.getBlockState(probe.set(x, y, z)))) found.add(probe.immutable());
-            }
+            diet().column(level, x, z, found::add);
         }
-        target = null; int tests = 0, skippedNear = 0;
+        target = null; stand = null; int tests = 0, skippedNear = 0;
         var failed = new ArrayList<BlockPos>();
         for (var sites = ForageThreat.plantSites(entity, found).iterator(); sites.hasNext();) {
             var pos = sites.next();
-            if (!WeatherReaction.allowsStep(entity,pos) || !entity.life().dryStand(pos)
-                    || !entity.family().allowsForageWalk(Vec3.atBottomCenterOf(pos))) continue;
+            var at = diet().stand(entity, pos);
+            if (at == null || !WeatherReaction.allowsStep(entity,at) || !entity.life().dryStand(at)
+                    || !entity.family().allowsForageWalk(Vec3.atBottomCenterOf(at))) continue;
             if (pos.equals(stalledPlant)) continue;
             // A failed route rules out its neighbours, so each test samples another pocket instead of the same cliff.
             if (failed.stream().anyMatch(f -> f.distSqr(pos) < 25)) { skippedNear++; continue; }
             if (++tests > HungerDrive.sweepAttempts(entity.life().nutrition())) break;
-            if (entity.life().reachable(pos, false)) { target = pos; break; }
+            if (entity.life().reachable(at, false)) { target = pos; stand = at; break; }
             failed.add(pos);
         }
         int testedCount = Math.min(tests, HungerDrive.sweepAttempts(entity.life().nutrition())), skipped = skippedNear;
         GameplayLog.limited(entity, "forage", "scan", 400, "forage scan found={} tested={} skippedNear={} reach={}",
                 () -> new Object[]{found.size(), testedCount, skipped, reach});
         stalledPlant = null;
-        if (target != null && tooColdToGraze(target)) target = null;
+        if (target != null && tooColdToGraze(stand)) target = null;
         scanMissed = target == null;
     }
     private void beginPrepared() {
@@ -469,18 +467,19 @@ public final class ForageGoal extends DriveGoal {
             }
             return;
         }
-        if (entity.distanceToSqr(Vec3.atBottomCenterOf(target)) < 1) {
-            // One bite takes the plant back one growth stage (Grazing); it grows again on game time, so the meadow lasts.
-            if (Grazing.edible(level().getBlockState(target))
-                    && entity.life().seeksFood(new ItemStack(Items.SHORT_GRASS))
-                    && entity.life().beginCropMeal(new ItemStack(Items.SHORT_GRASS), () -> Grazing.graze(level(), target))) {
-                GameplayLog.event(entity, "forage", "gathered item={} count=1 source={} holder=mouth", Items.SHORT_GRASS, target);
-            }
+        var foot = Vec3.atBottomCenterOf(stand);
+        if (entity.distanceToSqr(foot) < 1) {
+            // One bite picks the plant ({@link Diet#harvest}); it grows again on game time, so the meadow and the rim last.
+            var plant = target;
+            var serving = diet().yield(level().getBlockState(plant));
+            if (diet().reaches(entity, stand, plant) && !serving.isEmpty() && entity.life().seeksFood(serving)
+                    && entity.life().beginCropMeal(serving.copy(), () -> diet().harvest(level(), plant))) {
+                GameplayLog.event(entity, "forage", "gathered item={} count=1 source={} holder=mouth", serving.getItem(), plant);
+            } else stalledPlant = plant;
             finished = true;
             stop();
         } else {
-            Vec3 stand = Vec3.atBottomCenterOf(target);
-            var move = targetWalk.tick("forage_plant", entity, stand, searchSpeed(), () -> entity.distanceToSqr(stand) < 1);
+            var move = targetWalk.tick("forage_plant", entity, foot, searchSpeed(), () -> entity.distanceToSqr(foot) < 1);
             if (move == IntentRunner.Result.EXHAUSTED || move == IntentRunner.Result.LOST) {
                 GameplayLog.limited(entity, "forage", "blocked_food", 200, "food path blocked target={} stalled={}", target, move);
                 stalledPlant = target;
@@ -496,6 +495,6 @@ public final class ForageGoal extends DriveGoal {
         holderWalk.stop(); holderWalking = false;
         running = false; finished = false; searchSpot = null; walkStart = null; scanMissed = false; attendingHolder = false; faceHold.reset();
         bitePauseUntil = 0;
-        target = null; entity.getNavigation().stop();
+        target = null; stand = null; entity.getNavigation().stop();
     }
 }
