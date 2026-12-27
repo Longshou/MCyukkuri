@@ -251,11 +251,12 @@ final class FamilyFeeding {
         };
     }
 
+    /** The never-fed newborn's first meal is as urgent as starvation. */
+    private boolean urgent(YukkuriEntity child) { return child.life().nutrition()<30||!child.childhood().firstMealDone(); }
+
     /** A parent chooses once per viable child-care opportunity; attachment never enters this choice. */
     private boolean acceptsCare(YukkuriEntity child) {
-        // The never-fed newborn's first meal is as urgent as starvation: the parent's draw takes the urgent chance.
-        boolean urgent=child.life().nutrition()<30||!child.childhood().firstMealDone();
-        var decision=o.careDecisions().decide(child,CareDecisionLedger.Need.FEED,urgent);
+        var decision=o.careDecisions().decide(child,CareDecisionLedger.Need.FEED,urgent(child));
         if(!decision.newDecision())return decision.accepted();
         boolean accepted=decision.accepted();
         o.entity().getLookControl().setLookAt(child,20,20);
@@ -637,7 +638,7 @@ final class FamilyFeeding {
     private boolean hand(YukkuriEntity child) {
         if(carrying().isEmpty())return false;
         boolean handed=child.family().needsMash() ? child.life().beginParentMeal(o.entity(),carrying()) : child.life().beginMeal(carrying(),o.entity().getUUID(),true);
-        if(!handed)return false;
+        if(!handed){o.careDecisions().turnedDown(child,CareDecisionLedger.Need.FEED,urgent(child));return false;}
         o.entity().pet().discovery().fed(o.entity(), child);
         GameplayLog.event(o.entity(),"family","feed handed to meal child={} item={} mealTicks={} nutrition={}",
                 child.getUUID(),carrying(),child.life().mealTicks(),child.life().nutrition());
