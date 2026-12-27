@@ -103,7 +103,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/hat_vessel.json": "b526237d967de2ddb8565a439bf890d64c199c81",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/aquatic_basin_hat.json": "865589648913dfa4e13ec421ab0028074fa2b78e",
-      "standards/yukkuri-library/expressions/registry.json": "19e7b0fa8d47f3a5b16b88c73a260aefaa37b11f",
+      "standards/yukkuri-library/expressions/registry.json": "c3bc88a087f6f311486ba6a636f6aa53a50363ce",
       "standards/yukkuri-library/interactions/aquatic-marisa-hat/README.md": "cd25b7d064ad385837151fe1d525a014757e6547",
       "standards/yukkuri-library/interactions/aquatic-marisa-hat/build.py": "ee62431e8192b021da0ad99735461adb3e4b2703",
       "standards/yukkuri-library/interactions/aquatic-marisa-hat/export.py": "7807fde75253dff0fd4d507191dfac77ec1a9dab",
@@ -181,7 +181,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/side_profile.json": "76853fe8faf682c7fd9fc505841c8019b0afbe5d",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/aquatic_basin_hat.json": "865589648913dfa4e13ec421ab0028074fa2b78e",
-      "standards/yukkuri-library/expressions/registry.json": "19e7b0fa8d47f3a5b16b88c73a260aefaa37b11f",
+      "standards/yukkuri-library/expressions/registry.json": "c3bc88a087f6f311486ba6a636f6aa53a50363ce",
       "standards/yukkuri-library/interactions/toilet-contact/recipe.json": "7409a5e32adec1e9a7cb397b41caffe9b4fc2fab"
     }
   },
@@ -196,14 +196,17 @@
     "source:standards/yukkuri-library/interactions/aquatic-marisa-hat/export.py": "f40ceaa2f652b8fa",
     "source:standards/yukkuri-library/interactions/marisa-hat-vessel/build.py": "077c7e7b380b337e"
   },
+  "untraced": [
+    "java"
+  ],
   "ledger": {
     "path": "art/source/motion-corrections/manifest.json",
     "kind": "motion_corrections",
-    "blob": "9b49ccb5913a7bcd26dc7f67c4aa25e456e148e8",
+    "blob": "aca2f010f7f719b6d26faaad1d840390cd178ed7",
     "inputs_digest": "a074de94804b4c8214e6009281af2e848552fd6ada126b9692b5b4f75b29cbbd",
-    "outputs_digest": "91972b46d9c583ea17449a5d290d1a191af2d008501160bb7791c7ac52c516b6"
+    "outputs_digest": "6a7558187a143c42f4b7a8877b21ef389698ca6fdba18aaf8416f8287d25d85b"
   },
   "input_slices": {
-    "texture_names": "425bd274b1e5e0d5f7d8119241f5a29a8ebd85e446d0ef784765dafdd28b0c6a"
+    "texture_names": "f5668d4d6c2f04aa56e8f979624732104725e2da425607786a4f31bde0c6c4ec"
   }
 }

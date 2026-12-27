@@ -6,7 +6,7 @@
   "code": {
     "scripts/FaceUsage.java": "910c91593c5aa1bda3fe3608deffc2eb252e2c0d",
     "scripts/asset_export_checks.py": "1f1ad82688b1eab135af612622ad35d9c6e4234a",
-    "scripts/check_face_parts.py": "0abda6681d705568f7e5ad8fab92ef6dc705441d",
+    "scripts/check_face_parts.py": "01cf4746a053925523362451f362f4a7aaa834c3",
     "scripts/export_ecology_expressions.py": "f6efb362648515f9a019fc5358f7cbb67cd1ca02",
     "scripts/export_living_assets.py": "b70be46266b5b3dca4ba585ab5541c9fa28a4436",
     "scripts/export_peripheral_assets.py": "697b4b6905a14f8ca61c7bc52f25440b08cd4e89",
