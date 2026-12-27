@@ -261,10 +261,10 @@ public final class DailyLife {
                     // Its own pressing need comes before being nuzzled; one already nuzzled bears it down to the danger line.
                     && (continuing ? Participation.hasReserve(s, true) : !s.urgentNeed())
                 : Participation.can(s, Participation.Kind.PLAY, continuing)
-                    || (exercise && e.life().constipated() || continuing && e.dailyLife().inContact() && e.dailyLife().nuzzlePartnerId() >= 0)
+                    || (exercise && e.life().dryConstipated() || continuing && e.dailyLife().inContact() && e.dailyLife().nuzzlePartnerId() >= 0)
                         && Participation.can(s, Participation.Kind.COMFORT, continuing);
         return kindOk
-                && (continuing || exercise && e.life().constipated() || !e.family().listeningToBeckon())
+                && (continuing || exercise && e.life().dryConstipated() || !e.family().listeningToBeckon())
                 && (comfortReceiver || wellAndFree(e, continuing))
                 && dailyFree(e, continuing, playerInvited);
     }
@@ -400,7 +400,7 @@ public final class DailyLife {
     }
     public boolean begin(Kind kind) { return kind != Kind.NUZZLE && begin(kind, null, false, false); }
     private static boolean permitsPerformance(YukkuriEntity leader, Entity companion, Kind kind) {
-        boolean optional = kind == Kind.SING || kind == Kind.DANCE || kind == Kind.EXERCISE && !leader.life().constipated();
+        boolean optional = kind == Kind.SING || kind == Kind.DANCE || kind == Kind.EXERCISE && !leader.life().dryConstipated();
         return leader.outing().permitsPerformance(optional)
                 && (!(companion instanceof YukkuriEntity peer) || peer.outing().permitsPerformance(optional));
     }
@@ -408,7 +408,7 @@ public final class DailyLife {
     private boolean canBegin(Kind kind, Entity companion) { return canBegin(kind, companion, false); }
     private boolean canBegin(Kind kind, Entity companion, boolean playerInvited) {
         if (!permitsPerformance(entity, kind == Kind.NUZZLE ? companion : null, kind)) return false;
-        if ((kind == Kind.SING || kind == Kind.DANCE || kind == Kind.EXERCISE && !entity.life().constipated())
+        if ((kind == Kind.SING || kind == Kind.DANCE || kind == Kind.EXERCISE && !entity.life().dryConstipated())
                 && (entity.keepsake().fetchingDoll() || entity.walkingToPlayground() || PlayWant.seesPlayable(entity, 24))) return false;
         boolean doll = kind == Kind.NUZZLE && companion instanceof PlacedDollEntity;
         if (entity.level().isClientSide || !(doll ? dollAvailable(entity, false) : available(entity, false, kind == Kind.EXERCISE, playerInvited))
@@ -597,7 +597,7 @@ public final class DailyLife {
             }
         }
         // 2. Constipated exercise (bodily discomfort).
-        if (entity.life().constipated() && entity.childhood().canExercise() && canBegin(Kind.EXERCISE, null)) {
+        if (entity.life().dryConstipated() && entity.childhood().canExercise() && canBegin(Kind.EXERCISE, null)) {
             out.add(Desire.offer(DOMAIN, "constipated_exercise", null, 56, 0, Tier.ORDINARY,
                     this::selfFacts, () -> "constipated"));
         }
@@ -666,7 +666,7 @@ public final class DailyLife {
             if (s.comforting) return Math.max(48, 38 + 24 * entity.life().personality().temperament().caring());
             return Math.max(48, 35 + 0.30 * affection);
         }
-        if (s.kind == Kind.EXERCISE && entity.life().constipated()) return 56;
+        if (s.kind == Kind.EXERCISE && entity.life().dryConstipated()) return 56;
         return Math.max(32, 18 + 0.28 * boredom);
     }
 

@@ -674,6 +674,65 @@ public final class PetLife {
         }
     }
 
+    /**
+     * A pet wrapped up with something it has to get rid of looks for its owner (docs/features/care-and-life.md, 裹久了便秘): it walks to
+     * where it sees the owner, or last saw it, and asks there (PetRequests).
+     */
+    public static final class SeekOwnerGoal extends DriveGoal {
+        private static final double NEAR = 2.5;
+        private final YukkuriEntity animal;
+        private Vec3 seen;
+        private final GoTo.Travel travel = new GoTo.Travel();
+
+        public SeekOwnerGoal(YukkuriEntity animal) {
+            super(animal);
+            this.animal = animal;
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        private boolean calls() {
+            return animal.pet().isPet() && animal.pet().care().swaddled() && animal.life().wrapAsking() && animal.pet().calm()
+                    && !animal.life().isSleeping() && !animal.isLeashed() && !animal.duty().claimed();
+        }
+
+        private Vec3 ownerAt() {
+            var owner = animal.pet().presentOwner();
+            if (owner != null && Senses.sees(animal, owner)) seen = owner.position();
+            return seen != null && animal.position().distanceToSqr(seen) > NEAR * NEAR ? seen : null;
+        }
+
+        @Override protected boolean eligible() { return calls() && ownerAt() != null; }
+
+        @Override protected List<Desire> wants() {
+            var at = ownerAt();
+            if (at == null) return List.of();
+            var held = animal.drive().held();
+            if (held != null && held.executor() == this) return List.of(held.desire());
+            var cell = BlockPos.containing(at);
+            return List.of(Desire.offer("pet", "seek_owner", cell, 62, Math.sqrt(animal.position().distanceToSqr(at)), Tier.ORDINARY,
+                    () -> List.of(cell), () -> "owner_at=" + cell));
+        }
+
+        @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
+            var at = ownerAt();
+            if (at == null || !travel.admits(animal, at)) return false;
+            GameplayLog.event(animal, "pet", "wrap seek owner at={}", GameplayLog.at(at));
+            return true;
+        }
+
+        @Override public ExecutorGate.Step advance() {
+            var at = ownerAt();
+            if (!calls() || at == null) return ExecutorGate.Step.DONE;
+            var result = travel.tick("pet_seek_owner", animal, at, .8, () -> animal.position().distanceToSqr(at) <= NEAR * NEAR);
+            if (result == IntentRunner.Result.RUNNING) return ExecutorGate.Step.RUNNING;
+            // At the last place with nobody to be seen there, or no way to it: wait until the owner is seen again.
+            seen = null;
+            return ExecutorGate.Step.DONE;
+        }
+
+        @Override public void end(String reason) { travel.stop(); }
+    }
+
     /** Where a stray steps away to after its badge was taken, or a pet bolts after a grip release, or chases a departing former owner. */
     private Vec3 stepStand;
     private double stepSpeed;

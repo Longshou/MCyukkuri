@@ -13,7 +13,6 @@ import io.github.longshou.mcyukkuri.cognition.SkillMath;
 import io.github.longshou.mcyukkuri.entity.RemainsEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.family.LeafSwaddle;
 import io.github.longshou.mcyukkuri.headwear.JunkHeadwear;
 import io.github.longshou.mcyukkuri.life.Consumables;
 import io.github.longshou.mcyukkuri.life.Facilities;
@@ -664,7 +663,6 @@ public final class BodyLife {
         else wounds.set(index,wound.heal());
         GameplayLog.event(entity,"body","wound healing {}/{}:{} -> {}; wound={}",wound.kind().id(),wound.shape().id(),wound.severity(),Math.max(0,wound.severity()-1),wound.id());}
     /** Must exceed the ordinary 1-health/600-tick food regeneration even on a small child. */
-    public void swaddleRetentionDamage(){damage(1+entity.getMaxHealth()*.08f,LeafSwaddle.RETENTION);}
     private static final String STEM_DEPLETION="stem_nutrition_depletion";
     public void stemDepletionDamage(float amount){damage(entity.damageSources().starve(),amount,STEM_DEPLETION);}
     public boolean stemDepleting(){return internalDamageCause.equals(STEM_DEPLETION);}
@@ -721,9 +719,6 @@ public final class BodyLife {
         if(settled||!(entity.level() instanceof ServerLevel level))return;
         if(source!=null&&source.is(DamageTypes.FELL_OUT_OF_WORLD))return;
         String internal=internalDeathCause();
-        // Retention kills by holding everything in: nothing came out, so the body keeps its whole filling and its swollen shape
-        // (lead decision, art decision wp-eu full pass) instead of the empty-corpse balance of a body worn down to 0 health.
-        if(LeafSwaddle.RETENTION.equals(internal))deathFood=BodyFood.capacity(entity);
         var mouth=entity.component(YukkuriComponents.MOUTH);
         var carried=mouth.itemsForRemains();
         int paperSheets=entity.life().paperCoverCount();

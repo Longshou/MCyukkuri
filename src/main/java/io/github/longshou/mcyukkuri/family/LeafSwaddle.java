@@ -7,6 +7,8 @@ import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.SceneHold;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
+import io.github.longshou.mcyukkuri.intent.GoTo;
+import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy.Purpose;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
@@ -49,10 +51,8 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 public final class LeafSwaddle implements CareGoal.Work {
     /** Leaf blocks harvested for one wrap: the swaddle is a single leaf worn like a diaper (user ruling, docs/FEATURES.md). */
     public static final int LEAVES_PER_WRAP = 1;
-    /** A closed wrap asks for care from this bowel load (the ordinary toilet minimum); at the urgent load it soils the wrap. */
+    /** A new wrap goes on a young under the first bowel load; at the second a young not yet stuck soils the wrap. */
     public static final int CARE_URGE = 40, SOIL_URGE = 90;
-    /** The internal cause of a death by retention (BodyLife); the remains keep the wrap under REMAINS_KEY. */
-    public static final String RETENTION = "swaddle_retention", REMAINS_KEY = "LeafSwaddle";
     /** Stool loads a wrap holds; a further load overflows onto the ground. */
     public static final int MAX_SOIL = 3;
     /** Effect period of a worn wrap, ticks: a clean wrap restores 1 hygiene and eases 1 unease; each soiled load costs as much. */
@@ -65,16 +65,17 @@ public final class LeafSwaddle implements CareGoal.Work {
     static final int CARRY_LIMIT = 2400;
     static final int FOLD_TICKS = 60;
     private static final int SEARCH_RADIUS = 12, LEAF_RADIUS = 16, REFUSAL_TICKS = 1200, PHASE_LIMIT = 300, GATHER_LIMIT = 900, SOIL_RETRY = 100;
+    /** A young unwrapped where it is warm is left bare this long before this parent thinks of wrapping it again. */
+    private static final int AIRED_TICKS = 6000;
 
-    private enum Task { NONE, GATHER, FOLD, WRAP, UNWRAP, ASSIST, CLEAN, REWRAP }
+    private enum Task { NONE, GATHER, FOLD, WRAP, UNWRAP, ASSIST, ESCORT, CLEAN, REWRAP }
 
     private final YukkuriEntity entity;
     private final PlantBedding plants;
     // child side: the wrap on this body
     private boolean worn, open;
     private double soil;
-    // Project design: roughly 1.25 / 2.5 / 3.75 days, shifted by innate constitution.
-    // The same value decays after release; no second recovery or stage ledger.
+    // How stale the stool in the wrap has grown, in ticks shifted by constitution: the leaf's colour and its smell, nothing more.
     private int neglect;
     private static final int NEGLECT_BAND = 30000, RECOVERY_RATE = 12;
     private int wearClock, openClock;
@@ -88,6 +89,7 @@ public final class LeafSwaddle implements CareGoal.Work {
     private UUID target;
     private static final int POLL_TICKS = 40;
     private final CareScan scan = new CareScan();
+    private final GoTo.Travel escortWalk = new GoTo.Travel();
     private int contactTicks, taskTicks, carryIdle;
     private long gatherRetryAt;
     private boolean barrenDeclined;
@@ -100,15 +102,10 @@ public final class LeafSwaddle implements CareGoal.Work {
     public boolean worn() { return worn; }
     public boolean open() { return worn && open; }
     public double soil() { return soil; }
-    private double constitution() {
-        return entity.profile().traits().might() / entity.profile().traits().fatigue()
-                * (.9 + entity.life().personality().selfControl() / 500.0);
-    }
-    private double neglectAge() { return neglect / constitution(); }
+    private double neglectAge() { return neglect / entity.life().constitution(); }
     public int neglectStage() { return wrapped() && soil > 0 ? Math.min(4, 1 + (int)(neglectAge() / NEGLECT_BAND)) : 0; }
-    /** Presentation and appetite read the one child-side authority, including recovery after unwrapping. */
-    public float swelling() { return (float)Math.clamp((neglectAge() - NEGLECT_BAND * 1.5) / NEGLECT_BAND, 0, 1); }
-    public boolean retaining() { return neglectStage() >= 3; }
+    /** The leaf-wrapped body's rounding out when stuck (YukkuriLife), and as it goes back down; a cloth hides it. */
+    public float swelling() { return entity.pet().care().swaddled() ? 0 : entity.life().wrapSwelling(); }
     public boolean smells() { return neglectStage() >= 2; }
     /** A closed wrap: the child cannot relieve itself and an involuntary release goes into the wrap. */
     public boolean wrapped() { return worn && !open; }
@@ -124,9 +121,15 @@ public final class LeafSwaddle implements CareGoal.Work {
     }
     /** A closed wrap catches an involuntary release (LifeDoses). */
     public boolean catchesRelease() { return wrapped() && entity.isAlive(); }
-    /** The swaddled child needs a parent: a real urge to go (not a dry, stuck bowel), stool in the wrap, or a wrap left open. */
+    /** The swaddled child needs a parent: it asks to be let out (or is stuck), stool is in the wrap, or the wrap was left open. */
     public boolean needsCare() {
-        return worn && (open || soil > 0 || entity.life().bowel() >= CARE_URGE && !entity.life().constipated());
+        return worn && (open || soil > 0 || entity.life().wrapAsking());
+    }
+
+    /** Care that cannot wait: stool in the wrap, a heavy load held in, or already stuck. */
+    private boolean pressing() {
+        var life = entity.life();
+        return soil > 0 || life.wrapStuck() || Math.max(life.bowel(), life.urine()) >= 70;
     }
 
     public void tick() {
@@ -134,10 +137,6 @@ public final class LeafSwaddle implements CareGoal.Work {
         scan.tick();
         tickCarry();
         if (!wrapped() || soil == 0) changeNeglect(Math.max(0, neglect - RECOVERY_RATE));
-        if (swelling() > 0 && entity.tickCount % 20 == 0) {
-            entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 0, false, false, true));
-            entity.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 40, 0, false, false, true));
-        }
         if (!worn) return;
         String off = !swaddleAge(entity) ? "outgrown"
                 : entity.isOnFire() ? "fire" : entity.isInWaterOrBubble() ? "water" : entity.pet().care().swaddled() ? "cloth_swaddle"
@@ -162,9 +161,7 @@ public final class LeafSwaddle implements CareGoal.Work {
                     "leaf swaddle wear soil={} hygiene={} -> {} unease={} -> {} friendliness={}", soil, hygiene, life.hygiene(),
                     unease, entity.mind().unease(), life.personality().friendliness());
         }
-        if (retaining() && entity.tickCount % 120 == 0) Performances.play(entity, "sad.swaddle_retention", Facts.of("hurt"));
-        if (neglectStage() == 4 && entity.tickCount % EFFECT_TICKS == 0) entity.body().swaddleRetentionDamage();
-        if (needsCare() && entity.tickCount % 120 == 0 && !life.isSleeping() && !entity.isPanicking()) {
+        if (soil > 0 && entity.tickCount % 120 == 0 && !life.isSleeping() && !entity.isPanicking()) {
             Performances.play(entity, "sad.need_care", Facts.of("need_toilet"));
             GameplayLog.limited(entity, "family", "leaf_swaddle.waiting", 1200,
                     "leaf swaddle waiting for care soil={} bladder={} hygiene={} vehicle={}", soil, life.bowel(), life.hygiene(),
@@ -192,7 +189,7 @@ public final class LeafSwaddle implements CareGoal.Work {
         var life = entity.life();
         float bladder = life.bowel(), hygiene = life.hygiene();
         double volume=DetachedItems.wasteAmount(entity), before=soil;
-        if (retaining() || soil+volume <= MAX_SOIL) {
+        if (soil+volume <= MAX_SOIL) {
             life.releaseIntoWrap(); soil+=volume;
             logStageChange(previousStage);
             entity.mind().add(6, "soiled_swaddle");
@@ -266,24 +263,6 @@ public final class LeafSwaddle implements CareGoal.Work {
         logStageChange(previousStage);
     }
 
-    /**
-     * A death by retention: the remains snapshot (RemainsEntity.snapshot, settled before this) already holds the hard wrap with its
-     * leaves, stool volume and swelling, so nothing drops here; the stool stays in the wrap of the remains.
-     */
-    private void keptOnRemains() {
-        GameplayLog.event(entity, "family", "leaf swaddle kept on remains reason=retention leaves={} soil={} stage={} swelling={}",
-                describe(material), soil, neglectStage(), swelling());
-        worn = open = false; openAt = null; soil = wearClock = openClock = 0; material.clear(); wrapper = null;
-    }
-
-    /** What the remains of a retention death keep (RemainsEntity.snapshot, REMAINS_KEY): the wrap's wear bits as drawn on the living
-     *  child (the remains renderer draws the same leaf and swelling), the real stool volume and the real leaves. */
-    public CompoundTag remainsWrap() {
-        var tag = new CompoundTag();
-        tag.putInt("Wear", wearBits()); tag.putDouble("Soil", soil); tag.put("Material", stacks(material));
-        return tag;
-    }
-
     // ---- parent side ----------------------------------------------------------------------------------------------
     /** Discover wrapping at a real care opportunity. Cleaning an existing wrap uses the separate care path. */
     private boolean maker() {
@@ -342,6 +321,7 @@ public final class LeafSwaddle implements CareGoal.Work {
             case WRAP -> contactTicks > 0 ? Behaviors.LEAF_SWADDLE_WRAP : Behaviors.LEAF_SWADDLE_APPROACH;
             case UNWRAP -> contactTicks > 0 ? Behaviors.SWADDLE_UNWRAP : Behaviors.LEAF_SWADDLE_APPROACH;
             case ASSIST -> contactTicks > 0 ? Behaviors.SWADDLE_TOILET_ASSIST : Behaviors.LEAF_SWADDLE_APPROACH;
+            case ESCORT -> Behaviors.LEAF_SWADDLE_APPROACH;
             case CLEAN -> contactTicks > 0 ? Behaviors.SWADDLE_CLEAN : Behaviors.LEAF_SWADDLE_APPROACH;
             case REWRAP -> contactTicks > 0 ? Behaviors.SWADDLE_REWRAP : Behaviors.LEAF_SWADDLE_APPROACH;
             default -> Behaviors.IDLE;
@@ -356,7 +336,12 @@ public final class LeafSwaddle implements CareGoal.Work {
         return touching ? Behaviors.SWADDLE_RECEIVE : Behaviors.CARE_WAIT;
     }
 
-    private static boolean canAssist(YukkuriEntity child) { return child.life().bowel() >= 10 && !child.life().constipated(); }
+    private static boolean canAssist(YukkuriEntity child) { return child.life().bowel() >= 10 && !child.life().dryConstipated(); }
+    /** An unwrapped young old enough to go by itself, with a real load, is taken to its place instead of licked where it lies. */
+    private static boolean walksThere(YukkuriEntity child) {
+        return child.family().stage() != FamilyLife.Stage.BABY && child.childhood().firstToiletDone() && !child.life().constipated()
+                && Math.max(child.life().bowel(), child.life().urine()) >= 40;
+    }
 
     @Override public boolean inContact() { return contactTicks > 0; }
     @Override public boolean refusesWhenDeclined() { return barrenDeclined; }
@@ -378,9 +363,9 @@ public final class LeafSwaddle implements CareGoal.Work {
         for (var child : children) {
             if (!ready(child)) continue;
             var wrap = child.leafSwaddle();
-            boolean urgent = wrap.soil > 0 || child.life().bowel() >= 70;
+            boolean urgent = wrap.pressing();
             if (wrap.needsCare()) {
-                offers.add(CareGoal.offer(entity, child, "tend_wrap", Math.max(child.life().bowel(),
+                offers.add(CareGoal.offer(entity, child, "tend_wrap", Math.max(Math.max(child.life().bowel(), child.life().urine()),
                         100 * entity.life().personality().helpProbability(true, urgent)), urgent));
             } else if (canMake && wrapCandidate(child)
                     && !entity.family().careDecisions().refused(child, CareDecisionLedger.Need.SWADDLE)) {
@@ -398,7 +383,7 @@ public final class LeafSwaddle implements CareGoal.Work {
         refusedUntil.entrySet().removeIf(entry -> entry.getValue() <= entity.level().getGameTime());
         if (need.equals("tend_wrap")) {
             var wrap = child.leafSwaddle();
-            if (!accepts(child, "care", wrap.soil > 0 || child.life().bowel() >= 70)) return false;
+            if (!accepts(child, "care", wrap.pressing())) return false;
             begin(child, !wrap.open ? Task.UNWRAP : canAssist(child) ? Task.ASSIST : Task.CLEAN);
             GameplayLog.event(entity, "family", "leaf swaddle care start child={} open={} soil={} bladder={} hygiene={}",
                     target, wrap.open, wrap.soil, child.life().bowel(), child.life().hygiene());
@@ -495,7 +480,7 @@ public final class LeafSwaddle implements CareGoal.Work {
             case GATHER, FOLD, WRAP -> !canHoldLeaves() ? "mouth_occupied" : !wrapCandidate(child) ? "wrap_not_needed" : task == Task.FOLD && leafCount() < LEAVES_PER_WRAP ? "leaves_missing"
                     : task == Task.WRAP && !folded ? "not_folded" : null;
             case UNWRAP -> wrap.wrapped() ? null : "wrap_not_closed";
-            case ASSIST -> canAssist(child) ? null : child.life().constipated() ? "constipated" : "no_load";
+            case ASSIST -> canAssist(child) ? null : child.life().dryConstipated() ? "constipated" : "no_load";
             case REWRAP -> wrap.open() ? null : "wrap_not_open";
             default -> null;
         };
@@ -520,6 +505,7 @@ public final class LeafSwaddle implements CareGoal.Work {
                 GameplayLog.event(entity, "family", "leaf swaddle folded child={} leaves={}", target, describe(leaves()));
                 stop("done");
             }
+            case ESCORT -> tickEscort(child);
             default -> tickContact(child);
         }
     }
@@ -537,6 +523,18 @@ public final class LeafSwaddle implements CareGoal.Work {
         mouth().add(Purpose.SWADDLE, portion.copyWithCount(1));
         GameplayLog.event(entity, "family", "leaf swaddle leaf harvested item={} at={} carried={} child={}", portion.getItem(), source, leafCount(), target);
         stop("done");
+    }
+
+    /** The parent stays beside the unwrapped young until it has gone; one that does not set out is licked there instead. */
+    private void tickEscort(YukkuriEntity child) {
+        var life = child.life();
+        if (Math.max(life.bowel(), life.urine()) < 40) { escortWalk.stop(); next(Task.CLEAN); return; }
+        if (taskTicks >= PHASE_LIMIT - 1 || taskTicks > 100 && !life.goingToToilet()) {
+            escortWalk.stop(); next(canAssist(child) ? Task.ASSIST : Task.CLEAN); return;
+        }
+        if (entity.distanceToSqr(child) <= 1.5 * 1.5) { escortWalk.stop(); SurfaceApproach.halt(entity); return; }
+        var result = escortWalk.tick("swaddle_escort", entity, child.position(), 1, () -> entity.distanceToSqr(child) <= 1.5 * 1.5, child);
+        if (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST) escortWalk.stop();
     }
 
     private void tickContact(YukkuriEntity child) {
@@ -568,7 +566,12 @@ public final class LeafSwaddle implements CareGoal.Work {
                 int dropped = wrap.openForCare();
                 GameplayLog.event(entity, "family", "leaf swaddle opened child={} soil={} droppedWaste={} discardedLeaves={} bladder={} constipated={}",
                         target, soiled, dropped, soiled > 0 ? leafCount : 0, life.bowel(), life.constipated());
-                next(canAssist(child) ? Task.ASSIST : Task.CLEAN);
+                if (walksThere(child)) {
+                    entity.careApproach().cancel();
+                    child.life().takeToToilet();
+                    GameplayLog.event(entity, "family", "leaf swaddle taking to toilet child={} bladder={} urine={}", target, life.bowel(), life.urine());
+                    next(Task.ESCORT);
+                } else next(canAssist(child) ? Task.ASSIST : Task.CLEAN);
             }
             case ASSIST -> {
                 if (!entity.careApproach().released()) return;
@@ -584,8 +587,15 @@ public final class LeafSwaddle implements CareGoal.Work {
                 life.personality().washed(entity.getUUID());
                 GameplayLog.event(entity, "family", "leaf swaddle cleaned child={} hygiene={} -> {} unease={} -> {}",
                         target, hygiene, life.hygiene(), unease, child.mind().unease());
-                if (wrap.open()) next(Task.REWRAP);
-                else stop("done");
+                if (wrap.open() && life.temperature().cold()) next(Task.REWRAP);
+                else {
+                    if (wrap.open()) {
+                        // Warm enough to be left bare: the leaf comes down beside it.
+                        wrap.remove("aired");
+                        refusedUntil.put(target, entity.level().getGameTime() + AIRED_TICKS);
+                    }
+                    stop("done");
+                }
             }
             case REWRAP -> {
                 if (!entity.careApproach().actOver()) return;
@@ -614,6 +624,7 @@ public final class LeafSwaddle implements CareGoal.Work {
             plants.noteBarren(REFUSAL_TICKS);
         }
         if (task.ordinal() >= Task.WRAP.ordinal()) entity.careApproach().cancel();
+        escortWalk.stop();
         if (task == Task.GATHER) plants.stop();
         if (task != Task.NONE) entity.getNavigation().stop();
         task = Task.NONE; target = null; contactTicks = taskTicks = 0;
@@ -622,8 +633,7 @@ public final class LeafSwaddle implements CareGoal.Work {
     /** Death drops what really exists: the parent's carried leaves, the child's clean leaves or its stool. */
     public void died() {
         stop("death");
-        if (wrapped() && RETENTION.equals(entity.body().settledCause())) keptOnRemains();
-        else if (worn) remove("death");
+        if (worn) remove("death");
         int dropped = leafCount();
         if (dropped > 0 && putDownLeaves()) {
             GameplayLog.event(entity, "family", "leaf swaddle carried leaves dropped reason=death count={} folded={}", dropped, folded);

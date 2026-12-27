@@ -320,13 +320,14 @@ def leaf_reads(*names):
 
 
 add('leaf_swaddle', 'family', '亲油采叶包襁褓、解开换便', '亲油采叶包襁褓、解开换便',
-    '右边友善、聪明的亲油先照护两只已裹着树叶襁褓的子油：有便意的一只被解开（这片叶摊在身下）、舔舐后排出一份便便、舔净、重新包好；已经弄脏的一只解开时积便落地、脏叶作废，舔净后要另采叶子。'
+    '右边友善、聪明的亲油先照护两只已裹着树叶襁褓的子油：憋着求解开的一只被解开（这片叶摊在身下），亲油陪它走开去排，回来舔净；天冷才重新包好，天暖就收掉这片叶；已经弄脏的一只解开时积便落地、脏叶作废，舔净后要另采叶子。'
     '随后亲油从右侧叶丛衔下一片叶（那块叶子真的少掉）、原地整理，走到赤油和脏襁褓子油身后包上：叶柄在身后，叶片兜过底部包到前下方。亚成油不包；左侧低友善亲油不制作。'
     '丢苹果喂子油可再次积起便意',
     '约 2–4 分钟（可倍速）', [
         yk('reimu', 0, 0, 'mom', yaw=-90, friendliness=85, intelligence=75, **pair_ready()),
         yk('reimu', 2, -2, 'baby', stage='baby', yaw=90, nutrition=90, hygiene=70),
-        yk('reimu', 2, 1, 'kid', stage='child', yaw=90, lead=True, nutrition=80, bladder=55, hygiene=60, extra=leaf_wrap()),
+        yk('reimu', 2, 1, 'kid', stage='child', yaw=90, lead=True, nutrition=80, bladder=75, hygiene=60,
+           boldness=85, self_control=20, extra=leaf_wrap()),
         yk('reimu', 2, 3, 'kid_soiled', stage='child', yaw=90, nutrition=80, bladder=20, hygiene=45, extra=leaf_wrap(soil=2)),
         yk('reimu', 2, 5, 'teen', stage='teen', yaw=90, nutrition=80, bladder=10, hygiene=70),
         *[f'yukkuri scenario kin {sel("mom")} {sel(k)} false' for k in ('baby', 'kid', 'kid_soiled', 'teen')],
@@ -337,7 +338,7 @@ add('leaf_swaddle', 'family', '亲油采叶包襁褓、解开换便', '亲油采
         block(9, 0, 3, LEAF_BUSH), block(10, 0, 3, LEAF_BUSH)],
     give=['minecraft:apple 4'], env=DAY, spot='leaf_swaddle', vantage=(5, 10),
     reads=leaf_reads(('亲油', 'mom'), ('赤油', 'baby'), ('便意子油', 'kid'), ('积便子油', 'kid_soiled'), ('亚成油', 'teen'), ('低友善亲油', 'cold')),
-    smoke=dict(ticks=2400,expect=[r'leaf swaddle opened [^\n]*soil=2',r'poop placed [^\n]*volume='],forbid=[]))
+    smoke=dict(ticks=2400,expect=[r'leaf swaddle opened [^\n]*soil=2',r'leaf swaddle taking to toilet',r'poop placed [^\n]*volume='],forbid=[]))
 
 _fd = {k: uid('family_distance', k) for k in ('parent_near', 'child_near', 'parent_bold', 'child_bold')}
 add('family_distance', 'family', '胆大子油跑得远，普通的早回来', '胆大子油跑得远，普通的早回来',

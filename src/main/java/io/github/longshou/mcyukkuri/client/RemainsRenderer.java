@@ -133,8 +133,6 @@ public final class RemainsRenderer extends EntityRenderer<RemainsEntity>{
             var origin=new PoseStack();
             model.renderRemains(shape,shape,look,origin,recorder.getBuffer(RenderType.entityCutoutNoCull(look.texture())),recorder,
                     RemainsBake.LIGHT,RemainsBake.OVERLAY);
-            // The hard leaf of a retention death over the swollen body it was drawn with (the remains pose: squash, tilt).
-            if(shape.wear()!=0)CareWearRenderer.render(model,shape.wear(),origin,recorder,RemainsBake.LIGHT,RemainsBake.OVERLAY);
         }).replay(pose,buffers,light,overlay);
     }
     /** Everything that shapes a baked corpse mesh; fullness, size and tilt are applied by the pose at replay. */

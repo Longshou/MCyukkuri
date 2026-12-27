@@ -2,9 +2,9 @@
   "status": "selected_for_runtime_pending_user_review",
   "source": "standards/yukkuri-library/drafts/remains",
   "exporter": "standards/yukkuri-library/drafts/remains/export.py",
-  "recipe_sha256": "8c78bc6ad0356da9a054502ccd3ae306c86d4c2f0756c5b0dd26a74d4b4fcb8e",
+  "recipe_sha256": "a5f05138f0b95c8ba7fff2262f03f7b405ae2135d2983acc27e9fddb2b9d0101",
   "runtime_profile": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/remains_forms.json",
-  "runtime_profile_sha256": "da890a557a7a0d61c78f5bb196548f17751382bcfd0327c92d4a88b66fe0e6a8",
+  "runtime_profile_sha256": "81e7a5dc91dd4cec6e0015987b27db7a79d18837f6473be946d9eaca3e0dd3b0",
   "files": {
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu/remains_natural.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/reimu/remains_natural.png",
@@ -53,12 +53,6 @@
       "face": "dying_closed",
       "face_source": "standards/yukkuri-library/assembled/reimu/textures/dying_closed.png",
       "sha256": "b108a6f3a28176f3af0d94668f62d2aeea5769bb58922e05047fd075f8343873"
-    },
-    "src/main/resources/assets/mcyukkuri/textures/entity/reimu/remains_retained.png": {
-      "source": "standards/yukkuri-library/drafts/remains/assembled/reimu/remains_retained.png",
-      "face": "old_dead",
-      "face_source": "standards/yukkuri-library/assembled/reimu/textures/old_dead.png",
-      "sha256": "66987ad87d1e9dcdc459d70e39b54e7122bb6102bea5bdf505e919c093a86726"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu/remains_offered.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/reimu/remains_offered.png",
@@ -126,12 +120,6 @@
       "face_source": "standards/yukkuri-library/assembled/marisa/textures/dying_closed.png",
       "sha256": "4009b560f351d51758d0b44fe65c50c2c9428085041a09e8c50cb0295356a1d2"
     },
-    "src/main/resources/assets/mcyukkuri/textures/entity/marisa/remains_retained.png": {
-      "source": "standards/yukkuri-library/drafts/remains/assembled/marisa/remains_retained.png",
-      "face": "old_dead",
-      "face_source": "standards/yukkuri-library/assembled/marisa/textures/old_dead.png",
-      "sha256": "3d6c9a621ab679d546cf521bdeafcb84341365011ced23d62554027e228b61c7"
-    },
     "src/main/resources/assets/mcyukkuri/textures/entity/marisa/remains_offered.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/marisa/remains_offered.png",
       "face": "dying_closed",
@@ -197,12 +185,6 @@
       "face": "dying_closed",
       "face_source": "standards/yukkuri-library/assembled/chen/textures/dying_closed.png",
       "sha256": "f7fac168a22666d3c55ccab4fee233f7aa999314c83aebf62c7844cb8823d099"
-    },
-    "src/main/resources/assets/mcyukkuri/textures/entity/chen/remains_retained.png": {
-      "source": "standards/yukkuri-library/drafts/remains/assembled/chen/remains_retained.png",
-      "face": "old_dead",
-      "face_source": "standards/yukkuri-library/assembled/chen/textures/old_dead.png",
-      "sha256": "e53659f9af884ee2bb99d6cfb06749eb7d675b6e13eb94b7fca7e0485f45d96d"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/chen/remains_offered.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/chen/remains_offered.png",
@@ -270,12 +252,6 @@
       "face_source": "standards/yukkuri-library/assembled/alice/textures/dying_closed.png",
       "sha256": "9b01a153f2b4f123919383ae717290936ea8781046c8fa77602587e8510240fb"
     },
-    "src/main/resources/assets/mcyukkuri/textures/entity/alice/remains_retained.png": {
-      "source": "standards/yukkuri-library/drafts/remains/assembled/alice/remains_retained.png",
-      "face": "old_dead",
-      "face_source": "standards/yukkuri-library/assembled/alice/textures/old_dead.png",
-      "sha256": "a8e064a472ba020bd417ffc7bdd383cf01c0529de00913784d6b005cd29a7131"
-    },
     "src/main/resources/assets/mcyukkuri/textures/entity/alice/remains_offered.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/alice/remains_offered.png",
       "face": "dying_closed",
@@ -341,12 +317,6 @@
       "face": "dying_closed",
       "face_source": "standards/yukkuri-library/assembled/patchouli/textures/dying_closed.png",
       "sha256": "ea71248c6aa6add0c069ad579557cef7e116602a2d0ef4436c2761c7c8405001"
-    },
-    "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/remains_retained.png": {
-      "source": "standards/yukkuri-library/drafts/remains/assembled/patchouli/remains_retained.png",
-      "face": "old_dead",
-      "face_source": "standards/yukkuri-library/assembled/patchouli/textures/old_dead.png",
-      "sha256": "9c9e5634f1492a28122a11fa359415e296247024a8a9db3478c8d418b9535ae7"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/remains_offered.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/patchouli/remains_offered.png",
@@ -414,12 +384,6 @@
       "face_source": "standards/yukkuri-library/assembled/marisa_tsumuri/textures/dying_closed.png",
       "sha256": "8914b92f73263e85afd6910ae34f54004efc7862714136857eaf81498a671863"
     },
-    "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri/remains_retained.png": {
-      "source": "standards/yukkuri-library/drafts/remains/assembled/marisa_tsumuri/remains_retained.png",
-      "face": "old_dead",
-      "face_source": "standards/yukkuri-library/assembled/marisa_tsumuri/textures/old_dead.png",
-      "sha256": "de7a96ea94702bc5b9e2f115ac44187ad3921cd42c51d80072aadf6b7da2c2bb"
-    },
     "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri/remains_offered.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/marisa_tsumuri/remains_offered.png",
       "face": "dying_closed",
@@ -485,12 +449,6 @@
       "face": "dying_closed",
       "face_source": "standards/yukkuri-library/assembled/reimu/textures/dying_closed.png",
       "sha256": "7e2187e641da947a52fadd1824cace634643176bdf6cb9b40c9b4906d9ea3666"
-    },
-    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa/remains_retained.png": {
-      "source": "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa/remains_retained.png",
-      "face": "old_dead",
-      "face_source": "standards/yukkuri-library/assembled/reimu/textures/old_dead.png",
-      "sha256": "a161c991af18ea94267bff486db46dc56b09108abf55864d2dbb04b02305d2ba"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa/remains_offered.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa/remains_offered.png",
@@ -558,12 +516,6 @@
       "face_source": "standards/yukkuri-library/assembled/reimu/textures/dying_closed.png",
       "sha256": "568da018f05d9c368f2a38a29dde6e31c76b876a6801ba0500d09abe9c18f2aa"
     },
-    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu/remains_retained.png": {
-      "source": "standards/yukkuri-library/drafts/remains/assembled/reimu_deibu/remains_retained.png",
-      "face": "old_dead",
-      "face_source": "standards/yukkuri-library/assembled/reimu/textures/old_dead.png",
-      "sha256": "9d1c604dcfac75dee991dae5449d42d615948feedef82dcb252e28d2782f971c"
-    },
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu/remains_offered.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/reimu_deibu/remains_offered.png",
       "face": "dying_closed",
@@ -629,12 +581,6 @@
       "face": "dying_closed",
       "face_source": "standards/yukkuri-library/assembled/reimu/textures/dying_closed.png",
       "sha256": "7e2187e641da947a52fadd1824cace634643176bdf6cb9b40c9b4906d9ea3666"
-    },
-    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu/remains_retained.png": {
-      "source": "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa_deibu/remains_retained.png",
-      "face": "old_dead",
-      "face_source": "standards/yukkuri-library/assembled/reimu/textures/old_dead.png",
-      "sha256": "592a16fec62ba0d205b49932e8a3a9c1590306ba853dd65d67ea551b667ba261"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu/remains_offered.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa_deibu/remains_offered.png",
@@ -702,12 +648,6 @@
       "face_source": "standards/yukkuri-library/expressions/presets/dying_closed.json",
       "sha256": "2f3876a73fb50d3cfd577099b47bfc06290d2dba7eaa0ffade2a81ea27f3791a"
     },
-    "src/main/resources/assets/mcyukkuri/textures/entity/remilia/remains_retained.png": {
-      "source": "standards/yukkuri-library/drafts/remains/assembled/remilia/remains_retained.png",
-      "face": "old_dead",
-      "face_source": "standards/yukkuri-library/expressions/presets/old_dead.json",
-      "sha256": "cad1069f2b2f00fcc0ebf392423b3bf6527b781ea575997142cb4e9c0e707cf7"
-    },
     "src/main/resources/assets/mcyukkuri/textures/entity/remilia/remains_offered.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/remilia/remains_offered.png",
       "face": "dying_closed",
@@ -773,12 +713,6 @@
       "face": "dying_closed",
       "face_source": "standards/yukkuri-library/expressions/presets/dying_closed.json",
       "sha256": "ab2f71cecdf5dff86588f5f1936f72a270fea1c8dccb1d9723757b6a54ffe74b"
-    },
-    "src/main/resources/assets/mcyukkuri/textures/entity/flandre/remains_retained.png": {
-      "source": "standards/yukkuri-library/drafts/remains/assembled/flandre/remains_retained.png",
-      "face": "old_dead",
-      "face_source": "standards/yukkuri-library/expressions/presets/old_dead.json",
-      "sha256": "8a4cba2fb6b72e5ef475e9aa8d016643572dcfd37859041f6e2aed14d832d928"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/flandre/remains_offered.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/flandre/remains_offered.png",
