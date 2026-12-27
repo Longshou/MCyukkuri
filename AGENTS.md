@@ -1,6 +1,6 @@
 # MCyukkuri 开发约定
 
-所有代理共同遵守的通用原则与设计理念；具体做法在各[角色文件](#角色路由)里。开工前只读本文件、自己的角色文件与 `.local/refactor/model-notes/` 对应简则。用户最新的明确指示优先；长期规则写进本文件（理念）、角色文件（做法）或[功能说明](docs/FEATURES.md)（玩法）。
+所有代理共同遵守的通用原则与设计理念；具体做法在各[角色文件](#角色路由)里。开工前读本文件、自己的角色文件、`.local/refactor/model-notes/` 对应简则，以及与要做的事对应的[设定卡](wiki/setting/README.md)（任务书已列的照读，没列的自己挑）。用户最新的明确指示优先；长期规则写进本文件（理念）、角色文件（做法）或[功能说明](docs/FEATURES.md)（玩法）。
 
 本机不跑 Gradle；正式构建交给远端 CI（[`.github/workflows/build.yml`](.github/workflows/build.yml)），玩法由用户在试玩场确认。用户在游玩时重活自动转交 Colab（见[第 4 节](#4-环境与安全线)）。
 
@@ -14,7 +14,7 @@
 
 ## 1. 入口与目录
 
-- [功能说明](docs/FEATURES.md)｜[演出准则](docs/PERFORMANCE_RULES.md)｜[待办](docs/TODO.md)（在跑包登记在 `.local/pkg/active.json`）｜[Wiki](wiki/README.md)｜[术语表](wiki/glossary.md)｜[素材目录](art/CATALOG.md)｜[脚本说明](scripts/README.md)
+- [功能说明](docs/FEATURES.md)｜[演出准则](docs/PERFORMANCE_RULES.md)｜[待办](docs/TODO.md)（在跑包登记在 `.local/pkg/active.json`）｜[设定卡](wiki/setting/README.md)（按“要做什么”查必须成立的设定）｜[Wiki](wiki/README.md)｜[术语表](wiki/glossary.md)｜[素材目录](art/CATALOG.md)｜[脚本说明](scripts/README.md)
 - 目录：`src/main/{java,resources,templates}`、`standards/yukkuri-library/`（制作源）、`art/`（选用快照与源）、`scripts/`、`preview/`、`docs/roles/`、`.local/` 与 `.worktrees/`（不提交）。改动都在自己的工作树里做，不在主检出 `F:/yukkuri` 直接改（主检出只由合入脚本快进）；不提交外部游戏资源、凭据或运行世界。
 
 ## 2. 协作

@@ -16,6 +16,7 @@
 - **验过一次不再重验**：作者合入 `origin/main` 后跑一次 `gates.py --changed origin/main`（结果按 git tree 哈希缓存在 `.local/cache/gates/`）。`pkg.py land <名>` 跳过同一 tree 已过的检查：主线未动直接推；主线动了但文件不相交只跑快门禁并推送（由远端 Build 在 10 分钟内证明合并结果，若红立即前修或回滚）；文件相交跑增量 `javac` + 单测（不带 `--full`）。网络抖动时推送与下载自动重试。
 - **导出印记**：每天统一跑一次 `<py> scripts/export.py --verify --stale --jobs 3`；输出未变的 `STALE` 印记不拦合入（仅输出已改的 `MODIFIED` 或破损项拦合入）。
 - **试玩运行包**：空闲时跑 `<py> scripts/pkg.py runtime --local` 复用刚编好的类秒装（客户端开着先准备好、关游戏立刻切换）；用户在玩时照旧走 CI 包（`pkg.py runtime`）。
+- 任务说明只写目标、用户的话、范围文件与对应[设定卡](../../wiki/setting/README.md)（`pkg.py start` 按范围文件自动列出，删去无关的、补上缺的）。用户纠正设定时，当次把这条写进对应设定卡的“已定”（附日期），再派修复。
 - 后台 Agent 成果收下且不再派活后立刻停掉（用户 12-24）。
 
 ## 与用户协作

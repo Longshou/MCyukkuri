@@ -4,6 +4,7 @@
 
 ## 复用与资源
 
+- 动手前先读[动作与长相](../../wiki/setting/motion.md)、[种族差异](../../wiki/setting/species.md)与本次题材的[设定卡](../../wiki/setting/README.md)。
 - 先查[素材目录](../../art/CATALOG.md)与 `.local/previews/` 避免重做，能复用则复用；改模型改制作源（`standards/yukkuri-library/`）并导出至 `art/`／`src/main/resources/`，不手改生成输出，参考图不打进运行包。
 - 油库里没有手，造物不带绳结、缝制或工具痕迹；专用物件风格与现有方块／物品一致。
 
