@@ -5,6 +5,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -156,6 +157,23 @@ class RegistryTests(RepoTest):
         self.assertIn('wp-other', entries)
         self.assertTrue((self.main/'.worktrees/wp-new').is_dir())
         self.assertIn('wp-new', run(self.main, 'worktree', 'list'))
+
+    def test_the_brief_lists_the_setting_cards_of_the_owner_files(self):
+        index = (Path(pkg.__file__).parents[1]/'wiki/setting/README.md').read_text(encoding='utf-8')
+        java = 'src/main/java/io/github/longshou/mcyukkuri'
+        named = lambda files: [card for card, _ in pkg.setting_cards(files, index)]
+        self.assertEqual(named(f'{java}/predator/Hunt.java, scripts/pkg.py'), ['predator.md'])
+        self.assertEqual(named(f'{java}/family/'), ['family.md', 'birth.md'])
+        self.assertEqual(named('art/dialogue/speech-tiers.json'), ['speech.md'])
+        self.assertEqual(named('scripts/pkg.py'), [])
+        for card, _ in pkg.setting_cards(','.join(re.findall(r'`([^`/]+(?:/[^`]+)?/)`', index)), index):
+            self.assertTrue((Path(pkg.__file__).parents[1]/'wiki/setting'/card).is_file(), card)
+
+        commit(self.main, 'cards', 'wiki/setting/README.md', index)
+        run(self.main, 'push', '-q', 'origin', 'HEAD:main')
+        self.start('wp-cards', f'{java}/predator/Hunt.java')
+        brief = (self.main/'.local/refactor/briefs/wp-cards.md').read_text(encoding='utf-8')
+        self.assertIn('`wiki/setting/predator.md`', brief)
 
     def test_owner_path_overlap(self):
         self.assertTrue(pkg.path_overlap('scripts/pkg.py', 'scripts/pkg.py'))

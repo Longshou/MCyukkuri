@@ -30,6 +30,7 @@
 
 ## 2. 演出与试玩场景
 
+- 设计行为、反应、场景或台词前先读对应[设定卡](../../wiki/setting/README.md)；卡片没答到或与代码不符的写进报告。
 - 玩家看得见的瑕疵必须杜绝（穿模、凭空生灭、瞬移、溺水、卡住）；表情与演出遵循[演出准则](../PERFORMANCE_RULES.md)，尽量组装“基本动作＋表情库”；库里不满足这段演出时不硬凑，按[美术需求](art.md)在报告里申报新美术。
 - 试玩场景源在 `scripts/museum_*.py`（四个无脚本生活区在 `scripts/museum_scenarios_parts/15_life_areas.py`）：
   - **生活区与菜单**：试玩场大厅木牌与 `M` 菜单（`playtest_list.py` 生成的 `playtest.json`／`scenes.json` 与 `ViewerScreen`）只列出「生活区」和「今天要看的」（待看页里尚未通过的试玩卡）。其余场景仍构建在世界里供卡片、`/yukkuri go <编号>` 与脚本（含 `night_watch.py`）使用；审阅页 `/playtest` 照旧。

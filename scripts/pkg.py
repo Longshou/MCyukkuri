@@ -226,6 +226,16 @@ def check_overlap(name, files, entries):
                    + '; coordinate with the other owner, or rerun with --overlap-ok')
 
 
+def setting_cards(files, text):
+    """The setting cards (`wiki/setting/README.md` rows) whose code or source folders the owner files touch."""
+    paths = [f'/{part.strip().replace(chr(92), "/").strip("/")}/' for part in files.split(',') if part.strip()]
+    cards = []
+    for name, when, folders in re.findall(r'^\| \[[^\]]+\]\(([\w-]+\.md)\) \| ([^|]+) \| ([^|]+) \|$', text, re.M):
+        if any(f'/{folder.strip("/")}/' in path for folder in re.findall(r'`([^`]+)`', folders) for path in paths):
+            cards.append((name, when.strip()))
+    return cards
+
+
 def cmd_start(args):
     name = args.name
     if args.docs and (args.code or args.art):
@@ -253,6 +263,9 @@ def cmd_start(args):
     if not args.docs and not brief.exists():
         art = ('Art / motion: role file `docs/roles/art.md` (self-check offline, then register previews via '
                '`preview.py faces|video|viewer` under `.local/previews/`).\n') if args.art else ''
+        index = wt / 'wiki/setting/README.md'
+        cards = setting_cards(args.files, index.read_text(encoding='utf-8')) if index.is_file() else []
+        setting = ''.join(f'- `wiki/setting/{card}`: {when}\n' for card, when in cards) or '- (TODO: pick from `wiki/setting/README.md`)\n'
         brief.parent.mkdir(parents=True, exist_ok=True)
         brief.write_text(
             f'# {name} — {args.title}\n\n'
@@ -261,6 +274,7 @@ def cmd_start(args):
             f'{art}\n'
             '## Goal\n\n(TODO)\n\n'
             '## User words\n\n(TODO: verbatim acceptance wording)\n\n'
+            f'## Setting\n\nRead before you design; keep the ones that fit, add what is missing.\n{setting}\n'
             '## Hard gates\n\n- (TODO: FLOOR / deaths / loops / conservation)\n\n'
             '## Scenes\n\n- (TODO: scene IDs)\n', encoding='utf-8', newline='\n')
         print(f'brief skeleton: {brief}')

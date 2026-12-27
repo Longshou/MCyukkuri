@@ -1,6 +1,6 @@
 # MCyukkuri 开发约定
 
-本文件是本仓库所有代理共同遵守的通用原则与设计理念；具体做法在各[角色文件](#角色路由)里。开工前只读本文件、自己的角色文件与 `.local/refactor/model-notes/` 对应简则。用户最新的明确指示优先；长期规则写进本文件（理念）、角色文件（做法）或[功能说明](docs/FEATURES.md)（玩法）。
+本文件是本仓库所有代理共同遵守的通用原则与设计理念；具体做法在各[角色文件](#角色路由)里。开工前读本文件、自己的角色文件、`.local/refactor/model-notes/` 对应简则，以及与本次要做的事对应的[设定卡](wiki/setting/README.md)（任务书已列的照读，没列的自己挑）。用户最新的明确指示优先；长期规则写进本文件（理念）、角色文件（做法）或[功能说明](docs/FEATURES.md)（玩法）。
 
 本机只修改代码、文档或建模，正式编译交给远端 CI，玩法由用户在试玩场确认。
 
@@ -18,7 +18,7 @@
 - [功能说明](docs/FEATURES.md)：当前玩法规则与关键数值的索引（以代码为准）。
 - [演出准则](docs/PERFORMANCE_RULES.md)：表情、动作、情绪与过渡规则。
 - [待办](docs/TODO.md)：未完成事项、现象与完成标准；在跑包登记在 `.local/pkg/active.json`（`scripts/pkg.py status`）。
-- [Wiki](wiki/README.md) 与[术语表](wiki/glossary.md)：设定来源；专题见[素材目录](art/CATALOG.md)、[脚本说明](scripts/README.md)。
+- [设定卡](wiki/setting/README.md)：按“要做什么”查必须成立的设定；[Wiki](wiki/README.md) 与[术语表](wiki/glossary.md)是它的出处；专题见[素材目录](art/CATALOG.md)、[脚本说明](scripts/README.md)。
 - 目录：`src/main/{java,resources,templates}`、`standards/yukkuri-library/`（制作源）、`art/`（选用快照与音频/道具源）、`scripts/`、`preview/`、`docs/roles/`、`.local/` 与 `.worktrees/`（不提交）。任何改动都在自己的工作树里做，不在主检出 `F:/yukkuri` 直接改（主检出只由合入脚本快进）；不提交外部游戏资源、凭据或运行世界。
 
 ## 2. 协作

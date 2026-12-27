@@ -30,7 +30,8 @@
 - **底线冒烟与合入**（见 [reviewer.md](reviewer.md#合入)）：
   - 冒烟只硬卡 **FLOOR**（崩溃、未声明死亡／溺水／饥饿、卡死或 400 次重复拒绝、空日志、守恒／刷出错误）与本包新引入回归；有合理解释的 PATH 变体、主线既有偶发（`FLAKY`／`MAIN-FLAKY`／`KNOWN`）或日志精度问题**一律不拦合入**、不加复测轮次。
   - 纯文档、台词、纯客户端不冒烟；分支上已确认 FLOOR 通过且无新问题时，合入直接运行 `<py> scripts/pkg.py land <名>`（不传 `--scene` 跳过重复冒烟）；合入后按批次后台跑 `<py> scripts/pkg.py runtime` 更新试玩运行包。
-- 任务说明保持简短：只写目标、用户验收要求、范围文件、硬门槛与验收场景。
+- 任务说明保持简短：只写目标、用户验收要求、范围文件、对应[设定卡](../../wiki/setting/README.md)（`pkg.py start` 按范围文件自动列出，删去无关的、补上缺的）、硬门槛与验收场景。
+- 用户纠正设定时，当次把这条写进对应设定卡的“已定”（附日期），再派修复。
 - 渠道与安全：Claude 用后台 Agent（注意 5h 额度），也可经 `.local/tools/agy_task.sh` 用 hakimi 自带额度的 `claude-opus-5-5-*`／`claude-sonnet-5-5-*`；Gemini 走 `.local/tools/agy_task.sh`，GPT 走 `.local/tools/codex_task.py`；禁用项由 `scripts/agent_guard.py` 拦截；冒烟与录像默认走 Colab 热池（`scripts/colab_pool.py`）。
 - 后台 Agent 的成果收下、且不再派活后立即停掉；交接时把名单过一遍（用户 12-24：「我看你的 subagent 有些过了几天都没关注意清理」）。
 
