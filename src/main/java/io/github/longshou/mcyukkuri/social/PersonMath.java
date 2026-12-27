@@ -44,6 +44,43 @@ public final class PersonMath {
     /** Past its room a person fades from the mind over this distance (blocks). */
     private static final double FADES = 9;
 
+    /** A person this near (blocks) is met: about the distance one talks at. */
+    public static final double NEAR = 7;
+    /** Somebody this close behind (blocks), both on the move the same way, may be following. */
+    private static final double TRAIL_NEAR = 5;
+    /** The least pace (blocks a second) that counts as going somewhere. */
+    private static final double TRAIL_PACE = .4;
+
+    /** What it does about a person it has turned to look at. */
+    public enum Answer { GREET, CURIOUS, BEG, SHOW_OFF, WARY, SLIP }
+
+    /**
+     * Who it is decides it, and there is always an answer, never a warning.
+     *
+     * @param offered food in the person's hand that it would ask for
+     * @param cocky   bold enough and looking down on them
+     * @param shy     timid and not at ease with them
+     */
+    public static Answer answer(Attitude attitude, boolean offered, boolean cocky, boolean shy) {
+        if (attitude == Attitude.KEEP_OFF) return Answer.SLIP;
+        if (offered || attitude == Attitude.INGRATIATE) return Answer.BEG;
+        if (cocky) return Answer.SHOW_OFF;
+        if (shy) return Answer.SLIP;
+        if (attitude == Attitude.CURIOUS) return Answer.CURIOUS;
+        return attitude == Attitude.EASY ? Answer.GREET : Answer.WARY;
+    }
+
+    /**
+     * This moment it is being followed: the person is close, the body is going away from them and they are coming after it.
+     * {@code away} and {@code after} are the two paces (blocks a second) along the line from the person to the body.
+     */
+    public static boolean trails(double distance, double away, double after) {
+        return distance < TRAIL_NEAR && away > TRAIL_PACE && after > TRAIL_PACE;
+    }
+
+    /** How long (ticks) it must be followed before it says so: ten seconds for a timid one, twenty for a bold one. */
+    public static int followPatience(double bold) { return 200 + (int) Math.round(200 * bold); }
+
     /** Severity rank of harm reasons so a stranger blow never downgrades an already-remembered self/kin/friend blow by the same person. */
     public static int harmRank(String kind) {
         return switch (kind == null ? "" : kind) {
