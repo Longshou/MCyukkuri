@@ -52,106 +52,106 @@
     "chen": {
       "sad": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/chen/sad.png",
-        "sha256": "29c249120c40155134a6d28dcd5ace576468d25b0a1c53f6a38764a73b38381b"
+        "sha256": "8a1aeaa17be286713be02b03e5ff4d1ff899dcf3bb081cc8a2a05c9560810066"
       },
       "afraid_b": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/chen/afraid_b.png",
-        "sha256": "0639b35e964293c839f3b37601adb28d58fedb81f421ab9e32b82427d02643ae"
+        "sha256": "5d601ddb09a8f9270447af5dfe60353697f65ad781b65f2123ea1eb8cc6f74b5"
       },
       "afraid": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/chen/afraid.png",
-        "sha256": "5f275fb993c2b66a70e8f215b4918a4cf02574698794967bb519d87a9327d88a"
+        "sha256": "845bf3c8c2532268edfacaf85bde9f1f847268f0ae5585b458b97f789337fc02"
       },
       "squeezed_sob": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/chen/squeezed_sob.png",
-        "sha256": "124a8340ae69e48866521668abf192548d3eadc83d7984ea13419aa09b91f7e2"
+        "sha256": "a344a99179cd92f856fec65bcd7bb589167a41362d9db259a7ddd92637c8f6bf"
       },
       "leak_startle": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/chen/leak_startle.png",
-        "sha256": "dc35edfe7a27ab2b68435f61d3939b4194db9a57b0f436d71432750fe4aada33"
+        "sha256": "49e8b70c3e5b9bfce60d608412481e84ce45d4e56460f075b5ca6d7e9be3539a"
       },
       "leak_flow": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/chen/leak_flow.png",
-        "sha256": "a131fab41e42dc32d698c1dce43695dee6f22f8b25ab0959a1d791147f05638f"
+        "sha256": "fa56fa42ed62c94f3d6642e6175f6ca6fd7fc42a44d8bb88ccce83efbac56200"
       },
       "from": {
-        "teary": "1a20858c027350705e275411e12f214aa14c0074122a3b3d7c877cb0b56e6cb1",
-        "neutral": "5753412886339082492c852cd5ec73388fa0ef4eb0b6062732c5304a40726330",
-        "surprise": "acd33c8d9bca255ef8578eda33a30a55fc72521f48d322067105228adf989b41",
-        "flushed_smile": "5416b2b1730965b2493885c471ad7cce92eb21a1f4cf186eff0c3328fe39e093",
-        "ashamed": "44a0a9a5a954a2f807bb745d5a0d25845ebe625cf42625518f89ec8ba195abfa",
-        "endure": "ddf9531cbd1fc6406d7870047ed8d7c6d863a01cac25c428e1f784b247eb53d9",
-        "squeezed_frown_b": "90ce85e7819fe689a9a11d4af68570fc5415fc34cfbe3f532dc35bb2d0599be3"
+        "teary": "958f9af8cc4f91cedf723ac3fef3809c33fb70817f92341e3919515d3c7660ff",
+        "neutral": "faa41a07ffb0f61caca6a21d8a724162862b836326383049419abe129fb9ab75",
+        "surprise": "1cd6fc195e52a2474004cee1f2f5966b06e9e2db1f8136a4af65bf4990a3aa47",
+        "flushed_smile": "a2a9557146f5cf5f7941de870619ed673d193b3dbadbf090e03672ab78af9fd8",
+        "ashamed": "ada889b8e226de8a3aa0244ca95667936d11da193656f8c1a49b9d2867fe71db",
+        "endure": "f4e0c749cd1a7e07293d0482f1662eabf6b2dd35b502d3a795e5c9bee104fa08",
+        "squeezed_frown_b": "6f2bfcaedbdb69027599bafa2231c54cd07f5d693de0433eed92733914126cb6"
       }
     },
     "chen_longtail": {
       "sad": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/chen_longtail/sad.png",
-        "sha256": "29c249120c40155134a6d28dcd5ace576468d25b0a1c53f6a38764a73b38381b"
+        "sha256": "8a1aeaa17be286713be02b03e5ff4d1ff899dcf3bb081cc8a2a05c9560810066"
       },
       "afraid_b": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/chen_longtail/afraid_b.png",
-        "sha256": "0639b35e964293c839f3b37601adb28d58fedb81f421ab9e32b82427d02643ae"
+        "sha256": "5d601ddb09a8f9270447af5dfe60353697f65ad781b65f2123ea1eb8cc6f74b5"
       },
       "afraid": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/chen_longtail/afraid.png",
-        "sha256": "5f275fb993c2b66a70e8f215b4918a4cf02574698794967bb519d87a9327d88a"
+        "sha256": "845bf3c8c2532268edfacaf85bde9f1f847268f0ae5585b458b97f789337fc02"
       },
       "squeezed_sob": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/chen_longtail/squeezed_sob.png",
-        "sha256": "124a8340ae69e48866521668abf192548d3eadc83d7984ea13419aa09b91f7e2"
+        "sha256": "a344a99179cd92f856fec65bcd7bb589167a41362d9db259a7ddd92637c8f6bf"
       },
       "leak_startle": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/chen_longtail/leak_startle.png",
-        "sha256": "dc35edfe7a27ab2b68435f61d3939b4194db9a57b0f436d71432750fe4aada33"
+        "sha256": "49e8b70c3e5b9bfce60d608412481e84ce45d4e56460f075b5ca6d7e9be3539a"
       },
       "leak_flow": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/chen_longtail/leak_flow.png",
-        "sha256": "a131fab41e42dc32d698c1dce43695dee6f22f8b25ab0959a1d791147f05638f"
+        "sha256": "fa56fa42ed62c94f3d6642e6175f6ca6fd7fc42a44d8bb88ccce83efbac56200"
       },
       "from": {
-        "teary": "1a20858c027350705e275411e12f214aa14c0074122a3b3d7c877cb0b56e6cb1",
-        "neutral": "5753412886339082492c852cd5ec73388fa0ef4eb0b6062732c5304a40726330",
-        "surprise": "acd33c8d9bca255ef8578eda33a30a55fc72521f48d322067105228adf989b41",
-        "flushed_smile": "5416b2b1730965b2493885c471ad7cce92eb21a1f4cf186eff0c3328fe39e093",
-        "ashamed": "44a0a9a5a954a2f807bb745d5a0d25845ebe625cf42625518f89ec8ba195abfa",
-        "endure": "ddf9531cbd1fc6406d7870047ed8d7c6d863a01cac25c428e1f784b247eb53d9",
-        "squeezed_frown_b": "90ce85e7819fe689a9a11d4af68570fc5415fc34cfbe3f532dc35bb2d0599be3"
+        "teary": "958f9af8cc4f91cedf723ac3fef3809c33fb70817f92341e3919515d3c7660ff",
+        "neutral": "faa41a07ffb0f61caca6a21d8a724162862b836326383049419abe129fb9ab75",
+        "surprise": "1cd6fc195e52a2474004cee1f2f5966b06e9e2db1f8136a4af65bf4990a3aa47",
+        "flushed_smile": "a2a9557146f5cf5f7941de870619ed673d193b3dbadbf090e03672ab78af9fd8",
+        "ashamed": "ada889b8e226de8a3aa0244ca95667936d11da193656f8c1a49b9d2867fe71db",
+        "endure": "f4e0c749cd1a7e07293d0482f1662eabf6b2dd35b502d3a795e5c9bee104fa08",
+        "squeezed_frown_b": "6f2bfcaedbdb69027599bafa2231c54cd07f5d693de0433eed92733914126cb6"
       }
     },
     "chen_roundtail": {
       "sad": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/chen_roundtail/sad.png",
-        "sha256": "29c249120c40155134a6d28dcd5ace576468d25b0a1c53f6a38764a73b38381b"
+        "sha256": "8a1aeaa17be286713be02b03e5ff4d1ff899dcf3bb081cc8a2a05c9560810066"
       },
       "afraid_b": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/chen_roundtail/afraid_b.png",
-        "sha256": "0639b35e964293c839f3b37601adb28d58fedb81f421ab9e32b82427d02643ae"
+        "sha256": "5d601ddb09a8f9270447af5dfe60353697f65ad781b65f2123ea1eb8cc6f74b5"
       },
       "afraid": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/chen_roundtail/afraid.png",
-        "sha256": "5f275fb993c2b66a70e8f215b4918a4cf02574698794967bb519d87a9327d88a"
+        "sha256": "845bf3c8c2532268edfacaf85bde9f1f847268f0ae5585b458b97f789337fc02"
       },
       "squeezed_sob": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/chen_roundtail/squeezed_sob.png",
-        "sha256": "124a8340ae69e48866521668abf192548d3eadc83d7984ea13419aa09b91f7e2"
+        "sha256": "a344a99179cd92f856fec65bcd7bb589167a41362d9db259a7ddd92637c8f6bf"
       },
       "leak_startle": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/chen_roundtail/leak_startle.png",
-        "sha256": "dc35edfe7a27ab2b68435f61d3939b4194db9a57b0f436d71432750fe4aada33"
+        "sha256": "49e8b70c3e5b9bfce60d608412481e84ce45d4e56460f075b5ca6d7e9be3539a"
       },
       "leak_flow": {
         "runtime": "src/main/resources/assets/mcyukkuri/textures/entity/chen_roundtail/leak_flow.png",
-        "sha256": "a131fab41e42dc32d698c1dce43695dee6f22f8b25ab0959a1d791147f05638f"
+        "sha256": "fa56fa42ed62c94f3d6642e6175f6ca6fd7fc42a44d8bb88ccce83efbac56200"
       },
       "from": {
-        "teary": "1a20858c027350705e275411e12f214aa14c0074122a3b3d7c877cb0b56e6cb1",
-        "neutral": "5753412886339082492c852cd5ec73388fa0ef4eb0b6062732c5304a40726330",
-        "surprise": "acd33c8d9bca255ef8578eda33a30a55fc72521f48d322067105228adf989b41",
-        "flushed_smile": "5416b2b1730965b2493885c471ad7cce92eb21a1f4cf186eff0c3328fe39e093",
-        "ashamed": "44a0a9a5a954a2f807bb745d5a0d25845ebe625cf42625518f89ec8ba195abfa",
-        "endure": "ddf9531cbd1fc6406d7870047ed8d7c6d863a01cac25c428e1f784b247eb53d9",
-        "squeezed_frown_b": "90ce85e7819fe689a9a11d4af68570fc5415fc34cfbe3f532dc35bb2d0599be3"
+        "teary": "958f9af8cc4f91cedf723ac3fef3809c33fb70817f92341e3919515d3c7660ff",
+        "neutral": "faa41a07ffb0f61caca6a21d8a724162862b836326383049419abe129fb9ab75",
+        "surprise": "1cd6fc195e52a2474004cee1f2f5966b06e9e2db1f8136a4af65bf4990a3aa47",
+        "flushed_smile": "a2a9557146f5cf5f7941de870619ed673d193b3dbadbf090e03672ab78af9fd8",
+        "ashamed": "ada889b8e226de8a3aa0244ca95667936d11da193656f8c1a49b9d2867fe71db",
+        "endure": "f4e0c749cd1a7e07293d0482f1662eabf6b2dd35b502d3a795e5c9bee104fa08",
+        "squeezed_frown_b": "6f2bfcaedbdb69027599bafa2231c54cd07f5d693de0433eed92733914126cb6"
       }
     },
     "flandre": {
