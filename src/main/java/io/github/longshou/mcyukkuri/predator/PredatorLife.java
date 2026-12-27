@@ -1390,7 +1390,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 && (restlessAt == 0 || level().getGameTime() >= restlessAt)
                 && (!dark || animal.life().nutrition() < HungerDrive.URGENT) && !animal.life().isSleeping()) {
             var from = animal.life().nutrition() < HungerDrive.URGENT ? null : home;
-            want(out, spotPlan("patrol", "hunting_ground", Task.PATROL, () -> patrolSpot(from)), Tier.ORDINARY,
+            want(out, spotPlan("patrol", "hunting_ground", Task.PATROL, () -> patrolSpot(from, 12, 9)), Tier.ORDINARY,
                     PredatorNeeds.ranging(animal.life().nutrition()), () -> List.of(animal.blockPosition(), restlessAt));
         }
         boolean restless = restlessAt > 0 && level().getGameTime() >= restlessAt;
@@ -1398,7 +1398,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             want(out, spotPlan("perch", roost, Task.PERCH, () -> PerchSearch.find(animal, home == null ? animal.blockPosition() : home,
                     lastPerch, previousPerch, roost)), Tier.ORDINARY, PredatorNeeds.perch(lastIdle == Task.PATROL));
         if (restless && order() != Order.RETURN && animal.family().adult() && energy > 45 && !dark)
-            want(out, spotPlan("patrol", null, Task.PATROL, () -> patrolSpot(home)), Tier.ORDINARY, PredatorNeeds.patrol(lastIdle == Task.PERCH),
+            want(out, spotPlan("patrol", null, Task.PATROL, () -> patrolSpot(home, 4, 2)), Tier.ORDINARY, PredatorNeeds.patrol(lastIdle == Task.PERCH),
                     () -> List.of(animal.blockPosition(), restlessAt)); // After a rest it draws another way out, also from where it stands.
         prowlOffer(out);
     }
@@ -1408,12 +1408,15 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         want(out, plan("prowl", null, this::chooseProwl), Tier.ORDINARY, PredatorNeeds.PROWL);
     }
 
-    private Vec3 patrolSpot(BlockPos home) {
+    /** An open point to fly out to, round home or round herself: {@code heights} levels are tried from two above it, one below
+     *  and the rest over the crowns when the search is for new ground. */
+    private Vec3 patrolSpot(BlockPos home, int attempts, int heights) {
         var center = home == null ? animal.position() : Vec3.atBottomCenterOf(home);
-        for (int tries = 0; tries < 4; tries++) {
+        for (int tries = 0; tries < attempts; tries++) {
             double angle = animal.getRandom().nextDouble() * 2 * Math.PI;
             double distance = 12 + animal.getRandom().nextDouble() * (PATROL_RADIUS - 12);
-            var pos = BlockPos.containing(center.add(Math.cos(angle) * distance, 2 + animal.getRandom().nextInt(2), Math.sin(angle) * distance));
+            int rise = heights > 2 ? animal.getRandom().nextInt(heights) - 2 : 2 + animal.getRandom().nextInt(heights);
+            var pos = BlockPos.containing(center.add(Math.cos(angle) * distance, rise, Math.sin(angle) * distance));
             if (canFlyTo(pos) && !leadsToFeared(Vec3.atCenterOf(pos))) return Vec3.atCenterOf(pos);
         }
         return null;
@@ -3968,6 +3971,16 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (task == Task.NONE) return;
         if (task == Task.EAT) { eat(); return; }
         if (task.pursuit()) {
+            // Stoop after stoop that cannot reach it: this prey, where it is, is not to be had. She lets it go.
+            if (!retaliation && !play.playing() && prey != null && prey.isAlive()
+                    && missedStoops >= PredatorStamina.stoopPatience(animal.life().personality().boldness())) {
+                GameplayLog.event(animal, "predator", "prey given up prey={} missed={} nutrition={} energy={}",
+                        prey.getUUID(), missedStoops, animal.life().nutrition(), animal.life().energy());
+                play.endPlay("ended");
+                attemptFailed = true;
+                land();
+                return;
+            }
             boolean lost = prey != null && lostPrey();
             if (!(retaliation ? retaliationReady() : stillHunting()) || prey == null || !huntable(prey, true) || lost) {
                 // A playful hunt ends here too; the end is logged before the pursuit line so a leak death between nips
