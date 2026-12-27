@@ -1,7 +1,15 @@
 package io.github.longshou.mcyukkuri.family;
 
+import io.github.longshou.mcyukkuri.intent.Chooser;
+import io.github.longshou.mcyukkuri.intent.Commitment;
+import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Tier;
+import io.github.longshou.mcyukkuri.perception.CompanionMath.Mode;
+import io.github.longshou.mcyukkuri.perception.CompanionMath.Observation;
 import io.github.longshou.mcyukkuri.perception.Sight;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -64,23 +72,67 @@ class FamilySearchPolicyTest {
         assertTrue(attachedGrace >= 600 && attachedGrace < relaxedGrace && relaxedGrace <= 1800);
 
         // Inside own ground with no danger, carry need or gathering, stay calm until homeGrace elapses.
-        var calm = FamilySearchPolicy.urgency(false, 0.3, attachedGrace - 1, false, 90, 20, true, false, false);
+        var calm = FamilySearchPolicy.urgency(false, 0.3, attachedGrace - 1, false, 90, 50, 20, 0f, true, false, false);
         assertFalse(calm.warrants());
-        var homeCheck = FamilySearchPolicy.urgency(false, 0.3, attachedGrace, false, 90, 20, true, false, false);
+        var homeCheck = FamilySearchPolicy.urgency(false, 0.3, attachedGrace, false, 90, 50, 20, 0f, true, false, false);
         assertTrue(homeCheck.warrants());
         assertEquals(Tier.ORDINARY, homeCheck.tier());
         assertTrue(homeCheck.desire() < 55);
 
         // Outside own ground, a younger child pulls harder than an older one; neither reaches urgent without danger.
-        var babyOutside = FamilySearchPolicy.urgency(false, 0.0, 200, false, 60, 50, false, false, false);
-        var olderOutside = FamilySearchPolicy.urgency(false, 0.8, 200, false, 60, 50, false, false, false);
+        var babyOutside = FamilySearchPolicy.urgency(false, 0.0, 200, false, 60, 50, 50, 0f, false, false, false);
+        var olderOutside = FamilySearchPolicy.urgency(false, 0.8, 200, false, 60, 50, 50, 0f, false, false, false);
         assertTrue(babyOutside.warrants() && babyOutside.tier() == Tier.ORDINARY);
         assertTrue(babyOutside.desire() > olderOutside.desire());
 
         // Known danger escalates to URGENT, capped at 70 so kin:protect / kin:witness (95) always wins.
-        var danger = FamilySearchPolicy.urgency(true, 0.0, 2400, true, 100, 0, true, false, false);
+        var danger = FamilySearchPolicy.urgency(true, 0.0, 2400, true, 100, 50, 0, 0f, true, false, false);
         assertTrue(danger.warrants());
         assertEquals(Tier.URGENT, danger.tier());
         assertTrue(danger.desire() <= 70);
+    }
+
+    @Test
+    void leftBehindBabyInDangerBecomesChooserSearchWishAsFearFades() {
+        var baby = new Observation(Mode.CLEAR, 3.5, true, null, false, false, false, true, false, 0.2f);
+        var calmlyLeft = FamilySearchPolicy.assess(baby, 40, 100.0, false, false, 100, 400, false, false, false, false);
+        assertFalse(calmlyLeft.admit(false, () -> 0, () -> false).warrantsSearch(),
+                "a baby calmly left on dry ground stays accounted for");
+
+        var leftInDanger = FamilySearchPolicy.assess(baby, 40, 100.0, false, false, 100, 400, false, false, false, true);
+        assertTrue(leftInDanger.admit(false, () -> 0, () -> false).warrantsSearch(),
+                "a baby left behind in flight must enter search rather than stay parked forever");
+
+        UUID childId = UUID.randomUUID();
+        var offers = new ArrayList<Desire>();
+        var chooser = new Chooser<String>(e -> "family".equals(e) ? offers
+                : List.of(Desire.offer("daily", "roam", null, 40, 0, Tier.ORDINARY, () -> "w", () -> "roam")),
+                d -> 1.0, e -> Commitment.NONE, e -> true, e -> false, null);
+        chooser.bind(List.of("family", "daily"));
+
+        // At peak acute fear, an ordinary parent waits rather than running straight back into the attacker.
+        var peak = FamilySearchPolicy.urgency(true, 0.0, 40, true, 60, 50, 50, 0.95f, false, false, false);
+        assertFalse(peak.warrants());
+        offers.clear();
+        assertEquals("daily", chooser.nextToStart("daily", 100, 0).executor());
+
+        // As fear fades, the ordinary self-driven wish turns on, wins the Chooser, and rises monotonically.
+        var mid = FamilySearchPolicy.urgency(true, 0.0, 200, true, 60, 50, 50, 0.50f, false, false, false);
+        var low = FamilySearchPolicy.urgency(true, 0.0, 200, true, 60, 50, 50, 0.20f, false, false, false);
+        var calm = FamilySearchPolicy.urgency(true, 0.0, 200, true, 60, 50, 50, 0.0f, false, false, false);
+        assertTrue(mid.warrants() && low.warrants() && calm.warrants());
+        assertTrue(mid.desire() < low.desire() && low.desire() < calm.desire());
+        assertEquals(Tier.ORDINARY, mid.tier());
+        assertEquals(Tier.URGENT, low.tier());
+        assertTrue(calm.desire() <= 70);
+
+        offers.add(Desire.offer("family", "land_search", childId, mid.desire(), 0, mid.tier(), () -> "w", mid::why));
+        assertEquals("family", chooser.nextToStart("family", 120, 0).executor());
+
+        // Bond and courage shift both when she turns back and how strongly she wants to go.
+        var timidCold = FamilySearchPolicy.urgency(true, 0.0, 200, true, 25, 20, 50, 0.45f, false, false, false);
+        var boldFond = FamilySearchPolicy.urgency(true, 0.0, 200, true, 85, 85, 50, 0.45f, false, false, false);
+        assertFalse(timidCold.warrants());
+        assertTrue(boldFond.warrants() && boldFond.desire() > mid.desire());
     }
 }

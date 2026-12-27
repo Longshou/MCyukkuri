@@ -72,6 +72,9 @@ public final class ThreatReaction {
     private UUID releasedDangerId;
     private long releasedAt = Long.MIN_VALUE / 2;
     private double releasedDist = Double.POSITIVE_INFINITY;
+    /** Prior home-stand decision for one hostile human so steps near the distance threshold do not flip every tick. */
+    private UUID standActor;
+    private TerritoryResponse.StandState standState;
     /** Who last hurt this body and when: a peer is still coming only while it keeps striking or targeting it. */
     private UUID lastHitBy;
     private long lastHitAt = Long.MIN_VALUE / 2;
@@ -331,6 +334,10 @@ public final class ThreatReaction {
                 // One that stands up to the predator warns its kin of it, without the fright and the flight it will not take.
                 boolean stands = standsUpTo(best);
                 boolean standHome = !stands && standsAtHomeAgainst(best);
+                if (PunishmentReaction.isHuman(best) && y.danger().isHostile(best.getUUID())) {
+                    commitStandDecision(best, standHome);
+                    if (standHome) y.homeTerritory().noticeStand();
+                }
                 boolean startle = !stands && !standHome && startles(best, d, watching);
                 if (!stands && !standHome) fright(best, false, startle, y.expedition().alarm());
                 GameplayLog.event(y, "threat", standHome ? "stand ground threat #{} vigilant={} d={}" : "alarm threat #{} vigilant={} d={}",
@@ -344,6 +351,10 @@ public final class ThreatReaction {
                 warnKin(best, false);
             } else if ((d <= 4 || hunting || hostileHuman && d <= 12) && !holdingCorneredRelease(best.getUUID(), d, now)) {
                 boolean standHome = standsAtHomeAgainst(best);
+                if (hostileHuman) {
+                    commitStandDecision(best, standHome);
+                    if (standHome) y.homeTerritory().noticeStand();
+                }
                 if (!standHome) y.expedition().alarm();
                 if (!standHome && !response.homeTactic(best) && !y.grief().consider(best) && !y.grief().protecting()
                         && !y.kinWitness().engaged() && !y.cannibalism().holdsGroundFrom(best)) {
@@ -387,32 +398,67 @@ public final class ThreatReaction {
     }
     private boolean standsUpTo(LivingEntity danger) { return isPredatorThreat(danger) && y.myon().brave(); }
 
-    /** Shared home-stand weighing against a remembered human harmer, also read by HomeTerritoryGoal so both agree. */
-    public boolean standsAtHomeAgainst(UUID actorId, Vec3 actorPos) {
-        if (actorId == null || actorPos == null || !y.family().adult() || y.pet().ownedBy(actorId)
+    private boolean kinBehindAtHome() {
+        return !y.level().getEntitiesOfClass(YukkuriEntity.class, y.getBoundingBox().inflate(8, 3, 8),
+                other -> other != y && other.isAlive() && !other.isPassenger() && y.life().canRecognize(other)
+                        && Bonds.careOrMate(y, other)).isEmpty();
+    }
+
+    private boolean partnerStandingWithYoung(UUID actorId) {
+        UUID partnerId = y.family().partner();
+        if (partnerId == null || !y.family().carry().flightCandidate()) return false;
+        if (!(y.level() instanceof ServerLevel sl) || !(sl.getEntity(partnerId) instanceof YukkuriEntity partner)) return false;
+        if (!partner.isAlive() || !partner.homeTerritory().standingAgainst(actorId) || !Senses.sees(y, partner)) return false;
+        return !y.homeTerritory().standingAgainst(actorId) || partnerId.compareTo(y.getUUID()) < 0;
+    }
+
+    private TerritoryResponse.HomeStand buildHomeStand(LivingEntity danger, boolean kinBehind,
+                                                       io.github.longshou.mcyukkuri.perception.DangerMemory.Offense offense) {
+        var p = y.life().personality();
+        double ownStrength = Math.max(0.0, y.body().healthRatio() * (y.getBbWidth() / 0.65));
+        double dist = y.distanceTo(danger);
+        return new TerritoryResponse.HomeStand(
+                true, y.family().adult(), y.body().weak() || y.body().mold() > 0, y.family().carry().carrying(),
+                p.boldness(), p.attachment(), kinBehind, ownStrength, 1.25,
+                offense.strength(), offense.sinceHarmTicks(), dist, p.fear(danger.getUUID()));
+    }
+
+    private boolean wantsHomeStand(LivingEntity danger) {
+        if (danger == null || !PunishmentReaction.isHuman(danger)) return false;
+        UUID actorId = danger.getUUID();
+        if (!y.family().adult() || y.pet().ownedBy(actorId)
                 || y.danger().homeEvacuated() || !HomeGround.inside(y, y.position())) return false;
         if (y.life().homeStand() == null && y.habitat().shelter() == null && HomeGround.anchor(y) == null) return false;
         var offense = y.danger().offenseOf(actorId);
         if (!offense.active() || offense.lethal()) return false;
+        Vec3 actorPos = danger.position();
         if (!HomeGround.inside(y, actorPos) && y.position().distanceToSqr(actorPos) > 144.0) return false;
-        boolean kinBehind = !y.level().getEntitiesOfClass(YukkuriEntity.class, y.getBoundingBox().inflate(8, 3, 8),
-                other -> other != y && other.isAlive() && !other.isPassenger() && y.life().canRecognize(other)
-                        && Bonds.careOrMate(y, other)).isEmpty();
-        var p = y.life().personality();
-        double ownStrength = Math.max(0.0, y.body().healthRatio() * (y.getBbWidth() / 0.65));
-        double dist = y.position().distanceTo(actorPos);
-        return TerritoryResponse.standsAtHome(new TerritoryResponse.HomeStand(
-                true, y.family().adult(), y.body().weak() || y.body().mold() > 0, y.family().carry().carrying(),
-                p.boldness(), p.attachment(), kinBehind, ownStrength, 1.25,
-                offense.strength(), offense.sinceHarmTicks(), dist, p.fear(actorId)));
+        var in = buildHomeStand(danger, kinBehindAtHome(), offense);
+        var prev = actorId.equals(standActor) ? standState : null;
+        return TerritoryResponse.shouldHoldFlight(true, partnerStandingWithYoung(actorId), in, prev, offense.blows());
+    }
+
+    /** Commits the stand/flee choice for hysteresis once an acting path (alarm, start, or HomeTerritoryGoal) decides. */
+    public void commitStandDecision(LivingEntity danger, boolean standing) {
+        if (danger == null || !PunishmentReaction.isHuman(danger)) return;
+        UUID actorId = danger.getUUID();
+        var offense = y.danger().offenseOf(actorId);
+        if (!offense.active() || offense.lethal()) {
+            if (actorId.equals(standActor)) { standActor = null; standState = null; }
+            return;
+        }
+        standActor = actorId;
+        standState = new TerritoryResponse.StandState(standing, y.distanceTo(danger), kinBehindAtHome(), offense.blows());
+    }
+
+    /** Shared home-stand decision: holds flight only when HomeTerritoryGoal can and will act for this body now. */
+    public boolean standsAtHomeAgainst(LivingEntity danger) {
+        return danger != null && PunishmentReaction.isHuman(danger)
+                && y.homeTerritory().canStandNow(danger) && wantsHomeStand(danger);
     }
 
     private boolean standsAtHomeAgainst(Fix fix) {
-        return fix != null && fix.human() && standsAtHomeAgainst(fix.id(), fix.at());
-    }
-
-    private boolean standsAtHomeAgainst(LivingEntity danger) {
-        return PunishmentReaction.isHuman(danger) && standsAtHomeAgainst(danger.getUUID(), danger.position());
+        return fix != null && fix.human() && standsAtHomeAgainst(fix.live());
     }
 
     private boolean holdingCorneredRelease(UUID id, double dist, long now) {
@@ -625,6 +671,7 @@ public final class ThreatReaction {
                 lastHitBy = actor.getUUID();
                 lastHitAt = now;
                 releasedDangerId = null;
+                if (actor.getUUID().equals(standActor)) { standActor = null; standState = null; }
                 know(actor, now);
                 cooldownUntil = now;
             }
@@ -817,7 +864,11 @@ public final class ThreatReaction {
         var fix = evidence();
         var danger = fix == null ? null : fix.live();
         seal.reset();
-        if (danger != null && standsAtHomeAgainst(danger)) return;
+        if (danger != null && PunishmentReaction.isHuman(danger) && y.danger().isHostile(danger.getUUID())) {
+            boolean standHome = standsAtHomeAgainst(danger);
+            commitStandDecision(danger, standHome);
+            if (standHome) { y.homeTerritory().noticeStand(); return; }
+        }
         if (danger != null && response.homeTactic(danger)) {
             if (y.expedition().active()) notice(fix);
             stage = Stage.STRUCK;

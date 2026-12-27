@@ -42,19 +42,4 @@ class FlightCarryMathTest {
         assertTrue(FlightCarryMath.escortPace(1.25, 5.5, 0.7) < 1.25);
         assertTrue(FlightCarryMath.escortPace(1.25, 8.0, 0.7) < FlightCarryMath.escortPace(1.25, 5.5, 0.7));
     }
-
-    @Test void calmReturnChecksRememberedSpotOnceEvenWithoutActiveThreat() {
-        assertEquals(FlightCarryMath.CalmReturn.SEARCH_MEMORY_SPOT,
-                FlightCarryMath.calmReturn(true, false, 1, 2, true, false, true));
-        assertEquals(FlightCarryMath.CalmReturn.SECOND_TRIP_THREAT,
-                FlightCarryMath.calmReturn(true, false, 1, 2, true, true, true));
-        assertEquals(FlightCarryMath.CalmReturn.NONE,
-                FlightCarryMath.calmReturn(true, true, 1, 2, true, false, true));
-        assertEquals(FlightCarryMath.CalmReturn.NONE,
-                FlightCarryMath.calmReturn(true, false, 2, 2, true, false, true));
-        assertEquals(FlightCarryMath.CalmReturn.NONE,
-                FlightCarryMath.calmReturn(true, false, 1, 2, false, false, true));
-        assertEquals(FlightCarryMath.CalmReturn.NONE,
-                FlightCarryMath.calmReturn(true, false, 1, 2, true, false, false));
-    }
 }

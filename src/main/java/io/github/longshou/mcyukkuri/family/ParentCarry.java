@@ -1,7 +1,6 @@
 package io.github.longshou.mcyukkuri.family;
 
 import io.github.longshou.mcyukkuri.life.HungerDrive;
-import io.github.longshou.mcyukkuri.perception.CompanionMemory;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import io.github.longshou.mcyukkuri.body.MouthPlacement;
@@ -275,10 +274,9 @@ public final class ParentCarry {
     private long flightUntil, childUntil, callUntil;
     private boolean flightThreat;
     private UUID flightTarget;
-    /** Young that are running along beside this fleeing parent (too big or full to carry), and young left behind to revisit when safe. */
+    /** Young that are running along beside this fleeing parent (too big or full to carry), and young left behind for a second carry trip. */
     private final List<UUID> followYoung = new ArrayList<>();
     private final List<UUID> missedYoung = new ArrayList<>();
-    private boolean missedReturnDone;
     private long shieldUntil;
     /** Where the bound threat flight is (null: none, see {@link #flightGoal}), when it was armed, its trips so far and the danger it flees. */
     private Leg leg;
@@ -1863,6 +1861,7 @@ public final class ParentCarry {
         if (trip > 1 && !gather) return;
         // Record any young that cannot be carried right now so they are called to run along with this flight.
         followYoung.clear();
+        if (trip <= 1) missedYoung.clear();
         for (var child : leftBehind()) {
             if (!capable(child) && !child.isPassenger()) followYoung.add(child.getUUID());
         }
@@ -2002,8 +2001,10 @@ public final class ParentCarry {
         for (var w : walkers) {
             if (!followYoung.contains(w.getUUID())) followYoung.add(w.getUUID());
             if (!missedYoung.contains(w.getUUID())) missedYoung.add(w.getUUID());
+            // Witness-only: refresh sight if visible right now, and mark this separation as happening in danger.
+            carrier.family().headcount().memory().look(w);
+            carrier.family().headcount().leftInDanger(w.getUUID());
         }
-        if (trips <= 1 && !walkers.isEmpty()) missedReturnDone = false;
         var personality = carrier.life().personality();
         int attachment = personality.attachment();
         boolean calls = attachment >= CALLING_ATTACHMENT || !followYoung.isEmpty();
@@ -2609,46 +2610,6 @@ public final class ParentCarry {
             if (childHard != null) child.motor().interrupt(childHard);
         }
         if (!ours.isEmpty() && purpose != Purpose.MIGRATE && purpose != Purpose.ERRAND && !carrier.isPanicking() && !carrier.profile().dangerToYukkuri()) carrier.family().beginCarry();
-        // Once calm after fleeing, look back for missed young at most once using only seen/heard memory (no world-truth lookup).
-        if (!missedYoung.isEmpty() && !missedReturnDone && leg == null && carrier.family().adult()
-                && !carrier.isPanicking() && carrier.tickCount % 40 == 0) {
-            var hc = carrier.family().headcount();
-            var seenNow = hc.perceivedNow();
-            missedYoung.removeIf(id -> hc.memory().entry(id) == null
-                    || seenNow.stream().anyMatch(kid -> kid.getUUID().equals(id) && carrier.distanceToSqr(kid) <= 16.0));
-            if (!missedYoung.isEmpty()) {
-                var threat = carrier.danger().threatFix();
-                boolean safeNow = threat == null || !threat.perceived() && threat.distanceSqr(carrier) > 64.0
-                        || threat.distanceSqr(carrier) > 144.0;
-                if (safeNow) {
-                    UUID bestId = null;
-                    CompanionMemory.Entry bestEntry = null;
-                    double bestDist = Double.MAX_VALUE;
-                    for (UUID id : missedYoung) {
-                        var entry = hc.memory().entry(id);
-                        if (entry == null || entry.lastPos() == null) continue;
-                        double d2 = carrier.position().distanceToSqr(entry.lastPos());
-                        if (d2 < bestDist) { bestDist = d2; bestId = id; bestEntry = entry; }
-                    }
-                    switch (FlightCarryMath.calmReturn(!missedYoung.isEmpty(), missedReturnDone, trips, MAX_TRIPS,
-                            safeNow, threat != null, bestId != null)) {
-                        case SECOND_TRIP_THREAT -> {
-                            missedReturnDone = true;
-                            missedYoung.clear();
-                            decide("second_trip", threat, threat.id(), now, trips + 1);
-                        }
-                        case SEARCH_MEMORY_SPOT -> {
-                            missedReturnDone = true;
-                            missedYoung.clear();
-                            if (carrier.family().requestMissedChildCheck(bestId, bestEntry.lastPos()))
-                                GameplayLog.event(carrier, "family", "carry calm return check child={} at={}",
-                                        bestId, GameplayLog.at(bestEntry.lastPos()));
-                        }
-                        case NONE -> { }
-                    }
-                }
-            }
-        }
     }
 
     /** The riders this carry looks after: lifted by its own pick-up (and kept so over a reload), or found with no record at all. */
