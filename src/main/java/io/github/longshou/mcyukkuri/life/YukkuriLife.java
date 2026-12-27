@@ -3414,7 +3414,8 @@ public final class YukkuriLife {
         for (var player : level().players()) {
             if (!player.isAlive() || player.isSpectator()) continue;
             var relation = personality.relation(player.getUUID());
-            double wary = SocialDisposition.humanWariness(entity, player, relation);
+            double wary = entity.person().knows(player.getUUID())
+                    ? entity.person().feltWariness() : SocialDisposition.humanWariness(entity, player, relation);
             boolean holdingFood = seeksOfferedFood(player);
             boolean harmed = entity.person().knowsHarm() && entity.person().knows(player.getUUID());
             if (HungryBeg.weigh(begNut, wary, personality.boldness(), holdingFood, false, harmed) <= 0) continue;
@@ -3436,7 +3437,8 @@ public final class YukkuriLife {
         boolean holdingFood = seeksOfferedFood(player);
         int fear = personality.fear(player.getUUID());
         float begNut = Math.max(0f, nutrition - entity.conditions().effects().hungerBonus());
-        double wary = SocialDisposition.humanWariness(entity, player, personality.relation(player.getUUID()));
+        double wary = entity.person().knows(player.getUUID())
+                ? entity.person().feltWariness() : SocialDisposition.humanWariness(entity, player, personality.relation(player.getUUID()));
         double courage = HungryBeg.weigh(begNut, wary, personality.boldness(), holdingFood, false, false);
         var plan = HungryBeg.plan(new HungryBeg.Context(
                 begNut, energy, personality.boldness(), personality.attachment(),

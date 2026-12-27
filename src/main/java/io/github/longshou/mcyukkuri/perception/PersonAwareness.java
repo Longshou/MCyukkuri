@@ -105,6 +105,8 @@ public final class PersonAwareness {
     public boolean canStrikePerson() { return now() >= personAttackReadyAt; }
     public void recordPersonStrike(int cooldownTicks) { personAttackReadyAt = now() + Math.max(1, cooldownTicks); }
     public double wariness() { return wary; }
+    /** Wariness softened by quiet time beside this person: the single figure read by both {@link PersonMath} and {@link io.github.longshou.mcyukkuri.life.HungryBeg}. */
+    public double feltWariness() { return fix() == null ? 0 : wary * (1 - .55 * quiet()); }
     /** How much a person is on its mind, 0-1; every want that needs peace is worth that much less ({@link PersonMath#ease}). */
     public double alert() { return fix() == null ? 0 : alert; }
     /** The most a person was on its mind since it noticed them, 0-1: how much it matters to it whether they are gone. */
@@ -452,7 +454,7 @@ public final class PersonAwareness {
         boolean harmed = knowsHarm() || body.mind().feeling().ragesAt(fix.id());
         float effectiveNut = Math.max(0f, body.life().nutrition() - body.conditions().effects().hungerBonus());
         boolean hasFood = person != null && effectiveNut < HungerDrive.URGENT && body.life().hasLooseFoodNear();
-        begCourage = person == null ? -1 : HungryBeg.weigh(effectiveNut, wary * (1 - .55 * quiet()), t.boldness(),
+        begCourage = person == null ? -1 : HungryBeg.weigh(effectiveNut, feltWariness(), t.boldness(),
                 offers, hasFood, harmed);
         var raw = PersonMath.attitude(new PersonMath.Reading(wary, quiet(),
                 ramp(relation.closeness(), 0, Disposition.settleCloseness(group)),
