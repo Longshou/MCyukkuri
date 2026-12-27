@@ -894,6 +894,7 @@ add('fat_reimu', 'meadow', '灵胖脾气与带娃：有伴侣补位 vs 单亲灵
            ('读右家单亲灵胖', f'yukkuri status {sel("fr_solo_m")} raw'),
            ('读两只宝宝', f'yukkuri status {sel("fr_pair_baby")} raw')],
     smoke=dict(ticks=1200, verify=_fat_reimu_verify,
+               expect=[r'\[family\][^\n]*care decision kind=FEED'],
                readout=[f'yukkuri status {sel("fr_deibu_m")} raw',
                         f'yukkuri status {sel("fr_partner_f")} raw',
                         f'yukkuri status {sel("fr_solo_m")} raw',
