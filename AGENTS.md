@@ -1,34 +1,28 @@
 # MCyukkuri 开发约定
 
-本文件是本仓库所有代理共同遵守的通用原则与设计理念；具体做法在各[角色文件](#角色路由)里。开工前只读本文件、自己的角色文件与 `.local/refactor/model-notes/` 对应简则。用户最新的明确指示优先；长期规则写进本文件（理念）、角色文件（做法）或[功能说明](docs/FEATURES.md)（玩法）。
+所有代理共同遵守的通用原则与设计理念；具体做法在各[角色文件](#角色路由)里。开工前只读本文件、自己的角色文件与 `.local/refactor/model-notes/` 对应简则。用户最新的明确指示优先；长期规则写进本文件（理念）、角色文件（做法）或[功能说明](docs/FEATURES.md)（玩法）。
 
-本机只修改代码、文档或建模，正式编译交给远端 CI，玩法由用户在试玩场确认。
+本机不跑 Gradle；正式构建交给远端 CI（[`.github/workflows/build.yml`](.github/workflows/build.yml)），玩法由用户在试玩场确认。用户在游玩时重活自动转交 Colab（见[第 4 节](#4-环境与安全线)）。
 
 ## 角色路由
 
 | 角色 | 读 |
 | --- | --- |
 | 总负责人（规划、派活、合入） | [lead.md](docs/roles/lead.md) |
-| 实现者（代码、场景、文档、台词） | [coder.md](docs/roles/coder.md) |
-| 审查者（共用层与核心玩法） | [reviewer.md](docs/roles/reviewer.md)、[coder.md](docs/roles/coder.md#1-代码架构与红线) |
+| 实现者（代码、场景、文档、台词、极少数审查） | [coder.md](docs/roles/coder.md) |
 | 美术与动作制作者 | [art.md](docs/roles/art.md)、[制作约定](standards/yukkuri-library/AGENTS.md) |
 
 ## 1. 入口与目录
 
-- [功能说明](docs/FEATURES.md)：当前玩法规则与关键数值的索引（以代码为准）。
-- [演出准则](docs/PERFORMANCE_RULES.md)：表情、动作、情绪与过渡规则。
-- [待办](docs/TODO.md)：未完成事项、现象与完成标准；在跑包登记在 `.local/pkg/active.json`（`scripts/pkg.py status`）。
-- [Wiki](wiki/README.md) 与[术语表](wiki/glossary.md)：设定来源；专题见[素材目录](art/CATALOG.md)、[脚本说明](scripts/README.md)。
-- 目录：`src/main/{java,resources,templates}`、`standards/yukkuri-library/`（制作源）、`art/`（选用快照与音频/道具源）、`scripts/`、`preview/`、`docs/roles/`、`.local/` 与 `.worktrees/`（不提交）。任何改动都在自己的工作树里做，不在主检出 `F:/yukkuri` 直接改（主检出只由合入脚本快进）；不提交外部游戏资源、凭据或运行世界。
+- [功能说明](docs/FEATURES.md)｜[演出准则](docs/PERFORMANCE_RULES.md)｜[待办](docs/TODO.md)（在跑包登记在 `.local/pkg/active.json`）｜[Wiki](wiki/README.md)｜[术语表](wiki/glossary.md)｜[素材目录](art/CATALOG.md)｜[脚本说明](scripts/README.md)
+- 目录：`src/main/{java,resources,templates}`、`standards/yukkuri-library/`（制作源）、`art/`（选用快照与源）、`scripts/`、`preview/`、`docs/roles/`、`.local/` 与 `.worktrees/`（不提交）。改动都在自己的工作树里做，不在主检出 `F:/yukkuri` 直接改（主检出只由合入脚本快进）；不提交外部游戏资源、凭据或运行世界。
 
 ## 2. 协作
 
-- 与用户直接交流用简体中文；代理之间的任务说明、报告、消息用英文；仓库文档用中文；代码、英文标识和提交信息用英文。
-- 用户的意思就是验收标准：可提炼成更准确的描述，但不改变含义、不添加用户没表达的要求；用户反馈里的问句是规划输入。
-- 规则只来自用户的意思：代理不自行新增用户没表达过的规则、数字门槛、审查关卡、角色或流程脚本，需要时先向用户提出。
-- 未经明确允许，禁止 computer use、桌面或浏览器自动化，不通过其他工具绕过；页面效果由用户手工查看。例外：放映室条目出视频可用无窗口浏览器渲染（用户 12-17 允许），代理不借此查看或判断页面效果。
-- 成品（录像、对比、试玩）一完成直接登记到“待你查看”页并写明要用户判断什么；方案与设计不登记，用户已提要求不等批直接做（做法见 [lead.md](docs/roles/lead.md#与用户协作)）。
-- 顺手上报：发现包外可优化点只写进报告，不自行扩大本包范围。
+- 与用户交流用简体中文；代理间任务说明、报告与消息用英文；仓库文档用中文；代码、标识与提交信息用英文。
+- 用户的意思就是验收标准，不添加用户没表达的要求；不自行新增用户没表达过的规则、数字门槛、审查关卡、角色或流程脚本。
+- 未经明确允许，禁止 computer use、桌面或浏览器自动化；页面效果由用户手工查看。例外：放映室条目出视频可用无窗口浏览器渲染（用户 12-17 允许），代理不借此查看或判断页面效果。
+- 成品一完成直接登记到“待你查看”页并写明要用户判断什么；方案与设计不登记，用户已提要求不等批直接做（见 [lead.md](docs/roles/lead.md#与用户协作)）。包外可优化点只写进报告，不自行扩范围。
 
 ## 3. 设计理念
 
@@ -49,14 +43,12 @@
 
 ## 4. 环境与安全线
 
-- 版本以 `gradle.properties` 为准；正式构建与纯函数单测在 `.github/workflows/build.yml` 远端执行，本机不跑 Gradle、不启动游戏客户端。
-- Python 用 `C:/Users/Administrator/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe` 并设 `PYTHONUTF8=1`（下文 `<py>`）；仓库脚本在 PowerShell 下用 `& 'C:\Program Files\Git\bin\bash.exe' <脚本>`。
-- 改源码与文档用 `scripts/safe_edit.py replace` 或 Edit 工具，禁用 `sed -i`、`Set-Content`、`Out-File` 或重定向覆盖。
-- 本机性能：工作日 20:00 至次日 03:00 给用户留出一部分，保证不卡；工作日其他时间可以占满（用户 12-24）。
-- 只按 PID 结束自己启动的进程，禁止按映像名批量查杀；临时文件放本工作树 `.local/tmp/` 用完即删；删除见 [lead.md](docs/roles/lead.md#删除)。
-- 试玩场入口是根目录 `启动动作博物馆.cmd`（由用户运行）；冒烟与自查见 [coder.md](docs/roles/coder.md#4-命令与自查)。
+- `<py>` 为 `C:/Users/Administrator/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe` 并设 `PYTHONUTF8=1`；bash 脚本在 PowerShell 下用 `& 'C:\Program Files\Git\bin\bash.exe' <脚本>`。改文件用 `scripts/safe_edit.py` 或 Edit 工具，禁用 `sed -i`、`Set-Content`、`Out-File` 或重定向覆盖。
+- **游玩避让**（用户 12-27：「有时候一些消耗本地内存或者cpu的 在我玩游戏时不用 有备用方案就行」）：`scripts/busy.py` 统一判断用户是否在玩（试玩场客户端 LabPlayer、League of Legends／LeagueClient、`.local/tools/game.flag`）。在玩时重活（编译单测、门禁、冒烟、导出、成片）自动转 Colab，Colab 不可用则退回本机 4 线程、最低优先级、单任务；空闲时在本机跑，内存允许最多 3 个编译并发。
+- 只按 PID 结束自己启动的进程，禁止按映像名批量查杀；临时文件放 `.local/tmp/` 用完即删；不提交或打印凭据；删除规则见 [lead.md](docs/roles/lead.md#删除)。
+- 试玩场入口是根目录 `启动动作博物馆.cmd`；运行包可用 `pkg.py runtime --local` 直装本机编译（玩游戏时仍走 CI 包），自查命令见 [coder.md](docs/roles/coder.md#4-命令与自查)。
 
 ## 5. 验收与文档
 
-- 玩法与外观／纯演出分别由用户试玩或通过“待你查看”验收（见 [lead.md](docs/roles/lead.md#待办维护)）；冒烟、CI 与审查均不改变验收状态。只报告本次实际做过与复现的结果。
-- 文档少而准、随改随更：只留当前规则与未决问题，单条规则只在一处维护（其他处只链接），改动功能或场景在同一提交同步更新文档并删去过期内容。
+- 玩法与外观／纯演出由用户试玩或经“待你查看”验收（见 [lead.md](docs/roles/lead.md#待办维护)）；冒烟、CI 与审查均不改变验收状态。只报告本次实际做过与复现的结果。
+- 文档少而准、随改随更：单条规则只在一处维护（其他处只链接），改动功能或场景在同一提交同步更新文档并删去过期内容。

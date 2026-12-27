@@ -1,6 +1,6 @@
 # 代码实现者
 
-适用于玩法、场景、文档、台词与工具的实现者；通用原则见 [AGENTS.md](../../AGENTS.md)。
+适用于玩法、场景、文档、台词与工具；通用原则见 [AGENTS.md](../../AGENTS.md)。
 
 ## 1. 代码架构与红线
 
@@ -13,7 +13,7 @@
   - `YukkuriGoals` 将固定反射与控制槽放在 0–2，全部自驱执行器同在 `VOLUNTARY_PRIORITY`（3），闲逛与张望在 9–11。
   - `Choreography`／`Conductor` 仅承接不可分的绑定拍并在该区间持 `HARD`。
   - `Duty`／`DutyClaim`（`RULES`／`WATCH`／`SEARCH`／`SEAL`）只表示现实义务生命周期，不作序号分派。
-- **共享能力**：`GoTo`／`GoTo.Travel`、`CloseIn`（逼近另一具身体并出手）、`Rendezvous`／`ContactStand`、`ParentCarry`（及 `MouthOccupancy`／`HatCustody`）、`ItemContact.take`／`ItemContact.Stand`（从地上用嘴取物，及走到嘴够得着处）、`Senses`／`CompanionMemory`、`SpeechTurn`、`Attempts`／`WorldSignature`、`FlightPlanner`、`Step.Wait`。
+- **共享能力**：`GoTo`／`GoTo.Travel`、`CloseIn`、`Rendezvous`／`ContactStand`、`ParentCarry`（及 `MouthOccupancy`／`HatCustody`）、`ItemContact.take`／`ItemContact.Stand`、`Senses`／`CompanionMemory`、`SpeechTurn`、`Attempts`／`WorldSignature`、`FlightPlanner`、`Step.Wait`。
 - 不写防御性代码：不为代码契约排除的状态加空值校验、try/catch、兜底或默认值，只在真实外部边界校验。
 - **架构红线**（命中任一条退回）：
   1. `motor/` 之外写位置、速度、朝向或骑乘；
@@ -30,37 +30,35 @@
 
 ## 2. 演出与试玩场景
 
-- 玩家看得见的瑕疵必须杜绝（穿模、凭空生灭、瞬移、溺水、卡住）；表情与演出遵循[演出准则](../PERFORMANCE_RULES.md)，尽量组装“基本动作＋表情库”；库里不满足这段演出时不硬凑，按[美术需求](art.md)在报告里申报新美术。
-- 试玩场景源在 `scripts/museum_*.py`（四个无脚本生活区在 `scripts/museum_scenarios_parts/15_life_areas.py`）：
-  - **生活区与菜单**：试玩场大厅木牌与 `M` 菜单（`playtest_list.py` 生成的 `playtest.json`／`scenes.json` 与 `ViewerScreen`）只列出「生活区」和「今天要看的」（待看页里尚未通过的试玩卡）。其余场景仍构建在世界里供卡片、`/yukkuri go <编号>` 与脚本（含 `night_watch.py`）使用；审阅页 `/playtest` 照旧。
-  - **一场一出戏**：单场景只演一件事，名称即玩家所见；在真实对应场地布景并给清晰观察点，不重叠穿模。
-  - **真实起点**：只设初态数值与环境，不用 `NoAI`、不指定 Goal、不写死成功结果；普通场景落地后命令在召唤 2 秒后执行，生活区进场即开演且不冻结时间天气；看点只写代码真实行为。
-  - **要玩家动手的场景**：在 `scripts/museum_steps.json` 按顺序写步骤，每步一条「动作 → 会看到什么」；进场时只说步骤，看点不再显示；多于五步自动分段。
-  - 改动 `scripts/museum_*.py` 后跑 `<py> scripts/check_museum_pack.py` 与 `<py> scripts/smoke_museum.py --layout <场景>`（本机繁忙时改走 `colab_smoke.py --layout`）。
+- 玩家可见瑕疵必须杜绝；表情与演出遵循[演出准则](../PERFORMANCE_RULES.md)，库里不满足时按[美术需求](art.md)在报告申报。
+- 试玩场景源在 `scripts/museum_*.py`（生活区在 `scripts/museum_scenarios_parts/15_life_areas.py`）：一场一出戏、真实起点（不用 `NoAI`、不指定 Goal、不写死结果）、动手步骤写进 `scripts/museum_steps.json`；`M` 菜单只列生活区与未通过试玩卡。改动后跑 `<py> scripts/check_museum_pack.py` 与 `<py> scripts/smoke_museum.py --layout <场景>`。
 
 ## 3. 日志留痕
 
-- 玩家操作、关键链路起止／交接／中断、伤病与库存变化须经 `GameplayLog`（`event`／`world`／`limited`／`worldLimited`）记录真实结果与原因；用现有领域前缀（`[family]` `[predator]` `[social]` `[aquatic]` 等），不逐 tick 刷移动与几何日志，不把尝试记成成功。
+- 玩家操作、关键链路起止／交接／中断、伤病与库存变化经 `GameplayLog` 记录真实结果与原因（沿用 `[family]` `[predator]` `[social]` `[aquatic]` 等前缀），不逐 tick 刷日志，不把尝试记成成功。
 
 ## 4. 命令与自查
 
-- **门禁**：`<py> scripts/gates.py --changed origin/main`（`javac_check.sh` 经 `javac_serial.py` 全机排队；稀疏工作树缺目录时先 `git sparse-checkout disable`）；用户在游玩时改走 `<py> scripts/colab_run.py --worktree <工作树> -- python scripts/gates.py --changed origin/main`（重导出、门禁与预览视频渲染都可放云端）。
-- **冒烟**：默认走 Colab 热池 `<py> scripts/colab_smoke.py --worktree <工作树> [场景...]`，不可用时退回本机 `<py> scripts/smoke_museum.py`。同包受影响场景并入同一次调用；建议每场景 1 次、整包至多 6 次（如确需多跑，在报告说明原因即可，无需审批）。
-- **分层与不钻牛角尖**：硬卡 **FLOOR**（未声明死亡／溺水／饥饿／400 次重复拒绝、空日志、`ORPHAN`／`SPAWN` 与启用的 `FATE`／`LEDGER`／`PROGRESS`）与主角命运；`FLAKY`、`MAIN-FLAKY`、`KNOWN` 或与本包无关的既有偶发直接记入报告即可，不反复重跑调参；多结局用 `AnyOf(...)`；查历史通过率用 `<py> scripts/smoke_flakes.py --report [--days 7] [--scene ID]`。
-- **验证器**：判断“发生了什么、怎么收尾”，不卡精确时长与先后时机；卡死交给通用的无进展（`PROGRESS`）、循环（`LOOP`、同一拒绝 400 次）检查与场景总时长，单步时限只作宽松兜底。不靠改松 `expect`／`forbid` 过关，期望确实错了要给日志证据。
-- **PASS 不等于结论**：读日志确认被测个体全程的结局；偶发问题报多次的通过率，不报最好的一次。
-- **录像与试玩登记**：纯逻辑冒烟通过后，需用户看的演示直接用 `<py> scripts/colab_capture.py demo --worktree <工作树> <场景> --decision "<看什么>"` 登记到「待你查看」。
+- **自动选路**：`javac_serial.py`、`gates.py`、`smoke_museum.py`、`colab_smoke.py`、`export.py`、`preview.py` 都经 `scripts/busy.py` 自动判断：用户在玩走 Colab（无槽或脏树退回本机 4 线程最低优先级单任务），空闲在本机跑（内存允许最多 3 个编译并发）。
+- **门禁**：合入 `origin/main` 后跑一次 `<py> scripts/gates.py --changed origin/main`（干净工作树的结果按 git tree 哈希缓存，增量 `javac` + 单测，不带 `--full`；稀疏树缺目录先 `git sparse-checkout disable`）。导出印记 `output unchanged` 的 `STALE` 不拦合入，每日统一跑 `export.py --verify --stale --jobs 3`。
+- **冒烟**：用 `smoke_museum.py` 或 `colab_smoke.py --worktree <工作树> [场景...]`（两者自动选本机／Colab）。硬卡 **FLOOR**（未声明死亡／溺水／饥饿／400 次重复拒绝、空日志、`ORPHAN`／`SPAWN` 与启用的 `FATE`／`LEDGER`／`PROGRESS`）与主角命运；既有 `FLAKY`／`MAIN-FLAKY`／`KNOWN` 直接记入报告，不反复重跑调参。PASS 不等于结论，须读日志确认主角结局。
+- **演示**：需用户看的演示直接用 `<py> scripts/colab_capture.py demo --worktree <工作树> <场景> --decision "<看什么>"` 登记到「待你查看」。
 
 ## 5. 工作守则
 
-- 一次做到完成标准，只改当前任务所需文件，与其他活跃包改同一文件时先看对方改动再动手；改共用判定前先查清全部调用方与写入方；大类先 `grep -n '// ==== '` 定位区域。
-- **不叠补丁**：修不干净时回到真正阻塞处重做，报告测到的问题与阻塞点，不在旧补丁上再叠条件。
-- 禁用 `agent_guard.py` 拦截的操作（递归搜索 `.local/`、`sed -i`、`Set-Content`、按映像名杀进程、直接改主检出）；收工前停掉自启监视进程。
-- **文档与台词**：随改随更，只写当前规则、唯一归属；改文档跑 `<py> scripts/check_doc_refs.py --check`，改台词按[台词写作与配音技能](../DIALOGUE_WRITING.md)导出并跑 `check_dialogue_live.py --check` / `check_speech_corpus.py --check`。
-- 不推送、不合入、不改主检出；报告写至主检出 `F:/yukkuri/.local/refactor/reports/<包名>.md`（英文，简短）：提交号、门禁／冒烟结果、关键决策、遗留问题与待办修法；最终回复不超过 10 行，末行恰为 `STATUS: DONE` 或 `STATUS: BLOCKED: <原因>`。
+- 改共用判定先查清全部调用方与写入方；修不干净回根因重做，不叠补丁。
+- 禁用 `agent_guard.py` 拦截的操作（递归搜 `.local/`、`sed -i`、`Set-Content`、按映像名杀进程、改主检出）；收工前停掉自启监视进程。
+- 改文档跑 `check_doc_refs.py --check`；改台词按[台词写作与配音](../DIALOGUE_WRITING.md)导出并跑 `check_dialogue_live.py --check` / `check_speech_corpus.py --check`。
+- 不推送、不合入、不改主检出；报告写至 `F:/yukkuri/.local/refactor/reports/<包名>.md`（英文，简短）；最终回复 ≤ 10 行，末行恰为 `STATUS: DONE` 或 `STATUS: BLOCKED: <原因>`。
 
 ## 6. 部位占用与物品守恒
 
-- 部位（嘴、每条辫梢、头顶、帽内／帽檐座位、尾巴）同一时刻只服务一种用途；新获取前先了结原占用，不叠加覆盖。
+- 部位（嘴、每条辫梢、头顶、帽内／帽檐座位、尾巴）同一时刻只服务一种用途；新获取前先了结原占用。
 - 交接在接触时刻一次完成（来源扣减与目标获得同 tick）；被打断、受伤、死亡或拒绝时放回原处或落到安全地面，不凭空生灭。
-- 重载保留权威占用与乘员；`MouthOccupancy`、`HatCustody`、`ParentCarry` 为唯一权威记录，显示与日志只读投影。
+- 重载保留权威占用与乘员；`MouthOccupancy`、`HatCustody`、`ParentCarry` 为唯一权威记录。
+
+## 7. 审查与合入
+
+- **仅两类改动需要异模型审查**：**存档格式**（NBT／序列化结构、`YukkuriVersion`、`YukkuriVariant` ordinal 等）与**共享选择核心重写**（`Drive`／`Chooser`／`DriveGoal`／`ExecutorGate` 核心仲裁逻辑）；其余由作者自查、用户试玩。
+- 审查者先 `git fetch -q origin && git rebase origin/main`，只看净差异与 11 条红线／守恒／兄弟调用方，仅对三类退回（`CHANGES NEEDED`）：本包新增底线问题、玩家一眼可见缺陷、明显违反第 1 节红线。1–2 行小问题直接修完给 `APPROVE AFTER MY FIXES`，报告写 `<包名>-review.md`。
+- 合入在主检出执行 `<py> scripts/pkg.py land <名> [--scene ID ...]`：自动同步 `origin/main`，复用 tree 哈希已过的门禁（主线不重叠只跑快门禁，推送后由远端 Build 证明），必要时跑 `--scene`，推送（断网自动重试），快进主检出并清理工作树与登记。
