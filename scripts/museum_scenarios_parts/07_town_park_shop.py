@@ -1082,7 +1082,11 @@ add('leaf_swaddle_neglect', 'meadow', '裹久了便秘：求解开，解开就�
                  views={'': dict(), 'alone': dict(follow=f'@e[tag={tag("kid_alone")},limit=1]', offset=(.9, .3, 0)),
                         'full_rear': dict(follow=f'@e[tag={tag("kid_full")},limit=1]', offset=(.55, .35, -.75))}),
     smoke=dict(ticks=1600, commands=[
-        (10, 'yukkuri scenario tool_operator enter'), (11, f'yukkuri scenario owner_at {sel("pet")} watch'),
+        (10, 'yukkuri scenario tool_operator enter'),
+        # no visitor starts a check: the cloth is put on again as the hand's own before the hand takes the pet over
+        (10, f'data modify entity {sel("pet")} YukkuriPet.Care merge value {{Swaddle:1b,SwaddleStyle:"knit"}}'),
+        (10, f'data modify entity {sel("pet")} YukkuriPet.Care.WearOwner set from entity {OPERATOR} UUID'),
+        (11, f'yukkuri scenario owner_at {sel("pet")} watch'),
         (700, f'yukkuri scenario unwrap {sel("kid_alone")}'),
         (900, f'execute at {sel("pet")} positioned ~ ~ ~-1.5 run yukkuri scenario tool_operator move'),
         (901, f'yukkuri scenario exam_counter open {sel("pet")}'), (960, f'yukkuri scenario care_click {sel("pet")} wheel_unwrap'),
