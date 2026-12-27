@@ -59,13 +59,11 @@ public final class PersonMath {
      *
      * @param offered food in the person's hand that it would ask for
      * @param cocky   bold enough and looking down on them
-     * @param shy     timid and not at ease with them
      */
-    public static Answer answer(Attitude attitude, boolean offered, boolean cocky, boolean shy) {
+    public static Answer answer(Attitude attitude, boolean offered, boolean cocky) {
         if (attitude == Attitude.KEEP_OFF) return Answer.SLIP;
         if (offered || attitude == Attitude.INGRATIATE) return Answer.BEG;
         if (cocky) return Answer.SHOW_OFF;
-        if (shy) return Answer.SLIP;
         if (attitude == Attitude.CURIOUS) return Answer.CURIOUS;
         return attitude == Attitude.EASY ? Answer.GREET : Answer.WARY;
     }
@@ -111,10 +109,11 @@ public final class PersonMath {
             case EASY -> .22 + .75 * r.familiar - .45 * felt + .12 * r.quiet - (r.harmed ? .25 : 0);
             case CURIOUS -> .18 + .42 * r.curious - .55 * felt - .18 * r.quiet - (r.harmed ? .30 : 0);
             case WARY -> .12 + .50 * felt * (1 - .4 * r.familiar) + (r.harmed ? .15 : 0);
-            case KEEP_OFF -> .95 * felt - .22 * r.bold - .08 - .18 * r.insolence;
+            // Only the badly frightened give a person up at once; one that was harmed by them needs less.
+            case KEEP_OFF -> .95 * felt - .22 * r.bold - .20 - .18 * r.insolence + (r.harmed ? .12 : 0);
             case GUARD -> r.care <= 0 ? -1 : r.care * (.25 + .60 * r.bold) + .15 * felt * r.care - .35 * r.familiar;
             case INGRATIATE -> r.offered > 0 ? .15 + .75 * r.offered - .30 * felt
-                    : !r.owned && !r.harmed && r.timid >= .65 && felt >= .18 && felt < .68 ? .12 + .35 * r.timid * (1 - .3 * felt) : -1;
+                    : !r.owned && !r.harmed && r.timid >= .65 && felt >= .18 && felt < .68 ? .26 + .35 * r.timid * (1 - .3 * felt) : -1;
         };
     }
 

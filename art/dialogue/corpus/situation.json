@@ -716,6 +716,8 @@
     {"id":"person_insolent_stand","event":"person_insolent_stand","zh":"嚣张顶撞不让路","ja":"いばってゆずらずたちふさがる","en":"Insolently refusing to yield to a person","basis":["P"],"status":"rule","axis_refs":["common.refusal_da","common.puff"]},
     {"id":"person_keeps_following","event":"person_keeps_following","zh":"被人一直跟着","ja":"同じ人にずっとついてこられる","en":"Same person keeps following","basis":["P"],"status":"rule","axis_refs":["common.uneasy_feeling","common.cry_yuyu_question"]},
     {"id":"person_known_near","event":"person_known_near","zh":"熟识人类在旁","ja":"しっている人がそばにいる","en":"Familiar non-owner person nearby","basis":["P"],"status":"rule","axis_refs":["common.greeting_calm"]},
+    {"id":"person_show_off","event":"person_show_off","zh":"向人显摆","ja":"人に自慢してみせる","en":"Showing off to a person","basis":["P"],"status":"rule","axis_refs":["common.puff"]},
+    {"id":"person_slip_cry","event":"person_slip_cry","zh":"见人惊叫溜开","ja":"人に気づいて短く鳴いて逃げる","en":"A short cry before slipping away from a person","basis":["P"],"status":"rule","axis_refs":["common.cry_yuu"]},
     {"id":"person_sent_off","event":"person_sent_off","zh":"被人斥责赶开","ja":"人にしかられておいだされる","en":"Scolded or sent off by a person","basis":["P"],"status":"rule","axis_refs":["common.cry_yuu","common.self_pity"]},
     {"id":"person_stranger_near","event":"person_stranger_near","zh":"陌生人类靠近","ja":"みしらない人に近づかれたとき","en":"Unfamiliar person nearby","basis":["P"],"status":"rule","axis_refs":["common.cry_yuyu_question","common.greeting_calm"]},
     {"id":"person_struck_kin","event":"person_struck_kin","zh":"目击亲油被打","ja":"かぞくが人にぶたれるのを見る","en":"Witnessed a person strike kin","basis":["P"],"status":"rule","axis_refs":["common.little_one","common.cry_yuu"]},

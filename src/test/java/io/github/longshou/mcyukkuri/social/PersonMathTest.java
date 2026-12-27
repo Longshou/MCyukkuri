@@ -115,13 +115,13 @@ class PersonMathTest {
     }
 
     @Test void everyBodyAnswersAPersonByWhatItIs() {
-        assertEquals(Answer.SLIP, answer(Attitude.KEEP_OFF, true, true, false));
-        assertEquals(Answer.BEG, answer(Attitude.WARY, true, false, true));
-        assertEquals(Answer.SHOW_OFF, answer(Attitude.EASY, false, true, false));
-        assertEquals(Answer.SLIP, answer(Attitude.WARY, false, false, true));
-        assertEquals(Answer.CURIOUS, answer(Attitude.CURIOUS, false, false, false));
-        assertEquals(Answer.WARY, answer(Attitude.GUARD, false, false, false));
-        assertEquals(Answer.GREET, answer(Attitude.EASY, false, false, false));
+        assertEquals(Answer.SLIP, answer(Attitude.KEEP_OFF, true, true));
+        assertEquals(Answer.BEG, answer(Attitude.WARY, true, false));
+        assertEquals(Answer.SHOW_OFF, answer(Attitude.EASY, false, true));
+        assertEquals(Answer.CURIOUS, answer(Attitude.CURIOUS, false, false));
+        assertEquals(Answer.WARY, answer(Attitude.WARY, false, false));
+        assertEquals(Answer.WARY, answer(Attitude.GUARD, false, false));
+        assertEquals(Answer.GREET, answer(Attitude.EASY, false, false));
     }
 
     @Test void followingIsBeingWalkedAfterForAWhile() {

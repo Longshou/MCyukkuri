@@ -353,8 +353,8 @@ public final class PersonAwareness {
         double room = room();
         if (fix == null || !fix.perceived() || room <= 0 || attitude != Attitude.KEEP_OFF && attitude != Attitude.WARY) return 0;
         double press = Math.clamp((room - fix.distance(body)) / room, 0, 1);
-        // One that is only wary lets a person come nearer before it moves.
-        return attitude == Attitude.WARY && press < .3 ? 0 : press;
+        // One that is only wary stands its ground until the person is well inside its room.
+        return attitude == Attitude.WARY && press < PersonMath.URGENT_PRESS ? 0 : press;
     }
     /** It wants nothing to do with this person now. */
     public boolean shuns(LivingEntity person) { return attitude() == Attitude.KEEP_OFF && knows(person.getUUID()); }
