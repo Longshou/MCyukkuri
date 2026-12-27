@@ -31,6 +31,12 @@ public final class FamilySearchPolicy {
 
     static Assessment assess(Observation observed, long age, double distanceSq, boolean current, boolean vacant,
                              int grace, long retention, boolean convoy, boolean intentional, boolean edgeCall) {
+        return assess(observed, age, distanceSq, current, vacant, grace, retention, convoy, intentional, edgeCall, false);
+    }
+
+    static Assessment assess(Observation observed, long age, double distanceSq, boolean current, boolean vacant,
+                             int grace, long retention, boolean convoy, boolean intentional, boolean edgeCall,
+                             boolean leftInDanger) {
         boolean contact = current && observed.mode() == Mode.CONTACT;
         boolean glass = current && observed.mode() == Mode.GLASS;
         boolean visual = observed.mode() != Mode.HEARD;
@@ -41,13 +47,13 @@ public final class FamilySearchPolicy {
         boolean recent = lately && !vacant, trusted = known && !vacant;
         boolean side = contact || distanceSq <= observed.side() * observed.side() && (current || recent);
         boolean company = contact || (current || edgeCall) && distanceSq <= 64 || intentional || convoy
-                || known && (observed.attended() || observed.landing() != null || observed.lying())
+                || known && (observed.attended() || observed.landing() != null || !leftInDanger && observed.lying())
                 // A child she saw in its own home stays there until she sees it elsewhere: the nest's own walls hiding it from her
                 // (past the retention time, or when she looks at the spot it has since moved off inside the nest) are no news.
                 || observed.home()
-                // One she left lying is where she left it: no time makes it lost, only a cry (heard). Once she found the place empty, one
-                // that hopped on from there is ashore somewhere near for as long as she trusts the sighting.
-                || !vacant && observed.lying()
+                // One she left lying is where she left it: no time makes it lost, only a cry (heard) or danger during the parting.
+                // Once she found the place empty, one that hopped on from there is ashore somewhere near for as long as she trusts the sighting.
+                || !leftInDanger && !vacant && observed.lying()
                 || recent && observed.riding();
         boolean remembered = lately && distanceSq <= 64;
         boolean counted = current || side || convoy || recent && age <= 12;
@@ -69,14 +75,17 @@ public final class FamilySearchPolicy {
 
     /**
      * Weighs a land child search instead of a flat high score. Inside known home ground without danger, carry need or gathering,
-     * the parent stays calm through {@link #homeGraceTicks}. Urgent tier is reserved for known danger and capped at 70 so a child
-     * in sight under attack (kin:protect/kin:witness 95) always wins.
+     * the parent stays calm through {@link #homeGraceTicks}. With known danger, acute fear holds the parent back until fading
+     * fear is outweighed by bond and courage; desire then grows as fear fades, capped at 70 so a child in sight under attack
+     * (kin:protect/kin:witness 95) always wins.
      */
     public static SearchPull urgency(boolean needsCarry, double maturity, long outOfSightTicks, boolean dangerKnown,
-                                     int attachment, int selfControl, boolean onOwnGround,
+                                     int attachment, int boldness, int selfControl, float fear, boolean onOwnGround,
                                      boolean visiblePickupOrReunion, boolean bedtimeOrMigration) {
         double att = Math.clamp(attachment, 0, 100) / 100.0;
+        double bold = Math.clamp(boldness, 0, 100) / 100.0;
         double sc = Math.clamp(selfControl, 0, 100) / 100.0;
+        double f = Math.clamp(fear, 0f, 1f);
         double mat = Math.clamp(maturity, 0, 1);
         double ageFactor = 1.0 - 0.55 * mat;
         int grace = homeGraceTicks(attachment, selfControl);
@@ -84,8 +93,10 @@ public final class FamilySearchPolicy {
         if (calmHome && outOfSightTicks < grace) return SearchPull.CALM;
         double elapsed = Math.clamp(outOfSightTicks / 1200.0, 0, 1);
         if (dangerKnown) {
-            double desire = Math.clamp(56 + 8 * ageFactor + 4 * att + 4 * elapsed, 56, 70);
-            return new SearchPull(true, desire, Tier.URGENT, "danger");
+            double resolve = 0.55 * att + 0.45 * bold - 0.85 * f;
+            if (!bedtimeOrMigration && f > 0.05 && resolve < 0.0) return SearchPull.CALM;
+            double desire = Math.clamp(56 + 8 * ageFactor + 4 * att + 4 * bold + 4 * elapsed - 16 * f, 36, 70);
+            return new SearchPull(true, desire, f > 0.35 ? Tier.ORDINARY : Tier.URGENT, "danger");
         }
         if (calmHome) {
             double desire = Math.clamp(22 + 12 * ageFactor + 12 * elapsed + 8 * att - 4 * sc, 22, 52);
