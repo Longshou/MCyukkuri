@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.client;
 
 import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.interaction.HandClickRules;
 import io.github.longshou.mcyukkuri.interaction.HandHold;
 import io.github.longshou.mcyukkuri.interaction.HandHold.Lasting;
 import io.github.longshou.mcyukkuri.network.HandPayload;
@@ -13,6 +14,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.phys.HitResult;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
@@ -88,11 +91,19 @@ final class HandHoldClient {
         }
         if (spent) return;
         var ends = hand != null ? hand : commanded();
-        if (ends == null) return;
+        boolean mainHand = event.getHand() == InteractionHand.MAIN_HAND;
+        var player = Minecraft.getInstance().player;
+        boolean bothEmpty = player != null && player.getMainHandItem().isEmpty() && player.getOffhandItem().isEmpty();
+        var mc = Minecraft.getInstance();
+        boolean hitMiss = mc.hitResult == null || mc.hitResult.getType() == HitResult.Type.MISS;
+        var shout = ends == null && mainHand && bothEmpty && hitMiss ? CareWheelClient.pick(mc) : null;
+        var choice = HandClickRules.emptyUse(hand != null, ends != null, mainHand, bothEmpty, hitMiss, shout != null);
+        if (choice == HandClickRules.EmptyUse.NONE) return;
         event.setCanceled(true);
         event.setSwingHand(false);
         spent = true;
-        send(ends, HandHold.Act.END);
+        if (choice == HandClickRules.EmptyUse.END) send(ends, HandHold.Act.END);
+        else PacketDistributor.sendToServer(new HandPayload.Shout(shout.getId()));
     }
 
     /** The pet under the crosshair whose command the empty hand would end now. */

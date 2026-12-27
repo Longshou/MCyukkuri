@@ -321,7 +321,7 @@ public final class InteractionDispatch {
         reason=action.shears()?(operation.toolReady(false)?null:"busy"):held||handover?operation.heldRefusal(action):operation.startRefusal();
         if(reason!=null)return reason;
         if(action.shears()&&!player.getMainHandItem().is(Tags.Items.TOOLS_SHEAR))return "tool";
-        if(action==CareAction.ASK||action==CareAction.ASK_GOOD||action==CareAction.QUESTION||action==CareAction.ABANDON||action==CareAction.UNWRAP&&!target.leafSwaddle().worn()||action==CareAction.PRAISE||action.command()){
+        if(action==CareAction.ASK||action==CareAction.ASK_GOOD||action==CareAction.QUESTION||action==CareAction.ABANDON||action==CareAction.UNWRAP&&!target.leafSwaddle().worn()||action==CareAction.PRAISE||action==CareAction.ALLOW_EAT||action.command()){
             if(!ownsPet(player,target))return "owner";
         }
         if(voiced&&!ownsPet(player,target))return "owner";
@@ -339,7 +339,8 @@ public final class InteractionDispatch {
                     : life.hasUrgentNeed()||life.isSleeping()||life.mealTicks()>0?OCCUPIED:null;
             // A scold always gets through and breaks off leisure, sleep or eating (physical holds are checked above).
             case COLD -> null;
-            case PRAISE -> target.social().busyForTalk()&&!target.pet().care().habitWindow()?OCCUPIED:null;
+            case PRAISE -> target.social().busyForTalk()&&!target.pet().care().habitWindow()&&!target.pet().lessons().awaitingFeedback()?OCCUPIED:null;
+            case ALLOW_EAT -> target.life().waitingForServing()?null:"condition";
             // A body held on its back where it was laid (the roll's handover) is pinned to that ground spot, not free-standing on it.
             case ROLL, LAY_DOWN -> (target.onGround()||handover)&&operation.hasRoom()?null:"space";
             case SHOW_RUMP, LIE_COMMAND -> !personality.knowsWait()||personality.trust(player.getUUID())<BondLevels.TRUST_FAMILIAR?"command"

@@ -1212,10 +1212,9 @@ _GF_IDS = {name: uid('greet_forced', name) for name in _GF_NAMES}
 _GF_TXT = {name: _uuid_text('greet_forced', name) for name in _GF_NAMES}
 
 
-def _gf_burst(start_tick, name, count=10, step=25):
+def _gf_cycle(start_tick, stop_tick, name, offset=0, step=30):
     cmds = []
-    for i in range(count):
-        t = start_tick + i * step
+    for t in range(start_tick + offset, stop_tick, step):
         cmds.append((t, f'execute at {sel("gf_" + name)} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'))
         cmds.append((t + 2, f'yukkuri scenario tool_operator use_on {sel("gf_" + name)}'))
     return cmds
@@ -1240,6 +1239,10 @@ def _greet_forced_verify(log):
     once_t = events_in(log[once_at:ten_at], 'timid')
     if not once_g or once_g[0][0] != 'GLAD':
         return f'expected gentle first greet to be GLAD, got {once_g}'
+    if len(once_g) != 1:
+        return f'mid-answer click must be ignored during gentle first answer, got {once_g}'
+    if 'greet reflex ignored reason=answering' not in log[once_at:ten_at]:
+        return 'expected mid-answer click to log reason=answering'
     if not once_t or once_t[0][0] not in ('SHY', 'AFRAID'):
         return f'expected timid first greet to be SHY/AFRAID, got {once_t}'
 
@@ -1247,11 +1250,11 @@ def _greet_forced_verify(log):
     ten_t = events_in(log[ten_at:wait_at], 'timid')
     ten_i = events_in(log[ten_at:wait_at], 'insolent')
     if len(ten_g) < 8 or not any(s == 'TORMENT_BROKEN' for s, _, _ in ten_g):
-        return f'gentle did not escalate to TORMENT_BROKEN over 10 greets: {ten_g}'
+        return f'gentle did not escalate to TORMENT_BROKEN over full answers: {ten_g}'
     if not any(s == 'TORMENT_PLEAD' for s, _, _ in ten_t):
-        return f'timid never pleaded during repeated greets: {ten_t}'
+        return f'timid never pleaded during repeated full-answer greets: {ten_t}'
     if not any(s == 'ANGRY' for s, _, _ in ten_i):
-        return f'insolent never turned ANGRY during repeated greets: {ten_i}'
+        return f'insolent never turned ANGRY during repeated full-answer greets: {ten_i}'
 
     wait_g = events_in(log[wait_at:strike_at], 'gentle')
     if not wait_g or wait_g[0][1] != 'FRESH':
@@ -1269,7 +1272,7 @@ def _greet_forced_verify(log):
 add('greet_forced', 'meadow', '温厚灵梦、胆小帕秋莉与嚣张魔理沙', '强迫回礼：挨打与连点折磨',
     '草地上排着三只性格迥异的油库里：温厚耐心的灵梦、胆小怕生的帕秋莉、嚣张暴躁的魔理沙。'
     '挨打、害怕、生气、含食或刚睡醒时右键招呼，它们都会先不由自主回礼再露出真情；'
-    '连着打招呼会从开心／害羞递进到困惑、烦躁、哀求（嚣张的辱骂），最后哭着嘶哑回礼，歇够再慢慢恢复。',
+    '回礼演完前再打招呼不算数；每次演完接着连招呼会从开心／害羞递进到困惑、烦躁、哀求（嚣张的辱骂），最后哭着嘶哑回礼，歇够再慢慢恢复。',
     '约 2 分钟，按步骤操作', [
         block(-3, 0, -3, 'minecraft:poppy'), block(3, 0, -3, 'minecraft:dandelion'),
         yk('reimu', -2.4, 0.0, 'gf_gentle', uuid=_GF_IDS['gentle'], label='温厚耐心', nutrition=85, energy=95, social_wait=0,
@@ -1281,34 +1284,134 @@ add('greet_forced', 'meadow', '温厚灵梦、胆小帕秋莉与嚣张魔理沙'
            boldness=90, friendliness=16, intelligence=45, self_control=18, attachment=22, yaw=0),
     ], env=DAY, vantage=(0, 8.5, 180, 14),
     reads=[('读三只状态', 'yukkuri status @e[tag=scn,type=#mcylab:yukkuri,distance=..16]')],
-    smoke=dict(ticks=2120, verify=_greet_forced_verify,
+    smoke=dict(ticks=3420, verify=_greet_forced_verify,
                commands=[
                    (10, 'execute positioned ~0 ~ ~3 run yukkuri scenario tool_operator enter'),
                    (20, 'say MCYGF_ONCE'),
                    (22, f'execute at {sel("gf_gentle")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
                    (24, f'yukkuri scenario tool_operator use_on {sel("gf_gentle")}'),
-                   (32, f'execute at {sel("gf_timid")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
-                   (34, f'yukkuri scenario tool_operator use_on {sel("gf_timid")}'),
-                   (42, f'execute at {sel("gf_insolent")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
-                   (44, f'yukkuri scenario tool_operator use_on {sel("gf_insolent")}'),
-                   (80, 'say MCYGF_TEN'),
-                   *_gf_burst(85, 'gentle', 10, 25),
-                   *_gf_burst(350, 'timid', 8, 25),
-                   *_gf_burst(565, 'insolent', 8, 25),
-                   (1975, 'say MCYGF_AFTER_WAIT'),
-                   (1977, f'execute at {sel("gf_gentle")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
-                   (1979, f'yukkuri scenario tool_operator use_on {sel("gf_gentle")}'),
-                   (2005, 'say MCYGF_STRIKE'),
-                   (2007, f'execute at {sel("gf_timid")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
-                   (2009, f'damage {sel("gf_timid")} 1 minecraft:player_attack by @e[type=minecraft:player,name=MuseumOperator,distance=..64,limit=1]'),
-                   (2022, f'execute at {sel("gf_timid")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
-                   (2024, f'yukkuri scenario tool_operator use_on {sel("gf_timid")}'),
-                   (2040, f'execute at {sel("gf_insolent")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
-                   (2042, f'damage {sel("gf_insolent")} 1 minecraft:player_attack by @e[type=minecraft:player,name=MuseumOperator,distance=..64,limit=1]'),
-                   (2055, f'execute at {sel("gf_insolent")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
-                   (2057, f'yukkuri scenario tool_operator use_on {sel("gf_insolent")}'),
-                   (2100, 'yukkuri scenario tool_operator leave'),
+                   (30, f'yukkuri scenario tool_operator use_on {sel("gf_gentle")}'),
+                   (36, f'execute at {sel("gf_timid")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
+                   (38, f'yukkuri scenario tool_operator use_on {sel("gf_timid")}'),
+                   (46, f'execute at {sel("gf_insolent")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
+                   (48, f'yukkuri scenario tool_operator use_on {sel("gf_insolent")}'),
+                   (115, 'say MCYGF_TEN'),
+                   *_gf_cycle(120, 1650, 'gentle', offset=0, step=30),
+                   *_gf_cycle(120, 1300, 'timid', offset=10, step=30),
+                   *_gf_cycle(120, 1100, 'insolent', offset=20, step=30),
+                   (3280, 'say MCYGF_AFTER_WAIT'),
+                   (3282, f'execute at {sel("gf_gentle")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
+                   (3284, f'yukkuri scenario tool_operator use_on {sel("gf_gentle")}'),
+                   (3310, 'say MCYGF_STRIKE'),
+                   (3312, f'execute at {sel("gf_timid")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
+                   (3314, f'damage {sel("gf_timid")} 1 minecraft:player_attack by @e[type=minecraft:player,name=MuseumOperator,distance=..64,limit=1]'),
+                   (3326, f'execute at {sel("gf_timid")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
+                   (3328, f'yukkuri scenario tool_operator use_on {sel("gf_timid")}'),
+                   (3344, f'execute at {sel("gf_insolent")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
+                   (3346, f'damage {sel("gf_insolent")} 1 minecraft:player_attack by @e[type=minecraft:player,name=MuseumOperator,distance=..64,limit=1]'),
+                   (3358, f'execute at {sel("gf_insolent")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
+                   (3360, f'yukkuri scenario tool_operator use_on {sel("gf_insolent")}'),
+                   (3400, 'yukkuri scenario tool_operator leave'),
                ],
                expect=[r'\[social\][^\n]* greet reflex ',
+                       r'\[social\][^\n]* greet reflex ignored reason=answering',
                        r'\[punishment\][^\n]* incident=forced_greet '],
+               forbid=[r'\[body\][^\n]* death settled']))
+
+
+_HS_NAMES = ('near', 'far', 'grass', 'sleep', 'wall', 'hunter')
+_HS_IDS = {name: uid('hail_shout', name) for name in _HS_NAMES}
+_HS_TXT = {name: _uuid_text('hail_shout', name) for name in _HS_NAMES}
+
+
+def _hail_shout_verify(log):
+    for marker in ('MCYHS_CLICK', 'MCYHS_SHOUT', 'MCYHS_HAIL'):
+        if marker not in log:
+            return f'missing marker {marker}'
+    c_at = log.find('MCYHS_CLICK')
+    s_at = log.find('MCYHS_SHOUT')
+    h_at = log.find('MCYHS_HAIL')
+
+    click_win = log[c_at:s_at]
+    if not re.search(rf'\[social\][^\n]*uuid={_HS_TXT["near"]}[^\n]*greet reflex [^\n]*why=click', click_win):
+        return 'in-reach click did not make near reimu answer with why=click'
+
+    shout_win = log[s_at:h_at]
+    if not re.search(rf'\[social\][^\n]*uuid={_HS_TXT["far"]}[^\n]*greet reflex [^\n]*why=shout', shout_win):
+        return '10-block targeted shout did not make far marisa answer with why=shout'
+    if not re.search(rf'\[predator\][^\n]*uuid={_HS_TXT["hunter"]}[^\n]*heard_shout come=true', shout_win):
+        return 'hungry hunter did not decide to investigate the shout'
+
+    hail_win = log[h_at:]
+    near_h = re.search(rf'\[social\][^\n]*uuid={_HS_TXT["near"]}[^\n]* t=(\d+) [^\n]*greet reflex [^\n]*why=hail', hail_win)
+    grass_h = re.search(rf'\[social\][^\n]*uuid={_HS_TXT["grass"]}[^\n]* t=(\d+) [^\n]*greet reflex [^\n]*why=hail[^\n]*hiding_giveaway=true muffled=true', hail_win)
+    hunter_h = re.search(rf'\[social\][^\n]*uuid={_HS_TXT["hunter"]}[^\n]* t=(\d+) [^\n]*greet reflex [^\n]*why=hail', hail_win)
+    if not near_h:
+        return 'near reimu did not answer all-round hail'
+    if not grass_h:
+        return 'grass chen did not answer muffled hail with hiding_giveaway=true muffled=true'
+    if not hunter_h:
+        return 'hunter remilia did not answer all-round hail'
+    if int(grass_h[1]) <= int(near_h[1]):
+        return f'expected near quick reimu ({near_h[1]}) to answer hail before hidden timid chen ({grass_h[1]})'
+    if re.search(rf'\[social\][^\n]*uuid={_HS_TXT["sleep"]}[^\n]*greet reflex [^\n]*why=hail', hail_win):
+        return 'sleeping alice must not hear or answer hail'
+    if re.search(rf'\[social\][^\n]*uuid={_HS_TXT["wall"]}[^\n]*greet reflex [^\n]*why=hail', hail_win):
+        return 'wall-blocked patchouli at 10 blocks must not hear hail'
+    return None
+
+
+def _hs_grass_patch(x0, z0, x1, z1):
+    out = []
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            out.append(f'setblock ~{x} ~0 ~{z} minecraft:tall_grass[half=lower] replace')
+            out.append(f'setblock ~{x} ~1 ~{z} minecraft:tall_grass[half=upper] replace')
+    return out
+
+
+add('hail_shout', 'meadow', '打招呼与隔空喊话全景', '隔空喊话：近身、远视、草丛、睡者、隔墙与捕食种',
+    '围绕原点摆出六只个体：近处伸手可及的灵梦、前方 10 格看得见的魔理沙、草丛里躲着的橙、地上睡着的爱丽丝、石墙后 10 格外的帕秋莉，以及数秒后从西北侧出现的饥饿捕食种蕾米莉亚。'
+    '近身空手右键是普通打招呼；对准 10 格外的右键大声喊；不对准谁按住 R 选「打招呼」全院喊：听见的错开回礼，草丛里的发闷声颤抖、不弹气泡且暴露给捕食种，睡着和墙后远处的听不见，捕食种听见喊声会过来查看并回礼。',
+    '约 1 分钟，按步骤操作', [
+        box(6, 0, -3, 6, 2, 3, 'minecraft:stone_bricks'),
+        box(12, 0, -3, 12, 2, 3, 'minecraft:stone_bricks'),
+        box(6, 0, -3, 12, 2, -3, 'minecraft:stone_bricks'),
+        box(6, 0, 3, 12, 2, 3, 'minecraft:stone_bricks'),
+        box(-7, 0, 2, -7, 0, 6, 'minecraft:oak_fence'),
+        box(-3, 0, 2, -3, 0, 6, 'minecraft:oak_fence'),
+        box(-7, 0, 2, -3, 0, 2, 'minecraft:oak_fence'),
+        box(-7, 0, 6, -3, 0, 6, 'minecraft:oak_fence'),
+        *_hs_grass_patch(-6, 3, -4, 5),
+        yk('reimu', 0.0, 2.2, 'hs_near', uuid=_HS_IDS['near'], label='近处·伸手可及', nutrition=85, energy=95, rest_wait=12000,
+           social_wait=0, boldness=80, friendliness=75, intelligence=80, self_control=65, attachment=65, yaw=180),
+        yk('marisa', 0.0, 10.0, 'hs_far', uuid=_HS_IDS['far'], label='前方·10格看得见', nutrition=85, energy=95, rest_wait=12000,
+           social_wait=0, boldness=60, friendliness=60, intelligence=55, self_control=50, attachment=50, yaw=180),
+        yk('chen', -5.0, 4.0, 'hs_grass', uuid=_HS_IDS['grass'], label='草丛·躲藏闷声', nutrition=85, energy=95, rest_wait=12000,
+           social_wait=0, boldness=25, friendliness=60, intelligence=35, self_control=45, attachment=50, yaw=-90),
+        yk('alice', 5.0, 4.0, 'hs_sleep', uuid=_HS_IDS['sleep'], label='睡着·听不见', nutrition=85, energy=0,
+           social_wait=0, boldness=50, friendliness=60, intelligence=60, self_control=60, attachment=50, yaw=90),
+        yk('patchouli', 10.0, 0.0, 'hs_wall', uuid=_HS_IDS['wall'], label='墙后·听不见', nutrition=85, energy=95, rest_wait=12000,
+           social_wait=0, boldness=50, friendliness=60, intelligence=65, self_control=60, attachment=50, yaw=-90),
+    ], env={'time': 'morning'}, vantage=(0, 14, 180, 35),
+    late=[Retry(yk('remilia', -11.0, -5.0, 'hs_hunter', uuid=_HS_IDS['hunter'], label='捕食种·闻声查看', nutrition=30, energy=95, rest_wait=12000,
+                   social_wait=0, boldness=75, friendliness=30, intelligence=60, self_control=50, attachment=30, yaw=135),
+                sel('hs_near'), tries=1, first=80)],
+    reads=[('读六只状态', 'yukkuri status @e[tag=scn,type=#mcylab:yukkuri,distance=..20]')],
+    smoke=dict(ticks=360, verify=_hail_shout_verify,
+               commands=[
+                   (10, 'execute positioned ~0 ~ ~0 run yukkuri scenario tool_operator enter'),
+                   (20, 'say MCYHS_CLICK'),
+                   (22, f'yukkuri scenario tool_operator use_on {sel("hs_near")}'),
+                   (170, 'say MCYHS_SHOUT'),
+                   (172, f'yukkuri scenario tool_operator shout {sel("hs_far")}'),
+                   (200, 'say MCYHS_HAIL'),
+                   (202, 'yukkuri scenario tool_operator hail'),
+                   (340, 'yukkuri scenario tool_operator leave'),
+               ],
+               expect=[r'\[social\][^\n]* greet reflex [^\n]*why=click',
+                       r'\[social\][^\n]* greet reflex [^\n]*why=shout',
+                       r'\[social\][^\n]* hail all ',
+                       r'\[social\][^\n]* hiding_giveaway=true muffled=true',
+                       r'\[predator\][^\n]* heard_shout come=true'],
                forbid=[r'\[body\][^\n]* death settled']))

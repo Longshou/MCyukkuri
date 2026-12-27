@@ -58,4 +58,21 @@ class PerchScoreTest {
         assertTrue(PerchScore.searchTicks(50, 5, 60, 80) > base);
         assertTrue(PerchScore.searchTicks(50, 30, 60, 30) < base);
     }
+
+    @Test
+    void shoutInvestigationWeighsHungerCourageAndHour() {
+        double nightLine = PerchScore.huntThreshold(70, false);
+        double noonLine = PerchScore.huntThreshold(70, true);
+        // Full hunter ignores shout even at night.
+        assertFalse(PerchScore.investigatesShout(nightLine + 1, nightLine, 70, 18000, true));
+        // Hungry bold hunter comes at night.
+        assertTrue(PerchScore.investigatesShout(nightLine - 5, nightLine, 70, 18000, true));
+        // Timid barely-hungry hunter holds back at clear noon, yet comes at night or when starving.
+        double timidNoon = PerchScore.huntThreshold(20, true);
+        assertFalse(PerchScore.investigatesShout(timidNoon - 4, timidNoon, 20, 6000, true));
+        assertTrue(PerchScore.investigatesShout(timidNoon - 20, timidNoon, 20, 6000, true));
+        assertTrue(PerchScore.investigatesShout(PerchScore.huntThreshold(20, false) - 4, PerchScore.huntThreshold(20, false), 20, 18000, true));
+        // Bold hunter at noon comes once below its noon line.
+        assertTrue(PerchScore.investigatesShout(noonLine - 5, noonLine, 70, 6000, true));
+    }
 }

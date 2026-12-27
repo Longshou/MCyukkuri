@@ -176,7 +176,7 @@ def book_command():
     pages = [
         _book_page('菜单', '按 M 打开菜单：\n\n去各个地方、\n回大厅、重开、\n调时间都在这里。'),
         _book_page('记下问题', '按 J：\n\n看到不对的\n就记一句，\n会自动截图。'),
-        _book_page('互动', '空手右键：\n摸摸或说话\n\n拿食物右键：喂\n\n对准它按 R：\n有更多动作'),
+        _book_page('互动', '空手右键：\n打招呼（远了喊）\n\n拿食物右键：喂\n\n对准它按 R：\n摸摸和更多动作'),
     ]
     items = ','.join(pages)
     return 'give @s minecraft:written_book[minecraft:written_book_content={title:"油库里试玩场导览",author:"MCyukkuri",pages:[' + items + ']}]'

@@ -52,16 +52,16 @@ public final class ForcedCall {
     /** Decay time constants (ticks): 30 s awake, 9 s while resting or sleeping calmly. */
     public static final float TAU_AWAKE = 600f;
     public static final float TAU_REST = 180f;
-    /** Gap within which consecutive calls from the same caller count as one rapid streak (20 s). */
-    public static final long STREAK_WINDOW = 400L;
-    /** Strain thresholds divided by {@link Profile#tolerance()}. */
-    public static final float PUZZLED_AT = 1.55f;
-    public static final float BOTHERED_AT = 2.65f;
-    public static final float PLEADING_AT = 4.00f;
-    public static final float BROKEN_AT = 5.60f;
+    /** Gap within which consecutive calls from the same caller count as one rapid streak (25 s, covers the longest full answer + sob). */
+    public static final long STREAK_WINDOW = 500L;
+    /** Strain thresholds divided by {@link Profile#tolerance()} (measured against full-answer cooldown: ~6-9 answers to break). */
+    public static final float PUZZLED_AT = 2.00f;
+    public static final float BOTHERED_AT = 3.40f;
+    public static final float PLEADING_AT = 5.00f;
+    public static final float BROKEN_AT = 6.80f;
     /** Strain added per call; unwanted naming cuts deeper into identity than a plain greeting. */
     public static final float GREET_WEIGHT = 1.0f;
-    public static final float NAME_WEIGHT = 1.6f;
+    public static final float NAME_WEIGHT = 1.95f;
 
     private static final int MAX_CALLERS = 16;
     private static final float EPS = 0.01f;
@@ -76,6 +76,7 @@ public final class ForcedCall {
 
     private float strain;
     private long lastTick = Long.MIN_VALUE;
+    private long heldUntil = Long.MIN_VALUE;
     private long lastPressAt = Long.MIN_VALUE / 2;
     private final Map<UUID, CallerRecord> callers = new HashMap<>();
 
@@ -95,14 +96,21 @@ public final class ForcedCall {
         return (float) (strain / profile.tolerance());
     }
 
+    /** Pauses decay while the body is actively forced to answer a greeting so full answers do not heal faster than strain builds. */
+    public void holdUntil(long until) {
+        if (until > heldUntil) heldUntil = until;
+    }
+
     /** Advances exponential decay up to {@code now}; resting/sleeping heals more than three times faster. */
     public void decay(long now, boolean resting) {
         if (lastTick == Long.MIN_VALUE || now <= lastTick) {
             if (lastTick == Long.MIN_VALUE) lastTick = now;
             return;
         }
-        long dt = now - lastTick;
+        long start = Math.max(lastTick, heldUntil);
         lastTick = now;
+        if (now <= start) return;
+        long dt = now - start;
         float tau = resting ? TAU_REST : TAU_AWAKE;
         float factor = (float) Math.exp(-dt / tau);
         strain = strain * factor < EPS ? 0f : strain * factor;
@@ -208,6 +216,7 @@ public final class ForcedCall {
     public void clear() {
         strain = 0f;
         lastTick = Long.MIN_VALUE;
+        heldUntil = Long.MIN_VALUE;
         lastPressAt = Long.MIN_VALUE / 2;
         callers.clear();
     }

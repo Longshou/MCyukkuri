@@ -718,6 +718,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public long speechRemaining() { return Math.max(0L, speechEnd() - level().getGameTime()); }
     public int speechSequence() { return sync().speechSequence(); }
     public String speechVoiceTier() { return sync().speechVoiceTier(); }
+    @Override public boolean speechMuffled() { return sync().speechMuffled(); }
+    public void muffleSpeech(boolean value) { if (!level().isClientSide) sync().speechMuffled(value); }
     public ItemStack getMouthItem() { return sync().getMouthItem(); }
     public boolean foodOnBraid() { return level().isClientSide ? sync().foodOnBraid() : life.braidHasFood(); }
     public BlockPos braidMealBin() { return sync().braidMealBin(); }
@@ -2454,6 +2456,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         recentSpeech.add(key);
         sync().dialogue(key);
         sync().speechVoiceTier(tier);
+        sync().speechMuffled(false);
         sync().speechStart(now); sync().speechEnd(speechTiming.end());
         sync().speechSequence(speechSequence() + 1);
         if (StatusEvents.trace()) {
