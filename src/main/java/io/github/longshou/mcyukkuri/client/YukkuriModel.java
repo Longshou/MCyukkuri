@@ -122,9 +122,9 @@ public final class YukkuriModel {
     public static final ResourceManagerReloadListener RELOAD = YukkuriModelLoader::reload;
     private static Map<String, YukkuriModel> models = Map.of();
     private static YukkuriModel[] loadedModels = new YukkuriModel[0];
-    private static Map<String, JsonObject> detachedBadges = Map.of();
+    private static Map<String, BadgeDraw.DetachedMount> detachedBadges = Map.of();
     /** Null preserves that table, retaining the original staged reload publication points. */
-    static void install(Map<String,YukkuriModel> loaded,Map<String,JsonObject> badges) {
+    static void install(Map<String,YukkuriModel> loaded,Map<String,BadgeDraw.DetachedMount> badges) {
         if(loaded!=null){
             models=loaded;
             loadedModels=loaded.values().toArray(YukkuriModel[]::new);
@@ -135,7 +135,7 @@ public final class YukkuriModel {
     boolean installBadgeMount(JsonObject mount){
         int first=mount.get("triangle").getAsInt();
         boolean belongs=parts.stream().anyMatch(p->p.name.equals(mount.get("part").getAsString())&&first>=p.start&&first+3<=p.start+p.count);
-        if(sourceHash.matches(mount.get("model_sha256").getAsString())&&belongs){badgeMount=mount;return true;}
+        if(sourceHash.matches(mount.get("model_sha256").getAsString())&&belongs){badgeMount=BadgeDraw.Mount.parse(mount);return true;}
         return false;
     }
     static final float DEGREES = Compose.DEGREES;
@@ -279,7 +279,7 @@ public final class YukkuriModel {
     }
     // ==== geometry and anatomy ====
     private boolean warnedWoundMismatch;
-    private JsonObject badgeMount;
+    private BadgeDraw.Mount badgeMount;
     private final BadgeDraw badgeDraw=new BadgeDraw(this);
     private final Binding[] bindings;
     private final ClipBlend fitted;
@@ -1285,8 +1285,8 @@ public final class YukkuriModel {
         return new Part(original.name,start,count,original.anatomy,original.cardNormal);
     }
 
-    JsonObject badgeMount(){return badgeMount;}
-    static JsonObject detachedBadge(String name){return detachedBadges.get(name);}
+    BadgeDraw.Mount badgeMount(){return badgeMount;}
+    static BadgeDraw.DetachedMount detachedBadge(String name){return detachedBadges.get(name);}
     String id(){return id;}
     List<Part> parts(){return parts;}
     float[] restVertices(){return restVertices;}
@@ -1658,14 +1658,16 @@ public final class YukkuriModel {
         var rearTransform=mamuPlacement==null?null:mamuPlacement.transform(
                 AgitationPresentation.organSite(id)==null?new Matrix4f():world[rootBone()]);
         var bodyBuffer=buffer;boolean bellyDrawn=false;
+        boolean hatAway=!accessory||hatProp!=null||brokenHat()!=null;
         for (int partIndex=0;partIndex<parts.size();partIndex++) {
             Part part=puffAmount>0?(puffPartIndex==partIndex?puffSurface:puffAttachments.getOrDefault(partIndex,parts.get(partIndex))):parts.get(partIndex);
-            int bound = observe == null ? -1 : boundGroup(part, accessoryPart(part));
+            boolean isAcc=accessoryPart(part);
+            int bound = observe == null ? -1 : boundGroup(part, isAcc);
             buffer=evidenceBuffer(part.name,bodyBuffer);
             if(drawingWoundedBody&&WoundSurface.get(id).replaced.contains(part.name))continue;
             if(hairHidden(part,hairLoss))continue;
-            if ((!accessory || hatProp!=null || brokenHat()!=null) && accessoryPart(part)) continue;
-            boolean hatPart=(hatDamageDraw.level()>0||hatDamageDraw.fit()<.999f)&&accessoryPart(part);
+            if (hatAway && isAcc) continue;
+            boolean hatPart=(hatDamageDraw.level()>0||hatDamageDraw.fit()<.999f)&&isAcc;
             // Delivery draws and opens the same authored mamu itself; do not draw it twice here.
             // Explicit visibility also covers interruption, idle and resource reload.
             boolean explicitAnatomy=action.startsWith(part.anatomyAction);
@@ -1685,7 +1687,7 @@ public final class YukkuriModel {
             var lifted=cardNormals.get(part.name);
             // Each face slot keeps its own depth layer so overlapping ink of two slots never z-fights.
             // House cards have no card lift: they take only their layer, along their own flat card's normal.
-            float cardLift=Skin.faceCardLift(part.name),layerLift=part.face?Skin.faceLayerLift(part.name):0;
+            float cardLift=lifted!=null?Skin.faceCardLift(part.name):0,layerLift=part.face?Skin.faceLayerLift(part.name):0;
             boolean projectFace=pregnancyBelly>.001f&&part.face;
             boolean belly=pregnancyBelly>.001f&&bodySurface(parts.get(partIndex).name);
             if(belly&&!bellyDrawn){

@@ -13,6 +13,8 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
 import net.minecraft.Util;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -44,7 +46,8 @@ final class PlaytestMarkClient {
     private static final double LOOK_REACH = 32;
     private static final long BUBBLE_STALE_TICKS = 4;
     private static final DrawnLog DRAWN = new DrawnLog();
-    private static final Map<String, BubbleNote> BUBBLES = new HashMap<>();
+    private static final Map<UUID, BodyKey> BODY_KEYS = new HashMap<>();
+    private static final Map<UUID, BubbleNote> BUBBLES = new HashMap<>();
     private static final Map<Integer, Pending> PENDING = new HashMap<>();
 
     // Scratch math objects used only on the render thread when a sample actually fires.
@@ -59,6 +62,13 @@ final class PlaytestMarkClient {
     private static long lastFrameNs;
     private static double smoothedFrameMs;
     private static int pruneTicker;
+
+    private static final class BodyKey {
+        final String uuid;
+        long lastSampleNs = Long.MIN_VALUE;
+        long lastTick;
+        BodyKey(String uuid) { this.uuid = uuid; }
+    }
 
     private record BubbleNote(long tick, String text, int totalLines, boolean cut) {}
 
@@ -123,7 +133,14 @@ final class PlaytestMarkClient {
         if (mc.player == null || mc.level == null) return;
         if (entity.distanceToSqr(mc.player) > DrawnLog.RANGE_SQR) return;
         long nowNs = System.nanoTime();
-        String uuid = entity.getUUID().toString();
+        UUID id = entity.getUUID();
+        BodyKey key = BODY_KEYS.get(id);
+        if (key != null && key.lastSampleNs != Long.MIN_VALUE && nowNs - key.lastSampleNs < DrawnLog.MIN_SAMPLE_NS) return;
+        if (key == null) {
+            key = new BodyKey(id.toString());
+            BODY_KEYS.put(id, key);
+        }
+        String uuid = key.uuid;
         if (!DRAWN.shouldSampleBody(uuid, nowNs)) return;
 
         // Compute exact drawn position and yaw from the render PoseStack without allocating matrices.
@@ -139,7 +156,9 @@ final class PlaytestMarkClient {
 
         boolean onScreen = isOnScreen(mc, dx, dy + entity.getBbHeight() * 0.5, dz);
         long tick = mc.level.getGameTime();
-        BubbleNote bubble = BUBBLES.get(uuid);
+        key.lastSampleNs = nowNs;
+        key.lastTick = tick;
+        BubbleNote bubble = BUBBLES.get(id);
         String bubbleText = null;
         int bubbleLines = 0;
         boolean bubbleCut = false;
@@ -179,10 +198,15 @@ final class PlaytestMarkClient {
         var p = entity.position();
         if (p.distanceToSqr(mc.player.position()) > DrawnLog.RANGE_SQR) return;
         long tick = mc.level.getGameTime();
-        String uuid = entity.getUUID().toString();
+        UUID id = entity.getUUID();
         boolean cut = totalLines > 4;
-        BUBBLES.put(uuid, new BubbleNote(tick, text, totalLines, cut));
+        BubbleNote prev = BUBBLES.get(id);
+        if (prev == null || prev.tick != tick || prev.totalLines != totalLines || prev.cut != cut || !Objects.equals(prev.text, text)) {
+            BUBBLES.put(id, new BubbleNote(tick, text, totalLines, cut));
+        }
         if (cut) {
+            BodyKey key = BODY_KEYS.get(id);
+            String uuid = key != null ? key.uuid : id.toString();
             String line = DRAWN.checkBubbleCut(uuid, entity.getId(), entity.getVariant().assetId(), tick,
                     p.x, p.y, p.z, entity.getAnimationId(), dialogueKey, totalLines);
             if (line != null) MCYukkuri.LOGGER.warn(line);
@@ -210,6 +234,7 @@ final class PlaytestMarkClient {
             pruneTicker = 0;
             long now = mc.level.getGameTime();
             DRAWN.prune(now);
+            BODY_KEYS.entrySet().removeIf(e -> now - e.getValue().lastTick > DrawnLog.WINDOW_TICKS || now < e.getValue().lastTick);
             BUBBLES.entrySet().removeIf(e -> now - e.getValue().tick > DrawnLog.WINDOW_TICKS || now < e.getValue().tick);
         }
     }
@@ -309,6 +334,7 @@ final class PlaytestMarkClient {
         }
         PENDING.clear();
         DRAWN.clear();
+        BODY_KEYS.clear();
         BUBBLES.clear();
         lastFrameNs = 0;
         smoothedFrameMs = 0;

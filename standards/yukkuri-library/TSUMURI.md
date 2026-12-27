@@ -11,6 +11,8 @@ python standards/yukkuri-library/components/marisa-tsumuri/author.py
 python standards/yukkuri-library/body-standard/build.py --character marisa_tsumuri
 ```
 
+破损的壳由同目录的 `broken.py` 从完整的壳切出来：1 级磕掉小块、断一个角尖，2 级缺了几大块、裂纹散开，3 级只剩几处还连着。断口露出壳的厚度和里面的浅色层，不用帽子的布料破口。没有“拼回去”的样子，壳的生命值归零就碎掉消失（用户 12-28）。`scripts/export_accessories.py` 写出 `yukkuri_props/accessory_marisa_tsumuri_broken_<级>.json`，戴着和掉在地上都用它；级数取帽饰状态的破损位（`Headwear.visualLevel`，掉落物取 `HatDamage`）。
+
 当前挂接以生成的合并骨架为准，来源指纹见[标准体型来源登记](provenance/standard-body.json)。
 
 编辑入口为 `characters/marisa_tsumuri.json`，制作配方为 `body-standard/recipe.json`，组件与骨架位于该包。魔理沙当前采用[单辫造型](body-standard/features/marisa-single-braid/README.md)。512×512 图集保留原有壳材质与表情，并分配圆润身体肤色和后部标记区域。

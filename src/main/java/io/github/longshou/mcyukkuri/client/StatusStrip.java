@@ -8,6 +8,7 @@ import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.life.NeedWarnings.Need;
 import io.github.longshou.mcyukkuri.registry.ModItems;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import java.util.ArrayList;
 import java.util.List;
@@ -114,15 +115,17 @@ public final class StatusStrip {
 
     record HudLayout(int width, int height, List<FormattedCharSequence> lines, int columns) {}
 
+    private static ItemStack wasteIcon, waterBucketIcon, redBedIcon, breadIcon, snowballIcon, blazePowderIcon;
+
     private static void icon(GuiGraphics g, Need need, int x, int y) {
         switch (need) {
             case URINE -> g.blit(MCYukkuri.id("textures/effects/leak_puddle.png"), x, y, ICON, ICON, 0, 0, 16, 16, 16, 16);
-            case STOOL -> g.renderItem(ModItems.WASTE.get().getDefaultInstance(), x, y);
-            case THIRST -> g.renderItem(Items.WATER_BUCKET.getDefaultInstance(), x, y);
-            case SLEEP -> g.renderItem(Items.RED_BED.getDefaultInstance(), x, y);
-            case HUNGER -> g.renderItem(Items.BREAD.getDefaultInstance(), x, y);
-            case COLD -> g.renderItem(Items.SNOWBALL.getDefaultInstance(), x, y);
-            case OVERHEATING -> g.renderItem(Items.BLAZE_POWDER.getDefaultInstance(), x, y);
+            case STOOL -> g.renderItem(wasteIcon != null ? wasteIcon : (wasteIcon = ModItems.WASTE.get().getDefaultInstance()), x, y);
+            case THIRST -> g.renderItem(waterBucketIcon != null ? waterBucketIcon : (waterBucketIcon = Items.WATER_BUCKET.getDefaultInstance()), x, y);
+            case SLEEP -> g.renderItem(redBedIcon != null ? redBedIcon : (redBedIcon = Items.RED_BED.getDefaultInstance()), x, y);
+            case HUNGER -> g.renderItem(breadIcon != null ? breadIcon : (breadIcon = Items.BREAD.getDefaultInstance()), x, y);
+            case COLD -> g.renderItem(snowballIcon != null ? snowballIcon : (snowballIcon = Items.SNOWBALL.getDefaultInstance()), x, y);
+            case OVERHEATING -> g.renderItem(blazePowderIcon != null ? blazePowderIcon : (blazePowderIcon = Items.BLAZE_POWDER.getDefaultInstance()), x, y);
             case BREEDING -> g.blitSprite(ResourceLocation.withDefaultNamespace("hud/heart/full"), x + 2, y + 2, 12, 12);
         }
     }
