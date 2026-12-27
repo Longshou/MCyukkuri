@@ -85,6 +85,11 @@ def _meadow_food(x1, z1, x2, z2, bushes=(), seed=101):
     return out
 
 
+def _couples(*pairs):
+    """A declared couple already knows and likes each other; the closeness courtship needs is part of the setup."""
+    return [f'yukkuri scenario bond {sel(a)} {sel(b)}' for a, b in pairs]
+
+
 def _verify_life_area(window, trace):
     """Survival (no hunger/drowning/cold deaths) is enforced by forbid; check adult variety and no multi-minute idle stall."""
     profiles, states = {}, {}
@@ -316,6 +321,7 @@ add('life_woodland', 'woodland', '林地', '林地生活区',
         *(_abs_home(n, -26, 73, -79) for n in ('wl_f2m', 'wl_f2d')),
         *(_abs_home(n, -15, 72, -86) for n in ('wl_f3e', 'wl_f3m', 'wl_f3b')),
         _abs_home('wl_pred', 26, 73, -92),
+        *_couples(('wl_f1m', 'wl_f1d'), ('wl_f2m', 'wl_f2d'), ('wl_f3e', 'wl_f3m')),
     ],
     env={'time': 'morning'}, spot=None, vantage=(0, 0, 30, 2, 0), life_area=True, smoke=_life_smoke())
 
@@ -388,6 +394,7 @@ add('life_pond', 'pond', '池塘', '池塘生活区',
     ],
     at_spawn=[
         *(home(n, -11, -1) for n in ('lp_cm', 'lp_cd', 'lp_cb')),
+        *_couples(('lp_am', 'lp_ad'), ('lp_cm', 'lp_cd')),
     ],
     env=DAY, vantage=(-16, 9, -108, 12), life_area=True, smoke=_life_smoke())
 
@@ -541,6 +548,7 @@ add('life_riverbank', 'pond', '河岸混居', '河岸混居生活区',
         *(home(n, -10, -14) for n in ('rb_bm', 'rb_bd', 'rb_nb1', 'rb_nb2', 'rb_nb3')),
         home('rb_or', *_rb_den_rel),
         home('rb_el', -20, 12),
+        *_couples(('rb_pm', 'rb_pd'), ('rb_bm', 'rb_bd'), ('rb_am', 'rb_ad')),
     ],
     env=DAY, vantage=(-19, 6, -98, 12), life_area=True, smoke=_life_smoke())
 
