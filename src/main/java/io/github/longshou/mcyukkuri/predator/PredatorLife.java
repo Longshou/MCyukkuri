@@ -238,6 +238,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private Long lastPerch, previousPerch;
     private int watchTicks;
     int ticks, landTicks, biteTicks;
+    /** The nearest this flight home has come to its landing: while it still gains ground it is not out of time. */
+    private double nearestYet = Double.MAX_VALUE;
+    private static final double HOMEWARD_GAIN = 4;
     private int reactWait, restrainWait, prowlPause;
     /** A beaten fighter lands and strolls this far from the body that beat it. */
     private static final int WITHDRAW_CLEARANCE_SQR = 256;
@@ -1381,6 +1384,15 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (pressure > 0) want(out, plan("found", null, Task.FOUND, () -> {}), Tier.ORDINARY, pressure);
         else if (animal.onGround() && nestBuild.seesSite())
             want(out, plan("found", null, Task.FOUND, () -> {}), Tier.ORDINARY, PredatorNeeds.SURVEY);
+        // Nothing to take from where it sits: a hungry one looks for new ground on the wing instead of starving on its branch,
+        // round home first, then, once badly hungry, out from wherever it has got to, by night too.
+        if (hungry() && order() != Order.RETURN && animal.family().adult() && energy >= PredatorNeeds.TIRED
+                && (restlessAt == 0 || level().getGameTime() >= restlessAt)
+                && (!dark || animal.life().nutrition() < HungerDrive.URGENT) && !animal.life().isSleeping()) {
+            var from = animal.life().nutrition() < HungerDrive.URGENT ? null : home;
+            want(out, spotPlan("patrol", "hunting_ground", Task.PATROL, () -> patrolSpot(from)), Tier.ORDINARY,
+                    PredatorNeeds.ranging(animal.life().nutrition()), () -> List.of(animal.blockPosition(), restlessAt));
+        }
         boolean restless = restlessAt > 0 && level().getGameTime() >= restlessAt;
         if (restless && wildAdult && !nestBuild.wantsSurvey() && !animal.life().hasUrgentNeed() && (roost || energy >= PredatorNeeds.TIRED && !dark))
             want(out, spotPlan("perch", roost, Task.PERCH, () -> PerchSearch.find(animal, home == null ? animal.blockPosition() : home,
@@ -3173,6 +3185,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         }
         if (task != Task.SEARCH_PREY) { searchSweep = List.of(); searchIndex = 0; searchLegTicks = 0; }
         ticks = 0; pass = Pass.APPROACH; passTicks = 0; lastHit = -SWOOP_GAP; hits = 0; missedStoops = 0; preyEvidence.clear();
+        nearestYet = Double.MAX_VALUE;
         play.reset();
         stoopHeading = null;
         if (task != Task.EAT) restTicks = 0; // a meal begun while choosing keeps its clock
@@ -3833,6 +3846,10 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                     drivenFrom, animal.position(), avoidTerritoryUntil);
             drivenFrom = null;
         }
+        if (task == Task.RETURN && destination != null && animal.position().distanceTo(destination) < nearestYet - HOMEWARD_GAIN) {
+            nearestYet = animal.position().distanceTo(destination);
+            ticks = 0;
+        }
         boolean timedOut = task.timedOut(task == Task.LAND ? landTicks : ticks) && !closing();
         if (!runnable() || timedOut) {
             if (timedOut && task == Task.VISIT_YOUNG && tending == null) rememberBlockedVisit("timeout");
@@ -4233,6 +4250,16 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (toward.lengthSqr() < 1e-6) toward = MouthPlacement.outward(animal).multiply(1, 0, 1);
         if (toward.lengthSqr() < 1e-6) return null;
         toward = toward.normalize();
+        // A step or bank beside the prey can lift the sole out of mouth reach from one side and not from another: the
+        // side it comes from first, then round it.
+        for (float turn : BITE_BEARINGS) {
+            Vec3 goal = biteFrom(target, edgeShare, toward.yRot(turn * Mth.DEG_TO_RAD));
+            if (goal != null && (turn == 0 || shelfApproach(goal, target) != null)) return goal;
+        }
+        return null;
+    }
+    private static final float[] BITE_BEARINGS = {0, 45, -45, 90, -90, 135, -135, 180};
+    private Vec3 biteFrom(YukkuriEntity target, double edgeShare, Vec3 toward) {
         Vec3 mouthOffset = MouthPlacement.position(animal, animal.getY()).subtract(animal.position());
         double back = target.getBbWidth() * edgeShare;
         Vec3 contact = new Vec3(target.getX() - toward.x * back, target.getBoundingBox().maxY, target.getZ() - toward.z * back);
@@ -4350,7 +4377,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                     return;
                 }
                 Vec3 contact = biteApproach(target);
-                if (contact == null || !flightSweepClear(animal.position(), contact)) {
+                // Where a rise or another body stands in the straight line, the way in is over or round it.
+                Vec3 leg = contact == null ? null : flightSweepClear(animal.position(), contact) ? contact : shelfApproach(contact);
+                if (leg == null) {
                     if (!retaliation && hasRoof(at) && !play.playing()) {
                         preyEvidence.perceive(target, level().getGameTime(), PREY_MEMORY, false, false, false);
                         beginSearch(false);
@@ -4373,6 +4402,11 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 } else if (horizontal > 100 || stoop.stalled(passTicks, animal.position().distanceTo(contact), mouthReach())) {
                     withdraw("contact_missed", target, contact);
                     directFlight(animal.position().add(0, .8, 0), .85);
+                } else if (leg != contact) {
+                    directFlight(leg, 1.4);
+                } else if (contact.subtract(animal.position()).horizontalDistanceSqr() < .25) {
+                    // Arrived from a side: the mouth turns to the prey.
+                    directFlightFacing(contact, 1.0, target);
                 } else {
                     // Carry through horizontally at exact contact height once level so flightStep's braking never stalls the dive before mouth contact (WT-27).
                     directFlight(levelCarryThrough(contact, stoopHeading), 1.6);

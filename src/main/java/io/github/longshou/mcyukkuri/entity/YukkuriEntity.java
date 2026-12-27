@@ -545,6 +545,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
                 }
             };
             flight.setCanPassDoors(!TravelRange.staysBehindDoors(this));
+            // A way through a crown of leaves goes round and over it: the ground walker's small search ends at the first wall.
+            flight.setMaxVisitedNodesMultiplier(4);
             navigation = flight;
         } else navigation = new YukkuriGroundNavigation(this, level());
         moveControl = flying ? new FlightMoveControl(this, 30, true)
