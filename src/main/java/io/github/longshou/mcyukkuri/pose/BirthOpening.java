@@ -1,16 +1,19 @@
 package io.github.longshou.mcyukkuri.pose;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.ToDoubleFunction;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /**
- * The mother's front while a child is born: her own opening stretched round it, the hole through her skin, and the child as far as it
- * is out. Built in rest space on the pregnant skin ({@link Belly#swell}) and placed with her root bone, so the game and the offline
- * preview draw the same birth.
+ * The mother's front while a child is born: the mark of her opening on her skin, held apart by whatever comes through it, the hole
+ * there, and the child as far as it is out. There is one such drawing; how the mark looks and how the child comes is the way drawn for
+ * this birth ({@link BirthWay}). Built on the skin as it is drawn ({@link BellySurface}) in the frame of her root bone, so the game and
+ * the offline preview draw the same birth.
  */
 public final class BirthOpening {
     /** {@code light} is the posed normal of the skin there, null for a piece lit by its own plane. */
@@ -22,100 +25,116 @@ public final class BirthOpening {
         }
     }
     /**
-     * The child under way: its rest mesh and height, its size in her model units, how far it is ({@code progress} 0..1, shown once it
-     * moves), where its middle and its feet are when it is born ({@code endZ}, {@code endY}) and the floor under it.
+     * The child under way: its rest mesh ({@link #child}) and height, and its size in her model units. Where the opening just parts, also where its middle
+     * and its feet are when it is born ({@code endZ}, {@code endY}) and the floor under it; where she is soft, its course.
      */
-    public record Child(float[] vertices,float height,float scale,float progress,boolean visible,float endY,float endZ,float floor){}
+    public record Child(float[] vertices,float height,float scale,float endY,float endZ,float floor,BirthCourse course){}
 
     /** What a child has on its head lies pressed on it while it comes through: all of it is this much taller than its body at the most. */
     public static final float CROWN=1.4f;
-    /** How far round her opening the skin matters for it (model units at rest). */
-    private static final float NEAR=4;
     /** Up to this share of its way the child comes through; on the rest of it, it slides free. */
     private static final float THROUGH=.8f;
-    private final List<Vertex[]> skin=new ArrayList<>(),child=new ArrayList<>(),mamu=new ArrayList<>();
-    private final List<Vector3f> hole;
-    private final Vector3f center;
-    /** The plane the child comes through, along her skin from the upper edge of the opening down: its z at {@code middle}, and how much that rises with y. */
-    private final float plane,middle,lean,markU,markV;
-    /** Root pose of the mother's current motion; the patch is built in rest space and placed with it. */
-    private final Matrix4f root=new Matrix4f(),rest=new Matrix4f();
+    /** Half a box round the navel painted on a belly. */
+    private static final float NAVEL=.45f;
+    /** The columns of textures/entity/birth.png. */
+    private static final float COLOURS=8;
+    private final BirthWay way;
+    private final SkinFront front;
+    private final List<Vertex[]> child=new ArrayList<>(),mark=new ArrayList<>();
+    private final List<Vector3f> hole,navel;
+    /** The plane a child comes through where the opening parts, along her skin from the upper edge of the opening down. */
+    private float plane,middle,lean;
+    private final Matrix4f root,rest;
 
     /**
-     * {@code body} is her rest body surface in small triangles ({@link BellySkin#ordinary}), {@code base} and {@code ink} the skin and the mark of her selected anatomy in its authored extended pose,
-     * all as eight floats a vertex; {@code site} is where that anatomy sits on the rest surface; on a belly it is at {@link Belly#opening}. {@code child} null: only the opening,
-     * settling after a birth. {@code extension} 0..1 brings the opening out of the skin.
+     * {@code skin} is her front as it is drawn this frame, {@code pose} her root bone, {@code frame} that of her labour clip (or on from the birth), {@code press} what
+     * her soft skin does. {@code child} null: only the mark. {@code shown} 0..1 brings the closed mark out of the skin.
      */
-    public BirthOpening(Belly shape,float[] body,float[] base,float[] ink,Vector3f site,float belly,float contraction,Child child,float extension){
-        // The opening rides the belly as it is, and leans with the skin there: every point keeps its depth over the skin.
-        var outlet=shape.opening(belly,contraction);var ride=new Vector3f(outlet).sub(site);float edge=shape.edge(belly,contraction);
-        var ordinary=new ArrayList<Vertex[]>();
-        for(int i=0;i<body.length;i+=24){
-            if(body[i+2]>0||Math.abs(body[i]-site.x)>NEAR||Math.abs(body[i+1]-site.y)>NEAR)continue;
-            ordinary.add(triangle(body,i));
-            var tri=triangle(body,i);for(var v:tri)shape.swell(v.point,belly,contraction,Belly.Layer.SKIN);skin.add(tri);
-        }
-        float inkU=0,inkV=0;for(int i=0;i<ink.length;i+=8){inkU+=ink[i+3];inkV+=ink[i+4];}
-        markU=inkU/(ink.length/8);markV=inkV/(ink.length/8);
-        // Its skin is hers, whatever its own texture says.
-        var parts=new ArrayList<Vertex[]>();
-        for(int i=0;i<base.length;i+=24){var tri=triangle(base,i);for(int k=0;k<3;k++)tri[k]=new Vertex(tri[k].point,body[3],body[4]);parts.add(tri);}
-        for(int i=0;i<ink.length;i+=24)parts.add(triangle(ink,i));
-        for(var tri:parts){
-            for(var vertex:tri){
-                var p=vertex.point;float under=frontSurface(ordinary,p.x,p.y,site.z);
-                p.x+=ride.x;p.y+=ride.y;p.z+=frontSurface(skin,p.x,p.y,outlet.z)-under;
+    public BirthOpening(BirthWay way,Belly body,BellySurface skin,Matrix4f pose,float belly,float contraction,float frame,SoftSkin.Press press,Child child,float shown){
+        this.way=way;root=new Matrix4f(pose);rest=new Matrix4f(pose).invert();
+        var outlet=body.opening(belly,contraction);front=new SkinFront(body,skin,outlet.z);
+        float centre=press==null?outlet.y:press.y()*body.tall();
+        // What holds the opening apart: the closed line itself, and whatever of the child passes through it.
+        var apart=new ArrayList<Vector3f>();float still=1,open=0;
+        if(child!=null&&frame>BirthClock.STRAIN){
+            if(way.soft!=null)squeeze(child,frame,centre,apart);
+            else{
+                part(child,BirthClock.progress(frame),body.edge(belly,contraction),outlet);
+                float left=0,right=0,low=Float.MAX_VALUE,high=-Float.MAX_VALUE;
+                for(var p:apart(this::ahead)){apart.add(p);left=Math.min(left,p.x);right=Math.max(right,p.x);low=Math.min(low,p.y);high=Math.max(high,p.y);}
+                open=frame>way.closeFrom?1-Clips.smooth((frame-way.closeFrom)/way.closeTicks):0;
+                // The two ends of the line draw in to the child as it widens the opening, and come out again when the opening closes behind it.
+                if(apart.size()>2){still=Math.max(0,1-(right-left)/(way.closeWide-.1f));open=1-still;centre=(low+high)/2;}
+                else if(open>0)for(int n=0;n<16;n++)apart.add(new Vector3f(way.closeWide*open*(float)Math.cos(n*Math.PI/8),outlet.y+way.lineHigh*(float)Math.sin(n*Math.PI/8),0));
             }
-            mamu.add(tri);
         }
-        // Use the actual curved component's front at its own site, not a second outlet.
-        plane=frontSurface(mamu,outlet.x,outlet.y,outlet.z)-.015f;middle=outlet.y;
-        float tallest=child==null?0:child.height*child.scale*CROWN,low=child==null?0:Math.max(edge-tallest,child.floor);
-        lean=child==null?0:Math.max(0,(frontSurface(skin,outlet.x,edge,plane)-frontSurface(skin,outlet.x,low,plane))/(edge-low));
-        boolean visible=child!=null&&child.visible;
-        if(child!=null)emerge(child,outlet.x,edge);
-        var section=new ArrayList<Vector3f>();
-        if(visible)for(var tri:this.child)for(int k=0;k<3;k++){
-            Vector3f a=tri[k].point,b=tri[(k+1)%3].point;float before=ahead(a),after=ahead(b);
-            if(before<=0!=after<=0)section.add(new Vector3f(a).lerp(b,before/(before-after)));
+        if(way.soft!=null){
+            float shut=shown>0?BirthWay.at(way.soft.skin.get("shut"),frame)*shown:0,ends=Math.max(0,shut*way.soft.pixel/2-way.bands[0].wide());
+            if(shut>.5f){apart.add(new Vector3f(-ends,centre,0));apart.add(new Vector3f(ends,centre,0));}
+        }else if(shown>.02f)for(int side:new int[]{-1,1})apart.add(new Vector3f(0,centre+(outlet.y+side*way.lineHigh*shown-centre)*still,0));
+        hole=ring(apart,shown,Math.min(1,open*2));
+        navel=way.soft==null?List.of():List.of(new Vector3f(outlet.x-NAVEL,outlet.y-NAVEL,0),new Vector3f(outlet.x+NAVEL,outlet.y-NAVEL,0),
+                new Vector3f(outlet.x+NAVEL,outlet.y+NAVEL,0),new Vector3f(outlet.x-NAVEL,outlet.y+NAVEL,0));
+    }
+    /** Where the edges of the child cross from inside to outside. */
+    private List<Vector3f> apart(ToDoubleFunction<Vector3f> behind){
+        var out=new ArrayList<Vector3f>();
+        for(var tri:child)for(int k=0;k<3;k++){
+            Vector3f a=tri[k].point,b=tri[(k+1)%3].point;float before=(float)behind.applyAsDouble(a),after=(float)behind.applyAsDouble(b);
+            if(before<=0!=after<=0)out.add(new Vector3f(a).lerp(b,before/(before-after)));
         }
-        var sectionHull=hull(section);hole=sectionHull.size()>2?sectionHull:List.of();center=new Vector3f(outlet.x,outlet.y,plane);
-        if(hole.size()>2){
-            center.x=0;center.y=0;for(var p:hole){center.x+=p.x/hole.size();center.y+=p.y/hole.size();}center.z=planeAt(center.y);
-            for(var p:hole){var radial=new Vector3f(p).sub(center);radial.z=0;if(radial.lengthSquared()>1e-10)p.fma(.018f,radial.normalize());p.z=planeAt(p.y);}
+        return out;
+    }
+    /** The bands of the mark round these points, drawn tight like skin; returns the hole they leave. The rim round the line comes out as the mark opens. */
+    private List<Vector3f> ring(List<Vector3f> apart,float shown,float rim){
+        if(apart.isEmpty())return List.of();
+        var outlines=new ArrayList<List<Vector3f>>();outlines.add(hull(apart));
+        float wide=0,tall=0;
+        for(var band:way.bands){
+            float out=outlines.size()==1?1:rim;wide+=(band.wide()*shown-wide)*out;tall+=(band.high()*shown-tall)*out;
+            var wider=new ArrayList<Vector3f>();
+            for(var p:apart)for(int x:new int[]{-1,1})for(int y:new int[]{-1,1})wider.add(new Vector3f(p.x+x*wide,p.y+y*tall,0));
+            outlines.add(hull(wider));
         }
-        float halfWidth=0,halfHeight=0,holeWidth=0,holeDepth=0;
-        for(var tri:mamu)for(var vertex:tri){halfWidth=Math.max(halfWidth,Math.abs(vertex.point.x-outlet.x));halfHeight=Math.max(halfHeight,Math.abs(vertex.point.y-outlet.y));}
-        for(var p:hole){holeWidth=Math.max(holeWidth,Math.abs(p.x-outlet.x));holeDepth=Math.max(holeDepth,outlet.y-p.y);}
-        float progress=visible?child.progress:0,swell=Clips.smooth(progress/.2f)*(1-Clips.smooth((progress-THROUGH)/.2f));
-        // It stretches to the sides and downwards; the upper edge stays under her mouth.
-        float width=Math.max(1+.35f*swell,(holeWidth+.10f)/Math.max(.01f,halfWidth));
-        float depth=Math.max(1+.65f*swell,(holeDepth+.10f)/Math.max(.01f,halfHeight));
-        for(var tri:mamu)for(var vertex:tri){
-            var p=vertex.point;
-            // Elastic stretch dies away at the attachment edge. A rigid rectangular
-            // patch must never rotate down or peel off the body like a hinged door.
-            if(width!=1||depth!=1){
-                float over=p.z-surfaceZ(p.x,p.y);
-                float dx=p.x-outlet.x,dy=p.y-outlet.y;
-                float radius=(float)Math.sqrt(Math.pow(dx/Math.max(.01f,halfWidth),2)+Math.pow(dy/Math.max(.01f,halfHeight),2));
-                float flex=1-Clips.smooth((radius-.35f)/.65f);
-                p.x=outlet.x+dx*(1+(width-1)*flex);if(dy<0)p.y=outlet.y+dy*(1+(depth-1)*flex);
-                p.z=surfaceZ(p.x,p.y)+over;
-            }
-            p.z+=.6f*(1-extension);
+        float left=Float.MAX_VALUE,right=-Float.MAX_VALUE,low=Float.MAX_VALUE,high=-Float.MAX_VALUE;
+        for(var p:apart){left=Math.min(left,p.x);right=Math.max(right,p.x);low=Math.min(low,p.y);high=Math.max(high,p.y);}
+        var centre=new Vector3f((left+right)/2,(low+high)/2,0);
+        var turns=new ArrayList<Double>();for(int k=0;k<48;k++)turns.add(k*Math.PI/24-Math.PI);
+        for(var outline:outlines)for(var p:outline)turns.add(Math.atan2(p.y-centre.y,p.x-centre.x));
+        turns.sort(null);
+        int n=turns.size(),rows=outlines.size();var rays=new Vector3f[n][rows];
+        for(int k=0;k<n;k++){float x=(float)Math.cos(turns.get(k)),y=(float)Math.sin(turns.get(k));
+            for(int r=0;r<rows;r++){float far=reach(outlines.get(r),centre,x,y);rays[k][r]=new Vector3f(centre.x+x*far,centre.y+y*far,y);}}
+        boolean open=(right-left)>.01f&&(high-low)>.01f;
+        for(int k=0;k<n;k++){
+            var a=rays[k];var b=rays[(k+1)%n];
+            for(int r=1;r<rows;r++){var band=way.bands[r-1];int colour=a[r].z+b[r].z<0?band.below():band.above();mark.add(quad(colour,over(b[r-1]),over(b[r]),over(a[r]),over(a[r-1])));}
+            if(!open)continue;
+            // The wall of the hole goes in from its edge to a floor of the same colour, so nothing shows round the child.
+            Vector3f nearA=over(a[0]),nearB=over(b[0]),farA=under(a[0]),farB=under(b[0]);
+            mark.add(quad(way.inside,nearA,farA,farB,nearB));mark.add(quad(way.inside,under(centre),farB,farA,farA));
         }
+        return open?outlines.getFirst():List.of();
+    }
+    private Vector3f over(Vector3f p){return new Vector3f(p.x,p.y,front.z(p.x,p.y)-.05f);}
+    private Vector3f under(Vector3f p){return new Vector3f(p.x,p.y,front.z(p.x,p.y)+.16f);}
+    private Vertex[] quad(int colour,Vector3f... corners){
+        var out=new Vertex[4];var turned=new Matrix4f(rest).transpose();
+        for(int i=0;i<4;i++)out[i]=new Vertex(root.transformPosition(new Vector3f(corners[i])),(colour+.5f)/COLOURS,.5f,1,turned.transformDirection(front.normal(corners[i].x,corners[i].y)).normalize());
+        return out;
     }
     /**
      * Put the child where it is on its way: it comes through the plane front first, what is out of it always under the upper edge of the
      * opening, so it goes down as more of it is out; then it slides free to where it is born.
      */
-    private void emerge(Child child,float x,float edge){
-        float[] mesh=child.vertices;float scale=child.scale,height=child.height,half=height/2,top=0,near=Float.MAX_VALUE,far=-Float.MAX_VALUE;
+    private void part(Child child,float progress,float edge,Vector3f outlet){
+        float[] mesh=child.vertices;float scale=child.scale,height=child.height,half=height/2,top=0,near=Float.MAX_VALUE,far=-Float.MAX_VALUE,x=outlet.x;
+        float low=Math.max(edge-height*scale*CROWN,child.floor);
+        plane=front.z(outlet.x,outlet.y)-.015f;middle=outlet.y;lean=Math.max(0,(front.z(x,edge)-front.z(x,low))/(edge-low));
         for(int i=1;i<mesh.length;i+=8)top=Math.max(top,mesh[i]);
-        float free=Clips.smooth((child.progress-THROUGH)/(1-THROUGH)),crush=top>height*CROWN?1-(1-free)*(1-(CROWN-1)*height/(top-height)):1;
+        float free=Clips.smooth((progress-THROUGH)/(1-THROUGH)),crush=top>height*CROWN?1-(1-free)*(1-(CROWN-1)*height/(top-height)):1;
         for(int i=0;i<mesh.length;i+=8){float depth=(mesh[i+2]-lean*pressed(mesh[i+1],height,crush))*scale;near=Math.min(near,depth);far=Math.max(far,depth);}
-        float out=Math.min(1,child.progress/THROUGH)*(far-near+.03f),squeeze=child.visible?Clips.smooth(child.progress/.12f)*(1-Clips.smooth((child.progress-.78f)/.22f)):0;
+        float out=Math.min(1,progress/THROUGH)*(far-near+.03f),squeeze=Clips.smooth(progress/.12f)*(1-Clips.smooth((progress-.78f)/.22f));
         // First as if its feet stood at the middle of the opening: z is how far each point still is behind the plane.
         float highest=-Float.MAX_VALUE;
         for(int i=0;i<mesh.length;i+=24){
@@ -144,6 +163,39 @@ public final class BirthOpening {
     private float planeAt(float y){return plane+lean*(y-middle);}
     /** How far behind the plane a point is; what is ahead of it is out. */
     private float ahead(Vector3f p){return p.z-planeAt(p.y);}
+
+    /**
+     * The child on its way through soft skin: drawn out along its way, and no wider at her skin than the opening lets it; what is out swells up again, and its
+     * way bends down. Every point passes her skin where it stands, so what is still inside never shows through it. The vertices come out placed.
+     */
+    private void squeeze(Child child,float frame,float y,List<Vector3f> apart){
+        var c=child.course;var soft=c.soft;float scale=child.scale,centre=.635f*child.height*scale,crown=1.031f*child.height*scale,swing=soft.shape*soft.wobble(frame);
+        float base=front.z(0,y),far=c.middle(frame)+.035f*c.child("shiver",frame)*(float)Math.sin(2*Math.PI*8*frame/20),out=base-(far-root.m12()*y-root.m32())/root.m22();
+        float free=c.child("free",frame),lengthened=c.child("long",frame)*(1-.5f*swing),roll=(float)Math.toRadians(c.child("roll",frame)),cos=(float)Math.cos(roll),sin=(float)Math.sin(roll);
+        float sx=c.child("sx",frame),sy=c.child("sy",frame),broad=c.child("broad",frame)*(1+swing),high=c.child("high",frame)*(1-swing),swell=soft.swell*c.share;
+        var middle=new Vector3f(0,y,base-out);var held=root.transformPosition(new Vector3f(middle));
+        float[] mesh=child.vertices;var three=new Vector3f[]{new Vector3f(),new Vector3f(),new Vector3f()};var deep=new float[3];
+        for(int i=0;i<mesh.length;i+=24){
+            for(int k=0;k<3;k++){
+                int at=i+k*8;float px=mesh[at]*scale,py=mesh[at+1]*scale,pz=mesh[at+2]*scale*lengthened;
+                // What it has on its head lies pressed on it until it is free.
+                if(py>crown)py=crown+(py-crown)*(.35f+.65f*free);
+                py-=centre;float x=px*cos-py*sin,over=px*sin+py*cos,d=out-pz,q=Clips.smooth(d/swell),h=.35f*Clips.smooth(-d/(1.6f*c.share));
+                float wide=d>0?sx+(broad-sx)*q:sx+(1-sx)*h,tall=d>0?sy+(high-sy)*q:sy+(1-sy)*h,t=c.turn(d,frame),up=over*tall;var hang=c.hang(d,frame);
+                x*=wide;float here=y+hang[0]+up*(float)Math.cos(t),skin=front.z(x,here);
+                three[k].set(x,here,skin+(base-skin)*Clips.smooth(d/(1.5f*c.share))-hang[1]-up*(float)Math.sin(t));deep[k]=three[k].z-skin;
+            }
+            for(int k=0;k<3;k++){int n=(k+1)%3;if(deep[k]*deep[n]<0)apart.add(new Vector3f(three[k]).lerp(three[n],deep[k]/(deep[k]-deep[n])));}
+            var tri=new Vertex[3];
+            for(int k=0;k<3;k++){
+                // Free of her it hangs upright again, whatever her own tilt is.
+                var placed=root.transformPosition(new Vector3f(three[k]));placed.lerp(new Vector3f(three[k]).sub(middle).add(held),free);
+                tri[k]=new Vertex(placed,mesh[i+k*8+3],mesh[i+k*8+4]);
+            }
+            this.child.add(tri);
+        }
+    }
+
     /** The vertices (eight floats each) of these parts of a rest mesh, given as start and count pairs. */
     public static float[] mesh(float[] rest,int[] parts){
         int count=0;for(int i=1;i<parts.length;i+=2)count+=parts[i];
@@ -151,109 +203,93 @@ public final class BirthOpening {
         for(int i=0;i<parts.length;i+=2){System.arraycopy(rest,parts[i]*8,out,at,parts[i+1]*8);at+=parts[i+1]*8;}
         return out;
     }
+    /** How long an edge of a child may be that is squeezed (units of its own model): what bends has to bend alike in all its layers. */
+    private static final float FINE=1.73f;
     /**
-     * {@link #mesh} of her opening as its {@code extend} clip leaves it, by the clip's scale without its hinge rotation; body and idle
-     * motion come with {@link #follow}.
+     * The mesh of an unborn child: {@code skin} (start and count pairs) of its body and the {@code others}. For the soft way in small triangles, without the skin under
+     * its hair, which always covers it, but not when both are pressed so small.
      */
-    public static float[] extended(Rig.Bone[] bones,Clips.Clip extend,Skin.Binding[] bindings,float[] rest,int[] parts){
-        if(extend==null)return new float[0];
-        var sampled=Rig.values(bones.length);for(var values:sampled)values[6]=values[7]=values[8]=1;
-        for(var track:extend.tracks)if(bones[track.bone].name.startsWith("anatomy_"))track.sample(extend.duration,sampled[track.bone]);
-        var transforms=new Matrix4f[bones.length];
-        for(int i=0;i<bones.length;i++){
-            transforms[i]=bones[i].parent<0?new Matrix4f():new Matrix4f(transforms[bones[i].parent]);
-            Compose.unrotated(transforms[i],bones[i],sampled[i]);
-        }
-        var out=mesh(rest,parts);var point=new Vector3f();var other=new Vector3f();
-        for(int i=0,at=0;i<parts.length;i+=2)for(int vertex=parts[i];vertex<parts[i]+parts[i+1];vertex++,at+=8){
-            point.set(out[at],out[at+1],out[at+2]);other.set(point);
-            Skin.blend(point,other,bindings[vertex],transforms);
-            out[at]=point.x;out[at+1]=point.y;out[at+2]=point.z;
-        }
-        return out;
+    public static float[] child(BirthWay way,float[] rest,int[] skin,int[] others,float height){
+        float[] body=mesh(rest,skin),worn=mesh(rest,others);var all=new ArrayList<float[]>();
+        if(way.soft==null){var out=Arrays.copyOf(body,body.length+worn.length);System.arraycopy(worn,0,out,body.length,worn.length);return out;}
+        for(int i=0;i<body.length;i+=24)if((body[i+1]+body[i+9]+body[i+17])/3<.8f*height)Fine.split(Arrays.copyOfRange(body,i,i+24),FINE,all);
+        for(int i=0;i<worn.length;i+=24)Fine.split(Arrays.copyOfRange(worn,i,i+24),FINE,all);
+        var out=new float[all.size()*24];for(int i=0;i<all.size();i++)System.arraycopy(all.get(i),0,out,i*24,24);return out;
     }
-    public void follow(Matrix4f pose){root.set(pose);rest.set(pose).invert();}
-    private Vector3f at(Vector3f p){return root.transformPosition(new Vector3f(p));}
     private List<Vertex> placed(List<Vertex> polygon){
-        var out=new ArrayList<Vertex>(polygon.size());for(var v:polygon)out.add(new Vertex(at(v.point),v.u,v.v,v.alpha,v.light));return out;
+        var out=new ArrayList<Vertex>(polygon.size());for(var v:polygon)out.add(new Vertex(root.transformPosition(new Vector3f(v.point)),v.u,v.v,v.alpha,v.light));return out;
     }
     /**
      * Cut a posed triangle of her skin or face where the child comes through: false leaves it whole, otherwise {@code draw} takes the
      * convex pieces around the hole. {@code light} gives the normals of its corners, null for its own plane.
      */
     public boolean cut(Vector3f[] posed,Vector3f[] light,float[] uv,float alphaA,float alphaB,float alphaC,Consumer<List<Vertex>> draw){
+        return cut(hole,posed,light,uv,alphaA,alphaB,alphaC,draw);
+    }
+    /** The same for the paint of the belly: its navel gives way to a mark that is not one. */
+    public boolean cutPaint(Vector3f[] posed,Vector3f[] light,float[] uv,float alpha,Consumer<List<Vertex>> draw){
+        if(navel.isEmpty())return cut(posed,light,uv,alpha,alpha,alpha,draw);
+        boolean touched=cut(navel,posed,light,uv,alpha,alpha,alpha,piece->{
+            for(int i=1;i+1<piece.size();i++){
+                Vertex a=piece.getFirst(),b=piece.get(i),c=piece.get(i+1);Vector3f[] corners={a.point,b.point,c.point},lit=light==null?null:new Vector3f[]{a.light,b.light,c.light};
+                if(!cut(hole,corners,lit,new float[]{a.u,a.v,b.u,b.v,c.u,c.v},a.alpha,b.alpha,c.alpha,draw))draw.accept(List.of(a,b,c));
+            }
+        });
+        return touched||cut(posed,light,uv,alpha,alpha,alpha,draw);
+    }
+    private boolean cut(List<Vector3f> hole,Vector3f[] posed,Vector3f[] light,float[] uv,float alphaA,float alphaB,float alphaC,Consumer<List<Vertex>> draw){
         if(hole.size()<3)return false;
-        // The hole is cut in rest space; the posed skin is brought back there and the pieces placed again.
+        // The hole is cut in the frame of the root bone; the posed skin is brought back there and the pieces placed again.
         Vector3f[] points={rest.transformPosition(new Vector3f(posed[0])),rest.transformPosition(new Vector3f(posed[1])),rest.transformPosition(new Vector3f(posed[2]))};
-        if((points[0].z+points[1].z+points[2].z)/3>planeAt((points[0].y+points[1].y+points[2].y)/3)+1.6f)return false;
+        if(points[0].z+points[1].z+points[2].z>0)return false;
         float left=Float.MAX_VALUE,right=-Float.MAX_VALUE,bottom=Float.MAX_VALUE,top=-Float.MAX_VALUE;
         for(var p:hole){left=Math.min(left,p.x);right=Math.max(right,p.x);bottom=Math.min(bottom,p.y);top=Math.max(top,p.y);}
         if(Math.min(points[0].x,Math.min(points[1].x,points[2].x))>right||Math.max(points[0].x,Math.max(points[1].x,points[2].x))<left
                 ||Math.min(points[0].y,Math.min(points[1].y,points[2].y))>top||Math.max(points[0].y,Math.max(points[1].y,points[2].y))<bottom)return false;
         List<Vertex> remaining=new ArrayList<>();for(int i=0;i<3;i++)remaining.add(new Vertex(points[i],uv[i*2],uv[i*2+1],i==0?alphaA:i==1?alphaB:alphaC,light==null?null:new Vector3f(light[i])));
-        around(remaining,draw);return true;
-    }
-    /** Subtract the convex hole, keeping every exterior strip of the textured triangle. */
-    private void around(List<Vertex> remaining,Consumer<List<Vertex>> draw){
+        // Subtract the convex hole, keeping every exterior strip of the textured triangle.
         for(int edge=0;edge<hole.size()&&!remaining.isEmpty();edge++){
-            Vector3f a=hole.get(edge),b=hole.get((edge+1)%hole.size());
-            draw.accept(placed(clip(remaining,a,b,false)));
+            Vector3f a=hole.get(edge),b=hole.get((edge+1)%hole.size());var strip=clip(remaining,a,b,false);
+            if(strip.size()>2)draw.accept(placed(strip));
             remaining=clip(remaining,a,b,true);
         }
+        return true;
     }
     /** The part of the child that is out, in its own texture. */
-    public void child(Consumer<List<Vertex>> draw){for(var tri:child)draw.accept(placed(front(List.of(tri))));}
-    /** Her opening in her own texture: the authored component, only cut and stretched, in the light of the {@code belly} it lies on. */
-    public void opening(BellySurface belly,Consumer<List<Vertex>> draw){
-        Consumer<List<Vertex>> lit=piece->{
-            var out=new ArrayList<Vertex>(piece.size());for(var v:piece)out.add(new Vertex(v.point,v.u,v.v,v.alpha,belly.light(v.point)));draw.accept(out);
-        };
-        for(var tri:mamu)if(hole.size()>2)around(new ArrayList<>(List.of(tri)),lit);else lit.accept(placed(List.of(tri)));
-        for(int i=0;i<hole.size();i++){
-            Vector3f a=hole.get(i),b=hole.get((i+1)%hole.size());
-            // The inner wall joins the curved authored mamu, or her skin as it is drawn beyond it, to the clipping
-            // plane, so there is no independent oval painted over it and no gap around the emerging child.
-            float skinA=belly.front(a.x,a.y,a.z),skinB=belly.front(b.x,b.y,b.z);
-            var lipA=new Vector3f(a.x,a.y,Math.min(frontSurface(mamu,a.x,a.y,a.z),skinA));var lipB=new Vector3f(b.x,b.y,Math.min(frontSurface(mamu,b.x,b.y,b.z),skinB));
-            var backA=behind(a,skinA);var backB=behind(b,skinB);
-            draw.accept(placed(List.of(ink(lipB),ink(lipA),ink(backA),ink(backB))));
-            draw.accept(placed(List.of(ink(behind(center,center.z)),ink(backB),ink(backA))));
-        }
-    }
-    /** The place in the dark behind an edge of the hole: behind the plane and her skin there, whichever lies deeper. */
-    private static Vector3f behind(Vector3f p,float skin){return new Vector3f(p.x,p.y,Math.max(p.z,skin)+.16f);}
-    private Vertex ink(Vector3f point){return new Vertex(point,markU,markV);}
-    private float surfaceZ(float x,float y){
-        return frontSurface(skin,x,y,planeAt(y)+.025f)-.005f;
-    }
-    private static float frontSurface(List<Vertex[]> mesh,float x,float y,float fallback){
-        float best=Float.MAX_VALUE;
-        for(var tri:mesh){var a=tri[0].point;var b=tri[1].point;var c=tri[2].point;
-            float det=(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);if(Math.abs(det)<1e-8)continue;
-            float u=((x-a.x)*(c.y-a.y)-(y-a.y)*(c.x-a.x))/det,v=((b.x-a.x)*(y-a.y)-(b.y-a.y)*(x-a.x))/det;
-            if(u>=-.001&&v>=-.001&&u+v<=1.001)best=Math.min(best,a.z+(b.z-a.z)*u+(c.z-a.z)*v);
-        }
-        return best==Float.MAX_VALUE?fallback:best;
-    }
+    public void child(Consumer<List<Vertex>> draw){for(var tri:child)if(way.soft!=null)draw.accept(List.of(tri));else{var piece=front(List.of(tri));if(piece.size()>2)draw.accept(placed(piece));}}
+    /** The mark of her opening, in textures/entity/birth.png. */
+    public void mark(Consumer<List<Vertex>> draw){for(var piece:mark)draw.accept(List.of(piece));}
     private static Vertex[] triangle(float[] data,int start){
         Vertex[] result=new Vertex[3];for(int i=0;i<3;i++){int p=start+i*8;result[i]=new Vertex(new Vector3f(data[p],data[p+1],data[p+2]),data[p+3],data[p+4]);}return result;
     }
     private static float side(Vector3f a,Vector3f b,Vector3f p){return (b.x-a.x)*(p.y-a.y)-(b.y-a.y)*(p.x-a.x);}
     private static List<Vertex> clip(List<Vertex> input,Vector3f a,Vector3f b,boolean inside){
-        var output=new ArrayList<Vertex>();if(input.isEmpty())return output;
-        var previous=input.getLast();float pd=side(a,b,previous.point)*(inside?1:-1);
-        for(var current:input){float cd=side(a,b,current.point)*(inside?1:-1);if((pd>=0)!=(cd>=0))output.add(previous.mix(current,pd/(pd-cd)));
-                if(cd>=0)output.add(current);previous=current;pd=cd;}return output;
+        return clip(input,p->side(a,b,p)*(inside?1:-1));
     }
-    private List<Vertex> front(List<Vertex> input){
-        var output=new ArrayList<Vertex>();var previous=input.getLast();float pd=-ahead(previous.point);
-        for(var current:input){float cd=-ahead(current.point);if((pd>=0)!=(cd>=0))output.add(previous.mix(current,pd/(pd-cd)));if(cd>=0)output.add(current);previous=current;pd=cd;}return output;
+    private List<Vertex> front(List<Vertex> input){return clip(input,p->-ahead(p));}
+    private static List<Vertex> clip(List<Vertex> input,ToDoubleFunction<Vector3f> kept){
+        var output=new ArrayList<Vertex>();if(input.isEmpty())return output;
+        var previous=input.getLast();float before=(float)kept.applyAsDouble(previous.point);
+        for(var current:input){
+            float here=(float)kept.applyAsDouble(current.point);if(before>=0!=here>=0)output.add(previous.mix(current,before/(before-here)));
+            if(here>=0)output.add(current);previous=current;before=here;
+        }
+        return output;
+    }
+    /** How far this outline is from a point inside it, in the direction (x, y). */
+    private static float reach(List<Vector3f> outline,Vector3f from,float x,float y){
+        float far=0;
+        for(int k=0;k<outline.size();k++){
+            Vector3f p=outline.get(k),q=outline.get((k+1)%outline.size());float ex=q.x-p.x,ey=q.y-p.y,det=x*ey-y*ex;if(Math.abs(det)<1e-9f)continue;
+            float t=((p.x-from.x)*ey-(p.y-from.y)*ex)/det,u=((p.x-from.x)*y-(p.y-from.y)*x)/det;if(u>=-1e-4f&&u<=1+1e-4f)far=Math.max(far,t);
+        }
+        return far;
     }
     private static List<Vector3f> hull(List<Vector3f> points){
-        if(points.size()<3)return List.of();points.sort(Comparator.<Vector3f>comparingDouble(p->p.x).thenComparingDouble(p->p.y));
-        var result=new ArrayList<Vector3f>();for(var p:points){while(result.size()>=2&&side(result.get(result.size()-2),result.getLast(),p)<=0)result.removeLast();result.add(new Vector3f(p));}
+        points=new ArrayList<>(points);points.sort(Comparator.<Vector3f>comparingDouble(p->p.x).thenComparingDouble(p->p.y));
+        var result=new ArrayList<Vector3f>();for(var p:points){while(result.size()>=2&&side(result.get(result.size()-2),result.getLast(),p)<=1e-7f)result.removeLast();result.add(new Vector3f(p.x,p.y,0));}
         int lower=result.size();for(int i=points.size()-2;i>=0;i--){var p=points.get(i);while(result.size()>lower&&side(result.get(result.size()-2),
-                result.getLast(),p)<=0)result.removeLast();result.add(new Vector3f(p));}
-        if(!result.isEmpty())result.removeLast();return result;
+                result.getLast(),p)<=1e-7f)result.removeLast();result.add(new Vector3f(p.x,p.y,0));}
+        if(result.size()>1)result.removeLast();return result;
     }
 }

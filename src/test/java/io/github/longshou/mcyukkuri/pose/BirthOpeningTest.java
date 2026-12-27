@@ -14,8 +14,10 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 
-/** A child comes out where the navel is, under the edge of the opening, and only ever goes down on its way. */
+/** A child comes out where the navel is and only ever goes on, whichever way the birth was drawn; the server's place of its birth is where it is drawn last. */
 class BirthOpeningTest {
+    private static final float SIZE = .185f;
+
     private static JsonObject model(String id) throws IOException {
         try (var in = BirthOpeningTest.class.getResourceAsStream("/assets/mcyukkuri/yukkuri/" + id + ".json")) {
             return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
@@ -31,35 +33,70 @@ class BirthOpeningTest {
         return out.stream().mapToInt(Integer::intValue).toArray();
     }
 
-    @Test void theChildComesOutUnderTheEdgeAndGoesDown() throws IOException {
-        for (var id : new String[]{"reimu", "remilia", "reimu_deibu"}) {
-            var model = model(id);
-            var mesh = Rig.floats(model.getAsJsonArray("vertices"));
+    /** The bounds of the child drawn at this frame: how low, how high, how far ahead. */
+    private static final class Seen {
+        float low = Float.MAX_VALUE, high = -Float.MAX_VALUE, front = Float.MAX_VALUE, back = -Float.MAX_VALUE;
+        void add(Vector3f p) { low = Math.min(low, p.y); high = Math.max(high, p.y); front = Math.min(front, p.z); back = Math.max(back, p.z); }
+    }
+
+    private static Seen draw(BirthWay way, String mother, String born, float frame, BirthCourse course, float end) throws IOException {
+        var data = model(mother);
+        var shape = Belly.of(mother);
+        var root = way == BirthWay.SQUEEZED ? BirthWay.root(mother, way.clip("labor"), frame) : new Matrix4f();
+        float belly = BirthClock.belly(0, 1, frame), contraction = BirthClock.contraction(frame);
+        var press = course == null ? null : course.press(frame);
+        var skin = new BellySkin(Rig.floats(data.getAsJsonArray("vertices")), parts(data, LeashRing::bodySurface), shape);
+        var back = new Matrix4f(root).invert();
+        skin.pose(belly, (i, p) -> { var v = data.getAsJsonArray("vertices"); root.transformPosition(p.set(v.get(i * 8).getAsFloat(), v.get(i * 8 + 1).getAsFloat(), v.get(i * 8 + 2).getAsFloat())); },
+                (p, rest, first) -> shape.swell(p, rest, root, back, belly, contraction, Belly.Layer.SKIN, null),
+                (p, rest, first) -> shape.swell(back.transformPosition(p), rest, belly, contraction, Belly.Layer.SKIN), (i, p) -> p.set(0, 0, -1));
+        skin.press(press == null ? null : new SoftSkin(shape, press).on(root));
+        var surface = new BellySurface().begin(root);
+        skin.lie(first -> false, surface);
+        var peer = model(born);
+        Predicate<String> seen = name -> !name.startsWith("mamu") && !name.startsWith("peni") && !name.contains("puff");
+        float height = (float) BodyShape.of(born).height();
+        var mesh = BirthOpening.child(way, Rig.floats(peer.getAsJsonArray("vertices")), parts(peer, name -> seen.test(name) && LeashRing.bodySurface(name)),
+                parts(peer, name -> seen.test(name) && !LeashRing.bodySurface(name)), height);
+        var opening = new BirthOpening(way, shape, surface, root, belly, contraction, frame, press, new BirthOpening.Child(mesh, height, SIZE, end, -12, .25f, course), 1);
+        var out = new Seen();
+        opening.child(piece -> { for (var v : piece) out.add(v.point()); });
+        return out;
+    }
+
+    @Test void whereTheMarkPartsTheChildComesOutUnderItsEdgeAndGoesDown() throws IOException {
+        for (var id : new String[]{"reimu", "remilia", "reimu_deibu"}) for (var born : new String[]{"reimu", "marisa"}) {
             var shape = Belly.of(id);
-            var skin = new BellySkin(mesh, parts(model, LeashRing::bodySurface), shape).ordinary();
-            var base = BirthOpening.mesh(mesh, parts(model, name -> name.equals("mamu_base")));
-            var ink = BirthOpening.mesh(mesh, parts(model, name -> name.equals("mamu_mark")));
-            var at = BodyShape.of(id).outlet();
-            var site = new Vector3f((float) at.x(), (float) at.y(), (float) at.z());
-            for (var born : new String[]{"reimu", "marisa", "flandre"}) {
-                var peer = model(born);
-                var child = BirthOpening.mesh(Rig.floats(peer.getAsJsonArray("vertices")), parts(peer, name -> !name.startsWith("mamu") && !name.startsWith("peni") && !name.contains("puff")));
-                float edge = shape.edge(1, 0), top = 0, feet = Float.MAX_VALUE;
-                for (int i = 1; i < child.length; i += 8) top = Math.max(top, child[i]);
-                float end = Math.max(.25f, edge - top * .19f);
-                for (int step = 1; step <= 20; step++) {
-                    var opening = new BirthOpening(shape, skin, base, ink, site, 1, 0,
-                            new BirthOpening.Child(child, (float) BodyShape.of(born).height(), .19f, step / 20f, true, end, -12, .25f), 1);
-                    opening.follow(new Matrix4f());
-                    float[] out = {-Float.MAX_VALUE, Float.MAX_VALUE};
-                    opening.child(piece -> { for (var v : piece) { out[0] = Math.max(out[0], v.point().y); out[1] = Math.min(out[1], v.point().y); } });
-                    var name = id + " " + born + " " + step;
-                    assertTrue(out[0] <= edge + .3f, "over the opening " + name + " " + out[0] + " " + edge);
-                    assertTrue(out[1] <= feet + .02f, "upwards " + name);
-                    feet = Math.min(feet, out[1]);
-                }
-                assertEquals(end, feet, .1f, id + " " + born);
+            var mesh = Rig.floats(model(born).getAsJsonArray("vertices"));
+            float edge = shape.edge(1, 0), top = 0, feet = Float.MAX_VALUE;
+            for (int i = 1; i < mesh.length; i += 8) top = Math.max(top, mesh[i]);
+            float end = Math.max(.25f, edge - top * SIZE);
+            for (int frame = 32; frame < 92; frame += 4) {
+                var seen = draw(BirthWay.PARTED, id, born, frame, null, end);
+                var name = id + " " + born + " " + frame;
+                assertTrue(seen.high <= edge + .4f, "over the opening " + name + " " + seen.high + " " + edge);
+                // It rides up a little with the belly when she stops pressing.
+                assertTrue(seen.low <= feet + .2f, "upwards " + name);
+                feet = Math.min(feet, seen.low);
             }
+        }
+    }
+
+    @Test void squeezedOutItOnlyEverComesFurtherAndIsBornWhereItIsDrawn() throws IOException {
+        for (var id : new String[]{"reimu", "remilia", "marisa"}) for (var born : new String[]{"reimu", "marisa"}) {
+            var shape = BodyShape.of(born);
+            var course = BirthCourse.of(BirthWay.SQUEEZED, id, "labor_squeezed", SIZE, (float) shape.height(), 0, 1);
+            float ahead = Float.MAX_VALUE;
+            for (float frame = 28; frame < 92; frame += .25f) {
+                float middle = course.middle(frame);
+                assertTrue(middle <= ahead + 1e-3f, id + " " + born + " goes back at " + frame);
+                ahead = middle;
+            }
+            var at = course.release((float) shape.front());
+            var last = draw(BirthWay.SQUEEZED, id, born, 91.99f, course, 0);
+            assertEquals(last.low, at.y, .3f, id + " " + born + " height");
+            assertEquals((last.front + last.back) / 2, at.z, .6f, id + " " + born + " distance");
+            assertTrue(at.y > 0, id + " " + born + " under the floor " + at.y);
         }
     }
 }

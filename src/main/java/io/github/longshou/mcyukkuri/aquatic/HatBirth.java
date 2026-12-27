@@ -29,7 +29,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** The captain's measured outlet and newborn floor space, without a berth or a seating operation. */
 record HatBirth(PlacedHatEntity hat, YukkuriEntity mother) implements BirthCabin {
-    @Override public String clip() { return HullBounds.DATA.string("hat_birth.clip"); }
+    @Override public String clip() { return mother.family().birthWay().clip(HullBounds.DATA.string("hat_birth.clip")); }
     @Override public boolean ready() {
         return AquaticLife.afloat(hat) && mother.getUUID().equals(hat.ownerYukkuri())
                 && mother.getVehicle() == hat && Floor.standing(mother) && HullSurface.captainAtRest(hat,mother) && !mother.isVehicle();

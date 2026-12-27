@@ -1004,6 +1004,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public boolean hasSpentStem() { return sync().hasSpentStem(); }
     public float livePregnancyProgress() { return sync().livePregnancyProgress(); }
     public int liveDeliveryTicks() { return sync().liveDeliveryTicks(); }
+    public float liveDeliveryTicks(float partialTick) { return sync().liveDeliveryTicks(partialTick); }
+    public float stemTicks(float partialTick) { return sync().stemTicks(partialTick); }
     public int liveChildCount() { return sync().liveChildCount(); }
     public float birthChildScale(int index) { return sync().birthChildScale(index); }
     public int liveBornMask() { return sync().liveBornMask(); }

@@ -50,6 +50,8 @@ final class RenderPose implements Overlays.Contact {
     private SkinLight skinLight;
     /** The request's pregnant body ("belly": amount and contraction), drawn as the game draws it. */
     private float belly,contraction;
+    /** A birth under way in the request ("birth": the way, the frame of the labour clip or on from the birth, how far the mark is out, the child and its scale). */
+    private JsonObject birth;private BirthCourse course;private SoftSkin.Press press;private SoftSkin soft;
     private boolean[] hatGroup;private Belly.Layer[] layers;
     private float hatShare;
     private final Matrix4f rootInverse=new Matrix4f();
@@ -191,10 +193,17 @@ final class RenderPose implements Overlays.Contact {
     private void updateFeatures(){Compose.features(bones,world,featureTransforms,featureInverse);}
     /** The skinned vertex on the pregnant body. */
     private Vector3f grown(int i){var p=skin(i);swell(i,p);return p;}
-    private void swell(int i,Vector3f p){shape.swell(p,new Vector3f(rest[i*8],rest[i*8+1],rest[i*8+2]),world[root],rootInverse,hatGroup[i]?belly*hatShare:belly,contraction,layers[i],bowing);}
+    private void swell(int i,Vector3f p){shape.swell(p,new Vector3f(rest[i*8],rest[i*8+1],rest[i*8+2]),world[root],rootInverse,hatGroup[i]?belly*hatShare:belly,contraction,layers[i],bowing);if(soft!=null)soft.posed(p);}
     private void readBelly(JsonObject request){
         var spec=request.has("belly")&&!request.get("belly").isJsonNull()?request.getAsJsonObject("belly"):null;
         belly=spec==null?0:spec.get("amount").getAsFloat();contraction=spec==null?0:spec.get("contraction").getAsFloat();
+        birth=belly>0&&request.has("birth")&&!request.get("birth").isJsonNull()?request.getAsJsonObject("birth"):null;press=null;course=null;
+        var way=birth==null?null:BirthWay.byId(birth.get("way").getAsString());
+        if(way==BirthWay.SQUEEZED){
+            float frame=birth.get("frame").getAsFloat();String action=request.get("action").getAsString();var child=unborn();
+            course=BirthCourse.of(way,data.get("id").getAsString(),BirthWay.labour(action)?action:way.clip("labor"),birth.get("scale").getAsFloat()/request.get("scale").getAsFloat(),height(child),0,1);
+            press=frame<100?course.press(frame):BirthCourse.press(way,frame);
+        }
     }
     /** The start and count pairs of the chosen parts, for {@link BirthOpening}. */
     private int[] ranges(Predicate<JsonObject> chosen){
@@ -205,12 +214,11 @@ final class RenderPose implements Overlays.Contact {
     private static String organ(JsonObject part){return part.has("anatomy")?part.get("anatomy").getAsString():"";}
     /**
      * The pregnant body as the game draws it (YukkuriModel, PregnancyFaces): the skin in small triangles and the face laid on it come
-     * apart from the model's own ("skin", on her face atlas), which draw nothing. In a birth they open round the child
-     * (LiveBirthRenderer): {@code child} is another registered model at its {@code scale}, {@code progress} how far it is, {@code extension} how far her opening is out; it comes
-     * in its own texture.
+     * apart from the model's own ("skin", on her face atlas), which draw nothing. In a birth they open round the child, which comes in its
+     * own texture, as the mark of the opening does (LiveBirthRenderer).
      */
-    private void pregnant(JsonObject out,JsonObject spec,float[] output,float scale,Matrix4f turn,boolean packed){
-        var opening=spec==null?null:opening(spec,scale);
+    private void pregnant(JsonObject out,float[] output,float scale,Matrix4f turn,boolean packed){
+        var opening=birth==null?null:opening(scale);
         var hers=new ArrayList<Float>();
         var uv=new float[6];
         bellySkin.draw(first->false,(points,normals,at)->{
@@ -219,7 +227,7 @@ final class RenderPose implements Overlays.Contact {
         });
         var marks=new ArrayList<Float>();
         bellySkin.paint(first->false,(points,normals,at)->{
-            if(opening!=null&&opening.cut(points,normals,at,1,1,1,piece->fan(piece,scale,turn,marks)))return;
+            if(opening!=null&&opening.cutPaint(points,normals,at,1,piece->fan(piece,scale,turn,marks)))return;
             for(int j=0;j<3;j++)vertex(points[j],at[j*2],at[j*2+1],new Vector3f(normals[j]),scale,turn,marks);
         });
         out.add("belly_paint",vertexData(floatsOf(marks),packed));
@@ -240,24 +248,24 @@ final class RenderPose implements Overlays.Contact {
             }
         }
         if(opening!=null){
-            opening.opening(bellySurface,piece->fan(piece,scale,turn,hers));
-            var its=new ArrayList<Float>();if(spec.get("progress").getAsFloat()>0)opening.child(piece->fan(piece,scale,turn,its));
-            out.add("birth_child",vertexData(floatsOf(its),packed));
+            var ring=new ArrayList<Float>();opening.mark(piece->fan(piece,scale,turn,ring));out.add("birth_mark",vertexData(floatsOf(ring),packed));
+            var its=new ArrayList<Float>();opening.child(piece->fan(piece,scale,turn,its));out.add("birth_child",vertexData(floatsOf(its),packed));
         }
         out.add("skin",vertexData(floatsOf(hers),packed));
     }
-    private BirthOpening opening(JsonObject spec,float scale){
-        RenderPose peer;try{peer=registered(spec.get("child").getAsString());}catch(IOException e){throw new UncheckedIOException(e);}
-        float ratio=spec.get("scale").getAsFloat()/scale,progress=spec.get("progress").getAsFloat(),half=(float)BodyShape.of(data.get("id").getAsString()).halfWidth();
-        var own=BodyShape.of(data.get("id").getAsString()).outlet();
-        var mesh=BirthOpening.mesh(peer.rest,peer.ranges(part->organ(part).isEmpty()&&!part.get("name").getAsString().contains("puff")));
-        float height=(float)BodyShape.of(peer.data.get("id").getAsString()).height(),top=height*BirthOpening.CROWN,floor=.24f/scale;for(int i=1;i<mesh.length;i+=8)top=Math.max(top,mesh[i]);
-        var child=new BirthOpening.Child(mesh,height,ratio,progress,progress>0,Math.max(floor,shape.edge(belly,0)-top*ratio),-(half+shape.reach(belly)+2.4f/scale),floor);
-        var opening=new BirthOpening(shape,bellySkin.ordinary(),BirthOpening.extended(bones,clips.get("anatomy_mamu_extend"),bindings,rest,ranges(part->organ(part).equals("mamu")&&!part.get("name").getAsString().contains("mamu_mark"))),
-                BirthOpening.extended(bones,clips.get("anatomy_mamu_extend"),bindings,rest,ranges(part->part.get("name").getAsString().contains("mamu_mark"))),
-                new Vector3f((float)own.x(),(float)own.y(),(float)own.z()),belly,contraction,child,spec.get("extension").getAsFloat());
-        opening.follow(world[root]);
-        return opening;
+    private RenderPose unborn(){try{return registered(birth.get("child").getAsString());}catch(IOException e){throw new UncheckedIOException(e);}}
+    private static float height(RenderPose child){return (float)BodyShape.of(child.data.get("id").getAsString()).height();}
+    private final Map<String,float[]> unbornMeshes=new HashMap<>();
+    /** The unborn child of this model as it is drawn on its way out. */
+    private float[] unbornMesh(BirthWay way){
+        return unbornMeshes.computeIfAbsent(way.id,key->BirthOpening.child(way,rest,ranges(part->organ(part).isEmpty()&&OfflineModel.group(part.get("name").getAsString()).equals("body")&&!part.get("name").getAsString().contains("puff")),
+                ranges(part->organ(part).isEmpty()&&!OfflineModel.group(part.get("name").getAsString()).equals("body")&&!part.get("name").getAsString().contains("puff")),height(this)));
+    }
+    private BirthOpening opening(float scale){
+        var way=BirthWay.byId(birth.get("way").getAsString());var peer=unborn();float ratio=birth.get("scale").getAsFloat()/scale,frame=birth.get("frame").getAsFloat(),half=(float)BodyShape.of(data.get("id").getAsString()).halfWidth();
+        var mesh=peer.unbornMesh(way);float height=height(peer),top=height*BirthOpening.CROWN,floor=.24f/scale;for(int i=1;i<mesh.length;i+=8)top=Math.max(top,mesh[i]);
+        var child=frame<BirthWay.BORN?new BirthOpening.Child(mesh,height,ratio,Math.max(floor,shape.edge(belly,0)-top*ratio),-(half+shape.reach(belly)+2.4f/scale),floor,course):null;
+        return new BirthOpening(way,shape,bellySurface,world[root],belly,contraction,frame,press,child,birth.get("shown").getAsFloat());
     }
     private static void vertex(Vector3f point,float u,float v,Vector3f normal,float scale,Matrix4f turn,List<Float> out){
         var p=new Vector3f(point).mul(scale);if(turn!=null){turn.transformPosition(p);turn.transformDirection(normal);}
@@ -283,12 +291,12 @@ final class RenderPose implements Overlays.Contact {
                 Arrays.fill(hatGroup,start(p),start(p)+count(p),hatBone>=0&&Rig.descends(bones,bindings[start(p)].first(),hatBone));
             }
         }
-        rootInverse.set(world[root]).invert();
+        rootInverse.set(world[root]).invert();soft=press==null?null:new SoftSkin(shape,press).on(world[root]);
         hatShare=PregnancyAttachments.hatShare(hatBone>=0?pose[hatBone]:null);
         if(bellySkin==null)bellySkin=new BellySkin(rest,ranges(part->OfflineModel.group(part.get("name").getAsString()).equals("body")),shape);
         bellySkin.pose(belly,(i,p)->p.set(skin(i)),(point,at,first)->shape.swell(point,at,world[root],rootInverse,belly,contraction,Belly.Layer.SKIN,bowing),
                 (point,at,first)->shape.swell(rootInverse.transformPosition(point),at,belly,contraction,Belly.Layer.SKIN),(i,p)->p.set(skinLight.normal(i)));
-        bellySurface.begin(world[root]);
+        bellySkin.press(soft);bellySurface.begin(world[root]);
         bellySkin.lie(first->false,bellySurface);
     }
     private Vector3f skin(int i){return skin(i,world);}
@@ -492,7 +500,7 @@ final class RenderPose implements Overlays.Contact {
         }
         var out=new JsonObject();
         boolean packed = request.has("vertexFormat") && request.get("vertexFormat").getAsString().equals("float32le");
-        if(belly>0)pregnant(out,request.has("birth")&&!request.get("birth").isJsonNull()?request.getAsJsonObject("birth"):null,output,scale,turn,packed);
+        if(belly>0)pregnant(out,output,scale,turn,packed);
         if (request.has("emote")) {
             var cue = request.getAsJsonObject("emote");
             out.addProperty("emote", EmoteCue.select(cue.get("face").getAsString(), cue.get("sweat").getAsBoolean(),

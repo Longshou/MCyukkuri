@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.family;
 
+import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.perception.CompanionMemory;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
@@ -8,6 +9,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Moments;
 import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 import io.github.longshou.mcyukkuri.pet.PetScenes;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath.Choice;
+import io.github.longshou.mcyukkuri.pose.BirthWay;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.PunishmentReaction;
 import io.github.longshou.mcyukkuri.life.NestDoorway;
@@ -189,6 +191,8 @@ public final class FamilyLife {
     private boolean launched;
     /** The waking newborn has turned to its kin for its first words (transient). */
     private boolean greetFaced;
+    /** When this newborn wakes where it came down. */
+    private long wakesAt;
     private String landingOutcome="";
     private double landingFromAim=Double.NaN,landingImpactVy,airVy;
     private final ParentCarry carry;
@@ -818,7 +822,7 @@ public final class FamilyLife {
             case SEARCH -> carry.lifting()?Behaviors.CARRY_LIFT:call.activity()!=null?call.activity():glass.active()?glass.activity():lookedFrom>=0?Behaviors.CALL_LISTEN:Behaviors.SEARCH_FAMILY;
             case ABSENCE -> absence().activity();
             case FEED_CHILD -> feeding.activity();
-            case STAY_HOME -> Behaviors.STAY_HOME; default -> awaitingLanding?Behaviors.NEWBORN_FALL:Behaviors.IDLE;
+            case STAY_HOME -> Behaviors.STAY_HOME; default -> awaitingLanding?squeezedOut()?Behaviors.NEWBORN_SLIP:Behaviors.NEWBORN_FALL:Behaviors.IDLE;
         };
     }
     /** Why the current delivery is held up (empty when it is not): the birth's own hold, or the last refusal of the ledger. */
@@ -1333,7 +1337,7 @@ public final class FamilyLife {
      *  its first words), an awake supported relative with no birth role the unhurt newborn it is about to answer. */
     private YukkuriEntity greetee(){
         if(entity.firstWaking()){
-            if(greetFaced)return null;
+            if(greetFaced||level().getGameTime()<wakesAt)return null;
             greetFaced=true;return level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(6),other->other!=entity
                 &&other.isAlive()&&!other.life().isSleeping()&&(other.getUUID().equals(mother)||other.getUUID().equals(father)||mother!=null&&mother.equals(other.family().mother())))
                 .stream().min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
@@ -1373,6 +1377,20 @@ public final class FamilyLife {
             GameplayLog.event(entity,"family","birth greeting child={} spoken={} host={}",baby.getUUID(),spoken,entity.getVehicle()==null?null:entity.getVehicle().getUUID());
         }
     }
+    /** Whether this newborn came out of a soft body ({@link BirthWay#SQUEEZED}). */
+    private boolean squeezedOut(){var b=birthId==null?null:FamilyData.get(level()).brood(birthId);return b!=null&&b.kind==FamilyData.BirthKind.LIVE&&b.way==BirthWay.SQUEEZED;}
+    /** How long this newborn sleeps on where it came down softly: one that was squeezed out or let go of the stalk only wakes after a while; one that was hurt cries at once. */
+    int sleepsOn(){
+        var b=birthId==null?null:FamilyData.get(level()).brood(birthId);
+        return b==null||bumped||entity.isInWaterOrBubble()||b.kind==FamilyData.BirthKind.LIVE&&b.way!=BirthWay.SQUEEZED?0:ClipMarkers.of(YukkuriAction.FIRST_WAKE_LATE.id()).ticks("awake",54)-10;
+    }
+    /** How the birth looks that this mother has or has just had. */
+    public BirthWay birthWay(){var running=liveBirth();var b=running==null?brood():running.brood();return b==null?BirthWay.PARTED:b.way;}
+    /** Her face after a birth: the one drawn for it of {@code birth_rest}, whose first the clips are written with. */
+    public String birthFace(String face){
+        var faces=FaceRules.birthRest();var running=liveBirth();var b=running==null?brood():running.brood();
+        return b==null||!face.equals(faces.getFirst())?face:faces.get(Math.floorMod(b.face,faces.size()));
+    }
     /** The first real contact decides: the hat it rides, the water, a nest's supported floor, its soft rim, or the bare ground. */
     private void land() {
         boolean pad=FamilyNest.cushions(entity) || entity.getVariant().isPredator() && entity.onGround()
@@ -1411,9 +1429,10 @@ public final class FamilyLife {
             entity.mind().felt(EmotionEvent.WOUND_DISTRESS);Performances.play(entity, "sad.newborn_dropped", Facts.of("wounded"));
             BirthStaging.caption(parent,"漏接：新生儿重重摔在地上，弹了一下，受了摔伤哭了起来（进入伤势系统，不致命，可照料）");return;
         }
-        // The greeting waits until first_wake has opened the eyes and reached its happy face (24 ticks), not the landing tick;
+        // The greeting waits until its waking has opened the eyes and reached its happy face, not the landing tick;
         // meanwhile it turns to its nearest kin (birthTravel).
-        greetFaced=false;Performances.play(entity, "joy.newborn_land", Facts.of("newborn"));
+        int sleeps=sleepsOn();wakesAt=level().getGameTime()+sleeps;
+        greetFaced=false;Performances.play(entity, "joy.newborn_land", Facts.of("newborn").band(sleeps>0?"sleeps_on":"wakes"));
     }
     public boolean bumped() { return bumped; }
     // ==== postpartum beats ====
@@ -1788,6 +1807,7 @@ public final class FamilyLife {
     private void finishStem(FamilyData.Brood brood) {
         var drops=ShedStemDrops.get(level());drops.queue(entity,brood);
         recovery=Math.max(recovery,FamilyConfig.RECOVERY.get());
+        if(brood.elapsed<brood.duration+StemDrop.over(brood.children.size())){brood.elapsed++;FamilyData.get(level()).setDirty();}
         if(!drops.resolve(level(),brood.id))return;
         spentStemCount=0;
         gestation=null;stop();entity.syncFamily();

@@ -327,7 +327,7 @@ final class WoundRenderer {
             }
         }
         boolean supine=e.contactPose().equals("FIXED")||e.contactPose().equals("SUPINE");
-        return render(e,e.assetId(),expression,all,signs,LiveBirthGeometry.drawnBelly(e),LiveBirthRenderer.contraction(e,0),health,e.profile().houseBody(),leakOpacity,supine,world,stack,body,buffers,light,overlay,evidence,contact);
+        return render(e,e.assetId(),expression,all,signs,LiveBirthGeometry.drawnBelly(e,0),LiveBirthRenderer.contraction(e,0),health,e.profile().houseBody(),leakOpacity,supine,world,stack,body,buffers,light,overlay,evidence,contact);
     }
     static void render(Object key,String asset,String expression,List<BodyWound> wounds,List<SkinDecal> signs,float pregnancy,float healthFraction,boolean house,
                        Matrix4f[] world,PoseStack stack,VertexConsumer body,MultiBufferSource buffers,int light,int overlay){
