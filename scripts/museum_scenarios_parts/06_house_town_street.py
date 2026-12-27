@@ -4021,14 +4021,15 @@ _carried_cmds = [(1, 'yukkuri scenario tool_operator enter'), (2, 'yukkuri scena
                  (430, f'yukkuri scenario care_click {_wheel_pet} hand_end'),
                  (480, 'yukkuri scenario tool_operator leave')]
 def _flew_first(window, uid_s):
-    """The relationship answer to a lift comes only after the flight: its ticks logged, then the owner's beat no sooner."""
+    """The relationship answer to a lift (the owner's beat, or a newcomer's) comes only once the logged flight is over."""
     flying = re.search(rf'\[interaction\][^\n]*uuid={uid_s} t=(\d+)[^\n]* flying; actor=\S+ ticks=(\d+) ', window)
     if not flying:
         return 'never flew when lifted'
     start, ticks = int(flying[1]), int(flying[2])
-    beat = re.search(rf'\[interaction\][^\n]*uuid={uid_s} t=(\d+)[^\n]* owner_hand moment=picked_up ', window[flying.end():])
-    if not beat or int(beat[1]) - start < ticks:
-        return f'the owner beat must follow the {ticks} ticks of flight, got {beat and int(beat[1]) - start}'
+    beat = re.search(rf'uuid={uid_s} t=(\d+)[^\n]* (?:owner_hand moment=picked_up |beat=newcomer_lift_)', window[flying.end():])
+    # The flight's first tick is the body's own tick of the lift itself.
+    if not beat or int(beat[1]) - start < ticks - 1:
+        return f'the answer to the lift must follow the {ticks} ticks of flight, got {beat and int(beat[1]) - start}'
     return None
 
 
@@ -4369,6 +4370,8 @@ def _owner_hand_check(window):
         refusal = _flew_first(window, _oh_ids[pet])
         if refusal:
             return f'{pet} {refusal}'
+        if not re.search(rf'uuid={_oh_ids[pet]} [^\n]*line event=owner_picked_up ', window):
+            return f'{pet} must still say its pick-up line after the flight'
     checks = [
         ('oh_clingy', 'picked_up', 'melt'),
         ('oh_clingy', 'put_down', 'more'),
