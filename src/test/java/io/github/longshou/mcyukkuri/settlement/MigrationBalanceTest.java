@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.settlement;
 
+import io.github.longshou.mcyukkuri.perception.DangerMath;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -8,13 +9,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class MigrationBalanceTest {
     @Test void goodHomeAndSingleBadDayStayPut() {
         var good = MigrationBalance.Inputs.household(
-                1f, 0.1f, 0f, 0.15f, 0, 9, false, 0, 3, false, false,
+                1f, 0.1f, 0f, 0.15f, 0f, false, 0, 3, false, false,
                 1.5f, false, false, 0, 3, false, false, false, false, 50, 50, 50, 2.0);
         var badDay = MigrationBalance.Inputs.household(
-                1f, 0.3f, 0.3f, 0.3f, 0, 9, false, 0, 3, false, false,
+                1f, 0.3f, 0.3f, 0.3f, 0f, false, 0, 3, false, false,
                 0f, false, false, 0, 3, false, false, false, false, 50, 50, 50, 1.0);
         var oneFarTrip = MigrationBalance.Inputs.household(
-                1f, 0f, 0f, 0.45f, 0, 9, false, 0, 3, false, false,
+                1f, 0f, 0f, 0.45f, 0f, false, 0, 3, false, false,
                 1.4f, false, false, 0, 3, false, false, false, true, 82, 78, 28, 0.0);
         assertFalse(MigrationBalance.evaluate(good, 0).leave());
         assertFalse(MigrationBalance.evaluate(badDay, 0).leave());
@@ -23,13 +24,13 @@ class MigrationBalanceTest {
 
     @Test void knownRichMeadowMakesBareHomeEasierToLeave() {
         var twoFarUnknown = MigrationBalance.evaluate(MigrationBalance.Inputs.household(
-                2f, 0f, 0f, 0.90f, 0, 9, false, 0, 3, false, false,
+                2f, 0f, 0f, 0.90f, 0f, false, 0, 3, false, false,
                 2.2f, false, false, 0, 3, false, false, false, false, 82, 78, 28, 0.0), 0);
         var twoFarKnown = MigrationBalance.evaluate(MigrationBalance.Inputs.household(
-                2f, 0f, 0f, 0.90f, 0, 9, false, 0, 3, false, false,
+                2f, 0f, 0f, 0.90f, 0f, false, 0, 3, false, false,
                 2.2f, false, false, 0, 3, false, false, false, true, 82, 78, 28, 0.0), 0);
         var timidKnown = MigrationBalance.evaluate(MigrationBalance.Inputs.household(
-                2f, 0f, 0f, 0.90f, 0, 9, false, 0, 3, false, false,
+                2f, 0f, 0f, 0.90f, 0f, false, 0, 3, false, false,
                 2.2f, false, false, 0, 3, false, false, false, true, 15, 25, 85, 2.0), 0);
         assertFalse(twoFarUnknown.leave());
         assertTrue(twoFarKnown.leave(), twoFarKnown.text());
@@ -38,7 +39,7 @@ class MigrationBalanceTest {
 
     @Test void sustainedScarcityDrivesFamilyToLeave() {
         var scarce = MigrationBalance.Inputs.household(
-                3f, 0.6f, 1.0f, 0.9f, 0, 9, false, 0, 3, false, false,
+                3f, 0.6f, 1.0f, 0.9f, 0f, false, 0, 3, false, false,
                 0f, false, false, 0, 3, false, false, false, false, 50, 50, 50, 1.0);
         var score = MigrationBalance.evaluate(scarce, 0);
         assertTrue(score.leave(), score.text());
@@ -47,13 +48,13 @@ class MigrationBalanceTest {
 
     @Test void boldAndCleverLeaveEarlierThanTimidAndAttached() {
         var boldClever = MigrationBalance.evaluate(MigrationBalance.Inputs.household(
-                2f, 0.3f, 0.7f, 0.6f, 0, 9, false, 0, 3, false, false,
+                2f, 0.3f, 0.7f, 0.6f, 0f, false, 0, 3, false, false,
                 0f, false, false, 0, 3, false, false, false, false, 85, 85, 25, 0.5), 0);
         var neutral = MigrationBalance.evaluate(MigrationBalance.Inputs.household(
-                2f, 0.3f, 0.7f, 0.6f, 0, 9, false, 0, 3, false, false,
+                2f, 0.3f, 0.7f, 0.6f, 0f, false, 0, 3, false, false,
                 0f, false, false, 0, 3, false, false, false, false, 50, 50, 50, 0.5), 0);
         var timidAttached = MigrationBalance.evaluate(MigrationBalance.Inputs.household(
-                2f, 0.3f, 0.7f, 0.6f, 0, 9, false, 0, 3, false, false,
+                2f, 0.3f, 0.7f, 0.6f, 0f, false, 0, 3, false, false,
                 0f, false, false, 0, 3, false, false, false, false, 15, 25, 85, 2.0), 0);
         assertTrue(boldClever.threshold() < neutral.threshold());
         assertTrue(neutral.threshold() < timidAttached.threshold());
@@ -65,24 +66,24 @@ class MigrationBalanceTest {
 
     @Test void holdFactorsAndWeaknessResistLeaving() {
         var base = MigrationBalance.Inputs.household(
-                3f, 0.4f, 0.8f, 0.7f, 0, 9, false, 0, 3, false, false,
+                3f, 0.4f, 0.8f, 0.7f, 0f, false, 0, 3, false, false,
                 0f, false, false, 0, 3, false, false, false, false, 50, 50, 50, 1.0);
         assertTrue(MigrationBalance.evaluate(base, 0).leave());
 
         var stocked = MigrationBalance.Inputs.household(
-                3f, 0.4f, 0.8f, 0.7f, 0, 9, false, 0, 3, false, false,
+                3f, 0.4f, 0.8f, 0.7f, 0f, false, 0, 3, false, false,
                 2.5f, false, false, 0, 3, false, false, false, false, 50, 50, 50, 1.0);
         var newborn = MigrationBalance.Inputs.household(
-                3f, 0.4f, 0.8f, 0.7f, 0, 9, false, 0, 3, false, false,
+                3f, 0.4f, 0.8f, 0.7f, 0f, false, 0, 3, false, false,
                 0f, true, false, 0, 3, false, false, false, false, 50, 50, 50, 1.0);
         var winter = MigrationBalance.Inputs.household(
-                3f, 0.4f, 0.8f, 0.7f, 0, 9, false, 0, 3, false, false,
+                3f, 0.4f, 0.8f, 0.7f, 0f, false, 0, 3, false, false,
                 0f, false, true, 0, 3, false, false, false, false, 50, 50, 50, 1.0);
         var sick = MigrationBalance.Inputs.household(
-                3f, 0.4f, 0.8f, 0.7f, 0, 9, false, 0, 3, false, false,
+                3f, 0.4f, 0.8f, 0.7f, 0f, false, 0, 3, false, false,
                 0f, false, false, 3, 3, false, false, false, false, 50, 50, 50, 1.0);
         var weak = MigrationBalance.Inputs.household(
-                5f, 1.0f, 1.0f, 1.0f, 0, 9, false, 0, 3, false, false,
+                5f, 1.0f, 1.0f, 1.0f, 0f, false, 0, 3, false, false,
                 0f, false, false, 0, 3, false, false, true, false, 80, 80, 20, 1.0);
 
         assertFalse(MigrationBalance.evaluate(stocked, 0).leave());
@@ -95,10 +96,10 @@ class MigrationBalanceTest {
 
     @Test void strayDriftsMoreEasilyThanSettledFamily() {
         var family = MigrationBalance.evaluate(MigrationBalance.Inputs.household(
-                2f, 0.25f, 0f, 0.6f, 0, 9, false, 0, 1, false, false,
+                2f, 0.25f, 0f, 0.6f, 0f, false, 0, 1, false, false,
                 0f, false, false, 0, 1, false, false, false, false, 50, 50, 60, 1.0), 0);
         var stray = MigrationBalance.evaluate(MigrationBalance.Inputs.household(
-                2f, 0.25f, 0f, 0.6f, 0, 9, false, 0, 1, false, false,
+                2f, 0.25f, 0f, 0.6f, 0f, false, 0, 1, false, false,
                 0f, false, false, 0, 1, true, false, false, false, 50, 50, 60, 1.0), 0);
         assertFalse(family.leave());
         assertTrue(stray.leave());
@@ -106,25 +107,48 @@ class MigrationBalanceTest {
         assertTrue(stray.threshold() < family.threshold());
     }
 
-    @Test void predatorDeathAndLeakingDenCombine() {
-        var leakyHunted = MigrationBalance.evaluate(MigrationBalance.Inputs.household(
-                0f, 0.2f, 0f, 0f, 3, 9, false, 1.5f, 3, true, false,
+    @Test void homeDangerFromDangerMathDrivesMigrationAndFadesWithoutCountingNaturalDeaths() {
+        float oneBlow = DangerMath.homeDanger(1, 0, 50, 50);
+        float threeBlows = DangerMath.homeDanger(3, 0, 50, 50);
+        float faded = DangerMath.homeDanger(3, 36000L, 50, 50);
+        var sightingOnly = MigrationBalance.evaluate(MigrationBalance.Inputs.household(
+                0f, 0f, 0f, 0f, 0f, false, 0f, 3, false, false,
+                0.5f, false, false, 0, 2, false, false, false, false, 50, 50, 50, 1.0), 0);
+        assertEquals(0f, sightingOnly.predators(), 1e-6f);
+
+        // Hunger/age/cold deaths have no attacker (homeDanger = 0): they count only in deaths, never in predators.
+        var naturalDeath = MigrationBalance.evaluate(MigrationBalance.Inputs.household(
+                0f, 0f, 0f, 0f, 0f, false, 1.2f, 3, false, false,
                 0.5f, false, false, 0, 2, false, false, false, false, 50, 50, 50, 1.0), 1);
-        assertTrue(leakyHunted.leave(), leakyHunted.text());
-        assertTrue(leakyHunted.leaking() > 0f);
-        assertTrue(leakyHunted.predators() > 0f);
-        assertTrue(leakyHunted.deaths() > 0f);
+        assertEquals(0f, naturalDeath.predators(), 1e-6f);
+        assertTrue(naturalDeath.deaths() > 0f);
+
+        var freshOne = MigrationBalance.evaluate(MigrationBalance.Inputs.household(
+                0f, 0.2f, 0f, 0f, oneBlow, false, 0f, 3, true, false,
+                0.5f, false, false, 0, 2, false, false, false, false, 50, 50, 50, 1.0), 0);
+        var freshThree = MigrationBalance.evaluate(MigrationBalance.Inputs.household(
+                0f, 0.2f, 0f, 0f, threeBlows, false, 1.5f, 3, true, false,
+                0.5f, false, false, 0, 2, false, false, false, false, 50, 50, 50, 1.0), 1);
+        var fadedThree = MigrationBalance.evaluate(MigrationBalance.Inputs.household(
+                0f, 0.2f, 0f, 0f, faded, false, 0f, 3, true, false,
+                0.5f, false, false, 0, 2, false, false, false, false, 50, 50, 50, 1.0), 0);
+        assertTrue(freshThree.predators() > freshOne.predators());
+        assertTrue(freshOne.predators() > fadedThree.predators());
+        assertEquals(0f, fadedThree.predators(), 1e-6f);
+        assertTrue(freshThree.leave(), freshThree.text());
+        assertTrue(freshThree.leaking() > 0f);
+        assertTrue(freshThree.deaths() > 0f);
     }
 
     @Test void settlementRulesMatchMainNumbersAndWinterBlock() {
         var winter = MigrationBalance.evaluate(MigrationBalance.Inputs.settlement(
-                4f, 6, 2, 2, 2, 0, 9, false, 0f, 0, false, false, true, 0, 6, false, false, 50, 50, 50, 2.0), 3);
+                4f, 6, 2, 2, 2, 0f, false, 0f, 0, false, false, true, 0, 6, false, false, 50, 50, 50, 2.0), 3);
         assertFalse(winter.leave());
         assertEquals("winter", winter.blockedReason());
 
         // Main parity: hold is 0 even with newborn/sick/high attachment, so famine alone (1.0) moves an average village.
         var famineOnly = MigrationBalance.evaluate(MigrationBalance.Inputs.settlement(
-                0f, 10, 2, 0, 0, 0, 9, false, 0f, 0, false, true, false, 5, 10, false, true, 50, 50, 95, 5.0), 0);
+                0f, 10, 2, 0, 0, 0f, false, 0f, 0, false, true, false, 5, 10, false, true, 50, 50, 95, 5.0), 0);
         assertEquals(0f, famineOnly.hold(), 1e-6f);
         assertEquals(1.0f, famineOnly.total(), 1e-6f);
         assertEquals(1.0f, famineOnly.threshold(), 1e-6f);
@@ -132,26 +156,28 @@ class MigrationBalanceTest {
 
         // Main parity: deaths alone (weighted 3.0 on pop 10 -> 1.0).
         var deathsOnly = MigrationBalance.evaluate(MigrationBalance.Inputs.settlement(
-                3f, 10, 0, 0, 0, 0, 9, false, 0f, 0, false, false, false, 0, 10, false, false, 50, 50, 50, 0.0), 2);
+                3f, 10, 0, 0, 0, 0f, false, 0f, 0, false, false, false, 0, 10, false, false, 50, 50, 50, 0.0), 2);
         assertEquals(1.0f, deathsOnly.total(), 1e-6f);
         assertTrue(deathsOnly.leave());
 
         // Main parity: lost homes (0.4) + worn out (0.4) + crowded (0.2) = 1.0.
         var homesWornCrowded = MigrationBalance.evaluate(MigrationBalance.Inputs.settlement(
-                0f, 10, 0, 0, 0, 0, 9, false, 0.75f, 3, true, false, false, 0, 10, false, false, 50, 50, 50, 0.0), 0);
+                0f, 10, 0, 0, 0, 0f, false, 0.75f, 3, true, false, false, 0, 10, false, false, 50, 50, 50, 0.0), 0);
         assertEquals(0.4f, homesWornCrowded.homeless(), 1e-6f);
         assertEquals(0.4f, homesWornCrowded.wornOut(), 1e-6f);
         assertEquals(0.2f, homesWornCrowded.crowded(), 1e-6f);
         assertEquals(1.0f, homesWornCrowded.total(), 1e-6f);
         assertTrue(homesWornCrowded.leave());
 
-        // Main parity: settlement threshold is 1 + (boldness - 50) / 250 (bold higher, timid lower).
+        // Main parity: settlement threshold is 1 + (boldness - 50) / 250 (bold higher, timid lower) and Patchouli x1.5 on homeDanger.
+        float severeHome = DangerMath.homeDanger(3, 0, 50, 50);
         var bold = MigrationBalance.evaluate(MigrationBalance.Inputs.settlement(
-                0f, 10, 0, 0, 0, 9, 9, true, 0f, 0, false, false, false, 0, 10, false, false, 90, 80, 30, 1.0), 0);
+                0f, 10, 0, 0, 0, severeHome, true, 0f, 0, false, false, false, 0, 10, false, false, 90, 80, 30, 1.0), 0);
         var timid = MigrationBalance.evaluate(MigrationBalance.Inputs.settlement(
-                0f, 10, 0, 0, 0, 9, 9, true, 0f, 0, false, false, false, 0, 10, false, false, 10, 30, 80, 1.0), 0);
+                0f, 10, 0, 0, 0, severeHome, true, 0f, 0, false, false, false, 0, 10, false, false, 10, 30, 80, 1.0), 0);
         assertEquals(1.16f, bold.threshold(), 1e-6f);
         assertEquals(0.84f, timid.threshold(), 1e-6f);
+        assertEquals(1.05f, bold.predators(), 1e-6f);
         assertFalse(bold.leave());
         assertTrue(timid.leave());
     }
@@ -166,13 +192,13 @@ class MigrationBalanceTest {
     @Test void successfulLongHaulsAndOneBadMinuteDoNotForceDeparture() {
         // B3: three successful >=48-block hauls (bareGround 1.0, emptyTrips 0) while stocked still stay put.
         var fedLongHauls = MigrationBalance.evaluate(MigrationBalance.Inputs.household(
-                0f, 0f, 0f, 1.0f, 0, 9, false, 0, 3, false, false,
+                0f, 0f, 0f, 1.0f, 0f, false, 0, 3, false, false,
                 2.2f, false, false, 0, 3, false, false, false, true, 82, 78, 28, 0.0), 0);
         assertFalse(fedLongHauls.leave(), fedLongHauls.text());
 
         // B4: one bad minute of open-ground sweeping (+0.5 emptyTrips, +0.25 bareGround) never triggers even a stray.
         var oneBadMinute = MigrationBalance.evaluate(MigrationBalance.Inputs.household(
-                0.5f, 0f, 0f, 0.25f, 0, 9, false, 0, 1, false, false,
+                0.5f, 0f, 0f, 0.25f, 0f, false, 0, 1, false, false,
                 0f, false, false, 0, 1, true, false, false, false, 60, 60, 50, 0.0), 0);
         assertFalse(oneBadMinute.leave(), oneBadMinute.text());
 

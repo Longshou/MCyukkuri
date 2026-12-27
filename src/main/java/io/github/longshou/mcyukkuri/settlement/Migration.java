@@ -49,7 +49,7 @@ import io.github.longshou.mcyukkuri.family.FamilyLife;
  * <pre>
  *   deaths     0..1.2  weighted member deaths of the last 3 days / max(3, 30 % of the population)   (alone enough)
  *   famine     0..1    two checks in famine, or famine after two days of failed foraging            (alone enough)
- *   predators  0..0.7  the threat counter (sightings 1, attacks 2, deaths 3; decays daily); x1.5 for a Patchouli leader
+ *   predators  0..0.7  highest member {@code danger().homeDanger()} (home blows/killer-deaths; decays by intel/boldness); x1.5 for a Patchouli leader
  *   homeless   0..0.4  share of adult members without a usable home (burrows destroyed or washed in)
  *   worn out   0..0.4  consecutive communal hunts that found no meadow or brought nothing
  *   crowded    0..0.2  more than four loaded members per household home
@@ -216,7 +216,13 @@ final class Migration {
             var phase = phase(group, now);
             boolean settlement = isSettlement(group);
             if (settlement && (phase == Phase.DISCUSS || phase == Phase.PREPARE || vanguard(level, group) == null)) refreshVanguard(level, group);
-            logPhase(level, group, phase, now);
+            boolean startedMarch = logPhase(level, group, phase, now);
+            if (!settlement && startedMarch && group.migrateTo != null) {
+                var speaker = caller.family().adult() && joins(caller, group) ? caller
+                        : members(level, group).stream().filter(m -> m.family().adult() && joins(m, group)).findFirst().orElse(caller);
+                SurfaceApproach.face(speaker, SurfaceApproach.yaw(speaker.position(), Vec3.atBottomCenterOf(group.migrateTo)));
+                Performances.play(speaker, "sad.migrate_set_out", Facts.of("migrate_set_out"));
+            }
             if (settlement && decider && phase == Phase.DISCUSS && (now - group.migrateSince) % 300 < 100) Performances.play(caller, "sad.migrate_discuss", Facts.of("migrate_discuss"));
             if (phase == Phase.PREPARE) readyToMarch(group, members(level, group), now);
             if (!onJourney(group, now) || phase == Phase.PICK_SITE) return;
@@ -249,6 +255,19 @@ final class Migration {
         if (decider) review(caller, group, now, true);
     }
 
+    /** Position to steer away from: highest remembered home danger among loaded members, else active sighting. */
+    static BlockPos threatPos(SettlementData.Group group, List<YukkuriEntity> members) {
+        float best = 0.05f;
+        BlockPos bestPos = null;
+        for (var m : members) {
+            float d = m.danger().homeDanger();
+            var pos = m.danger().homeDangerPos();
+            if (d > best && pos != null) { best = d; bestPos = pos; }
+        }
+        if (bestPos != null) return bestPos;
+        return group.threat > 0 ? group.threatPos : null;
+    }
+
     /** While walking into unknown ground, a family settles early once the place underfoot meets its relaxing standard. */
     private static void checkOpportunisticSettle(ServerLevel level, SettlementData data, SettlementData.Group group,
                                                  YukkuriEntity caller, List<YukkuriEntity> members, long now) {
@@ -257,11 +276,12 @@ final class Migration {
         var here = caller.blockPosition();
         double walked = Math.sqrt(here.distSqr(group.center));
         if (walked < MigrationBalance.SCOUT_MIN_SETTLE_DIST || here.closerThan(group.migrateTo, 12)) return;
-        if (group.threatPos != null && group.threat > 0 && here.distSqr(group.threatPos) < MigrationBalance.MIN_THREAT_GAP * MigrationBalance.MIN_THREAT_GAP) return;
+        var threatPos = threatPos(group, members);
+        if (threatPos != null && here.distSqr(threatPos) < MigrationBalance.MIN_THREAT_GAP * MigrationBalance.MIN_THREAT_GAP) return;
         double hunger01 = Math.clamp((60.0 - caller.life().nutrition()) / 60.0, 0.0, 1.0);
         int households = Homes.migrationHouseholds(members, group);
         if (!Homes.nestable(level, here, null, households, caller)) return;
-        double score = MigrationSearch.assessGround(level, here, group.center, group.threat > 0 ? group.threatPos : null, false, true);
+        double score = MigrationSearch.assessGround(level, here, group.center, threatPos, false, true);
         if (score < MigrationBalance.acceptThreshold(walked, hunger01)) return;
         group.migrateTo = here.immutable();
         setLeg(data, group, Leg.DIRECT, now, "found_good_ground");
@@ -300,11 +320,14 @@ final class Migration {
         SettlementData.get(level).setDirty();
     }
 
-    private static void logPhase(ServerLevel level, SettlementData.Group group, Phase phase, long now) {
+    private static boolean logPhase(ServerLevel level, SettlementData.Group group, Phase phase, long now) {
         var logged = new LoggedPhase(group.migrateSince, phase);
-        if (logged.equals(LOGGED_PHASES.put(group, logged))) return;
+        var previous = LOGGED_PHASES.put(group, logged);
+        if (logged.equals(previous)) return false;
         GameplayLog.world(level, "settlement", "migration phase={} group={} origin={} destination={} reason={} elapsed={}",
                 phase, group.id, group.center, group.migrateTo, reason(group), moving(group) ? now - group.migrateSince : 0);
+        return previous != null && previous.startedAt == group.migrateSince
+                && previous.phase == Phase.PREPARE && phase == Phase.MARCH;
     }
 
     static boolean expired(SettlementData.Group group, long now) {
@@ -467,10 +490,11 @@ final class Migration {
         var c = group.commons;
         var members = Rations.members(level, group);
         int adults = 0, homeless = 0, sick = 0, fitAdults = 0, food = 0;
-        float mouthWeight = 0f;
+        float mouthWeight = 0f, homeDanger = 0f;
         boolean newbornOrEgg = false, leaking = c.leakingDays >= 0.25f, destroyed = false, hasPile = false;
         var homes = new HashSet<BlockPos>();
         for (var m : members) {
+            homeDanger = Math.max(homeDanger, m.danger().homeDanger());
             mouthWeight += Rations.mouth(m, group).weight();
             if (m.getHealth() < m.getMaxHealth() * 0.6f || m.body().condition().needsExtraRation()) sick++;
             if (m.family().stage() == FamilyLife.Stage.BABY && m.family().age() < MigrationBalance.NEWBORN_TICKS) newbornOrEgg = true;
@@ -498,7 +522,6 @@ final class Migration {
             recent++;
             weighted += deathWeight(d.getString("C")) * (1 - .5f * age / DEATH_WINDOW);
         }
-        int scale = Math.max(1, YukkuriConfig.MIGRATE_THRESHOLD.get()) * 3;
         boolean patchouli = leader != null && "patchouli".equals(leader.getVariant().dialogueSpecies());
         boolean winter = Seasons.on(level, group.center, Season.WINTER);
         boolean settledCooldown = now < c.settledUntil;
@@ -512,7 +535,7 @@ final class Migration {
             float homelessShare = adults == 0 ? 0f : homeless / (float) adults;
             boolean crowded = !homes.isEmpty() && members.size() > homes.size() * 4;
             score = MigrationBalance.evaluate(MigrationBalance.Inputs.settlement(
-                    weighted, members.size() + recent, c.famineDays, c.shortDays, c.failDays, group.threat, scale,
+                    weighted, members.size() + recent, c.famineDays, c.shortDays, c.failDays, homeDanger,
                     patchouli, homelessShare, c.huntFails, crowded, newbornOrEgg, winter, sick, members.size(),
                     settledCooldown, tooWeak, bold, intel, attach, tenureDays), recent);
         } else {
@@ -522,7 +545,7 @@ final class Migration {
                     : (hasPile && food == 0 && c.emptyTrips >= 1f ? 0.7f : 0f);
             boolean stray = leader != null && leader.status().identity() == Identity.STRAY;
             score = MigrationBalance.evaluate(MigrationBalance.Inputs.household(
-                    c.emptyTrips, c.hungryDays, storeShrunk, c.bareGround, group.threat, scale, patchouli,
+                    c.emptyTrips, c.hungryDays, storeShrunk, c.bareGround, homeDanger, patchouli,
                     weighted, members.size() + recent, leaking, destroyed, storeDays, newbornOrEgg, winter,
                     sick, members.size(), stray, settledCooldown, tooWeak, !c.goodSites.isEmpty(),
                     bold, intel, attach, tenureDays), recent);
@@ -679,13 +702,15 @@ final class Migration {
         setLeg(data, group, Leg.DIRECT, now, reason);
         c.note(now, "migrate_decided", leader.getUUID(), reason + " to " + site.toShortString() + (force ? " (command)" : "") + " " + c.pressureText);
         data.setDirty();
-        // Last look back at the old den for families/lone ones, then call to set out.
+        // Last look back at the old den for families/lone ones; settlements discuss first.
         if (!settlement) {
             var oldHome = leader.habitat().shelter() != null ? leader.habitat().shelter().getBlockPos() : group.center;
             if (!leader.blockPosition().equals(oldHome))
                 SurfaceApproach.face(leader, SurfaceApproach.yaw(leader.position(), Vec3.atBottomCenterOf(oldHome)));
+            Performances.play(leader, "sad.migrate_look_back", Facts.of("migrate_look_back"));
+        } else {
+            Performances.play(leader, "sad.migrate_discuss", Facts.of("migrate_discuss"));
         }
-        Performances.play(leader, "sad.migrate_discuss", Facts.of("migrate_discuss"));
         if (settlement) {
             String key = switch (reason) {
                 case "deaths", "famine", "predators" -> "message.mcyukkuri.settlement.migrate." + reason;
@@ -876,7 +901,8 @@ final class Migration {
         c.hunt.calledAt = 0; c.hunt.departAt = 0; c.hunt.deadline = 0; c.hunt.outcome = "";
         c.clearRations();
         data.setDirty();
-        Performances.play(caller, "joy.migrant_hello", Facts.of("hello"));
+        if (isSettlement(group)) Performances.play(caller, "joy.migrant_hello", Facts.of("hello"));
+        else Performances.play(caller, "joy.migrate_arrive", Facts.of("migrate_arrive"));
         for (YukkuriEntity m : settledMembers) m.mind().add(-4, "migrate_settled");
     }
 

@@ -26,8 +26,7 @@ final class MigrationBalance {
             float hungryDays,
             float storeShrunk,
             float bareGround,
-            int threat,
-            int threatScale,
+            float homeDanger,
             boolean patchouliLeader,
             float weightedDeaths,
             int populationWithRecent,
@@ -56,24 +55,24 @@ final class MigrationBalance {
             double tenureDays
     ) {
         static Inputs settlement(float weightedDeaths, int populationWithRecent, int famineDays, int shortDays, int failDays,
-                                 int threat, int threatScale, boolean patchouliLeader, float homelessShare, int huntFails,
+                                 float homeDanger, boolean patchouliLeader, float homelessShare, int huntFails,
                                  boolean crowded, boolean hasNewbornOrEgg, boolean winter, int sickOrHurtCount,
                                  int householdSize, boolean settledCooldown, boolean tooWeakToWalk,
                                  int boldness, int intelligence, int attachment, double tenureDays) {
-            return new Inputs(true, 0, 0, 0, 0, threat, threatScale, patchouliLeader, weightedDeaths, populationWithRecent,
+            return new Inputs(true, 0, 0, 0, 0, homeDanger, patchouliLeader, weightedDeaths, populationWithRecent,
                     homelessShare, huntFails, crowded, famineDays, shortDays, failDays, false, false,
                     0, hasNewbornOrEgg, winter, sickOrHurtCount, householdSize, false, settledCooldown, tooWeakToWalk, false,
                     boldness, intelligence, attachment, tenureDays);
         }
 
         static Inputs household(float emptyTrips, float hungryDays, float storeShrunk, float bareGround,
-                                int threat, int threatScale, boolean patchouliLeader, float weightedDeaths,
+                                float homeDanger, boolean patchouliLeader, float weightedDeaths,
                                 int populationWithRecent, boolean denLeaking, boolean denDestroyed,
                                 float storeDays, boolean hasNewbornOrEgg, boolean winter, int sickOrHurtCount,
                                 int householdSize, boolean stray, boolean settledCooldown, boolean tooWeakToWalk,
                                 boolean knowsGoodSite,
                                 int boldness, int intelligence, int attachment, double tenureDays) {
-            return new Inputs(false, emptyTrips, hungryDays, storeShrunk, bareGround, threat, threatScale, patchouliLeader,
+            return new Inputs(false, emptyTrips, hungryDays, storeShrunk, bareGround, homeDanger, patchouliLeader,
                     weightedDeaths, populationWithRecent, 0, 0, false, 0, 0, 0, denLeaking, denDestroyed,
                     storeDays, hasNewbornOrEgg, winter, sickOrHurtCount, householdSize, stray, settledCooldown,
                     tooWeakToWalk, knowsGoodSite, boldness, intelligence, attachment, tenureDays);
@@ -141,8 +140,7 @@ final class MigrationBalance {
             if (in.famineDays() >= 2 || in.famineDays() >= 1 && in.failDays() >= 2) famine = 1f;
             else if (in.famineDays() == 1) famine = 0.5f;
             else if (in.shortDays() >= 3) famine = 0.3f;
-            int scale = Math.max(1, in.threatScale());
-            predators = 0.7f * Math.min(1f, Math.max(0, in.threat()) / (float) scale);
+            predators = 0.7f * Math.clamp(in.homeDanger(), 0f, 1f);
             if (in.patchouliLeader()) predators *= 1.5f;
             homeless = in.settledCooldown() ? 0f : 0.4f * Math.clamp((in.homelessShare() - 0.25f) / 0.5f, 0f, 1f);
             wornOut = in.huntFails() >= 3 ? 0.4f : in.huntFails() == 2 ? 0.2f : 0f;
@@ -157,8 +155,7 @@ final class MigrationBalance {
             hunger = Math.min(0.70f, Math.max(0f, in.hungryDays()) * 0.45f);
             storeLoss = 0.35f * Math.clamp(in.storeShrunk(), 0f, 1f);
             bareGround = Math.min(0.60f, Math.clamp(in.bareGround(), 0f, 1f) * (0.45f + 0.20f * cleverNorm));
-            int scale = Math.max(1, Math.round(in.threatScale() * 0.6f));
-            predators = 0.75f * Math.min(1f, Math.max(0, in.threat()) / (float) scale);
+            predators = 0.75f * Math.clamp(in.homeDanger(), 0f, 1f);
             if (in.patchouliLeader()) predators *= 1.3f;
             deaths = Math.min(1.2f, Math.max(0f, in.weightedDeaths()) / Math.max(1.5f, 0.5f * Math.max(1, in.populationWithRecent())));
             leaking = in.denLeaking() ? 0.35f : 0f;

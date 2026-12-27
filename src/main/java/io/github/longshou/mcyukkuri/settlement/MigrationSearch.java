@@ -43,6 +43,7 @@ final class MigrationSearch {
     private final UUID weakest;
     private final int households;
     private final int existingHomes;
+    private final BlockPos threatPos;
     private final double baseAngle;
     private int siteIndex, columns;
     private BlockPos candidate;
@@ -62,14 +63,15 @@ final class MigrationSearch {
         tried = new HashSet<>(excluded);
         nearby = nearbySites != null;
         knownSites = new HashSet<>();
-        sites = nearby ? nearbySites : preferredSites(level, group, knownSites);
-        Double threatX = group.threatPos != null && group.threat > 0 ? (double) group.threatPos.getX() : null;
-        Double threatZ = group.threatPos != null && group.threat > 0 ? (double) group.threatPos.getZ() : null;
+        var members = Migration.members(level, group);
+        threatPos = Migration.threatPos(group, members);
+        sites = nearby ? nearbySites : preferredSites(level, group, threatPos, knownSites);
+        Double threatX = threatPos != null ? (double) threatPos.getX() : null;
+        Double threatZ = threatPos != null ? (double) threatPos.getZ() : null;
         Double bareX = !nearby && group.commons.bareGround > 0.3f ? (double) from.getX() : null;
         Double bareZ = !nearby && group.commons.bareGround > 0.3f ? (double) from.getZ() : null;
         baseAngle = MigrationBalance.escapeAngle(from.getX(), from.getZ(), threatX, threatZ, bareX, bareZ,
                 leader.getRandom().nextDouble() * 2 * Math.PI);
-        var members = Migration.members(level, group);
         weakest = members.stream().filter(member -> Migration.walks(member, group))
                 .min(Comparator.<YukkuriEntity>comparingDouble(member -> BodyAbility.of(member).stepUp())
                         .thenComparingDouble(member -> BodyAbility.of(member).walkSpeed()))
@@ -84,7 +86,7 @@ final class MigrationSearch {
         existingHomes = homes.size();
     }
 
-    private static List<BlockPos> preferredSites(ServerLevel level, SettlementData.Group group, Set<BlockPos> known) {
+    private static List<BlockPos> preferredSites(ServerLevel level, SettlementData.Group group, BlockPos threatPos, Set<BlockPos> known) {
         var result = new ArrayList<BlockPos>();
         if (Migration.isSettlement(group)) {
             for (var site : SettlementData.get(level).sites()) {
@@ -101,7 +103,7 @@ final class MigrationSearch {
         for (var site : group.commons.goodSites) {
             double distSqr = site.distSqr(group.center);
             if (distSqr < 24 * 24 || distSqr > 112 * 112) continue;
-            if (group.threatPos != null && group.threat > 0 && site.distSqr(group.threatPos) < MigrationBalance.MIN_THREAT_GAP * MigrationBalance.MIN_THREAT_GAP) continue;
+            if (threatPos != null && site.distSqr(threatPos) < MigrationBalance.MIN_THREAT_GAP * MigrationBalance.MIN_THREAT_GAP) continue;
             if (level.hasChunkAt(site)) {
                 known.add(site);
                 remembered.add(site);
@@ -148,8 +150,8 @@ final class MigrationSearch {
             if (next == null || !tried.add(next)) return Result.DEFERRED;
             var targets = Migration.approaches(walker, next, false);
             if (targets.isEmpty()) return Result.DEFERRED;
-            if (!nearby && group.threatPos != null && group.threat > 0
-                    && next.distSqr(group.threatPos) < MigrationBalance.MIN_THREAT_GAP * MigrationBalance.MIN_THREAT_GAP)
+            if (!nearby && threatPos != null
+                    && next.distSqr(threatPos) < MigrationBalance.MIN_THREAT_GAP * MigrationBalance.MIN_THREAT_GAP)
                 return Result.DEFERRED;
             var site = SiteLife.bySpot(SettlementData.get(level), next);
             if (site != null && (!site.vacant() || !SiteBuilder.loaded(level, site.plan()))) return Result.DEFERRED;
@@ -170,7 +172,7 @@ final class MigrationSearch {
             boolean known = knownSites.contains(next);
             int grass = countGrass(level, next, 10);
             double hunger01 = Math.clamp((60.0 - owner.life().nutrition()) / 60.0, 0.0, 1.0);
-            double threatDist = group.threat > 0 && group.threatPos != null ? Math.sqrt(next.distSqr(group.threatPos)) : Double.POSITIVE_INFINITY;
+            double threatDist = threatPos != null ? Math.sqrt(next.distSqr(threatPos)) : Double.POSITIVE_INFINITY;
             double originDist = Math.sqrt(next.distSqr(from));
             double score = MigrationBalance.siteScore(grass, hasWater(level, next, 14), hasCover(level, next, 12), threatDist, originDist, known, true);
             if (!MigrationBalance.viableHouseholdSite(grass, score)) {

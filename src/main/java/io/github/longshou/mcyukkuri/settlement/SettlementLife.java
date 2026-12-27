@@ -64,9 +64,9 @@ public final class SettlementLife {
     private long lastWaitLook = Long.MIN_VALUE / 2;
     /** Lived-experience tracker for free individuals with no group yet; saved in optional SoloExp tag and moved into group.commons on group creation. */
     private float soloEmptyTrips, soloHungryDays, soloBareGround, soloLeakingDays;
-    private int soloPeakStore, soloThreat;
-    private long soloLastSample, soloReviewAt, soloThreatDecayAt, soloPeakDecayAt, soloLastFedAt;
-    private BlockPos soloThreatPos, soloGoodSite;
+    private int soloPeakStore;
+    private long soloLastSample, soloReviewAt, soloPeakDecayAt, soloLastFedAt;
+    private BlockPos soloGoodSite;
 
     public SettlementLife(YukkuriEntity entity) {
         this.entity = entity;
@@ -350,15 +350,12 @@ public final class SettlementLife {
         }
     }
 
-    /** Record a repeated predator threat right at the den (called by HabitatHomes when a hunter approaches the burrow). */
+    /** Record a repeated predator threat right at the den (group sighting memory for foraging avoidance). */
     public void noteDenThreat(BlockPos at) {
         if (entity.level().isClientSide || !entity.status().identity().free() || at == null) return;
         var group = group();
         if (group != null && group.kind != SettlementData.Kind.BANDITS) {
             SettlementData.get(level()).reportThreat(group, at, level().getGameTime(), 2);
-        } else if (group == null) {
-            soloThreat = Math.min(20, soloThreat + 2);
-            soloThreatPos = at.immutable();
         }
     }
 
@@ -376,16 +373,6 @@ public final class SettlementLife {
         if (n < 30f) soloHungryDays = Math.min(4f, soloHungryDays + (dt / 24000f) * 2.0f);
         else if (n < 45f) soloHungryDays = Math.min(4f, soloHungryDays + (dt / 24000f) * 0.8f);
         else soloHungryDays = MigrationBalance.decayCounter(soloHungryDays, dt, 0.8f);
-        if (soloThreat > 0) {
-            if (soloThreatDecayAt == 0L) soloThreatDecayAt = now;
-            else if (now - soloThreatDecayAt >= YukkuriConfig.THREAT_DECAY_TICKS.get()) {
-                soloThreat--;
-                soloThreatDecayAt = now;
-                if (soloThreat == 0) soloThreatPos = null;
-            }
-        } else {
-            soloThreatDecayAt = 0L;
-        }
         var shelter = entity.habitat().shelter();
         int food = shelter == null ? 0 : shelter.food();
         if (food >= soloPeakStore) {
@@ -404,11 +391,6 @@ public final class SettlementLife {
         soloReviewAt = now + 400;
         boolean stray = entity.status().identity() == Identity.STRAY;
         if (stray && VillageStrays.rooted(entity) && soloLastFedAt > 0L && now - soloLastFedAt < 24000L) return;
-        var threat = entity.status().reactions().threat().perceived();
-        if (threat instanceof YukkuriEntity pred && pred.profile().dangerToYukkuri() && pred.isAlive()) {
-            soloThreat = Math.min(20, soloThreat + 1);
-            soloThreatPos = pred.blockPosition().immutable();
-        }
         var partnerId = entity.family().partner();
         var partner = partnerId != null && level().getEntity(partnerId) instanceof YukkuriEntity p && p.isAlive() ? p : null;
         if (partner != null && partner.settlement().group() != null && partner.settlement().group().kind == SettlementData.Kind.FAMILY) {
@@ -444,29 +426,27 @@ public final class SettlementLife {
         float emptyTrips = Math.min(8f, soloEmptyTrips + (sharePartner != null ? sharePartner.soloEmptyTrips : 0f));
         float hungryDays = Math.min(4f, Math.max(soloHungryDays, sharePartner != null ? sharePartner.soloHungryDays : 0f));
         float bareGround = Math.min(1f, soloBareGround + (sharePartner != null ? sharePartner.soloBareGround : 0f));
-        int threatCount = Math.min(20, soloThreat + (sharePartner != null ? sharePartner.soloThreat : 0));
+        float homeDanger = Math.max(entity.danger().homeDanger(), sharePartner != null ? partner.danger().homeDanger() : 0f);
         BlockPos goodSite = soloGoodSite != null ? soloGoodSite : (sharePartner != null ? sharePartner.soloGoodSite : null);
-        BlockPos threatPos = soloThreatPos != null ? soloThreatPos : (sharePartner != null ? sharePartner.soloThreatPos : null);
         int peakStore = Math.max(soloPeakStore, sharePartner != null ? sharePartner.soloPeakStore : 0);
         float leakingDays = Math.min(4f, Math.max(soloLeakingDays, sharePartner != null ? sharePartner.soloLeakingDays : 0f));
         storeShrunk = peakStore > 0 ? Math.clamp((peakStore - food) / (float) peakStore, 0f, 1f)
                 : (hasPile && food == 0 && emptyTrips >= 1f ? 0.7f : 0f);
         leaking = leakingDays >= 0.25f || shelter != null && shelter.moisture() >= 75;
         var p = entity.life().personality();
-        int scale = Math.max(1, YukkuriConfig.MIGRATE_THRESHOLD.get()) * 3;
         var score = MigrationBalance.evaluate(MigrationBalance.Inputs.household(
-                emptyTrips, hungryDays, storeShrunk, bareGround, threatCount, scale,
+                emptyTrips, hungryDays, storeShrunk, bareGround, homeDanger,
                 "patchouli".equals(entity.getVariant().dialogueSpecies()), 0f, householdSize, leaking, destroyed,
                 storeDays, newbornOrEgg, winter, sick, householdSize, stray, false, !fit, goodSite != null,
                 p.boldness(), p.intelligence(), p.attachment(), 0.0), 0);
         if (!score.leave()) return;
         formHouseholdAndMigrate(partner, sharePartner, score.main(), emptyTrips, hungryDays, bareGround, leakingDays,
-                peakStore, threatCount, threatPos, goodSite);
+                peakStore, goodSite);
     }
 
     private void formHouseholdAndMigrate(YukkuriEntity partner, SettlementLife sharePartner, String reason,
                                          float emptyTrips, float hungryDays, float bareGround, float leakingDays,
-                                         int peakStore, int threatCount, BlockPos threatPos, BlockPos goodSite) {
+                                         int peakStore, BlockPos goodSite) {
         var data = SettlementData.get(level());
         var center = entity.habitat().address() != null ? entity.habitat().address() : entity.blockPosition();
         var household = new SettlementData.Group(ModRandom.identity(entity.getRandom()), SettlementData.Kind.FAMILY, center, null);
@@ -477,7 +457,6 @@ public final class SettlementLife {
         household.commons.peakStore = peakStore;
         household.commons.settledAt = level().getGameTime();
         if (goodSite != null) household.commons.rememberGoodSite(goodSite);
-        if (threatCount > 0 && threatPos != null) data.reportThreat(household, threatPos, level().getGameTime(), threatCount);
         data.add(household);
         join(household);
         if (partner != null && partner.settlement().group() == null && partner.status().identity().free()) partner.settlement().join(household);
@@ -496,9 +475,9 @@ public final class SettlementLife {
 
     private void clearSoloExperience() {
         soloEmptyTrips = soloHungryDays = soloBareGround = soloLeakingDays = 0f;
-        soloPeakStore = soloThreat = 0;
-        soloThreatDecayAt = soloPeakDecayAt = soloLastFedAt = 0L;
-        soloThreatPos = soloGoodSite = null;
+        soloPeakStore = 0;
+        soloPeakDecayAt = soloLastFedAt = 0L;
+        soloGoodSite = null;
     }
 
     private void patrol(SettlementData.Group group) {
@@ -1024,16 +1003,14 @@ public final class SettlementLife {
         tag.put("Duties", duties.save());
         entity.moldExile().save(tag);
         if (soloEmptyTrips > 0f || soloHungryDays > 0f || soloBareGround > 0f || soloLeakingDays > 0f
-                || soloPeakStore > 0 || soloThreat > 0 || soloGoodSite != null || soloLastFedAt > 0L) {
+                || soloPeakStore > 0 || soloGoodSite != null || soloLastFedAt > 0L) {
             var exp = new CompoundTag();
             if (soloEmptyTrips > 0f) exp.putFloat("EmptyTrips", soloEmptyTrips);
             if (soloHungryDays > 0f) exp.putFloat("HungryDays", soloHungryDays);
             if (soloBareGround > 0f) exp.putFloat("BareGround", soloBareGround);
             if (soloLeakingDays > 0f) exp.putFloat("LeakingDays", soloLeakingDays);
             if (soloPeakStore > 0) exp.putInt("PeakStore", soloPeakStore);
-            if (soloThreat > 0) exp.putInt("Threat", soloThreat);
             if (soloLastFedAt > 0L) exp.putLong("LastFedAt", soloLastFedAt);
-            if (soloThreatPos != null) exp.putLong("ThreatPos", soloThreatPos.asLong());
             if (soloGoodSite != null) exp.putLong("GoodSite", soloGoodSite.asLong());
             tag.put("SoloExp", exp);
         }
@@ -1058,11 +1035,9 @@ public final class SettlementLife {
         soloBareGround = Math.clamp(exp.getFloat("BareGround"), 0f, 1f);
         soloLeakingDays = Math.max(0f, exp.getFloat("LeakingDays"));
         soloPeakStore = Math.max(0, exp.getInt("PeakStore"));
-        soloThreat = Math.max(0, exp.getInt("Threat"));
         soloLastFedAt = Math.max(0L, exp.getLong("LastFedAt"));
-        soloThreatPos = exp.contains("ThreatPos") ? BlockPos.of(exp.getLong("ThreatPos")) : null;
         soloGoodSite = exp.contains("GoodSite") ? BlockPos.of(exp.getLong("GoodSite")) : null;
-        soloLastSample = soloReviewAt = soloThreatDecayAt = soloPeakDecayAt = 0L;
+        soloLastSample = soloReviewAt = soloPeakDecayAt = 0L;
         duties.load(tag.getCompound("Duties"));
         entity.moldExile().load(tag);
         LoadedGroupMembers.changed(entity);

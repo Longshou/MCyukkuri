@@ -133,7 +133,7 @@
       "standards/yukkuri-library/motions/variants/lore/recipe.json": "c7966fb9db446d0ab40e17828e3e3409908366b6",
       "standards/yukkuri-library/presentation/emotions.json": "4ecd7388916d447314e1a198d636f089e24e4ac7",
       "standards/yukkuri-library/presentation/holds.json": "2a3ae94ab099496ce68749afd6157abadbba7f9c",
-      "standards/yukkuri-library/presentation/moments.json": "8a24ee0b344c1e33886ef62f912226b79b59928d",
+      "standards/yukkuri-library/presentation/moments.json": "32e6ac53432257983c60d7f0e517c4fc83230639",
       "standards/yukkuri-library/presentation/state_overrides.json": "584689b39d02654ea77ff8e1d7d19f6e81191f3e",
       "standards/yukkuri-library/presentation/transitions.json": "48d637418e6c6becbda5aa0bc71dccd48ef2e560"
     }
@@ -141,8 +141,8 @@
   "outputs": {
     "files": {
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/holds.json": "edd5ca6e618a254e5e70c73912f515cb661ab4e1",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/moments.json": "61f5a9d52dfc29096461f9f2072b4726ba49a0d1",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/presentation_fit.json": "ea3d050765ede8c3e4a8a7f4e883a4fe91613bec",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/moments.json": "34690997c92791dec06e2cd66eb11c90e0d08fa0",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/presentation_fit.json": "d88acb6c12f29eade240fb172cadc7c04802d844",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/state_overrides.json": "073c5866d5ab1e5826945d1ab75e2d10fa33d460"
     }
   },
@@ -229,7 +229,7 @@
       "standards/yukkuri-library/expressions/presets/": "2e4b05b6b67445dffd3d5ee1769082771475414173bb1632f0b97aaeaccd0173",
       "standards/yukkuri-library/motions/": "f0e42a63207136b3c38b20205a28e2d79355fcc464d18fd90fcabbee664ae9c6",
       "standards/yukkuri-library/motions/variants/lore/": "9593ad60bdd8a5119f97c9791e6667c0f17c1a40fcb225930d40624a1bed601c",
-      "standards/yukkuri-library/presentation/": "2c204b4882e049f507501026443fd2e07bcb3eb2c7ec38bd68807423cdbb8ca8"
+      "standards/yukkuri-library/presentation/": "c64f1156c3170bba8b047e2c3f3fbf15a08470676b16e4f85f09ae5113c9b81b"
     }
   },
   "listed": {
