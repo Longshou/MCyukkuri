@@ -1572,7 +1572,8 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         return true;
     }
 
-    /** A body inside a nest leaves through a free doorway stand and then steps aside off {@code walker}'s exit line when ground allows. */
+    /** A body inside a nest leaves through a free doorway stand and then steps aside off {@code walker}'s exit line, or on out past
+     *  the doorway: it never settles in a doorway that lies on that line, which is where the walker is going. */
     private static List<Vec3> nestExitLegs(YukkuriEntity blocker, CareBlockEntity blockerBed, Entity walker, Vec3 heading) {
         if (!(blocker.directNavigation() instanceof YukkuriGroundNavigation bnav)) return List.of();
         var rim = NestDoorway.rim(blocker, blockerBed);
@@ -1592,7 +1593,12 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                     }
                 }
             }
-            return List.of(door);
+            var out = door.subtract(Vec3.atBottomCenterOf(blockerBed.getBlockPos())).multiply(1, 0, 1).normalize();
+            for (double step : new double[]{Math.max(.6, clear), 1.3, 1.7}) {
+                var floor = SurfaceApproach.restingFloor(blocker, door.add(out.scale(step)));
+                if (floor != null && Encounter.standFree(blocker, door, floor) && !crowds(blocker, floor, walker)) return List.of(door, floor);
+            }
+            if (Math.abs(lat) >= needed) return List.of(door);
         }
         return List.of();
     }

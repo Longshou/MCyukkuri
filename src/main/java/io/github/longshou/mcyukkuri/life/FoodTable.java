@@ -97,7 +97,7 @@ public final class FoodTable extends SimpleJsonResourceReloadListener {
         float vanillaSaturation = props == null ? 0f : props.saturation();
         FoodData.Entry resolved = current().resolve(itemId, tagIds, vanillaNutrition, vanillaSaturation, speciesId);
         if (stack.is(ModItems.WASTE.get())) {
-            resolved = resolved.withNutrition(LifeMeal.PIT_MEAL_NUTRITION * (float) DetachedItems.volume(stack));
+            resolved = resolved.withNutrition(resolved.nutrition() * (float) DetachedItems.volume(stack));
         }
         if (InfantFood.isMash(stack)) resolved = resolved.withSoft();
         return resolved;
