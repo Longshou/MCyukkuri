@@ -16098,6 +16098,24 @@
       "intensity": 2,
       "rows": [
         {
+          "when": {
+            "tone": "welcoming"
+          },
+          "row": "joy_idle_fond_look_medium"
+        },
+        {
+          "when": {
+            "tone": "proud"
+          },
+          "row": "joy_idle_smug_medium"
+        },
+        {
+          "when": {
+            "tone": "insolent"
+          },
+          "row": "anger_idle_annoyed_medium"
+        },
+        {
           "row": "joy_idle_closed_smile_medium"
         }
       ]

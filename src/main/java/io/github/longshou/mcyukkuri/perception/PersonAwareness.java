@@ -58,7 +58,7 @@ public final class PersonAwareness {
     private String harmedKind = "";
     private boolean harmedSameSpecies;
     private double wary, alert, minded, prevClosing, lastDistance = Double.MAX_VALUE;
-    private long lookAt, stirredAt, stageAt = -1, seenAt, quietTicks, quietAt = -1, followingTicks, personAttackReadyAt;
+    private long lookAt, stirredAt, stageAt = -1, seenAt, quietTicks, quietAt = -1, followingTicks, personAttackReadyAt, rushAt = Long.MIN_VALUE / 2;
     private boolean lastScanFound;
     private YukkuriEntity ward;
     private LivingEntity sentBy;
@@ -176,6 +176,7 @@ public final class PersonAwareness {
             prevClosing = 0;
             lastDistance = Double.MAX_VALUE;
             followingTicks = 0;
+            rushAt = Long.MIN_VALUE / 2;
             harmedKind = "";
             harmedSameSpecies = false;
             harmedBy = null;
@@ -221,8 +222,10 @@ public final class PersonAwareness {
         harmedKind = kind;
         harmedSameSpecies = sameSpecies;
         reason = kind;
-        // Strangers watching a blow start wary (calm ones watch or step aside); self, kin, and friends draw back immediately.
-        stage = "struck_peer".equals(kind) || "struck_known".equals(kind) ? Stage.WARY : Stage.DRAW_BACK;
+        // Strangers watching a blow start wary (calm ones watch or step aside) without downgrading an ongoing retreat.
+        stage = "struck_peer".equals(kind) || "struck_known".equals(kind)
+                ? (stage.ordinal() > Stage.WARY.ordinal() ? stage : Stage.WARY)
+                : Stage.DRAW_BACK;
         stageAt = now();
         judge();
     }
@@ -296,6 +299,7 @@ public final class PersonAwareness {
         wary = alert = minded = prevClosing = 0;
         lastDistance = Double.MAX_VALUE;
         followingTicks = 0;
+        rushAt = Long.MIN_VALUE / 2;
         quietTicks = 0;
         quietAt = -1;
         stage = Stage.NOTICED;
@@ -333,6 +337,7 @@ public final class PersonAwareness {
             if (rushing) {
                 boolean sudden = quiet() > .1;
                 stir("rush", person);
+                rushAt = now;
                 reason = "came_running";
                 urgent = true;
                 if (sudden && wary > .6) body.mind().feltBy(EmotionEvent.FRIGHTENED, person.getUUID());
@@ -343,6 +348,11 @@ public final class PersonAwareness {
             } else {
                 followingTicks = Math.max(0, followingTicks - LOOK);
             }
+            // Hold brief startle caution (~4 s) after a sprint stops so a startled curious body does not snap back to CURIOUS at once.
+            if (rushAt > Long.MIN_VALUE / 4) {
+                double rushFloor = .48 * (1 - ramp(now - rushAt, 20, 80));
+                if (rushFloor > wary) wary = rushFloor;
+            }
             lastDistance = distance;
         }
         ward = body.family().adult() ? body.family().headcount().perceivedNow().stream()
@@ -351,7 +361,8 @@ public final class PersonAwareness {
         var home = body.life().homeStand();
         double keeps = ward != null ? 1 : home != null && Vec3.atBottomCenterOf(home).distanceTo(fix.at()) < 5 ? .5 : 0;
         boolean offers = person != null && body.life().seeksOfferedFood(person);
-        if (!knowsHarm() && !rushing && !"came_running".equals(reason) && !"keeps_following".equals(reason)) {
+        boolean activeRush = "came_running".equals(reason) && (rushing || rushAt > Long.MIN_VALUE / 4 && now - rushAt < 80);
+        if (!knowsHarm() && !rushing && !activeRush && !"keeps_following".equals(reason)) {
             if (ward != null) reason = "young_beside";
             else if (offers) reason = "food_in_hand";
             else reason = relation.closeness() >= BondLevels.TRUST_AT_20 ? "known_near" : "stranger_near";
