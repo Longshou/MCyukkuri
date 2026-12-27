@@ -190,7 +190,8 @@ public final class Kindness {
     }
 
     private boolean hungry(YukkuriEntity target) {
-        return target.life().nutrition() < 30 && of(target).received == 0 && target.life().mealTicks() == 0
+        float cutoff = target.malnourished() ? 45f : 30f;
+        return target.life().nutrition() < cutoff && of(target).received == 0 && target.life().mealTicks() == 0
                 && target.life().canReceiveCareFood();
     }
 
@@ -233,7 +234,8 @@ public final class Kindness {
         var recipient = level().getEntitiesOfClass(YukkuriEntity.class, giver.getBoundingBox().inflate(1.2),
                 target -> audience.test(target) && peer(target) && hungry(target)
                         && giver.distanceToSqr(target) <= 1.5 * 1.5)
-                .stream().min(Comparator.comparingDouble(giver::distanceToSqr)).orElse(null);
+                .stream().min(Comparator.<YukkuriEntity>comparingInt(target -> target.malnourished() ? 0 : 1)
+                        .thenComparingDouble(giver::distanceToSqr)).orElse(null);
         if (recipient == null || !kinClear.getAsBoolean() || !offerTo(recipient, Act.BITE)) return false;
         if (giver.life().prepareKindnessFood()) return true;
         stop();

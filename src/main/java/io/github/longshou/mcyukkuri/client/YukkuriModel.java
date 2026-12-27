@@ -1866,7 +1866,7 @@ public final class YukkuriModel {
             }
             drawingWoundedBody=false;
             setExpression(expression);
-            drain=entity.aftermathDrain();
+            drain=entity.dryGrade();
             float health=entity.getMaxHealth()<=0?1:Math.clamp(entity.getHealth()/entity.getMaxHealth(),0,1);
             adultStatePose=adultPose;
             hatMotion=entity.hatMotion();

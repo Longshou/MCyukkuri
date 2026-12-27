@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "conditions": [
+    {
+      "id": "malnutrition",
+      "begins": 20.0,
+      "ends": 15.0,
+      "max": 100.0,
+      "look": {
+        "dry_grade": 2
+      },
+      "blocks_conception": true,
+      "effects": {
+        "walk": [0.95, 0.80],
+        "energy_drain": [1.10, 1.45],
+        "growth": [0.85, 0.35],
+        "heal": [1.00, 0.33],
+        "regen": [0.70, 0.00],
+        "unease": [0.00, 1.20],
+        "mood": [-0.05, -0.15],
+        "hunger_bonus": [0.00, 10.00]
+      }
+    }
+  ]
+}

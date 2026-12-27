@@ -195,8 +195,18 @@ public interface YukkuriView {
     BlockPos contactAnchor();
     UUID contactWound();
     String tableTool();
-    /** Synced {@code FamilyLife.drainStage()}: 0 none, 1 carrying, 2 thinning, 3 weak. */
+    /** Synced {@code FamilyLife.drainStage()}: 0 none, 1 carrying an active aftermath stem. */
     int aftermathDrain();
+    /** Synced bitmask of active long-term conditions ({@code Conditions.ACTIVE_MASK}). */
+    int conditionMask();
+    default boolean malnourished() {
+        return (conditionMask() & io.github.longshou.mcyukkuri.body.ConditionTable.current()
+                .maskOf(io.github.longshou.mcyukkuri.body.MalnutritionRule.ID)) != 0;
+    }
+    /** Visual dry-face grade for renderer and model: condition dry look (2 for malnutrition) or 1 while carrying an aftermath stem. */
+    default int dryGrade() {
+        return Math.max(io.github.longshou.mcyukkuri.body.ConditionTable.dryGrade(conditionMask()), aftermathDrain() > 0 ? 1 : 0);
+    }
     boolean stemDepletionWarning();
     CompoundTag agitationState();
     CompoundTag courtshipState();
