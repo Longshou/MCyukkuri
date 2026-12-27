@@ -22,6 +22,8 @@ public final class Toxins {
 
     public static int dose(ItemStack stack) {
         if (stack.isEmpty()) return 0;
+        int tableDose = FoodTable.entry(stack).toxinDose();
+        if (tableDose > 0) return tableDose;
         return stack.is(TOXIC) ? TOXIC_DOSE : stack.is(BITTER) ? BITTER_DOSE : 0;
     }
 }

@@ -280,6 +280,19 @@ final class FamilyFeeding {
         return startCare(hungriestOwnChild());
     }
 
+    /** Accepts a serving offered by a person so this parent carries it straight to a hungry young in sight. */
+    boolean takeGift(YukkuriEntity child, ItemStack one) {
+        if (one.isEmpty() || one.getCount() != 1 || !carrying().isEmpty() || !careReady()
+                || !hungryOwnChild(child) || !child.life().canReceiveCareFood(one)) return false;
+        store(one.copy());
+        careChewTicks = 0;
+        if (!startCare(child)) {
+            store(ItemStack.EMPTY);
+            return false;
+        }
+        return true;
+    }
+
     private boolean startCare(YukkuriEntity child) {
         o.target(child);
         if(o.target()==null)return false;
