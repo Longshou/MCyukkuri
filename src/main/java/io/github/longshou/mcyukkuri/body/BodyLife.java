@@ -329,7 +329,7 @@ public final class BodyLife {
         freezeFood();
         coreHurt=true;dying=DYING_TICKS;dyingCause=cause;dyingSource=source;
         entity.life().interrupt();entity.getNavigation().stop();
-        entity.mind().senseStimulus(1.0f, 0.95f, false, "dying");
+        entity.mind().senseStimulus(1.0f, 0.95f, false, "dying", "dying", 2400L);
         updateMobility();entity.syncBody();
         GameplayLog.event(entity,"body","core hurt ({}), dying for {} ticks; health {}/{}",cause,DYING_TICKS,entity.getHealth(),entity.getMaxHealth());
         // Last words to kin (or an offering) replace the plain "want to stay a little longer" line instead of cutting it short.

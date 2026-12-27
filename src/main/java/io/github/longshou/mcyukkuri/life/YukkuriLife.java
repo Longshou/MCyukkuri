@@ -783,7 +783,7 @@ public final class YukkuriLife {
         if (talked == YukkuriSocial.Talked.APPLIED) {
             entity.pet().lessons().reprimand(p, CareAction.COLD);
             entity.pet().care().reprimand(p, CareAction.COLD);
-            entity.mind().senseStimulus(0.60f, 0.85f, false, "scold_wake");
+            entity.mind().senseStimulus(0.60f, 0.85f, false, "scold_wake", "scold", 60L);
         }
         if (talked.answered()) KinWitness.seen(entity, p, KinWitness.Act.SCOLD);
     }
@@ -2876,7 +2876,7 @@ public final class YukkuriLife {
                     if (toiletTicks == ToiletContact.DROP_TICKS) {
                         float before = toiletNeeds.pressure(toiletKind);
                         if (ToiletContact.facilityContact(entity, targetBlock, toiletKind) && toiletNeeds.release(toiletKind,
-                                () -> care.relieve(DetachedItems.waste(entity)), () -> ToiletContact.urinate(entity, targetBlock, false))) {
+                                () -> care.relieve(DetachedItems.waste(entity)), () -> ToiletContact.urinate(entity, targetBlock, false, false))) {
                             personality.relieveFear();
                             Performances.play(entity, "joy.toilet_relief", Facts.of("toilet_done"));
                             entity.pet().routineCompleted(Ability.TOILET);
@@ -2915,7 +2915,7 @@ public final class YukkuriLife {
                         float before = toiletNeeds.pressure(toiletKind);
                         if (toiletNeeds.release(toiletKind,
                                 () -> ToiletContact.drop(entity, ToiletContact.anus(entity, ToiletContact.DROP_TICKS), toiletPit ? toiletPitCell : null),
-                                () -> ToiletContact.urinate(entity, targetBlock, true))) {
+                                () -> ToiletContact.urinate(entity, targetBlock, true, toiletAccident))) {
                             personality.relieveFear();
                             GameplayLog.event(entity,"needs","relieved source={} at={} kind={} pressure={} -> {} accident={}",toiletPit?"pit":"ground",targetBlock,toiletKind,before,toiletNeeds.pressure(toiletKind),toiletAccident);
                             if (toiletAccident) {

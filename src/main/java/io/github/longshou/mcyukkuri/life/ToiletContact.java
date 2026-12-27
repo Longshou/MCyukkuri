@@ -242,7 +242,7 @@ public final class ToiletContact {
         return actor.position().add(new Vec3(from));
     }
 
-    static boolean urinate(YukkuriEntity actor, BlockPos stand, boolean ground) {
+    static boolean urinate(YukkuriEntity actor, BlockPos stand, boolean ground, boolean accident) {
         var outlet = urineOutlet(actor);
         var forward = Vec3.directionFromRotation(0, actor.bodyYaw());
         var end = outlet.add(forward.scale(ground ? actor.getBbWidth() * .35 : 0));
@@ -254,7 +254,7 @@ public final class ToiletContact {
         actor.mind().wetLeak();
         if (ground && actor.level() instanceof ServerLevel server)
             UrinePuddles.place(server, actor, hit.getLocation().add(0, io.github.longshou.mcyukkuri.pose.BodyEffectLook.FLOOR_LIFT, 0),
-                    actor.getBbWidth() * actor.life().urine() / 100f, (float) Math.atan2(forward.x, forward.z), false, false);
+                    actor.getBbWidth() * actor.life().urine() / 100f, (float) Math.atan2(forward.x, forward.z), accident, false);
         actor.life().relievedUrine();
         return true;
     }

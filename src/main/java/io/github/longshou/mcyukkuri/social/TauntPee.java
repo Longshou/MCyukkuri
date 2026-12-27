@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.social;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.FamilyData;
@@ -23,17 +24,26 @@ import net.minecraft.world.phys.Vec3;
  * during an existing taunt, bully, or insolent act. Never adds a species tag or territory marking.
  */
 public final class TauntPee {
+    /** Horizontal reach of the urine stream from body center (blocks, before adding target radius). */
+    public static final double STREAM_REACH = 1.6;
+
     private TauntPee() {}
 
     public static boolean trySpray(YukkuriEntity actor, Entity target) {
         if (actor == null || target == null || actor == target || !(actor.level() instanceof ServerLevel level))
             return false;
+        if (actor.getVariant() == YukkuriVariant.CHEN || actor.family().adult()) return false;
         if (!actor.isAlive() || actor.isPassenger() || actor.leafSwaddle().wrapped()
                 || actor.life().isSleeping() || actor.isInWaterOrBubble() || actor.profile().dangerToYukkuri())
             return false;
         float pressure = actor.life().urine();
         if (pressure < LeakReaction.MIN_TAUNT_URINE || actor.mind().leakCooling()) return false;
-        if (actor.distanceToSqr(target) > 25.0) return false;
+        double dist = Math.hypot(target.getX() - actor.getX(), target.getZ() - actor.getZ());
+        if (dist > STREAM_REACH + target.getBbWidth() * 0.5) {
+            GameplayLog.limited(actor, "leak", "taunt_range", 200,
+                    "taunt_pee result=out_of_range target={} dist={}", target.getUUID(), dist);
+            return false;
+        }
 
         var p = actor.life().personality();
         float growth = actor.family().leakAgeFraction();
@@ -59,7 +69,7 @@ public final class TauntPee {
         Vec3 outlet = ToiletContact.urineOutlet(actor);
         Vec3 forward = target.position().subtract(actor.position()).multiply(1, 0, 1);
         forward = forward.lengthSqr() < 1e-6 ? Vec3.directionFromRotation(0, actor.bodyYaw()) : forward.normalize();
-        Vec3 end = outlet.add(forward.scale(Math.min(1.4, Math.max(ExcitedLeak.puddleReach(width), actor.distanceTo(target) * 0.45))));
+        Vec3 end = outlet.add(forward.scale(Math.min(1.4, Math.max(ExcitedLeak.puddleReach(width), dist))));
         ToiletContact.stream(actor, outlet, end.add(0, -0.1, 0), released);
         UrinePuddles.emit(actor, width, end, forward, false, true);
         Performances.play(actor, "anger.pee_taunt", Facts.of("pee_taunt").to(target));

@@ -1,5 +1,7 @@
 package io.github.longshou.mcyukkuri.mind;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.SplittableRandom;
 
 /**
@@ -137,6 +139,85 @@ public final class ExcitedLeak {
             case "LOSS", "DREAD" -> new StimulusParams(Math.clamp(0.30f + mag / 28f, 0f, 1f), 0.60f, false);
             default -> null;
         };
+    }
+
+    /** Matches origin/main MindLife mood activation: only fright, insult, and praise spike activation. */
+    public static boolean startsMood(String eventName) {
+        return "FRIGHTENED".equals(eventName) || "INSULTED".equals(eventName) || "PRAISED".equals(eventName);
+    }
+
+    /** Matches origin/main MindLife flinch rule: fresh TERROR-channel frights always flinch. */
+    public static boolean shouldFlinch(boolean fresh, String channelName) {
+        return fresh && "TERROR".equals(channelName);
+    }
+
+    /** Effective shock used to pick the strongest stimulus when several channels fire in one tick. */
+    public static float shock(float intensity, float suddenness) {
+        return Math.clamp(intensity, 0f, 1f) * (0.40f + 0.60f * Math.clamp(suddenness, 0f, 1f));
+    }
+
+    /**
+     * Pure event deduplicator:
+     * - Multiple calls/channels in one tick collapse into a single roll using the strongest shock.
+     * - A dry (or flowing) outcome blocks every contributing event key until its hold window expires.
+     */
+    public static final class EventDeduper {
+        public record Pending(float intensity, float suddenness, boolean joy, String label, float shock,
+                              Map<String, Long> keys) {}
+
+        private final Map<String, Long> heldUntil = new HashMap<>();
+        private Pending pending;
+
+        public boolean offer(String eventKey, float intensity, float suddenness, boolean joy,
+                             String label, long holdTicks, long now) {
+            prune(now);
+            String key = eventKey == null || eventKey.isBlank()
+                    ? (label == null || label.isBlank() ? "stimulus" : label) : eventKey;
+            Long until = heldUntil.get(key);
+            if (until != null && now < until) return false;
+            float s = shock(intensity, suddenness);
+            long hold = Math.max(1L, holdTicks);
+            if (pending == null) {
+                var keys = new HashMap<String, Long>();
+                keys.put(key, hold);
+                pending = new Pending(intensity, suddenness, joy, label, s, keys);
+            } else {
+                pending.keys().merge(key, hold, Math::max);
+                if (s > pending.shock()) {
+                    pending = new Pending(intensity, suddenness, joy, label, s, pending.keys());
+                }
+            }
+            return true;
+        }
+
+        public boolean hasPending() { return pending != null; }
+
+        public Pending consumePending() {
+            var out = pending;
+            pending = null;
+            return out;
+        }
+
+        public void clearPending() { pending = null; }
+
+        public void recordHandled(Pending handled, long now) {
+            if (handled == null) return;
+            for (var e : handled.keys().entrySet()) {
+                long expires = now + e.getValue();
+                heldUntil.merge(e.getKey(), expires, Math::max);
+            }
+            prune(now);
+        }
+
+        public boolean isHeld(String eventKey, long now) {
+            prune(now);
+            Long until = heldUntil.get(eventKey);
+            return until != null && now < until;
+        }
+
+        private void prune(long now) {
+            heldUntil.entrySet().removeIf(e -> now >= e.getValue());
+        }
     }
 
     public static Outcome roll(Inputs in, long seed, long now, float bodyWidth) {

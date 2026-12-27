@@ -550,7 +550,7 @@ public final class OperationLife {
                 entity.pet().lessons().reprimand(player,action);
                 entity.pet().care().reprimand(player,action);
                 entity.mind().senseStimulus(action == CareAction.FLICK ? 0.65f : 0.55f, 0.80f, false,
-                        action == CareAction.FLICK ? "flick" : "scold");
+                        action == CareAction.FLICK ? "flick" : "scold", "scold", 60L);
             }
             finishContact(player,action);
             if(action.shears())player.getMainHandItem().hurtAndBreak(1,player,EquipmentSlot.MAINHAND);
@@ -842,7 +842,7 @@ public final class OperationLife {
             if(pose==Pose.NONE)return;
             if(elapsed==1&&(pose==Pose.LIFT||pose==Pose.GRIP))
                 entity.mind().senseStimulus(pose==Pose.GRIP?0.80f:liftWarmed?0.45f:0.72f, 0.90f, false,
-                        pose==Pose.GRIP?"squeezed":"sudden_lift");
+                        pose==Pose.GRIP?"squeezed":"sudden_lift", "handling", 120L);
             if(pose==Pose.LIFT&&liftWarmed&&elapsed==WARM_LIFT_SURPRISE_TICKS&&entity.reactingTo(""))
                 entity.cancelReaction();
             boolean ownPet = entity.pet().ownedBy(actor.getUUID()) && entity.pet().isPet();
@@ -856,7 +856,7 @@ public final class OperationLife {
         }else if(pose==Pose.SUPINE||pose==Pose.BOX||pose==Pose.VIBRATE||pose==Pose.HAT_REMOVE||pose==Pose.HAT_RETURN){
             if(table==null)moveTo(anchor);
             if(pose==Pose.VIBRATE&&elapsed%20==0){entity.family().stimulate();entity.life().spendNutrition(.5f);
-                if(elapsed%40==20)entity.mind().senseStimulus(0.50f,0.40f,false,"vibrate");}
+                if(elapsed%40==20)entity.mind().senseStimulus(0.50f,0.40f,false,"vibrate","vibrate",80L);}
             if (pose == Pose.VIBRATE && elapsed == ROTOR_PLEA)
                 Performances.play(entity, "sad.rotor_plea", Facts.of("").band(entity.life().personality().temperament().is(Gate.SHARP) ? "sharp" : "calm")
                         .stage(entity.family().adult() ? "adult" : "young"));

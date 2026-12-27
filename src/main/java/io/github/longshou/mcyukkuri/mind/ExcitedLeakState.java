@@ -1,6 +1,5 @@
 package io.github.longshou.mcyukkuri.mind;
 
-import io.github.longshou.mcyukkuri.cognition.Ability;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
@@ -9,20 +8,18 @@ import io.github.longshou.mcyukkuri.interaction.OperationLife;
 import io.github.longshou.mcyukkuri.life.ToiletContact;
 import io.github.longshou.mcyukkuri.life.UrinePuddles;
 import io.github.longshou.mcyukkuri.motor.action.Pin;
-import io.github.longshou.mcyukkuri.pet.PetAftermath;
 import io.github.longshou.mcyukkuri.random.ModRandom;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.Locale;
-import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.phys.Vec3;
 
 /** World state of a physiological or deliberate leak, including pressure discharge and the one puddle emission. */
 final class ExcitedLeakState {
     private final YukkuriEntity entity;
+    private final ExcitedLeak.EventDeduper deduper = new ExcitedLeak.EventDeduper();
     private ExcitedLeak.Beat beat;
     private boolean puddleEmitted;
-    private long lastEvaluatedAt = Long.MIN_VALUE / 2;
 
     ExcitedLeakState(YukkuriEntity entity) { this.entity = entity; }
 
@@ -31,27 +28,40 @@ final class ExcitedLeakState {
     void deliberate(float amount, float width, long now) {
         beat = new ExcitedLeak.Beat(now, now, now, now + 50, width, amount, false, true);
         puddleEmitted = true;
+        deduper.clearPending();
         wet(now);
     }
 
-    void spike(float intensity, float suddenness, boolean joy, String label, long now) {
+    void spike(float intensity, float suddenness, boolean joy, String label, String eventKey, long holdTicks, long now) {
         if (!entity.isAlive() || entity.level().isClientSide) return;
         String stimulus = label == null || label.isBlank() ? "stimulus" : label.toLowerCase(Locale.ROOT);
+        if (beat != null && beat.cooling(now)) {
+            if ("drop".equals(stimulus) || intensity >= 0.65f)
+                GameplayLog.limited(entity, "leak", "cool_" + stimulus, "drop".equals(stimulus) ? 0 : 200,
+                        "stage={} stimulus={} result=cooldown pressure={} eligible_at={}",
+                        entity.family().stage().name().toLowerCase(Locale.ROOT), stimulus,
+                        entity.life().urine(), beat.start() + ExcitedLeak.COOLDOWN_TICKS);
+            return;
+        }
+        deduper.offer(eventKey, intensity, suddenness, joy, stimulus, holdTicks, now);
+    }
+
+    private void evaluate(ExcitedLeak.EventDeduper.Pending pending, long now) {
+        if (!entity.isAlive() || entity.level().isClientSide) return;
+        String stimulus = pending.label();
         var life = entity.life();
         var pers = life.personality();
         var stage = entity.family().stage();
         String stageId = stage.name().toLowerCase(Locale.ROOT);
         float pressure = life.urine();
         if (beat != null && beat.cooling(now)) {
-            if ("drop".equals(stimulus) || intensity >= 0.65f)
+            if ("drop".equals(stimulus) || pending.intensity() >= 0.65f)
                 GameplayLog.limited(entity, "leak", "cool_" + stimulus, "drop".equals(stimulus) ? 0 : 200,
                         "stage={} stimulus={} result=cooldown pressure={} eligible_at={}",
                         stageId, stimulus, pressure, beat.start() + ExcitedLeak.COOLDOWN_TICKS);
             return;
         }
-        // Only ask the question once per tick even when a single event notifies multiple channels.
-        if (lastEvaluatedAt == now) return;
-        lastEvaluatedAt = now;
+        deduper.recordHandled(pending, now);
 
         float growth = entity.family().leakAgeFraction();
         boolean illOrWeak = entity.body().weak() || entity.body().sick() || entity.body().mold() > 0 || entity.body().dying();
@@ -61,9 +71,9 @@ final class ExcitedLeakState {
                 || Pin.predatorHeld(entity) != null || ParentCarry.predatorHeld(entity) != null;
         var inputs = new ExcitedLeak.Inputs(
                 pressure, life.ticksSinceUrineRelief(), growth,
-                intensity, suddenness,
+                pending.intensity(), pending.suddenness(),
                 pers.selfControl(), pers.boldness(), life.energy(),
-                life.isSleeping(), illOrWeak, heldOrSqueezed, joy);
+                life.isSleeping(), illOrWeak, heldOrSqueezed, pending.joy());
 
         var id = entity.getUUID();
         var runSeed = ModRandom.runSeed();
@@ -73,8 +83,9 @@ final class ExcitedLeakState {
         if (outcome.beat() == null) {
             if ("drop".equals(stimulus) || outcome.chance() >= 0.05f)
                 GameplayLog.limited(entity, "leak", "dry_" + stimulus, "drop".equals(stimulus) ? 0 : 200,
-                        "stage={} growth={} self_control={} stimulus={} result=dry roll={} chance={} pressure={}",
-                        stageId, growth, pers.selfControl(), stimulus, outcome.roll(), outcome.chance(), pressure);
+                        "stage={} growth={} self_control={} boldness={} energy={} asleep={} weak={} held={} stimulus={} result=dry roll={} chance={} pressure={}",
+                        stageId, growth, pers.selfControl(), pers.boldness(), life.energy(), inputs.asleep(), illOrWeak, heldOrSqueezed,
+                        stimulus, outcome.roll(), outcome.chance(), pressure);
             return;
         }
 
@@ -102,10 +113,10 @@ final class ExcitedLeakState {
     void wet(long at) { entity.syncLeakTrace(at); }
 
     void tick(long now) {
+        if (beat != null && !beat.cooling(now)) beat = null;
+        if (deduper.hasPending()) evaluate(deduper.consumePending(), now);
         if (beat == null) return;
-        if (!beat.cooling(now)) {
-            beat = null;
-        } else if (now >= beat.puddleAt()) {
+        if (now >= beat.puddleAt()) {
             if (entity.leakTraceAt() != beat.puddleAt()) wet(beat.puddleAt());
             if (!puddleEmitted) {
                 puddleEmitted = true;
@@ -115,16 +126,16 @@ final class ExcitedLeakState {
                 if (entity.leafSwaddle().catchesRelease()) {
                     entity.life().changeHygiene(-10);
                     GameplayLog.event(entity, "leak", "puddle caught_by=swaddle amount={}", beat.amount());
-                } else if (!entity.isPassenger()) {
+                } else {
                     ToiletContact.stream(entity, outlet, end.add(0, -beat.width() * .25, 0), beat.amount());
-                    UrinePuddles.emit(entity, beat.width(), end, forward, true, false);
+                    if (!entity.isPassenger()) UrinePuddles.emit(entity, beat.width(), end, forward, true, false);
                 }
-                if (!beat.deliberate()) reactSelf(end);
+                if (!beat.deliberate()) reactSelf();
             }
         }
     }
 
-    private void reactSelf(Vec3 at) {
+    private void reactSelf() {
         var life = entity.life();
         var p = life.personality();
         float growth = entity.family().leakAgeFraction();
@@ -132,10 +143,7 @@ final class ExcitedLeakState {
                 beat.joy(), beat.deliberate());
         GameplayLog.event(entity, "leak", "self_reaction style={} joy={} growth={} self_control={} attachment={} boldness={}",
                 style, beat.joy(), growth, p.selfControl(), p.attachment(), p.boldness());
-        if (entity.pet().isPet()) {
-            entity.pet().lessons().performed(Ability.TOILET, false);
-            entity.mind().feeling().petAftermath(PetAftermath.Kind.TOILET, BlockPos.containing(at));
-        }
+        // Accidental physiological leaks (fright, joy, handling) never break pet toilet rules or trigger aftermath punishment.
         if (entity.body().dying() || life.isSleeping()) return;
         switch (style) {
             case HAPPY_GIGGLE -> Performances.play(entity, "joy.pee_leak_joy", Facts.of("pee_leak_joy"));

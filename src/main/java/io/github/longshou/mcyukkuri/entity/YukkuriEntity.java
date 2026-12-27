@@ -1049,7 +1049,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (!landed && !isInWaterOrBubble() && fallDistance < startle && fallDistance - dy >= startle) {
             float dropDist = (float) (fallDistance - dy);
             float intensity = Math.clamp(0.65f + 0.08f * (dropDist - startle), 0.65f, 0.98f);
-            mind.senseStimulus(intensity, 0.90f, false, "drop");
+            mind.senseStimulus(intensity, 0.90f, false, "drop", "drop", 60L);
         }
         super.checkFallDamage(dy, landed, surface, at);
     }

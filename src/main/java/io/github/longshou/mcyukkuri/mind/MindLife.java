@@ -273,15 +273,15 @@ public final class MindLife {
     /** The shock and the reflex of an event without the course it would set off. */
     public void shockOnly(EmotionEvent event, float mag, String eventId, UUID actor) {
         if (entity.level().isClientSide) return;
-        triggerStimulus(event, mag, actor, entity.level().getGameTime(), true);
+        triggerStimulus(event, mag, eventId, actor, entity.level().getGameTime(), true, null, null);
         impulse(event.channel, mag, actor, event.byActor(), event.bucket, eventId, event.tau(), 100, false);
     }
     /** A stranger's scuffle gives a passing startle. Keep the shock and the scare reflex without starting or replacing a course.
      * The sight of the wound and of the blow can report the same hit. Credit its stronger report once. */
     public void witnessedScuffle(EmotionEvent event, UUID attacker) {
         long now = entity.level().getGameTime();
-        triggerStimulus(event, event.delta, null, now, true);
         String eventId = EmotionEvent.witnessEventId(attacker, now);
+        triggerStimulus(event, event.delta, eventId, null, now, true, null, null);
         impulse(event.channel, event.delta, null, event.bucket, eventId, event.tau(), 100);
     }
     /**
@@ -295,10 +295,10 @@ public final class MindLife {
         float scale = EmotionEvent.witnessScale(loss, closeness);
         UUID actor = attacker == null ? null : attacker.getUUID();
         long now = entity.level().getGameTime();
-        triggerStimulus(event, event.delta * scale, actor, now, true);
+        String eventId = EmotionEvent.witnessEventId(actor, now);
+        triggerStimulus(event, event.delta * scale, eventId, actor, now, true, null, null);
         if (event.course != null && !entity.life().isSleeping()) feeling.begin(event, actor, scale);
         if (!event.marker()) {
-            String eventId = EmotionEvent.witnessEventId(actor, now);
             impulse(event.channel, event.delta * scale, actor, event.byActor(), event.bucket, eventId, event.tau(), ceiling, false);
         }
         return true;
@@ -323,7 +323,7 @@ public final class MindLife {
     public void feltScaled(EmotionEvent event, float factor, UUID actor, String eventId) {
         if (entity.level().isClientSide) return;
         long now = entity.level().getGameTime();
-        if (factor >= .5f) triggerStimulus(event, Math.abs(event.delta) * factor, actor, now, true);
+        if (factor >= .5f) triggerStimulus(event, Math.abs(event.delta) * factor, eventId, actor, now, true, null, null);
         if (event.resolves() != null) feeling.resolve(event.resolves());
         var eventCourse = event.course;
         if (eventCourse != null && !entity.life().isSleeping() && factor > 0) {
@@ -340,25 +340,32 @@ public final class MindLife {
     private void felt(EmotionEvent event, boolean slavePressure, boolean askLeak, float ceiling, boolean fightBack, UUID actor) {
         felt(event, Math.abs(event.delta), null, slavePressure, askLeak, ceiling, fightBack, actor);
     }
-    /** Variant allowing callers with a sharper live stimulus (predator, thunder distance) to pass it once without double-rolling. */
+    /** Variant allowing callers with a sharper live stimulus (predator, thunder distance) to pass it once while preserving flinch and mood rules. */
     public void feltWithStimulus(EmotionEvent event, float intensity, float suddenness, boolean joy, String label, UUID about) {
         if (entity.level().isClientSide) return;
-        senseStimulus(intensity, suddenness, joy, label);
-        felt(event, Math.abs(event.delta), null, false, false, 100, false, about);
+        felt(event, Math.abs(event.delta), null, false, true, 100, false, about,
+                new ExcitedLeak.StimulusParams(intensity, suddenness, joy), label);
     }
-    private void triggerStimulus(EmotionEvent event, float mag, UUID actor, long now, boolean askLeak) {
+    private void triggerStimulus(EmotionEvent event, float mag, String eventId, UUID actor, long now, boolean askLeak,
+                                 ExcitedLeak.StimulusParams override, String overrideLabel) {
         if (!askLeak) return;
         if (event == EmotionEvent.WITNESSED_WOUND && sinceWitnessShock() >= event.cooldown) startle();
-        boolean isJoy = event.course != null && event.course.kind() == EmotionCourse.Kind.JOY;
-        float joyPower = isJoy ? event.course.power() : 0f;
-        var params = ExcitedLeak.fromEvent(event.channel == null ? null : event.channel.name(), mag, isJoy, joyPower);
-        if (params == null) return;
+        boolean predator = "predator".equals(overrideLabel);
         boolean fresh = math.since(now, event.byActor() ? actor : null, event.bucket) >= event.cooldown;
-        if (fresh) {
-            leak.spike(params.intensity(), params.suddenness(), params.joy(), event.bucket, now);
-            if (!isJoy) startle(SPIKE);
-            if (event.channel == Sweetness.Channel.TERROR) entity.flinch();
-        }
+        // Restore origin/main mood activation (FRIGHTENED, INSULTED, PRAISED) and fresh TERROR flinch exactly.
+        if (ExcitedLeak.startsMood(event.name()) && (fresh || predator)) startle(predator ? 4 : SPIKE);
+        if (ExcitedLeak.shouldFlinch(fresh, event.channel == null ? null : event.channel.name())) entity.flinch();
+        if (!fresh && !predator) return;
+        boolean isJoy = override != null ? override.joy()
+                : event.course != null && event.course.kind() == EmotionCourse.Kind.JOY;
+        float joyPower = isJoy && event.course != null ? event.course.power() : 0f;
+        var params = override != null ? override
+                : ExcitedLeak.fromEvent(event.channel == null ? null : event.channel.name(), mag, isJoy, joyPower);
+        if (params == null) return;
+        String label = overrideLabel != null ? overrideLabel : event.bucket;
+        String eventKey = predator ? "predator" : (eventId != null ? "ev:" + eventId : event.bucket);
+        long holdTicks = Math.max(200L, event.cooldown);
+        leak.spike(params.intensity(), params.suddenness(), params.joy(), label, eventKey, holdTicks, now);
     }
     /**
      * {@code fightBack}: the wound landed on a body fighting on, so its anger at the attacker answers it instead of a fright. An acute cause
@@ -366,9 +373,13 @@ public final class MindLife {
      */
     private void felt(EmotionEvent event, float mag, String eventId, boolean slavePressure, boolean askLeak, float ceiling,
                       boolean fightBack, UUID actor) {
+        felt(event, mag, eventId, slavePressure, askLeak, ceiling, fightBack, actor, null, null);
+    }
+    private void felt(EmotionEvent event, float mag, String eventId, boolean slavePressure, boolean askLeak, float ceiling,
+                      boolean fightBack, UUID actor, ExcitedLeak.StimulusParams override, String overrideLabel) {
         if (entity.level().isClientSide) return;
         long now = entity.level().getGameTime();
-        triggerStimulus(event, mag, actor, now, askLeak);
+        triggerStimulus(event, mag, eventId, actor, now, askLeak, override, overrideLabel);
         // A relief whose cause is gone resolves the course that cause set off, before its own joy begins.
         if (event.resolves() != null) feeling.resolve(event.resolves());
         var eventCourse = event.course;
@@ -480,10 +491,10 @@ public final class MindLife {
     private void startle(float level) { if (!entity.inert()) mood.spike(level); }
 
     /** The shared physiological reflex, including physical sensations that do not write unease (drops, grips, dying). */
-    public void senseStimulus(float intensity, float suddenness, boolean joy, String label) {
+    public void senseStimulus(float intensity, float suddenness, boolean joy, String label, String eventKey, long holdTicks) {
         if (entity.level().isClientSide) return;
-        leak.spike(intensity, suddenness, joy, label, entity.level().getGameTime());
-        if (!joy) startle(intensity >= 0.9f ? 4 : SPIKE);
+        leak.spike(intensity, suddenness, joy, label, eventKey, holdTicks, entity.level().getGameTime());
+        startle(SPIKE);
     }
 
     public boolean leakCooling() { return leak.cooling(entity.level().getGameTime()); }

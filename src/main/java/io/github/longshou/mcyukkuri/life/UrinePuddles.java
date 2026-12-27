@@ -4,14 +4,16 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.mind.LeakReaction;
+import io.github.longshou.mcyukkuri.motor.geom.Vec;
 import io.github.longshou.mcyukkuri.network.PuddlePayload;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.pose.BodyEffectLook;
 import io.github.longshou.mcyukkuri.social.Bonds;
+import io.github.longshou.mcyukkuri.social.GreetingReflex;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Sky;
-import io.github.longshou.mcyukkuri.motor.geom.Vec;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -23,37 +25,42 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.level.ChunkWatchEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 /**
  * The single authoritative server owner of ground urine puddles (a mark on the ground, never a block).
- * Fades within a minute (1200 ticks), washes away rapidly in rain, can be wiped with a wet cloth,
- * is seen and steered around when visible, causes disgust if stepped into, and triggers bystander reactions.
+ * Tracks every contributor, fades in 60 s (1200 ticks), washes away fast in rain/storm, syncs to watching clients
+ * including late arrivals via {@link ChunkWatchEvent}, is seen through shared {@link Senses}, steered around,
+ * triggers disgust only when a non-contributor moves into it, and dispatches event vs. puddle witness reactions cleanly.
  */
 public final class UrinePuddles {
-    private static final int MAX_PUDDLES = 128, MAX_PER_CHUNK = 32, STEP_PERIOD = 10, WITNESS_RANGE = 8;
+    private static final int MAX_PUDDLES = 128, MAX_PER_CHUNK = 32, STEP_PERIOD = 5, WITNESS_RANGE = 8;
     private static final AtomicInteger NEXT_ID = new AtomicInteger(1);
     private static final Map<ServerLevel, List<Puddle>> LEVELS = new WeakHashMap<>();
+    /** Last sampled horizontal foot position per living body (used to detect moving into a puddle). */
+    private static final Map<YukkuriEntity, double[]> LAST_POS = new WeakHashMap<>();
 
     public static final class Puddle {
         public final int id;
-        public final UUID owner;
+        public final Set<UUID> owners = new HashSet<>();
         public long createdAt;
         public boolean accident, deliberate;
         public Vec3 position;
         public BlockPos cell;
         public float size, yaw, lifeLeft, drainRate;
-        final Set<UUID> witnessed = new HashSet<>();
+        final Set<UUID> puddleWitnessed = new HashSet<>();
         final Set<UUID> stepped = new HashSet<>();
 
         Puddle(int id, UUID owner, long createdAt, Vec3 position, float size, float yaw, boolean accident, boolean deliberate) {
             this.id = id;
-            this.owner = owner;
+            if (owner != null) this.owners.add(owner);
             this.createdAt = createdAt;
             this.position = position;
             this.cell = BlockPos.containing(position.x, position.y + 0.02, position.z);
@@ -64,6 +71,8 @@ public final class UrinePuddles {
             this.accident = accident;
             this.deliberate = deliberate;
         }
+
+        public boolean isOwner(UUID id) { return id != null && owners.contains(id); }
 
         public double radius() { return BodyEffectLook.halfX(size); }
     }
@@ -86,7 +95,7 @@ public final class UrinePuddles {
         return place(level, source, pos, widthHint, yaw, accident, deliberate);
     }
 
-    /** Places a puddle directly at a verified dry ground position (used by voluntary ground urination). */
+    /** Places or merges a puddle at a verified dry ground position (used by voluntary/accident urination and leaks). */
     public static Puddle place(ServerLevel level, YukkuriEntity source, Vec3 pos, float widthHint, float yaw,
                                boolean accident, boolean deliberate) {
         var list = LEVELS.computeIfAbsent(level, ignored -> new ArrayList<>());
@@ -106,6 +115,7 @@ public final class UrinePuddles {
             existing.position = existing.position.scale(.5).add(pos.scale(.5));
             existing.cell = BlockPos.containing(existing.position.x, existing.position.y + 0.02, existing.position.z);
             existing.size = BodyEffectLook.mergedSize(existing.size, widthHint);
+            if (source != null) existing.owners.add(source.getUUID());
             existing.createdAt = now;
             existing.accident |= accident;
             existing.deliberate |= deliberate;
@@ -113,24 +123,50 @@ public final class UrinePuddles {
             existing.drainRate = rate;
             puddle = existing;
         } else {
-            long chunk = ChunkPos.asLong(((int) Math.floor(pos.x)) >> 4, ((int) Math.floor(pos.z)) >> 4);
+            long chunk = chunkOf(pos);
             evictIfFull(level, list, chunk);
             puddle = new Puddle(NEXT_ID.getAndIncrement(), source == null ? null : source.getUUID(),
                     now, pos, BodyEffectLook.traceSize(widthHint), yaw, accident, deliberate);
             puddle.drainRate = rate;
             list.add(puddle);
         }
-        send(level, new PuddlePayload(puddle.id, false, puddle.position.x, puddle.position.y, puddle.position.z,
-                puddle.size, puddle.yaw, puddle.lifeLeft, puddle.drainRate), puddle.position);
+        sendToWatchers(level, payloadOf(puddle), puddle.position);
         if (source != null) {
             GameplayLog.event(source, "needs", "puddle placed id={} at={} size={} accident={} deliberate={} rain={}",
                     puddle.id, GameplayLog.at(puddle.position), puddle.size, accident, deliberate, sky.wet());
-            if (puddle.accident || puddle.deliberate) notifyWitnesses(level, puddle, source);
+            if (accident || deliberate) notifyEventWitnesses(level, puddle, source, accident, deliberate);
         } else {
             GameplayLog.world(level, "needs", "puddle placed id={} at={} size={} accident={} deliberate={} rain={}",
                     puddle.id, GameplayLog.at(puddle.position), puddle.size, accident, deliberate, sky.wet());
         }
         return puddle;
+    }
+
+    /** Late-arriving or returning players receive live puddles for every chunk sent to their client. */
+    public static void onChunkSent(ChunkWatchEvent.Sent event) {
+        ServerPlayer player = event.getPlayer();
+        if (event.getLevel() != player.serverLevel()) return;
+        var list = LEVELS.get(event.getLevel());
+        if (list == null || list.isEmpty()) return;
+        long chunk = event.getPos().toLong();
+        ServerPlayer player = event.getPlayer();
+        for (var p : list) {
+            if (chunkOf(p.position) == chunk)
+                player.connection.send(new ClientboundCustomPayloadPacket(payloadOf(p)));
+        }
+    }
+
+    /** Drop client mirrors when a player stops watching a chunk so wiped puddles never linger stale. */
+    public static void onChunkUnwatch(ChunkWatchEvent.UnWatch event) {
+        ServerPlayer player = event.getPlayer();
+        if (event.getLevel() != player.serverLevel()) return;
+        var list = LEVELS.get(event.getLevel());
+        if (list == null || list.isEmpty()) return;
+        long chunk = event.getPos().toLong();
+        for (var p : list) {
+            if (chunkOf(p.position) == chunk)
+                player.connection.send(new ClientboundCustomPayloadPacket(removePayload(p.id)));
+        }
     }
 
     private static void evictIfFull(ServerLevel level, List<Puddle> list, long chunk) {
@@ -159,6 +195,7 @@ public final class UrinePuddles {
         var list = LEVELS.get(level);
         if (list == null || list.isEmpty()) return;
         boolean scanWitnesses = now % 40 == 0;
+        Map<YukkuriEntity, double[]> seenPositions = new HashMap<>();
         for (int i = list.size() - 1; i >= 0; i--) {
             var p = list.get(i);
             var sky = Sky.at(level, p.cell);
@@ -174,53 +211,69 @@ public final class UrinePuddles {
             }
             if (rate != p.drainRate) {
                 p.drainRate = rate;
-                send(level, new PuddlePayload(p.id, false, p.position.x, p.position.y, p.position.z,
-                        p.size, p.yaw, p.lifeLeft, p.drainRate), p.position);
+                sendToWatchers(level, payloadOf(p), p.position);
             }
-            checkStepped(level, p, now);
-            if (scanWitnesses) notifyWitnesses(level, p, null);
+            checkStepped(level, p, seenPositions);
+            if (scanWitnesses) notifyPuddleWitnesses(level, p);
         }
+        LAST_POS.putAll(seenPositions);
     }
 
-    private static void checkStepped(ServerLevel level, Puddle p, long now) {
-        double reach = p.radius() + 0.45;
+    private static void checkStepped(ServerLevel level, Puddle p, Map<YukkuriEntity, double[]> seenPositions) {
+        double reach = p.radius() + 0.6;
         var box = new AABB(p.position.x - reach, p.position.y - 0.25, p.position.z - reach,
                 p.position.x + reach, p.position.y + 0.35, p.position.z + reach);
         for (var walker : level.getEntitiesOfClass(YukkuriEntity.class, box,
                 y -> y.isAlive() && y.onGround() && !y.isPassenger() && !y.life().isSleeping())) {
-            if (walker.getUUID().equals(p.owner) && now - p.createdAt < 200) continue;
-            if (!UrinePuddleMath.insideFootprint(p.position.x, p.position.z, p.radius(),
-                    walker.getX(), walker.getZ(), walker.getBbWidth() * 0.5)) continue;
-            if (!p.stepped.add(walker.getUUID())) continue;
+            seenPositions.put(walker, new double[]{walker.getX(), walker.getZ()});
+            double[] prev = LAST_POS.get(walker);
+            double prevX = prev != null ? prev[0] : walker.xo;
+            double prevZ = prev != null ? prev[1] : walker.zo;
+            if (!UrinePuddleMath.steppedInto(p.position.x, p.position.z, p.radius(),
+                    prevX, prevZ, walker.getX(), walker.getZ(), walker.getBbWidth() * 0.5,
+                    p.isOwner(walker.getUUID()), p.stepped.contains(walker.getUUID()))) continue;
+            p.stepped.add(walker.getUUID());
             walker.life().changeHygiene(-5);
             walker.mind().add(walker.getVariant().isPredator() ? 0.5f : 1.5f, "puddle_step");
             Performances.play(walker, "disgust.puddle_step", Facts.of("pee_puddle_disgust"));
-            GameplayLog.event(walker, "needs", "puddle stepped id={} owner={} accident={} deliberate={}",
-                    p.id, p.owner, p.accident, p.deliberate);
+            GameplayLog.event(walker, "needs", "puddle stepped id={} owners={} accident={} deliberate={}",
+                    p.id, p.owners.size(), p.accident, p.deliberate);
         }
     }
 
-    private static void notifyWitnesses(ServerLevel level, Puddle p, YukkuriEntity leaker) {
-        if (!p.accident && !p.deliberate) return;
-        YukkuriEntity source = leaker;
-        if (source == null && p.owner != null && level.getEntity(p.owner) instanceof YukkuriEntity found && found.isAlive())
-            source = found;
+    private static boolean eligibleWitness(YukkuriEntity y) {
+        return UrinePuddleMath.canBeWitness(y.isAlive(), y.body().dying(), y.life().isSleeping(),
+                y.isPassenger(), y.mind().nonYukkuri(), GreetingReflex.isFleeing(y), GreetingReflex.isHiding(y));
+    }
+
+    /** Once-per-event witness scan when an accidental or deliberate leak actually lands right here. */
+    private static void notifyEventWitnesses(ServerLevel level, Puddle p, YukkuriEntity source,
+                                             boolean accident, boolean deliberate) {
+        Set<UUID> eventWitnessed = new HashSet<>();
         var area = new AABB(p.position, p.position).inflate(WITNESS_RANGE, 3, WITNESS_RANGE);
-        for (var witness : level.getEntitiesOfClass(YukkuriEntity.class, area,
-                y -> y.isAlive() && !y.life().isSleeping() && !y.isPassenger() && !y.isPanicking())) {
-            if (witness.getUUID().equals(p.owner)) continue;
-            if (!p.witnessed.add(witness.getUUID())) continue;
-            if (!canSee(witness, p.position, source)) continue;
-            if (source == null) {
-                Performances.play(witness, "disgust.puddle_step", Facts.of("pee_puddle_disgust"));
-                GameplayLog.event(witness, "leak", "puddle seen id={} role=stranger reaction=disgust", p.id);
-                continue;
-            }
+        for (var witness : level.getEntitiesOfClass(YukkuriEntity.class, area, UrinePuddles::eligibleWitness)) {
+            if (witness.getUUID().equals(source.getUUID())) continue;
+            if (!eventWitnessed.add(witness.getUUID())) continue;
+            if (!Senses.sees(witness, source) && !seesPuddle(witness, p)) continue;
+            p.puddleWitnessed.add(witness.getUUID());
             var role = classifyRole(witness, source);
             var pers = witness.life().personality();
             var action = LeakReaction.bystander(role, pers.friendliness(), pers.boldness(),
-                    pers.selfControl(), pers.attachment(), p.deliberate, source.newbornStage());
-            applyBystander(witness, source, p, role, action);
+                    pers.selfControl(), pers.attachment(), deliberate, source.newbornStage());
+            applyBystander(witness, source, p, role, action, accident, deliberate);
+        }
+    }
+
+    /** Later discovery of an accidental/deliberate puddle reacts only to the puddle itself, never its distant owner. */
+    private static void notifyPuddleWitnesses(ServerLevel level, Puddle p) {
+        if (!p.accident && !p.deliberate) return;
+        var area = new AABB(p.position, p.position).inflate(WITNESS_RANGE, 3, WITNESS_RANGE);
+        for (var witness : level.getEntitiesOfClass(YukkuriEntity.class, area, UrinePuddles::eligibleWitness)) {
+            if (p.isOwner(witness.getUUID())) continue;
+            if (!p.puddleWitnessed.add(witness.getUUID())) continue;
+            if (!seesPuddle(witness, p)) continue;
+            Performances.play(witness, "disgust.puddle_step", Facts.of("pee_puddle_disgust"));
+            GameplayLog.event(witness, "leak", "puddle seen id={} role=stranger reaction=disgust", p.id);
         }
     }
 
@@ -233,7 +286,8 @@ public final class UrinePuddles {
     }
 
     private static void applyBystander(YukkuriEntity witness, YukkuriEntity leaker, Puddle p,
-                                       LeakReaction.BystanderRole role, LeakReaction.BystanderAction action) {
+                                       LeakReaction.BystanderRole role, LeakReaction.BystanderAction action,
+                                       boolean accident, boolean deliberate) {
         witness.getLookControl().setLookAt(leaker, 30, 30);
         switch (action) {
             case CLEAN -> {
@@ -251,18 +305,17 @@ public final class UrinePuddles {
             case NONE -> {}
         }
         GameplayLog.event(witness, "leak", "bystander id={} leaker={} role={} action={} deliberate={} accident={}",
-                p.id, leaker.getUUID(), role, action, p.deliberate, p.accident);
+                p.id, leaker.getUUID(), role, action, deliberate, accident);
     }
 
-    private static boolean canSee(YukkuriEntity viewer, Vec3 point, YukkuriEntity target) {
-        if (target != null && Senses.sees(viewer, target)) return true;
-        if (viewer.distanceToSqr(point) > WITNESS_RANGE * WITNESS_RANGE) return false;
-        var eye = viewer.getEyePosition();
-        return viewer.level().clip(new ClipContext(eye, point.add(0, 0.05, 0),
-                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, viewer)).getType() == HitResult.Type.MISS;
+    /** Shared sight check via {@link Senses}; accepts the puddle's own cell or the supporting floor block directly underneath. */
+    private static boolean seesPuddle(YukkuriEntity viewer, Puddle p) {
+        if (viewer.distanceToSqr(p.position) > WITNESS_RANGE * WITNESS_RANGE) return false;
+        BlockPos cell = p.cell, floor = p.cell.below();
+        return Senses.sees(viewer, p.position, pos -> pos.equals(cell) || pos.equals(floor), null);
     }
 
-    /** Cells holding puddles that {@code walker} can currently see (for navigation detour). */
+    /** Cells holding puddles that {@code walker} can currently see via shared {@link Senses} (for navigation detour). */
     public static List<BlockPos> seenCells(YukkuriEntity walker) {
         if (!(walker.level() instanceof ServerLevel level)) return List.of();
         if (walker.isPanicking() || walker.life().isSleeping() || walker.isPassenger() || walker.predator().hunting())
@@ -273,8 +326,7 @@ public final class UrinePuddles {
         var own = walker.blockPosition();
         for (var p : list) {
             if (p.cell.equals(own)) continue;
-            if (walker.distanceToSqr(p.position) > WITNESS_RANGE * WITNESS_RANGE) continue;
-            if (canSee(walker, p.position, null)) out.add(p.cell);
+            if (seesPuddle(walker, p)) out.add(p.cell);
         }
         return out;
     }
@@ -312,13 +364,24 @@ public final class UrinePuddles {
         return list == null ? 0 : list.size();
     }
 
-    private static void removeAndBroadcast(ServerLevel level, Puddle p) {
-        send(level, new PuddlePayload(p.id, true, 0, 0, 0, 0, 0, 0, 0), p.position);
+    private static PuddlePayload payloadOf(Puddle p) {
+        return new PuddlePayload(p.id, false, p.position.x, p.position.y, p.position.z,
+                p.size, p.yaw, p.lifeLeft, p.drainRate);
     }
 
-    private static void send(ServerLevel level, PuddlePayload payload, Vec3 at) {
+    private static PuddlePayload removePayload(int id) {
+        return new PuddlePayload(id, true, 0, 0, 0, 0, 0, 0, 0);
+    }
+
+    private static void removeAndBroadcast(ServerLevel level, Puddle p) {
+        sendToWatchers(level, removePayload(p.id), p.position);
+    }
+
+    private static void sendToWatchers(ServerLevel level, PuddlePayload payload, Vec3 at) {
         var packet = new ClientboundCustomPayloadPacket(payload);
-        for (var player : level.players()) if (player.distanceToSqr(at) <= 64 * 64)
+        var chunk = new ChunkPos(BlockPos.containing(at));
+        for (ServerPlayer player : level.getChunkSource().chunkMap.getPlayers(chunk, false)) {
             player.connection.send(packet);
+        }
     }
 }

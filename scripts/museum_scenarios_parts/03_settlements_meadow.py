@@ -1322,17 +1322,26 @@ _PEE_TXT = {name: _uuid_text('pee_reactions', name) for name in _PEE_NAMES}
 
 def _verify_pee_reactions(window):
     baby = _PEE_TXT['baby']
+    mother = _PEE_TXT['mother']
     if not re.search(rf'\[leak\][^\n]*uuid={baby} [^\n]*result=flow\b', window):
         return 'baby did not leak from the strong drop stimulus'
     if not re.search(rf'\[needs\][^\n]*uuid={baby}[^\n]* puddle placed\b', window):
         return 'no server-owned puddle was placed for the leaking baby'
     if not re.search(r'\[needs\][^\n]* puddle removed id=\d+ reason=rain\b', window):
         return 'rain did not wash away the ground puddle'
-    if not re.search(r'\[leak\][^\n]* self_reaction style=', window):
+    if not re.search(rf'\[leak\][^\n]*uuid={baby}[^\n]* self_reaction style=', window):
         return 'leaker did not produce an age/character self reaction'
     bystanders = re.findall(r'\[leak\][^\n]* bystander id=\d+ leaker=' + baby + r' role=(\w+) action=(\w+)', window)
-    if not bystanders:
-        return 'no witness reacted to the baby leak'
+    seen_pairs = set(bystanders)
+    for role, action in (('MOTHER', 'CLEAN'), ('SIBLING', 'LAUGH'), ('SIBLING', 'SHRINK'), ('STRANGER', 'DISGUST')):
+        if (role, action) not in seen_pairs:
+            return f'missing expected bystander reaction {role}/{action}; got {sorted(seen_pairs)}'
+    if not re.search(rf'\[leak\][^\n]*uuid={mother}[^\n]* parent_care child={baby} clean=true puddle_wiped=\d+', window):
+        return 'mother did not follow up to care for baby and wipe the puddle'
+    if re.search(rf'\[needs\][^\n]*uuid={baby}[^\n]* puddle stepped\b', window):
+        return 'baby must not be disgusted by stepping in its own puddle'
+    if re.search(rf'\[needs\][^\n]*uuid={_PEE_TXT["scoundrel_mom"]}[^\n]* puddle stepped\b', window):
+        return 'scoundrel mother must not be disgusted by stepping in her own puddle'
     return None
 
 

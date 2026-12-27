@@ -78,10 +78,41 @@ class ExcitedLeakTest {
 
         assertEquals(0f, LeakReaction.tauntPeeChance(0.3f, 5f, 10, 10, 85, true));
         assertEquals(0f, LeakReaction.tauntPeeChance(0.3f, 60f, 80, 80, 30, false));
-        assertTrue(LeakReaction.tauntPeeChance(0.3f, 60f, 10, 10, 85, true)
-                > LeakReaction.tauntPeeChance(0.3f, 60f, 10, 10, 85, false));
-        assertTrue(LeakReaction.tauntPeeChance(0.3f, 60f, 10, 10, 85, true)
-                > LeakReaction.tauntPeeChance(1.0f, 60f, 10, 10, 85, true));
+        assertEquals(0f, LeakReaction.tauntPeeChance(0.3f, 60f, 10, 10, 85, false),
+                "non-scoundrel offspring must never taunt-pee");
+        assertEquals(0f, LeakReaction.tauntPeeChance(1.0f, 60f, 10, 10, 85, true),
+                "grown adults must never taunt-pee");
+        assertTrue(LeakReaction.tauntPeeChance(0.3f, 60f, 10, 10, 85, true) > 0.2f);
+    }
+
+    @Test void moodActivationAndFlinchMatchOriginMain() {
+        assertTrue(ExcitedLeak.startsMood("FRIGHTENED"));
+        assertTrue(ExcitedLeak.startsMood("INSULTED"));
+        assertTrue(ExcitedLeak.startsMood("PRAISED"));
+        assertFalse(ExcitedLeak.startsMood("COLD"));
+        assertFalse(ExcitedLeak.startsMood("FAMILY_DEATH"));
+        assertTrue(ExcitedLeak.shouldFlinch(true, "TERROR"));
+        assertFalse(ExcitedLeak.shouldFlinch(false, "TERROR"));
+        assertFalse(ExcitedLeak.shouldFlinch(true, "PAIN"));
+    }
+
+    @Test void eventDeduperPicksStrongestAndHoldsDryAcrossTicks() {
+        var deduper = new ExcitedLeak.EventDeduper();
+        // Same tick: weaker call followed by stronger call collapses to the strongest shock, tracking both keys.
+        assertTrue(deduper.offer("afraid", 0.45f, 0.70f, false, "scare", 600, 100));
+        assertTrue(deduper.offer("handling", 0.80f, 0.90f, false, "squeezed", 120, 100));
+        var picked = deduper.consumePending();
+        assertNotNull(picked);
+        assertEquals("squeezed", picked.label());
+        assertEquals(0.80f, picked.intensity());
+        deduper.recordHandled(picked, 100);
+        // Dry answer holds for every contributing key until its hold window expires.
+        assertTrue(deduper.isHeld("afraid", 699));
+        assertFalse(deduper.offer("afraid", 0.95f, 0.95f, false, "scare", 600, 300));
+        assertTrue(deduper.isHeld("handling", 219));
+        assertFalse(deduper.isHeld("handling", 220));
+        assertTrue(deduper.offer("handling", 0.72f, 0.90f, false, "sudden_lift", 120, 220));
+        assertFalse(deduper.isHeld("afraid", 700));
     }
 
     @Test void fromEventMapsChannelsWithoutHardWhitelist() {
