@@ -556,7 +556,7 @@ def drafts(args, stage):
     for scene, (label, _, old, new, own) in enumerate(rows, 1):
         name, _, about = label.partition(' / ')
         face, _, symbol = old.partition('+')
-        now = (face_names.get(face) or read(ROOT/f'standards/yukkuri-library/expressions/presets/{face}.json')['label']) + (f'<br>＋头顶“{E(symbol_names[symbol])}”' if symbol else '')
+        now = (face_names.get(face) or read(ROOT/'standards/yukkuri-library/expressions/registry.json')['faces'][face]['name'][0]) + (f'<br>＋头顶“{E(symbol_names[symbol])}”' if symbol else '')
         columns, controls = [('now', f'现在用的<br><small>{now}</small>', old)], ''
         for proposal in new.split(','):
             number += 1
