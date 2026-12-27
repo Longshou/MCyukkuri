@@ -85,7 +85,7 @@ public final class MindLife {
     private static final int MINUTE = 1200 / SAMPLE;
 
     private final YukkuriEntity entity;
-    private float unease, sweetness;
+    private float unease, sweetness, sampleRate;
     private int breakingTicks, courseTicks, namings, shoutClock, moanClock, witherClock, poseTicks;
     /** Steady comfort paid out between two sampler steps outside it ({@link #soothe}); the next step counts it with its own causes. Transient. */
     private float soothed;
@@ -577,8 +577,10 @@ public final class MindLife {
         feeling.tick(comforted(), entity.woundComfort().kinWarmth());
         moodTick();
         if (nonYukkuri()) courseTick();
-        else if (preventionRemaining() == 0 && unease >= breakpoint()) { if ((breakingTicks += 1) >= ONSET_TICKS) begin(); }
-        else breakingTicks = 0;
+        else if (preventionRemaining() == 0 && unease >= breakpoint()) {
+            if (sampleRate < 0) breakingTicks = Math.max(0, breakingTicks - 1);
+            else if ((breakingTicks += 1) >= ONSET_TICKS) begin();
+        } else breakingTicks = 0;
         if (entity.tickCount % SAMPLE == 37) sample();
         if (entity.tickCount % 24000 == 23999) namings = Math.max(0, namings - 1); // one naming forgiven per game day
         Stage now = stage();
@@ -703,6 +705,7 @@ public final class MindLife {
             if (!e.getKey().equals("ease") && !e.getKey().equals("sleep")) comfort -= e.getValue() * PER_SAMPLE;
         }
         soothed = 0;
+        sampleRate = rate;
         unease = Math.clamp(unease + rate * PER_SAMPLE, pitPressure ? UNEASY : 0f, 100f);
         sweeten(comfort);
         math.sample(entity.level().getGameTime(), unease < UNEASY || life.isSleeping());

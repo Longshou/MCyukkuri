@@ -1487,11 +1487,15 @@ public final class YukkuriLife {
     private int restInterval() { return entity.family().needsMash() ? 200 : 1200; }
     /** Tired enough, or it is its rest time: sleep, not some other pastime, is what it wants next. */
     public boolean drowsy() { return energy <= restThreshold() || restTime(); }
-    boolean restTime() { return entity.profile().houseBody() ? !level().isNight() : level().isNight() || RareForms.summerDormant(entity); }
-    /** Project design: the day/night half of the rest time, which is what a sleep runs out: the night for ordinary bodies, the day for a house
-     * body. Seasonal dormancy (a summer Kotatsu) makes the body drowsy all day but never ends, so it does not hold one sleep going. Every life
-     * sleep (the ordinary one and the energy-0 fatigue one) ends by this: it goes on while it is the body's own sleep time. */
-    private boolean sleepTime() { return entity.profile().houseBody() ? !level().isNight() : level().isNight(); }
+    boolean restTime() { return sleepTime() || RareForms.summerDormant(entity); }
+    /** Shared activity clock: wild predators sleep by day and hunt at dusk/night; pets shift smoothly toward their owner's day. */
+    public double predatorHabituation() {
+        if (!entity.pet().isPet() || entity.pet().owner() == null) return 0.0;
+        return ActivityClock.predatorHabituation(true, personality.trust(entity.pet().owner()));
+    }
+    private boolean sleepTime() {
+        return ActivityClock.restTime(entity.profile().ecology(), level().isNight(), level().getDayTime(), predatorHabituation());
+    }
     /** True while it is this body's own night/day sleep window (used to keep fed bodies from waking resting nest-mates). */
     public boolean inSleepTime() { return sleepTime(); }
 

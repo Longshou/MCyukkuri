@@ -67,7 +67,8 @@ public record SettlementComposition(List<Household> households, boolean leader) 
                 households.add(new Household(parents, parents == 2 && random.nextInt(100) < 15 ? 0 : 1 + random.nextInt(children)));
             }
             var result = new SettlementComposition(List.copyOf(households), led);
-            if (result.size() >= tier.minPopulation && result.size() <= tier.maxPopulation) return result;
+            if ((count < 2 || households.stream().anyMatch(h -> h.parents() == 2))
+                    && result.size() >= tier.minPopulation && result.size() <= tier.maxPopulation) return result;
         }
         var households = new ArrayList<Household>();
         households.add(new Household(2, 2)); households.add(new Household(1, 1));

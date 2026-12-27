@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.predator;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.life.ActivityClock;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -20,7 +21,7 @@ final class PerchSearch {
     static Vec3 find(YukkuriEntity body, BlockPos centre, Long last, Long previous, boolean roost) {
         var level = (ServerLevel) body.level();
         var zones = body.predator().foreignTerritories(centre, RADIUS);
-        boolean midday = PerchScore.midday(level.getDayTime(), !level.isRaining());
+        boolean midday = ActivityClock.predatorMiddayShade(level.getDayTime(), !level.isRaining(), body.life().predatorHabituation());
         var columns = new HashSet<BlockPos>();
         columns.add(centre);
         double rotation = body.getRandom().nextDouble() * Math.PI / 8;

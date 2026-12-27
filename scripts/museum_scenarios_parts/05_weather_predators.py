@@ -604,7 +604,7 @@ add('pred_build_nest', 'grove', '无巢捕食种选树、衔枝筑巢', '无巢�
                     block(-28, 6, 22, 'mcyukkuri:predator_nest_frame[twigs=4]'),
                     yk('remilia', -27, 26, 'adopt_pred', nutrition=100, energy=100, uuid=uid('pred_build_nest', 'adopter')),
                     item('minecraft:stick', 4, -28, 25, name='adopt_sticks')],
-    env=DAY, spot='build', vantage=(2, 20, 128, -10), reads=[
+    env={'time': 'dusk'}, spot='build', vantage=(2, 20, 128, -10), reads=[
         ('读筑巢活动与住所', f'yukkuri status {sel("build_pred")} raw'),
         ('读接手巢架的蕾米莉亚', f'yukkuri status {sel("adopt_pred", 100)} raw')],
     smoke=dict(ticks=3000, expect=[r'\[predator\] flandre [^\n]* nest survey begin',

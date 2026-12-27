@@ -17,6 +17,8 @@ final class PredatorFlight {
     /** The hunter's own rest line: below it a flying task lands, because only rest brings the energy back. A hunt in progress is
      *  allowed down to this line and no further (PredatorLife.stillHunting). */
     static final int REST_ENERGY = 15;
+    /** Rain exposure thresholds for aborting a flight mid-air before soaking turns lethal. */
+    static final double RAIN_ABORT_WETNESS = 75, RAIN_ABORT_HEALTH_WETNESS = 50, RAIN_ABORT_HEALTH_RATIO = .6;
     enum Task {
         NONE, TAKEOFF, CHASE, DIVE, SCAVENGE, RETURN, LAND, PATROL, EAT, FOUND, PERCH, FLAP, BRANCH_HOP, FIRST_FLIGHT, BROOD_FLIGHT, DELIVER, VISIT_YOUNG, CARRY_YOUNG, GUARD_YOUNG, SEARCH_YOUNG,
         WARN, THREAT_APPROACH, THREAT_DIVE, YIELD_TERRITORY, CLEAR_PAD,
@@ -29,6 +31,15 @@ final class PredatorFlight {
             return energy < REST_ENERGY && switch (this) {
                 case TAKEOFF, CHASE, DIVE, SCAVENGE, RETURN, PATROL, BROOD_FLIGHT, DELIVER, VISIT_YOUNG, CARRY_YOUNG, SEARCH_YOUNG,
                         SEARCH_PREY, THREAT_APPROACH, THREAT_DIVE, CLEAR_PAD -> true;
+                default -> false;
+            };
+        }
+        boolean needsRainAbort(boolean exposedToRain, double wetness, double healthRatio) {
+            if (!exposedToRain) return false;
+            boolean lethal = wetness >= RAIN_ABORT_WETNESS || wetness >= RAIN_ABORT_HEALTH_WETNESS && healthRatio <= RAIN_ABORT_HEALTH_RATIO;
+            return lethal && switch (this) {
+                case TAKEOFF, CHASE, DIVE, SCAVENGE, RETURN, PATROL, BROOD_FLIGHT, DELIVER, VISIT_YOUNG, CARRY_YOUNG,
+                        SEARCH_YOUNG, SEARCH_PREY, THREAT_APPROACH, THREAT_DIVE, CLEAR_PAD, FOUND, PERCH -> true;
                 default -> false;
             };
         }

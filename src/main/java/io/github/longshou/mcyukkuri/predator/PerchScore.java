@@ -1,5 +1,7 @@
 package io.github.longshou.mcyukkuri.predator;
 
+import io.github.longshou.mcyukkuri.life.ActivityClock;
+
 /** Open ground sight lines and branch height contribute equally across their design ranges. */
 final class PerchScore {
     static final int MIN_HEIGHT = 4, MAX_HEIGHT = 14;
@@ -15,8 +17,7 @@ final class PerchScore {
     }
 
     static boolean midday(long dayTime, boolean clear) {
-        long time = Math.floorMod(dayTime, 24000);
-        return clear && time >= 3500 && time < 8500;
+        return ActivityClock.predatorMiddayShade(dayTime, clear, 0.0);
     }
 
     /** Ticks a hunter keeps after prey it can no longer see before the prey is lost: 160 up to 360 with boldness. */

@@ -288,4 +288,18 @@ class PredatorFlightTest {
         assertFalse(PredatorFlight.shouldEscapeWater(true, false, true, true, false, false, false, true, false));
         assertFalse(PredatorFlight.shouldEscapeWater(true, false, true, true, false, false, false, false, true));
     }
+
+    @Test void rainAbortTriggersWhenWetnessBecomesLethal() {
+        assertFalse(Task.RETURN.needsRainAbort(false, 100, 0.2));
+        assertFalse(Task.RETURN.needsRainAbort(true, 74, 1.0));
+        assertTrue(Task.RETURN.needsRainAbort(true, 75, 1.0));
+        assertFalse(Task.RETURN.needsRainAbort(true, 49, 0.5));
+        assertTrue(Task.RETURN.needsRainAbort(true, 50, 0.6));
+        assertFalse(Task.RETURN.needsRainAbort(true, 50, 0.7));
+        assertTrue(Task.PATROL.needsRainAbort(true, 80, 1.0));
+        assertTrue(Task.CHASE.needsRainAbort(true, 80, 1.0));
+        assertFalse(Task.LAND.needsRainAbort(true, 100, 0.2));
+        assertFalse(Task.EAT.needsRainAbort(true, 100, 0.2));
+        assertFalse(Task.FIRST_FLIGHT.needsRainAbort(true, 100, 0.2));
+    }
 }
