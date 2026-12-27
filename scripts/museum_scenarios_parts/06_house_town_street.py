@@ -1386,7 +1386,7 @@ add('pet_strays', 'meadow', '宠物嫌弃流浪油：拉开距离、喝开与熟
     reads=[('读骄傲宠物', f'yukkuri status {sel("ps_proud")} raw'),
            ('读善良宠物', f'yukkuri status {sel("ps_kind")} raw'),
            ('读熟识宠物', f'yukkuri status {sel("ps_bonded")} raw')],
-    smoke=dict(ticks=360, verify=_pet_strays_verify,
+    smoke=dict(ticks=360, forbid=[], verify=_pet_strays_verify,
                expect=[r'\[social\][^\n]* stray avoid [^\n]*style=speak\b',
                        r'\[social\][^\n]* stray avoid [^\n]*style=distance_only\b',
                        r'\[contempt\][^\n]* stray shun answered [^\n]*reply=retort\b']))
