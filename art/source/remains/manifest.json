@@ -154,19 +154,19 @@
       "source": "standards/yukkuri-library/drafts/remains/assembled/chen/remains_natural.png",
       "face": "old_dead",
       "face_source": "standards/yukkuri-library/assembled/chen/textures/old_dead.png",
-      "sha256": "f88e3bf9c504d73223774f68358117ead461833932ee1f4ce7cd9f4e7fcc6377"
+      "sha256": "5cfe9b88fde067e38bf1fea4c0bd6383ac676f0f91e242d6adca003d4a6fac45"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/chen/remains_starved.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/chen/remains_starved.png",
       "face": "dry_dead",
       "face_source": "src/main/resources/assets/mcyukkuri/textures/entity/chen/dry_dead.png",
-      "sha256": "3c63e84421e5175dcaa8f9f2f6c34fa85de375706e70230af34fed73ec152a17"
+      "sha256": "f5e34fa858bd99e1dbc096b80e63045eeb3fa32c13f0a65c0dd75573a200ddae"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/chen/remains_burned.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/chen/remains_burned.png",
       "face": "blank_cry",
       "face_source": "standards/yukkuri-library/assembled/chen/textures/blank_cry.png",
-      "sha256": "5ed34458091f063376a7fb984c0828c7557cb3f5a1e394194dad59b9e58e180f"
+      "sha256": "6a38b3b068d6c1adfc8e7f29034fa66da320692e0753a10ef82b70dac142dcbc"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/chen/remains_crushed.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/chen/remains_crushed.png",
@@ -184,13 +184,13 @@
       "source": "standards/yukkuri-library/drafts/remains/assembled/chen/remains_drowned.png",
       "face": "dying_blank",
       "face_source": "standards/yukkuri-library/assembled/chen/textures/dying_blank.png",
-      "sha256": "6a91e06b6ede5ce61ee509e6dd883a35aaf8fb3d4c2d766a6a2a2e3ba8294d7d"
+      "sha256": "403f97b30bc520ee29e448fa2303ca62870391b1614798447bac80ab578eae6a"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/chen/remains_frozen.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/chen/remains_frozen.png",
       "face": "cold",
       "face_source": "standards/yukkuri-library/assembled/chen/textures/cold.png",
-      "sha256": "daecb84702c32f40e6d07ffe5c5fe2ed487640accf93d7c237dd27e8a4df7207"
+      "sha256": "4538c99ce0b431976259237c9977fff7f5a087c7a88f437392bbb13c4592a10e"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/chen/remains_sick.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/chen/remains_sick.png",
@@ -202,25 +202,25 @@
       "source": "standards/yukkuri-library/drafts/remains/assembled/chen/remains_retained.png",
       "face": "old_dead",
       "face_source": "standards/yukkuri-library/assembled/chen/textures/old_dead.png",
-      "sha256": "13dab5af56012ee14025864b957672e0a99fb45d53de1e6b531b78f639285163"
+      "sha256": "90c8e5f9abe19ecf8f4711267e3c23757dfd811d8f603db81d36d555c6bb7dd2"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/chen/remains_offered.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/chen/remains_offered.png",
       "face": "dying_closed",
       "face_source": "standards/yukkuri-library/assembled/chen/textures/dying_closed.png",
-      "sha256": "95b8e9da3788e08a9b1bd01618335da4710a4b61caefd8782540a3ffff000b8f"
+      "sha256": "1c961f72cf165442094b0515be8b9704549a82ce8b308d782a23c04dd698e05b"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/chen/remains_dissolving.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/chen/remains_dissolving.png",
       "face": "dying_blank",
       "face_source": "standards/yukkuri-library/assembled/chen/textures/dying_blank.png",
-      "sha256": "000561347f0cad1b719b2fdc30ce44a7a0b2264640be8fc96a3bc9b69eb44efb"
+      "sha256": "0b8527a2eecd86dd798b578ac7ab8ca6b4f45e354707233f3b7eca05e0bd8849"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/chen/remains_stem_fruit.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/chen/remains_stem_fruit.png",
       "face": "sleep",
       "face_source": "standards/yukkuri-library/assembled/chen/textures/sleep.png",
-      "sha256": "926094657aaa176b937f0b6c7dd58ac7f60f08cc1b490dc35cf28d9b13aac500"
+      "sha256": "a6d907bd1471ff040a438bf6ada89046278b4f4c3e9d9a1a99ef91491c649964"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/alice/remains_natural.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/alice/remains_natural.png",
@@ -298,19 +298,19 @@
       "source": "standards/yukkuri-library/drafts/remains/assembled/patchouli/remains_natural.png",
       "face": "old_dead",
       "face_source": "standards/yukkuri-library/assembled/patchouli/textures/old_dead.png",
-      "sha256": "3319d8e80980cf5dae101f7b6e6cd2df666be934203c2fbb620409bad1e02f36"
+      "sha256": "499a09ed249213035109ef5b989577247921517f10f95e74da5ebfa5bb89be4f"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/remains_starved.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/patchouli/remains_starved.png",
       "face": "dry_dead",
       "face_source": "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/dry_dead.png",
-      "sha256": "eba6f22275a21b45cbc0cc39d83ff7a7130066ef294ff330b9cd6441264b1707"
+      "sha256": "e67321649f05622e11571205440b6cf97a25035d67a0ddc878bc861d632f8a1d"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/remains_burned.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/patchouli/remains_burned.png",
       "face": "blank_cry",
       "face_source": "standards/yukkuri-library/assembled/patchouli/textures/blank_cry.png",
-      "sha256": "e1152e7ed7384e47227af8e38afa8d19f248b77bc9848e56ea7a156aac68469b"
+      "sha256": "85fe37b0a4afc15c150eb253a1943e3b2d3b1e676fff6bb92ec5319beace887e"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/remains_crushed.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/patchouli/remains_crushed.png",
@@ -328,13 +328,13 @@
       "source": "standards/yukkuri-library/drafts/remains/assembled/patchouli/remains_drowned.png",
       "face": "dying_blank",
       "face_source": "standards/yukkuri-library/assembled/patchouli/textures/dying_blank.png",
-      "sha256": "8cd1ca4fe319ebcf164195f17fbc8d43ef0feffa9b8704e97f98cc08468a1b89"
+      "sha256": "e7295ad474de6983d9e6a7493cd9ae5c32b07da6ebf5c45f68b8dc8b8347f8b0"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/remains_frozen.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/patchouli/remains_frozen.png",
       "face": "cold",
       "face_source": "standards/yukkuri-library/assembled/patchouli/textures/cold.png",
-      "sha256": "db03be816a28a1ae47d7b776200d270eb8076540c4f2f5a56e85e3f447cfb08e"
+      "sha256": "9aa951824e07bd06ece1e6a1770f673da0f7893b2f666db853896db367a7bede"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/remains_sick.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/patchouli/remains_sick.png",
@@ -346,43 +346,43 @@
       "source": "standards/yukkuri-library/drafts/remains/assembled/patchouli/remains_retained.png",
       "face": "old_dead",
       "face_source": "standards/yukkuri-library/assembled/patchouli/textures/old_dead.png",
-      "sha256": "9c9e5634f1492a28122a11fa359415e296247024a8a9db3478c8d418b9535ae7"
+      "sha256": "207dbb6a6cc7f8be4568d19cc6a55ad6f8459d16bb2d32a5cb2797549bb5162a"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/remains_offered.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/patchouli/remains_offered.png",
       "face": "dying_closed",
       "face_source": "standards/yukkuri-library/assembled/patchouli/textures/dying_closed.png",
-      "sha256": "ba95548724e42ec11099a3fded6dedbca0c1b3b3b23ce5737383df65a08ad67b"
+      "sha256": "9c9350242ec4b9e5828ce886a799b8d01ad456b17151dbbffec6863090431305"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/remains_dissolving.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/patchouli/remains_dissolving.png",
       "face": "dying_blank",
       "face_source": "standards/yukkuri-library/assembled/patchouli/textures/dying_blank.png",
-      "sha256": "7374389603c78448186ce2e5da22e7937be9ae9760edd9acbbe7984e5c096a6a"
+      "sha256": "5fff69dbbdec607f2437cc4f30cab3bd9437989635bb603070fc3bb760bc0617"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/remains_stem_fruit.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/patchouli/remains_stem_fruit.png",
       "face": "sleep",
       "face_source": "standards/yukkuri-library/assembled/patchouli/textures/sleep.png",
-      "sha256": "06d449e18310c5231377bc80f0202b88efcf5e65520b201174e49f9f09b1c36e"
+      "sha256": "59abd6830c93508744a5ae1cdd7383cc0ab7ac63be0d3898e347852c4568eb9d"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri/remains_natural.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/marisa_tsumuri/remains_natural.png",
       "face": "old_dead",
       "face_source": "standards/yukkuri-library/assembled/marisa_tsumuri/textures/old_dead.png",
-      "sha256": "9b2ed254b070ab6e9ace4023612dec7e3a3662cfeb87d7220b85e4945d9c2353"
+      "sha256": "bc3b4ca3453859c64bee80cff46454872a5f33b11282f8b022cdb831a2eb3972"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri/remains_starved.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/marisa_tsumuri/remains_starved.png",
       "face": "dry_dead",
       "face_source": "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri/dry_dead.png",
-      "sha256": "30b3401c69523878d04fe498cad018eb4aa5071c8eef0b19fbc597347f262e22"
+      "sha256": "94f890b65dc39683e087fd3cddfb20b4f5b57302a498a6669344cffc22049ba7"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri/remains_burned.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/marisa_tsumuri/remains_burned.png",
       "face": "blank_cry",
       "face_source": "standards/yukkuri-library/assembled/marisa_tsumuri/textures/blank_cry.png",
-      "sha256": "7f45518bfa3ad0fc183af9bffafc9945a5f692e9e47af4e1d7da2e4dfffa9e6a"
+      "sha256": "4f79656751a85d383f92f109d81c7ab5eb1d96c057cabba5768c117e32b73e79"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri/remains_crushed.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/marisa_tsumuri/remains_crushed.png",
@@ -400,13 +400,13 @@
       "source": "standards/yukkuri-library/drafts/remains/assembled/marisa_tsumuri/remains_drowned.png",
       "face": "dying_blank",
       "face_source": "standards/yukkuri-library/assembled/marisa_tsumuri/textures/dying_blank.png",
-      "sha256": "0a7a1f33a5fa9f10711a3ccdcc5df360040af14962b0cb2abf715a8a30926f79"
+      "sha256": "902c867577b375e3dfda5cd202ed95b2c3e9a434f53e73517aa6e97d1b67f669"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri/remains_frozen.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/marisa_tsumuri/remains_frozen.png",
       "face": "cold",
       "face_source": "standards/yukkuri-library/assembled/marisa_tsumuri/textures/cold.png",
-      "sha256": "8926e63971069969a9c99ba08921e350f2209067dde488cf615f421ed1f9dc2a"
+      "sha256": "411d33a358c6b520a603923a4e9d7c2456833c47b64b84c95664f5521d1c4c7c"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri/remains_sick.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/marisa_tsumuri/remains_sick.png",
@@ -418,25 +418,25 @@
       "source": "standards/yukkuri-library/drafts/remains/assembled/marisa_tsumuri/remains_retained.png",
       "face": "old_dead",
       "face_source": "standards/yukkuri-library/assembled/marisa_tsumuri/textures/old_dead.png",
-      "sha256": "4a5d330839f9c68f3ce15b7f14d990eb03101d56502378d84b5524c0d91b6206"
+      "sha256": "2e1c46ffe1d92de0a948411669e9365b4eff35a254c949b8358d33b61056e180"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri/remains_offered.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/marisa_tsumuri/remains_offered.png",
       "face": "dying_closed",
       "face_source": "standards/yukkuri-library/assembled/marisa_tsumuri/textures/dying_closed.png",
-      "sha256": "649ac88f0c0af837016928b41ece1a0d38e1c53a6a8749ba0dc8a9485c056d5a"
+      "sha256": "af719130d54840fa698c57d2d58d5a39be0939ea857a164c192df882ced47031"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri/remains_dissolving.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/marisa_tsumuri/remains_dissolving.png",
       "face": "dying_blank",
       "face_source": "standards/yukkuri-library/assembled/marisa_tsumuri/textures/dying_blank.png",
-      "sha256": "be12b908da67b202bb2fa209f07d37ea5402ddc84ecef08968cbbfe5bf5fcd2b"
+      "sha256": "c28dc9c3d57717f4b4858514e423f5875bae5809bb8b3dc0d88364c7eff46bec"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri/remains_stem_fruit.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/marisa_tsumuri/remains_stem_fruit.png",
       "face": "sleep",
       "face_source": "standards/yukkuri-library/assembled/marisa_tsumuri/textures/sleep.png",
-      "sha256": "db422d74599de9f6b737e9aae4f0aa2d2ef014649322f164641c68e157cea4b6"
+      "sha256": "8b6164e99255cbeaa675bc2d4a35817a14140c9168d38eaeb4cb31c2efb5cd29"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa/remains_natural.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa/remains_natural.png",
@@ -658,19 +658,19 @@
       "source": "standards/yukkuri-library/drafts/remains/assembled/remilia/remains_natural.png",
       "face": "old_dead",
       "face_source": "standards/yukkuri-library/expressions/presets/old_dead.json",
-      "sha256": "b1a44373733c519288eb8ee5aaa646e743e1109b97a41df5c394b0873e219f88"
+      "sha256": "a311899d8bcb96a95114d0b2067c03396b4cb2892d9d499504ae3a10713f8222"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/remilia/remains_starved.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/remilia/remains_starved.png",
       "face": "dry_dead",
       "face_source": "standards/yukkuri-library/expressions/presets/dry_dead.json",
-      "sha256": "42388d72cb4c52287322f568cb8a1f4cf860dc8adece12dc8764bae9b16c77b7"
+      "sha256": "149adb18ea2e88170b98c3f70c4731695c427298a17759c1a96ff2871e334ba0"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/remilia/remains_burned.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/remilia/remains_burned.png",
       "face": "blank_cry",
       "face_source": "standards/yukkuri-library/expressions/presets/blank_cry.json",
-      "sha256": "94a37ddfecf4b345a308773bf1a17ad50f8ee8831165e345bafcbc2b7cd29497"
+      "sha256": "d315e263571e6d5952a0136304029232129e3b63dac583407bb217038b481839"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/remilia/remains_crushed.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/remilia/remains_crushed.png",
@@ -688,13 +688,13 @@
       "source": "standards/yukkuri-library/drafts/remains/assembled/remilia/remains_drowned.png",
       "face": "dying_blank",
       "face_source": "standards/yukkuri-library/expressions/presets/dying_blank.json",
-      "sha256": "8576f2a9bc3afb89c9245aaa62abfd5b414364956ceb6cd656e2cc59c0815c6e"
+      "sha256": "fee93e8c35f0a5474ba3b3bd43828d330dd331ca7f4dbc55f8cd44929d467364"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/remilia/remains_frozen.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/remilia/remains_frozen.png",
       "face": "cold",
       "face_source": "standards/yukkuri-library/expressions/presets/cold.json",
-      "sha256": "b05c56b2d4eec55a6398b5cf97a232b2e7523fe10779dcf1e2a9ad01e721f318"
+      "sha256": "33966c31ad5101466a39fa96d8f5ec070cb1a95a4ccf5c287b4d711173ebee20"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/remilia/remains_sick.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/remilia/remains_sick.png",
@@ -706,25 +706,25 @@
       "source": "standards/yukkuri-library/drafts/remains/assembled/remilia/remains_retained.png",
       "face": "old_dead",
       "face_source": "standards/yukkuri-library/expressions/presets/old_dead.json",
-      "sha256": "cad1069f2b2f00fcc0ebf392423b3bf6527b781ea575997142cb4e9c0e707cf7"
+      "sha256": "0a7d7df9f8fed387f49bd789b4d28226cabb44ee431af82066f80ce7d13e2653"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/remilia/remains_offered.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/remilia/remains_offered.png",
       "face": "dying_closed",
       "face_source": "standards/yukkuri-library/expressions/presets/dying_closed.json",
-      "sha256": "ed9f0095df620cbf602607100fa8def920243f14129b28d423f5047f19bb38e3"
+      "sha256": "dc8be4df39781171c7aecde52f3888db5d07633971d405c64bc59b8ebae05367"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/remilia/remains_dissolving.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/remilia/remains_dissolving.png",
       "face": "dying_blank",
       "face_source": "standards/yukkuri-library/expressions/presets/dying_blank.json",
-      "sha256": "f236d84062d677a1b3f85ed0ccbb8dec663c46d2387713342f46ba7fa8bfd028"
+      "sha256": "08f2e5cb3d8490162cb02ac19e9faeb7b30552cba4eceb0118de1921c7eb8605"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/remilia/remains_stem_fruit.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/remilia/remains_stem_fruit.png",
       "face": "sleep",
       "face_source": "standards/yukkuri-library/subspecies/predator/assembled/remilia/textures/sleep.png",
-      "sha256": "ca53f5e3912a1eab833a1bd386cac2fbc5b50db23d98467335423d57bca9e192"
+      "sha256": "412f561bd5fadcd8a82fe672d6be0a7bc7f38720ae5b3ee2fada0c4d997f1bc8"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/flandre/remains_natural.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/flandre/remains_natural.png",
