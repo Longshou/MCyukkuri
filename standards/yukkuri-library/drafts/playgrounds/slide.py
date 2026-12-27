@@ -1,13 +1,12 @@
-"""The slide: four steps from -z, a deck at y 16 and a chute that runs out at +z; bodies touch the treads and the chute bed.
+"""The slide, all of wood: four steps from -z, a deck at y 16 and a chute that runs out at +z; bodies touch the treads and the chute bed.
 
-steel:  a tower of bent galvanised tube with pickets and a riveted teal side sheet, chequer-plate treads with worn yellow noses, and an
-        enamelled chute with rolled lips, strap bands and a track rubbed down to the metal.
-timber: posts, stepped side boards and plank treads joined by iron brackets, and a polished steel bed between teal side boards whose
-        paint is peeling.
+log:    treads and deck of split trunks on a pile of whole ones, posts with their bark on and peeled poles tied to them, and a chute that is
+        one thick trunk, hollowed out and rubbed smooth, lying on another.
+joiner: two wide cheek boards cut in one sweep from the stairs to the end of the chute, with a round window beside the deck; treads and
+        cross pieces are tenoned through them, the bed is long boards rubbed pale.
 """
 import math
-from surface import (GOLD, IRON, PLANK, TEAL, WOOD, Model, Paint, add, bar, end_grain, lerp, mul, norm, pipe, rng, rust, steel, sub, unit,
-                     wood)
+from surface import LEAF, PLANK, ROPE, WOOD, Model, Paint, add, end_grain, lerp, norm, pipe, rng, sub, wood
 
 STEPS = ((-36, 4), (-28, 8), (-20, 12), (-12, 16))
 DECK = (-4.0, 16.0)
@@ -55,355 +54,293 @@ def collision():
     return result
 
 
-# ---- chute ------------------------------------------------------------------------------------------------------------
-# The trough's section from the left foot round: underside, right outside, right top edge, right inside, bed, and back up the left.
-COLUMNS = (0, 20, 26, 27, 33, 51, 57, 58, 64)
-BED = (33, 51)
-LENGTH = 48
+LENGTH = 48                                                        # texels down the chute
 
 
-def section(h, wall):
-    return [(-wall, -1.2), (wall, -1.2), (wall, h), (9.0, h), (9.0, 0.0), (-9.0, 0.0), (-9.0, h), (-wall, h)]
-
-
-def trough(m, part, patch, drop, wall):
-    """The chute as one folded sheet whose sides end `drop` under the guard height."""
-    rows = [[(x, chute_y(z) + y, z) for x, y in section(guard(z) - drop, wall)] for z in STATIONS]
-    along = [0.0]
-    for a, b in zip(STATIONS, STATIONS[1:]):
-        along.append(along[-1] + math.hypot(b - a, chute_y(b) - chute_y(a)))
-    sec = section(4, wall)
-
-    def facing(i, j, c):
-        (xa, ya), (xb, yb) = sec[j], sec[(j + 1) % len(sec)]
-        return (yb - ya, -(xb - xa), 0.0)
-    m.grid(part, rows, patch, COLUMNS, [LENGTH * a / along[-1] for a in along], facing, 'chute', closed=True, smooth=False,
-           smooth_rows=range(1, len(rows) - 1))
-    return rows
-
-
-def lip_line(x, drop):
-    """Along the top of a side; it ends a hair outside the sheet, so their ends never share a plane."""
-    zs = [STATIONS[0] - .06, *STATIONS[1:-1], STATIONS[-1] + .05]
-    return [(x, chute_y(z) + guard(z) - drop, z) for z in zs]
-
-
-def seam_rows():
-    return range(10, LENGTH - 4, 12)
-
-
-def worn_track(p, key, ramp, step, width):
-    """The middle of the bed rubbed down by many bodies: one long ragged patch that widens to the bottom, and loose streaks beside it."""
-    r = rng(key)
-    for x in range(BED[0] + 2, BED[1] - 2):
-        off = abs(x - (BED[0] + BED[1] - 1) / 2)
-        for y in range(5, LENGTH):
-            if off < width * (y / LENGTH) ** .6 - r.random() * .8:
-                p.set(x, y, ramp, step + (.5 if off < 1 else 0))
-        for _ in range(2):
-            y = r.randint(4, LENGTH - 6)
-            for v in range(y, y + r.randint(3, 7)):
-                p.add(x, v, .5)
-
-
-# ---- steel ------------------------------------------------------------------------------------------------------------
-def chequer(w, h, key):
-    """Chequer plate: raised lozenges leaning one way and the other, rubbed flat where everybody steps."""
-    p, r = Paint(w, h, IRON, 2), rng(key)
-    for v in range(h):
-        for u in range(w):
-            x, y = u % 4, v % 4
-            if (x, y) in ((0, 1), (1, 0), (2, 2), (3, 3)):
-                trodden = abs(u - w / 2) < w / 4 and r.random() < .35
-                p.add(u, v, .5 if trodden else 1)
-            elif (x, y) in ((1, 1), (2, 3)):
-                p.add(u, v, -.5)
+# ---- log --------------------------------------------------------------------------------------------------------------
+def rings(w, h, key, cy=None, bark=True):
+    """A sawn trunk: growth rings round the heart, a dark line of bark where the cut ends."""
+    p, r = Paint(w, h, PLANK, 3), rng(key)
+    cx, cy = (p.w - 1) / 2, (p.h - 1) / 2 if cy is None else cy
+    far = max(cx, .5)
+    for y in range(p.h):
+        for x in range(p.w):
+            d = math.hypot(x - cx, y - cy)
+            if bark and d > far - .35:
+                p.set(x, y, WOOD, 1)
+            elif round(d) % 2 == 1:
+                p.add(x, y, -.5 if r.random() < .8 else -1)
+            elif d < .8:
+                p.add(x, y, -1)
     return p
 
 
-def steel_steps(m):
-    part = m.part('steps')
-    tread = chequer(18, 9, 'tread')
-    nose = Paint(18, 1, GOLD, 2)
-    r = rng('nose')
-    for u in range(18):
-        worn = r.random() < (.7 if 5 < u < 13 else .15)
-        tread.set(u, 0, *((IRON, 3.5) if worn else (GOLD, 3)))
-        tread.add(u, 8, -1.5)
-        if worn:
-            nose.set(u, 0, IRON, 3)
-    riser = Paint(18, 4, IRON, 1)
-    riser.row(0, -1)
-    riser.row(1, -.5)
-    for u in range(2, 16, 3):
-        riser.set(u, 2, IRON, 0)
-        riser.set(u + 1, 2, IRON, 0)
-    for i, (z0, top) in enumerate(STEPS):
-        z1 = z0 + 8 if i < 3 else 1
-        m.box(part, (-9.0, 0.0, z0), (9.0, top - 1.0, z1), {'north': ('riser', riser)})
-        m.box(part, (-9.0, top - 1.0, z0 - .4), (9.0, top, z1 if i < 3 else DECK[0]), {
-            'up': ('tread', tread), 'north': ('nose', nose), 'down': ('nose_under', Paint(18, 2, IRON, .5))})
-    back = sheet(18, 15, 'back')
-    m.box(part, (-9.0, 0.0, 0.0), (9.0, 14.6, 1.0), {'south': ('back', back)})
-
-
-def sheet(w, h, key):
-    """A painted sheet with pressed fields: each field is sunk, so its top and left edge lie in shade and the others catch the light.
-    Rivets sit between the fields, a few with a rust run, and rain has splashed soil on the lowest row."""
-    p, r = Paint(w, h, TEAL, 2), rng(key)
-    p.grain(key, .02, (3, 5), 'x', .5, .8)
-    fw, fh = 12, 9
-    for v in range(h):
-        for u in range(w):
-            x, y = u % fw, (h - 1 - v) % fh
-            if 2 <= x <= fw - 2 and 2 <= y <= fh - 2:
-                p.add(u, v, -.5)
-                if x == 2 or y == fh - 2:
-                    p.add(u, v, -.5)
-                elif x == fw - 2 or y == 2:
-                    p.add(u, v, 1)
-    for u in range(0, w, fw):
-        for v in range(h - 1, -1, -fh):
-            if v < h - 1:
-                p.set(u, v, IRON, 3)
-                if r.random() < .4:
-                    rust(p, u, v + 1, f'{key}{u}.{v}', 2)
-    p.row(h - 1, -1)
-    u = r.randint(0, 3)
-    while u < w:
-        n = r.randint(2, 6)
-        for x in range(u, u + n):
-            p.set(x, h - 1, WOOD, r.choice((1, 1.5)))
-        u += n + r.randint(2, 7)
+def bark(w, h, key, step=1.5):
+    """Bark along the trunk: long ridges and a few dark cracks between them."""
+    p, r = Paint(w, h, WOOD, step, True), rng(key)
+    for x in range(p.w):
+        y = -r.randint(0, 5)
+        while y < p.h:
+            n, d = r.randint(5, 12), r.choice((-.5, 0, 0, 0, .5))
+            for v in range(max(0, y), min(p.h, y + n)):
+                p.add(x, v, d)
+            if r.random() < .4:
+                p.add(x, y + n, -1)
+            y += n + 1
     return p
 
 
-def bent(points, bend=1.6):
-    """A tube's centre line with its corners rounded off in two pieces."""
-    out = [points[0]]
-    for a, b, c in zip(points, points[1:], points[2:]):
-        out += [add(b, mul(unit(sub(a, b)), bend)), add(mul(b, .6), mul(add(add(b, mul(unit(sub(a, b)), bend)), add(b, mul(unit(sub(c, b)), bend))), .2)),
-                add(b, mul(unit(sub(c, b)), bend))]
-    return out + [points[-1]]
+def round_log(m, part, a, b, r, key, sides=8, paint=None, up=(0.0, 1.0, 0.0)):
+    n = norm(sub(b, a))
+    d = max(2, round(2 * r))
+    m.sweep(part, pipe(r, sides), [a, b], paint or bark(max(6, round(math.tau * r)), max(2, round(n)), key), key, smooth=True, up=up,
+            cap=rings(d, d, key + 'end', bark=r > 1.2))
 
 
-def tube_paint(length, key, step=2.5):
-    p = steel(6, max(2, round(length)), key, step, 'y')
-    for x, d in enumerate((-.5, .5, 1, .5, -.5, -1)):
-        p.col(x, d)
-    return p
+def split_log(m, part, z0, z1, top, reach, key, foot=False):
+    """Half a trunk laid across with its flat side up: a tread. The bark hangs below, the ends show the rings."""
+    w = (z1 - z0) / 2
+    section = [(-w, 0), (w, 0), (w * .93, -1.5), (w * .66, -3.05), (w * .3, -3.85), (-w * .3, -3.85), (-w * .66, -3.05), (-w * .93, -1.5)]
+    flat = round(2 * w)
+    p = bark(flat + 13, 20, key)
+    face = wood(flat, 20, key + 'face', PLANK, 3, 'y')
+    r = rng(key + 'wear')
+    for v in range(20):
+        for u in range(flat):
+            p.px[v][u] = face.px[v][u]
+        for u in (0, flat - 1):
+            p.add(u, v, .5 if r.random() < .6 else 0)
+        if foot and 5 < v < 14:                                      # rubbed pale where everybody climbs
+            for u in range(1, flat - 1):
+                if r.random() < .5:
+                    p.add(u, v, .5)
+    p.shade(2, 4 + r.randint(0, 8), 3, 12 + r.randint(0, 6), -1)      # one drying crack
+    m.sweep(part, section, [(-reach, top, (z0 + z1) / 2), (reach, top, (z0 + z1) / 2)], p, key,
+            cap=rings(round(2 * w), 8, key + 'end', cy=4))
 
 
-def length(path):
-    return sum(norm(sub(b, a)) for a, b in zip(path, path[1:]))
+def lashing(m, part, at, r, key, up=(0.0, 0.0, 1.0)):
+    """Rope wound round a post where a rail is tied on."""
+    p = Paint(8, 3, ROPE, 2.5)
+    for v in range(3):
+        for u in range(8):
+            p.add(u, v, (-.5, .5, -1)[(v + u // 3) % 3])
+    m.sweep(part, pipe(r, 8), [add(at, (0, -1.25, 0)), add(at, (0, 1.25, 0))], p, 'lashing', smooth=True, up=up, cap=Paint(3, 3, ROPE, 1.5))
 
 
-def steel_slide():
-    m = Model('yukkuri_slide')
-    steel_steps(m)
-    panels, rails, chute = m.part('panels'), m.part('handrails'), m.part('chute')
-    side = sheet(38, 18, 'side')
-    outline = [(-36.6, 0.0), (1.0, 0.0), (1.0, 17.2), (-12.2, 17.2), (-36.6, 5.2)]
-    for s in (-1, 1):
-        x = s * 9.75
-        for face, sign in ((s * 9.2, -s), (s * 9.87, s)):
-            m.polygon(panels, [(face, y, z) for z, y in outline], (sign, 0, 0), side, lambda p: (p[2] + 37, 18 - p[1]), 'side')
-        flange = steel(8, 28, 'flange', 2, 'y')                      # the folded top edge of the sheet
-        for v in range(3, 28, 5):
-            flange.set(3, v, IRON, 4)
-        m.sweep(rails, bar(1.5, .8, .15), [(s * 9.6, 5.0, -37.0), (s * 9.6, 17.2, -12.2), (s * 9.6, 17.2, -4.0)], flange, 'flange')
-
-        # One bent tube makes the front post and the handrail; the deck posts and pickets are welded in under it.
-        line = bent([(x, .3, -37.0), (x, 9.3, -37.0), (x, 21.25, -12.0), (x, 21.25, -4.6), (x, .3, -4.6)])
-        m.sweep(rails, pipe(.78, 6), line, tube_paint(length(line), 'rail'), 'rail', smooth=True, up=(1, 0, 0))
-        for z in (-21.0, .4):
-            top = rail_y(z) - .8 if z < 0 else 21.6
-            m.sweep(rails, pipe(.82, 6), [(s * 9.8, top, z), (s * 9.8, .3, z)], tube_paint(18, 'post'), 'post', smooth=True, up=(0, 0, 1),
-                    cap=Paint(3, 3, IRON, 3))
-        for z in (-33, -29, -25, -17, -13, -8.4):
-            foot = 5.2 + (z + 36.6) * 12 / 24.4 if z < -12.2 else 17.2
-            m.sweep(rails, pipe(.36, 4), [(x, rail_y(z) - 1.1, z), (x, foot, z)], tube_paint(5, 'picket', 2), 'picket', smooth=True, up=(0, 0, 1))
-        plate = Paint(4, 4, IRON, 1.5)
-        plate.set(0, 0, IRON, 3.5)
-        plate.set(3, 3, IRON, 3.5)
-        for z in (-37.0, -21.0, -4.6, .4):
-            m.block(rails, (min(s * 8.95, s * 10.75), 0, z - 1.05), (max(s * 8.95, s * 10.75), .5, z + 1.05), lambda w, h, k, f: plate if f == 'up' else Paint(w, h, IRON, 1),
-                    'plate')
-
-    p = Paint(64, LENGTH, TEAL, 2.5, wrap=True)
-    p.fill(0, 0, 20, LENGTH, TEAL, 1)
-    p.grain('enamel', .05, (2, 6), 'y', .5, .6)
-    p.shade(BED[0], 0, BED[1], LENGTH, .5)
-    for x in (BED[0], BED[1] - 1):
-        p.col(x, -1)
-    for x in (BED[0] - 1, BED[1]):
-        p.col(x, -.5)
-    worn_track(p, 'track', IRON, 3, 4.5)
-    for v in seam_rows():                                            # lapped sheets: a dark joint and the lit edge below it
-        p.row(v, -1.5)
-        p.row(v + 1, .5)
-        for x in (24, 30, 36, 47, 53, 60):
-            p.set(x, v + 2, IRON, 3.5)
-    for v, x in zip(seam_rows(), (24, 60, 60)):                      # rust running from a few of the joint bolts
-        rust(p, x, v + 3, f'chute{v}', 2)
-    rows = trough(m, chute, p, .75, 9.95)
-    cap = Paint(22, 8, TEAL, 1.5)
-    m.polygon(chute, rows[-1], (0, 0, 1), cap, lambda q: (q[0] + 11, 7 - (q[1] - LIP_Y)), 'chute_end')
-    m.polygon(chute, rows[0], (0, 0, -1), cap, lambda q: (q[0] + 11, 23 - q[1]), 'chute_end')
-    lip = Paint(6, LENGTH, TEAL, 3)
-    for x, d in enumerate((-.5, 0, .5, .5, 0, -1)):
-        lip.col(x, d)
-    for v in range(LENGTH):
-        if rng(f'lip{v}').random() < .22:                            # paint gone where bodies hold on
-            lip.set(2, v, IRON, 3.5)
-            lip.set(3, v, IRON, 3)
-    for s in (-1, 1):
-        m.sweep(chute, pipe(.76, 6), lip_line(s * 9.72, .76), lip, 'lip', smooth=True, cap=Paint(3, 3, TEAL, 1.5))
-    m.sweep(chute, pipe(.6, 6), [(-9.0, LIP_Y - .45, 39.3), (9.0, LIP_Y - .45, 39.3)], Paint(6, 18, IRON, 3), 'run_lip', smooth=True)
-    band = Paint(40, 2, IRON, 2.5)
-    band.row(1, -1)
-    for x in (2, 13, 27, 37):
-        band.set(x, 0, IRON, 4)
-    for z in (9.0, 20.5, 32.0):
-        y, h = chute_y(z), guard(z) - 1.6
-        line = [(10.2, h), (10.2, -1.45), (-10.2, -1.45), (-10.2, h)]
-        slope = -K if z < RUN[0] else -K * .85
-        rows = [[(a, y + b + d * slope, z + d) for a, b in line] for d in (-.8, .8)]
-        m.grid(rails, rows, band, [0, 9, 31, 40], [0, 2], lambda i, j, c, y=y: ((1, 0, 0), (0, -1, 0), (-1, 0, 0))[j], 'band', smooth=False)
-    leg = tube_paint(7, 'leg', 2)
-    for s in (-1, 1):
-        m.sweep(rails, pipe(.6, 6), [(s * 8.6, chute_y(20.5) - 1.3, 20.5), (s * 9.9, .25, 20.5)], leg, 'leg', smooth=True, up=(0, 0, 1))
-        m.sweep(rails, pipe(.55, 6), [(s * 8.6, LIP_Y - .9, 36.0), (s * 8.6, .05, 36.0)], leg, 'leg', smooth=True, up=(0, 0, 1))
-    m.sweep(rails, pipe(.45, 5), [(-9.0, 3.4, 20.5), (9.0, 3.4, 20.5)], tube_paint(18, 'tie', 2), 'tie', smooth=True)
-    return m
+TRUNK = (11.6, 1.0, 7.2)                                             # half width, height of the widest place over the bed, depth below it
+HOLLOW = ((-9.0, None), (-8.75, 1.7), (-7.3, .4), (-4.6, 0.0), (4.6, 0.0), (7.3, .4), (8.75, 1.7), (9.0, None))
+LOG_STATIONS = [.9, 3.0, 8.0, 13.0, 18.0, 23.0, 28.0, RUN[0], 33.5, 36.0, RUN[1], CHUTE_END - .1]
 
 
-# ---- timber -----------------------------------------------------------------------------------------------------------
-def boards(ramp, step):
-    """A material for block(): sawn boards along the longer side, end grain on the small ends."""
-    def paint(w, h, key, face):
-        if max(w, h) <= 3 or (face in ('north', 'south') and w <= 3):
-            return end_grain(w, h, key, ramp, step + .5)
-        p = wood(w, h, key, ramp, step, 'x' if w >= h else 'y')
-        return p.bevel(.5, 1)
-    return paint
+def trunk_side(z, s):
+    """The bark's line from the rim down to the belly of the trunk, or to the grass where it lies on the ground."""
+    wide, mid, deep = TRUNK
+    y, h = chute_y(z), guard(z)
+    end = math.asin(min(1.0, max(0.0, (y + mid - .03) / deep)))
+    line = [(wide * math.sqrt(1 - ((h - mid) / 16) ** 2), h)]
+    line += [(wide * math.cos(end * k / 5), mid - deep * math.sin(end * k / 5)) for k in range(6)]
+    return [(s * x, y + v, z) for x, v in line]
 
 
-def timber_slide():
+def log_slide():
     m = Model('yukkuri_slide')
     steps, panels, rails, chute = m.part('steps'), m.part('panels'), m.part('handrails'), m.part('chute')
-    # Two boards make a tread; the front one is rounded and pale where it is stepped on.
-    for i, (z0, top) in enumerate(STEPS):
-        z1 = z0 + 8 if i < 3 else DECK[0]
-        riser = wood(18, 4, f'riser{i}', WOOD, 1)
-        riser.row(0, -1)
-        m.box(steps, (-9.0, 0.0, z0 + .4), (9.0, top - 1.4, z1 if i < 3 else .8), {'north': (f'riser{i}', riser)})
-        for j, (a, b) in enumerate(((z0 - .4, z0 + 3.6), (z0 + 3.85, z1))):
-            top_paint = wood(18, 4, f'tread{i}{j}', PLANK, 2.5)
-            top_paint.row(3, -1)
-            top_paint.row(0, .5)
-            for u in range(5, 13):
-                if j == 0 and rng(f'foot{i}{u}').random() < .7:
-                    top_paint.add(u, 0, .5)
-                    top_paint.add(u, 1, .5)
-            for u in (1, 16):
-                top_paint.set(u, 1, IRON, .5)
-            front = wood(18, 1, f'front{i}{j}', PLANK, 1.5)
-            m.box(steps, (-9.0, top - 1.4, a), (9.0, top, b), {'up': (f'tread{i}{j}', top_paint), 'north': (f'front{i}{j}', front),
-                                                               'down': ('under', Paint(4, 2, WOOD, .5))})
-    back = Paint(18, 15, WOOD, 1.5)
-    for k in range(4):
-        plank = wood(18, 4, f'back{k}', WOOD, 1.5)
-        for v in range(4):
-            for u in range(18):
-                if k * 4 + v < 15:
-                    back.px[k * 4 + v][u] = plank.px[v][u]
-                    if v == 3:
-                        back.add(u, k * 4 + v, -1)
-    m.box(steps, (-9.0, 0.0, 0.0), (9.0, 14.6, .8), {'south': ('back', back)})
-
-    bracket = Paint(3, 3, IRON, 1.5).bevel(1, .5)
-    bracket.set(1, 1, IRON, 3.5)
+    # Treads: split trunks, each reaching back under the next.
+    for i, (z0, top) in enumerate(STEPS[:-1]):
+        split_log(m, steps, z0, z0 + 10.5, top, (9.7, 9.4, 9.8)[i], f'tread{i}', True)
+    split_log(m, steps, -12.0, -5.65, 16.0, 9.6, 'deck0', True)
+    split_log(m, steps, -5.55, .85, 16.0, 9.8, 'deck1')
+    # What they rest on: a pile of whole trunks.
+    for k, (z, y, r, reach) in enumerate(((-22.9, 2.0, 2.0, 9.2), (-14.7, 4.0, 4.0, 9.5), (-6.6, 4.0, 4.0, 9.1), (-10.7, 8.5, 2.05, 9.6), (-2.3, 9.1, 2.6, 9.3),
+                                          (-18.7, 1.4, 1.4, 9.4), (-1.3, 1.5, 1.5, 9.5))):
+        round_log(m, panels, (-reach, y + .03, z), (reach, y + .03, z), r, f'pile{k}', 10 if r > 3 else 8)
+    peeled = wood(6, 27, 'peeled', PLANK, 2.5, 'y', True)
+    for u in range(6):
+        peeled.col(u, (.5, .5, 0, -.5, -1, 0)[u])
     for s in (-1, 1):
-        # Side boards stepped like the stairs, each a little proud of or behind the next.
-        for k, (z0, top) in enumerate(STEPS):
-            shift = (.0, .22, .08, .3)[k]
-            lo, hi = sorted((s * (9.15 + shift / 2), s * (9.95 + shift)))
-            m.block(panels, (lo, top - 4 + (.12 if k else 0), z0 - .3), (hi, top - .1, .4), boards(PLANK, 2 - .5 * (k % 2)), f'board{k}', skip=('down',))
-        lo, hi = sorted((s * 9.3, s * 10.1))
-        m.block(panels, (lo, 17.6, -11.6), (hi, 20.2, -3.6), boards(PLANK, 2), 'guard_board')
-        x = s * 9.85
-        post = wood(8, 23, 'post', WOOD, 2, 'y')
-        post.shade(0, 21, 8, 23, -1)
-        head = end_grain(3, 3, 'head', WOOD, 3)
-        for z, top in ((-37.2, 10.9), (-20.6, 18.7), (-4.4, 23.0), (.6, 23.0)):
-            m.sweep(rails, bar(2.1, 2.1, .3), [(x, top - .4, z), (x, .02, z)], post, 'post', up=(0, 0, 1))
-            m.sweep(rails, bar(2.1, 2.1, .3), [(x, top, z), (x, top - .4, z)], Paint(8, 1, WOOD, 3), 'post_head', up=(0, 0, 1), cap=head,
-                    size=lambda i: .72 if i == 0 else 1)
-        beam = wood(8, 28, 'beam', PLANK, 2.5, 'y')
-        for a, b, w in (((x, 9.3, -36.9), (x, 17.2, -20.4), 1.3), ((x, 17.2, -20.4), (x, 21.3, -11.8), 1.42), ((x, 21.3, -11.8), (x, 21.3, -4.5), 1.3)):
-            m.sweep(rails, bar(w, w + .1, .25), [a, b], beam, 'beam')
-        picket = wood(6, 6, 'picket', PLANK, 1.5, 'y')
-        for z, foot in ((-32.4, 4), (-25.4, 8), (-15.6, 12)):
-            m.sweep(rails, bar(1.0, 1.2, .2), [(x, rail_y(z) - 1.4, z), (x, foot - .3, z)], picket, 'picket', up=(0, 0, 1))
-        # Iron angle plates on the posts, bolted through.
-        face = s * 10.98
-        for z, y in ((-37.2, 2.0), (-20.6, 2.0), (-20.6, 10.0), (-4.4, 2.0), (-4.4, 14.0), (.6, 14.0), (.6, 2.0)):
-            lo, hi = sorted((s * 10.6, face))
-            m.box(rails, (lo, y - 1.2, z - 1.2), (hi, y + 1.2, z + 1.2), {
-                ('east' if s > 0 else 'west'): ('bracket', bracket), 'up': ('bracket_edge', Paint(1, 1, IRON, 3)),
-                'north': ('bracket_edge', Paint(1, 1, IRON, 3)), 'south': ('bracket_edge', Paint(1, 1, IRON, 3))})
+        x = s * 11.2
+        for k, (z, top) in enumerate(((-35.6, 12.2), (-19.4, 19.6), (-10.9, 24.2), (-1.1, 24.2))):
+            round_log(m, rails, (x, .03, z), (x + s * .15, top, z + (.2, -.3, .1, 0)[k]), 1.5, f'post{k}', 8, up=(0, 0, 1))
+            rail = rail_y(z) - .9 if z < -12 else 21.3
+            lashing(m, rails, (x - s * .1, rail, z), 1.95, f'lash{k}')
+        inner = s * 9.75
+        for drop in (0, 6.2):                                        # peeled poles tied to the inside of the posts
+            lo, hi = (-37.4, 9.0 - drop), (-10.2, 22.05 - drop)
+            if drop:
+                lo = (-34.6, 10.35 - drop)
+            m.sweep(rails, pipe(.85, 6), [(inner, lo[1], lo[0]), (inner, hi[1], hi[0])], peeled, 'pole', smooth=True, cap=rings(2, 2, 'pole_end', bark=False))
+        for y in (21.3, 18.3):
+            m.sweep(rails, pipe(.8, 6), [(inner + s * .1, y, -13.0), (inner + s * .1, y, .8)], peeled, 'pole', smooth=True, cap=rings(2, 2, 'pole_end', bark=False))
 
-    p = Paint(64, LENGTH, IRON, 3, wrap=True)
-    p.fill(0, 0, 20, LENGTH, IRON, 1)
-    p.grain('sheet', .10, (4, 9), 'y', .5, .5)
-    for x in (BED[0], BED[1] - 1):
-        p.col(x, -1.5)
-    for x in (BED[0] + 1, BED[1] - 2):
-        p.col(x, -.5)
-    worn_track(p, 'polish', IRON, 3.5, 6)
-    for v in seam_rows():
-        p.row(v, -1)
-        for x in (34, 39, 44, 49):
-            p.set(x, v + 1, IRON, 1)
-    rows = trough(m, chute, p, 1.2, 9.24)
-    m.polygon(chute, rows[-1], (0, 0, 1), Paint(22, 8, IRON, 2), lambda q: (q[0] + 11, 7 - (q[1] - LIP_Y)), 'chute_end')
-    m.polygon(chute, rows[0], (0, 0, -1), Paint(22, 8, IRON, 1), lambda q: (q[0] + 11, 23 - q[1]), 'chute_start')
-    m.sweep(chute, pipe(.6, 6), [(-9.0, LIP_Y - .45, 39.3), (9.0, LIP_Y - .45, 39.3)], Paint(6, 18, IRON, 3.5), 'run_lip', smooth=True)
-    # Side boards: teal paint over wood, peeled along the top edge and at the foot.
-    paint = Paint(16, LENGTH, TEAL, 2, wrap=True)
-    paint.grain('peel', .12, (2, 6), 'y', .5, .5)
-    r = rng('peel')
-    for v in range(LENGTH):
-        for u in range(16):
-            edge = u in (5, 6, 7, 13, 14, 15, 0)
-            if r.random() < (.33 if edge else .07):
-                for i in range(r.randint(1, 4)):
-                    paint.set(u, v + i, PLANK, 2.5 if edge else 2)
-    for v in seam_rows():
-        paint.row(v, -1)
+    # The chute: one thick trunk, hollowed out and rubbed smooth.
+    along = [0.0]
+    for a, b in zip(LOG_STATIONS, LOG_STATIONS[1:]):
+        along.append(along[-1] + math.hypot(b - a, chute_y(b) - chute_y(a)))
+    vs = [LENGTH * a / along[-1] for a in along]
+    inner = Paint(31, LENGTH, PLANK, 2.5)
+    grain = wood(31, LENGTH, 'hollow', PLANK, 2.5, 'y')
+    inner.px = grain.px
+    inner.grain('hollow+', .05, (4, 10), 'y', .5, .3)
+    for u, d in ((0, 0), (5, -.5), (6, -1), (7, -.5), (23, -.5), (24, -1), (25, -.5)):
+        inner.col(u, d)
+    r = rng('slid')
+    for x in range(9, 22):                                           # the way everybody slides
+        off = abs(x - 15)
+        for y in range(3, LENGTH):
+            if off < 5.5 * (y / LENGTH) ** .4 - r.random():
+                inner.add(x, y, .5 if off > 2 else 1)
+    for x, y0, y1 in ((8, 6, 17), (22, 20, 35), (3, 26, 38), (28, 8, 20)):
+        inner.shade(x, y0, x + 1, y1, -1)
+    rows = [[(x, chute_y(z) + (guard(z) if y is None else y), z) for x, y in HOLLOW] for z in LOG_STATIONS]
+    m.grid(chute, rows, inner, [0, 5, 7, 10, 21, 24, 26, 31], vs, lambda i, j, c: (-c[0] * .2, 1, 0), 'hollow', smooth=True,
+           smooth_rows=range(1, len(rows) - 1))
+    rim = Paint(3, LENGTH, PLANK, 3.5)
+    rim.grain('rim', .12, (2, 5), 'y', .5, .3)
+    rim.col(2, -1)
+    outer = bark(18, LENGTH, 'trunk')
+    outer.wrap = False
+    for u in range(7, 18):                                           # moss creeps up from where it lies in the grass
+        reach = 17 - abs(u - 12) + rng(f'moss{u}').randint(-2, 2)
+        for v in range(LENGTH - reach, LENGTH):
+            outer.set(u, v, LEAF, rng(f'm{u // 2}.{v // 2}').choice((1, 1.5, 1.5, 2)))
+    face = rings(26, 18, 'butt', cy=8, bark=False)
     for s in (-1, 1):
-        for a, b in ((-1.3, 2.15), (2.3, 0)):                        # two boards on edge, one above the other
-            rows = []
-            for z in STATIONS:
-                top = b if b else guard(z)
-                y, z = chute_y(z), z + (-.08 if z == STATIONS[0] else .05 if z == STATIONS[-1] else 0)
-                x0, x1 = (9.12, 10.4) if b else (9.12, 10.5)
-                rows.append([(s * q, y + w, z) for q, w in ((x0, a), (x1, a), (x1, top - .3), (x1 - .3, top), (x0 + .3, top), (x0, top - .3))])
-            sec = ((0, -1), (1, 0), (.7, .7), (0, 1), (-.7, .7), (-1, 0))
-            m.grid(chute, rows, paint, [0, 2, 6, 7, 8, 9, 14], [LENGTH * k / (len(rows) - 1) for k in range(len(rows))],
-                   lambda i, j, c, s=s: (s * sec[j][0], sec[j][1], 0), 'side_board', closed=True, smooth=False, smooth_rows=range(1, len(rows) - 1))
-            for k, n in ((0, -1), (-1, 1)):
-                m.polygon(chute, rows[k], (0, 0, n), end_grain(3, 5, 'board_end', PLANK, 2.5), lambda q, r0=rows[k][0]: (abs(q[0]) - 9, 4.5 - (q[1] - r0[1])), 'board_end')
-        # A crossed pair of posts carries the chute half way down, a block its end.
-        m.sweep(rails, bar(1.6, 1.6, .25), [(s * 9.0, chute_y(20) - 1.3, 20.0), (s * 9.8, .2, 20.0)], wood(8, 7, 'prop', WOOD, 2, 'y'), 'prop', up=(0, 0, 1))
-        lo, hi = sorted((s * 7.4, s * 10.2))
-        m.block(rails, (lo, 0, 34.6), (hi, LIP_Y - 1.25 + .9, 37.4), boards(WOOD, 2), 'sill')
-    m.sweep(rails, bar(1.2, 1.4, .2), [(-9.2, 3.2, 20.0), (9.2, 3.2, 20.0)], wood(8, 18, 'tie', WOOD, 2, 'y'), 'tie')
+        side = [trunk_side(z, s) for z in LOG_STATIONS]
+        m.grid(chute, side, outer, [0, 5, 7, 10, 13, 16, 18], vs, lambda i, j, c, s=s: (s, -.2 if j == 0 else -.6 * j, 0), 'trunk', smooth=True,
+               smooth_rows=range(1, len(side) - 1))
+        m.grid(chute, [[(s * 9.0, line[0][1], line[0][2]), line[0]] for line in side], rim, [0, 3], vs, lambda i, j, c: (0, 1, 0), 'rim', smooth=False)
+        for z, n in ((LOG_STATIONS[0], -1), (LOG_STATIONS[-1], 1)):
+            y = chute_y(z)
+            half = trunk_side(z, s)
+            bottom = half[-1][1]
+            ring = half + ([(0.0, bottom, z)] if abs(half[-1][0]) > .01 else [])
+            ring += [(s * q, y + (guard(z) if v is None else v), z) for q, v in ((0.0, 0.0), (4.6, 0.0), (7.3, .4), (8.75, 1.7), (9.0, None))]
+            m.polygon(chute, ring, (0, 0, n), face, lambda q, y=y: (13 + q[0], 8.5 - (q[1] - y - 1)), 'butt')
+    # Two sawn-off branches, and the trunk it lies on.
+    for s, z, h, r, out in ((1, 11.5, .6, 1.7, (3.4, 1.7, 1.2)), (-1, 24.0, 1.2, 1.3, (2.6, 1.6, -1.0))):
+        foot = (s * 10.9, chute_y(z) + h, z)
+        round_log(m, chute, foot, add(foot, (s * out[0], out[1], out[2])), r, f'branch{s}', 8)
+    y = chute_y(17.0) + TRUNK[1] - TRUNK[2]
+    round_log(m, panels, (-13.4, y / 2 + .1, 17.0), (13.0, y / 2 + .1, 17.0), y / 2 + .05, 'cradle', 8)
     return m
 
 
-STYLES = {'steel': steel_slide, 'timber': timber_slide}
+# ---- joiner -----------------------------------------------------------------------------------------------------------
+HOLE = (-5.6, 19.1, 2.5)                                             # a round window beside the deck
+
+
+def outline():
+    """The cheek board from the side, (z, y): up the stairs, level at the deck, down with the chute, and a low arch under it."""
+    top = [(-37.6, 0.0), (-37.6, 8.4), (-37.0, 9.9), (-35.6, 10.9), (-15.0, 20.9), (-12.0, 22.1), (-8.6, 22.6), (-2.6, 22.6), (0.0, 22.3)]
+    top += [(z, chute_y(z) + guard(z) + .3) for z in (2.0, 4.0, 6.5, 12.0, 18.0, 24.0, 29.0, 33.0, 36.0)]
+    top += [(38.4, 4.0), (39.6, 3.0), (40.0, 1.6), (40.0, 0.0), (33.6, 0.0)]
+    arch = [(32.0, 1.3), (29.0, 2.2), (24.0, 3.9), (18.0, 6.0), (13.0, 7.2), (9.0, 7.0), (6.2, 5.4), (4.6, 3.0), (4.0, 0.0)]
+    return top + arch
+
+
+def joiner_slide():
+    m = Model('yukkuri_slide')
+    steps, panels, rails, chute = m.part('steps'), m.part('panels'), m.part('handrails'), m.part('chute')
+    line = outline()
+    cheek = Paint(78, 24, PLANK, 2)
+    for k, v0 in enumerate(range(0, 24, 6)):                         # four wide boards glued edge to edge
+        plank = wood(78, 6, f'cheek{k}', PLANK, (3.5, 3, 3.5, 3)[k])
+        for v in range(6):
+            cheek.px[v0 + v] = plank.px[v]
+        if k:
+            cheek.row(v0, -1)
+    z0, y0, r = HOLE
+    cut = [(z0 + r * math.sin(math.pi * k / 6), y0 + r * math.cos(math.pi * k / 6)) for k in range(7)]
+    k = next(i for i in range(len(line)) if line[i][0] <= z0 < line[i + 1][0])
+    a, b = line[k], line[k + 1]
+    peak = (z0, lerp(a[1], b[1], (z0 - a[0]) / (b[0] - a[0])))
+    front = line[:k + 1] + [peak] + [(2 * z0 - z, y) for z, y in cut] + [(z0, 0.0)]
+    rear = [peak] + line[k + 1:] + [(z0, 0.0)] + cut[::-1]
+    edge = Paint(2, 128, PLANK, 3.5, True)
+    edge.grain('edge', .12, (3, 7), 'y', .5, .4)
+    edge.col(1, -.5)
+    for s in (-1, 1):
+        for x, sign in ((s * 9.0, -s), (s * 10.5, s)):
+            for half in (front, rear):
+                m.polygon(panels, [(x, y, z) for z, y in half], (sign, 0, 0), cheek, lambda p: (p[2] + 38, 24 - p[1]), 'cheek')
+        walk = [i for i in range(len(line)) if line[i][1] > 0 or line[(i + 1) % len(line)][1] > 0]
+        far = 0.0
+        for i in walk:
+            (za, ya), (zb, yb) = line[i], line[(i + 1) % len(line)]
+            n = math.hypot(zb - za, yb - ya)
+            face = (0, zb - za, -(yb - ya))                           # the outline runs over the top towards +z: its left side is outside
+            v = far % 100
+            m.quad(panels, [(s * 9.0, ya, za), (s * 10.5, ya, za), (s * 10.5, yb, zb), (s * 9.0, yb, zb)], face, m.reg(edge, 'edge'),
+                   [(0, v), (2, v), (2, v + n), (0, v + n)])
+            far += n
+        whole = cut + [(2 * z0 - z, y) for z, y in cut[-2:0:-1]]
+        for (za, ya), (zb, yb) in zip(whole, whole[1:] + whole[:1]):
+            m.quad(panels, [(s * 9.0, ya, za), (s * 10.5, ya, za), (s * 10.5, yb, zb), (s * 9.0, yb, zb)],
+                   (0, y0 - (ya + yb) / 2, z0 - (za + zb) / 2), m.reg(edge, 'edge'), [(0, 0), (2, 0), (2, 1.4), (0, 1.4)])
+
+    # Thick treads on darker risers, their tenons pushed through the cheeks and pegged.
+    tenon = end_grain(5, 2, 'tenon', WOOD, 3)
+    for i, (a, top) in enumerate(STEPS):
+        b = a + 8 if i < 3 else 1.0
+        riser = wood(18, 4, f'riser{i}', WOOD, 1.5)
+        riser.row(0, -1)
+        m.box(steps, (-9.0, 0.0, a + .6), (9.0, top - 1.5, b + (.6 if i < 3 else 0)), {'north': (f'riser{i}', riser)})
+        tread = wood(18, round(b - a), f'tread{i}', PLANK, 3)
+        tread.row(tread.h - 1, -1)
+        for v in range(4):
+            for u in range(4, 14):
+                if rng(f'foot{i}.{u}.{v}').random() < .6 - .12 * v:
+                    tread.add(u, v, .5)
+        nose = wood(18, 2, f'nose{i}', PLANK, 2)
+        nose.row(0, 1)
+        m.box(steps, (-9.0, top - 1.5, a - .4), (9.0, top, b), {'up': (f'tread{i}', tread), 'north': (f'nose{i}', nose), 'down': ('under', Paint(4, 2, WOOD, .5))})
+        for s in (-1, 1):
+            lo, hi = sorted((s * 10.4, s * 11.15))
+            c = a + 3.4
+            m.box(rails, (lo, top - 1.8, c - 2.2), (hi, top - .1, c + 2.2), {('east' if s > 0 else 'west'): ('tenon', tenon), 'up': ('tenon_up', Paint(1, 4, WOOD, 3.5)),
+                  'down': ('tenon_down', Paint(1, 4, WOOD, .5)), 'north': ('tenon_side', Paint(1, 2, WOOD, 2)), 'south': ('tenon_side', Paint(1, 2, WOOD, 2))})
+    m.box(steps, (-9.0, 0.0, .2), (9.0, 14.8, 1.0), {'south': ('back', wood(18, 15, 'back', WOOD, 1.5))})
+
+    # Five long boards make the bed, rubbed pale and smooth down the middle.
+    bed = Paint(18, LENGTH, PLANK, 2.5)
+    for k, (u0, u1) in enumerate(((0, 4), (4, 7), (7, 11), (11, 14), (14, 18))):
+        board = wood(u1 - u0, LENGTH, f'bed{k}', PLANK, 2.5, 'y')
+        for v in range(LENGTH):
+            bed.px[v][u0:u1] = board.px[v]
+        if u0:
+            bed.col(u0, -1)
+    bed.col(0, -1)
+    bed.col(17, -1)
+    r = rng('rubbed')
+    for x in range(2, 16):
+        off = abs(x - 8.5)
+        for y in range(3, LENGTH):
+            if off < 5.5 * (y / LENGTH) ** .4 - r.random():
+                bed.add(x, y, .5 if off > 2 else 1)
+    zs = [.98, *STATIONS[2:-1], CHUTE_END - .6]
+    along = [0.0]
+    for a, b in zip(zs, zs[1:]):
+        along.append(along[-1] + math.hypot(b - a, chute_y(b) - chute_y(a)))
+    vs = [LENGTH * a / along[-1] for a in along]
+    m.grid(chute, [[(-9.0, chute_y(z), z), (9.0, chute_y(z), z)] for z in zs], bed, [0, 18], vs, lambda i, j, c: (0, 1, 0), 'bed', smooth=False,
+           smooth_rows=range(1, len(zs) - 1))
+    low = [z for z in zs if chute_y(z) > 1.6]
+    m.grid(chute, [[(-9.0, chute_y(z) - 1.4, z), (9.0, chute_y(z) - 1.4, z)] for z in low], wood(18, 36, 'bed_under', WOOD, 1, 'y'), [0, 18],
+           [36 * i / (len(low) - 1) for i in range(len(low))], lambda i, j, c: (0, -1, 0), 'bed_under', smooth=False)
+    m.box(chute, (-9.0, 0.03, CHUTE_END - .7), (9.0, LIP_Y, CHUTE_END - .6), {'south': ('bed_end', Paint(18, 1, PLANK, 1.5))})
+    for z in (10.0, 21.5, 32.0):                                     # cross pieces under the bed, tenoned like the treads
+        y = chute_y(z) - 1.4
+        if y - 1.6 > .1:
+            m.box(chute, (-9.0, y - 1.6, z - 1.2), (9.0, y + .4, z + 1.2), {f: ('cross', wood(18, 2, 'cross', WOOD, 2)) for f in ('down', 'north', 'south')})
+        for s in (-1, 1):
+            lo, hi = sorted((s * 10.4, s * 11.15))
+            m.box(rails, (lo, y - .5, z - 1.6), (hi, y + 1.1, z + 1.6), {('east' if s > 0 else 'west'): ('tenon', tenon), 'up': ('tenon_up', Paint(1, 4, WOOD, 3.5)),
+                  'down': ('tenon_down', Paint(1, 4, WOOD, .5)), 'north': ('tenon_side', Paint(1, 2, WOOD, 2)), 'south': ('tenon_side', Paint(1, 2, WOOD, 2))})
+    return m
+
+
+STYLES = {'log': log_slide, 'joiner': joiner_slide}
 
 
 def yukkuri_slide(style):
