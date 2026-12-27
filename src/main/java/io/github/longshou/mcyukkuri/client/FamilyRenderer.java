@@ -26,12 +26,13 @@ import org.joml.Vector3f;
 
 /** Draws unborn children only. Detached children are real server entities and are never drawn twice. */
 final class FamilyRenderer {
-    private static final ResourceLocation WHITE=ResourceLocation.withDefaultNamespace("textures/block/white_concrete.png");
+    private static final ResourceLocation WHITE=ResourceLocation.withDefaultNamespace("textures/misc/white.png");
     private static final RenderType WHITE_CUTOUT=RenderType.entityCutoutNoCull(WHITE);
     private static final YukkuriVariant[] VARIANTS=YukkuriVariant.values();
     private static final RenderType[] FRUIT_CUTOUT=new RenderType[VARIANTS.length];
     // The green parts are flat facets in six tones, light above and dark below (art/props/family-life/stalk_mesh.py draws the same).
     private static final int SIDES=6,SHADOW=1,BASE=2,LIGHT=3,GLEAM=4,KNOT=5;
+    private static final double UPWARD=3;
     private static final int[] BAND={BASE,SHADOW,BASE,LIGHT,GLEAM,LIGHT};
     private static final double[] COS=new double[SIDES],SIN=new double[SIDES];
     static {
@@ -452,7 +453,8 @@ final class FamilyRenderer {
             int b0=(k-1)*SIDES,b1=k*SIDES;boolean knot=k<32&&(knots>>k&1)!=0;
             for(int j=0;j<SIDES;j++){
                 int m=(j+1)%SIDES;int[] c=tones[tone(k,j,knot)];
-                double fx=nx[b1+j]+nx[b1+m],fy=ny[b1+j]+ny[b1+m],fz=nz[b1+j]+nz[b1+m],fl=Math.sqrt(fx*fx+fy*fy+fz*fz);
+                // Lit mostly from above like other plants: the tones already tell the lit side from the shaded one.
+                double fx=nx[b1+j]+nx[b1+m],fy=ny[b1+j]+ny[b1+m]+UPWARD,fz=nz[b1+j]+nz[b1+m],fl=Math.sqrt(fx*fx+fy*fy+fz*fz);
                 if(fl<1e-6)continue;
                 fx/=fl;fy/=fl;fz/=fl;
                 vertex(last,mat,buffer,rx[b0+j],ry[b0+j],rz[b0+j],fx,fy,fz,0,0,light,c[0],c[1],c[2]);
