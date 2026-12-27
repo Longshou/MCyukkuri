@@ -25,7 +25,7 @@ final class WaterHome {
     /** The steady ease takes this much unease a minute off any pressure, so only what is above it is felt. */
     private static final float EASE = 1;
     /** The least felt climb a minute, for one so easy about company that a child of its temper would never have broken. */
-    private static final float LEAST = .1f;
+    private static final float LEAST = .05f;
 
     private WaterHome() {}
 
