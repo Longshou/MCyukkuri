@@ -178,7 +178,7 @@ public final class EscapeWater implements Intent {
                 }),
                 new Way("bank", bank == null ? Feasibility.of(Reason.TOO_HIGH, 0, "no_climbable_edge") : Feasibility.pass(), AT_BANK, i -> switch (i) {
                     case 0 -> { tried.add(bank.stand()); yield new Step.Do(Swim.to(bank::front, 0, () -> rescueApproach() != null)); }
-                    case 1 -> new Step.Do(Swim.to(bank::edge, 0, () -> rescueApproach() != null));
+                    case 1 -> new Step.Do(Swim.to(bank::edge, 40, () -> rescueApproach() != null));
                     case 2 -> new Step.Do(Climb.onto((climbing = bank).edge(), bank.land()));
                     case 3 -> new Step.Wait(() -> body.isInWaterOrBubble() || satisfied(), 20, "water_contact");
                     default -> null;
@@ -228,8 +228,10 @@ public final class EscapeWater implements Intent {
         @Override public Feasibility applicable() { return applicable; }
         @Override public Set<Reason> reduces() { return reduces; }
         @Override public Step next() {
-            // Vanilla can step up with just the front of the body on the bank. Finish that step on dry ground.
-            if (body.onGround() && !body.isPassenger() && (body.isInWaterOrBubble() ? id.equals("struggle") || id.equals("bank")
+            // Vanilla can step up with just the front of the body on the bank. Finish that step on dry ground
+            // — except in flowing water, where Walk gets swept over drops; keep swimming/leaping out instead.
+            if (body.onGround() && !body.isPassenger() && walkOutAllowed(body.isInWaterOrBubble(), stillWater())
+                    && (body.isInWaterOrBubble() ? id.equals("struggle") || id.equals("bank")
                     : body.waterDistress().bankFooting() == WaterDistress.BankFooting.EDGE)) {
                 Vec3 land = bankStep(stands());
                 if (land != null) {
@@ -355,9 +357,16 @@ public final class EscapeWater implements Intent {
         return null;
     }
 
+    static boolean walkOutAllowed(boolean inWater, boolean stillSource) { return !inWater || stillSource; }
+
+    private boolean stillWater() {
+        var fluid = body.level().getFluidState(body.blockPosition());
+        return fluid.is(FluidTags.WATER) && fluid.isSource();
+    }
+
     /** Re-aim during the swim as help becomes available or leaves. */
     private Step press() {
-        return press(() -> body.onGround() && bankStep(stands) != null);
+        return press(() -> body.onGround() && walkOutAllowed(body.isInWaterOrBubble(), stillWater()) && bankStep(stands) != null);
     }
 
     private Step press(java.util.function.BooleanSupplier stop) {
