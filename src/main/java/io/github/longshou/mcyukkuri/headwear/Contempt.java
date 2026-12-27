@@ -132,9 +132,10 @@ public final class Contempt {
         return SocialDisposition.dirtAversion(target, relation) * (1 - .6 * patience) >= .45;
     }
 
-    /** Public disgusted dismissal from a kept pet toward a stray, answered via the shared witness path. */
-    public static Act strayAct(YukkuriEntity observer, YukkuriEntity target) {
-        return act(observer, target, Kind.STRAY_SHUN, false, 0, "pet_stray_disgust");
+    /** Records a disgusted dismissal from a kept pet toward a stray for the shared witness path and sets its cooldown. */
+    public static void recordStrayShun(YukkuriEntity observer, YukkuriEntity target) {
+        observer.headwear().coolHatlessContact(target, AFTER_SCORN);
+        observer.headwear().perform(act(observer, target, Kind.STRAY_SHUN, false, 0, "pet_stray_disgust"));
     }
 
     private static int snubDirt(YukkuriEntity observer, YukkuriEntity target) {

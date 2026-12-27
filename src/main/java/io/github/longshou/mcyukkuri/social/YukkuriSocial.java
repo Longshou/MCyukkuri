@@ -1246,8 +1246,7 @@ public final class YukkuriSocial implements MotorOwner {
             var bond = personality().relation(peer.getUUID());
             if (dislike.speaks() && entity.headwear().readyForHatlessContact(peer)) {
                 entity.showReaction("sneer", "pet_stray_disgust", FaceRules.Tier.MEDIUM, peer);
-                entity.headwear().coolHatlessContact(peer, 600);
-                entity.headwear().perform(Contempt.strayAct(entity, peer));
+                Contempt.recordStrayShun(entity, peer);
                 if (bond.closeness() > -10) personality().relationshipChanged(peer.getUUID(), -1, 0);
             } else if (!dislike.speaks()) {
                 entity.showAmbient("pursed", "", 40);
