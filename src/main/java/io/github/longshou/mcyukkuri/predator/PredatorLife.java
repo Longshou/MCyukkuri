@@ -1281,7 +1281,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         var feet = flightHome();
         var home = animal.life().homeStand();
         if (feet == null) return;
-        boolean rainCoverHome = tier == Tier.ORDINARY && level().isRaining()
+        boolean rainThreatens = Task.rainLethal(animal.life().wetness(), animal.body().healthRatio()) || animal.life().wetness() >= 40;
+        boolean rainCoverHome = tier == Tier.ORDINARY && level().isRaining() && rainThreatens
                 && !animal.life().covered(animal.blockPosition()) && animal.life().covered(home);
         Tier useTier = rainCoverHome ? Tier.URGENT : tier;
         double pull = rainCoverHome ? Math.max(homeCall(home), rainShelterStrength()) : homeCall(home);
@@ -1456,6 +1457,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** Uncovered in rain without a full flight home: hop to nearest reachable cover (home first) by strength, or rest just long enough. */
     private void rainShelterOffer(List<Desire> out) {
         if (!level().isRaining() || animal.life().covered(animal.blockPosition()) || !hasAirExit()) return;
+        if (!Task.rainLethal(animal.life().wetness(), animal.body().healthRatio()) && animal.life().wetness() < 40) return;
         var home = animal.life().homeStand();
         boolean coveredHome = home != null && !atHome(home) && animal.life().covered(home);
         if (coveredHome && flightHome() != null) return;
