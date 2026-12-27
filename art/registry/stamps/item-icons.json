@@ -5,10 +5,11 @@
   "args": [],
   "code": {
     "scripts/asset_export_checks.py": "1f1ad82688b1eab135af612622ad35d9c6e4234a",
-    "scripts/export_item_icons.py": "25182ad36459678eafe02804c5c719c4277db7d5",
+    "scripts/export_item_icons.py": "5fcb5e6727d7c31d93b0a5f2e242998cd0f9df38",
     "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a",
     "standards/yukkuri-library/drafts/care-props/supplies.py": "16abc2cf188562df5ca503cf26078c2a83898e4e",
-    "standards/yukkuri-library/drafts/item-icons/draw.py": "20d4ed788987bc38382dc6a9a27e04200278a0a3",
+    "standards/yukkuri-library/drafts/item-icons/compass.py": "208e214620bfadb47ce52a54a8ca3fe068665d79",
+    "standards/yukkuri-library/drafts/item-icons/draw.py": "e38275ba232f9937659e58c47d530ca2259afe3b",
     "standards/yukkuri-library/drafts/operation-tools/icons.py": "6646266b25c9d5adc4b4f69f36cbc89047888484"
   },
   "inputs": {
@@ -24,17 +25,18 @@
     "files": {}
   },
   "listed": {
-    "art/props/item-icons": "15a80cd6eeb1",
+    "art/props/item-icons": "26713f341a97",
+    "art/props/item-icons/compass": "783605e17778",
     "src/main/resources/assets/mcyukkuri/models/item/icon": "663549ce1c1d"
   },
   "producers": {
-    "source:standards/yukkuri-library/drafts/item-icons/draw.py": "316d9d1747415031"
+    "source:standards/yukkuri-library/drafts/item-icons/draw.py": "d3b3432af71f20d6"
   },
   "ledger": {
     "path": "art/props/item-icons/provenance.json",
     "kind": "provenance",
-    "blob": "923621327568cf931cdecc25aa358c3747a198e0",
-    "inputs_digest": "8631f54bf788ed00572f329adcffb490e2b2509490f641154b673867eb2cf952",
-    "outputs_digest": "4768c3041c5ea17e178ccba84343927803c38c953443643163649db6c57ee48f"
+    "blob": "4e01094d853952f553e6fdbbdcb6213fb89be9bc",
+    "inputs_digest": "2bfc3a721f47a56c9b1f4a158f22992dda50a54ee3dd9d24ca139bc082194547",
+    "outputs_digest": "a2c491eb3226e30aee53a904f88855e4e6b525a2e3c772be57c7f4ba4e25ede5"
   }
 }

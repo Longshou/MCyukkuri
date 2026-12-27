@@ -364,7 +364,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
                 model.dishTarget(new Matrix4f(pose.last().pose()).invert().transformPosition(offset).mul(16),
                         1 / (entity.getScale() * entity.growthScale() * BodySigns.sagWidth(health,open)));
             }
-            var delivery=LiveBirthRenderer.prepare(entity,model,partialTick);float belly=LiveBirthGeometry.drawnBelly(entity);
+            var delivery=LiveBirthRenderer.prepare(entity,model,partialTick);float belly=LiveBirthGeometry.drawnBelly(entity,partialTick);
             model.setPregnancy(belly,LiveBirthRenderer.contraction(entity,partialTick));model.setDelivery(delivery);
             if((model.tall()||belly>0)&&!preview&&!operated&&!carried)configureBow(entity,behavior,partialTick,model);
             // A braid-held child is cradled; a carrier whose braid reaches plays the braid clip on its Grab's clock.
@@ -515,7 +515,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             if(tool.equals("VIBRATE"))model.renderSurfaceProp("care_vibrator",1,1,pose,buffers,packedLight,OverlayTexture.NO_OVERLAY);
             if(contact.equals("ASSIST"))LiveBirthRenderer.renderDose(entity,pose,buffers,packedLight);
             if(contact.equals("HOOK")||contact.equals("WRAPPED"))OperationAttachments.render(entity,toolContact,start,pose,buffers,packedLight,partialTick);
-            if(delivery!=null)delivery.render(model.bellySurface(),pose,buffers,packedLight,start,partialTick);
+            if(delivery!=null)delivery.render(pose,buffers,packedLight,start,partialTick);
             if(fixed&&!preview)RestraintStraps.render(entity,partialTick,origin,pose.last().pose(),buffers,packedLight);
             // Translucent bevelled ice shell (R5 cold-stiff): drawn last in body space over opaque body, hair, headwear and wear.
             if(entity.visibleStiff())IceShellRenderer.render(model.takeIceShell(),pose,buffers,packedLight,OverlayTexture.NO_OVERLAY);

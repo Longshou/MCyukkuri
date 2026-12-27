@@ -108,6 +108,20 @@ public final class Belly {
     private float press(float belly,float contraction){return PRESS*lift*Math.clamp(belly,0,1)*contraction;}
     /** How far this belly reaches past half the ordinary width at its farthest. */
     public float reach(float belly){return reach*Math.clamp(belly,0,1);}
+    /** This body's width, height and reach forward against the standard one's. */
+    float wide(){return wide;}
+    float tall(){return tall;}
+    float ahead(){return front;}
+    /** How far forward the skin stands in the middle of her front at this height (z in the frame of the root bone). */
+    float profile(float y,float belly,float contraction){
+        var under=new Vector3f(rest[0][0]);swell(under,belly,contraction,Layer.SKIN);
+        for(int r=1;r<rest.length;r++){
+            var over=new Vector3f(rest[r][0]);swell(over,belly,contraction,Layer.SKIN);
+            if(y<=over.y||r==rest.length-1)return under.z+(over.z-under.z)*Math.clamp((y-under.y)/(over.y-under.y),0,1);
+            under=over;
+        }
+        throw new IllegalStateException();
+    }
     /** How high the crown of the head stands. */
     public float height(float belly){return height+(grownHeight-height)*Math.clamp(belly,0,1);}
     /** How far ahead its front lies, and the front edge of its foot. */

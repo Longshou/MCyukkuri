@@ -169,6 +169,7 @@ public final class Behaviors {
     public static final String NEWBORN = "newborn";
     public static final String NEWBORN_CRAWL = "newborn_crawl";
     public static final String NEWBORN_FALL = "newborn_fall";
+    public static final String NEWBORN_SLIP = "newborn_slip";
     public static final String NEWBORN_WAIT = "newborn_wait";
     public static final String NON_YUKKURI = "non_yukkuri";
     public static final String NON_YUKKURI_RIGID = "non_yukkuri_rigid";

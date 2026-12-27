@@ -1010,6 +1010,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public boolean hasSpentStem() { return sync().hasSpentStem(); }
     public float livePregnancyProgress() { return sync().livePregnancyProgress(); }
     public int liveDeliveryTicks() { return sync().liveDeliveryTicks(); }
+    public float liveDeliveryTicks(float partialTick) { return sync().liveDeliveryTicks(partialTick); }
+    public float stemTicks(float partialTick) { return sync().stemTicks(partialTick); }
     public int liveChildCount() { return sync().liveChildCount(); }
     public float birthChildScale(int index) { return sync().birthChildScale(index); }
     public int liveBornMask() { return sync().liveBornMask(); }
@@ -1187,6 +1189,13 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         }
         yBodyRot = sync().bodyYaw();
         return animStep;
+    }
+
+    /** Told at once: a body that has just come into the world is drawn before its first tick is over. */
+    @Override
+    public void setYBodyRot(float yaw) {
+        super.setYBodyRot(yaw);
+        if (!level().isClientSide) sync().syncBodyYaw(yaw);
     }
 
     private boolean drivenThisTick;
@@ -2398,7 +2407,10 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         var line = babbles ? null : NativeDialogue.select(spokenChoices,
                 redEyeMute && !"mouth_muffle".equals(event)
                         ? List.of(natural >= 3 ? "urgent" : "calm", "plain")
-                        : DialogueStyle.forRelation(asked.style() == null ? speechStyleOrder(event, asked.listenerKind(), choices, asked.tone()) : List.of(asked.style(), "plain"), asked.relation()),
+                        : DialogueStyle.forRelation(asked.style() == null ? speechStyleOrder(event, asked.listenerKind(), choices, asked.tone()) : List.of(asked.style(), "plain"),
+                                asked.relation(),
+                                asked.relation() != null && asked.relation().owner() ? SpeechAddress.ownerTerm(getUUID(), asked.listenerId()) : null,
+                                asked.style() != null),
                 recentSpeech, nearbySpeech(now), RandomSource.create(getUUID().getLeastSignificantBits() ^ now ^ event.hashCode()));
         if (line == null && !babbles) return lost(asked, rank, "no_line");
         int duration = babbles ? 40 : line.ticksFor(variant.dialogueSpecies(), tier);

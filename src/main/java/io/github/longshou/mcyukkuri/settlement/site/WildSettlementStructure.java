@@ -33,6 +33,8 @@ public final class WildSettlementStructure extends Structure {
     private static final int STEP = 4, SHIFT = 6;
     private final SiteTier tier;
 
+    public SiteTier tier() { return tier; }
+
     private WildSettlementStructure(StructureSettings settings, String tier) {
         super(settings);
         var parsed = SiteTier.byName(tier);
