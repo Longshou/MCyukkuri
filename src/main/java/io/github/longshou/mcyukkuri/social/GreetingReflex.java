@@ -404,4 +404,12 @@ public final class GreetingReflex {
     public static int priorityOf(State state) {
         return NativeDialogue.priority(state.event);
     }
+
+    /** Whether {@code entity} may pick harsh {@code cocky} slur variants in {@code greet_angry} toward {@code caller}. */
+    public static boolean allowsGreetSlur(YukkuriEntity entity, UUID caller) {
+        if (caller != null && entity.pet().ownedBy(caller)) return false;
+        if (entity.identity().companion()) return false;
+        var p = entity.life().personality();
+        return p.temperament().cocky() >= 0.35 && p.boldness() >= 60;
+    }
 }

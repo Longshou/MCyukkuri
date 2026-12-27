@@ -2393,6 +2393,10 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         // A red-eyed Myon never speaks words: keep the original event's timing and priority, emit only wordless sounds.
         var spokenChoices = redEyeMute && !choices.isEmpty() && !"mouth_muffle".equals(event)
                 ? NativeDialogue.choices("myon", tier, null, "redeye_sound") : choices;
+        if ("greet_angry".equals(event) && !io.github.longshou.mcyukkuri.social.GreetingReflex.allowsGreetSlur(this, asked.listenerId())) {
+            var clean = spokenChoices.stream().filter(l -> !"cocky".equals(l.variant())).toList();
+            if (!clean.isEmpty()) spokenChoices = clean;
+        }
         // The grunt of a full mouth is over once the mouth is empty: the line that was waiting for it (the relish after a swallow) takes over.
         if (!spokenChoices.isEmpty() && !event.equals("mouth_muffle") && muffledRunning(now)) cutSpeech();
         boolean freshCall = NativeDialogue.ignoresGap(event);
