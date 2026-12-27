@@ -11,7 +11,18 @@ import net.minecraft.world.phys.Vec3;
 
 /** Locomotion clip time follows rendered body or ridden hull distance; a bare-braid stroke keeps the stick's beat at its slower pace. */
 final class WaterMotionClock {
-    private record Sample(long start, Vec3 at, float seconds) {}
+    private static final class Sample {
+        long start;
+        double x, y, z;
+        float seconds;
+        void set(long start, Vec3 at, float seconds) {
+            this.start = start;
+            this.x = at.x;
+            this.y = at.y;
+            this.z = at.z;
+            this.seconds = seconds;
+        }
+    }
     private static final Map<YukkuriView, Sample> samples = new WeakHashMap<>();
 
     static float seconds(YukkuriView body, float partial, float ordinary) {
@@ -27,10 +38,23 @@ final class WaterMotionClock {
         }
         var hat = body.vehicleHat();
         Vec3 at = hat == null ? body.getPosition(partial) : hat.getPosition(partial);
+        long start = body.motorStart();
         var previous = samples.get(body);
-        float seconds = previous == null || previous.start != body.motorStart() ? 0 : previous.seconds
-                + (float) (at.subtract(previous.at).horizontalDistance() / (20 * AbilityMath.Coefficients.DEFAULTS.swimSpeed() * Paddle.clipPace(clip)));
-        samples.put(body, new Sample(body.motorStart(), at, seconds));
+        if (previous == null) {
+            previous = new Sample();
+            previous.set(start, at, 0);
+            samples.put(body, previous);
+            return 0;
+        }
+        float seconds;
+        if (previous.start != start) {
+            seconds = 0;
+        } else {
+            double dx = at.x - previous.x, dz = at.z - previous.z;
+            seconds = previous.seconds
+                    + (float) (Math.sqrt(dx * dx + dz * dz) / (20 * AbilityMath.Coefficients.DEFAULTS.swimSpeed() * Paddle.clipPace(clip)));
+        }
+        previous.set(start, at, seconds);
         return seconds;
     }
 

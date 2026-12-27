@@ -23,6 +23,7 @@ import net.neoforged.neoforge.client.event.*;
 /** Vanilla humanoid rig, original pixel clothing, and head-bound hair. No player skin downloads. */
 public final class HumanRenderer extends HumanoidMobRenderer<HumanNpc, HumanRenderer.Model> {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(MCYukkuri.id("human"), "main");
+    private static ItemStack streetGrainStack;
     public HumanRenderer(EntityRendererProvider.Context context) {
         super(context, new Model(context.bakeLayer(LAYER)), .35f);
         addLayer(new ItemInHandLayer<>(this, context.getItemInHandRenderer()));
@@ -31,7 +32,8 @@ public final class HumanRenderer extends HumanoidMobRenderer<HumanNpc, HumanRend
                     float swing, float amount, float partial, float age, float yaw, float pitch) {
                 if (!npc.showsStreetGrain() || !npc.getOffhandItem().isEmpty()) return;
                 var arm = npc.getMainArm().getOpposite();
-                renderArmWithItem(npc, new ItemStack(ModItems.GRAIN_REGULAR.get()),
+                ItemStack grain = streetGrainStack != null ? streetGrainStack : (streetGrainStack = new ItemStack(ModItems.GRAIN_REGULAR.get()));
+                renderArmWithItem(npc, grain,
                         arm == HumanoidArm.LEFT ? ItemDisplayContext.THIRD_PERSON_LEFT_HAND : ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
                         arm, pose, buffers, light);
             }

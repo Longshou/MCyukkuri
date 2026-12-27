@@ -14,6 +14,7 @@ import net.minecraft.world.item.ItemStack;
 
 /** Only accumulated bedding, food and eggs are visible; shelter comes from the actual room. */
 public final class HouseNestRenderer implements BlockEntityRenderer<HouseNestBlockEntity> {
+    private static ItemStack foodScrapStack;
     public HouseNestRenderer(BlockEntityRendererProvider.Context context) {}
 
     @Override public void render(HouseNestBlockEntity nest,float partial,PoseStack pose,MultiBufferSource buffers,int light,int overlay) {
@@ -29,8 +30,12 @@ public final class HouseNestRenderer implements BlockEntityRenderer<HouseNestBlo
                     HouseEggGeometry.beddingScale(1)*built,HouseEggGeometry.beddingScale(2)*spread,pose,buffers,light,overlay);
         }
         // One visible cluster per four stored portions, never an invented meal at an empty nest.
-        for(int i=0;i<(nest.food()+3)/4;i++)
-            draw(new ItemStack(ModItems.FOOD_SCRAP.get()),.24+(i%3)*.065,.045+(i/3)*.012,.24+(i/3)*.065,.18f,nest,pose,buffers,light,overlay);
+        int foodClusters = (nest.food() + 3) / 4;
+        if (foodClusters > 0) {
+            ItemStack food = foodScrapStack != null ? foodScrapStack : (foodScrapStack = new ItemStack(ModItems.FOOD_SCRAP.get()));
+            for (int i = 0; i < foodClusters; i++)
+                draw(food, .24 + (i % 3) * .065, .045 + (i / 3) * .012, .24 + (i / 3) * .065, .18f, nest, pose, buffers, light, overlay);
+        }
         if(nest.dirt()>0){pose.pushPose();pose.translate(.78,.035,.27);
             WastePresentation.render(nest.dirt(),pose,buffers,light,overlay);pose.popPose();}
         double clock=nest.getLevel()==null?0:nest.getLevel().getGameTime()+(double)partial;

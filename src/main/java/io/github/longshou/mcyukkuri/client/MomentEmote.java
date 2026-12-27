@@ -30,6 +30,7 @@ import org.joml.Vector3f;
 final class MomentEmote {
     private static final float CELL = 16;
     private static final ResourceLocation ATLAS = MCYukkuri.id("textures/emote/atlas.png");
+    private static final Vector3f TMP_NORMAL = new Vector3f(), TMP_CORNER = new Vector3f(), TMP_AT = new Vector3f();
     private record Cell(float u, float v, float du, float dv) {}
     /** A part of a mark: what is drawn, the eye card it lies by, {@code column} and {@code row} on it. */
     private record Piece(Cell cell, String eye, int column, int row) {}
@@ -115,12 +116,12 @@ final class MomentEmote {
 
     private static void lay(Piece piece, YukkuriModel.EyeCard card, float lift, PoseStack pose, VertexConsumer out, int light, int overlay) {
         var cell = piece.cell;
-        var normal = new Vector3f(card.down()).cross(card.right()).normalize();
-        var corner = new Vector3f(card.corner()).fma(piece.column, card.right()).fma(piece.row, card.down())
+        var normal = TMP_NORMAL.set(card.down()).cross(card.right()).normalize();
+        var corner = TMP_CORNER.set(card.corner()).fma(piece.column, card.right()).fma(piece.row, card.down())
                 .fma(lift * card.right().length(), normal);
         for (int i = 0; i < 4; i++) {
             int right = i == 1 || i == 2 ? 1 : 0, down = i < 2 ? 1 : 0;
-            var at = new Vector3f(corner).fma(right * CELL, card.right()).fma(down * CELL, card.down());
+            var at = TMP_AT.set(corner).fma(right * CELL, card.right()).fma(down * CELL, card.down());
             out.addVertex(pose.last().pose(), at.x, at.y, at.z).setColor(255, 255, 255, 255)
                     .setUv(cell.u + right * cell.du, cell.v + down * cell.dv)
                     .setOverlay(overlay).setLight(light).setNormal(pose.last(), normal.x, normal.y, normal.z);
