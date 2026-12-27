@@ -7,6 +7,7 @@ import io.github.longshou.mcyukkuri.item.CarrierItem;
 import io.github.longshou.mcyukkuri.item.CarrierLoad;
 import io.github.longshou.mcyukkuri.item.NotebookItem;
 import io.github.longshou.mcyukkuri.item.WashClothItem;
+import io.github.longshou.mcyukkuri.item.YukkuriCompassItem;
 import io.github.longshou.mcyukkuri.item.ShelterItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -48,6 +49,7 @@ public final class ModItems {
                 tool.inserted?new Item.Properties().stacksTo(16):new Item.Properties().durability(128))));
     }
     public static final DeferredItem<NotebookItem> FIELD_NOTEBOOK = ITEMS.register("field_notebook", () -> new NotebookItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<YukkuriCompassItem> YUKKURI_COMPASS = ITEMS.register("yukkuri_compass", () -> new YukkuriCompassItem(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<CarrierItem> CARRIER = ITEMS.register("yukkuri_carrier",
             () -> new CarrierItem(new Item.Properties().stacksTo(1), CarrierLoad.Grade.PLAIN));
     public static final DeferredItem<CarrierItem> FINE_CARRIER = ITEMS.register("yukkuri_carrier_fine",
@@ -129,6 +131,7 @@ public final class ModItems {
         SPAWN_EGGS.put(variant, holder);
         return holder;
     }
+    public static Item spawnEggFor(YukkuriVariant variant) { return SPAWN_EGGS.get(variant).get(); }
     public static Item accessoryFor(YukkuriVariant variant) { return ACCESSORIES.get(variant.accessory()).get(); }
     public static Item accessoryFor(YukkuriVariant variant, SubspeciesLife.Kind kind) {
         return kind.aquatic() ? AQUATIC_HATS.get(kind).get()
