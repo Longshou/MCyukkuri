@@ -3400,7 +3400,18 @@ public final class YukkuriLife {
     }
 
     private boolean foodBegInterrupted() {
-        return BehaviorContinuity.emergency(entity) || isSleeping() || mealTicks() > 0
+        // Starvation (< 15) and low energy (< 15) are why HungryBeg runs (incl. WEARY), not reasons to abort it;
+        // an unharmed player is weighed inside HungryBeg.weigh rather than treated as a world hazard.
+        var threat = entity.status().reactions().threat().perceived();
+        boolean nonBegThreat = threat != null && (!(threat instanceof Player) || entity.person().knowsHarm())
+                && (threat instanceof YukkuriEntity predator && predator.predator().prey() == entity
+                || entity.hasLineOfSight(threat) && entity.distanceToSqr(threat)
+                        <= Math.pow(personality.threatDistance(personality.fear(threat.getUUID())), 2));
+        return entity.isCommandPlaying() || entity.isPanicking() || entity.operations().controlling()
+                || entity.status().reactions().threat().hasHomeRequest()
+                || !entity.isAlive() || entity.isRemoved() || entity.body().dying() || entity.mind().nonYukkuri()
+                || hotFloor().active() || nonBegThreat || entity.waterDistress().active()
+                || isSleeping() || mealTicks() > 0
                 || toiletPressure() >= 90 || entity.isInWaterOrBubble() || entity.isOnFire() || wetness > 40
                 || temperature.unsafeSleep() || rainOutside() && !covered(entity.blockPosition());
     }
