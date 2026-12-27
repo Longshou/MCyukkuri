@@ -705,10 +705,12 @@ final class Waters {
     static BlockPos rainShelter(PlacedHatEntity hat, YukkuriEntity body, int range) {
         var from = cell(hat);
         if (from == null) return null;
-        if (shelteredWater(hat, body, from)) return from;
+        boolean skipFrom = body.life().rainOnBody()
+                && surface(hat.level(), from).subtract(hat.position()).horizontalDistance() <= ShelterAfloat.ARRIVE_DRY;
+        if (!skipFrom && shelteredWater(hat, body, from)) return from;
         var found = new ArrayList<BlockPos>();
         for (var p : BlockPos.betweenClosed(from.offset(-range, 0, -range), from.offset(range, 0, range)))
-            if (shelteredWater(hat, body, p)) found.add(p.immutable());
+            if ((!skipFrom || !p.equals(from)) && shelteredWater(hat, body, p)) found.add(p.immutable());
         found.sort(Comparator.comparingDouble(p -> p.distSqr(from)));
         int asked = 0;
         for (var p : found) {
