@@ -53,6 +53,7 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import io.github.longshou.mcyukkuri.body.WoundPlacement;
+import io.github.longshou.mcyukkuri.motor.action.Breathe;
 
 public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
     private static final class ClientRoll {
@@ -335,7 +336,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
                 if (clip.equals(Behaviors.PREDATOR_FLY)) pose.translate(0, Gait.flapBob(elapsed), 0);
                 // A spent body (the panting face) plays the ordinary walk slower with its carriage lowered.
                 else if ((clip.equals(YukkuriAction.WADDLE.id()) || clip.equals(YukkuriAction.RUN.id()))
-                        && entity.getExpressionId().equals("teary_pant")) pose.scale(1, (float) Gait.tiredSag(elapsed), 1);
+                        && Breathe.pants(entity.getExpressionId())) pose.scale(1, (float) Gait.tiredSag(elapsed), 1);
             }
             float phaseTicks = Math.max(0, entity.level().getGameTime() - entity.getBehaviorStartTick() + partialTick);
             if (entity.isCrawling()&&!hatCarrier&&!carried) {

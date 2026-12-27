@@ -118,7 +118,7 @@
         "urge": {"name": ["尿意", "尿急、漏尿与解手后的放松"], "means": "a toilet urge, a leak, relief", "fits": ["toilet", "sudden"], "intensity": [2, 4]},
         "strain": {"name": ["使劲", "身体本身的用力：分娩、重推、死撑"], "means": "the effort of the body itself: labor, a heavy push, holding on", "fits": ["birth", "work", "toilet", "danger"], "intensity": [2, 3]},
         "unwell": {"name": ["不适", "生病、恶心、咳嗽、喷嚏"], "means": "sickness, nausea, a cough, a sneeze", "fits": ["illness", "bad_food"], "intensity": [1, 3]},
-        "exhausted": {"name": ["力竭", "用力、追赶或落水后上气不接下气"], "means": "out of breath after an effort, a chase or water", "fits": ["danger", "work", "tired"], "intensity": [2, 3]}
+        "exhausted": {"name": ["力竭", "用力、追赶或落水后上气不接下气"], "means": "out of breath after an effort, a chase or water", "fits": ["danger", "work", "tired"], "intensity": [1, 3]}
       }
     },
     "task": {
@@ -2180,6 +2180,51 @@
       "tags": ["affection", "relief"],
       "intensity": 1,
       "reserved": "one of the seven faces a mother draws at random after a live birth; LiveBirth wires them"
+    },
+    "winded_open": {
+      "name": ["睁着眼喘", "眼睛还亮着，张着嘴喘，歇一下就好"],
+      "approved": {"card": "face-winded-r1.1", "rev": "416200a54c83aebf55b3f2b9677019ea4d76aaa2"},
+      "kind": "standard",
+      "family": "body",
+      "rung": 0,
+      "frame_ticks": [7, 5],
+      "tags": ["exhausted"],
+      "intensity": 1,
+      "open_mouth": true
+    },
+    "winded_open_b": {
+      "kind": "standard",
+      "frame_of": "winded_open"
+    },
+    "winded_heavy": {
+      "name": ["眼皮发沉，张嘴喘", "累得眼皮往下耷，张着嘴一口一口喘"],
+      "approved": {"card": "face-winded-r1.1", "rev": "416200a54c83aebf55b3f2b9677019ea4d76aaa2"},
+      "kind": "standard",
+      "family": "body",
+      "rung": 0,
+      "frame_ticks": [7, 5],
+      "tags": ["exhausted"],
+      "intensity": 2,
+      "open_mouth": true
+    },
+    "winded_heavy_b": {
+      "kind": "standard",
+      "frame_of": "winded_heavy"
+    },
+    "winded_squeeze": {
+      "name": ["挤着眼喘", "两眼使劲挤着，张着嘴大口喘，力气用尽了"],
+      "approved": {"card": "face-winded-r1.1", "rev": "416200a54c83aebf55b3f2b9677019ea4d76aaa2"},
+      "kind": "standard",
+      "family": "body",
+      "rung": 0,
+      "frame_ticks": [7, 5],
+      "tags": ["exhausted"],
+      "intensity": 3,
+      "open_mouth": true
+    },
+    "winded_squeeze_b": {
+      "kind": "standard",
+      "frame_of": "winded_squeeze"
     },
     "pleased_aside": {
       "name": ["嘴硬", "偏过眼、红着脸撅起小嘴，心里高兴不肯承认"],
