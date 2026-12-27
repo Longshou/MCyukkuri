@@ -17,22 +17,22 @@
         "1.4": [
           0,
           0,
-          2.6
+          3.421053
         ],
         "1.8": [
           0,
-          1.1,
-          2.6
+          1.0,
+          3.421053
         ],
         "3.3": [
           0,
-          1.1,
-          2.6
+          1.0,
+          3.421053
         ],
         "3.7": [
           0,
           0,
-          2.6
+          3.421053
         ],
         "4.8": [
           0,
@@ -87,27 +87,27 @@
         ],
         "0.3": [
           0,
-          0.35,
+          0.318182,
           0
         ],
         "0.6": [
           0,
-          0.2,
+          0.181818,
           0
         ],
         "1.8": [
           0,
-          -5.1,
+          -4.636364,
           0
         ],
         "3.2": [
           0,
-          -5.1,
+          -4.636364,
           0
         ],
         "4.4": [
           0,
-          0.2,
+          0.181818,
           0
         ],
         "4.8": [
@@ -158,5 +158,5 @@
   "id": "shell_retract",
   "label": "缩入 / 探出",
   "kind": "variant",
-  "note": "The shell comes down over the ducking body and tips forward until its edge rests on the ground. The body narrows and lowers first, so the edge passes outside the face, the side lock and the braid; it is then drawn up inside, clear of the ground, and stays small until the edge is up again."
+  "note": "The shell comes down over the ducking body and tips forward until its edge rests on the ground. The body narrows and lowers first, so the edge passes outside the face, the side lock and the braid; it is then drawn up inside, clear of the ground, and stays small until the edge is up again. Positions here are cube-era units: build.py turns them into rounded-body units (y times 1.1, z times 0.76)."
 }
