@@ -49136,7 +49136,6 @@
   "shop.mcyukkuri.keeper.state.5": "It is not grown up yet.",
   "shop.mcyukkuri.keeper.unable": "Cannot book now: keep your yukkuri beside you.",
   "exam.mcyukkuri.started": "Certification started for %s. Stay nearby.",
-  "exam.mcyukkuri.need.kindly": "By nature, this one is not suited to wear a badge. I am sorry.",
   "exam.mcyukkuri.need.wait_2": "Practise steady waiting (level 2).",
   "exam.mcyukkuri.need.toilet_2": "Practise steady toilet use (level 2).",
   "exam.mcyukkuri.need.greeting_1": "Learn to greet visitors (level 1).",
@@ -49738,5 +49737,9 @@
   "finder.mcyukkuri.row.ungenerated": "%s, %s (ungenerated)",
   "finder.mcyukkuri.msg.found": "%s: %s, ~%s blocks",
   "finder.mcyukkuri.msg.near": "%s: nearby",
-  "finder.mcyukkuri.msg.none": "Nothing found nearby"
+  "finder.mcyukkuri.msg.none": "Nothing found nearby",
+  "exam.mcyukkuri.reply.owner": "I have an owner—it's %s!",
+  "exam.mcyukkuri.reply.owner_becoming": "I want to be %s's!",
+  "exam.mcyukkuri.question.who": "Who are you?",
+  "exam.mcyukkuri.question.owner": "Do you have an owner? Who is your owner?"
 }

@@ -67,10 +67,10 @@ public final class ExamSession {
     private Phase phase = Phase.APPROACH;
     private int phaseTicks;
     private BlockPos approachTarget;
-    private UUID sayCard, nameCard;
-    private boolean passed;
-    /** The tick of the look at which the candidate's introduction ended (0 until then). */
-    private int introducedAt;
+    private UUID sayCard, nameCard, ownerCard;
+    private boolean passed, askedOwner;
+    /** The tick of the look at which the candidate's introduction ended and owner question ran (0 until then). */
+    private int introducedAt, ownerAskedAt, ownerAnsweredAt;
 
     private ExamSession(HumanNpc examiner, Player owner, YukkuriEntity candidate, TownMarkers.BadgeCounter counter) {
         this.level = (ServerLevel) examiner.level();
@@ -145,7 +145,7 @@ public final class ExamSession {
         var t = y.life().personality().temperament();
         return BadgeRequirements.firstMissing(target.id(), new BadgeRequirements.Candidate(
                 s.grade(Ability.WAIT), s.grade(Ability.TOILET), s.grade(Ability.FOOD_GUARD), s.grade(Ability.MANNERS),
-                s.grade(Ability.GREETING), s.cap(), t.is(Gate.WARM), t.is(Gate.DEVOTED), y.pet().talent(), t.is(Gate.KINDLY)));
+                s.grade(Ability.GREETING), s.cap(), t.is(Gate.WARM), t.is(Gate.DEVOTED), y.pet().talent()));
     }
 
     private static boolean eligibleOwner(YukkuriEntity y, Player p) {
@@ -250,9 +250,21 @@ public final class ExamSession {
                     interrupt("disqualified");
                     return;
                 }
+                if (phaseTicks == 10) say(owner, "exam.mcyukkuri.question.who");
                 if (phaseTicks == 20) introduce();
                 if (phaseTicks == 40) examiner.swing(InteractionHand.MAIN_HAND);
-                if (introducedAt > 0 && phaseTicks >= Math.max(LOOK_TICKS, introducedAt + 40)) {
+                if (target == BadgeGrade.BRONZE) {
+                    if (!askedOwner && introducedAt > 0 && phaseTicks >= Math.max(LOOK_TICKS, introducedAt + 40)) {
+                        askedOwner = true;
+                        ownerAskedAt = phaseTicks;
+                        say(owner, "exam.mcyukkuri.question.owner");
+                    } else if (askedOwner && ownerAnsweredAt == 0 && phaseTicks >= ownerAskedAt + 20) {
+                        answerOwner(owner);
+                    } else if (ownerAnsweredAt > 0 && phaseTicks >= ownerAnsweredAt + 40) {
+                        if (candidate.pet().talent() >= BadgeRequirements.TALENT) say(owner, "exam.mcyukkuri.say.talent");
+                        next(Phase.VERDICT);
+                    }
+                } else if (introducedAt > 0 && phaseTicks >= Math.max(LOOK_TICKS, introducedAt + 40)) {
                     if (candidate.pet().talent() >= BadgeRequirements.TALENT) say(owner, "exam.mcyukkuri.say.talent");
                     next(Phase.VERDICT);
                 }
@@ -348,6 +360,18 @@ public final class ExamSession {
         GameplayLog.event(candidate, "exam", "action=introduce voice={} name_card={}", voice, nameCard);
     }
 
+    private void answerOwner(Player owner) {
+        ownerAnsweredAt = phaseTicks;
+        boolean hasOwner = candidate.pet().owner() != null;
+        boolean deficient = candidate.subspecies().congenital() != Congenital.NORMAL;
+        var reply = deficient ? Component.translatable("exam.mcyukkuri.reply.sound")
+                : Component.translatable(hasOwner ? "exam.mcyukkuri.reply.owner" : "exam.mcyukkuri.reply.owner_becoming", owner.getDisplayName());
+        ownerCard = Staging.card(level, candidate.position().add(0, candidate.getBbHeight() + .6, 0), reply, 60, 1.3f);
+        examiner.swing(InteractionHand.MAIN_HAND);
+        face(owner);
+        GameplayLog.event(candidate, "exam", "action=owner_answer owned={} owner={} owner_card={}", hasOwner, owner.getUUID(), ownerCard);
+    }
+
     private void verdict(Player owner) {
         int fee = fee(target);
         if (emeralds(owner) < fee) { interrupt("no_fee"); return; }
@@ -428,6 +452,7 @@ public final class ExamSession {
     private void release(String reason) {
         Staging.removeCard(level, sayCard);
         Staging.removeCard(level, nameCard);
+        Staging.removeCard(level, ownerCard);
         candidate.pet().unlock(LOCK);
         examiner.getNavigation().stop();
         ACTIVE.remove(examiner.getUUID());

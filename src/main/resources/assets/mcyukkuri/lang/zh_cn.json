@@ -49134,7 +49134,6 @@
   "shop.mcyukkuri.keeper.state.5": "它还没长大，现在不能相亲。",
   "shop.mcyukkuri.keeper.unable": "现在预约不了：请让你的油库里待在你身边。",
   "exam.mcyukkuri.started": "%s 已报名认证，请留在附近。",
-  "exam.mcyukkuri.need.kindly": "这只的性子天生不太适合佩戴徽章，很遗憾。",
   "exam.mcyukkuri.need.wait_2": "还不会好好等待（要稳当）。",
   "exam.mcyukkuri.need.toilet_2": "还不会好好用沙厕（要稳当）。",
   "exam.mcyukkuri.need.greeting_1": "还没学会迎客（要入门）。",
@@ -49736,5 +49735,9 @@
   "finder.mcyukkuri.row.ungenerated": "%s，%s（未生成）",
   "finder.mcyukkuri.msg.found": "%s：%s，约 %s 格",
   "finder.mcyukkuri.msg.near": "%s：就在附近",
-  "finder.mcyukkuri.msg.none": "这一带没有找到"
+  "finder.mcyukkuri.msg.none": "这一带没有找到",
+  "exam.mcyukkuri.reply.owner": "我有主人，是%s！",
+  "exam.mcyukkuri.reply.owner_becoming": "我想成为%s的油！",
+  "exam.mcyukkuri.question.who": "你叫什么名字？",
+  "exam.mcyukkuri.question.owner": "你有主人吗？你的主人是谁？"
 }
