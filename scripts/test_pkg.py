@@ -5,6 +5,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -52,13 +53,16 @@ def recorded_flag():
 
 
 if '--check' in sys.argv:
-    if MODE == 'split':  # the stamp records in.txt; a rebase that moved it makes the stamp STALE
+    if MODE == 'split':  # the stamp records in.txt; a rebase that moved it makes the stamp STALE with unchanged output
         status = 'PASS' if recorded() == INPUT.read_text(encoding='utf-8') else 'STALE'
-    elif MODE == 'stale':  # STALE until a verify has rewritten the stamp
+    elif MODE == 'stale':  # STALE with unchanged output (deferred to daily refresh)
         status = 'PASS' if recorded_flag() else 'STALE'
     else:
         status = {'clean': 'PASS', 'nostamp': 'STALE', 'drift': 'STALE', 'modified': 'MODIFIED'}[MODE]
-    print(f'fake-family: {status} 0.01s test')
+    detail = 'output unchanged; changed: in.txt' if MODE in ('split', 'stale') and status == 'STALE' else 'test'
+    print(f'fake-family: {status} 0.01s {detail}')
+    if status == 'STALE' and '--allow-stale' in sys.argv and 'output unchanged;' in detail:
+        sys.exit(0)
     sys.exit(0 if status == 'PASS' else 1)
 if '--verify' in sys.argv:
     marker('verify')
@@ -156,6 +160,23 @@ class RegistryTests(RepoTest):
         self.assertIn('wp-other', entries)
         self.assertTrue((self.main/'.worktrees/wp-new').is_dir())
         self.assertIn('wp-new', run(self.main, 'worktree', 'list'))
+
+    def test_the_brief_lists_the_setting_cards_of_the_owner_files(self):
+        index = (Path(pkg.__file__).parents[1]/'wiki/setting/README.md').read_text(encoding='utf-8')
+        java = 'src/main/java/io/github/longshou/mcyukkuri'
+        named = lambda files: [card for card, _ in pkg.setting_cards(files, index)]
+        self.assertEqual(named(f'{java}/predator/Hunt.java, scripts/pkg.py'), ['predator.md'])
+        self.assertEqual(named(f'{java}/family/'), ['family.md', 'birth.md'])
+        self.assertEqual(named('art/dialogue/speech-tiers.json'), ['speech.md'])
+        self.assertEqual(named('scripts/pkg.py'), [])
+        for card, _ in pkg.setting_cards(','.join(re.findall(r'`([^`/]+(?:/[^`]+)?/)`', index)), index):
+            self.assertTrue((Path(pkg.__file__).parents[1]/'wiki/setting'/card).is_file(), card)
+
+        commit(self.main, 'cards', 'wiki/setting/README.md', index)
+        run(self.main, 'push', '-q', 'origin', 'HEAD:main')
+        self.start('wp-cards', f'{java}/predator/Hunt.java')
+        brief = (self.main/'.local/refactor/briefs/wp-cards.md').read_text(encoding='utf-8')
+        self.assertIn('`wiki/setting/predator.md`', brief)
 
     def test_owner_path_overlap(self):
         self.assertTrue(pkg.path_overlap('scripts/pkg.py', 'scripts/pkg.py'))
@@ -507,36 +528,24 @@ class StampRefreshTests(RepoTest):
         self.assertTrue((tree/'standards/yukkuri-library/body-standard/.keep').is_file())
         self.assertIn('export check: PASS', out.getvalue())
 
-    def test_stale_stamps_are_verified_committed_and_land_continues(self):
+    def test_stale_stamps_with_unchanged_output_do_not_block_or_verify(self):
         tree = self.tree()
         marker = self.root/'verify-marker'
         output = self.refresh(tree, 'stale', marker)
-        self.assertTrue(marker.is_file())
-        self.assertIn('committed 1 stamp file', output)
-        self.assertIn('"refreshed": true', (tree/'art/registry/stamps/fake-family.json').read_text(encoding='utf-8'))
-        self.assertEqual(run(tree, 'log', '-1', '--format=%s'), pkg.REFRESH_MESSAGE)
-        self.assertEqual(run(tree, 'show', '--name-only', '--format=', 'HEAD'), 'art/registry/stamps/fake-family.json')
-        self.assertEqual(run(tree, 'status', '--porcelain'), '')
+        self.assertFalse(marker.exists())
+        self.assertIn('deferred to daily refresh', output)
+        self.assertIn('fake-family', output)
+        self.assertEqual(run(tree, 'log', '-1', '--format=%s'), 'fake stamp')
 
-    def test_a_verify_pass_that_wrote_no_stamp_stops_instead_of_landing_stale(self):
-        tree = self.tree()
-        with patch.dict(os.environ, {'FAKE_EXPORT_MODE': 'nostamp', 'FAKE_EXPORT_MARKER': str(self.root/'verify-marker')}):
-            with contextlib.redirect_stdout(io.StringIO()):
-                with self.assertRaises(pkg.Fail) as caught:
-                    pkg.refresh_stamps(tree, self.gate())
-        self.assertIn('still fails after the stamp refresh for fake-family', str(caught.exception))
-
-    def test_a_failing_verify_stops_with_the_family_list_and_no_commit(self):
+    def test_stale_without_unchanged_output_stops_landing(self):
         tree = self.tree()
         marker = self.root/'verify-marker'
-        with patch.dict(os.environ, {'FAKE_EXPORT_MODE': 'drift', 'FAKE_EXPORT_MARKER': str(marker)}):
+        with patch.dict(os.environ, {'FAKE_EXPORT_MODE': 'nostamp', 'FAKE_EXPORT_MARKER': str(marker)}):
             with contextlib.redirect_stdout(io.StringIO()):
                 with self.assertRaises(pkg.Fail) as caught:
                     pkg.refresh_stamps(tree, self.gate())
-        self.assertIn('fake-family', str(caught.exception))
-        self.assertIn('--changed origin/main --write', str(caught.exception))
-        self.assertTrue(marker.is_file())
-        self.assertEqual(run(tree, 'log', '-1', '--format=%s'), 'fake stamp')
+        self.assertIn('without verified unchanged output', str(caught.exception))
+        self.assertFalse(marker.exists())
 
     def test_a_hand_edited_output_stops_before_any_verify(self):
         tree = self.tree()
@@ -616,25 +625,23 @@ class LandStampEndToEndTests(RepoTest):
             pkg.cmd_land(args)
         return out.getvalue()
 
-    def test_a_rebase_stale_stamp_is_verified_committed_and_land_continues(self):
+    def test_a_rebase_stale_stamp_with_unchanged_output_lands_without_verify(self):
         wt = self.setup_land()
         output = self.land('split')
         self.assertIn('landed wp-e2e', output)
-        stamp = run(self.remote, 'show', 'main:art/registry/stamps/fake-family.json')
-        self.assertEqual(json.loads(stamp)['source'], 'two\n')
+        self.assertIn('deferred to daily refresh', output)
         subjects = run(self.remote, 'log', '--format=%s', 'main').splitlines()
-        self.assertIn(pkg.REFRESH_MESSAGE, subjects)
+        self.assertNotIn(pkg.REFRESH_MESSAGE, subjects)
         self.assertIn('package work', subjects)
-        self.assertEqual(subjects[0], pkg.REFRESH_MESSAGE)  # the refresh commit is pushed on top of the rebased package
         self.assertFalse(wt.exists())
 
-    def test_a_failing_verify_stops_the_landing_and_names_the_family(self):
+    def test_a_stale_stamp_without_unchanged_output_stops_the_landing(self):
         wt = self.setup_land()
         before = run(self.remote, 'rev-parse', 'main')
         with self.assertRaises(pkg.Fail) as caught:
             self.land('drift')
         self.assertIn('fake-family', str(caught.exception))
-        self.assertIn('--changed origin/main --write', str(caught.exception))
+        self.assertIn('without verified unchanged output', str(caught.exception))
         self.assertEqual(run(self.remote, 'rev-parse', 'main'), before)
         self.assertTrue(wt.exists())
 
@@ -679,6 +686,67 @@ class JavacLockTests(unittest.TestCase):
                 Path(lock, 'owner').write_text('2147483000 x\n', encoding='utf-8')  # no such process
                 self.assertFalse(javac_serial.take(lock))  # clears the dead owner's lock ...
                 self.assertTrue(javac_serial.take(lock))  # ... and the next try gets it
+
+
+class FlowSpeedupTests(RepoTest):
+    def test_sync_main_detects_disjoint_vs_touching_and_ignores_stamps(self):
+        commit(self.main, 'base stamp', 'art/registry/stamps/a.json', '{"v": 1}\n')
+        run(self.main, 'push', '-q', 'origin', 'HEAD:main')
+        wt = self.clone('wt')
+        commit(wt, 'wt work', 'a.txt', 'a\n')
+        commit(wt, 'wt stamp', 'art/registry/stamps/a.json', '{"v": 2}\n')
+        other = self.clone('other')
+        commit(other, 'other work', 'b.txt', 'b\n')
+        commit(other, 'other stamp', 'art/registry/stamps/a.json', '{"v": 3}\n')
+        run(other, 'push', '-q', 'origin', 'HEAD:main')
+        run(wt, 'fetch', '-q', 'origin')
+        with contextlib.redirect_stdout(io.StringIO()):
+            info = pkg.sync_main(wt)
+        self.assertTrue(info['main_moved'])
+        self.assertTrue(info['files_apart'])
+
+    def test_disjoint_main_move_skips_prechecked_slow_gates_only(self):
+        slow = pkg.gates.Gate('javac', ('**/*.java',), ('{py}', '-c', 'pass'), 'land', 'why', quick=False)
+        quick = pkg.gates.Gate('doc-refs', ('**',), ('{py}', '-c', 'pass'), 'land', 'why', quick=True)
+        with patch.object(pkg.gates, 'changed_paths', return_value=['A.java']), \
+                patch.object(pkg.gates, 'select', return_value=[slow, quick]), \
+                patch.object(pkg.gates, 'load_gate_cache', return_value={'javac': {'ts': 1}}), \
+                patch.object(pkg.gates, 'run_gates', return_value=0) as run_gates:
+            with contextlib.redirect_stdout(io.StringIO()):
+                pkg.check_tree(Path('tree'), [], sync_info={'main_moved': True, 'files_apart': True, 'branch_tree': 'abc'})
+        self.assertEqual(run_gates.call_args.kwargs['skip'], ('javac',))
+
+    def test_disjoint_main_move_does_not_skip_unchecked_slow_gate(self):
+        slow = pkg.gates.Gate('javac', ('**/*.java',), ('{py}', '-c', 'pass'), 'land', 'why', quick=False)
+        with patch.object(pkg.gates, 'changed_paths', return_value=['A.java']), \
+                patch.object(pkg.gates, 'select', return_value=[slow]), \
+                patch.object(pkg.gates, 'load_gate_cache', return_value={}), \
+                patch.object(pkg.gates, 'run_gates', return_value=0) as run_gates:
+            with contextlib.redirect_stdout(io.StringIO()):
+                pkg.check_tree(Path('tree'), [], sync_info={'main_moved': True, 'files_apart': True, 'branch_tree': 'abc'})
+        self.assertEqual(run_gates.call_args.kwargs['skip'], ())
+
+    def test_push_landing_retries_transient_network_error_without_rebasing(self):
+        tree = self.clone('wt')
+        commit(tree, 'work', 'w.txt', 'ok\n')
+        real_run = subprocess.run
+        attempts = {'push': 0}
+
+        def fake_run(cmd, *args, **kwargs):
+            if cmd[:2] == ['git', 'push']:
+                attempts['push'] += 1
+                if attempts['push'] == 1:
+                    return subprocess.CompletedProcess(cmd, 128, '', 'fatal: unable to access: Recv failure: Connection reset')
+            return real_run(cmd, *args, **kwargs)
+
+        with patch.object(pkg.subprocess, 'run', side_effect=fake_run), \
+                patch.object(pkg.time, 'sleep'), \
+                patch.object(pkg, 'sync_main') as sync_main, \
+                contextlib.redirect_stdout(io.StringIO()):
+            pushed = pkg.push_landing(tree, 'wp-net')
+        self.assertEqual(attempts['push'], 2)
+        self.assertEqual(pushed, run(tree, 'rev-parse', 'HEAD'))
+        sync_main.assert_not_called()
 
 
 if __name__ == '__main__':
