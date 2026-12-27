@@ -4348,7 +4348,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (animal.life().isSleeping() || animal.inert() || animal.mind().nonYukkuri() || !animal.family().adult()) return;
         long now = level().getGameTime();
         // A hunter already pursuing, eating, searching or running a roof tactic is not started anew by repeat shouts.
-        if (task == Task.CHASE || task == Task.DIVE || task == Task.EAT || roofTactic != null
+        if (task == Task.TAKEOFF || task == Task.CHASE || task == Task.DIVE || task == Task.EAT || roofTactic != null
                 || (searchSpot != null && now < searchUntil)) {
             GameplayLog.limited(animal, "predator", "heard_shout_busy", 40,
                     "heard_shout ignored reason=busy shouter={} task={} searchLeft={} roof={}",
