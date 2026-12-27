@@ -1122,15 +1122,17 @@ def run_smoke_job(job, job_dir, tree, actual, timing):
         for run_entry in results_data.get('runs', []):
             obs = Path(run_entry['observations'])
             as_played = 'beats' in run_entry  # its log is read whether it passed or not; its timeline is not
+            long_run = run_entry.get('days') is not None  # a census run: no checks.json (hundreds of MB), but census and the event log
             if obs.is_file() and not as_played:
                 dst_obs = stage / 'checks' / f'{run_entry["scene"]}-{run_entry["index"]}.checks.json'
                 dst_obs.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(obs, dst_obs)
-                for extra_name in ('behaviour.json', 'fingerprint.json'):
+                if not long_run:
+                    shutil.copy2(obs, dst_obs)
+                for extra_name in ('behaviour.json', 'fingerprint.json', 'census.json'):
                     extra = obs.with_name(extra_name)
                     if extra.is_file():
                         shutil.copy2(extra, stage / 'checks' / f'{run_entry["scene"]}-{run_entry["index"]}.{extra_name}')
-            if (as_played or not run_entry['passed']) and run_entry.get('log'):  # a session-abort entry has an empty log
+            if (as_played or long_run or not run_entry['passed']) and run_entry.get('log'):  # a session-abort entry has an empty log
                 log_path = Path(run_entry['log'])
                 if log_path.is_file():
                     dst_log = stage / 'failed' / f'{run_entry["scene"]}-{run_entry["index"]}.notrace.log'
