@@ -60,9 +60,9 @@
   "reads": {
     "files": {
       "art/props/palette.json": "14f5c90a553e6e049880502e1004b37d73254283",
-      "src/main/resources/assets/mcyukkuri/lang/en_us.json": "9a680250f1c600d9ca5c4558f87aac790a0e89d9",
-      "src/main/resources/assets/mcyukkuri/lang/ja_jp.json": "3040c9ab99b7873e1d4e16a77fbe6f90ad03c65b",
-      "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "15bfc8845bf4e87f195e4d0709821fc985cfd582",
+      "src/main/resources/assets/mcyukkuri/lang/en_us.json": "927a68846bf5fc6b2ba57c63d22144041aafdc61",
+      "src/main/resources/assets/mcyukkuri/lang/ja_jp.json": "72bbc81d860f009d70b7a4cb92be1f04e1e5a5fe",
+      "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "7422aeffd07cbe4184f2148d6adae9a0a20ff517",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/care_collision.json": "0894ae5b163345fad012c92bd0e09e0b63f1bd17",
       "src/main/resources/data/minecraft/worldgen/structure/village_desert.json": "4461b63143358ff597f139093b087ac2afea3b9b",
       "src/main/resources/data/minecraft/worldgen/structure/village_plains.json": "1ac6b7f7a36bcc18cf481ac23be6b63964ee4caf",

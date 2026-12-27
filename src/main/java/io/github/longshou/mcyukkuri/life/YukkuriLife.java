@@ -1207,7 +1207,17 @@ public final class YukkuriLife {
         return seeksOfferedFood(giver.getMainHandItem(), giver) || seeksOfferedFood(giver.getOffhandItem(), giver);
     }
     private boolean seeksOfferedFood(ItemStack food, LivingEntity giver) {
-        return food.is(YukkuriEntity.FOOD) && meal.seeksFood(food, giver.getUUID());
+        return FoodTable.feedableTo(food, entity) && meal.seeksFood(food, giver.getUUID());
+    }
+    /** True when the living entity holds any food this body can eat in either hand. */
+    public boolean holdsFoodFor(LivingEntity holder) {
+        return holder != null && (FoodTable.feedableTo(holder.getMainHandItem(), entity) || FoodTable.feedableTo(holder.getOffhandItem(), entity));
+    }
+    public boolean isWeakForHandFeed() { return meal.isWeakForHandFeed(); }
+    public boolean beginWeakHandMeal(ItemStack one, UUID fromPlayer) {
+        boolean fed = meal.beginWeakHandMeal(one, fromPlayer);
+        if (fed && task == Task.FOOD_BEG) endFoodBeg(false);
+        return fed;
     }
     /** A free stray with no one's lead sees held food from afar; pets, house bodies and the wild keep the plain reach. */
     public boolean widensFoodNotice() { return entity.status().identity() == Identity.STRAY && entity.getLeashHolder() == null; }
@@ -1618,7 +1628,7 @@ public final class YukkuriLife {
         if (entity.tickCount % 10 != 0 && !oral().isDown() || !canEat() || !EventHooks.canEntityGrief(level(), entity)) return;
         var items = level().getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(.5), item ->
                 seeksFood(item.getItem()) && ItemContact.reaches(entity,item));
-        var food = items.stream().min(Comparator.comparingInt((ItemEntity it) -> FoodTaste.rank(it.getItem()))
+        var food = items.stream().min(Comparator.comparingDouble((ItemEntity it) -> -FoodTaste.preference(it.getItem(), entity))
                 .thenComparingDouble(entity::distanceToSqr)).orElse(null);
         if (food != null) {
             var contact = groundFoodContact(food);
@@ -2196,7 +2206,7 @@ public final class YukkuriLife {
         GlassPlan glassPlan = null;
         ItemEntity food = null;
         int delayed = 0, outOfBabyRange = 0, unreachable = 0;
-        for (var item : offered.stream().sorted(Comparator.comparingInt((ItemEntity it) -> FoodTaste.rank(it.getItem()))
+        for (var item : offered.stream().sorted(Comparator.comparingDouble((ItemEntity it) -> -FoodTaste.preference(it.getItem(), entity))
                 .thenComparingDouble(entity::distanceToSqr)).toList()) {
             if (!TravelRange.babyDestination(entity, item.blockPosition())) { outOfBabyRange++; continue; }
             if (foodRejected(item)) { unreachable++; continue; }
@@ -2217,6 +2227,11 @@ public final class YukkuriLife {
         var bowl = canCollect ? home.nearestBowl(reach) : null;
         if (ignoresScraps) food = null;
         if (food != null || bowl != null) return new MealPlan(food, bowl, null, null);
+        if (canCollect && !ignoresScraps && nutrition < HungerDrive.URGENT) {
+            BlockPos remembered = meal.recalledGoodFood(reach);
+            if (remembered != null && TravelRange.babyDestination(entity, remembered) && reachable(remembered, false))
+                return new MealPlan(null, remembered, null, null);
+        }
         if (mayPress && glassFood == null) {
             double range = foodNoticeRange();
             for (var player : level().getEntitiesOfClass(Player.class, entity.getBoundingBox().inflate(range),
@@ -3779,6 +3794,18 @@ public final class YukkuriLife {
                     targetBlock = null;
                 } else stopGoal();
             }
+        } else if (targetBlock != null && !(level().getBlockEntity(targetBlock) instanceof CareBlockEntity)) {
+            Vec3 spot = Vec3.atBottomCenterOf(targetBlock);
+            boolean arrived = entity.distanceToSqr(spot) <= 2.5 * 2.5;
+            if (arrived || (Senses.sees(entity, targetBlock, Cue.Need.FOOD) && entity.distanceToSqr(spot) <= 6.0 * 6.0
+                    && level().getEntitiesOfClass(ItemEntity.class, new AABB(targetBlock).inflate(2.5),
+                    i -> i.isAlive() && seeksFood(i.getItem())).isEmpty())) {
+                meal.forgetGoodFood(targetBlock);
+                stopGoal();
+            } else if (!closesIn(spot, foodPace(), () -> entity.distanceToSqr(spot) <= 2.5 * 2.5)) {
+                meal.forgetGoodFood(targetBlock);
+                stopGoal();
+            }
         } else { lookAtDish(); stopGoal(); }
     }
     private boolean handBowlFood(CareBlockEntity bowl, Predicate<ItemStack> receiver, String holder) {
@@ -3837,9 +3864,13 @@ public final class YukkuriLife {
         if (route != null) return meal.beginTuftMeal(route, new MealRoute.Serving(() -> groundFoodContact(food),
                 receiver -> braidGroundFood(food, receiver), one -> false, false, null), breachOwner);
         var item = food.getItem().getItem();
+        UUID thrower = food.getOwner() instanceof Player p && p.isAlive() && food.tickCount < 600 ? p.getUUID() : null;
         boolean taken = EventHooks.canEntityGrief(level(), entity)
-                && ItemContact.take(entity, food, one -> beginMeal(one, null, false)) == Take.TAKEN;
-        if (taken) logGroundFood(food, item, "mouth");
+                && ItemContact.take(entity, food, one -> beginMeal(one, thrower, false)) == Take.TAKEN;
+        if (taken) {
+            logGroundFood(food, item, "mouth");
+            if (thrower != null) GameplayLog.event(entity, "meal", "thrown_food_taken item={} thrower={} nutrition={}", item, thrower, nutrition);
+        }
         if (taken && entity.pet().ownedBy(breachOwner)) entity.pet().conscience().breach(HouseRule.NO_EATING_UNASKED);
         return taken;
     }

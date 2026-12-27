@@ -140,6 +140,7 @@ public final class FamilyLife {
     public boolean watchingHome() { return task == Task.WATCH_HOME; }
     /** A feed errand still looking for food holds nothing in the mouth: it is cheap to give up for a stronger errand. */
     public boolean searchingFood() { return task == Task.FEED_CHILD && feeding.carrying().isEmpty(); }
+    public boolean takeGiftForYoung(YukkuriEntity child, ItemStack one) { return feeding.takeGift(child, one); }
     /** The held errand's strength now: a feed that has found no food yet weighs less than one with the meal in hand
      *  (a newborn's first meal keeps its own: her ordinary appetite does not call her off it). */
     public Desire heldDesire(Desire held) {
