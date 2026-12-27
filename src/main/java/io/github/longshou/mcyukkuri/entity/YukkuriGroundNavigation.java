@@ -509,6 +509,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
             for (var cell : BlockPos.betweenClosed(Mth.floor(body.minX), walker.getBlockY(), Mth.floor(body.minZ),
                     Mth.floor(body.maxX), walker.getBlockY(), Mth.floor(body.maxZ)))
                 if (seen.add(cell.asLong()) && (walker.getPathfindingMalus(WalkNodeEvaluator.getPathTypeStatic(walker, cell)) != 0
+                        && !walker.level().getBlockState(cell).is(net.minecraft.world.level.block.Blocks.SWEET_BERRY_BUSH)
                         || home && !TravelRange.babyDestination(walker, cell) || dry && WeatherReaction.rainAt(walker, cell)
                         || GroupPits.inCells(pit, cell))) return false;
         }
@@ -615,6 +616,8 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                 var cellState = mob.level().getBlockState(cell);
                 if (cellState.is(net.minecraft.world.level.block.Blocks.CACTUS)
                         && !cell.equals(mob.blockPosition())) return PathType.BLOCKED;
+                // A berry bush neither hurts nor holds a yukkuri: it is ground to walk on, and to eat from.
+                if (type == PathType.DAMAGE_OTHER && cellState.is(net.minecraft.world.level.block.Blocks.SWEET_BERRY_BUSH)) type = PathType.WALKABLE;
                 var feet=new Vec3(x+entityWidth*.5,y,z+entityDepth*.5);
                 if(mob instanceof YukkuriEntity actor&&NestDoorway.blocksLine(actor,feet,feet))return PathType.FENCE;
                 if(planningObstacle!=null&&mob.getDimensions(mob.getPose()).makeBoundingBox(

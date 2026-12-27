@@ -2252,6 +2252,8 @@ public final class YukkuriLife {
         });
     }
 
+    /** Food of its own lies right by it: it eats that before it asks anyone for theirs. */
+    public boolean foodAtHand() { return mealPlan(4) != null; }
     private MealPlan mealPlan(int reach) {
         boolean canCollect = EventHooks.canEntityGrief(level(), entity);
         var offered = level().getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(reach), item ->

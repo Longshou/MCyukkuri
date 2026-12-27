@@ -67,6 +67,7 @@ public final class BegBite {
     static String check(ServerLevel level, YukkuriEntity stray, YukkuriEntity pet) {
         if (!ready(stray) || !ready(pet)) return "begging_unavailable";
         if (!pet.family().canEatIndependently() || !pet.life().canOfferMeal()) return "no_shareable_serving";
+        if (stray.life().foodAtHand()) return "own_food_at_hand";
         if (!BadgeArcPolicy.beggingHunger(stray.life().nutrition()) || !stray.life().canEat()) return "observer_not_hungry";
         if (!stray.component(YukkuriComponents.MOUTH).freeForExternalWork() || !stray.life().seeksFood(pet.life().mouth()))
             return "observer_cannot_take_serving";

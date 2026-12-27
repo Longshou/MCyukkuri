@@ -122,6 +122,11 @@ public final class Grazing {
         var level = (ServerLevel) body.level();
         if (!body.status().identity().free() || !cropAt(body, pos) || !reachesCrop(body, pos)
                 || !EventHooks.canEntityGrief(level, body)) return false;
+        // Somebody may have come into sight on the way: one that would only take unseen does not bite now.
+        if (!body.forageTrip().pilfer().mannerAt(pos).takes()) {
+            body.life().avoidField(pos);
+            return false;
+        }
         var serving = WildFood.serving(level.getBlockState(pos));
         if (!body.life().beginCropMeal(serving, () -> !WildFood.take(level, pos, 1, body).isEmpty())) return false;
         GameplayLog.event(body, "forage", "crop bite source={} count=1 holder=mouth", pos.toShortString());

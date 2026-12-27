@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.settlement;
 
+import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
@@ -78,8 +79,8 @@ public final class PitSlave {
     public boolean slave() {
         return entity.settlement().group() != null && entity.settlement().society().slave() && entity.family().adult();
     }
-    /** A slave eats the droppings it is given or finds in its pit. */
-    public boolean eatsWaste() { return slave() || tasting; }
+    /** A slave eats the droppings it is given or finds in its pit; another body only the last resort it is taking or chewing. */
+    public boolean eatsWaste() { return slave() || tasting || desperate && entity.life().mouth().is(ModItems.WASTE.get()); }
     /** A slave whose group has a waste pit: it lives there. */
     public boolean penned() {
         if (!slave()) return false;

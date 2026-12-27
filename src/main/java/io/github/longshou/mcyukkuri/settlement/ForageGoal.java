@@ -118,6 +118,12 @@ public final class ForageGoal extends DriveGoal {
     }
 
     private Diet diet() { return entity.profile().diet(); }
+    /** Somebody may have come into sight on the way: one that would only take unseen lets the field be. */
+    private boolean mayTake(BlockPos plant) {
+        if (entity.forageTrip().pilfer().mannerAt(plant).takes()) return true;
+        entity.life().avoidField(plant);
+        return false;
+    }
     private boolean edible(BlockPos pos) {
         return level().hasChunkAt(pos) && diet().edible(level().getBlockState(pos)) && seeksPlants();
     }
@@ -424,7 +430,9 @@ public final class ForageGoal extends DriveGoal {
             // If we already found a reachable short dash inside a dry-roof candidate, finish checking dry candidates first.
             if (raining && idx >= dryCount && dashPos != null) break;
             var at = diet().stand(entity, pos);
-            if (at == null || !WeatherReaction.allowsStep(entity,at) || !entity.life().dryStand(at)
+            // A crop grows on farmland, which is a sixteenth short of a full block: it is ground to stand on all the same.
+            if (at == null || !WeatherReaction.allowsStep(entity,at)
+                    || !entity.life().dryStand(at) && !level.getBlockState(at.below()).is(net.minecraft.world.level.block.Blocks.FARMLAND)
                     || !entity.family().allowsForageWalk(Vec3.atBottomCenterOf(at))) continue;
             if (pos.equals(stalledPlant)) continue;
             // A failed route rules out its neighbours, so each test samples another pocket instead of the same cliff.
@@ -546,6 +554,7 @@ public final class ForageGoal extends DriveGoal {
             var serving = diet().yield(level().getBlockState(plant));
             var kind = WildFood.kind(level().getBlockState(plant));
             if (diet().reaches(entity, stand, plant) && !serving.isEmpty() && entity.life().seeksFood(serving)
+                    && mayTake(plant)
                     && entity.life().beginCropMeal(serving.copy(), () -> diet().harvest(level(), plant, entity))) {
                 GameplayLog.event(entity, "forage", "gathered item={} count=1 source={} holder=mouth", serving.getItem(), plant);
                 if (kind != null) entity.forageTrip().pilfer().took(plant, kind, serving);
