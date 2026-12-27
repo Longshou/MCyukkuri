@@ -38,8 +38,8 @@
   "ledger": {
     "path": "art/props/family-life/provenance.json",
     "kind": "provenance",
-    "blob": "23aa0612229066435a8043835ea7df0d5ef2ec65",
-    "inputs_digest": "938cd4330f7d1d652dd3d88ef8570b97c683cfa5e06fb5d95f2ac6b47a086d36",
-    "outputs_digest": "2d243081acbafda29ccde3b5068585b0e28b855f5e72dbbe54ddd4b1d041ae7e"
+    "blob": "0b63fe8c847d1f7f40c73bec7da2f60a67b696af",
+    "inputs_digest": "e7dfc34e40d25eeb1144948323103cad920386653bbe390131935e339f0faf81",
+    "outputs_digest": "ba481109ea3dd4ca76528f2c3bdc5b268ec04eaa10b690cf76e95b4210146c35"
   }
 }
