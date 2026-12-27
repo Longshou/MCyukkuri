@@ -1660,12 +1660,13 @@ public final class YukkuriModel {
         var bodyBuffer=buffer;boolean bellyDrawn=false;
         for (int partIndex=0;partIndex<parts.size();partIndex++) {
             Part part=puffAmount>0?(puffPartIndex==partIndex?puffSurface:puffAttachments.getOrDefault(partIndex,parts.get(partIndex))):parts.get(partIndex);
-            int bound = observe == null ? -1 : boundGroup(part, accessoryPart(part));
+            boolean isAcc=accessoryPart(part);
+            int bound = observe == null ? -1 : boundGroup(part, isAcc);
             buffer=evidenceBuffer(part.name,bodyBuffer);
             if(drawingWoundedBody&&WoundSurface.get(id).replaced.contains(part.name))continue;
             if(hairHidden(part,hairLoss))continue;
-            if ((!accessory || hatProp!=null) && accessoryPart(part)) continue;
-            boolean hatPart=(hatDamageDraw.level()>0||hatDamageDraw.fit()<.999f)&&accessoryPart(part);
+            if ((!accessory || hatProp!=null) && isAcc) continue;
+            boolean hatPart=(hatDamageDraw.level()>0||hatDamageDraw.fit()<.999f)&&isAcc;
             // Delivery draws and opens the same authored mamu itself; do not draw it twice here.
             // Explicit visibility also covers interruption, idle and resource reload.
             boolean explicitAnatomy=action.startsWith(part.anatomyAction);
@@ -1685,7 +1686,7 @@ public final class YukkuriModel {
             var lifted=cardNormals.get(part.name);
             // Each face slot keeps its own depth layer so overlapping ink of two slots never z-fights.
             // House cards have no card lift: they take only their layer, along their own flat card's normal.
-            float cardLift=Skin.faceCardLift(part.name),layerLift=part.face?Skin.faceLayerLift(part.name):0;
+            float cardLift=lifted!=null?Skin.faceCardLift(part.name):0,layerLift=part.face?Skin.faceLayerLift(part.name):0;
             boolean projectFace=pregnancyBelly>.001f&&part.face;
             boolean belly=pregnancyBelly>.001f&&bodySurface(parts.get(partIndex).name);
             if(belly&&!bellyDrawn){
