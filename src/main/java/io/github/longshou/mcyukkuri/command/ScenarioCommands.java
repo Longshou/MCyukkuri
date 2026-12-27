@@ -106,6 +106,7 @@ import com.mojang.brigadier.builder.ArgumentBuilder;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import io.github.longshou.mcyukkuri.pet.rules.HouseRule;
 import io.github.longshou.mcyukkuri.pet.rules.HumanSight;
+import io.github.longshou.mcyukkuri.interaction.HandHold;
 import io.github.longshou.mcyukkuri.interaction.InteractionDispatch;
 import io.github.longshou.mcyukkuri.interaction.WheelService;
 
@@ -1083,7 +1084,7 @@ public final class ScenarioCommands {
     }
 
     /** The wheel's actions on a held body, and its profile window: the observer must already be the pet's owner and near it. */
-    private static final Set<String> WHEEL_CLICKS = Set.of("grip", "lift", "take_accessory", "release", "praise", "profile");
+    private static final Set<String> WHEEL_CLICKS = Set.of("grip", "lift", "take_accessory", "release", "praise", "profile", "abandon");
 
     private static int blow(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
         var target = yukkuri(c, "target");
@@ -1166,8 +1167,14 @@ public final class ScenarioCommands {
                     target.getUUID(), tokens, target.pet().visibleGrade(), target.pet().effectiveGrade(), target.pet().humanRank(), target.pet().voidBadge());
             return 1;
         }
+        if (item.startsWith("hand_")) {
+            // What the mouse asks of a body in the hand or under a command (`hand_stroke`, `hand_squeeze`, `hand_ease`, `hand_end`).
+            if (!(c.getSource().getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer hand)) return 0;
+            HandHold.act(hand, target.getId(), HandHold.Act.valueOf(item.substring("hand_".length()).toUpperCase(java.util.Locale.ROOT)));
+            return 1;
+        }
         if (item.startsWith("wheel_")) {
-            // A click on the wheel itself (`wheel_<key>`), through the server's own wheel handling: the toggles 跟着我 / 待在原地 lift a standing command.
+            // A click on the wheel itself (`wheel_<key>`), through the server's own wheel handling.
             if (!(c.getSource().getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer owner)) return 0;
             WheelService.act(owner, target.getId(), item.substring("wheel_".length()));
             return 1;

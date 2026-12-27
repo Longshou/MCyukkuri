@@ -6,7 +6,7 @@ import net.minecraft.network.chat.Component;
 
 /** Stable action names are the save/protocol vocabulary; each entry has a server-side operation. */
 public enum CareAction {
-    LIFT(1,0), GRIP(2,0), FLICK(3,0), STRIKE(4,0), RUB(6,0), ROLL(7,0), LAY_DOWN(8,0),
+    LIFT(1,0), GRIP(2,0), FLICK(3,0), RUB(6,0), ROLL(7,0), LAY_DOWN(8,0),
     PIN(10,Tool.PIN), PIERCE(12,Tool.AWL), BURN(13,Tool.AWL),
     REMOVE_BADGE(14,0), WRAP_HANG(15,Tool.SLING), HOOK_HANG(16,Tool.HOOK),
     TRIM_HAIR(17,CareAction.SHEARS), CUT_LEFT(18,CareAction.SHEARS), CUT_RIGHT(19,CareAction.SHEARS),
@@ -45,7 +45,7 @@ public enum CareAction {
     public boolean shears(){return group==SHEARS;}
     public boolean harmful() {
         return tool != null || shears() || switch (this) {
-            case GRIP, FLICK, STRIKE, ROLL, DISLIKE -> true;
+            case GRIP, FLICK, ROLL, DISLIKE -> true;
             default -> false;
         };
     }

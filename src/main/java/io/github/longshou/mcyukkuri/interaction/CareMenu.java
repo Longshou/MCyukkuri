@@ -24,6 +24,8 @@ public final class CareMenu extends AbstractContainerMenu {
     private final SimpleContainerData available=new SimpleContainerData(4);
     public static final int RULE_BUTTON = 120;
     public static final int RULE_SYNC_BUTTON = RULE_BUTTON + HouseRule.values().length;
+    /** Giving the pet up: in the window of its papers, away from everything done to it by a flick of the wheel. */
+    public static final int ABANDON_BUTTON = RULE_SYNC_BUTTON + 1;
     private final SimpleContainerData household = new SimpleContainerData(3);
 
     public CareMenu(int id,Inventory inventory,int entityId,boolean cutter,boolean shop,boolean readonly,CareLineage lineage){
@@ -99,6 +101,12 @@ public final class CareMenu extends AbstractContainerMenu {
                     : Component.translatable("rules.mcyukkuri.synced_none"), true);
             broadcastChanges();
             return true;
+        }
+        if (id == ABANDON_BUTTON) {
+            if (cutter || shop || readonly || !stillValid(player) || !target.pet().owned(player) || !target.pet().isPet()) return false;
+            boolean gone = InteractionDispatch.perform(player, target, CareAction.ABANDON);
+            if (gone) ((ServerPlayer) player).closeContainer();
+            return gone;
         }
         var action=CareAction.byId(id);
         if(action==null||!lists(action))return false;
