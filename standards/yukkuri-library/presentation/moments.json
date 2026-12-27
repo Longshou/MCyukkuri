@@ -6432,6 +6432,7 @@
       "name": ["穿襁褓低头脸红", "低头看自己身上的襁褓，慢慢脸红"],
       "loop": false,
       "hold": "SHORT",
+      "force": true,
       "steps": [
         {
           "clip": "droop",
@@ -6445,6 +6446,7 @@
       "name": ["穿襁褓扭身撇脸", "害羞地扭身撇开脸开口说话"],
       "loop": false,
       "hold": "MEDIUM",
+      "force": true,
       "steps": [
         {
           "clip": "shy",
@@ -6458,6 +6460,7 @@
       "name": ["穿襁褓偷看四周", "斜眼张望确认有没有谁在看自己"],
       "loop": false,
       "hold": "SHORT",
+      "force": true,
       "steps": [
         {
           "clip": "look_around",
@@ -6484,6 +6487,7 @@
       "name": ["穿襁褓好奇打量", "低头打量身上的襁褓并笑开"],
       "loop": false,
       "hold": "SHORT",
+      "force": true,
       "steps": [
         {
           "clip": "look_around",
@@ -6497,6 +6501,7 @@
       "name": ["穿襁褓挺身神气", "挺起胸膛得意地展示身上的襁褓"],
       "loop": false,
       "hold": "SHORT",
+      "force": true,
       "steps": [
         {
           "clip": "proud",
@@ -6510,6 +6515,7 @@
       "name": ["穿襁褓转身得意", "转身让大家看身上的襁褓并得意开口"],
       "loop": false,
       "hold": "MEDIUM",
+      "force": true,
       "steps": [
         {
           "clip": "turn",
@@ -6523,6 +6529,7 @@
       "name": ["穿襁褓得意欢跳", "开心地小跳一下收尾"],
       "loop": false,
       "hold": "SHORT",
+      "force": true,
       "steps": [
         {
           "clip": "joy_hop",
@@ -6536,6 +6543,7 @@
       "name": ["向朋友转身展示襁褓", "转身把身上的襁褓展示给朋友看"],
       "loop": false,
       "hold": "SHORT",
+      "force": true,
       "steps": [
         {
           "clip": "turn",
