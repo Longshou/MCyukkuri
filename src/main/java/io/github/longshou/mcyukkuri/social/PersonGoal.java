@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.social;
 
+import io.github.longshou.mcyukkuri.dialogue.SpeechTiming;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.DomainHooks;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
@@ -62,12 +63,9 @@ public final class PersonGoal extends DriveGoal {
     private final Set<BlockPos> tried = new HashSet<>();
     private int ticks, settled;
     private boolean cowers, acted;
-    /** The look, words and one-shot acts belong to one stir; spoken stage+reason keys belong to one person matter. */
+    /** The look, words and one-shot acts belong to one stir; which lines a person has had is the speech matter's to remember. */
     private long watchedFor = -1, spokenFor = -1, askedFor = -1, glancesFor = -1, actedFor = -1, shooReadyAt, puffAt;
     private String spokenReason = "";
-    private UUID saidPerson;
-    private long saidMatter = -1;
-    private final Set<String> saidKeys = new HashSet<>();
     private int glances;
 
     public PersonGoal(YukkuriEntity body) {
@@ -184,8 +182,7 @@ public final class PersonGoal extends DriveGoal {
                 spokenFor = person().stirredAt();
                 spokenReason = reason;
                 facePerson();
-                Performances.play(body, "anger.territory_warn", Facts.of(claimSpeech("draw_back:insolent_shoo") ? "person_insolent_shoo" : "").to(from)
-                        .reason("insolent_stand").phase(PersonMath.Stage.DRAW_BACK.id()).tone(tone));
+                react("anger.territory_warn", "person_insolent_shoo", "insolent_stand", PersonMath.Stage.DRAW_BACK.id(), tone, "");
                 body.fillIdleReactionClip(YukkuriAction.PUFF);
                 GameplayLog.event(body, "social", "human insolent shoo target={} distance={} tone={}", from.getUUID(), round(body.distanceTo(from)), tone);
             }
@@ -200,19 +197,17 @@ public final class PersonGoal extends DriveGoal {
             case WATCH -> {
                 watchedFor = person().stirredAt();
                 var stage = person().stage();
-                String watchKey = (stage == PersonMath.Stage.NOTICED || stage == PersonMath.Stage.LOOKED ? "notice" : stage.id()) + ":" + reason;
                 boolean calmNotice = stage == PersonMath.Stage.NOTICED || stage == PersonMath.Stage.LOOKED;
                 if (wary > .3 || "careful".equals(tone) || "struck_peer".equals(reason) || "struck_known".equals(reason)) {
                     String line = "";
                     boolean silentStranger = "struck_peer".equals(reason)
                             && !(body.life().personality().temperament().is(Gate.TIMID) && wary >= .55);
-                    if (!silentStranger && claimSpeech(watchKey) && !(calmNotice && saidKeys.contains("approached:curious_approach"))) {
+                    if (!silentStranger && !(calmNotice && from != null
+                            && body.speechMatterOpened(matter("fear.human_watch", "curious_approach", "approached").key(), 1))) {
                         line = calmNotice && "stranger_near".equals(reason) && wary < .45 && !"insolent".equals(tone)
                                 ? "person_curious_watch" : personLine(reason, tone);
                     }
-                    Performances.play(body, "fear.human_watch", Facts.of(line).to(from)
-                            .band(body.life().personality().boldness() >= 50 ? "bold" : "")
-                            .reason(reason).phase(stage.id()).tone(tone));
+                    react("fear.human_watch", line, reason, stage.id(), tone, body.life().personality().boldness() >= 50 ? "bold" : "");
                     body.fillIdleReactionClip(YukkuriAction.LOOK_AROUND);
                 } else if (body.life().personality().boldness() >= 50) {
                     Performances.play(body, "neutral.human_look", Facts.of("").to(from)
@@ -258,17 +253,21 @@ public final class PersonGoal extends DriveGoal {
 
     // ---- its room ----------------------------------------------------------------------------------------------------------------
 
-    /** Claims one spoken key per person matter so restarting an act in the same stage/reason does not repeat the line, while a new matter after leaving can speak again. */
-    private boolean claimSpeech(String key) {
-        UUID who = from == null ? null : from.getUUID();
-        if (who == null) return false;
-        long currentMatter = person().fix() != null ? person().matter() : saidMatter;
-        if (!who.equals(saidPerson) || currentMatter != saidMatter) {
-            saidPerson = who;
-            saidMatter = currentMatter;
-            saidKeys.clear();
-        }
-        return saidKeys.add(key);
+    /**
+     * Shows a reaction to the person, with its line only where this matter (that person, this reason, this stage or a lesser one) has
+     * not had it: a look or a retreat begun again shows face and motion alone.
+     */
+    private void react(String semantic, String line, String reason, String phase, String tone, String band) {
+        var matter = from == null || line.isEmpty() ? null : matter(semantic, reason, phase);
+        boolean opens = matter != null && !body.speechMatterOpened(matter.key(), matter.severity());
+        boolean shown = Performances.play(body, semantic,
+                Facts.of(opens ? line : "").to(from).band(band).reason(reason).phase(phase).tone(tone));
+        if (shown && opens) body.openSpeechMatter(matter.key(), matter.severity());
+    }
+
+    /** The speech matter a reaction to the one it draws from belongs to, as the line's own gate reads it. */
+    private SpeechTiming.Matter matter(String semantic, String reason, String phase) {
+        return SpeechTiming.matterFor(semantic, "", from.getUUID().toString(), reason, phase, 1, 1);
     }
 
     /** Cause-specific person dialogue event for the current reason and settled tone (never bare "afraid"). */
@@ -298,15 +297,14 @@ public final class PersonGoal extends DriveGoal {
         if (stamp) { spokenFor = person().stirredAt(); spokenReason = reason; }
         boolean escalation = "came_running".equals(reason) || "keeps_following".equals(reason)
                 || "struck_me".equals(reason) || "struck_kin".equals(reason) || "struck_friend".equals(reason) || "sent_off".equals(reason);
-        boolean firstRetreat = saidKeys.stream().noneMatch(k -> k.startsWith("draw_back:"));
+        boolean firstRetreat = from != null && !body.speechMatterOpenedUnder("human:" + from.getUUID() + ":", 3);
         // Most strangers watching a blow only watch or move away silently; only a timid alarmed witness speaks.
         boolean silentStranger = "struck_peer".equals(reason)
                 && !(body.life().personality().temperament().is(Gate.TIMID) && body.person().wariness() >= .55);
-        String line = !silentStranger && (escalation || firstRetreat) && claimSpeech(PersonMath.Stage.DRAW_BACK.id() + ":" + reason)
-                ? personLine(reason, tone) : "";
-        var facts = Facts.of(line).to(from).reason(reason).phase(PersonMath.Stage.DRAW_BACK.id()).tone(tone);
-        if (afraid) Performances.play(body, "fear.human_retreat", facts);
-        else Performances.play(body, "anger.human_retreat", facts.band(body.life().personality().boldness() >= 50 ? "bold" : ""));
+        String line = !silentStranger && (escalation || firstRetreat) ? personLine(reason, tone) : "";
+        if (afraid) react("fear.human_retreat", line, reason, PersonMath.Stage.DRAW_BACK.id(), tone, "");
+        else react("anger.human_retreat", line, reason, PersonMath.Stage.DRAW_BACK.id(), tone,
+                body.life().personality().boldness() >= 50 ? "bold" : "");
     }
 
     /** CURIOUS and INGRATIATE as real visible acts: edge closer (stopping safely short) then greet/peek or bow/beg with settled tone. */
@@ -328,21 +326,16 @@ public final class PersonGoal extends DriveGoal {
             boolean owned = SocialDisposition.group(body) == Disposition.Group.OWNED;
             if (curious) {
                 boolean warm = "welcoming".equals(tone) || "polite".equals(tone);
-                String line = claimSpeech("approached:curious_approach") ? (warm ? "person_curious_approach" : "person_curious_watch") : "";
-                var facts = Facts.of(line).to(from).reason("curious_approach").phase("approached").tone(tone);
-                Performances.play(body, warm ? "joy.human_greeting" : "fear.human_watch", facts);
+                react(warm ? "joy.human_greeting" : "fear.human_watch", warm ? "person_curious_approach" : "person_curious_watch",
+                        "curious_approach", "approached", tone, "");
                 body.fillIdleReactionClip(warm ? YukkuriAction.GREET : YukkuriAction.LOOK_AROUND);
             } else if (owned) {
-                String line = claimSpeech("approached:curious_approach") ? "person_curious_approach" : "";
-                var facts = Facts.of(line).to(from).reason("stranger_near").phase("approached").tone("polite");
-                Performances.play(body, "joy.human_greeting", facts);
+                react("joy.human_greeting", "person_curious_approach", "stranger_near", "approached", "polite", "");
                 body.fillIdleReactionClip(YukkuriAction.BOW);
             } else {
                 String actReason = offered ? "food_in_hand" : "ingratiate";
-                String line = claimSpeech("approached:" + actReason) ? (offered ? "person_food_in_hand" : "person_ingratiate") : "";
-                var facts = Facts.of(line).to(from).reason(actReason).phase("approached").tone(tone);
-                if (offered) Performances.play(body, "sad.beg_food", facts.band("ask"));
-                else Performances.play(body, "fear.human_greeting_wary", facts);
+                if (offered) react("sad.beg_food", "person_food_in_hand", actReason, "approached", tone, "ask");
+                else react("fear.human_greeting_wary", "person_ingratiate", actReason, "approached", tone, "");
                 body.fillIdleReactionClip(YukkuriAction.BEG);
             }
             return Step.RUNNING;
@@ -432,8 +425,7 @@ public final class PersonGoal extends DriveGoal {
         facePerson();
         if (from.distanceTo(young) < 3 && now() >= puffAt) {
             puffAt = now() + PUFF_EVERY;
-            String line = claimSpeech("wary:young_beside") ? "person_young_beside" : "";
-            Performances.play(body, "anger.territory_warn", Facts.of(line).to(from).reason("young_beside").phase("wary").tone(SocialDisposition.tone(body, from)));
+            react("anger.territory_warn", "person_young_beside", "young_beside", "wary", SocialDisposition.tone(body, from), "");
         }
         return Step.RUNNING;
     }

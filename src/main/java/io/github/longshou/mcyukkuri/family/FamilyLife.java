@@ -1954,12 +1954,7 @@ public final class FamilyLife {
             if(tether.canWatch())offers.add(familyOffer("watch_child",50,"watch_child"));
             if(absence().canStart())offers.add(familyOffer("absence",78,"kin_overdue"));
             if(watch.canStart())offers.add(familyOffer("watch_home",72,"watch_home"));
-        } else if(!entity.profile().landSettler() && !entity.predator().rearing()) {
-            var child=level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(10),other->!other.family().adult()
-                    &&other.childhood().shouldStayWithParents()&&Bonds.parentOf(entity,other)&&entity.life().canRecognize(other))
-                    .stream().anyMatch(other->entity.distanceToSqr(other)>6.25&&entity.hasLineOfSight(other));
-            if(child)offers.add(familyOffer("wait_child",40,"wait_child"));
-        }
+        } else if(childToWaitFor()!=null) offers.add(familyOffer("wait_child",40,"wait_child"));
         if(courtshipCandidateExists())offers.add(familyOffer("courtship",45,"courtship").aside(0.25));
         return offers;
     }
@@ -2055,13 +2050,12 @@ public final class FamilyLife {
             }
             case "watch_child" -> startWatchChild();
             case "wait_child" -> {
-                var child=level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(10),other->!other.family().adult()
-                        &&other.childhood().shouldStayWithParents()&&Bonds.parentOf(entity,other)&&entity.life().canRecognize(other))
-                        .stream().filter(other->entity.distanceToSqr(other)>6.25&&entity.hasLineOfSight(other)).min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
+                var child=childToWaitFor();
                 if(child==null)yield false;
                 task=Task.WAIT_CHILD;target=child;taskTicks=0;
-                if(!entity.hasSpeechMatter("wait_child:"+child.getUUID()))
-                    Performances.play(entity, "sad.wait_child", Facts.of("wait_family").to(child));
+                var matter="wait_child:"+child.getUUID();
+                if(!entity.speechMatterOpened(matter,1) && Performances.play(entity, "sad.wait_child", Facts.of("wait_family").to(child)))
+                    entity.openSpeechMatter(matter,1);
                 yield true;
             }
             case "courtship" -> commitCourtship();
@@ -2452,13 +2446,36 @@ public final class FamilyLife {
         return withinOwnGround(entity.position()) && withinOwnGround(lastPos);
     }
 
+    /** The wait for a young is over once it is here, or it is no young to wait for any more; one that steps out of reach or sight
+     *  and back is still the same wait. */
     public boolean waitChildResolved(String id) {
         UUID uuid;
         try { uuid = UUID.fromString(id); } catch (IllegalArgumentException ignored) { return true; }
-        if (!(level().getEntity(uuid) instanceof YukkuriEntity child) || !child.isAlive()) return true;
-        double dSq = entity.distanceToSqr(child);
-        return dSq < 4.0 || dSq > 100.0 || !entity.hasLineOfSight(child);
+        return !(level().getEntity(uuid) instanceof YukkuriEntity child) || !child.isAlive()
+                || !child.childhood().shouldStayWithParents() || entity.distanceToSqr(child) < WAIT_THERE * WAIT_THERE;
     }
+
+    // Offering, beginning and going on with a wait read the same two tests: a wait that could not go on is never begun.
+    private static final double WAIT_REACH = 10, WAIT_APART = 2.5, WAIT_THERE = 2;
+    private boolean freeToWait() {
+        return !ordinaryLandFree(entity) && !entity.profile().landSettler() && !entity.predator().rearing()
+                && !entity.isPanicking() && entity.life().mealTicks() == 0 && !entity.isCommandPlaying() && !urgentNeed();
+    }
+    private boolean waitsFor(YukkuriEntity child) {
+        return child != null && child.isAlive() && child.level() == entity.level() && !child.family().adult()
+                && child.childhood().shouldStayWithParents() && Bonds.parentOf(entity, child) && entity.life().canRecognize(child)
+                && entity.distanceToSqr(child) <= WAIT_REACH * WAIT_REACH && entity.hasLineOfSight(child);
+    }
+    /** The nearest young it would stand and wait for now, or null. */
+    private YukkuriEntity childToWaitFor() {
+        if (!freeToWait()) return null;
+        return level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(WAIT_REACH),
+                        other -> entity.distanceToSqr(other) > WAIT_APART * WAIT_APART && waitsFor(other))
+                .stream().min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
+    }
+
+    /** It misses a kin: a young that has lost her, or one searching for a mate or kin that has not come back. */
+    public boolean missesKin() { return separation.selfLostLastTick() || absence().missing(); }
 
     public boolean childSearchResolved(String id) {
         UUID uuid;
@@ -2780,12 +2797,8 @@ public final class FamilyLife {
                 &&(ordinaryLandFree(target)||target.getVehicle()==entity)
                 ||canSearchForChild(searchChild)&&(glass.active()||separation.lastSeen(searchChild)!=null||separation.looksOn(searchChild)));
         if(task==Task.SEARCH&&call.waitingAtGlass())return true;
-        if(task==Task.WAIT_CHILD) {
-            return taskTicks < 240 && !ordinaryLandFree(entity) && !entity.predator().rearing()
-                    && target != null && target.isAlive() && target.level() == entity.level()
-                    && target.childhood().shouldStayWithParents() && entity.life().canRecognize(target)
-                    && entity.distanceToSqr(target) <= 100 && entity.hasLineOfSight(target);
-        }
+        // Her other family errands are weighed only between stretches of a wait; the next stretch is the same wait (its matter stays open).
+        if(task==Task.WAIT_CHILD)return taskTicks<240&&freeToWait()&&waitsFor(target);
         double followRange = task == Task.FOLLOW && familyTravelling() ? FAMILY_SEARCH_RANGE * FAMILY_SEARCH_RANGE : 256;
         int timeCap = switch (task) {
             case COURT, RECEIVE_COURT -> courtship.roundTimeCap();

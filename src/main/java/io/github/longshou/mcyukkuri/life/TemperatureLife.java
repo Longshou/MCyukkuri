@@ -397,7 +397,8 @@ public final class TemperatureLife {
         }
         int severity = coldSeverity();
         if (entity.life().isSleeping() || entity.isPanicking() || entity.hasDelayedLine()) return;
-        if (severity <= entity.speechMatterSeverity("cold")) return;
+        // One complaint per degree of cold: shown once, even while its words still wait their turn or lose it.
+        if (entity.speechMatterOpened("cold", severity)) return;
         var parent = entity.family().coldCryParent();
         // Rule 4: the line and its face are one beat (coupled): the complaint row itself speaks the cold line and holds the face for it,
         // cold and shivering; a child addressing a parent keeps the address priority floor (its line waits ahead of ambient chatter).
@@ -406,6 +407,7 @@ public final class TemperatureLife {
         if (parent != null) facts = facts.whenSpoken(spoken -> { if (spoken) entity.family().coldCry(); });
         boolean shown = Performances.play(entity, "sad.cold_complaint", facts);
         if (!shown) return;
+        entity.openSpeechMatter("cold", severity);
         GameplayLog.event(entity, "temperature", "cold complaint felt={} severity={} line={} parent={} shown={}", current.felt(),
                 severity, entity.getDialogueKey(), parent == null ? null : parent.getUUID(), shown);
     }

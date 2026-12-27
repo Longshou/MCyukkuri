@@ -274,10 +274,7 @@ final class FamilySeparation {
             else if(o.stage()==FamilyLife.Stage.BABY&&!sameNest)pressure(.07f,70-.5f*p.selfControl(),"separate_nest");
             // A child driven out of the family neither cries for her nor greets her: the turn from lost to not expecting her is no reunion.
             // Nor is a parent's death, returning home alone, or waiting: joy.family_reunion plays only when a living caregiver is actually near.
-            if (!lost && wasLost) {
-                e.clearSpeechMatter("lost_parent");
-                e.clearSpeechMatter("spotted:child_sees_parent");
-            }
+            if (!lost && wasLost) e.clearSpeechMatter("spotted:child_sees_parent");
             if(lost!=wasLost&&!e.grieving()&&!o.disowned()){
                 if(lost){
                     Vec3 braveGoal=null;
@@ -314,7 +311,7 @@ final class FamilySeparation {
                     }
                 }
             }
-        }else{lostTicks=0;lostMaxDist=0;lostDanger=false;lastLostStage=KinReunion.ChildLostStage.PLAY;e.clearSpeechMatter("lost_parent");}
+        }else{lostTicks=0;lostMaxDist=0;lostDanger=false;lastLostStage=KinReunion.ChildLostStage.PLAY;}
         if (o.adult() && Senses.awake(e) && !e.inert()) checkYoung(e);
         FamilyNest.tick(e);
     }
@@ -352,9 +349,9 @@ final class FamilySeparation {
             if (inDanger(e)) episode.danger = true;
             pressure(.12f, e.settlement().society().slave() ? MindLife.UNEASY : e.mind().breakpoint() - 10, "missing_child");
             if (episode.worry == 20) {
-                if (!e.hasSpeechMatter("child_search:" + id)
+                if (!e.speechMatterOpened("child_search:" + id, 1)
                         && Performances.play(e, "sad.child_search_start", Facts.of("child_call_ask")))
-                    e.admitSpeechMatter("child_search:" + id, 1);
+                    e.openSpeechMatter("child_search:" + id, 1);
                 var known = count.memory().entry(id);
                 GameplayLog.event(e, "family", "child search clock started child={} limit={} age={} emptied={} seen={}", id, searchLimit(),
                         known.age(o.level().getGameTime()), count.memory().vacant(id), known.observation());

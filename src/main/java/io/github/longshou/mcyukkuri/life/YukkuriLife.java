@@ -1533,7 +1533,7 @@ public final class YukkuriLife {
             GameplayLog.event(entity,"needs","starvation damage accepted={} health={} -> {}",accepted,before,entity.getHealth());
         }
         if (ageTicks % 20 == 0) {
-            if (entity.hasSpeechMatter("hungry") && (nutrition >= 45 || nutrition >= 36 && !entity.family().needsMash()))
+            if (nutrition >= 45 || nutrition >= 36 && !entity.family().needsMash())
                 entity.clearSpeechMatter("hungry");
             if(starving())entity.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,40,0,false,false,true));
             boolean slow = starving() || energy <= 25 && !BodyAbility.runsOnAdrenaline(entity) || dryness >= SEVERE_THIRST;

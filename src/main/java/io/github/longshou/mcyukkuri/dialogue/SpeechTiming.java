@@ -196,23 +196,36 @@ public final class SpeechTiming {
         return null;
     }
 
-    /** Pure read: whether a line about {@code key} at {@code severity} is new or worse than the open matter already spoken. */
+    // An open matter holds how far it has got at its worst severity: 2s-1 the reaction has been shown and its words are still owed,
+    // 2s they have been said. So a restarted act does not show its opening again, and a line that waits for its turn is still said.
+
+    private static int owed(int severity) { return 2 * severity - 1; }
+    private static int voiced(int severity) { return 2 * severity; }
+    private int reached(String key) { return openMatters.getOrDefault(key, 0); }
+
+    /** Pure read: whether a line about {@code key} at {@code severity} is still to be said. */
     public boolean allowsMatter(String key, int severity) {
-        return key == null || key.isEmpty() || !openMatters.containsKey(key) || severity > openMatters.get(key);
+        return key == null || key.isEmpty() || reached(key) < voiced(severity);
     }
 
-    /** Records an open matter at {@code severity}; returns false when the same matter at equal or lower severity was already spoken. */
+    /** Records that the line was said; returns false when the same matter at equal or worse severity had been voiced already. */
     public boolean admitMatter(String key, int severity) {
         if (key == null || key.isEmpty()) return true;
-        Integer prev = openMatters.get(key);
-        if (prev != null && severity <= prev) return false;
-        openMatters.put(key, severity);
+        if (!allowsMatter(key, severity)) return false;
+        openMatters.put(key, voiced(severity));
         return true;
     }
 
-    public boolean hasMatter(String key) { return key != null && openMatters.containsKey(key); }
+    /** Records that the reaction opening this matter has been shown, whether or not its words have been heard yet. */
+    public void openMatter(String key, int severity) { openMatters.merge(key, owed(severity), Math::max); }
 
-    public int matterSeverity(String key) { return key == null ? 0 : openMatters.getOrDefault(key, 0); }
+    /** Pure read: whether this matter has had its opening at {@code severity} or worse. */
+    public boolean matterOpened(String key, int severity) { return reached(key) >= owed(severity); }
+
+    /** As {@link #matterOpened}, of any matter whose key starts with {@code prefix}. */
+    public boolean openedUnder(String prefix, int severity) {
+        return openMatters.entrySet().stream().anyMatch(m -> m.getKey().startsWith(prefix) && m.getValue() >= owed(severity));
+    }
 
     public void clearMatter(String key) {
         if (key != null && !key.isEmpty()) openMatters.remove(key);

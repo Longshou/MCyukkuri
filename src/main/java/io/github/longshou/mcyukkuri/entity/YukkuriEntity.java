@@ -285,11 +285,11 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     private final SpeechTiming speechTiming = new SpeechTiming();
     private String lastChorusKey = "";
     private long lastChorusTick = Long.MIN_VALUE / 2;
-    private long lastPersonStir = Long.MIN_VALUE;
 
-    public boolean hasSpeechMatter(String key) { return speechTiming.hasMatter(key); }
-    public int speechMatterSeverity(String key) { return speechTiming.matterSeverity(key); }
-    public boolean admitSpeechMatter(String key, int severity) { return speechTiming.admitMatter(key, severity); }
+    /** Whether the reaction that opens this matter has been shown at {@code severity} or worse ({@link SpeechTiming#matterOpened}). */
+    public boolean speechMatterOpened(String key, int severity) { return speechTiming.matterOpened(key, severity); }
+    public boolean speechMatterOpenedUnder(String prefix, int severity) { return speechTiming.openedUnder(prefix, severity); }
+    public void openSpeechMatter(String key, int severity) { speechTiming.openMatter(key, severity); }
     public void clearSpeechMatter(String key) { speechTiming.clearMatter(key); }
     /** Up to 16 distinct spoken keys, oldest first. */
     private static final int SPEECH_MEMORY = 16;
@@ -1233,23 +1233,23 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         }
         if (level().getGameTime() >= speechEnd()) sync().dialogue("");
         if (tickCount % 20 == 0) {
-            long now = level().getGameTime();
-            var fix = person().fix();
-            long stirred = person().stirredAt();
-            boolean personStirred = stirred != lastPersonStir;
-            lastPersonStir = stirred;
-            String activePerson = fix != null && (fix.perceived() || fix.age(now) < 200) ? fix.id().toString() : null;
+            // A matter ends when it is really over, not when the act about it stops or starts again.
+            boolean nobodyInMind = person().fix() == null;
+            UUID owner = pet().owner();
+            var menace = status().reactions().threat().remembered();
             boolean protectActive = kinProtection.active() || kinWitness.engaged() || status().reactions().threat().responding();
             var feeling = mind.feeling();
             boolean terrorOpen = feeling.kind() == EmotionCourse.Kind.TERROR && !feeling.fading();
             boolean reunionOpen = woundComfort.active() || family.searchingChild();
             boolean spottedOpen = reunionOpen || family.lost();
             speechTiming.clearMatchingMatters(k ->
-                    k.startsWith("human:") && (personStirred || activePerson == null || !k.startsWith("human:" + activePerson + ":"))
+                    // Its owner is never "a person in mind" (PersonAwareness leaves it out), so nothing holds that matter open.
+                    k.startsWith("human:") && (nobodyInMind || owner != null && k.startsWith("human:" + owner + ":"))
                     || k.startsWith("wait_child:") && family.waitChildResolved(k.substring("wait_child:".length()))
                     || k.startsWith("child_search:") && family.childSearchResolved(k.substring("child_search:".length()))
-                    || "lost_parent".equals(k) && !family.lost()
+                    || "lost_parent".equals(k) && !family.missesKin()
                     || ("protect".equals(k) || k.startsWith("protect:")) && !protectActive
+                            && (menace == null || k.startsWith("protect:") && !k.endsWith(menace.id().toString()))
                     || "shaken_after".equals(k) && !terrorOpen
                     || k.startsWith("spotted:") && !spottedOpen
                     || k.startsWith("reunion:") && !reunionOpen);

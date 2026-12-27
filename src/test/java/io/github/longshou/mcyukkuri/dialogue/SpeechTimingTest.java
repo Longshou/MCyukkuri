@@ -160,7 +160,7 @@ class SpeechTimingTest {
         assertFalse(timing.allowsMatter("cold", 1), "same severity is suppressed");
         assertFalse(timing.admitMatter("cold", 1));
         timing.interrupt();
-        assertTrue(timing.hasMatter("cold"), "interrupting a line does not resolve the matter");
+        assertTrue(timing.matterOpened("cold", 1), "interrupting a line does not resolve the matter");
         assertTrue(timing.allowsMatter("cold", 2), "worsening severity speaks again");
         assertTrue(timing.admitMatter("cold", 2));
         assertFalse(timing.allowsMatter("cold", 2));
@@ -169,8 +169,41 @@ class SpeechTimingTest {
         assertTrue(timing.admitMatter("human_retreat:p1", 1));
         assertTrue(timing.admitMatter("human_watch:p2", 1));
         timing.clearMatchingMatters(k -> k.startsWith("human_retreat:"));
-        assertFalse(timing.hasMatter("human_retreat:p1"));
-        assertTrue(timing.hasMatter("human_watch:p2"));
+        assertFalse(timing.matterOpened("human_retreat:p1", 1));
+        assertTrue(timing.matterOpened("human_watch:p2", 1));
+    }
+
+    @Test void aShownMatterIsNotOpenedAgainButItsWaitingLineIsStillSaid() {
+        var timing = new SpeechTiming();
+        assertFalse(timing.matterOpened("cold", 1));
+        timing.openMatter("cold", 1);
+        assertTrue(timing.matterOpened("cold", 1), "a restarted act does not show the reaction again");
+        assertTrue(timing.allowsMatter("cold", 1), "the line that waits for its turn is not refused");
+        assertTrue(timing.admitMatter("cold", 1));
+        assertFalse(timing.allowsMatter("cold", 1));
+        timing.openMatter("cold", 1);
+        assertFalse(timing.allowsMatter("cold", 1), "showing again never unsays the line");
+    }
+
+    @Test void aWorseOrEndedMatterOpensAgain() {
+        var timing = new SpeechTiming();
+        timing.openMatter("cold", 1);
+        assertFalse(timing.matterOpened("cold", 2), "a worse degree is a new opening");
+        timing.openMatter("cold", 2);
+        assertTrue(timing.matterOpened("cold", 1), "a lesser degree is part of the same matter");
+        timing.openMatter("cold", 1);
+        assertTrue(timing.matterOpened("cold", 2), "a lesser showing does not lower it");
+        timing.clearMatter("cold");
+        assertFalse(timing.matterOpened("cold", 1));
+    }
+
+    @Test void openingsAreFoundByPrefixAndRank() {
+        var timing = new SpeechTiming();
+        timing.openMatter("human:p1:stranger_near", 2);
+        assertFalse(timing.openedUnder("human:p1:", 3), "no retreat from this person yet");
+        timing.openMatter("human:p1:came_running", 3);
+        assertTrue(timing.openedUnder("human:p1:", 3));
+        assertFalse(timing.openedUnder("human:p2:", 1));
     }
 
     @Test void humanMattersKeyByPersonAndReasonAndReSpeakAcrossPhases() {
@@ -197,8 +230,8 @@ class SpeechTimingTest {
         assertTrue(timing.allowsMatter(otherPerson.key(), otherPerson.severity()), "different person is independent");
 
         timing.clearMatchingMatters(k -> k.startsWith("human:") && !k.startsWith("human:p2:"));
-        assertFalse(timing.hasMatter("human:p1:stranger_near"));
-        assertFalse(timing.hasMatter("human:p1:came_running"));
+        assertFalse(timing.matterOpened("human:p1:stranger_near", 1));
+        assertFalse(timing.matterOpened("human:p1:came_running", 1));
     }
 
     @Test void nonPerformanceEventsShareMatterGate() {
