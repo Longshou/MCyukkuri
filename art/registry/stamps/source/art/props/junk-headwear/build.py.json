@@ -14,7 +14,7 @@
     "files": {
       "art/props/junk-headwear/README.md": "810e27a9bed1b32ed547e519601901fcb5e9e443",
       "art/props/junk-headwear/sheets.py": "72cc2d815b9ac5eb583093fc15cd91fa4360b6e5",
-      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "916759994a0847ed034dee81f38edc024d8938d9"
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "3ab75ef75ea1f4f36fa3cf52a90689d73ab2e243"
     }
   },
   "outputs": {
@@ -29,16 +29,16 @@
   },
   "producers": {
     "alice-appearance": "a6d23c47c44d55bf",
-    "placement-fit": "fe2f49c6f76b13ae",
+    "placement-fit": "c3c8d0c4046ae9e5",
     "predator-assets": "8cdc23fc46bb9b9c",
-    "rare-forms": "367b542032820528",
+    "rare-forms": "0b1911682329de72",
     "subspecies": "384791b4e6d87a17"
   },
   "ledger": {
     "path": "art/props/junk-headwear/provenance.json",
     "kind": "provenance",
-    "blob": "0012c5aed821150f7ce6c64fb8782d73e2d7e80f",
-    "inputs_digest": "0bff94004d8f100ceced0d67f4edd5cac17b5531fdabb9afe4885edc6c6c80ae",
+    "blob": "5247020fb56b06c673cc32e88328231656c8cb4d",
+    "inputs_digest": "d7f0e01dded63af0ef417b99207f820c93edd49b9ca268e063cd64eded740250",
     "outputs_digest": "7b127b094f3b45803c614590dad399f954382a000f7ffa1424b409e7dab2e64f"
   }
 }

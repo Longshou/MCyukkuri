@@ -1973,6 +1973,50 @@ add('swaddle_worn', 'town', '八款布襁褓穿上并排，可亲手包', '八�
         (180, 'yukkuri scenario tool_operator leave')],
                expect=[r'\[interaction\] reimu [^\n]*swaddle on player=\S+ style=tiger', r'\[interaction\] reimu [^\n]*swaddle off reason=owner player=\S+ style=tiger'], forbid=[r'\[body\][^\n]* invariant\b']))
 
+# Grown pets in the cloth: bold/vain (proud), clever/stoic/wary (ashamed, especially frills), and cold (snuggles warm).
+_sg_chest = ','.join(f'{{Slot:{i}b,id:"mcyukkuri:swaddle_cloth",count:1,components:{{"minecraft:custom_data":{{SwaddleStyle:"{style}"}}}}}}'
+                     for i, style in enumerate(('tiger', 'frill', 'knit')))
+add('swaddle_grown', 'meadow', '成体宠物穿襁褓：得意、害羞与怕冷', '成体宠物穿襁褓：得意、害羞与怕冷',
+    '三只成体自家宠物：左边大胆自负的魔理沙会打量自己、挺身转身炫耀并小跳；中间聪明克制的爱丽丝（尤其穿荷叶边款）会低头脸红、扭身撇脸并偷看四周；'
+    '右边站在雪地里的灵梦虽然聪明，但因为发冷只会安心眯眼裹暖。箱子里有虎纹、荷叶边和奶油针织三种襁褓布。',
+    '随意', [
+        'fillbiome ~4 56 ~-10 ~18 72 ~10 minecraft:snowy_plains',
+        box(4, -1, -6, 12, -1, 6, 'minecraft:snow_block'),
+        yk('marisa', -4, 0, 'swaddle_g_bold', stage='adult', grade=1, label='大胆',
+           boldness=85, friendliness=25, self_control=25, intelligence=45, nutrition=90, energy=100, hygiene=100), *own('swaddle_g_bold'),
+        yk('alice', 0, 0, 'swaddle_g_shy', stage='adult', grade=1, label='害羞',
+           boldness=25, friendliness=60, self_control=85, intelligence=85, nutrition=90, energy=100, hygiene=100), *own('swaddle_g_shy'),
+        yk('reimu', 6, 0, 'swaddle_g_cold', stage='adult', grade=1, label='怕冷',
+           boldness=60, friendliness=60, self_control=70, intelligence=75, nutrition=90, energy=100, hygiene=100), *own('swaddle_g_cold'),
+        block(-2, 0, 3, f'minecraft:chest[facing=north]{{Items:[{_sg_chest}]}}'),
+    ],
+    give=['mcyukkuri:swaddle_cloth[minecraft:custom_data={SwaddleStyle:"tiger"}] 1',
+          'mcyukkuri:swaddle_cloth[minecraft:custom_data={SwaddleStyle:"frill"}] 1',
+          'mcyukkuri:swaddle_cloth 1'],
+    reads=[('读大胆', f'data get entity {sel("swaddle_g_bold")} YukkuriPet.Care'),
+           ('读害羞', f'data get entity {sel("swaddle_g_shy")} YukkuriPet.Care'),
+           ('读怕冷', f'data get entity {sel("swaddle_g_cold")} YukkuriPet.Care')],
+    vantage=(0, 6),
+    smoke=dict(ticks=360, commands=[
+        (10, 'yukkuri scenario tool_operator enter'),
+        (11, f'yukkuri scenario owner_at {sel("swaddle_g_bold")} watch'),
+        (12, f'yukkuri scenario owner_at {sel("swaddle_g_shy")} watch'),
+        (13, f'yukkuri scenario owner_at {sel("swaddle_g_cold")} watch'),
+        (29, f'execute at {sel("swaddle_g_cold")} positioned ~ ~ ~-1.5 run yukkuri scenario tool_operator move'),
+        (30, f'item replace entity {OPERATOR} weapon.mainhand with mcyukkuri:swaddle_cloth'),
+        (31, f'yukkuri scenario exam_counter open {sel("swaddle_g_cold")}'),
+        (119, f'execute at {sel("swaddle_g_bold")} positioned ~ ~ ~-1.5 run yukkuri scenario tool_operator move'),
+        (120, f'item replace entity {OPERATOR} weapon.mainhand with mcyukkuri:swaddle_cloth[minecraft:custom_data={{SwaddleStyle:"tiger"}}]'),
+        (121, f'yukkuri scenario exam_counter open {sel("swaddle_g_bold")}'),
+        (209, f'execute at {sel("swaddle_g_shy")} positioned ~ ~ ~-1.5 run yukkuri scenario tool_operator move'),
+        (210, f'item replace entity {OPERATOR} weapon.mainhand with mcyukkuri:swaddle_cloth[minecraft:custom_data={{SwaddleStyle:"frill"}}]'),
+        (211, f'yukkuri scenario exam_counter open {sel("swaddle_g_shy")}'),
+        (320, 'yukkuri scenario tool_operator leave')],
+               expect=[r'\[interaction\] marisa [^\n]*swaddle on player=\S+ style=tiger feeling=proud',
+                       r'\[interaction\] alice [^\n]*swaddle on player=\S+ style=frill feeling=ashamed',
+                       r'\[interaction\] reimu [^\n]*swaddle on player=\S+ style=knit feeling=warm'],
+               forbid=[r'\[body\][^\n]* invariant\b']))
+
 def lead_walk_check(window):
     """The refused lead is tried once; the owner's pet hops, is alarmed and relieved in order;
     every stray strains in bouts that each end, is spent once, and never strains after that; every stray answered snap-on and release."""
@@ -2108,13 +2152,13 @@ add('lead_walk', 'town', '拴绳：自家的宠物与无主的个体', '拴绳�
         expect=[r'\[interaction\][^\n]*action=leash reason=owner',
                 r'\[scenario\][^\n]*action=leash player=[^\n]* identity=PET\b',
                 r'\[scenario\][^\n]*action=unleash player=',
-                r'\[lead\][^\n]*beat=lead_hurry face=(?:surprise|afraid|teary_pant) line=lead_hurry',
-                r'\[lead\][^\n]*beat=lead_alarm face=(?:horrified|afraid|teary_pant) line=lead_alarm',
+                r'\[lead\][^\n]*beat=lead_hurry face=(?:surprise|afraid|teary_pant|winded_\w+) line=lead_hurry',
+                r'\[lead\][^\n]*beat=lead_alarm face=(?:horrified|afraid|teary_pant|winded_\w+) line=lead_alarm',
                 r'\[lead\][^\n]*beat=lead_relief face=(?:teary_smile|happy) line=lead_relief',
-                r'\[lead\][^\n]*beat=lead_struggle face=(?:teary|teary_pant) line=(?:lead_struggle|lead_struggle_tired)',
+                r'\[lead\][^\n]*beat=lead_struggle face=(?:teary|teary_pant|winded_\w+) line=(?:lead_struggle|lead_struggle_tired)',
                 r'\[lead\][^\n]*beat=lead_struggle face=(?:angry_stare|angry) line=(?:lead_struggle|lead_struggle_tired)',
-                r'\[lead\][^\n]*beat=lead_struggle face=(?:horrified|teary_pant) line=(?:lead_struggle|lead_struggle_tired)',
-                r'\[lead\][^\n]*beat=lead_spent face=teary_pant line=lead_spent',
+                r'\[lead\][^\n]*beat=lead_struggle face=(?:horrified|teary_pant|winded_\w+) line=(?:lead_struggle|lead_struggle_tired)',
+                r'\[lead\][^\n]*beat=lead_spent face=(?:teary_pant|winded_\w+) line=lead_spent',
                 r'\[lead\][^\n]*beat=stranger_leashed face=surprise line=lead_stranger_on',
                 r'\[lead\][^\n]*beat=stranger_leashed face=(?:puff_open|angry_stare) line=lead_stranger_on',
                 r'\[lead\][^\n]*beat=stranger_leashed face=horrified line=lead_stranger_on',

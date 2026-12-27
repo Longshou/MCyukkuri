@@ -68,7 +68,8 @@
     "dying",
     "exhausted",
     "frozen",
-    "uneasy"
+    "uneasy",
+    "pain"
    ],
    "intensity": [
     0,
@@ -364,10 +365,12 @@
    "fits": [
     "grief",
     "pain",
-    "pleading"
+    "pleading",
+    "fright",
+    "sheepish"
    ],
    "intensity": [
-    4,
+    2,
     4
    ],
    "forbid": [
@@ -2016,10 +2019,11 @@
    ],
    "fits": [
     "dazed",
-    "sorrow"
+    "sorrow",
+    "exhausted"
    ],
    "intensity": [
-    2,
+    1,
     3
    ],
    "forbid": [
@@ -2225,11 +2229,12 @@
     "b07b7d092167f46075f6"
    ],
    "fits": [
-    "sleepy"
+    "sleepy",
+    "exhausted"
    ],
    "intensity": [
     1,
-    1
+    3
    ],
    "forbid": [
     "dead",
@@ -2241,7 +2246,7 @@
     "terror",
     "threat"
    ],
-   "desc": "tall narrow vertical oval open mouth; reads as beginning a yawn"
+   "desc": "tall narrow vertical oval open mouth; reads as beginning a yawn; also the standard mouth of a body out of breath (winded_*), its other beat is mouth.small_slack_open"
   },
   "mouth.yawn_peak": {
    "slot": "mouth",
@@ -2834,7 +2839,8 @@
     "dread",
     "revulsion",
     "craving",
-    "exhausted"
+    "exhausted",
+    "fright"
    ],
    "intensity": [
     2,
@@ -3351,11 +3357,12 @@
    ],
    "fits": [
     "affection",
-    "relief"
+    "relief",
+    "exhausted"
    ],
    "intensity": [
     1,
-    1
+    2
    ],
    "forbid": [
     "asleep",
@@ -3551,6 +3558,48 @@
     "threat"
    ],
    "desc": "mouth.open_smile with drool welling over the tongue and the lower lip; shouts at the sight of food"
+  },
+  "mouth.clamped": {
+   "slot": "mouth",
+   "files": [
+    "edcb405dc5ce5e33400b"
+   ],
+   "fits": [
+    "sheepish"
+   ],
+   "intensity": [
+    2,
+    2
+   ],
+   "forbid": [
+    "delight",
+    "grief",
+    "rage",
+    "terror"
+   ],
+   "desc": "both lips sucked in between two short upright strokes; reads as shut too late after a slip of the tongue"
+  },
+  "mouth.tremble_smile": {
+   "slot": "mouth",
+   "files": [
+    "38195763f569eb0f61e2"
+   ],
+   "fits": [
+    "fright",
+    "pain"
+   ],
+   "intensity": [
+    3,
+    3
+   ],
+   "forbid": [
+    "content",
+    "delight",
+    "glad",
+    "playful",
+    "rage"
+   ],
+   "desc": "wide wavering line with both corners pulled up; reads as a forced smile that shakes"
   }
  }
 }
