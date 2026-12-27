@@ -1566,5 +1566,21 @@
       12
     ],
     "sha256": "20d849a72d00aefb4a76a3386bffb36c89ce04967627a0c2c63df3294621a5f9"
+  },
+  "edcb405dc5ce5e33400b": {
+    "path": "expressions/parts/edcb405dc5ce5e33400b.png",
+    "size": [
+      14,
+      12
+    ],
+    "sha256": "eb4664c9617ceee17a30e3ff8d6b7c6a9ba7d0bde383b4d720db019c64ef04d3"
+  },
+  "38195763f569eb0f61e2": {
+    "path": "expressions/parts/38195763f569eb0f61e2.png",
+    "size": [
+      14,
+      12
+    ],
+    "sha256": "8759b9e10eeeca4f574cf86fb4c2d333481412f8fb907f20c108dc3158dd8df8"
   }
 }
