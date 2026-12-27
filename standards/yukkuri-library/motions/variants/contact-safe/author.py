@@ -75,18 +75,6 @@ def puff_faces(cfg, ident, start, duration):
             [round(start+duration*p['face_deflate'], 6), round(start+duration, 6), 'puff_open']]
 
 
-def walk_root(t, duration, p, height, share):
-    """Root (scale, rotation, sideways step) of the waddle: the weight goes over the planted side and the body leans with it, so the
-    other side comes off the ground; each time it comes down (twice a cycle) the body gives a little under its own weight.
-    The hips swing to the same side on the same clock (`rump_sway` of the base clip)."""
-    side = math.tanh(p['dwell']*math.sin(2*math.pi*t/duration))/math.tanh(p['dwell'])
-    step = (2*t/duration) % 1
-    land = math.sin(math.pi*step/p['land_end'])**2 if step < p['land_end'] else 0.
-    push = math.sin(math.pi*(step-p['land_end'])/(1-p['land_end']))**2 if step >= p['land_end'] else 0.
-    scale = [1+share*(p['land'][i]*land+p['push'][i]*push) for i in range(3)]
-    return scale, [0., 0., -share*p['roll_degrees']*side], share*p['shift_height']*height*side
-
-
 # ------------------------------------------------------------- root clips
 def state(action, t, duration, cfg, height, angle, shape='standard'):
     scale, rotation, lift = [1., 1., 1.], [0., 0., 0.], 0.
@@ -291,16 +279,6 @@ def compile_revision(model, cfg, cache=None):
         result[action] = clip
         if cache:
             cache.put(key, clip)
-    walk = cfg['walk']
-    base = model['clips']['waddle']
-    count = math.ceil(base['duration']/walk['sample_seconds'])
-    keys = {c: [] for c in ('position', 'rotation', 'scale')}
-    for i in range(count+1):
-        t = base['duration']*i/count
-        scale, rot, aside = walk_root(t, base['duration'], walk, height, walk['model_share'].get(model['id'], 1))
-        for c, value in (('position', [aside, ground(scale, rot), 0]), ('rotation', rot), ('scale', scale)):
-            keys[c].append([round(t, 8), *[round(x, 7) for x in value]])
-    result['waddle'] = dict(base, tracks=base['tracks']+[{'bone': root, 'channel': ch, 'keys': k} for ch, k in keys.items()])
     # World-setting motions (v9): new clip names the game selects from everyday behaviors.
     owned = set()
     if lore:
