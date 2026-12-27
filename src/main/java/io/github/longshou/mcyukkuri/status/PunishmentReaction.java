@@ -82,7 +82,7 @@ public final class PunishmentReaction {
             GameplayLog.event(target, "punishment", "victim actor={} incident={} response=cruelty stage={}",
                     caller.getUUID(), incident, outcome.stage());
         }
-        witness(target, caller, incident, false);
+        witness(target, caller, incident, false, 0f);
     }
 
     static int recordHuman(YukkuriEntity target, LivingEntity punisher, String incident, float loss) {
