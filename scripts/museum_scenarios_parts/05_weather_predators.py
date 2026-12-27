@@ -1590,14 +1590,17 @@ add(_grove_forage, 'grove', '林间采草：绕开目击捕食种的地方', '�
            ('读魔理沙', f'yukkuri status {sel("grass_mate")} raw')],
     smoke=dict(ticks=700, expect=[], forbid=[], verify=_verify_grove_forage))
 
-add('pred_noon_shade', 'grove', '正午躲荫，傍晚出猎', '正午躲荫，傍晚出猎',
-    '正午树下已有子油。看半饱的蕾米莉亚停在叶荫下守望，不理树下的子油。用「实用」切到黄昏，再看她盯上猎物，离枝去捕食',
-    '守望约半分钟后切换时间', [*_perch_resident(50), yk('reimu', 5, 6, 'shade_prey', stage='child', nutrition=46, uuid=uid('pred_noon_shade', 'shade_prey'))],
-    spot='spawn', vantage=(7, 8, 135, 0), env=DAY, reads=[('读正午守望', f'yukkuri status {sel("perch_pred")} raw')],
-    smoke=dict(ticks=1800, commands=[(600, 'time set 12500'), (600, 'say MCYSHADE_DUSK')],
-               expect=[r'\[home\] remilia [^\n]* assigned kind=care', r'\[predator\] remilia [^\n]* perch begin [^\n]*shade=true',
+add('pred_noon_shade', 'grove', '正午歇息，黄昏出猎', '正午歇息，黄昏出猎',
+    '正午树下已有子油。看半饱的蕾米莉亚在叶荫下的巢里白天歇息入睡，不理树下的子油。用「实用」切到黄昏，再看她醒来盯上猎物，离枝去捕食',
+    '白天歇息约一分钟后切换时间', [*_perch_resident(50), yk('reimu', 5, 6, 'shade_prey', stage='child', nutrition=46, uuid=uid('pred_noon_shade', 'shade_prey'))],
+    spot='spawn', vantage=(7, 8, 135, 0), env=DAY, reads=[('读正午歇息', f'yukkuri status {sel("perch_pred")} raw')],
+    smoke=dict(ticks=3200, commands=[(1500, 'time set 12500'), (1500, 'say MCYSHADE_DUSK')],
+               expect=[r'\[home\] remilia [^\n]* assigned kind=care',
+                       r'\[sleep\] remilia [^\n]* begin [^\n]*reason=rest_time',
+                       r'MCYSHADE_DUSK[\s\S]*\[sleep\] remilia [^\n]* end ',
                        r'MCYSHADE_DUSK[\s\S]*\[predator\] remilia [^\n]* prey selected '],
-               forbid=[r'\[predator\] remilia [^\n]* prey selected [\s\S]*MCYSHADE_DUSK']))
+               forbid=[r'\[predator\] remilia [^\n]* prey selected [\s\S]*MCYSHADE_DUSK',
+                       r'\[sleep\] remilia [^\n]* end [\s\S]*MCYSHADE_DUSK']))
 
 add('forage_empty','weather','没粮的饿灵梦四处找吃的','没粮的饿灵梦四处找吃的',
     '开始没有食物：先切到空手，看饥饿的灵梦马上动身到处找，脸从看着地面渐渐变成含泪，搜不到也不停下发呆。你手里拿着苹果时它立刻走过来；丢下苹果，看它凑近、吞下、缓过来。',
