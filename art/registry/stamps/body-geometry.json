@@ -9,10 +9,10 @@
   "inputs": {
     "files": {
       "src/main/resources/assets/mcyukkuri/yukkuri/alice.json": "1453a49750a05cfffeb898ff9e415265a22fb305",
-      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "916759994a0847ed034dee81f38edc024d8938d9",
-      "src/main/resources/assets/mcyukkuri/yukkuri/chen.json": "e7a1144c997222dbb5202629215edb1d5495bb7a",
-      "src/main/resources/assets/mcyukkuri/yukkuri/chen_longtail.json": "e23f85f86feab32d46edb9dd551ffb6899dec17a",
-      "src/main/resources/assets/mcyukkuri/yukkuri/chen_roundtail.json": "8cd8e1c290212bd269e073d15608649cdd6681eb",
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "696c4eb7835a0b089188adb29325d5742728b094",
+      "src/main/resources/assets/mcyukkuri/yukkuri/chen.json": "45db69e12f8b470c6c97177f4c598e86cd623f88",
+      "src/main/resources/assets/mcyukkuri/yukkuri/chen_longtail.json": "16e4601da97217988f47a2dbb6f6b10150641344",
+      "src/main/resources/assets/mcyukkuri/yukkuri/chen_roundtail.json": "d208798924dcda445a48aa74b4ddc108e51d881f",
       "src/main/resources/assets/mcyukkuri/yukkuri/flandre.json": "a2f62110efcd9c85eb1ba1e685799f6bb3460163",
       "src/main/resources/assets/mcyukkuri/yukkuri/house_marisa.json": "68a937d15b1e0ee834671152ab82cf2af6f97305",
       "src/main/resources/assets/mcyukkuri/yukkuri/house_reimu.json": "f7a0b4a42014990e801fc352b559254abb9f2cc7",
@@ -48,10 +48,10 @@
   "reads": {
     "files": {
       "src/main/resources/assets/mcyukkuri/yukkuri/alice.json": "1453a49750a05cfffeb898ff9e415265a22fb305",
-      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "916759994a0847ed034dee81f38edc024d8938d9",
-      "src/main/resources/assets/mcyukkuri/yukkuri/chen.json": "e7a1144c997222dbb5202629215edb1d5495bb7a",
-      "src/main/resources/assets/mcyukkuri/yukkuri/chen_longtail.json": "e23f85f86feab32d46edb9dd551ffb6899dec17a",
-      "src/main/resources/assets/mcyukkuri/yukkuri/chen_roundtail.json": "8cd8e1c290212bd269e073d15608649cdd6681eb",
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "696c4eb7835a0b089188adb29325d5742728b094",
+      "src/main/resources/assets/mcyukkuri/yukkuri/chen.json": "45db69e12f8b470c6c97177f4c598e86cd623f88",
+      "src/main/resources/assets/mcyukkuri/yukkuri/chen_longtail.json": "16e4601da97217988f47a2dbb6f6b10150641344",
+      "src/main/resources/assets/mcyukkuri/yukkuri/chen_roundtail.json": "d208798924dcda445a48aa74b4ddc108e51d881f",
       "src/main/resources/assets/mcyukkuri/yukkuri/flandre.json": "a2f62110efcd9c85eb1ba1e685799f6bb3460163",
       "src/main/resources/assets/mcyukkuri/yukkuri/house_marisa.json": "68a937d15b1e0ee834671152ab82cf2af6f97305",
       "src/main/resources/assets/mcyukkuri/yukkuri/house_reimu.json": "f7a0b4a42014990e801fc352b559254abb9f2cc7",
@@ -81,7 +81,7 @@
   "producers": {
     "alice-appearance": "a6d23c47c44d55bf",
     "predator-assets": "8cdc23fc46bb9b9c",
-    "rare-forms": "367b542032820528",
+    "rare-forms": "0b1911682329de72",
     "subspecies": "384791b4e6d87a17"
   }
 }

@@ -14,6 +14,7 @@ import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
+import io.github.longshou.mcyukkuri.motor.action.Breathe;
 import io.github.longshou.mcyukkuri.motor.geom.LeadPace;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -304,7 +305,7 @@ public final class LeadFollow extends DriveGoal {
         // A yank that finds it already past the taut point is one beat, the alarm; the hurry is never painted over in the same tick.
         double taut = LeadPace.tautAt(personality.boldness(), comfort, LeadPace.ELASTIC);
         if (!hurried && distance < taut && now - hurryAt >= HURRY_GAP) {
-            String face = !hopping ? "teary_pant" : scared ? "afraid" : "surprise";
+            String face = !hopping ? (scared ? "teary_pant" : Breathe.face(animal)) : scared ? "afraid" : "surprise";
             if (beat("lead_hurry", null, face, "lead_hurry", FaceRules.Tier.MEDIUM, distance, comfort)) {
                 hurried = shown = true;
                 hurryAt = now;
@@ -313,7 +314,7 @@ public final class LeadFollow extends DriveGoal {
         boolean sustainedPull = alarmed && distance >= SUSTAINED_PULL_DISTANCE;
         if ((!alarmed || sustainedPull) && distance >= taut && now - alarmAt >= ALARM_GAP && (!hurried || now - hurryAt >= HURRY_HOLD)
                 && (!ownLineSounding() || now - ownLineAt >= HURRY_HOLD)) {
-            String face = !hopping ? "teary_pant" : scared ? "horrified" : "afraid";
+            String face = !hopping ? (scared ? "teary_pant" : Breathe.face(animal)) : scared ? "horrified" : "afraid";
             if (beat("lead_alarm", null, face, "lead_alarm", FaceRules.Tier.MEDIUM, distance, comfort)) {
                 alarmed = shown = hurried = true;
                 alarmAt = now;
@@ -396,7 +397,7 @@ public final class LeadFollow extends DriveGoal {
 
     private boolean spent(long now) {
         var holder = (Player) animal.getLeashHolder();
-        if (!beat("lead_spent", YukkuriAction.DROOP, "teary_pant", "lead_spent", FaceRules.Tier.MEDIUM, animal.distanceTo(holder), 0)) {
+        if (!beat("lead_spent", YukkuriAction.DROOP, scared(holder) ? "teary_pant" : Breathe.face(animal), "lead_spent", FaceRules.Tier.MEDIUM, animal.distanceTo(holder), 0)) {
             retryAt = now + RETRY;
             return false;
         }
@@ -413,7 +414,7 @@ public final class LeadFollow extends DriveGoal {
         boolean bold = !scared && personality.friendliness() < 60 && traits.is(Gate.BOLDISH);
         double reserve = LeadPace.reserve(animal.life().energy(), BodyAbility.TIRED_ENERGY);
         boolean winded = struggled && reserve <= .45;
-        String face = winded ? (bold ? "angry" : "teary_pant")
+        String face = winded ? (bold ? "angry" : scared ? "teary_pant" : Breathe.face(animal))
                 : scared ? "horrified" : bold ? "angry_stare" : "teary";
         String line = winded ? "lead_struggle_tired" : "lead_struggle";
         // Line style follows the same state that picked the face: a bold fresh puller is proud, a winded bold one plain,

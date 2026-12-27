@@ -118,6 +118,8 @@ final class YukkuriSync {
     private static final EntityDataAccessor<Long> COLD_STIFF_START = YukkuriEntity.defineSyncedValue(EntityDataSerializers.LONG);
     /** Entity id of the owner currently hearing this pet's forbidden song behind a wall (client hides real song/bubble/voice from them), or -1. */
     private static final EntityDataAccessor<Integer> SILENCED_OWNER_ID = YukkuriEntity.defineSyncedValue(EntityDataSerializers.INT);
+    /** True when the current line is spoken muffled from cover (client hides the bubble and plays the voice quieter at the body). */
+    private static final EntityDataAccessor<Boolean> SPEECH_MUFFLED = YukkuriEntity.defineSyncedValue(EntityDataSerializers.BOOLEAN);
     private Held heldSnapshot = Held.NONE;
     private final LastSent<Held> sentHeld = new LastSent<>();
     private YukkuriSyncState.Agitation agitationSnapshot;
@@ -218,6 +220,7 @@ final class YukkuriSync {
     long speechEnd() { return owner.getEntityData().get(SPEECH_END); }
     int speechSequence() { return owner.getEntityData().get(SPEECH_SEQUENCE); }
     String speechVoiceTier() { return owner.getEntityData().get(SPEECH_VOICE_TIER); }
+    boolean speechMuffled() { return owner.getEntityData().get(SPEECH_MUFFLED); }
     ItemStack getMouthItem() { return owner.getEntityData().get(MOUTH); }
     boolean foodOnBraid() { return owner.getEntityData().get(FOOD_ON_BRAID); }
     float mouthDown() { return owner.getEntityData().get(MOUTH_DOWN); }
@@ -555,6 +558,7 @@ final class YukkuriSync {
         builder.define(COLD_STIFF,0);
         builder.define(COLD_STIFF_START,0L);
         builder.define(SILENCED_OWNER_ID, -1);
+        builder.define(SPEECH_MUFFLED, false);
     }
     void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         if (EXPRESSION.equals(key)) expressionStartTick = owner.level().getGameTime();
@@ -598,4 +602,5 @@ final class YukkuriSync {
     void speechEnd(long value) { owner.getEntityData().set(SPEECH_END, value); }
     void speechSequence(int value) { owner.getEntityData().set(SPEECH_SEQUENCE, value); }
     void speechVoiceTier(String value) { owner.getEntityData().set(SPEECH_VOICE_TIER, value); }
+    void speechMuffled(boolean value) { setChanged(SPEECH_MUFFLED, value); }
 }

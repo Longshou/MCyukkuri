@@ -24,9 +24,13 @@ SAME = commit('b325c9d54')     # a docs-only commit after it: identical game con
 CHANGED = commit('b81a0af07')  # edits src/: different game content
 
 
+TEMP = ROOT/'.local/tmp'
+TEMP.mkdir(parents=True, exist_ok=True)
+
+
 class PreviewBoundaryTests(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
+        self.tmp = tempfile.TemporaryDirectory(dir=TEMP)  # pages link to the checkout, which needs one drive
         self.addCleanup(self.tmp.cleanup)
         self.base = Path(self.tmp.name)
         self.out = self.base/'previews'

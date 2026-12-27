@@ -671,8 +671,7 @@ def _band_tears(window, trace, actors, allowed_from=None):
         print(f'{name} faces={",".join(sorted({st["face"] for st in states.values()}))}')
         for t, st in states.items():
             face = st['face']
-            # teary_pant is the breathless pant after a run, not a crying face.
-            if ('cry' in face or 'tear' in face) and face != 'teary_pant' and t < allowed_from.get(name, 1 << 62):
+            if ('cry' in face or 'tear' in face) and t < allowed_from.get(name, 1 << 62):
                 return f'{name} wore a crying face {face} at {t}'
 
 

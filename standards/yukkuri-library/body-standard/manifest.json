@@ -51,11 +51,11 @@
     ]
   ],
   "recipe_sha256": "b2dfe8903887057c7d1faf15df81d4a9ccf15f8a6476cbf873fc3bc284ddc625",
-  "builder_sha256": "e49502e8c10518c6d7352a54e1b121ad0e74e09e607b16bea94e1625f570c998",
+  "builder_sha256": "4161eb57fa4daae3fac5a592f59d701ac64f39e28518c92cbf00a95c2cf7eea1",
   "inputs": {
     "standards\\yukkuri-library\\body-standard\\recipe.json": "b2dfe8903887057c7d1faf15df81d4a9ccf15f8a6476cbf873fc3bc284ddc625",
     "standards\\yukkuri-library\\body-standard\\profile.json": "4d302a3ca93ef9b78e2a3db5c849a26fe00051df65ba23bf2f84f1a616b571ad",
-    "standards\\yukkuri-library\\body-standard\\build.py": "e49502e8c10518c6d7352a54e1b121ad0e74e09e607b16bea94e1625f570c998",
+    "standards\\yukkuri-library\\body-standard\\build.py": "4161eb57fa4daae3fac5a592f59d701ac64f39e28518c92cbf00a95c2cf7eea1",
     "standards\\yukkuri-library\\body-standard\\expression_geometry.py": "2aaae48887ca2b3f9a1d3d9a5ee6f32fc25301a0d438dac6652ccb3b3c667315",
     "standards\\yukkuri-library\\body-standard\\runtime\\birth.js": "35ae01f495fe27dabb437bf718a2cba736c2e0e0e2836bacb43f0a07fbf90cd1",
     "standards\\yukkuri-library\\body-standard\\inputs\\manifest.json": "fa089b5935dfc4600042f9e049e790e9c6cab8931e1ecf8b591e85d840f97af7",
@@ -63,7 +63,8 @@
     "standards\\yukkuri-library\\runtime\\viewer.html": "38a52c60766699fb08d18b2a35644d0d62ecef9a7f77e6ba109643e69ea25b9e",
     "standards\\yukkuri-library\\body-standard\\features\\hair-contact\\recipe.json": "1c68ab643ee1576a13c05b11d89f29c4013cbb1400e970ea411e859f97bfca09",
     "standards\\yukkuri-library\\body-standard\\features\\hair-contact\\author.py": "0798873e1870138785229bdc1e70e4ebd6501b8f29783451e7be99333684265f",
-    "standards\\yukkuri-library\\body-standard\\features\\hair-chains\\author.py": "fe55a824d1beaa6fe258e69c8785221373c6b442fb48521dd64d85ca33e03ba0",
+    "standards\\yukkuri-library\\body-standard\\features\\hair-chains\\author.py": "d0964c961b8296b4eb24a749b1216e04bace3749065c49187e05c0207886d84f",
+    "standards\\yukkuri-library\\body-standard\\features\\chen-ear\\author.py": "bc8256d94e793f66e72f04d4a75ef28cb24ca4b2a52fa5cbd35a4b9908c4ae26",
     "standards\\yukkuri-library\\character_appearance.py": "9080b1a9313c1682dc5555b6fd185113a8e51a35cb9a7879234b9ec802dc3741",
     "standards\\yukkuri-library\\characters\\alice.json": "2e981fbb5f31ef86af2955f463cb064818657267084e39f6b38b89c705ea6ef0",
     "standards\\yukkuri-library\\body-standard\\features\\alice-hakkei\\sync_inputs.py": "92a9ce6db143591fe0b75d440e337d66d57ed8abe8939c63ad400386210ae08b",
@@ -99,11 +100,11 @@
       "source_model_sha256": "c624aaf60fdc294cb174daa4f9b7f2b2b4a434cfe7729a72a8b05b0165755db8",
       "source_rig": "standards\\yukkuri-library\\body-standard\\inputs\\chen\\selected-rig.json",
       "source_rig_sha256": "df21d1e7696f0b9e1664e5edae66bdc1a7e6fe3bdbe9a5d8f9e50653ffba564e",
-      "model_sha256": "bec69f0078f747120e5da4b2808cc21cefbdc7070be6fef094983a006c650552",
-      "rig_sha256": "222d9a947c33ee6eacc74d7ad3a4c5878f07a75a39f85181649e3abe2bac0f5a",
-      "runtime_sha256": "e677bc81e40b6be010ac83d1ccfe671a78a85beeb8bdd91e6bf00c9487765882",
-      "elements": 159,
-      "vertices": 29484
+      "model_sha256": "de73428ead80a8fcc5e51278c8952e2b4a53a395fe028cb809f64d2c618051d2",
+      "rig_sha256": "c2533d27fddbd995b8e884ddcb09d589a60e7e25860204482ecbdecf59e02800",
+      "runtime_sha256": "d5af037d64c8688b57fa8ba4fa79282fc8cac011b3e026cc5097a045bbb6c010",
+      "elements": 125,
+      "vertices": 31608
     },
     "alice": {
       "source_model": "standards\\yukkuri-library\\body-standard\\inputs\\alice\\alice.bbmodel",

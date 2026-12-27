@@ -510,6 +510,17 @@ final class ChildCall {
         parent.speakResolved(line, kind == Kind.GLASS ? 0 : TURN, spoken -> carries(child, kind, round, number, spoken));
     }
 
+    /** Records a fleeing parent's follow-me call directly so an uncarried child hears it and runs along. */
+    void heardFlightCall(YukkuriEntity parent) {
+        if (o.adult() || !hears(o.entity(), parent)) return;
+        long now = o.level().getGameTime();
+        var call = new FamilyCall(parent.getUUID(), o.entity().getUUID(), now, now + 40, now + 200, Kind.BECKON);
+        heard.put(parent.getUUID(), call);
+        heardFrom.put(parent.getUUID(), parent.position());
+        o.entity().family().absence().sighted(parent);
+        o.entity().drive().urgent();
+    }
+
     /** The call of {@code round} was said (or not): every young of hers in earshot hears it, and the one it is for knows it is meant. */
     private void carries(UUID child, Kind kind, long round, int number, boolean spoken) {
         var parent = o.entity();
@@ -592,7 +603,10 @@ final class ChildCall {
         return switch (kind) {
             case GLASS -> "glass_child_answer";
             case BECKON -> "caregiver";
-            case SEARCH -> Senses.sees(o.entity(), parent) ? "child_sees_parent" : o.forlorn() ? "child_answer_cry" : "child_answer_here";
+            case SEARCH -> Senses.sees(o.entity(), parent)
+                    && !o.entity().status().reactions().threat().hiding()
+                    && o.entity().status().reactions().threat().stage() == io.github.longshou.mcyukkuri.status.ThreatReaction.Stage.NONE
+                    ? "child_sees_parent" : o.forlorn() ? "child_answer_cry" : "child_answer_here";
         };
     }
 

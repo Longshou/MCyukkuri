@@ -16,6 +16,11 @@ final class ThreatHide {
     static final int CORNERED_CAP = 300;
     /** An urgent need gets a cornered body up sooner: cowering on would starve it. */
     static final int URGENT_RELEASE = 200;
+    /** Starving or parched cornered bodies get up sooner still. */
+    static final int URGENT_MIN_RELEASE = 100;
+    /** Danger approaching this much closer cancels a released cornered cooldown. */
+    static final double RE_ENGAGE_APPROACH = 2.0;
+    static final double RE_ENGAGE_CLOSE = 3.5;
     /** Covers the rest of the attack memory, so the same blow is not answered twice. */
     static final int PEER_COOLDOWN = 200;
     /** The old hide timeout's own wait, kept for a released cornered hide. */
@@ -42,10 +47,34 @@ final class ThreatHide {
      * cap with no fresh hit. {@code sinceHit} is the ticks since this body was last hurt by its danger (a huge number when never).
      */
     static Release release(int ticks, boolean peerScuffle, boolean cornered, boolean urgent, long sinceHit) {
+        return release(ticks, peerScuffle, cornered, urgent, 0f, sinceHit);
+    }
+
+    static float needPressure(float nutrition, float dryness, float thirstThreshold) {
+        float hunger = (float) Math.clamp((35.0 - nutrition) / 35.0, 0.0, 1.0);
+        float thirstStart = thirstThreshold * 0.5f;
+        float thirstSpan = Math.max(1f, 100f - thirstStart);
+        float thirst = thirstThreshold <= 0f ? 0f : (float) Math.clamp((dryness - thirstStart) / thirstSpan, 0.0, 1.0);
+        return Math.max(hunger, thirst);
+    }
+
+    static boolean staysReleased(long elapsedTicks, long maxCooldown, double currentDist, double releasedDist, boolean freshHit) {
+        if (freshHit || elapsedTicks >= maxCooldown) return false;
+        if (Double.isFinite(releasedDist) && Double.isFinite(currentDist)) {
+            if (currentDist <= releasedDist - RE_ENGAGE_APPROACH) return false;
+            if (currentDist <= RE_ENGAGE_CLOSE && currentDist <= releasedDist - 1.0) return false;
+        }
+        return true;
+    }
+
+    static Release release(int ticks, boolean peerScuffle, boolean cornered, boolean urgent, float needPressure, long sinceHit) {
         if (peerScuffle && ticks >= PEER_WARY) return Release.PEER_SCUFFLE;
         if (!cornered) return Release.NONE;
-        if (urgent && ticks >= URGENT_RELEASE) return Release.URGENT;
-        if (ticks >= CORNERED_CAP && sinceHit >= FRESH_HIT) return Release.CORNERED_CAP;
+        float p = Math.clamp(needPressure, 0f, 1f);
+        int urgentWait = Math.round(URGENT_RELEASE - (URGENT_RELEASE - URGENT_MIN_RELEASE) * p);
+        if (urgent && ticks >= urgentWait) return Release.URGENT;
+        int capWait = Math.round(CORNERED_CAP - (CORNERED_CAP - 140) * p);
+        if (ticks >= capWait && sinceHit >= FRESH_HIT) return Release.CORNERED_CAP;
         return Release.NONE;
     }
 }
