@@ -174,7 +174,7 @@ final class Convoy implements Intent {
             var route = goal == null ? List.<Vec3>of() : Waters.route(own, goal);
             if (route.isEmpty()) return null;
             Waters.log(own, young, goal, route, id());
-            return List.of(() -> new Step.Do(new Paddle(Waters.leg(route), ARRIVE)));
+            return List.of(() -> new Step.Do(new Paddle(Waters.leg(own, route), ARRIVE)));
         }
         GameplayLog.limited(young, "aquatic", "convoy.leash", 200, "convoy leash distance={} limit={} parent={}",
                 () -> new Object[]{String.format(Locale.ROOT, "%.1f", gap), String.format(Locale.ROOT, "%.1f", limit), parent.getUUID()});

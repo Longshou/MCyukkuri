@@ -21,6 +21,8 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -185,6 +187,13 @@ public final class Grazing {
                 BlockPos pos = BlockPos.of(entry.pos);
                 if (!level.isLoaded(pos)) {
                     ledger.byDue.add(entry); // wait until the chunk is there again, without blocking other due work
+                    continue;
+                }
+                if (entry.kind == Kind.LILY_PAD && !level.getEntities((Entity) null,
+                        new AABB(pos.getX(), pos.getY() - 0.5, pos.getZ(), pos.getX() + 1, pos.getY() + 0.5, pos.getZ() + 1),
+                        e -> e instanceof LivingEntity || e.isPickable()).isEmpty()) {
+                    ledger.entries.remove(entry);
+                    ledger.add(pos, now + SHORT_DELAY / 4, entry.kind);
                     continue;
                 }
                 regrow(level, pos, entry.kind);

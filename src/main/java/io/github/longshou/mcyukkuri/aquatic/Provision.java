@@ -107,7 +107,7 @@ final class Provision implements Intent {
             var route = Waters.route(hat, goal);
             Waters.log(hat, body, goal, route, "graze_aboard");
             if (route.isEmpty()) return null;
-            var leg = Waters.leg(route);
+            var leg = Waters.leg(hat, route);
             var spot = Waters.surface(level, goal);
             return List.of(() -> act(leg.equals(spot)
                     ? new Paddle(() -> leg, distance -> Waters.inGrazeReach(hat, plant))
@@ -125,7 +125,7 @@ final class Provision implements Intent {
         var route = Waters.route(hat, water);
         Waters.log(hat, body, water, route, "forage");
         if (route.isEmpty()) return null;
-        var leg = Waters.leg(route);
+        var leg = Waters.leg(hat, route);
         // The last leg ends where the mouth really reaches the item, the earlier ones at the route leg's own arrival radius.
         return List.of(() -> act(leg.equals(Waters.surface(body.level(), water)) ? new Paddle(() -> leg, distance -> pick.check(body).ok())
                 : new Paddle(leg, ARRIVE)));

@@ -50,4 +50,11 @@ class WatersKeyTest {
         assertEquals(WatersKeys.EscapeSource.PREDATOR, WatersKeys.escapeSource(true, 16, true, 9));
         assertEquals(WatersKeys.EscapeSource.PREDATOR, WatersKeys.escapeSource(true, 9, true, 9));
     }
+
+    @Test void straightStretchStopsAtBendAndCapsAtThree() {
+        assertEquals(0, WatersKeys.straightStretchEnd(0, 0, List.of(new int[]{1, 0})));
+        assertEquals(2, WatersKeys.straightStretchEnd(0, 0, List.of(new int[]{1, 0}, new int[]{2, 0}, new int[]{3, 0}, new int[]{4, 0})));
+        assertEquals(0, WatersKeys.straightStretchEnd(0, 0, List.of(new int[]{1, 0}, new int[]{1, 1}, new int[]{2, 1})));
+        assertEquals(1, WatersKeys.straightStretchEnd(0, 0, List.of(new int[]{1, 1}, new int[]{2, 2}, new int[]{3, 2})));
+    }
 }

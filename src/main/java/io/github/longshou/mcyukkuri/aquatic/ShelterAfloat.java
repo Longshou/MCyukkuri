@@ -55,7 +55,7 @@ final class ShelterAfloat implements Intent {
             var route = Waters.route(hat, berth);
             Waters.log(hat, body, berth, route, "shelter_afloat");
             if (route.isEmpty()) return null;
-            return List.of(() -> new Step.Do(new Paddle(Waters.leg(route), stop)));
+            return List.of(() -> new Step.Do(new Paddle(Waters.leg(hat, route), stop)));
         }
         if (wetNow) return null;
         GameplayLog.limited(body, "aquatic", "shelter_afloat.dry", 600,

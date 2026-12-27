@@ -45,6 +45,19 @@ final class WatersKeys {
         return predatorActive ? EscapeSource.PREDATOR : personActive ? EscapeSource.PERSON : EscapeSource.NONE;
     }
 
+    /** Last index (capped at 2) along a straight cardinal/diagonal step stretch from {@code (fromX, fromZ)}, never cutting a bend. */
+    static int straightStretchEnd(int fromX, int fromZ, List<int[]> route) {
+        if (route.size() <= 1) return 0;
+        int dx = route.get(0)[0] - fromX, dz = route.get(0)[1] - fromZ;
+        int end = 0;
+        for (int i = 1; i < Math.min(route.size(), 3); i++) {
+            int[] prev = route.get(i - 1), cur = route.get(i);
+            if (cur[0] - prev[0] != dx || cur[1] - prev[1] != dz) break;
+            end = i;
+        }
+        return end;
+    }
+
     /** Scans up to {@code limit} new candidates beyond {@code skip}, independent of how many entries {@code skip} already held. */
     static <K, T> T pickNew(Set<K> skip, int limit, Function<Set<K>, K> find, Function<K, T> accept) {
         for (int checked = 0; checked < limit; checked++) {

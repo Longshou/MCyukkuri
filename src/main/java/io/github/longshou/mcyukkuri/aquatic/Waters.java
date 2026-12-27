@@ -165,8 +165,18 @@ final class Waters {
         return hulls.stream().anyMatch(box -> box.minX <= p.getX() + 1 && box.maxX >= p.getX() && box.minZ <= p.getZ() + 1 && box.maxZ >= p.getZ());
     }
 
-    /** The next leg a paddler aims at: a few cells along the route (a straight stretch), the last one at the end. */
-    static Vec3 leg(List<Vec3> route) { return route.get(Math.min(route.size() - 1, 2)); }
+    /** The next leg a paddler aims at: up to three cells along a straight stretch from {@code hat}'s cell, never cutting a bend. */
+    static Vec3 leg(PlacedHatEntity hat, List<Vec3> route) {
+        var from = cell(hat);
+        if (from == null || route.size() <= 1) return route.get(0);
+        int limit = Math.min(route.size(), 3);
+        var steps = new ArrayList<int[]>(limit);
+        for (int i = 0; i < limit; i++) {
+            var p = BlockPos.containing(route.get(i));
+            steps.add(new int[]{p.getX(), p.getZ()});
+        }
+        return route.get(WatersKeys.straightStretchEnd(from.getX(), from.getZ(), steps));
+    }
 
     /**
      * A bank edge: a dry stand, the middle of its face toward calm water, the outward normal, and the calm cell
@@ -1016,7 +1026,7 @@ final class Waters {
         else {
             int suppressed = GameplayLog.admit(owner, "aquatic", "route." + purpose, 100);
             if (suppressed >= 0) GameplayLog.limitedEvent(owner, "aquatic", suppressed,
-                    "route purpose={} from={} to={} cells={} leg={}", purpose, from, goal, route.size(), leg(route));
+                    "route purpose={} from={} to={} cells={} leg={}", purpose, from, goal, route.size(), leg(hat, route));
         }
     }
 }
