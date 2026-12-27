@@ -411,8 +411,11 @@ def draft_face(model, data, path):
     row = read(library/'expressions/runtime.json')['models'][model]
     common = {e['name']: e for e in read(library/'components/common/face.json')['elements']}
     source = library/'subspecies/predator'
+    predator = model in read(source/'species.json')['variants']
+    if predator and 'fang_mouth' in preset:
+        preset['parts']['face_mouth'] = preset['fang_mouth']
     atlas, patches = compose_preset(data, preset, ROOT/row['neutral_source'], common, library=library)
-    if preset.get('open_mouth') and model in read(source/'species.json')['variants']:
+    if preset.get('open_mouth') and predator:
         import runpy
         author = runpy.run_path(str(source/'author_species.py'))
         shared = read(source/'species.json')
@@ -432,7 +435,7 @@ def face_stills(model, faces, args, stage, scale=None, camera=None, turn=0):
     textures = ROOT/'src/main/resources/assets/mcyukkuri/textures/entity'/model
     drawn = {face: composed_preset(face.partition('+')[0], textures) for face in faces}
     kept = read(ROOT/'standards/yukkuri-library/expressions/registry.json')['faces']
-    marks = {face: kept.get(face.partition('+')[0], {}).get('mark') for face in faces}
+    marks = {face: (read(drawn[face]) if drawn[face] else kept.get(face.partition('+')[0], {})).get('mark') for face in faces}
     # The two faces between which only the eyes turn white give the place and the pixel size of the eyes on the still.
     gauge = ['neutral', 'blank_confused'] if any(marks.values()) or any('+' in face for face in faces) else []
     shown = [*faces, *gauge]

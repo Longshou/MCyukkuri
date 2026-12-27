@@ -1,0 +1,29 @@
+{
+  "id": "hoarse_open",
+  "label": "眼皮撑不住，嗓子哑了",
+  "about": "哭得眼皮都塌了，嘴张着合不拢，嘴唇一直抖。",
+  "recipe": {
+    "source": "drafts/face-parts/author.py",
+    "eye": "eye.lid_heavy",
+    "brow": "brow.worry_tall_strong",
+    "blush": "blush.none",
+    "tear": "tear.pool",
+    "mouth": "mouth.rasp",
+    "effect": "effect.none"
+  },
+  "parts": {
+    "face_eye_left": "expressions/parts/eada476ca89ee4003e1c.png",
+    "face_eye_right": "expressions/parts/287c9c6ffe3cff837ca4.png",
+    "face_brow_left": "expressions/parts/76defdc561158725ec85.png",
+    "face_brow_right": "expressions/parts/b75685439fea3215545c.png",
+    "face_blush_left": "expressions/parts/0fa6d9dedc86a49f382f.png",
+    "face_blush_right": "expressions/parts/0fa6d9dedc86a49f382f.png",
+    "face_tear_left": "expressions/parts/b4de304488d21cfb7dc4.png",
+    "face_tear_right": "expressions/parts/b62de104d6bc1525861d.png",
+    "face_mouth": "drafts/face-parts/parts/9b7be232bfb50624f708.png",
+    "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
+  },
+  "open_mouth": true,
+  "status": "draft",
+  "origin": "project design"
+}

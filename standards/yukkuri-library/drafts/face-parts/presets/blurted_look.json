@@ -1,0 +1,29 @@
+{
+  "id": "blurted_look",
+  "label": "低头盯着自己的嘴",
+  "about": "两只眼一起往下盯着自己的嘴，嘴还张着：刚才是谁在说话？",
+  "recipe": {
+    "source": "drafts/face-parts/author.py",
+    "eye": "eye.at_mouth",
+    "brow": "brow.soft_tall_calm",
+    "blush": "blush.normal",
+    "tear": "tear.none",
+    "mouth": "mouth.blurt",
+    "effect": "effect.none"
+  },
+  "parts": {
+    "face_eye_left": "drafts/face-parts/parts/ae9902be48b3d11e47c9.png",
+    "face_eye_right": "drafts/face-parts/parts/da29de9f68883514331e.png",
+    "face_brow_left": "expressions/parts/ace1a83a25bf01f57285.png",
+    "face_brow_right": "expressions/parts/e422dc0686f10ca7bb95.png",
+    "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
+    "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
+    "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_mouth": "drafts/face-parts/parts/7e2f3e46129fb3d37000.png",
+    "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
+  },
+  "open_mouth": true,
+  "status": "draft",
+  "origin": "project design"
+}
