@@ -856,7 +856,13 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
                 pushedBy(peer);
                 peer.pushedBy(this);
             }
-        } else super.push(other);
+        } else {
+            if (!level().isClientSide && other instanceof Player p
+                    && person().isAsking(p.getUUID()) && p.getKnownMovement().horizontalDistanceSqr() > 4.0E-4) {
+                person().notePushedBy(p);
+            }
+            super.push(other);
+        }
     }
     /** Bodies that move on their own may be shoved; carried, boarded or launched ones follow their own carrier. */
     public boolean nudgeable() {

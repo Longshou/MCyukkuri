@@ -72,6 +72,9 @@ NON_OWNER_EVENTS = frozenset({
     'person_stranger_near', 'person_curious_watch',
     # Non-owner child-lift reactions (KinWitness returns early on owned lifts)
     'kin_lift_follow', 'kin_lift_protest', 'kin_lift_plead',
+    # Stray-only requests and refusal reactions (PersonGoal runs these only for unowned Identity.STRAY)
+    'stray_ask_pester', 'stray_ask_timid', 'stray_ask_hesitate',
+    'stray_refuse_curse', 'stray_refuse_slink', 'stray_refuse_droop',
 })
 
 

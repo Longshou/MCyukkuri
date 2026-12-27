@@ -6,11 +6,12 @@ package io.github.longshou.mcyukkuri.social;
  */
 public final class PersonMath {
     /**
-     * What a body settles on from one continuous weighing:
-     * {@code EASY} (trusted / well-treated owned), {@code WARY} (watches from a distance; very bold & curious edges nearer),
+     * What a body settles on from one continuous weighing of wish for contact against felt wariness:
+     * {@code EASY} (trusted / well-treated owned / rare kind & bold), {@code WARY} (watches from a distance; bold & curious edges nearer),
+     * {@code HESITATE} (high wish yet high wariness & timid: wants to come closer and dares not),
      * {@code KEEP_OFF} (avoids — the normal wild case), {@code GUARD} (stays by young or den), {@code INSOLENT} (bold & low manners).
      */
-    public enum Attitude { EASY, WARY, KEEP_OFF, GUARD, INSOLENT }
+    public enum Attitude { EASY, WARY, HESITATE, KEEP_OFF, GUARD, INSOLENT }
 
     /** Stepwise stages of one person-near matter (distinct from growth stage). */
     public enum Stage {
@@ -28,11 +29,17 @@ public final class PersonMath {
      * @param harmed     true while this body remembers harm from this person
      * @param owned      true for an owned/companion body
      * @param stray      true for a stray living among people
+     * @param wish       its wish for contact with this person ({@link Disposition#contactWish}), 0-1
      */
     public record Reading(double wary, double quiet, double familiar, double bold, double curious, double care,
-                          double distance, double insolence, double begCourage, boolean harmed, boolean owned, boolean stray) {
+                          double distance, double insolence, double begCourage, boolean harmed, boolean owned, boolean stray,
+                          double wish) {
         public Reading(double wary, double quiet, double familiar, double bold, double curious, double care, double distance) {
-            this(wary, quiet, familiar, bold, curious, care, distance, 0, -1, false, false, false);
+            this(wary, quiet, familiar, bold, curious, care, distance, 0, -1, false, false, false, 0);
+        }
+        public Reading(double wary, double quiet, double familiar, double bold, double curious, double care,
+                       double distance, double insolence, double begCourage, boolean harmed, boolean owned, boolean stray) {
+            this(wary, quiet, familiar, bold, curious, care, distance, insolence, begCourage, harmed, owned, stray, 0);
         }
         public double felt() { return wary * (1 - .55 * quiet); }
     }
@@ -56,7 +63,7 @@ public final class PersonMath {
     private static final double TRAIL_PACE = .4;
 
     /** What it does about a person it has turned to look at. */
-    public enum Answer { GREET, WATCH, INSULT, BEG, AVOID }
+    public enum Answer { GREET, WATCH, HESITATE, INSULT, BEG, AVOID }
 
     /**
      * One answer from the weighing: begging only when hunger overcomes fear ({@code begCourage > 0});
@@ -67,6 +74,7 @@ public final class PersonMath {
         return switch (attitude) {
             case EASY -> Answer.GREET;
             case WARY, GUARD -> Answer.WATCH;
+            case HESITATE -> Answer.HESITATE;
             case INSOLENT -> Answer.INSULT;
             case KEEP_OFF -> Answer.AVOID;
         };
@@ -111,11 +119,14 @@ public final class PersonMath {
         double felt = r.felt();
         double begPull = !r.harmed && r.begCourage > 0 ? Temperament.ramp(r.begCourage, 0, .5) : 0;
         return switch (a) {
-            case EASY -> .20 + .95 * r.familiar - .60 * felt + .10 * r.quiet + (r.owned ? .75 : 0) - (r.harmed ? .40 : 0);
-            case WARY -> .12 + .55 * r.curious + .30 * r.bold - .75 * felt + .15 * r.quiet
-                    - (r.harmed ? .35 : 0) + (r.stray ? .22 : 0) + .22 * begPull;
-            // Avoiding humans is the normal wild case; trust, boldness and hunger-driven begging pull continuously against it.
-            case KEEP_OFF -> .05 + .95 * felt - .25 * r.bold - .30 * r.familiar + (r.harmed ? .25 : 0) - .70 * begPull;
+            // Wish for contact competes directly with felt wariness in one weighing:
+            // kind & bold greets or comes nearer; kind & timid hesitates (wants to, dares not); cold & timid avoids.
+            case EASY -> .10 + .95 * r.familiar + 1.00 * r.wish - .72 * felt + .10 * r.quiet + (r.owned ? .75 : 0) - (r.harmed ? .40 : 0);
+            case WARY -> .12 + .45 * r.curious + .25 * r.bold - .75 * felt + .15 * r.quiet
+                    - (r.harmed ? .35 : 0) + (r.stray ? .14 : 0) + .22 * begPull;
+            case HESITATE -> r.owned || r.harmed ? -1 : -.22 + 1.48 * r.wish + .50 * felt - .90 * r.bold - .35 * r.familiar;
+            // Avoiding humans is the normal wild case; trust, boldness, wish for contact and hunger-driven begging pull against it.
+            case KEEP_OFF -> .10 + .95 * felt - .22 * r.bold - .30 * r.familiar - .30 * r.wish + (r.harmed ? .25 : 0) - .70 * begPull;
             case GUARD -> r.care <= 0 ? -1 : r.care * (.30 + .55 * r.bold) + .18 * felt * r.care - .35 * r.familiar;
             case INSOLENT -> r.owned || r.harmed ? -1 : -.05 + 1.15 * r.insolence + .45 * r.bold - .55 * felt - .35 * r.familiar;
         };
@@ -124,7 +135,7 @@ public final class PersonMath {
     /** Target stage implied by the attitude and pressure right now. */
     public static Stage targetStage(Attitude attitude, double press) {
         if (attitude == Attitude.KEEP_OFF || press > 0) return Stage.DRAW_BACK;
-        if (attitude == Attitude.WARY || attitude == Attitude.GUARD || attitude == Attitude.INSOLENT) return Stage.WARY;
+        if (attitude == Attitude.WARY || attitude == Attitude.HESITATE || attitude == Attitude.GUARD || attitude == Attitude.INSOLENT) return Stage.WARY;
         return Stage.NOTICED;
     }
 
@@ -225,6 +236,6 @@ public final class PersonMath {
     /** Whether a body's current attitude and felt wariness toward a person amount to fear (blocks play and contests). */
     public static boolean afraid(Attitude attitude, double wary, double quiet, double press) {
         return attitude == Attitude.KEEP_OFF
-                || attitude == Attitude.WARY && (wary * (1 - .55 * quiet) >= FEARED || press > 0);
+                || (attitude == Attitude.WARY || attitude == Attitude.HESITATE) && (wary * (1 - .55 * quiet) >= FEARED || press > 0);
     }
 }
