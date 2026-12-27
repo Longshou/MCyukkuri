@@ -32,9 +32,9 @@
     },
     {
       "id": "address_forms",
-      "zh": "妈妈、爸爸、姐姐、人类先生、大哥哥、大姐姐、饲主先生。",
-      "ja": "おかあさん、おとうさん、おねえさん、にんげんさん、おにいさん、おねえさん、かいぬしさん。",
-      "en": "Mama, Papa, big sister, Mr. Human, big brother, big sister, Mr. Owner.",
+      "zh": "妈妈、爸爸、姐姐、人类先生、饲主先生。",
+      "ja": "おかあさん、おとうさん、おねえさん、にんげんさん、かいぬしさん。",
+      "en": "Mama, Papa, big sister, Mr. Human, Mr. Owner.",
       "basis": ["L36", "P"],
       "status": "rule",
       "data": {"baby": {"mother": "麻麻", "father": "拔拔", "human": "人类先先"}, "juvenile": {"mother": "妈妈", "father": "爸爸", "human": "人类先生"}, "adult": {"mother": "妈妈", "father": "爸爸", "human": "人类先生"}, "requires_recognition": true}

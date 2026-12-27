@@ -57,6 +57,8 @@ NON_OWNER_EVENTS = frozenset({
     # Its own food heap: an owner may take from it, so these meet strangers and other yukkuri only
     'pile_shout_human', 'pile_shout_yukkuri', 'pile_press_human', 'pile_press_yukkuri', 'pile_plead_human', 'pile_plead_yukkuri',
     'pile_scold_away', 'pile_whimper', 'pile_call_others', 'pile_mourn', 'pile_thief_seen', 'pile_look_after',
+    # PersonAwareness never takes a pet's own owner as the person near
+    'person_stranger_near', 'person_curious_watch', 'person_known_near',
     # A non-owner lifting its young (KinWitness answers the owner's lift with kin_lift_calm / kin_lift_tense and returns)
     'kin_lift_follow', 'kin_lift_protest', 'kin_lift_plead', 'kin_lift_dare_not',
     # Food held out by a stranger (FoodAnswer: an owner is met with neither pride nor suspicion)
