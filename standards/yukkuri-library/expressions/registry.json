@@ -111,7 +111,7 @@
       "levels": {"1": "a light state (drowsy, peckish, chilly)", "2": "a clear state (asleep, drooling, cold)", "3": "a strong state (shivering hard, straining)", "4": "the state takes over (frozen stiff, a leak)"},
       "tags": {
         "sleepy": {"name": ["困倦", "犯困、打哈欠、刚睡醒"], "means": "drowsy, yawning, waking up", "fits": ["tired", "rest"], "intensity": [1, 2]},
-        "asleep": {"name": ["熟睡", "正在睡觉"], "means": "sleeping", "fits": ["tired", "rest"], "intensity": [2, 2]},
+        "asleep": {"name": ["熟睡", "正在睡觉"], "means": "sleeping", "fits": ["tired", "rest", "birth"], "intensity": [2, 2]},
         "craving": {"name": ["嘴馋", "饿了或闻到食物流口水"], "means": "hunger or a smell of food makes it drool", "fits": ["hunger", "treat", "meal"], "intensity": [1, 2]},
         "chilled": {"name": ["受冻", "冷得发抖，冻僵之前的一步"], "means": "cold that makes it shiver; the step before frozen", "fits": ["cold", "storm"], "intensity": [2, 3]},
         "frozen": {"name": ["冻僵", "冻得僵住"], "means": "frozen stiff", "fits": ["cold"], "intensity": [4, 4]},

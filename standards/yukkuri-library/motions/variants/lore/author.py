@@ -1364,6 +1364,33 @@ def clip_labor(action, t, c, height):
     return s, r, lift, shift
 
 
+def soft_labour(t, c, height):
+    """Her soft body pressing: lower and wider under a press, taller for a breath; each time something comes free she shakes and it dies away."""
+    frame = 20*t; k = lambda name: keyed(frame, c[name]) if name in c else 0.
+    press, rise = c['brace']*k('press'), k('rise')
+    s = [1+.5*press-.45*rise, 1-press+rise, 1+.5*press-.45*rise]
+    shake = c['jelly']*sum(much*math.sin(2*math.pi*c['jelly_hz']*since)*math.exp(-since*c['jelly_fade']) for at, much in c['jelly_at'] if (since := (frame-at)/20) > 0)
+    s = [s[0]-.6*shake, s[1]+shake, s[2]-.6*shake]
+    breath = k('pant')*bump(c.get('pant_hz', 0)*t % 1); s = [s[0]-.4*breath, s[1]+breath, s[2]-.4*breath]
+    tremble = k('tremble')*math.sin(2*math.pi*9*t)
+    return s, [k('pitch'), 0., tremble], 0., [height*.005*tremble, 0.]
+
+
+@clip('labor_squeezed')
+def clip_labor_squeezed(action, t, c, height):
+    s, r, lift, shift = soft_labour(t, c, height)
+    return [v*c.get(side, 1.) for v, side in zip(s, ('width', 'height', 'width'))], r, lift, shift
+
+
+@clip('postpartum_squeezed')
+def clip_postpartum_squeezed(action, t, c, height):
+    """She gets her breath back, and nothing else: deep breaths that grow calm, sunk a little and up again."""
+    f = min(20*t, 160.); s, r, lift, shift = soft_labour(min(t, 2.4), c, height)
+    phase = (1.4*f-.35*f*f/80)/20 if f < 80 else 4.2+.7*(f-80)/20       # from quick breaths to breaths half as quick
+    breath = keyed(f, c['rest_pant'])*bump(phase % 1); low = .03*smooth((f-8)/16)*(1-smooth((f-60)/60))
+    return [s[0]+.5*low-.4*breath, s[1]-low+breath, s[2]+.5*low-.4*breath], [keyed(f, c['rest_pitch']), r[1], r[2]], lift, shift
+
+
 @clip('midwife')
 def clip_midwife(action, t, c, height):
     s, r, lift, shift = [1., 1., 1.], [0., 0., 0.], 0., [0., 0.]
@@ -1418,6 +1445,26 @@ def clip_first_wake(action, t, c, height):
     else:
         r[2] = 0.
     return s, r, lift, shift
+
+
+@clip('birth_slip')
+def clip_birth_slip(action, t, c, height):
+    return [keyed(t, [(row[0], row[k]) for row in c['spring']]) for k in (1, 2, 3)], [0., 0., 0.], 0., [0., 0.]
+
+
+@clip('first_wake_late')
+def clip_first_wake_late(action, t, c, height):
+    """Flat for a moment, one small bounce, one that is hardly one, then it lies and breathes; it wakes when it has slept on."""
+    if t >= c['sleep_on']+.5: return clip_first_wake(action, t-c['sleep_on'], c, height)
+    lift = flat = 0.
+    for start, long, high, squash in c['hop']:
+        if start <= t < start+long: x = (t-start)/long; lift = high*height*4*x*(1-x)
+        flat += squash*max(0., 1-abs(t-start+.05)/.11)
+    flat += -.06*max(0., 1-abs(t-.3)/.15)+.1*max(0., 1-abs(t-.9)/.15)+.05*smooth((t-.7)/.5)
+    breath = .015*math.sin(2*math.pi*t/2.2)*smooth((t-1)/.4); wide, tall = (keyed(t, [(row[0], row[k]) for row in c['spring']]) for k in (1, 2))
+    # Then it curls as the waking one does.
+    q = smooth((t-c['sleep_on'])/.4); s = [(1+.5*flat-.5*breath)*wide, (1-flat+breath)*tall, (1+.5*flat-.5*breath)*wide]
+    return [lerp(v, end, q) for v, end in zip(s, (1+(1-c['curl'])*.5, c['curl'], 1+(1-c['curl'])*.5))], [0., 0., 6*q], lift, [0., 0.]
 
 
 @clip('boat_drift')
@@ -2900,10 +2947,12 @@ def predator_wing_tracks(model, action, samples, c, height=9.6):
             return rd_amp_low
         return lerp(rd_amp_low, rd_amp_top, smooth((h_norm - cut) / (1.0 - cut)))
 
+    labour, resting = action in ('labor', 'labor_squeezed'), action in ('postpartum', 'postpartum_squeezed')
+
     def wing_rot(t, sign, slice_amp_y=0.0):
         if loop:
             t = t % d
-        if action == 'labor':
+        if labour:
             a = keyed(t, c['effort_keys'])
             if tucked_back:
                 if t >= c['omen_start']:
@@ -2942,7 +2991,7 @@ def predator_wing_tracks(model, action, samples, c, height=9.6):
                 roll = fold_r + pw['relief_droop_roll'] * relax + pw['breath_roll'] * breath
                 pitch = pw['relief_pitch'] * relax
             return [pitch, sign * yaw, sign * roll]
-        if action == 'postpartum':
+        if resting:
             yaw_k = keyed(t, pw['yaw_keys'])
             roll_k = keyed(t, pw['roll_keys'])
             pitch_k = keyed(t, pw['pitch_keys'])
@@ -3018,11 +3067,11 @@ def predator_wing_tracks(model, action, samples, c, height=9.6):
                 r_now = wing_rot(t, sign, slice_amp_y)
                 r_prev = wing_rot(t_prev, sign, slice_amp_y)
                 swing = (r_now[2] - r_prev[2]) * 0.45
-                if action == 'labor':
+                if labour:
                     tm = t % d
                     a = keyed(tm, c['effort_keys']) if tm < c['birth_seconds'] else 0.0
                     swing += pw.get('crystal_tremor', 0.0) * a * math.sin(2 * math.pi * pw['tremor_hz'] * tm + idx_c * 0.65)
-                elif action == 'postpartum':
+                elif resting:
                     n = c['nuzzle']
                     if n['start'] <= t <= n['end'] + lag:
                         q = (t - n['start']) / (n['end'] - n['start'] + lag)
@@ -3314,6 +3363,21 @@ def compile_selected(path, model_hash, fits, cfg, recipe, contact_cfg, compiler_
     return authored, cache
 
 
+def said(row):
+    """A row of data without the words about it."""
+    return {k: said(v) for k, v in row.items() if k != 'about'} if isinstance(row, dict) else row
+
+
+def write_colours(path, colours, check):
+    """The colours of the mark of a birth, a column each of an 8 x 8 picture (pose/BirthOpening)."""
+    from PIL import Image
+    picture = Image.new('RGBA', (8, 8))
+    for x, colour in enumerate(colours): picture.paste(colour, (x, 0, x+1, 8))
+    if check:
+        with Image.open(path) as known: assert known.convert('RGBA').tobytes() == picture.tobytes(), f'Stale export: {path.relative_to(ROOT)}'
+    else: picture.save(path)
+
+
 def export_family(family, prune_only=False, check=False):
     """Export only this new clip family, preserving unrelated selected meshes, cheek morphs and existing clips."""
     import hashlib,sys
@@ -3343,7 +3407,8 @@ def export_family(family, prune_only=False, check=False):
     cfg=dict(cfg,clips={name:resolve(cfg['clips'],name) for name in names})
     payload=json.loads(resource.read_text(encoding='utf-8'));fits=placement_fit.load()
     payload['revision']=RUNTIME_REVISION
-    birth_poses={'format':1,'units':'model_pixels','ticks_per_second':20,'variants':{}}
+    births=json.loads((here/'births.json').read_text(encoding='utf-8')); ways=births['ways']; ways_clips=[clip for way in ways.values() for clip in way['clips'].values() if 'labor' in clip]
+    birth_poses={'format':1,'units':'model_pixels','ticks_per_second':20,'ways':said(ways),'variants':{}}
     compiled={}
     if not prune_only:
         compiler_hashes=compiler_scope(ROOT,fingerprints()['aquatic_shared'])[1]
@@ -3360,7 +3425,7 @@ def export_family(family, prune_only=False, check=False):
         authored=compiled[ident]
         if include_birth:
             clips={}
-            for name in ('labor','boat_labor'):
+            for name in ways_clips:
                 if name not in authored:continue
                 clip=authored[name]
                 clips[name]=dict(duration=clip['duration'],loop=clip['loop'],**{tr['channel']:tr['keys'] for tr in clip['tracks'] if tr['bone']==root})
@@ -3375,6 +3440,7 @@ def export_family(family, prune_only=False, check=False):
         print('Exported selected lore clips:',ident,flush=True)
     if include_birth:
         write(resource.parent/'live_birth_pose.json',json.dumps(birth_poses,ensure_ascii=False,separators=(',',':'))+'\n')
+        write_colours(resource.parent.parent/'textures/entity/birth.png',births['colours'],check)
     write(resource,dump_resource(payload))
     if include_side_profile:
         sys.path.insert(0,str(here))  # imported, not run by path: its worker processes must find it

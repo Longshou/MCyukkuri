@@ -1069,7 +1069,7 @@ def _extra_outputs(root, row, snap, outputs_map):
         sel = cfg.get('export_families', {}).get(ident, {})
         out = []
         if sel.get('birth_pose'):
-            out.append(PRESENTATION + '/live_birth_pose.json')
+            out += [PRESENTATION + '/live_birth_pose.json', ASSETS + '/textures/entity/birth.png']
         if sel.get('side_profile'):
             out.append(PRESENTATION + '/side_profile.json')
         return out

@@ -2455,64 +2455,7 @@
           "clip": "labor",
           "intensity": 1,
           "tempo": 1,
-          "faces": [
-            [
-              0,
-              "teary"
-            ],
-            [
-              0.2,
-              "impact_teary"
-            ],
-            [
-              0.7,
-              "puff"
-            ],
-            [
-              1.4,
-              "impact_teary"
-            ],
-            [
-              1.9,
-              "cry"
-            ],
-            [
-              2.6,
-              "sleepy"
-            ],
-            [
-              3.2,
-              "cry"
-            ],
-            [
-              4.6,
-              "sleepy"
-            ],
-            [
-              5.7,
-              "satisfied"
-            ],
-            [
-              7,
-              "teary"
-            ],
-            [
-              8.3,
-              "confused"
-            ],
-            [
-              9.1,
-              "teary"
-            ],
-            [
-              10.6,
-              "surprise"
-            ],
-            [
-              11.4,
-              "teary"
-            ]
-          ]
+          "faces": []
         }
       ]
     },
@@ -2524,28 +2467,7 @@
           "clip": "postpartum",
           "intensity": 1,
           "tempo": 1,
-          "faces": [
-            [
-              0,
-              "sleepy"
-            ],
-            [
-              3.2,
-              "satisfied"
-            ],
-            [
-              4.4,
-              "closed_smile"
-            ],
-            [
-              5.8,
-              "open_smile"
-            ],
-            [
-              6.6,
-              "closed_smile"
-            ]
-          ]
+          "faces": []
         }
       ]
     },
@@ -3367,6 +3289,10 @@
         }
       ]
     },
+    "behavior_newborn_fall": {"name": ["新生落下", "刚离开母油或茎，闭着眼睡着落下"], "loop": false, "steps": [{"clip": "idle", "intensity": 1, "tempo": 1, "faces": [[0, "sleep"]]}]},
+    "behavior_newborn_slip": {"name": ["新生滑出", "刚被挤出来，闭着眼睡着，身子弹回圆形"], "loop": false, "steps": [{"clip": "birth_slip", "intensity": 1, "tempo": 1, "faces": [[0, "sleep"]]}]},
+    "joy_first_wake_happy_d24": {"name": ["落地醒来", "落地后睁眼，吃惊后笑开，再打招呼"], "loop": false, "hold": "MEDIUM", "lean": {"friendliness": 1}, "delay": 24, "steps": [{"clip": "first_wake", "intensity": 1, "tempo": 1, "faces": [[0, "sleep"], [0.5, "waking"], [1.0, "surprise"], [1.5, "happy"]]}]},
+    "joy_first_wake_late_happy_d68": {"name": ["落地睡一会儿再醒", "软软落地弹一下，接着睡一阵，再睁眼、吃惊、笑开，打招呼"], "loop": false, "hold": "MEDIUM", "lean": {"friendliness": 1}, "delay": 68, "steps": [{"clip": "first_wake_late", "intensity": 1, "tempo": 1, "faces": [[0, "sleep"], [2.7, "waking"], [3.2, "surprise"], [3.7, "happy"]]}]},
     "reaction_newborn": {
       "name": ["新生醒来", "刚出生醒来，吃惊后笑开"],
       "loop": false,
@@ -3420,39 +3346,6 @@
             [
               1.5,
               "happy"
-            ]
-          ]
-        }
-      ]
-    },
-    "reaction_birth": {
-      "name": ["生完满足", "生下孩子后困倦满足"],
-      "loop": false,
-      "steps": [
-        {
-          "clip": "postpartum",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [
-            [
-              0,
-              "sleepy"
-            ],
-            [
-              3.2,
-              "satisfied"
-            ],
-            [
-              4.4,
-              "closed_smile"
-            ],
-            [
-              5.8,
-              "open_smile"
-            ],
-            [
-              6.6,
-              "closed_smile"
             ]
           ]
         }
@@ -9425,28 +9318,6 @@
         }
       ]
     },
-    "joy_idle_closed_smile_medium_d24": {
-      "name": ["闭口微笑·开怀迟语", "站着不动的呼吸，闭着嘴的温和微笑"],
-      "loop": true,
-      "hold": "MEDIUM",
-      "lean": {
-        "friendliness": 1
-      },
-      "delay": 24,
-      "steps": [
-        {
-          "clip": "idle",
-          "intensity": 1,
-          "tempo": 1,
-          "faces": [
-            [
-              0,
-              "closed_smile"
-            ]
-          ]
-        }
-      ]
-    },
     "joy_idle_closed_smile_medium_d12": {
       "name": ["闭口微笑·开怀稍候", "站着不动的呼吸，闭着嘴的温和微笑"],
       "loop": true,
@@ -11072,6 +10943,8 @@
     "newborn_crawl": "behavior_newborn_crawl",
     "hat_walk": "behavior_hat_walk",
     "newborn_wait": "behavior_newborn_wait",
+    "newborn_fall": "behavior_newborn_fall",
+    "newborn_slip": "behavior_newborn_slip",
     "first_toilet_wait": "behavior_first_toilet_wait",
     "care_finish": "behavior_care_finish",
     "nest_gather": "behavior_nest_gather",
@@ -11210,7 +11083,6 @@
     "toy": "reaction_toy",
     "newborn": "reaction_newborn",
     "hatched": "reaction_hatched",
-    "birth": "reaction_birth",
     "birth_lost": "reaction_birth_lost",
     "badge_thanks": "reaction_badge_thanks",
     "settlement_drive": "reaction_settlement_drive",
@@ -11422,7 +11294,7 @@
     "joy.home_match": {"name": ["喜悦：家中说亲", "「家中说亲」：露出闭口微笑，按个体停留"], "family": "joy", "cause": "pairing", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_medium"}]},
     "joy.child_grown": {"name": ["喜悦：孩子长大", "「孩子长大」：露出得意，按个体停留"], "family": "joy", "cause": "achievement", "tag": "pride", "intensity": 2, "rows": [{"row": "joy_idle_smug_medium_t100_amb"}]},
     "joy.family_together": {"name": ["喜悦：家人相守", "「家人相守」：露出闭口微笑，按个体停留"], "family": "joy", "cause": "birth", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_mood_flutter_closed_smile_short_t40"}]},
-    "joy.newborn_land": {"name": ["喜悦：新生落地", "「新生落地」：露出闭口微笑，按个体停留"], "family": "joy", "cause": "birth", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_medium_d24"}]},
+    "joy.newborn_land": {"name": ["喜悦：新生落地", "「新生落地」：醒来吃惊后笑开；软软落下的先接着睡一会儿"], "family": "joy", "cause": "birth", "tag": "affection", "intensity": 3, "rows": [{"when": {"band": "sleeps_on"}, "row": "joy_first_wake_late_happy_d68"}, {"row": "joy_first_wake_happy_d24"}]},
     "joy.family_nuzzle": {"name": ["喜悦：与家人蹭脸", "「与家人蹭脸」：露出闭口微笑，按个体停留"], "family": "joy", "cause": "affection", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_short"}]},
     "joy.home_glad": {"name": ["喜悦：家中开颜", "「家中开颜」：露出睁眼笑，按个体停留"], "family": "joy", "cause": "birth", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_short"}]},
     "joy.family_reunion": {"name": ["喜悦：走散重逢", "走散的孩子又见到亲人：走丢久了含泪笑，刚走散片刻只是微笑"], "family": "joy", "cause": "reunion", "tag": "affection", "intensity": 2, "rows": [{"when": {"band": "missed"}, "row": "bittersweet_idle_teary_smile_medium"}, {"row": "joy_idle_closed_smile_medium"}]},
@@ -11486,7 +11358,6 @@
     "joy.food_notice": {"name": ["喜悦：看见吃的", "「看见吃的」：露出睁眼笑，按个体停留"], "family": "joy", "cause": "meal", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_short_t60_amb"}]},
     "joy.food_received": {"name": ["喜悦：领到食物", "「领到食物」：露出睁眼笑，按个体停留"], "family": "joy", "cause": "meal", "tag": "glad", "intensity": 2, "rows": [{"row": "joy_idle_open_smile_short"}]},
     "joy.birth_done": {"name": ["喜悦：生下孩子", "「生下孩子」：露出闭口微笑，按个体停留"], "family": "joy", "cause": "birth", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_medium"}]},
-    "joy.birth_rest": {"name": ["喜悦：产后歇息", "「产后歇息」：露出闭口微笑，按个体停留"], "family": "joy", "cause": "birth", "tag": "affection", "intensity": 1, "rows": [{"row": "joy_idle_closed_smile_short"}]},
     "joy.meal_swallow": {"name": ["喜悦：咽下一口", "「咽下一口」：露出闭口微笑，按个体停留"], "family": "joy", "cause": "meal", "tag": "content", "intensity": 2, "rows": [{"when": {"mood": "closed_smile", "state": "swallow"}, "row": "joy_idle_closed_smile_short_t8_amb"}, {"when": {"mood": "closed_smile"}, "row": "joy_idle_closed_smile_medium_t100_amb"}, {"when": {"mood": "teary_smile", "state": "swallow"}, "row": "bittersweet_idle_teary_smile_short_t8_amb"}, {"when": {"mood": "teary_smile"}, "row": "bittersweet_idle_teary_smile_medium_t100_amb"}, {"when": {"state": "swallow"}, "row": "joy_idle_happy_short_t8_amb"}, {"row": "joy_idle_closed_smile_medium_t100_amb"}]},
     "joy.meal_tasty": {"name": ["喜悦：尝到美味", "「尝到美味」：露出闭眼大笑，按个体停留"], "family": "joy", "cause": "treat", "tag": "delight", "intensity": 3, "rows": [{"when": {"mood": "closed_smile", "state": "swallow"}, "row": "joy_idle_closed_smile_short_t8_amb"}, {"when": {"mood": "closed_smile"}, "row": "joy_idle_closed_smile_medium_t100_amb"}, {"when": {"mood": "teary_smile", "state": "swallow"}, "row": "bittersweet_idle_teary_smile_short_t8_amb"}, {"when": {"mood": "teary_smile"}, "row": "bittersweet_idle_teary_smile_medium_t100_amb"}, {"when": {"state": "swallow"}, "row": "joy_idle_sparkle_short_t10_amb"}, {"row": "joy_idle_happy_medium_t100_amb"}]},
     "joy.migrant_hello": {"name": ["喜悦：迁徙问好", "「迁徙问好」：露出睁眼笑，按个体停留"], "family": "joy", "cause": "greeting", "tag": "glad", "intensity": 2, "rows": [{"when": {"tone": "timid"}, "row": "joy_idle_shy_peek_short"}, {"when": {"tone": "proud"}, "row": "joy_proud_proud_beam_medium"}, {"when": {"tone": "insolent"}, "row": "joy_idle_smug_medium"}, {"row": "joy_idle_open_smile_medium"}]},
@@ -11546,7 +11417,6 @@
     "sad.beg_plea_keep": {"name": ["悲伤：哀求留下", "「悲伤：哀求留下」：按个体的悲伤程度停留"], "family": "sad", "cause": "separation", "tag": "pleading", "intensity": 2, "rows": [{"row": "sad_idle_teary_short"}]},
     "sad.beg_plead_again": {"name": ["悲伤：再次哀求", "「悲伤：再次哀求」：按个体的悲伤程度停留"], "family": "sad", "cause": "hunger", "tag": "pleading", "intensity": 2, "rows": [{"row": "sad_idle_teary_medium"}]},
     "sad.birth_attachment_delayed": {"name": ["悲伤：生产受阻", "「悲伤：生产受阻」：按个体的悲伤程度停留"], "family": "sad", "cause": "birth", "tag": "pain", "intensity": 2, "rows": [{"row": "sad_idle_squeezed_frown_medium"}]},
-    "sad.birth_nervous": {"name": ["悲伤：临产不安", "「悲伤：临产不安」：按个体的悲伤程度停留"], "family": "sad", "cause": "birth", "tag": "uneasy", "intensity": 1, "rows": [{"row": "fear_idle_confused_small_short"}]},
     "sad.bitter_swallow": {"name": ["悲伤：苦涩吞咽", "「悲伤：苦涩吞咽」：按个体的悲伤程度停留"], "family": "sad", "cause": "bad_food", "tag": "downcast", "intensity": 1, "rows": [{"when": {"state": "swallow"}, "row": "sad_idle_distaste_short_t8_amb"}, {"row": "sad_idle_distaste_medium_t100_amb"}]},
     "sad.braid_rescue_offer": {"name": ["悲伤：辫子救援招呼", "「悲伤：辫子救援招呼」：按个体的悲伤程度停留"], "family": "sad", "cause": "worry_other", "tag": "lonely", "intensity": 2, "rows": [{"row": "sad_idle_side_teary_short"}]},
     "sad.bullied_hatless": {"name": ["悲伤：无帽受欺", "「悲伤：无帽受欺」：当着旁人被欺负，又气又羞，按个体停留"], "family": "sad", "cause": "dominate", "tag": "wronged", "intensity": 2, "rows": [{"row": "sad_idle_humiliated_medium"}]},
@@ -11787,7 +11657,6 @@
     "fear.labour_noticed": {"name": ["惊吓：察觉临产", "「惊吓：察觉临产」：按个体的惊吓程度停留"], "family": "fear", "cause": "sudden", "tag": "startle", "intensity": 3, "rows": [{"row": "sad_idle_surprise_short"}]},
     "fear.stem_drain_realize": {"name": ["惊吓：事后才醒悟", "「惊吓：事后才醒悟」：按个体的惊吓程度停留"], "family": "fear", "cause": "sudden", "tag": "confusion", "intensity": 1, "rows": [{"row": "fear_idle_confused_long"}]},
     "fear.kin_unrecognized": {"name": ["惊吓：认不出亲属", "「惊吓：认不出亲属」：按个体的惊吓程度停留"], "family": "fear", "cause": "novelty", "tag": "confusion", "intensity": 1, "rows": [{"row": "fear_idle_blank_confused_medium_force"}]},
-    "fear.labour_worry": {"name": ["惊吓：临产前紧张", "「惊吓：临产前紧张」：按个体的惊吓程度停留"], "family": "fear", "cause": "sudden", "tag": "startle", "intensity": 3, "rows": [{"row": "sad_idle_surprise_short"}]},
     "fear.dirt_snubbed": {"name": ["惊吓：因脏被冷落", "「惊吓：因脏被冷落」：按个体的惊吓程度停留"], "family": "fear", "cause": "refused", "tag": "confusion", "intensity": 1, "rows": [{"row": "fear_idle_look_down_short"}]},
     "fear.hatless_monster_seen": {"name": ["惊吓：见到无饰怪物", "「惊吓：见到无饰怪物」：按个体的惊吓程度停留"], "family": "fear", "cause": "danger", "tag": "startle", "intensity": 3, "rows": [{"row": "sad_idle_surprise_medium"}]},
     "fear.house_arrival": {"name": ["惊吓：搬进新家", "「惊吓：搬进新家」：按个体的惊吓程度停留"], "family": "fear", "cause": "sudden", "tag": "startle", "intensity": 3, "rows": [{"row": "sad_idle_surprise_medium"}]},
@@ -11865,7 +11734,6 @@
     "body.look_beg": {"name": ["身体：隔窗讨食", "「隔窗讨食」：隔着窗讨食，张着嘴流口水"], "family": "body", "cause": "hunger", "tag": "craving", "intensity": 2, "rows": [{"row": "body_idle_open_drool_short"}]},
     "body.serving_wait_drool": {"name": ["身体：忍规矩等食", "「忍规矩等食」：忍着规矩等许可，馋得流口水"], "family": "body", "cause": "hunger", "tag": "craving", "intensity": 2, "rows": [{"row": "body_idle_open_drool_short"}]},
     "body.lesson_drool": {"name": ["身体：等奖励", "「等奖励」：等着奖励点心，馋得流口水"], "family": "body", "cause": "treat", "tag": "craving", "intensity": 2, "rows": [{"row": "body_idle_drool_short"}]},
-    "body.birth_tired": {"name": ["身体：产后歇息", "「产后歇息」：生产后累得打盹"], "family": "body", "cause": "tired", "tag": "sleepy", "intensity": 1, "rows": [{"row": "body_idle_sleepy_short"}]},
     "body.box_calm": {"name": ["身体：盒中安睡", "「盒中安睡」：被拎进盒子后安稳地闭眼"], "family": "body", "cause": "tired", "tag": "sleepy", "intensity": 1, "rows": [{"when": {"band": "medium"}, "row": "body_idle_sleepy_medium_force"}, {"row": "body_idle_sleepy_short_force"}]},
     "body.kotatsu_hot": {"name": ["身体：被炉太热", "「被炉太热」：夏天在被炉里热得犯困"], "family": "body", "cause": "tired", "tag": "sleepy", "intensity": 1, "rows": [{"row": "body_idle_sleepy_short"}]},
     "body.siesta": {"name": ["身体：窝里午睡", "「窝里午睡」：回到窝里打起瞌睡"], "family": "body", "cause": "tired", "tag": "sleepy", "intensity": 1, "rows": [{"row": "body_idle_sleepy_medium"}]},

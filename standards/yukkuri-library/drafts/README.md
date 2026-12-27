@@ -17,7 +17,6 @@
 | [物品栏图标](../../../art/props/item-icons/README.md) | `item-icons/`：立体道具类物品的 16×16 物品栏图标（`draw.py`、`preview.py`） |
 | [成体流程适配](rapem-alice/README.md) | 成体外形适配与离线查看工具 |
 | [头饰考据草稿](lore-study/README.md) | 灵梦外展红结与橙软帽／猫耳／深色尾候选草稿（帕秋莉软帽已并入正式细部造型） |
-| `birth-board/` | 胎生与茎生分娩的演出草稿（待用户确认）：`acting.json` 关键帧，`show.py` 出新旧并排的动画 |
 | [遗体造型](remains/README.md) | 按死因的遗体形态与水中溶化 |
 | `rounded-standard-body/` | 已推广到[圆润标准体型](../body-standard/README.md)；保留的批准时快照供 `body-standard/verify_sources.py` 比对 |
 
