@@ -44,11 +44,37 @@ public final class Clips {
         }
     }
 
+    /**
+     * How near a body is to the one its clip is about: rows of seconds, the share of the way to the other's skin it has gone, how deep it
+     * then lies on it (model units) and the share of the way to the authored {@code distance} of the two middles ({@link SkinGap}).
+     */
+    public record Approach(Track rows, float distance) {
+        private float at(int column, float seconds) { var row = new float[3]; rows.sample(seconds, row); return row[column]; }
+        public float near(float seconds) { return at(0, seconds); }
+        public float press(float seconds) { return at(1, seconds); }
+        public float stand(float seconds) { return at(2, seconds); }
+    }
+
+    /** What a clip of two says besides its tracks: how near it comes, the size of the serving at its lips, and its still and lively ways ({@link SkinGap#part}). */
+    public record Pair(Approach approach, Track serving, String still, String lively) {
+        private static final Pair NONE = new Pair(null, null, "", "");
+        /** Whether one of its ways brings the body to the other. */
+        public boolean nears() { return approach != null || !lively.isEmpty(); }
+        /** The share of its full size the serving held at the lips has left. */
+        public float serving(float seconds) {
+            if (serving == null) return 1;
+            var size = new float[1];
+            serving.sample(seconds, size);
+            return size[0];
+        }
+    }
+
     public static final class Clip implements Motion {
         public final float duration;
         public final boolean loop;
         public final List<Track> tracks;
-        public Clip(float duration,boolean loop,List<Track> tracks){this.duration=duration;this.loop=loop;this.tracks=tracks;}
+        public final Pair pair;
+        public Clip(float duration,boolean loop,List<Track> tracks,Pair pair){this.duration=duration;this.loop=loop;this.tracks=tracks;this.pair=pair;}
         public float time(float elapsed) { return loop ? Math.max(0, elapsed) % duration : Math.clamp(elapsed, 0f, duration); }
         public void sample(float elapsed, float[][] pose) {
             float time = time(elapsed);
@@ -76,7 +102,20 @@ public final class Clips {
             }
             float duration = clip.get("duration").getAsFloat();
             if (!(duration > 0)) throw new IllegalArgumentException("Invalid clip duration");
-            return new Clip(duration, clip.get("loop").getAsBoolean(), tracks);
+            return new Clip(duration, clip.get("loop").getAsBoolean(), tracks, pair(clip));
+    }
+    private static Pair pair(JsonObject clip) {
+        if (!clip.has("pair")) return Pair.NONE;
+        var pair = clip.getAsJsonObject("pair");
+        return new Pair(pair.has("approach") ? new Approach(rows(pair, "approach"), pair.has("distance") ? pair.get("distance").getAsFloat() : 0) : null,
+                pair.has("serving") ? rows(pair, "serving") : null,
+                pair.has("still") ? pair.get("still").getAsString() : "", pair.has("lively") ? pair.get("lively").getAsString() : "");
+    }
+    private static Track rows(JsonObject source, String name) {
+        var keys = source.getAsJsonArray(name);
+        var rows = new float[keys.size()][];
+        for (int i = 0; i < rows.length; i++) rows[i] = Rig.floats(keys.get(i).getAsJsonArray());
+        return new Track(0, 0, rows);
     }
     public static float smooth(float x) { x=Math.clamp(x,0,1); return x*x*(3-2*x); }
 

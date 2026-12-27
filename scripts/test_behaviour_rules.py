@@ -340,7 +340,7 @@ class BehaviourRulesTest(unittest.TestCase):
         real_pres = br.presentation_data()
         self.assertIn('smug', real_pres['clip_own_faces'].get('sumo_ready', set()))
         self.assertIn('pursed', real_pres['clip_own_faces'].get('sumo_shove', set()))
-        self.assertIn('landing', real_pres['clip_own_faces'].get('stagger_sit', set()))
+        self.assertIn('blank_confused', real_pres['clip_own_faces'].get('stagger_sit', set()))
         pres = dict(real_pres, clip_own_faces=dict(real_pres['clip_own_faces'], sumo_shove={'landing', 'pursed'}))
         owned_ev = [
             {'v': 1, 'run': 'fx', 'seq': 1, 't': 100, 'dim': 'minecraft:overworld', 'win': 'fx', 'u': 'a1', 'k': 'ev',
@@ -373,6 +373,43 @@ class BehaviourRulesTest(unittest.TestCase):
         found = br.check_moments(fake_pres)
         rows = {it['row'] for it in found}
         self.assertEqual(rows, {'bad_pair', 'bad_face', 'behaviors.b1', 'performances.p1'})
+
+    def test_wp_rules_1226_precision_fixes(self):
+        # frozen_face caps each fs run at life out=scope_exit instead of stretching to win_end.
+        exited = [
+            {'v': 1, 'run': 'fx', 'seq': 1, 't': 100, 'dim': 'minecraft:overworld', 'win': 'fx', 'u': 'a1', 'k': 'fs', 'src': 'server', 'from': 'reaction', 'id': 'need_tell', 'face': 'look_down'},
+            {'v': 1, 'run': 'fx', 'seq': 2, 't': 105, 'dim': 'minecraft:overworld', 'win': 'fx', 'u': 'a1', 'k': 'life', 'src': 'server', 'out': 'scope_exit'},
+            {'v': 1, 'run': 'fx', 'seq': 3, 't': 2000, 'dim': 'minecraft:overworld', 'win': 'fx', 'u': 'a2', 'k': 'ev', 'src': 'server', 'cat': 'roam', 'msg': 'end', 'pos': [0, 64, 0], 'at': []},
+        ]
+        self.assertFalse(any(h['rule'] == 'frozen_face' for h in br.analyze_records(exited)['hits']))
+        # Background mind:unease teary after fear.give_way_notice (which showed pursed) is not blamed on give_way_notice.
+        bg_tears = [
+            {'v': 1, 'run': 'fx', 'seq': 1, 't': 100, 'dim': 'minecraft:overworld', 'win': 'fx', 'u': 'a1', 'k': 'pf', 'src': 'server', 'sem': 'fear.give_way_notice', 'row': 'fear_idle_pursed_short_t12_amb', 'shown': True, 'facts': {'line': ''}, 'at': []},
+            {'v': 1, 'run': 'fx', 'seq': 2, 't': 101, 'dim': 'minecraft:overworld', 'win': 'fx', 'u': 'a1', 'k': 'fs', 'src': 'server', 'from': 'row', 'id': 'fear_idle_pursed_short_t12_amb', 'face': 'pursed'},
+            {'v': 1, 'run': 'fx', 'seq': 3, 't': 115, 'dim': 'minecraft:overworld', 'win': 'fx', 'u': 'a1', 'k': 'fs', 'src': 'server', 'from': 'mind', 'id': 'unease', 'face': 'teary'},
+        ]
+        self.assertFalse(any(h['rule'] == 'disproportionate_feeling' for h in br.analyze_records(bg_tears)['hits']))
+        # Tears directly authored by the minor performance row still hit.
+        row_tears = [
+            {'v': 1, 'run': 'fx', 'seq': 1, 't': 100, 'dim': 'minecraft:overworld', 'win': 'fx', 'u': 'a1', 'k': 'pf', 'src': 'server', 'sem': 'fear.give_way_notice', 'row': 'fear_idle_teary_short', 'shown': True, 'facts': {'line': ''}, 'at': []},
+            {'v': 1, 'run': 'fx', 'seq': 2, 't': 101, 'dim': 'minecraft:overworld', 'win': 'fx', 'u': 'a1', 'k': 'fs', 'src': 'server', 'from': 'row', 'id': 'fear_idle_teary_short', 'face': 'teary'},
+        ]
+        self.assertTrue(any(h['rule'] == 'disproportionate_feeling' for h in br.analyze_records(row_tears)['hits']))
+        # Owner swinging beside sleeping pet without striking it (e.g. petting) is not a stranger waking alarm.
+        owner_swing = [
+            {'v': 1, 'run': 'fx', 'seq': 1, 't': 100, 'dim': 'minecraft:overworld', 'win': 'fx', 'u': 'p1', 'k': 'pl', 'src': 'server', 'p': [2.0, 64.0, 0.0], 'swing': True},
+            _st(2, 100, 'a1', p=[0.0, 64.0, 0.0], sleeping=True, owner='p1'),
+            _st(3, 160, 'a1', p=[0.0, 64.0, 0.0], sleeping=True, owner='p1'),
+        ]
+        self.assertFalse(any(h['rule'] == 'sleeping_through_person' for h in br.analyze_records(owner_swing)['hits']))
+        # Actor that already reacted to this person within 600t (e.g. WARY / human watch before lead struggle) is not flagged.
+        prior_person = [
+            {'v': 1, 'run': 'fx', 'seq': 1, 't': 100, 'dim': 'minecraft:overworld', 'win': 'fx', 'u': 'a1', 'k': 'ev', 'src': 'server', 'cat': 'person', 'msg': 'attitude EASY -> WARY person=p1', 'pos': [0, 64, 0], 'at': []},
+            {'v': 1, 'run': 'fx', 'seq': 2, 't': 200, 'dim': 'minecraft:overworld', 'win': 'fx', 'u': 'p1', 'k': 'pl', 'src': 'server', 'p': [2.0, 64.0, 0.0]},
+            _st(3, 200, 'a1', p=[0.0, 64.0, 0.0], seen=['p1']),
+            _st(4, 280, 'a1', p=[0.0, 64.0, 0.0], seen=['p1']),
+        ]
+        self.assertFalse(any(h['rule'] == 'no_reaction_to_person' for h in br.analyze_records(prior_person)['hits']))
 
 
 if __name__ == '__main__':

@@ -271,7 +271,7 @@ public final class SpeciesLife {
         String eventId = "vomit:" + now;
         if (slavePressure) entity.mind().feltSlavePressure(EmotionEvent.BITTER_TASTE, 3, eventId);
         else entity.mind().felt(EmotionEvent.BITTER_TASTE, 3, eventId);
-        Performances.play(entity, "sad.gulp_sick", Facts.of("")); // gulping hungry made it sick, not a bitter taste
+        Performances.play(entity, "sad.gulp_sick", Facts.of("gulp_sick")); // gulping hungry made it sick, not a bitter taste
         return true;
     }
 
@@ -371,7 +371,8 @@ public final class SpeciesLife {
         }
         if (best == null) return;
         var relation = entity.humanRelation(best);
-        if (relation == null || !chat && !relation.hostile()) return;
+        if (relation == null || !chat && !relation.hostile()
+                || relation.hostile() && entity.mind().feeling().ragesAt(best.getUUID())) return;
         // Resident looks identify a brother or sister. Player presentation has no sex or age metadata.
         int h = best.getUUID().hashCode();
         boolean female = best instanceof HumanNpc npc ? npc.look() == HumanNpc.Look.SISTER : (h & 1) == 0;

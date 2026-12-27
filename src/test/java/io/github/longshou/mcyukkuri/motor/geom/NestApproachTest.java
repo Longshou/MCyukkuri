@@ -118,4 +118,34 @@ class NestApproachTest {
         assertFalse(NestApproach.onDoorstep(0.0, -0.2, opening, outer, reach, passFoot, halfWidth, arrival));
         assertFalse(NestApproach.onDoorstep(0.35, 1.1, opening, outer, reach, passFoot, halfWidth, arrival));
     }
+
+    @Test void sleepingNestMateClosesEveryDoorwayStandButCanExitItself() {
+        // Exact large_yukkuri_nest coordinates from marks 20261227-035957 / 040150 (chen behind sleeping alice)
+        // and Colab 143557-3518/life_woodland-1 (patchouli behind sleeping myon).
+        double inner = 14.6 / 16, outer = 1.0, opening = 11.5 / 16, half = .40, arrival = .02;
+        double room = opening - half - arrival; // 0.29875
+        double passes = room + Detour.PAST;
+        double standZ = outer + half + .05; // 1.45
+        var rim = NestApproach.rim(0, 0, 0, 1, inner, inner, outer, passes + half, 5.5 / 16);
+
+        double[][] cases = {
+                {-0.337, -0.300, +0.3385937254131, +0.4617187164724}, // chen behind alice
+                {-0.419, -0.313, -0.3385937254131, +0.4617187164724}, // patchouli behind myon
+        };
+        for (double[] c : cases) {
+            var sleeper = Detour.Box.aligned(1, c[2] - half, c[3] - half, c[2] + half, c[3] + half);
+            var blockedBoxes = new ArrayList<>(rim);
+            blockedBoxes.add(sleeper);
+            for (double doorX : new double[]{-room, 0, room}) {
+                var turn = Detour.through(c[0], c[1], doorX, standZ, half, blockedBoxes);
+                assertTrue(turn.shut(), "trapped body must see doorway closed at x=" + doorX);
+            }
+            var walker = Detour.Box.aligned(2, c[0] - half, c[1] - half, c[0] + half, c[1] + half);
+            var exitBoxes = new ArrayList<>(rim);
+            exitBoxes.add(walker);
+            double sleeperDoor = Math.clamp(c[2], -room, room);
+            var sleeperTurn = Detour.through(c[2], c[3], sleeperDoor, standZ, half, exitBoxes);
+            assertFalse(sleeperTurn.shut(), "woken sleeper must have an open exit to doorway x=" + sleeperDoor);
+        }
+    }
 }

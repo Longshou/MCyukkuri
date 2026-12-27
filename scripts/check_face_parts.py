@@ -11,7 +11,7 @@ non-standard runtime faces for binary cutout alpha):
   5. brow-mirror     — face_brow_right is the horizontal mirror of face_brow_left.
   6. brow-offset     — no geometry_offsets on brow slots.
   7. brow-tier-mix   — left and right brows share a single canonical tier colour (calm or strong).
-  8. blush-shape     — blush is empty (0 px) or the exact 7x3 (17 px) oval (L=[2,1,9,4], R=[1,1,8,4]).
+  8. blush-shape     — blush is empty (0 px), the exact 7x3 (17 px) oval (L=[2,1,9,4], R=[1,1,8,4]) or the pallor strokes.
   9. blush-mirror    — face_blush_right is the horizontal mirror of face_blush_left.
  10. blush-offset    — no geometry_offsets on blush slots.
  11. mouth-grid      — face_mouth source tile is 14x12 (forbids 28x24 half-weight parts).
@@ -415,10 +415,11 @@ def run(root=ROOT):
         # Blush
         cl_im, cl_pts, _, _ = slot_data['face_blush_left']
         cr_im, cr_pts, _, _ = slot_data['face_blush_right']
-        for side, pts, expected_box in (('left', cl_pts, fp.BLUSH_LEFT_BBOX), ('right', cr_pts, fp.BLUSH_RIGHT_BBOX)):
+        for side, pts, expected_box, pallor_box in (('left', cl_pts, fp.BLUSH_LEFT_BBOX, fp.PALLOR_LEFT_BBOX),
+                                                    ('right', cr_pts, fp.BLUSH_RIGHT_BBOX, fp.PALLOR_RIGHT_BBOX)):
             if pts:
                 bb = bbox_of(pts)
-                if len(pts) != fp.BLUSH_PIXEL_COUNT or bb != expected_box:
+                if (len(pts), bb) not in ((fp.BLUSH_PIXEL_COUNT, expected_box), (fp.PALLOR_PIXEL_COUNT, pallor_box)):
                     add('blush-shape', f'{fid}:face_blush_{side}', f'{len(pts)} px bbox={bb}, expected {fp.BLUSH_PIXEL_COUNT} px {expected_box}')
         if cl_im.tobytes() != fp.mirror_lr(cr_im).tobytes():
             add('blush-mirror', fid, 'face_blush_right is not horizontal mirror of face_blush_left')

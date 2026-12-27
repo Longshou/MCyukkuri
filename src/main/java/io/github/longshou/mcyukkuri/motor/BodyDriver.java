@@ -57,6 +57,8 @@ public final class BodyDriver {
     private Outcome last, refusal;
     /** The action that produced {@link #last}: its own check refused it, or it ended running. */
     private String lastAction;
+    private String lastLoggedAction;
+    private Vec3 lastLoggedVelocity;
     /** The pose the last ended action showed on its final tick, and that tick (see {@link #endedPose()}). */
     private MotionPose endedPose = MotionPose.NONE;
     private long endedPoseTick = Long.MIN_VALUE;
@@ -119,7 +121,7 @@ public final class BodyDriver {
         }
         if (current != null) {
             boolean sameOwner = candidate.ownerId() != null && candidate.ownerId().equals(owner.ownerId());
-            if (!current.interruptible()) {
+            if (!current.interruptible() && !(action.blow() && current.tipped() > 0)) {
                 refusedBusy = true;
                 refused(candidate, action, "not_interruptible");
                 return false;
@@ -152,6 +154,9 @@ public final class BodyDriver {
 
     public Action current() { return current; }
 
+    /** Ticks until the body stands level again ({@link Action#tipped}); 0 while it does. */
+    public int tipped() { return current == null ? 0 : current.tipped(); }
+
     /** Read-only trace view of the running action's own progress watchdog. */
     public record ActionTrace(String id, String owner, double metric, int window) {}
     public ActionTrace actionTrace() {
@@ -181,8 +186,15 @@ public final class BodyDriver {
         if (body.level().isClientSide) return TravelMode.PASS;
         TravelMode mode = current == null ? fall() : drive();
         if (mode == TravelMode.PASS && body.isAlive() && body.isInWaterOrBubble() && !body.predatorFlying()) buoy();
-        if (StatusEvents.trace()) GameplayLog.event(body, "move",
-                "travel action={} at={} velocity={}", current == null ? "none" : current.id(), body.position(), body.getDeltaMovement());
+        if (StatusEvents.trace()) {
+            String action = current == null ? "none" : current.id();
+            Vec3 velocity = body.getDeltaMovement();
+            if (!"none".equals(action) || !action.equals(lastLoggedAction) || !velocity.equals(lastLoggedVelocity)) {
+                lastLoggedAction = action;
+                lastLoggedVelocity = velocity;
+                GameplayLog.event(body, "move", "travel action={} at={} velocity={}", action, body.position(), velocity);
+            }
+        }
         return mode;
     }
 

@@ -1,5 +1,7 @@
 package io.github.longshou.mcyukkuri.entity;
 
+import io.github.longshou.mcyukkuri.pose.BrimTip;
+
 /** Stable wire IDs. Values are byte-for-byte legacy spellings, not enum names. */
 public final class Behaviors {
     public static final String MARISA_EXPLORE = "marisa_explore";
@@ -20,10 +22,8 @@ public final class Behaviors {
     public static final String BOAT_DRIFT = "boat_drift";
     public static final String BOAT_DRINK = "boat_drink";
     public static final String BOAT_EAT = "boat_eat";
-    public static final String BOAT_FEED_YOUNG = "boat_feed_young";
     public static final String BOAT_FLEE = "boat_flee";
     public static final String BOAT_GATHER = "boat_gather";
-    public static final String BOAT_NUZZLE = "boat_nuzzle";
     public static final String BOAT_PADDLE = "boat_paddle";
     public static final String BANK_BECKON = "bank_beckon";
     public static final String BOAT_PREPARE_CARRY = "boat_prepare_carry";
@@ -87,6 +87,7 @@ public final class Behaviors {
     public static final String HAT_ON_AQ = "hat_on_aq";
     public static final String HAT_ON_SELF = "hat_on_self";
     public static final String HAT_ON_SELF_AQ = "hat_on_self_aq";
+    public static final String HAT_ON_TOSS = "hat_on_toss";
     public static final String HAT_SLIPPING = "hat_slipping";
     public static final String HAT_WALK = "hat_walk";
     public static final String HEAT_RELIEF = "heat_relief";
@@ -331,6 +332,12 @@ public final class Behaviors {
                     SEEK_FOOD, SEEK_WATER, SEEK_TOILET, CHEW, SWALLOW, MEAL_CONTENT, MEAL_BANDIT -> true;
             default -> false;
         };
+    }
+
+    /** Whether a body on its own feet stands about like one of a crowd. One that lies against another never does, whatever it is about:
+     *  a neighbour's nearness would press its hair through its own head. */
+    public static boolean standsAbout(String behavior, String clip, boolean restingFeet) {
+        return !BrimTip.embrace(clip) && (crowdSpacing(behavior) || clip.equals("idle") && restingFeet);
     }
 
     private Behaviors() {}

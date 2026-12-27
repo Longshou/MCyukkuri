@@ -335,6 +335,8 @@ def check_geometry(findings):
     for i, a in enumerate(fields):
         ax1, az1, ax2, az2 = a.rect()
         for b in fields[i + 1:]:
+            if a.dimension != b.dimension:
+                continue
             bx1, bz1, bx2, bz2 = b.rect()
             if ax1 <= bx2 and bx1 <= ax2 and az1 <= bz2 and bz1 <= az2:
                 findings.append(f'fields {a.id} and {b.id} overlap')
@@ -528,7 +530,7 @@ def check_menu(texts, findings):
         num_fn = f'num/{s.number.lower().replace("-", "")}'
         if texts.get(num_fn) != [f'function mcylab:jump/{s.id}']:
             findings.append(f'scenario {s.id}: lookup function {num_fn} missing or wrong')
-        position = re.match(r'execute positioned (\S+) (\S+) (\S+).* run tp @s ~ ~ ~ ', view[0]) if view else None
+        position = re.match(r'execute (?:in \S+ )?positioned (\S+) (\S+) (\S+).* run tp @s ~ ~ ~ ', view[0]) if view else None
         if s.vantage is None or not position:
             findings.append(f'scenario {s.id}: missing vantage teleport')
         else:

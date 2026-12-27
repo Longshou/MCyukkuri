@@ -69,7 +69,7 @@ public final class PunishmentReaction {
         } else GameplayLog.event(target, "punishment", "victim actor={} incident={} response=collapse", punisher.getUUID(), incident);
         // A parent paying penance to this very owner takes the child's punishment as its own verdict (before it is a mere witness).
         target.pet().conscience().treatedBy(punisher, Penance.Verdict.PUNISHED, loss > 0);
-        target.person().harmed(punisher);
+        target.person().harmed(punisher, target);
         witness(target, punisher, incident, loss > 0);
         return before;
     }
@@ -179,7 +179,7 @@ public final class PunishmentReaction {
             if (Senses.sawHarm(observer, target, punisher)) {
                 if (LearnedFear.eligible(observer) && !observer.operations().active())
                     LearnedFear.remember(observer, target, punisher, incident);
-                if (isHuman(punisher)) observer.person().harmed(punisher);
+                if (isHuman(punisher)) observer.person().harmed(punisher, target);
             }
             // One that stands up for its kin or pleads for it answers that way (family/KinWitness), not with a flinch of its own.
             if (observer.kinWitness().answers(target, punisher)) continue;

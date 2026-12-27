@@ -180,6 +180,8 @@ public final class WoundComfort implements CareGoal.Work {
      */
     private String interruption;
     private long hurtAt = -1;
+    /** Tracks the hurt body's fright state so nearby kin notice as soon as it calms down. */
+    private boolean wasFrightened;
     /** The young this kin itself saw hurt (a parent that begged for it in a person's hand), and when: its own witness, not the young's record. */
     private UUID sawHurt;
     private long sawHurtAt;
@@ -293,7 +295,6 @@ public final class WoundComfort implements CareGoal.Work {
     public boolean soothed() { return relief > 0; }
     public int victimId() { return licking() ? session.victim.getId() : -1; }
     public boolean helping(YukkuriEntity target) { return licking() && session.victim == target; }
-    public float contactProgress() { return licking() && inContact() ? Math.min(1f, session.contact / 20f) : 0f; }
     /** What this body shows while it looks for the parent it lost sight of (null: it is not looking). */
     public String seekActivity() { return seek == null ? null : seek.listening ? Behaviors.CALL_LISTEN : Behaviors.SEARCH_FAMILY; }
     public String activity() {
@@ -314,6 +315,16 @@ public final class WoundComfort implements CareGoal.Work {
         scan.tick();
         // The moment of a hit (or the comforting that follows it) is what a kin that saw it comes for.
         if (entity.hurtTime > 0 || receiving() && hurtAt >= 0) hurtAt = entity.level().getGameTime();
+        boolean nowFrightened = frightened(entity);
+        if (wasFrightened && !nowFrightened && (entity.body().condition().hasSkinOrBurnDamage()
+                || entity.body().dying() || entity.body().mold() > 0
+                || hurtAt >= 0 && entity.level().getGameTime() - hurtAt <= WITNESS_WINDOW)) {
+            for (var other : level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(NOTICE_RANGE),
+                    o -> o != entity && o.isAlive() && Bonds.comfortFamily(o, entity) && Senses.sees(o, entity))) {
+                other.woundComfort().noticeNow();
+            }
+        }
+        wasFrightened = nowFrightened;
         if (licking() && session.victim.getUUID().equals(sawHurt)) sawHurtAt = entity.level().getGameTime();
         // Riding the cowed parent is never losing sight of her: keep the hesitation clock alive while carried.
         if (kinSeen != null && entity.getVehicle() != null && entity.getVehicle().getUUID().equals(kinSeen))
@@ -381,7 +392,7 @@ public final class WoundComfort implements CareGoal.Work {
             entity.life().personality().protectRelation(licker.getUUID());
             entity.social().stop();
             if (entity.family().yieldsToComfort()) entity.family().stopGoal();
-            if (s.reunion && (licker.family().lastReunionTeary() || entity.family().lastReunionTeary())) entity.speak("reunion_relief");
+            if (s.reunion && (licker.family().lastReunionTeary() || entity.family().lastReunionTeary())) entity.speakTo("reunion_relief", licker);
         }
         if (s.contact == 0) s.victimMet = false;
         else if (!s.victimMet) {
@@ -784,7 +795,7 @@ public final class WoundComfort implements CareGoal.Work {
         if ("seek_parent".equals(need)) return startSeek(found);
         if ("reunion".equals(need)) {
             if (whyNotRunTo(found) != null || !open(new Session(entity, found, true, true))) return false;
-            if (!entity.family().answeredCall(found)) entity.speak("child_sees_parent");
+            if (!entity.family().answeredCall(found)) entity.speakTo("child_sees_parent", found);
             return true;
         }
         scan.defer(SCAN_TICKS + entity.getRandom().nextInt(20));
@@ -1011,7 +1022,7 @@ public final class WoundComfort implements CareGoal.Work {
         // The young presses its cheek beside its parent and she gathers it in with her species' hair, braid, wing or body (MD-35).
         if (s.kin && s.contact == 0) {
             // Pressed to her, the young stays; she takes it in, still shaken (priority 2: the two take turns).
-            entity.speak(s.reunion ? (s.teary ? "reunion_child" : "child_sees_parent") : "kin_comfort_pressed");
+            entity.speakTo(s.reunion ? (s.teary ? "reunion_child" : "child_sees_parent") : "kin_comfort_pressed", victim);
             if (s.reunion) entity.family().embraced();
             GameplayLog.event(entity, "kin", "embrace child={} parent={} warmth={} rate={} side={} child_clip={} parent_clip={}", entity.getId(),
                     victim.getId(), Math.round(s.warmth * 100) / 100.0, KinComfort.rate(s.warmth), s.side.id,

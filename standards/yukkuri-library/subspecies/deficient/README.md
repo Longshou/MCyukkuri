@@ -6,4 +6,4 @@
 
 这些形态不另做动作、表情或数值表：片段用各基础种族共用的那一份，身材差异只由 `scripts/export_body_geometry.py` 从模型量出的形体表交给动作与接触使用。
 
-各形态的外观依据见[参考核读](REFERENCES.md)，具体参数见[稀毛与歪脸灵梦](rounded-reimu/README.md)、[稀毛与歪脸魔理沙](rounded-marisa/README.md)、[豆形灵梦](rounded-reimu/README.md)及[豆形魔理沙](rounded-marisa/README.md)。接入快照和来源指纹见 [hair-fit-manifest.json](hair-fit-manifest.json)。
+各形态的外观依据见[参考核读](REFERENCES.md)；稀毛与歪脸见[灵梦](rounded-reimu/README.md)、[魔理沙](rounded-marisa/README.md)分册，豆形参数在 [recipes.json](recipes.json)。

@@ -122,10 +122,12 @@ def registry_problems(usage=None):
 def face_problems(doc=None):
     """Problems of the face atoms Java reads (FaceRules: the mood of a face off the plain rung, its valence); a test feeds a broken doc."""
     doc = doc or read(LIB/'expressions/registry.json')
-    found = []
+    temple = {icon['id'] for icon in read(ASSETS/'textures/emote/emotes.json')['emotes'] if 'eye' in icon}
+    found = [f'{face}: mark {row["mark"]!r} is not one of the marks at the temple {sorted(temple)}'
+             for face, row in doc['faces'].items() if 'mark' in row and row['mark'] not in temple]
     for face, row in doc['faces'].items():
         if row.get('frame_of'):
-            found += [f'{face}: a B frame follows its A frame and has no {key}' for key in ('family', 'situation', 'rung') if key in row]
+            found += [f'{face}: a B frame follows its A frame and has no {key}' for key in ('family', 'situation', 'rung', 'mark') if key in row]
             continue
         if row.get('family') not in doc['families']:
             found.append(f'{face}: family {row.get("family")!r} is not one of the registry families')
@@ -349,7 +351,8 @@ def state_override_problems(doc=None):
     aquatic = set(cfg['aquatic_tags'])
     tiers = {'all': forms, 'full': [f for f in forms if f not in basic], 'basic': basic,
              'aquatic': [f for f in forms if tags[f] & aquatic],
-             'predator': [f for f in forms if 'prey' not in tags[f]]}
+             'predator': [f for f in forms if 'prey' not in tags[f]],
+             'deibu': F.vocabulary()['scopes']['forms']['deibu']['forms']}
     found = []
 
     def selectable(face, where, tier_forms):
@@ -395,6 +398,14 @@ def state_override_problems(doc=None):
             found.append(f'clip_faces {clip}: not a recipe clip')
             continue
         selectable(face, f'clip_faces {clip}', [form for form in forms if clip in have[form]])
+    # The acts between parent and young ask for the face of their clip by name; without an entry the server stops at the first tick of one.
+    source = (ROOT/'src/main/java/io/github/longshou/mcyukkuri/family/CareAct.java').read_text(encoding='utf-8')
+    played = {clip for pair in re.findall(r'\b[A-Z_]+\("([a-z_]+)", "([a-z_]+)"\)', source) for clip in pair}
+    played |= set(re.findall(r'String [A-Z_]+ = "([a-z_]+)"', source))
+    played |= {'boat_'+clip for clip in played} & set(clips)
+    found.extend(f'clip_faces: no face for the care clip {clip}' for clip in sorted(played - set(doc['clip_faces'])))
+    if not played:
+        found.append('clip_faces: found no clip of a care act in CareAct.java')
     return found
 
 

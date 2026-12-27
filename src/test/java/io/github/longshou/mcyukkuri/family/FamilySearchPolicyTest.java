@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.family;
 
+import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.perception.Sight;
 import org.junit.jupiter.api.Test;
 
@@ -54,5 +55,32 @@ class FamilySearchPolicyTest {
         // while the child is still in her current company the watch holds
         assertTrue(FamilySearchPolicy.accountedFor(true, true, false));
         assertTrue(FamilySearchPolicy.accountedFor(true, true, true));
+    }
+
+    @Test
+    void homeRangeGraceAndUrgencyWeighAgeDangerAndTraits() {
+        int attachedGrace = FamilySearchPolicy.homeGraceTicks(90, 20);
+        int relaxedGrace = FamilySearchPolicy.homeGraceTicks(20, 90);
+        assertTrue(attachedGrace >= 600 && attachedGrace < relaxedGrace && relaxedGrace <= 1800);
+
+        // Inside own ground with no danger, carry need or gathering, stay calm until homeGrace elapses.
+        var calm = FamilySearchPolicy.urgency(false, 0.3, attachedGrace - 1, false, 90, 20, true, false, false);
+        assertFalse(calm.warrants());
+        var homeCheck = FamilySearchPolicy.urgency(false, 0.3, attachedGrace, false, 90, 20, true, false, false);
+        assertTrue(homeCheck.warrants());
+        assertEquals(Tier.ORDINARY, homeCheck.tier());
+        assertTrue(homeCheck.desire() < 55);
+
+        // Outside own ground, a younger child pulls harder than an older one; neither reaches urgent without danger.
+        var babyOutside = FamilySearchPolicy.urgency(false, 0.0, 200, false, 60, 50, false, false, false);
+        var olderOutside = FamilySearchPolicy.urgency(false, 0.8, 200, false, 60, 50, false, false, false);
+        assertTrue(babyOutside.warrants() && babyOutside.tier() == Tier.ORDINARY);
+        assertTrue(babyOutside.desire() > olderOutside.desire());
+
+        // Known danger escalates to URGENT, capped at 70 so kin:protect / kin:witness (95) always wins.
+        var danger = FamilySearchPolicy.urgency(true, 0.0, 2400, true, 100, 0, true, false, false);
+        assertTrue(danger.warrants());
+        assertEquals(Tier.URGENT, danger.tier());
+        assertTrue(danger.desire() <= 70);
     }
 }

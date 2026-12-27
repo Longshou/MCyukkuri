@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Negative and positive tests for scripts/check_face_layers.py on the real runtime data.
 
-The original defect: reimu `impact_teary` (toilet_accident, first_toilet_stimulated) stretches its tear card over the
+The original defect: reimu `impact_teary` (toilet_accident) stretches its tear card over the
 squeezed eye, and with every slot on one depth the eye lines flickered as thin segments. Without layers the lint must
 report it; with the Skin.FACE_LAYERS layers it must be clean; a slot moved onto another slot's layer or left without a
 layer must be reported again.

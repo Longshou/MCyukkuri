@@ -49,4 +49,12 @@ class SpeechTurnTest {
         assertTrue(SpeechTurn.goesFirst(now, over - 1, 3, 7));
         assertFalse(SpeechTurn.goesFirst(now, over, 3, 7), "a line begun now is over by then");
     }
+
+    @Test void chorusCapsSharedEventSpeakersToOneOrdinaryOrTwoUrgent() {
+        assertTrue(SpeechTurn.mayJoinChorus(0, false));
+        assertFalse(SpeechTurn.mayJoinChorus(1, false));
+        assertTrue(SpeechTurn.mayJoinChorus(0, true));
+        assertTrue(SpeechTurn.mayJoinChorus(1, true));
+        assertFalse(SpeechTurn.mayJoinChorus(2, true));
+    }
 }

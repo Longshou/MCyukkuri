@@ -1486,6 +1486,9 @@ public final class TraceRecorder {
         known.addProperty("band", facts.band());
         known.addProperty("witnessed", facts.witnessed());
         known.addProperty("relation", facts.relation());
+        known.addProperty("reason", facts.reason());
+        known.addProperty("phase", facts.phase());
+        known.addProperty("tone", facts.tone());
         JsonArray capabilities = new JsonArray();
         facts.capabilities().stream().sorted().forEach(capabilities::add);
         known.add("capability", capabilities);

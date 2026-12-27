@@ -33,6 +33,22 @@ final class GaitHysteresis {
         return moving || showingWalk && stillTicks < (onItsWay ? PAUSE_TICKS : STOP_TICKS);
     }
 
+    /** Ambient, weak or wary standing poses that yield to a brief walk-pause hold rather than flashing mid-stride. */
+    static boolean yieldsToPause(String clip) {
+        return "idle".equals(clip) || "swagger_idle".equals(clip) || "droop".equals(clip)
+                || "look_around".equals(clip) || "crouch_watch".equals(clip) || "nervous".equals(clip)
+                || "tremble".equals(clip) || "cower".equals(clip) || "beg".equals(clip)
+                || "sway".equals(clip) || "sulk".equals(clip);
+    }
+
+    /** Expressive standing poses that wait for sustained travel (WALK_HOLD ticks) so a 1-2 tick nudge does not flash waddle. */
+    static boolean waitsToWalk(String clip) {
+        return "greet".equals(clip) || "nuzzle".equals(clip) || "droop".equals(clip)
+                || "tremble".equals(clip) || "cower".equals(clip) || "beg".equals(clip)
+                || "sway".equals(clip) || "sulk".equals(clip) || "crouch_watch".equals(clip)
+                || "look_around".equals(clip);
+    }
+
     /**
      * The gait clip to show for {@code want}. Non-gait and unchanged clips pass. Starting to move from a stand shows its walk at
      * once. A real standstill ({@code moving} false) shows its standing clip at once, never a held walk. While moving, a gait

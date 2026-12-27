@@ -65,7 +65,9 @@ final class FamilyFeeding {
     private PlacedHatEntity hatLarder;
     private Vec3 hatLarderStand;
     private int searchTicks, plantContact;
-    private int careCarryTicks, careChewTicks, careFinishTicks;
+    private int careCarryTicks, careChewTicks;
+    /** The food is through: she stays with the young to the end of the act. */
+    private boolean handed;
     private final GoTo.Travel travel = new GoTo.Travel();
     private Vec3 searchStand;
     private final ItemContact.Stand itemStand = new ItemContact.Stand();
@@ -79,19 +81,19 @@ final class FamilyFeeding {
     private MouthOccupancy mouth() { return o.entity().component(YukkuriComponents.MOUTH); }
     private void store(ItemStack stack) { mouth().set(Purpose.CARE, stack); refusedIdleRelease=null; }
     int chewTicks() { return careChewTicks; }
-    String describe() { return "phase="+(o.task()!=Task.FEED_CHILD?"idle":careFinishTicks>0?"finish":carrying().isEmpty()?"search":InfantFood.isMash(carrying())?"offer":"chew")
+    String describe() { return "phase="+(o.task()!=Task.FEED_CHILD?"idle":handed?"finish":carrying().isEmpty()?"search":InfantFood.isMash(carrying())?"offer":"chew")
             +" searchTicks="+searchTicks+" drop="+(foodSource==null?"none":foodSource.getUUID())+" store="+foodStore
             +" plant="+plantSource+" larder="+(hatLarder==null?"none":hatLarder.getUUID())
             +" carrying="+carrying()+" chew="+careChewTicks+" contact="+o.entity().careApproach().contactTicks(); }
     String activity() {
-        return careFinishTicks>0 ? Behaviors.CARE_FINISH : !carrying().isEmpty() && o.target()!=null && o.target().family().needsMash()
+        return handed ? Behaviors.CARE_FINISH : !carrying().isEmpty() && o.target()!=null && o.target().family().needsMash()
                 && !InfantFood.isMash(carrying()) ? Behaviors.FAMILY_CHEW : Behaviors.FEED_CHILD;
     }
     boolean canContinue() {
-        return careContinuationReady()&&(careFinishTicks>0&&o.target()!=null&&o.target().isAlive()||validCareTarget())&&o.taskTicks()<1200;
+        return careContinuationReady()&&(handed&&o.target()!=null&&o.target().isAlive()||validCareTarget())&&o.taskTicks()<1200;
     }
     void reset() {
-        foodSource=null;preySource=null;foodStore=null;careFinishTicks=0;
+        foodSource=null;preySource=null;foodStore=null;handed=false;
         travel.stop(); searchStand=null;itemStand.clear();
         hatLarder=null;hatLarderStand=null;
         clearPlant();searchTicks=0;
@@ -249,18 +251,19 @@ final class FamilyFeeding {
         };
     }
 
+    /** The never-fed newborn's first meal is as urgent as starvation. */
+    private boolean urgent(YukkuriEntity child) { return child.life().nutrition()<30||!child.childhood().firstMealDone(); }
+
     /** A parent chooses once per viable child-care opportunity; attachment never enters this choice. */
     private boolean acceptsCare(YukkuriEntity child) {
-        // The never-fed newborn's first meal is as urgent as starvation: the parent's draw takes the urgent chance.
-        boolean urgent=child.life().nutrition()<30||!child.childhood().firstMealDone();
-        var decision=o.careDecisions().decide(child,CareDecisionLedger.Need.FEED,urgent);
+        var decision=o.careDecisions().decide(child,CareDecisionLedger.Need.FEED,urgent(child));
         if(!decision.newDecision())return decision.accepted();
         boolean accepted=decision.accepted();
         o.entity().getLookControl().setLookAt(child,20,20);
         // The turn-away is the refusal and the child's glad face the answer: neither borrows a mood or cling line.
         // A young that does not see the choice (the parent is out of its view, or it sleeps) has no answer to it.
         boolean seen=Senses.sees(child,o.entity());
-        if (accepted) { Performances.play(o.entity(), "joy.care_accept", Facts.of("caregiver")); if (seen) Performances.play(child, "joy.care_accept_answer", Facts.of("")); }
+        if (accepted) { Performances.play(o.entity(), "joy.care_accept", Facts.of("parent_accept_care")); if (seen) Performances.play(child, "joy.care_accept_answer", Facts.of("")); }
         else { Performances.play(o.entity(), "anger.care_refused", Facts.of("")); if (seen) Performances.play(child, "sad.food_refused", Facts.of("hungry")); }
         BirthStaging.caption(o.entity(),accepted?"回应赤油求食，去找食物":"拒绝赤油求食，转身离开");
         // The refusal is a whole visible turn away at the body's own turn rate (a Face action), not one bounded step.
@@ -295,7 +298,7 @@ final class FamilyFeeding {
             if (portion.isEmpty()) { o.target(null); return false; }
             store(portion);careChewTicks=0;
         }
-        o.task(Task.FEED_CHILD);o.taskTicks(0);Performances.play(o.entity(), "joy.kin_feed", Facts.of("caregiver"));
+        o.task(Task.FEED_CHILD);o.taskTicks(0);Performances.play(o.entity(), "joy.kin_feed", Facts.of("parent_feed_care"));
         GameplayLog.limited(o.entity(),"family","care.start",200,"feed started child={} carrying={} source={} store={}",
                 o.target().getUUID(),carrying(),foodSource==null?null:foodSource.getUUID(),foodStore);
         BirthStaging.caption(o.entity(),"亲油接受求食，开始寻找真实食物；取得后嚼糜喂食");
@@ -475,9 +478,9 @@ final class FamilyFeeding {
     }
 
     void tickCare() {
-        if(careFinishTicks>0) {
+        if(handed) {
             o.entity().careApproach().hold();
-            if(++careFinishTicks>=72 || o.target()==null || !o.target().isAlive())o.stop();
+            if(o.entity().careApproach().actOver() || o.target()==null || !o.target().isAlive())o.stop();
             return;
         }
         if(!validCareTarget()) {
@@ -582,7 +585,7 @@ final class FamilyFeeding {
             return;
         }
         switch(serve(o.target())) {
-            case HANDED -> careFinishTicks=1;
+            case HANDED -> handed=true;
             case REFUSED -> {
                 Performances.play(o.entity(), "sad.care_approach_failed", Facts.of(""));
                 endCare("meal_refused");
@@ -616,8 +619,8 @@ final class FamilyFeeding {
             return Serving.READY;
         }
         var meeting=o.entity().careApproach();
-        if(meeting.tick(child,CareApproach.Kind.FEED)==CareApproach.Result.FAILED)return Serving.REFUSED;
-        if(meeting.contactTicks()<FamilyFeedingContact.REQUIRED_CONTACT_TICKS)return Serving.MEETING;
+        if(meeting.tick(child,CareAct.Work.MEAL)==CareApproach.Result.FAILED)return Serving.REFUSED;
+        if(!meeting.actDone())return Serving.MEETING;
         return hand(child) ? Serving.HANDED : Serving.REFUSED;
     }
 
@@ -635,7 +638,7 @@ final class FamilyFeeding {
     private boolean hand(YukkuriEntity child) {
         if(carrying().isEmpty())return false;
         boolean handed=child.family().needsMash() ? child.life().beginParentMeal(o.entity(),carrying()) : child.life().beginMeal(carrying(),o.entity().getUUID(),true);
-        if(!handed)return false;
+        if(!handed){o.careDecisions().turnedDown(child,CareDecisionLedger.Need.FEED,urgent(child));return false;}
         o.entity().pet().discovery().fed(o.entity(), child);
         GameplayLog.event(o.entity(),"family","feed handed to meal child={} item={} mealTicks={} nutrition={}",
                 child.getUUID(),carrying(),child.life().mealTicks(),child.life().nutrition());

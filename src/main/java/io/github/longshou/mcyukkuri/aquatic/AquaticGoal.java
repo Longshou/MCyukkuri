@@ -19,6 +19,7 @@ import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.family.Fetch;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
 import io.github.longshou.mcyukkuri.family.Headcount;
+import io.github.longshou.mcyukkuri.family.LateFather;
 import io.github.longshou.mcyukkuri.intent.Ask;
 import io.github.longshou.mcyukkuri.intent.AskLedger;
 import io.github.longshou.mcyukkuri.intent.Chooser;
@@ -84,7 +85,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
     static final String DOMAIN = "aquatic";
     /** The clips of the boat life the presentation may show while this goal drives the body. */
     private static final Set<String> SHOWN = Set.of(Behaviors.BOAT_CALL, Behaviors.BOAT_DRIFT, Behaviors.BOAT_DRINK,
-            Behaviors.BOAT_EAT, Behaviors.BOAT_FEED_YOUNG, Behaviors.BOAT_NUZZLE, Behaviors.BOAT_REASSURE, Behaviors.FAMILY_CHEW,
+            Behaviors.BOAT_EAT, Behaviors.BOAT_REASSURE, Behaviors.FAMILY_CHEW,
             Behaviors.KID_BRIM_SPLASH, Behaviors.KID_MIMIC_PADDLE, Behaviors.BOAT_RIM_PEEK, Behaviors.KID_HIDE_BEHIND, Behaviors.KID_BRIM_HUDDLE, Behaviors.BOAT_TOILET, Behaviors.BOAT_RUMP_DANCE,
             Behaviors.CALL_LISTEN, Behaviors.CALL_UNANSWERED, Behaviors.BECKON_CHILD);
     /** How many comforted young she remembers. */
@@ -430,10 +431,10 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
             // water is left moored while she does something on the bank; only an unreachable one she means to set out on is gone after.
             boolean leavingWater = nightAshore || AquaticLife.weatherAshore(body);
             if (AquaticLife.ashore(body) && (!usable || !boardable || floor(setOut) == 0 || setOutFailed)) {
-                for (var rider : body.family().carry().riders()) if (ParentCarry.hold(body, rider) == ParentCarry.Hold.HEAD) {
+                for (var rider : body.family().carry().riders()) if (ParentCarry.hold(body, rider) == ParentCarry.Hold.HEAD || overladen) {
                     var riderId = rider.getUUID();
                     out.add(Desire.of(DOMAIN, "set_down_young", PlayAboard.number("hide_want"), () -> List.of(body.blockPosition(), riderId),
-                            () -> "head_rider_ashore child=" + riderId, () -> new Care.Transfer(body, rider, null)).on(riderId));
+                            () -> (overladen ? "overladen_ashore" : "head_rider_ashore") + " child=" + riderId, () -> new Care.Transfer(body, rider, null)).on(riderId));
                     break;
                 }
                 // The young still riding the afloat hull come ashore too, through the family landing: a capable one hops off by
@@ -486,6 +487,20 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         if (labouring != null) out.add(Desire.of(DOMAIN, "guard_labour", num("guard_want", 90),
                 () -> { var h = AquaticLife.hat(body); return List.of(cellOrZero(h), h == null ? BlockPos.ZERO : h.blockPosition(), labouring.blockPosition()); },
                 () -> "mother=" + labouring.getUUID() + " hold=" + labouring.family().birthBlock(), () -> new GuardLabour(body, labouring)).on(labouring.getUUID()).aside(0.25));
+        // A mate returning after the birth finished greets its newborns for the first time aboard its own afloat hat.
+        // Keep offering the running intent once state.begin has set fatherMetLate, so lower-scoring desires cannot cut it off.
+        var runningLate = runner != null && runner.intent() instanceof LateBirthBoat lb && !lb.satisfied() ? lb : null;
+        if (runningLate != null) {
+            var id = runningLate.broodId();
+            out.add(Desire.of(DOMAIN, "late_birth", num("late_birth_want", 88),
+                    () -> List.of(id, cellOrZero(AquaticLife.hat(body))),
+                    () -> "brood=" + id, () -> runningLate).on(id).aside(0.25));
+        } else {
+            var lateBrood = labouring != null ? null : LateFather.findBrood(body);
+            if (lateBrood != null) out.add(Desire.of(DOMAIN, "late_birth", num("late_birth_want", 88),
+                    () -> List.of(lateBrood.id, cellOrZero(AquaticLife.hat(body))),
+                    () -> "brood=" + lateBrood.id, () -> new LateBirthBoat(body, lateBrood)).on(lateBrood.id).aside(0.25));
+        }
         var larder = HullLarder.of(hat);
         boolean food = larder != null && larder.has(life::seeksFood);
         double eat = eat(body);
@@ -820,7 +835,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         var threat = body.status().reactions().threat().evidence();
         var live = threat == null ? null : threat.live();
         if (live != null) body.status().reactions().threat().cryForHelp(live);
-        Performances.play(body, "fear.cower", live == null ? Facts.of("afraid") : Facts.of("afraid").to(live));
+        Performances.play(body, "fear.cower", live == null ? Facts.of("predator_cornered") : Facts.of("predator_cornered").to(live));
     }
 
     /** On the water: in it, or aboard (or carried by one aboard) a hull on the water. */

@@ -66,15 +66,15 @@ def main():
         Image.open(HERE/'assembled/atlas.png').save(stage/'atlas-1x.png')
         rows = ''.join(f'<tr><td>{preview.E(e["id"])}</td><td>{preview.E(e["meaning"])}</td>'
                        f'<td>{preview.E(e["use"])}</td></tr>' for e in registry['emotes'])
-        body = ('<p>头顶情绪符号：16×16 像素图集，由 <code>standards/yukkuri-library/emotes/emotes.py</code> 逐像素绘制。'
-                '游戏内显示（广告牌、同步）随演出数据包接入，本页只看样子。</p>'
+        body = ('<p>头顶符号与太阳穴、头侧的标记：16×16 像素图集，由 <code>standards/yukkuri-library/emotes/emotes.py</code> 逐像素绘制。'
+                '头顶的描边、朝向镜头；带 <code>eye</code> 的贴在眼睛旁边，不描边。</p>'
                 + preview.media('current.png', '博物馆距离：身体约占画面 1/8 高，符号为身体高度的一半；上排天空、下排草地')
                 + preview.media('icons-4x.png', '4 倍')
                 + '<figure><img src="atlas-1x.png"><img src="atlas-1x.png" style="image-rendering:pixelated;width:256px;margin-left:24px">'
                   '<figcaption>图集原尺寸（左，64×48）与 4 倍（右）</figcaption></figure>'
                 + '<table><tr><th>ID</th><th>含义</th><th>建议用途</th></tr>'+rows+'</table>')
-        (stage/'index.html').write_text(preview.page('头顶情绪符号', body), encoding='utf-8')
-        preview.write_json(stage/'topic.json', dict(title='头顶情绪符号', command='emotes/preview.py', inputs={}))
+        (stage/'index.html').write_text(preview.page('情绪符号', body), encoding='utf-8')
+        preview.write_json(stage/'topic.json', dict(title='情绪符号', command='emotes/preview.py', inputs={}))
     print(f'{preview.REVIEW_BASE}/.local/previews/{TOPIC}/index.html')
 
 

@@ -2,7 +2,7 @@
 
 标准集合由 [`expressions/index.json`](expressions/index.json) 的 `standard_set` 指定；数量、认可状态和源文件指纹见 [`provenance/standard-expressions.json`](provenance/standard-expressions.json)。
 
-正式源位于 `expressions/presets/`，共用像素部件在 `expressions/parts/`（眉、腮红等五官部件须优先复用标准零件，遵循同一线宽与色板标准，见[美术与动作制作者](../../docs/roles/art.md#道具网格硬规则)）。N033 默认采用棕灰 A，B/C 是同编号备选；完整编号索引见[表情核对清单](expressions/review-list.md)。
+正式源位于 `expressions/presets/`，共用像素部件在 `expressions/parts/`（眉、腮红等五官部件须优先复用标准零件，遵循同一线宽与色板标准，见[美术与动作制作者](../../docs/roles/art.md#道具网格硬规则)）。画新脸先读[表情体系](EXPRESSION-SYSTEM.md)：固定的眼型、各部件管什么、混合与看混的脸怎么分。N033 默认采用棕灰 A，B/C 是同编号备选；完整编号索引见[表情核对清单](expressions/review-list.md)。
 
 歪嘴冷笑 `crooked_sneer`、怒目低吼 `snarl`、强撑凶相 `braced_glare` 由 [`tools/author_feeling_faces.py`](tools/author_feeling_faces.py) 制作，沿用生气脸的眉和腮红，各有一组睁眼与嘴型。
 

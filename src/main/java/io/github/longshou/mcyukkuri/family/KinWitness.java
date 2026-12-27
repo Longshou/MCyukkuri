@@ -9,6 +9,7 @@ import io.github.longshou.mcyukkuri.headwear.Recognition;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.interaction.OperationLife;
 import io.github.longshou.mcyukkuri.intent.Chooser;
+import io.github.longshou.mcyukkuri.intent.Commitment;
 import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.intent.DriveGoal;
@@ -25,6 +26,7 @@ import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.perception.ThreatEvidence.Fix;
 import io.github.longshou.mcyukkuri.pet.PetScenes;
+import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -61,7 +63,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 public final class KinWitness extends DriveGoal implements MotorOwner {
     /** What a person does to a young, as its parent learns of it. */
     public enum Act { LIFT, GRIP, SCOLD, FLICK, TAKE_ACCESSORY, RELEASE }
-    private enum Reaction { NUZZLE_PLEA, KOWTOW, CHARGE, CRY_PLEA, SHIELD, PUFF }
+    private enum Reaction { NUZZLE_PLEA, KOWTOW, CHARGE, CRY_PLEA, SHIELD, PUFF, FOLLOW, DARE_NOT }
     /** {@code AWAY}: it ran off and has the one it left on its mind: it watches from where it is, and goes back when it dares. */
     private enum Phase { PLEAD, REUNION, HUDDLE, AWAY }
 
@@ -87,7 +89,7 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
      *  so a 30–60 s huddle holds a few lines from each, not a running exchange. */
     private static final int HUDDLE_WORDS_MIN = 200, HUDDLE_WORDS_SPREAD = 300;
     /** Kowtowing and begging in fright keep this far from the person; the clinging plea and the charge come to its feet. */
-    private static final double KOWTOW_DISTANCE = 2.4, CRY_DISTANCE = 3.0;
+    private static final double KOWTOW_DISTANCE = 2.4, CRY_DISTANCE = 3.0, FOLLOW_DISTANCE = 2.8, DARE_NOT_DISTANCE = 4.6;
     /** After a blow it stands between them this long, and no longer once the person has moved off this far (blocks) or out of its sight. */
     private static final int STAND_TICKS = 300;
     private static final double MOVED_OFF = 7;
@@ -120,8 +122,8 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
     /** The stand beside a moving person or body, looked for again every half second. */
     private Vec3 aim;
     private long aimAt;
-    /** This answer is to a blow, not to a grip; whether a seated body chose to stand up so it paddles ashore without waiting; the tick it was given. */
-    private boolean blow, stood, callingAtKept;
+    /** This answer is to a blow, or a lift alarm (not a hard grip); whether a seated body chose to stand up so it paddles ashore without waiting; whether the shield taunt has been spoken. */
+    private boolean blow, liftAlarm, stood, callingAtKept, shieldSpoken;
     private long answeredAt = Long.MIN_VALUE;
     private YukkuriEntity answeredFor;
     /** Where the one it left was when it last knew, what it is worth to it and what it dares. */
@@ -204,7 +206,7 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
         pendingVictim = null;
         pendingActor = null;
         // A plea for a young in that very hand goes on; the hand's own acts raise it.
-        if (phase == Phase.PLEAD && !blow && kin == victim) return;
+        if (phase == Phase.PLEAD && !blow && !liftAlarm && kin == victim) return;
         var in = weighs(victim, person);
         var choice = KinStand.decide(in);
         boolean mobile = mobile(), again = blow && kin == victim && actor == person
@@ -226,7 +228,7 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
         if (saw) {
             heardAt = null;
             heardUntil = 0;
-            if (human && !owned) body.person().harmed(person);
+            if (human && !owned) body.person().harmed(person, victim);
             else if (!human) body.status().reactions().threat().rememberFix(Fix.of(person, now, person instanceof HumanNpc, isPredator(person)));
         } else {
             heardAt = victim.position();
@@ -247,13 +249,28 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
             default -> Reaction.CRY_PLEA;
         };
         stage = again ? 2 : 1;
-        nextBeat = now + clip(reaction, stage).durationTicks();
+        if (again) body.clearSpeechMatter("protect:" + person.getUUID());
+        shieldSpoken = false;
         // What it feels goes with what it does.
         if (!defies && (choice == KinStand.Choice.PLEAD || choice.defies())) body.mind().feeling().fledFrom(person);
         body.getLookControl().setLookAt(person, 30, 30);
         body.interruptSpeech();
-        body.forceReaction(clip(reaction, stage), face(reaction, stage), defies ? victim.family().adult() ? "kin_stand" : "protect_taunt" : "kin_beg", person);
-        if (!mobile) { phase = Phase.AWAY; stood = defies && Reactions.freeInHat(body); return; }
+        if (!mobile) {
+            body.forceReaction(clip(reaction, stage), face(reaction, stage), defies ? victim.family().adult() ? "kin_stand" : "protect_taunt" : "kin_beg", person);
+            phase = Phase.AWAY; stood = defies && Reactions.freeInHat(body); return;
+        }
+        // A mobile shield runs to the spot between kin and attacker first, then stands and puffs (never puffs mid-travel).
+        var stand = reaction == Reaction.SHIELD ? KinProtection.shieldStand(body, victim, person.position()) : null;
+        if (reaction == Reaction.SHIELD && stand != null && !SurfaceApproach.arrived(body, stand)) {
+            aim = stand;
+            aimAt = now + 10;
+            nextBeat = now;
+        } else {
+            aim = null;
+            shieldSpoken = true;
+            nextBeat = now + clip(reaction, stage).durationTicks();
+            body.forceReaction(clip(reaction, stage), face(reaction, stage), defies ? victim.family().adult() ? "kin_stand" : "protect_taunt" : "kin_beg", person);
+        }
         phase = Phase.PLEAD;
         body.drive().urgent();
     }
@@ -333,6 +350,8 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
             }
             if (act == Act.RELEASE || !parent.life().canRecognize(young) || PunishmentReaction.decidesAsPlantParent(parent, young, actor)
                     || parent.pet().conscience().payingTo(actor) || !perceives(parent, young, actor, act)) continue;
+            if (act == Act.LIFT && (parent.status().identity() == Identity.STOCK || parent.settlement().society().slave()
+                    || parent.inert() || parent.operations().active() || parent.mind().nonYukkuri())) continue;
             switch (act) {
                 case LIFT -> witness.lifted(young, actor);
                 case GRIP -> witness.gripped(young, actor);
@@ -366,13 +385,56 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
         var p = body.life().personality();
         boolean owned = body.pet().ownedBy(person.getUUID());
         double dread = SocialDisposition.ownerDread(body, person.getUUID());
+        var answer = SocialDisposition.disposition(body, person);
+        String tone = SocialDisposition.tone(body, person);
+        var in = weighs(young, person);
         // Carried gently by an owner it trusts, the young is safe: a parent fond of its owner and not afraid of it smiles.
-        boolean calm = owned && ramp(p.attachment(), 40, 85) * (1 - dread) > .45;
+        if (owned) {
+            boolean calm = SocialDisposition.ramp(p.attachment(), 40, 85) * (1 - dread) > .45;
+            body.getLookControl().setLookAt(young, 30, 30);
+            var facts = Facts.of(calm ? "kin_lift_calm" : "kin_lift_tense").to(person)
+                    .reason("young_lifted").phase(calm ? "held" : "wary").tone(tone);
+            if (calm) Performances.play(body, "joy.kin_lift_calm", facts);
+            else Performances.play(body, "task.child_lift_tense", facts);
+            GameplayLog.event(body, "kin", "witness parent={} child={} act=lift reaction={} owned=true attachment={} dread={} tone={} by={}",
+                    body.getId(), young.getUUID(), calm ? "calm_smile" : "tense_watch", p.attachment(), round(dread), tone, person.getUUID());
+            return;
+        }
+        // Non-owner lifts react by closeness to the young, trust in the holder, attitude and courage; trusted holders are only watched.
+        double closeness = in.closeness(), nerve = in.nerve();
+        boolean trustsHolder = p.relation(person.getUUID()).closeness() >= BondLevels.TRUST_AT_20;
+        Reaction chosen;
+        String label;
+        if (closeness < .20) {
+            chosen = Reaction.DARE_NOT; label = "dare_not";
+        } else if (trustsHolder) {
+            chosen = answer.guard() < .45 ? Reaction.FOLLOW : Reaction.DARE_NOT; label = chosen == Reaction.FOLLOW ? "follow" : "dare_not";
+        } else if (nerve >= .65 && closeness >= .50 && answer.guard() < .80) {
+            chosen = Reaction.CHARGE; label = "attack";
+        } else if (nerve >= .42 && closeness >= .40) {
+            chosen = Reaction.PUFF; label = "protest";
+        } else if (answer.guard() >= .72 || nerve < .20) {
+            chosen = Reaction.DARE_NOT; label = "dare_not";
+        } else if (closeness >= .65 && p.boldness() < 45) {
+            chosen = Reaction.CRY_PLEA; label = "plead";
+        } else {
+            chosen = Reaction.FOLLOW; label = "follow";
+        }
+        boolean mobile = mobile();
+        GameplayLog.event(body, "kin", "witness parent={} child={} act=lift reaction={} owned=false closeness={} guard={} nerve={} tone={} mobile={} by={}",
+                body.getId(), young.getUUID(), label, round(closeness), round(answer.guard()), round(nerve), tone, mobile, person.getUUID());
         body.getLookControl().setLookAt(young, 30, 30);
-        if (calm) Performances.play(body, "joy.kin_lift_calm", Facts.of("kin_lift_calm"));
-        else Performances.play(body, "task.child_lift_tense", Facts.of("kin_lift_tense").to(person));
-        GameplayLog.event(body, "kin", "witness parent={} child={} act=lift reaction={} owned={} attachment={} dread={} by={}", body.getId(),
-                young.getUUID(), calm ? "calm_smile" : "tense_watch", owned, p.attachment(), round(dread), person.getUUID());
+        if (chosen == Reaction.DARE_NOT) {
+            Performances.play(body, "task.child_lift_tense", Facts.of("kin_lift_dare_not").to(person)
+                    .reason("young_lifted").phase("wary").tone(tone));
+        } else {
+            body.forceReaction(clip(chosen, 1), face(chosen, 1), liftLine(chosen), person, tone);
+        }
+        if (!mobile) return;
+        stopMoving();
+        phase = Phase.PLEAD; kin = young; actor = person; reaction = chosen; stage = 1; shoves = 0; blow = false; liftAlarm = true;
+        since = body.level().getGameTime(); nextBeat = since + clip(chosen, 1).durationTicks();
+        body.drive().urgent();
     }
 
     private void gripped(YukkuriEntity young, LivingEntity person) {
@@ -401,7 +463,7 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
             return;
         }
         stopMoving();
-        phase = Phase.PLEAD; kin = young; actor = person; reaction = chosen; stage = 1; shoves = 0; blow = false;
+        phase = Phase.PLEAD; kin = young; actor = person; reaction = chosen; stage = 1; shoves = 0; blow = false; liftAlarm = false;
         since = body.level().getGameTime(); nextBeat = since;
     }
 
@@ -429,6 +491,16 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
 
     private void released(String via) {
         stopMoving();
+        if (liftAlarm) {
+            String tone = SocialDisposition.tone(body, actor);
+            GameplayLog.event(body, "kin", "lift ended parent={} child={} reaction={} via={} tone={} by={}",
+                    body.getId(), kin.getUUID(), id(reaction), via, tone, actor.getUUID());
+            Performances.play(body, reaction == Reaction.CHARGE || reaction == Reaction.PUFF ? "task.child_lift_tense" : "joy.kin_lift_calm",
+                    Facts.of(reaction == Reaction.CHARGE || reaction == Reaction.PUFF ? "kin_lift_tense" : "kin_lift_calm")
+                            .to(actor).reason("put_down").phase("ended").tone(tone));
+            end();
+            return;
+        }
         phase = Phase.REUNION;
         reunited = null;
         since = nextBeat = body.level().getGameTime();
@@ -463,6 +535,8 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
         return calling != null && calling.kinWitness().leadsHuddleFor(body) ? calling : null;
     }
 
+    @Override public Commitment commitment() { return phase != null && phase != Phase.AWAY ? Commitment.SOFT : Commitment.NONE; }
+
     /** One standing response to a witnessed act on the young, whatever its step (plea, lick, huddle home): an urgent offer of this body's Drive. */
     @Override protected List<Desire> wants() {
         if (phase == Phase.AWAY && active()) {
@@ -474,7 +548,7 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
         if (held != null && held.executor() == this && !held.desire().intentId().equals("go_back")) return List.of(held.desire());
         var young = active() ? kin : huddlingParent();
         if (young == null) return List.of();
-        return List.of(Desire.offer("kin", "witness", young.getUUID(), 85, body.distanceTo(young), Tier.URGENT,
+        return List.of(Desire.offer("kin", "witness", young.getUUID(), 95, body.distanceTo(young), Tier.URGENT,
                 () -> List.of(body.blockPosition(), young.blockPosition()), () -> phase + " young=" + young.getUUID()));
     }
 
@@ -508,7 +582,8 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
         if (phase == Phase.PLEAD && blow) return now - since < 2 * STAND_TICKS;
         return switch (phase) {
             // Judged seen when it began; a parent kowtowing to the hand does not un-see the young held in it.
-            case PLEAD -> now - since < PLEA_TICKS && actor.isAlive() && kin.operations().pose() == OperationLife.Pose.GRIP
+            case PLEAD -> now - since < PLEA_TICKS && actor.isAlive()
+                    && kin.operations().pose() == (liftAlarm ? OperationLife.Pose.LIFT : OperationLife.Pose.GRIP)
                     && body.distanceToSqr(kin) <= RANGE * RANGE;
             // A lick begun is seen through to the huddle (its own session bounds it) whenever the body is free again.
             case REUNION -> now - since < REUNION_TICKS + HOME_TICKS || reunited != null;
@@ -655,7 +730,8 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
             nextBeat = now;
         }
         if (reaction == Reaction.CHARGE && shoves < (stage >= 2 && body.life().personality().boldness() >= SECOND_SHOVE_BOLDNESS ? 2 : 1)) {
-            var stroke = RamPerson.shove(actor);
+            // Every charge at a person (lift, grip, or blow) follows the single person-attack rule (PersonAttack.DAMAGE = 0.5 health, ~3 s cooldown).
+            var stroke = new RamPerson(actor);
             if (stroke.check(body).ok()) {
                 if (body.motor().run(this, stroke)) { shove = stroke; shoves++; return; }
                 shoves = 2;
@@ -666,15 +742,33 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
             return;
         }
         if (reaction == Reaction.SHIELD) {
-            if (aim == null || now >= aimAt) { aim = KinProtection.shieldStand(body, kin, actor.position()); aimAt = now + 10; }
-            if (aim != null && !SurfaceApproach.arrived(body, aim)
-                    && SurfaceApproach.walkResult(body, aim, kin, 1.2) == SurfaceApproach.Result.MOVING) return;
+            // Finish a running puff beat before chasing a moving victim again, so standing and travelling do not toggle every few ticks.
+            if (aim == null && now < nextBeat) {
+                SurfaceApproach.halt(body);
+                SurfaceApproach.face(body, SurfaceApproach.yaw(body.position(), actor.position()));
+                return;
+            }
+            if (aim == null || now >= aimAt) {
+                var next = KinProtection.shieldStand(body, kin, actor.position());
+                aim = next != null && SurfaceApproach.arrived(body, next) ? null : next;
+                aimAt = now + 10;
+            }
+            if (aim != null && !SurfaceApproach.arrived(body, aim)) {
+                var walk = SurfaceApproach.walkResult(body, aim, kin, 1.2);
+                if (walk == SurfaceApproach.Result.MOVING || walk == SurfaceApproach.Result.WAITING) {
+                    if (body.reactionAction() == YukkuriAction.PUFF) body.cancelReaction();
+                    return;
+                }
+            }
+            aim = null;
         }
         double reach = switch (reaction) {
             case SHIELD, PUFF -> Double.MAX_VALUE;
             case NUZZLE_PLEA, CHARGE -> (actor.getBbWidth() + body.getBbWidth()) / 2 + .15;
             case KOWTOW -> KOWTOW_DISTANCE;
             case CRY_PLEA -> CRY_DISTANCE;
+            case FOLLOW -> FOLLOW_DISTANCE;
+            case DARE_NOT -> DARE_NOT_DISTANCE;
         };
         double flat = body.position().subtract(actor.position()).horizontalDistance();
         // No way to its feet: it pleads from where it is.
@@ -683,8 +777,10 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
         SurfaceApproach.face(body, SurfaceApproach.yaw(body.position(), actor.position()));
         if (now < nextBeat) return;
         var clip = clip(reaction, stage);
+        String say = reaction == Reaction.SHIELD && !shieldSpoken ? (kin.family().adult() ? "kin_stand" : "protect_taunt") : "";
+        if (reaction == Reaction.SHIELD) shieldSpoken = true;
         // One face per stage, held through the repeated plea (a looping action keeps its face).
-        PetScenes.act(body, clip, face(reaction, stage), "", clip.durationTicks(), actor);
+        PetScenes.act(body, clip, face(reaction, stage), say, clip.durationTicks(), actor);
         nextBeat = now + clip.durationTicks() + (reaction == Reaction.SHIELD || reaction == Reaction.PUFF ? 0 : BEAT_GAP);
     }
 
@@ -923,7 +1019,7 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
         stopCalling();
         back.stop();
         returnTo = null; returnAt = 0; returnFails = 0;
-        phase = null; kin = null; actor = null; reaction = null; shove = null; reunited = null; blow = false; stood = false; keptAt = null; heardAt = null; heardUntil = 0;
+        phase = null; kin = null; actor = null; reaction = null; shove = null; reunited = null; blow = false; liftAlarm = false; stood = false; shieldSpoken = false; keptAt = null; heardAt = null; heardUntil = 0;
         stage = shoves = 0; until = homeFrom = 0; settled = leader = waits = calledHome = fetching = wentBack = stays = false;
     }
 
@@ -951,10 +1047,12 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
         return switch (r) {
             case NUZZLE_PLEA -> new String[]{"teary", "cry", "open_cry"}[i];
             case KOWTOW -> new String[]{"teary_frown", "cry", "horrified"}[i];
-            case CHARGE -> new String[]{"angry", "angry_stare", "angry_stare"}[i];
+            case CHARGE -> new String[]{"angry", "guard_roar", "guard_roar"}[i];
             case CRY_PLEA -> new String[]{"horrified", "cry", "open_cry"}[i];
-            case SHIELD -> new String[]{"puff_teary", "puff_open", "puff_open"}[i];
+            case SHIELD -> new String[]{"guard_tremble", "puff_open", "puff_open"}[i];
             case PUFF -> "puff_open";
+            case FOLLOW -> "concerned";
+            case DARE_NOT -> "teary";
         };
     }
 
@@ -963,8 +1061,12 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
             case NUZZLE_PLEA -> stage < 3 ? YukkuriAction.NUZZLE : YukkuriAction.BEG;
             case KOWTOW -> stage < 3 ? YukkuriAction.BOW : YukkuriAction.COWER;
             case CHARGE -> YukkuriAction.BRACE;
-            case SHIELD, PUFF -> YukkuriAction.PUFF;
+            // It first only stands between them in tears; with the hand still there it puffs up.
+            case SHIELD -> stage < 2 ? YukkuriAction.STAND_GROUND : YukkuriAction.PUFF;
+            case PUFF -> YukkuriAction.PUFF;
             case CRY_PLEA -> stage < 3 ? YukkuriAction.BEG : YukkuriAction.COWER;
+            case FOLLOW -> YukkuriAction.LOOK_AROUND;
+            case DARE_NOT -> YukkuriAction.TREMBLE;
         };
     }
 
@@ -977,6 +1079,18 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
             case CHARGE -> more ? "kin_charge_more" : "kin_charge";
             case SHIELD, PUFF -> "protect_taunt";
             case CRY_PLEA -> more ? "kin_plea_cry_more" : "kin_plea_cry";
+            case FOLLOW, DARE_NOT -> "kin_lift_tense";
+        };
+    }
+
+    private static String liftLine(Reaction r) {
+        return switch (r) {
+            case CHARGE -> "kin_lift_attack";
+            case PUFF -> "kin_lift_protest";
+            case CRY_PLEA -> "kin_lift_plead";
+            case FOLLOW -> "kin_lift_follow";
+            case DARE_NOT -> "kin_lift_dare_not";
+            default -> "kin_lift_tense";
         };
     }
 

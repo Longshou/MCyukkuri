@@ -71,7 +71,7 @@ final class YukkuriInteractions {
                 && !InteractionDispatch.requireHarmContact(player, owner, 3, "spicy_feed")) return InteractionResult.FAIL;
         if(!InteractionDispatch.gentleOwnerContact(player,owner)){
             // The owner it dreads comes at it too quickly or from too far off: it shrinks from the hand, whatever is in it.
-            Performances.play(owner, "fear.food_dreaded", Facts.of("afraid").to(player));
+            Performances.play(owner, "fear.food_dreaded", Facts.of("food_dreaded").to(player));
             InteractionDispatch.refuse(player,owner,"food","fear");
             return InteractionResult.FAIL;
         }

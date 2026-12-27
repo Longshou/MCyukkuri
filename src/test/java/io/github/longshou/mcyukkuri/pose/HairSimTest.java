@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.pose;
 
+import io.github.longshou.mcyukkuri.motor.geom.Effort;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.function.BiFunction;
@@ -285,6 +286,59 @@ class HairSimTest {
             String at = rig.id + " trail/swing/reversals/still " + Arrays.toString(r);
             System.out.println("HairSim slide " + at);
             assertTrue(r[0] > .2f && r[1] <= .15f * 8 && r[2] <= 1 && r[3] < .01f, at);
+        }
+    }
+
+    /** The lock through a quarter turn as the game makes it (Effort#swing at 20 ticks a second, drawn between them): how far (degrees)
+     *  its end trails the settled lock and how far it goes on past it. */
+    static float[] quarterTurn(Rig1 rig) {
+        var sim = sim(rig);
+        var s = settle(sim, rig);
+        var pivot = new Vector3f(rig.hand[0], rig.hand[1], rig.hand[2]);
+        var still = s.end(0).sub(pivot);
+        double yaw = 0, before = 0, spin = 0;
+        float lag = 0, past = 0;
+        var frame = new Matrix4f();
+        for (int i = 0; i < 120; i++) {
+            if (i % 3 == 0) { before = yaw; spin = Effort.swing(yaw, 90, 12, spin); yaw += spin; }
+            var now = new Matrix4f().rotateY((float) Math.toRadians(before + (yaw - before) * (i % 3 + 1) / 3));
+            sim.step(s, pose(rig, 0, 0), 1/60f, new Matrix4f(now).invert().mul(frame));
+            frame = now;
+            var end = s.end(0).sub(pivot);
+            float off = (float) Math.toDegrees(end.angle(still));
+            if (end.z > still.z) lag = Math.max(lag, off); else past = Math.max(past, off);
+        }
+        return new float[]{lag, past};
+    }
+
+    @Test
+    void aTurnLeavesAHintOfSoftnessNotABounce() {
+        // Feeling the whole turn, Reimu's lock trailed 8 degrees and flicked 5 past its line when the body stopped.
+        for (var rig : new Rig1[]{REIMU, PATCHOULI}) {
+            var r = quarterTurn(rig);
+            System.out.println("HairSim quarter turn " + rig.id + " lag/past " + Arrays.toString(r));
+            assertTrue(r[0] > 1 && r[0] < 5 && r[1] < 1.5f, rig.id + " " + Arrays.toString(r));
+        }
+    }
+
+    @Test
+    void aSquashedBodyTurnsRoundWithoutAJolt() {
+        // Read with its scale in it, the turn of the body jumped at 120 degrees and the lock flicked a third of a unit in one frame.
+        for (var rig : new Rig1[]{REIMU, PATCHOULI}) for (int way = -1; way <= 1; way += 2) {
+            var sim = sim(rig);
+            var s = sim.state();
+            Vector3f last = null, step = null;
+            float jolt = 0;
+            for (int i = 0; i <= 120; i++) {
+                var body = new Matrix4f().rotateY((float) Math.toRadians(way * 3 * i)).scale(1.02f, .97f, 1.02f);
+                sim.step(s, pose(rig, 0, 0, body), i == 0 ? 0 : 1/60f, null);
+                var end = new Matrix4f(body).invert().transformPosition(s.end(0));
+                var moved = last == null ? null : new Vector3f(end).sub(last);
+                if (i > 30) jolt = Math.max(jolt, moved.distance(step));
+                last = end; step = moved;
+            }
+            System.out.println("HairSim jolt in a full turn " + rig.id + " " + jolt);
+            assertTrue(jolt < .03f, rig.id + " turning " + way + ": " + jolt);
         }
     }
 

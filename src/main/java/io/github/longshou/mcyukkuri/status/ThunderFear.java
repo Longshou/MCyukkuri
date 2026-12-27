@@ -45,7 +45,7 @@ public final class ThunderFear {
 
     /** Dialogue event spoken when hiding from heard thunder, scaled by boldness. */
     public static String hideLine(int boldness) {
-        return boldness <= TIMID_MAX ? "afraid" : "thunder";
+        return "thunder";
     }
 
     /** Relieved face shown once the thunder fright ends cleanly. */

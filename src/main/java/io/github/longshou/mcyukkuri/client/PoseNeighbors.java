@@ -88,7 +88,7 @@ final class PoseNeighbors {
     /** Who is feeding or licking this body now, or null. */
     static YukkuriView caregiver(YukkuriView self) {
         for (var actor : actors)
-            if (actor.carePartnerId() == self.getId() && actor.careContactProgress() > 0 && actor.level() == self.level()) return actor;
+            if (actor.carePartnerId() == self.getId() && actor.careContact() && actor.level() == self.level()) return actor;
         return null;
     }
 

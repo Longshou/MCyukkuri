@@ -115,7 +115,7 @@ public final class ContestOdds {
      * scarcity of the only portion to a hungry body with no owner (E11: a wild resource bout is fiercer than a friendly game).
      */
     public static int foodImportance(int need, int tastePoints, boolean only, boolean scarce) {
-        double pull = 22 + 58 * SocialDisposition.ramp(need, 25, 85);
+        double pull = 22 + 58 * Temperament.ramp(need, 25, 85);
         return (int) Math.round(Math.clamp(pull + tastePoints + (only ? 3 : 0) + (scarce ? SCARCE_FOOD : 0), 0, 100));
     }
 
@@ -166,7 +166,7 @@ public final class ContestOdds {
      */
     public static int puffCap(double might, double will) {
         double body = Math.clamp(might / FULL_MIGHT, 0, 1);
-        double effort = .5 + .5 * SocialDisposition.ramp(will, WILL_HESITANT, WILL_FULL);
+        double effort = .5 + .5 * Temperament.ramp(will, WILL_HESITANT, WILL_FULL);
         return 1 + (int) Math.round((PUFF_SIZES - 1) * body * effort);
     }
 
@@ -181,12 +181,12 @@ public final class ContestOdds {
     public static final int NERVE_MIN = 20, NERVE_MAX = 40;
 
     public static int nerve(double will) {
-        return NERVE_MIN + (int) Math.round((NERVE_MAX - NERVE_MIN) * SocialDisposition.ramp(will, WILL_HESITANT, WILL_FULL));
+        return NERVE_MIN + (int) Math.round((NERVE_MAX - NERVE_MIN) * Temperament.ramp(will, WILL_HESITANT, WILL_FULL));
     }
 
     /** How far (blocks) the faltering body edges back from the bigger puff: a timid body, or one that fears the rival, gives more ground. */
     public static double falterStep(int boldness, int fearOfRival) {
-        double shrink = Math.max(1 - Math.clamp(boldness, 0, 100) / 100.0, SocialDisposition.ramp(fearOfRival, 0, 60));
+        double shrink = Math.max(1 - Math.clamp(boldness, 0, 100) / 100.0, Temperament.ramp(fearOfRival, 0, 60));
         return .12 + .18 * shrink;
     }
 
@@ -287,14 +287,19 @@ public final class ContestOdds {
      * {@code puff_open}, so a loser walking away never puffs its cheeks while backing off.
      */
     public static String contestLoserFace(int boldness, int selfControl, int friendliness) {
-        if (!defiant(boldness)) return friendliness >= 50 ? "ashamed" : "sad";
+        if (!defiant(boldness)) return friendliness >= 50 ? "ashamed" : "disappointed";
         return selfControl >= 50 ? "hmph" : friendliness < 45 ? "down_angry" : "annoyed";
     }
 
-    /** The loser of a sumo played for fun: a good loser laughs it off, a proud one will not look, a timid one is embarrassed or downcast. */
+    /** The winner's face: a bold body that cares little for others gloats over the loser, everyone else is simply proud. */
+    public static String contestWinnerFace(int boldness, int friendliness) {
+        return defiant(boldness) && friendliness < 45 ? "gloating" : "smug";
+    }
+
+    /** The loser of a sumo played for fun: a good loser beams at the winner, a proud one will not look, a timid one is embarrassed or downcast. */
     public static String sumoLoserFace(int boldness, int selfControl, int friendliness) {
-        if (friendliness >= 50 && (defiant(boldness) || selfControl >= 50)) return "closed_smile";
-        return defiant(boldness) ? "hmph" : friendliness >= 50 ? "ashamed" : "confused_small";
+        if (friendliness >= 50 && (defiant(boldness) || selfControl >= 50)) return "good_loser";
+        return defiant(boldness) ? "hmph" : friendliness >= 50 ? "ashamed" : "disappointed";
     }
 
     /** Only entry requires steady footing. Each shove costs energy, and a running bout has its own fatigue limit. */

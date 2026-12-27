@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.aquatic;
 
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.LiveBirthGeometry;
 import io.github.longshou.mcyukkuri.headwear.HullBounds;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
@@ -93,6 +94,10 @@ final class GuardLabour implements Intent {
         if (waits(her, mine)) {
             if (!arrived) {
                 arrived = true;
+                var brood = mother.family().brood();
+                if (brood != null && mate.getUUID().equals(brood.father)) {
+                    FamilyData.get((ServerLevel) mate.level()).markFatherAtBirth(brood);
+                }
                 GameplayLog.event(mate, "aquatic", "guard arrive mate={} mother={} hat={} at={} gap={}", mate.getUUID(), mother.getUUID(),
                         her.getUUID(), GameplayLog.at(mine.position()),
                         Math.round((mine.position().distanceTo(her.position()) - brim(her) - brim(mine)) * 10) / 10.0);
@@ -110,7 +115,7 @@ final class GuardLabour implements Intent {
 
     /** Where his hull waits beside hers: the water outside both brims, away from the side her newborn comes out of. */
     private record Band(Vec3 centre, Vec3 outlet, double near, double far) {}
-    private Band band(PlacedHatEntity her, PlacedHatEntity mine) {
+    private static Band band(YukkuriEntity mother, PlacedHatEntity her, PlacedHatEntity mine) {
         var centre = her.position();
         var outlet = LiveBirthGeometry.position(mother, 0);
         var away = new Vec3(outlet.x - centre.x, 0, outlet.z - centre.z);
@@ -119,17 +124,18 @@ final class GuardLabour implements Intent {
         double near = brim(her) + brim(mine) + GAP;
         return new Band(centre, away.scale(1 / reach), near, near + BAND);
     }
-    /** The middle of the band, on the side of her hull he is already on. */
-    private Vec3 beside(PlacedHatEntity her, PlacedHatEntity mine) {
-        var band = band(her, mine);
+    /** The middle of the band, on the side of her hull he is already on (shared with {@link LateBirthBoat}). */
+    static Vec3 beside(YukkuriEntity mother, PlacedHatEntity her, PlacedHatEntity mine) {
+        var band = band(mother, her, mine);
         if (band == null) return null;
         var side = new Vec3(-band.outlet().z, 0, band.outlet().x);
         if (side.dot(mine.position().subtract(band.centre())) < 0) side = side.scale(-1);
         return band.centre().add(side.scale((band.near() + band.far()) / 2));
     }
+    private Vec3 beside(PlacedHatEntity her, PlacedHatEntity mine) { return beside(mother, her, mine); }
     /** His hull lies in her band now: outside both brims and off her outlet side. */
     private boolean waits(PlacedHatEntity her, PlacedHatEntity mine) {
-        var band = band(her, mine);
+        var band = band(mother, her, mine);
         if (band == null) return false;
         var to = new Vec3(mine.position().x - band.centre().x, 0, mine.position().z - band.centre().z);
         double distance = to.horizontalDistance();

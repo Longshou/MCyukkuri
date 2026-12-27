@@ -152,9 +152,11 @@ public final class KeepsakeLife implements MotorOwner {
                 && !ExamSession.running(entity);
     }
 
-    /** Shared eligibility for doll comfort / talk (requires a free mouth; called from DailyLife too). */
+    /** Shared eligibility for doll comfort / talk (requires a free mouth and no active terror/threat; called from DailyLife too). */
     public boolean comfortEligible(boolean allowDailyActive) {
-        return bodyEligible(allowDailyActive) && MouthGates.allowsKeepsakeComfort(mouth().freeForExternalWork());
+        return bodyEligible(allowDailyActive) && !Participation.frightened(entity)
+                && entity.mind().feeling().kind() != EmotionCourse.Kind.TERROR
+                && MouthGates.allowsKeepsakeComfort(mouth().freeForExternalWork());
     }
 
     /** Eligibility for offering the bite currently in the mouth ({@code Purpose.MEAL}) to a doll. */
@@ -210,8 +212,27 @@ public final class KeepsakeLife implements MotorOwner {
         if (phase != Phase.IDLE) return canContinue();
         if (canOfferTalk()) return true;
         if (cooldown > 0 || scanWait > 0 || !carryEligible(false) || !mouth().freeForExternalWork()) return false;
-        return PlayWant.wants(entity) && TravelRange.nearHomeForLeisure(entity) && ownBed() != null
-                && !Keepsakes.hasNearBed(level(), entity, ownBed().centre());
+        if (!PlayWant.wants(entity) || !TravelRange.nearHomeForLeisure(entity)) return false;
+        CareBlockEntity bed = ownBed();
+        return bed != null && !Keepsakes.hasNearBed(level(), entity, bed.centre()) && findCarryDoll(bed) != null;
+    }
+
+    /** Pure read-only search for the nearest fond doll within carry reach of {@code bed}; shared by offer and start. */
+    private PlacedDollEntity findCarryDoll(CareBlockEntity bed) {
+        var personality = entity.life().personality();
+        double sightRange = Sight.range(personality.intelligence(), false);
+        double maxCarry = 8.0 + personality.attachment() / 5.0 + entity.dailyLife().boredom() / 10.0;
+        return level().getEntitiesOfClass(PlacedDollEntity.class,
+                entity.getBoundingBox().inflate(sightRange, 3, sightRange),
+                doll -> doll.isAlive() && Keepsakes.fond(entity, doll.doll())
+                        && !doll.isInWater() && entity.life().dryStand(doll.blockPosition())
+                        && Senses.sees(entity, doll)
+                        && !Keepsakes.isWithSomeone(level(), doll, entity)
+                        && doll.position().distanceTo(bed.centre()) <= maxCarry
+                        && !itemStand.refused(entity, doll)
+                        && (ItemContact.touches(entity, doll)
+                            || ItemContact.reachable(entity, doll.position()) != null))
+                .stream().min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
     }
 
     public double offerWant() {
@@ -262,20 +283,7 @@ public final class KeepsakeLife implements MotorOwner {
         double boredomPressure = SocialDisposition.ramp(entity.dailyLife().boredom(), PlayWant.boredomFloor(entity), 60);
         double curiosity = personality.temperament().curious();
         double chance = Math.min(1.0, attach * (.50 + .40 * boredomPressure + .25 * curiosity));
-        double sightRange = Sight.range(personality.intelligence(), false);
-        double maxCarry = 8.0 + personality.attachment() / 5.0 + entity.dailyLife().boredom() / 10.0;
-
-        PlacedDollEntity best = level().getEntitiesOfClass(PlacedDollEntity.class,
-                entity.getBoundingBox().inflate(sightRange, 3, sightRange),
-                doll -> doll.isAlive() && Keepsakes.fond(entity, doll.doll())
-                        && !doll.isInWater() && entity.life().dryStand(doll.blockPosition())
-                        && Senses.sees(entity, doll)
-                        && !Keepsakes.isWithSomeone(level(), doll, entity)
-                        && doll.position().distanceTo(bed.centre()) <= maxCarry
-                        && !itemStand.refused(entity, doll)
-                        && (ItemContact.touches(entity, doll)
-                            || ItemContact.reachable(entity, doll.position()) != null))
-                .stream().min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
+        PlacedDollEntity best = findCarryDoll(bed);
         if (best == null) return false;
         if (entity.getRandom().nextDouble() >= chance) return false;
 

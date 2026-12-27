@@ -68,7 +68,6 @@ public final class TemperatureLife {
     private final YukkuriEntity entity;
     private Conditions current = new Conditions(.8, false, false, 0, false, .8, null);
     private boolean initialSample = true;
-    private boolean coldComplaint;
     /** Sampling is staggered; exposure keeps its legacy 20 loaded-and-AI-enabled tick cadence. */
     private int sampleTicks, temperatureSampleTicks, coldTicks, hotTicks, cooldown, baskCooldown, taskTicks, restTicks, lastHeatSources = -1;
     private double coldExposure, departureFelt;
@@ -91,6 +90,9 @@ public final class TemperatureLife {
     double felt() { return current.felt(); }
     double coldLimit() { return YukkuriConfig.COLD_THRESHOLD.get(); }
     private double freezeLimit() { return Math.min(coldLimit(), YukkuriConfig.FREEZE_THRESHOLD.get()); }
+    /** Felt temperature required before an open cold complaint closes (prevents repeat lines from jitter around {@link #coldLimit}). */
+    double coldClearLimit() { return coldLimit() + Math.max(0.15, (coldLimit() - freezeLimit()) * 0.75); }
+    int coldSeverity() { return curlingCold() ? 3 : shivering() ? 2 : cold() ? 1 : 0; }
     double hotLimit() { return Math.max(coldLimit() + .5, YukkuriConfig.HOT_THRESHOLD.get()); }
     public int coldExposure() { return (int)coldExposure; }
     /** Controlled write for the status registry (scenarios, commands): the chill the body starts from. */
@@ -269,7 +271,7 @@ public final class TemperatureLife {
         stiff = true;
         stiffStartTick = level().getGameTime();
         thawTicks = 0;
-        coldComplaint = false;
+        entity.clearSpeechMatter("cold");
         entity.getNavigation().stop();
         // It freezes where it stands: the walk's last step is not left for the body to glide on after it can no longer correct it.
         Motor.velocity(entity, Vec3.ZERO, "stiff");
@@ -314,7 +316,8 @@ public final class TemperatureLife {
         stiffStartTick = 0;
         thawTicks = "fire".equals(reason) ? 0 : YukkuriAction.COLD_THAW.durationTicks();
         coldExposure = ColdStiffness.THAWED_EXPOSURE * YukkuriConfig.COLD_EXPOSURE_TICKS.get();
-        cooldown = 0; coldComplaint = false;
+        cooldown = 0;
+        entity.clearSpeechMatter("cold");
         var at = entity.position().add(0, entity.getBbHeight() / 2, 0);
         float w = entity.getBbWidth() / 2, h = entity.getBbHeight() / 2;
         level().sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ICE.defaultBlockState()), at.x, at.y, at.z, 16, w, h, w, .06);
@@ -388,17 +391,25 @@ public final class TemperatureLife {
 
     private void sampleHere() {
         current = sample(entity.blockPosition(), baskingNow());
-        if (!cold()) { coldComplaint = false; return; }
-        if (coldComplaint || entity.life().isSleeping() || entity.isPanicking()) return;
+        if (!cold()) {
+            if (current.felt() >= coldClearLimit()) entity.clearSpeechMatter("cold");
+            return;
+        }
+        int severity = coldSeverity();
+        if (entity.life().isSleeping() || entity.isPanicking() || entity.hasDelayedLine()) return;
+        // One complaint per degree of cold: shown once, even while its words still wait their turn or lose it.
+        if (entity.speechMatterOpened("cold", severity)) return;
         var parent = entity.family().coldCryParent();
         // Rule 4: the line and its face are one beat (coupled): the complaint row itself speaks the cold line and holds the face for it,
         // cold and shivering; a child addressing a parent keeps the address priority floor (its line waits ahead of ambient chatter).
-        boolean shown = Performances.play(entity, "sad.cold_complaint", Facts.of("cold").priority(parent == null ? 0 : 2)
-                .whenSpoken(spoken -> { if (spoken && parent != null) entity.family().coldCry(); }));
+        // Attach whenSpoken only when a parent may hear the cry, so unaddressed adults still share the group chorus cap.
+        var facts = Facts.of("cold").priority(parent == null ? 0 : 2);
+        if (parent != null) facts = facts.whenSpoken(spoken -> { if (spoken) entity.family().coldCry(); });
+        boolean shown = Performances.play(entity, "sad.cold_complaint", facts);
         if (!shown) return;
-        coldComplaint = true;
-        GameplayLog.event(entity, "temperature", "cold complaint felt={} line={} parent={} shown={}", current.felt(),
-                entity.getDialogueKey(), parent == null ? null : parent.getUUID(), shown);
+        entity.openSpeechMatter("cold", severity);
+        GameplayLog.event(entity, "temperature", "cold complaint felt={} severity={} line={} parent={} shown={}", current.felt(),
+                severity, entity.getDialogueKey(), parent == null ? null : parent.getUUID(), shown);
     }
 
     /** No offline time, pending route or remembered weather is restored. */
@@ -418,7 +429,7 @@ public final class TemperatureLife {
         stiffMax = stiff ? Math.clamp(tag.getDouble("StiffMax"), 1, ColdStiffness.MAX_LEFT) : 0;
         stiffLeft = stiff ? Math.clamp(tag.getDouble("StiffLeft"), 1, stiffMax) : 0;
         stiffStartTick = 0; thawTicks = 0;
-        initialSample = true; coldComplaint = false; sampleTicks = temperatureSampleTicks = 0; cooldown = 0; stop();
+        initialSample = true; entity.clearSpeechMatter("cold"); sampleTicks = temperatureSampleTicks = 0; cooldown = 0; stop();
     }
 
     /** Block heat, and the internal heat of the kotatsu Marisas nearby. */

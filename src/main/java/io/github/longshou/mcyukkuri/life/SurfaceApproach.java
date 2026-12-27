@@ -142,7 +142,10 @@ public final class SurfaceApproach {
     /** A contact-stand request that found no stand: the peer and reach it was asked for, the peer's body and this body's cell then. */
     private record NoContact(UUID peer, AABB body, BlockPos cell, double distance, double maxHeight, double maxDistance, long until, int refusals) {
         boolean sameAsk(Entity other, double distance, double maxHeight, double maxDistance) {
-            return peer.equals(other.getUUID()) && this.distance == distance && this.maxHeight == maxHeight && this.maxDistance == maxDistance;
+            return peer.equals(other.getUUID())
+                    && Math.abs(this.distance - distance) < .02
+                    && Math.abs(this.maxHeight - maxHeight) < .02
+                    && (this.maxDistance == maxDistance || Math.abs(this.maxDistance - maxDistance) < .02);
         }
         boolean unchanged(YukkuriEntity actor, Entity other) {
             return sameBody(body, other.getBoundingBox()) && cell.equals(actor.blockPosition());
@@ -1536,6 +1539,9 @@ public final class SurfaceApproach {
     }
 
     public static void face(YukkuriEntity actor, float yaw) { Motor.swing(actor, yaw); }
+
+    /** Stands turned aside so that a sidelong glance falls on {@code at}: the faces that glance have their pupils to the body's own left. */
+    public static void glanceAt(YukkuriEntity actor, Vec3 at) { face(actor, yaw(actor.position(), at) + 40); }
 
     public static float yaw(Vec3 from, Vec3 to) {
         Vec3 delta = to.subtract(from);

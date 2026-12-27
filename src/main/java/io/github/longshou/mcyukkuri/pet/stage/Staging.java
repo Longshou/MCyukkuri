@@ -92,15 +92,8 @@ public final class Staging {
         if (!event.getLevel().isClientSide && e.getTags().contains(CARD_TAG) && !CARDS.containsKey(e.getUUID())) event.setCanceled(true);
     }
 
-    // particles and sound
-    public static void sweat(YukkuriEntity a) {
-        if (!(a.level() instanceof ServerLevel l)) return;
-        l.sendParticles(ParticleTypes.FALLING_WATER, a.getX() - .2, a.getEyeY() + .1, a.getZ(), 2, .12, .05, .12, 0);
-        l.sendParticles(ParticleTypes.SPLASH, a.getX() + .2, a.getEyeY(), a.getZ(), 2, .1, .05, .1, .01);
-    }
+    // particles and sound (a feeling is told by the face, its mark or the overhead symbol, never by particles too)
     public static void sparkle(ServerLevel l, Vec3 p) { l.sendParticles(ParticleTypes.HAPPY_VILLAGER, p.x, p.y, p.z, 6, .25, .15, .25, 0); }
-    public static void note(ServerLevel l, Vec3 p) { l.sendParticles(ParticleTypes.NOTE, p.x, p.y, p.z, 2, .2, .1, .2, 0); }
-    public static void anger(ServerLevel l, Vec3 p) { l.sendParticles(ParticleTypes.ANGRY_VILLAGER, p.x, p.y, p.z, 3, .2, .1, .2, 0); }
     public static void sound(ServerLevel l, Vec3 p, SoundEvent s, float pitch) { l.playSound(null, BlockPos.containing(p), s, SoundSource.NEUTRAL, 1f, pitch); }
 
     // acting and walking

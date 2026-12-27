@@ -996,6 +996,7 @@ def hat(damage, mend=0):
 add('hat_damage', 'headwear', '头饰破了，安心时自己长好', '头饰破了，安心时自己长好',
     '四只灵梦：完好／轻损（毛边小缺口）／撕裂（缺一大块）／撕裂但一直不安。安心时头饰一级级自己长好，每升一级开心说台词；不安的那只不自愈',
     '轻损→完好、撕裂→轻损各约 2.5 分钟（可倍速）', [
+        box(-11, 0, -5, 11, 0, 5, 'minecraft:oak_fence'), box(-10, 0, -4, 10, 0, 4, 'minecraft:air'),
         yk('reimu', -5, 0, 'ok', yaw=180, lead=True, label='完好', **pair_ready()),
         yk('reimu', -2, 0, 'frayed', yaw=180, label='轻损', extra=hat(1), **pair_ready()),
         yk('reimu', 1, 0, 'torn', yaw=180, label='撕裂', extra=hat(2, 6000), **pair_ready()),
@@ -1011,9 +1012,9 @@ add('hat_shatter', 'headwear', '头饰碎成几块，自己舔回拼好', '头�
         yk('reimu', 0, 0, 'owner', yaw=180, lead=True, **pair_ready())],
     env=DAY, late=[set_status('owner', 'accessory.state', 'shatter')], note=NEW, vantage=(0, 8),
     reads=[('读头饰', f'yukkuri status {sel("owner")} raw')],
-    # The owner gathers the shards naturally (started, then each piece licked up); only the 10-minute natural knit is accelerated at the
-    # grief's peak, so the loss's course can end with the loss and the relief begin at once instead of the owner crying on for a hat it wears again.
-    smoke=dict(ticks=1300, commands=[(900, set_status('owner', 'accessory.state', 'knit'))],
+    # The owner gathers the shards naturally (started, then each piece licked up); only the 10-minute natural knit is accelerated during the
+    # grief's peak (shortened to ~700t by wp-fright-1226 / PERFORMANCE_RULES T7), so the loss's course can end with the loss and relief begin at once.
+    smoke=dict(ticks=1300, commands=[(450, set_status('owner', 'accessory.state', 'knit'))],
                expect=[r'\[headwear\][^\n]* shard gathering started ',
                        r'\[headwear\][^\n]* piece gathered held=0 -> 1 total=[23]\b[\s\S]*\[headwear\][^\n]* piece gathered held=1 -> 2 total=[23]\b',
                        r'\[emotion\][^\n]* course begun kind=grief [^\n]*about=null',
@@ -1191,7 +1192,7 @@ add('marisa_sumo', 'species', '魔理沙相扑，总赢帕琪和橙', '魔理沙
     env=DAY, spot='sumo', note=NEW, vantage=(0, 10))
 
 add('sumo_edge', 'species', '背后是水的相扑', '水边相扑',
-    '魔理沙和帕琪在水边相扑：帕琪背后是水，魔理沙背后是石墙。被推开的踉跄着往后退，退到水边再迈一步就要落水时一屁股坐下，撞到墙也就地坐下，谁也不会被推进水里',
+    '魔理沙和帕琪在水边相扑：帕琪背后是水，魔理沙背后是石墙。头两下只是往后一晃，最后一下才被推得远；滑到水边就一屁股坐住，撞到墙就停下，谁也不会被推进水里。分出胜负后两只先面对面喘一会儿，才得意或泄气',
     '首局立即；之后约 10–60 秒', [
         # One block of dry ground round either body: a bout opens nowhere narrower.
         box(3, -1, -3, 6, -1, 3, 'minecraft:water'), box(-4, 0, -3, -4, 0, 3, 'minecraft:cobblestone'),

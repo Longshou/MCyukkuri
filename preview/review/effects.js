@@ -15,7 +15,7 @@ export async function loadEmote(scene, height, size) {
     const [atlas, {columns, rows, emotes}] = await Promise.all([
         loadTexture(path + 'atlas.png'), fetch(path + 'emotes.json').then(response => response.json())
     ]);
-    const cells = new Map(emotes.map(({id, cell}) => [id, cell]));
+    const icons = new Map(emotes.map(icon => [icon.id, icon]));
     const geometry = new THREE.PlaneGeometry(size, size).translate(0, size / 2, 0);
     const material = new THREE.MeshBasicMaterial({map: atlas, transparent: true,
         depthWrite: false, alphaTest: 1 / 255, side: THREE.DoubleSide});
@@ -30,11 +30,18 @@ export async function loadEmote(scene, height, size) {
     visible.renderOrder = 3;
     symbol.add(occluded, visible);
     scene.add(symbol);
+    const temple = actorMesh(scene, new THREE.MeshBasicMaterial({map: atlas, alphaTest: .5, side: THREE.DoubleSide, vertexColors: true}));
     return {
-        set(id) {
-            symbol.visible = Boolean(id);
-            if (!id) return;
-            const [x, y] = cells.get(id);
+        // MomentEmote.java: above the head what the step names, at the temple a mark of the step or of the face, on the plane of the eye card.
+        set(id, faceMark, vertices, eyes) {
+            const named = icons.get(id);
+            const mark = named?.eye ? named : icons.get(faceMark);
+            const corners = mark && eyes[mark.eye];
+            temple.visible = Boolean(corners);
+            if (corners) updateMesh(temple, templeQuad(mark, corners, vertices, columns, rows), false);
+            symbol.visible = Boolean(named) && !named.eye;
+            if (!symbol.visible) return;
+            const [x, y] = named.cell;
             const uv = geometry.attributes.uv;
             uv.setXY(0, x / columns, y / rows);
             uv.setXY(1, (x + 1) / columns, y / rows);
@@ -44,6 +51,21 @@ export async function loadEmote(scene, height, size) {
         },
         face(camera) { symbol.quaternion.copy(camera.quaternion); }
     };
+}
+
+function templeQuad({cell, spot}, corners, vertices, columns, rows) {
+    const at = index => new THREE.Vector3(vertices[index * 8], vertices[index * 8 + 1], vertices[index * 8 + 2]);
+    const corner = at(corners[0]);
+    const right = at(corners[1]).sub(corner).divideScalar(15);
+    const down = at(corners[2]).sub(corner).divideScalar(12);
+    const front = down.clone().cross(right).setLength(6 * right.length());
+    corner.add(front).addScaledVector(right, spot[0]).addScaledVector(down, spot[1]);
+    const quad = [];
+    for (const [x, y] of [[0, 0], [0, 1], [1, 1], [0, 0], [1, 1], [1, 0]]) {
+        const point = corner.clone().addScaledVector(right, x * 16).addScaledVector(down, y * 16);
+        quad.push(point.x, point.y, point.z, (cell[0] + x) / columns, (cell[1] + y) / rows, 0, 0, 0);
+    }
+    return quad;
 }
 
 export function updateMesh(mesh, vertices, lit = true) {

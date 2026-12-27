@@ -45,6 +45,7 @@ CUSTOM_JAVA_CALLERS = {
     "water_beckon": {"Beckon.clip"},
     "water_flail": {"Swim.pose"},
 }
+CARE_ACTS = "src/main/java/io/github/longshou/mcyukkuri/family/CareAct.java"
 RENDERER_CALLERS = {"idle", "waddle", "boat_be_carried", "be_cradled", "anatomy_mamu_extend"}
 EMPTY_BEHAVIOUR_CASE = re.compile(r"(?m)^\s*case\s+Behaviors\.\w+(?:\s*,\s*Behaviors\.\w+)*\s*->\s*\{\s*\}")
 
@@ -266,6 +267,24 @@ def write_clip_fields(values, key):
     CATALOGUE.write_text("\n".join(lines), encoding="utf-8", newline="\n")
 
 
+def played_as(clip):
+    """The clip Java names when this one is shown: a hat boat's version and the ways with a much smaller or bigger partner follow the plain one."""
+    return re.sub(r"_(small|still|lively)$", "", clip.removeprefix("boat_"))
+
+
+def custom_callers(java, clips):
+    """CUSTOM_JAVA_CALLERS with both bodies of every care act, read from its enum."""
+    result = {clip: set(callers) for clip, callers in CUSTOM_JAVA_CALLERS.items()}
+    text = java[ROOT / CARE_ACTS]
+    acts = [(name, clip) for name, *pair in re.findall(r'\b([A-Z_]+)\("([a-z_]+)", "([a-z_]+)"\)', text) for clip in pair]
+    acts += re.findall(r'String ([A-Z_]+) = "([a-z_]+)"', text)
+    for clip in clips:
+        for name, played in acts:
+            if played_as(clip) == played:
+                result.setdefault(clip, set()).add(f"CareAct.{name}")
+    return result
+
+
 def validate(write_callers=False):
     data = load_json(CATALOGUE, unique=True)
     errors = []
@@ -288,6 +307,11 @@ def validate(write_callers=False):
     for constant, clip in re.findall(r'^\s*([A-Z][A-Z0-9_]*)\("([^"]+)"', java[action_path], re.MULTILINE):
         action_constants[clip] = constant
     direct_callers = direct_java_callers(java, set(clips))
+    custom_java_callers = custom_callers(java, clips)
+    # The small partner's way of an action has no name of its own in Java.
+    for clip in clips:
+        if clip not in behaviour_constants and clip.endswith("_small") and played_as(clip) in behaviour_constants:
+            behaviour_constants[clip] = behaviour_constants[played_as(clip)]
     used_actions = {clip: set() for clip in clips}
     used_behaviours = {clip: set() for clip in clips}
     for path, text in java.items():
@@ -314,7 +338,7 @@ def validate(write_callers=False):
                 + [f"java:YukkuriAction.{c}" for c in used_actions[clip]]
                 + ([f"java:playAction.{clip}"] if direct_callers[clip] & {"playAction", "PetScenes.act", "perform"} else [])
                 + ([f"java:renderer.{clip}"] if clip in RENDERER_CALLERS else [])
-                + [f"java:{c}" for c in CUSTOM_JAVA_CALLERS.get(clip, set())]
+                + [f"java:{c}" for c in custom_java_callers.get(clip, set())]
             )
             moment_callers = sorted(f"moments:{moment}" for moment, used in moments.items() if clip in used)
             derived[clip] = java_callers + moment_callers or ["no caller"]
@@ -431,7 +455,7 @@ def validate(write_callers=False):
                     errors.append(f"{where}: no approved client renderer selection/sampling found")
             elif caller.startswith("java:"):
                 custom = caller.removeprefix("java:")
-                if custom not in CUSTOM_JAVA_CALLERS.get(clip, set()):
+                if custom not in custom_java_callers.get(clip, set()):
                     errors.append(f"{where}: unrecognized Java caller {caller!r}")
                     continue
                 class_name, _, member = custom.partition(".")
@@ -446,13 +470,13 @@ def validate(write_callers=False):
                         rf"\bYukkuriAction\.{action_constants[clip]}\b", text
                     )
                     behaviour_reference = any(f"Behaviors.{constant}" in text for constant in behaviour_constants.get(clip, set()))
-                    if f'"{clip}"' not in text and not action_reference and not behaviour_reference:
+                    if f'"{clip}"' not in text and f'"{played_as(clip)}"' not in text and not action_reference and not behaviour_reference:
                         errors.append(f"{where}: {class_name} has no reference to this clip")
             else:
                 errors.append(f"{where}: invalid caller {caller!r}")
         java_evidence = (
             bool(direct_callers[clip]) or bool(used_actions[clip]) or bool(used_behaviours[clip])
-            or bool(CUSTOM_JAVA_CALLERS.get(clip)) or clip in RENDERER_CALLERS
+            or bool(custom_java_callers.get(clip)) or clip in RENDERER_CALLERS
         )
         if callers == ["no caller"] and (java_evidence or any(clip in used for used in moments.values())):
             errors.append(f"{where}: no caller contradicts Java or moments evidence")
@@ -469,7 +493,7 @@ def validate(write_callers=False):
         for constant in used_behaviours[clip]:
             if f"java:Behaviors.{constant}" not in callers:
                 errors.append(f"{where}: missing java:Behaviors.{constant}")
-        for custom in CUSTOM_JAVA_CALLERS.get(clip, set()):
+        for custom in custom_java_callers.get(clip, set()):
             if f"java:{custom}" not in callers:
                 errors.append(f"{where}: missing java:{custom}")
         if clip in RENDERER_CALLERS and f"java:renderer.{clip}" not in callers:

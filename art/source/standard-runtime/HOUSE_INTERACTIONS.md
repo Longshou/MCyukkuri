@@ -1,6 +1,6 @@
 # 家油拾取、搬运与蠕动
 
-制作源为 [`runtime_house_interactions.py`](../../../scripts/runtime_house_interactions.py)，局部动作由 [`export_house_carry_motion.py`](../../../scripts/export_house_carry_motion.py) 导出到家油快照与游戏 JSON。动作片段保存在 `behavior_clips`，与指令动作分开；旧七模型全量导出器已停用。
+制作源为 [`runtime_house_interactions.py`](../../../scripts/runtime_house_interactions.py)，局部动作由 [`export_house_carry_motion.py`](../../../scripts/export_house_carry_motion.py) 导出到家油快照与游戏 JSON。动作片段保存在 `behavior_clips`，与指令动作分开。
 
 | 行为 | 动作与交接 |
 | --- | --- |

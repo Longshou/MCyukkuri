@@ -334,7 +334,7 @@ public final class LoadingArmBlockEntity extends PlantBlockEntity {
         seatY0 = curY;
         timer = 0;
         phase = Phase.TRIAL;
-        Performances.play(body, "fear.grabbed", Facts.of("afraid"));
+        Performances.play(body, "fear.grabbed", Facts.of("arm_grabbed"));
         setChanged();
     }
 

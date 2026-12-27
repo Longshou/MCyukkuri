@@ -517,4 +517,59 @@ class DriveMathTest {
         assertEquals(10.0, ordinary.score(), 1e-9);
         assertEquals(50.0, urgent.score(), 1e-9);
     }
+
+    @Test
+    void holdTraitsProgressAndUrgentMarginScalePersistence() {
+        var calm = new DriveMath.Hold(90, 90, 0.0, 20, true);
+        var impulsive = new DriveMath.Hold(10, 10, 0.0, 20, false);
+        assertTrue(DriveMath.minHoldTicks(Commitment.SOFT, calm) > DriveMath.minHoldTicks(Commitment.SOFT, impulsive));
+        assertTrue(DriveMath.sustainEvaluations(calm) > DriveMath.sustainEvaluations(impulsive));
+        assertEquals(DriveMath.SUSTAIN_EVALUATIONS, DriveMath.sustainEvaluations(DriveMath.Hold.NEUTRAL));
+
+        // During minHoldTicks, non-adjacent ordinary lures hold back a SOFT commitment while aside==0 still switches.
+        assertEquals(DriveMath.Verdict.HOLD, DriveMath.verdict(Tier.ORDINARY, 95, 0.5, Tier.ORDINARY, 40, Commitment.SOFT, calm));
+        assertEquals(DriveMath.Verdict.SWITCH, DriveMath.verdict(Tier.ORDINARY, 95, 0, Tier.ORDINARY, 40, Commitment.SOFT, calm));
+
+        // Progress increases hold strength on ordinary distant lures; urgent offers still preempt strictly by score (keep_off 88 < retreat 90 < kin 95).
+        var fresh = new DriveMath.Hold(50, 50, 0.0, Long.MAX_VALUE, false);
+        var nearlyDone = new DriveMath.Hold(50, 50, 1.0, Long.MAX_VALUE, false);
+        assertEquals(DriveMath.Verdict.SWITCH, DriveMath.verdict(Tier.ORDINARY, 65, 0.5, Tier.ORDINARY, 40, Commitment.SOFT, fresh));
+        assertEquals(DriveMath.Verdict.HOLD, DriveMath.verdict(Tier.ORDINARY, 65, 0.5, Tier.ORDINARY, 40, Commitment.SOFT, nearlyDone));
+
+        // Urgent offers always interrupt weaker urgent offers (no margin cap that blocks rescue/flight/protection).
+        var stubborn = new DriveMath.Hold(100, 100, 1.0, Long.MAX_VALUE, true);
+        assertEquals(DriveMath.Verdict.SWITCH, DriveMath.verdict(Tier.URGENT, 95, 1, Tier.URGENT, 88, Commitment.NONE, stubborn));
+        assertEquals(DriveMath.Verdict.SWITCH, DriveMath.verdict(Tier.URGENT, 90, 1, Tier.URGENT, 88, Commitment.NONE, stubborn));
+        assertEquals(DriveMath.Verdict.SWITCH, DriveMath.verdict(Tier.URGENT, 95, 1, Tier.URGENT, 93, Commitment.SOFT, stubborn));
+        assertEquals(DriveMath.Verdict.SWITCH, DriveMath.verdict(Tier.URGENT, 96, 1, Tier.URGENT, 93, Commitment.HARD, stubborn));
+        assertEquals(DriveMath.Verdict.HOLD, DriveMath.verdict(Tier.URGENT, 93, 1, Tier.URGENT, 93, Commitment.HARD, stubborn));
+        assertEquals(0.0, DriveMath.wayCovered(0.0, 5.0), 1e-9);
+        assertEquals(0.0, DriveMath.wayCovered(10.0, 12.0), 1e-9);
+        assertEquals(0.6, DriveMath.wayCovered(10.0, 4.0), 1e-9);
+        assertEquals(1.0, DriveMath.wayCovered(10.0, 0.0), 1e-9);
+    }
+
+    @Test
+    void urgentThresholdJitterDoesNotDropHeldUrgentWorkDuringMinHold() {
+        var e1 = new StubExecutor();
+        var e2 = new StubExecutor();
+        e1.commitment = Commitment.SOFT;
+        var c = new Chooser<StubExecutor>(StubExecutor::poll, d -> 1.0, e -> e.commitment, e -> e.valid, e -> e.busy, null,
+                (o, heldTicks) -> new DriveMath.Hold(50, 50, 0.2, heldTicks, true));
+        c.bind(List.of(e1, e2));
+        e1.offers = List.of(offer("person", "keep_off", "p1", 70, Tier.URGENT, "w"));
+        assertTrue(c.selected(e1, 100, 0));
+        c.commit(e1, c.nextToStart(e1, 100, 0));
+
+        // Offer briefly vanishes while executor remains valid during minHold: ordinary contender cannot steal it.
+        e1.offers = List.of();
+        e2.offers = List.of(offer("forage", "graze", null, 40, Tier.ORDINARY, "w"));
+        assertTrue(c.continues(e1, 120, 0, false));
+        assertNull(c.shouldRelease(e1, 120, 0, false));
+
+        // A live urgent offer (even lower-scoring than the vanished one) still preempts immediately.
+        e2.offers = List.of(offer("family", "first_meal", null, 45, Tier.URGENT, "w"));
+        assertFalse(c.continues(e1, 130, 0, false));
+        assertEquals("drive_switch:family:first_meal", c.releaseReason(e1));
+    }
 }

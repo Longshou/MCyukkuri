@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.headwear;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
+import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.motor.Feasibility;
 import io.github.longshou.mcyukkuri.motor.Prop;
 import io.github.longshou.mcyukkuri.motor.Reason;
@@ -83,5 +84,18 @@ public final class HatProp implements Prop {
         if (water) return on ? self ? Behaviors.HAT_ON_SELF_AQ : Behaviors.HAT_ON_AQ : self ? Behaviors.HAT_OFF_SELF_AQ : Behaviors.HAT_OFF_AQ;
         if (on) return self ? Behaviors.HAT_ON_SELF : Behaviors.HAT_ON;
         return self ? Behaviors.HAT_OFF_SELF : Behaviors.HAT_OFF;
+    }
+
+    /** A helper on dry ground sometimes tosses it up ({@link HatToss}), if nothing hangs over her. */
+    @Override public String takeClip() {
+        if (self || water) return clip(true);
+        var feeling = owner.mind().feeling();
+        double chance = HatToss.chance(owner.life().personality().boldness(), feeling.kind() == EmotionCourse.Kind.JOY ? feeling.strength() : 0,
+                owner.life().energy(), riders(), owner.subspecies().kind().aquatic());
+        return HatToss.tosses(chance, owner.getRandom().nextDouble()) && roomToToss() ? Behaviors.HAT_ON_TOSS : Behaviors.HAT_ON;
+    }
+
+    private boolean roomToToss() {
+        return owner.level().noCollision(owner, owner.getBoundingBox().expandTowards(0, HatToss.RISE * owner.growthScale() * owner.getScale(), 0));
     }
 }

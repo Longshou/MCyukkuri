@@ -7,7 +7,9 @@ import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.life.LargeNestBlock;
 import io.github.longshou.mcyukkuri.life.Participation;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
+import io.github.longshou.mcyukkuri.life.ToiletContact;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
+import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.motor.action.Face;
 import io.github.longshou.mcyukkuri.motor.surface.Floor;
 import io.github.longshou.mcyukkuri.motor.surface.SurfaceHost;
@@ -46,6 +48,35 @@ public final class CareApproach {
     private final GoTo.Travel receiverWalk = new GoTo.Travel();
 
     public int contactTicks() { return contact.ticks(); }
+    /** What the two do while they touch, and since when: both bodies play it on this one clock. Null outside a contact. */
+    private CareAct.Work work;
+    private CareAct act;
+    private long actSince;
+    private int actTicks() { return (int) (owner.level().getGameTime() - actSince); }
+    /** Whether an act is on, as the one that does it. */
+    public boolean acting() { return act != null; }
+    /** What the act is for has been done (the licked young may let go, the food is through). */
+    public boolean actDone() { return act != null && actTicks() >= act.done(); }
+    /** The licked young has had the time it needs to let go. */
+    boolean released() { return act != null && actTicks() >= act.done() + ToiletContact.RELEASE_TICKS; }
+    /** The relieved young hops now. */
+    boolean reliefHop() {
+        if (act == null) return false;
+        var turn = act.receiver(actTicks());
+        return released() && turn != null && actTicks() - turn.from() == ClipMarkers.of(turn.clip()).ticks("hop", -1);
+    }
+    /** The act has been played to its end, or was broken off. */
+    public boolean actOver() { return act == null || actTicks() + 1 >= act.length(); }
+    /** The next thing done to the same young begins anew at the next touching tick. */
+    void nextAct() { act = null; }
+    /** The clip this body plays in the act it is in, as the one that does it or as the one it is done to, and the tick it began; null outside one. */
+    public record Shown(String clip, long since) {}
+    public Shown shown() {
+        if (act != null) return new Shown(act.giver(owner), actSince);
+        if (incoming == null || incoming.act == null) return null;
+        var turn = incoming.act.receiver(incoming.actTicks());
+        return turn == null ? null : new Shown(turn.clip(), incoming.actSince + turn.from());
+    }
     int feedingTarget() { return kind == Kind.FEED ? child.getId() : -1; }
     private Places places;
     private List<Vec3> floorRoute;
@@ -123,9 +154,8 @@ public final class CareApproach {
     private String rearResponse() {
         // A swaddled child answers the leaf-swaddle care phase of this parent (open, assisted toilet, clean, rewrap).
         if (incoming.owner.leafSwaddle().caringFor(owner)) return incoming.owner.leafSwaddle().receiverActivity(owner);
-        int contact = incoming.owner.childhood().careProgress();
-        if (contact == 0 || !FamilyFeedingContact.rearContact(incoming.owner, owner)) return Behaviors.FIRST_TOILET_WAIT;
-        return contact >= ChildhoodLife.FIRST_TOILET_CONTACT_TICKS ? Behaviors.GROUND_TOILET : Behaviors.FIRST_TOILET_STIMULATED;
+        if (!incoming.acting()) return Behaviors.FIRST_TOILET_WAIT;
+        return incoming.released() ? Behaviors.CARE_WAIT : incoming.actDone() ? Behaviors.GROUND_TOILET : Behaviors.FIRST_TOILET_STIMULATED;
     }
     /** The share of the contact cone's half angle a floor meeting point is chosen within. */
     private static final double CONE_MARGIN=.8;
@@ -183,9 +213,18 @@ public final class CareApproach {
         }
     }
 
-    public Result tick(YukkuriEntity target, Kind requested) {
-        var result = approach(target, requested);
-        contact.observe(owner.level().getGameTime(), result == Result.CONTACT);
+    /** Goes to the young, and from the tick they touch does this to it, one act after the other as long as they do. */
+    public Result tick(YukkuriEntity target, CareAct.Work requested) {
+        var result = approach(target, requested.kind);
+        long now = owner.level().getGameTime();
+        contact.observe(now, result == Result.CONTACT);
+        if (result != Result.CONTACT || work != requested) act = null;
+        work = requested;
+        if (result == Result.CONTACT && (act == null || actTicks() >= act.length())) {
+            act = CareAct.choose(owner, child, work);
+            actSince = now;
+            GameplayLog.limited(owner, "care", "act." + act, 200, "care act {} clip={} child={}", act, act.giver(owner), child.getUUID());
+        }
         return result;
     }
 
@@ -332,7 +371,7 @@ public final class CareApproach {
         if (child!=null) SurfaceApproach.halt(owner);
         contact.clear();
         walk.stop();
-        child=null; kind=null; places=null; floorRoute=null; rejected.clear(); retries=bodyContacts=0; contactDeadline=0;
+        child=null; kind=null; act=null; places=null; floorRoute=null; rejected.clear(); retries=bodyContacts=0; contactDeadline=0;
         blocked.values().removeIf(refusal -> refusal.failedAt() == null && refusal.until() <= owner.level().getGameTime());
     }
     private void logBoundary(String boundary,String reason){

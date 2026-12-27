@@ -907,14 +907,13 @@ add('hurt', 'meadow', '受伤后伴侣和亲油来舔伤', '受伤后伴侣和�
         *shed(0, -4, half=1), *shed(4, -4, half=1),
         yk('chen', 0, 0, 'a', uuid=_hurt_victims['a'], lead=True),
         yk('alice', 4, 0, 'mate', yaw=90, **pair_ready()),
-        home('a', 0, -4), home('mate', 4, -4),
         f'yukkuri scenario bond {sel("a")} {sel("mate")}',
         f'yukkuri scenario mate {sel("a")} {sel("mate")}',
         f'yukkuri scenario wound {sel("a")}',
         yk('reimu', 0, 7, 'mom', yaw=-90, **pair_ready()),
         yk('chen', 4, 7, 'kid', stage='child', uuid=_hurt_victims['kid'], yaw=90, nutrition=90, energy=95),
         f'yukkuri scenario kin {sel("mom")} {sel("kid")} false',
-        f'yukkuri scenario wound {sel("kid")}'], give=['mcyukkuri:orange_juice 2', 'mcyukkuri:flour_paste 2'], vantage=(2, 16, 180, 20),
+        f'yukkuri scenario wound {sel("kid")}'], at_spawn=[home('a', 0, -4), home('mate', 4, -4)], give=['mcyukkuri:orange_juice 2', 'mcyukkuri:flour_paste 2'], vantage=(2, 16, 180, 20),
     capture=dict(shots=(1, 40, 200, 600, 1800), sequences=((60, 1800, 12),), observe=False,
                  views=dict(wound=dict(follow='@e[tag=scn_a,limit=1]', offset=(.8, .65, 2.3),
                                        criteria='看清橙正面的磕伤与伴侣靠近舔舐的接触，保留双方身体和伤口。'))),
@@ -1037,3 +1036,75 @@ add('pred_toilet', 'meadow', '捕食种上厕所与地面排便', '捕食种上�
                                      criteria='看清芙兰在地面排便，翅膀、帽子和身体不穿进地面、不悬空。'))),
     smoke=dict(ticks=1200, expect=[r'\[needs\] remilia [^\n]*relieved source=facility', r'\[needs\] flandre [^\n]*relieved source=ground'],
                forbid=[r'\[body\][^\n]* in wall', r'\[body\][^\n]* death settled']))
+
+
+_PA_NAMES = ('curious', 'owned', 'clever', 'cocky', 'wild_shy', 'timid_stray')
+_PA_IDS = {name: uid('person_attitudes', name) for name in _PA_NAMES}
+_PA_TXT = {name: _uuid_text('person_attitudes', name) for name in _PA_NAMES}
+
+
+def _pa_steps(start_tick, x0, z0, x1, z1, speed_bps):
+    dist = math.hypot(x1 - x0, z1 - z0)
+    per_tick = speed_bps / 20.0
+    n = max(1, math.ceil(dist / per_tick))
+    return [(start_tick + i, f'execute positioned ~{x0 + (x1 - x0) * i / n:.3f} ~ ~{z0 + (z1 - z0) * i / n:.3f} run yukkuri scenario tool_operator step')
+            for i in range(1, n + 1)]
+
+
+def _person_attitudes_verify(log):
+    run_at = log.find('MCYATT_RUN_BEGIN')
+    if run_at < 0:
+        return 'missing MCYATT_RUN_BEGIN marker'
+    walk_window = log[:run_at]
+    if re.search(r'\[person\][^\n]* person stirs why=rush ', walk_window):
+        return 'normal walk (4.3 b/s) triggered a rush stir'
+    run_window = log[run_at:]
+    if not re.search(r'\[person\][^\n]* person stirs why=rush ', run_window):
+        return 'sprint (5.6 b/s) did not trigger a rush stir'
+    attitudes = set(re.findall(r'\[person\][^\n]* attitude \w+ -> (\w+) ', log))
+    if len(attitudes) < 2:
+        return f'expected distinct attitudes across the six bodies, got {sorted(attitudes)}'
+    if not re.search(r'\[social\][^\n]* human (?:curious approach|ingratiate|insolent shoo) ', log):
+        return 'expected at least one curious, ingratiate, or insolent act'
+    return None
+
+
+_pa_walk = _pa_steps(60, 0, 12, 0, 4.5, 4.3)
+_pa_run = _pa_steps(160, 0, 10, 0, 3.0, 5.6)
+add('person_attitudes', 'meadow', '林边草地六种性情与身份面对你：走近、跑近与挨打', '六种态度面对你',
+    '林边开阔草地上站着六只性格与身份不同的油库里：友善好奇的流浪灵梦、有主有礼貌的妖梦、机灵警惕的野生爱丽丝、嚣张嘴臭的野生魔理沙、胆小怕生的野生帕秋莉、胆小想讨好的流浪橙。'
+    '你可以自己走近、疾跑冲近，再空手轻打嚣张的魔理沙一下，看它们各自怎样分阶段反应。',
+    '约 30 秒，按步骤操作', [
+        yk('reimu', -4.5, 0, 'pa_curious', uuid=_PA_IDS['curious'], label='友善好奇·流浪', nutrition=90, energy=95, social_wait=0,
+           boldness=75, friendliness=85, intelligence=75, self_control=60, attachment=65, yaw=0, lead=True,
+           extra='YukkuriPet:{TownRoots:1b}'),
+        yk('myon', -1.8, -1.5, 'pa_owned', uuid=_PA_IDS['owned'], label='有主礼貌', nutrition=90, energy=95, social_wait=0,
+           boldness=55, friendliness=75, intelligence=65, self_control=85, attachment=75, yaw=0),
+        f'data modify entity {sel("pa_owned")} {OWNED} set value {{Use:"companion",OwnerKind:"npc",Owner:{uuid_nbt(uid("person_attitudes", "keeper"))}}}',
+        yk('alice', 1.8, -1.5, 'pa_clever', uuid=_PA_IDS['clever'], label='机灵谨慎·野生', nutrition=90, energy=95, social_wait=0,
+           boldness=55, friendliness=50, intelligence=92, self_control=70, attachment=45, yaw=0),
+        yk('marisa', 4.5, 0, 'pa_cocky', uuid=_PA_IDS['cocky'], label='嚣张嘴臭·野生', nutrition=90, energy=95, social_wait=0,
+           boldness=92, friendliness=18, intelligence=45, self_control=20, attachment=20, yaw=0),
+        yk('patchouli', -3.0, -3.5, 'pa_wild_shy', uuid=_PA_IDS['wild_shy'], label='胆小怕生·野生', nutrition=90, energy=95, social_wait=0,
+           boldness=20, friendliness=50, intelligence=55, self_control=65, attachment=55, yaw=0),
+        yk('chen', 3.0, -3.5, 'pa_timid_stray', uuid=_PA_IDS['timid_stray'], label='胆小讨好·流浪', nutrition=90, energy=95, social_wait=0,
+           boldness=15, friendliness=55, intelligence=45, self_control=50, attachment=60, yaw=0,
+           extra='YukkuriPet:{TownRoots:1b}'),
+    ], env=DAY, vantage=(0, 12, 180, 12),
+    reads=[('读六只态度', 'yukkuri status @e[tag=scn,type=#mcylab:yukkuri,distance=..20]')],
+    smoke=dict(ticks=520, verify=_person_attitudes_verify,
+               commands=[
+                   (10, 'execute positioned ~0 ~ ~12 run yukkuri scenario tool_operator enter'),
+                   *_pa_walk,
+                   (_pa_walk[-1][0] + 1, 'execute positioned ~0 ~ ~4.5 run yukkuri scenario tool_operator move'),
+                   (145, 'execute positioned ~0 ~ ~10 run yukkuri scenario tool_operator move'),
+                   (159, 'say MCYATT_RUN_BEGIN'),
+                   *_pa_run,
+                   (_pa_run[-1][0] + 1, 'execute positioned ~0 ~ ~3.0 run yukkuri scenario tool_operator move'),
+                   (240, f'execute at {sel("pa_cocky")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
+                   (242, f'damage {sel("pa_cocky")} 1 minecraft:player_attack by @e[type=minecraft:player,name=MuseumOperator,distance=..64,limit=1]'),
+                   (460, 'yukkuri scenario tool_operator leave'),
+               ],
+               expect=[r'\[person\][^\n]* attitude \w+ -> \w+ person=',
+                       r'\[person\][^\n]* person stirs why=rush '],
+               forbid=[r'\[body\][^\n]* death settled']))

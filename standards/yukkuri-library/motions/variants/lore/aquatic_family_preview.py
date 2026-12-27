@@ -51,16 +51,16 @@ def main():
     with zipfile.ZipFile(args.minecraft_resources) as jar:
         apple = Image.open(io.BytesIO(jar.read('assets/minecraft/textures/item/apple.png'))).convert('RGBA')
     panels = [
-        ('boat_feed_young', .16, 'hat_cradle', 'day', '取食：从帽粮取出真实的一份'),
-        ('boat_feed_young', 1.35, 'eat', 'day', '接食：子油开始咀嚼'),
-        ('boat_nuzzle', 1.15, 'nuzzle', 'day', '亲昵：停桨安抚，子油回应'),
+        ('boat_mouth_feed_press', .16, 'hat_cradle', 'day', '取食：从帽粮取出真实的一份'),
+        ('boat_mouth_feed_press', 1.35, 'eat', 'day', '接食：子油开始咀嚼'),
+        ('boat_cheek_rub', 1.15, 'nuzzle', 'day', '亲昵：停桨安抚，子油回应'),
         ('aquatic_hat_care', 1.3, None, None, '返岸：甩水理帽，保持大帽尺寸'),
     ]
     for index, (clip, time, child_clip, region, _) in enumerate(panels):
         model = shore if region is None else parent
         mesh = vertices(model, clip, time)
         parent_rot = np.eye(3)
-        if clip in ('boat_feed_young', 'boat_nuzzle'):
+        if clip in ('boat_mouth_feed_press', 'boat_cheek_rub'):
             pos = seats[region]; yaw = math.degrees(math.atan2(-pos[0], -pos[2]))
             blend = min(1, time/.4)*min(1, max(0, (2.4-time)/.4)); parent_rot = P.euler([0, yaw*blend, 0])
             # Only the body turns. The hat is a separate stationary vessel in the game, too.
@@ -82,7 +82,7 @@ def main():
                 mat = np.eye(4); mat[:3, :3] = P.euler([0, yaw, 0])*size
                 mat[:3, 3] = P.euler([0, yaw, 0])@mouth[:3]*size+pos
                 mesh = np.r_[mesh, item_quad(mat, .14)]
-        if clip == 'boat_feed_young' and time < 1.2:
+        if clip == 'boat_mouth_feed_press' and time < 1.2:
             tip = next(i for i, b in enumerate(model.model['bones']) if b['name'] == 'hand_right_tip')
             pivot = np.array(model.model['bones'][tip]['pivot'])
             grip = model.last_matrices[tip].copy()

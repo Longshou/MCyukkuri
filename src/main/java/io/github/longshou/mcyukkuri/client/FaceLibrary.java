@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.entity.YukkuriView;
+import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.HashMap;
@@ -20,6 +21,7 @@ final class FaceLibrary {
     private static Map<String, Integer> cycles;
     private static Map<String, String> labels;
     private static Set<String> openMouth;
+    private static Map<String, String> marks;
 
     static JsonObject reload(ResourceManager manager) {
         try (var reader = manager.getResourceOrThrow(MCYukkuri.id("yukkuri_presentation/face_library.json")).openAsReader()) {
@@ -44,7 +46,10 @@ final class FaceLibrary {
             }
             var open = new HashSet<String>();
             for (var face : library.getAsJsonArray("open_mouth")) open.add(face.getAsString());
+            var kept = new HashMap<String, String>();
+            for (var mark : library.getAsJsonObject("marks").entrySet()) kept.put(mark.getKey(), mark.getValue().getAsString());
             openMouth = open;
+            marks = kept;
             selectable = faces;
             cycles = durations;
             labels = names;
@@ -61,6 +66,11 @@ final class FaceLibrary {
 
     /** Faces whose open mouth cannot coexist with an item held in the mouth (registry `open_mouth`). */
     static boolean openMouth(String face) { return openMouth.contains(face); }
+
+    /** The symbol a face keeps at the temple (registry `mark`), "" without one; the stare of a hunter at its prey is no anger. */
+    static String mark(YukkuriView entity, String face) {
+        return entity.getVariant().isPredator() && face.equals(StateOverrides.activity("hunt.stare")) ? "" : marks.getOrDefault(face, "");
+    }
 
     static String expression(YukkuriView entity, String expression) {
         if (!selectable.get(entity.assetId()).contains(expression)) {

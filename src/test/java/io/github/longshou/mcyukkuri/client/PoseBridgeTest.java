@@ -69,7 +69,7 @@ class PoseBridgeTest {
     }
 
     @Test void aNuzzlePartsInEightTicksWhereverTheClockOfTheStandIs() {
-        for (String side : new String[]{"snuggle_left", "snuggle_right_small"}) {
+        for (String side : new String[]{"snuggle_left", "snuggle_right"}) {
             draw(side, false, 0, 8);
             rig[0][0] = 8;
             state.sample(BLEND, side, false, 4, 1, 1, 4, 0, fit, true);

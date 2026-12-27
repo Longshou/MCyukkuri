@@ -2,7 +2,7 @@
   "status": "approved",
   "date": "2026-09-12",
   "user_confirmation": "作为标准表情保存吧",
-  "count": 121,
+  "count": 155,
   "entries": [
     {
       "id": "neutral",
@@ -749,6 +749,244 @@
       "label": "起床气",
       "preset": "expressions/presets/grumpy_wake.json",
       "note": "filed from drafts/face-parts after user review 2026-12-17"
+    },
+    {
+      "id": "feeding",
+      "code": "F51",
+      "label": "小嘴喂食",
+      "preset": "expressions/presets/feeding.json",
+      "note": "care acts round 2, pending user review 2026-12-26"
+    },
+    {
+      "id": "suckling",
+      "code": "F52",
+      "label": "小嘴接食",
+      "preset": "expressions/presets/suckling.json",
+      "note": "care acts round 2, pending user review 2026-12-26"
+    },
+    {
+      "id": "gloating",
+      "code": "F32",
+      "label": "得意忘形",
+      "preset": "expressions/presets/gloating.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-26"
+    },
+    {
+      "id": "disappointed",
+      "code": "F33",
+      "label": "泄气",
+      "preset": "expressions/presets/disappointed.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-26"
+    },
+    {
+      "id": "forlorn",
+      "code": "F34",
+      "label": "落寞",
+      "preset": "expressions/presets/forlorn.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-26"
+    },
+    {
+      "id": "indignant_start",
+      "code": "F35",
+      "label": "吓一跳又火大",
+      "preset": "expressions/presets/indignant_start.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-26"
+    },
+    {
+      "id": "guard_roar",
+      "code": "F36",
+      "label": "护亲怒吼",
+      "preset": "expressions/presets/guard_roar.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-26"
+    },
+    {
+      "id": "guard_tremble",
+      "code": "F37",
+      "label": "含泪也不退",
+      "preset": "expressions/presets/guard_tremble.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-26"
+    },
+    {
+      "id": "humiliated",
+      "code": "F38",
+      "label": "又气又羞",
+      "preset": "expressions/presets/humiliated.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-26"
+    },
+    {
+      "id": "bluster",
+      "code": "F39",
+      "label": "嘴硬心虚",
+      "preset": "expressions/presets/bluster.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-26"
+    },
+    {
+      "id": "cold_look",
+      "code": "F40",
+      "label": "冷眼看着",
+      "preset": "expressions/presets/cold_look.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-26"
+    },
+    {
+      "id": "sulky_loser",
+      "code": "F41",
+      "label": "输了憋着气",
+      "preset": "expressions/presets/sulky_loser.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-26"
+    },
+    {
+      "id": "dread_for",
+      "code": "F42",
+      "label": "怕它出事",
+      "preset": "expressions/presets/dread_for.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-26"
+    },
+    {
+      "id": "holding_tears",
+      "code": "F43",
+      "label": "憋住眼泪",
+      "preset": "expressions/presets/holding_tears.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-26"
+    },
+    {
+      "id": "good_loser",
+      "code": "F44",
+      "label": "输得服气",
+      "preset": "expressions/presets/good_loser.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-26"
+    },
+    {
+      "id": "look_up_curious",
+      "code": "F45",
+      "label": "抬头打量人",
+      "preset": "expressions/presets/look_up_curious.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-26"
+    },
+    {
+      "id": "begging_mercy",
+      "code": "F46",
+      "label": "重伤求饶",
+      "preset": "expressions/presets/begging_mercy.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-26"
+    },
+    {
+      "id": "listening",
+      "code": "F47",
+      "label": "竖耳细听",
+      "preset": "expressions/presets/listening.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-26"
+    },
+    {
+      "id": "caught_mouthful",
+      "code": "F48",
+      "label": "含食难为情",
+      "preset": "expressions/presets/caught_mouthful.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-26"
+    },
+    {
+      "id": "one_eye_peek",
+      "code": "F49",
+      "label": "挨打偷瞄",
+      "preset": "expressions/presets/one_eye_peek.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-26"
+    },
+    {
+      "id": "speechless",
+      "code": "F50",
+      "label": "无话可说",
+      "preset": "expressions/presets/speechless.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-26"
+    },
+    {
+      "id": "wary_squint",
+      "code": "F53",
+      "label": "眯眼提防",
+      "preset": "expressions/presets/wary_squint.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-26"
+    },
+    {
+      "id": "wary_turned",
+      "code": "F54",
+      "label": "斜眼提防",
+      "preset": "expressions/presets/wary_turned.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-26"
+    },
+    {
+      "id": "fawn_stiff",
+      "code": "F55",
+      "label": "眯眼干笑",
+      "preset": "expressions/presets/fawn_stiff.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-26"
+    },
+    {
+      "id": "fawn_aside",
+      "code": "F56",
+      "label": "嘴笑眼躲",
+      "preset": "expressions/presets/fawn_aside.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-26"
+    },
+    {
+      "id": "drawn_recoil",
+      "code": "F57",
+      "label": "恶心闭眼",
+      "preset": "expressions/presets/drawn_recoil.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-26"
+    },
+    {
+      "id": "drawn_peek",
+      "code": "F58",
+      "label": "恶心又偷看",
+      "preset": "expressions/presets/drawn_peek.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-26"
+    },
+    {
+      "id": "drawn_frown",
+      "code": "F59",
+      "label": "皱眉犯馋",
+      "preset": "expressions/presets/drawn_frown.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-26"
+    },
+    {
+      "id": "starved_white",
+      "code": "F60",
+      "label": "饿翻白眼",
+      "preset": "expressions/presets/starved_white.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-26"
+    },
+    {
+      "id": "feigned_innocence",
+      "code": "F61",
+      "label": "装没事",
+      "preset": "expressions/presets/feigned_innocence.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-26"
+    },
+    {
+      "id": "admonish",
+      "code": "F62",
+      "label": "正经告诫",
+      "preset": "expressions/presets/admonish.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-27"
+    },
+    {
+      "id": "pleased_aside",
+      "code": "F63",
+      "label": "嘴硬",
+      "preset": "expressions/presets/pleased_aside.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-27"
+    },
+    {
+      "id": "search_here",
+      "code": "F64",
+      "label": "边找边看",
+      "preset": "expressions/presets/search_here.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-27"
+    },
+    {
+      "id": "search_there",
+      "code": "F65",
+      "label": "边找边看（另一边）",
+      "preset": "expressions/presets/search_there.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-27"
     }
   ],
   "deferred_ids": [],
@@ -791,7 +1029,6 @@
     "expressions/parts/3b9c6d89915676f44eaa.png": "b1cdf7a3198de094dbf800158d5ff4337416c0e2cddca8bde844f24e2507468c",
     "expressions/parts/3ebf6c7bfe6b460cd049.png": "4e668473aea4f204596a09b1b5e95a911fdcfacc8b088afd267e6015a987c898",
     "expressions/parts/485d013f2c55cd7c245a.png": "e7a4d994befa4563ffb186c86ee54266f050cfb61eb7d6b8157c189cd6584b11",
-    "expressions/parts/48de96a6e005fcba17dd.png": "2aa34c2c4a90cefca89e2a8676368196aa06a3e70c5692acadf9436df91211b7",
     "expressions/parts/49f8cbd04c7b4262afc2.png": "a3c3b4351cda1dc7014b55b62275ed986727de228bdc144e7b535a024cc9871f",
     "expressions/parts/4a98859cf98b258429a1.png": "d8a8ca30da49173da33ed60a368515c573e9538cdc49847cd90110b37b4252b6",
     "expressions/parts/4f872d58d23bdb669e29.png": "3eaff351e1c8cce64ebc8d05640c19f2c4d9d9d052a90492517614130ffa9db8",
@@ -894,9 +1131,9 @@
     "expressions/presets/cry.json": "11c28e532b1acea36c286da50bcec2a750ec7ee2a3877eaaa84c5cd5b70d172d",
     "expressions/presets/cry_b.json": "dfea0507f6269e93c4880e9b8b4533027d2ceebf5c315d52e5e511eb4b5859cc",
     "expressions/presets/dead_tongue.json": "0bc7f19b72dc074fc72ccbc47dd3de64e125b4f926cd2e02beb6b51da567953f",
-    "expressions/presets/down_angry.json": "e4976ac8592b9ae85e9b656854b8a18834b6aadce3e6c857d456939535d68591",
-    "expressions/presets/drool.json": "d2be600bc894e04cfa7f38c09852355cd04adb57743dadea75278096f135159a",
-    "expressions/presets/drool_b.json": "851e143841e012c01d775244a64086522c639db598452038cd1a8c84ffcb4dff",
+    "expressions/presets/down_angry.json": "7c1166fa748966bef70e0cf9addf72f4b714187b0a227a4e1c978e7ab69fa8df",
+    "expressions/presets/drool.json": "bcf289b049efdf6bcf8e1e88d753cd7bb8fb263440f4328c5fce77771eb9ecc2",
+    "expressions/presets/drool_b.json": "fc9c8fb3ceedd3518d48ec3bb32b6e8d6e09d1ee69e428387267e495e23c9922",
     "expressions/presets/dry_dead.json": "bdb8e7fc7a952031c7c3d18baf32aaadd412daa662852ef74af48f4d5885dbff",
     "expressions/presets/dull.json": "3a6ac1f1e9115396ff4c9c94b99ff2ad870acf804b6003e9cdddf0d15a7a5e45",
     "expressions/presets/dying.json": "081a5c11c40c1ac56756a67c597894751f9b9a0529391c23016fae0486584672",
@@ -920,8 +1157,8 @@
     "expressions/presets/old_dead.json": "7923307765059947840679b51427fe09b76f4dbcfdd1a4d8d930f9fdc9052d9f",
     "expressions/presets/open_cry.json": "7c464e104eba601ea08a0b32bab1b42cbcf56226a340707c8502c43594fad46e",
     "expressions/presets/open_cry_b.json": "1cfc873f27abb1b593ef5432fc86bd3b9f8f2473e44b92dc5f7f3865c92ff80a",
-    "expressions/presets/open_drool.json": "6da8e1728324bf44521bacf1f64c90bdce132d9f07d5525244b6a21217a3888d",
-    "expressions/presets/open_drool_b.json": "a5638f569ae8e6cbcc63ebed19700cb5f1291f2945fab907ed9620845f0edb30",
+    "expressions/presets/open_drool.json": "1a41b9d510eeed35f0e7ba3d852ab9434db0763e2199beb01bb7ac5f64accf7e",
+    "expressions/presets/open_drool_b.json": "4c96a293365e26ae50788f543687b091197609ea0d7cfabc25d7225907a54180",
     "expressions/presets/open_smile.json": "f0e32ebeb795c45aa8bb2f8a5f3c1f49e7167bc26045359f00d8bbcb30754c7f",
     "expressions/presets/pin_cry.json": "36f9398a4aef978e4f342a07f191b5d0f37519bc1fb425098cc0c880a9a55680",
     "expressions/presets/pin_cry_b.json": "5b17cbd01c31027e6c8bc290b1976b0e27e325252d390c3e612aad76fe4466e9",
@@ -934,9 +1171,9 @@
     "expressions/presets/satisfied.json": "fcb716ecf4c70cbbbbbc298261b1f2d3d20bd9aa6578d38af56620c2656faac9",
     "expressions/presets/side_teary.json": "55d34686d9e425eb4b8d7544e32a29189660bca16245fe950fb5230692765af3",
     "expressions/presets/side_teary_b.json": "0d51f21f4ed3a577c190ea04d6a4934c41f8edcc0d27dde4e6ed5c855db33920",
-    "expressions/presets/sleep.json": "b01b3f7c6512ea1007bb951c106e66a9b21954d148a9c2ac09485fcbb009059b",
-    "expressions/presets/sleep_b.json": "b15d11c595335a7a50bfe7d9dc37ce4e9009d8bd68966a63c49f0497fc35c58b",
-    "expressions/presets/sleepy.json": "8f81959cc509f6756969aed0b2e8a165098bfdbfa6b5162082a8874634297388",
+    "expressions/presets/sleep.json": "747263f37e20d2d7d254e555bbd5979b284e87ebeedc9e694d567705372ce60f",
+    "expressions/presets/sleep_b.json": "74323620c74d3ae0e913b6b6c0817244d7cd371e186b4db37680f5d8adc2bda6",
+    "expressions/presets/sleepy.json": "664e1b32081dbee5e5f7c711674d42b1d568eb0cf89df4d76f181ca22d09e2dc",
     "expressions/presets/smug.json": "c1ae5fde05e4b9b3edf1371a3c39f83a932f29615c1eb226eb1d4f9e3ab8191a",
     "expressions/presets/squashed.json": "a0f81896873362c30e37ea39e40520cfd72f4fc332aa289bfab7ab314c5cad5a",
     "expressions/presets/squeezed_cry_tears.json": "0238a6dab31433d2aed4df9f6f75f6f98a7a6b3ab5334b0561794feefc579738",
@@ -957,7 +1194,7 @@
     "expressions/presets/teary_tongue_b.json": "a245d79d119a5afff6cbf40f80b06994ada8da11566c7094cd2258ab8f6dfae8",
     "expressions/presets/tongue_cry.json": "9ff689283c84d690b3b2ebdce584d4e4be222c9ae36c1c0b0bfbd00415f6138e",
     "expressions/presets/tongue_cry_b.json": "656ab3576fe49502099d3cf0005ee5f4d8b4f5793803d5c23d3c2e5224e846f9",
-    "expressions/presets/waking.json": "0cf4a512e87f8fa99559c3fb3c5ec650f9d91dc402239859eaf8e3e044e2b270",
+    "expressions/presets/waking.json": "c09168e36c2a584354aac4badfaaa97a8af769dc3f78e34bb7593ca2f441ff63",
     "expressions/presets/yawn.json": "2da7307e55b7a2207ff240c3dc6f432a1b33a4c30cd0ca8bc2c602add95033f1",
     "expressions/presets/yawn_b.json": "be3d1106cb52d23e35e2d238d179c3115e027f1d3f8b0d2003994501ab3203a7",
     "expressions/variants/dull/a.json": "f4cbb2488bb0091e8690eb6bbfd13259323d88e163dfc5a171175f59c7d3c1da",
@@ -1068,7 +1305,76 @@
     "expressions/thumbnails/grumpy_wake.png": "ddf8bec593fafecc531a98f1d05ce69fd6ca1fac08d6f8bbe797e1eead2a4744",
     "expressions/parts/0f417ed2d4feb139fe26.png": "39c7924fae9b90b22468ac3b0a62b443d58011234e4d34988e34db33f4ec1f7f",
     "expressions/parts/b264b54ca9cb1c185a10.png": "98019991484f9981b197a6ac664415224f6971b105f926f35836fe8a6ec0af4d",
-    "expressions/parts/d6891b16fb1eadab121f.png": "8f5753329022ee20cb5303a39dd8871ef7064116e1e4035601a6ae8287041004"
+    "expressions/parts/d6891b16fb1eadab121f.png": "8f5753329022ee20cb5303a39dd8871ef7064116e1e4035601a6ae8287041004",
+    "expressions/presets/feeding.json": "1924273e977f26ec95f4d468688c946d76793c51d6ae7d1a30bdf287a9fa4b59",
+    "expressions/thumbnails/feeding.png": "7c4255386df0f25920154a35c1419221d8d2189657375b493cc3f81f1cbe6150",
+    "expressions/presets/suckling.json": "5b042ada3d27748b12d2b0736778c80dda685cc2706edd8beb938d99bbdbedef",
+    "expressions/thumbnails/suckling.png": "e87ab55d1f32d765d4d5c99c82cd70e403929907ce09e3ae39e8c4df797baf3f",
+    "expressions/presets/gloating.json": "a1ab4b586b68e7a0aa6fde241bb3e3d293f0dd01580639b9b7130b453f6da644",
+    "expressions/thumbnails/gloating.png": "5ccd412c1a5b7ac48788836cad002bad0bc43b301932e04d4efd2687daf1ca6c",
+    "expressions/presets/disappointed.json": "411baca7889037071c47e97360c93bf8ef484076f56bee36a9abd6779f741519",
+    "expressions/thumbnails/disappointed.png": "f9bcf508edd5bad44e507bbbddf908ec9a0e7c68b4127bb71601345861e2621a",
+    "expressions/presets/forlorn.json": "97e6744490e400e5066b39fd03dde9f5d9f0f44eed4c634e23e17ee1e016ac66",
+    "expressions/thumbnails/forlorn.png": "47eec5009c294ab4583ddeecfb6d2a7188eba3bf74c79fe4d7be421bedb680c3",
+    "expressions/presets/indignant_start.json": "1ea766fc6f92f9b6734ea2cbe53758d94aad0d939f195a0b41192edcfeba9523",
+    "expressions/thumbnails/indignant_start.png": "be459394c3d635fcca10c252c2f927b0460d3380f3e86c4975821a5d69c71bca",
+    "expressions/presets/guard_roar.json": "bd37254f4bbef8c851fef1705c63cfff6d29de4facffc6b17df2ef873ba07a48",
+    "expressions/thumbnails/guard_roar.png": "c2c1d3f84e99983759e4d7cef020b4d3a6fd6d22b977e723f30ed510ed2e9cf2",
+    "expressions/presets/guard_tremble.json": "54f68213ff856ff12db88d2f16cd48d08ef72dd0455547a7b8873ed2bcef9838",
+    "expressions/thumbnails/guard_tremble.png": "5133e2b07c79360e43d9951a2d6847bae162e928575739db0ad1db028db67558",
+    "expressions/presets/humiliated.json": "b019d06c0c560ecfe4c6c49abdb4aba5877110862ea6f2652de973f5c43e5b5d",
+    "expressions/thumbnails/humiliated.png": "0d2d4b2a902edbd0679b698a9e9d8d49268863db471f8a20ae8c187de8fef5ea",
+    "expressions/presets/bluster.json": "1d9566f1078c20261b5d13d862bdecae210c1a9592cbc4565b02438ff33dbdc9",
+    "expressions/thumbnails/bluster.png": "01638e6ef09083844d515d4e20a5c56255a97ae9d56d7ebe75ac73b6466c2539",
+    "expressions/presets/cold_look.json": "15751437cf6c7d836a48db6de46ea03b0b45746dc89aefa2d30afc30b281632b",
+    "expressions/thumbnails/cold_look.png": "f4dfc2c1a5e8d2a8da3f6dc0059871c7eb80d1d569bef97fc0d60473deb27802",
+    "expressions/presets/sulky_loser.json": "f227b2e2db57e0aa761174b573854d34e4f7d182514fc7dc694c6f9f9855a700",
+    "expressions/thumbnails/sulky_loser.png": "852d6990be73115b0a99f41724936ac71f53ab61a1798297aa2aa972a6a4b3ad",
+    "expressions/presets/dread_for.json": "009be5a465363dda7e3dd254537f9f256699193ce8907d3e164a93056411c53d",
+    "expressions/thumbnails/dread_for.png": "1b0be84252ad2e69cd94375514cdaa33958fd35c66c6ee0f0161473c176defdb",
+    "expressions/presets/holding_tears.json": "0931d9bbeee6be193345b8b4251312c0b92e4614c144c1421e2815fe027327b8",
+    "expressions/thumbnails/holding_tears.png": "15f3d657991f544c1c42ce6789ccff8ff1ccf7e240587f3d41a5da763cf06280",
+    "expressions/presets/good_loser.json": "2446f343f3cbdabc5ce0d46be6b699cb758e43162f22a5debc4126fce226032e",
+    "expressions/thumbnails/good_loser.png": "8d642990b1d7824c67ada82abd8aa4022ad48b0beccbd55c98ff1da9ded9b733",
+    "expressions/presets/look_up_curious.json": "cc376d495a2f24abe02a587b17177752c4073478bedd6c7aca56ad49af3ba56b",
+    "expressions/thumbnails/look_up_curious.png": "4ee43d7cb8bc2c141243ef931a6af0a726135186e09c8ac4034b2df0a1cb482d",
+    "expressions/presets/begging_mercy.json": "f1552fee50ba36518462016777810b672e6707e54c25ed9539bb47093dee55af",
+    "expressions/thumbnails/begging_mercy.png": "8b203925b394a3f3b8e1d29b906171b390b3dbb62fc1290c05f1be9b77b0dab3",
+    "expressions/presets/listening.json": "fd6fa63f917dc9ffe1c400d9d7421d31226d484e4010944e4d3592716710812f",
+    "expressions/thumbnails/listening.png": "81281466c358344a70a88ec3589dc47ca9fb8e453baecacbe67f0ee599480fbc",
+    "expressions/presets/caught_mouthful.json": "dfecf7ebc7e4875903a83444314d9b7a502d435c1cad5302ff81cfd67bcadc14",
+    "expressions/thumbnails/caught_mouthful.png": "2dd64f2f7cc32df91c5269e76af412d6d85b824893b65bb6396749249331c9a8",
+    "expressions/presets/one_eye_peek.json": "b0dacd9939277fdba16eeec46b53d37e55ce9333d68a2f417f9dd681f99cddf7",
+    "expressions/thumbnails/one_eye_peek.png": "ee36778a8f7031bd70bedcd537e9eba15b681425ea0fe53903fb2917a9f6ce0e",
+    "expressions/presets/speechless.json": "7c09e997465e627f42a0887fcc4ee4e2c3ac15f6d05cc51a85b375d26669992e",
+    "expressions/thumbnails/speechless.png": "309dcaf14838000aba146425a1ef8d35f9d9a7ecaba3d553da31bcf9f8d16d19",
+    "expressions/presets/drawn_frown.json": "ad51576dbd3a1420ab0a247a5131e3ecb10a6870a5dbc9c79e41cf45369f077f",
+    "expressions/presets/drawn_peek.json": "36a2cec0f889bd66f5392f515a7c64214820cced94b969f3ee073761bc4ddf86",
+    "expressions/presets/drawn_recoil.json": "ddbc58cc161e0988e9ed702e3ee4cbb52d356bc08e36fad998b10c612cd0503c",
+    "expressions/presets/fawn_aside.json": "ac0ef47b6ddb72323a09cf9096ef50bb07e431f9b2d509f801e63f2c476fe6a4",
+    "expressions/presets/fawn_stiff.json": "d3cde9ab0b05b8cfb572520f3f9cdfd64edab9881be13866d4b694c33fca834f",
+    "expressions/presets/feigned_innocence.json": "a4e66b2a36dc71bbfba18497732ae1559e2a6d349e971df954d3540c9beab655",
+    "expressions/presets/starved_white.json": "aa57cddd2d22ac109089841b1a1720524258f0a6c8f58feb18a32397e98c1932",
+    "expressions/presets/wary_squint.json": "499ca0aa97f6e8ba05d947364da39e450d4a04b1037ac9ed4efa64f98f3ab058",
+    "expressions/presets/wary_turned.json": "2051d9eae59c9c4168604588646204d1b74c84d685ae90906f265ea83ee99ca6",
+    "expressions/thumbnails/drawn_frown.png": "b689cb4e9597c967d782ce79fc495294aaefc335d66867a81be9380741a79a72",
+    "expressions/thumbnails/drawn_peek.png": "b61e490f569a7166ac7270553af91e963571cd8277ce70337aa7687381ac8038",
+    "expressions/thumbnails/drawn_recoil.png": "13d0f31652182546652130bb284f6b78108b60c0362a2265f6ec92f6777903fe",
+    "expressions/thumbnails/fawn_aside.png": "f776fef6a8a23431f8065578190b6c1f81c7ac8527d3d78146cd19735a203e2d",
+    "expressions/thumbnails/fawn_stiff.png": "dfe831c0543e225a47159dc1086f2cbdb2f82920c1267196e096dc0ad504bfd6",
+    "expressions/thumbnails/feigned_innocence.png": "875e3e41c02113b69c607441b2379bc957fdadecfd6f2d1750edbba64341b77d",
+    "expressions/thumbnails/starved_white.png": "9ae223e2a332a352833b4cbb3a7c78223729dbed482f583257231656b7bb26e9",
+    "expressions/thumbnails/wary_squint.png": "d9cc007600ce4255b3e301169dbc5755ee3aff0dd5d2d18a2bec5e4cecc4f97c",
+    "expressions/thumbnails/wary_turned.png": "d11295c0b2949c2e0905e4a1da4c81bd03bf7fba3dff83352e1cd83da47ea890",
+    "expressions/presets/admonish.json": "01ea284a78bcf42f486d324b62ed1a090e43aa261c66fbacce93f1589fe5909d",
+    "expressions/thumbnails/admonish.png": "8522834d29eb9e2907ef65b95d2e66a999590e3c689f7fff0cc9eedeca384c51",
+    "expressions/presets/pleased_aside.json": "07e296fea7f870c01adf25d7b8cad7191b8f1a2397d94da374ce74a0f8f4c3ba",
+    "expressions/thumbnails/pleased_aside.png": "50b40e17f0efe477ffd1660a8add50f126514953e97d5090123c799c7e89081c",
+    "expressions/thumbnails/down_angry.png": "d49ee9c81cccf17c0353d1172118aacd57d266cc745d2457e5093d2e37197560",
+    "expressions/presets/search_here.json": "09fcd5b1ba2c7a87b038fc499108bdd537858fed2fb5f3ad25f9b906e02bd3e4",
+    "expressions/thumbnails/search_here.png": "be0d7e53a49343add5961235a685b1f7846b20f31dab3fb7f74fe905531fb4a7",
+    "expressions/presets/search_there.json": "af0403d638792c521e7e80482b1cb92121bf66f777b4e236e128b18b4bb14618",
+    "expressions/thumbnails/search_there.png": "84ecca30c05a10c5eb63221e9e4111094116097129259383dfe5c5203e74cda5"
   },
   "exports": {
     "assembled/alice/index.html": "b961aa40dc7b51ea1276104cc88fdd30d6da16908d3a04c186f82269316c17a3",

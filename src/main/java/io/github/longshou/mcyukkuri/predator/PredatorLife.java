@@ -16,7 +16,13 @@ import io.github.longshou.mcyukkuri.world.SearchBudget.Result;
 
 
 import io.github.longshou.mcyukkuri.life.CombatCourage;
+import io.github.longshou.mcyukkuri.intent.Attempts;
 import io.github.longshou.mcyukkuri.intent.Chooser;
+import io.github.longshou.mcyukkuri.predator.PredatorHuntChoice.RecoveryPlan;
+import io.github.longshou.mcyukkuri.predator.PredatorHuntChoice.RoofContext;
+import io.github.longshou.mcyukkuri.predator.PredatorHuntChoice.RoofOpening;
+import io.github.longshou.mcyukkuri.predator.PredatorHuntChoice.RoofTactic;
+import io.github.longshou.mcyukkuri.predator.PredatorHuntChoice.StruckOutcome;
 import io.github.longshou.mcyukkuri.intent.Commitment;
 import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Drive;
@@ -121,6 +127,7 @@ import java.util.Objects;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -251,7 +258,23 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private long searchUntil;
     /** Waypoints of an aerial prey-search orbit around {@code searchSpot} (WT-27). */
     private List<Vec3> searchSweep = List.of();
-    private int searchIndex, searchLegTicks;
+    private int searchIndex, searchLegTicks, searchLaps;
+    private boolean aerialSearchDone;
+    /** After breaking off from a blow, delays voluntary new hunts until settled/recovered and tracks wound licking. */
+    private long breakOffUntil;
+    private boolean recoveringFromBlow;
+    private boolean blowLicked;
+    private int lickTicks;
+    /** Perceived roof opening and occupants when prey is last seen under a solid roof. */
+    private record RoofProbe(Vec3 spot, Vec3 outside, Vec3 inside, RoofOpening opening,
+                             Vec3 perch, int seenInside, int armedInside, YukkuriEntity otherPrey,
+                             WorldSignature sig) {}
+    private Attempts roofAttempts = new Attempts(5);
+    private BlockPos roofAttemptsSpot;
+    private RoofTactic roofTactic;
+    private RoofProbe roofProbe;
+    private boolean roofReachedInside;
+    private int roofWalkTicks;
     /** Stoops since the last landed bite that pulled away without one; each one moves the next approach to the other side. */
     int missedStoops;
     private String restReason = "";
@@ -305,7 +328,19 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** True while visibly hunting, stalking, or attacking prey (excludes perching, eating, resting and nestling hops). */
     public boolean huntingNow() {
         return menacing() && (pursuing() || task == Task.SEARCH_PREY || task == Task.THREAT_DIVE
-                || task == Task.PROWL && searchSpot != null || bittenPrey != null);
+                || task == Task.PROWL && (searchingSpot() || roofTactic == RoofTactic.LAND_WALK_IN)
+                || bittenPrey != null);
+    }
+    /** True while pressing a hunt, dive, or active prey search: never wears a crying or frightened face over the hunt. */
+    public boolean pressingHunt() {
+        return menacing() && !animal.isInWaterOrBubble() && !animal.isOnFire() && !animal.fleeing()
+                && !animal.operations().active() && !animal.isLeashed() && !animal.isPassenger()
+                && !animal.mind().nonYukkuri() && hunting()
+                && (pursuing() || task == Task.SEARCH_PREY
+                        || task == Task.PROWL && (searchingSpot() || roofTactic == RoofTactic.LAND_WALK_IN));
+    }
+    private boolean searchingSpot() {
+        return searchSpot != null && animal.level().getGameTime() < searchUntil;
     }
     /** Shared prey-sight gate matching {@code PreyEyes} grass/fern concealment. */
     boolean seesPrey(YukkuriEntity target) {
@@ -369,12 +404,12 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             case TAKEOFF, CHASE -> prey == null ? "" : huntStare();
             case DIVE -> huntStare();
             case SEARCH_PREY -> huntStare();
-            case PROWL -> searchSpot != null ? huntStare() : "";
+            case PROWL -> searchingSpot() || roofTactic == RoofTactic.LAND_WALK_IN ? huntStare() : "";
             case THREAT_DIVE -> bite;
-            case SCAVENGE, EAT -> feedFace();
+            case SCAVENGE, EAT -> "wound_lick".equals(restReason) ? "" : feedFace();
             // Landing to eat (a kill of its own hunt or a fight, carrion): the feeding face, whichever rest brought her down; a full
             // hunter lands content, as it chews (the eat pause does not feed a body past 75).
-            case LAND -> pendingRest > 0 ? feedFace() : "";
+            case LAND -> pendingRest > 0 && !"wound_lick".equals(restReason) ? feedFace() : "";
             default -> biteTicks > 0 ? bite : "";
         };
     }
@@ -513,6 +548,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 && !animal.isLeashed() && !animal.mind().nonYukkuri();
     }
     public boolean wantsHunt() {
+        if (recoveringFromBlow && level().getGameTime() < breakOffUntil && animal.life().nutrition() >= CARRION_NUTRITION)
+            return false;
         return huntAllowed(huntEnergyLine()) && animal.life().nutrition() < huntLine();
     }
     /** Stamina a new hunt needs: the personality and hunger range of {@link PredatorStamina}, not one number. */
@@ -541,6 +578,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
      * order (here), and its own stamina (the landing in PredatorFlight at its rest line).
      */
     private boolean stillHunting() {
+        if (recoveringFromBlow && level().getGameTime() < breakOffUntil && animal.life().nutrition() >= CARRION_NUTRITION)
+            return false;
         return huntAllowed(finishing() ? finishFloor() : PredatorFlight.REST_ENERGY);
     }
     /** A hunter below its rest line that has already wounded this prey, close by, does not fly off tired: it keeps stooping at it, low, until it is dead, out of reach, or down to its finish floor. */
@@ -574,23 +613,54 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
      * This is deliberately separate from hunger: a full adult can still drive off an attacker.
      */
     public boolean retaliate(YukkuriEntity attacker) {
-        // Every blow is weighed anew: what it has come to fear of this one, and the strength it has left against it.
+        // Every blow is weighed anew: boldness, wound, burns, hunger, and the shared standsUpTo check.
         boolean stands = standsUpTo(attacker);
+        var cond = animal.body().condition();
+        var outcome = PredatorHuntChoice.afterBlow(animal.life().personality().boldness(),
+                animal.body().healthRatio(), cond.wound(), cond.burns(),
+                animal.life().nutrition(), huntLine(), stands);
+        boolean shakeOff = outcome == StruckOutcome.SHAKE_OFF;
         // Repeated hits from the same attacker acknowledge the existing defence without restarting its phase or deadline.
-        if (stands && retaliation && prey == attacker && retaliationReady()) return true;
-        if (!stands || !retaliationReady() || !visibleHuntable(attacker, true)
+        if (shakeOff && retaliation && prey == attacker && retaliationReady()) return true;
+        if (!shakeOff || !retaliationReady() || !visibleHuntable(attacker, true)
                 || !canFlyTo(attacker.blockPosition()) || !safeHuntDestination(attacker)) {
+            scheduleBreakOff(!shakeOff ? "blow_break_off" : "retaliation_refused");
             GameplayLog.limited(animal,"predator","retaliation_refused",200,
-                    "retaliation refused; attacker={} health={}/{} energy={} order={} ready={} stands={}", () -> new Object[]{
-                        attacker.getUUID(),animal.getHealth(),animal.getMaxHealth(),animal.life().energy(),order(),retaliationReady(),stands});
+                    "retaliation refused; outcome={} attacker={} health={}/{} wound={} energy={} order={} ready={} stands={}", () -> new Object[]{
+                        outcome,attacker.getUUID(),animal.getHealth(),animal.getMaxHealth(),cond.wound(),animal.life().energy(),order(),retaliationReady(),stands});
             return false;
         }
+        breakOffUntil = 0; recoveringFromBlow = false; blowLicked = false; lickTicks = 0;
+        GameplayLog.event(animal, "predator", "struck shake_off outcome=SHAKE_OFF attacker={} health={}/{} wound={} boldness={} nutrition={}",
+                attacker.getUUID(), animal.getHealth(), animal.getMaxHealth(), cond.wound(),
+                animal.life().personality().boldness(), animal.life().nutrition());
         interruptFounding();
         prey = attacker; food = null; corpse = null; destination = null;
+        clearRoofState();
         task = Task.TAKEOFF; mode(true, "struck_by " + attacker.getUUID());
         // The Goal may already be running for a previous target; reset its shared pursuit setup now.
         start();
         return true;
+    }
+    private void scheduleBreakOff(String reason) {
+        var p = animal.life().personality();
+        var cond = animal.body().condition();
+        int recover = PredatorHuntChoice.breakOffTicks(p.boldness(), cond.wound(), animal.body().healthRatio(),
+                animal.life().nutrition(), huntLine());
+        long until = level().getGameTime() + recover;
+        if (until > breakOffUntil) breakOffUntil = until;
+        recoveringFromBlow = true;
+        blowLicked = false;
+        searchSpot = searchAway = null;
+        clearRoofState();
+        GameplayLog.event(animal, "predator", "struck break_off outcome=BREAK_OFF reason={} health={}/{} wound={} boldness={} nutrition={} recover_ticks={}",
+                reason, animal.getHealth(), animal.getMaxHealth(), cond.wound(), p.boldness(), animal.life().nutrition(), recover);
+    }
+    private void clearRoofState() {
+        roofTactic = null;
+        roofProbe = null;
+        roofReachedInside = false;
+        roofWalkTicks = 0;
     }
     private boolean standsUpTo(YukkuriEntity other) { return PeerDefense.standsUpTo(animal, other, PredatorNeeds.hunger(animal.life().nutrition())); }
     private boolean retaliationReady() {
@@ -698,7 +768,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     boolean founding() { return task == Task.FOUND; }
     @Override public void passiveTick() {
         nestBuild.clock();
-        if (restlessAt == 0) restlessAt = level().getGameTime() + restTicks();
+        if (restlessAt == 0 && !SceneHold.held(animal)) restlessAt = level().getGameTime() + restTicks();
         PreyEyes.assess(animal);
         play.releaseStaleHold();
         if (naturalSpawn && !SceneHold.held(animal)) { // a scene hold defers the one-shot nest request until release
@@ -707,6 +777,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         }
         if (bittenPrey != null && level().getGameTime() - bittenAt >= 100) bittenPrey = null;
         if (biteTicks > 0) biteTicks--;
+        if (recoveringFromBlow && lickTicks == 0 && level().getGameTime() >= breakOffUntil) recoveringFromBlow = false;
         play.tickNip();
         if (animal.tickCount % 20 == 0) hearYoung();
         if (reactWait > 0) reactWait--;
@@ -911,7 +982,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 if (open) onTheWing(out);
                 return out;
             }
-            want(out, held, Tier.ORDINARY, task == Task.PERCH ? PredatorNeeds.PERCH : task == Task.PROWL ? PredatorNeeds.PROWL
+            want(out, held, Tier.ORDINARY, task == Task.PERCH ? (roofTactic == RoofTactic.WAIT_PERCH || recoveringFromBlow ? PredatorNeeds.CARE : PredatorNeeds.PERCH)
+                    : task == Task.PROWL ? (roofTactic == RoofTactic.LAND_WALK_IN ? PredatorNeeds.farPrey(animal.life().nutrition()) : PredatorNeeds.PROWL)
                     : task == Task.GUARD_YOUNG ? PredatorNeeds.CARE : PredatorNeeds.farPrey(animal.life().nutrition()) - 5);
         } else if (animal.predatorFlying()) {
             // Left in the air by a flight given up, she goes on to what she can take on the wing; else she comes down before any want.
@@ -981,7 +1053,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (!active()) return;
         // Handing an idle walk or watch to another want, or an open flight to another flight, keeps the wings as they are; any other end lands.
         if (reason.startsWith("drive_switch") && task.idle() || reason.startsWith("drive_switch:" + DOMAIN + ":") && task.open()) {
-            task = Task.NONE; watchTicks = 0; searchSweep = List.of(); searchIndex = 0; searchLegTicks = 0;
+            task = Task.NONE; watchTicks = 0; lickTicks = 0; searchSweep = List.of(); searchIndex = 0; searchLegTicks = 0;
+            clearRoofState();
             return;
         }
         stop();
@@ -1253,6 +1326,41 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         boolean dark = level().isNight() || level().isRaining();
         double energy = animal.life().energy();
         homeward(out, Tier.ORDINARY);
+        if (recoveringFromBlow && level().getGameTime() < breakOffUntil && animal.life().nutrition() >= CARRION_NUTRITION) {
+            var cond = animal.body().condition();
+            boolean wounded = cond.hasSkinOrBurnDamage() || animal.getHealth() < animal.getMaxHealth() * .95f;
+            boolean alreadyHome = home != null && atHome(home);
+            var flyHome = !alreadyHome && home != null && fliesHome(home) ? returnFeet(home) : null;
+            var perch = !alreadyHome && !dark && !blowLicked && hasAirExit() && !Task.PERCH.needsLanding(energy)
+                    ? PerchSearch.find(animal, home == null ? animal.blockPosition() : home, lastPerch, previousPerch, false) : null;
+            var plan = PredatorHuntChoice.pickRecovery(home != null && !alreadyHome, flyHome != null, perch != null, wounded,
+                    animal.body().healthRatio(), cond.wound(), animal.life().personality().boldness());
+            if (plan == RecoveryPlan.GO_HOME && home != null && flyHome != null) {
+                want(out, returnPlan(home, flyHome), Tier.ORDINARY, PredatorNeeds.CARE, this::returnFacts);
+                return;
+            }
+            if (plan == RecoveryPlan.PERCH_LICK && perch != null) {
+                want(out, plan("perch_recover", perch, Task.PERCH, () -> {
+                    destination = perch;
+                    lickTicks = wounded ? PredatorHuntChoice.woundLickTicks(cond.wound(), animal.body().healthRatio(),
+                            animal.life().personality().selfControl()) : 0;
+                }), Tier.ORDINARY, PredatorNeeds.CARE);
+                return;
+            }
+            if (wounded && !blowLicked && dryLanded()) {
+                int lick = PredatorHuntChoice.woundLickTicks(cond.wound(), animal.body().healthRatio(),
+                        animal.life().personality().selfControl());
+                want(out, new Plan("lick_wound", null, () -> {
+                    lickTicks = lick;
+                    blowLicked = true;
+                    GameplayLog.event(animal, "predator", "wound lick begun on=ground ticks={} health={}/{} wound={}",
+                            lick, animal.getHealth(), animal.getMaxHealth(), cond.wound());
+                    beginRest(lick, "wound_lick");
+                    return true;
+                }, true), Tier.ORDINARY, PredatorNeeds.CARE);
+                return;
+            }
+        }
         // Its seat is only covered for now: it waits on a branch beside the nest instead of giving the night away.
         if (wildAdult && dark && !roost && !Task.RETURN.needsLanding(energy) && !animal.life().hasUrgentNeed() && waitsForRoom(home))
             want(out, spotPlan("perch_wait", home, Task.PERCH, () -> PerchSearch.find(animal, home, lastPerch, previousPerch, false)),
@@ -1273,7 +1381,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (pressure > 0) want(out, plan("found", null, Task.FOUND, () -> {}), Tier.ORDINARY, pressure);
         else if (animal.onGround() && nestBuild.seesSite())
             want(out, plan("found", null, Task.FOUND, () -> {}), Tier.ORDINARY, PredatorNeeds.SURVEY);
-        boolean restless = level().getGameTime() >= restlessAt;
+        boolean restless = restlessAt > 0 && level().getGameTime() >= restlessAt;
         if (restless && wildAdult && !nestBuild.wantsSurvey() && !animal.life().hasUrgentNeed() && (roost || energy >= PredatorNeeds.TIRED && !dark))
             want(out, spotPlan("perch", roost, Task.PERCH, () -> PerchSearch.find(animal, home == null ? animal.blockPosition() : home,
                     lastPerch, previousPerch, roost)), Tier.ORDINARY, PredatorNeeds.perch(lastIdle == Task.PATROL));
@@ -1375,10 +1483,17 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** A pursuit that ended with its prey alive and last made out somewhere (carried off, gone into cover, lost) leaves a place to search. */
     private void beginSearch(boolean killed) {
         searchSpot = searchAway = null;
+        aerialSearchDone = false; searchLaps = 0;
+        roofTactic = null; roofProbe = null; roofReachedInside = false; roofWalkTicks = 0;
         var made = prey == null ? null : preyEvidence.fix(level().getGameTime());
         if (killed || retaliation || prey == null || !prey.isAlive() || made == null || !made.id().equals(prey.getUUID())) return;
         var spot = SurfaceApproach.restingFloor(animal, made.at());
         if (spot == null) return;
+        var cell = BlockPos.containing(spot);
+        if (roofAttemptsSpot == null || roofAttemptsSpot.distSqr(cell) > 4) {
+            roofAttempts = new Attempts(5);
+            roofAttemptsSpot = cell.immutable();
+        }
         var me = animal.life();
         var delta = spot.subtract(animal.position());
         double dist = delta.horizontalDistance();
@@ -1389,6 +1504,238 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 + (long) (dist * 25) + 80;
         GameplayLog.event(animal, "predator", "search begun spot={} prey={} for={} nutrition={} energy={}",
                 spot, prey.getUUID(), searchUntil - level().getGameTime(), me.nutrition(), me.energy());
+    }
+    /** True when a solid non-leaf roof covers {@code spot} within swoop height (a shed, hut or shelter roof, not thin foliage). */
+    private boolean hasRoof(Vec3 spot) {
+        var pos = BlockPos.containing(spot);
+        int maxY = (int) Math.ceil(spot.y + SWOOP_HEIGHT + 1.5);
+        for (int y = pos.getY() + 1; y <= maxY; y++) {
+            var p = new BlockPos(pos.getX(), y, pos.getZ());
+            if (!level().hasChunkAt(p)) continue;
+            var state = level().getBlockState(p);
+            if (!(state.getBlock() instanceof LeavesBlock) && !state.getCollisionShape(level(), p).isEmpty()) return true;
+        }
+        return false;
+    }
+    private boolean columnPassable(BlockPos pos) {
+        return level().hasChunkAt(pos) && level().getBlockState(pos).getCollisionShape(level(), pos).isEmpty();
+    }
+    private int columnOpenHeight(BlockPos base) {
+        int h = 0;
+        for (int i = 0; i < 5; i++) {
+            if (!columnPassable(base.above(i))) break;
+            h++;
+        }
+        return h;
+    }
+    private boolean corridorWalkable(Vec3 from, Vec3 to) {
+        double dist = from.subtract(to).horizontalDistance();
+        int steps = Math.max(2, (int) Math.ceil(dist * 2));
+        int needH = Math.max(1, (int) Math.ceil(animal.getBbHeight()));
+        for (int i = 0; i <= steps; i++) {
+            double t = (double) i / steps;
+            var p = BlockPos.containing(Mth.lerp(t, from.x, to.x), from.y + .1, Mth.lerp(t, from.z, to.z));
+            if (columnOpenHeight(p) < needH) return false;
+        }
+        return true;
+    }
+    /** Scans the four sides of a roofed spot using only perceived geometry, visible occupants, and visible outside prey. */
+    private RoofProbe probeRoof(Vec3 spot) {
+        var origin = BlockPos.containing(spot);
+        int needH = Math.max(1, (int) Math.ceil(animal.getBbHeight() + .05));
+        Vec3 bestOut = null, bestIn = null;
+        RoofOpening bestOpen = RoofOpening.NONE;
+        double bestScore = -1;
+        for (var dir : Direction.Plane.HORIZONTAL) {
+            BlockPos edge = null;
+            for (int d = 1; d <= 5; d++) {
+                var col = origin.relative(dir, d);
+                if (!level().hasChunkAt(col)) break;
+                if (!hasRoof(Vec3.atBottomCenterOf(col))) {
+                    edge = origin.relative(dir, d - 1);
+                    break;
+                }
+            }
+            if (edge == null) continue;
+            int h = columnOpenHeight(edge);
+            int w = 0, flyW = 0;
+            if (h >= needH) {
+                w = 1;
+                if (h >= 2) flyW = 1;
+                var perp = dir.getClockWise();
+                for (int side : new int[] {-1, 1}) {
+                    boolean flyOpen = h >= 2;
+                    for (int s = 1; s <= 2; s++) {
+                        var adj = edge.relative(perp, side * s);
+                        int adjH = columnOpenHeight(adj);
+                        if (adjH >= needH) {
+                            w++;
+                            if (flyOpen && adjH >= 2) flyW++; else flyOpen = false;
+                        } else break;
+                    }
+                }
+            }
+            var outCell = edge.relative(dir);
+            var outFloor = SurfaceApproach.restingFloor(animal, Vec3.atBottomCenterOf(outCell));
+            Vec3 out = outFloor != null ? outFloor : Vec3.atBottomCenterOf(outCell);
+            if (outFloor != null) {
+                var landFeet = landingFeet(BlockPos.containing(outFloor));
+                if (landFeet != null) out = landFeet;
+            }
+            Vec3 in = Vec3.atBottomCenterOf(edge);
+            boolean walkIn = w >= 1 && h >= needH && outFloor != null
+                    && animal.life().dryStand(BlockPos.containing(outFloor)) && corridorWalkable(outFloor, spot);
+            boolean flyIn = flyW >= 2 && h >= 2 && flightSweepClear(out.add(0, .9, 0), spot.add(0, .9, 0));
+            double rank = (flyIn ? 100 : 0) + (walkIn ? 40 : 0) + w * 4 + h * 2 - animal.position().distanceTo(out) * .5;
+            if (rank > bestScore) {
+                bestScore = rank;
+                bestOut = out;
+                bestIn = in;
+                bestOpen = new RoofOpening(w, h, flyIn, walkIn);
+            }
+        }
+        // Only count occupants the predator actually sees (never read through solid walls or deep grass).
+        var blockerIds = new HashSet<Integer>();
+        int seenInside = 0, armedInside = 0;
+        for (var other : level().getEntitiesOfClass(YukkuriEntity.class, new AABB(origin).inflate(5, 3, 5),
+                y -> y != animal && y.isAlive() && !y.body().dying())) {
+            if (!hasRoof(other.position()) || !seesPrey(other)) continue;
+            seenInside++;
+            blockerIds.add(other.getId());
+            if (fightsBack(other)) armedInside++;
+        }
+        // Another visible huntable prey outside this roof.
+        var otherPrey = level().getEntitiesOfClass(YukkuriEntity.class,
+                animal.getBoundingBox().inflate(NEAR_PREY_RANGE, PerchScore.MAX_HEIGHT + 1, NEAR_PREY_RANGE),
+                y -> mayHunt(y) && PreyEyes.seen(animal, y) && (!hasRoof(y.position()) || y.position().distanceToSqr(spot) > 36))
+                .stream().min(Comparator.comparingDouble(animal::distanceToSqr)).orElse(null);
+        Vec3 perch = null;
+        if (bestOut != null && hasAirExit()) {
+            perch = PerchSearch.find(animal, BlockPos.containing(bestOut), lastPerch, previousPerch, false);
+            if (perch == null) {
+                // Fall back to a clear roof-edge vantage overlooking the exit if supported and reachable.
+                var roofTop = new BlockPos(origin.getX(), origin.getY() + (int) Math.ceil(bestOpen.openHeight()) + 1, origin.getZ());
+                for (int r = 0; r <= 3 && perch == null; r++) {
+                    for (var cand : BlockPos.betweenClosed(roofTop.offset(-r, -1, -r), roofTop.offset(r, 1, r))) {
+                        var feet = landingFeet(cand);
+                        if (feet != null && feet.y > spot.y + 1.5 && canFlyToFeet(feet)) { perch = feet; break; }
+                    }
+                }
+            }
+        }
+        double bits = (bestOpen.flyInClear() ? 2 : 0) + (bestOpen.walkInClear() ? 1 : 0) + (otherPrey != null ? 4 : 0);
+        var sig = WorldSignature.of(spot.x, spot.y, spot.z, bestOpen.openWidth(), bestOpen.openHeight(), bits, blockerIds);
+        var probe = new RoofProbe(spot, bestOut, bestIn, bestOpen, perch, seenInside, armedInside, otherPrey, sig);
+        GameplayLog.event(animal, "predator", "roof probed spot={} width={} height={} fly_in={} walk_in={} seen_inside={} armed={} perch={} other_prey={} sig={}",
+                spot, bestOpen.openWidth(), bestOpen.openHeight(), bestOpen.flyInClear(), bestOpen.walkInClear(),
+                seenInside, armedInside, perch != null, otherPrey != null ? otherPrey.getUUID() : "none", bits);
+        return probe;
+    }
+    /** Selects and starts the next untried tactic for a roofed search spot, or falls back to open-air search. */
+    private boolean beginSearchTactic() {
+        if (searchSpot == null || !hungry() || order() == Order.RETURN || spent() || level().getGameTime() >= searchUntil)
+            return false;
+        if (hasRoof(searchSpot)) return startRoofTactic();
+        return !aerialSearchDone && beginAerialSearch();
+    }
+    private boolean startRoofTactic() {
+        if (searchSpot == null) return false;
+        var probe = probeRoof(searchSpot);
+        roofProbe = probe;
+        var me = animal.life();
+        var p = me.personality();
+        double hunger = PredatorHuntChoice.hungerShare(me.nutrition(), huntLine());
+        boolean tired = me.energy() < huntEnergyLine();
+        var ctx = new RoofContext(hunger, p.intelligence(), p.selfControl(), me.energy(),
+                probe.opening(), probe.seenInside(), probe.armedInside(), probe.perch() != null, probe.otherPrey() != null, tired);
+        var tactic = roofAttempts.exhausted() ? RoofTactic.GIVE_UP
+                : PredatorHuntChoice.chooseRoofTactic(ctx, t -> roofAttempts.excluded(t.name(), probe.sig()));
+        roofTactic = tactic;
+        roofReachedInside = false;
+        roofWalkTicks = 0;
+        GameplayLog.event(animal, "predator", "roof tactic chosen tactic={} spot={} width={} height={} fly_in={} walk_in={} seen={} armed={} other={} hunger={} clever={} patience={}",
+                tactic, probe.spot(), probe.opening().openWidth(), probe.opening().openHeight(),
+                probe.opening().flyInClear(), probe.opening().walkInClear(),
+                probe.seenInside(), probe.armedInside(), probe.otherPrey() != null,
+                hunger, p.intelligence(), p.selfControl());
+        switch (tactic) {
+            case FLY_IN -> {
+                if (probe.outside() == null || !animal.predatorFlying() && !hasAirExit()) {
+                    roofAttempts.fail(RoofTactic.FLY_IN.name(), Reason.NO_PATH, 0, probe.sig());
+                    return startRoofTactic();
+                }
+                prey = null; food = null; corpse = null;
+                destination = probe.outside().add(0, .9, 0);
+                task = Task.SEARCH_PREY;
+                ticks = 0;
+                return true;
+            }
+            case LAND_WALK_IN -> {
+                if (probe.outside() == null) {
+                    roofAttempts.fail(RoofTactic.LAND_WALK_IN.name(), Reason.NO_PATH, 0, probe.sig());
+                    return startRoofTactic();
+                }
+                prey = null; food = null; corpse = null;
+                if (animal.predatorFlying() || !dryLanded()) {
+                    task = Task.LAND;
+                    landTicks = 0;
+                    landingStand = BlockPos.containing(probe.outside());
+                    destination = probe.outside();
+                    ticks = 0;
+                } else {
+                    task = Task.PROWL;
+                    destination = probe.spot();
+                    ticks = 0;
+                }
+                return true;
+            }
+            case WAIT_PERCH -> {
+                if (probe.perch() == null) {
+                    roofAttempts.fail(RoofTactic.WAIT_PERCH.name(), Reason.NO_PATH, 0, probe.sig());
+                    return startRoofTactic();
+                }
+                prey = null; food = null; corpse = null;
+                destination = probe.perch();
+                watchTicks = 0;
+                task = Task.PERCH;
+                ticks = 0;
+                return true;
+            }
+            case OTHER_PREY -> {
+                if (probe.otherPrey() == null || !mayHunt(probe.otherPrey())) {
+                    roofAttempts.fail(RoofTactic.OTHER_PREY.name(), Reason.TARGET_GONE, 0, probe.sig());
+                    return startRoofTactic();
+                }
+                var next = probe.otherPrey();
+                searchSpot = searchAway = null;
+                roofTactic = null; roofProbe = null;
+                prey = next; food = null; corpse = null;
+                task = Task.TAKEOFF;
+                GameplayLog.event(animal, "predator", "roof tactic switched to other prey target={}", next.getUUID());
+                return true;
+            }
+            case GIVE_UP -> {
+                var left = giveUpSearch();
+                roofTactic = null; roofProbe = null;
+                if (animal.predatorFlying() || !dryLanded()) { land(); return true; }
+                return leaveSearch(left);
+            }
+        }
+        return false;
+    }
+    private void nextRoofTactic(String failedReason, Reason reason) {
+        if (roofTactic != null && roofProbe != null) {
+            roofAttempts.fail(roofTactic.name(), reason, 0, roofProbe.sig());
+            GameplayLog.event(animal, "predator", "roof tactic failed tactic={} reason={} spot={}",
+                    roofTactic, failedReason, roofProbe.spot());
+        }
+        clearRoofState();
+        if (searchSpot != null && startRoofTactic()) {
+            if (task != Task.LAND || roofTactic == RoofTactic.LAND_WALK_IN) start();
+            return;
+        }
+        if (animal.predatorFlying()) land();
+        else stop();
     }
     /** After giving up an empty search, a grounded hunter that will not fly off on patrol moves away from the empty patch instead of circling it. */
     private boolean leaveSearch(Vec3 left) {
@@ -1403,12 +1750,12 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         task = Task.PROWL;
         return true;
     }
-    /** Searches around the last-seen place: first circling aloft with {@code predator_search} while it has flight
-     *  stamina above its hunt line, then prowling on foot with {@code look_around} scans (WT-27). Ordinary sight
-     *  still decides who is found, so cover and body size stay real. */
+    /** Searches around the last-seen place: under a roof picks a smart roof tactic; in the open circles aloft with
+     *  {@code predator_search} (capped at 2 laps), then prowls on foot with {@code look_around} scans (WT-27). */
     private boolean chooseSearch() {
         if (searchSpot == null) return false;
-        if (beginAerialSearch()) return true;
+        if (hasRoof(searchSpot)) return startRoofTactic();
+        if (!aerialSearchDone && beginAerialSearch()) return true;
         if (!dryLanded()) return false;
         Vec3 leg = null;
         for (int tries = 0; tries < 6 && leg == null; tries++) {
@@ -1424,7 +1771,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
     /** Starts a circling aerial scan around {@code searchSpot} when the hunter has stamina to stay aloft and scan. */
     private boolean beginAerialSearch() {
-        if (searchSpot == null || !hungry() || order() == Order.RETURN || spent()
+        if (searchSpot == null || aerialSearchDone || !hungry() || order() == Order.RETURN || spent()
                 || level().getGameTime() >= searchUntil
                 || animal.life().energy() < huntEnergyLine()
                 || !animal.predatorFlying() && !hasAirExit()) return false;
@@ -1436,10 +1783,11 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             if (wp.y < floor + 1.2) wp = new Vec3(wp.x, floor + 1.2, wp.z);
             if (level().hasChunkAt(BlockPos.containing(wp)) && canFlyTo(BlockPos.containing(wp))) points.add(wp);
         }
-        if (points.isEmpty()) return false;
+        if (points.isEmpty()) { aerialSearchDone = true; return false; }
         searchSweep = points;
         searchIndex = 0;
         searchLegTicks = 0;
+        searchLaps = 0;
         prey = null; food = null; corpse = null;
         destination = points.getFirst();
         task = Task.SEARCH_PREY;
@@ -1447,25 +1795,102 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 searchSpot, points.size(), scanHeight, animal.life().energy());
         return true;
     }
-    /** Circles smoothly around {@code searchSpot} at low scanning height while playing {@code predator_search} and
-     *  checking ordinary sight for prey or fresh remains. */
+    /** Executes either a {@code FLY_IN} roof entry or a bounded open-air circling scan around {@code searchSpot}. */
     private void searchPrey() {
-        if (searchSpot == null || level().getGameTime() >= searchUntil || !hungry() || order() == Order.RETURN || spent()) { land(); return; }
-        if (animal.life().energy() < huntEnergyLine() || searchSweep.isEmpty()) { land(); return; }
+        if (roofTactic == RoofTactic.FLY_IN && roofProbe != null) {
+            if (!hungry() || order() == Order.RETURN || spent() || level().getGameTime() >= searchUntil
+                    || animal.life().energy() < huntEnergyLine()) {
+                nextRoofTactic("tired_or_ordered", Reason.EXHAUSTED);
+                return;
+            }
+            var insidePrey = level().getEntitiesOfClass(YukkuriEntity.class, new AABB(BlockPos.containing(roofProbe.spot())).inflate(5, 3, 5),
+                    y -> mayHunt(y) && seesPrey(y)).stream().min(Comparator.comparingDouble(animal::distanceToSqr)).orElse(null);
+            if (insidePrey != null) {
+                Vec3 contact = biteApproach(insidePrey);
+                if (roofReachedInside || contact != null && flightSweepClear(animal.position(), contact)) {
+                    prey = insidePrey;
+                    searchSpot = searchAway = null;
+                    clearRoofState();
+                    task = Task.CHASE;
+                    GameplayLog.event(animal, "predator", "roof tactic spotted prey target={} via=FLY_IN", insidePrey.getUUID());
+                    start();
+                    return;
+                }
+            }
+            roofWalkTicks++;
+            Vec3 targetPt = roofReachedInside
+                    ? roofProbe.spot().add(0, Math.min(.9, Math.max(.4, clearHeight(roofProbe.spot()) - .4)), 0)
+                    : roofProbe.outside().add(0, .9, 0);
+            animal.getLookControl().setLookAt(roofProbe.spot().x, roofProbe.spot().y + .3, roofProbe.spot().z, 30, 30);
+            if (!roofReachedInside) {
+                if (flightSweepClear(animal.position(), targetPt)) directFlight(targetPt, .95);
+                else fly(targetPt, .95, 16);
+            } else {
+                if (!flightSweepClear(animal.position(), targetPt)) {
+                    nextRoofTactic("entry_blocked", Reason.NO_PATH);
+                    return;
+                }
+                directFlight(targetPt, .95);
+            }
+            boolean close = animal.position().subtract(targetPt).horizontalDistanceSqr() < 1.5
+                    && Math.abs(animal.getY() - targetPt.y) < .75;
+            if (close) {
+                if (!roofReachedInside) {
+                    roofReachedInside = true;
+                } else {
+                    var kill = level().getEntitiesOfClass(RemainsEntity.class, new AABB(BlockPos.containing(roofProbe.spot())).inflate(4, 2, 4),
+                            this::edibleCorpse).stream().min(Comparator.comparingDouble(animal::distanceToSqr)).orElse(null);
+                    if (kill != null) {
+                        corpse = kill; food = null; prey = null;
+                        searchSpot = searchAway = null;
+                        clearRoofState();
+                        task = Task.SCAVENGE;
+                        start();
+                        return;
+                    }
+                    nextRoofTactic("empty_inside", Reason.TARGET_GONE);
+                }
+            } else if (roofWalkTicks > 160) {
+                nextRoofTactic("entry_blocked", Reason.NO_PATH);
+            }
+            return;
+        }
+        if (searchSpot == null || level().getGameTime() >= searchUntil || !hungry() || order() == Order.RETURN || spent()) {
+            aerialSearchDone = true;
+            land();
+            return;
+        }
+        if (animal.life().energy() < huntEnergyLine() || searchSweep.isEmpty()) {
+            aerialSearchDone = true;
+            land();
+            return;
+        }
         Vec3 wp = searchSweep.get(searchIndex);
         animal.getLookControl().setLookAt(searchSpot.x, searchSpot.y + .3, searchSpot.z, 30, 30);
         fly(wp, .78, 16);
         searchLegTicks++;
         if (animal.position().subtract(wp).horizontalDistanceSqr() < 2.25 || searchLegTicks >= 80) {
-            searchIndex = (searchIndex + 1) % searchSweep.size();
+            int next = (searchIndex + 1) % searchSweep.size();
+            if (next == 0) {
+                searchLaps++;
+                if (searchLaps >= 2) {
+                    aerialSearchDone = true;
+                    GameplayLog.event(animal, "predator", "aerial search completed laps={} spot={} energy={}",
+                            searchLaps, searchSpot, animal.life().energy());
+                    land();
+                    return;
+                }
+            }
+            searchIndex = next;
             searchLegTicks = 0;
             destination = searchSweep.get(searchIndex);
-            GameplayLog.event(animal, "predator", "aerial search leg={} spot={} distance={} energy={}",
-                    searchIndex, searchSpot, animal.position().subtract(searchSpot).horizontalDistance(), animal.life().energy());
+            GameplayLog.event(animal, "predator", "aerial search leg={} lap={} spot={} distance={} energy={}",
+                    searchIndex, searchLaps, searchSpot, animal.position().subtract(searchSpot).horizontalDistance(), animal.life().energy());
         }
     }
     private boolean chooseProwl() {
         if (!hungry() || order() == Order.RETURN || !dryLanded() || spent() && animal.life().wantsRest()) return false;
+        if (searchSpot != null && searchExpired()) giveUpSearch();
         Vec3 spot = null;
         for (int tries = spent() ? 3 : 0; tries < 4 && spot == null; tries++) {
             var pick = spent() ? prowlRestSpot() : LandRandomPos.getPos(animal, PROWL_RADIUS, 3);
@@ -1516,7 +1941,64 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
      * must lie down (the life sleep takes it), or when the ground in front of it is blocked (the next prowl picks another spot).
      */
     private void prowl() {
-        if (!hungry() || !dryLanded() || spent() && animal.life().wantsRest()) { stop(); return; }
+        if (roofTactic == RoofTactic.LAND_WALK_IN && roofProbe != null) {
+            if (!hungry() || !dryLanded() || order() == Order.RETURN || level().getGameTime() >= searchUntil
+                    || spent() && animal.life().wantsRest()) {
+                nextRoofTactic("tired_or_fed", Reason.EXHAUSTED);
+                return;
+            }
+            var target = level().getEntitiesOfClass(YukkuriEntity.class, new AABB(BlockPos.containing(roofProbe.spot())).inflate(5, 2, 5),
+                    y -> mayHunt(y) && seesPrey(y)).stream().min(Comparator.comparingDouble(animal::distanceToSqr)).orElse(null);
+            if (target != null) {
+                animal.getLookControl().setLookAt(target, 30, 30);
+                if (mouthTouches(target) || animal.distanceToSqr(target) <= 1.82) {
+                    SurfaceApproach.halt(animal);
+                    if (ticks - lastHit >= SWOOP_GAP && biteTicks == 0) {
+                        roofWalkTicks = 0;
+                        if (hit(target)) {
+                            searchSpot = searchAway = null;
+                            clearRoofState();
+                        }
+                    }
+                    return;
+                }
+                roofWalkTicks++;
+                Vec3 goal = !roofReachedInside && roofProbe.inside() != null ? roofProbe.inside() : target.position();
+                if (roofProbe.inside() != null && animal.position().subtract(roofProbe.inside()).horizontalDistanceSqr() < .64)
+                    roofReachedInside = true;
+                var chaseRes = SurfaceApproach.walkResult(animal, goal, roofReachedInside ? target : null, 1.0);
+                if (chaseRes == SurfaceApproach.Result.BLOCKED && !roofReachedInside && goal != target.position())
+                    chaseRes = SurfaceApproach.walkResult(animal, target.position(), target, 1.0);
+                if (chaseRes == SurfaceApproach.Result.BLOCKED || roofWalkTicks > 200)
+                    nextRoofTactic("walk_blocked", Reason.NO_PATH);
+                return;
+            }
+            roofWalkTicks++;
+            Vec3 goal = !roofReachedInside && roofProbe.inside() != null ? roofProbe.inside() : destination;
+            if (roofProbe.inside() != null && animal.position().subtract(roofProbe.inside()).horizontalDistanceSqr() < .64)
+                roofReachedInside = true;
+            var res = SurfaceApproach.walkResult(animal, goal, null, 1.0);
+            if (res == SurfaceApproach.Result.ARRIVED) {
+                if (!roofReachedInside && goal != destination) roofReachedInside = true;
+                else {
+                    var kill = level().getEntitiesOfClass(RemainsEntity.class, new AABB(BlockPos.containing(roofProbe.spot())).inflate(4, 2, 4),
+                            this::edibleCorpse).stream().min(Comparator.comparingDouble(animal::distanceToSqr)).orElse(null);
+                    if (kill != null) {
+                        corpse = kill; food = null; prey = null;
+                        searchSpot = searchAway = null;
+                        clearRoofState();
+                        task = Task.SCAVENGE;
+                        start();
+                        return;
+                    }
+                    nextRoofTactic("empty_inside", Reason.TARGET_GONE);
+                }
+            } else if (res == SurfaceApproach.Result.BLOCKED || roofWalkTicks > 200) {
+                nextRoofTactic("walk_blocked", Reason.NO_PATH);
+            }
+            return;
+        }
+        if (!hungry() || !dryLanded() || spent() && animal.life().wantsRest() || searchSpot != null && searchExpired()) { stop(); return; }
         if (prowlPause > 0) {
             SurfaceApproach.halt(animal);
             if (--prowlPause == 0) stop();
@@ -2591,13 +3073,50 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             animal.getNavigation().stop();
             previousPerch = lastPerch;
             lastPerch = pos.asLong();
-            watchTicks = 600 + (int)(1200 * animal.life().personality().temperament().patient());
-            GameplayLog.event(animal, "predator", "perch begin stand={} shade={} watch_ticks={}",
-                    pos, animal.life().covered(pos), watchTicks);
+            watchTicks = roofTactic == RoofTactic.WAIT_PERCH
+                    ? PredatorHuntChoice.waitPerchTicks(animal.life().personality().selfControl(),
+                            PredatorHuntChoice.hungerShare(animal.life().nutrition(), huntLine()), animal.life().energy())
+                    : recoveringFromBlow ? (int) Math.max(120, breakOffUntil - level().getGameTime())
+                    : 600 + (int)(1200 * animal.life().personality().temperament().patient());
+            GameplayLog.event(animal, "predator", "perch begin stand={} shade={} watch_ticks={} roof_wait={} recover={}",
+                    pos, animal.life().covered(pos), watchTicks, roofTactic == RoofTactic.WAIT_PERCH, recoveringFromBlow);
+            if (recoveringFromBlow && lickTicks > 0) {
+                blowLicked = true;
+                GameplayLog.event(animal, "predator", "wound lick begun on=perch ticks={} health={}/{} wound={}",
+                        lickTicks, animal.getHealth(), animal.getMaxHealth(), animal.body().condition().wound());
+            }
         }
         if (admission != ShelfApproach.Landing.TOUCHDOWN) { stop(); return; }
+        if (lickTicks > 0 && --lickTicks == 0)
+            GameplayLog.event(animal, "predator", "wound lick ended on=perch health={}/{}", animal.getHealth(), animal.getMaxHealth());
         boolean dark = level().isNight() || level().isRaining();
         var home = animal.life().homeStand();
+        if (roofTactic == RoofTactic.WAIT_PERCH && roofProbe != null) {
+            if (dark || !hungry() || order() == Order.RETURN || spent() || level().getGameTime() >= searchUntil) {
+                clearRoofState();
+                boolean sleep = dark && needsRoost(home) && animal.life().covered(pos) && animal.life().canFatigueRest() && animal.life().mayLieDown();
+                stop();
+                if (sleep) animal.life().roost();
+                return;
+            }
+            var look = roofProbe.outside() != null ? roofProbe.outside() : roofProbe.spot();
+            animal.getLookControl().setLookAt(look.x, look.y + .4, look.z, 30, 30);
+            if (ticks % 10 == 0) {
+                var emerged = level().getEntitiesOfClass(YukkuriEntity.class, new AABB(BlockPos.containing(look)).inflate(8, 3, 8),
+                        y -> mayHunt(y) && seesPrey(y)).stream().min(Comparator.comparingDouble(animal::distanceToSqr)).orElse(null);
+                if (emerged != null) {
+                    prey = emerged;
+                    searchSpot = searchAway = null;
+                    clearRoofState();
+                    task = Task.TAKEOFF;
+                    GameplayLog.event(animal, "predator", "roof wait spotted prey target={}", emerged.getUUID());
+                    start();
+                    return;
+                }
+            }
+            if (--watchTicks <= 0) nextRoofTactic("wait_timeout", Reason.NO_PROGRESS);
+            return;
+        }
         boolean waiting = dark && waitsForRoom(home);
         if (dark) {
             if (waiting) {
@@ -2647,7 +3166,11 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
     private void start() {
         if (task != Task.CLEAR_PAD) endPadPush();
-        if (task != Task.PROWL && task != Task.LAND && task != Task.SEARCH_PREY) searchSpot = searchAway = null;
+        if (task != Task.PROWL && task != Task.LAND && task != Task.SEARCH_PREY
+                && !(task == Task.PERCH && roofTactic == RoofTactic.WAIT_PERCH)) {
+            searchSpot = searchAway = null;
+            roofTactic = null; roofProbe = null;
+        }
         if (task != Task.SEARCH_PREY) { searchSweep = List.of(); searchIndex = 0; searchLegTicks = 0; }
         ticks = 0; pass = Pass.APPROACH; passTicks = 0; lastHit = -SWOOP_GAP; hits = 0; missedStoops = 0; preyEvidence.clear();
         play.reset();
@@ -2898,6 +3421,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             activeDrop = null;
             dropTicks = 0;
             animal.getNavigation().stop();
+        }
+        else if (task == Task.SEARCH_PREY && roofTactic == RoofTactic.FLY_IN) {
+            nextRoofTactic("no_flight_route", Reason.NO_PATH);
         }
         // A pursuit keeps its pass: a leg the flight cannot route (a climb point inside the canopy, a pull-away behind
         // leaves) changes the stoop, and only the pass limits, the lost-prey clock or its rest line end the hunt.
@@ -3447,7 +3973,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                                 .min(Comparator.comparingDouble(animal::distanceToSqr)).orElse(null)
                         : null;
                 if (kill != null) { corpse = kill; food = null; prey = null; task = Task.SCAVENGE; start(); }
-                else if (!killed && beginAerialSearch()) start();
+                else if (!killed && !retaliation && beginSearchTactic()) { if (task != Task.LAND || roofTactic == RoofTactic.LAND_WALK_IN) start(); }
                 else landAvoidingFoe();
                 return;
             }
@@ -3525,7 +4051,15 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 GameplayLog.event(animal, "childhood", "grounded fledgling returned to nest feet={}", animal.position());
             }
             if (task == Task.LAND && pendingRest > 0) beginRest(pendingRest, restReason);
-            else { stop(); if (order() == Order.RETURN) order = Order.PEACEFUL; }
+            else if (task == Task.LAND && roofTactic == RoofTactic.LAND_WALK_IN && roofProbe != null) {
+                animal.setPredatorFlying(false);
+                animal.getNavigation().stop();
+                destination = roofProbe.spot();
+                roofWalkTicks = 0;
+                ticks = 0;
+                task = Task.PROWL;
+                GameplayLog.event(animal, "predator", "roof tactic landed outside; walking in spot={}", roofProbe.spot());
+            } else { stop(); if (order() == Order.RETURN) order = Order.PEACEFUL; }
         } else {
             if (destination == null) { stop(); return; }
             fly(destination, .85);
@@ -3626,6 +4160,15 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
     /** The predator holds still while it chews, then keeps eating the nearby remains bite by bite until it is full or they are empty. */
     private void eat() {
+        if ("wound_lick".equals(restReason)) {
+            animal.getNavigation().stop();
+            if (--restTicks <= 0) {
+                lickTicks = 0;
+                GameplayLog.event(animal, "predator", "wound lick ended on=ground health={}/{}", animal.getHealth(), animal.getMaxHealth());
+                stop();
+            }
+            return;
+        }
         if (animal.tickCount % 10 == 0 || eatRemains == null && ticks % 5 == 1)
             eatRemains = level().getEntitiesOfClass(RemainsEntity.class, animal.getBoundingBox().inflate(3), this::edibleCorpse).stream()
                     .min(Comparator.comparingDouble(animal::distanceToSqr)).orElse(null);
@@ -3808,6 +4351,11 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 }
                 Vec3 contact = biteApproach(target);
                 if (contact == null || !flightSweepClear(animal.position(), contact)) {
+                    if (!retaliation && hasRoof(at) && !play.playing()) {
+                        preyEvidence.perceive(target, level().getGameTime(), PREY_MEMORY, false, false, false);
+                        beginSearch(false);
+                        if (beginSearchTactic()) { if (task != Task.LAND || roofTactic == RoofTactic.LAND_WALK_IN) start(); return; }
+                    }
                     withdraw(contact == null ? "mouth_below_clearance" : "body_path_blocked", target, contact);
                     directFlight(animal.position().add(0, .8, 0), .85);
                     return;
@@ -3951,6 +4499,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             animal.setPredatorFlying(false);
         }
         watchTicks = 0;
+        lickTicks = 0;
+        clearRoofState();
         takeoffExit = null;
         firstFlightCircuit = null;
         firstFlightLeg = 0;
@@ -3978,6 +4528,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             animal.component(YukkuriComponents.MOUTH).releaseItems(Purpose.NEST, 20);
             if (landingAvoid != null && animal.position().distanceToSqr(landingAvoid) > WITHDRAW_CLEARANCE_SQR)
                 animal.setPanicTicks(0);
+            if (landingAvoid != null && !recoveringFromBlow) scheduleBreakOff("withdrew");
         }
         landingAvoid = null;
         landingAvoidPad = null;
@@ -3988,6 +4539,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         searchSweep = List.of();
         searchIndex = 0;
         searchLegTicks = 0;
+        clearRoofState();
         task = Task.NONE; prey = null; food = null; corpse = null; territoryTarget = null; destination = null; restTicks = pendingRest = 0; eatRemains = null;
         animal.getNavigation().stop(); animal.setPredatorFlying(false);
     }
@@ -4011,6 +4563,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         var tag = new CompoundTag(); tag.putString("Order", order.name());
         tag.putBoolean("NaturalSpawn", naturalSpawn); if (commander != null) tag.putUUID("Commander", commander);
         if (animal.level().getGameTime() < avoidTerritoryUntil) tag.putLong("AvoidTerritoryUntil", avoidTerritoryUntil);
+        if (recoveringFromBlow && animal.level().getGameTime() < breakOffUntil) tag.putLong("BreakOffUntil", breakOffUntil);
         nestBuild.save(tag);
         if (lostNest != null && animal.level().getGameTime() < lostNestUntil) {
             var lost = new CompoundTag(); lost.putLong("Pos", lostNest.asLong()); lost.putLong("Until", lostNestUntil);
@@ -4027,6 +4580,16 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         commander = tag.hasUUID("Commander") ? tag.getUUID("Commander") : null;
         naturalSpawn = tag.getBoolean("NaturalSpawn");
         avoidTerritoryUntil = tag.getLong("AvoidTerritoryUntil");
+        breakOffUntil = tag.getLong("BreakOffUntil");
+        recoveringFromBlow = breakOffUntil > animal.level().getGameTime();
+        blowLicked = false;
+        lickTicks = 0;
+        searchSpot = searchAway = null;
+        aerialSearchDone = false;
+        searchLaps = 0;
+        roofAttempts = new Attempts(5);
+        roofAttemptsSpot = null;
+        clearRoofState();
         nestBuild.load(tag);
         failedVisits.clear();
         var lost = tag.getCompound("LostNest");

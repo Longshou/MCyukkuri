@@ -97,7 +97,7 @@ public final class PlayBlock extends Block implements EntityBlock {
             // The server receives the player's landings as positions. Estimate the impact from its measured fall.
             double impact = Math.max(-entity.getKnownMovement().y, Math.sqrt(2 * Ballistic.GRAVITY * distance));
             if (TrampolineSpring.rebound(impact, TrampolineSpring.RESTITUTION, entity.getGravity()) > 0) {
-                bedImpact(level, state, pos, impact);
+                bedImpact(level, state, pos, impact, true);
             }
         }
     }
@@ -112,7 +112,7 @@ public final class PlayBlock extends Block implements EntityBlock {
             if (entity instanceof YukkuriEntity body) {
                 var root = root(pos, state);
                 if (body.playLife().stoppingAt(root)) {
-                    if (level instanceof ServerLevel server && impact > body.getGravity()) bedImpact(server, state, pos, impact);
+                    if (level instanceof ServerLevel server && impact > body.getGravity()) bedImpact(server, state, pos, impact, false);
                     super.updateEntityAfterFallOn(level, entity);
                     return;
                 }
@@ -123,19 +123,30 @@ public final class PlayBlock extends Block implements EntityBlock {
                 if (rebounded && playing) body.playLife().trampolineBounced();
             } else rebounded = TrampolineMotion.rebound(entity, impact);
             if (rebounded) {
-                if (level instanceof ServerLevel server) bedImpact(server, state, pos, impact);
+                if (level instanceof ServerLevel server) bedImpact(server, state, pos, impact, true);
                 return;
             }
         }
         super.updateEntityAfterFallOn(level, entity);
     }
 
-    private void bedImpact(Level level, BlockState state, BlockPos pos, double speed) {
+    private void bedImpact(Level level, BlockState state, BlockPos pos, double speed, boolean rebounding) {
         var center = root(pos, state);
         // A solid landing (about three blocks of fall) presses the bed to its authored limit.
         double strength = Math.min(1, speed / .65);
         level.blockEvent(center, this, BED_IMPACT, (int) Math.round(255 * strength));
-        level.playSound(null, center, SoundEvents.SLIME_JUMP, SoundSource.BLOCKS, (float) (.2 + .6 * strength), 1.45f);
+        float s = (float) strength;
+        if (!rebounding) {
+            // Soft settling onto the stretched cloth without snapping back.
+            level.playSound(null, center, SoundEvents.WOOL_FALL, SoundSource.BLOCKS, .25f + .35f * s, .7f + .2f * s);
+            return;
+        }
+        // Taut canvas thump + muffled cloth catch + faint spring tension scaled by impact strength.
+        level.playSound(null, center, SoundEvents.NOTE_BLOCK_BASEDRUM.value(), SoundSource.BLOCKS, .35f + .45f * s, .55f + .35f * s);
+        level.playSound(null, center, SoundEvents.WOOL_FALL, SoundSource.BLOCKS, .3f + .4f * s, .75f + .3f * s);
+        if (s > .2f) {
+            level.playSound(null, center, SoundEvents.CHAIN_STEP, SoundSource.BLOCKS, .08f + .16f * s, 1.3f + .3f * s);
+        }
     }
 
     @Override protected boolean triggerEvent(BlockState state, Level level, BlockPos pos, int id, int amount) {
