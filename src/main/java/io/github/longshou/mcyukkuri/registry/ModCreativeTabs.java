@@ -25,6 +25,7 @@ public final class ModCreativeTabs {
                     .icon(() -> ModItems.FIELD_NOTEBOOK.get().getDefaultInstance())
                     .displayItems((parameters, output) -> {
                         output.accept(ModItems.FIELD_NOTEBOOK.get());
+                        output.accept(ModItems.YUKKURI_COMPASS.get());
                         output.accept(ModItems.REIMU_SPAWN_EGG.get());
                         output.accept(ModItems.MARISA_SPAWN_EGG.get());
                         output.accept(ModItems.AQUATIC_MARISA_HAT.get());

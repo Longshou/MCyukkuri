@@ -4,6 +4,7 @@ Run: python scripts/check_speech_corpus.py --check
 """
 import argparse
 import json
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -12,6 +13,129 @@ CORPUS = ROOT / 'art/dialogue/corpus'
 SPEECH_TIERS = ROOT / 'art/dialogue/speech-tiers.json'
 REQUIRED = ('id', 'zh', 'ja', 'en', 'basis', 'status')
 STATUSES = {'ready', 'rule', 'candidate', 'planned', 'todo'}
+
+# Age/sex human address terms are forbidden (user 12-27): humans are called 人类 (or 粪人类 / 粪奴隶 in contempt).
+BANNED_HUMAN_ADDRESS_ALWAYS = re.compile(
+    r'老头|老太婆|老太太|老爷爷|老奶奶|大叔|大妈|大婶|叔叔|阿姨|爷爷|奶奶|老伯|老大爷'
+    r'|じじい|ばばあ|ジジイ|ババア|おじさん|おばさん|おじちゃん|おばちゃん|おっさん|おじいさん|おばあさん|じいさん|ばあさん'
+    r'|\bold geezer\b|\bold hag\b|\bhag\b|\bcrone\b|\bold man\b|\bold woman\b|\bold lady\b'
+    r'|\bgramps\b|\bgranny\b|\bgrandpa\b|\bgrandma\b|\boji-san\b|\boba-san\b|\bjijii\b|\bbabaa\b',
+    re.I,
+)
+BANNED_HUMAN_ADDRESS_SIBLING = re.compile(
+    r'大哥哥|大姐姐'
+    r'|おにいさん|おねえさん|おにいちゃん|おねえちゃん|おにーさん|おねーさん|おにーしゃ|おねーしゃ|お兄さん|お姉さん'
+    r'|\bbig brother\b|\bbig sister\b|\bbig bro\b|\bbig sis\b|\bbig mister\b|\bbig miss\b',
+    re.I,
+)
+HUMAN_EVENT_PARTS = (
+    'human', 'person', 'owner', 'kin_lift', 'shop', 'exam',
+    'lead_stranger', 'plea_', 'treated', 'wounded', 'afraid', 'badge_show', 'tool_appease',
+)
+# Pet-to-owner optional address exception (user 12-27, 20:30): 大哥哥/大姐姐/主人 are allowed only on
+# owner-addressed events when gated with owner_bro / owner_sis / owner_master.
+OWNER_TERM_VARIANTS = frozenset({'owner_bro', 'owner_sis', 'owner_master'})
+OWNER_SIBLING_VARIANTS = frozenset({'owner_bro', 'owner_sis'})
+OWNER_ADDRESS_EVENTS = frozenset({
+    'addr_human_owner', 'owner_slight',
+    'afraid_owner', 'plea_spare_owner', 'tool_appease_owner', 'treated_owner',
+    'wounded_owner', 'pet_report_calm_owner', 'pet_report_hurt_owner', 'badge_show_kind_owner',
+    'owner_picked_up', 'owner_put_down', 'owner_grip_release', 'owner_abandoned',
+    'owner_welcome_torn', 'owner_welcome_leap', 'owner_welcome_calm',
+    'gentle_owner_torn', 'gentle_owner_flinch',
+    # Gated by DialogueStyle.forRelation / NativeDialogue.selectLine: non-owners never match owner_* variants.
+    'ask_food', 'ask_play', 'pet_praised', 'scolded',
+    'greet_puzzled', 'greet_bothered', 'greet_plead', 'greet_broken',
+    'renamed_protest', 'renamed_despair', 'renamed_broken',
+})
+
+
+def is_owner_term_variant(variant):
+    if not isinstance(variant, str):
+        return False
+    return variant in OWNER_TERM_VARIANTS or any(variant.endswith('_' + tag) for tag in OWNER_TERM_VARIANTS)
+
+
+def is_owner_sibling_variant(variant):
+    if not isinstance(variant, str):
+        return False
+    return variant in OWNER_SIBLING_VARIANTS or any(variant.endswith('_' + tag) for tag in OWNER_SIBLING_VARIANTS)
+# Yukkuri referring to themselves as big sister (older sibling role), not addressing a human.
+YUKKURI_SELF_OR_SIBLING_IDS = frozenset({
+    'remilia.young.f16_owner_picked_up_melt_1',
+    'remilia.young.f16_owner_grip_release_tremble_1',
+    'remilia.young.f16_owner_abandoned_beg_1',
+    'remilia.adult.kj_cocky_owner_welcome_hang_back',
+    'remilia.juvenile.pv2_lead_stranger_look_proud_1',
+    'remilia.baby.pv2_lead_stranger_on_plain_1',
+    'remilia.adult.pv2_lead_stranger_on_proud_2',
+    'flandre.adult.pv2_lead_stranger_off_proud_2',
+    'flandre.juvenile.pv2_lead_stranger_on_proud_2',
+    'flandre.adult.pv2_lead_stranger_on_proud_2',
+    'remilia.young.rl_kin_lift_follow_plain_1',
+    'reimu.young.rl_kin_lift_protest_proud_1',
+    'marisa.young.rl_kin_lift_protest_proud_1',
+    'remilia.young.rl_kin_lift_protest_proud_1',
+    'reimu.young.rl_person_young_beside_proud_1',
+    'remilia.young.rl_person_young_beside_proud_1',
+    'alice.young.rl_person_young_beside_proud_1',
+})
+
+
+def is_human_event(event):
+    if not isinstance(event, str) or event.startswith(('sibling_', 'parent_')):
+        return False
+    return any(part in event for part in HUMAN_EVENT_PARTS)
+
+
+def is_owner_only_line(events):
+    return bool(events) and all(e in OWNER_ADDRESS_EVENTS for e in events)
+
+
+def check_human_address(speech_lines, common_entries, situation_lines, errors):
+    def scan(where, ident, zh, ja, en, check_sibling, allow_owner_sibling=False):
+        for lang, text in (('zh', zh), ('ja', ja), ('en', en)):
+            if not isinstance(text, str):
+                continue
+            hit = BANNED_HUMAN_ADDRESS_ALWAYS.search(text)
+            if hit:
+                errors.append(f'{where}: banned human address {hit.group(0)!r} in {lang}: {text!r}')
+            elif check_sibling and not allow_owner_sibling and ident not in YUKKURI_SELF_OR_SIBLING_IDS:
+                hit = BANNED_HUMAN_ADDRESS_SIBLING.search(text)
+                if hit:
+                    errors.append(f'{where}: banned human sibling-address {hit.group(0)!r} in {lang}: {text!r}')
+
+    for line in speech_lines:
+        if not isinstance(line, dict):
+            continue
+        events = line.get('events') or []
+        variant = line.get('variant')
+        if is_owner_term_variant(variant) and not is_owner_only_line(events):
+            errors.append(f'speech-tiers[{line.get("id")}]: variant {variant!r} allowed only on owner-addressed events, got {events!r}')
+        allow_owner_sibling = is_owner_sibling_variant(variant) and is_owner_only_line(events)
+        scan(
+            f'speech-tiers[{line.get("id")}]', line.get('id'),
+            line.get('chinese'), line.get('japanese'), line.get('english'),
+            any(is_human_event(e) for e in events),
+            allow_owner_sibling=allow_owner_sibling,
+        )
+    for entry in common_entries:
+        if not isinstance(entry, dict):
+            continue
+        if entry.get('kind') in ('relationship_address', 'hostile_relationship_address'):
+            scan(
+                f'common[{entry.get("id")}]', entry.get('id'),
+                entry.get('zh'), entry.get('ja'), entry.get('en'),
+                True,
+            )
+    for line in situation_lines:
+        if not isinstance(line, dict) or not line.get('shared_runtime'):
+            continue
+        scan(
+            f'situation.lines[{line.get("id")}]', line.get('id'),
+            line.get('zh'), line.get('ja'), line.get('en'),
+            is_human_event(line.get('event')),
+        )
 
 
 def load_json(path, errors):
@@ -151,6 +275,8 @@ def main():
     for proposed, count in Counter(proposed_ids).items():
         if count > 1:
             errors.append(f'situation.planned: duplicate proposed_event {proposed!r}')
+
+    check_human_address(speech_lines, documents['common'].get('entries', []), lines, errors)
 
     if errors:
         for error in errors:

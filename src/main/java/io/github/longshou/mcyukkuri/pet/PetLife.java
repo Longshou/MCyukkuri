@@ -436,7 +436,7 @@ public final class PetLife {
         double dread = SocialDisposition.ownerDread(animal, person.getUUID());
         boolean torn = OwnerFear.stance(personality.attachment(), dread) == OwnerFear.Stance.TORN;
         if (wariness < .50 && (dread < OwnerFear.REFUGE_DREAD || torn) && (neglect >= 30 || torn || animal.getRandom().nextDouble() < chance)) return person;
-        Performances.play(animal, "sad.owner_return_declined", Facts.of(declinedWelcome(dread)));
+        Performances.play(animal, "sad.owner_return_declined", Facts.of(declinedWelcome(dread)).to(person));
         animal.life().deferSocial(600);
         GameplayLog.event(animal, "pet", "owner return declined owner={} wariness={} dread={} approachChance={}", person.getUUID(), wariness, dread, chance);
         GameplayLog.event(animal, "greet", "welcome owner={} kind={} dread={} attachment={}", person.getUUID(),

@@ -233,6 +233,8 @@ public final class YukkuriWorldData extends SavedData {
         return to != null && (to.equals(ownerRelations.get(from))
                 || activeRelationProtections.getOrDefault(from, Map.of()).containsKey(to));
     }
+    /** Runtime-known owner of this individual (loaded or seen this session), or null. */
+    public UUID ownerOf(UUID id) { return id == null ? null : ownerRelations.get(id); }
     /** Remove runtime-only protection for identities whose relation records were dropped in bulk. */
     private void clearRelationProtections(Set<UUID> ids) {
         ownerRelations.entrySet().removeIf(entry -> ids.contains(entry.getKey()) || ids.contains(entry.getValue()));

@@ -189,7 +189,7 @@ add('life_woodland', 'woodland', '林地', '林地生活区',
     at_spawn=[
         _abs_home('wl_pred', 26, 73, -92),
     ],
-    env={'time': 'morning'}, spot=None, vantage=(0, 0, 48, 2, 0), life_area=True, smoke=_life_smoke())
+    env={'time': 'morning'}, give=('mcyukkuri:yukkuri_compass',), spot=None, vantage=(0, 0, 48, 2, 0), life_area=True, smoke=_life_smoke())
 
 
 # ---------------------------------------------------------------------------------------------------- 2. 池塘 (WL-02, mcylab:wild lake_NE)
@@ -231,7 +231,7 @@ add('life_pond', 'pond_wild', '池塘', '池塘生活区',
     at_spawn=[
         *_couples(('lp_am', 'lp_ad')),
     ],
-    env={'time': 'morning'}, spot=None, vantage=(2, -2, -70, 9, 2), life_area=True, smoke=_life_smoke())
+    env={'time': 'morning'}, give=('mcyukkuri:yukkuri_compass',), spot=None, vantage=(2, -2, -70, 9, 2), life_area=True, smoke=_life_smoke())
 
 
 # ---------------------------------------------------------------------------------------------------- 3. 街区公园 (WL-03, mcylab:wild village_plains)
@@ -305,7 +305,7 @@ add('life_park', 'village_park', '街区公园', '街区公园生活区',
            boldness=90, friendliness=88, attachment=42,
            nutrition=88, energy=95, extra='YukkuriPet:{TownRoots:1b},YukkuriDailyLife:{Boredom:80,Affection:10}')),
     ],
-    env={'time': 'morning'}, spot=None, vantage=(-4, -1, -40, 9, 0), life_area=True, smoke=_life_smoke())
+    env={'time': 'morning'}, give=('mcyukkuri:yukkuri_compass',), spot=None, vantage=(-4, -1, -40, 9, 0), life_area=True, smoke=_life_smoke())
 
 
 # ---------------------------------------------------------------------------------------------------- 4. 河岸混居 (WL-04, mcylab:wild river_bay_SE)
@@ -366,6 +366,6 @@ add('life_riverbank', 'riverbank', '河岸混居', '河岸混居生活区',
         _abs_home('rb_el', 83, 64, 63),
         *_couples(('rb_pm', 'rb_pd'), ('rb_bm', 'rb_bd'), ('rb_am', 'rb_ad')),
     ],
-    env={'time': 'morning'}, spot=None, vantage=(14, 5, 76, 8, 1), life_area=True, smoke=_life_smoke())
+    env={'time': 'morning'}, give=('mcyukkuri:yukkuri_compass',), spot=None, vantage=(14, 5, 76, 8, 1), life_area=True, smoke=_life_smoke())
 
 _number_scenes()

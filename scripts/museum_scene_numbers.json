@@ -503,6 +503,7 @@
     "malnutrition_care": "MD-46",
     "life_pond": "WL-02",
     "life_park": "WL-03",
-    "life_riverbank": "WL-04"
+    "life_riverbank": "WL-04",
+    "greet_forced": "MD-47"
   }
 }
