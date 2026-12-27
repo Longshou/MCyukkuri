@@ -130,15 +130,40 @@ public final class DialogueStyle {
      * When not addressing the owner, {@code pet} / {@code pet_*} tags are stripped so owner-address lines never leak to peers or strangers.
      */
     public static List<String> forRelation(List<String> base, SpeechAddress.HumanRelation relation) {
+        return forRelation(base, relation, null, false);
+    }
+
+    /**
+     * Same as {@link #forRelation(List, SpeechAddress.HumanRelation)}, also unlocking this pet's single chosen
+     * {@link SpeechAddress.OwnerTerm} variant ({@code owner_bro} / {@code owner_sis} / {@code owner_master})
+     * when addressing its owner as {@code OWNER_FOND} or {@code OWNER_WARY}. Non-owner and hostile paths never unlock it.
+     */
+    public static List<String> forRelation(List<String> base, SpeechAddress.HumanRelation relation,
+                                           SpeechAddress.OwnerTerm ownerTerm) {
+        return forRelation(base, relation, ownerTerm, false);
+    }
+
+    /**
+     * Relation- and owner-term-aware variant preference chain.
+     * When {@code beatSpecific} is true (the caller picked an explicit face/action beat like {@code glad} or {@code stiff}),
+     * only the compound {@code <beat>_<termTag>} variant is placed ahead of {@code <beat>} so the face and spoken line
+     * never disagree; for general events, {@code <termTag>} is placed ahead of {@code fond}/{@code wary} so pets with
+     * a chosen owner form actually use it.
+     */
+    public static List<String> forRelation(List<String> base, SpeechAddress.HumanRelation relation,
+                                           SpeechAddress.OwnerTerm ownerTerm, boolean beatSpecific) {
         if (relation == null || !relation.owner()) {
-            boolean hasPet = false;
+            boolean hasGated = false;
             for (String style : base) {
-                if ("pet".equals(style) || style.startsWith("pet_")) { hasPet = true; break; }
+                if ("pet".equals(style) || style.startsWith("pet_") || SpeechAddress.isOwnerTermVariant(style)) {
+                    hasGated = true;
+                    break;
+                }
             }
-            if (!hasPet) return base;
+            if (!hasGated) return base;
             List<String> out = new ArrayList<>(base.size());
             for (String style : base) {
-                if (!"pet".equals(style) && !style.startsWith("pet_")) out.add(style);
+                if (!"pet".equals(style) && !style.startsWith("pet_") && !SpeechAddress.isOwnerTermVariant(style)) out.add(style);
             }
             return List.copyOf(out);
         }
@@ -149,10 +174,28 @@ public final class DialogueStyle {
             default -> null;
         };
         if (tag == null) return base;
-        List<String> out = new ArrayList<>(base.size() + 1);
-        out.add(tag);
+        String termTag = relation != SpeechAddress.HumanRelation.OWNER_HOSTILE && ownerTerm != null
+                ? ownerTerm.variant() : null;
+        List<String> out = new ArrayList<>(base.size() + (termTag == null ? 1 : 2));
+        if (beatSpecific && !base.isEmpty()) {
+            String beat = base.getFirst();
+            if ("plain".equals(beat)) {
+                if (termTag != null) out.add(termTag);
+                out.add(tag);
+            } else if (relation == SpeechAddress.HumanRelation.OWNER_HOSTILE) {
+                out.add(tag);
+                if (!tag.equals(beat) && !SpeechAddress.isOwnerTermVariant(beat)) out.add(beat);
+            } else {
+                if (termTag != null && !SpeechAddress.isOwnerTermVariant(beat)) out.add(beat + "_" + termTag);
+                if (!tag.equals(beat) && !SpeechAddress.isOwnerTermVariant(beat)) out.add(beat);
+                out.add(tag);
+            }
+        } else {
+            if (termTag != null && !termTag.equals(tag)) out.add(termTag);
+            out.add(tag);
+        }
         for (String style : base) {
-            if (!tag.equals(style)) out.add(style);
+            if (!out.contains(style) && !SpeechAddress.isOwnerTermVariant(style)) out.add(style);
         }
         return List.copyOf(out);
     }
