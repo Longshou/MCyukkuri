@@ -1189,6 +1189,13 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         return animStep;
     }
 
+    /** Told at once: a body that has just come into the world is drawn before its first tick is over. */
+    @Override
+    public void setYBodyRot(float yaw) {
+        super.setYBodyRot(yaw);
+        if (!level().isClientSide) sync().syncBodyYaw(yaw);
+    }
+
     private boolean drivenThisTick;
 
     /** The motor stepped this body toward a goal this tick: it is its own walk, shown from the first step (not a shove or a slide). */
