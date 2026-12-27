@@ -373,11 +373,7 @@ public final class SpeciesLife {
         var relation = entity.humanRelation(best);
         if (relation == null || !chat && !relation.hostile()
                 || relation.hostile() && entity.mind().feeling().ragesAt(best.getUUID())) return;
-        // Resident looks identify a brother or sister. Player presentation has no sex or age metadata.
-        int h = best.getUUID().hashCode();
-        boolean female = best instanceof HumanNpc npc ? npc.look() == HumanNpc.Look.SISTER : (h & 1) == 0;
-        boolean elder = !(best instanceof HumanNpc) && ((h >> 1) & 3) == 0 && entity.family().stage() != FamilyLife.Stage.BABY;
-        address(best, SpeechAddress.human(relation, female, elder));
+        address(best, SpeechAddress.human(relation));
     }
 
     /** Close contact or a human looking this way makes an occasion to address them. */
