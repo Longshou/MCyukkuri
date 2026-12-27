@@ -108,6 +108,12 @@ public final class IntentRunner implements MotorOwner {
         stop(why, body.isAlive() && !body.isRemoved() && intent.satisfied() ? Result.DONE : Result.INTERRUPTED);
     }
 
+    /** Caller-confirmed completion (e.g. a reunion met the target before reaching the walk's stand). */
+    public void complete(String why) {
+        if (!active) return;
+        stop(why, body.isAlive() && !body.isRemoved() ? Result.DONE : Result.INTERRUPTED);
+    }
+
     private void stop(String why, Result outcome) {
         IntentRunner c = child;
         if (c != null && c.active()) c.stop(why, Result.INTERRUPTED);

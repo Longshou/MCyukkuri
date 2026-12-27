@@ -73,6 +73,8 @@ public final class ForageGoal extends DriveGoal {
     private long giveUpUntil;
     /** The last scan of this run found no food it could walk to (cleared when the run stops). */
     private boolean scanMissed;
+    /** The last prepare() skipped scanning only because the shared SearchBudget slot was busy. */
+    private boolean budgetDeferred;
     /** Currently walking to or waiting at a visible player holding edible food during this search. */
     private boolean attendingHolder;
     /** A search that came up empty here: neither scan nor sweep runs again until the body moves off, hunger widens it or a way opens. */
@@ -163,7 +165,9 @@ public final class ForageGoal extends DriveGoal {
         return List.of(Desire.offer("forage", "graze", null, want, 0, tier,
                 () -> {
                     var at = entity.blockPosition();
-                    Object where = target == null && nutrition >= HungerDrive.URGENT
+                    Object where = target == null && nutrition >= seekThreshold()
+                            ? (at.getX() >> 4) + "," + (at.getZ() >> 4)
+                            : target == null && nutrition >= HungerDrive.URGENT
                             ? (at.getX() >> 3) + "," + (at.getZ() >> 3) : at;
                     return List.of(where, (int) (entity.life().nutrition() / 10));
                 },
@@ -176,6 +180,8 @@ public final class ForageGoal extends DriveGoal {
         return DriveMath.wayCovered(walkStart.distanceTo(dest), entity.position().distanceTo(dest));
     }
 
+    @Override public boolean refusesWhenDeclined() { return !budgetDeferred; }
+
     @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
         if (!prepare()) return false;
         beginPrepared();
@@ -184,6 +190,7 @@ public final class ForageGoal extends DriveGoal {
 
     private boolean prepare() {
         scanMissed = false;
+        budgetDeferred = false;
         if (entity.isPassenger() || entity.profile().houseBody() || entity.family().awaitingLanding() || entity.life().mealTicks() > 0
                 || entity.life().isSleeping() || entity.isInWaterOrBubble() || entity.groupInteraction().active()
                 || entity.life().raidDen() != null || entity.settlement().duties().pit().penned()
@@ -201,13 +208,16 @@ public final class ForageGoal extends DriveGoal {
     private void scanFood() {
         long now = level().getGameTime();
         if (now < scanAfter) return;
-        if (!SearchBudget.take(level(), entity, Purpose.FORAGE)) { scanAfter = now + 20; return; }
+        if (!SearchBudget.take(level(), entity, Purpose.FORAGE)) { budgetDeferred = true; scanAfter = now + 20; return; }
         scanAfter = now + Math.max(1, Math.round(40 / MyonLife.forageScale(entity)));
         float n = entity.life().nutrition();
         double scale = MyonLife.forageScale(entity) * entity.life().personality().exploreMultiplier() * HungerDrive.reachScale(n);
         // A body looking for food sees as far as it will sweep (the route cap still bounds what it can walk); beyond the fed reach the scan samples every second column.
         int near = (int)Math.round(TravelRange.search(entity, 6) * scale);
-        findFood(n < seekThreshold() ? (int)Math.round(TravelRange.search(entity, 12) * scale) : near, near);
+        float seek = seekThreshold();
+        findFood(n < seek ? (int)Math.round(TravelRange.search(entity, 12) * scale) : near, near);
+        // A non-hungry scan that found no grass waits longer before re-offering instead of churning null <-> graze every 2 s.
+        if (target == null && n >= seek) scanAfter = now + 160;
     }
     /** How far the sweep sends a leg: hunger sends it farther (the path range still caps what it can walk). */
     private int sweepReach() { return (int)Math.round(TravelRange.search(entity, 12) * HungerDrive.reachScale(entity.life().nutrition())); }

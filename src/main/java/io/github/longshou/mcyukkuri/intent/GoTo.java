@@ -232,5 +232,11 @@ public final class GoTo implements Intent {
             if (runner != null) runner.stop("approach_ended");
             runner = null;
         }
+
+        /** Ends the active walk as DONE when the owning behaviour already satisfied its higher-level goal. */
+        public void complete() {
+            if (runner != null) runner.complete("approach_ended");
+            runner = null;
+        }
     }
 }

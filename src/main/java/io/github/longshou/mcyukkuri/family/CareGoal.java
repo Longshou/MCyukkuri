@@ -40,9 +40,15 @@ public final class CareGoal extends DriveGoal {
     }
 
     public static Desire offer(YukkuriEntity actor, YukkuriEntity target, String need, double pressure, boolean urgent) {
+        boolean areaSearch = "gather_leaves".equals(need);
         return Desire.offer("care", need, target.getUUID(), pressure, actor.distanceTo(target),
                 urgent ? Tier.URGENT : Tier.ORDINARY,
-                () -> List.of(actor.blockPosition(), target.blockPosition(), target.getVehicle() == null ? -1 : target.getVehicle().getId()),
+                () -> {
+                    var at = actor.blockPosition();
+                    // Leaf gathering scans an 8-block radius around the parent, so refusal follows the cell rather than one step.
+                    if (areaSearch) return List.of((at.getX() >> 3) + "," + (at.getZ() >> 3));
+                    return List.of(at, target.blockPosition(), target.getVehicle() == null ? -1 : target.getVehicle().getId());
+                },
                 () -> need + " target=" + target.getUUID());
     }
 

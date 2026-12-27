@@ -886,7 +886,11 @@ final class YukkuriGoals {
         @Override public Commitment commitment() {
             return owner.family().bound() || owner.family().awaited() ? Commitment.HARD : owner.family().active() ? Commitment.SOFT : Commitment.NONE;
         }
-        @Override public Step advance() { owner.family().tickGoal(); return owner.family().takeFailed() ? Step.FAILED : Step.RUNNING; }
+        @Override public Step advance() {
+            owner.family().tickGoal();
+            if (owner.family().takeFailed()) return Step.FAILED;
+            return owner.family().active() ? Step.RUNNING : Step.DONE;
+        }
         @Override public void end(String reason) { owner.family().stopGoal(); }
     }
     /**

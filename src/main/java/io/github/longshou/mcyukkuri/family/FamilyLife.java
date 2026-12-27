@@ -2597,6 +2597,9 @@ public final class FamilyLife {
     private boolean needsBedReturn(BlockPos home) {
         // A canopy learner returns from its practice branch by hopping or flying.
         if (entity.childhood().nestling() && level().getBlockState(home).is(ModBlocks.PREDATOR_NEST.get())) return false;
+        // A newborn practising its first crawl right beside the nest is staying home.
+        if (entity.childhood().isNewborn() && !entity.childhood().crawled() && entity.childhood().firstToiletDone()
+                && entity.distanceToSqr(Vec3.atBottomCenterOf(home)) <= 9) return false;
         var occupancy=FamilyNest.bedOccupancy(entity,home);
         if(occupancy==null?entity.distanceToSqr(Vec3.atBottomCenterOf(home))<=4:occupancy==Occupancy.INSIDE_SUPPORTED)return false;
         var at=FamilyNest.restPosition(entity,home);
@@ -2765,7 +2768,7 @@ public final class FamilyLife {
         }
         if(task==Task.CARRY)return carry.carrying()&&taskTicks<2400;
         if(searchingChild())return ordinaryLandFree(entity)
-                &&(carry.lifting()&&target!=null&&target.level()==entity.level()&&target.isAlive()&&caresFor(target)&&target.childhood().shouldStayWithParents()
+                &&((carry.lifting()||target!=null&&target.getUUID().equals(searchChild)&&target.getVehicle()==entity)&&target!=null&&target.level()==entity.level()&&target.isAlive()&&caresFor(target)&&target.childhood().shouldStayWithParents()
                 &&(ordinaryLandFree(target)||target.getVehicle()==entity)
                 ||canSearchForChild(searchChild)&&(glass.active()||separation.lastSeen(searchChild)!=null||separation.looksOn(searchChild)));
         if(task==Task.SEARCH&&call.waitingAtGlass())return true;
@@ -2953,9 +2956,14 @@ public final class FamilyLife {
             glass.start(target);
             return;
         }
+        if(!carry.lifting()&&target!=null&&target.getUUID().equals(searchChild)&&target.getVehicle()==entity) {
+            endChildSearch(End.DONE,"child_picked_up");
+            return;
+        }
         if(carry.lifting()) {
             // A Grab in progress owns the child through the custody transfer.
             if(carry.tickPickup(target,route)==ParentCarry.Step.FAILED)endChildSearch(End.FAILED,"pickup_failed");
+            else if(!carry.lifting()&&target!=null&&target.getVehicle()==entity)endChildSearch(End.DONE,"child_picked_up");
             return;
         }
         if(call.tickParent(searchChild,searchAt,visible))return;
@@ -2972,6 +2980,7 @@ public final class FamilyLife {
                 if(near&&call.missed(searchChild))separation.reunited(target,FamilySeparation.Reunion.SIGHT);
                 if(near&&entity.hasReaction()){route.stop();SurfaceApproach.halt(entity);entity.getLookControl().setLookAt(target,30,30);return;}
                 if(carry.tickPickup(target,route)==ParentCarry.Step.FAILED)endChildSearch(End.FAILED,"pickup_failed");
+                else if(!carry.lifting()&&target!=null&&target.getVehicle()==entity)endChildSearch(End.DONE,"child_picked_up");
                 return;
             }
             if(near){
@@ -3046,6 +3055,7 @@ public final class FamilyLife {
     private void endChildSearch(End end, String reason) {
         entity.duty().release(Kind.SEARCH,end,reason);
         resumingSearch=false;
+        if(end==End.DONE)route.complete();
         stop();
     }
     private boolean receivingComfortFromSearchTarget() {

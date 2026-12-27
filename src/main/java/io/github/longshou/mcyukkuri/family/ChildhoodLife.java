@@ -274,6 +274,7 @@ public final class ChildhoodLife implements CareGoal.Work {
     /** True only for a newborn introduced through the current birth path. */
     public boolean isNewborn() { return newborn; }
     public boolean landed() { return landed; }
+    public boolean crawled() { return crawled; }
     public boolean firstMealDone() { return firstMealDone; }
     public boolean firstToiletDone() { return firstToiletDone; }
     /** The first meal and assisted toilet must both finish before the family returns to the water. */
