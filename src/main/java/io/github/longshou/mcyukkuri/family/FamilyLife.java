@@ -1360,10 +1360,10 @@ public final class FamilyLife {
         if(since==0&&mate&&!hurt){
             var b=FamilyData.get(level()).brood(baby.family().birthId());
             if(b!=null&&entity.getUUID().equals(b.father))FamilyData.get(level()).markFatherAtBirth(b);
-            Performances.play(entity, "joy.meet_kin", Facts.of("caregiver"));
+            Performances.play(entity, "joy.meet_kin", Facts.of("parent_meet_kin"));
         }
         if(hurt&&since==6&&greetingSupported()){
-            entity.mind().felt(EmotionEvent.FRIGHTENED);Performances.play(entity, "fear.hurt_newborn", Facts.of("afraid"));BirthStaging.sweat(entity);
+            entity.mind().felt(EmotionEvent.FRIGHTENED);Performances.play(entity, "fear.hurt_newborn", Facts.of("newborn_hurt_fear"));BirthStaging.sweat(entity);
         }
         if(hurt&&since==6+MISS_SHOCK&&mate&&entity.distanceToSqr(baby)<256)comfort(baby);
         if(since==30&&!hurt&&answering()!=null){
@@ -1429,7 +1429,7 @@ public final class FamilyLife {
         if(baby==null)return;
         if(age>=24&&age<=150){entity.getLookControl().setLookAt(baby,20,20);if(age>=40)turnTo(baby);}
         if(age==24&&baby.family().bumped()){
-            entity.mind().felt(EmotionEvent.FRIGHTENED);Performances.play(entity, "fear.newborn_hurt_turn", Facts.of("afraid"));BirthStaging.sweat(entity);BirthStaging.caption(entity,"母油见孩子摔伤，惊慌地转向它");
+            entity.mind().felt(EmotionEvent.FRIGHTENED);Performances.play(entity, "fear.newborn_hurt_turn", Facts.of("newborn_hurt_fear"));BirthStaging.sweat(entity);BirthStaging.caption(entity,"母油见孩子摔伤，惊慌地转向它");
         }
         if(age==88){Performances.play(entity, "joy.family_nuzzle", Facts.of("nuzzle"));BirthStaging.affection(entity);if(baby.family().bumped())BirthStaging.caption(entity,"母油蹭脸安抚摔伤的孩子，随后轻舔");}
         if(age>=88&&rubsNewborn(baby))entity.careApproach().tick(baby,CareAct.Work.RUB);
@@ -1663,7 +1663,7 @@ public final class FamilyLife {
         spentStemCount=0;stemDrained=true;
         stop();entity.setPersistenceRequired();
         entity.life().applyEnvironment(0,0,8);entity.pet().addStress(25);
-        entity.mind().felt(EmotionEvent.FRIGHTENED);Performances.play(entity,"fear.aftermath",Facts.of("afraid"));
+        entity.mind().felt(EmotionEvent.FRIGHTENED);Performances.play(entity,"fear.aftermath",Facts.of("aftermath_shock"));
         entity.syncFamily();
     }
     public boolean growingStem(){

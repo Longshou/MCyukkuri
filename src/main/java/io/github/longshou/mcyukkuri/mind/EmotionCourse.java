@@ -1616,8 +1616,14 @@ public final class EmotionCourse {
         // No line to say: the course's own face already shows; a face-only hold would calm to a milder face and bounce back (G2/T2).
         if (event.isEmpty()) return true;
         // A line a running hold turned away was not said: it asks again when the body is calm, instead of spending its clock.
-        return entity.showReaction(event.equals("mourn_sob") || event.equals("mourn_sob_cold") ? "cry" : stageFace(), event,
-                FaceRules.Tier.MEDIUM, null, kind == Kind.TERROR ? terrorStyle() : null);
+        // Later lines of a feeling keep the single settled tone of the feeling and its cause (never a second reckoning);
+        // in terror aftermath a bold non-slave still bluffs it off ("proud") instead of being flattened to timid by TERROR's own subdued state.
+        Entity target = aboutEntity();
+        String tone = kind == Kind.TERROR && !entity.settlement().society().slave()
+                && entity.life().personality().temperament().is(Gate.BOLD)
+                ? "proud" : Performances.tone(entity, target);
+        return entity.showReactionTone(event.equals("mourn_sob") || event.equals("mourn_sob_cold") ? "cry" : stageFace(), event,
+                FaceRules.Tier.MEDIUM, target, tone);
     }
 
     /**
@@ -1646,17 +1652,7 @@ public final class EmotionCourse {
         }
     }
 
-    /**
-     * The line style of a fright: a bold body huffs it off, a timid one hides. The shaken lines are written for a monster;
-     * a peer that beat it in a bout is not one, so that fright keeps the plain line even for a timid loser.
-     */
-    private String terrorStyle() {
-        var t = entity.life().personality().temperament();
-        if (!t.is(Gate.BOLD) && !t.is(Gate.TIMID)) return null;
-        if (about != null && entity.level() instanceof ServerLevel level
-                && level.getEntity(about) instanceof YukkuriEntity peer && !peer.profile().dangerToYukkuri()) return null;
-        return t.is(Gate.BOLD) ? "proud" : "timid";
-    }
+    /** The mood line is already picked through {@link Performances#tone}; no separate terrorStyle() reckoning remains. */
 
     private boolean aboutDead() {
         if (about == null) return false;

@@ -8,7 +8,7 @@
     "scripts/aquestalk_manifest.py": "7fe772fbbb4df37a0dffa115f369bfd37d8fc873",
     "scripts/build_review_catalog.py": "7676f8fa4eece27f81cb912c2cedceb25801088b",
     "scripts/check_presentation.py": "f1fdf288100f32d9ab68717bf2fb95849c9f7f86",
-    "scripts/export_moments.py": "71e519611514b2d50fb3aae22b2f0306233e1381",
+    "scripts/export_moments.py": "6e14f8720537cac8cbff3c64a3095bd1c976cf8c",
     "scripts/face_catalog_data.py": "333ebe7765de14a46fa9043b56ebaec0d346e136",
     "scripts/face_usage.py": "9de5201e8bf26eeb3d739afcaca7313241db84e2",
     "scripts/pose_check.py": "b13ff7f8095ed465d541200679639750ebbccfb4",
@@ -127,7 +127,7 @@
       "standards/yukkuri-library/motions/variants/lore/recipe.json": "5189e48a7ecca24f5948ddfb14c748d19dcc255a",
       "standards/yukkuri-library/presentation/emotions.json": "d7100ab6fb49934253493cf905fc021c08b694e2",
       "standards/yukkuri-library/presentation/holds.json": "2a3ae94ab099496ce68749afd6157abadbba7f9c",
-      "standards/yukkuri-library/presentation/moments.json": "46aee71976423b9fd13aee1ebdfce729d07a1628",
+      "standards/yukkuri-library/presentation/moments.json": "595ef8eab51d222a8cf432984c176b9dcaee61d5",
       "standards/yukkuri-library/presentation/state_overrides.json": "584689b39d02654ea77ff8e1d7d19f6e81191f3e",
       "standards/yukkuri-library/presentation/transitions.json": "518186990f25f825533f2f999292a2f8a300501f"
     }
@@ -135,7 +135,7 @@
   "outputs": {
     "files": {
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/holds.json": "edd5ca6e618a254e5e70c73912f515cb661ab4e1",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/moments.json": "bc9dcdab40b2c41382ed94a272a44c5d55900d60",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/moments.json": "ef8586f44ec71f2e044d5e2cf2d01b73bb985389",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/presentation_fit.json": "48d53b43a38799a81273cc12546fb320cecf3eef",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/state_overrides.json": "073c5866d5ab1e5826945d1ab75e2d10fa33d460"
     }
@@ -218,7 +218,7 @@
       "standards/yukkuri-library/expressions/presets/": "ac552bc4b9cf14122db9dd82c19a2578ff05281d602115dbaf2caa6e75d01c80",
       "standards/yukkuri-library/motions/": "c6be13b1f54fdfb0ac9b5a489ceb73a5741b7ae914b32f7dd1bb68af71a965e3",
       "standards/yukkuri-library/motions/variants/lore/": "b33a9bc1ad3c63453e74e8a269e0b47ce400e157ecebf2274467fd65a5330d75",
-      "standards/yukkuri-library/presentation/": "86cd0f4fb6c235050936213d18fefca5f6e2c24244fd53c55e0e22f17f934798"
+      "standards/yukkuri-library/presentation/": "ea2007c57dbb1902dbcbed09dd746bfc70c462e44c6f12c27c276d2a5a782ec2"
     }
   },
   "listed": {

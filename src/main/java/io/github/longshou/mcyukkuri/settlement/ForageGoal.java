@@ -276,7 +276,7 @@ public final class ForageGoal extends DriveGoal {
         attendingHolder = false;
         holderWalking = false;
         holderWalk.stop();
-        Performances.play(entity, "sad.forage_gave_up", Facts.of(""));
+        Performances.play(entity, "sad.forage_gave_up", Facts.of("forage_gave_up"));
         GameplayLog.event(entity, "forage", "gave up at hand nutrition={} selfControl={} why={}", nutrition, selfControl, why);
         searchSpot = null;
     }

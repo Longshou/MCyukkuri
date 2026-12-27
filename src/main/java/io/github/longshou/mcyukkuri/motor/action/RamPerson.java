@@ -14,28 +14,26 @@ import io.github.longshou.mcyukkuri.motor.Reason;
 import io.github.longshou.mcyukkuri.motor.Running;
 import io.github.longshou.mcyukkuri.motor.TravelMode;
 import io.github.longshou.mcyukkuri.motor.geom.RamContact;
+import io.github.longshou.mcyukkuri.social.PersonAttack;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import io.github.longshou.mcyukkuri.status.PunishmentReaction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * One low contact stroke. The skinned reach, impact and recovery use the same clip as pane ramming. A territorial bump stings a little;
- * a {@link #shove} (a parent charging the one who holds its young) only pushes.
+ * One low contact stroke. The skinned reach, impact and recovery use the same clip as pane ramming. Every landed strike on a person
+ * follows the single person-attack rule ({@link PersonAttack#DAMAGE}, 0.5 health, ~3 s cooldown).
  */
 public final class RamPerson implements Action {
     private static final String CLIP = RamContact.CLIP;
     private final LivingEntity target;
-    private final boolean hurts;
     private Vec3 stand, direction;
     private double stroke;
     private int tick;
     private long started;
 
-    public RamPerson(LivingEntity target) { this(target, true); }
-    private RamPerson(LivingEntity target, boolean hurts) { this.target = target; this.hurts = hurts; }
-    /** The same stroke with no damage: a push and nothing more (Q9: a wild parent never hurts the player). */
-    public static RamPerson shove(LivingEntity target) { return new RamPerson(target, false); }
+    public RamPerson(LivingEntity target) { this.target = target; }
     @Override public String id() { return CLIP; }
 
     public static Vec3 approach(YukkuriEntity body, LivingEntity target) {
@@ -74,14 +72,16 @@ public final class RamPerson implements Action {
             if (distance > Mth.square(reach.impact() * body.growthScale() * body.getScale() / 16 + Walk.STAND_ARRIVED)
                     || !body.hasLineOfSight(target) || target.position().subtract(body.position()).dot(direction) <= 0)
                 return Outcome.of(Reason.NO_CONTACT, distance, "person_moved_or_stroke_blocked");
-            // A territorial bump is a warning. Leave at least half a heart even on a wounded person.
+            // A territorial bump or strike on a person uses PersonAttack.DAMAGE (0.5 health); peer bumps remain 0.5 warning leaving half a heart.
             boolean peer = target instanceof YukkuriEntity;
-            float damage = hurts ? Math.clamp(target.getHealth() - 1, 0, peer ? .5f : 1) : 0;
+            boolean human = PunishmentReaction.isHuman(target);
+            boolean canHurt = !human || body.person().canStrikePerson();
+            float damage = canHurt ? (human ? PersonAttack.DAMAGE : Math.clamp(target.getHealth() - 1, 0, peer ? .5f : PersonAttack.DAMAGE)) : 0;
             boolean hurt = damage > 0 && target.hurt(body.damageSources().mobAttack(body), damage);
+            if (human && canHurt) body.person().recordPersonStrike(PersonAttack.cooldownTicks(body.life().personality().temperament()));
             target.knockback(peer ? .20 : .25, -direction.x, -direction.z);
             target.hurtMarked = true;
-            if (hurts) GameplayLog.event(body, "home-claim", "territory ram target={} damage={}", target.getUUID(), hurt ? damage : 0);
-            else GameplayLog.event(body, "kin", "charge shove target={} damage=0", target.getUUID());
+            GameplayLog.event(body, "home-claim", "territory ram target={} damage={}", target.getUUID(), hurt ? damage : 0);
         }
         return ++tick >= clip.length() ? new Outcome.Done("territory_ram_finished")
                 : new Running(clip.length() - tick, TravelMode.CONSUMED);

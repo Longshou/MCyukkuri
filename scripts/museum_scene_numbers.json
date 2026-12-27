@@ -494,8 +494,10 @@
     "life_pond": "PD-55",
     "life_park": "PK-26",
     "life_riverbank": "PD-56",
+    "person_attitudes": "MD-43",
     "pred_roof_shed": "WT-36",
     "pred_roof_hut": "WT-37",
+    "temper_parents": "MD-44",
     "nest_exit_wakes_mate": "FM-38"
   }
 }

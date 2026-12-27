@@ -464,7 +464,7 @@ public final class ThreatReaction {
         LearnedFear.witnessed(y, actor, "chisel");
         if (PunishmentReaction.isHuman(actor)) {
             for (var witness : Senses.witnesses((ServerLevel) y.level(), y.getEyePosition(), null, Cue.THREAT_ALARM, y)) {
-                if (witness.body() != y && witness.body() != actor) witness.body().person().harmed(actor);
+                if (witness.body() != y && witness.body() != actor) witness.body().person().harmed(actor, y);
             }
         }
     }

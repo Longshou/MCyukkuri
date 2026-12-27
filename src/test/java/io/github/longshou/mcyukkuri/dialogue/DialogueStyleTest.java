@@ -188,4 +188,19 @@ class DialogueStyleTest {
         assertEquals(List.of("wary", "pet_warm", "warm", "pet", "plain"),
                 DialogueStyle.forRelation(petWarm, SpeechAddress.HumanRelation.OWNER_WARY));
     }
+
+    @Test void forTonePreservesSettledToneWithExistingFallbacks() {
+        assertEquals(List.of("stray_welcoming", "welcoming", "stray_warm", "warm", "polite", "stray", "plain"),
+                DialogueStyle.forTone("welcoming", Identity.STRAY));
+        assertEquals(List.of("pet_polite", "polite", "warm", "pet", "plain"),
+                DialogueStyle.forTone("polite", Identity.PET));
+        assertEquals(List.of("wild_timid", "timid", "wild", "plain"),
+                DialogueStyle.forTone("timid", Identity.WILD_FAMILY));
+        assertEquals(List.of("wild_proud", "proud", "wild", "plain"),
+                DialogueStyle.forTone("proud", Identity.WILD_FAMILY));
+        assertEquals(List.of("wild_insolent", "insolent", "wild_cocky", "cocky", "wild_proud", "proud", "wild", "plain"),
+                DialogueStyle.forTone("insolent", Identity.WILD_FAMILY));
+        assertEquals(List.of("wild_careful", "careful", "wary", "wild_timid", "timid", "wild", "plain"),
+                DialogueStyle.forTone("careful", Identity.WILD_FAMILY));
+    }
 }
