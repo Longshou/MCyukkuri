@@ -46,7 +46,14 @@ GAIT_REFS = {
 
 
 def default_client_log():
-    return behaviour_rules.ROOT / '.local/experimental-map/museum/logs/latest.log'
+    local = behaviour_rules.ROOT / '.local/experimental-map/museum/logs/latest.log'
+    if local.is_file():
+        return local
+    import subprocess
+    common = subprocess.check_output(
+        ['git', 'rev-parse', '--path-format=absolute', '--git-common-dir'],
+        cwd=behaviour_rules.ROOT, text=True).strip()
+    return Path(common).parent / '.local/experimental-map/museum/logs/latest.log'
 
 
 def default_marks_dir():
