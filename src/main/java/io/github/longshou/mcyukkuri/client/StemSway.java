@@ -16,12 +16,14 @@ final class StemSway {
     private static final double[] PACE = {1.5, 2, 2.26, 1.82, 2.4, 2.12};
     private static final double STALK_DAMPING = .14, CHILD_DAMPING = .11;
     /** How much of it is drawn (a stalk is no whip) and the most: blocks at the end of the stalk; tangent of a child's swing. */
-    private static final double STALK_SHARE = .35, STALK_MOST = .075, CHILD_SHARE = 3.2, CHILD_MOST = .42;
+    private static final double STALK_SHARE = .5, STALK_MOST = .08, CHILD_SHARE = 3.6, CHILD_MOST = .4;
+    /** Her walk glides, but every step jolts what hangs on her forehead: blocks a step, up and to each side by turns. */
+    private static final double STRIDE = .45, JOLT = .018, ROLL = .02;
     /** A child stirs for so many ticks, so far (tangent), and tugs the stalk along (blocks). */
     private static final float STIR = 28, STIR_WIDE = .2f, TUG = .013f;
 
     private final double[] off = new double[18], speed = new double[18];
-    private double x, y, z, clock = Double.NaN;
+    private double x, y, z, clock = Double.NaN, walked;
 
     static StemSway of(YukkuriView mother) { return SEEN.computeIfAbsent(mother, key -> new StemSway()); }
 
@@ -36,10 +38,13 @@ final class StemSway {
             return;
         }
         int steps = (int) Math.ceil(time / STEP);
-        double h = time / steps;
+        double h = time / steps, way = Math.sqrt(dx * dx + dz * dz), pace = 2 * Math.PI / STRIDE * way / time;
+        double ax = way > 1e-6 ? dx / way : 0, az = way > 1e-6 ? dz / way : 0;
         for (int s = 0; s < steps; s++) {
+            walked = (walked + way / steps) % (2 * STRIDE);
+            double phase = 2 * Math.PI * walked / STRIDE, aside = ROLL * pace / 2 * Math.cos(phase / 2), up = JOLT * pace * Math.cos(phase), along = -JOLT / 2 * pace * Math.sin(phase);
             for (int axis = 0; axis < 3; axis++) {
-                double root = (axis == 0 ? dx : axis == 1 ? dy : dz) / time;
+                double root = axis == 0 ? dx / time + ax * along - az * aside : axis == 1 ? dy / time + up : dz / time + az * along + ax * aside;
                 double carried = root + swing(0, axis, root, STALK_DAMPING, h);
                 for (int i = 1; i < 6; i++) swing(i * 3, axis, carried, CHILD_DAMPING, h);
             }

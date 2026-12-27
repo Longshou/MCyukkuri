@@ -164,7 +164,8 @@ final class FamilyRenderer {
         var straight=StemLine.of(count,spent?1:FamilyGeometry.extension(progress),scale,variation,parent);
         var stalk=straight.heavy(count,scale,variation,parent,drop);
         var linear=pose.last().pose().get3x3(TMP_LINEAR);
-        float free=1-(float)Mth.smoothstep(Math.clamp((drop-StemDrop.HEAVY)/40,0,1));
+        // It hangs still by the time the first one lets go, where the server has it.
+        float free=1-(float)Mth.smoothstep(Math.clamp((drop+28)/22,0,1));
         if(free>0&&Math.abs(linear.determinant())>1e-9f){
             var push=TMP_POS.set(0);if(sway!=null)push.set(sway.stalk(0),sway.stalk(1),sway.stalk(2));
             TMP_BACK.set(linear).invert().transform(push).add(StemSway.tug(seed,count,born,ticks,progress),0,0).mul(free);
