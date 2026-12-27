@@ -114,6 +114,7 @@ class FamilySearchPolicyTest {
         var peak = FamilySearchPolicy.urgency(true, 0.0, 40, true, 60, 50, 50, 0.95f, false, false, false);
         assertFalse(peak.warrants());
         offers.clear();
+        assertTrue(chooser.selected("daily", 100, 0));
         assertEquals("daily", chooser.nextToStart("daily", 100, 0).executor());
 
         // As fear fades, the ordinary self-driven wish turns on, wins the Chooser, and rises monotonically.
@@ -127,6 +128,8 @@ class FamilySearchPolicyTest {
         assertTrue(calm.desire() <= 70);
 
         offers.add(Desire.offer("family", "land_search", childId, mid.desire(), 0, mid.tier(), () -> "w", mid::why));
+        chooser.urgent();
+        assertTrue(chooser.selected("family", 120, 0));
         assertEquals("family", chooser.nextToStart("family", 120, 0).executor());
 
         // Bond and courage shift both when she turns back and how strongly she wants to go.
