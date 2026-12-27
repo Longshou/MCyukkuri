@@ -964,7 +964,7 @@ class WildField(Field):
 FIELDS = [
     WildField('woodland', '林地', 'wild', -2, -81, 38, 25, 'minecraft:forest',
               box=(-56, 48, -120, 48, 135, -44), anchor=(-4, -100), base_y=68,
-              blurb='真实森林与草甸坡地：三家不同性格野生油库里与东侧捕食种'),
+              blurb='真实森林与草甸坡地：生成器造出的一处聚落、一户独住家庭与东侧捕食种'),
     Dens('den', '野外住所', 'wild', -900, 300, 44, 36, 'minecraft:plains', blurb='山坡洞穴一家三口、独立、搬往大洞'),
     Forage('forage', '流浪与觅食', 'wild', -750, 300, 96, 72, 'minecraft:plains', blurb='村边纸箱、垃圾桶与挡风处；另有野生家庭演示'),
     Biomes('biomes', '群系聚落', 'biome', -884, 468, 128, 64, 'minecraft:plains', plots=BIOME_PLOTS, cols=4,

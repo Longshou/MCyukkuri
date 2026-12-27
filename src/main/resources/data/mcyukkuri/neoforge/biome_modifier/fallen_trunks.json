@@ -1,0 +1,8 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#mcyukkuri:fallen_trunk_biomes",
+  "features": [
+    "mcyukkuri:fallen_trunk"
+  ],
+  "step": "vegetal_decoration"
+}
