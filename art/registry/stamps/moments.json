@@ -10,7 +10,7 @@
     "scripts/check_presentation.py": "f1fdf288100f32d9ab68717bf2fb95849c9f7f86",
     "scripts/export_moments.py": "6e14f8720537cac8cbff3c64a3095bd1c976cf8c",
     "scripts/face_catalog_data.py": "333ebe7765de14a46fa9043b56ebaec0d346e136",
-    "scripts/face_usage.py": "985c4351610ab4c5891490e11e53a8ef949857a9",
+    "scripts/face_usage.py": "5de16337529364b1feb144939a54ebfe1b750892",
     "scripts/pose_check.py": "b13ff7f8095ed465d541200679639750ebbccfb4",
     "scripts/pose_client.cjs": "d652229fc017a7b51354d07c66d652adf54e1d9f",
     "scripts/pose_client.py": "8d299431b59265a469c0e144cbb9c19b42159950",
