@@ -2,7 +2,7 @@
   "status": "approved",
   "date": "2026-09-12",
   "user_confirmation": "作为标准表情保存吧",
-  "count": 170,
+  "count": 173,
   "entries": [
     {
       "id": "neutral",
@@ -1052,43 +1052,64 @@
       "note": "filed from drafts/face-parts after user review 2026-12-27"
     },
     {
-      "id": "winded_open",
+      "id": "blurted_clamp",
       "code": "F75",
+      "label": "说漏嘴赶紧抿住",
+      "preset": "expressions/presets/blurted_clamp.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-28"
+    },
+    {
+      "id": "forced_smile_teary",
+      "code": "F76",
+      "label": "含着泪硬笑",
+      "preset": "expressions/presets/forced_smile_teary.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-28"
+    },
+    {
+      "id": "forced_smile_pain",
+      "code": "F77",
+      "label": "疼得挤着眼还在笑",
+      "preset": "expressions/presets/forced_smile_pain.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-28"
+    },
+    {
+      "id": "winded_open",
+      "code": "F78",
       "label": "睁着眼喘",
       "preset": "expressions/presets/winded_open.json",
       "note": "filed from drafts/face-parts after user review 2026-12-27"
     },
     {
       "id": "winded_open_b",
-      "code": "F76",
+      "code": "F79",
       "label": "睁着眼喘 · 合口帧 B",
       "preset": "expressions/presets/winded_open_b.json",
       "note": "filed from drafts/face-parts after user review 2026-12-27"
     },
     {
       "id": "winded_heavy",
-      "code": "F77",
+      "code": "F80",
       "label": "眼皮发沉，张嘴喘",
       "preset": "expressions/presets/winded_heavy.json",
       "note": "filed from drafts/face-parts after user review 2026-12-27"
     },
     {
       "id": "winded_heavy_b",
-      "code": "F78",
+      "code": "F81",
       "label": "眼皮发沉，张嘴喘 · 合口帧 B",
       "preset": "expressions/presets/winded_heavy_b.json",
       "note": "filed from drafts/face-parts after user review 2026-12-27"
     },
     {
       "id": "winded_squeeze",
-      "code": "F79",
+      "code": "F82",
       "label": "挤着眼喘",
       "preset": "expressions/presets/winded_squeeze.json",
       "note": "filed from drafts/face-parts after user review 2026-12-27"
     },
     {
       "id": "winded_squeeze_b",
-      "code": "F80",
+      "code": "F83",
       "label": "挤着眼喘 · 合口帧 B",
       "preset": "expressions/presets/winded_squeeze_b.json",
       "note": "filed from drafts/face-parts after user review 2026-12-27"
@@ -2109,6 +2130,12 @@
     "expressions/presets/mouth_full_worried.json": "fb6240f2eeadf3cdce23ae75fc451bf186bc375687c56206c90ecbe78d5fea20",
     "expressions/presets/shy_peek.json": "7d0c1e9906485fe1805afa6dfbe707998e838e26099763a45be0aa1b8ea946c4",
     "expressions/thumbnails/mouth_full_worried.png": "07b4210b62eee25201305f3553ebaecb5264c50bd84fbf3146a13de857e6aace",
-    "expressions/thumbnails/shy_peek.png": "6084a28fb0dd5769e06a0eda0663876375fb9a5d969387119e38b44518ad837a"
+    "expressions/thumbnails/shy_peek.png": "6084a28fb0dd5769e06a0eda0663876375fb9a5d969387119e38b44518ad837a",
+    "expressions/presets/blurted_clamp.json": "bac6cc257fc59de2a526bb651032f0ba2bf6c3db7a0db478337d9b98803e6036",
+    "expressions/thumbnails/blurted_clamp.png": "b14c523da2ed001aa1cd214f7a6c123f4cde448aba38cf16beba8cd03fc5863a",
+    "expressions/presets/forced_smile_teary.json": "fe6906b149618100e6b4cc2570ef46efe7dce3b05d371a7ac1f57afd1d16ae83",
+    "expressions/thumbnails/forced_smile_teary.png": "786feefc41d3ecb73b05fbe6cc56b4f3465c0dac35035780ff29cae73f7c13a7",
+    "expressions/presets/forced_smile_pain.json": "5f26176bf7cadfa514684c29e9f592ca9fdd038180220e35026cebf723b0693a",
+    "expressions/thumbnails/forced_smile_pain.png": "cf28a8e1d195c005f11770ca5a4ea31029713535876e4833128b161bce67e276"
   }
 }
