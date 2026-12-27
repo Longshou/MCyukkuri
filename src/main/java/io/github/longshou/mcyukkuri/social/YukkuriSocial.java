@@ -645,6 +645,7 @@ public final class YukkuriSocial implements MotorOwner {
                         && person.isAlive() && contactReady(person) && entity.hasLineOfSight(person)
                         && entity.distanceToSqr(person) <= 36
                         && personality().relation(person.getUUID()).closeness() >= 0 && !entity.person().shuns(person)
+                        && !entity.danger().isHostile(person.getUUID())
                         && (ask || visitor(person) || !entity.person().knows(person.getUUID()))
                         && !(entity.person().knows(person.getUUID()) && entity.person().wariness() >= .5)
                         && (!ask || mayRequestFrom(person) && !LearnedFear.waryOf(entity, person))).isEmpty();
@@ -776,6 +777,7 @@ public final class YukkuriSocial implements MotorOwner {
                                 && entity.distanceToSqr(person) <= 36).stream()
                 .map(person -> new HumanCandidate(person, personality().relation(person.getUUID())))
                 .filter(candidate -> candidate.relation().closeness() >= 0 && !entity.person().shuns(candidate.person())
+                        && !entity.danger().isHostile(candidate.person().getUUID())
                         // A stranger it has noticed has had its greeting from the meeting (social/PersonGoal).
                         && (ask || visitor(candidate.person()) || !entity.person().knows(candidate.person().getUUID()))
                         && !(entity.person().knows(candidate.person().getUUID()) && entity.person().wariness() >= .5)
