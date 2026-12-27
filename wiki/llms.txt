@@ -3,7 +3,7 @@
 > 油库里（ゆっくり）是会说话的圆馒头生物：没有手脚，身体是面皮和馅，靠头饰认人，按自己的性格过日子。这里是给 Minecraft 模组 MCyukkuri 用的设定资料库，回答“油库里在这种情况下会怎样”。
 
 - 先读对应的设定卡，一张约一千字。“已定”必须照做，“常见写法”没有更好的理由就照做，“可选素材”拿来做个体差异。
-- 说法冲突时：用户最新的话 > 设定卡“已定”与游戏规则 > L36 讲堂 > 八景 > 多部作品都有的 > 单部作品。
+- 说法冲突时：用户最新的话 > 设定卡“已定” > 百科 > 游戏规则 > L36 讲堂 > 八景 > 其他作品。百科和“已定”、游戏规则对不上的，列出来问用户，不自己选。
 - 一个主题要看全：`<py> scripts/build_lore_wiki.py --topic human`，一次给出设定卡、作品写法、原句和参考画格。
 - 不知道在哪一页：`<py> scripts/build_lore_wiki.py --find 词 词`。
 - 参考 wiki 出的方案先向用户说明怎么做，用户点头再动手；用户说过“自己定夺”的除外。
@@ -28,6 +28,36 @@
 - [宠物](setting/pet.md): 和野生的差别、对饲主的态度、徽章
 - [街镇与商店](setting/town.md): 流浪油、店铺、加工所、路人
 - [动作与长相](setting/motion.md): 身体能做什么、怎么走、怎么鼓脸，体型比例
+
+## 百科
+
+外站社区 wiki 的中文全文，是本设定的蓝本（用户 12-27）。想弄懂“为什么会这样”先读这里。
+
+- [油库里是什么](pages/yukkuri.md): 来历、身体、智力、习性、和人的关系，最全的一页
+- [慢慢来](pages/take-it-easy.md): 它一生追求什么；“油库里”和“不能油库里”怎么衡量一切
+- [幼体](pages/young.md): 出生到长大，吃喝、学话、撒娇、依恋、被遗弃
+- [流浪油](pages/strays.md): 流浪的日子，为什么想当宠物，怎么求，怎么看人和宠物
+- [族群](pages/clan.md): 族长、规矩、领地、为什么会散
+- [家园宣言](pages/home-declaration.md): 为什么宣布，野外、人家里、宠物各怎么做，失败了怪谁
+- [狩猎](pages/foraging.md): 采食、偷菜、乞讨，出门的分工
+- [食物与饮食](pages/food-and-diet.md): 吃什么、忌什么、吃同类
+- [冬眠](pages/hibernation.md): 冬眠和闭门过冬，准备，雨季
+- [宝物先生](pages/mister-treasure.md): 幼体的玩具和成体的炫耀
+- [人类](pages/humans.md): 故事里的几类人，油库里怎么对付他们
+- [噗咕](pages/puff-puff.md): 为什么鼓脸，对谁有用
+- [蹭蹭](pages/rub-rub.md) · [舔舔](pages/lick-lick.md) · [伸展](pages/stretch-stretch.md) · [举高高](pages/high-high.md): 亲热和得意的举动
+- [请吃了我](pages/eat-up.md): 献身给家人吃
+- [移动方式](pages/locomotion.md): 跳、爬、滚，受伤后怎么动
+- [说话方式](pages/speech.md) · [词汇](pages/vocabulary.md): 自称、口癖、固定说法，“先生”加在一切东西后面
+- [粪油](pages/shithead.md): 自私嚣张的那一类
+- [头饰](pages/accessory.md) · [侧发](pages/piko-piko.md): 失去头饰会怎样，靠什么认人
+- [伤势](pages/injuries.md) · [中枢馅](pages/paste-core.md) · [嗯嗯](pages/poo-poo.md) · [嘘嘘](pages/pee-pee.md): 受伤、生病、排泄
+- [非油症](pages/anti-yukkuritis.md) · [发疯](pages/insanity.md): 压力过头之后
+- [繁殖](pages/reproduction.md) · [茎](pages/stalk.md): 几种怀孕方式，生产，照顾
+- [水生](pages/water-yukkuri.md): 哪些能在水里活
+- [宠物油](pages/pets.md) · [徽章](pages/badges.md) · [饲养箱](pages/yukkurarium.md) · [衣服](pages/clothes.md) · [饲养手册](pages/care-manual.md): 当宠物的生活
+- [宠物店](pages/pet-shop.md) · [加工所](pages/factory.md) · [家油](pages/house-yukkuri.md)
+- [种类](pages/types.md) · [灵梦](pages/reimu.md) · [魔理沙](pages/marisa.md) · [爱丽丝](pages/alice.md) · [帕秋莉](pages/patchouli.md) · [橙](pages/chen.md) · [妖梦](pages/myon.md) · [蕾米莉亚](pages/remilia.md) · [芙兰](pages/flandre.md): 每个种族的馅、头饰、脾气、口癖、相处
 
 ## 种族
 
