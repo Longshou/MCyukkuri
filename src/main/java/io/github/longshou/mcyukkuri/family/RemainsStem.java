@@ -85,7 +85,7 @@ public record RemainsStem(UUID brood, float progress, float variation, YukkuriVa
             if (attached(i)) radius = Math.max(radius, FamilyGeometry.fruitScale(progress, count(), i, birthScale(i)));
         }
         // The limp pedicel's slack (remains_forms stem.pedicel_slack, below 2) lays a fruit out beside the stalk.
-        radius += 2 * FamilyGeometry.pendant(growthScale) * entityScale;
+        radius += 2 * (FamilyGeometry.pendant(growthScale) + FamilyGeometry.hangOffset(count(), 0, growthScale).length()) * entityScale;
         return new AABB(bounds.minX - radius, at.y + .01, bounds.minZ - radius,
                 bounds.maxX + radius, bounds.maxY + radius, bounds.maxZ + radius);
     }

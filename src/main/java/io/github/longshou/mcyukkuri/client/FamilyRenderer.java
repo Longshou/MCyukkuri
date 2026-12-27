@@ -265,7 +265,7 @@ final class FamilyRenderer {
             float size=FamilyGeometry.fruitScale(p,count,i,stem.birthScale(i));
             Vec3 socket=StemLine.pointAt(curve,along,fraction*total);
             Vec3 anchor=FamilyGeometry.hangingAnchor(child,size).multiply(shrivel);
-            double length=(grown*FamilyGeometry.pendant(scale)+(size>0?FamilyGeometry.hangClearance(child,size)*shrivel.y-anchor.y:0))*unit*look.slack();
+            double length=(grown*(FamilyGeometry.pendant(scale)+FamilyGeometry.hangOffset(count,i,scale).length())+(size>0?FamilyGeometry.hangClearance(child,size)*shrivel.y-anchor.y:0))*unit*look.slack();
             anchor=anchor.scale(unit);
             fillLimp(socket,length,anchor.y,(count-1-i)%2==0?1:-1,look.splay());
             pedicelRadii(scale*variation*unit*look.thickness()*(.5+.5*grown));

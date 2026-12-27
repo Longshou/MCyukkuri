@@ -195,7 +195,7 @@ class Growth:
             side = 1 if (living['count']-1-index) % 2 == 0 else -1
             size = f['size']
             a = self.anchor(f['kind'], size)*shrivel
-            length = (f['q']*self.pendant()+(self.hang_clear(f['kind'], size)*shrivel[1]-a[1] if size > 0 else 0))*R['pedicel_slack']
+            length = (f['q']*(self.pendant()+self.made(living['count'])['reach'])+(self.hang_clear(f['kind'], size)*shrivel[1]-a[1] if size > 0 else 0))*R['pedicel_slack']
             tip, path = limp(socket, length, a[1], side, math.radians(R['pedicel_splay_degrees']))
             fruit.append(dict(index=index, socket=socket, u=f['u'], q=f['q'], tip=tip, base=tip-a, size=size, shrivel=shrivel, kind=f['kind'], path=path))
         return dict(arc=arc, radii=radii, along=living['along'], length=living['length'], fruit=fruit, root=start,
