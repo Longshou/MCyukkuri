@@ -608136,6 +608136,1012 @@
       "english": "Chinpo! Master, grateful for the care! Ready to go again!",
       "origin": "project-original",
       "basis": "user 12-27 20:30 pet-to-owner optional address (owner_bro/owner_sis/owner_master); project-original wording, voiced"
+    },
+    {
+      "id": "reimu.adult.s_swaddle_ashamed_timid",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "swaddle_ashamed"
+      ],
+      "variant": "timid",
+      "japanese": "ゆっ……こ、こんなの おおきく なってから くるまれる なんて……だれにも みられたく ない よぉ……",
+      "chinese": "油……都这么大了还被裹成这样……不想被任何油看见哟……",
+      "english": "Yu... wrapped up like this after growing up... I do not want anyone to see...",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "reimu.adult.s_swaddle_ashamed_polite",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "swaddle_ashamed"
+      ],
+      "variant": "polite",
+      "japanese": "ゆ……ちいさい ころ みたい で、ちょっと てれくさい です よ……でも、ていねい に くるんで くれて ありがとう よ。",
+      "chinese": "油……像小时候一样，有点难为情呢哟……不过谢谢仔细地裹起来哟。",
+      "english": "Yu... it feels like being tiny again, a bit embarrassing... thank you for wrapping me carefully, though.",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "reimu.adult.s_swaddle_ashamed_plain",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "swaddle_ashamed"
+      ],
+      "variant": "plain",
+      "japanese": "ゆぅ……れいむ は もう おとな なのに、あかちゃん みたい で はずかしい よ……",
+      "chinese": "油呜……灵梦已经是成油啦，还像赤油一样真害羞哟……",
+      "english": "Yuu... Reimu is all grown up, being wrapped like a baby is embarrassing...",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "marisa.adult.s_swaddle_ashamed_timid",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "swaddle_ashamed"
+      ],
+      "variant": "timid",
+      "japanese": "ゆ、ゆぅ……まりさ なのに こんな すがた、ほかの ゆっくり に みられたら おわりの ぜ……",
+      "chinese": "油、油呜……明明是魔理沙，这副样子要是被别的油看见就完啦贼……",
+      "english": "Y-yuu... if other yukkuris see Marisa like this, it is all over, ze...",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "marisa.adult.s_swaddle_ashamed_polite",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "swaddle_ashamed"
+      ],
+      "variant": "polite",
+      "japanese": "い、いや……その、ちっとばかし きが ひける んだぜ……みないで ほしい ぜ。",
+      "chinese": "不、不是……那个，多少有点不好意思啦贼……别一直盯着看贼。",
+      "english": "N-no... well, I am a little bashful about this, ze... please stop staring, ze.",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "marisa.adult.s_swaddle_ashamed_plain",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "swaddle_ashamed"
+      ],
+      "variant": "plain",
+      "japanese": "うわっ……かっこつかない ぜ……おとな の まりさ が くるみ なんて、はずかしくて かおが あつい ぜ。",
+      "chinese": "呜哇……太丢面子啦贼……成年的魔理沙还裹着襁褓，害羞得脸都发烫贼。",
+      "english": "Uwah... this looks totally uncool, ze... a grown Marisa in a swaddle makes my face burn, ze.",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "alice.adult.s_swaddle_ashamed_timid",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "swaddle_ashamed"
+      ],
+      "variant": "timid",
+      "japanese": "ゆぅ……と、とかいは の ありす なのに……だれか が みていたら どうしよう わ……",
+      "chinese": "油呜……明、明明是都会派的爱丽丝……要是被谁看见了怎么办哇……",
+      "english": "Yuu... I am a city-style Alice... what if someone sees me like this, wa...",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "alice.adult.s_swaddle_ashamed_polite",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "swaddle_ashamed"
+      ],
+      "variant": "polite",
+      "japanese": "お、おとな の ありす に これは すこし……おねがい です わ、あまり ながめないで ください わ。",
+      "chinese": "给、给成年的爱丽丝穿这个实在有点……拜托啦哇，别太盯着看哇。",
+      "english": "T-this is a bit much for a grown Alice... please do not stare too hard, wa.",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "alice.adult.s_swaddle_ashamed_plain",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "swaddle_ashamed"
+      ],
+      "variant": "plain",
+      "japanese": "もぅ……とかいは に こんな かわいすぎる つつみ は おさなすぎ ます わ……はずかしい わ。",
+      "chinese": "真是的……都会派裹成这么可爱的样子太像小孩子了哇……好害羞哇。",
+      "english": "Honestly... a wrap this sweet is far too childish for a city-style Alice... how embarrassing, wa.",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "chen.adult.s_swaddle_ashamed_timid",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "swaddle_ashamed"
+      ],
+      "variant": "timid",
+      "japanese": "ゆ、みゃ……しっぽ も みみ も でてる のに、おくるみ なんて はずかしくて まるく なりたい よー……",
+      "chinese": "油、喵……尾巴和耳朵都还露在外面，却裹着襁褓，羞得想缩成一团哟——……",
+      "english": "Yu, mya... my ears and tails are sticking out in this wrap, I want to curl up and hide, yoo...",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "chen.adult.s_swaddle_ashamed_polite",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "swaddle_ashamed"
+      ],
+      "variant": "polite",
+      "japanese": "みゃぁ……ちぇん、もう ちいさくない よー……でも あったかい から、そっと して おいて よー……",
+      "chinese": "喵啊……橙已经不小了哟——……不过挺暖和的，就轻轻放着不管吧哟——……",
+      "english": "Myaa... Chen is not tiny anymore, yoo... it is warm though, so just leave me be, yoo...",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "chen.adult.s_swaddle_ashamed_plain",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "swaddle_ashamed"
+      ],
+      "variant": "plain",
+      "japanese": "うにゃ……わかった よー、もう いい から そっち むいて て よー……かお が あかい よー……",
+      "chinese": "呜喵……知道啦哟——，好啦快转过去啦哟——……脸都红啦哟——……",
+      "english": "Unya... okay, okay, look the other way already, yoo... my face is red, yoo...",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "patchouli.adult.s_swaddle_ashamed_timid",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "swaddle_ashamed"
+      ],
+      "variant": "timid",
+      "japanese": "むきゅ……こ、このような すがた を ほかの ゆっくり に しられたら……きが ほそって しまう わ……",
+      "chinese": "姆啾……这、这副模样要是被别的油知道了……心都要慌乱起来了哇……",
+      "english": "Mukyu... if other yukkuris learn of me looking like this... my heart will sink, wa...",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "patchouli.adult.s_swaddle_ashamed_polite",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "swaddle_ashamed"
+      ],
+      "variant": "polite",
+      "japanese": "むきゅ……ごはいりょ は ありがたい のです が、せいじゅく した み には いささか きまりが わるい です わ……",
+      "chinese": "姆啾……您的体贴很令人感谢，但对成年的身子来说实在有些不好意思哇……",
+      "english": "Mukyu... I appreciate your consideration, yet for a grown yukkuri this is somewhat mortifying, wa...",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "patchouli.adult.s_swaddle_ashamed_plain",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "swaddle_ashamed"
+      ],
+      "variant": "plain",
+      "japanese": "むきゅ……あたま の なか が まとまらない わ……おちつく はず が、かえって せきめん する わ。",
+      "chinese": "姆啾……脑子里都乱掉了哇……本该安心的，反而羞得满脸通红哇。",
+      "english": "Mukyu... I cannot keep my thoughts straight, wa... meant to calm me, yet it makes me blush instead.",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "myon.miyo.adult.s_swaddle_ashamed_timid",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "miyo",
+      "events": [
+        "swaddle_ashamed"
+      ],
+      "variant": "timid",
+      "japanese": "みょん……み、みられたく ない……しゅぎょうちゅう の み に、これは はずかしい……",
+      "chinese": "咪呦……不、不想被看见……还在守规矩的身子，这样太难为情了……",
+      "english": "Myon... I-I do not want to be seen... this is too embarrassing during training...",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "myon.miyo.adult.s_swaddle_ashamed_polite",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "miyo",
+      "events": [
+        "swaddle_ashamed"
+      ],
+      "variant": "polite",
+      "japanese": "みょん……おころづけ は うれしい です が、すこし てれくさい です。",
+      "chinese": "咪呦……这份心意很开心，只是稍微有些不好意思。",
+      "english": "Myon... the kind thought makes me glad, though it is a little embarrassing.",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "myon.miyo.adult.s_swaddle_ashamed_plain",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "miyo",
+      "events": [
+        "swaddle_ashamed"
+      ],
+      "variant": "plain",
+      "japanese": "みょ……こ、こんな かっこう、ろうかんけん に むけて かお が むけられない みょん……",
+      "chinese": "咪呦……这、这副打扮，都不好意思面对楼观剑了咪呦……",
+      "english": "Myo... I-I can hardly face the Roukanken dressed like this, myon...",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "myon.kinbao.adult.s_swaddle_ashamed_timid",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "kinbao",
+      "events": [
+        "swaddle_ashamed"
+      ],
+      "variant": "timid",
+      "japanese": "ちーんぽ……うぅ、おとな なのに くるまれて……だれにも みられたく ない ぞ……",
+      "chinese": "金寶……呜呜，都这么大了还被裹起来……不想被任何油看见哦……",
+      "english": "Chinpo... uu, wrapped up as a grown-up... I do not want anyone to see, zo...",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "myon.kinbao.adult.s_swaddle_ashamed_polite",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "kinbao",
+      "events": [
+        "swaddle_ashamed"
+      ],
+      "variant": "polite",
+      "japanese": "ちーんぽ……これ は いささか きまり が わるい ぞ……",
+      "chinese": "金寶……这么裹着实在有点不太好意思哦……",
+      "english": "Chinpo... this is rather awkward to wear, zo...",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "myon.kinbao.adult.s_swaddle_ashamed_plain",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "kinbao",
+      "events": [
+        "swaddle_ashamed"
+      ],
+      "variant": "plain",
+      "japanese": "ちーんぽ……りっぱな けんし の すがた とは いえない ぞ……かお が あつく なる ぞ……",
+      "chinese": "金寶……实在算不上体面的样子哦……脸都热起来了哦……",
+      "english": "Chinpo... hardly a dignified look, zo... my face is getting hot, zo...",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "remilia.adult.s_swaddle_ashamed_timid",
+      "species": "remilia",
+      "age": "adult",
+      "events": [
+        "swaddle_ashamed"
+      ],
+      "variant": "timid",
+      "japanese": "うー……み、みないで ほしい のだ……れみりあ の いげん が きえて しまう のだ……",
+      "chinese": "呜——……别、别盯着看咚……蕾米莉亚的威严都要没了咚……",
+      "english": "Uuu... d-do not look at me, don... Remilia will lose all her dignity, don...",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "remilia.adult.s_swaddle_ashamed_polite",
+      "species": "remilia",
+      "age": "adult",
+      "events": [
+        "swaddle_ashamed"
+      ],
+      "variant": "polite",
+      "japanese": "うー……おまえ の きもち は わかる が、この すがた は すこし てれる のだ……",
+      "chinese": "呜——……虽然懂你的心意，但这副样子还是有点让人害羞咚……",
+      "english": "Uuu... I understand your thought, yet this outfit makes me a bit shy, don...",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "remilia.adult.s_swaddle_ashamed_plain",
+      "species": "remilia",
+      "age": "adult",
+      "events": [
+        "swaddle_ashamed"
+      ],
+      "variant": "plain",
+      "japanese": "うー……おとな の れみりあ に あかご の ような つつみ と は……かお が あかい で は ない か のだ！",
+      "chinese": "呜——……竟然把成年的蕾米莉亚裹得像小赤油一样……脸都红起来了不是吗咚！",
+      "english": "Uuu... wrapping a grown Remilia like a baby... my face is turning red, don!",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "flandre.adult.s_swaddle_ashamed_timid",
+      "species": "flandre",
+      "age": "adult",
+      "events": [
+        "swaddle_ashamed"
+      ],
+      "variant": "timid",
+      "japanese": "うー……ふらん、なんだか わらわれそう で はずかしい よ……かくれたい よ……",
+      "chinese": "呜——……芙兰总觉得会被笑话，好害羞哦……想藏起来呢……",
+      "english": "Uuu... Flandre feels like everyone will laugh, so shy... I want to hide...",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "flandre.adult.s_swaddle_ashamed_polite",
+      "species": "flandre",
+      "age": "adult",
+      "events": [
+        "swaddle_ashamed"
+      ],
+      "variant": "polite",
+      "japanese": "うー……おねえちゃん に も ないしょ に して ほしい よ……ちょっと てれちゃう ね……",
+      "chinese": "呜——……也想对姐姐保密哦……有一点点不好意思呢……",
+      "english": "Uuu... keep this a secret from big sister too, please... it is a little embarrassing...",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "flandre.adult.s_swaddle_ashamed_plain",
+      "species": "flandre",
+      "age": "adult",
+      "events": [
+        "swaddle_ashamed"
+      ],
+      "variant": "plain",
+      "japanese": "うー……おおきく なった ふらん が くるみ の なか だなんて、くすぐったくて はずかしい よ！",
+      "chinese": "呜——……长大了的芙兰还包在襁褓里，痒痒的又好害羞哦！",
+      "english": "Uuu... big Flandre all tucked in a wrap is ticklish and embarrassing!",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "reimu.adult.s_swaddle_proud_proud",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "swaddle_proud"
+      ],
+      "variant": "proud",
+      "japanese": "ゆっへん！ ふわふわ で れいむ が いちばん かわいく なった よ！ みんな みて よ！",
+      "chinese": "油哼！软乎乎的灵梦变得最可爱啦哟！大家快看哟！",
+      "english": "Yu-hen! So fluffy, now Reimu is the cutest of all! Look, everyone!",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "reimu.adult.s_swaddle_proud_cocky",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "swaddle_proud"
+      ],
+      "variant": "cocky",
+      "japanese": "ゆっふーん、さすが れいむ だ よ！ こんな おしゃれ を きこなせる の は れいむ だけ だ よ！",
+      "chinese": "油呼——，不愧是灵梦哟！能把这么好看的打扮穿得出来的只有灵梦哟！",
+      "english": "Yufuuun, just like Reimu! Only Reimu can pull off a look this fine!",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "reimu.adult.s_swaddle_proud_plain",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "swaddle_proud"
+      ],
+      "variant": "plain",
+      "japanese": "ゆっ！ どう、よく にあって いる でしょ？ うれしくて ぴょんぴょん したく なる よ！",
+      "chinese": "油！怎么样，很衬灵梦吧？开心得都想蹦一蹦啦哟！",
+      "english": "Yu! How is it, suits me well, right? So happy I want to hop!",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "marisa.adult.s_swaddle_proud_proud",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "swaddle_proud"
+      ],
+      "variant": "proud",
+      "japanese": "ゆっへん！ どんな ぬの でも まりさ が まとえば さいこう に きまる のぜ！",
+      "chinese": "油哼！不管什么布，只要穿在魔理沙身上就帅呆啦贼！",
+      "english": "Yu-hen! Whatever the cloth, Marisa wears it best, ze!",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "marisa.adult.s_swaddle_proud_cocky",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "swaddle_proud"
+      ],
+      "variant": "cocky",
+      "japanese": "おう、もっと よく みる が いい ぜ！ おとな の いげん も ばっちり な まりさ だ ぜ！",
+      "chinese": "哦，尽管睁大眼看个够贼！成油的气派也满分得很哪贼！",
+      "english": "Yeah, take a good look, ze! A grown Marisa rocks this too, ze!",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "marisa.adult.s_swaddle_proud_plain",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "swaddle_proud"
+      ],
+      "variant": "plain",
+      "japanese": "へへっ、これ は なかなか いけてる ぜ！ くるっと まわって みせて やる ぜ！",
+      "chinese": "嘿嘿，这个挺带劲的嘛贼！转个身给你好好瞧瞧贼！",
+      "english": "Heh, this is actually pretty slick, ze! Let me turn so you can see, ze!",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "alice.adult.s_swaddle_proud_proud",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "swaddle_proud"
+      ],
+      "variant": "proud",
+      "japanese": "ふふん、とかいは の ありす には この うえなく にあう わ！ ほれぼれ する でしょ？",
+      "chinese": "呼呼，这简直太配都会派的爱丽丝了哇！看得入迷了吧？",
+      "english": "Fufun, nothing suits a city-style Alice better than this, wa! Dazzling, is it not?",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "alice.adult.s_swaddle_proud_cocky",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "swaddle_proud"
+      ],
+      "variant": "cocky",
+      "japanese": "ほかの ゆっくり とは きぐみ が ちがう わ！ この たたずまい、しかと みて おきなさい わ！",
+      "chinese": "和别的油的品位可不一样哇！这副仪态，好好看清楚吧哇！",
+      "english": "My sense of style is in another league, wa! Look closely at this poise, wa!",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "alice.adult.s_swaddle_proud_plain",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "swaddle_proud"
+      ],
+      "variant": "plain",
+      "japanese": "うふっ、きっちり おさまって とても きひん が ある わ！ しつらえ が いい わね。",
+      "chinese": "呜呼，收得整整齐齐真有风度哇！手艺真不错呢。",
+      "english": "Ufu, neatly fitted and very graceful, wa! Lovely tailoring.",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "chen.adult.s_swaddle_proud_proud",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "swaddle_proud"
+      ],
+      "variant": "proud",
+      "japanese": "にゃはーっ！ ちぇん、しゃきっと かっこよく なった よー！ みて みてー！",
+      "chinese": "喵哈——！橙变得精神又帅气啦哟——！快看快看——！",
+      "english": "Nyahaa! Chen looks crisp and awesome now, yoo! Look, look!",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "chen.adult.s_swaddle_proud_cocky",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "swaddle_proud"
+      ],
+      "variant": "cocky",
+      "japanese": "えっへん！ いちばん すてき な ぬの を もらった のは ちぇん だけ だ よー！",
+      "chinese": "诶哼！拿到最漂亮布布的只有橙哟——！",
+      "english": "Ehen! Only Chen got the nicest cloth of all, yoo!",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "chen.adult.s_swaddle_proud_plain",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "swaddle_proud"
+      ],
+      "variant": "plain",
+      "japanese": "わーい！ わかる よー、これ は おそろしく にあう よー！ ぴょんって とんじゃう よー！",
+      "chinese": "哇——！瓦卡鲁哟——，这个超衬橙哟——！要蹦起来啦哟——！",
+      "english": "Waai! I get it, this suits Chen so much, yoo! Gonna hop right up!",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "patchouli.adult.s_swaddle_proud_proud",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "swaddle_proud"
+      ],
+      "variant": "proud",
+      "japanese": "むきゅ……なるほど、ちせいの ある しつらえ に ぴたり と あった わ。わるくない わ。",
+      "chinese": "姆啾……原来如此，配上有智慧的气度刚刚好哇。很不错哇。",
+      "english": "Mukyu... indeed, a refined wrap matches a sharp mind nicely, wa. Not bad at all.",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "patchouli.adult.s_swaddle_proud_cocky",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "swaddle_proud"
+      ],
+      "variant": "cocky",
+      "japanese": "むきゅ……この おちつき と おもむき、なみの ゆっくり には だしきれない わ。",
+      "chinese": "姆啾……这份沉稳和韵味，可不是普通油穿得出来的哇。",
+      "english": "Mukyu... such poise and elegance are beyond an ordinary yukkuri, wa.",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "patchouli.adult.s_swaddle_proud_plain",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "swaddle_proud"
+      ],
+      "variant": "plain",
+      "japanese": "むきゅ、なかなか じょうひん な できばえ わ。すこし じまん して も いい わね。",
+      "chinese": "姆啾，做得挺雅致的哇。稍微得意一下也可以呢。",
+      "english": "Mukyu, quite tasteful craftsmanship, wa. I may be a little proud of it.",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "myon.miyo.adult.s_swaddle_proud_proud",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "miyo",
+      "events": [
+        "swaddle_proud"
+      ],
+      "variant": "proud",
+      "japanese": "みょん！ びしっと きまって います！ みょん の かく が ひとだん あがった みょん！",
+      "chinese": "咪呦！穿得板板正正！妖梦的气派又高了一档咪呦！",
+      "english": "Myon! Fitted sharp and proper! Myon looks even grander now, myon!",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "myon.miyo.adult.s_swaddle_proud_cocky",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "miyo",
+      "events": [
+        "swaddle_proud"
+      ],
+      "variant": "cocky",
+      "japanese": "みょん、だれ が みて も みごと な たたずまい だ みょん！ いちどう、みて いく が いい みょん！",
+      "chinese": "咪呦，哪个油看了都得夸好看的气势咪呦！都来看看吧咪呦！",
+      "english": "Myon, anyone can see how splendid this stance is! Take a good look, myon!",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "myon.miyo.adult.s_swaddle_proud_plain",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "miyo",
+      "events": [
+        "swaddle_proud"
+      ],
+      "variant": "plain",
+      "japanese": "みょ！ きりっと して きもち が ひきしまる みょん！ よく にあう みょん！",
+      "chinese": "咪呦！利利落落的让人精神一振咪呦！真合身咪呦！",
+      "english": "Myo! Crisp and bracing, myon! It suits me nicely, myon!",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "myon.kinbao.adult.s_swaddle_proud_proud",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "kinbao",
+      "events": [
+        "swaddle_proud"
+      ],
+      "variant": "proud",
+      "japanese": "ちーんぽ！ これ は みごと な そうび だ ぞ！ むね が はれる ぞ！",
+      "chinese": "金寶！这可真是一身好行头哦！挺起胸膛来了哦！",
+      "english": "Chinpo! What a fine piece of gear, zo! Makes me puff my chest, zo!",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "myon.kinbao.adult.s_swaddle_proud_cocky",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "kinbao",
+      "events": [
+        "swaddle_proud"
+      ],
+      "variant": "cocky",
+      "japanese": "ちーんぽ！ どう だ、この どうどう と した すがた！ かなう ゆっくり は いない ぞ！",
+      "chinese": "金寶！怎样，这堂堂正正的模样！没有哪只油比得上哦！",
+      "english": "Chinpo! Behold this stately bearing! No yukkuri can match it, zo!",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "myon.kinbao.adult.s_swaddle_proud_plain",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "kinbao",
+      "events": [
+        "swaddle_proud"
+      ],
+      "variant": "plain",
+      "japanese": "ちーんぽ！ きちんと ととのって きもち いい ぞ！ まわって みせる ぞ！",
+      "chinese": "金寶！整整齐齐真痛快哦！转个圈给你瞧瞧哦！",
+      "english": "Chinpo! All neat and snug, feels great, zo! Let me turn and show it, zo!",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "remilia.adult.s_swaddle_proud_proud",
+      "species": "remilia",
+      "age": "adult",
+      "events": [
+        "swaddle_proud"
+      ],
+      "variant": "proud",
+      "japanese": "うーっ！ さすが れみりあ、こんな いしょう も まとう だけ で おうじゃ の かく なのだ！",
+      "chinese": "呜——！不愧是蕾米莉亚，连这样的披挂只要穿上就是王者气派咚！",
+      "english": "Uuu! Just like Remilia, even this wrap gains a royal air on me, don!",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "remilia.adult.s_swaddle_proud_cocky",
+      "species": "remilia",
+      "age": "adult",
+      "events": [
+        "swaddle_proud"
+      ],
+      "variant": "cocky",
+      "japanese": "うーふふん！ とくべつ な すがた を みせて やる から、ありがたく おがみ たまえ のだ！",
+      "chinese": "呜——呼呼！特意让你看这副特别的样子，好好仰望吧咚！",
+      "english": "Uuu-fufun! I grace you with this special look, so admire it properly, don!",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "remilia.adult.s_swaddle_proud_plain",
+      "species": "remilia",
+      "age": "adult",
+      "events": [
+        "swaddle_proud"
+      ],
+      "variant": "plain",
+      "japanese": "うー、とても よく できている のだ！ れみりあ の いげん が いっそう ひきだつ のだ！",
+      "chinese": "呜——，做得真不错咚！蕾米莉亚的威严更显眼了咚！",
+      "english": "Uuu, remarkably well made, don! It brings out Remilia’s dignity even more, don!",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "flandre.adult.s_swaddle_proud_proud",
+      "species": "flandre",
+      "age": "adult",
+      "events": [
+        "swaddle_proud"
+      ],
+      "variant": "proud",
+      "japanese": "うーっ！ わーい、とくべつ なおようふく みたい で かっこいい よ！",
+      "chinese": "呜——！哇——，像特别的衣服一样好帅哦！",
+      "english": "Uuu! Yay, it is like a special outfit, so cool!",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "flandre.adult.s_swaddle_proud_cocky",
+      "species": "flandre",
+      "age": "adult",
+      "events": [
+        "swaddle_proud"
+      ],
+      "variant": "cocky",
+      "japanese": "うー、ふらん が いちばん めだつ よ！ ぐるーって まわって みせちゃう ね！",
+      "chinese": "呜——，芙兰最显眼啦哦！转一大圈给你看呢！",
+      "english": "Uuu, Flandre stands out the most! Watch me spin all the way around!",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "flandre.adult.s_swaddle_proud_plain",
+      "species": "flandre",
+      "age": "adult",
+      "events": [
+        "swaddle_proud"
+      ],
+      "variant": "plain",
+      "japanese": "うー、これ きる と とびたく なる よ！ みんな に じまん しに いく よ！",
+      "chinese": "呜——，穿上这个就想蹦跳起来哦！要去跟大家炫耀啦呢！",
+      "english": "Uuu, wearing this makes me want to bounce! Going to brag to everyone!",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "reimu.adult.s_swaddle_shrink",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "swaddle_shrink"
+      ],
+      "japanese": "ゆ、ゆぅ……こ、こっち を みないで よぉ……",
+      "chinese": "油、油呜……别、别往这边看哟……",
+      "english": "Yu-yuu... d-do not look over here...",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "marisa.adult.s_swaddle_shrink",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "swaddle_shrink"
+      ],
+      "japanese": "うわっ、ちかづく な ぜ……みないで くれ ぜ……",
+      "chinese": "呜哇，别靠过来贼……别看我呀贼……",
+      "english": "Uwah, do not come closer, ze... stop looking, ze...",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "alice.adult.s_swaddle_shrink",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "swaddle_shrink"
+      ],
+      "japanese": "あっ……おねがい です わ、いま は そっと して おいて わ……",
+      "chinese": "啊……拜托了哇，现在请先别理会我哇……",
+      "english": "Ah... please, just leave me be for a moment, wa...",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "chen.adult.s_swaddle_shrink",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "swaddle_shrink"
+      ],
+      "japanese": "みゃっ！ いま の すがた は ないしょ だ よー……",
+      "chinese": "喵！现在的样子要保密哟——……",
+      "english": "Mya! Keep how I look right now a secret, yoo...",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "patchouli.adult.s_swaddle_shrink",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "swaddle_shrink"
+      ],
+      "japanese": "むきゅっ……しせん が つらい わ、はなれて ほしい わ……",
+      "chinese": "姆啾……目光好让人难受哇，请离远一点哇……",
+      "english": "Mukyu... your gaze stings, wa, please step back, wa...",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "myon.miyo.adult.s_swaddle_shrink",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "miyo",
+      "events": [
+        "swaddle_shrink"
+      ],
+      "japanese": "みょっ……す、すこし むこう を むいて いて ほしい みょん……",
+      "chinese": "咪呦……请、请稍微转过去一下咪呦……",
+      "english": "Myo... p-please look the other way a little, myon...",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "myon.kinbao.adult.s_swaddle_shrink",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "kinbao",
+      "events": [
+        "swaddle_shrink"
+      ],
+      "japanese": "ちーんぽっ……いま は みないで くれ ぞ……",
+      "chinese": "金寶……现在先别看过来哦……",
+      "english": "Chinpo... do not look at me right now, zo...",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "remilia.adult.s_swaddle_shrink",
+      "species": "remilia",
+      "age": "adult",
+      "events": [
+        "swaddle_shrink"
+      ],
+      "japanese": "うーっ！ ……いま は ちかよる で は ない のだ！",
+      "chinese": "呜——！……现在不许靠近咚！",
+      "english": "Uuu! ...Do not come near me right now, don!",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "flandre.adult.s_swaddle_shrink",
+      "species": "flandre",
+      "age": "adult",
+      "events": [
+        "swaddle_shrink"
+      ],
+      "japanese": "うーっ！ あっち むいて て よ、はずかしい よ……",
+      "chinese": "呜——！快转到那边去啦哦，好害羞呢……",
+      "english": "Uuu! Face the other way, it is embarrassing...",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "reimu.adult.s_swaddle_show",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "swaddle_show"
+      ],
+      "japanese": "ゆっ！ ねえ ねえ、れいむ の これを みて よ！ にあう でしょ？",
+      "chinese": "油！喂喂，快看灵梦这个哟！很衬我吧？",
+      "english": "Yu! Hey hey, look at Reimu’s wrap! Suits me, right?",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "marisa.adult.s_swaddle_show",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "swaddle_show"
+      ],
+      "japanese": "おっ、ちょうど いい ところ に きた ぜ！ この すがた、かっこいい だろ ぜ？",
+      "chinese": "哦，来得正好贼！这副样子，很帅吧贼？",
+      "english": "Oh, you came at the right time, ze! Pretty cool look, huh, ze?",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "alice.adult.s_swaddle_show",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "swaddle_show"
+      ],
+      "japanese": "あら、みて ちょうだい わ！ とっても じょうひん でしょ？",
+      "chinese": "哎呀，快瞧瞧哇！是不是特别优雅？",
+      "english": "Oh, do take a look, wa! So very refined, is it not?",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "chen.adult.s_swaddle_show",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "swaddle_show"
+      ],
+      "japanese": "おーい！ みて みて、ちぇん じまん の ぬの だ よー！",
+      "chinese": "喂——！快看快看，这是橙得意的布布哟——！",
+      "english": "Heeey! Look, look, Chen’s proud wrap, yoo!",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "patchouli.adult.s_swaddle_show",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "swaddle_show"
+      ],
+      "japanese": "むきゅ、せっかくだ から よく みて いく が いい わ。",
+      "chinese": "姆啾，难得碰上了，不妨好好欣赏一下哇。",
+      "english": "Mukyu, since you are here, feel free to admire it properly, wa.",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "myon.miyo.adult.s_swaddle_show",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "miyo",
+      "events": [
+        "swaddle_show"
+      ],
+      "japanese": "みょん！ どう です か、よく ととのって いる でしょ！",
+      "chinese": "咪呦！怎么样，穿得整整齐齐吧！",
+      "english": "Myon! What do you think, nice and tidy, right?",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "myon.kinbao.adult.s_swaddle_show",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "kinbao",
+      "events": [
+        "swaddle_show"
+      ],
+      "japanese": "ちーんぽ！ おお、みて いく が いい ぞ！ りっぱ だろ ぞ！",
+      "chinese": "金寶！哦，好好看看吧哦！够气派吧哦！",
+      "english": "Chinpo! Oho, take a good look, zo! Splendid, huh, zo!",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "remilia.adult.s_swaddle_show",
+      "species": "remilia",
+      "age": "adult",
+      "events": [
+        "swaddle_show"
+      ],
+      "japanese": "うー、おまえ も みせて やる のだ！ ほれ、りっぱ だろ のだ！",
+      "chinese": "呜——，也让你瞧瞧吧咚！看，够威风吧咚！",
+      "english": "Uuu, I shall let you see too, don! Behold how grand, don!",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
+    },
+    {
+      "id": "flandre.adult.s_swaddle_show",
+      "species": "flandre",
+      "age": "adult",
+      "events": [
+        "swaddle_show"
+      ],
+      "japanese": "うーっ！ みて みてー、ふらん の とくべつ なんだ よ！",
+      "chinese": "呜——！快看快看——，这是芙兰的特别款哦！",
+      "english": "Uuu! Look look, this is Flandre’s special wrap!",
+      "origin": "project-original",
+      "basis": "wp-swaddle-1227 grown pet swaddle reaction by species and temper; project-original wording, voiced"
     }
   ]
 }

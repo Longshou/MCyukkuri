@@ -31,7 +31,7 @@ const STYLES = [
   S('gingham', WHITE, 'cotton', [250, 250, 252], [70, 96, 170], [70, 96, 170], FOLD, true, PLAIN, .42, .20, .010, .16, .022),
   S('floral', WHITE, 'cotton', [214, 236, 200], [120, 180, 110], [120, 180, 110], FOLD, true, PLAIN, .42, .20, .010, .16, .022)];
 const CLOTH_INSET = .006, SHELL_OUT = .016, FRILL_REACH = .03, FRILL_DROP = .075;
-const POUCH_ANGLE = .2, STRAP_SWEEP = 4.0, POUCH_AT = .15, POUCH_HALF = .10, POUCH_LIFT = .02, BACK_MARK_AT = .17, BACK_MARK_HALF = .11;
+const POUCH_ANGLE = .2, STRAP_SWEEP = 4.0, POUCH_AT = .15, POUCH_HALF = .10, POUCH_LIFT = .02, BACK_MARK_AT = .145, BACK_MARK_HALF = .090;
 const CLEAR_MARGIN = .02, CLEAR_REACH = .05, CLEAR_DEPTH = .03, CLEAR_FADE = .2, CLEAR_RIM = .012;
 const TUBE = [-1.75, -1.05, -.45, .15, .75, 1.35, 2.4], FOLD_LIGHT = .025, FOLD_PIPING = .03, FOLD_SHADOW = .03;
 const STYLE_IDS = ['knit', 'frill', 'letter', 'tiger', 'outing', 'fleece', 'gingham', 'floral'];
