@@ -110,7 +110,7 @@ class MigrationBalanceTest {
     @Test void homeDangerFromDangerMathDrivesMigrationAndFadesWithoutCountingNaturalDeaths() {
         float oneBlow = DangerMath.homeDanger(1, 0, 50, 50);
         float threeBlows = DangerMath.homeDanger(3, 0, 50, 50);
-        float faded = DangerMath.homeDanger(3, 36000L, 50, 50);
+        float faded = DangerMath.homeDanger(3, 39000L, 50, 50);
         var sightingOnly = MigrationBalance.evaluate(MigrationBalance.Inputs.household(
                 0f, 0f, 0f, 0f, 0f, false, 0f, 3, false, false,
                 0.5f, false, false, 0, 2, false, false, false, false, 50, 50, 50, 1.0), 0);
