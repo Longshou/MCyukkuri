@@ -3,12 +3,14 @@ package io.github.longshou.mcyukkuri.dialogue;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.OwnerFear;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * Forms of address (komicolle 40720 floor 11518764): the term depends on the relation and on whether the other
- * party is well liked ("人类先生 / 大哥哥 / 大姐姐 / 饲主先生" versus a wary warning; only an elder draws the
- * insults "臭老太婆 / 糞老頭"). Family terms are a project design (the lecture does not list them).
- * Also owns the shared pet-to-owner relationship classification and owner-addressed event routing.
+ * party is well liked ("人类 / 饲主" versus a wary warning or hostile contempt "粪人类 / 粪奴隶"); humans are never
+ * called by age or sex (老头 / 老太婆 / 大叔), except that an owned pet may call its own owner "大哥哥 / 大姐姐 / 主人"
+ * as a fixed per-pet-and-owner choice alongside "饲主" (user 12-27, 20:30). Family terms are a project design (the
+ * lecture does not list them). Also owns the shared pet-to-owner relationship classification and owner-addressed event routing.
  */
 public final class SpeechAddress {
     public enum HumanRelation {
@@ -25,10 +27,50 @@ public final class SpeechAddress {
         }
     }
 
+    public enum OwnerTerm {
+        OWNER(null),
+        MASTER("owner_master"),
+        BROTHER("owner_bro"),
+        SISTER("owner_sis");
+
+        private final String variant;
+
+        OwnerTerm(String variant) {
+            this.variant = variant;
+        }
+
+        /** Dialogue variant unlocked only when addressing this pet's own owner with this chosen form, or {@code null} for default 饲主 lines. */
+        public String variant() {
+            return variant;
+        }
+    }
+
     public enum Kin { MOTHER, FATHER, PARTNER, CHILD, ELDER_SIBLING, YOUNGER_SIBLING, LEADER, BAND_BOSS }
 
     /** Variants gated to a specific relation or identity (never picked by arbitrary fallthrough). */
-    public static final Set<String> ADDRESS_VARIANTS = Set.of("hostile", "wary", "fond", "wild", "pet", "stray");
+    public static final Set<String> ADDRESS_VARIANTS = Set.of(
+            "hostile", "wary", "fond", "wild", "pet", "stray",
+            "owner_bro", "owner_sis", "owner_master");
+
+    /**
+     * Picks the single owner-address form this pet keeps for {@code ownerId} so pets differ without mixing
+     * 大哥哥 and 大姐姐 in one body (and without adding save-format state). Returns {@link OwnerTerm#OWNER} if either id is null.
+     */
+    public static OwnerTerm ownerTerm(UUID petId, UUID ownerId) {
+        if (petId == null || ownerId == null) return OwnerTerm.OWNER;
+        long z = petId.getMostSignificantBits() ^ Long.rotateLeft(petId.getLeastSignificantBits(), 11)
+                ^ Long.rotateLeft(ownerId.getMostSignificantBits(), 23)
+                ^ Long.rotateLeft(ownerId.getLeastSignificantBits(), 37);
+        z = (z ^ (z >>> 30)) * 0xbf58476d1ce4e5b9L;
+        z = (z ^ (z >>> 27)) * 0x94d049bb133111ebL;
+        z = z ^ (z >>> 31);
+        return switch ((int) (z & 3L)) {
+            case 1 -> OwnerTerm.BROTHER;
+            case 2 -> OwnerTerm.SISTER;
+            case 3 -> OwnerTerm.MASTER;
+            default -> OwnerTerm.OWNER;
+        };
+    }
 
     /**
      * Classifies a yukkuri's relation to a human from existing bond and owner-fear numbers.
@@ -54,13 +96,11 @@ public final class SpeechAddress {
         return relation(true, fear, closeness, OwnerFear.dread(fear, OwnerFear.tie(attachment, obedience)), false);
     }
 
-    public static String human(HumanRelation relation, boolean female, boolean elder) {
+    public static String human(HumanRelation relation) {
         return switch (relation) {
             case OWNER_FOND, OWNER_WARY -> "addr_human_owner";
-            case FRIEND -> female ? "addr_human_sis" : "addr_human_bro";
-            case STRANGER -> "addr_human_kind";
-            // Insults only fit an elder; anyone else gets a wary warning, never the cheerful stranger welcome.
-            case OWNER_HOSTILE, HOSTILE -> elder ? (female ? "addr_human_hostile_old" : "addr_human_hostile_man") : "addr_human_hostile_wary";
+            case FRIEND, STRANGER -> "addr_human_kind";
+            case OWNER_HOSTILE, HOSTILE -> "addr_human_hostile_wary";
         };
     }
 
@@ -96,7 +136,7 @@ public final class SpeechAddress {
             case "afraid_owner", "plea_spare_owner", "tool_appease_owner", "treated_owner",
                  "wounded_owner", "pet_report_calm_owner", "pet_report_hurt_owner", "badge_show_kind_owner",
                  "owner_picked_up", "owner_put_down", "owner_grip_release", "owner_abandoned",
-                 "owner_welcome_torn", "gentle_owner_torn", "gentle_owner_flinch" -> true;
+                 "owner_welcome_torn", "gentle_owner_torn", "gentle_owner_flinch", "owner_slight" -> true;
             default -> false;
         };
     }

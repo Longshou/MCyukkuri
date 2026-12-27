@@ -37,7 +37,7 @@ FORBIDDEN_OWNER_TERMS = ('家伙', '人类', '你这')
 # shop/exam/elder/stray-only calls, wild-only kin defense, peer/predator/kin-only chatter, ambient self-talk).
 NON_OWNER_EVENTS = frozenset({
     # Stranger / hostile human address and unowned-only human interactions
-    'addr_human_kind', 'addr_human_hostile_wary', 'addr_human_hostile_man', 'addr_human_hostile_old',
+    'addr_human_kind', 'addr_human_hostile_wary',
     'human_food_ask', 'human_food_demand', 'lead_stranger_on', 'lead_struggle',
     'plea_sad', 'elder_warn', 'elder_kind', 'shop_appeal', 'shop_bought', 'exam_pass',
     # Wild / non-owner parent defense (KinWitness owned branch uses kin_plea_nuzzle / kin_plea_kowtow)
@@ -62,6 +62,10 @@ NON_OWNER_EVENTS = frozenset({
     # Insolent reactions toward non-owner humans (never spoken to an owner)
     'person_insolent_near', 'person_insolent_stand', 'person_insolent_food',
     'person_insolent_leave', 'person_insolent_refuse', 'person_insolent_struck',
+    # Non-owner human encounters (PersonAwareness skips ownedBy; YukkuriSocial routes owner to caregiver)
+    'person_stranger_near', 'person_curious_watch',
+    # Non-owner child-lift reactions (KinWitness returns early on owned lifts)
+    'kin_lift_follow', 'kin_lift_protest', 'kin_lift_plead',
 })
 
 

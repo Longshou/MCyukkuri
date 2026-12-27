@@ -22706,10 +22706,11 @@
     "species": "reimu",
     "age": "baby",
     "events": [
-      "addr_human_bro"
+      "addr_human_owner"
     ],
     "ticks": 45,
-    "sound": "voice.original.reimu.baby.s_addr_human_bro"
+    "sound": "voice.original.reimu.baby.s_addr_human_bro",
+    "variant": "owner_bro"
   },
   {
     "id": "reimu.baby.s_addr_human_sis",
@@ -22718,10 +22719,11 @@
     "species": "reimu",
     "age": "baby",
     "events": [
-      "addr_human_sis"
+      "addr_human_owner"
     ],
     "ticks": 45,
-    "sound": "voice.original.reimu.baby.s_addr_human_sis"
+    "sound": "voice.original.reimu.baby.s_addr_human_sis",
+    "variant": "owner_sis"
   },
   {
     "id": "reimu.baby.s_addr_human_owner",
@@ -22734,6 +22736,19 @@
     ],
     "ticks": 45,
     "sound": "voice.original.reimu.baby.s_addr_human_owner"
+  },
+  {
+    "id": "reimu.baby.s_addr_human_master",
+    "key": "dialogue.mcyukkuri.original.reimu.baby.s_addr_human_master",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "baby",
+    "events": [
+      "addr_human_owner"
+    ],
+    "ticks": 45,
+    "sound": "voice.original.reimu.baby.s_addr_human_master",
+    "variant": "owner_master"
   },
   {
     "id": "reimu.baby.s_addr_sibling_elder",
@@ -23464,10 +23479,11 @@
     "species": "reimu",
     "age": "juvenile",
     "events": [
-      "addr_human_bro"
+      "addr_human_owner"
     ],
     "ticks": 48,
-    "sound": "voice.original.reimu.juvenile.s_addr_human_bro"
+    "sound": "voice.original.reimu.juvenile.s_addr_human_bro",
+    "variant": "owner_bro"
   },
   {
     "id": "reimu.juvenile.s_addr_human_sis",
@@ -23476,10 +23492,11 @@
     "species": "reimu",
     "age": "juvenile",
     "events": [
-      "addr_human_sis"
+      "addr_human_owner"
     ],
     "ticks": 48,
-    "sound": "voice.original.reimu.juvenile.s_addr_human_sis"
+    "sound": "voice.original.reimu.juvenile.s_addr_human_sis",
+    "variant": "owner_sis"
   },
   {
     "id": "reimu.juvenile.s_addr_human_owner",
@@ -23494,16 +23511,30 @@
     "sound": "voice.original.reimu.juvenile.s_addr_human_owner"
   },
   {
+    "id": "reimu.juvenile.s_addr_human_master",
+    "key": "dialogue.mcyukkuri.original.reimu.juvenile.s_addr_human_master",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "juvenile",
+    "events": [
+      "addr_human_owner"
+    ],
+    "ticks": 71,
+    "sound": "voice.original.reimu.juvenile.s_addr_human_master",
+    "variant": "owner_master"
+  },
+  {
     "id": "reimu.juvenile.s_addr_human_hostile_old",
     "key": "dialogue.mcyukkuri.original.reimu.juvenile.s_addr_human_hostile_old",
     "origin": "project-original",
     "species": "reimu",
     "age": "juvenile",
     "events": [
-      "addr_human_hostile_old"
+      "addr_human_hostile_wary"
     ],
-    "ticks": 53,
-    "sound": "voice.original.reimu.juvenile.s_addr_human_hostile_old"
+    "ticks": 48,
+    "sound": "voice.original.reimu.juvenile.s_addr_human_hostile_old",
+    "variant": "cocky"
   },
   {
     "id": "reimu.juvenile.s_addr_human_hostile_man",
@@ -23512,10 +23543,11 @@
     "species": "reimu",
     "age": "juvenile",
     "events": [
-      "addr_human_hostile_man"
+      "addr_human_hostile_wary"
     ],
-    "ticks": 58,
-    "sound": "voice.original.reimu.juvenile.s_addr_human_hostile_man"
+    "ticks": 56,
+    "sound": "voice.original.reimu.juvenile.s_addr_human_hostile_man",
+    "variant": "cocky"
   },
   {
     "id": "reimu.juvenile.s_addr_human_hostile_wary",
@@ -24412,10 +24444,11 @@
     "species": "reimu",
     "age": "adult",
     "events": [
-      "addr_human_bro"
+      "addr_human_owner"
     ],
     "ticks": 50,
-    "sound": "voice.original.reimu.adult.s_addr_human_bro"
+    "sound": "voice.original.reimu.adult.s_addr_human_bro",
+    "variant": "owner_bro"
   },
   {
     "id": "reimu.adult.s_addr_human_sis",
@@ -24424,10 +24457,11 @@
     "species": "reimu",
     "age": "adult",
     "events": [
-      "addr_human_sis"
+      "addr_human_owner"
     ],
     "ticks": 50,
-    "sound": "voice.original.reimu.adult.s_addr_human_sis"
+    "sound": "voice.original.reimu.adult.s_addr_human_sis",
+    "variant": "owner_sis"
   },
   {
     "id": "reimu.adult.s_addr_human_owner",
@@ -24442,16 +24476,30 @@
     "sound": "voice.original.reimu.adult.s_addr_human_owner"
   },
   {
+    "id": "reimu.adult.s_addr_human_master",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.s_addr_human_master",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "addr_human_owner"
+    ],
+    "ticks": 92,
+    "sound": "voice.original.reimu.adult.s_addr_human_master",
+    "variant": "owner_master"
+  },
+  {
     "id": "reimu.adult.s_addr_human_hostile_old",
     "key": "dialogue.mcyukkuri.original.reimu.adult.s_addr_human_hostile_old",
     "origin": "project-original",
     "species": "reimu",
     "age": "adult",
     "events": [
-      "addr_human_hostile_old"
+      "addr_human_hostile_wary"
     ],
-    "ticks": 57,
-    "sound": "voice.original.reimu.adult.s_addr_human_hostile_old"
+    "ticks": 62,
+    "sound": "voice.original.reimu.adult.s_addr_human_hostile_old",
+    "variant": "cocky"
   },
   {
     "id": "reimu.adult.s_addr_human_hostile_man",
@@ -24460,10 +24508,11 @@
     "species": "reimu",
     "age": "adult",
     "events": [
-      "addr_human_hostile_man"
+      "addr_human_hostile_wary"
     ],
-    "ticks": 63,
-    "sound": "voice.original.reimu.adult.s_addr_human_hostile_man"
+    "ticks": 70,
+    "sound": "voice.original.reimu.adult.s_addr_human_hostile_man",
+    "variant": "cocky"
   },
   {
     "id": "reimu.adult.s_addr_human_hostile_wary",
@@ -25458,10 +25507,11 @@
     "species": "marisa",
     "age": "baby",
     "events": [
-      "addr_human_bro"
+      "addr_human_owner"
     ],
     "ticks": 45,
-    "sound": "voice.original.marisa.baby.s_addr_human_bro"
+    "sound": "voice.original.marisa.baby.s_addr_human_bro",
+    "variant": "owner_bro"
   },
   {
     "id": "marisa.baby.s_addr_human_sis",
@@ -25470,10 +25520,11 @@
     "species": "marisa",
     "age": "baby",
     "events": [
-      "addr_human_sis"
+      "addr_human_owner"
     ],
     "ticks": 45,
-    "sound": "voice.original.marisa.baby.s_addr_human_sis"
+    "sound": "voice.original.marisa.baby.s_addr_human_sis",
+    "variant": "owner_sis"
   },
   {
     "id": "marisa.baby.s_addr_human_owner",
@@ -25486,6 +25537,19 @@
     ],
     "ticks": 45,
     "sound": "voice.original.marisa.baby.s_addr_human_owner"
+  },
+  {
+    "id": "marisa.baby.s_addr_human_master",
+    "key": "dialogue.mcyukkuri.original.marisa.baby.s_addr_human_master",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "baby",
+    "events": [
+      "addr_human_owner"
+    ],
+    "ticks": 45,
+    "sound": "voice.original.marisa.baby.s_addr_human_master",
+    "variant": "owner_master"
   },
   {
     "id": "marisa.baby.s_addr_sibling_elder",
@@ -26216,10 +26280,11 @@
     "species": "marisa",
     "age": "juvenile",
     "events": [
-      "addr_human_bro"
+      "addr_human_owner"
     ],
     "ticks": 48,
-    "sound": "voice.original.marisa.juvenile.s_addr_human_bro"
+    "sound": "voice.original.marisa.juvenile.s_addr_human_bro",
+    "variant": "owner_bro"
   },
   {
     "id": "marisa.juvenile.s_addr_human_sis",
@@ -26228,10 +26293,11 @@
     "species": "marisa",
     "age": "juvenile",
     "events": [
-      "addr_human_sis"
+      "addr_human_owner"
     ],
     "ticks": 48,
-    "sound": "voice.original.marisa.juvenile.s_addr_human_sis"
+    "sound": "voice.original.marisa.juvenile.s_addr_human_sis",
+    "variant": "owner_sis"
   },
   {
     "id": "marisa.juvenile.s_addr_human_owner",
@@ -26246,16 +26312,30 @@
     "sound": "voice.original.marisa.juvenile.s_addr_human_owner"
   },
   {
+    "id": "marisa.juvenile.s_addr_human_master",
+    "key": "dialogue.mcyukkuri.original.marisa.juvenile.s_addr_human_master",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "juvenile",
+    "events": [
+      "addr_human_owner"
+    ],
+    "ticks": 60,
+    "sound": "voice.original.marisa.juvenile.s_addr_human_master",
+    "variant": "owner_master"
+  },
+  {
     "id": "marisa.juvenile.s_addr_human_hostile_old",
     "key": "dialogue.mcyukkuri.original.marisa.juvenile.s_addr_human_hostile_old",
     "origin": "project-original",
     "species": "marisa",
     "age": "juvenile",
     "events": [
-      "addr_human_hostile_old"
+      "addr_human_hostile_wary"
     ],
     "ticks": 53,
-    "sound": "voice.original.marisa.juvenile.s_addr_human_hostile_old"
+    "sound": "voice.original.marisa.juvenile.s_addr_human_hostile_old",
+    "variant": "cocky"
   },
   {
     "id": "marisa.juvenile.s_addr_human_hostile_man",
@@ -26264,10 +26344,11 @@
     "species": "marisa",
     "age": "juvenile",
     "events": [
-      "addr_human_hostile_man"
+      "addr_human_hostile_wary"
     ],
-    "ticks": 58,
-    "sound": "voice.original.marisa.juvenile.s_addr_human_hostile_man"
+    "ticks": 60,
+    "sound": "voice.original.marisa.juvenile.s_addr_human_hostile_man",
+    "variant": "cocky"
   },
   {
     "id": "marisa.juvenile.s_addr_human_hostile_wary",
@@ -27164,10 +27245,11 @@
     "species": "marisa",
     "age": "adult",
     "events": [
-      "addr_human_bro"
+      "addr_human_owner"
     ],
     "ticks": 50,
-    "sound": "voice.original.marisa.adult.s_addr_human_bro"
+    "sound": "voice.original.marisa.adult.s_addr_human_bro",
+    "variant": "owner_bro"
   },
   {
     "id": "marisa.adult.s_addr_human_sis",
@@ -27176,10 +27258,11 @@
     "species": "marisa",
     "age": "adult",
     "events": [
-      "addr_human_sis"
+      "addr_human_owner"
     ],
     "ticks": 50,
-    "sound": "voice.original.marisa.adult.s_addr_human_sis"
+    "sound": "voice.original.marisa.adult.s_addr_human_sis",
+    "variant": "owner_sis"
   },
   {
     "id": "marisa.adult.s_addr_human_owner",
@@ -27194,16 +27277,30 @@
     "sound": "voice.original.marisa.adult.s_addr_human_owner"
   },
   {
+    "id": "marisa.adult.s_addr_human_master",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.s_addr_human_master",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "addr_human_owner"
+    ],
+    "ticks": 78,
+    "sound": "voice.original.marisa.adult.s_addr_human_master",
+    "variant": "owner_master"
+  },
+  {
     "id": "marisa.adult.s_addr_human_hostile_old",
     "key": "dialogue.mcyukkuri.original.marisa.adult.s_addr_human_hostile_old",
     "origin": "project-original",
     "species": "marisa",
     "age": "adult",
     "events": [
-      "addr_human_hostile_old"
+      "addr_human_hostile_wary"
     ],
-    "ticks": 57,
-    "sound": "voice.original.marisa.adult.s_addr_human_hostile_old"
+    "ticks": 85,
+    "sound": "voice.original.marisa.adult.s_addr_human_hostile_old",
+    "variant": "cocky"
   },
   {
     "id": "marisa.adult.s_addr_human_hostile_man",
@@ -27212,10 +27309,11 @@
     "species": "marisa",
     "age": "adult",
     "events": [
-      "addr_human_hostile_man"
+      "addr_human_hostile_wary"
     ],
-    "ticks": 63,
-    "sound": "voice.original.marisa.adult.s_addr_human_hostile_man"
+    "ticks": 76,
+    "sound": "voice.original.marisa.adult.s_addr_human_hostile_man",
+    "variant": "cocky"
   },
   {
     "id": "marisa.adult.s_addr_human_hostile_wary",
@@ -28210,10 +28308,11 @@
     "species": "alice",
     "age": "baby",
     "events": [
-      "addr_human_bro"
+      "addr_human_owner"
     ],
     "ticks": 45,
-    "sound": "voice.original.alice.baby.s_addr_human_bro"
+    "sound": "voice.original.alice.baby.s_addr_human_bro",
+    "variant": "owner_bro"
   },
   {
     "id": "alice.baby.s_addr_human_sis",
@@ -28222,10 +28321,11 @@
     "species": "alice",
     "age": "baby",
     "events": [
-      "addr_human_sis"
+      "addr_human_owner"
     ],
     "ticks": 45,
-    "sound": "voice.original.alice.baby.s_addr_human_sis"
+    "sound": "voice.original.alice.baby.s_addr_human_sis",
+    "variant": "owner_sis"
   },
   {
     "id": "alice.baby.s_addr_human_owner",
@@ -28238,6 +28338,19 @@
     ],
     "ticks": 45,
     "sound": "voice.original.alice.baby.s_addr_human_owner"
+  },
+  {
+    "id": "alice.baby.s_addr_human_master",
+    "key": "dialogue.mcyukkuri.original.alice.baby.s_addr_human_master",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "baby",
+    "events": [
+      "addr_human_owner"
+    ],
+    "ticks": 45,
+    "sound": "voice.original.alice.baby.s_addr_human_master",
+    "variant": "owner_master"
   },
   {
     "id": "alice.baby.s_addr_sibling_elder",
@@ -28968,10 +29081,11 @@
     "species": "alice",
     "age": "juvenile",
     "events": [
-      "addr_human_bro"
+      "addr_human_owner"
     ],
     "ticks": 50,
-    "sound": "voice.original.alice.juvenile.s_addr_human_bro"
+    "sound": "voice.original.alice.juvenile.s_addr_human_bro",
+    "variant": "owner_bro"
   },
   {
     "id": "alice.juvenile.s_addr_human_sis",
@@ -28980,10 +29094,11 @@
     "species": "alice",
     "age": "juvenile",
     "events": [
-      "addr_human_sis"
+      "addr_human_owner"
     ],
     "ticks": 50,
-    "sound": "voice.original.alice.juvenile.s_addr_human_sis"
+    "sound": "voice.original.alice.juvenile.s_addr_human_sis",
+    "variant": "owner_sis"
   },
   {
     "id": "alice.juvenile.s_addr_human_owner",
@@ -28998,16 +29113,30 @@
     "sound": "voice.original.alice.juvenile.s_addr_human_owner"
   },
   {
+    "id": "alice.juvenile.s_addr_human_master",
+    "key": "dialogue.mcyukkuri.original.alice.juvenile.s_addr_human_master",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "juvenile",
+    "events": [
+      "addr_human_owner"
+    ],
+    "ticks": 68,
+    "sound": "voice.original.alice.juvenile.s_addr_human_master",
+    "variant": "owner_master"
+  },
+  {
     "id": "alice.juvenile.s_addr_human_hostile_old",
     "key": "dialogue.mcyukkuri.original.alice.juvenile.s_addr_human_hostile_old",
     "origin": "project-original",
     "species": "alice",
     "age": "juvenile",
     "events": [
-      "addr_human_hostile_old"
+      "addr_human_hostile_wary"
     ],
-    "ticks": 56,
-    "sound": "voice.original.alice.juvenile.s_addr_human_hostile_old"
+    "ticks": 51,
+    "sound": "voice.original.alice.juvenile.s_addr_human_hostile_old",
+    "variant": "cocky"
   },
   {
     "id": "alice.juvenile.s_addr_human_hostile_man",
@@ -29016,10 +29145,11 @@
     "species": "alice",
     "age": "juvenile",
     "events": [
-      "addr_human_hostile_man"
+      "addr_human_hostile_wary"
     ],
-    "ticks": 61,
-    "sound": "voice.original.alice.juvenile.s_addr_human_hostile_man"
+    "ticks": 62,
+    "sound": "voice.original.alice.juvenile.s_addr_human_hostile_man",
+    "variant": "cocky"
   },
   {
     "id": "alice.juvenile.s_addr_human_hostile_wary",
@@ -29916,10 +30046,11 @@
     "species": "alice",
     "age": "adult",
     "events": [
-      "addr_human_bro"
+      "addr_human_owner"
     ],
     "ticks": 53,
-    "sound": "voice.original.alice.adult.s_addr_human_bro"
+    "sound": "voice.original.alice.adult.s_addr_human_bro",
+    "variant": "owner_bro"
   },
   {
     "id": "alice.adult.s_addr_human_sis",
@@ -29928,10 +30059,11 @@
     "species": "alice",
     "age": "adult",
     "events": [
-      "addr_human_sis"
+      "addr_human_owner"
     ],
     "ticks": 53,
-    "sound": "voice.original.alice.adult.s_addr_human_sis"
+    "sound": "voice.original.alice.adult.s_addr_human_sis",
+    "variant": "owner_sis"
   },
   {
     "id": "alice.adult.s_addr_human_owner",
@@ -29946,16 +30078,30 @@
     "sound": "voice.original.alice.adult.s_addr_human_owner"
   },
   {
+    "id": "alice.adult.s_addr_human_master",
+    "key": "dialogue.mcyukkuri.original.alice.adult.s_addr_human_master",
+    "origin": "project-original",
+    "species": "alice",
+    "age": "adult",
+    "events": [
+      "addr_human_owner"
+    ],
+    "ticks": 84,
+    "sound": "voice.original.alice.adult.s_addr_human_master",
+    "variant": "owner_master"
+  },
+  {
     "id": "alice.adult.s_addr_human_hostile_old",
     "key": "dialogue.mcyukkuri.original.alice.adult.s_addr_human_hostile_old",
     "origin": "project-original",
     "species": "alice",
     "age": "adult",
     "events": [
-      "addr_human_hostile_old"
+      "addr_human_hostile_wary"
     ],
-    "ticks": 60,
-    "sound": "voice.original.alice.adult.s_addr_human_hostile_old"
+    "ticks": 89,
+    "sound": "voice.original.alice.adult.s_addr_human_hostile_old",
+    "variant": "cocky"
   },
   {
     "id": "alice.adult.s_addr_human_hostile_man",
@@ -29964,10 +30110,11 @@
     "species": "alice",
     "age": "adult",
     "events": [
-      "addr_human_hostile_man"
+      "addr_human_hostile_wary"
     ],
-    "ticks": 65,
-    "sound": "voice.original.alice.adult.s_addr_human_hostile_man"
+    "ticks": 87,
+    "sound": "voice.original.alice.adult.s_addr_human_hostile_man",
+    "variant": "cocky"
   },
   {
     "id": "alice.adult.s_addr_human_hostile_wary",
@@ -30962,10 +31109,11 @@
     "species": "chen",
     "age": "baby",
     "events": [
-      "addr_human_bro"
+      "addr_human_owner"
     ],
     "ticks": 45,
-    "sound": "voice.original.chen.baby.s_addr_human_bro"
+    "sound": "voice.original.chen.baby.s_addr_human_bro",
+    "variant": "owner_bro"
   },
   {
     "id": "chen.baby.s_addr_human_sis",
@@ -30974,10 +31122,11 @@
     "species": "chen",
     "age": "baby",
     "events": [
-      "addr_human_sis"
+      "addr_human_owner"
     ],
     "ticks": 45,
-    "sound": "voice.original.chen.baby.s_addr_human_sis"
+    "sound": "voice.original.chen.baby.s_addr_human_sis",
+    "variant": "owner_sis"
   },
   {
     "id": "chen.baby.s_addr_human_owner",
@@ -30990,6 +31139,19 @@
     ],
     "ticks": 45,
     "sound": "voice.original.chen.baby.s_addr_human_owner"
+  },
+  {
+    "id": "chen.baby.s_addr_human_master",
+    "key": "dialogue.mcyukkuri.original.chen.baby.s_addr_human_master",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "baby",
+    "events": [
+      "addr_human_owner"
+    ],
+    "ticks": 45,
+    "sound": "voice.original.chen.baby.s_addr_human_master",
+    "variant": "owner_master"
   },
   {
     "id": "chen.baby.s_addr_sibling_elder",
@@ -31720,10 +31882,11 @@
     "species": "chen",
     "age": "juvenile",
     "events": [
-      "addr_human_bro"
+      "addr_human_owner"
     ],
     "ticks": 45,
-    "sound": "voice.original.chen.juvenile.s_addr_human_bro"
+    "sound": "voice.original.chen.juvenile.s_addr_human_bro",
+    "variant": "owner_bro"
   },
   {
     "id": "chen.juvenile.s_addr_human_sis",
@@ -31732,10 +31895,11 @@
     "species": "chen",
     "age": "juvenile",
     "events": [
-      "addr_human_sis"
+      "addr_human_owner"
     ],
     "ticks": 45,
-    "sound": "voice.original.chen.juvenile.s_addr_human_sis"
+    "sound": "voice.original.chen.juvenile.s_addr_human_sis",
+    "variant": "owner_sis"
   },
   {
     "id": "chen.juvenile.s_addr_human_owner",
@@ -31750,16 +31914,30 @@
     "sound": "voice.original.chen.juvenile.s_addr_human_owner"
   },
   {
+    "id": "chen.juvenile.s_addr_human_master",
+    "key": "dialogue.mcyukkuri.original.chen.juvenile.s_addr_human_master",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "juvenile",
+    "events": [
+      "addr_human_owner"
+    ],
+    "ticks": 52,
+    "sound": "voice.original.chen.juvenile.s_addr_human_master",
+    "variant": "owner_master"
+  },
+  {
     "id": "chen.juvenile.s_addr_human_hostile_old",
     "key": "dialogue.mcyukkuri.original.chen.juvenile.s_addr_human_hostile_old",
     "origin": "project-original",
     "species": "chen",
     "age": "juvenile",
     "events": [
-      "addr_human_hostile_old"
+      "addr_human_hostile_wary"
     ],
-    "ticks": 47,
-    "sound": "voice.original.chen.juvenile.s_addr_human_hostile_old"
+    "ticks": 45,
+    "sound": "voice.original.chen.juvenile.s_addr_human_hostile_old",
+    "variant": "cocky"
   },
   {
     "id": "chen.juvenile.s_addr_human_hostile_man",
@@ -31768,10 +31946,11 @@
     "species": "chen",
     "age": "juvenile",
     "events": [
-      "addr_human_hostile_man"
+      "addr_human_hostile_wary"
     ],
-    "ticks": 51,
-    "sound": "voice.original.chen.juvenile.s_addr_human_hostile_man"
+    "ticks": 45,
+    "sound": "voice.original.chen.juvenile.s_addr_human_hostile_man",
+    "variant": "cocky"
   },
   {
     "id": "chen.juvenile.s_addr_human_hostile_wary",
@@ -32668,10 +32847,11 @@
     "species": "chen",
     "age": "adult",
     "events": [
-      "addr_human_bro"
+      "addr_human_owner"
     ],
     "ticks": 45,
-    "sound": "voice.original.chen.adult.s_addr_human_bro"
+    "sound": "voice.original.chen.adult.s_addr_human_bro",
+    "variant": "owner_bro"
   },
   {
     "id": "chen.adult.s_addr_human_sis",
@@ -32680,10 +32860,11 @@
     "species": "chen",
     "age": "adult",
     "events": [
-      "addr_human_sis"
+      "addr_human_owner"
     ],
     "ticks": 45,
-    "sound": "voice.original.chen.adult.s_addr_human_sis"
+    "sound": "voice.original.chen.adult.s_addr_human_sis",
+    "variant": "owner_sis"
   },
   {
     "id": "chen.adult.s_addr_human_owner",
@@ -32698,16 +32879,30 @@
     "sound": "voice.original.chen.adult.s_addr_human_owner"
   },
   {
+    "id": "chen.adult.s_addr_human_master",
+    "key": "dialogue.mcyukkuri.original.chen.adult.s_addr_human_master",
+    "origin": "project-original",
+    "species": "chen",
+    "age": "adult",
+    "events": [
+      "addr_human_owner"
+    ],
+    "ticks": 59,
+    "sound": "voice.original.chen.adult.s_addr_human_master",
+    "variant": "owner_master"
+  },
+  {
     "id": "chen.adult.s_addr_human_hostile_old",
     "key": "dialogue.mcyukkuri.original.chen.adult.s_addr_human_hostile_old",
     "origin": "project-original",
     "species": "chen",
     "age": "adult",
     "events": [
-      "addr_human_hostile_old"
+      "addr_human_hostile_wary"
     ],
-    "ticks": 50,
-    "sound": "voice.original.chen.adult.s_addr_human_hostile_old"
+    "ticks": 52,
+    "sound": "voice.original.chen.adult.s_addr_human_hostile_old",
+    "variant": "cocky"
   },
   {
     "id": "chen.adult.s_addr_human_hostile_man",
@@ -32716,10 +32911,11 @@
     "species": "chen",
     "age": "adult",
     "events": [
-      "addr_human_hostile_man"
+      "addr_human_hostile_wary"
     ],
-    "ticks": 54,
-    "sound": "voice.original.chen.adult.s_addr_human_hostile_man"
+    "ticks": 61,
+    "sound": "voice.original.chen.adult.s_addr_human_hostile_man",
+    "variant": "cocky"
   },
   {
     "id": "chen.adult.s_addr_human_hostile_wary",
@@ -33714,10 +33910,11 @@
     "species": "patchouli",
     "age": "baby",
     "events": [
-      "addr_human_bro"
+      "addr_human_owner"
     ],
     "ticks": 45,
-    "sound": "voice.original.patchouli.baby.s_addr_human_bro"
+    "sound": "voice.original.patchouli.baby.s_addr_human_bro",
+    "variant": "owner_bro"
   },
   {
     "id": "patchouli.baby.s_addr_human_sis",
@@ -33726,10 +33923,11 @@
     "species": "patchouli",
     "age": "baby",
     "events": [
-      "addr_human_sis"
+      "addr_human_owner"
     ],
     "ticks": 45,
-    "sound": "voice.original.patchouli.baby.s_addr_human_sis"
+    "sound": "voice.original.patchouli.baby.s_addr_human_sis",
+    "variant": "owner_sis"
   },
   {
     "id": "patchouli.baby.s_addr_human_owner",
@@ -33742,6 +33940,19 @@
     ],
     "ticks": 45,
     "sound": "voice.original.patchouli.baby.s_addr_human_owner"
+  },
+  {
+    "id": "patchouli.baby.s_addr_human_master",
+    "key": "dialogue.mcyukkuri.original.patchouli.baby.s_addr_human_master",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "baby",
+    "events": [
+      "addr_human_owner"
+    ],
+    "ticks": 45,
+    "sound": "voice.original.patchouli.baby.s_addr_human_master",
+    "variant": "owner_master"
   },
   {
     "id": "patchouli.baby.s_addr_sibling_elder",
@@ -34472,10 +34683,11 @@
     "species": "patchouli",
     "age": "juvenile",
     "events": [
-      "addr_human_bro"
+      "addr_human_owner"
     ],
     "ticks": 63,
-    "sound": "voice.original.patchouli.juvenile.s_addr_human_bro"
+    "sound": "voice.original.patchouli.juvenile.s_addr_human_bro",
+    "variant": "owner_bro"
   },
   {
     "id": "patchouli.juvenile.s_addr_human_sis",
@@ -34484,10 +34696,11 @@
     "species": "patchouli",
     "age": "juvenile",
     "events": [
-      "addr_human_sis"
+      "addr_human_owner"
     ],
     "ticks": 63,
-    "sound": "voice.original.patchouli.juvenile.s_addr_human_sis"
+    "sound": "voice.original.patchouli.juvenile.s_addr_human_sis",
+    "variant": "owner_sis"
   },
   {
     "id": "patchouli.juvenile.s_addr_human_owner",
@@ -34502,16 +34715,30 @@
     "sound": "voice.original.patchouli.juvenile.s_addr_human_owner"
   },
   {
+    "id": "patchouli.juvenile.s_addr_human_master",
+    "key": "dialogue.mcyukkuri.original.patchouli.juvenile.s_addr_human_master",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "juvenile",
+    "events": [
+      "addr_human_owner"
+    ],
+    "ticks": 74,
+    "sound": "voice.original.patchouli.juvenile.s_addr_human_master",
+    "variant": "owner_master"
+  },
+  {
     "id": "patchouli.juvenile.s_addr_human_hostile_old",
     "key": "dialogue.mcyukkuri.original.patchouli.juvenile.s_addr_human_hostile_old",
     "origin": "project-original",
     "species": "patchouli",
     "age": "juvenile",
     "events": [
-      "addr_human_hostile_old"
+      "addr_human_hostile_wary"
     ],
-    "ticks": 68,
-    "sound": "voice.original.patchouli.juvenile.s_addr_human_hostile_old"
+    "ticks": 79,
+    "sound": "voice.original.patchouli.juvenile.s_addr_human_hostile_old",
+    "variant": "cocky"
   },
   {
     "id": "patchouli.juvenile.s_addr_human_hostile_man",
@@ -34520,10 +34747,11 @@
     "species": "patchouli",
     "age": "juvenile",
     "events": [
-      "addr_human_hostile_man"
+      "addr_human_hostile_wary"
     ],
-    "ticks": 73,
-    "sound": "voice.original.patchouli.juvenile.s_addr_human_hostile_man"
+    "ticks": 67,
+    "sound": "voice.original.patchouli.juvenile.s_addr_human_hostile_man",
+    "variant": "cocky"
   },
   {
     "id": "patchouli.juvenile.s_addr_human_hostile_wary",
@@ -35420,10 +35648,11 @@
     "species": "patchouli",
     "age": "adult",
     "events": [
-      "addr_human_bro"
+      "addr_human_owner"
     ],
     "ticks": 66,
-    "sound": "voice.original.patchouli.adult.s_addr_human_bro"
+    "sound": "voice.original.patchouli.adult.s_addr_human_bro",
+    "variant": "owner_bro"
   },
   {
     "id": "patchouli.adult.s_addr_human_sis",
@@ -35432,10 +35661,11 @@
     "species": "patchouli",
     "age": "adult",
     "events": [
-      "addr_human_sis"
+      "addr_human_owner"
     ],
     "ticks": 66,
-    "sound": "voice.original.patchouli.adult.s_addr_human_sis"
+    "sound": "voice.original.patchouli.adult.s_addr_human_sis",
+    "variant": "owner_sis"
   },
   {
     "id": "patchouli.adult.s_addr_human_owner",
@@ -35450,16 +35680,30 @@
     "sound": "voice.original.patchouli.adult.s_addr_human_owner"
   },
   {
+    "id": "patchouli.adult.s_addr_human_master",
+    "key": "dialogue.mcyukkuri.original.patchouli.adult.s_addr_human_master",
+    "origin": "project-original",
+    "species": "patchouli",
+    "age": "adult",
+    "events": [
+      "addr_human_owner"
+    ],
+    "ticks": 78,
+    "sound": "voice.original.patchouli.adult.s_addr_human_master",
+    "variant": "owner_master"
+  },
+  {
     "id": "patchouli.adult.s_addr_human_hostile_old",
     "key": "dialogue.mcyukkuri.original.patchouli.adult.s_addr_human_hostile_old",
     "origin": "project-original",
     "species": "patchouli",
     "age": "adult",
     "events": [
-      "addr_human_hostile_old"
+      "addr_human_hostile_wary"
     ],
-    "ticks": 73,
-    "sound": "voice.original.patchouli.adult.s_addr_human_hostile_old"
+    "ticks": 85,
+    "sound": "voice.original.patchouli.adult.s_addr_human_hostile_old",
+    "variant": "cocky"
   },
   {
     "id": "patchouli.adult.s_addr_human_hostile_man",
@@ -35468,10 +35712,11 @@
     "species": "patchouli",
     "age": "adult",
     "events": [
-      "addr_human_hostile_man"
+      "addr_human_hostile_wary"
     ],
-    "ticks": 78,
-    "sound": "voice.original.patchouli.adult.s_addr_human_hostile_man"
+    "ticks": 93,
+    "sound": "voice.original.patchouli.adult.s_addr_human_hostile_man",
+    "variant": "cocky"
   },
   {
     "id": "patchouli.adult.s_addr_human_hostile_wary",
@@ -36466,10 +36711,11 @@
     "species": "remilia",
     "age": "baby",
     "events": [
-      "addr_human_bro"
+      "addr_human_owner"
     ],
     "ticks": 47,
-    "sound": "voice.original.remilia.baby.s_addr_human_bro"
+    "sound": "voice.original.remilia.baby.s_addr_human_bro",
+    "variant": "owner_bro"
   },
   {
     "id": "remilia.baby.s_addr_human_sis",
@@ -36478,10 +36724,11 @@
     "species": "remilia",
     "age": "baby",
     "events": [
-      "addr_human_sis"
+      "addr_human_owner"
     ],
     "ticks": 47,
-    "sound": "voice.original.remilia.baby.s_addr_human_sis"
+    "sound": "voice.original.remilia.baby.s_addr_human_sis",
+    "variant": "owner_sis"
   },
   {
     "id": "remilia.baby.s_addr_human_owner",
@@ -36494,6 +36741,19 @@
     ],
     "ticks": 51,
     "sound": "voice.original.remilia.baby.s_addr_human_owner"
+  },
+  {
+    "id": "remilia.baby.s_addr_human_master",
+    "key": "dialogue.mcyukkuri.original.remilia.baby.s_addr_human_master",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "baby",
+    "events": [
+      "addr_human_owner"
+    ],
+    "ticks": 48,
+    "sound": "voice.original.remilia.baby.s_addr_human_master",
+    "variant": "owner_master"
   },
   {
     "id": "remilia.baby.s_addr_sibling_elder",
@@ -37224,10 +37484,11 @@
     "species": "remilia",
     "age": "juvenile",
     "events": [
-      "addr_human_bro"
+      "addr_human_owner"
     ],
     "ticks": 68,
-    "sound": "voice.original.remilia.juvenile.s_addr_human_bro"
+    "sound": "voice.original.remilia.juvenile.s_addr_human_bro",
+    "variant": "owner_bro"
   },
   {
     "id": "remilia.juvenile.s_addr_human_sis",
@@ -37236,10 +37497,11 @@
     "species": "remilia",
     "age": "juvenile",
     "events": [
-      "addr_human_sis"
+      "addr_human_owner"
     ],
     "ticks": 68,
-    "sound": "voice.original.remilia.juvenile.s_addr_human_sis"
+    "sound": "voice.original.remilia.juvenile.s_addr_human_sis",
+    "variant": "owner_sis"
   },
   {
     "id": "remilia.juvenile.s_addr_human_owner",
@@ -37254,16 +37516,30 @@
     "sound": "voice.original.remilia.juvenile.s_addr_human_owner"
   },
   {
+    "id": "remilia.juvenile.s_addr_human_master",
+    "key": "dialogue.mcyukkuri.original.remilia.juvenile.s_addr_human_master",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "juvenile",
+    "events": [
+      "addr_human_owner"
+    ],
+    "ticks": 91,
+    "sound": "voice.original.remilia.juvenile.s_addr_human_master",
+    "variant": "owner_master"
+  },
+  {
     "id": "remilia.juvenile.s_addr_human_hostile_old",
     "key": "dialogue.mcyukkuri.original.remilia.juvenile.s_addr_human_hostile_old",
     "origin": "project-original",
     "species": "remilia",
     "age": "juvenile",
     "events": [
-      "addr_human_hostile_old"
+      "addr_human_hostile_wary"
     ],
-    "ticks": 68,
-    "sound": "voice.original.remilia.juvenile.s_addr_human_hostile_old"
+    "ticks": 65,
+    "sound": "voice.original.remilia.juvenile.s_addr_human_hostile_old",
+    "variant": "cocky"
   },
   {
     "id": "remilia.juvenile.s_addr_human_hostile_man",
@@ -37272,10 +37548,11 @@
     "species": "remilia",
     "age": "juvenile",
     "events": [
-      "addr_human_hostile_man"
+      "addr_human_hostile_wary"
     ],
-    "ticks": 74,
-    "sound": "voice.original.remilia.juvenile.s_addr_human_hostile_man"
+    "ticks": 71,
+    "sound": "voice.original.remilia.juvenile.s_addr_human_hostile_man",
+    "variant": "cocky"
   },
   {
     "id": "remilia.juvenile.s_addr_human_hostile_wary",
@@ -38172,10 +38449,11 @@
     "species": "remilia",
     "age": "adult",
     "events": [
-      "addr_human_bro"
+      "addr_human_owner"
     ],
     "ticks": 74,
-    "sound": "voice.original.remilia.adult.s_addr_human_bro"
+    "sound": "voice.original.remilia.adult.s_addr_human_bro",
+    "variant": "owner_bro"
   },
   {
     "id": "remilia.adult.s_addr_human_sis",
@@ -38184,10 +38462,11 @@
     "species": "remilia",
     "age": "adult",
     "events": [
-      "addr_human_sis"
+      "addr_human_owner"
     ],
     "ticks": 74,
-    "sound": "voice.original.remilia.adult.s_addr_human_sis"
+    "sound": "voice.original.remilia.adult.s_addr_human_sis",
+    "variant": "owner_sis"
   },
   {
     "id": "remilia.adult.s_addr_human_owner",
@@ -38202,16 +38481,30 @@
     "sound": "voice.original.remilia.adult.s_addr_human_owner"
   },
   {
+    "id": "remilia.adult.s_addr_human_master",
+    "key": "dialogue.mcyukkuri.original.remilia.adult.s_addr_human_master",
+    "origin": "project-original",
+    "species": "remilia",
+    "age": "adult",
+    "events": [
+      "addr_human_owner"
+    ],
+    "ticks": 99,
+    "sound": "voice.original.remilia.adult.s_addr_human_master",
+    "variant": "owner_master"
+  },
+  {
     "id": "remilia.adult.s_addr_human_hostile_old",
     "key": "dialogue.mcyukkuri.original.remilia.adult.s_addr_human_hostile_old",
     "origin": "project-original",
     "species": "remilia",
     "age": "adult",
     "events": [
-      "addr_human_hostile_old"
+      "addr_human_hostile_wary"
     ],
-    "ticks": 75,
-    "sound": "voice.original.remilia.adult.s_addr_human_hostile_old"
+    "ticks": 84,
+    "sound": "voice.original.remilia.adult.s_addr_human_hostile_old",
+    "variant": "cocky"
   },
   {
     "id": "remilia.adult.s_addr_human_hostile_man",
@@ -38220,10 +38513,11 @@
     "species": "remilia",
     "age": "adult",
     "events": [
-      "addr_human_hostile_man"
+      "addr_human_hostile_wary"
     ],
-    "ticks": 82,
-    "sound": "voice.original.remilia.adult.s_addr_human_hostile_man"
+    "ticks": 102,
+    "sound": "voice.original.remilia.adult.s_addr_human_hostile_man",
+    "variant": "cocky"
   },
   {
     "id": "remilia.adult.s_addr_human_hostile_wary",
@@ -39218,10 +39512,11 @@
     "species": "flandre",
     "age": "baby",
     "events": [
-      "addr_human_bro"
+      "addr_human_owner"
     ],
     "ticks": 45,
-    "sound": "voice.original.flandre.baby.s_addr_human_bro"
+    "sound": "voice.original.flandre.baby.s_addr_human_bro",
+    "variant": "owner_bro"
   },
   {
     "id": "flandre.baby.s_addr_human_sis",
@@ -39230,10 +39525,11 @@
     "species": "flandre",
     "age": "baby",
     "events": [
-      "addr_human_sis"
+      "addr_human_owner"
     ],
     "ticks": 45,
-    "sound": "voice.original.flandre.baby.s_addr_human_sis"
+    "sound": "voice.original.flandre.baby.s_addr_human_sis",
+    "variant": "owner_sis"
   },
   {
     "id": "flandre.baby.s_addr_human_owner",
@@ -39246,6 +39542,19 @@
     ],
     "ticks": 45,
     "sound": "voice.original.flandre.baby.s_addr_human_owner"
+  },
+  {
+    "id": "flandre.baby.s_addr_human_master",
+    "key": "dialogue.mcyukkuri.original.flandre.baby.s_addr_human_master",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "baby",
+    "events": [
+      "addr_human_owner"
+    ],
+    "ticks": 45,
+    "sound": "voice.original.flandre.baby.s_addr_human_master",
+    "variant": "owner_master"
   },
   {
     "id": "flandre.baby.s_addr_sibling_elder",
@@ -39976,10 +40285,11 @@
     "species": "flandre",
     "age": "juvenile",
     "events": [
-      "addr_human_bro"
+      "addr_human_owner"
     ],
     "ticks": 55,
-    "sound": "voice.original.flandre.juvenile.s_addr_human_bro"
+    "sound": "voice.original.flandre.juvenile.s_addr_human_bro",
+    "variant": "owner_bro"
   },
   {
     "id": "flandre.juvenile.s_addr_human_sis",
@@ -39988,10 +40298,11 @@
     "species": "flandre",
     "age": "juvenile",
     "events": [
-      "addr_human_sis"
+      "addr_human_owner"
     ],
     "ticks": 55,
-    "sound": "voice.original.flandre.juvenile.s_addr_human_sis"
+    "sound": "voice.original.flandre.juvenile.s_addr_human_sis",
+    "variant": "owner_sis"
   },
   {
     "id": "flandre.juvenile.s_addr_human_owner",
@@ -40006,16 +40317,30 @@
     "sound": "voice.original.flandre.juvenile.s_addr_human_owner"
   },
   {
+    "id": "flandre.juvenile.s_addr_human_master",
+    "key": "dialogue.mcyukkuri.original.flandre.juvenile.s_addr_human_master",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "juvenile",
+    "events": [
+      "addr_human_owner"
+    ],
+    "ticks": 62,
+    "sound": "voice.original.flandre.juvenile.s_addr_human_master",
+    "variant": "owner_master"
+  },
+  {
     "id": "flandre.juvenile.s_addr_human_hostile_old",
     "key": "dialogue.mcyukkuri.original.flandre.juvenile.s_addr_human_hostile_old",
     "origin": "project-original",
     "species": "flandre",
     "age": "juvenile",
     "events": [
-      "addr_human_hostile_old"
+      "addr_human_hostile_wary"
     ],
-    "ticks": 53,
-    "sound": "voice.original.flandre.juvenile.s_addr_human_hostile_old"
+    "ticks": 45,
+    "sound": "voice.original.flandre.juvenile.s_addr_human_hostile_old",
+    "variant": "cocky"
   },
   {
     "id": "flandre.juvenile.s_addr_human_hostile_man",
@@ -40024,10 +40349,11 @@
     "species": "flandre",
     "age": "juvenile",
     "events": [
-      "addr_human_hostile_man"
+      "addr_human_hostile_wary"
     ],
-    "ticks": 57,
-    "sound": "voice.original.flandre.juvenile.s_addr_human_hostile_man"
+    "ticks": 47,
+    "sound": "voice.original.flandre.juvenile.s_addr_human_hostile_man",
+    "variant": "cocky"
   },
   {
     "id": "flandre.juvenile.s_addr_human_hostile_wary",
@@ -40924,10 +41250,11 @@
     "species": "flandre",
     "age": "adult",
     "events": [
-      "addr_human_bro"
+      "addr_human_owner"
     ],
     "ticks": 57,
-    "sound": "voice.original.flandre.adult.s_addr_human_bro"
+    "sound": "voice.original.flandre.adult.s_addr_human_bro",
+    "variant": "owner_bro"
   },
   {
     "id": "flandre.adult.s_addr_human_sis",
@@ -40936,10 +41263,11 @@
     "species": "flandre",
     "age": "adult",
     "events": [
-      "addr_human_sis"
+      "addr_human_owner"
     ],
     "ticks": 57,
-    "sound": "voice.original.flandre.adult.s_addr_human_sis"
+    "sound": "voice.original.flandre.adult.s_addr_human_sis",
+    "variant": "owner_sis"
   },
   {
     "id": "flandre.adult.s_addr_human_owner",
@@ -40954,16 +41282,30 @@
     "sound": "voice.original.flandre.adult.s_addr_human_owner"
   },
   {
+    "id": "flandre.adult.s_addr_human_master",
+    "key": "dialogue.mcyukkuri.original.flandre.adult.s_addr_human_master",
+    "origin": "project-original",
+    "species": "flandre",
+    "age": "adult",
+    "events": [
+      "addr_human_owner"
+    ],
+    "ticks": 69,
+    "sound": "voice.original.flandre.adult.s_addr_human_master",
+    "variant": "owner_master"
+  },
+  {
     "id": "flandre.adult.s_addr_human_hostile_old",
     "key": "dialogue.mcyukkuri.original.flandre.adult.s_addr_human_hostile_old",
     "origin": "project-original",
     "species": "flandre",
     "age": "adult",
     "events": [
-      "addr_human_hostile_old"
+      "addr_human_hostile_wary"
     ],
-    "ticks": 56,
-    "sound": "voice.original.flandre.adult.s_addr_human_hostile_old"
+    "ticks": 54,
+    "sound": "voice.original.flandre.adult.s_addr_human_hostile_old",
+    "variant": "cocky"
   },
   {
     "id": "flandre.adult.s_addr_human_hostile_man",
@@ -40972,10 +41314,11 @@
     "species": "flandre",
     "age": "adult",
     "events": [
-      "addr_human_hostile_man"
+      "addr_human_hostile_wary"
     ],
-    "ticks": 60,
-    "sound": "voice.original.flandre.adult.s_addr_human_hostile_man"
+    "ticks": 59,
+    "sound": "voice.original.flandre.adult.s_addr_human_hostile_man",
+    "variant": "cocky"
   },
   {
     "id": "flandre.adult.s_addr_human_hostile_wary",
@@ -42005,11 +42348,12 @@
     "species": "myon",
     "age": "baby",
     "events": [
-      "addr_human_bro"
+      "addr_human_owner"
     ],
     "ticks": 46,
     "sound": "voice.original.myon.miyo.baby.s_addr_human_bro",
-    "quirk": "miyo"
+    "quirk": "miyo",
+    "variant": "owner_bro"
   },
   {
     "id": "myon.miyo.baby.s_addr_human_sis",
@@ -42018,11 +42362,12 @@
     "species": "myon",
     "age": "baby",
     "events": [
-      "addr_human_sis"
+      "addr_human_owner"
     ],
     "ticks": 46,
     "sound": "voice.original.myon.miyo.baby.s_addr_human_sis",
-    "quirk": "miyo"
+    "quirk": "miyo",
+    "variant": "owner_sis"
   },
   {
     "id": "myon.miyo.baby.s_addr_human_owner",
@@ -42036,6 +42381,20 @@
     "ticks": 49,
     "sound": "voice.original.myon.miyo.baby.s_addr_human_owner",
     "quirk": "miyo"
+  },
+  {
+    "id": "myon.miyo.baby.s_addr_human_master",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.baby.s_addr_human_master",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "baby",
+    "events": [
+      "addr_human_owner"
+    ],
+    "ticks": 47,
+    "sound": "voice.original.myon.miyo.baby.s_addr_human_master",
+    "quirk": "miyo",
+    "variant": "owner_master"
   },
   {
     "id": "myon.miyo.baby.s_addr_sibling_elder",
@@ -42826,11 +43185,12 @@
     "species": "myon",
     "age": "juvenile",
     "events": [
-      "addr_human_bro"
+      "addr_human_owner"
     ],
     "ticks": 67,
     "sound": "voice.original.myon.miyo.juvenile.s_addr_human_bro",
-    "quirk": "miyo"
+    "quirk": "miyo",
+    "variant": "owner_bro"
   },
   {
     "id": "myon.miyo.juvenile.s_addr_human_sis",
@@ -42839,11 +43199,12 @@
     "species": "myon",
     "age": "juvenile",
     "events": [
-      "addr_human_sis"
+      "addr_human_owner"
     ],
     "ticks": 67,
     "sound": "voice.original.myon.miyo.juvenile.s_addr_human_sis",
-    "quirk": "miyo"
+    "quirk": "miyo",
+    "variant": "owner_sis"
   },
   {
     "id": "myon.miyo.juvenile.s_addr_human_owner",
@@ -42859,17 +43220,32 @@
     "quirk": "miyo"
   },
   {
+    "id": "myon.miyo.juvenile.s_addr_human_master",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.juvenile.s_addr_human_master",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "juvenile",
+    "events": [
+      "addr_human_owner"
+    ],
+    "ticks": 77,
+    "sound": "voice.original.myon.miyo.juvenile.s_addr_human_master",
+    "quirk": "miyo",
+    "variant": "owner_master"
+  },
+  {
     "id": "myon.miyo.juvenile.s_addr_human_hostile_old",
     "key": "dialogue.mcyukkuri.original.myon.miyo.juvenile.s_addr_human_hostile_old",
     "origin": "project-original",
     "species": "myon",
     "age": "juvenile",
     "events": [
-      "addr_human_hostile_old"
+      "addr_human_hostile_wary"
     ],
-    "ticks": 73,
+    "ticks": 59,
     "sound": "voice.original.myon.miyo.juvenile.s_addr_human_hostile_old",
-    "quirk": "miyo"
+    "quirk": "miyo",
+    "variant": "cocky"
   },
   {
     "id": "myon.miyo.juvenile.s_addr_human_hostile_man",
@@ -42878,11 +43254,12 @@
     "species": "myon",
     "age": "juvenile",
     "events": [
-      "addr_human_hostile_man"
+      "addr_human_hostile_wary"
     ],
-    "ticks": 79,
+    "ticks": 68,
     "sound": "voice.original.myon.miyo.juvenile.s_addr_human_hostile_man",
-    "quirk": "miyo"
+    "quirk": "miyo",
+    "variant": "cocky"
   },
   {
     "id": "myon.miyo.juvenile.s_addr_human_hostile_wary",
@@ -43541,11 +43918,12 @@
     "species": "myon",
     "age": "adult",
     "events": [
-      "addr_human_bro"
+      "addr_human_owner"
     ],
     "ticks": 71,
     "sound": "voice.original.myon.miyo.adult.s_addr_human_bro",
-    "quirk": "miyo"
+    "quirk": "miyo",
+    "variant": "owner_bro"
   },
   {
     "id": "myon.miyo.adult.s_addr_human_sis",
@@ -43554,11 +43932,12 @@
     "species": "myon",
     "age": "adult",
     "events": [
-      "addr_human_sis"
+      "addr_human_owner"
     ],
     "ticks": 71,
     "sound": "voice.original.myon.miyo.adult.s_addr_human_sis",
-    "quirk": "miyo"
+    "quirk": "miyo",
+    "variant": "owner_sis"
   },
   {
     "id": "myon.miyo.adult.s_addr_human_owner",
@@ -43574,17 +43953,32 @@
     "quirk": "miyo"
   },
   {
+    "id": "myon.miyo.adult.s_addr_human_master",
+    "key": "dialogue.mcyukkuri.original.myon.miyo.adult.s_addr_human_master",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "addr_human_owner"
+    ],
+    "ticks": 99,
+    "sound": "voice.original.myon.miyo.adult.s_addr_human_master",
+    "quirk": "miyo",
+    "variant": "owner_master"
+  },
+  {
     "id": "myon.miyo.adult.s_addr_human_hostile_old",
     "key": "dialogue.mcyukkuri.original.myon.miyo.adult.s_addr_human_hostile_old",
     "origin": "project-original",
     "species": "myon",
     "age": "adult",
     "events": [
-      "addr_human_hostile_old"
+      "addr_human_hostile_wary"
     ],
-    "ticks": 79,
+    "ticks": 68,
     "sound": "voice.original.myon.miyo.adult.s_addr_human_hostile_old",
-    "quirk": "miyo"
+    "quirk": "miyo",
+    "variant": "cocky"
   },
   {
     "id": "myon.miyo.adult.s_addr_human_hostile_man",
@@ -43593,11 +43987,12 @@
     "species": "myon",
     "age": "adult",
     "events": [
-      "addr_human_hostile_man"
+      "addr_human_hostile_wary"
     ],
-    "ticks": 85,
+    "ticks": 88,
     "sound": "voice.original.myon.miyo.adult.s_addr_human_hostile_man",
-    "quirk": "miyo"
+    "quirk": "miyo",
+    "variant": "cocky"
   },
   {
     "id": "myon.miyo.adult.s_addr_human_hostile_wary",
@@ -44362,11 +44757,12 @@
     "species": "myon",
     "age": "baby",
     "events": [
-      "addr_human_bro"
+      "addr_human_owner"
     ],
     "ticks": 52,
     "sound": "voice.original.myon.kinbao.baby.s_addr_human_bro",
-    "quirk": "kinbao"
+    "quirk": "kinbao",
+    "variant": "owner_bro"
   },
   {
     "id": "myon.kinbao.baby.s_addr_human_sis",
@@ -44375,11 +44771,12 @@
     "species": "myon",
     "age": "baby",
     "events": [
-      "addr_human_sis"
+      "addr_human_owner"
     ],
     "ticks": 52,
     "sound": "voice.original.myon.kinbao.baby.s_addr_human_sis",
-    "quirk": "kinbao"
+    "quirk": "kinbao",
+    "variant": "owner_sis"
   },
   {
     "id": "myon.kinbao.baby.s_addr_human_owner",
@@ -44393,6 +44790,20 @@
     "ticks": 54,
     "sound": "voice.original.myon.kinbao.baby.s_addr_human_owner",
     "quirk": "kinbao"
+  },
+  {
+    "id": "myon.kinbao.baby.s_addr_human_master",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.baby.s_addr_human_master",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "baby",
+    "events": [
+      "addr_human_owner"
+    ],
+    "ticks": 52,
+    "sound": "voice.original.myon.kinbao.baby.s_addr_human_master",
+    "quirk": "kinbao",
+    "variant": "owner_master"
   },
   {
     "id": "myon.kinbao.baby.s_addr_sibling_elder",
@@ -45183,11 +45594,12 @@
     "species": "myon",
     "age": "juvenile",
     "events": [
-      "addr_human_bro"
+      "addr_human_owner"
     ],
     "ticks": 71,
     "sound": "voice.original.myon.kinbao.juvenile.s_addr_human_bro",
-    "quirk": "kinbao"
+    "quirk": "kinbao",
+    "variant": "owner_bro"
   },
   {
     "id": "myon.kinbao.juvenile.s_addr_human_sis",
@@ -45196,11 +45608,12 @@
     "species": "myon",
     "age": "juvenile",
     "events": [
-      "addr_human_sis"
+      "addr_human_owner"
     ],
     "ticks": 71,
     "sound": "voice.original.myon.kinbao.juvenile.s_addr_human_sis",
-    "quirk": "kinbao"
+    "quirk": "kinbao",
+    "variant": "owner_sis"
   },
   {
     "id": "myon.kinbao.juvenile.s_addr_human_owner",
@@ -45216,17 +45629,32 @@
     "quirk": "kinbao"
   },
   {
+    "id": "myon.kinbao.juvenile.s_addr_human_master",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.juvenile.s_addr_human_master",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "juvenile",
+    "events": [
+      "addr_human_owner"
+    ],
+    "ticks": 72,
+    "sound": "voice.original.myon.kinbao.juvenile.s_addr_human_master",
+    "quirk": "kinbao",
+    "variant": "owner_master"
+  },
+  {
     "id": "myon.kinbao.juvenile.s_addr_human_hostile_old",
     "key": "dialogue.mcyukkuri.original.myon.kinbao.juvenile.s_addr_human_hostile_old",
     "origin": "project-original",
     "species": "myon",
     "age": "juvenile",
     "events": [
-      "addr_human_hostile_old"
+      "addr_human_hostile_wary"
     ],
-    "ticks": 78,
+    "ticks": 63,
     "sound": "voice.original.myon.kinbao.juvenile.s_addr_human_hostile_old",
-    "quirk": "kinbao"
+    "quirk": "kinbao",
+    "variant": "cocky"
   },
   {
     "id": "myon.kinbao.juvenile.s_addr_human_hostile_man",
@@ -45235,11 +45663,12 @@
     "species": "myon",
     "age": "juvenile",
     "events": [
-      "addr_human_hostile_man"
+      "addr_human_hostile_wary"
     ],
-    "ticks": 83,
+    "ticks": 64,
     "sound": "voice.original.myon.kinbao.juvenile.s_addr_human_hostile_man",
-    "quirk": "kinbao"
+    "quirk": "kinbao",
+    "variant": "cocky"
   },
   {
     "id": "myon.kinbao.juvenile.s_addr_human_hostile_wary",
@@ -45898,11 +46327,12 @@
     "species": "myon",
     "age": "adult",
     "events": [
-      "addr_human_bro"
+      "addr_human_owner"
     ],
     "ticks": 76,
     "sound": "voice.original.myon.kinbao.adult.s_addr_human_bro",
-    "quirk": "kinbao"
+    "quirk": "kinbao",
+    "variant": "owner_bro"
   },
   {
     "id": "myon.kinbao.adult.s_addr_human_sis",
@@ -45911,11 +46341,12 @@
     "species": "myon",
     "age": "adult",
     "events": [
-      "addr_human_sis"
+      "addr_human_owner"
     ],
     "ticks": 76,
     "sound": "voice.original.myon.kinbao.adult.s_addr_human_sis",
-    "quirk": "kinbao"
+    "quirk": "kinbao",
+    "variant": "owner_sis"
   },
   {
     "id": "myon.kinbao.adult.s_addr_human_owner",
@@ -45931,17 +46362,32 @@
     "quirk": "kinbao"
   },
   {
+    "id": "myon.kinbao.adult.s_addr_human_master",
+    "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.s_addr_human_master",
+    "origin": "project-original",
+    "species": "myon",
+    "age": "adult",
+    "events": [
+      "addr_human_owner"
+    ],
+    "ticks": 102,
+    "sound": "voice.original.myon.kinbao.adult.s_addr_human_master",
+    "quirk": "kinbao",
+    "variant": "owner_master"
+  },
+  {
     "id": "myon.kinbao.adult.s_addr_human_hostile_old",
     "key": "dialogue.mcyukkuri.original.myon.kinbao.adult.s_addr_human_hostile_old",
     "origin": "project-original",
     "species": "myon",
     "age": "adult",
     "events": [
-      "addr_human_hostile_old"
+      "addr_human_hostile_wary"
     ],
-    "ticks": 84,
+    "ticks": 71,
     "sound": "voice.original.myon.kinbao.adult.s_addr_human_hostile_old",
-    "quirk": "kinbao"
+    "quirk": "kinbao",
+    "variant": "cocky"
   },
   {
     "id": "myon.kinbao.adult.s_addr_human_hostile_man",
@@ -45950,11 +46396,12 @@
     "species": "myon",
     "age": "adult",
     "events": [
-      "addr_human_hostile_man"
+      "addr_human_hostile_wary"
     ],
-    "ticks": 90,
+    "ticks": 80,
     "sound": "voice.original.myon.kinbao.adult.s_addr_human_hostile_man",
-    "quirk": "kinbao"
+    "quirk": "kinbao",
+    "variant": "cocky"
   },
   {
     "id": "myon.kinbao.adult.s_addr_human_hostile_wary",
@@ -527394,7 +527841,7 @@
     "events": [
       "person_stranger_near"
     ],
-    "ticks": 87,
+    "ticks": 77,
     "sound": "voice.original.reimu.young.rl_person_stranger_near_polite_1",
     "variant": "polite"
   },
@@ -529444,7 +529891,7 @@
     "events": [
       "person_curious_watch"
     ],
-    "ticks": 86,
+    "ticks": 84,
     "sound": "voice.original.reimu.young.rl_person_curious_watch_polite_1",
     "variant": "polite"
   },
@@ -531071,7 +531518,7 @@
     "events": [
       "person_known_near"
     ],
-    "ticks": 89,
+    "ticks": 92,
     "sound": "voice.original.reimu.young.rl_person_known_near_plain_1",
     "variant": "plain"
   },
@@ -531573,7 +532020,7 @@
     "events": [
       "person_known_near"
     ],
-    "ticks": 85,
+    "ticks": 88,
     "sound": "voice.original.marisa.young.rl_person_known_near_polite_1",
     "variant": "polite"
   },
@@ -544971,7 +545418,7 @@
     "events": [
       "kin_lift_follow"
     ],
-    "ticks": 116,
+    "ticks": 119,
     "sound": "voice.original.reimu.young.rl_kin_lift_follow_polite_1",
     "variant": "polite"
   },
@@ -544997,7 +545444,7 @@
     "events": [
       "kin_lift_follow"
     ],
-    "ticks": 109,
+    "ticks": 107,
     "sound": "voice.original.marisa.young.rl_kin_lift_follow_polite_1",
     "variant": "polite"
   },
@@ -545049,7 +545496,7 @@
     "events": [
       "kin_lift_follow"
     ],
-    "ticks": 94,
+    "ticks": 92,
     "sound": "voice.original.chen.young.rl_kin_lift_follow_polite_1",
     "variant": "polite"
   },
@@ -545075,7 +545522,7 @@
     "events": [
       "kin_lift_follow"
     ],
-    "ticks": 112,
+    "ticks": 110,
     "sound": "voice.original.patchouli.young.rl_kin_lift_follow_polite_1",
     "variant": "polite"
   },
@@ -545088,7 +545535,7 @@
     "events": [
       "kin_lift_follow"
     ],
-    "ticks": 115,
+    "ticks": 112,
     "sound": "voice.original.myon.miyo.young.rl_kin_lift_follow_polite_1",
     "quirk": "miyo",
     "variant": "polite"
@@ -545116,7 +545563,7 @@
     "events": [
       "kin_lift_follow"
     ],
-    "ticks": 136,
+    "ticks": 140,
     "sound": "voice.original.myon.kinbao.young.rl_kin_lift_follow_polite_1",
     "quirk": "kinbao",
     "variant": "polite"
@@ -545143,7 +545590,7 @@
     "events": [
       "kin_lift_follow"
     ],
-    "ticks": 140,
+    "ticks": 138,
     "sound": "voice.original.remilia.young.rl_kin_lift_follow_polite_1",
     "variant": "polite"
   },
@@ -545169,7 +545616,7 @@
     "events": [
       "kin_lift_follow"
     ],
-    "ticks": 93,
+    "ticks": 92,
     "sound": "voice.original.flandre.young.rl_kin_lift_follow_polite_1",
     "variant": "polite"
   },
@@ -546357,7 +546804,7 @@
     "events": [
       "kin_lift_protest"
     ],
-    "ticks": 74,
+    "ticks": 72,
     "sound": "voice.original.reimu.young.rl_kin_lift_protest_polite_1",
     "variant": "polite"
   },
@@ -546383,7 +546830,7 @@
     "events": [
       "kin_lift_protest"
     ],
-    "ticks": 80,
+    "ticks": 82,
     "sound": "voice.original.marisa.young.rl_kin_lift_protest_polite_1",
     "variant": "polite"
   },
@@ -546409,7 +546856,7 @@
     "events": [
       "kin_lift_protest"
     ],
-    "ticks": 87,
+    "ticks": 85,
     "sound": "voice.original.alice.young.rl_kin_lift_protest_polite_1",
     "variant": "polite"
   },
@@ -546435,7 +546882,7 @@
     "events": [
       "kin_lift_protest"
     ],
-    "ticks": 55,
+    "ticks": 54,
     "sound": "voice.original.chen.young.rl_kin_lift_protest_polite_1",
     "variant": "polite"
   },
@@ -546461,7 +546908,7 @@
     "events": [
       "kin_lift_protest"
     ],
-    "ticks": 85,
+    "ticks": 87,
     "sound": "voice.original.patchouli.young.rl_kin_lift_protest_polite_1",
     "variant": "polite"
   },
@@ -546488,7 +546935,7 @@
     "events": [
       "kin_lift_protest"
     ],
-    "ticks": 87,
+    "ticks": 86,
     "sound": "voice.original.myon.miyo.young.rl_kin_lift_protest_polite_1",
     "quirk": "miyo",
     "variant": "polite"
@@ -546516,7 +546963,7 @@
     "events": [
       "kin_lift_protest"
     ],
-    "ticks": 101,
+    "ticks": 100,
     "sound": "voice.original.myon.kinbao.young.rl_kin_lift_protest_polite_1",
     "quirk": "kinbao",
     "variant": "polite"
@@ -546543,7 +546990,7 @@
     "events": [
       "kin_lift_protest"
     ],
-    "ticks": 103,
+    "ticks": 101,
     "sound": "voice.original.remilia.young.rl_kin_lift_protest_polite_1",
     "variant": "polite"
   },
@@ -546569,7 +547016,7 @@
     "events": [
       "kin_lift_protest"
     ],
-    "ticks": 68,
+    "ticks": 67,
     "sound": "voice.original.flandre.young.rl_kin_lift_protest_polite_1",
     "variant": "polite"
   },
@@ -547283,7 +547730,7 @@
     "events": [
       "kin_lift_plead"
     ],
-    "ticks": 104,
+    "ticks": 102,
     "sound": "voice.original.reimu.young.rl_kin_lift_plead_polite_1",
     "variant": "polite"
   },
@@ -547309,7 +547756,7 @@
     "events": [
       "kin_lift_plead"
     ],
-    "ticks": 117,
+    "ticks": 115,
     "sound": "voice.original.marisa.young.rl_kin_lift_plead_polite_1",
     "variant": "polite"
   },
@@ -547335,7 +547782,7 @@
     "events": [
       "kin_lift_plead"
     ],
-    "ticks": 105,
+    "ticks": 109,
     "sound": "voice.original.alice.young.rl_kin_lift_plead_polite_1",
     "variant": "polite"
   },
@@ -547348,7 +547795,7 @@
     "events": [
       "kin_lift_plead"
     ],
-    "ticks": 81,
+    "ticks": 79,
     "sound": "voice.original.chen.young.rl_kin_lift_plead_polite_1",
     "variant": "polite"
   },
@@ -547374,7 +547821,7 @@
     "events": [
       "kin_lift_plead"
     ],
-    "ticks": 125,
+    "ticks": 123,
     "sound": "voice.original.patchouli.young.rl_kin_lift_plead_polite_1",
     "variant": "polite"
   },
@@ -547429,7 +547876,7 @@
     "events": [
       "kin_lift_plead"
     ],
-    "ticks": 137,
+    "ticks": 135,
     "sound": "voice.original.myon.kinbao.young.rl_kin_lift_plead_polite_1",
     "quirk": "kinbao",
     "variant": "polite"
@@ -547443,7 +547890,7 @@
     "events": [
       "kin_lift_plead"
     ],
-    "ticks": 139,
+    "ticks": 143,
     "sound": "voice.original.remilia.young.rl_kin_lift_plead_polite_1",
     "variant": "polite"
   },
@@ -578113,9 +578560,22 @@
     "events": [
       "owner_slight"
     ],
-    "ticks": 103,
+    "ticks": 102,
     "sound": "voice.original.reimu.young.rl_owner_slight_plain_1",
     "variant": "plain"
+  },
+  {
+    "id": "reimu.young.rl_owner_slight_bro_1",
+    "key": "dialogue.mcyukkuri.original.reimu.young.rl_owner_slight_bro_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "young",
+    "events": [
+      "owner_slight"
+    ],
+    "ticks": 103,
+    "sound": "voice.original.reimu.young.rl_owner_slight_bro_1",
+    "variant": "owner_bro"
   },
   {
     "id": "marisa.adult.rl_owner_slight_plain_1",
@@ -580396,7 +580856,7 @@
     "events": [
       "person_insolent_leave"
     ],
-    "ticks": 49,
+    "ticks": 51,
     "sound": "voice.original.reimu.adult.m2_person_insolent_leave",
     "variant": "plain"
   },
@@ -580474,7 +580934,7 @@
     "events": [
       "person_insolent_leave"
     ],
-    "ticks": 48,
+    "ticks": 47,
     "sound": "voice.original.reimu.young.m2_person_insolent_leave",
     "variant": "plain"
   },
@@ -580565,7 +581025,7 @@
     "events": [
       "person_insolent_refuse"
     ],
-    "ticks": 59,
+    "ticks": 61,
     "sound": "voice.original.marisa.adult.m2_person_insolent_refuse",
     "variant": "plain"
   },
@@ -580708,7 +581168,7 @@
     "events": [
       "person_insolent_leave"
     ],
-    "ticks": 62,
+    "ticks": 61,
     "sound": "voice.original.alice.adult.m2_person_insolent_leave",
     "variant": "plain"
   },
@@ -580864,7 +581324,7 @@
     "events": [
       "person_insolent_leave"
     ],
-    "ticks": 47,
+    "ticks": 49,
     "sound": "voice.original.chen.adult.m2_person_insolent_leave",
     "variant": "plain"
   },
@@ -581020,7 +581480,7 @@
     "events": [
       "person_insolent_leave"
     ],
-    "ticks": 68,
+    "ticks": 67,
     "sound": "voice.original.patchouli.adult.m2_person_insolent_leave",
     "variant": "plain"
   },
@@ -581179,7 +581639,7 @@
     "events": [
       "person_insolent_leave"
     ],
-    "ticks": 52,
+    "ticks": 51,
     "sound": "voice.original.myon.miyo.adult.m2_person_insolent_leave",
     "quirk": "miyo",
     "variant": "plain"
@@ -581347,7 +581807,7 @@
     "events": [
       "person_insolent_leave"
     ],
-    "ticks": 48,
+    "ticks": 50,
     "sound": "voice.original.myon.kinbao.adult.m2_person_insolent_leave",
     "quirk": "kinbao",
     "variant": "plain"
@@ -581512,7 +581972,7 @@
     "events": [
       "person_insolent_leave"
     ],
-    "ticks": 74,
+    "ticks": 73,
     "sound": "voice.original.remilia.adult.m2_person_insolent_leave",
     "variant": "plain"
   },
@@ -581590,7 +582050,7 @@
     "events": [
       "person_insolent_leave"
     ],
-    "ticks": 49,
+    "ticks": 50,
     "sound": "voice.original.remilia.young.m2_person_insolent_leave",
     "variant": "plain"
   },
@@ -581668,7 +582128,7 @@
     "events": [
       "person_insolent_leave"
     ],
-    "ticks": 48,
+    "ticks": 49,
     "sound": "voice.original.flandre.adult.m2_person_insolent_leave",
     "variant": "plain"
   },

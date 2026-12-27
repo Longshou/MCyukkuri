@@ -16824,6 +16824,15 @@
       }
     ]
   },
+  "voice.original.reimu.baby.s_addr_human_master": {
+    "subtitle": "dialogue.mcyukkuri.original.reimu.baby.s_addr_human_master",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/reimu.baby.s_addr_human_master",
+        "attenuation_distance": 16
+      }
+    ]
+  },
   "voice.original.reimu.baby.s_addr_sibling_elder": {
     "subtitle": "dialogue.mcyukkuri.original.reimu.baby.s_addr_sibling_elder",
     "sounds": [
@@ -17387,6 +17396,15 @@
     "sounds": [
       {
         "name": "mcyukkuri:voice/original/reimu.juvenile.s_addr_human_owner",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.reimu.juvenile.s_addr_human_master": {
+    "subtitle": "dialogue.mcyukkuri.original.reimu.juvenile.s_addr_human_master",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/reimu.juvenile.s_addr_human_master",
         "attenuation_distance": 16
       }
     ]
@@ -18098,6 +18116,15 @@
     "sounds": [
       {
         "name": "mcyukkuri:voice/original/reimu.adult.s_addr_human_owner",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.reimu.adult.s_addr_human_master": {
+    "subtitle": "dialogue.mcyukkuri.original.reimu.adult.s_addr_human_master",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/reimu.adult.s_addr_human_master",
         "attenuation_distance": 16
       }
     ]
@@ -18885,6 +18912,15 @@
       }
     ]
   },
+  "voice.original.marisa.baby.s_addr_human_master": {
+    "subtitle": "dialogue.mcyukkuri.original.marisa.baby.s_addr_human_master",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/marisa.baby.s_addr_human_master",
+        "attenuation_distance": 16
+      }
+    ]
+  },
   "voice.original.marisa.baby.s_addr_sibling_elder": {
     "subtitle": "dialogue.mcyukkuri.original.marisa.baby.s_addr_sibling_elder",
     "sounds": [
@@ -19448,6 +19484,15 @@
     "sounds": [
       {
         "name": "mcyukkuri:voice/original/marisa.juvenile.s_addr_human_owner",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.marisa.juvenile.s_addr_human_master": {
+    "subtitle": "dialogue.mcyukkuri.original.marisa.juvenile.s_addr_human_master",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/marisa.juvenile.s_addr_human_master",
         "attenuation_distance": 16
       }
     ]
@@ -20159,6 +20204,15 @@
     "sounds": [
       {
         "name": "mcyukkuri:voice/original/marisa.adult.s_addr_human_owner",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.marisa.adult.s_addr_human_master": {
+    "subtitle": "dialogue.mcyukkuri.original.marisa.adult.s_addr_human_master",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/marisa.adult.s_addr_human_master",
         "attenuation_distance": 16
       }
     ]
@@ -20946,6 +21000,15 @@
       }
     ]
   },
+  "voice.original.alice.baby.s_addr_human_master": {
+    "subtitle": "dialogue.mcyukkuri.original.alice.baby.s_addr_human_master",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/alice.baby.s_addr_human_master",
+        "attenuation_distance": 16
+      }
+    ]
+  },
   "voice.original.alice.baby.s_addr_sibling_elder": {
     "subtitle": "dialogue.mcyukkuri.original.alice.baby.s_addr_sibling_elder",
     "sounds": [
@@ -21509,6 +21572,15 @@
     "sounds": [
       {
         "name": "mcyukkuri:voice/original/alice.juvenile.s_addr_human_owner",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.alice.juvenile.s_addr_human_master": {
+    "subtitle": "dialogue.mcyukkuri.original.alice.juvenile.s_addr_human_master",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/alice.juvenile.s_addr_human_master",
         "attenuation_distance": 16
       }
     ]
@@ -22220,6 +22292,15 @@
     "sounds": [
       {
         "name": "mcyukkuri:voice/original/alice.adult.s_addr_human_owner",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.alice.adult.s_addr_human_master": {
+    "subtitle": "dialogue.mcyukkuri.original.alice.adult.s_addr_human_master",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/alice.adult.s_addr_human_master",
         "attenuation_distance": 16
       }
     ]
@@ -23007,6 +23088,15 @@
       }
     ]
   },
+  "voice.original.chen.baby.s_addr_human_master": {
+    "subtitle": "dialogue.mcyukkuri.original.chen.baby.s_addr_human_master",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/chen.baby.s_addr_human_master",
+        "attenuation_distance": 16
+      }
+    ]
+  },
   "voice.original.chen.baby.s_addr_sibling_elder": {
     "subtitle": "dialogue.mcyukkuri.original.chen.baby.s_addr_sibling_elder",
     "sounds": [
@@ -23570,6 +23660,15 @@
     "sounds": [
       {
         "name": "mcyukkuri:voice/original/chen.juvenile.s_addr_human_owner",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.chen.juvenile.s_addr_human_master": {
+    "subtitle": "dialogue.mcyukkuri.original.chen.juvenile.s_addr_human_master",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/chen.juvenile.s_addr_human_master",
         "attenuation_distance": 16
       }
     ]
@@ -24281,6 +24380,15 @@
     "sounds": [
       {
         "name": "mcyukkuri:voice/original/chen.adult.s_addr_human_owner",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.chen.adult.s_addr_human_master": {
+    "subtitle": "dialogue.mcyukkuri.original.chen.adult.s_addr_human_master",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/chen.adult.s_addr_human_master",
         "attenuation_distance": 16
       }
     ]
@@ -25068,6 +25176,15 @@
       }
     ]
   },
+  "voice.original.patchouli.baby.s_addr_human_master": {
+    "subtitle": "dialogue.mcyukkuri.original.patchouli.baby.s_addr_human_master",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/patchouli.baby.s_addr_human_master",
+        "attenuation_distance": 16
+      }
+    ]
+  },
   "voice.original.patchouli.baby.s_addr_sibling_elder": {
     "subtitle": "dialogue.mcyukkuri.original.patchouli.baby.s_addr_sibling_elder",
     "sounds": [
@@ -25631,6 +25748,15 @@
     "sounds": [
       {
         "name": "mcyukkuri:voice/original/patchouli.juvenile.s_addr_human_owner",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.patchouli.juvenile.s_addr_human_master": {
+    "subtitle": "dialogue.mcyukkuri.original.patchouli.juvenile.s_addr_human_master",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/patchouli.juvenile.s_addr_human_master",
         "attenuation_distance": 16
       }
     ]
@@ -26342,6 +26468,15 @@
     "sounds": [
       {
         "name": "mcyukkuri:voice/original/patchouli.adult.s_addr_human_owner",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.patchouli.adult.s_addr_human_master": {
+    "subtitle": "dialogue.mcyukkuri.original.patchouli.adult.s_addr_human_master",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/patchouli.adult.s_addr_human_master",
         "attenuation_distance": 16
       }
     ]
@@ -27129,6 +27264,15 @@
       }
     ]
   },
+  "voice.original.remilia.baby.s_addr_human_master": {
+    "subtitle": "dialogue.mcyukkuri.original.remilia.baby.s_addr_human_master",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/remilia.baby.s_addr_human_master",
+        "attenuation_distance": 16
+      }
+    ]
+  },
   "voice.original.remilia.baby.s_addr_sibling_elder": {
     "subtitle": "dialogue.mcyukkuri.original.remilia.baby.s_addr_sibling_elder",
     "sounds": [
@@ -27692,6 +27836,15 @@
     "sounds": [
       {
         "name": "mcyukkuri:voice/original/remilia.juvenile.s_addr_human_owner",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.remilia.juvenile.s_addr_human_master": {
+    "subtitle": "dialogue.mcyukkuri.original.remilia.juvenile.s_addr_human_master",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/remilia.juvenile.s_addr_human_master",
         "attenuation_distance": 16
       }
     ]
@@ -28403,6 +28556,15 @@
     "sounds": [
       {
         "name": "mcyukkuri:voice/original/remilia.adult.s_addr_human_owner",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.remilia.adult.s_addr_human_master": {
+    "subtitle": "dialogue.mcyukkuri.original.remilia.adult.s_addr_human_master",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/remilia.adult.s_addr_human_master",
         "attenuation_distance": 16
       }
     ]
@@ -29190,6 +29352,15 @@
       }
     ]
   },
+  "voice.original.flandre.baby.s_addr_human_master": {
+    "subtitle": "dialogue.mcyukkuri.original.flandre.baby.s_addr_human_master",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/flandre.baby.s_addr_human_master",
+        "attenuation_distance": 16
+      }
+    ]
+  },
   "voice.original.flandre.baby.s_addr_sibling_elder": {
     "subtitle": "dialogue.mcyukkuri.original.flandre.baby.s_addr_sibling_elder",
     "sounds": [
@@ -29753,6 +29924,15 @@
     "sounds": [
       {
         "name": "mcyukkuri:voice/original/flandre.juvenile.s_addr_human_owner",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.flandre.juvenile.s_addr_human_master": {
+    "subtitle": "dialogue.mcyukkuri.original.flandre.juvenile.s_addr_human_master",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/flandre.juvenile.s_addr_human_master",
         "attenuation_distance": 16
       }
     ]
@@ -30464,6 +30644,15 @@
     "sounds": [
       {
         "name": "mcyukkuri:voice/original/flandre.adult.s_addr_human_owner",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.flandre.adult.s_addr_human_master": {
+    "subtitle": "dialogue.mcyukkuri.original.flandre.adult.s_addr_human_master",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/flandre.adult.s_addr_human_master",
         "attenuation_distance": 16
       }
     ]
@@ -31251,6 +31440,15 @@
       }
     ]
   },
+  "voice.original.myon.miyo.baby.s_addr_human_master": {
+    "subtitle": "dialogue.mcyukkuri.original.myon.miyo.baby.s_addr_human_master",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/myon.miyo.baby.s_addr_human_master",
+        "attenuation_distance": 16
+      }
+    ]
+  },
   "voice.original.myon.miyo.baby.s_addr_sibling_elder": {
     "subtitle": "dialogue.mcyukkuri.original.myon.miyo.baby.s_addr_sibling_elder",
     "sounds": [
@@ -31818,6 +32016,15 @@
       }
     ]
   },
+  "voice.original.myon.miyo.juvenile.s_addr_human_master": {
+    "subtitle": "dialogue.mcyukkuri.original.myon.miyo.juvenile.s_addr_human_master",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/myon.miyo.juvenile.s_addr_human_master",
+        "attenuation_distance": 16
+      }
+    ]
+  },
   "voice.original.myon.miyo.juvenile.s_addr_human_hostile_old": {
     "subtitle": "dialogue.mcyukkuri.original.myon.miyo.juvenile.s_addr_human_hostile_old",
     "sounds": [
@@ -32309,6 +32516,15 @@
     "sounds": [
       {
         "name": "mcyukkuri:voice/original/myon.miyo.adult.s_addr_human_owner",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.myon.miyo.adult.s_addr_human_master": {
+    "subtitle": "dialogue.mcyukkuri.original.myon.miyo.adult.s_addr_human_master",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/myon.miyo.adult.s_addr_human_master",
         "attenuation_distance": 16
       }
     ]
@@ -32880,6 +33096,15 @@
       }
     ]
   },
+  "voice.original.myon.kinbao.baby.s_addr_human_master": {
+    "subtitle": "dialogue.mcyukkuri.original.myon.kinbao.baby.s_addr_human_master",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/myon.kinbao.baby.s_addr_human_master",
+        "attenuation_distance": 16
+      }
+    ]
+  },
   "voice.original.myon.kinbao.baby.s_addr_sibling_elder": {
     "subtitle": "dialogue.mcyukkuri.original.myon.kinbao.baby.s_addr_sibling_elder",
     "sounds": [
@@ -33447,6 +33672,15 @@
       }
     ]
   },
+  "voice.original.myon.kinbao.juvenile.s_addr_human_master": {
+    "subtitle": "dialogue.mcyukkuri.original.myon.kinbao.juvenile.s_addr_human_master",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/myon.kinbao.juvenile.s_addr_human_master",
+        "attenuation_distance": 16
+      }
+    ]
+  },
   "voice.original.myon.kinbao.juvenile.s_addr_human_hostile_old": {
     "subtitle": "dialogue.mcyukkuri.original.myon.kinbao.juvenile.s_addr_human_hostile_old",
     "sounds": [
@@ -33938,6 +34172,15 @@
     "sounds": [
       {
         "name": "mcyukkuri:voice/original/myon.kinbao.adult.s_addr_human_owner",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.myon.kinbao.adult.s_addr_human_master": {
+    "subtitle": "dialogue.mcyukkuri.original.myon.kinbao.adult.s_addr_human_master",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/myon.kinbao.adult.s_addr_human_master",
         "attenuation_distance": 16
       }
     ]
@@ -399095,6 +399338,15 @@
     "sounds": [
       {
         "name": "mcyukkuri:voice/original/reimu.young.rl_owner_slight_plain_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.reimu.young.rl_owner_slight_bro_1": {
+    "subtitle": "dialogue.mcyukkuri.original.reimu.young.rl_owner_slight_bro_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/reimu.young.rl_owner_slight_bro_1",
         "attenuation_distance": 16
       }
     ]

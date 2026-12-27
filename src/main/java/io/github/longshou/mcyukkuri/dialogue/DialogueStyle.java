@@ -130,15 +130,28 @@ public final class DialogueStyle {
      * When not addressing the owner, {@code pet} / {@code pet_*} tags are stripped so owner-address lines never leak to peers or strangers.
      */
     public static List<String> forRelation(List<String> base, SpeechAddress.HumanRelation relation) {
+        return forRelation(base, relation, null);
+    }
+
+    /**
+     * Same as {@link #forRelation(List, SpeechAddress.HumanRelation)}, also unlocking this pet's single chosen
+     * {@link SpeechAddress.OwnerTerm} variant ({@code owner_bro} / {@code owner_sis} / {@code owner_master})
+     * when addressing its owner as {@code OWNER_FOND} or {@code OWNER_WARY}. Non-owner and hostile paths never unlock it.
+     */
+    public static List<String> forRelation(List<String> base, SpeechAddress.HumanRelation relation,
+                                           SpeechAddress.OwnerTerm ownerTerm) {
         if (relation == null || !relation.owner()) {
-            boolean hasPet = false;
+            boolean hasGated = false;
             for (String style : base) {
-                if ("pet".equals(style) || style.startsWith("pet_")) { hasPet = true; break; }
+                if ("pet".equals(style) || style.startsWith("pet_") || style.startsWith("owner_")) {
+                    hasGated = true;
+                    break;
+                }
             }
-            if (!hasPet) return base;
+            if (!hasGated) return base;
             List<String> out = new ArrayList<>(base.size());
             for (String style : base) {
-                if (!"pet".equals(style) && !style.startsWith("pet_")) out.add(style);
+                if (!"pet".equals(style) && !style.startsWith("pet_") && !style.startsWith("owner_")) out.add(style);
             }
             return List.copyOf(out);
         }
@@ -149,10 +162,13 @@ public final class DialogueStyle {
             default -> null;
         };
         if (tag == null) return base;
-        List<String> out = new ArrayList<>(base.size() + 1);
+        String termTag = relation != SpeechAddress.HumanRelation.OWNER_HOSTILE && ownerTerm != null
+                ? ownerTerm.variant() : null;
+        List<String> out = new ArrayList<>(base.size() + (termTag == null ? 1 : 2));
         out.add(tag);
+        if (termTag != null && !termTag.equals(tag)) out.add(termTag);
         for (String style : base) {
-            if (!tag.equals(style)) out.add(style);
+            if (!tag.equals(style) && !style.equals(termTag) && !style.startsWith("owner_")) out.add(style);
         }
         return List.copyOf(out);
     }

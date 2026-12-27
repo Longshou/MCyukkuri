@@ -482,26 +482,28 @@
       "species": "reimu",
       "age": "baby",
       "events": [
-        "addr_human_bro"
+        "addr_human_owner"
       ],
       "japanese": "おにーしゃ！ ゆっ、ゆっ♪",
       "chinese": "大哥哥！油、油♪",
       "english": "Big brother! Yu, yu!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_bro"
     },
     {
       "id": "reimu.baby.s_addr_human_sis",
       "species": "reimu",
       "age": "baby",
       "events": [
-        "addr_human_sis"
+        "addr_human_owner"
       ],
       "japanese": "おねーしゃ！ ゆっ、ゆっ♪",
       "chinese": "大姐姐！油、油♪",
       "english": "Big sister! Yu, yu!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_sis"
     },
     {
       "id": "reimu.baby.s_addr_human_owner",
@@ -515,6 +517,20 @@
       "english": "Owner-sir! Yu, yu!",
       "origin": "project-original",
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+    },
+    {
+      "id": "reimu.baby.s_addr_human_master",
+      "species": "reimu",
+      "age": "baby",
+      "events": [
+        "addr_human_owner"
+      ],
+      "japanese": "ごしゅじんしゃ！ ゆっ、 ゆっ♪",
+      "chinese": "主人先森！油、油♪",
+      "english": "Master! Yu, yu!",
+      "origin": "project-original",
+      "basis": "user 12-27 20:30 exception: pet optional owner address (owner_master)",
+      "variant": "owner_master"
     },
     {
       "id": "reimu.baby.s_addr_sibling_elder",
@@ -1303,26 +1319,28 @@
       "species": "reimu",
       "age": "juvenile",
       "events": [
-        "addr_human_bro"
+        "addr_human_owner"
       ],
       "japanese": "おにーしゃん！ おにーしゃん！",
       "chinese": "大哥哥！大哥哥！",
       "english": "big brother! big brother!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_bro"
     },
     {
       "id": "reimu.juvenile.s_addr_human_sis",
       "species": "reimu",
       "age": "juvenile",
       "events": [
-        "addr_human_sis"
+        "addr_human_owner"
       ],
       "japanese": "おねーしゃん！ おねーしゃん！",
       "chinese": "大姐姐！大姐姐！",
       "english": "big sister! big sister!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_sis"
     },
     {
       "id": "reimu.juvenile.s_addr_human_owner",
@@ -1338,30 +1356,46 @@
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
     },
     {
+      "id": "reimu.juvenile.s_addr_human_master",
+      "species": "reimu",
+      "age": "juvenile",
+      "events": [
+        "addr_human_owner"
+      ],
+      "japanese": "ごしゅじん！ きょうも いっしょに ゆっくり しよね！",
+      "chinese": "主人！今天也和灵梦一起油库里捏！",
+      "english": "Master! Take it easy with Reimu today!",
+      "origin": "project-original",
+      "basis": "user 12-27 20:30 exception: pet optional owner address (owner_master)",
+      "variant": "owner_master"
+    },
+    {
       "id": "reimu.juvenile.s_addr_human_hostile_old",
       "species": "reimu",
       "age": "juvenile",
       "events": [
-        "addr_human_hostile_old"
+        "addr_human_hostile_wary"
       ],
-      "japanese": "くそばばあ、あっちにいって！",
-      "chinese": "臭老太婆快走开捏！",
-      "english": "Go away, old hag!",
+      "japanese": "くそどれい、 あっち に いけ にぇ！",
+      "chinese": "粪奴隶快滚远点捏！",
+      "english": "Scram, filthy slave, ne!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "cocky"
     },
     {
       "id": "reimu.juvenile.s_addr_human_hostile_man",
       "species": "reimu",
       "age": "juvenile",
       "events": [
-        "addr_human_hostile_man"
+        "addr_human_hostile_wary"
       ],
-      "japanese": "くそじじい、ごはんをおいてって！",
-      "chinese": "粪老头，把食物交出来捏！",
-      "english": "Hand over the food, old geezer!",
+      "japanese": "くそにんげん、 あまあま を おいて いきにぇ！",
+      "chinese": "粪人类，快把甜甜交出来捏！",
+      "english": "Filthy human, hand over the sweets, ne!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "cocky"
     },
     {
       "id": "reimu.juvenile.s_addr_human_hostile_wary",
@@ -2330,26 +2364,28 @@
       "species": "reimu",
       "age": "adult",
       "events": [
-        "addr_human_bro"
+        "addr_human_owner"
       ],
       "japanese": "おにいさん！ おにいさん！",
       "chinese": "大哥哥！大哥哥！",
       "english": "big brother! big brother!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_bro"
     },
     {
       "id": "reimu.adult.s_addr_human_sis",
       "species": "reimu",
       "age": "adult",
       "events": [
-        "addr_human_sis"
+        "addr_human_owner"
       ],
       "japanese": "おねえさん！ おねえさん！",
       "chinese": "大姐姐！大姐姐！",
       "english": "big sister! big sister!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_sis"
     },
     {
       "id": "reimu.adult.s_addr_human_owner",
@@ -2365,30 +2401,46 @@
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
     },
     {
+      "id": "reimu.adult.s_addr_human_master",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "addr_human_owner"
+      ],
+      "japanese": "ごしゅじん！ ゆっくりしていってね、 れいむ ここだよ！",
+      "chinese": "主人！油库里洗跌一跌捏，灵梦在这里哟！",
+      "english": "Master! Take it easy, Reimu is right here!",
+      "origin": "project-original",
+      "basis": "user 12-27 20:30 exception: pet optional owner address (owner_master)",
+      "variant": "owner_master"
+    },
+    {
       "id": "reimu.adult.s_addr_human_hostile_old",
       "species": "reimu",
       "age": "adult",
       "events": [
-        "addr_human_hostile_old"
+        "addr_human_hostile_wary"
       ],
-      "japanese": "くそばばあ、あっちにいって！",
-      "chinese": "臭老太婆快走开哦！",
-      "english": "Go away, old hag!",
+      "japanese": "くそどれい、 れいむ の まえ から きえな よ！",
+      "chinese": "粪奴隶，少在灵梦眼前晃悠，快走开哦！",
+      "english": "Get out of Reimu's sight, filthy slave!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "cocky"
     },
     {
       "id": "reimu.adult.s_addr_human_hostile_man",
       "species": "reimu",
       "age": "adult",
       "events": [
-        "addr_human_hostile_man"
+        "addr_human_hostile_wary"
       ],
-      "japanese": "くそじじい、ごはんをおいてって！",
-      "chinese": "粪老头，把食物交出来哦！",
-      "english": "Hand over the food, old geezer!",
+      "japanese": "くそにんげん、 ごはん を さっさと おいて いきな よ！",
+      "chinese": "粪人类，赶紧把饭先生放下走人哦！",
+      "english": "Filthy human, drop Mr. Food and clear out!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "cocky"
     },
     {
       "id": "reimu.adult.s_addr_human_hostile_wary",
@@ -3463,26 +3515,28 @@
       "species": "marisa",
       "age": "baby",
       "events": [
-        "addr_human_bro"
+        "addr_human_owner"
       ],
       "japanese": "おにーしゃ！ ゆっ、ゆっ♪",
       "chinese": "大哥哥！油、油♪",
       "english": "Big brother! Yu, yu!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_bro"
     },
     {
       "id": "marisa.baby.s_addr_human_sis",
       "species": "marisa",
       "age": "baby",
       "events": [
-        "addr_human_sis"
+        "addr_human_owner"
       ],
       "japanese": "おねーしゃ！ ゆっ、ゆっ♪",
       "chinese": "大姐姐！油、油♪",
       "english": "Big sister! Yu, yu!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_sis"
     },
     {
       "id": "marisa.baby.s_addr_human_owner",
@@ -3496,6 +3550,20 @@
       "english": "Owner-sir! Yu, yu!",
       "origin": "project-original",
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+    },
+    {
+      "id": "marisa.baby.s_addr_human_master",
+      "species": "marisa",
+      "age": "baby",
+      "events": [
+        "addr_human_owner"
+      ],
+      "japanese": "ごしゅじん！ ゆっ、 ゆっ♪",
+      "chinese": "主人！油、油♪",
+      "english": "Master! Yu, yu!",
+      "origin": "project-original",
+      "basis": "user 12-27 20:30 exception: pet optional owner address (owner_master)",
+      "variant": "owner_master"
     },
     {
       "id": "marisa.baby.s_addr_sibling_elder",
@@ -4284,26 +4352,28 @@
       "species": "marisa",
       "age": "juvenile",
       "events": [
-        "addr_human_bro"
+        "addr_human_owner"
       ],
       "japanese": "おにーしゃん！ おにーしゃん！",
       "chinese": "大哥哥！大哥哥！",
       "english": "big brother! big brother!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_bro"
     },
     {
       "id": "marisa.juvenile.s_addr_human_sis",
       "species": "marisa",
       "age": "juvenile",
       "events": [
-        "addr_human_sis"
+        "addr_human_owner"
       ],
       "japanese": "おねーしゃん！ おねーしゃん！",
       "chinese": "大姐姐！大姐姐！",
       "english": "big sister! big sister!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_sis"
     },
     {
       "id": "marisa.juvenile.s_addr_human_owner",
@@ -4319,30 +4389,46 @@
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
     },
     {
+      "id": "marisa.juvenile.s_addr_human_master",
+      "species": "marisa",
+      "age": "juvenile",
+      "events": [
+        "addr_human_owner"
+      ],
+      "japanese": "ごしゅじん！ まりちゃも いっしょだじぇ！",
+      "chinese": "主人！魔理沙也跟着一起嗒杰！",
+      "english": "Master! Marisa is right with you, je!",
+      "origin": "project-original",
+      "basis": "user 12-27 20:30 exception: pet optional owner address (owner_master)",
+      "variant": "owner_master"
+    },
+    {
       "id": "marisa.juvenile.s_addr_human_hostile_old",
       "species": "marisa",
       "age": "juvenile",
       "events": [
-        "addr_human_hostile_old"
+        "addr_human_hostile_wary"
       ],
-      "japanese": "くそばばあ、あっちにいって！",
-      "chinese": "臭老太婆快走开惹杰！",
-      "english": "Go away, old hag!",
+      "japanese": "くそどれい、 さっさと にげろ のじぇ！",
+      "chinese": "粪奴隶，赶紧滚蛋惹杰！",
+      "english": "Get lost already, filthy slave, je!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "cocky"
     },
     {
       "id": "marisa.juvenile.s_addr_human_hostile_man",
       "species": "marisa",
       "age": "juvenile",
       "events": [
-        "addr_human_hostile_man"
+        "addr_human_hostile_wary"
       ],
-      "japanese": "くそじじい、ごはんをおいてって！",
-      "chinese": "粪老头，把食物交出来惹杰！",
-      "english": "Hand over the food, old geezer!",
+      "japanese": "くそにんげん、 うまい もん ぜんぶ だせ のじぇ！",
+      "chinese": "粪人类，好吃的统统拿出来惹杰！",
+      "english": "Filthy human, cough up all the tasty stuff, je!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "cocky"
     },
     {
       "id": "marisa.juvenile.s_addr_human_hostile_wary",
@@ -5311,26 +5397,28 @@
       "species": "marisa",
       "age": "adult",
       "events": [
-        "addr_human_bro"
+        "addr_human_owner"
       ],
       "japanese": "おにいさん！ おにいさん！",
       "chinese": "大哥哥！大哥哥！",
       "english": "big brother! big brother!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_bro"
     },
     {
       "id": "marisa.adult.s_addr_human_sis",
       "species": "marisa",
       "age": "adult",
       "events": [
-        "addr_human_sis"
+        "addr_human_owner"
       ],
       "japanese": "おねえさん！ おねえさん！",
       "chinese": "大姐姐！大姐姐！",
       "english": "big sister! big sister!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_sis"
     },
     {
       "id": "marisa.adult.s_addr_human_owner",
@@ -5346,30 +5434,46 @@
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
     },
     {
+      "id": "marisa.adult.s_addr_human_master",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "addr_human_owner"
+      ],
+      "japanese": "ごしゅじん！ きょうも げんきに ゆっくりするぜ！",
+      "chinese": "主人！今天也精神满满地油库里贼！",
+      "english": "Master! Let us take it easy with energy today, ze!",
+      "origin": "project-original",
+      "basis": "user 12-27 20:30 exception: pet optional owner address (owner_master)",
+      "variant": "owner_master"
+    },
+    {
       "id": "marisa.adult.s_addr_human_hostile_old",
       "species": "marisa",
       "age": "adult",
       "events": [
-        "addr_human_hostile_old"
+        "addr_human_hostile_wary"
       ],
-      "japanese": "くそばばあ、あっちにいって！",
-      "chinese": "臭老太婆快走开贼！",
-      "english": "Go away, old hag!",
+      "japanese": "ぷくーっ！ くそどれい、 ここ は まりさ の ばしょ だ ぜ、 きえろ！",
+      "chinese": "噗咕——！粪奴隶，介是魔理沙的地盘贼，快滚！",
+      "english": "Pukuu! Filthy slave, this is Marisa's turf—beat it, ze!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "cocky"
     },
     {
       "id": "marisa.adult.s_addr_human_hostile_man",
       "species": "marisa",
       "age": "adult",
       "events": [
-        "addr_human_hostile_man"
+        "addr_human_hostile_wary"
       ],
-      "japanese": "くそじじい、ごはんをおいてって！",
-      "chinese": "粪老头，把食物交出来贼！",
-      "english": "Hand over the food, old geezer!",
+      "japanese": "ぷくーっ！ くそにんげん、 ごはん を まりさ に わたせ ぜ！",
+      "chinese": "噗咕——！粪人类，把吃的乖乖交给魔理沙贼！",
+      "english": "Pukuu! Filthy human, hand the food over to Marisa, ze!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "cocky"
     },
     {
       "id": "marisa.adult.s_addr_human_hostile_wary",
@@ -6444,26 +6548,28 @@
       "species": "alice",
       "age": "baby",
       "events": [
-        "addr_human_bro"
+        "addr_human_owner"
       ],
       "japanese": "おにーしゃ！ ゆっ、ゆっ♪",
       "chinese": "大哥哥！油、油♪",
       "english": "Big brother! Yu, yu!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_bro"
     },
     {
       "id": "alice.baby.s_addr_human_sis",
       "species": "alice",
       "age": "baby",
       "events": [
-        "addr_human_sis"
+        "addr_human_owner"
       ],
       "japanese": "おねーしゃ！ ゆっ、ゆっ♪",
       "chinese": "大姐姐！油、油♪",
       "english": "Big sister! Yu, yu!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_sis"
     },
     {
       "id": "alice.baby.s_addr_human_owner",
@@ -6477,6 +6583,20 @@
       "english": "Owner-sir! Yu, yu!",
       "origin": "project-original",
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+    },
+    {
+      "id": "alice.baby.s_addr_human_master",
+      "species": "alice",
+      "age": "baby",
+      "events": [
+        "addr_human_owner"
+      ],
+      "japanese": "ごしゅじんしゃ！ ゆっ、 ゆっ♪",
+      "chinese": "主人先森！油、油♪",
+      "english": "Master! Yu, yu!",
+      "origin": "project-original",
+      "basis": "user 12-27 20:30 exception: pet optional owner address (owner_master)",
+      "variant": "owner_master"
     },
     {
       "id": "alice.baby.s_addr_sibling_elder",
@@ -7265,26 +7385,28 @@
       "species": "alice",
       "age": "juvenile",
       "events": [
-        "addr_human_bro"
+        "addr_human_owner"
       ],
       "japanese": "おにーしゃん！ おにーしゃん！",
       "chinese": "大哥哥！大哥哥！",
       "english": "big brother! big brother!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_bro"
     },
     {
       "id": "alice.juvenile.s_addr_human_sis",
       "species": "alice",
       "age": "juvenile",
       "events": [
-        "addr_human_sis"
+        "addr_human_owner"
       ],
       "japanese": "おねーしゃん！ おねーしゃん！",
       "chinese": "大姐姐！大姐姐！",
       "english": "big sister! big sister!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_sis"
     },
     {
       "id": "alice.juvenile.s_addr_human_owner",
@@ -7300,30 +7422,46 @@
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
     },
     {
+      "id": "alice.juvenile.s_addr_human_master",
+      "species": "alice",
+      "age": "juvenile",
+      "events": [
+        "addr_human_owner"
+      ],
+      "japanese": "ごしゅじん、 きょうも きちんと おむかえだわ！",
+      "chinese": "主人，今天爱丽丝也整整洁洁迎接惹哇！",
+      "english": "Master, Alice greets you neatly today, wa!",
+      "origin": "project-original",
+      "basis": "user 12-27 20:30 exception: pet optional owner address (owner_master)",
+      "variant": "owner_master"
+    },
+    {
       "id": "alice.juvenile.s_addr_human_hostile_old",
       "species": "alice",
       "age": "juvenile",
       "events": [
-        "addr_human_hostile_old"
+        "addr_human_hostile_wary"
       ],
-      "japanese": "くそばばあ、あっちにいって！",
-      "chinese": "臭老太婆快走开哟！",
-      "english": "Go away, old hag!",
+      "japanese": "くそどれい、 じゃま だ から どけ にょ！",
+      "chinese": "粪奴隶，碍眼死了快让开哟！",
+      "english": "Out of the way, filthy slave, yo!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "cocky"
     },
     {
       "id": "alice.juvenile.s_addr_human_hostile_man",
       "species": "alice",
       "age": "juvenile",
       "events": [
-        "addr_human_hostile_man"
+        "addr_human_hostile_wary"
       ],
-      "japanese": "くそじじい、ごはんをおいてって！",
-      "chinese": "粪老头，把食物交出来哟！",
-      "english": "Hand over the food, old geezer!",
+      "japanese": "くそにんげん、 じょうひん な ごはん を だせ にょ！",
+      "chinese": "粪人类，快端出都会派的饭来哟！",
+      "english": "Filthy human, bring out proper food, yo!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "cocky"
     },
     {
       "id": "alice.juvenile.s_addr_human_hostile_wary",
@@ -8292,26 +8430,28 @@
       "species": "alice",
       "age": "adult",
       "events": [
-        "addr_human_bro"
+        "addr_human_owner"
       ],
       "japanese": "おにいさん！ おにいさん！",
       "chinese": "大哥哥！大哥哥！",
       "english": "big brother! big brother!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_bro"
     },
     {
       "id": "alice.adult.s_addr_human_sis",
       "species": "alice",
       "age": "adult",
       "events": [
-        "addr_human_sis"
+        "addr_human_owner"
       ],
       "japanese": "おねえさん！ おねえさん！",
       "chinese": "大姐姐！大姐姐！",
       "english": "big sister! big sister!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_sis"
     },
     {
       "id": "alice.adult.s_addr_human_owner",
@@ -8327,30 +8467,46 @@
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
     },
     {
+      "id": "alice.adult.s_addr_human_master",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "addr_human_owner"
+      ],
+      "japanese": "ごしゅじん！ とかいはらしく きれいに まっていたわ。",
+      "chinese": "主人！都会派的爱丽丝一直体面地等着呢哇。",
+      "english": "Master! Alice waited neatly like a city lady, wa.",
+      "origin": "project-original",
+      "basis": "user 12-27 20:30 exception: pet optional owner address (owner_master)",
+      "variant": "owner_master"
+    },
+    {
       "id": "alice.adult.s_addr_human_hostile_old",
       "species": "alice",
       "age": "adult",
       "events": [
-        "addr_human_hostile_old"
+        "addr_human_hostile_wary"
       ],
-      "japanese": "くそばばあ、あっちにいって！",
-      "chinese": "臭老太婆快走开呢！",
-      "english": "Go away, old hag!",
+      "japanese": "くそどれい、 とかいは の まえ に たつ な わ！ さっさと きえなさい！",
+      "chinese": "粪奴隶，不许挡在都会派面前哇！快走开！",
+      "english": "Filthy slave, don't stand before us—be gone at once, wa!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "cocky"
     },
     {
       "id": "alice.adult.s_addr_human_hostile_man",
       "species": "alice",
       "age": "adult",
       "events": [
-        "addr_human_hostile_man"
+        "addr_human_hostile_wary"
       ],
-      "japanese": "くそじじい、ごはんをおいてって！",
-      "chinese": "粪老头，把食物交出来呢！",
-      "english": "Hand over the food, old geezer!",
+      "japanese": "くそにんげん、 わたしたち に みあう ごはん を おいて いきなさい わ！",
+      "chinese": "粪人类，把配得上都会派的饭留下就滚哇！",
+      "english": "Filthy human, leave food worthy of us and be gone, wa!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "cocky"
     },
     {
       "id": "alice.adult.s_addr_human_hostile_wary",
@@ -9425,26 +9581,28 @@
       "species": "chen",
       "age": "baby",
       "events": [
-        "addr_human_bro"
+        "addr_human_owner"
       ],
       "japanese": "おにーしゃ！ ゆ、にゃっ♪",
       "chinese": "大哥哥！油、喵♪",
       "english": "Big brother! Yu, nya!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_bro"
     },
     {
       "id": "chen.baby.s_addr_human_sis",
       "species": "chen",
       "age": "baby",
       "events": [
-        "addr_human_sis"
+        "addr_human_owner"
       ],
       "japanese": "おねーしゃ！ ゆ、にゃっ♪",
       "chinese": "大姐姐！油、喵♪",
       "english": "Big sister! Yu, nya!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_sis"
     },
     {
       "id": "chen.baby.s_addr_human_owner",
@@ -9458,6 +9616,20 @@
       "english": "Owner-sir! Yu, nya!",
       "origin": "project-original",
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+    },
+    {
+      "id": "chen.baby.s_addr_human_master",
+      "species": "chen",
+      "age": "baby",
+      "events": [
+        "addr_human_owner"
+      ],
+      "japanese": "ごしゅじん！ ゆ、 にゃっ♪",
+      "chinese": "主人！油、喵♪",
+      "english": "Master! Yu, nya!",
+      "origin": "project-original",
+      "basis": "user 12-27 20:30 exception: pet optional owner address (owner_master)",
+      "variant": "owner_master"
     },
     {
       "id": "chen.baby.s_addr_sibling_elder",
@@ -10246,26 +10418,28 @@
       "species": "chen",
       "age": "juvenile",
       "events": [
-        "addr_human_bro"
+        "addr_human_owner"
       ],
       "japanese": "おにーしゃん！ おにーしゃん！",
       "chinese": "大哥哥！大哥哥！",
       "english": "big brother! big brother!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_bro"
     },
     {
       "id": "chen.juvenile.s_addr_human_sis",
       "species": "chen",
       "age": "juvenile",
       "events": [
-        "addr_human_sis"
+        "addr_human_owner"
       ],
       "japanese": "おねーしゃん！ おねーしゃん！",
       "chinese": "大姐姐！大姐姐！",
       "english": "big sister! big sister!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_sis"
     },
     {
       "id": "chen.juvenile.s_addr_human_owner",
@@ -10281,30 +10455,46 @@
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
     },
     {
+      "id": "chen.juvenile.s_addr_human_master",
+      "species": "chen",
+      "age": "juvenile",
+      "events": [
+        "addr_human_owner"
+      ],
+      "japanese": "みゃっ！ ごしゅじん！ わかるよぅ！",
+      "chinese": "喵！主人！瓦卡呜哟——！",
+      "english": "Nya! Master! Waka-u yo!",
+      "origin": "project-original",
+      "basis": "user 12-27 20:30 exception: pet optional owner address (owner_master)",
+      "variant": "owner_master"
+    },
+    {
       "id": "chen.juvenile.s_addr_human_hostile_old",
       "species": "chen",
       "age": "juvenile",
       "events": [
-        "addr_human_hostile_old"
+        "addr_human_hostile_wary"
       ],
-      "japanese": "くそばばあ、あっちにいって！",
-      "chinese": "臭老太婆快走开哟——！",
-      "english": "Go away, old hag!",
+      "japanese": "くそどれい、 あっち いけ よぅー！",
+      "chinese": "粪奴隶快走开哟——！",
+      "english": "Go away, filthy slave, yoo!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "cocky"
     },
     {
       "id": "chen.juvenile.s_addr_human_hostile_man",
       "species": "chen",
       "age": "juvenile",
       "events": [
-        "addr_human_hostile_man"
+        "addr_human_hostile_wary"
       ],
-      "japanese": "くそじじい、ごはんをおいてって！",
-      "chinese": "粪老头，把食物交出来哟——！",
-      "english": "Hand over the food, old geezer!",
+      "japanese": "くそにんげん、 ごはん だせ よぅー！",
+      "chinese": "粪人类，快把饭拿出来哟——！",
+      "english": "Filthy human, hand over the food, yoo!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "cocky"
     },
     {
       "id": "chen.juvenile.s_addr_human_hostile_wary",
@@ -11273,26 +11463,28 @@
       "species": "chen",
       "age": "adult",
       "events": [
-        "addr_human_bro"
+        "addr_human_owner"
       ],
       "japanese": "おにいさん！ おにいさん！",
       "chinese": "大哥哥！大哥哥！",
       "english": "big brother! big brother!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_bro"
     },
     {
       "id": "chen.adult.s_addr_human_sis",
       "species": "chen",
       "age": "adult",
       "events": [
-        "addr_human_sis"
+        "addr_human_owner"
       ],
       "japanese": "おねえさん！ おねえさん！",
       "chinese": "大姐姐！大姐姐！",
       "english": "big sister! big sister!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_sis"
     },
     {
       "id": "chen.adult.s_addr_human_owner",
@@ -11308,30 +11500,46 @@
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
     },
     {
+      "id": "chen.adult.s_addr_human_master",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "addr_human_owner"
+      ],
+      "japanese": "ごしゅじん！ ちぇん、 ここに いるよー！",
+      "chinese": "主人！橙在这里哟——！",
+      "english": "Master! Chen is right here!",
+      "origin": "project-original",
+      "basis": "user 12-27 20:30 exception: pet optional owner address (owner_master)",
+      "variant": "owner_master"
+    },
+    {
       "id": "chen.adult.s_addr_human_hostile_old",
       "species": "chen",
       "age": "adult",
       "events": [
-        "addr_human_hostile_old"
+        "addr_human_hostile_wary"
       ],
-      "japanese": "くそばばあ、あっちにいって！",
-      "chinese": "臭老太婆快走开哟——！",
-      "english": "Go away, old hag!",
+      "japanese": "しゃーっ！ くそどれい、 ちかよる な よー！",
+      "chinese": "哈——！粪奴隶不准靠近哟——！",
+      "english": "Hiss! Filthy slave, stay back, yoo!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "cocky"
     },
     {
       "id": "chen.adult.s_addr_human_hostile_man",
       "species": "chen",
       "age": "adult",
       "events": [
-        "addr_human_hostile_man"
+        "addr_human_hostile_wary"
       ],
-      "japanese": "くそじじい、ごはんをおいてって！",
-      "chinese": "粪老头，把食物交出来哟——！",
-      "english": "Hand over the food, old geezer!",
+      "japanese": "みゃあ！ くそにんげん、 ごはん を おいて かえれ よー！",
+      "chinese": "喵！粪人类，把饭留下快滚哟——！",
+      "english": "Myaa! Filthy human, leave the food and scram, yoo!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "cocky"
     },
     {
       "id": "chen.adult.s_addr_human_hostile_wary",
@@ -12406,26 +12614,28 @@
       "species": "patchouli",
       "age": "baby",
       "events": [
-        "addr_human_bro"
+        "addr_human_owner"
       ],
       "japanese": "おにーしゃ！ む、きゅっ♪",
       "chinese": "大哥哥！姆、啾♪",
       "english": "Big brother! Mu, kyu!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_bro"
     },
     {
       "id": "patchouli.baby.s_addr_human_sis",
       "species": "patchouli",
       "age": "baby",
       "events": [
-        "addr_human_sis"
+        "addr_human_owner"
       ],
       "japanese": "おねーしゃ！ む、きゅっ♪",
       "chinese": "大姐姐！姆、啾♪",
       "english": "Big sister! Mu, kyu!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_sis"
     },
     {
       "id": "patchouli.baby.s_addr_human_owner",
@@ -12439,6 +12649,20 @@
       "english": "Owner-sir! Mu, kyu!",
       "origin": "project-original",
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+    },
+    {
+      "id": "patchouli.baby.s_addr_human_master",
+      "species": "patchouli",
+      "age": "baby",
+      "events": [
+        "addr_human_owner"
+      ],
+      "japanese": "ごしゅじんしゃ！ む、 きゅっ♪",
+      "chinese": "主人先森！姆、啾♪",
+      "english": "Master! Mu, kyu!",
+      "origin": "project-original",
+      "basis": "user 12-27 20:30 exception: pet optional owner address (owner_master)",
+      "variant": "owner_master"
     },
     {
       "id": "patchouli.baby.s_addr_sibling_elder",
@@ -13227,26 +13451,28 @@
       "species": "patchouli",
       "age": "juvenile",
       "events": [
-        "addr_human_bro"
+        "addr_human_owner"
       ],
       "japanese": "むきゅ。おにーしゃん！ おにーしゃん！",
       "chinese": "姆啾。大哥哥！大哥哥！",
       "english": "Mukyu. big brother! big brother!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_bro"
     },
     {
       "id": "patchouli.juvenile.s_addr_human_sis",
       "species": "patchouli",
       "age": "juvenile",
       "events": [
-        "addr_human_sis"
+        "addr_human_owner"
       ],
       "japanese": "むきゅ。おねーしゃん！ おねーしゃん！",
       "chinese": "姆啾。大姐姐！大姐姐！",
       "english": "Mukyu. big sister! big sister!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_sis"
     },
     {
       "id": "patchouli.juvenile.s_addr_human_owner",
@@ -13262,30 +13488,46 @@
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
     },
     {
+      "id": "patchouli.juvenile.s_addr_human_master",
+      "species": "patchouli",
+      "age": "juvenile",
+      "events": [
+        "addr_human_owner"
+      ],
+      "japanese": "むきゅ。 ごしゅじん、 ゆっくり していって わ。",
+      "chinese": "姆啾。主人，请在这里好好歇着哇。",
+      "english": "Mukyu. Master, please rest easy here, wa.",
+      "origin": "project-original",
+      "basis": "user 12-27 20:30 exception: pet optional owner address (owner_master)",
+      "variant": "owner_master"
+    },
+    {
       "id": "patchouli.juvenile.s_addr_human_hostile_old",
       "species": "patchouli",
       "age": "juvenile",
       "events": [
-        "addr_human_hostile_old"
+        "addr_human_hostile_wary"
       ],
-      "japanese": "むきゅ。くそばばあ、あっちにいって！",
-      "chinese": "姆啾。臭老太婆快走开惹哇！",
-      "english": "Mukyu. Go away, old hag!",
+      "japanese": "むきゅ。 くそどれい、 そこから うごかないで あっち いって わ。",
+      "chinese": "姆啾。粪奴隶，离远一点别凑过来惹哇。",
+      "english": "Mukyu. Filthy slave, keep your distance and go away, wa.",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "cocky"
     },
     {
       "id": "patchouli.juvenile.s_addr_human_hostile_man",
       "species": "patchouli",
       "age": "juvenile",
       "events": [
-        "addr_human_hostile_man"
+        "addr_human_hostile_wary"
       ],
-      "japanese": "むきゅ。くそじじい、ごはんをおいてって！",
-      "chinese": "姆啾。粪老头，把食物交出来惹哇！",
-      "english": "Mukyu. Hand over the food, old geezer!",
+      "japanese": "むきゅ。 くそにんげん、 ごはん を ここ に おいて わ。",
+      "chinese": "姆啾。粪人类，把食物放到介里来惹哇。",
+      "english": "Mukyu. Filthy human, set the food right here, wa.",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "cocky"
     },
     {
       "id": "patchouli.juvenile.s_addr_human_hostile_wary",
@@ -14254,26 +14496,28 @@
       "species": "patchouli",
       "age": "adult",
       "events": [
-        "addr_human_bro"
+        "addr_human_owner"
       ],
       "japanese": "むきゅ。おにいさん！ おにいさん！",
       "chinese": "姆啾。大哥哥！大哥哥！",
       "english": "Mukyu. big brother! big brother!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_bro"
     },
     {
       "id": "patchouli.adult.s_addr_human_sis",
       "species": "patchouli",
       "age": "adult",
       "events": [
-        "addr_human_sis"
+        "addr_human_owner"
       ],
       "japanese": "むきゅ。おねえさん！ おねえさん！",
       "chinese": "姆啾。大姐姐！大姐姐！",
       "english": "Mukyu. big sister! big sister!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_sis"
     },
     {
       "id": "patchouli.adult.s_addr_human_owner",
@@ -14289,30 +14533,46 @@
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
     },
     {
+      "id": "patchouli.adult.s_addr_human_master",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "addr_human_owner"
+      ],
+      "japanese": "むきゅ。 ごしゅじん、 おかえりなさいませ わ。",
+      "chinese": "姆啾。主人，欢迎回来哇。",
+      "english": "Mukyu. Master, welcome back, wa.",
+      "origin": "project-original",
+      "basis": "user 12-27 20:30 exception: pet optional owner address (owner_master)",
+      "variant": "owner_master"
+    },
+    {
       "id": "patchouli.adult.s_addr_human_hostile_old",
       "species": "patchouli",
       "age": "adult",
       "events": [
-        "addr_human_hostile_old"
+        "addr_human_hostile_wary"
       ],
-      "japanese": "むきゅ。くそばばあ、あっちにいって！",
-      "chinese": "姆啾。臭老太婆快走开哇！",
-      "english": "Mukyu. Go away, old hag!",
+      "japanese": "むきゅ。 くそどれい、 めざわり です わ。 おひきとり ください。",
+      "chinese": "姆啾。粪奴隶太碍眼哇，立刻滚远点。",
+      "english": "Mukyu. Filthy slave, you're an eyesore. Leave at once, wa.",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "cocky"
     },
     {
       "id": "patchouli.adult.s_addr_human_hostile_man",
       "species": "patchouli",
       "age": "adult",
       "events": [
-        "addr_human_hostile_man"
+        "addr_human_hostile_wary"
       ],
-      "japanese": "むきゅ。くそじじい、ごはんをおいてって！",
-      "chinese": "姆啾。粪老头，把食物交出来哇！",
-      "english": "Mukyu. Hand over the food, old geezer!",
+      "japanese": "むきゅ。 くそにんげん、 むだぐち を たたかずに ごはん を おきなさい わ。",
+      "chinese": "姆啾。粪人类，少废话，把饭放下哇。",
+      "english": "Mukyu. Filthy human, stop yammering and leave the food, wa.",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "cocky"
     },
     {
       "id": "patchouli.adult.s_addr_human_hostile_wary",
@@ -15387,26 +15647,28 @@
       "species": "remilia",
       "age": "baby",
       "events": [
-        "addr_human_bro"
+        "addr_human_owner"
       ],
       "japanese": "おにーしゃ！ うー、うー♪",
       "chinese": "大哥哥！呜——、呜——♪",
       "english": "Big brother! Uu, uu!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_bro"
     },
     {
       "id": "remilia.baby.s_addr_human_sis",
       "species": "remilia",
       "age": "baby",
       "events": [
-        "addr_human_sis"
+        "addr_human_owner"
       ],
       "japanese": "おねーしゃ！ うー、うー♪",
       "chinese": "大姐姐！呜——、呜——♪",
       "english": "Big sister! Uu, uu!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_sis"
     },
     {
       "id": "remilia.baby.s_addr_human_owner",
@@ -15420,6 +15682,20 @@
       "english": "Owner-sir! Uu, uu!",
       "origin": "project-original",
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+    },
+    {
+      "id": "remilia.baby.s_addr_human_master",
+      "species": "remilia",
+      "age": "baby",
+      "events": [
+        "addr_human_owner"
+      ],
+      "japanese": "ごしゅじん！ うー、 うー♪",
+      "chinese": "主人！呜——、呜——♪",
+      "english": "Master! Uu, uu!",
+      "origin": "project-original",
+      "basis": "user 12-27 20:30 exception: pet optional owner address (owner_master)",
+      "variant": "owner_master"
     },
     {
       "id": "remilia.baby.s_addr_sibling_elder",
@@ -16208,26 +16484,28 @@
       "species": "remilia",
       "age": "juvenile",
       "events": [
-        "addr_human_bro"
+        "addr_human_owner"
       ],
       "japanese": "うー、おにーしゃん！ おにーしゃん！",
       "chinese": "呜——大哥哥！大哥哥！",
       "english": "Uu... big brother! big brother!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_bro"
     },
     {
       "id": "remilia.juvenile.s_addr_human_sis",
       "species": "remilia",
       "age": "juvenile",
       "events": [
-        "addr_human_sis"
+        "addr_human_owner"
       ],
       "japanese": "うー、おねーしゃん！ おねーしゃん！",
       "chinese": "呜——大姐姐！大姐姐！",
       "english": "Uu... big sister! big sister!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_sis"
     },
     {
       "id": "remilia.juvenile.s_addr_human_owner",
@@ -16243,30 +16521,46 @@
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
     },
     {
+      "id": "remilia.juvenile.s_addr_human_master",
+      "species": "remilia",
+      "age": "juvenile",
+      "events": [
+        "addr_human_owner"
+      ],
+      "japanese": "うー、 ごしゅじん！ ゆっくりしていって なのだ！",
+      "chinese": "呜——，主人！油库里洗跌一跌咚！",
+      "english": "Uu—Master! Take it easy, don!",
+      "origin": "project-original",
+      "basis": "user 12-27 20:30 exception: pet optional owner address (owner_master)",
+      "variant": "owner_master"
+    },
+    {
       "id": "remilia.juvenile.s_addr_human_hostile_old",
       "species": "remilia",
       "age": "juvenile",
       "events": [
-        "addr_human_hostile_old"
+        "addr_human_hostile_wary"
       ],
-      "japanese": "うー、くそばばあ、あっちにいって！",
-      "chinese": "呜——臭老太婆快走开咚！",
-      "english": "Uu... Go away, old hag!",
+      "japanese": "うー、 くそどれい、 さっさと さがれ のだ！",
+      "chinese": "呜——，粪奴隶快给蕾米莉亚退下咚！",
+      "english": "Uu—back off right now, filthy slave, don!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "cocky"
     },
     {
       "id": "remilia.juvenile.s_addr_human_hostile_man",
       "species": "remilia",
       "age": "juvenile",
       "events": [
-        "addr_human_hostile_man"
+        "addr_human_hostile_wary"
       ],
-      "japanese": "うー、くそじじい、ごはんをおいてって！",
-      "chinese": "呜——粪老头，把食物交出来咚！",
-      "english": "Uu... Hand over the food, old geezer!",
+      "japanese": "うー、 くそにんげん、 ごはん を さしだせ のだ！",
+      "chinese": "呜——，粪人类，还不快把饭贡上来咚！",
+      "english": "Uu—filthy human, offer up the food at once, don!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "cocky"
     },
     {
       "id": "remilia.juvenile.s_addr_human_hostile_wary",
@@ -17235,26 +17529,28 @@
       "species": "remilia",
       "age": "adult",
       "events": [
-        "addr_human_bro"
+        "addr_human_owner"
       ],
       "japanese": "うー、おにいさん！ おにいさん！",
       "chinese": "呜——大哥哥！大哥哥！",
       "english": "Uu... big brother! big brother!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_bro"
     },
     {
       "id": "remilia.adult.s_addr_human_sis",
       "species": "remilia",
       "age": "adult",
       "events": [
-        "addr_human_sis"
+        "addr_human_owner"
       ],
       "japanese": "うー、おねえさん！ おねえさん！",
       "chinese": "呜——大姐姐！大姐姐！",
       "english": "Uu... big sister! big sister!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_sis"
     },
     {
       "id": "remilia.adult.s_addr_human_owner",
@@ -17270,30 +17566,46 @@
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
     },
     {
+      "id": "remilia.adult.s_addr_human_master",
+      "species": "remilia",
+      "age": "adult",
+      "events": [
+        "addr_human_owner"
+      ],
+      "japanese": "うー、 ごしゅじん！ ちゃんと かまって いく のだ！",
+      "chinese": "呜——，主人！要好好陪着蕾米莉亚咚！",
+      "english": "Uu—Master! Come spend time with Remilia, don!",
+      "origin": "project-original",
+      "basis": "user 12-27 20:30 exception: pet optional owner address (owner_master)",
+      "variant": "owner_master"
+    },
+    {
       "id": "remilia.adult.s_addr_human_hostile_old",
       "species": "remilia",
       "age": "adult",
       "events": [
-        "addr_human_hostile_old"
+        "addr_human_hostile_wary"
       ],
-      "japanese": "うー、くそばばあ、あっちにいって！",
-      "chinese": "呜——臭老太婆快走开咚！",
-      "english": "Uu... Go away, old hag!",
+      "japanese": "うー、 くそどれい、 めざわり だ から たちされ のだ！",
+      "chinese": "呜——，粪奴隶碍眼死了，立刻滚开咚！",
+      "english": "Uu—eyesore! Begone at once, filthy slave, don!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "cocky"
     },
     {
       "id": "remilia.adult.s_addr_human_hostile_man",
       "species": "remilia",
       "age": "adult",
       "events": [
-        "addr_human_hostile_man"
+        "addr_human_hostile_wary"
       ],
-      "japanese": "うー、くそじじい、ごはんをおいてって！",
-      "chinese": "呜——粪老头，把食物交出来咚！",
-      "english": "Uu... Hand over the food, old geezer!",
+      "japanese": "うー、 くそにんげん、 そなえもの を おいて さっさと ひかえろ のだ！",
+      "chinese": "呜——，粪人类，放下贡品就赶紧退下咚！",
+      "english": "Uu—filthy human, leave your tribute and stand back, don!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "cocky"
     },
     {
       "id": "remilia.adult.s_addr_human_hostile_wary",
@@ -18368,26 +18680,28 @@
       "species": "flandre",
       "age": "baby",
       "events": [
-        "addr_human_bro"
+        "addr_human_owner"
       ],
       "japanese": "おにーしゃ！ うー、うー♪",
       "chinese": "大哥哥！呜——、呜——♪",
       "english": "Big brother! Uu, uu!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_bro"
     },
     {
       "id": "flandre.baby.s_addr_human_sis",
       "species": "flandre",
       "age": "baby",
       "events": [
-        "addr_human_sis"
+        "addr_human_owner"
       ],
       "japanese": "おねーしゃ！ うー、うー♪",
       "chinese": "大姐姐！呜——、呜——♪",
       "english": "Big sister! Uu, uu!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_sis"
     },
     {
       "id": "flandre.baby.s_addr_human_owner",
@@ -18401,6 +18715,20 @@
       "english": "Owner-sir! Uu, uu!",
       "origin": "project-original",
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+    },
+    {
+      "id": "flandre.baby.s_addr_human_master",
+      "species": "flandre",
+      "age": "baby",
+      "events": [
+        "addr_human_owner"
+      ],
+      "japanese": "ごしゅじん！ うー、 うー♪",
+      "chinese": "主人！呜——、呜——♪",
+      "english": "Master! Uu, uu!",
+      "origin": "project-original",
+      "basis": "user 12-27 20:30 exception: pet optional owner address (owner_master)",
+      "variant": "owner_master"
     },
     {
       "id": "flandre.baby.s_addr_sibling_elder",
@@ -19189,26 +19517,28 @@
       "species": "flandre",
       "age": "juvenile",
       "events": [
-        "addr_human_bro"
+        "addr_human_owner"
       ],
       "japanese": "うー、おにーしゃん！ おにーしゃん！",
       "chinese": "呜——大哥哥！大哥哥！",
       "english": "Uu... big brother! big brother!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_bro"
     },
     {
       "id": "flandre.juvenile.s_addr_human_sis",
       "species": "flandre",
       "age": "juvenile",
       "events": [
-        "addr_human_sis"
+        "addr_human_owner"
       ],
       "japanese": "うー、おねーしゃん！ おねーしゃん！",
       "chinese": "呜——大姐姐！大姐姐！",
       "english": "Uu... big sister! big sister!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_sis"
     },
     {
       "id": "flandre.juvenile.s_addr_human_owner",
@@ -19224,30 +19554,46 @@
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
     },
     {
+      "id": "flandre.juvenile.s_addr_human_master",
+      "species": "flandre",
+      "age": "juvenile",
+      "events": [
+        "addr_human_owner"
+      ],
+      "japanese": "うー、 ごしゅじん！ ふらんと あそぼー よ！",
+      "chinese": "呜——，主人！来陪芙兰玩嘛哦！",
+      "english": "Uu—Master! Come play with Flandre!",
+      "origin": "project-original",
+      "basis": "user 12-27 20:30 exception: pet optional owner address (owner_master)",
+      "variant": "owner_master"
+    },
+    {
       "id": "flandre.juvenile.s_addr_human_hostile_old",
       "species": "flandre",
       "age": "juvenile",
       "events": [
-        "addr_human_hostile_old"
+        "addr_human_hostile_wary"
       ],
-      "japanese": "うー、くそばばあ、あっちにいって！",
-      "chinese": "呜——臭老太婆快走开哦！",
-      "english": "Uu... Go away, old hag!",
+      "japanese": "うー、 くそどれい、 どっか いけ よ！",
+      "chinese": "呜——，粪奴隶快跑别处去哦！",
+      "english": "Uu—go somewhere else, filthy slave, yo!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "cocky"
     },
     {
       "id": "flandre.juvenile.s_addr_human_hostile_man",
       "species": "flandre",
       "age": "juvenile",
       "events": [
-        "addr_human_hostile_man"
+        "addr_human_hostile_wary"
       ],
-      "japanese": "うー、くそじじい、ごはんをおいてって！",
-      "chinese": "呜——粪老头，把食物交出来哦！",
-      "english": "Uu... Hand over the food, old geezer!",
+      "japanese": "うー、 くそにんげん、 あまい の くれ よ！",
+      "chinese": "呜——，粪人类，快把甜的给芙兰哦！",
+      "english": "Uu—filthy human, give Flan something sweet, yo!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "cocky"
     },
     {
       "id": "flandre.juvenile.s_addr_human_hostile_wary",
@@ -20216,26 +20562,28 @@
       "species": "flandre",
       "age": "adult",
       "events": [
-        "addr_human_bro"
+        "addr_human_owner"
       ],
       "japanese": "うー、おにいさん！ おにいさん！",
       "chinese": "呜——大哥哥！大哥哥！",
       "english": "Uu... big brother! big brother!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_bro"
     },
     {
       "id": "flandre.adult.s_addr_human_sis",
       "species": "flandre",
       "age": "adult",
       "events": [
-        "addr_human_sis"
+        "addr_human_owner"
       ],
       "japanese": "うー、おねえさん！ おねえさん！",
       "chinese": "呜——大姐姐！大姐姐！",
       "english": "Uu... big sister! big sister!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_sis"
     },
     {
       "id": "flandre.adult.s_addr_human_owner",
@@ -20251,30 +20599,46 @@
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
     },
     {
+      "id": "flandre.adult.s_addr_human_master",
+      "species": "flandre",
+      "age": "adult",
+      "events": [
+        "addr_human_owner"
+      ],
+      "japanese": "うー、 ごしゅじん！ きょうは なにして ゆっくりする？",
+      "chinese": "呜——，主人！今天做什么一起油库里呢？",
+      "english": "Uu—Master! What shall we do to take it easy today?",
+      "origin": "project-original",
+      "basis": "user 12-27 20:30 exception: pet optional owner address (owner_master)",
+      "variant": "owner_master"
+    },
+    {
       "id": "flandre.adult.s_addr_human_hostile_old",
       "species": "flandre",
       "age": "adult",
       "events": [
-        "addr_human_hostile_old"
+        "addr_human_hostile_wary"
       ],
-      "japanese": "うー、くそばばあ、あっちにいって！",
-      "chinese": "呜——臭老太婆快走开哦！",
-      "english": "Uu... Go away, old hag!",
+      "japanese": "うー、 くそどれい、 ふらん の じゃま する な よ！",
+      "chinese": "呜——，粪奴隶别碍芙兰的事哦！",
+      "english": "Uu—stop getting in Flan's way, filthy slave, yo!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "cocky"
     },
     {
       "id": "flandre.adult.s_addr_human_hostile_man",
       "species": "flandre",
       "age": "adult",
       "events": [
-        "addr_human_hostile_man"
+        "addr_human_hostile_wary"
       ],
-      "japanese": "うー、くそじじい、ごはんをおいてって！",
-      "chinese": "呜——粪老头，把食物交出来哦！",
-      "english": "Uu... Hand over the food, old geezer!",
+      "japanese": "うー、 くそにんげん、 おいしそう な の おいて け よ！",
+      "chinese": "呜——，粪人类，把好吃的留下再走哦！",
+      "english": "Uu—filthy human, leave the tasty stuff right there, yo!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "cocky"
     },
     {
       "id": "flandre.adult.s_addr_human_hostile_wary",
@@ -21385,13 +21749,14 @@
       "age": "baby",
       "quirk": "miyo",
       "events": [
-        "addr_human_bro"
+        "addr_human_owner"
       ],
       "japanese": "おにーしゃ！ みょ、みょん♪",
       "chinese": "大哥哥！咪、咪呦♪",
       "english": "Big brother! Myo, myon!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_bro"
     },
     {
       "id": "myon.miyo.baby.s_addr_human_sis",
@@ -21399,13 +21764,14 @@
       "age": "baby",
       "quirk": "miyo",
       "events": [
-        "addr_human_sis"
+        "addr_human_owner"
       ],
       "japanese": "おねーしゃ！ みょ、みょん♪",
       "chinese": "大姐姐！咪、咪呦♪",
       "english": "Big sister! Myo, myon!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_sis"
     },
     {
       "id": "myon.miyo.baby.s_addr_human_owner",
@@ -21420,6 +21786,21 @@
       "english": "Owner-sir! Myo, myon!",
       "origin": "project-original",
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+    },
+    {
+      "id": "myon.miyo.baby.s_addr_human_master",
+      "species": "myon",
+      "age": "baby",
+      "quirk": "miyo",
+      "events": [
+        "addr_human_owner"
+      ],
+      "japanese": "ごしゅじん！ みょ、 みょん♪",
+      "chinese": "主人！咪、咪呦♪",
+      "english": "Master! Myo, myon!",
+      "origin": "project-original",
+      "basis": "user 12-27 20:30 exception: pet optional owner address (owner_master)",
+      "variant": "owner_master"
     },
     {
       "id": "myon.miyo.baby.s_addr_sibling_elder",
@@ -22269,13 +22650,14 @@
       "age": "juvenile",
       "quirk": "miyo",
       "events": [
-        "addr_human_bro"
+        "addr_human_owner"
       ],
       "japanese": "みょん！おにーしゃん！ おにーしゃん！",
       "chinese": "咪呦！大哥哥！大哥哥！",
       "english": "Myon! big brother! big brother!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_bro"
     },
     {
       "id": "myon.miyo.juvenile.s_addr_human_sis",
@@ -22283,13 +22665,14 @@
       "age": "juvenile",
       "quirk": "miyo",
       "events": [
-        "addr_human_sis"
+        "addr_human_owner"
       ],
       "japanese": "みょん！おねーしゃん！ おねーしゃん！",
       "chinese": "咪呦！大姐姐！大姐姐！",
       "english": "Myon! big sister! big sister!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_sis"
     },
     {
       "id": "myon.miyo.juvenile.s_addr_human_owner",
@@ -22306,18 +22689,34 @@
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
     },
     {
+      "id": "myon.miyo.juvenile.s_addr_human_master",
+      "species": "myon",
+      "age": "juvenile",
+      "quirk": "miyo",
+      "events": [
+        "addr_human_owner"
+      ],
+      "japanese": "みょん！ ごしゅじん、 ちゃんと まってた みょん！",
+      "chinese": "咪呦！主人，妖梦一直乖乖等着妙！",
+      "english": "Myon! Master, waiting dutifully, myon!",
+      "origin": "project-original",
+      "basis": "user 12-27 20:30 exception: pet optional owner address (owner_master)",
+      "variant": "owner_master"
+    },
+    {
       "id": "myon.miyo.juvenile.s_addr_human_hostile_old",
       "species": "myon",
       "age": "juvenile",
       "quirk": "miyo",
       "events": [
-        "addr_human_hostile_old"
+        "addr_human_hostile_wary"
       ],
-      "japanese": "みょん！くそばばあ、あっちにいって！",
-      "chinese": "咪呦！臭老太婆快走开哦！",
-      "english": "Myon! Go away, old hag!",
+      "japanese": "みょん！ くそどれい、 あっち いけ みょ！",
+      "chinese": "咪呦！粪奴隶快走开妙！",
+      "english": "Myon! Go away, filthy slave, myo!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "cocky"
     },
     {
       "id": "myon.miyo.juvenile.s_addr_human_hostile_man",
@@ -22325,13 +22724,14 @@
       "age": "juvenile",
       "quirk": "miyo",
       "events": [
-        "addr_human_hostile_man"
+        "addr_human_hostile_wary"
       ],
-      "japanese": "みょん！くそじじい、ごはんをおいてって！",
-      "chinese": "咪呦！粪老头，把食物交出来哦！",
-      "english": "Myon! Hand over the food, old geezer!",
+      "japanese": "みょん！ くそにんげん、 ごはん おいて いけ みょ！",
+      "chinese": "咪呦！粪人类，把饭放下就走妙！",
+      "english": "Myon! Filthy human, leave the food and go, myo!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "cocky"
     },
     {
       "id": "myon.miyo.juvenile.s_addr_human_hostile_wary",
@@ -23039,13 +23439,14 @@
       "age": "adult",
       "quirk": "miyo",
       "events": [
-        "addr_human_bro"
+        "addr_human_owner"
       ],
       "japanese": "みょん！おにいさん！ おにいさん！",
       "chinese": "咪呦！大哥哥！大哥哥！",
       "english": "Myon! big brother! big brother!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_bro"
     },
     {
       "id": "myon.miyo.adult.s_addr_human_sis",
@@ -23053,13 +23454,14 @@
       "age": "adult",
       "quirk": "miyo",
       "events": [
-        "addr_human_sis"
+        "addr_human_owner"
       ],
       "japanese": "みょん！おねえさん！ おねえさん！",
       "chinese": "咪呦！大姐姐！大姐姐！",
       "english": "Myon! big sister! big sister!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_sis"
     },
     {
       "id": "myon.miyo.adult.s_addr_human_owner",
@@ -23076,18 +23478,34 @@
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
     },
     {
+      "id": "myon.miyo.adult.s_addr_human_master",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "miyo",
+      "events": [
+        "addr_human_owner"
+      ],
+      "japanese": "みょん！ ごしゅじん、 ゆっくり なさって ください みょん！",
+      "chinese": "咪呦！主人，请安心油库里妙！",
+      "english": "Myon! Master, please take it easy, myon!",
+      "origin": "project-original",
+      "basis": "user 12-27 20:30 exception: pet optional owner address (owner_master)",
+      "variant": "owner_master"
+    },
+    {
       "id": "myon.miyo.adult.s_addr_human_hostile_old",
       "species": "myon",
       "age": "adult",
       "quirk": "miyo",
       "events": [
-        "addr_human_hostile_old"
+        "addr_human_hostile_wary"
       ],
-      "japanese": "みょん！くそばばあ、あっちにいって！",
-      "chinese": "咪呦！臭老太婆快走开哦！",
-      "english": "Myon! Go away, old hag!",
+      "japanese": "みょん！ くそどれい、 ここ を とおる な みょ！",
+      "chinese": "咪呦！粪奴隶不许从这儿过妙！",
+      "english": "Myon! Do not pass through here, filthy slave, myo!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "cocky"
     },
     {
       "id": "myon.miyo.adult.s_addr_human_hostile_man",
@@ -23095,13 +23513,14 @@
       "age": "adult",
       "quirk": "miyo",
       "events": [
-        "addr_human_hostile_man"
+        "addr_human_hostile_wary"
       ],
-      "japanese": "みょん！くそじじい、ごはんをおいてって！",
-      "chinese": "咪呦！粪老头，把食物交出来哦！",
-      "english": "Myon! Hand over the food, old geezer!",
+      "japanese": "みょん！ くそにんげん、 ごはん を おいて さっさと さがれ みょ！",
+      "chinese": "咪呦！粪人类，放下饭立刻退开妙！",
+      "english": "Myon! Filthy human, drop the food and step back, myo!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "cocky"
     },
     {
       "id": "myon.miyo.adult.s_addr_human_hostile_wary",
@@ -23923,13 +24342,14 @@
       "age": "baby",
       "quirk": "kinbao",
       "events": [
-        "addr_human_bro"
+        "addr_human_owner"
       ],
       "japanese": "おにーしゃ！ ちん、ちーんぽ♪",
       "chinese": "大哥哥！金、金寶♪",
       "english": "Big brother! Chin, chinpo!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_bro"
     },
     {
       "id": "myon.kinbao.baby.s_addr_human_sis",
@@ -23937,13 +24357,14 @@
       "age": "baby",
       "quirk": "kinbao",
       "events": [
-        "addr_human_sis"
+        "addr_human_owner"
       ],
       "japanese": "おねーしゃ！ ちん、ちーんぽ♪",
       "chinese": "大姐姐！金、金寶♪",
       "english": "Big sister! Chin, chinpo!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_sis"
     },
     {
       "id": "myon.kinbao.baby.s_addr_human_owner",
@@ -23958,6 +24379,21 @@
       "english": "Owner-sir! Chin, chinpo!",
       "origin": "project-original",
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+    },
+    {
+      "id": "myon.kinbao.baby.s_addr_human_master",
+      "species": "myon",
+      "age": "baby",
+      "quirk": "kinbao",
+      "events": [
+        "addr_human_owner"
+      ],
+      "japanese": "ごしゅじん！ ちん、 ちーんぽ♪",
+      "chinese": "主人！金、金寶♪",
+      "english": "Master! Chin, chinpo!",
+      "origin": "project-original",
+      "basis": "user 12-27 20:30 exception: pet optional owner address (owner_master)",
+      "variant": "owner_master"
     },
     {
       "id": "myon.kinbao.baby.s_addr_sibling_elder",
@@ -24807,13 +25243,14 @@
       "age": "juvenile",
       "quirk": "kinbao",
       "events": [
-        "addr_human_bro"
+        "addr_human_owner"
       ],
       "japanese": "ちーんぽ！おにーしゃん！ おにーしゃん！",
       "chinese": "金寶！大哥哥！大哥哥！",
       "english": "Chinpo! big brother! big brother!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_bro"
     },
     {
       "id": "myon.kinbao.juvenile.s_addr_human_sis",
@@ -24821,13 +25258,14 @@
       "age": "juvenile",
       "quirk": "kinbao",
       "events": [
-        "addr_human_sis"
+        "addr_human_owner"
       ],
       "japanese": "ちーんぽ！おねーしゃん！ おねーしゃん！",
       "chinese": "金寶！大姐姐！大姐姐！",
       "english": "Chinpo! big sister! big sister!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_sis"
     },
     {
       "id": "myon.kinbao.juvenile.s_addr_human_owner",
@@ -24844,18 +25282,34 @@
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
     },
     {
+      "id": "myon.kinbao.juvenile.s_addr_human_master",
+      "species": "myon",
+      "age": "juvenile",
+      "quirk": "kinbao",
+      "events": [
+        "addr_human_owner"
+      ],
+      "japanese": "ちーんぽ！ ごしゅじん、 おかえりだぞ！",
+      "chinese": "金寶！主人，欢迎回来哦！",
+      "english": "Chinpo! Master, welcome back!",
+      "origin": "project-original",
+      "basis": "user 12-27 20:30 exception: pet optional owner address (owner_master)",
+      "variant": "owner_master"
+    },
+    {
       "id": "myon.kinbao.juvenile.s_addr_human_hostile_old",
       "species": "myon",
       "age": "juvenile",
       "quirk": "kinbao",
       "events": [
-        "addr_human_hostile_old"
+        "addr_human_hostile_wary"
       ],
-      "japanese": "ちーんぽ！くそばばあ、あっちにいって！",
-      "chinese": "金寶！臭老太婆快走开哦！",
-      "english": "Chinpo! Go away, old hag!",
+      "japanese": "ちーんぽ！ くそどれい、 あっち いけ よ！",
+      "chinese": "金寶！粪奴隶快走开哦！",
+      "english": "Chinpo! Go away, filthy slave!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "cocky"
     },
     {
       "id": "myon.kinbao.juvenile.s_addr_human_hostile_man",
@@ -24863,13 +25317,14 @@
       "age": "juvenile",
       "quirk": "kinbao",
       "events": [
-        "addr_human_hostile_man"
+        "addr_human_hostile_wary"
       ],
-      "japanese": "ちーんぽ！くそじじい、ごはんをおいてって！",
-      "chinese": "金寶！粪老头，把食物交出来哦！",
-      "english": "Chinpo! Hand over the food, old geezer!",
+      "japanese": "ちーんぽ！ くそにんげん、 ごはん だせ よ！",
+      "chinese": "金寶！粪人类，把饭拿来哦！",
+      "english": "Chinpo! Filthy human, hand over the food!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "cocky"
     },
     {
       "id": "myon.kinbao.juvenile.s_addr_human_hostile_wary",
@@ -25577,13 +26032,14 @@
       "age": "adult",
       "quirk": "kinbao",
       "events": [
-        "addr_human_bro"
+        "addr_human_owner"
       ],
       "japanese": "ちーんぽ！おにいさん！ おにいさん！",
       "chinese": "金寶！大哥哥！大哥哥！",
       "english": "Chinpo! big brother! big brother!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_bro"
     },
     {
       "id": "myon.kinbao.adult.s_addr_human_sis",
@@ -25591,13 +26047,14 @@
       "age": "adult",
       "quirk": "kinbao",
       "events": [
-        "addr_human_sis"
+        "addr_human_owner"
       ],
       "japanese": "ちーんぽ！おねえさん！ おねえさん！",
       "chinese": "金寶！大姐姐！大姐姐！",
       "english": "Chinpo! big sister! big sister!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "owner_sis"
     },
     {
       "id": "myon.kinbao.adult.s_addr_human_owner",
@@ -25614,18 +26071,34 @@
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
     },
     {
+      "id": "myon.kinbao.adult.s_addr_human_master",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "kinbao",
+      "events": [
+        "addr_human_owner"
+      ],
+      "japanese": "ちーんぽ！ ごしゅじん、 きょうも きちんと おむかえするぞ！",
+      "chinese": "金寶！主人，今天也乖乖来迎接啦哦！",
+      "english": "Chinpo! Master, greeting you properly today!",
+      "origin": "project-original",
+      "basis": "user 12-27 20:30 exception: pet optional owner address (owner_master)",
+      "variant": "owner_master"
+    },
+    {
       "id": "myon.kinbao.adult.s_addr_human_hostile_old",
       "species": "myon",
       "age": "adult",
       "quirk": "kinbao",
       "events": [
-        "addr_human_hostile_old"
+        "addr_human_hostile_wary"
       ],
-      "japanese": "ちーんぽ！くそばばあ、あっちにいって！",
-      "chinese": "金寶！臭老太婆快走开哦！",
-      "english": "Chinpo! Go away, old hag!",
+      "japanese": "ちーんぽ！ くそどれい、 さがって いろ よ！",
+      "chinese": "金寶！粪奴隶快退后哦！",
+      "english": "Chinpo! Step back, filthy slave!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "cocky"
     },
     {
       "id": "myon.kinbao.adult.s_addr_human_hostile_man",
@@ -25633,13 +26106,14 @@
       "age": "adult",
       "quirk": "kinbao",
       "events": [
-        "addr_human_hostile_man"
+        "addr_human_hostile_wary"
       ],
-      "japanese": "ちーんぽ！くそじじい、ごはんをおいてって！",
-      "chinese": "金寶！粪老头，把食物交出来哦！",
-      "english": "Chinpo! Hand over the food, old geezer!",
+      "japanese": "ちーんぽ！ くそにんげん、 ごはん を ここ に おけ よ！",
+      "chinese": "金寶！粪人类，把饭放到这里哦！",
+      "english": "Chinpo! Filthy human, put the food right here!",
       "origin": "project-original",
-      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced",
+      "variant": "cocky"
     },
     {
       "id": "myon.kinbao.adult.s_addr_human_hostile_wary",
@@ -543485,7 +543959,7 @@
       "variant": "plain",
       "japanese": "ちーんぽ！おおきい おひとが きたぞ！ぼくが まえに たって みるからな！",
       "chinese": "金寶！介边来个高大先森惹，窝站在前头盯紧点！",
-      "english": "Chinpo! A big mister walked up here! I'll stand right up front and keep watch!",
+      "english": "Chinpo! A tall Mr. Human walked up here! I'll stand right up front and keep watch!",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 person_stranger_near"
     },
@@ -543809,9 +544283,9 @@
         "person_stranger_near"
       ],
       "variant": "polite",
-      "japanese": "ゆ、おにいさん おねえさん こんにちは。ゆっくり していって くださいね。",
-      "chinese": "油，大哥哥大姐姐先森好哟，请问介里可以油库里捏？",
-      "english": "Yu, hello big mister or miss! Please take it easy right here, okay?",
+      "japanese": "ゆ、 にんげん こんにちは。 ゆっくり していって くださいね。",
+      "chinese": "油，人类好哟，请问介里可以油库里捏？",
+      "english": "Yu, hello human! Please take it easy right here, okay?",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 person_stranger_near"
     },
@@ -546014,9 +546488,9 @@
         "person_curious_watch"
       ],
       "variant": "polite",
-      "japanese": "ゆ、おにいさん こんにちは。ここで なにを みていらっしゃるのかな？",
-      "chinese": "油，大哥哥先森好，请问你在看介边什么东西捏？",
-      "english": "Yu, hello big mister! What might you be looking at over here?",
+      "japanese": "ゆ、 にんげん こんにちは。 ここで なにを みていらっしゃる のかな？",
+      "chinese": "油，人类好，请问你在看介边什么东西捏？",
+      "english": "Yu, hello human! What might you be looking at over here?",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 person_curious_watch"
     },
@@ -546098,9 +546572,9 @@
         "person_curious_watch"
       ],
       "variant": "polite",
-      "japanese": "みゃ！だれを おさがし ですかよー？みんな しってるの、わかぅよー！",
-      "chinese": "喵！大姐姐先森请问要找谁哟——？窝认识附近所有油，瓦卡呜哟——",
-      "english": "Mya! Who are you looking for, big miss? I know everybody nearby, wakauyo!",
+      "japanese": "みゃ！ だれを おさがし ですかよー？ みんな しってるの、 わかぅよー！",
+      "chinese": "喵！人类请问要找谁哟——？窝认识附近所有油，瓦卡呜哟——",
+      "english": "Mya! Who are you looking for, human? I know everybody nearby, wakauyo!",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 person_curious_watch"
     },
@@ -547764,7 +548238,7 @@
         "person_known_near"
       ],
       "variant": "plain",
-      "japanese": "ゆゆっ？しってる おにいさんが また きたれよ。ここで おひさま あびるの？",
+      "japanese": "ゆゆっ？ しってる にんげんさんが また きたれよ。 ここで おひさま あびるの？",
       "chinese": "油油？熟面孔先森又来惹哟，坐在这边晒太阳捏？",
       "english": "Yuyu? That familiar face came back! Sitting here in the sun too?",
       "origin": "project-original",
@@ -548304,7 +548778,7 @@
         "person_known_near"
       ],
       "variant": "polite",
-      "japanese": "ゆっ、しってる おにいさん こんにちは！ここの ばしょ、あいてるぜ！",
+      "japanese": "ゆっ、 しってる にんげんさん こんにちは！ ここの ばしょ、 あいてるぜ！",
       "chinese": "油，熟面孔先森你好呀！这里有空位可以坐嗒杰。",
       "english": "Yu, hello there, familiar face! There's a nice empty spot right here, ze!",
       "origin": "project-original",
@@ -562346,7 +562820,7 @@
       ],
       "variant": "timid",
       "japanese": "むきゅ… いきが くるしいれわ、 はやく あるくと ちびが こわがるわ…",
-      "chinese": "姆啾……窝喘不过气了惹哇，大哥哥别走快了，小贝比会怕的哇……",
+      "chinese": "姆啾……窝喘不过气了惹哇，人类别走快了，小贝比会怕的哇……",
       "english": "Mukyu... I'm out of breath, rewa—please slow down or the baby gets scared...",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_follow"
@@ -562716,9 +563190,9 @@
         "kin_lift_follow"
       ],
       "variant": "polite",
-      "japanese": "ゆう、 おにいさん だっこしてくれて ありがとうね、 おとなしく ついていくれよ。",
-      "chinese": "油呜，大哥哥抱小贝比辛苦捏，窝乖乖跟着走惹哟。",
-      "english": "Yuu, thanks for carrying the baby gently, big brother—I'll follow nicely behind!",
+      "japanese": "ゆう、 にんげんさん だっこしてくれて ありがとうね、 おとなしく ついていくれよ。",
+      "chinese": "油呜，人类先森抱小贝比辛苦捏，窝乖乖跟着走惹哟。",
+      "english": "Yuu, thanks for carrying the baby gently, Mr. Human—I'll follow nicely behind!",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_follow"
     },
@@ -562744,9 +563218,9 @@
         "kin_lift_follow"
       ],
       "variant": "polite",
-      "japanese": "ゆ、 おねえさん ゆっくり あるいていい？ ちびの そばに いたいんだじぇ。",
-      "chinese": "油，大姐姐走慢点好吗嗒杰？窝想陪在小贝比旁边惹杰。",
-      "english": "Yu, could you walk a bit slower, big sis? I wanna stay right beside the baby, daze.",
+      "japanese": "ゆ、 にんげん ゆっくり あるいていい？ ちびの そばに いたいんだじぇ。",
+      "chinese": "油，人类走慢点好吗嗒杰？窝想陪在小贝比旁边惹杰。",
+      "english": "Yu, could you walk a bit slower, human? I wanna stay right beside the baby, daze.",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_follow"
     },
@@ -562773,8 +563247,8 @@
       ],
       "variant": "polite",
       "japanese": "ゆう、 いもうとを だっこ ありがとうよ、 とかいはの ぼぶは おぎょうぎよく おうれわ。",
-      "chinese": "油呜，大姐姐辛苦抱着小妹妹哟，都会派的窝乖乖跟着走惹哇。",
-      "english": "Yuu, thanks for holding little sis, big sis—I'm keeping neat steps right behind you, rewa.",
+      "chinese": "油呜，谢谢人类抱着小妹妹哟，都会派的窝乖乖跟着走惹哇。",
+      "english": "Yuu, thanks for holding little sis, human—I'm keeping neat steps right behind you, rewa.",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_follow"
     },
@@ -562800,9 +563274,9 @@
         "kin_lift_follow"
       ],
       "variant": "polite",
-      "japanese": "みゃ、 おにいさん ちびを どこへ つれていくの？ おとなしく おっていくよー",
-      "chinese": "喵，大哥哥要带小贝比去哪呀？窝听话跟着走哟——",
-      "english": "Mya, where're you taking the baby, big brother? I'll be good and trot right after, yoo—",
+      "japanese": "みゃ、 にんげん ちびを どこへ つれていくの？ おとなしく おっていくよー",
+      "chinese": "喵，人类要带小贝比去哪呀？窝听话跟着走哟——",
+      "english": "Mya, where're you taking the baby, human? I'll be good and trot right after, yoo—",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_follow"
     },
@@ -562828,9 +563302,9 @@
         "kin_lift_follow"
       ],
       "variant": "polite",
-      "japanese": "むきゅ、 おねえさん ちびを そっと おねがいれわ、 じゃませず ついていくわ。",
-      "chinese": "姆啾，劳大姐姐稳着点惹哇，窝会乖乖跟在后面不添乱惹哇。",
-      "english": "Mukyu, please keep holding it steady, big sis—I'll follow quietly without getting in the way, wa.",
+      "japanese": "むきゅ、 にんげん ちびを そっと おねがいれわ、 じゃませず ついていくわ。",
+      "chinese": "姆啾，劳人类稳着点惹哇，窝会乖乖跟在后面不添乱惹哇。",
+      "english": "Mukyu, please keep holding it steady, human—I'll follow quietly without getting in the way, wa.",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_follow"
     },
@@ -562843,9 +563317,9 @@
         "kin_lift_follow"
       ],
       "variant": "polite",
-      "japanese": "みょん、 おにいさん だっこが じょうずだね、 ぼぶも きちんと おうみょん。",
-      "chinese": "咪呦，大哥哥抱得好稳呀，窝也规规矩矩跟着小贝比咪呦。",
-      "english": "Miyo, you hold so steady, big brother—I'll follow the baby neatly too, miyo.",
+      "japanese": "みょん、 にんげん だっこが じょうずだね、 ぼぶも きちんと おう みょん。",
+      "chinese": "咪呦，人类抱得好稳呀，窝也规规矩矩跟着小贝比咪呦。",
+      "english": "Miyo, you hold so steady, human—I'll follow the baby neatly too, miyo.",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_follow"
     },
@@ -562873,9 +563347,9 @@
         "kin_lift_follow"
       ],
       "variant": "polite",
-      "japanese": "ちーんぽ、 おねえさん こわがらせないで くれてありがとう、 ついていくよ ちーんぽ。",
-      "chinese": "金寶，谢谢大姐姐没吓着小弟弟，窝乖乖跟在后面金寶。",
-      "english": "Kinbao, thanks for not scaring little bro, big sis—I'm trailing nicely behind, kinbao.",
+      "japanese": "ちーんぽ、 にんげんさん こわがらせないで くれてありがとう、 ついていくよ ちーんぽ。",
+      "chinese": "金寶，谢谢人类先森没吓着小弟弟，窝乖乖跟在后面金寶。",
+      "english": "Kinbao, thanks for not scaring little bro, Mr. Human—I'm trailing nicely behind, kinbao.",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_follow"
     },
@@ -562901,9 +563375,9 @@
         "kin_lift_follow"
       ],
       "variant": "polite",
-      "japanese": "うー、 おにいさんの て、 あたたかいね、 ちびと いっしょに おわせてほしいのだ。",
-      "chinese": "呜——，大哥哥手暖暖的呢，请让窝陪着小贝比一起走咚。",
-      "english": "Uu—, your hands seem warm, big brother—let me walk along with the baby, don.",
+      "japanese": "うー、 にんげんの て、 あたたかいね、 ちびと いっしょに おわせてほしい のだ。",
+      "chinese": "呜——，人类的手暖暖的呢，请让窝陪着小贝比一起走咚。",
+      "english": "Uu—, your hands seem warm, human—let me walk along with the baby, don.",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_follow"
     },
@@ -562929,9 +563403,9 @@
         "kin_lift_follow"
       ],
       "variant": "polite",
-      "japanese": "うー、 おねえさん やさしく だっこ ありがとうよ、 ぼぶも いっしょに いくね。",
-      "chinese": "呜——，谢谢大姐姐轻手轻脚抱小妹妹哦，窝跟着一起走呢。",
-      "english": "Uu—, thank you for lifting little sis so softly, big sis—I'm coming along too, ne.",
+      "japanese": "うー、 にんげん やさしく だっこ ありがとうよ、 ぼぶも いっしょに いくね。",
+      "chinese": "呜——，谢谢人类轻手轻脚抱小妹妹哦，窝跟着一起走呢。",
+      "english": "Uu—, thank you for lifting little sis so softly, human—I'm coming along too, ne.",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_follow"
     },
@@ -564207,9 +564681,9 @@
         "kin_lift_protest"
       ],
       "variant": "polite",
-      "japanese": "ゆう、 おにいさん もう だっこ おしまいね、 ちびを かえして おねがいれよ。",
-      "chinese": "油呜，大哥哥抱完啦，请把小贝比还回窝这里好不好捏？",
-      "english": "Yuu, cuddle time's over, big bro—could you please give the baby back to me, ne?",
+      "japanese": "ゆう、 にんげん もう だっこ おしまいね、 ちびを かえして おねがいれよ。",
+      "chinese": "油呜，人类抱完啦，请把小贝比还回窝这里好不好捏？",
+      "english": "Yuu, cuddle time's over, human—could you please give the baby back to me, ne?",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_protest"
     },
@@ -564235,9 +564709,9 @@
         "kin_lift_protest"
       ],
       "variant": "polite",
-      "japanese": "ゆ、 おねえさん いたくしないで ありがとう、 もう おとうとを おろしていいんだじぇ。",
-      "chinese": "油，大姐姐谢谢你没弄疼它，快放小弟弟吧嗒杰。",
-      "english": "Yu, thanks for not hurting him, big sis—please put little bro back now, daze.",
+      "japanese": "ゆ、 にんげんさん いたくしないで ありがとう、 もう おとうとを おろして いいんだじぇ。",
+      "chinese": "油，人类先森谢谢你没弄疼它，快放小弟弟吧嗒杰。",
+      "english": "Yu, thanks for not hurting him, Mr. Human—please put little bro back now, daze.",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_protest"
     },
@@ -564263,9 +564737,9 @@
         "kin_lift_protest"
       ],
       "variant": "polite",
-      "japanese": "ゆう、 おにいさんの て やわらかいよ、 でも いもうとを おうちへ つれかえりたいれわ。",
-      "chinese": "油呜，大哥哥手好软哟，可是窝想把小妹妹带回窝里，拜托放下惹哇。",
-      "english": "Yuu, your hands are soft, big bro—still I want to take little sis home, please set her down!",
+      "japanese": "ゆう、 にんげんの て やわらかいよ、 でも いもうとを おうちへ つれかえりたいれわ。",
+      "chinese": "油呜，人类的手好软哟，可是窝想把小妹妹带回窝里，拜托放下惹哇。",
+      "english": "Yuu, your hands are soft, human—still I want to take little sis home, please set her down!",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_protest"
     },
@@ -564291,9 +564765,9 @@
         "kin_lift_protest"
       ],
       "variant": "polite",
-      "japanese": "みゃ、 おねえさん ちびを くさへ かえしてね、 おれいを いうよー",
-      "chinese": "喵，请大姐姐把小贝比放回草地吧哟——窝会乖乖道谢哟——",
-      "english": "Mya, please put the baby back on the grass, big sis—I'll say thank you nicely, yoo—",
+      "japanese": "みゃ、 にんげん ちびを くさへ かえしてね、 おれいを いうよー",
+      "chinese": "喵，请人类把小贝比放回草地吧哟——窝会乖乖道谢哟——",
+      "english": "Mya, please put the baby back on the grass, human—I'll say thank you nicely, yoo—",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_protest"
     },
@@ -564319,9 +564793,9 @@
         "kin_lift_protest"
       ],
       "variant": "polite",
-      "japanese": "むきゅ、 おにいさん すこし しゃがんで、 ちびを そっと かえしてくれるとうれしいれわ。",
-      "chinese": "姆啾，麻烦大哥哥蹲低一点，把小宝宝轻轻还过来好吗惹哇。",
-      "english": "Mukyu, could you crouch down low and gently pass the baby back, big bro?",
+      "japanese": "むきゅ、 にんげんさん すこし しゃがんで、 ちびを そっと かえしてくれると うれしいれわ。",
+      "chinese": "姆啾，麻烦人类先森蹲低一点，把小宝宝轻轻还过来好吗惹哇。",
+      "english": "Mukyu, could you crouch down low and gently pass the baby back, Mr. Human?",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_protest"
     },
@@ -564349,9 +564823,9 @@
         "kin_lift_protest"
       ],
       "variant": "polite",
-      "japanese": "みょん、 おねえさん とっても じょうずだね、 ぼぶの まえへ そっと かえしてみょん。",
-      "chinese": "咪呦，大姐姐抱得很稳呢，请慢慢放回窝面前好吗咪呦？",
-      "english": "Miyo, you hold so well, big sis—could you gently set it back in front of me, miyo?",
+      "japanese": "みょん、 にんげん とっても じょうずだね、 ぼぶの まえへ そっと かえして みょん。",
+      "chinese": "咪呦，人类抱得很稳呢，请慢慢放回窝面前好吗咪呦？",
+      "english": "Miyo, you hold so well, human—could you gently set it back in front of me, miyo?",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_protest"
     },
@@ -564379,9 +564853,9 @@
         "kin_lift_protest"
       ],
       "variant": "polite",
-      "japanese": "ちーんぽ、 おにいさん おとうとを おろしてくれる？ おみずを のませてあげたいちーんぽ。",
-      "chinese": "金寶，拜托大哥哥放小弟弟下来好不好，它该喝水歇歇啦金寶。",
-      "english": "Kinbao, please set little bro down, big bro—I want to give him some water and rest, kinbao.",
+      "japanese": "ちーんぽ、 にんげん おとうとを おろしてくれる？ おみずを のませてあげたい ちーんぽ。",
+      "chinese": "金寶，拜托人类放小弟弟下来好不好，它该喝水歇歇啦金寶。",
+      "english": "Kinbao, please set little bro down, human—I want to give him some water and rest, kinbao.",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_protest"
     },
@@ -564407,9 +564881,9 @@
         "kin_lift_protest"
       ],
       "variant": "polite",
-      "japanese": "うー、 おねえさんの て ぽかぽかだね、 もう ちびを こっちで やすませてほしいのだ。",
-      "chinese": "呜——，大姐姐手好暖和，请把小贝比还回窝这边歇着咚。",
-      "english": "Uu—, your hands are warm, big sis—please let the baby come rest over here now, don.",
+      "japanese": "うー、 にんげんの て ぽかぽかだね、 もう ちびを こっちで やすませてほしい のだ。",
+      "chinese": "呜——，人类的手好暖和，请把小贝比还回窝这边歇着咚。",
+      "english": "Uu—, your hands are warm, human—please let the baby come rest over here now, don.",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_protest"
     },
@@ -564435,9 +564909,9 @@
         "kin_lift_protest"
       ],
       "variant": "polite",
-      "japanese": "うー、 おにいさん また あそんでね、 いまは ちびを ぼぶに かえしていいかな。",
-      "chinese": "呜——，大哥哥下次再陪它玩吧，现在先还给窝好不好呢？",
-      "english": "Uu—, let's play again next time, big bro—for now could I have the baby back, ne?",
+      "japanese": "うー、 にんげん また あそんでね、 いまは ちびを ぼぶに かえして いいかな。",
+      "chinese": "呜——，人类下次再陪它玩吧，现在先还给窝好不好呢？",
+      "english": "Uu—, let's play again next time, human—for now could I have the baby back, ne?",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_protest"
     },
@@ -565119,8 +565593,8 @@
         "kin_lift_plead"
       ],
       "variant": "timid",
-      "japanese": "ちーんぽ… おおきな こえ ださないで、 そっと おとうとを おろしてちーんぽ…",
-      "chinese": "金寶……大哥哥声音别大，窝小声求你放下小弟弟金寶……",
+      "japanese": "ちーんぽ… おおきな こえ ださないで、 そっと おとうとを おろして ちーんぽ…",
+      "chinese": "金寶……人类声音别大，窝小声求你放下小弟弟金寶……",
       "english": "Kinbao... please keep your voice soft—quietly put little bro back down, kinbao...",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_plead"
@@ -565203,9 +565677,9 @@
         "kin_lift_plead"
       ],
       "variant": "polite",
-      "japanese": "ゆう、 おねえさん おねがいね、 いいこに するから ちびを おろしてれよ。",
-      "chinese": "油呜，大姐姐求求你捏，窝会乖乖听话，把小贝比放回来惹哟。",
-      "english": "Yuu, please, big sis—I'll be super good if you put the baby back, ne.",
+      "japanese": "ゆう、 にんげん おねがいね、 いいこに するから ちびを おろしてれよ。",
+      "chinese": "油呜，人类求求你捏，窝会乖乖听话，把小贝比放回来惹哟。",
+      "english": "Yuu, please, human—I'll be super good if you put the baby back, ne.",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_plead"
     },
@@ -565231,9 +565705,9 @@
         "kin_lift_plead"
       ],
       "variant": "polite",
-      "japanese": "ゆ、 おにいさん たのむだじぇ、 おとうとが しんぱいだから かえしてほしいれじぇ。",
-      "chinese": "油，大哥哥帮帮忙嗒杰，窝很担心小弟弟，请还给窝惹杰。",
-      "english": "Yu, please help me out, big bro—I'm so worried about little bro, give him back, daze.",
+      "japanese": "ゆ、 にんげん たのむだじぇ、 おとうとが しんぱいだから かえしてほしいれじぇ。",
+      "chinese": "油，人类帮帮忙嗒杰，窝很担心小弟弟，请还给窝惹杰。",
+      "english": "Yu, please help me out, human—I'm so worried about little bro, give him back, daze.",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_plead"
     },
@@ -565259,9 +565733,9 @@
         "kin_lift_plead"
       ],
       "variant": "polite",
-      "japanese": "ゆう、 おねえさん たのむよ、 いもうとと おうちへ かえりたいれわ。",
-      "chinese": "油呜，拜托大姐姐了哟，小妹妹想回家喝露水，请还回来惹哇。",
-      "english": "Yuu, please, big sis—little sis wants to go home for dew, give her back, rewa.",
+      "japanese": "ゆう、 にんげんさん たのむよ、 いもうとと おうちへ かえりたいれわ。",
+      "chinese": "油呜，拜托人类先森了哟，小妹妹想回家喝露水，请还回来惹哇。",
+      "english": "Yuu, please, Mr. Human—little sis wants to go home for dew, give her back, rewa.",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_plead"
     },
@@ -565273,9 +565747,9 @@
         "kin_lift_plead"
       ],
       "variant": "polite",
-      "japanese": "みゃ、 おにいさん ちびを かえしてよー、 ぺこりって おじぎするよー",
-      "chinese": "喵，请大哥哥把小贝比还回来哟——窝给你行个礼哟——",
-      "english": "Mya, please return the baby, big bro—I'll give you a neat little bow, yoo—",
+      "japanese": "みゃ、 にんげん ちびを かえしてよー、 ぺこりって おじぎするよー",
+      "chinese": "喵，请人类把小贝比还回来哟——窝给你行个礼哟——",
+      "english": "Mya, please return the baby, human—I'll give you a neat little bow, yoo—",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_plead"
     },
@@ -565301,9 +565775,9 @@
         "kin_lift_plead"
       ],
       "variant": "polite",
-      "japanese": "むきゅ、 おねえさん おねがいれわ、 あたたかい ところで ちびを ねかせてあげたいわ。",
-      "chinese": "姆啾，劳大姐姐怜惜一下惹哇，窝想把小宝宝带回暖处睡睡惹哇。",
-      "english": "Mukyu, please take pity, big sis—I want to tuck the baby somewhere warm to nap, rewa.",
+      "japanese": "むきゅ、 にんげん おねがいれわ、 あたたかい ところで ちびを ねかせてあげたいわ。",
+      "chinese": "姆啾，劳人类怜惜一下惹哇，窝想把小宝宝带回暖处睡睡惹哇。",
+      "english": "Mukyu, please take pity, human—I want to tuck the baby somewhere warm to nap, rewa.",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_plead"
     },
@@ -565332,7 +565806,7 @@
       ],
       "variant": "polite",
       "japanese": "みょん、 さっきは そっと だいてくれて ありがとう、 ぼぶの そばへ おろして みょん。",
-      "chinese": "咪呦，谢谢大哥哥刚才轻抱，现在能请放回窝身边吗咪呦？",
+      "chinese": "咪呦，谢谢人类刚才轻抱，现在能请放回窝身边吗咪呦？",
       "english": "Miyo, thank you for holding softly—may I please have the baby back beside me, miyo?",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_plead"
@@ -565361,9 +565835,9 @@
         "kin_lift_plead"
       ],
       "variant": "polite",
-      "japanese": "ちーんぽ、 おねえさん たのむよ、 おとうとが どこへも いかないよう まもるちーんぽ。",
-      "chinese": "金寶，大姐姐请帮帮忙，窝保证牵好小弟弟不再乱跑啦金寶。",
-      "english": "Kinbao, please help, big sis—I promise I'll watch little bro so he stays close, kinbao.",
+      "japanese": "ちーんぽ、 にんげん たのむよ、 おとうとが どこへも いかないよう まもる ちーんぽ。",
+      "chinese": "金寶，人类请帮帮忙，窝保证牵好小弟弟不再乱跑啦金寶。",
+      "english": "Kinbao, please help, human—I promise I'll watch little bro so he stays close, kinbao.",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_plead"
     },
@@ -565375,9 +565849,9 @@
         "kin_lift_plead"
       ],
       "variant": "polite",
-      "japanese": "うー、 おにいさん おねがいだよ、 いもうとと しずかに いるから かえすのだ。",
-      "chinese": "呜——，求求大哥哥了，窝会好好陪着小妹妹不给你添麻烦咚。",
-      "english": "Uu—, please, big bro—I'll stay quietly with little sis and cause no trouble, don.",
+      "japanese": "うー、 にんげんさん おねがいだよ、 いもうとと しずかに いるから かえす のだ。",
+      "chinese": "呜——，求求人类先森了，窝会好好陪着小妹妹不给你添麻烦咚。",
+      "english": "Uu—, please, Mr. Human—I'll stay quietly with little sis and cause no trouble, don.",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_plead"
     },
@@ -598367,11 +598841,25 @@
         "owner_slight"
       ],
       "variant": "plain",
+      "japanese": "ゆぅ…… かいぬし いやなかお しないでよぉ、 れいむ かなしいよぉ……",
+      "chinese": "油呜……饲主别露出讨厌的脸哟，灵梦好难过捏……",
+      "english": "Yuu... please do not make that upset face, Reimu feels sad...",
+      "origin": "project-original",
+      "basis": "project-original; wp-attitude-1227 owner_slight"
+    },
+    {
+      "id": "reimu.young.rl_owner_slight_bro_1",
+      "species": "reimu",
+      "age": "young",
+      "events": [
+        "owner_slight"
+      ],
+      "variant": "owner_bro",
       "japanese": "ゆぅ……おにーさん いやなかお しないでよぉ、れいむ かなしいよぉ……",
       "chinese": "油呜……大哥哥别露出讨厌的脸哟，灵梦好难过捏……",
       "english": "Yuu... please do not make that upset face, Reimu feels sad...",
       "origin": "project-original",
-      "basis": "project-original; wp-attitude-1227 owner_slight"
+      "basis": "user 12-27 20:30 exception: restored from HEAD owner_slight (owner_bro)"
     },
     {
       "id": "marisa.adult.rl_owner_slight_plain_1",
@@ -600823,9 +601311,9 @@
         "person_insolent_leave"
       ],
       "variant": "plain",
-      "japanese": "へっ、 にげたな くそじじい！",
-      "chinese": "哼，吓跑了吧，粪老头！",
-      "english": "Heh, ran off, you old fool!",
+      "japanese": "へっ、 にげた な くそにんげん！",
+      "chinese": "哼，吓跑了吧，粪人类！",
+      "english": "Heh, ran off, you filthy human!",
       "origin": "project-original",
       "basis": "project-original; wp-meet2-1227 person_insolent_leave"
     },
@@ -600907,9 +601395,9 @@
         "person_insolent_leave"
       ],
       "variant": "plain",
-      "japanese": "くそじじい、 さっさと いけ ぢゃよ！",
-      "chinese": "粪老头，快点滚惹哟！",
-      "english": "Stupid old man, scram!",
+      "japanese": "くそどれい、 さっさと いけ ぢゃよ！",
+      "chinese": "粪奴隶，快点滚惹哟！",
+      "english": "Filthy slave, scram!",
       "origin": "project-original",
       "basis": "project-original; wp-meet2-1227 person_insolent_leave"
     },
@@ -601005,9 +601493,9 @@
         "person_insolent_refuse"
       ],
       "variant": "plain",
-      "japanese": "ぷくーっ！ くそじじい、 おぼえてろ ぜ！",
-      "chinese": "噗咕——！粪老头，给魔理沙记住贼！",
-      "english": "Puff! You filthy old man, you will pay for this!",
+      "japanese": "ぷくーっ！ くそにんげん、 おぼえてろ ぜ！",
+      "chinese": "噗咕——！粪人类，给魔理沙记住贼！",
+      "english": "Puff! Filthy human, you will pay for this!",
       "origin": "project-original",
       "basis": "project-original; wp-meet2-1227 person_insolent_refuse"
     },
@@ -601075,9 +601563,9 @@
         "person_insolent_leave"
       ],
       "variant": "plain",
-      "japanese": "くそじじい、 にげた のじぇ！",
-      "chinese": "粪老头，跑掉惹杰！",
-      "english": "Old fool ran away!",
+      "japanese": "くそにんげん、 にげた のじぇ！",
+      "chinese": "粪人类，跑掉惹杰！",
+      "english": "Filthy human ran away!",
       "origin": "project-original",
       "basis": "project-original; wp-meet2-1227 person_insolent_leave"
     },
@@ -601159,9 +601647,9 @@
         "person_insolent_leave"
       ],
       "variant": "plain",
-      "japanese": "ふふん、 みを しったのね くそじじい わ！",
-      "chinese": "哼哼，算你有自知之明，粪老头哇！",
-      "english": "Hmph, knew your place, old fool!",
+      "japanese": "ふふん、 みを しった のね くそどれい わ！",
+      "chinese": "哼哼，算你有自知之明，粪奴隶哇！",
+      "english": "Hmph, knew your place, filthy slave!",
       "origin": "project-original",
       "basis": "project-original; wp-meet2-1227 person_insolent_leave"
     },
@@ -601243,9 +601731,9 @@
         "person_insolent_leave"
       ],
       "variant": "plain",
-      "japanese": "くそじじい、 ばか わ！",
-      "chinese": "粪老头，笨蛋哇！",
-      "english": "Old fool, idiot!",
+      "japanese": "くそにんげん、 ばか わ！",
+      "chinese": "粪人类，笨蛋哇！",
+      "english": "Filthy human, idiot!",
       "origin": "project-original",
       "basis": "project-original; wp-meet2-1227 person_insolent_leave"
     },
@@ -601327,9 +601815,9 @@
         "person_insolent_leave"
       ],
       "variant": "plain",
-      "japanese": "わーい、 くそじじい が にげた よー！",
-      "chinese": "瓦卡鲁哟，粪老头吓跑啦哟——！",
-      "english": "Hah, the old fool ran off!",
+      "japanese": "わーい、 くそにんげん が にげた よー！",
+      "chinese": "瓦卡鲁哟，粪人类吓跑啦哟——！",
+      "english": "Hah, the filthy human ran off!",
       "origin": "project-original",
       "basis": "project-original; wp-meet2-1227 person_insolent_leave"
     },
@@ -601411,9 +601899,9 @@
         "person_insolent_leave"
       ],
       "variant": "plain",
-      "japanese": "くそじじい、 ばーか よー！",
-      "chinese": "粪老头，笨蛋哟——！",
-      "english": "Old fool, dummy!",
+      "japanese": "くそどれい、 ばーか よー！",
+      "chinese": "粪奴隶，笨蛋哟——！",
+      "english": "Filthy slave, dummy!",
       "origin": "project-original",
       "basis": "project-original; wp-meet2-1227 person_insolent_leave"
     },
@@ -601495,9 +601983,9 @@
         "person_insolent_leave"
       ],
       "variant": "plain",
-      "japanese": "むきゅ、 にげていくとは くそじじい らしい わね。",
-      "chinese": "姆啾，灰溜溜跑掉，真像粪老头哇。",
-      "english": "Mukyu, fleeing like a filthy old fool.",
+      "japanese": "むきゅ、 にげていく と は くそどれい らしい わね。",
+      "chinese": "姆啾，灰溜溜跑掉，真像粪奴隶哇。",
+      "english": "Mukyu, fleeing like a filthy slave.",
       "origin": "project-original",
       "basis": "project-original; wp-meet2-1227 person_insolent_leave"
     },
@@ -601579,9 +602067,9 @@
         "person_insolent_leave"
       ],
       "variant": "plain",
-      "japanese": "くそじじい、 にげた わ！",
-      "chinese": "粪老头，跑了哇！",
-      "english": "Old fool ran away!",
+      "japanese": "くそにんげん、 にげた わ！",
+      "chinese": "粪人类，跑了哇！",
+      "english": "Filthy human ran away!",
       "origin": "project-original",
       "basis": "project-original; wp-meet2-1227 person_insolent_leave"
     },
@@ -601667,9 +602155,9 @@
         "person_insolent_leave"
       ],
       "variant": "plain",
-      "japanese": "くそじじい、 さがった みょ！",
-      "chinese": "粪老头，缩回去了妙！",
-      "english": "Old fool backed off myo!",
+      "japanese": "くそどれい、 さがった みょ！",
+      "chinese": "粪奴隶，缩回去了妙！",
+      "english": "Filthy slave backed off, myo!",
       "origin": "project-original",
       "basis": "project-original; wp-meet2-1227 person_insolent_leave"
     },
@@ -601757,9 +602245,9 @@
         "person_insolent_leave"
       ],
       "variant": "plain",
-      "japanese": "くそじじい、 いった みょ！",
-      "chinese": "粪老头，滚了妙！",
-      "english": "Old fool left myo!",
+      "japanese": "くそにんげん、 いった みょ！",
+      "chinese": "粪人类，滚了妙！",
+      "english": "Filthy human left, myo!",
       "origin": "project-original",
       "basis": "project-original; wp-meet2-1227 person_insolent_leave"
     },
@@ -601847,9 +602335,9 @@
         "person_insolent_leave"
       ],
       "variant": "plain",
-      "japanese": "くそじじい、 にげた な！",
-      "chinese": "粪老头，跑了吧哦！",
-      "english": "Old fool ran away!",
+      "japanese": "くそにんげん、 にげた な！",
+      "chinese": "粪人类，跑了吧哦！",
+      "english": "Filthy human ran away!",
       "origin": "project-original",
       "basis": "project-original; wp-meet2-1227 person_insolent_leave"
     },
@@ -601937,9 +602425,9 @@
         "person_insolent_leave"
       ],
       "variant": "plain",
-      "japanese": "くそじじい、 ばか！",
-      "chinese": "粪老头，笨蛋哦！",
-      "english": "Old fool, idiot!",
+      "japanese": "くそどれい、 ばか！",
+      "chinese": "粪奴隶，笨蛋哦！",
+      "english": "Filthy slave, idiot!",
       "origin": "project-original",
       "basis": "project-original; wp-meet2-1227 person_insolent_leave"
     },
@@ -602023,9 +602511,9 @@
         "person_insolent_leave"
       ],
       "variant": "plain",
-      "japanese": "うー、 くそじじい の にげあし は やい のだ！",
-      "chinese": "呜——，粪老头逃得真快咚！",
-      "english": "Uu, that old fool flees fast!",
+      "japanese": "うー、 くそどれい の にげあし は やい のだ！",
+      "chinese": "呜——，粪奴隶逃得真快咚！",
+      "english": "Uu, that filthy slave flees fast!",
       "origin": "project-original",
       "basis": "project-original; wp-meet2-1227 person_insolent_leave"
     },
@@ -602107,9 +602595,9 @@
         "person_insolent_leave"
       ],
       "variant": "plain",
-      "japanese": "くそじじい、 にげた のだ！",
-      "chinese": "粪老头，跑掉啦咚！",
-      "english": "Old fool ran off!",
+      "japanese": "くそにんげん、 にげた のだ！",
+      "chinese": "粪人类，跑掉啦咚！",
+      "english": "Filthy human ran off!",
       "origin": "project-original",
       "basis": "project-original; wp-meet2-1227 person_insolent_leave"
     },
@@ -602191,9 +602679,9 @@
         "person_insolent_leave"
       ],
       "variant": "plain",
-      "japanese": "うー、 くそじじい にげちゃったー！",
-      "chinese": "呜——，粪老头吓跑喽哦！",
-      "english": "Uu, the old fool ran off!",
+      "japanese": "うー、 くそにんげん にげちゃったー！",
+      "chinese": "呜——，粪人类吓跑喽哦！",
+      "english": "Uu, the filthy human ran off!",
       "origin": "project-original",
       "basis": "project-original; wp-meet2-1227 person_insolent_leave"
     },
@@ -602275,9 +602763,9 @@
         "person_insolent_leave"
       ],
       "variant": "plain",
-      "japanese": "くそじじい、 ばーか！",
-      "chinese": "粪老头，笨蛋哦！",
-      "english": "Old fool, dummy!",
+      "japanese": "くそどれい、 ばーか！",
+      "chinese": "粪奴隶，笨蛋哦！",
+      "english": "Filthy slave, dummy!",
       "origin": "project-original",
       "basis": "project-original; wp-meet2-1227 person_insolent_leave"
     },

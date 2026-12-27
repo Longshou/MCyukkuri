@@ -633,22 +633,22 @@
       "kind": "relationship_address"
     },
     {
-      "id": "human_brother_address",
-      "zh": "大哥哥",
-      "ja": "おにいさん",
-      "en": "big brother",
+      "id": "hostile_human_address",
+      "zh": "粪人类",
+      "ja": "くそにんげん",
+      "en": "filthy human",
       "basis": ["L36", "P"],
       "status": "ready",
-      "kind": "relationship_address"
+      "kind": "hostile_relationship_address"
     },
     {
-      "id": "human_sister_address",
-      "zh": "大姐姐",
-      "ja": "おねえさん",
-      "en": "big sister",
+      "id": "hostile_slave_address",
+      "zh": "粪奴隶",
+      "ja": "くそどれい",
+      "en": "filthy slave",
       "basis": ["L36", "P"],
       "status": "ready",
-      "kind": "relationship_address"
+      "kind": "hostile_relationship_address"
     },
     {
       "id": "owner_address",
@@ -660,22 +660,31 @@
       "kind": "relationship_address"
     },
     {
-      "id": "hostile_old_address",
-      "zh": "臭老太婆",
-      "ja": "くそばばあ",
-      "en": "old hag",
-      "basis": ["L36", "P"],
+      "id": "owner_brother_address",
+      "zh": "大哥哥",
+      "ja": "おにいさん",
+      "en": "big brother",
+      "basis": ["P"],
       "status": "ready",
-      "kind": "hostile_relationship_address"
+      "kind": "owner_relationship_address"
     },
     {
-      "id": "hostile_man_address",
-      "zh": "粪老头",
-      "ja": "くそじじい",
-      "en": "old geezer",
-      "basis": ["L36", "P"],
+      "id": "owner_sister_address",
+      "zh": "大姐姐",
+      "ja": "おねえさん",
+      "en": "big sister",
+      "basis": ["P"],
       "status": "ready",
-      "kind": "hostile_relationship_address"
+      "kind": "owner_relationship_address"
+    },
+    {
+      "id": "owner_master_address",
+      "zh": "主人",
+      "ja": "ごしゅじん",
+      "en": "master",
+      "basis": ["P"],
+      "status": "ready",
+      "kind": "owner_relationship_address"
     },
     {
       "id": "big_easy",
