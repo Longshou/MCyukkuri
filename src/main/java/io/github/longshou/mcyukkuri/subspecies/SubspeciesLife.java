@@ -70,6 +70,12 @@ public final class SubspeciesLife {
     public Congenital congenital() { return entity.level().isClientSide ? congenitalFromFlags(entity.subspeciesFlags()) : congenital; }
     public boolean boatExperienced() { return boatExperienced; }
     public boolean deibu() { return entity.level().isClientSide ? (entity.subspeciesFlags()&DEIBU_FLAG)!=0 : deibu; }
+    /** Current fatness in [0, 1] for eligible Reimu only: 1 once adult deibu, else subadult exposure toward it; 0 for all others. */
+    public double fatness() {
+        if (!deibuCandidate()) return 0;
+        if (deibu()) return 1;
+        return deibuExposure / (double) DEIBU_EXPOSURE_TICKS;
+    }
     public float formScale() { return deibu()?1.5f:1; }
     /** Any of the three congenital forms: infertile, and one weak body for all three (HungerDrive#demand, and the {@code deficient}
      *  entry of {@code body/ability.json}). Wasa has NORMAL congenital form and is a sound, fertile body. */

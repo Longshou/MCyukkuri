@@ -15,7 +15,7 @@ public final class DialogueStyle {
      * (never admitted as an arbitrary fallback once unconditional lines have been spoken).
      */
     public static final Set<String> STATE_VARIANTS = Set.of(
-            "hurt_bad", "with_young", "again",
+            "hurt_bad", "with_young", "again", "deibu",
             "to_human", "to_peer", "to_predator", "to_kin", "to_mate",
             "clever", "simple");
 

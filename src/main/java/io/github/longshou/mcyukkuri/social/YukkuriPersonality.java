@@ -148,8 +148,19 @@ public final class YukkuriPersonality {
         return TraitBounds.forForm(owner.subspecies().congenital() != SubspeciesLife.Congenital.NORMAL, owner.subspecies().kind());
     }
 
+    private double fatness() {
+        if (owner == null || owner.level().isClientSide) return 0;
+        return owner.subspecies().fatness();
+    }
+
     private int value(Trait trait) {
-        return bounds().clamp(trait, innate[trait.ordinal()] + experience[trait.ordinal()]);
+        TraitBounds bounds = bounds();
+        int base = bounds.clamp(trait, innate[trait.ordinal()] + experience[trait.ordinal()]);
+        double fat = fatness();
+        if (fat <= 0) return base;
+        int baseFriendliness = bounds.clamp(Trait.FRIENDLINESS,
+                innate[Trait.FRIENDLINESS.ordinal()] + experience[Trait.FRIENDLINESS.ordinal()]);
+        return bounds.clamp(trait, FatReimuShift.apply(trait, base, fat, baseFriendliness));
     }
 
     public Temperament temperament() {
