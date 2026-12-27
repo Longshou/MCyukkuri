@@ -32,7 +32,8 @@ import io.github.longshou.mcyukkuri.motor.SideContact;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.settlement.BanditLook;
 import io.github.longshou.mcyukkuri.settlement.FoundShelter;
-import io.github.longshou.mcyukkuri.settlement.SearchBudget;
+import io.github.longshou.mcyukkuri.world.SearchBudget;
+import io.github.longshou.mcyukkuri.world.SearchBudget.Purpose;
 import io.github.longshou.mcyukkuri.social.EcologyPresentation;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import java.util.EnumSet;
@@ -279,11 +280,16 @@ public final class WeatherReaction {
         var stage = wouldStart();
         if (stage == Stage.NONE) return false;
         if (stage == Stage.RUN) {
-            long now = y.level().getGameTime();
+            var level = (ServerLevel) y.level();
+            long now = level.getGameTime();
             if (now >= searchAfter) {
-                if (!SearchBudget.take((ServerLevel) y.level())) return false;
-                pickCover();
-                searchAfter = now + 80;
+                if (SearchBudget.take(level, y, Purpose.NAVIGATE)) {
+                    pickCover();
+                    searchAfter = now + 80;
+                } else {
+                    var homeChoice = CoverSearch.homeCover(y, null, this::coverAllowed);
+                    if (homeChoice != null) { chosenCover = homeChoice; cover = homeChoice.pos(); }
+                }
             }
             stage = cover != null ? Stage.RUN : Stage.SEARCH;
         }
@@ -627,9 +633,14 @@ public final class WeatherReaction {
             }
             case SEARCH -> {
                 long now = level.getGameTime();
-                if (now >= searchAfter && SearchBudget.take(level)) {
-                    pickCover();
-                    searchAfter = now + 80;
+                if (now >= searchAfter) {
+                    if (SearchBudget.take(level, y, Purpose.NAVIGATE)) {
+                        pickCover();
+                        searchAfter = now + 80;
+                    } else {
+                        var homeChoice = CoverSearch.homeCover(y, null, this::coverAllowed);
+                        if (homeChoice != null) { chosenCover = homeChoice; cover = homeChoice.pos(); }
+                    }
                     if (cover != null) { stage = Stage.RUN; ticks = 0; logCoverChosen("chosen"); return; }
                 }
                 // Start the first search leg immediately (tick 1), and take another right after a walked leg ends (else at the search

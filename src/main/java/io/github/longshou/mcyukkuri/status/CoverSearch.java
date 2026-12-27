@@ -42,18 +42,28 @@ public final class CoverSearch {
         return choice == null ? null : choice.pos();
     }
 
-    static CoverChoice chooseCover(YukkuriEntity y, Vec3 danger, int offset, Predicate<BlockPos> allowed, boolean allowOccupied) {
+    /** Direct covered-home check (no neighborhood scan), capped by distance so wet bodies duck under closer cover instead of trekking across rain. */
+    static CoverChoice homeCover(YukkuriEntity y, Vec3 danger, Predicate<BlockPos> allowed) {
         var level = (ServerLevel) y.level();
         var life = y.life();
-        double preferred = preferredDepth(y, level);
         var origin = y.blockPosition();
-        int maxHomeDist = y.life().wetness() >= 40 ? 8 : 14;
+        int maxHomeDist = life.wetness() >= 40 ? 8 : 14;
         var home = life.homeStand();
         if (home != null && home.distSqr(origin) <= maxHomeDist * maxHomeDist
                 && allowed.test(home) && life.covered(home) && !Sky.rainOnStand(y, home)
                 && !Encounter.occupied(y, Vec3.atBottomCenterOf(home)) && life.reachable(home, false)
                 && farther(home, y, danger) && RemainsRot.feltPressure(y, Vec3.atBottomCenterOf(home)) <= 0)
-            return new CoverChoice(home, coverDepth(level, home), preferred, 0);
+            return new CoverChoice(home, coverDepth(level, home), preferredDepth(y, level), 0);
+        return null;
+    }
+
+    static CoverChoice chooseCover(YukkuriEntity y, Vec3 danger, int offset, Predicate<BlockPos> allowed, boolean allowOccupied) {
+        var homeChoice = homeCover(y, danger, allowed);
+        if (homeChoice != null) return homeChoice;
+        var level = (ServerLevel) y.level();
+        var life = y.life();
+        double preferred = preferredDepth(y, level);
+        var origin = y.blockPosition();
         // Taking cover from rain or a threat is escape, never a voluntary baby errand (TravelRange): babies search past their home tether.
         int radius = Math.max(16, TravelRange.search(y, 16));
         var nearby = level.getEntitiesOfClass(YukkuriEntity.class, new AABB(origin).inflate(radius + 2, 4, radius + 2),
