@@ -71,6 +71,7 @@ def rounded_character(name,c,r):
    boxes={e['name']:list(map(round,e['faces']['north']['uv'])) for e in source_bb['elements'] if e['name'].startswith('face_')}
    expected=author(expected,boxes,id,style)
   expected=apply_style(name,expected)
+  if name=='chen':runpy.run_path(str(R/'body-standard/features/chen-ear/author.py'))['paint'](expected)  # as build.py does
   with Image.open(R/f'{folder}/textures/{id}.png') as atlas:
    atlas.load();assert atlas.size==(bb['resolution']['width'],bb['resolution']['height']),(name,id)
    assert atlas.convert('RGBA').tobytes()==expected.tobytes(),(name,id,'authored atlas pixels')

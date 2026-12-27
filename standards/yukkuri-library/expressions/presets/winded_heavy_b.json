@@ -1,0 +1,37 @@
+{
+  "id": "winded_heavy_b",
+  "label": "眼皮发沉，张嘴喘 · 合口帧 B",
+  "group": "睡眠 / 生理",
+  "recipe": {
+    "source": "expressions/parts/catalog.json",
+    "brow": "worry_calm",
+    "eye": "lid_heavy",
+    "mouth": "small_slack_open",
+    "blush": "flush",
+    "tear": "none",
+    "effect": "none"
+  },
+  "parts": {
+    "face_eye_left": "expressions/parts/eada476ca89ee4003e1c.png",
+    "face_eye_right": "expressions/parts/287c9c6ffe3cff837ca4.png",
+    "face_brow_left": "expressions/parts/e77797ddf6d06dfc532d.png",
+    "face_brow_right": "expressions/parts/2209438ee68cdc39944a.png",
+    "face_blush_left": "expressions/parts/cef8e0a1ebaf2b15b078.png",
+    "face_blush_right": "expressions/parts/088dd556db919dec1f3b.png",
+    "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_mouth": "expressions/parts/dc95ca80dc92ff1e9657.png",
+    "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
+  },
+  "sources": [],
+  "status": "accepted",
+  "art": "Project design; composed from the shared eye, brow and mouth parts",
+  "aliases": [],
+  "origin": "project design",
+  "review_pair": null,
+  "review_decision": {
+    "status": "accepted",
+    "date": "2026-12-27",
+    "card": "face-winded-r1.1"
+  }
+}

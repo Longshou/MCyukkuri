@@ -25,7 +25,7 @@
     "pinned.held": {"priority": 61, "face": "open_cry", "clip": "struggle", "bypass": true},
     "struck.wound": {"priority": 65, "face": "impact_teary", "bypass": true},
     "struck.knock": {"priority": 66, "face": "impact", "bypass": true},
-    "breathless": {"priority": 70, "face": "teary_pant", "bypass": true},
+    "breathless": {"priority": 70, "face": "winded_heavy", "bypass": true},
     "death": {"priority": 80, "face": "blank_cry", "bypass": true},
     "pain": {"priority": 90, "face": "cry", "bypass": true},
     "spicy": {"priority": 100, "face": "teary_tongue", "bypass": true},
@@ -58,7 +58,7 @@
     "agitation": {"priority": 170, "bypass": true}
   },
   "clip_faces": {
-    "catch_breath": "confused",
+    "catch_breath": "winded_heavy",
     "stagger": "surprise",
     "stagger_catch": "surprise",
     "stagger_sit": "surprise",
