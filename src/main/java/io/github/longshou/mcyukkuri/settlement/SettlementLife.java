@@ -313,7 +313,9 @@ public final class SettlementLife {
         var group = group();
         var home = group != null ? group.center : entity.habitat().address();
         boolean farAndRich = at != null && nearbyGrass >= 6 && (home == null || !at.closerThan(home, 24));
-        boolean farHaul = tripDistance >= 48;
+        int effectiveDistance = Math.max(tripDistance,
+                at != null && home != null ? (int) Math.round(Math.sqrt(at.distSqr(home))) : 0);
+        boolean farHaul = effectiveDistance >= 48;
         if (group != null && group.kind != SettlementData.Kind.BANDITS) {
             if (!Migration.moving(group)) {
                 if (farHaul) group.commons.recordBareGround(0.25f);
