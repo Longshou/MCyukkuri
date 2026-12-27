@@ -32,7 +32,7 @@
   "placement_fit": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json",
   "placement_fit_sha256": "af5d5bfb433b7ca1f33bf1dbf581dd5fdf8ff779be33bb940b04ed50362e907f",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json",
-  "runtime_sha256": "12bdf361a62c6539fb1041b80213cf91f961c4a5c348c60e6ac0de238f52c47c",
+  "runtime_sha256": "4aa62d71e1e4f491c372fcbccb240fce890e371a5c5a7a1428bbac1be6d03f07",
   "models": {
     "alice": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/alice.json",
@@ -41,17 +41,17 @@
     },
     "chen": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/chen.json",
-      "sha256": "fc6e598336c059acaf08520ffa3c69e28b330440eabf052f3e756e02d94af020",
+      "sha256": "7f2b078d628de6a65dcbcad1164f5843f588ee7ff302d08f27f9569112b5bfc3",
       "placement_fit": true
     },
     "chen_longtail": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/chen_longtail.json",
-      "sha256": "27e9270b8f133273d82161897ef9b9b1254aaf77a30c2c5dfbb7ba04f224b19a",
+      "sha256": "270aa4ba994a2f4ac043a86439893c495bc3304c8d661f6727d82372cf70ea2a",
       "placement_fit": true
     },
     "chen_roundtail": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/chen_roundtail.json",
-      "sha256": "503a3be82e7ab15e9ae45ef16ea2f404e7ac29beaf14d32697df0b657348517f",
+      "sha256": "f908a664c6a3d2f2f8acbda27e1966ff7b4acc818befee4a622541a0526f68c2",
       "placement_fit": true
     },
     "flandre": {
