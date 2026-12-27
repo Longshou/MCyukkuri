@@ -129,6 +129,8 @@ final class YukkuriGoals {
         executor(presentationGoals.bind(PresentationGoals.HEADWEAR, owner.headwear().goal()));
         executor(owner.headwear().contemptGoal());
         executor(owner.headwear().scornedGoal());
+        // A soiled coat licked clean, its own or a companion's.
+        executor(new io.github.longshou.mcyukkuri.social.Grooming(owner));
         goalSelector.addGoal(2, owner.headwear().regripGoal());
         // Fetching its own lost hat is a strong ordinary want driven by attachment, pride and hunger.
         executor(presentationGoals.bind(PresentationGoals.SOCIAL, new AccessoryGoal()));
