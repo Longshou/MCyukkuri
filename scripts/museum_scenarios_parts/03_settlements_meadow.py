@@ -1344,7 +1344,7 @@ add('pee_reactions', 'meadow', '漏尿水印、旁观者反应、雨水冲刷与
         *(box(-6, 0, z, 10, 2, z, 'minecraft:glass_pane[east=true,west=true]') for z in (-4, 4)),
         yk('reimu', -2.5, -1.0, 'pee_mother', uuid=_PEE_IDS['mother'], label='温厚母油', friendliness=85, attachment=85, self_control=65, boldness=50, yaw=0),
         yk('reimu', -2.5, 0.5, 'pee_baby', stage='baby', uuid=_PEE_IDS['baby'], label='尿急赤油', kin=kin_of(Mother=_PEE_IDS['mother']),
-           urine=90, self_control=5, boldness=10, energy=25, lead=True, yaw=180),
+           urine=65, self_control=0, boldness=5, energy=15, lead=True, yaw=180),
         yk('reimu', -4.2, 0.5, 'pee_sib_bold', stage='child', share=.25, uuid=_PEE_IDS['sib_bold'], label='嚣张手足', kin=kin_of(Mother=_PEE_IDS['mother']),
            friendliness=15, boldness=85, self_control=20, attachment=20, yaw=-90),
         yk('reimu', -0.8, 0.5, 'pee_sib_timid', stage='child', share=.25, uuid=_PEE_IDS['sib_timid'], label='胆小手足', kin=kin_of(Mother=_PEE_IDS['mother']),
@@ -1352,7 +1352,7 @@ add('pee_reactions', 'meadow', '漏尿水印、旁观者反应、雨水冲刷与
         yk('alice', -2.5, 2.5, 'pee_stranger', uuid=_PEE_IDS['stranger'], label='陌生油', friendliness=50, boldness=50, self_control=50, yaw=180),
         yk('marisa', 5.5, -1.5, 'pee_scoundrel_mom', uuid=_PEE_IDS['scoundrel_mom'], label='粪油母油', friendliness=15, self_control=15, boldness=85, yaw=0),
         yk('marisa', 5.5, 0.8, 'pee_scoundrel_kid', stage='child', share=.30, uuid=_PEE_IDS['scoundrel_kid'], label='粪油幼体', kin=kin_of(Mother=_PEE_IDS['scoundrel_mom']),
-           urine=80, friendliness=10, self_control=10, boldness=85, attachment=20, yaw=0),
+           urine=60, friendliness=10, self_control=10, boldness=85, attachment=20, yaw=0),
     ], late=[
         Retry(f'execute as {sel("pee_baby")} at @s run tp @s ~ ~2.5 ~', sel('pee_baby'), tries=1, first=15),
         Retry(f'execute as {sel("pee_baby")} at @s run tp @s ~ ~2.5 ~', sel('pee_baby'), tries=1, first=220),

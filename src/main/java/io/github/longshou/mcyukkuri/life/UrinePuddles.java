@@ -43,8 +43,8 @@ public final class UrinePuddles {
     public static final class Puddle {
         public final int id;
         public final UUID owner;
-        public final long createdAt;
-        public final boolean accident, deliberate;
+        public long createdAt;
+        public boolean accident, deliberate;
         public Vec3 position;
         public BlockPos cell;
         public float size, yaw, lifeLeft, drainRate;
@@ -106,6 +106,9 @@ public final class UrinePuddles {
             existing.position = existing.position.scale(.5).add(pos.scale(.5));
             existing.cell = BlockPos.containing(existing.position.x, existing.position.y + 0.02, existing.position.z);
             existing.size = BodyEffectLook.mergedSize(existing.size, widthHint);
+            existing.createdAt = now;
+            existing.accident |= accident;
+            existing.deliberate |= deliberate;
             existing.lifeLeft = UrinePuddleMath.LIFETIME;
             existing.drainRate = rate;
             puddle = existing;
@@ -122,7 +125,7 @@ public final class UrinePuddles {
         if (source != null) {
             GameplayLog.event(source, "needs", "puddle placed id={} at={} size={} accident={} deliberate={} rain={}",
                     puddle.id, GameplayLog.at(puddle.position), puddle.size, accident, deliberate, sky.wet());
-            notifyWitnesses(level, puddle, source, true);
+            if (puddle.accident || puddle.deliberate) notifyWitnesses(level, puddle, source);
         } else {
             GameplayLog.world(level, "needs", "puddle placed id={} at={} size={} accident={} deliberate={} rain={}",
                     puddle.id, GameplayLog.at(puddle.position), puddle.size, accident, deliberate, sky.wet());
@@ -175,7 +178,7 @@ public final class UrinePuddles {
                         p.size, p.yaw, p.lifeLeft, p.drainRate), p.position);
             }
             checkStepped(level, p, now);
-            if (scanWitnesses) notifyWitnesses(level, p, null, false);
+            if (scanWitnesses) notifyWitnesses(level, p, null);
         }
     }
 
@@ -185,7 +188,7 @@ public final class UrinePuddles {
                 p.position.x + reach, p.position.y + 0.35, p.position.z + reach);
         for (var walker : level.getEntitiesOfClass(YukkuriEntity.class, box,
                 y -> y.isAlive() && y.onGround() && !y.isPassenger() && !y.life().isSleeping())) {
-            if (walker.getUUID().equals(p.owner) && now - p.createdAt < 80) continue;
+            if (walker.getUUID().equals(p.owner) && now - p.createdAt < 200) continue;
             if (!UrinePuddleMath.insideFootprint(p.position.x, p.position.z, p.radius(),
                     walker.getX(), walker.getZ(), walker.getBbWidth() * 0.5)) continue;
             if (!p.stepped.add(walker.getUUID())) continue;
@@ -197,8 +200,8 @@ public final class UrinePuddles {
         }
     }
 
-    private static void notifyWitnesses(ServerLevel level, Puddle p, YukkuriEntity leaker, boolean fresh) {
-        if (!p.accident && !p.deliberate && !fresh) return;
+    private static void notifyWitnesses(ServerLevel level, Puddle p, YukkuriEntity leaker) {
+        if (!p.accident && !p.deliberate) return;
         YukkuriEntity source = leaker;
         if (source == null && p.owner != null && level.getEntity(p.owner) instanceof YukkuriEntity found && found.isAlive())
             source = found;
