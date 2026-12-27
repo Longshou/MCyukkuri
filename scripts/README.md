@@ -65,7 +65,8 @@
 
 ## Colab 热池
 
-- `colab_smoke.py` 与 `colab_capture.py` 共用 `colab_pool.py` 热池（主检出 `.local/colab-pool/`），仅传已提交 `git bundle`、不传凭据，自动屏蔽 CLI 更新提示刷屏。
+- `colab_smoke.py`、`colab_capture.py` 与 `colab_run.py` 共用 `colab_pool.py` 热池（主检出 `.local/colab-pool/`），仅传已提交 `git bundle`（以 `origin/*` 上最新的祖先提交为基准，不上传 GitHub 已有的分支提交）、不传凭据，自动屏蔽 CLI 更新提示刷屏。
+- 本机用户正在游玩或资源吃紧时，重活交给 `<py> scripts/colab_run.py --worktree <工作树> [--machine highmem|t4|l4] [--get PATH ...] [--put PATH ...] -- <命令>`（默认 `highmem` 不占 GPU 槽，只按命令所需按需扩展完整检出、Python 包、Node、`junit` jar、`ffmpeg`/CJK 字体或 `puppeteer-core`+Chrome）：统一导出与 `--verify`（含 `motion-corrections` 重算，改动过的受跟踪文件与印记仅在工作树 `HEAD` 未变且干净时回写；`.local/cache/motion-compile` 留在 VM 上复用）、门禁 `gates.py --changed <base>`（含 `javac`、单测、演出检查与 `export-check`），以及预览视频渲染（`preview.py video|collection` 与无窗口 Linux Chrome 驱动的 `player_video.mjs` / `preview.py inbox video`，成片落回主检出 `.local/previews/<主题>/`），退出码原样透传远端命令。
 - 演示场景的 `demo_track` 按解除定身后的 tick 和演员标签切换首个跟拍机位，第二机位继续跟随第二主角。捕食场景需要录到脱险后的反应时，可用 `demo_ticks` 指定跨段的录制时长，仍保留击杀收尾和 `demo_stop`。
 - 冒烟默认走 `highmem`（约 0.26 CU/hr，从不占 GPU 槽，显式 `--machine l4|t4` 仍可用）；截图默认 `l4`（每机限 1 路并探远端 `capture.lock`，拒退回 `llvmpipe`）；录像默认 `auto`（优先复用热 `l4`/`t4`，被拒按 `l4 -> t4 -> highmem` 指数退避降级；单台 L4 支持 2 路独立 Xvfb `:99`/`:100` 隔离录像）。
 - 补录缺失纯演出录像用一条命令 `<py> scripts/colab_capture.py demo --from-demo-needed` 自动分片并发（默认最多 4 路）；录像跳过无用 readout、复用单客户端批次、仅按场景声明的 `demo_stop` 或既有捕食收尾提前停录（其余完整录制窗口）、管道直编码并逐场实时发布（含 `colab_meta.json`、`digest` 与待看页登记），失败场次自动重试一次并按名汇总报错。
@@ -217,6 +218,7 @@
 |---|---|
 |`colab_capture.py`|Run hidden-client museum captures and…|
 |`colab_pool.py`|Warm shared Google Colab VM pool for…|
+|`colab_run.py`|Run one repository command of a…|
 |`colab_smoke.py`|Run headless museum smoke on the shared…|
 |`feedback_intake.py`|Feedback intake: copy a museum session's…|
 |`headless_server.py`|Headless NeoForge server launcher…|
@@ -308,6 +310,7 @@
 |`test_check_todo.py`|Fixture tests for scripts/check_todo.py.|
 |`test_colab_capture.py`|colab_capture.py unit tests…|
 |`test_colab_pool.py`|colab_pool.py queueing: waiting jobs…|
+|`test_colab_run.py`|Unit tests for colab_run.py and the…|
 |`test_demo_digest.py`|Offline unit tests for demo_digest.py…|
 |`test_demo_record.py`|Offline unit tests for demo_record.py…|
 |`test_event_matrix.py`|Unit tests for event_matrix.py and…|

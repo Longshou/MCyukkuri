@@ -9,7 +9,7 @@ Slot 0 keeps the old lock name so a waiter started by the previous version still
 `javac_check.sh` re-runs itself through this queue unless it already runs inside it (MCY_JAVAC_QUEUED), so every worker
 self-check and `pkg.py land` share the same slots.
 """
-import os, subprocess, sys, time
+import os, shutil, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -19,7 +19,7 @@ TMP = os.path.join(ROOT, ".local", "tmp")
 QUEUE = os.path.join(TMP, "javac-queue")
 LOCKS = [os.path.join(TMP, "javac-serial.lock"), os.path.join(TMP, "javac-serial.lock.1")]
 SLOTS = 2
-BASH = r"C:\Program Files\Git\bin\bash.exe"
+BASH = r"C:\Program Files\Git\bin\bash.exe" if os.name == "nt" else (shutil.which("bash") or "bash")
 # The checkout that asked for the check supplies its own script; pkg.py lends this one the main checkout's copy.
 CHECK = os.environ.get("MCY_JAVAC_SCRIPT") or os.path.join(ROOT, "scripts", "javac_check.sh")
 TICKET = os.path.join(QUEUE, f"{time.time_ns()}-{os.getpid()}")
@@ -45,7 +45,20 @@ def my_turn(n):
 
 
 def pid_alive(pid):
-    """Windows process liveness (os.kill(pid, 0) would terminate the process there)."""
+    """Process liveness (Windows uses OpenProcess because os.kill(pid, 0) terminates there)."""
+    if os.name != "nt":
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return False
+        except PermissionError:
+            return True
+        try:
+            with open(f"/proc/{pid}/stat", encoding="utf-8") as fh:
+                _, _, rest = fh.read().rpartition(")")
+                return bool(rest) and rest.split()[0] != "Z"
+        except OSError:
+            return True
     import ctypes
     handle = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
     if not handle:
