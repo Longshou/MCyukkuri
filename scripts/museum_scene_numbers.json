@@ -502,8 +502,8 @@
     "food_table": "MD-45",
     "malnutrition_care": "MD-46",
     "greet_forced": "MD-47",
+    "home_attacked": "MD-48",
     "swaddle_grown": "MD-49",
-    "treasures": "MD-61",
-    "home_attacked": "MD-48"
+    "treasures": "MD-61"
   }
 }
