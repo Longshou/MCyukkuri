@@ -26,10 +26,9 @@ final class SwaddleReactionTest {
         assertEquals(Feeling.ASHAMED, SwaddleReaction.choose(true, "knit", CLEVER_STOIC_WARY, false, false));
         assertEquals(Feeling.WARM, SwaddleReaction.choose(true, "knit", AVERAGE, false, false));
         assertEquals(Feeling.ASHAMED, SwaddleReaction.choose(true, "frill", AVERAGE, false, false));
-        // Wary of owner pushes a borderline grown pet into ashamed.
-        var borderline = new Temperament(65, 55, 50, 50, 55);
-        assertEquals(Feeling.WARM, SwaddleReaction.choose(true, "knit", borderline, false, false));
-        assertEquals(Feeling.ASHAMED, SwaddleReaction.choose(true, "knit", borderline, false, true));
+        // Wary of owner pushes an average grown pet into ashamed.
+        assertEquals(Feeling.WARM, SwaddleReaction.choose(true, "knit", AVERAGE, false, false));
+        assertEquals(Feeling.ASHAMED, SwaddleReaction.choose(true, "knit", AVERAGE, false, true));
     }
 
     @Test void boldVainPetsFeelProud() {
