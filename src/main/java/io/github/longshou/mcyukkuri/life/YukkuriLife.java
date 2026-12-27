@@ -1271,6 +1271,8 @@ public final class YukkuriLife {
     public boolean hasUrgentNeed() { return hasUrgentNeedBesidesWet() || soaked(); }
     /** The urgent needs a body cannot answer with a young in its hold. Soaked is none: it heads for a roof with the young it carries. */
     public boolean hasUrgentNeedBesidesWet() { return nutrition < 30 || entity.family().stemFoodUrgent() || bodyNeedUrgent(); }
+    /** {@link #hasUrgentNeedBesidesWet} for one who knows she is hungry and is going on anyway. */
+    public boolean hasUrgentNeedBesidesFood() { return entity.family().stemFoodUrgent() || bodyNeedUrgent(); }
     public boolean hasUrgentNonFoodNeed() { return bodyNeedUrgent() || soaked(); }
     private boolean bodyNeedUrgent() { return energy < 25 || toiletPressure() >= 90 || entity.isInWaterOrBubble() || entity.isOnFire(); }
     private boolean soaked() { return wetness > 40; }

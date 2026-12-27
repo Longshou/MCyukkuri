@@ -301,6 +301,23 @@ public final class Motor {
         return true;
     }
 
+    /** A full hop from the ground that lands at {@code to}, over whatever bodies lie between; the blocks along the arc are checked.
+     *  False, with nothing done, when this body cannot make it. */
+    public static boolean hopOver(YukkuriEntity body, Vec3 to, String cause) {
+        BodyAbility ability = BodyAbility.of(body);
+        if (!ability.canJump() || BodyAbility.cannotSpring(body) || !body.onGround()) return false;
+        Vec3 delta = to.subtract(body.position());
+        double height = ability.hopHeight(), across = delta.horizontalDistance();
+        if (delta.y > height || across < 1.0E-4) return false;
+        double ticks = ArcSolver.flightTicks(height, delta.y), speed = Ballistic.speedFor(across, ticks);
+        if (speed > ability.leapSpeed()) return false;
+        var v = new Vec3(delta.x / across * speed, ArcSolver.vyFor(height), delta.z / across * speed);
+        for (Vec p : Ballistic.samples(new Vec(v.x, v.y, v.z), ticks))
+            if (!body.level().noCollision(body, body.getBoundingBox().move(p.x(), p.y(), p.z()).deflate(.05))) return false;
+        takeoff(body, v, cause);
+        return true;
+    }
+
     /** The take-off write order, independent of Minecraft: clear ground contact before applying the airborne impulse. */
     public static final class Takeoff {
         private Takeoff() {}

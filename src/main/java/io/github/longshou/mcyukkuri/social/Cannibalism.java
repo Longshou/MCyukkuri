@@ -753,7 +753,7 @@ public final class Cannibalism extends DriveGoal {
                         plants = plantFoodNearby();
                         if (!plants) {
                             logDecision("carrion", meal, drive, true);
-                            out.add(want(CARRION, meal.getUUID(), drive.strength(), Tier.ORDINARY, meal.getUUID(), nutritionBand()));
+                            out.add(want(CARRION, meal.getUUID(), drive.strength(), mealTier(), meal.getUUID(), nutritionBand()));
                         }
                     } else {
                         logDecision("carrion", meal, drive, true);
@@ -771,7 +771,7 @@ public final class Cannibalism extends DriveGoal {
                     if (plants == null) plants = plantFoodNearby();
                     if (!plants) {
                         logDecision("hunt", target, drive, true);
-                        out.add(want(HUNT, target.getUUID(), drive.strength(), Tier.ORDINARY, target.getUUID(), nutritionBand()));
+                        out.add(want(HUNT, target.getUUID(), drive.strength(), mealTier(), target.getUUID(), nutritionBand()));
                     }
                 } else {
                     logDecision("hunt", target, drive, fit);
@@ -780,6 +780,9 @@ public final class Cannibalism extends DriveGoal {
         }
         return refused;
     }
+
+    /** A meal it has in view, with no plant in reach, is as urgent as the hunger: a blind search for grass never outranks it. */
+    private Tier mealTier() { return entity.life().hungryUrgent() ? Tier.URGENT : Tier.ORDINARY; }
 
     /** What it smells and how badly it wants out of it: the body that reeks (or the wrapped one), the point to leave, and the desire. */
     private record Smell(@Nullable RemainsRot.Source worst, @Nullable RemainsEntity source, @Nullable YukkuriEntity wrap, Vec3 at, double excess, double desire) {

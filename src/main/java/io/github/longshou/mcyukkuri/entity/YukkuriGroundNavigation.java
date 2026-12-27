@@ -109,6 +109,10 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     private boolean tickingBedWake;
     private YukkuriEntity bedBlocker;
     private long bedBlockerTick = -1000;
+    /** Since when bodies have held this one inside its bed, and the last tick it still asked to leave. */
+    private long bedHeldSince, bedHeldTick = -1000;
+    /** How long an urgent walker waits for the way to open before it hops over whoever lies in it. */
+    private static final int BED_HELD_PATIENCE = 200;
     private int blockedWindows, turnSide, solidPlanned;
     private final Map<Long, Blocker> blockers = new LinkedHashMap<>();
     /** The encounter this walker is in (as keeper or yielder), the body it waits for, and whether it holds for it now. */
@@ -738,6 +742,9 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         if(SurfaceApproach.at(actor,targetDoor))return false;
         var candidates=bedBlockers(actor,bed,targetDoor);
         if(!candidates.isEmpty()){
+            if(now-bedHeldTick>40)bedHeldSince=now;
+            bedHeldTick=now;
+            if(now-bedHeldSince>=BED_HELD_PATIENCE&&urgentNestExit(actor)&&!birthInNest(actor,bed)&&hopOut(actor,targetDoor,candidates))return true;
             for(var blocker:candidates){
                 if(!blocker.life().isSleeping()&&blocker.directNavigation() instanceof YukkuriGroundNavigation bnav&&bnav.makingRoomFor(actor)){
                     bedBlocker=blocker;bedBlockerTick=now;
@@ -787,6 +794,20 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         }
         bedStep(rim,targetDoor,speed);
         return true;
+    }
+
+    /** Neither woken nor moving aside in time: over them, to the first clear ground at or past the door. */
+    private boolean hopOut(YukkuriEntity actor, Vec3 door, List<YukkuriEntity> blockers) {
+        var out = door.subtract(actor.position()).multiply(1, 0, 1).normalize();
+        for (double past = 0; past <= 1.5; past += .5) {
+            var to = door.add(out.scale(past));
+            var landing = actor.getBoundingBox().move(to.subtract(actor.position()));
+            if (!SurfaceApproach.supported(actor, to) || blockers.stream().anyMatch(b -> b.getBoundingBox().intersects(landing))) continue;
+            if (!Motor.hopOver(actor, to, "bed_hop_over")) continue;
+            GameplayLog.event(actor, "home", "nest exit hopped over blocker=#{} to={}", blockers.getFirst().getId(), GameplayLog.at(to));
+            return true;
+        }
+        return false;
     }
 
     /** Urgent reasons to leave a blocked nest (excludes low energy so a tired, fed body does not disturb night rest). */
