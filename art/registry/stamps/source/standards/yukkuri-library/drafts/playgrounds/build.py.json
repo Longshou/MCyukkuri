@@ -69,8 +69,8 @@
   ],
   "reads": {
     "files": {
-      "src/main/resources/assets/mcyukkuri/lang/en_us.json": "9a2d69016037d984963b549e0790c9535fc687f2",
-      "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "1b1ffb5a694d79c36cd35c56f99be827038a9ad8"
+      "src/main/resources/assets/mcyukkuri/lang/en_us.json": "6d859dc0615e2fb8add69baed97922ed640a8ab2",
+      "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "8aa5510c736e4c536277ca64209069d89657a614"
     }
   },
   "listed": {},

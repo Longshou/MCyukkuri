@@ -102,6 +102,17 @@ class DispositionTest {
         var plain = reckon(with(base(t, Group.STRAY), SpeciesLean.NEUTRAL, 1.0, 10, 0, false, false, Target.THING, false));
         var tool = reckon(with(base(t, Group.STRAY), SpeciesLean.NEUTRAL, 1.0, 10, 0, false, false, Target.THING, true));
         assertTrue(tool.guard() > plain.guard());
+
+        // A predator is never met with welcoming/polite peer calm even on first sight (fear=0); an angry fighter still keeps proud/insolent.
+        var friendly = new Temperament(55, 85, 70, 65, 60);
+        var predInput = with(base(friendly, Group.STRAY), SpeciesLean.NEUTRAL, 1.0, 0, 0, false, false, Target.PREDATOR, false);
+        var predAnswer = reckon(predInput);
+        assertTrue(predAnswer.guard() >= .75, "predator carries high guard even before any blow");
+        assertEquals(Tone.TIMID, tone(predAnswer, predInput, false, false, false));
+        assertEquals(Tone.PROUD, tone(predAnswer, predInput, true, false, true));
+        var clever = new Temperament(90, 60, 55, 50, 70);
+        var predClever = with(base(clever, Group.OWNED), SpeciesLean.NEUTRAL, 1.0, 0, 0, false, false, Target.PREDATOR, false);
+        assertEquals(Tone.CAREFUL, tone(reckon(predClever), predClever, false, false, false));
     }
 
     @Test void walkIsNotRushWhileSprintAndLungeAreAndPersonAttackMatchesSpec() {

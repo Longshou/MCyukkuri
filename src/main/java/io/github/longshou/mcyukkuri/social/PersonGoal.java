@@ -66,6 +66,7 @@ public final class PersonGoal extends DriveGoal {
     private long watchedFor = -1, spokenFor = -1, askedFor = -1, glancesFor = -1, actedFor = -1, shooReadyAt, puffAt;
     private String spokenReason = "";
     private UUID saidPerson;
+    private long saidMatter = -1;
     private final Set<String> saidKeys = new HashSet<>();
     private int glances;
 
@@ -253,11 +254,16 @@ public final class PersonGoal extends DriveGoal {
 
     // ---- its room ----------------------------------------------------------------------------------------------------------------
 
-    /** Claims one spoken key per person matter so restarting an act in the same stage/reason does not repeat the line. */
+    /** Claims one spoken key per person matter so restarting an act in the same stage/reason does not repeat the line, while a new matter after leaving can speak again. */
     private boolean claimSpeech(String key) {
         UUID who = from == null ? null : from.getUUID();
         if (who == null) return false;
-        if (!who.equals(saidPerson)) { saidPerson = who; saidKeys.clear(); }
+        long currentMatter = person().fix() != null ? person().matter() : saidMatter;
+        if (!who.equals(saidPerson) || currentMatter != saidMatter) {
+            saidPerson = who;
+            saidMatter = currentMatter;
+            saidKeys.clear();
+        }
         return saidKeys.add(key);
     }
 
@@ -289,7 +295,7 @@ public final class PersonGoal extends DriveGoal {
         boolean escalation = "came_running".equals(reason) || "keeps_following".equals(reason)
                 || "struck_me".equals(reason) || "struck_kin".equals(reason) || "struck_friend".equals(reason) || "sent_off".equals(reason);
         boolean firstRetreat = saidKeys.stream().noneMatch(k -> k.startsWith("draw_back:"));
-        // Most strangers watching a blow only watch or move away silently; only a timid or same-kind alarmed witness speaks.
+        // Most strangers watching a blow only watch or move away silently; only a timid alarmed witness speaks.
         boolean silentStranger = "struck_peer".equals(reason)
                 && !(body.life().personality().temperament().is(Gate.TIMID) && body.person().wariness() >= .55);
         String line = !silentStranger && (escalation || firstRetreat) && claimSpeech(PersonMath.Stage.DRAW_BACK.id() + ":" + reason)

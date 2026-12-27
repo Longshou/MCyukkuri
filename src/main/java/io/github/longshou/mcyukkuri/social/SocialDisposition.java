@@ -79,10 +79,16 @@ public final class SocialDisposition {
                 owned ? ownerTie(entity) : 0, owned ? ownerDread(entity, id) : 0, target, tool);
     }
 
+    private static Disposition.Target targetOf(YukkuriEntity entity, Entity other) {
+        if (other instanceof YukkuriEntity peer)
+            return peer.profile().dangerToYukkuri() && !entity.profile().dangerToYukkuri()
+                    ? Disposition.Target.PREDATOR : Disposition.Target.PEER;
+        return Disposition.Target.PERSON;
+    }
+
     public static Disposition.Answer disposition(YukkuriEntity entity, Entity other) {
-        var target = Disposition.Target.PERSON;
-        if (other instanceof YukkuriEntity) target = Disposition.Target.PEER;
-        return disposition(entity, other, entity.life().personality().relation(other == null ? null : other.getUUID()), target, false);
+        return disposition(entity, other, entity.life().personality().relation(other == null ? null : other.getUUID()),
+                targetOf(entity, other), false);
     }
 
     public static Disposition.Answer disposition(YukkuriEntity entity, Entity other, Relation relation, Disposition.Target target, boolean tool) {
@@ -97,9 +103,7 @@ public final class SocialDisposition {
 
     /** Single settled tone id for both Performances row selection and dialogue. */
     public static String tone(YukkuriEntity entity, Entity other) {
-        var target = Disposition.Target.PERSON;
-        if (other instanceof YukkuriEntity) target = Disposition.Target.PEER;
-        return tone(entity, other, target, false);
+        return tone(entity, other, targetOf(entity, other), false);
     }
 
     public static String tone(YukkuriEntity entity, Entity other, Disposition.Target target, boolean tool) {

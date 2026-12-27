@@ -56,9 +56,8 @@ public final class PersonAwareness {
     private Stage stage = Stage.NOTICED;
     private String reason = "stranger_near";
     private String harmedKind = "";
-    private boolean harmedSameSpecies;
     private double wary, alert, minded, prevClosing, lastDistance = Double.MAX_VALUE;
-    private long lookAt, stirredAt, stageAt = -1, seenAt, quietTicks, quietAt = -1, followingTicks, personAttackReadyAt, rushAt = Long.MIN_VALUE / 2;
+    private long lookAt, stirredAt, matter, stageAt = -1, seenAt, quietTicks, quietAt = -1, followingTicks, personAttackReadyAt, rushAt = Long.MIN_VALUE / 2;
     private boolean lastScanFound;
     private YukkuriEntity ward;
     private LivingEntity sentBy;
@@ -90,7 +89,7 @@ public final class PersonAwareness {
     public Stage stage() { return fix() == null ? Stage.NOTICED : stage; }
     public String reason() { return fix() == null ? "stranger_near" : reason; }
     public String harmedKind(UUID person) { return harmedBy != null && harmedBy.equals(person) ? harmedKind : ""; }
-    public boolean harmedSameSpecies() { return harmedBy != null && harmedSameSpecies; }
+    public long matter() { return matter; }
     public boolean canStrikePerson() { return now() >= personAttackReadyAt; }
     public void recordPersonStrike(int cooldownTicks) { personAttackReadyAt = now() + Math.max(1, cooldownTicks); }
     public double wariness() { return wary; }
@@ -169,6 +168,7 @@ public final class PersonAwareness {
         boolean same = prev != null && prev.id().equals(person.getUUID());
         boolean continuous = awake && same && lastScanFound && prev.perceived() && now - seenAt <= LIVE;
         if (prev != null && !same) {
+            matter++;
             minded = 0;
             rawAttitude = Attitude.EASY;
             stage = Stage.NOTICED;
@@ -178,17 +178,20 @@ public final class PersonAwareness {
             followingTicks = 0;
             rushAt = Long.MIN_VALUE / 2;
             harmedKind = "";
-            harmedSameSpecies = false;
             harmedBy = null;
             reason = body.life().personality().relation(person.getUUID()).closeness() >= BondLevels.TRUST_AT_20
                     ? "known_near" : "stranger_near";
         } else if (prev == null) {
+            matter++;
             rawAttitude = Attitude.EASY;
             stage = Stage.NOTICED;
             stageAt = now;
             prevClosing = 0;
             lastDistance = Double.MAX_VALUE;
             followingTicks = 0;
+            rushAt = Long.MIN_VALUE / 2;
+            harmedKind = "";
+            harmedBy = null;
             reason = body.life().personality().relation(person.getUUID()).closeness() >= BondLevels.TRUST_AT_20
                     ? "known_near" : "stranger_near";
         }
@@ -216,14 +219,16 @@ public final class PersonAwareness {
     public void harmed(LivingEntity person, YukkuriEntity victim) {
         if (!PunishmentReaction.isHuman(person) || body.pet().ownedBy(person.getUUID()) || !minds() || victim == null) return;
         String kind = classifyHarm(victim);
-        boolean sameSpecies = body.getVariant() == victim.getVariant();
         perceive(person, true);
+        boolean keepStronger = person.getUUID().equals(harmedBy) && PersonMath.harmRank(harmedKind) > PersonMath.harmRank(kind);
         harmedBy = person.getUUID();
-        harmedKind = kind;
-        harmedSameSpecies = sameSpecies;
-        reason = kind;
+        if (!keepStronger) {
+            harmedKind = kind;
+            reason = kind;
+        }
         // Strangers watching a blow start wary (calm ones watch or step aside) without downgrading an ongoing retreat.
-        stage = "struck_peer".equals(kind) || "struck_known".equals(kind)
+        String effective = harmedKind;
+        stage = "struck_peer".equals(effective) || "struck_known".equals(effective)
                 ? (stage.ordinal() > Stage.WARY.ordinal() ? stage : Stage.WARY)
                 : Stage.DRAW_BACK;
         stageAt = now();
@@ -293,7 +298,6 @@ public final class PersonAwareness {
         evidence.clear();
         harmedBy = null;
         harmedKind = "";
-        harmedSameSpecies = false;
         reason = "stranger_near";
         lastScanFound = false;
         wary = alert = minded = prevClosing = 0;

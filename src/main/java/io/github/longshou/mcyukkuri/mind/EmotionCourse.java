@@ -1616,10 +1616,14 @@ public final class EmotionCourse {
         // No line to say: the course's own face already shows; a face-only hold would calm to a milder face and bounce back (G2/T2).
         if (event.isEmpty()) return true;
         // A line a running hold turned away was not said: it asks again when the body is calm, instead of spending its clock.
-        // Later lines of a feeling keep the single settled tone of the feeling and its cause (never a second reckoning).
+        // Later lines of a feeling keep the single settled tone of the feeling and its cause (never a second reckoning);
+        // in terror aftermath a bold non-slave still bluffs it off ("proud") instead of being flattened to timid by TERROR's own subdued state.
         Entity target = aboutEntity();
+        String tone = kind == Kind.TERROR && !entity.settlement().society().slave()
+                && entity.life().personality().temperament().is(Gate.BOLD)
+                ? "proud" : Performances.tone(entity, target);
         return entity.showReactionTone(event.equals("mourn_sob") || event.equals("mourn_sob_cold") ? "cry" : stageFace(), event,
-                FaceRules.Tier.MEDIUM, target, Performances.tone(entity, target));
+                FaceRules.Tier.MEDIUM, target, tone);
     }
 
     /**

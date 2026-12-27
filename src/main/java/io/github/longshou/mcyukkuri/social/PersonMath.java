@@ -44,6 +44,18 @@ public final class PersonMath {
     /** Past its room a person fades from the mind over this distance (blocks). */
     private static final double FADES = 9;
 
+    /** Severity rank of harm reasons so a stranger blow never downgrades an already-remembered self/kin/friend blow by the same person. */
+    public static int harmRank(String kind) {
+        return switch (kind == null ? "" : kind) {
+            case "struck_me" -> 5;
+            case "struck_kin" -> 4;
+            case "struck_friend" -> 3;
+            case "struck_known" -> 2;
+            case "struck_peer" -> 1;
+            default -> 0;
+        };
+    }
+
     private PersonMath() {}
 
     public static Attitude attitude(Reading r, Attitude held) {

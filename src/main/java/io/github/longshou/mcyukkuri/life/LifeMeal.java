@@ -840,7 +840,8 @@ final class LifeMeal {
                 if (softened) line = face.equals("closed_smile") ? fedLine : "";
                 boolean shown = !coughing() && (!eater.body().sick() || !harmful)
                         && (harmful ? eater.showReaction(face, line, FaceRules.Tier.MEDIUM)
-                            : eater.showAmbient(face, "", waste || grass && !liked && !unhappy || preparedMeal ? 100 : SWALLOW_TICKS));
+                            : eater.showAmbient(face, "", waste || grass && !liked && !unhappy || preparedMeal
+                                    || (meltFace == null && finishFace == null && !line.isEmpty()) ? 100 : SWALLOW_TICKS));
                 if (shown && !harmful && !line.isEmpty()) {
                     // The jeer is heard by the pile's keepers when it really plays (a deferred line plays later), who answer by their own stats.
                     if (line.equals("food_delight_bandit")) {

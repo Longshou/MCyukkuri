@@ -17,6 +17,7 @@ import io.github.longshou.mcyukkuri.pet.CommandMath;
 import io.github.longshou.mcyukkuri.pet.rules.HouseRule;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath;
 import io.github.longshou.mcyukkuri.settlement.GroupPits;
+import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.social.WakeMath;
@@ -1321,7 +1322,9 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         if (!legs.isEmpty()) {
             blocker.getLookControl().setLookAt(walker, 30, 30);
             String lookReason = person
-                    ? (blocker.pet().ownedBy(walker.getUUID()) ? "known_near" : "stranger_near")
+                    ? (blocker.pet().ownedBy(walker.getUUID())
+                            || blocker.life().personality().relation(walker.getUUID()).closeness() >= BondLevels.TRUST_AT_20
+                            ? "known_near" : "stranger_near")
                     : (walker instanceof YukkuriEntity y && Bonds.careOrMate(blocker, y) ? "peer_known" : "peer_stranger");
             var lookFacts = Facts.of("").band(deference > .5 ? "deferent" : "plain")
                     .reason(lookReason).phase("looked")

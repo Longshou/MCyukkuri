@@ -16116,6 +16116,12 @@
           "row": "anger_idle_annoyed_medium"
         },
         {
+          "when": {
+            "tone": "timid"
+          },
+          "row": "fear_idle_concerned_medium"
+        },
+        {
           "row": "joy_idle_closed_smile_medium"
         }
       ]
@@ -16510,6 +16516,12 @@
             "tone": "insolent"
           },
           "row": "joy_idle_smug_medium"
+        },
+        {
+          "when": {
+            "tone": "timid"
+          },
+          "row": "fear_idle_concerned_medium"
         },
         {
           "row": "joy_idle_closed_smile_short"

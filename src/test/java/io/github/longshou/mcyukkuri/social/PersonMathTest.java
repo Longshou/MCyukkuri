@@ -105,5 +105,11 @@ class PersonMathTest {
         assertNotEquals(Attitude.INGRATIATE, attitude(ownedEmpty, null));
         var harmed = new Reading(.30, 0, 0, .80, .80, 0, 0, 4, .10, 0, true, false);
         assertNotEquals(Attitude.CURIOUS, attitude(harmed, null));
+
+        assertTrue(harmRank("struck_me") > harmRank("struck_kin"));
+        assertTrue(harmRank("struck_kin") > harmRank("struck_friend"));
+        assertTrue(harmRank("struck_friend") > harmRank("struck_known"));
+        assertTrue(harmRank("struck_known") > harmRank("struck_peer"));
+        assertTrue(harmRank("struck_peer") > harmRank("stranger_near"));
     }
 }

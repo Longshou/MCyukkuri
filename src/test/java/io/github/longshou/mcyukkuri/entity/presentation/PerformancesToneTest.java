@@ -50,4 +50,11 @@ class PerformancesToneTest {
         assertEquals("insolent", Performances.KinTone.resolve(kin(harsh, Group.WILD, 0), true, false, true));
         assertEquals("welcoming", Performances.KinTone.resolve(kin(timid, Group.WILD, 0), true, false, false));
     }
+
+    @Test void timidParentCareRowsShowConcerned() {
+        for (var semantic : new String[] {"joy.care_accept", "joy.kin_feed"}) {
+            String row = Moments.performanceRow(semantic, Facts.of("parent_accept_care").tone("timid"));
+            assertEquals("concerned", Moments.face(row, 0, Moments.familyFace(Moments.performanceFamily(semantic))), semantic);
+        }
+    }
 }

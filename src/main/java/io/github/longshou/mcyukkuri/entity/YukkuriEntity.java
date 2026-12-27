@@ -1790,7 +1790,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     private void startReaction(String expression, String dialogue, int ticks, FaceRules.Tier tier, int hold, List<FaceRules.Lead> lead) {
         if (waitingLine != null && waitingLine.rank() != SpeechTurn.Rank.URGENT
                 && SpeechTurn.endsWaiting(waitingLine.line().number(), releasedLine, dialogue)
-                && (dialogue == null || dialogue.isEmpty() || ownerLine()
+                && (reactionDecorative || dialogue == null || dialogue.isEmpty() || ownerLine()
                         || SpeechTurn.Rank.of(NativeDialogue.priority(dialogue), NativeDialogue.priority(dialogue) >= 3, false, false)
                                 .compareTo(waitingLine.rank()) >= 0)) endWaiting("reaction_replaced");
         reactionStartedAt = level().getGameTime();

@@ -10,7 +10,7 @@ import static io.github.longshou.mcyukkuri.social.Temperament.ramp;
  * All inputs come from existing traits, identity, species leans, age, prior history and relationship state; no new stat.
  */
 public final class Disposition {
-    public enum Target { PERSON, PEER, THING }
+    public enum Target { PERSON, PEER, THING, PREDATOR }
 
     public enum Group { WILD, STRAY, OWNED, SLAVE, OTHER }
 
@@ -58,6 +58,7 @@ public final class Disposition {
     public static double strangerGuard(Inputs i) {
         var t = i.temperament();
         double timid = t.timid();
+        if (i.target() == Target.PREDATOR) return Math.clamp(.75 + .20 * timid, 0, 1);
         double base = switch (i.target()) {
             case PEER -> switch (i.group()) {
                 case WILD -> .14 + .16 * timid;
@@ -66,7 +67,7 @@ public final class Disposition {
                 case SLAVE -> .16 + .16 * timid;
                 case OTHER -> .06 + .10 * timid;
             };
-            case PERSON, THING -> switch (i.group()) {
+            case PERSON, THING, PREDATOR -> switch (i.group()) {
                 case WILD -> .50 + .35 * timid;
                 case STRAY -> .20 + .34 * timid;
                 case OWNED -> .06 + .24 * timid;

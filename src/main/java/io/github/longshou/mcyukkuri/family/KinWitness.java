@@ -430,7 +430,7 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
         }
         if (!mobile) return;
         stopMoving();
-        phase = Phase.PLEAD; kin = young; actor = person; reaction = chosen; stage = 1; shoves = 0; blow = false; liftAlarm = false; liftAlarm = true;
+        phase = Phase.PLEAD; kin = young; actor = person; reaction = chosen; stage = 1; shoves = 0; blow = false; liftAlarm = true;
         since = body.level().getGameTime(); nextBeat = since + clip(chosen, 1).durationTicks();
         body.drive().urgent();
     }
