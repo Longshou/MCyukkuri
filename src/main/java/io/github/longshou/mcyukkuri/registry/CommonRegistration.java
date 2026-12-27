@@ -57,6 +57,7 @@ import io.github.longshou.mcyukkuri.network.ShopRowPayload;
 import io.github.longshou.mcyukkuri.network.MuseumMenuPayload;
 import io.github.longshou.mcyukkuri.network.PlaytestMarkPayload;
 import io.github.longshou.mcyukkuri.network.ShopInfoPayload;
+import io.github.longshou.mcyukkuri.network.HandPayload;
 import io.github.longshou.mcyukkuri.network.WheelPayload;
 import io.github.longshou.mcyukkuri.network.CarrierPayload;
 import io.github.longshou.mcyukkuri.status.Reactions;
@@ -128,6 +129,7 @@ public final class CommonRegistration {
         modBus.addListener(EventPriority.NORMAL, false, RegisterPayloadHandlersEvent.class, PlaytestMarkPayload::register);
         modBus.addListener(EventPriority.NORMAL, false, RegisterPayloadHandlersEvent.class, CarrierPayload::register);
         modBus.addListener(EventPriority.NORMAL, false, RegisterPayloadHandlersEvent.class, WheelPayload::register);
+        modBus.addListener(EventPriority.NORMAL, false, RegisterPayloadHandlersEvent.class, HandPayload::register);
 
         NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, RegisterCommandsEvent.class, YukkuriCommands::register);
 

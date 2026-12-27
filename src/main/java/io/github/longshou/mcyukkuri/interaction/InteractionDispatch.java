@@ -16,7 +16,6 @@ import io.github.longshou.mcyukkuri.item.NotebookItem;
 import io.github.longshou.mcyukkuri.item.OperationToolItem;
 import io.github.longshou.mcyukkuri.item.SwaddleItem;
 import io.github.longshou.mcyukkuri.social.BondLevels;
-import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.DailyLife;
 import io.github.longshou.mcyukkuri.social.OwnerFear;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
@@ -82,7 +81,7 @@ public final class InteractionDispatch {
         if(target.pet().busy())return "busy";
         return target.isPassenger()?"carried":null;
     }
-    /** The swaddle cloth in hand puts it on; taking it off is the wheel's one item (取下襁褓布). */
+    /** The swaddle cloth in hand puts it on; taking a swaddle off, the leaf of a wild young included, is the wheel's one item (脱下襁褓). */
     public static boolean fitWear(Player player,YukkuriEntity target,ItemStack stack){
         if(!requireReach(player,target,3))return false;
         if(!ownsPet(player,target)){
@@ -317,12 +316,12 @@ public final class InteractionDispatch {
             reason = contactRefusal(target);
             if (reason != null) return reason;
         }
-        // A roll takes over this player's own supine hold (OperationLife.laidOutBy) after the same contact pause, instead of waiting for it to end.
-        boolean handover=action==CareAction.ROLL&&operation.laidOutBy(player);
-        reason=action.shears()?(operation.toolReady(false)?null:"busy"):held||handover?operation.heldRefusal():operation.startRefusal();
+        // A roll or a lift takes over this player's own supine hold (OperationLife.laidOutBy) after the same contact pause, instead of waiting for it to end.
+        boolean handover=(action==CareAction.ROLL||action==CareAction.LIFT)&&operation.laidOutBy(player);
+        reason=action.shears()?(operation.toolReady(false)?null:"busy"):held||handover?operation.heldRefusal(action):operation.startRefusal();
         if(reason!=null)return reason;
         if(action.shears()&&!player.getMainHandItem().is(Tags.Items.TOOLS_SHEAR))return "tool";
-        if(action==CareAction.ASK||action==CareAction.ASK_GOOD||action==CareAction.QUESTION||action==CareAction.ABANDON||action==CareAction.UNWRAP||action==CareAction.PRAISE||action.command()){
+        if(action==CareAction.ASK||action==CareAction.ASK_GOOD||action==CareAction.QUESTION||action==CareAction.ABANDON||action==CareAction.UNWRAP&&!target.leafSwaddle().worn()||action==CareAction.PRAISE||action.command()){
             if(!ownsPet(player,target))return "owner";
         }
         if(voiced&&!ownsPet(player,target))return "owner";
@@ -335,7 +334,6 @@ public final class InteractionDispatch {
         var life=target.life();
         var personality=life.personality();
         return switch(action){
-            case LIFT -> target.isPanicking()||!Bonds.acceptsLift(target,player.getUUID())?"fear":null;
             case RUB -> target.isPanicking()||!gentleOwnerContact(player,target)
                     ||!target.pet().owned(player)&&personality.fear(player.getUUID())>=BondLevels.AFFECTION_FEAR_LIMIT?"fear"
                     : life.hasUrgentNeed()||life.isSleeping()||life.mealTicks()>0?OCCUPIED:null;
@@ -360,7 +358,7 @@ public final class InteractionDispatch {
             case REMOVE_BADGE -> target.pet().busy() ? OCCUPIED
                     : target.pet().visibleGrade() == BadgeGrade.NONE ? "badge"
                     : !(ownsPet(player, target) || target.pet().collectible()) ? "owner" : null;
-            case UNWRAP -> target.pet().care().swaddled()?null:"swaddle";
+            case UNWRAP -> target.leafSwaddle().worn()||target.pet().care().swaddled()?null:"swaddle";
             case TRIM_HAIR, CUT_LEFT, CUT_RIGHT -> (~target.body().hairLoss()&action.hairParts())!=0?null:"hair";
             case STERILIZE -> !target.family().adult()||target.family().sterile()||target.family().stimulation()==0?"condition":null;
             case CUT_STEM, BOTTLE_STEM -> DetachedStemBlockEntity.cutRefusal(target, player, action == CareAction.BOTTLE_STEM);

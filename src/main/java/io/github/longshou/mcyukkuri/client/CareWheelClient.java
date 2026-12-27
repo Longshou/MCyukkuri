@@ -23,8 +23,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * The care wheel's key (default R, rebindable): holding it aims at the individual under the crosshair, shows {@link CareWheelHud} at
- * once and asks the server what applies to it; releasing the key runs the action the pointer is on. While the wheel is open the mouse
+ * The care wheel's key (default R, rebindable): holding it aims at the individual under the crosshair, or the one in the player's hand,
+ * shows {@link CareWheelHud} at once and asks the server what applies to it; releasing the key runs the action the pointer is on, and
+ * the wheel is gone with the key whatever was chosen. While the wheel is open the mouse
  * moves its pointer instead of the camera, and attacking, using and the hotbar wheel are held back so nothing else happens by accident.
  */
 final class CareWheelClient {
@@ -61,10 +62,9 @@ final class CareWheelClient {
     private static void tick(ClientTickEvent.Post event) {
         var mc = Minecraft.getInstance();
         if (CareWheelHud.active()) {
-            // A press while the wheel is up is not a new wheel; it counts as the press a follow-up wheel waits for, even a tap shorter than a tick.
-            boolean clicked = false;
-            while (KEY.consumeClick()) clicked = true;
-            CareWheelHud.tick(clicked);
+            // The held key repeats its press; that is not a new wheel.
+            while (KEY.consumeClick()) { }
+            CareWheelHud.tick();
             // A wheel that gave up while the key is still held (the server only answered with a message) opens no new one until it is let go.
             if (!CareWheelHud.active() && KEY.isDown()) spent = true;
             return;
@@ -78,7 +78,7 @@ final class CareWheelClient {
             // Only a key that is still down opens it (a tap shorter than a tick has nothing to hold).
             if (mc.screen != null || mc.player == null || mc.level == null || !KEY.isDown()) continue;
             // Nothing aimed at: the yard wheel (the server answers with a message when none of the player's pets is in earshot).
-            var target = pick(mc);
+            var target = HandHoldClient.held() instanceof YukkuriEntity held ? held : pick(mc);
             CareWheelHud.begin(target == null ? WheelService.NO_TARGET : target.getId(), target == null ? Component.empty() : target.getDisplayName());
             PacketDistributor.sendToServer(new WheelPayload.Open(target == null ? WheelService.NO_TARGET : target.getId()));
         }
@@ -96,7 +96,8 @@ final class CareWheelClient {
         CareWheelHud.answer(sync, entity == null ? Component.empty() : entity.getDisplayName());
     }
 
-    private static YukkuriEntity pick(Minecraft mc) {
+    /** The individual under the crosshair within the voice's reach, null when there is none or a wall is in the way. */
+    static YukkuriEntity pick(Minecraft mc) {
         var player = mc.player;
         var from = player.getEyePosition();
         var look = player.getViewVector(1);

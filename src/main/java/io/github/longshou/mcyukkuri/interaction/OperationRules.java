@@ -16,5 +16,19 @@ final class OperationRules {
     /** Drug sleep stays limp and uninterrupted through physical handling; normal sleepers and awake bodies still settle life state. */
     static boolean interruptsLifeOnContact(boolean drugAsleep) { return !drugAsleep; }
 
+    /** The length of a hold that has none: the player's own hand on a body, which only the player ends. */
+    static final int UNTIL_LET_GO = Integer.MAX_VALUE;
+
+    /**
+     * Which of its beats (1 to 3) a body in a strange hand shows at this tick of the hold, 0 for none: three within the first seven
+     * seconds, then one every six seconds for as long as the hand holds on.
+     */
+    static int liftBeat(int elapsed) {
+        if (elapsed == 45) return 1;
+        if (elapsed == 95) return 2;
+        if (elapsed < 135 || (elapsed - 135) % 120 != 0) return 0;
+        return elapsed == 135 ? 3 : 1 + ((elapsed - 135) / 120 - 1) % 3;
+    }
+
     private OperationRules() {}
 }
