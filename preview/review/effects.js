@@ -32,14 +32,15 @@ export async function loadEmote(scene, height, size) {
     scene.add(symbol);
     const temple = actorMesh(scene, new THREE.MeshBasicMaterial({map: atlas, alphaTest: .5, side: THREE.DoubleSide, vertexColors: true}));
     return {
-        // MomentEmote.java: above the head what the step names, at the temple a mark of the step or of the face, on the plane of the eye card.
+        // MomentEmote.java: above the head what the step names, on the face a mark of the step or of the face, on the plane of the eye cards.
         set(id, faceMark, vertices, eyes) {
             const named = icons.get(id);
-            const mark = named?.eye ? named : icons.get(faceMark);
-            const corners = mark && eyes[mark.eye];
-            temple.visible = Boolean(corners);
-            if (corners) updateMesh(temple, templeQuad(mark, corners, vertices, columns, rows), false);
-            symbol.visible = Boolean(named) && !named.eye;
+            const mark = named?.pieces ? named : icons.get(faceMark);
+            const quads = (mark?.pieces ?? []).filter(piece => eyes[piece.eye])
+                .flatMap(piece => markQuad(piece, mark.lift, eyes[piece.eye], vertices, columns, rows));
+            temple.visible = quads.length > 0;
+            if (quads.length) updateMesh(temple, quads, false);
+            symbol.visible = Boolean(named) && !named.pieces;
             if (!symbol.visible) return;
             const [x, y] = named.cell;
             const uv = geometry.attributes.uv;
@@ -53,12 +54,12 @@ export async function loadEmote(scene, height, size) {
     };
 }
 
-function templeQuad({cell, spot}, corners, vertices, columns, rows) {
+function markQuad({cell, spot}, lift, corners, vertices, columns, rows) {
     const at = index => new THREE.Vector3(vertices[index * 8], vertices[index * 8 + 1], vertices[index * 8 + 2]);
     const corner = at(corners[0]);
     const right = at(corners[1]).sub(corner).divideScalar(15);
     const down = at(corners[2]).sub(corner).divideScalar(12);
-    const front = down.clone().cross(right).setLength(6 * right.length());
+    const front = down.clone().cross(right).setLength(lift * right.length());
     corner.add(front).addScaledVector(right, spot[0]).addScaledVector(down, spot[1]);
     const quad = [];
     for (const [x, y] of [[0, 0], [0, 1], [1, 1], [0, 0], [1, 1], [1, 0]]) {
