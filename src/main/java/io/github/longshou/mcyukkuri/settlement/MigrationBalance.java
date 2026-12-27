@@ -45,6 +45,7 @@ final class MigrationBalance {
             boolean stray,
             boolean settledCooldown,
             boolean tooWeakToWalk,
+            boolean knowsGoodSite,
             // Decision-maker character (0..100) and tenure at the current den
             int boldness,
             int intelligence,
@@ -58,7 +59,7 @@ final class MigrationBalance {
                                  int boldness, int intelligence, int attachment, double tenureDays) {
             return new Inputs(true, 0, 0, 0, 0, threat, threatScale, patchouliLeader, weightedDeaths, populationWithRecent,
                     homelessShare, huntFails, crowded, famineDays, shortDays, failDays, false, false,
-                    0, hasNewbornOrEgg, winter, sickOrHurtCount, householdSize, false, settledCooldown, tooWeakToWalk,
+                    0, hasNewbornOrEgg, winter, sickOrHurtCount, householdSize, false, settledCooldown, tooWeakToWalk, false,
                     boldness, intelligence, attachment, tenureDays);
         }
 
@@ -67,11 +68,12 @@ final class MigrationBalance {
                                 int populationWithRecent, boolean denLeaking, boolean denDestroyed,
                                 float storeDays, boolean hasNewbornOrEgg, boolean winter, int sickOrHurtCount,
                                 int householdSize, boolean stray, boolean settledCooldown, boolean tooWeakToWalk,
+                                boolean knowsGoodSite,
                                 int boldness, int intelligence, int attachment, double tenureDays) {
             return new Inputs(false, emptyTrips, hungryDays, storeShrunk, bareGround, threat, threatScale, patchouliLeader,
                     weightedDeaths, populationWithRecent, 0, 0, false, 0, 0, 0, denLeaking, denDestroyed,
                     storeDays, hasNewbornOrEgg, winter, sickOrHurtCount, householdSize, stray, settledCooldown,
-                    tooWeakToWalk, boldness, intelligence, attachment, tenureDays);
+                    tooWeakToWalk, knowsGoodSite, boldness, intelligence, attachment, tenureDays);
         }
     }
 
@@ -161,14 +163,17 @@ final class MigrationBalance {
             homeless = in.denDestroyed() ? 0.45f : 0f;
             famine = in.famineDays() >= 2 ? 0.5f : 0f;
 
-            float storeHold = Math.min(0.55f, Math.max(0f, in.storeDays()) * 0.22f);
+            // When home ground is already known bare and a richer meadow is remembered, stored food becomes travel
+            // rations and moving is no longer a leap into the dark.
+            boolean knownRichEscape = in.knowsGoodSite() && in.bareGround() >= 0.45f;
+            float storeHold = Math.min(0.55f, Math.max(0f, in.storeDays()) * 0.22f) * (knownRichEscape ? 0.35f : 1f);
             float newbornHold = in.hasNewbornOrEgg() ? 0.35f : 0f;
             float winterHold = in.winter() ? 0.55f : 0f;
             float sickHold = 0.30f * sickShare;
             float attachHold = in.stray() ? 0f : 0.10f + 0.22f * attachNorm + 0.05f * (float) Math.min(3.0, Math.max(0.0, in.tenureDays()));
             hold = storeHold + newbornHold + winterHold + sickHold + attachHold;
 
-            float base = in.stray() ? 0.78f : 1.0f;
+            float base = (in.stray() ? 0.78f : 1.0f) - (knownRichEscape ? 0.18f : 0f);
             threshold = Math.clamp(base - (boldness - 50) / 250f - (intel - 50) / 400f
                     + (in.stray() ? 0f : (attach - 50) / 333f), 0.55f, 1.55f);
             if (in.settledCooldown()) blocked = "settled";

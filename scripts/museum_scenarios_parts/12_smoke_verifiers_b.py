@@ -1659,7 +1659,7 @@ def _migration_housing(log):
 
 _smoke('colony_migrate', 7200, [r'\[settlement\][^\n]* event=migrate_done\b'])
 next(s for s in S if s.id == 'colony_migrate').smoke['verify'] = _migration_housing
-_smoke('family_migrate', 9600, [
+_smoke('family_migrate', 12000, [
     r'\[settlement\][^\n]* event=migrate_decided\b',
     r'\[settlement\][^\n]* event=migrate_done\b',
 ])

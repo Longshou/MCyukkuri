@@ -524,7 +524,8 @@ final class Migration {
             score = MigrationBalance.evaluate(MigrationBalance.Inputs.household(
                     c.emptyTrips, c.hungryDays, storeShrunk, c.bareGround, group.threat, scale, patchouli,
                     weighted, members.size() + recent, leaking, destroyed, storeDays, newbornOrEgg, winter,
-                    sick, members.size(), stray, settledCooldown, tooWeak, bold, intel, attach, tenureDays), recent);
+                    sick, members.size(), stray, settledCooldown, tooWeak, !c.goodSites.isEmpty(),
+                    bold, intel, attach, tenureDays), recent);
         }
         return new Pressure(score.deaths(), score.famine(), score.predators(), score.homeless(),
                 score.wornOut(), score.crowded(), score.threshold(), recent, score);
