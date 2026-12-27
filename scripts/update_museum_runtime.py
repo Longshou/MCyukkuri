@@ -13,8 +13,43 @@ from pathlib import Path, PurePosixPath
 import shutil
 import subprocess
 import tarfile
+import time
 import uuid
 import zipfile
+
+
+NET_ATTEMPTS = 4
+NET_BACKOFF_S = (2, 5, 10)
+TRANSIENT_NET_MARKERS = (
+    'failed to connect', 'could not resolve host', 'connection reset', 'connection refused',
+    'connection timed out', 'timed out', 'timeout', 'eof', 'tls', 'ssl', 'http 500',
+    'http 502', 'http 503', 'http 504', 'network is unreachable', 'i/o timeout', 'error connecting',
+)
+
+
+def is_transient_net_error(text):
+    low = (text or '').lower()
+    return any(marker in low for marker in TRANSIENT_NET_MARKERS)
+
+
+def run_retry(args, *, root=None, attempts=NET_ATTEMPTS, backoff=NET_BACKOFF_S, clean_dir=None):
+    """Run a network CLI command, retrying transient network drops with backoff."""
+    cwd = ROOT if root is None else root
+    for attempt in range(1, attempts + 1):
+        done = subprocess.run(args, cwd=cwd, text=True, encoding='utf-8', capture_output=True)
+        if done.returncode == 0:
+            return done.stdout.strip()
+        msg = (done.stderr or done.stdout).strip()
+        if attempt < attempts and is_transient_net_error(msg):
+            if clean_dir is not None and Path(clean_dir).is_dir():
+                shutil.rmtree(clean_dir, ignore_errors=True)
+                Path(clean_dir).mkdir(parents=True, exist_ok=True)
+            wait = backoff[min(attempt - 1, len(backoff) - 1)]
+            print(f'network drop during {" ".join(args[:3])} ({attempt}/{attempts}); retrying in {wait}s: '
+                  f'{msg.splitlines()[-1] if msg else "unknown"}', flush=True)
+            time.sleep(wait)
+            continue
+        raise subprocess.CalledProcessError(done.returncode, args, output=done.stdout, stderr=done.stderr)
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -60,8 +95,8 @@ def build_run(root, target):
     """The newest Build run whose commit matches target on every Build path. GitHub runs Build for the tip of a push
     whose range touches a Build path, so that tip can be a docs-only commit; a later docs-only push inherits it."""
     paths = build_paths(root, target)
-    runs = json.loads(command('gh', 'run', 'list', '--workflow', 'build.yml', '--branch', 'main',
-                              '--json', 'databaseId,status,conclusion,headSha', '-L', str(BUILD_RUNS), root=root))
+    runs = json.loads(run_retry(['gh', 'run', 'list', '--workflow', 'build.yml', '--branch', 'main',
+                                 '--json', 'databaseId,status,conclusion,headSha', '-L', str(BUILD_RUNS)], root=root))
     return next((run for run in runs if run_matches(root, run, target, paths)), None)
 
 
@@ -175,7 +210,7 @@ def main():
     if command('git', 'diff', '--name-only', 'HEAD', '--', 'scripts', 'src'):
         parser.error('Commit or preserve script/source changes before selecting a matching CI runtime.')
     checkout = command('git', 'rev-parse', 'HEAD')
-    run = json.loads(command('gh', 'run', 'view', str(args.run), '--json', 'status,conclusion,headSha,headBranch,name,url'))
+    run = json.loads(run_retry(['gh', 'run', 'view', str(args.run), '--json', 'status,conclusion,headSha,headBranch,name,url']))
     if run['status'] != 'completed' or run['conclusion'] != 'success' or run['headBranch'] != 'main' or run['name'] != 'Build':
         parser.error('The selected run must be a completed successful main Build.')
     if not run_matches(ROOT, run, checkout, build_paths(ROOT, checkout)):
@@ -196,7 +231,8 @@ def main():
     update = ROOT / '.local/experimental-map/updates' / suffix
     artifact = update / 'artifact'
     artifact.mkdir(parents=True)
-    subprocess.run(['gh', 'run', 'download', str(args.run), '--name', f'mcyukkuri-runtime-{commit}', '--dir', str(artifact)], cwd=ROOT, check=True)
+    run_retry(['gh', 'run', 'download', str(args.run), '--name', f'mcyukkuri-runtime-{commit}', '--dir', str(artifact)],
+              root=ROOT, clean_dir=artifact)
     manifest = read_json(artifact / 'runtime-manifest.json')
     if manifest.get('commit') != commit or not manifest.get('resources'):
         parser.error('The downloaded runtime manifest does not match the selected commit.')

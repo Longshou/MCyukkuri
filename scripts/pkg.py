@@ -53,6 +53,15 @@ import update_museum_runtime as installer  # noqa: E402  (Build run matching sha
 MAIN = server.COMMON
 HOT_LAYERS = HERE / 'hot_layers.json'
 PUSH_ATTEMPTS = 5
+NET_ATTEMPTS = 4
+NET_BACKOFF_S = (2, 5, 10)
+TRANSIENT_NET_MARKERS = (
+    'failed to connect', 'could not resolve host', 'connection reset', 'connection refused',
+    'connection timed out', 'timed out', 'timeout', 'recv failure', 'send failure',
+    'rpc failed', 'tls', 'ssl', 'schannel', 'gnutls', 'http 500', 'http 502', 'http 503',
+    'http 504', 'http/2', 'unexpected disconnect', 'early eof', 'unable to access',
+    'network is unreachable', 'remote end hung up',
+)
 # A rebase can leave export stamps STALE while every output is still correct (the inputs' or an exporter's code hash
 # moved); land re-verifies those families and commits the refreshed stamps with this message.
 REFRESH_MESSAGE = 'Exports: refresh stamps after rebase (verify PASS)'
@@ -79,11 +88,27 @@ class Fail(SystemExit):
         super().__init__(f'pkg: {message}')
 
 
-def git(cwd, *args, check=True):
-    done = subprocess.run(['git', *args], cwd=cwd, text=True, encoding='utf-8', capture_output=True)
-    if check and done.returncode:
-        raise Fail(f'git {" ".join(args)} (in {cwd}) failed: {(done.stderr or done.stdout).strip()}')
-    return done.stdout.strip()
+def is_transient_net_error(text):
+    low = (text or '').lower()
+    return any(marker in low for marker in TRANSIENT_NET_MARKERS)
+
+
+def git(cwd, *args, check=True, retry_net=False):
+    attempts = NET_ATTEMPTS if retry_net else 1
+    for attempt in range(1, attempts + 1):
+        done = subprocess.run(['git', *args], cwd=cwd, text=True, encoding='utf-8', capture_output=True)
+        if not done.returncode:
+            return done.stdout.strip()
+        msg = (done.stderr or done.stdout).strip()
+        if retry_net and attempt < attempts and is_transient_net_error(msg):
+            wait = NET_BACKOFF_S[min(attempt - 1, len(NET_BACKOFF_S) - 1)]
+            print(f'pkg: git {args[0]} hit a transient network error ({attempt}/{attempts}); retrying in {wait}s: '
+                  f'{msg.splitlines()[-1] if msg else "unknown"}', flush=True)
+            time.sleep(wait)
+            continue
+        if check:
+            raise Fail(f'git {" ".join(args)} (in {cwd}) failed: {msg}')
+        return done.stdout.strip()
 
 
 def worktree_path(name):
@@ -500,17 +525,39 @@ def refresh_stamps(tree, gate):
                    'the package must re-export with `export.py --changed origin/main --write`')
 
 
-def check_tree(tree, scenes, local_smoke=False):
+def check_tree(tree, scenes, local_smoke=False, sync_info=None):
     """The landing gates of scripts/gates.py for this tree's changes, then the requested smoke scenes (never the whole
-    battery). The gates run from the table in this checkout against `tree`; a failure stops the landing. A selected
-    export-check gate is run here instead, because its check is also what re-verifies the stamps a rebase left STALE."""
+    battery). Passing gates are cached by git tree hash. When origin/main moved only on disjoint files, slow gates that
+    already passed on the author's branch tree are skipped (CI Build verifies the merged result); touching files run
+    incremental javac + unit tests (no --full). A selected export-check gate runs here to refresh STALE stamps."""
+    t0 = time.monotonic()
     changed = gates.changed_paths(tree, 'origin/main')
-    export_gate = next((gate for gate in gates.select(changed, 'land', tree=tree) if gate.name == 'export-check'), None)
+    selected = gates.select(changed, 'land', tree=tree)
+    skip = []
+    if sync_info and sync_info.get('main_moved') and sync_info.get('files_apart'):
+        prev_cached = gates.load_gate_cache(sync_info.get('branch_tree'))
+        # Skip slow gates the author already passed on the pre-sync branch tree; never skip one that was never run.
+        for gate in selected:
+            if not gate.quick and gate.name in prev_cached:
+                skip.append(gate.name)
+        if skip:
+            print(f'main moved on disjoint files; running quick gates only (skipping pre-checked: {", ".join(skip)}); '
+                  'CI Build verifies the merged tree', flush=True)
+    export_gate = next((gate for gate in selected if gate.name == 'export-check' and gate.name not in skip), None)
     if export_gate is not None:
-        refresh_stamps(tree, export_gate)
-    if gates.run_gates(changed, 'land', tree=tree, rev='origin/main',
-                       skip=('export-check',) if export_gate is not None else ()):
+        tree_hash = gates.clean_tree_hash(tree)
+        if tree_hash and 'export-check' in gates.load_gate_cache(tree_hash):
+            print(f'CACHED export-check (tree {tree_hash[:9]})', flush=True)
+            skip.append('export-check')
+        else:
+            refresh_stamps(tree, export_gate)
+            post_hash = gates.clean_tree_hash(tree)
+            if post_hash:
+                gates.record_gate_pass(tree, 'export-check', tree_hash=post_hash)
+            skip.append('export-check')
+    if gates.run_gates(changed, 'land', tree=tree, rev='origin/main', skip=tuple(skip)):
         raise Fail('gates.py failed')
+    print(f'check_tree gates finished in {time.monotonic() - t0:.1f}s', flush=True)
     if scenes:
         run_land_smoke(tree, scenes, local_smoke=local_smoke)
 
@@ -666,9 +713,11 @@ def stale_skip_worktree(tree, message):
 def sync_rebase(tree):
     """Rebase onto origin/main, resolving exporter-written conflicts commit by commit; `--ours` is main's side. A
     conflict that needs a person aborts the rebase, so the branch is left as it was and a rerun starts clean. A rebase that
-    refuses to overwrite files `git status` calls clean hit a stale skip-worktree bit: clear it and retry once."""
+    refuses to overwrite files `git status` calls clean hit a stale skip-worktree bit: clear it and retry once.
+    Returns True if any conflict had to be resolved."""
     done = subprocess.run(['git', 'rebase', '--empty=drop', 'origin/main'], cwd=tree, env=GIT_ENV, text=True, encoding='utf-8', capture_output=True)
     retried = False
+    had_conflict = False
     while done.returncode:
         message = done.stderr or done.stdout
         if not retried and 'would be overwritten' in message and not git(tree, 'status', '--porcelain'):
@@ -683,65 +732,96 @@ def sync_rebase(tree):
         if not conflict:
             subprocess.run(['git', 'rebase', '--abort'], cwd=tree, env=GIT_ENV, text=True, encoding='utf-8', capture_output=True)
             raise Fail(f'git rebase origin/main failed: {message.strip()}')
+        if any(not is_stamp(path) for path in conflict):
+            had_conflict = True
         try:
             resolve_generated(tree, conflict, '--ours')
         except Fail:
             subprocess.run(['git', 'rebase', '--abort'], cwd=tree, env=GIT_ENV, text=True, encoding='utf-8', capture_output=True)
             raise
         done = subprocess.run(['git', 'rebase', '--continue'], cwd=tree, env=GIT_ENV, text=True, encoding='utf-8', capture_output=True)
+    return had_conflict
 
 
 def sync_merge(tree):
     """Merge origin/main into a branch built from merges, resolving exporter-written conflicts; `--theirs` is main's side.
-    A conflict that needs a person aborts the merge, so a rerun starts clean."""
+    A conflict that needs a person aborts the merge, so a rerun starts clean. Returns True if any conflict was resolved."""
     done = subprocess.run(['git', 'merge', '--no-edit', 'origin/main'], cwd=tree, env=GIT_ENV, text=True, encoding='utf-8', capture_output=True)
+    had_conflict = False
     while done.returncode:
         conflict = unmerged(tree)
         if not conflict:
             subprocess.run(['git', 'merge', '--abort'], cwd=tree, env=GIT_ENV, text=True, encoding='utf-8', capture_output=True)
             raise Fail(f'git merge origin/main failed: {(done.stderr or done.stdout).strip()}')
+        if any(not is_stamp(path) for path in conflict):
+            had_conflict = True
         try:
             resolve_generated(tree, conflict, '--theirs')
         except Fail:
             subprocess.run(['git', 'merge', '--abort'], cwd=tree, env=GIT_ENV, text=True, encoding='utf-8', capture_output=True)
             raise
         done = subprocess.run(['git', 'merge', '--continue'], cwd=tree, env=GIT_ENV, text=True, encoding='utf-8', capture_output=True)
+    return had_conflict
 
 
 def sync_main(tree):
-    """Bring the landing onto origin/main. A branch that already contains it is left alone; a branch built from merges (art
-    branches merged into a wiring branch) merges origin/main instead of rebasing, because a rebase would replay each art commit
-    and conflict on generated exports; any other branch rebases as before. A conflict on exporter-written files is resolved
-    from main's side plus a re-run of their exporters; a hand-edited conflict stops with the files named."""
+    """Bring the landing onto origin/main. A branch that already contains it is left alone; a branch built from merges
+    merges origin/main instead of rebasing; any other branch rebases. Returns a summary dict describing whether
+    origin/main moved and whether both sides touched disjoint non-stamp files."""
+    branch_tree = git(tree, 'rev-parse', 'HEAD^{tree}')
     if not subprocess.run(['git', 'merge-base', '--is-ancestor', 'origin/main', 'HEAD'], cwd=tree).returncode:
-        return
+        return {'main_moved': False, 'files_apart': True, 'branch_tree': branch_tree}
+    base = git(tree, 'merge-base', 'origin/main', 'HEAD')
+    branch_files = {p for p in git(tree, 'diff', '--name-only', '--no-renames', base, 'HEAD').splitlines() if p and not is_stamp(p)}
+    main_files = {p for p in git(tree, 'diff', '--name-only', '--no-renames', base, 'origin/main').splitlines() if p and not is_stamp(p)}
+    t0 = time.monotonic()
     if git(tree, 'rev-list', '--merges', 'origin/main..HEAD'):
-        sync_merge(tree)
+        had_conflict = sync_merge(tree)
     else:
-        sync_rebase(tree)
+        had_conflict = sync_rebase(tree)
+    overlap = branch_files & main_files
+    files_apart = (not had_conflict) and not overlap
+    print(f'sync origin/main finished in {time.monotonic() - t0:.1f}s (files_apart={files_apart})', flush=True)
+    return {'main_moved': True, 'files_apart': files_apart, 'branch_tree': branch_tree}
 
 
-def push_landing(tree, name):
-    """A lost push race means another package landed: rebase onto it, recompile, push again."""
+def push_landing(tree, name, pre_checked_tree=None):
+    """Push HEAD:main, retrying transient network drops; on lost push race, sync onto origin/main and check again."""
     for attempt in range(1, PUSH_ATTEMPTS + 1):
-        done = subprocess.run(['git', 'push', 'origin', 'HEAD:main'], cwd=tree, text=True, encoding='utf-8', capture_output=True)
-        if not done.returncode:
-            return git(tree, 'rev-parse', 'HEAD')
-        git(tree, 'fetch', '-q', 'origin')
+        net_tries = 0
+        while True:
+            done = subprocess.run(['git', 'push', 'origin', 'HEAD:main'], cwd=tree, text=True, encoding='utf-8', capture_output=True)
+            if not done.returncode:
+                return git(tree, 'rev-parse', 'HEAD')
+            raw_err = (done.stderr or done.stdout).strip()
+            net_tries += 1
+            if net_tries < NET_ATTEMPTS and is_transient_net_error(raw_err) and 'non-fast-forward' not in raw_err.lower() and 'rejected' not in raw_err.lower():
+                wait = NET_BACKOFF_S[min(net_tries - 1, len(NET_BACKOFF_S) - 1)]
+                print(f'{name}: push hit a transient network error ({net_tries}/{NET_ATTEMPTS}); retrying in {wait}s', flush=True)
+                time.sleep(wait)
+                continue
+            break
+        git(tree, 'fetch', '-q', 'origin', retry_net=True)
         # Worktrees share remote refs, so another landing may already have fetched the new tip: compare with HEAD, not the old ref.
         if not subprocess.run(['git', 'merge-base', '--is-ancestor', 'origin/main', 'HEAD'], cwd=tree).returncode:
-            raise Fail(f'git push origin HEAD:main failed: {(done.stderr or done.stdout).strip()}')
-        message = next((line.strip() for line in (done.stderr or done.stdout).splitlines()
+            raise Fail(f'git push origin HEAD:main failed: {raw_err}')
+        message = next((line.strip() for line in raw_err.splitlines()
                         if 'rejected' in line or line.startswith(('error:', 'fatal:'))), 'unknown')
         print(f'{name}: push rejected ({attempt}/{PUSH_ATTEMPTS}): {message}; origin/main moved to '
-              f'{git(tree, "rev-parse", "--short", "origin/main")}, rebasing the landing commits', flush=True)
-        sync_main(tree)
-        # The scene content already ran its smoke; only the rebase needs the compile check.
-        check_tree(tree, [])
+              f'{git(tree, "rev-parse", "--short", "origin/main")}, syncing the landing commits', flush=True)
+        sync_info = sync_main(tree)
+        if pre_checked_tree and sync_info.get('files_apart'):
+            prev = gates.load_gate_cache(sync_info['branch_tree'])
+            orig = gates.load_gate_cache(pre_checked_tree)
+            if not prev and orig:
+                sync_info['branch_tree'] = pre_checked_tree
+        # The scene content already ran its smoke; only check according to whether files touched.
+        check_tree(tree, [], sync_info=sync_info)
     raise Fail(f'{name}: push still rejected after {PUSH_ATTEMPTS} attempts')
 
 
 def cmd_land(args):
+    land_started = time.monotonic()
     name = args.name
     wt = worktree_path(name)
     if not wt.is_dir():
@@ -751,25 +831,25 @@ def cmd_land(args):
         raise Fail(f'run land from {MAIN} (the main checkout), not from inside the package worktree {wt}')
     require_clean(wt, 'worktree')
     require_main_branch()
-    git(wt, 'fetch', '-q', 'origin')
+    git(wt, 'fetch', '-q', 'origin', retry_net=True)
     warn_overlaps(name, wt, load_registry())
     tree = dry_copy(name, wt) if args.dry_run else wt
     head = None
     try:
-        sync_main(tree)
-        check_tree(tree, args.scene, local_smoke=args.local_smoke)
+        sync_info = sync_main(tree)
+        check_tree(tree, args.scene, local_smoke=args.local_smoke, sync_info=sync_info)
         head = git(tree, 'rev-parse', 'HEAD')
     finally:
         if tree is not wt:
             drop_worktree(tree)
     if args.dry_run:
-        print(f'dry run: {name} would land at {head} (rebased, checks passed); no push/worktree/registry changes')
+        print(f'dry run: {name} would land at {head} (checks passed in {time.monotonic() - land_started:.1f}s); no push/worktree/registry changes')
         return
-    pushed = push_landing(tree, name)
+    pushed = push_landing(tree, name, pre_checked_tree=sync_info.get('branch_tree') if sync_info else None)
     entries = load_registry()
     if entries.pop(name, None) is not None:
         save_registry(entries)
-    git(MAIN, 'pull', '--ff-only')
+    git(MAIN, 'pull', '--ff-only', retry_net=True)
     rescue(name, wt)
     removed = False
     for attempt in range(2):
@@ -789,13 +869,13 @@ def cmd_land(args):
     notes = archive_notes(name)
     if notes:
         print(f'archived {len(notes)} package note(s) to {notes[0].parent.parent.relative_to(MAIN)}')
-    print(f'landed {name}: pushed {pushed}')
+    print(f'landed {name}: pushed {pushed} ({time.monotonic() - land_started:.1f}s)')
     print(f'shed the large files of {smoke_prune.prune(quick=True)} old uncited smoke/capture runs')
 
 
 def find_run(sha):
-    out = subprocess.check_output(['gh', 'run', 'list', '--workflow', 'build.yml', '--commit', sha,
-                                   '--json', 'databaseId,status,conclusion,headSha', '-L', '5'], cwd=MAIN, text=True, encoding='utf-8')
+    out = installer.run_retry(['gh', 'run', 'list', '--workflow', 'build.yml', '--commit', sha,
+                               '--json', 'databaseId,status,conclusion,headSha', '-L', '5'], root=MAIN)
     runs = json.loads(out)
     return runs[0] if runs else None
 
@@ -827,14 +907,14 @@ def wait_run(run, args):
     print(f'waiting for Build run {run["databaseId"]} of {run["headSha"][:9]}', flush=True)
     while run['status'] != 'completed':
         time.sleep(args.poll)
-        run = json.loads(subprocess.check_output(
+        run = json.loads(installer.run_retry(
             ['gh', 'run', 'view', str(run['databaseId']), '--json', 'databaseId,status,conclusion,headSha'],
-            cwd=MAIN, text=True, encoding='utf-8'))
+            root=MAIN))
     return finish_run(run)
 
 
 def cmd_runtime(args):
-    git(MAIN, 'fetch', '-q', 'origin')
+    git(MAIN, 'fetch', '-q', 'origin', retry_net=True)
     while True:
         sha = git(MAIN, 'rev-parse', args.commit or 'origin/main')
         covering = installer.build_run(MAIN, sha)
@@ -847,7 +927,7 @@ def cmd_runtime(args):
             run = wait_run(covering, args)
         if run['conclusion'] == 'cancelled':
             # A newer push cancels the older Build of the same branch; following main means following that push.
-            git(MAIN, 'fetch', '-q', 'origin')
+            git(MAIN, 'fetch', '-q', 'origin', retry_net=True)
             moved = git(MAIN, 'rev-parse', 'origin/main')
             if args.commit or moved == sha:
                 raise Fail(f'Build run {run["databaseId"]} for {run["headSha"]} ended cancelled')
@@ -859,7 +939,7 @@ def cmd_runtime(args):
         server.wait_closed(poll=args.poll)
         if args.commit:
             break
-        git(MAIN, 'fetch', '-q', 'origin')
+        git(MAIN, 'fetch', '-q', 'origin', retry_net=True)
         moved = git(MAIN, 'rev-parse', 'origin/main')
         if moved == sha:
             break

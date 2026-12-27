@@ -151,4 +151,10 @@ if __name__ == "__main__":
             os.remove(TICKET)
         except OSError:
             pass
+    if rc == 0 and os.path.isdir(WORKTREE):
+        try:
+            import gates
+            gates.record_gate_pass(WORKTREE, "javac")
+        except Exception:
+            pass
     sys.exit(rc)

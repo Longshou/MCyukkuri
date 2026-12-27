@@ -681,5 +681,66 @@ class JavacLockTests(unittest.TestCase):
                 self.assertTrue(javac_serial.take(lock))  # ... and the next try gets it
 
 
+class FlowSpeedupTests(RepoTest):
+    def test_sync_main_detects_disjoint_vs_touching_and_ignores_stamps(self):
+        commit(self.main, 'base stamp', 'art/registry/stamps/a.json', '{"v": 1}\n')
+        run(self.main, 'push', '-q', 'origin', 'HEAD:main')
+        wt = self.clone('wt')
+        commit(wt, 'wt work', 'a.txt', 'a\n')
+        commit(wt, 'wt stamp', 'art/registry/stamps/a.json', '{"v": 2}\n')
+        other = self.clone('other')
+        commit(other, 'other work', 'b.txt', 'b\n')
+        commit(other, 'other stamp', 'art/registry/stamps/a.json', '{"v": 3}\n')
+        run(other, 'push', '-q', 'origin', 'HEAD:main')
+        run(wt, 'fetch', '-q', 'origin')
+        with contextlib.redirect_stdout(io.StringIO()):
+            info = pkg.sync_main(wt)
+        self.assertTrue(info['main_moved'])
+        self.assertTrue(info['files_apart'])
+
+    def test_disjoint_main_move_skips_prechecked_slow_gates_only(self):
+        slow = pkg.gates.Gate('javac', ('**/*.java',), ('{py}', '-c', 'pass'), 'land', 'why', quick=False)
+        quick = pkg.gates.Gate('doc-refs', ('**',), ('{py}', '-c', 'pass'), 'land', 'why', quick=True)
+        with patch.object(pkg.gates, 'changed_paths', return_value=['A.java']), \
+                patch.object(pkg.gates, 'select', return_value=[slow, quick]), \
+                patch.object(pkg.gates, 'load_gate_cache', return_value={'javac': {'ts': 1}}), \
+                patch.object(pkg.gates, 'run_gates', return_value=0) as run_gates:
+            with contextlib.redirect_stdout(io.StringIO()):
+                pkg.check_tree(Path('tree'), [], sync_info={'main_moved': True, 'files_apart': True, 'branch_tree': 'abc'})
+        self.assertEqual(run_gates.call_args.kwargs['skip'], ('javac',))
+
+    def test_disjoint_main_move_does_not_skip_unchecked_slow_gate(self):
+        slow = pkg.gates.Gate('javac', ('**/*.java',), ('{py}', '-c', 'pass'), 'land', 'why', quick=False)
+        with patch.object(pkg.gates, 'changed_paths', return_value=['A.java']), \
+                patch.object(pkg.gates, 'select', return_value=[slow]), \
+                patch.object(pkg.gates, 'load_gate_cache', return_value={}), \
+                patch.object(pkg.gates, 'run_gates', return_value=0) as run_gates:
+            with contextlib.redirect_stdout(io.StringIO()):
+                pkg.check_tree(Path('tree'), [], sync_info={'main_moved': True, 'files_apart': True, 'branch_tree': 'abc'})
+        self.assertEqual(run_gates.call_args.kwargs['skip'], ())
+
+    def test_push_landing_retries_transient_network_error_without_rebasing(self):
+        tree = self.clone('wt')
+        commit(tree, 'work', 'w.txt', 'ok\n')
+        real_run = subprocess.run
+        attempts = {'push': 0}
+
+        def fake_run(cmd, *args, **kwargs):
+            if cmd[:2] == ['git', 'push']:
+                attempts['push'] += 1
+                if attempts['push'] == 1:
+                    return subprocess.CompletedProcess(cmd, 128, '', 'fatal: unable to access: Recv failure: Connection reset')
+            return real_run(cmd, *args, **kwargs)
+
+        with patch.object(pkg.subprocess, 'run', side_effect=fake_run), \
+                patch.object(pkg.time, 'sleep'), \
+                patch.object(pkg, 'sync_main') as sync_main, \
+                contextlib.redirect_stdout(io.StringIO()):
+            pushed = pkg.push_landing(tree, 'wp-net')
+        self.assertEqual(attempts['push'], 2)
+        self.assertEqual(pushed, run(tree, 'rev-parse', 'HEAD'))
+        sync_main.assert_not_called()
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

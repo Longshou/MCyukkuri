@@ -344,5 +344,66 @@ class ChangedPathsTests(unittest.TestCase):
             self.assertEqual(gates.changed_paths(repo, 'HEAD~1'), ['committed.txt', 'untracked.txt', 'working.txt'])
 
 
+class GateCacheTests(unittest.TestCase):
+    def make_repo(self):
+        scratch = TREE / '.local/tmp'
+        scratch.mkdir(parents=True, exist_ok=True)
+        directory = tempfile.TemporaryDirectory(dir=scratch)
+        self.addCleanup(directory.cleanup)
+        repo = Path(directory.name) / 'repo'
+        repo.mkdir()
+        git = lambda *args: subprocess.run(['git', *args], cwd=repo, check=True, capture_output=True, text=True)
+        git('init', '-q', '-b', 'main')
+        git('config', 'user.name', 'gates test')
+        git('config', 'user.email', 'gates@example.invalid')
+        (repo / 'a.py').write_text('one\n', encoding='utf-8')
+        git('add', '.')
+        git('commit', '-q', '-m', 'base')
+        return repo, Path(directory.name) / 'cache'
+
+    def test_clean_tree_caches_pass_and_skips_rerun(self):
+        repo, cache_dir = self.make_repo()
+        calls = []
+        table = (gate('one', ['a.py']),)
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc1 = gates.run_gates(['a.py'], 'land', tree=repo, gates=table,
+                                  runner=lambda argv, cwd: calls.append(1) or (0, ''), cache_dir=cache_dir)
+        out2 = io.StringIO()
+        with contextlib.redirect_stdout(out2):
+            rc2 = gates.run_gates(['a.py'], 'land', tree=repo, gates=table,
+                                  runner=lambda argv, cwd: calls.append(2) or (0, ''), cache_dir=cache_dir)
+        self.assertEqual((rc1, rc2, len(calls)), (0, 0, 1))
+        self.assertIn('CACHED one', out2.getvalue())
+
+    def test_dirty_tree_bypasses_cache(self):
+        repo, cache_dir = self.make_repo()
+        calls = []
+        table = (gate('one', ['a.py']),)
+        (repo / 'a.py').write_text('dirty\n', encoding='utf-8')
+        with contextlib.redirect_stdout(io.StringIO()):
+            gates.run_gates(['a.py'], 'land', tree=repo, gates=table,
+                            runner=lambda argv, cwd: calls.append(1) or (0, ''), cache_dir=cache_dir)
+            gates.run_gates(['a.py'], 'land', tree=repo, gates=table,
+                            runner=lambda argv, cwd: calls.append(2) or (0, ''), cache_dir=cache_dir)
+        self.assertEqual(len(calls), 2)
+
+    def test_javac_gate_has_no_full_flag_on_land(self):
+        row = next(g for g in gates.GATES if g.name == 'javac')
+        argv, _ = gates.command_for(row, ['A.java'], TREE, 'origin/main', 'land')
+        self.assertNotIn('--full', argv)
+        self.assertFalse(row.quick)
+
+    def test_no_cache_forces_rerun(self):
+        repo, cache_dir = self.make_repo()
+        calls = []
+        table = (gate('one', ['a.py']),)
+        with contextlib.redirect_stdout(io.StringIO()):
+            gates.run_gates(['a.py'], 'land', tree=repo, gates=table,
+                            runner=lambda argv, cwd: calls.append(1) or (0, ''), cache_dir=cache_dir)
+            gates.run_gates(['a.py'], 'land', tree=repo, gates=table,
+                            runner=lambda argv, cwd: calls.append(2) or (0, ''), cache_dir=cache_dir, use_cache=False)
+        self.assertEqual(len(calls), 2)
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)
