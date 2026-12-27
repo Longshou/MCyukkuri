@@ -21,12 +21,12 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE))
 import stem_growth as S  # noqa: E402
+import stalk_mesh as M  # noqa: E402
 font = S.P.preview_font
 
 ASSETS = ROOT/'src/main/resources/assets/mcyukkuri'
 REMAINS_ART = ROOT/'standards/yukkuri-library/drafts/remains/assembled'
 MAIN = ROOT.parent.parent if ROOT.parent.name == '.worktrees' else ROOT
-GREEN = [66, 186, 57]
 # Sample litters: mixed kinds as a pair's litter can be; the crowded end carries the largest births.
 CASES = [
     ('reimu3', 'reimu', ['reimu', 'marisa', 'reimu'], [0.165, 0.12, 0.15], '灵梦 · 3 果'),
@@ -36,67 +36,28 @@ CASES = [
 VIEWS = [('side', 1.3, 0.12), ('three', 0.62, 0.3)]
 
 
-def tube(points, radii, sides=8):
-    """FamilyRenderer.sweep: rings by parallel transport, outward winding, smooth radial normals, closed ends."""
-    points = np.asarray(points, float)
-    n = len(points)
-    tangent = np.asarray([points[min(n-1, i+1)]-points[max(0, i-1)] for i in range(n)])
-    tangent /= np.maximum(1e-9, np.linalg.norm(tangent, axis=1))[:, None]
-    u = np.cross(tangent[0], [0, 0, 1] if abs(tangent[0, 2]) < .9 else [1, 0, 0])
-    u /= np.linalg.norm(u)
-    rings, normals = [], []
-    for i in range(n):
-        if i:
-            u = u-tangent[i]*np.dot(u, tangent[i])
-            u /= np.linalg.norm(u)
-        v = np.cross(tangent[i], u)
-        dirs = [u*np.cos(a)+v*np.sin(a) for a in np.arange(sides)*2*np.pi/sides]
-        rings.append([points[i]+radii[i]*d for d in dirs])
-        normals.append(dirs)
-    out = []
-
-    def tri(a, b, c, na, nb, nc, outward):
-        if np.dot(np.cross(b-a, c-a), outward) < 0:
-            b, c, nb, nc = c, b, nc, nb
-        for p, q in ((a, na), (b, nb), (c, nc)):
-            out.extend([*p, .5, .5, *q])
-    for i in range(1, n):
-        for j in range(sides):
-            k = (j+1) % sides
-            a, b, c, d = rings[i-1][j], rings[i][j], rings[i][k], rings[i-1][k]
-            na, nb, nc, nd = normals[i-1][j], normals[i][j], normals[i][k], normals[i-1][k]
-            tri(a, b, c, na, nb, nc, na+nc)
-            tri(a, c, d, na, nc, nd, na+nc)
-    for end, ring, direction in ((points[0], rings[0], -tangent[0]), (points[-1], rings[-1], tangent[-1])):
-        for j in range(sides):
-            tri(end, ring[j], ring[(j+1) % sides], direction, direction, direction, direction)
-    return out
-
-
-def pedicel_radii(G, count, variance, mother, socket, index, q):
-    """FamilyRenderer.pedicelRadii: at most 60% of the local stalk, never thinner than a third of it; a growing pedicel
-    narrows toward its end."""
-    arc = G.arc(count, mother, variance)
-    nearest = int(np.argmin(np.sum((arc-socket)**2, axis=1)))
-    stalk = G.radius(count, nearest/(len(arc)-1), variance)
-    twig = min(.0075*16, G.radius(count, (index+.5)/count, variance)*.6)
-    return max(twig*1.15, stalk*.55), max(twig*.72, stalk/3)*(.5+.5*q)
-
-
-def stem_meshes(G, pose, mother, colour_tile, thickness=1.0):
+def stem_meshes(G, pose, mother, tiles, thickness=1.0):
+    """The green parts of a pose (stalk_mesh)."""
     if len(pose['arc']) < 2:
         return []
-    count, var = pose['count'], pose['variance']
-    meshes = [dict(vertices=tube(pose['arc'], pose['radii']), texture=colour_tile)]
-    living = G.sockets(count, mother, var)
+    m, D, count = M.Mesh(), G.stem_data, pose['count']
+    full, _, s = G.line(count, mother, pose['variance'])
+    knots = [n for k in G.made(count)['sockets'] if k < len(full)//2 for n in (2*k, 2*k+1)]
+    M.tube(m, pose['arc'], pose['radii'], knots)
+    grown = pose['along'][-1]/pose['length']
+    for part, draw in [(leaf, M.leaf) for leaf in D['leaves']]+[(D['tendril'], M.tendril)]:
+        size = min(1, max(0, (grown-part['at'])/.2))
+        if size > 0 and thickness == 1:  # a withered stalk has lost them
+            draw(m, S.point_at(pose['arc'], pose['along'], part['at']*pose['length']), part, size)
     for f in pose['fruit']:
         if f['q'] <= 0:
             continue
-        index = f['index']
-        r0, r1 = pedicel_radii(G, count, var, mother, living[index], index, f['q'])
-        path = f['path'] if len(f['path']) > 2 else np.linspace(f['path'][0], f['path'][-1], 8)
-        meshes.append(dict(vertices=tube(path, np.linspace(r0, r1, len(path))*thickness), texture=colour_tile))
-    return meshes
+        r = np.asarray(D['pedicel']['radius'])*thickness*(.5+.5*f['q'])
+        M.tube(m, f['path'], np.interp(np.linspace(0, 3, len(f['path'])), range(4), r))
+        if f['size'] > 0:
+            up, wide = D['cap'].get(f['kind'], D['cap']['default'])
+            M.cap(m, f['tip']+[0, up*f['size']*f['shrivel'][1], 0], wide*f['size'], f['index']*1.3, D['cap']['sepals'])
+    return [dict(vertices=m.v, texture=tiles)]
 
 
 class Textures:
@@ -115,8 +76,20 @@ class Textures:
     def png(self, key, path):
         return self.add(key, Image.open(path))
 
-    def colour(self, rgb):
-        return self.add('colour-'+'-'.join(map(str, rgb)), Image.new('RGBA', (4, 4), (*rgb, 255)))
+    def tones(self, colours):
+        """One pixel for each tone of the green parts."""
+        image = Image.new('RGBA', (len(colours), 1))
+        image.putdata([(*c, 255) for c in colours])
+        return self.add('tones-'+'-'.join(str(c[0]) for c in colours), image)
+
+
+def living_tones(G):
+    return [tuple(G.stem_data['material']['tones'][k]) for k in M.TONES]
+
+
+def dry_tones(rgb):
+    """FamilyRenderer.dry: the tones of a stalk that has lost its green."""
+    return [tuple(min(255, round(c*k)) for c in rgb) for k in (.6, .74, .9, 1, 1.1, .96)]
 
 
 def scene(G, T, case, p, remains_form=None):
@@ -128,13 +101,13 @@ def scene(G, T, case, p, remains_form=None):
         pose = living
         actors.append(dict(model=mother, expression='neutral', texture=T.png(mother+'/neutral', ASSETS/f'textures/entity/{mother}/neutral.png'),
                            transform=dict(sx=1, sy=1, sz=1, roll=0)))
-        meshes = stem_meshes(G, pose, mother, T.colour(GREEN))
+        meshes = stem_meshes(G, pose, mother, T.tones(living_tones(G)))
     else:
         pose = G.remains_pose(living, mother, remains_form)
         sx, sy, sz = remains_form['scale']
         actors.append(dict(model=mother, expression=remains_form['face'], texture=T.png(mother+'/remains_starved', REMAINS_ART/mother/'remains_starved.png'),
                            transform=dict(sx=sx, sy=sy, sz=sz, roll=remains_form.get('roll', 0))))
-        meshes = stem_meshes(G, pose, mother, T.colour(G.remains['colour']), G.remains['thickness'])
+        meshes = stem_meshes(G, pose, mother, T.tones(dry_tones(G.remains['colour'])), G.remains['thickness'])
     for f in pose['fruit']:
         if f['size'] <= 0:
             continue

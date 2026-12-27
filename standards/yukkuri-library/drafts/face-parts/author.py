@@ -27,11 +27,51 @@ def tear(start, *rows): return grid(15, 16, start, *rows)
 
 # Part id -> rows. Both eyes take the same rows, PAIRS says otherwise; a tear is mirrored for the right side. A predator gets the exporter's fangs in an open mouth.
 ART = {
+    # Awaiting a birth: lifted to the child, the light high in the eye, a spark of gold under it.
+    'eye.await': eye(2,
+        '......AAA......',
+        '.....ABBBA.....',
+        '....ABBBBBA....',
+        '...ACBBBBBCA...',
+        '...ACCBBBCCA...',
+        '...ACCCCCYCA...',
+        '...ACYCCYBYA...',
+        '....ACCCCYA....',
+        '.....EEEEA.....',
+        '......AAA......'),
+    'eye.await_wet': eye(2,
+        '......AAA......',
+        '.....ABBBA.....',
+        '....ABBBBBA....',
+        '...ACBBBBBCA...',
+        '...ACCBBBCCA...',
+        '...ACCCCCCCA...',
+        '...ACCCCCBBA...',
+        '....ACBCCBA....',
+        '.....EEEEA.....',
+        '......AAA......'),
+    # The breath held, the smile already in the corners.
+    'mouth.held_smile': mouth(3,
+        '..W........W..',
+        '..WW......WW..',
+        '....WWWWWW....'),
+    # A smile that trembles.
+    'mouth.moved_smile': mouth(3,
+        '..W........W..',
+        '..WW..WW..WW..',
+        '....WW..WW....'),
+    # Wet along the lower lid only: it does not run.
+    'tear.brim': tear(3,
+        '...O.......O...',
+        '...OBUUUUUBO...',
+        '.....OOOOO.....'),
 }
 # Pairs of parts that differ from side to side.
 PAIRS = {}
 # id: (label, what it says, eye, brow, blush, tear, mouth, effect)
 FACES = {
+    'birth_await': ('屏息盼着', '抬眼望着就要出生的孩子，眼里发光，抿着嘴忍不住笑', 'await', 'soft_tall_calm', 'happy', 'none', 'held_smile', 'none'),
+    'birth_await_moved': ('盼得眼眶湿了', '抬眼望着孩子，眼底一汪亮光，笑得嘴唇发颤', 'await_wet', 'worry_calm', 'happy', 'brim', 'moved_smile', 'none'),
 }
 # Page -> [(what is asked for, the scene, the face shown there now, the proposals[, the one form it is about])]. A proposal is a face, `face@degrees` with the body
 # turned that far, or `face>face` for two beats after each other.

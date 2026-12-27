@@ -1,38 +1,50 @@
 {
-  "schema_version": 2,
-  "id": "hakkei-u-arched-stem",
+  "schema_version": 3,
+  "id": "grown-stem",
   "units_per_block": 16,
-  "anchor": [0, 8.0, -4.7],
-  "plane": "YZ",
-  "growth_direction": "+Y and -Z (forward); X remains on the body centerline",
-  "pendant_swing_axis": "X",
-  "reference_origin": [0, 0.60],
-  "reference_units_to_model": 6.2,
-  "centerline": [[0, 0.60], [-0.059, 0.651], [-0.079, 0.771], [-0.119, 0.871], [-0.159, 0.971], [-0.209, 1.071], [-0.269, 1.171], [-0.339, 1.271], [-0.419, 1.371], [-0.509, 1.471], [-0.619, 1.571], [-0.729, 1.671], [-0.899, 1.771], [-1.159, 1.871], [-1.269, 1.901], [-1.50, 1.94]],
-  "reference_sockets": [[-1.28, 1.89], [-0.79, 1.73], [-0.30, 1.18]],
-  "socket_layouts": {
-    "1": [[-1.4603, 1.9333]],
-    "2": [[-1.4603, 1.9333], [-0.8112, 1.7194]],
-    "3": [[-1.4603, 1.9333], [-1.0121, 1.8145], [-0.6147, 1.5671]],
-    "4": [[-1.4603, 1.9333], [-1.1094, 1.8519], [-0.789, 1.7063], [-0.4967, 1.4573]],
-    "5": [[-1.4603, 1.9333], [-1.1814, 1.8771], [-0.9228, 1.7802], [-0.6827, 1.6289], [-0.4572, 1.4134]]
+  "note": "One stalk with one to five children. `shape`, `pedicel`, `leaves`, `tendril` and `cap` are drawn by hand; `stalks` is written by art/props/family-life/fit_stem.py: for each number of children the shortest stalk on which they hang free, as points relative to its root in model units at the mother's size 1 (forward is -Z), the thickness at each, which points carry a child (from the end of the stalk to the root) and to which side it hangs.",
+  "shape": {
+    "note": "pitch: degrees above level along the stalk (share, degrees). bends: small irregular ones (share, up, sideways). give: how far it leans away from a child at its knot. radius: model units along it; thick: by the number of children; knot: how much thicker a knot is.",
+    "points": 15,
+    "give": 18,
+    "pitch": [[0, 58], [0.13, 72], [0.32, 56], [0.48, 33], [0.64, 12], [0.78, -12], [0.9, -44], [1, -74]],
+    "bends": [[0, 0, 0], [0.1, 6, -5], [0.22, -7, 6], [0.36, 7, -4], [0.5, -6, 5], [0.64, 6, -6], [0.8, -4, 4], [1, 0, 0]],
+    "radius": [[0, 0.62], [0.05, 0.45], [0.15, 0.36], [0.5, 0.27], [0.85, 0.19], [1, 0.15]],
+    "thick": [0.9, 0.95, 1.0, 1.05, 1.1],
+    "knot": 1.35
   },
-  "capacity_scale": {"1": 0.6, "2": 0.78, "3": 0.94, "4": 0.98, "5": 1.0},
-  "segments": 45,
-  "radius": [0.25, 0.055],
-  "pendant_length_reference": 0.30,
-  "pendant_width_reference": 0.04,
-  "pendant_main_radius_ratio": 0.60,
-  "pendant_tip_radius_ratio": 0.78,
-  "pendant_radial_segments": 8,
-  "depth_clearance": 0.5,
-  "material": {"stem": [66, 186, 57], "young": [103, 201, 70], "dry": [157, 135, 79]},
+  "pedicel": {"note": "drop: from the height of the knot to the child's crown. forward: how much it points on along the stalk. lift: it leaves the stalk a little upward. radius: at the stalk, behind it, before the child, at the child.", "drop": 0.45, "forward": 0.34, "lift": 0.12, "radius": [0.21, 0.15, 0.12, 0.17]},
+  "leaves": [
+    {"at": 0.27, "side": -1, "out": [1, 0.3], "length": 2.7, "width": 1.5, "rise": 38, "droop": 95},
+    {"at": 0.13, "side": 1, "out": [0.8, -0.6], "length": 1.8, "width": 1.1, "rise": 38, "droop": 85}
+  ],
+  "tendril": {"at": 0.56, "side": -1, "out": [0.9, 0.5], "size": 0.75, "rise": 48, "radius": [0.085, 0.045]},
+  "cap": {"note": "Five green leaflets on a child's crown; per kind: how far above the hanging point (at size 1) and how wide.", "sepals": 5, "default": [1.12, 4.2], "marisa": [0.3, 2.0]},
+  "seats": {"note": "Several stalks on one forehead: for one, two or three of them, how far each root is moved to her right (model units) and to which side it is turned (degrees).", "1": [[0, 0]], "2": [[-1.9, -15], [1.9, 15]], "3": [[-2.7, -26], [0, 0], [2.7, 26]]},
+  "material": {
+    "stem": [66, 186, 57], "young": [103, 201, 70], "dry": [157, 135, 79],
+    "tones": {"deep": [30, 96, 42], "shadow": [38, 118, 48], "base": [56, 162, 54], "light": [94, 200, 68], "gleam": [164, 230, 102], "knot": [130, 204, 80]}
+  },
+  "stalks": {
+    "1": {"length": 3.6, "near": 1, "last": 0, "reach": 0.0, "sockets": [14], "side": [0],
+      "points": [[0, 0, 0], [-0.004, 0.231, -0.113], [-0.009, 0.479, -0.18], [-0.005, 0.713, -0.287], [0.005, 0.931, -0.423], [0.002, 1.151, -0.556], [-0.004, 1.347, -0.723], [0.007, 1.485, -0.94], [0.016, 1.584, -1.176], [0.001, 1.67, -1.418], [-0.015, 1.71, -1.672], [-0.011, 1.676, -1.927], [0.003, 1.561, -2.156], [0.01, 1.381, -2.34], [0.012, 1.15, -2.453]],
+      "radius": [0.558, 0.388, 0.33, 0.309, 0.293, 0.276, 0.26, 0.243, 0.228, 0.214, 0.199, 0.184, 0.169, 0.152, 0.135]},
+    "2": {"length": 4.0, "near": 0.66, "last": 0.24, "reach": 1.824, "sockets": [14, 11], "side": [-1, 1],
+      "points": [[0, 0, 0], [-0.004, 0.257, -0.125], [-0.01, 0.532, -0.2], [-0.005, 0.792, -0.319], [0.005, 1.034, -0.47], [0.002, 1.279, -0.618], [-0.004, 1.496, -0.803], [0.01, 1.65, -1.044], [0.027, 1.76, -1.307], [0.026, 1.856, -1.576], [0.045, 1.9, -1.858], [0.089, 1.885, -2.034], [0.047, 1.731, -2.389], [0.04, 1.531, -2.593], [0.038, 1.275, -2.718]],
+      "radius": [0.589, 0.409, 0.348, 0.326, 0.309, 0.291, 0.274, 0.256, 0.241, 0.225, 0.21, 0.27, 0.179, 0.161, 0.142]},
+    "3": {"length": 7.4, "near": 0.5, "last": 0.1, "reach": 1.584, "sockets": [15, 13, 7], "side": [1, -1, 1],
+      "points": [[0, 0, 0], [-0.007, 0.475, -0.232], [-0.018, 0.985, -0.37], [-0.009, 1.466, -0.59], [0.015, 1.913, -0.87], [0.021, 2.366, -1.143], [0.042, 2.768, -1.485], [0.156, 3.053, -1.916], [0.072, 3.257, -2.396], [-0.011, 3.433, -2.887], [-0.08, 3.516, -3.405], [-0.113, 3.445, -3.928], [-0.146, 3.208, -4.399], [-0.194, 3.001, -4.634], [-0.155, 2.839, -4.764], [-0.116, 2.364, -4.993]],
+      "radius": [0.62, 0.431, 0.366, 0.343, 0.325, 0.307, 0.288, 0.365, 0.254, 0.237, 0.221, 0.205, 0.188, 0.239, 0.169, 0.15]},
+    "4": {"length": 8.0, "near": 0.5, "last": 0.24, "reach": 1.248, "sockets": [14, 11, 9, 7], "side": [-1, 1, -1, 1],
+      "points": [[0, 0, 0], [-0.008, 0.514, -0.25], [-0.019, 1.065, -0.4], [-0.01, 1.584, -0.638], [0.016, 2.068, -0.94], [0.023, 2.558, -1.235], [0.037, 2.992, -1.606], [0.143, 3.3, -2.076], [0.009, 3.521, -2.586], [-0.133, 3.68, -3.003], [-0.002, 3.802, -3.653], [0.112, 3.772, -4], [0.06, 3.463, -4.711], [0.053, 3.064, -5.12], [0.048, 2.551, -5.37]],
+      "radius": [0.651, 0.452, 0.385, 0.361, 0.341, 0.322, 0.303, 0.383, 0.266, 0.341, 0.232, 0.298, 0.197, 0.178, 0.158]},
+    "5": {"length": 7.6, "near": 0.42, "last": 0.24, "reach": 1.027, "sockets": [15, 12, 10, 8, 6], "side": [1, -1, 1, -1, 1],
+      "points": [[0, 0, 0], [-0.007, 0.488, -0.238], [-0.018, 1.012, -0.38], [-0.005, 1.505, -0.606], [0.024, 1.965, -0.893], [0.039, 2.43, -1.173], [0.082, 2.799, -1.474], [-0.048, 3.135, -1.963], [-0.106, 3.236, -2.188], [-0.032, 3.345, -2.446], [0.066, 3.535, -2.977], [-0.114, 3.611, -3.452], [-0.225, 3.583, -3.78], [-0.082, 3.289, -4.442], [-0.047, 2.91, -4.829], [-0.037, 2.422, -5.067]],
+      "radius": [0.682, 0.474, 0.403, 0.378, 0.358, 0.337, 0.431, 0.297, 0.39, 0.279, 0.351, 0.243, 0.313, 0.207, 0.186, 0.165]}
+  },
   "reference": {
-    "version": "eightSight.v8.3",
-    "sprite": "sharedassets0.assets / 7478 / 基本茎成長[6]",
-    "rig": "level0 / Transform 22822 (茎), sockets 34832, 24756, 26848",
-    "topology": "One arched main stalk; short solid tapered pedicels connect its underside to each fruit crown, thinner than the local main stalk",
-    "shape": "Centerline sampled from the green stalk pixels, restored with textureRectOffset and pivot; adjacent atlas pixels excluded",
-    "adaptation": "Source horizontal coordinate maps to forward -Z, not lateral X: the stalk stands in the body's forward vertical YZ plane. Pedicel length remains 0.30 reference units. Per user correction, thread-like connectors are now solid eight-sided tapered stems, at most 60% of the local main-stalk radius. Three source sockets preserved; 1–5 capacity selects/interpolates sockets, with the same arc enlarged for 4/5."
+    "drawn": "wiki/art-references/ehentai EH16-003/004 (green cap on the head, light upper side and dark lower side, thick fork), EH31-007 (a cut stalk that bends over under its child)",
+    "plants": "A tomato truss and a cherry spur: thick base, zigzag from knot to knot, children alternately left and right on short bent pedicels, the last at the end, the end hanging",
+    "user": "2026-12-28: 「果实上方竖直的茎太长了不太美观。且这个茎本身还是太长了。除此之外这个茎的质感和弯曲的弧度也比较机械僵硬 没有细节和拟真感。」"
   }
 }

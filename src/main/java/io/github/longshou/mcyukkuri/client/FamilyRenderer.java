@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.client;
 
+import com.google.gson.JsonObject;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.github.longshou.mcyukkuri.MCYukkuri;
@@ -10,6 +11,7 @@ import io.github.longshou.mcyukkuri.family.RemainsStem;
 import io.github.longshou.mcyukkuri.family.StemDrop;
 import io.github.longshou.mcyukkuri.family.StemLine;
 import java.util.function.IntFunction;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -28,26 +30,86 @@ final class FamilyRenderer {
     private static final RenderType WHITE_CUTOUT=RenderType.entityCutoutNoCull(WHITE);
     private static final YukkuriVariant[] VARIANTS=YukkuriVariant.values();
     private static final RenderType[] FRUIT_CUTOUT=new RenderType[VARIANTS.length];
-    private static final int[] LIVE_COLOR={66,186,57},WITHERED_COLOR={157,135,79},ROT_COLOR=new int[3];
-    private static final double[] COS=new double[8],SIN=new double[8];
+    // The green parts are flat facets in six tones, light above and dark below (art/props/family-life/stalk_mesh.py draws the same).
+    private static final int SIDES=6,SHADOW=1,BASE=2,LIGHT=3,GLEAM=4,KNOT=5;
+    private static final int[] BAND={BASE,SHADOW,BASE,LIGHT,GLEAM,LIGHT};
+    private static final double[] COS=new double[SIDES],SIN=new double[SIDES];
     static {
-        for(int j=0;j<8;j++){double a=j*Math.PI/4;COS[j]=Math.cos(a);SIN[j]=Math.sin(a);}
+        for(int j=0;j<SIDES;j++){double a=j*2*Math.PI/SIDES;COS[j]=Math.cos(a);SIN[j]=Math.sin(a);}
+    }
+    private static final JsonObject STEM=FamilyGeometry.DATA.getAsJsonObject("stem");
+    private static final int[][] LIVE=living(),WITHERED=dry(numbers(STEM.getAsJsonObject("material"),"dry"));
+    private static final double[] PEDICEL=numbers(STEM.getAsJsonObject("pedicel"),"radius");
+    private static final double LIFT=STEM.getAsJsonObject("pedicel").get("lift").getAsDouble()/16;
+    /** A leaf or the tendril, in blocks from its place on the stalk. */
+    private record Leaf(double at,Vec3[][] rows){}
+    private record Tendril(double at,Vec3[] points,double[] radii){}
+    private static final Leaf[] LEAVES=leaves();
+    private static final Tendril TENDRIL=tendril();
+    private static final double[][] CAPS=new double[YukkuriVariant.values().length][];
+    static {
+        var cap=STEM.getAsJsonObject("cap");
+        for(var kind:VARIANTS)CAPS[kind.ordinal()]=numbers(cap,cap.has(kind.assetId())?kind.assetId():"default");
+    }
+    private static final int SEPALS=STEM.getAsJsonObject("cap").get("sepals").getAsInt();
+    private static double[] numbers(JsonObject from,String name){
+        var list=from.getAsJsonArray(name);var out=new double[list.size()];for(int i=0;i<out.length;i++)out[i]=list.get(i).getAsDouble();return out;
+    }
+    private static int[][] living(){
+        var tones=STEM.getAsJsonObject("material").getAsJsonObject("tones");var out=new int[6][3];int k=0;
+        for(var name:new String[]{"deep","shadow","base","light","gleam","knot"}){var c=numbers(tones,name);for(int i=0;i<3;i++)out[k][i]=(int)c[i];k++;}
+        return out;
+    }
+    /** The tones of a stalk that has lost its green. */
+    private static int[][] dry(double[] colour){
+        double[] share={.6,.74,.9,1,1.1,.96};var out=new int[6][3];
+        for(int k=0;k<6;k++)for(int i=0;i<3;i++)out[k][i]=(int)Math.min(255,Math.round(colour[i]*share[k]));
+        return out;
+    }
+    private static Vec3 outward(JsonObject part){
+        var out=numbers(part,"out");return new Vec3(part.get("side").getAsInt()*out[0],0,-out[1]).normalize();
+    }
+    /** Two rows of facets along a bent rib: per place the rib, its left and its right edge. */
+    private static Leaf[] leaves(){
+        double[] at={0,.14,.4,.7,1},wide={.1,.16,1,.78,0};var list=STEM.getAsJsonArray("leaves");var out=new Leaf[list.size()];
+        for(int n=0;n<out.length;n++){
+            var leaf=list.get(n).getAsJsonObject();var to=outward(leaf);var across=new Vec3(-to.z,0,to.x);
+            double length=leaf.get("length").getAsDouble()/16,half=leaf.get("width").getAsDouble()/32,rise=leaf.get("rise").getAsDouble(),droop=leaf.get("droop").getAsDouble();
+            var rows=new Vec3[at.length][];Vec3 p=Vec3.ZERO;
+            for(int k=0;k<at.length;k++){
+                double a=Math.toRadians(rise-droop*at[k]),step=k==0?0:(at[k]-at[k-1])*length,w=wide[k]*half;
+                p=p.add(to.scale(step*Math.cos(a))).add(0,step*Math.sin(a),0);
+                rows[k]=new Vec3[]{p,p.subtract(across.scale(w)).add(0,w*.35,0),p.add(across.scale(w)).add(0,w*.35,0)};
+            }
+            out[n]=new Leaf(leaf.get("at").getAsDouble(),rows);
+        }
+        return out;
+    }
+    private static Tendril tendril(){
+        var part=STEM.getAsJsonObject("tendril");var to=outward(part);var thick=numbers(part,"radius");
+        double size=part.get("size").getAsDouble()/16,a=Math.toRadians(part.get("rise").getAsDouble());
+        var points=new Vec3[13];var radii=new double[13];points[0]=Vec3.ZERO;
+        for(int k=0;k<12;k++){
+            double step=size*(k<4?.36:.3*Math.pow(.86,k-4));
+            points[k+1]=points[k].add(to.scale(step*Math.cos(a))).add(0,step*Math.sin(a),0);a+=k<4?.05:-.85;
+        }
+        for(int k=0;k<13;k++)radii[k]=Mth.lerp(k/12.0,thick[0],thick[1])/16;
+        return new Tendril(part.get("at").getAsDouble(),points,radii);
     }
     // Render-thread scratch buffers for tube sweeping and two-pass opaque batching.
     private static double[] px=new double[32],py=new double[32],pz=new double[32],sweepRadii=new double[32];
     private static double[] tx=new double[32],ty=new double[32],tz=new double[32];
-    private static double[] rx=new double[256],ry=new double[256],rz=new double[256];
-    private static double[] nx=new double[256],ny=new double[256],nz=new double[256];
+    private static double[] rx=new double[32*SIDES],ry=new double[32*SIDES],rz=new double[32*SIDES];
+    private static double[] nx=new double[32*SIDES],ny=new double[32*SIDES],nz=new double[32*SIDES];
     private static YukkuriVariant[] queuedChild=new YukkuriVariant[8];
     private static float[] queuedScale=new float[8];
     private static double[] queuedHeadX=new double[8],queuedHeadY=new double[8],queuedHeadZ=new double[8];
     private static double[] queuedAnchorX=new double[8],queuedAnchorY=new double[8],queuedAnchorZ=new double[8];
     private static float[] queuedDownX=new float[8],queuedDownY=new float[8],queuedDownZ=new float[8];
-    private static final int PEDICEL_SEGMENTS=10;
+    private static final int PEDICEL_SEGMENTS=6;
     private static final double[] PEDICEL_RADII=new double[PEDICEL_SEGMENTS+1];
-    private static final double[] RAD_PAIR=new double[2];
-    private static final Matrix3f TMP_LINEAR=new Matrix3f(),TMP_INV=new Matrix3f();
-    private static final Vector3f TMP_FWD=new Vector3f(),TMP_RIGHT=new Vector3f(),TMP_ALSO=new Vector3f(),TMP_SWING=new Vector3f(),TMP_DOWN=new Vector3f(),TMP_POS=new Vector3f();
+    private static final Matrix3f TMP_LINEAR=new Matrix3f(),TMP_INV=new Matrix3f(),TMP_BACK=new Matrix3f();
+    private static final Vector3f TMP_FWD=new Vector3f(),TMP_RIGHT=new Vector3f(),TMP_SWING=new Vector3f(),TMP_DOWN=new Vector3f(),TMP_POS=new Vector3f();
     private static final Quaternionf TMP_ROT=new Quaternionf();
     private static RenderType fruitMaterial(YukkuriVariant child){
         int idx=child.ordinal();
@@ -60,8 +122,8 @@ final class FamilyRenderer {
         int c=Math.max(n,tx.length*2);
         px=new double[c];py=new double[c];pz=new double[c];sweepRadii=new double[c];
         tx=new double[c];ty=new double[c];tz=new double[c];
-        rx=new double[c*8];ry=new double[c*8];rz=new double[c*8];
-        nx=new double[c*8];ny=new double[c*8];nz=new double[c*8];
+        rx=new double[c*SIDES];ry=new double[c*SIDES];rz=new double[c*SIDES];
+        nx=new double[c*SIDES];ny=new double[c*SIDES];nz=new double[c*SIDES];
     }
     private static void ensureFruits(int count){
         if(count<=queuedChild.length)return;
@@ -71,10 +133,6 @@ final class FamilyRenderer {
         queuedAnchorX=new double[c];queuedAnchorY=new double[c];queuedAnchorZ=new double[c];
         queuedDownX=new float[c];queuedDownY=new float[c];queuedDownZ=new float[c];
     }
-    // Hanging fruit swing like pendulums about their sockets (project design), only from real motion: a sway that grows
-    // with the mother's actual travel (walking, hopping) and a lag opposite it. A still mother's fruit hang plumb until they
-    // are ripe and heavy (StemDrop). Display only; the fruit's rest point is FamilyGeometry.childBase.
-    private static final float SWAY_PERIOD_TICKS=46,SWAY_FORE=.13f,SWAY_SIDE=.05f,TRAVEL_LAG=1.6f,MAX_SWING=.32f;
     private static final float[] STILL={0,0};
     static boolean visible(YukkuriView mother) {
         return mother.broodCount() > 0 && mother.isAlive() && !mother.profile().houseBody();
@@ -84,43 +142,55 @@ final class FamilyRenderer {
         int count=mother.broodCount();
         float progress=mother.broodProgress(partialTick),scale=mother.growthScale(),variation=mother.broodVariation();
         int types=0;for(int i=0;i<count;i++)types|=mother.broodVariant(i).ordinal()<<(i*4);
-        Vec3 travel=mother.position().subtract(mother.getPosition(0));
+        // Where her forehead really is, with her step, her lean and her breath: from there the stalk hangs behind.
+        var root=FamilyGeometry.root(mother.getVariant()).scale(scale);var forehead=pose.last().pose().transformPosition((float)root.x,(float)root.y,(float)root.z,TMP_POS);
+        var camera=Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();var sway=StemSway.of(mother);
+        sway.follow(forehead.x+camera.x,forehead.y+camera.y,forehead.z+camera.z,mother.ageTicks()+partialTick);
         // The solid rim is the minimum height of a hanging fruit while the hull tilts.
         var hat=mother.vehicleHat();
         float floor=hat==null?Float.NEGATIVE_INFINITY:(float)((hat.getPosition(partialTick).y
                 +hat.profile().rimY()*hat.hullScale()/16-mother.getPosition(partialTick).y)/mother.getScale());
         renderStem(count,progress,scale,variation,mother.getVariant(),mother.broodBornMask(),types,mother.hasSpentStem(),
-                mother.ageTicks()+partialTick,mother.stemTicks(partialTick),travel,1,floor,mother::birthChildScale,pose,buffers,light);
+                mother.ageTicks()+partialTick,mother.stemTicks(partialTick),sway,mother.getId(),floor,mother::birthChildScale,pose,buffers,light);
     }
-    /** {@code sway} scales the motion pendulum (0 keeps a planted stem plumb); {@code travel} is the mother's last tick of movement; {@code drop} are the
-     *  ticks since the first ripe fruit let go ({@link StemDrop}). */
+    /** {@code sway}: how it hangs behind its mother's movement, none on a planted stem; {@code seed}: when its children stir; {@code drop} are the
+     *  ticks since the first ripe fruit let go ({@link StemDrop}): then the stalk moves only with that, as the server reckons. */
     static void renderStem(int count,float progress,float scale,float variation,YukkuriVariant parent,int born,int types,boolean spent,
-                           float ticks,float drop,Vec3 travel,float sway,float floor,IntFunction<Float> birthSizes,PoseStack pose,MultiBufferSource buffers,int light){
+                           float ticks,float drop,StemSway sway,int seed,float floor,IntFunction<Float> birthSizes,PoseStack pose,MultiBufferSource buffers,int light){
         if(count<1||!Float.isFinite(progress)||!spent&&progress<=0)return;
         // The visible stem grows only from actual gestation progress, never from a fresh reservation: the full stalk is
         // revealed from the root, pedicels follow its tip, and fruit set once both are grown.
         var straight=StemLine.of(count,spent?1:FamilyGeometry.extension(progress),scale,variation,parent);
         var stalk=straight.heavy(count,scale,variation,parent,drop);
-        int[] color=spent&&born==(1<<count)-1?WITHERED_COLOR:LIVE_COLOR;
-        var stemBuffer=buffers.getBuffer(WHITE_CUTOUT);
-        sweep(pose,stemBuffer,stalk.points(),stalk.radii(),light,color);
-        var arc=FamilyGeometry.arc(count,scale,variation,parent);
         var linear=pose.last().pose().get3x3(TMP_LINEAR);
+        float free=1-(float)Mth.smoothstep(Math.clamp((drop-StemDrop.HEAVY)/40,0,1));
+        if(free>0&&Math.abs(linear.determinant())>1e-9f){
+            var push=TMP_POS.set(0);if(sway!=null)push.set(sway.stalk(0),sway.stalk(1),sway.stalk(2));
+            TMP_BACK.set(linear).invert().transform(push).add(StemSway.tug(seed,count,born,ticks,progress),0,0).mul(free);
+            stalk=stalk.pushed(push.x,push.y,push.z);
+        }
+        int[][] tones=spent&&born==(1<<count)-1?WITHERED:LIVE;
+        var stemBuffer=buffers.getBuffer(WHITE_CUTOUT);
+        int knots=0;for(int i=0;i<count;i++)knots|=3<<StemLine.ring(count,i);
+        sweep(pose,stemBuffer,stalk.points(),stalk.radii(),knots,light,tones);
+        float extension=spent?1:FamilyGeometry.extension(progress);
+        for(var leaf:LEAVES)leaf(pose,stemBuffer,stalk,leaf,scale*Math.clamp((extension-leaf.at())/.2,0,1),light,tones);
+        tendril(pose,stemBuffer,stalk,scale*Math.clamp((extension-TENDRIL.at())/.2,0,1),light,tones);
         ensureFruits(count);
         int fruitCount=0;
         for(int i=0;i<count;i++) {
             boolean empty=(born&(1<<i))!=0;
             var child=VARIANTS[Math.min(VARIANTS.length-1,(types>>(i*4))&15)];
             Vec3 socket=FamilyGeometry.socket(count,i,scale,variation,parent);
-            double share=straight.fraction(socket);double[] radius=pedicelRadii(count,i,variation,scale,arc,socket,1);
+            double share=straight.fraction(socket);
             float grown=spent?1:FamilyGeometry.pedicelGrowth(progress,share);
-            if(drop>StemDrop.HEAVY)socket=stalk.at(share);
             if(grown<=0)continue;
+            socket=stalk.at(share);
             float birthScale=birthSizes.apply(i),childScale=empty?0:FamilyGeometry.fruitScale(progress,count,i,birthScale);
             Vec3 anchor=FamilyGeometry.hangingAnchor(child,childScale);
             Vec3 hangPoint=socket.add(FamilyGeometry.hangOffset(count,i,scale).scale(grown));
             // The lower part hangs along world gravity (swung by sway and lag), whatever tilt the mother's root carries.
-            Vector3f down=hang(linear,ticks,travel,i,sway,empty?STILL:StemDrop.swing(count,i,drop,ticks));
+            Vector3f down=hang(linear,sway,i,free,empty?0:free*StemSway.stir(seed,i,ticks,progress),empty?STILL:StemDrop.swing(count,i,drop,ticks));
             double length=childScale>0?FamilyGeometry.pedicel(scale,child,childScale)*StemDrop.stretch(i,drop)
                     :FamilyGeometry.pendant(scale)*(empty?StemDrop.stub(drop-StemDrop.release(i)):grown);
             if(Float.isFinite(floor)){
@@ -129,22 +199,20 @@ final class FamilyRenderer {
                 length=Math.min(length,Math.max(0,(-floor+worldSocketY-anchor.y*linear.m11())/-worldDown));
             }
             double hx=hangPoint.x+down.x*length,hy=hangPoint.y+down.y*length,hz=hangPoint.z+down.z*length;
-            // One continuous twig: it leaves the stalk outward and a little downward, then bends smoothly into the drop.
-            double sunk=FamilyGeometry.branchDrop();Vec3 heading=FamilyGeometry.branchHeading(count,i);
-            double leaveX=heading.x*Math.cos(sunk),leaveY=-Math.sin(sunk),leaveZ=heading.z*Math.cos(sunk);
-            double dx=hangPoint.x-socket.x,dz=hangPoint.z-socket.z,reach=Math.sqrt(dx*dx+dz*dz);
-            double r0=radius[0],r1=radius[1]*(empty?.8:.5+.5*grown);
-            fillBezier(socket.x,socket.y,socket.z,
-                    socket.x+leaveX*reach*.75,socket.y+leaveY*reach*.75,socket.z+leaveZ*reach*.75,
-                    hx-down.x*length*.6,hy-down.y*length*.6,hz-down.z*length*.6,
-                    hx,hy,hz,PEDICEL_SEGMENTS);
-            for(int k=0;k<=PEDICEL_SEGMENTS;k++)PEDICEL_RADII[k]=r0+(r1-r0)*k/PEDICEL_SEGMENTS;
-            sweepPoints(pose,stemBuffer,PEDICEL_SEGMENTS+1,PEDICEL_RADII,light,color);
+            // One continuous twig: it leaves the stalk outward and a little upward, then bends into the drop; an only child's goes on from the end.
+            double ox=(hangPoint.x-socket.x)*.8,oy=(hangPoint.y-socket.y)*.8+LIFT*scale,oz=(hangPoint.z-socket.z)*.8,bend=.7;
+            if(count==1){var end=stalk.points().getLast().subtract(stalk.points().get(stalk.points().size()-2)).normalize().scale(FamilyGeometry.pendant(scale)*.5);ox=end.x;oy=end.y;oz=end.z;bend=.5;}
+            fillBezier(socket.x,socket.y,socket.z,socket.x+ox,socket.y+oy,socket.z+oz,
+                    hx-down.x*length*bend,hy-down.y*length*bend,hz-down.z*length*bend,hx,hy,hz,PEDICEL_SEGMENTS);
+            pedicelRadii(scale*variation*(empty?.8:.5+.5*grown));
+            sweepPoints(pose,stemBuffer,PEDICEL_SEGMENTS+1,PEDICEL_RADII,0,light,tones);
             if(childScale<=0)continue;
             queuedChild[fruitCount]=child;queuedScale[fruitCount]=childScale;
             queuedHeadX[fruitCount]=hx;queuedHeadY[fruitCount]=hy;queuedHeadZ[fruitCount]=hz;
             queuedAnchorX[fruitCount]=anchor.x;queuedAnchorY[fruitCount]=anchor.y;queuedAnchorZ[fruitCount]=anchor.z;
             queuedDownX[fruitCount]=down.x;queuedDownY[fruitCount]=down.y;queuedDownZ[fruitCount]=down.z;
+            pose.pushPose();pose.translate(hx,hy,hz);pose.mulPose(TMP_ROT.rotationTo(0,-1,0,down.x,down.y,down.z));
+            cap(pose,stemBuffer,child,childScale/16,1,i,light,tones);pose.popPose();
             fruitCount++;
         }
         // Opaque depth-tested cutout passes: draw all fruits after the single WHITE stalk/pedicel batch.
@@ -179,11 +247,11 @@ final class FamilyRenderer {
         double total=stalk.length()*unit;
         var curve=folded?fold(root,relative,along,total)
                 :StemLine.wilt(root,relative,along,total,radii,look.droop()*FamilyGeometry.length(count,variation),look.steepest());
-        int[] colour=look.colour();
-        if(rot>0){ROT_COLOR[0]=(colour[0]+105)/2;ROT_COLOR[1]=(colour[1]+105)/2;ROT_COLOR[2]=(colour[2]+105)/2;colour=ROT_COLOR;}
+        var raw=look.colour();double fade=rot>0?.5:1;
+        int[][] tones=dry(new double[]{Mth.lerp(fade,105,raw[0]),Mth.lerp(fade,105,raw[1]),Mth.lerp(fade,105,raw[2])});
         var stemBuffer=buffers.getBuffer(WHITE_CUTOUT);
-        sweep(pose,stemBuffer,curve,radii,light,colour);
-        var arc=FamilyGeometry.arc(count,scale,variation,stem.mother());
+        int knots=0;for(int i=0;i<count;i++)knots|=3<<StemLine.ring(count,i);
+        sweep(pose,stemBuffer,curve,radii,knots,light,tones);
         Vec3 shrivel=look.shrivel();
         ensureFruits(count);
         int fruitCount=0;
@@ -200,14 +268,14 @@ final class FamilyRenderer {
             double length=(grown*FamilyGeometry.pendant(scale)+(size>0?FamilyGeometry.hangClearance(child,size)*shrivel.y-anchor.y:0))*unit*look.slack();
             anchor=anchor.scale(unit);
             fillLimp(socket,length,anchor.y,(count-1-i)%2==0?1:-1,look.splay());
-            double[] radius=pedicelRadii(count,i,variation,scale,arc,living,grown);
-            double r0=radius[0]*unit*look.thickness(),r1=radius[1]*unit*look.thickness();
-            for(int k=0;k<=PEDICEL_SEGMENTS;k++)PEDICEL_RADII[k]=r0+(r1-r0)*k/PEDICEL_SEGMENTS;
-            sweepPoints(pose,stemBuffer,PEDICEL_SEGMENTS+1,PEDICEL_RADII,light,colour);
+            pedicelRadii(scale*variation*unit*look.thickness()*(.5+.5*grown));
+            sweepPoints(pose,stemBuffer,PEDICEL_SEGMENTS+1,PEDICEL_RADII,0,light,tones);
             if(size<=0)continue;
             queuedChild[fruitCount]=child;queuedScale[fruitCount]=size;
             queuedHeadX[fruitCount]=px[PEDICEL_SEGMENTS];queuedHeadY[fruitCount]=py[PEDICEL_SEGMENTS];queuedHeadZ[fruitCount]=pz[PEDICEL_SEGMENTS];
             queuedAnchorX[fruitCount]=anchor.x;queuedAnchorY[fruitCount]=anchor.y;queuedAnchorZ[fruitCount]=anchor.z;
+            pose.pushPose();pose.translate(px[PEDICEL_SEGMENTS],py[PEDICEL_SEGMENTS],pz[PEDICEL_SEGMENTS]);
+            cap(pose,stemBuffer,child,size*unit/16,shrivel.y,i,light,tones);pose.popPose();
             fruitCount++;
         }
         // All opaque WHITE twigs finish before any fruit cutout buffer is acquired.
@@ -222,16 +290,52 @@ final class FamilyRenderer {
         }
     }
 
-    /** Pedicel radius at the socket and at its end: at most 60% of the local stalk, never thinner than a third of it;
-     *  a growing pedicel narrows toward its end. */
-    private static double[] pedicelRadii(int count,int index,float variation,float scale,List<Vec3> arc,Vec3 socket,float grown){
-        double radius=Math.min(.0075*scale,FamilyGeometry.radius(count,(index+.5)/count,variation)*scale*.6);
-        int nearest=0;double best=Double.MAX_VALUE;
-        for(int k=0;k<arc.size();k++){double d=arc.get(k).distanceToSqr(socket);if(d<best){best=d;nearest=k;}}
-        double stalk=FamilyGeometry.radius(count,nearest/(double)(arc.size()-1),variation)*scale;
-        RAD_PAIR[0]=Math.max(radius*1.15,stalk*.55);
-        RAD_PAIR[1]=Math.max(radius*.72,stalk/3)*(.5+.5*grown);
-        return RAD_PAIR;
+    /** Thick at the stalk, thin behind it and a little thicker again where the child hangs. */
+    private static void pedicelRadii(double scale){
+        for(int k=0;k<=PEDICEL_SEGMENTS;k++){
+            double at=3.0*k/PEDICEL_SEGMENTS;int i=Math.min(2,(int)at);PEDICEL_RADII[k]=Mth.lerp(at-i,PEDICEL[i],PEDICEL[i+1])/16*scale;
+        }
+    }
+    private static void leaf(PoseStack pose,VertexConsumer buffer,StemLine stalk,Leaf leaf,double size,int light,int[][] tones){
+        if(size<=0)return;
+        var at=stalk.at(leaf.at());var rows=leaf.rows();
+        for(int k=1;k<rows.length;k++){
+            sheet(pose,buffer,at,size,rows[k-1][0],rows[k][0],rows[k][1],rows[k-1][1],light,tones[k==2?LIGHT:BASE]);
+            sheet(pose,buffer,at,size,rows[k-1][0],rows[k-1][2],rows[k][2],rows[k][0],light,tones[k==2?GLEAM:LIGHT]);
+        }
+    }
+    private static void tendril(PoseStack pose,VertexConsumer buffer,StemLine stalk,double size,int light,int[][] tones){
+        if(size<=0)return;
+        var at=stalk.at(TENDRIL.at());int n=TENDRIL.points().length;ensureSweep(n);
+        for(int k=0;k<n;k++){var p=TENDRIL.points()[k];px[k]=at.x+p.x*size;py[k]=at.y+p.y*size;pz[k]=at.z+p.z*size;sweepRadii[k]=TENDRIL.radii()[k]*size;}
+        sweepPoints(pose,buffer,n,sweepRadii,0,light,tones);
+    }
+    /** Green leaflets on the crown of a child whose hanging point is the origin; {@code size} in blocks a model unit. */
+    private static void cap(PoseStack pose,VertexConsumer buffer,YukkuriVariant child,double size,double flat,int index,int light,int[][] tones){
+        double top=CAPS[child.ordinal()][0]*size*flat,wide=CAPS[child.ordinal()][1]*size,lift=.03/16;
+        for(int k=0;k<SEPALS;k++){
+            double a=index*1.3+k*2*Math.PI/SEPALS,x=Math.cos(a)*wide,z=Math.sin(a)*wide,ax=-z*.3,az=x*.3;
+            var last=pose.last();var mat=last.pose();int[] c=tones[(k&1)==1?LIGHT:BASE];float nx=(float)Math.cos(a)*.4f,nz=(float)Math.sin(a)*.4f;
+            vertex(last,mat,buffer,0,top+lift*2,0,nx,.9f,nz,0,0,light,c[0],c[1],c[2]);
+            vertex(last,mat,buffer,x*.5+ax,top+lift,z*.5+az,nx,.9f,nz,0,1,light,c[0],c[1],c[2]);
+            vertex(last,mat,buffer,x,top-wide*.45,z,nx,.9f,nz,1,1,light,c[0],c[1],c[2]);
+            vertex(last,mat,buffer,x*.5-ax,top+lift,z*.5-az,nx,.9f,nz,1,0,light,c[0],c[1],c[2]);
+        }
+    }
+    /** A flat piece seen from both sides, lit from above. */
+    private static void sheet(PoseStack pose,VertexConsumer buffer,Vec3 at,double size,Vec3 a,Vec3 b,Vec3 c,Vec3 d,int light,int[] colour){
+        double ex=c.x-a.x,ey=c.y-a.y,ez=c.z-a.z,fx=d.x-b.x,fy=d.y-b.y,fz=d.z-b.z,x=ey*fz-ez*fy,y=ez*fx-ex*fz,z=ex*fy-ey*fx;
+        double l=Math.sqrt(x*x+y*y+z*z)*(y<0?-1:1);if(Math.abs(l)<1e-12)return;x/=l;y/=l;z/=l;
+        var last=pose.last();var mat=last.pose();int r=colour[0],g=colour[1],o=colour[2];
+        vertex(last,mat,buffer,at.x+a.x*size,at.y+a.y*size,at.z+a.z*size,x,y,z,0,0,light,r,g,o);
+        vertex(last,mat,buffer,at.x+b.x*size,at.y+b.y*size,at.z+b.z*size,x,y,z,0,1,light,r,g,o);
+        vertex(last,mat,buffer,at.x+c.x*size,at.y+c.y*size,at.z+c.z*size,x,y,z,1,1,light,r,g,o);
+        vertex(last,mat,buffer,at.x+d.x*size,at.y+d.y*size,at.z+d.z*size,x,y,z,1,0,light,r,g,o);
+    }
+    /** The end of a cut stalk, from where it stands to where the drawn one begins. */
+    static void cutEnd(List<Vec3> points,double radius,boolean withered,PoseStack pose,MultiBufferSource buffers,int light){
+        var radii=new double[points.size()];java.util.Arrays.fill(radii,radius);
+        sweep(pose,buffers.getBuffer(WHITE_CUTOUT),points,radii,0,light,withered?WITHERED:LIVE);
     }
     /** Without room in front of the corpse the stalk lies back along the body. */
     private static List<Vec3> fold(Vec3 root,List<Vec3> relative,double[] along,double total) {
@@ -256,20 +360,14 @@ final class FamilyRenderer {
             pz[k]=socket.z*s2+ctrlZ*st2+tipZ*t2;
         }
     }
-    /** Local direction of a hanging pedicel: world down, swung by the motion sway, the travel lag and what it does of itself (forward and to the right). */
-    private static Vector3f hang(Matrix3f linear,float ticks,Vec3 travel,int index,float sway,float[] own) {
+    /** Local direction of a hanging pedicel: world down, swung behind the mother's movement, by the child's stirring and by what a ripe one does (forward and to the right). */
+    private static Vector3f hang(Matrix3f linear,StemSway sway,int index,float free,float stir,float[] own) {
         if(Math.abs(linear.determinant())<1e-9f)return TMP_DOWN.set(0,-1,0);
         Vector3f forward=linear.transform(TMP_FWD.set(0,0,-1)).mul(1,0,1),right=linear.transform(TMP_RIGHT.set(1,0,0)).mul(1,0,1);
         if(forward.lengthSquared()>1e-8f)forward.normalize();
         if(right.lengthSquared()>1e-8f)right.normalize();
-        TMP_ALSO.set(forward).mul(own[0]).fma(own[1],right);
-        float speed=(float)Math.min(.25,travel.length()),phase=(ticks/SWAY_PERIOD_TICKS+index*.31f)*Mth.TWO_PI,amount=sway*Math.min(1,speed*10);
-        Vector3f swing=TMP_SWING.set(forward).mul(SWAY_FORE*amount*Mth.sin(phase))
-                .fma(SWAY_SIDE*amount*Mth.sin(phase*.63f+index),right)
-                .add((float)-travel.x*TRAVEL_LAG,0,(float)-travel.z*TRAVEL_LAG);
-        float horizontal=(float)Math.sqrt(swing.x*swing.x+swing.z*swing.z);
-        if(horizontal>MAX_SWING)swing.mul(MAX_SWING/horizontal);
-        swing.add(TMP_ALSO);
+        Vector3f swing=TMP_SWING.set(forward).mul(own[0]+stir*.4f).fma(own[1]+stir,right);
+        if(sway!=null)swing.add((float)sway.child(index,0)*free,0,(float)sway.child(index,2)*free);
         return TMP_INV.set(linear).invert().transform(TMP_DOWN.set(swing.x,-1,swing.z)).normalize();
     }
     private static void fillBezier(double p0x,double p0y,double p0z,double p1x,double p1y,double p1z,
@@ -290,24 +388,23 @@ final class FamilyRenderer {
         }
         return points;
     }
-    /** A continuous tapering tube along a polyline, with rings carried by parallel transport so bends never crease. */
-    static void sweep(PoseStack pose,VertexConsumer buffer,List<Vec3> points,double r0,double r1,int light,int[] color) {
-        int n=points.size();
-        ensureSweep(n);
-        for(int k=0;k<n;k++){
-            var p=points.get(k);px[k]=p.x;py[k]=p.y;pz[k]=p.z;
-            sweepRadii[k]=r0+(r1-r0)*k/Math.max(1,n-1);
-        }
-        sweepPoints(pose,buffer,n,sweepRadii,light,color);
-    }
-    /** As above with a radius per point. */
-    static void sweep(PoseStack pose,VertexConsumer buffer,List<Vec3> points,double[] radii,int light,int[] color) {
+    /** A continuous tube along a polyline with a radius per point, with rings carried by parallel transport so bends never crease.
+     *  {@code knots}: the bits of the rings that are knots. */
+    private static void sweep(PoseStack pose,VertexConsumer buffer,List<Vec3> points,double[] radii,int knots,int light,int[][] tones) {
         int n=points.size();if(n<2)return;
         ensureSweep(n);
         for(int k=0;k<n;k++){var p=points.get(k);px[k]=p.x;py[k]=p.y;pz[k]=p.z;}
-        sweepPoints(pose,buffer,n,radii,light,color);
+        sweepPoints(pose,buffer,n,radii,knots,light,tones);
     }
-    private static void sweepPoints(PoseStack pose,VertexConsumer buffer,int n,double[] radii,int light,int[] color) {
+    private static int grain(int ring,int facet){return ((ring*73856093)^(facet*19349663))>>>3;}
+    /** Which tone a facet has: by the side it is on, a little uneven, lighter at a knot. */
+    private static int tone(int ring,int facet,boolean knot){
+        int band=BAND[facet];
+        if(knot)return band==SHADOW?BASE:KNOT;
+        if(band==GLEAM)return grain(ring,11)%3!=0?GLEAM:LIGHT;
+        int r=grain(ring,facet)%7;return r==0?band-1:r==1?Math.min(LIGHT,band+1):band;
+    }
+    private static void sweepPoints(PoseStack pose,VertexConsumer buffer,int n,double[] radii,int knots,int light,int[][] tones) {
         if(n<2)return;
         for(int k=0;k<n;k++){
             int hi=Math.min(n-1,k+1),lo=Math.max(0,k-1);
@@ -322,8 +419,9 @@ final class FamilyRenderer {
                 else{tx[k]=dx/l;ty[k]=dy/l;tz[k]=dz/l;}
             }
         }
-        double refX=Math.abs(tz[0])<.9?0:1,refZ=Math.abs(tz[0])<.9?1:0;
-        double ux=ty[0]*refZ,uy=tz[0]*refX-tx[0]*refZ,uz=-ty[0]*refX;
+        // The first facet begins at her right, so the bands of light and shade lie along the stalk.
+        double refX=Math.abs(tx[0])<.9?1:0,refZ=1-refX,along=refX*tx[0]+refZ*tz[0];
+        double ux=refX-tx[0]*along,uy=-ty[0]*along,uz=refZ-tz[0]*along;
         double ul=Math.sqrt(ux*ux+uy*uy+uz*uz);
         if(ul<1e-4){ux=0;uy=0;uz=0;}else{ux/=ul;uy/=ul;uz/=ul;}
         for(int k=0;k<n;k++){
@@ -341,8 +439,8 @@ final class FamilyRenderer {
             double vl=Math.sqrt(vx*vx+vy*vy+vz*vz);
             if(vl<1e-4){vx=0;vy=0;vz=0;}else{vx/=vl;vy/=vl;vz/=vl;}
             double r=radii[k],pkx=px[k],pky=py[k],pkz=pz[k];
-            int base=k*8;
-            for(int j=0;j<8;j++){
+            int base=k*SIDES;
+            for(int j=0;j<SIDES;j++){
                 double c=COS[j],s=SIN[j];
                 double nkx=ux*c+vx*s,nky=uy*c+vy*s,nkz=uz*c+vz*s;
                 nx[base+j]=nkx;ny[base+j]=nky;nz[base+j]=nkz;
@@ -350,22 +448,25 @@ final class FamilyRenderer {
             }
         }
         var last=pose.last();var mat=last.pose();
-        int cr=color[0],cg=color[1],cb=color[2];
         for(int k=1;k<n;k++){
-            int b0=(k-1)*8,b1=k*8;
-            for(int j=0;j<8;j++){
-                int m=(j+1)&7;
-                vertex(last,mat,buffer,rx[b0+j],ry[b0+j],rz[b0+j],nx[b0+j],ny[b0+j],nz[b0+j],0,0,light,cr,cg,cb);
-                vertex(last,mat,buffer,rx[b1+j],ry[b1+j],rz[b1+j],nx[b1+j],ny[b1+j],nz[b1+j],0,1,light,cr,cg,cb);
-                vertex(last,mat,buffer,rx[b1+m],ry[b1+m],rz[b1+m],nx[b1+m],ny[b1+m],nz[b1+m],1,1,light,cr,cg,cb);
-                vertex(last,mat,buffer,rx[b0+m],ry[b0+m],rz[b0+m],nx[b0+m],ny[b0+m],nz[b0+m],1,0,light,cr,cg,cb);
+            int b0=(k-1)*SIDES,b1=k*SIDES;boolean knot=k<32&&(knots>>k&1)!=0;
+            for(int j=0;j<SIDES;j++){
+                int m=(j+1)%SIDES;int[] c=tones[tone(k,j,knot)];
+                double fx=nx[b1+j]+nx[b1+m],fy=ny[b1+j]+ny[b1+m],fz=nz[b1+j]+nz[b1+m],fl=Math.sqrt(fx*fx+fy*fy+fz*fz);
+                if(fl<1e-6)continue;
+                fx/=fl;fy/=fl;fz/=fl;
+                vertex(last,mat,buffer,rx[b0+j],ry[b0+j],rz[b0+j],fx,fy,fz,0,0,light,c[0],c[1],c[2]);
+                vertex(last,mat,buffer,rx[b1+j],ry[b1+j],rz[b1+j],fx,fy,fz,0,1,light,c[0],c[1],c[2]);
+                vertex(last,mat,buffer,rx[b1+m],ry[b1+m],rz[b1+m],fx,fy,fz,1,1,light,c[0],c[1],c[2]);
+                vertex(last,mat,buffer,rx[b0+m],ry[b0+m],rz[b0+m],fx,fy,fz,1,0,light,c[0],c[1],c[2]);
             }
         }
+        int cr=tones[LIGHT][0],cg=tones[LIGHT][1],cb=tones[LIGHT][2];
         // Closed ends keep the narrow twig solid from close viewpoints.
         double bx=-tx[0],by=-ty[0],bz=-tz[0],fx=tx[n-1],fy=ty[n-1],fz=tz[n-1];
-        int lastBase=(n-1)*8;
-        for(int j=0;j<8;j++){
-            int m=(j+1)&7;
+        int lastBase=(n-1)*SIDES;
+        for(int j=0;j<SIDES;j++){
+            int m=(j+1)%SIDES;
             vertex(last,mat,buffer,px[0],py[0],pz[0],bx,by,bz,.5f,.5f,light,cr,cg,cb);
             vertex(last,mat,buffer,rx[m],ry[m],rz[m],bx,by,bz,1,0,light,cr,cg,cb);
             vertex(last,mat,buffer,rx[j],ry[j],rz[j],bx,by,bz,0,0,light,cr,cg,cb);
