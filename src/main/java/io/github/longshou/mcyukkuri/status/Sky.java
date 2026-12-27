@@ -14,19 +14,14 @@ import net.minecraft.world.phys.AABB;
 public enum Sky {
     CLEAR, RAIN, STORM, SNOW;
 
-    /** True when a non-empty bottom-anchored partial block (dirt path, bottom slab, carpet, farmland) sits at or below the body's sole. */
+    /** True when a non-empty bottom-anchored partial block sits at or below the body's sole ({@link SkyGeometry#isFloorShape}). */
     public static boolean isFloorShape(double minY, double maxY, double blockY, double soleY) {
-        return minY < 0.01 && maxY > 0.0 && maxY < 1.0 && blockY + maxY <= soleY + 1e-4;
+        return SkyGeometry.isFloorShape(minY, maxY, blockY, soleY);
     }
 
-    /** True when any sample across the horizontal footprint (center + four inset corners) is hit by rain. */
+    /** True when any sample across the horizontal footprint is hit by rain ({@link SkyGeometry#rainOnColumns}). */
     public static boolean rainOnColumns(double minX, double minZ, double maxX, double maxZ, BiPredicate<Double, Double> hits) {
-        double cx = (minX + maxX) * 0.5, cz = (minZ + maxZ) * 0.5;
-        if (hits.test(cx, cz)) return true;
-        double ix = Math.min(0.02, Math.max(0.0, (maxX - minX) * 0.25));
-        double iz = Math.min(0.02, Math.max(0.0, (maxZ - minZ) * 0.25));
-        double x0 = minX + ix, x1 = maxX - ix, z0 = minZ + iz, z1 = maxZ - iz;
-        return hits.test(x0, z0) || hits.test(x0, z1) || hits.test(x1, z0) || hits.test(x1, z1);
+        return SkyGeometry.rainOnColumns(minX, minZ, maxX, maxZ, hits);
     }
 
     /** Adjusts a block position upward past any bottom-anchored partial floor block so standing on dirt_path/slab never reads as covered. */
