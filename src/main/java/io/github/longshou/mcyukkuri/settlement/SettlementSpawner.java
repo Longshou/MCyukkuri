@@ -95,8 +95,9 @@ public final class SettlementSpawner {
         if (!SettlementData.get(level).discover(seed.blockPosition(), YukkuriConfig.DISCOVER_REGION_SIZE.get())) {
             // Chunk generation bypasses SpawnPlacements; drop most extra ungrouped spawns inside an already-discovered region
             // so lone wild singles stay the exception rather than crowding beside existing groups.
+            var person = FamilyData.get(level).person(seed.getUUID());
             if (!seed.getVariant().isPredator() && seed.settlement().group() == null
-                    && FamilyData.get(level).snapshotPartner(seed.getUUID()) == null
+                    && (person == null || person.partner() == null)
                     && seed.getRandom().nextInt(10) != 0) {
                 seed.discard();
             }
