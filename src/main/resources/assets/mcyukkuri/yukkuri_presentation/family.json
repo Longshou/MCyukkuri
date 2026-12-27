@@ -606,5 +606,24 @@
         1
       ]
     ]
+  },
+  "stemDrop": {
+    "from": -100,
+    "ripe": -30,
+    "apart": 20,
+    "after": 48,
+    "bend": 28,
+    "spring_hz": 1.7,
+    "damping": 0.12,
+    "sway": 9,
+    "sway_ticks": 42,
+    "bob": 8,
+    "tremble": 12,
+    "shake": 4,
+    "shake_hz": 5.5,
+    "shiver": 0.8,
+    "stretch": 0.08,
+    "slip": 5,
+    "slip_far": 0.3
   }
 }

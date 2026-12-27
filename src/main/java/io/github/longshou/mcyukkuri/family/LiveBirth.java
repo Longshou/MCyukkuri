@@ -4,7 +4,6 @@ import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
-import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.headwear.HatGeometry;
 import io.github.longshou.mcyukkuri.headwear.HatProp;
 import io.github.longshou.mcyukkuri.headwear.HatScale;
@@ -43,6 +42,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -221,7 +221,8 @@ final class LiveBirth extends Choreography {
         var b=brood();
         while(b!=null&&welcomed<b.children.size()&&b.children.get(welcomed).born&&b.children.get(welcomed).landed){
             // Each born child that has really landed is greeted once, from its landing on.
-            var child=b.children.get(welcomed++);welcome=new Welcome(child.id,now);
+            // One that sleeps on after it came down is greeted when it wakes.
+            var child=b.children.get(welcomed++);welcome=new Welcome(child.id,now+(o.level().getEntity(child.id) instanceof YukkuriEntity kit?kit.family().sleepsOn():0));
             if(!"GROUND".equals(child.landing)&&!"WATER".equals(child.landing))BirthStaging.caption(o.entity(),"HAT".equals(child.landing)?"新生儿落进帽中，被稳稳接住":"新生儿落在地面（这一胎没有放帽）");
         }
         if(b==null||b.cancelled){if("place".equals(beat())||attending())jump(null,"brood_gone");return;}
@@ -245,16 +246,16 @@ final class LiveBirth extends Choreography {
             if(!o.readyForStemDrop())return "mother_not_ready";
             for(int i=0;i<b.children.size();i++){
                 var child=b.children.get(i);
-                if(child.born||b.elapsed<b.duration+i*8)continue;
-                var at=FamilyGeometry.toWorld(m,ripeFruit(m,b,i));
+                if(child.born||b.elapsed<b.duration+StemDrop.release(i))continue;
+                var at=FamilyGeometry.toWorld(m,ripeFruit(m,b,i,point->LiveBirthGeometry.carried(m,point)));
                 // A blocked attachment delays the birth; it never spawns through the ceiling or into a wall.
                 if(FamilyData.get(o.level()).birth(b,i,o.level(),at,placedHat(),null)!=null){
                     if(b.incidentSource==null)Performances.play(m,"joy.birth_done",Facts.of(""));
                     else Performances.play(m, "sad.birth_attachment_delayed", Facts.of("")); // the child is already out: "about to give birth" is over
                 }
             }
-            // Start the existing eight-tick stagger when the mother can release ripe fruit.
-            if(!b.complete()&&b.elapsed<b.duration+40){
+            // One lets go after the other, from when the mother can release ripe fruit.
+            if(!b.complete()&&b.elapsed<b.duration+StemDrop.release(b.children.size()-1)){
                 b.elapsed++;FamilyData.get(o.level()).setDirty();
             }
             return "";
@@ -303,22 +304,18 @@ final class LiveBirth extends Choreography {
                 pushing,delivery,LiveBirthGeometry.animationTick(delivery));
         deliveryReadout("release","spawned",hat);
         BirthStaging.emerge(m,child.position());
-        if(pushing>0)Performances.play(m,"body.birth_tired",Facts.of("")); // later children come easier but tire her more
-        else Performances.play(m,"joy.birth_rest",Facts.of(""));
         if(b.complete())o.delivered(b);
         return "";
     }
-    /** Labour signs in the lead-in, the calls and soft sounds at the pushes (project original); each fires on one clock tick. */
+    /** Labour signs in the lead-in and soft sounds at the pushes (project original), each on one clock tick; her faces are those of the clip. */
     private static void labourBeats(YukkuriEntity m,int delivery){
         int prep=LiveBirthGeometry.PREPARATION;
         if(delivery<prep){
-            // Restless and nervous: a worried face, beads of sweat, then she settles into place.
-            if(delivery==1)Performances.play(m, "sad.birth_nervous", Facts.of(""));if(delivery==prep/2)Performances.play(m, "fear.labour_worry", Facts.of(""));
+            // Restless and nervous: beads of sweat, then she settles into place.
             if(delivery%30==12)BirthStaging.sweat(m);if(delivery==prep-4)BirthStaging.settle(m);
             return;
         }
         int index=LiveBirthGeometry.cycleIndex(delivery),strain=LiveBirthGeometry.strain(index),cycle=(int)LiveBirthGeometry.cycleTick(delivery);
-        if(cycle==0||cycle==strain+36)m.showReaction("pursed","birth",FaceRules.Tier.SHORT);
         if(cycle==strain+8)BirthStaging.push(m,.9f);
         if(cycle==strain+46)BirthStaging.push(m,.8f);
         if(cycle==strain+LiveBirthGeometry.EMERGENCE+10&&index>0)BirthStaging.sweat(m);
@@ -410,6 +407,12 @@ final class LiveBirth extends Choreography {
             }
             return null;
         }
+        if(live&&brood!=null&&brood.elapsed>=brood.duration-APPROACH_LEAD&&FamilyNest.largeCentre(m)!=null){
+            var centre=FamilyNest.largeCentre(m);
+            if(FamilyNest.onLargeFloor(m)&&LiveBirthGeometry.aims(m,brood.nextUnborn(),m.yBodyRot,centre,NEST_REACH))return null;
+            var stand=liveNestStand(m,brood,centre,BedContainer.of(m,bed));
+            if(stand!=null)return stand;
+        }
         if(o.nestStand()!=null){
             Vec3 target=FamilyNest.restPosition(m,o.nestStand());
             if(target==null&&FamilyNest.large(m))target=FamilyNest.bedMiddle(m,o.nestStand());
@@ -442,10 +445,10 @@ final class LiveBirth extends Choreography {
         }
         return best==null?null:new GoTo("stem_drop_site",m,best,now()+NEST_GRACE).around(c).facing(facing);
     }
-    static Vec3 ripeFruit(YukkuriEntity mother,FamilyData.Brood brood,int index){
+    static Vec3 ripeFruit(YukkuriEntity mother,FamilyData.Brood brood,int index,UnaryOperator<Vec3> carried){
         var child=brood.children.get(index);
-        return FamilyGeometry.childBase(brood.children.size(),index,1,mother.growthScale(),brood.variation,
-                mother.getVariant(),child.variant,GrowthSize.physicalBirth(brood.kind,child));
+        return StemLine.release(brood.children.size(),index,mother.growthScale(),brood.variation,
+                mother.getVariant(),child.variant,GrowthSize.physicalBirth(brood.kind,child),carried);
     }
 
     private record StemStand(Vec3 at,float yaw,double error,double span,double tossSpan,double axisLength){}
@@ -457,7 +460,7 @@ final class LiveBirth extends Choreography {
         var local=new ArrayList<Vec3>();
         var widths=new ArrayList<Double>();
         for(int i=0;i<brood.children.size();i++){
-            local.add(ripeFruit(mother,brood,i));
+            local.add(ripeFruit(mother,brood,i,UnaryOperator.identity()));
             widths.add(LiveBirthGeometry.unbornDimensions(brood.kind,brood.children.get(i)).scale(mother.getScale()).width()*.5);
         }
         Vec3 first=local.getFirst(),last=local.getLast();
@@ -510,6 +513,28 @@ final class LiveBirth extends Choreography {
         double x=0,y=0,vx=BirthLaunch.STEM_MAX,vy=BirthLaunch.STEM_DROP;
         while(y>-drop){x+=vx;y+=vy;vx*=Ballistic.AIR_DRAG;vy=(vy-Ballistic.GRAVITY)*Ballistic.VERTICAL_DRAG;}
         return x;
+    }
+    /** In her large nest she lies back from the middle, off its way in, so that her child comes out over the bedding before her. */
+    private static SiteTarget liveNestStand(YukkuriEntity m,FamilyData.Brood brood,Vec3 centre,BedContainer support){
+        if(support==null)return null;
+        int child=brood.nextUnborn();var care=FamilyNest.care(m);
+        var front=care==null?Vec3.ZERO:Vec3.atLowerCornerOf(care.entrance().getNormal());
+        double out=LiveBirthGeometry.position(m,child,Vec3.ZERO,0).horizontalDistance();
+        for(double over=NEST_REACH-.2;over<NEST_REACH-.04;over+=.05){
+            SiteTarget best=null;double nearest=Double.POSITIVE_INFINITY;
+            for(int i=0;i<8;i++){
+                float yaw=Mth.wrapDegrees(i*45);var back=Vec3.directionFromRotation(0,yaw).scale(-Math.max(0,out-over));
+                if(back.dot(front)>1e-3||!support.takesPlace(back.x,back.z))continue;
+                var at=SurfaceApproach.restingFloor(m,centre.add(back.x,.1,back.z));
+                if(at==null||!support.onFloor(at.y)||m.distanceToSqr(at)>=nearest)continue;
+                var body=m.getBoundingBox().move(at.subtract(m.position()));
+                if(!m.level().getEntitiesOfClass(YukkuriEntity.class,body,other->other!=m&&other.isAlive()&&!other.isPassenger()).isEmpty()
+                        ||!LiveBirthGeometry.clear(m,child,at,yaw))continue;
+                best=new SiteTarget(at,yaw,"live_nest");nearest=m.distanceToSqr(at);
+            }
+            if(best!=null)return best;
+        }
+        return null;
     }
     private static Vec3 leaveNest(YukkuriEntity m,BlockPos bed,String why,boolean log){
         for(var side:Direction.Plane.HORIZONTAL){
@@ -904,7 +929,7 @@ final class LiveBirth extends Choreography {
      *  is over, then the young in the hat. */
     Vec3 watchPoint(){var hat=attending()?null:placedHat();return hat!=null?hat.position():LiveBirthGeometry.position(o.entity(),0);}
     String describe(){return "beat="+beat()+" receiver="+receiver.kind()+" roles="+roles().keySet()+" hold="+hold;}
-    private int firstUnborn(){var b=brood();int next=0;while(b!=null&&next<b.children.size()-1&&b.children.get(next).born)next++;return next;}
+    private int firstUnborn(){var b=brood();return b==null?0:b.nextUnborn();}
     private int toTerm(){var b=brood();return b==null?0:Math.max(0,b.duration-b.elapsed);}
     /** Ticks left of the one placement window (the rest of the gestation plus CATCH_WAIT), fixed the first time it is asked. */
     private int window(){if(windowEnd==0)windowEnd=now()+toTerm()+CATCH_WAIT;return (int)Math.max(1,windowEnd-now());}

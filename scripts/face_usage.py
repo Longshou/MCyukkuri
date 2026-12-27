@@ -62,6 +62,9 @@ def emitted_faces():
         # Activity rows (StateOverrides.activity) hold the faces the activity-face providers return.
         for ident,row in data['activities'].items():
             for step in row['rows']: usage.setdefault(step['face'],set()).add('activity:'+ident)
+    # The faces after a live birth, one of which each birth draws.
+    ladders = json.loads((ROOT/'standards/yukkuri-library/presentation/transitions.json').read_text(encoding='utf-8'))['ladders']
+    for face in ladders['birth_rest']: usage.setdefault(face,set()).add('ladder:birth_rest')
     return usage
 
 

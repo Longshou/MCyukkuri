@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.longshou.mcyukkuri.family.DetachedStemBlockEntity;
 import io.github.longshou.mcyukkuri.family.DetachedStemGeometry;
 import io.github.longshou.mcyukkuri.family.FamilyGeometry;
+import io.github.longshou.mcyukkuri.family.StemDrop;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -37,7 +38,7 @@ public final class DetachedStemRenderer implements BlockEntityRenderer<DetachedS
             pose.translate(offset.x,offset.y,offset.z);
             // A planted or bottled stem stands still: its fruit hang plumb without sway.
             FamilyRenderer.renderStem(stem.count(),progress,1,stem.variation(),stem.source(),stem.born(),stem.types(),
-                    stem.born()==(1<<stem.count())-1,0,Vec3.ZERO,0,Float.NEGATIVE_INFINITY,stem::birthChildScale,pose,buffers,light);
+                    stem.born()==(1<<stem.count())-1,0,StemDrop.HEAVY,Vec3.ZERO,0,Float.NEGATIVE_INFINITY,stem::birthChildScale,pose,buffers,light);
         }
         pose.popPose();
     }
