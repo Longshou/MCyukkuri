@@ -31,17 +31,21 @@ ART = {
     # (an edge that arches up reads as a smile).
     'mouth.howl': mouth(0, '.....AAAA.....', '....AMMMMA....', '...AMMMMMMA...', '...AMMMMMMA...', '..AMMMMMMMMA..', '..AMMTTTTMMA..', '..AMTTLLTTMA..', '..AMTTTTTTMA..', '...AAAAAAAA...'),
     'mouth.howl_low': mouth(2, '....AAAAAA....', '...AMMMMMMA...', '..AMMMMMMMMA..', '..AMMTTTTMMA..', '..AMTTLLTTMA..', '..AMTTTTTTMA..', '...AAAAAAAA...'),
-    # Tears after the references (EH25/005, M01/005, EH07/005): the water stands in the eye itself and swells over the lid, and what falls is a full
-    # drop, pointed above and round below, on one line under the eye. No bar of one width, no drops beside each other (user 2026-12-28).
-    'tear.brim': tear(2, '.....BB..B.....', '....UUBUUBU....', '..OOUUUUUUUOO..', '..OUBUUUUUUUO..', '...OOUUUUUOO...', '.....OOOOO.....', '...............', '.......O.......', '......OUO......', '.....OUUUO.....', '.....OBUUO.....', '.....OUBUO.....', '......OOO......'),
-    'tear.brim_b': tear(2, '.....B..BB.....', '....UBUUBUU....', '..OOUUUUUUUOO..', '..OUUBUUUUUUO..', '...OOUUUUUOO...', '.....OUUUO.....', '......OOO......', '...............', '.......O.......', '......OUO......', '.....OUUUO.....', '.....OBUUO.....', '.....OUBUO.....', '......OOO......'),
+    # Tears measured on the references (EH07/003, EH37/003, EH37/008, EH25/005) and on the passed tear.sheen and tear.pool: they hang on the eye, a
+    # rim of water on the lower lid and a bead at its outer corner, half the eye wide and a third of it high. The rim is that of tear.pool.
+    'tear.corner': tear(3, '....BBBBBB.....', '..OOUBUUBUOO...', '.OUUUUUUUUUO...', '.OUBUOOOOO.....', '..OOO..........'),
+    'tear.corner_b': tear(3, '....BBBBBB.....', '..OOUUBUUBOO...', '..OUUUUUUUUO...', '.OUUUOOOOO.....', '.OUBUO.........', '..OOO..........'),
     # The eye of eye.look_up with its light broken by the water, after EH25/005 and M04/003.
     'eye.swimming': eye(2, '......AAA......', '.....ABBCA.....', '....ABBBBCA....', '...ACBBBCCCA...', '...ACCBCCBBA...', '...ACCCCCBBA...', '...ACBBCCCCA...', '....ABBCCCA....', '.....EFFFE.....', '......AAA......'),
     'eye.swimming_b': eye(2, '......AAA......', '.....ACBBA.....', '....ACBBBBA....', '...ACCBBBCCA...', '...ACCCBCCCA...', '...ABBCCCCCA...', '...ABBCCCBCA...', '....ACCCBBA....', '.....EFFFE.....', '......AAA......'),
     # A stiff grin, open by a slit.
     'mouth.grin_slit': mouth(3, '.WW........WW.', '..WWWWWWWWWW..', '..WMMMMMMMMW..', '...WWWWWWWW...'),
-    # The words come through a slit; the corners hang, the lower lip stays between them.
-    'mouth.jaw_slit': mouth(4, '...WWWWWWWW...', '..WMMMMMMMMW..', '..WMWWWWWWMW..', '..WW......WW..'),
+    # Clenched: the lips of the first draft the user wanted to go on from, shut on each other, a line across; no teeth on the ordinary kinds.
+    'mouth.jaw_shut': mouth(3, '....AAAAAA....', '...AMMMMMMA...', '..AAAAAAAAAA..', '..AMMMMMMMMA..', '...AAAAAAAA...'),
+    # After EH30/006: a slanting slit, one corner dragged up.
+    'mouth.jaw_drag': mouth(3, '.......AAAA...', '...AAAAMMMA...', '..AMMMMMMMA...', '..AMMMAAAA....', '...AAA........'),
+    # Swallowed anger: the lips pressed to a wave.
+    'mouth.jaw_wave': mouth(5, '...AA....AA...', '..A..A..A..A..', '..A...AA...A..'),
 }
 # How a predator wears a mouth. A canine is an L: two pixels of root on the line of the upper lip, drawn in towards the middle, and one of tip under the
 # outer of the two. It fills the upper corner of the mouth, so that lip and cheek hold it on two sides, and the cavity goes on below the tip: a shallow
@@ -50,25 +54,28 @@ FANGS = {
     'mouth.howl': mouth(1, '....AAAAAA....', '...ABBMMBBA...', '...ABMMMMBA...', '..AMMMMMMMMA..', '..AMMTTTTMMA..', '..AMTTLLTTMA..', '..AMTTTTTTMA..', '...AAAAAAAA...'),
     'mouth.howl_low': mouth(2, '....AAAAAA....', '...ABBMMBBA...', '...ABMMMMBA...', '..AMMTTTTMMA..', '..AMTTLLTTMA..', '..AMTTTTTTMA..', '...AAAAAAAA...'),
     'mouth.grin_slit': mouth(3, '.WW........WW.', '..WWWWWWWWWW..', '..WBBMMMMBBW..', '..WBMMMMMMBW..', '..WMMMMMMMMW..', '...WWWWWWWW...'),
-    'mouth.jaw_slit': mouth(3, '...WWWWWWWW...', '..WBBMMMMBBW..', '..WBMMMMMMBW..', '..WMWWWWWWMW..', '..WW......WW..'),
+    'mouth.jaw_shut': mouth(3, '....AAAAAA....', '...ABBMMBBA...', '..AABAAAABAA..', '..AMMMMMMMMA..', '...AAAAAAAA...'),
+    'mouth.jaw_drag': mouth(3, '.......AAAA...', '..AAAAAMBBA...', '..ABBMMMMBA...', '..ABMMMMAAA...', '..AMMAAA......', '...AA.........'),
 }
 # Pairs of parts that differ from side to side.
-PAIRS = {}
+PAIRS = {'eye.twitch': ('eye.neutral', 'eye.smug_lidded')}
 # id: (label, what it says, eye, brow, blush, tear, mouth, effect[, the mark it keeps at the temple])
 FACES = {
-    'broken_howl': ('泪在眼里打转', '水漫在眼睛里打转，在眼下鼓起来，一大颗一大颗往下掉。', 'look_up', 'worry_tall_strong', 'flush', 'brim', 'howl', 'none'),
-    'broken_howl_b': ('泪在眼里打转（第二帧）', '', 'look_up', 'worry_tall_strong', 'flush', 'brim_b', 'howl_low', 'none'),
-    'broken_swim': ('泪光把眼睛晃花了', '同样的泪，眼里的亮光也被泪水晃碎。', 'swimming', 'worry_tall_strong', 'flush', 'brim', 'howl', 'none'),
-    'broken_swim_b': ('泪光把眼睛都晃花了（第二帧）', '', 'swimming_b', 'worry_tall_strong', 'flush', 'brim_b', 'howl_low', 'none'),
+    'broken_howl': ('外眼角坠着泪嚎哭', '泪水漫过下眼皮，在外眼角坠成一小颗，嘴张到最大。', 'look_up', 'worry_tall_strong', 'flush', 'corner', 'howl', 'none'),
+    'broken_howl_b': ('第二帧', '', 'look_up', 'worry_tall_strong', 'flush', 'corner_b', 'howl_low', 'none'),
+    'broken_swim': ('泪光把眼睛晃花了', '眼里几块水光直晃，眼下汪着泪，一滴一滴往下掉。', 'swimming', 'worry_tall_strong', 'flush', 'pool', 'howl', 'none'),
+    'broken_swim_b': ('第二帧', '', 'swimming_b', 'worry_tall_strong', 'flush', 'pool_drop_near_b', 'howl_low', 'none'),
     'forced_smile_stiff': ('吓坏了还咧着嘴', '眼睛吓得瞪圆，嘴硬咧开，笑得僵住了，脸发青。', 'wide_pinpoint_white', 'worry_tall_strong', 'pallor', 'none', 'grin_slit', 'none'),
-    'jaw_slit': ('瞪着眼，从嘴缝里挤', '眼睛直瞪着对方，脸气红了，嘴角往下，只张开一条缝。', 'neutral', 'angry_strong', 'flush', 'none', 'jaw_slit', 'none', 'vein'),
+    'jaw_drag': ('扯着一边嘴角，斜瞪着应', '眼睛斜过去瞪人，一边嘴角扯起来，咬着牙从那边挤出话。', 'peek', 'angry_strong', 'flush', 'none', 'jaw_drag', 'none', 'vein'),
+    'jaw_twitch': ('一只眼直抽，咬紧了应', '一只眼睛瞪着，另一只气得直抽，嘴上下咬死。', 'twitch', 'angry_strong', 'flush', 'none', 'jaw_shut', 'none', 'vein'),
+    'jaw_wave': ('憋着火，嘴抿成波浪', '压着眼皮瞪上来，嘴抿得直抖，一个字一个字往外挤。', 'downcast_lidded', 'angry_strong', 'flush', 'none', 'jaw_wave', 'none', 'vein'),
 }
 # Page -> [(what is asked for, the scene, the face shown there now, the proposals[, the one form it is about])]. A proposal is a face, `face@degrees` with the body
 # turned that far, or `face>face` for beats after each other; so is the face shown now.
 PAGES = {
     'greet': [
-        ('一遍遍被叫，最后哭到崩溃', '眼泪照参考重画：水先在眼睛里打转，在眼下鼓起来，再一大颗一大颗掉下去，上尖下圆，对准一条线。上面的动图是动起来的样子。', 'squeezed_sob', ['broken_howl', 'broken_swim']),
-        ('气得咬着牙应', '嘴重画，下面不再露出肉色的点。', 'angry', ['jaw_slit']),
+        ('一遍遍被叫，最后哭到崩溃', '泪按你通过过的哭脸和参考图量了比例：贴着下眼皮，不再有大泪珠。上面的动图是动起来的样子。', 'squeezed_sob', ['broken_howl', 'broken_swim']),
+        ('气得咬着牙应', '眼睛、嘴都和平时生气的脸不一样，三种选一种或都留。普通种不露牙。', 'angry', ['jaw_drag', 'jaw_twitch', 'jaw_wave']),
     ],
 }
 
