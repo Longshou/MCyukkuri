@@ -269,6 +269,50 @@ def census_of(path, bucket=LIFE_DAY // 4, idle_limit=IDLE_LIMIT):
     return build(read(path, idle_limit), bucket)
 
 
+QUIET = ('move', 'layout', 'status', 'presentation', 'emotion', 'mind', 'arbiter', 'choreo', 'threat', 'approach', 'method')
+
+
+def story(path, who, lo=0, hi=1 << 60, quiet=QUIET):
+    """One body's whole story for the ticks ``lo``..``hi``: its event lines (less the ``quiet`` categories) and, from the trace, every
+    change of its behaviour or drive with its place and needs, as short lines in tick order. ``who`` is the start of its uuid."""
+    last = {}
+    with open(path, encoding='utf-8', errors='replace') as log:
+        for line in log:
+            if who not in line:
+                continue
+            if '[trace] ' in line:
+                if '"k":"st"' not in line:
+                    continue
+                try:
+                    row = json.loads(line.split('[trace] ', 1)[1])
+                except ValueError:
+                    continue
+                if not row.get('u', '').startswith(who) or not lo <= row['t'] <= hi:
+                    continue
+                st = row.get('st') or {}
+                if 'behavior' not in st and 'drive' not in st:
+                    continue
+                drive = (st.get('drive') or {}).get('current') if isinstance(st.get('drive'), dict) else None
+                key = (st.get('behavior'), drive, st.get('sleeping'))
+                if last.get('key') != key:
+                    last['key'] = key
+                    pos = st.get('p')
+                    need = st.get('need') or {}
+                    yield (f'{row["t"]} ST behavior={st.get("behavior")} drive={drive} sleeping={st.get("sleeping")} nut={need.get("nut")} '
+                           f'en={need.get("en")} at={pos and [round(v) for v in pos]}')
+                continue
+            found = EVENT.search(line)
+            if found is None or not found['uuid'].startswith(who) or found['cat'] in quiet:
+                continue
+            t = int(found['t'])
+            if lo <= t <= hi:
+                yield f'{t} {found["cat"]} [{found["x"]},{found["y"]},{found["z"]}] {found["msg"][:220]}'
+
+
+def census_of(path, bucket=LIFE_DAY // 4, idle_limit=IDLE_LIMIT):
+    return build(read(path, idle_limit), bucket)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('log', type=Path)
@@ -276,7 +320,14 @@ def main():
     parser.add_argument('--idle', type=int, default=IDLE_LIMIT)
     parser.add_argument('--json', type=Path)
     parser.add_argument('--quiet', action='store_true')
+    parser.add_argument('--story', metavar='UUID', help='print the story of this body (the start of its uuid) instead of the census')
+    parser.add_argument('--from', dest='lo', type=int, default=0)
+    parser.add_argument('--to', dest='hi', type=int, default=1 << 60)
     args = parser.parse_args()
+    if args.story:
+        for row in story(args.log, args.story, args.lo, args.hi):
+            print(row)
+        return
     census = census_of(args.log, args.bucket, args.idle)
     if args.json:
         args.json.write_text(json.dumps(census, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
