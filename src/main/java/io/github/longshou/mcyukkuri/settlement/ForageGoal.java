@@ -522,6 +522,7 @@ public final class ForageGoal extends DriveGoal {
                 // fact about the ground (the threat passes), so it is not remembered.
                 if (searchSpot == null && scanMissed && refused[2] == 0 && !(level().isRaining() && refused[1] > 0)) {
                     fruitless.remember(entity.getX(), entity.getZ(), reach, attempts);
+                    entity.settlement().noteEmptyForage(true);
                     String tell = showHunger();
                     GameplayLog.event(entity, "forage", "search came up empty reach={} attempts={} nutrition={} tell={}",
                             reach, attempts, entity.life().nutrition(), tell);
@@ -536,6 +537,12 @@ public final class ForageGoal extends DriveGoal {
             var serving = diet().yield(level().getBlockState(plant));
             if (diet().reaches(entity, stand, plant) && !serving.isEmpty() && entity.life().seeksFood(serving)
                     && entity.life().beginCropMeal(serving.copy(), () -> diet().harvest(level(), plant))) {
+                int nearby = 0;
+                for (int dx = -6; dx <= 6 && nearby < 6; dx += 2) for (int dz = -6; dz <= 6 && nearby < 6; dz += 2) {
+                    var col = plant.offset(dx, 0, dz);
+                    if (level().hasChunkAt(col) && edible(col)) nearby++;
+                }
+                entity.settlement().noteFoundFood(plant, nearby);
                 GameplayLog.event(entity, "forage", "gathered item={} count=1 source={} holder=mouth", serving.getItem(), plant);
             } else stalledPlant = plant;
             finished = true;

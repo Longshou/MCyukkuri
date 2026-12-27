@@ -75,6 +75,15 @@ public final class Commons {
     public String migrateReason = "";
     /** No new migration and no pressure from before the move until then (settling in). */
     public long settledUntil;
+    /** Household experience counters for small groups, families, lone ones and strays (shared with MigrationBalance). */
+    public float emptyTrips, hungryDays, bareGround, leakingDays;
+    public int peakStore;
+    public long settledAt;
+    /** Transient sampling clock so experience never catches up offline. */
+    public long lastSampleAt;
+    /** Remembered good meadows (up to 4) seen during foraging trips and walks. */
+    public final Deque<BlockPos> goodSites = new ArrayDeque<>();
+    private static final int MAX_GOOD_SITES = 4;
 
     // ---- rations (relief only) ----------------------------------------------------------------------------------
     /** Day number ({@code dayTime / 24000}) of the last relief distribution, -1 before the first. */
@@ -203,6 +212,25 @@ public final class Commons {
         hunts.addLast(record);
         while (hunts.size() > HUNT_LOG_SIZE) hunts.removeFirst();
     }
+    public void recordEmptyTrip() { emptyTrips = Math.min(8f, emptyTrips + 1f); }
+    public void recordFruitfulTrip() {
+        emptyTrips = Math.max(0f, emptyTrips - 1.0f);
+        bareGround = Math.max(0f, bareGround - 0.5f);
+    }
+    public void recordBareGround(float amount) { bareGround = Math.min(1f, bareGround + Math.max(0f, amount)); }
+    public void rememberGoodSite(BlockPos pos) {
+        if (pos == null) return;
+        BlockPos immutable = pos.immutable();
+        goodSites.removeIf(existing -> existing.closerThan(immutable, 16));
+        goodSites.addLast(immutable);
+        while (goodSites.size() > MAX_GOOD_SITES) goodSites.removeFirst();
+    }
+    public void clearHouseholdExperience(BlockPos oldCenter) {
+        emptyTrips = hungryDays = bareGround = leakingDays = 0f;
+        peakStore = 0;
+        lastSampleAt = 0;
+        if (oldCenter != null) goodSites.removeIf(site -> site.closerThan(oldCenter, 24));
+    }
 
     public CompoundTag save() {
         var tag = new CompoundTag();
@@ -230,6 +258,15 @@ public final class Commons {
         tag.putString("PressureText", pressureText);
         tag.putString("MigrateReason", migrateReason);
         tag.putLong("SettledUntil", settledUntil);
+        if (emptyTrips > 0f) tag.putFloat("EmptyTrips", emptyTrips);
+        if (hungryDays > 0f) tag.putFloat("HungryDays", hungryDays);
+        if (bareGround > 0f) tag.putFloat("BareGround", bareGround);
+        if (leakingDays > 0f) tag.putFloat("LeakingDays", leakingDays);
+        if (peakStore > 0) tag.putInt("PeakStore", peakStore);
+        if (settledAt > 0L) tag.putLong("SettledAt", settledAt);
+        if (!goodSites.isEmpty()) {
+            tag.putLongArray("GoodSites", goodSites.stream().mapToLong(BlockPos::asLong).toArray());
+        }
         tag.putLong("RationDay", rationDay);
         tag.putLong("RationTime", rationTime);
         tag.putInt("RationStock", rationStock);
@@ -285,6 +322,16 @@ public final class Commons {
         pressureText = tag.getString("PressureText");
         migrateReason = tag.getString("MigrateReason");
         settledUntil = tag.getLong("SettledUntil");
+        emptyTrips = Math.max(0f, tag.getFloat("EmptyTrips"));
+        hungryDays = Math.max(0f, tag.getFloat("HungryDays"));
+        bareGround = Math.clamp(tag.getFloat("BareGround"), 0f, 1f);
+        leakingDays = Math.max(0f, tag.getFloat("LeakingDays"));
+        peakStore = Math.max(0, tag.getInt("PeakStore"));
+        settledAt = Math.max(0L, tag.getLong("SettledAt"));
+        lastSampleAt = 0L;
+        goodSites.clear();
+        for (long packed : tag.getLongArray("GoodSites")) goodSites.addLast(BlockPos.of(packed));
+        while (goodSites.size() > MAX_GOOD_SITES) goodSites.removeFirst();
         rationDay = tag.contains("RationDay", Tag.TAG_LONG) ? tag.getLong("RationDay") : -1;
         rationTime = tag.getLong("RationTime");
         rationStock = tag.getInt("RationStock"); rationGiven = tag.getInt("RationGiven"); rationWanted = tag.getInt("RationWanted");

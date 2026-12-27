@@ -162,7 +162,10 @@ final class HabitatHomes {
             if(body.status().reactions().threat().perceived() instanceof YukkuriEntity predator
                     && predator.profile().dangerToYukkuri()
                     && predator.distanceToSqr(Vec3.atBottomCenterOf(den.entrance()))<16
-                    && (predator.predator().pursuing(body)||den.holds(predator)))denFound=true;
+                    && (predator.predator().pursuing(body)||den.holds(predator))) {
+                denFound=true;
+                body.settlement().noteDenThreat(den.entrance());
+            }
         }
         releaseLostHome();
         if(pendingDig!=null&&(!pendingDig.equals(digContext())||!o.vagrant()
@@ -677,8 +680,6 @@ final class HabitatHomes {
         if(value.flooded())return "flooded";
         if(!value.sound())return "destroyed";
         if(value.moisture()>=75)return "leaking";
-        if(denFound)return "predator_at_den";
-        if(shortFoodTicks>=shortagePatience())return "food_shortage";
         return noExtension&&value.crowded()&&!level().isNight()?"crowded":null;
     }
     void addressChanged() {

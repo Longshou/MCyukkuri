@@ -259,6 +259,14 @@ _scene_end('colony_migrate', [('lead', _DRY), ('migrant_baby', _ASHORE)],
                ('parent_of:$subject', r'seen:family:carry put down reason=arrived_destination .*purpose=MIGRATE child=$subject\b'),
                ('$subject', r'seen:settlement:migration reached .*dependent=true')],
                post=[('$subject', _ASHORE)]))
+_scene_end('family_migrate', [('fm_mother', _DRY), ('fm_father', _DRY), ('fm_baby', _ASHORE)],
+           [('world', r'seen:settlement:migration phase=MARCH group=(?P<fgroup>\S+)'),
+            ('world', r'seen:settlement:event=migrate_done\b')],
+           dict(each='fm_baby', steps=[
+               ('parent_of:$subject', r'seen:family:carry pickup .*purpose=MIGRATE child=$subject childStage=BABY\b'),
+               ('parent_of:$subject', r'seen:family:carry put down reason=arrived_destination .*purpose=MIGRATE child=$subject\b'),
+               ('$subject', r'seen:settlement:migration reached .*dependent=true')],
+               post=[('$subject', _ASHORE)]))
 _scene_end('carry_home', [(f'{kind}_baby', _ASHORE) for kind in ('marisa', 'reimu', 'chen')],
            *[dict(each=f'{kind}_baby', autonomous_home=True, steps=[
               (f'{kind}_parent', r'seen:family:^carry pickup hold=\S+ .*child=$subject\b'),

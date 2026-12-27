@@ -91,6 +91,16 @@ public final class SettlementTicker {
         return submitted;
     }
 
+    private static Submission bestFamilyDecider(List<Submission> migrants, Batch batch, SettlementData.Group group) {
+        return migrants.stream()
+                .filter(s -> migrationSample(batch, s) && Migration.joins(s.entity(), group) && s.entity().family().adult())
+                .max(Comparator.comparingInt((Submission s) -> {
+                    var p = s.entity().life().personality();
+                    return p.boldness() + p.intelligence();
+                }).thenComparing(s -> s.entity().getUUID().toString(), Comparator.reverseOrder()))
+                .orElse(null);
+    }
+
     private static boolean migrationSample(Batch batch, Submission s) {
         return s.sampled() && s.migration() && current(batch.level, batch.group, s.entity())
                 && !s.entity().wintering().active() && !s.entity().independence().householdOuting();
@@ -159,9 +169,13 @@ public final class SettlementTicker {
                     if (leader == null && member.entity().getUUID().equals(group.leader)) leader = member;
                 }
                 // A real participant advances the group's existing move even while its leader is unloaded.
-                // Only the leader reviews pressure and decides to begin a new move.
+                // Settlement leaders review pressure; in a family any eligible adult decides (bold/clever first).
                 var caller = leader;
-                if (Migration.moving(group) && (caller == null || !Migration.joins(caller.entity(), group))) caller = first;
+                if (Migration.isSimple(group)) {
+                    caller = bestFamilyDecider(migrants, batch, group);
+                } else if (Migration.moving(group) && (caller == null || !Migration.joins(caller.entity(), group))) {
+                    caller = first;
+                }
                 if (caller != null) Migration.advance(level, data, caller.entity(), group, now);
             }
         }
@@ -174,7 +188,10 @@ public final class SettlementTicker {
         } else if (!Migration.moving(group) && Migration.searching(group)) {
             for (var member : members) {
                 var entity = member.entity();
-                if (member.migration() && current(level, group, entity) && entity.getUUID().equals(group.leader)
+                boolean authorized = Migration.isSettlement(group)
+                        ? entity.getUUID().equals(group.leader)
+                        : Migration.joins(entity, group) && entity.family().adult();
+                if (member.migration() && current(level, group, entity) && authorized
                         && !entity.wintering().active() && !entity.independence().householdOuting()) {
                     Migration.continueSearch(entity, group, now);
                     break;

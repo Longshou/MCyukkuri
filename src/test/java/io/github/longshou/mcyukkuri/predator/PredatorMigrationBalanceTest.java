@@ -1,0 +1,48 @@
+package io.github.longshou.mcyukkuri.predator;
+
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class PredatorMigrationBalanceTest {
+    @Test void keepsGroundAfterRecentMealAndSingleDrySpell() {
+        var fed = PredatorMigrationBalance.evaluate(new PredatorMigrationBalance.Inputs(
+                3.0, 6, 4000, false, false, false, 80, 80, 20, 40, 80, 1.0));
+        assertFalse(fed.leave());
+        assertEquals("recent_meal", fed.blockedReason());
+
+        var oneNight = PredatorMigrationBalance.evaluate(new PredatorMigrationBalance.Inputs(
+                1.0, 1, 18000, false, false, false, 50, 50, 50, 40, 80, 1.0));
+        assertFalse(oneNight.leave());
+    }
+
+    @Test void leavesAfterSustainedHungryNightsAndEmptyFlights() {
+        var bold = PredatorMigrationBalance.evaluate(new PredatorMigrationBalance.Inputs(
+                2.0, 3, 30000, false, false, false, 85, 80, 25, 35, 80, 1.0));
+        var timid = PredatorMigrationBalance.evaluate(new PredatorMigrationBalance.Inputs(
+                2.0, 3, 30000, false, false, false, 15, 25, 85, 35, 80, 1.0));
+        assertTrue(bold.leave(), bold.text());
+        assertFalse(timid.leave(), timid.text());
+        assertTrue(bold.threshold() < timid.threshold());
+    }
+
+    @Test void nestlingAndWeaknessHoldPredatorBack() {
+        var nestling = PredatorMigrationBalance.evaluate(new PredatorMigrationBalance.Inputs(
+                2.0, 3, 28000, true, false, false, 50, 50, 50, 35, 80, 1.0));
+        var weak = PredatorMigrationBalance.evaluate(new PredatorMigrationBalance.Inputs(
+                4.0, 8, 60000, false, false, false, 80, 80, 20, 5, 10, 0.2));
+        assertFalse(nestling.leave());
+        assertFalse(weak.leave());
+        assertEquals("too_weak", weak.blockedReason());
+    }
+
+    @Test void perchScoringRequiresPreyAndDistanceWithoutForeignTerritory() {
+        assertEquals(Double.NEGATIVE_INFINITY, PredatorMigrationBalance.perchScore(0, 10, 48, true, false));
+        assertEquals(Double.NEGATIVE_INFINITY, PredatorMigrationBalance.perchScore(3, 10, 16, true, false));
+        assertEquals(Double.NEGATIVE_INFINITY, PredatorMigrationBalance.perchScore(3, 10, 48, true, true));
+        double rich = PredatorMigrationBalance.perchScore(3, 8, 48, true, false);
+        double poor = PredatorMigrationBalance.perchScore(1, 20, 48, false, false);
+        assertTrue(rich > poor);
+    }
+}

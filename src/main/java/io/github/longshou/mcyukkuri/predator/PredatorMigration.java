@@ -1,0 +1,279 @@
+package io.github.longshou.mcyukkuri.predator;
+
+import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.family.FamilyData;
+import io.github.longshou.mcyukkuri.human.HumanCommerce;
+import io.github.longshou.mcyukkuri.intent.Desire;
+import io.github.longshou.mcyukkuri.life.EcologyRoutines;
+import io.github.longshou.mcyukkuri.season.Season;
+import io.github.longshou.mcyukkuri.season.Seasons;
+import io.github.longshou.mcyukkuri.status.GameplayLog;
+import java.util.List;
+import java.util.Locale;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Prey-scarcity relocation for wild predators, kept beside {@link PredatorLife} behind a narrow hook.
+ * A predator keeps its perch as long as prey feeds it, and moves with mate and fledgling young to a new perch
+ * where prey is actually present when hungry nights and empty flights accumulate.
+ */
+final class PredatorMigration {
+    private static final int BEARINGS = 12;
+    private static final int PREY_SCAN_RADIUS = 28;
+    private static final long AVOID_OLD_TICKS = 24000;
+    private static final long FLIGHT_TIMEOUT = 900;
+
+    private final YukkuriEntity animal;
+    private final PredatorLife life;
+    private double hungryNights;
+    private int emptyFlights;
+    private long lastMealAt;
+    private long lastSampleAt;
+    private long lastNightDay = -1;
+    private long nextReviewAt;
+    private BlockPos abandonedHome;
+    private long avoidHomeUntil;
+    private Vec3 relocatingTo;
+    private Vec3 pendingFollow;
+    private long relocatingSince;
+
+    PredatorMigration(YukkuriEntity animal, PredatorLife life) {
+        this.animal = animal;
+        this.life = life;
+    }
+
+    private ServerLevel level() { return (ServerLevel) animal.level(); }
+
+    private boolean eligible() {
+        return EcologyRoutines.predator(animal) && animal.isAlive() && !animal.inert()
+                && animal.status().identity().wild() && animal.family().adult()
+                && !animal.childhood().nestling() && !HumanCommerce.protectedAnimal(animal)
+                && !animal.pet().isPet()
+                && life.order() != PredatorLife.Order.PEACEFUL && life.order() != PredatorLife.Order.RETURN;
+    }
+
+    void clock() {
+        if (!eligible() || animal.tickCount % 100 != 0) return;
+        long now = level().getGameTime();
+        if (lastMealAt == 0L) lastMealAt = now;
+        long dt = lastSampleAt == 0L ? 0L : Math.min(400L, Math.max(0L, now - lastSampleAt));
+        lastSampleAt = now;
+        if (abandonedHome != null && now >= avoidHomeUntil) abandonedHome = null;
+        if (dt == 0L || relocatingTo != null) return;
+        long dayTime = level().getDayTime();
+        long day = dayTime / 24000L;
+        if (level().isNight() && dayTime % 24000L >= 14500L && day != lastNightDay
+                && animal.life().nutrition() < life.huntLine()) {
+            lastNightDay = day;
+            hungryNights = Math.min(6.0, hungryNights + 1.0);
+        } else if (animal.life().nutrition() >= 70f) {
+            hungryNights = Math.max(0.0, hungryNights - 0.5 * (dt / 24000.0));
+        }
+    }
+
+    void noteMeal() {
+        if (!(animal.level() instanceof ServerLevel level)) return;
+        lastMealAt = level.getGameTime();
+        hungryNights = 0.0;
+        emptyFlights = 0;
+        pendingFollow = null;
+    }
+
+    void noteEmptyFlight() {
+        if (!eligible() || relocatingTo != null) return;
+        emptyFlights = Math.min(12, emptyFlights + 1);
+    }
+
+    double avoidPenalty(BlockPos site) {
+        if (abandonedHome == null || !(animal.level() instanceof ServerLevel level)) return 0.0;
+        if (level.getGameTime() >= avoidHomeUntil) { abandonedHome = null; return 0.0; }
+        return abandonedHome.closerThan(site, PredatorMigrationBalance.MIN_SHIFT - 4) ? 100.0 : 0.0;
+    }
+
+    void follow(Vec3 target, BlockPos oldHome) {
+        if (!eligible() || target == null) return;
+        long now = level().getGameTime();
+        if (oldHome != null && oldHome.equals(animal.life().homeStand())) {
+            abandonedHome = oldHome.immutable();
+            avoidHomeUntil = now + AVOID_OLD_TICKS;
+            animal.life().releaseHome();
+        }
+        pendingFollow = target;
+        nextReviewAt = 0L;
+        GameplayLog.event(animal, "predator", "relocation follow mate target={}", target);
+    }
+
+    void offer(List<Desire> out) {
+        if (relocatingTo != null || !eligible() || !life.hasAirExit()
+                || animal.life().energy() < PredatorNeeds.TIRED || animal.life().isSleeping()) return;
+        if (pendingFollow != null) {
+            Vec3 target = pendingFollow;
+            life.offerRelocate(out, target, () -> {
+                pendingFollow = null;
+                return beginFlight(target, "follow_mate");
+            });
+            return;
+        }
+        long now = level().getGameTime();
+        if (now < nextReviewAt) return;
+        nextReviewAt = now + 600;
+        var score = assess(now);
+        if (!score.leave()) return;
+        Vec3 target = findPreyPerch();
+        if (target == null) {
+            GameplayLog.limited(animal, "predator", "relocation_no_site", 1200,
+                    "relocation deferred reason=no_prey_perch {}", score.text());
+            return;
+        }
+        String text = score.text();
+        life.offerRelocate(out, target, () -> beginFlight(target, text));
+    }
+
+    private PredatorMigrationBalance.Score assess(long now) {
+        boolean hasNestling = false, hasFledgling = false;
+        for (var childId : FamilyData.get(level()).children(animal.getUUID())) {
+            if (level().getEntity(childId) instanceof YukkuriEntity child && child.isAlive()) {
+                if (child.childhood().nestling()) hasNestling = true;
+                else if (child.childhood().shouldStayWithParents()) hasFledgling = true;
+            }
+        }
+        var p = animal.life().personality();
+        boolean winter = Seasons.enabled() && Seasons.at(level(), animal.blockPosition()) == Season.WINTER;
+        long sinceMeal = lastMealAt == 0L ? 0L : Math.max(0L, now - lastMealAt);
+        return PredatorMigrationBalance.evaluate(new PredatorMigrationBalance.Inputs(
+                hungryNights, emptyFlights, sinceMeal, hasNestling, hasFledgling, winter,
+                p.boldness(), p.intelligence(), p.attachment(),
+                animal.life().nutrition(), animal.life().energy(),
+                animal.getHealth() / Math.max(1f, animal.getMaxHealth())));
+    }
+
+    private Vec3 findPreyPerch() {
+        var level = level();
+        var origin = animal.life().homeStand() != null ? animal.life().homeStand() : animal.blockPosition();
+        var zones = life.foreignTerritories(origin, (int) PredatorMigrationBalance.MAX_SHIFT);
+        Vec3 best = null;
+        double bestScore = Double.NEGATIVE_INFINITY;
+        double startAngle = animal.getRandom().nextDouble() * 2 * Math.PI;
+        for (double dist : new double[]{48.0, 68.0}) {
+            for (int i = 0; i < BEARINGS; i++) {
+                double angle = startAngle + i * (2 * Math.PI / BEARINGS);
+                var column = origin.offset((int) Math.round(Math.cos(angle) * dist), 0, (int) Math.round(Math.sin(angle) * dist));
+                if (!level.hasChunkAt(column) || !level.getWorldBorder().isWithinBounds(column)) continue;
+                var top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, column);
+                var standPos = findCanopyPerch(level, top);
+                boolean covered = standPos != null;
+                Vec3 feet = covered ? life.landingFeet(standPos) : Vec3.atBottomCenterOf(top.above(4));
+                if (feet == null || !life.canFlyToFeet(feet)) continue;
+                var preyList = level.getEntitiesOfClass(YukkuriEntity.class,
+                        new AABB(feet.x, feet.y, feet.z, feet.x, feet.y, feet.z).inflate(PREY_SCAN_RADIUS, 16, PREY_SCAN_RADIUS),
+                        y -> y.isAlive() && !y.profile().dangerToYukkuri() && !y.profile().houseBody() && !HumanCommerce.protectedAnimal(y));
+                int preyCount = preyList.size();
+                if (preyCount == 0) continue;
+                double nearest = preyList.stream().mapToDouble(y -> Math.sqrt(y.distanceToSqr(feet))).min().orElse(PREY_SCAN_RADIUS);
+                boolean foreign = !PredatorLife.outsideTerritories(zones, feet);
+                double fromOld = Math.sqrt(origin.distSqr(BlockPos.containing(feet)));
+                double score = PredatorMigrationBalance.perchScore(preyCount, nearest, fromOld, covered, foreign);
+                if (score > bestScore) {
+                    bestScore = score;
+                    best = feet;
+                }
+            }
+        }
+        return best;
+    }
+
+    private BlockPos findCanopyPerch(ServerLevel level, BlockPos top) {
+        for (int depth = 0; depth <= PerchScore.MAX_HEIGHT; depth++) {
+            var pos = top.below(depth);
+            var support = level.getBlockState(pos.below());
+            if (!CanopySite.tree(support)) {
+                if (support.blocksMotion()) break;
+                continue;
+            }
+            if (level.getBlockState(pos).isAir()) return pos.immutable();
+        }
+        return null;
+    }
+
+    private boolean beginFlight(Vec3 target, String reason) {
+        long now = level().getGameTime();
+        BlockPos oldHome = animal.life().homeStand();
+        if (oldHome != null) {
+            abandonedHome = oldHome.immutable();
+            avoidHomeUntil = now + AVOID_OLD_TICKS;
+            animal.life().releaseHome();
+        }
+        relocatingTo = target;
+        relocatingSince = now;
+        var partnerId = animal.family().partner();
+        if (partnerId != null && level().getEntity(partnerId) instanceof YukkuriEntity mate && mate.isAlive()) {
+            mate.predator().migration().follow(target, oldHome);
+        }
+        for (var childId : FamilyData.get(level()).children(animal.getUUID())) {
+            if (level().getEntity(childId) instanceof YukkuriEntity child && child.isAlive()
+                    && !child.childhood().nestling() && child.childhood().shouldStayWithParents()
+                    && oldHome != null && oldHome.equals(child.life().homeStand())) {
+                child.life().releaseHome();
+            }
+        }
+        GameplayLog.event(animal, "predator", "relocation begin from={} to={} reason={}",
+                oldHome == null ? animal.blockPosition() : oldHome, target, reason);
+        return true;
+    }
+
+    boolean tickFlight() {
+        if (relocatingTo == null) return false;
+        long now = level().getGameTime();
+        double distSqr = animal.position().distanceToSqr(relocatingTo);
+        if (distSqr <= 4.0 || now - relocatingSince > FLIGHT_TIMEOUT) {
+            boolean arrived = distSqr <= 16.0;
+            Vec3 goal = relocatingTo;
+            relocatingTo = null;
+            hungryNights = 0.0;
+            emptyFlights = 0;
+            nextReviewAt = now + 2400;
+            GameplayLog.event(animal, "predator", "relocation end arrived={} feet={} target={} elapsed={}",
+                    arrived, String.format(Locale.ROOT, "%.1f,%.1f,%.1f", animal.getX(), animal.getY(), animal.getZ()),
+                    goal, now - relocatingSince);
+            life.finishRelocationFlight();
+            return true;
+        }
+        life.flyRelocation(relocatingTo);
+        return true;
+    }
+
+    void stopped() {
+        relocatingTo = null;
+    }
+
+    void save(CompoundTag tag) {
+        if (hungryNights == 0.0 && emptyFlights == 0 && lastMealAt == 0L && abandonedHome == null) return;
+        var data = new CompoundTag();
+        data.putDouble("HungryNights", hungryNights);
+        data.putInt("EmptyFlights", emptyFlights);
+        data.putLong("LastMealAt", lastMealAt);
+        if (abandonedHome != null) {
+            data.putLong("AbandonedHome", abandonedHome.asLong());
+            data.putLong("AvoidHomeUntil", avoidHomeUntil);
+        }
+        tag.put("Migration", data);
+    }
+
+    void load(CompoundTag tag) {
+        var data = tag.getCompound("Migration");
+        hungryNights = Math.max(0.0, data.getDouble("HungryNights"));
+        emptyFlights = Math.max(0, data.getInt("EmptyFlights"));
+        lastMealAt = Math.max(0L, data.getLong("LastMealAt"));
+        abandonedHome = data.contains("AbandonedHome") ? BlockPos.of(data.getLong("AbandonedHome")) : null;
+        avoidHomeUntil = Math.max(0L, data.getLong("AvoidHomeUntil"));
+        lastSampleAt = 0L;
+        lastNightDay = -1;
+        relocatingTo = null;
+        pendingFollow = null;
+    }
+}
