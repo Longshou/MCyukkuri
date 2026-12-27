@@ -114,6 +114,68 @@ class PlaytestMarksTest(unittest.TestCase):
             self.assertIn('2.0..10.0m', out)
             self.assertIn('behaviour_rules:', out)
 
+    def test_inspect_shows_client_drawn_and_diffs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = _write_mark(root, '20261227-150000', 4, '2026-12-27T15:00:00+08:00', 'sliding while idle')
+            rows = [
+                {'k': 'head', 'schema': 1, 'markId': '20261227-150000', 'tick': 200,
+                 'cost': {'samples': 15, 'avgUs': 4.2, 'maxUs': 12.5, 'ringRows': 16, 'faults': 1}},
+                {'k': 'pl', 't': 160, 'fps': 58, 'fms': 17.2, 'pos': [0, 64, 10], 'yaw': 180, 'pitch': 0, 'look': [0, 0, -1]},
+                {'k': 'pl', 't': 180, 'fps': 60, 'fms': 16.6, 'pos': [0, 64, 10], 'yaw': 180, 'pitch': 0, 'look': [0, 0, -1]},
+            ]
+            # Slide: moving on ground while playing idle for > 12 ticks, and drawn face != server face for > 20 ticks.
+            for i in range(18):
+                t = 160 + i * 2
+                rows.append({
+                    'k': 'dr', 't': t, 'pt': 0, 'ms': t * 50, 'f': i, 'u': Y_UUID, 'id': 7, 'sp': 'reimu',
+                    'pos': [round(i * 0.12, 2), 64.0, 0.0], 'yaw': 90.0,
+                    'clip': 'idle', 'phase': round(i * 0.1, 3), 'dur': 1.0, 'loop': True,
+                    'spd': 0.06, 'str': 0.0, 'face': 'neutral', 'sFace': 'happy', 'sClip': 'idle',
+                    'beh': 'walk', 'veh': False, 'op': 'NONE', 'gnd': True, 'hurt': False, 'water': False,
+                    'on': True, 'bubble': 'hello', 'bLines': 1, 'bCut': False,
+                })
+            # Jump at t=196
+            rows.append({
+                'k': 'dr', 't': 196, 'pt': 0, 'ms': 196 * 50, 'f': 18, 'u': Y_UUID, 'id': 7, 'sp': 'reimu',
+                'pos': [6.0, 64.0, 0.0], 'yaw': 90.0,
+                'clip': 'idle', 'phase': 0.1, 'dur': 1.0, 'loop': True,
+                'spd': 1.98, 'str': 0.0, 'face': 'neutral', 'sFace': 'happy', 'sClip': 'idle',
+                'beh': 'walk', 'veh': False, 'op': 'NONE', 'gnd': True, 'hurt': False, 'water': False,
+                'on': True, 'bubble': 'too long', 'bLines': 6, 'bCut': True,
+            })
+            (folder / 'client.jsonl').write_text('\n'.join(json.dumps(r) for r in rows) + '\n', encoding='utf-8')
+
+            listed = pm.format_list(pm.list_marks(root))
+            self.assertIn('client', listed)
+
+            out = pm.inspect_mark(root, '20261227-150000')
+            self.assertIn('ClientDrawn:', out)
+            self.assertIn('fps=58..60', out)
+            self.assertIn('[drawn] n=19 on=100.0%', out)
+            self.assertIn('slide reimu #7', out)
+            self.assertIn('face_differs reimu #7', out)
+            self.assertIn('jump reimu #7', out)
+            self.assertIn('bubble_cut reimu #7', out)
+
+    def test_drawn_log_summary_worst_first(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / 'latest.log'
+            lines = [
+                '[14:51:00] [Render thread/WARN]: [drawn] slide reimu #1 uuid=u1 t=100 pos=0,64,0 clip=idle speed=0.060 stride=0.00 server=beh=walk,clip=idle,face=neutral for=14ticks',
+                '[14:51:05] [Render thread/WARN]: [drawn] slide reimu #2 uuid=u2 t=200 pos=1,64,0 clip=idle speed=0.055 stride=0.00 server=beh=walk,clip=idle,face=neutral for=16ticks',
+                '[14:51:10] [Render thread/WARN]: [drawn] slide marisa #3 uuid=u3 t=300 pos=2,64,0 clip=idle speed=0.050 stride=0.00 server=beh=walk,clip=idle,face=neutral for=12ticks',
+                '[14:51:15] [Render thread/WARN]: [drawn] face_differs marisa #3 uuid=u3 t=400 pos=2,64,0 clip=waddle speed=0.040 stride=0.57 server=beh=walk,face=happy,drawn=neutral for=22ticks',
+                '[14:51:20] [Server thread/INFO]: unrelated line',
+            ]
+            log.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+            hits = pm.parse_drawn_log(log)
+            self.assertEqual(len(hits), 4)
+            text = pm.format_drawn_summary(hits, log)
+            self.assertIn('Drawn faults: 4', text)
+            self.assertLess(text.index('slide'), text.index('face_differs'))
+            self.assertLess(text.index('3  idle'), text.index('1  waddle'))
+
 
 if __name__ == '__main__':
     unittest.main()

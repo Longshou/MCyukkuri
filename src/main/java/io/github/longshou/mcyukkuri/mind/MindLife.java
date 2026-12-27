@@ -21,7 +21,6 @@ import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.interaction.OperationLife;
 import io.github.longshou.mcyukkuri.life.Consumables;
-import io.github.longshou.mcyukkuri.life.FoodTaste;
 import io.github.longshou.mcyukkuri.life.Poops;
 import io.github.longshou.mcyukkuri.life.Sweets;
 import io.github.longshou.mcyukkuri.life.Taste;
@@ -497,16 +496,21 @@ public final class MindLife {
      */
     public void ate(ItemStack swallowed, boolean petSweet, int taste, boolean glad) {
         if (entity.level().isClientSide) return;
-        if (Consumables.kind(swallowed) == Consumables.Kind.SPICY) { add(6, "spicy"); return; }
-        if (Sweets.is(swallowed)) { if (!petSweet && glad) add(-8, "sweets"); return; }
-        if (FoodTaste.grass(swallowed)) {
+        var entry = io.github.longshou.mcyukkuri.life.FoodTable.entry(swallowed, entity);
+        if (entry.spicy() || Consumables.kind(swallowed) == Consumables.Kind.SPICY) { add(6, "spicy"); return; }
+        if (entry.sweet() || Sweets.is(swallowed)) { if (!petSweet && glad) add(-8, "sweets"); return; }
+        if (entry.spoilt() || entry.toxic()) {
+            impulse(Sweetness.Channel.PAIN, EmotionEvent.BITTER_TASTE.delta(), null, "bitter", null, EmotionEvent.BITTER_TASTE.tau(), 100);
+            return;
+        }
+        if (entry.grassLike()) {
             float delta = Taste.grassUnease(taste, -3f, EmotionEvent.BITTER_TASTE.delta());
             if (delta > 0) impulse(Sweetness.Channel.PAIN, delta, null, "bitter", null, EmotionEvent.BITTER_TASTE.tau(), 100);
             else if (delta < 0 && glad) add(delta, "meal");
             return;
         }
-        if (swallowed.is(ModItems.WASTE.get())) { addSlavePressure(10, "waste_meal"); return; }
-        if (glad) add(-3, "meal");
+        if (entry.waste() || swallowed.is(ModItems.WASTE.get())) { addSlavePressure(10, "waste_meal"); return; }
+        if (glad) add(entry.warm() ? -5 : -3, "meal");
     }
 
     /**

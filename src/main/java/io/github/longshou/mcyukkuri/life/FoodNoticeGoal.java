@@ -45,11 +45,18 @@ public final class FoodNoticeGoal extends DriveGoal {
     /** True while actively pursuing or waiting at a perceived food holder. */
     public boolean active() { return holder != null; }
 
+    private FeedingResponse.Approach approachFor(Player player) {
+        var contact = io.github.longshou.mcyukkuri.social.SocialDisposition.contact(owner, player);
+        return FeedingResponse.approach(owner.pet().owned(player), owner.life().nutrition() < HungerDrive.STARVING,
+                contact.closeness(), contact.wariness(), owner.life().personality().temperament());
+    }
+
     private boolean holds(Player player, double range) {
         var life = owner.life();
         return player.isAlive() && !player.isSpectator() && owner.distanceToSqr(player) <= range * range
                 && life.seeksOfferedFood(player) && owner.hasLineOfSight(player)
-                && (LearnedFear.hungerOverrides(owner) || !LearnedFear.waryOf(owner, player));
+                && (LearnedFear.hungerOverrides(owner) || !LearnedFear.waryOf(owner, player))
+                && approachFor(player) != FeedingResponse.Approach.SHY_BACK;
     }
 
     private boolean able() {
@@ -104,6 +111,15 @@ public final class FoodNoticeGoal extends DriveGoal {
     }
 
     @Override public void end(String reason) {
+        if (holder != null && waited >= 20 && holder.isAlive() && !owner.life().holdsFoodFor(holder)
+                && !owner.life().hasMouthFood() && owner.life().mealTicks() == 0
+                && owner.isAlive() && !owner.life().isSleeping() && !owner.isPanicking()
+                && io.github.longshou.mcyukkuri.perception.Senses.sees(owner, holder)) {
+            var t = owner.life().personality().temperament();
+            String face = t.selfish() >= 0.55 ? "hmph" : t.timid() >= 0.55 ? "teary" : "confused_small";
+            owner.showAmbient(face, "", 40);
+            GameplayLog.event(owner, "tease", "food_withdrawn player={} ticks={} face={}", holder.getUUID(), waited, face);
+        }
         if ((waited >= GIVE_UP || gaveUpPath) && holder != null) {
             owner.social().begs().ended(owner.level().getGameTime(), owner.life().nutrition(), key(holder));
             GameplayLog.limited(owner, "meal", "food_wait_gave_up", 400, "gave up waiting at a held serving player={} nutrition={}",
@@ -130,18 +146,23 @@ public final class FoodNoticeGoal extends DriveGoal {
             return Step.RUNNING;
         }
         if (owner.tickCount % 10 == 0) crowded = ringed();
-        if (distance > CONTACT && !(crowded && distance <= HANG_BACK)) {
+        boolean cautious = approachFor(holder) == FeedingResponse.Approach.CAUTIOUS;
+        double stopAt = cautious ? 2.4 : CONTACT;
+        if (distance > stopAt && !(crowded && distance <= HANG_BACK)) {
             Vec3 stand = holder.position();
             Player target = holder;
             if (!approach.admits(owner, stand)) { gaveUpPath = true; return Step.DONE; }
-            var res = approach.tick("food_notice", owner, stand, 1.15,
-                    () -> owner.distanceTo(target) <= CONTACT || crowded && owner.distanceTo(target) <= HANG_BACK);
+            var res = approach.tick("food_notice", owner, stand, cautious ? 0.9 : 1.15,
+                    () -> owner.distanceTo(target) <= stopAt || crowded && owner.distanceTo(target) <= HANG_BACK);
             if (res == IntentRunner.Result.EXHAUSTED || res == IntentRunner.Result.LOST) { gaveUpPath = true; return Step.DONE; }
             return Step.RUNNING;
         }
         approach.stop();
         owner.getNavigation().stop();
-        if (waited++ % 60 == 0) Performances.play(owner, "body.food_wait_drool", Facts.of("").band(owner.life().faintForFood() ? "starved" : ""));
+        if (waited++ % 60 == 0) {
+            if (cautious) owner.showAmbient("confused_small", "", 40);
+            else Performances.play(owner, "body.food_wait_drool", Facts.of("").band(owner.life().faintForFood() ? "starved" : ""));
+        }
         return Step.RUNNING;
     }
 
