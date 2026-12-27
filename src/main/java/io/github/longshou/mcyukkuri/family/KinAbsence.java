@@ -48,6 +48,8 @@ final class KinAbsence {
     static final double SEARCH_RADIUS = 20;
     private final FamilyLife family;
     private final Map<UUID, Memory> kin = new LinkedHashMap<>(2);
+    /** Transient per-kin cooldown so kin_returned never repeats on steps aside. */
+    private final Map<UUID, Long> lastReunitedAt = new LinkedHashMap<>(2);
     /** The dead among its young and its mate whose loss this body has taken in already (transient). */
     private final Set<UUID> mourned = new HashSet<>();
     private UUID searching;
@@ -213,11 +215,20 @@ final class KinAbsence {
         var e = body();
         if (present(id) && family.level().getEntity(id) instanceof YukkuriEntity peer) {
             if (memory != null && overdue(id) && !memory.confirmed) {
-                GameplayLog.event(e, "family", "missing kin reunited kin={} away={} at={}", id, memory.away, peer.blockPosition());
-                if (KinReunion.greetsReturn(e.grieving(), family.adult(), family.subadult(), family.selfLostLastTick())) {
-                    boolean teary = KinReunion.tearyReunion(KinReunion.reunionRelief(memory.away, 0, false, e.life().personality().attachment()));
-                    Performances.play(e, "joy.kin_return", Facts.of(family.adult() || family.subadult() ? "kin_returned" : "child_sees_parent").band(teary ? "missed" : ""));
-                    BirthStaging.affection(e);
+                long now = family.level().getGameTime();
+                long prev = lastReunitedAt.getOrDefault(id, Long.MIN_VALUE / 2);
+                boolean quietNow = !e.status().reactions().threat().hiding() && !e.status().reactions().threat().responding();
+                var lastPt = seenPoint(id);
+                double gap = lastPt == null ? 0 : Math.max(e.distanceTo(peer), peer.position().distanceTo(lastPt));
+                boolean real = KinReunion.isRealReunion(memory.away, Math.max(gap, memory.away >= expectation() ? KinReunion.REAL_ABSENCE_DIST : 0), false, !quietNow);
+                if (real && now - prev >= KinReunion.REUNION_COOLDOWN) {
+                    lastReunitedAt.put(id, now);
+                    GameplayLog.event(e, "family", "missing kin reunited kin={} away={} at={}", id, memory.away, peer.blockPosition());
+                    if (KinReunion.greetsReturn(e.grieving(), family.adult(), family.subadult(), family.selfLostLastTick())) {
+                        boolean teary = KinReunion.tearyReunion(KinReunion.reunionRelief(memory.away, gap, false, e.life().personality().attachment()));
+                        Performances.play(e, "joy.kin_return", Facts.of(family.adult() || family.subadult() ? "kin_returned" : "child_sees_parent").band(teary ? "missed" : ""));
+                        BirthStaging.affection(e);
+                    }
                 }
             }
             // The heading at the door is read against the sighting just before it, not one from before she was out of sight.

@@ -7,6 +7,9 @@ import io.github.longshou.mcyukkuri.life.HungerDrive;
 import io.github.longshou.mcyukkuri.life.HungryBeg;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
+import io.github.longshou.mcyukkuri.perception.DangerMath;
+import io.github.longshou.mcyukkuri.perception.DangerMath.SourceKind;
+import io.github.longshou.mcyukkuri.settlement.HomeGround;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.Disposition;
@@ -62,7 +65,6 @@ public final class PersonAwareness {
     private Attitude attitude = Attitude.EASY, rawAttitude = Attitude.EASY;
     private Stage stage = Stage.NOTICED;
     private String reason = "stranger_near";
-    private String harmedKind = "";
     private double wary, alert, minded, prevClosing, begCourage = -1;
     private long lookAt, lastLookAt = -1, stirredAt, stageAt = -1, seenAt, quietTicks, quietAt = -1, followingTicks, personAttackReadyAt, rushAt = Long.MIN_VALUE / 2;
     private Greeting greeting = Greeting.NONE;
@@ -75,7 +77,8 @@ public final class PersonAwareness {
     private YukkuriEntity ward;
     private LivingEntity sentBy;
     private long sentUntil;
-    private UUID harmedBy;
+    private UUID homeWarnedFor;
+    private long homeWarnedAt = Long.MIN_VALUE / 2;
 
     public PersonAwareness(YukkuriEntity body) { this.body = body; }
 
@@ -101,7 +104,7 @@ public final class PersonAwareness {
     public Attitude attitude() { return fix() == null ? Attitude.EASY : attitude; }
     public Stage stage() { return fix() == null ? Stage.NOTICED : stage; }
     public String reason() { return fix() == null ? "stranger_near" : reason; }
-    public String harmedKind(UUID person) { return harmedBy != null && harmedBy.equals(person) ? harmedKind : ""; }
+    public String harmedKind(UUID person) { return body.danger().offenseOf(person).victimKind(); }
     public boolean canStrikePerson() { return now() >= personAttackReadyAt; }
     public void recordPersonStrike(int cooldownTicks) { personAttackReadyAt = now() + Math.max(1, cooldownTicks); }
     public double wariness() { return wary; }
@@ -226,24 +229,32 @@ public final class PersonAwareness {
 
     /** The one that matters most among those it sees or hears walk: the fear of them against how far they are. */
     private LivingEntity noticed(LivingEntity held) {
-        double range = Senses.sightRange(body, null);
-        var persons = new ArrayList<LivingEntity>(body.level().getEntitiesOfClass(HumanNpc.class, body.getBoundingBox().inflate(range, 4, range)));
+        double range = Math.max(Senses.sightRange(body, null), 20.0);
+        var persons = new ArrayList<LivingEntity>(body.level().getEntitiesOfClass(HumanNpc.class, body.getBoundingBox().inflate(range, 6, range)));
         for (var player : body.level().players()) if (body.distanceToSqr(player) <= range * range) persons.add(player);
         persons.removeIf(p -> !p.isAlive() || p.isSpectator() || p.isInvisible() || body.pet().ownedBy(p.getUUID()));
+        double normalRange = Senses.sightRange(body, null);
+        persons.removeIf(p -> body.distanceToSqr(p) > normalRange * normalRange
+                && !(HomeGround.inside(body, p.position()) && !HomeGround.isTrustedVisitor(body, p)));
         persons.sort(Comparator.comparingDouble(p -> -(concern(p) + (p == held ? .10 : 0))));
         for (int i = 0; i < Math.min(3, persons.size()); i++) if (perceivesNow(persons.get(i))) return persons.get(i);
         return null;
     }
 
     private double concern(LivingEntity person) {
-        return (.2 + SocialDisposition.humanAwe(body, person, body.life().personality().relation(person.getUUID()))) / (4 + body.distanceTo(person));
+        double homeBoost = HomeGround.inside(body, person.position()) && !HomeGround.isTrustedVisitor(body, person) ? .35 : 0;
+        double harmBoost = body.danger().offenseOf(person.getUUID()).strength() * .6;
+        return (.2 + homeBoost + harmBoost + SocialDisposition.humanAwe(body, person, body.life().personality().relation(person.getUUID()))) / (4 + body.distanceTo(person));
     }
 
     private boolean perceivesNow(LivingEntity person) {
         double speed = 20 * person.getKnownMovement().horizontalDistance();
-        // Steps that are not sneaked are heard from about talking distance.
+        boolean insideHome = HomeGround.inside(body, person.position()) && !HomeGround.isTrustedVisitor(body, person);
+        if (insideHome && body.hasLineOfSight(person)) return true;
+        // Steps that are not sneaked are heard from about talking distance (wider inside their own home ground).
+        double volume = insideHome ? 2.4 : 1.6;
         return Senses.sees(body, person) || !person.isShiftKeyDown() && speed > .63
-                && Senses.hears(body, Senses.soundPoint(person), null, Cue.OWNER_STEP, 1.6);
+                && Senses.hears(body, Senses.soundPoint(person), null, Cue.OWNER_STEP, volume);
     }
 
     private void perceive(LivingEntity person, boolean fresh) {
@@ -260,10 +271,8 @@ public final class PersonAwareness {
             prevClosing = 0;
             forgetTrail();
             rushAt = Long.MIN_VALUE / 2;
-            harmedKind = "";
-            harmedBy = null;
             reason = body.life().personality().relation(person.getUUID()).closeness() >= BondLevels.TRUST_AT_20
-                    ? "known_near" : "stranger_near";
+                    && !body.danger().isHostile(person.getUUID()) ? "known_near" : "stranger_near";
         } else if (prev == null) {
             rawAttitude = Attitude.EASY;
             stage = Stage.NOTICED;
@@ -271,18 +280,22 @@ public final class PersonAwareness {
             prevClosing = 0;
             forgetTrail();
             rushAt = Long.MIN_VALUE / 2;
-            harmedKind = "";
-            harmedBy = null;
             reason = body.life().personality().relation(person.getUUID()).closeness() >= BondLevels.TRUST_AT_20
-                    ? "known_near" : "stranger_near";
+                    && !body.danger().isHostile(person.getUUID()) ? "known_near" : "stranger_near";
         }
         evidence.perceive(person, now, MEMORY, person instanceof HumanNpc, false, false);
+        // Harmless passers-by live in PersonAwareness only; DangerMemory only tracks already-known threats/harmers.
+        if (body.danger().knows(person.getUUID()))
+            body.danger().recordSighting(person, SourceKind.HUMAN, ThreatEvidence.LIVE_TICKS, awake);
         seenAt = now;
         lastScanFound = awake;
         if (fresh) stir("seen", person);
         else if (awake) {
             long step = quietAt < 0 ? 0 : continuous ? Math.min(now - quietAt, LIVE) : now - quietAt;
             quietTicks = quietAt < 0 ? 0 : PersonMath.advanceQuiet(quietTicks, step, continuous, settling());
+            if (continuous && step > 0 && !body.mind().feeling().ragesAt(person.getUUID())
+                    && now - body.danger().lastHarmAt(person.getUUID()) >= 200)
+                body.danger().easedByQuiet(person.getUUID(), step);
             quietAt = now;
         }
     }
@@ -296,19 +309,25 @@ public final class PersonAwareness {
                 why, person.getUUID(), body.distanceTo(person)});
     }
 
-    /** A blow or another harm by {@code person} to {@code victim} (self, kin, friend, known, or stranger): tracks the true relation. */
+    /** A blow or another harm by {@code person} to {@code victim} (self, kin, friend, known, or stranger): writes into DangerMemory. */
     public void harmed(LivingEntity person, YukkuriEntity victim) {
+        harmed(person, victim, 0.5f);
+    }
+
+    public void harmed(LivingEntity person, YukkuriEntity victim, float loss) {
         if (!PunishmentReaction.isHuman(person) || body.pet().ownedBy(person.getUUID()) || !minds() || victim == null) return;
         String kind = classifyHarm(victim);
-        perceive(person, true);
-        boolean keepStronger = person.getUUID().equals(harmedBy) && PersonMath.harmRank(harmedKind) > PersonMath.harmRank(kind);
-        harmedBy = person.getUUID();
-        if (!keepStronger) {
-            harmedKind = kind;
-            reason = kind;
+        boolean direct = victim == body;
+        boolean saw = direct || Senses.sees(body, person);
+        body.danger().recordHarm(person, SourceKind.HUMAN, loss, kind, direct, saw);
+        if (HomeGround.harmAtHome(body, victim.blockPosition())) {
+            body.danger().recordHomeHarm(victim.blockPosition(), loss, false);
+            if (direct) HomeGround.reportSettlementHarm(body, victim.blockPosition(), loss >= 1.5f ? 2 : 1);
         }
+        perceive(person, true);
+        String effective = harmedKind(person.getUUID());
+        if (!effective.isEmpty()) reason = effective;
         // Strangers watching a blow start wary (calm ones watch or step aside) without downgrading an ongoing retreat.
-        String effective = harmedKind;
         stage = "struck_peer".equals(effective) || "struck_known".equals(effective)
                 ? (stage.ordinal() > Stage.WARY.ordinal() ? stage : Stage.WARY)
                 : Stage.DRAW_BACK;
@@ -329,9 +348,41 @@ public final class PersonAwareness {
         return "struck_peer";
     }
 
-    /** True while this body still has in mind a person who harmed it (or its kin) and has not yet grown used to them staying calm. */
+    /** True while this body still remembers harm from the person currently in mind (read from DangerMemory). */
     public boolean knowsHarm() {
-        return PersonMath.activeHarm(harmedBy != null && knows(harmedBy), quiet());
+        var fix = fix();
+        return fix != null && body.danger().isHostile(fix.id());
+    }
+
+    /** Warns nearby kin in earshot once when a stranger stands inside the household or settlement ground. */
+    private void warnHomeIntruder(LivingEntity person) {
+        long now = now();
+        if (person.getUUID().equals(homeWarnedFor) && now - homeWarnedAt < 600) return;
+        homeWarnedFor = person.getUUID();
+        homeWarnedAt = now;
+        if (!(body.level() instanceof ServerLevel level)) return;
+        GameplayLog.event(body, "person", "stranger in home ground person={} distance={}", person.getUUID(), round(body.distanceTo(person)));
+        for (var witness : Senses.witnesses(level, body.getEyePosition(), null, Cue.THREAT_ALARM, body)) {
+            var z = witness.body();
+            if (z == body || !z.isAlive() || z.pet().ownedBy(person.getUUID())) continue;
+            if (!HomeGround.inside(z, person.position()) && !HomeGround.inside(z, body.position())) continue;
+            z.person().noteHomeAlert(person);
+        }
+    }
+
+    /** Heard a kin's warning about a stranger standing in their home or settlement ground. */
+    public void noteHomeAlert(LivingEntity person) {
+        if (!PunishmentReaction.isHuman(person) || body.pet().ownedBy(person.getUUID()) || !minds()) return;
+        if (body.life().isSleeping()) body.life().wakeForAlarm(person, "home_intruder");
+        homeWarnedFor = person.getUUID();
+        homeWarnedAt = now();
+        if (!knows(person.getUUID())) {
+            perceive(person, true);
+            judge();
+        } else {
+            stir("home_alert", person);
+            judge();
+        }
     }
 
     /** Records a sleeper's perception of an approaching person so habituation stays solely in {@link #quiet()}. */
@@ -375,11 +426,9 @@ public final class PersonAwareness {
     /** True while this body is actively afraid of the person it has in mind. */
     public boolean afraid() { return PersonMath.afraid(attitude(), wary, quiet(), press()); }
 
-    /** It looked and listened and found nobody: the person is gone as far as it knows. */
+    /** It looked and listened and found nobody standing right here (lasting harm memory in DangerMemory is never wiped). */
     public void believeGone() {
         evidence.clear();
-        harmedBy = null;
-        harmedKind = "";
         reason = "stranger_near";
         lastScanFound = false;
         wary = alert = minded = prevClosing = 0;
@@ -411,14 +460,19 @@ public final class PersonAwareness {
             rushing = distance < RUSH_NEAR && Disposition.isApproachRush(closing, prevClosing, personSpeed);
             // One that stood up to them does not cringe from them the moment after.
             wary = SocialDisposition.humanWariness(body, person, relation, prevClosing) * (body.mind().feeling().ragesAt(fix.id()) ? ANGRY : 1);
-            if (knowsHarm() && !body.mind().feeling().ragesAt(fix.id())) {
-                double witnessFloor = switch (harmedKind) {
-                    case "struck_friend" -> .48;
-                    case "struck_known" -> .38;
-                    case "struck_peer" -> .28;
-                    default -> 0;
+            var offense = body.danger().offenseOf(fix.id());
+            if (offense.active() && !body.mind().feeling().ragesAt(fix.id())) {
+                String hk = offense.victimKind();
+                double harmFloor = switch (hk) {
+                    case "killed_kin" -> .98;
+                    case "struck_me" -> .65 + .30 * offense.strength();
+                    case "struck_kin" -> .55 + .30 * offense.strength();
+                    case "struck_friend" -> .48 + .25 * offense.strength();
+                    case "struck_known" -> .38 + .20 * offense.strength();
+                    case "struck_peer" -> .28 + .15 * offense.strength();
+                    default -> .50 * offense.strength();
                 };
-                if (witnessFloor > wary) wary = witnessFloor;
+                if (harmFloor > wary) wary = harmFloor;
             }
             prevClosing = closing;
             if (rushing) {
@@ -439,14 +493,20 @@ public final class PersonAwareness {
                 .filter(y -> body.family().caresFor(y) && fix.at().distanceTo(y.position()) < YOUNG_NEAR)
                 .min(Comparator.comparingDouble(y -> fix.at().distanceToSqr(y.position()))).orElse(null) : null;
         var home = body.life().homeStand();
-        double keeps = ward != null ? 1 : home != null && Vec3.atBottomCenterOf(home).distanceTo(fix.at()) < 5 ? .5 : 0;
+        boolean strangerInHome = person != null && HomeGround.inside(body, fix.at()) && !HomeGround.isTrustedVisitor(body, person);
+        if (strangerInHome && !knowsHarm()) warnHomeIntruder(person);
+        double keeps = ward != null ? 1 : strangerInHome ? 1 : home != null && Vec3.atBottomCenterOf(home).distanceTo(fix.at()) < 5 ? .5 : 0;
         boolean offers = person != null && body.life().seeksOfferedFood(person);
         boolean activeRush = "came_running".equals(reason) && (rushing || rushAt > Long.MIN_VALUE / 4 && now - rushAt < 80);
         if (!knowsHarm() && !rushing && !activeRush) {
             if (trailed && followingTicks > 0) reason = "keeps_following";
+            else if (strangerInHome) reason = "stranger_in_home";
             else if (ward != null) reason = "young_beside";
             else if (offers) reason = "food_in_hand";
             else reason = relation.closeness() >= BondLevels.TRUST_AT_20 ? "known_near" : "stranger_near";
+        } else if (knowsHarm()) {
+            String hk = body.danger().offenseOf(fix.id()).victimKind();
+            if (!hk.isEmpty()) reason = hk;
         }
         var t = p.temperament();
         var group = SocialDisposition.group(body);
@@ -461,16 +521,28 @@ public final class PersonAwareness {
                 t.boldness() / 100.0, t.curious(),
                 keeps * (.3 + .7 * t.attached()), distance,
                 disp.insolence(), begCourage, harmed, group == Disposition.Group.OWNED, group == Disposition.Group.STRAY), rawAttitude);
+        // Insolent unharmed bodies stand their ground rather than jumping into wary fear when a stranger enters.
+        boolean homeAlarm = strangerInHome && (knowsHarm() || raw != Attitude.INSOLENT);
+        if (homeAlarm && !knowsHarm()) {
+            wary = Math.max(wary, .62);
+            raw = PersonMath.attitude(new PersonMath.Reading(wary, quiet(),
+                    ramp(relation.closeness(), 0, Disposition.settleCloseness(group)),
+                    t.boldness() / 100.0, t.curious(),
+                    keeps * (.3 + .7 * t.attached()), distance,
+                    disp.insolence(), begCourage, harmed, group == Disposition.Group.OWNED, group == Disposition.Group.STRAY), rawAttitude);
+        }
         rawAttitude = raw;
         double pressRaw = Math.clamp((room() - distance) / Math.max(.01, room()), 0, 1);
         var nextStage = PersonMath.advanceStage(stage, raw, room() > 0 && raw == Attitude.KEEP_OFF ? pressRaw : 0,
-                urgent || (person != null && rushing), stageAt < 0 ? 0 : now - stageAt);
+                urgent || homeAlarm || (person != null && rushing), stageAt < 0 ? 0 : now - stageAt);
         if (nextStage != stage) {
             stage = nextStage;
             stageAt = now;
         }
         var next = PersonMath.stagedAttitude(raw, stage);
         alert = next == Attitude.EASY ? .3 * PersonMath.alert(wary, quiet(), distance) : PersonMath.alert(wary, quiet(), distance);
+        if (homeAlarm) alert = Math.max(alert, .78 * (1 - .75 * quiet()));
+        if (knowsHarm()) alert = Math.max(alert, body.danger().acuteAlert());
         if (person != null) minded = Math.max(minded, alert);
         if (next == attitude) return;
         GameplayLog.event(body, "person", "attitude {} -> {} person={} wary={} quiet={} room={} distance={} stage={} reason={} ward={} perceived={}",
