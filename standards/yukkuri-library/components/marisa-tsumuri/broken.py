@@ -1,7 +1,7 @@
-"""The shell of the shell Marisa as it breaks: chipped (1), broken (2) and fitted together again (3).
+"""The shell of the shell Marisa as it breaks: chipped (1), broken (2) and about to fall apart (3).
 
 It is broken shell, not the cut cloth of the hats: pieces are gone with a jagged outline, the break shows how thick the shell is and
-its pale layers, cracks run out from it, horns are snapped to a stump; a mended shell has every piece back, the cracks stay fine.
+its pale layers, cracks run out from it, horns are snapped to a stump. There is no fitting together: with its life gone the shell shatters and is no more (user 12-28).
 All of it is made from the whole shell of author.py. Every break is described on the surface, seen from the middle of a whorl:
 degrees round from the face toward +X and up, then an outline in units there, so that it goes straight through to the inside.
 The state is the shell's own (1 to 3), nothing here asks about the body.
@@ -168,10 +168,9 @@ def even(line, step, closed=True):
     return out if closed else out+[line[-1]]
 
 
-def crack(parts, spot, line, wide=.26, thin=.10, closed=False):
+def crack(parts, spot, line, wide=.26, thin=.10):
     """A dark line on the surface, running out thin."""
-    points = even(line, .45, closed)
-    if closed: points.append(points[0])
+    points = even(line, .45, False)
     lump = spot.lump
     def shown(p):
         if lump is RING:
@@ -180,7 +179,7 @@ def crack(parts, spot, line, wide=.26, thin=.10, closed=False):
             return depth(SECOND, p) > 1.0 and p[1] > A.edge_soft(round_)+.35
         return depth(RING, p) > 1.0 and depth(A.TIP, p) > 1.0
     for i, (a, b) in enumerate(zip(points, points[1:])):
-        w0, w1 = (wide+(thin-wide)*k/(len(points)-1) if not closed else wide for k in (i, i+1))
+        w0, w1 = (wide+(thin-wide)*k/(len(points)-1) for k in (i, i+1))
         dx, dy = b[0]-a[0], b[1]-a[1]
         n = math.hypot(dx, dy)
         if n < 1e-6: continue
@@ -259,24 +258,6 @@ def stump(parts, index, share, seed):
         parts['break'] += facing([*quad(a, b, inner(b), inner(a), CHALK), flat_triangle(inner(a), inner(b), core, STUMP)], lambda p: axis)
 
 
-def ring_crack(parts, index, share):
-    """The line round a horn that was set on again."""
-    owner, around, up, length = A.HORNS[index]
-    lump = {'ring': RING, 'second': SECOND}[owner]
-    foot = add(lump[0], heading(around, up), reach(lump, heading(around, up)))
-    points = [p for t in parts[f'shell_horn_{index}'] for p, _ in t]
-    axis = unit(add(max(points, key=lambda p: math.dist(p, lump[0])), foot, -1))
-    side = unit(cross(axis, [0, 1, 0] if abs(axis[1]) < .9 else [0, 0, 1])); other = cross(axis, side)
-    radius = next(r0+(r1-r0)*(share-s0)/(s1-s0) for (s0, r0), (s1, r1) in zip(A.HORN_LINE, A.HORN_LINE[1:]) if s0 <= share <= s1)+.09
-    r = random.Random(index)
-    n = 14
-    rise = [share*length+r.uniform(-.2, .2) for _ in range(n)]
-    at = lambda i, h: add(add(add(foot, axis, h), side, radius*math.cos(TURN*i/n)), other, radius*math.sin(TURN*i/n))
-    for i in range(n):
-        j = (i+1) % n
-        parts['cracks'] += quad(at(i, rise[i]-.08), at(j, rise[j]-.08), at(j, rise[j]+.08), at(i, rise[i]+.08), CRACK)
-
-
 def whole():
     parts = {}
     for e in A.elements():
@@ -303,7 +284,7 @@ def chipped():
     return parts
 
 
-def shattered():
+def broken():
     parts = whole()
     front, side, back, top = Spot(*FRONT), Spot(*SIDE), Spot(*BACK), Spot(*TOP)
     bite = jagged(3, 3.0, 3.1, 11)
@@ -320,21 +301,22 @@ def shattered():
     return parts
 
 
-def mended():
+def crumbling():
+    """Held together by a few bridges: the breaks of before have grown, the upper whorl is open too, hardly a horn is whole."""
     parts = whole()
     front, side, back, top = Spot(*FRONT), Spot(*SIDE), Spot(*BACK), Spot(*TOP)
-    for spot, outline, seed in ((front, jagged(3, 3.0, 3.1, 11), 5), (side, jagged(21, 3.3, 2.7, 12), 9), (back, jagged(27, 2.8, 2.3, 11), 13)):
-        crack(parts, spot, outline, .16, .16, closed=True)
-        r = random.Random(seed)
-        knot = (r.uniform(-.5, .5), r.uniform(-.4, .4))
-        for q in outline[::3]: crack(parts, spot, [knot, (q[0]*.5+r.uniform(-.3, .3), q[1]*.5+r.uniform(-.3, .3)), q], .14, .14)
-        cracks_from(parts, spot, outline, seed, 3, 3.)
-        # A crumb is missing where pieces meet.
-        x, y = max(outline, key=lambda q: q[1])
-        flake(parts, 'shell_ring', spot, [(x+a*.55, y+b*.55) for a, b in jagged(seed+1, .8, .7, 6)], .25)
-    crack(parts, top, run(35, (-1.2, .4), 165, 4.5), .14, .08)
-    for index, share in ((0, .42), (5, .5), (3, .36), (8, .55), (1, .3)): ring_crack(parts, index, share)
+    crown, flank = Spot(SECOND, -70, 30), Spot(RING, -12, 30)
+    for spot, outline, seed in ((front, jagged(3, 4.0, 3.9, 12), 5), (side, jagged(21, 4.3, 3.5, 13), 9), (back, jagged(27, 4.0, 3.2, 12), 13)):
+        hole(parts, spot, outline)
+        cracks_from(parts, spot, outline, seed, 6, 4.6)
+    for spot, outline, seed in ((top, jagged(33, 2.3, 1.7, 10), 41), (crown, jagged(43, 2.1, 1.6, 9), 45)):
+        flake(parts, 'shell_second', spot, outline, .7)
+        cracks_from(parts, spot, outline, seed, 5, 4.6)
+    flake(parts, 'shell_ring', flank, jagged(47, 1.7, 1.2, 8))
+    crack(parts, flank, run(49, (1.2, .6), 40, 3.2))
+    parts['shell_horn_1'] = []
+    for index, share, seed in ((0, .3, 4), (5, .4, 6), (3, .3, 7), (8, .4, 9), (2, .45, 11), (6, .35, 14)): stump(parts, index, share, seed)
     return parts
 
 
-STATES = {1: chipped, 2: shattered, 3: mended}
+STATES = {1: chipped, 2: broken, 3: crumbling}
