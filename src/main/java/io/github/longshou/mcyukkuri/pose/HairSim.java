@@ -64,14 +64,20 @@ public final class HairSim {
      * stiffer bending toward the body's sideways axis is (a flat thick lock is stiff edgewise); curl: forward and inward degrees
      * of built-in curvature on each joint from particle curlFrom down (the tuft); friction: static and kinetic floor friction;
      * pinned: how many particles after the root ride the authored pose exactly (the part of the lock that sits under the hair
-     * mass, which the stand-off and the swing never move off it; the entries of the arrays for them are not used).
+     * mass, which the stand-off and the swing never move off it; the entries of the arrays for them are not used); gravity: the share
+     * of gravity it feels (0: muscle holds it up, as a tail or an ear); felt: see {@link #FELT}.
      * <p>
      * The numbers are the light feel the user picked: joints at critical damping, a hint of softness and no bounce. The angle of a
      * joint answers an acceleration of the body in proportion to 1 / its segment length, so a short tuft segment is stiffer than
      * the lock above it, never softer.
      */
     public record Profile(float[] hz, float[] zeta, float[] cone, float[] hold, float drag, float sideBend, float curlForward,
-            float curlIn, int curlFrom, float staticFriction, float kineticFriction, int pinned) {
+            float curlIn, int curlFrom, float staticFriction, float kineticFriction, int pinned, float gravity, float felt) {
+        /** Hair: it hangs, and rides along with the body. */
+        public Profile(float[] hz, float[] zeta, float[] cone, float[] hold, float drag, float sideBend, float curlForward,
+                float curlIn, int curlFrom, float staticFriction, float kineticFriction, int pinned) {
+            this(hz, zeta, cone, hold, drag, sideBend, curlForward, curlIn, curlFrom, staticFriction, kineticFriction, pinned, 1, FELT);
+        }
         static float at(float[] values, int k) { return values[Math.min(k, values.length) - 1]; }
     }
 
@@ -135,6 +141,8 @@ public final class HairSim {
     private final Vector3f[] authored, authoredBefore, drawn;
     /** Authored length of the segment above each particle at the current substep. */
     private final float[] span;
+    private int[] riders = {}, parents = {};
+    private Matrix4f[] carried = {};
 
     private HairSim(Profile profile, Chain[] chains, int root, Ring[] rings) {
         this.profile = profile; this.chains = chains; this.root = root; this.rings = rings;
@@ -166,9 +174,7 @@ public final class HairSim {
     }
 
     static HairSim of(String id, Profile profile, Rig.Bone[] bones, float[] rest, Skin.Binding[] bindings, String[] names, int[] starts, int[] counts) {
-        int root = Rig.index(bones, "root");
-        var rings = rings(rest, bindings, names, starts, counts);
-        var chains = new ArrayList<Chain>();
+        var chains = new ArrayList<int[]>();
         for (String side : new String[]{"left", "right"}) {
             String hand = "hand_" + side;
             if (Rig.index(bones, hand + "_lock_1") < 0) continue;
@@ -177,10 +183,21 @@ public final class HairSim {
             for (int k = 1; k <= 4; k++) list.add(Rig.index(bones, hand + "_lock_" + k));
             list.add(Rig.index(bones, hand + "_tip"));
             for (int k = 2; Rig.index(bones, hand + "_tip_" + k) >= 0; k++) list.add(Rig.index(bones, hand + "_tip_" + k));
-            int[] chain = list.stream().mapToInt(Integer::intValue).toArray();
+            chains.add(list.stream().mapToInt(Integer::intValue).toArray());
+        }
+        return of(id, profile, chains, bones, rest, bindings, names, starts, counts);
+    }
+
+    /** The simulation of any chains of bones, each from its root to its tip. */
+    public static HairSim of(String id, Profile profile, List<int[]> bonesOfChains, Rig.Bone[] bones, float[] rest, Skin.Binding[] bindings,
+            String[] names, int[] starts, int[] counts) {
+        int root = Rig.index(bones, "root");
+        var rings = rings(rest, bindings, names, starts, counts);
+        var chains = new ArrayList<Chain>();
+        for (int[] chain : bonesOfChains) {
             int count = chain.length;
             for (int k = 0; k < count; k++) if (chain[k] < 0 || k > 0 && bones[chain[k]].parent != chain[k - 1])
-                throw new IllegalArgumentException(id + ": broken hair chain " + side);
+                throw new IllegalArgumentException(id + ": broken hair chain " + bones[chain[0]].name);
             var points = new Vector3f[count + 1];
             for (int k = 0; k < count; k++) points[k] = new Vector3f(bones[chain[k]].x, bones[chain[k]].y, bones[chain[k]].z);
             points[count] = lockEnd(points[count - 1], chain[count - 1], rest, bindings);
@@ -194,7 +211,9 @@ public final class HairSim {
             var reach = reach(rings, points, chain, rest, bindings);
             chains.add(new Chain(chain, points, radius, floor, reach[0], reach[1], Math.signum(points[0].x)));
         }
-        return new HairSim(profile, chains.toArray(Chain[]::new), root, rings);
+        var sim = new HairSim(profile, chains.toArray(Chain[]::new), root, rings);
+        sim.riders(bones);
+        return sim;
     }
 
     private static boolean bound(Skin.Binding w, int bone) {
@@ -451,8 +470,8 @@ public final class HairSim {
     /** The hair goes along with what the body has done since the last call, but for the share it feels. */
     private void ride(State s, Matrix4f body) {
         body.getUnnormalizedRotation(turned).mul(s.bodyTurn.conjugate(q));
-        q.identity().slerp(turned, 1 - FELT);
-        a.set(body.m30(), body.m31(), body.m32()).sub(s.bodyAt).mul(1 - FELT).add(s.bodyAt);
+        q.identity().slerp(turned, 1 - profile.felt);
+        a.set(body.m30(), body.m31(), body.m32()).sub(s.bodyAt).mul(1 - profile.felt).add(s.bodyAt);
         move(s, m.translation(a).rotate(q).translate(-s.bodyAt.x, -s.bodyAt.y, -s.bodyAt.z));
     }
 
@@ -471,7 +490,7 @@ public final class HairSim {
         var p = profile; var A = authored;
         var pos = s.pos[i]; var vel = s.vel[i]; var x = s.x[i];
         int last = chain.rest.length - 1;
-        float gravity = GRAVITY / s.size;
+        float gravity = p.gravity * GRAVITY / s.size;
         // Radians a joint of 1 Hz turns through in one substep, at this body's tempo.
         float turn = (float) (2 * Math.PI * h / Math.sqrt(s.size));
         rootVelocity.set(A[0]).sub(authoredBefore[0]).div(h);
@@ -590,6 +609,7 @@ public final class HairSim {
     /** Turn each chain bone of the authored pose in world (sim space) so the lock runs through the simulated particles. */
     public void apply(State s, Matrix4f[] world) {
         if (!s.ready) return;
+        for (int i = 0; i < riders.length; i++) carried[i].set(world[parents[i]]).invert().mul(world[riders[i]]);
         for (int i = 0; i < chains.length; i++) {
             var chain = chains[i]; var t = drawn; var pos = s.pos[i];
             targets(chain, world, t);
@@ -606,5 +626,18 @@ public final class HairSim {
                 start.set(chain.rest[k + 1]); w.transformPosition(start);
             }
         }
+        for (int i = 0; i < riders.length; i++) world[riders[i]].set(world[parents[i]]).mul(carried[i]);
+    }
+
+    /** The bones that hang on a chain without being part of it go along with it as posed: the riders, parents first, and the parent of each. */
+    private void riders(Rig.Bone[] bones) {
+        var chained = new java.util.HashSet<Integer>();
+        for (var chain : chains) for (int bone : chain.bones) chained.add(bone);
+        var found = new ArrayList<Integer>();
+        for (int i = 0; i < bones.length; i++)
+            if (!chained.contains(i) && (chained.contains(bones[i].parent) || found.contains(bones[i].parent))) found.add(i);
+        riders = found.stream().mapToInt(i -> i).toArray();
+        parents = found.stream().mapToInt(i -> bones[i].parent).toArray();
+        carried = Rig.matrices(riders.length);
     }
 }

@@ -2,7 +2,7 @@
   "status": "approved",
   "date": "2026-09-12",
   "user_confirmation": "作为标准表情保存吧",
-  "count": 167,
+  "count": 173,
   "entries": [
     {
       "id": "neutral",
@@ -1071,6 +1071,48 @@
       "label": "疼得挤着眼还在笑",
       "preset": "expressions/presets/forced_smile_pain.json",
       "note": "filed from drafts/face-parts after user review 2026-12-28"
+    },
+    {
+      "id": "winded_open",
+      "code": "F78",
+      "label": "睁着眼喘",
+      "preset": "expressions/presets/winded_open.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-27"
+    },
+    {
+      "id": "winded_open_b",
+      "code": "F79",
+      "label": "睁着眼喘 · 合口帧 B",
+      "preset": "expressions/presets/winded_open_b.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-27"
+    },
+    {
+      "id": "winded_heavy",
+      "code": "F80",
+      "label": "眼皮发沉，张嘴喘",
+      "preset": "expressions/presets/winded_heavy.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-27"
+    },
+    {
+      "id": "winded_heavy_b",
+      "code": "F81",
+      "label": "眼皮发沉，张嘴喘 · 合口帧 B",
+      "preset": "expressions/presets/winded_heavy_b.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-27"
+    },
+    {
+      "id": "winded_squeeze",
+      "code": "F82",
+      "label": "挤着眼喘",
+      "preset": "expressions/presets/winded_squeeze.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-27"
+    },
+    {
+      "id": "winded_squeeze_b",
+      "code": "F83",
+      "label": "挤着眼喘 · 合口帧 B",
+      "preset": "expressions/presets/winded_squeeze_b.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-27"
     }
   ],
   "deferred_ids": [],

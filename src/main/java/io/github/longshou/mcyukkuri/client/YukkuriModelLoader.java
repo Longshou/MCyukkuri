@@ -94,6 +94,9 @@ final class YukkuriModelLoader {
             }
         } catch(IOException error) { throw new UncheckedIOException("Cannot load badge mounts",error); }
         LivingPresentation.reload(manager);
+        try (var reader = manager.getResourceOrThrow(MCYukkuri.id("yukkuri_presentation/chen_body_language.json")).openAsReader()) {
+            ChenBodyLanguage.load(JsonParser.parseReader(reader).getAsJsonObject());
+        } catch (IOException error) { throw new UncheckedIOException("Cannot load the body language of Chen", error); }
         WoundRenderer.clear();
         YukkuriModel.install(Map.copyOf(loaded),null);
     }
