@@ -354,6 +354,7 @@ public final class Sanction {
         } else if (mayBite() && !hasDamaged(target)) {
             float before = target.getHealth();
             boolean accepted = target.hurtBiteWound(level.damageSources().mobAttack(entity), BITE);
+            if (target == null) return;
             damageAccepted = accepted;
             if (accepted && target.getHealth() < before) {
                 recordDamage(target);

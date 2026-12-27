@@ -37,6 +37,7 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.pathfinder.Path;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.HungerFace;
 import net.minecraft.world.entity.player.Player;
@@ -355,6 +356,21 @@ public final class ForageGoal extends DriveGoal {
     }
     private static final int PULL_FROM = 24;
     private double searchSpeed() { return entity.life().nutrition() < 20 ? 1.12 : 1; }
+    private int dashRange() {
+        if (!level().isRaining() || entity.status().reactions().weather().running()) return 0;
+        return RainShelter.dashMaxRange(entity.life().nutrition(), entity.body().healthRatio(), level().isThundering());
+    }
+    private boolean allowDash(int dashRange) {
+        return dashRange > 0 && entity.life().wetness()
+                < RainShelter.dashWetLimit(entity.life().nutrition(), entity.body().healthRatio(), level().isThundering());
+    }
+    private boolean crossesRain(@Nullable Path route) {
+        if (route == null) return false;
+        for (int i = 0; i < route.getNodeCount(); i++) {
+            if (Sky.rainOnStand(entity, route.getNodePos(i))) return true;
+        }
+        return false;
+    }
     private void findFood(int reach, int nearReach) {
         var found = new ArrayList<BlockPos>();
         var centre = entity.blockPosition();
@@ -368,11 +384,12 @@ public final class ForageGoal extends DriveGoal {
             diet().column(level, x, z, found::add);
         }
         target = null; stand = null; int tests = 0, skippedNear = 0;
-        boolean underRain = level.isRaining() && !Sky.rainOn(entity);
-        int dashRange = underRain ? RainShelter.dashMaxRange(entity.life().nutrition(), entity.body().healthRatio(), level.isThundering()) : 0;
-        boolean allowDash = underRain && dashRange > 0 && !WeatherReaction.keepDry(entity);
+        boolean raining = level.isRaining();
+        int dashRange = dashRange();
+        boolean allowDash = allowDash(dashRange);
         var ordered = new ArrayList<BlockPos>();
-        if (underRain) {
+        var dryCount = 0;
+        if (raining) {
             var dry = new ArrayList<BlockPos>();
             var exposed = new ArrayList<BlockPos>();
             for (var pos : ForageThreat.plantSites(entity, found).toList()) {
@@ -381,13 +398,18 @@ public final class ForageGoal extends DriveGoal {
                 if (!Sky.rainOnStand(entity, at)) dry.add(pos);
                 else if (allowDash && centre.distSqr(at) <= dashRange * dashRange) exposed.add(pos);
             }
+            dryCount = dry.size();
             ordered.addAll(dry);
             ordered.addAll(exposed);
         } else {
             ForageThreat.plantSites(entity, found).forEach(ordered::add);
         }
         var failed = new ArrayList<BlockPos>();
-        for (var pos : ordered) {
+        BlockPos dashPos = null, dashStand = null;
+        for (int idx = 0; idx < ordered.size(); idx++) {
+            var pos = ordered.get(idx);
+            // If we already found a reachable short dash inside a dry-roof candidate, finish checking dry candidates first.
+            if (raining && idx >= dryCount && dashPos != null) break;
             var at = diet().stand(entity, pos);
             if (at == null || !WeatherReaction.allowsStep(entity,at) || !entity.life().dryStand(at)
                     || !entity.family().allowsForageWalk(Vec3.atBottomCenterOf(at))) continue;
@@ -395,9 +417,23 @@ public final class ForageGoal extends DriveGoal {
             // A failed route rules out its neighbours, so each test samples another pocket instead of the same cliff.
             if (failed.stream().anyMatch(f -> f.distSqr(pos) < 25)) { skippedNear++; continue; }
             if (++tests > HungerDrive.sweepAttempts(entity.life().nutrition())) break;
+            if (raining) {
+                var route = entity.life().path(at, false);
+                if (route == null) { failed.add(pos); continue; }
+                boolean wetWay = idx >= dryCount || crossesRain(route);
+                if (wetWay) {
+                    if (allowDash && centre.distSqr(at) <= dashRange * dashRange && dashPos == null) {
+                        dashPos = pos;
+                        dashStand = at;
+                    }
+                    continue;
+                }
+                target = pos; stand = at; break;
+            }
             if (entity.life().reachable(at, false)) { target = pos; stand = at; break; }
             failed.add(pos);
         }
+        if (target == null && dashPos != null) { target = dashPos; stand = dashStand; }
         int testedCount = Math.min(tests, HungerDrive.sweepAttempts(entity.life().nutrition())), skipped = skippedNear;
         GameplayLog.limited(entity, "forage", "scan", 400, "forage scan found={} tested={} skippedNear={} reach={}",
                 () -> new Object[]{found.size(), testedCount, skipped, reach});
@@ -427,8 +463,11 @@ public final class ForageGoal extends DriveGoal {
             SurfaceApproach.halt(entity);
             return;
         }
-        if (target != null && (!edible(target) || ForageThreat.threatZone(entity, target))) {
+        if (target != null && (!edible(target) || ForageThreat.threatZone(entity, target)
+                || level().isRaining() && !allowDash(dashRange()) && stand != null
+                && (Sky.rainOnStand(entity, stand) || crossesRain(entity.getNavigation().getPath())))) {
             target = null;
+            stand = null;
             targetWalk.stop();
             entity.getNavigation().stop();
         }
@@ -467,7 +506,7 @@ public final class ForageGoal extends DriveGoal {
                             || !WeatherReaction.allowsStep(entity,BlockPos.containing(point))
                             || !entity.family().allowsForageWalk(point)) { refused[1]++; continue; }
                     var candidate = BlockPos.containing(point);
-                    if (level().isRaining() && !Sky.rainOn(entity) && Sky.rainOnStand(entity, candidate)) { refused[1]++; continue; }
+                    if (level().isRaining() && Sky.rainOnStand(entity, candidate)) { refused[1]++; continue; }
                     if (ForageThreat.threatZone(entity, candidate)) { refused[2]++; continue; }
                     if (entity.life().reachableAndBack(candidate) && entity.life().navigate(candidate,searchSpeed(),false)) { searchSpot = candidate; break; }
                     refused[3]++;
@@ -478,7 +517,7 @@ public final class ForageGoal extends DriveGoal {
                 // Nothing to eat in reach and nowhere to walk: that is a fact about this ground, not a reason to ask again in ten ticks.
                 // The search ends (canContinueToUse) and stays ended while it would run unchanged. A refusal by a threat zone is no
                 // fact about the ground (the threat passes), so it is not remembered.
-                if (searchSpot == null && scanMissed && refused[2] == 0) {
+                if (searchSpot == null && scanMissed && refused[2] == 0 && !(level().isRaining() && refused[1] > 0)) {
                     fruitless.remember(entity.getX(), entity.getZ(), reach, attempts);
                     String tell = showHunger();
                     GameplayLog.event(entity, "forage", "search came up empty reach={} attempts={} nutrition={} tell={}",
