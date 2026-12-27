@@ -27,8 +27,9 @@ Never rely on memory or guess yukkuri lore — never cache lore facts here eithe
 
 ## 3. Output contract
 
-- **When proposing a plan based on the wiki** (unless the user explicitly said "自己定夺"), explain concisely before implementing:
+- **When proposing a plan based on the wiki**, explain concisely before implementing:
   1. **依据**：which setting card(s), `已定` bullets, or wiki pages apply.
   2. **玩家会看到什么**：visible behavior, reactions, faces/motions/lines across trait ranges.
   3. **自己的取舍与未决项**：any gaps, conflicts, or choices not fixed by the wiki.
-- **When executing an already-approved brief**: briefly record which setting cards you read and any gaps or conflicts in your report.
+- **Exception** (`AGENTS.md` / `docs/roles/lead.md`): a brief that is already approved or marked 「自己定夺」 is carried out at once; record which setting cards you read, decisions, and any gaps or conflicts in your report.
+- `.agents/skills/wiki-first/SKILL.md` (Gemini / Codex) and `.claude/skills/wiki-first/SKILL.md` (Claude) are kept identical.

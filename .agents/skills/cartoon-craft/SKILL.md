@@ -6,14 +6,15 @@ description: >-
 
 # Cartoon Craft for MCyukkuri
 
-Read `standards/yukkuri-library/CARTOON-CRAFT.md` before drawing, editing, or staging any face, emote, prop/accessory silhouette, texture, or motion clip. That page is the single source of truth; do not use untracked generic Blender skills (such as `cartoon-style` or `chibi-style`).
+Read `standards/yukkuri-library/CARTOON-CRAFT.md` before drawing, editing, or staging any face, emote, prop/accessory silhouette, texture, or motion clip. That page holds the translation table, reference workflow, and 5-question self-check; do not use untracked generic Blender skills (such as `cartoon-style` or `chibi-style`).
 
-Core reminders (full translation table and checklists live on that page):
-- **Translate, don't copy blindly**: keep anticipation, staging/silhouette clarity, arcs, easing, overlapping follow-through, acting beats (thought precedes action), iconic simplification, and low-res readability. **Drop** emotional squash-and-stretch (squash is physical-only), rubber-hose/jelly bounce, smears/speed lines, big tilts (> ~12° combined pitch+roll), jagged mouths, slanted eyes, and redrawn vanilla hair.
-- **Keep project rules authoritative**: pair with `standards/yukkuri-library/EXPRESSION-SYSTEM.md` (eyes, parts, bangs, symbols), `standards/yukkuri-library/BRAID.md` (hair chains), `standards/yukkuri-library/FACE-MOTION.md` / `face-motion-fit` (hold times & eye-anchor jumps), `docs/PERFORMANCE_RULES.md`, `wiki/setting/motion.md`, and `wiki/art-references/README.md`.
-- **Verify in target view**: test faces at player distance (2–4 m, Reimu bangs + 0.4× child scale), read original scene definitions/rows/logs yourself before drawing faces, keep genuinely distinct visual options side by side for user choice, and finish with the 5 self-check questions in `CARTOON-CRAFT.md`.
+Keep this skill a thin pointer (all rules and numbers live in their own pages): `standards/yukkuri-library/AGENTS.md`, `standards/yukkuri-library/EXPRESSION-SYSTEM.md`, `standards/yukkuri-library/BRAID.md`, `standards/yukkuri-library/FACE-MOTION.md` (`face-motion-fit`), `docs/roles/art.md`, `docs/PERFORMANCE_RULES.md`, `wiki/setting/motion.md`, and `wiki/art-references/README.md`.
 
-Relevant checkers (run only the ones matching what you touched):
+Key working reminders:
+- Before drawing a face, place approved faces and style references side by side and measure proportions (tear vs eye, tooth vs mouth); a predator tooth is an inward-tapering canine joined to the upper lip; inspect full size for stray skin-colored pixels around the mouth; compare at game size against today's face — if it does not differ at first sight, it is not finished.
+- `.agents/skills/cartoon-craft/SKILL.md` (Gemini / Codex) and `.claude/skills/cartoon-craft/SKILL.md` (Claude) are kept identical.
+
+Relevant checkers (run only what matches what you touched):
 ```
 PYTHONUTF8=1 <py> scripts/face_part_impact.py <part-or-face>
 PYTHONUTF8=1 <py> scripts/check_face_parts.py --check
