@@ -4331,6 +4331,17 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 "stoop ended reason={} prey={} feet={} mouth={} contactGoal={} water={} energy={}", () -> new Object[]{reason, target.getUUID(),
                 animal.position(), MouthPlacement.position(animal), goal, animal.isInWaterOrBubble(), animal.life().energy()});
     }
+    /** Records the spot where a hidden prey gave itself away by sound (e.g. a reflex greeting from cover). */
+    public void heardPrey(YukkuriEntity hidden) {
+        if (hidden == null || !hidden.isAlive() || hidden.level() != animal.level()) return;
+        long now = level().getGameTime();
+        preyEvidence.perceivePoint(hidden.getUUID(), hidden.position(), now, PREY_MEMORY);
+        searchSpot = hidden.position();
+        if (searchUntil < now + 120) searchUntil = now + 200;
+        animal.getLookControl().setLookAt(hidden.getX(), hidden.getEyeY(), hidden.getZ(), 25, 25);
+        GameplayLog.limited(animal, "predator", "heard_hidden_prey", 60,
+                "heard hidden prey={} at={}", hidden.getUUID(), GameplayLog.at(hidden.position()));
+    }
     /** The point the hunter flies at: its prey where it stands while it makes the prey out, else where it last did. */
     Vec3 aim(YukkuriEntity target) {
         return madeOut(target).at();

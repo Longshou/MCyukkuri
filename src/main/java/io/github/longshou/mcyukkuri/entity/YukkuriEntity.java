@@ -2315,7 +2315,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     }
 
     /** What the running line answers; a deficient body's babble answers nothing and goes by its own name. */
-    private String spokenEvent() {
+    public String spokenEvent() {
         var line = NativeDialogue.byKey(getDialogueKey());
         return line == null ? "none" : line.events().isEmpty() ? line.id() : line.events().getFirst();
     }
@@ -2360,8 +2360,9 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (life().isSleeping() && !urgent && !"sleep".equals(event) && !"sleep".equals(asked.event())
                 && !(asked.owner() && life().drugSleep() <= 0))
             return lost(asked, rank(asked), "sleeping");
-        if (!babbles && mouthObstructed()) {
+        if (!babbles && mouthObstructed() && !"greet_mouth_full".equals(event)) {
             // Cheeks full of food: chatter stays silent and every other line comes out as a muffled interjection.
+            // The forced mouth-full greeting reflex keeps its own muffled greeting word instead of generic mouth_muffle.
             event = ReactionSpeech.mouthMuffled(natural);
             if (event.isEmpty()) return said(asked, false);
             choices = NativeDialogue.resolve(variant.dialogueSpecies(), tier, myon.quirk(), event, asked.relation()).choices();
@@ -2399,6 +2400,10 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         // A red-eyed Myon never speaks words: keep the original event's timing and priority, emit only wordless sounds.
         var spokenChoices = redEyeMute && !choices.isEmpty() && !"mouth_muffle".equals(event)
                 ? NativeDialogue.choices("myon", tier, null, "redeye_sound") : choices;
+        if ("greet_angry".equals(event) && !io.github.longshou.mcyukkuri.social.GreetingReflex.allowsGreetSlur(this, asked.listenerId())) {
+            var clean = spokenChoices.stream().filter(l -> !"cocky".equals(l.variant())).toList();
+            if (!clean.isEmpty()) spokenChoices = clean;
+        }
         // The grunt of a full mouth is over once the mouth is empty: the line that was waiting for it (the relish after a swallow) takes over.
         if (!spokenChoices.isEmpty() && !event.equals("mouth_muffle") && muffledRunning(now)) cutSpeech();
         boolean freshCall = NativeDialogue.ignoresGap(event);
