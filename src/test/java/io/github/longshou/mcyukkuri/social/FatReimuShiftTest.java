@@ -84,4 +84,34 @@ class FatReimuShiftTest {
         assertEquals(85, FatReimuShift.apply(Trait.FRIENDLINESS, 85, 0.0, 85));
         assertEquals(70, FatReimuShift.apply(Trait.SELF_CONTROL, 70, 0.0, 85));
     }
+
+    @Test
+    void resolvedNonDeibuAdultNeverKeepsFatTemperAndPendingHoldsFull() {
+        assertEquals(0.0, FatReimuShift.fatness(false, true, true, true, true, 24_000, 24_000));
+        assertEquals(1.0, FatReimuShift.fatness(true, true, false, true, false, 0, 24_000));
+        assertEquals(1.0, FatReimuShift.fatness(true, false, true, true, false, 0, 24_000));
+        assertEquals(0.0, FatReimuShift.fatness(true, false, false, true, false, 24_000, 24_000));
+        assertEquals(0.0, FatReimuShift.fatness(true, false, false, true, true, 24_000, 24_000));
+        assertEquals(0.0, FatReimuShift.fatness(true, false, false, false, false, 12_000, 24_000));
+        assertEquals(0.5, FatReimuShift.fatness(true, false, false, false, true, 12_000, 24_000), 1e-9);
+    }
+
+    @Test
+    void singleDipResetsQualificationExposureButFadesTemperGradually() {
+        int max = 24_000;
+        int exposure = FatReimuShift.stepExposure(max - 1, true, max);
+        int temper = FatReimuShift.stepTemper(max - 1, true, max);
+        assertEquals(max, exposure);
+        assertEquals(max, temper);
+
+        exposure = FatReimuShift.stepExposure(exposure, false, max);
+        temper = FatReimuShift.stepTemper(temper, false, max);
+        assertEquals(0, exposure);
+        assertEquals(max - 1, temper);
+        assertEquals((max - 1) / (double) max, FatReimuShift.fatness(true, false, false, false, true, temper, max), 1e-9);
+
+        temper = FatReimuShift.stepTemper(1, false, max);
+        assertEquals(0, temper);
+        assertEquals(0, FatReimuShift.stepTemper(0, false, max));
+    }
 }

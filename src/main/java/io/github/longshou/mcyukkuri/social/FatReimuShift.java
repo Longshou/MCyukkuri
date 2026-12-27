@@ -17,6 +17,31 @@ public final class FatReimuShift {
 
     private FatReimuShift() {}
 
+    /** Qualification exposure clock: resets to 0 on any tick below threshold (species-and-body.md). */
+    public static int stepExposure(int current, boolean qualifiedTick, int maxTicks) {
+        if (maxTicks <= 0) return 0;
+        return qualifiedTick ? Math.min(maxTicks, Math.max(0, current) + 1) : 0;
+    }
+
+    /** Subadult temper exposure clock: grows and fades at one tick per tick so a single dip never drops full to zero. */
+    public static int stepTemper(int current, boolean qualifiedTick, int maxTicks) {
+        if (maxTicks <= 0) return 0;
+        int clamped = Math.clamp(current, 0, maxTicks);
+        return qualifiedTick ? Math.min(maxTicks, clamped + 1) : Math.max(0, clamped - 1);
+    }
+
+    /**
+     * Effective fatness in [0, 1] for temper shifting: eligible Reimu only; 1 once adult deibu or pending expansion;
+     * fading subadult temper fraction only while unresolved subadult; 0 for resolved non-deibu adults and all others.
+     */
+    public static double fatness(boolean candidate, boolean deibu, boolean pending, boolean resolved,
+                                 boolean subadult, int temperTicks, int maxTicks) {
+        if (!candidate) return 0.0;
+        if (deibu || pending) return 1.0;
+        if (resolved || !subadult || maxTicks <= 0) return 0.0;
+        return Math.clamp(temperTicks / (double) maxTicks, 0.0, 1.0);
+    }
+
     /** Strength in [0, 1] scaled by fatness and softened (never erased) by underlying friendliness. */
     public static double strength(double fatness, int baseFriendliness) {
         double fat = Math.clamp(fatness, 0.0, 1.0);
