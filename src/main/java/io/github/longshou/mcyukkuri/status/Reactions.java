@@ -110,6 +110,13 @@ public final class Reactions {
     static boolean prey(YukkuriEntity y) {
         return thunderListener(y) && !y.isPassenger();
     }
+    /** Any free-living individual that soaking rain hurts (including predators, which still yield while actively hunting). */
+    static boolean weatherListener(YukkuriEntity y) {
+        return y.isAlive() && !y.level().isClientSide && !y.profile().houseBody() && !y.inert() && !y.isPassenger();
+    }
+    static boolean freeForWeather(YukkuriEntity y) {
+        return weatherListener(y) && !y.predator().active() && freeToReact(y) && !y.mind().nonYukkuri();
+    }
     /** Whether this individual may be steered right now (not mid-contact, birth, rescue, water). */
     public static boolean free(YukkuriEntity y) {
         // A broken mind no longer steers: no flight from sight, no weather huddle.

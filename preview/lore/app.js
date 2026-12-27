@@ -4,7 +4,7 @@ const load = name => window[name] ? Promise.resolve(window[name]) : new Promise(
     const s = document.createElement('script');
     s.src = name + '.js'; s.onload = () => done(window[name]); document.head.append(s);
 });
-const WEIGHT = {card: 9, picture: 6, wiki: 5, fact: 4, novel: 3, game: 2, community: 2};
+const WEIGHT = {card: 9, page: 7, picture: 6, wiki: 5, fact: 4, novel: 3, game: 2, community: 2};
 
 function rank(rows, words) {
     const found = [];

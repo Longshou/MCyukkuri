@@ -59,6 +59,9 @@ NON_OWNER_EVENTS = frozenset({
     'pile_scold_away', 'pile_whimper', 'pile_call_others', 'pile_mourn', 'pile_thief_seen', 'pile_look_after',
     # Food held out by a stranger (FoodAnswer: an owner is met with neither pride nor suspicion)
     'food_proud', 'food_suspicious',
+    # Insolent reactions toward non-owner humans (never spoken to an owner)
+    'person_insolent_near', 'person_insolent_stand', 'person_insolent_food',
+    'person_insolent_leave', 'person_insolent_refuse', 'person_insolent_struck',
 })
 
 

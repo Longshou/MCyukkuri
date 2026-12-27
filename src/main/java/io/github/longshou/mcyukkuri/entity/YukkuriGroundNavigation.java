@@ -109,6 +109,11 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     private boolean tickingBedWake;
     private YukkuriEntity bedBlocker;
     private long bedBlockerTick = -1000;
+    /** Since when this one has asked to leave its bed without getting anywhere, from where, and the last tick it asked. */
+    private long bedHeldSince, bedHeldTick = -1000;
+    private Vec3 bedHeldAt = Vec3.ZERO;
+    /** How long an urgent walker waits for the way to open before it hops over whoever lies in it. */
+    private static final int BED_HELD_PATIENCE = 200;
     private int blockedWindows, turnSide, solidPlanned;
     private final Map<Long, Blocker> blockers = new LinkedHashMap<>();
     /** The encounter this walker is in (as keeper or yielder), the body it waits for, and whether it holds for it now. */
@@ -725,6 +730,17 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         if(bed==null){bedBlocker=null;return false;}
         var doors=NestDoorway.stands(actor,bed,actor.position());
         if(doors.isEmpty()){stop();GameplayLog.limited(actor,"home","exit_blocked",200,"nest exit stopped reason=doorway_unreachable nest={}",bed.getBlockPos());return true;}
+        // Where it stands tells, not the route: a way round that the bodies leave no room to walk holds it just as well.
+        if(now-bedHeldTick>BED_HELD_PATIENCE||actor.position().distanceToSqr(bedHeldAt)>.25){bedHeldSince=now;bedHeldAt=actor.position();}
+        bedHeldTick=now;
+        if(now-bedHeldSince>=BED_HELD_PATIENCE&&urgentNestExit(actor)&&!birthInNest(actor,bed)){
+            for(var door:doors){
+                var doorBlockers=bedBlockers(actor,bed,door);
+                if(hopOut(actor,door,doorBlockers))return true;
+            }
+            GameplayLog.limited(actor,"home","exit_hop_failed",400,
+                    "nest exit stalled held={} at={} doors={} nest={}",now-bedHeldSince,GameplayLog.at(actor.position()),doors.size(),bed.getBlockPos());
+        }
         var rim=NestDoorway.rim(actor,bed);
         for(var door:doors){
             if(aim(door,false,rim)!=null){
@@ -787,6 +803,24 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         }
         bedStep(rim,targetDoor,speed);
         return true;
+    }
+
+    /** Neither woken nor moving aside in time: over them, to the nearest clear ground beyond the one in the way. */
+    private boolean hopOut(YukkuriEntity actor, Vec3 door, List<YukkuriEntity> blockers) {
+        if (blockers.isEmpty()) return false;
+        var out = door.subtract(actor.position()).multiply(1, 0, 1).normalize();
+        double doorway = door.subtract(actor.position()).horizontalDistance();
+        for (double far = .75; far <= doorway + 1.5; far += .25) {
+            var at = actor.position().add(out.scale(far));
+            var to = new Vec3(at.x, far < doorway ? actor.getY() : door.y, at.z);
+            var landing = actor.getBoundingBox().move(to.subtract(actor.position()));
+            if (to.subtract(blockers.getFirst().position()).dot(out) <= .3 || !SurfaceApproach.supported(actor, to)
+                    || blockers.stream().anyMatch(b -> b.getBoundingBox().intersects(landing))) continue;
+            if (!Motor.hopOver(actor, to, "bed_hop_over")) continue;
+            GameplayLog.event(actor, "home", "nest exit hopped over blocker=#{} to={}", blockers.getFirst().getId(), GameplayLog.at(to));
+            return true;
+        }
+        return false;
     }
 
     /** Urgent reasons to leave a blocked nest (excludes low energy so a tired, fed body does not disturb night rest). */
@@ -1544,7 +1578,8 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         return true;
     }
 
-    /** A body inside a nest leaves through a free doorway stand and then steps aside off {@code walker}'s exit line when ground allows. */
+    /** A body inside a nest leaves through a free doorway stand and then steps aside off {@code walker}'s exit line, or on out past
+     *  the doorway: it never settles in a doorway that lies on that line, which is where the walker is going. */
     private static List<Vec3> nestExitLegs(YukkuriEntity blocker, CareBlockEntity blockerBed, Entity walker, Vec3 heading) {
         if (!(blocker.directNavigation() instanceof YukkuriGroundNavigation bnav)) return List.of();
         var rim = NestDoorway.rim(blocker, blockerBed);
@@ -1564,7 +1599,12 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                     }
                 }
             }
-            return List.of(door);
+            var out = door.subtract(Vec3.atBottomCenterOf(blockerBed.getBlockPos())).multiply(1, 0, 1).normalize();
+            for (double step : new double[]{Math.max(.6, clear), 1.3, 1.7}) {
+                var floor = SurfaceApproach.restingFloor(blocker, door.add(out.scale(step)));
+                if (floor != null && Encounter.standFree(blocker, door, floor) && !crowds(blocker, floor, walker)) return List.of(door, floor);
+            }
+            if (Math.abs(lat) >= needed) return List.of(door);
         }
         return List.of();
     }

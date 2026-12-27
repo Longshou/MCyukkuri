@@ -71,8 +71,8 @@ final class LifeMeal {
     private final YukkuriLife o;
     LifeMeal(YukkuriLife o) { this.o = o; }
 
-    /** Project design: one portion of droppings feeds this much, and soils the eater this much hygiene. */
-    static final float PIT_MEAL_NUTRITION = 40, PIT_MEAL_DIRT = 8;
+    /** Project design: one portion of droppings soils the eater this much hygiene (its nutrition is in the food table). */
+    static final float PIT_MEAL_DIRT = 8;
     private int mealTicks;
     private record TuftMeal(MealRoute route, MealRoute.Serving source, long start, UUID breachOwner) {}
     private TuftMeal tuftMeal;
@@ -807,7 +807,7 @@ final class LifeMeal {
                 float gain=entry.nutrition();
                 int toxic=entry.toxinDose();
                 boolean pleasant = !spicy && toxic == 0 && !waste && (!grass || liked);
-                if(spicy){gain=12;o.doses().spicyTicks(240);o.increaseDryness(entry.dryness() > 0 ? entry.dryness() : 45);}
+                if(spicy){o.doses().spicyTicks(240);o.increaseDryness(entry.dryness() > 0 ? entry.dryness() : 45);}
                 else if(entry.dryness() > 0) o.increaseDryness(entry.dryness());
                 else if(entry.dryness() < 0) o.relieveDryness(-entry.dryness());
                 // The held item is retired at the same server step that grants nutrition.

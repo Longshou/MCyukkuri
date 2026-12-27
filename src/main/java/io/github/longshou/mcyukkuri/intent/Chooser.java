@@ -12,7 +12,8 @@ import java.util.function.ToDoubleFunction;
 /**
  * Pure chooser state machine (no Minecraft types), driven by {@link Drive}: ranks keyed offers across executors by {@link Tier}, score,
  * incumbent tie-keep and stable key order; evaluates lazily and counts one sustain sample per fresh evaluation regardless of how many
- * Goals ask; separates selection from execution; refuses EXHAUSTED/LOST choices on their refusal facts until those facts change.
+ * Goals ask; separates selection from execution; refuses EXHAUSTED/LOST choices on their refusal facts until those facts change, the
+ * want grows or the refusal grows old ({@link DriveMath.Refusals}).
  */
 public final class Chooser<E> {
     /** One offer of an evaluation with its data-weighted score and owning executor. */
@@ -164,6 +165,7 @@ public final class Chooser<E> {
     public void failed(E executor, long now) {
         if (held == null || held.executor() != executor) return;
         var key = held.key();
+        var wanted = held.desire().desire();
         var atFailure = held.desire().readWorld();
         held = null;
         committedAt = Long.MIN_VALUE;
@@ -171,12 +173,12 @@ public final class Chooser<E> {
         nextWinner = null;
         beaten = 0;
         blocked = null;
-        refusals.refuse(key, atFailure);
+        refusals.refuse(key, atFailure, wanted, now);
         evaluateNow(now);
     }
 
     /** Records that the winning {@code offer} could not begin: it is refused on the facts it carries now. */
-    public void refuse(Offer<E> offer) { refusals.refuse(offer.key(), offer.desire().readWorld()); }
+    public void refuse(Offer<E> offer) { refusals.refuse(offer.key(), offer.desire().readWorld(), offer.desire().desire(), rankedAt); }
 
     /** Clears held state and recorded refusals on death or removal. */
     public void clear() {
@@ -228,7 +230,7 @@ public final class Chooser<E> {
         }
         var heldKey = held == null ? null : held.key();
         var out = new ArrayList<Offer<E>>();
-        for (var o : all) if (refusals.admits(o.key(), o.desire().world()) && o.score() > 0) out.add(o);
+        for (var o : all) if (refusals.admits(o.key(), o.desire().world(), o.desire().desire(), now) && o.score() > 0) out.add(o);
         out.sort((a, b) -> DriveMath.compare(a.tier(), a.score(), a.key().equals(heldKey), a.key(),
                 b.tier(), b.score(), b.key().equals(heldKey), b.key()));
         offered = List.copyOf(all);

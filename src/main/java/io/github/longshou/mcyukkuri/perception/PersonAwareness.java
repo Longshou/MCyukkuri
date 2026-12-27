@@ -3,6 +3,8 @@ package io.github.longshou.mcyukkuri.perception;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
+import io.github.longshou.mcyukkuri.life.HungerDrive;
+import io.github.longshou.mcyukkuri.life.HungryBeg;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.social.BondLevels;
@@ -61,7 +63,7 @@ public final class PersonAwareness {
     private Stage stage = Stage.NOTICED;
     private String reason = "stranger_near";
     private String harmedKind = "";
-    private double wary, alert, minded, prevClosing;
+    private double wary, alert, minded, prevClosing, begCourage = -1;
     private long lookAt, lastLookAt = -1, stirredAt, stageAt = -1, seenAt, quietTicks, quietAt = -1, followingTicks, personAttackReadyAt, rushAt = Long.MIN_VALUE / 2;
     private Greeting greeting = Greeting.NONE;
     private UUID nearId, metId;
@@ -103,6 +105,8 @@ public final class PersonAwareness {
     public boolean canStrikePerson() { return now() >= personAttackReadyAt; }
     public void recordPersonStrike(int cooldownTicks) { personAttackReadyAt = now() + Math.max(1, cooldownTicks); }
     public double wariness() { return wary; }
+    /** Wariness softened by quiet time beside this person: the single figure read by both {@link PersonMath} and {@link io.github.longshou.mcyukkuri.life.HungryBeg}. */
+    public double feltWariness() { return fix() == null ? 0 : wary * (1 - .55 * quiet()); }
     /** How much a person is on its mind, 0-1; every want that needs peace is worth that much less ({@link PersonMath#ease}). */
     public double alert() { return fix() == null ? 0 : alert; }
     /** The most a person was on its mind since it noticed them, 0-1: how much it matters to it whether they are gone. */
@@ -113,6 +117,10 @@ public final class PersonAwareness {
         var fix = fix();
         return SocialDisposition.tone(body, fix == null ? null : fix.live(), Disposition.Target.PERSON, false);
     }
+    /** How strongly hunger overcomes fear of the person in mind ({@link HungryBeg#weigh}); positive iff begging is warranted. */
+    public double begCourage() { return fix() == null ? -1 : begCourage; }
+    /** True while very hungry with no food found itself, unharmed, and hunger outweighs fear of this person. */
+    public boolean begs() { return fix() != null && !knowsHarm() && begCourage > 0; }
     /** The young it would stand by, or null. */
     public YukkuriEntity ward() { return ward != null && ward.isAlive() ? ward : null; }
     /** Since when the person has done nothing that matters to it. */
@@ -352,6 +360,7 @@ public final class PersonAwareness {
         var fix = fix();
         double room = room();
         if (fix == null || !fix.perceived() || room <= 0 || attitude != Attitude.KEEP_OFF && attitude != Attitude.WARY) return 0;
+        if (body.life().begging() && !knowsHarm() && !"came_running".equals(reason())) return 0;
         double press = Math.clamp((room - fix.distance(body)) / room, 0, 1);
         // One that is only wary stands its ground until the person is well inside its room.
         return attitude == Attitude.WARY && press < PersonMath.URGENT_PRESS ? 0 : press;
@@ -374,6 +383,7 @@ public final class PersonAwareness {
         reason = "stranger_near";
         lastScanFound = false;
         wary = alert = minded = prevClosing = 0;
+        begCourage = -1;
         forgetTrail();
         greeting = Greeting.NONE;
         rushAt = Long.MIN_VALUE / 2;
@@ -442,11 +452,15 @@ public final class PersonAwareness {
         var group = SocialDisposition.group(body);
         var disp = SocialDisposition.disposition(body, person, relation, Disposition.Target.PERSON, false);
         boolean harmed = knowsHarm() || body.mind().feeling().ragesAt(fix.id());
+        float effectiveNut = Math.max(0f, body.life().nutrition() - body.conditions().effects().hungerBonus());
+        boolean hasFood = person != null && effectiveNut < HungerDrive.URGENT && body.life().hasLooseFoodNear();
+        begCourage = person == null ? -1 : HungryBeg.weigh(effectiveNut, feltWariness(), t.boldness(),
+                offers, hasFood, harmed);
         var raw = PersonMath.attitude(new PersonMath.Reading(wary, quiet(),
                 ramp(relation.closeness(), 0, Disposition.settleCloseness(group)),
                 t.boldness() / 100.0, t.curious(),
-                keeps * (.3 + .7 * t.attached()), offers ? 1 - ramp(body.life().nutrition(), 30, 90) : 0, distance,
-                t.timid(), disp.insolence(), harmed, group == Disposition.Group.OWNED), rawAttitude);
+                keeps * (.3 + .7 * t.attached()), distance,
+                disp.insolence(), begCourage, harmed, group == Disposition.Group.OWNED, group == Disposition.Group.STRAY), rawAttitude);
         rawAttitude = raw;
         double pressRaw = Math.clamp((room() - distance) / Math.max(.01, room()), 0, 1);
         var nextStage = PersonMath.advanceStage(stage, raw, room() > 0 && raw == Attitude.KEEP_OFF ? pressRaw : 0,
@@ -456,7 +470,7 @@ public final class PersonAwareness {
             stageAt = now;
         }
         var next = PersonMath.stagedAttitude(raw, stage);
-        alert = next == Attitude.EASY || next == Attitude.INGRATIATE ? .3 * PersonMath.alert(wary, quiet(), distance) : PersonMath.alert(wary, quiet(), distance);
+        alert = next == Attitude.EASY ? .3 * PersonMath.alert(wary, quiet(), distance) : PersonMath.alert(wary, quiet(), distance);
         if (person != null) minded = Math.max(minded, alert);
         if (next == attitude) return;
         GameplayLog.event(body, "person", "attitude {} -> {} person={} wary={} quiet={} room={} distance={} stage={} reason={} ward={} perceived={}",

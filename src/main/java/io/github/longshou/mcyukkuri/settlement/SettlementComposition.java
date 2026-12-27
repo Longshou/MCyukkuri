@@ -23,7 +23,7 @@ public record SettlementComposition(List<Household> households, boolean leader) 
     public static SettlementComposition demoAdults() {
         return new SettlementComposition(List.of(new Household(2, 0), new Household(1, 0)), true);
     }
-    /** A pit slave eats only what the others leave in the pit: a portion (LifeMeal.PIT_MEAL_NUTRITION 40) is the output of 80 nutrition
+    /** A pit slave eats only what the others leave in the pit: a portion (40 in the food table) is the output of 80 nutrition
      *  of the eater's meals, so with the slave's own output fed back two grown members besides it carry its burn (the user's rule);
      *  the group must hold at least three grown members, the slave included. */
     public static boolean canKeepPitSlave(int adults) { return adults >= 3; }

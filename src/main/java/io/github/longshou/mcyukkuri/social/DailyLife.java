@@ -153,6 +153,8 @@ public final class DailyLife {
     private static final int NUZZLE_SIGHT = 16;
     /** A nuzzle broken off before any contact (the one who asked was called away by its own need) is asked for again soon. */
     private static final int INTERRUPTED_COOLDOWN = 200;
+    /** The closeness one finished nuzzle adds each way. */
+    private static final int NUZZLE_CLOSER = 1;
     private static final double LEAN = 1.1;
     private static final double PLAYER_LEAN_STEP = .35;
     private static final double NUZZLE_WALK_SPEED = .8;
@@ -1169,7 +1171,13 @@ public final class DailyLife {
                 complete(self, sessionKind, 35, false, solemn);
                 if (sessionKind == Kind.NUZZLE) self.social().noteContact(starter);
             });
-            if (sessionKind == Kind.NUZZLE) starter.social().noteContact(peer);
+            if (sessionKind == Kind.NUZZLE) {
+                starter.social().noteContact(peer);
+                // Rubbing cheeks is what a couple and a household do together: each time draws them a little closer.
+                var relations = YukkuriWorldData.get((ServerLevel) starter.level());
+                relations.relate(starter.getUUID(), peer.getUUID(), NUZZLE_CLOSER);
+                relations.relate(peer.getUUID(), starter.getUUID(), NUZZLE_CLOSER);
+            }
         }
         if (!peerNuzzle) stop();
     }

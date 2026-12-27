@@ -38,7 +38,8 @@ public record SpeciesProfile(Ecology ecology, BreedingPool pool, FamilyData.Birt
                 forms.put(kind, new SpeciesProfile(ecology, pool,
                         house ? FamilyData.BirthKind.EGG : predator ? FamilyData.BirthKind.LIVE : null,
                         aquatic, !house && !predator, !house && !predator && !aquatic, predator, !predator,
-                        variant == YukkuriVariant.MARISA, !house, !house, house ? 4 : 1,
+                        // A carnivore lives from meal to meal: one grown prey keeps it a day or more.
+                        variant == YukkuriVariant.MARISA, !house, !house, house || predator ? 4 : 1,
                         house ? BodyConstants.HOUSE_SOURCE_SCALE : 1,
                         house ? BodyConstants.HOUSE_WOUND_SIZE : 1, SpeciesTraits.of(variant), predator ? Diet.CARNIVORE : aquatic ? Diet.AQUATIC : Diet.ORDINARY));
             }

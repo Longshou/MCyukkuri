@@ -48,6 +48,7 @@ import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.ExcitedLeak;
 
+import io.github.longshou.mcyukkuri.status.CoverSearch;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Identity;
 import io.github.longshou.mcyukkuri.status.LearnedFear;
@@ -158,7 +159,7 @@ public final class YukkuriLife {
     // ==== state ====
     private enum Task { NONE, FOOD, FOOD_GLASS, FOOD_BEG, WINTER_FOOD, HOME, CLAIM_BED, TOILET, GROUND_TOILET, SLEEP, DRINK, TEMPERATURE,
         GARBAGE, CROP, STALL, RAID, NAP }
-    private enum BegPhase { APPROACH, TURN, HOLD, GIVE_UP }
+    private enum BegPhase { APPROACH, TURN, HOLD, CARRY_OFF, GIVE_UP }
     private final YukkuriEntity entity;
     private final SurfaceApproach approach = new SurfaceApproach();
     private final TemperatureLife temperature;
@@ -200,10 +201,10 @@ public final class YukkuriLife {
     private UUID begPlayer;
     private HungryBeg.Stance begStance;
     private BegPhase begPhase;
-    private double begStandDist, begEngageRange;
-    private int begHoldLimit, begPhaseTicks, begApproachTicks, begUnseenTicks;
-    private boolean begSawFood, begBackstepTried, begFoodApproached;
-    private Vec3 begApproachStand, begStandAnchor;
+    private double begStandDist, begEngageRange, begCourage, begLastDist;
+    private int begHoldLimit, begPhaseTicks, begApproachTicks, begUnseenTicks, begStageWalk, begStagePause, begStageTicks;
+    private boolean begSawFood, begBackstepTried, begFoodApproached, begPaused, begSnatchTried;
+    private Vec3 begApproachStand, begStandAnchor, begCarryDest;
     /** The held-food warning beat: who was noticed and when, and how long the body stands still looking. */
     private UUID noticedPlayer;
     private long noticedAt = Long.MIN_VALUE / 2, noticeBeatUntil;
@@ -1297,6 +1298,8 @@ public final class YukkuriLife {
     public boolean hasUrgentNeed() { return hasUrgentNeedBesidesWet() || soaked(); }
     /** The urgent needs a body cannot answer with a young in its hold. Soaked is none: it heads for a roof with the young it carries. */
     public boolean hasUrgentNeedBesidesWet() { return nutrition < 30 || entity.family().stemFoodUrgent() || bodyNeedUrgent(); }
+    /** {@link #hasUrgentNeedBesidesWet} for one who knows she is hungry and is going on anyway. */
+    public boolean hasUrgentNeedBesidesFood() { return entity.family().stemFoodUrgent() || bodyNeedUrgent(); }
     public boolean hasUrgentNonFoodNeed() { return bodyNeedUrgent() || soaked(); }
     private boolean bodyNeedUrgent() { return energy < 25 || toiletPressure() >= 90 || entity.isInWaterOrBubble() || entity.isOnFire(); }
     private boolean soaked() { return wetness > 40; }
@@ -3394,6 +3397,15 @@ public final class YukkuriLife {
     }
 
     // ==== hungry beg ====
+    /** True while this body is in the single hungry-beg path. */
+    public boolean begging() { return task == Task.FOOD_BEG; }
+
+    /** Read-only check for loose edible items visible nearby (if it finds food itself, it eats instead of begging). */
+    public boolean hasLooseFoodNear() {
+        return !level().getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(8),
+                item -> item.isAlive() && seeksFood(item.getItem()) && Senses.sees(entity, item, Cue.Need.FOOD)).isEmpty();
+    }
+
     /** Whether this hungry body may stop and beg at a player it sees. */
     private boolean eligibleForFoodBeg() {
         return !penned() && canEat() && nutrition - entity.conditions().effects().hungerBonus() < HungerDrive.URGENT
@@ -3401,26 +3413,41 @@ public final class YukkuriLife {
                 && entity.status().identity() != Identity.STOCK && !entity.settlement().society().slave()
                 && !entity.isPassenger() && !entity.isLeashed()
                 && !entity.family().keepsToParent() && !entity.forageTrip().provisioningFirst()
-                && entity.component(YukkuriComponents.MOUTH).purpose() == null
+                && (entity.component(YukkuriComponents.MOUTH).purpose() == null || begPhase == BegPhase.CARRY_OFF)
                 && !foodBegInterrupted();
     }
 
     private boolean foodBegInterrupted() {
-        return BehaviorContinuity.emergency(entity) || isSleeping() || mealTicks() > 0
+        // Starvation (< 15) and low energy (< 15) are why HungryBeg runs (incl. WEARY), not reasons to abort it;
+        // an unharmed player is weighed inside HungryBeg.weigh rather than treated as a world hazard.
+        var threat = entity.status().reactions().threat().perceived();
+        boolean nonBegThreat = threat != null && (!(threat instanceof Player) || entity.person().knowsHarm())
+                && (threat instanceof YukkuriEntity predator && predator.predator().prey() == entity
+                || entity.hasLineOfSight(threat) && entity.distanceToSqr(threat)
+                        <= Math.pow(personality.threatDistance(personality.fear(threat.getUUID())), 2));
+        return entity.isCommandPlaying() || entity.isPanicking() || entity.operations().controlling()
+                || entity.status().reactions().threat().hasHomeRequest()
+                || !entity.isAlive() || entity.isRemoved() || entity.body().dying() || entity.mind().nonYukkuri()
+                || hotFloor().active() || nonBegThreat || entity.waterDistress().active()
+                || isSleeping() || mealTicks() > 0
                 || toiletPressure() >= 90 || entity.isInWaterOrBubble() || entity.isOnFire() || wetness > 40
                 || temperature.unsafeSleep() || rainOutside() && !covered(entity.blockPosition());
     }
 
     private Player findBegPlayer() {
+        if (hasLooseFoodNear()) return null;
         long now = level().getGameTime();
         Player best = null;
         double bestDistSq = Double.MAX_VALUE;
         float begNut = Math.max(0f, nutrition - entity.conditions().effects().hungerBonus());
         for (var player : level().players()) {
             if (!player.isAlive() || player.isSpectator()) continue;
-            int fear = personality.fear(player.getUUID());
-            if (fear >= HungryBeg.maxFear(begNut, personality.boldness())) continue;
+            var relation = personality.relation(player.getUUID());
+            double wary = entity.person().knows(player.getUUID())
+                    ? entity.person().feltWariness() : SocialDisposition.humanWariness(entity, player, relation);
             boolean holdingFood = seeksOfferedFood(player);
+            boolean harmed = entity.person().knowsHarm() && entity.person().knows(player.getUUID());
+            if (HungryBeg.weigh(begNut, wary, personality.boldness(), holdingFood, false, harmed) <= 0) continue;
             if (!entity.social().begs().allows(now, nutrition, FoodNoticeGoal.key(player))) continue;
             double engage = HungryBeg.engageRange(begNut, personality.boldness(), personality.attachment(), holdingFood);
             double distSq = entity.distanceToSqr(player);
@@ -3438,14 +3465,25 @@ public final class YukkuriLife {
         if (player == null) return false;
         boolean holdingFood = seeksOfferedFood(player);
         int fear = personality.fear(player.getUUID());
+        float begNut = Math.max(0f, nutrition - entity.conditions().effects().hungerBonus());
+        double wary = entity.person().knows(player.getUUID())
+                ? entity.person().feltWariness() : SocialDisposition.humanWariness(entity, player, personality.relation(player.getUUID()));
+        double courage = HungryBeg.weigh(begNut, wary, personality.boldness(), holdingFood, false, false);
         var plan = HungryBeg.plan(new HungryBeg.Context(
-                Math.max(0f, nutrition - entity.conditions().effects().hungerBonus()), energy, personality.boldness(), personality.attachment(),
+                begNut, energy, personality.boldness(), personality.attachment(),
                 personality.selfControl(), fear, holdingFood));
         begPlayer = player.getUUID();
         begStance = plan.stance();
         begStandDist = plan.standDistance();
         begEngageRange = plan.engageRange();
         begHoldLimit = plan.holdTicks();
+        begCourage = courage;
+        begStageWalk = plan.stageWalkTicks();
+        begStagePause = plan.stagePauseTicks();
+        begStageTicks = 0;
+        begPaused = false;
+        begSnatchTried = false;
+        begCarryDest = null;
         begSawFood = holdingFood;
         begFoodApproached = holdingFood;
         begBackstepTried = false;
@@ -3455,6 +3493,7 @@ public final class YukkuriLife {
         begApproachTicks = 0;
         begUnseenTicks = 0;
         double dist = entity.distanceTo(player);
+        begLastDist = dist;
         boolean shouldApproach = begStance == HungryBeg.Stance.TIMID
                 ? dist < begStandDist - 0.5
                 : begStance != HungryBeg.Stance.WEARY && dist > begStandDist + 0.35;
@@ -3463,16 +3502,20 @@ public final class YukkuriLife {
         pursuitTicks = 0;
         SurfaceApproach.halt(entity);
         GameplayLog.event(entity, "forage",
-                "hungry beg started player={} stance={} phase={} dist={} stand={} hold={} nutrition={} energy={} fear={} bold={} attach={} food={}",
+                "hungry beg started player={} stance={} phase={} dist={} stand={} hold={} courage={} nutrition={} energy={} fear={} bold={} attach={} food={}",
                 begPlayer, begStance, begPhase, Math.round(dist * 10) / 10.0,
-                Math.round(begStandDist * 10) / 10.0, begHoldLimit, nutrition, energy, fear,
-                personality.boldness(), personality.attachment(), holdingFood);
+                Math.round(begStandDist * 10) / 10.0, begHoldLimit, Math.round(begCourage * 100) / 100.0,
+                nutrition, energy, fear, personality.boldness(), personality.attachment(), holdingFood);
         return true;
     }
 
     private void tickFoodBeg() {
         if (!eligibleForFoodBeg()) {
             endFoodBeg(false);
+            return;
+        }
+        if (begPhase == BegPhase.CARRY_OFF) {
+            tickFoodBegCarryOff();
             return;
         }
         if (begPhase == BegPhase.GIVE_UP) {
@@ -3485,11 +3528,15 @@ public final class YukkuriLife {
             enterFoodBegGiveUp("player_gone");
             return;
         }
-        if (personality.fear(begPlayer) >= HungryBeg.maxFear(Math.max(0f, nutrition - entity.conditions().effects().hungerBonus()), personality.boldness())) {
+        boolean holdingFood = seeksOfferedFood(player);
+        float begNut = Math.max(0f, nutrition - entity.conditions().effects().hungerBonus());
+        double wary = SocialDisposition.humanWariness(entity, player, personality.relation(begPlayer));
+        boolean harmed = entity.person().knowsHarm() && entity.person().knows(begPlayer);
+        begCourage = HungryBeg.weigh(begNut, wary, personality.boldness(), holdingFood, false, harmed);
+        if (begCourage <= 0) {
             endFoodBeg(true);
             return;
         }
-        boolean holdingFood = seeksOfferedFood(player);
         if (holdingFood) begSawFood = true;
         double dist = entity.distanceTo(player);
         double stayRange = begEngageRange + HungryBeg.LEAVE_MARGIN;
@@ -3515,7 +3562,7 @@ public final class YukkuriLife {
                 faceBegPlayer(player);
                 if (holdingFood && !begFoodApproached && begStance == HungryBeg.Stance.PLEAD && dist > 2.1) {
                     var updated = HungryBeg.plan(new HungryBeg.Context(
-                            Math.max(0f, nutrition - entity.conditions().effects().hungerBonus()), energy, personality.boldness(), personality.attachment(),
+                            begNut, energy, personality.boldness(), personality.attachment(),
                             personality.selfControl(), personality.fear(begPlayer), true));
                     begFoodApproached = true;
                     begStance = updated.stance();
@@ -3523,20 +3570,53 @@ public final class YukkuriLife {
                     begEngageRange = updated.engageRange();
                     begPhase = BegPhase.APPROACH;
                     begApproachTicks = 0;
+                    begStageTicks = 0;
+                    begPaused = false;
                     begApproachStand = null;
                     begStandAnchor = null;
                     return;
                 }
+                if (begPhaseTicks >= 40 && !begSnatchTried && !entity.pet().ownedBy(begPlayer) && trySnatchAndCarry(player, dist)) return;
                 if (++begPhaseTicks >= begHoldLimit) enterFoodBegGiveUp("timeout");
             }
-            case GIVE_UP -> {}
+            case CARRY_OFF, GIVE_UP -> {}
         }
+        begLastDist = dist;
     }
 
     private void tickFoodBegApproach(Player player, double dist) {
         ++begApproachTicks;
+        // Back off if the person steps inside its comfort margin while cautious.
+        if (begStagePause > 0 && dist < begLastDist - 0.25 && dist < begStandDist - 0.2 && !begBackstepTried) {
+            begBackstepTried = true;
+            Vec3 away = entity.position().subtract(player.position()).multiply(1, 0, 1);
+            if (away.lengthSqr() > 1e-4) {
+                Vec3 back = SurfaceApproach.retreatFloor(entity, player.position().add(away.normalize().scale(begStandDist + 0.8)));
+                if (back != null) SurfaceApproach.retreatResult(entity, back, player, 1.0);
+            }
+            begPaused = true;
+            begStageTicks = 0;
+            return;
+        }
+        // Comes in stages: short burst, pause to look, then onward.
+        if (begStagePause > 0) {
+            ++begStageTicks;
+            if (begPaused) {
+                SurfaceApproach.halt(entity);
+                faceBegPlayer(player);
+                if (begStageTicks >= begStagePause) { begPaused = false; begStageTicks = 0; }
+                return;
+            }
+            if (begStageTicks >= begStageWalk) {
+                SurfaceApproach.halt(entity);
+                faceBegPlayer(player);
+                begPaused = true;
+                begStageTicks = 0;
+                return;
+            }
+        }
         if (begStance == HungryBeg.Stance.TIMID) {
-            if (dist >= begStandDist - 0.2 || begApproachTicks > 40) { beginFoodBegTurn(); return; }
+            if (dist >= begStandDist - 0.2 || begApproachTicks > 60) { beginFoodBegTurn(); return; }
             if (!begBackstepTried) {
                 begBackstepTried = true;
                 Vec3 away = entity.position().subtract(player.position()).multiply(1, 0, 1);
@@ -3549,7 +3629,7 @@ public final class YukkuriLife {
             if (res == SurfaceApproach.Result.ARRIVED || res == SurfaceApproach.Result.BLOCKED) beginFoodBegTurn();
             return;
         }
-        if (dist <= begStandDist + 0.35 || begApproachTicks > 80) { beginFoodBegTurn(); return; }
+        if (dist <= begStandDist + 0.35 || begApproachTicks > 120) { beginFoodBegTurn(); return; }
         if (begApproachStand == null || begStandAnchor == null || player.position().distanceToSqr(begStandAnchor) > 0.5625) {
             begStandAnchor = player.position();
             begApproachStand = SurfaceApproach.beside(entity, player, begStandDist, begStandDist + 0.35, begStandDist + 0.6);
@@ -3557,6 +3637,37 @@ public final class YukkuriLife {
         if (begApproachStand == null) { beginFoodBegTurn(); return; }
         var res = SurfaceApproach.walkResult(entity, begApproachStand, player, 1.0);
         if (res == SurfaceApproach.Result.ARRIVED || res == SurfaceApproach.Result.BLOCKED) beginFoodBegTurn();
+    }
+
+    /** Snatches one edible portion from the player's held stack when bold/desperate enough and close, then carries it off to eat. */
+    private boolean trySnatchAndCarry(Player player, double dist) {
+        if (!seeksOfferedFood(player) || dist > 2.4 || begCourage < 0.25) return false;
+        var mouth = entity.component(YukkuriComponents.MOUTH);
+        if (!mouth.freeForExternalWork()) return false;
+        ItemStack hand = seeksOfferedFood(player.getMainHandItem(), player) ? player.getMainHandItem() : player.getOffhandItem();
+        if (hand.isEmpty()) return false;
+        begSnatchTried = true;
+        ItemStack one = hand.split(1);
+        mouth.set(MouthOccupancy.Purpose.FORAGE, one);
+        begCarryDest = CoverSearch.escapeStand(entity, player, 7, java.util.Set.of());
+        begPhase = BegPhase.CARRY_OFF;
+        begPhaseTicks = 0;
+        GameplayLog.event(entity, "forage", "hungry beg snatched player={} item={} holder=mouth dest={}",
+                begPlayer, one.getItem(), begCarryDest == null ? "here" : GameplayLog.at(begCarryDest));
+        return true;
+    }
+
+    private void tickFoodBegCarryOff() {
+        ++begPhaseTicks;
+        Player player = begPlayer == null ? null : level().getPlayerByUUID(begPlayer);
+        if (begCarryDest != null && begPhaseTicks < 100 && player != null) {
+            var res = SurfaceApproach.retreatResult(entity, begCarryDest, player, 1.15);
+            if (res == SurfaceApproach.Result.MOVING) return;
+        }
+        SurfaceApproach.halt(entity);
+        if (!beginCarriedMeal(MouthOccupancy.Purpose.FORAGE))
+            entity.component(YukkuriComponents.MOUTH).releaseItems(MouthOccupancy.Purpose.FORAGE, 20);
+        endFoodBeg(false);
     }
 
     private void beginFoodBegTurn() {
@@ -3586,7 +3697,8 @@ public final class YukkuriLife {
     private void enterFoodBegHold(Player player) {
         begPhase = BegPhase.HOLD;
         begPhaseTicks = 0;
-        String line = HungryBeg.holdEvent(begStance, entity.pet().ownedBy(player.getUUID()), seeksOfferedFood(player));
+        boolean insolent = entity.person().attitude() == io.github.longshou.mcyukkuri.social.PersonMath.Attitude.INSOLENT;
+        String line = HungryBeg.holdEvent(begStance, entity.pet().ownedBy(player.getUUID()), seeksOfferedFood(player), insolent);
         entity.speakCueTo(line, null, player);
         entity.beat("forage_beg", line);
         GameplayLog.event(entity, "forage", "hungry beg hold player={} stance={} line={} dist={} nutrition={}",
@@ -3618,12 +3730,16 @@ public final class YukkuriLife {
         begPhase = null;
         begApproachStand = null;
         begStandAnchor = null;
+        begCarryDest = null;
         begPhaseTicks = 0;
         begApproachTicks = 0;
         begUnseenTicks = 0;
+        begStageTicks = 0;
         begSawFood = false;
         begBackstepTried = false;
         begFoodApproached = false;
+        begPaused = false;
+        begSnatchTried = false;
         task = Task.NONE;
         SurfaceApproach.halt(entity);
     }

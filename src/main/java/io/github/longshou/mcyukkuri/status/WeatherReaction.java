@@ -85,6 +85,8 @@ public final class WeatherReaction {
     private float outwardYaw;
     /** Shelter approach retry gate: a failed cell is not retried until its world signature changes (reset if moved far or much wetter). */
     private Attempts shelterAttempts = new Attempts();
+    /** Cover cells that failed with NO_PATH from a given origin; skipped while still within 3 blocks of that origin (even across wet bands). */
+    private final Map<BlockPos, BlockPos> blockedCoverFrom = new HashMap<>();
     private BlockPos exhaustedAt;
     private int exhaustedWetBand = -1;
     /** The search on foot walked its last random leg: the next one is taken as soon as it ends. */
@@ -120,7 +122,7 @@ public final class WeatherReaction {
 
     public Stage stage() { return stage; }
     /** Still on its way to cover (running or searching), not yet standing in one. */
-    boolean running() { return stage == Stage.RUN || stage == Stage.SEARCH; }
+    public boolean running() { return stage == Stage.RUN || stage == Stage.SEARCH; }
     public Sky sky() { return sky; }
     /** Behavior id of the running response (PresentationGoals.WEATHER, EcologyPresentation). */
     public String activity() {
@@ -156,7 +158,7 @@ public final class WeatherReaction {
         } else if (now - lastWetOpenAt > 200) {
             rainStartedAt = -1;
         }
-        sky = Reactions.prey(y) ? Sky.atBody(y) : Sky.CLEAR;
+        sky = Reactions.weatherListener(y) ? Sky.atBody(y) : Sky.CLEAR;
         if (floodRefusedOrigin != null && (!floodRefusedOrigin.equals(y.blockPosition()) || approachingWater(3) == null)) {
             floodRefusedOrigin = floodRefusedWater = null;
             floodRefusedCount = 0;
@@ -164,6 +166,7 @@ public final class WeatherReaction {
         if (sky == Sky.CLEAR && stage == Stage.NONE && !y.level().isRaining() && !y.habitat().leaking()) {
             spoke = false;
             resetShelterAttempts();
+            blockedCoverFrom.clear();
         }
     }
     public static boolean rainAt(YukkuriEntity animal, BlockPos pos) {
@@ -198,6 +201,13 @@ public final class WeatherReaction {
         return RainShelter.coverDesire(y.life().wetness(), tol, y.body().healthRatio(), storm,
                 y.life().nutrition(), rainRunTicks(), p.intelligence(), y.family().adult());
     }
+    private double runningCoverDesireNow() {
+        var p = y.life().personality();
+        float tol = RainShelter.tolerance(p.boldness(), p.intelligence());
+        boolean storm = sky == Sky.STORM || y.level().isThundering();
+        return RainShelter.coverDesire(y.life().wetness(), tol, y.body().healthRatio(), storm,
+                RainShelter.DRY_NUTRITION, rainRunTicks(), p.intelligence(), y.family().adult());
+    }
     private boolean coverUrgentNow() {
         var p = y.life().personality();
         float tol = RainShelter.tolerance(p.boldness(), p.intelligence());
@@ -223,6 +233,7 @@ public final class WeatherReaction {
                 || e.mind().feeling().kind() == EmotionCourse.Kind.TERROR && e.mind().feeling().about() != null
                 || threat.stage() != ThreatReaction.Stage.NONE || threat.holdingStance()) return "participation";
         if (e.duty().claimed()) return "duty";
+        if (e.predator().active()) return "predator";
         if (e.family().active()) return "family";
         if (e.dailyLife().active()) return "daily";
         if (e.social().active()) return "social";
@@ -248,7 +259,7 @@ public final class WeatherReaction {
     /** Pure: what it would do now (NONE when nothing; RUN stands for any shelter run, whether or not a cover is known yet). Commits nothing. */
     Stage wouldStart() {
         long now = y.level().getGameTime();
-        if (!Reactions.free(y) || y.isPanicking()) return Stage.NONE;
+        if (!Reactions.freeForWeather(y) || y.isPanicking()) return Stage.NONE;
         // A swimmer wading in for her own hat is going to the water on purpose.
         var floodWater = y.social().ownsBodyInWater() ? null : approachingWater(3);
         if (floodWater != null && !(y.blockPosition().equals(floodRefusedOrigin) && floodWater.equals(floodRefusedWater)))
@@ -257,6 +268,7 @@ public final class WeatherReaction {
         if (bothered()) return y.social().fetchingOwnHat() ? Stage.NONE : Stage.RUN;
         if (BehaviorContinuity.emergency(y) || y.life().isSleeping() || !y.onGround()) return Stage.NONE;
         if (y.life().wetness() >= SHAKE_WETNESS && now >= shakeAfter && !y.duty().claimed()) return Stage.SHAKE;
+        if (y.profile().dangerToYukkuri()) return Stage.NONE;
         if (!pressing() && !y.duty().claimed() && y.level().isRaining() && Sky.sheltered(y) && suitor() != null) return Stage.HUDDLE;
         if (now < huddleAfter || pressing() || !Sky.sheltered(y) || !shaken() || busy(y) != null) return Stage.NONE;
         return Stage.HUDDLE;
@@ -279,12 +291,14 @@ public final class WeatherReaction {
     }
     boolean keeps() {
         if (stage == Stage.NONE) return false;
-        if (!Reactions.free(y) || y.isPanicking()) return false;
+        if (!Reactions.freeForWeather(y) || y.isPanicking()) return false;
         if (stage == Stage.FLOOD) return true;
         if (stage == Stage.RUN || stage == Stage.SEARCH)
             return (y.level().isRaining() || y.habitat().leaking()) && !y.social().fetchingOwnHat();
+        // Let a wet body finish shaking off lethal water before pressing needs pull it back toward forage.
+        if (stage == Stage.SHAKE) return true;
         if (pressing()) return false;
-        return stage == Stage.SHAKE || stage == Stage.HUDDLE || y.level().isRaining();
+        return stage == Stage.HUDDLE || y.level().isRaining();
     }
     void start() {
         ticks = 0;
@@ -333,6 +347,7 @@ public final class WeatherReaction {
                 "shelter response ended stage={} phaseTicks={} cover={} at={}", stage, ticks, cover, y.blockPosition().toShortString());
         if (!y.level().isRaining() && !y.habitat().leaking() || !Sky.rainOn(y)) {
             resetShelterAttempts();
+            blockedCoverFrom.clear();
             failedSearch.clear();
         }
         stage = Stage.NONE; ticks = 0; cover = null; chosenCover = null; searchLeg = false; searchTarget = null; searchWalk.stop(); shakeAfterWater = false;
@@ -349,6 +364,18 @@ public final class WeatherReaction {
     private WorldSignature shelterSignature(BlockPos target) {
         Vec3 targetVec = target == null ? null : Vec3.atBottomCenterOf(target);
         return WorldSignature.of(targetVec, y.position(), Encounter.occupantIds(y, targetVec));
+    }
+
+    /** Room occupancy signature independent of small body shifts so micro-drift does not retry the same occupied or blocked cell. */
+    private WorldSignature coverSignature(BlockPos target) {
+        Vec3 targetVec = target == null ? null : Vec3.atBottomCenterOf(target);
+        return WorldSignature.of(targetVec, null, Encounter.occupantIds(y, targetVec));
+    }
+
+    private boolean coverAllowed(BlockPos pos) {
+        var failedFrom = blockedCoverFrom.get(pos);
+        if (failedFrom != null && y.blockPosition().distSqr(failedFrom) < 9) return false;
+        return !shelterAttempts.excluded(coverKey(pos), coverSignature(pos));
     }
 
     private void resetShelterAttempts() {
@@ -374,8 +401,9 @@ public final class WeatherReaction {
 
     private void recordShelterFailure(BlockPos cell, Reason reason) {
         if (cell == null) return;
+        if (reason == Reason.NO_PATH) blockedCoverFrom.put(cell.immutable(), y.blockPosition().immutable());
         String key = coverKey(cell);
-        var sig = shelterSignature(cell);
+        var sig = coverSignature(cell);
         if (!shelterAttempts.excluded(key, sig)) shelterAttempts.fail(key, reason, 0, sig);
         noteExhausted();
     }
@@ -393,7 +421,7 @@ public final class WeatherReaction {
         }
         refreshShelterAttempts();
         if (shelterAttempts.exhausted()) { chosenCover = null; cover = null; return; }
-        chosenCover = CoverSearch.chooseCover(y, null, 0, pos -> !shelterAttempts.excluded(coverKey(pos), shelterSignature(pos)), false);
+        chosenCover = CoverSearch.chooseCover(y, null, 0, this::coverAllowed, false);
         cover = chosenCover == null ? null : chosenCover.pos();
     }
 
@@ -402,7 +430,7 @@ public final class WeatherReaction {
         recordShelterFailure(previous, reason);
         refreshShelterAttempts();
         if (shelterAttempts.exhausted()) return false;
-        var next = CoverSearch.chooseCover(y, null, 0, pos -> !shelterAttempts.excluded(coverKey(pos), shelterSignature(pos)), false);
+        var next = CoverSearch.chooseCover(y, null, 0, this::coverAllowed, false);
         if (next != null && !next.pos().equals(previous)) {
             chosenCover = next;
             cover = next.pos();
@@ -889,9 +917,9 @@ public final class WeatherReaction {
             var activeStage = weather().stage;
             if (held != null && held.executor() == this && stillValid()) {
                 if (activeStage != Stage.RUN && activeStage != Stage.SEARCH) return List.of(held.desire());
-                boolean urgent = weather().coverUrgentNow();
-                return List.of(Desire.offer("weather", "shelter", null, weather().coverDesireNow(), 0,
-                        urgent ? Tier.URGENT : Tier.ORDINARY, () -> List.of(y.blockPosition(), activeStage),
+                // Once already running for cover, hunger must not drop urgency and pull the body back out into rain mid-run.
+                return List.of(Desire.offer("weather", "shelter", null, weather().runningCoverDesireNow(), 0,
+                        Tier.URGENT, () -> List.of(y.blockPosition(), activeStage),
                         () -> "weather " + activeStage.name().toLowerCase(Locale.ROOT)));
             }
             var stage = weather().wouldStart();
@@ -907,7 +935,7 @@ public final class WeatherReaction {
         // A body settled into its huddle is not drawn off by a calmer errand (a vagrant's house-hunting); it ends itself.
         @Override public Commitment commitment() {
             var stage = weather().stage;
-            return stage == Stage.HUDDLE || stage == Stage.RUN ? Commitment.SOFT : Commitment.NONE;
+            return stage == Stage.HUDDLE || stage == Stage.RUN || stage == Stage.SEARCH || stage == Stage.SHAKE ? Commitment.SOFT : Commitment.NONE;
         }
         @Override public boolean stillValid() { return weather().keeps(); }
         @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
