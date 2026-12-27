@@ -120,7 +120,7 @@ public final class PersonGoal extends DriveGoal {
 
     private Act choose(ThreatEvidence.Fix fix) {
         boolean insolentGone = insolentTo != null && insolentTo.equals(fix.id()) && !person().knowsHarm()
-                && (!fix.perceived() && fix.age(now()) >= LOST || fix.perceived() && fix.distance(body) > PersonMath.NEAR + 2);
+                && (!fix.perceived() && fix.age(now()) >= LOST * 3 || fix.perceived() && fix.distance(body) > PersonMath.NEAR + 2);
         if (insolentGone) return Act.LEAVE;
         if (!fix.perceived()) return person().minded() >= MINDED && fix.age(now()) >= LOST * (1 + (glancesFor == person().stirredAt() ? glances : 0)) ? Act.CHECK : null;
         // Hunger overcoming fear yields directly to the one begging path in YukkuriLife.

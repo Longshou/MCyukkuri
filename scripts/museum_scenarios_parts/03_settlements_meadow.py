@@ -1162,7 +1162,7 @@ add('person_attitudes', 'meadow', '野生一家、嚣张油、饿急油与流浪
     '约 45 秒，按步骤操作', [
         *shed(0, -6, half=2),
         block(0, 0, -6, 'mcyukkuri:straw_nest[facing=south]'),
-        'fill ~-4 ~ ~-4 ~4 ~ ~1 minecraft:short_grass keep',
+        block(-3, 0, -3, 'minecraft:poppy'), block(2, 0, -4, 'minecraft:dandelion'), block(-2, 0, -1, 'minecraft:dandelion'),
         yk('reimu', -1.2, -2.6, 'pa_wild_mom', uuid=_PA_IDS['wild_mom'], label='野生母油', social_wait=0,
            boldness=48, friendliness=54, intelligence=52, self_control=55, attachment=72, yaw=0, lead=True,
            kin=f'Partner:{uuid_nbt(_PA_IDS["wild_dad"])}', **pair_ready()),

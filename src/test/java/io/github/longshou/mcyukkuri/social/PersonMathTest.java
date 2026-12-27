@@ -185,6 +185,9 @@ class PersonMathTest {
 
     @Test void insolentBullyBreaksIntoPleaWhenStruck() {
         var marisa = new Temperament(45, 18, 90, 22, 18);
+        var struckFirst = new StruckStance.Inputs(marisa, 20, 19, .9, 1, 10,
+                io.github.longshou.mcyukkuri.status.Identity.WILD_FAMILY, false, 0, true, false, true, false, 0, 0, 0);
+        assertEquals(StruckStance.PLEAD, StruckStance.decide(struckFirst));
         var struck = new StruckStance.Inputs(marisa, 20, 25, .9, 1, 10,
                 io.github.longshou.mcyukkuri.status.Identity.WILD_FAMILY, false, 0, true, false, true, false, 0, 0, 0);
         assertEquals(StruckStance.PLEAD, StruckStance.decide(struck));
