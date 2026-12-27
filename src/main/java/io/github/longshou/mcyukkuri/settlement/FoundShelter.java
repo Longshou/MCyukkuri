@@ -46,6 +46,7 @@ import io.github.longshou.mcyukkuri.status.CoverSearch;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.life.Sighting;
 import io.github.longshou.mcyukkuri.status.Identity;
+import io.github.longshou.mcyukkuri.status.Sky;
 import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife;
 import io.github.longshou.mcyukkuri.world.SearchBudget;
 import io.github.longshou.mcyukkuri.world.SearchBudget.Purpose;
@@ -346,14 +347,14 @@ public final class FoundShelter implements MotorOwner {
     public static boolean canWearPaperCoverNow(YukkuriEntity y) {
         if (!(y.level() instanceof ServerLevel level) || !canWearPaperCover(y)) return false;
         BlockPos pos = y.blockPosition();
-        return y.life().wetness() < 50 && !level.isRainingAt(pos) && y.life().paperCoverFits();
+        return y.life().wetness() < 50 && !Sky.rainOnStand(y, pos) && y.life().paperCoverFits();
     }
 
     private boolean canWearPaperCoverNow() {
         return canWearPaperCover(body)
                 && body.life().wetness() < 50
-                && !level().isRainingAt(body.blockPosition())
-                && !level().isRainingAt(gap) && paperCoverFits();
+                && !Sky.rainOn(body)
+                && !Sky.rainOnStand(body, gap) && paperCoverFits();
     }
 
     public boolean paperCoverFits() {
@@ -630,7 +631,7 @@ public final class FoundShelter implements MotorOwner {
     }
 
     public boolean seekingStreetRoof() {
-        return now() >= streetAfter && streetUser(body) && level().isRainingAt(body.blockPosition());
+        return now() >= streetAfter && streetUser(body) && Sky.rainOn(body);
     }
 
     private List<BlockPos> ownChildPlainGaps() {
@@ -816,8 +817,8 @@ public final class FoundShelter implements MotorOwner {
         var lvl = (ServerLevel) actor.level();
         return lvl.hasChunkAt(pos)
                 && NewspaperStackBlock.sheets(lvl.getBlockState(pos)) > 0
-                && !lvl.isRainingAt(pos.above())
-                && !lvl.isRainingAt(actor.blockPosition())
+                && !Sky.at(lvl, pos.above()).wet()
+                && !Sky.rainOn(actor)
                 && !(actor.life().personality().temperament().is(Gate.WARY) && humanNearStack(actor, pos));
     }
 
@@ -1075,7 +1076,7 @@ public final class FoundShelter implements MotorOwner {
     private boolean loosePaperAvailable(ItemEntity item) {
         return item.isAlive() && !item.hasPickUpDelay() && !item.isInWater()
                 && item.getItem().is(Items.PAPER)
-                && !level().isRainingAt(item.blockPosition()) && !level().isRainingAt(body.blockPosition())
+                && !Sky.at(level(), item.blockPosition()).wet() && !Sky.rainOn(body)
                 && !triedGroundPaper.contains(item.getUUID())
                 && !item.getPersistentData().getBoolean(BROUGHT_PAPER);
     }
@@ -1610,7 +1611,7 @@ public final class FoundShelter implements MotorOwner {
         Vec3 best = null;
         for (var side : new Direction[]{facing, facing.getOpposite()}) {
             var stand = SurfaceApproach.floor(body, Vec3.atBottomCenterOf(seat.relative(side)));
-            if (stand == null || stand.y > seat.getY() || !availableStand(stand) || level().isRainingAt(BlockPos.containing(stand))
+            if (stand == null || stand.y > seat.getY() || !availableStand(stand) || Sky.rainOnStand(body, BlockPos.containing(stand))
                     || best != null && body.distanceToSqr(stand) >= body.distanceToSqr(best))
                 continue;
             if (climbing ? SurfaceApproach.canApproach(body, stand) && (top == null || Hop.reaches(body, stand, top))
@@ -1673,7 +1674,7 @@ public final class FoundShelter implements MotorOwner {
 
     private boolean streetStandValid() {
         return SurfaceApproach.stands(body, aim)
-                && (streetSpot != StreetSpot.BENCH || !level().isRainingAt(BlockPos.containing(aim)));
+                && (streetSpot != StreetSpot.BENCH || !Sky.rainOnStand(body, BlockPos.containing(aim)));
     }
 
     public boolean checkRest(boolean waking) {

@@ -780,8 +780,10 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                 }
             }
             var first=candidates.getFirst();
-            GameplayLog.limited(actor,"home","exit_blocked_by",200,"nest exit blocked nest={} blocker=#{} sleeping={} door={}",
-                    ()->new Object[]{bed.getBlockPos(),first.getId(),first.life().isSleeping(),GameplayLog.at(targetDoor)});
+            boolean urgentNow=urgentNestExit(actor);
+            GameplayLog.limited(actor,"home","exit_blocked_by",200,"nest exit blocked nest={} blocker=#{} sleeping={} door={} urgent={} wakeable={} tried={} weak={} sick={}",
+                    ()->new Object[]{bed.getBlockPos(),first.getId(),first.life().isSleeping(),GameplayLog.at(targetDoor),urgentNow,
+                            canWakeForNestExit(first,urgentNow),triedWakeRecently(first),first.body().weak(),first.body().sick()});
         }
         bedStep(rim,targetDoor,speed);
         return true;
