@@ -1,0 +1,29 @@
+{
+  "id": "broken_wail",
+  "label": "仰着脸嚎哭",
+  "about": "抬着眼望着人，眼泪哗哗流，脸哭得通红，嘴张得大大的，下嘴唇一直抖。",
+  "recipe": {
+    "source": "drafts/face-parts/author.py",
+    "eye": "eye.look_up",
+    "brow": "brow.worry_tall_strong",
+    "blush": "blush.flush",
+    "tear": "tear.pool_stream_b",
+    "mouth": "mouth.wail_shake",
+    "effect": "effect.none"
+  },
+  "parts": {
+    "face_eye_left": "expressions/parts/a13cd48f5a66ec21c04e.png",
+    "face_eye_right": "expressions/parts/a13cd48f5a66ec21c04e.png",
+    "face_brow_left": "expressions/parts/76defdc561158725ec85.png",
+    "face_brow_right": "expressions/parts/b75685439fea3215545c.png",
+    "face_blush_left": "expressions/parts/cef8e0a1ebaf2b15b078.png",
+    "face_blush_right": "expressions/parts/088dd556db919dec1f3b.png",
+    "face_tear_left": "expressions/parts/a1812008f6bb8540b507.png",
+    "face_tear_right": "expressions/parts/3954697fa6e2db1b8cc6.png",
+    "face_mouth": "drafts/face-parts/parts/1d394fcd9135b86c4d97.png",
+    "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
+  },
+  "open_mouth": true,
+  "status": "draft",
+  "origin": "project design"
+}
