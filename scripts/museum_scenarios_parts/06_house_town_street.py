@@ -201,7 +201,7 @@ add('badge', 'town', '钻石章灵梦遇到嫉妒的野油', '钻石章灵梦遇
     yk('marisa', 3, 0, 'wild', yaw=90, nutrition=84, boldness=68, friendliness=0, attachment=0, self_control=38),
     f'yukkuri scenario badge {sel("pet")} platinum false'], env=DAY, vantage=(1, 8))
 
-_PRAISE_HINT = '宠物自己做对且饲主在旁看见时，头上会出现约 4 秒的「？」：这时空手摸它就是夸奖。'
+_PRAISE_HINT = '宠物自己做对且饲主在旁看见时，头上会出现约 4 秒的「？」：这时按住 R 选「亲近」→「夸夸它」就是夸奖。'
 
 
 def _practice_scene(sid, title, hint, wait, props, env, vantage, expect, **need):
@@ -834,7 +834,7 @@ add('rule_song_interrupt', 'town', '禁止唱歌：唱到一半被训斥', '禁�
                        r'\[rules\][^\n]*penance verdict=PUNISHED by=scold']))
 
 add('rule_eat_wait', 'town', '禁止擅自吃：守着食盆等主人点头', '等主人允许才吃',
-    '勾选「不准擅自吃东西」，把苹果放进面前的食盆。灵梦流口水等候时空手右键，看一份苹果从盆里送进嘴再吞下。', '约 20 秒', [
+    '勾选「不准擅自吃东西」，把苹果放进面前的食盆。灵梦流口水等候时按住 R 选最上方的「准它吃」，看一份苹果从盆里送进嘴再吞下。', '约 20 秒', [
         *_rule_court, block(0, 0, 2, 'mcyukkuri:food_bowl'),
         yk('reimu', 0, 1, 'rule_pet', lead=True, nutrition=40, self_control=95, boldness=10,
            skills={'wait': 9, 'food_guard': 9}), *own('rule_pet'), home('rule_pet', 0, -4)],
@@ -925,7 +925,7 @@ for _tick in range(40, 2300, 20):
         (_tick + 4, 'execute if score #eat_rub museum matches 28.. run yukkuri scenario tool_operator leave')]
 _eat_commands.append((2390, 'yukkuri scenario tool_operator leave'))
 add('rule_eat_caught', 'town', '禁止擅自吃：当场被抓', '禁止擅自吃：当场被抓',
-    '给灵梦勾上「不准擅自吃东西」，把苹果放进食盆，站着看它。它忍不住偷吃，一看见你就僵住，随后认错发抖，等你发落：摸摸是原谅，训斥是惩罚。', '约 1 分钟', [
+    '给灵梦勾上「不准擅自吃东西」，把苹果放进食盆，站着看它。它忍不住偷吃，一看见你就僵住，随后认错发抖，等你发落：按住 R 选「原谅它（摸摸）」是原谅，训斥是惩罚。', '约 1 分钟', [
         *_rule_court, block(0, 0, 2, 'mcyukkuri:food_bowl'),
         # Hungry enough that it seldom holds back, and not yet starving (from 10 on the rule no longer binds it).
         yk('reimu', 0, 1, 'rule_pet', lead=True, nutrition=24, self_control=20, boldness=50, attachment=80, intelligence=30),
@@ -1673,7 +1673,7 @@ for sid, title, description, traits, child_pos in (
     ('arc_hide', '躲在遮挡后喂孩子', '站在屏风左边等灵梦躲开，看它在另一边把食物嚼成糜喂给孩子。绕过去才有机会看清亲缘。', dict(friendliness=100), '~3.5 ~ ~1.5'),
     ('arc_lie', '孩子叫妈妈拆穿谎话', '面对母油，听它别过脸说不是自己的孩子，再看亲生孩子追来喊妈妈。', dict(intelligence=70, friendliness=20, attachment=30, self_control=45), '~3.5 ~ ~0.5'),
     ('arc_confess', '聪明的坦白求饶', '面对聪明又依恋主人的灵梦，等它走近鞠躬，请你饶过孩子。', dict(intelligence=80, attachment=80), '~2.5 ~ ~-4.5'),
-    ('arc_confess_pat', '坦白后摸摸孩子', '面对聪明又依恋主人的灵梦，等它走近鞠躬后，空手右键摸摸它背后的孩子，看灵梦把这当作原谅。', dict(intelligence=80, attachment=80), '~2.5 ~ ~-3'),
+    ('arc_confess_pat', '坦白后摸摸孩子', '面对聪明又依恋主人的灵梦，等它走近鞠躬后，对它背后的孩子按住 R 选「亲近」→「摸摸它」，看灵梦把这当作原谅。', dict(intelligence=80, attachment=80), '~2.5 ~ ~-3'),
     ('arc_confess_hit', '坦白后训打孩子', '面对聪明又依恋主人的灵梦，等它走近鞠躬后，当着它的面训斥再弹打它背后的孩子，看灵梦在孩子和你之间怎么挣扎。', dict(intelligence=80, attachment=80, boldness=85), '~2.5 ~ ~-3'),
     ('arc_naive', '带着孩子找主人炫耀', '面对灵梦，看它朝你走来，回头向自己的孩子笑，邀你一起油库里。', dict(intelligence=30), '~3.5 ~ ~0.5'),
     ('arc_boast', '炫耀小贝比酱求理解', '面对大胆自私、服从度低的灵梦：它没意识到自己犯错，会带着小贝比酱上前得意炫耀、请饲主油库里地理解并期待夸奖（不会顶嘴）。摸摸它会被当成夸奖而大喜，训斥或弹打则惊慌破碎老实认罚，不理它则疑惑失落退开。',
@@ -3845,11 +3845,11 @@ _sb_smoke_cmds = [
 
 add('pet_sandbox_yard', 'house', '宠物互动自由试玩院', '宠物互动自由试玩院',
     '院内共 10 只（9 只自家宠物 + 1 只非自家自由成油）；0 槽空手，1–8 槽备好糖/粮/满水湿布/毛线球/拴绳/笔记/望远镜，南栏旁 3 口标牌箱按类别放齐补给，南栏西侧还有「切到傍晚 / 切到天亮」按钮供试玩傍晚抱睡与醒后消散。'
-    '可按顺序自由试玩：①屋里银章灵梦（黏人信任）空手右键摸、R 盘夸/抱起/放下/连问近况 4 次/躺下/展示臀部/摘徽章；可给①灵梦勾「不准唱歌」，再看②魔理沙或④爱丽丝眼红/警惕（不哭脸），点「同步到附近」；'
+    '可按顺序自由试玩：①屋里银章灵梦（黏人信任）空手右键打招呼、R 盘摸/夸/抱起/放下/连问近况 4 次/躺下/展示臀部/摘徽章；可给①灵梦勾「不准唱歌」，再看②魔理沙或④爱丽丝眼红/警惕（不哭脸），点「同步到附近」；'
     '②西南圆石地铜章魔理沙（大胆冷淡·怀禁唱秘密）走开到 L 形木墙外等它偷唱，听见闷唱声、字幕与墙边极淡音符先别露面（不透漏名字与原歌），过几秒绕墙角撞见即停歌惊住并恢复正常表现；若等唱完再上前，点「问乖不乖」「严厉盘问」→「继续逼问」拆穿；也可放倒滚动看硬地擦伤、开南门试禁出院；'
     '③屋里帕秋莉（胆小怕主·开场即矛盾依恋）潜行轻摸、拿起来捏一下再放下、连训中取饰物看顺延升级、训后喂廉价粮看垂眼含泪慢嚼与优质粮回升、再连摸看台阶回升、连问近况 4 次，或「问乖不乖→严厉盘问→严厉盘问」看喊冤；'
     '④中庭脏污爱丽丝拿湿布连擦（西棚炼药锅可沾水）、喂廉价与优质粮对照挑食、取还发带；'
-    '⑤中庭饥渴小橙当面补空食盆与空饮水器、按 Q 丢毛线球、R 盘做操；放苹果进中庭食盆(3,0,3)并勾「不准擅自吃东西」，流口水时空手右键准吃这一份，偷吃被抓对照「原谅」「训斥」「弹额头」「罚它回窝」；'
+    '⑤中庭饥渴小橙当面补空食盆与空饮水器、按 Q 丢毛线球、R 盘做操；放苹果进中庭食盆(3,0,3)并勾「不准擅自吃东西」，流口水时按住 R 选「准它吃」准吃这一份，偷吃被抓对照「原谅」「训斥」「弹额头」「罚它回窝」；'
     '⑥⑦东棚妖梦母子（母亲精力耗尽睡在东棚窝里，先大声训斥叫醒看醒后迷糊放慢，醒后可试：把小妖梦拿起来看母亲微笑、当面捏它并取下发带看抬离不消失与放下后舔舐回窝紧贴、训斥母亲看小妖梦贴过来相依安慰、R 盘脱下襁褓布）；'
     '⑧中庭西南自由成油灵梦（非自家宠物）按住 R 也可看她等待并保持距离；'
     '⑨东侧新领养灵梦（亲密 0）：依次轻抚、湿布擦洗、喂优质粮看强笑→探看→含泪笑→安心；按南栏「切到傍晚」按钮再对困倦宠物喊「回窝去」试打哈欠安睡；'
@@ -3876,7 +3876,7 @@ add('pet_sandbox_yard', 'house', '宠物互动自由试玩院', '宠物互动自
         block(3, 0, 3, 'mcyukkuri:food_bowl'),
         block(4, 0, 3, 'mcyukkuri:waterer'),
         block(2, 0, 3, 'minecraft:oak_sign[rotation=0]{front_text:{messages:['
-              '\'{"text":"不准擅吃"}\',\'{"text":"放苹果进盆"}\',\'{"text":"流口水时空手"}\',\'{"text":"右键准吃一份"}\']}}'),
+              '\'{"text":"不准擅吃"}\',\'{"text":"放苹果进盆"}\',\'{"text":"流口水时按住R"}\',\'{"text":"选「准它吃」"}\']}}'),
         block(-5, 0, 5, 'minecraft:oak_wall_sign[facing=east]{front_text:{messages:['
               '\'{"text":"偷唱小角"}\',\'{"text":"关好不准唱歌"}\',\'{"text":"绕东边听闷唱"}\',\'{"text":"再转角抓现行"}\']}}'),
         block(5, 0, -8, 'minecraft:oak_wall_sign[facing=south]{front_text:{messages:['

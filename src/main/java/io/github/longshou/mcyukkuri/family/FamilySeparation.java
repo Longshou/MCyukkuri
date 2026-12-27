@@ -66,7 +66,7 @@ final class FamilySeparation {
     }
     FamilySeparation(FamilyLife owner){o=owner;absence=new KinAbsence(owner);count=new Headcount(owner);}
     KinAbsence absence(){return absence;}
-    boolean emergencyForaging(){return desperate&&o.stage()==FamilyLife.Stage.BABY&&o.entity().life().nutrition()<10&&!o.awaitingLanding();}
+    boolean emergencyForaging(){return desperate&&o.needsMash()&&o.entity().life().nutrition()<10&&!o.awaitingLanding();}
     String describe(){return "lost="+lost+" children="+count.describe()+" limit="+searchLimit()+" absence="+absence.describe()+" emergencyFood="+emergencyForaging();}
     /** This dependant's own previous-tick lost state, read only by its own KinAbsence for the one reunion beat. */
     boolean selfLostLastTick(){return lost;}
@@ -214,7 +214,7 @@ final class FamilySeparation {
         if(o.entity().tickCount%20!=0)return;
         var e=o.entity();var p=e.life().personality();
         absence.observe();
-        if(o.stage()==FamilyLife.Stage.BABY&&!o.awaitingLanding()){
+        if(o.needsMash()&&!o.awaitingLanding()){
             if(e.life().nutrition()>=10){desperate=false;hungerDecision=0;}
             else if((hungerDecision-=20)<=0){
                 hungerDecision=1200;

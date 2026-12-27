@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -56,42 +57,72 @@ public enum Diet {
     /** One portion of the plant this diet picks, to judge whether such a meal is sought at all. */
     public ItemStack sample() { return new ItemStack(water ? Items.SEAGRASS : Items.SHORT_GRASS); }
 
-    /** The plants of this diet in one column: a land plant on the column's own ground, a water plant in its topmost water cell. */
+    /** True when {@code plant} sits at the water surface where a mouth from the bank or a floating hat reaches it without diving. */
+    public boolean mouthReaches(Level level, BlockPos plant) {
+        if (!water) return true;
+        var state = level.getBlockState(plant);
+        if (!edible(state)) return false;
+        var open = plant.above();
+        if (!level.getFluidState(open).isEmpty() || !level.getBlockState(open).getCollisionShape(level, open).isEmpty()) return false;
+        return !state.is(Blocks.LILY_PAD) || level.getFluidState(plant.below()).is(FluidTags.WATER);
+    }
+
+    /** The plants of this diet in one column: a land plant on the column's own ground, or a surface water plant reachable without diving. */
     public void column(Level level, int x, int z, Consumer<BlockPos> found) {
         int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
         var probe = new BlockPos.MutableBlockPos();
-        for (int y = water ? top - 1 : top, last = water ? top - 1 : top + 1; y <= last; y++)
-            if (edible(level.getBlockState(probe.set(x, y, z)))) found.accept(probe.immutable());
+        if (!water) {
+            for (int y = top; y <= top + 1; y++)
+                if (edible(level.getBlockState(probe.set(x, y, z)))) found.accept(probe.immutable());
+            return;
+        }
+        // Check only the surface: depth-1 seagrass, tall seagrass upper tip, kelp head at top - 1, or floating lily pad at top - 1 / top.
+        for (int y = top - 1; y <= top; y++) {
+            if (y < level.getMinBuildHeight()) continue;
+            var state = level.getBlockState(probe.set(x, y, z));
+            if ((y == top - 1 || state.is(Blocks.LILY_PAD)) && mouthReaches(level, probe)) {
+                found.accept(probe.immutable());
+                return;
+            }
+        }
     }
 
     /** Whether a plant of this diet grows here. */
     public boolean edible(BlockState state) {
-        return water ? state.is(Blocks.SEAGRASS) || state.is(Blocks.KELP) : plants && Grazing.edible(state);
+        return water
+                ? state.is(Blocks.SEAGRASS) || state.is(Blocks.TALL_SEAGRASS) || state.is(Blocks.KELP) || state.is(Blocks.LILY_PAD)
+                : plants && Grazing.edible(state);
     }
 
     /** The portion one plant of this diet gives; empty when nothing of this diet grows at {@code state}. */
     public ItemStack yield(BlockState state) {
         if (!edible(state)) return ItemStack.EMPTY;
-        return water ? new ItemStack(state.is(Blocks.SEAGRASS) ? Items.SEAGRASS : Items.KELP) : Grazing.yield(state);
+        return water ? new ItemStack(state.is(Blocks.KELP) ? Items.KELP : state.is(Blocks.LILY_PAD) ? Items.LILY_PAD : Items.SEAGRASS) : Grazing.yield(state);
     }
 
     /** Picks the plant at {@code pos} for real: a land plant falls back one stage, a water plant leaves the water it grew in;
-     *  seagrass and grazed grass grow back later, a kelp stem sends up a new head. */
+     *  seagrass, lily pads and grazed grass grow back later, a kelp stem sends up a new head. */
     public boolean harvest(ServerLevel level, BlockPos pos) {
-        if (!edible(level.getBlockState(pos))) return false;
+        var state = level.getBlockState(pos);
+        if (!edible(state) || !mouthReaches(level, pos)) return false;
         // A picked kelp head takes its stem with it on the next block update and drops nothing: no second portion is minted.
         if (!water) return Grazing.graze(level, pos);
-        return level.getBlockState(pos).is(Blocks.SEAGRASS) ? Grazing.pickSeagrass(level, pos)
+        return (state.is(Blocks.SEAGRASS) || state.is(Blocks.TALL_SEAGRASS) || state.is(Blocks.LILY_PAD))
+                ? Grazing.pickWaterPlant(level, pos)
                 : level.setBlock(pos, Blocks.WATER.defaultBlockState(), 3);
     }
 
-    /** The cell a body stands on to pick {@code plant}, or null when no stand of this diet reaches it: a water plant is
-     *  picked from the dry bank cell above the shallow water beside it, so the body stays out of the water. */
+    /** The cell a body stands on to pick {@code plant}, or null when no stand of this diet reaches it: a surface water plant is
+     *  picked from the dry bank cell beside it, so the body stays out of the water. */
     public BlockPos stand(YukkuriEntity body, BlockPos plant) {
         if (!water) return plant;
+        var level = body.level();
+        if (!mouthReaches(level, plant)) return null;
+        boolean floating = level.getBlockState(plant).is(Blocks.LILY_PAD);
         for (var beside : new BlockPos[]{plant.east(), plant.west(), plant.south(), plant.north()}) {
-            var at = beside.above();
-            if (body.level().getFluidState(at).isEmpty() && SurfaceApproach.supported(body, Vec3.atBottomCenterOf(at))) return at;
+            var stands = floating ? new BlockPos[]{beside, beside.above()} : new BlockPos[]{beside.above()};
+            for (var at : stands)
+                if (level.getFluidState(at).isEmpty() && SurfaceApproach.supported(body, Vec3.atBottomCenterOf(at))) return at;
         }
         return null;
     }
@@ -102,13 +133,12 @@ public enum Diet {
     }
 
     /** Whether a body standing at {@code stand} reaches {@code plant} now: on land it must lie in sight straight ahead, while a
-     *  water plant is picked down over the bank edge, whose own block is what that sight line would graze. */
+     *  surface water plant is picked down over the bank edge, asking the same {@link #mouthReaches} check as the food offer. */
     public boolean reaches(YukkuriEntity body, BlockPos stand, BlockPos plant) {
         if (body.distanceToSqr(Vec3.atBottomCenterOf(stand)) >= 1) return false;
         var level = body.level();
         if (!water) return level.clip(new ClipContext(body.getEyePosition(), Vec3.atCenterOf(plant),
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, body)).getType() == HitResult.Type.MISS;
-        var open = plant.above();
-        return level.getFluidState(open).isEmpty() && level.getBlockState(open).getCollisionShape(level, open).isEmpty();
+        return mouthReaches(level, plant);
     }
 }

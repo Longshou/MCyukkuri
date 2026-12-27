@@ -30,4 +30,14 @@ final class PerchScore {
         int ordinary = 45 + boldness / 5;
         return midday ? ordinary - (18 - .12 * boldness) : ordinary;
     }
+
+    /** Whether a shout heard from afar draws this hunter to come and look, by its hunger, courage (boldness), and hour of the day. */
+    static boolean investigatesShout(double nutrition, double huntLine, int boldness, long dayTime, boolean clear) {
+        long time = Math.floorMod(dayTime, 24000);
+        boolean midday = midday(dayTime, clear);
+        boolean night = time >= 13000 && time < 23000;
+        if (nutrition >= huntLine) return false;
+        if (midday && boldness < 60 && nutrition > huntLine - 10) return false;
+        return night || boldness >= 35 || nutrition < huntLine - 15;
+    }
 }

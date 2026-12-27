@@ -4538,6 +4538,56 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         GameplayLog.limited(animal, "predator", "heard_hidden_prey", 60,
                 "heard hidden prey={} at={}", hidden.getUUID(), GameplayLog.at(hidden.position()));
     }
+    /** A hunter within hearing of a player's shout decides by hunger, courage and hour of day whether to come and look. */
+    public void heardShout(LivingEntity shouter) {
+        if (shouter == null || !shouter.isAlive() || shouter.level() != animal.level()) return;
+        if (animal.life().isSleeping() || animal.inert() || animal.mind().nonYukkuri() || !animal.family().adult()) return;
+        long now = level().getGameTime();
+        // A hunter already pursuing, eating, searching or running a roof tactic is not started anew by repeat shouts.
+        if (task == Task.TAKEOFF || task == Task.CHASE || task == Task.DIVE || task == Task.EAT || roofTactic != null
+                || (searchSpot != null && now < searchUntil)) {
+            GameplayLog.limited(animal, "predator", "heard_shout_busy", 40,
+                    "heard_shout ignored reason=busy shouter={} task={} searchLeft={} roof={}",
+                    shouter.getUUID(), task, searchSpot != null ? Math.max(0L, searchUntil - now) : 0L, roofTactic != null);
+            return;
+        }
+        var me = animal.life();
+        int boldness = me.personality().trait(Trait.BOLDNESS);
+        double nutrition = me.nutrition();
+        double line = huntLine();
+        long dayTime = level().getDayTime();
+        boolean clear = !level().isRaining();
+        boolean willing = ready() && !spent() && nerveToHunt() && order() != Order.PEACEFUL && order() != Order.RETURN
+                && PerchScore.investigatesShout(nutrition, line, boldness, dayTime, clear);
+        animal.getLookControl().setLookAt(shouter.getX(), shouter.getEyeY(), shouter.getZ(), 25, 25);
+        if (!willing) {
+            String why = !ready() || spent() ? "unready"
+                    : !nerveToHunt() ? "nerve"
+                    : order() == Order.PEACEFUL || order() == Order.RETURN ? "order"
+                    : nutrition >= line ? "full"
+                    : PerchScore.midday(dayTime, clear) ? "midday" : "timid";
+            GameplayLog.event(animal, "predator", "heard_shout come=false reason={} shouter={} nutrition={} line={} boldness={} time={}",
+                    why, shouter.getUUID(), Math.round(nutrition * 10) / 10f, Math.round(line * 10) / 10f, boldness, Math.floorMod(dayTime, 24000));
+            return;
+        }
+        var spot = SurfaceApproach.restingFloor(animal, shouter.position());
+        if (spot == null) spot = shouter.position();
+        var delta = spot.subtract(animal.position());
+        double dist = delta.horizontalDistance();
+        searchSpot = spot;
+        searchAway = dist > .5 ? spot.add(delta.x / dist * 4, 0, delta.z / dist * 4) : spot;
+        searchUntil = Math.max(searchUntil, now + PerchScore.searchTicks(boldness, nutrition, line, me.energy()) + (long) (dist * 25) + 80);
+        aerialSearchDone = false;
+        searchLaps = 0;
+        roofTactic = null;
+        roofProbe = null;
+        roofReachedInside = false;
+        roofWalkTicks = 0;
+        if (task == Task.PROWL || task == Task.PATROL) stop();
+        GameplayLog.event(animal, "predator", "heard_shout come=true shouter={} spot={} for={} nutrition={} line={} boldness={} time={}",
+                shouter.getUUID(), GameplayLog.at(spot), searchUntil - now, Math.round(nutrition * 10) / 10f, Math.round(line * 10) / 10f,
+                boldness, Math.floorMod(dayTime, 24000));
+    }
     /** The point the hunter flies at: its prey where it stands while it makes the prey out, else where it last did. */
     Vec3 aim(YukkuriEntity target) {
         return madeOut(target).at();
