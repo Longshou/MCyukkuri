@@ -415,7 +415,7 @@ def draft_face(model, data, path):
     if predator and 'fang_mouth' in preset:
         preset['parts']['face_mouth'] = preset['fang_mouth']
     atlas, patches = compose_preset(data, preset, ROOT/row['neutral_source'], common, library=library)
-    if preset.get('open_mouth') and predator:
+    if preset.get('open_mouth') and predator and 'fang_mouth' not in preset:  # its own fangs are drawn, none are set on top
         import runpy
         author = runpy.run_path(str(source/'author_species.py'))
         shared = read(source/'species.json')
