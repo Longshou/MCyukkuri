@@ -1,138 +1,232 @@
-"""In-use sheets for the playground equipment (local preview only; nothing here is shipped).
+"""Pictures and short films of the park's toys, old beside new from the same place (local preview only; nothing here is shipped).
 
-For each facility, old (a Git ref) and current at the same camera, with an adult and a young yukkuri where play puts
-them (tunnel floor, slide deck and chute, trampoline bed, tub seats), from the entrance side and from the far side.
-The trampoline adds its bed pressed 1 and 2 units (unit 2 drawn lower, as PlaygroundRenderer does) with the adult
-sunk with it, close up; the tub adds every juice level 0-4 (yukkuri_pool_juice units 1..k) with an adult on the
-floor and a young one on the bench, and two adults side by side. Pair with block-props/preview.py for the icon,
-1x/4x and two-view rows.
+A perspective camera stands where a player stands: on grass, eyes 1.62 blocks up, the game's own entity light. The old models come from a
+Git ref, the new ones are built here, so nothing has to be exported first. The bed sinks as
+PlayBlockEntity.bedDepression does.
 
-Usage: preview.py <out dir> [--before origin/main]
+Usage: preview.py <out dir> [--before origin/main] [--only NAME ...]      names: park and the keys of SHOTS and FILMS
 """
-import argparse, importlib.util, json, tempfile
+import argparse, importlib.util, json, math, sys, tempfile
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+import numpy as np
 from PIL import Image
 
 HERE = Path(__file__).resolve().parent
-_spec = importlib.util.spec_from_file_location('block_props_preview', HERE.parent / 'block-props/preview.py')
-P = importlib.util.module_from_spec(_spec)    # block-props/preview.py: sheet helpers, render_preview as P.R
-_spec.loader.exec_module(P)
+ROOT = HERE.parents[3]
+sys.path[:0] = [str(HERE), str(HERE.parent / 'care-props'), str(HERE.parent / 'block-props')]
+import render_preview as R                    # care-props: mesh loading, textures, the entity light
 
-R = P.R
+FOV = 70                                      # the game's default, vertical
+SKY = np.array([.52, .69, .94], np.float32)
+GRASS = np.array([145, 189, 89], np.float32) / 255
 ADULT, YOUNG = 'yuk:reimu:neutral', 'yuk:marisa:neutral'
-YOUNG_SCALE = .42
-# (x, y, z, scale, yaw) in model units at the current heights; the old models keep their own route heights.
-USE = {
-    'ceramic_tunnel': {'old': [(0, 3, -4, 1, 0), (0, 3, 12, YOUNG_SCALE, 180)], 'new': [(0, 3, -4, 1, 0), (0, 3, 12, YOUNG_SCALE, 180)]},
-    'yukkuri_slide': {'old': [(0, 16, -1, 1, 0), (0, 9, 18, YOUNG_SCALE, 0)], 'new': [(0, 16, -1, 1, 0), (0, 9, 18, YOUNG_SCALE, 0)]},
-    'yukkuri_trampoline': {'old': [(-4, 8, 0, 1, 20), (9, 8, 6, YOUNG_SCALE, -30)], 'new': [(-4, 8, 0, 1, 20), (9, 8, 6, YOUNG_SCALE, -30)]},
-    'yukkuri_pool': {'old': None, 'new': None},
+
+
+# ---- camera -----------------------------------------------------------------------------------------------------------
+def shoot(items, eye, target, size=(760, 480), fov=FOV, smooth=2, ground=True):
+    """Perspective picture. items: (source, name, units, turn 3x3 or degrees, position, scale[, shifted part, by])."""
+    w, h = size[0] * smooth, size[1] * smooth
+    eye, target = np.array(eye, float), np.array(target, float)
+    forward = target - eye
+    forward /= np.linalg.norm(forward)
+    right = np.cross(forward, [0, 1, 0])
+    right /= np.linalg.norm(right)
+    up = np.cross(right, forward)
+    focal = h / 2 / math.tan(math.radians(fov) / 2)
+    image = np.empty((h, w, 3), np.float32)
+    image[:] = SKY
+    depth = np.zeros((h, w), np.float32)      # 1 / distance
+    if ground:
+        lawn(image, depth, eye, forward, right, up, focal)
+    solid, clear = [], []
+    for src, name, units, turn, at, scale, *shift in items:
+        data, verts = src.load(name)
+        m = R.rot_y(turn) if np.isscalar(turn) else np.asarray(turn)
+        for part in data['parts']:
+            if part.get('unit', 0) > units:
+                continue
+            tex = R.tex(src.tex_of(name, part))
+            low = shift[1] if shift and part['name'] == shift[0] else 0
+            v = verts[part['start']:part['start'] + part['count']]
+            pos = (v[:, :3] + [0, low, 0]) @ m.T * scale + at - eye
+            view = np.stack([pos @ right, pos @ up, pos @ forward], 1).reshape(-1, 3, 3)
+            tone = R.light(v[:, 5:8] @ m.T).reshape(-1, 3)
+            (clear if part.get('translucent') else solid).extend((a, b, c, tex) for a, b, c in zip(view, v[:, 3:5].reshape(-1, 3, 2), tone))
+    for group, blend in ((solid, False), (sorted(clear, key=lambda t: -t[0][:, 2].mean()), True)):
+        for tri in group:
+            fill(image, depth, *tri, focal, blend)
+    out = Image.fromarray((np.clip(image, 0, 1) * 255).astype(np.uint8))
+    return out.resize(size, Image.BOX) if smooth > 1 else out
+
+
+def fill(image, depth, p, uv, tone, tex, focal, blend):
+    if p[:, 2].min() < 1:
+        return
+    h, w = depth.shape
+    x, y, q = p[:, 0] / p[:, 2] * focal + w / 2, h / 2 - p[:, 1] / p[:, 2] * focal, 1 / p[:, 2]
+    x0, x1 = max(int(x.min()), 0), min(int(x.max()) + 1, w - 1)
+    y0, y1 = max(int(y.min()), 0), min(int(y.max()) + 1, h - 1)
+    area = (y[1] - y[2]) * (x[0] - x[2]) + (x[2] - x[1]) * (y[0] - y[2])
+    if x1 < x0 or y1 < y0 or abs(area) < 1e-9:
+        return
+    gx, gy = np.meshgrid(np.arange(x0, x1 + 1) + .5, np.arange(y0, y1 + 1) + .5)
+    a = ((y[1] - y[2]) * (gx - x[2]) + (x[2] - x[1]) * (gy - y[2])) / area
+    b = ((y[2] - y[0]) * (gx - x[2]) + (x[0] - x[2]) * (gy - y[2])) / area
+    c = 1 - a - b
+    z = a * q[0] + b * q[1] + c * q[2]
+    box = np.s_[y0:y1 + 1, x0:x1 + 1]
+    on = (a >= -1e-6) & (b >= -1e-6) & (c >= -1e-6) & (z > depth[box] * (1 + 1e-6))
+    if not on.any():
+        return
+    a, b, c, z = a[on], b[on], c[on], z[on]
+    mix = lambda k: (a * q[0] * k[0] + b * q[1] * k[1] + c * q[2] * k[2]) / z
+    th, tw = tex.shape[:2]
+    texel = tex[np.floor(mix(uv[:, 1]) * th).astype(int) % th, np.floor(mix(uv[:, 0]) * tw).astype(int) % tw].astype(np.float32) / 255
+    colour = texel[:, :3] * mix(tone)[:, None]
+    seen = texel[:, 3] > (.01 if blend else .5)
+    rows, cols = np.nonzero(on)
+    rows, cols = rows[seen] + y0, cols[seen] + x0
+    if blend:
+        k = texel[seen, 3:4]
+        image[rows, cols] = colour[seen] * k + image[rows, cols] * (1 - k)
+    else:
+        image[rows, cols] = colour[seen]
+        depth[rows, cols] = z[seen]
+
+
+def lawn(image, depth, eye, forward, right, up, focal):
+    """An endless plane of vanilla grass; far away it runs into its mean colour."""
+    h, w = depth.shape
+    gx, gy = np.meshgrid((np.arange(w) + .5 - w / 2) / focal, (h / 2 - np.arange(h) - .5) / focal)
+    ray = forward + gx[..., None] * right + gy[..., None] * up
+    on = ray[..., 1] < -1e-3
+    t = -eye[1] / ray[on][:, 1]
+    tex = R.tex(R.VANILLA / 'textures/block/grass_block_top.png')[..., :3].astype(np.float32) / 255
+    u, v = eye[0] + ray[on][:, 0] * t, eye[2] + ray[on][:, 2] * t
+    colour = tex[np.floor(v).astype(int) % 16, np.floor(u).astype(int) % 16]
+    fade = np.clip((t - 300) / 500, 0, 1)[:, None]
+    image[on] = (colour * (1 - fade) + tex.mean((0, 1)) * fade) * GRASS * .95
+    depth[on] = 1 / t
+
+
+# ---- models -----------------------------------------------------------------------------------------------------------
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def before_tree(ref, work):
+    return load('block_props_preview', HERE.parent / 'block-props/preview.py').before_tree(ref, work)
+
+
+def build_now(root):
+    """Every toy as its source stands, for one source tree."""
+    assets = Path(root) / 'src/main/resources/assets/mcyukkuri'
+    for folder in ('yukkuri_props', 'textures/props'):
+        (assets / folder).mkdir(parents=True, exist_ok=True)
+    build = load('playgrounds_build', HERE / 'build.py')
+    for name in build.PROPS:
+        mesh, _, png, _, _ = build.build(name)
+        (assets / f'yukkuri_props/{name}.json').write_text(json.dumps(mesh), encoding='utf-8')
+        (assets / f'textures/props/{name}.png').write_bytes(png)
+
+
+def body(who, x, y, z, yaw, scale=1.0):
+    return (R.Source(ROOT), who, 0, yaw, (x, y, z), scale)
+
+
+# ---- pictures ---------------------------------------------------------------------------------------------------------
+# toy -> views (name, eye, target, fov); a player's eyes are 26 units up. `far` is four to five blocks off, `near` bends down to it.
+SHOTS = {
+    'ceramic_tunnel': [('far', (52, 26, 66), (0, 9, 0), 50), ('near', (28, 24, 44), (2, 12, 8), 60)],
+    'yukkuri_slide': [('far', (74, 26, 52), (0, 9, 0), 52), ('steps', (34, 27, -66), (0, 9, -14), 52), ('near', (26, 27, 50), (0, 6, 12), 60)],
+    'yukkuri_trampoline': [('far', (34, 26, 66), (0, 6, 0), 45), ('near', (20, 26, 30), (3, 7, 2), 60)],
+    'yukkuri_pool': [('far', (-40, 26, -64), (0, 4, 0), 45), ('full', (30, 28, 36), (0, 4, -1), 58)],
 }
 
 
-def tub_seats(src):
-    """Seats of the tub from its exported data: (x, y, z, scale, yaw) for one adult and one young body."""
-    data = json.loads((src.root / 'src/main/resources/data/mcyukkuri/playgrounds/yukkuri_pool.json').read_text(encoding='utf-8'))['tub']
-    seats = {s['id']: s for s in data['seats']}
-    return seats, data
+def picture(src, toy, view):
+    label, eye, target, fov = next(v for v in SHOTS[toy] if v[0] == view)
+    items = [(src, toy, 99, 0, (0, 0, 0), 1)]
+    if toy == 'yukkuri_trampoline' and view == 'far':
+        items += [body(ADULT, -4, 8, 0, 200), body(YOUNG, 24, 0, 20, 150, .42)]
+    elif toy == 'yukkuri_pool' and view == 'full':
+        items += [(src, 'yukkuri_pool_juice', 4, 0, (0, 0, 0), 1), body(ADULT, -9, 1, 3, 160)]
+    elif toy == 'yukkuri_slide' and view == 'far':
+        items += [body(ADULT, 0, 16.3, -2, 180)]
+    elif toy == 'yukkuri_slide' and view == 'steps':
+        items += [body(YOUNG, 0, 8, -24, 180, .42)]
+    elif toy == 'ceramic_tunnel' and view == 'far':
+        items += [body(YOUNG, 0, 3, 16, 190, .42)]
+    return shoot(items, eye, target, (620, 420), fov)
 
 
-class Split(R.Source):
-    """A Source that can also load one prop's parts by unit: '<name>@<unit>' keeps only that unit's parts."""
-
-    def load(self, name):
-        if '@' not in name:
-            return super().load(name)
-        base, unit = name.split('@')
-        data, verts = super().load(base)
-        return {**data, 'parts': [p for p in data['parts'] if p.get('unit', 0) == int(unit)]}, verts
-
-    def tex_of(self, name, part):
-        return super().tex_of(name.split('@')[0], part)
+# The park: the four large toys as they stand in PK-26, seen from the lawn in front of them, and the two balls on the grass (the game's own).
+PARK = {'yukkuri_trampoline': (-128, 0, 0), 'yukkuri_slide': (-32, 0, -16), 'ceramic_tunnel': (64, 0, 0), 'yukkuri_pool': (144, 0, 0),
+        'yarn_ball': (-66, 0, 60), 'glass_marble': (22, 0, 64)}
 
 
-def bodies(spots, src, dy=0):
-    return [(ADULT if s == 1 else YOUNG, 0, x, y + dy, z, s, yaw, src) for x, y, z, s, yaw in spots]
+def park(src, balls):
+    items = [(balls if toy in ('yarn_ball', 'glass_marble') else src, toy, 99, 0, at, 1) for toy, at in PARK.items()]
+    items += [(src, 'yukkuri_pool_juice', 3, 0, PARK['yukkuri_pool'], 1), body(ADULT, -128, 8, 0, 200),
+              body(YOUNG, 34, 0, 62, 230, .42), body(ADULT, 104, 0, 26, 200)]
+    return shoot(items, (10, 40, 176), (10, 2, 0), (1240, 400), 36)
 
 
-def scene(src, name, spots, pressed=0, level=0):
-    bounds = src.load(name)[0]['bounds']
-    reach = max(abs(v) for v in bounds[0] + bounds[2])
-    rows = [(f'ground:{reach + 4:g}', 0, 0, 0, 0, 1, 0, src)]
-    if pressed:
-        rows += [(f'{name}@0', 99, 0, 0, 0, 1, 0, src), (f'{name}@2', 99, 0, -pressed, 0, 1, 0, src)]
+# ---- films ------------------------------------------------------------------------------------------------------------
+FPS = 20
+
+
+def bounce(src, toy, seconds=3.2):
+    """An adult bounces three times; every landing presses the bed (PlayBlockEntity: two units, back in four ticks)."""
+    height, speed, landed = 0.0, .42, -99
+    for tick in range(int(seconds * FPS)):
+        press = -2 * max(0, 1 - (tick - landed) / 4) ** 2
+        y = 8 + height * 16 if height > 0 else 8 + press
+        yield shoot([(src, toy, 99, 0, (0, 0, 0), 1, 'bed', press), body(ADULT, 0, y, 0, 200)], (18, 27, 44), (0, 15, 0), (400, 380), 58)
+        height += speed
+        speed = (speed - .08) * .98
+        if height <= 0:
+            height, speed, landed = 0.0, .42, tick
+
+
+FILMS = {'yukkuri_trampoline': bounce}
+
+
+def work(job):
+    kind, toy, view, look, tree, before, out = job
+    src, out = R.Source(tree), Path(out)
+    if kind == 'park':
+        park(src, R.Source(before)).save(out / f'park-{look}.png')
+    elif kind == 'shot':
+        picture(src, toy, view).save(out / f'{toy}-{view}-{look}.png')
     else:
-        rows.append((name, 99, 0, 0, 0, 1, 0, src))
-    if level:
-        rows.append(('yukkuri_pool_juice', level, 0, 0, 0, 1, 0, src))
-    return rows + bodies(spots, src, -pressed)
-
-
-SIZE = (520, 380)
-
-
-def frame_of(scenes, az, el):
-    frame = None
-    for rows in scenes:
-        _, f = R.render(rows[0][7], rows, az=az, el=el, ppu=8)
-        frame = f if frame is None else (min(frame[0], f[0]), max(frame[1], f[1]), min(frame[2], f[2]), max(frame[3], f[3]))
-    return frame
-
-
-def tiles(labelled, az, el, size=SIZE):
-    """[(label, scene rows)] rendered at one camera and one frame."""
-    frame = frame_of([rows for _, rows in labelled], az, el)
-    return P.row([P.label(P.on(P.BG, P.shot(rows[0][7], rows, size, az, el, lock=frame)[0]), text) for text, rows in labelled])
-
-
-def title(text):
-    image = Image.new('RGBA', (900, 30), P.BG)
-    P.ImageDraw.Draw(image).text((4, 4), text, fill=P.LABEL, font=P.font(20))
-    return image
-
-
-def sheet(name, old, new):
-    spots = USE[name]
-    if name == 'yukkuri_pool':
-        seats, data = tub_seats(new)
-        adult, bench = seats['adult_alone'], seats['small_bench_right']
-        tub_pair = [(adult['x'], adult['y'], adult['z'], 1, 25), (bench['x'], bench['y'], bench['z'], YOUNG_SCALE, 10)]
-        spots = {'old': tub_pair, 'new': tub_pair}
-    pairs = [('旧', old, spots['old']), ('新', new, spots['new'])]
-    rows = [title(f'{name} · 使用中')]
-    for az, el, what in ((210, 24, '入口侧'), (30, 24, '对侧')):
-        rows.append(tiles([(f'{tag} · {what}', scene(src, name, s)) for tag, src, s in pairs], az, el))
-    if name == 'yukkuri_trampoline':
-        centre = [(0, 8, 0, 1, 20)]
-        rows.append(tiles([(f'新 · 床面压下 {k} 单位' + (' · 成体随床面下沉' if k else ' · 静止'), scene(new, name, centre, k))
-                           for k in (0, 1, 2)], 200, 32, (420, 300)))
-        rows.append(tiles([(f'新 · 床面压下 {k} 单位 · 无人', scene(new, name, [], k)) for k in (0, 1, 2)], 200, 40, (420, 260)))
-    if name == 'yukkuri_pool':
-        seats, data = tub_seats(new)
-        a, b, small = seats['adult_left'], seats['adult_right'], seats['small_bench_right']
-        pair = [(a['x'], a['y'], a['z'], 1, 25), (small['x'], small['y'], small['z'], YOUNG_SCALE, 15)]
-        rows.append(tiles([(f'新 · 橙汁 {k} 档' + (f'（液面 {data["levels"][k - 1]:g}）' if k else '（空）'), scene(new, name, pair, level=k))
-                           for k in range(5)], 200, 30, (330, 250)))
-        two = [(a['x'], a['y'], a['z'], 1, 20), (b['x'], b['y'], b['z'], 1, -15)]
-        rows.append(tiles([(f'新 · 两只成体 · 橙汁 {k} 档', scene(new, name, two, level=k)) for k in (2, 4)]
-                          + [('新 · 侧面 · 橙汁 4 档', scene(new, name, pair, level=4))], 160, 14, (420, 280)))
-    return P.column(rows)
+        load('preview_tool', ROOT / 'scripts/preview.py').encode_video(FILMS[toy](src, toy), out / f'{toy}-film-{look}.mp4', FPS)
+    return f'{kind} {toy} {view} {look}'
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('out')
     parser.add_argument('--before', default='origin/main')
+    parser.add_argument('--only', nargs='*', help='park, a toy, or film')
     args = parser.parse_args()
-    out = Path(args.out)
+    out = Path(args.out).resolve()
     out.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory() as work:
-        P.before_tree(args.before, work)
-        old, new = Split(work), Split(P.ROOT)
-        for name in USE:
-            path = out / f'{name}_use.png'
-            sheet(name, old, new).convert('RGB').save(path)
-            print(path)
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        before, now = Path(tmp) / 'before', Path(tmp) / 'now'
+        before_tree(args.before, before)
+        build_now(now)
+        jobs = [('park', 'park', '')] + [('shot', toy, view[0]) for toy in SHOTS for view in SHOTS[toy]] + [('film', toy, '') for toy in FILMS]
+        if args.only:
+            jobs = [j for j in jobs if {j[0], j[1]} & set(args.only)]
+        jobs = [(*j, look, tree, before, out) for j in jobs for look, tree in (('old', before), ('new', now))]
+        with ProcessPoolExecutor(6) as pool:
+            for done in pool.map(work, jobs):
+                print(done, flush=True)
 
 
 if __name__ == '__main__':

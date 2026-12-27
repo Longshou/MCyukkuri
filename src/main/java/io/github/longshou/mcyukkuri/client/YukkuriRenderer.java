@@ -407,6 +407,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             if(!preview)PuffBreath.drawn(entity,model.drawnClip(),model.drawnSeconds());
             // Captured before anything else poses this shared model (stem fruits reuse it).
             PoseTap.body(entity,start,pose.last().pose(),partialTick);
+            if(!preview)PlaytestMarkClient.observeBody(source,model,start,pose.last().pose(),partialTick,expression);
             if(!preview)PoseNeighbors.posed(source,model,start,pose.last().pose(),operated,partialTick);
             if(!preview&&!carried)ParentCarryPresentation.capture(entity,model,start,pose.last().pose(),renderedBodyYaw,partialTick);
             // The stool keeps the clock its body clip is sampled on (YukkuriModel: the action's own clock when the action is that clip), so

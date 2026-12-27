@@ -100,6 +100,7 @@ import io.github.longshou.mcyukkuri.pet.PetOuting;
 import io.github.longshou.mcyukkuri.play.PlayLife;
 import io.github.longshou.mcyukkuri.predator.PredatorLife;
 import io.github.longshou.mcyukkuri.rare.MyonLife;
+import io.github.longshou.mcyukkuri.rare.RareForms;
 import io.github.longshou.mcyukkuri.settlement.WinteringLife;
 import io.github.longshou.mcyukkuri.settlement.ForageTrip;
 import io.github.longshou.mcyukkuri.settlement.ForageGoal;
@@ -2079,6 +2080,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
             if (!spoken) return;
             var line = NativeDialogue.byKey(sync().getDialogueKey());
             if (line != null && (line.events().contains(event) || line.events().contains(routed)
+                    || line.events().contains("redeye_sound")
                     || "dialogue.mcyukkuri.deficient.babble".equals(line.key()))) effect.run();
         });
     }
@@ -2090,6 +2092,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
             if (!spoken) return;
             var line = NativeDialogue.byKey(sync().getDialogueKey());
             if (line != null && (line.events().contains(event) || line.events().contains(routed)
+                    || line.events().contains("redeye_sound")
                     || "dialogue.mcyukkuri.deficient.babble".equals(line.key()))) effect.run();
         }), SpeechMode.DEFERRED, level().getGameTime() + waitTicks);
     }
@@ -2322,6 +2325,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (NativeDialogue.everyday(asked.event()) && strongMoment()) return lost(asked, rank(asked), "strong_moment");
         long now = level().getGameTime();
         boolean babbles = subspecies.congenital() != SubspeciesLife.Congenital.NORMAL;
+        boolean redEyeMute = !babbles && RareForms.redEye(this);
         // A newborn's first words: its kind's childish hello when it has one, else its newborn line (FamilyLife.firstWords).
         boolean first = asked.event().equals("newborn") && family.firstWords().equals("hello");
         String tier = first ? "young" : asked.tier();
@@ -2371,8 +2375,11 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (waitingLine != null && !synchronizedBeat
                 && (waitingLine.line().event().equals(asked.event()) || waitingLine.line().event().equals(event))) return said(asked, false);
         if (waitingLine != null && !synchronizedBeat && !rank.replaces(waitingLine.rank())) return lost(asked, rank, "slot");
+        // A red-eyed Myon never speaks words: keep the original event's timing and priority, emit only wordless sounds.
+        var spokenChoices = redEyeMute && !choices.isEmpty() && !"mouth_muffle".equals(event)
+                ? NativeDialogue.choices("myon", tier, null, "redeye_sound") : choices;
         // The grunt of a full mouth is over once the mouth is empty: the line that was waiting for it (the relish after a swallow) takes over.
-        if (!choices.isEmpty() && !event.equals("mouth_muffle") && muffledRunning(now)) cutSpeech();
+        if (!spokenChoices.isEmpty() && !event.equals("mouth_muffle") && muffledRunning(now)) cutSpeech();
         boolean freshCall = NativeDialogue.ignoresGap(event);
         boolean distinctCry = rank == SpeechTurn.Rank.URGENT && !speechTiming.startedAt(now) && (speechTiming.distinct(event) || freshCall);
         boolean waits = !synchronizedBeat && (mode == SpeechMode.DEFERRED && rank == SpeechTurn.Rank.URGENT || distinctCry
@@ -2383,8 +2390,10 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         long at = waits ? nextSpeech(priority, rank, asked.owner(), asked.number(), over, urgent, event, freshCall)
                 : admitSpeech(now, priority, urgent, event, freshCall, mode) ? now : Long.MAX_VALUE;
         if (at > Math.max(now, waits ? window : 0)) return lost(asked, rank, mode == SpeechMode.DEFERRED ? "expired" : "gap");
-        var line = babbles ? null : NativeDialogue.select(choices,
-                DialogueStyle.forRelation(asked.style() == null ? speechStyleOrder(event, asked.listenerKind(), choices, asked.tone()) : List.of(asked.style(), "plain"), asked.relation()),
+        var line = babbles ? null : NativeDialogue.select(spokenChoices,
+                redEyeMute && !"mouth_muffle".equals(event)
+                        ? List.of(natural >= 3 ? "urgent" : "calm", "plain")
+                        : DialogueStyle.forRelation(asked.style() == null ? speechStyleOrder(event, asked.listenerKind(), choices, asked.tone()) : List.of(asked.style(), "plain"), asked.relation()),
                 recentSpeech, nearbySpeech(now), RandomSource.create(getUUID().getLeastSignificantBits() ^ now ^ event.hashCode()));
         if (line == null && !babbles) return lost(asked, rank, "no_line");
         int duration = babbles ? 40 : line.ticksFor(variant.dialogueSpecies(), tier);

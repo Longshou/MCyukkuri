@@ -13,6 +13,7 @@ import io.github.longshou.mcyukkuri.registry.ModBlocks;
 import io.github.longshou.mcyukkuri.family.FamilyNest;
 import io.github.longshou.mcyukkuri.interaction.ItemContact;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import io.github.longshou.mcyukkuri.status.Sky;
 import io.github.longshou.mcyukkuri.settlement.FoundShelter;
 import io.github.longshou.mcyukkuri.settlement.ShelterBlock;
 import io.github.longshou.mcyukkuri.settlement.SiteLife;
@@ -67,9 +68,9 @@ final class LifeHome {
     boolean restable(BlockPos pos) {
         if (!o.quietSite(pos)) return false;
         if(covered(pos))return true;
-        if(o.level().getBlockState(pos).is(ModBlocks.LARGE_WILD_NEST.get()) && !o.level().isRainingAt(pos))return true;
+        if(o.level().getBlockState(pos).is(ModBlocks.LARGE_WILD_NEST.get()) && !Sky.rainOnStand(o.entity(),pos))return true;
         var home=o.entity().habitat().shelter();
-        return home!=null&&home.owns(o.entity().getUUID())&&home.contains(pos)&&home.sound()&&!o.level().isRainingAt(pos);
+        return home!=null&&home.owns(o.entity().getUUID())&&home.contains(pos)&&home.sound()&&!home.leaking()&&!Sky.rainOnStand(o.entity(),pos);
     }
 
     /** Distinct unreachable spots (a roof is one spot, not each of its cells) one search tests before giving up until its next turn. */
@@ -89,14 +90,12 @@ final class LifeHome {
     }
 
     boolean covered(BlockPos pos) {
-        var shelter=ShelterBlock.shelter(o.level(),pos);
-        if(shelter!=null)return shelter.rainSheltered(pos);
-        // Skylight propagation can lag behind a removed roof; shelter follows actual blocks immediately.
-        return o.level().hasChunkAt(pos) && o.level().getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) > pos.getY();
+        // Skylight propagation can lag behind a removed roof; shelter follows actual blocks, moisture and whole-body footprint immediately.
+        return o.level().hasChunkAt(pos) && Sky.standCovered(o.entity(), pos);
     }
 
     boolean rainOutside() {
-        return o.level().isRaining() && o.level().isRainingAt(o.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING,o.entity().blockPosition()));
+        return Sky.open(o.level(),o.entity().blockPosition()).wet();
     }
 
     Vec3 entrance(BlockPos nest) {

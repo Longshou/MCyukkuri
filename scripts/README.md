@@ -107,6 +107,7 @@
 |`javac_check.sh`|Compile src/main/java with javac…|
 |`javac_serial.py`|Run scripts/javac_check.sh for one…|
 |`jfr_summary.py`|Summarize a client JFR profile from the…|
+|`life_census.py`|The census of a long life-area run…|
 |`night_watch.py`|One command that watches over all museum…|
 |`package_ci_runtime.py`|Split a built CI jar into small compiled…|
 |`pkg.py`|Package lifecycle for the lead…|

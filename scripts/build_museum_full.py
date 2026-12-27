@@ -640,7 +640,9 @@ def build_pack(world):
        ['tellraw @s ' + _text('更新 .local/experimental-map/museum-runtime.json 指向的运行产物（用含 command/Scenario*.java 的 CI 构建）。', 'yellow')])
 
     # ---------------------------------------------------------------- load / tick / prepare / build
-    fn('load', [*reset_spawning, 'yukkuri status trace light', f'scoreboard objectives add {OBJ} dummy', f'scoreboard objectives add {JUMP_OBJ} dummy',
+    no_hostile = ('gamerule doInsomnia false', 'gamerule doPatrolSpawning false',
+                  'gamerule doWardenSpawning false', 'gamerule doTraderSpawning false', 'difficulty easy')
+    fn('load', [*reset_spawning, *no_hostile, 'yukkuri status trace light', f'scoreboard objectives add {OBJ} dummy', f'scoreboard objectives add {JUMP_OBJ} dummy',
                 f'scoreboard objectives add {STEPS_OBJ} dummy',
                 f'scoreboard players set #probe {OBJ} 0', f'function {NS}:probe',
                 f'execute unless score #probe {OBJ} matches 1 run scoreboard players set #ready {OBJ} 0',
@@ -652,9 +654,9 @@ def build_pack(world):
                 f'execute if score #probe {OBJ} matches 1 if score #ready {OBJ} matches 0 as @a[tag=!museum_waiting] run function {NS}:waiting'])
     initial = rect_chunks((LOBBY[0] - 2, LOBBY[1] - 2, LOBBY[2] + 2, LOBBY[3] + 2))
     prepare = [f'scoreboard players set #ready {OBJ} 0'] + [f'forceload add {x} {z}' for x, z in sorted(initial)] + [
-        'gamerule doMobSpawning false', 'gamerule doDaylightCycle false', 'gamerule doWeatherCycle false', 'gamerule keepInventory true',
+        'gamerule doMobSpawning false', *no_hostile, 'gamerule doDaylightCycle false', 'gamerule doWeatherCycle false', 'gamerule keepInventory true',
         'gamerule commandBlockOutput false', 'gamerule sendCommandFeedback false', 'gamerule doFireTick false', 'gamerule spawnRadius 0',
-        'gamerule maxCommandChainLength 200000', 'gamerule mobGriefing true', 'difficulty peaceful', 'time set noon', 'weather clear',
+        'gamerule maxCommandChainLength 200000', 'gamerule mobGriefing true', 'time set noon', 'weather clear',
         f'setworldspawn {SPAWN[0]} {SPAWN[1]} {SPAWN[2]} {SPAWN[3]}',
         f'fill {LOBBY[0]} {GROUND} 20 {LOBBY[2]} {GROUND} {LOBBY[3]} minecraft:smooth_quartz',   # the floor around the spawn first, so nobody falls
         f'schedule function {NS}:build/lobby 3s replace']
@@ -768,7 +770,7 @@ def level_metadata(seed):
     for key, value in (('SpawnX', SPAWN[0]), ('SpawnY', SPAWN[1]), ('SpawnZ', SPAWN[2]), ('GameType', 1)):
         d[key] = n.Int(value)
     d['SpawnAngle'] = n.Float(SPAWN[3])
-    d['Difficulty'] = n.Byte(0)
+    d['Difficulty'] = n.Byte(1)
     d['allowCommands'] = n.Byte(1)
     d['LevelName'] = n.String('油库里试玩场')
     d['Time'] = n.Long(0)
@@ -787,7 +789,9 @@ def level_metadata(seed):
         'biome': n.String('minecraft:plains'), 'features': n.Byte(0), 'lakes': n.Byte(0),
         'structure_overrides': n.List[n.String]([]),
         'layers': n.List[n.Compound]([n.Compound({'block': n.String(b), 'height': n.Int(h)}) for b, h in FLAT_LAYERS])})
-    for k, v in {'doMobSpawning': 'false', 'doDaylightCycle': 'false', 'doWeatherCycle': 'false', 'keepInventory': 'true', 'spawnRadius': '0',
+    for k, v in {'doMobSpawning': 'false', 'doInsomnia': 'false', 'doPatrolSpawning': 'false',
+                 'doWardenSpawning': 'false', 'doTraderSpawning': 'false',
+                 'doDaylightCycle': 'false', 'doWeatherCycle': 'false', 'keepInventory': 'true', 'spawnRadius': '0',
                  'commandBlockOutput': 'false', 'sendCommandFeedback': 'false', 'doFireTick': 'false'}.items():
         d['GameRules'][k] = n.String(v)
     return metadata
