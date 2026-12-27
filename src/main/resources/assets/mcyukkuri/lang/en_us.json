@@ -48614,6 +48614,18 @@
   "dialogue.mcyukkuri.original.myon.kinbao.young.s_swaddle_show": "Chinpo! Here, have a look, zo! Fits a growing one splendidly, zo!",
   "dialogue.mcyukkuri.original.remilia.young.s_swaddle_show": "Here, step closer and admire it, noda! It suits me well, does it not, noda!",
   "dialogue.mcyukkuri.original.flandre.young.s_swaddle_show": "Uuu! Hey hey look, this is Flandre’s favorite cloth, yo!",
+  "dialogue.mcyukkuri.original.reimu.adult.db_deibu_developed": "Hmph! From today on, this big round body belongs to Deibu!",
+  "dialogue.mcyukkuri.original.reimu.adult.db_idle_1": "Heh heh, big and plush—Deibu is the most easygoing yukkuri around!",
+  "dialogue.mcyukkuri.original.reimu.adult.db_idle_2": "Deibu is so wonderfully round, just sitting here is grand enough!",
+  "dialogue.mcyukkuri.original.reimu.adult.db_peer": "Hey, skinny one, hurry up and clear the path for Deibu!",
+  "dialogue.mcyukkuri.original.reimu.adult.db_parent_accept_care": "Tch, what a bother! Wait until Deibu rests before I deal with you!",
+  "dialogue.mcyukkuri.original.reimu.adult.db_parent_feed_care": "Here—just these scraps! Count yourself lucky Deibu spares you anything!",
+  "dialogue.mcyukkuri.original.reimu.adult.db_parent_meet_kin": "So noisy! Deibu's belly isn't even full yet—stop crowding me!",
+  "dialogue.mcyukkuri.original.reimu.adult.db_contest_won_food": "Hmph! The tasty food goes to Deibu first—little ones can watch from the side!",
+  "dialogue.mcyukkuri.original.reimu.adult.db_contest_puff": "Daring to talk back to Deibu? Take a good look at all this weight!",
+  "dialogue.mcyukkuri.original.reimu.adult.db_food_delight": "Nom nom! Sweet things like this obviously all belong in Deibu's belly!",
+  "dialogue.mcyukkuri.original.reimu.adult.db_food_full": "Urp—Deibu is completely stuffed! Nobody's making Deibu do a lick of work!",
+  "dialogue.mcyukkuri.original.reimu.adult.db_home_declare": "A wide cozy nest like this is just right for Deibu to lounge in!",
   "dialogue.mcyukkuri.original.cold.seek_warmth": "Yuu... it's cold here; I want somewhere warmer.",
   "dialogue.mcyukkuri.original.need_toilet_urine": "I need to pee!",
   "dialogue.mcyukkuri.original.need_toilet_urine.timid_shy": "Uu... need to pee... don't look...",
@@ -49761,5 +49773,6 @@
   "finder.mcyukkuri.row.ungenerated": "%s, %s (ungenerated)",
   "finder.mcyukkuri.msg.found": "%s: %s, ~%s blocks",
   "finder.mcyukkuri.msg.near": "%s: nearby",
-  "finder.mcyukkuri.msg.none": "Nothing found nearby"
+  "finder.mcyukkuri.msg.none": "Nothing found nearby",
+  "dialogue.self.mcyukkuri.reimu_deibu": "Deibu"
 }

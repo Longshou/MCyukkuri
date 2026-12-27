@@ -606963,6 +606963,162 @@
     "sound": "voice.original.flandre.young.s_swaddle_show"
   },
   {
+    "id": "reimu.adult.db_deibu_developed",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.db_deibu_developed",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "deibu_developed"
+    ],
+    "ticks": 89,
+    "sound": "voice.original.reimu.adult.db_deibu_developed",
+    "variant": "deibu"
+  },
+  {
+    "id": "reimu.adult.db_idle_1",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.db_idle_1",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "idle"
+    ],
+    "ticks": 98,
+    "sound": "voice.original.reimu.adult.db_idle_1",
+    "variant": "deibu"
+  },
+  {
+    "id": "reimu.adult.db_idle_2",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.db_idle_2",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "idle"
+    ],
+    "ticks": 108,
+    "sound": "voice.original.reimu.adult.db_idle_2",
+    "variant": "deibu"
+  },
+  {
+    "id": "reimu.adult.db_peer",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.db_peer",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "peer"
+    ],
+    "ticks": 87,
+    "sound": "voice.original.reimu.adult.db_peer",
+    "variant": "deibu"
+  },
+  {
+    "id": "reimu.adult.db_parent_accept_care",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.db_parent_accept_care",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "parent_accept_care"
+    ],
+    "ticks": 89,
+    "sound": "voice.original.reimu.adult.db_parent_accept_care",
+    "variant": "deibu"
+  },
+  {
+    "id": "reimu.adult.db_parent_feed_care",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.db_parent_feed_care",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "parent_feed_care"
+    ],
+    "ticks": 104,
+    "sound": "voice.original.reimu.adult.db_parent_feed_care",
+    "variant": "deibu"
+  },
+  {
+    "id": "reimu.adult.db_parent_meet_kin",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.db_parent_meet_kin",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "parent_meet_kin"
+    ],
+    "ticks": 104,
+    "sound": "voice.original.reimu.adult.db_parent_meet_kin",
+    "variant": "deibu"
+  },
+  {
+    "id": "reimu.adult.db_contest_won_food",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.db_contest_won_food",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "contest_won_food"
+    ],
+    "ticks": 106,
+    "sound": "voice.original.reimu.adult.db_contest_won_food",
+    "variant": "deibu"
+  },
+  {
+    "id": "reimu.adult.db_contest_puff",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.db_contest_puff",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "contest_puff"
+    ],
+    "ticks": 79,
+    "sound": "voice.original.reimu.adult.db_contest_puff",
+    "variant": "deibu"
+  },
+  {
+    "id": "reimu.adult.db_food_delight",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.db_food_delight",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "food_delight"
+    ],
+    "ticks": 114,
+    "sound": "voice.original.reimu.adult.db_food_delight",
+    "variant": "deibu"
+  },
+  {
+    "id": "reimu.adult.db_food_full",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.db_food_full",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "food_full"
+    ],
+    "ticks": 118,
+    "sound": "voice.original.reimu.adult.db_food_full",
+    "variant": "deibu"
+  },
+  {
+    "id": "reimu.adult.db_home_declare",
+    "key": "dialogue.mcyukkuri.original.reimu.adult.db_home_declare",
+    "origin": "project-original",
+    "species": "reimu",
+    "age": "adult",
+    "events": [
+      "home_declare"
+    ],
+    "ticks": 88,
+    "sound": "voice.original.reimu.adult.db_home_declare",
+    "variant": "deibu"
+  },
+  {
     "id": "cold.seek_warmth",
     "key": "dialogue.mcyukkuri.original.cold.seek_warmth",
     "origin": "project-original",

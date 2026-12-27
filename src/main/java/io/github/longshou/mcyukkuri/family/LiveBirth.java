@@ -927,7 +927,7 @@ final class LiveBirth extends Choreography {
     boolean watching(){return attending()||"linger".equals(beat());}
     /** The one point a watching catcher looks at (FamilyLife.watchBirth) and so turns to (Attend): her outlet until the labour
      *  is over, then the young in the hat. */
-    Vec3 watchPoint(){var hat=attending()?null:placedHat();return hat!=null?hat.position():LiveBirthGeometry.position(o.entity(),0);}
+    Vec3 watchPoint(){var hat=attending()?null:placedHat();return hat!=null?hat.position():brood()==null?o.entity().position():LiveBirthGeometry.position(o.entity(),0);}
     String describe(){return "beat="+beat()+" receiver="+receiver.kind()+" roles="+roles().keySet()+" hold="+hold;}
     private int firstUnborn(){var b=brood();return b==null?0:b.nextUnborn();}
     private int toTerm(){var b=brood();return b==null?0:Math.max(0,b.duration-b.elapsed);}
