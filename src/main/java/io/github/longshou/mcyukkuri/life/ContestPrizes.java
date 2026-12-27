@@ -105,7 +105,7 @@ public final class ContestPrizes {
     }
 
     /** The stew on a kotatsu: its keeper defends what it grew, the other wants it as hungry as it is. */
-    public static Contest.Prize stew(YukkuriEntity keeper) {
+    public static Contest.Prize stew(YukkuriEntity keeper, Runnable lost) {
         return new Contest.Prize() {
             @Override public String kind() { return "food"; }
             @Override public String where() { return keeper.blockPosition().toString(); }
@@ -116,7 +116,9 @@ public final class ContestPrizes {
             }
             @Override public String winLine() { return "contest_won_food"; }
             @Override public void settle(YukkuriEntity body, boolean won, UUID rival) {
-                if (won && body != keeper) keeper.kotatsu().serve(body);
+                if (body == keeper) return;
+                if (won) keeper.kotatsu().serve(body);
+                else lost.run();
             }
         };
     }
