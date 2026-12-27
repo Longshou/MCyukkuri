@@ -10,7 +10,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Vanilla's merged collision boxes in grid indices. Read coordinates from the current shape. */
 public final class CollisionBoxes {
-    public record Box(int minX, int maxX, int maxY, int minZ, int maxZ) {}
+    public record Box(int minX, int minY, int maxX, int maxY, int minZ, int maxZ) {}
 
     // A translated shape keeps the same grid, while a changed voxel layout has a different grid.
     private static final ConcurrentMap<DiscreteVoxelShape, List<Box>> BOXES =
@@ -23,7 +23,7 @@ public final class CollisionBoxes {
 
     private static List<Box> merged(DiscreteVoxelShape grid) {
         var boxes = new ArrayList<Box>();
-        grid.forAllBoxes((minX, minY, minZ, maxX, maxY, maxZ) -> boxes.add(new Box(minX, maxX, maxY, minZ, maxZ)), true);
+        grid.forAllBoxes((minX, minY, minZ, maxX, maxY, maxZ) -> boxes.add(new Box(minX, minY, maxX, maxY, minZ, maxZ)), true);
         return List.copyOf(boxes);
     }
 
