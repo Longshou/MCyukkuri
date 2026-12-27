@@ -3216,18 +3216,29 @@ add('grip_kin', 'meadow', '当着亲油的面用力抓孩子：哀求、舔舐�
                        rf'\[punishment\][^\n]*uuid={_gk_pa} [^\n]*witness victim={_gk_ca} ',
                        rf'\[punishment\][^\n]*uuid={_gk_pb} [^\n]*witness victim={_gk_cb} ']))
 
-_gkw_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_grip_acts('gkw_child', 60, 'flick', 'stranger_'),
-             (900, 'yukkuri scenario tool_operator leave')]
+_GKW_GRIP, _GKW_LET_GO = 110, 640
+_gkw_cmds = [(1, 'yukkuri scenario tool_operator enter'), (60, f'yukkuri scenario care_click {sel("gkw_child")} stranger_lift'),
+             # Squeezed for a moment and flicked, then only held on to, far longer than any one plea lasts.
+             (_GKW_GRIP, f'yukkuri scenario care_click {sel("gkw_child")} hand_squeeze'), (_GKW_GRIP + 30, f'yukkuri scenario care_click {sel("gkw_child")} hand_ease'),
+             (_GKW_GRIP + 70, f'yukkuri scenario care_click {sel("gkw_child")} stranger_flick'),
+             (_GKW_LET_GO, f'yukkuri scenario care_click {sel("gkw_child")} hand_end'),
+             (1450, 'yukkuri scenario tool_operator leave')]
 
 
 def _grip_kin_wild_check(window):
     pa = _uuid_text('grip_kin_wild', 'parent')
-    seen = [(_field(m, 'act'), _field(m, 'reaction'), _field(m, 'stage')) for v, _, m in _gk_rows(window, 'witness ') if v == pa]
-    if seen[:1] != [('grip', 'charge', '1')] or [s for _, _, s in seen] != ['1', '2']:
-        return f'The bold stray mother charges the stranger gripping her young and her anger rises a stage per act, got {seen}'
+    acts = [(t, _field(m, 'act'), _field(m, 'reaction'), _field(m, 'stage')) for v, t, m in _gk_rows(window, 'witness ') if v == pa]
+    if [a[1] for a in acts[:1]] != ['lift']:
+        return f'The mother answers the lift already, got {acts}'
+    seen = [a[1:] for a in acts[1:]]
+    if seen != [('grip', 'charge', '1'), ('flick', 'charge', '2')]:
+        return f'The bold stray mother charges the stranger squeezing her young and her anger rises a stage per act, got {seen}'
+    let_go = [t for v, t, _ in _gk_rows(window, 'release ') if v == pa]
+    if len(let_go) != 1 or let_go[0] - acts[1][0] < _GKW_LET_GO - _GKW_GRIP - 20:
+        return f'However long the hand holds on, she is still at it when it opens, got release={let_go} after {acts}'
     shoves = [_field(m, 'damage') for _, _, m in _dc_rows(window, 'home-claim', 'territory ram ')]
-    if not 1 <= len(shoves) <= 2 or not set(shoves) <= {'0', '0.0', '0.5'}:
-        return f'She rams the stranger once, the boldest a second time (0.5 damage rule, 0.0 on invulnerable fake player), got {shoves}'
+    if not 1 <= len(shoves) <= 4 or not set(shoves) <= {'0', '0.0', '0.5'}:
+        return f'She rams the stranger once for the lift and once for the squeeze, the boldest a second time (0.5 damage rule, 0.0 on invulnerable fake player), got {shoves}'
     if not [m for v, _, m in _gk_rows(window, 'comfort_lick ') if v == pa and _field(m, 'started') == 'true']:
         return 'Let go, the stray mother licks her young'
     if not [m for v, _, m in _gk_rows(window, 'nest_huddle ') if v == pa]:
@@ -3236,16 +3247,16 @@ def _grip_kin_wild_check(window):
 
 
 add('grip_kin_wild', 'meadow', '当着野生亲油的面用力抓孩子：胆大的亲油冲撞你', '当着野生亲油的面抓孩子',
-    '一对流浪的母子，母亲胆子很大。你用力抓起小油，弹它额头后松手：母亲怒骂着冲过来撞你（按统一对人攻击规则造成 0.5 伤害并冷却约 3 秒；特别胆大的会再撞一次），'
-    '松手后它过去舔孩子，然后母子俩带着惊惧挤在一起发抖好一阵。',
-    '约 40 秒', [
+    '一对流浪的母子，母亲胆子很大。你把小油拿起来捏一下，弹它额头，一直不放：母亲怒骂着冲过来撞你，你不放她就不走（按统一对人攻击规则造成 0.5 伤害并冷却约 3 秒；特别胆大的会再撞一次），'
+    '放下后它过去舔孩子，然后母子俩带着惊惧挤在一起发抖好一阵。',
+    '约 1 分钟', [
         *_call_court,
         yk('reimu', 0, 0, 'gkw_parent', uuid=uid('grip_kin_wild', 'parent'), lead=True, boldness=95, attachment=80, intelligence=80, yaw=0,
            extra=_CALM),
         yk('reimu', 0, 2, 'gkw_child', uuid=uid('grip_kin_wild', 'child'), stage='child', boldness=20, yaw=0,
            kin=kin_of(Mother=uid('grip_kin_wild', 'parent')), extra=_CALM)],
     env=DAY, vantage=(0, 14, 180, 20),
-    smoke=dict(ticks=950, commands=_gkw_cmds, verify=_grip_kin_wild_check,
+    smoke=dict(ticks=1500, commands=_gkw_cmds, verify=_grip_kin_wild_check,
                expect=[r'\[kin\][^\n]*witness parent=\d+ child=\S+ act=grip reaction=charge stage=1 ',
                        r'\[home-claim\][^\n]*territory ram target=\S+ damage=(?:0(?:\.0)?|0\.5)',
                        r'\[kin\][^\n]*comfort_lick parent=\d+ child=\S+ started=true ',
