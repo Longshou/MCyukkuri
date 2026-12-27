@@ -19,6 +19,7 @@ import io.github.longshou.mcyukkuri.life.YukkuriLife;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.life.WaterDistress;
 import io.github.longshou.mcyukkuri.perception.CompanionMemory;
+import io.github.longshou.mcyukkuri.perception.DangerMemory;
 import io.github.longshou.mcyukkuri.perception.Vigilance;
 import io.github.longshou.mcyukkuri.perception.PersonAwareness;
 import io.github.longshou.mcyukkuri.perception.FixtureBelief;
@@ -108,6 +109,7 @@ public final class YukkuriComponents {
     public static final ComponentKey<WoundComfort> WOUND_COMFORT = new ComponentKey<>("woundComfort", WoundComfort.class);
     public static final ComponentKey<FixtureBelief> FIXTURE_BELIEF = new ComponentKey<>("fixtureBelief", FixtureBelief.class);
     public static final ComponentKey<CompanionMemory> COMPANION_MEMORY = new ComponentKey<>("companionMemory", CompanionMemory.class);
+    public static final ComponentKey<DangerMemory> DANGER = new ComponentKey<>("danger", DangerMemory.class);
     public static final ComponentKey<Vigilance> VIGILANCE = new ComponentKey<>("vigilance", Vigilance.class);
     public static final ComponentKey<PersonAwareness> PERSON = new ComponentKey<>("person", PersonAwareness.class);
     public static final ComponentKey<PredatorLife> PREDATOR = new ComponentKey<>("predator", PredatorLife.class);
@@ -306,6 +308,9 @@ public final class YukkuriComponents {
         ComponentSpec.ready(COMPANION_MEMORY, CompanionMemory::new)
                 .save(151, CompanionMemory::save)
                 .load(171, (c, ctx) -> c.load(ctx.root())).build(),
+        ComponentSpec.ready(DANGER, DangerMemory::new)
+                .save(152, DangerMemory::save)
+                .load(172, (c, ctx) -> c.load(ctx.root())).build(),
         ComponentSpec.ready(VIGILANCE, Vigilance::new).build(),
         ComponentSpec.ready(PERSON, PersonAwareness::new).build(),
         ComponentSpec.ready(PREDATOR, YukkuriEntity::predator)

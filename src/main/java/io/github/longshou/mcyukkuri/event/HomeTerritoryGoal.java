@@ -27,6 +27,7 @@ import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
 import io.github.longshou.mcyukkuri.motor.action.RamPerson;
 import io.github.longshou.mcyukkuri.motor.geom.RamContact;
+import io.github.longshou.mcyukkuri.perception.DangerMath;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.settlement.DenBarrier;
 import io.github.longshou.mcyukkuri.social.BondLevels;
@@ -36,6 +37,7 @@ import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.social.YukkuriSocial;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Identity;
+import io.github.longshou.mcyukkuri.status.ThreatReaction;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
@@ -106,7 +108,9 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
     /** {@code pile}: for the stand at a heap, which a swimming kind makes as well. */
     private boolean available(boolean pile) {
         var identity=body.status().identity();
-        return body.isAlive() && !body.inert() && !body.isPassenger() && !body.isPanicking() && !body.status().reactions().threat().holdingStance()
+        var threat = body.status().reactions().threat();
+        return body.isAlive() && !body.inert() && !body.isPassenger() && !body.isPanicking() && !threat.holdingStance()
+                && (pile || !threat.hiding() && threat.stage() != ThreatReaction.Stage.RETREAT)
                 && (pile || !body.life().isSleeping() && !body.life().dazed())
                 && !body.profile().houseBody() && (!body.profile().aquatic() || pile) && !body.profile().dangerToYukkuri()
                 && !body.settlement().society().slave() && identity != Identity.STOCK
@@ -129,9 +133,55 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
         return dx * dx + dz * dz <= reach * reach && Math.abs(visitor.getY() - cell.getY()) < 1.5;
     }
 
+    private static boolean inStandReach(Home at, Vec3 pos) {
+        double reach = Math.max(RADIUS, DangerMath.HOME_GROUND_RADIUS);
+        return new AABB(at.mouth).minmax(new AABB(at.refuge)).inflate(reach).contains(pos);
+    }
+
+    private boolean offendingBase(Home at, LivingEntity visitor) {
+        return offence != null && offence.actor == visitor && offence.site.equals(at.site)
+                && visitor.isAlive() && !visitor.isRemoved() && visitor.level() == body.level()
+                && !visitor.isSpectator() && !raiding(at, visitor);
+    }
+
+    /** True while this goal is actively standing its ground (not yielding, not a food-pile stand) against {@code actorId}. */
+    public boolean standingAgainst(UUID actorId) {
+        return active && !pileMode && !yielded && intruder != null && intruder.getUUID().equals(actorId);
+    }
+
+    /** True when this goal can and will stand against {@code visitor} now (read-only; shared with ThreatReaction). */
+    public boolean canStandNow(LivingEntity visitor) {
+        if (visitor == null || visitor == body || body.level().isClientSide
+                || visitor instanceof YukkuriEntity
+                || !(visitor instanceof Player || visitor instanceof HumanNpc)
+                || body.pet().ownedBy(visitor.getUUID())
+                || !body.danger().isHostile(visitor.getUUID())
+                || !visitor.isAlive() || visitor.isRemoved() || visitor.level() != body.level() || visitor.isSpectator()
+                || visitor instanceof Player player && body.life().seeksOfferedFood(player)) return false;
+        if (active) return !pileMode && !yielded && intruder == visitor;
+        if (body.groupInteraction().active() || guarding() || !available(false) || !body.onGround()) return false;
+        var at = home();
+        if (at == null || !nearHome(at, body) || raiding(at, visitor)) return false;
+        if (offence != null && offence.actor == visitor) {
+            if (!offendingBase(at, visitor)) return false;
+        } else if (intruder == visitor) {
+            return false;
+        }
+        return inStandReach(at, visitor.position()) && Senses.sees(body, visitor) && body.hasLineOfSight(visitor);
+    }
+
+    /** Prompts the next territory scan immediately once threat reaction chooses to stand. */
+    public void noticeStand() {
+        if (!active) scanAt = body.level().getGameTime();
+    }
+
+    private boolean standsAgainst(LivingEntity visitor) {
+        return body.status().reactions().threat().standsAtHomeAgainst(visitor);
+    }
+
     private boolean visit(Home at, LivingEntity visitor) {
         return visitor.isAlive() && !visitor.isRemoved() && visitor.level() == body.level()
-                && !visitor.isSpectator() && nearHome(at, visitor) && !raiding(at, visitor);
+                && !visitor.isSpectator() && (nearHome(at, visitor) || standsAgainst(visitor)) && !raiding(at, visitor);
     }
 
     private boolean raiding(Home at, LivingEntity visitor) {
@@ -154,7 +204,7 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
     }
 
     private boolean stranger(Home at, LivingEntity visitor) {
-        if (visitor == body || !visit(at, visitor) || !intrudes(at, visitor) || !body.hasLineOfSight(visitor)) return false;
+        if (visitor == body || !visit(at, visitor) || !intrudes(at, visitor) && !standsAgainst(visitor) || !body.hasLineOfSight(visitor)) return false;
         if (visitor instanceof YukkuriEntity peer) {
             if (!Senses.sees(body, peer)) return false;
             if (peer.profile().dangerToYukkuri() || peer.isPassenger() || !Recognition.recognizes(body, peer)
@@ -172,6 +222,7 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
                 || !Senses.sees(body, visitor)
                 || visitor.getUUID().equals(body.pet().owner())
                 || visitor instanceof Player player && body.life().seeksOfferedFood(player)) return false;
+        if (body.danger().isHostile(visitor.getUUID())) return true;
         var contact = SocialDisposition.contact(body, visitor);
         return contact.closeness() < BondLevels.TRUST_FAMILIAR || contact.fear() >= BondLevels.AFFECTION_FEAR_LIMIT;
     }
@@ -213,7 +264,8 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
     }
 
     private LivingEntity visitor(Home at) {
-        return body.level().getEntitiesOfClass(LivingEntity.class, new AABB(at.mouth).minmax(new AABB(at.refuge)).inflate(RADIUS),
+        double reach = Math.max(RADIUS, DangerMath.HOME_GROUND_RADIUS);
+        return body.level().getEntitiesOfClass(LivingEntity.class, new AABB(at.mouth).minmax(new AABB(at.refuge)).inflate(reach),
                 visitor -> visitor != intruder
                         && (at.softNest && visitor instanceof YukkuriEntity ? nestVisitor(at, visitor) : stranger(at, visitor)))
                 .stream().min(Comparator.comparingDouble(body::distanceToSqr)).orElse(null);
@@ -287,6 +339,8 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
         seen = null;
         HomeClaim.interruptDeclaration(body);
         active = true; elapsed = 0; yielded = false; chaseLogged = false; chaseWarned = false;
+        if (body.danger().isHostile(intruder.getUUID()) && !(intruder instanceof YukkuriEntity))
+            body.status().reactions().threat().commitStandDecision(intruder, true);
         child = body.level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(RADIUS),
                 y -> y.isAlive() && body.family().caresFor(y) && Recognition.recognizes(body, y))
                 .stream().min(Comparator.comparingDouble(body::distanceToSqr)).orElse(null);
@@ -324,6 +378,9 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
     }
 
     boolean yieldsTo(double courage, LivingEntity against) {
+        if (against != null && !(against instanceof YukkuriEntity) && body.danger().isHostile(against.getUUID())) {
+            return !body.status().reactions().threat().standsAtHomeAgainst(against);
+        }
         return TerritoryResponse.yields(body.family().adult(), body.body().weak() || body.body().mold() > 0, body.family().carry().carrying(), courage,
                 against instanceof YukkuriEntity peer ? resolve(peer, body) : Double.NaN);
     }
@@ -367,6 +424,8 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
             if (!yielded) {
                 if (ram != null) body.motor().cancel(this, "territory_yielded");
                 yielded = true;
+                if (person && body.danger().isHostile(intruder.getUUID()))
+                    body.status().reactions().threat().commitStandDecision(intruder, false);
                 if (child == null) Performances.play(body, "fear.territory_yield", Facts.of("territory_yield_fear"));
                 else Performances.play(body, "sad.protect_child_flee", Facts.of("protect_child_flee"));
                 GameplayLog.event(body, "home-claim", "territory yield target={} child={} resolve={}",
@@ -393,7 +452,7 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
     boolean driveOut(LivingEntity intruder, double courage) {
         if (!(intruder instanceof YukkuriEntity peer)) {
             if (ram != null) return body.motor().current() != ram;
-            if (courage < .45 || body.body().healthRatio() < .65) return true;
+            if (!standsAgainst(intruder) && (courage < .45 || body.body().healthRatio() < .65)) return true;
             var trial = new RamPerson(intruder);
             if (trial.check(body).ok()) {
                 // One stroke per visit: a motor refusal ends the escalation instead of retrying the same action every tick.
