@@ -9,7 +9,7 @@
   },
   "inputs": {
     "files": {
-      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "916759994a0847ed034dee81f38edc024d8938d9",
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "e7623fa0c6e47e928b4fa71a8d9fd83222233328",
       "standards/yukkuri-library/presentation/placement-fit/README.md": "3b0bfc459ca6a5dda0b2a01667aad4d35fafbbf0",
       "standards/yukkuri-library/presentation/placement-fit/recipe.json": "c304f217a4867b5e0dceed0105434fb77f2d919a",
       "standards/yukkuri-library/presentation/placement-fit/styles/alice.py": "6404b6717e4d72e05adfb4979b528ce46b675822",
@@ -65,14 +65,14 @@
       "art/source/rounded-runtime/alice/textures/": "e3a10dbdeea85f327a77fa040cedeb67f644a28855b910c861d84b587efd1597",
       "art/source/rounded-runtime/chen/textures/": "1b56b414003ba352454587a87322502d5bd3fe810ca13aaf7593b3f28a67d727",
       "art/source/rounded-runtime/marisa/textures/": "a406576a5bc8978227fa4d2d4b1300e25a34bf9f0d56d541ac09d7859ab2c103",
-      "art/source/rounded-runtime/marisa_tsumuri/textures/": "e7725a1c375b6cd006f4c72088b75d83bee67d47c6aae1eaaccfa5152c32335c",
+      "art/source/rounded-runtime/marisa_tsumuri/textures/": "532f4f09b014fba284f7351978335f947459e104dfef1bece81ad481bf788f88",
       "art/source/rounded-runtime/patchouli/textures/": "250a699410e2868590775fbc587571e226b4038aaf1428f097beed1cd0390c96",
       "art/source/rounded-runtime/reimu/textures/": "11deef5dec571535e697f3a557c80d319a62f0d58cb3f15478f3aca8953337da",
       "art/source/rounded-runtime/reimu_deibu/textures/": "7ed81576ba834fff39253f810fbd0258b45450e186ce274d022c694719113ebc",
       "art/source/standard-runtime/house_marisa/textures/": "677093cc5397aabbbdaeb1315fae244b9977f8ba8b493e088626d980dd6f2920",
       "art/source/standard-runtime/house_reimu/textures/": "80d8eb458337ca6909f86a19d3b47df0d309c3070c6d30e027909c8de01c2686",
       "scripts/": "e6a82b1993ac7a312b57c7cb239fcec57483f32d867cf4ac3ef24b3d40c3b5a4",
-      "src/main/resources/assets/mcyukkuri/textures/": "11155338b48fe5d9a05ba04ed0fee11d95454250a9caab2d3215e6a2286b4009",
+      "src/main/resources/assets/mcyukkuri/textures/": "8517865c0b20f9ccb19745b8d1556bf2554b93954eba2b88c3be2ed8f1692c2b",
       "standards/yukkuri-library/expressions/": "1f5e280a4db0edd8f86992ca1c68886b15a78efe0bbe6e88933cf06d1a2f2f50",
       "standards/yukkuri-library/presentation/": "bc2b37ed831b93603481e71731341360720ca371c21c8472817833247c08761b",
       "standards/yukkuri-library/presentation/placement-fit/": "dfd913bf45337f21bf3573dba2dfd88b5d76d4cf5e038b2092e4d6e3d55c031e",
@@ -119,8 +119,8 @@
   "ledger": {
     "path": "art/source/placement-fit/manifest.json",
     "kind": "placement_fit",
-    "blob": "c7f9f0bb8e8264ddc5a446d4ae64ff4c0a15bcab",
-    "inputs_digest": "fc6662ebec5ed88b0082c0028d9d0dfcd671713a4da386ce877b22a40fdbf5f8",
-    "outputs_digest": "1405828d6e7437052d1399c3b10a114fa6cb725637112281829181f9144fcbe4"
+    "blob": "696c151f0a470db1af87ca69d0df774a43e5a9f1",
+    "inputs_digest": "de0609089e22adf7382bd38222267546163eca7ab42390f982731f00d8c2e6d2",
+    "outputs_digest": "dd8067e47796fbf86c943e030f081e1e0736151685d3d842110993ddb3b7b9e9"
   }
 }

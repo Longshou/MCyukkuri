@@ -26,8 +26,10 @@ public final class SkinLight {
     private final Vector3f[] normals;
     private final Vector3f a = new Vector3f(), b = new Vector3f(), c = new Vector3f();
 
-    /** Whether this part is lit as skin: the body, and on a tall one the plate of its rear mark, which bends along with it. */
-    public static boolean lights(String part, boolean tall) { return LeashRing.bodySurface(part) || tall && part.endsWith("_rear_mark"); }
+    /** Whether this part is lit as skin: the body, on a tall one the plate of its rear mark, which bends along with it, and a worn shell, as round as the body. */
+    public static boolean lights(String part, boolean tall) {
+        return LeashRing.bodySurface(part) || tall && part.endsWith("_rear_mark") || part.startsWith("shell_");
+    }
     /** @param parts first vertex and vertex count of every skin part of a model with {@code rest} vertices (eight floats each) */
     public SkinLight(float[] rest, List<int[]> parts, boolean tall) {
         float smooth = (float) Math.cos(Math.toRadians(tall ? TALL : ROUND));

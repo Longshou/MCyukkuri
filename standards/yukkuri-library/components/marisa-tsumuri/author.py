@@ -172,23 +172,29 @@ def mesh(name, points, faces, uvs):
 
 
 def surface(name, grid, sheet, keep=lambda points: True, inward=False, origin=None):
-    """Two triangles a face, seen from outside (or from inside), without the faces `keep` leaves out."""
+    """Two triangles a face, seen from outside (or from inside), without the faces `keep` leaves out. The game bites holes face by
+    face (HatDamageGeometry), so both triangles of a face stand together and single ones, at the ends, come last."""
     rows, columns = len(grid)-1, len(grid[0])-1
     points = [p for row in grid for p in row]
-    faces, uvs = [], []
+    whole, single = [], []
     n = columns+1
     for j in range(rows):
         for i in range(columns):
             corners = [(j, i), (j, i+1), (j+1, i+1), (j+1, i)]
+            if not any(keep([grid[a][b]]) for a, b in corners): continue
+            pair = []
             for pick in ((0, 1, 2), (0, 2, 3)):
                 f = [corners[k] for k in pick]
                 p = [grid[a][b] for a, b in f]
                 area = cross(add(p[1], p[0], -1), add(p[2], p[0], -1))
-                if dot(area, area) < 1e-9 or not keep(p): continue
+                if dot(area, area) < 1e-9: continue
                 middle = [sum(q[k] for q in p)/3 for k in range(3)]
                 if (dot(area, add(middle, origin, -1)) < 0) != inward: f = f[::-1]
-                faces.append([a*n+b for a, b in f])
-                uvs.append([texel(sheet, b, columns, a, rows) for a, b in f])
+                pair.append(f)
+            (whole if len(pair) == 2 else single).extend(pair)
+    order = whole+single
+    faces = [[a*n+b for a, b in f] for f in order]
+    uvs = [[texel(sheet, b, columns, a, rows) for a, b in f] for f in order]
     used = sorted({k for f in faces for k in f}); new = {k: i for i, k in enumerate(used)}
     return mesh(name, [points[k] for k in used], [[new[k] for k in f] for f in faces], uvs)
 

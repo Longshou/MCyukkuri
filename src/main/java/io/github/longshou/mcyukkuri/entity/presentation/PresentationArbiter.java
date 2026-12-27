@@ -906,7 +906,7 @@ public final class PresentationArbiter {
                 if (pose != null) state.animationStart(pose.startTick());
             }
             // The frame retains the pre-decrement count used to choose the clip.
-            state.expression(e.panicFace());
+            state.expression(shell ? shellFace(e, e.panicFace()) : e.panicFace());
             state.behavior(e.isInWaterOrBubble() ? Behaviors.ESCAPE_WATER : shell ? Behaviors.SHELL_RETRACT : Behaviors.FLEE);
             return;
         });
@@ -926,8 +926,14 @@ public final class PresentationArbiter {
         var e = state.owner();
         return new Presentation(() -> {
             // Keep the animation/start already sampled by ShellRetraction.tick.
-            state.expression(StateOverrides.face("shell"));state.behavior(Behaviors.SHELL_RETRACT);return;
+            state.expression(shellFace(e, StateOverrides.face("shell")));state.behavior(Behaviors.SHELL_RETRACT);return;
         });
+    }
+
+    /** Shutting keeps the face it had; coming out shows the clip's own: a peek, a look to either side, relief. */
+    private static String shellFace(YukkuriEntity e, String shut) {
+        return e.shellRetraction().emerging() ? ExpressionClips.sample(e.assetId(), YukkuriAction.SHELL_RETRACT.id(),
+                (e.level().getGameTime() - e.getAnimationStartTick()) / 20f, shut) : shut;
     }
 
     private static Presentation agitation(PresentationAccess state, Motion m) {

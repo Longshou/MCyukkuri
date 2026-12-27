@@ -33,8 +33,8 @@
       "total_vertices": 100716
     },
     "marisa_tsumuri": {
-      "runtime_sha256": "950d5fbd81b784c8f388d4a4b653519ff5a9951d5aec2fff2df4ebd594f2fe9b",
-      "surface_sha256": "d006e4156cec1275e552d740ddd8afa2511bde3e5307370309458e03eaa5603e",
+      "runtime_sha256": "73df81414531b0f7802bf849c77bf4b48ecf33bc80ece4a26c823761aea84f0d",
+      "surface_sha256": "22d7545c394654184399b239c73804ecfd606d2f0210d83da37b83eb98efa4aa",
       "skin_vertices": 50124,
       "total_vertices": 100716
     },

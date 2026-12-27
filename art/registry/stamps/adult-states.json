@@ -75,7 +75,7 @@
       "art/source/adult-states/chen_squeezed_cry_tears.png": "4819e29961c988377588d604ac511b00d02bfc25",
       "art/source/adult-states/hatujyou_rot.png": "40454a33a286971da0b448928d77634d9999b0aa",
       "art/source/adult-states/marisa_squeezed_cry_tears.png": "e0d18324472890c5ee0f5ddbad9d47fdf3495b17",
-      "art/source/adult-states/marisa_tsumuri_squeezed_cry_tears.png": "764338680371306a6116e6698403c1d1e5f332b0",
+      "art/source/adult-states/marisa_tsumuri_squeezed_cry_tears.png": "8cc37bf5328269bc3fa2ab051fc32e473f78461c",
       "art/source/adult-states/patchouli_squeezed_cry_tears.png": "3922482c3afeffdf5feed5854fe3cc03220c46f1",
       "art/source/adult-states/pose-cues.json": "131f027e778f472a65f8f8a185467bdc702cbe7b",
       "art/source/adult-states/reimu_squeezed_cry_tears.png": "fd36c7b4b11798a2eb354868cb8e5e436e8ec6bd",
@@ -86,7 +86,7 @@
       "src/main/resources/assets/mcyukkuri/textures/entity/alice/state_recover.png": "6574c8cadc4da8d7db468a22a38a8be52b9477eb",
       "src/main/resources/assets/mcyukkuri/textures/entity/chen/squeezed_cry_tears.png": "0a4ff243ba65e3fd0cc2abe38a81b8f1d13c540e",
       "src/main/resources/assets/mcyukkuri/textures/entity/marisa/squeezed_cry_tears.png": "7cea2fc7b8528e880004db43f7f661e79cfebad4",
-      "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri/squeezed_cry_tears.png": "94dcb4c09d1375517934561220530ac9be5dd17a",
+      "src/main/resources/assets/mcyukkuri/textures/entity/marisa_tsumuri/squeezed_cry_tears.png": "e09f86a5b4db97dd52b0b23e7b67ae2e9e70fdfa",
       "src/main/resources/assets/mcyukkuri/textures/entity/patchouli/squeezed_cry_tears.png": "e87e514a4e6ee56398f083576a7e44a6e6a662d6",
       "src/main/resources/assets/mcyukkuri/textures/entity/reimu/squeezed_cry_tears.png": "fb419777e9bdf009e4a13807cf4af1db09f25065",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/adult_states.json": "131f027e778f472a65f8f8a185467bdc702cbe7b"
@@ -126,7 +126,7 @@
       "standards/yukkuri-library/assembled/alice/textures/squeezed_cry_tears.png": "48086510c8e2d74f7230523c6f97bc7cf8561c6e",
       "standards/yukkuri-library/assembled/chen/textures/squeezed_cry_tears.png": "4819e29961c988377588d604ac511b00d02bfc25",
       "standards/yukkuri-library/assembled/marisa/textures/squeezed_cry_tears.png": "e0d18324472890c5ee0f5ddbad9d47fdf3495b17",
-      "standards/yukkuri-library/assembled/marisa_tsumuri/textures/squeezed_cry_tears.png": "764338680371306a6116e6698403c1d1e5f332b0",
+      "standards/yukkuri-library/assembled/marisa_tsumuri/textures/squeezed_cry_tears.png": "8cc37bf5328269bc3fa2ab051fc32e473f78461c",
       "standards/yukkuri-library/assembled/patchouli/textures/squeezed_cry_tears.png": "3922482c3afeffdf5feed5854fe3cc03220c46f1",
       "standards/yukkuri-library/assembled/reimu/textures/squeezed_cry_tears.png": "fd36c7b4b11798a2eb354868cb8e5e436e8ec6bd",
       "standards/yukkuri-library/drafts/rapem-alice/overlays/hatujyou_rot.png": "40454a33a286971da0b448928d77634d9999b0aa",
@@ -140,6 +140,6 @@
   },
   "listed": {},
   "producers": {
-    "placement-fit": "fe2f49c6f76b13ae"
+    "placement-fit": "e9e195734e9d86a5"
   }
 }

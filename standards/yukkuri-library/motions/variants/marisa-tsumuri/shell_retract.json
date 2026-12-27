@@ -1,7 +1,56 @@
 {
   "duration": 6,
   "loop": true,
+  "markers": {
+    "inside": 0.4,
+    "out": 1.6,
+    "rise": 4.8
+  },
   "tracks": {
+    "root": {
+      "rotation": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "2.9": [
+          0,
+          0,
+          0
+        ],
+        "3.15": [
+          0,
+          -13,
+          0
+        ],
+        "3.75": [
+          0,
+          -13,
+          0
+        ],
+        "4.05": [
+          0,
+          13,
+          0
+        ],
+        "4.6": [
+          0,
+          13,
+          0
+        ],
+        "4.85": [
+          0,
+          0,
+          0
+        ],
+        "6": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
     "body_motion": {
       "position": {
         "0": [
@@ -9,32 +58,32 @@
           0,
           0
         ],
-        "0.5": [
+        "0.05": [
           0,
           0,
           0
         ],
-        "1.4": [
-          0,
-          0,
-          3.421053
-        ],
-        "1.8": [
+        "0.2": [
           0,
           1.0,
           3.421053
         ],
-        "3.3": [
+        "1.6": [
           0,
           1.0,
           3.421053
         ],
-        "3.7": [
+        "1.95": [
           0,
-          0,
-          3.421053
+          0.136364,
+          1.447368
         ],
-        "4.8": [
+        "4.85": [
+          0,
+          0.136364,
+          1.447368
+        ],
+        "5.45": [
           0,
           0,
           0
@@ -51,22 +100,47 @@
           1,
           1
         ],
-        "0.5": [
+        "0.05": [
           1,
           1,
           1
         ],
-        "1.4": [
+        "0.17": [
           0.88,
           0.46,
           0.8
         ],
-        "3.7": [
+        "1.6": [
           0.88,
           0.46,
           0.8
         ],
-        "4.8": [
+        "1.95": [
+          0.93,
+          0.62,
+          0.86
+        ],
+        "2.3": [
+          0.93,
+          0.64,
+          0.86
+        ],
+        "2.65": [
+          0.93,
+          0.62,
+          0.86
+        ],
+        "4.85": [
+          0.93,
+          0.62,
+          0.86
+        ],
+        "5.4": [
+          0.99,
+          1.03,
+          0.99
+        ],
+        "5.6": [
           1,
           1,
           1
@@ -85,32 +159,52 @@
           0,
           0
         ],
-        "0.3": [
+        "0.05": [
           0,
-          0.318182,
+          0,
           0
         ],
-        "0.6": [
+        "0.1": [
           0,
-          0.181818,
-          0
+          -0.909091,
+          0.0
         ],
-        "1.8": [
+        "0.28": [
           0,
           -4.636364,
-          0
+          0.0
         ],
-        "3.2": [
+        "0.34": [
+          0,
+          -4.363636,
+          0.0
+        ],
+        "0.4": [
           0,
           -4.636364,
-          0
+          0.0
         ],
-        "4.4": [
+        "1.6": [
           0,
-          0.181818,
-          0
+          -4.636364,
+          0.0
+        ],
+        "1.95": [
+          0,
+          -2.272727,
+          0.0
         ],
         "4.8": [
+          0,
+          -2.272727,
+          0.0
+        ],
+        "5.35": [
+          0,
+          0.272727,
+          0.0
+        ],
+        "5.55": [
           0,
           0,
           0
@@ -127,22 +221,32 @@
           0,
           0
         ],
-        "0.6": [
+        "0.05": [
           0,
           0,
           0
         ],
-        "1.8": [
+        "0.28": [
           -24,
           0,
           0
         ],
-        "3.2": [
+        "1.6": [
           -24,
           0,
           0
         ],
-        "4.4": [
+        "1.95": [
+          -3,
+          0,
+          0
+        ],
+        "4.8": [
+          -3,
+          0,
+          0
+        ],
+        "5.35": [
           0,
           0,
           0
@@ -155,8 +259,35 @@
       }
     }
   },
+  "expression_spans": [
+    [
+      0,
+      1.6,
+      "surprise"
+    ],
+    [
+      1.6,
+      2.9,
+      "anxious_wait"
+    ],
+    [
+      2.9,
+      3.8,
+      "search_here"
+    ],
+    [
+      3.8,
+      4.8,
+      "search_there"
+    ],
+    [
+      4.8,
+      6,
+      "relieved"
+    ]
+  ],
   "id": "shell_retract",
   "label": "缩入 / 探出",
   "kind": "variant",
-  "note": "The shell comes down over the ducking body and tips forward until its edge rests on the ground. The body narrows and lowers first, so the edge passes outside the face, the side lock and the braid; it is then drawn up inside, clear of the ground, and stays small until the edge is up again. Positions here are cube-era units: build.py turns them into rounded-body units (y times 1.1, z times 0.76)."
+  "note": "In: a startled snap, shut in 0.3 s. The body narrows and lowers just ahead of the shell, so the edge passes outside the face, the side lock and the braid; the shell tips forward until its edge rests on the ground. Out: the front lifts a crack and the eyes look out, the whole body turns to one side and the other, and only then does the shell rise. ShellRetraction holds the frame at `inside` for as long as it stays shut and plays on from `out`. Positions are cube-era units: build.py turns them into rounded-body units (y times 1.1, z times 0.76)."
 }

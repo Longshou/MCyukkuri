@@ -64,7 +64,7 @@ def compile_model(model,rig,ident):
         clips[key]={'duration':c['duration'],'loop':c['loop'],'tracks':[
             {'bone':names[n],'channel':channel,'keys':[[float(t),*v]for t,v in sorted(keys.items(),key=lambda item:float(item[0]))]}
             for n,channels in c['tracks'].items()for channel,keys in channels.items()]}
-        if 'parameters'in c:clips[key]['parameters']=c['parameters']
+        clips[key].update({field:c[field]for field in('parameters','markers','expression_spans','expression_yield')if field in c})
     model['clips']=clips
     model['id']=ident;model['body_profile']='rounded_standard_v1';model['form_scale']=1.5 if 'deibu' in ident else 1
     model.pop('birth',None);model.pop('anatomy',None)
