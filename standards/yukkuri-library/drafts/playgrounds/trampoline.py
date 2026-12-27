@@ -1,18 +1,16 @@
 """The round mini trampoline, 38.8 units across.
 
-`bed` (unit 2, pivot at y 8) is what bodies stand on; the renderer presses it down by up to 2 units. Springs or rope, rim and legs stay
+`bed` (unit 2, pivot at y 8) is what bodies stand on; the renderer presses it down by up to 2 units. Springs, rim and legs stay
 still, and under them the `well`, a cone of the bed's own cloth, shows as the stretched dish while the bed is down.
 
-vinyl:  a woven black mat with a sewn hem and webbing tabs, coil springs, a stuffed gold vinyl pad in eight pieces with pinched stitched
-        seams and one mended patch, over a galvanised tube frame with welded collars, struts and rubber feet.
-timber: a canvas bed laced with rope to a hoop of sixteen thick boards, held by iron straps, on six braced posts with iron shoes.
+A woven black mat with a sewn hem and webbing tabs, coil springs, a stuffed gold vinyl pad in eight pieces with pinched stitched seams and
+one mended patch, over a galvanised tube frame with welded collars, struts and rubber feet.
 """
 import math
-from surface import (ANKO, CREAM, DRUM, GOLD, INK, IRON, PLANK, RED, ROPE, TAU, WOOD, Model, Paint, add, bar, columns, lerp, mul, pipe, polar,
-                     rng, rust, steel, wood)
+from surface import CREAM, DRUM, GOLD, INK, IRON, RED, TAU, Model, Paint, add, columns, lerp, mul, pipe, polar, rng, rust, steel
 
 BED, RIM = 8.0, 9.0
-BED_R, PAD_IN, PAD_OUT = 13.8, 15.6, 19.4
+BED_R, PAD_OUT = 13.8, 19.4
 WELL = ((15.7, 7.90), (5.0, 5.65))
 LEGS, LEG_R = 6, 18.2
 SEGS = 48
@@ -222,110 +220,5 @@ def vinyl():
     return m
 
 
-# ---- timber and rope --------------------------------------------------------------------------------------------------
-BOARDS = 16
-
-
-def timber():
-    m = Model('yukkuri_trampoline')
-    frame = m.part('frame')
-    # Sixteen boards in a ring, long edges taken off; every board has its own tone and the joints stay dark.
-    prof = [(16.0, 6.3), (PAD_IN, 6.7), (PAD_IN, 8.3), (16.15, 8.88), (18.85, 8.88), (19.35, 8.35), (19.35, 6.8), (18.9, 6.3)]
-    rows_v = [0, 1, 3, 4, 7, 8, 10, 11]
-    p = Paint(BOARDS * 7, 11, PLANK, 2, wrap=True)
-    for k in range(BOARDS):
-        board = wood(7, 11, f'board{k}', PLANK, 2 + rng(f'tone{k}').choice((-.5, 0, 0, .5)))
-        for v in range(11):
-            for u in range(7):
-                p.px[v][k * 7 + u] = board.px[v][u]
-            p.add(k * 7, v, -1.5)
-            p.add(k * 7 + 1, v, .5)
-    for v, d in ((0, -1), (1, -.5), (2, -.5), (3, 1), (7, 1), (9, -.5), (10, -1.5)):
-        p.row(v, d)
-        if k % 2:                                                    # the joints without a strap are pegged
-            p.set(k * 7 + 2, 5, WOOD, 1)
-            p.set((k * 7 - 2) % p.w, 5, WOOD, 1)
-    m.revolve(frame, prof, p, rows_v, BOARDS, 'boards', smooth=False)
-    m.revolve(frame, [(18.9, 6.3), (16.0, 6.3)], Paint(8, 2, PLANK, .5, wrap=True), [0, 2], BOARDS, 'boards_under')
-
-    # Iron straps bent over every other joint.
-    strap = Paint(14, 3, IRON, 1.5)
-    strap.grain('strap', .15, (1, 2))
-    strap.row(0, .5)
-    strap.row(2, -.5)
-    for u in (2, 11):
-        strap.set(u, 1, IRON, 3.5)
-        strap.set(u + 1, 1, IRON, .5)
-    rusty = Paint(14, 3, IRON, 1.5)
-    rusty.px = [list(line) for line in strap.px]
-    rust(rusty, 3, 1, 'strap', 2)
-    rust(rusty, 9, 0, 'strap2', 3)
-    over = [(15.5, 6.9), (15.5, 8.35), (16.1, 9.0), (18.9, 9.0), (19.47, 8.4), (19.47, 6.6)]
-    lengths = [0.0]
-    for a, b in zip(over, over[1:]):
-        lengths.append(lengths[-1] + math.dist(a, b))
-    for k in range(0, BOARDS, 2):
-        a = TAU * k / BOARDS
-        w = .95
-        side = polar(1, a + TAU / 4, 0)
-        line = [polar(r, a, y) for r, y in over]
-        rows = [[add(q, mul(side, s * w)) for q in line] for s in (-1, 1)]
-        m.grid(frame, rows, strap if k % 3 else rusty, [14 * t / lengths[-1] for t in lengths], [0, 3], lambda i, j, c, a=a: add(
-            mul(polar(1, a, 0), over[j][1] - over[j + 1][1]), (0, over[j + 1][0] - over[j][0], 0)), 'strap' if k % 3 else 'strap_rusty', smooth=False)
-
-    post = wood(8, 6, 'post', WOOD, 2.5, 'y')
-    post.shade(0, 5, 8, 6, -.5)
-    shoe = Paint(8, 2, IRON, 1.5)
-    shoe.row(0, 1)
-    brace = wood(4, 5, 'brace', WOOD, 2, 'y')
-    for k in range(LEGS):
-        ang = TAU * (k + .5) / LEGS
-        out = polar(1, ang, 0)
-        cx, _, cz = polar(17.6, ang, 0)
-        at = lambda y: (cx, y, cz)
-        m.sweep(frame, bar(2.4, 2.4, .35), [at(6.35), at(1.3)], post, 'post', up=out)
-        m.sweep(frame, bar(2.7, 2.7, .35), [at(1.6), at(.05)], shoe, 'shoe', up=out, cap=Paint(3, 3, IRON, 2))
-        for s in (-1, 1):
-            m.sweep(frame, bar(1.2, 1.2, .2), [at(2.9), polar(17.4, ang + s * .24, 6.4)], brace, 'brace', up=out)
-
-    # Rope from eyelet to peg and back, all the way round; it comes up through the eyelets from below, so nothing stands in the air
-    # while the bed is down.
-    strand = Paint(4, 6, ROPE, 3)
-    for v in range(6):
-        for u in range(4):
-            strand.add(u, v, (-1, 0, .5)[(u + v) % 3])
-    n = 24
-    for k in range(n):
-        a, b, c = TAU * k / n, TAU * (k + .5) / n, TAU * (k + 1) / n
-        for p0, p1 in ((polar(13.35, a, 7.95), polar(16.1, b, 8.1)), (polar(16.1, b, 8.1), polar(13.35, c, 7.95))):
-            m.sweep(frame, pipe(.38, 5), [p0, p1], strand, 'rope', smooth=True)
-    canvas = weave(28, CREAM, 3)
-
-    def spots(u, v, r, a):
-        if r >= 12.2:                                                # doubled hem with its stitch line
-            canvas.set(u, v, CREAM, 2 if r > 13 else 2.5)
-        if 11.4 <= r < 12.2:
-            canvas.set(u, v, *((ROPE, 3) if stitch(a, 24) else (CREAM, 2)))
-        if 8.2 <= r < 9.8:
-            canvas.set(u, v, RED, 2.5 if (u * 5 + v * 3) % 7 else 3)
-        if r < 7 and rng(f'dust{u}.{v}').random() < .35 * (1 - r / 7):
-            canvas.add(u, v, -.5)
-    ring_marks(canvas, spots)
-    hem = Paint(56, 2, CREAM, 2, wrap=True)
-    hem.row(1, -1)
-    cloth_well(m, canvas, ANKO)
-    part = bed(m, canvas, hem, Paint(28, 28, CREAM, 1))
-    eye = Paint(4, 4, IRON, 2.5)
-    eye.fill(1, 1, 3, 3, INK, 0)
-    for k in range(n):
-        a = TAU * k / n
-        m.sweep(part, pipe(.75, 6), [polar(13.0, a, BED + .1), polar(13.0, a, BED - .3)], Paint(6, 1, IRON, 2), 'eyelet', smooth=True,
-                up=polar(1, a, 0), cap=eye)
-    return m
-
-
-STYLES = {'vinyl': vinyl, 'timber': timber}
-
-
-def yukkuri_trampoline(style):
-    return STYLES[style](), collision(), {'origin': {'bed': [0, BED, 0]}}
+def yukkuri_trampoline():
+    return vinyl(), collision(), {'origin': {'bed': [0, BED, 0]}}

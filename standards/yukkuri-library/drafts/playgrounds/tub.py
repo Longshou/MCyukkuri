@@ -1,16 +1,14 @@
 """The orange-juice tub (id yukkuri_pool, kept for saves), its juice, and the numbers the soak reads.
 
-Floor 1, rim 7, a bench step of 3.25 at z < -6.5, and a step stool outside the front wall, top 3.5. The inner wall is the same in every
-style, because the juice planes end on it.
+Floor 1, rim 7, a bench step of 3.25 at z < -6.5, and a step stool outside the front wall, top 3.5. The juice
+planes end on the inner wall.
 
-enamel: a pressed sheet-iron tub in white enamel with a rolled blue rim and two pressed beads, chipped to the black iron where it is knocked,
-        a slatted bench, bar handles on riveted plates and a plug on a chain.
-cooper: a coopered tub: staves of uneven tone and thickness in two riveted iron hoops, board floor and bench, juice-stained inside, with
-        rope handles.
+A coopered tub: staves of uneven tone and thickness in two riveted iron hoops, board floor and bench, juice-stained inside, with rope
+handles.
 """
 import math
-from surface import (AMBER, CREAM, DRUM, INK, IRON, JUICE, PLANK, RED, ROPE, SKY, WHITE, WOOD, Model, Paint, add, bar, columns, end_grain, lerp, mul,
-                     norm, pipe, rng, rust, sub, unit, wood)
+from surface import (AMBER, IRON, JUICE, PLANK, ROPE, WOOD, Model, Paint, add, bar, columns, end_grain, lerp, mul, norm, pipe, rng, rust,
+                     sub, unit, wood)
 
 HX, HZ, RC = 21.0, 14.5, 7.5                # inner half-extents at the wall top, corner radius
 FLOOR_Y, WALL_TOP, RIM_Y = 1.0, 6.1, 7.0
@@ -144,106 +142,6 @@ def stool(m):
     m.sweep(part, bar(.8, 1.0, .15), [(x0 + 1.7, 1.2, -19.05), (x1 - 1.7, 1.2, -19.05)], wood(4, 6, 'rail', WOOD, 2.5, 'y'), 'rail')
 
 
-# ---- enamel -----------------------------------------------------------------------------------------------------------
-def chip(p, u, v, r, big=False):
-    """Enamel knocked off: black iron, and rust creeping from it."""
-    for x, y in [(0, 0), (1, 0)] + ([(0, 1), (1, 1), (2, 1)] if big else [(0, 1)] if r.random() < .5 else []):
-        p.set(u + x, v + y, DRUM, r.choice((.5, 1, 1)))
-    if r.random() < .7:
-        rust(p, u + 1, v + (2 if big else 1), f'chip{u}.{v}', 2)
-
-
-def enamel():
-    m = Model('yukkuri_pool')
-    tub = m.part('tub')
-    p = Paint(AROUND, 6, WHITE, 3, wrap=True)
-    p.row(0, -.5)
-    p.row(5, -.5)
-    p.grain('inner', .05, (2, 6), 'x', .5, .3)
-    r = rng('stain')
-    for v, gap in ((2, 5), (4, 12)):                                 # two broken tide lines the juice left
-        u = r.randint(0, 6)
-        while u < AROUND:
-            n = r.randint(3, 9)
-            for x in range(u, min(AROUND, u + n)):
-                p.set(x, v, CREAM, 3 if r.random() < .85 else 2.5)
-            u += n + r.randint(1, gap)
-    wall(m, tub, [(0.0, WALL_TOP), (WALL_FOOT, FLOOR_Y + .35), (-2.5, FLOOR_Y)], p, [0, 5, 6], 'inner', smooth_rows=[1])
-
-    blue = Paint(AROUND, 5, SKY, 2, wrap=True)
-    for v, d in enumerate((-1, 0, 1, .5, -.5)):
-        blue.row(v, d)
-    blue.grain('rim', .05, (2, 5), 'x', .5, .6)
-    r = rng('rim chips')
-    for u in (9, 37, 52, 71, 96, 97, 118):
-        for x in range(u, u + r.randint(1, 3)):
-            blue.set(x, r.choice((1, 2)), DRUM, 1)
-    for u in range(texel_at(-3, True), texel_at(3, True)):           # the rim over the stool is worn bright
-        blue.fill(u, 1 + u % 2, u + 1, 4, IRON, 3)
-    wall(m, tub, [(.8, 5.85), (1.3, 6.05), (1.35, 6.6), (.95, 7.0), (.25, 7.0), (-.05, 6.6), (0.0, WALL_TOP)], blue,
-         [0, .6, 1.4, 2.4, 3.6, 4.4, 5], 'rim', smooth_rows=[1, 2, 3, 4, 5])
-
-    q = Paint(AROUND, 8, WHITE, 3, wrap=True)
-    q.grain('outer', .04, (2, 6), 'x', .5, .4)
-    for v, d in enumerate((-1, 0, .5, -.5, 0, .5, -.5, -1.5)):
-        q.row(v, d)
-    r = rng('outer chips')
-    for u, v, big in ((14, 5, True), (30, 2, False), (47, 5, False), (58, 1, False), (69, 5, True), (88, 3, False), (103, 5, False), (121, 2, True)):
-        chip(q, u, v, r, big)
-    q.wrap = True
-    # Two pressed beads run round the wall; the foot ring is set in.
-    wall(m, tub, [(-.4, .02), (-.35, .7), (-.55, .9), (-.2, 1.6), (.15, 1.9), (.2, 2.3), (-.05, 2.6), (.4, 4.0), (.75, 4.3), (.8, 4.7), (.55, 5.0), (.8, 5.85)],
-         q, [8, 7, 6.6, 5.6, 5.2, 4.6, 4.3, 2.6, 2, 1.4, 1, 0], 'outer', smooth_rows=[4, 5, 8, 9])
-
-    floor = Paint(44, 32, WHITE, 2.5)
-    floor.grain('floor', .04, (3, 7), 'x', .5, .6)
-    r = rng('floor')
-    for v in range(32):
-        for u in range(44):
-            x, z = u + .5 - 22, v + .5 - 16
-            if offset(x, z) > -3.6 or (r.random() < .10 and abs(x) < 15):
-                floor.add(u, v, -.5)
-            d = math.hypot(x, z - 3)
-            if d < 2.9:                                              # the drain: a sunk ring with a rubber plug in it
-                floor.set(u, v, *((IRON, 2.5) if d > 2 else (INK, .5) if d > 1.2 else (RED, 2)))
-    chip(floor, 33, 22, r)
-    m.polygon(tub, loop(-2.5, FLOOR_Y), (0, 1, 0), floor, lambda q: (q[0] + 22, q[2] + 16), 'floor')
-    links = Paint(4, 16, IRON, 3)
-    for v in range(0, 16, 2):
-        links.row(v, -1.5)
-    m.sweep(tub, pipe(.3, 4), [(.2, 1.2, 3.2), (1.2, 1.25, 7.0), (2.4, 1.25, 10.6), (2.9, 2.0, 12.9), (3.1, 6.2, 14.25), (3.1, 7.2, 14.9)], links, 'chain')
-
-    slats = [wood(44, 8, 'slat0', PLANK, 2.5), wood(44, 4, 'slat1', PLANK, 2.5)]
-    for s in slats:
-        s.row(s.h - 1, .5)
-        s.row(0, -.5)
-        for u in (5, 38):
-            s.set(u, s.h - 2, IRON, 1)
-        for u in range(14, 30):
-            if rng(f'sat{u}').random() < .6:
-                s.add(u, s.h - 2, .5)
-    riser = Paint(44, 3, WHITE, 2.5)
-    riser.row(0, .5)
-    riser.row(2, -.5)
-    bench(m, m.part('bench'), slats, riser)
-
-    lugs = m.part('handles')
-    grip = Paint(6, 9, SKY, 2)
-    for x, d in enumerate((0, .5, 1, 0, -.5, -1)):
-        grip.col(x, d)
-    grip.shade(0, 3, 6, 6, .5)
-    plate = Paint(3, 3, WHITE, 3).bevel(.5, 1)
-    plate.set(1, 1, IRON, 1)
-    for s in (-1, 1):
-        x = s * 21.5
-        m.sweep(lugs, pipe(.45, 6), [(x, 4.9, -3.4), (s * 22.5, 4.9, -3.0), (s * 22.5, 4.9, 3.0), (x, 4.9, 3.4)], grip, 'grip', smooth=True)
-        lo, hi = sorted((s * 21.2, s * 21.95))
-        for z in (-3.4, 3.4):
-            m.box(lugs, (lo, 3.7, z - 1.2), (hi, 5.7, z + 1.2), {f: ('plate', plate) for f in ('north', 'south', 'up', 'down', 'east' if s > 0 else 'west')})
-    stool(m)
-    return m
-
-
 # ---- cooper's work ----------------------------------------------------------------------------------------------------
 STAVE = 4                                   # texels across a stave
 
@@ -375,7 +273,7 @@ def juice_loop(o, y):
     return [(x, y, cut)] + [p for p in ring if p[2] > cut] + [(-x, y, cut)]
 
 
-def yukkuri_pool_juice(style):
+def yukkuri_pool_juice():
     """Four juice planes (juice_u1..juice_u4, units 1..4, one per level): deep orange when full and brighter toward the floor. A dark rim
     sits against the wall with a glint inside it, the light lies on it in broken ripples, and pulp floats about."""
     m = Model('yukkuri_pool_juice')
@@ -425,8 +323,5 @@ def tub_data():
             'stool': [STOOL[0][0], STOOL[0][1], STOOL[1][0], STOOL[1][1]], 'seats': seats}
 
 
-STYLES = {'enamel': enamel, 'cooper': cooper}
-
-
-def yukkuri_pool(style):
-    return STYLES[style](), collision(), {}
+def yukkuri_pool():
+    return cooper(), collision(), {}

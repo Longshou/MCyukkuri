@@ -1,12 +1,10 @@
 """The slide, all of wood: four steps from -z, a deck at y 16 and a chute that runs out at +z; bodies touch the treads and the chute bed.
 
-log:    treads and deck of split trunks on a pile of whole ones, posts with their bark on and peeled poles tied to them, and a chute that is
-        one thick trunk, hollowed out and rubbed smooth, lying on another.
-joiner: two wide cheek boards cut in one sweep from the stairs to the end of the chute, with a round window beside the deck; treads and
-        cross pieces are tenoned through them, the bed is long boards rubbed pale.
+A joiner's piece: two wide cheek boards cut in one sweep from the stairs to the end of the chute, with a round window beside the deck;
+treads and cross pieces are tenoned through them, the bed is long boards rubbed pale.
 """
 import math
-from surface import LEAF, PLANK, ROPE, WOOD, Model, Paint, add, end_grain, lerp, norm, pipe, rng, sub, wood
+from surface import PLANK, WOOD, Model, Paint, end_grain, lerp, rng, wood
 
 STEPS = ((-36, 4), (-28, 8), (-20, 12), (-12, 16))
 DECK = (-4.0, 16.0)
@@ -55,175 +53,6 @@ def collision():
 
 
 LENGTH = 48                                                        # texels down the chute
-
-
-# ---- log --------------------------------------------------------------------------------------------------------------
-def rings(w, h, key, cy=None, bark=True):
-    """A sawn trunk: growth rings round the heart, a dark line of bark where the cut ends."""
-    p, r = Paint(w, h, PLANK, 3), rng(key)
-    cx, cy = (p.w - 1) / 2, (p.h - 1) / 2 if cy is None else cy
-    far = max(cx, .5)
-    for y in range(p.h):
-        for x in range(p.w):
-            d = math.hypot(x - cx, y - cy)
-            if bark and d > far - .35:
-                p.set(x, y, WOOD, 1)
-            elif round(d) % 2 == 1:
-                p.add(x, y, -.5 if r.random() < .8 else -1)
-            elif d < .8:
-                p.add(x, y, -1)
-    return p
-
-
-def bark(w, h, key, step=1.5):
-    """Bark along the trunk: long ridges and a few dark cracks between them."""
-    p, r = Paint(w, h, WOOD, step, True), rng(key)
-    for x in range(p.w):
-        y = -r.randint(0, 5)
-        while y < p.h:
-            n, d = r.randint(5, 12), r.choice((-.5, 0, 0, 0, .5))
-            for v in range(max(0, y), min(p.h, y + n)):
-                p.add(x, v, d)
-            if r.random() < .4:
-                p.add(x, y + n, -1)
-            y += n + 1
-    return p
-
-
-def round_log(m, part, a, b, r, key, sides=8, paint=None, up=(0.0, 1.0, 0.0)):
-    n = norm(sub(b, a))
-    d = max(2, round(2 * r))
-    m.sweep(part, pipe(r, sides), [a, b], paint or bark(max(6, round(math.tau * r)), max(2, round(n)), key), key, smooth=True, up=up,
-            cap=rings(d, d, key + 'end', bark=r > 1.2))
-
-
-def split_log(m, part, z0, z1, top, reach, key, foot=False):
-    """Half a trunk laid across with its flat side up: a tread. The bark hangs below, the ends show the rings."""
-    w = (z1 - z0) / 2
-    section = [(-w, 0), (w, 0), (w * .93, -1.5), (w * .66, -3.05), (w * .3, -3.85), (-w * .3, -3.85), (-w * .66, -3.05), (-w * .93, -1.5)]
-    flat = round(2 * w)
-    p = bark(flat + 13, 20, key)
-    face = wood(flat, 20, key + 'face', PLANK, 3, 'y')
-    r = rng(key + 'wear')
-    for v in range(20):
-        for u in range(flat):
-            p.px[v][u] = face.px[v][u]
-        for u in (0, flat - 1):
-            p.add(u, v, .5 if r.random() < .6 else 0)
-        if foot and 5 < v < 14:                                      # rubbed pale where everybody climbs
-            for u in range(1, flat - 1):
-                if r.random() < .5:
-                    p.add(u, v, .5)
-    p.shade(2, 4 + r.randint(0, 8), 3, 12 + r.randint(0, 6), -1)      # one drying crack
-    m.sweep(part, section, [(-reach, top, (z0 + z1) / 2), (reach, top, (z0 + z1) / 2)], p, key,
-            cap=rings(round(2 * w), 8, key + 'end', cy=4))
-
-
-def lashing(m, part, at, r, key, up=(0.0, 0.0, 1.0)):
-    """Rope wound round a post where a rail is tied on."""
-    p = Paint(8, 3, ROPE, 2.5)
-    for v in range(3):
-        for u in range(8):
-            p.add(u, v, (-.5, .5, -1)[(v + u // 3) % 3])
-    m.sweep(part, pipe(r, 8), [add(at, (0, -1.25, 0)), add(at, (0, 1.25, 0))], p, 'lashing', smooth=True, up=up, cap=Paint(3, 3, ROPE, 1.5))
-
-
-TRUNK = (11.6, 1.0, 7.2)                                             # half width, height of the widest place over the bed, depth below it
-HOLLOW = ((-9.0, None), (-8.75, 1.7), (-7.3, .4), (-4.6, 0.0), (4.6, 0.0), (7.3, .4), (8.75, 1.7), (9.0, None))
-LOG_STATIONS = [.9, 3.0, 8.0, 13.0, 18.0, 23.0, 28.0, RUN[0], 33.5, 36.0, RUN[1], CHUTE_END - .1]
-
-
-def trunk_side(z, s):
-    """The bark's line from the rim down to the belly of the trunk, or to the grass where it lies on the ground."""
-    wide, mid, deep = TRUNK
-    y, h = chute_y(z), guard(z)
-    end = math.asin(min(1.0, max(0.0, (y + mid - .03) / deep)))
-    line = [(wide * math.sqrt(1 - ((h - mid) / 16) ** 2), h)]
-    line += [(wide * math.cos(end * k / 5), mid - deep * math.sin(end * k / 5)) for k in range(6)]
-    return [(s * x, y + v, z) for x, v in line]
-
-
-def log_slide():
-    m = Model('yukkuri_slide')
-    steps, panels, rails, chute = m.part('steps'), m.part('panels'), m.part('handrails'), m.part('chute')
-    # Treads: split trunks, each reaching back under the next.
-    for i, (z0, top) in enumerate(STEPS[:-1]):
-        split_log(m, steps, z0, z0 + 10.5, top, (9.7, 9.4, 9.8)[i], f'tread{i}', True)
-    split_log(m, steps, -12.0, -5.65, 16.0, 9.6, 'deck0', True)
-    split_log(m, steps, -5.55, .85, 16.0, 9.8, 'deck1')
-    # What they rest on: a pile of whole trunks.
-    for k, (z, y, r, reach) in enumerate(((-22.9, 2.0, 2.0, 9.2), (-14.7, 4.0, 4.0, 9.5), (-6.6, 4.0, 4.0, 9.1), (-10.7, 8.5, 2.05, 9.6), (-2.3, 9.1, 2.6, 9.3),
-                                          (-18.7, 1.4, 1.4, 9.4), (-1.3, 1.5, 1.5, 9.5))):
-        round_log(m, panels, (-reach, y + .03, z), (reach, y + .03, z), r, f'pile{k}', 10 if r > 3 else 8)
-    peeled = wood(6, 27, 'peeled', PLANK, 2.5, 'y', True)
-    for u in range(6):
-        peeled.col(u, (.5, .5, 0, -.5, -1, 0)[u])
-    for s in (-1, 1):
-        x = s * 11.2
-        for k, (z, top) in enumerate(((-35.6, 12.2), (-19.4, 19.6), (-10.9, 24.2), (-1.1, 24.2))):
-            round_log(m, rails, (x, .03, z), (x + s * .15, top, z + (.2, -.3, .1, 0)[k]), 1.5, f'post{k}', 8, up=(0, 0, 1))
-            rail = rail_y(z) - .9 if z < -12 else 21.3
-            lashing(m, rails, (x - s * .1, rail, z), 1.95, f'lash{k}')
-        inner = s * 9.75
-        for drop in (0, 6.2):                                        # peeled poles tied to the inside of the posts
-            lo, hi = (-37.4, 9.0 - drop), (-10.2, 22.05 - drop)
-            if drop:
-                lo = (-34.6, 10.35 - drop)
-            m.sweep(rails, pipe(.85, 6), [(inner, lo[1], lo[0]), (inner, hi[1], hi[0])], peeled, 'pole', smooth=True, cap=rings(2, 2, 'pole_end', bark=False))
-        for y in (21.3, 18.3):
-            m.sweep(rails, pipe(.8, 6), [(inner + s * .1, y, -13.0), (inner + s * .1, y, .8)], peeled, 'pole', smooth=True, cap=rings(2, 2, 'pole_end', bark=False))
-
-    # The chute: one thick trunk, hollowed out and rubbed smooth.
-    along = [0.0]
-    for a, b in zip(LOG_STATIONS, LOG_STATIONS[1:]):
-        along.append(along[-1] + math.hypot(b - a, chute_y(b) - chute_y(a)))
-    vs = [LENGTH * a / along[-1] for a in along]
-    inner = Paint(31, LENGTH, PLANK, 2.5)
-    grain = wood(31, LENGTH, 'hollow', PLANK, 2.5, 'y')
-    inner.px = grain.px
-    inner.grain('hollow+', .05, (4, 10), 'y', .5, .3)
-    for u, d in ((0, 0), (5, -.5), (6, -1), (7, -.5), (23, -.5), (24, -1), (25, -.5)):
-        inner.col(u, d)
-    r = rng('slid')
-    for x in range(9, 22):                                           # the way everybody slides
-        off = abs(x - 15)
-        for y in range(3, LENGTH):
-            if off < 5.5 * (y / LENGTH) ** .4 - r.random():
-                inner.add(x, y, .5 if off > 2 else 1)
-    for x, y0, y1 in ((8, 6, 17), (22, 20, 35), (3, 26, 38), (28, 8, 20)):
-        inner.shade(x, y0, x + 1, y1, -1)
-    rows = [[(x, chute_y(z) + (guard(z) if y is None else y), z) for x, y in HOLLOW] for z in LOG_STATIONS]
-    m.grid(chute, rows, inner, [0, 5, 7, 10, 21, 24, 26, 31], vs, lambda i, j, c: (-c[0] * .2, 1, 0), 'hollow', smooth=True,
-           smooth_rows=range(1, len(rows) - 1))
-    rim = Paint(3, LENGTH, PLANK, 3.5)
-    rim.grain('rim', .12, (2, 5), 'y', .5, .3)
-    rim.col(2, -1)
-    outer = bark(18, LENGTH, 'trunk')
-    outer.wrap = False
-    for u in range(7, 18):                                           # moss creeps up from where it lies in the grass
-        reach = 17 - abs(u - 12) + rng(f'moss{u}').randint(-2, 2)
-        for v in range(LENGTH - reach, LENGTH):
-            outer.set(u, v, LEAF, rng(f'm{u // 2}.{v // 2}').choice((1, 1.5, 1.5, 2)))
-    face = rings(26, 18, 'butt', cy=8, bark=False)
-    for s in (-1, 1):
-        side = [trunk_side(z, s) for z in LOG_STATIONS]
-        m.grid(chute, side, outer, [0, 5, 7, 10, 13, 16, 18], vs, lambda i, j, c, s=s: (s, -.2 if j == 0 else -.6 * j, 0), 'trunk', smooth=True,
-               smooth_rows=range(1, len(side) - 1))
-        m.grid(chute, [[(s * 9.0, line[0][1], line[0][2]), line[0]] for line in side], rim, [0, 3], vs, lambda i, j, c: (0, 1, 0), 'rim', smooth=False)
-        for z, n in ((LOG_STATIONS[0], -1), (LOG_STATIONS[-1], 1)):
-            y = chute_y(z)
-            half = trunk_side(z, s)
-            bottom = half[-1][1]
-            ring = half + ([(0.0, bottom, z)] if abs(half[-1][0]) > .01 else [])
-            ring += [(s * q, y + (guard(z) if v is None else v), z) for q, v in ((0.0, 0.0), (4.6, 0.0), (7.3, .4), (8.75, 1.7), (9.0, None))]
-            m.polygon(chute, ring, (0, 0, n), face, lambda q, y=y: (13 + q[0], 8.5 - (q[1] - y - 1)), 'butt')
-    # Two sawn-off branches, and the trunk it lies on.
-    for s, z, h, r, out in ((1, 11.5, .6, 1.7, (3.4, 1.7, 1.2)), (-1, 24.0, 1.2, 1.3, (2.6, 1.6, -1.0))):
-        foot = (s * 10.9, chute_y(z) + h, z)
-        round_log(m, chute, foot, add(foot, (s * out[0], out[1], out[2])), r, f'branch{s}', 8)
-    y = chute_y(17.0) + TRUNK[1] - TRUNK[2]
-    round_log(m, panels, (-13.4, y / 2 + .1, 17.0), (13.0, y / 2 + .1, 17.0), y / 2 + .05, 'cradle', 8)
-    return m
 
 
 # ---- joiner -----------------------------------------------------------------------------------------------------------
@@ -340,8 +169,5 @@ def joiner_slide():
     return m
 
 
-STYLES = {'log': log_slide, 'joiner': joiner_slide}
-
-
-def yukkuri_slide(style):
-    return STYLES[style](), collision(), {}
+def yukkuri_slide():
+    return joiner_slide(), collision(), {}

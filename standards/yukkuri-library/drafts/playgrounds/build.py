@@ -1,8 +1,7 @@
 """Playground equipment of the park: meshes, pixel textures, collision and data files.
 
 16 units = one block, +Y up; a facility is entered from -Z and fits its 3 x 2 x 3 (slide 3 x 2 x 5) block footprint. Each toy has its own
-module (tunnel.py, slide.py, trampoline.py, tub.py) built on the materials and mesh tools of surface.py. A toy may exist in more than one
-style; every style keeps the same collision, heights and moving part, so STYLE below can be changed alone and exported again.
+module (tunnel.py, slide.py, trampoline.py, tub.py) built on the materials and mesh tools of surface.py.
 Palettes come solely from item-icons/draw.py, so an item icon and its placed toy share their colours.
 --check verifies every export.
 """
@@ -22,9 +21,6 @@ ASSETS = ROOT / 'src/main/resources/assets/mcyukkuri'
 DATA = ROOT / 'src/main/resources/data/mcyukkuri'
 SOURCES = [Path(m.__file__).resolve() for m in (surface, tunnel, slide, trampoline, tub)]
 
-# The style that ships. ceramic_tunnel: glazed, brick; yukkuri_slide: log, joiner; yukkuri_trampoline: vinyl, timber; yukkuri_pool: enamel, cooper.
-STYLE = {'ceramic_tunnel': 'glazed', 'yukkuri_slide': 'log', 'yukkuri_trampoline': 'vinyl', 'yukkuri_pool': 'cooper', 'yukkuri_pool_juice': None}
-
 
 # ---- exports ----------------------------------------------------------------------------------------------------------
 PROPS = {'ceramic_tunnel': tunnel.ceramic_tunnel, 'yukkuri_slide': slide.yukkuri_slide, 'yukkuri_trampoline': trampoline.yukkuri_trampoline,
@@ -38,9 +34,9 @@ INGREDIENTS = {'ceramic_tunnel': ['brick'] * 6, 'yukkuri_slide': ['#logs'] * 4 +
                'yukkuri_trampoline': ['string'] * 4 + ['slime_ball', 'iron_ingot'], 'yukkuri_pool': ['#planks'] * 4 + ['iron_ingot']}
 
 
-def build(name, style=None):
+def build(name):
     """(mesh, bbmodel, png, collision, parts summary) of one prop."""
-    model, collision, extra = PROPS[name](style or STYLE[name])
+    model, collision, extra = PROPS[name]()
     mesh, bb, png = model.export(extra.get('origin'))
     summary = [{'name': p['name'], 'unit': p['unit'], 'triangles': len(p['tris'])} for p in model.parts]
     return mesh, bb, png, collision, summary
@@ -57,7 +53,7 @@ def outputs():
         result[path] = preserve_negative_zero_mesh_json(path, (json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n').encode())
     for name in PROPS:
         mesh, bb, png, collision, summary = build(name)
-        recipe[name] = ({'style': STYLE[name]} if STYLE[name] else {}) | {'parts': summary} | ({'collision': collision} if collision is not None else {})
+        recipe[name] = {'parts': summary} | ({'collision': collision} if collision is not None else {})
         texture = preserve_equivalent_png(ASSETS / f'textures/props/{name}.png', png)
         for folder in (HERE / 'assembled' / name, SNAPSHOT / 'selected' / name):
             emit(folder / f'{name}.bbmodel', bb)

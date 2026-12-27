@@ -407,24 +407,24 @@ def ceramic_tunnel():
 
 
 def yukkuri_slide():
-    """Slide: a wooden ladder up the left to a small deck, the pale worn chute running down to a flat run-out at the right."""
+    """Slide: plank stairs on the left, the pale worn chute curving down beside them to a flat run-out at the right."""
     i = Icon('yukkuri_slide')
-    i.rows(legend(o=(WOOD, 0), H=(PLANK, 4), h=(PLANK, 3), m=(PLANK, 2), s=(PLANK, 1), i=(WOOD, 0), I=(PLANK, 3), j=(WOOD, 2)), [
+    i.rows(legend(o=(WOOD, 0), W=(WOOD, 1), H=(PLANK, 4), h=(PLANK, 3), m=(PLANK, 2), s=(PLANK, 1)), [
         "................",
+        ".ooooooo........",
+        ".oHHHHHHoo......",
+        ".oWWWWWohHHo....",
+        ".oHHHHHomhHHo...",
+        ".oWWWWWosmhHHo..",
+        ".oHHHHHommshHHo.",
+        ".oWWWWWosoosmhHo",
+        ".oHHHHHoo..osmho",
+        ".oWWWWWo....osho",
+        ".oHHHHHo....ommo",
+        ".oWWWWWo....osmo",
+        ".oHHHHHo....ommo",
+        ".ooooooo....oooo",
         "................",
-        "..iooooo........",
-        "..jHHHHhoo......",
-        "..joooomHho.....",
-        "..jIIIj.omHho...",
-        "..j...j..omHho..",
-        "..jIIIj...omHho.",
-        "..j...j....omHo.",
-        "..jIIIj.....omho",
-        "..j...j......oHo",
-        "..jIIIj......omo",
-        "..j...j.....ohHo",
-        "..j...j.....ihmo",
-        "..i...i.....i.oo",
         "................",
     ])
     return i

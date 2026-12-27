@@ -1,7 +1,7 @@
 """Pictures and short films of the park's toys, old beside new from the same place (local preview only; nothing here is shipped).
 
 A perspective camera stands where a player stands: on grass, eyes 1.62 blocks up, the game's own entity light. The old models come from a
-Git ref, the new ones are built here in every style, so nothing has to be exported first. The bed sinks as
+Git ref, the new ones are built here, so nothing has to be exported first. The bed sinks as
 PlayBlockEntity.bedDepression does.
 
 Usage: preview.py <out dir> [--before origin/main] [--only NAME ...]      names: park and the keys of SHOTS and FILMS
@@ -122,34 +122,16 @@ def before_tree(ref, work):
     return load('block_props_preview', HERE.parent / 'block-props/preview.py').before_tree(ref, work)
 
 
-def build_styles(root):
-    """Every style of every toy written out as <name>.<style>, for one source tree."""
-    import slide, trampoline, tub, tunnel
+def build_now(root):
+    """Every toy as its source stands, for one source tree."""
     assets = Path(root) / 'src/main/resources/assets/mcyukkuri'
     for folder in ('yukkuri_props', 'textures/props'):
         (assets / folder).mkdir(parents=True, exist_ok=True)
-
-    def emit(name, mesh, png):
+    build = load('playgrounds_build', HERE / 'build.py')
+    for name in build.PROPS:
+        mesh, _, png, _, _ = build.build(name)
         (assets / f'yukkuri_props/{name}.json').write_text(json.dumps(mesh), encoding='utf-8')
         (assets / f'textures/props/{name}.png').write_bytes(png)
-    for name, module in (('ceramic_tunnel', tunnel), ('yukkuri_slide', slide), ('yukkuri_trampoline', trampoline), ('yukkuri_pool', tub)):
-        for style, make in module.STYLES.items():
-            mesh, _, png = make().export()
-            emit(f'{name}.{style}', mesh, png)
-    mesh, _, png = tub.yukkuri_pool_juice(None)[0].export()
-    emit('yukkuri_pool_juice', mesh, png)
-
-
-LOOKS = {   # toy -> [(label, style or None for the old one)]
-    'ceramic_tunnel': [('现在', None), ('新 1', 'glazed'), ('新 2', 'brick')],
-    'yukkuri_slide': [('现在', None), ('新 1', 'log'), ('新 2', 'joiner')],
-    'yukkuri_trampoline': [('现在', None), ('新 1', 'vinyl'), ('新 2', 'timber')],
-    'yukkuri_pool': [('现在', None), ('新 1', 'enamel'), ('新 2', 'cooper')],
-}
-
-
-def model(old, new, toy, style):
-    return (new, f'{toy}.{style}') if style else (old, toy)
 
 
 def body(who, x, y, z, yaw, scale=1.0):
@@ -166,14 +148,13 @@ SHOTS = {
 }
 
 
-def picture(old, new, toy, style, view):
+def picture(src, toy, view):
     label, eye, target, fov = next(v for v in SHOTS[toy] if v[0] == view)
-    src, name = model(old, new, toy, style)
-    items = [(src, name, 99, 0, (0, 0, 0), 1)]
+    items = [(src, toy, 99, 0, (0, 0, 0), 1)]
     if toy == 'yukkuri_trampoline' and view == 'far':
         items += [body(ADULT, -4, 8, 0, 200), body(YOUNG, 24, 0, 20, 150, .42)]
     elif toy == 'yukkuri_pool' and view == 'full':
-        items += [(old if style is None else new, 'yukkuri_pool_juice', 4, 0, (0, 0, 0), 1), body(ADULT, -9, 1, 3, 160)]
+        items += [(src, 'yukkuri_pool_juice', 4, 0, (0, 0, 0), 1), body(ADULT, -9, 1, 3, 160)]
     elif toy == 'yukkuri_slide' and view == 'far':
         items += [body(ADULT, 0, 16.3, -2, 180)]
     elif toy == 'yukkuri_slide' and view == 'steps':
@@ -188,9 +169,9 @@ PARK = {'yukkuri_trampoline': (-128, 0, 0), 'yukkuri_slide': (-32, 0, -16), 'cer
         'yarn_ball': (-66, 0, 60), 'glass_marble': (22, 0, 64)}
 
 
-def park(old, new, styles):
-    items = [(*model(old, new, toy, styles.get(toy) if styles else None), 99, 0, at, 1) for toy, at in PARK.items()]
-    items += [(new if styles else old, 'yukkuri_pool_juice', 3, 0, PARK['yukkuri_pool'], 1), body(ADULT, -128, 8, 0, 200),
+def park(src, balls):
+    items = [(balls if toy in ('yarn_ball', 'glass_marble') else src, toy, 99, 0, at, 1) for toy, at in PARK.items()]
+    items += [(src, 'yukkuri_pool_juice', 3, 0, PARK['yukkuri_pool'], 1), body(ADULT, -128, 8, 0, 200),
               body(YOUNG, 34, 0, 62, 230, .42), body(ADULT, 104, 0, 26, 200)]
     return shoot(items, (10, 40, 176), (10, 2, 0), (1240, 400), 36)
 
@@ -199,14 +180,13 @@ def park(old, new, styles):
 FPS = 20
 
 
-def bounce(old, new, toy, style, seconds=3.2):
+def bounce(src, toy, seconds=3.2):
     """An adult bounces three times; every landing presses the bed (PlayBlockEntity: two units, back in four ticks)."""
-    src, name = model(old, new, toy, style)
     height, speed, landed = 0.0, .42, -99
     for tick in range(int(seconds * FPS)):
         press = -2 * max(0, 1 - (tick - landed) / 4) ** 2
         y = 8 + height * 16 if height > 0 else 8 + press
-        yield shoot([(src, name, 99, 0, (0, 0, 0), 1, 'bed', press), body(ADULT, 0, y, 0, 200)], (18, 27, 44), (0, 15, 0), (400, 380), 58)
+        yield shoot([(src, toy, 99, 0, (0, 0, 0), 1, 'bed', press), body(ADULT, 0, y, 0, 200)], (18, 27, 44), (0, 15, 0), (400, 380), 58)
         height += speed
         speed = (speed - .08) * .98
         if height <= 0:
@@ -217,18 +197,15 @@ FILMS = {'yukkuri_trampoline': bounce}
 
 
 def work(job):
-    kind, *rest, old, new, out = job
-    old, new = R.Source(old), R.Source(new)
+    kind, toy, view, look, tree, before, out = job
+    src, out = R.Source(tree), Path(out)
     if kind == 'park':
-        label, styles = rest
-        park(old, new, styles).save(Path(out) / f'park-{label}.png')
+        park(src, R.Source(before)).save(out / f'park-{look}.png')
     elif kind == 'shot':
-        toy, style, view = rest
-        picture(old, new, toy, style, view).save(Path(out) / f'{toy}-{view}-{style or "old"}.png')
+        picture(src, toy, view).save(out / f'{toy}-{view}-{look}.png')
     else:
-        toy, style = rest
-        load('preview_tool', ROOT / 'scripts/preview.py').encode_video(FILMS[toy](old, new, toy, style), Path(out) / f'{toy}-film-{style or "old"}.mp4', FPS)
-    return ' '.join(str(r) for r in rest)
+        load('preview_tool', ROOT / 'scripts/preview.py').encode_video(FILMS[toy](src, toy), out / f'{toy}-film-{look}.mp4', FPS)
+    return f'{kind} {toy} {view} {look}'
 
 
 def main():
@@ -242,15 +219,13 @@ def main():
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         before, now = Path(tmp) / 'before', Path(tmp) / 'now'
         before_tree(args.before, before)
-        build_styles(now)
-        chosen = load('playgrounds_build', HERE / 'build.py').STYLE
-        jobs = [('park', 'old', None)] + [('park', style, chosen | {'yukkuri_slide': style}) for _, style in LOOKS['yukkuri_slide'][1:]]
-        jobs += [('shot', toy, style, view[0]) for toy, looks in LOOKS.items() for _, style in looks for view in SHOTS[toy]]
-        jobs += [('film', toy, style) for toy in FILMS for _, style in LOOKS[toy]]
+        build_now(now)
+        jobs = [('park', 'park', '')] + [('shot', toy, view[0]) for toy in SHOTS for view in SHOTS[toy]] + [('film', toy, '') for toy in FILMS]
         if args.only:
-            jobs = [j for j in jobs if {j[0], str(j[1])} & set(args.only)]
+            jobs = [j for j in jobs if {j[0], j[1]} & set(args.only)]
+        jobs = [(*j, look, tree, before, out) for j in jobs for look, tree in (('old', before), ('new', now))]
         with ProcessPoolExecutor(6) as pool:
-            for done in pool.map(work, [(*j, before, now, out) for j in jobs]):
+            for done in pool.map(work, jobs):
                 print(done, flush=True)
 
 

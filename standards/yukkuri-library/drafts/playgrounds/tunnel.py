@@ -1,12 +1,10 @@
 """The tunnel: a round pipe lying along z, with a raised collar at both mouths and a flat floor at y 3 inside.
 
-glazed: a thrown clay pipe. The barrel is bare terracotta with finger ridges, the collars were dipped in a cream glaze that has run
-        down in drops and chipped at the lips; two timber chocks keep it from rolling.
-brick:  a vault of bricks. Courses run along the barrel with lime mortar, a ring of upright bricks makes each mouth, single bricks are
-        burnt dark, pushed out or mossy, and brick footings hold it.
+A thrown clay pipe: the barrel is bare terracotta with finger ridges, the collars were dipped in a cream glaze that has run down in drops
+and chipped at the lips; two timber chocks keep it from rolling.
 """
 import math
-from surface import (ANKO, CREAM, IRON, LEAF, PAPER, PLANK, SAND, TERRA, WOOD, Model, Paint, add, boxes, end_grain, lerp, mul, rng, unit, wood)
+from surface import ANKO, CREAM, IRON, LEAF, PLANK, SAND, TERRA, WOOD, Model, Paint, add, boxes, end_grain, mul, rng, unit, wood
 
 CY, RO, RS, RB, FLOOR = 14.5, 14.5, 15.8, 13.0, 3.0
 TZ0, TZ1 = -22.0, 22.0
@@ -176,144 +174,5 @@ def chocks(m, part):
                                                   'north': ('chock_end', end), 'south': ('chock_end', end)})
 
 
-# ---- brick ------------------------------------------------------------------------------------------------------------
-def brick(p, u, v, w, h, r, base=1.5):
-    """One brick of w x h texels with its mortar on the right and below."""
-    tone = base + r.choice((-.5, 0, 0, 0, .5, .5))
-    burnt = r.random() < .08
-    for y in range(h):
-        for x in range(w):
-            if x == w - 1 or y == h - 1:
-                p.set(u + x, v + y, PAPER, .5 if r.random() < .8 else 0)
-            else:
-                p.set(u + x, v + y, *((ANKO, 1.5) if burnt else (TERRA, tone)))
-                if y == 0 or x == 0:
-                    p.add(u + x, v + y, .5)
-                if y == h - 2 and h > 3:
-                    p.add(u + x, v + y, -.5)
-    if r.random() < .3:
-        p.add(u + r.randint(0, w - 2), v + r.randint(0, h - 2), -1)
-
-
-def courses(p, key, w=4, length=8, base=1.5):
-    """Bricks lying along the pipe: courses `w` texels wide round it, every other one shifted by half a brick."""
-    r = rng(key)
-    q = Paint(p.h + length, p.w, PAPER, .5)                            # painted lying down, then turned
-    for k in range(math.ceil(p.w / w)):
-        for x in range(-(length // 2) * (k % 2), p.h + length, length):
-            brick(q, x, k * w, length, w, r, base)
-    for v in range(p.h):
-        for u in range(p.w):
-            p.px[v][u] = q.px[u][v]
-    return p
-
-
-def bricks():
-    m = Model('ceramic_tunnel')
-    part = m.part('pipe')
-    n, W = 21, 84
-    r = rng('vault')
-    barrel = courses(Paint(W, 32, TERRA), 'barrel')
-    for v in range(32):                                              # damp and moss climb from the ground
-        for u in range(W):
-            foot = min(u, W - 1 - u)
-            if foot < 8:
-                p = .5 - foot * .06
-                if barrel.px[v][u][0] is PAPER and r.random() < p + .15:
-                    barrel.set(u, v, LEAF, r.choice((1, 1.5, 2)))
-                elif r.random() < p * .4:
-                    barrel.set(u, v, LEAF, r.choice((1.5, 2)))
-                else:
-                    barrel.add(u, v, -.5 if foot < 4 else 0)
-    shell(m, part, [(-COLLAR_Z + .5, RO), (COLLAR_Z - .5, RO)], barrel, [0, 32], n, 'barrel', smooth=False)
-
-    # Upright bricks round each mouth: every one its own block, a few pushed out. All rings share the angles of the outer one.
-    count = 19
-    a0 = math.asin((.06 - CY) / RS)
-    angles = [a0 + (math.pi - 2 * a0) * k / count for k in range(count + 1)]
-    at = lambda rad, k: (rad * math.cos(angles[k]), max(.06, CY + rad * math.sin(angles[k])))
-    for sign in (-1, 1):
-        for k in range(count):
-            q = rng(f'ring{sign}.{k}')
-            rad = RS + q.choice((-.2, -.05, .1))
-            z_out, z_in = sign * (22.0 - q.choice((0, 0, .25, .5))), sign * (COLLAR_Z - q.choice((0, .3)))
-            face, top = Paint(4, 4, PAPER, .5), Paint(4, 6, PAPER, .5)
-            tone = 1.5 + q.choice((-.5, 0, 0, .5, .5))
-            for img in (face, top):
-                img.fill(0, 0, 3, img.h, TERRA, tone)
-                img.shade(0, 0, 1, img.h, .5)
-                img.shade(0, 0, 3, 1, .5)
-                img.shade(0, img.h - 1, 4, img.h, -.5)
-            if q.random() < .3:
-                top.add(q.randint(0, 2), q.randint(1, 4), -1)
-            if k in (0, count - 1):
-                for img in (face, top):
-                    img.set(3, q.randint(0, img.h - 1), LEAF, 2)
-                    img.set(q.randint(0, 2), img.h - 1, LEAF, 1.5)
-            f, t = m.reg(face, f'vf{sign}{k}'), m.reg(top, f'vt{sign}{k}')
-            a, b, i, j = at(rad, k), at(rad, k + 1), at(RB, k), at(RB, k + 1)
-            half = (angles[k] + angles[k + 1]) / 2
-            out = (math.cos(half), math.sin(half), 0)
-            p3 = lambda c, z: (c[0], c[1], z)
-            m.quad(part, [p3(a, z_out), p3(b, z_out), p3(j, z_out), p3(i, z_out)], (0, 0, sign), f, [(0, 0), (4, 0), (4, 4), (0, 4)])
-            m.quad(part, [p3(a, z_out), p3(b, z_out), p3(b, z_in), p3(a, z_in)], out, t, [(0, 0), (4, 0), (4, 6), (0, 6)])
-            m.quad(part, [p3(a, z_in), p3(b, z_in), p3(j, z_in), p3(i, z_in)], (0, 0, -sign), t, [(0, 5), (4, 5), (4, 6), (0, 6)])
-            for c, d, side, u in ((a, i, -1, 0), (b, j, 1, 3)):      # its sides, seen where the neighbour lies lower or further back
-                c = (c[0] + side * out[1] * .06, c[1] - side * out[0] * .06)     # a little inside its own brick
-                e = (lerp(c[0], d[0], .4), lerp(c[1], d[1], .4))
-                m.quad(part, [p3(c, z_out), p3(e, z_out), p3(e, z_in), p3(c, z_in)], (-side * out[1], side * out[0], 0), t,
-                       [(u, 0), (u + 1, 0), (u + 1, 6), (u, 6)])
-
-    walls = courses(Paint(68, 44, TERRA), 'vault', base=1.5)
-    depth_shade(walls)
-    for v in range(5, 39):
-        for u in range(68):
-            ramp, step = walls.px[v][u]
-            if ramp is PAPER:
-                walls.set(u, v, ANKO, 1.5 if min(v, 43 - v) < 9 else 0)
-            elif step < .3:
-                walls.set(u, v, ANKO, .5)
-    floor = courses(Paint(13, 44, TERRA), 'floor', w=4, length=8, base=2)
-    for v in range(44):
-        for u in range(4, 9):
-            floor.add(u, v, .5)
-    depth_shade(floor)
-    bore(m, part, walls, floor, [TZ0 + .3, *ZS[1:-1], TZ1 - .3], 17, 'bore', smooth=False)
-    for z, sign in ((TZ0 + .55, -1), (TZ1 - .55, 1)):                # the sill under the floor, a course of bricks on edge
-        sill = Paint(28, 3, PAPER, .5)
-        q = rng(f'sill{sign}')
-        for u in range(0, 28, 4):
-            brick(sill, u, 0, 4, 4, q, 2)
-        x = arch(RB, FLOOR, 4)[0][0] + 1
-        m.polygon(part, [(-x, .06, z), (x, .06, z), (x, FLOOR, z), (-x, FLOOR, z)], (0, 0, sign), sill, lambda p: (p[0] + 14, 3 - p[1]), f'sill{sign}')
-    footing(m, part)
-    return m
-
-
-def footing(m, part):
-    """Two courses of bricks along each side."""
-    r = rng('footing')
-    side, top = Paint(32, 3, PAPER, .5), Paint(3, 32, PAPER, .5)
-    for u in range(0, 32, 8):
-        brick(side, u, 0, 8, 4, r, 1)
-    lying = Paint(32, 4, PAPER, .5)
-    for u in range(-4, 32, 8):
-        brick(lying, u, 0, 8, 4, r, 2)
-    for v in range(32):
-        for u in range(3):
-            top.px[v][u] = lying.px[u][v]
-    for u in range(32):
-        if r.random() < .3:
-            side.set(u, 2, LEAF, 1.5)
-    end = Paint(4, 3, TERRA, 1.5).bevel()
-    for s in (-1, 1):
-        lo, hi = sorted((s * 6.6, s * 10.0))
-        m.box(part, (lo, 0, -15.9), (hi, 2.8, 15.9), {'up': ('foot_top', top), ('east' if s > 0 else 'west'): ('foot_side', side),
-                                                       'north': ('foot_end', end), 'south': ('foot_end', end)})
-
-
-STYLES = {'glazed': glazed, 'brick': bricks}
-
-
-def ceramic_tunnel(style):
-    return STYLES[style](), collision(), {}
+def ceramic_tunnel():
+    return glazed(), collision(), {}

@@ -126,9 +126,9 @@ def rgb_ramp(name):
     return [c if not isinstance(c, str) else tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in kit.ramp(name)]
 
 
-IRON, DRUM, INK, GOLD, TERRA, TEAL = (rgb_ramp(n) for n in ('IRON', 'DRUM', 'INK', 'GOLDC', 'TERRA', 'TEAL'))
-WOOD, PLANK, ROPE, CREAM, WHITE, SKY = (rgb_ramp(n) for n in ('WOOD', 'PLANK', 'ROPE', 'CREAM', 'WHITE', 'SKY'))
-LEAF, AMBER, JUICE, ANKO, PAPER, SAND = (rgb_ramp(n) for n in ('LEAF', 'AMBER', 'JUICE', 'ANKO', 'PAPER', 'SAND'))
+IRON, DRUM, INK, GOLD, TERRA = (rgb_ramp(n) for n in ('IRON', 'DRUM', 'INK', 'GOLDC', 'TERRA'))
+WOOD, PLANK, ROPE, CREAM = (rgb_ramp(n) for n in ('WOOD', 'PLANK', 'ROPE', 'CREAM'))
+LEAF, AMBER, JUICE, ANKO, SAND = (rgb_ramp(n) for n in ('LEAF', 'AMBER', 'JUICE', 'ANKO', 'SAND'))
 RED = rgb_ramp('RED')
 RUST = [TERRA[0], TERRA[1], AMBER[2]]
 

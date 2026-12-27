@@ -1,6 +1,6 @@
 # 大型游具游戏接入
 
-选用[大型游具制作源](../../../standards/yukkuri-library/drafts/playgrounds/README.md)的四件游具和澡盆的橙汁液面网格（每件用哪种做法见制作源的 `build.py`）。`selected/<ID>/` 保存当前 `.bbmodel`、三角网格和贴图图集；`manifest.json` 登记制作输入、选用快照和运行文件指纹。
+选用[大型游具制作源](../../../standards/yukkuri-library/drafts/playgrounds/README.md)的四件游具和澡盆的橙汁液面网格。`selected/<ID>/` 保存当前 `.bbmodel`、三角网格和贴图图集；`manifest.json` 登记制作输入、选用快照和运行文件指纹。
 
 | ID | 用途与实际过程 |
 | --- | --- |
