@@ -1,0 +1,29 @@
+{
+  "id": "teary_pant_new",
+  "label": "含泪喘嘴（嘴重画）",
+  "about": "喘不过气、被拖累、过热时的脸，只换了嘴。",
+  "recipe": {
+    "source": "drafts/face-parts/author.py",
+    "eye": "eye.horrified",
+    "brow": "brow.worry_calm",
+    "blush": "blush.normal",
+    "tear": "tear.pool",
+    "mouth": "mouth.pant",
+    "effect": "effect.none"
+  },
+  "parts": {
+    "face_eye_left": "expressions/parts/6662f16214fba20b606f.png",
+    "face_eye_right": "expressions/parts/6662f16214fba20b606f.png",
+    "face_brow_left": "expressions/parts/e77797ddf6d06dfc532d.png",
+    "face_brow_right": "expressions/parts/2209438ee68cdc39944a.png",
+    "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
+    "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
+    "face_tear_left": "expressions/parts/b4de304488d21cfb7dc4.png",
+    "face_tear_right": "expressions/parts/b62de104d6bc1525861d.png",
+    "face_mouth": "drafts/face-parts/parts/b07b7d092167f46075f6.png",
+    "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
+  },
+  "open_mouth": true,
+  "status": "draft",
+  "origin": "project design"
+}

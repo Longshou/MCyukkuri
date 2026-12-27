@@ -1,0 +1,29 @@
+{
+  "id": "winded_squeeze",
+  "label": "挤着眼喘",
+  "about": "两眼使劲挤着，张着嘴大口喘。",
+  "recipe": {
+    "source": "drafts/face-parts/author.py",
+    "eye": "eye.squeeze",
+    "brow": "brow.worry_calm",
+    "blush": "blush.flush",
+    "tear": "tear.none",
+    "mouth": "mouth.pant",
+    "effect": "effect.none"
+  },
+  "parts": {
+    "face_eye_left": "expressions/parts/f0a73afebc16f9a314ae.png",
+    "face_eye_right": "expressions/parts/2fe4bd43ffea53b76344.png",
+    "face_brow_left": "expressions/parts/e77797ddf6d06dfc532d.png",
+    "face_brow_right": "expressions/parts/2209438ee68cdc39944a.png",
+    "face_blush_left": "expressions/parts/cef8e0a1ebaf2b15b078.png",
+    "face_blush_right": "expressions/parts/088dd556db919dec1f3b.png",
+    "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_mouth": "drafts/face-parts/parts/b07b7d092167f46075f6.png",
+    "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
+  },
+  "open_mouth": true,
+  "status": "draft",
+  "origin": "project design"
+}

@@ -27,15 +27,26 @@ def tear(start, *rows): return grid(15, 16, start, *rows)
 
 # Part id -> rows. Both eyes take the same rows, PAIRS says otherwise; a tear is mirrored for the right side. A predator gets the exporter's fangs in an open mouth.
 ART = {
+    # Out of breath: the open beat, taller than it is wide (wide at the top it reads as a laugh); the other beat is mouth.small_slack_open.
+    'mouth.pant': mouth(3, '.....AAAA.....', '....AMMMMA....', '....AMMMMA....', '....AMMMMA....', '....AMTTMA....', '....ATTTTA....', '.....AAAA.....'),
 }
 # Pairs of parts that differ from side to side.
 PAIRS = {}
 # id: (label, what it says, eye, brow, blush, tear, mouth, effect)
 FACES = {
+    'teary_pant_new': ('含泪喘嘴（嘴重画）', '喘不过气、被拖累、过热时的脸，只换了嘴。', 'horrified', 'worry_calm', 'normal', 'pool', 'pant', 'none'),
+    'winded_heavy': ('眼皮发沉，张嘴喘', '累得眼皮往下耷，张着嘴一口一口喘。', 'lid_heavy', 'worry_calm', 'flush', 'none', 'pant', 'none'),
+    'winded_heavy_b': ('眼皮发沉，张嘴喘（合上一点）', '累得眼皮往下耷，张着嘴一口一口喘。', 'lid_heavy', 'worry_calm', 'flush', 'none', 'small_slack_open', 'none'),
+    'winded_squeeze': ('挤着眼喘', '两眼使劲挤着，张着嘴大口喘。', 'squeeze', 'worry_calm', 'flush', 'none', 'pant', 'none'),
+    'winded_squeeze_b': ('挤着眼喘（合上一点）', '两眼使劲挤着，张着嘴大口喘。', 'squeeze', 'worry_calm', 'flush', 'none', 'small_slack_open', 'none'),
+    'winded_open': ('睁着眼喘', '眼睛还亮着，张着嘴喘，像刚玩完。', 'neutral', 'worry_calm', 'flush', 'none', 'pant', 'none'),
+    'winded_open_b': ('睁着眼喘（合上一点）', '眼睛还亮着，张着嘴喘，像刚玩完。', 'neutral', 'worry_calm', 'flush', 'none', 'small_slack_open', 'none'),
 }
 # Page -> [(what is asked for, the scene, the face shown there now, the proposals[, the one form it is about])]. A proposal is a face, `face@degrees` with the body
 # turned that far, or `face>face` for two beats after each other.
 PAGES = {
+    'winded': [('推完喘气', '相扑刚分出胜负，两只都站着喘，还没露出输赢。', 'confused', ['winded_heavy>winded_heavy_b', 'winded_squeeze>winded_squeeze_b', 'winded_open>winded_open_b'])],
+    'mouth': [('含泪喘气', '跑不动、被牵绳拖累、热坏了、被按住时。', 'teary_pant', ['teary_pant_new'])],
 }
 
 
