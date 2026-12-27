@@ -44,6 +44,41 @@ public final class PersonMath {
     /** Past its room a person fades from the mind over this distance (blocks). */
     private static final double FADES = 9;
 
+    /** A person this near (blocks) is met: about the distance one talks at. */
+    public static final double NEAR = 7;
+    /** Somebody this close behind (blocks), both on the move the same way, may be following. */
+    private static final double TRAIL_NEAR = 5;
+    /** The least pace (blocks a second) that counts as going somewhere. */
+    private static final double TRAIL_PACE = .4;
+
+    /** What it does about a person it has turned to look at. */
+    public enum Answer { GREET, CURIOUS, BEG, SHOW_OFF, WARY, SLIP }
+
+    /**
+     * Who it is decides it, and there is always an answer, never a warning.
+     *
+     * @param offered food in the person's hand that it would ask for
+     * @param cocky   bold enough and looking down on them
+     */
+    public static Answer answer(Attitude attitude, boolean offered, boolean cocky) {
+        if (attitude == Attitude.KEEP_OFF) return Answer.SLIP;
+        if (offered || attitude == Attitude.INGRATIATE) return Answer.BEG;
+        if (cocky) return Answer.SHOW_OFF;
+        if (attitude == Attitude.CURIOUS) return Answer.CURIOUS;
+        return attitude == Attitude.EASY ? Answer.GREET : Answer.WARY;
+    }
+
+    /**
+     * This moment it is being followed: the person is close, the body is going away from them and they are coming after it.
+     * {@code away} and {@code after} are the two paces (blocks a second) along the line from the person to the body.
+     */
+    public static boolean trails(double distance, double away, double after) {
+        return distance < TRAIL_NEAR && away > TRAIL_PACE && after > TRAIL_PACE;
+    }
+
+    /** How long (ticks) it must be followed before it says so: ten seconds for a timid one, twenty for a bold one. */
+    public static int followPatience(double bold) { return 200 + (int) Math.round(200 * bold); }
+
     /** Severity rank of harm reasons so a stranger blow never downgrades an already-remembered self/kin/friend blow by the same person. */
     public static int harmRank(String kind) {
         return switch (kind == null ? "" : kind) {
@@ -74,10 +109,11 @@ public final class PersonMath {
             case EASY -> .22 + .75 * r.familiar - .45 * felt + .12 * r.quiet - (r.harmed ? .25 : 0);
             case CURIOUS -> .18 + .42 * r.curious - .55 * felt - .18 * r.quiet - (r.harmed ? .30 : 0);
             case WARY -> .12 + .50 * felt * (1 - .4 * r.familiar) + (r.harmed ? .15 : 0);
-            case KEEP_OFF -> .95 * felt - .22 * r.bold - .08 - .18 * r.insolence;
+            // Only the badly frightened give a person up at once; one that was harmed by them needs less.
+            case KEEP_OFF -> .95 * felt - .22 * r.bold - .20 - .18 * r.insolence + (r.harmed ? .12 : 0);
             case GUARD -> r.care <= 0 ? -1 : r.care * (.25 + .60 * r.bold) + .15 * felt * r.care - .35 * r.familiar;
             case INGRATIATE -> r.offered > 0 ? .15 + .75 * r.offered - .30 * felt
-                    : !r.owned && !r.harmed && r.timid >= .65 && felt >= .18 && felt < .68 ? .12 + .35 * r.timid * (1 - .3 * felt) : -1;
+                    : !r.owned && !r.harmed && r.timid >= .65 && felt >= .18 && felt < .68 ? .26 + .35 * r.timid * (1 - .3 * felt) : -1;
         };
     }
 

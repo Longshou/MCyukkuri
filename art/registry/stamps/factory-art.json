@@ -47,9 +47,9 @@
   ],
   "reads": {
     "files": {
-      "src/main/resources/assets/mcyukkuri/lang/en_us.json": "3dd259c9196c34e0581987ec6d9cd09f10ecd3a2",
-      "src/main/resources/assets/mcyukkuri/lang/ja_jp.json": "9555f5c2f28872e21451c297c7e5037934dc747f",
-      "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "b6020bb1496c96f622a9bca3371fd698ea39fd10"
+      "src/main/resources/assets/mcyukkuri/lang/en_us.json": "bda39477232f9e9dd8533f362278cd32eab976c5",
+      "src/main/resources/assets/mcyukkuri/lang/ja_jp.json": "89d7363bf1d2f0aaf6134b92f8fd7124bb263ab9",
+      "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "3aa6a1e71f065934cd39a8fba29b55ccae0a4dba"
     }
   },
   "listed": {
@@ -68,7 +68,7 @@
     "src/main/resources/assets/mcyukkuri/sounds/voice": "6a8c26d5fb4a",
     "src/main/resources/assets/mcyukkuri/sounds/voice/native": "e380b3be7138",
     "src/main/resources/assets/mcyukkuri/sounds/voice/native112": "d89dedb5c3fe",
-    "src/main/resources/assets/mcyukkuri/sounds/voice/original": "8df169cdc28f",
+    "src/main/resources/assets/mcyukkuri/sounds/voice/original": "4e8f6b7cd588",
     "src/main/resources/assets/mcyukkuri/textures": "e94c6208c418",
     "src/main/resources/assets/mcyukkuri/textures/block": "5066ab3e5242",
     "src/main/resources/assets/mcyukkuri/textures/effects": "0a26722fc80a",
@@ -152,7 +152,7 @@
     "src/main/resources/data/mcyukkuri/loot_table": "2a12da17d27c",
     "src/main/resources/data/mcyukkuri/loot_table/blocks": "4efb38b287c5",
     "src/main/resources/data/mcyukkuri/neoforge": "9bf444f77d18",
-    "src/main/resources/data/mcyukkuri/neoforge/biome_modifier": "10e02d4a8ec3",
+    "src/main/resources/data/mcyukkuri/neoforge/biome_modifier": "4bd2302b7043",
     "src/main/resources/data/mcyukkuri/playgrounds": "f9bb54753505",
     "src/main/resources/data/mcyukkuri/recipe": "d2ed9a4e5a9a",
     "src/main/resources/data/mcyukkuri/shelters": "3f597a51dac1",
@@ -166,8 +166,10 @@
     "src/main/resources/data/mcyukkuri/tags": "7ae59ee4afa7",
     "src/main/resources/data/mcyukkuri/tags/item": "467be4d8f656",
     "src/main/resources/data/mcyukkuri/tags/worldgen": "2d2bfc5c7a6b",
-    "src/main/resources/data/mcyukkuri/tags/worldgen/biome": "cdec18cb39cf",
-    "src/main/resources/data/mcyukkuri/worldgen": "da8be4028dfb",
+    "src/main/resources/data/mcyukkuri/tags/worldgen/biome": "1b8752ffd895",
+    "src/main/resources/data/mcyukkuri/worldgen": "da85f6981bfc",
+    "src/main/resources/data/mcyukkuri/worldgen/configured_feature": "fd405adc89e9",
+    "src/main/resources/data/mcyukkuri/worldgen/placed_feature": "fd405adc89e9",
     "src/main/resources/data/mcyukkuri/worldgen/structure": "313d5f5f4e46",
     "src/main/resources/data/mcyukkuri/worldgen/structure_set": "a082fda41310",
     "src/main/resources/data/mcyukkuri/worldgen/template_pool": "05cfbe283381",

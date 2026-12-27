@@ -12,5 +12,11 @@ public final class PersonAttack {
         return (int) Math.round(BASE_COOLDOWN_TICKS + 12 * (t.patient() - .5) - 10 * (t.boldness() / 100.0 - .5));
     }
 
+    /** Few strike a person: the really bold, or a parent with its young beside it. The others run, cower or cry. */
+    public static boolean dares(int boldness, boolean forYoung) { return forYoung || boldness >= 70; }
+
+    /** Blows at a person before its fight is over. */
+    public static int blows(int boldness) { return boldness >= 85 ? 2 : 1; }
+
     private PersonAttack() {}
 }
