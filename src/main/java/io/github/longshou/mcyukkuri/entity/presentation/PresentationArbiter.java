@@ -17,6 +17,7 @@ import io.github.longshou.mcyukkuri.life.YukkuriLife;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
+import io.github.longshou.mcyukkuri.motor.action.Breathe;
 import io.github.longshou.mcyukkuri.motor.action.GlassPress;
 import io.github.longshou.mcyukkuri.motor.action.Pin;
 import io.github.longshou.mcyukkuri.motor.surface.Occupancy;
@@ -517,7 +518,7 @@ public final class PresentationArbiter {
         if(!reaction.isEmpty()&&!angerOnFlight(e,reaction)&&!distressOnHunt(e,reaction))return comfort(e,reaction(reaction));
         if(e.body().dying()){overrideNow=true;return physical("death");}
         // Out of breath after an effort (motor Breathe) it pants, whatever it feels about it.
-        if(YukkuriAction.CATCH_BREATH.id().equals(clip))return physicalFace(clipFace(clip,start));
+        if(YukkuriAction.CATCH_BREATH.id().equals(clip))return physicalFace(from("clip",clip,Breathe.face(e)));
         String leakFace=e.mind().leakFace();
         if(!leakFace.isEmpty())return reflexFace(from("leak","",leakFace));
         // Pain outranks the chase, but a body fighting on through one light wound keeps its fighting face (HD-04).
@@ -657,8 +658,7 @@ public final class PresentationArbiter {
     /**
      * The face of a body out of breath: the pant is a background body state, so the face it wears is the one its current feeling
      * already gives it (a frightened runner gasps on its panic or terror face, a mourner on its sorrow), and a body feeling nothing
-     * keeps the mouth's own grip while it carries, else shows the state table's exhaust face (teary_pant, the registry face tagged
-     * exhausted). The work face is never a fallback (E3): it stays with the body that really exerts itself. A fleeing body keeps its
+     * keeps the mouth's own grip while it carries, else pants as spent as it is ({@link Breathe#face}). The work face is never a fallback (E3): it stays with the body that really exerts itself. A fleeing body keeps its
      * fright over an angry look (HD-04).
      */
     private String breathless(YukkuriEntity e) {
@@ -669,7 +669,8 @@ public final class PresentationArbiter {
         // A calm band member out of breath keeps its rough look: fatigue alone never pulls it into a crying face (E1/E5).
         String rest = BanditLook.restCondition(e);
         if (rest != null) return physicalFace(from("activity", e.getBehaviorId(), EcologyPresentation.bandRestFace(e)));
-        return physical("breathless");
+        exempt = StateOverrides.bypass("breathless");
+        return from("state", "breathless", Breathe.face(e));
     }
 
     /** A real blow from the opponent this body is still fighting (peer, person, or predator), never a contest shove or unrelated damage. */
