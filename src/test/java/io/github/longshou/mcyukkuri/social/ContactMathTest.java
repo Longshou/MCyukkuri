@@ -76,6 +76,12 @@ class ContactMathTest {
         assertTrue(playerTired(.55f, 20));
         assertTrue(playerTired(1.0f, 8));
         assertFalse(playerTired(.85f, 18));
+        // Blow/squeeze/scold of yukkuri blocks comfort; falling/fire lowers health (tired, never angry); non-yukkuri combat gives angry.
+        assertNull(comfortReason(true, true, .30f, 4), "saw mistreatment of yukkuri never comforts");
+        assertNull(comfortReason(true, false, .30f, 20));
+        assertEquals("player_angry", comfortReason(false, true, 1.0f, 20));
+        assertEquals("player_tired", comfortReason(false, false, .50f, 20), "hurt from fall/fire counts as tired, not angry");
+        assertNull(comfortReason(false, false, .85f, 18));
         assertTrue(comfortStayTicks(new Temperament(40, 80, 50, 90, 85)) > comfortStayTicks(new Temperament(40, 80, 50, 25, 25)));
 
         // Population check: only a minority qualify (strays > wild; pets highest).

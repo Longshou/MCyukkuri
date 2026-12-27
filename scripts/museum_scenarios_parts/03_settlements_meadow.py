@@ -1256,7 +1256,7 @@ add('street_contact', 'meadow', '街头流浪油主动找人、犹豫偷看与�
         yk('alice', 5.2, -1.6, 'sc_cold', uuid=_SC_IDS['cold'], label='冷淡胆小', nutrition=85, energy=95,
            boldness=18, friendliness=18, intelligence=55, self_control=55, attachment=20, yaw=-65,
            extra='YukkuriPet:{TownRoots:1b}'),
-        yk('myon', 0.5, -5.8, 'sc_crowd', uuid=_SC_IDS['crowd'], label='观望不挤', nutrition=85, energy=95,
+        yk('myon', 0.5, -4.8, 'sc_crowd', uuid=_SC_IDS['crowd'], label='观望不挤', nutrition=85, energy=95,
            boldness=30, friendliness=78, intelligence=50, self_control=60, attachment=72, yaw=0,
            extra='YukkuriPet:{TownRoots:1b}'),
         yk('chen', 1.6, 2.2, 'sc_comfort', uuid=_SC_IDS['comfort'], label='天真善良', nutrition=88, energy=95,

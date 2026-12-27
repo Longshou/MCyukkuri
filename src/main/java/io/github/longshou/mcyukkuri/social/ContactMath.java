@@ -116,9 +116,17 @@ public final class ContactMath {
         return (int) Math.round(Math.clamp(base * shift, 16000, 42000));
     }
 
-    /** Visible tired/wounded cue from a player's health or hunger. */
+    /** Visible tired/wounded cue from a player's health or hunger (falls/fire lower health and count as tired/hurt, not angry). */
     public static boolean playerTired(float healthRatio, int foodLevel) {
         return healthRatio <= TIRED_HEALTH_RATIO || foodLevel <= TIRED_FOOD_LEVEL;
+    }
+
+    /** Single comfort reason: never after witnessed harm/squeeze/scold of yukkuri; angry only for non-yukkuri combat. */
+    public static String comfortReason(boolean sawYukkuriHarm, boolean foughtNonYukkuri, float healthRatio, int foodLevel) {
+        if (sawYukkuriHarm) return null;
+        if (foughtNonYukkuri) return "player_angry";
+        if (playerTired(healthRatio, foodLevel)) return "player_tired";
+        return null;
     }
 
     /**

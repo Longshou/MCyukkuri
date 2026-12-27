@@ -26,6 +26,9 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -76,9 +79,10 @@ public final class PersonAwareness {
     private Greeting greeting = Greeting.NONE;
     private UUID nearId, metId;
     private long nearAt, metAt;
-    /** Runtime per-person memory for stray request cooldowns (~1 day), once-a-day comfort, and witnessed player fights. */
+    /** Per-person memories persisted in {@code YukkuriPerson} (cooldown, once-a-day comfort, witnessed mistreatment) plus short runtime fight memory. */
     private final Map<UUID, Long> askCooldowns = new HashMap<>();
     private final Map<UUID, Long> comfortedAt = new HashMap<>();
+    private final Map<UUID, Long> sawYukkuriHarmAt = new HashMap<>();
     private final Map<UUID, Long> witnessedFightAt = new HashMap<>();
     private UUID askingFor, pushedBy;
     /** Where this body and the one behind it were at the last look, and whether being followed has been answered. */
@@ -183,39 +187,67 @@ public final class PersonAwareness {
         approach(now);
     }
 
-    /** Witness principle: record a player's combat only while this body actively sees or hears it. */
+    /** Witness principle: record a player's combat (non-yukkuri) or mistreatment of a yukkuri via shared sight/hearing. */
     public static void playerStruck(AttackEntityEvent event) {
         if (event.isCanceled() || !(event.getEntity().level() instanceof ServerLevel level)) return;
         Player player = event.getEntity();
         if (player.isSpectator() || player.isInvisible() || !(event.getTarget() instanceof LivingEntity target) || !target.isAlive()) return;
+        if (target instanceof YukkuriEntity victim) {
+            noteSawMistreatment(victim, player.getUUID(), Cue.BLOW);
+            return;
+        }
         Vec3 blowAt = target.getEyePosition();
         for (var other : level.getEntitiesOfClass(YukkuriEntity.class, player.getBoundingBox().inflate(ContactMath.COMFORT_RANGE))) {
-            if (other == target || !Senses.awake(other) || !other.person().minds()) continue;
+            if (!Senses.awake(other) || !other.person().minds()) continue;
             if (Senses.sees(other, player) || Senses.perceives(other, blowAt, null, Cue.BLOW) != null)
                 other.person().noteWitnessedFight(player.getUUID());
         }
     }
 
-    public void noteWitnessedFight(UUID playerId) {
+    /** Records that {@code playerId} blew, squeezed, or scolded {@code victim} for the victim and every awake witness seeing or hearing it. */
+    public static void noteSawMistreatment(YukkuriEntity victim, UUID playerId, Cue cue) {
+        if (victim == null || playerId == null || !(victim.level() instanceof ServerLevel level)) return;
+        victim.person().noteSawYukkuriHarm(playerId);
+        Vec3 at = victim.getEyePosition();
+        for (var other : level.getEntitiesOfClass(YukkuriEntity.class, victim.getBoundingBox().inflate(ContactMath.COMFORT_RANGE))) {
+            if (other == victim || !Senses.awake(other) || !other.person().minds()) continue;
+            if (Senses.sees(other, victim) || Senses.perceives(other, at, null, cue) != null)
+                other.person().noteSawYukkuriHarm(playerId);
+        }
+    }
+
+    public void noteSawYukkuriHarm(UUID playerId) {
         if (playerId == null) return;
+        long now = now();
+        sawYukkuriHarmAt.put(playerId, now);
+        witnessedFightAt.remove(playerId);
+        pruneMaps(now);
+    }
+
+    public boolean sawYukkuriHarm(UUID playerId) {
+        if (playerId == null) return false;
+        Long at = sawYukkuriHarmAt.get(playerId);
+        return at != null && now() - at < ContactMath.DAY_TICKS;
+    }
+
+    public void noteWitnessedFight(UUID playerId) {
+        if (playerId == null || sawYukkuriHarm(playerId)) return;
         long now = now();
         witnessedFightAt.put(playerId, now);
         pruneMaps(now);
         if (comfortReady(playerId)) body.drive().urgent();
     }
 
-    /** Witness principle: record a player's combat only while this body actively sees the player fighting. */
+    /** Witness principle: record real combat against a non-yukkuri (never falls/fire/environment damage). */
     private void observePlayerCombat(Player player, long now) {
         if (!Senses.sees(body, player)) return;
         int hurtMob = player.getLastHurtMobTimestamp();
         int hurtBy = player.getLastHurtByMobTimestamp();
-        boolean fought = player.hurtTime > 0
-                || hurtMob > 0 && player.tickCount - hurtMob <= 15
-                || hurtBy > 0 && player.tickCount - hurtBy <= 15;
-        if (fought) {
-            witnessedFightAt.put(player.getUUID(), now);
-            pruneMaps(now);
-        }
+        LivingEntity struck = player.getLastHurtMob();
+        LivingEntity attacker = player.getLastHurtByMob();
+        boolean hitOther = struck != null && !(struck instanceof YukkuriEntity) && hurtMob > 0 && player.tickCount - hurtMob <= 15;
+        boolean hitByOther = attacker != null && !(attacker instanceof YukkuriEntity) && hurtBy > 0 && player.tickCount - hurtBy <= 15;
+        if (hitOther || hitByOther) noteWitnessedFight(player.getUUID());
     }
 
     /** Also watch an own pet's owner for visible combat without adding the owner to stranger {@code fix()}. */
@@ -230,7 +262,53 @@ public final class PersonAwareness {
     private void pruneMaps(long now) {
         if (askCooldowns.size() > 16) askCooldowns.values().removeIf(until -> now >= until);
         if (comfortedAt.size() > 16) comfortedAt.values().removeIf(at -> now - at >= ContactMath.DAY_TICKS);
+        if (sawYukkuriHarmAt.size() > 16) sawYukkuriHarmAt.values().removeIf(at -> now - at >= ContactMath.DAY_TICKS);
         if (witnessedFightAt.size() > 16) witnessedFightAt.values().removeIf(at -> now - at > ContactMath.WITNESS_FIGHT_MEMORY);
+    }
+
+    // ---- persistence -------------------------------------------------------------------------------------------------------------
+
+    public void save(CompoundTag root) {
+        long now = now();
+        askCooldowns.values().removeIf(until -> now >= until);
+        comfortedAt.values().removeIf(at -> now - at >= ContactMath.DAY_TICKS);
+        sawYukkuriHarmAt.values().removeIf(at -> now - at >= ContactMath.DAY_TICKS);
+        if (askCooldowns.isEmpty() && comfortedAt.isEmpty() && sawYukkuriHarmAt.isEmpty()) return;
+        CompoundTag tag = new CompoundTag();
+        writeMap(tag, "AskCooldowns", "Until", askCooldowns);
+        writeMap(tag, "ComfortedAt", "At", comfortedAt);
+        writeMap(tag, "SawYukkuriHarm", "At", sawYukkuriHarmAt);
+        root.put("YukkuriPerson", tag);
+    }
+
+    public void load(CompoundTag root) {
+        askCooldowns.clear();
+        comfortedAt.clear();
+        sawYukkuriHarmAt.clear();
+        if (!root.contains("YukkuriPerson", Tag.TAG_COMPOUND)) return;
+        CompoundTag tag = root.getCompound("YukkuriPerson");
+        readMap(tag, "AskCooldowns", "Until", askCooldowns);
+        readMap(tag, "ComfortedAt", "At", comfortedAt);
+        readMap(tag, "SawYukkuriHarm", "At", sawYukkuriHarmAt);
+    }
+
+    private static void writeMap(CompoundTag tag, String listKey, String timeKey, Map<UUID, Long> map) {
+        if (map.isEmpty()) return;
+        ListTag list = new ListTag();
+        for (var e : map.entrySet()) {
+            CompoundTag item = new CompoundTag();
+            item.putUUID("Id", e.getKey());
+            item.putLong(timeKey, e.getValue());
+            list.add(item);
+        }
+        tag.put(listKey, list);
+    }
+
+    private static void readMap(CompoundTag tag, String listKey, String timeKey, Map<UUID, Long> map) {
+        for (Tag raw : tag.getList(listKey, Tag.TAG_COMPOUND)) {
+            CompoundTag item = (CompoundTag) raw;
+            if (item.hasUUID("Id")) map.put(item.getUUID("Id"), item.getLong(timeKey));
+        }
     }
 
     // ---- stray contact requests & once-a-day 「慢慢来」 comfort -----------------------------------------------------------------
@@ -288,16 +366,15 @@ public final class PersonAwareness {
         pruneMaps(now);
     }
 
-    /** Visible tired/angry reason for {@code player}, or null. Respects witness principle for fights. */
+    /** Visible tired/angry reason for {@code player}, or null. Respects witness principle and never comforts after mistreating yukkuri. */
     public String comfortReason(Player player) {
         if (player == null || !player.isAlive() || player.isSpectator() || player.isInvisible()) return null;
         long now = now();
         Long fought = witnessedFightAt.get(player.getUUID());
-        if (fought != null && now - fought <= ContactMath.WITNESS_FIGHT_MEMORY) return "player_angry";
+        boolean foughtNonYukkuri = fought != null && now - fought <= ContactMath.WITNESS_FIGHT_MEMORY;
         float healthRatio = player.getHealth() / Math.max(1f, player.getMaxHealth());
         int food = player.getFoodData().getFoodLevel();
-        if (ContactMath.playerTired(healthRatio, food)) return "player_tired";
-        return null;
+        return ContactMath.comfortReason(sawYukkuriHarm(player.getUUID()), foughtNonYukkuri, healthRatio, food);
     }
 
     /** Returns a perceived player (own owner or {@code fix()}) eligible for the rare once-a-day 「慢慢来」 comfort. */
@@ -306,20 +383,25 @@ public final class PersonAwareness {
         var p = body.life().personality();
         var group = SocialDisposition.group(body);
         if (body.pet().isPet() && body.pet().owner() != null) {
-            Player owner = body.level().getPlayerByUUID(body.pet().owner());
+            UUID ownerId = body.pet().owner();
+            Player owner = body.level().getPlayerByUUID(ownerId);
             if (owner != null && owner.isAlive() && !owner.isSpectator() && !owner.isInvisible()
                     && body.distanceToSqr(owner) <= ContactMath.COMFORT_RANGE * ContactMath.COMFORT_RANGE
-                    && comfortReady(owner.getUUID())) {
+                    && comfortReady(ownerId) && !sawYukkuriHarm(ownerId)
+                    && !body.danger().isHostile(ownerId) && !body.mind().feeling().fears(ownerId)
+                    && !body.mind().feeling().ragesAt(ownerId) && !body.mind().feeling().disciplined()) {
                 String why = comfortReason(owner);
                 boolean noticed = "player_angry".equals(why) ? body.hasLineOfSight(owner) : Senses.sees(body, owner);
-                double dread = SocialDisposition.ownerDread(body, owner.getUUID());
+                double dread = SocialDisposition.ownerDread(body, ownerId);
                 if (why != null && noticed && ContactMath.comfortEligible(p.temperament(), group, dread, false, true, dread))
                     return new ComfortTarget(owner, why);
             }
         }
         var fix = fix();
         if (fix == null || !fix.perceived() || !(fix.live() instanceof Player player)) return null;
-        if (fix.distance(body) > ContactMath.COMFORT_RANGE || knowsHarm() || !comfortReady(player.getUUID())) return null;
+        UUID pid = player.getUUID();
+        if (fix.distance(body) > ContactMath.COMFORT_RANGE || knowsHarm() || !comfortReady(pid) || sawYukkuriHarm(pid)
+                || body.mind().feeling().fears(pid) || body.mind().feeling().ragesAt(pid)) return null;
         String why = comfortReason(player);
         if (why == null) return null;
         if (!("player_angry".equals(why) ? body.hasLineOfSight(player) : Senses.sees(body, player))) return null;
@@ -575,18 +657,21 @@ public final class PersonAwareness {
     public double press() {
         var fix = fix();
         double room = room();
-        if (fix == null || !fix.perceived() || room <= 0 || attitude != Attitude.KEEP_OFF && attitude != Attitude.WARY) return 0;
+        if (fix == null || !fix.perceived() || room <= 0
+                || attitude != Attitude.KEEP_OFF && attitude != Attitude.WARY && attitude != Attitude.HESITATE) return 0;
         if (body.life().begging() && !knowsHarm() && !"came_running".equals(reason())) return 0;
         double press = Math.clamp((room - fix.distance(body)) / room, 0, 1);
-        // One that is only wary stands its ground until the person is well inside its room.
-        return attitude == Attitude.WARY && press < PersonMath.URGENT_PRESS ? 0 : press;
+        // Wary or hesitating bodies stand/hesitate until the person presses well inside their room.
+        return (attitude == Attitude.WARY || attitude == Attitude.HESITATE) && press < PersonMath.URGENT_PRESS ? 0 : press;
     }
-    /** It wants nothing to do with this person now. */
-    public boolean shuns(LivingEntity person) { return attitude() == Attitude.KEEP_OFF && knows(person.getUUID()); }
-    /** True while this body is keeping off from a person it perceives right now. */
+    /** It wants nothing to do with this person now (including hesitant bodies that still fear them). */
+    public boolean shuns(LivingEntity person) {
+        return (attitude() == Attitude.KEEP_OFF || attitude() == Attitude.HESITATE) && knows(person.getUUID());
+    }
+    /** True while this body is keeping off or hesitating fearfully from a person it perceives right now. */
     public boolean shunsPerceived() {
         var fix = fix();
-        return fix != null && fix.perceived() && attitude() == Attitude.KEEP_OFF;
+        return fix != null && fix.perceived() && (attitude() == Attitude.KEEP_OFF || attitude() == Attitude.HESITATE);
     }
     /** True while this body is actively afraid of the person it has in mind. */
     public boolean afraid() { return PersonMath.afraid(attitude(), wary, quiet(), press()); }

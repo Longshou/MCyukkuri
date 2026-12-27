@@ -120,13 +120,20 @@ public final class PersonMath {
         double begPull = !r.harmed && r.begCourage > 0 ? Temperament.ramp(r.begCourage, 0, .5) : 0;
         return switch (a) {
             // Wish for contact competes directly with felt wariness in one weighing:
-            // kind & bold greets or comes nearer; kind & timid hesitates (wants to, dares not); cold & timid avoids.
-            case EASY -> .10 + .95 * r.familiar + 1.00 * r.wish - .72 * felt + .10 * r.quiet + (r.owned ? .75 : 0) - (r.harmed ? .40 : 0);
-            case WARY -> .12 + .45 * r.curious + .25 * r.bold - .75 * felt + .15 * r.quiet
+            // wild strangers do not greet (or become at ease merely by standing still); kind & bold wild ones watch calmly;
+            // kind & timid hesitates (wants to, dares not) only while calm and unburdened by young; cold & timid avoids.
+            case EASY -> !r.owned && !r.stray && r.familiar <= 0
+                    ? .20 - .60 * felt + .10 * r.quiet - (r.harmed ? .40 : 0)
+                    : .10 + .95 * r.familiar + (r.owned || r.stray ? 1.00 : .60) * r.wish - .72 * felt + .10 * r.quiet
+                            + (r.owned ? .75 : 0) - (r.harmed ? .40 : 0) - (r.owned ? 0 : .55 * r.care);
+            case WARY -> .12 + .48 * r.curious + .28 * r.bold + .20 * r.wish * r.bold - .75 * felt + .15 * r.quiet
                     - (r.harmed ? .35 : 0) + (r.stray ? .14 : 0) + .22 * begPull;
-            case HESITATE -> r.owned || r.harmed ? -1 : -.22 + 1.48 * r.wish + .50 * felt - .90 * r.bold - .35 * r.familiar;
-            // Avoiding humans is the normal wild case; trust, boldness, high wish for contact and hunger-driven begging pull against it.
-            case KEEP_OFF -> .05 + .95 * felt - .25 * r.bold - .30 * r.familiar - .30 * Temperament.ramp(r.wish, .35, 1.0)
+            case HESITATE -> r.owned || r.harmed ? -1
+                    : -.22 + 1.48 * r.wish + .50 * felt - .90 * r.bold - .35 * r.familiar
+                            - 1.35 * Temperament.ramp(felt, .68, .92) - 1.10 * r.care;
+            // Avoiding humans is the normal wild case; trust, boldness, high wish and hunger-driven begging pull against it.
+            case KEEP_OFF -> .05 + .95 * felt - .25 * r.bold - .30 * r.familiar
+                    - .30 * (r.stray || r.familiar > 0 ? Temperament.ramp(r.wish, .40, 1.0) : .45 * Temperament.ramp(r.wish, .45, 1.0))
                     + (r.harmed ? .25 : 0) - .70 * begPull;
             case GUARD -> r.care <= 0 ? -1 : r.care * (.30 + .55 * r.bold) + .18 * felt * r.care - .35 * r.familiar;
             case INSOLENT -> r.owned || r.harmed ? -1 : -.05 + 1.15 * r.insolence + .45 * r.bold - .55 * felt - .35 * r.familiar;
