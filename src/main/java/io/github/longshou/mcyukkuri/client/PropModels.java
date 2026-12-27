@@ -4,11 +4,11 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.headwear.WornSeat;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -29,13 +29,18 @@ import io.github.longshou.mcyukkuri.pose.check.PoseGeometry;
 /** Static triangle props use the same eight-float layout as the authoring exports. */
 public final class PropModels {
     public static final ResourceManagerReloadListener RELOAD = PropModels::reload;
-    private record Part(String name,int start, int count, int unit, ResourceLocation texture, int red,int green,int blue,boolean translucent) {}
-    private record Model(float[] vertices, Part[] parts, float[][] bounds,Vec3 socket,Vec3 rootSocket,Map<Integer,AABB> unitBounds,Map<String,WornSeat> anchors) {}
+    private record Part(String name,int start, int count, int unit, ResourceLocation texture, int red,int green,int blue,boolean translucent,RenderType renderType) {}
+    private record BakedHat(int maskGen,float[][] clothByPart,float[] capFloats,int[] capColors,int capCount) {}
+    private record Model(float[] vertices, Part[] parts, float[][] bounds,Vec3 socket,Vec3 rootSocket,Map<Integer,AABB> unitBounds,Map<String,WornSeat> anchors,BakedHat[] bakedHats) {}
     private static Map<String, Model> models = Map.of();
     /** Names already reported missing: a prop absent from the pack is logged once, then skipped every frame (export gates keep it from going missing silently). */
     private static final Set<String> MISSING_LOGGED = new HashSet<>();
     private static Map<ResourceLocation,HatDamageFaces.Sampler> propSamplers = Map.of();
-    private static final Map<String,HatDamageFaces.Face[][]> HAT_FACES = new HashMap<>();
+    private static final Map<String,ResourceLocation> LOOK_TEXTURES = new HashMap<>();
+    private static final int MAX_LOOK_TEXTURES = 256;
+    private static final int[][] CAP_TRIANGLES = {{0,1,2},{0,2,3}};
+    private static final Vector3f CAP_NORMAL = new Vector3f();
+    private static final int FLOATS_PER_CAP = 15;
     private static void reload(ResourceManager resources) {
         Map<String, Model> loaded = new HashMap<>();
         for(String catalog:List.of("index","operations-index","shelters-index","facilities-index","playgrounds-index","consumables-index",
@@ -53,10 +58,12 @@ public final class PropModels {
                         var entry=entries.get(i).getAsJsonObject();int start=entry.get("start").getAsInt(),count=entry.get("count").getAsInt();
                         if(start<0||count<0||start%3!=0||count%3!=0||start+count>vertices.length/8)throw new IllegalArgumentException("Invalid prop part: "+name);
                         var tint=entry.has("tint")?entry.getAsJsonArray("tint"):null;
+                        var texture=entry.has("texture")?ResourceLocation.parse(entry.get("texture").getAsString()):MCYukkuri.id("textures/props/"+name+".png");
+                        boolean translucent=entry.has("translucent")&&entry.get("translucent").getAsBoolean();
                         parts[i]=new Part(entry.has("name")?entry.get("name").getAsString():"",start,count,entry.has("unit")?entry.get("unit").getAsInt():0,
-                                entry.has("texture")?ResourceLocation.parse(entry.get("texture").getAsString()):MCYukkuri.id("textures/props/"+name+".png"),
+                                texture,
                                 tint==null?255:tint.get(0).getAsInt(),tint==null?255:tint.get(1).getAsInt(),tint==null?255:tint.get(2).getAsInt(),
-                                        entry.has("translucent")&&entry.get("translucent").getAsBoolean());
+                                translucent,translucent?RenderType.entityTranslucent(texture):RenderType.entityCutoutNoCull(texture));
                     }
                     float[][] bounds=new float[3][2];for(int i=0;i<3;i++)for(int j=0;j<2;j++)bounds[i][j]=data.getAsJsonArray("bounds").get(i).getAsJsonArray().get(j).getAsFloat();
                     var socket=data.has("socket")?data.getAsJsonArray("socket"):null;
@@ -64,7 +71,7 @@ public final class PropModels {
                     loaded.put(name,new Model(vertices,parts,bounds,socket==null?Vec3.ZERO:
                             new Vec3(socket.get(0).getAsDouble()/16,socket.get(1).getAsDouble()/16,socket.get(2).getAsDouble()/16),rootSocket==null?Vec3.ZERO:
                             new Vec3(rootSocket.get(0).getAsDouble()/16,rootSocket.get(1).getAsDouble()/16,rootSocket.get(2).getAsDouble()/16),
-                                    new HashMap<>(),anchors(data)));
+                                    new HashMap<>(),anchors(data),new BakedHat[4]));
                 }
             }
         } catch(IOException error){throw new UncheckedIOException(error);}
@@ -79,7 +86,7 @@ public final class PropModels {
             try{samplers.put(part.texture,HatDamageFaces.load(resources,part.texture));}catch(Exception ignored){}
         }
         propSamplers=Map.copyOf(samplers);
-        HAT_FACES.clear();
+        LOOK_TEXTURES.clear();
     }
     private static Map<String,WornSeat> anchors(JsonObject data){
         if(!data.has("anchors"))return Map.of();
@@ -150,14 +157,54 @@ public final class PropModels {
     public static void renderHat(String name,int level,int piece,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
         Model model=models.get(name);if(model==null)return;
         if(level<=0){render(name,8,pose,buffers,light,overlay);return;}
-        var faces=hatFaces(name,model,level);
+        var baked=bakedHat(model,level);
+        var transform=pose.last();
+        var poseMat=transform.pose();
+        for(int partIndex=0;partIndex<model.parts.length;partIndex++){
+            float[] cloth=baked.clothByPart[partIndex];
+            if(cloth.length==0)continue;
+            var part=model.parts[partIndex];
+            var consumer=buffers.getBuffer(part.renderType);
+            for(int i=0;i<cloth.length;i+=8){
+                consumer.addVertex(poseMat,cloth[i],cloth[i+1],cloth[i+2]).setColor(part.red,part.green,part.blue,255)
+                        .setUv(cloth[i+3],cloth[i+4]).setOverlay(overlay).setLight(light)
+                        .setNormal(transform,cloth[i+5],cloth[i+6],cloth[i+7]);
+            }
+        }
         // All cloth parts must finish before caps take their own texture's buffer.
-        var caps=new HatCapQueue();
-        var transform=pose.last();var v=model.vertices;
+        if(baked.capCount==0)return;
+        var caps=buffers.getBuffer(RenderType.entityCutoutNoCull(HatDamageFaces.INNER_TEXTURE));
+        var normalMatrix=transform.normal();
+        float[] cf=baked.capFloats;int[] cc=baked.capColors;
+        for(int c=0;c<baked.capCount;c++){
+            int f=c*FLOATS_PER_CAP,color=cc[c];
+            normalMatrix.transform(CAP_NORMAL.set(cf[f+12],cf[f+13],cf[f+14])).normalize();
+            int r=color>>16&255,g=color>>8&255,b=color&255;
+            for(int[] tri:CAP_TRIANGLES)for(int corner=0;corner<4;corner++){
+                int k=f+tri[Math.min(corner,2)]*3;
+                caps.addVertex(poseMat,cf[k],cf[k+1],cf[k+2]).setColor(r,g,b,255)
+                        .setUv(.5f,.5f).setOverlay(overlay).setLight(light).setNormal(CAP_NORMAL.x,CAP_NORMAL.y,CAP_NORMAL.z);
+            }
+        }
+    }
+    private static BakedHat bakedHat(Model model,int level){
+        int slot=Math.min(level,3),gen=HatDamageMask.generation();
+        var cached=model.bakedHats[slot];
+        if(cached!=null&&cached.maskGen==gen)return cached;
+        var v=model.vertices;
+        float[] all=HatDamageMask.bounds(v,new int[]{0,v.length/8});
+        float[][] clothByPart=new float[model.parts.length][];
+        var capFloats=new FloatBuf();var capColors=new IntBuf();
+        Vector3f[] corners={new Vector3f(),new Vector3f(),new Vector3f(),new Vector3f()};
+        Vector3f[] cells={new Vector3f(),new Vector3f(),new Vector3f(),new Vector3f()};
+        Vector3f normal=new Vector3f(),temp=new Vector3f();
+        float[] faceUv=new float[8],cellUv=new float[8];
+        var cloth=new FloatBuf();
         for(int partIndex=0;partIndex<model.parts.length;partIndex++){
             var part=model.parts[partIndex];
-            var consumer=buffers.getBuffer(part.translucent?RenderType.entityTranslucent(part.texture):RenderType.entityCutoutNoCull(part.texture));
-            for(var face:faces[partIndex]){
+            var faces=HatDamageFaces.build(v,part.start,part.count,part.name,all,level,propSamplers.get(part.texture));
+            cloth.n=0;
+            for(var face:faces){
                 if(face.original()){
                     for(int first=face.originalStart();first<face.originalStart()+face.originalCount();first+=3){
                         float ax=v[(first+1)*8]-v[first*8],ay=v[(first+1)*8+1]-v[first*8+1],az=v[(first+1)*8+2]-v[first*8+2];
@@ -166,24 +213,16 @@ public final class PropModels {
                         float len=(float)Math.sqrt(nx*nx+ny*ny+nz*nz);if(len<1e-9f)continue;
                         nx/=len;ny/=len;nz/=len;
                         for(int corner=0;corner<4;corner++){
-                            int index=Math.min(corner,2),i=(first+index)*8;
-                            consumer.addVertex(transform.pose(),v[i]/16,v[i+1]/16,v[i+2]/16).setColor(part.red,part.green,part.blue,255)
-                                    .setUv(v[i+3],v[i+4]).setOverlay(overlay).setLight(light).setNormal(transform,nx,ny,nz);
+                            int i=(first+Math.min(corner,2))*8;
+                            cloth.add(v[i]/16);cloth.add(v[i+1]/16);cloth.add(v[i+2]/16);
+                            cloth.add(v[i+3]);cloth.add(v[i+4]);
+                            cloth.add(nx);cloth.add(ny);cloth.add(nz);
                         }
                     }
                     continue;
                 }
                 int[] c=face.corners();
-                Vector3f[] corners={new Vector3f(),new Vector3f(),new Vector3f(),new Vector3f()};
-                float[] faceUv=new float[8];
-                for(int k=0;k<4;k++){
-                    int i=c[k]*8;
-                    corners[k].set(v[i],v[i+1],v[i+2]);
-                    faceUv[k*2]=v[i+3];faceUv[k*2+1]=v[i+4];
-                }
-                Vector3f[] cells={new Vector3f(),new Vector3f(),new Vector3f(),new Vector3f()};
-                Vector3f normal=new Vector3f(),temp=new Vector3f();
-                float[] cellUv=new float[8];
+                for(int k=0;k<4;k++){int i=c[k]*8;corners[k].set(v[i],v[i+1],v[i+2]);faceUv[k*2]=v[i+3];faceUv[k*2+1]=v[i+4];}
                 int n=face.n(),m=face.m();
                 for(int i=0;i<n;i++)for(int j=0;j<m;j++){
                     int cell=i*m+j;byte code=face.codes()[cell];
@@ -208,48 +247,47 @@ public final class PropModels {
                     if(face.flip())normal.negate();
                     if(code==HatDamageMask.HIDDEN){
                         for(int k=0;k<4;k++)cells[k].sub(normal.x*.16f,normal.y*.16f,normal.z*.16f);
-                        caps.add(transform,cells,face.cap()[cell],light,overlay,normal);
+                        addCap(capFloats,capColors,cells,normal,face.cap()[cell]);
                     }else if(code==HatDamageMask.EDGE){
-                        caps.add(transform,cells,face.rim()[cell],light,overlay,normal);
+                        addCap(capFloats,capColors,cells,normal,face.rim()[cell]);
                     }else{
-                        emitCell(consumer,transform,cells,cellUv,pack(part.red,part.green,part.blue),light,overlay,normal);
+                        addBakedTriangle(cloth,cells[0],cells[1],cells[2],cellUv,0,1,2,normal);
+                        addBakedTriangle(cloth,cells[0],cells[2],cells[3],cellUv,0,2,3,normal);
                     }
                 }
             }
+            clothByPart[partIndex]=cloth.toArray();
         }
-        caps.draw(buffers);
+        var built=new BakedHat(gen,clothByPart,capFloats.toArray(),capColors.toArray(),capColors.n);
+        model.bakedHats[slot]=built;
+        return built;
     }
-    private static HatDamageFaces.Face[][] hatFaces(String name,Model model,int level){
-        String key=name+"/"+level;
-        var cached=HAT_FACES.get(key);
-        if(cached!=null&&cached.length==model.parts.length)return cached;
-        int n=model.vertices.length/8;
-        float[] all=HatDamageMask.bounds(model.vertices,new int[]{0,n});
-        var built=new HatDamageFaces.Face[model.parts.length][];
-        for(int i=0;i<built.length;i++){
-            var part=model.parts[i];
-            built[i]=HatDamageFaces.build(model.vertices,part.start,part.count,part.name,all,level,propSamplers.get(part.texture));
-        }
-        HAT_FACES.put(key,built);return built;
+    private static void addCap(FloatBuf floats,IntBuf colors,Vector3f[] cells,Vector3f normal,int color){
+        for(int k=0;k<4;k++){floats.add(cells[k].x/16);floats.add(cells[k].y/16);floats.add(cells[k].z/16);}
+        floats.add(normal.x);floats.add(normal.y);floats.add(normal.z);
+        colors.add(color);
     }
-    private static int pack(int r,int g,int b){return (r<<16)|(g<<8)|b;}
+    private static void addBakedTriangle(FloatBuf cloth,Vector3f a,Vector3f b,Vector3f c,float[] uv,int ia,int ib,int ic,Vector3f n){
+        addBakedVertex(cloth,a,uv,ia*2,n);addBakedVertex(cloth,b,uv,ib*2,n);addBakedVertex(cloth,c,uv,ic*2,n);addBakedVertex(cloth,c,uv,ic*2,n);
+    }
+    private static void addBakedVertex(FloatBuf cloth,Vector3f p,float[] uv,int u,Vector3f n){
+        cloth.add(p.x/16);cloth.add(p.y/16);cloth.add(p.z/16);cloth.add(uv[u]);cloth.add(uv[u+1]);cloth.add(n.x);cloth.add(n.y);cloth.add(n.z);
+    }
+    private static final class FloatBuf{
+        float[] data=new float[256];int n;
+        void add(float value){if(n==data.length)data=Arrays.copyOf(data,data.length*2);data[n++]=value;}
+        float[] toArray(){return n==0?EMPTY_FLOATS:Arrays.copyOf(data,n);}
+    }
+    private static final class IntBuf{
+        int[] data=new int[64];int n;
+        void add(int value){if(n==data.length)data=Arrays.copyOf(data,data.length*2);data[n++]=value;}
+        int[] toArray(){return n==0?EMPTY_INTS:Arrays.copyOf(data,n);}
+    }
+    private static final float[] EMPTY_FLOATS=new float[0];
+    private static final int[] EMPTY_INTS=new int[0];
     private static float bilerp(float a,float b,float c,float d,float u,float v){return a+(b-a)*u+(d-a)*v+(a-b+c-d)*u*v;}
     private static void bilerp(Vector3f out,Vector3f a,Vector3f b,Vector3f c,Vector3f d,float u,float v){
         out.set(bilerp(a.x,b.x,c.x,d.x,u,v),bilerp(a.y,b.y,c.y,d.y,u,v),bilerp(a.z,b.z,c.z,d.z,u,v));
-    }
-    private static void emitCell(VertexConsumer buffer,PoseStack.Pose transform,Vector3f[] p,float[] uv,int color,int light,int overlay,Vector3f normal){
-        emitTriangle(buffer,transform,p[0],p[1],p[2],uv,0,1,2,color,light,overlay,normal);
-        emitTriangle(buffer,transform,p[0],p[2],p[3],uv,0,2,3,color,light,overlay,normal);
-    }
-    private static void emitTriangle(VertexConsumer buffer,PoseStack.Pose transform,Vector3f a,Vector3f b,Vector3f c,float[] uv,
-                                     int ia,int ib,int ic,int color,int light,int overlay,Vector3f normal){
-        int r=color>>16&255,g=color>>8&255,bl=color&255;
-        Vector3f[] points={a,b,c};int[] indices={ia,ib,ic};
-        for(int corner=0;corner<4;corner++){
-            int k=Math.min(corner,2);Vector3f point=points[k];int u=indices[k]*2;
-            buffer.addVertex(transform.pose(),point.x/16,point.y/16,point.z/16).setColor(r,g,bl,255)
-                    .setUv(uv[u],uv[u+1]).setOverlay(overlay).setLight(light).setNormal(transform,normal.x,normal.y,normal.z);
-        }
     }
     /** Ordinary static prop with one extra per-item tint; the shared shard uses this. */
     public static void renderTinted(String name,PoseStack pose,MultiBufferSource buffers,int light,int overlay,int tr,int tg,int tb){
@@ -257,7 +295,7 @@ public final class PropModels {
         var transform=pose.last();var v=model.vertices;
         for(var part:model.parts){
             int r=part.red*tr/255,g=part.green*tg/255,b=part.blue*tb/255;
-            var consumer=buffers.getBuffer(part.translucent?RenderType.entityTranslucent(part.texture):RenderType.entityCutoutNoCull(part.texture));
+            var consumer=buffers.getBuffer(part.renderType);
             for(int first=part.start;first<part.start+part.count;first+=3)for(int corner=0;corner<4;corner++){
                 int i=(first+Math.min(corner,2))*8;
                 consumer.addVertex(transform.pose(),v[i]/16,v[i+1]/16,v[i+2]/16).setColor(r,g,b,255)
@@ -270,7 +308,12 @@ public final class PropModels {
     }
     /** A geometry-only prop drawn with another prop's texture (the fitted pet-bed shapes take the placed bed's look). */
     public static void renderAs(String name,String look,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
-        renderPiece(name,Integer.MAX_VALUE,pose,buffers,light,overlay,0,-1,MCYukkuri.id("textures/props/"+look+".png"));
+        ResourceLocation texture=LOOK_TEXTURES.get(look);
+        if(texture==null){
+            texture=MCYukkuri.id("textures/props/"+look+".png");
+            if(LOOK_TEXTURES.size()<MAX_LOOK_TEXTURES)LOOK_TEXTURES.put(look,texture);
+        }
+        renderPiece(name,Integer.MAX_VALUE,pose,buffers,light,overlay,0,-1,texture);
     }
     private static void renderPiece(String name,int units,PoseStack pose,MultiBufferSource buffers,int light,int overlay,int side,int layers){
         renderPiece(name,units,pose,buffers,light,overlay,side,layers,null);
@@ -285,9 +328,8 @@ public final class PropModels {
         var transform=pose.last();var v=model.vertices;
         for(var part:model.parts){
             if(part.unit>units || part.unit>0 && (layers & (1 << (part.unit-1)))==0)continue;
-            var texture=look!=null?look:part.texture;
             float shift=part.name.equals(shiftedPart)?dy:0;
-            var consumer=buffers.getBuffer(part.translucent?RenderType.entityTranslucent(texture):RenderType.entityCutoutNoCull(texture));
+            var consumer=buffers.getBuffer(look==null?part.renderType:(part.translucent?RenderType.entityTranslucent(look):RenderType.entityCutoutNoCull(look)));
             for(int first=part.start;first<part.start+part.count;first+=3){
                 if(side!=0){
                     float center=(v[first*8]+v[(first+1)*8]+v[(first+2)*8])/3;

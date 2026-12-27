@@ -27,6 +27,9 @@ import net.neoforged.neoforge.client.event.ModelEvent;
 public final class ArmClawRenderer extends EntityRenderer<ArmClaw> {
     private static final ResourceLocation OPEN = MCYukkuri.id("block/arm_claw_open"), CLOSED = MCYukkuri.id("block/arm_claw_closed");
     private static final ResourceLocation TROLLEY = MCYukkuri.id("block/loading_arm_trolley");
+    private static final ModelResourceLocation OPEN_MODEL = ModelResourceLocation.standalone(OPEN);
+    private static final ModelResourceLocation CLOSED_MODEL = ModelResourceLocation.standalone(CLOSED);
+    private static final ModelResourceLocation TROLLEY_MODEL = ModelResourceLocation.standalone(TROLLEY);
     private static final ResourceLocation ROPE = MCYukkuri.id("block/loading_arm_rope");
     /** The rope strip is four texture columns (u 6..10 of 16) wide on a cell; it is drawn this wide in blocks. */
     private static final float ROPE_HALF = .045f;
@@ -39,7 +42,9 @@ public final class ArmClawRenderer extends EntityRenderer<ArmClaw> {
     }
 
     public static void models(ModelEvent.RegisterAdditional event) {
-        for (var id : new ResourceLocation[] {OPEN, CLOSED, TROLLEY}) event.register(ModelResourceLocation.standalone(id));
+        event.register(OPEN_MODEL);
+        event.register(CLOSED_MODEL);
+        event.register(TROLLEY_MODEL);
     }
 
     @Override public ResourceLocation getTextureLocation(ArmClaw entity) { return TextureAtlas.LOCATION_BLOCKS; }
@@ -62,14 +67,14 @@ public final class ArmClawRenderer extends EntityRenderer<ArmClaw> {
         pose.translate(0, jaws, 0);
         pose.scale(scale, scale, scale);
         pose.translate(-.5, 0, -.5);
-        renderer.renderModel(pose.last(), cutout, null, models.getModel(ModelResourceLocation.standalone(claw.closed() ? CLOSED : OPEN)), 1, 1, 1, light, OverlayTexture.NO_OVERLAY);
+        renderer.renderModel(pose.last(), cutout, null, models.getModel(claw.closed() ? CLOSED_MODEL : OPEN_MODEL), 1, 1, 1, light, OverlayTexture.NO_OVERLAY);
         pose.popPose();
 
         pose.pushPose();
         pose.translate(0, railTop, 0);
         pose.mulPose(Axis.YP.rotationDegrees(-claw.heading()));
         pose.translate(-.5, 0, -.5);
-        renderer.renderModel(pose.last(), cutout, null, models.getModel(ModelResourceLocation.standalone(TROLLEY)), 1, 1, 1, light, OverlayTexture.NO_OVERLAY);
+        renderer.renderModel(pose.last(), cutout, null, models.getModel(TROLLEY_MODEL), 1, 1, 1, light, OverlayTexture.NO_OVERLAY);
         pose.popPose();
 
         rope(pose, cutout, ring, railTop + PULLEY, light);
