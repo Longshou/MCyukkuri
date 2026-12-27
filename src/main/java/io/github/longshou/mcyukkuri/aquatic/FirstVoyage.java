@@ -135,7 +135,7 @@ final class FirstVoyage implements Intent {
                     GameplayLog.event(young, "aquatic", "first_voyage round skipped reason=no_route at={}", turn.toShortString());
                 } else {
                     wandering = true;
-                    return List.of(() -> new Step.Do(new Paddle(Waters.leg(path), ARRIVE)));
+                    return List.of(() -> new Step.Do(new Paddle(Waters.leg(own, path), ARRIVE)));
                 }
             } else {
                 wandering = false;

@@ -80,6 +80,8 @@ public final class Paddle implements Action {
         return !body.hatKit().is(Items.STICK) || body.life().custody().kitPlace() != Held.Place.HAT || !Braid.gripping(body);
     }
 
+    /** Whether {@code body} has a usable rowing tool (or free braid) and enough energy to start a stroke on {@code host}. */
+    public static Feasibility canRow(YukkuriEntity body, SurfaceHost host) { return toolCheck(body, host); }
     static Feasibility toolCheck(YukkuriEntity body, SurfaceHost host) {
         // Without a stick her braid rows; one that never grew it or lost it rocks the hull along with her body alone.
         if (!hasStick(body, host) && ParentCarry.braidBusy(body))

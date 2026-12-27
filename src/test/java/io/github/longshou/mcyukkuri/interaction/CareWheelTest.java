@@ -59,7 +59,7 @@ final class CareWheelTest {
     @Test void theVoiceWheelsOfferOnlyWhatCanBeSaidAloud() {
         var spoken = List.of("cmd_come", "cmd_follow", "cmd_stay", "cmd_nest", "cold", "question", WheelService.PROFILE);
         assertTrue(spoken.containsAll(keys(CareWheel.Mode.DISTANT)), "a hand-only action is on the distant wheel: " + keys(CareWheel.Mode.DISTANT));
-        assertEquals(Set.of("cmd_come", "cmd_follow", "cmd_stay", "cmd_nest"), keys(CareWheel.Mode.YARD));
+        assertEquals(Set.of(WheelService.HAIL, "cmd_come", "cmd_follow", "cmd_stay", "cmd_nest"), keys(CareWheel.Mode.YARD));
         assertEquals(6, CareWheel.groups(CareWheel.Mode.DISTANT).size() - 1, "six sectors: come, follow, nest, scold, stay, question, then the read-only profile");
         var distant = keys(CareWheel.Mode.DISTANT);
         assertTrue(distant.remove(WheelService.PROFILE));
@@ -74,6 +74,7 @@ final class CareWheelTest {
         assertTrue(CareWheel.offers(CareWheel.Mode.PENANCE, "cmd_nest"));
         assertEquals("cmd_nest.penance", CareWheel.labelKey(CareWheel.Mode.PENANCE, "cmd_nest"));
         assertEquals("cmd_come.all", CareWheel.labelKey(CareWheel.Mode.YARD, "cmd_come"));
+        assertEquals(WheelService.HAIL, CareWheel.labelKey(CareWheel.Mode.YARD, WheelService.HAIL));
         assertEquals("cmd_come", CareWheel.labelKey(CareWheel.Mode.DISTANT, "cmd_come"));
     }
 
@@ -97,6 +98,10 @@ final class CareWheelTest {
             assertEquals(CareWheel.FULL_WHEEL, groups.get(groups.size() - 1).key(), mode.name());
             assertEquals(5, groups.size(), mode.name());
         }
+        var serving = CareWheel.groups(CareWheel.Mode.SERVING);
+        assertEquals("allow_eat", serving.get(0).key(), "allow_eat sits at sector 0 (easiest place)");
+        assertEquals(CareWheel.FULL_WHEEL, serving.get(serving.size() - 1).key(), "SERVING ends with FULL_WHEEL");
+        assertTrue(keys(CareWheel.Mode.PET).contains("allow_eat"), "allow_eat is also in the own pet's full wheel while waiting");
         for (var mode : List.of(CareWheel.Mode.PET, CareWheel.Mode.CARRIED, CareWheel.Mode.DISTANT))
             assertFalse(CareWheel.offers(mode, CareWheel.FULL_WHEEL), mode + " has no situation to leave");
     }
@@ -162,5 +167,11 @@ final class CareWheelTest {
         var flick = discipline.entries().stream().filter(entry -> entry.key().equals("flick")).findFirst().orElseThrow();
         assertEquals("reach", flick.reason());
         assertEquals(4, discipline.entries().size());
+    }
+
+    @Test void aYardWheelWithoutPetsOffersOnlyHail() {
+        var noPetsYard = WheelSnapshot.build(CareWheel.Mode.YARD, key -> key.equals(WheelService.HAIL), key -> null);
+        assertEquals(List.of(WheelService.HAIL), noPetsYard.entries().stream().map(WheelSnapshot.Entry::key).toList());
+        assertEquals("allow_eat", CareWheel.labelKey(CareWheel.Mode.SERVING, "allow_eat"));
     }
 }

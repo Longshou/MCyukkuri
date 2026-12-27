@@ -131,6 +131,8 @@ public interface YukkuriView {
     long speechEnd();
     int speechSequence();
     String speechVoiceTier();
+    /** True when the current line is muffled from hiding cover: no bubble text, quieter voice from the body's place. */
+    default boolean speechMuffled() { return false; }
     /** The real item presented at the lips, including food held between bites. */
     ItemStack getMouthItem();
     boolean foodOnBraid();
