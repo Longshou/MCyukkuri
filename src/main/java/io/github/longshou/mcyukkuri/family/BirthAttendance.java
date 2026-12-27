@@ -103,6 +103,13 @@ final class BirthAttendance implements TableauAttendee {
             if (hope > fret && hope > worry) return "eager";
             return fret > worry ? "anxious" : "concerned";
         }
+
+        /** How a parent looks forward to a child about to drop from the stalk: moved, proud, on edge, or simply eager. */
+        static String forward(Temperament t) {
+            double moved = .5 * t.caring() + .5 * t.attached(), proud = .75 * (1 - t.timid()) + .4 * t.cocky(), edge = .6 * t.timid() + .4 * (1 - t.patient()), eager = .62;
+            double most = Math.max(Math.max(moved, proud), Math.max(edge, eager));
+            return most == eager ? "eager" : most == moved ? "moved" : most == proud ? "proud" : "anxious";
+        }
     }
 
     private YukkuriEntity mother() {
@@ -162,6 +169,11 @@ final class BirthAttendance implements TableauAttendee {
         var facts = Facts.of("").band(waitBand);
         if (Performances.play(e, "fear.birth_wait", facts))
             GameplayLog.limited(e, "family", "birth_wait", 200, "birth attendance waits feeling={} face={}", waitBand, Performances.face("fear.birth_wait", facts));
+    }
+
+    /** One beat of a parent's own looking forward, again each time it has run out. */
+    static void lookForward(YukkuriEntity e) {
+        if (!e.hasReaction()) Performances.play(e, "joy.birth_await", Facts.of("").band(Rules.forward(e.life().personality().temperament())));
     }
 
     /** The wait ends with the labour or the arrival of the newborn: its beat must not hold the face the greeting needs. */
