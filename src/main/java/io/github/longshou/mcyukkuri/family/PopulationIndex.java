@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 /** Buckets match the 32-block local population query. The ledger owns exact positions and life status. */
@@ -39,6 +40,15 @@ final class PopulationIndex<D, T> {
             }
         }
         return count;
+    }
+
+    void forEach(D dimension, int x, int z, int radius, Consumer<T> consumer) {
+        for (int cx = (x - radius) >> 5; cx <= (x + radius) >> 5; cx++) {
+            for (int cz = (z - radius) >> 5; cz <= (z + radius) >> 5; cz++) {
+                var bucket = cells.get(new Cell<>(dimension, cx, cz));
+                if (bucket != null) for (T member : bucket) consumer.accept(member);
+            }
+        }
     }
 
     static boolean within(double dx, double dz, int radius) {
