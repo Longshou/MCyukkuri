@@ -130,15 +130,6 @@ public final class SettlementSpawner {
             if (group.kind == SettlementData.Kind.FOREST && group.center.distSqr(pos) < maxSqr) return true;
         return SiteLife.vacantNear(level, pos, Math.max(48, spacing / 2)) != null;
     }
-    private static void seatIfAquatic(YukkuriEntity seed) {
-        if (seed.profile().aquatic() && !seed.isPassenger()) DomainHooks.spawned(seed, "settlement");
-    }
-    private static boolean nearSettlement(ServerLevel level, BlockPos pos, int spacing) {
-        double maxSqr = (double)spacing * spacing;
-        for (var group : SettlementData.get(level).groups())
-            if (group.kind == SettlementData.Kind.FOREST && group.center.distSqr(pos) < maxSqr) return true;
-        return SiteLife.vacantNear(level, pos, Math.max(48, spacing / 2)) != null;
-    }
     public static List<YukkuriEntity> spawn(ServerLevel level, BlockPos origin, Preset preset) {
         return spawn(level, origin, preset, null);
     }
@@ -446,10 +437,19 @@ public final class SettlementSpawner {
         }
         for (int j = parents; j < family.size(); j++) {
             family.get(j).family().generatedChild(first, second);
+            // Match NestOccupancy's large-nest rule (adults share with babies, not mixed juveniles).
+            family.get(j).family().initializeGrowthAge(18_000);
             FamilyData.get(level).register(family.get(j));
         }
         var homePos = GlobalPos.of(level.dimension(), bestPos);
-        for (var member : family) member.life().assignHome(homePos);
+        for (var member : family) {
+            if (!member.life().assignHome(homePos)) {
+                trace("surface family home claim refused at " + bestPos.toShortString());
+                rollbackSurface(level, bestPos, added, seed, seedSnapshot, seedPartner);
+                SettlementData.get(level).remove(group.id);
+                return List.of();
+            }
+        }
         return seated(List.copyOf(family), seed);
     }
     private static void rollbackSurface(ServerLevel level, BlockPos nest, List<YukkuriEntity> added,
@@ -508,16 +508,35 @@ public final class SettlementSpawner {
         }
         return spawned;
     }
+    // Carrying capacity from seagrass regrowth (~1.6 plants/day/cell vs ~7.5 plants/day/adult): ~5 cells/adult, ~2/young.
+    private static final int WATER_PLANTS_PER_ADULT = 5, WATER_PLANTS_PER_YOUNG = 2;
+    private static boolean calmWater(ServerLevel level, BlockPos p) {
+        if (!level.hasChunkAt(p) || !level.hasChunkAt(p.above())) return false;
+        var fs = level.getFluidState(p);
+        return fs.is(FluidTags.WATER) && fs.isSource() && fs.getFlow(level, p).lengthSqr() < 1e-4
+                && level.getFluidState(p.above()).isEmpty()
+                && level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty();
+    }
+    /** Counts calm-water edible plant cells (seagrass/kelp at surface) within {@code radius} of {@code bank}. */
+    private static int countWaterPlants(ServerLevel level, BlockPos bank, int radius) {
+        int[] count = {0};
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
+                int x = bank.getX() + dx, z = bank.getZ() + dz;
+                if (!level.hasChunkAt(x, z)) continue;
+                Diet.AQUATIC.column(level, x, z, plant -> {
+                    if (calmWater(level, plant)) count[0]++;
+                });
+            }
+        }
+        return count[0];
+    }
     /** Calm source water cell with a dry standing bank beside it within {@code radius} blocks. */
     private static BlockPos calmWaterBank(ServerLevel level, BlockPos origin, int radius) {
         BlockPos best = null;
         double bestDist = Double.MAX_VALUE;
         for (var p : BlockPos.betweenClosed(origin.offset(-radius, -3, -radius), origin.offset(radius, 3, radius))) {
-            if (!level.hasChunkAt(p)) continue;
-            var fs = level.getFluidState(p);
-            if (!fs.is(FluidTags.WATER) || !fs.isSource() || fs.getFlow(level, p).lengthSqr() >= 1e-4
-                    || !level.getFluidState(p.above()).isEmpty()) continue;
-            if (!level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()) continue;
+            if (!calmWater(level, p)) continue;
             for (var dir : Direction.Plane.HORIZONTAL) {
                 for (int dy = 0; dy <= 1; dy++) {
                     var bank = p.relative(dir).above(dy);
@@ -533,9 +552,16 @@ public final class SettlementSpawner {
         }
         return best;
     }
-    /** Spawns an aquatic Marisa couple (+ 0-2 young) seated on calm water with a bank; no terrestrial cave required. */
+    /** Spawns an aquatic Marisa couple (+ 0-2 young) seated on calm water with a bank when plants can carry them; no terrestrial cave required. */
     private static List<YukkuriEntity> spawnAquaticFamily(ServerLevel level, BlockPos bank, YukkuriEntity seed) {
-        int children = ModRandom.world(level).nextInt(3);
+        int plants = countWaterPlants(level, bank, 16);
+        int adultNeed = 2 * WATER_PLANTS_PER_ADULT;
+        if (plants < adultNeed) {
+            trace("aquatic family skipped: " + plants + " water plants near " + bank.toShortString());
+            return List.of();
+        }
+        int maxChildren = Math.min(2, (plants - adultNeed) / WATER_PLANTS_PER_YOUNG);
+        int children = ModRandom.world(level).nextInt(maxChildren + 1);
         int cap = Math.min(YukkuriConfig.LOCAL_SPAWN_CAP.get(), FamilyConfig.POPULATION_CAP.get());
         if (FamilyData.get(level).population(level, bank) + 2 + children - 1 > cap) return List.of();
         var second = ModEntities.MARISA.get().create(level);
