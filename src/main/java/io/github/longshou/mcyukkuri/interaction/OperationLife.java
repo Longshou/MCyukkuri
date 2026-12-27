@@ -453,7 +453,7 @@ public final class OperationLife {
             case FLICK,STRIKE -> {
                 float damage=action==CareAction.STRIKE?STRIKE_DAMAGE:.5f;
                 entity.pet().conscience().judged(player,Penance.Verdict.PUNISHED,true);
-                if(!strike(player,damage,WoundShape.BLUNT,action==CareAction.FLICK))yield false;
+                if(!strike(player,damage,action==CareAction.FLICK?WoundShape.NONE:WoundShape.BLUNT,action==CareAction.FLICK))yield false;
                 // A held body takes the blow where it hangs: it is not knocked loose and the hold goes on.
                 if(!restrained()){
                     var away=entity.position().subtract(player.position()).multiply(1,0,1).normalize();
