@@ -104,6 +104,23 @@ public final class ContestPrizes {
         };
     }
 
+    /** The stew on a kotatsu: its keeper defends what it grew, the other wants it as hungry as it is. */
+    public static Contest.Prize stew(YukkuriEntity keeper) {
+        return new Contest.Prize() {
+            @Override public String kind() { return "food"; }
+            @Override public String where() { return keeper.blockPosition().toString(); }
+            @Override public boolean present(YukkuriEntity probe) { return keeper.isAlive() && keeper.kotatsu().ripe(); }
+            @Override public int need(YukkuriEntity body) { return body == keeper ? DEN_GUARD : 100 - Math.round(body.life().nutrition()); }
+            @Override public int importance(YukkuriEntity body) {
+                return body == keeper ? DEN_GUARD : ContestOdds.foodImportance(need(body), 8, true, false);
+            }
+            @Override public String winLine() { return "contest_won_food"; }
+            @Override public void settle(YukkuriEntity body, boolean won, UUID rival) {
+                if (won && body != keeper) keeper.kotatsu().serve(body);
+            }
+        };
+    }
+
     /** One portion of loose food too small for both: wanted as much as its claimant is hungry, more when it is tasty and the only food near. */
     public static Contest.Prize food(ItemEntity food) {
         return new Contest.Prize() {

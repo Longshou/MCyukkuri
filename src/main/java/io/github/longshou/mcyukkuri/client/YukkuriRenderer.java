@@ -35,6 +35,7 @@ import io.github.longshou.mcyukkuri.pose.SplitMesh;
 import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.settlement.ShelterBlock;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.item.Items;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
@@ -423,6 +424,15 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             MomentEmote.mark(entity,expression,model,partialTick,pose,buffers,packedLight,overlay);
             if(entity.hasVisibleAccessory()||entity.hatMotion().equals("HAT_REMOVE")) model.renderBadge(entity.visibleMedal(),pose,buffers,packedLight,overlay);
             if(wear!=0)CareWearRenderer.render(model,wear,pose,buffers,packedLight,overlay);
+            int table=entity.visibleHeadwear();
+            if((table&Headwear.KOTATSU_GLOW)!=0)model.kotatsuGlow(pose,buffers.getBuffer(RenderType.eyes(textureAt(entity,expression))),overlay);
+            var top=(table&Headwear.KOTATSU_STEW)!=0?model.kotatsuTop():null;
+            if(top!=null){
+                pose.pushPose();pose.translate(top.x/16,top.y/16+.09f,top.z/16);pose.scale(.4f,.4f,.4f);
+                Minecraft.getInstance().getItemRenderer().renderStatic(new ItemStack(Items.MUSHROOM_STEW),ItemDisplayContext.FIXED,packedLight,
+                        overlay,pose,buffers,entity.level(),entity.getId());
+                pose.popPose();
+            }
             // The house body is too small for a rope; its lead still ends at the entity's leash offset.
             if(source.isLeashed()&&!entity.profile().houseBody())LeashLoopRenderer.render(model.leashRing(wear),pose,buffers,packedLight,overlay);
             var presentation=LivingPresentation.variants.get(entity.assetId());

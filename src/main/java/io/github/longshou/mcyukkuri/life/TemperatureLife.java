@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.life;
 
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
+import io.github.longshou.mcyukkuri.rare.KotatsuRules;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Sky;
 import io.github.longshou.mcyukkuri.status.Sneeze;
@@ -102,6 +103,9 @@ public final class TemperatureLife {
     public int observedRestTicks() { return restTicks; }
     private boolean freezing(double felt) { return felt <= freezeLimit(); }
     private int kotatsuFeeling;
+    private double kotatsuDeficit;
+    /** How far below mild the body stands here before its own kotatsu warms it. */
+    double kotatsuDeficit() { return kotatsuDeficit; }
     private static final double KOTATSU_MARGIN = 1.0;
     private boolean tooCold(double felt) { return felt < coldLimit() || freezing(felt); }
     private boolean comfortable(double felt) { return !tooCold(felt) && felt < hotLimit(); }
@@ -193,7 +197,9 @@ public final class TemperatureLife {
         kotatsuRemark();
         if (entity.life().usingPaperCoverAt(entity.blockPosition()) && !tooCold(current.uncoveredFelt()))
             entity.life().releasePaperCover("warmed");
-        coldExposure = Math.clamp(coldExposure + 20 * exposureRate(current.felt()), 0, 1_728_000);
+        double rate = exposureRate(current.felt());
+        if (rate > 0 && entity.kotatsu().broken()) rate *= KotatsuRules.BROKEN_EXPOSURE;
+        coldExposure = Math.clamp(coldExposure + 20 * rate, 0, 1_728_000);
         int stiffens = YukkuriConfig.COLD_EXPOSURE_TICKS.get();
         if (freezing(current.felt()) && coldExposure >= stiffens) {
             double share = windowShare();
@@ -223,7 +229,7 @@ public final class TemperatureLife {
     private void kotatsuRemark() {
         // A felt temperature hovering at a boundary does not flip the feeling back and forth: the feeling held leaves at a margin past it.
         double felt = current.felt(), held = KOTATSU_MARGIN;
-        int feeling = !RareForms.kotatsu(entity) || entity.life().isSleeping() || entity.isPanicking() ? 0
+        int feeling = !RareForms.kotatsu(entity) || !entity.kotatsu().fuelled() || entity.life().isSleeping() || entity.isPanicking() ? 0
                 : felt >= hotLimit() - (kotatsuFeeling == 2 ? held : 0) ? 2
                 : felt <= RareForms.KOTATSU_MILD + (kotatsuFeeling == 1 ? held : 0)
                         && felt < coldLimit() + RareForms.KOTATSU_WARMTH + (kotatsuFeeling == 1 ? held : 0) ? 1 : 0;
@@ -452,7 +458,9 @@ public final class TemperatureLife {
         double felt = SeasonClimate.ambient(biome, SeasonClimate.offset(level(), pos), level().dimensionType().hasSkyLight(),
                 level().isNight(), shade, level().isRaining());
         felt -= entity.life().wetness() / 100.0 * .35;
+        if (pos.equals(entity.blockPosition())) kotatsuDeficit = Math.max(0, RareForms.KOTATSU_MILD - felt);
         felt += RareForms.kotatsuWarmth(entity, felt); // a kotatsu Marisa carries her own warmth
+        if (felt < RareForms.KOTATSU_MILD && entity.kotatsu().broken()) felt -= KotatsuRules.BROKEN_CHILL;
         double bonus = tooCold(felt) ? (nestInsulated ? YukkuriConfig.NEST_INSULATION.get() : bedding) : 0;
         // The swaddle adds a little warmth on top of a nest, up to a combined bonus of 1.5 (docs/FEATURES.md).
         if (entity.pet().care().swaddled() && tooCold(felt + bonus)) bonus = Math.max(bonus, Math.min(bonus + SWADDLE_WARMTH, SWADDLE_CAP));
@@ -515,7 +523,7 @@ public final class TemperatureLife {
         int height = climb + ThermalComfort.HEAT_HEIGHT;
         var bodies = new ArrayList<ThermalSourceCache.Source>();
         for (var kotatsu : level().getEntitiesOfClass(YukkuriEntity.class, new AABB(center).inflate(radius),
-                other -> other != entity && RareForms.kotatsu(other)))
+                other -> other != entity && RareForms.kotatsu(other) && other.kotatsu().fuelled()))
             bodies.add(new ThermalSourceCache.Source(kotatsu.blockPosition(), KOTATSU_NEIGHBOUR_HEAT, false, ThermalComfort.HEAT_RADIUS));
         return new HeatSources(ThermalSourceCache.sources(level(), center, radius, height), bodies);
     }

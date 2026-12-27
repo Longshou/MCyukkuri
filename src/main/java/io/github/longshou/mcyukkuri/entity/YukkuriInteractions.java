@@ -24,6 +24,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import io.github.longshou.mcyukkuri.headwear.Headwear;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.Tags;
 
@@ -52,6 +54,10 @@ final class YukkuriInteractions {
             return InteractionResult.sidedSuccess(owner.level().isClientSide);
         }
         if(Consumables.water(stack))return Consumables.feed(owner,player,hand);
+        if (stack.is(Items.BOWL) && (owner.visibleHeadwear() & Headwear.KOTATSU_STEW) != 0) {
+            if (!owner.level().isClientSide) owner.kotatsu().scoop(player, hand);
+            return InteractionResult.sidedSuccess(owner.level().isClientSide);
+        }
         // Vanilla shears carry every cut (hair, accessory, stem, sterilizing); the menu offers only the cuts that apply now.
         if(stack.is(Tags.Items.TOOLS_SHEAR)){
             if(hand!=InteractionHand.MAIN_HAND)return InteractionResult.PASS;

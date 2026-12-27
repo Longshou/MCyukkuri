@@ -1146,10 +1146,32 @@ def kotatsu(sid, title, hint, biome, watch, roofed=False):
         smoke=dict(ticks=2400, expect=[], forbid=[r'\[body\][^\n]* invariant']))
 
 
-kotatsu('kotatsu_winter', '暖桌魔理沙在雪原不怕冷', '暖桌魔理沙在雪原不怕冷', 'minecraft:snowy_plains',
-        '雪原上，普通魔理沙冷得发抖；暖桌魔理沙不冷，也不躲进洞里过冬，时不时说“暖和”')
+add('kotatsu_winter', 'species', '暖桌魔理沙的蘑菇煲', '暖桌魔理沙的蘑菇煲',
+    '雪原上三只：暖桌魔理沙开着暖（桌沿和被子底下透橙光），旁边饿着的普通魔理沙和嘴馋的灵梦凑在她身边取暖。大约一分半后她吃得够饱的话，桌上长出一碗蘑菇煲：有的开口讨，有的直接抢，抢时鼓脸比拼；拿空碗右键她也能舀走。她饿到一定程度，光就熄了、自己也冷',
+    '约 2–3 分钟', [
+        'fillbiome ~-12 56 ~-12 ~12 100 ~12 minecraft:snowy_plains',
+        yk('marisa', 0, 0, 'kotatsu', yaw=180, lead=True, form='KOTATSU_MARISA', label='暖桌魔理沙', nutrition=100, energy=95),
+        yk('marisa', 2, 0, 'plain', yaw=90, label='饿着的魔理沙', nutrition=40, energy=95, friendliness=75, self_control=75),
+        yk('reimu', -3, 0, 'greedy', yaw=-90, label='嘴馋的灵梦', nutrition=55, energy=95, friendliness=10, self_control=15, boldness=80)],
+    env=DAY, spot='kotatsu', note=NEW, vantage=(0, 9),
+    reads=[('读暖桌', f'yukkuri status {sel("kotatsu")} raw'), ('读魔理沙', f'yukkuri status {sel("plain")} raw'),
+           ('读灵梦', f'yukkuri status {sel("greedy")} raw')],
+    smoke=dict(ticks=2800, expect=[r'\[kotatsu\][^\n]* stew ripe ', r'\[kotatsu\][^\n]* stew (?:shared|snatched|eaten|refused)'],
+               forbid=[r'\[body\][^\n]* invariant']))
 kotatsu('kotatsu_summer', '暖桌魔理沙在沙漠躲热', '暖桌魔理沙在沙漠躲热', 'minecraft:desert',
         '沙漠：暖桌魔理沙嫌热，白天也回棚下睡（先避暑）；普通魔理沙照常活动，不另说话', roofed=True)
+
+# The broken table: wrapped in the quilt and freezing, unless warmth reaches her (a fire here, or a whole table put back).
+add('kotatsu_broken', 'meadow', '被炉坏了的魔理沙', '被炉坏了的魔理沙',
+    '雪地上暖桌魔理沙的桌板几秒后碎掉：她裹着剩下的被子喊冷，越冻越缩。放着不管多半冻死；在她旁边生一堆营火，或把碎片还给她拼回桌子，就能救回来',
+    '约 30 秒–2 分钟，按步骤救她', [
+        'fillbiome ~-12 56 ~-12 ~12 100 ~12 minecraft:snowy_plains',
+        yk('marisa', 0, 0, 'broken', yaw=180, lead=True, form='KOTATSU_MARISA', label='暖桌魔理沙', nutrition=80, energy=95)],
+    env=DAY, late=[set_status('broken', 'accessory.state', 'shatter')], note=NEW, vantage=(0, 8),
+    reads=[('读暖桌', f'yukkuri status {sel("broken")} raw')],
+    smoke=dict(ticks=1500, commands=[(500, f'execute at {sel("broken")} run setblock ~2 ~ ~ minecraft:campfire')],
+               expect=[r'\[headwear\][^\n]* accessory destroyed ', r'\[kotatsu\][^\n]* broken and cold wrapped=true'],
+               forbid=[r'\[body\][^\n]* invariant']))
 
 # A clear cold (autumn taiga) noon on the kotatsu plot with no heat source: the chilled one settles in its own sunny spot.
 add('sunbathe', 'species', '寒冷晴天怕冷的魔理沙晒太阳', '寒冷晴天怕冷的魔理沙晒太阳',

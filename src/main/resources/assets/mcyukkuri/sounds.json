@@ -51969,6 +51969,60 @@
       }
     ]
   },
+  "voice.original.marisa.adult.s_kotatsu_stew_ripe": {
+    "subtitle": "dialogue.mcyukkuri.original.marisa.adult.s_kotatsu_stew_ripe",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/marisa.adult.s_kotatsu_stew_ripe",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.marisa.young.s_kotatsu_stew_ripe": {
+    "subtitle": "dialogue.mcyukkuri.original.marisa.young.s_kotatsu_stew_ripe",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/marisa.young.s_kotatsu_stew_ripe",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.marisa.adult.s_kotatsu_stew_robbed": {
+    "subtitle": "dialogue.mcyukkuri.original.marisa.adult.s_kotatsu_stew_robbed",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/marisa.adult.s_kotatsu_stew_robbed",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.marisa.young.s_kotatsu_stew_robbed": {
+    "subtitle": "dialogue.mcyukkuri.original.marisa.young.s_kotatsu_stew_robbed",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/marisa.young.s_kotatsu_stew_robbed",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.marisa.adult.s_kotatsu_broken": {
+    "subtitle": "dialogue.mcyukkuri.original.marisa.adult.s_kotatsu_broken",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/marisa.adult.s_kotatsu_broken",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.marisa.young.s_kotatsu_broken": {
+    "subtitle": "dialogue.mcyukkuri.original.marisa.young.s_kotatsu_broken",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/marisa.young.s_kotatsu_broken",
+        "attenuation_distance": 16
+      }
+    ]
+  },
   "voice.original.reimu.adult.retest_protect_taunt": {
     "subtitle": "dialogue.mcyukkuri.original.reimu.adult.retest_protect_taunt",
     "sounds": [
@@ -476297,6 +476351,168 @@
     "sounds": [
       {
         "name": "mcyukkuri:voice/original/mold_shun_unaware.cocky_ugly.remilia.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.kotatsu_stew_ask.bite.alice.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.kotatsu_stew_ask.bite",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/kotatsu_stew_ask.bite.alice.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.kotatsu_stew_ask.bite.alice.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.kotatsu_stew_ask.bite",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/kotatsu_stew_ask.bite.alice.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.kotatsu_stew_ask.bite.alice.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.kotatsu_stew_ask.bite",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/kotatsu_stew_ask.bite.alice.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.kotatsu_stew_ask.bite.chen.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.kotatsu_stew_ask.bite",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/kotatsu_stew_ask.bite.chen.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.kotatsu_stew_ask.bite.chen.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.kotatsu_stew_ask.bite",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/kotatsu_stew_ask.bite.chen.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.kotatsu_stew_ask.bite.chen.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.kotatsu_stew_ask.bite",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/kotatsu_stew_ask.bite.chen.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.kotatsu_stew_ask.bite.marisa.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.kotatsu_stew_ask.bite",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/kotatsu_stew_ask.bite.marisa.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.kotatsu_stew_ask.bite.marisa.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.kotatsu_stew_ask.bite",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/kotatsu_stew_ask.bite.marisa.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.kotatsu_stew_ask.bite.marisa.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.kotatsu_stew_ask.bite",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/kotatsu_stew_ask.bite.marisa.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.kotatsu_stew_ask.bite.myon.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.kotatsu_stew_ask.bite",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/kotatsu_stew_ask.bite.myon.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.kotatsu_stew_ask.bite.myon.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.kotatsu_stew_ask.bite",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/kotatsu_stew_ask.bite.myon.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.kotatsu_stew_ask.bite.myon.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.kotatsu_stew_ask.bite",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/kotatsu_stew_ask.bite.myon.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.kotatsu_stew_ask.bite.patchouli.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.kotatsu_stew_ask.bite",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/kotatsu_stew_ask.bite.patchouli.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.kotatsu_stew_ask.bite.patchouli.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.kotatsu_stew_ask.bite",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/kotatsu_stew_ask.bite.patchouli.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.kotatsu_stew_ask.bite.patchouli.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.kotatsu_stew_ask.bite",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/kotatsu_stew_ask.bite.patchouli.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.kotatsu_stew_ask.bite.reimu.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.kotatsu_stew_ask.bite",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/kotatsu_stew_ask.bite.reimu.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.kotatsu_stew_ask.bite.reimu.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.kotatsu_stew_ask.bite",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/kotatsu_stew_ask.bite.reimu.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.kotatsu_stew_ask.bite.reimu.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.kotatsu_stew_ask.bite",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/kotatsu_stew_ask.bite.reimu.adult",
         "attenuation_distance": 16
       }
     ]
