@@ -4408,8 +4408,8 @@ _hp_taught = _uuid_text('hand_point', 'taught')
 _hp_baby = _uuid_text('hand_point', 'baby')
 
 
-def _look_floor(dx, dz):
-    return f'execute positioned ~{dx} ~-0.05 ~{dz} run yukkuri scenario tool_operator look_pos'
+def _look_op(dx, dz):
+    return f'execute at @p[name=MuseumOperator,distance=..48] positioned ~{dx} ~-0.05 ~{dz} run yukkuri scenario tool_operator look_pos'
 
 
 _hp_cmds = [
@@ -4418,22 +4418,22 @@ _hp_cmds = [
     # Phase 1a: untaught pet stares at the pointing hand instead of walking; praise teaches +1 (0 -> 1).
     (25, f'yukkuri scenario owner_at {sel("hp_untaught")} watch'),
     (26, f'yukkuri scenario care_click {sel("hp_untaught")} cmd_point'),
-    (27, _look_floor(-3, -2)),
+    (27, _look_op(-3, -2)),
     (65, f'yukkuri scenario care_click {sel("hp_untaught")} wheel_praise'),
     (70, f'yukkuri scenario care_click {sel("hp_untaught")} hand_end'),
     # Phase 1b: after joy_jump finishes, point again -> lower hand (refreshes feedback window) -> feed sweet (+2 -> 3, grade 1).
     (120, f'yukkuri scenario owner_at {sel("hp_untaught")} watch'),
     (121, f'yukkuri scenario care_click {sel("hp_untaught")} cmd_point'),
-    (122, _look_floor(-3, -2)),
+    (122, _look_op(-3, -2)),
     (155, f'yukkuri scenario care_click {sel("hp_untaught")} hand_end'),
     (170, f'yukkuri scenario care_click {sel("hp_untaught")} owner_sweet_candy'),
     # Phase 2: trained pet ignores a quick sweep (< 1s per spot), walks to spot A once still > 1s, moves to spot B, stays on right click, frees on second.
     (240, f'yukkuri scenario owner_at {sel("hp_taught")} watch'),
     (241, f'yukkuri scenario care_click {sel("hp_taught")} cmd_point'),
-    (242, _look_floor(6, -2)),
-    (254, _look_floor(1, -2)),
-    (266, _look_floor(4, -3)),
-    (440, _look_floor(7, 1)),
+    (242, _look_op(3, -2)),
+    (254, _look_op(-3, -2)),
+    (266, _look_op(3, 2)),
+    (440, _look_op(-3, 2)),
     (620, f'yukkuri scenario care_click {sel("hp_taught")} hand_end'),
     (650, f'yukkuri scenario care_click {sel("hp_taught")} hand_end'),
     (680, 'yukkuri scenario tool_operator leave'),
