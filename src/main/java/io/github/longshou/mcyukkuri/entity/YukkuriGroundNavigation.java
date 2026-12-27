@@ -109,8 +109,9 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     private boolean tickingBedWake;
     private YukkuriEntity bedBlocker;
     private long bedBlockerTick = -1000;
-    /** Since when bodies have held this one inside its bed, and the last tick it still asked to leave. */
+    /** Since when this one has asked to leave its bed without getting anywhere, from where, and the last tick it asked. */
     private long bedHeldSince, bedHeldTick = -1000;
+    private Vec3 bedHeldAt = Vec3.ZERO;
     /** How long an urgent walker waits for the way to open before it hops over whoever lies in it. */
     private static final int BED_HELD_PATIENCE = 200;
     private int blockedWindows, turnSide, solidPlanned;
@@ -729,6 +730,11 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         if(bed==null){bedBlocker=null;return false;}
         var doors=NestDoorway.stands(actor,bed,actor.position());
         if(doors.isEmpty()){stop();GameplayLog.limited(actor,"home","exit_blocked",200,"nest exit stopped reason=doorway_unreachable nest={}",bed.getBlockPos());return true;}
+        // Where it stands tells, not the route: a way round that the bodies leave no room to walk holds it just as well.
+        if(now-bedHeldTick>BED_HELD_PATIENCE||actor.position().distanceToSqr(bedHeldAt)>.25){bedHeldSince=now;bedHeldAt=actor.position();}
+        bedHeldTick=now;
+        if(now-bedHeldSince>=BED_HELD_PATIENCE&&urgentNestExit(actor)&&!birthInNest(actor,bed)
+                &&hopOut(actor,doors.getFirst(),bedBlockers(actor,bed,doors.getFirst())))return true;
         var rim=NestDoorway.rim(actor,bed);
         for(var door:doors){
             if(aim(door,false,rim)!=null){
@@ -742,9 +748,6 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         if(SurfaceApproach.at(actor,targetDoor))return false;
         var candidates=bedBlockers(actor,bed,targetDoor);
         if(!candidates.isEmpty()){
-            if(now-bedHeldTick>40)bedHeldSince=now;
-            bedHeldTick=now;
-            if(now-bedHeldSince>=BED_HELD_PATIENCE&&urgentNestExit(actor)&&!birthInNest(actor,bed)&&hopOut(actor,targetDoor,candidates))return true;
             for(var blocker:candidates){
                 if(!blocker.life().isSleeping()&&blocker.directNavigation() instanceof YukkuriGroundNavigation bnav&&bnav.makingRoomFor(actor)){
                     bedBlocker=blocker;bedBlockerTick=now;
@@ -798,6 +801,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
 
     /** Neither woken nor moving aside in time: over them, to the first clear ground at or past the door. */
     private boolean hopOut(YukkuriEntity actor, Vec3 door, List<YukkuriEntity> blockers) {
+        if (blockers.isEmpty()) return false;
         var out = door.subtract(actor.position()).multiply(1, 0, 1).normalize();
         for (double past = 0; past <= 1.5; past += .5) {
             var to = door.add(out.scale(past));
