@@ -340,6 +340,8 @@ public final class Sanction {
         relations.relate(entity.getUUID(), target.getUUID(), -2);
         if (acts >= ACTS) { driveOff(); return; }
         Performances.play(entity, "anger.sanction_act", Facts.of(""));
+        // What it shouts can call a defender out, who ends the case on the spot.
+        if (target == null) return;
         String what;
         float healthBefore = target.getHealth();
         boolean transferred = false;
@@ -352,6 +354,7 @@ public final class Sanction {
         } else if (mayBite() && !hasDamaged(target)) {
             float before = target.getHealth();
             boolean accepted = target.hurtBiteWound(level.damageSources().mobAttack(entity), BITE);
+            if (target == null) return;
             damageAccepted = accepted;
             if (accepted && target.getHealth() < before) {
                 recordDamage(target);

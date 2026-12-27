@@ -5,7 +5,6 @@ import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 import io.github.longshou.mcyukkuri.settlement.ForageThreat;
-import io.github.longshou.mcyukkuri.settlement.Grazing;
 import io.github.longshou.mcyukkuri.settlement.SettlementSeasons;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.WeatherReaction;
@@ -755,7 +754,7 @@ public final class Cannibalism extends DriveGoal {
                         plants = plantFoodNearby();
                         if (!plants) {
                             logDecision("carrion", meal, drive, true);
-                            out.add(want(CARRION, meal.getUUID(), drive.strength(), Tier.ORDINARY, meal.getUUID(), nutritionBand()));
+                            out.add(want(CARRION, meal.getUUID(), drive.strength(), mealTier(), meal.getUUID(), nutritionBand()));
                         }
                     } else {
                         logDecision("carrion", meal, drive, true);
@@ -773,7 +772,7 @@ public final class Cannibalism extends DriveGoal {
                     if (plants == null) plants = plantFoodNearby();
                     if (!plants) {
                         logDecision("hunt", target, drive, true);
-                        out.add(want(HUNT, target.getUUID(), drive.strength(), Tier.ORDINARY, target.getUUID(), nutritionBand()));
+                        out.add(want(HUNT, target.getUUID(), drive.strength(), mealTier(), target.getUUID(), nutritionBand()));
                     }
                 } else {
                     logDecision("hunt", target, drive, fit);
@@ -782,6 +781,9 @@ public final class Cannibalism extends DriveGoal {
         }
         return refused;
     }
+
+    /** A meal it has in view, with no plant in reach, is as urgent as the hunger: a blind search for grass never outranks it. */
+    private Tier mealTier() { return entity.life().hungryUrgent() ? Tier.URGENT : Tier.ORDINARY; }
 
     /** What it smells and how badly it wants out of it: the body that reeks (or the wrapped one), the point to leave, and the desire. */
     private record Smell(@Nullable RemainsRot.Source worst, @Nullable RemainsEntity source, @Nullable YukkuriEntity wrap, Vec3 at, double excess, double desire) {
@@ -1012,11 +1014,12 @@ public final class Cannibalism extends DriveGoal {
     }
     /** Cached check for reachable wild grass within 8 blocks so starving bodies eat plants before turning on their own kind. */
     private boolean plantFoodNearby() {
-        if (!entity.profile().diet().edible(Blocks.SHORT_GRASS.defaultBlockState())
+        var diet = entity.profile().diet();
+        if (!diet.picks()
                 || !EventHooks.canEntityGrief(level(), entity)
                 || SettlementSeasons.forageBlocked(entity)
                 || entity.settlement().duties().pit().penned()
-                || !entity.life().seeksFood(new ItemStack(Items.SHORT_GRASS))) return false;
+                || !entity.life().seeksFood(diet.sample())) return false;
         long now = level().getGameTime();
         var at = entity.blockPosition();
         if (now - plantFoodCheckedAt < 20 || now - plantFoodCheckedAt < 40 && plantFoodPos != null && at.distSqr(plantFoodPos) <= 4)
@@ -1029,13 +1032,10 @@ public final class Cannibalism extends DriveGoal {
         for (int dx = -8; dx <= 8; dx++) for (int dz = -8; dz <= 8; dz++) {
             int x = at.getX() + dx, z = at.getZ() + dz;
             if (!level.hasChunkAt(x, z)) continue;
-            int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-            for (int y = top; y <= top + 1; y++) {
-                if (Math.abs(y - at.getY()) <= 3 && Grazing.edible(level.getBlockState(probe.set(x, y, z)))) found.add(probe.immutable());
-            }
-            if (top > at.getY() + 3) {
+            diet.column(level, x, z, plant -> { if (Math.abs(plant.getY() - at.getY()) <= 3) found.add(plant); });
+            if (level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) > at.getY() + 3) {
                 for (int y = at.getY(); y <= at.getY() + 1; y++) {
-                    if (Grazing.edible(level.getBlockState(probe.set(x, y, z)))) found.add(probe.immutable());
+                    if (diet.edible(level.getBlockState(probe.set(x, y, z)))) found.add(probe.immutable());
                 }
             }
         }
@@ -1044,11 +1044,12 @@ public final class Cannibalism extends DriveGoal {
         var failed = new ArrayList<BlockPos>();
         for (var sites = ForageThreat.plantSites(entity, found).iterator(); sites.hasNext();) {
             var pos = sites.next();
-            if (!WeatherReaction.allowsStep(entity, pos) || !entity.life().dryStand(pos)
-                    || !entity.family().allowsForageWalk(Vec3.atBottomCenterOf(pos))) continue;
+            var stand = diet.stand(entity, pos);
+            if (stand == null || !WeatherReaction.allowsStep(entity, stand) || !entity.life().dryStand(stand)
+                    || !entity.family().allowsForageWalk(Vec3.atBottomCenterOf(stand))) continue;
             if (failed.stream().anyMatch(f -> f.distSqr(pos) <= 4)) continue;
             if (++tests > 3) break;
-            if (entity.life().reachable(pos, false)) { plantFoodCached = true; return true; }
+            if (entity.life().reachable(stand, false)) { plantFoodCached = true; return true; }
             failed.add(pos);
         }
         plantFoodCached = false;

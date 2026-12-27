@@ -31,12 +31,20 @@ public final class RainShelter {
         return (float) (TIMID + (BOLD - TIMID) * later * notice);
     }
 
-    /** Wetness ceiling for a hungry body making a brief dash outdoors (0 when not hungry enough to risk rain). */
+    /** Wetness ceiling for a hungry body making one short dash outdoors (0 when not hungry enough to risk rain). */
     public static float dashWetLimit(float nutrition, float healthRatio, boolean storm) {
         if (nutrition >= DRY_NUTRITION) return 0f;
         float hunger = Math.clamp((DRY_NUTRITION - nutrition) / DRY_NUTRITION, 0f, 1f);
         float healthFactor = Math.clamp(0.35f + 0.65f * healthRatio, 0.35f, 1f);
-        return (14f + 22f * hunger) * healthFactor * (storm ? 0.5f : 1f);
+        return (6f + 10f * hunger) * healthFactor * (storm ? 0.5f : 1f);
+    }
+
+    /** Max horizontal distance (blocks) a hungry dry body may dash out of cover for visible food in rain (0 when disallowed). */
+    public static int dashMaxRange(float nutrition, float healthRatio, boolean storm) {
+        if (nutrition >= DRY_NUTRITION || storm && healthRatio < 0.5f) return 0;
+        float hunger = Math.clamp((DRY_NUTRITION - nutrition) / DRY_NUTRITION, 0f, 1f);
+        float healthFactor = Math.clamp(0.35f + 0.65f * healthRatio, 0.35f, 1f);
+        return (int) Math.max(1, Math.round((3.0 + 3.0 * hunger) * healthFactor * (storm ? 0.5 : 1.0)));
     }
 
     /** Whether taking cover is urgent right now: always when fed or wet past dash limit, hurt, or in a storm. */

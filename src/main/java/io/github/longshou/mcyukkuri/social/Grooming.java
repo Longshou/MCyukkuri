@@ -1,0 +1,155 @@
+package io.github.longshou.mcyukkuri.social;
+
+import io.github.longshou.mcyukkuri.entity.YukkuriAction;
+import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
+import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
+import io.github.longshou.mcyukkuri.intent.Chooser;
+import io.github.longshou.mcyukkuri.intent.Commitment;
+import io.github.longshou.mcyukkuri.intent.Desire;
+import io.github.longshou.mcyukkuri.intent.Drive;
+import io.github.longshou.mcyukkuri.intent.DriveGoal;
+import io.github.longshou.mcyukkuri.intent.ExecutorGate;
+import io.github.longshou.mcyukkuri.intent.Tier;
+import io.github.longshou.mcyukkuri.life.SurfaceApproach;
+import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
+import io.github.longshou.mcyukkuri.mind.MindLife;
+import io.github.longshou.mcyukkuri.motor.Motor;
+import io.github.longshou.mcyukkuri.motor.MotorOwner;
+import io.github.longshou.mcyukkuri.motor.action.JunkContact;
+import io.github.longshou.mcyukkuri.status.GameplayLog;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.UUID;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Keeping clean by the body's own means: a soiled one licks itself over, and licks its mate or its young that is soiled, at its
+ * side. A want like any other, so it waits for hunger, danger and sleep; the dirtier the coat, the more it asks. Grooming another
+ * also draws the two closer.
+ */
+public final class Grooming extends DriveGoal implements MotorOwner {
+    /** Under this a body minds its own coat, and this much dirtier a companion is before it licks them. */
+    private static final float SELF_MINDS = 70, PEER_MINDS = 55;
+    /** What one round of licking cleans, and the closeness a round on a companion adds each way. */
+    private static final float ROUND = 30;
+    private static final int CLOSER = 2;
+    private static final double REACH = 5;
+    private static final int APPROACH_LIMIT = 200;
+
+    private final YukkuriEntity entity;
+    private YukkuriEntity peer;
+    private JunkContact lick;
+    private boolean licked;
+    private int ticks;
+
+    public Grooming(YukkuriEntity entity) {
+        super(entity);
+        this.entity = entity;
+        setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+    }
+
+    private boolean free(YukkuriEntity body) {
+        return body.isAlive() && !body.life().isSleeping() && !body.isInWaterOrBubble() && !body.isOnFire() && !body.isPanicking()
+                && !body.childhood().isNewborn() && !body.coldStiff() && !body.body().dying() && !body.mind().nonYukkuri()
+                && (body.onGround() || body.getVehicle() instanceof PlacedHatEntity);
+    }
+
+    @Override protected boolean eligible() {
+        return free(entity) && !entity.life().hasUrgentNeed() && entity.life().mealTicks() == 0 && entity.mind().unease() < MindLife.UNEASY
+                && !entity.family().active() && !entity.pet().busy() && !entity.dailyLife().active() && !entity.groupInteraction().active()
+                && !entity.isCommandPlaying() && !entity.family().carry().carrying()
+                && entity.component(YukkuriComponents.MOUTH).freeForExternalWork();
+    }
+
+    private static boolean soiled(YukkuriEntity body, float under) { return body.life().hygiene() < under; }
+
+    /** Its mate or its own young within reach whose coat asks for a lick, the dirtiest first. */
+    private YukkuriEntity soiledCompanion() {
+        YukkuriEntity found = null;
+        for (var other : entity.level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(REACH, 1, REACH),
+                y -> y != entity && soiled(y, PEER_MINDS))) {
+            if (!free(other) || other.getVehicle() != null || !(Bonds.eitherMate(entity, other) || entity.family().caresFor(other))
+                    || !entity.life().canRecognize(other) || !entity.hasLineOfSight(other)) continue;
+            if (found == null || other.life().hygiene() < found.life().hygiene()) found = other;
+        }
+        return found;
+    }
+
+    @Override protected List<Desire> wants() {
+        float own = entity.life().hygiene();
+        var other = entity.getVehicle() == null ? soiledCompanion() : null;
+        double self = own < SELF_MINDS ? 16 + (SELF_MINDS - own) * .4 : 0;
+        double theirs = other == null ? 0 : 18 + (PEER_MINDS - other.life().hygiene()) * .3;
+        if (self <= 0 && theirs <= 0) return List.of();
+        var target = theirs > self ? other : null;
+        UUID id = target == null ? null : target.getUUID();
+        return List.of(Desire.offer("daily", "groom", id, Math.max(self, theirs),
+                target == null ? 0 : entity.distanceTo(target), Tier.ORDINARY,
+                () -> List.of((int) (entity.life().hygiene() / 10), entity.blockPosition()),
+                () -> target == null ? "own_coat" : "companion=" + target.getUUID()));
+    }
+
+    @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
+        var id = offer.desire().target();
+        peer = id != null && ((ServerLevel) entity.level()).getEntity((UUID) id) instanceof YukkuriEntity y ? y : null;
+        if (id != null && peer == null) return false;
+        lick = null;
+        licked = false;
+        ticks = 0;
+        return true;
+    }
+
+    @Override public boolean stillValid() {
+        return !licked && eligible() && (peer == null || free(peer) && peer.getVehicle() == null
+                && entity.distanceToSqr(peer) <= (REACH + 2) * (REACH + 2));
+    }
+
+    @Override public Commitment commitment() { return Commitment.SOFT; }
+
+    @Override public double progress() { return lick == null ? 0 : .5; }
+
+    @Override public ExecutorGate.Step advance() {
+        if (licked) return ExecutorGate.Step.DONE;
+        if (lick != null) return entity.motor().current() == lick ? ExecutorGate.Step.RUNNING : ExecutorGate.Step.FAILED;
+        if (peer != null) {
+            double gap = (entity.getBbWidth() + peer.getBbWidth()) * .5 + .1;
+            if (entity.distanceToSqr(peer) > (gap + .15) * (gap + .15)) {
+                Vec3 stand = SurfaceApproach.beside(entity, peer.position(), gap, peer, at -> true);
+                if (stand == null || ++ticks > APPROACH_LIMIT) return ExecutorGate.Step.FAILED;
+                return SurfaceApproach.walkResult(entity, stand, peer, 1) == SurfaceApproach.Result.BLOCKED
+                        ? ExecutorGate.Step.FAILED : ExecutorGate.Step.RUNNING;
+            }
+            SurfaceApproach.stopWalking(entity);
+            Motor.face(entity, SurfaceApproach.yaw(entity.position(), peer.position()));
+        }
+        var subject = peer == null ? entity : peer;
+        lick = new JunkContact(YukkuriAction.COMFORT_LICK, "relieved", null, () -> groom(subject), this::free);
+        return entity.motor().run(this, lick) ? ExecutorGate.Step.RUNNING : ExecutorGate.Step.FAILED;
+    }
+
+    private boolean groom(YukkuriEntity subject) {
+        float before = subject.life().hygiene();
+        subject.life().changeHygiene(ROUND);
+        if (subject != entity) {
+            var relations = YukkuriWorldData.get((ServerLevel) entity.level());
+            relations.relate(entity.getUUID(), subject.getUUID(), CLOSER);
+            relations.relate(subject.getUUID(), entity.getUUID(), CLOSER);
+        }
+        licked = true;
+        GameplayLog.event(entity, "social", "groomed subject={} hygiene={} -> {}", subject == entity ? "self" : subject.getUUID(),
+                Math.round(before), Math.round(subject.life().hygiene()));
+        return true;
+    }
+
+    @Override public void end(String reason) {
+        entity.motor().cancel(this, "groom_ended");
+        SurfaceApproach.halt(entity);
+        peer = null;
+        lick = null;
+    }
+
+    @Override public String ownerId() { return "groom"; }
+    @Override public boolean active() { return lick != null && entity.motor().current() == lick; }
+}

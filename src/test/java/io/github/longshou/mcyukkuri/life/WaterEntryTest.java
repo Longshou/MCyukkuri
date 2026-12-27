@@ -49,4 +49,13 @@ class WaterEntryTest {
         assertEquals(IMPACT, WaterDistress.Phase.entry(false, 12, false));
         assertEquals(IMPACT, WaterDistress.Phase.entry(false, 0, true));
     }
+
+    @Test void waterfallEdgesAreRefusedForDrinkingAndFlowingWaterKeepsSwimmingInsteadOfWalking() {
+        assertEquals(true, WaterDistress.BankFooting.safeDrinkWater(true, false));
+        assertEquals(false, WaterDistress.BankFooting.safeDrinkWater(true, true));
+        assertEquals(false, WaterDistress.BankFooting.safeDrinkWater(false, false));
+        assertEquals(true, WaterDistress.BankFooting.walkOutAllowed(false, false));
+        assertEquals(true, WaterDistress.BankFooting.walkOutAllowed(true, true));
+        assertEquals(false, WaterDistress.BankFooting.walkOutAllowed(true, false));
+    }
 }

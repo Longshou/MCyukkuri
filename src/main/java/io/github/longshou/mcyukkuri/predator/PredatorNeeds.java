@@ -21,6 +21,9 @@ final class PredatorNeeds {
 
     static double hunger(double nutrition) { return clamp(100 - nutrition); }
 
+    /** A flight to look for new hunting ground: the hunger behind it, always weaker than prey or a carcass actually in sight. */
+    static double ranging(double nutrition) { return clamp(hunger(nutrition) - 20); }
+
     /** Remains already at hand are a meal that costs no chase, so they weigh a little more than the same hunger; a starving body weighs them most. */
     static double carrion(double nutrition, boolean starving) { return clamp(hunger(nutrition) + (starving ? 25 : 15)); }
 

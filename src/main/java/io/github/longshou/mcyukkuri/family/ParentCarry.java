@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.family;
 
+import io.github.longshou.mcyukkuri.life.HungerDrive;
 import io.github.longshou.mcyukkuri.perception.CompanionMemory;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -258,6 +259,8 @@ public final class ParentCarry {
     private final Map<UUID, String> holdChoices = new HashMap<>();
     private Purpose purpose;
     private long since;
+    /** She was already hungry when she lifted it: that hunger is why she is going, and does not end the carry. */
+    private boolean liftedHungry;
     /** Homeless errand carry: the far destination last seen (kept across the pickup detour) and the last tick an errand drove it. */
     private Vec3 errandAim;
     private long errandSeen = -1;
@@ -2402,6 +2405,7 @@ public final class ParentCarry {
     private void begin(Purpose intent, YukkuriEntity child) {
         purpose = intent == null ? Purpose.RETRIEVE : intent;
         since = carrier.level().getGameTime();
+        liftedHungry = carrier.life().nutrition() < HungerDrive.URGENT;
         if (purpose == Purpose.ERRAND) errandSeen = since;
         walkTo = null;
         walkHome = null;
@@ -2589,7 +2593,8 @@ public final class ParentCarry {
         if (life.isSleeping()) return "carrier_sleeping";
         if (carrier.mind().nonYukkuri()) return "carrier_broken";
         if (purpose != Purpose.MIGRATE && life.mealTicks() > 0 && mouthBusy()) return "carrier_eating";
-        if (life.hasUrgentNeedBesidesWet() && !carrier.settlement().marchTiredOnly()) return "carrier_need";
+        boolean need = liftedHungry ? life.hasUrgentNeedBesidesFood() : life.hasUrgentNeedBesidesWet();
+        if (need && !carrier.settlement().marchTiredOnly()) return "carrier_need";
         if (now - since > MAX_CARRY_TICKS) return "timeout";
         if (giveUp != null) return giveUp;
         return null;

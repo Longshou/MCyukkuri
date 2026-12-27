@@ -3,22 +3,26 @@ package io.github.longshou.mcyukkuri.settlement;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * A species' own food: the wild plants it picks where they grow and the order its feeding search tries its sources
  * (project design; wiki N14《水上まりさのお帽子は》 gives the water group 水藻 and N114《山と川》 the riverside 水草).
- * One plant is one portion: picking it consumes the plant where it grew, and it comes back only by the vanilla rules,
- * so a water plant is finite while a land plant returns through the grazing ledger.
+ * One plant is one portion: picking it consumes the plant where it grew. A land plant and seagrass return through the
+ * grazing ledger ({@link Grazing}); a picked kelp head grows again from its stem as in vanilla.
+ * A grown body picks its plants for itself by the same source choice a parent feeding a child uses.
  */
 public enum Diet {
     /** Ordinary species: food lying nearby or in the household store, then a wild land plant (unchanged). */
@@ -46,6 +50,20 @@ public enum Diet {
     /** The sources the feeding search tries, in order. */
     public List<Step> sources() { return sources; }
 
+    /** Whether a body of this diet picks growing plants at all. */
+    public boolean picks() { return sources.contains(Step.PLANT); }
+
+    /** One portion of the plant this diet picks, to judge whether such a meal is sought at all. */
+    public ItemStack sample() { return new ItemStack(water ? Items.SEAGRASS : Items.SHORT_GRASS); }
+
+    /** The plants of this diet in one column: a land plant on the column's own ground, a water plant in its topmost water cell. */
+    public void column(Level level, int x, int z, Consumer<BlockPos> found) {
+        int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+        var probe = new BlockPos.MutableBlockPos();
+        for (int y = water ? top - 1 : top, last = water ? top - 1 : top + 1; y <= last; y++)
+            if (edible(level.getBlockState(probe.set(x, y, z)))) found.accept(probe.immutable());
+    }
+
     /** Whether a plant of this diet grows here. */
     public boolean edible(BlockState state) {
         return water ? state.is(Blocks.SEAGRASS) || state.is(Blocks.KELP) : plants && Grazing.edible(state);
@@ -57,11 +75,14 @@ public enum Diet {
         return water ? new ItemStack(state.is(Blocks.SEAGRASS) ? Items.SEAGRASS : Items.KELP) : Grazing.yield(state);
     }
 
-    /** Picks the plant at {@code pos} for real: a land plant falls back one stage, a water plant leaves the water it grew in. */
+    /** Picks the plant at {@code pos} for real: a land plant falls back one stage, a water plant leaves the water it grew in;
+     *  seagrass and grazed grass grow back later, a kelp stem sends up a new head. */
     public boolean harvest(ServerLevel level, BlockPos pos) {
         if (!edible(level.getBlockState(pos))) return false;
         // A picked kelp head takes its stem with it on the next block update and drops nothing: no second portion is minted.
-        return water ? level.setBlock(pos, Blocks.WATER.defaultBlockState(), 3) : Grazing.graze(level, pos);
+        if (!water) return Grazing.graze(level, pos);
+        return level.getBlockState(pos).is(Blocks.SEAGRASS) ? Grazing.pickSeagrass(level, pos)
+                : level.setBlock(pos, Blocks.WATER.defaultBlockState(), 3);
     }
 
     /** The cell a body stands on to pick {@code plant}, or null when no stand of this diet reaches it: a water plant is

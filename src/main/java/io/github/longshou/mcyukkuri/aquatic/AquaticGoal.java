@@ -286,7 +286,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
 
     private record Day(PlacedHatEntity hat, boolean aboard, List<YukkuriEntity> young, List<UUID> nursing,
                        boolean dusk, boolean rain, boolean soaked, boolean nightAshore, boolean birth, boolean saving,
-                       double hunger, double foodNeed, ItemEntity foodItem, double weather, boolean weatherUrgent) {}
+                       double hunger, double foodNeed, Vec3 foodSpot, double weather, boolean weatherUrgent) {}
 
     private Day observeOwner(boolean saving) {
         var hat = AquaticLife.hat(body);
@@ -307,8 +307,8 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         // Hunger (hers, or a hungry dependent's in fair weather) draws her to the bank, or keeps her there, only while food of hers
         // lies there: a bank without it feeds nobody, and she looks across the water instead. Starvation stays real.
         // Ashore it is food she can walk to; afloat, food lying on a bank she could land beside.
-        var foodItem = foodNeed > 0 ? foodAshore(body, !aboard) : null;
-        boolean landFood = foodItem != null;
+        var foodSpot = foodNeed > 0 ? foodAshore(body, !aboard) : null;
+        boolean landFood = foodSpot != null;
         double landHunger = landFood ? foodNeed : 0;
         // Rain she has taken past her own tolerance (the interval her young hide by: timid and clever turn for the bank at the first
         // drops, bold ones once soaked) draws her ashore; thunder draws by her boldness.
@@ -364,18 +364,18 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
                 "night_rest {} night_ashore={} drowsy={} may_lie={} open={} rest_wait_ready={} energy={}", () -> new Object[]{
                     !nightAshore && life.drowsy() && life.mayLieDown() && !life.carrierRestOpen() ? "offered" : "withheld", nightAshore, life.drowsy(),
                     life.mayLieDown(), life.carrierRestOpen(), life.readyForCarrierRest(), Math.round(life.energy())});
-        return new Day(hat, aboard, young, nursing, dusk, rain, soaked, nightAshore, birth, saving, hunger, foodNeed, foodItem, weather, weatherUrgent);
+        return new Day(hat, aboard, young, nursing, dusk, rain, soaked, nightAshore, birth, saving, hunger, foodNeed, foodSpot, weather, weatherUrgent);
     }
 
     private void owner(List<Desire> out, Day input) {
         var hat = input.hat();
         var young = input.young();
         var nursing = input.nursing();
-        var foodItem = input.foodItem();
+        var foodSpot = input.foodSpot();
         var life = body.life();
         var personality = life.personality();
         boolean aboard = input.aboard(), birth = input.birth(), saving = input.saving(), dusk = input.dusk(), rain = input.rain();
-        boolean stick = AquaticLife.stick(body), soaked = input.soaked(), nightAshore = input.nightAshore(), landFood = foodItem != null;
+        boolean stick = AquaticLife.stick(body), soaked = input.soaked(), nightAshore = input.nightAshore(), landFood = foodSpot != null;
         double weather = input.weather(), hunger = input.hunger(), foodNeed = input.foodNeed(), landHunger = landFood ? foodNeed : 0;
         // A grieving adult does not leave the water to seek a mate while still mourning; an unseen mate far away pulls nothing either.
         var mateId = body.family().partner();
@@ -531,6 +531,15 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
                     () -> List.of(regionOrEmpty(AquaticLife.hat(body)), catchId),
                     () -> "item=" + catchable.getItem().getItem() + " at=" + GameplayLog.at(catchable.position()), () -> Provision.forage(body, catchable)).on(catchId));
         }
+        // Water plants growing beside calm water can be grazed straight from the hull when hungry, without risking a failed landing.
+        var waterPlant = eat > 0 && catchable == null ? Waters.waterPlant(hat, body, 12) : null;
+        var plantWorld = waterPlant == null ? null : List.of(region(hat), waterPlant);
+        if (waterPlant != null) {
+            out.add(Desire.of(DOMAIN, "graze_aboard", floor(eat + num("eat_bonus", 15)), plantWorld,
+                    () -> List.of(regionOrEmpty(AquaticLife.hat(body)), waterPlant),
+                    () -> "plant=" + waterPlant.toShortString() + " nutrition=" + Math.round(life.nutrition()),
+                    () -> Provision.graze(body, waterPlant)));
+        }
         // no stick aboard (never had one, or lost it: one state) and one afloat in sight she can paddle to: fetch it.
         // A capsize or a righting changes the hull itself, so what failed before it is not a fact of this hull any more.
         var floating = stick ? null : Waters.floatingStick(hat, (int) num("stick_sight", 16));
@@ -562,7 +571,8 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         // no stick aboard pulls her ashore only when one lies there to be had; hunger only with nothing aboard or afloat she can eat
         boolean toHave = !stick && Waters.stick(body, 12, false) != null;
         boolean fed = food && !drive().refused(key("eat_aboard"), eatWorld)
-                || catchable != null && !drive().refused(key("forage", catchable.getUUID()), forageWorld);
+                || catchable != null && !drive().refused(key("forage", catchable.getUUID()), forageWorld)
+                || waterPlant != null && !drive().refused(key("graze_aboard"), plantWorld);
         // The hull sits low and rocks under her young's weight (its load warning): a parent who reads it so takes the family ashore to
         // unload before it goes over, by what she reads of it (a dim parent may read it wrong and keep going: FEATURES 载重).
         boolean heavy = overladen(body, hat);
@@ -583,7 +593,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         // Which bank she lands on follows what draws her most: the food she is hungry for, the child her verdict is for, or the child she
         // left; any other pull takes the nearest bank.
         double hungerPull = fed ? 0 : landHunger;
-        BlockPos toward = hungerPull > 0 && hungerPull >= pull ? foodItem.blockPosition() : verdictPull > 0 && verdictPull >= pull ? LeaveBehind.ashoreAt(body)
+        BlockPos toward = hungerPull > 0 && hungerPull >= pull ? BlockPos.containing(foodSpot) : verdictPull > 0 && verdictPull >= pull ? LeaveBehind.ashoreAt(body)
                 : kinPull > 0 && kinPull >= pull ? BlockPos.containing(hurtKin)
                 : youngPull > 0 && youngPull >= pull ? fetch : null;
         // Where she lies is the hull's four-cell region, not its cell: a landing that failed (its dock paddles the hull cell to cell) is not
@@ -871,15 +881,31 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
 
     /** Food of hers lying on dry ground within her meal search (the life meal's own reach and acceptance, which is what feeds her
      *  ashore): what landing, or staying on the bank, can really give her. */
-    static ItemEntity foodAshore(YukkuriEntity body, boolean walkable) {
-        var food = body.level().getEntitiesOfClass(ItemEntity.class, body.getBoundingBox().inflate(TravelRange.search(body, 8)),
-                item -> item.isAlive() && !item.isInWater() && body.life().acceptsFood(item.getItem()));
-        food.sort(Comparator.comparingDouble(body::distanceToSqr));
-        if (!walkable) return food.isEmpty() ? null : food.getFirst();
+    static Vec3 foodAshore(YukkuriEntity body, boolean walkable) {
+        int reach = (int) Math.round(TravelRange.search(body, 8));
+        var spots = new ArrayList<Vec3>();
+        for (var item : body.level().getEntitiesOfClass(ItemEntity.class, body.getBoundingBox().inflate(reach),
+                item -> item.isAlive() && !item.isInWater() && body.life().acceptsFood(item.getItem()))) spots.add(item.position());
+        // Her own water plants at the edge of a bank are food ashore as much as what lies on it: she picks them standing above them.
+        var diet = body.profile().diet();
+        if (diet.picks() && body.life().seeksFood(diet.sample())) {
+            var level = body.level();
+            var centre = body.blockPosition();
+            for (int dx = -reach; dx <= reach; dx++) for (int dz = -reach; dz <= reach; dz++) {
+                int x = centre.getX() + dx, z = centre.getZ() + dz;
+                if (!level.hasChunkAt(x, z)) continue;
+                diet.column(level, x, z, plant -> {
+                    var stand = diet.stand(body, plant);
+                    if (stand != null) spots.add(Vec3.atBottomCenterOf(stand));
+                });
+            }
+        }
+        spots.sort(Comparator.comparingDouble(body::distanceToSqr));
+        if (!walkable) return spots.isEmpty() ? null : spots.getFirst();
         // standing on a bank, food across the water is not food ashore: she can see it, and cannot walk to it (the nearest few asked)
-        for (int i = 0; i < food.size() && i < 3; i++) {
-            var at = SurfaceApproach.floor(body, food.get(i).position());
-            if (at != null && SurfaceApproach.canApproach(body, at)) return food.get(i);
+        for (int i = 0; i < spots.size() && i < 3; i++) {
+            var at = SurfaceApproach.floor(body, spots.get(i));
+            if (at != null && SurfaceApproach.canApproach(body, at)) return spots.get(i);
         }
         return null;
     }

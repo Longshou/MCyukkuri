@@ -39,4 +39,21 @@ class PlantSitesTest {
         assertEquals(List.of(first, second), ordered.limit(2).toList());
         assertEquals(List.of(refused, first, second), visited);
     }
+
+    @Test void hungerAndSightingAgeShrinkAndLapseThreatZone() {
+        long fade = PlantSites.fadeTicks(1, 24000);
+        assertEquals(24000L, fade);
+        assertEquals(144000L, PlantSites.fadeTicks(10, 24000));
+        // Fresh and fed (URGENT=30): full 10-block exclusion.
+        assertTrue(PlantSites.excludes(1, 8, 0, 30f, 30f, 0, fade));
+        // Hungry (half of URGENT=30): shrinks to 5 blocks.
+        assertFalse(PlantSites.excludes(1, 8, 0, 15f, 30f, 0, fade));
+        assertTrue(PlantSites.excludes(1, 4, 0, 15f, 30f, 0, fade));
+        // Starving: ventures anywhere.
+        assertFalse(PlantSites.excludes(5, 0, 0, 0f, 30f, 0, fade));
+        // Aging sighting shrinks smoothly even while fed, and lapses cleanly at fadeTicks.
+        assertFalse(PlantSites.excludes(1, 8, 0, 30f, 30f, fade / 2, fade));
+        assertTrue(PlantSites.excludes(1, 4, 0, 30f, 30f, fade / 2, fade));
+        assertFalse(PlantSites.excludes(1, 0, 0, 30f, 30f, fade, fade));
+    }
 }

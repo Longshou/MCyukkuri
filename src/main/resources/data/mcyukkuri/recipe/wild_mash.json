@@ -12,9 +12,7 @@
       "minecraft:custom_data": {
         "InfantMash": true
       },
-      "minecraft:item_name": {
-        "translate": "item.mcyukkuri.wild_mash"
-      }
+      "minecraft:item_name": "{\"translate\":\"item.mcyukkuri.wild_mash\"}"
     }
   }
 }

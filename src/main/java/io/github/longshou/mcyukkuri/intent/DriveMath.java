@@ -130,30 +130,46 @@ public final class DriveMath {
         return candidate >= held * factor + SWITCH_SLACK ? Verdict.SUSTAIN : Verdict.HOLD;
     }
 
-    /** The choices that ended EXHAUSTED or LOST, each with the facts it was refused on: it competes again only once its offer is read
-     *  from different facts, never on a timer. */
-    public static final class Refusals {
-        private final Map<Key, Object> facts = new LinkedHashMap<>();
+    /** The want of a refused choice has risen by this much (on the 0-100 desire scale) when the body is worse off enough to try again. */
+    public static final double LAPSE_RISE = 15;
+    /** Game ticks after which a refusal is old news (a quarter of a day): the world moves on in ways a choice's facts do not name. */
+    public static final long LAPSE_TICKS = 6000;
 
-        public void refuse(Key key, Object at) {
+    /** The choices that ended EXHAUSTED or LOST, each with the facts it was refused on: it competes again once its offer is read from
+     *  different facts, once the want behind it has grown by {@link #LAPSE_RISE} (a hungrier body tries again), or after
+     *  {@link #LAPSE_TICKS}. Each new failure records the stronger want and the later time, so retries stay bounded. */
+    public static final class Refusals {
+        private record Refusal(Object facts, double desire, long at) {}
+        private final Map<Key, Refusal> facts = new LinkedHashMap<>();
+
+        /** A refusal that only changed facts lift. */
+        public void refuse(Key key, Object at) { refuse(key, at, DESIRE_MAX, Long.MAX_VALUE); }
+
+        /** A refusal of a want of strength {@code desire} at game time {@code time}. */
+        public void refuse(Key key, Object at, double desire, long time) {
             facts.remove(key);
-            facts.put(key, at);
+            facts.put(key, new Refusal(at, desire, time));
         }
 
         /** Clears all recorded refusals (on entity death/removal). */
         public void clear() { facts.clear(); }
 
         /** Whether {@code key} may compete on the facts {@code now}: a refusal holds while its facts do and is lifted once they differ. */
-        public boolean admits(Key key, Object now) {
-            if (!facts.containsKey(key)) return true;
-            if (Objects.equals(facts.get(key), now)) return false;
+        public boolean admits(Key key, Object now) { return admits(key, now, 0, Long.MIN_VALUE); }
+
+        /** The same, also lifting a refusal the want has outgrown or that is old by {@code time}. */
+        public boolean admits(Key key, Object now, double desire, long time) {
+            var refusal = facts.get(key);
+            if (refusal == null) return true;
+            if (Objects.equals(refusal.facts(), now) && desire < refusal.desire() + LAPSE_RISE
+                    && (time == Long.MIN_VALUE || refusal.at() == Long.MAX_VALUE || time - refusal.at() < LAPSE_TICKS)) return false;
             facts.remove(key);
             return true;
         }
 
         /** Pure read: whether {@code key} is currently refused on the exact facts {@code now} (never mutates). */
         public boolean refused(Key key, Object now) {
-            return facts.containsKey(key) && Objects.equals(facts.get(key), now);
+            return facts.containsKey(key) && Objects.equals(facts.get(key).facts(), now);
         }
 
         /** Pure read: whether {@code key} is refused on facts that have not yet reopened it. */
