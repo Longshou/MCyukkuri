@@ -1667,7 +1667,8 @@
       "tags": [
         "hold"
       ],
-      "intensity": 0
+      "intensity": 0,
+      "mark": "tense_two"
     },
     "crooked_sneer": {
       "name": ["歪嘴冷笑", "斜眼睨人，单侧嘴角上挑，带着挑衅的轻蔑"],
@@ -1719,7 +1720,8 @@
       "tags": [
         "worry"
       ],
-      "intensity": 2
+      "intensity": 2,
+      "mark": "tense"
     },
     "concerned": {
       "name": ["担心", "低着头担心着某个亲人"],
@@ -2190,7 +2192,8 @@
       "family": "fear",
       "rung": -0.3,
       "tags": ["worry"],
-      "intensity": 2
+      "intensity": 2,
+      "mark": "tense"
     },
     "search_there": {
       "name": ["边找边看（另一边）", "焦急地找人，眼睛先转向另一边，头跟着转过去"],
@@ -2199,7 +2202,8 @@
       "family": "fear",
       "rung": -0.3,
       "tags": ["worry"],
-      "intensity": 2
+      "intensity": 2,
+      "mark": "tense"
     },
     "afraid_b": {
       "approved": {"card": "face-mouths-r4.4", "rev": "8a7d7836e80514ef5198123bc6d98989ac04cb2f"},
@@ -2258,7 +2262,8 @@
         "fright",
         "dread"
       ],
-      "intensity": 2
+      "intensity": 2,
+      "mark": "tense_three"
     },
     "sad": {
       "name": ["伤心", "垂下眼睑，嘴角微垂，无泪"],

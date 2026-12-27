@@ -366,9 +366,11 @@ def sync_media(out, library_items):
         cell_size = int(emotes_json.get('cell_size', 16))
         with Image.open(atlas_src).convert('RGBA') as atlas:
             for row in emotes_json.get('emotes', []):
-                cx, cy = row['cell']
-                crop = atlas.crop((cx * cell_size, cy * cell_size, (cx + 1) * cell_size, (cy + 1) * cell_size))
-                up = crop.resize((64, 64), Image.NEAREST)
+                cells = [piece['cell'] for piece in row.get('pieces', [row])]
+                up = Image.new('RGBA', (64 * len(cells), 64))
+                for i, (cx, cy) in enumerate(cells):
+                    crop = atlas.crop((cx * cell_size, cy * cell_size, (cx + 1) * cell_size, (cy + 1) * cell_size))
+                    up.paste(crop.resize((64, 64), Image.NEAREST), (64 * i, 0))
                 dst = emotes_dir / f"{row['id']}.png"
                 up.save(dst)
                 emote_items.append(dict(id=row['id'], meaning=row['meaning'], use=row['use'],
