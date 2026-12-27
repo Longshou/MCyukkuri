@@ -45,7 +45,7 @@ public final class ShopTrade {
     static final double HAND_REACH = 4.5;
     /** A buyer or seller counts as in the shop within this margin around the footprint (the pavement in front of the door included). */
     private static final double PRESENT_MARGIN = 4;
-    static final String FOR_SALE_SINCE = "ForSaleSince", UNSOLD = "Unsold";
+    static final String FOR_SALE_SINCE = "ForSaleSince", UNSOLD = "Unsold", SHIP_AFTER = "ShipAfter";
     public static final int RESTRAINT_DEPOSIT = 4;
     private static final String RESTRAINT_DUE_DAY = "RestraintDueDay";
     private ShopTrade() {}

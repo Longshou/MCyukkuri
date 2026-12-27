@@ -6,14 +6,28 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ShopUnsoldTest {
     @Test
-    void removesOnlyUnreservedUnwatchedAdults() {
-        assertTrue(ShopUnsold.mayRemoveNow(true, false, false, false, false, false));
-        assertFalse(ShopUnsold.mayRemoveNow(false, false, false, false, false, false));
-        assertFalse(ShopUnsold.mayRemoveNow(true, true, false, false, false, false));
-        assertFalse(ShopUnsold.mayRemoveNow(true, false, true, false, false, false));
-        assertFalse(ShopUnsold.mayRemoveNow(true, false, false, true, false, false));
-        assertFalse(ShopUnsold.mayRemoveNow(true, false, false, false, true, false));
-        assertFalse(ShopUnsold.mayRemoveNow(true, false, false, false, false, true));
+    void removesOnlyClearUnreservedUnwatchedAdults() {
+        assertTrue(ShopUnsold.mayRemoveNow(true, false, false, false, false, false, false, false, false, false, false, false));
+        assertFalse(ShopUnsold.mayRemoveNow(false, false, false, false, false, false, false, false, false, false, false, false));
+        assertFalse(ShopUnsold.mayRemoveNow(true, true, false, false, false, false, false, false, false, false, false, false));
+        assertFalse(ShopUnsold.mayRemoveNow(true, false, true, false, false, false, false, false, false, false, false, false));
+        assertFalse(ShopUnsold.mayRemoveNow(true, false, false, true, false, false, false, false, false, false, false, false));
+        assertFalse(ShopUnsold.mayRemoveNow(true, false, false, false, true, false, false, false, false, false, false, false));
+        assertFalse(ShopUnsold.mayRemoveNow(true, false, false, false, false, true, false, false, false, false, false, false));
+        assertFalse(ShopUnsold.mayRemoveNow(true, false, false, false, false, false, true, false, false, false, false, false));
+        assertFalse(ShopUnsold.mayRemoveNow(true, false, false, false, false, false, false, true, false, false, false, false));
+        assertFalse(ShopUnsold.mayRemoveNow(true, false, false, false, false, false, false, false, true, false, false, false));
+        assertFalse(ShopUnsold.mayRemoveNow(true, false, false, false, false, false, false, false, false, true, false, false));
+        assertFalse(ShopUnsold.mayRemoveNow(true, false, false, false, false, false, false, false, false, false, true, false));
+        assertFalse(ShopUnsold.mayRemoveNow(true, false, false, false, false, false, false, false, false, false, false, true));
+    }
+
+    @Test
+    void marksDeferredAdultsExceptYoungReservedOrInGrace() {
+        assertTrue(ShopUnsold.shouldMarkUnsold(true, false, false));
+        assertFalse(ShopUnsold.shouldMarkUnsold(false, false, false));
+        assertFalse(ShopUnsold.shouldMarkUnsold(true, true, false));
+        assertFalse(ShopUnsold.shouldMarkUnsold(true, false, true));
     }
 
     @Test

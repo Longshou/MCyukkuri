@@ -1435,7 +1435,7 @@ add('certify_bronze', 'town', '领铜章：报名后焦急等结果', '领铜章
                         r'\[exam\][^\n]*key=exam\.mcyukkuri\.question\.who\b',
                         r'\[exam\][^\n]*action=introduce voice=true name_card=[0-9a-f-]{36}\b',
                         r'\[exam\][^\n]*key=exam\.mcyukkuri\.question\.owner\b',
-                        r'\[exam\][^\n]*action=owner_answer owned=true [^\n]*owner_card=[0-9a-f-]{36}\b',
+                        r'\[exam\][^\n]*action=owner_answer owned=true voice=true [^\n]*owner_card=[0-9a-f-]{36}\b',
                         r'\[exam\][^\n]*action=result [^\n]*outcome=0 grade=NONE->BRONZE emeralds_used=0\b'), 'ticks': 600},
     **_CERTIFY_VIEW)
 
@@ -1448,11 +1448,11 @@ add('certify_silver_pass', 'town', '银章认证：通过别章', '银章认证�
                         r'[^\n]*old_token=[0-9a-f-]{36} old_token_inventory_delta=1\b'),
     **_CERTIFY_VIEW)
 
-add('certify_silver_fail', 'town', '银章认证：等待不够被拒', '银章认证：等待不够被拒',
-    '右键考官选认证。灵梦不够善良但不再卡善良门槛；等待只有 1 级不够 2 级：看考官指出还不会好好等待、灵梦保留铜章，公布时支付 4 绿宝石。',
-    '接触后约 10 秒', [*exam_hall(), silver_candidate(4, friendliness=10), *own('pet')], give=['minecraft:emerald 4'],
+add('certify_silver_fail', 'town', '银章认证：性格自私被拒', '银章认证：性格自私被拒',
+    '右键考官选认证。技能都够，但灵梦自私：看考官指出性格不够善良、灵梦保留铜章，公布时支付 4 绿宝石。',
+    '接触后约 10 秒', [*exam_hall(), silver_candidate(5, friendliness=10), *own('pet')], give=['minecraft:emerald 4'],
     smoke=certify_smoke('SILVER',
-                        r'\[exam\][^\n]*action=result [^\n]*outcome=2 grade=BRONZE->BRONZE emeralds_used=4 [^\n]*need=WAIT_2\b'),
+                        r'\[exam\][^\n]*action=result [^\n]*outcome=2 grade=BRONZE->BRONZE emeralds_used=4 [^\n]*need=KINDLY\b'),
     **_CERTIFY_VIEW)
 
 add('certify_platinum_talent', 'town', '钻石章：考官夸天分', '钻石章：考官夸天分',

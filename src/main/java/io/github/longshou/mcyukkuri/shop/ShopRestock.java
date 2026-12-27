@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.shop;
 
 import io.github.longshou.mcyukkuri.entity.SpeciesProfile;
+import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
 import io.github.longshou.mcyukkuri.family.GrowthTiming;
@@ -185,6 +186,10 @@ public final class ShopRestock {
         registry.recordSpend(level, shop, deposit.buyer(), deposit.paid());
         boolean reacted = false;
         if (animal != null) {
+            var data = HumanCommerce.data(animal).copy();
+            data.putLong(ShopTrade.SHIP_AFTER, level.getGameTime() + PERIOD);
+            data.remove(ShopTrade.UNSOLD);
+            HumanCommerce.set(animal, data);
             reacted = animal.shopWindow().reservationEnded(deposit.buyer());
         }
         var name = animal == null ? Component.translatable("shop.mcyukkuri.reserve.animal") : animal.getDisplayName();
@@ -193,25 +198,24 @@ public final class ShopRestock {
                 cancelled ? "cancelled" : "lapsed", shop.id, id, deposit.buyer(), deposit.paid(), shop.emeraldTill, reacted);
     }
 
-    /** Removes unsold adults whose restock removal was deferred once nobody watches or is buying them. */
+    /** Removes unsold adults whose restock removal was deferred once clear; vacancies refill only at the next restock. */
     private static void sweepUnsold(ServerLevel level, ShopRegistry.Entry shop) {
         if (shop.closed() || !shopLoaded(level, shop)) return;
-        var dock = level.getBlockEntity(shop.dock()) instanceof Container c ? c : null;
-        if (dock == null) return;
-        int removed = 0;
+        long now = level.getGameTime();
         for (var y : ShopRegistry.liveStock(level, shop)) {
-            if (!HumanCommerce.data(y).getBoolean(ShopTrade.UNSOLD)) continue;
-            if (!y.family().adult() || shop.deposit(y.getUUID()) != null || shop.orders.containsKey(y.getUUID()) || y.pet().busy()) {
-                var tag = HumanCommerce.data(y).copy();
-                tag.remove(ShopTrade.UNSOLD);
-                HumanCommerce.set(y, tag);
+            var tag = HumanCommerce.data(y);
+            if (!tag.getBoolean(ShopTrade.UNSOLD)) continue;
+            boolean reserved = shop.deposit(y.getUUID()) != null;
+            boolean inGrace = now < tag.getLong(ShopTrade.SHIP_AFTER);
+            if (!ShopUnsold.shouldMarkUnsold(y.family().adult(), reserved, inGrace)) {
+                var next = tag.copy();
+                next.remove(ShopTrade.UNSOLD);
+                HumanCommerce.set(y, next);
                 continue;
             }
-            if (watchedAtArmsLength(level, y) || buyerViewing(level, shop, y)) continue;
+            if (deferReason(level, shop, y, now) != null) continue;
             removeUnsold(level, shop, y, true);
-            removed++;
         }
-        if (removed > 0) deliverArrivals(level, shop, ShopRegistry.liveStock(level, shop), waitingStock(level, shop), dock);
     }
 
     /** One restock now (also the operator command). Returns how many arrived. */
@@ -221,7 +225,8 @@ public final class ShopRestock {
         reconcileReservations(level, shop);
         var tray = ShopRegistry.lendingTrayOf(level, shop);
         if (tray != null) ShopTrade.restockRestraint(level, shop, tray);
-        registry.restocked(shop, level.getGameTime() + PERIOD);
+        long now = level.getGameTime();
+        registry.restocked(shop, now + PERIOD);
         var stock = ShopRegistry.liveStock(level, shop);
         var dock = level.getBlockEntity(shop.dock()) instanceof Container c ? c : null;
         int adults = 0, removed = 0, deferred = 0;
@@ -229,20 +234,18 @@ public final class ShopRestock {
             if (!y.family().adult()) continue;
             adults++;
             boolean reserved = shop.deposit(y.getUUID()) != null;
-            boolean ordered = shop.orders.containsKey(y.getUUID());
-            boolean busy = y.pet().busy();
-            boolean watched = watchedAtArmsLength(level, y);
-            boolean viewing = buyerViewing(level, shop, y);
-            if (ShopUnsold.mayRemoveNow(true, reserved, ordered, busy, watched, viewing)) {
+            boolean inGrace = now < HumanCommerce.data(y).getLong(ShopTrade.SHIP_AFTER);
+            String reason = deferReason(level, shop, y, now);
+            if (reason == null) {
                 removeUnsold(level, shop, y, false);
                 removed++;
-            } else if (!reserved && !ordered && !busy) {
+            } else if (ShopUnsold.shouldMarkUnsold(true, reserved, inGrace)) {
                 var tag = HumanCommerce.data(y).copy();
                 tag.putBoolean(ShopTrade.UNSOLD, true);
                 HumanCommerce.set(y, tag);
                 deferred++;
                 GameplayLog.event(y, "shop", "action=restock result=deferred shop={} target={} reason={}",
-                        shop.id, y.getUUID(), watched ? "watched" : "buying");
+                        shop.id, y.getUUID(), reason);
             }
         }
         if (removed > 0) stock = ShopRegistry.liveStock(level, shop);
@@ -251,6 +254,32 @@ public final class ShopRestock {
         GameplayLog.world(level, "shop", "action=restock result=done shop={} stock={} adults={} removed={} deferred={} free_land={} free_predator={} arrived={} next={}",
                 shop.id, stock.size(), adults, removed, deferred, delivered[0], delivered[1], delivered[2], shop.nextRestock());
         return delivered[2];
+    }
+
+    private static String deferReason(ServerLevel level, ShopRegistry.Entry shop, YukkuriEntity y, long now) {
+        boolean reserved = shop.deposit(y.getUUID()) != null;
+        boolean ordered = shop.orders.containsKey(y.getUUID());
+        boolean inGrace = now < HumanCommerce.data(y).getLong(ShopTrade.SHIP_AFTER);
+        boolean busy = y.pet().busy();
+        boolean passenger = y.isPassenger();
+        boolean vehicle = y.isVehicle();
+        boolean operating = y.operations().active();
+        boolean leashed = y.isLeashed();
+        boolean carryingYoung = y.family().carry().carrying();
+        boolean watched = watchedAtArmsLength(level, y);
+        boolean viewing = buyerViewing(level, shop, y);
+        if (ShopUnsold.mayRemoveNow(y.family().adult(), reserved, ordered, inGrace, busy,
+                passenger, vehicle, operating, leashed, carryingYoung, watched, viewing)) return null;
+        if (reserved) return "reserved";
+        if (inGrace) return "grace";
+        if (ordered) return "ordered";
+        if (busy) return "busy";
+        if (passenger) return "passenger";
+        if (vehicle) return "vehicle";
+        if (operating) return "operating";
+        if (leashed) return "leashed";
+        if (carryingYoung) return "carrying_young";
+        return watched ? "watched" : "buying";
     }
 
     private static boolean watchedAtArmsLength(ServerLevel level, YukkuriEntity y) {
@@ -278,9 +307,21 @@ public final class ShopRestock {
         int days = CommodityLife.forSaleDays(y);
         String species = y.getVariant().assetId();
         var id = y.getUUID();
+        boolean pregnant = y.family().pregnant();
+        // Anything held or worn that is not the shop's stays behind in the shop as an item.
+        var mouth = y.component(YukkuriComponents.MOUTH);
+        mouth.interruptWork("restock_removed");
+        mouth.releaseAtDeath();
+        y.house().dropCarrying();
+        y.settlement().duties().dropCarrying();
+        y.habitat().dropCarrying();
+        y.treasure().dropAll();
+        y.leafSwaddle().dropIfWorn("restock_removed");
+        y.life().releasePaperCover("restock_removed");
+        y.pet().care().died();
         y.life().releaseHome();
-        GameplayLog.event(y, "shop", "action=restock result=removed shop={} target={} species={} days={} deferred={}",
-                shop.id, id, species, days, deferred);
+        GameplayLog.event(y, "shop", "action=restock result=removed shop={} target={} species={} days={} deferred={} pregnant={}",
+                shop.id, id, species, days, deferred, pregnant);
         y.discard();
     }
 

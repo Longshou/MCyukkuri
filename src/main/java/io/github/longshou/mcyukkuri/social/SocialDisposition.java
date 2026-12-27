@@ -149,8 +149,13 @@ public final class SocialDisposition {
         return ramp(target.status().marks().dirt(), 1, 3) * (1 - ramp(relation.closeness(), 0, 20));
     }
 
-    /** A kept pet's upbringing toward strays (owner and shop); an existing bond outweighs it. */
+    /** A kept pet's competing weight against strays from real existing facts; bonds and openness pull the other way. */
     public static StrayDislike.Result strayDislike(YukkuriEntity observer, YukkuriEntity peer) {
+        return strayDislike(observer, peer, false);
+    }
+
+    /** Same weight including whether {@code peer} is approaching warmly right now. */
+    public static StrayDislike.Result strayDislike(YukkuriEntity observer, YukkuriEntity peer, boolean friendlyApproach) {
         if (observer == null || peer == null || observer == peer) return StrayDislike.Result.NONE;
         if (!observer.pet().isPet() || peer.status().identity() != Identity.STRAY) return StrayDislike.Result.NONE;
         var bond = observer.life().personality().relation(peer.getUUID());
@@ -158,7 +163,8 @@ public final class SocialDisposition {
                 true, true, Bonds.careOrMate(observer, peer), bond.closeness(),
                 observer.status().marks().dirt(), peer.status().marks().dirt(),
                 Recognition.junkCovered(peer), BadgeSocial.visibleRank(peer) == BadgeGrade.NONE,
-                observer.pet().obedience(), observer.life().personality().temperament(), selfEsteem(observer)));
+                observer.pet().obedience(), grown(observer), observer.mind().lonely(), friendlyApproach,
+                observer.life().personality().temperament(), selfEsteem(observer)));
     }
 
     /** Horizontal speed (blocks/s) at which {@code person} is closing toward {@code entity}. */

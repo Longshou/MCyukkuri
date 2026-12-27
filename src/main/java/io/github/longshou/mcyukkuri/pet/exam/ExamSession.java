@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.badge.BadgeRequirements;
 import io.github.longshou.mcyukkuri.badge.BadgeRequirements.Need;
 import io.github.longshou.mcyukkuri.cognition.Ability;
 import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
+import io.github.longshou.mcyukkuri.dialogue.SpeechAddress;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.event.WildEvents;
@@ -68,7 +69,7 @@ public final class ExamSession {
     private int phaseTicks;
     private BlockPos approachTarget;
     private UUID sayCard, nameCard, ownerCard;
-    private boolean passed, askedOwner;
+    private boolean passed, askedOwner, ownerAnswering;
     /** The tick of the look at which the candidate's introduction ended and owner question ran (0 until then). */
     private int introducedAt, ownerAskedAt, ownerAnsweredAt;
 
@@ -145,7 +146,7 @@ public final class ExamSession {
         var t = y.life().personality().temperament();
         return BadgeRequirements.firstMissing(target.id(), new BadgeRequirements.Candidate(
                 s.grade(Ability.WAIT), s.grade(Ability.TOILET), s.grade(Ability.FOOD_GUARD), s.grade(Ability.MANNERS),
-                s.grade(Ability.GREETING), s.cap(), t.is(Gate.WARM), t.is(Gate.DEVOTED), y.pet().talent()));
+                s.grade(Ability.GREETING), s.cap(), t.is(Gate.WARM), t.is(Gate.DEVOTED), y.pet().talent(), t.is(Gate.KINDLY)));
     }
 
     private static boolean eligibleOwner(YukkuriEntity y, Player p) {
@@ -258,7 +259,7 @@ public final class ExamSession {
                         askedOwner = true;
                         ownerAskedAt = phaseTicks;
                         say(owner, "exam.mcyukkuri.question.owner");
-                    } else if (askedOwner && ownerAnsweredAt == 0 && phaseTicks >= ownerAskedAt + 20) {
+                    } else if (askedOwner && !ownerAnswering && phaseTicks >= ownerAskedAt + 20) {
                         answerOwner(owner);
                     } else if (ownerAnsweredAt > 0 && phaseTicks >= ownerAnsweredAt + 40) {
                         if (candidate.pet().talent() >= BadgeRequirements.TALENT) say(owner, "exam.mcyukkuri.say.talent");
@@ -344,6 +345,8 @@ public final class ExamSession {
         String given = Naming.ownName(candidate, custom) ? custom : candidate.mind().givenName();
         var name = given.isBlank() ? candidate.getType().getDescription() : Component.literal(given);
         Performances.play(candidate, "joy.exam_greeting", Facts.of("").band(shy ? "shy" : ""));
+        // The examiner's direct question comes first: any running non-cry line (such as greeting the stranger) yields.
+        candidate.ownerAction();
         candidate.speakCueTo("introduced", null, 2, examiner, spoken -> introduced(name, deficient, spoken));
     }
 
@@ -361,15 +364,30 @@ public final class ExamSession {
     }
 
     private void answerOwner(Player owner) {
-        ownerAnsweredAt = phaseTicks;
+        ownerAnswering = true;
         boolean hasOwner = candidate.pet().owner() != null;
         boolean deficient = candidate.subspecies().congenital() != Congenital.NORMAL;
+        String event = hasOwner ? "exam_answer_owner" : "exam_answer_owner_becoming";
+        SpeechAddress.OwnerTerm term = hasOwner ? SpeechAddress.ownerTerm(candidate.getUUID(), owner.getUUID()) : null;
+        face(owner);
+        candidate.ownerAction();
+        candidate.speakCueTo(event, null, 2, owner, spoken -> ownerAnswered(owner, hasOwner, deficient, event, term, spoken));
+    }
+
+    private void ownerAnswered(Player owner, boolean hasOwner, boolean deficient, String event, SpeechAddress.OwnerTerm term, boolean spoken) {
+        if (ACTIVE.get(examiner.getUUID()) != this) return;
+        ownerAnsweredAt = phaseTicks;
+        var line = NativeDialogue.byKey(candidate.getDialogueKey());
+        boolean voice = spoken && (deficient ? candidate.getDialogueKey().equals("dialogue.mcyukkuri.deficient.babble")
+                : line != null && line.events().contains(event));
+        int hold = voice ? (int) Math.max(60, candidate.speechEnd() - level.getGameTime()) : 60;
         var reply = deficient ? Component.translatable("exam.mcyukkuri.reply.sound")
                 : Component.translatable(hasOwner ? "exam.mcyukkuri.reply.owner" : "exam.mcyukkuri.reply.owner_becoming", owner.getDisplayName());
-        ownerCard = Staging.card(level, candidate.position().add(0, candidate.getBbHeight() + .6, 0), reply, 60, 1.3f);
+        ownerCard = Staging.card(level, candidate.position().add(0, candidate.getBbHeight() + .6, 0), reply, hold, 1.3f);
         examiner.swing(InteractionHand.MAIN_HAND);
         face(owner);
-        GameplayLog.event(candidate, "exam", "action=owner_answer owned={} owner={} owner_card={}", hasOwner, owner.getUUID(), ownerCard);
+        GameplayLog.event(candidate, "exam", "action=owner_answer owned={} voice={} term={} owner={} owner_card={}",
+                hasOwner, voice, term == null ? "none" : term.name().toLowerCase(java.util.Locale.ROOT), owner.getUUID(), ownerCard);
     }
 
     private void verdict(Player owner) {

@@ -306,6 +306,7 @@ public final class NativeDialogue {
                  "badge_thanks", "badge_mock", "badge_retort", "badge_plaza_retort", "pet_report_hurt", "pet_report_hurt_owner", "plea_sad",
                  "badge_pity", "elder_warn", "elder_kind", "caught_guilty", "scolded",
                  "pet_stray_disgust", "stray_shun_retort",
+                 "exam_answer_owner", "exam_answer_owner_becoming",
                  // The pet's awe of its owner: rule-change answers, witness reactions, holding back, penance beats and secret-brood responses.
                  "rule_tighten", "rule_tighten_sad", "rule_cower", "rule_sulk", "rule_yield", "rule_loosen", "rule_grateful",
                  "rule_witness_envy", "rule_witness_wary",

@@ -2187,6 +2187,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
 
     /** The owner or whoever holds its lead has just acted on this body (a click, a stroke, a question, a pull): the line it begins this tick is the answer to that, so it
      *  is not dropped for a gap, a neighbour's quiet or turn, and may cut a running line below the urgent rank after its minimum dwell. */
+    /** Marks this tick as an answer to the owner (or the examiner asking for the owner): running non-cry lines yield via {@link SpeechTiming#ownerStart}. */
     public void ownerAction() { ownerActionTick = level().getGameTime(); }
 
     private boolean ownerLine() { return ownerActionTick == level().getGameTime(); }
