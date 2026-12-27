@@ -41,7 +41,7 @@ public final class GreetingReflex {
         SLEEPY("greet_sleepy", "waking", YukkuriAction.GREET, After.STARTLE),
         MOUTH_FULL("greet_mouth_full", "mouth_full", YukkuriAction.GREET, null),
         HURT("greet_hurt", "squeezed_frown", YukkuriAction.BRACE, After.SOB),
-        AFRAID("greet_afraid", "afraid", YukkuriAction.TREMBLE, After.STARTLE),
+        AFRAID("greet_afraid", "forced_smile_teary", YukkuriAction.TREMBLE, After.STARTLE),
         BEATEN("greet_beaten", "teary_frown", YukkuriAction.TREMBLE, After.SOB),
         ANGRY("greet_angry", "angry", YukkuriAction.PUFF, After.RESENT),
         EXHAUSTED("greet_exhausted", "sleepy", YukkuriAction.DROOP, null),
@@ -64,7 +64,7 @@ public final class GreetingReflex {
     }
 
     public enum After {
-        STARTLE("greet_after_startle", "confused_small", YukkuriAction.MOOD_FLICK),
+        STARTLE("greet_after_startle", "blurted_clamp", YukkuriAction.MOOD_FLICK),
         SOB("greet_after_sob", "squeezed_sob", YukkuriAction.COWER),
         RESENT("greet_after_resent", "hmph", YukkuriAction.SULK);
 
@@ -343,6 +343,8 @@ public final class GreetingReflex {
                     || entity.life().personality().fear(caller.getUUID()) >= 20;
             return worried ? "mouth_full_worried" : "mouth_full";
         }
+        // Eyes screwed up and smiling: only while the blow itself still stings, never as the face it keeps.
+        if ((state == State.HURT || state == State.BEATEN) && entity.hurtTime > 0) return "forced_smile_pain";
         if (state == State.AFRAID && !fleeing && !hiding && entity.life().personality().boldness() < 40) {
             return "fawn_aside";
         }

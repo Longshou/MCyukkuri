@@ -4,7 +4,7 @@
   "path": "standards/yukkuri-library/emotes/emotes.py",
   "args": [],
   "code": {
-    "standards/yukkuri-library/emotes/emotes.py": "4c4ba48e40452a49dadc4f348eefc2b68767c5bd"
+    "standards/yukkuri-library/emotes/emotes.py": "b25ab1be134e36fb319da22548d1d1573014c6ea"
   },
   "inputs": {
     "files": {
@@ -13,10 +13,10 @@
   },
   "outputs": {
     "files": {
-      "src/main/resources/assets/mcyukkuri/textures/emote/atlas.png": "54279a315c4b3d271acfb0aa679a81387f231a5e",
-      "src/main/resources/assets/mcyukkuri/textures/emote/emotes.json": "0c4d1420caa84d738db78205cc8dd8521dbcc69a",
-      "standards/yukkuri-library/emotes/assembled/atlas.png": "54279a315c4b3d271acfb0aa679a81387f231a5e",
-      "standards/yukkuri-library/emotes/assembled/emotes.json": "0c4d1420caa84d738db78205cc8dd8521dbcc69a",
+      "src/main/resources/assets/mcyukkuri/textures/emote/atlas.png": "8e19a49f5d20ce71a675e890c0a9678eb01cc10a",
+      "src/main/resources/assets/mcyukkuri/textures/emote/emotes.json": "0121fd7e4cf86ed62fd3804ae5d19b6b8fbb65b7",
+      "standards/yukkuri-library/emotes/assembled/atlas.png": "8e19a49f5d20ce71a675e890c0a9678eb01cc10a",
+      "standards/yukkuri-library/emotes/assembled/emotes.json": "0121fd7e4cf86ed62fd3804ae5d19b6b8fbb65b7",
       "standards/yukkuri-library/emotes/assembled/exclaim.png": "04b73ccd33cd32f6cad3151727aaf64c41500df3",
       "standards/yukkuri-library/emotes/assembled/heart.png": "d880cd4d2ffc31f7cafcdff5fce839bfe39ad41c",
       "standards/yukkuri-library/emotes/assembled/note.png": "1a4b76623ea621dc08f0b94f06a0cf4f3e1bba07",
@@ -24,6 +24,9 @@
       "standards/yukkuri-library/emotes/assembled/shiver.png": "cc3382f137172877e0d019d824c62ae78a937218",
       "standards/yukkuri-library/emotes/assembled/spray.png": "f5ac51cbe1f740c7622aa08c83adaa9071007f1a",
       "standards/yukkuri-library/emotes/assembled/sweat.png": "9957c7844fa2423cf1e8f11062806541759666ee",
+      "standards/yukkuri-library/emotes/assembled/tense.png": "5149d663011a02d791ad4d7058816c8318bcd412",
+      "standards/yukkuri-library/emotes/assembled/tense_three.png": "e6bb88aaa8dc53944d6008595b3c80b5cc88dcfd",
+      "standards/yukkuri-library/emotes/assembled/tense_two.png": "126f713730f33a315fa641dc74a5abbc5a4ae46b",
       "standards/yukkuri-library/emotes/assembled/vein.png": "e1209ce9c86dc2e6576f61beb5023a0cc0b58686",
       "standards/yukkuri-library/emotes/assembled/zzz.png": "008a5918bcbbe6f6f06151c0b1fbcd87e7d41f59"
     }

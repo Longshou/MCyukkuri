@@ -18,7 +18,7 @@ ASSETS = ROOT / 'src/main/resources/assets/mcyukkuri'
 OUT = Path(os.environ.get('MCYUKKURI_PREVIEWS', ROOT / '.local/previews')) / 'swaddle'
 WORK = OUT.parent / '_work/swaddle'
 W, H = 260, 230
-MODELS = ('reimu', 'marisa', 'alice', 'patchouli', 'flandre', 'chen')
+MODELS = ('reimu', 'marisa', 'alice', 'chen', 'patchouli', 'myon', 'remilia', 'flandre')
 FACES = ('neutral', 'sleep')
 FABRICS = ('knit', 'cotton', 'fleece', 'tiger', 'gingham', 'floral')
 STYLES = (('knit', '奶油针织（项目设计）'), ('frill', '荷叶边蝴蝶结（EH30）'), ('letter', '首字母（EH34 第7–8页）'), ('tiger', '虎纹（EH34 第12–14页）'),
@@ -162,6 +162,42 @@ def fit_panels():
     return panels, rows
 
 
+def grown_panels(models=MODELS, styles=None):
+    chosen = STYLES if styles is None else tuple(s for s in STYLES if s[0] in styles)
+    views = (('正面', 'idle', 0.0, 'neutral', 0.0), ('侧面', 'idle', 0.0, 'neutral', 1.5708),
+             ('背面', 'idle', 0.0, 'neutral', 3.14159), ('跳跃', 'hop', 0.4, 'neutral', 0.75),
+             ('睡眠', 'sleep', 0.5, 'sleep', 1.5708))
+    panels, rows = [], []
+    for model in models:
+        for style, slabel in chosen:
+            sname = slabel.split('（')[0]
+            row = []
+            for vname, action, phase, face, az in views:
+                pid = f'grown-{model}-{style}-{len(row)}'
+                panels.append({'id': pid, 'azimuth': az, 'span': 11.5, 'centerY': 7.5,
+                               'actors': [{'model': model, 'action': action, 'phase': phase, 'face': face,
+                                           'scale': 1.0, 'wear': 'cloth', 'style': style}]})
+                row.append((pid, f'{model} {sname} {vname}' if not row else vname))
+            rows.append(row)
+    return panels, rows
+
+
+def grown_matrix_panels():
+    panels, rows = [], []
+    for model in MODELS:
+        row = []
+        for style, slabel in STYLES:
+            sname = slabel.split('（')[0]
+            pid = f'gmat-{model}-{style}'
+            az = 0.75 if style not in ('letter', 'tiger') else 3.14159 if style == 'letter' else 0.75
+            panels.append({'id': pid, 'azimuth': az, 'span': 11.5, 'centerY': 7.5,
+                           'actors': [{'model': model, 'action': 'idle', 'phase': 0.0, 'face': 'neutral',
+                                       'scale': 1.0, 'wear': 'cloth', 'style': style}]})
+            row.append((pid, f'{model} {sname}' if not row else sname))
+        rows.append(row)
+    return panels, rows
+
+
 def sheet(rows, title, file):
     font = ImageFont.truetype('C:/Windows/Fonts/msyh.ttc', 13)
     cols = max(len(r) for r in rows)
@@ -217,6 +253,29 @@ def icons():
 
 
 def main():
+    if '--grown' in sys.argv:
+        # Render 8x8 matrix overview + per-pair full 5-view sheets for all 8 styles on all 8 grown species.
+        mat_panels, mat_rows = grown_matrix_panels()
+        pair_defs = (('grown_reimu_marisa', ('reimu', 'marisa')),
+                     ('grown_alice_chen', ('alice', 'chen')),
+                     ('grown_patchouli_myon', ('patchouli', 'myon')),
+                     ('grown_remilia_flandre', ('remilia', 'flandre')))
+        all_panels = list(mat_panels)
+        pair_rows = []
+        for name, mods in pair_defs:
+            p, r = grown_panels(mods)
+            all_panels += p
+            pair_rows.append((name, mods, r))
+        tasks = {'width': W, 'height': H, 'work': str(WORK), 'textures': textures(), 'panels': all_panels}
+        task_file = WORK / 'tasks.json'
+        task_file.write_text(json.dumps(tasks), encoding='utf-8')
+        subprocess.run(['node', str(Path(__file__).with_name('preview_wear.cjs')), '--tasks', str(task_file)], check=True)
+        target = OUT.parent / 'swaddle-grown'
+        target.mkdir(parents=True, exist_ok=True)
+        sheet(mat_rows, '成体布襁褓 8×8 总览（8 种成体 × 8 款襁褓布；首字母款示背面）', target / 'matrix.png')
+        for name, mods, r in pair_rows:
+            sheet(r, f'成体布襁褓五视图（{" / ".join(mods)} × 8 款：正面／侧面／背面／跳跃／睡眠）', target / f'{name}.png')
+        return
     if '--neglect' in sys.argv:
         panels, rows = neglect_panels()
         tasks = {'width': W, 'height': H, 'work': str(WORK), 'textures': textures(), 'panels': panels}
