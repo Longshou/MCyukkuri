@@ -36,6 +36,9 @@ public final class FaceRules {
     // ==== the table ====
     private static final JsonObject FIT = read("presentation_fit.json"), HOLDS = read("holds.json");
     private static final JsonObject LADDERS = FIT.getAsJsonObject("ladders"), RUNGS = FIT.getAsJsonObject("rungs");
+    private static final List<String> BIRTH_REST = LADDERS.getAsJsonArray("birth_rest").asList().stream().map(face -> face.getAsString()).toList();
+    /** The faces after a live birth, one of which each birth takes; the clips are written with the first. */
+    public static List<String> birthRest() { return BIRTH_REST; }
     private static final JsonObject CROSS = FIT.getAsJsonObject("cross"), RESPONSE = FIT.getAsJsonObject("response");
 
     /** Ticks a face of each intensity stays before a face of another family replaces it; [0] is the floor every face keeps. */

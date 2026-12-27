@@ -136,6 +136,10 @@ public final class YukkuriSocial implements MotorOwner {
     private int greetClicks;
     private long greetUntil;
     private String greetClip = "greet";
+    private UUID greetAfterCaller;
+    private long greetAfterAt = -1;
+    private GreetingReflex.After greetAfterKind;
+    private long greetWitnessAt = Long.MIN_VALUE / 2;
     private String returnClip;
     private ContactPhase welcomePhase = ContactPhase.APPROACH;
     /** A stopped retrieval is not restarted on the next goal evaluation: one that failed (no way to the hat) waits, one cut short by
@@ -170,8 +174,25 @@ public final class YukkuriSocial implements MotorOwner {
         greetClip = clip;
         greetUntil = entity.level().getGameTime() + ClipMarkers.of(clip).length();
     }
+    void applyGreetingBody(String clip) { greetingBody(clip); }
+    String peerGreetingFaceFor(YukkuriEntity peer) { return peerGreetingFace(peer); }
+    void stopPlayIfActive() {
+        if (task == Task.TOY) stop();
+    }
+    boolean canLogGreetWitness(long now, int interval) { return now - greetWitnessAt >= interval; }
+    void markGreetWitness(long now) { greetWitnessAt = now; }
+    void scheduleGreetAfter(UUID caller, long at, GreetingReflex.After after) {
+        greetAfterCaller = caller;
+        greetAfterAt = at;
+        greetAfterKind = after;
+    }
+    void clearGreetAfter() {
+        greetAfterCaller = null;
+        greetAfterAt = -1;
+        greetAfterKind = null;
+    }
 
-    /** The empty-hand click, counted once at its actual player entry: an own pet is stroked (or answers why not), anyone else's or a free one gets the plain greeting. */
+    /** The empty-hand click, counted once at its actual player entry: an own pet is stroked (or answers why not), anyone else's or a free one answers with the greeting reflex. */
     public void clickedTalk(Player player) {
         if (entity.life().permitServing(player)) return;
         boolean feedback = entity.pet().lessons().praise(player)
@@ -184,12 +205,14 @@ public final class YukkuriSocial implements MotorOwner {
             GameplayLog.event(entity, "interaction", "greet click player={} accepted={} stroke={} clicks={}", player.getUUID(), feedback || stroked, stroked, greetClicks);
             return;
         }
-        boolean accepted = feedback || talk(player, true).answered();
-        greetClicks++;
-        if (accepted && !feedback) {
-            greetingBody("greet");
-            entity.pet().care().praise(player);
+        boolean accepted;
+        if (feedback) {
+            accepted = true;
+        } else {
+            var reply = GreetingReflex.answerPlayer(entity, player);
+            accepted = reply.spoke();
         }
+        greetClicks++;
         GameplayLog.event(entity, "interaction", "greet click player={} accepted={} clicks={}", player.getUUID(), accepted, greetClicks);
     }
     // ==== memory ====
@@ -353,6 +376,12 @@ public final class YukkuriSocial implements MotorOwner {
     // ==== tick, save and talk ====
     public void tick() {
         entity.kindness().clock();
+        if (greetAfterKind != null && entity.level().getGameTime() >= greetAfterAt) {
+            var after = greetAfterKind;
+            var caller = greetAfterCaller;
+            clearGreetAfter();
+            GreetingReflex.playAfter(entity, caller, after);
+        }
         seenTools.removeIf(person -> person.level() != entity.level() || !person.isAlive()
                 || Senses.sees(entity, person) && !holdingTool(person));
         if (entity.life().isSleeping()) wasSleeping = true;
@@ -434,7 +463,7 @@ public final class YukkuriSocial implements MotorOwner {
         }
         if (cowers) {
             boolean plead = dread >= OwnerFear.PLEAD_DREAD;
-            Performances.play(entity, "sad.scolded_cower", Facts.of("scolded").band(plead ? "plead" : "tremble"));
+            Performances.play(entity, "sad.scolded_cower", Facts.of("scolded").band(plead ? "plead" : "tremble").to(player));
             GameplayLog.event(entity, "social", "scold cower owner={} dread={} response={}", player.getUUID(), dread, plead ? "plead" : "tremble");
         } else if (gentle && ownerStance == OwnerFear.Stance.BROKEN) {
             entity.showReaction(YukkuriAction.COWER, "teary_frown", "gentle_owner_flinch", 45, FaceRules.Tier.MEDIUM, player);
@@ -445,8 +474,8 @@ public final class YukkuriSocial implements MotorOwner {
             GameplayLog.event(entity, "social", "gentle owner={} dread={} torn={} stance=torn", player.getUUID(),
                     Math.round(ownerDread * 100) / 100.0, Math.round(SocialDisposition.ownerTorn(entity, player.getUUID()) * 100) / 100.0);
         } else if (gentle || !entity.life().justWoken()) {
-            if (gentle) Performances.play(entity, "joy.human_gentle", Facts.of("gentle"));
-            else Performances.play(entity, "fear.scolded_startle", Facts.of("scolded"));
+            if (gentle) Performances.play(entity, "joy.human_gentle", Facts.of("gentle").to(player));
+            else Performances.play(entity, "fear.scolded_startle", Facts.of("scolded").to(player));
         }
         if (applied) ownerVerdict(player, gentle ? "kind_word" : "scold");
         else quarrelPeer = null;
@@ -1230,7 +1259,7 @@ public final class YukkuriSocial implements MotorOwner {
             welcomePhase = ContactPhase.GREETING;
             greetingBody(returnClip);
             Performances.play(entity, "joy.owner_welcome",
-                    Facts.of(returnClip.equals("joy_jump") ? "owner_welcome_leap" : "owner_welcome_calm"));
+                    Facts.of(returnClip.equals("joy_jump") ? "owner_welcome_leap" : "owner_welcome_calm").to(target));
             entity.pet().ownerWelcomed(target.getUUID(), returnClip);
             GameplayLog.event(entity, "pet", "owner return greeted owner={} clip={} distance={}",
                     target.getUUID(), returnClip, entity.distanceTo(target));
@@ -1432,10 +1461,13 @@ public final class YukkuriSocial implements MotorOwner {
                 || Bonds.careKin(entity, peer) ? "happy" : "closed_smile";
     }
     public void answerGreeting(YukkuriEntity peer, String clip, String why) {
-        greetingBody(clip);
         entity.getLookControl().setLookAt(peer, 30, 30);
-        String line = "apology".equals(why) ? "quarrel_apology_answered" : "first_meet".equals(why) ? "peer_stranger_greet" : "hello";
-        entity.showReaction(peerGreetingFace(peer), line, FaceRules.Tier.SHORT);
+        if ("apology".equals(why)) {
+            greetingBody(clip);
+            entity.showReaction(peerGreetingFace(peer), "quarrel_apology_answered", FaceRules.Tier.SHORT);
+        } else {
+            GreetingReflex.answerPeer(entity, peer, why);
+        }
         noteContact(peer);
         GameplayLog.limited(entity, "social", "answer." + peer.getUUID(), 200,
                 "greet answer from={} to={} why={} answer={}", entity.getUUID(), peer.getUUID(), why, clip);

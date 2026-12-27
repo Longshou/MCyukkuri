@@ -19,6 +19,7 @@ import io.github.longshou.mcyukkuri.motor.action.Climb;
 import io.github.longshou.mcyukkuri.motor.action.Right;
 import io.github.longshou.mcyukkuri.motor.surface.Floor;
 import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.pose.BirthWay;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.StatusEvents;
 import java.util.ArrayList;
@@ -536,7 +537,7 @@ public final class HullAfloat implements PlacedHatBehavior {
     }
     @Override public OptionalDouble support(PlacedHatEntity hat, Vec3 local, YukkuriEntity body) {
         var cabin = body.getUUID().equals(hat.ownerYukkuri()) ? body.family().birthCabin() : null;
-        if (cabin != null && body.family().cabinBirth() && (body.family().laboring() || body.getAnimationId().equals("postpartum")))
+        if (cabin != null && body.family().cabinBirth() && (body.family().laboring() || BirthWay.resting(body.getAnimationId())))
             return OptionalDouble.of(cabin.underside());
         // Young seat a little above the cloth so a crouching clip (landed on a flat floor) no longer sinks into it.
         var seat = PlacedHatBehavior.super.support(hat, local, body);

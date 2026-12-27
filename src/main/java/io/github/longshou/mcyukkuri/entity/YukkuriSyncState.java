@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.entity;
 
+import io.github.longshou.mcyukkuri.pose.BirthWay;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -61,7 +62,7 @@ public final class YukkuriSyncState {
     }
 
     public record LiveChildren(Field<Integer> count, Field<List<Integer>> morphs,
-                               Field<Integer> born, Field<Integer> types, Field<List<Integer>> scales) {
+                               Field<Integer> born, Field<Integer> types, Field<List<Integer>> scales, BirthWay way) {
         public LiveChildren {
             morphs = new Field<>(morphs.present(), List.copyOf(morphs.value()));
             scales = new Field<>(scales.present(), List.copyOf(scales.value()));
@@ -70,14 +71,14 @@ public final class YukkuriSyncState {
             return new LiveChildren(integer(tag, "Count"),
                     new Field<>(tag.contains("Morphs"), Arrays.stream(tag.getIntArray("Morphs")).boxed().toList()),
                     integer(tag, "Born"), integer(tag, "Types"),
-                    new Field<>(tag.contains("Scales"),Arrays.stream(tag.getIntArray("Scales")).boxed().toList()));
+                    new Field<>(tag.contains("Scales"),Arrays.stream(tag.getIntArray("Scales")).boxed().toList()), BirthWay.byId(tag.getString("Way")));
         }
-        public static LiveChildren active(int count, List<Integer> morphs, int born, int types,List<Integer> scales) {
-            return new LiveChildren(Field.of(count), Field.of(morphs), Field.of(born), Field.of(types),Field.of(scales));
+        public static LiveChildren active(int count, List<Integer> morphs, int born, int types,List<Integer> scales, BirthWay way) {
+            return new LiveChildren(Field.of(count), Field.of(morphs), Field.of(born), Field.of(types),Field.of(scales), way);
         }
         public static LiveChildren inactive() {
             return new LiveChildren(new Field<>(false, 0), new Field<>(false, List.of()),
-                    new Field<>(false, 0), new Field<>(false, 0),new Field<>(false,List.of()));
+                    new Field<>(false, 0), new Field<>(false, 0),new Field<>(false,List.of()), BirthWay.PARTED);
         }
         public float scaleAt(int index) {
             return index>=0&&index<scales.value().size()?scales.value().get(index)/10000f:0;
@@ -87,7 +88,7 @@ public final class YukkuriSyncState {
         }
         public CompoundTag encode() {
             var tag = new CompoundTag();
-            if (count.present()) tag.putInt("Count", count.value());
+            if (count.present()) { tag.putInt("Count", count.value()); tag.putString("Way", way.id); }
             if (morphs.present()) tag.putIntArray("Morphs", morphs.value().stream().mapToInt(Integer::intValue).toArray());
             if (born.present()) tag.putInt("Born", born.value());
             if (types.present()) tag.putInt("Types", types.value());

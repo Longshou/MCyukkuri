@@ -117,6 +117,8 @@ public final class MindLife {
     private final EmotionCourse feeling;
     /** Comfort and activation (user 12-16 好受程度、激动程度): the one authority of how far a feeling may show now; saved. */
     private final MindMood mood = new MindMood();
+    /** Shared escalation pressure for repeated forced greetings and unwanted naming (transient runtime state). */
+    private final ForcedCall forcedCall = new ForcedCall();
     /** The comfort band last logged (`[mind] mood`), so a band change is one line. Transient. */
     private int moodBand;
 
@@ -126,6 +128,8 @@ public final class MindLife {
     public EmotionCourse feeling() { return feeling; }
     /** The two mood numbers (MindMood): the face admission (FaceRules) and the status read them. */
     public MindMood mood() { return mood; }
+    /** Shared escalation state for repeated forced greetings and unwanted naming. */
+    public ForcedCall forcedCall() { return forcedCall; }
 
     // ---- reads ----------------------------------------------------------------------------------------------------
     public float unease() { return unease; }
@@ -582,6 +586,13 @@ public final class MindLife {
             else if ((breakingTicks += 1) >= ONSET_TICKS) begin();
         } else breakingTicks = 0;
         if (entity.tickCount % SAMPLE == 37) sample();
+        if (entity.tickCount % 20 == 0) {
+            long nowTick = entity.level().getGameTime();
+            boolean resting = entity.life().isSleeping()
+                    || (calm() && entity.life().activity().equals(Behaviors.IDLE)
+                        && nowTick - forcedCall.lastPressAt() >= ForcedCall.STREAK_WINDOW);
+            forcedCall.decay(nowTick, resting);
+        }
         if (entity.tickCount % 24000 == 23999) namings = Math.max(0, namings - 1); // one naming forgiven per game day
         Stage now = stage();
         if (now != reported) {

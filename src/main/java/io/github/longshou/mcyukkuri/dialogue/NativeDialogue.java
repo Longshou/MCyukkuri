@@ -212,7 +212,9 @@ public final class NativeDialogue {
                  "child_spotted", "pile_thief_seen", "pile_call_others",
                  "kin_plea_nuzzle", "kin_plea_kowtow", "kin_plea_cry", "kin_charge",
                  "kin_plea_nuzzle_more", "kin_plea_kowtow_more", "kin_plea_cry_more", "kin_charge_more",
-                 "kin_grip_cry", "kin_released_sob", "person_came_running" -> true;
+                 "kin_grip_cry", "kin_released_sob", "person_came_running",
+                 "greet_sleepy", "greet_mouth_full", "greet_hurt", "greet_afraid",
+                 "greet_beaten", "greet_angry", "greet_plead", "greet_broken" -> true;
             default -> false;
         };
     }
@@ -248,7 +250,10 @@ public final class NativeDialogue {
                     "shelter_removed_fear", "street_kicked",
                     "person_came_running", "person_slip_cry", "person_struck_me", "person_struck_kin", "person_struck_friend", "person_struck_known",
                     "person_insolent_struck",
-                    "lifted_stranger_start", "gripped_stranger_hold", "kin_lift_attack" -> 3; // sole_burned: the hot-foot cry must not be cut by the same hit's wounded; leak: the involuntary accident outranks the urge line it follows
+                    "lifted_stranger_start", "gripped_stranger_hold", "kin_lift_attack",
+                    "greet_sleepy", "greet_mouth_full", "greet_hurt", "greet_afraid",
+                    "greet_beaten", "greet_angry", "greet_plead", "greet_broken",
+                    "renamed_protest", "renamed_despair", "renamed_broken" -> 3; // sole_burned: the hot-foot cry must not be cut by the same hit's wounded; leak: the involuntary accident outranks the urge line it follows
             // Seeing newborns unexpectedly after missing the birth, and the play-equipment too-big opening beats.
             case "late_birth_surprise" -> 3;
             case "late_birth_overjoyed", "late_birth_sorry", "late_birth_boast",
@@ -338,7 +343,7 @@ public final class NativeDialogue {
                  "contest_won_doll",
                  "sumo_start", "sumo_win", "sumo_lose",
                  "doll_snatch_claim", "doll_stolen", "doll_snatch_defy", "doll_snatch_flee",
-                 "addr_human_hostile_wary", "addr_human_hostile_old", "addr_human_hostile_man",
+                 "addr_human_hostile_wary", "addr_human_hostile_rude",
                  "addr_predator_remilia", "addr_predator_flandre" -> 2;
             // A junk headwear being put on, refused, mocked or taken off answers the person handling the wearer right now.
             case "junk_thanks", "junk_unsure", "junk_indignant", "junk_afraid",
@@ -352,8 +357,10 @@ public final class NativeDialogue {
                  "person_insolent_stand", "person_insolent_near", "person_insolent_food", "person_insolent_leave", "person_insolent_refuse",
                  "kin_lift_follow", "kin_lift_protest", "kin_lift_plead", "kin_lift_dare_not",
                  "lifted_stranger_hold", "lifted_known_start", "lifted_known_hold", "lifted_put_down",
-                 "peer_stranger_greet", "owner_slight", "boxed_fear", "peer_retreat_fear", "person_struck_peer",
-                 "parent_feed_care", "parent_accept_care", "parent_meet_kin" -> 2;
+                  "peer_stranger_greet", "owner_slight", "boxed_fear", "peer_retreat_fear", "person_struck_peer",
+                  "parent_feed_care", "parent_accept_care", "parent_meet_kin",
+                  "greet_shy", "greet_exhausted", "greet_puzzled", "greet_bothered",
+                  "greet_after_startle", "greet_after_sob", "greet_after_resent" -> 2;
             // The dead and the smell of them: the stench, brief/cold kin-death beats, the taboo meal and the hunt of a hatless monster answer something happening right now.
             case "stench", "eat_kin", "hunt_sweet", "pit_order", "kin_died_brief", "kin_died_cold" -> 2;
             // Seeing someone eat the dead: the guard's alarm outranks chatter and the drive, relent and give-up words, the witness's disgust and the

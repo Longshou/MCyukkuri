@@ -26,6 +26,7 @@ import io.github.longshou.mcyukkuri.item.CarrierContents;
 import io.github.longshou.mcyukkuri.item.CarrierRelease;
 import io.github.longshou.mcyukkuri.interaction.CareAction;
 import io.github.longshou.mcyukkuri.mind.Sweetness;
+import io.github.longshou.mcyukkuri.pose.BirthWay;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.interaction.CareMenu;
 import io.github.longshou.mcyukkuri.life.Consumables;
@@ -105,6 +106,7 @@ import com.mojang.brigadier.builder.ArgumentBuilder;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import io.github.longshou.mcyukkuri.pet.rules.HouseRule;
 import io.github.longshou.mcyukkuri.pet.rules.HumanSight;
+import io.github.longshou.mcyukkuri.interaction.HandHold;
 import io.github.longshou.mcyukkuri.interaction.InteractionDispatch;
 import io.github.longshou.mcyukkuri.interaction.WheelService;
 
@@ -530,6 +532,18 @@ public final class ScenarioCommands {
                             tell(c.getSource().getLevel(), mother.position(), "[试玩场] 真实胎次与窝中卵位已建立，照护与迁卵按普通规则进行。", ChatFormatting.GOLD);
                             return 1;
                         }))))
+                // How her coming live birth looks, in place of the drawn one.
+                .then(Commands.literal("birth_way").then(Commands.argument("mother", EntityArgument.entity())
+                        .then(Commands.argument("way", StringArgumentType.word())
+                                .suggests((c, b) -> SharedSuggestionProvider.suggest(new String[]{BirthWay.PARTED.id, BirthWay.SQUEEZED.id}, b))
+                                .executes(c -> {
+                                    var mother = yukkuri(c, "mother");
+                                    if (mother == null) return 0;
+                                    if (mother.family().brood() == null) return refused(c.getSource(), mother, "胎生样子", "没有胎次");
+                                    mother.family().brood().way = BirthWay.byId(StringArgumentType.getString(c, "way"));
+                                    FamilyData.get(c.getSource().getLevel()).setDirty();
+                                    return 1;
+                                }))))
                 .then(Commands.literal("birth").then(Commands.argument("mother", EntityArgument.entity())
                         .then(Commands.argument("father", EntityArgument.entity())
                                 .then(Commands.argument("outcome", StringArgumentType.word())
@@ -1070,7 +1084,7 @@ public final class ScenarioCommands {
     }
 
     /** The wheel's actions on a held body, and its profile window: the observer must already be the pet's owner and near it. */
-    private static final Set<String> WHEEL_CLICKS = Set.of("grip", "lift", "take_accessory", "release", "praise", "profile");
+    private static final Set<String> WHEEL_CLICKS = Set.of("grip", "lift", "take_accessory", "release", "praise", "profile", "abandon");
 
     private static int blow(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
         var target = yukkuri(c, "target");
@@ -1153,8 +1167,14 @@ public final class ScenarioCommands {
                     target.getUUID(), tokens, target.pet().visibleGrade(), target.pet().effectiveGrade(), target.pet().humanRank(), target.pet().voidBadge());
             return 1;
         }
+        if (item.startsWith("hand_")) {
+            // What the mouse asks of a body in the hand or under a command (`hand_stroke`, `hand_squeeze`, `hand_ease`, `hand_end`).
+            if (!(c.getSource().getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer hand)) return 0;
+            HandHold.act(hand, target.getId(), HandHold.Act.valueOf(item.substring("hand_".length()).toUpperCase(java.util.Locale.ROOT)));
+            return 1;
+        }
         if (item.startsWith("wheel_")) {
-            // A click on the wheel itself (`wheel_<key>`), through the server's own wheel handling: the toggles 跟着我 / 待在原地 lift a standing command.
+            // A click on the wheel itself (`wheel_<key>`), through the server's own wheel handling.
             if (!(c.getSource().getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer owner)) return 0;
             WheelService.act(owner, target.getId(), item.substring("wheel_".length()));
             return 1;

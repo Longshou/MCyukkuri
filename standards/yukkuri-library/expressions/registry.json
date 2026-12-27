@@ -111,7 +111,7 @@
       "levels": {"1": "a light state (drowsy, peckish, chilly)", "2": "a clear state (asleep, drooling, cold)", "3": "a strong state (shivering hard, straining)", "4": "the state takes over (frozen stiff, a leak)"},
       "tags": {
         "sleepy": {"name": ["困倦", "犯困、打哈欠、刚睡醒"], "means": "drowsy, yawning, waking up", "fits": ["tired", "rest"], "intensity": [1, 2]},
-        "asleep": {"name": ["熟睡", "正在睡觉"], "means": "sleeping", "fits": ["tired", "rest"], "intensity": [2, 2]},
+        "asleep": {"name": ["熟睡", "正在睡觉"], "means": "sleeping", "fits": ["tired", "rest", "birth"], "intensity": [2, 2]},
         "craving": {"name": ["嘴馋", "饿了或闻到食物流口水"], "means": "hunger or a smell of food makes it drool", "fits": ["hunger", "treat", "meal"], "intensity": [1, 2]},
         "chilled": {"name": ["受冻", "冷得发抖，冻僵之前的一步"], "means": "cold that makes it shiver; the step before frozen", "fits": ["cold", "storm"], "intensity": [2, 3]},
         "frozen": {"name": ["冻僵", "冻得僵住"], "means": "frozen stiff", "fits": ["cold"], "intensity": [4, 4]},
@@ -2118,8 +2118,7 @@
       "family": "joy",
       "rung": 0,
       "tags": ["affection", "relief"],
-      "intensity": 1,
-      "reserved": "one of the seven faces a mother draws at random after a live birth; LiveBirth wires them"
+      "intensity": 1
     },
     "birth_glad_smile": {
       "name": ["累了，眯眼笑", "笑眯着眼，眼下一道累出来的印子"],
@@ -2128,8 +2127,7 @@
       "family": "joy",
       "rung": 0,
       "tags": ["affection", "relief"],
-      "intensity": 1,
-      "reserved": "one of the seven faces a mother draws at random after a live birth; LiveBirth wires them"
+      "intensity": 1
     },
     "birth_glad_look": {
       "name": ["累了，低头看孩子", "睁着眼往下看孩子，抿嘴笑"],
@@ -2138,8 +2136,7 @@
       "family": "joy",
       "rung": 0,
       "tags": ["affection", "relief"],
-      "intensity": 1,
-      "reserved": "one of the seven faces a mother draws at random after a live birth; LiveBirth wires them"
+      "intensity": 1
     },
     "birth_glad_relief": {
       "name": ["累了，抬头松口气", "抬着眼，嘴微微张开，长出一口气"],
@@ -2148,8 +2145,7 @@
       "family": "joy",
       "rung": 0,
       "tags": ["affection", "relief"],
-      "intensity": 1,
-      "reserved": "one of the seven faces a mother draws at random after a live birth; LiveBirth wires them"
+      "intensity": 1
     },
     "birth_glad_heavy": {
       "name": ["累了，眼皮发沉", "眼皮快撑不住了，看着前面轻轻笑"],
@@ -2158,8 +2154,7 @@
       "family": "joy",
       "rung": 0,
       "tags": ["affection", "relief"],
-      "intensity": 1,
-      "reserved": "one of the seven faces a mother draws at random after a live birth; LiveBirth wires them"
+      "intensity": 1
     },
     "birth_glad_wink": {
       "name": ["累了，睁一只眼", "一只眼闭着歇气，一只眼勉强睁开，抿嘴笑"],
@@ -2168,8 +2163,7 @@
       "family": "joy",
       "rung": 0,
       "tags": ["affection", "relief"],
-      "intensity": 1,
-      "reserved": "one of the seven faces a mother draws at random after a live birth; LiveBirth wires them"
+      "intensity": 1
     },
     "birth_glad_laugh": {
       "name": ["累了，眯一只眼笑开", "一只眼笑眯了，一只眼看着，张嘴喘着气笑"],
@@ -2178,8 +2172,7 @@
       "family": "joy",
       "rung": 0,
       "tags": ["affection", "relief"],
-      "intensity": 1,
-      "reserved": "one of the seven faces a mother draws at random after a live birth; LiveBirth wires them"
+      "intensity": 1
     },
     "pleased_aside": {
       "name": ["嘴硬", "偏过眼、红着脸撅起小嘴，心里高兴不肯承认"],

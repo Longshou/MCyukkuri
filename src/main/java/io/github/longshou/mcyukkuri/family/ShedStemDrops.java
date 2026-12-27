@@ -54,8 +54,15 @@ public final class ShedStemDrops extends SavedData {
         var drop=drops.get(id);if(drop==null)return false;
         if(drop.ready)return true;
         var data=FamilyData.get(level);var brood=data.brood(id);
-        if(brood==null||brood.cancelled||!data.birthsResolved(brood,level))return false;
+        if(brood==null||brood.cancelled||!data.birthsResolved(brood,level)||swinging(brood,level))return false;
         drops.put(id,resolvedAtMother(drop,brood,level));setDirty();return true;
+    }
+    /** The emptied stalk still springs back on her head; without her to carry it there is nothing to wait for. */
+    private static boolean swinging(FamilyData.Brood brood,ServerLevel level) {
+        if(brood.elapsed>=brood.duration+StemDrop.over(brood.children.size()))return false;
+        for(var dimension:level.getServer().getAllLevels())
+            if(dimension.getEntity(brood.mother) instanceof YukkuriEntity mother&&mother.isAlive()&&mother.family().brood()==brood)return true;
+        return false;
     }
     private static Drop resolvedAtMother(Drop drop,FamilyData.Brood brood,ServerLevel level) {
         for(var dimension:level.getServer().getAllLevels())
@@ -78,7 +85,7 @@ public final class ShedStemDrops extends SavedData {
             if (level == null) continue;
             if(!drop.ready) {
                 var data=FamilyData.get(level);var brood=data.brood(entry.getKey());
-                if(brood==null||brood.cancelled||!data.birthsResolved(brood,level))continue;
+                if(brood==null||brood.cancelled||!data.birthsResolved(brood,level)||swinging(brood,level))continue;
                 drop=resolvedAtMother(drop,brood,level);entry.setValue(drop);setDirty();
                 level=server.getLevel(drop.dimension);if(level==null)continue;
             }

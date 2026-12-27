@@ -70,6 +70,7 @@ th { font-size: 14px; color: var(--soft); }
 [data-kind=card] .shots a { flex: none; margin: 0; }
 [data-kind=card] .shots img { width: auto; height: 190px; }
 [data-kind=wiki] .shots { columns: 150px; }
+[data-kind=page] main > hr + p { font-size: 13px; color: var(--soft); }
 
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px 14px; margin-bottom: 40px; }
 .tile { color: var(--ink); font-size: 14px; line-height: 1.5; }

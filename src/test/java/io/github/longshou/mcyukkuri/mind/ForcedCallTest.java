@@ -1,0 +1,115 @@
+package io.github.longshou.mcyukkuri.mind;
+
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+/** Unit tests for the shared forced-call escalation and fading math (greetings and unwanted naming). */
+class ForcedCallTest {
+    private static final UUID CALLER = new UUID(1, 1);
+    private static final ForcedCall.Profile GENTLE = new ForcedCall.Profile(42, 82, 80, 75, 58, false, false);
+    private static final ForcedCall.Profile TIMID = new ForcedCall.Profile(22, 50, 32, 65, 60, false, false);
+    private static final ForcedCall.Profile INSOLENT = new ForcedCall.Profile(90, 16, 18, 22, 45, false, false);
+    private static final ForcedCall.Profile BABY = new ForcedCall.Profile(40, 60, 40, 70, 30, true, false);
+    private static final ForcedCall.Profile NEUTRAL = new ForcedCall.Profile(50, 50, 50, 50, 50, false, false);
+
+    @Test void singleAndSpacedKindGreetingsStayFresh() {
+        var fc = new ForcedCall();
+        for (int i = 0; i < 8; i++) {
+            var out = fc.press(ForcedCall.Kind.GREET, CALLER, i * 600L, false, NEUTRAL);
+            assertEquals(ForcedCall.Stage.FRESH, out.stage(), "greeting " + (i + 1) + " at 30 s spacing");
+            assertEquals(0f, out.uneaseDelta());
+            assertEquals(0, out.closenessDelta());
+            assertEquals(0, out.fearGain());
+            assertFalse(out.torment());
+            assertFalse(out.interruptSoft());
+        }
+    }
+
+    @Test void tenRapidGreetingsEscalateAndCostMoreEachTime() {
+        var fc = new ForcedCall();
+        ForcedCall.Stage prev = ForcedCall.Stage.FRESH;
+        float prevUnease = -1f;
+        float prevEnergy = 0f;
+        int punishmentTriggers = 0;
+        for (int i = 0; i < 10; i++) {
+            var out = fc.press(ForcedCall.Kind.GREET, CALLER, i * 25L, false, TIMID);
+            assertTrue(out.stage().ordinal() >= prev.ordinal(), "stage must not drop during rapid clicks");
+            assertTrue(out.uneaseDelta() >= prevUnease, "unease cost must grow or stay monotonic");
+            assertTrue(out.energyCost() >= prevEnergy, "energy cost must grow or stay monotonic");
+            if (out.countPunishment()) punishmentTriggers++;
+            prev = out.stage();
+            prevUnease = out.uneaseDelta();
+            prevEnergy = out.energyCost();
+        }
+        assertEquals(ForcedCall.Stage.BROKEN, prev);
+        assertEquals(1, punishmentTriggers, "a rapid torment streak counts as one punishment");
+    }
+
+    @Test void personalityAndAgeShiftToleranceAndAnger() {
+        var gentle = new ForcedCall();
+        var timid = new ForcedCall();
+        var insolent = new ForcedCall();
+        var baby = new ForcedCall();
+        int gentleBroken = -1, timidBroken = -1, insolentBroken = -1, babyBroken = -1;
+        for (int i = 1; i <= 12; i++) {
+            long t = i * 25L;
+            var g = gentle.press(ForcedCall.Kind.GREET, CALLER, t, false, GENTLE);
+            var ti = timid.press(ForcedCall.Kind.GREET, CALLER, t, false, TIMID);
+            var in = insolent.press(ForcedCall.Kind.GREET, CALLER, t, false, INSOLENT);
+            var b = baby.press(ForcedCall.Kind.GREET, CALLER, t, false, BABY);
+            assertFalse(g.angry());
+            assertFalse(ti.angry());
+            assertTrue(in.angry());
+            assertFalse(b.angry());
+            if (gentleBroken < 0 && g.stage() == ForcedCall.Stage.BROKEN) gentleBroken = i;
+            if (timidBroken < 0 && ti.stage() == ForcedCall.Stage.BROKEN) timidBroken = i;
+            if (insolentBroken < 0 && in.stage() == ForcedCall.Stage.BROKEN) insolentBroken = i;
+            if (babyBroken < 0 && b.stage() == ForcedCall.Stage.BROKEN) babyBroken = i;
+        }
+        assertTrue(gentleBroken > timidBroken, "patient gentle adult breaks later than timid");
+        assertTrue(gentleBroken > insolentBroken, "patient gentle adult breaks later than insolent");
+        assertTrue(babyBroken < gentleBroken, "baby breaks earlier than patient gentle adult");
+    }
+
+    @Test void waitingAndRestHealStrainAndResetPunishmentLatch() {
+        var fc = new ForcedCall();
+        for (int i = 0; i < 10; i++) {
+            fc.press(ForcedCall.Kind.GREET, CALLER, i * 25L, false, TIMID);
+        }
+        assertEquals(ForcedCall.Stage.BROKEN, fc.stageFor(TIMID));
+        float brokenStrain = fc.strain();
+
+        // 30 s awake cools substantially below broken.
+        fc.decay(225L + 600L, false);
+        assertTrue(fc.strain() < brokenStrain * 0.5f);
+        assertTrue(fc.stageFor(TIMID).ordinal() < ForcedCall.Stage.BROKEN.ordinal());
+
+        // 20 s resting/sleeping drops back to FRESH at rest; 30 s resting lets even a new greeting stay FRESH.
+        var resting = new ForcedCall();
+        for (int i = 0; i < 10; i++) {
+            resting.press(ForcedCall.Kind.GREET, CALLER, i * 25L, false, TIMID);
+        }
+        resting.decay(225L + 400L, true);
+        assertEquals(ForcedCall.Stage.FRESH, resting.stageFor(TIMID));
+        resting.decay(225L + 600L, true);
+        var freshAgain = resting.press(ForcedCall.Kind.GREET, CALLER, 225L + 600L, true, TIMID);
+        assertEquals(ForcedCall.Stage.FRESH, freshAgain.stage());
+        assertEquals(1, freshAgain.streak());
+    }
+
+    @Test void unwantedNamingSharesMechanismAndStartsAtProtest() {
+        var fc = new ForcedCall();
+        var first = fc.press(ForcedCall.Kind.NAME, null, 0L, false, GENTLE);
+        assertEquals(ForcedCall.Stage.PUZZLED, first.stage());
+        // Follow-up greetings share the same strain pool rather than keeping a separate counter.
+        var greet = fc.press(ForcedCall.Kind.GREET, CALLER, 30L, false, NEUTRAL);
+        assertTrue(greet.strain() >= ForcedCall.NAME_WEIGHT + ForcedCall.GREET_WEIGHT - 0.1f);
+        var n2 = fc.press(ForcedCall.Kind.NAME, null, 60L, false, NEUTRAL);
+        var n3 = fc.press(ForcedCall.Kind.NAME, null, 90L, false, NEUTRAL);
+        var n4 = fc.press(ForcedCall.Kind.NAME, null, 120L, false, NEUTRAL);
+        assertTrue(n2.stage().ordinal() >= ForcedCall.Stage.BOTHERED.ordinal());
+        assertTrue(n3.stage().ordinal() >= ForcedCall.Stage.PLEADING.ordinal());
+        assertEquals(ForcedCall.Stage.BROKEN, n4.stage());
+    }
+}

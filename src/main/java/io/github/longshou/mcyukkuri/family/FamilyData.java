@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.perception.CompanionMemory;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
+import io.github.longshou.mcyukkuri.pose.BirthWay;
 import io.github.longshou.mcyukkuri.random.ModRandom;
 
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
@@ -12,6 +13,7 @@ import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.mind.Naming;
 import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
+import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.SpeciesProfile.BreedingPool;
 import io.github.longshou.mcyukkuri.human.Custody;
 import io.github.longshou.mcyukkuri.status.Identity;
@@ -60,6 +62,7 @@ import io.github.longshou.mcyukkuri.social.YukkuriPersonality;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife;
 import java.util.Comparator;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -145,12 +148,19 @@ public final class FamilyData extends SavedData {
         boolean fastStem;
         int emptyAt=-1;
         public float variation;
+        /** How a live birth of it looks, drawn once with it. */
+        public BirthWay way=BirthWay.PARTED;
+        /** Which of the faces after a live birth she has then. */
+        public int face;
+        private void drawBirth(Random random){way=BirthWay.draw(random);face=random.nextInt(FaceRules.birthRest().size());}
         public boolean cancelled;
         /** Whether the brood's mate actually perceived the birth while it ran, and whether its one-time late discovery ran. */
         public boolean fatherAtBirth, fatherMetLate;
         public final List<Child> children = new ArrayList<>();
         public boolean complete() { return children.stream().allMatch(child -> child.born || child.eggLost); }
         public int unborn() { return (int)children.stream().filter(child -> !child.born && !child.eggLost).count(); }
+        /** The first child still inside; the last one when none is. */
+        public int nextUnborn() { int next = 0; while (next < children.size() - 1 && children.get(next).born) next++; return next; }
         public float progress() { return Math.min(1, elapsed/(float)Math.max(1,duration)); }
         private void startStemClock() { fastStem=true;duration=StemDrain.duration(variation); }
         int drawInterval() { return fastStem?StemDrain.DRAW_TICKS:StemDrain.LEGACY_DRAW_TICKS; }
@@ -196,6 +206,11 @@ public final class FamilyData extends SavedData {
                 person.status == Status.ALIVE && !custody.isCaptured(person.id)
                         && PopulationIndex.within(person.village.pos().getX() - centre.getX(),
                                 person.village.pos().getZ() - centre.getZ(), radius));
+    }
+
+    /** Calls {@code consumer} for every alive/unborn record indexed in the 32-block buckets overlapping the square around (x, z). */
+    public void forEachNear(ResourceKey<Level> dimension, int x, int z, int radius, Consumer<Person> consumer) {
+        positions.forEach(dimension, x, z, radius, consumer);
     }
 
     private void forgetPerson(UUID id) {
@@ -615,6 +630,7 @@ public final class FamilyData extends SavedData {
         long seed=plan.seed();int count=plan.count();var shelter=plan.shelter();boolean joinMother=plan.joinMother();float cost=plan.cost();
         Brood brood=new Brood();brood.id=ModRandom.identity(mother.getRandom());brood.mother=mother.getUUID();brood.father=father.getUUID();brood.kind=kind;brood.anchor=anchor;
         Random random=new Random(seed);brood.variation=.93f+random.nextFloat()*.14f;
+        if(kind==BirthKind.LIVE)brood.drawBirth(new Random(seed^brood.id.getLeastSignificantBits()));
         if(kind==BirthKind.STEM)brood.startStemClock();
         else brood.duration=kind==BirthKind.LIVE?FamilyConfig.GESTATION.get():FamilyConfig.EGG_INCUBATION.get();
         for(int i=0;i<count;i++) {
@@ -714,7 +730,7 @@ public final class FamilyData extends SavedData {
         long seed=mother.getUUID().getMostSignificantBits()^mother.family().conceptions();var random=new Random(seed);
         int count=offspringCount(mother.family().adultScale(),seed,mother.profile().pool());
         var brood=new Brood();brood.id=ModRandom.identity(mother.getRandom());brood.mother=mother.getUUID();brood.father=null;brood.kind=BirthKind.LIVE;
-        brood.anchor=GlobalPos.of(level.dimension(),mother.life().homeStand());brood.duration=FamilyConfig.GESTATION.get();brood.variation=1;
+        brood.anchor=GlobalPos.of(level.dimension(),mother.life().homeStand());brood.duration=FamilyConfig.GESTATION.get();brood.variation=1;brood.drawBirth(new Random(seed^brood.id.getLeastSignificantBits()));
         for(int i=0;i<count;i++){
             var child=new Child();child.id=ModRandom.identity(mother.getRandom());child.variant=mother.getVariant();child.adultScale=Math.clamp(mother.family().adultScale()+(random.nextFloat()-.5f)*.12f,.8f,1.2f);
             child.subspeciesFlags=SubspeciesLife.birthFlags(child.id,child.variant,mother.subspecies().kind(),null);
@@ -760,7 +776,7 @@ public final class FamilyData extends SavedData {
         var mother=brood.detachedHolder==null&&brood.kind!=BirthKind.EGG&&level.getEntity(brood.mother) instanceof YukkuriEntity m?m:null;
         Child child=brood.children.get(index);if(child.born||child.eggLost)return null;
         int elapsed=brood.kind==BirthKind.EGG&&child.eggManaged?child.eggElapsed:brood.elapsed;
-        if(elapsed<brood.duration+(brood.kind==BirthKind.STEM?index*8:brood.kind==BirthKind.LIVE?LiveBirthGeometry.birthTick(index):0))return null;
+        if(elapsed<brood.duration+(brood.kind==BirthKind.STEM?StemDrop.release(index):brood.kind==BirthKind.LIVE?LiveBirthGeometry.birthTick(index):0))return null;
         if(brood.kind==BirthKind.EGG&&child.eggManaged
                 &&(child.eggToken!=null||child.eggNest==null||!child.eggNest.dimension().equals(level.dimension())
                 ||child.eggNest.pos().distToCenterSqr(position)>4
@@ -788,7 +804,7 @@ public final class FamilyData extends SavedData {
         entity.subspecies().refreshStage();
         entity.life().personality().applyBirthProfile(child.birthProfile);
         // The newborn joins the world where the birth put it; its facing comes from the birth kind, never from a walk.
-        float facing = brood.detachedHolder != null ? 180 : brood.kind == BirthKind.LIVE ? mother.yBodyRot : 0;
+        float facing = brood.detachedHolder != null ? 180 : mother != null ? mother.yBodyRot : 0;
         Motor.relocate(entity, position, facing, "birth_spawn");
         entity.setPersistenceRequired();
         boolean cabin=mother!=null&&mother.family().cabinBirth();
@@ -998,7 +1014,7 @@ public final class FamilyData extends SavedData {
             if(brood.fastStem)value.putBoolean("FastStem",true);
             if(brood.emptyAt>=0)value.putInt("StemEmptyAt",brood.emptyAt);
             if(brood.detachedHolder!=null)value.putUUID("DetachedHolder",brood.detachedHolder);
-            value.putFloat("Variation",brood.variation);value.putBoolean("Cancelled",brood.cancelled);
+            value.putFloat("Variation",brood.variation);value.putString("Way",brood.way.id);value.putInt("Face",brood.face);value.putBoolean("Cancelled",brood.cancelled);
             if(brood.fatherAtBirth)value.putBoolean("FatherAtBirth",true);
             if(brood.fatherMetLate)value.putBoolean("FatherMetLate",true);
             ListTag children=new ListTag();
@@ -1055,7 +1071,7 @@ public final class FamilyData extends SavedData {
                 brood.fastStem=value.getBoolean("FastStem");
                 if(value.contains("StemEmptyAt",Tag.TAG_INT))brood.emptyAt=Math.clamp(value.getInt("StemEmptyAt"),0,brood.elapsed);
                 brood.detachedHolder=value.hasUUID("DetachedHolder")?value.getUUID("DetachedHolder"):null;
-                brood.variation=Math.clamp(value.getFloat("Variation"),.85f,1.15f);brood.cancelled=value.getBoolean("Cancelled");
+                brood.variation=Math.clamp(value.getFloat("Variation"),.85f,1.15f);brood.way=BirthWay.byId(value.getString("Way"));brood.face=value.getInt("Face");brood.cancelled=value.getBoolean("Cancelled");
                 brood.fatherAtBirth=value.getBoolean("FatherAtBirth");brood.fatherMetLate=value.getBoolean("FatherMetLate");
                 for(Tag childEntry:value.getList("Children",Tag.TAG_COMPOUND)) {
                     CompoundTag c=(CompoundTag)childEntry;Child child=new Child();child.id=c.getUUID("Id");child.variant=YukkuriVariant.valueOf(c.getString("Variant"));
