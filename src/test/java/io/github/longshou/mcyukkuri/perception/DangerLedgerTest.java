@@ -100,4 +100,23 @@ class DangerLedgerTest {
         assertTrue(mem.offenseOf(HUMAN).strength() < start, "quiet time near a harmer must slowly ease distrust");
         assertEquals(500L, mem.offenseOf(HUMAN).sinceHarmTicks(), "quiet easing must not reset lastHarmAt");
     }
+
+    @Test void greetingReflexSeamFollowsLedgerDirectHarmAndLeavesOwnerOut() {
+        AtomicLong clock = new AtomicLong(100L);
+        DangerLedger mem = new DangerLedger(clock::get, () -> 50, () -> 50, () -> 50);
+        mem.recordHarm(HUMAN, SourceKind.HUMAN, 2, 64, 0, true, 0, 64, 0, 0.8f, "struck_me", true, false, id -> false);
+        assertTrue(mem.struckMeBy(HUMAN, false), "direct non-owner slap colours the greeting reply");
+        assertFalse(mem.struckMeBy(HUMAN, true), "own owner's slap stays with OwnerFear");
+
+        // Still remembered well past the old 30 s (600 tick) window, fading strictly with the ledger.
+        clock.set(1600L);
+        assertTrue(mem.struckMeBy(HUMAN, false), "greeting still reflects lasting harm past 30 s");
+        clock.set(5000L);
+        assertFalse(mem.struckMeBy(HUMAN, false), "once faded out of the ledger the greeting clears");
+
+        // Witnessed kin harm or relayed cry does not read as direct struck_me.
+        DangerLedger kin = new DangerLedger(clock::get, () -> 50, () -> 50, () -> 50);
+        kin.recordHarm(HUMAN, SourceKind.HUMAN, 2, 64, 0, true, 0, 64, 0, 0.8f, "struck_kin", false, false, id -> false);
+        assertFalse(kin.struckMeBy(HUMAN, false));
+    }
 }

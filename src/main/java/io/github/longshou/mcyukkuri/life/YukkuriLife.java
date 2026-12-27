@@ -530,6 +530,13 @@ public final class YukkuriLife {
         return true;
     }
 
+    /** Wakes a sleeping body greeted directly so its sleepy greeting reflex plays without being overwritten by wake_dazed. */
+    public boolean wakeForGreeting(LivingEntity actor) {
+        if (!inSleepTask() || drugSleep() > 0 || entity.coldStiff()) return false;
+        wakeUnified(SleepWakeMath.WakeCause.APPROACH, "greeting", actor, false, 0, false);
+        return true;
+    }
+
     private long scoldWokeAt = -100;
     private long groggyUntil = -100;
     private long dazeStartedAt = -100;

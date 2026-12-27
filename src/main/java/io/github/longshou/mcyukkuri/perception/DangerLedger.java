@@ -381,6 +381,12 @@ final class DangerLedger {
         return new Offense(true, e.victimKind, s, e.freshnessAt(now, bold()), e.blows, e.lethal, Math.max(0L, now - e.lastHarmAt));
     }
 
+    boolean struckMeBy(UUID actor, boolean ownedByCaller) {
+        if (actor == null || ownedByCaller) return false;
+        var offense = offenseOf(actor);
+        return offense.active() && "struck_me".equals(offense.victimKind());
+    }
+
     boolean isHeardOnly(UUID actor) {
         Entry e = actor == null ? null : actors.get(actor);
         return e != null && e.heardOnly && !e.direct;

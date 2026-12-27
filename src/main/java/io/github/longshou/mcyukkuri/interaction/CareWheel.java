@@ -15,16 +15,18 @@ import java.util.Set;
  */
 public final class CareWheel {
     /**
-     * PET: the player's own pet (two rings, categories). FREE: wild, stray or house individuals. OTHER: another owner's pet.
+     * PET: the player's own pet (two rings, categories). FREE: wild, stray or house individuals (one ring, picking up on top, the gentle
+     * ones clockwise from it and the rough ones the other way). OTHER: another owner's pet (one ring).
      * PENANCE: an own pet lying prone awaiting judgement (one ring). SUSPECTED: an own pet that answered a question with a denial (one ring:
-     * press, scold, flick, let go); both end with {@link #FULL_WHEEL}, the way back to the full wheel until the verdict changes. GRIPPED: held
-     * hard in the player's hand (one ring: let go on top, scold, flick, take an ornament off). BOUND: fixed, hung or boxed (the same
-     * four, the release first). PINNED: held by a pin (the same four, "pull out pin" first, even when also on a table). CARRIED: lifted gently (put down, rub, praise, scold). DISTANT: an own pet beyond arm's
+     * press, scold, flick, let go); both end with {@link #FULL_WHEEL}, the way back to the full wheel until the verdict changes. BOUND: fixed,
+     * hung or boxed by a tool (one ring, the release first). PINNED: held by a pin (the same four, "pull out pin" first, even when also on a
+     * table). CARRIED: in the player's hand (one ring; it is set down, stroked and squeezed with the mouse, {@link HandHold}, never from here).
+     * DISTANT: an own pet beyond arm's
      * reach but in earshot (one ring of what can be said aloud, and its profile window to read). YARD: no pet aimed at (one ring: the four commands to every own pet in
      * earshot; its hub is the roll call). ROLLCALL: one sector per own pet in earshot (name and bearing), each opens that pet's own wheel.
      */
     public enum Mode {
-        PET(true), FREE(true), OTHER(true), PENANCE(false), SUSPECTED(false), GRIPPED(false), BOUND(false), PINNED(false), CARRIED(false), DISTANT(false), YARD(false), ROLLCALL(false);
+        PET(true), FREE(false), OTHER(false), PENANCE(false), SUSPECTED(false), BOUND(false), PINNED(false), CARRIED(false), DISTANT(false), YARD(false), ROLLCALL(false);
 
         /** Two rings: the inner ring only opens a category, the outer ring holds the actions. Otherwise one ring of direct actions. */
         public final boolean categories;
@@ -34,21 +36,14 @@ public final class CareWheel {
     /** The wheel entry that swaps a situation wheel (penance, denial) for the full own-pet wheel; a navigation key like the profile, never a care action. */
     public static final String FULL_WHEEL = "full_wheel";
 
-    /** Whether this key is a toggle (the command it gives is also the one it lifts). */
-    public static boolean toggles(String key) { return key.equals("cmd_follow") || key.equals("cmd_stay"); }
-
     /**
-     * The action a click on this wheel key runs now, for the items whose action follows the pet's state: 跟着我 / 待在原地 on a pet under that
-     * very command lift it ({@code cmd_free}, 可以动了); the design's one 滚动·放倒 item lays a standing pet down and rolls one this player
+     * The action a click on this wheel key runs now: the design's one 滚动·放倒 item lays a standing pet down and rolls one this player
      * already holds on its back. Every other key runs its own action. The key and its icon stay; the label names what the click does.
      *
-     * @param command   the command key the pet is under ({@code cmd_follow}, ...), null when none
      * @param onItsBack the pet lies on its back in this player's hold (laid down, or lying on command)
      */
-    public static String actsAs(String key, String command, boolean onItsBack) {
-        if (toggles(key) && key.equals(command)) return "cmd_free";
-        if (key.equals("lay_down") && onItsBack) return "roll";
-        return key;
+    public static String actsAs(String key, boolean onItsBack) {
+        return key.equals("lay_down") && onItsBack ? "roll" : key;
     }
 
     public record Group(String key, List<String> actions) {}
@@ -57,22 +52,19 @@ public final class CareWheel {
     private static final Set<String> PET_STATE = Set.of("fear", "panic", "occupied", "leisure", "throttle", "unheard");
 
     private static final List<Group> PET = List.of(
-            new Group("warm", List.of("rub", "praise", "lift")),
+            new Group("warm", List.of("rub", "lift", "praise")),
             new Group("talk", List.of("ask", "ask_good", "question", "decline_event")),
-            new Group("discipline", List.of("cold", "flick", "strike", "dislike", "grip", "lay_down")),
             new Group("command", List.of("cmd_come", "cmd_follow", "cmd_stay", "cmd_nest")),
-            new Group("play", List.of("sing", "exercise", "lie_command", "show_rump")),
-            new Group("care", List.of("remove_badge", "take_accessory", "unwrap", "release", "abandon")));
-    private static final List<Group> FREE = List.of(
-            new Group("gentle", List.of("rub", "lift", "sing")),
-            new Group("rough", List.of("cold", "decline_event", "flick", "strike", "grip", "lay_down")),
-            new Group("adopt", List.of("adopt")),
-            new Group("ornament", List.of("take_accessory", "remove_badge", "release")));
-    private static final List<Group> OTHER = List.of(new Group("contact", List.of("rub", "release")));
+            new Group("wear", List.of("unwrap", "take_accessory", "remove_badge")),
+            new Group("discipline", List.of("cold", "flick", "dislike", "lay_down")),
+            new Group("play", List.of("sing", "exercise", "lie_command", "show_rump")));
+    private static final List<Group> FREE = single("lift", "rub", "sing", "adopt", "decline_event", WheelService.PROFILE,
+            "unwrap", "take_accessory", "remove_badge", "lay_down", "flick", "cold");
+    private static final List<Group> OTHER = single("rub", WheelService.PROFILE);
     private static final List<Group> PENANCE = single("rub", "cold", "flick", "cmd_nest", FULL_WHEEL);
     private static final List<Group> SUSPECTED = single("question", "cold", "flick", "rub", FULL_WHEEL);
-    private static final List<Group> GRIPPED = single("release", "cold", "flick", "take_accessory");
-    private static final List<Group> CARRIED = single("release", "rub", "praise", "cold");
+    private static final List<Group> BOUND = single("release", "cold", "flick", "take_accessory");
+    private static final List<Group> CARRIED = single("praise", WheelService.PROFILE, "unwrap", "take_accessory", "flick", "cold");
     private static final List<Group> DISTANT = single("cmd_come", "cmd_follow", "cmd_nest", "cold", "cmd_stay", "question", WheelService.PROFILE);
     private static final List<Group> YARD = single("cmd_come", "cmd_follow", "cmd_nest", "cmd_stay");
 
@@ -89,7 +81,7 @@ public final class CareWheel {
             case OTHER -> OTHER;
             case PENANCE -> PENANCE;
             case SUSPECTED -> SUSPECTED;
-            case GRIPPED, BOUND, PINNED -> GRIPPED;
+            case BOUND, PINNED -> BOUND;
             case CARRIED -> CARRIED;
             case DISTANT -> DISTANT;
             case YARD -> YARD;
@@ -114,9 +106,7 @@ public final class CareWheel {
         if (mode == Mode.FREE && key.equals("cold")) return "cold.free";
         if (mode == Mode.YARD) return key + ".all";
         if (mode == Mode.PENANCE && key.equals("cmd_nest")) return "cmd_nest.penance";
-        if (mode == Mode.GRIPPED && key.equals("release")) return "release.grip";
         if (mode == Mode.PINNED && key.equals("release")) return "release.pin";
-        if (mode == Mode.CARRIED && key.equals("release")) return "release.carried";
         return key;
     }
 }

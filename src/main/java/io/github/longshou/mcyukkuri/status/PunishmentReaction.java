@@ -6,6 +6,7 @@ import io.github.longshou.mcyukkuri.human.Custody;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
+import io.github.longshou.mcyukkuri.mind.ForcedCall;
 import io.github.longshou.mcyukkuri.pet.rules.Penance;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.ProtectivePuff;
@@ -54,6 +55,34 @@ public final class PunishmentReaction {
 
     public static void human(YukkuriEntity target, LivingEntity punisher, String incident) {
         target.status().reactions().threat().humanIncident(punisher, incident);
+    }
+
+    /**
+     * Repeated forced greeting or unwanted naming that reached torment.
+     * Right after a house-rule misdeed by its own owner, the whole streak counts as ONE mild, woundless punishment;
+     * otherwise it is cruelty only (no obedience lesson, witnesses still react).
+     */
+    public static void forcedCall(YukkuriEntity target, LivingEntity caller, ForcedCall.Outcome outcome, String incident) {
+        if (!target.isAlive() || target.body().dying() || caller == null) return;
+        boolean human = isHuman(caller);
+        if (human && target.pet().ownedBy(caller.getUUID())) {
+            var age = target.pet().conscience().breachAge(caller.getUUID());
+            boolean freshBreach = age.isPresent() && age.getAsLong() <= 1200;
+            if (freshBreach && outcome.countPunishment()) {
+                int fear = Math.max(2, outcome.fearGain() / 2);
+                target.pet().disciplined(caller.getUUID(), false, fear, 0.7f);
+                target.pet().conscience().treatedBy(caller, Penance.Verdict.PUNISHED, false);
+                GameplayLog.event(target, "punishment", "victim actor={} incident={} response=mild_lesson breach_age={} stage={}",
+                        caller.getUUID(), incident, age.getAsLong(), outcome.stage());
+            } else if (!freshBreach && outcome.countPunishment()) {
+                GameplayLog.event(target, "punishment", "victim actor={} incident={} response=cruelty stage={}",
+                        caller.getUUID(), incident, outcome.stage());
+            }
+        } else if (outcome.countPunishment()) {
+            GameplayLog.event(target, "punishment", "victim actor={} incident={} response=cruelty stage={}",
+                    caller.getUUID(), incident, outcome.stage());
+        }
+        witness(target, caller, incident, false);
     }
 
     static int recordHuman(YukkuriEntity target, LivingEntity punisher, String incident, float loss) {
