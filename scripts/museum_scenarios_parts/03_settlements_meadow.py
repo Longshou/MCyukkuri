@@ -625,8 +625,8 @@ add('pet_evening_sleep', 'meadow', '连摸融化顺毛抱起与傍晚回窝打�
         (130, f'yukkuri scenario care_click {sel("es_melt")} rub'),
         (175, f'yukkuri scenario care_click {sel("es_melt")} rub'),
         (220, f'yukkuri scenario care_click {sel("es_melt")} lift'),
-        (255, f'yukkuri scenario care_click {sel("es_melt")} release'),
-        (268, f'yukkuri scenario care_click {sel("es_melt")} cmd_nest'),
+        (280, f'yukkuri scenario care_click {sel("es_melt")} release'),
+        (293, f'yukkuri scenario care_click {sel("es_melt")} cmd_nest'),
         # Dawn arrives after es_ease has slept > 620 ticks -> wakes rested and eases lingering GRIEF course.
         (950, 'time set day'),
         (1100, 'yukkuri scenario tool_operator leave'),

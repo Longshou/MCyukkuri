@@ -4011,22 +4011,40 @@ add('wheel_gripped', 'town', '拿在手里捏、按倒与滚动', '拿在手里�
 _carried_cmds = [(1, 'yukkuri scenario tool_operator enter'), (2, 'yukkuri scenario house_reset'),
                  (10, f'yukkuri scenario owner_at {_wheel_pet} watch'),
                  (30, f'yukkuri scenario care_click {_wheel_pet} lift'),
-                 (45, f'yukkuri scenario wheel_open {_wheel_pet}'),
-                 (55, f'yukkuri scenario care_click {_wheel_pet} praise'),
-                 (80, f'yukkuri scenario care_click {_wheel_pet} hand_stroke'),
-                 (105, f'yukkuri scenario care_click {_wheel_pet} cold'),
-                 (115, f'yukkuri scenario wheel_open {_wheel_pet}'),
+                 # The first two seconds in the air are left alone: it flies, then takes the hand for what it is.
+                 (90, f'yukkuri scenario wheel_open {_wheel_pet}'),
+                 (100, f'yukkuri scenario care_click {_wheel_pet} praise'),
+                 (125, f'yukkuri scenario care_click {_wheel_pet} hand_stroke'),
+                 (150, f'yukkuri scenario care_click {_wheel_pet} cold'),
+                 (160, f'yukkuri scenario wheel_open {_wheel_pet}'),
                  # Far past the eight seconds a lift once lasted: only the hand ends it.
                  (430, f'yukkuri scenario care_click {_wheel_pet} hand_end'),
                  (480, 'yukkuri scenario tool_operator leave')]
+def _flew_first(window, uid_s):
+    """The relationship answer to a lift comes only after the flight: its ticks logged, then the owner's beat no sooner."""
+    flying = re.search(rf'\[interaction\][^\n]*uuid={uid_s} t=(\d+)[^\n]* flying; actor=\S+ ticks=(\d+) ', window)
+    if not flying:
+        return 'never flew when lifted'
+    start, ticks = int(flying[1]), int(flying[2])
+    beat = re.search(rf'\[interaction\][^\n]*uuid={uid_s} t=(\d+)[^\n]* owner_hand moment=picked_up ', window[flying.end():])
+    if not beat or int(beat[1]) - start < ticks:
+        return f'the owner beat must follow the {ticks} ticks of flight, got {beat and int(beat[1]) - start}'
+    return None
+
+
+def _wheel_carried_check(window):
+    return _flew_first(window, _uuid_text('wheel_carried', 'wheel_pet'))
+
+
 add('wheel_carried', 'town', '拿在手里：抚摸、夸、骂，右键才放下', '拿在手里：抚摸、夸、骂，右键才放下',
-    '互动轮盘选「拿起来」，灵梦就在你手里，屏幕下方写着怎么放下。轻点左键抚摸它，轮盘里夸它、骂它，它都还在你手里；多久都不会自己掉，按右键才放到你看着的地方。',
+    '互动轮盘选「拿起来」，灵梦就在你手里，头两秒睁大眼睛东张西望说“好像在天上飞”，之后才按跟你的关系反应；屏幕下方写着怎么放下。轻点左键抚摸它，轮盘里夸它、骂它，它都还在你手里；多久都不会自己掉，按右键才放到你看着的地方。',
     '约 25 秒', [
         *_call_court,
-        yk('reimu', 0, 3, 'wheel_pet', lead=True, boldness=60, attachment=80, extra=_CALM),
+        yk('reimu', 0, 3, 'wheel_pet', uuid=uid('wheel_carried', 'wheel_pet'), lead=True, boldness=60, attachment=80, extra=_CALM),
         *own('wheel_pet')], env=DAY, vantage=(0, 12, 180, 20),
-    smoke=dict(ticks=530, commands=_carried_cmds,
+    smoke=dict(ticks=530, commands=_carried_cmds, verify=_wheel_carried_check,
                expect=[r'operation started; actor=\S+ pose=LIFT duration=untimed ',
+                       r'\[interaction\][^\n]*flying; actor=\S+ ticks=\d+ since_held=-1',
                        r'\[interaction\][^\n]*wheel_open pet=\d+ mode=CARRIED shown=praise,profile,take_accessory,flick,cold enabled=',
                        r'care result; actor=\S+ action=PRAISE success=true [^\n]*pose=LIFT',
                        r'care result; actor=\S+ action=RUB success=true [^\n]*pose=LIFT',
@@ -4254,7 +4272,7 @@ _nc_cmds = [
     # Bold newcomer: starts directly at peek on its first gentle lift (skips forced_smile), then released cleanly.
     (400, f'yukkuri scenario owner_at {sel("nc_bold")} watch'),
     (401, f'yukkuri scenario care_click {sel("nc_bold")} lift'),
-    (440, f'yukkuri scenario care_click {sel("nc_bold")} release'),
+    (465, f'yukkuri scenario care_click {sel("nc_bold")} release'),
     # Regressed newcomer: climbs forced_smile -> peek -> teary_smile, then a cold slight regresses it back down naturally.
     (490, f'yukkuri scenario owner_at {sel("nc_flicked")} watch'),
     (491, f'yukkuri scenario care_click {sel("nc_flicked")} rub'),
@@ -4322,7 +4340,7 @@ _oh_cmds = [
     # 1. Gentle pick-up + put-down: clingy melts -> asks for more; fearful stiffens -> relieved once set down.
     (40, f'yukkuri scenario owner_at {sel("oh_clingy")} watch'),
     (41, f'yukkuri scenario care_click {sel("oh_clingy")} lift'),
-    (85, f'yukkuri scenario care_click {sel("oh_clingy")} release'),
+    (115, f'yukkuri scenario care_click {sel("oh_clingy")} release'),
     (125, f'yukkuri scenario owner_at {sel("oh_fearful")} watch'),
     (126, f'yukkuri scenario care_click {sel("oh_fearful")} lift'),
     (286, f'yukkuri scenario care_click {sel("oh_fearful")} release'),
@@ -4347,6 +4365,10 @@ _oh_cmds = [
 
 
 def _owner_hand_check(window):
+    for pet in ('oh_clingy', 'oh_fearful'):
+        refusal = _flew_first(window, _oh_ids[pet])
+        if refusal:
+            return f'{pet} {refusal}'
     checks = [
         ('oh_clingy', 'picked_up', 'melt'),
         ('oh_clingy', 'put_down', 'more'),
@@ -4367,7 +4389,7 @@ def _owner_hand_check(window):
 
 
 add('pet_owner_hand', 'house', '抱起、放下、松手与弃养：按关系与数值反应', '抱起放下松手弃养',
-    '前排：「黏人」的灵梦被抱起就眯眼融化，放下还讨着再抱；「怕主」的帕秋莉被抱起僵住，落地抖抖身子松口气，被捏过后缩着发抖；「胆大」的魔理沙被捏过后惊得逃开。'
+    '前排：抱起来的头两秒，每只都先睁大眼睛说“好像在天上飞”，之后：「黏人」的灵梦眯眼融化，放下还讨着再抱；「怕主」的帕秋莉僵住，落地抖抖身子松口气，被捏过后缩着发抖；「胆大」的魔理沙被捏过后惊得逃开。'
     '后排四只逐个弃养：舍不得你的追着你跑，胆小的哀求别丢下，淡淡的困惑张望，讨厌你的高兴地甩开你。',
     '约 1 分钟', [
         *_call_court,
