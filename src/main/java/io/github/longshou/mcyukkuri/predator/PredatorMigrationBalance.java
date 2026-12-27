@@ -72,5 +72,13 @@ final class PredatorMigrationBalance {
         return prey + cover + move;
     }
 
+    /** Whether a follower keeps its pending target (only arrival, timeout, dead leader, or abandoned leader clears it). */
+    static boolean keepFollow(boolean hasFollow, boolean arrived, boolean timedOut,
+                              boolean leaderLoaded, boolean leaderAlive, boolean leaderMatchesTarget) {
+        if (!hasFollow || arrived || timedOut) return false;
+        if (!leaderLoaded) return true;
+        return leaderAlive && leaderMatchesTarget;
+    }
+
     private PredatorMigrationBalance() {}
 }

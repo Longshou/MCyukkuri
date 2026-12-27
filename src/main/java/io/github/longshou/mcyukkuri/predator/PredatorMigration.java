@@ -40,6 +40,7 @@ final class PredatorMigration {
     private long avoidHomeUntil;
     private Vec3 relocatingTo;
     private Vec3 pendingFollow;
+    private java.util.UUID followLeader;
     private Vec3 lastRelocatedTo;
     private Vec3 offeredTarget;
     private String offeredReason;
@@ -71,6 +72,7 @@ final class PredatorMigration {
         long dt = lastSampleAt == 0L ? 0L : Math.min(400L, Math.max(0L, now - lastSampleAt));
         lastSampleAt = now;
         if (abandonedHome != null && now >= avoidHomeUntil) { abandonedHome = null; lastRelocatedTo = null; }
+        checkCancelFollow();
         checkLateFollow();
         if (!eligible() || dt == 0L || relocatingTo != null) return;
         long dayTime = level().getDayTime();
@@ -89,7 +91,6 @@ final class PredatorMigration {
         lastMealAt = level.getGameTime();
         hungryNights = 0.0;
         emptyFlights = 0;
-        pendingFollow = null;
         offeredTarget = null;
         offeredReason = null;
         offeredUntil = 0L;
@@ -106,15 +107,39 @@ final class PredatorMigration {
         return abandonedHome.closerThan(site, PredatorMigrationBalance.MIN_SHIFT - 4) ? 100.0 : 0.0;
     }
 
+    private Vec3 activeTarget() { return relocatingTo != null ? relocatingTo : lastRelocatedTo; }
+
+    private void checkCancelFollow() {
+        if (pendingFollow == null) return;
+        boolean leaderLoaded = false, leaderAlive = false, leaderMatches = false;
+        if (followLeader != null && level().getEntity(followLeader) instanceof YukkuriEntity leader) {
+            leaderLoaded = true;
+            leaderAlive = leader.isAlive();
+            if (leaderAlive) {
+                var target = leader.predator().migration().activeTarget();
+                leaderMatches = target != null && target.distanceToSqr(pendingFollow) <= 1.0;
+            }
+        }
+        if (!PredatorMigrationBalance.keepFollow(true, false, false, leaderLoaded, leaderAlive, leaderMatches)) {
+            GameplayLog.event(animal, "predator", "relocation follow cancelled target={} leaderAlive={} matches={}",
+                    pendingFollow, leaderAlive, leaderMatches);
+            pendingFollow = null;
+            followLeader = null;
+            if (relocatingTo != null) relocatingTo = null;
+        }
+    }
+
     private void checkLateFollow() {
         if (pendingFollow != null || relocatingTo != null) return;
         var myHome = animal.life().homeStand();
-        if (myHome == null) return;
         var partnerId = animal.family().partner();
         if (partnerId != null && level().getEntity(partnerId) instanceof YukkuriEntity mate && mate.isAlive()) {
             var mm = mate.predator().migration();
-            if (mm.lastRelocatedTo != null && myHome.equals(mm.abandonedHome)) {
-                follow(mm.lastRelocatedTo, myHome);
+            var target = mm.activeTarget();
+            if (target != null && (myHome == null || myHome.equals(mm.abandonedHome))
+                    && (lastRelocatedTo == null || target.distanceToSqr(lastRelocatedTo) > 1.0)
+                    && animal.position().distanceToSqr(target) > 16.0) {
+                follow(target, myHome, partnerId);
                 return;
             }
         }
@@ -122,8 +147,11 @@ final class PredatorMigration {
             for (var pid : new java.util.UUID[]{animal.family().mother(), animal.family().father()}) {
                 if (pid != null && level().getEntity(pid) instanceof YukkuriEntity parent && parent.isAlive()) {
                     var pm = parent.predator().migration();
-                    if (pm.lastRelocatedTo != null && myHome.equals(pm.abandonedHome)) {
-                        follow(pm.lastRelocatedTo, myHome);
+                    var target = pm.activeTarget();
+                    if (target != null && (myHome == null || myHome.equals(pm.abandonedHome))
+                            && (lastRelocatedTo == null || target.distanceToSqr(lastRelocatedTo) > 1.0)
+                            && animal.position().distanceToSqr(target) > 16.0) {
+                        follow(target, myHome, pid);
                         return;
                     }
                 }
@@ -131,7 +159,9 @@ final class PredatorMigration {
         }
     }
 
-    void follow(Vec3 target, BlockPos oldHome) {
+    void follow(Vec3 target, BlockPos oldHome) { follow(target, oldHome, null); }
+
+    void follow(Vec3 target, BlockPos oldHome, java.util.UUID leaderId) {
         if (!eligibleForFollow() || target == null) return;
         long now = level().getGameTime();
         if (oldHome != null && oldHome.equals(animal.life().homeStand())) {
@@ -141,6 +171,7 @@ final class PredatorMigration {
             animal.life().releaseHome();
         }
         pendingFollow = target;
+        followLeader = leaderId;
         offeredTarget = null;
         offeredReason = null;
         offeredUntil = 0L;
@@ -151,12 +182,10 @@ final class PredatorMigration {
     void offer(List<Desire> out) {
         if (relocatingTo != null || !eligibleForFollow() || !life.hasAirExit()
                 || animal.life().energy() < PredatorNeeds.TIRED || animal.life().isSleeping()) return;
+        checkCancelFollow();
         if (pendingFollow != null) {
             Vec3 target = pendingFollow;
-            life.offerRelocate(out, target, () -> {
-                pendingFollow = null;
-                return beginFlight(target, "follow_mate");
-            });
+            life.offerRelocate(out, target, () -> beginFlight(target, "follow_mate"));
             return;
         }
         if (!eligible()) return;
@@ -256,10 +285,10 @@ final class PredatorMigration {
     private boolean beginFlight(Vec3 target, String reason) {
         long now = level().getGameTime();
         BlockPos oldHome = animal.life().homeStand();
+        lastRelocatedTo = target;
+        avoidHomeUntil = Math.max(avoidHomeUntil, now + AVOID_OLD_TICKS);
         if (oldHome != null) {
             abandonedHome = oldHome.immutable();
-            lastRelocatedTo = target;
-            avoidHomeUntil = now + AVOID_OLD_TICKS;
             animal.life().releaseHome();
         }
         relocatingTo = target;
@@ -268,13 +297,13 @@ final class PredatorMigration {
         offeredReason = null;
         offeredUntil = 0L;
         var partnerId = animal.family().partner();
-        if (partnerId != null && level().getEntity(partnerId) instanceof YukkuriEntity mate && mate.isAlive()) {
-            mate.predator().migration().follow(target, oldHome);
+        if (pendingFollow == null && partnerId != null && level().getEntity(partnerId) instanceof YukkuriEntity mate && mate.isAlive()) {
+            mate.predator().migration().follow(target, oldHome, animal.getUUID());
         }
-        for (var childId : FamilyData.get(level()).children(animal.getUUID())) {
+        if (pendingFollow == null) for (var childId : FamilyData.get(level()).children(animal.getUUID())) {
             if (level().getEntity(childId) instanceof YukkuriEntity child && child.isAlive()
                     && !child.childhood().nestling() && child.childhood().shouldStayWithParents()) {
-                child.predator().migration().follow(target, oldHome);
+                child.predator().migration().follow(target, oldHome, animal.getUUID());
             }
         }
         GameplayLog.event(animal, "predator", "relocation begin from={} to={} reason={}",
@@ -284,12 +313,23 @@ final class PredatorMigration {
 
     boolean tickFlight() {
         if (relocatingTo == null) return false;
+        if (pendingFollow != null) {
+            checkCancelFollow();
+            if (relocatingTo == null) {
+                life.finishRelocationFlight();
+                return true;
+            }
+        }
         long now = level().getGameTime();
         double distSqr = animal.position().distanceToSqr(relocatingTo);
         if (distSqr <= 4.0 || now - relocatingSince > FLIGHT_TIMEOUT) {
             boolean arrived = distSqr <= 16.0;
             Vec3 goal = relocatingTo;
+            boolean wasFollow = pendingFollow != null;
             relocatingTo = null;
+            pendingFollow = null;
+            followLeader = null;
+            if (!arrived && !wasFollow) lastRelocatedTo = null;
             hungryNights = 0.0;
             emptyFlights = 0;
             nextReviewAt = now + 2400;
@@ -304,12 +344,13 @@ final class PredatorMigration {
     }
 
     void stopped() {
+        // Keep pendingFollow/followLeader so an interrupted follow flight resumes after the interruption.
         relocatingTo = null;
     }
 
     void save(CompoundTag tag) {
         if (hungryNights == 0.0 && emptyFlights == 0 && lastMealAt == 0L && abandonedHome == null
-                && pendingFollow == null && lastNightDay < 0) return;
+                && lastRelocatedTo == null && pendingFollow == null && lastNightDay < 0) return;
         var data = new CompoundTag();
         data.putDouble("HungryNights", hungryNights);
         data.putInt("EmptyFlights", emptyFlights);
@@ -318,16 +359,17 @@ final class PredatorMigration {
         if (abandonedHome != null) {
             data.putLong("AbandonedHome", abandonedHome.asLong());
             data.putLong("AvoidHomeUntil", avoidHomeUntil);
-            if (lastRelocatedTo != null) {
-                data.putDouble("RelocatedToX", lastRelocatedTo.x);
-                data.putDouble("RelocatedToY", lastRelocatedTo.y);
-                data.putDouble("RelocatedToZ", lastRelocatedTo.z);
-            }
+        }
+        if (lastRelocatedTo != null) {
+            data.putDouble("RelocatedToX", lastRelocatedTo.x);
+            data.putDouble("RelocatedToY", lastRelocatedTo.y);
+            data.putDouble("RelocatedToZ", lastRelocatedTo.z);
         }
         if (pendingFollow != null) {
             data.putDouble("FollowX", pendingFollow.x);
             data.putDouble("FollowY", pendingFollow.y);
             data.putDouble("FollowZ", pendingFollow.z);
+            if (followLeader != null) data.putUUID("FollowLeader", followLeader);
         }
         tag.put("Migration", data);
     }
@@ -344,6 +386,7 @@ final class PredatorMigration {
                 ? new Vec3(data.getDouble("RelocatedToX"), data.getDouble("RelocatedToY"), data.getDouble("RelocatedToZ")) : null;
         pendingFollow = data.contains("FollowX")
                 ? new Vec3(data.getDouble("FollowX"), data.getDouble("FollowY"), data.getDouble("FollowZ")) : null;
+        followLeader = pendingFollow != null && data.hasUUID("FollowLeader") ? data.getUUID("FollowLeader") : null;
         lastSampleAt = 0L;
         relocatingTo = null;
     }

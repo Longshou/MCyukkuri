@@ -503,12 +503,20 @@ public final class HabitatLife {
         return active()?ExecutorGate.Step.RUNNING:ExecutorGate.Step.DONE;
     }
     private boolean eatMoveFood() {
-        if(!canUseMoveFood()||!entity.life().canEat())return false;
-        if(carrying().getCount()>1&&!oral().leaveOne(HABITAT))return false;
-        var portion=oral().takeOne(HABITAT);
-        if(portion.isEmpty())return false;
-        if(carrying().isEmpty())moveLoad=false;
-        return entity.life().beginMeal(portion,null,false);
+        boolean wasMoveLoad=moveLoad;
+        return MoveFoodTransfer.transfer(
+                ()->canUseMoveFood()&&entity.life().canEat()&&(carrying().getCount()<=1||oral().leaveOne(HABITAT)),
+                ()-> {
+                    var portion=oral().takeOne(HABITAT);
+                    if(!portion.isEmpty()&&carrying().isEmpty())moveLoad=false;
+                    return portion;
+                },
+                ItemStack::isEmpty,
+                portion->entity.life().beginMeal(portion,null,false),
+                portion-> {
+                    if(oral().canHold(HABITAT)) { oral().add(HABITAT,portion); moveLoad=wasMoveLoad; }
+                    else entity.spawnAtLocation(portion);
+                });
     }
     /** Plans that do not wait for the clock: the household move once its destination is found, looking towards a witnessed theft,
      *  and taking back the portion this keeper just out-puffed a thief for. */

@@ -868,11 +868,25 @@ public final class SettlementLife {
         return entity.onGround() && !entity.isInWaterOrBubble() && onNewGround(entity.position());
     }
 
+    boolean allowsSharedHome(BlockPos pos) {
+        var group = group();
+        if (group == null) return true;
+        boolean moving = Migration.moving(group);
+        var site = moving ? group.migrateTo : (arrivalHomeSearch != null ? arrivalHomeSearch : group.center);
+        return NewGround.allowsSharedHome(moving, arrivalHomeSearch != null,
+                pos.getX() + .5, pos.getZ() + .5, site.getX() + .5, site.getZ() + .5);
+    }
+
     private BlockPos homeOn(BlockPos site) {
-        if (settledAt(site) && home() != null) return home();
+        if (settledAt(site) && home() instanceof BlockPos own
+                && NewGround.onDestination(own.getX() + .5, own.getZ() + .5, site.getX() + .5, site.getZ() + .5)) return own;
         var partner = entity.family().partner();
-        return partner != null && level().getEntity(partner) instanceof YukkuriEntity mate && mate.settlement().settledAt(site)
-                ? mate.settlement().home() : null;
+        if (partner != null && level().getEntity(partner) instanceof YukkuriEntity mate && mate.settlement().settledAt(site)) {
+            var mateHome = mate.settlement().home();
+            if (mateHome != null && NewGround.onDestination(mateHome.getX() + .5, mateHome.getZ() + .5, site.getX() + .5, site.getZ() + .5))
+                return mateHome;
+        }
+        return null;
     }
 
     private BlockPos home() {

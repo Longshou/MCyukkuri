@@ -110,7 +110,8 @@ final class HabitatHomes {
         var mate=mate();
         if(mate==null)return null;
         var shared=mate.habitat().shelter();
-        return shared!=null&&shared!=homeSearch.triedShared&&shared.owns(mate.getUUID())?shared:null;
+        if(shared==null||shared==homeSearch.triedShared||!shared.owns(mate.getUUID()))return null;
+        return o.entity().settlement().allowsSharedHome(shared.getBlockPos())?shared:null;
     }
     /** Only the initiating resident's own move may retain this relocation continuation through homeChosen(). */
     private boolean relocatingSelf;

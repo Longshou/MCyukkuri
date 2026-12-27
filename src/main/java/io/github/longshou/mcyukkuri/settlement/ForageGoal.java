@@ -508,10 +508,14 @@ public final class ForageGoal extends DriveGoal {
                 int reach = sweepReach(), attempts = HungerDrive.sweepAttempts(entity.life().nutrition());
                 var refused = new int[4]; // no point, refused step, threat zone, no route
                 var pull = streetPull();
-                BlockPos bestWet = null;
+                BlockPos bestWet = null, bestDry = null;
                 double bestWetCost = Double.POSITIVE_INFINITY;
                 boolean raining = level().isRaining();
                 boolean canDash = raining && allowDash(dashRange());
+                BlockPos here = entity.blockPosition();
+                BlockPos pullPos = pull == null ? null : BlockPos.containing(pull);
+                var shelter = raining ? entity.habitat().shelter() : null;
+                double dryCost = 0.15 + 0.55 * Math.clamp((RainShelter.DRY_NUTRITION - entity.life().nutrition()) / RainShelter.DRY_NUTRITION, 0.0, 1.0);
                 for (int attempt = 0; attempt < attempts; attempt++) {
                     // Every other try stays close: a body fenced in by water or a ledge it cannot climb still paces the ground it has.
                     int span = attempt % 2 == 1 ? 6 : reach;
@@ -525,7 +529,7 @@ public final class ForageGoal extends DriveGoal {
                     boolean wet = raining && Sky.rainOnStand(entity, candidate);
                     double wetCost = wet ? (canDash ? RainShelter.forageRainCost(entity.life().nutrition(), entity.life().wetness(),
                             entity.body().healthRatio(), entity.life().personality().boldness(), level().isThundering(),
-                            entity.blockPosition().distSqr(candidate) > 0 ? Math.sqrt(entity.blockPosition().distSqr(candidate)) : 0)
+                            here.distSqr(candidate) > 0 ? Math.sqrt(here.distSqr(candidate)) : 0)
                             : Double.POSITIVE_INFINITY) : 0.0;
                     if (wet && !Double.isFinite(wetCost)) { refused[1]++; continue; }
                     if (ForageThreat.threatZone(entity, candidate)) { refused[2]++; continue; }
@@ -534,10 +538,22 @@ public final class ForageGoal extends DriveGoal {
                         else refused[3]++;
                         continue;
                     }
+                    if (raining) {
+                        // In rain, pacing inside the same empty burrow brings it no nearer to food.
+                        boolean nearer = pullPos != null ? candidate.distSqr(pullPos) < here.distSqr(pullPos)
+                                : (shelter == null || !shelter.contains(candidate) && !shelter.interior().contains(Vec3.atBottomCenterOf(candidate)))
+                                && here.distSqr(candidate) >= 16;
+                        if (!nearer) { refused[1]++; continue; }
+                        if (bestDry == null && entity.life().reachableAndBack(candidate)) bestDry = candidate;
+                        else refused[3]++;
+                        continue;
+                    }
                     if (entity.life().reachableAndBack(candidate) && entity.life().navigate(candidate,searchSpeed(),false)) { searchSpot = candidate; break; }
                     refused[3]++;
                 }
-                if (searchSpot == null && bestWet != null && entity.life().navigate(bestWet,searchSpeed(),false)) searchSpot = bestWet;
+                if (searchSpot == null && bestWet != null && (bestDry == null || bestWetCost < dryCost)
+                        && entity.life().navigate(bestWet,searchSpeed(),false)) searchSpot = bestWet;
+                if (searchSpot == null && bestDry != null && entity.life().navigate(bestDry,searchSpeed(),false)) searchSpot = bestDry;
                 GameplayLog.limited(entity,"forage","search_path",200,
                         "search sweep destination={} moving={} nutrition={} rain={} elapsed={} reach={} refused(noPoint,step,threat,route)={}", () -> new Object[]{searchSpot,
                         !entity.getNavigation().isDone(),entity.life().nutrition(),level().isRainingAt(entity.blockPosition()),elapsed,reach,java.util.Arrays.toString(refused)});

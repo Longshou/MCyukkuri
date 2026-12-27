@@ -50,4 +50,14 @@ class PredatorMigrationBalanceTest {
         double poor = PredatorMigrationBalance.perchScore(1, 20, 48, false, false);
         assertTrue(rich > poor);
     }
+
+    @Test void followTargetPersistsUntilArrivalTimeoutOrDeadOrAbandonedLeader() {
+        assertTrue(PredatorMigrationBalance.keepFollow(true, false, false, false, false, false), "unloaded leader keeps follow");
+        assertTrue(PredatorMigrationBalance.keepFollow(true, false, false, true, true, true), "active leader keeps follow");
+        assertFalse(PredatorMigrationBalance.keepFollow(true, true, false, true, true, true), "arrival clears follow");
+        assertFalse(PredatorMigrationBalance.keepFollow(true, false, true, true, true, true), "timeout clears follow");
+        assertFalse(PredatorMigrationBalance.keepFollow(true, false, false, true, false, true), "dead leader clears follow");
+        assertFalse(PredatorMigrationBalance.keepFollow(true, false, false, true, true, false), "abandoned leader clears follow");
+        assertFalse(PredatorMigrationBalance.keepFollow(false, false, false, true, true, true), "no follow stays false");
+    }
 }
