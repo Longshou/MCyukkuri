@@ -203,6 +203,8 @@ PY_TEST_OFF = {
     'test_player.py': 'needs the preview workbench built by scripts/build_preview_hub.py',
     'test_preview_hub.py': 'needs the preview workbench built by scripts/build_preview_hub.py',
 }
+# Suites taking ~1-10 minutes; still run once by the author (cached by git tree), skipped on disjoint main moves.
+PY_TEST_SLOW = ('test_preview.py', 'test_pkg.py', 'test_export.py')
 
 
 def python_test_gates():
@@ -216,7 +218,8 @@ def python_test_gates():
         why = PY_TEST_OFF.get(name, 'python unittest')
         if where == 'land':
             why += '; land only: not run in the CI sparse checkout (reads trees it lacks, or Windows tooling)'
-        gates.append(Gate(f'py-test-{path.stem.removeprefix("test_")}', triggers, ('{py}', f'scripts/{name}'), where, why))
+        gates.append(Gate(f'py-test-{path.stem.removeprefix("test_")}', triggers, ('{py}', f'scripts/{name}'), where, why,
+                          quick=name not in PY_TEST_SLOW))
     return tuple(gates)
 
 
