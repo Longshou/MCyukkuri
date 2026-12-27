@@ -62,25 +62,75 @@ CHAIN_SPECS = {
 }
 
 
+# A tail bends smoothly over this much (model units) to each side of a joint; its bars are cut into pieces of TAIL_CELL for it.
+TAIL_BLEND, TAIL_CELL = .5, .62
+
+
+def _tail_binding(root_name, point, names, bones):
+    """By the way along the tail: the joints hand over to one another where the point nearest on the line through them lies."""
+    chain = [bones[names[root_name]]]
+    while True:
+        below = next((b for b in bones if b['name'].startswith(root_name + '_') and b['parent'] in (chain[-1]['name'], names[chain[-1]['name']])), None)
+        if below is None:
+            break
+        chain.append(below)
+    if len(chain) == 1:
+        return [names[root_name], names[root_name], 0.0]
+    at = [b['pivot'] for b in chain]
+    at.append([2 * at[-1][k] - at[-2][k] for k in range(3)])
+    best, way, starts = None, 0.0, []
+    for a, b in zip(at, at[1:]):
+        d = [b[k] - a[k] for k in range(3)]
+        length = math.sqrt(sum(v * v for v in d))
+        t = sum((point[k] - a[k]) * d[k] for k in range(3)) / length ** 2
+        t = min(max(t, 0.0), 1.0)
+        gap = sum((a[k] + d[k] * t - point[k]) ** 2 for k in range(3))
+        if best is None or gap < best[0]:
+            best = (gap, way + t * length)
+        starts.append(way)
+        way += length
+    ids = [names[b['name']] for b in chain]
+    for k, joint in enumerate(starts[1:]):
+        if best[1] < joint + TAIL_BLEND:
+            q = _smoothstep((best[1] - joint + TAIL_BLEND) / (2 * TAIL_BLEND))
+            return [ids[k], ids[k + 1], round(q, 7)] if q > 0 else [ids[k], ids[k], 0.0]
+    return [ids[-1], ids[-1], 0.0]
+
+
+def _segment_tails(elements, mesh, vertices, atlas_size):
+    grid = [round(i * TAIL_CELL, 4) for i in range(80)]
+    return [_subdivide_element(e, (), mesh, vertices, atlas_size, depths=grid)
+            if e['name'].startswith(e['bone']) and e['bone'] in ('chen_tail_left', 'chen_tail_right') and not e.get('chain_subdivided') else e for e in elements]
+
+
 def has_chain(ident):
     return ident in CHAIN_SPECS
 
 
-def _clip(poly, y, above):
+def _clip(poly, y, above, axis=1):
     result = []
     for a, b in zip(poly, poly[1:] + poly[:1]):
-        inside_a = a[1] >= y if above else a[1] <= y
-        inside_b = b[1] >= y if above else b[1] <= y
+        inside_a = a[axis] >= y if above else a[axis] <= y
+        inside_b = b[axis] >= y if above else b[axis] <= y
         if inside_a:
             result.append(a)
         if inside_a != inside_b:
-            q = (y - a[1]) / (b[1] - a[1])
+            q = (y - a[axis]) / (b[axis] - a[axis])
             result.append([a[k] + (b[k] - a[k]) * q for k in range(5)])
     return result
 
 
-def _subdivide_element(e, rows, mesh, vertices, atlas_size):
-    """Cut an element's triangles along horizontal Y rows, preserving exact geometry and UVs."""
+def _bands(points, axis, cuts):
+    """The intervals between the cuts that these points span along an axis."""
+    lo, hi = min(p[axis] for p in points), max(p[axis] for p in points)
+    if hi - lo <= 1e-6:
+        return [(lo, hi)]
+    edges = [lo] + [c for c in cuts if lo + 1e-6 < c < hi - 1e-6] + [hi]
+    return list(zip(edges, edges[1:]))
+
+
+def _subdivide_element(e, rows, mesh, vertices, atlas_size, columns=(), depths=()):
+    """Cut an element's triangles along horizontal Y rows (and X columns, Z depths), preserving exact geometry and UVs."""
     source = vertices(e, atlas_size)
     points, triangles, uvs = [], [], []
     for offset in range(0, len(source), 24):
@@ -90,11 +140,11 @@ def _subdivide_element(e, rows, mesh, vertices, atlas_size):
         n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
         if sum(n[k] * source[offset + 5 + k] for k in range(3)) < 0:
             tri.reverse()
-        lo, hi = min(p[1] for p in tri), max(p[1] for p in tri)
-        cuts = [lo] + [y for y in rows if lo + 1e-6 < y < hi - 1e-6] + [hi]
-        bands = list(zip(cuts, cuts[1:])) if hi - lo > 1e-6 else [(lo, hi)]
-        for low, high in bands:
-            poly = _clip(_clip(tri, low, True), high, False)
+        cells = [tri]
+        for axis, cuts in ((1, rows), (0, columns), (2, depths)):
+            if axis == 1 or cuts:
+                cells = [_clip(_clip(cell, low, True, axis), high, False, axis) for cell in cells if len(cell) > 2 for low, high in _bands(cell, axis, cuts)]
+        for poly in cells:
             for j in range(1, len(poly) - 1):
                 face = [poly[0], poly[j], poly[j + 1]]
                 xyz = [p[:3] for p in face]
@@ -189,7 +239,7 @@ def segment(ident, elements, rig, mesh, vertices, atlas_size):
                 appended.append({'name': name, 'parent': parent, 'pivot': pivot})
                 parent = name
         rig['bones'] = list(rig['bones']) + appended
-        return elements
+        return _segment_tails(elements, mesh, vertices, atlas_size)
 
     joints = spec['joints']
     sub_prefixes = spec['subdivide_prefixes']
@@ -291,7 +341,7 @@ def _tuft_binding(tuft, bones, y):
     return [bones[-1], bones[-1], 0.0]
 
 
-def binding(ident, part_name, hand_bone, y, names):
+def binding(ident, part_name, hand_bone, y, names, point=None, bones=None):
     """Continuous two-bone skinning with joint-centered smoothstep falloff along a segmented hair/tail chain."""
     spec = CHAIN_SPECS.get(ident)
     if spec is None:
@@ -304,15 +354,7 @@ def binding(ident, part_name, hand_bone, y, names):
         tail_idx_str = part_name[len(hand_bone):]
         if not tail_idx_str.isdigit():
             return None
-        k = int(tail_idx_str)
-        suffixes = spec['tail_chain']
-        if k <= 0:
-            b = names[hand_bone]
-        elif k <= len(suffixes):
-            b = names[f'{hand_bone}_{suffixes[k - 1]}']
-        else:
-            b = names[f'{hand_bone}_{suffixes[-1]}']
-        return [b, b, 0.0]
+        return _tail_binding(hand_bone, point, names, bones)
     if hand_bone not in ('hand_left', 'hand_right'):
         return None
     side = 'left' if hand_bone == 'hand_left' else 'right'
