@@ -529,9 +529,8 @@ public final class HomeClaim {
         for (BlockPos p:BlockPos.betweenClosed(site.offset(-8,-3,-8),site.offset(8,3,8))) {
             if (!level.hasChunkAt(p)) continue;
             if (c.hasBox && (p.getX()<c.minX||p.getX()>c.maxX||p.getY()<c.minY-1||p.getY()>c.maxY+1||p.getZ()<c.minZ||p.getZ()>c.maxZ)) continue;
-            var state=level.getBlockState(p);
-            if (!(state.getBlock() instanceof CropBlock crop) || !Grazing.cropAt(y,p)) continue;
-            double d=y.distanceToSqr(Vec3.atBottomCenterOf(p))+(crop.isMaxAge(state)?0:100);
+            if (!Grazing.cropAt(y,p)) continue;
+            double d=y.distanceToSqr(Vec3.atBottomCenterOf(p));
             if (d<score) { best=p.immutable(); score=d; }
         }
         return best!=null && y.life().reachable(best,false) ? best : null;

@@ -613,8 +613,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                 if (type == PathType.DOOR_OPEN && GroundDoorway.at(mob, x, y, z) == null) return PathType.BLOCKED;
                 var cell = new BlockPos(x, y, z);
                 var cellState = mob.level().getBlockState(cell);
-                if ((cellState.is(net.minecraft.world.level.block.Blocks.SWEET_BERRY_BUSH)
-                        || cellState.is(net.minecraft.world.level.block.Blocks.CACTUS))
+                if (cellState.is(net.minecraft.world.level.block.Blocks.CACTUS)
                         && !cell.equals(mob.blockPosition())) return PathType.BLOCKED;
                 var feet=new Vec3(x+entityWidth*.5,y,z+entityDepth*.5);
                 if(mob instanceof YukkuriEntity actor&&NestDoorway.blocksLine(actor,feet,feet))return PathType.FENCE;

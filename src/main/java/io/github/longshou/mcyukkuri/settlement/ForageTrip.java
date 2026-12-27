@@ -28,11 +28,19 @@ import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.intent.TravelRetry;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.world.phys.AABB;
+import io.github.longshou.mcyukkuri.life.FoodTaste;
+import io.github.longshou.mcyukkuri.perception.Cue;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -47,9 +55,10 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
  * Foraging trips of a household with young (project design; the wiki names no hunting prey for ordinary yukkuri, only
  * catching insects as a lesson, so the trip is plain gathering of grass the family eats).
  * <ul>
- * <li>The available caregiver selected by {@link FamilyProvision} gathers real portions (each one a plant stepped back
- *     a growth stage, see {@link Grazing}) and carries them to the forage pile. The household's shortage and the forager's
- *     hunger and boldness determine its range.</li>
+ * <li>The available caregiver selected by {@link FamilyProvision} gathers real portions of what it likes outdoors
+ *     ({@link WildFood}, weighed by {@link Pilfer}; grass only when nothing better is within reach) and what lies about,
+ *     and carries them to the forage pile. The household's shortage and the forager's hunger and boldness determine its
+ *     range.</li>
  * <li>Children (anyone not adult) and babies never go. Night, rain, need for food or sleep, and any other duty end or
  *     postpone a trip; the animal then walks home, and a load still in its mouth is delivered at the next chance.</li>
  * <li>In a led community the forager first carries the levy ({@link Levy}, a fifth of a family load, a third of a
@@ -65,6 +74,8 @@ public final class ForageTrip extends DriveGoal {
     public enum Role { NONE, FAMILY, CHIEF, HUNTER }
     /** MUSTER: a hunter waiting at the gathering point for the party to leave. */
     public enum Phase { NONE, MUSTER, OUT, GATHER, BACK }
+    private static final int GATHER_REACH = 12;
+    private static final double FLEE_PACE = 1.45;
     private static final int BASE_RADIUS = 20, MAX_RADIUS = 192, MAX_TRIP_TICKS = 7200, LAPSE_TICKS = 2400;
     /** In an empty house the round trip can repeat sooner than a routine stock-up. */
     private static final int EMPTY_INTERVAL = 800, STOCK_INTERVAL = 4000;
@@ -72,6 +83,7 @@ public final class ForageTrip extends DriveGoal {
 
     private final YukkuriEntity entity;
     private final PlantBedding plants;
+    private final Pilfer pilfer;
     private final PileContact contact;
     private final GoTo.Travel pileTravel = new GoTo.Travel(), travelWalk = new GoTo.Travel();
     private Phase phase = Phase.NONE;
@@ -93,10 +105,11 @@ public final class ForageTrip extends DriveGoal {
     /** Portions gathered into the load on this trip (eaten ones excluded). */
     private int gathered;
     private long noMeadowAt = Long.MIN_VALUE / 2;
+    private ItemEntity lying;
 
     public ForageTrip(YukkuriEntity entity) {
         super(entity);
-        this.entity = entity; this.plants = new PlantBedding(entity); this.contact = new PileContact(entity);
+        this.entity = entity; this.plants = new PlantBedding(entity); this.pilfer = new Pilfer(entity); this.contact = new PileContact(entity);
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
         scanAfter = 100 + entity.getRandom().nextInt(200);
     }
@@ -126,16 +139,26 @@ public final class ForageTrip extends DriveGoal {
     public long away() { return outing() ? level().getGameTime() - startedAt : 0; }
     public int radius() { return radius; }
     private MouthOccupancy mouth() { return entity.component(YukkuriComponents.MOUTH); }
+    /** The first kind in the load; {@link #carried} counts all of it. */
     public ItemStack load() { return mouth().stack(FORAGE); }
-    private void carry(ItemStack stack) { mouth().set(FORAGE, stack); }
+    public int carried() { return mouth().items(FORAGE).stream().mapToInt(ItemStack::getCount).sum(); }
+    private void add(ItemStack portion) {
+        for (var stack : mouth().items(FORAGE)) if (ItemStack.isSameItemSameComponents(stack, portion)) { stack.grow(portion.getCount()); return; }
+        mouth().add(FORAGE, portion);
+    }
     public void saveLoad(CompoundTag tag) {
-        var stack = load();
-        if (!stack.isEmpty()) tag.put("YukkuriForageLoad", stack.save(entity.registryAccess()));
+        var list = new ListTag();
+        for (var stack : mouth().items(FORAGE)) list.add(stack.save(entity.registryAccess()));
+        if (!list.isEmpty()) tag.put("YukkuriForageLoad", list);
     }
     public void loadCarried(CompoundTag tag) {
-        var stack = ItemStack.parseOptional(entity.registryAccess(), tag.getCompound("YukkuriForageLoad"));
-        if (!stack.isEmpty()) mouth().restoreItems(FORAGE, List.of(stack));
+        var stacks = new ArrayList<ItemStack>();
+        for (var raw : tag.getList("YukkuriForageLoad", Tag.TAG_COMPOUND))
+            ItemStack.parse(entity.registryAccess(), raw).ifPresent(stacks::add);
+        if (!stacks.isEmpty()) mouth().restoreItems(FORAGE, stacks);
     }
+    /** What it does about food found outdoors; the single foraging executors and the field bite read it too. */
+    public Pilfer pilfer() { return pilfer; }
     public int trips() { return trips; }
     public int delivered() { return delivered; }
     public double farthest() { return far; }
@@ -146,7 +169,7 @@ public final class ForageTrip extends DriveGoal {
     public CompoundTag debug() {
         var tag = new CompoundTag();
         tag.putString("Phase", phase.name()); tag.putString("Role", role.name()); tag.putString("Reason", reason);
-        tag.putInt("Radius", radius); tag.putLong("Away", away()); tag.putInt("Load", load().getCount()); tag.putInt("Trips", trips);
+        tag.putInt("Radius", radius); tag.putLong("Away", away()); tag.putInt("Load", carried()); tag.putInt("Trips", trips);
         tag.putInt("Delivered", delivered); tag.putInt("Farthest", far); tag.putBoolean("Hunting", hunting);
         if (dest != null) tag.putString("Dest", dest.toShortString());
         return tag;
@@ -154,7 +177,7 @@ public final class ForageTrip extends DriveGoal {
     /** Sends the forager home now (rain, a predator, nightfall...). The load, if any, is still delivered. */
     public void recall(String why) {
         if (outing() && phase != Phase.BACK) {
-            GameplayLog.event(entity,"forage","phase={} -> BACK reason={} gathered={} carried={} home={}",phase,why,gathered,load().getCount(),home);
+            GameplayLog.event(entity,"forage","phase={} -> BACK reason={} gathered={} carried={} home={}",phase,why,gathered,carried(),home);
             phase = Phase.BACK; reason = why; ticks = 0; failures = doorWait = 0; plants.stop(); pileTravel.stop(); travelWalk.stop();
             if (hunting && role == Role.CHIEF) CommonHunt.chiefRecall(entity, why);
         }
@@ -270,6 +293,15 @@ public final class ForageTrip extends DriveGoal {
                 * entity.life().personality().exploreMultiplier()));
     }
 
+    /** What a plant here is worth to a meadow: a find it likes and would take counts three times grass; grass once. */
+    private int meadowWorth(BlockPos pos) {
+        var kind = WildFood.kind(level().getBlockState(pos));
+        if (kind == null) return 0;
+        if (kind == WildFood.Kind.GRASS) return 1;
+        if (!entity.life().seeksFood(WildFood.serving(level().getBlockState(pos))) || !pilfer.mannerAt(pos).takes()) return 0;
+        return 3;
+    }
+
     /** A bounded sample of actual plants near home, taken only when a budgeted trip is about to begin. */
     @Nullable private BlockPos nearbyMeadow(ShelterBlockEntity home) {
         BlockPos exit = outside(home);
@@ -287,9 +319,10 @@ public final class ForageTrip extends DriveGoal {
             if (TownAware.inTown(level(), stand) || !level().getFluidState(stand).isEmpty() || !level().getFluidState(stand.below()).isEmpty()) continue;
             for (int dy = -1; dy <= 1; dy++) {
                 var pos = new BlockPos(column.getX(), y + dy, column.getZ());
-                if (level().getFluidState(pos).isEmpty() && Grazing.edible(level().getBlockState(pos))) {
+                int worth = level().getFluidState(pos).isEmpty() ? meadowWorth(pos) : 0;
+                if (worth > 0) {
                     if (threat.excludes(entity, stand)) break;
-                    plants++;
+                    plants += worth;
                     if (nearest == null || stand.distSqr(exit) < nearest.distSqr(exit)) nearest = stand;
                 }
             }
@@ -325,8 +358,7 @@ public final class ForageTrip extends DriveGoal {
             int count = 0;
             for (int dx = -6; dx <= 6; dx += 2) for (int dz = -6; dz <= 6; dz += 2) for (int dy = -2; dy <= 2; dy++) {
                 var p = spot.offset(dx, dy, dz);
-                if (level.hasChunkAt(p) && Grazing.edible(level.getBlockState(p))
-                        && !threat.excludes(entity, p)) count++;
+                if (level.hasChunkAt(p) && !threat.excludes(entity, p)) count += meadowWorth(p);
             }
             if (count > bestCount) { bestCount = count; best = spot; }
         }
@@ -336,18 +368,18 @@ public final class ForageTrip extends DriveGoal {
     private boolean canOffer() {
         if (!(entity.level() instanceof ServerLevel) || entity.pet().care().walk().towed()) return false;
         if (entity.drive().activeGoal() != this && entity.duty().claimed()) return false;
-        if (!body() || entity.bereaving() || recoveringNeeds && ((load().isEmpty() && entity.life().nutrition() < 30) || entity.life().energy() < 30))
+        if (!body() || entity.bereaving() || recoveringNeeds && ((carried() == 0 && entity.life().nutrition() < 30) || entity.life().energy() < 30))
             return false;
         if (urgent() || !canCarryForage()) return false;
         if (entity.independence().seeOffDue()) return false;
-        if (load().isEmpty() && entity.mind().feeling().prefersPartingGaze()) return false;
+        if (carried() == 0 && entity.mind().feeling().prefersPartingGaze()) return false;
         if (phase != Phase.NONE) return true;
         if (wild() && CommonHunt.drafted(entity) != null) return true;
         if (entity.tickCount < scanAfter) return false;
         var home = shelter();
         // Shut in behind the twigs it opens the mouth first (DenSeal).
         if (home == null || doorHeld(home) || home.holds(entity) && DenBarrier.sealed(home)) return false;
-        if (!load().isEmpty()) return true;
+        if (carried() > 0) return true;
         if (!familyConditions()) return false;
         var household = household(home);
         return household.provider() == entity && !waitsForMate(household);
@@ -362,13 +394,13 @@ public final class ForageTrip extends DriveGoal {
 
     @Override protected List<Desire> wants() {
         if (!canOffer()) return List.of();
-        boolean activeOrLoad = phase != Phase.NONE || !load().isEmpty() || wild() && CommonHunt.drafted(entity) != null;
+        boolean activeOrLoad = phase != Phase.NONE || carried() > 0 || wild() && CommonHunt.drafted(entity) != null;
         var home = shelter();
         int shortLevel = home == null ? 0 : shortage(home);
         var t = entity.life().personality().temperament();
         double want = tripWant(activeOrLoad, shortLevel, t.caring(), t.attached());
         return List.of(Desire.offer("forage", "trip", null, want, 0, Tier.ORDINARY,
-                () -> List.of(entity.blockPosition(), phase, load().getCount()), () -> "phase=" + phase));
+                () -> List.of(entity.blockPosition(), phase, carried()), () -> "phase=" + phase));
     }
 
     @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
@@ -385,12 +417,12 @@ public final class ForageTrip extends DriveGoal {
             if (entity.life().nutrition() < 30)
                 GameplayLog.limited(entity, "forage", "migration.hungry", 1200,
                         "forage refused reason=migration_unsettled group={} nutrition={} phase={} carried={}",
-                        entity.settlement().groupId(), entity.life().nutrition(), phase, load().getCount());
+                        entity.settlement().groupId(), entity.life().nutrition(), phase, carried());
             return false;
         }
         if (!body() || entity.bereaving()) return false;
         if (recoveringNeeds) {
-            if ((load().isEmpty() && entity.life().nutrition() < 30) || entity.life().energy() < 30) return false;
+            if ((carried() == 0 && entity.life().nutrition() < 30) || entity.life().energy() < 30) return false;
             recoveringNeeds = false;
         }
         // A suspended trip must yield to the same needs that stopped it, including emergency grazing.
@@ -400,7 +432,7 @@ public final class ForageTrip extends DriveGoal {
             var inside = shelter();
             if (inside == null || !inside.getBlockPos().equals(home)) { giveUp("home_lost"); return false; }
             // Sent home (rain, dusk) and already indoors with nothing to deliver: the trip is over; it must not hold the next one back.
-            if (phase == Phase.BACK && load().isEmpty() && inside.holds(entity)) { finish(false); return false; }
+            if (phase == Phase.BACK && carried() == 0 && inside.holds(entity)) { finish(false); return false; }
             return true;
         }
         var hunt = wild() ? CommonHunt.drafted(entity) : null;
@@ -408,10 +440,10 @@ public final class ForageTrip extends DriveGoal {
         if (entity.tickCount < scanAfter) return false;
         scanAfter = entity.tickCount + 80 + entity.getRandom().nextInt(60);
         var home = shelter();
-        if (home == null) { if (!load().isEmpty()) dropLoad(); return false; }
+        if (home == null) { if (carried() > 0) dropLoad(); return false; }
         // At a refused door nothing is retried, a carried leftover load included: it goes in after the blocker moved.
         if (doorHeld(home)) return false;
-        if (!load().isEmpty()) { // a load left over from an interrupted trip (or a way home that failed): bring it home first, after the pause
+        if (carried() > 0) { // a load left over from an interrupted trip (or a way home that failed): bring it home first, after the pause
             begin(Role.FAMILY, entity.blockPosition(), 0, "leftover_load"); phase = Phase.BACK; return true;
         }
         if (!familyConditions()) return false;
@@ -452,7 +484,7 @@ public final class ForageTrip extends DriveGoal {
     }
     /** One tick of the wait for the body in the way. An empty mouth has nothing to wait to deliver: its trip ends at once. */
     private void waitForOther() {
-        if (load().isEmpty() || ++doorWait >= 3 * entity.life().personality().waitingTicks()) giveUp("door_held");
+        if (carried() == 0 || ++doorWait >= 3 * entity.life().personality().waitingTicks()) giveUp("door_held");
     }
     /** The way to the own door or pile was given up for a body that has not moved since: a new trip would only end at the same door. */
     private boolean doorHeld(ShelterBlockEntity home) {
@@ -500,7 +532,7 @@ public final class ForageTrip extends DriveGoal {
         ticks = 0;
         // Up to 45% faster for a hungry child, in the same range as the ordinary emergency pace.
         pace = hunting ? 1 : 1 + .45 * FamilyProvision.atHomeOf(entity).childFoodUrgency(entity);
-        GameplayLog.limited(entity,"forage","active",200,"goal active phase={} reason={} carried={} elapsed={} pace={}", () -> new Object[]{phase,reason,load().getCount(),away(),pace});
+        GameplayLog.limited(entity,"forage","active",200,"goal active phase={} reason={} carried={} elapsed={} pace={}", () -> new Object[]{phase,reason,carried(),away(),pace});
     }
     @Override public void end(String stopReason) {
         SearchBudget.cancel(level(),entity,Purpose.FORAGE_TRIP,0);
@@ -510,12 +542,12 @@ public final class ForageTrip extends DriveGoal {
         if (phase != Phase.NONE && level().getGameTime() > deadline + LAPSE_TICKS) giveUp("lapsed");
         else if(phase!=Phase.NONE)GameplayLog.limited(entity,"forage","paused",200,
                 "goal paused phase={} reason={} carried={} nutrition={} energy={} mealTicks={} panic={}",
-                phase,reason,load().getCount(),entity.life().nutrition(),entity.life().energy(),entity.life().mealTicks(),entity.isPanicking());
+                phase,reason,carried(),entity.life().nutrition(),entity.life().energy(),entity.life().mealTicks(),entity.isPanicking());
     }
 
     private void finish(boolean ok) {
         GameplayLog.event(entity,"forage","end ok={} phase={} reason={} role={} gathered={} carried={} elapsed={} farthest={}",
-                ok,phase,reason,role,gathered,load().getCount(),away(),far);
+                ok,phase,reason,role,gathered,carried(),away(),far);
         if (hunting) { CommonHunt.done(entity, reason); hunting = false; }
         // A family trip reports to the community: food brought back, or an empty return from a barren or unreachable meadow.
         else if (role == Role.FAMILY) {
@@ -532,36 +564,45 @@ public final class ForageTrip extends DriveGoal {
     /** A way home that fails keeps the family's load in the mouth (it is brought on after the pause); the other endings drop it. */
     private void giveUp(String why) { reason = why; if (!"no_route_home".equals(why)) dropLoad(); finish(false); }
     public void abortOnDanger(String why) {
-        if (!outing() && load().isEmpty()) return;
+        if (!outing() && carried() == 0) return;
         reason = why;
         dropLoad();
         if (outing()) finish(false);
     }
-    ItemEntity putDownLoad() {
-        var drop = ItemContact.releaseSupported(entity, load(), 0);
-        if (drop != null) {
+    /** Sets the whole load down where it stands (to free the mouth for a moment); what could not go down stays held. */
+    List<ItemEntity> putDownLoad() {
+        var drops = new ArrayList<ItemEntity>();
+        while (carried() > 0) {
+            var drop = ItemContact.releaseSupported(entity, load(), 0);
+            if (drop == null) break;
+            drops.add(drop);
             GameplayLog.event(entity, "forage", "set down item={} count={} drop={}", load().getItem(), load().getCount(), drop.getUUID());
-            carry(ItemStack.EMPTY);
+            mouth().takeFirst(FORAGE);
         }
-        return drop;
+        return drops;
     }
 
-    void recoverLoad(ItemEntity drop) {
-        if (!drop.isAlive() || !canCarryForage() || !load().isEmpty()
-                || !entity.getBoundingBox().inflate(.15).intersects(drop.getBoundingBox())) return;
-        carry(drop.getItem());
-        entity.take(drop, load().getCount());
-        drop.discard();
-        GameplayLog.event(entity, "forage", "recovered item={} count={} drop={}", load().getItem(), load().getCount(), drop.getUUID());
+    void recoverLoad(List<ItemEntity> drops) {
+        for (var drop : drops) {
+            if (!drop.isAlive() || !canCarryForage() || !entity.getBoundingBox().inflate(.15).intersects(drop.getBoundingBox())) continue;
+            int count = drop.getItem().getCount();
+            add(drop.getItem().copy());
+            entity.take(drop, count);
+            drop.discard();
+            GameplayLog.event(entity, "forage", "recovered item={} count={} drop={}", drop.getItem().getItem(), count, drop.getUUID());
+        }
     }
 
     private void dropLoad() {
-        if (load().isEmpty()) return;
-        var drop = ItemContact.releaseSupported(entity, load(), 100);
-        if (drop != null) {
+        while (carried() > 0) {
+            var drop = ItemContact.releaseSupported(entity, load(), 100);
+            if (drop == null) {
+                GameplayLog.limited(entity,"forage","drop_refused",200,"drop refused count={} reason={}",carried(),reason);
+                return;
+            }
             GameplayLog.event(entity,"forage","drop item={} count={} reason={} drop={}",load().getItem(),load().getCount(),reason,drop.getUUID());
-            carry(ItemStack.EMPTY);
-        } else GameplayLog.limited(entity,"forage","drop_refused",200,"drop refused count={} reason={}",load().getCount(),reason);
+            mouth().takeFirst(FORAGE);
+        }
     }
 
     // ---- the trip itself ----
@@ -579,7 +620,7 @@ public final class ForageTrip extends DriveGoal {
         if (hunting) {
             var hunt = CommonHunt.of(entity);
             if (hunt == null || hunt.phase == Commons.HuntPhase.IDLE || !hunt.party.contains(entity.getUUID())) {
-                if (phase == Phase.MUSTER || load().isEmpty()) { finish(false); return; }
+                if (phase == Phase.MUSTER || carried() == 0) { finish(false); return; }
                 if (phase != Phase.BACK) recall("hunt_over");
             } else if (hunt.phase == Commons.HuntPhase.RETURN && phase != Phase.BACK) recall("chief_recall");
             if (phase == Phase.MUSTER) { muster(hunt); return; }
@@ -589,6 +630,7 @@ public final class ForageTrip extends DriveGoal {
                     : entity.life().nutrition() < 30 ? "hungry" : null;
             if (why != null) { recall(why); }
         }
+        if (phase == Phase.GATHER || phase == Phase.BACK) mindTheOwner();
         switch (phase) {
             case OUT -> {
                 if (!hunting && ForageThreat.threatZone(entity, dest)) { recall("threat_zone"); return; }
@@ -649,31 +691,82 @@ public final class ForageTrip extends DriveGoal {
         // Cheek pouches (Reimu only) carry two extra portions per extra cheek slot.
         int portions = role == Role.FAMILY ? 4 + Math.round(entity.life().personality().boldness() / 50f) : 6;
         int cap = portions + MouthOccupancy.cheekExtra(entity);
-        if (load().getCount() >= cap) { recall("full"); return; }
+        if (carried() >= cap) { recall("full"); return; }
+        if (!plants.harvesting() && pickUp()) return;
         if (!plants.active()) {
             if (ticks % 5 != 0) return;
-            if (!plants.find(dest, 9, pos -> Grazing.edible(level().getBlockState(pos)))) {
-                if (!plants.refused() && ++barren >= 4) recall(load().isEmpty() ? "barren" : "enough");
+            boolean found = plants.findFood(dest, GATHER_REACH, pos -> WildFood.kind(level().getBlockState(pos)) != null,
+                    finds -> pilfer.rank(finds, 2 * GATHER_REACH), Math.min(2, cap - carried()));
+            pilfer.ask();
+            if (!found) {
+                if (!plants.refused() && ++barren >= 4) recall(carried() == 0 ? "barren" : "enough");
                 else if (ticks > 40 && !plants.refused() && horizontal(dest) > 5) travel(dest);
                 return;
             }
             barren = 0;
         }
+        var source = plants.source();
         var portion = plants.tick();
         if (portion.isEmpty()) return;
-        // Eats on the spot when hungry; the rest goes into the load. Either way the plant has fallen back one stage.
-        if (load().isEmpty() && entity.life().nutrition() < OWN_MEAL_NUTRITION && entity.life().beginMeal(portion, null, false)) return;
-        if (load().isEmpty()) carry(portion); else load().grow(1);
-        gathered++;
+        var kind = plants.picked();
+        pilfer.took(source, kind, portion);
+        keep(portion);
+    }
+    /** Eats on the spot when hungry; the rest goes into the load. */
+    private void keep(ItemStack portion) {
+        if (carried() == 0 && portion.getCount() == 1 && entity.life().nutrition() < OWN_MEAL_NUTRITION
+                && entity.life().beginMeal(portion, null, false)) return;
+        gathered += portion.getCount();
+        add(portion);
+    }
+    /** Food lying about near the gathering ground: one portion of it into the load. False when there is none to go to. */
+    private boolean pickUp() {
+        if (lying == null || !lying.isAlive()) {
+            if (ticks % 20 != 1) return false;
+            lying = level().getEntitiesOfClass(ItemEntity.class, new AABB(dest).inflate(GATHER_REACH, 3, GATHER_REACH),
+                    item -> item.isAlive() && !item.hasPickUpDelay() && entity.life().seeksFood(item.getItem())
+                            && !FoodTaste.grass(item.getItem()) && Senses.sees(entity, item, Cue.Need.FOOD) && !pilfer.leavesPicnic(item)
+                            && travelWalk.admits(entity, item.position())).stream()
+                    .min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
+            pilfer.ask();
+            if (lying == null) return false;
+            plants.stop();
+        }
+        var item = lying;
+        if (!ItemContact.reaches(entity, item)) {
+            var move = travelWalk.tick("forage_pickup", entity, item.position(), pace, () -> ItemContact.reaches(entity, item));
+            if (move != IntentRunner.Result.RUNNING && move != IntentRunner.Result.DONE) { travelWalk.stop(); lying = null; }
+            return lying != null;
+        }
+        travelWalk.stop();
+        var portion = item.getItem().copyWithCount(1);
+        var rest = item.getItem().copy();
+        rest.shrink(1);
+        entity.take(item, 1);
+        if (rest.isEmpty()) item.discard();
+        else item.setItem(rest);
+        GameplayLog.event(entity, "forage", "picked up item={} count=1 drop={}", portion.getItem(), item.getUUID());
+        lying = null;
+        keep(portion);
+        return true;
+    }
+    /** Sees or hears somebody coming for what it took from their field: it runs with it, puts it down, or talks back. */
+    private void mindTheOwner() {
+        if (ticks % 10 != 0) return;
+        var how = pilfer.caught();
+        if (how == null || how == ForageChoice.Caught.TALK_BACK) return;
+        if (how == ForageChoice.Caught.APOLOGISE) { reason = "caught_sorry"; dropLoad(); }
+        recall("caught");
+        pace = FLEE_PACE;
     }
     private void back(ShelterBlockEntity home) {
-        if (!load().isEmpty() && levy < 0) levy = Levy.portions(load().getCount(), Levy.rate(entity, false));
-        if (levy > 0 && !load().isEmpty() && payLevy(home)) return;
-        var pile = load().isEmpty() ? home.pile() : home.ensurePile();
-        if (load().isEmpty() || pile == null) {
+        if (carried() > 0 && levy < 0) levy = Levy.portions(carried(), Levy.rate(entity, false));
+        if (levy > 0 && carried() > 0 && payLevy(home)) return;
+        var pile = carried() == 0 ? home.pile() : home.ensurePile();
+        if (carried() == 0 || pile == null) {
             BlockPos door = home.entrance();
             if (horizontal(door) < 3 || horizontal(this.home) < 3) {
-                if (load().isEmpty()) finish(false);
+                if (carried() == 0) finish(false);
                 else giveUp("no_pile");
                 return;
             }
@@ -709,12 +802,17 @@ public final class ForageTrip extends DriveGoal {
             case BLOCKED -> { if (routeLost(null)) giveUp("no_route_home"); return; }
             case ARRIVED -> {}
         }
-        int before = load().getCount();
-        carry(home.returnFood(load()));
-        int moved = before - load().getCount();
+        int before = carried();
+        var keeping = new ArrayList<ItemStack>();
+        while (carried() > 0) {
+            var rest = home.returnFood(mouth().takeFirst(FORAGE));
+            if (!rest.isEmpty()) keeping.add(rest);
+        }
+        keeping.forEach(this::add);
+        int moved = before - carried();
         if (moved == 0) { giveUp("store_full"); return; }
         Levy.kept(entity, moved);
-        GameplayLog.event(entity,"forage","deposit home={} moved={} carried={} stock={}",home.getBlockPos(),moved,load().getCount(),home.food());
+        GameplayLog.event(entity,"forage","deposit home={} moved={} carried={} stock={}",home.getBlockPos(),moved,carried(),home.food());
         entity.species().countStock(home.food());
         arrived();
     }
@@ -744,27 +842,36 @@ public final class ForageTrip extends DriveGoal {
         }
         pileTravel.stop();
         if (!contact.tick(pile)) return true;
-        int owed = Math.min(levy, load().getCount());
-        var rest = pile.returnFood(load().copyWithCount(owed));
-        int paid = owed - rest.getCount();
-        carry(load().copyWithCount(load().getCount() - paid));
+        int owed = Math.min(levy, carried()), paid = 0;
+        var keeping = new ArrayList<ItemStack>();
+        while (carried() > 0) {
+            var stack = mouth().takeFirst(FORAGE);
+            int give = Math.min(owed - paid, stack.getCount());
+            if (give > 0) {
+                int accepted = give - pile.returnFood(stack.copyWithCount(give)).getCount();
+                paid += accepted;
+                stack.shrink(accepted);
+            }
+            if (!stack.isEmpty()) keeping.add(stack);
+        }
+        keeping.forEach(this::add);
         if (hunting) CommonHunt.delivered(entity, paid);
         Levy.paid(entity, paid, hunting);
-        GameplayLog.event(entity,"forage","levy store={} requested={} paid={} carried={} hunting={}",pile.getBlockPos(),owed,paid,load().getCount(),hunting);
+        GameplayLog.event(entity,"forage","levy store={} requested={} paid={} carried={} hunting={}",pile.getBlockPos(),owed,paid,carried(),hunting);
         levy = 0; storeAim = null; contact.reset();
         return false;
     }
     private void skipLevy(String why) {
-        GameplayLog.event(entity,"forage","levy skipped reason={} owed={} store={} carried={}",why,levy,storeAim,load().getCount());
+        GameplayLog.event(entity,"forage","levy skipped reason={} owed={} store={} carried={}",why,levy,storeAim,carried());
         levy = 0; storeAim = null; contact.reset(); pileTravel.stop();
         if (hunting) { var own = shelter(); if (own != null) toHome(own, why); else giveUp(why); }
     }
     /** A hunter that has paid its levy takes the rest of the load home like a family forager. */
     private void toHome(ShelterBlockEntity own, String why) {
-        CommonHunt.kept(entity, load().getCount());
+        CommonHunt.kept(entity, carried());
         CommonHunt.done(entity, why);
         hunting = false; this.home = own.getBlockPos(); reason = why; storeAim = null; levy = 0;
-        GameplayLog.event(entity,"forage","hunt handoff home={} reason={} carried={}",home,why,load().getCount());
+        GameplayLog.event(entity,"forage","hunt handoff home={} reason={} carried={}",home,why,carried());
         contact.reset(); pileTravel.stop();
     }
     /** At the gathering point until the leader sets off. */
@@ -784,20 +891,20 @@ public final class ForageTrip extends DriveGoal {
      * rest home. A hunter without a home of its own gives everything to the commons.
      */
     private void backToStore() {
-        if (load().isEmpty()) { arrivedHunt(); return; }
+        if (carried() == 0) { arrivedHunt(); return; }
         var own = shelter();
-        if (levy < 0) levy = own == null ? load().getCount() : Levy.portions(load().getCount(), Levy.rate(entity, true));
+        if (levy < 0) levy = own == null ? carried() : Levy.portions(carried(), Levy.rate(entity, true));
         if (levy > 0) {
             if (payLevy(own)) return;
             if (!hunting) return; // the levy could not be paid and the hunter was sent home
         }
-        if (load().isEmpty()) { arrivedHunt(); return; }
+        if (carried() == 0) { arrivedHunt(); return; }
         if (own == null) { dropLoad(); arrivedHunt(); return; }
         toHome(own, "levy_paid");
     }
     private void arrivedHunt() {
         delivered++;
-        if (!load().isEmpty()) dropLoad();
+        if (carried() > 0) dropLoad();
         if (role != Role.CHIEF) entity.mind().felt(EmotionEvent.COMFORTED); Performances.play(entity, "joy.hunt_harvest", Facts.of(role == Role.CHIEF ? "hunt_back" : "gentle"));
         finish(true);
     }
@@ -810,7 +917,7 @@ public final class ForageTrip extends DriveGoal {
     }
     private void arrived() {
         delivered++;
-        if (!load().isEmpty()) dropLoad(); // the store is full: whatever is left stays on the floor at the burrow mouth
+        if (carried() > 0) dropLoad(); // the store is full: whatever is left stays on the floor at the burrow mouth
         entity.mind().felt(EmotionEvent.COMFORTED); Performances.play(entity, "joy.forage_smooth", Facts.of("gentle"));
         finish(true);
     }

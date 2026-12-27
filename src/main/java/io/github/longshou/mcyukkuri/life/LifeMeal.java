@@ -21,6 +21,7 @@ import io.github.longshou.mcyukkuri.body.MouthPlacement;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.settlement.ForageChoice;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.family.FamilyFeedingContact;
@@ -213,7 +214,7 @@ final class LifeMeal {
 
     /** A 嗯嗯奴隶 has the lowest palate of any identity (taste 0): it refuses nothing it can eat and grass is no bitterness to it. */
     private int tasteFor(UUID giver) {
-        if (o.entity().settlement().society().slave()) return 0;
+        if (o.entity().settlement().duties().pit().eatsWaste()) return 0;
         return Taste.effective(o.pickiness(), SocialDisposition.selfEsteem(o.entity()), o.personality().trust(giver));
     }
 
@@ -745,6 +746,16 @@ final class LifeMeal {
                 o.interrupt();
                 if (guard instanceof HumanNpc resident) o.entity().status().reactions().threat().warnedBy(resident);
                 return false;
+            }
+            // Chewing what it took from somebody's field as they come: it gives it up, and one that does not say sorry runs.
+            if (mealTicks % 10 == 5) {
+                var pilfer = o.entity().forageTrip().pilfer();
+                var how = pilfer.caught();
+                if (how != null && how != ForageChoice.Caught.TALK_BACK) {
+                    o.interrupt();
+                    if (how == ForageChoice.Caught.RUN) o.entity().status().reactions().threat().warnedBy(pilfer.caughtBy());
+                    return false;
+                }
             }
             if (mealVerdict == Verdict.REFUSE && mealTicks >= TAKE_TICKS - 1) {
                 mealTicks = TAKE_TICKS;

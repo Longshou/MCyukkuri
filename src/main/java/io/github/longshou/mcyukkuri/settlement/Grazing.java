@@ -2,13 +2,13 @@ package io.github.longshou.mcyukkuri.settlement;
 
 import io.github.longshou.mcyukkuri.random.ModRandom;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.interaction.ItemContact;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.PriorityQueue;
@@ -24,7 +24,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -41,8 +40,8 @@ import net.neoforged.neoforge.event.EventHooks;
  * <li>tall grass / large fern: back to short grass / fern, returns to tall after {@link #TALL_DELAY};</li>
  * <li>short grass / fern: back to bare turf, returns after {@link #SHORT_DELAY};</li>
  * <li>seagrass (the aquatic body's plant, {@link Diet}): back to plain water, returns after {@link #SHORT_DELAY};</li>
- * <li>crop: back one stage, then ripens again with vanilla random ticks (no ledger needed);</li>
- * <li>sweet berry bush: already left at age 1 by the berry foragers.</li>
+ * </ul>
+ * Berries, crops and the other wild finds are picked through {@link WildFood} and grow back as vanilla has them.
  * </ul>
  * Vanilla never regrows short grass on its own (only bonemeal and world generation place it), which is why the old
  * "eat = delete the block" rule was a permanent loss. The return ledger lives in per-dimension saved data.
@@ -88,19 +87,12 @@ public final class Grazing {
         return true;
     }
 
-    public static ItemStack cropFood(YukkuriEntity body, BlockState state) {
-        if (!(state.getBlock() instanceof CropBlock crop) || crop.getAge(state) == 0) return ItemStack.EMPTY;
-        var item = state.is(Blocks.WHEAT) ? Items.WHEAT : state.is(Blocks.CARROTS) ? Items.CARROT
-                : state.is(Blocks.POTATOES) ? Items.POTATO : state.is(Blocks.BEETROOTS) ? Items.BEETROOT : null;
-        if (item == null) return ItemStack.EMPTY;
-        var serving = new ItemStack(item);
-        return body.life().acceptsFood(serving) ? serving : ItemStack.EMPTY;
-    }
-
+    /** A ripe crop on farmland that this body eats and is not keeping off. */
     public static boolean cropAt(YukkuriEntity body, BlockPos pos) {
         var level = body.level();
-        return level.hasChunkAt(pos) && level.getBlockState(pos.below()).is(Blocks.FARMLAND)
-                && !body.life().avoidsField(pos) && !cropFood(body, level.getBlockState(pos)).isEmpty();
+        if (!level.hasChunkAt(pos) || !level.getBlockState(pos.below()).is(Blocks.FARMLAND) || body.life().avoidsField(pos)) return false;
+        var state = level.getBlockState(pos);
+        return WildFood.kind(state) == WildFood.Kind.CROP && body.life().acceptsFood(WildFood.serving(state));
     }
 
     public static boolean streetForager(YukkuriEntity body) {
@@ -114,8 +106,10 @@ public final class Grazing {
         int radius = Math.min(reach, 6);
         for (var at : BlockPos.betweenClosed(here.offset(-radius, -1, -radius), here.offset(radius, 1, radius)))
             if (cropAt(body, at)) crops.add(at.immutable());
+        var pilfer = body.forageTrip().pilfer();
+        var seen = new HashMap<BlockPos, Boolean>();
         return crops.stream().sorted(Comparator.comparingDouble(at -> body.distanceToSqr(Vec3.atBottomCenterOf(at))))
-                .limit(4).filter(at -> reachesCrop(body, at) || body.life().reachable(at, false)).findFirst().orElse(null);
+                .filter(at -> pilfer.takesField(at, seen)).limit(4).filter(at -> reachesCrop(body, at) || body.life().reachable(at, false)).findFirst().orElse(null);
     }
 
     public static boolean reachesCrop(YukkuriEntity body, BlockPos pos) {
@@ -128,13 +122,10 @@ public final class Grazing {
         var level = (ServerLevel) body.level();
         if (!body.status().identity().free() || !cropAt(body, pos) || !reachesCrop(body, pos)
                 || !EventHooks.canEntityGrief(level, body)) return false;
-        var state = level.getBlockState(pos);
-        var crop = (CropBlock) state.getBlock();
-        int age = crop.getAge(state);
-        if (!body.life().beginCropMeal(cropFood(body, state),
-                () -> level.getBlockState(pos) == state && level.setBlock(pos, crop.getStateForAge(age - 1), Block.UPDATE_ALL))) return false;
-        GameplayLog.event(body, "forage", "crop bite source={} age={}->{} count=1 holder=mouth", pos.toShortString(), age, age - 1);
-        if (!body.settlement().settlementMember()) HumanNpc.witnessedCropTheft(body, pos);
+        var serving = WildFood.serving(level.getBlockState(pos));
+        if (!body.life().beginCropMeal(serving, () -> !WildFood.take(level, pos, 1, body).isEmpty())) return false;
+        GameplayLog.event(body, "forage", "crop bite source={} count=1 holder=mouth", pos.toShortString());
+        body.forageTrip().pilfer().took(pos, WildFood.Kind.CROP, serving);
         return true;
     }
 

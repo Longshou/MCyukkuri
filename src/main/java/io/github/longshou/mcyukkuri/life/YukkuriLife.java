@@ -30,6 +30,7 @@ import io.github.longshou.mcyukkuri.settlement.GroupPits;
 import io.github.longshou.mcyukkuri.settlement.SettlementData;
 import io.github.longshou.mcyukkuri.settlement.FoundShelter;
 import io.github.longshou.mcyukkuri.settlement.GarbageSearch;
+import io.github.longshou.mcyukkuri.settlement.Diet;
 import io.github.longshou.mcyukkuri.settlement.Grazing;
 import io.github.longshou.mcyukkuri.settlement.ShelterBlock;
 import io.github.longshou.mcyukkuri.settlement.ShelterBlockEntity;
@@ -2225,10 +2226,37 @@ public final class YukkuriLife {
     /** The meal within {@code reach} blocks: one pass in the species' own order (taste, then nearness) over the portions it can see; the first one
      *  it can really walk to is the meal, else a bowl, else, with nothing else to do, a pane to press at. Reads only, so the offer can ask it;
      *  null when there is nothing to go to. */
+    /**
+     * Whether it knows of anything else to eat: what it carries, its home's store, food it sees or smells lying, in a bowl, in a
+     * hand, or growing where it could go. Read by the last resort (settlement/PitSlave), which never comes before any of them.
+     */
+    public boolean knowsOtherFood() {
+        if (meal.ownLoadFeeds()) return true;
+        var shelter = entity.habitat().shelter();
+        if (shelter != null && shelter.usable(entity) && shelter.food() > 0) return true;
+        int reach = TravelRange.search(entity, 12);
+        if (mealPlan(reach) != null) return true;
+        for (var player : level().players())
+            if (!player.isSpectator() && entity.distanceToSqr(player) <= reach * reach && seeksOfferedFood(player)
+                    && Senses.sees(entity, player, Cue.Need.FOOD)) return true;
+        var diet = entity.profile().diet();
+        if (!diet.picks()) return false;
+        var plants = new ArrayList<BlockPos>();
+        var centre = entity.blockPosition();
+        for (int dx = -reach; dx <= reach; dx++) for (int dz = -reach; dz <= reach; dz++)
+            if (level().hasChunkAt(centre.getX() + dx, centre.getZ() + dz)) diet.column(level(), centre.getX() + dx, centre.getZ() + dz, plants::add);
+        var finds = diet == Diet.ORDINARY ? entity.forageTrip().pilfer().rank(plants, reach) : plants;
+        return finds.stream().limit(6).anyMatch(plant -> {
+            var stand = diet.stand(entity, plant);
+            return stand != null && reachable(stand, false);
+        });
+    }
+
     private MealPlan mealPlan(int reach) {
         boolean canCollect = EventHooks.canEntityGrief(level(), entity);
         var offered = level().getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(reach), item ->
-                item.isAlive() && seeksFood(item.getItem()) && Senses.sees(entity, item, Cue.Need.FOOD));
+                item.isAlive() && seeksFood(item.getItem()) && Senses.sees(entity, item, Cue.Need.FOOD)
+                        && !entity.forageTrip().pilfer().leavesPicnic(item));
         boolean ignoresScraps = entity.pet().care().walk().ignoresScraps();
         boolean mayPress = !ignoresScraps && !running();
         Entity glassFood = null;

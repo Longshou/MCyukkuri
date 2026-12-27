@@ -27,6 +27,7 @@ import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.settlement.Diet;
 import io.github.longshou.mcyukkuri.settlement.ForageThreat;
+import io.github.longshou.mcyukkuri.settlement.WildFood;
 import io.github.longshou.mcyukkuri.world.SearchBudget;
 import java.util.ArrayList;
 import io.github.longshou.mcyukkuri.settlement.PileContact;
@@ -404,7 +405,10 @@ final class FamilyFeeding {
             var food=diet.yield(o.level().getBlockState(pos));
             if(!food.isEmpty()&&o.entity().life().acceptsFood(food)&&o.target().life().canReceiveCareFood(food))candidates.add(pos.immutable());
         }
-        for(var sites=ForageThreat.plantSites(o.entity(),candidates).limit(3).iterator();sites.hasNext();){
+        var finds=ForageThreat.plantSites(o.entity(),candidates).toList();
+        // What grows on land is weighed as on any outing: the better finds first, somebody's field by her own lights.
+        if(diet==Diet.ORDINARY) { var pilfer=o.entity().forageTrip().pilfer(); finds=pilfer.rank(finds,16); pilfer.ask(); }
+        for(var sites=finds.stream().limit(3).iterator();sites.hasNext();){
             var pos=sites.next();
             var stand=diet.stand(o.entity(),pos);
             if(stand==null||!travel.admits(o.entity(),Vec3.atBottomCenterOf(stand)))continue;
@@ -582,7 +586,9 @@ final class FamilyFeeding {
                 o.entity().getNavigation().stop();o.entity().getLookControl().setLookAt(at.x,at.y,at.z);
                 if(++plantContact>=20){
                     var food=diet.yield(o.level().getBlockState(plantSource));
-                    if(o.target().life().canReceiveCareFood(food)&&diet.harvest(o.level(),plantSource)){
+                    var kind=WildFood.kind(o.level().getBlockState(plantSource));
+                    if(o.target().life().canReceiveCareFood(food)&&diet.harvest(o.level(),plantSource,o.entity())){
+                        if(diet==Diet.ORDINARY&&kind!=null)o.entity().forageTrip().pilfer().took(plantSource,kind,food);
                         store(food);careChewTicks=0;
                         GameplayLog.event(o.entity(),"family","feed plant harvested child={} source={} item={}",o.target().getUUID(),plantSource,carrying());
                     }

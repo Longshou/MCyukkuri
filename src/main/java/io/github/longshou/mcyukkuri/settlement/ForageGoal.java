@@ -36,6 +36,7 @@ import java.util.EnumSet;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.pathfinder.Path;
 import io.github.longshou.mcyukkuri.social.BondLevels;
@@ -121,7 +122,9 @@ public final class ForageGoal extends DriveGoal {
         return level().hasChunkAt(pos) && diet().edible(level().getBlockState(pos)) && seeksPlants();
     }
     /** Whether it would eat the plant its diet picks (the meadow grass, or an aquatic Marisa's water plants). */
-    private boolean seeksPlants() { return entity.life().seeksFood(diet().sample()); }
+    private boolean seeksPlants() {
+        return entity.life().seeksFood(diet().sample()) || diet() == Diet.ORDINARY && entity.life().seeksFood(new ItemStack(Items.SWEET_BERRIES));
+    }
     private boolean grazes() { return diet().picks(); }
     /** A parent not yet hungry herself leaves the plants to the meal she owes her hungry child (below 40 her own hunger wins). */
     private boolean feedsChildFirst() { return entity.life().nutrition() >= 40 && entity.family().hasChildAwaitingFeed(); }
@@ -392,10 +395,17 @@ public final class ForageGoal extends DriveGoal {
         boolean allowDash = allowDash(dashRange);
         var ordered = new ArrayList<BlockPos>();
         var dryCount = 0;
+        // What it likes first, grass after; a field or a find it will not take is not on the list.
+        var finds = ForageThreat.plantSites(entity, found).toList();
+        if (diet() == Diet.ORDINARY) {
+            var pilfer = entity.forageTrip().pilfer();
+            finds = pilfer.rank(finds, reach);
+            pilfer.ask();
+        }
         if (raining) {
             var dry = new ArrayList<BlockPos>();
             var exposed = new ArrayList<BlockPos>();
-            for (var pos : ForageThreat.plantSites(entity, found).toList()) {
+            for (var pos : finds) {
                 var at = diet().stand(entity, pos);
                 if (at == null) continue;
                 if (!Sky.rainOnStand(entity, at)) dry.add(pos);
@@ -405,7 +415,7 @@ public final class ForageGoal extends DriveGoal {
             ordered.addAll(dry);
             ordered.addAll(exposed);
         } else {
-            ForageThreat.plantSites(entity, found).forEach(ordered::add);
+            ordered.addAll(finds);
         }
         var failed = new ArrayList<BlockPos>();
         BlockPos dashPos = null, dashStand = null;
@@ -534,9 +544,11 @@ public final class ForageGoal extends DriveGoal {
             // One bite picks the plant ({@link Diet#harvest}); it grows again on game time, so the meadow and the rim last.
             var plant = target;
             var serving = diet().yield(level().getBlockState(plant));
+            var kind = WildFood.kind(level().getBlockState(plant));
             if (diet().reaches(entity, stand, plant) && !serving.isEmpty() && entity.life().seeksFood(serving)
-                    && entity.life().beginCropMeal(serving.copy(), () -> diet().harvest(level(), plant))) {
+                    && entity.life().beginCropMeal(serving.copy(), () -> diet().harvest(level(), plant, entity))) {
                 GameplayLog.event(entity, "forage", "gathered item={} count=1 source={} holder=mouth", serving.getItem(), plant);
+                if (kind != null) entity.forageTrip().pilfer().took(plant, kind, serving);
             } else stalledPlant = plant;
             finished = true;
             stop();

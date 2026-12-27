@@ -38,6 +38,8 @@ import net.minecraft.world.phys.Vec3;
  * (nutrition under {@code BEG_BELOW}) it walks to a heap its members left on the ground within the pit's near range and
  * eats that, then returns. No heap, no meal: nothing is conjured, it goes hungry like anybody else. Ordinary food, a bed and the common ration are not part of its life (see YukkuriLife.plan).
  * Eating droppings is poor food: the food table's droppings value, hygiene lost, no healing.
+ * The same meal is the last resort of any other body: starved to its limit, with nothing else to eat known, seen or in reach,
+ * it takes a portion from a heap it can get to, crying and complaining aloud. It is never its choice while other food is there.
  */
 public final class PitSlave {
     private enum Phase { NONE, RETURN, EAT, STAY }
@@ -58,6 +60,11 @@ public final class PitSlave {
     private final GoTo.Travel walk = new GoTo.Travel(), stayWalk = new GoTo.Travel(), mealWalk = new GoTo.Travel();
     private BlockPos stayCell;
     private String mode = "";
+    /** The meal under way, or being taken now, is a free body's last resort. */
+    private boolean desperate, tasting;
+    private long otherFoodAt = Long.MIN_VALUE;
+    private boolean otherFood;
+    private static final int SMELL = 12, OTHER_FOOD_EVERY = 40;
     private record MealChoice(BlockPos cell, Vec3 stand, boolean ground) {}
     /** Whether the last look found it inside the pit: the arrival is a real fact, not a phase of the walk. */
     private boolean inside;
@@ -72,7 +79,7 @@ public final class PitSlave {
         return entity.settlement().group() != null && entity.settlement().society().slave() && entity.family().adult();
     }
     /** A slave eats the droppings it is given or finds in its pit. */
-    public boolean eatsWaste() { return slave(); }
+    public boolean eatsWaste() { return slave() || tasting; }
     /** A slave whose group has a waste pit: it lives there. */
     public boolean penned() {
         if (!slave()) return false;
@@ -102,7 +109,8 @@ public final class PitSlave {
 
     /** Competing read-only offers: known pit/ground food, pleading when empty, returning when out, or staying inside. */
     public List<Desire> offers() {
-        if (!penned() || !ready() || entity.settlement().duties().workPending()) return List.of();
+        if (!penned()) return lastResort();
+        if (!ready() || entity.settlement().duties().workPending()) return List.of();
         var out = new ArrayList<Desire>(4);
         boolean inPit = inPit(entity.blockPosition());
         float nutrition = entity.life().nutrition();
@@ -147,10 +155,45 @@ public final class PitSlave {
         return out;
     }
 
+    /** A body no slave: the one offer of a heap, only while it is starved to its limit and nothing else is to be had. */
+    private List<Desire> lastResort() {
+        if (!starvedOfAll() || !entity.onGround() && phase != Phase.EAT) return List.of();
+        var meal = findMeal(smelledHeaps(), true);
+        if (meal == null) return List.of();
+        return List.of(Desire.offer("pit", "eat_ground", meal.cell(), mealDesire(entity.life().nutrition()), 0, Tier.URGENT,
+                () -> List.of(entity.blockPosition(), meal.cell()), () -> "last_resort=" + meal.cell()));
+    }
+    private boolean starvedOfAll() {
+        if (!ready() || entity.profile().houseBody() || entity.profile().dangerToYukkuri() || !entity.life().faintForFood()
+                || !entity.life().canEat()) return false;
+        long now = level().getGameTime();
+        if (otherFoodAt == Long.MIN_VALUE || now - otherFoodAt >= OTHER_FOOD_EVERY || now < otherFoodAt) {
+            otherFoodAt = now;
+            otherFood = entity.life().knowsOtherFood();
+        }
+        return !otherFood;
+    }
+    private List<BlockPos> smelledHeaps() {
+        return Poops.near(level(), entity.blockPosition(), SMELL, 3).stream()
+                .filter(heap -> heap.count() > 0).map(PoopBlockEntity::getBlockPos).toList();
+    }
+
     public boolean begin(Chooser.Offer<Drive.Executor> offer) {
-        if (!penned() || !ready() || entity.settlement().duties().workPending()) return false;
         String intent = offer.desire().intentId();
         ticks = 0;
+        if (!penned()) {
+            if (!starvedOfAll() || !entity.onGround()) return false;
+            var choice = findMeal(smelledHeaps(), true);
+            if (choice == null || !choice.cell().equals(offer.desire().target())) return false;
+            mode = intent; phase = Phase.EAT; destination = choice.cell(); mealStand = choice.stand(); mealWalk.stop();
+            desperate = true;
+            Performances.play(entity, "sad.forage_hungry", Facts.of("hungry"));
+            boolean said = entity.speakCue(entity.family().adult() ? "forage_last_resort" : "forage_last_resort_young", null, 3);
+            GameplayLog.event(entity, "forage", "last resort heap={} nutrition={} said={}", destination, entity.life().nutrition(), said);
+            return true;
+        }
+        if (!ready() || entity.settlement().duties().workPending()) return false;
+        desperate = false;
         switch (intent) {
             case "eat_pit", "eat_ground" -> {
                 if (entity.life().nutrition() > HUNGRY_AT || !entity.life().canEat() || !entity.onGround()) return false;
@@ -192,6 +235,8 @@ public final class PitSlave {
     }
 
     public boolean stillValid() {
+        if (desperate) return starvedOfAll() && destination != null
+                && level().getBlockEntity(destination) instanceof PoopBlockEntity heap && heap.count() > 0;
         if (!penned() || !ready() || entity.settlement().duties().workPending()) return false;
         return switch (mode) {
             case "eat_pit", "eat_ground" -> destination != null && entity.life().nutrition() <= HUNGRY_AT && entity.life().canEat()
@@ -271,7 +316,10 @@ public final class PitSlave {
         mealWalk.stop();
         SurfaceApproach.halt(entity);
         double before = heap.count();
-        if (!heap.eat(bite -> entity.life().beginMeal(bite, null, false))) {
+        tasting = desperate;
+        boolean taken = heap.eat(bite -> entity.life().beginMeal(bite, null, false));
+        tasting = false;
+        if (!taken) {
             GameplayLog.limited(entity, "settlement", "pit_eat_refused", 600, "pit slave meal refused reason=mouth_unavailable heap={} nutrition={}",
                     cell, entity.life().nutrition());
             return ExecutorGate.Step.FAILED;

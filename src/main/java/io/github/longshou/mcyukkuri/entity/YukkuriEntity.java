@@ -182,6 +182,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.mind.ExcitedLeak;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -2478,6 +2479,13 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public boolean hurtBlow(DamageSource source,float amount) { return damage().hurtBlow(source,amount); }
     @Override
     public boolean hurt(DamageSource source, float amount) { return damage().hurt(source, amount); }
+    /** A yukkuri goes in under a sweet berry bush for its fruit: the thorns neither scratch it nor hold it. */
+    @Override public void makeStuckInBlock(BlockState state, Vec3 motion) {
+        if (!state.is(Blocks.SWEET_BERRY_BUSH)) super.makeStuckInBlock(state, motion);
+    }
+    @Override public boolean isInvulnerableTo(DamageSource source) {
+        return source.is(DamageTypes.SWEET_BERRY_BUSH) || super.isInvulnerableTo(source);
+    }
     public BodyWound hurtForAttachment(DamageSource source,float amount) { return damage().hurtForAttachment(source,amount); }
 
     // ==== lifecycle and save ====
