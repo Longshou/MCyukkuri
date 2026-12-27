@@ -327,6 +327,7 @@ public final class PlaytestMarkService {
         meta.add("ringCost", TraceRecorder.ringCost().toJson());
         var files = new JsonObject();
         files.addProperty("trace", "trace.jsonl");
+        files.addProperty("client", "client.jsonl");
         files.addProperty("log", "log.txt");
         files.addProperty("shot", "shot.png");
         meta.add("files", files);
