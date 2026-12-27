@@ -81,6 +81,7 @@ public final class ForageGoal extends DriveGoal {
     private boolean attendingHolder;
     /** A search that came up empty here: neither scan nor sweep runs again until the body moves off, hunger widens it or a way opens. */
     private final HungerDrive.FruitlessSearch fruitless = new HungerDrive.FruitlessSearch();
+    private final HungerDrive.BareSpots bareSpots = new HungerDrive.BareSpots();
     private final HungerFace.Hold faceHold = new HungerFace.Hold();
     private final GoTo.Travel targetWalk = new GoTo.Travel(), holderWalk = new GoTo.Travel();
     private boolean holderWalking;
@@ -101,7 +102,7 @@ public final class ForageGoal extends DriveGoal {
     /** Pure read of whether this body remembers an empty search on its current ground. */
     public boolean fruitlessSearch() { return fruitless.held(); }
     /** Forget an empty-search memory once the body itself altered the ground around it. */
-    public void forgetFruitless() { fruitless.forget(); }
+    public void forgetFruitless() { fruitless.forget(); bareSpots.forget(); }
     /** Held staged face for the active food search (at least {@link HungerFace#MIN_HOLD} ticks per gradual stage). */
     public String heldFace(HungerFace.State state, long tick) { return faceHold.update(state, tick); }
 
@@ -206,7 +207,7 @@ public final class ForageGoal extends DriveGoal {
         if (!entity.life().canEat()) return false;
         if (SettlementSeasons.forageBlocked(entity) || feedsChildFirst() || yieldsToMarch() || entity.forageTrip().provisioningFirst()) return false;
         float seek = seekThreshold();
-        if (entity.life().nutrition() >= seek) fruitless.forget();
+        if (entity.life().nutrition() >= seek) { fruitless.forget(); bareSpots.forget(); }
         if (searchedOut()) return false;
         scanFood();
         if (target == null && (entity.life().nutrition() >= seek || entity.family().keepsToParent())) return false;
@@ -249,7 +250,7 @@ public final class ForageGoal extends DriveGoal {
                 y -> y.forage().searchedOut())) {
             var via = Senses.perceives(body, at, source, Cue.WAY_OPENED);
             if (via == null) continue;
-            body.forage().fruitless.forget();
+            body.forage().forgetFruitless();
             GameplayLog.event(body, "forage", "searched ground changed event={} at={} via={} nutrition={}",
                     kind.unwrapKey().map(k -> k.location().getPath()).orElse("?"), source, via, body.life().nutrition());
         }
@@ -444,6 +445,7 @@ public final class ForageGoal extends DriveGoal {
         stalledPlant = null;
         if (target != null && tooColdToGraze(stand)) target = null;
         scanMissed = target == null;
+        if (scanMissed) bareSpots.remember(centre.getX(), centre.getZ(), level.getGameTime());
     }
     private void beginPrepared() {
         running = true; finished = false; parked = 0; emptyReportedAt = 0; attendingHolder = false; walkStart = entity.position(); faceHold.reset();
@@ -507,9 +509,15 @@ public final class ForageGoal extends DriveGoal {
                 // Hunger sends it farther and lets it try more destinations: ground beyond water or a rise is found by trying others.
                 int reach = sweepReach(), attempts = HungerDrive.sweepAttempts(entity.life().nutrition());
                 var refused = new int[4]; // no point, refused step, threat zone, no route
-                var pull = streetPull();
-                BlockPos bestWet = null, bestDry = null;
-                double bestWetCost = Double.POSITIVE_INFINITY;
+                long now = level().getGameTime();
+                BlockPos migrateAim = entity.settlement().migrationForageTarget();
+                Vec3 migratePull = migrateAim == null ? null : Vec3.atBottomCenterOf(migrateAim);
+                double hereMigrateDist = migratePull == null ? 0.0 : Math.sqrt(entity.distanceToSqr(migratePull));
+                double leanWeight = MigrationBalance.forageLeanWeight(migratePull != null, hereMigrateDist * hereMigrateDist,
+                        entity.life().nutrition(), seekThreshold());
+                var pull = leanWeight > 0 ? migratePull : streetPull();
+                BlockPos bestWet = null, bestDry = null, bestMigrate = null;
+                double bestWetCost = Double.POSITIVE_INFINITY, bestMigrateCost = Double.POSITIVE_INFINITY;
                 boolean raining = level().isRaining();
                 boolean canDash = raining && allowDash(dashRange());
                 BlockPos here = entity.blockPosition();
@@ -517,15 +525,19 @@ public final class ForageGoal extends DriveGoal {
                 var shelter = raining ? entity.habitat().shelter() : null;
                 double dryCost = 0.15 + 0.55 * Math.clamp((RainShelter.DRY_NUTRITION - entity.life().nutrition()) / RainShelter.DRY_NUTRITION, 0.0, 1.0);
                 for (int attempt = 0; attempt < attempts; attempt++) {
+                    boolean leanAttempt = leanWeight > 0 && MigrationBalance.forageLeanAttempt(attempt, attempts, leanWeight);
                     // Every other try stays close: a body fenced in by water or a ledge it cannot climb still paces the ground it has.
-                    int span = attempt % 2 == 1 ? 6 : reach;
-                    var point = pull != null && attempt % 2 == 0 ? LandRandomPos.getPosTowards(entity,span,span,pull)
+                    int span = leanAttempt ? reach : attempt % 2 == 1 ? 6 : reach;
+                    var point = (leanWeight > 0 ? leanAttempt : pull != null && attempt % 2 == 0) ? LandRandomPos.getPosTowards(entity,span,span,pull)
                             : LandRandomPos.getPos(entity,span,span);
                     if (point == null) { refused[0]++; continue; }
                     if (!TravelRange.babyDestination(entity,BlockPos.containing(point))
                             || !WeatherReaction.allowsStep(entity,BlockPos.containing(point))
                             || !entity.family().allowsForageWalk(point)) { refused[1]++; continue; }
                     var candidate = BlockPos.containing(point);
+                    boolean bare = bareSpots.bare(candidate.getX(), candidate.getZ(), now);
+                    double candidateMigrateDist = leanWeight > 0 ? Vec3.atBottomCenterOf(candidate).distanceTo(migratePull) : 0.0;
+                    if (bare && (leanWeight <= 0 || candidateMigrateDist >= hereMigrateDist)) continue;
                     boolean wet = raining && Sky.rainOnStand(entity, candidate);
                     double wetCost = wet ? (canDash ? RainShelter.forageRainCost(entity.life().nutrition(), entity.life().wetness(),
                             entity.body().healthRatio(), entity.life().personality().boldness(), level().isThundering(),
@@ -548,9 +560,18 @@ public final class ForageGoal extends DriveGoal {
                         else refused[3]++;
                         continue;
                     }
+                    if (leanWeight > 0) {
+                        double cost = MigrationBalance.migrateSweepCost(hereMigrateDist, candidateMigrateDist, bare, leanWeight);
+                        if (cost < bestMigrateCost && entity.life().reachableAndBack(candidate)) {
+                            bestMigrate = candidate;
+                            bestMigrateCost = cost;
+                        } else refused[3]++;
+                        continue;
+                    }
                     if (entity.life().reachableAndBack(candidate) && entity.life().navigate(candidate,searchSpeed(),false)) { searchSpot = candidate; break; }
                     refused[3]++;
                 }
+                if (searchSpot == null && bestMigrate != null && entity.life().navigate(bestMigrate,searchSpeed(),false)) searchSpot = bestMigrate;
                 if (searchSpot == null && bestWet != null && (bestDry == null || bestWetCost < dryCost)
                         && entity.life().navigate(bestWet,searchSpeed(),false)) searchSpot = bestWet;
                 if (searchSpot == null && bestDry != null && entity.life().navigate(bestDry,searchSpeed(),false)) searchSpot = bestDry;

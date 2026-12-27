@@ -228,4 +228,45 @@ class MigrationBalanceTest {
         double awayFromEastThreat = MigrationBalance.escapeAngle(0, 0, 30.0, 0.0, null, null, 0.0);
         assertTrue(Math.cos(awayFromEastThreat) < -0.9);
     }
+
+    @Test void migrationForageLeansTowardDestinationAndAvoidsBareMemory() {
+        assertEquals(0.0, MigrationBalance.forageLeanWeight(false, 40 * 40, 5f, 60f), 1e-9);
+        assertEquals(0.0, MigrationBalance.forageLeanWeight(true, 8 * 8, 5f, 60f), 1e-9);
+        assertEquals(0.0, MigrationBalance.forageLeanWeight(true, 40 * 40, 60f, 60f), 1e-9);
+
+        double mild = MigrationBalance.forageLeanWeight(true, 40 * 40, 45f, 60f);
+        double hungry = MigrationBalance.forageLeanWeight(true, 40 * 40, 20f, 60f);
+        double starving = MigrationBalance.forageLeanWeight(true, 40 * 40, 0f, 60f);
+        assertTrue(mild > 0.0 && mild < hungry && hungry < starving);
+        assertEquals(1.0, starving, 1e-9);
+
+        int mildLeans = 0, hungryLeans = 0, starvingLeans = 0;
+        for (int i = 0; i < 8; i++) {
+            if (MigrationBalance.forageLeanAttempt(i, 8, mild)) mildLeans++;
+            if (MigrationBalance.forageLeanAttempt(i, 8, hungry)) hungryLeans++;
+            if (MigrationBalance.forageLeanAttempt(i, 8, starving)) starvingLeans++;
+            assertFalse(MigrationBalance.forageLeanAttempt(i, 8, 0.0));
+        }
+        assertTrue(mildLeans >= 1 && mildLeans < hungryLeans && hungryLeans < starvingLeans);
+        assertEquals(8, starvingLeans);
+
+        double mildCloser = MigrationBalance.migrateSweepCost(50, 30, false, mild);
+        double starvingCloser = MigrationBalance.migrateSweepCost(50, 30, false, starving);
+        double unsearchedAway = MigrationBalance.migrateSweepCost(50, 70, false, starving);
+        double bareCloser = MigrationBalance.migrateSweepCost(50, 30, true, starving);
+        assertTrue(starvingCloser < mildCloser);
+        assertTrue(starvingCloser < unsearchedAway);
+        assertTrue(unsearchedAway < bareCloser);
+
+        var memory = new io.github.longshou.mcyukkuri.life.HungerDrive.BareSpots();
+        memory.remember(10, 20, 1000L);
+        assertTrue(memory.bare(15, 20, 1100L));
+        assertFalse(memory.bare(20, 20, 1100L));
+        assertFalse(memory.bare(15, 20, 3500L));
+        for (int i = 0; i < 20; i++) memory.remember(i * 10.0, 0.0, 4000L);
+        assertFalse(memory.bare(0, 0, 4000L));
+        assertTrue(memory.bare(190, 0, 4000L));
+        memory.forget();
+        assertFalse(memory.bare(190, 0, 4000L));
+    }
 }

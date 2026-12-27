@@ -23,6 +23,7 @@ import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Tier;
 import java.util.List;
+import javax.annotation.Nullable;
 import java.util.Objects;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -180,6 +181,16 @@ public final class SettlementLife {
         if (Migration.moving(group)) return Migration.onJourney(group, entity.level().getGameTime()) && needsMarch(group);
         return entity.childhood().shouldStayWithParents() && !settledAt(group.center)
                 || (entity.family().adult() || entity.family().stage() == FamilyLife.Stage.JUVENILE) && straggler(group);
+    }
+
+    /** Destination of a moving household whose ground was chosen for food and safety, while this member has not yet arrived. */
+    @Nullable public BlockPos migrationForageTarget() {
+        var group = group();
+        if (group == null || !Migration.moving(group) || group.migrateTo == null
+                || group.migrateLeg == Migration.Leg.PICK_SITE || group.migrateLeg == Migration.Leg.PICK_NEARBY
+                || !Migration.joins(entity, group) && !canCatchUpOnFoot()
+                || !needsMarch(group) || !level().hasChunkAt(group.migrateTo)) return null;
+        return group.migrateTo;
     }
 
     public boolean migrationLanded() {

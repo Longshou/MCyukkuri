@@ -14,6 +14,11 @@ final class MigrationBalance {
     /** Minimum horizontal gap from a remembered hunter or abandoned bare site when picking a new home. */
     static final double MIN_THREAT_GAP = 24.0;
     /** Below this distance walked on scouting legs, families keep higher standards before settling on unknown ground. */
+    /** Minimum horizontal distance from {@code migrateTo} before a hungry migrant's sweep leans toward it. */
+    static final double FORAGE_LEAN_RADIUS = 8.0;
+    /** Penalty added to sweep candidates inside ground this body already scanned and found empty. */
+    private static final double BARE_SWEEP_PENALTY = 128.0;
+
     static final double SCOUT_MIN_SETTLE_DIST = 24.0;
     /** Minimum habitat quality and edible plants required before a household voluntarily settles on a searched site. */
     static final double MIN_SITE_SCORE = 10.0;
@@ -276,6 +281,39 @@ final class MigrationBalance {
             }
         }
         return Math.hypot(vx, vz) > 1e-4 ? Math.atan2(vz, vx) : fallbackAngle;
+    }
+
+    /**
+     * How strongly a hungry migrant's empty-ground forage search leans toward the chosen {@code migrateTo}:
+     * 0 when no destination, already within {@value #FORAGE_LEAN_RADIUS} blocks, or fed ({@code nutrition >= seekThreshold});
+     * grows continuously toward 1 as {@code nutrition} drops to 0.
+     */
+    static double forageLeanWeight(boolean hasTarget, double distSq, float nutrition, float seekThreshold) {
+        if (!hasTarget || distSq <= FORAGE_LEAN_RADIUS * FORAGE_LEAN_RADIUS || seekThreshold <= 0f) return 0.0;
+        return Math.clamp((seekThreshold - nutrition) / seekThreshold, 0.0, 1.0);
+    }
+
+    /**
+     * Whether sweep leg {@code attempt} of {@code attempts} aims toward the migration destination.
+     * At {@code leanWeight <= 0}, returns false; at {@code >= 1}, every attempt aims toward it.
+     */
+    static boolean forageLeanAttempt(int attempt, int attempts, double leanWeight) {
+        if (attempts <= 0 || attempt < 0 || attempt >= attempts) return false;
+        double w = Math.clamp(leanWeight, 0.0, 1.0);
+        if (w <= 0.0) return false;
+        if (w >= 1.0) return true;
+        int leanCount = Math.max(1, (int) Math.round(attempts * w));
+        return attempt < leanCount;
+    }
+
+    /**
+     * Cost of choosing a sweep candidate while {@code migrateTo} is set (lower is better). Moving closer to the
+     * destination lowers the cost more the hungrier the body is; already-searched bare ground is strongly penalized.
+     */
+    static double migrateSweepCost(double hereDist, double candidateDist, boolean rememberedBare, double leanWeight) {
+        double w = Math.clamp(leanWeight, 0.0, 1.0);
+        double delta = candidateDist - hereDist;
+        return delta * w + (rememberedBare ? BARE_SWEEP_PENALTY : 0.0);
     }
 
     private MigrationBalance() {}
