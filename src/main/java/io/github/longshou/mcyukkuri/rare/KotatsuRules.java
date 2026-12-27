@@ -7,7 +7,7 @@ package io.github.longshou.mcyukkuri.rare;
 public final class KotatsuRules {
     /** Seconds of well-fed cooking for one stew, and the nutrition it takes out of her: more than the stew gives back. */
     public static final int GROW_SECONDS = 60;
-    public static final float STEW_COST = 40;
+    public static final float STEW_COST = 32;
     /** Nutrition a second the heater burns per unit of felt temperature it has to make up. */
     public static final float BURN_PER_DEFICIT = .06f;
     /** A body whose table is broken feels this much colder and chills this many times faster. */
