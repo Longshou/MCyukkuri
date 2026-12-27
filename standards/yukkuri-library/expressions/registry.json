@@ -1236,6 +1236,10 @@
     },
     "impact": {
       "name": ["受击挤眼", "刚挨打时挤紧眼睛"],
+      "approved": {
+        "card": "face-struck-r1.1",
+        "rev": "098b567ed86424574925eae73bf20514e208c4f6"
+      },
       "kind": "standard",
       "family": "anger",
       "rung": 0,
@@ -1246,6 +1250,10 @@
     },
     "impact_teary": {
       "name": ["受击挤眼含泪", "刚挨打时挤眼含泪"],
+      "approved": {
+        "card": "face-struck-r1.2",
+        "rev": "098b567ed86424574925eae73bf20514e208c4f6"
+      },
       "kind": "standard",
       "family": "sad",
       "situation": "struck",
