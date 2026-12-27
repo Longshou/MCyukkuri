@@ -12,10 +12,9 @@ public final class BondLevels {
     public static final int AFFINITY_COOPERATIVE = 12;
     public static final int AFFINITY_ATTACHED = 15;
     public static final int TRUST_FAMILIAR = 10;
-    // D6: ordinary trust uses 25; lessons/food approach allow 30; lifting checks only fear at 40.
+    // D6: ordinary trust uses 25; lessons/food approach allow 30.
     public static final int AFFECTION_FEAR_LIMIT = 25;
     public static final int SOCIAL_FEAR_LIMIT = 30;
-    public static final int OPERATION_FEAR_LIMIT = 40;
     // Good mood, early care warning and high stress are separate stages, not competing cutoffs.
     public static final float UNEASE_LOW_LIMIT = 30;
     public static final float UNEASE_CARE_LIMIT = 50;

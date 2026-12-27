@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.pet;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.interaction.HandHold;
 import io.github.longshou.mcyukkuri.life.BehaviorContinuity;
 import io.github.longshou.mcyukkuri.pet.CommandMath.Command;
 import io.github.longshou.mcyukkuri.perception.Cue;
@@ -67,6 +68,7 @@ public final class PetCommands {
         deadline = now + CommandMath.PENDING;
         started = false;
         recalled = false;
+        HandHold.commanded(pet, by, next);
         GameplayLog.event(pet, "command", "given kind={} owner={} distance={} hearing={}", next, owner.getUUID(), distance(owner),
                 Senses.perceives(pet, owner.getEyePosition(), null, Cue.OWNER_CALL));
         return true;
@@ -105,6 +107,7 @@ public final class PetCommands {
     void end(String why) {
         if (command == null) return;
         GameplayLog.event(pet, "command", "ended kind={} reason={} started={} after={}", command, why, started, pet.level().getGameTime() - issued);
+        HandHold.commanded(pet, by, null);
         command = null;
         by = null;
         started = false;

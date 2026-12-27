@@ -2885,7 +2885,7 @@ _dc_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('dc_timi
               for c in (*_dc_stand(t - 1, 'dc_clingy'), (t, f'yukkuri scenario care_click {sel("dc_clingy")} flick'))),
             # Escalate from flick (0.5 -> mag 3) to strike (1.5 -> mag 5) in the same wounded bucket.
             *_dc_stand(3359, 'dc_clingy'),
-            (3360, f'yukkuri scenario care_click {sel("dc_clingy")} wheel_strike'),
+            (3360, f'damage {sel("dc_clingy")} 1.5 minecraft:player_attack by @e[type=minecraft:player,name=MuseumOperator,distance=..64,limit=1]'),
             # Repeated stern questioning from unease 37 (12 questions in 60 s, every 5 s): middling stays below distress 60, timid stays <= ~60.
             (3440, f'yukkuri scenario hold {sel("dc_mid")} off'),
             (3440, f'yukkuri scenario hold {sel("dc_nervy")} off'),
@@ -3142,7 +3142,7 @@ _gk_pa, _gk_pb, _gk_ca, _gk_cb, _gk_pc, _gk_pd = (_uuid_text('grip_kin', n) for 
 
 def _grip_acts(child, start, act, prefix=''):
     """Grip, one more act on the held young (clear of the 20-tick contact pause), then let go once the 21-tick hat removal has played
-    out in the hand (still inside the grip's 100 ticks)."""
+    out in the hand."""
     return [(start, f'yukkuri scenario care_click {sel(child)} {prefix}grip'),
             (start + 22, f'yukkuri scenario care_click {sel(child)} {prefix}{act}'),
             (start + 60, f'yukkuri scenario care_click {sel(child)} {prefix}release')]
@@ -3204,7 +3204,7 @@ def _grip_kin_check(window):
 
 
 add('grip_kin', 'meadow', '当着亲油的面用力抓孩子：哀求、舔舐与回窝紧贴', '当着亲油的面用力抓孩子',
-    '四对自家魔理沙母子。近处两对各在自己的窝里，小油就在窝门口：当着母亲的面「用力抓」小油，再摘下它的帽子（帽子在你手里从头上拿走，抓握不中断），然后松手。'
+    '四对自家魔理沙母子。近处两对各在自己的窝里，小油就在窝门口：当着母亲的面把小油拿起来捏，再摘下它的帽子（帽子在你手里从头上拿走，它一直在你手里），然后放下。'
     '怕你的母亲在一步外发抖磕头；她不够聪明看穿失饰，但亲眼看着帽子被摘下，仍认得孩子，继续求情（没看见摘帽的笨亲油才认不出，见「失饰子油：笨亲油认不出」）。'
     '黏人的母亲冲到你脚边含泪蹭脚求情，每多做一件就哭得更凶，绝不咬你。松手后母亲过去舔孩子，然后母子俩带着惊惧缩回窝里紧贴发抖好一阵。'
     '远处围栏里的两对用来对比：轻轻抱起小油再放下，信任你的母亲放心地笑着看，怕你的母亲紧绷着盯着。',
@@ -3260,18 +3260,29 @@ add('grip_kin', 'meadow', '当着亲油的面用力抓孩子：哀求、舔舐�
                        rf'\[punishment\][^\n]*uuid={_gk_pa} [^\n]*witness victim={_gk_ca} ',
                        rf'\[punishment\][^\n]*uuid={_gk_pb} [^\n]*witness victim={_gk_cb} ']))
 
-_gkw_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_grip_acts('gkw_child', 60, 'flick', 'stranger_'),
-             (900, 'yukkuri scenario tool_operator leave')]
+_GKW_GRIP, _GKW_LET_GO = 110, 640
+_gkw_cmds = [(1, 'yukkuri scenario tool_operator enter'), (60, f'yukkuri scenario care_click {sel("gkw_child")} stranger_lift'),
+             # Squeezed for a moment and flicked, then only held on to, far longer than any one plea lasts.
+             (_GKW_GRIP, f'yukkuri scenario care_click {sel("gkw_child")} hand_squeeze'), (_GKW_GRIP + 30, f'yukkuri scenario care_click {sel("gkw_child")} hand_ease'),
+             (_GKW_GRIP + 70, f'yukkuri scenario care_click {sel("gkw_child")} stranger_flick'),
+             (_GKW_LET_GO, f'yukkuri scenario care_click {sel("gkw_child")} hand_end'),
+             (1450, 'yukkuri scenario tool_operator leave')]
 
 
 def _grip_kin_wild_check(window):
     pa = _uuid_text('grip_kin_wild', 'parent')
-    seen = [(_field(m, 'act'), _field(m, 'reaction'), _field(m, 'stage')) for v, _, m in _gk_rows(window, 'witness ') if v == pa]
-    if seen[:1] != [('grip', 'charge', '1')] or [s for _, _, s in seen] != ['1', '2']:
-        return f'The bold stray mother charges the stranger gripping her young and her anger rises a stage per act, got {seen}'
+    acts = [(t, _field(m, 'act'), _field(m, 'reaction'), _field(m, 'stage')) for v, t, m in _gk_rows(window, 'witness ') if v == pa]
+    if [a[1] for a in acts[:1]] != ['lift']:
+        return f'The mother answers the lift already, got {acts}'
+    seen = [a[1:] for a in acts[1:]]
+    if seen != [('grip', 'charge', '1'), ('flick', 'charge', '2')]:
+        return f'The bold stray mother charges the stranger squeezing her young and her anger rises a stage per act, got {seen}'
+    let_go = [t for v, t, _ in _gk_rows(window, 'release ') if v == pa]
+    if len(let_go) != 1 or let_go[0] - acts[1][0] < _GKW_LET_GO - _GKW_GRIP - 20:
+        return f'However long the hand holds on, she is still at it when it opens, got release={let_go} after {acts}'
     shoves = [_field(m, 'damage') for _, _, m in _dc_rows(window, 'home-claim', 'territory ram ')]
-    if not 1 <= len(shoves) <= 2 or not set(shoves) <= {'0', '0.0', '0.5'}:
-        return f'She rams the stranger once, the boldest a second time (0.5 damage rule, 0.0 on invulnerable fake player), got {shoves}'
+    if not 1 <= len(shoves) <= 4 or not set(shoves) <= {'0', '0.0', '0.5'}:
+        return f'She rams the stranger once for the lift and once for the squeeze, the boldest a second time (0.5 damage rule, 0.0 on invulnerable fake player), got {shoves}'
     if not [m for v, _, m in _gk_rows(window, 'comfort_lick ') if v == pa and _field(m, 'started') == 'true']:
         return 'Let go, the stray mother licks her young'
     if not [m for v, _, m in _gk_rows(window, 'nest_huddle ') if v == pa]:
@@ -3280,16 +3291,16 @@ def _grip_kin_wild_check(window):
 
 
 add('grip_kin_wild', 'meadow', '当着野生亲油的面用力抓孩子：胆大的亲油冲撞你', '当着野生亲油的面抓孩子',
-    '一对流浪的母子，母亲胆子很大。你用力抓起小油，弹它额头后松手：母亲怒骂着冲过来撞你（按统一对人攻击规则造成 0.5 伤害并冷却约 3 秒；特别胆大的会再撞一次），'
-    '松手后它过去舔孩子，然后母子俩带着惊惧挤在一起发抖好一阵。',
-    '约 40 秒', [
+    '一对流浪的母子，母亲胆子很大。你把小油拿起来捏一下，弹它额头，一直不放：母亲怒骂着冲过来撞你，你不放她就不走（按统一对人攻击规则造成 0.5 伤害并冷却约 3 秒；特别胆大的会再撞一次），'
+    '放下后它过去舔孩子，然后母子俩带着惊惧挤在一起发抖好一阵。',
+    '约 1 分钟', [
         *_call_court,
         yk('reimu', 0, 0, 'gkw_parent', uuid=uid('grip_kin_wild', 'parent'), lead=True, boldness=95, attachment=80, intelligence=80, yaw=0,
            extra=_CALM),
         yk('reimu', 0, 2, 'gkw_child', uuid=uid('grip_kin_wild', 'child'), stage='child', boldness=20, yaw=0,
            kin=kin_of(Mother=uid('grip_kin_wild', 'parent')), extra=_CALM)],
     env=DAY, vantage=(0, 14, 180, 20),
-    smoke=dict(ticks=950, commands=_gkw_cmds, verify=_grip_kin_wild_check,
+    smoke=dict(ticks=1500, commands=_gkw_cmds, verify=_grip_kin_wild_check,
                expect=[r'\[kin\][^\n]*witness parent=\d+ child=\S+ act=grip reaction=charge stage=1 ',
                        r'\[home-claim\][^\n]*territory ram target=\S+ damage=(?:0(?:\.0)?|0\.5)',
                        r'\[kin\][^\n]*comfort_lick parent=\d+ child=\S+ started=true ',
@@ -3495,9 +3506,9 @@ _fol_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('fol_lu
              (30, f'yukkuri scenario care_click {sel("fol_steady")} cmd_follow'), (31, f'yukkuri scenario care_click {sel("fol_lured")} cmd_follow'),
              # The owner calls the lured one again and again: whichever moment the apple took its mind, the next call brings it back.
              *((t, f'yukkuri scenario care_click {sel("fol_lured")} cmd_follow') for t in range(140, 460, 60)),
-             # The wheel's own toggle: 跟着我 on a follower is its release (the separate 可以动了 entry is folded into it).
+             # The wheel marks the running command; the use button on the pet ends it.
              (490, f'yukkuri scenario wheel_open {sel("fol_lured")}'),
-             (500, f'yukkuri scenario care_click {sel("fol_lured")} wheel_cmd_follow'),
+             (500, f'yukkuri scenario care_click {sel("fol_lured")} hand_end'),
              (520, _owner_to(0, -9)),
              (900, _owner_to(0, -30)),
              (1000, 'yukkuri scenario tool_operator leave')]
@@ -3524,8 +3535,8 @@ def _follow_check(window):
 
 
 add('pet_call_follow', 'town', '无绳跟随：被苹果勾走，喊一声回来', '无绳跟随：被苹果勾走，喊一声回来',
-    '互动轮盘「喊它做事」里点「跟着我」，不用拴绳：听话又自制的那只在你身后紧跟，路过苹果也不动心；贪玩不听话的那只会被路边的苹果勾住，站着盯着不走，你再喊一声它就慌忙追上；'
-    '点「可以动了」解除；你走到 30 格外，跟着的那只就跟丢了，指令自动结束。',
+    '互动轮盘「指挥」里选「跟着我」，不用拴绳：听话又自制的那只在你身后紧跟，路过苹果也不动心；贪玩不听话的那只会被路边的苹果勾住，站着盯着不走，你再喊一声它就慌忙追上；'
+    '空手对准它按右键就不跟了；你走到 30 格外，跟着的那只就跟丢了，指令自动结束。',
     '约 1 分钟', [
         *_call_court, item('minecraft:apple', 1, -3, 1, 'lure'),
         yk('reimu', 0, 3, 'fol_steady', uuid=uid('pet_call_follow', 'steady'), lead=True, self_control=100, attachment=70, boldness=50, extra=_CALM),
@@ -3534,7 +3545,7 @@ add('pet_call_follow', 'town', '无绳跟随：被苹果勾走，喊一声回来
     smoke=dict(ticks=1060, commands=_fol_cmds, verify=_follow_check,
                expect=[r'\[command\][^\n]*follow distracted', r'\[command\][^\n]*follow snapped_back by=recall',
                        r'\[command\][^\n]*ended kind=FOLLOW reason=lost_owner', r'\[command\][^\n]*ended kind=FOLLOW reason=released',
-                       r'\[interaction\][^\n]*wheel_open pet=\d+ mode=(?:PET|DISTANT) [^\n]*acts_as=[^ \n]*\bcmd_follow>cmd_free'],
+                       r'\[interaction\][^\n]*wheel_open pet=\d+ mode=(?:PET|DISTANT) [^\n]*running=cmd_follow\b'],
                forbid=[r'\[command\][^\n]*ended kind=FOLLOW reason=(?:danger|need|unanswered|asleep|busy)']))
 
 _stay_fidget, _stay_steady = (_uuid_text('pet_call_stay', n) for n in ('fidget', 'steady'))
@@ -3544,7 +3555,7 @@ _stay_cmds = [(1, 'yukkuri scenario tool_operator enter'), *_owner_assign('stay_
               (60, _owner_to(-4, -27)),
               (1490, _owner_to(4, 0)),
               (1495, f'yukkuri scenario wheel_open {sel("stay_steady")}'),
-              (1500, f'yukkuri scenario care_click {sel("stay_steady")} wheel_cmd_stay'),
+              (1500, f'yukkuri scenario care_click {sel("stay_steady")} hand_end'),
               (2500, 'yukkuri scenario tool_operator leave')]
 
 
@@ -3566,7 +3577,7 @@ def _stay_check(window):
 
 
 add('pet_call_stay', 'town', '待在原地：坐不住的先溜号', '待在原地：坐不住的先溜号',
-    '互动轮盘「喊它做事」里对两只宠物点「待在原地」，你走出 30 格外：自制力满的那只一直待着，不动不看别处；一点自制力都没有的那只过一阵就东张西望，等不到你就自己结束。你回来点「可以动了」放它走。',
+    '互动轮盘「指挥」里对两只宠物选「待在这儿」，你走出 30 格外：自制力满的那只一直待着，不动不看别处；一点自制力都没有的那只过一阵就东张西望，等不到你就自己结束。你回来空手对准它按右键，它就可以动了。',
     '约 2 分钟', [
         *_call_court,
         yk('reimu', -4, 3, 'stay_fidget', uuid=uid('pet_call_stay', 'fidget'), lead=True, self_control=0, boldness=100, attachment=40, extra=_CALM),
@@ -3574,7 +3585,7 @@ add('pet_call_stay', 'town', '待在原地：坐不住的先溜号', '待在原�
         *own('stay_fidget'), *own('stay_steady')], env=DAY, vantage=(0, 14, 180, 20),
     smoke=dict(ticks=2560, commands=_stay_cmds, verify=_stay_check,
                expect=[r'\[command\][^\n]*stay held', r'\[command\][^\n]*ended kind=STAY reason=deadline', r'\[command\][^\n]*ended kind=STAY reason=released',
-                       r'\[interaction\][^\n]*wheel_open pet=\d+ mode=(?:PET|DISTANT) [^\n]*acts_as=[^ \n]*\bcmd_stay>cmd_free'],
+                       r'\[interaction\][^\n]*wheel_open pet=\d+ mode=(?:PET|DISTANT) [^\n]*running=cmd_stay\b'],
                forbid=[r'\[command\][^\n]*ended kind=STAY reason=(?:danger|need|unanswered|asleep|busy|lost_owner)']))
 
 _nest_scold, _nest_plain = (_uuid_text('pet_call_nest', n) for n in ('scold', 'plain'))
@@ -3836,10 +3847,10 @@ add('pet_sandbox_yard', 'house', '宠物互动自由试玩院', '宠物互动自
     '院内共 10 只（9 只自家宠物 + 1 只非自家自由成油）；0 槽空手，1–8 槽备好糖/粮/满水湿布/毛线球/拴绳/笔记/望远镜，南栏旁 3 口标牌箱按类别放齐补给，南栏西侧还有「切到傍晚 / 切到天亮」按钮供试玩傍晚抱睡与醒后消散。'
     '可按顺序自由试玩：①屋里银章灵梦（黏人信任）空手右键摸、R 盘夸/抱起/放下/连问近况 4 次/躺下/展示臀部/摘徽章；可给①灵梦勾「不准唱歌」，再看②魔理沙或④爱丽丝眼红/警惕（不哭脸），点「同步到附近」；'
     '②西南圆石地铜章魔理沙（大胆冷淡·怀禁唱秘密）走开到 L 形木墙外等它偷唱，听见闷唱声、字幕与墙边极淡音符先别露面（不透漏名字与原歌），过几秒绕墙角撞见即停歌惊住并恢复正常表现；若等唱完再上前，点「问乖不乖」「严厉盘问」→「继续逼问」拆穿；也可放倒滚动看硬地擦伤、开南门试禁出院；'
-    '③屋里帕秋莉（胆小怕主·开场即矛盾依恋）潜行轻摸、抱起、用力抓后松手、连训中取饰物看顺延升级、训后喂廉价粮看垂眼含泪慢嚼与优质粮回升、再连摸看台阶回升、连问近况 4 次，或「问乖不乖→严厉盘问→严厉盘问」看喊冤；'
+    '③屋里帕秋莉（胆小怕主·开场即矛盾依恋）潜行轻摸、拿起来捏一下再放下、连训中取饰物看顺延升级、训后喂廉价粮看垂眼含泪慢嚼与优质粮回升、再连摸看台阶回升、连问近况 4 次，或「问乖不乖→严厉盘问→严厉盘问」看喊冤；'
     '④中庭脏污爱丽丝拿湿布连擦（西棚炼药锅可沾水）、喂廉价与优质粮对照挑食、取还发带；'
     '⑤中庭饥渴小橙当面补空食盆与空饮水器、按 Q 丢毛线球、R 盘做操；放苹果进中庭食盆(3,0,3)并勾「不准擅自吃东西」，流口水时空手右键准吃这一份，偷吃被抓对照「原谅」「训斥」「弹额头」「罚它回窝」；'
-    '⑥⑦东棚妖梦母子（母亲精力耗尽睡在东棚窝里，先大声训斥叫醒看醒后迷糊放慢，醒后可试：轻轻抱起小妖梦看母亲微笑、当面用力抓并取下小妖梦发带看抬离不消失与松手舔舐回窝紧贴、训斥母亲看小妖梦贴过来相依安慰、R 盘脱下襁褓布）；'
+    '⑥⑦东棚妖梦母子（母亲精力耗尽睡在东棚窝里，先大声训斥叫醒看醒后迷糊放慢，醒后可试：把小妖梦拿起来看母亲微笑、当面捏它并取下发带看抬离不消失与放下后舔舐回窝紧贴、训斥母亲看小妖梦贴过来相依安慰、R 盘脱下襁褓布）；'
     '⑧中庭西南自由成油灵梦（非自家宠物）按住 R 也可看她等待并保持距离；'
     '⑨东侧新领养灵梦（亲密 0）：依次轻抚、湿布擦洗、喂优质粮看强笑→探看→含泪笑→安心；按南栏「切到傍晚」按钮再对困倦宠物喊「回窝去」试打哈欠安睡；'
     '⑩中庭南侧闹事油·低素质（自家灵梦）：勾家规后严厉盘问看鼓脸噗咕；对比②魔理沙/①灵梦绝不噗咕，只会嘴硬歪头或天真自辩；'
@@ -3946,33 +3957,36 @@ _HELD_ENDS = r'operation ended; actor=\S+ pose=%s elapsed=\d+ remaining=\d+ reas
 _gripped_cmds = [(1, 'yukkuri scenario tool_operator enter'), (2, 'yukkuri scenario house_reset'),
                  (10, f'yukkuri scenario owner_at {_wheel_pet} watch'),
                  (30, f'yukkuri scenario wheel_open {_wheel_pet}'),
-                 (40, f'yukkuri scenario care_click {_wheel_pet} grip'),
+                 (40, f'yukkuri scenario care_click {_wheel_pet} lift'),
                  (50, f'yukkuri scenario wheel_open {_wheel_pet}'),
-                 # each of the three is done to the held body in turn, past the 20-tick contact pause and clear of the grip's own squeeze
+                 (62, f'yukkuri scenario care_click {_wheel_pet} hand_squeeze'),
+                 # each of the three is done to the squeezed body in turn, past the 20-tick contact pause and clear of the squeeze's own harm
                  # (every 40 ticks); the hold goes on (the next wheel is read after the last)
-                 (62, f'yukkuri scenario care_click {_wheel_pet} flick'),
-                 (84, f'yukkuri scenario care_click {_wheel_pet} cold'),
-                 (106, f'yukkuri scenario care_click {_wheel_pet} take_accessory'),
-                 (110, f'yukkuri scenario wheel_open {_wheel_pet}'),
-                 # Let the staged 21-tick take-off (7t approach + 14t lift) finish and commit while still gripped (tick 127), before releasing (tick 132).
-                 (132, f'yukkuri scenario care_click {_wheel_pet} release'),
-                 # the design's one 滚动·放倒 item: on the standing pet it lays it down; past the contact pause, on the pet on its back, it rolls it
-                 (154, f'yukkuri scenario owner_at {_wheel_pet} watch'),
-                 (156, f'yukkuri scenario wheel_open {_wheel_pet}'),
-                 (158, f'yukkuri scenario care_click {_wheel_pet} wheel_lay_down'),
-                 (182, f'yukkuri scenario wheel_open {_wheel_pet}'),
-                 (184, f'yukkuri scenario care_click {_wheel_pet} wheel_lay_down'),
-                 (256, 'yukkuri scenario tool_operator leave')]
-add('wheel_gripped', 'town', '轮盘：用力抓着时的抓握盘', '轮盘：用力抓着时的抓握盘',
-    '互动轮盘选「用力抓」把灵梦抓在手里：轮盘变成四个大扇区的抓握盘，正上方是「松手放下」，另有「训斥」「弹额头」「取下饰物」。依次点后三项：它一直被你抓着、没有掉下来，'
-    '点「取下饰物」后她先看见手伸来、按性格缩身或挣扎，再被摘下并在手里露出失饰反应（饰物始终只在一处），取走后「取下饰物」就不再出现；最后点「松手放下」才放它回地面。随后在「管教与惩罚」里点「放倒」把它仰面放倒，趁它还躺着再开轮盘，同一项变成「滚动」，点它就把仰躺的它沿地面滚出去。',
+                 (84, f'yukkuri scenario care_click {_wheel_pet} flick'),
+                 (106, f'yukkuri scenario care_click {_wheel_pet} cold'),
+                 (128, f'yukkuri scenario care_click {_wheel_pet} take_accessory'),
+                 (132, f'yukkuri scenario wheel_open {_wheel_pet}'),
+                 # Let the staged 21-tick take-off (7t approach + 14t lift) finish and commit in the squeezing hand (tick 149); then the hand eases and sets her down.
+                 (154, f'yukkuri scenario care_click {_wheel_pet} hand_ease'),
+                 (170, f'yukkuri scenario care_click {_wheel_pet} hand_end'),
+                 # the design's one 滚动·放倒 item: on the standing pet it presses it down, for as long as the hand stays; on the pet on its back, it rolls it
+                 (210, f'yukkuri scenario owner_at {_wheel_pet} watch'),
+                 (212, f'yukkuri scenario wheel_open {_wheel_pet}'),
+                 (214, f'yukkuri scenario care_click {_wheel_pet} wheel_lay_down'),
+                 (330, f'yukkuri scenario wheel_open {_wheel_pet}'),
+                 (332, f'yukkuri scenario care_click {_wheel_pet} wheel_lay_down'),
+                 (404, 'yukkuri scenario tool_operator leave')]
+add('wheel_gripped', 'town', '拿在手里捏、按倒与滚动', '拿在手里捏、按倒与滚动',
+    '互动轮盘选「拿起来」，灵梦就一直在你手里：按住左键捏它，松开就不捏；捏着时弹额头、训斥、取下饰物，它都不会掉下来。'
+    '点「取下饰物」后她先看见手伸来、按性格缩身或挣扎，再被摘下并在手里露出失饰反应（饰物始终只在一处），取走后「取下饰物」就不再出现；按右键才放它回地面。随后在「管教」里选「放倒」把它仰面按住，你不松手它就不起来；这时再开轮盘，同一项变成「滚动」，点它就把仰躺的它沿地面滚出去。',
     '约 15 秒', [
         *_call_court,
         yk('reimu', 0, 3, 'wheel_pet', lead=True, boldness=60, attachment=60, extra=_CALM),
         *own('wheel_pet')], env=DAY, vantage=(0, 12, 180, 20),
-    smoke=dict(ticks=300, commands=_gripped_cmds,
-               expect=[r'\[interaction\][^\n]*wheel_open pet=\d+ mode=PET ', r'operation started; actor=\S+ pose=GRIP ',
-                       r'\[interaction\][^\n]*wheel_open pet=\d+ mode=GRIPPED shown=release,cold,flick,take_accessory enabled=',
+    smoke=dict(ticks=450, commands=_gripped_cmds,
+               expect=[r'\[interaction\][^\n]*wheel_open pet=\d+ mode=PET ', r'operation started; actor=\S+ pose=LIFT duration=untimed ',
+                       r'\[interaction\][^\n]*wheel_open pet=\d+ mode=CARRIED shown=praise,profile,take_accessory,flick,cold enabled=',
+                       r'\[interaction\][^\n]*squeeze started; ', r'\[interaction\][^\n]*squeeze eased; actor=\S+ ticks=9\d',
                        r'care result; actor=\S+ action=COLD success=true [^\n]*pose=GRIP',
                        r'care result; actor=\S+ action=FLICK success=true [^\n]*pose=GRIP',
                        r'care result; actor=\S+ action=TAKE_ACCESSORY success=true [^\n]*pose=GRIP',
@@ -3980,16 +3994,17 @@ add('wheel_gripped', 'town', '轮盘：用力抓着时的抓握盘', '轮盘：�
                        r'\[headwear\][^\n]*hat motion=HAT_REMOVE [^\n]*hold=GRIP stage=lift',
                        r'\[headwear\][^\n]*taken player=',
                        r'\[headwear\][^\n]*hat take committed reaction=(?:shrink|struggle|startle) hold=GRIP',
-                       r'\[interaction\][^\n]*wheel_open pet=\d+ mode=GRIPPED shown=release,cold,flick enabled=',
-                       r'care result; actor=\S+ action=RELEASE success=true', r'operation ended; actor=\S+ pose=GRIP [^\n]*reason=released',
+                       r'\[interaction\][^\n]*wheel_open pet=\d+ mode=CARRIED shown=praise,profile,flick,cold enabled=',
+                       r'\[interaction\][^\n]*let go; ', r'operation ended; actor=\S+ pose=LIFT [^\n]*reason=released',
+                       r'\[interaction\][^\n]*owner_hand moment=grip_release ',
                        r'\[interaction\][^\n]*wheel_open pet=\d+ mode=PET shown=[^ \n]*\blay_down\b', r'operation started; actor=\S+ pose=SUPINE ',
                        r'\[interaction\][^\n]*wheel_open pet=\d+ mode=PET [^\n]*acts_as=[^ \n]*\blay_down>roll\b',
-                       r'operation ended; actor=\S+ pose=SUPINE [^\n]*reason=rolled', r'operation started; actor=\S+ pose=ROLL ',
+                       r'operation ended; actor=\S+ pose=SUPINE elapsed=1[12]\d [^\n]*reason=rolled', r'operation started; actor=\S+ pose=ROLL ',
                        r'care result; actor=\S+ action=ROLL success=true',
                        r'\[action\][^\n]*start id=operation_roll owner=operation_roll ',
                        r'operation ended; actor=\S+ pose=ROLL elapsed=(?:[2-4]\d|50) remaining=\d+ reason=(?:timeout|operator_unreachable)',
                        r'\[action\][^\n]*end id=operation_roll outcome=INTERRUPTED why=(?:timeout|operator_unreachable)'],
-               forbid=[_HELD_ENDS % 'GRIP', r'\[interaction\][^\n]*wheel_open [^\n]*shown=[^ \n]*\broll\b',
+               forbid=[_HELD_ENDS % '(?:LIFT|GRIP|SUPINE)', r'\[interaction\][^\n]*wheel_open [^\n]*shown=[^ \n]*\broll\b',
                        r'interaction refused; player=\S+ action=(?:roll|lay_down) ',
                        r'operation ended; [^\n]*pose=ROLL [^\n]*reason=(?:motor_refused|motor_ended)\b']))
 
@@ -3998,24 +4013,25 @@ _carried_cmds = [(1, 'yukkuri scenario tool_operator enter'), (2, 'yukkuri scena
                  (30, f'yukkuri scenario care_click {_wheel_pet} lift'),
                  (45, f'yukkuri scenario wheel_open {_wheel_pet}'),
                  (55, f'yukkuri scenario care_click {_wheel_pet} praise'),
-                 (80, f'yukkuri scenario care_click {_wheel_pet} rub'),
+                 (80, f'yukkuri scenario care_click {_wheel_pet} hand_stroke'),
                  (105, f'yukkuri scenario care_click {_wheel_pet} cold'),
                  (115, f'yukkuri scenario wheel_open {_wheel_pet}'),
-                 (130, f'yukkuri scenario care_click {_wheel_pet} release'),
-                 (180, 'yukkuri scenario tool_operator leave')]
-add('wheel_carried', 'town', '轮盘：抱在手里时的放下盘', '轮盘：抱在手里时的放下盘',
-    '互动轮盘选「抱起来」抱着灵梦：轮盘变成「放下 / 摸摸 / 夸夸 / 训斥」四个大扇区，正上方是「放下」。摸它、夸它、骂它它都还抱在你手里，只有点「放下」才放回地面。',
-    '约 10 秒', [
+                 # Far past the eight seconds a lift once lasted: only the hand ends it.
+                 (430, f'yukkuri scenario care_click {_wheel_pet} hand_end'),
+                 (480, 'yukkuri scenario tool_operator leave')]
+add('wheel_carried', 'town', '拿在手里：抚摸、夸、骂，右键才放下', '拿在手里：抚摸、夸、骂，右键才放下',
+    '互动轮盘选「拿起来」，灵梦就在你手里，屏幕下方写着怎么放下。轻点左键抚摸它，轮盘里夸它、骂它，它都还在你手里；多久都不会自己掉，按右键才放到你看着的地方。',
+    '约 25 秒', [
         *_call_court,
         yk('reimu', 0, 3, 'wheel_pet', lead=True, boldness=60, attachment=80, extra=_CALM),
         *own('wheel_pet')], env=DAY, vantage=(0, 12, 180, 20),
-    smoke=dict(ticks=230, commands=_carried_cmds,
-               expect=[r'operation started; actor=\S+ pose=LIFT ',
-                       r'\[interaction\][^\n]*wheel_open pet=\d+ mode=CARRIED shown=release,rub,praise,cold enabled=',
+    smoke=dict(ticks=530, commands=_carried_cmds,
+               expect=[r'operation started; actor=\S+ pose=LIFT duration=untimed ',
+                       r'\[interaction\][^\n]*wheel_open pet=\d+ mode=CARRIED shown=praise,profile,take_accessory,flick,cold enabled=',
                        r'care result; actor=\S+ action=PRAISE success=true [^\n]*pose=LIFT',
                        r'care result; actor=\S+ action=RUB success=true [^\n]*pose=LIFT',
                        r'care result; actor=\S+ action=COLD success=true [^\n]*pose=LIFT',
-                       r'care result; actor=\S+ action=RELEASE success=true', r'operation ended; actor=\S+ pose=LIFT [^\n]*reason=released'],
+                       r'\[interaction\][^\n]*let go; ', r'operation ended; actor=\S+ pose=LIFT elapsed=4\d\d [^\n]*reason=released'],
                forbid=[_HELD_ENDS % 'LIFT']))
 
 _VERDICT_PETS = ('timid_a', 'timid_b', 'bold_a', 'bold_b')
@@ -4070,7 +4086,7 @@ add('wheel_verdict', 'town', '轮盘：发落盘、对峙盘与切回完整盘',
         *(cmd for n in _VERDICT_PETS for cmd in (*own(n), *for_visitor(_sang_in_secret(n)), home(n, 0, -4)))], env=DAY, vantage=(0, 7, 180, 20),
     smoke=dict(ticks=1060, commands=_verdict_cmds, verify=_wheel_verdict_check,
                expect=[r'\[rules\][^\n]*questioned kind=QUESTION state=SECRET', r'\[interaction\][^\n]*wheel_open pet=\d+ mode=PET shown='],
-               forbid=[r'\[interaction\][^\n]*wheel_open pet=\d+ mode=(?:DISTANT|BOUND|GRIPPED)']))
+               forbid=[r'\[interaction\][^\n]*wheel_open pet=\d+ mode=(?:DISTANT|BOUND|CARRIED)']))
 
 # ====================================================================================================== the three questions as a ladder
 # Each step leaves unease on the pet (`[interrogation] step=<1 ask|2 ask_good|3 question> kind= guilty= tension= gain= outcome=`); the unease it carries into
@@ -4221,7 +4237,7 @@ add('wheel_afar', 'town', '轮盘：隔空喊话盘与只读档案', '轮盘：�
         *own('afar_open'), *own('afar_wall')], env=DAY, vantage=(0, 14, 180, 20),
     smoke=dict(ticks=110, commands=_afar_cmds, verify=_afar_check,
                expect=[r'\[interaction\][^\n]*profile opened readonly=true', r'interaction refused; player=\S+ action=profile reason=sight'],
-               forbid=[r'\[interaction\][^\n]*wheel_open pet=\d+ mode=(?:PET|GRIPPED|BOUND)']))
+               forbid=[r'\[interaction\][^\n]*wheel_open pet=\d+ mode=(?:PET|CARRIED|BOUND)']))
 
 # ====================================================================================================== newcomer pet settling (F16 chain 6)
 _NC_PETS = ('nc_timid', 'nc_bold', 'nc_flicked')
@@ -4303,26 +4319,29 @@ _oh_cmds = [
     (1, 'yukkuri scenario tool_operator enter'),
     *_owner_assign(*_OH_PETS),
     *for_operator(20, _OH_BONDS),
-    # 1. Gentle pick-up + put-down: clingy melts -> asks for more; fearful stiffens -> relieved once the lift has run out.
+    # 1. Gentle pick-up + put-down: clingy melts -> asks for more; fearful stiffens -> relieved once set down.
     (40, f'yukkuri scenario owner_at {sel("oh_clingy")} watch'),
     (41, f'yukkuri scenario care_click {sel("oh_clingy")} lift'),
     (85, f'yukkuri scenario care_click {sel("oh_clingy")} release'),
     (125, f'yukkuri scenario owner_at {sel("oh_fearful")} watch'),
     (126, f'yukkuri scenario care_click {sel("oh_fearful")} lift'),
-    # 2. A grip that runs out: fearful trembles; bold runs away.
+    (286, f'yukkuri scenario care_click {sel("oh_fearful")} release'),
+    # 2. Let go after a hard grip: fearful trembles; bold runs away.
     (340, f'yukkuri scenario care_click {sel("oh_fearful")} grip'),
+    (440, f'yukkuri scenario care_click {sel("oh_fearful")} release'),
     (490, f'yukkuri scenario owner_at {sel("oh_bold")} watch'),
     (491, f'yukkuri scenario care_click {sel("oh_bold")} grip'),
+    (591, f'yukkuri scenario care_click {sel("oh_bold")} release'),
     # 3. Abandonment: chase, beg, confused, hostile (glad).
     (640, f'yukkuri scenario owner_at {sel("oh_ab_chase")} watch'),
-    (641, f'yukkuri scenario care_click {sel("oh_ab_chase")} wheel_abandon'),
+    (641, f'yukkuri scenario care_click {sel("oh_ab_chase")} abandon'),
     (643, 'execute positioned ~0 ~ ~3.5 run yukkuri scenario tool_operator move'),
     (720, f'yukkuri scenario owner_at {sel("oh_ab_beg")} watch'),
-    (721, f'yukkuri scenario care_click {sel("oh_ab_beg")} wheel_abandon'),
+    (721, f'yukkuri scenario care_click {sel("oh_ab_beg")} abandon'),
     (780, f'yukkuri scenario owner_at {sel("oh_ab_confused")} watch'),
-    (781, f'yukkuri scenario care_click {sel("oh_ab_confused")} wheel_abandon'),
+    (781, f'yukkuri scenario care_click {sel("oh_ab_confused")} abandon'),
     (840, f'yukkuri scenario owner_at {sel("oh_ab_hostile")} watch'),
-    (841, f'yukkuri scenario care_click {sel("oh_ab_hostile")} wheel_abandon'),
+    (841, f'yukkuri scenario care_click {sel("oh_ab_hostile")} abandon'),
     (1000, 'yukkuri scenario tool_operator leave'),
 ]
 
@@ -4348,7 +4367,7 @@ def _owner_hand_check(window):
 
 
 add('pet_owner_hand', 'house', '抱起、放下、松手与弃养：按关系与数值反应', '抱起放下松手弃养',
-    '前排：「黏人」的灵梦被抱起就眯眼融化，放下还讨着再抱；「怕主」的帕秋莉被抱起僵住，落地抖抖身子松口气，被用力抓后缩着发抖；「胆大」的魔理沙被用力抓后惊得逃开。'
+    '前排：「黏人」的灵梦被抱起就眯眼融化，放下还讨着再抱；「怕主」的帕秋莉被抱起僵住，落地抖抖身子松口气，被捏过后缩着发抖；「胆大」的魔理沙被捏过后惊得逃开。'
     '后排四只逐个弃养：舍不得你的追着你跑，胆小的哀求别丢下，淡淡的困惑张望，讨厌你的高兴地甩开你。',
     '约 1 分钟', [
         *_call_court,

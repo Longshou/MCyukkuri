@@ -30,7 +30,7 @@ public final class CareScreen extends AbstractContainerScreen<CareMenu> {
     private int columnWidth, rowPitch, contentTop, contentHeight, sectionsTop;
     private long actions;
     private Page page;
-    private boolean pageChanged;
+    private boolean pageChanged, givingUp;
 
     public CareScreen(CareMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -137,6 +137,16 @@ public final class CareScreen extends AbstractContainerScreen<CareMenu> {
             addRenderableWidget(Button.builder(CareInspection.text("reset"), button -> inspection.reset())
                     .bounds(leftPos + MARGIN, footerY, Math.min(112, (imageWidth - 82) / 2 - MARGIN - GAP), FOOT_HEIGHT)
                     .build(button()));
+            if (rulesPage && !menu.readonly()) {
+                // The first click only asks, the second gives the pet up.
+                int room = Math.min(112, (imageWidth - 82) / 2 - MARGIN - GAP);
+                addRenderableWidget(Button.builder(Component.translatable(givingUp ? "care.mcyukkuri.abandon.sure" : "care.mcyukkuri.abandon"), button -> {
+                    if (givingUp) minecraft.gameMode.handleInventoryButtonClick(menu.containerId, CareMenu.ABANDON_BUTTON);
+                    givingUp = !givingUp;
+                    pageChanged = true;
+                }).bounds(leftPos + imageWidth - MARGIN - room, footerY, room, FOOT_HEIGHT)
+                        .tooltip(Tooltip.create(Component.translatable("operation.mcyukkuri.help.abandon"))).build(button()));
+            }
         }
         if (page == Page.RULES) {
             var sync = Button.builder(Component.translatable("rules.mcyukkuri.sync_nearby"),
@@ -162,6 +172,7 @@ public final class CareScreen extends AbstractContainerScreen<CareMenu> {
         var tab = new WheelPalette.Tab(leftPos + MARGIN + (target.ordinal() - Page.OBSERVE.ordinal()) * (tabWidth + GAP), topPos + MARGIN,
                 tabWidth, TAB_HEIGHT, CareInspection.text(key), icon, button -> {
                     page = target;
+                    givingUp = false;
                     inspection.changeTab();
                     pageChanged = true;
                 });

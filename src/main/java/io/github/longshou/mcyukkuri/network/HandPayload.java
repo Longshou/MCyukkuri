@@ -1,0 +1,45 @@
+package io.github.longshou.mcyukkuri.network;
+
+import io.github.longshou.mcyukkuri.MCYukkuri;
+import io.github.longshou.mcyukkuri.interaction.HandHold;
+import java.util.function.Consumer;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+
+/** The player's own hand on a body: what a mouse button asks of the held one, and what goes on until the player ends it. */
+public final class HandPayload {
+    private HandPayload() {}
+
+    public static void register(RegisterPayloadHandlersEvent event) {
+        var registrar = event.registrar("1");
+        registrar.playToServer(Act.TYPE, Act.CODEC, (payload, context) -> context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) HandHold.act(player, payload.entityId(), payload.act());
+        }));
+        registrar.playToClient(Lasting.TYPE, Lasting.CODEC, (payload, context) -> context.enqueueWork(() -> Lasting.receiver.accept(payload)));
+    }
+
+    public record Act(int entityId, HandHold.Act act) implements CustomPacketPayload {
+        private static final Type<Act> TYPE = new Type<>(MCYukkuri.id("hand_act"));
+        private static final StreamCodec<RegistryFriendlyByteBuf, Act> CODEC = StreamCodec.of(
+                (buf, payload) -> { buf.writeVarInt(payload.entityId()); buf.writeEnum(payload.act()); },
+                buf -> new Act(buf.readVarInt(), buf.readEnum(HandHold.Act.class)));
+
+        @Override public Type<Act> type() { return TYPE; }
+    }
+
+    /** What this player has going on with this body from now on; {@link HandHold.Lasting#NONE} when it is over. */
+    public record Lasting(int entityId, HandHold.Lasting state) implements CustomPacketPayload {
+        private static final Type<Lasting> TYPE = new Type<>(MCYukkuri.id("hand_lasting"));
+        private static final StreamCodec<RegistryFriendlyByteBuf, Lasting> CODEC = StreamCodec.of(
+                (buf, payload) -> { buf.writeVarInt(payload.entityId()); buf.writeEnum(payload.state()); },
+                buf -> new Lasting(buf.readVarInt(), buf.readEnum(HandHold.Lasting.class)));
+        private static Consumer<Lasting> receiver;
+
+        public static void installClientReceiver(Consumer<Lasting> consumer) { receiver = consumer; }
+
+        @Override public Type<Lasting> type() { return TYPE; }
+    }
+}

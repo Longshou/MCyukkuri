@@ -20,7 +20,8 @@ final class CareWheelLayoutTest {
         for (var mode : CareWheel.Mode.values()) {
             var all = keys(mode);
             assertEquals(all.size(), all.stream().distinct().count(), mode + " repeats a key: " + all);
-            assertFalse(all.contains("cmd_free"), mode + " still lists the separate release; it is the second state of the two toggles");
+            for (String elsewhere : List.of("cmd_free", "grip", "strike", "abandon"))
+                assertFalse(all.contains(elsewhere), mode + " lists " + elsewhere + ": the mouse ends, squeezes and strikes, and giving a pet up is in its papers");
             assertFalse(all.contains("roll"), mode + " still lists rolling apart; it is the one 滚动·放倒 item on a pet already on its back");
         }
     }
@@ -31,14 +32,25 @@ final class CareWheelLayoutTest {
             assertTrue(size >= 3 && size <= 6, group.key() + " has " + size);
         }
         var discipline = CareWheel.groups(CareWheel.Mode.PET).stream().filter(group -> group.key().equals("discipline")).findFirst().orElseThrow();
-        assertEquals(List.of("cold", "flick", "strike", "dislike", "grip", "lay_down"), discipline.actions());
+        assertEquals(List.of("cold", "flick", "dislike", "lay_down"), discipline.actions());
         var command = CareWheel.groups(CareWheel.Mode.PET).stream().filter(group -> group.key().equals("command")).findFirst().orElseThrow();
         assertEquals(List.of("cmd_come", "cmd_follow", "cmd_stay", "cmd_nest"), command.actions());
     }
 
-    @Test void theOtherCategoryWheelsHoldNoMoreThanSix() {
-        for (var mode : List.of(CareWheel.Mode.FREE, CareWheel.Mode.OTHER))
-            for (var group : CareWheel.groups(mode)) assertTrue(group.actions().size() <= 6, mode + "/" + group.key());
+    @Test void aFreeIndividualGetsOneRingWithPickingUpOnTop() {
+        var free = keys(CareWheel.Mode.FREE);
+        assertFalse(CareWheel.Mode.FREE.categories);
+        assertEquals("lift", free.get(0));
+        assertTrue(free.indexOf("rub") < free.indexOf(WheelService.PROFILE) && free.indexOf(WheelService.PROFILE) < free.indexOf("cold"),
+                "gentle clockwise from the top, rough the other way");
+        assertTrue(free.contains("unwrap"), "a wild young's leaf swaddle comes off by hand");
+    }
+
+    @Test void pushingStraightUpPicksUpAnOwnPetToo() {
+        var warm = CareWheel.groups(CareWheel.Mode.PET).get(0);
+        assertEquals("warm", warm.key());
+        assertEquals("lift", warm.actions().get(warm.actions().size() / 2));
+        assertEquals(1, warm.actions().size() % 2, "the middle entry of the top category lies straight up");
     }
 
     @Test void theDistantWheelIsSixSpokenSectorsAndTheProfile() {
@@ -48,10 +60,7 @@ final class CareWheelLayoutTest {
         assertEquals(6, distant.size());
     }
 
-    @Test void followAndStayAreTheOnlyToggles() {
-        assertTrue(CareWheel.toggles("cmd_follow"));
-        assertTrue(CareWheel.toggles("cmd_stay"));
-        for (String key : List.of("cmd_come", "cmd_nest", "cmd_free", "rub", "cold")) assertFalse(CareWheel.toggles(key), key);
+    @Test void theCommandsAreOnTheNearAndTheDistantWheel() {
         for (String key : List.of("cmd_follow", "cmd_stay")) {
             assertTrue(CareWheel.offers(CareWheel.Mode.PET, key));
             assertTrue(CareWheel.offers(CareWheel.Mode.DISTANT, key));
@@ -59,23 +68,17 @@ final class CareWheelLayoutTest {
     }
 
     @Test void anItemFollowsThePetsStateOnlyWhereTheDesignFoldsTwoInOne() {
-        assertEquals("cmd_free", CareWheel.actsAs("cmd_follow", "cmd_follow", false), "跟着我 on a follower lets it go");
-        assertEquals("cmd_follow", CareWheel.actsAs("cmd_follow", "cmd_stay", false), "跟着我 on a stayer gives the new command");
-        assertEquals("cmd_free", CareWheel.actsAs("cmd_stay", "cmd_stay", false));
-        assertEquals("cmd_come", CareWheel.actsAs("cmd_come", "cmd_come", false), "过来 is no toggle");
-        assertEquals("lay_down", CareWheel.actsAs("lay_down", null, false), "a standing pet is laid down");
-        assertEquals("roll", CareWheel.actsAs("lay_down", null, true), "a pet already on its back is rolled");
-        assertEquals("flick", CareWheel.actsAs("flick", "cmd_follow", true));
+        assertEquals("lay_down", CareWheel.actsAs("lay_down", false), "a standing pet is laid down");
+        assertEquals("roll", CareWheel.actsAs("lay_down", true), "a pet already on its back is rolled");
+        assertEquals("flick", CareWheel.actsAs("flick", true));
+        assertEquals("cmd_follow", CareWheel.actsAs("cmd_follow", false), "choosing a running command again calls it again");
     }
 
-    @Test void aStateFollowingItemKeepsItsKeyAndNamesTheActionOnItsLabel() {
-        var snapshot = WheelSnapshot.build(CareWheel.Mode.DISTANT, key -> true, key -> null, key -> key.equals("cmd_follow") ? "cmd_free" : "");
-        var follow = snapshot.entries().stream().filter(entry -> entry.key().equals("cmd_follow")).findFirst().orElseThrow();
-        var stay = snapshot.entries().stream().filter(entry -> entry.key().equals("cmd_stay")).findFirst().orElseThrow();
-        assertEquals("cmd_free", follow.label());
-        assertEquals("", stay.label());
-        assertEquals("cmd_follow", CareWheel.labelKey(CareWheel.Mode.DISTANT, follow.key()), "the layout's own label is untouched; the entry's label says what it does now");
-        assertTrue(snapshot.views().stream().anyMatch(view -> view.key().equals("cmd_follow")), "the toggled entry stays in its sector");
+    @Test void theRunningCommandIsMarkedWhereItIsAndKeepsItsName() {
+        var snapshot = WheelSnapshot.build(CareWheel.Mode.DISTANT, key -> true, key -> null, key -> "", "cmd_follow"::equals);
+        for (var entry : snapshot.entries()) assertEquals(entry.key().equals("cmd_follow"), entry.running(), entry.key());
+        assertEquals(CareWheel.groups(CareWheel.Mode.DISTANT).stream().map(CareWheel.Group::key).toList(),
+                snapshot.views().stream().map(WheelSnapshot.View::key).toList(), "no entry moves because a command runs");
     }
 
     @Test void theContextualLabelsTheDesignNamesAreKept() {

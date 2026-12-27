@@ -29,6 +29,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
@@ -242,6 +243,13 @@ public final class LeafSwaddle implements CareGoal.Work {
         GameplayLog.event(entity, "care", "swaddle neglect stage={} neglect={} releasedVolume={} previousStage={} swelling={}",
                 neglectStage(), neglect, released, stage, swelling());
         return dropped;
+    }
+
+    /** A person's hand takes the wrap off: a clean leaf and the stool of a soiled one come down beside the child. */
+    public boolean takenOff(Player player) {
+        GameplayLog.event(entity, "interaction", "leaf swaddle off by hand player={} soil={} open={}", player.getUUID(), soil, open);
+        remove("hand");
+        return true;
     }
 
     private void remove(String reason) {
