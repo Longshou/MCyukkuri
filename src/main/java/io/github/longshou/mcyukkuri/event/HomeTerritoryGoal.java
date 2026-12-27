@@ -36,6 +36,7 @@ import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.social.YukkuriSocial;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Identity;
+import io.github.longshou.mcyukkuri.status.ThreatReaction;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
@@ -106,8 +107,9 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
     /** {@code pile}: for the stand at a heap, which a swimming kind makes as well. */
     private boolean available(boolean pile) {
         var identity=body.status().identity();
-        return body.isAlive() && !body.inert() && !body.isPassenger() && !body.isPanicking() && !body.status().reactions().threat().holdingStance()
-                && (pile || !body.status().reactions().threat().responding())
+        var threat = body.status().reactions().threat();
+        return body.isAlive() && !body.inert() && !body.isPassenger() && !body.isPanicking() && !threat.holdingStance()
+                && (pile || !threat.hiding() && threat.stage() != ThreatReaction.Stage.RETREAT)
                 && (pile || !body.life().isSleeping() && !body.life().dazed())
                 && !body.profile().houseBody() && (!body.profile().aquatic() || pile) && !body.profile().dangerToYukkuri()
                 && !body.settlement().society().slave() && identity != Identity.STOCK
@@ -156,7 +158,6 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
 
     private boolean stranger(Home at, LivingEntity visitor) {
         if (visitor == body || !visit(at, visitor) || !intrudes(at, visitor) || !body.hasLineOfSight(visitor)) return false;
-        if (body.danger().isHostile(visitor.getUUID())) return false;
         if (visitor instanceof YukkuriEntity peer) {
             if (!Senses.sees(body, peer)) return false;
             if (peer.profile().dangerToYukkuri() || peer.isPassenger() || !Recognition.recognizes(body, peer)
@@ -211,8 +212,7 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
     public String activityFace() { return pileMode && active ? stand.activityFace() : ""; }
 
     private boolean offending(Home at, LivingEntity visitor) {
-        return offence != null && offence.actor == visitor && offence.site.equals(at.site) && visit(at, visitor)
-                && !body.danger().isHostile(visitor.getUUID());
+        return offence != null && offence.actor == visitor && offence.site.equals(at.site) && visit(at, visitor);
     }
 
     private LivingEntity visitor(Home at) {

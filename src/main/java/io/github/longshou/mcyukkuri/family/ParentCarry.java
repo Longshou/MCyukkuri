@@ -278,6 +278,7 @@ public final class ParentCarry {
     /** Young that are running along beside this fleeing parent (too big or full to carry), and young left behind to revisit when safe. */
     private final List<UUID> followYoung = new ArrayList<>();
     private final List<UUID> missedYoung = new ArrayList<>();
+    private boolean missedReturnDone;
     private long shieldUntil;
     /** Where the bound threat flight is (null: none, see {@link #flightGoal}), when it was armed, its trips so far and the danger it flees. */
     private Leg leg;
@@ -2002,6 +2003,7 @@ public final class ParentCarry {
             if (!followYoung.contains(w.getUUID())) followYoung.add(w.getUUID());
             if (!missedYoung.contains(w.getUUID())) missedYoung.add(w.getUUID());
         }
+        if (trips <= 1 && !walkers.isEmpty()) missedReturnDone = false;
         var personality = carrier.life().personality();
         int attachment = personality.attachment();
         boolean calls = attachment >= CALLING_ATTACHMENT || !followYoung.isEmpty();
@@ -2607,24 +2609,21 @@ public final class ParentCarry {
             if (childHard != null) child.motor().interrupt(childHard);
         }
         if (!ours.isEmpty() && purpose != Purpose.MIGRATE && purpose != Purpose.ERRAND && !carrier.isPanicking() && !carrier.profile().dangerToYukkuri()) carrier.family().beginCarry();
-        // Once safe after fleeing, prune reunited missed young and send the parent back for any still missing (routing around danger).
-        if (!missedYoung.isEmpty() && leg == null && carrier.family().adult() && !carrier.isPanicking()
-                && carrier.tickCount % 40 == 0 && carrier.level() instanceof ServerLevel sl) {
-            missedYoung.removeIf(id -> !(sl.getEntity(id) instanceof YukkuriEntity kid) || !kid.isAlive()
-                    || kid.isPassenger() || carrier.distanceToSqr(kid) <= 16.0);
+        // Once calm after fleeing, look back for missed young at most once using only seen/heard memory (no world-truth lookup).
+        if (!missedYoung.isEmpty() && !missedReturnDone && leg == null && carrier.family().adult()
+                && !carrier.isPanicking() && carrier.tickCount % 40 == 0) {
+            var hc = carrier.family().headcount();
+            var seenNow = hc.perceivedNow();
+            missedYoung.removeIf(id -> hc.memory().entry(id) == null
+                    || seenNow.stream().anyMatch(kid -> kid.getUUID().equals(id) && carrier.distanceToSqr(kid) <= 16.0));
             if (!missedYoung.isEmpty()) {
                 var threat = carrier.danger().threatFix();
                 boolean safeNow = threat == null || !threat.perceived() && threat.distanceSqr(carrier) > 64.0
                         || threat.distanceSqr(carrier) > 144.0;
                 if (safeNow) {
-                    var target = missedYoung.stream()
-                            .map(id -> sl.getEntity(id) instanceof YukkuriEntity k ? k : null)
-                            .filter(Objects::nonNull)
-                            .min(Comparator.comparingDouble(carrier::distanceToSqr)).orElse(null);
-                    if (target != null) {
-                        carrier.family().headcount().memory().look(target);
-                        if (threat != null) decide("second_trip", threat, threat.id(), now, 2);
-                    }
+                    missedReturnDone = true;
+                    missedYoung.clear();
+                    if (threat != null && trips < MAX_TRIPS) decide("second_trip", threat, threat.id(), now, 2);
                 }
             }
         }

@@ -284,13 +284,18 @@ public final class PersonAwareness {
                     && !body.danger().isHostile(person.getUUID()) ? "known_near" : "stranger_near";
         }
         evidence.perceive(person, now, MEMORY, person instanceof HumanNpc, false, false);
-        body.danger().recordSighting(person, SourceKind.HUMAN, MEMORY, awake);
+        // Harmless passers-by live in PersonAwareness only; DangerMemory only tracks already-known threats/harmers.
+        if (body.danger().knows(person.getUUID()))
+            body.danger().recordSighting(person, SourceKind.HUMAN, ThreatEvidence.LIVE_TICKS, awake);
         seenAt = now;
         lastScanFound = awake;
         if (fresh) stir("seen", person);
         else if (awake) {
             long step = quietAt < 0 ? 0 : continuous ? Math.min(now - quietAt, LIVE) : now - quietAt;
             quietTicks = quietAt < 0 ? 0 : PersonMath.advanceQuiet(quietTicks, step, continuous, settling());
+            if (continuous && step > 0 && !body.mind().feeling().ragesAt(person.getUUID())
+                    && now - body.danger().lastHarmAt(person.getUUID()) >= 200)
+                body.danger().easedByQuiet(person.getUUID(), step);
             quietAt = now;
         }
     }

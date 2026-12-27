@@ -187,9 +187,9 @@ public final class YukkuriSocial implements MotorOwner {
         boolean offended = entity.danger().offenseOf(player.getUUID()).active();
         boolean accepted = feedback || talk(player, true).answered();
         greetClicks++;
-        if (accepted && !feedback && !offended) {
+        if (accepted && !feedback) {
             greetingBody("greet");
-            entity.pet().care().praise(player);
+            if (!offended) entity.pet().care().praise(player);
         }
         GameplayLog.event(entity, "interaction", "greet click player={} accepted={} offended={} clicks={}", player.getUUID(), accepted, offended, greetClicks);
     }
@@ -412,19 +412,6 @@ public final class YukkuriSocial implements MotorOwner {
             entity.mind().feltScaled(EmotionEvent.COLD_TREATMENT, factor, player.getUUID(),
                     "owner_act:" + player.getUUID() + ":" + entity.level().getGameTime());
             entity.pet().contact(player.getUUID(), false);
-            return Talked.APPLIED;
-        }
-        var offense = entity.danger().offenseOf(player.getUUID());
-        if (gentle && offense.active()) {
-            // Mandatory greeting reply without smile, closeness gain, or wiping an ongoing flight (wp-greet-1227 styles the voice/clip).
-            boolean bold = personality().boldness() >= 60 && !entity.mind().feeling().disciplined();
-            entity.getLookControl().setLookAt(player, 30, 30);
-            if (entity.status().reactions().threat().stage() == io.github.longshou.mcyukkuri.status.ThreatReaction.Stage.NONE) {
-                entity.showReaction(bold ? YukkuriAction.PUFF : YukkuriAction.TREMBLE,
-                        bold ? "down_angry" : "teary_frown", "", 30, FaceRules.Tier.MEDIUM, player);
-            }
-            GameplayLog.event(entity, "social", "greet reluctant player={} strength={} blows={} victim={}",
-                    player.getUUID(), Math.round(offense.strength() * 100) / 100f, offense.blows(), offense.victimKind());
             return Talked.APPLIED;
         }
         if (gentle && busyForTalk(entity.life().justWoken())) {

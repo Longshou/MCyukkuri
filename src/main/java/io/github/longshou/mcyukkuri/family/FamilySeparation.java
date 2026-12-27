@@ -26,7 +26,7 @@ final class FamilySeparation {
     private final KinAbsence absence;
     private final Headcount count;
     Headcount headcount() { return count; }
-    private boolean lost, desperate;
+    private boolean lost, desperate, lostCryPending;
     /** Child separation clock, farthest gap seen, danger flag, and whether the last reunion was strong enough for tears. */
     private int lostTicks;
     private double lostMaxDist;
@@ -278,6 +278,18 @@ final class FamilySeparation {
             boolean hiding = e.status().reactions().threat().hiding() || e.status().reactions().threat().stage() != ThreatReaction.Stage.NONE;
             long sinceSpoken = o.level().getGameTime() - lastReunionSpokenAt;
             if (!lost && wasLost && sinceSpoken >= KinReunion.REUNION_COOLDOWN) e.clearSpeechMatter("spotted:child_sees_parent");
+            if (!lost) lostCryPending = false;
+            else if (lostCryPending && !hiding && !e.grieving() && !o.disowned()) {
+                lostCryPending = false;
+                var facts = Facts.of("lost_parent").whenSpoken(spoken -> {
+                    if (!spoken) return;
+                    Headcount.cry(e);
+                    o.call().cried();
+                });
+                if (e.expedition().separated()) Performances.play(e, "fear.explore_lost", facts.stage("young"));
+                else Performances.play(e, "sad.child_lost", facts);
+                BirthStaging.tears(e);
+            }
             if(lost!=wasLost&&!e.grieving()&&!o.disowned()){
                 if(lost){
                     Vec3 braveGoal=null;
@@ -286,10 +298,13 @@ final class FamilySeparation {
                         if(braveGoal==null)braveGoal=lastParentAt;
                     }
                     if(o.startBraveHome(braveGoal)){
-                        if (!hiding) e.speakResolved("child_lost_brave",2,spoken->{if(spoken){Headcount.cry(e);o.call().cried();}});
+                        if (hiding) lostCryPending = true;
+                        else e.speakResolved("child_lost_brave",2,spoken->{if(spoken){Headcount.cry(e);o.call().cried();}});
                         GameplayLog.event(e,"family","child separation lost=true stage=BRAVE_HOME apart={} grace={} boldness={} selfControl={} attachment={}",
                                 lostTicks,grace,p.boldness(),p.selfControl(),p.attachment());
-                    }else if (!hiding) {
+                    }else if (hiding) {
+                        lostCryPending = true;
+                    } else {
                         var facts = Facts.of("lost_parent").whenSpoken(spoken -> {
                             if (!spoken) return;
                             Headcount.cry(e);
