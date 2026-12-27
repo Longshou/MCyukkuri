@@ -1,8 +1,4 @@
 const labels = {pass: '通过', fail: '不通过'};
-const reasonSets = {
-    motion: ['穿模', '动作僵硬', '节奏太快', '节奏太慢', '幅度太小', '幅度太大', '不像这个角色', '表情不对', '衔接突兀'],
-    art: ['穿模', '比例不对', '颜色不对', '风格不统一', '细节太少', '太粗糙', '不像设定', '看不清'],
-};
 const NOTE_LIMIT = 500;
 
 export async function api(path, options) {
@@ -28,7 +24,6 @@ export function formatTime(ts) {
 function showControls(target, record, onChange) {
     const id = target.dataset.verdictId;
     const title = target.dataset.title;
-    const reasonList = reasonSets[target.dataset.kind] ?? reasonSets.motion;
     let current = record;
 
     const status = el('output', {className: 'verdict-status'});
@@ -40,25 +35,20 @@ function showControls(target, record, onChange) {
     const row = el('div', {className: 'verdict-buttons', role: 'group'}, ...buttons);
     row.setAttribute('aria-label', '审阅结论');
 
-    const panel = el('form', {className: 'reasons-panel', hidden: true});
-    const legend = el('legend', {textContent: '哪里不对？（可多选）'});
-    const chips = reasonList.map(reason => {
-        const label = el('label', {className: 'chip'});
-        const box = el('input', {type: 'checkbox', value: reason});
-        label.append(box, el('span', {textContent: reason}));
-        return label;
-    });
-    const fieldset = el('fieldset', {}, legend, el('div', {className: 'chips'}, ...chips));
-    const note = el('textarea', {rows: 5, maxLength: NOTE_LIMIT, placeholder: '补充说明（可选，最多 500 字）'});
-    note.setAttribute('aria-label', '补充说明');
+    const note = el('textarea', {rows: 2, maxLength: NOTE_LIMIT, placeholder: '留言（可选，通过也能写）'});
+    note.setAttribute('aria-label', '留言');
     const counter = el('span', {className: 'note-count'});
-    const submit = el('button', {type: 'submit', textContent: '提交', className: 'primary'});
-    const cancel = el('button', {type: 'button', textContent: '取消'});
-    panel.append(fieldset, note, el('div', {className: 'panel-actions'}, submit, cancel, counter));
+    const saveNote = el('button', {type: 'button', textContent: '保存留言', className: 'save-note'});
+    const actions = el('div', {className: 'note-actions'}, saveNote, counter);
 
-    const boxes = () => chips.map(label => label.firstChild);
-    const updateCount = () => { counter.textContent = `${[...note.value].length} / ${NOTE_LIMIT}`; };
-    note.oninput = updateCount;
+    // What stands in the box and is not saved yet; a poll must not overwrite it.
+    const unsaved = () => note.value !== (current?.note ?? '');
+    const updateNote = () => {
+        counter.textContent = `${[...note.value].length} / ${NOTE_LIMIT}`;
+        saveNote.hidden = !current || !unsaved();
+        actions.hidden = saveNote.hidden && !note.value;
+    };
+    note.oninput = updateNote;
 
     function render() {
         passButton.setAttribute('aria-pressed', String(current?.verdict === 'pass'));
@@ -69,56 +59,40 @@ function showControls(target, record, onChange) {
             summary.append(el('strong', {textContent: text}));
             const reasons = current.reasons ?? [];
             if (reasons.length) summary.append(' ', ...reasons.map(r => el('span', {className: 'tag', textContent: r})));
-            if (current.note) summary.append(el('span', {className: 'note-text', textContent: current.note}));
         }
         summary.hidden = !current;
+        updateNote();
         onChange(current);
     }
 
-    function openPanel() {
-        const had = current?.verdict === 'fail' ? current : null;
-        for (const box of boxes()) box.checked = !!had?.reasons?.includes(box.value);
-        note.value = had?.note ?? '';
-        updateCount();
-        panel.hidden = false;
-        failButton.setAttribute('aria-expanded', 'true');
-        boxes()[0].focus();
-    }
-    function closePanel() {
-        panel.hidden = true;
-        failButton.setAttribute('aria-expanded', 'false');
-        failButton.focus();
-    }
-    async function save(body) {
-        for (const button of [...buttons, submit, cancel]) button.disabled = true;
+    async function save(verdict) {
+        const controls = [...buttons, note, saveNote];
+        for (const control of controls) control.disabled = true;
         status.textContent = '正在保存…';
         try {
             current = await api('/verdict', {method: 'POST',
-                headers: {'Content-Type': 'application/json'}, body: JSON.stringify({id, ...(title && {title}), ...body})});
+                headers: {'Content-Type': 'application/json'}, body: JSON.stringify({id, ...(title && {title}), verdict, note: note.value, reasons: []})});
             status.textContent = '';
-            panel.hidden = true;
+            note.value = current.note ?? '';
             render();
         } catch (error) {
             status.textContent = '保存失败。' + error.message;
         } finally {
-            for (const button of [...buttons, submit, cancel]) button.disabled = false;
+            for (const control of controls) control.disabled = false;
         }
     }
-    passButton.onclick = () => { panel.hidden = true; save({verdict: 'pass', note: '', reasons: []}); };
-    failButton.onclick = () => (panel.hidden ? openPanel() : closePanel());
-    cancel.onclick = closePanel;
-    panel.onkeydown = event => { if (event.key === 'Escape') closePanel(); };
-    panel.onsubmit = event => {
-        event.preventDefault();
-        save({verdict: 'fail', note: note.value, reasons: boxes().filter(box => box.checked).map(box => box.value)});
-    };
+    passButton.onclick = () => save('pass');
+    failButton.onclick = () => save('fail');
+    saveNote.onclick = () => save(current.verdict);
 
-    failButton.setAttribute('aria-expanded', 'false');
-    target.replaceChildren(row, status, summary, panel);
+    target.replaceChildren(row, status, summary, note, actions);
+    note.value = current?.note ?? '';
     render();
     return record => {
         if (!record || (current?.ts ?? '') >= record.ts) return; // Only a newer record: an older in-flight GET must not undo a save.
+        const keep = unsaved();
         current = record;
+        if (!keep) note.value = record.note ?? '';
         render();
     };
 }
