@@ -40,6 +40,7 @@ final class PredatorMigration {
     private long avoidHomeUntil;
     private Vec3 relocatingTo;
     private Vec3 pendingFollow;
+    private Vec3 lastRelocatedTo;
     private Vec3 offeredTarget;
     private String offeredReason;
     private long offeredUntil;
@@ -52,22 +53,26 @@ final class PredatorMigration {
 
     private ServerLevel level() { return (ServerLevel) animal.level(); }
 
-    private boolean eligible() {
+    private boolean eligibleForFollow() {
         return EcologyRoutines.predator(animal) && animal.isAlive() && !animal.inert()
-                && animal.status().identity().wild() && animal.family().adult()
-                && !animal.childhood().nestling() && !HumanCommerce.protectedAnimal(animal)
-                && !animal.pet().isPet()
+                && animal.status().identity().wild() && !animal.childhood().nestling()
+                && !HumanCommerce.protectedAnimal(animal) && !animal.pet().isPet()
                 && life.order() != PredatorLife.Order.PEACEFUL && life.order() != PredatorLife.Order.RETURN;
     }
 
+    private boolean eligible() {
+        return eligibleForFollow() && animal.family().adult();
+    }
+
     void clock() {
-        if (!eligible() || animal.tickCount % 100 != 0) return;
+        if (!eligibleForFollow() || animal.tickCount % 100 != 0) return;
         long now = level().getGameTime();
         if (lastMealAt == 0L) lastMealAt = now;
         long dt = lastSampleAt == 0L ? 0L : Math.min(400L, Math.max(0L, now - lastSampleAt));
         lastSampleAt = now;
-        if (abandonedHome != null && now >= avoidHomeUntil) abandonedHome = null;
-        if (dt == 0L || relocatingTo != null) return;
+        if (abandonedHome != null && now >= avoidHomeUntil) { abandonedHome = null; lastRelocatedTo = null; }
+        checkLateFollow();
+        if (!eligible() || dt == 0L || relocatingTo != null) return;
         long dayTime = level().getDayTime();
         long day = dayTime / 24000L;
         if (level().isNight() && dayTime % 24000L >= 14500L && day != lastNightDay
@@ -101,11 +106,37 @@ final class PredatorMigration {
         return abandonedHome.closerThan(site, PredatorMigrationBalance.MIN_SHIFT - 4) ? 100.0 : 0.0;
     }
 
+    private void checkLateFollow() {
+        if (pendingFollow != null || relocatingTo != null) return;
+        var myHome = animal.life().homeStand();
+        if (myHome == null) return;
+        var partnerId = animal.family().partner();
+        if (partnerId != null && level().getEntity(partnerId) instanceof YukkuriEntity mate && mate.isAlive()) {
+            var mm = mate.predator().migration();
+            if (mm.lastRelocatedTo != null && myHome.equals(mm.abandonedHome)) {
+                follow(mm.lastRelocatedTo, myHome);
+                return;
+            }
+        }
+        if (animal.childhood().shouldStayWithParents()) {
+            for (var pid : new java.util.UUID[]{animal.family().mother(), animal.family().father()}) {
+                if (pid != null && level().getEntity(pid) instanceof YukkuriEntity parent && parent.isAlive()) {
+                    var pm = parent.predator().migration();
+                    if (pm.lastRelocatedTo != null && myHome.equals(pm.abandonedHome)) {
+                        follow(pm.lastRelocatedTo, myHome);
+                        return;
+                    }
+                }
+            }
+        }
+    }
+
     void follow(Vec3 target, BlockPos oldHome) {
-        if (!eligible() || target == null) return;
+        if (!eligibleForFollow() || target == null) return;
         long now = level().getGameTime();
         if (oldHome != null && oldHome.equals(animal.life().homeStand())) {
             abandonedHome = oldHome.immutable();
+            lastRelocatedTo = target;
             avoidHomeUntil = now + AVOID_OLD_TICKS;
             animal.life().releaseHome();
         }
@@ -118,7 +149,7 @@ final class PredatorMigration {
     }
 
     void offer(List<Desire> out) {
-        if (relocatingTo != null || !eligible() || !life.hasAirExit()
+        if (relocatingTo != null || !eligibleForFollow() || !life.hasAirExit()
                 || animal.life().energy() < PredatorNeeds.TIRED || animal.life().isSleeping()) return;
         if (pendingFollow != null) {
             Vec3 target = pendingFollow;
@@ -128,6 +159,7 @@ final class PredatorMigration {
             });
             return;
         }
+        if (!eligible()) return;
         long now = level().getGameTime();
         if (offeredTarget != null && now < offeredUntil) {
             Vec3 target = offeredTarget;
@@ -226,6 +258,7 @@ final class PredatorMigration {
         BlockPos oldHome = animal.life().homeStand();
         if (oldHome != null) {
             abandonedHome = oldHome.immutable();
+            lastRelocatedTo = target;
             avoidHomeUntil = now + AVOID_OLD_TICKS;
             animal.life().releaseHome();
         }
@@ -240,9 +273,8 @@ final class PredatorMigration {
         }
         for (var childId : FamilyData.get(level()).children(animal.getUUID())) {
             if (level().getEntity(childId) instanceof YukkuriEntity child && child.isAlive()
-                    && !child.childhood().nestling() && child.childhood().shouldStayWithParents()
-                    && oldHome != null && oldHome.equals(child.life().homeStand())) {
-                child.life().releaseHome();
+                    && !child.childhood().nestling() && child.childhood().shouldStayWithParents()) {
+                child.predator().migration().follow(target, oldHome);
             }
         }
         GameplayLog.event(animal, "predator", "relocation begin from={} to={} reason={}",
@@ -276,14 +308,26 @@ final class PredatorMigration {
     }
 
     void save(CompoundTag tag) {
-        if (hungryNights == 0.0 && emptyFlights == 0 && lastMealAt == 0L && abandonedHome == null) return;
+        if (hungryNights == 0.0 && emptyFlights == 0 && lastMealAt == 0L && abandonedHome == null
+                && pendingFollow == null && lastNightDay < 0) return;
         var data = new CompoundTag();
         data.putDouble("HungryNights", hungryNights);
         data.putInt("EmptyFlights", emptyFlights);
         data.putLong("LastMealAt", lastMealAt);
+        if (lastNightDay >= 0) data.putLong("LastNightDay", lastNightDay);
         if (abandonedHome != null) {
             data.putLong("AbandonedHome", abandonedHome.asLong());
             data.putLong("AvoidHomeUntil", avoidHomeUntil);
+            if (lastRelocatedTo != null) {
+                data.putDouble("RelocatedToX", lastRelocatedTo.x);
+                data.putDouble("RelocatedToY", lastRelocatedTo.y);
+                data.putDouble("RelocatedToZ", lastRelocatedTo.z);
+            }
+        }
+        if (pendingFollow != null) {
+            data.putDouble("FollowX", pendingFollow.x);
+            data.putDouble("FollowY", pendingFollow.y);
+            data.putDouble("FollowZ", pendingFollow.z);
         }
         tag.put("Migration", data);
     }
@@ -293,11 +337,14 @@ final class PredatorMigration {
         hungryNights = Math.max(0.0, data.getDouble("HungryNights"));
         emptyFlights = Math.max(0, data.getInt("EmptyFlights"));
         lastMealAt = Math.max(0L, data.getLong("LastMealAt"));
+        lastNightDay = data.contains("LastNightDay") ? data.getLong("LastNightDay") : -1;
         abandonedHome = data.contains("AbandonedHome") ? BlockPos.of(data.getLong("AbandonedHome")) : null;
         avoidHomeUntil = Math.max(0L, data.getLong("AvoidHomeUntil"));
+        lastRelocatedTo = data.contains("RelocatedToX")
+                ? new Vec3(data.getDouble("RelocatedToX"), data.getDouble("RelocatedToY"), data.getDouble("RelocatedToZ")) : null;
+        pendingFollow = data.contains("FollowX")
+                ? new Vec3(data.getDouble("FollowX"), data.getDouble("FollowY"), data.getDouble("FollowZ")) : null;
         lastSampleAt = 0L;
-        lastNightDay = -1;
         relocatingTo = null;
-        pendingFollow = null;
     }
 }

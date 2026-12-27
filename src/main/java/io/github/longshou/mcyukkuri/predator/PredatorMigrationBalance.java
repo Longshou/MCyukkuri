@@ -43,6 +43,7 @@ final class PredatorMigrationBalance {
 
         String blocked = "";
         if (in.ticksSinceMeal() < RECENT_MEAL_COOLDOWN) blocked = "recent_meal";
+        else if (in.hasNestling()) blocked = "nestling";
         else if (in.nutrition() < 10.0 || in.energy() < 20.0 || in.healthRatio() < 0.25) blocked = "too_weak";
 
         double emptyPush = Math.min(0.75, Math.max(0, in.emptyFlights()) * (0.18 + 0.06 * cleverNorm));

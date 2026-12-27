@@ -30,9 +30,14 @@ class PredatorMigrationBalanceTest {
     @Test void nestlingAndWeaknessHoldPredatorBack() {
         var nestling = PredatorMigrationBalance.evaluate(new PredatorMigrationBalance.Inputs(
                 2.0, 3, 28000, true, false, false, 50, 50, 50, 35, 80, 1.0));
+        var starvingWithNestling = PredatorMigrationBalance.evaluate(new PredatorMigrationBalance.Inputs(
+                6.0, 10, 90000, true, false, false, 95, 95, 10, 35, 80, 1.0));
         var weak = PredatorMigrationBalance.evaluate(new PredatorMigrationBalance.Inputs(
                 4.0, 8, 60000, false, false, false, 80, 80, 20, 5, 10, 0.2));
         assertFalse(nestling.leave());
+        assertEquals("nestling", nestling.blockedReason());
+        assertFalse(starvingWithNestling.leave());
+        assertEquals("nestling", starvingWithNestling.blockedReason());
         assertFalse(weak.leave());
         assertEquals("too_weak", weak.blockedReason());
     }
