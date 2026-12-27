@@ -26,7 +26,7 @@ import urllib.parse
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ('docs/FEATURES.md', 'docs/features/*.md', 'docs/TODO.md', 'docs/roles/*.md', 'AGENTS.md', 'scripts/README.md',
-        'art/CATALOG.md', 'wiki/**/*.md')
+        'art/CATALOG.md', 'wiki/**/*.md', 'wiki/llms.txt')
 SCENE_DOCS = {'docs/FEATURES.md', 'docs/TODO.md'}
 SCENE_NUMBERS = 'scripts/museum_scene_numbers.json'
 WATCH = 'scripts/playtest_watch.json'

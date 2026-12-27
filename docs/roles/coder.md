@@ -30,7 +30,7 @@
 
 ## 2. 演出与试玩场景
 
-- 设计行为、反应、场景或台词前先读对应[设定卡](../../wiki/setting/README.md)；卡片没答到或与代码不符的写进报告。
+- 设计行为、反应、场景或台词前先读对应[设定卡](../../wiki/setting/README.md)；卡片没答到或与代码不符的写进报告；任务书没写做法、要自己出方案的，先报总负责人向用户说明，不直接动手。
 - 玩家可见瑕疵必须杜绝；表情与演出遵循[演出准则](../PERFORMANCE_RULES.md)，库里不满足时按[美术需求](art.md)在报告申报。
 - 试玩场景源在 `scripts/museum_*.py`（生活区在 `scripts/museum_scenarios_parts/15_life_areas.py`）：一场一出戏、真实起点（不用 `NoAI`、不指定 Goal、不写死结果）、动手步骤写进 `scripts/museum_steps.json`；`M` 菜单只列生活区与未通过试玩卡。改动后跑 `<py> scripts/check_museum_pack.py` 与 `<py> scripts/smoke_museum.py --layout <场景>`。
 

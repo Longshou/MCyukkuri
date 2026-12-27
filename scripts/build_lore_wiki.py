@@ -1,6 +1,8 @@
 """Build the local text wiki (setting cards, lore, novels, community pages, picture references) as static HTML.
 
     <py> scripts/build_lore_wiki.py [--out DIR]     # default: main checkout `.local/previews/lore/`
+    <py> scripts/build_lore_wiki.py --topic human   # one subject as plain text: card, works, original lines, panels
+    <py> scripts/build_lore_wiki.py --find 词 词     # the pages, facts and panels that hold every word
 
 Reads `wiki/**/*.md`, `docs/features/`, `wiki/facts.json`, `wiki/novel-reading/cards.json` and
 `wiki/art-references/uses.json`. Originals kept for offline reading (`.local/novels/html/`, `.local/fandom/pages/`) are
@@ -569,6 +571,29 @@ class Site:
         for name in ('style.css', 'app.js'):
             shutil.copyfile(ROOT / 'preview/lore' / name, self.out / name)
 
+    def topic(self, card):
+        print(read(ROOT / f'wiki/setting/{card}.md').strip())
+        facts = [f for f in self.facts if f['topic'] == card]
+        for origin, head in (('L36', 'L36 讲堂'), ('hakkei', '八景'), ('common', '多部作品'), ('single', '单部作品')):
+            rows = [f for f in facts if f['origin'] == origin]
+            if rows:
+                print(f'\n## {head}\n')
+            for f in rows:
+                who = '' if f['who'] in ('全部', '油库里', '') else f['who'] + '：'
+                print(f"- {who}{f['fact']}（{f['page'].removeprefix('wiki/')}）")
+        works = {PurePosixPath(f['page']).stem for f in facts}
+        lines = [r for r in self.evidence['passages'] + self.evidence['speech'] if r['source'] in works]
+        if lines:
+            print('\n## 原句\n')
+        for r in lines[:40]:
+            print(f"- {r['source']} {r['situation']}：{r['text']}（{r.get('zh_gloss') or ''}）")
+        names = {b['id']: b['name'] for b in self.uses['behaviours']}
+        shots = [p for p in self.panels if p.get('card') == card]
+        if shots:
+            print('\n## 画格\n')
+        for p in shots:
+            print(f"- {names[p['id']]}：{p['what']}（{p['image']} box={p['box']} {p['status']}）")
+
     def find(self, words):
         self.articles()
         self.community_pages()
@@ -607,11 +632,14 @@ class Site:
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument('--topic', choices=CARDS, help='print everything on one setting card as plain text')
     ap.add_argument('--find', nargs='+', metavar='WORD', help='print the entries that hold every word, best first, instead of building')
     ap.add_argument('--out', type=Path, default=MAIN / '.local/previews/lore')
     args = ap.parse_args()
     site = Site(args.out.resolve())
-    if args.find:
+    if args.topic:
+        site.topic(args.topic)
+    elif args.find:
         site.find(args.find)
     else:
         print(json.dumps(site.build(), ensure_ascii=False))
