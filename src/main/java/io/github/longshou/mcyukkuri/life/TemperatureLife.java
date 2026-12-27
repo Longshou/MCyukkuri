@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.life;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import io.github.longshou.mcyukkuri.status.Sky;
 import io.github.longshou.mcyukkuri.status.Sneeze;
 import io.github.longshou.mcyukkuri.status.SneezeRules;
 

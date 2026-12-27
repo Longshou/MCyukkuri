@@ -471,7 +471,7 @@ public final class WeatherReaction {
         GameplayLog.limited(y, "weather", "flood.hold", 400,
                 "flood flight ended reason={} stallTicks={} at={} water={} count={}",
                 reason, floodProgress.stallTicks(), y.blockPosition().toShortString(), water.toShortString(), floodRefusedCount);
-        y.showReaction("afraid", "afraid", FaceRules.Tier.HIGH);
+        y.showReaction("afraid", "afraid", FaceRules.Tier.MEDIUM);
         y.family().carry().endFlight();
         end();
     }
