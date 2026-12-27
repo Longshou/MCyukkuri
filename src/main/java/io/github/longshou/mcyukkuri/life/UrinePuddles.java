@@ -149,7 +149,6 @@ public final class UrinePuddles {
         var list = LEVELS.get(event.getLevel());
         if (list == null || list.isEmpty()) return;
         long chunk = event.getPos().toLong();
-        ServerPlayer player = event.getPlayer();
         for (var p : list) {
             if (chunkOf(p.position) == chunk)
                 player.connection.send(new ClientboundCustomPayloadPacket(payloadOf(p)));
