@@ -121,7 +121,7 @@ public final class EgressGoal extends DriveGoal {
         long now = level().getGameTime();
         if (now < nextProbeAt) return;
         boolean fruitless = entity.forage().fruitlessSearch();
-        if (!fruitless && stuckTicks < EgressPolicy.STUCK_TRIGGER_TICKS) return;
+        if (!fruitless && (stuckTicks < EgressPolicy.STUCK_TRIGGER_TICKS || entity.life().nutrition() >= EgressPolicy.STARVING_FALLBACK)) return;
         if (!SearchBudget.take(level(), entity, Purpose.FORAGE)) {
             nextProbeAt = now + 20;
             return;
@@ -140,8 +140,8 @@ public final class EgressGoal extends DriveGoal {
                 if (!level.hasChunkAt(x, z)) continue;
                 int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
                 var cand = new BlockPos(x, y, z);
-                if (Math.abs(cand.getY() - here.getY()) > 6 || cand.distManhattan(here) < 4) continue;
-                if (!level.getFluidState(cand).isEmpty() || !level.getFluidState(cand.below()).isEmpty()) continue;
+                if (Math.abs(cand.getY() - here.getY()) > 3 || cand.distManhattan(here) < 4) continue;
+                if (!NaturalShelter.stand(level, cand) || isRoofAboveAir(level, cand)) continue;
                 if (!level.canSeeSky(cand)) continue;
                 tested++;
                 if (!entity.life().reachable(cand, false)) {
@@ -154,6 +154,16 @@ public final class EgressGoal extends DriveGoal {
         probeFoundBlocked = foundAim != null;
         cachedAim = foundAim;
         cachedDig = foundAim != null ? pickSoftBlock(level, here, foundAim) : null;
+    }
+
+    /** True when open air lies underneath {@code cand}'s floor (a shed roof, overhang, or canopy rather than solid ground). */
+    private static boolean isRoofAboveAir(ServerLevel level, BlockPos cand) {
+        for (int dy = 2; dy <= 6; dy++) {
+            var below = cand.below(dy);
+            if (!level.hasChunkAt(below)) return false;
+            if (clear(level, below)) return true;
+        }
+        return false;
     }
 
     private static boolean clear(ServerLevel level, BlockPos pos) {
@@ -211,7 +221,7 @@ public final class EgressGoal extends DriveGoal {
     }
 
     private EgressPolicy.StepKind currentStep() {
-        if (!EgressPolicy.shouldAttemptEgress(entity.forage().fruitlessSearch(), stuckTicks, probeFoundBlocked))
+        if (!EgressPolicy.shouldAttemptEgress(entity.forage().fruitlessSearch(), stuckTicks, entity.life().nutrition(), probeFoundBlocked))
             return EgressPolicy.StepKind.NONE;
         var kind = EgressPolicy.chooseAction(EventHooks.canEntityGrief(level(), entity), canDigBody(),
                 cachedDig != null, hasNearbyKin(), entity.life().energy(), entity.life().nutrition());

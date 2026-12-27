@@ -158,7 +158,7 @@ public final class WeatherReaction {
         } else if (now - lastWetOpenAt > 200) {
             rainStartedAt = -1;
         }
-        sky = Reactions.prey(y) ? Sky.atBody(y) : Sky.CLEAR;
+        sky = Reactions.weatherListener(y) ? Sky.atBody(y) : Sky.CLEAR;
         if (floodRefusedOrigin != null && (!floodRefusedOrigin.equals(y.blockPosition()) || approachingWater(3) == null)) {
             floodRefusedOrigin = floodRefusedWater = null;
             floodRefusedCount = 0;
@@ -233,6 +233,7 @@ public final class WeatherReaction {
                 || e.mind().feeling().kind() == EmotionCourse.Kind.TERROR && e.mind().feeling().about() != null
                 || threat.stage() != ThreatReaction.Stage.NONE || threat.holdingStance()) return "participation";
         if (e.duty().claimed()) return "duty";
+        if (e.predator().active()) return "predator";
         if (e.family().active()) return "family";
         if (e.dailyLife().active()) return "daily";
         if (e.social().active()) return "social";
@@ -258,7 +259,7 @@ public final class WeatherReaction {
     /** Pure: what it would do now (NONE when nothing; RUN stands for any shelter run, whether or not a cover is known yet). Commits nothing. */
     Stage wouldStart() {
         long now = y.level().getGameTime();
-        if (!Reactions.free(y) || y.isPanicking()) return Stage.NONE;
+        if (!Reactions.freeForWeather(y) || y.isPanicking()) return Stage.NONE;
         // A swimmer wading in for her own hat is going to the water on purpose.
         var floodWater = y.social().ownsBodyInWater() ? null : approachingWater(3);
         if (floodWater != null && !(y.blockPosition().equals(floodRefusedOrigin) && floodWater.equals(floodRefusedWater)))
@@ -267,6 +268,7 @@ public final class WeatherReaction {
         if (bothered()) return y.social().fetchingOwnHat() ? Stage.NONE : Stage.RUN;
         if (BehaviorContinuity.emergency(y) || y.life().isSleeping() || !y.onGround()) return Stage.NONE;
         if (y.life().wetness() >= SHAKE_WETNESS && now >= shakeAfter && !y.duty().claimed()) return Stage.SHAKE;
+        if (y.profile().dangerToYukkuri()) return Stage.NONE;
         if (!pressing() && !y.duty().claimed() && y.level().isRaining() && Sky.sheltered(y) && suitor() != null) return Stage.HUDDLE;
         if (now < huddleAfter || pressing() || !Sky.sheltered(y) || !shaken() || busy(y) != null) return Stage.NONE;
         return Stage.HUDDLE;
@@ -289,7 +291,7 @@ public final class WeatherReaction {
     }
     boolean keeps() {
         if (stage == Stage.NONE) return false;
-        if (!Reactions.free(y) || y.isPanicking()) return false;
+        if (!Reactions.freeForWeather(y) || y.isPanicking()) return false;
         if (stage == Stage.FLOOD) return true;
         if (stage == Stage.RUN || stage == Stage.SEARCH)
             return (y.level().isRaining() || y.habitat().leaking()) && !y.social().fetchingOwnHat();

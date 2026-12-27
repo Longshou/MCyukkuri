@@ -4,7 +4,8 @@ package io.github.longshou.mcyukkuri.settlement;
 public final class EgressPolicy {
     public enum StepKind { NONE, DIG, CALL }
 
-    public static final float HUNGER_TRIGGER = 35f;
+    public static final float HUNGER_TRIGGER = 25f;
+    public static final float STARVING_FALLBACK = 15f;
     public static final float MIN_DIG_ENERGY = 8f;
     public static final int STUCK_TRIGGER_TICKS = 160;
 
@@ -13,20 +14,22 @@ public final class EgressPolicy {
                                         boolean hasNearbyKin, float energy, float nutrition) {
         if (nutrition >= HUNGER_TRIGGER) return StepKind.NONE;
         if (canGrief && canDigBody && hasSoftBlock && energy >= MIN_DIG_ENERGY) return StepKind.DIG;
-        if (hasNearbyKin || nutrition < 20f) return StepKind.CALL;
+        if (hasNearbyKin || nutrition < STARVING_FALLBACK) return StepKind.CALL;
         return StepKind.NONE;
     }
 
-    /** Continuous urgency for getting out, higher than ordinary graze while yielding to immediate danger. */
+    /** Continuous urgency for getting out: digging outranks graze (46..68); calling stays below graze (28..32). */
     public static double desire(float nutrition, int stuckTicks, boolean canDig) {
         if (nutrition >= HUNGER_TRIGGER) return 0;
-        double base = canDig ? 46.0 : 40.0;
-        return Math.clamp(base + (HUNGER_TRIGGER - nutrition) * 0.4 + Math.min(Math.max(stuckTicks, 0), 400) * 0.02, base, 68.0);
+        double hunger = Math.max(0.0, HUNGER_TRIGGER - nutrition);
+        double stuck = Math.min(Math.max(stuckTicks, 0), 400);
+        if (canDig) return Math.clamp(46.0 + hunger * 0.6 + stuck * 0.02, 46.0, 68.0);
+        return Math.clamp(28.0 + hunger * 0.12 + stuck * 0.005, 28.0, 32.0);
     }
 
-    /** True once the body has evidence it is cut off from outside ground. */
-    public static boolean shouldAttemptEgress(boolean fruitless, int stuckTicks, boolean hasUnreachableOutside) {
-        return hasUnreachableOutside && (fruitless || stuckTicks >= STUCK_TRIGGER_TICKS);
+    /** True once the body has evidence it is cut off from ground-level outside air (empty food search, or starving and pinned). */
+    public static boolean shouldAttemptEgress(boolean fruitless, int stuckTicks, float nutrition, boolean hasUnreachableOutside) {
+        return hasUnreachableOutside && (fruitless || stuckTicks >= STUCK_TRIGGER_TICKS && nutrition < STARVING_FALLBACK);
     }
 
     private EgressPolicy() {}
