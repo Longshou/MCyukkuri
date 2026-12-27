@@ -1,18 +1,17 @@
-﻿# Starts the Yukkuri playground (试玩场), the single in-game test world. Never compiles the mod.
+# Starts the Yukkuri playground (试玩场), the single in-game test world. Never compiles the mod.
 # (The file and the .cmd keep their old "museum" names so the habit and the runtime config stay valid.)
 #
 #   launcher.cmd            generate the world when it is missing or out of date, then start the game
 #   launcher.cmd -Fresh     always generate a brand-new world first (discards the old museum world)
 #   launcher.cmd -Resume    keep the installed world even if the generator changed
 #   launcher.cmd -Menu      open the Minecraft menu instead of the world
-#   launcher.cmd -Profile   record high-resolution client performance (settings=profile, 256m/30m)
-#   launcher.cmd -NoProfile disable automatic client JFR recording
+#   launcher.cmd -Profile   record client performance until the game closes
 #
 # The world is built from scripts/build_museum_full.py into .local/experimental-map/museum (replaced as a whole, never
 # repaired in place). The mod itself comes from the prepared CI runtime named in .local/experimental-map/museum-runtime.json
 # ("runtime", "java"; optional "python" for the interpreter that has nbtlib). Source and scene inputs must match the
 # selected CI commit before world generation. Command probes alone cannot detect older implementations of existing commands.
-param([switch]$Menu, [switch]$Fresh, [switch]$Resume, [switch]$Profile, [switch]$NoProfile)
+param([switch]$Menu, [switch]$Fresh, [switch]$Resume, [switch]$Profile)
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path $PSScriptRoot -Parent
 $taskRoot = Join-Path $projectRoot '.local/experimental-map'
@@ -98,27 +97,14 @@ $arguments = @(
     ('"-Dmcyukkuri.viewer=' + $viewerList + '"'),
     ('"-Dfml.modFolders=mcyukkuri%%' + (Join-Path $runtimeRoot 'mod') + '"')
 )
-$recordJfr = -not $NoProfile
-if ($recordJfr) {
-    try {
-        $recordingRoot = Join-Path $projectRoot '.local/reports/jfr'
-        $recordingRepo = Join-Path $recordingRoot 'repo'
-        New-Item -ItemType Directory -Force -Path $recordingRoot, $recordingRepo | Out-Null
-        Get-ChildItem -LiteralPath $recordingRoot -Filter '*.jfr' -File |
-            Sort-Object LastWriteTime, Name -Descending |
-            Select-Object -Skip 4 |
-            Remove-Item -Force -ErrorAction SilentlyContinue
-        $recording = Join-Path $recordingRoot "$stamp.jfr"
-        $jfrPreset = if ($Profile) { 'settings=profile,maxage=30m,maxsize=256m' } else { 'settings=default,maxage=20m,maxsize=128m' }
-        $arguments += @(
-            '-Dmcyukkuri.clientProfile=true',
-            ('"-XX:FlightRecorderOptions=repository=' + $recordingRepo + '"'),
-            ('"-XX:StartFlightRecording=name=mcyukkuri-client,' + $jfrPreset + ',disk=true,dumponexit=true,path-to-gc-roots=false,jdk.ClassLoad#enabled=true,jdk.ClassLoad#threshold=5ms,filename=' + $recording + '"')
-        )
-    } catch {
-        $recordJfr = $false
-        Write-Warning "Client JFR recording disabled: $_"
-    }
+if ($Profile) {
+    $recordingRoot = Join-Path $projectRoot '.local/reports/jfr'
+    New-Item -ItemType Directory -Force -Path $recordingRoot | Out-Null
+    $recording = Join-Path $recordingRoot "$stamp.jfr"
+    $arguments += @(
+        '-Dmcyukkuri.clientProfile=true',
+        ('"-XX:StartFlightRecording=name=mcyukkuri-client,settings=profile,dumponexit=true,maxage=30m,maxsize=256m,jdk.ClassLoad#enabled=true,jdk.ClassLoad#threshold=5ms,filename=' + $recording + '"')
+    )
 }
 $arguments += @(
     'net.neoforged.devlaunch.Main',
@@ -133,7 +119,7 @@ $session = @{
     stdout=(Join-Path $logRoot "$stamp.log"); stderr=(Join-Path $logRoot "$stamp.err.log")
     world=$world; gameRoot=$gameRoot; runtimeConfig=$runtimeConfig
 }
-if ($recordJfr) { $session.jfr = $recording }
+if ($Profile) { $session.jfr = $recording }
 $session | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $sessionFile -Encoding utf8
 $client = Start-Process -FilePath $javaExe -ArgumentList $arguments -WorkingDirectory $gameRoot -WindowStyle Normal -PassThru -RedirectStandardOutput (Join-Path $logRoot "$stamp.log") -RedirectStandardError (Join-Path $logRoot "$stamp.err.log")
 $session.pid = $client.Id
@@ -142,4 +128,4 @@ $session | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $sessionFile -Enco
 $session | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $processFile -Encoding utf8
 Write-Host "Starting the Yukkuri playground (PID $($client.Id)). First entry builds the fields (about a minute); you are teleported to the lobby when done."
 Write-Host "Logs: $logRoot\$stamp.log (runtime $($runtimeConfig.commit), CI $($runtimeConfig.run))"
-if ($recordJfr) { Write-Host "Client recording (written when Minecraft closes): $recording" }
+if ($Profile) { Write-Host "Client recording (written when Minecraft closes): $recording" }

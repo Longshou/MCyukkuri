@@ -85,7 +85,7 @@
 
 ## 试玩场生成
 
-- 根目录 `启动动作博物馆.cmd` 调 `launch_museum.ps1`：缺失或过期时经 `build_museum_full.py --install` 整库重建 `.local/experimental-map/museum`，开场前用 `playtest_list.py` 刷游戏内菜单（`playtest.json` 只留待看页未通过的试玩卡即「今天要看的」，`scenes.json` 只留四个「生活区」；审阅页 `/playtest` 仍走 `menu_payload()` 默认模式；其余场景仍留在世界里，用 `/yukkuri go <编号>` 直达）。启动时默认开启客户端 JFR 环形录制（`settings=default`、`128 MB / 20 min`，写入 `.local/reports/jfr/` 并保留最新 5 份；`-NoProfile` 关闭，`-Profile` 切为 `256 MB / 30 min`）。
+- 根目录 `启动动作博物馆.cmd` 调 `launch_museum.ps1`：缺失或过期时经 `build_museum_full.py --install` 整库重建 `.local/experimental-map/museum`，开场前用 `playtest_list.py` 刷游戏内菜单（`playtest.json` 只留待看页未通过的试玩卡即「今天要看的」，`scenes.json` 只留四个「生活区」；审阅页 `/playtest` 仍走 `menu_payload()` 默认模式；其余场景仍留在世界里，用 `/yukkuri go <编号>` 直达）。
 - 地形在 `museum_fields.py`（加工所见 `museum_plant_slice.py`），场景拆在 `scripts/museum_scenarios_parts/` 经 `museum_scenarios.py` 暴露，词汇在 `museum_dsl.py`，动作目录读 `viewer_catalog.json`（`museum_actions.py`）。
 - 编号记 `museum_scene_numbers.json` 只按场地末尾追加；`museum_scenarios.py` 与 `check_museum_pack.py` 离线核对编号、命令树与观察点。
 
