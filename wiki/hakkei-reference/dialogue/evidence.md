@@ -1,6 +1,6 @@
 # 作品对白证据
 
-[证据索引](../../reference-library/evidence.json) · [种族口吻](species-variants.md) · [成长与语言](growth-stages.md) · [分轴语料库](../../../art/dialogue/corpus/README.md)
+[证据索引](../../novel-reading/evidence.json) · [种族口吻](species-variants.md) · [成长与语言](growth-stages.md) · [分轴语料库](../../../art/dialogue/corpus/README.md)
 
 在索引的 `speech` 中按 `speaker` 的种族、阶段和状态，以及 `situation`、`habit` 查找。 `text` 保留刊载的日语或中文拼写，`language` 区分语言，`zh_gloss` 是日语引文的编辑释义。译页没有日语时只保留中文。作品卡和漫画原页在 `sources`；`locator` 标出场面或气泡位置。
 

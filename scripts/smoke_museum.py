@@ -44,6 +44,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 sys.dont_write_bytecode = True
+import busy
 import headless_server as server
 import life_census
 import scene_script
@@ -1215,6 +1216,46 @@ def main():
         parser.error('--repeat and --slots are at least 1; --layout takes no --repeat, --baseline or --compare; '
                      '--baseline excludes --compare; --as-played takes none of the three')
     source = server.ROOT if args.worktree is None else args.worktree.resolve(strict=True)
+    playing = busy.is_playing()
+    if (not args.baseline and not args.compare and not args.no_wait
+            and busy.should_route_colab(playing=playing) and busy.worktree_is_clean(source)):
+        reasons = ', '.join(busy.playing_reasons()) or 'forced'
+        print(f'busy: user is playing ({reasons}); routing smoke to Colab', flush=True)
+        cmd = [sys.executable, '-u', str(Path(__file__).resolve().parent / 'colab_smoke.py'),
+               '--worktree', str(source)]
+        if args.layout:
+            cmd.append('--layout')
+        if args.as_played:
+            cmd.append('--as-played')
+        if args.script:
+            cmd.append('--script')
+        if args.jfr:
+            cmd.append('--jfr')
+        if args.repeat and args.repeat != 1:
+            cmd += ['--repeat', str(args.repeat)]
+        if args.days is not None:
+            cmd += ['--days', str(args.days)]
+        if args.seed:
+            cmd += ['--seed', str(args.seed)]
+        cmd.extend(args.scenes)
+        env = {**os.environ, 'MCY_FORCE_COLAB': '1'}
+        proc = subprocess.Popen(cmd, cwd=source, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                text=True, encoding='utf-8', errors='replace')
+        unavailable = False
+        with proc.stdout:
+            for line in proc.stdout:
+                sys.stdout.write(line)
+                sys.stdout.flush()
+                if line.startswith('COLAB_UNAVAILABLE:'):
+                    unavailable = True
+        rc = proc.wait()
+        if not unavailable:
+            return rc
+        print('busy: Colab smoke unavailable; falling back to local (4 threads, idle priority, 1 slot)',
+              file=sys.stderr, flush=True)
+    if playing:
+        busy.apply_low_limits(playing=True)
+        args.slots = 1
     if args.baseline:
         commit = args.base_commit or git(source, 'merge-base', 'HEAD', 'origin/main')
         table = baseline(commit, args.scenes or None, args)
@@ -1272,7 +1313,7 @@ def main():
 
 
 if __name__ == '__main__':
-    server.below_normal_priority()
+    busy.apply_low_limits()
     started = time.monotonic()
     try:
         raise SystemExit(main())

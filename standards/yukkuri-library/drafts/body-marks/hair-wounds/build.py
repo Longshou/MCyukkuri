@@ -19,7 +19,7 @@ sys.path.insert(0,str(HERE.parent))
 import preview as source
 from materials import material
 from coverage import build_coverage, preview_table
-from dry_face import apply_style, face_boxes
+from dry_face import apply_style, body_skin, face_boxes
 from grading import read_rules, sample_damage, examples
 
 RECIPE=json.loads((HERE/'recipe.json').read_text(encoding='utf-8'))
@@ -99,11 +99,11 @@ def main():
     face_samples={};texture_inputs=[]
     for model in RECIPE['models']:
         model_data=json.loads((ROOT/f'src/main/resources/assets/mcyukkuri/yukkuri/{model}.json').read_text(encoding='utf-8'))
-        boxes=face_boxes(model_data)
+        boxes=face_boxes(model_data);skin=body_skin(model_data,Image.open(ROOT/f'src/main/resources/assets/mcyukkuri/textures/entity/{model}/neutral.png'))
         for path in sorted((ROOT/f'src/main/resources/assets/mcyukkuri/textures/entity/{model}').glob('*.png')):
             texture_inputs.append(path)
             for grade in [1,2,3]:
-                name=f'dry-face-{model}-{path.stem}-{grade}.png';image=apply_style(Image.open(path),boxes,path.stem,grade,lambda name,folder=path.parent:Image.open(folder/f'{name}.png').convert('RGBA') if (folder/f'{name}.png').is_file() else None)
+                name=f'dry-face-{model}-{path.stem}-{grade}.png';image=apply_style(Image.open(path),boxes,path.stem,grade,lambda name,folder=path.parent:Image.open(folder/f'{name}.png').convert('RGBA') if (folder/f'{name}.png').is_file() else None,skin)
                 buf=io.BytesIO();image.save(buf,format='PNG');textures[name]=buf.getvalue()
                 face_samples[name]=dict(model=model,expression=path.stem,grade=grade,scope='whole_body',boxes=boxes)
     for kind in KINDS:

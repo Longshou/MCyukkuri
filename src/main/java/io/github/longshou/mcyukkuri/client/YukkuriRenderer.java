@@ -404,6 +404,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
                 SplitHalfMesh.emitSplitPuff(entity, splitElapsed);
                 model.renderRemainsSkin(pose, buffers.getBuffer(RenderType.entityCutoutNoCullZOffset(splitLook.seam())), packedLight, overlay);
             }
+            if(!preview)PuffBreath.drawn(entity,model.drawnClip(),model.drawnSeconds());
             // Captured before anything else poses this shared model (stem fruits reuse it).
             PoseTap.body(entity,start,pose.last().pose(),partialTick);
             if(!preview)PlaytestMarkClient.observeBody(source,model,start,pose.last().pose(),partialTick,expression);

@@ -6,7 +6,7 @@
 
 运行版在 [recipe.json](recipe.json) 的 `sequences` 写一行，如 `"exercise_all": {"loop": true, "sequence": "exercise_vertical=2.4 → side_bend=2.4 → twist=2.4 → hop → hop → hop → hop → puff=3.2 → idle=0.4"}`。直接写 `hop → bow` 就按原时长接续，`=秒数` 指定该段时长，两个片段间单写秒数可留出额外过渡时间（见[库版体操](../../composite/exercise_all.json)）。各骨骼通道在前段末尾平滑接到后段起姿，缺少的通道用静止姿态，循环末帧回到首姿。单片段参数预设仍用 [lore 的 base](../lore/README.md#制作与导出)。
 
-单次鼓腮由 `puff_seconds` 控制。吸气轻微压缩，鼓起到标准体型的约 1.14 倍，保持期加入小幅呼吸与颤动，随后泄气并平滑回落。鼓腮每 0.02 秒采样，其余体操每 0.04 秒采样，最高跳点约为身体高度的 38%，伸展不超过 12%。落地补偿用 `support_part` 的支撑点（与 lore 导出和 `motion_gate.contact_gate` 共用），排除解剖部件与贴花卡片，避免透明卡角垫高身体。
+单次鼓腮由 `puff_seconds` 控制。先吸一口气压缩，分两口鼓起（第一口后顿一下，第二口略过冲），主要往两侧鼓（`peak`，宽大于高），保持期加入小幅呼吸与颤动，到 `burst` 标记时一下泄气瘪下去再回落；游戏在该标记处从嘴两侧喷出两小团白气（`client/PuffBreath`）。噗咕比拼四档的大小是这个幅度乘以演出行的强度，改 `peak` 时同步 `ContestOdds.PUFF_PEAK`。鼓腮每 0.02 秒采样，其余体操每 0.04 秒采样，最高跳点约为身体高度的 38%，伸展不超过 12%。落地补偿用 `support_part` 的支撑点（与 lore 导出和 `motion_gate.contact_gate` 共用），排除解剖部件与贴花卡片，避免透明卡角垫高身体。
 
 表情由 `expression_spans` 编排，进入鼓腮阶段切换至 `puff`（缺少时使用 `puff_open`），泄气阶段转入 `puff_open`，受伤哭脸优先。
 

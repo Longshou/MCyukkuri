@@ -191,14 +191,16 @@ public final class ContestOdds {
     }
 
     /**
-     * The widest a body's footprint grows at puff size {@code size} (1..{@link #PUFF_SIZES}): the puff clip's peak scale (1.14) at each
-     * row's intensity (0.70, 1.15, 1.65, 2.20 in {@code anger_contest_puff_1..4}), the same factor the model shows (1.10 to 1.31).
+     * The widest a body's footprint grows at puff size {@code size} (1..{@link #PUFF_SIZES}): the puff clip's peak scale ({@link #PUFF_PEAK}
+     * wider) at each row's intensity ({@code anger_contest_puff_1..4}), the same factor the model shows (1.18 to 1.50).
      */
     public static double puffScale(int size) {
-        return 1 + .14 * PUFF_INTENSITY[size - 1];
+        return 1 + PUFF_PEAK * PUFF_INTENSITY[size - 1];
     }
 
-    private static final double[] PUFF_INTENSITY = {.70, 1.15, 1.65, 2.20};
+    /** How much wider the puff clip swells a body (contact-safe recipe, {@code puff.peak}). */
+    static final double PUFF_PEAK = .28;
+    private static final double[] PUFF_INTENSITY = {.65, 1.0, 1.35, 1.8};
 
     /** The centre distance at which two bodies, each swollen to its own biggest puff, still stand clear of each other by {@link #PUFF_ROOM}. */
     public static double puffStand(double widthA, int capA, double widthB, int capB) {

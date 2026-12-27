@@ -1,7 +1,7 @@
 # 宠物油的生活与襁褓
 
 本页收录宠物油与人类共同生活的作品记录（进入家庭、品系驯养、抚摸、襁褓衣物、饮食清洁、居室作息、玩耍、节庆、留守、外出、医疗与离别），正文用 **A**（具体作品）、**W**（社区综述）、**I**（跨作品归纳）、**P**（项目采用与开发参考）区分来源边界，不同作品彼此保留独立版本。
-关联专题见[Wiki 总入口](README.md)、[树叶襁褓资源](leaf-swaddle.md)、[徽章专题](badges.md)、[日常生态](ecology-daily-life.md)、[幼体照料与发育](hakkei-reference/lore/juvenile-rearing.md)、[全领域生活主题索引](life-settings-coverage.md)与[游戏参考库](reference-library/README.md)。
+关联专题见[Wiki 总入口](README.md)、[树叶襁褓资源](leaf-swaddle.md)、[徽章专题](badges.md)、[日常生态](ecology-daily-life.md)、[幼体照料与发育](hakkei-reference/lore/juvenile-rearing.md)、[全领域生活主题索引](life-settings-coverage.md)与[游戏参考库](art-references/README.md)。
 现行游戏实现见[宠物店、徽章与宠物培育](../docs/features/pets-and-shop.md#宠物店徽章与宠物培育)、[基础生活与饲养操作](../docs/features/care-and-life.md#基础生活与饲养操作)、[消耗品与胎生](../docs/features/family-and-breeding.md#消耗品与胎生)及[情绪链](../docs/features/behavior-and-mind.md#情绪链)。
 
 ## 进入家庭与身份
@@ -67,9 +67,9 @@
 
 **A** [EH32 第 5–6 页](art-references/ehentai/works/EH32.md)写如厕学习、失败后的低落与厕所清洁。[N29](novel-reading/cards/N29.md)则写个体失能后由主人擦拭和勺喂，呈现两种不同的照料情境。
 
-**A** [EH34 第 13 页附录](art-references/ehentai/images/EH34/013.webp)将衣物结构与如厕连接，连身试作因脱衣困难或开孔周围沾污而改版，分体款可脱下下半部；如厕尚在学习的个体可只穿头罩。
+**A** [EH34 第 13 页附录](art-references/ehentai/works/EH34.md)将衣物结构与如厕连接，连身试作因脱衣困难或开孔周围沾污而改版，分体款可脱下下半部；如厕尚在学习的个体可只穿头罩。
 
-**A** [第 17 页上格](art-references/ehentai/images/EH34/017.webp)画四只幼体只穿头罩，在长方形厕所内排泄并得到亲代肯定，补充了如厕时的实际穿戴状态。
+**A** [第 17 页上格](art-references/ehentai/works/EH34.md)画四只幼体只穿头罩，在长方形厕所内排泄并得到亲代肯定，补充了如厕时的实际穿戴状态。
 
 **W（成体也可能发生情绪相关的意外排泄）** 高优先级综述 [L36 No. 11518802](https://komicolle.org/c/40720#r11518802)称，强烈情绪起伏会使油库里不自觉排泄，这种表现连成体也很常见。可将情绪变化、意外排泄和后续清理作为连续的生活场景。
 
