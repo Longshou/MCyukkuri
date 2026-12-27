@@ -51,11 +51,11 @@ class WaterEntryTest {
     }
 
     @Test void waterfallEdgesAreRefusedForDrinkingAndFlowingWaterKeepsSwimmingInsteadOfWalking() {
-        assertEquals(true, LifeHome.safeDrinkWater(true, false));
-        assertEquals(false, LifeHome.safeDrinkWater(true, true));
-        assertEquals(false, LifeHome.safeDrinkWater(false, false));
-        assertEquals(true, EscapeWater.walkOutAllowed(false, false));
-        assertEquals(true, EscapeWater.walkOutAllowed(true, true));
-        assertEquals(false, EscapeWater.walkOutAllowed(true, false));
+        assertEquals(true, WaterDistress.BankFooting.safeDrinkWater(true, false));
+        assertEquals(false, WaterDistress.BankFooting.safeDrinkWater(true, true));
+        assertEquals(false, WaterDistress.BankFooting.safeDrinkWater(false, false));
+        assertEquals(true, WaterDistress.BankFooting.walkOutAllowed(false, false));
+        assertEquals(true, WaterDistress.BankFooting.walkOutAllowed(true, true));
+        assertEquals(false, WaterDistress.BankFooting.walkOutAllowed(true, false));
     }
 }

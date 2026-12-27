@@ -327,6 +327,7 @@ final class YukkuriGoals {
         executor(presentationGoals.bind(PresentationGoals.FORAGE_TRIP, owner.forageTrip()));
         forage = new ForageGoal(owner);
         executor(presentationGoals.bind(PresentationGoals.FORAGE, forage));
+        executor(new io.github.longshou.mcyukkuri.settlement.EgressGoal(owner));
         owner.createTreasure();
         executor(presentationGoals.bind(PresentationGoals.TREASURE, owner.treasure()));
         owner.createCannibalism();

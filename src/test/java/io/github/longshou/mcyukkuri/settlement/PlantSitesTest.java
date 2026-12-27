@@ -41,19 +41,19 @@ class PlantSitesTest {
     }
 
     @Test void hungerAndSightingAgeShrinkAndLapseThreatZone() {
-        long fade = ForageThreat.fadeTicks(1, 24000);
+        long fade = PlantSites.fadeTicks(1, 24000);
         assertEquals(24000L, fade);
-        assertEquals(144000L, ForageThreat.fadeTicks(10, 24000));
-        // Fresh and fed: full 10-block exclusion.
-        assertTrue(ForageThreat.excludes(1, 8, 0, 25f, 0, fade));
-        // Hungry (half of URGENT=20): shrinks to 5 blocks.
-        assertFalse(ForageThreat.excludes(1, 8, 0, 10f, 0, fade));
-        assertTrue(ForageThreat.excludes(1, 4, 0, 10f, 0, fade));
+        assertEquals(144000L, PlantSites.fadeTicks(10, 24000));
+        // Fresh and fed (URGENT=30): full 10-block exclusion.
+        assertTrue(PlantSites.excludes(1, 8, 0, 30f, 30f, 0, fade));
+        // Hungry (half of URGENT=30): shrinks to 5 blocks.
+        assertFalse(PlantSites.excludes(1, 8, 0, 15f, 30f, 0, fade));
+        assertTrue(PlantSites.excludes(1, 4, 0, 15f, 30f, 0, fade));
         // Starving: ventures anywhere.
-        assertFalse(ForageThreat.excludes(5, 0, 0, 0f, 0, fade));
+        assertFalse(PlantSites.excludes(5, 0, 0, 0f, 30f, 0, fade));
         // Aging sighting shrinks smoothly even while fed, and lapses cleanly at fadeTicks.
-        assertFalse(ForageThreat.excludes(1, 8, 0, 25f, fade / 2, fade));
-        assertTrue(ForageThreat.excludes(1, 4, 0, 25f, fade / 2, fade));
-        assertFalse(ForageThreat.excludes(1, 0, 0, 25f, fade, fade));
+        assertFalse(PlantSites.excludes(1, 8, 0, 30f, 30f, fade / 2, fade));
+        assertTrue(PlantSites.excludes(1, 4, 0, 30f, 30f, fade / 2, fade));
+        assertFalse(PlantSites.excludes(1, 0, 0, 30f, 30f, fade, fade));
     }
 }

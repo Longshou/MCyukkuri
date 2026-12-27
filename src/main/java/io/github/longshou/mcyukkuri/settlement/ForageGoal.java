@@ -99,6 +99,8 @@ public final class ForageGoal extends DriveGoal {
     public int searchTicks() { return running && target == null && !attendingHolder ? elapsed : 0; }
     /** Pure read of whether this body remembers an empty search on its current ground. */
     public boolean fruitlessSearch() { return fruitless.held(); }
+    /** Forget an empty-search memory once the body itself altered the ground around it. */
+    public void forgetFruitless() { fruitless.forget(); }
     /** Held staged face for the active food search (at least {@link HungerFace#MIN_HOLD} ticks per gradual stage). */
     public String heldFace(HungerFace.State state, long tick) { return faceHold.update(state, tick); }
 

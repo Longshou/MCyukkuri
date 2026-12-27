@@ -358,10 +358,6 @@ final class LifeHome {
         return GlassSight.clearTo(o.entity(),surface,water);
     }
 
-    static boolean safeDrinkWater(boolean solidFloor, boolean dropsDown) {
-        return solidFloor && !dropsDown;
-    }
-
     private boolean safeDrinkEdge(BlockPos water) {
         var level = o.level();
         var fluid = level.getFluidState(water);
@@ -379,7 +375,7 @@ final class LifeHome {
                 break;
             }
         }
-        return safeDrinkWater(solidFloor, dropsDown);
+        return WaterDistress.BankFooting.safeDrinkWater(solidFloor, dropsDown);
     }
 
     BlockPos drinkStand(BlockPos water){

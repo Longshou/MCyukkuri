@@ -27,27 +27,13 @@ public final class ForageThreat {
         var group = forager.settlement().group();
         if (group == null || group.threatPos == null || group.threat <= 0) return Threat.NONE;
         long age = Math.max(0L, forager.level().getGameTime() - group.threatTime);
-        long fade = fadeTicks(group.threat, YukkuriConfig.THREAT_DECAY_TICKS.get());
+        long fade = PlantSites.fadeTicks(group.threat, YukkuriConfig.THREAT_DECAY_TICKS.get());
         return age >= fade ? Threat.NONE : new Threat(group.threatPos, group.threat, age, fade);
     }
 
-    /** Memory span over which a sighting fades: longer for repeated sightings (capped at 6x decay ticks). */
-    static long fadeTicks(int strength, int decayTicks) {
-        return Math.max(1L, (long) decayTicks * Math.clamp(strength, 1, 6));
-    }
-
-    /** Pure weighing of hunger and sighting age against the remembered threat radius. */
-    static boolean excludes(int strength, double dx, double dz, float nutrition, long ageTicks, long fadeTicks) {
-        if (strength <= 0) return false;
-        double hungerNerve = Math.clamp(nutrition / HungerDrive.URGENT, 0.0, 1.0);
-        double ageWeight = fadeTicks <= 0 ? 1.0 : Math.clamp(1.0 - (double) Math.max(0L, ageTicks) / fadeTicks, 0.0, 1.0);
-        double nerve = hungerNerve * ageWeight;
-        return nerve > 0 && PlantSites.threatened(strength, dx / nerve, dz / nerve);
-    }
-
     private static boolean threatZone(YukkuriEntity forager, BlockPos site, BlockPos sighting, int strength, long ageTicks, long fadeTicks) {
-        if (sighting == null || !excludes(strength, site.getX() - sighting.getX(), site.getZ() - sighting.getZ(),
-                forager.life().nutrition(), ageTicks, fadeTicks)) return false;
+        if (sighting == null || !PlantSites.excludes(strength, site.getX() - sighting.getX(), site.getZ() - sighting.getZ(),
+                forager.life().nutrition(), HungerDrive.URGENT, ageTicks, fadeTicks)) return false;
         // One throttle bucket per forager (not per grass block) so scanning a meadow never floods the log.
         int suppressed = GameplayLog.admit(forager, "forage", "threat_zone", 200);
         if (suppressed >= 0) GameplayLog.limitedEvent(forager, "forage", suppressed,

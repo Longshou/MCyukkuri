@@ -230,7 +230,7 @@ public final class EscapeWater implements Intent {
         @Override public Step next() {
             // Vanilla can step up with just the front of the body on the bank. Finish that step on dry ground
             // — except in flowing water, where Walk gets swept over drops; keep swimming/leaping out instead.
-            if (body.onGround() && !body.isPassenger() && walkOutAllowed(body.isInWaterOrBubble(), stillWater())
+            if (body.onGround() && !body.isPassenger() && WaterDistress.BankFooting.walkOutAllowed(body.isInWaterOrBubble(), stillWater())
                     && (body.isInWaterOrBubble() ? id.equals("struggle") || id.equals("bank")
                     : body.waterDistress().bankFooting() == WaterDistress.BankFooting.EDGE)) {
                 Vec3 land = bankStep(stands());
@@ -357,8 +357,6 @@ public final class EscapeWater implements Intent {
         return null;
     }
 
-    static boolean walkOutAllowed(boolean inWater, boolean stillSource) { return !inWater || stillSource; }
-
     private boolean stillWater() {
         var fluid = body.level().getFluidState(body.blockPosition());
         return fluid.is(FluidTags.WATER) && fluid.isSource();
@@ -366,7 +364,7 @@ public final class EscapeWater implements Intent {
 
     /** Re-aim during the swim as help becomes available or leaves. */
     private Step press() {
-        return press(() -> body.onGround() && walkOutAllowed(body.isInWaterOrBubble(), stillWater()) && bankStep(stands) != null);
+        return press(() -> body.onGround() && WaterDistress.BankFooting.walkOutAllowed(body.isInWaterOrBubble(), stillWater()) && bankStep(stands) != null);
     }
 
     private Step press(java.util.function.BooleanSupplier stop) {

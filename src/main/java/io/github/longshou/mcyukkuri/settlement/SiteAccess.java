@@ -29,31 +29,10 @@ public final class SiteAccess {
     /** Result of attempting to build and verify one planned site. */
     public record Built(SitePlan plan, SiteBuilder.Result result) {}
 
-    /** Pure verdict of one home's reachability facts (both body sizes). Returns null when acceptable, else the first missing link. */
-    static String homeMissing(String label, boolean surveyed, int beds, int minBeds,
-                              boolean bedsRoundTrip, boolean doorToPlaza, boolean foodRoundTrip) {
-        if (!surveyed) return label + " fails the burrow survey";
-        if (beds < minBeds) return label + " has only " + beds + " beds";
-        if (!bedsRoundTrip) return label + " has a bed without a round-trip path through its door";
-        if (!doorToPlaza) return label + " door cannot walk to the plaza and back";
-        if (!foodRoundTrip) return label + " cannot reach outdoor food and return";
-        return null;
-    }
-
-    /** Pure verdict of the shared site facilities (clearing, dwellings, store, pit). Returns null when acceptable. */
-    static String siteMissing(boolean hasPlaza, String firstHomeError, boolean hasStore, boolean storeRoundTrip,
-                              boolean hasPit, boolean pitRoundTrip) {
-        if (!hasPlaza) return "no plaza";
-        if (firstHomeError != null) return firstHomeError;
-        if (hasStore && !storeRoundTrip) return "the granary cannot be reached from the plaza and back";
-        if (hasPit && !pitRoundTrip) return "the waste pit cannot be reached from the plaza and back";
-        return null;
-    }
-
     /** Verify an already-built {@link SitePlan} with real baby and adult navigation probes. Returns null when acceptable. */
     public static String verify(ServerLevel level, SitePlan plan) {
         var plazaSlot = plan.slots().stream().filter(s -> s.kind() == SiteSlot.Kind.PLAZA).findFirst().orElse(null);
-        if (plazaSlot == null) return siteMissing(false, null, false, false, false, false);
+        if (plazaSlot == null) return SiteAccessPolicy.siteMissing(false, null, false, false, false, false);
         var plaza = plazaSlot.anchor();
         var small = probe(level, true);
         var large = probe(level, false);
@@ -65,9 +44,9 @@ public final class SiteAccess {
             var core = level.getBlockEntity(slot.anchor()) instanceof ShelterBlockEntity own ? own : null;
             var site = NaturalShelter.survey(level, slot.anchor(), slot.facing(), core == null ? null : core.pileCell());
             String label = slot.kind() + " at " + slot.anchor().toShortString();
-            if (site == null) { homeError = homeMissing(label, false, 0, 0, false, false, false); break; }
+            if (site == null) { homeError = SiteAccessPolicy.homeMissing(label, false, 0, 0, false, false, false); break; }
             int minBeds = Math.min(slot.capacity(), 9);
-            if (site.beds().size() < minBeds) { homeError = homeMissing(label, true, site.beds().size(), minBeds, false, false, false); break; }
+            if (site.beds().size() < minBeds) { homeError = SiteAccessPolicy.homeMissing(label, true, site.beds().size(), minBeds, false, false, false); break; }
             var door = site.entrance();
             boolean bedsOk = true;
             for (var bed : site.sleeping()) {
@@ -75,14 +54,14 @@ public final class SiteAccess {
             }
             boolean plazaOk = bedsOk && bothRoundTrip(small, large, door, plaza);
             boolean foodOk = plazaOk && reachesAnyFood(small, large, door, food);
-            homeError = homeMissing(label, true, site.beds().size(), minBeds, bedsOk, plazaOk, foodOk);
+            homeError = SiteAccessPolicy.homeMissing(label, true, site.beds().size(), minBeds, bedsOk, plazaOk, foodOk);
             if (homeError != null) break;
         }
         var stores = plan.slots().stream().filter(s -> s.kind() == SiteSlot.Kind.GRANARY).toList();
         boolean storeOk = stores.isEmpty() || stores.stream().allMatch(s -> bothRoundTrip(small, large, plaza, s.anchor()));
         var pits = plan.slots().stream().filter(s -> s.kind() == SiteSlot.Kind.PIT).toList();
         boolean pitOk = pits.isEmpty() || pits.stream().anyMatch(s -> bothRoundTrip(small, large, plaza, s.anchor()));
-        return siteMissing(true, homeError, !stores.isEmpty(), storeOk, !pits.isEmpty(), pitOk);
+        return SiteAccessPolicy.siteMissing(true, homeError, !stores.isEmpty(), storeOk, !pits.isEmpty(), pitOk);
     }
 
     /** Verify one natural or dug cave plan with real baby and adult navigation from every bed through the mouth to food and back. */
@@ -107,7 +86,7 @@ public final class SiteAccess {
      */
     static Built buildVerified(ServerLevel level, SiteTier tier, long seed, int cx, int cz, int palette,
                                SiteBuilder.LevelTerrain terrain, int maxShift) {
-        int[] shifts = maxShift <= 0 ? new int[]{0} : maxShift <= 8 ? new int[]{0, maxShift} : new int[]{0, 8, maxShift};
+        int[] shifts = SiteAccessPolicy.candidateShifts(maxShift);
         var seen = new java.util.HashSet<String>();
         int tried = 0;
         String lastWhy = null;
