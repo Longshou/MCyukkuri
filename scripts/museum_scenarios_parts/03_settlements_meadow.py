@@ -1207,6 +1207,67 @@ add('person_attitudes', 'meadow', '野生一家、嚣张油、饿急油与流浪
                forbid=[r'\[body\][^\n]* death settled']))
 
 
+_HA_NAMES = ('mom', 'dad', 'child', 'baby')
+_HA_IDS = {name: uid('home_attacked', name) for name in _HA_NAMES}
+
+
+def _home_attacked_verify(window):
+    if not re.search(r'\[person\][^\n]*stranger in home ground', window):
+        return 'family never noticed the stranger entering home ground'
+    if not re.search(r'\[threat\][^\n]*threat hide begun', window):
+        return 'no family member entered lasting hide after being attacked'
+    if not re.search(r'\[threat\][^\n]*home evacuated blows=', window):
+        return 'repeated blows at home did not trigger home evacuation'
+    return None
+
+
+_ha_kin = f'Mother:{uuid_nbt(_HA_IDS["mom"])},Father:{uuid_nbt(_HA_IDS["dad"])}'
+add('home_attacked', 'meadow', '家里进了陌生人并连打两次：全家警醒、带娃躲藏并避开旧窝', '家里遇袭：逃离、躲藏与疏散',
+    '草坡窝前住着一家四口（父母、子油和赤油），东西两旁与北边远端各有蕨丛遮蔽。'
+    '陌生人走进窝前 8 格时全家警醒停下玩耍；第一下后父母带或呼唤孩子逃进遮蔽并躲一阵（不 4 秒冒头），'
+    '连打第二下后全家暂时避开旧窝，人走远 1 到 5 分钟后胆大的成体会先回来查看。',
+    '约 5 分钟（可加速）', [
+        *shed(0, 6, half=2),
+        block(0, 0, 6, 'mcyukkuri:straw_nest[facing=south]'),
+        box(-12, 0, 2, -6, 0, 8, 'minecraft:fern'),
+        box(6, 0, 2, 12, 0, 8, 'minecraft:fern'),
+        box(-10, 0, -24, 10, 0, -18, 'minecraft:fern'),
+        yk('reimu', -0.9, 8.8, 'ha_mom', uuid=_HA_IDS['mom'], label='母油', social_wait=0,
+           boldness=56, friendliness=52, intelligence=58, self_control=55, attachment=78, yaw=0, lead=True,
+           kin=f'Partner:{uuid_nbt(_HA_IDS["dad"])}', **pair_ready()),
+        yk('reimu', 0.9, 8.8, 'ha_dad', uuid=_HA_IDS['dad'], label='父油', social_wait=0,
+           boldness=66, friendliness=48, intelligence=56, self_control=52, attachment=72, yaw=0,
+           kin=f'Partner:{uuid_nbt(_HA_IDS["mom"])}', **pair_ready()),
+        yk('reimu', 0.1, 7.6, 'ha_child', uuid=_HA_IDS['child'], stage='child', label='子油', nutrition=85, energy=95, social_wait=0,
+           boldness=38, friendliness=56, intelligence=44, self_control=50, attachment=78, yaw=0, kin=_ha_kin),
+        yk('reimu', -0.4, 7.8, 'ha_baby', uuid=_HA_IDS['baby'], stage='baby', label='赤油', nutrition=85, energy=95, social_wait=0,
+           boldness=30, friendliness=56, intelligence=40, self_control=45, attachment=82, yaw=0, kin=_ha_kin),
+    ], env=DAY, vantage=(0, 18, 180, 14),
+    at_spawn=[home('ha_mom', 0, 6), home('ha_dad', 0, 6), home('ha_child', 0, 6), home('ha_baby', 0, 6)],
+    reads=[('读四口状态', 'yukkuri status @e[tag=scn,type=#mcylab:yukkuri,distance=..48]')],
+    smoke=dict(ticks=6200, verify=_home_attacked_verify,
+               commands=[
+                   (10, 'execute positioned ~0 ~ ~18 run yukkuri scenario tool_operator enter'),
+                   (40, 'execute positioned ~0 ~ ~14 run yukkuri scenario tool_operator move'),
+                   (70, 'execute positioned ~0 ~ ~11.5 run yukkuri scenario tool_operator move'),
+                   (95, 'execute positioned ~0 ~ ~9.8 run yukkuri scenario tool_operator move'),
+                   (120, 'say MCYHA_STRIKE1'),
+                   (121, f'execute at {sel("ha_mom")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
+                   (123, f'damage {sel("ha_mom")} 1 minecraft:player_attack by @e[type=minecraft:player,name=MuseumOperator,distance=..64,limit=1]'),
+                   (320, 'say MCYHA_10S'),
+                   (420, 'say MCYHA_STRIKE2'),
+                   (421, f'execute at {sel("ha_mom")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
+                   (423, f'damage {sel("ha_mom")} 1 minecraft:player_attack by @e[type=minecraft:player,name=MuseumOperator,distance=..64,limit=1]'),
+                   (460, 'yukkuri scenario tool_operator leave'),
+                   (1320, 'say MCYHA_1M'),
+                   (6120, 'say MCYHA_5M'),
+               ],
+               expect=[r'\[person\][^\n]*stranger in home ground',
+                       r'\[threat\][^\n]*threat hide begun',
+                       r'\[threat\][^\n]*home evacuated blows='],
+               forbid=[r'\[body\][^\n]* death settled']))
+
+
 _GF_NAMES = ('gentle', 'timid', 'insolent')
 _GF_IDS = {name: uid('greet_forced', name) for name in _GF_NAMES}
 _GF_TXT = {name: _uuid_text('greet_forced', name) for name in _GF_NAMES}
