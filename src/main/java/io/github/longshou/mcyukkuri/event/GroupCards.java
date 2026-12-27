@@ -162,7 +162,7 @@ public final class GroupCards {
                     && body.hurt(debris, 1 + body.getRandom().nextInt(2));
             // A drugged sleeper takes the debris but perceives nothing: no fright, no flight.
             if (body.life().isSleeping()) continue;
-            Performances.play(body, "fear.collapse", Facts.of("afraid"));
+            Performances.play(body, "fear.collapse", Facts.of("burrow_collapse"));
             if (!struck) body.status().reactions().threat().harmAt(point);
         }
         GameplayLog.world(level, "habitat", "burrow collapse at={} residents={}", at, residents.size());

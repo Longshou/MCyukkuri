@@ -125,7 +125,7 @@ final class RenderPose implements Overlays.Contact {
             BrimTip.crown(rest,ranges((name,bone)->OfflineModel.group(name).equals("body")||WallYield.loose(name)&&!ornament(name)&&!WallYield.swings(bones,bone))),
             BrimTip.crown(rest,ranges((name,bone)->ornament(name)&&(hatBone<0||!Rig.descends(bones,bone,hatBone)))),
             BrimTip.crown(rest,ranges((name,bone)->ornament(name)&&hatBone>=0&&Rig.descends(bones,bone,hatBone)))};
-        hair=HairReplay.of(data.get("id").getAsString(),bones,defaults,rest,bindings,partNames,partStarts,partCounts);
+        hair=HairReplay.of(data.get("id").getAsString(),bones,rest,bindings,partNames,partStarts,partCounts);
         shape=Belly.of(data.get("id").getAsString());hold=BellyHold.of(data.get("id").getAsString(),bones,defaults);
         blendFrom=new float[bones.length*9];
         clipBlend=new ClipBlend(bones,bindings,partList);
@@ -297,28 +297,46 @@ final class RenderPose implements Overlays.Contact {
         var p=raw.getAsJsonObject();if(OfflineModel.group(p.get("name").getAsString()).equals("body"))for(int i=start(p);i<start(p)+count(p);i++)min=Math.min(min,skin(i).y);
     }return min;}
     public Vector3f mouth(){return world[root].transformPosition(new Vector3f(anchor));}
+    /** This body's skin and all of it a face can meet, built when the first one comes near it. */
+    private SkinGap.Body gapBody;
+    private SkinGap.Body gapBody(){
+        if(gapBody==null)gapBody=SkinGap.body(rest,ranges(part->part.get("name").getAsString().contains("body_surface")),
+                ranges(part->organ(part).isEmpty()&&!part.get("name").getAsString().startsWith("face_")&&!part.get("name").getAsString().startsWith("puff_")));
+        return gapBody;
+    }
+    /** Brings this body to the registered one it does something to: its clip, clock ({@code later} seconds on) and scale, its offset (model units) and yaw as this one sees it. */
+    private void approach(JsonObject spec,Clips.Clip clip,float seconds,float later,float part,float scale){
+        RenderPose peer;try{peer=registered(spec.get("id").getAsString());}catch(IOException e){throw new UncheckedIOException(e);}
+        var at=Rig.floats(spec.getAsJsonArray("offset"));float ratio=spec.get("scale").getAsFloat()/scale;
+        var to=new Vector3f(at[0],at[1],at[2]).div(scale);
+        var theirs=new Matrix4f().translate(to).rotateY((float)Math.toRadians(spec.get("yaw").getAsFloat())).scale(ratio)
+                .mul(SkinGap.root(peer.clips,peer.clips.get(spec.get("action").getAsString()),spec.get("time").getAsFloat()+later,
+                        SkinGap.part(ratio),peer.bones,peer.root,peer.defaults[peer.root]));
+        SkinGap.approach(pose[root],clips,clip,seconds,part,gapBody(),world[root],peer.gapBody(),theirs,to);
+        compose();
+    }
     record Drawn(JsonObject data,float[] vertices,boolean packed) {
         JsonObject encode() {
             data.add("vertices",vertexData(vertices,packed));
             return data;
         }
     }
-    Drawn draw(JsonObject request, ReviewPair.Anatomy anatomy){
-        String action=request.get("action").getAsString();float t=request.get("time").getAsFloat();
+    /** The bones of the requested body {@code seconds} into its clip, its locks as authored; the hair feels the frames before the drawn one ({@link HairReplay.Body}). */
+    private Matrix4f[] pose(JsonObject request,ReviewPair.Anatomy anatomy,float seconds){
+        String action=request.get("action").getAsString();var clip=clips.get(action);
+        float t=clip.loop?(seconds%clip.duration+clip.duration)%clip.duration:seconds;
         for(int i=0;i<pose.length;i++)System.arraycopy(defaults[i],0,pose[i],0,9);
-        clips.get(action).sample(t,pose);
+        float share=request.has("size")?SkinGap.part(request.get("size").getAsFloat()):1;
+        SkinGap.sample(clips,clip,t,share,defaults,pose);
         if(request.has("blend")&&!request.get("blend").isJsonNull()){
             var b=request.getAsJsonObject("blend");
             for(int i=0;i<pose.length;i++)System.arraycopy(defaults[i],0,pose[i],0,9);
             clips.get(b.get("action").getAsString()).sample(b.get("time").getAsFloat(),pose);
             for(int i=0;i<pose.length;i++)System.arraycopy(pose[i],0,blendFrom,i*9,9);
             for(int i=0;i<pose.length;i++)System.arraycopy(defaults[i],0,pose[i],0,9);
-            clips.get(action).sample(t,pose);
+            SkinGap.sample(clips,clip,t,share,defaults,pose);
             clipBlend.applyAll(pose,blendFrom,Clips.smooth(b.get("weight").getAsFloat()));
         }
-        // World motion: the clock is seconds since the video started; the hair feels the motion, the drawing keeps the turn.
-        var motion=request.has("motion")?new PreviewMotion(request.get("motion").getAsString()):null;
-        Float clock=request.has("clock")?request.get("clock").getAsFloat():null;
         if(request.has("intensity")&&!request.get("intensity").isJsonNull()){
             float q=request.get("intensity").getAsFloat();for(int b=0;b<pose.length;b++)for(int c=0;c<9;c++)if(c!=3&&c!=5)pose[b][c]=defaults[b][c]+(pose[b][c]-defaults[b][c])*q;
             float tilt=Math.abs(pose[root][3])+Math.abs(pose[root][5]);if(tilt>12){pose[root][3]*=12/tilt;pose[root][5]*=12/tilt;}
@@ -328,6 +346,18 @@ final class RenderPose implements Overlays.Contact {
             if(a.has("pitch"))pose[root][3]+=a.get("pitch").getAsFloat();
         }
         if(anatomy!=null)Overlays.extendAnatomy(bones,pose,clips.get("anatomy_"+anatomy.part()+"_extend"),anatomy.amount());
+        if(request.has("held")&&request.getAsJsonObject("held").has("closed"))pose[bone(request.getAsJsonObject("held").get("mouthBone").getAsString())][7]*=LipGrip.HELD_HEIGHT;
+        if(hold!=null)hold.pose(pose,belly,0);
+        compose();
+        if(request.has("approach")&&!request.get("approach").isJsonNull())
+            approach(request.getAsJsonObject("approach"),clip,t,seconds-request.get("time").getAsFloat(),share,request.get("scale").getAsFloat());
+        return world;
+    }
+    Drawn draw(JsonObject request, ReviewPair.Anatomy anatomy){
+        String action=request.get("action").getAsString();float t=request.get("time").getAsFloat();
+        // World motion: the clock is seconds since the video started; the hair feels the motion, the drawing keeps the turn.
+        var motion=request.has("motion")?new PreviewMotion(request.get("motion").getAsString()):null;
+        Float clock=request.has("clock")?request.get("clock").getAsFloat():null;
         var clip=data.getAsJsonObject("clips").getAsJsonObject(action);
         if(data.has("behavior_clips")&&data.getAsJsonObject("behavior_clips").has(action))clip=data.getAsJsonObject("behavior_clips").getAsJsonObject(action);
         boolean braidWorks=clip.has("braid_use")&&clip.get("braid_use").getAsBoolean();
@@ -349,24 +379,17 @@ final class RenderPose implements Overlays.Contact {
         } else {
             hatScale = 1;
         }
-        if(request.has("held")&&request.getAsJsonObject("held").has("closed"))pose[bone(request.getAsJsonObject("held").get("mouthBone").getAsString())][7]*=LipGrip.HELD_HEIGHT;
-        readBelly(request);if(hold!=null)hold.pose(pose,belly,0);
-        compose();
+        readBelly(request);
+        if(hair!=null){hair.body(request.get("scale").getAsFloat(),shape,belly,contraction);hair.advance(clips.get(action),t,clock,motion,seconds->pose(request,anatomy,seconds));}
+        pose(request,anatomy,t);
         if(hatScale!=1)Overlays.basinHat(action,pose[root][3],world[bones[hat].parent],world[hat],hatScale,hatAnchor);
-        if(hair!=null){hair.belly(shape,hold,belly,contraction);hair.advance(clips.get(action),t,clock,motion);hair.apply(world,motion,clock==null?0:clock);updateFeatures();}
+        if(hair!=null){hair.apply(world,motion,clock==null?0:clock);updateFeatures();}
         var rear=anatomy!=null&&anatomy.rear()!=null?anatomy.rear().transform(world[root]):null;
-        if(request.has("care")){
-            var care=request.getAsJsonObject("care");anchor=new Vector3f(Rig.floats(care.getAsJsonArray("anchor")));
-            var target=Rig.floats(care.getAsJsonArray("target"));
-            Overlays.care(this,pose,world,root,!action.equals("first_toilet_assist"),care.has("rim")&&care.get("rim").getAsBoolean(),
-                    target[0],target[1],target[2],care.get("blend").getAsFloat());updateFeatures();
-        }
         TrunkBow trunkLight=null;bowing=null;
         if(request.has("bow")){
             // The bow of a tall body, or over a belly: to the height "y" or by a round body's "nod" (degrees); there at once, or as the game eases it to the tick "now".
             var bow=request.getAsJsonObject("bow");var mouth=new Vector3f(Rig.floats(bow.getAsJsonArray("anchor")));
-            var body=BodyShape.of(data.get("id").getAsString());
-            var trunk=trunkLight=bowing=belly>0?TrunkBow.of(body,shape,belly,mouth):TrunkBow.of(body,mouth.y);
+            var trunk=trunkLight=bowing=belly>0?TrunkBow.of(shape,belly,mouth):TrunkBow.of(BodyShape.of(data.get("id").getAsString()),mouth.y);
             if(belly>0)shape.swell(mouth,belly,0,Belly.Layer.FACE);
             if(trunk!=null){
                 var toward=TrunkBow.Toward.valueOf(bow.get("toward").getAsString());

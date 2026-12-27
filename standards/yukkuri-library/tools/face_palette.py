@@ -18,8 +18,10 @@ Rendering contract:
     brown (`MOUTH_OPEN_INK` #48352e).
   - Tears: one opaque outlined teal palette (`TEAR_PALETTE`: #97bac7 / #bee0e4 / #fff8e9).
   - Blush: one 7x3 (17 px) mirrored oval footprint (L=[2,1,9,4], R=[1,1,8,4]), zero
-    geometry_offsets, 3 visible tiers + none (normal peach, happy pink, deep two-tone flush).
-  - Drool: slim teal drool (`DROOL_PALETTE`: #71999d / #d8f5f1), no dark-brown outline.
+    geometry_offsets, 3 visible tiers + none (normal peach, happy pink, deep two-tone flush). A face gone pale has
+    the pallor strokes in the same slot instead (`BLUSH_PALLOR`, footprint `PALLOR_*`; user 2026-12-26).
+  - Drool: the colours of the tears, so that no fang is mistaken for it; it wells up inside the open mouth, breaks the lower lip
+    and hangs on in the effect slot (user 2026-12-26).
 """
 from pathlib import Path
 import hashlib
@@ -104,17 +106,13 @@ BLUSH_NORMAL = (244, 189, 164, 255)      # #f4bda4 — L1 normal peach
 BLUSH_HAPPY = (237, 173, 166, 255)       # #edada6 — L2 happy pink
 BLUSH_FLUSH_OUT = (228, 134, 126, 255)   # #e4867e — L3 deep shy/embarrassed outer
 BLUSH_FLUSH_CORE = (212, 108, 104, 255)  # #d46c68 — L3 deep shy/embarrassed 3 px core
+BLUSH_PALLOR = (118, 124, 168, 255)      # #767ca8 — grey-blue strokes in place of the blush, the blood gone from the face
 
 # Tears — single opaque outlined teal palette
 TEAR_OUTLINE = (151, 186, 199, 255)  # #97bac7
 TEAR_FILL = (190, 224, 228, 255)     # #bee0e4
 TEAR_GLINT = SCLERA                  # #fff8e9
 TEAR_PALETTE = (TEAR_OUTLINE, TEAR_FILL, TEAR_GLINT)
-
-# Drool — slim teal saliva without dark-brown outline
-DROOL_OUTLINE = (113, 153, 157, 255)  # #71999d
-DROOL_FILL = (216, 245, 241, 255)     # #d8f5f1
-DROOL_PALETTE = (DROOL_OUTLINE, DROOL_FILL)
 
 # Sugar-water leak stream (derived leak_startle / leak_flow)
 LEAK_CORE = (248, 236, 160, 255)     # #f8eca0
@@ -146,8 +144,6 @@ PALETTE = {
     'Q': BROW_CALM_SOURCE,
     'O': TEAR_OUTLINE,
     'U': TEAR_FILL,
-    'N': DROOL_OUTLINE,
-    'V': DROOL_FILL,
 }
 
 # ---------------------------------------------------------------------------
@@ -171,16 +167,19 @@ BROW_CLEAR_Y_MAX = 5  # inclusive row index on 17x6 brow tile
 BLUSH_LEFT_BBOX = (2, 1, 9, 4)
 BLUSH_RIGHT_BBOX = (1, 1, 8, 4)
 BLUSH_PIXEL_COUNT = 17
+PALLOR_LEFT_BBOX = (3, 1, 8, 5)
+PALLOR_RIGHT_BBOX = (2, 1, 7, 5)
+PALLOR_PIXEL_COUNT = 10
 MAX_OPEN_EYE_COLORS = 6
 # Emotion large-eye tier: one 11x11 round eye with a full 1 px INK outline (user: special large eyes keep this tier)
 LARGE_EYE_SIZE = (11, 11)
 LARGE_EYE_FACES = frozenset({'sparkle', 'pin_cry', 'pin_cry_b', 'tongue_cry', 'tongue_cry_b', 'dry_dead'})
 
 ALLOWED_BROW_COLORS = frozenset({BROW_CALM_SOURCE, BROW_STRONG_SOURCE})
-ALLOWED_BLUSH_COLORS = frozenset({BLUSH_NORMAL, BLUSH_HAPPY, BLUSH_FLUSH_OUT, BLUSH_FLUSH_CORE})
+ALLOWED_BLUSH_COLORS = frozenset({BLUSH_NORMAL, BLUSH_HAPPY, BLUSH_FLUSH_OUT, BLUSH_FLUSH_CORE, BLUSH_PALLOR})
 ALLOWED_MOUTH_COLORS = frozenset({
     MOUTH_SOFT_INK, MOUTH_OPEN_INK, MOUTH_CAVITY, MOUTH_TONGUE, MOUTH_TONGUE_HI,
-    MOUTH_SOFT_FILL, MOUTH_TEETH, MOUTH_DRY_DARK, MOUTH_DRY_MID,
+    MOUTH_SOFT_FILL, MOUTH_TEETH, MOUTH_DRY_DARK, MOUTH_DRY_MID, TEAR_OUTLINE, TEAR_FILL,  # the last two: drool on the lip
 })
 ALLOWED_EYE_COLORS = frozenset({
     INK, SCLERA, IRIS, EYE_GLOW, EYE_MID, EYE_LIGHT, EYE_DIM_HI, STAR_GOLD,
@@ -189,7 +188,7 @@ ALLOWED_EYE_COLORS = frozenset({
     EYE_DYING_DARK, EYE_DYING_MID, EYE_DYING_LIGHT,
 })
 ALLOWED_TEAR_COLORS = frozenset(TEAR_PALETTE)
-ALLOWED_EFFECT_COLORS = frozenset({*DROOL_PALETTE, LEAK_CORE, LEAK_EDGE, LEAK_SHINE})
+ALLOWED_EFFECT_COLORS = frozenset({*TEAR_PALETTE, LEAK_CORE, LEAK_EDGE, LEAK_SHINE})
 
 ALLOWED_SLOT_COLORS = {
     'face_brow_left': ALLOWED_BROW_COLORS,
@@ -249,7 +248,6 @@ STD_PARTS = {
     'mouth_angry': '57a99722f1',
     'mouth_open_scowl': 'd92c4a641d',
     'mouth_open_smile': '288585a94c',
-    'drool_slim': '48de96a6e0',
 }
 
 # ---------------------------------------------------------------------------

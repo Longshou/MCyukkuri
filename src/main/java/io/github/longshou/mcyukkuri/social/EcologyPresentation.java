@@ -114,6 +114,7 @@ public final class EcologyPresentation {
         if (!raid.isEmpty()) return raid;
         if (e.life().isSleeping() || e.life().mealTicks() > 0 || e.isInWaterOrBubble()
                 || e.isPanicking() || e.hurtTime > 0 || e.reactingTo("need_tell")
+                || e.level().getGameTime() < e.speechEnd() && e.species().recentlyAte(100)
                 || e.life().constipated() && e.life().bowel() >= 70) return "";
         if (e.body().weak() || e.settlement().society().dejected() || e.aftermathDrain() > 0) return "";
         if (beg) {

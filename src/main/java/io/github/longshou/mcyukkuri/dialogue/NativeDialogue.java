@@ -212,7 +212,7 @@ public final class NativeDialogue {
                  "child_spotted", "pile_thief_seen", "pile_call_others",
                  "kin_plea_nuzzle", "kin_plea_kowtow", "kin_plea_cry", "kin_charge",
                  "kin_plea_nuzzle_more", "kin_plea_kowtow_more", "kin_plea_cry_more", "kin_charge_more",
-                 "kin_grip_cry", "kin_released_sob" -> true;
+                 "kin_grip_cry", "kin_released_sob", "person_came_running" -> true;
             default -> false;
         };
     }
@@ -241,7 +241,13 @@ public final class NativeDialogue {
                     "braid_rescue_grip", "braid_rescue_mouth_grip",
                     "self_rescue_hat", "self_rescue_hat_seek", "self_rescue_grip",
                     "self_rescue_climb", "self_rescue_slip", "hat_drifting", "hat_out_of_reach", "hurt",
-                    "sole_burned", "leak" -> 3; // sole_burned: the hot-foot cry must not be cut by the same hit's wounded; leak: the involuntary accident outranks the urge line it follows
+                    "sole_burned", "leak",
+                    "hair_cut_fear", "den_sealed_fear", "den_raided_fear", "burrow_collapse", "arm_grabbed",
+                    "newborn_hurt_fear", "red_eye_omen", "witnessed_attack", "learned_witness_fear",
+                    "learned_cue_fear", "learned_cue_owner", "fire_fear", "predator_swat", "predator_cornered",
+                    "shelter_removed_fear", "street_kicked",
+                    "person_came_running", "person_struck_me", "person_struck_kin", "person_struck_friend", "person_struck_known",
+                    "lifted_stranger_start", "gripped_stranger_hold", "kin_lift_attack" -> 3; // sole_burned: the hot-foot cry must not be cut by the same hit's wounded; leak: the involuntary accident outranks the urge line it follows
             // Seeing newborns unexpectedly after missing the birth, and the play-equipment too-big opening beats.
             case "late_birth_surprise" -> 3;
             case "late_birth_overjoyed", "late_birth_sorry", "late_birth_boast",
@@ -334,7 +340,19 @@ public final class NativeDialogue {
                  "addr_human_hostile_wary", "addr_human_hostile_old", "addr_human_hostile_man",
                  "addr_predator_remilia", "addr_predator_flandre" -> 2;
             // A junk headwear being put on, refused, mocked or taken off answers the person handling the wearer right now.
-            case "junk_thanks", "junk_unsure", "junk_indignant", "junk_afraid" -> 2;
+            case "junk_thanks", "junk_unsure", "junk_indignant", "junk_afraid",
+                 "leader_gone_fear", "food_dreaded", "hook_rescue_start", "aftermath_shock",
+                 "territory_yield_fear", "treatment_panic", "bout_fear", "learned_nest_safe",
+                 "disowned_alone", "toilet_accident", "forage_gave_up", "dish_wait_giveup",
+                 "shelter_contest_puff", "gulp_sick",
+                 "person_stranger_near", "person_curious_watch", "person_insolent_shoo",
+                 "person_known_near", "person_keeps_following", "person_young_beside",
+                 "person_tool_in_hand", "person_sent_off", "person_food_in_hand",
+                 "person_curious_approach", "person_ingratiate", "person_insolent_stand",
+                 "kin_lift_follow", "kin_lift_protest", "kin_lift_plead", "kin_lift_dare_not",
+                 "lifted_stranger_hold", "lifted_known_start", "lifted_known_hold", "lifted_put_down",
+                 "peer_stranger_greet", "owner_slight", "boxed_fear", "peer_retreat_fear", "person_struck_peer",
+                 "parent_feed_care", "parent_accept_care", "parent_meet_kin" -> 2;
             // The dead and the smell of them: the stench, brief/cold kin-death beats, the taboo meal and the hunt of a hatless monster answer something happening right now.
             case "stench", "eat_kin", "hunt_sweet", "pit_order", "kin_died_brief", "kin_died_cold" -> 2;
             // Seeing someone eat the dead: the guard's alarm outranks chatter and the drive, relent and give-up words, the witness's disgust and the

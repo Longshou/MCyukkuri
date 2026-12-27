@@ -7,7 +7,7 @@
     "donors": {
       "face_eye_left": "N021",
       "face_eye_right": "N021",
-      "face_mouth": "N014",
+      "face_mouth": "mouth.pout_triangle",
       "face_effect_mouth": "N014",
       "face_brow_left": "N029",
       "face_blush_left": "N001",
@@ -27,7 +27,7 @@
     "face_brow_right": "expressions/parts/b264b54ca9cb1c185a10.png",
     "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
     "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
-    "face_mouth": "expressions/parts/57a99722f11714cc0584.png",
+    "face_mouth": "expressions/parts/01989bc06caaaca43bf2.png",
     "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
   },
   "sources": [
@@ -54,7 +54,7 @@
   "review_pair": null,
   "review_decision": {
     "status": "accepted",
-    "date": "2026-09-12",
-    "note": "用户要求只重绘 N041/N042，其余六项通过；保存第二轮展示版本。"
+    "date": "2026-12-27",
+    "card": "face-moods-r5.1"
   }
 }

@@ -45,7 +45,7 @@ import net.minecraft.world.phys.Vec3;
 public final class GroupInteractionGoal {
     private enum Kind { SUMO, BULLY, PROTECT, CONTEST }
     /** A bout nobody ticks (its goal never took the body) ends at this age in game ticks. */
-    private static final int STALE = 460;
+    private static final int STALE = 540;
     private static final class Bout {
         final YukkuriEntity first, second;
         final Kind kind;
@@ -96,6 +96,8 @@ public final class GroupInteractionGoal {
     public String activity() {
         if (!active()) return Behaviors.IDLE;
         if (defending) return Behaviors.PROTECT_PEER;
+        // After its last shove a match has nothing left to set itself for: neither looks proud before its own answer to the result.
+        if (bout.tussle() != null && bout.tussle().over()) return Behaviors.IDLE;
         return switch (bout.kind) {
             case BULLY -> Behaviors.BULLY_PEER;
             case CONTEST -> bout.contest == null ? Behaviors.CONTEST_FACEOFF
@@ -195,11 +197,15 @@ public final class GroupInteractionGoal {
     }
     /** A predator and its prey settle nothing by puffing and shoving: neither stands up to nor gives way to the other. */
     private boolean huntsApart(YukkuriEntity peer) { return entity.profile().dangerToYukkuri()!=peer.profile().dangerToYukkuri(); }
-    /** The one shove of every bout, contest blow and jealous push: it throws {@code pushed} off its balance at {@code speed} blocks a step
-     *  ({@link BodyAbility#shoveSpeed}). A cue the pushed body reads: it totters off in its own deciding pass (takePush). */
-    static void shove(YukkuriEntity pushed, YukkuriEntity pusher, double speed) {
-        pushed.groupInteraction().push=new Stagger(pusher.position(),speed);
+    /** The one shove of every bout, contest blow and jealous push: it sends {@code pushed} off at {@code speed} blocks a step
+     *  ({@link BodyAbility#shoveSpeed}). A cue the pushed body reads: it slides off in its own deciding pass (takePush). */
+    static void shove(YukkuriEntity pushed, YukkuriEntity pusher, double speed) { shove(pushed, pusher, speed, ""); }
+    /** @param look the face it wears while it is tipped ("": the clip's own) */
+    static void shove(YukkuriEntity pushed, YukkuriEntity pusher, double speed, String look) {
+        pushed.groupInteraction().push=new Stagger(pusher.position(),speed,look);
     }
+    /** Shoved, and not yet standing level again. */
+    boolean unsteady() { return push!=null||entity.motor().tipped()>0; }
     /** The bout has become earnest: a contest, or a friendly sumo from its first shove on. */
     public boolean inEarnest() { return bout!=null&&(bout.contest!=null||bout.tussle!=null&&bout.tussle.rounds()>0); }
     private Stagger push;
@@ -241,7 +247,7 @@ public final class GroupInteractionGoal {
         else if (opener) Performances.play(entity, "fear.bout_opened", Facts.of("mine"));
         else {
             entity.mind().felt(EmotionEvent.FRIGHTENED);
-            Performances.play(entity, "fear.bout", Facts.of("afraid"));
+            Performances.play(entity, "fear.bout", Facts.of("bout_fear"));
         }
     }
     /** The bout ended while this body was in it: it lets go of its own part (the relation, the face-off hand-off), on its own tick. */
@@ -501,7 +507,7 @@ public final class GroupInteractionGoal {
         if (!fresh) return;
         var traits = witness.life().personality().temperament();
         if (traits.is(Gate.BOLDISH)) Performances.playNoticed(witness, "fear.wound_witnessed", Facts.of(""));
-        else Performances.playNoticed(witness, "fear.witnessed_attack", Facts.of(traits.is(Gate.TIMID) ? "afraid" : ""));
+        else Performances.playNoticed(witness, "fear.witnessed_attack", Facts.of(traits.is(Gate.TIMID) ? "witnessed_attack" : ""));
     }
 
     /** Only present, awake witnesses with actual sight react to an attack. No later knowledge is fabricated. */
@@ -522,7 +528,7 @@ public final class GroupInteractionGoal {
             // Kin and friends of the victim tremble; anyone else only starts (G3). Played at once: a witness that steps in to protect
             // shows its own surprise over it below.
             if (!witness.mind().feltWitnessed(EmotionEvent.FRIGHTENED, victim, attacker, loss, 100)) continue;
-            Performances.play(witness, "fear.witnessed_attack", Facts.of("afraid").relation(Performances.relation(witness, victim)));
+            Performances.play(witness, "fear.witnessed_attack", Facts.of("witnessed_attack").relation(Performances.relation(witness, victim)));
             // Kin and friends defend only someone they can actually recognise: without its accessory the victim is a stranger to them.
             boolean close=witness.life().canRecognize(victim)&&(Bonds.careKin(witness, victim)||relations.affinity(witness.getUUID(),victim.getUUID())>=BondLevels.AFFINITY_ATTACHED);
             var goal=witness.groupInteraction();

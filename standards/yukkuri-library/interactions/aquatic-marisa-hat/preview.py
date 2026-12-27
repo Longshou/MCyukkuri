@@ -317,7 +317,7 @@ def clips_main():
     def kid(clip, t, face, bear):
         sh = S.Shape.posed(clip, t, face, L.SMALL, 0., hat=True)
         return posed(sh, atlas, ring*math.cos(math.radians(bear)), ring*math.sin(math.radians(bear)), under-sit, 0., bear)
-    rest = posed(S.Shape.posed('boat_feed_young', 0., 'closed_smile'), atlas, 0, cz, cy)
+    rest = posed(S.Shape.posed('boat_mouth_feed_press', 0., 'closed_smile'), atlas, 0, cz, cy)
     babies = meshes[2:4]
     reach = posed(S.Shape.posed('braid_rescue_reach', 1.0, 'teary'), atlas, 0, cz, cy); tip = lowest(reach, edge)
     child = S.Shape.posed('water_struggle', .3, 'cry', L.BABY, 0., hat=True); out = tip/np.hypot(tip[0], tip[2])

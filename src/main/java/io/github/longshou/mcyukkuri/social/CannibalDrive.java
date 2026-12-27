@@ -45,6 +45,13 @@ record CannibalDrive(double score, double threshold) {
         return Math.max(Temperament.ramp(2.5 - nutrition, 0, 2.5), needUrgency(nutrition, healthRatio));
     }
 
+    /** How a body shows that the smell sickens and draws it at once: a bold one frowns and stares, a self-controlled one holds itself aside
+     *  and peeks, any other recoils and peeks all the same. */
+    static String drawnStyle(int boldness, int selfControl) {
+        double bold = Temperament.ramp(boldness, 40, 85), controlled = Temperament.ramp(selfControl, 40, 85);
+        return Math.max(bold, controlled) < .25 ? "waver" : bold > controlled ? "bold" : "controlled";
+    }
+
     /** A pause of {@code ticks} at leisure, cut down to 40% for the most starved. */
     static int hurried(int ticks, double haste) {
         return (int) Math.round(ticks * (1 - .6 * Math.clamp(haste, 0, 1)));

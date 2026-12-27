@@ -910,14 +910,14 @@ public final class Conscience {
             case INNOCENT_CONFUSED -> new Reply("confused", YukkuriAction.THINK, "confused_small", "question_confused", 60);
             case INNOCENT_SAD -> new Reply("wronged", YukkuriAction.DROOP, "cry", "question_wronged", 80);
             case INNOCENT_SCARED -> new Reply("scared", YukkuriAction.TREMBLE, "teary_frown", "question_scared", 60);
-            case SWEAT -> new Reply("sweat", YukkuriAction.SHY, "confused_small", "ask_good_sweat", 60);
+            case SWEAT -> new Reply("sweat", YukkuriAction.SHY, "fawn_stiff", "ask_good_sweat", 60);
             case BLUFF -> new Reply("bluff", YukkuriAction.PROUD, "smug", "ask_good_bluff", 60);
             // Step one of a guilty pet: the nervy one stammers that all is well, the bold clever one changes the subject.
             case STAMMER -> new Reply("stammer", YukkuriAction.TREMBLE, "teary_frown", "ask_stammer", 60);
-            case DEFLECT -> new Reply("deflect", YukkuriAction.TURN, "closed_smile", "ask_deflect", 60);
+            case DEFLECT -> new Reply("deflect", YukkuriAction.TURN, "feigned_innocence", "ask_deflect", 60);
             case DENY -> threatens ? new Reply("deny", YukkuriAction.PUFF, "puff", "question_deny_puff", 60)
                     : new Reply("deny", YukkuriAction.SULK, "annoyed", "question_deny", 60);
-            case LIE -> new Reply("excuse", YukkuriAction.TURN, "confused_small", "question_lie", 60);
+            case LIE -> new Reply("excuse", YukkuriAction.TURN, "fawn_aside", "question_lie", 60);
             default -> throw new IllegalArgumentException(outcome.name());
         };
     }

@@ -42,7 +42,7 @@ public final class MouthPlacement {
     /** How this body model with so much of a belly brings its mouth down, or null for one whose mouth is low already. Every caller lays its own bow. */
     public static TrunkBow bow(String model,float belly){
         var mouth=ANCHORS.get(model);if(mouth==null)return null;
-        var shape=BodyShape.of(model);return belly>.001f?TrunkBow.of(shape,Belly.of(model),belly,mouth):TrunkBow.of(shape,mouth.y);
+        return belly>.001f?TrunkBow.of(Belly.of(model),belly,mouth):TrunkBow.of(BodyShape.of(model),mouth.y);
     }
     /** Where this mouth comes to when it goes for something on the ground or in a dish at the world height {@code y}: a tall body, or one with
      *  a belly, bows over it. */

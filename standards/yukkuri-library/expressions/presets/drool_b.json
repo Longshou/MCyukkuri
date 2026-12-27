@@ -19,7 +19,7 @@
     "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
     "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
     "face_mouth": "expressions/parts/d55b94fc193c02533c60.png",
-    "face_effect_mouth": "expressions/parts/48de96a6e005fcba17dd.png"
+    "face_effect_mouth": "expressions/parts/4e6cd2f48a14e0dacf86.png"
   },
   "sources": [
     {
@@ -38,7 +38,7 @@
   "review_pair": null,
   "review_decision": {
     "status": "accepted",
-    "date": "2026-09-12",
-    "note": "用户将 89 项已核对表情保存为标准；沿用当前展示造型，仅补齐正式确认状态。"
+    "date": "2026-12-26",
+    "card": "face-drool-r1.2"
   }
 }

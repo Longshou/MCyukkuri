@@ -1669,7 +1669,7 @@ _SUMO_PUSHED_FACES = {'confused', 'surprise', 'blank_confused', 'impact'}
 
 
 def _verify_marisa_sumo(window):
-    """All three pairs complete sumo, every loser really totters off, pushed-back faces vary across the four allowed expressions with
+    """All three pairs complete sumo, every loser really slides off, both pant before anyone gloats, pushed-back faces vary across the four allowed expressions with
     no consecutive duplicates per subject, and winner/loser speak their sumo lines."""
     done = re.findall(r'\[social\][^\n]* sumo completed winner=([\w-]+) loser=([\w-]+) [^\n]*loserFace=(\w+)', window)
     if len(done) < 3:
@@ -1677,6 +1677,8 @@ def _verify_marisa_sumo(window):
     for _, loser, _ in done:
         if not re.search(rf'\[action\][^\n]*uuid={loser} [^\n]*start id=stagger ', window):
             return f'{loser} lost its bout without ever losing its balance'
+        if not re.search(rf'\[action\][^\n]*uuid={loser} [^\n]*start id=breathe ', window):
+            return f'{loser} was judged without getting its breath back'
     beats = re.findall(r'\[choreo\][^\n]*uuid=([\w-]+) [^\n]*beat=(sumo_(?:pushed_back|win)) face=(\w+) line=(\w+)', window)
     pushed_faces = []
     per_actor = {}
@@ -1704,10 +1706,10 @@ _smoke('marisa_sumo', 1800, [
     r'\[social\][^\n]* sumo pushed_back face=',
 ])
 next(s for s in S if s.id == 'marisa_sumo').smoke['verify'] = _verify_marisa_sumo
-# Water behind the one, a wall behind the other: whoever is thrown that way sits down at the edge instead of going over it.
+# Water behind the one, a wall behind the other: whoever is sent that way stops at the edge instead of going over it.
 _smoke('sumo_edge', 900, [
     r'\[social\][^\n]* sumo completed winner=',
-    r'\[action\][^\n]* end id=stagger [^\n]*end=(?:brink|wall)\b',
+    r'\[action\][^\n]* end id=stagger [^\n]*stopped=(?:brink|wall)\b',
 ], forbid=[r'\[action\][^\n]* end id=stagger [^\n]*off_the_floor'])
 # The north claim leaves both a quarrel record and one of them walks up to make up and is answered; the hostile south pair has its
 # record too but neither approaches.

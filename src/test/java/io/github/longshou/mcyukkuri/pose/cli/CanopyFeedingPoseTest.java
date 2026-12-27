@@ -15,9 +15,9 @@ class CanopyFeedingPoseTest {
                 var target=new Vector3f(adult.mouth).mul(.18f).rotateY((float)Math.PI)
                         .add(0,.15f*16,-distance*16).rotateY((float)Math.toRadians(angle));
                 for (int tick=0;tick<=20;tick++) {
-                    adult.sample("nuzzle",tick/20f,null);
+                    adult.sample("nuzzle",tick/20f);
                     float floor=adult.minimumY();
-                    Overlays.care(adult,adult.pose,adult.world,adult.root,true,true,target.x,target.y,target.z,1);
+                    Overlays.overRim(adult,adult.pose,adult.world,adult.root,target,1);
                     float gap=adult.mouth().distance(target)/16;
                     assertTrue(gap<.012,species+" spacing="+distance+" yaw="+angle+" tick="+tick+" lip gap="+gap);
                     assertEquals(floor,adult.minimumY(),.001);

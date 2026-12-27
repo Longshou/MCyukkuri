@@ -11,6 +11,7 @@ import io.github.longshou.mcyukkuri.entity.component.InterruptContext;
 import io.github.longshou.mcyukkuri.entity.component.InterruptPhase;
 import io.github.longshou.mcyukkuri.event.HomeClaim;
 import io.github.longshou.mcyukkuri.family.FamilyData;
+import io.github.longshou.mcyukkuri.life.HotFloorEscape;
 import io.github.longshou.mcyukkuri.life.YukkuriLife;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.social.GroupInteractionGoal;
@@ -75,7 +76,8 @@ final class YukkuriDamage {
                 return HurtResult.REJECTED;
             current=transaction;
             boolean accepted=owner.hurtBase(source,amount);
-            if(accepted && InjuryModel.underfoot(source) && !owner.coldStiff() && !owner.inert())owner.life().hotFloor().burned();
+            if(accepted && HotFloorEscape.triggeredBy(source) && !owner.coldStiff() && !owner.inert())
+                owner.life().hotFloor().burned();
             boolean physicalHit=accepted&&transaction.hit.physical()&&!YukkuriLife.isWaterDamage(source);
             boolean notify=physicalHit&&owner.isAlive();
             // One activation spike for the impact, including a knock that leaves no wound.

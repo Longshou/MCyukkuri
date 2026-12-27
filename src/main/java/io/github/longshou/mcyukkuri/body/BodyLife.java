@@ -205,7 +205,7 @@ public final class BodyLife {
     public boolean shaveBy(int parts,String by){
         parts&=7;int cut=parts&~hairLoss;if(cut==0||entity.level().isClientSide||!entity.isAlive())return false;
         hairLoss|=cut;entity.syncBody();entity.mind().felt(EmotionEvent.FRIGHTENED);
-        Performances.play(entity, "fear.hair_cut", Facts.of("afraid"));
+        Performances.play(entity, "fear.hair_cut", Facts.of("hair_cut_fear"));
         GameplayLog.event(entity,"body","hair_cut by={} mask={}",by,cut);return true;
     }
     /** Older wound lists may contain surface marks; those are not injuries. */

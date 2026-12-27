@@ -62,6 +62,7 @@ class HungerFaceTest {
     @Test void openDroolShowsOnlyWhenSpecificFoodIsPerceivedAndEnergyIsNotLow() {
         assertEquals("open_drool", HungerFace.resolve(state(18, 90, 0, true, 120, false, TYPICAL)));
         assertEquals("open_drool", HungerFace.resolve(state(6, 90, 40, true, 300, false, TYPICAL)));
+        assertEquals("starved_white", HungerFace.resolve(state(1, 90, 40, true, 300, false, TYPICAL)), "at its limit the sight of food is too much");
         assertEquals("sleepy", HungerFace.resolve(state(18, 20, 0, true, 0, false, TYPICAL)));
         assertEquals("sleepy", HungerFace.resolve(state(18, 24, 0, false, 100, false, TYPICAL)));
     }
@@ -134,7 +135,8 @@ class HungerFaceTest {
                 for (float energy : new float[] {15, 90})
                     for (boolean perceived : new boolean[] {false, true})
                         produced.add(HungerFace.resolve(state(nutrition, energy, 0, perceived, 0, false, traits)));
-        assertEquals(Set.of("look_down", "neutral", "thinking", "confused_small", "teary_frown", "teary", "sleepy", "open_drool"),
+        assertEquals(Set.of("look_down", "neutral", "thinking", "confused_small", "teary_frown", "teary", "sleepy", "open_drool",
+                        "starved_white"),
                 produced);
         try (var in = HungerFaceTest.class.getResourceAsStream("/assets/mcyukkuri/yukkuri_presentation/face_library.json")) {
             var root = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();

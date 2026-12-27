@@ -784,8 +784,9 @@ public final class MoldExile extends DriveGoal implements MotorOwner {
 
     /** "Mouldy thing, get out" is for strangers: a cold parent driving its own child only glares and keeps the warning. */
     private boolean scorn() {
-        if (!Performances.play(entity, "anger.mold_scorn", Facts.of(""))) return false;
-        if (current.verdict == null && entity.skills().knows(Ability.MOLD_LORE)) entity.speakCue("mold_scorn");
+        boolean speaks = current.verdict == null && entity.skills().knows(Ability.MOLD_LORE);
+        if (!Performances.play(entity, "anger.mold_scorn", Facts.of("").band(speaks ? "" : "quiet"))) return false;
+        if (speaks) entity.speakCue("mold_scorn");
         return true;
     }
 

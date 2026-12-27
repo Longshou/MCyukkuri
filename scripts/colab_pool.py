@@ -1201,11 +1201,17 @@ def run_matrix_job(job, job_dir, tree, actual, timing):
 
     cmd = [sys.executable, '-u', str(tree / 'scripts/event_matrix.py'),
            '--worktree', str(tree),
-           '--preset', str(job.get('preset', 'full')),
            '--seed', str(job.get('seed', 20261226)),
            '--out', str(stage)]
-    if job.get('shard'):
-        cmd += ['--shard', str(job['shard'])]
+    if job.get('moment') and job.get('event') and job.get('body'):
+        cmd += ['--moment', str(job['moment']),
+                '--event', str(job['event']),
+                '--body', str(job['body']),
+                '--cell', str(job.get('cell', 'single'))]
+    else:
+        cmd += ['--preset', str(job.get('preset', 'full'))]
+        if job.get('shard'):
+            cmd += ['--shard', str(job['shard'])]
 
     t0 = time.monotonic()
     print(f'[colab-pool] $ {" ".join(cmd)}', flush=True)

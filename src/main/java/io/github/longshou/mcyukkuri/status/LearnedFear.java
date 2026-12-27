@@ -59,7 +59,7 @@ public final class LearnedFear {
             // The wound or hit has already supplied the startle. Learning whom to fear still matters.
             if (holder instanceof YukkuriEntity peer && witness.mind().sinceWitnessShock() == 0
                     && GroupInteractionGoal.casualWitness(witness, victim, peer)) continue;
-            Performances.play(witness, "fear.learned_witness", Facts.of("afraid").band(witness.isPanicking() ? witness.panicBand() : "").to(holder));
+            Performances.play(witness, "fear.learned_witness", Facts.of("learned_witness_fear").band(witness.isPanicking() ? witness.panicBand() : "").to(holder));
         }
     }
 
@@ -209,8 +209,8 @@ public final class LearnedFear {
             // The blow was its warning: a struck body sets off at once.
             if (struck) { body.status().reactions().threat().clearHomeRequest(); ticks=WARNING_TICKS-1; return true; }
             if (holder != null && body.pet().ownedBy(holder.getUUID()))
-                Performances.play(body, "fear.learned_cue_owner", Facts.of("afraid").to(holder));
-            else Performances.play(body, "fear.learned_cue", Facts.of("afraid").to(holder));
+                Performances.play(body, "fear.learned_cue_owner", Facts.of("learned_cue_owner").to(holder));
+            else Performances.play(body, "fear.learned_cue", Facts.of(holder == null ? "fire_fear" : "learned_cue_fear").to(holder));
             GameplayLog.limited(body,"threat","learned_cue",200,"learned retreat cue holder={} fire={}",
                     holder==null?null:holder.getUUID(),fire);
             return true;
@@ -306,7 +306,7 @@ public final class LearnedFear {
                 home=true;
                 ticks=NEST_BUDGET-SETTLE;
                 SurfaceApproach.halt(body);
-                Performances.play(body, "fear.learned_nest_settle", Facts.of("afraid").to(holder));
+                Performances.play(body, "fear.learned_nest_settle", Facts.of("learned_nest_safe").to(holder));
             }
         }
 

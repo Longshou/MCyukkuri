@@ -166,7 +166,6 @@ EXACT_OUTPUTS = {
     ),
     'source:standards/yukkuri-library/interactions/toilet-contact/build.py': (
         PRESENTATION + '/toilet_contact.json',
-        ASSETS + '/textures/entity/care_tongue.png',
         'art/source/toilet-contact/recipe.json',
         'art/source/toilet-contact/manifest.json',
     ),

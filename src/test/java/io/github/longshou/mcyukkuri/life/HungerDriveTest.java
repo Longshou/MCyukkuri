@@ -108,4 +108,16 @@ class HungerDriveTest {
         memory.reject(last, 50, 0, 0);
         assertTrue(memory.rejected(last, 51, 0, 0));
     }
+
+    @Test
+    void seekThresholdStartsBeforeUrgentAndRisesWithIntelligenceAndYoung() {
+        float dull = HungerDrive.seekThreshold(20, false);
+        float clever = HungerDrive.seekThreshold(90, false);
+        float parent = HungerDrive.seekThreshold(50, true);
+        float single = HungerDrive.seekThreshold(50, false);
+        assertTrue(dull >= HungerDrive.URGENT && dull > 30);
+        assertTrue(clever > dull);
+        assertTrue(parent > single);
+        assertTrue(HungerDrive.seekThreshold(100, true) <= 65);
+    }
 }

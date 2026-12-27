@@ -16,6 +16,8 @@ import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.social.CloseIn;
 import io.github.longshou.mcyukkuri.social.PeerDefense;
+import io.github.longshou.mcyukkuri.social.PersonAttack;
+import io.github.longshou.mcyukkuri.status.PunishmentReaction;
 import net.minecraft.world.phys.Vec3;
 import io.github.longshou.mcyukkuri.interaction.ItemContact;
 import io.github.longshou.mcyukkuri.intent.GoTo;
@@ -234,12 +236,17 @@ public final class MyonLife {
     }
     /** Rejected hits do not push the foe out of retaliation range. */
     private void strike(LivingEntity target) {
-        closeIn.breathe(STRIKE_COOLDOWN);
+        boolean human = PunishmentReaction.isHuman(target);
+        if (human && !entity.person().canStrikePerson()) return;
+        float damage = human ? PersonAttack.DAMAGE : kanroken ? STICK_DAMAGE : BARE_DAMAGE;
+        int cooldown = human ? PersonAttack.cooldownTicks(entity.life().personality().temperament()) : STRIKE_COOLDOWN;
+        closeIn.breathe(cooldown);
+        if (human) entity.person().recordPersonStrike(cooldown);
         entity.lookAt(target, 30, 30);
         float before=target.getHealth();
-        boolean accepted=target.hurt(entity.damageSources().mobAttack(entity),kanroken?STICK_DAMAGE:BARE_DAMAGE);
-        GameplayLog.event(entity,"myon","strike target=#{} uuid={} accepted={} armed={} damage={} health={} -> {} alive={}",
-                target.getId(),target.getUUID(),accepted,kanroken,kanroken?STICK_DAMAGE:BARE_DAMAGE,before,target.getHealth(),target.isAlive());
+        boolean accepted=target.hurt(entity.damageSources().mobAttack(entity),damage);
+        GameplayLog.event(entity,"myon","strike target=#{} uuid={} accepted={} armed={} damage={} cooldown={} health={} -> {} alive={}",
+                target.getId(),target.getUUID(),accepted,kanroken,damage,cooldown,before,target.getHealth(),target.isAlive());
         if (!accepted) return;
         double dx = target.getX() - entity.getX(), dz = target.getZ() - entity.getZ(), d = Math.max(.1, Math.sqrt(dx * dx + dz * dz));
         target.knockback(.25, -dx / d, -dz / d);
@@ -407,9 +414,12 @@ public final class MyonLife {
     public String combatDescription() {
         if (!myon()) return "not_myon";
         LivingEntity target = foeEntity();
+        boolean humanTarget = target != null && PunishmentReaction.isHuman(target);
+        float dmg = humanTarget ? PersonAttack.DAMAGE : (kanroken ? STICK_DAMAGE : BARE_DAMAGE);
+        int cd = humanTarget ? PersonAttack.cooldownTicks(entity.life().personality().temperament()) : STRIKE_COOLDOWN;
         return "target=" + (target == null ? "none" : "#" + target.getId())
-                + " brave=" + brave() + " boldness=" + entity.life().personality().boldness() + " retreatRatio=" + CombatCourage.retreatRatio(entity) + " damage=" + (kanroken ? STICK_DAMAGE : BARE_DAMAGE)
-                + " cooldown=" + closeIn.breath() + "/" + STRIKE_COOLDOWN
+                + " brave=" + brave() + " boldness=" + entity.life().personality().boldness() + " retreatRatio=" + CombatCourage.retreatRatio(entity) + " damage=" + dmg
+                + " cooldown=" + closeIn.breath() + "/" + cd
                 + (target == null ? "" : " distance=" + Math.round(entity.distanceTo(target) * 100) / 100f
                         + " reach=" + Math.round(closeIn.reach(target) * 100) / 100f
                         + " sight=" + entity.hasLineOfSight(target));

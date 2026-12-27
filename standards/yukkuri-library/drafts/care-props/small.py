@@ -33,26 +33,6 @@ def yukkuri_waste():
     return p
 
 
-def food_mash_serving():
-    """Soft pale green-beige porridge dollop with a glossy highlight, on a small leaf."""
-    p = Prop('food_mash_serving')
-    leaf = p.part('leaf')
-    pts = [[-1.1, 0, 0], [-.4, 0, -.75], [.7, 0, -.65], [1.15, 0, 0], [.7, 0, .65], [-.4, 0, .75]]
-    for k in range(6):
-        a, b = pts[k], pts[(k + 1) % 6]
-        p.tri(leaf, [[0, .06, 0], [a[0], .02, a[2]], [b[0], .02, b[2]]], [[0, 1, 0]] * 3, C('leaf', 2 if k % 2 else 1), None)
-        p.tri(leaf, [[0, .0, 0], [b[0], .0, b[2]], [a[0], .0, a[2]]], [[0, -1, 0]] * 3, C('leaf', 0), None)
-    dollop = p.part('dollop')
-    profile = [(0, .06), (.8, .06), (.85, .2), (.6, .42), (.3, .56), (.12, .7), (0, .74)]
-    p.lathe(dollop, profile, Band(lambda i, j, c: C('mash', 1) if i == 0 else C('mash', 2)), seg=8, twist=.25, grid=None, smooth='both')
-    shine = p.part('gloss')
-    p.blob(shine, [-.2, .5, -.15], [.16, .07, .12], lambda n: C('mash', 3), None, 0)
-    for k, (x, z) in enumerate([(.3, .25), (-.35, .2), (.1, -.35)]):
-        specks = p.part(f'plant_bit_{k}')
-        p.blob(specks, [x, .38 - .1 * math.hypot(x, z), z], [.09, .05, .08], lambda n: C('leaf', 3), None, 0)
-    return p
-
-
 def oil_grain_serving():
     """Mouth-sized cluster of loose oil-grain kibble pellets in the shared pellet ramp."""
     p = Prop('oil_grain_serving')

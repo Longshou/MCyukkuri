@@ -22,8 +22,8 @@ ASSETS = ROOT / 'src/main/resources/assets/mcyukkuri'
 DATA = ROOT / 'src/main/resources/data/mcyukkuri'
 SOURCES = [Path(m.__file__).resolve() for m in (surface, tunnel, slide, trampoline, tub)]
 
-# The style that ships. ceramic_tunnel: glazed, brick; yukkuri_slide: steel, timber; yukkuri_trampoline: vinyl, timber; yukkuri_pool: enamel, cooper.
-STYLE = {'ceramic_tunnel': 'glazed', 'yukkuri_slide': 'steel', 'yukkuri_trampoline': 'vinyl', 'yukkuri_pool': 'enamel', 'yukkuri_pool_juice': None}
+# The style that ships. ceramic_tunnel: glazed, brick; yukkuri_slide: log, joiner; yukkuri_trampoline: vinyl, timber; yukkuri_pool: enamel, cooper.
+STYLE = {'ceramic_tunnel': 'glazed', 'yukkuri_slide': 'log', 'yukkuri_trampoline': 'vinyl', 'yukkuri_pool': 'cooper', 'yukkuri_pool_juice': None}
 
 
 # ---- exports ----------------------------------------------------------------------------------------------------------
@@ -34,8 +34,8 @@ PLACED = ('ceramic_tunnel', 'yukkuri_slide', 'yukkuri_trampoline', 'yukkuri_pool
 DEPTHS = {'ceramic_tunnel': 1, 'yukkuri_slide': 2, 'yukkuri_trampoline': 1, 'yukkuri_pool': 1}
 LABELS = {'ceramic_tunnel': ['陶管', 'Ceramic tunnel'], 'yukkuri_slide': ['油库里滑梯', 'Yukkuri slide'],
           'yukkuri_trampoline': ['油库里蹦床', 'Yukkuri trampoline'], 'yukkuri_pool': ['橙汁澡盆', 'Orange juice tub']}
-INGREDIENTS = {'ceramic_tunnel': ['brick'] * 6, 'yukkuri_slide': ['iron_ingot'] * 4 + ['stick'] * 2,
-               'yukkuri_trampoline': ['string'] * 4 + ['slime_ball', 'iron_ingot'], 'yukkuri_pool': ['brick'] * 4 + ['cyan_dye']}
+INGREDIENTS = {'ceramic_tunnel': ['brick'] * 6, 'yukkuri_slide': ['#logs'] * 4 + ['stick'] * 2,
+               'yukkuri_trampoline': ['string'] * 4 + ['slime_ball', 'iron_ingot'], 'yukkuri_pool': ['#planks'] * 4 + ['iron_ingot']}
 
 
 def build(name, style=None):
@@ -73,7 +73,7 @@ def outputs():
         emit(ASSETS / f'models/block/{name}.json', {'textures': {'particle': f'mcyukkuri:props/{name}'}, 'elements': []})
         emit(DATA / f'loot_table/blocks/{name}.json', {'type': 'minecraft:block', 'pools': []})
         emit(DATA / f'playgrounds/{name}.json', {'outline': facility_outline(collision, DEPTHS[name]), 'collision': collision} | ({'tub': tub.tub_data()} if name == 'yukkuri_pool' else {}))
-        emit(DATA / f'recipe/{name}.json', {'type': 'minecraft:crafting_shapeless', 'category': 'misc', 'ingredients': [{'item': 'minecraft:' + x} for x in INGREDIENTS[name]], 'result': {'id': 'mcyukkuri:' + name, 'count': 1}})
+        emit(DATA / f'recipe/{name}.json', {'type': 'minecraft:crafting_shapeless', 'category': 'misc', 'ingredients': [{'tag': 'minecraft:' + x[1:]} if x[0] == '#' else {'item': 'minecraft:' + x} for x in INGREDIENTS[name]], 'result': {'id': 'mcyukkuri:' + name, 'count': 1}})
     emit(HERE / 'recipe.json', {'status': 'pending-review', 'units_per_block': 16, 'props': recipe})
     emit(ASSETS / 'yukkuri_props/playgrounds-index.json', index)
     for i, locale in enumerate(('zh_cn', 'en_us')):

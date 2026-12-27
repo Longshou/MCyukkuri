@@ -2056,11 +2056,288 @@ def _check_window(records, samples, raw, win, pres, dense=False, smoke_findings=
     return hits
 
 
+DRIVE_EVAL_RE = re.compile(r'drive evaluated .*?from=(\S+) to=(\S+)(?: top=\[(.*?)\])?')
+DRIVE_END_RE = re.compile(r'drive ended key=(\S+) reason=(\S+) held=(\d+)')
+DRIVE_DECLINED_RE = re.compile(r'drive declined key=(\S+) refused=(\w+)')
+INTENT_END_RE = re.compile(r'^end id=(\S+) (?:result|outcome)=(\w+)')
+SPEECH_LINE_RE = re.compile(r'\[speech\] [^\n]*?uuid=([0-9a-f-]+) t=(\d+) [^\n]*? line event=(\S+) ')
+VALID_SWITCH_TO_PREFIXES = (
+    'weather:flood', 'hot_floor', 'life:flee', 'person:keep_off',
+    'threat:', 'predator:', 'water:', 'rescue:', 'combat:', 'hurt:', 'danger:', 'safety:',
+)
+VALID_END_REASONS = frozenset({'done', 'urgent', 'danger', 'hurt', 'flee', 'panicked', 'water'})
+
+
+def _classify_short_switch(from_key, to_key, end_reason, to_urgent):
+    """True when a <3s drive switch is right (act finished, danger/blow/urgent override, or meal handoff), False for churn."""
+    if end_reason in VALID_END_REASONS or to_urgent:
+        return True
+    if any(to_key.startswith(p) for p in VALID_SWITCH_TO_PREFIXES):
+        return True
+    return from_key == 'forage:graze' and to_key == 'life:resume'
+
+
+def compute_persistence_metrics(records, raw=''):
+    """Measure drive churn (<3s drops split valid vs fault with end reasons, A->B->A, null<->graze), declines, interrupts, and line repeats."""
+    drive_by_u = defaultdict(list)
+    ends_by_u = defaultdict(list)
+    declines_by_u = defaultdict(list)
+    declined_by_key = Counter()
+    seen_drive = set()
+    ends = Counter()
+    seen_end = set()
+    seen_drive_end = set()
+    seen_declined = set()
+    said = {}
+    spoken = {}
+    ticks_min = ticks_max = None
+
+    for r in records:
+        t = r.get('t')
+        u = r.get('u')
+        if t is None:
+            continue
+        t = int(t)
+        ticks_min = t if ticks_min is None else min(ticks_min, t)
+        ticks_max = t if ticks_max is None else max(ticks_max, t)
+        kind = r.get('k')
+        if kind == 'ev' and u:
+            msg = r.get('msg', '')
+            if 'drive evaluated ' in msg:
+                m = DRIVE_EVAL_RE.search(msg)
+                if m and (u, t) not in seen_drive:
+                    seen_drive.add((u, t))
+                    to_raw = m[2]
+                    top_s = m[3] or ''
+                    top_first = top_s.split(',', 1)[0].strip() if top_s else ''
+                    to_short = to_raw.split(':', 1)[-1]
+                    to_urgent = '!urgent' in top_first and (top_first.startswith(to_short + ':') or top_first.startswith(to_raw + ':'))
+                    drive_by_u[u].append((t, m[1].split('@')[0], to_raw.split('@')[0], to_urgent))
+            elif 'drive ended ' in msg:
+                m = DRIVE_END_RE.search(msg)
+                if m:
+                    k_clean = m[1].split('@')[0]
+                    if (u, t, k_clean, m[2]) not in seen_drive_end:
+                        seen_drive_end.add((u, t, k_clean, m[2]))
+                        ends_by_u[u].append((t, k_clean, m[2], int(m[3])))
+            elif 'drive declined ' in msg:
+                m = DRIVE_DECLINED_RE.search(msg)
+                if m:
+                    k_clean = m[1].split('@')[0]
+                    if (u, t, k_clean) not in seen_declined:
+                        seen_declined.add((u, t, k_clean))
+                        declines_by_u[u].append((t, k_clean, m[2]))
+                        declined_by_key[k_clean] += 1
+            elif r.get('cat') == 'intent':
+                m = INTENT_END_RE.match(msg)
+                if m and (u, t, m[1]) not in seen_end:
+                    seen_end.add((u, t, m[1]))
+                    ends[(m[1], m[2])] += 1
+        elif kind == 'pf' and u and r.get('shown'):
+            line = (r.get('facts') or {}).get('line')
+            if line:
+                said[(u, t, line)] = True
+
+    if raw:
+        for m in SPEECH_LINE_RE.finditer(raw):
+            u, t, event = m.group(1), int(m.group(2)), m.group(3)
+            if (ticks_min is None or ticks_min <= t <= ticks_max) and event:
+                spoken[(u, t, event)] = True
+
+    switches = 0
+    under_3s = 0
+    under_3s_valid = 0
+    under_3s_fault = 0
+    short_pairs = Counter()
+    fault_pairs = Counter()
+    back_forth = 0
+    null_graze = 0
+    for u, rows in drive_by_u.items():
+        rows.sort(key=lambda x: x[0])
+        u_ends = sorted(ends_by_u.get(u, ()), key=lambda x: x[0])
+        u_decl = sorted(declines_by_u.get(u, ()), key=lambda x: x[0])
+        for row in rows:
+            if (row[1] == 'null' and row[2] == 'forage:graze') or (row[1] == 'forage:graze' and row[2] == 'null'):
+                null_graze += 1
+        for a, b in zip(rows, rows[1:]):
+            dt = b[0] - a[0]
+            if b[1] != a[2] or a[2] == 'null' or b[2] == 'null' or dt > 2400:
+                continue
+            switches += 1
+            if dt < 60:
+                under_3s += 1
+                short_pairs[(a[2], b[2])] += 1
+                reason = 'unknown'
+                for et, ek, er, _ in reversed(u_ends):
+                    if a[0] <= et <= b[0] and ek == a[2]:
+                        reason = er
+                        break
+                if reason == 'unknown':
+                    for dt_t, dk, _ in reversed(u_decl):
+                        if a[0] <= dt_t <= b[0] and dk == a[2]:
+                            reason = 'declined'
+                            break
+                if _classify_short_switch(a[2], b[2], reason, b[3]):
+                    under_3s_valid += 1
+                else:
+                    under_3s_fault += 1
+                    fault_pairs[(a[2], b[2], reason)] += 1
+        for a, b, c in zip(rows, rows[1:], rows[2:]):
+            if a[2] == c[2] != b[2] and c[0] - a[0] < 200:
+                back_forth += 1
+
+    ends_by_kind = defaultdict(dict)
+    interrupted_by_kind = Counter()
+    for (intent_id, outcome), count in ends.items():
+        ends_by_kind[intent_id][outcome] = count
+        if outcome == 'INTERRUPTED':
+            interrupted_by_kind[intent_id] += count
+
+    def _repeat_stats(events):
+        last_seen = {}
+        by_line = Counter()
+        gaps = []
+        for u, t, line in sorted(events.keys(), key=lambda k: (k[1], k[0], k[2])):
+            prev = last_seen.get((u, line))
+            if prev is not None and t - prev < 600:
+                by_line[line] += 1
+                gaps.append(t - prev)
+            last_seen[(u, line)] = t
+        gaps.sort()
+        median_s = None
+        if gaps:
+            mid = len(gaps) // 2
+            med = gaps[mid] if len(gaps) % 2 else (gaps[mid - 1] + gaps[mid]) / 2
+            median_s = round(med / 20.0, 2)
+        return dict(by_line.most_common()), gaps, median_s
+
+    rep_by_line, rep_gaps_sorted, median_gap_s = _repeat_stats(said)
+    spoken_by_line, spoken_gaps_sorted, spoken_median_s = _repeat_stats(spoken)
+    window_ticks = (ticks_max - ticks_min + 1) if ticks_min is not None else 0
+
+    return dict(
+        window_ticks=window_ticks,
+        drive_switches=switches,
+        drive_switches_under_3s=under_3s,
+        drive_switches_under_3s_valid=under_3s_valid,
+        drive_switches_under_3s_fault=under_3s_fault,
+        drive_back_and_forth_10s=back_forth,
+        drive_null_graze=null_graze,
+        drive_aborted_pairs=[[a, b, n] for (a, b), n in short_pairs.most_common(15)],
+        drive_fault_pairs=[[a, b, reason, n] for (a, b, reason), n in fault_pairs.most_common(20)],
+        drive_declined_total=sum(declined_by_key.values()),
+        drive_declined_by_key=dict(declined_by_key.most_common(15)),
+        intent_interrupted_total=sum(interrupted_by_kind.values()),
+        intent_interrupted_by_kind=dict(interrupted_by_kind.most_common()),
+        intent_ends_by_kind={k: dict(v) for k, v in sorted(ends_by_kind.items())},
+        lines_shown=len(said),
+        lines_per_minute=round(len(said) / (window_ticks / 1200.0), 2) if window_ticks > 0 else 0.0,
+        same_line_within_30s=sum(rep_by_line.values()),
+        same_line_within_30s_by_line=rep_by_line,
+        same_line_median_gap_s=median_gap_s,
+        same_line_gap_ticks=rep_gaps_sorted,
+        spoken_lines=len(spoken),
+        spoken_same_line_within_30s=sum(spoken_by_line.values()),
+        spoken_same_line_within_30s_by_line=spoken_by_line,
+        spoken_same_line_median_gap_s=spoken_median_s,
+        spoken_same_line_gap_ticks=spoken_gaps_sorted,
+    )
+
+
+def merge_persistence_metrics(items):
+    """Aggregate per-window or per-run persistence metric dicts into one comparable summary."""
+    window_ticks = 0
+    switches = under_3s = under_3s_valid = under_3s_fault = back_forth = null_graze = lines = rep_30s = spoken_lines = spoken_rep_30s = 0
+    short_pairs = Counter()
+    fault_pairs = Counter()
+    declined_by_key = Counter()
+    interrupted = Counter()
+    ends = defaultdict(Counter)
+    rep_lines = Counter()
+    spoken_rep_lines = Counter()
+    gaps = []
+    spoken_gaps = []
+    for m in items:
+        if not isinstance(m, dict):
+            continue
+        window_ticks += int(m.get('window_ticks') or 0)
+        switches += int(m.get('drive_switches') or 0)
+        under_3s += int(m.get('drive_switches_under_3s') or 0)
+        under_3s_valid += int(m.get('drive_switches_under_3s_valid') or 0)
+        under_3s_fault += int(m.get('drive_switches_under_3s_fault') or 0)
+        back_forth += int(m.get('drive_back_and_forth_10s') or 0)
+        null_graze += int(m.get('drive_null_graze') or 0)
+        lines += int(m.get('lines_shown') or 0)
+        rep_30s += int(m.get('same_line_within_30s') or 0)
+        spoken_lines += int(m.get('spoken_lines') or 0)
+        spoken_rep_30s += int(m.get('spoken_same_line_within_30s') or 0)
+        for row in m.get('drive_aborted_pairs') or ():
+            if isinstance(row, (list, tuple)) and len(row) == 3:
+                short_pairs[(str(row[0]), str(row[1]))] += int(row[2])
+        for row in m.get('drive_fault_pairs') or ():
+            if isinstance(row, (list, tuple)) and len(row) == 4:
+                fault_pairs[(str(row[0]), str(row[1]), str(row[2]))] += int(row[3])
+        for k, v in (m.get('drive_declined_by_key') or {}).items():
+            declined_by_key[str(k)] += int(v)
+        for k, v in (m.get('intent_interrupted_by_kind') or {}).items():
+            interrupted[str(k)] += int(v)
+        for k, outcomes in (m.get('intent_ends_by_kind') or {}).items():
+            if isinstance(outcomes, dict):
+                for r, v in outcomes.items():
+                    ends[str(k)][str(r)] += int(v)
+        for k, v in (m.get('same_line_within_30s_by_line') or {}).items():
+            rep_lines[str(k)] += int(v)
+        for k, v in (m.get('spoken_same_line_within_30s_by_line') or {}).items():
+            spoken_rep_lines[str(k)] += int(v)
+        gaps.extend(int(g) for g in (m.get('same_line_gap_ticks') or ()))
+        spoken_gaps.extend(int(g) for g in (m.get('spoken_same_line_gap_ticks') or ()))
+    gaps.sort()
+    spoken_gaps.sort()
+    median_gap_s = None
+    if gaps:
+        mid = len(gaps) // 2
+        median_gap = gaps[mid] if len(gaps) % 2 else (gaps[mid - 1] + gaps[mid]) / 2
+        median_gap_s = round(median_gap / 20.0, 2)
+    spoken_median_s = None
+    if spoken_gaps:
+        mid = len(spoken_gaps) // 2
+        med = spoken_gaps[mid] if len(spoken_gaps) % 2 else (spoken_gaps[mid - 1] + spoken_gaps[mid]) / 2
+        spoken_median_s = round(med / 20.0, 2)
+    return dict(
+        window_ticks=window_ticks,
+        drive_switches=switches,
+        drive_switches_under_3s=under_3s,
+        drive_switches_under_3s_valid=under_3s_valid,
+        drive_switches_under_3s_fault=under_3s_fault,
+        drive_back_and_forth_10s=back_forth,
+        drive_null_graze=null_graze,
+        drive_aborted_pairs=[[a, b, n] for (a, b), n in short_pairs.most_common(15)],
+        drive_fault_pairs=[[a, b, reason, n] for (a, b, reason), n in fault_pairs.most_common(20)],
+        drive_declined_total=sum(declined_by_key.values()),
+        drive_declined_by_key=dict(declined_by_key.most_common(15)),
+        intent_interrupted_total=sum(interrupted.values()),
+        intent_interrupted_by_kind=dict(interrupted.most_common()),
+        intent_ends_by_kind={k: dict(v) for k, v in sorted(ends.items())},
+        lines_shown=lines,
+        lines_per_minute=round(lines / (window_ticks / 1200.0), 2) if window_ticks > 0 else 0.0,
+        same_line_within_30s=rep_30s,
+        same_line_within_30s_by_line=dict(rep_lines.most_common()),
+        same_line_median_gap_s=median_gap_s,
+        same_line_gap_ticks=gaps,
+        spoken_lines=spoken_lines,
+        spoken_same_line_within_30s=spoken_rep_30s,
+        spoken_same_line_within_30s_by_line=dict(spoken_rep_lines.most_common()),
+        spoken_same_line_median_gap_s=spoken_median_s,
+        spoken_same_line_gap_ticks=spoken_gaps,
+    )
+
+
 def analyze_records(records, raw='', issues=(), only=None, dense=False, smoke_reports=None, pres=None):
     """Analyze parsed trace records across windows; reuses smoke_checks.observations when not supplied."""
     pres = pres or presentation_data()
     all_hits = []
     windows = []
+    window_metrics = []
     by_scope = defaultdict(list)
     for r in records:
         by_scope[timeline.scope(r)].append(r)
@@ -2069,6 +2346,7 @@ def analyze_records(records, raw='', issues=(), only=None, dense=False, smoke_re
         if only is not None and win != only:
             continue
         windows.append(win)
+        window_metrics.append(compute_persistence_metrics(scoped, raw))
         samples = timeline.states(scoped)
         is_dense = dense or any('animation' in r['state'] or 'face' in r['state'] for r in samples[:50])
         if smoke_reports is not None:
@@ -2095,6 +2373,7 @@ def analyze_records(records, raw='', issues=(), only=None, dense=False, smoke_re
         windows=windows,
         issues=list(issues),
         summary=dict(total=len(all_hits), by_severity=dict(by_sev), by_rule=dict(by_rule.most_common())),
+        metrics=merge_persistence_metrics(window_metrics),
         hits=all_hits,
     )
 

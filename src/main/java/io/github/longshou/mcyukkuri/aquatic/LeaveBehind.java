@@ -253,8 +253,8 @@ final class LeaveBehind implements Intent {
                 // attachment and by how often it already happened (encouraging, worried, or set), never weeping.
                 if (memo.ferry) {
                     int attachment = parent.life().personality().attachment();
-                    face = memo.coldParent || memo.stage == Stage.LAST ? "pursed"
-                            : memo.stage == Stage.AGAIN ? attachment >= 50 ? "look_down" : "pursed"
+                    face = memo.coldParent ? "pursed" : memo.stage == Stage.LAST ? "admonish"
+                            : memo.stage == Stage.AGAIN ? attachment >= 50 ? "look_down" : "admonish"
                             : attachment >= 50 ? "closed_smile" : "neutral";
                 } else {
                     face = memo.stage == Stage.FIRST ? "puff_teary" : memo.coldParent ? "flick_dull" : "teary_frown";

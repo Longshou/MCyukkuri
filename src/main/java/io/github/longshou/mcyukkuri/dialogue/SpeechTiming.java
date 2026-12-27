@@ -1,11 +1,16 @@
 package io.github.longshou.mcyukkuri.dialogue;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Predicate;
+
 /** Server-only transient admission state; deliberately never saved in entity NBT. */
 public final class SpeechTiming {
     private long start, end, next, quiet;
     private int priority = -1;
     private boolean addressed;
     private String event = "";
+    private final Map<String, Integer> openMatters = new HashMap<>();
 
     /**
      * No line starts while one runs, except an urgent one (wounds, fright, loss: its own natural priority is 3 or more, never a floor a
@@ -114,5 +119,121 @@ public final class SpeechTiming {
     public boolean addressed() { return addressed; }
     /** Whether an ordinary line (below the urgent rank of cries, 3) is still being said. */
     public boolean ordinaryRunning(long now) { return now < end && priority < 3; }
+    public record Matter(String key, int severity) {}
+
+    public static boolean humanMatterSemantic(String semantic) {
+        return "fear.human_retreat".equals(semantic) || "anger.human_retreat".equals(semantic)
+                || "fear.human_watch".equals(semantic) || "anger.human_cower".equals(semantic)
+                || "fear.cower".equals(semantic)
+                || "joy.human_greeting".equals(semantic) || "fear.human_greeting_wary".equals(semantic)
+                || "sad.beg_food".equals(semantic) || "joy.mood_turn".equals(semantic);
+    }
+
+    public static int humanPhaseRank(String phase, String semantic) {
+        if (phase != null && !phase.isEmpty()) {
+            return switch (phase) {
+                case "noticed", "looked" -> 1;
+                case "wary" -> 2;
+                case "draw_back", "approached", "held" -> 3;
+                case "ended" -> 4;
+                default -> 2;
+            };
+        }
+        return "fear.human_retreat".equals(semantic) ? 3 : "fear.human_watch".equals(semantic) ? 1 : 2;
+    }
+
+    /** Resolves the episode matter key and severity shared by every speech path (returns null for ungated events). */
+    public static Matter matterFor(String semantic, String event, String listenerId, String reason, String phase,
+                                   int coldSeverity, int hungrySeverity) {
+        return matterFor(semantic, event, listenerId, true, reason, phase, coldSeverity, hungrySeverity);
+    }
+
+    /** Resolves the episode matter key and severity; {@code humanListener} prevents predator/yukkuri listeners from entering the {@code human:} namespace. */
+    public static Matter matterFor(String semantic, String event, String listenerId, boolean humanListener, String reason, String phase,
+                                   int coldSeverity, int hungrySeverity) {
+        String sem = semantic == null ? "" : semantic;
+        String ev = event == null ? "" : event;
+        String rsn = reason == null ? "" : reason;
+        String ph = phase == null ? "" : phase;
+        boolean hasListener = listenerId != null && !listenerId.isEmpty();
+        if ("sad.cold_complaint".equals(sem) || sem.isEmpty() && "cold".equals(ev)) {
+            return new Matter("cold", Math.max(1, coldSeverity));
+        }
+        if ("hungry".equals(ev) && (sem.isEmpty() || "sad.forage_hungry".equals(sem) || "sad.child_hungry".equals(sem)
+                || "sad.infant_starvation".equals(sem) || "sad.house_hungry".equals(sem)
+                || "sad.quarrel_child_hungry".equals(sem))) {
+            return new Matter("hungry", Math.max(1, hungrySeverity));
+        }
+        // Key human matters by person AND reason so a new reason (e.g. came_running) is never silenced by stranger_near.
+        if (humanListener && hasListener && (humanMatterSemantic(sem) || !rsn.isEmpty())) {
+            String reasonKey = !rsn.isEmpty() ? rsn : (!sem.isEmpty() ? sem : ev);
+            return new Matter("human:" + listenerId + ":" + reasonKey, humanPhaseRank(ph, sem));
+        }
+        if ("sad.wait_child".equals(sem) && hasListener) {
+            return new Matter("wait_child:" + listenerId, 1);
+        }
+        if ("sad.child_lost".equals(sem) || "sad.child_missing".equals(sem)
+                || "fear.lost_parent".equals(sem) || "sad.search_lost_parent".equals(sem)
+                || sem.isEmpty() && "lost_parent".equals(ev)) {
+            return new Matter("lost_parent", 1);
+        }
+        if ("protect_taunt".equals(ev) || "kin_stand".equals(ev) || "kin_beg".equals(ev)
+                || "anger.protect_taunt".equals(sem)) {
+            int sev = "kin_stand".equals(ev) ? 3 : "kin_beg".equals(ev) ? 1 : 2;
+            return new Matter(hasListener ? "protect:" + listenerId : "protect", sev);
+        }
+        if ("shaken_after".equals(ev)) {
+            return new Matter("shaken_after", 1);
+        }
+        if ("child_spotted".equals(ev) || "child_sees_parent".equals(ev)) {
+            return new Matter(hasListener ? "spotted:" + listenerId : "spotted:" + ev, 1);
+        }
+        if ("reunion_relief".equals(ev) || "reunion_brief".equals(ev) || "reunion_scold".equals(ev)
+                || "reunion_comfort".equals(ev) || "reunion_home".equals(ev) || "reunion_child".equals(ev)
+                || "kin_returned".equals(ev)) {
+            return new Matter((hasListener ? "reunion:" + listenerId : "reunion") + ":" + ev, 1);
+        }
+        return null;
+    }
+
+    // An open matter holds how far it has got at its worst severity: 2s-1 the reaction has been shown and its words are still owed,
+    // 2s they have been said. So a restarted act does not show its opening again, and a line that waits for its turn is still said.
+
+    private static int owed(int severity) { return 2 * severity - 1; }
+    private static int voiced(int severity) { return 2 * severity; }
+    private int reached(String key) { return openMatters.getOrDefault(key, 0); }
+
+    /** Pure read: whether a line about {@code key} at {@code severity} is still to be said. */
+    public boolean allowsMatter(String key, int severity) {
+        return key == null || key.isEmpty() || reached(key) < voiced(severity);
+    }
+
+    /** Records that the line was said; returns false when the same matter at equal or worse severity had been voiced already. */
+    public boolean admitMatter(String key, int severity) {
+        if (key == null || key.isEmpty()) return true;
+        if (!allowsMatter(key, severity)) return false;
+        openMatters.put(key, voiced(severity));
+        return true;
+    }
+
+    /** Records that the reaction opening this matter has been shown, whether or not its words have been heard yet. */
+    public void openMatter(String key, int severity) { openMatters.merge(key, owed(severity), Math::max); }
+
+    /** Pure read: whether this matter has had its opening at {@code severity} or worse. */
+    public boolean matterOpened(String key, int severity) { return reached(key) >= owed(severity); }
+
+    /** As {@link #matterOpened}, of any matter whose key starts with {@code prefix}. */
+    public boolean openedUnder(String prefix, int severity) {
+        return openMatters.entrySet().stream().anyMatch(m -> m.getKey().startsWith(prefix) && m.getValue() >= owed(severity));
+    }
+
+    public void clearMatter(String key) {
+        if (key != null && !key.isEmpty()) openMatters.remove(key);
+    }
+
+    public void clearMatchingMatters(Predicate<String> resolved) { openMatters.keySet().removeIf(resolved); }
+
+    public void clearAllMatters() { openMatters.clear(); }
+
     public void interrupt() { start = end = next = quiet = 0; priority = -1; event = ""; }
 }

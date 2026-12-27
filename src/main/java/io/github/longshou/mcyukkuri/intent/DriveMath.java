@@ -15,6 +15,21 @@ public final class DriveMath {
     /** Consecutive evaluations the held choice must be beaten by the margin (evaluations, not ticks); ticks between two evaluations. */
     public static final int SUSTAIN_EVALUATIONS = 10, EVALUATE_EVERY = 10;
 
+    /** Personality, progress and age of the held choice; shifts hold duration, sustain count and switching margins as intervals. */
+    public record Hold(int selfControl, int attachment, double progress, long heldTicks, boolean kinOrCare) {
+        public static final Hold NEUTRAL = new Hold(50, 50, 0, Long.MAX_VALUE, false);
+
+        public Hold {
+            selfControl = Math.clamp(selfControl, 0, 100);
+            attachment = Math.clamp(attachment, 0, 100);
+            progress = Double.isFinite(progress) ? Math.clamp(progress, 0, 1) : 0;
+            heldTicks = Math.max(0, heldTicks);
+        }
+
+        double sc() { return selfControl / 100.0; }
+        double att() { return attachment / 100.0; }
+    }
+
     private DriveMath() {}
 
     /** One choice: the domain that offers it, the intent and what it is about (null for the body's own errand). */
@@ -49,6 +64,12 @@ public final class DriveMath {
         return desire(desire) * w - c;
     }
 
+    /** Pure travel progress on {@code 0..1} from initial distance to remaining distance. */
+    public static double wayCovered(double startDist, double remainingDist) {
+        if (!Double.isFinite(startDist) || startDist <= 0.1 || !Double.isFinite(remainingDist)) return 0;
+        return Math.clamp(1.0 - remainingDist / startDist, 0, 1);
+    }
+
     /** Due once the next body-staggered interval since the last evaluation has elapsed, even if its tick was not polled. */
     public static boolean due(long gameTime, long evaluatedAt, int entityId) {
         if (evaluatedAt == Long.MIN_VALUE) return true;
@@ -65,22 +86,47 @@ public final class DriveMath {
         return c != 0 ? c : keyA.compareTo(keyB);
     }
 
+    /** Minimum natural stretch (ticks) before an ordinary non-adjacent contender can peel off a committed choice. */
+    public static long minHoldTicks(Commitment commitment, Hold hold) {
+        Commitment c = commitment == null ? Commitment.NONE : commitment;
+        if (c != Commitment.SOFT) return 0;
+        Hold h = hold == null ? Hold.NEUTRAL : hold;
+        return Math.round(40 + 60 * h.sc() + (h.kinOrCare() ? 40 * h.att() : 0));
+    }
+
+    /** Consecutive evaluations needed before an ordinary distant contender replaces the held choice (10 at neutral traits). */
+    public static int sustainEvaluations(Hold hold) {
+        Hold h = hold == null ? Hold.NEUTRAL : hold;
+        return (int) Math.clamp(Math.round(SUSTAIN_EVALUATIONS + 8.0 * (h.sc() - 0.5) + (h.kinOrCare() ? 4.0 * (h.att() - 0.5) : 0)), 6, 16);
+    }
+
     /**
-     * Whether {@code candidate} takes the body from the held choice. A more pressing class switches at once, whatever the commitment;
-     * a less pressing one holds. Between two urgent (or control) offers the stronger switches at once, an exact tie keeps the incumbent.
-     * Between ordinary wants HARD holds. A thing at a known place ({@code aside} below 1, see {@link Desire#aside}) is no passing whim, and
-     * walking on may lose it: it switches at once when it is stronger than NONE, or than SOFT by {@code held * (1 + aside)}. Any other want
-     * needs {@code held * 1.15 + 5} against NONE and {@code * 2 + 5} against SOFT on {@link #SUSTAIN_EVALUATIONS} evaluations running.
-     * A held choice no longer offered is passed in as an ordinary 0.
+     * Whether {@code candidate} takes the body from the held choice using neutral hold traits (steady-state margin checks).
      */
     public static Verdict verdict(Tier candidateTier, double candidate, double aside, Tier heldTier, double held, Commitment commitment) {
+        return verdict(candidateTier, candidate, aside, heldTier, held, commitment, Hold.NEUTRAL);
+    }
+
+    /**
+     * Whether {@code candidate} takes the body from the held choice. A more pressing class switches at once, whatever the commitment;
+     * a less pressing one holds. Between two urgent (or control) offers, the strictly stronger one wins at once ({@code candidate > held}).
+     * Between ordinary wants HARD holds. Within {@link #minHoldTicks}, a SOFT commitment resists non-adjacent ordinary lures
+     * ({@code aside > 0}). A thing at a known place ({@code aside} below 1) switches at once when stronger than NONE, or than SOFT by
+     * {@code held * (1 + aside + 0.35 * progress)}. Any other want needs its sustain margin across
+     * {@link #sustainEvaluations(Hold)} evaluations running.
+     */
+    public static Verdict verdict(Tier candidateTier, double candidate, double aside, Tier heldTier, double held, Commitment commitment, Hold hold) {
         if (candidateTier.ordinal() < heldTier.ordinal()) return Verdict.SWITCH;
         if (candidateTier.ordinal() > heldTier.ordinal()) return Verdict.HOLD;
-        if (candidateTier != Tier.ORDINARY) return candidate > held ? Verdict.SWITCH : Verdict.HOLD;
         Commitment c = commitment == null ? Commitment.NONE : commitment;
+        Hold h = hold == null ? Hold.NEUTRAL : hold;
+        if (candidateTier != Tier.ORDINARY) return candidate > held ? Verdict.SWITCH : Verdict.HOLD;
         if (c == Commitment.HARD) return Verdict.HOLD;
-        if (aside < 1) return candidate > held * (c == Commitment.SOFT ? 1 + aside : 1) ? Verdict.SWITCH : Verdict.HOLD;
-        double factor = c == Commitment.SOFT ? SOFT_FACTOR : SWITCH_FACTOR;
+        if (c == Commitment.SOFT && aside > 0 && h.heldTicks() < minHoldTicks(c, h)) return Verdict.HOLD;
+        if (aside < 1) return candidate > held * (c == Commitment.SOFT ? 1 + aside + 0.35 * h.progress() : 1) ? Verdict.SWITCH : Verdict.HOLD;
+        double factor = c == Commitment.SOFT
+                ? SOFT_FACTOR + 0.25 * h.progress() + 0.12 * (h.sc() - 0.5)
+                : SWITCH_FACTOR + 0.10 * h.progress() + 0.08 * (h.sc() - 0.5);
         return candidate >= held * factor + SWITCH_SLACK ? Verdict.SUSTAIN : Verdict.HOLD;
     }
 

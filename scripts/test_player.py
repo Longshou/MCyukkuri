@@ -276,7 +276,7 @@ times.push(duration);
 const previews = times.map(time => {
     const sample = sampleTimeline(track, clips, time, 'auto');
     return {...sample, texture: textureFace(data, sample.face, time, sample.faceSeconds),
-            cue: emoteFrame(sample, time, duration, leak)};
+            cue: emoteFrame(sample, time, duration)};
 });
 console.log(JSON.stringify(previews));
 """
@@ -322,9 +322,9 @@ console.log(JSON.stringify(previews));
                     if ident == 'leak':
                         self.assertEqual([sample['face'] for sample in samples[:-1:2]],
                                          ['leak_startle', 'leak_flow', 'side_teary'])
-                        self.assertEqual([sample['symbol'] for sample in samples[:-1:2]], ['exclaim', '', 'sweat'])
-                    if ident in ('rain_huddle', 'cower', 'wet_relief'):
-                        self.assertIn(samples[0]['symbol'], ('sweat', 'shiver'))
+                        self.assertEqual([sample['symbol'] for sample in samples[:-1:2]], ['exclaim', '', ''])
+                    if ident == 'rain_huddle':
+                        self.assertEqual(samples[0]['symbol'], 'shiver')
                         self.assertEqual(samples[-1]['symbol'], '')
             payload.update(action='idle', expression='neutral')
             start = time.perf_counter()
@@ -523,7 +523,7 @@ import {buildTimeline, sampleTimeline, textureFace} from './preview/review/timel
 const {entry, clips, peerClips, data} = JSON.parse(readFileSync(0));
 const {track} = buildTimeline(entry, clips, data.momentClips);
 const peer = buildTimeline(entry.partner, peerClips, data.momentClips);
-const peaks = {feed_child: .20, snuggle_left: 2.40, sukkiri_pair_climax: 3.50};
+const peaks = {mouth_feed_press: 2.20, snuggle_left: 2.40, sukkiri_pair_climax: 3.50};
 const moments = track.flatMap(step => [step.start + 1e-6,
     step.start + (peaks[step.clip] ?? (step.end - step.start) / 2), step.end - .001]);
 const render = (sample, time) => ({action: sample.clip, time: sample.time,

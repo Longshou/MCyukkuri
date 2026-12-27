@@ -34,7 +34,9 @@ import net.minecraft.world.phys.Vec3;
 import io.github.longshou.mcyukkuri.life.LargeNestBlock;
 import io.github.longshou.mcyukkuri.life.Participation;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
-import io.github.longshou.mcyukkuri.life.ToiletContact;
+import io.github.longshou.mcyukkuri.motor.geom.Ballistic;
+import io.github.longshou.mcyukkuri.motor.action.Gesture;
+import io.github.longshou.mcyukkuri.motor.Motor;
 import java.util.List;
 import java.util.ArrayList;
 import io.github.longshou.mcyukkuri.intent.Desire;
@@ -53,7 +55,6 @@ public final class ChildhoodLife implements CareGoal.Work {
     public static final int INDEPENDENCE_NOURISHMENT_DENOMINATOR = 16;
 
     /** Uninterrupted rear-contact ticks before the newborn begins its separate release phase. */
-    public static final int FIRST_TOILET_CONTACT_TICKS = 40;
     /** Ground distance, rather than a wait, required to learn basic crawling. */
     public static final double CRAWL_DISTANCE_REQUIRED = .75;
 
@@ -273,6 +274,7 @@ public final class ChildhoodLife implements CareGoal.Work {
     /** True only for a newborn introduced through the current birth path. */
     public boolean isNewborn() { return newborn; }
     public boolean landed() { return landed; }
+    public boolean crawled() { return crawled; }
     public boolean firstMealDone() { return firstMealDone; }
     public boolean firstToiletDone() { return firstToiletDone; }
     /** The first meal and assisted toilet must both finish before the family returns to the water. */
@@ -287,6 +289,9 @@ public final class ChildhoodLife implements CareGoal.Work {
     /** Consecutive verified first-toilet contact ticks, for presentation only. */
     public int careProgress() { return task == Task.FIRST_TOILET ? entity.careApproach().contactTicks() : 0; }
     @Override public boolean inContact() { return careProgress() > 0; }
+    @Override public double progress() {
+        return task == Task.CRAWL ? Math.clamp(crawlDistance / CRAWL_DISTANCE_REQUIRED, 0, 1) : 0;
+    }
 
     /** Called only from the actual food-settlement step, never from a handoff or mouth presentation. */
     public void firstMealSwallowed() {
@@ -361,7 +366,7 @@ public final class ChildhoodLife implements CareGoal.Work {
     /** Only a real current action surfaces as activity; identity/state never masks other systems. */
     public String activity() {
         return switch (task) {
-            case FIRST_TOILET -> careProgress() >= FIRST_TOILET_CONTACT_TICKS ? Behaviors.CARE_FINISH : inContact() ? Behaviors.FIRST_TOILET_ASSIST : Behaviors.FIRST_TOILET_SEEK;
+            case FIRST_TOILET -> relieved || entity.careApproach().actDone() ? Behaviors.CARE_FINISH : inContact() ? Behaviors.FIRST_TOILET_ASSIST : Behaviors.FIRST_TOILET_SEEK;
             case BEG -> Behaviors.BEG_FOOD;
             case CRAWL -> Behaviors.NEWBORN_CRAWL;
             default -> Behaviors.IDLE;
@@ -387,8 +392,8 @@ public final class ChildhoodLife implements CareGoal.Work {
             if (parent != null && entity.hasLineOfSight(parent) && !Participation.beingTended(entity, null))
                 offers.add(CareGoal.offer(entity, parent, "beg_food", 100 - entity.life().nutrition(), !firstMealDone));
         }
-        if (!crawled && practiceRest <= 0 && firstToiletDone && !entity.isPassenger() && safePracticeState())
-            offers.add(CareGoal.offer(entity, entity, "crawl", entity.life().energy(), false));
+        if (!crawled && practiceRest <= 0 && firstToiletDone && !entity.isPassenger() && safePracticeState() && hasPracticeTarget())
+            offers.add(CareGoal.offer(entity, entity, "crawl", 46 + 16 * Math.clamp(entity.life().energy() / 100.0, 0, 1), false));
         return offers;
     }
 
@@ -427,7 +432,7 @@ public final class ChildhoodLife implements CareGoal.Work {
     public boolean canContinue() {
         var target = person(careTarget);
         return switch (task) {
-            case FIRST_TOILET -> taskTicks < 300 && parentAvailable(entity) && mouthFree(entity) && target != null
+            case FIRST_TOILET -> relieved ? target != null && target.isAlive() : (inContact() || taskTicks < 300) && parentAvailable(entity) && mouthFree(entity) && target != null
                     && entity.family().caresFor(target) && CareApproach.sameFloor(entity,target) && childAvailable(target) && target.childhood().needsAssistedFirstToilet();
             case BEG -> taskTicks < BEG_TICKS && !entity.isPassenger() && childAvailable(entity) && hungryForCare() && entity.careApproach().observedParent() == null && target != null && childAvailable(target);
             case CRAWL -> !crawled && taskTicks < PRACTICE_TICKS && !entity.isPassenger() && safePracticeState() && firstToiletDone;
@@ -460,13 +465,25 @@ public final class ChildhoodLife implements CareGoal.Work {
         careTarget = null;
         practiceTarget = null;
         taskTicks = 0;
+        relieved = false;
     }
+
+    /** The step of a relieved young, a share of its width. */
+    private static final double RELIEF_STEP = .75;
+    /** The young she licked has let go: she stays to see it, glad for it, to the end of the act. */
+    private boolean relieved;
 
     private void tickFirstToilet() {
         var child = person(careTarget);
         if (child == null) { stop(); return; }
+        if (relieved) {
+            entity.careApproach().hold();
+            if (entity.careApproach().reliefHop()) hopOff(child);
+            if (entity.careApproach().actOver()) stop();
+            return;
+        }
         entity.family().careDecisions().touch(child,CareDecisionLedger.Need.FIRST_TOILET);
-        var approach=entity.careApproach().tick(child,CareApproach.Kind.REAR);
+        var approach=entity.careApproach().tick(child,CareAct.Work.LICK);
         if(approach==CareApproach.Result.FAILED){
             GameplayLog.limited(entity, "childhood", "care.approach_failed", 200,
                     "first toilet approach failed child={} elapsed={}", careTarget, taskTicks);
@@ -476,9 +493,18 @@ public final class ChildhoodLife implements CareGoal.Work {
         entity.careApproach().hold();
         if (careProgress() == 1) GameplayLog.limited(entity, "childhood", "care.contact", 200,
                 "first toilet contact child={} elapsed={}", careTarget, taskTicks);
-        if (careProgress() < FIRST_TOILET_CONTACT_TICKS + ToiletContact.RELEASE_TICKS) return;
-        child.childhood().completeAssistedFirstToilet(entity);
-        stop();
+        if (!entity.careApproach().released()) return;
+        relieved = child.childhood().completeAssistedFirstToilet(entity);
+        if (!relieved) stop();
+    }
+
+    /** The relieved young's hop takes it a step off what it left behind it, so that this lies in the open; not on a hull or where nothing holds it. */
+    private static void hopOff(YukkuriEntity child) {
+        var way = Vec3.directionFromRotation(0, child.yBodyRot);
+        double step = RELIEF_STEP * child.getBbWidth();
+        if (child.isPassenger() || !child.onGround() || !SurfaceApproach.supported(child, child.position().add(way.scale(step)))) return;
+        double lift = Gesture.smallHopImpulse(child);
+        if (lift > 0) Motor.velocity(child, way.scale(step / Math.max(1, Ballistic.airTicks(lift, 0))).add(0, lift, 0), "relief_hop");
     }
 
     /** The caregiver's mouth reaches the child's rear; ordinary proximity or face-to-face contact is insufficient. */
@@ -491,7 +517,7 @@ public final class ChildhoodLife implements CareGoal.Work {
         return needsAssistedFirstToilet() && childAvailable(entity) && parentAvailable(parent) && mouthFree(parent)
                 && parent.family().caresFor(entity) && parent.childhood().task == Task.FIRST_TOILET
                 && entity.getUUID().equals(parent.childhood().careTarget)
-                && parent.childhood().careProgress() >= FIRST_TOILET_CONTACT_TICKS + ToiletContact.RELEASE_TICKS
+                && parent.careApproach().released()
                 && toiletContact(parent, entity);
     }
 
@@ -507,13 +533,13 @@ public final class ChildhoodLife implements CareGoal.Work {
 
     private void tickCrawl() {
         if (practiceTarget == null) practiceTarget = nextPracticeTarget();
-        if (practiceTarget == null) { stop(); return; }
+        if (practiceTarget == null) { practiceRest = 200; stop(); return; }
         var stand = Vec3.atBottomCenterOf(practiceTarget);
         var result = crawl.tick("crawl", entity, stand, .40, () -> entity.distanceToSqr(stand) < .09);
         if (result == IntentRunner.Result.DONE) practiceTarget = null;
         else if (result != IntentRunner.Result.RUNNING) {
             practiceTarget = null;
-            practiceRest = 40;
+            practiceRest = 200;
             stop();
         }
     }
@@ -571,6 +597,17 @@ public final class ChildhoodLife implements CareGoal.Work {
         if (parentAvailable(mother) && CareApproach.sameFloor(mother,entity) && entity.distanceToSqr(mother) <= 144) return mother;
         var father = entity.family().expectsCare(entity.family().father()) ? person(entity.family().father()) : null;
         return parentAvailable(father) && CareApproach.sameFloor(father,entity) && entity.distanceToSqr(father) <= 144 ? father : null;
+    }
+
+    private boolean hasPracticeTarget() {
+        BlockPos center = entity.habitat().shelter() == null ? entity.blockPosition() : entity.habitat().shelter().bed(entity.getUUID());
+        if (center == null) center = entity.blockPosition();
+        for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
+            if (dx == 0 && dz == 0) continue;
+            BlockPos candidate = center.offset(dx, 0, dz);
+            if (entity.life().dryStand(candidate) && crawl.admits(entity, Vec3.atBottomCenterOf(candidate))) return true;
+        }
+        return false;
     }
 
     private BlockPos nextPracticeTarget() {

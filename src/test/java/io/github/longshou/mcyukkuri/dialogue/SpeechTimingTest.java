@@ -152,4 +152,118 @@ class SpeechTimingTest {
         timing.interrupt();
         assertFalse(timing.startedAt(10));
     }
+
+    @Test void openMattersSpeakOnceUnlessWorseOrCleared() {
+        var timing = new SpeechTiming();
+        assertTrue(timing.allowsMatter("cold", 1));
+        assertTrue(timing.admitMatter("cold", 1));
+        assertFalse(timing.allowsMatter("cold", 1), "same severity is suppressed");
+        assertFalse(timing.admitMatter("cold", 1));
+        timing.interrupt();
+        assertTrue(timing.matterOpened("cold", 1), "interrupting a line does not resolve the matter");
+        assertTrue(timing.allowsMatter("cold", 2), "worsening severity speaks again");
+        assertTrue(timing.admitMatter("cold", 2));
+        assertFalse(timing.allowsMatter("cold", 2));
+        timing.clearMatter("cold");
+        assertTrue(timing.allowsMatter("cold", 1), "resolved matter may reopen later");
+        assertTrue(timing.admitMatter("human_retreat:p1", 1));
+        assertTrue(timing.admitMatter("human_watch:p2", 1));
+        timing.clearMatchingMatters(k -> k.startsWith("human_retreat:"));
+        assertFalse(timing.matterOpened("human_retreat:p1", 1));
+        assertTrue(timing.matterOpened("human_watch:p2", 1));
+    }
+
+    @Test void aShownMatterIsNotOpenedAgainButItsWaitingLineIsStillSaid() {
+        var timing = new SpeechTiming();
+        assertFalse(timing.matterOpened("cold", 1));
+        timing.openMatter("cold", 1);
+        assertTrue(timing.matterOpened("cold", 1), "a restarted act does not show the reaction again");
+        assertTrue(timing.allowsMatter("cold", 1), "the line that waits for its turn is not refused");
+        assertTrue(timing.admitMatter("cold", 1));
+        assertFalse(timing.allowsMatter("cold", 1));
+        timing.openMatter("cold", 1);
+        assertFalse(timing.allowsMatter("cold", 1), "showing again never unsays the line");
+    }
+
+    @Test void aWorseOrEndedMatterOpensAgain() {
+        var timing = new SpeechTiming();
+        timing.openMatter("cold", 1);
+        assertFalse(timing.matterOpened("cold", 2), "a worse degree is a new opening");
+        timing.openMatter("cold", 2);
+        assertTrue(timing.matterOpened("cold", 1), "a lesser degree is part of the same matter");
+        timing.openMatter("cold", 1);
+        assertTrue(timing.matterOpened("cold", 2), "a lesser showing does not lower it");
+        timing.clearMatter("cold");
+        assertFalse(timing.matterOpened("cold", 1));
+    }
+
+    @Test void openingsAreFoundByPrefixAndRank() {
+        var timing = new SpeechTiming();
+        timing.openMatter("human:p1:stranger_near", 2);
+        assertFalse(timing.openedUnder("human:p1:", 3), "no retreat from this person yet");
+        timing.openMatter("human:p1:came_running", 3);
+        assertTrue(timing.openedUnder("human:p1:", 3));
+        assertFalse(timing.openedUnder("human:p2:", 1));
+    }
+
+    @Test void humanMattersKeyByPersonAndReasonAndReSpeakAcrossPhases() {
+        var timing = new SpeechTiming();
+        var stranger = SpeechTiming.matterFor("fear.human_watch", "stranger", "p1", "stranger_near", "noticed", 1, 1);
+        assertEquals("human:p1:stranger_near", stranger.key());
+        assertEquals(1, stranger.severity());
+        assertTrue(timing.admitMatter(stranger.key(), stranger.severity()));
+        assertFalse(timing.allowsMatter("human:p1:stranger_near", 1), "same reason and phase suppressed");
+
+        var running = SpeechTiming.matterFor("fear.human_retreat", "flee", "p1", "came_running", "draw_back", 1, 1);
+        assertEquals("human:p1:came_running", running.key());
+        assertEquals(3, running.severity());
+        assertTrue(timing.allowsMatter(running.key(), running.severity()), "came_running is not silenced by stranger_near");
+        assertTrue(timing.admitMatter(running.key(), running.severity()));
+
+        var ended = SpeechTiming.matterFor("joy.mood_turn", "shaken_over", "p1", "came_running", "ended", 1, 1);
+        assertEquals(4, ended.severity());
+        assertTrue(timing.allowsMatter(ended.key(), ended.severity()), "new phase (ended) speaks again");
+        assertTrue(timing.admitMatter(ended.key(), ended.severity()));
+        assertFalse(timing.allowsMatter(ended.key(), ended.severity()));
+
+        var otherPerson = SpeechTiming.matterFor("fear.human_watch", "stranger", "p2", "stranger_near", "noticed", 1, 1);
+        assertTrue(timing.allowsMatter(otherPerson.key(), otherPerson.severity()), "different person is independent");
+
+        timing.clearMatchingMatters(k -> k.startsWith("human:") && !k.startsWith("human:p2:"));
+        assertFalse(timing.matterOpened("human:p1:stranger_near", 1));
+        assertFalse(timing.matterOpened("human:p1:came_running", 1));
+    }
+
+    @Test void nonPerformanceEventsShareMatterGate() {
+        var timing = new SpeechTiming();
+        var taunt = SpeechTiming.matterFor("", "protect_taunt", "a1", "", "", 1, 1);
+        assertEquals("protect:a1", taunt.key());
+        assertTrue(timing.admitMatter(taunt.key(), taunt.severity()));
+        assertFalse(timing.allowsMatter("protect:a1", 2));
+        assertTrue(timing.allowsMatter("protect:a1", SpeechTiming.matterFor("", "kin_stand", "a1", "", "", 1, 1).severity()));
+
+        var shaken = SpeechTiming.matterFor("", "shaken_after", null, "", "", 1, 1);
+        assertTrue(timing.admitMatter(shaken.key(), shaken.severity()));
+        assertFalse(timing.allowsMatter("shaken_after", 1));
+
+        var lost = SpeechTiming.matterFor("", "lost_parent", null, "", "", 1, 1);
+        assertTrue(timing.admitMatter(lost.key(), lost.severity()));
+        assertFalse(timing.allowsMatter("lost_parent", 1));
+
+        var spotted = SpeechTiming.matterFor("", "child_spotted", "c1", "", "", 1, 1);
+        assertTrue(timing.admitMatter(spotted.key(), spotted.severity()));
+        assertFalse(timing.allowsMatter(SpeechTiming.matterFor("", "child_sees_parent", "c1", "", "", 1, 1).key(), 1));
+
+        var relief = SpeechTiming.matterFor("", "reunion_relief", "c1", "", "", 1, 1);
+        var scold = SpeechTiming.matterFor("", "reunion_scold", "c1", "", "", 1, 1);
+        assertTrue(timing.admitMatter(relief.key(), relief.severity()));
+        assertFalse(timing.allowsMatter(relief.key(), relief.severity()));
+        assertTrue(timing.allowsMatter(scold.key(), scold.severity()), "distinct reunion stage may speak once");
+
+        // Non-cold / non-human / periodic warnings must not collide with unrelated matters.
+        assertEquals(null, SpeechTiming.matterFor("anger.request_voice", "cold", "owner1", true, "", "", 2, 1));
+        assertEquals(null, SpeechTiming.matterFor("fear.cower", "flee", "predator1", false, "", "", 1, 1));
+        assertEquals(null, SpeechTiming.matterFor("anger.territory_warn", "puff", "p1", true, "", "", 1, 1));
+        assertEquals(null, SpeechTiming.matterFor("sad.owner_abandoned", "lost_parent", null, false, "", "", 1, 1));
+    }
 }

@@ -401,4 +401,91 @@ class ExecutorGateTest {
         assertEquals(2, stillValidCalls.get());
         assertEquals(2, canStartCalls.get());
     }
+
+    @Test
+    void defaultRefusesWhenDeclinedIsFalse() {
+        var plain = new ExecutorGate.Body<Stub>() {
+            @Override public boolean begin(Chooser.Offer<Stub> offer) { return false; }
+            @Override public ExecutorGate.Step advance() { return ExecutorGate.Step.DONE; }
+            @Override public void end(String reason) {}
+        };
+        assertFalse(plain.refusesWhenDeclined(), "critical wants with transient begin() failures must retry by default");
+    }
+
+    @Test
+    void crossExecutorSwitchEndsIncumbentBeforeChallengerBegins() {
+        var clock = new AtomicLong(100);
+        var motorBusy = new AtomicBoolean(false);
+        var a = new Stub("a");
+        var b = new Stub("b");
+        var chooser = wire(clock, motorBusy, a, b);
+
+        a.offers = List.of(offer("family", "follow", null, 50, Tier.ORDINARY, () -> "w"));
+        assertTrue(a.gate.canUse(true));
+        a.gate.start();
+        a.gate.tick(true);
+        assertEquals("family:follow", chooser.held().key().toString());
+        a.log.clear();
+
+        // Urgent challenger triggers cross-executor release without pre-starting b before a ends (no two active goals, no pending bridge).
+        b.offers = List.of(offer("kin", "protect", "c1", 95, Tier.URGENT, () -> "w"));
+        chooser.urgent();
+        clock.set(110);
+        assertFalse(a.gate.canContinueToUse(true));
+        assertFalse(b.active, "challenger must never begin while incumbent is still running");
+        assertTrue(b.log.isEmpty());
+        a.gate.stop();
+        assertEquals(List.of("end:drive_switch:kin:protect@c1"), a.log);
+        assertFalse(a.active);
+
+        // Next admission admits b cleanly and commits on its surviving tick.
+        assertTrue(b.gate.canUse(true));
+        assertFalse(b.active, "admission must commit nothing");
+        b.gate.start();
+        b.gate.tick(true);
+        assertEquals("kin:protect@c1", chooser.held().key().toString());
+        assertEquals(List.of("begin:kin:protect@c1", "tick"), b.log);
+    }
+
+    @Test
+    void optInRefusesDeclinedOfferUntilFactsChangeWhileDefaultRetries() {
+        var clock = new AtomicLong(100);
+        var motorBusy = new AtomicBoolean(false);
+        var optIn = new Stub("optIn");
+        optIn.refusesWhenDeclined = true;
+        optIn.acceptBegin = false;
+        String[] world = {"spot1"};
+        var chooser = wire(clock, motorBusy, optIn);
+
+        optIn.offers = List.of(offer("life", "rest", null, 80, Tier.ORDINARY, () -> world[0]));
+        assertTrue(optIn.gate.canUse(true));
+        optIn.gate.start();
+        optIn.gate.tick(true);
+        assertTrue(chooser.refusals().refused(new DriveMath.Key("life", "rest", null), "spot1"));
+        clock.set(110);
+        assertFalse(optIn.gate.canUse(true), "opt-in declined offer stays excluded while facts are unchanged");
+
+        world[0] = "spot2";
+        optIn.offers = List.of(offer("life", "rest", null, 80, Tier.ORDINARY, () -> world[0]));
+        optIn.acceptBegin = true;
+        clock.set(120);
+        assertTrue(optIn.gate.canUse(true), "changed facts reopen the opt-in offer");
+
+        // Default (refusesWhenDeclined == false) does not refuse a transient decline on unchanged facts.
+        var clock2 = new AtomicLong(200);
+        var critical = new Stub("critical");
+        critical.acceptBegin = false;
+        var chooser2 = wire(clock2, motorBusy, critical);
+        critical.offers = List.of(offer("pet", "command", "owner", 70, Tier.URGENT, () -> "same"));
+        assertTrue(critical.gate.canUse(true));
+        critical.gate.start();
+        critical.gate.tick(true);
+        assertFalse(chooser2.refusals().refused(new DriveMath.Key("pet", "command", "owner"), "same"));
+        critical.acceptBegin = true;
+        clock2.set(201);
+        assertTrue(critical.gate.canUse(true));
+        critical.gate.start();
+        critical.gate.tick(true);
+        assertEquals("pet:command@owner", chooser2.held().key().toString());
+    }
 }

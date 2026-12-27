@@ -183,7 +183,9 @@ public final class DailyLife {
     public boolean inContact() { return observedContactTicks() > 0; }
     /** True only during the short bound side-rub contact. */
     public boolean inPairContact() { return active() && session.pair != null && !session.pair.complete(); }
-    public Commitment commitment() { return inPairContact() || observedGreetingWait() > 0 ? Commitment.HARD : Commitment.NONE; }
+    public Commitment commitment() {
+        return inPairContact() || observedGreetingWait() > 0 ? Commitment.HARD : active() ? Commitment.SOFT : Commitment.NONE;
+    }
     public boolean allowInterrupt() {
         if (observedGreetingWait() > 0) return BehaviorContinuity.emergency(entity);
         return !inPairContact() || BehaviorContinuity.emergency(entity)
@@ -570,7 +572,9 @@ public final class DailyLife {
             if (invite == null || !invite.welcome && cooldown > 0) continue;
             // Comfort is not play: a frightened or grieving body may still accept a nuzzle from a calm peer, never a song/dance/exercise.
             boolean comfortJoin = invite.kind == Kind.NUZZLE;
-            if (!available(entity, false, invite.kind == Kind.EXERCISE, false, comfortJoin)) continue;
+            if (!available(entity, false, invite.kind == Kind.EXERCISE, false, comfortJoin)
+                    || !unafraidOf(leader) || !invite.welcome && !trustsPeer(leader)
+                    || invite.kind == Kind.EXERCISE && !entity.childhood().canExercise()) continue;
             var id = leader.getUUID();
             out.add(Desire.offer(DOMAIN, "join", id, 65 + .15 * entity.life().personality().attachment(), 0,
                     Tier.ORDINARY, () -> peerFacts(id), () -> "invited=" + invite.kind));
@@ -830,6 +834,9 @@ public final class DailyLife {
             // The bout it was called away from leaves its face for a moment; once the dance's own face gets through, the usual rule holds.
             if (session.preemptedSumo && RumpDancer.faceFree(session.leader)) session.preemptedSumo = false;
         }
+        // M2: singing only happens while relaxed, content or glad; a troubled feeling or fear face ends the song where it stands.
+        if (session.kind == Kind.SING && (PresentationFit.troubled(PresentationFit.RULES, session.leader.presentedFace())
+                || PresentationFit.troubled(PresentationFit.RULES, session.leader.getExpressionId()))) return false;
         if (session.kind != Kind.SING && session.leader.isPassenger()) return false;
         // An unanswered leisure invitation resolves on the leader's tick, including when its audience disappears.
         if (waiting) return session.leader == entity && (session.kind != Kind.NUZZLE || session.invitationOpen());
@@ -1033,8 +1040,7 @@ public final class DailyLife {
             return false;
         }
         if (current.pair == null) {
-            var pose = Pose.nuzzle(entity.growthScale() * entity.getScale() / (other.growthScale() * other.getScale()));
-            current.pair = new PairContact(other, entity, pose, ClipMarkers.of(pose.clip()).length());
+            current.pair = new PairContact(other, entity, Pose.LEFT, ClipMarkers.of(Pose.LEFT.clip()).length());
             GameplayLog.event(current.leader, "daily", "peer rub started partner={} mode={} lift={} moverAt={} anchorAt={}",
                     peer.getUUID(), rub.mode, Math.abs(entity.getY() - other.getY()), entity.position(), other.position());
         }

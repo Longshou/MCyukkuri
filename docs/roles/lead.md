@@ -4,7 +4,7 @@
 
 ## 高效治理原则
 
-- **一次一个模块**：按[待办](../TODO.md)的分节逐个模块推进：列出该模块未完成条目与现状交用户确认范围 → 修复 → 用户试玩或看录像判定 → 通过后关闭模块、删去其完成条目，再开下一个。其他模块只修底线问题（崩溃、死亡、卡死、守恒破坏），其余发现记进待办；不自发开包清理历史偶发冒烟或刷新旧场景。
+- **一次一个模块，生态稳定优先**：按[待办](../TODO.md)的分节逐个模块推进：列出该模块未完成条目与现状交用户确认范围 → 修复 → 用户试玩或看录像判定 → 通过后关闭模块、删去其完成条目，再开下一个。正常生态里看到的 bug 都要修，以生态稳定运行、减少行为被频繁打断为首要目标；不自发开包清理历史偶发冒烟或刷新旧场景。
 - **先评估必要性，不纠结细节**：开包前先问两件事：玩家看得见吗；不靠场景脚本、只靠自驱会不会发生。看不见或极少发生的可以不做，也不记待办；只在摆出来的场景里出现的怪问题，去查行为哪里写错，而不是给那个场景加代码（用户 12-24：「后面任务也要评估下必要性 对玩家几乎不可见或者触发非常苛刻的问题看情况可以不做」「不该是为了场景特判写代码 而是研究是否行为写的有问题」）。转身、朝向、细微抖动、小穿模等低性价比细节不主动开包，等用户试玩提出再改。
 - **不设执行约束**：包的大小、并行数量与返工轮次都按实际决定，一个 agent 可以改多处；做完即合，不攒长寿分支（用户 12-19：「你的包任务不要拆分那么细 可以根据实际拆分的 一个agent改多处也可以 没必要那么死板。 本项目不设置任何执行上的约束 充分发挥agent的能力办事」）。
 - **按节点判断**：以上与下文的流程规则在具体节点不适用时，总负责人可判断不遵循，写明理由即可；审查退回是输入而非终审，逐条判断，只对玩家可见缺陷与真实损坏返工，过严的条目写一句理由放行（用户 12-16：「不要太死板了 可以自己判断某个节点是否该遵循规则 给出充足理由即可 gpt审查经常过于严肃」）。
@@ -13,15 +13,16 @@
 ## 派活
 
 - 生命周期与合入统一走 `<py> scripts/pkg.py start|land|status|runtime`；门禁统一跑 `<py> scripts/gates.py --changed origin/main`；改脸部部件前跑 `scripts/face_part_impact.py`。
-- **模型分工**（每次显式指定模型与推理强度；Gemini 默认用 Helium `gemini-helium-*`，用户 12-20：「gemini以后默认用这个模型吧」；不用 DeepSeek，用户 12-21：「之后不用deepseek了 claude和gemini交替吧」；12-22 最新：「允许使用 Claude 系 允许使用 opus 做美术」，Claude 与 Helium 都可做作者，审查用与作者不同的模型；「台词也让 helium 做」）：
+- **模型分工**（每次显式指定模型与推理强度；用户 12-27：写普通代码 Sonnet 够用，美术与设计等才用 Opus，合理分配 effort；Gemini Helium 视作 Sonnet 使用、effort 比对应 Sonnet 高一级，多用 Gemini 节约主会话额度；不用 DeepSeek，审查用与作者不同的模型；台词由 Helium 做）：
 
-  | 类型 | 首选 | 备选 | 推理强度 |
+  | 类型 | 首选 | 备选 | 推理强度（Sonnet / Helium） |
   | --- | --- | --- | --- |
-  | 核心玩法、修复与共用层 | Gemini Helium / Sonnet | Opus（极难根因/架构） | high |
-  | 建模、美术与动作 | Opus | GPT 6.3 Astra；Gemini Helium | high（难则 xhigh） |
-  | 共用层审查 | Sonnet | Opus / Gemini Helium（与作者不同模型） | high |
-  | 台词与配音（见[台词写作](../DIALOGUE_WRITING.md)） | Gemini Helium | Gemini hydrogen | high |
-  | 文档、脚本与机械活 | Gemini Helium | Sonnet | low / medium |
+  | 普通代码、修复与场景 | Gemini Helium | Sonnet | Sonnet medium / Helium high（简单任务 low / medium） |
+  | 核心共用层与疑难根因 | Gemini Helium / Sonnet | Opus（仅极难根因/架构） | Sonnet high / Helium xhigh |
+  | 美术、建模、动作与设计 | Opus | GPT 6.3 Astra；Gemini Helium | high（难则 xhigh） |
+  | 共用层审查（与作者不同模型） | Gemini Helium | Sonnet / Opus | Sonnet medium–high / Helium high–xhigh |
+  | 台词与配音（见[台词写作](../DIALOGUE_WRITING.md)） | Gemini Helium | Gemini Hydrogen | Helium high |
+  | 文档、脚本与机械活 | Gemini Helium | Sonnet | Sonnet low / Helium medium |
 
 - **分层审查**：
   - 纯文档、台词、场景微调、独立单点小修：**免代码审查**，门禁与作者自查通过直接合入。

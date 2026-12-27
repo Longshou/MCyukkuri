@@ -357,4 +357,12 @@ class CannibalDriveTest {
         assertTrue(CannibalDrive.readTicks(50, starving) > 0);
         assertTrue(CannibalDrive.openMouthTicks(0, starving) >= 15, "even the starving one's open mouth is seen");
     }
+
+    @Test
+    void theSmellThatSickensAndDrawsShowsByCharacter() {
+        assertEquals("bold", CannibalDrive.drawnStyle(75, 50));
+        assertEquals("controlled", CannibalDrive.drawnStyle(45, 75));
+        assertEquals("waver", CannibalDrive.drawnStyle(20, 20));
+        assertEquals("waver", CannibalDrive.drawnStyle(50, 50), "an ordinary one gives in to a peek");
+    }
 }

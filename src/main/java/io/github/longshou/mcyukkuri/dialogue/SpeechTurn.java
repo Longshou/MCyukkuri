@@ -12,6 +12,14 @@ public final class SpeechTurn {
     public static final int CRY_WAIT = 40;
     /** An ordinary line's length, for a turn that is asked about before the words are chosen. */
     public static final int LINE_TICKS = 60;
+    /** Shared-event chorus window and speaker caps inside {@link #TURN_RADIUS}: 1 ordinary or 2 urgent; others react with face and motion. */
+    public static final int CHORUS_WINDOW = LINE_TICKS + TURN_BREATH;
+    public static final int CHORUS_MAX_ORDINARY = 1, CHORUS_MAX_URGENT = 2;
+
+    /** Pure chorus gate: allows another nearby speaker to voice the same event/matter only below the cap. */
+    public static boolean mayJoinChorus(int nearbyCount, boolean urgent) {
+        return nearbyCount < (urgent ? CHORUS_MAX_URGENT : CHORUS_MAX_ORDINARY);
+    }
 
     /** What a line is to the one who asks for it, lowest first: small talk, a beat of the speaker's own performance (rank 2), an answer to a
      *  person (to the owner's own act, or a beat said to a person), a cry (rank 3 and up by the event itself, never by a caller's floor). */

@@ -1,12 +1,15 @@
 package io.github.longshou.mcyukkuri.social;
 
+import io.github.longshou.mcyukkuri.entity.SpeciesTraits;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData.Relation;
+import io.github.longshou.mcyukkuri.mind.EmotionCourse;
+import io.github.longshou.mcyukkuri.status.Identity;
 import java.util.Locale;
 import net.minecraft.world.entity.Entity;
 
-/** Interaction-time reads. The inputs remain with their existing owners. */
+/** Interaction-time reads routed through {@link Disposition}. The inputs remain with their existing owners. */
 public final class SocialDisposition {
     private static final double DAY = 24000;
 
@@ -32,8 +35,84 @@ public final class SocialDisposition {
         var personality = entity.life().personality();
         var relation = personality.relation(other == null ? null : other.getUUID());
         double esteem = selfEsteem(entity);
-        double wary = other == null || other instanceof YukkuriEntity ? wariness(entity, relation) : humanWariness(entity, other, relation);
+        double wary;
+        if (other == null) wary = wariness(entity, relation);
+        else if (other instanceof YukkuriEntity peer) wary = peerWariness(entity, peer, relation);
+        else wary = humanWariness(entity, other, relation);
         return new Contact(esteem, wary, insistence(personality, esteem, wary, relation), relation.closeness(), relation.fear());
+    }
+
+    /** Group classification for {@link Disposition}: slave overrides identity so subdued slaves never look down. */
+    public static Disposition.Group group(YukkuriEntity entity) {
+        if (entity.settlement().society().slave()) return Disposition.Group.SLAVE;
+        Identity id = entity.status().identity();
+        if (id.wild()) return Disposition.Group.WILD;
+        if (id == Identity.STRAY) return Disposition.Group.STRAY;
+        if (id.companion() || id == Identity.OWNED) return Disposition.Group.OWNED;
+        return Disposition.Group.OTHER;
+    }
+
+    /** Small species lean derived from existing SpeciesTraits coefficients. */
+    public static Disposition.SpeciesLean speciesLean(YukkuriEntity entity) {
+        var traits = SpeciesTraits.of(entity.getVariant());
+        return Disposition.SpeciesLean.of(traits.provoke(), traits.bullied(), traits.affection(), traits.might(), traits.chore());
+    }
+
+    /** Age factor in [0, 1] from FamilyLife.Stage. */
+    public static double grown(YukkuriEntity entity) {
+        return switch (entity.family().stage()) {
+            case BABY -> 0;
+            case JUVENILE -> .5;
+            case ADULT -> 1;
+        };
+    }
+
+    /** Builds the single {@link Disposition.Inputs} snapshot from existing owners. */
+    public static Disposition.Inputs inputs(YukkuriEntity entity, Entity other, Relation relation, Disposition.Target target, boolean tool) {
+        var personality = entity.life().personality();
+        java.util.UUID id = other == null ? null : other.getUUID();
+        boolean owned = id != null && entity.pet().ownedBy(id);
+        String harmed = id == null ? "" : entity.person().harmedKind(id);
+        return new Disposition.Inputs(personality.temperament(), group(entity), speciesLean(entity), grown(entity),
+                relation.closeness(), relation.fear(), "struck_me".equals(harmed), "struck_kin".equals(harmed),
+                selfEsteem(entity), entity.mind().unease(), entity.body().healthRatio(),
+                owned ? ownerTie(entity) : 0, owned ? ownerDread(entity, id) : 0, target, tool);
+    }
+
+    private static Disposition.Target targetOf(YukkuriEntity entity, Entity other) {
+        if (other instanceof YukkuriEntity peer)
+            return peer.profile().dangerToYukkuri() && !entity.profile().dangerToYukkuri()
+                    ? Disposition.Target.PREDATOR : Disposition.Target.PEER;
+        return Disposition.Target.PERSON;
+    }
+
+    public static Disposition.Answer disposition(YukkuriEntity entity, Entity other) {
+        return disposition(entity, other, entity.life().personality().relation(other == null ? null : other.getUUID()),
+                targetOf(entity, other), false);
+    }
+
+    public static Disposition.Answer disposition(YukkuriEntity entity, Entity other, Relation relation, Disposition.Target target, boolean tool) {
+        return Disposition.reckon(inputs(entity, other, relation, target, tool));
+    }
+
+    /** Tool or unknown-object disposition using the same reckoning. */
+    public static Disposition.Answer thingDisposition(YukkuriEntity entity, Entity holder, boolean tool) {
+        var relation = entity.life().personality().relation(holder == null ? null : holder.getUUID());
+        return disposition(entity, holder, relation, Disposition.Target.THING, tool);
+    }
+
+    /** Single settled tone id for both Performances row selection and dialogue. */
+    public static String tone(YukkuriEntity entity, Entity other) {
+        return tone(entity, other, targetOf(entity, other), false);
+    }
+
+    public static String tone(YukkuriEntity entity, Entity other, Disposition.Target target, boolean tool) {
+        var relation = entity.life().personality().relation(other == null ? null : other.getUUID());
+        var in = inputs(entity, other, relation, target, tool);
+        var answer = Disposition.reckon(in);
+        var feeling = entity.mind().feeling();
+        return Disposition.tone(answer, in, feeling.kind() == EmotionCourse.Kind.RAGE,
+                feeling.kind() == EmotionCourse.Kind.JOY, feeling.subdued()).id();
     }
 
     /** Observer-independent readout for the status card. The individual can answer a specific person differently. */
@@ -61,13 +140,32 @@ public final class SocialDisposition {
         return ramp(target.status().marks().dirt(), 1, 3) * (1 - ramp(relation.closeness(), 0, 20));
     }
 
-    public static double humanWariness(YukkuriEntity entity, Entity person, Relation relation) {
-        double stranger = humanStranger(entity, person, relation);
-        var toward = entity.position().subtract(person.position()).multiply(1, 0, 1).normalize();
+    /** Horizontal speed (blocks/s) at which {@code person} is closing toward {@code entity}. */
+    public static double closingSpeed(YukkuriEntity entity, Entity person) {
+        var toward = entity.position().subtract(person.position()).multiply(1, 0, 1);
+        if (toward.lengthSqr() < 1e-6) return 0;
         // ServerPlayer supplies its accepted packet movement here. Our own approach does not count as a rush.
-        double closing = 20 * person.getKnownMovement().dot(toward);
-        double rush = .85 * ramp(closing, .75, 3.5) * (1 - ramp(entity.distanceTo(person), 1.5, 6));
-        return Math.max(Math.max(stranger, rush), wariness(entity, person, relation));
+        return 20 * person.getKnownMovement().dot(toward.normalize());
+    }
+
+    public static double humanWariness(YukkuriEntity entity, Entity person, Relation relation) {
+        double closing = closingSpeed(entity, person);
+        return humanWariness(entity, person, relation, closing);
+    }
+
+    /** Wariness toward {@code person}, comparing closing speed against {@code prevClosing} to detect sudden lunges without flagging normal walks. */
+    public static double humanWariness(YukkuriEntity entity, Entity person, Relation relation, double prevClosing) {
+        double closing = closingSpeed(entity, person);
+        double speed = 20 * person.getKnownMovement().horizontalDistance();
+        double rush = Disposition.rushWariness(closing, prevClosing, entity.distanceTo(person), speed);
+        var answer = disposition(entity, person, relation, Disposition.Target.PERSON, false);
+        return Math.max(answer.guard(), rush);
+    }
+
+    /** Peer wariness including the stranger baseline from {@link Disposition}. */
+    public static double peerWariness(YukkuriEntity entity, YukkuriEntity peer, Relation relation) {
+        if (Bonds.careOrMate(entity, peer)) return wariness(entity, relation);
+        return disposition(entity, peer, relation, Disposition.Target.PEER, false).guard();
     }
 
     public static double wariness(YukkuriEntity entity, Relation relation) {
@@ -83,17 +181,11 @@ public final class SocialDisposition {
     }
 
     /**
-     * The fear of any person a body starts with: a wild body fears more; closeness to this one settles it, and a pet's own owner is no
-     * stranger however little closeness it has yet: its attachment and obedience take most of the floor away (its fear of that owner is
-     * {@link #wariness}, not this). Range .12-.85.
+     * Stranger baseline guard via {@link Disposition#strangerGuard}: wild starts high and warms slowly; owned starts low;
+     * clever and young add caution; species leans lightly; a pet's own owner uses {@link #ownerTie}.
      */
     public static double humanStranger(YukkuriEntity entity, Entity person, Relation relation) {
-        int boldness = entity.life().personality().boldness();
-        double stranger = entity.status().identity().wild()
-                ? .50 + .35 * (1 - ramp(boldness, 40, 90))
-                : .12 + .34 * (1 - ramp(boldness, 35, 65));
-        double known = entity.pet().ownedBy(person.getUUID()) ? 1 - .8 * ownerTie(entity) : 1;
-        return stranger * known * (1 - ramp(relation.closeness(), 0, 8));
+        return Disposition.strangerGuard(inputs(entity, person, relation, Disposition.Target.PERSON, false));
     }
 
     // ---- a pet's own owner: the shared owner-fear weight of OwnerFear (greeting, give-way, refuge, scold, struck stance all read it) ----
@@ -125,9 +217,12 @@ public final class SocialDisposition {
      * wariness, and, for a pet, its trained obedience to its owner. Range 0-1; see {@link #GIVE_WAY_AWE} for yielding.
      */
     public static double humanAwe(YukkuriEntity entity, Entity person, Relation relation) {
-        double awe = Math.max(humanStranger(entity, person, relation), wariness(entity, person, relation));
+        var answer = disposition(entity, person, relation, Disposition.Target.PERSON, false);
+        double awe = Math.max(answer.guard(), wariness(entity, person, relation));
         if (entity.pet().ownedBy(person.getUUID()))
             awe = Math.max(Math.max(awe, .20 + .60 * ramp(entity.pet().obedience(), 20, 90)), ownerDread(entity, person.getUUID()));
+        else
+            awe -= .55 * answer.insolence();
         return Math.clamp(awe, 0, 1);
     }
 

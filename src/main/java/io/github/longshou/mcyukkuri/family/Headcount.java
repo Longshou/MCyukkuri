@@ -90,6 +90,7 @@ public final class Headcount {
     }
 
     public void forget(UUID id) {
+        body().clearSpeechMatter("child_search:" + id);
         memory().forget(id);
         episodes.remove(id);
     }
@@ -249,6 +250,7 @@ public final class Headcount {
     }
 
     boolean close(UUID id) {
+        body().clearSpeechMatter("child_search:" + id);
         var e = episodes.get(id);
         if (e == null || !e.apart) return false;
         e.clear();

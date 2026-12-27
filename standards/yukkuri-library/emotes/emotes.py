@@ -1,13 +1,14 @@
-"""Emote symbols: nine 16x16 pixel icons shown above a yukkuri's head (project design, pending user review).
+"""Emote symbols: nine 16x16 pixel icons (project design). Six show above a yukkuri's head and tell what happens, three stand at its
+temple and tell a mood it keeps; no mood is told in both places (user 2026-12-26).
 
 Each icon is hand-drawn below as 16 rows of 16 characters: `.` is transparent, `k` is an explicit outline pixel and
 every other letter is a flat fill from the icon's palette. The 1 px dark outline is added around the fills
 (8-neighbour), so the rows only carry the fill shapes. Direction follows the image liaison's concept sheet
 (`.local/generated-images/emotes/sheet.png`), redrawn at 16 px rather than downscaled. The user merged overlapping
-symbols to keep them easy to read: sparkle and idea are covered by exclaim, steam by anger.
+symbols to keep them easy to read: sparkle and idea are covered by exclaim.
 
 Outputs: `assembled/<id>.png` (one icon), `assembled/atlas.png` (3x3 cells of 16 px, row-major in ICONS order) and
-`assembled/emotes.json` (id, meaning, suggested use, atlas cell); the atlas and the registry are copied to the runtime
+`assembled/emotes.json` (id, meaning, suggested use, atlas cell; `eye` and `spot` of a symbol at the temple); the atlas and the registry are copied to the runtime
 folder `textures/emote/`. Generated files are never edited by hand. `name` is the cue's Chinese name and one-line description for the
 asset index and the wiki (presentation/README.md 命名); it is not exported.
 
@@ -25,42 +26,6 @@ SIZE, COLUMNS = 16, 3
 OUTLINE = (27, 21, 48)
 
 ICONS = [
-    dict(id='sweat', name=('冷汗', '慌张、尴尬，或受惊后松一口气'), meaning='冷汗、慌张、尴尬', use='被拒绝、搬不动、做错事、受惊后松一口气',
-         palette=dict(B=(58, 155, 240), L=(198, 236, 255), D=(28, 104, 196)),
-         rows=['................',
-               '................',
-               '.......BB.......',
-               '.......BB.......',
-               '......BBBB......',
-               '......BBBB......',
-               '.....BBBBBB.....',
-               '.....BLBBBB.....',
-               '....BLBBBBBB....',
-               '....BLBBBBBB....',
-               '....BBBBBBDB....',
-               '....BBBBBBDB....',
-               '.....BBBBDB.....',
-               '......BBBB......',
-               '................',
-               '................']),
-    dict(id='anger', name=('怒气', '生气、不满、被冒犯'), meaning='生气、不满', use='被抢食物、被打扰、争地盘、被冒犯、气呼呼跺脚、拒绝后赌气',
-         palette=dict(R=(238, 43, 43), D=(168, 20, 28)),
-         rows=['................',
-               '.....R....R.....',
-               '....RR....RR....',
-               '....RR....RR....',
-               '.RRRRD....DRRRR.',
-               '.RRRDD....DDRRR.',
-               '................',
-               '................',
-               '................',
-               '................',
-               '.RRRDD....DDRRR.',
-               '.RRRRD....DRRRR.',
-               '....RR....RR....',
-               '....RR....RR....',
-               '.....R....R.....',
-               '................']),
     dict(id='zzz', name=('睡意', '入睡、打盹、冬眠'), meaning='睡觉、困倦', use='入睡、打盹、冬眠',
          palette=dict(W=(255, 255, 255), P=(160, 206, 255)),
          rows=['................',
@@ -79,7 +44,7 @@ ICONS = [
                '..PPPP..........',
                '................',
                '................']),
-    dict(id='exclaim', name=('感叹号', '吃惊、发现了什么'), meaning='吃惊、发现', use='发现食物或天敌、受惊、注意到玩家、收到宝物、想到办法',
+    dict(id='exclaim', name=('感叹号', '吃惊、发现了什么'), meaning='吃惊、发现', use='看见小偷、天敌或走失的孩子，发现霉斑',
          palette=dict(Y=(255, 214, 58), O=(240, 90, 30)),
          rows=['................',
                '................',
@@ -151,25 +116,7 @@ ICONS = [
                '................',
                '................',
                '................']),
-    dict(id='gloom', name=('阴云', '沮丧、失落、被拒绝'), meaning='沮丧、失落', use='失去家或孩子、被拒绝求偶、挨饿',
-         palette=dict(G=(72, 52, 196), V=(132, 112, 238)),
-         rows=['................',
-               '................',
-               '..GG...GG...GG..',
-               '..GG...GG...GG..',
-               '..GG...GG...GG..',
-               '..VV...GG...GG..',
-               '..V....GG...GG..',
-               '.......GG...VV..',
-               '.......GG...VV..',
-               '.......VV...V...',
-               '.......VV.......',
-               '.......VV.......',
-               '.......V........',
-               '................',
-               '................',
-               '................']),
-    dict(id='shiver', name=('发抖线', '发冷或害怕得发抖'), meaning='发冷、害怕发抖', use='受冻、淋雨、看见天敌、挨骂',
+    dict(id='shiver', name=('发抖线', '冷得发抖'), meaning='发冷', use='受冻、淋雨',
          palette=dict(L=(143, 212, 255), B=(61, 143, 224)),
          rows=['................',
                '................',
@@ -185,6 +132,62 @@ ICONS = [
                '..LB....LB......',
                '...LB....LB.....',
                '....LB....LB....',
+               '................',
+               '................']),
+    # At the temple, beside the eyes: drawn on the head in the face's own pixels, without an outline, as long as the face lasts that keeps
+    # it (registry `mark`) or for the step that names it. `eye`: whose card (as the viewer sees it), `spot`: column and row on that card.
+    dict(id='vein', name=('青筋', '太阳穴上爆起的青筋，生气的脸一直带着'), meaning='生气', use='生气的脸，跟着脸一起在', eye='right', spot=(8, -12),
+         palette=dict(r=(214, 40, 44), R=(150, 20, 30)),
+         rows=['...rr...rr......',
+               '...rr...rr......',
+               '...rR...Rr......',
+               'rrrrR...Rrrrr...',
+               'rrRR.....RRrr...',
+               '................',
+               '................',
+               'rrRR.....RRrr...',
+               'rrrrR...Rrrrr...',
+               '...rR...Rr......',
+               '...rr...rr......',
+               '...rr...rr......',
+               '................',
+               '................',
+               '................',
+               '................']),
+    dict(id='sweat', name=('太阳穴的汗', '太阳穴挂着一滴汗，尴尬、心虚、硬撑的脸一直带着'), meaning='尴尬、心虚、硬撑', use='赔笑、嘴硬、羞愧的脸，跟着脸一起在', eye='left', spot=(-6, -4),
+         palette=dict(x=(70, 132, 176), y=(140, 200, 226), w=(255, 255, 255)),
+         rows=['...x............',
+               '...x............',
+               '..xyx...........',
+               '..xyx...........',
+               '.xyyyx..........',
+               '.xwyyx..........',
+               'xwwyyyx.........',
+               'xwwyyyx.........',
+               'xwyyyyx.........',
+               '.xyyyx..........',
+               '..xxx...........',
+               '................',
+               '................',
+               '................',
+               '................',
+               '................']),
+    dict(id='spray', name=('甩出的汗', '头侧甩出几滴汗，慌张的那一下'), meaning='慌张', use='手忙脚乱、站不稳、被当场抓住的那一下', eye='left', spot=(-16, -12),
+         palette=dict(x=(70, 132, 176), y=(140, 200, 226), w=(255, 255, 255)),
+         rows=['.xxx............',
+               'xwyyx...........',
+               'xyyyyx..xxx.....',
+               '.xyyyx.xwyyx....',
+               '..xxx..xyyyyx...',
+               '........xyyyx...',
+               'xxxx.....xxx....',
+               'xwyyxx..........',
+               '.xyyyyx.........',
+               '..xxxx..........',
+               '................',
+               '................',
+               '................',
+               '................',
                '................',
                '................']),
 ]
@@ -204,7 +207,7 @@ def draw(icon):
                 px[x, y] = OUTLINE+(255,)
             elif c != '.':
                 px[x, y] = palette[c]+(255,)
-                for dy in (-1, 0, 1):
+                for dy in () if 'eye' in icon else (-1, 0, 1):
                     for dx in (-1, 0, 1):
                         nx, ny = x+dx, y+dy
                         assert 0 <= nx < SIZE and 0 <= ny < SIZE, (icon['id'], 'outline leaves the cell', x, y)
@@ -222,7 +225,8 @@ def outputs():
         col, row = i % COLUMNS, i//COLUMNS
         atlas.paste(image, (col*SIZE, row*SIZE))
         files[OUT/f"{icon['id']}.png"] = png(image)
-        registry['emotes'].append(dict(id=icon['id'], meaning=icon['meaning'], use=icon['use'], cell=[col, row]))
+        registry['emotes'].append(dict(id=icon['id'], meaning=icon['meaning'], use=icon['use'], cell=[col, row])
+                                  | (dict(eye=icon['eye'], spot=list(icon['spot'])) if 'eye' in icon else {}))
     text = (json.dumps(registry, ensure_ascii=False, indent=2)+'\n').encode('utf-8')
     for folder in (OUT, RUNTIME):
         files[folder/'atlas.png'] = png(atlas)

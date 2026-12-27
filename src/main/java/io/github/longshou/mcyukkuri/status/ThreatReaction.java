@@ -464,7 +464,7 @@ public final class ThreatReaction {
         LearnedFear.witnessed(y, actor, "chisel");
         if (PunishmentReaction.isHuman(actor)) {
             for (var witness : Senses.witnesses((ServerLevel) y.level(), y.getEyePosition(), null, Cue.THREAT_ALARM, y)) {
-                if (witness.body() != y && witness.body() != actor) witness.body().person().harmed(actor);
+                if (witness.body() != y && witness.body() != actor) witness.body().person().harmed(actor, y);
             }
         }
     }
@@ -771,7 +771,11 @@ public final class ThreatReaction {
             case WATCH -> {
                 y.getNavigation().stop();
                 if (s == null) { end(60); return; }
-                if (ticks >= 25) { stage = Stage.RETREAT; ticks = 0; if (s.perceived()) y.mind().feeling().fledFrom(s.live()); }
+                if (ticks >= 25) {
+                    stage = Stage.RETREAT; ticks = 0;
+                    if (s.predator() && !y.myon().brave() && !y.family().carry().bound()) y.family().carry().startFlight("predator", s);
+                    if (s.perceived()) y.mind().feeling().fledFrom(s.live());
+                }
             }
             case RETREAT -> {
                 if (s == null) { stage = Stage.HIDE; ticks = 0; return; }
@@ -801,6 +805,7 @@ public final class ThreatReaction {
                 }
                 if (cornered) { y.getNavigation().stop(); return; }
                 if (s != null && s.distanceSqr(y) <= alarmRangeSq() && !safeAt(s)) {
+                    if (s.predator() && !y.myon().brave() && !y.family().carry().bound()) y.family().carry().startFlight("predator", s);
                     if (flight.flee(s)) { stage = Stage.RETREAT; ticks = 0; }
                     return;
                 }

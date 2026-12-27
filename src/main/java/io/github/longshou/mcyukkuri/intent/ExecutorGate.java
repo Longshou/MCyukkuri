@@ -54,6 +54,10 @@ public final class ExecutorGate<E> {
         void failed(E executor);
         /** The winning offer could not begin: it stays out of the ranking until its facts change. */
         void refuse(Chooser.Offer<E> offer);
+        /** Optional diagnostic hook when a winning offer's {@link Body#begin} returned false. */
+        default void noteDeclined(Chooser.Offer<E> offer, boolean refused) {}
+        /** Optional diagnostic hook right before a committed choice ends. */
+        default void noteEnd(E executor, String reason) {}
         void urgent();
         boolean motorBusy();
         long now();
@@ -137,7 +141,9 @@ public final class ExecutorGate<E> {
         var offer = port().nextToStart(executor);
         if (offer == null) return;
         if (!body.begin(offer)) {
-            if (body.refusesWhenDeclined()) port().refuse(offer);
+            boolean refused = body.refusesWhenDeclined();
+            if (refused) port().refuse(offer);
+            port().noteDeclined(offer, refused);
             port().urgent();
             return;
         }
@@ -153,6 +159,7 @@ public final class ExecutorGate<E> {
 
     private void finish(String reason, boolean failed) {
         if (!committed()) return;
+        port().noteEnd(executor, reason);
         body.end(reason);
         if (failed) port().failed(executor);
         else port().released(executor);

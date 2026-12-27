@@ -10,7 +10,11 @@ passes through. The nuzzle (snuggle, for a partner of any size) is the bare skin
 to each other meet cheek to cheek, a small one lower than a big one, and the clips keep hats and hair aside.
 The embrace (kin_hug, the parent's side, and kin_nestle, the young's) is taken over its hold alone, without the limb that goes round
 the young, and lies EMBRACE_GIVE deeper on each body: the two press into each other there instead of only touching.
-Called after a weather, base-motions or comfort export; writes yukkuri_presentation/side_profile.json.
+The press (sumo_shove) is the reach toward the front while two push each other face to face, per cell of height and of the way
+across: `right` counts across from the body's left to its right, `left` the other way round, so the `right` of the one added to the
+`left` of the other facing it gives the distance at which hair, hat and skin just meet, PRESS_GIVE deeper on each. Only the wide
+flat brims do not count: pose/BrimTip lifts them off the other.
+Called after a weather, base-motions, comfort or sumo export; writes yukkuri_presentation/side_profile.json.
 """
 from functools import cache as once
 from pathlib import Path
@@ -25,6 +29,9 @@ BAND = 1.          # model units per cell, in height and in depth
 SNUGGLE_HEIGHT_BAND = .25  # model units; the front corner of a cheek is upright for a few units only
 EMBRACE_HEIGHT_BAND = .5  # model units; a small young's hat meets the parent's cheek within one unit
 EMBRACE_GIVE = .6  # model units each soft cheek gives in the embrace (project design)
+PRESS_HEIGHT_BAND = .5  # model units
+PRESS_GIVE = .2  # model units each head gives where it is pressed: hair and cheek are soft (project design)
+PRESS = 'sumo_shove'
 LIMBS = ('hand_left', 'hand_right', 'predator_wing_left', 'predator_wing_right')  # the side locks, the braid and the wings
 SAMPLE = .05       # seconds between posed samples of the loop
 HOLD_SAMPLE = .2   # the same over the embrace's hold, where the two only breathe
@@ -55,26 +62,32 @@ def limb_vertices(model):
     return {i for i, w in enumerate(model['weights']) if int(w[0]) in on}
 
 
+def clip_of(action, side): return action if action == PRESS else action+side
+
+
 def reach_of(body, action, height_band, hold, give):
     """One model's cells per side as [height, depth, reach] over the whole clip, or (`hold`, seconds) over that part of
-    it without the limbs, `give` less. The nuzzle's are those of the bare skin."""
+    it without the limbs, `give` less. The nuzzle's are those of the bare skin. The press reaches toward the front, its cells lie
+    across, and it is taken without the brims."""
     keep = np.concatenate([np.arange(p['start'], p['start']+p['count']) for p in body.m['parts']
-                           if not p.get('anatomy') and not p['name'].startswith(SKIP) and (action != 'snuggle' or 'body_surface' in p['name'])])
-    if hold:
+                           if not p.get('anatomy') and not p['name'].startswith(SKIP) and (action != 'snuggle' or 'body_surface' in p['name'])
+                           and not (action == PRESS and p['name'].startswith('brim_'))])
+    if hold and action != PRESS:
         limb = limb_vertices(body.m)
         keep = np.array([t for t in keep.reshape(-1, 3) if not limb.intersection(t)]).ravel()
     groups = surface(body.V, keep)
     out = {}
     for side, sign in (('right', 1), ('left', -1)):
-        clip = action+'_'+side
+        clip = clip_of(action, '_'+side)
         grid = np.full((int(GRID / height_band), GRID), -np.inf)   # [height][depth + GRID/2]
         start, end = hold or (0, body.raw[clip]['duration'])
-        step = HOLD_SAMPLE if hold else SAMPLE
+        step = HOLD_SAMPLE if hold and action != PRESS else SAMPLE
         for i in range(int(round((end-start)/step))+1):
             posed = body.posed(body.palette([(body.clips[clip], start+i*step)]))
             P = np.concatenate([np.einsum('kc,tcd->tkd', w, posed[t]).reshape(-1, 3) for t, w in groups])
-            ys, zs = np.floor(P[:, 1]/height_band).astype(int), np.floor(P[:, 2]/BAND).astype(int)+GRID//2
-            np.maximum.at(grid, (np.clip(ys, 0, grid.shape[0]-1), zs), P[:, 0]*sign)
+            along, reach = (P[:, 0]*sign, -P[:, 2]) if action == PRESS else (P[:, 2], P[:, 0]*sign)
+            ys, zs = np.floor(P[:, 1]/height_band).astype(int), np.floor(along/BAND).astype(int)+GRID//2
+            np.maximum.at(grid, (np.clip(ys, 0, grid.shape[0]-1), zs), reach)
         out[side] = [[int(y), int(z)-GRID//2, float(grid[y, z])-give] for y, z in zip(*np.nonzero(np.isfinite(grid)))]
     return out
 
@@ -92,13 +105,13 @@ def model_reach(ident, scope, specs):
     path = ROOT/f'src/main/resources/assets/mcyukkuri/yukkuri/{ident}.json'
     cache = shared_cache(ROOT, scope)
     # Only the clips posed here, their bones by name, so another clip's edit costs nothing.
-    clips = {action+side: dict(clip, tracks=[dict(t, bone=revision['bone_names'][t['bone']]) for t in clip['tracks']])
+    clips = {clip_of(action, side): dict(clip, tracks=[dict(t, bone=revision['bone_names'][t['bone']]) for t in clip['tracks']])
              for action, *_ in specs for side in ('_right', '_left')
-             if (clip := revision['clips'].get(action+side)) is not None}
+             if (clip := revision['clips'].get(clip_of(action, side))) is not None}
     inputs = [hashlib.sha256(path.read_bytes()).hexdigest(), carry['FITS'].get(ident), clips, specs]
     def build():
         body = carry['Body'](ident)
-        return [reach_of(body, *spec) if spec[0]+'_right' in revision['clips'] else None for spec in specs]
+        return [reach_of(body, *spec) if clip_of(spec[0], '_right') in revision['clips'] else None for spec in specs]
     return cache.memo('side-profile', ident, inputs, build), cache
 
 
@@ -118,8 +131,10 @@ def profiles(reaches, index, height_band):
 def build():
     recipe = json.loads((HERE/'recipe.json').read_text(encoding='utf-8'))
     hold = [recipe['clips']['kin_hug_right']['markers'][k] for k in ('hold', 'release')]
+    pressed = [recipe['clips'][PRESS]['markers'][k] for k in ('impact', 'give')]
     specs = [['rain_huddle', BAND, None, 0.], ['snuggle', SNUGGLE_HEIGHT_BAND, None, 0.],
-             ['kin_hug', EMBRACE_HEIGHT_BAND, hold, EMBRACE_GIVE], ['kin_nestle', EMBRACE_HEIGHT_BAND, hold, EMBRACE_GIVE]]
+             ['kin_hug', EMBRACE_HEIGHT_BAND, hold, EMBRACE_GIVE], ['kin_nestle', EMBRACE_HEIGHT_BAND, hold, EMBRACE_GIVE],
+             [PRESS, PRESS_HEIGHT_BAND, pressed, PRESS_GIVE]]
     scope = {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in
              (Path(__file__), HERE/'carry_hold_preview.py', ROOT/'scripts/placement_fit.py',
               ROOT/'scripts/runtime_model_fingerprint.py')}
@@ -131,6 +146,7 @@ def build():
     for part, index in (('parent', 2), ('young', 3)):
         models, z0 = profiles(reaches, index, EMBRACE_HEIGHT_BAND)
         embrace[part] = {'z0': z0, 'models': models}
+    press, press_z0 = profiles(reaches, 4, PRESS_HEIGHT_BAND)
     compact = dict(ensure_ascii=False, separators=(',', ':'))
     header = json.dumps({'format': 1, 'units_per_block': 16, 'band': BAND, 'z0': huddle_z0,
                          'clips': ['rain_huddle_right', 'rain_huddle_left'],
@@ -143,7 +159,9 @@ def build():
              + ',\n'.join(json.dumps(name)+':'+json.dumps(model, **compact) for name, model in data['models'].items())+'\n}}'
              for part, data in embrace.items()]
     return (header[:-1]+',\n"snuggle":'+snuggle_header[:-1]+',"models":{\n'+',\n'.join(lines)+'\n}},\n"embrace":'
-            + embrace_header[:-1]+',\n'+',\n'.join(parts)+'}}\n')
+            + embrace_header[:-1]+',\n'+',\n'.join(parts)+'},\n"press":'
+            + json.dumps({'height_band': PRESS_HEIGHT_BAND, 'give': PRESS_GIVE, 'z0': press_z0}, **compact)[:-1]+',"models":{\n'
+            + ',\n'.join(json.dumps(name)+':'+json.dumps(model, **compact) for name, model in press.items())+'\n}}}\n')
 
 
 if __name__ == '__main__':
