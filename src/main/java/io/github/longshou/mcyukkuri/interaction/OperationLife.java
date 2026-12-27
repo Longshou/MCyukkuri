@@ -96,8 +96,9 @@ public final class OperationLife {
     /** How far from the eye a held body is set down (blocks), and how long the hand takes at most to lower it there. */
     private static final double SET_DOWN_REACH = 3.5;
     private static final int LOWER_TICKS = 20;
-    /** Blocks per tick a body is moved to its place: gently on the ground, and in the hand fast enough for any pace of the player. */
+    /** Blocks per tick a body is moved to its place: gently on the ground and while the hand takes it up, then fast enough for any pace of the player. */
     private static final double PLACE_SPEED = .3, CARRY_SPEED = 1;
+    private static final int TAKE_UP_TICKS = 12;
     /** An own pet's gladness at a stroke: the strength of play (EmotionEvent.PLAYED .2), a little under praise (.25). */
     private static final float RUB_JOY = .2f;
     /** Below this nutrition the gentle sling no longer soothes: it wants to come down (MindLife). */
@@ -837,7 +838,7 @@ public final class OperationLife {
             return;
         }else if(pose==Pose.LIFT||pose==Pose.GRIP){
             var forward=actor.getLookAngle().multiply(1,0,1).normalize();
-            moveTo(actor.getEyePosition().add(forward.scale(1.1)).add(0,-.65-entity.getBbHeight()/2,0),CARRY_SPEED);
+            moveTo(actor.getEyePosition().add(forward.scale(1.1)).add(0,-.65-entity.getBbHeight()/2,0),elapsed<=TAKE_UP_TICKS?PLACE_SPEED:CARRY_SPEED);
             if(pose==Pose.NONE)return;
             if(elapsed==1&&(pose!=Pose.LIFT||!liftWarmed||entity.getRandom().nextBoolean()))
                 entity.mind().spike(ExcitedLeak.Stimulus.SUDDEN_LIFT);
