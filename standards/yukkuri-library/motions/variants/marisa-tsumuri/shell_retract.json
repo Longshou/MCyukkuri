@@ -1,10 +1,6 @@
 {
   "duration": 6,
   "loop": true,
-  "parameters": {
-    "tilt_max": 27,
-    "tilt_why": "Withdrawing into the shell rocks the whole body back; the side hair splays clear instead of folding through the compressed body."
-  },
   "tracks": {
     "body_motion": {
       "position": {
@@ -15,62 +11,30 @@
         ],
         "0.5": [
           0,
-          0.3,
-          0.3
+          0,
+          0
+        ],
+        "1.4": [
+          0,
+          0,
+          2.6
         ],
         "1.8": [
-          0.0,
-          8.293953863656625,
-          2.0443199261111467
+          0,
+          1.1,
+          2.6
         ],
-        "3.2": [
-          0.0,
-          8.293953863656625,
-          2.0443199261111467
+        "3.3": [
+          0,
+          1.1,
+          2.6
         ],
-        "4.8": [
-          0,
-          0.3,
-          0.3
-        ],
-        "5.5": [
+        "3.7": [
           0,
           0,
-          0
-        ],
-        "6": [
-          0,
-          0,
-          0
-        ]
-      },
-      "rotation": {
-        "0": [
-          0,
-          0,
-          0
-        ],
-        "0.5": [
-          0,
-          0,
-          0
-        ],
-        "1.8": [
-          25,
-          0,
-          0
-        ],
-        "3.2": [
-          25,
-          0,
-          0
+          2.6
         ],
         "4.8": [
-          0,
-          0,
-          0
-        ],
-        "5.5": [
           0,
           0,
           0
@@ -92,26 +56,21 @@
           1,
           1
         ],
-        "1.8": [
-          1,
-          0.23,
-          0.78
+        "1.4": [
+          0.88,
+          0.46,
+          0.8
         ],
-        "3.2": [
-          1,
-          0.23,
-          0.78
+        "3.7": [
+          0.88,
+          0.46,
+          0.8
         ],
         "4.8": [
           1,
           1,
           1
         ],
-        "5.5": [
-          1,
-          1,
-          1
-        ],
         "6": [
           1,
           1,
@@ -119,24 +78,39 @@
         ]
       }
     },
-    "hand_left": {
-      "rotation": {
+    "shell": {
+      "position": {
         "0": [
           0,
           0,
           0
         ],
-        "1.5": [
-          -20,
+        "0.3": [
           0,
-          -6
+          0.35,
+          0
         ],
-        "3.5": [
-          -20,
+        "0.6": [
           0,
-          -6
+          0.2,
+          0
         ],
-        "5.5": [
+        "1.8": [
+          0,
+          -5.1,
+          0
+        ],
+        "3.2": [
+          0,
+          -5.1,
+          0
+        ],
+        "4.4": [
+          0,
+          0.2,
+          0
+        ],
+        "4.8": [
           0,
           0,
           0
@@ -146,26 +120,29 @@
           0,
           0
         ]
-      }
-    },
-    "hand_right": {
+      },
       "rotation": {
         "0": [
           0,
           0,
           0
         ],
-        "1.5": [
-          -20,
+        "0.6": [
           0,
-          6
-        ],
-        "3.5": [
-          -20,
           0,
-          6
+          0
         ],
-        "5.5": [
+        "1.8": [
+          -24,
+          0,
+          0
+        ],
+        "3.2": [
+          -24,
+          0,
+          0
+        ],
+        "4.4": [
           0,
           0,
           0
@@ -181,5 +158,5 @@
   "id": "shell_retract",
   "label": "缩入 / 探出",
   "kind": "variant",
-  "note": "Side hair tilts back and splays slightly outward while the body withdraws: the single braid is long and thick, so turning it inward would push it through the compressed body."
+  "note": "The shell comes down over the ducking body and tips forward until its edge rests on the ground. The body narrows and lowers first, so the edge passes outside the face, the side lock and the braid; it is then drawn up inside, clear of the ground, and stays small until the edge is up again."
 }
