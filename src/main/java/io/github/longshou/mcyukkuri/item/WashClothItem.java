@@ -134,7 +134,6 @@ public final class WashClothItem extends Item {
             var player=context.getPlayer();
             if(player==null||!player.isSecondaryUseActive())return InteractionResult.PASS;
             if(!context.getLevel().isClientSide){
-                var level=context.getLevel();
                 var center=level.getBlockEntity(context.getClickedPos()) instanceof SupplyPileBlockEntity?context.getClickedPos():context.getClickedPos().above();
                 var area=new AABB(center).inflate(1);
                 double removed=0;

@@ -90,10 +90,18 @@ public final class TauntPee {
             var p = live.life().personality();
             return LeakReaction.isScoundrelParent(p.friendliness(), p.selfControl());
         }
-        var person = FamilyData.get(level).person(parentId);
-        if (person == null || person.birthProfile == null) return false;
-        return LeakReaction.isScoundrelParent(
-                person.birthProfile.innate(YukkuriPersonality.Trait.FRIENDLINESS),
-                person.birthProfile.innate(YukkuriPersonality.Trait.SELF_CONTROL));
+        var data = FamilyData.get(level);
+        var person = data.person(parentId);
+        if (person == null || person.brood == null) return false;
+        var brood = data.brood(person.brood);
+        if (brood == null) return false;
+        for (var child : brood.children) {
+            if (parentId.equals(child.id) && child.birthProfile != null) {
+                return LeakReaction.isScoundrelParent(
+                        child.birthProfile.innate(YukkuriPersonality.Trait.FRIENDLINESS),
+                        child.birthProfile.innate(YukkuriPersonality.Trait.SELF_CONTROL));
+            }
+        }
+        return false;
     }
 }
