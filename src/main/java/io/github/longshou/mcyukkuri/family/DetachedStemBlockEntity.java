@@ -137,7 +137,7 @@ public final class DetachedStemBlockEntity extends BlockEntity {
             if(fuel==0&&sugar>0){sugar--;fuel=brood.fastStem?Math.ceilDiv(brood.duration,10):200;}
             if(fuel>0){fuel--;brood.elapsed++;}
         }
-        if(previousElapsed>=brood.duration)brood.elapsed=Math.min(brood.duration+40,brood.elapsed+1);
+        if(previousElapsed>=brood.duration)brood.elapsed=Math.min(brood.duration+StemDrop.release(brood.children.size()-1),brood.elapsed+1);
         if(brood.elapsed!=previousElapsed)FamilyData.get(server).setDirty();
         for(int i=0;i<brood.children.size();i++){
             Vec3 position=Vec3.atBottomCenterOf(worldPosition).add(DetachedStemGeometry.childBase(brood.children.size(),i,brood.progress(),brood.variation,source,

@@ -26,6 +26,8 @@ import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Supplier;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -45,33 +47,37 @@ import net.minecraft.world.phys.Vec3;
  */
 final class Provision implements Intent {
     /** The longest meal aboard, forage trip and chewing wait (ticks); blocks from the food's water a paddled hat counts as there. */
-    private static final int EAT = 600, FORAGE = 1600, CHEW = 80;
-    private static final double ARRIVE = .6;
+    // CHEW covers a whole meal with its delight: a meal that outlasted the wait counted as a failed one and was refused after.
+    private static final int EAT = 600, FORAGE = 1600, CHEW = 240;
+    private static final double ARRIVE = .6, GRAZE_REACH = 1.4;
 
     private final YukkuriEntity body;
     private final ItemEntity food;
+    private final BlockPos plant;
     private final boolean stick;
     private final long started;
     private boolean taken;
     /** The item this trip itself took into the mouth to stow (a care portion it found there is not its to stow or drop). */
     private boolean picked;
 
-    private Provision(YukkuriEntity body, ItemEntity food, boolean stick) {
+    private Provision(YukkuriEntity body, ItemEntity food, BlockPos plant, boolean stick) {
         this.body = body;
         this.food = food;
+        this.plant = plant;
         this.stick = stick;
         this.started = body.level().getGameTime();
     }
 
-    static Provision eat(YukkuriEntity body) { return new Provision(body, null, false); }
-    static Provision forage(YukkuriEntity owner, ItemEntity food) { return new Provision(owner, food, false); }
+    static Provision eat(YukkuriEntity body) { return new Provision(body, null, null, false); }
+    static Provision forage(YukkuriEntity owner, ItemEntity food) { return new Provision(owner, food, null, false); }
+    static Provision graze(YukkuriEntity owner, BlockPos plant) { return new Provision(owner, null, plant, false); }
     static Provision stick(YukkuriEntity owner, ItemEntity stick) {
         GameplayLog.event(owner, "aquatic", "stick target chosen item={} at={} afloat={}", stick.getUUID(), GameplayLog.at(stick.position()), stick.isInWater());
-        return new Provision(owner, stick, true);
+        return new Provision(owner, stick, null, true);
     }
 
-    @Override public String id() { return stick ? "fetch_stick" : food == null ? "eat_aboard" : "forage"; }
-    @Override public long deadline() { return started + (food == null ? EAT : FORAGE); }
+    @Override public String id() { return stick ? "fetch_stick" : plant != null ? "graze_aboard" : food == null ? "eat_aboard" : "forage"; }
+    @Override public long deadline() { return started + (food == null && plant == null ? EAT : FORAGE); }
     @Override public boolean satisfied() {
         return taken && !(body.motor().current() instanceof StowCargo) && (food != null || body.life().mealTicks() == 0);
     }
@@ -82,11 +88,30 @@ final class Provision implements Intent {
     private List<Supplier<Step>> derive() {
         var hat = AquaticLife.riding(body);
         if (hat == null) return null;
+        if (plant != null) return taken ? List.of(() -> new Step.Wait(() -> body.life().mealTicks() == 0, CHEW, Behaviors.BOAT_EAT)) : grazePlant(hat);
         if (food != null) return !stick && picked ? List.of(() -> act(new StowCargo())) : fetch(hat);
         if (taken) return List.of(() -> new Step.Wait(() -> body.life().mealTicks() == 0, CHEW, Behaviors.BOAT_EAT));
         var larder = HullLarder.of(hat);
         var portion = larder == null ? null : larder.source(hat, body, body.life()::seeksFood, "eat");
         return portion == null ? null : reach(new Pick(portion, this::eatIt));
+    }
+
+    /** Paddle the hat within brim reach of a growing water plant, then bite it straight from the hull. */
+    private List<Supplier<Step>> grazePlant(PlacedHatEntity hat) {
+        var diet = body.profile().diet();
+        if (!diet.edible(body.level().getBlockState(plant))) return null;
+        var spot = Waters.surface(body.level(), plant);
+        if (spot.subtract(hat.position()).horizontalDistance() > GRAZE_REACH) {
+            var route = Waters.route(hat, plant);
+            Waters.log(hat, body, plant, route, "graze_aboard");
+            if (route.isEmpty()) return null;
+            var leg = Waters.leg(route);
+            return List.of(() -> act(leg.equals(spot)
+                    ? new Paddle(() -> leg, distance -> Waters.surface(body.level(), plant).subtract(hat.position()).horizontalDistance() <= GRAZE_REACH)
+                    : new Paddle(leg, ARRIVE)));
+        }
+        return List.of(() -> act(new Face(SurfaceApproach.yaw(body.position(), Vec3.atCenterOf(plant)))),
+                () -> act(new GrazePlant()));
     }
 
     /** Paddle the hat to the food's water, then reach for it from the hat. Gone, the pick ends the intent ({@code TARGET_GONE}). */
@@ -185,6 +210,40 @@ final class Provision implements Intent {
 
         @Override public MotionPose pose() {
             return new MotionPose(YukkuriAction.BOAT_CARGO_STOW.id(), startTick, false);
+        }
+    }
+
+    private final class GrazePlant implements Action {
+        private long startTick;
+
+        @Override public String id() { return "graze_plant"; }
+
+        @Override public Feasibility check(YukkuriEntity body) {
+            if (!(body.level() instanceof ServerLevel srv)) return Feasibility.of(Reason.TARGET_GONE, 0, "no_server");
+            var diet = body.profile().diet();
+            var serving = diet.yield(srv.getBlockState(plant));
+            return !serving.isEmpty() && body.life().canEat() && body.life().seeksFood(serving)
+                    ? Feasibility.pass() : Feasibility.of(Reason.TARGET_GONE, 0, "plant_gone");
+        }
+
+        @Override public void start(YukkuriEntity body) { startTick = body.level().getGameTime(); }
+
+        @Override public Progress tick(YukkuriEntity body) {
+            var still = check(body);
+            if (!still.ok()) return Outcome.of(still.reason(), still.shortfall(), still.detail());
+            var srv = (ServerLevel) body.level();
+            var diet = body.profile().diet();
+            var serving = diet.yield(srv.getBlockState(plant));
+            if (!body.life().beginCropMeal(serving.copy(), () -> diet.harvest(srv, plant)))
+                return Outcome.of(Reason.NO_CONTACT, 0, "meal_refused");
+            taken = true;
+            GameplayLog.event(body, "aquatic", "graze_aboard item={} plant={} nutrition={}",
+                    serving.getItem(), plant.toShortString(), Math.round(body.life().nutrition()));
+            return new Outcome.Done("grazed");
+        }
+
+        @Override public MotionPose pose() {
+            return new MotionPose(Behaviors.BOAT_EAT, startTick, false);
         }
     }
 }

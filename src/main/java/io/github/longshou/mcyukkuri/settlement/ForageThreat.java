@@ -1,6 +1,8 @@
 package io.github.longshou.mcyukkuri.settlement;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.life.HungerDrive;
+import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.List;
 import java.util.stream.Stream;
@@ -10,27 +12,32 @@ import net.minecraft.core.BlockPos;
 public final class ForageThreat {
     /** The group's latest sighting excludes plant and forage sites while the threat is remembered. */
     public static boolean threatZone(YukkuriEntity forager, BlockPos site) {
-        var group = forager.settlement().group();
-        return group != null && threatZone(forager, site, group.threatPos, group.threat);
+        var threat = threat(forager);
+        return threat.strength() > 0 && threat.excludes(forager, site);
     }
 
-    record Threat(BlockPos sighting, int strength) {
-        static final Threat NONE = new Threat(null, 0);
-        boolean excludes(YukkuriEntity forager, BlockPos site) { return threatZone(forager, site, sighting, strength); }
+    record Threat(BlockPos sighting, int strength, long ageTicks, long fadeTicks) {
+        static final Threat NONE = new Threat(null, 0, 0, 0);
+        boolean excludes(YukkuriEntity forager, BlockPos site) {
+            return threatZone(forager, site, sighting, strength, ageTicks, fadeTicks);
+        }
     }
 
     static Threat threat(YukkuriEntity forager) {
         var group = forager.settlement().group();
-        return group == null || group.threatPos == null || group.threat <= 0
-                ? Threat.NONE : new Threat(group.threatPos, group.threat);
+        if (group == null || group.threatPos == null || group.threat <= 0) return Threat.NONE;
+        long age = Math.max(0L, forager.level().getGameTime() - group.threatTime);
+        long fade = PlantSites.fadeTicks(group.threat, YukkuriConfig.THREAT_DECAY_TICKS.get());
+        return age >= fade ? Threat.NONE : new Threat(group.threatPos, group.threat, age, fade);
     }
 
-    private static boolean threatZone(YukkuriEntity forager, BlockPos site, BlockPos sighting, int strength) {
-        if (sighting == null || !PlantSites.threatened(strength,
-                (double)site.getX() - sighting.getX(), (double)site.getZ() - sighting.getZ())) return false;
-        int suppressed = GameplayLog.admit(forager, "forage", "threat_zone_" + site.asLong(), 200);
+    private static boolean threatZone(YukkuriEntity forager, BlockPos site, BlockPos sighting, int strength, long ageTicks, long fadeTicks) {
+        if (sighting == null || !PlantSites.excludes(strength, site.getX() - sighting.getX(), site.getZ() - sighting.getZ(),
+                forager.life().nutrition(), HungerDrive.URGENT, ageTicks, fadeTicks)) return false;
+        // One throttle bucket per forager (not per grass block) so scanning a meadow never floods the log.
+        int suppressed = GameplayLog.admit(forager, "forage", "threat_zone", 200);
         if (suppressed >= 0) GameplayLog.limitedEvent(forager, "forage", suppressed,
-                "forage skipped reason=threat_zone site={} sighting={} threat={}", site, sighting, strength);
+                "forage skipped reason=threat_zone site={} sighting={} threat={} age={}", site, sighting, strength, ageTicks);
         return true;
     }
 

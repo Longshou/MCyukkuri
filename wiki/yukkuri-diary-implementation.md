@@ -36,7 +36,7 @@
 
 ## 可回查图像
 
-- 默认绑定姿态局部重建：[reconstructed-front.png](art-references/game/diary/reconstructed-front.png)。
-- 身体与眼口拓扑线框：[body-wireframe.png](art-references/game/diary/body-wireframe.png)。
+- 默认绑定姿态局部重建：reconstructed-front.png。
+- 身体与眼口拓扑线框：body-wireframe.png。
 
 两图只展示默认绑定姿态与简化材质，未包含游戏表情、骨骼变形、完整配饰或原 Shader，不是原作实机截图。

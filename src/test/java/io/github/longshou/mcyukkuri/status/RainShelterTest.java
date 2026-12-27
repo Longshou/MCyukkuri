@@ -24,10 +24,14 @@ class RainShelterTest {
     @Test void hungryBodyMayDashBrieflyBeforeShelterBecomesUrgent() {
         float tol = RainShelter.tolerance(50, 50);
         float limit = RainShelter.dashWetLimit(0f, 1.0f, false);
-        assertEquals(36f, limit, 1e-4);
+        assertEquals(16f, limit, 1e-4);
         assertEquals(0f, RainShelter.dashWetLimit(30f, 1.0f, false), 1e-4);
         assertTrue(RainShelter.dashWetLimit(0f, 1.0f, true) < limit, "storm shortens dash window");
         assertTrue(RainShelter.dashWetLimit(0f, 0.4f, false) < limit, "hurt body shortens dash window");
+        assertEquals(6, RainShelter.dashMaxRange(0f, 1.0f, false));
+        assertEquals(0, RainShelter.dashMaxRange(30f, 1.0f, false));
+        assertEquals(0, RainShelter.dashMaxRange(0f, 0.4f, true));
+        assertTrue(RainShelter.dashMaxRange(0f, 1.0f, true) < 6, "storm shortens dash reach");
 
         assertFalse(RainShelter.coverUrgent(10f, tol, 1.0f, false, 0f));
         double dashCover = RainShelter.coverDesire(10f, tol, 1.0f, false, 0f, 0, 50, true);

@@ -40,6 +40,7 @@ import net.neoforged.neoforge.event.EventHooks;
  * <ul>
  * <li>tall grass / large fern: back to short grass / fern, returns to tall after {@link #TALL_DELAY};</li>
  * <li>short grass / fern: back to bare turf, returns after {@link #SHORT_DELAY};</li>
+ * <li>seagrass (the aquatic body's plant, {@link Diet}): back to plain water, returns after {@link #SHORT_DELAY};</li>
  * <li>crop: back one stage, then ripens again with vanilla random ticks (no ledger needed);</li>
  * <li>sweet berry bush: already left at age 1 by the berry foragers.</li>
  * </ul>
@@ -52,7 +53,7 @@ public final class Grazing {
     /** Game ticks until a grazed tall plant is tall again (plus up to half again at random): 1 to 1.5 days. */
     public static final int TALL_DELAY = 24000;
     private static final int SCAN = 100, MAX_ENTRIES = 4096;
-    private enum Kind { SHORT_GRASS, FERN, TALL_GRASS, LARGE_FERN }
+    private enum Kind { SHORT_GRASS, FERN, TALL_GRASS, LARGE_FERN, SEAGRASS }
 
     /** True for a plant a yukkuri may graze. A double plant counts only through its lower half. */
     public static boolean edible(BlockState state) {
@@ -77,6 +78,13 @@ public final class Grazing {
             if (!level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3)) return false;
             ledger.add(pos, level.getGameTime() + SHORT_DELAY + ModRandom.world(level).nextInt(SHORT_DELAY / 2), grass ? Kind.SHORT_GRASS : Kind.FERN);
         }
+        return true;
+    }
+
+    /** Takes one seagrass plant out of its water and queues its regrowth; false (nothing changed) when none grows there. */
+    static boolean pickSeagrass(ServerLevel level, BlockPos pos) {
+        if (!level.getBlockState(pos).is(Blocks.SEAGRASS) || !level.setBlock(pos, Blocks.WATER.defaultBlockState(), 3)) return false;
+        Ledger.get(level).add(pos, level.getGameTime() + SHORT_DELAY + ModRandom.world(level).nextInt(SHORT_DELAY / 2), Kind.SEAGRASS);
         return true;
     }
 
@@ -177,6 +185,10 @@ public final class Grazing {
                 Block block = kind == Kind.SHORT_GRASS ? Blocks.SHORT_GRASS : Blocks.FERN;
                 if (here.isAir() && level.getBlockState(pos.below()).is(BlockTags.DIRT) && block.defaultBlockState().canSurvive(level, pos))
                     level.setBlock(pos, block.defaultBlockState(), 2);
+            }
+            case SEAGRASS -> {
+                if (here.is(Blocks.WATER) && here.getFluidState().isSource() && Blocks.SEAGRASS.defaultBlockState().canSurvive(level, pos))
+                    level.setBlock(pos, Blocks.SEAGRASS.defaultBlockState(), 2);
             }
             case TALL_GRASS, LARGE_FERN -> {
                 Block small = kind == Kind.TALL_GRASS ? Blocks.SHORT_GRASS : Blocks.FERN;

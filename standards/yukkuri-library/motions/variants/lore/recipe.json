@@ -9,7 +9,7 @@
     "bin-rummage": {"clips": ["bin_sniff", "bin_nose_in", "bin_nose_in_tail"], "braid_follow": true},
     "brim-carry": {"clips": ["braid_brim_lift", "braid_brim_lower"]},
     "carry": {"clips": ["boat_carry_young", "boat_be_carried", "boat_prepare_carry", "boat_release_carry", "mouth_release"]},
-    "birth": {"clips": ["labor", "boat_labor", "midwife", "postpartum", "first_wake", "hat_hold", "hat_hold_aq", "hat_off_self", "hat_on_self", "hat_off_self_aq", "hat_on_self_aq"], "braid_follow": true, "birth_pose": true},
+    "birth": {"clips": ["labor", "labor_squeezed", "boat_labor", "boat_labor_squeezed", "midwife", "postpartum", "postpartum_squeezed", "first_wake", "first_wake_late", "birth_slip", "hat_hold", "hat_hold_aq", "hat_off_self", "hat_on_self", "hat_off_self_aq", "hat_on_self_aq"], "braid_follow": true, "birth_pose": ["brood"]},
     "badge": {"clips": ["snatch_pull", "stand_ground", "offer_bite", "eat", "drink", "newborn_crawl", "nest_harvest", "nest_place", "nest_spread", "greet", "hat_off_aq", "hat_on_aq", "water_plunge", "water_recover"], "braid_follow": true},
     "distress": {"clips": ["hat_stumble", "hat_jostle", "water_plunge", "water_struggle", "water_struggle_tail", "water_flail", "water_flail_tail", "water_gasp", "water_recover", "boat_reassure", "boat_alarm_call", "boat_alarm_wait", "boat_answer_call", "boat_calm", "braid_rescue_reach", "braid_rescue_hold", "braid_rescue_settle", "water_hat_flip", "water_hat_grip", "water_hat_climb", "hat_brim_offer", "hat_hop_up", "water_bob_lunge", "hat_slide_over", "water_mouth_grip", "water_hat_shake", "water_hat_push", "boat_nudge_young", "braid_reach_low"]},
     "base-motions": {"clips": ["lunge_ram", "glass_press", "nod", "stamp", "walk_look_back", "run", "frail_walk", "weak_crawl", "swagger_walk", "swagger_idle", "reject_or_spit", "spit_alone", "farewell", "turn_away_tearful", "snuggle_right", "snuggle_right_still", "snuggle_right_lively", "snuggle_left", "snuggle_left_still", "snuggle_left_lively", "crouch_watch", "crouch_watch_weary", "mood_flutter", "mood_flick", "mood_droop", "cough_mukyu", "rump_dance", "rump_dance_aq", "boat_rump_dance"], "braid_follow": true, "side_profile": true},
@@ -1784,91 +1784,32 @@
       "loop": true,
       "requires": ["all"],
       "markers": {
-        "flee": 1.5
+        "flee": 1.5,
+        "burst": 2.75
       },
       "height_keys": [
-        [
-          0,
-          1
-        ],
-        [
-          0.25,
-          1
-        ],
-        [
-          0.55,
-          1.03
-        ],
-        [
-          1.15,
-          1.03
-        ],
-        [
-          1.35,
-          1.02
-        ],
-        [
-          1.8,
-          1.02
-        ],
-        [
-          2.05,
-          1.04
-        ],
-        [
-          2.75,
-          1.04
-        ],
-        [
-          3.05,
-          1
-        ],
-        [
-          3.2,
-          1
-        ]
+        [0, 1],
+        [0.25, 1],
+        [0.55, 1.06],
+        [1.15, 1.06],
+        [1.35, 1.035],
+        [1.8, 1.035],
+        [2.05, 1.08],
+        [2.75, 1.08],
+        [3.05, 1],
+        [3.2, 1]
       ],
       "swell_keys": [
-        [
-          0,
-          1
-        ],
-        [
-          0.25,
-          1
-        ],
-        [
-          0.55,
-          1.06
-        ],
-        [
-          1.15,
-          1.055
-        ],
-        [
-          1.35,
-          1.035
-        ],
-        [
-          1.8,
-          1.035
-        ],
-        [
-          2.05,
-          1.07
-        ],
-        [
-          2.75,
-          1.068
-        ],
-        [
-          3.05,
-          1
-        ],
-        [
-          3.2,
-          1
-        ]
+        [0, 1],
+        [0.25, 1],
+        [0.55, 1.13],
+        [1.15, 1.12],
+        [1.35, 1.07],
+        [1.8, 1.07],
+        [2.05, 1.16],
+        [2.75, 1.15],
+        [3.05, 1],
+        [3.2, 1]
       ],
       "pitch_keys": [
         [
@@ -2941,78 +2882,7 @@
       "lean_back": 3,
       "shiver_ratio": 0.006,
       "push_lean": -4,
-      "faces": [
-        [
-          0,
-          0.2,
-          "teary"
-        ],
-        [
-          0.2,
-          0.7,
-          "impact_teary"
-        ],
-        [
-          0.7,
-          1.4,
-          "puff"
-        ],
-        [
-          1.4,
-          1.9,
-          "impact_teary"
-        ],
-        [
-          1.9,
-          2.6,
-          "cry"
-        ],
-        [
-          2.6,
-          3.2,
-          "sleepy"
-        ],
-        [
-          3.2,
-          4.6,
-          "cry"
-        ],
-        [
-          4.6,
-          5.7,
-          "sleepy"
-        ],
-        [
-          5.7,
-          7,
-          "satisfied"
-        ],
-        [
-          7,
-          8.3,
-          "teary"
-        ],
-        [
-          8.3,
-          9.1,
-          "confused"
-        ],
-        [
-          9.1,
-          10.6,
-          "teary"
-        ],
-        [
-          10.6,
-          11.4,
-          "surprise"
-        ],
-        [
-          11.4,
-          12,
-          "teary"
-        ]
-      ],
+      "faces": [[0, 2.2, "pursed"], [2.2, 2.7, "cry"], [2.7, 3.2, "sleepy"], [3.2, 4.6, "pursed"], [4.6, 7, "birth_glad_closed"], [7, 9.4, "confused_small"], [9.4, 12, "surprise"]],
       "lore": "Eyes squeezed, mouth open and sequential emergence (CAD, ムセイあき, AV references in viviparous-comics.md). Project timing (original): frames 7-12 s are a lead-in of labour signs (restless shuffle, three growing pains, nervous faces) that the server clock plays for the 100 tick preparation; frames 0-7 s are one child's cycle, 1.4 s brace, first push, a breath, second push, birth at 4.6 s, 2.4 s relief, and a later child's shorter strain stretches onto the same frames. Whole-body pitch is at most 8 degrees (v26): effort is squash, a small forward shift, shiver and the face. The server clock freezes all presentation when blocked.",
       "triggers": [
         "labor (live delivery)"
@@ -3193,6 +3063,7 @@
         "crystal_lag": 0.12
       }
     },
+    "labor_squeezed": {"base": "labor", "motion": "labor_squeezed", "label": "挤着分娩", "lore": "The second way of a birth (user 12-27 「我希望原版和新版都保留，随机出现」): on the same clock as `labor`. She holds her breath and presses, gets a breath while the child stays where it is, presses again, the last time hardest, and pants. The keys are frames; what her soft skin and the child do is in births.json.", "triggers": ["labor (live delivery), drawn for this birth"], "brace": 0.13, "jelly": 0.05, "jelly_hz": 3.4, "jelly_fade": 4.5, "jelly_at": [[28.5, 0.4], [49.5, 0.6], [76, 0.5], [91.4, 1]], "pant_hz": 1.4, "press": [[0, 0], [9, 0], [24, 0.75], [28, 0.8], [31, 0.35], [36, 0.35], [45, 0.95], [49, 0.95], [52.5, 0.15], [64, 0.1], [72, 0.9], [75.5, 0.9], [78.5, 0.45], [86, 1], [91.2, 1.05], [94, 0], [140, 0], [149, 0], [157, 0.35], [166, 0], [181, 0], [190, 0.6], [200, 0], [215, 0], [224, 0.8], [235, 0], [240, 0]], "rise": [[0, 0], [6, 0.05], [12, 0], [54, 0], [62, 0.05], [68, 0], [95, 0], [102, 0.045], [112, 0], [140, 0], [146, 0.03], [151, 0], [176, 0], [181, 0.035], [186, 0], [209, 0], [215, 0.04], [220, 0], [240, 0]], "pitch": [[0, 0], [6, -2], [24, 3], [45, 5], [49, 5], [60, -1], [72, 5], [77, 4], [86, 7], [91.2, 7], [96, -3], [105, 0], [140, 0], [157, 2], [166, 0], [190, 3], [200, 0], [224, 4], [235, 0], [240, 0]], "tremble": [[16, 0], [24, 0.4], [28, 0.4], [30, 0], [38, 0], [45, 0.6], [49, 0.6], [50, 0], [68, 0], [74, 0.5], [76, 0], [80, 0.2], [86, 0.9], [90.6, 1], [91.4, 0]], "pant": [[52, 0], [57, 0.012], [65, 0], [93, 0], [99, 0.026], [128, 0.014], [139, 0]], "effort_keys": [[0.0, 0], [0.45, 0], [1.2, 0.75], [1.4, 0.8], [1.55, 0.35], [1.8, 0.35], [2.25, 0.95], [2.45, 0.95], [2.625, 0.15], [3.2, 0.1], [3.6, 0.9], [3.775, 0.9], [3.925, 0.45], [4.3, 1], [4.56, 1.05], [4.7, 0], [7.0, 0], [7.45, 0], [7.85, 0.35], [8.3, 0], [9.05, 0], [9.5, 0.6], [10.0, 0], [10.75, 0], [11.2, 0.8], [11.75, 0], [12.0, 0]], "faces": [[0.0, 0.6, "pursed"], [0.6, 2.6, "landing"], [2.6, 3.25, "look_down"], [3.25, 3.9, "landing"], [3.9, 5.1, "impact_teary"], [5.1, 6.4, "birth_glad_closed"], [6.4, 7.0, "pursed"], [7.0, 9.2, "concerned"], [9.2, 10.0, "landing"], [10.0, 10.9, "concerned"], [10.9, 11.6, "landing"], [11.6, 12.0, "pursed"]]},
     "midwife": {
       "label": "接生",
       "duration": 7.0,
@@ -3416,33 +3287,7 @@
       "slump": 0.9,
       "head_down": -3,
       "look_up": 2,
-      "faces": [
-        [
-          0,
-          3.2,
-          "sleepy"
-        ],
-        [
-          3.2,
-          4.4,
-          "satisfied"
-        ],
-        [
-          4.4,
-          5.8,
-          "closed_smile"
-        ],
-        [
-          5.8,
-          6.6,
-          "open_smile"
-        ],
-        [
-          6.6,
-          65,
-          "closed_smile"
-        ]
-      ],
+      "faces": [[0, 4.4, "birth_glad_closed"], [4.4, 5.8, "closed_smile"], [5.8, 6.6, "open_smile"], [6.6, 65, "closed_smile"]],
       "lore": "Recovery after birth (viviparous-comics; TM09): project adaptation uses eight seconds of slumping, three slow breaths, turning to the newborn, a nuzzle (すーりすーり, E06 in the wiki) and one short lick (the nuzzle and lick at birth are project original, extending the EH08 lick-to-stimulate care); server recovery blocks immediate wandering and then hands over to the mash feeding.",
       "triggers": [
         "reaction birth after delivery"
@@ -3505,6 +3350,7 @@
         "crystal_lag": 0.12
       }
     },
+    "postpartum_squeezed": {"base": "postpartum", "motion": "postpartum_squeezed", "label": "挤出来以后歇气", "lore": "After `labor_squeezed`, on from its frame 92: she gets her breath back and nothing else, quick deep breaths that grow calm, sunk a little and up again.", "triggers": ["after a birth of that kind"], "brace": 0.13, "jelly": 0.05, "jelly_hz": 3.4, "jelly_fade": 4.5, "jelly_at": [[-0.6, 1]], "press": [[-0.8, 1.05], [2, 0], [48, 0]], "rise": [[0, 0], [3, 0], [10, 0.045], [20, 0], [48, 0]], "rest_pant": [[0, 0], [6, 0.026], [36, 0.024], [80, 0.016], [160, 0.012]], "rest_pitch": [[0, 7], [8, -2], [22, -3], [60, -2], [120, 0], [160, 0]], "faces": [[0.0, 0.5, "impact_teary"], [0.5, 4.6, "birth_glad_closed"], [4.6, 65.0, "closed_smile"]], "predator_wings": {"yaw_keys": [[0, 48], [8, 48]], "roll_keys": [[0, -22], [0.8, -23], [3.2, -23], [4.4, -22], [8, -22]], "pitch_keys": [[0, 0], [0.8, -2], [3.2, -2], [4.4, 0], [8, 0]], "breath_yaw": 1.2, "breath_roll": 2.0, "nuzzle_yaw": 0, "nuzzle_roll": 0, "lick_roll": 0, "crystal_sway": 0, "crystal_lag": 0.12}},
     "first_wake": {
       "label": "初醒",
       "duration": 2.0,
@@ -3542,6 +3388,8 @@
       "land": 0.82,
       "land_seconds": 0.25
     },
+    "first_wake_late": {"base": "first_wake", "motion": "first_wake_late", "label": "落地接着睡一会儿", "duration": 4.2, "sleep_on": 2.2, "lore": "A newborn that was squeezed out, or let go of the stalk (user 12-27, passed films): it lands flat, bounces once and hardly a second time, sleeps on for a while (`sleep_on` seconds), then wakes as in `first_wake`.", "triggers": ["newborn landed, sleeping on"], "hop": [[0.1, 0.4, 0.56, 0.26], [0.6, 0.25, 0.14, 0.12]], "spring": [[0, 0.94, 1.05], [0.07, 1.09, 0.94], [0.19, 0.96, 1.03], [0.31, 1.02, 0.99], [0.4, 1, 1]], "markers": {"awake": 2.7, "greet": 3.4}, "faces": [[0, 2.7, "sleep"], [2.7, 3.2, "waking"], [3.2, 3.7, "surprise"], [3.7, 64.2, "happy"]]},
+    "birth_slip": {"label": "滑出来弹开", "duration": 0.65, "loop": false, "requires": ["all"], "lore": "A newborn in the air, just squeezed out: it springs back from long and thin to its round shape (wide, tall, deep over the ticks since the birth).", "triggers": ["newborn in the air after labor_squeezed"], "faces": [[0, 60, "sleep"]], "spring": [[0, 0.84, 0.95, 1.45], [0.08, 1.26, 0.82, 1.0], [0.2, 0.88, 1.13, 1.06], [0.32, 1.09, 0.94, 0.98], [0.44, 0.96, 1.03, 1.01], [0.56, 1.02, 0.99, 1], [0.65, 1, 1, 1]]},
     "boat_drift": {
       "label": "帽船漂流",
       "duration": 4.0,
@@ -3694,78 +3542,7 @@
       "brace": 0.04,
       "shiver_ratio": 0.004,
       "tuck_lean": -3,
-      "faces": [
-        [
-          0,
-          0.2,
-          "teary"
-        ],
-        [
-          0.2,
-          0.7,
-          "impact_teary"
-        ],
-        [
-          0.7,
-          1.4,
-          "puff"
-        ],
-        [
-          1.4,
-          1.9,
-          "impact_teary"
-        ],
-        [
-          1.9,
-          2.6,
-          "cry"
-        ],
-        [
-          2.6,
-          3.2,
-          "sleepy"
-        ],
-        [
-          3.2,
-          4.6,
-          "cry"
-        ],
-        [
-          4.6,
-          5.7,
-          "sleepy"
-        ],
-        [
-          5.7,
-          7,
-          "satisfied"
-        ],
-        [
-          7,
-          8.3,
-          "teary"
-        ],
-        [
-          8.3,
-          9.1,
-          "confused"
-        ],
-        [
-          9.1,
-          10.6,
-          "teary"
-        ],
-        [
-          10.6,
-          11.4,
-          "surprise"
-        ],
-        [
-          11.4,
-          12,
-          "teary"
-        ]
-      ],
+      "faces": [[0, 2.2, "pursed"], [2.2, 2.7, "cry"], [2.7, 3.2, "sleepy"], [3.2, 4.6, "pursed"], [4.6, 7, "birth_glad_closed"], [7, 9.4, "confused_small"], [9.4, 12, "surprise"]],
       "lore": "Eyes squeezed, mouth open and sequential emergence (CAD, ムセイあき, AV references in viviparous-comics.md). Project timing (original): 12 s clip, frames 7-12 s the lead-in of labour signs afloat, frames 0-7 s one child's cycle with birth at 4.6 s. Whole-body pitch at most 8 degrees (v26). Own-hat birth (user 2026-11-04 feedback 8, interactions/aquatic-marisa-hat/layout.py hat_birth): the newborn drops into the basin straight before her and she leans 3 degrees over it without turning (a turn swings her face over the measured landing band); markers exit (the newborn leaves the outlet, the shared birth tick) and land (it reaches the basin floor after the measured drop). The server clock freezes all presentation when blocked.",
       "triggers": [
         "labor afloat"
@@ -3940,6 +3717,7 @@
       "restless_shift": 0.012,
       "push_shift": 0.035
     },
+    "boat_labor_squeezed": {"base": "boat_labor", "motion": "labor_squeezed", "label": "帽船里挤着分娩", "lore": "`labor_squeezed` for the captain of a hat boat: the same acting with less give, as the hull holds her.", "triggers": ["labor afloat, drawn for this birth"], "brace": 0.05, "jelly": 0.03, "jelly_hz": 3.4, "jelly_fade": 4.5, "jelly_at": [[28.5, 0.4], [49.5, 0.6], [76, 0.5], [91.4, 1]], "pant_hz": 1.4, "press": [[0, 0], [9, 0], [24, 0.75], [28, 0.8], [31, 0.35], [36, 0.35], [45, 0.95], [49, 0.95], [52.5, 0.15], [64, 0.1], [72, 0.9], [75.5, 0.9], [78.5, 0.45], [86, 1], [91.2, 1.05], [94, 0], [140, 0], [149, 0], [157, 0.35], [166, 0], [181, 0], [190, 0.6], [200, 0], [215, 0], [224, 0.8], [235, 0], [240, 0]], "rise": [[0, 0], [6, 0.05], [12, 0], [54, 0], [62, 0.05], [68, 0], [95, 0], [102, 0.045], [112, 0], [140, 0], [146, 0.03], [151, 0], [176, 0], [181, 0.035], [186, 0], [209, 0], [215, 0.04], [220, 0], [240, 0]], "pitch": [[0, 0], [6, -2], [24, 3], [45, 5], [49, 5], [60, -1], [72, 5], [77, 4], [86, 7], [91.2, 7], [96, -3], [105, 0], [140, 0], [157, 2], [166, 0], [190, 3], [200, 0], [224, 4], [235, 0], [240, 0]], "tremble": [[16, 0], [24, 0.4], [28, 0.4], [30, 0], [38, 0], [45, 0.6], [49, 0.6], [50, 0], [68, 0], [74, 0.5], [76, 0], [80, 0.2], [86, 0.9], [90.6, 1], [91.4, 0]], "pant": [[52, 0], [57, 0.012], [65, 0], [93, 0], [99, 0.026], [128, 0.014], [139, 0]], "effort_keys": [[0.0, 0], [0.45, 0], [1.2, 0.75], [1.4, 0.8], [1.55, 0.35], [1.8, 0.35], [2.25, 0.95], [2.45, 0.95], [2.625, 0.15], [3.2, 0.1], [3.6, 0.9], [3.775, 0.9], [3.925, 0.45], [4.3, 1], [4.56, 1.05], [4.7, 0], [7.0, 0], [7.45, 0], [7.85, 0.35], [8.3, 0], [9.05, 0], [9.5, 0.6], [10.0, 0], [10.75, 0], [11.2, 0.8], [11.75, 0], [12.0, 0]], "faces": [[0.0, 0.6, "pursed"], [0.6, 2.6, "landing"], [2.6, 3.25, "look_down"], [3.25, 3.9, "landing"], [3.9, 5.1, "impact_teary"], [5.1, 6.4, "birth_glad_closed"], [6.4, 7.0, "pursed"], [7.0, 9.2, "concerned"], [9.2, 10.0, "landing"], [10.0, 10.9, "concerned"], [10.9, 11.6, "landing"], [11.6, 12.0, "pursed"]]},
     "hat_cradle": {
       "label": "帽中幼体",
       "duration": 3.0,
@@ -6513,6 +6291,7 @@
       "label": "帽船上鼓气威吓",
       "duration": 2.8,
       "loop": true,
+      "markers": {"burst": 2.35},
       "requires": ["aquatic_marisa"],
       "faces": [
         [
@@ -6526,7 +6305,7 @@
           "puff_open"
         ]
       ],
-      "lore": "Project design (user 2026-11-04 feedback 2: parents puff at an attacker; the triage item 2 check): the land puff lifts and swells 15% and leaves the braid at its land rest, which sinks it 1.5 model units into the hull aboard. Seated variant: puff face, a 5% swell with a small tremble and a 3 degree glare toward the attacker (the body yaw), no hop, the braid laid out at its boat rest.",
+      "lore": "Project design (user 2026-11-04 feedback 2: parents puff at an attacker; the triage item 2 check): the land puff lifts and swells 15% and leaves the braid at its land rest, which sinks it 1.5 model units into the hull aboard. Seated variant: puff face, a swell mostly upwards (8% wide, 12% high; the basin leaves no room at the sides) with a small tremble and a 3 degree glare toward the attacker (the body yaw), no hop, the braid laid out at its boat rest.",
       "triggers": [
         "protective puff while seated in the hat boat"
       ],
@@ -8634,7 +8413,9 @@
     "lock_tremble": {
       "clips": [
         "labor",
+        "labor_squeezed",
         "boat_labor",
+        "boat_labor_squeezed",
         "cough_mukyu"
       ],
       "degrees": 2.5,
@@ -8679,7 +8460,10 @@
     "brood",
     "midwife",
     "postpartum",
+    "postpartum_squeezed",
     "first_wake",
+    "first_wake_late",
+    "birth_slip",
     "hat_cradle",
     "bereaved",
     "think",

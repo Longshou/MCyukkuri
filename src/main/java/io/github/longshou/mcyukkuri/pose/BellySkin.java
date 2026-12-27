@@ -31,6 +31,7 @@ public final class BellySkin {
     private static final float PAINT_OVER=.02f;
 
     private final float[] mesh;
+    private final Belly wholeBelly;
     private final int[] firsts;
     private final Corner[] corners;
     private final Vector3f[] points,straight,light,even;
@@ -44,15 +45,18 @@ public final class BellySkin {
     private final int[][] beside;
     private final float[] ordinary;
     private float soft;
+    /** The front in small triangles, as nine shares of the corners each; made when a press first bends it. */
+    private float[][][] fine;
+    private SoftSkin press;
     private Skin.Deform own;
     private final Vector3f p=new Vector3f(),q=new Vector3f(),n=new Vector3f();
     private final Vector3f[] tri=three(),lit=three(),cut=three(),cutLit=three(),upright=three(),cutUpright=three();
     /** The skin of every form is one flat colour, so a single place of its texture serves everywhere. */
-    private final float[] uv=new float[6];
+    private final float[] uv=new float[6],bentUv=new float[6];
 
     /** For these parts (start and count pairs) of a rest mesh of eight floats a vertex. */
     public BellySkin(float[] mesh,int[] parts,Belly belly){
-        this.mesh=mesh;var all=new ArrayList<Integer>();float top=0;
+        this.mesh=mesh;wholeBelly=belly;var all=new ArrayList<Integer>();float top=0;
         for(int i=0;i<parts.length;i+=2)for(int first=parts[i];first<parts[i]+parts[i+1];first+=3){all.add(first);for(int k=0;k<3;k++)top=Math.max(top,mesh[(first+k)*8+1]);}
         firsts=all.stream().mapToInt(Integer::intValue).toArray();
         // The modelled rings, and on a body with a rounder head its own rings there.
@@ -199,6 +203,32 @@ public final class BellySkin {
         for(int i=0;i<light.length;i++)light[i].set(even[i]);
         soft=Clips.smooth(belly/SOFT);own=lit;
     }
+    /** What her soft skin does this frame, on her root bone as it was posed for; null: nothing. */
+    public void press(SoftSkin press){this.press=press;if(press!=null&&fine==null)fine=fine();}
+    private float[][][] fine(){
+        var out=new float[triangles.length][][];
+        var full=new Vector3f[corners.length];for(int i=0;i<full.length;i++)wholeBelly.swell(full[i]=new Vector3f(corners[i].rest),1,0,Belly.Layer.SKIN);
+        for(int t=0;t<out.length;t++){
+            var whole=new float[18];boolean soft=false;
+            for(int i=0;i<3;i++){var at=full[triangles[t][i]];whole[i*6]=at.x;whole[i*6+1]=at.y;whole[i*6+2]=at.z;whole[i*6+3+i]=1;soft|=at.z<-2.5f*wholeBelly.ahead()&&at.y<9.5f*wholeBelly.tall();}
+            var parts=new ArrayList<float[]>();if(soft)Fine.split(whole,.6f*wholeBelly.tall(),parts);else parts.add(whole);
+            out[t]=parts.stream().map(part->new float[]{part[3],part[4],part[5],part[9],part[10],part[11],part[15],part[16],part[17]}).toArray(float[][]::new);
+        }
+        return out;
+    }
+    /** The picked triangle in small pieces, each corner moved as the press moves it. */
+    private void bent(int t,float over,float[] uv,Sheet out){
+        for(var part:fine[t]){
+            for(int i=0;i<3;i++){
+                float a=part[i*3],b=part[i*3+1],c=part[i*3+2];
+                cut[i].set(tri[0]).mul(a).fma(b,tri[1]).fma(c,tri[2]);cutUpright[i].set(upright[0]).mul(a).fma(b,upright[1]).fma(c,upright[2]);cutLit[i].set(lit[0]).mul(a).fma(b,lit[1]).fma(c,lit[2]).normalize();
+                bentUv[i*2]=a*uv[0]+b*uv[2]+c*uv[4];bentUv[i*2+1]=a*uv[1]+b*uv[3]+c*uv[5];
+            }
+            bend();if(over>0)for(int i=0;i<3;i++)cut[i].fma(over,cutLit[i]);
+            out.draw(cut,cutLit,bentUv);
+        }
+    }
+    private void bend(){for(int i=0;i<3;i++){press.posed(cut[i],cutLit[i]);press.straight(cutUpright[i]);}}
     private void place(Corner at,Skin.Deform from,Vector3f out){
         from.deform(at.first,p);from.deform(at.first+1,q);from.deform(at.first+2,n);
         out.set(p).mul(at.a).fma(at.b,q).fma(at.c,n);
@@ -208,9 +238,10 @@ public final class BellySkin {
         for(int t=0;t<triangles.length;t++){
             pick(t);boolean whole=true;
             for(var piece:pieces[t])whole&=!gone.test(piece.first);
+            if(whole&&press!=null){bent(t,0,uv,out);continue;}
             if(whole){out.draw(tri,lit,uv);continue;}
             for(var piece:pieces[t])if(!gone.test(piece.first))for(int i=1;i+1<piece.shape.size();i++){
-                share(piece.shape.getFirst(),0);share(piece.shape.get(i),1);share(piece.shape.get(i+1),2);out.draw(cut,cutLit,uv);
+                share(piece.shape.getFirst(),0);share(piece.shape.get(i),1);share(piece.shape.get(i+1),2);if(press!=null)bend();out.draw(cut,cutLit,uv);
             }
         }
     }
@@ -222,7 +253,8 @@ public final class BellySkin {
     public void paint(IntPredicate gone,Sheet out){
         for(int t=0;t<triangles.length;t++)if(paint[t]!=null){
             boolean whole=true;for(var piece:pieces[t])whole&=!gone.test(piece.first);if(!whole)continue;
-            pick(t);for(int i=0;i<3;i++)tri[i].fma(PAINT_OVER,lit[i]);
+            pick(t);if(press!=null){bent(t,PAINT_OVER,paint[t],out);continue;}
+            for(int i=0;i<3;i++)tri[i].fma(PAINT_OVER,lit[i]);
             out.draw(tri,lit,paint[t]);
         }
     }
@@ -274,7 +306,7 @@ public final class BellySkin {
         }
     }
     /** Where a vertex of {@link #ordinary} is this frame. */
-    public void vertex(int index,Vector3f out){out.set(points[triangles[index/3][index%3]]);}
+    public void vertex(int index,Vector3f out){out.set(points[triangles[index/3][index%3]]);if(press!=null)press.posed(out);}
     private void pick(int t){
         for(int i=0;i<3;i++){
             int k=triangles[t][i];tri[i].set(points[k]);upright[i].set(straight[k]);

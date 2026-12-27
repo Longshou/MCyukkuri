@@ -1069,7 +1069,7 @@ def _extra_outputs(root, row, snap, outputs_map):
         sel = cfg.get('export_families', {}).get(ident, {})
         out = []
         if sel.get('birth_pose'):
-            out.append(PRESENTATION + '/live_birth_pose.json')
+            out += [PRESENTATION + '/live_birth_pose.json', ASSETS + '/textures/entity/birth.png']
         if sel.get('side_profile'):
             out.append(PRESENTATION + '/side_profile.json')
         return out
@@ -1456,9 +1456,6 @@ def check_stamp(root, row, snap, outputs_map=None):
             return 'MODIFIED', 'missing ledger: ' + r_led['path']
         stale.append((c_led or r_led)['path'])
 
-    if stale:
-        return 'STALE', 'changed: ' + _format_list(list(dict.fromkeys(stale)))
-
     modified = []
     if r_led and c_led:
         if r_led.get('blob') != c_led.get('blob'):
@@ -1474,6 +1471,10 @@ def check_stamp(root, row, snap, outputs_map=None):
             modified.append(k)
 
     if modified:
-        return 'MODIFIED', 'hand-edited output: ' + _format_list(list(dict.fromkeys(modified)))
+        label = 'output changed (inputs also moved): ' if stale else 'hand-edited output: '
+        return 'MODIFIED', label + _format_list(list(dict.fromkeys(modified)))
+
+    if stale:
+        return 'STALE', 'output unchanged; changed: ' + _format_list(list(dict.fromkeys(stale)))
 
     return 'PASS', 'stamp matches'

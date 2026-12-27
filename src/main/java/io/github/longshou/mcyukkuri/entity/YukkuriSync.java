@@ -10,6 +10,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.GrowthSize;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
+import io.github.longshou.mcyukkuri.family.StemDrop;
 import io.github.longshou.mcyukkuri.life.NestLayout;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.Held;
@@ -78,6 +79,8 @@ final class YukkuriSync {
     private static final EntityDataAccessor<Integer> AFTERMATH_STATE = YukkuriEntity.defineSyncedValue( EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> LIVE_PROGRESS = YukkuriEntity.defineSyncedValue( EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> LIVE_DELIVERY = YukkuriEntity.defineSyncedValue( EntityDataSerializers.INT);
+    /** Ticks since the first fruit of a ripe stem let go, before it from {@link StemDrop#HEAVY} on. */
+    private static final EntityDataAccessor<Integer> STEM_TICKS = YukkuriEntity.defineSyncedValue( EntityDataSerializers.INT);
     private static final EntityDataAccessor<CompoundTag> LIVE_CHILDREN = YukkuriEntity.defineSyncedValue( EntityDataSerializers.COMPOUND_TAG);
     private static final EntityDataAccessor<Boolean> PREDATOR_FLIGHT = YukkuriEntity.defineSyncedValue( EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> SUBSPECIES = YukkuriEntity.defineSyncedValue( EntityDataSerializers.INT);
@@ -319,6 +322,11 @@ final class YukkuriSync {
     boolean hasSpentStem() { return owner.getEntityData().get(SPENT_STEM); }
     float livePregnancyProgress() { return owner.getEntityData().get(LIVE_PROGRESS); }
     int liveDeliveryTicks() { return owner.getEntityData().get(LIVE_DELIVERY); }
+    /** The clocks of a birth between two ticks, for as long as they run: a held birth stands still. */
+    private long deliveryAt=Long.MIN_VALUE,stemAt=Long.MIN_VALUE;
+    float liveDeliveryTicks(float partial) { return liveDeliveryTicks()+running(deliveryAt,partial); }
+    float stemTicks(float partial) { return owner.getEntityData().get(STEM_TICKS)+running(stemAt,partial); }
+    private float running(long at,float partial) { return owner.level().getGameTime()-at<=1?partial:0; }
     /** Each unborn child's own physical birth size, as packed into {@code LIVE_DELIVERY}'s litter: its birth size times its
      *  form scale, the size its entity will have, so an emerging body is never drawn at the shared default. */
     float birthChildScale(int index) {
@@ -366,7 +374,7 @@ final class YukkuriSync {
             if(changed||sentLiveChildren.born().value()!=liveBorn||sentLiveChildren.types().value()!=liveTypes){
                 var morphs=new ArrayList<Integer>(liveCount);
                 for(var child:brood.children)morphs.add(child.subspeciesFlags);
-                var live=YukkuriSyncState.LiveChildren.active(liveCount,morphs,liveBorn,liveTypes,sizes);
+                var live=YukkuriSyncState.LiveChildren.active(liveCount,morphs,liveBorn,liveTypes,sizes,brood.way);
                 setChanged(LIVE_CHILDREN,live.encode());
                 sentLiveChildren=live;
             }
@@ -376,6 +384,7 @@ final class YukkuriSync {
             setChanged(LIVE_CHILDREN,live.encode());
             sentLiveChildren=live;
         }
+        setChanged(STEM_TICKS,brood!=null&&!brood.cancelled&&brood.kind==FamilyData.BirthKind.STEM?Math.max(StemDrop.HEAVY,brood.elapsed-brood.duration):StemDrop.HEAVY);
         setChanged(LIVE_DELIVERY,delivery);setChanged(LIVE_PROGRESS,owner.isAlive()?owner.family().liveBelly():0f);
     }
     /** The stem drain stage: its one transition log sits where the synced value changes, so eating and sleeping back are seen too. */
@@ -534,7 +543,7 @@ final class YukkuriSync {
         builder.define(BROOD_COUNT,0);builder.define(BROOD_BORN,0);builder.define(BROOD_TYPES,0);
         builder.define(BROOD_PROGRESS,0f);builder.define(BROOD_VARIATION,1f);builder.define(SPENT_STEM,false);
         builder.define(AFTERMATH_STATE,0);
-        builder.define(LIVE_PROGRESS,0f);builder.define(LIVE_DELIVERY,-1);builder.define(LIVE_CHILDREN,new CompoundTag());
+        builder.define(LIVE_PROGRESS,0f);builder.define(LIVE_DELIVERY,-1);builder.define(STEM_TICKS,StemDrop.HEAVY);builder.define(LIVE_CHILDREN,new CompoundTag());
         builder.define(WATER_DISTRESS,new CompoundTag());
         builder.define(AGITATION,new CompoundTag());
         builder.define(COURTSHIP,new CompoundTag());
@@ -558,6 +567,7 @@ final class YukkuriSync {
             receivedBroodProgress=next;
             receivedBroodTick=now;
         }
+        if(owner.level().isClientSide){if(LIVE_DELIVERY.equals(key))deliveryAt=owner.level().getGameTime();if(STEM_TICKS.equals(key))stemAt=owner.level().getGameTime();}
         // set() calls this on the server too. Replace only this accessor's decoded value.
         if (AGITATION.equals(key)) agitationSnapshot = YukkuriSyncState.Agitation.read(owner.getEntityData().get(AGITATION));
         else if (WATER_DISTRESS.equals(key)) waterDistressSnapshot = YukkuriSyncState.WaterDistress.read(owner.getEntityData().get(WATER_DISTRESS));

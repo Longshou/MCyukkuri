@@ -26,7 +26,6 @@ gradlew text eol=lf
 *.obj text eol=lf
 *.txt text eol=lf
 wiki/art-references/** -text linguist-vendored=true
-wiki/reference-library/** linguist-generated=true
 preview/vendor/** linguist-vendored=true
 standards/**/*.html linguist-generated=true
 standards/**/*.json linguist-generated=true

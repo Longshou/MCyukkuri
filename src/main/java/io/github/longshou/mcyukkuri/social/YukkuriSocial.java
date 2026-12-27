@@ -616,6 +616,7 @@ public final class YukkuriSocial implements MotorOwner {
                         && person.isAlive() && contactReady(person) && entity.hasLineOfSight(person)
                         && entity.distanceToSqr(person) <= 36
                         && personality().relation(person.getUUID()).closeness() >= 0 && !entity.person().shuns(person)
+                        && (ask || visitor(person) || !entity.person().knows(person.getUUID()))
                         && !(entity.person().knows(person.getUUID()) && entity.person().wariness() >= .5)
                         && (!ask || mayRequestFrom(person) && !LearnedFear.waryOf(entity, person))).isEmpty();
     }
@@ -746,6 +747,8 @@ public final class YukkuriSocial implements MotorOwner {
                                 && entity.distanceToSqr(person) <= 36).stream()
                 .map(person -> new HumanCandidate(person, personality().relation(person.getUUID())))
                 .filter(candidate -> candidate.relation().closeness() >= 0 && !entity.person().shuns(candidate.person())
+                        // A stranger it has noticed has had its greeting from the meeting (social/PersonGoal).
+                        && (ask || visitor(candidate.person()) || !entity.person().knows(candidate.person().getUUID()))
                         && !(entity.person().knows(candidate.person().getUUID()) && entity.person().wariness() >= .5)
                         && (!ask || mayRequestFrom(candidate.person())))
                 .sorted(Comparator.comparing((HumanCandidate candidate) -> ask && offersFood(candidate.person())).reversed()
@@ -800,7 +803,7 @@ public final class YukkuriSocial implements MotorOwner {
 
     private boolean mayRequestFrom(LivingEntity person) {
         if (person instanceof HumanNpc resident && resident.attendingKiosk()) return resident.offersKioskFoodTo(entity);
-        return entity.life().seeksOfferedFood(person) || entity.status().identity().free();
+        return entity.life().seeksOfferedFood(person) || entity.status().identity() == Identity.STRAY;
     }
 
     private boolean offersFood(LivingEntity person) {

@@ -288,7 +288,7 @@ class ContestOddsTest {
         // Each body swollen to its cap (surface to surface) leaves the room clear.
         assertEquals(ContestOdds.PUFF_ROOM, big - (.6 * ContestOdds.puffScale(4) * 2) / 2, 1e-9);
         assertTrue(ContestOdds.puffScale(4) > ContestOdds.puffScale(3));
-        assertEquals(1.308, ContestOdds.puffScale(4), 1e-9);
+        assertEquals(1.504, ContestOdds.puffScale(4), 1e-9);
     }
 
     @Test

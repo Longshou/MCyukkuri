@@ -61,7 +61,7 @@ REPO_URL = 'https://github.com/Longshou/MCyukkuri.git'
 DEFAULT_CLI = r'D:\uv\colab-yk.cmd'
 CLI_ENV = 'MCY_COLAB_CLI'
 POOL_VERSION = 3  # 3: on-VM /content/pool + /content/repo layout (unchanged so warm VMs stay valid)
-RUNNER_VERSION = 4  # 4: isolated per-job display/captures/previews for parallel demos + demo summary
+RUNNER_VERSION = 5  # 5: generic `run` jobs, per-worktree sparse/full checkout, origin/* bundle bases
 STATE_VERSION = 2
 
 MACHINES = {
@@ -80,6 +80,7 @@ DEFAULT_CAPS = {
 JOB_WEIGHTS = {
     'smoke': 1,
     'matrix': 1,
+    'run': 2,
     'capture': 2,
     'demo': 2,
 }
@@ -567,6 +568,183 @@ def ensure_xvfb(index, min_size=(1920, 1080)):
     return display
 
 
+def ensure_node(min_major=18):
+    """Ensure node >= min_major is available; returns bin directory to prepend to PATH (or None)."""
+    node = shutil.which('node')
+    if node:
+        ver = subprocess.run([node, '-v'], capture_output=True, text=True)
+        m = re.match(r'v?(\d+)', (ver.stdout or '').strip())
+        if ver.returncode == 0 and m and int(m.group(1)) >= min_major:
+            return None
+    local_bin = POOL_ROOT / 'node/bin'
+    local_node = local_bin / 'node'
+    if local_node.is_file():
+        return str(local_bin)
+    with vm_lock(POOL_ROOT / 'deps.lock'):
+        if local_node.is_file():
+            return str(local_bin)
+        ver_str = 'v22.14.0'
+        url = f'https://nodejs.org/dist/{ver_str}/node-{ver_str}-linux-x64.tar.xz'
+        tmp_tar = Path('/tmp/mcy-node.tar.xz')
+        run(['curl', '-fsSL', '-o', str(tmp_tar), url])
+        node_dir = POOL_ROOT / 'node'
+        if node_dir.exists():
+            shutil.rmtree(node_dir)
+        node_dir.mkdir(parents=True, exist_ok=True)
+        run(['tar', '-xJf', str(tmp_tar), '--strip-components=1', '-C', str(node_dir)])
+        tmp_tar.unlink(missing_ok=True)
+    return str(local_bin)
+
+
+def ensure_junit():
+    """Ensure junit-platform-console-standalone-1.10.3.jar exists with verified SHA-256."""
+    import hashlib
+    expected = '1455afad75d4eb4f44b493febc4a1bc32bc5f02eb25679361abd55e0f6421050'
+    jar = REPO / '.local/tools/junit/junit-platform-console-standalone-1.10.3.jar'
+    if jar.is_file() and hashlib.sha256(jar.read_bytes()).hexdigest() == expected:
+        return jar
+    with vm_lock(POOL_ROOT / 'deps.lock'):
+        if jar.is_file() and hashlib.sha256(jar.read_bytes()).hexdigest() == expected:
+            return jar
+        jar.parent.mkdir(parents=True, exist_ok=True)
+        tmp = jar.with_suffix('.jar.tmp')
+        url = ('https://repo1.maven.org/maven2/org/junit/platform/'
+               'junit-platform-console-standalone/1.10.3/junit-platform-console-standalone-1.10.3.jar')
+        run(['curl', '-fsSL', '-o', str(tmp), url])
+        got = hashlib.sha256(tmp.read_bytes()).hexdigest()
+        if got != expected:
+            tmp.unlink(missing_ok=True)
+            raise RuntimeError(f'JUnit jar SHA-256 mismatch: got {got}, expected {expected}')
+        os.replace(tmp, jar)
+    return jar
+
+
+def ensure_ffmpeg_link():
+    """Ensure ffmpeg is installed and symlinked where scripts/preview.py expects it."""
+    if shutil.which('ffmpeg') is None:
+        apt_env = dict(os.environ, DEBIAN_FRONTEND='noninteractive')
+        for attempt in (1, 2):
+            try:
+                run(['apt-get', 'update', '-qq'], env=apt_env)
+                break
+            except subprocess.CalledProcessError:
+                if attempt == 2:
+                    raise
+                time.sleep(5)
+        run(['apt-get', 'install', '-y', '-qq', '--no-install-recommends', 'ffmpeg'], env=apt_env)
+    ffmpeg_bin = shutil.which('ffmpeg')
+    if ffmpeg_bin:
+        dst_ffmpeg = REPO / '.local/tools/video-decode/imageio_ffmpeg/binaries/ffmpeg'
+        dst_ffmpeg.parent.mkdir(parents=True, exist_ok=True)
+        if dst_ffmpeg.exists() or dst_ffmpeg.is_symlink():
+            dst_ffmpeg.unlink()
+        dst_ffmpeg.symlink_to(Path(ffmpeg_bin).resolve())
+
+
+def _find_linux_chrome():
+    for cand in ('/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser'):
+        p = Path(cand)
+        if p.is_file() and os.access(p, os.X_OK):
+            # Skip Ubuntu snap stub wrappers that fail inside containers.
+            if p.stat().st_size < 4096:
+                try:
+                    if 'snap' in p.read_text(encoding='utf-8', errors='ignore').lower():
+                        continue
+                except OSError:
+                    pass
+            return str(p)
+    return None
+
+
+def ensure_player_render():
+    """One-time setup for scripts/player_video.mjs: Node, puppeteer-core, Chrome, ffmpeg, CJK fonts, GL probe."""
+    info_file = POOL_ROOT / 'player_chrome.json'
+    node_bin = ensure_node()
+    ensure_gl_deps(need_fonts=True)
+    ensure_ffmpeg_link()
+    base_env = dict(os.environ)
+    if node_bin:
+        base_env['PATH'] = f'{node_bin}:{base_env.get("PATH", "")}'
+    tools_dir = REPO / '.local/tools/player-render'
+    with vm_lock(POOL_ROOT / 'deps.lock'):
+        if not (tools_dir / 'node_modules/puppeteer-core/package.json').is_file():
+            tools_dir.mkdir(parents=True, exist_ok=True)
+            pkg_json = tools_dir / 'package.json'
+            if not pkg_json.is_file():
+                pkg_json.write_text('{"private":true,"type":"module","dependencies":{"puppeteer-core":"^26.2.0"}}\n', encoding='utf-8')
+            run(['npm', 'install', '--no-audit', '--no-fund', '--loglevel=error'], cwd=tools_dir, env=base_env)
+        chrome = _find_linux_chrome()
+        if not chrome:
+            deb = Path('/tmp/google-chrome-stable.deb')
+            apt_env = dict(os.environ, DEBIAN_FRONTEND='noninteractive')
+            run(['curl', '-fsSL', '-o', str(deb), 'https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb'])
+            for attempt in (1, 2):
+                try:
+                    run(['apt-get', 'update', '-qq'], env=apt_env)
+                    break
+                except subprocess.CalledProcessError:
+                    if attempt == 2:
+                        raise
+                    time.sleep(5)
+            run(['apt-get', 'install', '-y', '-qq', '--no-install-recommends', str(deb)], env=apt_env)
+            deb.unlink(missing_ok=True)
+            chrome = _find_linux_chrome()
+            if not chrome:
+                raise RuntimeError('Google Chrome installation finished but binary was not found')
+        cached = None
+        if info_file.is_file():
+            try:
+                cached = json.loads(info_file.read_text(encoding='utf-8'))
+            except Exception:
+                cached = None
+        if cached and cached.get('chrome') == chrome and cached.get('chrome_args'):
+            cached['node_bin'] = node_bin
+            return cached
+        candidates = []
+        if Path('/usr/lib64-nvidia/libEGL_nvidia.so.0').is_file():
+            candidates.append(('nvidia-egl', [
+                '--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu-sandbox',
+                '--use-gl=angle', '--use-angle=egl', '--enable-gpu', '--ignore-gpu-blocklist',
+            ]))
+        candidates.append(('swiftshader', [
+            '--no-sandbox', '--disable-dev-shm-usage',
+            '--use-gl=angle', '--use-angle=swiftshader-webgl', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist',
+        ]))
+        probe_js = (
+            "const {createRequire}=require('node:module');"
+            "const pup=createRequire(process.argv[1])('puppeteer-core');"
+            "(async()=>{"
+            "const b=await pup.launch({executablePath:process.argv[2],headless:true,args:JSON.parse(process.argv[3])});"
+            "try{const p=await b.newPage();"
+            "const info=await p.evaluate(()=>{const c=document.createElement('canvas');const gl=c.getContext('webgl2')||c.getContext('webgl');"
+            "if(!gl)return{ok:false,err:'no webgl'};"
+            "const ext=gl.getExtension('WEBGL_debug_renderer_info');"
+            "return{ok:true,renderer:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER),vendor:gl.getParameter(gl.VENDOR)};});"
+            "console.log(JSON.stringify(info));"
+            "if(!info.ok)process.exit(1);"
+            "}finally{await b.close();}"
+            "})().catch(e=>{console.error(e);process.exit(1);});"
+        )
+        chosen = None
+        for label, flags in candidates:
+            env = dict(base_env)
+            if label == 'nvidia-egl':
+                env['__EGL_VENDOR_LIBRARY_FILENAMES'] = '/tmp/10_nvidia.json'
+                env['LD_LIBRARY_PATH'] = f'/usr/lib64-nvidia:{env.get("LD_LIBRARY_PATH", "")}'.rstrip(':')
+            res = subprocess.run(['node', '-e', probe_js, str(tools_dir / 'package.json'), chrome, json.dumps(flags)],
+                                 env=env, capture_output=True, text=True, timeout=60)
+            print(f'[colab-pool] Chrome WebGL probe ({label}, rc={res.returncode}): {(res.stdout or res.stderr).strip()[:300]}', flush=True)
+            if res.returncode == 0:
+                chosen = {'chrome': chrome, 'backend': label, 'chrome_args': ' '.join(flags),
+                          'probe': (res.stdout or '').strip()}
+                break
+        if chosen is None:
+            raise RuntimeError('No working headless Chrome WebGL backend found on this VM')
+        info_file.write_text(json.dumps(chosen, indent=2) + '\n', encoding='utf-8')
+        chosen['node_bin'] = node_bin
+        return chosen
+
+
 def ensure_gl_deps(need_fonts=True):
     """One-time (idempotent) X11 + VirtualGL NVIDIA EGL + ffmpeg + CJK font setup on the VM."""
     with vm_lock(GL_LOCK):
@@ -592,6 +770,8 @@ def ensure_gl_deps(need_fonts=True):
                 apt_pkgs += ['libxtst6', 'libglu1-mesa']
             if need_fonts:
                 apt_pkgs.append('fonts-noto-cjk')
+            if shutil.which('ffmpeg') is None:
+                apt_pkgs.append('ffmpeg')
             apt_env = dict(os.environ, DEBIAN_FRONTEND='noninteractive')
             for attempt in (1, 2):
                 try:
@@ -1008,19 +1188,43 @@ def checkout_job_tree(job, job_dir):
     commit = job['commit']
     origin_main = job.get('origin_main')
     merge_base = job.get('merge_base')
+    base_refs = job.get('base_refs') or []
+    checkout_mode = job.get('checkout_mode', 'sparse')
     bundle = job_dir / 'changes.bundle'
 
     with vm_lock(GIT_LOCK):
+        run(['git', '-C', repo_str, 'config', 'extensions.worktreeConfig', 'true'])
         cur_main = subprocess.check_output(['git', '-C', repo_str, 'rev-parse', 'origin/main'], text=True).strip()
         need_fetch_main = (
             (origin_main and cur_main != origin_main)
-            or (merge_base and not git_has_commit(repo_str, merge_base))
-            or (not job.get('has_bundle') and not git_has_commit(repo_str, commit))
+            or (merge_base and not base_refs and not git_has_commit(repo_str, merge_base))
+            or (not job.get('has_bundle') and not base_refs and not git_has_commit(repo_str, commit))
         )
         if need_fetch_main:
             run(['git', '-C', repo_str, 'fetch', '--filter=blob:none', 'origin', 'main'])
             if job['job_kind'] == 'smoke':
                 prefetch_main_drift_blobs(repo_str)
+        fetched_refs = set()
+        for entry in base_refs:
+            base_sha = entry['base']
+            ref = entry['ref']
+            if git_has_commit(repo_str, base_sha):
+                continue
+            if ref not in fetched_refs:
+                branch = ref.removeprefix('refs/heads/')
+                refspec = f'{ref}:refs/remotes/origin/{branch}'
+                rc = run(['git', '-C', repo_str, 'fetch', '--filter=blob:none', 'origin', refspec], check=False)
+                fetched_refs.add(ref)
+                if rc != 0:
+                    raise RuntimeError(
+                        f'Failed to fetch base ref {ref} for commit {base_sha} from origin '
+                        f'(branch moved or deleted on GitHub? run `git fetch origin --prune` and retry).'
+                    )
+            if not git_has_commit(repo_str, base_sha):
+                raise RuntimeError(
+                    f'Base commit {base_sha} expected in origin ref {ref} was not found after fetch '
+                    f'(branch moved or force-pushed on GitHub? run `git fetch origin --prune` and retry).'
+                )
         if job.get('has_bundle') and not git_has_commit(repo_str, commit):
             if not bundle.is_file():
                 raise RuntimeError(f'Missing uploaded bundle: {bundle}')
@@ -1031,7 +1235,11 @@ def checkout_job_tree(job, job_dir):
             subprocess.run(['git', '-C', repo_str, 'worktree', 'remove', '--force', str(tree)], capture_output=True)
             shutil.rmtree(tree, ignore_errors=True)
         run(['git', '-C', repo_str, 'worktree', 'add', '--no-checkout', '--detach', str(tree), commit])
-        run(['git', '-C', str(tree), 'sparse-checkout', 'set', '--cone', *SPARSE_DIRS])
+        if checkout_mode == 'full':
+            run(['git', '-C', str(tree), 'config', '--worktree', 'core.sparseCheckout', 'false'])
+            run(['git', '-C', str(tree), 'config', '--worktree', 'core.sparseCheckoutCone', 'false'])
+        else:
+            run(['git', '-C', str(tree), 'sparse-checkout', 'set', '--cone', *SPARSE_DIRS])
         run(['git', '-C', str(tree), 'checkout', '--force', '--detach', commit])
         actual = subprocess.check_output(['git', '-C', str(tree), 'rev-parse', 'HEAD'], text=True).strip()
         if actual != commit:
@@ -1436,6 +1644,291 @@ def run_capture_or_demo_job(job, job_dir, tree, actual, timing):
     return tool_rc, tar_size
 
 
+def _pack_paths_tar(items, out_tar):
+    """Write ``(arcname, Path)`` pairs into an uncompressed tar so the outer download.tar.gz compresses once."""
+    with tarfile.open(out_tar, 'w') as tar:
+        for arcname, src in items:
+            tar.add(src, arcname=arcname, recursive=False)
+
+
+def _safe_extract_tar(tar_path, dest_root):
+    dest_root = Path(dest_root).resolve()
+    dest_root.mkdir(parents=True, exist_ok=True)
+    with tarfile.open(tar_path, 'r:*') as tar:
+        for member in tar.getmembers():
+            if member.islnk() or member.issym():
+                raise RuntimeError(f'Refusing link member in uploaded tar: {member.name}')
+            target = (dest_root / member.name).resolve()
+            target.relative_to(dest_root)
+        tar.extractall(dest_root, filter='data')
+
+
+def _pick_free_port(preferred=8767):
+    import socket
+    for port in (preferred, 0):
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+            try:
+                sock.bind(('127.0.0.1', port))
+                return sock.getsockname()[1]
+            except OSError:
+                continue
+    raise RuntimeError('Could not allocate localhost port for serve_review.py')
+
+
+def _start_review_server(tree, env):
+    import urllib.request
+    previews_dir = tree / '.local/previews'
+    if not (previews_dir / 'entries.json').is_file():
+        previews_dir.mkdir(parents=True, exist_ok=True)
+        run([
+            sys.executable, '-c',
+            (
+                'import sys; sys.path.insert(0, "scripts"); '
+                'import build_review_catalog, build_preview_library; '
+                'from build_player_entries import write_entries; '
+                'from pathlib import Path; '
+                'out = Path(sys.argv[1]); '
+                'cat = build_review_catalog.catalog(); '
+                'build_review_catalog.write(cat, out / "models"); '
+                'lib = build_preview_library.build(cat, out); '
+                'write_entries(cat, (e for e in lib["entries"] if e["kind"] == "item"), out)'
+            ),
+            str(previews_dir),
+        ], cwd=tree, env=env)
+    port = _pick_free_port(8767)
+    log_fh = (tree / '.local/tmp/serve_review.log')
+    log_fh.parent.mkdir(parents=True, exist_ok=True)
+    fh = log_fh.open('wb')
+    proc = subprocess.Popen(
+        [sys.executable, '-u', str(tree / 'scripts/serve_review.py'), '--port', str(port)],
+        cwd=tree, env=env, stdin=subprocess.DEVNULL, stdout=fh, stderr=subprocess.STDOUT,
+        start_new_session=True,
+    )
+    fh.close()
+    base_url = f'http://127.0.0.1:{port}'
+    deadline = time.monotonic() + 30.0
+    while time.monotonic() < deadline:
+        if proc.poll() is not None:
+            raise RuntimeError(f'serve_review.py exited early (rc={proc.returncode}): {log_fh.read_text(encoding="utf-8", errors="replace")[-1000:]}')
+        try:
+            with urllib.request.urlopen(f'{base_url}/review-health', timeout=2) as resp:
+                if resp.status == 200:
+                    return proc, port, base_url
+        except Exception:
+            time.sleep(0.3)
+    proc.terminate()
+    raise RuntimeError(f'serve_review.py did not become ready on {base_url} within 30s')
+
+
+def run_generic_job(job, job_dir, tree, actual, timing):
+    stage = job_dir / 'stage'
+    if stage.exists():
+        shutil.rmtree(stage)
+    stage.mkdir(parents=True)
+    previews_root = job_dir / 'previews'
+    if previews_root.exists():
+        shutil.rmtree(previews_root)
+    previews_root.mkdir(parents=True)
+
+    # 1. Extract any --put inputs uploaded alongside the job.
+    puts_tar = job_dir / 'puts.tar'
+    if puts_tar.is_file():
+        t_put = time.monotonic()
+        put_stage = job_dir / '_puts'
+        if put_stage.exists():
+            shutil.rmtree(put_stage)
+        _safe_extract_tar(puts_tar, put_stage)
+        for spec in job.get('puts', ()):
+            rel = spec['rel']
+            src = put_stage / spec['arc']
+            if not src.exists():
+                continue
+            dst_base = REPO if spec.get('target') == 'common' else tree
+            dst = dst_base / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            if src.is_dir():
+                shutil.copytree(src, dst, dirs_exist_ok=True)
+            else:
+                shutil.copy2(src, dst)
+        shutil.rmtree(put_stage, ignore_errors=True)
+        puts_tar.unlink(missing_ok=True)
+        timing['put_extract_s'] = round(time.monotonic() - t_put, 2)
+
+    # 2. On-demand setup strictly for what this command needs.
+    t_setup = time.monotonic()
+    needs = job.get('needs') or {}
+    for mod_name, pkg_name in needs.get('py_pkgs', ()):
+        ensure_py_pkg(mod_name, pkg_name)
+    node_bin = None
+    if needs.get('node') or needs.get('player_render'):
+        node_bin = ensure_node()
+    if needs.get('junit'):
+        ensure_junit()
+    gl_info = None
+    if needs.get('gl_deps'):
+        gl_info, _ = ensure_gl_deps(need_fonts=True)
+        ensure_ffmpeg_link()
+    chrome_info = None
+    if needs.get('player_render'):
+        chrome_info = ensure_player_render()
+        if chrome_info.get('node_bin'):
+            node_bin = chrome_info['node_bin']
+    timing['setup_extra_s'] = round(time.monotonic() - t_setup, 2)
+
+    # 3. Build execution environment and normalize python executable token.
+    env = dict(os.environ)
+    env['PYTHONUNBUFFERED'] = '1'
+    env['PYTHONUTF8'] = '1'
+    env['PYTHONDONTWRITEBYTECODE'] = '1'
+    env['MCY_PYTHON'] = sys.executable
+    env['REVIEW_PYTHON'] = sys.executable
+    env['POSE_PYTHON'] = sys.executable
+    env['MCYUKKURI_PREVIEWS'] = str(previews_root)
+    if node_bin:
+        env['PATH'] = f'{node_bin}:{env.get("PATH", "")}'
+    javac_bin = shutil.which('javac')
+    if javac_bin:
+        env['JAVA_HOME'] = str(Path(javac_bin).resolve().parent.parent)
+    if chrome_info:
+        env['MCYUKKURI_CHROME'] = chrome_info['chrome']
+        env['MCYUKKURI_CHROME_ARGS'] = chrome_info['chrome_args']
+        if chrome_info.get('backend') == 'nvidia-egl':
+            env['__EGL_VENDOR_LIBRARY_FILENAMES'] = '/tmp/10_nvidia.json'
+            existing_ld = env.get('LD_LIBRARY_PATH', '')
+            if '/usr/lib64-nvidia' not in existing_ld.split(':'):
+                env['LD_LIBRARY_PATH'] = f'/usr/lib64-nvidia:{existing_ld}' if existing_ld else '/usr/lib64-nvidia'
+
+    raw_cmd = list(job['cmd'])
+    if not raw_cmd:
+        raise RuntimeError('Empty command in run job')
+    first_base = Path(raw_cmd[0].replace('\\', '/')).name.lower()
+    if first_base in ('python', 'python3', 'py', 'python.exe', 'python3.exe'):
+        raw_cmd[0] = sys.executable
+
+    review_proc = None
+    cmd_rc = 1
+    try:
+        if needs.get('review_server'):
+            review_proc, review_port, base_url = _start_review_server(tree, env)
+            env['MCYUKKURI_PLAYER_BASE'] = base_url
+            for idx in range(len(raw_cmd) - 1):
+                if raw_cmd[idx] == '--base' and raw_cmd[idx + 1] in ('auto', 'http://127.0.0.1:8767', 'http://localhost:8767'):
+                    raw_cmd[idx + 1] = base_url
+
+        t_cmd = time.monotonic()
+        print(f'[colab-pool] $ {" ".join(raw_cmd)}', flush=True)
+        proc = subprocess.Popen(raw_cmd, cwd=tree, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                text=True, encoding='utf-8', errors='replace')
+        for line in proc.stdout:
+            sys.stdout.write(line)
+            sys.stdout.flush()
+        cmd_rc = proc.wait()
+        timing['cmd_s'] = round(time.monotonic() - t_cmd, 2)
+    finally:
+        if review_proc is not None and review_proc.poll() is None:
+            review_proc.terminate()
+            try:
+                review_proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                review_proc.kill()
+
+    # 4. Stage changed tracked files (+ new non-ignored files), --get paths, and preview outputs.
+    t_pack = time.monotonic()
+    diff_out = subprocess.check_output(
+        ['git', '-C', str(tree), 'diff', '--name-status', '--no-renames', '-z', actual],
+    ).decode('utf-8')
+    modified, deleted = [], []
+    tokens = diff_out.split('\0')
+    i = 0
+    while i < len(tokens):
+        status = tokens[i]
+        i += 1
+        if not status:
+            continue
+        rel = tokens[i]
+        i += 1
+        if status.startswith('D'):
+            deleted.append(rel)
+        elif (tree / rel).is_file():
+            modified.append(rel)
+    untracked_out = subprocess.check_output(
+        ['git', '-C', str(tree), 'ls-files', '--others', '--exclude-standard', '-z'],
+    ).decode('utf-8')
+    added = [rel for rel in untracked_out.split('\0') if rel and (tree / rel).is_file()]
+    change_items = [(rel, tree / rel) for rel in sorted(set(modified) | set(added))]
+    if change_items:
+        _pack_paths_tar(change_items, stage / 'changes.tar')
+    changes_manifest = {
+        'commit': actual,
+        'modified': sorted(set(modified)),
+        'added': sorted(set(added)),
+        'deleted': sorted(set(deleted)),
+    }
+    (stage / 'changes_manifest.json').write_text(json.dumps(changes_manifest, indent=2) + '\n', encoding='utf-8')
+
+    gets_found, gets_missing, get_items = [], [], []
+    for rel in job.get('gets', ()):
+        rel = rel.replace('\\', '/').strip('/')
+        candidates = [tree / rel]
+        if rel.startswith('.local/previews/'):
+            candidates.insert(0, previews_root / rel.removeprefix('.local/previews/'))
+        elif rel.startswith('.local/cache/'):
+            candidates.append(REPO / rel)
+        src = next((c for c in candidates if c.exists()), None)
+        if src is None:
+            gets_missing.append(rel)
+            continue
+        gets_found.append(rel)
+        if src.is_file():
+            get_items.append((rel, src))
+        else:
+            for p in sorted(src.rglob('*')):
+                if p.is_file():
+                    get_items.append((f'{rel}/{p.relative_to(src).as_posix()}', p))
+    if get_items:
+        _pack_paths_tar(get_items, stage / 'gets.tar')
+
+    skip_previews = {
+        'inbox', 'models', '_work', 'entries.json', 'library.json', 'index.html',
+        'player.html', 'app.js', 'router.js', 'scene-player.js', 'style.css', 'recent.json', '.publish.lock',
+    }
+    preview_items, preview_topics = [], []
+    if previews_root.is_dir():
+        for entry in sorted(previews_root.iterdir()):
+            if entry.name in skip_previews:
+                continue
+            preview_topics.append(entry.name)
+            if entry.is_file():
+                preview_items.append((entry.name, entry))
+            else:
+                for p in sorted(entry.rglob('*')):
+                    if p.is_file():
+                        preview_items.append((f'{entry.name}/{p.relative_to(entry).as_posix()}', p))
+    if preview_items:
+        _pack_paths_tar(preview_items, stage / 'previews.tar')
+
+    summary = {
+        'commit': actual,
+        'job_id': job['job_id'],
+        'vm': hw_info(),
+        'timing': timing,
+        'exit_code': cmd_rc,
+        'changes_counts': {k: len(changes_manifest[k]) for k in ('modified', 'added', 'deleted')},
+        'gets_found': gets_found,
+        'gets_missing': gets_missing,
+        'previews_collected': preview_topics,
+        'chrome': chrome_info,
+        'gl': gl_info,
+    }
+    (stage / 'colab_result.json').write_text(json.dumps(summary, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+    timing['pack_s'] = round(time.monotonic() - t_pack, 2)
+    out_tar = job_dir / 'download.tar.gz'
+    tar_size = pack_dir(stage, out_tar)
+    shutil.rmtree(previews_root, ignore_errors=True)
+    shutil.rmtree(stage, ignore_errors=True)
+    return cmd_rc, tar_size
+
+
 def main():
     job_dir = Path(sys.argv[1])
     done_path = job_dir / 'done.json'
@@ -1451,6 +1944,8 @@ def main():
             rc, tar_size = run_smoke_job(job, job_dir, tree, actual, timing)
         elif job['job_kind'] == 'matrix':
             rc, tar_size = run_matrix_job(job, job_dir, tree, actual, timing)
+        elif job['job_kind'] == 'run':
+            rc, tar_size = run_generic_job(job, job_dir, tree, actual, timing)
         else:
             rc, tar_size = run_capture_or_demo_job(job, job_dir, tree, actual, timing)
     except BaseException:
@@ -3307,19 +3802,72 @@ def download_finished_demos(session_name, job_id, names, scratch_dir, extract_to
                       file=sys.stderr, flush=True)
 
 
+def select_bundle_bases(source, commit):
+    """Choose the newest ancestor commit(s) already on GitHub (``origin/*``) to base the bundle on.
+
+    Returns ``(origin_main, merge_base_main, ahead_count, base_commits, base_refs)`` where ``base_refs``
+    entries are ``{'ref': 'refs/heads/...', 'sha': '<tip>', 'base': '<base>'}``.
+    """
+    origin_main = git(source, 'rev-parse', 'origin/main')
+    merge_base = git(source, 'merge-base', 'origin/main', commit)
+    ahead_count = int(git(
+        source, 'rev-list', '--count', commit,
+        '--not', '--exclude=refs/remotes/origin/HEAD', '--remotes=origin',
+    ))
+
+    def _ref_for(sha):
+        raw = git(source, 'for-each-ref', f'--contains={sha}', '--format=%(objectname) %(refname)', 'refs/remotes/origin')
+        cands = []
+        for line in raw.splitlines():
+            parts = line.split()
+            if len(parts) == 2 and parts[1].startswith('refs/remotes/origin/') and parts[1] != 'refs/remotes/origin/HEAD':
+                cands.append((parts[0], parts[1]))
+        if not cands:
+            return None
+        cands.sort(key=lambda item: (item[1] != 'refs/remotes/origin/main', item[0] != sha, item[1]))
+        tip, remote_ref = cands[0]
+        branch = remote_ref.removeprefix('refs/remotes/origin/')
+        return {'ref': f'refs/heads/{branch}', 'sha': tip, 'base': sha}
+
+    base_commits = []
+    base_refs = []
+    if ahead_count == 0:
+        if commit != merge_base:
+            chosen = _ref_for(commit)
+            if chosen:
+                base_commits.append(commit)
+                base_refs.append(chosen)
+    else:
+        boundary = git(
+            source, 'rev-list', '--boundary', '--topo-order', commit,
+            '--not', '--exclude=refs/remotes/origin/HEAD', '--remotes=origin',
+        )
+        seen = set()
+        for line in boundary.splitlines():
+            if not line.startswith('-'):
+                continue
+            sha = line[1:].strip()
+            if not sha or sha in seen:
+                continue
+            seen.add(sha)
+            chosen = _ref_for(sha)
+            if chosen:
+                base_commits.append(sha)
+                base_refs.append(chosen)
+    return origin_main, merge_base, ahead_count, base_commits, base_refs
+
+
 def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, *,
                    extract_to=None, seed_path=None, timeout=1800, label='Colab job',
-                   on_demo_downloaded=None):
-    """Run a smoke, capture, or demo job on the warm Colab pool.
+                   on_demo_downloaded=None, extra_uploads=None):
+    """Run a smoke, matrix, run, capture, or demo job on the warm Colab pool.
 
     Handles machine selection (with GPU fallback when requested_machine == 'auto'), one-time VM setup
-    (or warm reuse), FIFO slot queueing, git bundle upload, detached parallel execution with live log
-    streaming, incremental demo download + callback, artifact download, remote cleanup, and watchdog handoff.
+    (or warm reuse), FIFO slot queueing, minimal origin-based git bundle upload, detached parallel execution
+    with live log streaming, incremental demo download + callback, artifact download, remote cleanup, and watchdog handoff.
     """
     commit = git(source, 'rev-parse', 'HEAD')
-    origin_main = git(source, 'rev-parse', 'origin/main')
-    merge_base = git(source, 'merge-base', 'origin/main', 'HEAD')
-    ahead_count = int(git(source, 'rev-list', '--count', f'{merge_base}..HEAD'))
+    origin_main, merge_base, ahead_count, base_commits, base_refs = select_bundle_bases(source, commit)
 
     stage_dir = Path(stage_dir)
     stage_dir.mkdir(parents=True, exist_ok=True)
@@ -3330,8 +3878,10 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
 
     has_bundle = ahead_count > 0
     if has_bundle:
-        subprocess.run(['git', '-C', str(source), 'bundle', 'create', str(bundle_path), f'{merge_base}..HEAD'],
-                       check=True, capture_output=True, text=True)
+        bundle_cmd = ['git', '-C', str(source), 'bundle', 'create', str(bundle_path), 'HEAD']
+        if base_commits:
+            bundle_cmd += ['--not', *base_commits]
+        subprocess.run(bundle_cmd, check=True, capture_output=True, text=True)
 
     t_total_start = time.monotonic()
     env = dict(os.environ)
@@ -3363,6 +3913,8 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
         'commit': commit,
         'origin_main': origin_main,
         'merge_base': merge_base,
+        'base_commits': base_commits,
+        'base_refs': base_refs,
         'has_bundle': has_bundle,
         'vm_cap': vm_cap(kind),
         'display_index': display_index,
@@ -3407,34 +3959,42 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
                 bundle_parts, bundle_sha = upload_file(session_name, bundle_path, remote_tmp_bundle, env=env, timeout=120)
             if need_seed:
                 upload_file(session_name, seed_path, remote_tmp_seed, env=env, timeout=120)
+            extra_manifest = []
+            for local_extra, remote_name in (extra_uploads or {}).items():
+                remote_tmp_extra = f'/content/_pool_{job_id}_{remote_name}'
+                parts, sha = upload_file(session_name, local_extra, remote_tmp_extra, env=env, timeout=120)
+                extra_manifest.append({'tmp': remote_tmp_extra, 'dst': remote_name, 'parts': parts, 'sha': sha})
 
             launch_code = (
                 'import hashlib, json, os, shutil, subprocess, sys\n'
                 f'job_dir = "/content/jobs/{job_id}"\n'
                 'os.makedirs(job_dir, exist_ok=True)\n'
                 'pid_file = job_dir + "/pid.txt"\n'
-                'if os.path.isfile(pid_file):\n'
-                '    pid = int(open(pid_file).read().strip())\n'
-                'else:\n'
-                f'    if os.path.isfile({remote_tmp_job!r}): shutil.move({remote_tmp_job!r}, job_dir + "/job.json")\n'
-                f'    bundle_parts = {bundle_parts!r}\n'
-                '    if bundle_parts and not os.path.isfile(job_dir + "/changes.bundle"):\n'
+                'def place_file(tmp_path, dst_path, parts, expected_sha):\n'
+                '    if parts and not os.path.isfile(dst_path):\n'
                 '        h = hashlib.sha256()\n'
-                '        with open(job_dir + "/changes.bundle", "wb") as out_f:\n'
-                '            for part in bundle_parts:\n'
+                '        with open(dst_path, "wb") as out_f:\n'
+                '            for part in parts:\n'
                 '                with open(part, "rb") as in_f:\n'
                 '                    while True:\n'
                 '                        buf = in_f.read(1048576)\n'
                 '                        if not buf: break\n'
                 '                        h.update(buf)\n'
                 '                        out_f.write(buf)\n'
-                f'        if h.hexdigest() != {bundle_sha!r}:\n'
-                '            os.remove(job_dir + "/changes.bundle")\n'
-                f'            raise RuntimeError(f"Uploaded bundle sha256 mismatch: got {{h.hexdigest()}}, expected {bundle_sha!r}")\n'
-                '        for part in bundle_parts:\n'
+                '        if h.hexdigest() != expected_sha:\n'
+                '            os.remove(dst_path)\n'
+                '            raise RuntimeError(f"Uploaded {dst_path} sha256 mismatch: got {h.hexdigest()}, expected {expected_sha}")\n'
+                '        for part in parts:\n'
                 '            os.remove(part)\n'
-                f'    elif os.path.isfile({remote_tmp_bundle!r}):\n'
-                f'        shutil.move({remote_tmp_bundle!r}, job_dir + "/changes.bundle")\n'
+                '    elif os.path.isfile(tmp_path):\n'
+                '        shutil.move(tmp_path, dst_path)\n'
+                'if os.path.isfile(pid_file):\n'
+                '    pid = int(open(pid_file).read().strip())\n'
+                'else:\n'
+                f'    if os.path.isfile({remote_tmp_job!r}): shutil.move({remote_tmp_job!r}, job_dir + "/job.json")\n'
+                f'    place_file({remote_tmp_bundle!r}, job_dir + "/changes.bundle", {bundle_parts!r}, {bundle_sha!r})\n'
+                f'    for item in {extra_manifest!r}:\n'
+                '        place_file(item["tmp"], job_dir + "/" + item["dst"], item["parts"], item["sha"])\n'
                 f'    if os.path.isfile({remote_tmp_seed!r}): shutil.move({remote_tmp_seed!r}, job_dir + "/level.dat")\n'
                 '    log_fh = open(job_dir + "/driver.log", "wb")\n'
                 '    proc = subprocess.Popen([sys.executable, "-u", "/content/pool/run_job.py", job_dir], '
@@ -3484,8 +4044,10 @@ def run_pooled_job(source, job_kind, requested_machine, job_payload, stage_dir, 
         verified_at = t_exec
         while True:
             if time.monotonic() > deadline:
-                if recording_started is None:
+                if job_kind == 'demo' and recording_started is None:
                     raise TimeoutError(f'Remote demo {job_id} did not start recording within {RECORDING_WAIT_S:.0f}s on {session_name}')
+                if job_kind == 'run':
+                    raise TimeoutError(f'Remote run {job_id} exceeded {timeout:.0f}s on {session_name}')
                 raise TimeoutError(f'Remote job {job_id} recorded for over {timeout:.0f}s on {session_name}; '
                                    f'finished scenes were downloaded')
             attempt_started = time.monotonic()

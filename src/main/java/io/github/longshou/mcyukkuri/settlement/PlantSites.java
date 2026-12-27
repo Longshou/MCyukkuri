@@ -14,6 +14,20 @@ final class PlantSites {
         return strength > 0 && dx * dx + dz * dz <= THREAT_RADIUS * THREAT_RADIUS;
     }
 
+    /** Memory span over which a sighting fades: longer for repeated sightings (capped at 6x decay ticks). */
+    static long fadeTicks(int strength, int decayTicks) {
+        return Math.max(1L, (long) decayTicks * Math.clamp(strength, 1, 6));
+    }
+
+    /** Pure weighing of hunger and sighting age against the remembered threat radius. */
+    static boolean excludes(int strength, double dx, double dz, float nutrition, float urgentNutrition, long ageTicks, long fadeTicks) {
+        if (strength <= 0) return false;
+        double hungerNerve = urgentNutrition <= 0 ? 1.0 : Math.clamp(nutrition / urgentNutrition, 0.0, 1.0);
+        double ageWeight = fadeTicks <= 0 ? 1.0 : Math.clamp(1.0 - (double) Math.max(0L, ageTicks) / fadeTicks, 0.0, 1.0);
+        double nerve = hungerNerve * ageWeight;
+        return nerve > 0 && threatened(strength, dx / nerve, dz / nerve);
+    }
+
     static <T> Stream<T> nearest(List<T> candidates, ToDoubleFunction<T> distance, Predicate<T> available) {
         return candidates.stream().sorted(Comparator.comparingDouble(distance)).filter(available);
     }

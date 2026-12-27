@@ -295,7 +295,7 @@ def state(action, t, c, height):
         # The seated captain's puff at an attacker (project design): the land puff's swell and glare kept inside the basin (no
         # hop, a smaller swell) with the braid at its boat rest (braid_path), so neither presses into the hull.
         k = keyed(t, [(0, 0), (.28, 1), (2.35, 1), (d, 0)]); tremble = .01*math.sin(2*math.pi*t/.35)*k
-        s = [1+.05*k+tremble, 1+.04*k-tremble, 1+.05*k+tremble]
+        s = [1+.08*k+tremble, 1+.12*k-tremble, 1+.08*k+tremble]
         r = [-3*k, 0., math.sin(2*math.pi*t/1.4)*k]
     elif action in HELD_CLIPS:
         # Project design: she leans and looks a little to her braid side while the tuft takes or sets down the item on the

@@ -1,7 +1,7 @@
 # 树叶襁褓参考资源
 
 本页记录植物材料的贴身幼体包覆样式，并与布制 `swaddle_cloth`、地面叶床及承托大叶分别登记，道具制作说明与美术待办仍分别在 `art/props/README.md` 和 `docs/TODO.md` 维护。
-关联专题见[Wiki 总入口](README.md)、[襁褓分类](pet-life.md#襁褓的形状与用途)、[野外生活](wild-life.md)、[幼体照料与发育](hakkei-reference/lore/juvenile-rearing.md)、[生活主题索引](life-settings-coverage.md)与[游戏参考库](reference-library/README.md)。
+关联专题见[Wiki 总入口](README.md)、[襁褓分类](pet-life.md#襁褓的形状与用途)、[野外生活](wild-life.md)、[幼体照料与发育](hakkei-reference/lore/juvenile-rearing.md)、[生活主题索引](life-settings-coverage.md)与[游戏参考库](art-references/README.md)。
 现行游戏规则与布制款式对照见[树叶襁褓与幼体排便照护](../docs/features/family-and-breeding.md#子代生命周期与离家)及[宠物培育](../docs/features/pets-and-shop.md#宠物培育)。
 
 ## 两种叶片生活用途

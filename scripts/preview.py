@@ -56,6 +56,7 @@ from urllib.parse import urlencode
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
+import busy
 import headless_server as server
 from serve_review import REVIEW_BASE
 
@@ -343,8 +344,8 @@ NUZZLE = {f'snuggle_{a}{own}': f'snuggle_{b}{other}' for a, b in (('left', 'righ
           for own, other in (('', ''), ('_small', '_big'), ('_big', '_small'))}
 
 
-LABOUR = ('labor', 'boat_labor')
-TAKEN, LEFT = .22, .22    # what the only child takes of the belly, and what is left when it has sunk (LiveBirthGeometry.belly)
+LABOUR = ('labor', 'boat_labor', 'labor_squeezed', 'boat_labor_squeezed')
+TAKEN, LEFT = .22, .22    # what the only child takes of the belly, and what is left when it has sunk (pose/BirthClock)
 
 
 def contraction(seconds):
@@ -371,20 +372,20 @@ def contraction(seconds):
 
 
 def birth(clip, seconds):
-    """The only child's birth at this time of a labour clip or of the postpartum rest: how much of the belly there still is, how far the child is
-    out, for how many ticks it is on its way since and how far her opening is out of the skin (LiveBirthGeometry.drawnBelly, emergenceProgress, restingBelly, closing)."""
+    """The only child's birth at this time of a labour clip or of the postpartum rest: how much of the belly there still is, the frame of the labour
+    or on from it, for how many ticks the child is on its way since and how far the mark is out of her skin (pose/BirthClock, LiveBirthRenderer)."""
     def smooth(q):
         q = min(1, max(0, q))
         return q*q*(3-2*q)
-    ticks = seconds*20
+    ticks, soft = seconds*20, clip.endswith('_squeezed')
     if clip not in LABOUR:
         left = LEFT*max(0, 1-ticks/160)+(1-TAKEN-LEFT)*(1-.55*smooth((ticks-6)/20)-.45*smooth((ticks-30)/20))
-        return left, 1, ticks, smooth((left/(1-TAKEN)-.87)/.11)
-    phase = ticks-28
-    if phase <= 0 or phase >= 112:
-        return 1, 0, 0, 1
-    out = .42*smooth(phase/24) if phase <= 36 else .42+.58*smooth((phase-36)/28)
-    return 1-TAKEN*smooth((out-.42)/.58), out, max(0, phase-64), 1
+        return left, 92+min(ticks, 47.9), ticks+1e-6, (ticks < 3) if soft else smooth((left/(1-TAKEN)-.87)/.11)
+    if 28 < ticks < 92:
+        phase = ticks-28
+        out = .42*smooth(phase/24) if phase <= 36 else .42+.58*smooth((phase-36)/28)
+        return 1-TAKEN*smooth((out-.42)/.58), ticks, 0, 1
+    return 1-TAKEN if 92 <= ticks < 140 else 1, ticks, ticks-92+1e-6 if 92 <= ticks < 140 else 0, 1 if not soft or not 95 < ticks < 140 else 0
 
 
 def partner_spec(args):
@@ -669,9 +670,10 @@ def render_strip(args, stage, times, before=False, unyielded=False):
                 a['belly'] = [[belly*left, press] for (belly, press), (left, *_) in zip(a['belly'], course)]
                 child, _ = actor(args.birth, None, 'idle', [0, 0, 0], source_root)
                 newborn = getattr(args, 'birth_scale', None) or read(source_root/'src/main/resources/assets/mcyukkuri/yukkuri_presentation/family.json')['growth']['birth']['live']['scale']
-                a['birth'] = dict(id=args.birth, path=child['path'], scale=newborn, progress=[out for _, out, _, _ in course], air=[air for _, _, air, _ in course],
-                                  extension=[open_ for *_, open_ in course], slot=len(textures))
+                a['birth'] = dict(id=args.birth, path=child['path'], scale=newborn, way='squeezed' if clip_id.endswith('_squeezed') else 'parted', frame=[f for _, f, _, _ in course],
+                                  air=[air for _, _, air, _ in course], shown=[float(shown) for *_, shown in course], slot=len(textures), mark=len(textures)+1)
                 textures.append((source_root/'src/main/resources/assets/mcyukkuri/textures/entity'/args.birth/'sleep.png', None, [0, 0], [1, 1]))
+                textures.append((source_root/'src/main/resources/assets/mcyukkuri/textures/entity/birth.png', None, [0, 0], [1, 1]))
         # The main actor's worn prop hat (--hat-prop, at its --hat-form size), the prop between its lips (--mouth-prop) or the hull it
         # sits in (--hull): prop meshes posed by the render job, each part on its own atlas slot. A --before side wears and sits in
         # its own checkout's props.
@@ -1858,11 +1860,14 @@ def render_player_video(entry, fps=30):
     scratch = ROOT/'.local/tmp'
     scratch.mkdir(parents=True, exist_ok=True)
     below_normal = getattr(subprocess, 'BELOW_NORMAL_PRIORITY_CLASS', 0)
-    result = subprocess.run(
-        [node, str(ROOT/'scripts/player_video.mjs'), '--base', os.environ.get('MCYUKKURI_PLAYER_BASE', REVIEW_BASE),
-         '--entry', entry, '--out', str(target), '--ffmpeg', str(ffmpeg_path()), '--fps', str(fps),
-         '--tools', str(SHARED/'.local/tools/player-render'), '--tmp', str(scratch)],
-        text=True, encoding='utf-8', capture_output=True, creationflags=below_normal)
+    cmd = [node, str(ROOT/'scripts/player_video.mjs'), '--base', os.environ.get('MCYUKKURI_PLAYER_BASE', REVIEW_BASE),
+           '--entry', entry, '--out', str(target), '--ffmpeg', str(ffmpeg_path()), '--fps', str(fps),
+           '--tools', str(SHARED/'.local/tools/player-render'), '--tmp', str(scratch)]
+    if os.environ.get('MCYUKKURI_CHROME'):
+        cmd += ['--chrome', os.environ['MCYUKKURI_CHROME']]
+    if os.environ.get('MCYUKKURI_CHROME_ARGS'):
+        cmd += ['--chrome-args', os.environ['MCYUKKURI_CHROME_ARGS']]
+    result = subprocess.run(cmd, text=True, encoding='utf-8', capture_output=True, creationflags=below_normal)
     if result.returncode:
         raise ValueError(f'player video for {entry} failed: {result.stderr.strip()[-600:]}')
     print(result.stdout.strip())
@@ -2601,6 +2606,19 @@ def main():
                 print(f'试玩 {named.label if named else scene}：{"通过" if record["verdict"] == "pass" else "不通过"}{note}')
             print(json.dumps(records, ensure_ascii=False, sort_keys=True, indent=2))
             return 0
+        if args.command == 'video' or (args.command == 'inbox' and args.action == 'video'):
+            playing = busy.is_playing()
+            if playing and busy.should_route_colab(playing=playing):
+                no_external = (args.command == 'inbox' or (
+                    not getattr(args, 'scene', None) and not getattr(args, 'before', None)))
+                if no_external:
+                    reasons = ', '.join(busy.playing_reasons()) or 'forced'
+                    print(f'busy: user is playing ({reasons}); routing preview video to Colab', flush=True)
+                    ran, rc = busy.run_colab_command(ROOT, ['python3', 'scripts/preview.py', *sys.argv[1:]],
+                                                     machine='highmem', label='preview', timeout=2400)
+                    if ran:
+                        return rc
+            busy.apply_low_limits(playing=playing)
         if args.command not in ('inbox', 'hub'):
             if hasattr(args, 'columns') and args.columns < 1:
                 raise ValueError('columns must be positive')

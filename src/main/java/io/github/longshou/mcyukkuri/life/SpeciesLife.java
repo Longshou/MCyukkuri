@@ -27,6 +27,7 @@ import io.github.longshou.mcyukkuri.family.FamilyTetherMath;
 import io.github.longshou.mcyukkuri.headwear.Recognition;
 import io.github.longshou.mcyukkuri.human.HumanCommerce;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
+import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.ThreatReaction;
 import io.github.longshou.mcyukkuri.status.WeatherReaction;
@@ -373,11 +374,9 @@ public final class SpeciesLife {
         var relation = entity.humanRelation(best);
         if (relation == null || !chat && !relation.hostile()
                 || relation.hostile() && entity.mind().feeling().ragesAt(best.getUUID())) return;
-        // Resident looks identify a brother or sister. Player presentation has no sex or age metadata.
-        int h = best.getUUID().hashCode();
-        boolean female = best instanceof HumanNpc npc ? npc.look() == HumanNpc.Look.SISTER : (h & 1) == 0;
-        boolean elder = !(best instanceof HumanNpc) && ((h >> 1) & 3) == 0 && entity.family().stage() != FamilyLife.Stage.BABY;
-        address(best, SpeechAddress.human(relation, female, elder));
+        // Babies have no insult of their own.
+        boolean insolent = entity.family().stage() != FamilyLife.Stage.BABY && "insolent".equals(SocialDisposition.tone(entity, best));
+        address(best, SpeechAddress.human(relation, insolent));
     }
 
     /** Close contact or a human looking this way makes an occasion to address them. */

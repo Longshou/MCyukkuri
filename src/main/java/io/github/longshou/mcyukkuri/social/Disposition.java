@@ -69,7 +69,7 @@ public final class Disposition {
             };
             case PERSON, THING, PREDATOR -> switch (i.group()) {
                 case WILD -> .50 + .35 * timid;
-                case STRAY -> .20 + .34 * timid;
+                case STRAY -> .26 + .30 * timid;
                 case OWNED -> .06 + .24 * timid;
                 case SLAVE -> .42 + .35 * timid;
                 case OTHER -> .12 + .30 * timid;

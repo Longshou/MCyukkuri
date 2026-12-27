@@ -37,7 +37,7 @@ FORBIDDEN_OWNER_TERMS = ('家伙', '人类', '你这')
 # shop/exam/elder/stray-only calls, wild-only kin defense, peer/predator/kin-only chatter, ambient self-talk).
 NON_OWNER_EVENTS = frozenset({
     # Stranger / hostile human address and unowned-only human interactions
-    'addr_human_kind', 'addr_human_hostile_wary', 'addr_human_hostile_man', 'addr_human_hostile_old',
+    'addr_human_kind', 'addr_human_hostile_wary', 'addr_human_hostile_rude',
     'human_food_ask', 'human_food_demand', 'lead_stranger_on', 'lead_struggle',
     'plea_sad', 'elder_warn', 'elder_kind', 'shop_appeal', 'shop_bought', 'exam_pass',
     # Wild / non-owner parent defense (KinWitness owned branch uses kin_plea_nuzzle / kin_plea_kowtow)
@@ -57,8 +57,15 @@ NON_OWNER_EVENTS = frozenset({
     # Its own food heap: an owner may take from it, so these meet strangers and other yukkuri only
     'pile_shout_human', 'pile_shout_yukkuri', 'pile_press_human', 'pile_press_yukkuri', 'pile_plead_human', 'pile_plead_yukkuri',
     'pile_scold_away', 'pile_whimper', 'pile_call_others', 'pile_mourn', 'pile_thief_seen', 'pile_look_after',
+    # PersonAwareness never takes a pet's own owner as the person near
+    'person_stranger_near', 'person_curious_watch', 'person_known_near',
+    # A non-owner lifting its young (KinWitness answers the owner's lift with kin_lift_calm / kin_lift_tense and returns)
+    'kin_lift_follow', 'kin_lift_protest', 'kin_lift_plead', 'kin_lift_dare_not',
     # Food held out by a stranger (FoodAnswer: an owner is met with neither pride nor suspicion)
     'food_proud', 'food_suspicious',
+    # Insolent reactions toward non-owner humans (never spoken to an owner)
+    'person_insolent_near', 'person_insolent_stand', 'person_insolent_food',
+    'person_insolent_leave', 'person_insolent_refuse', 'person_insolent_struck',
 })
 
 

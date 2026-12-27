@@ -1,6 +1,6 @@
 # 博客出处索引
 
-[按内容查找](../reference-library/README.md) · [E-Hentai 出处](ehentai/README.md) · [小说材料](../novel-reading/README.md)
+[按内容查找](README.md) · [E-Hentai 出处](ehentai/README.md) · [小说材料](../novel-reading/README.md)
 
 本页仅用于追溯 15 个博客入口、146 张图片的原始顺序。实际用途改在统一内容分类中查找；本目录不代表 15 个相互独立作者。
 

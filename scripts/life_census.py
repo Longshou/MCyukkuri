@@ -29,6 +29,8 @@ IDLE_MOVE = 1.0   # blocks within which an awake body counts as standing about
 IDLE_LIMIT = 2400
 # Stages that make a body a child of its household; everything else is an adult for the counts.
 YOUNG = {'newborn', 'baby', 'child', 'infant'}
+# Species logged by GameplayLog (matches YukkuriVariant asset ids): lets generated bodies without trace pr rows be counted.
+SPECIES = {'reimu', 'marisa', 'house_reimu', 'house_marisa', 'chen', 'alice', 'patchouli', 'remilia', 'flandre', 'myon'}
 
 
 def _tick_of(line):
@@ -146,9 +148,18 @@ def read(path, idle_limit=IDLE_LIMIT):
             start_tick = t if start_tick is None else start_tick
             cat, msg = found['cat'], found['msg']
             a = actor(found['uuid'], t)
+            who = found['who'].lower()
             a.name = found['who']
+            if who in SPECIES:
+                a.yukkuri = True
+                a.species = a.species or who
+                a.pos = [int(found['x']), int(found['y']), int(found['z'])]
             if cat not in ('move', 'status'):
                 a.active = t
+            if cat == 'habitat' and msg.startswith('home chosen '):
+                hm = re.search(r'home=BlockPos\{x=(-?\d+), y=(-?\d+), z=(-?\d+)\}', msg)
+                if hm:
+                    a.home = [int(hm[1]), int(hm[2]), int(hm[3])]
             if cat == 'body':
                 if msg.startswith('condition malnutrition '):
                     mal_events.append(dict(t=t, uuid=found['uuid'], species=found['who'], msg=msg[:160]))

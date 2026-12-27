@@ -31,6 +31,7 @@
     "fruit_ripen": [[0.145, 0], [0.25, 0.18], [0.4, 0.42], [0.55, 0.62], [0.7, 0.79], [0.82, 0.92], [0.92, 1]],
     "samples": {"sprout": 0.03, "stem_grown": 0.12, "small_fruit": 0.25, "half_ripe": 0.5, "full_ripe": 1}
   },
+  "drop": {"note": "The last seconds of a ripe stem (user 12-27, films birth-r4 3 and 4): ticks from the first release on, degrees, turns a second and shares of a length. From `from` the fruit get heavy until `ripe` and bend the stalk by `bend` at its tip, a spring; they sway; each trembles for `tremble` ticks and slips for the last `slip`, `apart` ticks after the one before; `after`: how long after the last release the empty stalk is shed (its landing and forty ticks to spring back).", "from": -100, "ripe": -30, "apart": 20, "after": 48, "bend": 28, "spring_hz": 1.7, "damping": 0.12, "sway": 9, "sway_ticks": 42, "bob": 8, "tremble": 12, "shake": 4, "shake_hz": 5.5, "shiver": 0.8, "stretch": 0.08, "slip": 5, "slip_far": 0.3},
   "variants": {
     "reimu": {
       "root": [

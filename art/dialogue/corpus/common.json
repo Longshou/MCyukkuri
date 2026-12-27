@@ -621,31 +621,13 @@
       "basis": ["L36", "F21", "P"],
       "status": "rule",
       "kind": "address_table",
-      "data": {"baby": {"mother": "麻麻", "father": "拔拔", "human": "人类先先", "owner": "饲主先生"}, "juvenile": {"mother": "妈妈", "father": "爸爸", "human": "人类先生", "owner": "饲主先生"}, "adult": {"mother": "妈妈", "father": "爸爸", "human": "人类先生", "owner": "饲主先生"}, "hostile": {"old": "臭老太婆", "man": "粪老头"}, "requires_recognition": true}
+      "data": {"baby": {"mother": "麻麻", "father": "拔拔", "human": "人类先先", "owner": "饲主先生"}, "juvenile": {"mother": "妈妈", "father": "爸爸", "human": "人类先生", "owner": "饲主先生"}, "adult": {"mother": "妈妈", "father": "爸爸", "human": "人类先生", "owner": "饲主先生"}, "hostile": {"rude": "粪人类", "served": "粪奴隶"}, "requires_recognition": true}
     },
     {
       "id": "human_kind_address",
       "zh": "人类先生",
       "ja": "にんげんさん",
       "en": "Mr. Human",
-      "basis": ["L36", "P"],
-      "status": "ready",
-      "kind": "relationship_address"
-    },
-    {
-      "id": "human_brother_address",
-      "zh": "大哥哥",
-      "ja": "おにいさん",
-      "en": "big brother",
-      "basis": ["L36", "P"],
-      "status": "ready",
-      "kind": "relationship_address"
-    },
-    {
-      "id": "human_sister_address",
-      "zh": "大姐姐",
-      "ja": "おねえさん",
-      "en": "big sister",
       "basis": ["L36", "P"],
       "status": "ready",
       "kind": "relationship_address"
@@ -658,24 +640,6 @@
       "basis": ["L36", "P"],
       "status": "ready",
       "kind": "relationship_address"
-    },
-    {
-      "id": "hostile_old_address",
-      "zh": "臭老太婆",
-      "ja": "くそばばあ",
-      "en": "old hag",
-      "basis": ["L36", "P"],
-      "status": "ready",
-      "kind": "hostile_relationship_address"
-    },
-    {
-      "id": "hostile_man_address",
-      "zh": "粪老头",
-      "ja": "くそじじい",
-      "en": "old geezer",
-      "basis": ["L36", "P"],
-      "status": "ready",
-      "kind": "hostile_relationship_address"
     },
     {
       "id": "big_easy",

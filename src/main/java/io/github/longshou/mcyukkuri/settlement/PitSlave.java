@@ -37,7 +37,7 @@ import net.minecraft.world.phys.Vec3;
  * takes one real portion from the fullest heap in the pit and eats it. With the pit empty and the slave starving
  * (nutrition under {@code BEG_BELOW}) it walks to a heap its members left on the ground within the pit's near range and
  * eats that, then returns. No heap, no meal: nothing is conjured, it goes hungry like anybody else. Ordinary food, a bed and the common ration are not part of its life (see YukkuriLife.plan).
- * Eating droppings is poor food: {@code LifeMeal.PIT_MEAL_NUTRITION} nutrition, hygiene lost, no healing.
+ * Eating droppings is poor food: the food table's droppings value, hygiene lost, no healing.
  */
 public final class PitSlave {
     private enum Phase { NONE, RETURN, EAT, STAY }

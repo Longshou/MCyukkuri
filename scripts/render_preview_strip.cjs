@@ -96,8 +96,12 @@ const approach=(a,other,frame)=>{
 // A child under way; once born it no longer moves with her, slides out and drops before her as in a ground birth (BirthLaunch) and lies there.
 const child=(a,frame)=>{
  const n=a.birth.air[frame];
- if(!n)return a.pose.birthChild;
- const mesh=a.birth.born??=a.pose.birthChild.slice();let low=Infinity;
+ if(!n)return a.pose.birthChild||[];
+ const mesh=a.birth.born??=(()=>{
+  // As it was drawn last on its way.
+  const kept=a.pose.birth,belly=a.pose.belly,skin=[a.pose.skin,a.pose.birthMark,a.pose.bellyPaint];a.pose.birth={...kept,frame:91.99};a.pose.belly={amount:.78,contraction:0};a.pose.frame(kept.way==='squeezed'?'labor_squeezed':'labor',4.5999);
+  const out=a.pose.birthChild.slice();a.pose.birth=kept;a.pose.belly=belly;[a.pose.skin,a.pose.birthMark,a.pose.bellyPaint]=skin;return out;
+ })();let low=Infinity;
  for(let k=1;k<mesh.length;k+=8)low=Math.min(low,mesh[k]);
  let x=0,y=0,v=.44/4.4,w=.01;
  for(let left=n;left>0&&v>1e-4;left--){const q=Math.min(1,left),down=16*y<=-low&&w<0;x+=q*v;y+=q*w;v*=down?.546:.91;w=(w-.08)*.98;}
@@ -122,7 +126,7 @@ const posed=(clock,frame)=>{
   // A birth: the child is another model, how far it is comes per frame.
   if(a.pose&&a.birth){
    a.birth.pose??=new RuntimePose(read(a.birth.path),a.birth.scale,null,fits[a.birth.id]);
-   a.pose.birth={child:a.birth.pose.id,scale:a.birth.scale,progress:a.birth.progress[frame],extension:a.birth.extension[frame]};
+   a.pose.birth={child:a.birth.pose.id,scale:a.birth.scale,way:a.birth.way,frame:a.birth.frame[frame],shown:a.birth.shown[frame]};
   }
   if(a.pose&&a.bow)a.pose.bow={anchor:living[a.id].mouth,y:0,toward:'GROUND'};
   if(a.pose)a.pose.leashLoop=a.leashSlot!=null?true:null;
@@ -197,7 +201,7 @@ const posed=(clock,frame)=>{
     }
    }
   }
-  if(a.pose&&a.pose.belly)for(const [mesh,slotIdx] of [[a.pose.skin||[],parts[0].slot],[a.birth?child(a,frame):[],a.birth?.slot],[a.pose.bellyPaint||[],a.bellySlot]]){
+  if(a.pose&&a.pose.belly)for(const [mesh,slotIdx] of [[a.pose.skin||[],parts[0].slot],[a.birth?child(a,frame):[],a.birth?.slot],[a.birth&&a.pose.birthMark||[],a.birth?.mark],[a.pose.bellyPaint||[],a.bellySlot]]){
    const slot=job.slots[slotIdx];
    for(let k=0;k<mesh.length;k+=8){
     const v=mesh.slice(k,k+8);

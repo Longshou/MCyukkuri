@@ -142,10 +142,14 @@
    "clips": [
     ["brood", "安胎与照看胎儿"],
     ["labor", "分娩"],
+    ["labor_squeezed", "挤着分娩"],
     ["midwife", "接生"],
     ["bereaved", "失去幼体后的悲伤"],
     ["postpartum", "产后休息"],
+    ["postpartum_squeezed", "挤出来以后歇气"],
     ["first_wake", "初生醒来"],
+    ["first_wake_late", "落地睡一会儿再醒"],
+    ["birth_slip", "滑出来弹回圆形"],
     ["call_child", "呼唤走散的孩子"],
     ["hat_cradle", "幼油在帽托中休息"],
     ["mouth_release", "灵梦张嘴放出幼油"]
@@ -170,6 +174,7 @@
     ["boat_call", "船上呼喊"],
     ["boat_brood", "船上安胎"],
     ["boat_labor", "自帽分娩"],
+    ["boat_labor_squeezed", "自帽里挤着分娩"],
     ["boat_puff", "船上鼓腮"]
    ]
   },

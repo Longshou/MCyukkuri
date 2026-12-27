@@ -69,4 +69,42 @@ class GaitHysteresisTest {
         assertFalse(GaitHysteresis.waitsToWalk("idle"));
         assertFalse(GaitHysteresis.waitsToWalk("swagger_idle"));
     }
+
+    @Test void clipChoiceCoversStartStopBlockedSlowFrailCarriedPushedAndWater() {
+        // Start: real displacement starts a walk immediately.
+        assertTrue(GaitHysteresis.isMoving(0.03 * 0.03, "waddle"));
+        assertTrue(GaitHysteresis.chooseWalk(true, false, 0, false, false, false, false));
+
+        // Stop: sub-pixel drift does not count as movement, so walk ends at STOP_TICKS.
+        assertFalse(GaitHysteresis.isMoving(0.0012 * 0.0012, "waddle"));
+        assertFalse(GaitHysteresis.isMoving(0.002 * 0.002, "run"));
+        assertFalse(GaitHysteresis.chooseWalk(false, true, GaitHysteresis.STOP_TICKS, false, false, false, false));
+
+        // Blocked: wall-scrape below floor with a path in hand stops within about half a second (PAUSE_TICKS <= 10).
+        assertTrue(GaitHysteresis.PAUSE_TICKS <= 10);
+        assertFalse(GaitHysteresis.isMoving(0.002 * 0.002, "waddle"));
+        assertTrue(GaitHysteresis.chooseWalk(false, true, GaitHysteresis.PAUSE_TICKS - 1, true, false, false, false));
+        assertFalse(GaitHysteresis.chooseWalk(false, true, GaitHysteresis.PAUSE_TICKS, true, false, false, false));
+
+        // Slow frail body: genuine slow pace (0.005 b/t) walks, while 0.0012 b/t coast stands still.
+        assertTrue(GaitHysteresis.isMoving(0.005 * 0.005, "frail_walk"));
+        assertFalse(GaitHysteresis.isMoving(0.0012 * 0.0012, "frail_walk"));
+        assertTrue(GaitHysteresis.chooseWalk(
+                GaitHysteresis.isMoving(0.005 * 0.005, "frail_walk"), false, 0, true, false, false, false));
+        assertFalse(GaitHysteresis.chooseWalk(
+                GaitHysteresis.isMoving(0.0012 * 0.0012, "frail_walk"), false, 0, true, false, false, false));
+
+        // Slow crawl: median weak_crawl speed (0.0036 b/t) walks, sub-pixel jitter stands still.
+        assertTrue(GaitHysteresis.isMoving(0.0036 * 0.0036, "weak_crawl"));
+        assertFalse(GaitHysteresis.isMoving(0.001 * 0.001, "weak_crawl"));
+
+        // Carried: never shows a ground walk even when the carrier moves.
+        assertFalse(GaitHysteresis.chooseWalk(true, true, 0, true, true, false, false));
+
+        // Pushed by a neighbour: does not start a walk from a stand.
+        assertFalse(GaitHysteresis.chooseWalk(true, false, 0, false, false, false, true));
+
+        // In water: never shows a ground walk.
+        assertFalse(GaitHysteresis.chooseWalk(true, true, 0, true, false, true, false));
+    }
 }

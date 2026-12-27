@@ -1066,7 +1066,7 @@ _smoke('social_identity', 440, [
     rf'\[status\] {species} #[^\n]* identity observed kind={kind}\b'
     for species, kind in (('reimu', 'pet'), ('marisa', 'stray'), ('patchouli', 'wild_settlement'), ('chen', 'wild_family'))] + [
         r'\[social\] marisa #[^\n]* human food request [^\n]* line=human_food_demand\b',
-        r'\[social\] patchouli #[^\n]* human retreat [^\n]* moving=true\b',
+        r'\[social\] patchouli #[^\n]* human meet target=[^\n]* answer=(?:WARY|AVOID)\b',
         r'\[social\] chen #[^\n]* human watch '],
     readout=[f'yukkuri status {sel("identity_" + kind)} raw' for kind in ('pet', 'stray', 'settlement', 'family')] +
             [f'data get entity @e[tag={tag("identity_stray")},distance=..24,limit=1] LastFoodRequestNutrition'])

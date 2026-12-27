@@ -280,7 +280,7 @@ final class ParentCarryPresentation {
         boolean head = carrier.passengerViews().stream().anyMatch(rider -> ParentCarry.hold(carrier, rider) == Hold.HEAD);
         state.head = head ? model.bonePose(ParentCarry.headBone(carrier)) : null;
         state.space = new Matrix4f(space).scale(1 / 16f);
-        state.belly = LiveBirthGeometry.drawnBelly(carrier);
+        state.belly = LiveBirthGeometry.drawnBelly(carrier,partial);
         state.contraction = LiveBirthRenderer.contraction(carrier, partial);
         state.yaw = yaw;
         state.capturedAt = now(carrier, partial);

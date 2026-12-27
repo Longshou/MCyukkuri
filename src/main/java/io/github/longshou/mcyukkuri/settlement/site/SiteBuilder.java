@@ -2,8 +2,8 @@ package io.github.longshou.mcyukkuri.settlement.site;
 
 import io.github.longshou.mcyukkuri.registry.ModBlocks;
 import io.github.longshou.mcyukkuri.settlement.NaturalShelter;
+import io.github.longshou.mcyukkuri.settlement.SiteAccess;
 import io.github.longshou.mcyukkuri.settlement.site.SiteGeom.Part;
-import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -22,7 +22,6 @@ import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import io.github.longshou.mcyukkuri.settlement.ShelterBlockEntity;
 
 /**
  * Turns a {@link SitePlan} into blocks. Written against {@link LevelAccessor} and a clip box so the same code runs in
@@ -62,44 +61,9 @@ public final class SiteBuilder {
         return true;
     }
 
-    /** The reason a freshly built site would not work, or null: survey every dwelling and walk plaza to every door and the pit. */
+    /** The reason a freshly built site would not work, or null: real navigation by baby and adult probes via {@link SiteAccess}. */
     public static String validate(ServerLevel level, SitePlan plan) {
-        for (var slot : plan.slots()) {
-            if (!slot.dwelling()) continue;
-            // A home that already has its core keeps its forage pile in one of the cells: that cell still counts.
-            var core = level.getBlockEntity(slot.anchor()) instanceof ShelterBlockEntity own ? own : null;
-            var site = NaturalShelter.survey(level, slot.anchor(), slot.facing(), core == null ? null : core.pileCell());
-            if (site == null) return slot.kind() + " at " + slot.anchor().toShortString() + " fails the burrow survey";
-            if (site.beds().size() < Math.min(slot.capacity(), 9)) return slot.kind() + " at " + slot.anchor().toShortString() + " has only " + site.beds().size() + " beds";
-            for (var bed : site.sleeping()) if (!walkable(level, bed)) return "blocked bed " + bed.toShortString();
-        }
-        var start = plan.slots().stream().filter(s -> s.kind() == SiteSlot.Kind.PLAZA).findFirst().orElse(null);
-        if (start == null) return "no plaza";
-        var seen = new HashSet<BlockPos>();
-        var queue = new ArrayDeque<BlockPos>();
-        queue.add(start.anchor()); seen.add(start.anchor());
-        while (!queue.isEmpty() && seen.size() < 8000) {
-            var at = queue.poll();
-            for (var side : Direction.Plane.HORIZONTAL) for (int dy = 2; dy >= -3; dy--) {
-                var next = at.relative(side).above(dy);
-                if (Math.abs(next.getX() - plan.ox) > plan.tier.bound || Math.abs(next.getZ() - plan.oz) > plan.tier.bound) continue;
-                if (walkable(level, next) && seen.add(next)) { queue.add(next); break; }
-            }
-        }
-        for (var slot : plan.slots()) {
-            if (!slot.dwelling() && slot.kind() != SiteSlot.Kind.GRANARY) continue;
-            var door = slot.kind() == SiteSlot.Kind.GRANARY ? slot.anchor() : slot.door();
-            if (!seen.contains(door)) return slot.kind() + " door " + door.toShortString() + " cannot be reached from the plaza";
-        }
-        var pit = plan.slots().stream().filter(s -> s.kind() == SiteSlot.Kind.PIT).toList();
-        if (!pit.isEmpty() && pit.stream().noneMatch(s -> seen.contains(s.anchor()))) return "the waste pit cannot be reached from the plaza";
-        return null;
-    }
-    private static boolean walkable(ServerLevel level, BlockPos pos) {
-        if (!level.hasChunkAt(pos) || !level.getFluidState(pos).isEmpty()) return false;
-        if (!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty() || !level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty()) return false;
-        var below = level.getBlockState(pos.below());
-        return below.is(Blocks.DIRT_PATH) || below.isFaceSturdy(level, pos.below(), Direction.UP);
+        return SiteAccess.verify(level, plan);
     }
 
     // ---- terrain samplers

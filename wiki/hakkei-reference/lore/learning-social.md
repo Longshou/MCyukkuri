@@ -97,7 +97,7 @@
 
 认字、理解内容、是否愿意学习和实际技能可以分别呈现：[N16](../../novel-reading/cards/N16.md)写礼貌回应背后的欺骗，[N23](../../novel-reading/cards/N23.md)区分读字与理解，[N21](../../novel-reading/cards/N21.md)描写受教育个体的交流困境。徽章考试和实际待遇也并非一回事：[EH25](../../art-references/ehentai/works/EH25.md)呈现考试失败与无章照料，[N19](../../novel-reading/cards/N19.md)则以不同世代的妖梦表现徽章身份。
 
-按[认知与教育](../../reference-library/topics/cognition.md)、[身份与群体](../../reference-library/topics/society.md)查本地材料；[交叉核对](../../reference-library/cross-checks.md)另列作者独立性和使用边界。
+按[认知与教育](../../art-references/README.md)、[身份与群体](../../art-references/README.md)查本地材料；[交叉核对](../../novel-reading/cross-checks.md)另列作者独立性和使用边界。
 
 本项目把认知作为五项行为属性中的智力，并与友善、胆量、依恋、自制共同影响行为；多毛灵梦可以学习，具体公式和形态边界见[行为、成长、遗传与认知](../../../docs/features/behavior-and-mind.md#行为性格与成长)。
 

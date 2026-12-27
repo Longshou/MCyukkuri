@@ -548,6 +548,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
                 }
             };
             flight.setCanPassDoors(!TravelRange.staysBehindDoors(this));
+            // A way through a crown of leaves goes round and over it: the ground walker's small search ends at the first wall.
+            flight.setMaxVisitedNodesMultiplier(4);
             navigation = flight;
         } else navigation = new YukkuriGroundNavigation(this, level());
         moveControl = flying ? new FlightMoveControl(this, 30, true)
@@ -1008,6 +1010,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public boolean hasSpentStem() { return sync().hasSpentStem(); }
     public float livePregnancyProgress() { return sync().livePregnancyProgress(); }
     public int liveDeliveryTicks() { return sync().liveDeliveryTicks(); }
+    public float liveDeliveryTicks(float partialTick) { return sync().liveDeliveryTicks(partialTick); }
+    public float stemTicks(float partialTick) { return sync().stemTicks(partialTick); }
     public int liveChildCount() { return sync().liveChildCount(); }
     public float birthChildScale(int index) { return sync().birthChildScale(index); }
     public int liveBornMask() { return sync().liveBornMask(); }
@@ -1047,7 +1051,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         super.checkFallDamage(dy, landed, surface, at);
     }
     @Override public boolean causeFallDamage(float distance,float multiplier,DamageSource damage) {
-        if (predator != null && predator.canCatchFall()) return false;
+        if (predator != null && predator.breaksFall()) return false;
         return family!=null&&family.awaitingLanding()?false:super.causeFallDamage(childhood.fallingHeight(distance),multiplier*Facilities.landing(Facilities.floor(this)),damage);
     }
 
@@ -1185,6 +1189,13 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         }
         yBodyRot = sync().bodyYaw();
         return animStep;
+    }
+
+    /** Told at once: a body that has just come into the world is drawn before its first tick is over. */
+    @Override
+    public void setYBodyRot(float yaw) {
+        super.setYBodyRot(yaw);
+        if (!level().isClientSide) sync().syncBodyYaw(yaw);
     }
 
     private boolean drivenThisTick;

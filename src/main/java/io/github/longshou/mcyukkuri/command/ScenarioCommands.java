@@ -26,6 +26,7 @@ import io.github.longshou.mcyukkuri.item.CarrierContents;
 import io.github.longshou.mcyukkuri.item.CarrierRelease;
 import io.github.longshou.mcyukkuri.interaction.CareAction;
 import io.github.longshou.mcyukkuri.mind.Sweetness;
+import io.github.longshou.mcyukkuri.pose.BirthWay;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.interaction.CareMenu;
 import io.github.longshou.mcyukkuri.life.Consumables;
@@ -530,6 +531,18 @@ public final class ScenarioCommands {
                             tell(c.getSource().getLevel(), mother.position(), "[试玩场] 真实胎次与窝中卵位已建立，照护与迁卵按普通规则进行。", ChatFormatting.GOLD);
                             return 1;
                         }))))
+                // How her coming live birth looks, in place of the drawn one.
+                .then(Commands.literal("birth_way").then(Commands.argument("mother", EntityArgument.entity())
+                        .then(Commands.argument("way", StringArgumentType.word())
+                                .suggests((c, b) -> SharedSuggestionProvider.suggest(new String[]{BirthWay.PARTED.id, BirthWay.SQUEEZED.id}, b))
+                                .executes(c -> {
+                                    var mother = yukkuri(c, "mother");
+                                    if (mother == null) return 0;
+                                    if (mother.family().brood() == null) return refused(c.getSource(), mother, "胎生样子", "没有胎次");
+                                    mother.family().brood().way = BirthWay.byId(StringArgumentType.getString(c, "way"));
+                                    FamilyData.get(c.getSource().getLevel()).setDirty();
+                                    return 1;
+                                }))))
                 .then(Commands.literal("birth").then(Commands.argument("mother", EntityArgument.entity())
                         .then(Commands.argument("father", EntityArgument.entity())
                                 .then(Commands.argument("outcome", StringArgumentType.word())

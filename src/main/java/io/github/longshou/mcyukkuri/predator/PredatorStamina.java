@@ -30,4 +30,6 @@ final class PredatorStamina {
     static double finishFloor(int boldness) { return FINISH_TIMID - FINISH_SPAN * boldShare(boldness); }
 
     private static double boldShare(int boldness) { return Math.clamp(boldness, 0, 100) / 100.0; }
+    /** Stoops in a row without reaching it before a hunter gives a prey up: a bold one tries longer. */
+    static int stoopPatience(int boldness) { return 4 + Math.round(Math.clamp(boldness, 0, 100) * .04f); }
 }

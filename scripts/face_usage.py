@@ -1,6 +1,8 @@
 """Source-level emitted face coverage, deliberately checked on every runtime model."""
 import json
+import os
 from pathlib import Path
+import shutil
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -14,7 +16,13 @@ def resolve(library, model, face):
 
 def emitted_faces():
     shared = Path(subprocess.check_output(['git','rev-parse','--path-format=absolute','--git-common-dir'],cwd=ROOT,text=True).strip()).parent
-    java = next((shared/'.local/tools/java').rglob('java.exe'))
+    suffix = '.exe' if os.name == 'nt' else ''
+    candidates = sorted((shared/'.local/tools/java').rglob('java' + suffix))
+    if os.environ.get('JAVA_HOME'):
+        candidates.append(Path(os.environ['JAVA_HOME'])/'bin'/('java' + suffix))
+    java = next((p for p in candidates if p.is_file()), None) or shutil.which('java')
+    if not java:
+        raise RuntimeError('JDK missing: set JAVA_HOME or install under .local/tools/java')
     result = subprocess.run([str(java),'-Dstdout.encoding=UTF-8','-Dstderr.encoding=UTF-8',str(ROOT/'scripts/FaceUsage.java'),str(ROOT/'src/main/java')],
                             capture_output=True,text=True,encoding='utf-8',check=True)
     usage = {}
@@ -54,6 +62,9 @@ def emitted_faces():
         # Activity rows (StateOverrides.activity) hold the faces the activity-face providers return.
         for ident,row in data['activities'].items():
             for step in row['rows']: usage.setdefault(step['face'],set()).add('activity:'+ident)
+    # The faces after a live birth, one of which each birth draws.
+    ladders = json.loads((ROOT/'standards/yukkuri-library/presentation/transitions.json').read_text(encoding='utf-8'))['ladders']
+    for face in ladders['birth_rest']: usage.setdefault(face,set()).add('ladder:birth_rest')
     return usage
 
 

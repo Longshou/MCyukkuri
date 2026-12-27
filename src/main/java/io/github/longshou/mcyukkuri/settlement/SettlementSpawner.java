@@ -119,6 +119,16 @@ public final class SettlementSpawner {
             preset = Preset.FAMILY;
         }
         spawn(level, seed.blockPosition(), preset, seed);
+        seatIfAquatic(seed);
+    }
+    private static void seatIfAquatic(YukkuriEntity seed) {
+        if (seed.profile().aquatic() && !seed.isPassenger()) DomainHooks.spawned(seed, "settlement");
+    }
+    private static boolean nearSettlement(ServerLevel level, BlockPos pos, int spacing) {
+        double maxSqr = (double)spacing * spacing;
+        for (var group : SettlementData.get(level).groups())
+            if (group.kind == SettlementData.Kind.FOREST && group.center.distSqr(pos) < maxSqr) return true;
+        return SiteLife.vacantNear(level, pos, Math.max(48, spacing / 2)) != null;
     }
     private static void seatIfAquatic(YukkuriEntity seed) {
         if (seed.profile().aquatic() && !seed.isPassenger()) DomainHooks.spawned(seed, "settlement");
@@ -366,7 +376,8 @@ public final class SettlementSpawner {
             for (var cell : dig.cells()) backup.put(cell, level.getBlockState(cell));
             for (var cell : dig.cells()) level.destroyBlock(cell, false);
             var placement = new ShelterPlacement.Plan(dig.doorway(), ShelterBlock.Kind.BURROW, dig.facing());
-            if (ShelterPlacement.canPlace(level, placement) && placement.beds(level).size() >= size) {
+            if (ShelterPlacement.canPlace(level, placement) && placement.beds(level).size() >= size
+                    && SiteAccess.verifyCave(level, placement, origin)) {
                 trace("dug family burrow at " + dig.doorway().toShortString() + " cells=" + dig.cells().size());
                 return new DugPlan(placement, backup);
             }
@@ -464,25 +475,38 @@ public final class SettlementSpawner {
             return List.of();
         }
         var terrain = new SiteBuilder.LevelTerrain(level);
-        var plan = SitePlanner.choose(tier, ModRandom.world(level).nextLong(), ox, oz,
+        var built = SiteAccess.buildVerified(level, tier, ModRandom.world(level).nextLong(), ox, oz,
                 SiteWorld.palette(level.getBiome(origin)), terrain, shift);
-        if (plan == null || !SiteBuilder.loaded(level, plan)) {
-            trace("natural site failed: " + (plan == null ? SitePlanner.lastFailure() : "unloaded"));
+        if (built == null) {
+            trace("natural site failed: " + SitePlanner.lastFailure());
             return List.of();
         }
+        var plan = built.plan();
         var data = SettlementData.get(level);
-        if (data.siteAt(plan.ox, plan.oz) != null) return List.of();
+        if (data.siteAt(plan.ox, plan.oz) != null) {
+            built.result().before().forEach((at, state) -> level.setBlock(at, state, 3));
+            return List.of();
+        }
         int cap = Math.min(YukkuriConfig.COMMUNITY_SPAWN_CAP.get(), YukkuriConfig.COMMUNITY_POPULATION_CAP.get());
-        if (FamilyData.get(level).population(level, new BlockPos(plan.ox, plan.level, plan.oz)) > cap - 6) return List.of();
-        var clip = new BoundingBox(plan.minX, level.getMinBuildHeight(), plan.minZ, plan.maxX, level.getMaxBuildHeight() - 1, plan.maxZ);
-        SiteBuilder.build(level, plan, clip, terrain, true, false);
+        if (FamilyData.get(level).population(level, new BlockPos(plan.ox, plan.level, plan.oz)) > cap - 6) {
+            built.result().before().forEach((at, state) -> level.setBlock(at, state, 3));
+            return List.of();
+        }
         var site = data.addSite(plan, false);
-        SiteLife.clearLanes(level, site);
         boolean leader = preset == Preset.FOREST_LED && tier.hall;
         var comp = SettlementComposition.forTier(tier, ModRandom.world(level), leader);
         var plaza = site.first(SiteSlot.Kind.PLAZA);
-        if (plaza == null) return List.of();
-        return seated(spawn(level, plaza.anchor(), comp.leader() ? Preset.FOREST_LED : Preset.FOREST, seed, site, comp, false), seed);
+        if (plaza == null) {
+            data.removeSite(site.id);
+            built.result().before().forEach((at, state) -> level.setBlock(at, state, 3));
+            return List.of();
+        }
+        var spawned = seated(spawn(level, plaza.anchor(), comp.leader() ? Preset.FOREST_LED : Preset.FOREST, seed, site, comp, false), seed);
+        if (spawned.isEmpty()) {
+            data.removeSite(site.id);
+            built.result().before().forEach((at, state) -> level.setBlock(at, state, 3));
+        }
+        return spawned;
     }
     /** Calm source water cell with a dry standing bank beside it within {@code radius} blocks. */
     private static BlockPos calmWaterBank(ServerLevel level, BlockPos origin, int radius) {
@@ -635,7 +659,7 @@ public final class SettlementSpawner {
                         if(++alternatives>4)break;
                         Motor.relocate(probe, Vec3.atBottomCenterOf(from), probe.getYRot(), "settlement_probe");probe.setOnGround(true);
                         if(++paths>128){trace("Path budget after "+result.size()+" homes");return List.of();}
-                        if(probe.life().reachable(plan.entrance(level),false)){selected=plan;break;}
+                        if(probe.life().reachable(plan.entrance(level),false)&&SiteAccess.verifyCave(level,plan,origin)){selected=plan;break;}
                         failedPaths.add(List.of(from,plan.entrance(level)));
                     }
                     if(selected!=null)break;

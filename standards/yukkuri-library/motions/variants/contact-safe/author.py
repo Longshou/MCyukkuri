@@ -46,8 +46,12 @@ def puff_curve(t, duration, p, shape):
         q = smooth(u/inhale)
         scale = mix(p['inhale'], q); pitch = -p['pitch_degrees']*q
     elif u < swell:
-        q = smooth((u-inhale)/(swell-inhale)); grow = q+p['overshoot']*math.sin(math.pi*q)
-        scale = [1+a[i]*grow+p['inhale'][i]*(1-q) for i in range(3)]; pitch = -p['pitch_degrees']*(1-q)
+        # Two gulps of air: a part of the size, a catch, then all of it with an overshoot.
+        w, (first, catch) = (u-inhale)/(swell-inhale), p['gulp']
+        start = smooth(w/first)
+        q = smooth((w-first-catch)/(1-first-catch))
+        grow = p['gulp_share']*(start+.18*math.sin(math.pi*start))*(1-q)+q+p['overshoot']*math.sin(math.pi*q)
+        scale = [1+a[i]*grow+p['inhale'][i]*(1-start) for i in range(3)]; pitch = -p['pitch_degrees']*(1-start)
     elif u < hold:
         h = (u-swell)/(hold-swell); ramp = smooth(h/.12)*smooth((1-h)/.12); env = math.sin(math.pi*h)
         breath = p['breath']*math.sin(2*math.pi*p['breath_hz']*t)*ramp
@@ -271,6 +275,7 @@ def compile_revision(model, cfg, cache=None):
         if action == 'puff':
             clip['expression_spans'] = puff_faces(cfg, model['id'], 0, duration)
             clip['expression_yield'] = cfg['puff']['expression_yield']
+            clip['markers'] = {'burst': round(duration*cfg['puff']['hold_end'], 6)}   # the breath goes out (client/PuffBreath)
         result[action] = clip
         if cache:
             cache.put(key, clip)

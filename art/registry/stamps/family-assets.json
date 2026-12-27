@@ -5,7 +5,7 @@
   "args": [],
   "code": {
     "scripts/asset_export_checks.py": "1f1ad82688b1eab135af612622ad35d9c6e4234a",
-    "scripts/export_family_assets.py": "c22d158d1078d58ad7d16895ebae85f82c8f0888",
+    "scripts/export_family_assets.py": "afa6368da09155b6d38adfbceff4c498f5acc760",
     "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a"
   },
   "inputs": {
@@ -36,8 +36,8 @@
   "ledger": {
     "path": "art/props/family-life/provenance.json",
     "kind": "provenance",
-    "blob": "13f66bf73c8dc7deb7912fe3dba0ab10761022fd",
-    "inputs_digest": "e8265c42b1e1728d8997f890486bd957a9ffe2e57f6160d0af54ce480c9d33bf",
-    "outputs_digest": "8a1ee99329c74eb5ca98f7571f1ba565bab3eab44531aa4fe8c77fba0ae2edba"
+    "blob": "d9bed78d0481a12c77a7d44adb4591696eb73c67",
+    "inputs_digest": "d8486d553142c678cca0f6408e08fd593d1b97da4a572f54fe9edebcec8f9336",
+    "outputs_digest": "3787844ba7d953fa95b0568b5b07458ea525a1a3d3a03e0da20abd2c8e5b7aa1"
   }
 }

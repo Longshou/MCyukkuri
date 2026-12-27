@@ -6,10 +6,11 @@
 
 | 命令 | 用途 |
 | --- | --- |
-| `<py> scripts/pkg.py start\|land\|runtime\|status` | 包生命周期：建树（串行热点共用层）、合入、等运行包、查并行包重叠与热点改动 |
-| `<py> scripts/gates.py --changed origin/main` | 跑统一门禁（`--list`／`--dry-run`／`--keep-going`） |
-| `bash scripts/javac_check.sh [树] [--full]` | 纯 javac 编译与单测（经 `javac_serial.py`） |
-| `<py> scripts/export.py --check` / `--verify --jobs 3` | 全量导出印记秒检 / 重渲刷新 |
+| `<py> scripts/busy.py [--exit-code]` | 查询用户是否在玩、空闲内存与本机编译并发上限（`javac_serial`／`gates`／`smoke`／`export`／`preview` 共用） |
+| `<py> scripts/pkg.py start\|land\|runtime\|status` | 包生命周期：建树、合入（复用 tree 哈希门禁缓存）、装运行包（`--local` 秒装／默认 CI）、查重叠 |
+| `<py> scripts/gates.py --changed origin/main` | 跑统一门禁（按 git tree 哈希缓存，增量 `javac`；`--no-cache`／`--list`／`--dry-run`／`--keep-going`） |
+| `bash scripts/javac_check.sh [树] [--full]` | 纯 javac 编译与单测（经 `javac_serial.py`，游玩转 Colab／空闲最多 3 并发） |
+| `<py> scripts/export.py --check` / `--verify --stale --jobs 3` | 全量导出印记检查（`--allow-stale` 放行输出未变的 `STALE`）/ 每日批量刷新过期印记 |
 | `<py> scripts/export.py --changed [REV] --write` | 按依赖序导出受影响家族并刷印记 |
 | `<py> scripts/export.py motion <片段> --beats F --model M [--contact TOL]` | 导动作族并跑倾角、节拍条与姿态检；`--contact` 另查关键帧之间根骨带动的最低点（游戏逐通道插值会让翻滚的身体离地或入地，`motion_gate.contact_gate`） |
 | `<py> scripts/motion_diff.py <REV> [--changed-clips]` | 逐键比对两版 `motion_corrections.json` |
@@ -38,9 +39,9 @@
 
 ## 包生命周期与门禁
 
-- `pkg.py` 维护本机 `.local/pkg/active.json` 防止并行包按声明 `--files` 重叠，并按 `scripts/hot_layers.json` 提示热点共用层冲突：`start` 若发现 `--files` 覆盖了另一个活跃包已声明或其分支已改动（`origin/main...<branch>`）的热点文件，点名持有者拒绝，传 `--overlap-ok` 即可并行（不设执行约束，见 [lead.md](../docs/roles/lead.md#高效治理原则)）；`status` 另按各包工作树实际改动的文件（`origin/main...HEAD` 加未提交与未跟踪，排除 `export.OUTPUTS` 与印记写入的产物）对两个及以上包改过的文件打印 `overlap:`、列出超出声明 `--files` 的改动，并在 `hot layers:` 下逐包列出未声明的热点文件改动以及被两个及以上活跃分支同时改动的热点文件；`land` 变基前对本包打印同样的 `overlap:` 警告，只警告不拒绝；`land` 须在主检出执行，合入 `origin/main` 时仅对 `export.OUTPUTS` 冲突自动重导解冲突，其余冲突中止交人处理；印记（`art/registry/stamps/`）冲突取 `origin/main` 一侧，不手合；跑闸门前 `land` 自己运行一次 `export.py --check`（选中 `export-check` 时，稀疏工作树先 `git sparse-checkout disable`），`STALE` 家族 `--verify --family … --jobs 3` 全量重渲，全通过就提交刷新后的印记（`Exports: refresh stamps after rebase (verify PASS)`）并再 `--check` 一次确认全清，重渲失败（真实漂移，该包须 `export.py --changed origin/main --write`）或 `MODIFIED` 则停下并点名家族。
-- `gates.py` 统一管理 `land`、`ci` 与 `both` 门禁；`export-check` 的触发除手列路径外还取各印记记录的输入文件（导出器代码闭包、打包的文件输入与读取、非目录读取模式），每树每次运行读一次；`doc-refs` 每次 land 都按整棵树跑（约 1.5 秒），改名或目标转为生成物由造成它的包当场发现；`test_*.py` 按主体触发，仅在 CI 稀疏检出验证过的测试入 `PY_TEST_CI`。默认第一个失败即停，`--keep-going` 跑完所有选中门禁并在末行汇总失败的门名。
-- `javac_check.sh` 经 `javac_serial.py` 全机排队（最多 2 并发、同树串行）；`agent_guard.py` 拦违规工具调用；`safe_edit.py` 替 `sed` 避免坏换行/编码；运行包经 `pkg.py runtime`／`update_museum_runtime.py` 安装；卡顿录 `启动动作博物馆-录制卡顿.cmd` 后用 `jfr_summary.py` 汇总。
+- `pkg.py` 维护本机 `.local/pkg/active.json` 防止并行包按声明 `--files` 重叠，并按 `scripts/hot_layers.json` 提示热点共用层冲突：`start` 若发现 `--files` 覆盖了另一个活跃包已声明或其分支已改动的热点文件，点名持有者拒绝，传 `--overlap-ok` 即可并行（见 [lead.md](../docs/roles/lead.md#高效治理原则)）；`land` 须在主检出执行，合入 `origin/main` 时对 `export.OUTPUTS` 冲突自动重导，印记冲突取 `origin/main` 一侧；`land` 复用按 git tree 哈希缓存的门禁结果，主线仅改不相交文件时跳过已过的慢门禁由远端 Build 证明，跑 `export.py --check --allow-stale`（输出未变的 `STALE` 留给每日 `--verify --stale --jobs 3`，`MODIFIED` 或破损项照旧阻断），推送与下载遇到断网自动重试。
+- `gates.py` 统一管理 `land`、`ci` 与 `both` 门禁（干净树通过即按 `HEAD^{tree}` 缓存，默认增量 `javac` 无 `--full`）；`export-check` 的触发除手列路径外还取各印记记录的输入文件；`doc-refs` 每次 land 按整棵树跑（约 1.5 秒）；`test_*.py` 按主体触发，仅在 CI 稀疏检出验证过的测试入 `PY_TEST_CI`。
+- `busy.py` 统一判断用户是否在玩（LabPlayer、League of Legends／LeagueClient、`.local/tools/game.flag`），`javac_serial.py`、`gates.py`、`smoke_museum.py`、`colab_smoke.py`、`export.py` 与 `preview.py`（`video`／`inbox video`）据此自动在 Colab 与本机之间切换（本机退回为 4 线程最低优先级单任务，空闲时最多 3 编译并发）；`agent_guard.py` 拦违规工具调用；`safe_edit.py` 替 `sed` 避免坏换行/编码；运行包经 `pkg.py runtime --local`（或 CI `pkg.py runtime`）安装，客户端开着先准备好、关游戏即切换。
 - `braid-sweep` 门禁在 `yukkuri/marisa.json`、`yukkuri_presentation/motion_corrections.json`、`yukkuri_presentation/placement_fit.json`、`scripts/motion_braid_sweep.py` 或生成的 `src/main/resources/data/mcyukkuri/braid_sweep.json` 变动时跑 `<py> scripts/motion_braid_sweep.py --check`；`export.py` 的 `braid-sweep` 家族同样声明该产物，冲突时自动重导。
 
 ## 导出与指纹
@@ -65,7 +66,8 @@
 
 ## Colab 热池
 
-- `colab_smoke.py` 与 `colab_capture.py` 共用 `colab_pool.py` 热池（主检出 `.local/colab-pool/`），仅传已提交 `git bundle`、不传凭据，自动屏蔽 CLI 更新提示刷屏。
+- `colab_smoke.py`、`colab_capture.py` 与 `colab_run.py` 共用 `colab_pool.py` 热池（主检出 `.local/colab-pool/`），仅传已提交 `git bundle`（以 `origin/*` 上最新的祖先提交为基准，不上传 GitHub 已有的分支提交）、不传凭据，自动屏蔽 CLI 更新提示刷屏。
+- 本机用户正在游玩或资源吃紧时，重活交给 `<py> scripts/colab_run.py --worktree <工作树> [--machine highmem|t4|l4] [--get PATH ...] [--put PATH ...] -- <命令>`（默认 `highmem` 不占 GPU 槽，只按命令所需按需扩展完整检出、Python 包、Node、`junit` jar、`ffmpeg`/CJK 字体或 `puppeteer-core`+Chrome）：统一导出与 `--verify`（含 `motion-corrections` 重算，改动过的受跟踪文件与印记仅在工作树 `HEAD` 未变且干净时回写；`.local/cache/motion-compile` 留在 VM 上复用）、门禁 `gates.py --changed <base>`（含 `javac`、单测、演出检查与 `export-check`），以及预览视频渲染（`preview.py video|collection` 与无窗口 Linux Chrome 驱动的 `player_video.mjs` / `preview.py inbox video`，成片落回主检出 `.local/previews/<主题>/`），退出码原样透传远端命令。
 - 演示场景的 `demo_track` 按解除定身后的 tick 和演员标签切换首个跟拍机位，第二机位继续跟随第二主角。捕食场景需要录到脱险后的反应时，可用 `demo_ticks` 指定跨段的录制时长，仍保留击杀收尾和 `demo_stop`。
 - 冒烟默认走 `highmem`（约 0.26 CU/hr，从不占 GPU 槽，显式 `--machine l4|t4` 仍可用）；截图默认 `l4`（每机限 1 路并探远端 `capture.lock`，拒退回 `llvmpipe`）；录像默认 `auto`（优先复用热 `l4`/`t4`，被拒按 `l4 -> t4 -> highmem` 指数退避降级；单台 L4 支持 2 路独立 Xvfb `:99`/`:100` 隔离录像）。
 - 补录缺失纯演出录像用一条命令 `<py> scripts/colab_capture.py demo --from-demo-needed` 自动分片并发（默认最多 4 路）；录像跳过无用 readout、复用单客户端批次、仅按场景声明的 `demo_stop` 或既有捕食收尾提前停录（其余完整录制窗口）、管道直编码并逐场实时发布（含 `colab_meta.json`、`digest` 与待看页登记），失败场次自动重试一次并按名汇总报错。
@@ -100,6 +102,7 @@
 |`behaviour_diff.py`|Compare scene behaviour fingerprints…|
 |`behaviour_rules.py`|General behaviour-rule checker over…|
 |`build_script_index.py`|Generate or verify the script index…|
+|`busy.py`|One place to ask whether the user is…|
 |`event_matrix.py`|Pairwise event x moment x body headless…|
 |`event_matrix_judge.py`|Judge, compare, and summarize…|
 |`gates.py`|One table of the checks a change must pass…|
@@ -114,7 +117,7 @@
 |`playtest_marks.py`|List, inspect, and archive playtest…|
 |`safe_edit.py`|Replace one exact occurrence in a file…|
 |`scene_script.py`|Print what a scene shows as a script to…|
-|`update_museum_runtime.py`|Install a successful CI runtime for this…|
+|`update_museum_runtime.py`|Install a local or CI runtime for this…|
 
 ### 统一导出与资源生成
 
@@ -126,6 +129,7 @@
 |`build_aquestalk_dialogue.py`|Build native Japanese lines through…|
 |`build_art_catalog.py`|Build art/CATALOG.md from tracked files…|
 |`build_ecology_audio.py`|Build two original, wordless yukkuri…|
+|`build_lore_wiki.py`|Build the local text wiki…|
 |`build_speech_tiers.py`|Generate art/dialogue/speech-tiers.json…|
 |`catalogue_hakkei_dialogue.py`|Read original Hakkei U CSVs, preserve…|
 |`daily_diverse_lines.py`|High-frequency daily dialogue lines with…|
@@ -217,6 +221,7 @@
 |---|---|
 |`colab_capture.py`|Run hidden-client museum captures and…|
 |`colab_pool.py`|Warm shared Google Colab VM pool for…|
+|`colab_run.py`|Run one repository command of a…|
 |`colab_smoke.py`|Run headless museum smoke on the shared…|
 |`feedback_intake.py`|Feedback intake: copy a museum session's…|
 |`headless_server.py`|Headless NeoForge server launcher…|
@@ -290,9 +295,7 @@
 |`wiki_assets.py`|The expression / motion / performance…|
 |`wiki_ehentai_reference.py`|Archive selected public E-Hentai…|
 |`wiki_fandom.py`|Cache yukkuri.fandom.com wiki pages for…|
-|`wiki_image_tags.py`|Tag every wiki image with one resumable…|
 |`wiki_reference_library.py`|Maintain the wiki manga reference…|
-|`wiki_reference_topics.py`|Build/check game reference views from…|
 
 ### 单元测试
 
@@ -302,12 +305,15 @@
 |`test_asset_index.py`|Offline tests of the asset index…|
 |`test_behaviour_diff.py`|Unit tests for scripts/behaviour_diff.py.|
 |`test_behaviour_rules.py`|Unit tests for…|
+|`test_build_lore_wiki.py`|The local text wiki builds without dead…|
 |`test_build_script_index.py`|Unit tests and negative controls for…|
+|`test_busy.py`|Unit tests for scripts/busy.py playing…|
 |`test_capture_readout.py`|Offline unit tests for capture_readout.py…|
 |`test_capture_review.py`|Capture review CLI time alignment and…|
 |`test_check_todo.py`|Fixture tests for scripts/check_todo.py.|
 |`test_colab_capture.py`|colab_capture.py unit tests…|
 |`test_colab_pool.py`|colab_pool.py queueing: waiting jobs…|
+|`test_colab_run.py`|Unit tests for colab_run.py and the…|
 |`test_demo_digest.py`|Offline unit tests for demo_digest.py…|
 |`test_demo_record.py`|Offline unit tests for demo_record.py…|
 |`test_event_matrix.py`|Unit tests for event_matrix.py and…|
@@ -339,5 +345,6 @@
 |`test_smoke_known.py`|Deliberate fixtures for the known-issue…|
 |`test_smoke_prune.py`|Unit tests for scripts/smoke_prune.py…|
 |`test_smoke_tiers.py`|The two tiers of a smoke run…|
+|`test_update_museum_runtime.py`|Unit tests for update_museum_runtime.py…|
 |`test_wiki_fandom.py`|Offline regressions for fandom cache…|
 <!-- script-index:end -->
