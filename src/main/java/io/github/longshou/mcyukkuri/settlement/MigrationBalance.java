@@ -207,6 +207,12 @@ final class MigrationBalance {
         return best;
     }
 
+    /** True when the departure cause is urgent enough to keep moving through the night even after leg changes. */
+    static boolean nightUrgentCause(String departureCause, String legReason) {
+        String why = departureCause != null && !departureCause.isEmpty() ? departureCause : legReason;
+        return "deaths".equals(why) || "predators".equals(why);
+    }
+
     /** True when the body is still able to begin a walk (not dying or completely spent). */
     static boolean fitToStart(float nutrition, float energy, float healthRatio) {
         return nutrition >= MIN_START_NUTRITION && energy >= MIN_START_ENERGY && healthRatio >= MIN_START_HEALTH_RATIO;

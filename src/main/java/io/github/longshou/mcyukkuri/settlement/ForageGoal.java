@@ -485,9 +485,9 @@ public final class ForageGoal extends DriveGoal {
                 searchSpot = null; return;
             }
             if ((attendingHolder || elapsed % 10 == 3) && attendFood()) return;
-            if (scanMissed && !level().isRaining() && elapsed >= emptyReportedAt + 600) {
+            if (scanMissed && !level().isRaining() && elapsed >= emptyReportedAt + 1200) {
                 emptyReportedAt = elapsed;
-                entity.settlement().noteEmptyForage(true);
+                entity.settlement().noteEmptyForage(true, 0.5f, 0.25f);
                 GameplayLog.event(entity, "forage", "search still empty elapsed={} reach={} nutrition={}",
                         elapsed, sweepReach(), entity.life().nutrition());
             }

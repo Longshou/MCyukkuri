@@ -163,6 +163,27 @@ class MigrationBalanceTest {
         assertTrue(MigrationBalance.viableHouseholdSite(2, 10.0));
     }
 
+    @Test void successfulLongHaulsAndOneBadMinuteDoNotForceDeparture() {
+        // B3: three successful >=48-block hauls (bareGround 1.0, emptyTrips 0) while stocked still stay put.
+        var fedLongHauls = MigrationBalance.evaluate(MigrationBalance.Inputs.household(
+                0f, 0f, 0f, 1.0f, 0, 9, false, 0, 3, false, false,
+                2.2f, false, false, 0, 3, false, false, false, true, 82, 78, 28, 0.0), 0);
+        assertFalse(fedLongHauls.leave(), fedLongHauls.text());
+
+        // B4: one bad minute of open-ground sweeping (+0.5 emptyTrips, +0.25 bareGround) never triggers even a stray.
+        var oneBadMinute = MigrationBalance.evaluate(MigrationBalance.Inputs.household(
+                0.5f, 0f, 0f, 0.25f, 0, 9, false, 0, 1, false, false,
+                0f, false, false, 0, 1, true, false, false, false, 60, 60, 50, 0.0), 0);
+        assertFalse(oneBadMinute.leave(), oneBadMinute.text());
+
+        // B7: departure cause ("predators"/"deaths") stays urgent even after setLeg changes migrateReason.
+        assertTrue(MigrationBalance.nightUrgentCause("predators", "march_deadline"));
+        assertTrue(MigrationBalance.nightUrgentCause("deaths", "found_good_ground"));
+        assertFalse(MigrationBalance.nightUrgentCause("bare_ground", "found_good_ground"));
+        assertTrue(MigrationBalance.nightUrgentCause("", "predators"));
+        assertEquals(0f, MigrationBalance.decayCounter(0.4f, 24000L, 0.4f), 1e-6f);
+    }
+
     @Test void siteChoicePrefersKnownRichSafeCoverAndRelaxesOnLongHungryRoad() {
         assertEquals(Double.NEGATIVE_INFINITY, MigrationBalance.siteScore(20, true, true, 50, 40, true, false));
         double knownGood = MigrationBalance.siteScore(16, true, true, 50, 60, true, true);

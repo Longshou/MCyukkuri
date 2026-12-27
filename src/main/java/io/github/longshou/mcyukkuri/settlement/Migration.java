@@ -95,9 +95,8 @@ final class Migration {
     static int vanguardHeadStart(SettlementData.Group group) { return isSettlement(group) ? VANGUARD_HEAD_START : 0; }
     private static int reviewInterval(SettlementData.Group group) { return isSettlement(group) ? REVIEW_TICKS : FAMILY_REVIEW_TICKS; }
     static boolean nightPause(ServerLevel level, SettlementData.Group group) {
-        if (!isSimple(group) || !level.isNight()) return false;
-        String why = group.commons.migrateReason;
-        return !"deaths".equals(why) && !"predators".equals(why);
+        return isSimple(group) && level.isNight()
+                && !MigrationBalance.nightUrgentCause(group.commons.migrateCause, group.commons.migrateReason);
     }
 
     static boolean moving(SettlementData.Group group) { return group != null && group.migrateTo != null; }
@@ -292,7 +291,7 @@ final class Migration {
                 if (shelter.moisture() >= 75) leaking = true;
             }
         }
-        if (totalFood > c.peakStore) c.peakStore = totalFood;
+        c.updatePeakStore(totalFood, now);
         if (hungryUrgent) c.hungryDays = Math.min(4f, c.hungryDays + (dt / 24000f) * 2.0f);
         else if (hungry) c.hungryDays = Math.min(4f, c.hungryDays + (dt / 24000f) * 0.8f);
         else c.hungryDays = MigrationBalance.decayCounter(c.hungryDays, dt, 0.8f);
@@ -676,6 +675,7 @@ final class Migration {
         group.migrateRegroupAt = null;
         group.migrateParty.clear();
         for (var member : members(level, group)) group.migrateParty.add(member.getUUID());
+        c.migrateCause = reason;
         setLeg(data, group, Leg.DIRECT, now, reason);
         c.note(now, "migrate_decided", leader.getUUID(), reason + " to " + site.toShortString() + (force ? " (command)" : "") + " " + c.pressureText);
         data.setDirty();
@@ -766,12 +766,15 @@ final class Migration {
         }
         boolean allArrived = true;
         for (var member : members) {
+            if (!level.isPositionEntityTicking(member.blockPosition())) continue;
             if (member.settlement().reached(group)) continue;
             allArrived = false;
             member.settlement().logMarchDelay(group);
         }
         for (var id : group.migrateParty) {
-            if (level.getEntity(id) instanceof YukkuriEntity member && member.settlement().reached(group)) continue;
+            if (!(level.getEntity(id) instanceof YukkuriEntity member)) continue;
+            if (!level.isPositionEntityTicking(member.blockPosition())) continue;
+            if (member.settlement().reached(group)) continue;
             allArrived = false;
         }
         return allArrived;
@@ -809,6 +812,7 @@ final class Migration {
         group.migrateTo = null; group.migrateSince = 0; group.migrateMarchAt = 0; group.migrateRetry = now + NO_SITE_TICKS;
         group.migrateVanguard = null; group.migrateArrivedAt = 0;
         group.commons.migrateReason = reason;
+        group.commons.migrateCause = "";
         group.migrateParty.clear();
         data.setDirty();
     }
@@ -862,6 +866,7 @@ final class Migration {
         group.threat = 0; group.threatPos = null; group.sighted.clear();
         group.gatherUntil = 0; group.snowing = false; group.migrateRetry = now + reviewInterval(group);
         // Settling in: the old griefs and failures belong to the old ground; a hunt may be called at once.
+        c.migrateCause = "";
         c.deaths.clear(); c.famineDays = c.shortDays = c.failDays = c.huntFails = 0; c.outings = c.fruitful = 0;
         c.settledUntil = now + SETTLE_TICKS; c.settledAt = now; c.pressure100 = 0; c.pressureMain = ""; c.pressureText = "";
         c.clearHouseholdExperience(oldCenter);
