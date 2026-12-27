@@ -1,6 +1,8 @@
 package io.github.longshou.mcyukkuri.intent;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.life.HungerDrive;
+import io.github.longshou.mcyukkuri.perception.DangerMath;
 import io.github.longshou.mcyukkuri.social.PersonMath;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.List;
@@ -56,12 +58,19 @@ public final class Drive implements ExecutorGate.Port<Drive.Executor> {
         return new DriveMath.Hold(p.selfControl(), p.attachment(), offer.executor().progress(), heldTicks, kinOrCare);
     }
 
-    /** The want's own weight, less what a person on this body's mind takes off an ordinary act that needs peace ({@code drive/unguarded.json}). */
+    /** The want's own weight, less what danger or a person on this body's mind takes off an ordinary act ({@code drive/unguarded.json}). */
     private double weight(Desire desire) {
         double base = DriveWeights.of(desire.domain(), desire.intentId());
         if (desire.tier() != Tier.ORDINARY) return base;
         double openness = DriveWeights.of("unguarded", desire.domain() + "." + desire.intentId(), DriveWeights.of("unguarded", desire.domain(), 0));
-        return base * (openness == 0 ? 1 : PersonMath.ease(openness, body.person().alert()));
+        if (openness == 0) return base;
+        double alert = body.danger().alert();
+        // Hunger rises against fear so a settlement does not starve from one slap.
+        if ("forage".equals(desire.domain())
+                || "habitat".equals(desire.domain()) && ("food".equals(desire.intentId()) || "granary_take".equals(desire.intentId()))) {
+            alert *= DangerMath.hungerRelief(body.life().nutrition(), HungerDrive.URGENT);
+        }
+        return base * PersonMath.ease(openness, alert);
     }
 
     /** Binds executors once every READY component exists (add-on and land Goals alike). */

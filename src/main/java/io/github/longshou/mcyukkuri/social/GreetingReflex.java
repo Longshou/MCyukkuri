@@ -28,8 +28,6 @@ import net.minecraft.world.entity.player.Player;
  * After the reflex line finishes, the true feeling surfaces as a short after-beat.
  */
 public final class GreetingReflex {
-    /** Window (ticks, 30 s) during which a recent blow from this caller counts as "just beaten by them". */
-    private static final int RECENT_BLOW_TICKS = 600;
     /** Minimum ticks before a second rapid greeting click cuts an already-playing greeting line (prevents click-spam stuttering). */
     private static final int CUT_MIN_PLAYED = 10;
     /** Minimum interval (ticks) between witness torment notifications triggered by one victim. */
@@ -116,16 +114,13 @@ public final class GreetingReflex {
     }
 
     /**
-     * Single query for "was I just struck by this caller?" (wp-danger-1227 replaces the backing lookup with lasting memory).
+     * Single query for "does this body remember being directly struck by this caller?"
+     * Backed solely by {@code body.danger().offenseOf(caller)}; own owner slaps stay under {@link OwnerFear}.
      */
     public static boolean recentlyStruckBy(YukkuriEntity entity, UUID caller) {
-        if (caller == null) return false;
-        var last = entity.getLastHurtByMob();
-        if (last != null && last.getUUID().equals(caller) && entity.tickCount - entity.getLastHurtByMobTimestamp() <= RECENT_BLOW_TICKS) {
-            return true;
-        }
-        if (entity.mind().since(caller, "wounded") <= RECENT_BLOW_TICKS) return true;
-        return "struck_me".equals(entity.person().harmedKind(caller));
+        if (caller == null || entity.pet().ownedBy(caller)) return false;
+        var offense = entity.danger().offenseOf(caller);
+        return offense.active() && "struck_me".equals(offense.victimKind());
     }
 
     public static boolean isHiding(YukkuriEntity entity) {
