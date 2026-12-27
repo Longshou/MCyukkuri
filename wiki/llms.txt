@@ -1,0 +1,128 @@
+# 油库里 Wiki
+
+> 油库里（ゆっくり）是会说话的圆馒头生物：没有手脚，身体是面皮和馅，靠头饰认人，按自己的性格过日子。这里是给 Minecraft 模组 MCyukkuri 用的设定资料库，回答“油库里在这种情况下会怎样”。
+
+- 先读对应的设定卡，一张约一千字。“已定”必须照做，“常见写法”没有更好的理由就照做，“可选素材”拿来做个体差异。
+- 说法冲突时：用户最新的话 > 设定卡“已定”与游戏规则 > L36 讲堂 > 八景 > 多部作品都有的 > 单部作品。
+- 一个主题要看全：`<py> scripts/build_lore_wiki.py --topic human`，一次给出设定卡、作品写法、原句和参考画格。
+- 不知道在哪一页：`<py> scripts/build_lore_wiki.py --find 词 词`。
+- 参考 wiki 出的方案先向用户说明怎么做，用户点头再动手；用户说过“自己定夺”的除外。
+
+## 设定卡
+
+- [遇到人类](setting/human.md): 嚣张、胆小、好奇、野生、有主的各怎么对人，叫人什么，什么时候讨食
+- [遇到同类](setting/peer.md): 打招呼、噗咕威胁、帮忙、争抢、和好
+- [父母与孩子](setting/family.md): 喂养、教学、搬运、找孩子、护崽、离家
+- [求偶与出生](setting/birth.md): 谁怀孕、茎生和胎生长什么样、每胎几只、出生那一刻
+- [觅食与进食](setting/food.md): 吃什么、不吃什么、怎么分、怎么存
+- [住所](setting/nest.md): 选址、筑巢、认屋、窝里怎么分区
+- [聚落](setting/colony.md): 必有的公共设施、族长、族规、分工、嗯嗯奴隶
+- [排泄与清洁](setting/toilet.md): 嗯嗯坑、帮幼体排便、嗯嗯操、互舔
+- [身体与死亡](setting/body.md): 各种族的馅、伤口、气味、献身、哀悼、中枢、非油症
+- [捕食种](setting/predator.md): 蕾米莉亚和芙兰怎么打猎，猎物怎么反应
+- [头饰与身份](setting/ornament.md): 靠什么认人、失饰的后果、头饰损坏
+- [种族差异](setting/species.md): 八个种族的样子、脾气、口癖，各亚种
+- [天气、季节与水](setting/season.md): 雨、冷、热、过冬、帽船、落水
+- [情绪与性格](setting/mind.md): 五个性格数、情绪怎么起落、常见的想法
+- [说话](setting/speech.md): 台词最常写错的地方
+- [宠物](setting/pet.md): 和野生的差别、对饲主的态度、徽章
+- [街镇与商店](setting/town.md): 流浪油、店铺、加工所、路人
+- [动作与长相](setting/motion.md): 身体能做什么、怎么走、怎么鼓脸，体型比例
+
+## 种族
+
+- [灵梦](hakkei-reference/lore/species/reimu/README.md): 唱歌、撒娇、带娃，颊囊
+- [魔理沙](hakkei-reference/lore/species/marisa/README.md): 冒险、自夸、探险队长
+- [爱丽丝](hakkei-reference/lore/species/alice/README.md): 都会派、持家、攻击性繁殖
+- [帕秋莉](hakkei-reference/lore/species/patchouli/README.md): 读书、体弱、易吐
+- [橙](hakkei-reference/lore/species/chen/README.md): 双尾、敏捷、词汇少
+- [妖梦](hakkei-reference/lore/species/myon/README.md): 楼观剑、护卫、红眼个体
+- [蕾米莉亚](hakkei-reference/lore/species/remilia/README.md): 捕食种，蝙蝠翼
+- [芙兰](hakkei-reference/lore/species/flandre/README.md): 捕食种，枝状翼
+- [多毛灵梦](hakkei-reference/lore/species/reimu/wasa-reimu.md): 蓬松鬓发，难教但不笨
+- [灵胖](reimu-deibu-development.md): 后天变胖的条件和体型
+- [水生魔理沙](hakkei-reference/lore/species/marisa/aquatic-marisa.md): 帽船、划桨、水上育儿
+- [螺壳魔理沙](hakkei-reference/lore/species/marisa/tsumuri.md): 耐水、慢、缩壳
+- [被炉魔理沙](hakkei-reference/lore/species/marisa/kotatsu-marisa.md): 冬活夏眠，热源
+- [DOS](hakkei-reference/lore/species/marisa/dos-marisa.md): 巨型魔理沙，未实装
+- [家油与不足油](hakkei-reference/lore/species/forms.md): 屋里的微小油，先天不足的几种
+- [全部种族](hakkei-reference/lore/species/README.md): 包括没有实装的型
+
+## 身体与成长
+
+- [身体与馅料](hakkei-reference/lore/entities-sources.md): 皮、馅、中枢、眼睛、辫子是什么做的
+- [照护](hakkei-reference/world/health-care.md): 伤口、发霉、便秘怎么发生、怎么治
+- [共通生态](hakkei-reference/lore/ecology.md): 移动方式、繁殖方式、怕什么
+- [幼体照料与发育](hakkei-reference/lore/juvenile-rearing.md): 新生儿多大、多久喂一次、怎么学会说话和走路
+- [个体](hakkei-reference/world/individuals.md): 名字、寿命、死亡观
+- [树叶襁褓](leaf-swaddle.md): 叶子怎么包孩子
+
+## 行为与社会
+
+- [身体动作](hakkei-reference/lore/behavior-actions.md): 举高、舔、噗咕、蹭蹭、伸展各是什么意思
+- [学习与社会判断](hakkei-reference/lore/learning-social.md): 计数、识字、失饰的待遇、问候和协商
+- [性格与社会关系](hakkei-reference/world/personality-social.md): 经历怎么改变性格，族群怎么维持
+- [生活情景](hakkei-reference/world/events.md): 可以直接拿来做场景的日常小事，认屋
+- [作品事件](hakkei-reference/events/special-events.md): 八景和几部作品里的完整事件
+- [传统母题](hakkei-reference/events/traditional-motifs.md): 八十多个反复出现的故事骨架，按 TM 编号查
+- [群落](yukkuri-communities.md): 家庭怎么变成聚落，怎么分工
+- [日常生态](ecology-daily-life.md): 做操、唱歌、排泄等日常行为的出处
+- [生活主题总表](life-settings-coverage.md): 每个生活主题对应的资料和游戏规则
+
+## 野外与住所
+
+- [野外与交互](wild-life.md): 天气、采集、遇险、搬迁的作品场景
+- [资源与生活生态](hakkei-reference/world/resources-ecology.md): 食物、水、玩具、工具、帽子用途
+- [住所与季节](hakkei-reference/lore/habitat-seasonal-life.md): 各种窝，四季怎么过，两种越冬
+- [家油与巢穴](hakkei-reference/lore/house-nest-sources.md): 屋里的棉絮巢和卵
+
+## 人类世界
+
+- [人类世界](hakkei-reference/world/human-world.md): 村、街、田、店里的人各有什么立场
+- [宠物生活](pet-life.md): 收养、衣服、吃住、洗澡、留守、旅行、离别
+- [徽章](badges.md): 各级徽章代表什么，考什么
+- [城市边缘](city-life.md): 流浪油的食源、栖所、危险
+- [商店与加工所](shops-factory-npcs.md): 店员、鬼威惨、爱派、工厂的写法
+- [工厂生产](factory-production-review.md): 工厂题材作品的流程
+
+## 说话
+
+- [对白总览](hakkei-reference/dialogue/README.md): 台词围绕什么展开
+- [常用短语](hakkei-reference/dialogue/common-phrases.md): 问候、吃饭、害怕、骂人、称呼的固定说法
+- [种族口吻](hakkei-reference/dialogue/species-variants.md): 每个种族的语尾和口癖
+- [成长与语言](hakkei-reference/dialogue/growth-stages.md): 赤油到成油说话怎么变
+- [场景例句](hakkei-reference/dialogue/scene-lines.md): 按场景的例句和禁忌
+- [作品对白](hakkei-reference/dialogue/evidence.md): 204 句原作台词的索引
+- [台词写作](../docs/DIALOGUE_WRITING.md): 写进游戏的步骤
+- [用语规范](../docs/DIALOGUE_STYLE.md): 台词红线和固定词形
+
+## 世界观
+
+- [基本设定](hakkei-reference/world/rules.md): 世界、繁殖、食物、水、分类的总规则
+- [设定差异](hakkei-reference/lore/conflicts.md): 各家说法不同时项目选了哪个，用户裁决过什么
+- [术语表](glossary.md): 中日文名称统一，易混词
+- [导览](hakkei-reference/lore/README.md): 油库里是什么，L36 讲堂在哪
+- [世界背景](hakkei-reference/world/README.md): 东方人物不存在
+
+## 图
+
+- [漫画与造型参考](art-references/README.md): 用户选过的画，按行为、造型、表情登记到画格
+
+## 游戏现在怎么做
+
+- [功能说明](../docs/FEATURES.md): 各系统现行规则的入口
+- [演出准则](../docs/PERFORMANCE_RULES.md): 表情、动作、情绪过渡
+
+## Optional
+
+- [设定条目](facts.json): 九百多条作品写法，每条带出处页和原句
+- [小说与设定文](novel-reading/README.md): 134 篇的内容卡片，按主题分组
+- [小说原句](novel-reading/evidence.md): 62 段带释义的原文
+- [跨作品核对](novel-reading/cross-checks.md): 哪些作品互相印证
+- [生态来源](hakkei-reference/sources-lore.md): L 编号对应的网页
+- [对白与情节来源](hakkei-reference/sources-events.md): E 编号对应的网页
+- [外站条目](hakkei-reference/sources-fandom.md): F 编号对应的 fandom 页面
+- [外站故事](hakkei-reference/events/fandom-stories.md): 56 篇英文故事的一句话前提
+- [扩展世界观](hakkei-reference/world/extended-worldbuilding-notes.md): 社区的生理假说，多数没有采用
+- [社区史](fandom-history.md): 这个题材怎么来的
+- [日记实现核读](yukkuri-diary-implementation.md): 一款手机游戏的模型和动作做法

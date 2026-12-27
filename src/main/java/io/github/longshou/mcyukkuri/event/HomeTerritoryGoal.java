@@ -119,6 +119,16 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
                 || at.refuge.distToCenterSqr(visitor.getX(), visitor.getY(), visitor.getZ()) <= RADIUS * RADIUS;
     }
 
+    /** In the home or standing in its way in: whoever is only near it is outside, and no intruder. */
+    private static boolean intrudes(Home at, LivingEntity visitor) {
+        return on(at.site, visitor) || on(at.mouth, visitor) || on(at.refuge, visitor);
+    }
+
+    private static boolean on(BlockPos cell, LivingEntity visitor) {
+        double dx = visitor.getX() - cell.getX() - .5, dz = visitor.getZ() - cell.getZ() - .5, reach = .75 + visitor.getBbWidth() / 2;
+        return dx * dx + dz * dz <= reach * reach && Math.abs(visitor.getY() - cell.getY()) < 1.5;
+    }
+
     private boolean visit(Home at, LivingEntity visitor) {
         return visitor.isAlive() && !visitor.isRemoved() && visitor.level() == body.level()
                 && !visitor.isSpectator() && nearHome(at, visitor) && !raiding(at, visitor);
@@ -140,11 +150,11 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
                 && visit(at, peer) && !peer.isPassenger() && !peer.profile().dangerToYukkuri() && Recognition.recognizes(body, peer)
                 && !FamilyNest.sameNest(body, peer) && !body.family().courting(peer) && body.hasLineOfSight(peer) && !toleratedYoung(peer)
                 && !(body.getNavigation() instanceof YukkuriGroundNavigation nav && nav.inEncounterWith(peer))
-                && at.site.distToCenterSqr(peer.getX(), peer.getY(), peer.getZ()) <= 4;
+                && intrudes(at, peer);
     }
 
     private boolean stranger(Home at, LivingEntity visitor) {
-        if (visitor == body || !visit(at, visitor) || !body.hasLineOfSight(visitor)) return false;
+        if (visitor == body || !visit(at, visitor) || !intrudes(at, visitor) || !body.hasLineOfSight(visitor)) return false;
         if (visitor instanceof YukkuriEntity peer) {
             if (!Senses.sees(body, peer)) return false;
             if (peer.profile().dangerToYukkuri() || peer.isPassenger() || !Recognition.recognizes(body, peer)
@@ -366,7 +376,8 @@ public final class HomeTerritoryGoal extends DriveGoal implements MotorOwner {
             return;
         }
         if (yielded) { shelter(); return; }
-        if (elapsed == LOOK) {
+        // Said once, and only to one still in the way.
+        if (elapsed == LOOK && (stranger(home, intruder) || offending(home, intruder))) {
             Performances.play(body, "anger.territory_warn", Facts.of("puff"));
             GameplayLog.event(body, "home-claim", "territory warn target={} site={} esteem={} wariness={} resolve={}",
                     intruder.getUUID(), home.site, contact.esteem(), contact.wariness(), courage);

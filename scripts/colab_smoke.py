@@ -15,6 +15,7 @@ labels are FLAKY and MAIN-FLAKY (non-blocking), KNOWN and NEW (only NEW exits no
 """
 import argparse
 import json
+import os
 import secrets
 import subprocess
 import sys
@@ -22,6 +23,7 @@ import time
 from pathlib import Path
 
 sys.dont_write_bytecode = True
+import busy
 import colab_pool as pool
 import headless_server as server
 import smoke_flakes
@@ -99,6 +101,7 @@ def main():
     parser.add_argument('--script', action='store_true', help='Forwarded to smoke_museum.py: print each scene as a script (who, face, clip, words by tick)')
     parser.add_argument('--repeat', type=int, help='Run every scene N times in one server session without automatic reruns')
     parser.add_argument('--seed', type=int, help='Session seed forwarded to smoke_museum.py')
+    parser.add_argument('--days', type=float, help='Forwarded to smoke_museum.py: run each life area N game days with the light trace and a census (the job may take hours)')
     parser.add_argument('--jfr', action='store_true', help='Record a JFR profile per scene')
     parser.add_argument('--machine', choices=MACHINE_CHOICES, default=DEFAULT_MACHINE,
                         help=f'Colab machine shape (default: {DEFAULT_MACHINE} = highmem, never a GPU slot; l4/t4 only when named)')
@@ -108,8 +111,35 @@ def main():
     if args.repeat is not None and (args.repeat < 1 or args.layout and args.repeat > 1) or args.layout and args.as_played:
         parser.error('--repeat must be >= 1; --layout takes no --repeat > 1 and no --as-played')
 
+    if args.days is not None and (args.days <= 0 or args.layout or args.as_played):
+        parser.error('--days is above 0 and takes no --layout or --as-played')
+
     source = pool.require_clean_worktree(args.worktree, purpose='Colab smoke')
     validate_scenes_locally(source, args.scenes, args.layout)
+
+    local_runtime = (server.COMMON / '.local/experimental-map/museum-runtime.json').is_file()
+    if (args.machine == 'auto' and local_runtime and os.name == 'nt'
+            and os.environ.get('MCY_FORCE_COLAB') != '1' and not busy.is_playing()):
+        print('busy: user is not playing; running smoke locally via smoke_museum.py '
+              '(pass --machine highmem or MCY_FORCE_COLAB=1 for Colab)', flush=True)
+        cmd = [sys.executable, str(Path(__file__).resolve().parent / 'smoke_museum.py'),
+               '--worktree', str(source)]
+        if args.layout:
+            cmd.append('--layout')
+        if args.as_played:
+            cmd.append('--as-played')
+        if args.script:
+            cmd.append('--script')
+        if args.jfr:
+            cmd.append('--jfr')
+        if args.repeat is not None:
+            cmd += ['--repeat', str(args.repeat)]
+        if args.days is not None:
+            cmd += ['--days', str(args.days)]
+        if args.seed is not None:
+            cmd += ['--seed', str(args.seed)]
+        cmd.extend(args.scenes)
+        return subprocess.call(cmd, cwd=source, env={**os.environ, 'MCY_NO_COLAB': '1'})
 
     timestamp = time.strftime('%Y%m%d-%H%M%S')
     out_dir = server.COMMON / '.local/smoke' / f'colab-{timestamp}-{secrets.token_hex(2)}'
@@ -123,7 +153,8 @@ def main():
         # No 'repeat' key when unset: a warm pool runner uploaded before the smoke tiers reads job.get('repeat', 1).
         job_payload={
             # The VM's job runner appends these to the smoke command as they are, so an older warm runner takes the flag too.
-            'scenes': [*(['--as-played'] if args.as_played else []), *(['--script'] if args.script else []), *args.scenes],
+            'scenes': [*(['--as-played'] if args.as_played else []), *(['--script'] if args.script else []),
+                       *(['--days', str(args.days)] if args.days is not None else []), *args.scenes],
             'layout': args.layout,
             'seed': args.seed,
             'jfr': args.jfr,
@@ -131,7 +162,7 @@ def main():
         },
         stage_dir=out_dir,
         extract_to=out_dir,
-        timeout=1800,
+        timeout=1800 if args.days is None else round(1800 + 1800 * args.days * max(1, len(args.scenes))),
         label=label,
     )
 
@@ -140,7 +171,9 @@ def main():
     smoke_rc = int(result_summary['smoke_exit_code']) if result_summary else 1
     timings = run_info['local_timings']
     usage_during = run_info['usage_during']
-    table, local_rc = judge_returned(out_dir, run_info, args.repeat is None and not args.as_played, args.as_played)
+    long_runs = args.days is not None  # five days of a life area are not the ledger's ten minutes
+    table, local_rc = judge_returned(out_dir, run_info, args.repeat is None and not args.as_played and not long_runs,
+                                     args.as_played or long_runs)
     if local_rc is not None:
         smoke_rc = local_rc
 

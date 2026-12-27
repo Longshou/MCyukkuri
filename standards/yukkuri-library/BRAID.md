@@ -8,6 +8,7 @@
 - 骨链：`hand_right`（辫根与第一节）→ `hand_right_braid_1`～`_5`（各带一节编织段，关节在相邻两节重叠中点）→ `hand_right_tip`（散开发尾）；`_5` 同时带发结与蝴蝶结。网格部件都以 `braid_lock_` 开头，发尾是 `braid_lock_tuft*`。静止时各骨不变换。全部带辫魔理沙形态（`marisa`、`marisa_face`、`marisa_tsumuri`、`marisa_kotatsu`、`marisa_bean`、`house_marisa`）的上段辫根（`braid_lock_lobe_0`／`braid_lock_root_outer`／`braid_lock_root` 与内芯 `braid_lock_core`）统一取自 `body-standard/features/hair-contact/recipe.json` 的 `braid_plait_root.marisa`，按与下段同规格的交错体素编织瓣沿帽檐／螺壳下直接接入头侧头发；圆润体系列（`marisa`、`marisa_face`、`marisa_tsumuri`、`marisa_kotatsu`）并配与发帽齐平的 `hair_temple_left/right`（骨 `hair`、`body_follow`）填补刘海与后侧发间的露头皮空隙，且 `presentation/placement-fit/recipe.json` 仅对下段 `braid_lock_lobe_1+`／`core_1+` 做 `taper` 与 `drape`，不再把辫根剪成细楔；`marisa_bean`（`subspecies/deficient/bean_hair.py`）与 `house_marisa`（`ecology/house-yukkuri/reference_design.py`）将同一辫根配方按各自头部变换接入。
 - 接触点是发尾网格离辫根最远的顶点（游戏 `BraidPose.resolve`、制作 `braid_keys.Chain.end` 同法），不是 `hand_right_tip` 骨的枢轴；导出的 `tip` 轨道就是这一点，幼油、食物、木棍都按它画。
 - 标准体辫长约 9.7 模型单位、粗约 2.5，辫根在帽檐下。辫长从辫根到静止辫梢量（`braid_rescue.json` 的 `braid_root`／`braid_tip`），服务端按 `growthScale × scale / 16` 换算成格；各节长度固定，任何解算都不拉长辫子。唯一例外是片段显式声明的拉长（无棍划水的 `lean_stretch`、取戴帽），发梢保持原大。
+- **辫根与发根长在原处**：片段只转关节，不给 `hand_*`／`sideburn_*` 根骨写位移；宁可有一点穿模，也不让发束连根平移，那样像被斩断后挪走（用户 12-27）。摇臀（`rump_dance*`）里太阳穴的皮肤自己扭开，辫根跟着皮肤走。单元测试 `StrandRootTest` 查全部片段与形态。
 - 辫根随身体动：身体侧倾、压扁会移动辫根，`reach_lean_root` 是低位俯身时的辫根；够取判定按片段实际所处的姿态取辫根。
 - **只有魔理沙的单辫、灵梦的鬓发（吊着纸筒的垂发，当手用）与帕秋莉的两束长脸颊发算辫状附肢**；爱丽丝、妖梦、蕾米莉亚、芙兰朵露等只有两侧垂发、没有明显发辫的是侧发，不是辫子，不做骨链、行波与辫式动作，只随头身体摆动并靠共享跟随避脸、避地。橙的双尾是尾巴，不是头发。
 - 非魔理沙多骨发束／尾链（保持静止外廓与旧骨索引不变，新骨追加到 `rig.bones` 末尾）：
@@ -146,7 +147,7 @@
 
 ## 5. 种族适配
 
-- 仰面滑行、挣扎与起身（`supine_slide`、`supine_struggle`、`supine_getup`）时世界向下对应身体局部 `+Z`。魔理沙单辫由 `lore/author.py:supine_braid` 沿头侧向后垂，转动中段让发梢贴地拖行，按实际蒙皮最低点限制辫根后移；被炉形的辫子被围裙前缘挡住，只能小幅后弯。挣扎每圈首尾都用滑行末帧的俯仰和压缩量，使辫根与发梢在换段时保持原位。翻身时让上段沿脸颊外弧收回，直线收回会切进脸颊。灵梦鬓发与帕秋莉长颊发仍随发束物理解算，单骨侧发随身体转动。
+- 仰面滑行、挣扎与起身（`supine_slide`、`supine_struggle`、`supine_getup`）时世界向下对应身体局部 `+Z`。魔理沙单辫由 `lore/author.py:supine_braid` 从原处的辫根沿头侧垂下，只转关节，倒地时甩一下，翻身时发梢最后跟上；够不到地就悬着，轻微碰脸可以接受。被炉形的辫子被围裙前缘挡住，只能小幅后弯。挣扎每圈首尾都用滑行末帧的俯仰和压缩量，使发梢在换段时保持原位。灵梦鬓发与帕秋莉长颊发仍随发束物理解算，单骨侧发随身体转动。
 - 水生魔理沙共用魔理沙的身体和辫子片段。核对仰面动作时用 `--model marisa --hat-prop aquatic_basin_hat --hat-form aquatic_marisa`，低机位正面看泪脸，侧面看辫根与帽檐的间隙。游戏与离线预览共用 `Overlays.basinHat`，仰躺时后檐贴地，起身后帽子仍被推在脑后。
 - 辫子扶帽（`hat_straighten`，`lore/hat.py:compile_straighten`）：帽子只在辫梢扣住帽檐期间移动，辫梢每个采样都钉在帽檐同一点上，看上去才是辫子推的。帽檐是大平板，够到帽檐上方时走弧线求解会从板中穿过；辫链改沿贝塞尔曲线从檐下绕过檐边，发梢折在檐上；伸出去时发梢先动、发根后跟，收回时发根先落。伸长靠把各节分开（`position` 轨道，最多 1.30 倍），发束大小不变。歪帽的起始姿态与 `basinHat` 的收尾同一公式，换段不跳。
 

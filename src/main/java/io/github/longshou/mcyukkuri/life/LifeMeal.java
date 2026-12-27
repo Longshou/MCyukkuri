@@ -191,10 +191,23 @@ final class LifeMeal {
                 && !hasMouthFood() && mealTicks == 0;
     }
 
-    boolean edible(ItemStack food){return food.is(YukkuriEntity.FOOD)&&o.entity().profile().diet().plants()||o.entity().profile().diet().eats(food)||Toxins.dose(food)>0&&o.nutrition()<Toxins.STARVING||Consumables.kind(food)==Consumables.Kind.SPICY
-            ||o.entity().getVariant().isPredator()&&!InfantFood.preyBite(food).isEmpty()
-            ||o.entity().profile().houseBody()&&food.is(ModItems.FOOD_SCRAP.get())
-            ||food.is(ModItems.WASTE.get())&&o.entity().settlement().duties().pit().eatsWaste();}
+    boolean edible(ItemStack food){
+        var e = o.entity();
+        if (food.isEmpty() || Consumables.oral(food)) return false;
+        if (Consumables.kind(food) == Consumables.Kind.SPICY) return true;
+        if (e.getVariant().isPredator() && !InfantFood.preyBite(food).isEmpty()) return true;
+        if (food.is(ModItems.WASTE.get())) return e.settlement().duties().pit().eatsWaste();
+        if (food.is(ModItems.FOOD_SCRAP.get())) return e.profile().houseBody();
+        var entry = FoodTable.entry(food, e);
+        if (entry.toxinDose() > 0) return o.nutrition() < Toxins.STARVING;
+        if (e.profile().diet().eats(food)) return true;
+        if (food.is(YukkuriEntity.FOOD) && e.profile().diet().plants()) return true;
+        return switch (entry.diet()) {
+            case PLANT -> e.profile().diet().plants() && FoodTable.recognized(food);
+            case ANY -> FoodTable.recognized(food);
+            case WATER, MEAT, SCRAP, WASTE -> false;
+        };
+    }
 
     boolean acceptsFood(ItemStack food){return edible(food);}
 
@@ -209,7 +222,7 @@ final class LifeMeal {
         if (eater.profile().dangerToYukkuri() || eater.family().needsMash()
                 || !(eater.family().adult() || eater.family().subadult()) || InfantFood.isMash(food)
                 || Consumables.kind(food) == Consumables.Kind.SPICY) return Verdict.PLAIN;
-        return Taste.judge(tasteFor(giver), FoodTaste.grade(food), o.nutrition());
+        return Taste.judge(tasteFor(giver), FoodTaste.grade(food, eater), o.nutrition());
     }
 
     boolean seeksFood(ItemStack food) {
@@ -603,9 +616,63 @@ final class LifeMeal {
         return true;
     }
 
+    private boolean weakHandMeal;
+    private record GoodFoodSpot(BlockPos pos, long until, int taste, String itemId) {}
+    private final java.util.ArrayList<GoodFoodSpot> goodFoodSpots = new java.util.ArrayList<>(4);
+    private static final int GOOD_FOOD_MEMORY_TICKS = 6000, GOOD_FOOD_CAP = 4;
+
+    void rememberGoodFood(BlockPos pos, FoodData.Entry entry, Item item) {
+        if (entry.taste() < 55 || entry.toxinDose() > 0 || entry.spicy() || entry.waste()) return;
+        long now = o.level().getGameTime();
+        goodFoodSpots.removeIf(s -> s.until <= now || s.pos.distSqr(pos) <= 4);
+        if (goodFoodSpots.size() >= GOOD_FOOD_CAP) goodFoodSpots.removeFirst();
+        goodFoodSpots.add(new GoodFoodSpot(pos.immutable(), now + GOOD_FOOD_MEMORY_TICKS, entry.taste(), String.valueOf(item)));
+        GameplayLog.event(o.entity(), "meal", "remembered good_food pos={} item={} taste={} nutrition={}",
+                pos.toShortString(), item, entry.taste(), entry.nutrition());
+    }
+
+    BlockPos recalledGoodFood(int reach) {
+        long now = o.level().getGameTime();
+        goodFoodSpots.removeIf(s -> s.until <= now);
+        BlockPos best = null;
+        int bestTaste = -1;
+        for (var spot : goodFoodSpots) {
+            if (spot.pos.distSqr(o.entity().blockPosition()) <= (double) reach * reach && spot.taste > bestTaste) {
+                bestTaste = spot.taste;
+                best = spot.pos;
+            }
+        }
+        return best;
+    }
+
+    void forgetGoodFood(BlockPos pos) {
+        if (goodFoodSpots.removeIf(s -> s.pos.equals(pos)))
+            GameplayLog.event(o.entity(), "meal", "forgot good_food pos={} reason=empty", pos.toShortString());
+    }
+
+    /** True when this body is injured, dying, starving, or exhausted enough for gentle hand-feeding even through a slump. */
+    boolean isWeakForHandFeed() {
+        var e = o.entity();
+        return e.body().dying() || e.getHealth() < e.getMaxHealth() * 0.5f || o.nutrition() < 20f || o.energy() < 25f;
+    }
+
+    /** Gentle hand-feed for a weak or slumped body: bypasses slump/dying gates for soft, juicy, sweet, or fine food. */
+    boolean beginWeakHandMeal(ItemStack one, UUID fromPlayer) {
+        var e = o.entity();
+        if (one.getCount() != 1 || !FoodTable.easyForWeak(one) || !acceptsFood(one)) return false;
+        if (!e.isAlive() || e.coldStiff() || e.mind().nonYukkuri() || e.isPanicking() || !mouthForMeal() || !cargoAllowsMeal()) return false;
+        if (hasMouthFood() || mealTicks > 0) return false;
+        if (!startMeal(one, fromPlayer, false, Verdict.PLAIN)) return false;
+        weakHandMeal = true;
+        GameplayLog.event(e, "meal", "weak_hand_fed item={} feeder={} hp={} nutrition={} energy={}",
+                one.getItem(), fromPlayer, e.getHealth(), o.nutrition(), o.energy());
+        return true;
+    }
+
     private void clearTransfer() {
         waitedForTreat = false;
         offeredForDemand = false;
+        weakHandMeal = false;
         sweetFeedback = null;
         tuftMeal = null; tuftReleaseRefusedAt = null;
         cropWarning = null;
@@ -718,13 +785,17 @@ final class LifeMeal {
                     }
                     o.doses().clearReturnBottle();feeder=null;o.entity().gameEvent(GameEvent.DRINK);
                 }else{
+                var eater = o.entity();
+                var entry = FoodTable.entry(mouth, eater);
                 boolean scrap=mouth.is(ModItems.FOOD_SCRAP.get());
-                boolean spicy=Consumables.kind(mouth)==Consumables.Kind.SPICY;
-                boolean sweet=Sweets.is(mouth);
-                boolean grass=FoodTaste.grass(mouth);
+                boolean spicy=entry.spicy() || Consumables.kind(mouth)==Consumables.Kind.SPICY;
+                boolean sweet=Sweets.is(mouth) || entry.sweet();
+                boolean grass=entry.grassLike();
                 // A slave kept in the waste pit eats the droppings lying there (settlement/PitSlave): poor food, foul to the body.
-                boolean waste=mouth.is(ModItems.WASTE.get());
-                var grade = FoodTaste.grade(mouth);
+                boolean waste=entry.waste() || mouth.is(ModItems.WASTE.get());
+                boolean spoilt=entry.spoilt();
+                boolean wasWeakHand = weakHandMeal;
+                var grade = entry.grade();
                 boolean liked = mealVerdict == Verdict.SAVOUR;
                 boolean grudging = mealVerdict == Verdict.GRUMBLE;
                 boolean reluctant = mealVerdict == Verdict.RELUCTANT;
@@ -733,30 +804,40 @@ final class LifeMeal {
                 ItemStack swallowed=mouth.copy();
                 float nutritionBefore=o.nutrition();
                 int mealTaste=tasteFor(feeder);
-                float gain=FoodTaste.serving(mouth);
-                int toxic=Toxins.dose(mouth);
+                float gain=entry.nutrition();
+                int toxic=entry.toxinDose();
                 boolean pleasant = !spicy && toxic == 0 && !waste && (!grass || liked);
-                if(spicy){gain=12;o.doses().spicyTicks(240);o.increaseDryness(45);}
-                else if(sweet)o.increaseDryness(Sweets.dryness(mouth));
-                else if(mouth.is(ModItems.GRAIN_BUDGET.get())||mouth.is(ModItems.GRAIN_REGULAR.get()))o.increaseDryness(15); // premium grain never leaves the pet thirsty
+                if(spicy){gain=12;o.doses().spicyTicks(240);o.increaseDryness(entry.dryness() > 0 ? entry.dryness() : 45);}
+                else if(entry.dryness() > 0) o.increaseDryness(entry.dryness());
+                else if(entry.dryness() < 0) o.relieveDryness(-entry.dryness());
                 // The held item is retired at the same server step that grants nutrition.
                 occupancy().clear(Purpose.MEAL);
+                ItemStack emptyContainer = FoodTable.containerAfter(swallowed);
+                if (!emptyContainer.isEmpty()) {
+                    var holder = feeder == null ? null : o.level().getPlayerByUUID(feeder);
+                    if (holder == null || !holder.isAlive() || holder.distanceToSqr(eater) > 16 || !holder.getInventory().add(emptyContainer))
+                        eater.spawnAtLocation(emptyContainer);
+                    GameplayLog.event(eater, "meal", "container_returned item={} returned={}", swallowed.getItem(), emptyContainer.getItem());
+                }
                 complaints.remove(mouth.getItem());
-                o.entity().species().ate(o.nutrition(), waste);
+                eater.species().ate(o.nutrition(), waste);
                 o.addNutrition(gain); o.ate(o.nutrition() - nutritionBefore);
+                eater.conditions().ate(grass || "water_plant".equals(entry.category()), scrap, waste,
+                        (grade == Taste.Grade.FINE || grade == Taste.Grade.TREAT) && toxic == 0 && !spicy && !waste);
                 o.adjustPickiness(Taste.afterMeal(grade, nutritionBefore));
-                GameplayLog.event(o.entity(),"meal","swallowed item={} count={} nutrition={} -> {} feeder={} prepared={} shared={} grade={} verdict={} pickiness={}",
+                GameplayLog.event(eater,"meal","swallowed item={} count={} nutrition={} -> {} feeder={} prepared={} shared={} grade={} taste={} filling={} verdict={} pickiness={} category={}",
                         swallowed.getItem(),swallowed.getCount(),nutritionBefore,o.nutrition(),feeder,preparedMeal,sharedMeal,
-                        grade.id(),mealVerdict.name(),o.pickiness());
-                o.entity().childhood().firstMealSwallowed();
-                var eater = o.entity();
-                if (!spicy && toxic == 0 && !waste) eater.relish(Taste.relish(grade));
+                        grade.id(),entry.taste(),entry.filling(),mealVerdict.name(),o.pickiness(),entry.category());
+                eater.childhood().firstMealSwallowed();
+                if (!spicy && toxic == 0 && !waste) {
+                    eater.relish(Taste.relish(grade));
+                    rememberGoodFood(eater.blockPosition(), entry, swallowed.getItem());
+                }
                 UUID bondTarget = feeder;
                 var bond = o.personality().relation(bondTarget);
                 double esteem = SocialDisposition.selfEsteem(eater);
                 double wariness = SocialDisposition.wariness(eater, bond);
                 boolean ordinaryAdult = eater.family().adult() && !preparedMeal && !scrap && !sweet;
-                boolean premium = mouth.is(ModItems.GRAIN_PREMIUM.get());
                 boolean guarded = ordinaryAdult && pleasant && wariness >= .4;
                 boolean defiant = ordinaryAdult && pleasant && feeder != null && !guarded
                         && SocialDisposition.insistence(o.personality(), esteem, wariness, bond) >= .52;
@@ -786,16 +867,21 @@ final class LifeMeal {
                 sated(nutritionBefore, pleasant, unhappy || chastened || teaseSweet, guarded, defiant);
                 // A raider that ate stolen food gloats over it: no melting contentment, its own smug swagger instead.
                 if (banditMeal && !unhappy) { content = false; meltFace = null; meltTail = null; finishFace = "smug"; gloating = true; }
-                if(spicy)o.entity().body().poisoned(Toxins.SPICY_DOSE);
-                else if(toxic>0)o.entity().body().poisoned(toxic);
+                if(spicy)eater.body().poisoned(Toxins.SPICY_DOSE);
+                else if(toxic>0)eater.body().poisoned(toxic);
                 if(waste)o.changeHygiene(-PIT_MEAL_DIRT);
-                if(!spicy&&toxic==0&&!waste)o.entity().heal(2);
-                if (!spicy) { o.personality().fed(feeder, pleasant); WildEvents.fed(o.entity(),feeder); }
+                if(!spicy&&toxic==0&&!waste){
+                    eater.heal(wasWeakHand ? 5 : 2 + (entry.heal() && !Sweets.premium(swallowed) ? 2 : 0));
+                    if (!sweet && !Sweets.premium(swallowed) && entry.calm() && eater.pet().isPet() && entry.stressDelta() < 0)
+                        eater.pet().addStress(entry.stressDelta());
+                }
+                if (!spicy) { o.personality().fed(feeder, pleasant); WildEvents.fed(eater,feeder); }
+                if (wasWeakHand && pleasant && feeder != null) o.personality().relationshipChanged(feeder, 4, 0);
                 if (sharedMeal && pleasant && feeder != null) {
                     eater.kindness().swallowed(feeder);
                     o.personality().experienced(Trait.FRIENDLINESS, 1, "received_food");
                 }
-                o.entity().pet().contact(feeder, !spicy);
+                eater.pet().contact(feeder, !spicy);
                 String treat = Sweets.eaten(eater, swallowed, feeder, nutritionBefore,
                         waitedForTreat || sweetFeedback != null, offeredForDemand);
                 if (waitedForTreat) o.personality().experienced(Trait.SELF_CONTROL, 1, "waited");
@@ -803,23 +889,41 @@ final class LifeMeal {
                 sweetFeedback = null;
                 waitedForTreat = false;
                 offeredForDemand = false;
-                o.entity().pet().lessons().swallowed(feeder, swallowed);
+                eater.pet().lessons().swallowed(feeder, swallowed);
                 boolean answered = eater.pet().care().requests().swallowed(feeder, pleasant && !sweet);
+                var feedAnswer = feeder != null && pleasant && !banditMeal
+                        ? FeedingResponse.answer(new FeedingResponse.Context(
+                                eater.pet().ownedBy(feeder), false, nutritionBefore < HungerDrive.STARVING,
+                                wasWeakHand, sweet, spicy || toxic > 0, bond.closeness(), wariness, o.nutrition()),
+                                o.personality().temperament())
+                        : null;
+                if (feedAnswer == FeedingResponse.Answer.BOW && feeder != null)
+                    o.personality().relationshipChanged(feeder, 1, 0);
+                if (feedAnswer != null)
+                    GameplayLog.event(eater, "meal", "feed_response answer={} item={} feeder={} nutrition={}",
+                            feedAnswer, swallowed.getItem(), feeder, o.nutrition());
                 boolean grateful = ordinaryAdult && feeder != null && (bond.closeness() >= 10
-                        || premium && o.personality().temperament().is(Gate.WARM)) && !guarded && !defiant;
+                        || feedAnswer == FeedingResponse.Answer.BOW
+                        || Sweets.premium(swallowed) && o.personality().temperament().is(Gate.WARM)) && !guarded && !defiant;
                 String fedLine = answered ? "request_thanks" : grateful
-                        ? (o.level().getEntity(bondTarget) instanceof HumanNpc ? "badge_thanks" : "request_thanks") : "fed";
+                        ? (o.level().getEntity(bondTarget) instanceof HumanNpc ? "badge_thanks" : "request_thanks")
+                        : feedAnswer == FeedingResponse.Answer.BEG_MORE ? "human_food_ask" : "fed";
                 if (pleasant && feeder != null) { lastFeeder = feeder; lastFedAt = o.level().getGameTime(); }
                 // Only a glad swallow comforts: not grudging or reluctant, guarded, or eaten in tears under its owner's discipline.
-                o.entity().mind().ate(swallowed, treat != null, mealTaste, pleasant && !unhappy && !guarded && !chastened); feeder = null;
+                eater.mind().ate(swallowed, treat != null, mealTaste, pleasant && !unhappy && !guarded && !chastened); feeder = null;
                 eater.gameEvent(GameEvent.EAT);
                 boolean harmful = spicy || toxic > 0;
                 // Caught breaking the eating rule with this very bite: no relish, no thanks, no hearts over the swallow.
                 boolean guilty = !harmful && eater.pet().conscience().catchPending();
-                String face = guilty ? "ashamed" : harmful ? "surprise" : waste ? "teary" : reluctant ? "squeezed_cry_tears" : grudging ? "pursed"
+                boolean dullPlain = !unhappy && !liked && !harmful && !waste && entry.taste() < 30;
+                String face = guilty ? "ashamed" : harmful || spoilt ? "surprise" : waste ? "teary" : reluctant ? "squeezed_cry_tears" : grudging ? "pursed"
                         : chastenedFace != null ? chastenedFace
+                        : wasWeakHand && pleasant ? "teary_smile"
                         : guarded ? "teary" : grass && !liked ? "teary"
-                        : defiant || banditMeal ? "smug" : grateful ? "closed_smile" : liked ? "sparkle" : "happy";
+                        : dullPlain ? "bad_taste_small"
+                        : defiant || banditMeal ? "smug"
+                        : feedAnswer == FeedingResponse.Answer.BEG_MORE ? "open_drool"
+                        : grateful ? "closed_smile" : liked ? "sparkle" : "happy";
                 // A plain glad swallow shows the gladdest face this body admits now: a low body shows a small content or tearful smile, not
                 // the delight it cannot reach (FaceRules#glad); a carefree one, or one that found the food exceptionally good, still does.
                 boolean glad = chastenedFace == null && (face.equals("sparkle") || face.equals("happy"));

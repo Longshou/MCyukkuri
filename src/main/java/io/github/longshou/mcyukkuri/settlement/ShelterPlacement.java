@@ -13,6 +13,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -130,9 +131,27 @@ public final class ShelterPlacement {
 
     /** Something solid or leafy overhead of every cell of the 2x2 bed (a canopy, an overhang), as the rest check reads cover. */
     static boolean surfaceCovered(ServerLevel level, BlockPos origin) {
-        for (var cell : BlockPos.betweenClosed(origin, origin.offset(1, 0, 1)))
-            if (level.getHeight(Heightmap.Types.MOTION_BLOCKING, cell.getX(), cell.getZ()) <= cell.getY()) return false;
-        return true;
+        return surfaceRoof(level, origin) != HomesteadScore.Roof.NONE;
+    }
+
+    /** Classifies the overhead cover of a 2x2 surface bed: solid blocks over every cell beat a leaf canopy, and any open cell is NONE. */
+    static HomesteadScore.Roof surfaceRoof(ServerLevel level, BlockPos origin) {
+        boolean allSolid = true;
+        for (var cell : BlockPos.betweenClosed(origin, origin.offset(1, 0, 1))) {
+            if (!level.hasChunkAt(cell)) return HomesteadScore.Roof.NONE;
+            int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, cell.getX(), cell.getZ());
+            if (top <= cell.getY()) return HomesteadScore.Roof.NONE;
+            boolean cellSolid = false;
+            for (int y = cell.getY() + 1; y <= Math.min(top, cell.getY() + 12); y++) {
+                var state = level.getBlockState(cell.atY(y));
+                if (!state.isAir() && !state.is(BlockTags.LEAVES) && state.blocksMotion()) {
+                    cellSolid = true;
+                    break;
+                }
+            }
+            if (!cellSolid) allSolid = false;
+        }
+        return allSolid ? HomesteadScore.Roof.SOLID : HomesteadScore.Roof.LEAVES;
     }
 
     static boolean surfaceClear(ServerLevel level, BlockPos origin) {

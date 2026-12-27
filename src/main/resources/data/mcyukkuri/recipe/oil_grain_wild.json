@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "minecraft:short_grass" },
+    { "item": "minecraft:wheat_seeds" }
+  ],
+  "result": {
+    "id": "mcyukkuri:oil_grain_budget",
+    "count": 2
+  }
+}

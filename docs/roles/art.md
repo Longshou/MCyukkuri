@@ -4,6 +4,7 @@
 
 ## 复用与资源
 
+- 动手前先读[动作与长相](../../wiki/setting/motion.md)、[种族差异](../../wiki/setting/species.md)与本次题材的[设定卡](../../wiki/setting/README.md)。
 - 先查[素材目录](../../art/CATALOG.md)与 `.local/previews/` 避免重做，能复用则复用；改模型改制作源（`standards/yukkuri-library/`）并导出至 `art/`／`src/main/resources/`，不手改生成输出，参考图不打进运行包。
 - 油库里没有手，造物不带绳结、缝制或工具痕迹；专用物件风格与现有方块／物品一致。
 
@@ -23,7 +24,7 @@
 ## 交付与检查
 
 - 废除多余的生图／裁定中间关卡：作者通过离线渲染条、`export.py motion` 与 `pose_check.py` 自查无穿模、浮空与硬错误后，**直接登记到「待你查看」由用户判定**。不逐帧看片；要看动的给一段视频，图能看清的给图（用户 12-27：「不用你逐帧看了 需要用视频/动画看的就给我一段 图就能看的就给我图」）。
-- 动作包使用 `<py> scripts/export.py motion <片段> --beats F --model M [--contact TOL]` 与 `scripts/export.py --changed origin/main --write`，合并前确保 `export.py --check` 与 `gates.py --changed origin/main` 全通过；生成文件冲突只合并制作源再重导。
+- 动作包使用 `<py> scripts/export.py motion <片段> --beats F --model M [--contact TOL]` 与 `scripts/export.py --changed origin/main --write`，合并前确保 `gates.py --changed origin/main` 全通过；生成文件冲突只合并制作源再重导。用户在游玩时，`export.py`、`gates.py` 与 `preview.py video` 会由 `scripts/busy.py` 自动转交 Colab（也可用 `colab_run.py --worktree <工作树> -- <命令>` 显式指定）。
 - **登记命令**（必须用标准生成器，带 `--decision` 与 `--by "<模型> · <推理强度>"`）：
   - 表情／部件对比：`<py> scripts/preview.py faces <主题> --before-rev origin/main --decision "<看什么>" --by "<模型> · <推理强度>"`（或 `face_part_impact.py --changed origin/main --preview <主题> --before-rev origin/main --decision ... --by ...`）
   - 用户逐项通过后，负责铺开的美术包在同一提交把[表情注册表](../../standards/yukkuri-library/expressions/registry.json)中对应帧的 `approved` 更新为审阅项编号 `card`（如 `face-mouths-r6.1`）和用户所见版本的制作源提交号 `rev`。

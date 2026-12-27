@@ -129,6 +129,7 @@ URGENT_EVENTS = {
     'learned_cue_fear', 'learned_cue_owner', 'fire_fear', 'predator_swat', 'predator_cornered',
     'shelter_removed_fear', 'street_kicked', 'food_dreaded', 'treatment_panic', 'bout_fear',
     'person_came_running', 'person_struck_me', 'person_struck_kin', 'person_tool_in_hand',
+    'person_insolent_struck',
     'lifted_stranger_start', 'gripped_stranger_hold', 'kin_lift_attack',
     'boxed_fear', 'peer_retreat_fear',
 }
@@ -151,7 +152,7 @@ ANGRY_EVENTS = {
     'kin_charge', 'kin_charge_more', 'kin_stand', 'jealous_puff', 'jealous_shove',
     'corpse_guard_drive', 'corpse_guard_warn', 'corpse_eater_defiant', 'kin_died_cold', 'contest_puff_raid',
     'child_search_grumble',
-    'person_insolent_shoo', 'person_insolent_stand', 'person_young_beside', 'kin_lift_protest',
+    'person_insolent_stand', 'person_insolent_near', 'person_insolent_food', 'person_insolent_leave', 'person_insolent_refuse', 'person_young_beside', 'kin_lift_protest',
     'shelter_contest_puff',
 }
 SAD_EVENTS = {
@@ -192,7 +193,7 @@ CURIOUS_EVENTS = {
     'exam_unsure', 'junk_unsure', 'house_peek', 'unrecognized', 'question_confused',
     'cmd_lost', 'scold_contrast_dazed', 'soothe_dazed', 'wake_failed', 'carrion_look', 'corpse_eater_tempt_greedy',
     'child_search_ask_peer', 'wake_dazed', 'shaken_check',
-    'person_stranger_near', 'person_curious_watch', 'person_curious_approach',
+    'person_stranger_near', 'person_curious_watch',
     'person_keeps_following', 'person_food_in_hand', 'peer_stranger_greet', 'person_struck_peer',
 }
 PROUD_EVENTS = {
@@ -217,7 +218,7 @@ CHEERFUL_EVENTS = {
     'convoy_call', 'soothe_teary_smile', 'soothe_nuzzle', 'soothe_recovered', 'forgiven_tail', 'pet_praised', 'ask_deflect',
     'kin_lift_calm', 'owner_welcome_leap', 'quarrel_apology_answered', 'predator_meal_tasty',
     'wake_call', 'explore_rally', 'explore_depart', 'reunion_brief', 'shaken_over',
-    'person_known_near', 'person_ingratiate', 'lifted_known_start', 'lifted_known_hold', 'lifted_put_down',
+    'person_known_near', 'lifted_known_start', 'lifted_known_hold', 'lifted_put_down',
     'parent_feed_care', 'parent_accept_care', 'parent_meet_kin',
 }
 # Beat variants an event's lines are split by (the beat the pet's numbers chose); they set the voice before its event does.

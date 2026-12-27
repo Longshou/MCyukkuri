@@ -168,14 +168,14 @@ public final class SpeciesLife {
         speakNarration("narrate_" + kind);
     }
 
-    /** Theft narration: a bold thief witnessed in the act says the bold open-theft line; an unseen or non-bold one keeps the sneaky line. */
+    /** Theft narration: a bold thief witnessed in the act says the bold open-theft line; an unseen or non-bold one stays silent. */
     public void narrateTheft(boolean seen) {
         speakNarration(theftLine(entity, seen));
     }
 
-    /** The line event of a theft narration for this thief in this situation. */
+    /** The line event of a theft narration for this thief in this situation (empty when unseen or non-bold). */
     public static String theftLine(YukkuriEntity thief, boolean seen) {
-        return seen && boldThief(thief) ? "narrate_steal_bold" : "narrate_steal";
+        return seen && boldThief(thief) ? "narrate_steal_bold" : "";
     }
 
     /** A den raid is witnessed when any body outside the thief's own band saw or heard it (accomplices do not make a raid covert). */
@@ -192,7 +192,7 @@ public final class SpeciesLife {
 
     private void speakNarration(String event) {
         long now = entity.level().getGameTime();
-        if (entity.level().isClientSide || now - lastNarrate < NARRATE_COOLDOWN || entity.getRandom().nextFloat() >= NARRATE_CHANCE) return;
+        if (event.isEmpty() || entity.level().isClientSide || now - lastNarrate < NARRATE_COOLDOWN || entity.getRandom().nextFloat() >= NARRATE_CHANCE) return;
         if (NativeDialogue.choices(entity.getVariant().dialogueSpecies(), entity.speechTier(), entity.myon().quirk(), event).isEmpty()) return;
         // Incidental narration must not take the speech slot of the act's own delayed line.
         if (!entity.hasDelayedLine() && entity.speak(event)) { lastNarrate = now; narrated++; }
@@ -283,12 +283,12 @@ public final class SpeciesLife {
         if (t == 1 || t % 400 == 3) speed();
         if (t % 10 == 4) urgencySpeed();
         boolean panic = entity.isPanicking();
-        if (panic && !wasPanicking) { vomit(.25f, "fright", false); narrate("flee"); }
+        if (panic && !wasPanicking) { vomit(.25f, "fright", false); speakNarration("afraid"); }
         wasPanicking = panic;
         var stage = entity.status().reactions().threat().stage();
         if (stage != lastStage) {
             if (stage == ThreatReaction.Stage.HIDE) narrate("hide");
-            else if (stage == ThreatReaction.Stage.RETREAT) narrate("flee");
+            else if (stage == ThreatReaction.Stage.RETREAT) speakNarration(entity.getHealth() < entity.getMaxHealth() ? "hurt_flee" : "afraid");
             else if (stage == ThreatReaction.Stage.WATCH && lastStage == ThreatReaction.Stage.NONE) greetPredator();
             lastStage = stage;
         }

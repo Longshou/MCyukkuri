@@ -407,24 +407,24 @@ def ceramic_tunnel():
 
 
 def yukkuri_slide():
-    """Slide: an iron ladder up the left to a small deck, the teal chute running down to a flat run-out at the right."""
+    """Slide: plank stairs on the left, the pale worn chute curving down beside them to a flat run-out at the right."""
     i = Icon('yukkuri_slide')
-    i.rows(legend(o=(TEAL, 0), H=(TEAL, 4), h=(TEAL, 3), m=(TEAL, 2), s=(TEAL, 1), i=(IRON, 0), I=(IRON, 3), j=(IRON, 2)), [
+    i.rows(legend(o=(WOOD, 0), W=(WOOD, 1), H=(PLANK, 4), h=(PLANK, 3), m=(PLANK, 2), s=(PLANK, 1)), [
         "................",
+        ".ooooooo........",
+        ".oHHHHHHoo......",
+        ".oWWWWWohHHo....",
+        ".oHHHHHomhHHo...",
+        ".oWWWWWosmhHHo..",
+        ".oHHHHHommshHHo.",
+        ".oWWWWWosoosmhHo",
+        ".oHHHHHoo..osmho",
+        ".oWWWWWo....osho",
+        ".oHHHHHo....ommo",
+        ".oWWWWWo....osmo",
+        ".oHHHHHo....ommo",
+        ".ooooooo....oooo",
         "................",
-        "..iooooo........",
-        "..jHHHHhoo......",
-        "..joooomHho.....",
-        "..jIIIj.omHho...",
-        "..j...j..omHho..",
-        "..jIIIj...omHho.",
-        "..j...j....omHo.",
-        "..jIIIj.....omho",
-        "..j...j......oHo",
-        "..jIIIj......omo",
-        "..j...j.....ohHo",
-        "..j...j.....ihmo",
-        "..i...i.....i.oo",
         "................",
     ])
     return i
@@ -456,32 +456,31 @@ def yukkuri_trampoline():
 
 
 def yukkuri_pool():
-    """Orange-juice tub seen from the front and above: a low white-enamel washtub with a navy rolled rim and lugs, full of
-    juice (shaded under the back rim, a sheen at the left), a navy foot ring."""
+    """Orange-juice tub seen from the front and above: a low tub of wooden staves held by an iron hoop, full of juice (shaded under
+    the back rim, a sheen at the left)."""
     i = Icon('yukkuri_pool')
-    i.rows(legend(N=(SKY, 0), n=(SKY, 1), b=(SKY, 2), h=(SKY, 1), o=(WHITE, 0), W=(WHITE, 4), w=(WHITE, 3), s=(WHITE, 2),
-                  S=(WHITE, 1), K=(S.JUICE, 1), k=(S.JUICE, 2), j=(S.JUICE, 3), J=(S.JUICE, 4)), [
+    i.rows(legend(o=(WOOD, 0), H=(PLANK, 4), h=(PLANK, 3), m=(PLANK, 2), s=(PLANK, 1), i=(IRON, 0), I=(IRON, 4), j=(IRON, 2),
+                  K=(S.JUICE, 1), k=(S.JUICE, 2), q=(S.JUICE, 3), J=(S.JUICE, 4)), [
         "................",
         "................",
         "................",
         "................",
-        "....NNNNNNNN....",
-        "..NNnbbbbbbnNN..",
-        ".NnnKKKKKKKKnnN.",
-        "hNnjkJJkkkkkknNh",
-        "hNnjkkkkkkkkKnNh",
-        ".NnjjkkkkkkKKnN.",
-        "..NnnnnnnnnnnN..",
-        "..oWwwwwwwwsSo..",
-        "...oWwwwwwsSo...",
-        "....NnnnnnnN....",
-        "................",
+        "....oooooooo....",
+        "..oohHHhHHhhoo..",
+        ".ohhKKKKKKKKhho.",
+        "oHhqkJJkkkkkkhho",
+        "oHhqkkkkkkkkKhmo",
+        ".oHhqqkkkkKKhmo.",
+        "..oHHhHHhHHhmo..",
+        "..omsmmsmmsmso..",
+        "..iIIjIjjjjjji..",
+        "...osmmsmmsso...",
+        "....oooooooo....",
         "................",
     ])
     return i
 
 
-# ---- care devices -----------------------------------------------------------------------------------------------------
 def food_bowl():
     """Pet food bowl: white glazed ceramic with a red rim band, heaped with oil-grain kibble (the toilet is the teal tray)."""
     i = Icon('food_bowl')

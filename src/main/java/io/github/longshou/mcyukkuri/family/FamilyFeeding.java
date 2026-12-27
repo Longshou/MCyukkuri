@@ -177,7 +177,9 @@ final class FamilyFeeding {
     YukkuriEntity hungriestOwnChild() {
         return o.level().getEntitiesOfClass(YukkuriEntity.class,o.entity().getBoundingBox().inflate(12),this::hungryOwnChild).stream()
                 .filter(child->!o.careDecisions().refused(child,CareDecisionLedger.Need.FEED))
-                .min(Comparator.comparingDouble((YukkuriEntity child)->child.life().nutrition()).thenComparingDouble(o.entity()::distanceToSqr)).orElse(null);
+                .min(Comparator.<YukkuriEntity>comparingInt(child -> child.malnourished() ? 0 : 1)
+                        .thenComparingDouble(child -> child.life().nutrition())
+                        .thenComparingDouble(o.entity()::distanceToSqr)).orElse(null);
     }
 
     /** Read-only: whether {@link #startCare()} would begin caring for an own child right now. */
@@ -278,6 +280,19 @@ final class FamilyFeeding {
     boolean startCare() {
         if(!careReady())return false;
         return startCare(hungriestOwnChild());
+    }
+
+    /** Accepts a serving offered by a person so this parent carries it straight to a hungry young in sight. */
+    boolean takeGift(YukkuriEntity child, ItemStack one) {
+        if (one.isEmpty() || one.getCount() != 1 || !carrying().isEmpty() || !careReady()
+                || !hungryOwnChild(child) || !child.life().canReceiveCareFood(one)) return false;
+        store(one.copy());
+        careChewTicks = 0;
+        if (!startCare(child)) {
+            store(ItemStack.EMPTY);
+            return false;
+        }
+        return true;
     }
 
     private boolean startCare(YukkuriEntity child) {

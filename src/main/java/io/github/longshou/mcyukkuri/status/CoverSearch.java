@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.status;
 
+import io.github.longshou.mcyukkuri.body.RemainsRot;
 import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
@@ -46,12 +47,13 @@ public final class CoverSearch {
         var life = y.life();
         double preferred = preferredDepth(y, level);
         var home = life.homeStand();
-        if (home != null && allowed.test(home) && life.covered(home) && Sky.at(level, home) == Sky.CLEAR
+        if (home != null && allowed.test(home) && life.covered(home) && !Sky.rainOnStand(y, home)
                 && !Encounter.occupied(y, Vec3.atBottomCenterOf(home)) && life.reachable(home, false)
-                && farther(home, y, danger))
+                && farther(home, y, danger) && RemainsRot.feltPressure(y, Vec3.atBottomCenterOf(home)) <= 0)
             return new CoverChoice(home, coverDepth(level, home), preferred, 0);
         var origin = y.blockPosition();
-        int radius = TravelRange.search(y, 16);
+        // Taking cover from rain or a threat is escape, never a voluntary baby errand (TravelRange): babies search past their home tether.
+        int radius = Math.max(16, TravelRange.search(y, 16));
         var nearby = level.getEntitiesOfClass(YukkuriEntity.class, new AABB(origin).inflate(radius + 2, 4, radius + 2),
                 o -> o != y && o.isAlive() && !y.hasPassenger(o) && y.getVehicle() != o);
         record Scored(BlockPos pos, int depth, double crowd, double score) {}
@@ -64,7 +66,7 @@ public final class CoverSearch {
                 if (roof <= ry) continue;                          // open sky at this height
                 var pos = new BlockPos(x, ry, z);
                 if (!level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)) continue;
-                if (!life.dryStand(pos) || !life.covered(pos) || !TravelRange.babyDestination(y, pos)
+                if (!life.dryStand(pos) || !life.covered(pos)
                         || !FoundShelter.streetCoverFree(y, pos)) continue;
                 var owner = ShelterBlock.shelter(level, pos);
                 if (owner != null && !owner.owns(y.getUUID())) continue;
@@ -75,17 +77,28 @@ public final class CoverSearch {
                 if (!occupied && !Encounter.standFree(y, spot, spot)) continue;
                 int depth = coverDepth(level, pos);
                 double crowd = coverCrowding(y, spot, occupied, nearby);
+                double stench = RemainsRot.feltPressure(y, spot);
                 double diff = depth - preferred;
-                double score = 0.8 * Math.sqrt(pos.distSqr(origin)) + 6.0 * diff * diff + crowd;
+                double score = 0.8 * Math.sqrt(pos.distSqr(origin)) + 6.0 * diff * diff + crowd + (stench > 0 ? 40.0 * stench : 0.0);
                 candidates.add(new Scored(pos.immutable(), depth, crowd, score));
                 break;
             }
         }
         candidates.sort(Comparator.comparingDouble(Scored::score));
         if (candidates.isEmpty()) return null;
-        for (int tried = 0; tried < Math.min(8, candidates.size()); tried++) {
+        int depthLimit = Math.min(24, candidates.size());
+        for (int tried = 0; tried < depthLimit; tried++) {
             var c = candidates.get(Math.floorMod(offset + tried, candidates.size()));
             if (life.reachable(c.pos(), false)) return new CoverChoice(c.pos(), c.depth(), preferred, c.crowd());
+        }
+        // If deep-interior spots are blocked, fall back to the nearest reachable dry roof cell so nobody freezes outside in the rain.
+        if (candidates.size() > depthLimit) {
+            var nearest = new ArrayList<>(candidates.subList(depthLimit, candidates.size()));
+            nearest.sort(Comparator.comparingDouble(c -> c.pos().distSqr(origin)));
+            for (int tried = 0; tried < Math.min(8, nearest.size()); tried++) {
+                var c = nearest.get(tried);
+                if (life.reachable(c.pos(), false)) return new CoverChoice(c.pos(), c.depth(), preferred, c.crowd());
+            }
         }
         return null;
     }

@@ -65,6 +65,7 @@ public final class PetScenes {
                 || !y.speakCueTo(BadgeSocial.reactionLine(y, event, look), null, 2, listener)) return false;
         var line = NativeDialogue.byKey(y.getDialogueKey());
         return line != null && (line.events().contains(event)
+                || line.events().contains("redeye_sound")
                 || line.events().contains(SpeechAddress.toward(event, y.humanRelation(listener))));
     }
 

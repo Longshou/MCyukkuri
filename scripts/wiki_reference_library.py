@@ -182,6 +182,9 @@ def check():
     assert len(sources) == len(data["sources"]), "Duplicate source IDs"
     for sid, source in sources.items():
         count = sum(row["source_id"] == sid for row in data["images"])
+        if source.get("pictures_removed"):  # the user did not want these drawings; the text record stays
+            assert not count, f"Pictures of a removed work: {sid}"
+            continue
         excluded = sum(1 for index in source.get("excluded_images", []) if index <= min(source["limit"], source["available_images"]))
         assert count == min(source["limit"], source["available_images"]) - excluded, f"Incomplete source: {sid}"
     for row in data["images"]:

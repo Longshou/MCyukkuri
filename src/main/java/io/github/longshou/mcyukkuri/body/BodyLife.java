@@ -433,6 +433,8 @@ public final class BodyLife {
             if(entity.isAlive())entity.mind().wounded(entity.fightsOn(),hit.source().getEntity(),loss);
             // Human staff never break a bystander by their own violence; the player still can.
             witnessInjury(hit.source().getEntity() instanceof HumanNpc,hit.source().getEntity(),loss);
+        }else if(!settled&&entity.operations().settlingFlick()&&entity.isAlive()){
+            entity.mind().wounded(entity.fightsOn(),hit.source().getEntity(),loss);
         }
         if(outcome!=InjuryModel.Outcome.NONE){
             coreHurt=true;
@@ -564,7 +566,7 @@ public final class BodyLife {
         if(toxin>0&&ticks%400==0)toxin--;
         if(ticks%20==0)updateMobility();
         boolean open=wounds.stream().anyMatch(BodySigns::open);
-        if(burns>0&&ticks%400==0){if(life.hygiene()>=40&&life.nutrition()>=30){if(healBurn())life.spendNutrition(1);}else if(burns>=4)damage(.5f,"burn");}
+        if(burns>0&&ticks%400==0){if(life.hygiene()>=40&&life.nutrition()>=30){if(entity.getRandom().nextFloat()<entity.conditions().effects().heal()&&healBurn())life.spendNutrition(1);}else if(burns>=4)damage(.5f,"burn");}
         if(wound>0&&ticks%200==0){
             var leaking=wounds.stream().filter(w->w.leakLoss()>0).toList();
             float total=0;for(var cut:leaking)total+=cut.leakLoss();
@@ -581,8 +583,9 @@ public final class BodyLife {
             }
         }
         // Severe wounds do not heal naturally; orange juice treats all grades.
-        if(wound>0&&ticks%400==0&&life.nutrition()>=30&&life.hygiene()>=30)healMild();
-        if(!open&&mold<3&&!sick()&&ticks%600==0&&life.nutrition()>50&&entity.getHealth()<entity.getMaxHealth()){
+        if(wound>0&&ticks%400==0&&life.nutrition()>=30&&life.hygiene()>=30&&entity.getRandom().nextFloat()<entity.conditions().effects().heal())healMild();
+        if(!open&&mold<3&&!sick()&&ticks%600==0&&life.nutrition()>50&&entity.getHealth()<entity.getMaxHealth()
+                &&entity.getRandom().nextFloat()<entity.conditions().effects().regen()){
             if(life.spendNutrition(4))entity.heal(1);
         }
         if(previousToxin>=SICK_TOXIN&&toxin<SICK_TOXIN)GameplayLog.event(entity,"body","toxin sickness cleared; toxin {} -> {}",previousToxin,toxin);

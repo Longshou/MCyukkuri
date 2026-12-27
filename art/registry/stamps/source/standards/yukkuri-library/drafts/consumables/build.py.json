@@ -11,13 +11,13 @@
     "standards/yukkuri-library/drafts/care-props/small.py": "2cda2a276fb95f2fd05259b64cc568901c5d7ddd",
     "standards/yukkuri-library/drafts/care-props/supplies.py": "16abc2cf188562df5ca503cf26078c2a83898e4e",
     "standards/yukkuri-library/drafts/consumables/build.py": "799ff926d08900aab39a2fbf98e038e9d370165d",
-    "standards/yukkuri-library/drafts/item-icons/draw.py": "b7925def509a65461b1a801b96ed16197f320e6e",
+    "standards/yukkuri-library/drafts/item-icons/draw.py": "20d4ed788987bc38382dc6a9a27e04200278a0a3",
     "standards/yukkuri-library/drafts/operation-tools/icons.py": "6646266b25c9d5adc4b4f69f36cbc89047888484"
   },
   "inputs": {
     "buckets": {
       "art/props/": "3ce4a5e72a68ded7adab96d5e541e6ddb201033acfbc0d1c92b3651a44215788",
-      "art/props/item-icons/": "ed7b2731e058e46315714d7c6c8000402b9057f94f332963f9ab6525cdbaf701",
+      "art/props/item-icons/": "c9e4b1ffb13d3dedc16454e0e84118571c086c8cdb2d8cd6608ecd994cafc0c9",
       "standards/yukkuri-library/drafts/block-props/": "7e9165f47e1b38d33cd507a000b1a1ce51ab68b8a9d82df68a54c34cdc2f758e",
       "standards/yukkuri-library/drafts/care-props/": "04e46d2e5c13ea206c56e067850166403cbb5a23ee668b829d61f8e9ffe533a7",
       "standards/yukkuri-library/drafts/item-icons/": "4dfcb0c8c1d84b616d92cc82a9e3a5146233281e544bb8abda9550cb426a8bcf"
@@ -34,19 +34,19 @@
   "reads": {
     "files": {
       "art/props/palette.json": "14f5c90a553e6e049880502e1004b37d73254283",
-      "src/main/resources/assets/mcyukkuri/lang/en_us.json": "9a680250f1c600d9ca5c4558f87aac790a0e89d9",
-      "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "15bfc8845bf4e87f195e4d0709821fc985cfd582"
+      "src/main/resources/assets/mcyukkuri/lang/en_us.json": "39f5909da87b1e7ecc78d68b4de8e826dd51fd9f",
+      "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "ee4d64c915d3b46bd419f8935a39a3359eebef5b"
     }
   },
   "listed": {},
   "producers": {
-    "source:standards/yukkuri-library/drafts/item-icons/draw.py": "5e123d2074af5512"
+    "source:standards/yukkuri-library/drafts/item-icons/draw.py": "316d9d1747415031"
   },
   "ledger": {
     "path": "art/props/consumables/manifest.json",
     "kind": "manifest_files",
-    "blob": "bf160535a7586c0a7972ee70216b337ce5e7595e",
-    "inputs_digest": "15f3a14f179fd713cb396e931b792bb7aab4f5dbc4a6e31f2d32a2baa0874793",
+    "blob": "31be7deb474804fc0c0f759c054ae2528986ad64",
+    "inputs_digest": "5b0a5d0f6113e275b833f0a6353ce5eec613751955c340820c16308bb0344d1a",
     "outputs_digest": "7a6053d911bc7789ddaa2ab1dbd4e8e85ebe08a6f86325768095f0f34b5a8aa3"
   }
 }

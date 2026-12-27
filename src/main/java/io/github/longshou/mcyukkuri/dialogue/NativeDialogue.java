@@ -246,7 +246,8 @@ public final class NativeDialogue {
                     "newborn_hurt_fear", "red_eye_omen", "witnessed_attack", "learned_witness_fear",
                     "learned_cue_fear", "learned_cue_owner", "fire_fear", "predator_swat", "predator_cornered",
                     "shelter_removed_fear", "street_kicked",
-                    "person_came_running", "person_struck_me", "person_struck_kin", "person_struck_friend", "person_struck_known",
+                    "person_came_running", "person_slip_cry", "person_struck_me", "person_struck_kin", "person_struck_friend", "person_struck_known",
+                    "person_insolent_struck",
                     "lifted_stranger_start", "gripped_stranger_hold", "kin_lift_attack" -> 3; // sole_burned: the hot-foot cry must not be cut by the same hit's wounded; leak: the involuntary accident outranks the urge line it follows
             // Seeing newborns unexpectedly after missing the birth, and the play-equipment too-big opening beats.
             case "late_birth_surprise" -> 3;
@@ -331,7 +332,7 @@ public final class NativeDialogue {
                          "lead_spent", "lead_stranger_on", "lead_stranger_off", "lead_stranger_look",
                          "wait_impatient", "wait_quiet", "yield_pass", "lane_blocked", "lane_blocked_sleep", "lane_giveup" -> 2; // all leash and lane-wait lines rank 2: they never block or cut a hurt or distress line (rank 3)
             // These lines answer an event as it happens.
-            case "thing_san", "treasure_stolen", "narrate_steal", "narrate_steal_bold", "narrate_flee", "narrate_hide", "doll_talk",
+            case "thing_san", "treasure_stolen", "narrate_steal_bold", "narrate_hide", "doll_talk",
                  "contest_faceoff", "contest_tussle", "contest_won_food", "contest_won_bed", "contest_won_toy", "contest_lost",
                  "contest_yield_polite", "contest_thanks", "contest_yield_complain", "contest_puff", "contest_puff_raid", "contest_puff_fold", "contest_threat",
                  "contest_won_doll",
@@ -345,10 +346,10 @@ public final class NativeDialogue {
                  "territory_yield_fear", "treatment_panic", "bout_fear", "learned_nest_safe",
                  "disowned_alone", "toilet_accident", "forage_gave_up", "dish_wait_giveup",
                  "shelter_contest_puff", "gulp_sick",
-                 "person_stranger_near", "person_curious_watch", "person_insolent_shoo",
+                 "person_stranger_near", "person_curious_watch",
                  "person_known_near", "person_keeps_following", "person_young_beside",
                  "person_tool_in_hand", "person_sent_off", "person_food_in_hand",
-                 "person_curious_approach", "person_ingratiate", "person_insolent_stand",
+                 "person_insolent_stand", "person_insolent_near", "person_insolent_food", "person_insolent_leave", "person_insolent_refuse",
                  "kin_lift_follow", "kin_lift_protest", "kin_lift_plead", "kin_lift_dare_not",
                  "lifted_stranger_hold", "lifted_known_start", "lifted_known_hold", "lifted_put_down",
                  "peer_stranger_greet", "owner_slight", "boxed_fear", "peer_retreat_fear", "person_struck_peer",
@@ -373,6 +374,7 @@ public final class NativeDialogue {
                  "sibling_stepin_plea_elder", "sibling_stepin_plea_younger", "sibling_stepin_soothed", "sibling_stepin_rebuffed",
                  "parent_stepin_soothe_elder", "parent_stepin_soothe_younger", "parent_stepin_nudge", "parent_stepin_ignore",
                  "mold_itch", "mold_self_aware", "mold_notice_unaware", "mold_shun_unaware",
+                 "malnutrition_start", "malnutrition_recover",
                  "keep_child", "drive_child_tearful", "drive_child_cold", "left_ashore_warm", "left_ashore_cold", "mold_sorrow_mate",
                  "drive_child_tearful_left", "drive_child_cold_left", "left_ashore_again_warm", "left_ashore_again_cold",
                  "left_ashore_last_warm", "left_ashore_last_cold", "wait_calm", "wait_ferry",

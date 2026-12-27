@@ -27,7 +27,6 @@ import io.github.longshou.mcyukkuri.pose.BraidClearance;
 import io.github.longshou.mcyukkuri.pose.BrimTip;
 import io.github.longshou.mcyukkuri.pose.ContactBounds;
 import io.github.longshou.mcyukkuri.entity.presentation.Moments;
-import io.github.longshou.mcyukkuri.entity.presentation.PresentationFit;
 import io.github.longshou.mcyukkuri.pose.Overlays;
 import io.github.longshou.mcyukkuri.pose.PaperTent;
 import io.github.longshou.mcyukkuri.pose.LipGrip;
@@ -68,7 +67,6 @@ import io.github.longshou.mcyukkuri.headwear.JunkHeadwear;
 import io.github.longshou.mcyukkuri.headwear.WornHatGeometry;
 import io.github.longshou.mcyukkuri.mind.ExcitedLeak;
 import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife;
-import io.github.longshou.mcyukkuri.social.CharacterWords;
 import io.github.longshou.mcyukkuri.status.Marks;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -77,7 +75,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -160,11 +157,6 @@ public final class YukkuriModel {
     private WallYield wallYield,wallTurns;
     private boolean wallYieldChecked;
     private final Matrix4f wallFrame=new Matrix4f();
-    /** Ears and tails by feeling (ChenBodyLanguage) for the Chens; one motion per drawn entity. */
-    private ChenBodyLanguage bodyLanguage;
-    private boolean bodyLanguageChecked;
-    private final Map<String,Boolean> clipsWithTails=new HashMap<>();
-    private static final WeakHashMap<YukkuriView,ChenBodyLanguage.Motion> bodyMotions=new WeakHashMap<>();
     /** Lock follow-through (HairSim) for the forms with hand-like lock chains; one state per drawn entity. */
     private HairSim hairSim;
     private boolean hairSimChecked;
@@ -248,6 +240,10 @@ public final class YukkuriModel {
     }
 
     void poseFingerprint(String value) { poseFingerprint = value; }
+    String sampledClip() { return sampledClip == null ? "" : sampledClip; }
+    float sampledTime() { return sampledTime; }
+    float sampledDuration() { var clip = sampledClip == null ? null : clips.get(sampledClip); return clip == null ? 0f : clip.duration; }
+    boolean sampledLoop() { var clip = sampledClip == null ? null : clips.get(sampledClip); return clip != null && clip.loop; }
 
     /** Snapshot before renderLiving clears its transient inputs; no animation is sampled here. */
     public JsonObject capturePose(boolean accessory, int hairLoss) {
@@ -413,6 +409,9 @@ public final class YukkuriModel {
     }
     /** The share of its full size the food at the lips has left in the clip last drawn. */
     float serving(){return clips.get(sampledClip).pair.serving(sampledTime);}
+    /** The clip drawn last and where it stood (seconds). */
+    String drawnClip(){return sampledClip;}
+    float drawnSeconds(){return sampledTime;}
     private final BraidPose braidPose=new BraidPose(this);
     private float boardingPitch=Float.NaN,boardingRoll,boardingSquash=1,boardingYaw;
     /** Bend a Marisa's braid to {@code tip} (model units) with this share of the clip's braid, for this render; null lets it go. */
@@ -1458,8 +1457,6 @@ public final class YukkuriModel {
         if(Float.isFinite(boardingPitch)){
             Overlays.boarding(pose[rootBone()],boardingPitch,boardingRoll,boardingSquash,boardingYaw);
         }
-        var says=entity==null?null:bodyMotion(entity,partial);
-        if(says!=null)bodyLanguage.lay(says,pose);
         composeWorld();
         bowing=pregnancyBelly<=.001f?trunk:delivery==null?MouthPlacement.bow(id,pregnancyBelly):null;
         if(care!=null&&care.mouth!=null&&trunk==null&&drawn.pair.approach()!=null){
@@ -1532,9 +1529,7 @@ public final class YukkuriModel {
                     if (clear) observe = null; // The tested bounds already describe the draw.
                 }
                 if (!clear) {
-                    if(says!=null)bodyLanguage.lift(says,pose);
                     bridge.takeContactFrame(fitted);
-                    if(says!=null)bodyLanguage.lay(says,pose);
                     bridgeWeight = bridge.weight;
                     if (!allowPuff) bridge.puff = 0;
                     puffAmount = bridge.puff;
@@ -1785,28 +1780,6 @@ public final class YukkuriModel {
      * world blocks) carries the body's travel and turning into the locks' inertia; a pause holds them, a gap restarts, and an
      * entity too far away or beyond the nearest-entities cap ({@link HairLod}) shows its posed locks.
      */
-    /** Her ears and tails at this frame, or null for a form that has none. The tails are the clip's own while it moves them, a child sits on
-     *  one, or something is wrapped round, holds or fastens her body. */
-    private ChenBodyLanguage.Motion bodyMotion(YukkuriView entity,float partial){
-        if(!bodyLanguageChecked){bodyLanguageChecked=true;bodyLanguage=ChenBodyLanguage.of(id,bones);}
-        if(bodyLanguage==null)return null;
-        var motion=bodyMotions.computeIfAbsent(entity,key->new ChenBodyLanguage.Motion(key.getUUID().hashCode()));
-        double now=(entity.level().getGameTime()+(double)partial)/20;
-        var face=PresentationFit.RULES.faces().get(entity.getExpressionId());
-        var nature=Arrays.stream(entity.moodReadout().getIntArray("character")).mapToObj(word->CharacterWords.byId(word).name().toLowerCase(Locale.ROOT)).toList();
-        var feeling=face==null?ChenBodyLanguage.feeling(sampledClip,"",List.of(),0,nature)
-                :ChenBodyLanguage.feeling(sampledClip,face.family(),face.tags(),face.intensity(),nature);
-        if(entity.visibleStiff()){bodyLanguage.hold(motion,now,feeling);return motion;}
-        String contact=entity.contactPose();
-        boolean free=wear==0&&(contact.equals("NONE")||contact.equals("SLIDE"))&&!clipsWithTails.computeIfAbsent(sampledClip,this::movesTails);
-        bodyLanguage.step(motion,now,feeling,free&&carryCurlLeft==0,free&&carryCurlRight==0);
-        return motion;
-    }
-    private boolean movesTails(String clip){
-        return ChenBodyLanguage.keepsTails(clip)||clips.get(clip).tracks.stream().anyMatch(track->track.offset==3&&bodyLanguage.tailBone(track.bone)
-                &&Arrays.stream(track.keys).anyMatch(key->Math.abs(key[1])+Math.abs(key[2])+Math.abs(key[3])>1));
-    }
-
     private void simulateHair(YukkuriView entity,PoseStack stack,float partial){
         if(!hairSimChecked){
             hairSimChecked=true;int n=parts.size();var names=new String[n];var starts=new int[n];var counts=new int[n];
@@ -1896,7 +1869,7 @@ public final class YukkuriModel {
             }
             drawingWoundedBody=false;
             setExpression(expression);
-            drain=entity.aftermathDrain();
+            drain=entity.dryGrade();
             float health=entity.getMaxHealth()<=0?1:Math.clamp(entity.getHealth()/entity.getMaxHealth(),0,1);
             adultStatePose=adultPose;
             hatMotion=entity.hatMotion();

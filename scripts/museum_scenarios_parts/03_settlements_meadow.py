@@ -295,6 +295,79 @@ add('care_attitude', 'meadow', '照料时的态度：洗涤与油粮', '照料�
                r'\[meal\][^\n]* swallowed item=mcyukkuri:oil_grain_premium '],
                verify=_dirt_snub_verify, verify_trace=True))
 
+add('food_table', 'meadow', '食物表与多种喂食方式', '食物表与多种喂食方式',
+    '面前三只性格不同的成体（左起：胆怯谨慎的爱丽丝、温柔有礼的灵梦与她的饿宝宝、大胆贪吃的魔理沙），脚前摆着六种食物（嫩草、苹果、甜浆果、棕蘑菇、布丁、超辣油粮）和一个空食盆。',
+    '约 1–3 分钟', [
+        yk('alice', -6, 0, 'food_shy', uuid=uid('food_table', 'shy'), nutrition=50, boldness=15, friendliness=45, self_control=55, picky=70, yaw=180, lead=True, label='胆小谨慎·爱丽丝'),
+        yk('reimu', 0, 0, 'food_polite', uuid=uid('food_table', 'polite'), nutrition=56, boldness=50, friendliness=88, attachment=80, self_control=78, picky=45, yaw=180, label='温柔亲油·灵梦'),
+        yk('reimu', 2, 0, 'food_child', uuid=uid('food_table', 'child'), stage='baby', nutrition=24, yaw=180, label='饿宝宝'),
+        f'yukkuri scenario kin {sel("food_polite")} {sel("food_child")} false',
+        yk('marisa', 6, 0, 'food_bold', uuid=uid('food_table', 'bold'), nutrition=52, boldness=88, friendliness=20, self_control=20, picky=40, yaw=180, label='大胆贪吃·魔理沙'),
+        item('minecraft:short_grass', 1, -5, 2.5, name='ft_grass'),
+        item('minecraft:apple', 1, -3, 2.5, name='ft_apple'),
+        item('minecraft:sweet_berries', 1, -1, 2.5, name='ft_berry'),
+        item('minecraft:brown_mushroom', 1, 1, 2.5, name='ft_mush'),
+        item('mcyukkuri:custard_pudding', 1, 3, 2.5, name='ft_pudding'),
+        item('mcyukkuri:spicy_grain', 1, 5, 2.5, name='ft_spicy'),
+        block(0, 0, 4, 'mcyukkuri:food_bowl'),
+    ], give=[
+        'minecraft:spyglass', 'mcyukkuri:custard_pudding 4', 'mcyukkuri:sweet_candy 4',
+        'minecraft:apple 8', 'mcyukkuri:oil_grain_regular 8', 'minecraft:short_grass 4', 'mcyukkuri:spicy_grain 2',
+    ], env=DAY, vantage=(0, 11),
+    reads=[(label, f'yukkuri status {sel(n)} raw') for n, label in [
+        ('food_shy', '读胆小爱丽丝'), ('food_polite', '读亲油灵梦'), ('food_child', '读幼体'), ('food_bold', '读贪吃魔理沙')]],
+    smoke=dict(ticks=320, forbid=[], commands=[
+        (40, f'yukkuri scenario care_click {sel("food_bold")} premium_grain'),
+        (45, f'yukkuri scenario care_click {sel("food_polite")} premium_grain'),
+        (140, f'yukkuri scenario care_click {sel("food_shy")} budget_grain'),
+    ], expect=[
+        r'\[meal\][^\n]* swallowed item=',
+        r'\[meal\][^\n]* remembered good_food ',
+        r'\[meal\][^\n]* feed_response ',
+    ]))
+
+
+_mal_sick, _mal_well = (_uuid_text('malnutrition_care', n) for n in ('sick', 'well'))
+
+
+def _malnutrition_care_verify(window):
+    if not re.search(rf'\[body\][^\n]*uuid={_mal_sick}[^\n]* condition malnutrition false->true\b', window):
+        return 'mal_sick must enter malnutrition at setup'
+    if not re.search(rf'\[body\][^\n]*uuid={_mal_sick}[^\n]* condition malnutrition true->false\b', window):
+        return 'mal_sick must recover from malnutrition after sustained premium feeding'
+    if re.search(rf'\[body\][^\n]*uuid={_mal_well}[^\n]* condition malnutrition false->true\b', window):
+        return 'mal_well must stay healthy throughout'
+    return None
+
+
+add('malnutrition_care', 'meadow', '营养不良对比与调理恢复', '营养不良对比与恢复',
+    '左边的灵梦营养不良（干皱脸、肤色发灰略窄、卡片显示「营养不良」，无档位），右边的灵梦健康饱满，方便并排对比。'
+    '给左边的灵梦喂高级油粮或苹果保持营养≥75并让它在丝绒窝休息，可看到她逐步恢复；用 /tick rate 60 加快观察。',
+    '约 5 分钟（可加速）', [
+        *shed(-3, -4), block(-3, 0, -4, 'mcyukkuri:velvet_nest[facing=south]'),
+        *shed(3, -4), block(3, 0, -4, 'mcyukkuri:velvet_nest[facing=south]'),
+        yk('reimu', -3, 0, 'mal_sick', uuid=uid('malnutrition_care', 'sick'), yaw=0,
+           nutrition=70, energy=85, boldness=50, friendliness=75, attachment=75, label='营养不良·灵梦'),
+        yk('reimu', 3, 0, 'mal_well', uuid=uid('malnutrition_care', 'well'), yaw=0,
+           nutrition=85, energy=85, boldness=50, friendliness=75, attachment=75, label='健康·灵梦'),
+        *own('mal_sick'), *own('mal_well'),
+        home('mal_sick', -3, -4), home('mal_well', 3, -4),
+        item('mcyukkuri:oil_grain_premium', 1, -3, 1.8, name='mal_grain_a'),
+        item('minecraft:apple', 1, -2.4, 2.1, name='mal_apple_a'),
+    ], give=['minecraft:spyglass', 'mcyukkuri:oil_grain_premium 16', 'minecraft:apple 16'],
+    env=DAY, vantage=(0, 8),
+    late=[f'yukkuri status set {sel("mal_sick")} health.malnutrition 20.5'],
+    reads=[('读营养不良灵梦', f'yukkuri status {sel("mal_sick")} raw'),
+           ('读健康灵梦', f'yukkuri status {sel("mal_well")} raw')],
+    smoke=dict(ticks=5800, forbid=[r'\[body\][^\n]* death settled\b'], commands=[
+        (40, f'yukkuri scenario care_click {sel("mal_sick")} premium_grain'),
+        (2800, f'yukkuri scenario care_click {sel("mal_sick")} premium_grain'),
+    ], expect=[
+        r'\[body\][^\n]* condition malnutrition false->true\b',
+        r'\[meal\][^\n]* swallowed item=mcyukkuri:oil_grain_premium ',
+        r'\[body\][^\n]* condition malnutrition true->false\b',
+    ], verify=_malnutrition_care_verify))
+
 
 _wash_t, _wash_b = (_uuid_text('pet_wetcloth', n) for n in ('timid', 'bold'))
 
@@ -1038,7 +1111,7 @@ add('pred_toilet', 'meadow', '捕食种上厕所与地面排便', '捕食种上�
                forbid=[r'\[body\][^\n]* in wall', r'\[body\][^\n]* death settled']))
 
 
-_PA_NAMES = ('curious', 'owned', 'clever', 'cocky', 'wild_shy', 'timid_stray')
+_PA_NAMES = ('wild_mom', 'wild_dad', 'wild_baby', 'wild_shy', 'wild_insolent', 'wild_starving', 'stray', 'owned')
 _PA_IDS = {name: uid('person_attitudes', name) for name in _PA_NAMES}
 _PA_TXT = {name: _uuid_text('person_attitudes', name) for name in _PA_NAMES}
 
@@ -1052,59 +1125,83 @@ def _pa_steps(start_tick, x0, z0, x1, z1, speed_bps):
 
 
 def _person_attitudes_verify(log):
-    run_at = log.find('MCYATT_RUN_BEGIN')
-    if run_at < 0:
-        return 'missing MCYATT_RUN_BEGIN marker'
-    walk_window = log[:run_at]
+    food_at = log.find('MCYATT_FOOD_BEGIN')
+    strike_at = log.find('MCYATT_STRIKE_BEGIN')
+    if food_at < 0 or strike_at < 0:
+        return 'missing MCYATT_FOOD_BEGIN or MCYATT_STRIKE_BEGIN marker'
+    walk_window = log[:food_at]
     if re.search(r'\[person\][^\n]* person stirs why=rush ', walk_window):
         return 'normal walk (4.3 b/s) triggered a rush stir'
-    run_window = log[run_at:]
-    if not re.search(r'\[person\][^\n]* person stirs why=rush ', run_window):
-        return 'sprint (5.6 b/s) did not trigger a rush stir'
-    attitudes = set(re.findall(r'\[person\][^\n]* attitude \w+ -> (\w+) ', log))
-    if len(attitudes) < 2:
-        return f'expected distinct attitudes across the six bodies, got {sorted(attitudes)}'
-    if not re.search(r'\[social\][^\n]* human (?:curious approach|ingratiate|insolent shoo) ', log):
-        return 'expected at least one curious, ingratiate, or insolent act'
+    # Wild avoidance is the normal case: ordinary wild members avoid, while the insolent one insults and the owned one greets.
+    answers = {}
+    for who, answer in re.findall(r'\[social\][^\n]*uuid=(\S+) [^\n]*human meet target=\S+ answer=(\w+)', walk_window):
+        answers.setdefault(who, answer)
+    wild_ordinary = ('wild_mom', 'wild_dad', 'wild_baby', 'wild_shy')
+    avoided = sum(answers.get(_PA_TXT[n]) == 'AVOID' for n in wild_ordinary)
+    if avoided < 2:
+        return f'expected ordinary wild family members to avoid, got { {k: answers.get(_PA_TXT[k]) for k in _PA_NAMES} }'
+    if answers.get(_PA_TXT['wild_insolent']) != 'INSULT':
+        return f'expected wild_insolent to insult, got {answers.get(_PA_TXT["wild_insolent"])}'
+    if answers.get(_PA_TXT['owned']) != 'GREET':
+        return f'expected owned to greet, got {answers.get(_PA_TXT["owned"])}'
+    # After food is held out, the starving one should pluck up courage to beg.
+    if not re.search(rf'\[forage\][^\n]*uuid={_PA_TXT["wild_starving"]}[^\n]*hungry beg started', log[food_at:]):
+        return 'wild_starving never began begging after food was held out'
+    # After the blow on the insolent one, its courage collapses into crying/begging or flight with person_insolent_struck.
+    if not re.search(rf'\[threat\][^\n]*uuid={_PA_TXT["wild_insolent"]}[^\n]*struck stance=(?:PLEAD|FLEE)', log[strike_at:]):
+        return 'wild_insolent did not collapse into PLEAD or FLEE when struck'
     return None
 
 
-_pa_walk = _pa_steps(60, 0, 12, 0, 4.5, 4.3)
-_pa_run = _pa_steps(160, 0, 10, 0, 3.0, 5.6)
-add('person_attitudes', 'meadow', '林边草地六种性情与身份面对你：走近、跑近与挨打', '六种态度面对你',
-    '林边开阔草地上站着六只性格与身份不同的油库里：友善好奇的流浪灵梦、有主有礼貌的妖梦、机灵警惕的野生爱丽丝、嚣张嘴臭的野生魔理沙、胆小怕生的野生帕秋莉、胆小想讨好的流浪橙。'
-    '你可以自己走近、疾跑冲近，再空手轻打嚣张的魔理沙一下，看它们各自怎样分阶段反应。',
-    '约 30 秒，按步骤操作', [
-        yk('reimu', -4.5, 0, 'pa_curious', uuid=_PA_IDS['curious'], label='友善好奇·流浪', nutrition=90, energy=95, social_wait=0,
-           boldness=75, friendliness=85, intelligence=75, self_control=60, attachment=65, yaw=0, lead=True,
+# Step 1: normal walk up toward the wild family in the grass; Step 2: stand still; Step 3: hold food; Step 4: strike the insolent one.
+_pa_walk = _pa_steps(60, 0, 12, 0, 2.2, 4.3)
+_pa_kin = f'Mother:{uuid_nbt(_PA_IDS["wild_mom"])},Father:{uuid_nbt(_PA_IDS["wild_dad"])}'
+add('person_attitudes', 'meadow', '野生一家、嚣张油、饿急油与流浪/有主对照', '遇人态度：野生躲避为主',
+    '草坡窝前住着一家野生油库里（父母与孩子、一只胆小帕秋莉，数值按野生常态抽取），旁有嚣张的野生魔理沙和饿极的野生橙；右侧略远是流浪爱丽丝与有主妖梦。'
+    '正常走近时多数野生油会避开、回窝或躲到亲油身后；嚣张的会骂「粪人类／粪奴隶」，饿极的在没找到食物时才鼓起勇气分段讨食；有主的礼貌问候，流浪的保持较近距离观望。',
+    '约 45 秒，按步骤操作', [
+        *shed(0, -6, half=2),
+        block(0, 0, -6, 'mcyukkuri:straw_nest[facing=south]'),
+        block(-3, 0, -3, 'minecraft:poppy'), block(2, 0, -4, 'minecraft:dandelion'), block(-2, 0, -1, 'minecraft:dandelion'),
+        yk('reimu', -1.2, -2.6, 'pa_wild_mom', uuid=_PA_IDS['wild_mom'], label='野生母油', social_wait=0,
+           boldness=48, friendliness=54, intelligence=52, self_control=55, attachment=72, yaw=0, lead=True,
+           kin=f'Partner:{uuid_nbt(_PA_IDS["wild_dad"])}', **pair_ready()),
+        yk('reimu', 1.2, -2.4, 'pa_wild_dad', uuid=_PA_IDS['wild_dad'], label='野生父油', social_wait=0,
+           boldness=64, friendliness=46, intelligence=56, self_control=49, attachment=64, yaw=0,
+           kin=f'Partner:{uuid_nbt(_PA_IDS["wild_mom"])}', **pair_ready()),
+        yk('reimu', -0.2, -3.2, 'pa_wild_baby', uuid=_PA_IDS['wild_baby'], stage='child', label='野生小油', nutrition=85, energy=95, social_wait=0,
+           boldness=34, friendliness=58, intelligence=42, self_control=48, attachment=78, yaw=0, kin=_pa_kin),
+        yk('patchouli', -3.2, -1.2, 'pa_wild_shy', uuid=_PA_IDS['wild_shy'], label='胆小·野生', nutrition=82, energy=95, social_wait=0,
+           boldness=24, friendliness=50, intelligence=62, self_control=60, attachment=55, yaw=0),
+        yk('marisa', 2.8, -0.8, 'pa_wild_insolent', uuid=_PA_IDS['wild_insolent'], label='嚣张·野生', nutrition=85, energy=95, social_wait=0,
+           boldness=90, friendliness=16, intelligence=45, self_control=18, attachment=22, yaw=0),
+        yk('chen', 0.2, -0.2, 'pa_wild_starving', uuid=_PA_IDS['wild_starving'], label='饿极·野生', nutrition=12, energy=90, social_wait=0,
+           boldness=50, friendliness=52, intelligence=46, self_control=42, attachment=55, yaw=0),
+        yk('alice', 7.0, 0.2, 'pa_stray', uuid=_PA_IDS['stray'], label='流浪', nutrition=82, energy=95, social_wait=0,
+           boldness=52, friendliness=55, intelligence=62, self_control=60, attachment=55, yaw=-30,
            extra='YukkuriPet:{TownRoots:1b}'),
-        yk('myon', -1.8, -1.5, 'pa_owned', uuid=_PA_IDS['owned'], label='有主礼貌', nutrition=90, energy=95, social_wait=0,
-           boldness=55, friendliness=75, intelligence=65, self_control=85, attachment=75, yaw=0),
+        yk('myon', 4.6, 2.2, 'pa_owned', uuid=_PA_IDS['owned'], label='有主礼貌', nutrition=85, energy=95, social_wait=0,
+           boldness=55, friendliness=75, intelligence=65, self_control=85, attachment=75, yaw=-45),
         f'data modify entity {sel("pa_owned")} {OWNED} set value {{Use:"companion",OwnerKind:"npc",Owner:{uuid_nbt(uid("person_attitudes", "keeper"))}}}',
-        yk('alice', 1.8, -1.5, 'pa_clever', uuid=_PA_IDS['clever'], label='机灵谨慎·野生', nutrition=90, energy=95, social_wait=0,
-           boldness=55, friendliness=50, intelligence=92, self_control=70, attachment=45, yaw=0),
-        yk('marisa', 4.5, 0, 'pa_cocky', uuid=_PA_IDS['cocky'], label='嚣张嘴臭·野生', nutrition=90, energy=95, social_wait=0,
-           boldness=92, friendliness=18, intelligence=45, self_control=20, attachment=20, yaw=0),
-        yk('patchouli', -3.0, -3.5, 'pa_wild_shy', uuid=_PA_IDS['wild_shy'], label='胆小怕生·野生', nutrition=90, energy=95, social_wait=0,
-           boldness=20, friendliness=50, intelligence=55, self_control=65, attachment=55, yaw=0),
-        yk('chen', 3.0, -3.5, 'pa_timid_stray', uuid=_PA_IDS['timid_stray'], label='胆小讨好·流浪', nutrition=90, energy=95, social_wait=0,
-           boldness=15, friendliness=55, intelligence=45, self_control=50, attachment=60, yaw=0,
-           extra='YukkuriPet:{TownRoots:1b}'),
-    ], env=DAY, vantage=(0, 12, 180, 12),
-    reads=[('读六只态度', 'yukkuri status @e[tag=scn,type=#mcylab:yukkuri,distance=..20]')],
-    smoke=dict(ticks=520, verify=_person_attitudes_verify,
+    ], env=DAY, vantage=(1, 13, 180, 12),
+    at_spawn=[home('pa_wild_mom', 0, -6), home('pa_wild_dad', 0, -6), home('pa_wild_baby', 0, -6)],
+    give=['minecraft:apple 16'],
+    reads=[('读八只态度', 'yukkuri status @e[tag=scn,type=#mcylab:yukkuri,distance=..24]')],
+    smoke=dict(ticks=900, verify=_person_attitudes_verify,
                commands=[
                    (10, 'execute positioned ~0 ~ ~12 run yukkuri scenario tool_operator enter'),
                    *_pa_walk,
-                   (_pa_walk[-1][0] + 1, 'execute positioned ~0 ~ ~4.5 run yukkuri scenario tool_operator move'),
-                   (145, 'execute positioned ~0 ~ ~10 run yukkuri scenario tool_operator move'),
-                   (159, 'say MCYATT_RUN_BEGIN'),
-                   *_pa_run,
-                   (_pa_run[-1][0] + 1, 'execute positioned ~0 ~ ~3.0 run yukkuri scenario tool_operator move'),
-                   (240, f'execute at {sel("pa_cocky")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
-                   (242, f'damage {sel("pa_cocky")} 1 minecraft:player_attack by @e[type=minecraft:player,name=MuseumOperator,distance=..64,limit=1]'),
-                   (460, 'yukkuri scenario tool_operator leave'),
+                   (_pa_walk[-1][0] + 1, 'execute positioned ~0 ~ ~2.2 run yukkuri scenario tool_operator move'),
+                   (320, 'say MCYATT_FOOD_BEGIN'),
+                   (321, 'yukkuri scenario tool_operator give "minecraft:apple" 16'),
+                   (322, 'execute if items entity 2d4c7192-2a6d-4da4-9f94-c82721b9de87 weapon.mainhand minecraft:apple run say MCYATT_HAS_APPLE'),
+                   (360, f'execute at {sel("pa_wild_starving")} positioned ^ ^ ^4.5 run yukkuri scenario tool_operator move'),
+                   (640, 'say MCYATT_STRIKE_BEGIN'),
+                   (641, f'execute at {sel("pa_wild_insolent")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
+                   (643, f'damage {sel("pa_wild_insolent")} 1 minecraft:player_attack by @e[type=minecraft:player,name=MuseumOperator,distance=..64,limit=1]'),
+                   (860, 'yukkuri scenario tool_operator leave'),
                ],
                expect=[r'\[person\][^\n]* attitude \w+ -> \w+ person=',
-                       r'\[person\][^\n]* person stirs why=rush '],
+                       r'\[social\][^\n]* human insult target=',
+                       r'\[forage\][^\n]* hungry beg started'],
                forbid=[r'\[body\][^\n]* death settled']))

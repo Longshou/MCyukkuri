@@ -780,8 +780,10 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                 }
             }
             var first=candidates.getFirst();
-            GameplayLog.limited(actor,"home","exit_blocked_by",200,"nest exit blocked nest={} blocker=#{} sleeping={} door={}",
-                    ()->new Object[]{bed.getBlockPos(),first.getId(),first.life().isSleeping(),GameplayLog.at(targetDoor)});
+            boolean urgentNow=urgentNestExit(actor);
+            GameplayLog.limited(actor,"home","exit_blocked_by",200,"nest exit blocked nest={} blocker=#{} sleeping={} door={} urgent={} wakeable={} tried={} weak={} sick={}",
+                    ()->new Object[]{bed.getBlockPos(),first.getId(),first.life().isSleeping(),GameplayLog.at(targetDoor),urgentNow,
+                            canWakeForNestExit(first,urgentNow),triedWakeRecently(first),first.body().weak(),first.body().sick()});
         }
         bedStep(rim,targetDoor,speed);
         return true;
@@ -1429,7 +1431,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                 && !body.life().isSleeping() && body.nudgeable() && Encounter.canYield(body) && !body.pet().busy()
                 && body.pet().care().commands().current() != CommandMath.Command.STAY
                 && !body.life().holdingPaperCover() && !(body.life().restingInPlainGap() && body.life().temperature().cold())
-                && !body.life().protectsStep() && !body.pairedContact()
+                && !body.life().protectsStep() && !body.pairedContact() && body.woundComfort().embraceClip() == null
                 && !body.family().laboring() && !body.family().birthDuty() && !body.family().awaitingLanding()
                 && !body.childhood().needsCare()
                 && !(body.directNavigation() instanceof YukkuriGroundNavigation g && g.bedWake != null);

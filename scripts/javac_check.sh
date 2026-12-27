@@ -26,7 +26,11 @@ if [ -z "$MCY_JAVAC_QUEUED" ]; then
   [ -n "$FULL" ] && QARGS+=(--full)
   [ -n "$MAXLINES" ] && QARGS+=("$MAXLINES")
   export MCY_JAVAC_SCRIPT="$S/javac_check.sh"
-  exec C:/Users/Administrator/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe "$S/javac_serial.py" "${QARGS[@]}"
+  PY=${MCY_PYTHON:-C:/Users/Administrator/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe}
+  if [ ! -x "$PY" ]; then
+    PY=$(command -v python3 || command -v python)
+  fi
+  exec "$PY" "$S/javac_serial.py" "${QARGS[@]}"
 fi
 R=$(cd "$S/.." && git rev-parse --path-format=absolute --git-common-dir | sed 's#/\.git$##')
 TAG=$(basename "$W")
@@ -37,20 +41,39 @@ mkdir -p "$R/.local/tmp"
 CACHE=$R/.local/javac-cache/$TAG
 CLASSES=$CACHE/classes
 MANIFEST=$CACHE/manifest
-JAVAC=$(find "$R/.local/tools/java" -name javac.exe -o -name javac -type f 2>/dev/null | head -1)
+JAVAC=$(find "$R/.local/tools/java" -type f \( -name javac.exe -o -name javac \) 2>/dev/null | head -1)
+if [ -z "$JAVAC" ] && [ -n "$JAVA_HOME" ] && [ -x "$JAVA_HOME/bin/javac" ]; then
+  JAVAC="$JAVA_HOME/bin/javac"
+fi
+[ -z "$JAVAC" ] && JAVAC=$(command -v javac)
 JAVA=$(dirname "$JAVAC")/java
-JUNIT=$(find "$R/.local/tools/junit" -name 'junit-platform-console-standalone-*.jar' | head -1)
-GSON=$(find "$R/.local/gradle-home" -name 'gson-2.10.1.jar' | head -1)
-JOML=$(find "$R/.local/gradle-home" -name 'joml-1.10.5.jar' | head -1)
-M=$(cygpath -m "$R" 2>/dev/null || echo "$R")
+JUNIT=$(find "$R/.local/tools/junit" -name 'junit-platform-console-standalone-*.jar' 2>/dev/null | head -1)
+GSON=$(find "$R/.local/gradle-home" "$HOME/.gradle/caches/modules-2/files-2.1" -name 'gson-2.10.1.jar' 2>/dev/null | head -1)
+JOML=$(find "$R/.local/gradle-home" "$HOME/.gradle/caches/modules-2/files-2.1" -name 'joml-1.10.5.jar' 2>/dev/null | head -1)
+IS_WIN=
+case "$(uname -s 2>/dev/null)" in MINGW*|MSYS*|CYGWIN*) IS_WIN=1 ;; esac
+if [ -n "$IS_WIN" ]; then
+  SEP=";"
+  mp() { cygpath -m "$1"; }
+  M=$(cygpath -m "$R")
+  JARS=$(find "$R/.local/gradle-home" -name '*.jar' 2>/dev/null | cygpath -m -f - | paste -sd "$SEP")
+else
+  SEP=":"
+  mp() { printf '%s\n' "$1"; }
+  M="$R"
+  JAR_ROOTS=()
+  [ -d "$R/.local/gradle-home" ] && JAR_ROOTS+=("$R/.local/gradle-home")
+  [ -d "$HOME/.gradle/caches/modules-2/files-2.1" ] && JAR_ROOTS+=("$HOME/.gradle/caches/modules-2/files-2.1")
+  JARS=
+  if [ ${#JAR_ROOTS[@]} -gt 0 ]; then
+    JARS=$(find "${JAR_ROOTS[@]}" -name '*.jar' 2>/dev/null | paste -sd "$SEP")
+  fi
+fi
 CP="$M/build/moddev/artifacts/neoforge-21.1.250-merged.jar"
-# cygpath -f converts the whole jar list at once; one call per jar spent minutes on this machine.
-JARS=$(find "$R/.local/gradle-home" -name '*.jar' 2>/dev/null | cygpath -m -f - | paste -sd ';')
-[ -n "$JARS" ] && CP="$CP;$JARS"
-winlist() { find "$1" -name '*.java' | while read -r f; do echo "\"$(cygpath -m "$f" 2>/dev/null || echo "$f")\""; done; }
+[ -n "$JARS" ] && CP="$CP$SEP$JARS"
+winlist() { find "$1" -name '*.java' | while read -r f; do echo "\"$(mp "$f")\""; done; }
 # Quote a list of paths relative to src/main/java as javac arguments.
 srclist() { while IFS= read -r f; do echo "\"$(mp "$W/src/main/java/$f")\""; done; }
-mp() { cygpath -m "$1" 2>/dev/null || echo "$1"; }
 compile() {  # $1 output dir, $2 source list, $3 classpath; prints javac's output, returns its exit code
   rm -rf "$1"; mkdir -p "$1"
   echo "-cp \"$3\"" > "$OUT.args"
@@ -101,7 +124,7 @@ else
   else
     printf '%s\n' "${!PICK[@]}" | LC_ALL=C sort | srclist > "$OUT.src"
     echo "javac: incremental compile of $(wc -l < "$OUT.src") of ${#NOW[@]} files (${#CHANGED[@]} changed, ${#DELETED[@]} deleted)"
-    compile "$OUT" "$OUT.src" "$(mp "$CLASSES");$CP"
+    compile "$OUT" "$OUT.src" "$(mp "$CLASSES")$SEP$CP"
     RC=$?
     if [ "$RC" != 0 ]; then
       echo "javac: incremental compile failed; recompiling every file to rule out a stale cache"
@@ -128,14 +151,14 @@ if [ -d "$W/src/test/java" ] && [ "$RC" = 0 ]; then
   # A run killed by a reused PID can leave test classes of an older commit here; a stale class breaks test discovery.
   rm -rf "$OUT-test"
   winlist "$W/src/test/java" > "$OUT.tsrc"
-  "$JAVAC" -J-Xmx2g -proc:none -nowarn -encoding UTF-8 -cp "$(mp "$CLASSES");$(mp "$JUNIT");$(mp "$GSON");$(mp "$JOML")" -d "$(mp "$OUT-test")" @"$(mp "$OUT.tsrc")" 2>&1 | grep -av "^Note:" | head -40
+  "$JAVAC" -J-Xmx2g -proc:none -nowarn -encoding UTF-8 -cp "$(mp "$CLASSES")$SEP$(mp "$JUNIT")$SEP$(mp "$GSON")$SEP$(mp "$JOML")" -d "$(mp "$OUT-test")" @"$(mp "$OUT.tsrc")" 2>&1 | grep -av "^Note:" | head -40
   TRC=${PIPESTATUS[0]}
   echo "test javac exit=$TRC"
   # Tests run WITHOUT Minecraft on the classpath, like CI: a test that loads a Minecraft class fails here too.
   RC=$TRC
   if [ "$TRC" = 0 ]; then
   (cd "$OUT-test" && find . -name '*.class' ! -name '*$*' | sed 's#^\./##; s#\.class$##; s#/#.#g' | while read -r c; do printf -- '-c\n%s\n' "$c"; done) > "$OUT.tclasses"
-  "$JAVA" -Xmx3g -jar "$(mp "$JUNIT")" execute -cp "$(mp "$CLASSES");$(mp "$OUT-test");$(mp "$GSON");$(mp "$JOML");$(mp "$W/src/main/resources");$(mp "$W/src/test/resources")" \
+  "$JAVA" -Xmx3g -jar "$(mp "$JUNIT")" execute -cp "$(mp "$CLASSES")$SEP$(mp "$OUT-test")$SEP$(mp "$GSON")$SEP$(mp "$JOML")$SEP$(mp "$W/src/main/resources")$SEP$(mp "$W/src/test/resources")" \
     @"$(mp "$OUT.tclasses")" \
     --details=tree --disable-banner --disable-ansi-colors 2>&1 | grep -aE "tests (successful|failed|found)|✘|\[X\]|expected|Exception|Error|ClassNotFound|NoClassDefFound|LinkageError" | head -30
   RC=${PIPESTATUS[0]}
