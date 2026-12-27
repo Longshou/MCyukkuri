@@ -64,12 +64,14 @@ public final class Pilfer {
         var accepted = new HashMap<net.minecraft.world.item.Item, Boolean>();
         record Scored(BlockPos pos, boolean grass, double worth) {}
         var out = new ArrayList<Scored>();
+        // A kept yukkuri does not strip a garden: out on its own it grazes as before.
+        boolean free = entity.status().identity().free();
         long now = level.getGameTime();
         visited.values().removeIf(until -> until <= now);
         for (var pos : plants) {
             var state = level.getBlockState(pos);
             var kind = WildFood.kind(state);
-            if (kind == null) continue;
+            if (kind == null || !free && kind != WildFood.Kind.GRASS) continue;
             var serving = WildFood.serving(state);
             if (!accepted.computeIfAbsent(serving.getItem(), ignored -> entity.life().seeksFood(serving))) continue;
             if (kind == WildFood.Kind.HONEY && !ForageChoice.dares(t.timid(), hunger)) continue;
