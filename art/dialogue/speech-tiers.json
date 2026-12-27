@@ -1299,6 +1299,32 @@
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
     },
     {
+      "id": "reimu.juvenile.s_addr_human_hostile_rude_1",
+      "species": "reimu",
+      "age": "juvenile",
+      "events": [
+        "addr_human_hostile_rude"
+      ],
+      "japanese": "くそにんげんは あっち いっちぇにぇ！",
+      "chinese": "粪人类快走开捏！",
+      "english": "Go away, filthy human!",
+      "origin": "project-original",
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, voiced"
+    },
+    {
+      "id": "reimu.juvenile.s_addr_human_hostile_rude_2",
+      "species": "reimu",
+      "age": "juvenile",
+      "events": [
+        "addr_human_hostile_rude"
+      ],
+      "japanese": "くそにんげん、 ごはんしゃん おいてくんだにぇ！",
+      "chinese": "粪人类，把饭鲜笋交出来捏！",
+      "english": "Hand over the food, filthy human!",
+      "origin": "project-original",
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, voiced"
+    },
+    {
       "id": "reimu.juvenile.s_addr_predator_remilia",
       "species": "reimu",
       "age": "juvenile",
@@ -2272,6 +2298,32 @@
       "english": "Mr. Human, stay back! Scary...",
       "origin": "project-original",
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+    },
+    {
+      "id": "reimu.adult.s_addr_human_hostile_rude_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "addr_human_hostile_rude"
+      ],
+      "japanese": "くそにんげん、 れいむの まえから どいてよ！",
+      "chinese": "粪人类快走开，别挡在灵梦前面哦！",
+      "english": "Out of Reimu's way, filthy human!",
+      "origin": "project-original",
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, voiced"
+    },
+    {
+      "id": "reimu.adult.s_addr_human_hostile_rude_2",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "addr_human_hostile_rude"
+      ],
+      "japanese": "くそにんげん、 ごはんを おいて さっさと いってね！",
+      "chinese": "粪人类，把食物交出来就快走哦！",
+      "english": "Leave the food and get going, filthy human!",
+      "origin": "project-original",
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, voiced"
     },
     {
       "id": "reimu.adult.s_addr_predator_remilia",
@@ -4150,6 +4202,32 @@
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
     },
     {
+      "id": "marisa.juvenile.s_addr_human_hostile_rude_1",
+      "species": "marisa",
+      "age": "juvenile",
+      "events": [
+        "addr_human_hostile_rude"
+      ],
+      "japanese": "くそにんげん、 しっしっ なのじぇ！",
+      "chinese": "粪人类快走开，去去惹杰！",
+      "english": "Shoo, filthy human!",
+      "origin": "project-original",
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, voiced"
+    },
+    {
+      "id": "marisa.juvenile.s_addr_human_hostile_rude_2",
+      "species": "marisa",
+      "age": "juvenile",
+      "events": [
+        "addr_human_hostile_rude"
+      ],
+      "japanese": "くそにんげん、 ごはんを まりちゃに よこすのじぇ！",
+      "chinese": "粪人类，把食物交给小魔理沙惹杰！",
+      "english": "Give Maricha the food, filthy human!",
+      "origin": "project-original",
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, voiced"
+    },
+    {
       "id": "marisa.juvenile.s_addr_predator_remilia",
       "species": "marisa",
       "age": "juvenile",
@@ -5123,6 +5201,32 @@
       "english": "Mr. Human, stay back! Scary...",
       "origin": "project-original",
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+    },
+    {
+      "id": "marisa.adult.s_addr_human_hostile_rude_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "addr_human_hostile_rude"
+      ],
+      "japanese": "くそにんげん、 とっとと うせるんだ ぜ！",
+      "chinese": "粪人类，赶紧滚开贼！",
+      "english": "Get lost already, filthy human!",
+      "origin": "project-original",
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, voiced"
+    },
+    {
+      "id": "marisa.adult.s_addr_human_hostile_rude_2",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "addr_human_hostile_rude"
+      ],
+      "japanese": "くそにんげん、 もってる ごはんを ぜんぶ だすんだ ぜ！",
+      "chinese": "粪人类，把带着的食物全交出来贼！",
+      "english": "Cough up all your food, filthy human!",
+      "origin": "project-original",
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, voiced"
     },
     {
       "id": "marisa.adult.s_addr_predator_remilia",
@@ -7001,6 +7105,32 @@
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
     },
     {
+      "id": "alice.juvenile.s_addr_human_hostile_rude_1",
+      "species": "alice",
+      "age": "juvenile",
+      "events": [
+        "addr_human_hostile_rude"
+      ],
+      "japanese": "くそにんげんは とかいはじゃ ないわ、 あっち いって！",
+      "chinese": "粪人类一点都不都会派，快走开哟！",
+      "english": "You are not city-sect at all, filthy human. Go away!",
+      "origin": "project-original",
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, voiced"
+    },
+    {
+      "id": "alice.juvenile.s_addr_human_hostile_rude_2",
+      "species": "alice",
+      "age": "juvenile",
+      "events": [
+        "addr_human_hostile_rude"
+      ],
+      "japanese": "くそにんげん、 ありすの ごはんを おいていくのよ！",
+      "chinese": "粪人类，把爱丽丝的饭饭交出来哟！",
+      "english": "Leave Alice her food, filthy human!",
+      "origin": "project-original",
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, voiced"
+    },
+    {
       "id": "alice.juvenile.s_addr_predator_remilia",
       "species": "alice",
       "age": "juvenile",
@@ -7974,6 +8104,32 @@
       "english": "Mr. Human, stay back! Scary...",
       "origin": "project-original",
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+    },
+    {
+      "id": "alice.adult.s_addr_human_hostile_rude_1",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "addr_human_hostile_rude"
+      ],
+      "japanese": "くそにんげん、 いなかくさいから あっちに いって！",
+      "chinese": "粪人类土里土气的，快走开呢！",
+      "english": "You reek of the sticks, filthy human. Away!",
+      "origin": "project-original",
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, voiced"
+    },
+    {
+      "id": "alice.adult.s_addr_human_hostile_rude_2",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "addr_human_hostile_rude"
+      ],
+      "japanese": "くそにんげん、 とかいはな ごはんを さしだしなさい！",
+      "chinese": "粪人类，把都会派的食物交出来呢！",
+      "english": "Present a city-sect meal, filthy human!",
+      "origin": "project-original",
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, voiced"
     },
     {
       "id": "alice.adult.s_addr_predator_remilia",
@@ -9852,6 +10008,32 @@
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
     },
     {
+      "id": "chen.juvenile.s_addr_human_hostile_rude_1",
+      "species": "chen",
+      "age": "juvenile",
+      "events": [
+        "addr_human_hostile_rude"
+      ],
+      "japanese": "くそにんげん、 あっち いけー！",
+      "chinese": "粪人类快走开哟——！",
+      "english": "Go away, filthy human!",
+      "origin": "project-original",
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, voiced"
+    },
+    {
+      "id": "chen.juvenile.s_addr_human_hostile_rude_2",
+      "species": "chen",
+      "age": "juvenile",
+      "events": [
+        "addr_human_hostile_rude"
+      ],
+      "japanese": "くそにんげん、 ごはん だすんだよー！",
+      "chinese": "粪人类，把食物交出来哟——！",
+      "english": "Food, now, filthy human!",
+      "origin": "project-original",
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, voiced"
+    },
+    {
       "id": "chen.juvenile.s_addr_predator_remilia",
       "species": "chen",
       "age": "juvenile",
@@ -10825,6 +11007,32 @@
       "english": "Mr. Human, stay back! Scary...",
       "origin": "project-original",
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+    },
+    {
+      "id": "chen.adult.s_addr_human_hostile_rude_1",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "addr_human_hostile_rude"
+      ],
+      "japanese": "くそにんげんは じゃまだって、 わかってねー！",
+      "chinese": "粪人类很碍事，快走开哟——！",
+      "english": "You are in the way, filthy human, get it?",
+      "origin": "project-original",
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, voiced"
+    },
+    {
+      "id": "chen.adult.s_addr_human_hostile_rude_2",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "addr_human_hostile_rude"
+      ],
+      "japanese": "くそにんげん、 ごはんを おいてくの、 わかるよねー！",
+      "chinese": "粪人类，把食物交出来，瓦卡鲁哟——！",
+      "english": "Leave the food, filthy human, you get it!",
+      "origin": "project-original",
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, voiced"
     },
     {
       "id": "chen.adult.s_addr_predator_remilia",
@@ -12703,6 +12911,32 @@
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
     },
     {
+      "id": "patchouli.juvenile.s_addr_human_hostile_rude_1",
+      "species": "patchouli",
+      "age": "juvenile",
+      "events": [
+        "addr_human_hostile_rude"
+      ],
+      "japanese": "むきゅ。くそにんげん、 どこかへ いって！",
+      "chinese": "姆啾。粪人类快走开惹哇！",
+      "english": "Mukyu. Go somewhere else, filthy human!",
+      "origin": "project-original",
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, voiced"
+    },
+    {
+      "id": "patchouli.juvenile.s_addr_human_hostile_rude_2",
+      "species": "patchouli",
+      "age": "juvenile",
+      "events": [
+        "addr_human_hostile_rude"
+      ],
+      "japanese": "むきゅ。くそにんげん、 ごはんを けんじょう するの！",
+      "chinese": "姆啾。粪人类，把食物献上来惹哇！",
+      "english": "Mukyu. Offer up the food, filthy human!",
+      "origin": "project-original",
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, voiced"
+    },
+    {
       "id": "patchouli.juvenile.s_addr_predator_remilia",
       "species": "patchouli",
       "age": "juvenile",
@@ -13676,6 +13910,32 @@
       "english": "Mukyu. Mr. Human, stay back! Scary...",
       "origin": "project-original",
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+    },
+    {
+      "id": "patchouli.adult.s_addr_human_hostile_rude_1",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "addr_human_hostile_rude"
+      ],
+      "japanese": "むきゅ。くそにんげん、 ほんの じゃまだから さがりなさい！",
+      "chinese": "姆啾。粪人类太碍事了，快退下哇！",
+      "english": "Mukyu. You are a nuisance, filthy human. Withdraw!",
+      "origin": "project-original",
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, voiced"
+    },
+    {
+      "id": "patchouli.adult.s_addr_human_hostile_rude_2",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "addr_human_hostile_rude"
+      ],
+      "japanese": "むきゅ。くそにんげん、 ごはんを おいていくのが れいぎ よ！",
+      "chinese": "姆啾。粪人类，把食物交出来才懂礼数哇！",
+      "english": "Mukyu. Manners say you leave the food, filthy human!",
+      "origin": "project-original",
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, voiced"
     },
     {
       "id": "patchouli.adult.s_addr_predator_remilia",
@@ -15554,6 +15814,32 @@
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
     },
     {
+      "id": "remilia.juvenile.s_addr_human_hostile_rude_1",
+      "species": "remilia",
+      "age": "juvenile",
+      "events": [
+        "addr_human_hostile_rude"
+      ],
+      "japanese": "うー、 くそにんげんは あっち いけ！",
+      "chinese": "呜——粪人类快走开咚！",
+      "english": "Uu, away with you, filthy human!",
+      "origin": "project-original",
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, voiced"
+    },
+    {
+      "id": "remilia.juvenile.s_addr_human_hostile_rude_2",
+      "species": "remilia",
+      "age": "juvenile",
+      "events": [
+        "addr_human_hostile_rude"
+      ],
+      "japanese": "うー、 くそにんげん、 ぷでぃん もってこい！",
+      "chinese": "呜——粪人类，把布丁交出来咚！",
+      "english": "Uu, bring pudding, filthy human!",
+      "origin": "project-original",
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, voiced"
+    },
+    {
       "id": "remilia.juvenile.s_addr_predator_remilia",
       "species": "remilia",
       "age": "juvenile",
@@ -16527,6 +16813,32 @@
       "english": "Uu... Mr. Human, stay back! Scary...",
       "origin": "project-original",
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+    },
+    {
+      "id": "remilia.adult.s_addr_human_hostile_rude_1",
+      "species": "remilia",
+      "age": "adult",
+      "events": [
+        "addr_human_hostile_rude"
+      ],
+      "japanese": "うー、 くそにんげん、 れみりゃの まえから さがるのだ！",
+      "chinese": "呜——粪人类，从蕾米莉亚面前退下咚！",
+      "english": "Uu, stand back from Remirya, filthy human!",
+      "origin": "project-original",
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, voiced"
+    },
+    {
+      "id": "remilia.adult.s_addr_human_hostile_rude_2",
+      "species": "remilia",
+      "age": "adult",
+      "events": [
+        "addr_human_hostile_rude"
+      ],
+      "japanese": "うー、 くそにんげん、 ごちそうを さしだすのだ！",
+      "chinese": "呜——粪人类，把大餐交出来咚！",
+      "english": "Uu, surrender a feast, filthy human!",
+      "origin": "project-original",
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, voiced"
     },
     {
       "id": "remilia.adult.s_addr_predator_remilia",
@@ -18405,6 +18717,32 @@
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
     },
     {
+      "id": "flandre.juvenile.s_addr_human_hostile_rude_1",
+      "species": "flandre",
+      "age": "juvenile",
+      "events": [
+        "addr_human_hostile_rude"
+      ],
+      "japanese": "うー、 くそにんげん ばいばいして！",
+      "chinese": "呜——粪人类快走开哦！",
+      "english": "Uu, bye-bye, filthy human!",
+      "origin": "project-original",
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, voiced"
+    },
+    {
+      "id": "flandre.juvenile.s_addr_human_hostile_rude_2",
+      "species": "flandre",
+      "age": "juvenile",
+      "events": [
+        "addr_human_hostile_rude"
+      ],
+      "japanese": "うー、 くそにんげん、 おやつ ちょうだい、 ぜんぶ！",
+      "chinese": "呜——粪人类，把零食全交出来哦！",
+      "english": "Uu, all your snacks, filthy human!",
+      "origin": "project-original",
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, voiced"
+    },
+    {
       "id": "flandre.juvenile.s_addr_predator_remilia",
       "species": "flandre",
       "age": "juvenile",
@@ -19378,6 +19716,32 @@
       "english": "Uu... Mr. Human, stay back! Scary...",
       "origin": "project-original",
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+    },
+    {
+      "id": "flandre.adult.s_addr_human_hostile_rude_1",
+      "species": "flandre",
+      "age": "adult",
+      "events": [
+        "addr_human_hostile_rude"
+      ],
+      "japanese": "うー、 くそにんげん、 どかないと どっかーん だよ！",
+      "chinese": "呜——粪人类快走开，不然轰隆哦！",
+      "english": "Uu, move or go boom, filthy human!",
+      "origin": "project-original",
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, voiced"
+    },
+    {
+      "id": "flandre.adult.s_addr_human_hostile_rude_2",
+      "species": "flandre",
+      "age": "adult",
+      "events": [
+        "addr_human_hostile_rude"
+      ],
+      "japanese": "うー、 くそにんげん、 ごはん おいていってね！",
+      "chinese": "呜——粪人类，把食物交出来哦！",
+      "english": "Uu, leave your food here, filthy human!",
+      "origin": "project-original",
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, voiced"
     },
     {
       "id": "flandre.adult.s_addr_predator_remilia",
@@ -21354,6 +21718,34 @@
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
     },
     {
+      "id": "myon.miyo.juvenile.s_addr_human_hostile_rude_1",
+      "species": "myon",
+      "age": "juvenile",
+      "quirk": "miyo",
+      "events": [
+        "addr_human_hostile_rude"
+      ],
+      "japanese": "みょん！くそにんげん、 さがるみょん！",
+      "chinese": "咪呦！粪人类快走开哦！",
+      "english": "Myon! Back off, filthy human!",
+      "origin": "project-original",
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, voiced"
+    },
+    {
+      "id": "myon.miyo.juvenile.s_addr_human_hostile_rude_2",
+      "species": "myon",
+      "age": "juvenile",
+      "quirk": "miyo",
+      "events": [
+        "addr_human_hostile_rude"
+      ],
+      "japanese": "みょん！くそにんげん、 ごはん おいてくみょん！",
+      "chinese": "咪呦！粪人类，把食物交出来哦！",
+      "english": "Myon! Leave the food, filthy human!",
+      "origin": "project-original",
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, voiced"
+    },
+    {
       "id": "myon.miyo.juvenile.s_addr_predator_remilia",
       "species": "myon",
       "age": "juvenile",
@@ -22066,6 +22458,34 @@
       "english": "Myon! Mr. Human, stay back! Scary...",
       "origin": "project-original",
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+    },
+    {
+      "id": "myon.miyo.adult.s_addr_human_hostile_rude_1",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "miyo",
+      "events": [
+        "addr_human_hostile_rude"
+      ],
+      "japanese": "みょん！くそにんげん、 ここから たちさるみょん！",
+      "chinese": "咪呦！粪人类，快离开这里哦！",
+      "english": "Myon! Leave this place, filthy human!",
+      "origin": "project-original",
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, voiced"
+    },
+    {
+      "id": "myon.miyo.adult.s_addr_human_hostile_rude_2",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "miyo",
+      "events": [
+        "addr_human_hostile_rude"
+      ],
+      "japanese": "みょん！くそにんげん、 ごはんを さしだすみょん！",
+      "chinese": "咪呦！粪人类，把食物献上来哦！",
+      "english": "Myon! Hand the food over, filthy human!",
+      "origin": "project-original",
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, voiced"
     },
     {
       "id": "myon.miyo.adult.s_addr_predator_remilia",
@@ -23752,6 +24172,34 @@
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
     },
     {
+      "id": "myon.kinbao.juvenile.s_addr_human_hostile_rude_1",
+      "species": "myon",
+      "age": "juvenile",
+      "quirk": "kinbao",
+      "events": [
+        "addr_human_hostile_rude"
+      ],
+      "japanese": "ちーんぽ！くそにんげん、 あっち！",
+      "chinese": "金寶！粪人类快走开哦！",
+      "english": "Chinpo! That way, filthy human!",
+      "origin": "project-original",
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, voiced"
+    },
+    {
+      "id": "myon.kinbao.juvenile.s_addr_human_hostile_rude_2",
+      "species": "myon",
+      "age": "juvenile",
+      "quirk": "kinbao",
+      "events": [
+        "addr_human_hostile_rude"
+      ],
+      "japanese": "ちーんぽ！くそにんげん、 ごはん だせ！",
+      "chinese": "金寶！粪人类，把食物交出来哦！",
+      "english": "Chinpo! Food, filthy human!",
+      "origin": "project-original",
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, voiced"
+    },
+    {
       "id": "myon.kinbao.juvenile.s_addr_predator_remilia",
       "species": "myon",
       "age": "juvenile",
@@ -24464,6 +24912,34 @@
       "english": "Chinpo! Mr. Human, stay back! Scary...",
       "origin": "project-original",
       "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, unvoiced"
+    },
+    {
+      "id": "myon.kinbao.adult.s_addr_human_hostile_rude_1",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "kinbao",
+      "events": [
+        "addr_human_hostile_rude"
+      ],
+      "japanese": "ちーんぽ！くそにんげん、 とおさない から かえれ！",
+      "chinese": "金寶！粪人类，不让过，快回去哦！",
+      "english": "Chinpo! No passing, go home, filthy human!",
+      "origin": "project-original",
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, voiced"
+    },
+    {
+      "id": "myon.kinbao.adult.s_addr_human_hostile_rude_2",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "kinbao",
+      "events": [
+        "addr_human_hostile_rude"
+      ],
+      "japanese": "ちーんぽ！くそにんげん、 ごはんを おいて いけ！",
+      "chinese": "金寶！粪人类，把食物留下来哦！",
+      "english": "Chinpo! Drop the food and go, filthy human!",
+      "origin": "project-original",
+      "basis": "komicolle 40720 11518764/11518780/11518905 speech rules; project-original wording, voiced"
     },
     {
       "id": "myon.kinbao.adult.s_addr_predator_remilia",

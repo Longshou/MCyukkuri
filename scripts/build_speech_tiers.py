@@ -211,6 +211,7 @@ ADDRESS = {
     'addr_leader': ("{p}{t}！ {t}！", "{p}{t}！{t}！", "{p}{t}! {t}!"),
     'addr_human_kind': ("{p}{t}！ ゆっくりしていってね！", "{p}{t}！油库里洗跌一跌捏！", "{p}{t}! Take it easy!"),
     'addr_human_owner': ("{p}{t}！ ゆっくりしていってね！", "{p}{t}！油库里洗跌一跌捏！", "{p}{t}! Take it easy!"),
+    'addr_human_hostile_rude': ('{p}{t}、あっちにいって！', '{p}{t}快走开{e}！', '{p}Go away, {t}!'),
     # A hostile human draws no welcome: the yukkuri only wants it gone.
     'addr_human_hostile_wary': ('{p}にんげんさん、こないで{e}！ こわい{e}……', '{p}人类先生，别过来{e}！好可怕{e}……', '{p}Mr. Human, stay back! Scary...'),
     'addr_predator_remilia': ('{p}れみりゃがきた{e}！ こっちにこないで！', '{p}蕾米莉亚来了{e}！别过来！', "{p}Remilia's coming! Stay away!"),
@@ -241,6 +242,7 @@ TERMS = {  # tier -> event -> (jp, zh, en)
 COMMON_TERMS = {
     'addr_partner': ('あなた', '亲爱的', 'dear'), 'addr_child': ('おちびちゃん', '小贝比酱', 'little one'),
     'addr_sibling_younger': ('いもうと', '妹妹', 'little sis'), 'addr_leader': ('ぞくちょうさん', '族长先生', 'Mr. Chief'),
+    'addr_human_hostile_rude': ('くそにんげん', '粪人类', 'filthy human'),
 }
 COUNT_FRAMES = {
     'count_food': ('{p}ごはんさんは……{S}！', '{p}食物先生有……{S}！', '{p}Mr. Food has... {S}!'),

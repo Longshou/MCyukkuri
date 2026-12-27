@@ -17364,6 +17364,24 @@
       }
     ]
   },
+  "voice.original.reimu.juvenile.s_addr_human_hostile_rude_1": {
+    "subtitle": "dialogue.mcyukkuri.original.reimu.juvenile.s_addr_human_hostile_rude_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/reimu.juvenile.s_addr_human_hostile_rude_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.reimu.juvenile.s_addr_human_hostile_rude_2": {
+    "subtitle": "dialogue.mcyukkuri.original.reimu.juvenile.s_addr_human_hostile_rude_2",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/reimu.juvenile.s_addr_human_hostile_rude_2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
   "voice.original.reimu.juvenile.s_addr_predator_remilia": {
     "subtitle": "dialogue.mcyukkuri.original.reimu.juvenile.s_addr_predator_remilia",
     "sounds": [
@@ -18035,6 +18053,24 @@
     "sounds": [
       {
         "name": "mcyukkuri:voice/original/reimu.adult.s_addr_human_hostile_wary",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.reimu.adult.s_addr_human_hostile_rude_1": {
+    "subtitle": "dialogue.mcyukkuri.original.reimu.adult.s_addr_human_hostile_rude_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/reimu.adult.s_addr_human_hostile_rude_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.reimu.adult.s_addr_human_hostile_rude_2": {
+    "subtitle": "dialogue.mcyukkuri.original.reimu.adult.s_addr_human_hostile_rude_2",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/reimu.adult.s_addr_human_hostile_rude_2",
         "attenuation_distance": 16
       }
     ]
@@ -19335,6 +19371,24 @@
       }
     ]
   },
+  "voice.original.marisa.juvenile.s_addr_human_hostile_rude_1": {
+    "subtitle": "dialogue.mcyukkuri.original.marisa.juvenile.s_addr_human_hostile_rude_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/marisa.juvenile.s_addr_human_hostile_rude_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.marisa.juvenile.s_addr_human_hostile_rude_2": {
+    "subtitle": "dialogue.mcyukkuri.original.marisa.juvenile.s_addr_human_hostile_rude_2",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/marisa.juvenile.s_addr_human_hostile_rude_2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
   "voice.original.marisa.juvenile.s_addr_predator_remilia": {
     "subtitle": "dialogue.mcyukkuri.original.marisa.juvenile.s_addr_predator_remilia",
     "sounds": [
@@ -20006,6 +20060,24 @@
     "sounds": [
       {
         "name": "mcyukkuri:voice/original/marisa.adult.s_addr_human_hostile_wary",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.marisa.adult.s_addr_human_hostile_rude_1": {
+    "subtitle": "dialogue.mcyukkuri.original.marisa.adult.s_addr_human_hostile_rude_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/marisa.adult.s_addr_human_hostile_rude_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.marisa.adult.s_addr_human_hostile_rude_2": {
+    "subtitle": "dialogue.mcyukkuri.original.marisa.adult.s_addr_human_hostile_rude_2",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/marisa.adult.s_addr_human_hostile_rude_2",
         "attenuation_distance": 16
       }
     ]
@@ -21306,6 +21378,24 @@
       }
     ]
   },
+  "voice.original.alice.juvenile.s_addr_human_hostile_rude_1": {
+    "subtitle": "dialogue.mcyukkuri.original.alice.juvenile.s_addr_human_hostile_rude_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/alice.juvenile.s_addr_human_hostile_rude_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.alice.juvenile.s_addr_human_hostile_rude_2": {
+    "subtitle": "dialogue.mcyukkuri.original.alice.juvenile.s_addr_human_hostile_rude_2",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/alice.juvenile.s_addr_human_hostile_rude_2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
   "voice.original.alice.juvenile.s_addr_predator_remilia": {
     "subtitle": "dialogue.mcyukkuri.original.alice.juvenile.s_addr_predator_remilia",
     "sounds": [
@@ -21977,6 +22067,24 @@
     "sounds": [
       {
         "name": "mcyukkuri:voice/original/alice.adult.s_addr_human_hostile_wary",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.alice.adult.s_addr_human_hostile_rude_1": {
+    "subtitle": "dialogue.mcyukkuri.original.alice.adult.s_addr_human_hostile_rude_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/alice.adult.s_addr_human_hostile_rude_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.alice.adult.s_addr_human_hostile_rude_2": {
+    "subtitle": "dialogue.mcyukkuri.original.alice.adult.s_addr_human_hostile_rude_2",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/alice.adult.s_addr_human_hostile_rude_2",
         "attenuation_distance": 16
       }
     ]
@@ -23277,6 +23385,24 @@
       }
     ]
   },
+  "voice.original.chen.juvenile.s_addr_human_hostile_rude_1": {
+    "subtitle": "dialogue.mcyukkuri.original.chen.juvenile.s_addr_human_hostile_rude_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/chen.juvenile.s_addr_human_hostile_rude_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.chen.juvenile.s_addr_human_hostile_rude_2": {
+    "subtitle": "dialogue.mcyukkuri.original.chen.juvenile.s_addr_human_hostile_rude_2",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/chen.juvenile.s_addr_human_hostile_rude_2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
   "voice.original.chen.juvenile.s_addr_predator_remilia": {
     "subtitle": "dialogue.mcyukkuri.original.chen.juvenile.s_addr_predator_remilia",
     "sounds": [
@@ -23948,6 +24074,24 @@
     "sounds": [
       {
         "name": "mcyukkuri:voice/original/chen.adult.s_addr_human_hostile_wary",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.chen.adult.s_addr_human_hostile_rude_1": {
+    "subtitle": "dialogue.mcyukkuri.original.chen.adult.s_addr_human_hostile_rude_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/chen.adult.s_addr_human_hostile_rude_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.chen.adult.s_addr_human_hostile_rude_2": {
+    "subtitle": "dialogue.mcyukkuri.original.chen.adult.s_addr_human_hostile_rude_2",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/chen.adult.s_addr_human_hostile_rude_2",
         "attenuation_distance": 16
       }
     ]
@@ -25248,6 +25392,24 @@
       }
     ]
   },
+  "voice.original.patchouli.juvenile.s_addr_human_hostile_rude_1": {
+    "subtitle": "dialogue.mcyukkuri.original.patchouli.juvenile.s_addr_human_hostile_rude_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/patchouli.juvenile.s_addr_human_hostile_rude_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.patchouli.juvenile.s_addr_human_hostile_rude_2": {
+    "subtitle": "dialogue.mcyukkuri.original.patchouli.juvenile.s_addr_human_hostile_rude_2",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/patchouli.juvenile.s_addr_human_hostile_rude_2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
   "voice.original.patchouli.juvenile.s_addr_predator_remilia": {
     "subtitle": "dialogue.mcyukkuri.original.patchouli.juvenile.s_addr_predator_remilia",
     "sounds": [
@@ -25919,6 +26081,24 @@
     "sounds": [
       {
         "name": "mcyukkuri:voice/original/patchouli.adult.s_addr_human_hostile_wary",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.patchouli.adult.s_addr_human_hostile_rude_1": {
+    "subtitle": "dialogue.mcyukkuri.original.patchouli.adult.s_addr_human_hostile_rude_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/patchouli.adult.s_addr_human_hostile_rude_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.patchouli.adult.s_addr_human_hostile_rude_2": {
+    "subtitle": "dialogue.mcyukkuri.original.patchouli.adult.s_addr_human_hostile_rude_2",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/patchouli.adult.s_addr_human_hostile_rude_2",
         "attenuation_distance": 16
       }
     ]
@@ -27219,6 +27399,24 @@
       }
     ]
   },
+  "voice.original.remilia.juvenile.s_addr_human_hostile_rude_1": {
+    "subtitle": "dialogue.mcyukkuri.original.remilia.juvenile.s_addr_human_hostile_rude_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/remilia.juvenile.s_addr_human_hostile_rude_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.remilia.juvenile.s_addr_human_hostile_rude_2": {
+    "subtitle": "dialogue.mcyukkuri.original.remilia.juvenile.s_addr_human_hostile_rude_2",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/remilia.juvenile.s_addr_human_hostile_rude_2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
   "voice.original.remilia.juvenile.s_addr_predator_remilia": {
     "subtitle": "dialogue.mcyukkuri.original.remilia.juvenile.s_addr_predator_remilia",
     "sounds": [
@@ -27890,6 +28088,24 @@
     "sounds": [
       {
         "name": "mcyukkuri:voice/original/remilia.adult.s_addr_human_hostile_wary",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.remilia.adult.s_addr_human_hostile_rude_1": {
+    "subtitle": "dialogue.mcyukkuri.original.remilia.adult.s_addr_human_hostile_rude_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/remilia.adult.s_addr_human_hostile_rude_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.remilia.adult.s_addr_human_hostile_rude_2": {
+    "subtitle": "dialogue.mcyukkuri.original.remilia.adult.s_addr_human_hostile_rude_2",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/remilia.adult.s_addr_human_hostile_rude_2",
         "attenuation_distance": 16
       }
     ]
@@ -29190,6 +29406,24 @@
       }
     ]
   },
+  "voice.original.flandre.juvenile.s_addr_human_hostile_rude_1": {
+    "subtitle": "dialogue.mcyukkuri.original.flandre.juvenile.s_addr_human_hostile_rude_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/flandre.juvenile.s_addr_human_hostile_rude_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.flandre.juvenile.s_addr_human_hostile_rude_2": {
+    "subtitle": "dialogue.mcyukkuri.original.flandre.juvenile.s_addr_human_hostile_rude_2",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/flandre.juvenile.s_addr_human_hostile_rude_2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
   "voice.original.flandre.juvenile.s_addr_predator_remilia": {
     "subtitle": "dialogue.mcyukkuri.original.flandre.juvenile.s_addr_predator_remilia",
     "sounds": [
@@ -29861,6 +30095,24 @@
     "sounds": [
       {
         "name": "mcyukkuri:voice/original/flandre.adult.s_addr_human_hostile_wary",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.flandre.adult.s_addr_human_hostile_rude_1": {
+    "subtitle": "dialogue.mcyukkuri.original.flandre.adult.s_addr_human_hostile_rude_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/flandre.adult.s_addr_human_hostile_rude_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.flandre.adult.s_addr_human_hostile_rude_2": {
+    "subtitle": "dialogue.mcyukkuri.original.flandre.adult.s_addr_human_hostile_rude_2",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/flandre.adult.s_addr_human_hostile_rude_2",
         "attenuation_distance": 16
       }
     ]
@@ -31161,6 +31413,24 @@
       }
     ]
   },
+  "voice.original.myon.miyo.juvenile.s_addr_human_hostile_rude_1": {
+    "subtitle": "dialogue.mcyukkuri.original.myon.miyo.juvenile.s_addr_human_hostile_rude_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/myon.miyo.juvenile.s_addr_human_hostile_rude_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.myon.miyo.juvenile.s_addr_human_hostile_rude_2": {
+    "subtitle": "dialogue.mcyukkuri.original.myon.miyo.juvenile.s_addr_human_hostile_rude_2",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/myon.miyo.juvenile.s_addr_human_hostile_rude_2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
   "voice.original.myon.miyo.juvenile.s_addr_predator_remilia": {
     "subtitle": "dialogue.mcyukkuri.original.myon.miyo.juvenile.s_addr_predator_remilia",
     "sounds": [
@@ -31616,6 +31886,24 @@
     "sounds": [
       {
         "name": "mcyukkuri:voice/original/myon.miyo.adult.s_addr_human_hostile_wary",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.myon.miyo.adult.s_addr_human_hostile_rude_1": {
+    "subtitle": "dialogue.mcyukkuri.original.myon.miyo.adult.s_addr_human_hostile_rude_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/myon.miyo.adult.s_addr_human_hostile_rude_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.myon.miyo.adult.s_addr_human_hostile_rude_2": {
+    "subtitle": "dialogue.mcyukkuri.original.myon.miyo.adult.s_addr_human_hostile_rude_2",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/myon.miyo.adult.s_addr_human_hostile_rude_2",
         "attenuation_distance": 16
       }
     ]
@@ -32700,6 +32988,24 @@
       }
     ]
   },
+  "voice.original.myon.kinbao.juvenile.s_addr_human_hostile_rude_1": {
+    "subtitle": "dialogue.mcyukkuri.original.myon.kinbao.juvenile.s_addr_human_hostile_rude_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/myon.kinbao.juvenile.s_addr_human_hostile_rude_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.myon.kinbao.juvenile.s_addr_human_hostile_rude_2": {
+    "subtitle": "dialogue.mcyukkuri.original.myon.kinbao.juvenile.s_addr_human_hostile_rude_2",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/myon.kinbao.juvenile.s_addr_human_hostile_rude_2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
   "voice.original.myon.kinbao.juvenile.s_addr_predator_remilia": {
     "subtitle": "dialogue.mcyukkuri.original.myon.kinbao.juvenile.s_addr_predator_remilia",
     "sounds": [
@@ -33155,6 +33461,24 @@
     "sounds": [
       {
         "name": "mcyukkuri:voice/original/myon.kinbao.adult.s_addr_human_hostile_wary",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.myon.kinbao.adult.s_addr_human_hostile_rude_1": {
+    "subtitle": "dialogue.mcyukkuri.original.myon.kinbao.adult.s_addr_human_hostile_rude_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/myon.kinbao.adult.s_addr_human_hostile_rude_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.myon.kinbao.adult.s_addr_human_hostile_rude_2": {
+    "subtitle": "dialogue.mcyukkuri.original.myon.kinbao.adult.s_addr_human_hostile_rude_2",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/myon.kinbao.adult.s_addr_human_hostile_rude_2",
         "attenuation_distance": 16
       }
     ]

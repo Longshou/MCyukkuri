@@ -6,7 +6,8 @@ import java.util.Set;
 
 /**
  * Forms of address (komicolle 40720 floor 11518764): the term depends on the relation and on whether the other
- * party is well liked ("人类先生 / 饲主先生" versus a wary warning). Every human is 人类, whatever their age or sex.
+ * party is well liked ("人类先生 / 饲主先生" versus a wary warning or, from an insolent one, "粪人类"). Every human is 人类,
+ * whatever their age or sex.
  * Family terms are a project design (the lecture does not list them).
  * Also owns the shared pet-to-owner relationship classification and owner-addressed event routing.
  */
@@ -54,12 +55,14 @@ public final class SpeechAddress {
         return relation(true, fear, closeness, OwnerFear.dread(fear, OwnerFear.tie(attachment, obedience)), false);
     }
 
-    public static String human(HumanRelation relation) {
+    /** {@code insolent}: the speaker's own tone toward this human is insolent. A pet never insults its owner. */
+    public static String human(HumanRelation relation, boolean insolent) {
         return switch (relation) {
             case OWNER_FOND, OWNER_WARY -> "addr_human_owner";
             case FRIEND, STRANGER -> "addr_human_kind";
-            // A hostile human gets a wary warning, never the cheerful stranger welcome.
-            case OWNER_HOSTILE, HOSTILE -> "addr_human_hostile_wary";
+            // A hostile human gets an insult or a wary warning, never the cheerful stranger welcome.
+            case HOSTILE -> insolent ? "addr_human_hostile_rude" : "addr_human_hostile_wary";
+            case OWNER_HOSTILE -> "addr_human_hostile_wary";
         };
     }
 
