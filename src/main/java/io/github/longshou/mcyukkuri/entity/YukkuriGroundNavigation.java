@@ -799,14 +799,17 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         return true;
     }
 
-    /** Neither woken nor moving aside in time: over them, to the first clear ground at or past the door. */
+    /** Neither woken nor moving aside in time: over them, to the nearest clear ground beyond the one in the way. */
     private boolean hopOut(YukkuriEntity actor, Vec3 door, List<YukkuriEntity> blockers) {
         if (blockers.isEmpty()) return false;
         var out = door.subtract(actor.position()).multiply(1, 0, 1).normalize();
-        for (double past = 0; past <= 1.5; past += .5) {
-            var to = door.add(out.scale(past));
+        double doorway = door.subtract(actor.position()).horizontalDistance();
+        for (double far = .75; far <= doorway + 1.5; far += .25) {
+            var at = actor.position().add(out.scale(far));
+            var to = new Vec3(at.x, far < doorway ? actor.getY() : door.y, at.z);
             var landing = actor.getBoundingBox().move(to.subtract(actor.position()));
-            if (!SurfaceApproach.supported(actor, to) || blockers.stream().anyMatch(b -> b.getBoundingBox().intersects(landing))) continue;
+            if (to.subtract(blockers.getFirst().position()).dot(out) <= .3 || !SurfaceApproach.supported(actor, to)
+                    || blockers.stream().anyMatch(b -> b.getBoundingBox().intersects(landing))) continue;
             if (!Motor.hopOver(actor, to, "bed_hop_over")) continue;
             GameplayLog.event(actor, "home", "nest exit hopped over blocker=#{} to={}", blockers.getFirst().getId(), GameplayLog.at(to));
             return true;

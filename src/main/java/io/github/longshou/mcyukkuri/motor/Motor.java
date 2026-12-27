@@ -308,7 +308,7 @@ public final class Motor {
         if (!ability.canJump() || BodyAbility.cannotSpring(body) || !body.onGround()) return false;
         Vec3 delta = to.subtract(body.position());
         double height = ability.hopHeight(), across = delta.horizontalDistance();
-        if (delta.y > height || across < 1.0E-4) return false;
+        if (delta.y > height || across < 1.0E-4 || across > ability.hopReach() + ArcSolver.REACH_SLACK) return false;
         double ticks = ArcSolver.flightTicks(height, delta.y), speed = Ballistic.speedFor(across, ticks);
         if (speed > ability.leapSpeed()) return false;
         var v = new Vec3(delta.x / across * speed, ArcSolver.vyFor(height), delta.z / across * speed);

@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.settlement;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.life.HungerDrive;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.List;
 import java.util.stream.Stream;
@@ -26,8 +27,10 @@ public final class ForageThreat {
     }
 
     private static boolean threatZone(YukkuriEntity forager, BlockPos site, BlockPos sighting, int strength) {
-        if (sighting == null || !PlantSites.threatened(strength,
-                (double)site.getX() - sighting.getX(), (double)site.getZ() - sighting.getZ())) return false;
+        // Hunger weighs against the memory: the hungrier the body, the nearer to the sighting it ventures; starved, anywhere.
+        double nerve = Math.min(1, forager.life().nutrition() / HungerDrive.URGENT);
+        if (sighting == null || nerve <= 0 || !PlantSites.threatened(strength,
+                (site.getX() - sighting.getX()) / nerve, (site.getZ() - sighting.getZ()) / nerve)) return false;
         int suppressed = GameplayLog.admit(forager, "forage", "threat_zone_" + site.asLong(), 200);
         if (suppressed >= 0) GameplayLog.limitedEvent(forager, "forage", suppressed,
                 "forage skipped reason=threat_zone site={} sighting={} threat={}", site, sighting, strength);
