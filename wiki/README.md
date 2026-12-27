@@ -2,6 +2,8 @@
 
 目录是 [llms.txt](llms.txt)：每页回答什么问题、怎么查。给人看的网页由 `<py> scripts/build_lore_wiki.py` 生成，在 `.local/previews/lore/`。
 
+`pages/` 是外站社区 wiki 的中文全文，按 CC BY-SA 3.0 提供，是设定的蓝本。
+
 ## 来源与记录边界
 
 - 条目前的字母：**A** 具体作品，**W** 社区整理，**I** 整理推断，**P** 项目改编或原创。A 只证明该作品；转载、译版和改编不算独立见证。
