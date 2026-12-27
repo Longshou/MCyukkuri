@@ -55,8 +55,8 @@ def emitted_faces():
         for ident,row in data['activities'].items():
             for step in row['rows']: usage.setdefault(step['face'],set()).add('activity:'+ident)
     # The faces after a live birth, one of which each birth draws.
-    fit = json.loads((ASSETS/'yukkuri_presentation/presentation_fit.json').read_text(encoding='utf-8'))
-    for face in fit['ladders']['birth_rest']: usage.setdefault(face,set()).add('ladder:birth_rest')
+    ladders = json.loads((ROOT/'standards/yukkuri-library/presentation/transitions.json').read_text(encoding='utf-8'))['ladders']
+    for face in ladders['birth_rest']: usage.setdefault(face,set()).add('ladder:birth_rest')
     return usage
 
 

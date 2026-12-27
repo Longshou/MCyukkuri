@@ -9,7 +9,7 @@
   "inputs": {
     "files": {
       "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json": "cb19c82e29766bbeced51aa8668fc70ff1ce0438",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "fe961c28d5e771736eeeee703666773493c29c72",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "d8773c40488af9a20d55dfe463ac3024bd383c40",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json": "a580996b51583ec61270f271115d665f95990866"
     }
   },
@@ -26,13 +26,13 @@
   "reads": {
     "files": {
       "src/main/resources/assets/mcyukkuri/yukkuri/marisa.json": "cb19c82e29766bbeced51aa8668fc70ff1ce0438",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "fe961c28d5e771736eeeee703666773493c29c72",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "d8773c40488af9a20d55dfe463ac3024bd383c40",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json": "a580996b51583ec61270f271115d665f95990866"
     }
   },
   "listed": {},
   "producers": {
-    "motion-corrections": "5d55730ef17d963f",
+    "motion-corrections": "917111466e0ec22b",
     "placement-fit": "fe2f49c6f76b13ae"
   }
 }
