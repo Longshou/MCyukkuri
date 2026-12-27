@@ -26,7 +26,6 @@ import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.mind.Naming;
 import io.github.longshou.mcyukkuri.perception.Senses;
-import io.github.longshou.mcyukkuri.mind.ExcitedLeak;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy.Purpose;
 import io.github.longshou.mcyukkuri.settlement.ShelterBlockEntity;
 import io.github.longshou.mcyukkuri.social.GroupInteractionGoal;
@@ -330,7 +329,7 @@ public final class BodyLife {
         freezeFood();
         coreHurt=true;dying=DYING_TICKS;dyingCause=cause;dyingSource=source;
         entity.life().interrupt();entity.getNavigation().stop();
-        entity.mind().spike(ExcitedLeak.Stimulus.DYING);
+        entity.mind().senseStimulus(1.0f, 0.95f, false, "dying");
         updateMobility();entity.syncBody();
         GameplayLog.event(entity,"body","core hurt ({}), dying for {} ticks; health {}/{}",cause,DYING_TICKS,entity.getHealth(),entity.getMaxHealth());
         // Last words to kin (or an offering) replace the plain "want to stay a little longer" line instead of cutting it short.

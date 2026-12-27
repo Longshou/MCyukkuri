@@ -12,6 +12,7 @@ import io.github.longshou.mcyukkuri.house.SupplyPiles;
 import io.github.longshou.mcyukkuri.life.CareBlock;
 import io.github.longshou.mcyukkuri.life.CareBlockEntity;
 import io.github.longshou.mcyukkuri.life.PoopBlockEntity;
+import io.github.longshou.mcyukkuri.life.UrinePuddles;
 import io.github.longshou.mcyukkuri.registry.ModItems;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -104,6 +105,18 @@ public final class WashClothItem extends Item {
                     if(context.getPlayer()!=null)SupplyPiles.give(context.getPlayer(),waste);
                     else Block.popResource(context.getLevel(),context.getClickedPos(),waste);}}
             return InteractionResult.sidedSuccess(context.getLevel().isClientSide);
+        }
+        var level = context.getLevel();
+        if (water(context.getItemInHand()) > 0 && level instanceof ServerLevel server) {
+            var hitPos = context.getClickedPos().above();
+            if (UrinePuddles.hasNear(server, hitPos, 1.0) || UrinePuddles.hasNear(server, context.getClickedPos(), 1.0)) {
+                int wiped = UrinePuddles.cleanNear(server, hitPos, 1.0) + UrinePuddles.cleanNear(server, context.getClickedPos(), 1.0);
+                if (wiped > 0) {
+                    useWater(context.getItemInHand());
+                    if (context.getPlayer() != null) notifyCleanup(server, context.getPlayer(), hitPos);
+                    return InteractionResult.sidedSuccess(false);
+                }
+            }
         }
         if (context.getLevel().getBlockEntity(context.getClickedPos()) instanceof PoopBlockEntity heap) {
             if (water(context.getItemInHand())==0) return InteractionResult.FAIL;

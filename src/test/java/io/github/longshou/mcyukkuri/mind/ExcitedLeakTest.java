@@ -1,0 +1,98 @@
+package io.github.longshou.mcyukkuri.mind;
+
+import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
+
+class ExcitedLeakTest {
+    private static ExcitedLeak.Inputs base(float urine, long sinceRelieved, float growth, float intensity, float suddenness) {
+        return new ExcitedLeak.Inputs(urine, sinceRelieved, growth, intensity, suddenness,
+                50, 50, 80f, false, false, false, false);
+    }
+
+    @Test void emptyOrFreshlyRelievedOrTrivialStimulusNeverLeaks() {
+        assertEquals(0f, ExcitedLeak.chance(base(0f, Long.MAX_VALUE, 0f, 1f, 1f)));
+        assertEquals(0f, ExcitedLeak.chance(base(90f, 0L, 0f, 1f, 1f)));
+        assertEquals(0f, ExcitedLeak.chance(base(90f, ExcitedLeak.FRESH_RELIEF_TICKS - 1, 0f, 1f, 1f)));
+        assertEquals(0f, ExcitedLeak.chance(base(90f, Long.MAX_VALUE, 0f, 0.05f, 0.5f)));
+    }
+
+    @Test void olderIsRarerAndAdultsLeakOnlyInExtremes() {
+        float baby = ExcitedLeak.chance(base(65f, Long.MAX_VALUE, 0f, 0.7f, 0.85f));
+        float juvenile = ExcitedLeak.chance(base(65f, Long.MAX_VALUE, 0.5f, 0.7f, 0.85f));
+        float adult = ExcitedLeak.chance(base(65f, Long.MAX_VALUE, 1f, 0.7f, 0.85f));
+        assertTrue(baby > juvenile && juvenile > adult && adult > 0f);
+        assertTrue(ExcitedLeak.chance(base(65f, Long.MAX_VALUE, 1f, 0.4f, 0.7f)) < 0.04f,
+                "calm adult facing mild scare should almost never leak");
+        var extremeAdult = new ExcitedLeak.Inputs(95f, Long.MAX_VALUE, 1f, 0.95f, 0.95f,
+                15, 15, 20f, false, true, true, false);
+        assertTrue(ExcitedLeak.chance(extremeAdult) > 0.70f,
+                "extreme adult (full, low ctrl/bold, tired, weak, squeezed) should often leak");
+    }
+
+    @Test void everyStateFactorMovesChanceContinuously() {
+        var norm = base(65f, Long.MAX_VALUE, 0.2f, 0.7f, 0.8f);
+        float cNorm = ExcitedLeak.chance(norm);
+        assertTrue(ExcitedLeak.chance(new ExcitedLeak.Inputs(65f, Long.MAX_VALUE, 0.2f, 0.7f, 0.8f, 10, 50, 80f, false, false, false, false)) > cNorm);
+        assertTrue(ExcitedLeak.chance(new ExcitedLeak.Inputs(65f, Long.MAX_VALUE, 0.2f, 0.7f, 0.8f, 50, 10, 80f, false, false, false, false)) > cNorm);
+        assertTrue(ExcitedLeak.chance(new ExcitedLeak.Inputs(65f, Long.MAX_VALUE, 0.2f, 0.7f, 0.8f, 50, 50, 15f, false, false, false, false)) > cNorm);
+        assertTrue(ExcitedLeak.chance(new ExcitedLeak.Inputs(65f, Long.MAX_VALUE, 0.2f, 0.7f, 0.8f, 50, 50, 80f, true, false, false, false)) > cNorm);
+        assertTrue(ExcitedLeak.chance(new ExcitedLeak.Inputs(65f, Long.MAX_VALUE, 0.2f, 0.7f, 0.8f, 50, 50, 80f, false, true, false, false)) > cNorm);
+        assertTrue(ExcitedLeak.chance(new ExcitedLeak.Inputs(65f, Long.MAX_VALUE, 0.2f, 0.7f, 0.8f, 50, 50, 80f, false, false, true, false)) > cNorm);
+    }
+
+    @Test void frightenedFamilyDoesNotAlwaysAllLeak() {
+        // Baby with moderate bladder under predator scare stays well below 100%, so a brood does not all leak every time.
+        float babyPred = ExcitedLeak.chance(base(40f, Long.MAX_VALUE, 0f, 0.95f, 0.90f));
+        assertTrue(babyPred > 0.10f && babyPred < 0.65f, "babyPred=" + babyPred);
+    }
+
+    @Test void restoredBeatAndTraceFadeAndAfterFace() {
+        var beat = new ExcitedLeak.Beat(10, 18, 58, 138, .5f, 20, false, false, "ashamed");
+        assertEquals("leak_startle", beat.face(10));
+        assertEquals("leak_flow", beat.face(18));
+        assertEquals("ashamed", beat.face(58));
+        assertEquals("", beat.face(138));
+        assertTrue(beat.cooling(1209));
+        assertFalse(beat.cooling(1210));
+        var taunt = new ExcitedLeak.Beat(10, 10, 10, 60, .4f, 15, false, true, "smug");
+        assertEquals("smug", taunt.face(10));
+        assertEquals("smug", taunt.face(59));
+        assertEquals("", taunt.face(60));
+        assertEquals(255, ExcitedLeak.opacity(600));
+        assertEquals(128, ExcitedLeak.opacity(700));
+        assertEquals(0, ExcitedLeak.opacity(800));
+    }
+
+    @Test void selfAndBystanderReactionsAndTauntPee() {
+        assertEquals(LeakReaction.SelfStyle.HAPPY_GIGGLE, LeakReaction.self(0f, 50, 50, 50, 50, true, false));
+        assertEquals(LeakReaction.SelfStyle.TAUNT, LeakReaction.self(0.3f, 10, 20, 85, 10, false, true));
+        assertEquals(LeakReaction.SelfStyle.CRY, LeakReaction.self(0f, 10, 60, 15, 50, false, false));
+        assertEquals(LeakReaction.SelfStyle.ASHAMED, LeakReaction.self(1f, 80, 60, 40, 60, false, false));
+        assertEquals(LeakReaction.SelfStyle.UNBOTHERED, LeakReaction.self(1f, 10, 20, 80, 20, false, false));
+
+        assertEquals(LeakReaction.BystanderAction.CLEAN, LeakReaction.bystander(LeakReaction.BystanderRole.MOTHER, 80, 50, 60, 80, false, true));
+        assertEquals(LeakReaction.BystanderAction.LAUGH, LeakReaction.bystander(LeakReaction.BystanderRole.SIBLING, 15, 85, 20, 30, false, true));
+        assertEquals(LeakReaction.BystanderAction.SHRINK, LeakReaction.bystander(LeakReaction.BystanderRole.SIBLING, 75, 15, 70, 60, false, true));
+        assertEquals(LeakReaction.BystanderAction.DISGUST, LeakReaction.bystander(LeakReaction.BystanderRole.STRANGER, 50, 50, 50, 50, false, true));
+        assertEquals(LeakReaction.BystanderAction.ADMONISH, LeakReaction.bystander(LeakReaction.BystanderRole.MOTHER, 70, 50, 70, 60, true, false));
+
+        assertEquals(0f, LeakReaction.tauntPeeChance(0.3f, 5f, 10, 10, 85, true));
+        assertEquals(0f, LeakReaction.tauntPeeChance(0.3f, 60f, 80, 80, 30, false));
+        assertTrue(LeakReaction.tauntPeeChance(0.3f, 60f, 10, 10, 85, true)
+                > LeakReaction.tauntPeeChance(0.3f, 60f, 10, 10, 85, false));
+        assertTrue(LeakReaction.tauntPeeChance(0.3f, 60f, 10, 10, 85, true)
+                > LeakReaction.tauntPeeChance(1.0f, 60f, 10, 10, 85, true));
+    }
+
+    @Test void fromEventMapsChannelsWithoutHardWhitelist() {
+        var terror = ExcitedLeak.fromEvent("TERROR", 3f, false, 0f);
+        var pain = ExcitedLeak.fromEvent("PAIN", 6f, false, 0f);
+        var joy = ExcitedLeak.fromEvent(null, 0f, true, 0.8f);
+        assertNotNull(terror);
+        assertNotNull(pain);
+        assertNotNull(joy);
+        assertTrue(pain.intensity() > terror.intensity());
+        assertTrue(joy.joy());
+        assertNull(ExcitedLeak.fromEvent(null, 0f, false, 0f));
+    }
+}

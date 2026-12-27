@@ -2,46 +2,154 @@ package io.github.longshou.mcyukkuri.mind;
 
 import java.util.SplittableRandom;
 
-/** Pure leak roll and presentation beat for a spike in emotion. */
+/**
+ * Pure physiological leak model: one continuous question asked by every strong emotion or sensation stimulus.
+ * Replaces the old discrete stage/stimulus table. Zero Minecraft imports so tests run deterministically.
+ */
 public final class ExcitedLeak {
     public static final String STARTLE_FACE = "leak_startle", FLOW_FACE = "leak_flow";
     public static final String PUDDLE = "excited_leak";
     public static final float STARTLED_FALL_DISTANCE = 1.5f;
     public static final int TRACE_LIFETIME = 800, TRACE_FADE_TICKS = 200;
+    public static final int COOLDOWN_TICKS = 1200;
+    /** Immediately after a real voluntary relief, a body cannot leak at all; ramps smoothly up to full over the next 20 s. */
+    public static final int FRESH_RELIEF_TICKS = 400, RELIEF_RECOVERY_TICKS = 400;
+    /** Minimum effective shock needed before the body even considers letting go. */
+    public static final float MIN_SHOCK = 0.08f;
+    public static final float MAX_CHANCE = 0.92f;
     public static final float STREAM_LIFT = .01f;
 
-    public enum Stimulus {
-        SCARE(false), SCOLD(false), LOUD_NOISE(false), JOY(false),
-        SUDDEN_LIFT(true), DROP(true), PREDATOR(true), DYING(true);
-
-        private final boolean strong;
-        Stimulus(boolean strong) { this.strong = strong; }
+    /**
+     * All live body and stimulus facts for a single continuous leak question.
+     *
+     * @param urine             current bladder fullness (0..100)
+     * @param ticksSinceRelieved ticks elapsed since last voluntary urine relief ({@link Long#MAX_VALUE} if never yet)
+     * @param growth            continuous developmental maturity from 0 (newborn baby) to 1 (grown adult)
+     * @param intensity         strength of the triggering stimulus (0..1)
+     * @param suddenness        how abruptly the stimulus hit (0..1)
+     * @param selfControl       effective self-control axis (0..100)
+     * @param boldness          effective boldness axis (0..100)
+     * @param energy            current energy (0..100); lower means more tired
+     * @param asleep            true while sleeping
+     * @param illOrWeak         true when wounded-weak, sick, poisoned, moldy, or dying
+     * @param heldOrSqueezed    true when gripped, lifted tightly, pinned, strapped, hooked, or vibrated
+     * @param joy               true for a joyful stimulus (giggles/satisfied face instead of startle/teary)
+     */
+    public record Inputs(float urine, long ticksSinceRelieved, float growth, float intensity, float suddenness,
+                         int selfControl, int boldness, float energy, boolean asleep, boolean illOrWeak,
+                         boolean heldOrSqueezed, boolean joy) {
+        public static Inputs of(float urine, long ticksSinceRelieved, float growth, float intensity, float suddenness,
+                                int selfControl, int boldness, float energy, boolean asleep, boolean illOrWeak,
+                                boolean heldOrSqueezed) {
+            return new Inputs(urine, ticksSinceRelieved, growth, intensity, suddenness,
+                    selfControl, boldness, energy, asleep, illOrWeak, heldOrSqueezed, false);
+        }
     }
+
+    /** Derived stimulus strength/suddenness/joy from an emotion channel and unease/course magnitude. */
+    public record StimulusParams(float intensity, float suddenness, boolean joy) {}
 
     public record Outcome(float roll, float chance, Beat beat) {}
 
-    public record Beat(long start, long flowAt, long puddleAt, long endAt, float width, float amount, boolean joy) {
-        boolean cooling(long now) { return now < start + 1200; }
+    public record Beat(long start, long flowAt, long puddleAt, long endAt, float width, float amount,
+                       boolean joy, boolean deliberate, String afterFace) {
+        public Beat(long start, long flowAt, long puddleAt, long endAt, float width, float amount, boolean joy) {
+            this(start, flowAt, puddleAt, endAt, width, amount, joy, false, joy ? "satisfied" : "side_teary");
+        }
+        public Beat(long start, long flowAt, long puddleAt, long endAt, float width, float amount, boolean joy, boolean deliberate) {
+            this(start, flowAt, puddleAt, endAt, width, amount, joy, deliberate,
+                    deliberate ? "smug" : joy ? "satisfied" : "side_teary");
+        }
+
+        boolean cooling(long now) { return now < start + COOLDOWN_TICKS; }
 
         public String face(long now) {
+            if (deliberate) return now < endAt ? "smug" : "";
             if (now < flowAt) return STARTLE_FACE;
             if (now < puddleAt) return FLOW_FACE;
-            if (now < endAt) return joy ? "satisfied" : "side_teary";
+            if (now < endAt) return afterFace == null || afterFace.isEmpty() ? (joy ? "satisfied" : "side_teary") : afterFace;
             return "";
         }
     }
 
-    public static Outcome roll(String stage, int control, Stimulus stimulus, long seed, long now,
-                               float pressure, float bodyWidth) {
-        var profile = LeakProfile.valueOf(stage);
-        float chance = profile.chance(stimulus.strong, control, pressure);
+    /**
+     * One continuous probability in [0, {@link #MAX_CHANCE}]:
+     * - empty bladder or freshly relieved -> strictly 0
+     * - scales up with fullness, stimulus shock, fatigue, sleep, illness/weakness, and being held/squeezed
+     * - scales down steeply with age (growth), self-control, and boldness so adults leak only in extremes.
+     */
+    public static float chance(Inputs in) {
+        if (in.urine() <= 0f || in.ticksSinceRelieved() < FRESH_RELIEF_TICKS) return 0f;
+        float intensity = Math.clamp(in.intensity(), 0f, 1f);
+        float suddenness = Math.clamp(in.suddenness(), 0f, 1f);
+        float shock = Math.clamp(intensity * (0.40f + 0.60f * suddenness), 0f, 1f);
+        if (shock < MIN_SHOCK) return 0f;
+
+        float fill = (float) Math.pow(Math.clamp(in.urine() / 80f, 0f, 1f), 1.15);
+        float recovered = Math.clamp((in.ticksSinceRelieved() - FRESH_RELIEF_TICKS) / (float) RELIEF_RECOVERY_TICKS, 0f, 1f);
+        float age = Math.clamp(in.growth(), 0f, 1f);
+        float ctrl = Math.clamp(in.selfControl() / 100f, 0f, 1f);
+        float brave = Math.clamp(in.boldness() / 100f, 0f, 1f);
+        float tired = Math.clamp((100f - in.energy()) / 100f, 0f, 1f);
+
+        float z = -1.2f
+                - 2.7f * age
+                + 3.4f * shock
+                - 1.8f * ctrl
+                - 0.8f * brave
+                + 1.0f * tired
+                + (in.asleep() ? 0.9f : 0f)
+                + (in.illOrWeak() ? 0.9f : 0f)
+                + (in.heldOrSqueezed() ? 1.1f : 0f);
+        if (in.urine() > 65f) z += 0.9f * Math.clamp((in.urine() - 65f) / 35f, 0f, 1f);
+        float raw = 1f / (1f + (float) Math.exp(-z));
+        return Math.clamp(fill * recovered * raw, 0f, MAX_CHANCE);
+    }
+
+    /** Flow duration (ticks): younger and less self-controlled bodies leak slightly longer. */
+    public static int flowTicks(float growth, int selfControl) {
+        float age = Math.clamp(growth, 0f, 1f);
+        float impulse = 1f - Math.clamp(selfControl / 100f, 0f, 1f);
+        return Math.round(20f + 20f * (1f - age) + 20f * impulse);
+    }
+
+    public static float portion(float growth, int selfControl, float urine) {
+        return Math.min(Math.max(0f, urine), flowTicks(growth, selfControl) * 0.5f);
+    }
+
+    public static float width(float growth, int selfControl, float bodyWidth, float released) {
+        float impulse = 1f - Math.clamp(selfControl / 100f, 0f, 1f);
+        float maxPortion = Math.max(0.5f, flowTicks(growth, selfControl) * 0.5f);
+        float full = Math.max(.12f, bodyWidth * (.5f + .2f * impulse));
+        return full * (float) Math.sqrt(Math.max(0f, released) / maxPortion);
+    }
+
+    /** Maps any shared emotion event magnitude/channel into continuous stimulus strength and suddenness. */
+    public static StimulusParams fromEvent(String channelName, float mag, boolean isJoy, float joyPower) {
+        if (isJoy) {
+            return new StimulusParams(Math.clamp(0.25f + 0.65f * joyPower, 0f, 1f), 0.55f, true);
+        }
+        if (channelName == null) return null;
+        return switch (channelName) {
+            case "TERROR", "WITNESS" -> new StimulusParams(Math.clamp(0.35f + mag / 15f, 0f, 1f), 0.75f, false);
+            case "PAIN" -> new StimulusParams(Math.clamp(0.30f + mag / 12f, 0f, 1f), 0.80f, false);
+            case "HUMILIATION" -> new StimulusParams(Math.clamp(0.28f + mag / 16f, 0f, 1f), 0.65f, false);
+            case "LOSS", "DREAD" -> new StimulusParams(Math.clamp(0.30f + mag / 28f, 0f, 1f), 0.60f, false);
+            default -> null;
+        };
+    }
+
+    public static Outcome roll(Inputs in, long seed, long now, float bodyWidth) {
+        float chance = chance(in);
         var random = new SplittableRandom(seed);
         float roll = random.nextFloat();
-        if (!new LeakProfile.Draw(roll, chance).wins()) return new Outcome(roll, chance, null);
-        float amount = profile.portion(control, pressure);
-        long flowAt = now + random.nextInt(6, 11), puddleAt = flowAt + profile.flow(control);
+        if (chance <= 0f || roll >= chance) return new Outcome(roll, chance, null);
+        float amount = portion(in.growth(), in.selfControl(), in.urine());
+        if (amount <= 0f) return new Outcome(roll, chance, null);
+        long flowAt = now + random.nextInt(6, 11);
+        long puddleAt = flowAt + flowTicks(in.growth(), in.selfControl());
         return new Outcome(roll, chance, new Beat(now, flowAt, puddleAt, puddleAt + random.nextInt(60, 101),
-                profile.width(control, bodyWidth, amount), amount, stimulus == Stimulus.JOY));
+                width(in.growth(), in.selfControl(), bodyWidth, amount), amount, in.joy(), false));
     }
 
     public static int opacity(long ticksSincePuddle) {

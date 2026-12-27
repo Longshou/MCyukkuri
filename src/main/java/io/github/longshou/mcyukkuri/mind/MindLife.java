@@ -240,24 +240,16 @@ public final class MindLife {
     }
 
     /** A gameplay cause; dialogue playback never supplies or decodes this input. */
-    public void felt(EmotionEvent event) { felt(event, false, spike(event), 100); }
-    private static ExcitedLeak.Stimulus spike(EmotionEvent event) {
-        return switch (event) {
-            case FRIGHTENED, INSULTED -> ExcitedLeak.Stimulus.SCARE;
-            case PRAISED -> ExcitedLeak.Stimulus.JOY;
-            default -> null;
-        };
-    }
-    public void felt(EmotionEvent event, ExcitedLeak.Stimulus spike) { felt(event, spike, null); }
+    public void felt(EmotionEvent event) { felt(event, false, true, 100); }
     /** {@code about}: whom the feeling is about, or null. */
-    public void felt(EmotionEvent event, ExcitedLeak.Stimulus spike, UUID about) { felt(event, false, spike, 100, false, about); }
+    public void felt(EmotionEvent event, UUID about) { felt(event, false, true, 100, false, about); }
     /** A cause with a known actor: a reliever's comfort raises its hope, and a blow or word from the last reliever is felt up to double. */
-    public void feltBy(EmotionEvent event, UUID actor) { felt(event, false, spike(event), 100, false, actor); }
-    public void feltBelow(EmotionEvent event, float ceiling) { felt(event, false, null, ceiling); }
+    public void feltBy(EmotionEvent event, UUID actor) { felt(event, false, true, 100, false, actor); }
+    public void feltBelow(EmotionEvent event, float ceiling) { felt(event, false, true, ceiling); }
     /** The same real event and cooldown, but as pressure intrinsic to the slave's pit conditions. */
-    public void feltSlavePressure(EmotionEvent event) { felt(event, true, null, 100); }
+    public void feltSlavePressure(EmotionEvent event) { felt(event, true, false, 100); }
     /** {@link #feltSlavePressure(EmotionEvent)} with an explicit magnitude and event identity for same-event dedupe. */
-    public void feltSlavePressure(EmotionEvent event, float mag, String eventId) { felt(event, mag, eventId, true, null, 100, false, null); }
+    public void feltSlavePressure(EmotionEvent event, float mag, String eventId) { felt(event, mag, eventId, true, false, 100, false, null); }
     /** Unease magnitude of losing {@code lost} (null: unborn stem brood) from this body's stats and {@link Bonds#closeness}. */
     public float deathMag(UUID lost, UUID lostPartner) {
         if (lostPartner == null && lost != null && entity.level() instanceof ServerLevel server) {
@@ -276,19 +268,19 @@ public final class MindLife {
         UUID actor = attacker == null ? null : attacker.getUUID();
         String eventId = EmotionEvent.woundEventId(PunishmentReaction.isHuman(attacker), actor, entity.level().getGameTime());
         if (PunishmentReaction.isHuman(attacker)) shockOnly(EmotionEvent.WOUND_DISTRESS, EmotionEvent.woundMagnitude(loss), eventId, actor);
-        else felt(EmotionEvent.WOUND_DISTRESS, EmotionEvent.woundMagnitude(loss), eventId, false, null, 100, fightingOn, actor);
+        else felt(EmotionEvent.WOUND_DISTRESS, EmotionEvent.woundMagnitude(loss), eventId, false, true, 100, fightingOn, actor);
     }
     /** The shock and the reflex of an event without the course it would set off. */
     public void shockOnly(EmotionEvent event, float mag, String eventId, UUID actor) {
         if (entity.level().isClientSide) return;
-        triggerSpike(event, spike(event), actor, entity.level().getGameTime());
+        triggerStimulus(event, mag, actor, entity.level().getGameTime(), true);
         impulse(event.channel, mag, actor, event.byActor(), event.bucket, eventId, event.tau(), 100, false);
     }
     /** A stranger's scuffle gives a passing startle. Keep the shock and the scare reflex without starting or replacing a course.
      * The sight of the wound and of the blow can report the same hit. Credit its stronger report once. */
     public void witnessedScuffle(EmotionEvent event, UUID attacker) {
         long now = entity.level().getGameTime();
-        triggerSpike(event, spike(event), null, now);
+        triggerStimulus(event, event.delta, null, now, true);
         String eventId = EmotionEvent.witnessEventId(attacker, now);
         impulse(event.channel, event.delta, null, event.bucket, eventId, event.tau(), 100);
     }
@@ -303,7 +295,7 @@ public final class MindLife {
         float scale = EmotionEvent.witnessScale(loss, closeness);
         UUID actor = attacker == null ? null : attacker.getUUID();
         long now = entity.level().getGameTime();
-        triggerSpike(event, spike(event), actor, now);
+        triggerStimulus(event, event.delta * scale, actor, now, true);
         if (event.course != null && !entity.life().isSleeping()) feeling.begin(event, actor, scale);
         if (!event.marker()) {
             String eventId = EmotionEvent.witnessEventId(actor, now);
@@ -319,10 +311,10 @@ public final class MindLife {
      * The same cause at another magnitude ({@code mag}, above 0: the unease of a shock, the unease a relief takes off), for one real event that
      * one place reports as {@code eventId} (null: its own event): its other reports and later, larger stages are credited once ({@link Sweetness#impulse}).
      */
-    public void felt(EmotionEvent event, float mag, String eventId) { felt(event, mag, eventId, false, spike(event), 100, false, null); }
+    public void felt(EmotionEvent event, float mag, String eventId) { felt(event, mag, eventId, false, true, 100, false, null); }
     /** Same as {@link #felt(EmotionEvent, float, String)} with the actor whose hand caused it (betrayal contrast and per-hand buckets). */
     public void felt(EmotionEvent event, float mag, String eventId, UUID actor) {
-        felt(event, mag, eventId, false, spike(event), 100, false, actor);
+        felt(event, mag, eventId, false, true, 100, false, actor);
     }
     /**
      * Same as {@link #feltBy(EmotionEvent, UUID)} with the recency damping {@code factor} (0..1) of this click already read from
@@ -331,8 +323,7 @@ public final class MindLife {
     public void feltScaled(EmotionEvent event, float factor, UUID actor, String eventId) {
         if (entity.level().isClientSide) return;
         long now = entity.level().getGameTime();
-        var stimulus = spike(event);
-        if (stimulus != null && factor >= .5f) spike(stimulus);
+        if (factor >= .5f) triggerStimulus(event, Math.abs(event.delta) * factor, actor, now, true);
         if (event.resolves() != null) feeling.resolve(event.resolves());
         var eventCourse = event.course;
         if (eventCourse != null && !entity.life().isSleeping() && factor > 0) {
@@ -343,33 +334,41 @@ public final class MindLife {
         if (event.delta < 0) easeScaled(Math.abs(event.delta), factor, event.bucket, actor);
         else impulseWithFactor(event.channel, event.delta, factor, actor, event.bucket, eventId, 100);
     }
-    private void felt(EmotionEvent event, boolean slavePressure, ExcitedLeak.Stimulus spike, float ceiling) {
-        felt(event, slavePressure, spike, ceiling, false, null);
+    private void felt(EmotionEvent event, boolean slavePressure, boolean askLeak, float ceiling) {
+        felt(event, slavePressure, askLeak, ceiling, false, null);
     }
-    private void felt(EmotionEvent event, boolean slavePressure, ExcitedLeak.Stimulus spike, float ceiling, boolean fightBack, UUID actor) {
-        felt(event, Math.abs(event.delta), null, slavePressure, spike, ceiling, fightBack, actor);
+    private void felt(EmotionEvent event, boolean slavePressure, boolean askLeak, float ceiling, boolean fightBack, UUID actor) {
+        felt(event, Math.abs(event.delta), null, slavePressure, askLeak, ceiling, fightBack, actor);
     }
-    private void triggerSpike(EmotionEvent event, ExcitedLeak.Stimulus stimulus, UUID actor, long now) {
-        // A fresh strong stimulus is independent of unease's shared fright bucket. This body's last such act spaces it.
-        if (stimulus == null) {
-            // Seeing the wound alone is a shock even when there is no leak reflex.
-            if (event == EmotionEvent.WITNESSED_WOUND && sinceWitnessShock() >= event.cooldown) startle();
-            return;
-        }
+    /** Variant allowing callers with a sharper live stimulus (predator, thunder distance) to pass it once without double-rolling. */
+    public void feltWithStimulus(EmotionEvent event, float intensity, float suddenness, boolean joy, String label, UUID about) {
+        if (entity.level().isClientSide) return;
+        senseStimulus(intensity, suddenness, joy, label);
+        felt(event, Math.abs(event.delta), null, false, false, 100, false, about);
+    }
+    private void triggerStimulus(EmotionEvent event, float mag, UUID actor, long now, boolean askLeak) {
+        if (!askLeak) return;
+        if (event == EmotionEvent.WITNESSED_WOUND && sinceWitnessShock() >= event.cooldown) startle();
+        boolean isJoy = event.course != null && event.course.kind() == EmotionCourse.Kind.JOY;
+        float joyPower = isJoy ? event.course.power() : 0f;
+        var params = ExcitedLeak.fromEvent(event.channel == null ? null : event.channel.name(), mag, isJoy, joyPower);
+        if (params == null) return;
         boolean fresh = math.since(now, event.byActor() ? actor : null, event.bucket) >= event.cooldown;
-        if (fresh || stimulus == ExcitedLeak.Stimulus.PREDATOR) spike(stimulus);
-        // A fresh fright it saw or heard interrupts what it is doing (YukkuriEntity#flinch); a repeat inside the cooldown does not.
-        if (fresh && event.channel == Sweetness.Channel.TERROR) entity.flinch();
+        if (fresh) {
+            leak.spike(params.intensity(), params.suddenness(), params.joy(), event.bucket, now);
+            if (!isJoy) startle(SPIKE);
+            if (event.channel == Sweetness.Channel.TERROR) entity.flinch();
+        }
     }
     /**
      * {@code fightBack}: the wound landed on a body fighting on, so its anger at the attacker answers it instead of a fright. An acute cause
      * (positive) is a shock that habituates by its bucket, a relief eases by its giver's bucket; a marker only starts its course.
      */
-    private void felt(EmotionEvent event, float mag, String eventId, boolean slavePressure, ExcitedLeak.Stimulus spike, float ceiling,
+    private void felt(EmotionEvent event, float mag, String eventId, boolean slavePressure, boolean askLeak, float ceiling,
                       boolean fightBack, UUID actor) {
         if (entity.level().isClientSide) return;
         long now = entity.level().getGameTime();
-        triggerSpike(event, spike, actor, now);
+        triggerStimulus(event, mag, actor, now, askLeak);
         // A relief whose cause is gone resolves the course that cause set off, before its own joy begins.
         if (event.resolves() != null) feeling.resolve(event.resolves());
         var eventCourse = event.course;
@@ -480,11 +479,17 @@ public final class MindLife {
     public void startle() { startle(SPIKE); }
     private void startle(float level) { if (!entity.inert()) mood.spike(level); }
 
-    /** The shared reflex, including stimuli that do not write unease (for example the start of a fall). */
-    public void spike(ExcitedLeak.Stimulus stimulus) {
+    /** The shared physiological reflex, including physical sensations that do not write unease (drops, grips, dying). */
+    public void senseStimulus(float intensity, float suddenness, boolean joy, String label) {
         if (entity.level().isClientSide) return;
-        leak.spike(stimulus, entity.level().getGameTime());
-        startle(stimulus == ExcitedLeak.Stimulus.PREDATOR ? 4 : SPIKE);
+        leak.spike(intensity, suddenness, joy, label, entity.level().getGameTime());
+        if (!joy) startle(intensity >= 0.9f ? 4 : SPIKE);
+    }
+
+    public boolean leakCooling() { return leak.cooling(entity.level().getGameTime()); }
+
+    public void deliberateLeak(float amount, float width) {
+        if (!entity.level().isClientSide) leak.deliberate(amount, width, entity.level().getGameTime());
     }
 
     /** A real urine release on another path (the toilet trips) leaves the same skin-drawn flow the startle leak uses. */

@@ -1312,3 +1312,57 @@ add('greet_forced', 'meadow', '温厚灵梦、胆小帕秋莉与嚣张魔理沙'
                expect=[r'\[social\][^\n]* greet reflex ',
                        r'\[punishment\][^\n]* incident=forced_greet '],
                forbid=[r'\[body\][^\n]* death settled']))
+
+
+# ---- MD-57: leaking as a physiological reaction, puddle life/rain wash, bystander reactions, scoundrel taunt pee ----
+_PEE_NAMES = ('mother', 'baby', 'sib_bold', 'sib_timid', 'stranger', 'scoundrel_mom', 'scoundrel_kid')
+_PEE_IDS = {name: uid('pee_reactions', name) for name in _PEE_NAMES}
+_PEE_TXT = {name: _uuid_text('pee_reactions', name) for name in _PEE_NAMES}
+
+
+def _verify_pee_reactions(window):
+    baby = _PEE_TXT['baby']
+    if not re.search(rf'\[leak\][^\n]*uuid={baby} [^\n]*result=flow\b', window):
+        return 'baby did not leak from the strong drop stimulus'
+    if not re.search(rf'\[needs\][^\n]*uuid={baby}[^\n]* puddle placed\b', window):
+        return 'no server-owned puddle was placed for the leaking baby'
+    if not re.search(r'\[needs\][^\n]* puddle removed id=\d+ reason=rain\b', window):
+        return 'rain did not wash away the ground puddle'
+    if not re.search(r'\[leak\][^\n]* self_reaction style=', window):
+        return 'leaker did not produce an age/character self reaction'
+    bystanders = re.findall(r'\[leak\][^\n]* bystander id=\d+ leaker=' + baby + r' role=(\w+) action=(\w+)', window)
+    if not bystanders:
+        return 'no witness reacted to the baby leak'
+    return None
+
+
+add('pee_reactions', 'meadow', '漏尿水印、旁观者反应、雨水冲刷与粪油幼体撒尿挑衅', '嘘嘘生理反应与水滩',
+    '左边围栏里是灵梦一家与路人爱丽丝：赤油受惊落差漏尿后，看亲油过来安抚擦洗、嚣张手足嘲笑、胆小手足退缩、陌生油嫌弃；'
+    '右边是粪油母子：幼体面对走近的人类或对手可能故意朝对方撒尿挑衅。稍后转雨，地上水滩会迅速被雨水冲淡消失；也可以用湿布清理。',
+    '约 1 分钟看完漏尿、反应与雨水冲刷', [
+        *(box(x, 0, -4, x, 2, 4, 'minecraft:glass_pane[north=true,south=true]') for x in (-6, 2, 10)),
+        *(box(-6, 0, z, 10, 2, z, 'minecraft:glass_pane[east=true,west=true]') for z in (-4, 4)),
+        yk('reimu', -2.5, -1.0, 'pee_mother', uuid=_PEE_IDS['mother'], label='温厚母油', friendliness=85, attachment=85, self_control=65, boldness=50, yaw=0),
+        yk('reimu', -2.5, 0.5, 'pee_baby', stage='baby', uuid=_PEE_IDS['baby'], label='尿急赤油', kin=kin_of(Mother=_PEE_IDS['mother']),
+           urine=90, self_control=5, boldness=10, energy=25, lead=True, yaw=180),
+        yk('reimu', -4.2, 0.5, 'pee_sib_bold', stage='child', share=.25, uuid=_PEE_IDS['sib_bold'], label='嚣张手足', kin=kin_of(Mother=_PEE_IDS['mother']),
+           friendliness=15, boldness=85, self_control=20, attachment=20, yaw=-90),
+        yk('reimu', -0.8, 0.5, 'pee_sib_timid', stage='child', share=.25, uuid=_PEE_IDS['sib_timid'], label='胆小手足', kin=kin_of(Mother=_PEE_IDS['mother']),
+           friendliness=75, boldness=15, self_control=70, attachment=60, yaw=90),
+        yk('alice', -2.5, 2.5, 'pee_stranger', uuid=_PEE_IDS['stranger'], label='陌生油', friendliness=50, boldness=50, self_control=50, yaw=180),
+        yk('marisa', 5.5, -1.5, 'pee_scoundrel_mom', uuid=_PEE_IDS['scoundrel_mom'], label='粪油母油', friendliness=15, self_control=15, boldness=85, yaw=0),
+        yk('marisa', 5.5, 0.8, 'pee_scoundrel_kid', stage='child', share=.30, uuid=_PEE_IDS['scoundrel_kid'], label='粪油幼体', kin=kin_of(Mother=_PEE_IDS['scoundrel_mom']),
+           urine=80, friendliness=10, self_control=10, boldness=85, attachment=20, yaw=0),
+    ], late=[
+        Retry(f'execute as {sel("pee_baby")} at @s run tp @s ~ ~2.5 ~', sel('pee_baby'), tries=1, first=15),
+        Retry(f'execute as {sel("pee_baby")} at @s run tp @s ~ ~2.5 ~', sel('pee_baby'), tries=1, first=220),
+        Retry('execute positioned ~5.5 ~ ~2.2 run yukkuri scenario tool_operator enter', sel('pee_scoundrel_kid'), tries=1, first=120),
+        Retry('weather rain', sel('pee_baby'), tries=1, first=520),
+        Retry('yukkuri scenario tool_operator leave', sel('pee_scoundrel_kid'), tries=1, first=660),
+    ], env=DAY, vantage=(1, 10, 180, 22), give=['mcyukkuri:wash_cloth'],
+    reads=[('读水滩与个体状态', 'yukkuri status @e[tag=scn,type=#mcylab:yukkuri,distance=..20]')],
+    smoke=dict(ticks=720, verify=_verify_pee_reactions,
+               expect=[r'\[leak\][^\n]*result=flow\b',
+                       r'\[needs\][^\n]* puddle placed\b',
+                       r'\[needs\][^\n]* puddle removed id=\d+ reason=rain\b'],
+               forbid=[r'\[body\][^\n]* death settled']))

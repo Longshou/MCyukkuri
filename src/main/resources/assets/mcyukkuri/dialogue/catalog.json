@@ -675641,6 +675641,231 @@
     "variant": "cocky"
   },
   {
+    "id": "pee_leak_joy.plain",
+    "key": "dialogue.mcyukkuri.original.pee_leak_joy.plain",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "pee_leak_joy"
+    ],
+    "ticks": 119,
+    "sound": ""
+  },
+  {
+    "id": "pee_leak_joy.warm",
+    "key": "dialogue.mcyukkuri.original.pee_leak_joy.warm",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "pee_leak_joy"
+    ],
+    "ticks": 111,
+    "sound": "",
+    "variant": "warm"
+  },
+  {
+    "id": "pee_leak_cry.plain",
+    "key": "dialogue.mcyukkuri.original.pee_leak_cry.plain",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "pee_leak_cry"
+    ],
+    "ticks": 155,
+    "sound": ""
+  },
+  {
+    "id": "pee_leak_cry.timid",
+    "key": "dialogue.mcyukkuri.original.pee_leak_cry.timid",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "pee_leak_cry"
+    ],
+    "ticks": 111,
+    "sound": "",
+    "variant": "timid"
+  },
+  {
+    "id": "pee_leak_ashamed.plain",
+    "key": "dialogue.mcyukkuri.original.pee_leak_ashamed.plain",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "pee_leak_ashamed"
+    ],
+    "ticks": 127,
+    "sound": ""
+  },
+  {
+    "id": "pee_leak_ashamed.polite",
+    "key": "dialogue.mcyukkuri.original.pee_leak_ashamed.polite",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "pee_leak_ashamed"
+    ],
+    "ticks": 127,
+    "sound": "",
+    "variant": "polite"
+  },
+  {
+    "id": "pee_leak_shrug.plain",
+    "key": "dialogue.mcyukkuri.original.pee_leak_shrug.plain",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "pee_leak_shrug"
+    ],
+    "ticks": 115,
+    "sound": ""
+  },
+  {
+    "id": "pee_leak_shrug.cocky",
+    "key": "dialogue.mcyukkuri.original.pee_leak_shrug.cocky",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "pee_leak_shrug"
+    ],
+    "ticks": 147,
+    "sound": "",
+    "variant": "cocky"
+  },
+  {
+    "id": "pee_puddle_disgust.plain",
+    "key": "dialogue.mcyukkuri.original.pee_puddle_disgust.plain",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "pee_puddle_disgust"
+    ],
+    "ticks": 139,
+    "sound": ""
+  },
+  {
+    "id": "pee_puddle_disgust.cocky",
+    "key": "dialogue.mcyukkuri.original.pee_puddle_disgust.cocky",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "pee_puddle_disgust"
+    ],
+    "ticks": 139,
+    "sound": "",
+    "variant": "cocky"
+  },
+  {
+    "id": "pee_puddle_disgust.timid",
+    "key": "dialogue.mcyukkuri.original.pee_puddle_disgust.timid",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "pee_puddle_disgust"
+    ],
+    "ticks": 131,
+    "sound": "",
+    "variant": "timid"
+  },
+  {
+    "id": "pee_parent_comfort.plain",
+    "key": "dialogue.mcyukkuri.original.pee_parent_comfort.plain",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "pee_parent_comfort"
+    ],
+    "ticks": 151,
+    "sound": ""
+  },
+  {
+    "id": "pee_parent_comfort.warm",
+    "key": "dialogue.mcyukkuri.original.pee_parent_comfort.warm",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "pee_parent_comfort"
+    ],
+    "ticks": 171,
+    "sound": "",
+    "variant": "warm"
+  },
+  {
+    "id": "pee_sibling_laugh.plain",
+    "key": "dialogue.mcyukkuri.original.pee_sibling_laugh.plain",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "pee_sibling_laugh"
+    ],
+    "ticks": 119,
+    "sound": ""
+  },
+  {
+    "id": "pee_sibling_laugh.cocky",
+    "key": "dialogue.mcyukkuri.original.pee_sibling_laugh.cocky",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "pee_sibling_laugh"
+    ],
+    "ticks": 135,
+    "sound": "",
+    "variant": "cocky"
+  },
+  {
+    "id": "pee_sibling_shrink.plain",
+    "key": "dialogue.mcyukkuri.original.pee_sibling_shrink.plain",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "pee_sibling_shrink"
+    ],
+    "ticks": 111,
+    "sound": ""
+  },
+  {
+    "id": "pee_taunt.plain",
+    "key": "dialogue.mcyukkuri.original.pee_taunt.plain",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "pee_taunt"
+    ],
+    "ticks": 83,
+    "sound": ""
+  },
+  {
+    "id": "pee_taunt.cocky",
+    "key": "dialogue.mcyukkuri.original.pee_taunt.cocky",
+    "origin": "project-original",
+    "species": "*",
+    "age": "*",
+    "events": [
+      "pee_taunt"
+    ],
+    "ticks": 119,
+    "sound": "",
+    "variant": "cocky"
+  },
+  {
     "id": "deficient_babble",
     "key": "dialogue.mcyukkuri.deficient.babble",
     "origin": "project-original",

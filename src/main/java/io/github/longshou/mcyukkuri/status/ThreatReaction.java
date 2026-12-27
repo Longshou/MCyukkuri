@@ -17,7 +17,6 @@ import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
-import io.github.longshou.mcyukkuri.mind.ExcitedLeak;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.ThreatEvidence;
@@ -415,8 +414,10 @@ public final class ThreatReaction {
 
     private void fright(LivingEntity danger, boolean notice, boolean startle, boolean expedition, boolean warning) {
         boolean predator = isPredatorThreat(danger);
-        var stimulus = predator ? ExcitedLeak.Stimulus.PREDATOR : ExcitedLeak.Stimulus.SCARE;
-        y.mind().felt(EmotionEvent.FRIGHTENED, stimulus, PunishmentReaction.isHuman(danger) ? danger.getUUID() : null);
+        y.mind().feltWithStimulus(EmotionEvent.FRIGHTENED,
+                predator ? 0.95f : 0.55f, predator ? 0.90f : 0.75f, false,
+                predator ? "predator" : "scare",
+                PunishmentReaction.isHuman(danger) ? danger.getUUID() : null);
         AlarmRole role = predator ? familyAlarmRole() : AlarmRole.NONE;
         String event = switch (role) {
             case PARENT -> "family_alarm_call";
