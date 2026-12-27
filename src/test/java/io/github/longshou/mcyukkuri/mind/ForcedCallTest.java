@@ -112,4 +112,52 @@ class ForcedCallTest {
         assertTrue(n3.stage().ordinal() >= ForcedCall.Stage.PLEADING.ordinal());
         assertEquals(ForcedCall.Stage.BROKEN, n4.stage());
     }
+
+    @Test void holdUntilPausesDecayDuringFullAnswerAndReachesBrokenOnPersistence() {
+        var patient = new ForcedCall();
+        var impatient = new ForcedCall();
+        var baby = new ForcedCall();
+        var imp = new ForcedCall.Profile(70, 30, 18, 30, 50, false, false);
+        long tP = 0, tI = 0, tB = 0;
+        int brkP = -1, brkI = -1, brkB = -1;
+        for (int i = 1; i <= 15; i++) {
+            var pOut = patient.press(ForcedCall.Kind.GREET, CALLER, tP, false, GENTLE);
+            long dP = pOut.stage().ordinal() >= ForcedCall.Stage.PLEADING.ordinal() ? 210 : pOut.stage() == ForcedCall.Stage.BOTHERED ? 157 : pOut.stage() == ForcedCall.Stage.PUZZLED ? 98 : 63;
+            patient.holdUntil(tP + dP);
+            tP += dP;
+            if (brkP < 0 && pOut.stage() == ForcedCall.Stage.BROKEN) brkP = i;
+
+            var iOut = impatient.press(ForcedCall.Kind.GREET, CALLER, tI, false, imp);
+            long dI = iOut.stage().ordinal() >= ForcedCall.Stage.BOTHERED.ordinal() ? 149 : iOut.stage() == ForcedCall.Stage.PUZZLED ? 98 : 63;
+            impatient.holdUntil(tI + dI);
+            tI += dI;
+            if (brkI < 0 && iOut.stage() == ForcedCall.Stage.BROKEN) brkI = i;
+
+            var bOut = baby.press(ForcedCall.Kind.GREET, CALLER, tB, false, BABY);
+            long dB = bOut.stage().ordinal() >= ForcedCall.Stage.PLEADING.ordinal() ? 210 : bOut.stage() == ForcedCall.Stage.BOTHERED ? 157 : bOut.stage() == ForcedCall.Stage.PUZZLED ? 98 : 63;
+            baby.holdUntil(tB + dB);
+            tB += dB;
+            if (brkB < 0 && bOut.stage() == ForcedCall.Stage.BROKEN) brkB = i;
+        }
+        assertEquals(9, brkP, "patient adult breaks on 9th full answer");
+        assertEquals(6, brkI, "impatient adult breaks on 6th full answer");
+        assertEquals(6, brkB, "baby breaks on 6th full answer");
+    }
+
+    @Test void peerGreetingsKeepOriginalThresholdsAndStreakWindow() {
+        assertEquals(ForcedCall.Stage.FRESH, ForcedCall.stageOf(1.54f, ForcedCall.Kind.GREET, true));
+        assertEquals(ForcedCall.Stage.PUZZLED, ForcedCall.stageOf(1.55f, ForcedCall.Kind.GREET, true));
+        assertEquals(ForcedCall.Stage.BOTHERED, ForcedCall.stageOf(2.65f, ForcedCall.Kind.GREET, true));
+        assertEquals(ForcedCall.Stage.PLEADING, ForcedCall.stageOf(4.00f, ForcedCall.Kind.GREET, true));
+        assertEquals(ForcedCall.Stage.BROKEN, ForcedCall.stageOf(5.60f, ForcedCall.Kind.GREET, true));
+        // Player thresholds stay higher at the same levels.
+        assertEquals(ForcedCall.Stage.FRESH, ForcedCall.stageOf(1.99f, ForcedCall.Kind.GREET, false));
+        assertEquals(ForcedCall.Stage.PLEADING, ForcedCall.stageOf(5.60f, ForcedCall.Kind.GREET, false));
+
+        var peer = new ForcedCall();
+        peer.press(ForcedCall.Kind.GREET, CALLER, 0L, false, NEUTRAL, true);
+        var p2 = peer.press(ForcedCall.Kind.GREET, CALLER, 450L, false, NEUTRAL, true);
+        assertEquals(1, p2.streak(), "peer streak resets after the original 400-tick window");
+        assertEquals(ForcedCall.Stage.FRESH, p2.stage());
+    }
 }

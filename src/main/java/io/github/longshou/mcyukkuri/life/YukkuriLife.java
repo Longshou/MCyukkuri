@@ -244,6 +244,7 @@ public final class YukkuriLife {
     private UUID dishWaitOn;
     private Choice foodChoice;
     private int permissionWait;
+    private long servingWaitAt;
     private long foodRuleAfter;
     private final LifeAccessory accessory;
     private int socialWait;
@@ -3788,6 +3789,7 @@ public final class YukkuriLife {
             foodChoice = conscience.tempted(HouseRule.NO_EATING_UNASKED, 1 - nutrition / 100, RulesMath.starvingGuard(nutrition));
             if (foodChoice == Choice.HOLD) {
                 permissionWait = RulesMath.servingWait(queueBudget, entity.skills().grade(Ability.WAIT));
+                servingWaitAt = level().getGameTime();
                 Performances.play(entity, "body.serving_wait_drool", Facts.of("rule_hold_eat"));
                 GameplayLog.event(entity, "rules", "waiting rule=no_eating_unasked ticks={} source={}", permissionWait, GameplayLog.at(point));
             }
@@ -3809,6 +3811,8 @@ public final class YukkuriLife {
     }
 
     public boolean waitingForServing() { return task == Task.FOOD && foodChoice == Choice.HOLD && permissionWait > 0; }
+    /** Game tick when the current wait at food began (distinguishes successive waits for the wheel's full-wheel toggle). */
+    public long servingWaitAt() { return servingWaitAt; }
 
     public boolean permitServing(Player owner) {
         if (!waitingForServing() || !entity.pet().owned(owner)) return false;
