@@ -52,16 +52,22 @@ public final class ForcedCall {
     /** Decay time constants (ticks): 30 s awake, 9 s while resting or sleeping calmly. */
     public static final float TAU_AWAKE = 600f;
     public static final float TAU_REST = 180f;
-    /** Gap within which consecutive calls from the same caller count as one rapid streak (20 s). */
-    public static final long STREAK_WINDOW = 400L;
-    /** Strain thresholds divided by {@link Profile#tolerance()}. */
-    public static final float PUZZLED_AT = 1.55f;
-    public static final float BOTHERED_AT = 2.65f;
-    public static final float PLEADING_AT = 4.00f;
-    public static final float BROKEN_AT = 5.60f;
+    /** Gap within which consecutive calls from the same caller count as one rapid streak (25 s for players, covers longest full answer + sob; 20 s for peers). */
+    public static final long STREAK_WINDOW = 500L;
+    public static final long PEER_STREAK_WINDOW = 400L;
+    /** Strain thresholds divided by {@link Profile#tolerance()} (players/naming measured against full-answer cooldown: ~6-9 answers to break). */
+    public static final float PUZZLED_AT = 2.00f;
+    public static final float BOTHERED_AT = 3.40f;
+    public static final float PLEADING_AT = 5.00f;
+    public static final float BROKEN_AT = 6.80f;
+    /** Original thresholds kept for peer greetings (no player full-answer cooldown hold). */
+    public static final float PEER_PUZZLED_AT = 1.55f;
+    public static final float PEER_BOTHERED_AT = 2.65f;
+    public static final float PEER_PLEADING_AT = 4.00f;
+    public static final float PEER_BROKEN_AT = 5.60f;
     /** Strain added per call; unwanted naming cuts deeper into identity than a plain greeting. */
     public static final float GREET_WEIGHT = 1.0f;
-    public static final float NAME_WEIGHT = 1.6f;
+    public static final float NAME_WEIGHT = 1.95f;
 
     private static final int MAX_CALLERS = 16;
     private static final float EPS = 0.01f;
@@ -76,6 +82,7 @@ public final class ForcedCall {
 
     private float strain;
     private long lastTick = Long.MIN_VALUE;
+    private long heldUntil = Long.MIN_VALUE;
     private long lastPressAt = Long.MIN_VALUE / 2;
     private final Map<UUID, CallerRecord> callers = new HashMap<>();
 
@@ -95,14 +102,21 @@ public final class ForcedCall {
         return (float) (strain / profile.tolerance());
     }
 
+    /** Pauses decay while the body is actively forced to answer a greeting so full answers do not heal faster than strain builds. */
+    public void holdUntil(long until) {
+        if (until > heldUntil) heldUntil = until;
+    }
+
     /** Advances exponential decay up to {@code now}; resting/sleeping heals more than three times faster. */
     public void decay(long now, boolean resting) {
         if (lastTick == Long.MIN_VALUE || now <= lastTick) {
             if (lastTick == Long.MIN_VALUE) lastTick = now;
             return;
         }
-        long dt = now - lastTick;
+        long start = Math.max(lastTick, heldUntil);
         lastTick = now;
+        if (now <= start) return;
+        long dt = now - start;
         float tau = resting ? TAU_REST : TAU_AWAKE;
         float factor = (float) Math.exp(-dt / tau);
         strain = strain * factor < EPS ? 0f : strain * factor;
@@ -117,8 +131,13 @@ public final class ForcedCall {
         });
     }
 
-    /** Registers one greeting or unwanted naming event from {@code caller} (may be null for commands). */
+    /** Registers one greeting or unwanted naming event from {@code caller} (may be null for commands); player/naming thresholds apply. */
     public Outcome press(Kind kind, UUID caller, long now, boolean resting, Profile profile) {
+        return press(kind, caller, now, resting, profile, false);
+    }
+
+    /** Registers one forced call; {@code peer} keeps the original greeting streak window and stage thresholds for peer greetings. */
+    public Outcome press(Kind kind, UUID caller, long now, boolean resting, Profile profile, boolean peer) {
         decay(now, resting);
         UUID key = caller == null ? COMMAND_CALLER : caller;
         if (!callers.containsKey(key) && callers.size() >= MAX_CALLERS) {
@@ -138,7 +157,8 @@ public final class ForcedCall {
             return r;
         });
         long gap = rec.lastAt < 0 ? Long.MAX_VALUE : Math.max(0L, now - rec.lastAt);
-        boolean continuing = gap <= STREAK_WINDOW && rec.actorStrain >= 0.5f;
+        long streakWindow = peer ? PEER_STREAK_WINDOW : STREAK_WINDOW;
+        boolean continuing = gap <= streakWindow && rec.actorStrain >= 0.5f;
         rec.streak = continuing ? rec.streak + 1 : 1;
         if (!continuing) rec.punishmentCounted = false;
         rec.lastAt = now;
@@ -149,7 +169,7 @@ public final class ForcedCall {
         rec.actorStrain += weight;
 
         float level = (float) (strain / profile.tolerance());
-        Stage stage = stageOf(level, kind);
+        Stage stage = stageOf(level, kind, peer);
         boolean angry = profile.angryUnderPressure();
         boolean torment = stage.ordinal() >= Stage.PLEADING.ordinal();
         boolean countPunishment = false;
@@ -194,11 +214,19 @@ public final class ForcedCall {
     }
 
     public static Stage stageOf(float level, Kind kind) {
+        return stageOf(level, kind, false);
+    }
+
+    public static Stage stageOf(float level, Kind kind, boolean peer) {
+        float puzzled = peer ? PEER_PUZZLED_AT : PUZZLED_AT;
+        float bothered = peer ? PEER_BOTHERED_AT : BOTHERED_AT;
+        float pleading = peer ? PEER_PLEADING_AT : PLEADING_AT;
+        float broken = peer ? PEER_BROKEN_AT : BROKEN_AT;
         Stage s;
-        if (level >= BROKEN_AT) s = Stage.BROKEN;
-        else if (level >= PLEADING_AT) s = Stage.PLEADING;
-        else if (level >= BOTHERED_AT) s = Stage.BOTHERED;
-        else if (level >= PUZZLED_AT) s = Stage.PUZZLED;
+        if (level >= broken) s = Stage.BROKEN;
+        else if (level >= pleading) s = Stage.PLEADING;
+        else if (level >= bothered) s = Stage.BOTHERED;
+        else if (level >= puzzled) s = Stage.PUZZLED;
         else s = Stage.FRESH;
         // Naming denies identity, so even the first unwanted name is at least a correction/protest.
         if (kind == Kind.NAME && s == Stage.FRESH) return Stage.PUZZLED;
@@ -208,6 +236,7 @@ public final class ForcedCall {
     public void clear() {
         strain = 0f;
         lastTick = Long.MIN_VALUE;
+        heldUntil = Long.MIN_VALUE;
         lastPressAt = Long.MIN_VALUE / 2;
         callers.clear();
     }
