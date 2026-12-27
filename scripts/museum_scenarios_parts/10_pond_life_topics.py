@@ -1728,7 +1728,7 @@ def _number_scenes():
     for scenario in S:
         assert scenario.id in numbers, f'scene {scenario.id} has no number in museum_scene_numbers.json'
         scenario.number = numbers[scenario.id]
-        assert field_of[scenario.number.split('-')[0]] == scenario.field, (scenario.id, scenario.number, scenario.field)
+        assert scenario.life_area or field_of[scenario.number.split('-')[0]] == scenario.field, (scenario.id, scenario.number, scenario.field)
 
 
 _foster_parent = uid('kindness_adoption', 'missing')

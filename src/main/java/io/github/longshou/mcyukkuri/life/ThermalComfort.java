@@ -12,6 +12,11 @@ final class ThermalComfort {
         return deficit > 0 ? ageRate * deficit : Math.max(-2, 2 * deficit);
     }
 
+    /** True when a chilled body is shivering or in freezing cold, so a baby must not stay tethered to a cold uncovered home. */
+    static boolean urgentCold(double felt, double freezeLimit, double exposure, double stiffens, double shiverFrom) {
+        return felt <= freezeLimit || exposure >= shiverFrom * stiffens;
+    }
+
     static boolean warmerRefuge(double here, double there, double hotLimit) {
         return there >= here + REFUGE_GAIN && there < hotLimit;
     }

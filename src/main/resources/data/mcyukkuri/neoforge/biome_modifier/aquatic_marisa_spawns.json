@@ -1,0 +1,15 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "minecraft:river",
+    "minecraft:swamp"
+  ],
+  "spawners": [
+    {
+      "type": "mcyukkuri:marisa",
+      "weight": 16,
+      "minCount": 1,
+      "maxCount": 1
+    }
+  ]
+}
