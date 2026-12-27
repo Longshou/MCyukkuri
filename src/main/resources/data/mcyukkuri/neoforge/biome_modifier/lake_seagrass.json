@@ -1,0 +1,8 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#mcyukkuri:forest_settlements",
+  "features": [
+    "mcyukkuri:lake_seagrass"
+  ],
+  "step": "vegetal_decoration"
+}

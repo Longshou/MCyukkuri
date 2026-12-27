@@ -42,4 +42,11 @@ class ThermalComfortTest {
         assertEquals(2, ThermalComfort.preferredFireDistance(1, 1, 1, false, false, true));
         assertTrue(ThermalComfort.preferredFireDistance(.8, .6, 1, false, true, false) > 2);
     }
+
+    @Test void urgentColdTriggersWhenFreezingOrShivering() {
+        assertFalse(ThermalComfort.urgentCold(.1, 0.0, 1199, 2400, .5));
+        assertTrue(ThermalComfort.urgentCold(.1, 0.0, 1200, 2400, .5));
+        assertTrue(ThermalComfort.urgentCold(0.0, 0.0, 0, 2400, .5));
+        assertTrue(ThermalComfort.urgentCold(-.1, 0.0, 0, 2400, .5));
+    }
 }
