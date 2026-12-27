@@ -9,15 +9,15 @@
     "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a",
     "standards/yukkuri-library/drafts/block-props/kit.py": "f930ce1a25aca48a3019fac9924a0033e93f3319",
     "standards/yukkuri-library/drafts/care-props/supplies.py": "16abc2cf188562df5ca503cf26078c2a83898e4e",
-    "standards/yukkuri-library/drafts/item-icons/compass.py": "208e214620bfadb47ce52a54a8ca3fe068665d79",
+    "standards/yukkuri-library/drafts/item-icons/compass.py": "4e136740223e20c309e5540d7a33a2eebdc488c7",
     "standards/yukkuri-library/drafts/item-icons/draw.py": "e38275ba232f9937659e58c47d530ca2259afe3b",
     "standards/yukkuri-library/drafts/operation-tools/icons.py": "6646266b25c9d5adc4b4f69f36cbc89047888484"
   },
   "inputs": {
     "buckets": {
       "art/props/": "3ce4a5e72a68ded7adab96d5e541e6ddb201033acfbc0d1c92b3651a44215788",
-      "art/props/item-icons/": "2512f8ad90e9ef4cdcb14827f1cc5534de1ec39238e4da997dcf96959aeb32e1",
-      "art/props/item-icons/compass/": "b20157c2f0439691e2e523e5f87b7170d5307ee0648c3a16fea6496c850686a3",
+      "art/props/item-icons/": "a4937d3138cf3e0cddbb4ba81bbe1f8ca5b84a0f5bca913fb574411f64ac93ad",
+      "art/props/item-icons/compass/": "d42b4c72c5fad641f5a80c1899fffd9bd014099dadaf1932bb4074088984789a",
       "art/props/runtime-peripheral/": "770f5230ef0179ecc2c84630bf8b90fdb0f51e7e356c39af699e77eedb5d7825",
       "art/props/runtime-peripheral/selected/": "30067adb2786f88eadcad29bc6f3b007a4d497093046d54a29103ae0eac38591",
       "standards/yukkuri-library/drafts/block-props/": "7e9165f47e1b38d33cd507a000b1a1ce51ab68b8a9d82df68a54c34cdc2f758e",
@@ -33,15 +33,15 @@
   },
   "listed": {},
   "producers": {
-    "accessories": "8ff96bb6f97f893e",
+    "accessories": "c03db641840d9bda",
     "source:standards/yukkuri-library/drafts/care-props/build.py": "d2be15d55ad63abf",
-    "source:standards/yukkuri-library/drafts/item-icons/draw.py": "d3b3432af71f20d6"
+    "source:standards/yukkuri-library/drafts/item-icons/draw.py": "0e80a1179cc0c538"
   },
   "ledger": {
     "path": "art/props/runtime-peripheral/provenance.json",
     "kind": "provenance",
-    "blob": "1aee1e9b4426bc2ecbae4a943d384ab70e0400c2",
-    "inputs_digest": "6e13242e87c93b7333365d7373e9eecec493b99ef0d80f131ff9206115e74716",
-    "outputs_digest": "4709b6e7c101acc3a34c1a07ce45aaf0e21fda4ffa4618096bcf65bcd03e8401"
+    "blob": "5a9d1226847b5baef146965c88dd9230458dbafb",
+    "inputs_digest": "69f1fad395d03df1e2bfe98808cefd93ff82a877da4d10b0f87495d2f3d52314",
+    "outputs_digest": "f86caffe74695a9395bdf6a09eb3436f6c42d7a22f2bdd05e55bc2c5ebb510e3"
   }
 }

@@ -2828,7 +2828,7 @@
     },
     "marisa_tsumuri": {
       "base": "src/main/resources/assets/mcyukkuri/yukkuri/marisa_tsumuri.json",
-      "base_sha256": "950d5fbd81b784c8f388d4a4b653519ff5a9951d5aec2fff2df4ebd594f2fe9b",
+      "base_sha256": "31ddf4b7d56f94c69d0a9f3c30e15b84a00deb2a1be8ded7daba78143ba4a7e7",
       "parts": [
         "crown",
         "back_hair",
@@ -5672,5 +5672,5 @@
       ]
     }
   },
-  "runtime_sha256": "28ec57d97ef6562a65f8e14cde47f4685a6ff7b3840744f6bc37aac83c4210f6"
+  "runtime_sha256": "23651e69c900dea7958805e0129165bc6abe92783fdaad21823ea7d7651c9178"
 }
