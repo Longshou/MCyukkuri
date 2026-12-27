@@ -75,6 +75,16 @@ final class YukkuriInteractions {
             InteractionDispatch.refuse(player,owner,"food","fear");
             return InteractionResult.FAIL;
         }
+        if (!owner.pet().ownedBy(player.getUUID())) {
+            var offense = owner.danger().offenseOf(player.getUUID());
+            if (offense.active() && offense.strength() >= io.github.longshou.mcyukkuri.perception.DangerMath.HAND_REFUSE_FLOOR
+                    && owner.life().nutrition() >= 15f) {
+                Performances.play(owner, "fear.food_dreaded", Facts.of("food_dreaded").to(player));
+                GameplayLog.event(owner, "interaction", "food refused; player={} reason=harmed_memory strength={} blows={}",
+                        player.getUUID(), Math.round(offense.strength() * 100) / 100f, offense.blows());
+                return InteractionResult.FAIL;
+            }
+        }
 
         boolean ownerMash = owner.family().needsMash() && !owner.childhood().isNewborn() && owner.pet().owned(player)
                 && (stack.is(ModItems.GRAIN_REGULAR.get()) || stack.is(ModItems.GRAIN_BUDGET.get()) || stack.is(ModItems.GRAIN_PREMIUM.get()));
@@ -164,7 +174,9 @@ final class YukkuriInteractions {
         for (var parent : owner.level().getEntitiesOfClass(YukkuriEntity.class, owner.getBoundingBox().inflate(10),
                 p -> p != owner && p.isAlive() && p.family().adult() && p.family().caresFor(owner) && Senses.sees(p, owner))) {
             var contact = SocialDisposition.contact(parent, feeder);
-            var mood = FeedingResponse.parentSawFeed(harmful, parent.pet().owned(feeder), contact.closeness(), contact.wariness());
+            var mood = parent.danger().isHostile(feeder.getUUID())
+                    ? (harmful ? FeedingResponse.ParentMood.ANGRY : FeedingResponse.ParentMood.WARY)
+                    : FeedingResponse.parentSawFeed(harmful, parent.pet().owned(feeder), contact.closeness(), contact.wariness());
             parent.getLookControl().setLookAt(feeder, 25, 25);
             switch (mood) {
                 case GLAD -> {

@@ -575,10 +575,16 @@ public final class PersonGoal extends DriveGoal {
         if (!body.isPassenger())
             SurfaceApproach.face(body, SurfaceApproach.yaw(body.position(), at) + (ticks < LOOK_ROUND / 2 ? 0 : 140));
         if (ticks < LOOK_ROUND) return Step.RUNNING;
-        GameplayLog.event(body, "person", "believes the person gone person={} after={} minded={}", fix.id(), fix.age(now()), round(person().minded()));
+        boolean stillHostile = body.danger().isHostile(fix.id());
+        if (stillHostile) {
+            GameplayLog.event(body, "person", "lost sight of harmer person={} after={} strength={}",
+                    fix.id(), fix.age(now()), round(body.danger().offenseOf(fix.id()).strength()));
+        } else {
+            GameplayLog.event(body, "person", "believes the person gone person={} after={} minded={}", fix.id(), fix.age(now()), round(person().minded()));
+        }
         boolean wasAfraid = fears(fix.id());
         boolean eased = body.mind().feeling().outlived(fix.id());
-        if (wasAfraid && eased) Performances.play(body, "joy.mood_turn", Facts.of("shaken_over").band("closing").reason(person().reason()).phase("ended").tone(person().tone()));
+        if (wasAfraid && eased && !stillHostile) Performances.play(body, "joy.mood_turn", Facts.of("shaken_over").band("closing").reason(person().reason()).phase("ended").tone(person().tone()));
         person().believeGone();
         return Step.DONE;
     }

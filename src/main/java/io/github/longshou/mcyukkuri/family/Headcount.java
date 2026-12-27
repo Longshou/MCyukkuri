@@ -148,10 +148,12 @@ public final class Headcount {
                 && (family.laboring() || now() - e.newbornCare() <= HeadcountMath.grace(p.intelligence()));
         boolean convoy = here && e.convoy() != null && body().getVehicle() instanceof PlacedHatEntity hat
                 && heardConvoyFor(id, hat.getUUID());
+        var ep = episodes.get(id);
         return FamilySearchPolicy.assess(here ? e.observation() : CompanionMath.Observation.sound(),
                 here ? e.age(now()) : Long.MAX_VALUE, here ? body().distanceToSqr(e.lastPos()) : Double.MAX_VALUE,
                 m.current(id), m.vacant(id), HeadcountMath.grace(p.intelligence()),
-                CompanionMath.retentionTicks(p.intelligence(), p.attachment()), convoy, planned || delivering, edgeCall(id, -1));
+                CompanionMath.retentionTicks(p.intelligence(), p.attachment()), convoy, planned || delivering, edgeCall(id, -1),
+                ep != null && ep.danger);
     }
 
     /** A witnessed need lasts through brief occlusion. Neither an unanswered call nor unloading renews it. */
@@ -263,6 +265,11 @@ public final class Headcount {
         for (var id : roster())
             if (filter.test(id) && family.level().getEntity(id) instanceof YukkuriEntity child && child.isAlive()) out.add(child);
         return out;
+    }
+
+    /** Marks a remembered dependent as left behind during danger so a baby on dry ground is not treated as safely parked. */
+    void leftInDanger(UUID id) {
+        if (memory().local(memory().entry(id))) episode(id).danger = true;
     }
 
     public boolean counted(UUID id) { return assess(id).counted(); }

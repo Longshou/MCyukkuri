@@ -30,6 +30,19 @@ public final class KinReunion {
 
     /** Relief strength from which a reunion breaks into tears rather than a plain glad look. */
     public static final float TEARY_REUNION = .45f;
+    /** Minimum separation (ticks and blocks) before reunion words/joy play (never for short steps aside in a brawl). */
+    public static final long REAL_ABSENCE_TICKS = 400L;
+    public static final double REAL_ABSENCE_DIST = 10.0;
+    public static final long DANGER_ABSENCE_TICKS = 300L;
+    public static final double DANGER_ABSENCE_DIST = 8.0;
+    public static final long REUNION_COOLDOWN = 1200L;
+
+    /** True only after a real separation (time + distance), never for brief steps aside and never while hiding. */
+    public static boolean isRealReunion(long apartTicks, double maxDistance, boolean danger, boolean hiding) {
+        if (hiding) return false;
+        if (danger) return apartTicks >= DANGER_ABSENCE_TICKS && maxDistance >= DANGER_ABSENCE_DIST;
+        return apartTicks >= REAL_ABSENCE_TICKS && maxDistance >= REAL_ABSENCE_DIST;
+    }
     /** Loaded-tick grace before a young that lost sight of its parent cries lost (2–5 s, shifted by character). */
     public static int childLostGrace(int attachment, int boldness, int selfControl) {
         double calm = .4 * (1 - Math.clamp(attachment, 0, 100) / 100.0)

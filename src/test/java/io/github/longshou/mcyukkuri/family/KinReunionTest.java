@@ -103,4 +103,13 @@ class KinReunionTest {
         assertEquals(70f, KinReunion.separateNestCeiling(0), 1e-4);
         assertEquals(20f, KinReunion.separateNestCeiling(100), 1e-4);
     }
+
+    @Test void realReunionRequiresAbsenceTimeDistanceAndNotHiding() {
+        assertFalse(KinReunion.isRealReunion(900, 20, true, true), "never call reunion while hiding");
+        assertFalse(KinReunion.isRealReunion(120, 4, false, false), "brief step aside is not a reunion");
+        assertFalse(KinReunion.isRealReunion(500, 4, false, false), "nearby wait is not a reunion");
+        assertFalse(KinReunion.isRealReunion(120, 15, false, false), "quick dash out is not a reunion");
+        assertTrue(KinReunion.isRealReunion(450, 12, false, false), "long distant parting counts");
+        assertTrue(KinReunion.isRealReunion(320, 9, true, false), "shorter parting under danger counts");
+    }
 }

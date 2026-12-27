@@ -10,11 +10,11 @@
   "status": "pending_confirmation",
   "basis": "wiki species/myon L05《赤い眼のみょん》：红眼个体遭群落迷信；DEVELOPMENT_PLAN 4.2 红眼作为稀有外观",
   "operations": {
-    "recoloured_eye_pixels": 10089
+    "recoloured_eye_pixels": 10561
   },
   "textures": {
     "admonish": "fd6bcb7106e5034946f4a95de9af3a8d38e75ac0a2e132bbcf5739d85ce4e653",
-    "afraid": "bd3ab94f76205de34a72143a7af0fc1489060583a8f88fc4237b0c54646e90a2",
+    "afraid": "64a90c4849484ca293569f12aafc97be48266f4250efdf71d3eed624d871b4ae",
     "afraid_b": "baf34ba4a8a4df0363b632a55e6e110d01841edba9b9c666134a8214156b22d5",
     "angry": "e81b10e55ae7bc2111d92f49fc1ed7fefaa46e9e24284588f5c43839196dbc74",
     "angry_stare": "80803fd9da9efd3ed2d5e912e30b581dd1c7fdd336ae959c376ad780ae6a5010",
@@ -36,6 +36,7 @@
     "blank_cry_b": "175ac32adf6a97c0983eb4300821895cf20822ca36e353bdc9160c576e639281",
     "blank_frown": "b4e3613454181f7fcd495f2f57f3ac4856eea5229fc15540c962b5915943d42e",
     "blank_happy": "a8414610f72e3775a7a025bf60d7f3984137dcaf9b0f8799fa482d73bb322f73",
+    "blurted_clamp": "c0e61efb1bca7733dc4a5f312cbcf75944df71c00167c4d7347c60c4bb85e805",
     "bluster": "d621b28eddf7ecb273f495c00ed9060cdfc06625449e32e51c689657eb0d919d",
     "braced_glare": "0daece141d18f55ade23bdf0d276e2f3590219241d1d35b7177ecf78ff060cb1",
     "caught_mouthful": "70455f6615f6d03002a0306039aaddfcc427943be8d452a2186198f27e7dacf1",
@@ -82,6 +83,8 @@
     "flushed_tongue": "89db8d2f28d178734db747e651386f8db2cd6dce7cb2d71d5e46cc01d78cd243",
     "fond_look": "aa81e6e4c26af1d0dfa0e78a89b028c3f2f68f5473914554c426ba15039e9d8d",
     "food_squeal": "892752e0cac983958fedbf07d112483e7f9b647ed66ce9be8bf24e4ee7bc390d",
+    "forced_smile_pain": "91d4bacaa85ff8ea0475f21fbbe1d0776cb0594f6a42ebebfb304c03eb89a260",
+    "forced_smile_teary": "7d05fccbe0c440d5974852d36b75492347b2ec7877166e770b73d4d8e354a1b4",
     "forlorn": "a168c64c8115e87296edf03f893491c7b985e5b12c8f3f2e85bbb7f63114fd9d",
     "frozen": "deaa00dbb350cf6a0fab26147ad38ea6e0083b951f8b4defa926c790232c9b82",
     "glazed_teary": "85651cbd6083e3325071423f0bd6bf1735e0ba791b1a92b1b5ccd396d424a21c",
@@ -181,6 +184,12 @@
     "waking": "503c9639fd52734037b2568830a3b0e55a772732b8504a690651c08f93e70db0",
     "wary_squint": "3b33fd9dfe7200167c56d0df6f3636b6dad8deb4ba20bc76138cf3ca20e7168c",
     "wary_turned": "0a9e02bc663ad77995bc1b3bbd3bf551822325432ff001aa748791612fd89832",
+    "winded_heavy": "ecf359d05b3b634859958a5a412f454da01bbc1407c37d54869aa1083ce4d1b0",
+    "winded_heavy_b": "ac2f3ce80f932fea04ca8e50aa9a70b64be877a451787a5bc5f82eff38c24822",
+    "winded_open": "bfd2c38a4ebb425788f6e264b7fbbcb7b9eab09d4528ec5b5450ddfc18f7f333",
+    "winded_open_b": "e7082b38edc1e60f09cc7dab939928263532dcb087b470841979c0f48f0f4a02",
+    "winded_squeeze": "58b16adfcfcb32fc848d2cfea609620c8f7099754684d23b9e4de7c337cd119c",
+    "winded_squeeze_b": "80e1af2d99b91604e4d4cfb6933edafdc2ebb7f6f2dc598f7e443a6c14a1baca",
     "yawn": "16856b9121ea7bf9ba8edc24accd1ebf7d90fc06900ef8e1badaef31b408f495",
     "yawn_b": "4b40df7a524ba2a852ecd81c9e7ca07399390e97b4b447fe7e8a828f6f76e29b"
   }

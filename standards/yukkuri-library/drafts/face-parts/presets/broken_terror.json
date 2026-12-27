@@ -1,0 +1,30 @@
+{
+  "id": "broken_terror",
+  "label": "吓坏了嚎哭",
+  "about": "眼睛瞪圆缩成小点，满眼是泪，张着嘴嚎。",
+  "recipe": {
+    "source": "drafts/face-parts/author.py",
+    "eye": "eye.wide_pinpoint_white",
+    "brow": "brow.worry_tall_strong",
+    "blush": "blush.normal",
+    "tear": "tear.pool_drops",
+    "mouth": "mouth.wail",
+    "effect": "effect.none"
+  },
+  "parts": {
+    "face_eye_left": "expressions/parts/694f48153f82fe2e182e.png",
+    "face_eye_right": "expressions/parts/3d8720d5010ffa20faa7.png",
+    "face_brow_left": "expressions/parts/76defdc561158725ec85.png",
+    "face_brow_right": "expressions/parts/b75685439fea3215545c.png",
+    "face_blush_left": "expressions/parts/83cd598f7e2b72f72b9b.png",
+    "face_blush_right": "expressions/parts/bd95916065ebe3bd678c.png",
+    "face_tear_left": "drafts/face-parts/parts/6d465f055489b940bb27.png",
+    "face_tear_right": "drafts/face-parts/parts/e15fe334bf45f994bc36.png",
+    "face_mouth": "drafts/face-parts/parts/de9b9a9e53751bed2a3d.png",
+    "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
+  },
+  "open_mouth": true,
+  "status": "draft",
+  "origin": "project design",
+  "fang_mouth": "drafts/face-parts/parts/e6d4f4bb048ad00bf65a.png"
+}

@@ -106,8 +106,8 @@ def pupil(image, box, scale):
 FEAR = draw_grid([
     '..............',
     '..............',
-    '....WW..WW....',
-    '...WMMWWMMW...',
+    '....WWWWWW....',
+    '...WMMMMMMW...',
     '..WMMMMMMMMW..',
     '..WMMTTTTMMW..',
     '..WMTTTTTTMW..',
