@@ -21,7 +21,8 @@ class KotatsuRulesTest {
     @Test void aStewCostsMoreThanItGivesBackAndOnlyAFedBodyStartsOne() {
         assertTrue(KotatsuRules.STEW_COST > 28, "vanilla mushroom stew feeds 28");
         assertFalse(KotatsuRules.cooks(false, 65, 0));
-        assertTrue(KotatsuRules.cooks(true, 65, 0), "once begun it goes on");
+        assertTrue(KotatsuRules.cooks(true, 50, 0), "once begun it goes on");
+        assertFalse(KotatsuRules.cooks(true, 40, 0));
         assertTrue(KotatsuRules.cooks(false, 75, 0));
         assertFalse(KotatsuRules.cooks(false, 75, 1), "a selfish one wants to be fuller first");
         assertTrue(KotatsuRules.eatsOwn(30, 1));

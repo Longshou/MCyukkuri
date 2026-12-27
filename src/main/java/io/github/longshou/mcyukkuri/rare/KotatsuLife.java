@@ -46,9 +46,9 @@ public final class KotatsuLife {
         if (!RareForms.kotatsu(entity)) {
             spill("table_gone");
             cooked = 0;
-            if (broken() && !broke && entity.life().coldNow()) {
+            // Marked once it is heard: a line still in her mouth does not swallow the cry.
+            if (broken() && !broke && entity.life().coldNow() && entity.speakCue("kotatsu_broken")) {
                 broke = true;
-                entity.speakCue("kotatsu_broken");
                 GameplayLog.event(entity, "kotatsu", "broken and cold wrapped={} felt={}", wrapped(), entity.life().feltTemperature());
             }
             return;

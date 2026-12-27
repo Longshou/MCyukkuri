@@ -6,7 +6,7 @@ package io.github.longshou.mcyukkuri.rare;
  */
 public final class KotatsuRules {
     /** Seconds of well-fed cooking for one stew, and the nutrition it takes out of her: more than the stew gives back. */
-    public static final int GROW_SECONDS = 120;
+    public static final int GROW_SECONDS = 60;
     public static final float STEW_COST = 40;
     /** Nutrition a second the heater burns per unit of felt temperature it has to make up. */
     public static final float BURN_PER_DEFICIT = .06f;
@@ -28,7 +28,7 @@ public final class KotatsuRules {
 
     /** A stew starts on a well-fed table (a stingy body wants to be fuller first) and goes on while the body is still fed. */
     public static boolean cooks(boolean begun, float nutrition, double selfish) {
-        return nutrition >= (begun ? 55 : 72 + 10 * selfish);
+        return nutrition >= (begun ? 45 : 72 + 10 * selfish);
     }
 
     /** She eats her own stew once hungry enough; a patient one saves it longer. */
