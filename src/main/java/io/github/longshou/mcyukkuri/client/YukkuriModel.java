@@ -843,15 +843,23 @@ public final class YukkuriModel {
      * body itself (CareWearRenderer): the body surface with its rump mark (a raised patch that shells must close over); the first
      * {@link #wearBodyLength()} floats are valid. The hair is not part of it: it lies over the wrap. Render thread only.
      */
-    float[] posedWear(int bits) {
+    float[] posedWear(int bits) { return posedWear(bits, false); }
+    /** {@code withBelly} appends the posed {@link BellySkin} corners after rendering so the cloth wraps the drawn pregnant belly. */
+    float[] posedWear(int bits, boolean withBelly) {
         float drawn = retention;
         retention = (bits >> 9 & 15) / 15f;
+        boolean belly = withBelly && pregnancyBelly > .001f;
         int count = 0;
         for (var part : parts) if (wornBody(part.name)) count += part.count;
+        if (belly) count += bellySkin().cornerCount();
         if (wearBuffer.length < count * 3) wearBuffer = new float[count * 3];
         var point = new Vector3f(); int k = 0;
         for (var part : parts) if (wornBody(part.name))
             for (int i = part.start; i < part.start + part.count; i++) { skin(i, point); wearBuffer[k++] = point.x / 16; wearBuffer[k++] = point.y / 16; wearBuffer[k++] = point.z / 16; }
+        if (belly) {
+            var bs = bellySkin();
+            for (int i = 0; i < bs.cornerCount(); i++) { bs.corner(i, point); wearBuffer[k++] = point.x / 16; wearBuffer[k++] = point.y / 16; wearBuffer[k++] = point.z / 16; }
+        }
         wearBody = k;
         retention = drawn;
         return wearBuffer;
