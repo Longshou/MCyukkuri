@@ -578,8 +578,10 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
             @Override public void take() {
                 borrowedFrom = display.owner();
                 if (level().getEntity(borrowedFrom) instanceof YukkuriEntity owner) owner.treasure().kept.forget(display.getUUID());
-                display.withdraw();
+                var taken = display.withdraw();
                 relist();
+                // Logged at the bite: from this tick on the thing is in the mouth, not on the floor.
+                GameplayLog.event(entity, "treasure", "play picked up item={} owner={} holder=mouth", taken.getItem(), borrowedFrom);
             }
             @Override public Vec3 at() { return display.position(); }
         };
@@ -591,7 +593,6 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
         playTicks = 40 + entity.getRandom().nextInt(40) + (int) (40 * curious());
         SurfaceApproach.stopWalking(entity);
         Performances.play(entity, "joy.good_thing_found", Facts.of("thing_san"));
-        GameplayLog.event(entity, "treasure", "play picked up item={} owner={} holder=mouth", carried().getItem(), borrowedFrom);
     }
 
     /** It holds the thing a while, then lays it down on free floor beside itself. */
