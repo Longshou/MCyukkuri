@@ -1312,3 +1312,56 @@ add('greet_forced', 'meadow', '温厚灵梦、胆小帕秋莉与嚣张魔理沙'
                expect=[r'\[social\][^\n]* greet reflex ',
                        r'\[punishment\][^\n]* incident=forced_greet '],
                forbid=[r'\[body\][^\n]* death settled']))
+
+
+# ====================================================================================================== wild food and the field
+_WF_NAMES = ('kind', 'plain', 'greedy')
+_WF_TXT = {name: _uuid_text('wild_food_day', name) for name in _WF_NAMES}
+add('wild_food_day', 'meadow', '田、浆果丛和蜂巢旁的野生三只', '野外吃什么与偷菜',
+    '草地上有一块围了栅栏的田（胡萝卜和一个西瓜），田外是几丛结果的甜浆果、一个装满蜜的蜂巢和几朵花。温厚、普通、嚣张的三只饿了自己找吃的：'
+    '先挑浆果、蜂蜜、花，找不到才啃草；温厚的绕开田，看见你在会开口讨；普通的趁看不见人才进田；嚣张的直接宣布田是自己的。你走过去时看它们跑、道歉还是顶嘴。',
+    '约 2 分钟（可倍速一天）', [
+        box(-6, -1, -6, 6, -1, -3, 'minecraft:farmland[moisture=7]'),
+        *[block(x, 0, z, 'minecraft:carrots[age=7]') for x in (-5, -3, -1, 1) for z in (-5, -4)],
+        block(4, 0, -5, 'minecraft:melon'),
+        box(-7, 0, -7, 7, 0, -7, 'minecraft:oak_fence[east=true,west=true]'),
+        *[block(x, 0, 3, 'minecraft:sweet_berry_bush[age=3]') for x in (-6, -5, 4, 5)],
+        block(7, 0, 0, 'minecraft:bee_nest[facing=west,honey_level=5]'),
+        block(-7, 0, 0, 'minecraft:poppy'), block(-7, 0, 1, 'minecraft:dandelion'),
+        box(-3, 0, 5, 3, 0, 6, 'minecraft:short_grass', 'keep'),
+        yk('reimu', -4, 0, 'kind', uuid=uid('wild_food_day', 'kind'), label='温厚', nutrition=35, energy=95, yaw=180,
+           boldness=45, friendliness=85, self_control=80),
+        yk('marisa', 0, 0, 'plain', uuid=uid('wild_food_day', 'plain'), label='普通', nutrition=35, energy=95, yaw=180,
+           boldness=45, friendliness=50, self_control=45),
+        yk('reimu', 4, 0, 'greedy', uuid=uid('wild_food_day', 'greedy'), label='嚣张', nutrition=35, energy=95, yaw=180, lead=True,
+           boldness=85, friendliness=12, self_control=12),
+    ], env=DAY, vantage=(0, 12, 0, 20),
+    reads=[('读三只状态', 'yukkuri status @e[tag=scn,type=#mcylab:yukkuri,distance=..16]'),
+           ('读蜂巢', 'data get block ~7 ~ ~0')],
+    smoke=dict(ticks=4800,
+               expect=[r'\[forage\][^\n]* wild take kind=(?:BERRY|HONEY|FLOWER)\b',
+                       rf'\[forage\][^\n]*uuid={_WF_TXT["greedy"]} [^\n]* wild take kind=(?:CROP|MELON) [^\n]*owned=true manner=CLAIM\b'],
+               forbid=[rf'\[forage\][^\n]*uuid={_WF_TXT["kind"]} [^\n]* wild take [^\n]*owned=true',
+                       r'\[body\][^\n]* invariant\b']))
+
+# Starved with nothing but droppings about, and starved with an apple beside them: only the first turns to the heap.
+_LR_ONLY, _LR_APPLE = (_uuid_text('last_resort', name) for name in ('only', 'apple'))
+add('last_resort', 'meadow', '走投无路：只有嗯嗯的与旁边有苹果的', '走投无路吃嗯嗯',
+    '两间石头小围栏，里面各有一只饿到极点的灵梦和一坨嗯嗯。左边那间什么吃的都没有，它边哭边抱怨地吃下嗯嗯；右边那间地上有一个苹果，它只吃苹果，不碰嗯嗯。',
+    '约 1 分钟', [
+        box(-8, -1, -3, 8, -1, 3, 'minecraft:stone'),
+        box(-8, 0, -3, 8, 2, 3, 'minecraft:stone', 'keep'),
+        box(-7, 0, -2, -3, 2, 2, 'minecraft:air'), box(3, 0, -2, 7, 2, 2, 'minecraft:air'),
+        box(-2, 0, -3, 2, 2, 3, 'minecraft:air'),
+        block(-4, 0, 0, 'mcyukkuri:yukkuri_poop'), 'data merge block ~-4 ~ ~0 {Volume:3.0d}',
+        block(4, 0, 0, 'mcyukkuri:yukkuri_poop'), 'data merge block ~4 ~ ~0 {Volume:3.0d}',
+        'summon minecraft:item ~6.5 ~ ~1.5 {Item:{id:"minecraft:apple",count:1}}',
+        yk('reimu', -6, 0, 'only', uuid=uid('last_resort', 'only'), label='什么都没有', nutrition=1, energy=95, yaw=-90, lead=True),
+        yk('reimu', 6, 0, 'apple', uuid=uid('last_resort', 'apple'), label='旁边有苹果', nutrition=1, energy=95, yaw=90),
+    ], env=DAY, vantage=(0, 10, 0, 30),
+    reads=[('读两只状态', 'yukkuri status @e[tag=scn,type=#mcylab:yukkuri,distance=..16]')],
+    smoke=dict(ticks=900,
+               expect=[rf'\[forage\][^\n]*uuid={_LR_ONLY} [^\n]* last resort heap=',
+                       rf'\[meal\][^\n]*uuid={_LR_ONLY}[^\n]*swallowed item=mcyukkuri:yukkuri_waste\b',
+                       rf'\[meal\][^\n]*uuid={_LR_APPLE}[^\n]*swallowed item=minecraft:apple\b'],
+               forbid=[rf'\[forage\][^\n]*uuid={_LR_APPLE} [^\n]* last resort', r'\[body\][^\n]* invariant\b']))

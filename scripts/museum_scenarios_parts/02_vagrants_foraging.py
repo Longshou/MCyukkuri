@@ -29,9 +29,11 @@ def _saw_leave(kin, dx, dz):
 
 _father_left, _father_known = _saw_leave(_ff, 2.5, 4.5)
 add('forage', 'forage', '野生：一方外出觅食，一方照看孩子', '野生：一方外出觅食，一方照看孩子',
-    '土丘洞储粮空了。开场时父油魔理沙已到草场边采草，母油灵梦在洞口两侧巡视，间或回洞看赤油。看魔理沙把草衔回粮堆，家里迎接归来，再用存粮喂赤油。',
+    '土丘洞储粮空了。开场时父油魔理沙已到草场边采草，母油灵梦在洞口两侧巡视，间或回洞看赤油。看魔理沙先采浆果、花和蘑菇、不够才啃草，衔回粮堆，家里迎接归来，再用存粮喂赤油。',
     '数分钟（可倍速）', [
         box(9, 0, 6, 16, 0, 13, 'minecraft:short_grass', 'keep'),
+        block(11, 0, 9, 'minecraft:sweet_berry_bush[age=3]'), block(13, 0, 8, 'minecraft:sweet_berry_bush[age=3]'),
+        block(10, 0, 11, 'minecraft:dandelion'), block(12, 0, 12, 'minecraft:brown_mushroom'),
         yk('marisa', 8, 5, 'father', uuid=_ff, yaw=-90, lead=True, kin=f'Partner:{uuid_nbt(_fm)}', nutrition=80, energy=100,
            boldness=60, friendliness=100, attachment=95),
         yk('reimu', 0, -2, 'mother', uuid=_fm, yaw=0, kin=f'Partner:{uuid_nbt(_ff)},{_father_left}', extra=_father_known, nutrition=100, energy=100,

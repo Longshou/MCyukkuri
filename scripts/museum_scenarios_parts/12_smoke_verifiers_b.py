@@ -136,13 +136,13 @@ next(s for s in S if s.id == 'street_stop').smoke['commands'] = [
           'if data block ~-28 ~ ~-16 {Stall:1b,Items:[{Slot:2b,id:"minecraft:carrot",count:3}]} run say MCYSTALL_TEMPLATE'),
 ]
 _smoke('street_crops', 500, [
-    rf'\[forage\][^\n]* uuid={_crop_eater}\b[^\n]* crop bite [^\n]* age=7->6 count=1 holder=mouth',
+    rf'\[forage\][^\n]* uuid={_crop_eater}\b[^\n]* crop bite source=[^\n]* count=1 holder=mouth',
     rf'\[npc-care\][^\n]* action=street_warn target={_crop_eater}\b[^\n]*site=BlockPos',
     rf'\[npc-care\][^\n]* action=street_shoo target={_crop_eater}\b moved=',
     rf'\[meal\][^\n]* uuid={_crop_eater}\b[^\n]* interrupted item=minecraft:carrot count=1 [^\n]*drop=[\w-]+',
     rf'\[threat\][^\n]* uuid={_crop_eater}\b[^\n]* response started source=[\w-]+ stage=RETREAT',
     rf'\[threat\][^\n]* uuid={_crop_eater}\b[^\n]* response ended stage=HIDE [^\n]*cooldown=100',
-], [r'\[forage\][^\n]* crop bite [^\n]* age=0->',
+], [rf'\[forage\][^\n]* uuid={_crop_eater}\b[^\n]* wild take kind=(?!CROP)',
     rf'\[body\][^\n]* uuid={_crop_eater}\b[^\n]* accepted damage'],
        readout=_street_health_reads('crop_eater'))
 _stall_stray = _uuid_text('stall_theft', 'stall_stray')

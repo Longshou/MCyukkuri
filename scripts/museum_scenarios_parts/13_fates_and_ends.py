@@ -202,6 +202,8 @@ _scene_end('family_absence', [('absent', 'alive=false'), ('stayer', _DRY), ('old
            forbid=[('baby', f'seen:family:kin absence kin={_absent_uuid} phase=SEARCH'),
                    ('stayer', 'seen:forage:begin role=FAMILY phase=OUT reason=shared_home')])
 _scene_end('settle_snow', [('lead', _DRY)], [('actors', 'seen:habitat:home chosen')])
+_scene_end('wild_food_day', [(name, _DRY) for name in ('kind', 'plain', 'greedy')])
+_scene_end('last_resort', [(name, _DRY) for name in ('only', 'apple')])
 _scene_end('settle_pit_slave', [('slave', _DRY)],
            [('slave', 'seen:settlement:pit slave back in pit'),
             ('slave', 'seen:settlement:pit slave eats droppings')],
