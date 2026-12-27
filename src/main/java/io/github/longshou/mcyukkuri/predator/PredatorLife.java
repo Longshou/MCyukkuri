@@ -154,6 +154,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
      *  wounds: the flesh stays on the prey's body and is eaten from the remains after it falls (playtest 11-25, WT-06). */
     static final float BITE_DAMAGE = 2.5f;
     private static final float COMBAT_DAMAGE = 1.5f;
+    /** Health ratio at which a blocker counts as driven off. */
+    private static final float DRIVEN_OFF = .55f;
     /** Ticks a predator stays and eats after the kill, and stays settled after a combat kill (project design). */
     static final int EAT_PAUSE = 160;
     private static final int KILL_PAUSE = 100;
@@ -3982,7 +3984,9 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 return;
             }
             boolean lost = prey != null && lostPrey();
-            if (!(retaliation ? retaliationReady() : stillHunting()) || prey == null || !huntable(prey, true) || lost) {
+            // A fight is to drive a blocker off, not to kill: once it is badly hurt she leaves it.
+            boolean beaten = retaliation && prey != null && prey.isAlive() && prey.body().healthRatio() <= DRIVEN_OFF;
+            if (!(retaliation ? retaliationReady() : stillHunting()) || prey == null || !huntable(prey, true) || lost || beaten) {
                 // A playful hunt ends here too; the end is logged before the pursuit line so a leak death between nips
                 // (the prey died of its wounds, not the last hit) still reads play ended -> pursuit ended -> meal.
                 boolean killed = !retaliation && prey != null && !prey.isAlive() && !lost;
