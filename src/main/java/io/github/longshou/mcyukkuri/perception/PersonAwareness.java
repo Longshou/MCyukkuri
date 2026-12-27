@@ -30,6 +30,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 
 import static io.github.longshou.mcyukkuri.social.SocialDisposition.ramp;
 
@@ -182,6 +183,27 @@ public final class PersonAwareness {
         approach(now);
     }
 
+    /** Witness principle: record a player's combat only while this body actively sees or hears it. */
+    public static void playerStruck(AttackEntityEvent event) {
+        if (event.isCanceled() || !(event.getEntity().level() instanceof ServerLevel level)) return;
+        Player player = event.getEntity();
+        if (player.isSpectator() || player.isInvisible() || !(event.getTarget() instanceof LivingEntity target) || !target.isAlive()) return;
+        Vec3 blowAt = target.getEyePosition();
+        for (var other : level.getEntitiesOfClass(YukkuriEntity.class, player.getBoundingBox().inflate(ContactMath.COMFORT_RANGE))) {
+            if (other == target || !Senses.awake(other) || !other.person().minds()) continue;
+            if (Senses.sees(other, player) || Senses.perceives(other, blowAt, null, Cue.BLOW) != null)
+                other.person().noteWitnessedFight(player.getUUID());
+        }
+    }
+
+    public void noteWitnessedFight(UUID playerId) {
+        if (playerId == null) return;
+        long now = now();
+        witnessedFightAt.put(playerId, now);
+        pruneMaps(now);
+        if (comfortReady(playerId)) body.drive().urgent();
+    }
+
     /** Witness principle: record a player's combat only while this body actively sees the player fighting. */
     private void observePlayerCombat(Player player, long now) {
         if (!Senses.sees(body, player)) return;
@@ -287,19 +309,20 @@ public final class PersonAwareness {
             Player owner = body.level().getPlayerByUUID(body.pet().owner());
             if (owner != null && owner.isAlive() && !owner.isSpectator() && !owner.isInvisible()
                     && body.distanceToSqr(owner) <= ContactMath.COMFORT_RANGE * ContactMath.COMFORT_RANGE
-                    && comfortReady(owner.getUUID()) && Senses.sees(body, owner)) {
+                    && comfortReady(owner.getUUID())) {
                 String why = comfortReason(owner);
+                boolean noticed = "player_angry".equals(why) ? body.hasLineOfSight(owner) : Senses.sees(body, owner);
                 double dread = SocialDisposition.ownerDread(body, owner.getUUID());
-                if (why != null && ContactMath.comfortEligible(p.temperament(), group, dread, false, true, dread))
+                if (why != null && noticed && ContactMath.comfortEligible(p.temperament(), group, dread, false, true, dread))
                     return new ComfortTarget(owner, why);
             }
         }
         var fix = fix();
         if (fix == null || !fix.perceived() || !(fix.live() instanceof Player player)) return null;
         if (fix.distance(body) > ContactMath.COMFORT_RANGE || knowsHarm() || !comfortReady(player.getUUID())) return null;
-        if (!Senses.sees(body, player)) return null;
         String why = comfortReason(player);
         if (why == null) return null;
+        if (!("player_angry".equals(why) ? body.hasLineOfSight(player) : Senses.sees(body, player))) return null;
         if (!ContactMath.comfortEligible(p.temperament(), group, wary, false, false, 0)) return null;
         return new ComfortTarget(player, why);
     }
