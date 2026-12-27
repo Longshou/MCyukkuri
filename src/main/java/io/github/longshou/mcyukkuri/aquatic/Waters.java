@@ -16,10 +16,12 @@ import io.github.longshou.mcyukkuri.motor.Feasibility;
 import io.github.longshou.mcyukkuri.motor.Reason;
 import io.github.longshou.mcyukkuri.motor.action.Beckon;
 import io.github.longshou.mcyukkuri.motor.action.Hop;
+import io.github.longshou.mcyukkuri.motor.action.Paddle;
 import io.github.longshou.mcyukkuri.motor.geom.GridPath;
 import io.github.longshou.mcyukkuri.motor.geom.HeightGrid;
 import io.github.longshou.mcyukkuri.motor.geom.Vec;
 import io.github.longshou.mcyukkuri.motor.surface.Floor;
+import io.github.longshou.mcyukkuri.settlement.Diet;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Sky;
 import io.github.longshou.mcyukkuri.status.StatusEvents;
@@ -44,6 +46,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -162,8 +165,18 @@ final class Waters {
         return hulls.stream().anyMatch(box -> box.minX <= p.getX() + 1 && box.maxX >= p.getX() && box.minZ <= p.getZ() + 1 && box.maxZ >= p.getZ());
     }
 
-    /** The next leg a paddler aims at: a few cells along the route (a straight stretch), the last one at the end. */
-    static Vec3 leg(List<Vec3> route) { return route.get(Math.min(route.size() - 1, 2)); }
+    /** The next leg a paddler aims at: up to three cells along a straight stretch from {@code hat}'s cell, never cutting a bend. */
+    static Vec3 leg(PlacedHatEntity hat, List<Vec3> route) {
+        var from = cell(hat);
+        if (from == null || route.size() <= 1) return route.get(0);
+        int limit = Math.min(route.size(), 3);
+        var steps = new ArrayList<int[]>(limit);
+        for (int i = 0; i < limit; i++) {
+            var p = BlockPos.containing(route.get(i));
+            steps.add(new int[]{p.getX(), p.getZ()});
+        }
+        return route.get(WatersKeys.straightStretchEnd(from.getX(), from.getZ(), steps));
+    }
 
     /**
      * A bank edge: a dry stand, the middle of its face toward calm water, the outward normal, and the calm cell
@@ -704,10 +717,12 @@ final class Waters {
     static BlockPos rainShelter(PlacedHatEntity hat, YukkuriEntity body, int range) {
         var from = cell(hat);
         if (from == null) return null;
-        if (shelteredWater(hat, body, from)) return from;
+        boolean skipFrom = body.life().rainOnBody()
+                && surface(hat.level(), from).subtract(hat.position()).horizontalDistance() <= ShelterAfloat.ARRIVE_DRY;
+        if (!skipFrom && shelteredWater(hat, body, from)) return from;
         var found = new ArrayList<BlockPos>();
         for (var p : BlockPos.betweenClosed(from.offset(-range, 0, -range), from.offset(range, 0, range)))
-            if (shelteredWater(hat, body, p)) found.add(p.immutable());
+            if ((!skipFrom || !p.equals(from)) && shelteredWater(hat, body, p)) found.add(p.immutable());
         found.sort(Comparator.comparingDouble(p -> p.distSqr(from)));
         int asked = 0;
         for (var p : found) {
@@ -917,9 +932,34 @@ final class Waters {
         return null;
     }
 
+    /** The calm water surface cell directly at {@code plant}, or beside a floating lily pad; null when none is calm loaded water. */
+    static BlockPos surfaceCell(Level level, BlockPos plant) {
+        if (!level.hasChunkAt(plant)) return null;
+        if (level.getBlockState(plant).is(Blocks.LILY_PAD)) {
+            var under = plant.below();
+            for (var d : Direction.Plane.HORIZONTAL) {
+                var beside = under.relative(d);
+                if (calm(level, beside)) return beside;
+            }
+            return null;
+        }
+        int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, plant.getX(), plant.getZ());
+        var cell = new BlockPos(plant.getX(), top - 1, plant.getZ());
+        return cell.equals(plant) && calm(level, cell) ? cell : null;
+    }
+
+    /** Horizontal reach (blocks) from the hat centre within which a body aboard bites a surface water plant without paddling. */
+    static final double GRAZE_REACH = 1.4;
+
+    static boolean inGrazeReach(PlacedHatEntity hat, BlockPos plant) {
+        var plantSpot = new Vec3(plant.getX() + .5, hat.getY(), plant.getZ() + .5);
+        return plantSpot.subtract(hat.position()).horizontalDistance() <= GRAZE_REACH;
+    }
+
     /**
-     * Nearest calm, reachable water plant matching {@code body}'s diet within {@code range} of {@code hat}, so an owner
-     * aboard can graze straight from the hull instead of starving when landing keeps failing.
+     * Nearest calm, surface-reachable water plant matching {@code body}'s diet within {@code range} of {@code hat}, so an owner
+     * aboard can graze straight from the hull instead of starving when landing keeps failing. When she cannot paddle, only plants
+     * already inside {@link #inGrazeReach} are offered so she never starts a paddle she will refuse.
      */
     static BlockPos waterPlant(PlacedHatEntity hat, YukkuriEntity body, int range) {
         var diet = body.profile().diet();
@@ -927,20 +967,24 @@ final class Waters {
         var level = hat.level();
         var from = cell(hat);
         var centre = hat.blockPosition();
-        return kept(level, WatersKeys.key(level.dimension(), "water_plant", hat.getUUID(), hat.hullScale(), body.getUUID(), from == null ? centre : from, range), () -> {
+        boolean canRow = Paddle.canRow(body, hat).ok();
+        return kept(level, WatersKeys.key(level.dimension(), "water_plant", hat.getUUID(), hat.hullScale(), body.getUUID(), from == null ? centre : from, range, canRow), () -> {
             var found = new ArrayList<BlockPos>();
             for (int dx = -range; dx <= range; dx++) for (int dz = -range; dz <= range; dz++) {
                 int x = centre.getX() + dx, z = centre.getZ() + dz;
                 if (!level.hasChunkAt(x, z)) continue;
                 diet.column(level, x, z, plant -> {
-                    if (calm(level, plant)) found.add(plant);
+                    var surf = from == null ? null : surfaceCell(level, plant);
+                    if (surf != null && surf.getY() == from.getY() && diet.mouthReaches(level, plant))
+                        found.add(plant);
                 });
             }
             found.sort(Comparator.comparingDouble(p -> p.distSqr(centre)));
             int asked = 0;
             for (var p : found) {
                 if (asked++ >= ASKED) break;
-                if (p.equals(from) || !route(hat, p).isEmpty()) return p;
+                var surf = surfaceCell(level, p);
+                if (surf != null && (inGrazeReach(hat, p) || canRow && (surf.equals(from) || !route(hat, surf).isEmpty()))) return p;
             }
             return null;
         });
@@ -982,7 +1026,7 @@ final class Waters {
         else {
             int suppressed = GameplayLog.admit(owner, "aquatic", "route." + purpose, 100);
             if (suppressed >= 0) GameplayLog.limitedEvent(owner, "aquatic", suppressed,
-                    "route purpose={} from={} to={} cells={} leg={}", purpose, from, goal, route.size(), leg(route));
+                    "route purpose={} from={} to={} cells={} leg={}", purpose, from, goal, route.size(), leg(hat, route));
         }
     }
 }
