@@ -1,7 +1,7 @@
 """The 32 pictures of the compass that finds yukkuri (yukkuri_compass_00 .. _31), 16x16, turning as the vanilla compass does.
 
-Picture 16 points up, 24 to the right, 0 down and 8 to the left. The case is a steamed bun with a round hole in its top, seen a little from above
-like the vanilla one, in the ramps and the light of the other item icons (draw.py): light from the top left, the outline is the darkest step of what
+Picture 16 points up, 24 to the right, 0 down and 8 to the left. The case is a steamed bun with a round dial, seen straight on, a red
+ribbon on its upper rim, in the ramps and the light of the other item icons (draw.py): light from the top left, the outline is the darkest step of what
 it bounds, no half-transparent pixel. `STYLES` holds the cases that were drawn; `CHOSEN` is the one the game gets.
 
 draw.py writes the snapshots to art/props/item-icons/compass/, scripts/export_item_icons.py ships them.
@@ -15,7 +15,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[4]
 SNAPSHOT = ROOT / 'art/props/item-icons/compass'
 FRAMES = 32
-CHOSEN = 'face'
+CHOSEN = 'flat'
 
 BUN = ['#7c5636', '#c39a6b', '#e2c596', '#f4e1bb', '#fff6df']       # steamed dough: outline, shade, middle, light, shine
 PASTE = ['#2a1712', '#3b221a', '#4c2d22', '#5f3a2b']                # the bean paste one sees in the hole
