@@ -32,4 +32,4 @@
 
 ## 来源范围
 
-L36 提供常用母题的社区综述；小说、漫画、游戏和图集只证明各自版本。来源编号、同源别名和原始链接见[世界观与生态来源](hakkei-reference/sources-lore.md)、[对白与情节来源](hakkei-reference/sources-events.md)与[fandom 条目来源](hakkei-reference/sources-fandom.md)；逐篇阅读范围、作者署名和原文定位见[小说卡](novel-reading/README.md)、[图片出处](art-references/README.md)与[游戏参考库](reference-library/README.md)。
+L36 提供常用母题的社区综述；小说、漫画、游戏和图集只证明各自版本。来源编号、同源别名和原始链接见[世界观与生态来源](hakkei-reference/sources-lore.md)、[对白与情节来源](hakkei-reference/sources-events.md)与[fandom 条目来源](hakkei-reference/sources-fandom.md)；逐篇阅读范围、作者署名和原文定位见[小说卡](novel-reading/README.md)、[图片出处](art-references/README.md)与[游戏参考库](art-references/README.md)。
