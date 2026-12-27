@@ -12,7 +12,7 @@
     "standards/yukkuri-library/drafts/item-icons/draw.py": "20d4ed788987bc38382dc6a9a27e04200278a0a3",
     "standards/yukkuri-library/drafts/operation-tools/icons.py": "6646266b25c9d5adc4b4f69f36cbc89047888484",
     "standards/yukkuri-library/drafts/playgrounds/build.py": "a784ac77fcdd92c46641bc13d415e42a0a2df16d",
-    "standards/yukkuri-library/drafts/playgrounds/slide.py": "b91ac222452656893cd36d2ca853d8e251acc20e",
+    "standards/yukkuri-library/drafts/playgrounds/slide.py": "01c36104d11ced66fd48443ecbdf0b3e7f930acc",
     "standards/yukkuri-library/drafts/playgrounds/surface.py": "782062dbadf8db95b3f799f193b4fe14a9ac34d6",
     "standards/yukkuri-library/drafts/playgrounds/trampoline.py": "07016d976ef2d07bd1ce3bb326a0ba82f97f7ef3",
     "standards/yukkuri-library/drafts/playgrounds/tub.py": "4e3b14083f8d0d9e76a678d796482eeceadf6f37",
@@ -85,8 +85,8 @@
   "ledger": {
     "path": "art/props/playgrounds/manifest.json",
     "kind": "manifest_files",
-    "blob": "f29a9e0f289a3d56a4316fb1a04934fa4524bf2d",
-    "inputs_digest": "9117ebb7b98207620a7df9dc0d18bb6f4a19ce6cceaf89fbec6e0030634f0eb0",
-    "outputs_digest": "f8640d45468499db181c8de25c24298729ddd9b661218f0b14891eb8c30c1a79"
+    "blob": "e74db38f9cb2813924dda96841f6699b0299e480",
+    "inputs_digest": "a53c76b79c6e809b0db54ee33ac3eedbe23fc9a1fa1f737a4c90aa2d8cffc5c1",
+    "outputs_digest": "0d408d2641375f0a74ce634c3110b227158d3fd5c3de452c60c61cd12f78550c"
   }
 }
