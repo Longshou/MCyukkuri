@@ -27,6 +27,7 @@ def _load(name, path):
 
 T = _load('operation_tool_icons', HERE.parent / 'operation-tools/icons.py')
 S = _load('care_supply_icons', HERE.parent / 'care-props/supplies.py')
+COMPASS = _load('yukkuri_compass_pictures', HERE / 'compass.py')   # 32 pictures, one for every direction of the needle
 Icon, legend = T.Icon, T.legend
 IRON, WOOD, PINK, RED, BRASS, CLOTH, STRING, GLASS, GREEN, DRUM, PLANK = (T.IRON, T.WOOD, T.PINK, T.RED, T.BRASS, T.CLOTH,
                                                                          T.STRING, T.GLASS, T.GREEN, T.DRUM, T.PLANK)
@@ -912,7 +913,7 @@ ICONS = {
 
 
 def outputs():
-    return {SNAPSHOT / f'{name}.png': factory().png() for name, factory in ICONS.items()}
+    return {SNAPSHOT / f'{name}.png': factory().png() for name, factory in ICONS.items()} | COMPASS.snapshots()
 
 
 def main():

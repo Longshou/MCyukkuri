@@ -34,6 +34,7 @@
 外站社区 wiki 的中文全文，是本设定的蓝本（用户 12-27）。想弄懂“为什么会这样”先读这里。
 
 - [油库里是什么](pages/yukkuri.md): 来历、身体、智力、习性、和人的关系，最全的一页
+- [理论](pages/theories.md): 来历、身体怎么动、脑子和记性，各家互相矛盾的说法
 - [慢慢来](pages/take-it-easy.md): 它一生追求什么；“油库里”和“不能油库里”怎么衡量一切
 - [幼体](pages/young.md): 出生到长大，吃喝、学话、撒娇、依恋、被遗弃
 - [流浪油](pages/strays.md): 流浪的日子，为什么想当宠物，怎么求，怎么看人和宠物
@@ -48,6 +49,7 @@
 - [蹭蹭](pages/rub-rub.md) · [舔舔](pages/lick-lick.md) · [伸展](pages/stretch-stretch.md) · [举高高](pages/high-high.md): 亲热和得意的举动
 - [请吃了我](pages/eat-up.md): 献身给家人吃
 - [移动方式](pages/locomotion.md): 跳、爬、滚，受伤后怎么动
+- [咻咻车](pages/suii.md) · [会飞的纸箱](pages/u-packs.md): 它们的小车和活纸箱，游戏里没有
 - [说话方式](pages/speech.md) · [词汇](pages/vocabulary.md): 自称、口癖、固定说法，“先生”加在一切东西后面
 - [粪油](pages/shithead.md): 自私嚣张的那一类
 - [头饰](pages/accessory.md) · [侧发](pages/piko-piko.md): 失去头饰会怎样，靠什么认人
@@ -136,7 +138,7 @@
 
 ## 图
 
-- [漫画与造型参考](art-references/README.md): 用户选过的画，按行为、造型、表情登记到画格
+- [漫画与造型参考](art-references/README.md): 建模照谁的画、每个种族的参考够不够；用户选过的画按行为、造型、表情登记到画格
 
 ## 游戏现在怎么做
 

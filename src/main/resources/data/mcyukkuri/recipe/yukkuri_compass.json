@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:compass"
+    },
+    {
+      "tag": "mcyukkuri:yukkuri_sweets"
+    }
+  ],
+  "result": {
+    "id": "mcyukkuri:yukkuri_compass",
+    "count": 1
+  }
+}

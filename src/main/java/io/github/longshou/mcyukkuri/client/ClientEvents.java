@@ -7,6 +7,9 @@ import io.github.longshou.mcyukkuri.entity.YukkuriView;
 import io.github.longshou.mcyukkuri.interaction.CareMenu;
 import io.github.longshou.mcyukkuri.item.OperationToolItem;
 import io.github.longshou.mcyukkuri.item.SwaddleStyle;
+import io.github.longshou.mcyukkuri.item.YukkuriCompassItem;
+import net.minecraft.client.renderer.item.CompassItemPropertyFunction;
+import net.minecraft.resources.ResourceLocation;
 import io.github.longshou.mcyukkuri.life.Consumables;
 import io.github.longshou.mcyukkuri.life.Facilities;
 import io.github.longshou.mcyukkuri.play.Playgrounds;
@@ -62,6 +65,8 @@ public final class ClientEvents {
         event.enqueueWork(() -> {
             ItemProperties.register(ModItems.SWADDLE_CLOTH.get(), MCYukkuri.id("swaddle_style"),
                     (stack, level, entity, seed) -> (SwaddleStyle.of(stack).ordinal() + .5f) / 8);
+            ItemProperties.register(ModItems.YUKKURI_COMPASS.get(), ResourceLocation.withDefaultNamespace("angle"),
+                    new CompassItemPropertyFunction((clientLevel, stack, entity) -> YukkuriCompassItem.readTarget(stack)));
             // The heated awl glows (models/item/care_awl.json override) until its heat runs out.
             ItemProperties.register(OperationToolItem.Tool.AWL.item(), MCYukkuri.id("hot"), (stack, level, entity, seed) ->
                     OperationToolItem.isHot(stack, level != null ? level : Minecraft.getInstance().level) ? 1 : 0);
