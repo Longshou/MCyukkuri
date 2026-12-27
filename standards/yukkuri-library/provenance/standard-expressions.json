@@ -2,7 +2,7 @@
   "status": "approved",
   "date": "2026-09-12",
   "user_confirmation": "作为标准表情保存吧",
-  "count": 167,
+  "count": 168,
   "entries": [
     {
       "id": "neutral",
@@ -1070,6 +1070,13 @@
       "code": "F77",
       "label": "疼得挤着眼还在笑",
       "preset": "expressions/presets/forced_smile_pain.json",
+      "note": "filed from drafts/face-parts after user review 2026-12-28"
+    },
+    {
+      "id": "forced_smile_stiff",
+      "code": "F78",
+      "label": "吓坏了还咧着嘴",
+      "preset": "expressions/presets/forced_smile_stiff.json",
       "note": "filed from drafts/face-parts after user review 2026-12-28"
     }
   ],

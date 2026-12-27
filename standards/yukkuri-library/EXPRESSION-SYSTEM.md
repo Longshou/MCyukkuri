@@ -93,6 +93,7 @@
 | 高兴却嘴硬 | 眉压低、撅着小嘴 | 红脸、眼躲到一边 | `pleased_aside` |
 | 说漏嘴，赶紧抿住 | 眉内端抬高、两片嘴唇抿进去 | 红脸，加一滴汗 | `blurted_clamp` |
 | 怕得要命还得笑 | 眉内端抬起、泪光、脸发青 | 嘴角硬提，嘴线抖成波浪 | `forced_smile_teary` |
+| 吓破了胆还得笑 | 眼睛瞪圆、脸发青 | 嘴硬咧开、下唇平，笑僵住了 | `forced_smile_stiff` |
 | 疼着还得笑 | 眼睛挤紧、泪光 | 嘴角硬提，嘴线抖成波浪；只用在挨打的那一下，不当长时间的脸（用户 2026-12-28） | `forced_smile_pain` |
 | 输得服气 | 亮眼、张口笑 | 眉内端抬起、红脸 | `good_loser` |
 | 恶心又想吃 | 眉拧紧、脸发青，或身子扭开、先闭眼 | 眼一直看着、口水 | 先 `drawn_recoil` 后 `drawn_peek`、侧身 `drawn_peek`、`drawn_frown` |
@@ -136,11 +137,11 @@
 
 ## 8. 现用的脸在图上
 
-145 张标准脸（不算含泪的第二帧）里，表达心情的按格子排；身体状态、失神、尸体与专属脸不在图上。
+146 张标准脸（不算含泪的第二帧）里，表达心情的按格子排；身体状态、失神、尸体与专属脸不在图上。
 
 | | 冲上去 | 退开 | 垮下来 | 平平的 | 高兴 |
 | --- | --- | --- | --- | --- | --- |
-| 强 | `angry_stare` `guard_roar` `indignant_start` `puff_open` `puff` `impact` | `surprise` `horrified` | `cry` `open_cry` `blank_cry` `pin_cry` `tongue_cry` `pressed_cry` `squeezed_cry_tears` `impact_teary` `begging_mercy` `one_eye_peek` `puff_teary` `teary_tongue` | | `sparkle` `happy` `flushed_smile` `flushed_tongue` `gloating` |
+| 强 | `angry_stare` `guard_roar` `indignant_start` `puff_open` `puff` `impact` | `surprise` `horrified` `forced_smile_stiff` | `cry` `open_cry` `blank_cry` `pin_cry` `tongue_cry` `pressed_cry` `squeezed_cry_tears` `impact_teary` `begging_mercy` `one_eye_peek` `puff_teary` `teary_tongue` | | `sparkle` `happy` `flushed_smile` `flushed_tongue` `gloating` |
 | 中 | `angry` `guard_tremble` `sneer` `cold_look` `envy` | `anxious_wait` `search_here` `search_there` `dread_for` `forced_smile_teary` `bluster` `drawn_recoil` `drawn_peek` `drawn_frown` 与四张难吃脸 | `teary` `teary_frown` `side_teary` `squeezed_frown` `blank_frown` `pressed_teary` `humiliated` `holding_tears` `forlorn` `endure` `landing` `teary_pant` `forced_smile_pain` | `open_drool` `food_squeal` `starved_white` | `open_smile` `good_loser` `proud_beam` `smug` `teary_smile` |
 | 弱 | `down_angry` `admonish` `gruff_care` `sulky_loser` `hmph` `annoyed` `speechless` `impatient` `grumpy_wake` | `confused_small` `concerned` `confused` `look_down` `blank_confused` `distaste` `wary_turned` `wary_squint` `fawn_stiff` `fawn_aside` `feigned_innocence` `blurted_clamp` `pleased_aside` | `disappointed` `ashamed` `caught_mouthful` | `neutral` `thinking` `curious` `listening` `look_up_curious` `pursed` `mouth_full` `shy_peek` | `closed_smile` `satisfied` `quiet_content` `fond_look` `relieved` 生完孩子的七张 `birth_glad_*` |
 

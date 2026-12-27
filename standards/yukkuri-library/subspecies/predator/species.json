@@ -86,6 +86,7 @@
   },
   "mouth_tiles": [
     ["angry", 3, ["....WWWWWW....","...WBBMMBBW...","..WMBMMMMBMW..","..WMMWWWWMMW..","..WWW....WWW.."]],
+    ["forced_smile_stiff", 3, [".WW........WW.","..WWWWWWWWWW..","..WBBMMMMBBW..","..WBMMMMMMBW..","..WMMMMMMMMW..","...WWWWWWWW..."]],
     ["biting", 3, ["....WWWWWW....","...WBBMMBBW...","...WBMMMMBW...","...WMTLLTMW...","....WTTTTW....",".....WWWW....."]],
     ["open_smile blank_happy flick_dull flushed_smile happy hollow_smile non_yukkuri_rave sparkle teary_smile teary_smile_b", 2, ["..AA......AA..","..AAAAAAAAAA..","..ABBMMMMBBA..","..ABMMMMMMBA..","...AMTLLTMA...","....ATTTTA....",".....AAAA....."]],
     ["sukkiri_grin sukkiri_manic", 2, ["..AAAAAAAAAA..","..ABBMMMMBBA..","..ABMMMMMMBA..","...AMTLLTMA...","...ATTTTTTA...","....AAAAAA...."]],

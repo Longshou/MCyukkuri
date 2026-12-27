@@ -350,6 +350,10 @@ public final class GreetingReflex {
         }
         // Eyes screwed up and smiling: only while the blow itself still stings, never as the face it keeps.
         if ((state == State.HURT || state == State.BEATEN) && entity.hurtTime > 0) return "forced_smile_pain";
+        // Out of its wits: the grin freezes on the face.
+        if (state == State.AFRAID && entity.mind().feeling().kind() == EmotionCourse.Kind.TERROR && !entity.mind().feeling().fading()) {
+            return "forced_smile_stiff";
+        }
         if (state == State.AFRAID && !fleeing && !hiding && entity.life().personality().boldness() < 40) {
             return "fawn_aside";
         }

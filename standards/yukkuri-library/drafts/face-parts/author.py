@@ -38,8 +38,6 @@ ART = {
     # The eye of eye.look_up with its light broken by the water, after EH25/005 and M04/003.
     'eye.swimming': eye(2, '......AAA......', '.....ABBCA.....', '....ABBBBCA....', '...ACBBBCCCA...', '...ACCBCCBBA...', '...ACCCCCBBA...', '...ACBBCCCCA...', '....ABBCCCA....', '.....EFFFE.....', '......AAA......'),
     'eye.swimming_b': eye(2, '......AAA......', '.....ACBBA.....', '....ACBBBBA....', '...ACCBBBCCA...', '...ACCCBCCCA...', '...ABBCCCCCA...', '...ABBCCCBCA...', '....ACCCBBA....', '.....EFFFE.....', '......AAA......'),
-    # A stiff grin, open by a slit.
-    'mouth.grin_slit': mouth(3, '.WW........WW.', '..WWWWWWWWWW..', '..WMMMMMMMMW..', '...WWWWWWWW...'),
     # Clenched: the lips of the first draft the user wanted to go on from, shut on each other, a line across; no teeth on the ordinary kinds.
     'mouth.jaw_shut': mouth(3, '....AAAAAA....', '...AMMMMMMA...', '..AAAAAAAAAA..', '..AMMMMMMMMA..', '...AAAAAAAA...'),
     # After EH30/006: a slanting slit, one corner dragged up.
@@ -53,7 +51,6 @@ ART = {
 FANGS = {
     'mouth.howl': mouth(1, '....AAAAAA....', '...ABBMMBBA...', '...ABMMMMBA...', '..AMMMMMMMMA..', '..AMMTTTTMMA..', '..AMTTLLTTMA..', '..AMTTTTTTMA..', '...AAAAAAAA...'),
     'mouth.howl_low': mouth(2, '....AAAAAA....', '...ABBMMBBA...', '...ABMMMMBA...', '..AMMTTTTMMA..', '..AMTTLLTTMA..', '..AMTTTTTTMA..', '...AAAAAAAA...'),
-    'mouth.grin_slit': mouth(3, '.WW........WW.', '..WWWWWWWWWW..', '..WBBMMMMBBW..', '..WBMMMMMMBW..', '..WMMMMMMMMW..', '...WWWWWWWW...'),
     'mouth.jaw_shut': mouth(3, '....AAAAAA....', '...ABBMMBBA...', '..AABAAAABAA..', '..AMMMMMMMMA..', '...AAAAAAAA...'),
     'mouth.jaw_drag': mouth(3, '.......AAAA...', '..AAAAAMBBA...', '..ABBMMMMBA...', '..ABMMMMAAA...', '..AMMAAA......', '...AA.........'),
 }
@@ -65,7 +62,6 @@ FACES = {
     'broken_howl_b': ('第二帧', '', 'look_up', 'worry_tall_strong', 'flush', 'corner_b', 'howl_low', 'none'),
     'broken_swim': ('泪光把眼睛晃花了', '眼里几块水光直晃，眼下汪着泪，一滴一滴往下掉。', 'swimming', 'worry_tall_strong', 'flush', 'pool', 'howl', 'none'),
     'broken_swim_b': ('第二帧', '', 'swimming_b', 'worry_tall_strong', 'flush', 'pool_drop_near_b', 'howl_low', 'none'),
-    'forced_smile_stiff': ('吓坏了还咧着嘴', '眼睛吓得瞪圆，嘴硬咧开，笑得僵住了，脸发青。', 'wide_pinpoint_white', 'worry_tall_strong', 'pallor', 'none', 'grin_slit', 'none'),
     'jaw_drag': ('扯着一边嘴角，斜瞪着应', '眼睛斜过去瞪人，一边嘴角扯起来，咬着牙从那边挤出话。', 'peek', 'angry_strong', 'flush', 'none', 'jaw_drag', 'none', 'vein'),
     'jaw_twitch': ('一只眼直抽，咬紧了应', '一只眼睛瞪着，另一只气得直抽，嘴上下咬死。', 'twitch', 'angry_strong', 'flush', 'none', 'jaw_shut', 'none', 'vein'),
     'jaw_wave': ('憋着火，嘴抿成波浪', '压着眼皮瞪上来，嘴抿得直抖，一个字一个字往外挤。', 'downcast_lidded', 'angry_strong', 'flush', 'none', 'jaw_wave', 'none', 'vein'),

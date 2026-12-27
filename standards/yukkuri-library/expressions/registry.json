@@ -2206,6 +2206,15 @@
       "tags": ["pain"],
       "intensity": 3
     },
+    "forced_smile_stiff": {
+      "name": ["吓坏了还咧着嘴", "眼睛吓得瞪圆，嘴硬咧开，笑得僵住了，脸发青"],
+      "approved": {"card": "face-greet-r4.3", "rev": "d2c584bd15a0224b087055da52b5c985bc6fb00f"},
+      "kind": "standard",
+      "family": "fear",
+      "rung": -0.8,
+      "tags": ["terror"],
+      "intensity": 4
+    },
     "pleased_aside": {
       "name": ["嘴硬", "偏过眼、红着脸撅起小嘴，心里高兴不肯承认"],
       "approved": {"card": "face-moods-r4.2", "rev": "c3edad0dbad5c00e23bcc08ab47ca308b32e2e20"},

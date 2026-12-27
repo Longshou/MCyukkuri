@@ -367,7 +367,8 @@
     "pain",
     "pleading",
     "fright",
-    "sheepish"
+    "sheepish",
+    "terror"
    ],
    "intensity": [
     2,
@@ -1116,7 +1117,8 @@
     "3d8720d5010ffa20faa7"
    ],
    "fits": [
-    "rapture"
+    "rapture",
+    "terror"
    ],
    "intensity": [
     4,
@@ -2838,11 +2840,12 @@
     "revulsion",
     "craving",
     "exhausted",
-    "fright"
+    "fright",
+    "terror"
    ],
    "intensity": [
     2,
-    3
+    4
    ],
    "forbid": [
     "content",
@@ -3597,6 +3600,29 @@
     "rage"
    ],
    "desc": "wide wavering line with both corners pulled up; reads as a forced smile that shakes"
+  },
+  "mouth.grin_slit": {
+   "slot": "mouth",
+   "open": true,
+   "files": [
+    "f738a85d6a7c57673c37"
+   ],
+   "fits": [
+    "terror"
+   ],
+   "intensity": [
+    4,
+    4
+   ],
+   "forbid": [
+    "content",
+    "delight",
+    "glad",
+    "grief",
+    "playful",
+    "rage"
+   ],
+   "desc": "wide mouth open by a slit, both corners hooked up and the lower lip flat; reads as a grin held stiff in terror"
   }
  }
 }

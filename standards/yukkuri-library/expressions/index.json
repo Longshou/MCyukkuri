@@ -167,7 +167,8 @@
     "birth_glad_laugh": "expressions/presets/birth_glad_laugh.json",
     "blurted_clamp": "expressions/presets/blurted_clamp.json",
     "forced_smile_teary": "expressions/presets/forced_smile_teary.json",
-    "forced_smile_pain": "expressions/presets/forced_smile_pain.json"
+    "forced_smile_pain": "expressions/presets/forced_smile_pain.json",
+    "forced_smile_stiff": "expressions/presets/forced_smile_stiff.json"
   },
   "parts": "expressions/parts/index.json",
   "source_coverage": "provenance/expression-coverage.json",
