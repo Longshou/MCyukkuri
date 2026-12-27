@@ -1,7 +1,7 @@
 {
   "id": "angry_new",
   "label": "生气",
-  "about": "张口生气，捕食种的牙重画。",
+  "about": "张口生气，虎牙长在嘴角里。",
   "recipe": {
     "source": "drafts/face-parts/author.py",
     "eye": "eye.neutral",
@@ -27,5 +27,5 @@
   "status": "draft",
   "origin": "project design",
   "mark": "vein",
-  "fang_mouth": "drafts/face-parts/parts/289cdced2ede0c7211ee.png"
+  "fang_mouth": "drafts/face-parts/parts/519c0faa585b313f1f28.png"
 }

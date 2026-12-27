@@ -1,7 +1,7 @@
 {
   "id": "forced_smile_stiff",
   "label": "吓坏了还咧着嘴",
-  "about": "眼睛吓得瞪圆，嘴硬咧开一条缝，笑得僵住了，脸发青。",
+  "about": "眼睛吓得瞪圆，嘴硬咧开，笑得僵住了，脸发青。",
   "recipe": {
     "source": "drafts/face-parts/author.py",
     "eye": "eye.wide_pinpoint_white",
@@ -20,11 +20,11 @@
     "face_blush_right": "expressions/parts/9aac3c918a8a8c005332.png",
     "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
     "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
-    "face_mouth": "drafts/face-parts/parts/e54b568d663f7ca57ffc.png",
+    "face_mouth": "drafts/face-parts/parts/f738a85d6a7c57673c37.png",
     "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
   },
   "open_mouth": true,
   "status": "draft",
   "origin": "project design",
-  "fang_mouth": "drafts/face-parts/parts/ebf4a8c239fa82a94623.png"
+  "fang_mouth": "drafts/face-parts/parts/8a5fdaa1d6263f5308cb.png"
 }

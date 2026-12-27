@@ -1,0 +1,30 @@
+{
+  "id": "broken_streams",
+  "label": "泪如雨下",
+  "about": "眼睛还看着人，每只眼淌下两道泪，嘴张到最大。",
+  "recipe": {
+    "source": "drafts/face-parts/author.py",
+    "eye": "eye.neutral",
+    "brow": "brow.worry_tall_strong",
+    "blush": "blush.flush",
+    "tear": "tear.two",
+    "mouth": "mouth.howl",
+    "effect": "effect.none"
+  },
+  "parts": {
+    "face_eye_left": "expressions/parts/d126c585f0291a16309c.png",
+    "face_eye_right": "expressions/parts/d126c585f0291a16309c.png",
+    "face_brow_left": "expressions/parts/76defdc561158725ec85.png",
+    "face_brow_right": "expressions/parts/b75685439fea3215545c.png",
+    "face_blush_left": "expressions/parts/cef8e0a1ebaf2b15b078.png",
+    "face_blush_right": "expressions/parts/088dd556db919dec1f3b.png",
+    "face_tear_left": "drafts/face-parts/parts/5cb8a7dad2a74981e6a0.png",
+    "face_tear_right": "drafts/face-parts/parts/a16acdca700867289e1e.png",
+    "face_mouth": "drafts/face-parts/parts/5d8fa180963637fe99ec.png",
+    "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
+  },
+  "open_mouth": true,
+  "status": "draft",
+  "origin": "project design",
+  "fang_mouth": "drafts/face-parts/parts/15576a077bb627039fbe.png"
+}
