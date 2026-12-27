@@ -1,0 +1,31 @@
+{
+  "id": "jaw_slit",
+  "label": "瞪着眼，从嘴缝里挤",
+  "about": "眼睛直瞪着对方，脸气红了，嘴角往下，只张开一条缝。",
+  "recipe": {
+    "source": "drafts/face-parts/author.py",
+    "eye": "eye.neutral",
+    "brow": "brow.angry_strong",
+    "blush": "blush.flush",
+    "tear": "tear.none",
+    "mouth": "mouth.jaw_slit",
+    "effect": "effect.none"
+  },
+  "parts": {
+    "face_eye_left": "expressions/parts/d126c585f0291a16309c.png",
+    "face_eye_right": "expressions/parts/d126c585f0291a16309c.png",
+    "face_brow_left": "expressions/parts/4a98859cf98b258429a1.png",
+    "face_brow_right": "expressions/parts/b264b54ca9cb1c185a10.png",
+    "face_blush_left": "expressions/parts/cef8e0a1ebaf2b15b078.png",
+    "face_blush_right": "expressions/parts/088dd556db919dec1f3b.png",
+    "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_mouth": "drafts/face-parts/parts/a00dea25dd5de2625de5.png",
+    "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
+  },
+  "open_mouth": true,
+  "status": "draft",
+  "origin": "project design",
+  "mark": "vein",
+  "fang_mouth": "drafts/face-parts/parts/7aaf5eebf8f2bd195615.png"
+}

@@ -7,7 +7,7 @@
     "scripts/FaceUsage.java": "910c91593c5aa1bda3fe3608deffc2eb252e2c0d",
     "scripts/aquestalk_manifest.py": "7fe772fbbb4df37a0dffa115f369bfd37d8fc873",
     "scripts/build_review_catalog.py": "7676f8fa4eece27f81cb912c2cedceb25801088b",
-    "scripts/check_presentation.py": "f1fdf288100f32d9ab68717bf2fb95849c9f7f86",
+    "scripts/check_presentation.py": "eeb329dac902d17a6eb518e338550c69f836b74e",
     "scripts/export_moments.py": "6e14f8720537cac8cbff3c64a3095bd1c976cf8c",
     "scripts/face_catalog_data.py": "333ebe7765de14a46fa9043b56ebaec0d346e136",
     "scripts/face_usage.py": "5de16337529364b1feb144939a54ebfe1b750892",
@@ -22,7 +22,7 @@
     "src/main/java/io/github/longshou/mcyukkuri/body/BodyConstants.java": "a427da588d1cd2c6b85d785fb71ec730ab4c6951",
     "src/main/java/io/github/longshou/mcyukkuri/body/BodyWound.java": "1c40f2e3344b2eeacf7fc1d7b763afa939fcb933",
     "src/main/java/io/github/longshou/mcyukkuri/body/HairParts.java": "bc53245443d1b1b89c4d8f2179b3dfd17dc85d74",
-    "src/main/java/io/github/longshou/mcyukkuri/body/ModelFingerprint.java": "5b94fb665e7a4a043c01b018fbe2274d31ad3e8a",
+    "src/main/java/io/github/longshou/mcyukkuri/body/ModelFingerprint.java": "8f2824c61bb00e89d648e8a5525d56a2a83221a4",
     "src/main/java/io/github/longshou/mcyukkuri/body/SkinDecal.java": "cd8c60db493dfb8e94e3a146f8b8f1443a5e884d",
     "src/main/java/io/github/longshou/mcyukkuri/body/SurfaceMark.java": "06c8d95ed1b9e2896ca9fbf96d03f9cc7347dd89",
     "src/main/java/io/github/longshou/mcyukkuri/body/WoundInk.java": "bf8e4ec003f71b3e0d68f412608f9e0221ccbfa6",
@@ -100,7 +100,7 @@
   },
   "inputs": {
     "files": {
-      "src/main/resources/assets/mcyukkuri/textures/emote/emotes.json": "0c4d1420caa84d738db78205cc8dd8521dbcc69a",
+      "src/main/resources/assets/mcyukkuri/textures/emote/emotes.json": "0121fd7e4cf86ed62fd3804ae5d19b6b8fbb65b7",
       "src/main/resources/assets/mcyukkuri/yukkuri/alice.json": "1453a49750a05cfffeb898ff9e415265a22fb305",
       "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "916759994a0847ed034dee81f38edc024d8938d9",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen.json": "e7a1144c997222dbb5202629215edb1d5495bb7a",
@@ -126,9 +126,9 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa.json": "92993ded5ad55f5e029ca674e6fb15295fe02a99",
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa_deibu.json": "703c46500c06183d7fc5fec9183762d62477646d",
       "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "08c425a9f9556b728f21250fbec794585125eefa",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json": "53685bafc3c4789d98c797c760b3c4f3fd4b6296",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json": "ebf1b97cd248636591f5b48f6b86a73f310f64d2",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "d8773c40488af9a20d55dfe463ac3024bd383c40",
-      "standards/yukkuri-library/expressions/registry.json": "8ed1b733d0e67929e16e231e44c29e93aa9b47c4",
+      "standards/yukkuri-library/expressions/registry.json": "dc202530527b23a79ea822478f8d2dfb124ec5f0",
       "standards/yukkuri-library/motions/tiers.json": "9b62858fbf93a57ee03c5eeaf5814efe475b3369",
       "standards/yukkuri-library/motions/variants/lore/recipe.json": "c7966fb9db446d0ab40e17828e3e3409908366b6",
       "standards/yukkuri-library/presentation/emotions.json": "4ecd7388916d447314e1a198d636f089e24e4ac7",
@@ -142,7 +142,7 @@
     "files": {
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/holds.json": "edd5ca6e618a254e5e70c73912f515cb661ab4e1",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/moments.json": "61f5a9d52dfc29096461f9f2072b4726ba49a0d1",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/presentation_fit.json": "5f1fcba2609e942e5695d31d757ab7bbea193a09",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/presentation_fit.json": "ea3d050765ede8c3e4a8a7f4e883a4fe91613bec",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/state_overrides.json": "073c5866d5ab1e5826945d1ab75e2d10fa33d460"
     }
   },
@@ -219,14 +219,14 @@
   ],
   "reads": {
     "buckets": {
-      "src/main/resources/assets/mcyukkuri/textures/": "0181c0918d08283274e8ee6d4f967bd1eed684be6b639ab123578ef9b67319ed",
+      "src/main/resources/assets/mcyukkuri/textures/": "2cdde20b7d19bcda0c0d063c865514a07cfc3db6b02996e5d01cb328eeddae69",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "bd29bc0781f22c928058c47ca17efd9e6a860946d744a1035ff6bcba4f1a86f1",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "e2e24e640726d0e9035d8de4dbe5088ba870aaaed8be8dbe2265e263d2852e66",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "4cf2c77baf6f62bc2e96a8f1a9839b3baa3021246693b30ef9ea0759b3f20043",
       "standards/yukkuri-library/body-standard/": "8f1b37ae84f9c8df03bac76aff4e7d0bc62dc1a3072df96ef46a27c27485364b",
       "standards/yukkuri-library/components/common/": "0b4ecf24aaf677ba8db5583650f477e1ed7e8773b182b7a5c6029f462dc47f3f",
-      "standards/yukkuri-library/expressions/": "937ea7fae1b026c7bcb9122324d78821f647e5fc8e6c5cd3edfb17b6dbc8c5d7",
+      "standards/yukkuri-library/expressions/": "51b896aba3b1b5505e31179dd1fb39d9137a69e2809da6400a706069ec7e9d08",
       "standards/yukkuri-library/expressions/parts/": "740350dc6f6a6bbb0c65cd1cb17877fadf534bb7d15c815e7c8dcad6f224c625",
-      "standards/yukkuri-library/expressions/presets/": "fb2560dfa96a2a82d5e3b6fa013c9e89ef448b6638d8d34f2981f17f0c55b491",
+      "standards/yukkuri-library/expressions/presets/": "2e4b05b6b67445dffd3d5ee1769082771475414173bb1632f0b97aaeaccd0173",
       "standards/yukkuri-library/motions/": "f0e42a63207136b3c38b20205a28e2d79355fcc464d18fd90fcabbee664ae9c6",
       "standards/yukkuri-library/motions/variants/lore/": "9593ad60bdd8a5119f97c9791e6667c0f17c1a40fcb225930d40624a1bed601c",
       "standards/yukkuri-library/presentation/": "2c204b4882e049f507501026443fd2e07bcb3eb2c7ec38bd68807423cdbb8ca8"
@@ -236,6 +236,6 @@
     "src/main/resources/assets/mcyukkuri/yukkuri": "22bd7990c18f"
   },
   "producers": {
-    "ecology-expressions": "d6f4509b433905f9"
+    "ecology-expressions": "7c8abe2cf060698b"
   }
 }
