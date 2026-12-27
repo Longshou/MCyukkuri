@@ -404004,6 +404004,492 @@
       }
     ]
   },
+  "voice.original.reimu.adult.rl_person_show_off_plain_1": {
+    "subtitle": "dialogue.mcyukkuri.original.reimu.adult.rl_person_show_off_plain_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/reimu.adult.rl_person_show_off_plain_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.reimu.adult.rl_person_show_off_plain_2": {
+    "subtitle": "dialogue.mcyukkuri.original.reimu.adult.rl_person_show_off_plain_2",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/reimu.adult.rl_person_show_off_plain_2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.reimu.young.rl_person_show_off_plain_1": {
+    "subtitle": "dialogue.mcyukkuri.original.reimu.young.rl_person_show_off_plain_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/reimu.young.rl_person_show_off_plain_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.reimu.adult.rl_person_slip_cry_plain_1": {
+    "subtitle": "dialogue.mcyukkuri.original.reimu.adult.rl_person_slip_cry_plain_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/reimu.adult.rl_person_slip_cry_plain_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.reimu.adult.rl_person_slip_cry_plain_2": {
+    "subtitle": "dialogue.mcyukkuri.original.reimu.adult.rl_person_slip_cry_plain_2",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/reimu.adult.rl_person_slip_cry_plain_2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.reimu.young.rl_person_slip_cry_plain_1": {
+    "subtitle": "dialogue.mcyukkuri.original.reimu.young.rl_person_slip_cry_plain_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/reimu.young.rl_person_slip_cry_plain_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.marisa.adult.rl_person_show_off_plain_1": {
+    "subtitle": "dialogue.mcyukkuri.original.marisa.adult.rl_person_show_off_plain_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/marisa.adult.rl_person_show_off_plain_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.marisa.adult.rl_person_show_off_plain_2": {
+    "subtitle": "dialogue.mcyukkuri.original.marisa.adult.rl_person_show_off_plain_2",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/marisa.adult.rl_person_show_off_plain_2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.marisa.young.rl_person_show_off_plain_1": {
+    "subtitle": "dialogue.mcyukkuri.original.marisa.young.rl_person_show_off_plain_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/marisa.young.rl_person_show_off_plain_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.marisa.adult.rl_person_slip_cry_plain_1": {
+    "subtitle": "dialogue.mcyukkuri.original.marisa.adult.rl_person_slip_cry_plain_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/marisa.adult.rl_person_slip_cry_plain_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.marisa.adult.rl_person_slip_cry_plain_2": {
+    "subtitle": "dialogue.mcyukkuri.original.marisa.adult.rl_person_slip_cry_plain_2",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/marisa.adult.rl_person_slip_cry_plain_2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.marisa.young.rl_person_slip_cry_plain_1": {
+    "subtitle": "dialogue.mcyukkuri.original.marisa.young.rl_person_slip_cry_plain_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/marisa.young.rl_person_slip_cry_plain_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.alice.adult.rl_person_show_off_plain_1": {
+    "subtitle": "dialogue.mcyukkuri.original.alice.adult.rl_person_show_off_plain_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/alice.adult.rl_person_show_off_plain_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.alice.adult.rl_person_show_off_plain_2": {
+    "subtitle": "dialogue.mcyukkuri.original.alice.adult.rl_person_show_off_plain_2",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/alice.adult.rl_person_show_off_plain_2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.alice.young.rl_person_show_off_plain_1": {
+    "subtitle": "dialogue.mcyukkuri.original.alice.young.rl_person_show_off_plain_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/alice.young.rl_person_show_off_plain_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.alice.adult.rl_person_slip_cry_plain_1": {
+    "subtitle": "dialogue.mcyukkuri.original.alice.adult.rl_person_slip_cry_plain_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/alice.adult.rl_person_slip_cry_plain_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.alice.adult.rl_person_slip_cry_plain_2": {
+    "subtitle": "dialogue.mcyukkuri.original.alice.adult.rl_person_slip_cry_plain_2",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/alice.adult.rl_person_slip_cry_plain_2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.alice.young.rl_person_slip_cry_plain_1": {
+    "subtitle": "dialogue.mcyukkuri.original.alice.young.rl_person_slip_cry_plain_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/alice.young.rl_person_slip_cry_plain_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.patchouli.adult.rl_person_show_off_plain_1": {
+    "subtitle": "dialogue.mcyukkuri.original.patchouli.adult.rl_person_show_off_plain_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/patchouli.adult.rl_person_show_off_plain_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.patchouli.adult.rl_person_show_off_plain_2": {
+    "subtitle": "dialogue.mcyukkuri.original.patchouli.adult.rl_person_show_off_plain_2",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/patchouli.adult.rl_person_show_off_plain_2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.patchouli.young.rl_person_show_off_plain_1": {
+    "subtitle": "dialogue.mcyukkuri.original.patchouli.young.rl_person_show_off_plain_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/patchouli.young.rl_person_show_off_plain_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.patchouli.adult.rl_person_slip_cry_plain_1": {
+    "subtitle": "dialogue.mcyukkuri.original.patchouli.adult.rl_person_slip_cry_plain_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/patchouli.adult.rl_person_slip_cry_plain_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.patchouli.adult.rl_person_slip_cry_plain_2": {
+    "subtitle": "dialogue.mcyukkuri.original.patchouli.adult.rl_person_slip_cry_plain_2",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/patchouli.adult.rl_person_slip_cry_plain_2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.patchouli.young.rl_person_slip_cry_plain_1": {
+    "subtitle": "dialogue.mcyukkuri.original.patchouli.young.rl_person_slip_cry_plain_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/patchouli.young.rl_person_slip_cry_plain_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.chen.adult.rl_person_show_off_plain_1": {
+    "subtitle": "dialogue.mcyukkuri.original.chen.adult.rl_person_show_off_plain_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/chen.adult.rl_person_show_off_plain_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.chen.adult.rl_person_show_off_plain_2": {
+    "subtitle": "dialogue.mcyukkuri.original.chen.adult.rl_person_show_off_plain_2",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/chen.adult.rl_person_show_off_plain_2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.chen.young.rl_person_show_off_plain_1": {
+    "subtitle": "dialogue.mcyukkuri.original.chen.young.rl_person_show_off_plain_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/chen.young.rl_person_show_off_plain_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.chen.adult.rl_person_slip_cry_plain_1": {
+    "subtitle": "dialogue.mcyukkuri.original.chen.adult.rl_person_slip_cry_plain_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/chen.adult.rl_person_slip_cry_plain_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.chen.adult.rl_person_slip_cry_plain_2": {
+    "subtitle": "dialogue.mcyukkuri.original.chen.adult.rl_person_slip_cry_plain_2",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/chen.adult.rl_person_slip_cry_plain_2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.chen.young.rl_person_slip_cry_plain_1": {
+    "subtitle": "dialogue.mcyukkuri.original.chen.young.rl_person_slip_cry_plain_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/chen.young.rl_person_slip_cry_plain_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.myon.miyo.adult.rl_person_show_off_plain_1": {
+    "subtitle": "dialogue.mcyukkuri.original.myon.miyo.adult.rl_person_show_off_plain_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/myon.miyo.adult.rl_person_show_off_plain_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.myon.miyo.adult.rl_person_show_off_plain_2": {
+    "subtitle": "dialogue.mcyukkuri.original.myon.miyo.adult.rl_person_show_off_plain_2",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/myon.miyo.adult.rl_person_show_off_plain_2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.myon.miyo.young.rl_person_show_off_plain_1": {
+    "subtitle": "dialogue.mcyukkuri.original.myon.miyo.young.rl_person_show_off_plain_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/myon.miyo.young.rl_person_show_off_plain_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.myon.miyo.adult.rl_person_slip_cry_plain_1": {
+    "subtitle": "dialogue.mcyukkuri.original.myon.miyo.adult.rl_person_slip_cry_plain_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/myon.miyo.adult.rl_person_slip_cry_plain_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.myon.miyo.adult.rl_person_slip_cry_plain_2": {
+    "subtitle": "dialogue.mcyukkuri.original.myon.miyo.adult.rl_person_slip_cry_plain_2",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/myon.miyo.adult.rl_person_slip_cry_plain_2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.myon.miyo.young.rl_person_slip_cry_plain_1": {
+    "subtitle": "dialogue.mcyukkuri.original.myon.miyo.young.rl_person_slip_cry_plain_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/myon.miyo.young.rl_person_slip_cry_plain_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.myon.kinbao.adult.rl_person_show_off_plain_1": {
+    "subtitle": "dialogue.mcyukkuri.original.myon.kinbao.adult.rl_person_show_off_plain_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/myon.kinbao.adult.rl_person_show_off_plain_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.myon.kinbao.adult.rl_person_show_off_plain_2": {
+    "subtitle": "dialogue.mcyukkuri.original.myon.kinbao.adult.rl_person_show_off_plain_2",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/myon.kinbao.adult.rl_person_show_off_plain_2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.myon.kinbao.young.rl_person_show_off_plain_1": {
+    "subtitle": "dialogue.mcyukkuri.original.myon.kinbao.young.rl_person_show_off_plain_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/myon.kinbao.young.rl_person_show_off_plain_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.myon.kinbao.adult.rl_person_slip_cry_plain_1": {
+    "subtitle": "dialogue.mcyukkuri.original.myon.kinbao.adult.rl_person_slip_cry_plain_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/myon.kinbao.adult.rl_person_slip_cry_plain_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.myon.kinbao.adult.rl_person_slip_cry_plain_2": {
+    "subtitle": "dialogue.mcyukkuri.original.myon.kinbao.adult.rl_person_slip_cry_plain_2",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/myon.kinbao.adult.rl_person_slip_cry_plain_2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.myon.kinbao.young.rl_person_slip_cry_plain_1": {
+    "subtitle": "dialogue.mcyukkuri.original.myon.kinbao.young.rl_person_slip_cry_plain_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/myon.kinbao.young.rl_person_slip_cry_plain_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.remilia.adult.rl_person_show_off_plain_1": {
+    "subtitle": "dialogue.mcyukkuri.original.remilia.adult.rl_person_show_off_plain_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/remilia.adult.rl_person_show_off_plain_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.remilia.adult.rl_person_show_off_plain_2": {
+    "subtitle": "dialogue.mcyukkuri.original.remilia.adult.rl_person_show_off_plain_2",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/remilia.adult.rl_person_show_off_plain_2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.remilia.young.rl_person_show_off_plain_1": {
+    "subtitle": "dialogue.mcyukkuri.original.remilia.young.rl_person_show_off_plain_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/remilia.young.rl_person_show_off_plain_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.remilia.adult.rl_person_slip_cry_plain_1": {
+    "subtitle": "dialogue.mcyukkuri.original.remilia.adult.rl_person_slip_cry_plain_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/remilia.adult.rl_person_slip_cry_plain_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.remilia.adult.rl_person_slip_cry_plain_2": {
+    "subtitle": "dialogue.mcyukkuri.original.remilia.adult.rl_person_slip_cry_plain_2",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/remilia.adult.rl_person_slip_cry_plain_2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.remilia.young.rl_person_slip_cry_plain_1": {
+    "subtitle": "dialogue.mcyukkuri.original.remilia.young.rl_person_slip_cry_plain_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/remilia.young.rl_person_slip_cry_plain_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.flandre.adult.rl_person_show_off_plain_1": {
+    "subtitle": "dialogue.mcyukkuri.original.flandre.adult.rl_person_show_off_plain_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/flandre.adult.rl_person_show_off_plain_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.flandre.adult.rl_person_show_off_plain_2": {
+    "subtitle": "dialogue.mcyukkuri.original.flandre.adult.rl_person_show_off_plain_2",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/flandre.adult.rl_person_show_off_plain_2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.flandre.young.rl_person_show_off_plain_1": {
+    "subtitle": "dialogue.mcyukkuri.original.flandre.young.rl_person_show_off_plain_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/flandre.young.rl_person_show_off_plain_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.flandre.adult.rl_person_slip_cry_plain_1": {
+    "subtitle": "dialogue.mcyukkuri.original.flandre.adult.rl_person_slip_cry_plain_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/flandre.adult.rl_person_slip_cry_plain_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.flandre.adult.rl_person_slip_cry_plain_2": {
+    "subtitle": "dialogue.mcyukkuri.original.flandre.adult.rl_person_slip_cry_plain_2",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/flandre.adult.rl_person_slip_cry_plain_2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.flandre.young.rl_person_slip_cry_plain_1": {
+    "subtitle": "dialogue.mcyukkuri.original.flandre.young.rl_person_slip_cry_plain_1",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/flandre.young.rl_person_slip_cry_plain_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
   "voice.original.cold.seek_warmth.alice.baby": {
     "subtitle": "dialogue.mcyukkuri.original.cold.seek_warmth",
     "sounds": [
@@ -646424,6 +646910,2310 @@
     "sounds": [
       {
         "name": "mcyukkuri:voice/original/carrion_stench_retreat.with_young_1.reimu.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.plain.alice.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.plain.alice.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.plain.alice.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.plain.alice.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.plain.alice.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.plain.alice.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.plain.alice.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.plain.alice.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.plain.chen.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.plain.chen.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.plain.chen.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.plain.chen.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.plain.chen.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.plain.chen.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.plain.chen.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.plain.chen.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.plain.flandre.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.plain.flandre.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.plain.flandre.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.plain.flandre.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.plain.flandre.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.plain.flandre.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.plain.flandre.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.plain.flandre.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.plain.marisa.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.plain.marisa.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.plain.marisa.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.plain.marisa.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.plain.marisa.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.plain.marisa.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.plain.marisa.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.plain.marisa.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.plain.myon.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.plain.myon.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.plain.myon.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.plain.myon.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.plain.myon.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.plain.myon.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.plain.myon.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.plain.myon.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.plain.patchouli.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.plain.patchouli.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.plain.patchouli.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.plain.patchouli.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.plain.patchouli.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.plain.patchouli.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.plain.patchouli.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.plain.patchouli.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.plain.reimu.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.plain.reimu.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.plain.reimu.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.plain.reimu.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.plain.reimu.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.plain.reimu.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.plain.reimu.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.plain.reimu.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.plain.remilia.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.plain.remilia.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.plain.remilia.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.plain.remilia.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.plain.remilia.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.plain.remilia.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.plain.remilia.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.plain.remilia.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.timid.alice.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.timid.alice.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.timid.alice.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.timid.alice.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.timid.alice.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.timid.alice.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.timid.alice.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.timid.alice.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.timid.chen.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.timid.chen.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.timid.chen.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.timid.chen.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.timid.chen.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.timid.chen.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.timid.chen.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.timid.chen.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.timid.flandre.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.timid.flandre.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.timid.flandre.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.timid.flandre.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.timid.flandre.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.timid.flandre.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.timid.flandre.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.timid.flandre.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.timid.marisa.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.timid.marisa.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.timid.marisa.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.timid.marisa.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.timid.marisa.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.timid.marisa.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.timid.marisa.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.timid.marisa.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.timid.myon.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.timid.myon.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.timid.myon.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.timid.myon.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.timid.myon.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.timid.myon.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.timid.myon.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.timid.myon.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.timid.patchouli.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.timid.patchouli.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.timid.patchouli.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.timid.patchouli.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.timid.patchouli.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.timid.patchouli.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.timid.patchouli.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.timid.patchouli.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.timid.reimu.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.timid.reimu.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.timid.reimu.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.timid.reimu.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.timid.reimu.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.timid.reimu.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.timid.reimu.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.timid.reimu.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.timid.remilia.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.timid.remilia.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.timid.remilia.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.timid.remilia.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.timid.remilia.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.timid.remilia.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.timid.remilia.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.timid.remilia.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.warm.alice.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.warm.alice.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.warm.alice.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.warm.alice.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.warm.alice.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.warm.alice.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.warm.alice.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.warm.alice.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.warm.chen.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.warm.chen.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.warm.chen.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.warm.chen.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.warm.chen.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.warm.chen.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.warm.chen.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.warm.chen.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.warm.flandre.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.warm.flandre.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.warm.flandre.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.warm.flandre.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.warm.flandre.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.warm.flandre.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.warm.flandre.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.warm.flandre.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.warm.marisa.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.warm.marisa.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.warm.marisa.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.warm.marisa.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.warm.marisa.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.warm.marisa.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.warm.marisa.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.warm.marisa.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.warm.myon.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.warm.myon.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.warm.myon.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.warm.myon.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.warm.myon.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.warm.myon.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.warm.myon.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.warm.myon.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.warm.patchouli.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.warm.patchouli.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.warm.patchouli.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.warm.patchouli.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.warm.patchouli.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.warm.patchouli.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.warm.patchouli.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.warm.patchouli.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.warm.reimu.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.warm.reimu.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.warm.reimu.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.warm.reimu.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.warm.reimu.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.warm.reimu.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.warm.reimu.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.warm.reimu.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.warm.remilia.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.warm.remilia.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.warm.remilia.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.warm.remilia.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.warm.remilia.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.warm.remilia.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.warm.remilia.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.warm.remilia.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.cocky.alice.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.cocky.alice.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.cocky.alice.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.cocky.alice.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.cocky.alice.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.cocky.alice.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.cocky.alice.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.cocky.alice.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.cocky.chen.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.cocky.chen.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.cocky.chen.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.cocky.chen.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.cocky.chen.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.cocky.chen.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.cocky.chen.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.cocky.chen.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.cocky.flandre.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.cocky.flandre.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.cocky.flandre.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.cocky.flandre.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.cocky.flandre.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.cocky.flandre.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.cocky.flandre.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.cocky.flandre.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.cocky.marisa.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.cocky.marisa.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.cocky.marisa.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.cocky.marisa.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.cocky.marisa.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.cocky.marisa.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.cocky.marisa.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.cocky.marisa.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.cocky.myon.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.cocky.myon.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.cocky.myon.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.cocky.myon.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.cocky.myon.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.cocky.myon.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.cocky.myon.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.cocky.myon.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.cocky.patchouli.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.cocky.patchouli.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.cocky.patchouli.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.cocky.patchouli.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.cocky.patchouli.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.cocky.patchouli.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.cocky.patchouli.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.cocky.patchouli.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.cocky.reimu.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.cocky.reimu.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.cocky.reimu.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.cocky.reimu.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.cocky.reimu.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.cocky.reimu.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.cocky.reimu.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.cocky.reimu.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.cocky.remilia.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.cocky.remilia.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.cocky.remilia.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.cocky.remilia.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.cocky.remilia.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.cocky.remilia.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_start.cocky.remilia.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_start.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_start.cocky.remilia.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.plain.alice.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.plain.alice.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.plain.alice.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.plain.alice.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.plain.alice.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.plain.alice.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.plain.alice.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.plain.alice.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.plain.chen.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.plain.chen.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.plain.chen.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.plain.chen.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.plain.chen.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.plain.chen.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.plain.chen.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.plain.chen.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.plain.flandre.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.plain.flandre.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.plain.flandre.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.plain.flandre.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.plain.flandre.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.plain.flandre.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.plain.flandre.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.plain.flandre.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.plain.marisa.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.plain.marisa.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.plain.marisa.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.plain.marisa.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.plain.marisa.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.plain.marisa.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.plain.marisa.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.plain.marisa.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.plain.myon.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.plain.myon.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.plain.myon.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.plain.myon.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.plain.myon.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.plain.myon.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.plain.myon.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.plain.myon.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.plain.patchouli.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.plain.patchouli.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.plain.patchouli.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.plain.patchouli.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.plain.patchouli.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.plain.patchouli.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.plain.patchouli.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.plain.patchouli.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.plain.reimu.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.plain.reimu.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.plain.reimu.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.plain.reimu.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.plain.reimu.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.plain.reimu.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.plain.reimu.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.plain.reimu.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.plain.remilia.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.plain.remilia.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.plain.remilia.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.plain.remilia.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.plain.remilia.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.plain.remilia.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.plain.remilia.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.plain",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.plain.remilia.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.timid.alice.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.timid.alice.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.timid.alice.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.timid.alice.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.timid.alice.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.timid.alice.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.timid.alice.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.timid.alice.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.timid.chen.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.timid.chen.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.timid.chen.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.timid.chen.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.timid.chen.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.timid.chen.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.timid.chen.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.timid.chen.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.timid.flandre.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.timid.flandre.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.timid.flandre.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.timid.flandre.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.timid.flandre.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.timid.flandre.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.timid.flandre.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.timid.flandre.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.timid.marisa.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.timid.marisa.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.timid.marisa.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.timid.marisa.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.timid.marisa.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.timid.marisa.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.timid.marisa.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.timid.marisa.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.timid.myon.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.timid.myon.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.timid.myon.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.timid.myon.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.timid.myon.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.timid.myon.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.timid.myon.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.timid.myon.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.timid.patchouli.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.timid.patchouli.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.timid.patchouli.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.timid.patchouli.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.timid.patchouli.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.timid.patchouli.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.timid.patchouli.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.timid.patchouli.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.timid.reimu.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.timid.reimu.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.timid.reimu.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.timid.reimu.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.timid.reimu.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.timid.reimu.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.timid.reimu.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.timid.reimu.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.timid.remilia.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.timid.remilia.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.timid.remilia.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.timid.remilia.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.timid.remilia.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.timid.remilia.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.timid.remilia.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.timid",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.timid.remilia.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.warm.alice.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.warm.alice.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.warm.alice.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.warm.alice.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.warm.alice.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.warm.alice.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.warm.alice.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.warm.alice.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.warm.chen.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.warm.chen.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.warm.chen.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.warm.chen.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.warm.chen.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.warm.chen.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.warm.chen.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.warm.chen.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.warm.flandre.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.warm.flandre.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.warm.flandre.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.warm.flandre.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.warm.flandre.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.warm.flandre.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.warm.flandre.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.warm.flandre.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.warm.marisa.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.warm.marisa.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.warm.marisa.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.warm.marisa.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.warm.marisa.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.warm.marisa.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.warm.marisa.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.warm.marisa.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.warm.myon.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.warm.myon.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.warm.myon.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.warm.myon.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.warm.myon.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.warm.myon.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.warm.myon.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.warm.myon.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.warm.patchouli.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.warm.patchouli.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.warm.patchouli.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.warm.patchouli.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.warm.patchouli.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.warm.patchouli.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.warm.patchouli.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.warm.patchouli.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.warm.reimu.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.warm.reimu.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.warm.reimu.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.warm.reimu.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.warm.reimu.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.warm.reimu.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.warm.reimu.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.warm.reimu.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.warm.remilia.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.warm.remilia.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.warm.remilia.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.warm.remilia.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.warm.remilia.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.warm.remilia.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.warm.remilia.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.warm",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.warm.remilia.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.cocky.alice.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.cocky.alice.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.cocky.alice.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.cocky.alice.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.cocky.alice.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.cocky.alice.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.cocky.alice.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.cocky.alice.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.cocky.chen.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.cocky.chen.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.cocky.chen.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.cocky.chen.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.cocky.chen.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.cocky.chen.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.cocky.chen.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.cocky.chen.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.cocky.flandre.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.cocky.flandre.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.cocky.flandre.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.cocky.flandre.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.cocky.flandre.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.cocky.flandre.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.cocky.flandre.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.cocky.flandre.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.cocky.marisa.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.cocky.marisa.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.cocky.marisa.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.cocky.marisa.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.cocky.marisa.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.cocky.marisa.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.cocky.marisa.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.cocky.marisa.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.cocky.myon.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.cocky.myon.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.cocky.myon.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.cocky.myon.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.cocky.myon.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.cocky.myon.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.cocky.myon.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.cocky.myon.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.cocky.patchouli.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.cocky.patchouli.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.cocky.patchouli.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.cocky.patchouli.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.cocky.patchouli.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.cocky.patchouli.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.cocky.patchouli.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.cocky.patchouli.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.cocky.reimu.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.cocky.reimu.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.cocky.reimu.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.cocky.reimu.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.cocky.reimu.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.cocky.reimu.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.cocky.reimu.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.cocky.reimu.adult",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.cocky.remilia.baby": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.cocky.remilia.baby",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.cocky.remilia.juvenile": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.cocky.remilia.juvenile",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.cocky.remilia.young": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.cocky.remilia.young",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "voice.original.malnutrition_recover.cocky.remilia.adult": {
+    "subtitle": "dialogue.mcyukkuri.original.malnutrition_recover.cocky",
+    "sounds": [
+      {
+        "name": "mcyukkuri:voice/original/malnutrition_recover.cocky.remilia.adult",
         "attenuation_distance": 16
       }
     ]

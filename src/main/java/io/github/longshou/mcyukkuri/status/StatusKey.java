@@ -224,6 +224,13 @@ public enum StatusKey {
     /** Write-only: let go by itself, as in sudden fright ({@code force} skips the bowel roll). */
     LEAK("needs", "leak", 0, null, (y, raw) -> y.life().involuntaryRelease("status", true) ? null : "nothing released (bowel under 15, on cooldown, or blocked)"),
     FLOUR_ADDICTION("health", "flour_addiction", 0, y -> y.life().addicted(), null),
+    MALNOURISHED("health", "malnutrition_active", 0, YukkuriEntity::malnourished, null),
+    MALNUTRITION("health", "malnutrition", 0, y -> y.conditions().load(io.github.longshou.mcyukkuri.body.MalnutritionRule.ID), (y, raw) -> {
+        Float v = number(raw);
+        if (v == null || v < 0f || v > 100f) return "need 0-100";
+        y.conditions().setLoad(io.github.longshou.mcyukkuri.body.MalnutritionRule.ID, v, "status");
+        return null;
+    }),
     // ---- marks (appearance) -----------------------------------------------------------------------------------
     FACE_MARKS("marks", "face", 0, y -> y.body().faceMarks(), (y, raw) -> {
         if (!raw.equals("true") && !raw.equals("false")) return "true or false";
@@ -267,7 +274,7 @@ public enum StatusKey {
         var b = y.family().brood();
         return b == null ? 0 : b.elapsed;
     }, null),
-    /** Synced stem drain look: 0 none, 1 carrying, 2 thinning, 3 weak; 2 and 3 linger after the brood until she recovers. */
+    /** Active aftermath stem carrying: 0 none, 1 carrying. Chronic depletion lives in {@code Conditions}. */
     DRAIN_STAGE("reproduction", "drain_stage", 0, YukkuriEntity::aftermathDrain, null),
     STERILE("reproduction", "sterile", 0, y -> y.family().sterile(), null),
     BIRTH_BLOCK("reproduction", "birth_block", 20, y -> y.family().birthBlock(), null),

@@ -275,6 +275,9 @@ public final class CommonRegistration {
         // Food nutrition, taste, filling, effects, and species likes.
         NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, AddReloadListenerEvent.class,
                 event -> event.addListener(new io.github.longshou.mcyukkuri.life.FoodTable()));
+        // Long-term conditions (no grades): onset/clear thresholds, dry look, and debuff ranges.
+        NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, AddReloadListenerEvent.class,
+                event -> event.addListener(new io.github.longshou.mcyukkuri.body.ConditionTable()));
 
         NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, ChunkEvent.Load.class, ShelterIndexEvents::loaded);
 

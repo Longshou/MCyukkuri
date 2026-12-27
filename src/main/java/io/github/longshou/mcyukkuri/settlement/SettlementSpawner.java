@@ -17,16 +17,29 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.EventHooks;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
+import io.github.longshou.mcyukkuri.settlement.site.SiteBuilder;
+import io.github.longshou.mcyukkuri.settlement.site.SitePlanner;
 import io.github.longshou.mcyukkuri.settlement.site.SiteSlot;
+import io.github.longshou.mcyukkuri.settlement.site.SiteTier;
+import io.github.longshou.mcyukkuri.settlement.site.SiteWorld;
 import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.stream.Collectors;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -59,19 +72,56 @@ public final class SettlementSpawner {
             VillageStrays.discover(seed);
             return;
         }
-        if (!SettlementData.get(level).discover(seed.blockPosition())) return;
-        int roll = seed.getRandom().nextInt(100);
+        // Roll aquatic Marisa here instead of chunkgen finalizeSpawn, because neighbour chunks are now loaded and calm water is readable.
+        if (seed.getVariant() == YukkuriVariant.MARISA && seed.subspecies().kind() == SubspeciesLife.Kind.NORMAL) {
+            var bank = calmWaterBank(level, seed.blockPosition(), 10);
+            if (bank != null) {
+                var biome = level.getBiome(seed.blockPosition());
+                int oneIn = biome.is(Biomes.RIVER) || biome.is(Biomes.SWAMP) ? 2 : 4;
+                if (seed.getRandom().nextInt(oneIn) == 0)
+                    seed.subspecies().set(SubspeciesLife.Kind.AQUATIC_MARISA, SubspeciesLife.Congenital.NORMAL);
+            }
+        }
+        if (!SettlementData.get(level).discover(seed.blockPosition(), YukkuriConfig.DISCOVER_REGION_SIZE.get())) {
+            seatIfAquatic(seed);
+            return;
+        }
+        int spacing = YukkuriConfig.SETTLEMENT_MIN_SPACING.get();
         Preset preset = Preset.WANDERER;
-        if (level.getBiome(seed.blockPosition()).is(FORESTS) && roll < YukkuriConfig.FOREST_CHANCE.get())
+        if (level.getBiome(seed.blockPosition()).is(FORESTS) && !nearSettlement(level, seed.blockPosition(), spacing)
+                && seed.getRandom().nextInt(100) < YukkuriConfig.FOREST_CHANCE.get()) {
             preset = seed.getRandom().nextInt(100) < YukkuriConfig.LEADER_CHANCE.get() ? Preset.FOREST_LED : Preset.FOREST;
-        else if (roll >= YukkuriConfig.FOREST_CHANCE.get() && roll < YukkuriConfig.FOREST_CHANCE.get() + YukkuriConfig.FAMILY_CHANCE.get())
+        } else {
+            int roll = seed.getRandom().nextInt(100);
+            if (roll < YukkuriConfig.FAMILY_CHANCE.get()) preset = Preset.FAMILY;
+            else if (roll < Math.min(100, YukkuriConfig.FAMILY_CHANCE.get() + YukkuriConfig.BANDIT_CHANCE.get())) preset = Preset.BANDITS;
+        }
+        if (preset == Preset.FAMILY && seed.profile().aquatic()) {
+            var aqua = spawnAquaticFamily(level, seed.blockPosition(), seed);
+            if (aqua.isEmpty()) seatIfAquatic(seed);
+            return;
+        }
+        if (preset == Preset.FOREST || preset == Preset.FOREST_LED) {
+            var built = spawnNaturalSettlement(level, seed.blockPosition(), preset, seed);
+            if (!built.isEmpty()) return;
             preset = Preset.FAMILY;
-        else if (roll >= YukkuriConfig.FOREST_CHANCE.get() + YukkuriConfig.FAMILY_CHANCE.get()
-                && roll < Math.min(100, YukkuriConfig.FOREST_CHANCE.get() + YukkuriConfig.FAMILY_CHANCE.get() + YukkuriConfig.BANDIT_CHANCE.get()))
-            preset = Preset.BANDITS;
-        // A planned site waiting for its community within 48 blocks is populated by the site claimer instead.
-        if ((preset == Preset.FOREST || preset == Preset.FOREST_LED) && SiteLife.vacantNear(level, seed.blockPosition(), 48) != null) preset = Preset.WANDERER;
+            if (seed.profile().aquatic()) {
+                var aqua = spawnAquaticFamily(level, seed.blockPosition(), seed);
+                if (aqua.isEmpty()) seatIfAquatic(seed);
+                return;
+            }
+        }
         spawn(level, seed.blockPosition(), preset, seed);
+        seatIfAquatic(seed);
+    }
+    private static void seatIfAquatic(YukkuriEntity seed) {
+        if (seed.profile().aquatic() && !seed.isPassenger()) DomainHooks.spawned(seed, "settlement");
+    }
+    private static boolean nearSettlement(ServerLevel level, BlockPos pos, int spacing) {
+        double maxSqr = (double)spacing * spacing;
+        for (var group : SettlementData.get(level).groups())
+            if (group.kind == SettlementData.Kind.FOREST && group.center.distSqr(pos) < maxSqr) return true;
+        return SiteLife.vacantNear(level, pos, Math.max(48, spacing / 2)) != null;
     }
     public static List<YukkuriEntity> spawn(ServerLevel level, BlockPos origin, Preset preset) {
         return spawn(level, origin, preset, null);
@@ -128,7 +178,13 @@ public final class SettlementSpawner {
             stray.pet().markTownRoots();
             return List.of(stray);
         }
+        Map<BlockPos, BlockState> dugBackup = null;
         var plans=site!=null?SiteLife.allocate(level,site,units,composition,seedLeader):plans(probe,origin,units,forest?24:12);
+        if(plans.size()!=units.size()&&site==null&&preset==Preset.FAMILY&&units.size()==1) {
+            var dug=digFamilyPlan(level,probe,origin,units.getFirst());
+            if(dug!=null){plans=List.of(dug.plan());dugBackup=dug.before();}
+            else return spawnSurfaceFamily(level,origin,composition,seed);
+        }
         if(plans.size()!=units.size()){trace("No complete set of sites: "+preset+" "+units);return List.of();}
         List<BlockPos> sites=new ArrayList<>();List<Integer> rooms=new ArrayList<>();
         for(int room=0;room<plans.size();room++) {
@@ -165,13 +221,16 @@ public final class SettlementSpawner {
         }
         List<ShelterPlacement.Placed> homes=new ArrayList<>();
         for(var plan:plans){var placed=ShelterPlacement.place(level,plan);if(placed==null){trace("Site changed during placement: "+plan);homes.forEach(home->home.rollback(level));
-                return List.of();}homes.add(placed);}
+                restoreBlocks(level,dugBackup);return List.of();}homes.add(placed);}
         List<YukkuriEntity> added = new ArrayList<>();
         var seedPartner=seed==null?null:FamilyData.get(level).snapshotPartner(seed.getUUID());
         var seedSnapshot=new CompoundTag();if(seed!=null)seed.saveWithoutId(seedSnapshot);
         for (int i = 0; i < members.size(); i++) {
             YukkuriEntity member = members.get(i);
-            if (member == seed) continue;
+            if (member == seed) {
+                if (site != null) { Motor.relocate(member, Vec3.atBottomCenterOf(sites.get(i)), member.getYRot(), "settlement_spawn"); member.setOnGround(true); }
+                continue;
+            }
             // Generated members of a wild community are born to its life: coarse palate and the higher self-control bell.
             if (preset != Preset.WANDERER) member.subspecies().settlementBirth();
             BlockPos start = sites.get(i);
@@ -179,13 +238,13 @@ public final class SettlementSpawner {
             member.tickCount = member.getRandom().nextInt(200); // spread every "tickCount % N" job over the colony
             if (!level.noCollision(member) || !level.addFreshEntity(member)) {
                 trace("Member collision at "+start);
-                rollback(level,added,homes,seed,seedSnapshot,seedPartner);return List.of();
+                rollback(level,added,homes,seed,seedSnapshot,seedPartner);restoreBlocks(level,dugBackup);return List.of();
             }
             added.add(member);
         }
         if(preset==Preset.WANDERER) {
             homes.getFirst().shelter().initializeEncounter(1);
-            if(!members.getFirst().habitat().choose(homes.getFirst().shelter())){rollback(level,added,homes,seed,seedSnapshot,seedPartner);return List.of();}
+            if(!members.getFirst().habitat().choose(homes.getFirst().shelter())){rollback(level,added,homes,seed,seedSnapshot,seedPartner);restoreBlocks(level,dugBackup);return List.of();}
             return List.copyOf(members);
         }
         var leader = composition.leader() ? members.get(seedLeader ? 0 : members.size() - 1).getUUID() : null;
@@ -204,7 +263,7 @@ public final class SettlementSpawner {
             YukkuriEntity first = family.getFirst(), second = plan.parents() == 2 ? family.get(1) : null;
             if (second != null && FamilyData.chooseMother(first, second) == second) { var swap = first; first = second; second = swap; }
             if (second != null && !first.family().introduce(second)) {
-                rollback(level,added,homes,seed,seedSnapshot,seedPartner);SettlementData.get(level).remove(group.id);return List.of();
+                rollback(level,added,homes,seed,seedSnapshot,seedPartner);restoreBlocks(level,dugBackup);SettlementData.get(level).remove(group.id);return List.of();
             }
             for (int j = plan.parents(); j < family.size(); j++) {
                 family.get(j).family().generatedChild(first, second);
@@ -220,7 +279,7 @@ public final class SettlementSpawner {
         for(int i=0;i<members.size();i++) {
             if(!members.get(i).habitat().choose(homes.get(rooms.get(i)).shelter())) {
                 trace("Claim failed: member "+i+" site "+homes.get(rooms.get(i)).shelter().getBlockPos()+" capacity "+homes.get(rooms.get(i)).shelter().capacity());
-                rollback(level,added,homes,seed,seedSnapshot,seedPartner);
+                rollback(level,added,homes,seed,seedSnapshot,seedPartner);restoreBlocks(level,dugBackup);
                 SettlementData.get(level).remove(group.id);return List.of();
             }
         }
@@ -274,6 +333,266 @@ public final class SettlementSpawner {
         YukkuriWorldData.get(level).rollbackEncounter(allocated);
         if(seed!=null){seed.load(snapshot);var old=seed.habitat().shelter();if(old!=null)old.claim(seed);}
     }
+    private record DugPlan(ShelterPlacement.Plan plan, Map<BlockPos, BlockState> before) {}
+    private static void restoreBlocks(ServerLevel level, Map<BlockPos, BlockState> backup) {
+        if (backup != null) backup.forEach((pos, state) -> level.setBlock(pos, state, 3));
+    }
+    /** Finds a soft bank and excavates one real hollow via {@link Burrowing#plan} when no natural cave exists. */
+    private static DugPlan digFamilyPlan(ServerLevel level, YukkuriEntity probe, BlockPos origin, int size) {
+        if (!EventHooks.canEntityGrief(level, probe)) return null;
+        int want = Math.max(Burrowing.MIN_CELLS, Math.min(NaturalShelter.MAX_CELLS - 2, size + 3));
+        var plans = new ArrayList<Burrowing.Plan>();
+        for (var face : Burrowing.faces(level, origin, 24)) {
+            if (occupiedHomeDist(level, face) < 14.0) continue;
+            Burrowing.Plan atFace = null;
+            for (var dir : Direction.Plane.HORIZONTAL) {
+                if (!Burrowing.soft(level, face.relative(dir))) continue;
+                var candidate = Burrowing.plan(level, face, dir, want);
+                if (candidate != null && (atFace == null || candidate.cells().size() > atFace.cells().size())) atFace = candidate;
+            }
+            if (atFace != null) plans.add(atFace);
+        }
+        plans.sort(Comparator.comparingDouble((Burrowing.Plan p) ->
+                Math.sqrt(p.mouth().distSqr(origin)) - p.cells().size() * 4.0 - (hasFoodNear(level, p.mouth(), 10) ? 10.0 : 0.0)));
+        for (int i = 0; i < Math.min(4, plans.size()); i++) {
+            var dig = plans.get(i);
+            var backup = new LinkedHashMap<BlockPos, BlockState>();
+            for (var cell : dig.cells()) backup.put(cell, level.getBlockState(cell));
+            for (var cell : dig.cells()) level.destroyBlock(cell, false);
+            var placement = new ShelterPlacement.Plan(dig.doorway(), ShelterBlock.Kind.BURROW, dig.facing());
+            if (ShelterPlacement.canPlace(level, placement) && placement.beds(level).size() >= size) {
+                trace("dug family burrow at " + dig.doorway().toShortString() + " cells=" + dig.cells().size());
+                return new DugPlan(placement, backup);
+            }
+            restoreBlocks(level, backup);
+        }
+        return null;
+    }
+    /** Last shelter resort for a terrestrial family: a covered windfall or canopy nest (never open sky meadow). */
+    private static List<YukkuriEntity> spawnSurfaceFamily(ServerLevel level, BlockPos origin, SettlementComposition composition, YukkuriEntity seed) {
+        var probe = ModEntities.REIMU.get().create(level);
+        if (probe == null || !EventHooks.canEntityGrief(level, probe)) return List.of();
+        BlockPos bestPos = null;
+        double bestScore = Double.NEGATIVE_INFINITY;
+        for (var pos : BlockPos.betweenClosed(origin.offset(-16, -3, -16), origin.offset(16, 3, 16))) {
+            if (!level.hasChunkAt(pos) || !ShelterPlacement.surfaceClear(level, pos)) continue;
+            var roof = ShelterPlacement.surfaceRoof(level, pos);
+            if (roof == HomesteadScore.Roof.NONE) continue;
+            var eval = evaluateHomeSpot(level, pos, roof, origin);
+            if (!HomesteadScore.acceptableHome(eval)) continue;
+            double score = HomesteadScore.score(eval);
+            if (score > bestScore) { bestScore = score; bestPos = pos.immutable(); }
+        }
+        if (bestPos == null) { trace("family_no_cover near " + origin.toShortString()); return List.of(); }
+        if (!ShelterPlacement.placeSurfaceNest(level, bestPos)) return List.of();
+        var household = composition.households().getFirst();
+        int parents = household.parents();
+        int children = Math.min(2, household.children());
+        boolean couple = parents == 2 && ModRandom.world(level).nextInt(5) != 0;
+        var family = new ArrayList<YukkuriEntity>();
+        var added = new ArrayList<YukkuriEntity>();
+        var seedPartner = seed == null ? null : FamilyData.get(level).snapshotPartner(seed.getUUID());
+        var seedSnapshot = new CompoundTag(); if (seed != null) seed.saveWithoutId(seedSnapshot);
+        var stand = bestPos.south(2);
+        for (int i = 0; i < parents + children; i++) {
+            YukkuriVariant variant = i < parents ? couple ? (i == 0 ? YukkuriVariant.REIMU
+                    : family.getFirst().getVariant() == YukkuriVariant.MARISA ? YukkuriVariant.REIMU : YukkuriVariant.MARISA) : commonVariant(level)
+                    : family.get(ModRandom.world(level).nextInt(parents)).getVariant();
+            YukkuriEntity member = i == 0 && seed != null ? seed : ModEntities.forVariant(variant).create(level);
+            if (member == null) { rollbackSurface(level, bestPos, added, seed, seedSnapshot, seedPartner); return List.of(); }
+            var spot = i == 0 ? stand : stand.offset(i == 1 ? 1 : i == 2 ? -1 : 0, 0, i >= 3 ? 1 : 0);
+            if (member != seed) {
+                member.subspecies().settlementBirth();
+                Motor.relocate(member, Vec3.atBottomCenterOf(spot), member.getYRot(), "settlement_spawn"); member.setOnGround(true);
+                member.tickCount = member.getRandom().nextInt(200);
+                if (!level.noCollision(member) || !level.addFreshEntity(member)) {
+                    Motor.relocate(member, Vec3.atBottomCenterOf(stand), member.getYRot(), "settlement_spawn"); member.setOnGround(true);
+                    if (!level.noCollision(member) || !level.addFreshEntity(member)) {
+                        rollbackSurface(level, bestPos, added, seed, seedSnapshot, seedPartner); return List.of();
+                    }
+                }
+                added.add(member);
+            } else {
+                Motor.relocate(member, Vec3.atBottomCenterOf(stand), member.getYRot(), "settlement_spawn"); member.setOnGround(true);
+            }
+            family.add(member);
+        }
+        var group = new SettlementData.Group(ModRandom.identity(ModRandom.world(level)), SettlementData.Kind.FAMILY, bestPos, null);
+        SettlementData.get(level).add(group);
+        for (var member : family) { member.settlement().join(group); FamilyData.get(level).register(member); }
+        var first = family.getFirst();
+        var second = parents == 2 ? family.get(1) : null;
+        if (second != null && FamilyData.chooseMother(first, second) == second) { var swap = first; first = second; second = swap; }
+        if (second != null && !first.family().introduce(second)) {
+            rollbackSurface(level, bestPos, added, seed, seedSnapshot, seedPartner);
+            SettlementData.get(level).remove(group.id); return List.of();
+        }
+        for (int j = parents; j < family.size(); j++) {
+            family.get(j).family().generatedChild(first, second);
+            FamilyData.get(level).register(family.get(j));
+        }
+        var homePos = GlobalPos.of(level.dimension(), bestPos);
+        for (var member : family) member.life().assignHome(homePos);
+        return seated(List.copyOf(family), seed);
+    }
+    private static void rollbackSurface(ServerLevel level, BlockPos nest, List<YukkuriEntity> added,
+                                        YukkuriEntity seed, CompoundTag snapshot, FamilyData.PartnerSnapshot seedPartner) {
+        ShelterPlacement.removeSurfaceNest(level, nest);
+        rollback(level, added, List.of(), seed, snapshot, seedPartner);
+    }
+    private static boolean allChunksLoaded(ServerLevel level, int minX, int minZ, int maxX, int maxZ) {
+        for (int cx = minX >> 4; cx <= maxX >> 4; cx++)
+            for (int cz = minZ >> 4; cz <= maxZ >> 4; cz++)
+                if (!level.hasChunk(cx, cz)) return false;
+        return true;
+    }
+    /** Discovers a real settlement: natural caves if available, else a planned site (trodden ground, store den, downwind pit). */
+    private static List<YukkuriEntity> spawnNaturalSettlement(ServerLevel level, BlockPos origin, Preset preset, YukkuriEntity seed) {
+        var natural = spawn(level, origin, preset, seed);
+        if (!natural.isEmpty()) return natural;
+        var tier = seed.getRandom().nextInt(3) == 0 ? SiteTier.VILLAGE : SiteTier.BAND;
+        int ox = origin.getX(), oz = origin.getZ(), r = tier.bound + 2;
+        int shift = allChunksLoaded(level, ox - r - 16, oz - r - 16, ox + r + 16, oz + r + 16) ? 16 : 0;
+        if (shift == 0 && !allChunksLoaded(level, ox - r, oz - r, ox + r, oz + r)) {
+            trace("natural site deferred: chunks unloaded near " + origin.toShortString());
+            return List.of();
+        }
+        var terrain = new SiteBuilder.LevelTerrain(level);
+        var plan = SitePlanner.choose(tier, ModRandom.world(level).nextLong(), ox, oz,
+                SiteWorld.palette(level.getBiome(origin)), terrain, shift);
+        if (plan == null || !SiteBuilder.loaded(level, plan)) {
+            trace("natural site failed: " + (plan == null ? SitePlanner.lastFailure() : "unloaded"));
+            return List.of();
+        }
+        var data = SettlementData.get(level);
+        if (data.siteAt(plan.ox, plan.oz) != null) return List.of();
+        int cap = Math.min(YukkuriConfig.COMMUNITY_SPAWN_CAP.get(), YukkuriConfig.COMMUNITY_POPULATION_CAP.get());
+        if (FamilyData.get(level).population(level, new BlockPos(plan.ox, plan.level, plan.oz)) > cap - 6) return List.of();
+        var clip = new BoundingBox(plan.minX, level.getMinBuildHeight(), plan.minZ, plan.maxX, level.getMaxBuildHeight() - 1, plan.maxZ);
+        SiteBuilder.build(level, plan, clip, terrain, true, false);
+        var site = data.addSite(plan, false);
+        SiteLife.clearLanes(level, site);
+        boolean leader = preset == Preset.FOREST_LED && tier.hall;
+        var comp = SettlementComposition.forTier(tier, ModRandom.world(level), leader);
+        var plaza = site.first(SiteSlot.Kind.PLAZA);
+        if (plaza == null) return List.of();
+        return seated(spawn(level, plaza.anchor(), comp.leader() ? Preset.FOREST_LED : Preset.FOREST, seed, site, comp, false), seed);
+    }
+    /** Calm source water cell with a dry standing bank beside it within {@code radius} blocks. */
+    private static BlockPos calmWaterBank(ServerLevel level, BlockPos origin, int radius) {
+        BlockPos best = null;
+        double bestDist = Double.MAX_VALUE;
+        for (var p : BlockPos.betweenClosed(origin.offset(-radius, -3, -radius), origin.offset(radius, 3, radius))) {
+            if (!level.hasChunkAt(p)) continue;
+            var fs = level.getFluidState(p);
+            if (!fs.is(FluidTags.WATER) || !fs.isSource() || !level.getFluidState(p.above()).isEmpty()) continue;
+            if (!level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()) continue;
+            for (var dir : Direction.Plane.HORIZONTAL) {
+                var bank = p.relative(dir);
+                if (!level.hasChunkAt(bank) || !level.getFluidState(bank).isEmpty() || !level.getFluidState(bank.below()).isEmpty()) continue;
+                if (!level.getBlockState(bank.below()).isFaceSturdy(level, bank.below(), Direction.UP)) continue;
+                if (!level.getBlockState(bank).getCollisionShape(level, bank).isEmpty()
+                        || !level.getBlockState(bank.above()).getCollisionShape(level, bank.above()).isEmpty()) continue;
+                double d = bank.distSqr(origin);
+                if (d < bestDist) { bestDist = d; best = bank.immutable(); }
+                break;
+            }
+        }
+        return best;
+    }
+    /** Spawns an aquatic Marisa couple (+ 0-2 young) seated on calm water with a bank; no terrestrial cave required. */
+    private static List<YukkuriEntity> spawnAquaticFamily(ServerLevel level, BlockPos origin, YukkuriEntity seed) {
+        var bank = calmWaterBank(level, origin, 10);
+        if (bank == null) return List.of();
+        int children = ModRandom.world(level).nextInt(3);
+        int cap = Math.min(YukkuriConfig.LOCAL_SPAWN_CAP.get(), FamilyConfig.POPULATION_CAP.get());
+        if (FamilyData.get(level).population(level, origin) + 2 + children - 1 > cap) return List.of();
+        var second = ModEntities.MARISA.get().create(level);
+        if (second == null) return List.of();
+        second.subspecies().set(SubspeciesLife.Kind.AQUATIC_MARISA, SubspeciesLife.Congenital.NORMAL);
+        second.subspecies().settlementBirth();
+        var seedSnapshot = new CompoundTag(); seed.saveWithoutId(seedSnapshot);
+        var seedPartner = FamilyData.get(level).snapshotPartner(seed.getUUID());
+        if (seed.blockPosition().distSqr(bank) > 16) {
+            Motor.relocate(seed, Vec3.atBottomCenterOf(bank), seed.getYRot(), "settlement_spawn"); seed.setOnGround(true);
+        }
+        var secondSpot = bank;
+        for (var dir : Direction.Plane.HORIZONTAL) {
+            var alt = bank.relative(dir);
+            if (level.hasChunkAt(alt) && level.getFluidState(alt).isEmpty()
+                    && level.getBlockState(alt.below()).isFaceSturdy(level, alt.below(), Direction.UP)
+                    && level.getBlockState(alt).getCollisionShape(level, alt).isEmpty()) { secondSpot = alt; break; }
+        }
+        Motor.relocate(second, Vec3.atBottomCenterOf(secondSpot), second.getYRot(), "settlement_spawn"); second.setOnGround(true);
+        second.tickCount = second.getRandom().nextInt(200);
+        var added = new ArrayList<YukkuriEntity>();
+        if (!level.noCollision(second) || !level.addFreshEntity(second)) return List.of();
+        added.add(second);
+        var family = new ArrayList<YukkuriEntity>();
+        family.add(seed); family.add(second);
+        for (int i = 0; i < children; i++) {
+            var child = ModEntities.MARISA.get().create(level);
+            if (child == null) break;
+            Motor.relocate(child, Vec3.atBottomCenterOf(bank), child.getYRot(), "settlement_spawn"); child.setOnGround(true);
+            child.tickCount = child.getRandom().nextInt(200);
+            if (!level.noCollision(child) || !level.addFreshEntity(child)) { child.discard(); break; }
+            added.add(child); family.add(child);
+        }
+        var group = new SettlementData.Group(ModRandom.identity(ModRandom.world(level)), SettlementData.Kind.FAMILY, bank, null);
+        SettlementData.get(level).add(group);
+        for (var member : family) { member.settlement().join(group); FamilyData.get(level).register(member); }
+        YukkuriEntity first = seed, mate = second;
+        if (FamilyData.chooseMother(first, mate) == mate) { var swap = first; first = mate; mate = swap; }
+        if (!first.family().introduce(mate)) {
+            rollback(level, added, List.of(), seed, seedSnapshot, seedPartner);
+            SettlementData.get(level).remove(group.id); return List.of();
+        }
+        for (int i = 2; i < family.size(); i++) {
+            family.get(i).family().generatedChild(first, mate);
+            SubspeciesLife.onBirth(family.get(i), first, mate);
+            FamilyData.get(level).register(family.get(i));
+        }
+        // Seat parents before young so each child boards its parent's already-floating hat (seed refused chunk_generation earlier).
+        for (var member : family) if (!member.isPassenger()) DomainHooks.spawned(member, "settlement");
+        return List.copyOf(family);
+    }
+    private static double occupiedHomeDist(ServerLevel level, BlockPos pos) {
+        double dist = 64.0;
+        for (var core : Homes.loadedWithin(level, pos.offset(-20, -4, -20), pos.offset(21, 4, 21)))
+            if (!core.residentIds().isEmpty()) dist = Math.min(dist, Math.sqrt(core.getBlockPos().distSqr(pos)));
+        return dist;
+    }
+    private static boolean hasFoodNear(ServerLevel level, BlockPos pos, int radius) {
+        for (var p : BlockPos.betweenClosed(pos.offset(-radius, -2, -radius), pos.offset(radius, 2, radius))) {
+            if (!level.hasChunkAt(p)) continue;
+            var st = level.getBlockState(p);
+            if (Grazing.edible(st) || st.is(Blocks.SWEET_BERRY_BUSH)) return true;
+        }
+        return false;
+    }
+    private static HomesteadScore.Site evaluateHomeSpot(ServerLevel level, BlockPos pos, HomesteadScore.Roof roof, BlockPos origin) {
+        int windBanks = 0;
+        for (var dir : Direction.Plane.HORIZONTAL) {
+            var wall = pos.relative(dir);
+            if (level.hasChunkAt(wall) && NaturalShelter.earth(level, wall)) windBanks++;
+        }
+        int waterDist = 5;
+        boolean drinkWaterNear = false;
+        for (var p : BlockPos.betweenClosed(pos.offset(-10, -2, -10), pos.offset(10, 2, 10))) {
+            if (!level.hasChunkAt(p) || !level.getFluidState(p).is(FluidTags.WATER)) continue;
+            int d = Math.max(Math.abs(p.getX() - pos.getX()), Math.abs(p.getZ() - pos.getZ()));
+            waterDist = Math.min(waterDist, d); drinkWaterNear = true;
+            if (waterDist <= 1) break;
+        }
+        int foodNear = 0;
+        for (var p : BlockPos.betweenClosed(pos.offset(-10, -2, -10), pos.offset(10, 2, 10))) {
+            if (!level.hasChunkAt(p)) continue;
+            var st = level.getBlockState(p);
+            if ((Grazing.edible(st) || st.is(Blocks.SWEET_BERRY_BUSH)) && ++foodNear >= 8) break;
+        }
+        return new HomesteadScore.Site(roof, true, windBanks, waterDist, drinkWaterNear, foodNear,
+                occupiedHomeDist(level, pos), Math.sqrt(pos.distSqr(origin)));
+    }
     /** Reserve complete household footprints before changing blocks or adding members. */
     private static List<ShelterPlacement.Plan> plans(YukkuriEntity probe,BlockPos origin,List<Integer> units,int radius) {
         ServerLevel level=(ServerLevel)probe.level();
@@ -283,7 +602,9 @@ public final class SettlementSpawner {
             // A burrow centre must itself be an enclosed cavity cell: filtering once here spares every household
             // (and every facing) a full cavity survey of each flat meadow cell, the main cost of a colony start.
             if(pos.distSqr(origin)<=radius*radius&&NaturalShelter.enclosed(level,pos)&&probe.life().dryStand(pos))candidates.add(pos.immutable());
-        candidates.sort(Comparator.comparingDouble(pos->pos.distSqr(origin)));
+        var scores = new LinkedHashMap<BlockPos, Double>();
+        for (var pos : candidates) scores.put(pos, HomesteadScore.score(evaluateHomeSpot(level, pos, HomesteadScore.Roof.SOLID, origin)));
+        candidates.sort(Comparator.comparingDouble((BlockPos pos) -> scores.getOrDefault(pos, 0.0)).reversed());
         var result=new ArrayList<ShelterPlacement.Plan>();var occupied=new HashSet<BlockPos>();
         var failedPaths=new HashSet<List<BlockPos>>();int paths=0;
         for(int size:units) {

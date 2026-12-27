@@ -569,7 +569,7 @@ public final class PresentationArbiter {
         if(e.aftermathDrain()>0&&e.life().mealTicks()==0)switch(e.getBehaviorId()) {
             case Behaviors.FLEE, Behaviors.BOAT_ALARM_WAIT, Behaviors.ESCAPE_WATER, Behaviors.HAT_SLIPPING, Behaviors.SHELL_RETRACT,
                  Behaviors.PAIRING, Behaviors.HEAT_RELIEF, Behaviors.ALICE_ACT, Behaviors.RAPEM_HELD -> {}
-            default -> { return baseline(e.life().isSleeping()?"sleep.teary":e.aftermathDrain()==1?"aftermath.teary":"aftermath.blank"); }
+            default -> { return baseline(e.life().isSleeping()?"sleep.teary":"aftermath.teary"); }
         }
         if(!source.equals("panic")&&(e.body().weak()||e.settlement().society().dejected()))return baseline(e.life().isSleeping()?"sleep.teary":"weak");
         // A predator's hunger and fatigue are the hunt's own drivers, never tears (PredatorLife#huntFace); only real exhaustion drowses it.
@@ -1192,7 +1192,6 @@ public final class PresentationArbiter {
         if(behavior.equals(Behaviors.IDLE)||behavior.equals(Behaviors.TEND_BROOD)){
             if(e.life().temperature().curlingCold())return YukkuriAction.COLD_CURL;
             if(e.family().stemDepletionWarning())return YukkuriAction.TREMBLE;
-            if(e.aftermathDrain()==3)return YukkuriAction.DROOP;
         }
         if(behavior.equals(Behaviors.COLD_SHIVER)&&e.life().temperature().curlingCold())return YukkuriAction.COLD_CURL;
         // A real successful conception gets a brief response before ordinary brooding resumes.

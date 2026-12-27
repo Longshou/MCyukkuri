@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#mcyukkuri:temperate_woods",
+  "features": [
+    "mcyukkuri:woodland_fern_patch",
+    "mcyukkuri:woodland_berry_patch"
+  ],
+  "step": "vegetal_decoration"
+}

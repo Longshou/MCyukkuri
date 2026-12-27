@@ -121,7 +121,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/reimu_wasa_deibu.json": "703c46500c06183d7fc5fec9183762d62477646d",
       "src/main/resources/assets/mcyukkuri/yukkuri/remilia.json": "08c425a9f9556b728f21250fbec794585125eefa",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json": "1067b4d184abf419f6eda8d1c07877b4566ae7b0",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "64646dd401629e4586597a009935b02e8c9dfcc0",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "fe961c28d5e771736eeeee703666773493c29c72",
       "standards/yukkuri-library/expressions/registry.json": "8907a5930e3695f3e48d7ac6dcf687c470099ea4",
       "standards/yukkuri-library/motions/tiers.json": "24a61746e0fe03466fc0662ce75fa44051b07969",
       "standards/yukkuri-library/motions/variants/lore/recipe.json": "5189e48a7ecca24f5948ddfb14c748d19dcc255a",
@@ -210,7 +210,7 @@
     "buckets": {
       "src/main/resources/assets/mcyukkuri/textures/": "0181c0918d08283274e8ee6d4f967bd1eed684be6b639ab123578ef9b67319ed",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "bd29bc0781f22c928058c47ca17efd9e6a860946d744a1035ff6bcba4f1a86f1",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "e1d9ad499ef37908b5650d99e1a0d34543855c6d9f179e4f56fbed723f647c3e",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "bdd4d0ea9eb01cb0b3daaf690bcea5b3760e4b50a43743a5d75611bf1a287cb9",
       "standards/yukkuri-library/body-standard/": "8f1b37ae84f9c8df03bac76aff4e7d0bc62dc1a3072df96ef46a27c27485364b",
       "standards/yukkuri-library/components/common/": "0b4ecf24aaf677ba8db5583650f477e1ed7e8773b182b7a5c6029f462dc47f3f",
       "standards/yukkuri-library/expressions/": "1cfb20c1ad2950b62e6b52a841f7d7f512c04551047551aa8cd5b1712b406cec",

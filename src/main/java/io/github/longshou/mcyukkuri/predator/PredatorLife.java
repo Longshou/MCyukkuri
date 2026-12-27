@@ -247,6 +247,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** A beaten fighter lands and strolls this far from the body that beat it. */
     private static final int WITHDRAW_CLEARANCE_SQR = 256;
     private static final double ARMED_PREY_PENALTY = 60;
+    private static final double MALNOURISHED_PREY_BIAS = 32;
     private Vec3 landingAvoid;
     private BlockPos landingAvoidPad;
     /** Combat (true) is a continuous defensive fight that never feeds or depends on hunger; predation (false) is bite, then eat. */
@@ -1471,7 +1472,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 .min(Comparator.<YukkuriEntity>comparingInt(y -> slowChild(y) ? 0 : 1)
                         .thenComparingDouble(y -> slowChild(y) ? y.getAttributeValue(Attributes.MOVEMENT_SPEED) : 0)
                         .thenComparingDouble(y -> animal.distanceToSqr(y) + y.getHealth() + (y.mind().nonYukkuri() ? 80 : 0)
-                                + (fightsBack(y) ? ARMED_PREY_PENALTY : 0))).orElse(null);
+                                + (fightsBack(y) ? ARMED_PREY_PENALTY : 0)
+                                - (y.malnourished() ? MALNOURISHED_PREY_BIAS : 0))).orElse(null);
         if (target == null) return;
         wantAt(out, plan(name, target.getUUID(), Task.TAKEOFF, () -> {
             prey = target;

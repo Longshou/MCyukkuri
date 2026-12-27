@@ -606121,6 +606121,774 @@
       "english": "Uu!",
       "origin": "project-original",
       "basis": "user 12-27 red-eyed Myon sound-only"
+    },
+    {
+      "id": "reimu.adult.rl_person_show_off_plain_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "person_show_off"
+      ],
+      "variant": "plain",
+      "japanese": "ゆふん！ かわいい れいむを みられて よかったね！",
+      "chinese": "油哼！能看到这么可爱的灵梦，算你走运哟！",
+      "english": "Yu-hmph! Lucky you, seeing a Reimu this cute!",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_show_off"
+    },
+    {
+      "id": "reimu.adult.rl_person_show_off_plain_2",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "person_show_off"
+      ],
+      "variant": "plain",
+      "japanese": "ゆっ、みて みて！ れいむは こんなに ゆっくり できてるのよ！",
+      "chinese": "油！快看快看，灵梦可是这么能油库里的哟！",
+      "english": "Yu! Look, look! See how easy Reimu can take it!",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_show_off"
+    },
+    {
+      "id": "reimu.young.rl_person_show_off_plain_1",
+      "species": "reimu",
+      "age": "young",
+      "events": [
+        "person_show_off"
+      ],
+      "variant": "plain",
+      "japanese": "ゆっ！ れいむ かわいいでしょ！",
+      "chinese": "油！窝很口爱吧捏！",
+      "english": "Yu! Aren't I cute!",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_show_off"
+    },
+    {
+      "id": "reimu.adult.rl_person_slip_cry_plain_1",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "person_slip_cry"
+      ],
+      "variant": "plain",
+      "japanese": "ゆっ！？",
+      "chinese": "油！？",
+      "english": "Yu!?",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_slip_cry"
+    },
+    {
+      "id": "reimu.adult.rl_person_slip_cry_plain_2",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "person_slip_cry"
+      ],
+      "variant": "plain",
+      "japanese": "ゆぴっ……！",
+      "chinese": "油噫……！",
+      "english": "Yupi...!",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_slip_cry"
+    },
+    {
+      "id": "reimu.young.rl_person_slip_cry_plain_1",
+      "species": "reimu",
+      "age": "young",
+      "events": [
+        "person_slip_cry"
+      ],
+      "variant": "plain",
+      "japanese": "ゆぴぃ！",
+      "chinese": "油噫！",
+      "english": "Yupiii!",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_slip_cry"
+    },
+    {
+      "id": "marisa.adult.rl_person_show_off_plain_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "person_show_off"
+      ],
+      "variant": "plain",
+      "japanese": "ゆっへん！ さいきょうの まりささまを よく みるのぜ！",
+      "chinese": "油嘿！好好瞧瞧最强的魔理沙大人贼！",
+      "english": "Yu-heh! Get a good look at Marisa the strongest, ze!",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_show_off"
+    },
+    {
+      "id": "marisa.adult.rl_person_show_off_plain_2",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "person_show_off"
+      ],
+      "variant": "plain",
+      "japanese": "ゆっ、どうだ！ まりさの ほうが ずっと かっこいいのぜ！",
+      "chinese": "油！怎么样，还是魔理沙帅气得多贼！",
+      "english": "Yu! Well? Marisa is way cooler, ze!",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_show_off"
+    },
+    {
+      "id": "marisa.young.rl_person_show_off_plain_1",
+      "species": "marisa",
+      "age": "young",
+      "events": [
+        "person_show_off"
+      ],
+      "variant": "plain",
+      "japanese": "まりちゃは ちゅよいのじぇ！",
+      "chinese": "油！窝超强嗒杰！",
+      "english": "Maricha is tough, je!",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_show_off"
+    },
+    {
+      "id": "marisa.adult.rl_person_slip_cry_plain_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "person_slip_cry"
+      ],
+      "variant": "plain",
+      "japanese": "ゆゆっ！？ なんなのぜ！",
+      "chinese": "油油！？什么贼！",
+      "english": "Yuyu!? What the, ze!",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_slip_cry"
+    },
+    {
+      "id": "marisa.adult.rl_person_slip_cry_plain_2",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "person_slip_cry"
+      ],
+      "variant": "plain",
+      "japanese": "ゆげっ！",
+      "chinese": "油呃！",
+      "english": "Yuge!",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_slip_cry"
+    },
+    {
+      "id": "marisa.young.rl_person_slip_cry_plain_1",
+      "species": "marisa",
+      "age": "young",
+      "events": [
+        "person_slip_cry"
+      ],
+      "variant": "plain",
+      "japanese": "ゆぴっ、じぇ！",
+      "chinese": "油噫，杰！",
+      "english": "Yupi, je!",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_slip_cry"
+    },
+    {
+      "id": "alice.adult.rl_person_show_off_plain_1",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "person_show_off"
+      ],
+      "variant": "plain",
+      "japanese": "ゆふふ、とかいはな ありすに みとれても いいのよ！",
+      "chinese": "油呵呵，看都会派的爱丽丝看呆了也没关系哇！",
+      "english": "Go ahead, be dazzled by city-chic Alice!",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_show_off"
+    },
+    {
+      "id": "alice.adult.rl_person_show_off_plain_2",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "person_show_off"
+      ],
+      "variant": "plain",
+      "japanese": "いなかものには まねできない とかいはな ぽーずよ！",
+      "chinese": "这可是土包子学不来的都会派姿势哇！",
+      "english": "A city-chic pose no bumpkin could copy!",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_show_off"
+    },
+    {
+      "id": "alice.young.rl_person_show_off_plain_1",
+      "species": "alice",
+      "age": "young",
+      "events": [
+        "person_show_off"
+      ],
+      "variant": "plain",
+      "japanese": "ゆっ！ ありすは とかいはよ！",
+      "chinese": "油！窝可是都会派惹哇！",
+      "english": "Yu! Alice is city-chic!",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_show_off"
+    },
+    {
+      "id": "alice.adult.rl_person_slip_cry_plain_1",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "person_slip_cry"
+      ],
+      "variant": "plain",
+      "japanese": "ゆっ、いやだわ！",
+      "chinese": "油，讨厌哇！",
+      "english": "Yu, how awful!",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_slip_cry"
+    },
+    {
+      "id": "alice.adult.rl_person_slip_cry_plain_2",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "person_slip_cry"
+      ],
+      "variant": "plain",
+      "japanese": "ゆひっ……",
+      "chinese": "油噫……",
+      "english": "Yuhi...",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_slip_cry"
+    },
+    {
+      "id": "alice.young.rl_person_slip_cry_plain_1",
+      "species": "alice",
+      "age": "young",
+      "events": [
+        "person_slip_cry"
+      ],
+      "variant": "plain",
+      "japanese": "ゆやあ！",
+      "chinese": "油呀！",
+      "english": "Yuyaa!",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_slip_cry"
+    },
+    {
+      "id": "patchouli.adult.rl_person_show_off_plain_1",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "person_show_off"
+      ],
+      "variant": "plain",
+      "japanese": "むきゅん、けんじゃの ぱちゅりーを みられるなんて うんが いいわね。",
+      "chinese": "姆啾，能见到贤者帕秋莉，你运气不错哇。",
+      "english": "Mukyun. You are lucky to behold Patchouli the sage.",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_show_off"
+    },
+    {
+      "id": "patchouli.adult.rl_person_show_off_plain_2",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "person_show_off"
+      ],
+      "variant": "plain",
+      "japanese": "むきゅ、ぱちゅりーの ものしりさに おどろくと いいわ。",
+      "chinese": "姆啾，尽管为帕秋莉的见多识广吃惊吧哇。",
+      "english": "Mukyu. Marvel at how much Patchouli knows.",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_show_off"
+    },
+    {
+      "id": "patchouli.young.rl_person_show_off_plain_1",
+      "species": "patchouli",
+      "age": "young",
+      "events": [
+        "person_show_off"
+      ],
+      "variant": "plain",
+      "japanese": "むきゅ！ ぱちゅは ものしりなのよ。",
+      "chinese": "姆啾！窝什么都知道惹哇。",
+      "english": "Mukyu! I know everything.",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_show_off"
+    },
+    {
+      "id": "patchouli.adult.rl_person_slip_cry_plain_1",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "person_slip_cry"
+      ],
+      "variant": "plain",
+      "japanese": "むきゅっ！？",
+      "chinese": "姆啾！？",
+      "english": "Mukyu!?",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_slip_cry"
+    },
+    {
+      "id": "patchouli.adult.rl_person_slip_cry_plain_2",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "person_slip_cry"
+      ],
+      "variant": "plain",
+      "japanese": "むきゅう……",
+      "chinese": "姆啾呜……",
+      "english": "Mukyuu...",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_slip_cry"
+    },
+    {
+      "id": "patchouli.young.rl_person_slip_cry_plain_1",
+      "species": "patchouli",
+      "age": "young",
+      "events": [
+        "person_slip_cry"
+      ],
+      "variant": "plain",
+      "japanese": "むきゅぅ！",
+      "chinese": "姆啾呀！",
+      "english": "Mukyuu!",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_slip_cry"
+    },
+    {
+      "id": "chen.adult.rl_person_show_off_plain_1",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "person_show_off"
+      ],
+      "variant": "plain",
+      "japanese": "にゃふん！ ちぇんの はやい あんよに びっくり するんだねー！",
+      "chinese": "喵哼！橙跑得这么快，准吓你一跳哟——",
+      "english": "Nya-hmph! Chen's quick feet will startle you!",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_show_off"
+    },
+    {
+      "id": "chen.adult.rl_person_show_off_plain_2",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "person_show_off"
+      ],
+      "variant": "plain",
+      "japanese": "わかるよー、ちぇんの しっぽさんに みとれてるんだねー！",
+      "chinese": "瓦卡鲁哟，你是看橙的尾巴先生看呆了哟——",
+      "english": "I know! You can't stop staring at Chen's tails!",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_show_off"
+    },
+    {
+      "id": "chen.young.rl_person_show_off_plain_1",
+      "species": "chen",
+      "age": "young",
+      "events": [
+        "person_show_off"
+      ],
+      "variant": "plain",
+      "japanese": "ちぇん はやいんだよー！",
+      "chinese": "窝跑得超快哟——",
+      "english": "Chen is fast!",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_show_off"
+    },
+    {
+      "id": "chen.adult.rl_person_slip_cry_plain_1",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "person_slip_cry"
+      ],
+      "variant": "plain",
+      "japanese": "にゃっ！？",
+      "chinese": "喵！？",
+      "english": "Nya!?",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_slip_cry"
+    },
+    {
+      "id": "chen.adult.rl_person_slip_cry_plain_2",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "person_slip_cry"
+      ],
+      "variant": "plain",
+      "japanese": "ふみゃっ！",
+      "chinese": "呼喵！",
+      "english": "Fumya!",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_slip_cry"
+    },
+    {
+      "id": "chen.young.rl_person_slip_cry_plain_1",
+      "species": "chen",
+      "age": "young",
+      "events": [
+        "person_slip_cry"
+      ],
+      "variant": "plain",
+      "japanese": "にゃあっ！",
+      "chinese": "喵呀！",
+      "english": "Nyaa!",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_slip_cry"
+    },
+    {
+      "id": "myon.miyo.adult.rl_person_show_off_plain_1",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "miyo",
+      "events": [
+        "person_show_off"
+      ],
+      "variant": "plain",
+      "japanese": "みょん！ ようむは とっても つよいんだみょん！",
+      "chinese": "咪呦！妖梦可是很强的哦！",
+      "english": "Myon! Youmu is very strong, myon!",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_show_off"
+    },
+    {
+      "id": "myon.miyo.adult.rl_person_show_off_plain_2",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "miyo",
+      "events": [
+        "person_show_off"
+      ],
+      "variant": "plain",
+      "japanese": "みょふん、ようむの みがまえ りっぱだみょん！",
+      "chinese": "咪呦哼，妖梦的架势够威风吧！",
+      "english": "Myofun, look how fine Youmu stands, myon!",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_show_off"
+    },
+    {
+      "id": "myon.miyo.young.rl_person_show_off_plain_1",
+      "species": "myon",
+      "age": "young",
+      "quirk": "miyo",
+      "events": [
+        "person_show_off"
+      ],
+      "variant": "plain",
+      "japanese": "みょん！ ようむ つよいみょん！",
+      "chinese": "咪呦！窝很强哦！",
+      "english": "Myon! I am strong!",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_show_off"
+    },
+    {
+      "id": "myon.miyo.adult.rl_person_slip_cry_plain_1",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "miyo",
+      "events": [
+        "person_slip_cry"
+      ],
+      "variant": "plain",
+      "japanese": "みょっ！？",
+      "chinese": "咪！？",
+      "english": "Myo!?",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_slip_cry"
+    },
+    {
+      "id": "myon.miyo.adult.rl_person_slip_cry_plain_2",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "miyo",
+      "events": [
+        "person_slip_cry"
+      ],
+      "variant": "plain",
+      "japanese": "みょみょっ！",
+      "chinese": "咪咪！",
+      "english": "Myomyo!",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_slip_cry"
+    },
+    {
+      "id": "myon.miyo.young.rl_person_slip_cry_plain_1",
+      "species": "myon",
+      "age": "young",
+      "quirk": "miyo",
+      "events": [
+        "person_slip_cry"
+      ],
+      "variant": "plain",
+      "japanese": "みょぴっ！",
+      "chinese": "咪噫！",
+      "english": "Myopi!",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_slip_cry"
+    },
+    {
+      "id": "myon.kinbao.adult.rl_person_show_off_plain_1",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "kinbao",
+      "events": [
+        "person_show_off"
+      ],
+      "variant": "plain",
+      "japanese": "ちーんぽ！ おれの かまえ とくと おがめ！",
+      "chinese": "金寶！好好瞻仰金寶的架势！",
+      "english": "Chiinpo! Take a good look at my stance!",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_show_off"
+    },
+    {
+      "id": "myon.kinbao.adult.rl_person_show_off_plain_2",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "kinbao",
+      "events": [
+        "person_show_off"
+      ],
+      "variant": "plain",
+      "japanese": "ちーんぽ！ ここらで いちばん つよいのは おれだ！",
+      "chinese": "金寶！这一带最强的就是金寶！",
+      "english": "Chiinpo! Nobody round here is tougher than me!",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_show_off"
+    },
+    {
+      "id": "myon.kinbao.young.rl_person_show_off_plain_1",
+      "species": "myon",
+      "age": "young",
+      "quirk": "kinbao",
+      "events": [
+        "person_show_off"
+      ],
+      "variant": "plain",
+      "japanese": "ちーんぽ！ おれ、つよいぞ！",
+      "chinese": "金寶！窝超强哦！",
+      "english": "Chiinpo! I am strong!",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_show_off"
+    },
+    {
+      "id": "myon.kinbao.adult.rl_person_slip_cry_plain_1",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "kinbao",
+      "events": [
+        "person_slip_cry"
+      ],
+      "variant": "plain",
+      "japanese": "ちーんっ！？",
+      "chinese": "金寶！？",
+      "english": "Chiin!?",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_slip_cry"
+    },
+    {
+      "id": "myon.kinbao.adult.rl_person_slip_cry_plain_2",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "kinbao",
+      "events": [
+        "person_slip_cry"
+      ],
+      "variant": "plain",
+      "japanese": "ぽぽっ！",
+      "chinese": "金、金寶！",
+      "english": "Popo!",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_slip_cry"
+    },
+    {
+      "id": "myon.kinbao.young.rl_person_slip_cry_plain_1",
+      "species": "myon",
+      "age": "young",
+      "quirk": "kinbao",
+      "events": [
+        "person_slip_cry"
+      ],
+      "variant": "plain",
+      "japanese": "ちんぴっ！",
+      "chinese": "金寶噫！",
+      "english": "Chinpi!",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_slip_cry"
+    },
+    {
+      "id": "remilia.adult.rl_person_show_off_plain_1",
+      "species": "remilia",
+      "age": "adult",
+      "events": [
+        "person_show_off"
+      ],
+      "variant": "plain",
+      "japanese": "うー、れみりあの こわさ とくと おもいしるのだ！",
+      "chinese": "呜——尽管见识蕾米莉亚的厉害咚！",
+      "english": "Uu, learn how fearsome Remilia is!",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_show_off"
+    },
+    {
+      "id": "remilia.adult.rl_person_show_off_plain_2",
+      "species": "remilia",
+      "age": "adult",
+      "events": [
+        "person_show_off"
+      ],
+      "variant": "plain",
+      "japanese": "うー！ おぜうさまの はねを よーく みるのだ！",
+      "chinese": "呜——好好瞻仰大小姐的翅膀咚！",
+      "english": "Uu! Behold my ladyship's wings!",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_show_off"
+    },
+    {
+      "id": "remilia.young.rl_person_show_off_plain_1",
+      "species": "remilia",
+      "age": "young",
+      "events": [
+        "person_show_off"
+      ],
+      "variant": "plain",
+      "japanese": "うー！ ちびれみ かっこいいのだ！",
+      "chinese": "呜——小蕾米超帅气咚！",
+      "english": "Uu! Little Remi is so cool!",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_show_off"
+    },
+    {
+      "id": "remilia.adult.rl_person_slip_cry_plain_1",
+      "species": "remilia",
+      "age": "adult",
+      "events": [
+        "person_slip_cry"
+      ],
+      "variant": "plain",
+      "japanese": "うー！？",
+      "chinese": "呜——咚！？",
+      "english": "Uu!?",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_slip_cry"
+    },
+    {
+      "id": "remilia.adult.rl_person_slip_cry_plain_2",
+      "species": "remilia",
+      "age": "adult",
+      "events": [
+        "person_slip_cry"
+      ],
+      "variant": "plain",
+      "japanese": "うっう……",
+      "chinese": "呜呜……",
+      "english": "Uu-uu...",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_slip_cry"
+    },
+    {
+      "id": "remilia.young.rl_person_slip_cry_plain_1",
+      "species": "remilia",
+      "age": "young",
+      "events": [
+        "person_slip_cry"
+      ],
+      "variant": "plain",
+      "japanese": "うぴっ！",
+      "chinese": "呜噫！",
+      "english": "Upi!",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_slip_cry"
+    },
+    {
+      "id": "flandre.adult.rl_person_show_off_plain_1",
+      "species": "flandre",
+      "age": "adult",
+      "events": [
+        "person_show_off"
+      ],
+      "variant": "plain",
+      "japanese": "うー、ふらんの はね きらきらで すごいでしょ！",
+      "chinese": "呜——芙兰的翅膀亮晶晶的，很厉害吧！",
+      "english": "Uu, aren't Flan's shiny wings amazing!",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_show_off"
+    },
+    {
+      "id": "flandre.adult.rl_person_show_off_plain_2",
+      "species": "flandre",
+      "age": "adult",
+      "events": [
+        "person_show_off"
+      ],
+      "variant": "plain",
+      "japanese": "うー！ ふらんは とっても つよいんだよ！",
+      "chinese": "呜——芙兰可是超级强的哦！",
+      "english": "Uu! Flan is really, really strong!",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_show_off"
+    },
+    {
+      "id": "flandre.young.rl_person_show_off_plain_1",
+      "species": "flandre",
+      "age": "young",
+      "events": [
+        "person_show_off"
+      ],
+      "variant": "plain",
+      "japanese": "うー、みて みて、ふらん すごいよ！",
+      "chinese": "呜——看嘛看嘛，窝很厉害哦！",
+      "english": "Uu, look, look, Flan is great!",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_show_off"
+    },
+    {
+      "id": "flandre.adult.rl_person_slip_cry_plain_1",
+      "species": "flandre",
+      "age": "adult",
+      "events": [
+        "person_slip_cry"
+      ],
+      "variant": "plain",
+      "japanese": "うっ！？",
+      "chinese": "呜！？",
+      "english": "U!?",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_slip_cry"
+    },
+    {
+      "id": "flandre.adult.rl_person_slip_cry_plain_2",
+      "species": "flandre",
+      "age": "adult",
+      "events": [
+        "person_slip_cry"
+      ],
+      "variant": "plain",
+      "japanese": "うわわっ！",
+      "chinese": "呜哇哇！",
+      "english": "Uwawa!",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_slip_cry"
+    },
+    {
+      "id": "flandre.young.rl_person_slip_cry_plain_1",
+      "species": "flandre",
+      "age": "young",
+      "events": [
+        "person_slip_cry"
+      ],
+      "variant": "plain",
+      "japanese": "うぴゃっ！",
+      "chinese": "呜呀！",
+      "english": "Upya!",
+      "origin": "project-original",
+      "basis": "project-original; wp-meet-1227 person_slip_cry"
     }
   ]
 }

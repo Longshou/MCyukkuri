@@ -158,7 +158,8 @@ public final class ForageGoal extends DriveGoal {
 
     /** This body's proactive forage threshold: cleverer bodies and parents with dependent young look before getting slow. */
     private float seekThreshold() {
-        return HungerDrive.seekThreshold(entity.life().personality().intelligence(), entity.family().hasDependentYoung());
+        return Math.min(70f, HungerDrive.seekThreshold(entity.life().personality().intelligence(), entity.family().hasDependentYoung())
+                + entity.conditions().effects().hungerBonus());
     }
     @Override protected List<Desire> wants() {
         if (!eligible()) return List.of();

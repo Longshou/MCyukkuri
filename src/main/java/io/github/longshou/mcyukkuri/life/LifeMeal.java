@@ -822,6 +822,8 @@ final class LifeMeal {
                 complaints.remove(mouth.getItem());
                 eater.species().ate(o.nutrition(), waste);
                 o.addNutrition(gain); o.ate(o.nutrition() - nutritionBefore);
+                eater.conditions().ate(grass || "water_plant".equals(entry.category()), scrap, waste,
+                        (grade == Taste.Grade.FINE || grade == Taste.Grade.TREAT) && toxic == 0 && !spicy && !waste);
                 o.adjustPickiness(Taste.afterMeal(grade, nutritionBefore));
                 GameplayLog.event(eater,"meal","swallowed item={} count={} nutrition={} -> {} feeder={} prepared={} shared={} grade={} taste={} filling={} verdict={} pickiness={} category={}",
                         swallowed.getItem(),swallowed.getCount(),nutritionBefore,o.nutrition(),feeder,preparedMeal,sharedMeal,

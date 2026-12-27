@@ -473,7 +473,7 @@ public final class Encounter {
         return !body.isPanicking() && !body.fleeing() && !body.isOnFire()
                 && body.status().reactions().threat().stage() == ThreatReaction.Stage.NONE
                 && !body.mind().nonYukkuri() && body.mind().leakFace().isEmpty()
-                && !body.body().dying() && !body.body().weak() && body.aftermathDrain() == 0
+                && !body.body().dying() && !body.body().weak() && body.aftermathDrain() == 0 && !body.malnourished()
                 && body.life().weakness() < YukkuriLife.WEAKNESS_WARNING
                 && !body.body().condition().needsPainExpression()
                 && body.life().spicyTicks() == 0 && !body.life().temperature().shivering()

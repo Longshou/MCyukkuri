@@ -57,7 +57,7 @@ class Actor:
 def read(path, idle_limit=IDLE_LIMIT):
     """One pass over the log: actors, deaths, births, kills, idle stretches, rule-free tallies. Returns a dict of raw tables."""
     actors, deaths, births, meals, idles = {}, [], [], [], []
-    kills = []
+    kills, mal_events, mal_seen = [], [], set()
     end_tick = None
     start_tick = None
 
@@ -114,6 +114,8 @@ def read(path, idle_limit=IDLE_LIMIT):
                         a.home = st['home']
                     if 'nest' in st:
                         a.nest = st['nest']
+                    if st.get('mal'):
+                        mal_seen.add(who)
                     if isinstance(st.get('need'), dict):
                         a.need = st['need']
                         nut = a.need.get('nut')
@@ -148,6 +150,10 @@ def read(path, idle_limit=IDLE_LIMIT):
             if cat not in ('move', 'status'):
                 a.active = t
             if cat == 'body':
+                if msg.startswith('condition malnutrition '):
+                    mal_events.append(dict(t=t, uuid=found['uuid'], species=found['who'], msg=msg[:160]))
+                    if 'false->true' in msg:
+                        mal_seen.add(found['uuid'])
                 death = DEATH.match(msg) or CORE_HURT.match(msg)
                 if death:
                     a.died = a.died or t
@@ -174,6 +180,7 @@ def read(path, idle_limit=IDLE_LIMIT):
     for a in actors.values():
         close_idle(a, end_tick if a.out is None and a.died is None else (a.out[0] if a.out else a.died))
     return dict(actors=actors, deaths=deaths, births=births, kills=kills, idles=idles, meals=len(meals),
+                mal_events=mal_events, mal_actors=sorted(mal_seen),
                 start=start_tick or 0, end=end_tick or 0)
 
 
@@ -245,6 +252,8 @@ def build(raw, bucket=LIFE_DAY // 4):
         timeline=timeline, births=raw['births'], deaths=raw['deaths'], kills=raw['kills'][:200],
         homes=dict(with_home=homes, with_nest_claim=nests, distinct_homes=housed),
         idle=sorted(raw['idles'], key=lambda row: -row['ticks']), starving_low=starving, meals_logged=raw['meals'],
+        malnutrition=dict(actors=len(raw['mal_actors']), onsets=sum('false->true' in e['msg'] for e in raw['mal_events']),
+                          recoveries=sum('true->false' in e['msg'] for e in raw['mal_events']), events=raw['mal_events'][:50]),
     )
     return census
 
@@ -262,7 +271,10 @@ def table(census):
     deaths = Counter((d['species'], d['cause'], d['internal']) for d in census['deaths'] if d['settled'])
     rows.append(f'  births {len(census["births"])}; deaths {sum(deaths.values())}: '
                 + ('; '.join(f'{n}x {s} {c}/{i}' for (s, c, i), n in deaths.most_common()) or 'none'))
-    rows.append(f'  homes {census["homes"]}; low nutrition seen: {len(census["starving_low"])}; idle stretches >= {IDLE_LIMIT}: '
+    mal = census.get('malnutrition') or {}
+    rows.append(f'  homes {census["homes"]}; low nutrition seen: {len(census["starving_low"])}; '
+                f'malnutrition actors={mal.get("actors", 0)} onsets={mal.get("onsets", 0)} recoveries={mal.get("recoveries", 0)}; '
+                f'idle stretches >= {IDLE_LIMIT}: '
                 f'{sum(not i.get("silent") for i in census["idle"])} (and {sum(bool(i.get("silent")) for i in census["idle"])} silent: no event at all, most likely out of the ticking chunks)')
     for idle in [i for i in census['idle'] if not i.get('silent')][:8]:
         rows.append(f'    idle {idle["species"]} {idle["uuid"][:8]} from {idle["start"]} for {idle["ticks"]} ticks at {idle["pos"] and [round(v) for v in idle["pos"]]}'

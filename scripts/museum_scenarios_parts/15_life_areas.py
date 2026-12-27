@@ -179,147 +179,39 @@ def _abs_sign(x, y, z, facing, lines):
 
 
 def _woodland_terrain():
-    cmds = []
-    # Smooth aprons in front of H1 (south-dug at mouth -20,83,-67) and H2 (west-dug at mouth -25,73,-79),
-    # with worn coarse/rooted dirt strongest right outside each doorway.
-    for x, y, z, top in (
-        (-20, 81, -68, 'minecraft:coarse_dirt'),
-        (-21, 81, -68, 'minecraft:rooted_dirt'),
-        (-20, 80, -69, 'minecraft:coarse_dirt'),
-        (-19, 80, -69, 'minecraft:grass_block'),
-        (-24, 72, -79, 'minecraft:coarse_dirt'),
-        (-24, 72, -80, 'minecraft:rooted_dirt'),
-    ):
-        cmds += [f'setblock {x} {y - 1} {z} minecraft:dirt',
-                 f'setblock {x} {y} {z} {top}',
-                 f'setblock {x} {y + 1} {z} minecraft:air']
-    # Dig H1 and H2 through the mod's own Burrowing.plan and register them with Homes.recognise.
-    cmds += [
-        'yukkuri scenario burrow -20 83 -67 south 12',
-        'yukkuri scenario burrow -25 73 -79 west 10',
-    ]
-    # H3 windfall shelter on flat forest terrace (-16..-12, y=71..72, -87..-84) with a wild 2x2 nest.
-    for x in range(-15, -11):
-        for z in (-86, -85):
-            cmds.append(f'setblock {x} 74 {z} minecraft:oak_log[axis=x]')
-    cmds += [
-        'setblock -16 73 -86 minecraft:oak_log[axis=x]',
-        'setblock -16 73 -85 minecraft:oak_log[axis=x]',
-        'setblock -12 72 -86 minecraft:oak_log[axis=x]',
-        'setblock -12 73 -86 minecraft:oak_log[axis=x]',
-        'setblock -12 72 -85 minecraft:oak_log[axis=x]',
-        'setblock -12 73 -85 minecraft:oak_log[axis=x]',
-        'setblock -16 74 -86 minecraft:moss_carpet',
-        'setblock -16 74 -85 minecraft:oak_leaves[persistent=true]',
-    ]
-    for x in range(-15, -11):
-        for z in (-87, -84):
-            if (x + z) % 2 == 0:
-                cmds.append(f'setblock {x} 74 {z} minecraft:oak_leaves[persistent=true]')
-        for z in (-86, -85):
-            top = 'minecraft:moss_carpet' if (x + z) % 2 == 0 else 'minecraft:oak_leaves[persistent=true]'
-            cmds.append(f'setblock {x} 75 {z} {top}')
-    cmds.append('fill -15 72 -86 -13 73 -85 minecraft:air')
-    cmds += _abs_large_nest(-15, 72, -86, 'mcyukkuri:large_wild_nest')
-    cmds += [
-        'setblock -16 72 -84 minecraft:brown_mushroom',
-        'setblock -12 72 -87 minecraft:brown_mushroom',
-    ]
-    # Predator canopy aerie on east fancy oak (28,66,-88).
-    cmds.append('fill 25 73 -93 28 74 -90 minecraft:air replace minecraft:oak_leaves')
-    cmds += _abs_large_nest(26, 73, -92, 'mcyukkuri:predator_nest')
-    # Faint, broken trodden traces (coarse/rooted dirt and cut grass; no dirt_path road), strongest before dens.
-    for x, y, z, blk in (
-        (-6, 69, -96, 'minecraft:rooted_dirt'), (-8, 70, -94, 'minecraft:rooted_dirt'),
-        (-9, 70, -93, 'cut'), (-10, 71, -92, 'cut'),
-        (-11, 71, -90, 'minecraft:rooted_dirt'), (-12, 71, -88, 'minecraft:rooted_dirt'),
-        (-13, 71, -87, 'minecraft:coarse_dirt'), (-15, 71, -87, 'minecraft:rooted_dirt'),
-        (-14, 71, -84, 'minecraft:rooted_dirt'), (-15, 71, -84, 'minecraft:coarse_dirt'),
-        (-13, 71, -84, 'minecraft:coarse_dirt'), (-16, 71, -84, 'minecraft:rooted_dirt'),
-        (-17, 72, -83, 'minecraft:coarse_dirt'), (-18, 73, -83, 'minecraft:coarse_dirt'),
-        (-22, 76, -82, 'minecraft:coarse_dirt'), (-23, 72, -81, 'minecraft:coarse_dirt'),
-        (-15, 71, -83, 'minecraft:rooted_dirt'), (-15, 71, -82, 'minecraft:coarse_dirt'),
-        (-16, 71, -81, 'minecraft:coarse_dirt'), (-16, 71, -80, 'minecraft:coarse_dirt'),
-        (-16, 71, -79, 'cut'), (-16, 71, -78, 'minecraft:coarse_dirt'),
-        (-18, 74, -76, 'cut'), (-18, 75, -74, 'minecraft:coarse_dirt'),
-        (-19, 78, -70, 'minecraft:rooted_dirt'), (-20, 82, -67, 'minecraft:coarse_dirt'),
-    ):
-        if blk != 'cut':
-            cmds.append(f'setblock {x} {y} {z} {blk}')
-        cmds.append(f'setblock {x} {y + 1} {z} minecraft:air')
-    # Sparse natural ferns (incl. ravine lip warning) and 4 scattered sweet berry bushes.
-    for x, y, z, kind in (
-        (-17, 76, -70, 'large_fern'), (-28, 74, -85, 'fern'), (-23, 76, -75, 'large_fern'),
-        (-9, 70, -85, 'fern'), (-12, 71, -77, 'fern'), (-27, 79, -70, 'fern'),
-        (-22, 77, -96, 'large_fern'), (-13, 71, -78, 'large_fern'), (-7, 70, -89, 'fern'),
-        (-9, 70, -82, 'fern'), (-13, 72, -72, 'large_fern'), (-4, 68, -76, 'large_fern'),
-        (-1, 66, -83, 'fern'), (-1, 66, -74, 'fern'),
-    ):
-        if kind == 'large_fern':
-            cmds += [f'setblock {x} {y + 1} {z} minecraft:large_fern[half=lower]',
-                     f'setblock {x} {y + 2} {z} minecraft:large_fern[half=upper]']
-        else:
-            cmds.append(f'setblock {x} {y + 1} {z} minecraft:fern')
-    for bx, by, bz, age in ((-16, 72, -92, 3), (-22, 76, -87, 2), (-15, 72, -74, 2), (-9, 70, -76, 3)):
-        cmds.append(f'setblock {bx} {by + 1} {bz} minecraft:sweet_berry_bush[age={age}]')
-    # Low arrival sign + "start afresh" button behind (-4, 68, -100), naming M for the menu.
-    cmds += [
+    # Generated settlement (band) and separate family use the mod's own generator commands;
+    # only the predator's canopy aerie and the arrival board remain scene setup.
+    return [
+        # Predator canopy aerie on east fancy oak (28,66,-88).
+        'fill 25 73 -93 28 74 -90 minecraft:air replace minecraft:oak_leaves',
+        *_abs_large_nest(26, 73, -92, 'mcyukkuri:predator_nest'),
+        # Low arrival sign + "start afresh" button behind (-4, 68, -100), naming M for the menu.
         'setblock -2 68 -102 minecraft:oak_log[axis=y]',
         'setblock -2 69 -102 minecraft:oak_planks',
-        _abs_sign(-2, 69, -101, 'south', ['林地生活区', '三家野生油库里', '与东侧捕食种', '按 M 打开菜单']),
+        _abs_sign(-2, 69, -101, 'south', ['林地生活区', '自然聚落与独户', '与东侧捕食种', '按 M 打开菜单']),
         'setblock -1 68 -102 minecraft:command_block[facing=north]'
         '{Command:"execute as @p[distance=..16] run function mcylab:jump/life_woodland"}',
         'setblock -1 68 -101 minecraft:oak_button[face=wall,facing=south]',
         'setblock -1 69 -102 minecraft:oak_planks',
         _abs_sign(-1, 69, -101, 'south', ['重新开始', '点击下方按钮', '', '按 M 打开菜单']),
     ]
-    return cmds
 
 
-_wl_f1m, _wl_f1d, _wl_f1b, _wl_f1c = (uid('life_woodland', k) for k in ('f1m', 'f1d', 'f1b', 'f1c'))
-_wl_f2m, _wl_f2d, _wl_f2t, _wl_f2c = (uid('life_woodland', k) for k in ('f2m', 'f2d', 'f2t', 'f2c'))
-_wl_f3e, _wl_f3m, _wl_f3c, _wl_f3b = (uid('life_woodland', k) for k in ('f3e', 'f3m', 'f3c', 'f3b'))
 _wl_pred = uid('life_woodland', 'pred')
 
 add('life_woodland', 'woodland', '林地', '林地生活区',
-    '真实森林坡地上三户野生油库里各守坡洞与倒木窝，东侧大橡树枝杈栖着一只捕食种，草果自行再生',
+    '真实森林坡地上由同一套生成器造出一处聚落与一户独住家庭，东侧大橡树枝杈栖着一只捕食种',
     '自由逛看（无脚本）', [
         *_woodland_terrain(),
-        # Family 1: bold warm Reimu + timid Marisa (with stick) + baby + child (H1 burrow dug by Burrowing.plan).
-        _at(-20, 83, -64, yk('reimu', 0, 0, 'wl_f1m', uuid=_wl_f1m, lead=True, boldness=82, friendliness=92, attachment=90,
-           intelligence=65, self_control=70, kin=kin_of(Partner=_wl_f1d), nutrition=92, energy=95)),
-        _at(-20, 83, -65, yk('marisa', 0, 0, 'wl_f1d', uuid=_wl_f1d, boldness=20, friendliness=78, attachment=82,
-           intelligence=72, self_control=80, kit='minecraft:stick', kin=kin_of(Partner=_wl_f1m), nutrition=92, energy=95)),
-        _at(-21, 83, -63, yk('reimu', 0, 0, 'wl_f1b', uuid=_wl_f1b, stage='baby', childhood=CHILDHOOD_CRAWLING_READY,
-           boldness=40, friendliness=85, attachment=90, kin=kin_of(Mother=_wl_f1m, Father=_wl_f1d), nutrition=90)),
-        _at(-19, 83, -63, yk('marisa', 0, 0, 'wl_f1c', uuid=_wl_f1c, stage='child', childhood=CHILDHOOD_HOPPING,
-           boldness=70, friendliness=60, attachment=55, kin=kin_of(Mother=_wl_f1m, Father=_wl_f1d), nutrition=90)),
-        # Family 2: prickly Alice + careless Chen + teen + shy child (H2 burrow dug by Burrowing.plan).
-        _at(-28, 73, -79, yk('alice', 0, 0, 'wl_f2m', uuid=_wl_f2m, boldness=60, friendliness=16, attachment=32,
-           intelligence=78, self_control=45, kin=kin_of(Partner=_wl_f2d), nutrition=92, energy=95)),
-        _at(-27, 73, -79, yk('chen', 0, 0, 'wl_f2d', uuid=_wl_f2d, boldness=90, friendliness=48, attachment=18,
-           intelligence=42, self_control=28, kin=kin_of(Partner=_wl_f2m), nutrition=92, energy=95)),
-        _at(-29, 73, -79, yk('chen', 0, 0, 'wl_f2t', uuid=_wl_f2t, stage='teen', boldness=76, friendliness=40, attachment=24,
-           kin=kin_of(Mother=_wl_f2m, Father=_wl_f2d), nutrition=90, energy=92)),
-        _at(-28, 73, -78, yk('alice', 0, 0, 'wl_f2c', uuid=_wl_f2c, stage='child', childhood=CHILDHOOD_HOPPING,
-           boldness=14, friendliness=65, attachment=78, kin=kin_of(Mother=_wl_f2m, Father=_wl_f2d), nutrition=90)),
-        # Family 3: elder Patchouli + calm brave Myon + child + baby (H3 windfall log shelter + wild nest).
-        _at(-15, 72, -86, yk('patchouli', 0.5, 0.5, 'wl_f3e', dy=0.17, uuid=_wl_f3e, fam=_ELDER_FAM, boldness=12, friendliness=86, attachment=88,
-           intelligence=88, self_control=85, kin=kin_of(Partner=_wl_f3m), nutrition=92, energy=90)),
-        _at(-13, 72, -85, yk('myon', 0, 0, 'wl_f3m', uuid=_wl_f3m, boldness=88, friendliness=68, attachment=62,
-           intelligence=55, self_control=82, kin=kin_of(Partner=_wl_f3e), nutrition=92, energy=95)),
-        _at(-14, 72, -84, yk('myon', 0, 0, 'wl_f3c', uuid=_wl_f3c, stage='child', childhood=CHILDHOOD_HOPPING,
-           boldness=45, friendliness=50, attachment=50, kin=kin_of(Mother=_wl_f3e, Father=_wl_f3m), nutrition=90)),
-        _at(-15, 72, -84, yk('patchouli', 0, 0, 'wl_f3b', uuid=_wl_f3b, stage='baby', childhood=CHILDHOOD_CRAWLING_READY,
-           boldness=18, friendliness=75, attachment=82, kin=kin_of(Mother=_wl_f3e, Father=_wl_f3m), nutrition=90)),
+        # One band settlement (dug burrows, trodden ground, granary, downwind waste pit) west of the ravine.
+        'yukkuri settlement spawn band -19 74 -84',
+        # One separate family apart from the settlement on the south-east slope (south of the predator oak).
+        'yukkuri settlement spawn family 26 69 -62',
         # Predator on the east fancy oak aerie (well-fed so it perches/roams at first rather than rushing).
         _at(26, 73, -92, yk_on_nest('remilia', 0, 0, 'wl_pred', aerie=True, uuid=_wl_pred,
            boldness=58, friendliness=16, attachment=20, nutrition=100, energy=100)),
     ],
     at_spawn=[
-        *(_abs_home(n, -20, 83, -66) for n in ('wl_f1m', 'wl_f1d')),
-        *(_abs_home(n, -26, 73, -79) for n in ('wl_f2m', 'wl_f2d')),
-        *(_abs_home(n, -15, 72, -86) for n in ('wl_f3e', 'wl_f3m', 'wl_f3b')),
         _abs_home('wl_pred', 26, 73, -92),
         *_couples(('wl_f1m', 'wl_f1d'), ('wl_f2m', 'wl_f2d'), ('wl_f3e', 'wl_f3m')),
     ],
