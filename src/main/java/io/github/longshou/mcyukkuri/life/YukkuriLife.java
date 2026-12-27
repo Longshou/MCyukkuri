@@ -4087,7 +4087,11 @@ public final class YukkuriLife {
                 && ItemContact.take(entity, food, one -> beginMeal(one, thrower, false)) == Take.TAKEN;
         if (taken) {
             logGroundFood(food, item, "mouth");
-            if (thrower != null) GameplayLog.event(entity, "meal", "thrown_food_taken item={} thrower={} nutrition={}", item, thrower, nutrition);
+            if (thrower != null) {
+                var giver = level().getPlayerByUUID(thrower);
+                if (giver != null) entity.danger().easedByFood(thrower, entity.distanceTo(giver));
+                GameplayLog.event(entity, "meal", "thrown_food_taken item={} thrower={} nutrition={}", item, thrower, nutrition);
+            }
         }
         if (taken && entity.pet().ownedBy(breachOwner)) entity.pet().conscience().breach(HouseRule.NO_EATING_UNASKED);
         return taken;
