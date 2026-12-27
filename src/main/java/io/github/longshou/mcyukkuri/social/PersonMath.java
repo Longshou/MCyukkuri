@@ -125,8 +125,9 @@ public final class PersonMath {
             case WARY -> .12 + .45 * r.curious + .25 * r.bold - .75 * felt + .15 * r.quiet
                     - (r.harmed ? .35 : 0) + (r.stray ? .14 : 0) + .22 * begPull;
             case HESITATE -> r.owned || r.harmed ? -1 : -.22 + 1.48 * r.wish + .50 * felt - .90 * r.bold - .35 * r.familiar;
-            // Avoiding humans is the normal wild case; trust, boldness, wish for contact and hunger-driven begging pull against it.
-            case KEEP_OFF -> .10 + .95 * felt - .22 * r.bold - .30 * r.familiar - .30 * r.wish + (r.harmed ? .25 : 0) - .70 * begPull;
+            // Avoiding humans is the normal wild case; trust, boldness, high wish for contact and hunger-driven begging pull against it.
+            case KEEP_OFF -> .05 + .95 * felt - .25 * r.bold - .30 * r.familiar - .30 * Temperament.ramp(r.wish, .35, 1.0)
+                    + (r.harmed ? .25 : 0) - .70 * begPull;
             case GUARD -> r.care <= 0 ? -1 : r.care * (.30 + .55 * r.bold) + .18 * felt * r.care - .35 * r.familiar;
             case INSOLENT -> r.owned || r.harmed ? -1 : -.05 + 1.15 * r.insolence + .45 * r.bold - .55 * felt - .35 * r.familiar;
         };

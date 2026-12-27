@@ -395,6 +395,10 @@ public final class PersonGoal extends DriveGoal {
             return Step.DONE;
         }
         if (answer == null) {
+            if (body.distanceTo(from) > PersonMath.NEAR + 3.0) {
+                person().greeted();
+                return Step.DONE;
+            }
             facePerson();
             if (ticks < PersonMath.look(wary) && !(ticks >= FIRST_LOOK && person().press() >= PersonMath.URGENT_PRESS)) return Step.RUNNING;
             person().greeted();
