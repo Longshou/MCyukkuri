@@ -229,8 +229,12 @@ final class FamilySeparation {
                 e.species().countChildren();}
             away=0;
         }else if(FamilyNest.care(e)!=null||e.habitat().shelter()!=null)away=Math.min(away+20,1_000_000);
+        boolean eligible=!o.adult()&&!o.subadult()&&!o.awaitingLanding()&&(o.mother()!=null||o.father()!=null);
+        var action=KinReunion.lostAction(eligible,Senses.awake(e));
+        // Sleep pauses being lost instead of forgetting it: no pressure while asleep, no second cry on wake, reunions stay intact.
+        if(action==KinReunion.LostAction.PAUSE)return;
         boolean wasLost=lost;lost=false;
-        if(Senses.awake(e)&&!o.adult()&&!o.subadult()&&!o.awaitingLanding()&&(o.mother()!=null||o.father()!=null)){
+        if(action==KinReunion.LostAction.EVALUATE){
             boolean nearby=false,sameNest=false,expectsParent=false,nearHome=nearHome(e);
             double farthest=0;
             for(UUID id:o.caregiverIds())if(id!=null){
@@ -270,8 +274,8 @@ final class FamilySeparation {
                 GameplayLog.event(e,"family","child separation notice apart={} grace={}",lostTicks,grace);
             }
             lastLostStage=lostStage;
-            if(lost)pressure(.05f,Math.max(MindLife.UNEASY,60-.2f*p.boldness()),"lost_parent");
-            else if(o.stage()==FamilyLife.Stage.BABY&&!sameNest)pressure(.02f,Math.max(0,35-.25f*p.selfControl()),"separate_nest");
+            if(lost)pressure(.2f,KinReunion.lostParentCeiling(p.boldness()),"lost_parent");
+            else if(o.stage()==FamilyLife.Stage.BABY&&!sameNest)pressure(.07f,KinReunion.separateNestCeiling(p.selfControl()),"separate_nest");
             // A child driven out of the family neither cries for her nor greets her: the turn from lost to not expecting her is no reunion.
             // Nor is a parent's death, returning home alone, or waiting: joy.family_reunion plays only when a living caregiver is actually near.
             if (!lost && wasLost) e.clearSpeechMatter("spotted:child_sees_parent");

@@ -275,15 +275,18 @@ public final class WeatherReaction {
         if (now < huddleAfter || pressing() || !Sky.sheltered(y) || !shaken() || busy(y) != null) return Stage.NONE;
         return Stage.HUDDLE;
     }
+    private void cancelCoverTicket() {
+        if (y.level() instanceof ServerLevel level) SearchBudget.cancel(level, y, Purpose.WEATHER);
+    }
     /** The executor won the choice: plan the stage (a shelter run spends the search budget and picks its cover). False when it cannot be planned now. */
     boolean commitPlan() {
         var stage = wouldStart();
-        if (stage == Stage.NONE) return false;
+        if (stage == Stage.NONE) { cancelCoverTicket(); return false; }
         if (stage == Stage.RUN) {
             var level = (ServerLevel) y.level();
             long now = level.getGameTime();
             if (now >= searchAfter) {
-                if (SearchBudget.take(level, y, Purpose.NAVIGATE)) {
+                if (SearchBudget.takeOrCancel(level, y, Purpose.WEATHER)) {
                     pickCover();
                     searchAfter = now + 80;
                 } else {
@@ -292,6 +295,7 @@ public final class WeatherReaction {
                 }
             }
             stage = cover != null ? Stage.RUN : Stage.SEARCH;
+            if (cover != null) cancelCoverTicket();
         }
         planned = stage;
         return true;
@@ -360,11 +364,13 @@ public final class WeatherReaction {
             blockedCoverFrom.clear();
             failedSearch.clear();
         }
+        cancelCoverTicket();
         stage = Stage.NONE; ticks = 0; cover = null; chosenCover = null; searchLeg = false; searchTarget = null; searchWalk.stop(); shakeAfterWater = false;
         y.getNavigation().stop();
     }
 
     private void searchOnFoot() {
+        cancelCoverTicket();
         stage = Stage.SEARCH; ticks = 0; cover = null; chosenCover = null; searchLeg = false; searchTarget = null; searchWalk.stop();
         y.getNavigation().stop();
     }
@@ -430,9 +436,12 @@ public final class WeatherReaction {
             }
         }
         refreshShelterAttempts();
-        if (shelterAttempts.exhausted()) { chosenCover = null; cover = null; return; }
-        chosenCover = CoverSearch.chooseCover(y, null, 0, this::coverAllowed, false);
+        if (shelterAttempts.exhausted()) { chosenCover = null; cover = null; cancelCoverTicket(); return; }
+        chosenCover = CoverSearch.chooseCoverForRain(y, null, 0, this::coverAllowed, false);
+        if (chosenCover == null && y.life().wetness() >= 60f)
+            chosenCover = CoverSearch.chooseCoverForRain(y, null, 0, this::coverAllowed, true);
         cover = chosenCover == null ? null : chosenCover.pos();
+        if (cover != null) cancelCoverTicket();
     }
 
     private boolean retargetCover(Reason reason) {
@@ -440,10 +449,13 @@ public final class WeatherReaction {
         recordShelterFailure(previous, reason);
         refreshShelterAttempts();
         if (shelterAttempts.exhausted()) return false;
-        var next = CoverSearch.chooseCover(y, null, 0, this::coverAllowed, false);
+        var next = CoverSearch.chooseCoverForRain(y, null, 0, this::coverAllowed, false);
+        if (next == null && y.life().wetness() >= 60f)
+            next = CoverSearch.chooseCoverForRain(y, null, 0, this::coverAllowed, true);
         if (next != null && !next.pos().equals(previous)) {
             chosenCover = next;
             cover = next.pos();
+            cancelCoverTicket();
             logRetarget(previous, reason);
             return true;
         }
@@ -634,14 +646,14 @@ public final class WeatherReaction {
             case SEARCH -> {
                 long now = level.getGameTime();
                 if (now >= searchAfter) {
-                    if (SearchBudget.take(level, y, Purpose.NAVIGATE)) {
+                    if (SearchBudget.takeOrCancel(level, y, Purpose.WEATHER)) {
                         pickCover();
                         searchAfter = now + 80;
                     } else {
                         var homeChoice = CoverSearch.homeCover(y, null, this::coverAllowed);
                         if (homeChoice != null) { chosenCover = homeChoice; cover = homeChoice.pos(); }
                     }
-                    if (cover != null) { stage = Stage.RUN; ticks = 0; logCoverChosen("chosen"); return; }
+                    if (cover != null) { cancelCoverTicket(); stage = Stage.RUN; ticks = 0; logCoverChosen("chosen"); return; }
                 }
                 // Start the first search leg immediately (tick 1), and take another right after a walked leg ends (else at the search
                 // cadence), excluding destinations that already failed under the same world signature.

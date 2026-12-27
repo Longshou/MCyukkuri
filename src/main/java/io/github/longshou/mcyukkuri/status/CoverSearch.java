@@ -42,24 +42,33 @@ public final class CoverSearch {
         return choice == null ? null : choice.pos();
     }
 
-    /** Direct covered-home check (no neighborhood scan), capped by distance so wet bodies duck under closer cover instead of trekking across rain. */
+    /** Direct covered-home check with no distance cap (threat flight, outing, and rain fallback share this). */
     static CoverChoice homeCover(YukkuriEntity y, Vec3 danger, Predicate<BlockPos> allowed) {
         var level = (ServerLevel) y.level();
         var life = y.life();
-        var origin = y.blockPosition();
-        int maxHomeDist = life.wetness() >= 40 ? 8 : 14;
         var home = life.homeStand();
-        if (home != null && home.distSqr(origin) <= maxHomeDist * maxHomeDist
-                && allowed.test(home) && life.covered(home) && !Sky.rainOnStand(y, home)
+        if (home != null && allowed.test(home) && life.covered(home) && !Sky.rainOnStand(y, home)
                 && !Encounter.occupied(y, Vec3.atBottomCenterOf(home)) && life.reachable(home, false)
                 && farther(home, y, danger) && RemainsRot.feltPressure(y, Vec3.atBottomCenterOf(home)) <= 0)
             return new CoverChoice(home, coverDepth(level, home), preferredDepth(y, level), 0);
         return null;
     }
 
+    /** Shared cover query: home is always preferred at any distance so fled or roaming bodies run to their den as on main. */
     static CoverChoice chooseCover(YukkuriEntity y, Vec3 danger, int offset, Predicate<BlockPos> allowed, boolean allowOccupied) {
         var homeChoice = homeCover(y, danger, allowed);
         if (homeChoice != null) return homeChoice;
+        return scanCover(y, danger, offset, allowed, allowOccupied);
+    }
+
+    /** Rain-only cover query: scores nearby roofs (including home when inside scan range) so wet bodies duck under close cover, falling back to a far home. */
+    static CoverChoice chooseCoverForRain(YukkuriEntity y, Vec3 danger, int offset, Predicate<BlockPos> allowed, boolean allowOccupied) {
+        var scanned = scanCover(y, danger, offset, allowed, allowOccupied);
+        if (scanned != null) return scanned;
+        return homeCover(y, danger, allowed);
+    }
+
+    private static CoverChoice scanCover(YukkuriEntity y, Vec3 danger, int offset, Predicate<BlockPos> allowed, boolean allowOccupied) {
         var level = (ServerLevel) y.level();
         var life = y.life();
         double preferred = preferredDepth(y, level);

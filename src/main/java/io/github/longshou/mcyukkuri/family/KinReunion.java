@@ -70,4 +70,22 @@ public final class KinReunion {
     public static boolean greetsReturn(boolean grieving, boolean adult, boolean subadult, boolean selfLostLastTick) {
         return !grieving && (adult || subadult || !selfLostLastTick);
     }
+
+    /** Main's lost-parent unease ceiling: 60 (bold=100) to 100 (bold=0), always reaching the distress line (60). */
+    public static float lostParentCeiling(int boldness) {
+        return Math.max(60f, 100f - .4f * Math.clamp(boldness, 0, 100));
+    }
+
+    /** Main's separate-nest unease ceiling for a baby sleeping/resting apart from its parent: 20..70. */
+    public static float separateNestCeiling(int selfControl) {
+        return Math.max(0f, 70f - .5f * Math.clamp(selfControl, 0, 100));
+    }
+
+    /** Sleep pauses separation tracking: a sleeping eligible child keeps its lost state and timers unchanged. */
+    public enum LostAction { CLEAR, PAUSE, EVALUATE }
+
+    public static LostAction lostAction(boolean eligible, boolean awake) {
+        if (!eligible) return LostAction.CLEAR;
+        return awake ? LostAction.EVALUATE : LostAction.PAUSE;
+    }
 }

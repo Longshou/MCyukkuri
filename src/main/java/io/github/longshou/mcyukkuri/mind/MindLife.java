@@ -581,10 +581,12 @@ public final class MindLife {
         feeling.tick(comforted(), entity.woundComfort().kinWarmth());
         moodTick();
         if (nonYukkuri()) courseTick();
-        else if (preventionRemaining() == 0 && unease >= breakpoint()) {
-            if (sampleRate < 0) breakingTicks = Math.max(0, breakingTicks - 1);
-            else if ((breakingTicks += 1) >= ONSET_TICKS) begin();
-        } else breakingTicks = 0;
+        else {
+            boolean activelyEased = entity.life().isSleeping() || comforted();
+            breakingTicks = NonYukkuriCourse.stepBreakingTicks(breakingTicks, preventionRemaining() != 0,
+                    unease, breakpoint(), activelyEased, sampleRate);
+            if (breakingTicks >= ONSET_TICKS) begin();
+        }
         if (entity.tickCount % SAMPLE == 37) sample();
         if (entity.tickCount % 20 == 0) {
             long nowTick = entity.level().getGameTime();

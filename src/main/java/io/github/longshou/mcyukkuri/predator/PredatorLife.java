@@ -955,8 +955,15 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
 
     private long restTicks() { return 160 + (long) (280 * animal.life().personality().temperament().patient()); }
 
+    private boolean blocksFlightInRain(Task next) {
+        return level().isRaining() && next.needsRainAbort(true, animal.life().wetness(), animal.body().healthRatio());
+    }
+
     private Plan plan(String name, Object subject, Task next, Runnable set) {
-        return new Plan(name, subject, () -> { set.run(); task = next; return true; }, false);
+        return new Plan(name, subject, () -> {
+            if (!animal.predatorFlying() && blocksFlightInRain(next)) return false;
+            set.run(); task = next; return true;
+        }, false);
     }
 
     private Plan plan(String name, Object subject, BooleanSupplier apply) { return new Plan(name, subject, apply, false); }
@@ -964,6 +971,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** A walk or watch that needs a spot found: it finds none, and the choice is refused until the facts change. */
     private Plan spotPlan(String name, Object subject, Task next, Supplier<Vec3> find) {
         return plan(name, subject, () -> {
+            if (!animal.predatorFlying() && blocksFlightInRain(next)) return false;
             var spot = find.get();
             if (spot == null) return false;
             destination = spot; task = next;
@@ -1280,6 +1288,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     public boolean fliesHome(BlockPos to) {
         var home = animal.life().homeStand();
         return home != null && sameStand(to, home) && !animal.childhood().nestling() && !animal.isLeashed()
+                && !blocksFlightInRain(Task.RETURN)
                 && canSustainFlight() && wingsCarryTo(home) && hasAirExit()
                 && !animal.drive().refused(new DriveMath.Key(DOMAIN, "return", returnPlan(home, null)), returnFacts());
     }
@@ -1403,9 +1412,10 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (pressure > 0) want(out, plan("found", null, Task.FOUND, () -> {}), Tier.ORDINARY, pressure);
         else if (animal.onGround() && nestBuild.seesSite())
             want(out, plan("found", null, Task.FOUND, () -> {}), Tier.ORDINARY, PredatorNeeds.SURVEY);
+        boolean rainGrounded = level().isRaining() && Task.rainLethal(animal.life().wetness(), animal.body().healthRatio());
         // Nothing to take from where it sits: a hungry one looks for new ground on the wing instead of starving on its branch,
         // round home first, then, once badly hungry, out from wherever it has got to, by night too.
-        if (hungry() && order() != Order.RETURN && animal.family().adult() && energy >= PredatorNeeds.TIRED
+        if (!rainGrounded && hungry() && order() != Order.RETURN && animal.family().adult() && energy >= PredatorNeeds.TIRED
                 && (restlessAt == 0 || level().getGameTime() >= restlessAt)
                 && (!dark || animal.life().nutrition() < HungerDrive.URGENT) && !animal.life().isSleeping()) {
             var from = animal.life().nutrition() < HungerDrive.URGENT ? null : home;
@@ -1413,10 +1423,10 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                     PredatorNeeds.ranging(animal.life().nutrition()), () -> List.of(animal.blockPosition(), restlessAt));
         }
         boolean restless = restlessAt > 0 && level().getGameTime() >= restlessAt;
-        if (restless && wildAdult && !nestBuild.wantsSurvey() && !animal.life().hasUrgentNeed() && (roost || energy >= PredatorNeeds.TIRED && !dark))
+        if (!rainGrounded && restless && wildAdult && !nestBuild.wantsSurvey() && !animal.life().hasUrgentNeed() && (roost || energy >= PredatorNeeds.TIRED && !dark))
             want(out, spotPlan("perch", roost, Task.PERCH, () -> PerchSearch.find(animal, home == null ? animal.blockPosition() : home,
                     lastPerch, previousPerch, roost)), Tier.ORDINARY, PredatorNeeds.perch(lastIdle == Task.PATROL));
-        if (restless && order() != Order.RETURN && animal.family().adult() && energy > 45 && !dark)
+        if (!rainGrounded && restless && order() != Order.RETURN && animal.family().adult() && energy > 45 && !dark)
             want(out, spotPlan("patrol", null, Task.PATROL, () -> patrolSpot(home, 4, 2)), Tier.ORDINARY, PredatorNeeds.patrol(lastIdle == Task.PERCH),
                     () -> List.of(animal.blockPosition(), restlessAt)); // After a rest it draws another way out, also from where it stands.
         prowlOffer(out);

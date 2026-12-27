@@ -25,12 +25,6 @@ class PerchScoreTest {
     }
 
     @Test void morningEveningAndRainKeepOrdinaryHunger() {
-        assertFalse(PerchScore.midday(3499, true));
-        assertTrue(PerchScore.midday(3500, true));
-        assertTrue(PerchScore.midday(24000 + 8499, true));
-        assertFalse(PerchScore.midday(8500, true));
-        assertFalse(PerchScore.midday(6000, false));
-        assertFalse(PerchScore.midday(18000, true));
         assertEquals(55, PerchScore.huntThreshold(54, false));
     }
 

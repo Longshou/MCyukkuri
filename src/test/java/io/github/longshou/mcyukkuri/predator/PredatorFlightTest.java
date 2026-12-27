@@ -301,5 +301,9 @@ class PredatorFlightTest {
         assertFalse(Task.LAND.needsRainAbort(true, 100, 0.2));
         assertFalse(Task.EAT.needsRainAbort(true, 100, 0.2));
         assertFalse(Task.FIRST_FLIGHT.needsRainAbort(true, 100, 0.2));
+        assertTrue(Task.rainLethal(75, 1.0));
+        assertTrue(Task.rainLethal(50, 0.6));
+        assertFalse(Task.rainLethal(74, 1.0));
+        assertFalse(Task.rainLethal(50, 0.7));
     }
 }

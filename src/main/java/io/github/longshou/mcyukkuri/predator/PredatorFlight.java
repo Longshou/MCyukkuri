@@ -34,14 +34,18 @@ final class PredatorFlight {
                 default -> false;
             };
         }
-        boolean needsRainAbort(boolean exposedToRain, double wetness, double healthRatio) {
-            if (!exposedToRain) return false;
-            boolean lethal = wetness >= RAIN_ABORT_WETNESS || wetness >= RAIN_ABORT_HEALTH_WETNESS && healthRatio <= RAIN_ABORT_HEALTH_RATIO;
-            return lethal && switch (this) {
+        static boolean rainLethal(double wetness, double healthRatio) {
+            return wetness >= RAIN_ABORT_WETNESS || wetness >= RAIN_ABORT_HEALTH_WETNESS && healthRatio <= RAIN_ABORT_HEALTH_RATIO;
+        }
+        boolean rainAbortable() {
+            return switch (this) {
                 case TAKEOFF, CHASE, DIVE, SCAVENGE, RETURN, PATROL, BROOD_FLIGHT, DELIVER, VISIT_YOUNG, CARRY_YOUNG,
                         SEARCH_YOUNG, SEARCH_PREY, THREAT_APPROACH, THREAT_DIVE, CLEAR_PAD, FOUND, PERCH -> true;
                 default -> false;
             };
+        }
+        boolean needsRainAbort(boolean exposedToRain, double wetness, double healthRatio) {
+            return exposedToRain && rainLethal(wetness, healthRatio) && rainAbortable();
         }
         boolean pursuit() { return this==TAKEOFF || this==CHASE || this==DIVE; }
         /** A walk or watch with nothing owed to anyone: any real want may take the body from it. */

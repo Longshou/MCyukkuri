@@ -68,6 +68,10 @@ class ActivityClockTest {
         assertTrue(ActivityClock.restTime(SpeciesProfile.Ecology.PREDATOR, false, 6000, 0));
         assertFalse(ActivityClock.restTime(SpeciesProfile.Ecology.PREDATOR, true, 18000, 0));
 
+        assertFalse(ActivityClock.predatorMiddayShade(3499, true, 0));
+        assertTrue(ActivityClock.predatorMiddayShade(3500, true, 0));
+        assertTrue(ActivityClock.predatorMiddayShade(24000 + 8499, true, 0));
+        assertFalse(ActivityClock.predatorMiddayShade(8500, true, 0));
         assertTrue(ActivityClock.predatorMiddayShade(6000, true, 0));
         assertFalse(ActivityClock.predatorMiddayShade(6000, false, 0));
         assertFalse(ActivityClock.predatorMiddayShade(18000, true, 0));
