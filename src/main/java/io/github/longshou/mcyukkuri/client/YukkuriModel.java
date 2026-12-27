@@ -1664,7 +1664,7 @@ public final class YukkuriModel {
             buffer=evidenceBuffer(part.name,bodyBuffer);
             if(drawingWoundedBody&&WoundSurface.get(id).replaced.contains(part.name))continue;
             if(hairHidden(part,hairLoss))continue;
-            if ((!accessory || hatProp!=null) && accessoryPart(part)) continue;
+            if ((!accessory || hatProp!=null || brokenHat()!=null) && accessoryPart(part)) continue;
             boolean hatPart=(hatDamageDraw.level()>0||hatDamageDraw.fit()<.999f)&&accessoryPart(part);
             // Delivery draws and opens the same authored mamu itself; do not draw it twice here.
             // Explicit visibility also covers interruption, idle and resource reload.
@@ -2087,6 +2087,12 @@ public final class YukkuriModel {
 
     /** The prop uses the same authored hat frame, final braid pose and pregnancy lift as the original accessory. */
     private void renderReplacementHat(PoseStack stack,MultiBufferSource buffers,int light,int overlay){
+        String broken=brokenHat();
+        if(broken!=null){
+            stack.pushPose();applyCrownFrame(stack,brokenHatBone());
+            PropModels.render(broken,8,stack,evidenceBuffers("hat",buffers),light,overlay);
+            stack.popPose();return;
+        }
         if(hatProp==null)return;
         stack.pushPose();
         applyHatFrame(stack);
@@ -2094,6 +2100,12 @@ public final class YukkuriModel {
         stack.translate(seat.x,seat.y,seat.z);stack.scale(fit,fit,fit);stack.translate(-seat.x,-seat.y,-seat.z);
         PropModels.renderHat(hatProp,hatDamageDraw.level(),-1,stack,evidenceBuffers("hat",buffers),light,overlay);
         stack.popPose();
+    }
+    /** Her own accessory when it is one that breaks like a shell: a mesh for each damage level, moved by the one bone of the whole one. */
+    private String brokenHat(){return hatProp!=null?null:PropModels.broken("accessory_"+id,hatDamageDraw.level());}
+    private int brokenHatBone(){
+        for(var part:parts)if(accessoryPart(part))return bindings[part.start].first();
+        throw new IllegalStateException("No accessory on "+id);
     }
     private void applyHatFrame(PoseStack stack){applyCrownFrame(stack,hatFollowBone());}
     private void applyCrownFrame(PoseStack stack,int bone){

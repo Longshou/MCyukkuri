@@ -20,7 +20,7 @@ from author import CENTRE, INSIDE, RING, SECOND, TURN, add, cross, depth, dot, h
 SKIN, CHALK, NACRE, CRACK, FLAKE, STUMP = (128, 140, 100), (236, 229, 206), (206, 190, 172), (74, 82, 60), (214, 210, 180), (190, 178, 150)
 FLAKE_LOW = (198, 193, 162)
 LIFT = .07            # a crack lies this far before the surface
-FINE = .42            # triangles are cut down to this size along an outline
+FINE = .8             # triangles are cut down to this size along an outline
 
 
 class Spot:

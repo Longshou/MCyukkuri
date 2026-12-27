@@ -88,6 +88,8 @@ public final class PropModels {
         return Map.copyOf(out);
     }
     public static boolean has(String name){return models.containsKey(name);}
+    /** The mesh an accessory breaks into at this damage level, or null for cloth, which is cut open instead (HatDamageFaces). */
+    static String broken(String accessory,int level){String name=accessory+"_broken_"+level;return level>0&&has(name)?name:null;}
     /** Open authored prop triangles, transformed to the capture coordinate system; never fill the hull. */
     public static JsonObject captureMesh(String name,int units,Matrix4f transform) {
         var model=models.get(name);var result=new JsonObject();result.addProperty("closed",false);var triangles=new JsonArray();result.add("triangles",triangles);
@@ -149,7 +151,8 @@ public final class PropModels {
     /** Full prop, square-cell damage exactly like the worn hat (client/HatDamageFaces). {@code piece} is unused. */
     public static void renderHat(String name,int level,int piece,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
         Model model=models.get(name);if(model==null)return;
-        if(level<=0){render(name,8,pose,buffers,light,overlay);return;}
+        String broken=broken(name,level);
+        if(level<=0||broken!=null){render(broken==null?name:broken,8,pose,buffers,light,overlay);return;}
         var faces=hatFaces(name,model,level);
         // All cloth parts must finish before caps take their own texture's buffer.
         var caps=new HatCapQueue();
