@@ -1,9 +1,12 @@
-"""Drafts of a drop of sweat at the cheek (user 2026-12-27, reference wiki/art-references/ehentai/images/EH01/008.jpg), for the user's choice.
+"""Drafts of the fine sweat of a nervous face, for the user's choice (second round).
 
-Each take is drawn like the icons of emotes.py (16x16, the face's own pixels) with the eye and the spot it stands by. `python
-cheek_sweat.py <folder>` writes one picture a take: the faces that would keep it on Reimu, Marisa, Remilia and a young Reimu, without
-a mark, with today's drop at the temple and with the take. A `slide` too near the eye reads as a tear, so all stand at the outer edge.
-A chosen take moves into emotes.py as an icon of its own; what is not chosen is deleted.
+The user on the first round (three large drops at the side of the face): 「挂在脸旁边，这种就像是一种尴尬或者无语的场景……它们是比较细小的汗滴挂在脸的下面，有点像你腮红那一块的地方」,
+「你应该去研究网上这种紧张的画法」. How it is drawn by the authors we follow (wiki/art-references: ehentai EH02/006, EH33/003, EH23/005, images M09/002): one thin
+hooked stroke, open above and round below, nothing but a glint inside, about half an eye high, LOW on the face below the blush and near its
+edge; more fear is more of them (temple, both cheeks), never a larger one. One large drop beside the head means embarrassed or speechless.
+
+`python cheek_sweat.py <folder>` writes one picture a take: the faces that would keep it on Reimu, Marisa, Remilia and a young Reimu,
+without and with it. A chosen take is wired in as a mark of the face; what is not chosen is deleted.
 """
 from pathlib import Path
 from types import SimpleNamespace
@@ -15,37 +18,29 @@ ROOT = HERE.parents[3]
 sys.path.insert(0, str(ROOT/'scripts'))
 import preview  # noqa: E402
 
-BLUE = dict(k=(38, 74, 112), x=(70, 132, 176), y=(140, 200, 226), w=(255, 255, 255))
-EMPTY = '................'
+INK = dict(x=(84, 124, 158), w=(236, 247, 250), y=(178, 214, 228))
+# A drop: rows of face pixels. Its place counts from the outer upper corner of an eye outward and down, mirrored on the right side.
+HOOK = ('x..', 'x..', 'xw.', 'xyx', '.x.')
+SMALL = ('x..', 'xw.', 'xyx', '.x.')
 TAKES = {
-    'one': dict(about='一大滴，挂在脸颊外侧', eye='left', spot=(-10, 1),
-                rows=['.....k..........', '....kyk.........', '....kyk.........', '...kyyyk........', '...kyyyk........', '..kyyyyyk.......', '..kwyyyyk.......', '.kwwyyyyyk......',
-                      '.kwwyyyyyk......', '.kwyyyyyyk......', '.kyyyyyxyk......', '..kyyyxyk.......', '...kkkkk........']),
-    'pair': dict(about='一高一低两滴，挂在脸边（最像你给的那张）', eye='left', spot=(-14, -4),
-                 rows=['..k.............', '.kyk............', '.kyk.....k......', 'kyyyk...kyk.....', 'kwyyk...kyk.....', 'kwyyk..kyyyk....', 'kyyyk..kyyyk....', '.kkk..kwyyyyk...',
-                       '......kwyyyyk...', '......kwyyyyk...', '......kyyyyyk...', '.......kyyyk....', '........kkk.....']),
-    'slide': dict(about='一滴从鬓角顺着脸颊滑下来，拖一道水痕', eye='left', spot=(-9, -4),
-                  rows=['...y............', '...y............', '...y............', '...yx...........', '...yx...........', '...yx...........', '...yx...........', '...yx...........',
-                        '..kyyk..........', '..kyyk..........', '.kwyyyk.........', '.kwyyyk.........', '.kwyyyk.........', '.kyyyyk.........', '..kkkk..........']),
+    'one': dict(about='腮红下面细细一滴', drops=[('left', HOOK, 1, 17)]),
+    'two': dict(about='腮红下面一滴，另一边眼角外再一小滴', drops=[('left', HOOK, 1, 17), ('right', SMALL, 4, 4)]),
+    'more': dict(about='两边脸颊都有，一共三滴，更紧张', drops=[('left', HOOK, 1, 17), ('left', SMALL, 5, 10), ('right', HOOK, 2, 15)]),
 }
-FACES = ['confused_small', 'anxious_wait']
+FACES = ['confused_small', 'anxious_wait', 'afraid']
 SIZE, VIEW, TILE = (720, 720), [0, 5], 220
 
 
-def icon(take):
-    image = Image.new('RGBA', (16, 16))
-    for y, row in enumerate(take['rows']):
-        assert len(row) == 16, (take['about'], y)
-        for x, c in enumerate(row):
-            if c != '.':
-                image.putpixel((x, y), BLUE[c]+(255,))
-    return image
-
-
-def marked(still, image, row, eyes):
-    still, eye, pixel = still.copy(), eyes[row['eye'] == 'right'], sum(e[2]-e[0] for e in eyes)/22
-    image = image.resize((round(16*pixel),)*2, Image.Resampling.NEAREST)
-    still.paste(image, (round(eye[0]+(row['spot'][0]-2)*pixel), round(eye[1]+(row['spot'][1]-1)*pixel)), image)
+def marked(still, take, eyes):
+    still, pixel = still.copy(), sum(e[2]-e[0] for e in eyes)/22
+    for side, rows, outward, down in take['drops']:
+        eye = eyes[side == 'right']
+        for y, row in enumerate(rows):
+            for x, c in enumerate(row):
+                if c != '.':
+                    left = eye[0]+(x-outward-2)*pixel if side == 'left' else eye[2]+(outward+1-x)*pixel
+                    top = eye[1]+(down+y)*pixel
+                    still.paste(INK[c], (round(left), round(top), round(left+pixel), round(top+pixel)))
     return still
 
 
@@ -63,21 +58,17 @@ def cut(still, eyes, young):
 def main(folder):
     folder.mkdir(parents=True, exist_ok=True)
     args = SimpleNamespace(size=SIZE, view=VIEW, node='node')
-    emotes = preview.read(ROOT/'standards/yukkuri-library/emotes/assembled/emotes.json')['emotes']
-    today = next(e for e in emotes if e['id'] == 'sweat')
-    with Image.open(ROOT/'standards/yukkuri-library/emotes/assembled/sweat.png') as known:
-        temple = known.convert('RGBA')
-    sheets = {name: Image.new('RGB', (TILE*3*len(FACES)+20*(len(FACES)-1), TILE*4), preview.REVIEW_BG) for name in TAKES}
+    sheets = {name: Image.new('RGB', (TILE*2*len(FACES)+20*(len(FACES)-1), TILE*4), preview.REVIEW_BG) for name in TAKES}
     with tempfile.TemporaryDirectory(dir=folder) as stage:
         camera = {}
         for line, (model, scale) in enumerate([('reimu', None), ('marisa', None), ('remilia', None), ('reimu', .4)]):
-            stills, seen = preview.face_stills(model, FACES+['neutral', 'blank_confused'], args, Path(stage), scale, camera.get(model) if scale else None)
+            stills, seen = preview.face_stills(model, [*FACES, 'neutral', 'blank_confused'], args, Path(stage), scale, camera.get(model) if scale else None)
             camera.setdefault(model, seen)
             eyes = preview.eye_boxes(stills['neutral'], stills['blank_confused'])
             for name, take in TAKES.items():
                 for column, face in enumerate(FACES):
-                    left = column*(TILE*3+20)
-                    for k, picture in enumerate((stills[face], marked(stills[face], temple, today, eyes), marked(stills[face], icon(take), take, eyes))):
+                    left = column*(TILE*2+20)
+                    for k, picture in enumerate((stills[face], marked(stills[face], take, eyes))):
                         sheets[name].paste(cut(picture, eyes, scale), (left+k*TILE, line*TILE))
     for name, sheet in sheets.items():
         sheet.save(folder/f'{name}.png')
