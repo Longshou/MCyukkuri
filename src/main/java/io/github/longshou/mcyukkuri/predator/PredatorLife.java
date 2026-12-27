@@ -244,6 +244,12 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** The nearest this flight home has come to its landing: while it still gains ground it is not out of time. */
     private double nearestYet = Double.MAX_VALUE;
     private static final double HOMEWARD_GAIN = 4;
+    /** Progress watchdog for RETURN/LAND so partial or obstructed approaches refuse the stand instead of hovering to timeout. */
+    private static final int LANDING_STALL_TICKS = 120;
+    private static final double LANDING_STALL_GAIN = .5;
+    private int stallTicks;
+    private double stallBestDist = Double.MAX_VALUE;
+    private Vec3 stallGoal;
     private int reactWait, restrainWait, prowlPause;
     /** A beaten fighter lands and strolls this far from the body that beat it. */
     private static final int WITHDRAW_CLEARANCE_SQR = 256;
@@ -3203,6 +3209,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (task != Task.SEARCH_PREY) { searchSweep = List.of(); searchIndex = 0; searchLegTicks = 0; }
         ticks = 0; pass = Pass.APPROACH; passTicks = 0; lastHit = -SWOOP_GAP; hits = 0; missedStoops = 0; preyEvidence.clear();
         nearestYet = Double.MAX_VALUE;
+        stallTicks = 0; stallBestDist = Double.MAX_VALUE; stallGoal = null;
         play.reset();
         stoopHeading = null;
         if (task != Task.EAT) restTicks = 0; // a meal begun while choosing keeps its clock
@@ -3421,7 +3428,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                         task,prey==null?"none":prey.getUUID(),goal,ticks);
                 if ((task == Task.LAND || task == Task.RETURN) && landingStand != null && destination != null
                         && goal.distanceToSqr(destination) < .0004) {
-                    refusedStands.add(landingStand);
+                    refuseStand(landingStand);
                     GameplayLog.event(animal, "predator", "landing stand refused; stand={} feet={} refused={}",
                             landingStand, destination, refusedStands.size());
                     destination = null;
@@ -3431,10 +3438,15 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             }
         }
     }
+    private void refuseStand(BlockPos stand) {
+        if (stand != null) refusedStands.add(standOf(stand));
+    }
     private boolean followFlightPath(Vec3 goal, double speed) {
         var navigation = animal.getNavigation();
-        if (task != Task.FOUND) return navigation.moveTo(goal.x, goal.y, goal.z, speed);
-        // A founder needs the actual survey point or supported stand. A partial path cannot complete that leg.
+        boolean exactStand = task == Task.FOUND
+                || (task == Task.RETURN || task == Task.LAND) && destination != null && goal.distanceToSqr(destination) < .0004;
+        if (!exactStand) return navigation.moveTo(goal.x, goal.y, goal.z, speed);
+        // A founder or landing leg needs the actual target stand; a partial path hovers short until timeout.
         var path = navigation.createPath(BlockPos.containing(goal), 0);
         return path != null && path.canReach() && navigation.moveTo(path, speed);
     }
@@ -3640,6 +3652,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     }
     private void land(Vec3 avoid, BlockPos avoidPad) {
         endPadPush();
+        BlockPos failedReturn = task == Task.RETURN && ticks > PredatorFlight.OTHER_TASK_LIMIT ? landingStand : null;
         if(task!=Task.LAND)GameplayLog.event(animal,"predator","landing started; previous_task={} prey={} elapsed={} energy={}",
                 task,prey==null?"none":prey.getUUID(),ticks,animal.life().energy());
         if (task != Task.LAND || avoid != null && !avoid.equals(landingAvoid) || !Objects.equals(avoidPad, landingAvoidPad)) {
@@ -3647,6 +3660,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             visiting = null;
             landingStand = null;
             refusedStands.clear();
+            if (failedReturn != null) refuseStand(failedReturn);
+            stallTicks = 0; stallBestDist = Double.MAX_VALUE; stallGoal = null;
             nextLandingSearch = 0; landingSearchRadius = avoid == null ? 8 : 24; landingAvoid = avoid; landingAvoidPad = avoidPad;
             animal.getNavigation().stop();
             if (animal.predatorFlying() && !dryLanded()) directFlight(animal.position().add(0, .8, 0), .85);
@@ -3836,7 +3851,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         var ordered = new ArrayList<>(candidates);
         ordered.remove(occupiedStand);
         // This attempt already had these stands' flight refused; only a different stand can change the outcome.
-        ordered.removeAll(refusedStands);
+        ordered.removeIf(p -> refusedStands.contains(standOf(p)));
         // A beaten fighter does not come down at the victor's feet: those stands are not candidates for this landing.
         if (landingAvoid != null) ordered.removeIf(p -> Vec3.atCenterOf(p).distanceToSqr(landingAvoid) <= WITHDRAW_CLEARANCE_SQR);
         if (landingAvoidPad != null) ordered.removeIf(p -> standOf(p).equals(landingAvoidPad));
@@ -3869,6 +3884,39 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             GameplayLog.event(animal, "predator", "intruder left pad={} feet={} avoid_until={}",
                     drivenFrom, animal.position(), avoidTerritoryUntil);
             drivenFrom = null;
+        }
+        if ((task == Task.RETURN || task == Task.LAND) && destination != null) {
+            if (stallGoal == null || stallGoal.distanceToSqr(destination) > .0004) {
+                stallGoal = destination;
+                stallBestDist = animal.position().distanceTo(destination);
+                stallTicks = 0;
+            } else {
+                double dist = animal.position().distanceTo(destination);
+                if (dist < stallBestDist - LANDING_STALL_GAIN) {
+                    stallBestDist = dist;
+                    stallTicks = 0;
+                } else if (++stallTicks >= LANDING_STALL_TICKS) {
+                    GameplayLog.event(animal, "predator", "flight stalled task={} stand={} feet={} dist={}",
+                            task, landingStand, animal.position(), dist);
+                    refuseStand(landingStand);
+                    stallTicks = 0; stallBestDist = Double.MAX_VALUE; stallGoal = null;
+                    if (task == Task.RETURN) {
+                        Landing alt = landingStand == null ? null : findDryLanding(landingStand, 10, landingStand);
+                        if (alt != null) {
+                            landingStand = alt.stand();
+                            destination = alt.feet();
+                            stallGoal = destination;
+                            stallBestDist = animal.position().distanceTo(destination);
+                        } else {
+                            landAvoidingFoe();
+                        }
+                    } else {
+                        destination = null;
+                        nextLandingSearch = 0;
+                    }
+                    return;
+                }
+            }
         }
         if (task == Task.RETURN && destination != null && animal.position().distanceTo(destination) < nearestYet - HOMEWARD_GAIN) {
             nearestYet = animal.position().distanceTo(destination);

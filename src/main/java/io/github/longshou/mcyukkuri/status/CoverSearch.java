@@ -46,12 +46,14 @@ public final class CoverSearch {
         var level = (ServerLevel) y.level();
         var life = y.life();
         double preferred = preferredDepth(y, level);
+        var origin = y.blockPosition();
+        int maxHomeDist = y.life().wetness() >= 40 ? 8 : 14;
         var home = life.homeStand();
-        if (home != null && allowed.test(home) && life.covered(home) && !Sky.rainOnStand(y, home)
+        if (home != null && home.distSqr(origin) <= maxHomeDist * maxHomeDist
+                && allowed.test(home) && life.covered(home) && !Sky.rainOnStand(y, home)
                 && !Encounter.occupied(y, Vec3.atBottomCenterOf(home)) && life.reachable(home, false)
                 && farther(home, y, danger) && RemainsRot.feltPressure(y, Vec3.atBottomCenterOf(home)) <= 0)
             return new CoverChoice(home, coverDepth(level, home), preferred, 0);
-        var origin = y.blockPosition();
         // Taking cover from rain or a threat is escape, never a voluntary baby errand (TravelRange): babies search past their home tether.
         int radius = Math.max(16, TravelRange.search(y, 16));
         var nearby = level.getEntitiesOfClass(YukkuriEntity.class, new AABB(origin).inflate(radius + 2, 4, radius + 2),

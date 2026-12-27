@@ -47,10 +47,10 @@ public final class RainShelter {
         return (int) Math.max(1, Math.round((3.0 + 3.0 * hunger) * healthFactor * (storm ? 0.5 : 1.0)));
     }
 
-    /** Whether taking cover is urgent right now: always when fed or wet past dash limit, hurt, or in a storm. */
+    /** Whether taking cover is urgent right now: always when fed or wet past dash limit, or hurt; healthy starving bodies may dash briefly even in a storm. */
     public static boolean coverUrgent(float wetness, float tolerance, float healthRatio, boolean storm, float nutrition) {
         if (nutrition >= DRY_NUTRITION) return true;
-        return storm || healthRatio < 0.5f || wetness >= dashWetLimit(nutrition, healthRatio, storm);
+        return healthRatio < 0.5f || wetness >= dashWetLimit(nutrition, healthRatio, storm);
     }
 
     /** Competing shelter desire on 0..95, rising with wetness past tolerance, lost health, storm, perceived spell length and cleverness. */
