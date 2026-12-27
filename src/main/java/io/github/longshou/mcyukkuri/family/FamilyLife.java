@@ -3212,10 +3212,19 @@ public final class FamilyLife {
                 other.life().feelDisturbance(entity, 1.40, 10.0, io.github.longshou.mcyukkuri.life.SleepWakeMath.WakeCause.ALARM, true);
             }
         }
+        var killer = source.getEntity() instanceof LivingEntity living && living != entity ? living : null;
+        var killerKind = PunishmentReaction.isHuman(killer) ? io.github.longshou.mcyukkuri.perception.DangerMath.SourceKind.HUMAN
+                : killer instanceof YukkuriEntity peer && peer.profile().dangerToYukkuri()
+                        ? io.github.longshou.mcyukkuri.perception.DangerMath.SourceKind.PREDATOR
+                        : killer != null ? io.github.longshou.mcyukkuri.perception.DangerMath.SourceKind.PEER
+                                : io.github.longshou.mcyukkuri.perception.DangerMath.SourceKind.POINT;
         for (var other : witnesses) {
             if (other.life().isSleeping()) other.life().wakeForDanger("kin_death");
             if (deathKin(other)) {
-                // Kin and the mate who see it die first grieve where they stand.
+                // Kin and the mate who see it die first grieve where they stand and remember the killer for days.
+                boolean atHome = io.github.longshou.mcyukkuri.settlement.HomeGround.harmAtHome(other, entity.blockPosition());
+                other.danger().recordDeath(killer, killerKind, entity.blockPosition(), atHome);
+                if (atHome) io.github.longshou.mcyukkuri.settlement.HomeGround.reportSettlementHarm(other, entity.blockPosition(), 3);
                 other.family().absence().witness(entity.getUUID(),entity.blockPosition());
                 other.life().personality().experienced(Trait.BOLDNESS, -3, "kin_death");
                 other.expedition().witnessedDeath(entity, true);

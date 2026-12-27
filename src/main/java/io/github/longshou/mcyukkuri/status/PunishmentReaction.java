@@ -69,8 +69,8 @@ public final class PunishmentReaction {
         } else GameplayLog.event(target, "punishment", "victim actor={} incident={} response=collapse", punisher.getUUID(), incident);
         // A parent paying penance to this very owner takes the child's punishment as its own verdict (before it is a mere witness).
         target.pet().conscience().treatedBy(punisher, Penance.Verdict.PUNISHED, loss > 0);
-        target.person().harmed(punisher, target);
-        witness(target, punisher, incident, loss > 0);
+        target.person().harmed(punisher, target, loss);
+        witness(target, punisher, incident, loss > 0, loss);
         return before;
     }
 
@@ -78,7 +78,7 @@ public final class PunishmentReaction {
 
     public static void peer(YukkuriEntity target, YukkuriEntity punisher, String incident, boolean handled) {
         // Sanction already recorded its affinity change and handed active bullying choices off; an accepted bite recorded its damage relation.
-        if (handled) witness(target, punisher, incident, false);
+        if (handled) witness(target, punisher, incident, false, 0.5f);
         else respond(target, punisher, incident, 0, PEER_FEAR_GAIN, false);
     }
 
@@ -107,13 +107,13 @@ public final class PunishmentReaction {
         if (!target.isAlive() || target.body().dying()) {
             GameplayLog.event(target, "punishment", "victim actor={} incident={} response=collapse",
                     punisher.getUUID(), incident);
-            witness(target, punisher, incident, humanInjury);
+            witness(target, punisher, incident, humanInjury, 0.5f);
             return;
         }
         if (target.mind().nonYukkuri()) {
             GameplayLog.event(target, "punishment", "victim actor={} incident={} response=non_yukkuri",
                     punisher.getUUID(), incident);
-            witness(target, punisher, incident, humanInjury);
+            witness(target, punisher, incident, humanInjury, 0.5f);
             return;
         }
         var personality = target.life().personality();
@@ -123,7 +123,7 @@ public final class PunishmentReaction {
         if (!ThreatHide.shouldOverwritePeer(false, target.groupInteraction().defense().active(), target.isPanicking())) {
             GameplayLog.event(target, "punishment", "victim actor={} incident={} response=kept_active fear={} -> {}",
                     punisher.getUUID(), incident, before, fear);
-            witness(target, punisher, incident, humanInjury);
+            witness(target, punisher, incident, humanInjury, 0.5f);
             return;
         }
         double wary = ramp(fear, 15, 65);
@@ -162,10 +162,10 @@ public final class PunishmentReaction {
         response.show(target, punisher);
         GameplayLog.event(target, "punishment", "victim actor={} incident={} response={} fear={} -> {} health={} wounds={} unease={} exit={}",
                 punisher.getUUID(), incident, response, before, fear, target.getHealth(), wounds, target.mind().unease(), exit);
-        witness(target, punisher, incident, humanInjury);
+        witness(target, punisher, incident, humanInjury, 0.5f);
     }
 
-    private static void witness(YukkuriEntity target, LivingEntity punisher, String incident, boolean humanInjury) {
+    private static void witness(YukkuriEntity target, LivingEntity punisher, String incident, boolean humanInjury, float loss) {
         int range = LearnedFear.WITNESS_RANGE;
         for (var observer : target.level().getEntitiesOfClass(YukkuriEntity.class, target.getBoundingBox().inflate(range),
                 body -> Senses.perceivedHarm(body, target, punisher))) {
@@ -179,7 +179,7 @@ public final class PunishmentReaction {
             if (Senses.sawHarm(observer, target, punisher)) {
                 if (LearnedFear.eligible(observer) && !observer.operations().active())
                     LearnedFear.remember(observer, target, punisher, incident);
-                if (isHuman(punisher)) observer.person().harmed(punisher, target);
+                if (isHuman(punisher)) observer.person().harmed(punisher, target, loss);
             }
             // One that stands up for its kin or pleads for it answers that way (family/KinWitness), not with a flinch of its own.
             if (observer.kinWitness().answers(target, punisher)) continue;

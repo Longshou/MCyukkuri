@@ -184,13 +184,14 @@ public final class YukkuriSocial implements MotorOwner {
             GameplayLog.event(entity, "interaction", "greet click player={} accepted={} stroke={} clicks={}", player.getUUID(), feedback || stroked, stroked, greetClicks);
             return;
         }
+        boolean offended = entity.danger().offenseOf(player.getUUID()).active();
         boolean accepted = feedback || talk(player, true).answered();
         greetClicks++;
-        if (accepted && !feedback) {
+        if (accepted && !feedback && !offended) {
             greetingBody("greet");
             entity.pet().care().praise(player);
         }
-        GameplayLog.event(entity, "interaction", "greet click player={} accepted={} clicks={}", player.getUUID(), accepted, greetClicks);
+        GameplayLog.event(entity, "interaction", "greet click player={} accepted={} offended={} clicks={}", player.getUUID(), accepted, offended, greetClicks);
     }
     // ==== memory ====
     /** Greeting memory (runtime only): last contact per peer, the pending morning greeting and the answer a greeted peer owes. Project design. */
@@ -413,6 +414,19 @@ public final class YukkuriSocial implements MotorOwner {
             entity.pet().contact(player.getUUID(), false);
             return Talked.APPLIED;
         }
+        var offense = entity.danger().offenseOf(player.getUUID());
+        if (gentle && offense.active()) {
+            // Mandatory greeting reply without smile, closeness gain, or wiping an ongoing flight (wp-greet-1227 styles the voice/clip).
+            boolean bold = personality().boldness() >= 60 && !entity.mind().feeling().disciplined();
+            entity.getLookControl().setLookAt(player, 30, 30);
+            if (entity.status().reactions().threat().stage() == io.github.longshou.mcyukkuri.status.ThreatReaction.Stage.NONE) {
+                entity.showReaction(bold ? YukkuriAction.PUFF : YukkuriAction.TREMBLE,
+                        bold ? "down_angry" : "teary_frown", "", 30, FaceRules.Tier.MEDIUM, player);
+            }
+            GameplayLog.event(entity, "social", "greet reluctant player={} strength={} blows={} victim={}",
+                    player.getUUID(), Math.round(offense.strength() * 100) / 100f, offense.blows(), offense.victimKind());
+            return Talked.APPLIED;
+        }
         if (gentle && busyForTalk(entity.life().justWoken())) {
             Performances.play(entity, "fear.talk_busy", Facts.of("busy")); return Talked.REFUSED;
         }
@@ -616,6 +630,7 @@ public final class YukkuriSocial implements MotorOwner {
                         && person.isAlive() && contactReady(person) && entity.hasLineOfSight(person)
                         && entity.distanceToSqr(person) <= 36
                         && personality().relation(person.getUUID()).closeness() >= 0 && !entity.person().shuns(person)
+                        && !entity.danger().isHostile(person.getUUID())
                         && (ask || visitor(person) || !entity.person().knows(person.getUUID()))
                         && !(entity.person().knows(person.getUUID()) && entity.person().wariness() >= .5)
                         && (!ask || mayRequestFrom(person) && !LearnedFear.waryOf(entity, person))).isEmpty();
@@ -747,6 +762,7 @@ public final class YukkuriSocial implements MotorOwner {
                                 && entity.distanceToSqr(person) <= 36).stream()
                 .map(person -> new HumanCandidate(person, personality().relation(person.getUUID())))
                 .filter(candidate -> candidate.relation().closeness() >= 0 && !entity.person().shuns(candidate.person())
+                        && !entity.danger().isHostile(candidate.person().getUUID())
                         // A stranger it has noticed has had its greeting from the meeting (social/PersonGoal).
                         && (ask || visitor(candidate.person()) || !entity.person().knows(candidate.person().getUUID()))
                         && !(entity.person().knows(candidate.person().getUUID()) && entity.person().wariness() >= .5)

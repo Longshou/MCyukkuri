@@ -33,6 +33,7 @@ final class FamilySeparation {
     private boolean lostDanger, lastReunionTeary;
     private UUID lastReunionPeer;
     private long lastReunionAt = -1;
+    private long lastReunionSpokenAt = Long.MIN_VALUE / 2;
     private KinReunion.ChildLostStage lastLostStage = KinReunion.ChildLostStage.PLAY;
     private int hungerDecision;
     /** Loaded ticks spent away from the home it has (none before it has one), and the tick it last came home after a real absence
@@ -274,7 +275,9 @@ final class FamilySeparation {
             else if(o.stage()==FamilyLife.Stage.BABY&&!sameNest)pressure(.07f,70-.5f*p.selfControl(),"separate_nest");
             // A child driven out of the family neither cries for her nor greets her: the turn from lost to not expecting her is no reunion.
             // Nor is a parent's death, returning home alone, or waiting: joy.family_reunion plays only when a living caregiver is actually near.
-            if (!lost && wasLost) e.clearSpeechMatter("spotted:child_sees_parent");
+            boolean hiding = e.status().reactions().threat().hiding() || e.status().reactions().threat().stage() != ThreatReaction.Stage.NONE;
+            long sinceSpoken = o.level().getGameTime() - lastReunionSpokenAt;
+            if (!lost && wasLost && sinceSpoken >= KinReunion.REUNION_COOLDOWN) e.clearSpeechMatter("spotted:child_sees_parent");
             if(lost!=wasLost&&!e.grieving()&&!o.disowned()){
                 if(lost){
                     Vec3 braveGoal=null;
@@ -283,10 +286,10 @@ final class FamilySeparation {
                         if(braveGoal==null)braveGoal=lastParentAt;
                     }
                     if(o.startBraveHome(braveGoal)){
-                        e.speakResolved("child_lost_brave",2,spoken->{if(spoken){Headcount.cry(e);o.call().cried();}});
+                        if (!hiding) e.speakResolved("child_lost_brave",2,spoken->{if(spoken){Headcount.cry(e);o.call().cried();}});
                         GameplayLog.event(e,"family","child separation lost=true stage=BRAVE_HOME apart={} grace={} boldness={} selfControl={} attachment={}",
                                 lostTicks,grace,p.boldness(),p.selfControl(),p.attachment());
-                    }else{
+                    }else if (!hiding) {
                         var facts = Facts.of("lost_parent").whenSpoken(spoken -> {
                             if (!spoken) return;
                             Headcount.cry(e);
@@ -298,16 +301,20 @@ final class FamilySeparation {
                         GameplayLog.event(e,"family","child separation lost=true stage=CRY apart={} grace={} unease={} boldness={} sameNest={} nearby={}",lostTicks,grace,e.mind().unease(),p.boldness(),sameNest,nearby);
                     }
                 }else{
-                    if(nearby&&!e.isPanicking()){
+                    boolean real = KinReunion.isRealReunion(hadLostTicks, hadMaxDist, hadDanger || inDanger(e), hiding);
+                    if(nearby&&!e.isPanicking()&&real&&sinceSpoken>=KinReunion.REUNION_COOLDOWN){
                         float relief=KinReunion.reunionRelief(hadLostTicks,hadMaxDist,hadDanger||inDanger(e),p.attachment());
                         boolean teary=KinReunion.tearyReunion(relief);
                         lastReunionTeary=teary;
                         lastReunionPeer=null;
                         lastReunionAt=o.level().getGameTime();
+                        lastReunionSpokenAt=lastReunionAt;
                         regainedAt=o.level().getGameTime();
                         Performances.play(e,"joy.family_reunion",Facts.of(teary?"child_sees_parent":"").band(teary?"missed":""));
                         BirthStaging.affection(e);
                         GameplayLog.event(e,"family","child separation lost=false apart={} maxDist={} danger={} relief={} teary={} unease={} boldness={} sameNest={} nearby={}",hadLostTicks,Math.round(hadMaxDist*100)/100.0,hadDanger,Math.round(relief*100)/100.0,teary,e.mind().unease(),p.boldness(),sameNest,nearby);
+                    } else if (nearby && !hiding) {
+                        regainedAt=o.level().getGameTime();
                     }
                 }
             }

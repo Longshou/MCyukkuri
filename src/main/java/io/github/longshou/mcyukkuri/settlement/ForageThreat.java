@@ -10,8 +10,9 @@ import net.minecraft.core.BlockPos;
 
 /** The group's remembered threat as a no-go zone for plant and forage sites. Nothing is reserved: the plant is rechecked at harvest. */
 public final class ForageThreat {
-    /** The group's latest sighting excludes plant and forage sites while the threat is remembered. */
+    /** The group's latest sighting or this body's own remembered danger excludes plant and forage sites. */
     public static boolean threatZone(YukkuriEntity forager, BlockPos site) {
+        if (forager.danger().placeExcludes(site, forager.life().nutrition(), HungerDrive.URGENT)) return true;
         var threat = threat(forager);
         return threat.strength() > 0 && threat.excludes(forager, site);
     }
@@ -48,7 +49,8 @@ public final class ForageThreat {
         var from = forager.position();
         // This stream is consumed within the search; threat checks stay live in transit.
         return PlantSites.nearest(candidates, pos -> from.distanceToSqr(pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5),
-                pos -> !threat.excludes(forager, pos));
+                pos -> !threat.excludes(forager, pos)
+                        && !forager.danger().placeExcludes(pos, forager.life().nutrition(), HungerDrive.URGENT));
     }
     private ForageThreat() {}
 }
