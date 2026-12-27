@@ -34,6 +34,15 @@ class TreasureUrgeTest {
         assertTrue(TreasureUrge.homeReach(.5, 1) < TreasureUrge.homeReach(.5, 0));
     }
 
+    @Test void onlyQuarrelsomeSiblingsPuffOverAToy() {
+        int toy = ContestOdds.pairImportance(65, 45);
+        double hot = ContestOdds.temper(100, 0, 0);
+        double friendly = ContestOdds.heat(toy, hot, ContestOdds.bondBrake(10, 10, false, true), 5);
+        double quarrelsome = ContestOdds.heat(toy, hot, ContestOdds.bondBrake(-30, -30, false, true), 5);
+        assertEquals(ContestOdds.Level.COMPLAIN_YIELD, ContestOdds.level(0, friendly, false, true, false));
+        assertEquals(ContestOdds.Level.PUFF_DECIDE, ContestOdds.level(0, quarrelsome, false, true, false));
+    }
+
     @Test void moreTreasuresEaseTheMoodUpToThree() {
         assertEquals(0, TreasureUrge.content(0, 1));
         assertTrue(TreasureUrge.content(1, .5) < TreasureUrge.content(2, .5));

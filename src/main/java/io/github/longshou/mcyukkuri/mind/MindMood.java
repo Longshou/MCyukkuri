@@ -133,7 +133,7 @@ public final class MindMood {
         float meal = mealPull();
         if (relishLeft > 0) relishLeft--;
         float n = pulls.negative, p = Math.max(pulls.positive, meal);
-        float targetC = pulls.acute ? -n : Math.clamp(p - n + t.restComfort() * (1 - Math.max(p, n)) + pulls.content, -1f, 1f);
+        float targetC = pulls.acute ? -n : Math.clamp(p - n + (t.restComfort() + pulls.content) * (1 - Math.max(p, n)), -1f, 1f);
         float targetA = Math.max(t.restActivation(), 4 * Math.max(p, n));
         if (n > 0 && pulls.cause != null && (targetC < 0 || comfort < 0)) low = pulls.cause;
         if (targetC < comfort) comfort -= Math.min(comfort - targetC, t.fall());

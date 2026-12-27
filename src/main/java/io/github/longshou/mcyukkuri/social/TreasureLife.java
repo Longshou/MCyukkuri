@@ -93,7 +93,9 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
     /** The kept treasure it is going to play with. */
     private PlacedTreasureEntity toy;
     /** Whose kept treasure is in the mouth for play (its own or a housemate's); it goes back down as that owner's. */
-    private UUID borrowedFrom;
+    private final TreasureLoan loan = new TreasureLoan();
+    /** The display a contest was won over: the one to go on to. */
+    private UUID won;
     private boolean playing;
     private int playWait, playCooldown, playTicks, claimTicks, lent;
     private final ItemContact.Stand itemStand = new ItemContact.Stand();
@@ -133,16 +135,17 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
         var at = home == null ? entity.blockPosition() : home.getBlockPos();
         listed = !level().hasChunkAt(at) ? List.of() : level().getEntitiesOfClass(PlacedTreasureEntity.class,
                 new AABB(at).inflate(DISPLAY_RANGE, 4, DISPLAY_RANGE), d -> d.belongsTo(entity));
-        lent = !level().hasChunkAt(at) ? 0 : level().getEntitiesOfClass(YukkuriEntity.class,
-                new AABB(at).inflate(DISPLAY_RANGE, 4, DISPLAY_RANGE), other -> other != entity && other.isAlive()
-                        && entity.getUUID().equals(other.treasure().borrowedFrom) && !other.treasure().carried().isEmpty()).size();
+        // Only a housemate borrows, wherever it has got to with the thing.
+        lent = home == null ? 0 : (int) home.residentIds().stream().filter(id -> level().getEntity(id) instanceof YukkuriEntity other
+                && other != entity && other.isAlive() && other.treasure().holdsLoanOf(entity.getUUID())).count();
     }
+    private boolean holdsLoanOf(UUID owner) { return owner.equals(loan.owner()) && !carried().isEmpty(); }
     private void relist() {
         listedAt = NEVER;
         if (entity.level() instanceof ServerLevel) refreshDisplays();
     }
     /** What it owns: the ones lying in its nest and the ones held just now for play. */
-    public int count() { return displays().size() + lent + (entity.getUUID().equals(borrowedFrom) && !carried().isEmpty() ? 1 : 0); }
+    public int count() { return displays().size() + lent + (holdsLoanOf(entity.getUUID()) ? 1 : 0); }
     public List<ItemStack> items() { return displays().stream().map(PlacedTreasureEntity::item).toList(); }
     /** At the limit, or the place its displays lie in is out of reach of the world's loaded chunks (then it is not known). */
     public boolean full() {
@@ -152,11 +155,11 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
     private ItemStack carried() { return entity.component(YukkuriComponents.MOUTH).stack(Purpose.FIND); }
     @Override public boolean active() { return target != null || toy != null || placing || picking || !carried().isEmpty(); }
     /** Carrying a found treasure home in the mouth (for the homecoming it announces). */
-    public boolean carryingHome() { return !carried().isEmpty() && treasure(carried()); }
+    public boolean carryingHome() { return loan.owner() == null && !carried().isEmpty() && treasure(carried()); }
     /** Held inventory and a short gaze reaction do not own this Goal's presentation. */
     @Nullable public String activity() {
         if (placing) return Behaviors.KEEPSAKE_SET;
-        if (!carried().isEmpty()) return borrowedFrom == null ? Behaviors.TREASURE_RETURN : null;
+        if (!carried().isEmpty()) return loan.owner() == null ? Behaviors.TREASURE_RETURN : null;
         return target != null && target.isAlive() || toy != null && toy.isAlive() ? Behaviors.TREASURE_SEEK : null;
     }
 
@@ -234,9 +237,10 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
         if (claimTicks > 0) claimTicks--;
         if (entity.life().isSleeping() && entity.tickCount % 600 == 0 && displays().stream().anyMatch(d -> entity.distanceToSqr(d) <= 9))
             entity.mind().soothe(1, "treasure_sleep");
+        if (loan.owner() != null && !picking && !placing && carried().isEmpty()) mouthLost();
         // Water can refuse a drop. On dry ground an urgent need still prevents the treasure goal from starting.
         if (!picking && !placing && !carried().isEmpty() && entity.onGround() && !entity.isInWaterOrBubble()
-                && (blockedDropAt != null || mustStop() || borrowedFrom != null && !playing)) releaseFind();
+                && (blockedDropAt != null || mustStop() || loan.owner() != null && !playing)) releaseFind(false);
         if (entity.expedition().seeking()) scanWait = Math.min(scanWait, 10);
         if (scanWait > 0) scanWait--;
         if (entity.tickCount % 10 == 0) for (var ignored : kept.lookOver(entity, shown())) discovered();
@@ -251,7 +255,7 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
 
     @Override protected boolean eligible() {
         return keepRunningOr(() -> {
-            if (!carried().isEmpty()) return borrowedFrom == null && blockedDropAt == null && canCollect() && homeInReach();
+            if (!carried().isEmpty()) return loan.owner() == null && blockedDropAt == null && canCollect() && homeInReach();
             return mayFind() && scanWait == 0 || mayPlay();
         });
     }
@@ -296,7 +300,7 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
         double boredom = entity.dailyLife().boredom();
         boolean exploring = entity.expedition().seeking();
         if (!carried().isEmpty() || committed()) {
-            if (toy != null || borrowedFrom != null)
+            if (toy != null || loan.owner() != null)
                 return List.of(offer("treasure_play", TreasureUrge.playWant(t.curious(), boredom), true));
             double want = !carried().isEmpty()
                     ? carryingWant(t.attached(), t.cocky(), entity.life().nutrition())
@@ -329,7 +333,7 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
             if (d >= bestDist) continue;
             if (JunkHeadwear.isItem(item.getItem())) {
                 if (d > 36 || !entity.hasLineOfSight(item) || ItemContact.reachable(entity, item.position()) == null) continue;
-            } else if (looking ? !Senses.sees(entity, item) : !nearHome(item.position())) continue;
+            } else if (!Senses.sees(entity, item) || !looking && !nearHome(item.position())) continue;
             else if (!entity.life().reachable(item.blockPosition(), false)) continue;
             best = item; bestDist = d;
         }
@@ -342,8 +346,16 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
         return level().getEntitiesOfClass(PlacedTreasureEntity.class, entity.getBoundingBox().inflate(8, 2, 8),
                         d -> d.isAlive() && !itemStand.refused(entity, d) && d.owner() != null
                                 && (d.belongsTo(entity) || home != null && home.residentIds().contains(d.owner()))
-                                && nearHome(d.position()) && Senses.sees(entity, d))
-                .stream().min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
+                                && nearHome(d.position()) && playPlace(d) && Senses.sees(entity, d))
+                .stream().min(Comparator.<PlacedTreasureEntity, Boolean>comparing(d -> claimTicks == 0 || !d.getUUID().equals(won))
+                        .thenComparingDouble(entity::distanceToSqr)).orElse(null);
+    }
+    /** A baby plays with a treasure only when both are inside the nest. */
+    private boolean playPlace(PlacedTreasureEntity display) {
+        if (entity.family().stage() != FamilyLife.Stage.BABY) return true;
+        var home = Homes.of(entity);
+        return home != null && home.holds(entity)
+                && (home.contains(display.blockPosition()) || home.interior().contains(display.position()));
     }
 
     @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
@@ -368,7 +380,7 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
     }
 
     private boolean prepare() {
-        if (!carried().isEmpty()) return borrowedFrom == null && blockedDropAt == null && canCollect() && homeInReach();
+        if (!carried().isEmpty()) return loan.owner() == null && blockedDropAt == null && canCollect() && homeInReach();
         boolean looking = entity.expedition().seeking();
         if (scanWait > 0 || !mayFind()) return false;
         boolean junk = junkWanted();
@@ -408,7 +420,7 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
         if (mustStop()) return false;
         if (placing || picking) return true;
         if (elapsed > 400) return false;
-        if (borrowedFrom != null) return playing && !carried().isEmpty();
+        if (loan.owner() != null) return playing && !carried().isEmpty();
         if (toy != null) return toy.isAlive();
         return !carried().isEmpty() && blockedDropAt == null && homeInReach() || target != null && target.isAlive()
                 && (treasure(target.getItem()) || JunkHeadwear.isItem(target.getItem()) && wantsJunk());
@@ -435,13 +447,13 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
             if (entity.motor().owner() == this && entity.motor().current() != null) return;
             picking = false;
             if (carried().isEmpty()) { stop(); return; }
-            if (borrowedFrom != null) { startPlaying(); return; }
+            if (loan.owner() != null) { startPlaying(); return; }
             pickedUp();
             entity.expedition().foundTreasure();
             return;
         }
         var carried = carried();
-        if (borrowedFrom != null) {
+        if (loan.owner() != null) {
             if (carried.isEmpty()) stop();
             else layBack();
             return;
@@ -562,11 +574,11 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
         if (home == null) return null;
         return level().getEntitiesOfClass(YukkuriEntity.class, display.getBoundingBox().inflate(3, 1, 3),
                         other -> other != entity && other.isAlive() && home.residentIds().contains(other.getUUID())
-                                && Senses.sees(other, display) && other.treasure().alsoAfter(display))
+                                && Senses.sees(entity, other) && Senses.sees(other, display) && other.treasure().alsoAfter(display))
                 .stream().min(Comparator.comparingDouble(display::distanceToSqr)).orElse(null);
     }
     private boolean alsoAfter(PlacedTreasureEntity display) {
-        return youth() > 0 && playCooldown == 0 && mouthFree() && !mustStop()
+        return youth() > 0 && playCooldown == 0 && mouthFree() && !mustStop() && playPlace(display)
                 && (toy == display || entity.getRandom().nextDouble() < playChance());
     }
 
@@ -576,12 +588,12 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
             @Override public ItemStack item() { return display.isAlive() ? display.item() : ItemStack.EMPTY; }
             @Override public double gap(YukkuriEntity body) { return ItemContact.gap(body, display); }
             @Override public void take() {
-                borrowedFrom = display.owner();
-                if (level().getEntity(borrowedFrom) instanceof YukkuriEntity owner) owner.treasure().kept.forget(display.getUUID());
+                loan.lend(display.owner(), display.getUUID(), display.position());
+                if (level().getEntity(display.owner()) instanceof YukkuriEntity owner) owner.treasure().kept.forget(display.getUUID());
                 var taken = display.withdraw();
                 relist();
                 // Logged at the bite: from this tick on the thing is in the mouth, not on the floor.
-                GameplayLog.event(entity, "treasure", "play picked up item={} owner={} holder=mouth", taken.getItem(), borrowedFrom);
+                GameplayLog.event(entity, "treasure", "play picked up item={} owner={} holder=mouth", taken.getItem(), loan.owner());
             }
             @Override public Vec3 at() { return display.position(); }
         };
@@ -619,8 +631,8 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
         placeAction = new PlaceMouthItem(Purpose.FIND, new PlaceMouthItem.Site() {
             @Override public Vec3 at() { return at; }
             @Override public Feasibility mouthAt(YukkuriEntity actor, Vec3 mouth) { return Feasibility.pass(); }
-            @Override public Entity release(YukkuriEntity actor, ItemStack one) { return lay(one, borrowedFrom); }
-            @Override public String detail() { return "play owner=" + borrowedFrom; }
+            @Override public Entity release(YukkuriEntity actor, ItemStack one) { return lay(one, loan.owner()); }
+            @Override public String detail() { return "play owner=" + loan.owner(); }
         });
         if (entity.motor().run(this, placeAction)) {
             placing = true;
@@ -633,7 +645,7 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
         var ground = ItemContact.releaseSurface(entity, MouthPlacement.position(entity));
         var display = ground == null ? null
                 : PlacedTreasureEntity.place(level(), one, ground, SurfaceApproach.yaw(ground, entity.position()), owner);
-        relist();
+        if (display != null) relist();
         return display;
     }
 
@@ -641,7 +653,7 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
         var shown = placeAction.released();
         placing = false;
         placeAction = null;
-        borrowedFrom = null;
+        loan.letGo(true, false);
         playing = false;
         playCooldown = 1200 + entity.getRandom().nextInt(1200);
         entity.dailyLife().entertained(25);
@@ -656,6 +668,7 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
     void contested(PlacedTreasureEntity display, boolean won) {
         if (won && display.isAlive()) {
             claimTicks = 200;
+            this.won = display.getUUID();
             playCooldown = 0;
         } else playCooldown = 1200;
     }
@@ -722,7 +735,7 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
 
     /** The one treasure has left the mouth and lies on the floor: it is stored, and only now the find is celebrated. */
     private void delivered() {
-        if (borrowedFrom != null) { playedOut(); return; }
+        if (loan.owner() != null) { playedOut(); return; }
         var shown = placeAction.released();
         placing = false;
         placeAction = null;
@@ -764,7 +777,7 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
         spot = null; aim = null; standIdx = 0;
         playing = false;
         // A young one whose grown one leads away keeps its find in its mouth and takes it home later.
-        if (borrowedFrom != null || mustStop() || homeInReach()) releaseFind();
+        if (loan.owner() != null || mustStop() || homeInReach()) releaseFind(false);
         itemWalk.stop();
         toy = null;
         target = null; itemStand.clear(); elapsed = 0; SurfaceApproach.stopWalking(entity);
@@ -773,25 +786,48 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
     /** The mouth has to be empty now: whatever it was doing with the thing ends and the thing goes down. */
     public void putDown() {
         stop();
-        releaseFind();
+        releaseFind(true);
     }
 
-    private void releaseFind() {
-        // Borrowed for play, it goes down as its owner's treasure again.
-        if (borrowedFrom != null && !carried().isEmpty() && entity.isAlive() && !entity.level().isClientSide) {
+    /** {@code forced}: the mouth has to be empty even where a borrowed treasure cannot be laid down as its owner's. */
+    private void releaseFind(boolean forced) {
+        // Borrowed for play, it goes down as its owner's treasure again, or stays in the mouth until there is floor for it.
+        if (loan.owner() != null) {
+            if (entity.level().isClientSide || !entity.isAlive()) return;
+            if (carried().isEmpty()) { mouthLost(); return; }
             var mouth = entity.component(YukkuriComponents.MOUTH);
-            if (lay(carried(), borrowedFrom) != null) mouth.takeFirst(Purpose.FIND);
+            boolean laid = lay(carried(), loan.owner()) != null;
+            if (laid) mouth.takeFirst(Purpose.FIND);
+            else if (!forced || !mouth.releaseItems(Purpose.FIND, 40)) return;
+            else cooldown = 1200;
+            tellOwner(loan.letGo(laid, forced), null);
+            return;
         }
-        if (carried().isEmpty()) borrowedFrom = null;
         // A find that could not be taken home is put down where the individual stands, never destroyed.
         if (!carried().isEmpty() && entity.isAlive() && !entity.level().isClientSide && !entity.blockPosition().equals(blockedDropAt)) {
             if (entity.component(YukkuriComponents.MOUTH).releaseItems(Purpose.FIND, 40)) {
                 cooldown = 1200;
                 blockedDropAt = null;
-                borrowedFrom = null;
             }
             else blockedDropAt = entity.blockPosition();
         }
+    }
+
+    /** The thing left this mouth without going back down: it went with the remains, or something else emptied the mouth. */
+    public void mouthLost() { tellOwner(loan.lose(), null); }
+
+    private void tellOwner(TreasureLoan.Lent lost, @Nullable YukkuriEntity thief) {
+        if (lost != null && level().getEntity(lost.owner()) instanceof YukkuriEntity owner && owner.isAlive() && owner != thief)
+            owner.treasure().lentLost(lost, entity, thief);
+    }
+
+    /** A lent treasure is gone: a taker it sees or hears is answered at once, else it finds the place bare when it next looks. */
+    private void lentLost(TreasureLoan.Lent lost, YukkuriEntity carrier, @Nullable YukkuriEntity thief) {
+        relist();
+        boolean seen = thief != null && Senses.perceives(entity, carrier.getEyePosition(), null, Cue.PICKUP_ITEM) != null;
+        if (seen) aftermath(thief, entity, "treasure");
+        else if (lost.display() != null) kept.lost(lost.display(), lost.lay());
+        GameplayLog.event(entity, "treasure", "lent lost carrier={} seen={} held={}", carrier.getUUID(), seen, count());
     }
 
     /** A player sneaking in reaches into the nest and takes every treasure lying there. Returns how many were taken. */
@@ -872,18 +908,22 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
         var best = victim.treasure().displays().stream().filter(d -> ContactGeometry.inMouthReach(entity, d))
                 .min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
         // Or the one the victim holds in its own mouth to play with.
-        if (best == null && (victim.treasure().borrowedFrom == null || victim.treasure().carried().isEmpty()
+        if (best == null && (victim.treasure().loan.owner() == null || victim.treasure().carried().isEmpty()
                 || !ContactGeometry.inMouthReach(entity, victim))) return false;
         ItemStack stack;
+        TreasureLoan.Lent lent = null;
         if (best != null) stack = best.withdraw();
         else {
             stack = victim.component(YukkuriComponents.MOUTH).takeFirst(Purpose.FIND);
-            victim.treasure().borrowedFrom = null;
+            lent = victim.treasure().loan.lose();
+            victim.treasure().stop();
         }
         entity.component(YukkuriComponents.MOUTH).set(Purpose.FIND, stack);
         relist();
         victim.treasure().relist();
         aftermath(entity, victim, "treasure");
+        // The one it belongs to loses it too, when that is someone else.
+        if (lent != null && !lent.owner().equals(victim.getUUID())) victim.treasure().tellOwner(lent, entity);
         Performances.play(entity, "joy.good_thing_found", Facts.of("thing_san"));
         GameplayLog.event(entity, "treasure", "snatched victim={} item={} held={} victimHeld={} holder=mouth",
                 victim.getUUID(), stack.getItem(), count(), victim.treasure().count());
@@ -901,13 +941,14 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
 
     public CompoundTag save() {
         var tag = new CompoundTag(); tag.putInt("Cooldown", cooldown);
-        if (borrowedFrom != null) tag.putUUID("Borrowed", borrowedFrom);
+        if (loan.owner() != null) tag.putUUID("Borrowed", loan.owner());
         return tag;
     }
     public void load(CompoundTag tag) {
         target = null; toy = null; playing = false; claimTicks = 0; lent = 0; itemStand.clear(); blockedDropAt = null; kept.clear();
         listedAt = NEVER; listed = List.of();
-        borrowedFrom = tag.hasUUID("Borrowed") ? tag.getUUID("Borrowed") : null;
+        loan.letGo(true, false);
+        if (tag.hasUUID("Borrowed")) loan.lend(tag.getUUID("Borrowed"), null, null);
         cooldown = Math.clamp(tag.getInt("Cooldown"), 0, 24000);
     }
 }

@@ -48,6 +48,16 @@ class MindMoodTest {
         assertEquals(plain.comfort() + .18f, owner.comfort(), 1e-3f);
     }
 
+    @Test void sorrowDampsTheStandingEase() {
+        var plain = new MindMood();
+        var owner = new MindMood();
+        for (int i = 0; i < 2400; i++) {
+            plain.advance(none().negative(.5f, "sad"), BOLD);
+            owner.advance(none().negative(.5f, "sad").content(.18f), BOLD);
+        }
+        assertEquals(plain.comfort() + .09f, owner.comfort(), 1e-3f);
+    }
+
     @Test void comfortFallsFastAndClimbsBackSlowly() {
         for (var t : new MindMood.Traits[] {BOLD, TIMID}) {
             var mood = new MindMood();
