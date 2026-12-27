@@ -48,6 +48,7 @@ public final class ClientRegistration {
             NeoForge.EVENT_BUS.addListener(ScreenEvent.Render.Pre.class, MuseumCapture::renderScreen);
             NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, ViewportEvent.ComputeFov.class, MuseumCapture::fov);
         }
+        PlaytestMarkClient.hookMonitoring();
         if (System.getProperty(ViewerTodo.PROPERTY) != null) {
             modBus.addListener(RegisterKeyMappingsEvent.class, ViewerScreen::keys);
             NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, ViewerScreen::tick);

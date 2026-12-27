@@ -1,12 +1,12 @@
 # 大型游具游戏接入
 
-选用[大型游具制作源](../../../standards/yukkuri-library/drafts/playgrounds/README.md)的四种平滑造型模型和澡盆的橙汁液面网格。`selected/<ID>/` 保存当前 `.bbmodel`、三角网格和贴图图集；`manifest.json` 登记制作输入、选用快照和运行文件指纹。
+选用[大型游具制作源](../../../standards/yukkuri-library/drafts/playgrounds/README.md)的四件游具和澡盆的橙汁液面网格。`selected/<ID>/` 保存当前 `.bbmodel`、三角网格和贴图图集；`manifest.json` 登记制作输入、选用快照和运行文件指纹。
 
 | ID | 用途与实际过程 |
 | --- | --- |
 | `ceramic_tunnel` | 从入口走入、穿过内部并从另一端离开 |
 | `yukkuri_slide` | 沿台阶登上平台，再顺斜板滑下 |
-| `yukkuri_trampoline` | 走上床面连续起跳、落地后离开；床面是 unit 2 独立部件，渲染时整体下压，床下静止锥面随之露出凹陷 |
+| `yukkuri_trampoline` | 走上床面连续起跳、落地后离开；床面是 unit 2 独立部件，渲染时整体下压，床下静止的同布斜面随之露出凹陷 |
 | `yukkuri_pool` | 橙汁澡盆（物品 ID 沿用 `yukkuri_pool`）：玩家用橙汁逐瓶加满，油库里经木凳、盆沿爬进去泡澡 |
 | `yukkuri_pool_juice` | 澡盆液面，不单独放置：unit 1–4 各为一档，画 unit 1..k 即 k 档满 |
 

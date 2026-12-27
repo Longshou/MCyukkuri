@@ -16,7 +16,7 @@
     "scripts/furniture_placement.py": "35b56786f483ed905ddf62321f87b0a9f41ea2d7",
     "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a",
     "standards/yukkuri-library/drafts/care-props/supplies.py": "16abc2cf188562df5ca503cf26078c2a83898e4e",
-    "standards/yukkuri-library/drafts/item-icons/draw.py": "b7925def509a65461b1a801b96ed16197f320e6e",
+    "standards/yukkuri-library/drafts/item-icons/draw.py": "20d4ed788987bc38382dc6a9a27e04200278a0a3",
     "standards/yukkuri-library/drafts/operation-tools/icons.py": "6646266b25c9d5adc4b4f69f36cbc89047888484"
   },
   "inputs": {
@@ -47,9 +47,9 @@
   ],
   "reads": {
     "files": {
-      "src/main/resources/assets/mcyukkuri/lang/en_us.json": "3dd259c9196c34e0581987ec6d9cd09f10ecd3a2",
-      "src/main/resources/assets/mcyukkuri/lang/ja_jp.json": "9555f5c2f28872e21451c297c7e5037934dc747f",
-      "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "b6020bb1496c96f622a9bca3371fd698ea39fd10"
+      "src/main/resources/assets/mcyukkuri/lang/en_us.json": "7e5bc1853e82b51feeeb78555258f2fbd8044e12",
+      "src/main/resources/assets/mcyukkuri/lang/ja_jp.json": "9d8d7961cb6d8d550e586d9ccea3432952641bde",
+      "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "b995f8f53fe5d25f32fb0cf6d5cdcb20f60ac090"
     }
   },
   "listed": {
@@ -68,7 +68,7 @@
     "src/main/resources/assets/mcyukkuri/sounds/voice": "6a8c26d5fb4a",
     "src/main/resources/assets/mcyukkuri/sounds/voice/native": "e380b3be7138",
     "src/main/resources/assets/mcyukkuri/sounds/voice/native112": "d89dedb5c3fe",
-    "src/main/resources/assets/mcyukkuri/sounds/voice/original": "8df169cdc28f",
+    "src/main/resources/assets/mcyukkuri/sounds/voice/original": "bb231f3b3a46",
     "src/main/resources/assets/mcyukkuri/textures": "e94c6208c418",
     "src/main/resources/assets/mcyukkuri/textures/block": "5066ab3e5242",
     "src/main/resources/assets/mcyukkuri/textures/effects": "0a26722fc80a",
@@ -139,7 +139,7 @@
     "src/main/resources/assets/mcyukkuri/yukkuri_props": "49529879ff26",
     "src/main/resources/assets/mcyukkuri/yukkuri_wounds": "341eee39af61",
     "src/main/resources/assets/mcyukkuri/yukkuri_wounds/hair": "edbc645d234a",
-    "src/main/resources/data/mcyukkuri": "93d83e891943",
+    "src/main/resources/data/mcyukkuri": "af018daeaaa0",
     "src/main/resources/data/mcyukkuri/advancement": "3fe61211f371",
     "src/main/resources/data/mcyukkuri/advancement/recipes": "abb4635f7eea",
     "src/main/resources/data/mcyukkuri/advancement/recipes/care": "ea0ff0d36921",
@@ -177,7 +177,6 @@
     "src/main/resources/data/mcyukkuri/worldgen/template_pool/village/savanna": "9775783dcd90",
     "src/main/resources/data/mcyukkuri/worldgen/template_pool/village/snowy": "9775783dcd90",
     "src/main/resources/data/mcyukkuri/worldgen/template_pool/village/taiga": "9775783dcd90",
-    "src/main/resources/data/mcyukkuri/yukkuri_body": "4e7e442eb596",
     "src/main/resources/data/mcyukkuri/yukkuri_names": "43850d7d69a0"
   },
   "producers": {}

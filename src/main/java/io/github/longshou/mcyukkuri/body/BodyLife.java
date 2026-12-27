@@ -433,6 +433,8 @@ public final class BodyLife {
             if(entity.isAlive())entity.mind().wounded(entity.fightsOn(),hit.source().getEntity(),loss);
             // Human staff never break a bystander by their own violence; the player still can.
             witnessInjury(hit.source().getEntity() instanceof HumanNpc,hit.source().getEntity(),loss);
+        }else if(!settled&&entity.operations().settlingFlick()&&entity.isAlive()){
+            entity.mind().wounded(entity.fightsOn(),hit.source().getEntity(),loss);
         }
         if(outcome!=InjuryModel.Outcome.NONE){
             coreHurt=true;
