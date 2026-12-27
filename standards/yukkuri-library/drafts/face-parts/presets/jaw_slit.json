@@ -20,12 +20,12 @@
     "face_blush_right": "expressions/parts/088dd556db919dec1f3b.png",
     "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
     "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
-    "face_mouth": "drafts/face-parts/parts/83c23d6ba384549ceaee.png",
+    "face_mouth": "drafts/face-parts/parts/d137de316078363113d2.png",
     "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
   },
   "open_mouth": true,
   "status": "draft",
   "origin": "project design",
   "mark": "vein",
-  "fang_mouth": "drafts/face-parts/parts/6beb11a5988355ff55e6.png"
+  "fang_mouth": "drafts/face-parts/parts/220d7b0520c4d6d58a80.png"
 }
