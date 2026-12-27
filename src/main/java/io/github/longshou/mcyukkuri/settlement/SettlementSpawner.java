@@ -27,6 +27,7 @@ import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
@@ -73,17 +74,25 @@ public final class SettlementSpawner {
             return;
         }
         // Roll aquatic Marisa here instead of chunkgen finalizeSpawn, because neighbour chunks are now loaded and calm water is readable.
-        if (seed.getVariant() == YukkuriVariant.MARISA && seed.subspecies().kind() == SubspeciesLife.Kind.NORMAL) {
-            var bank = calmWaterBank(level, seed.blockPosition(), 10);
-            if (bank != null) {
-                var biome = level.getBiome(seed.blockPosition());
-                int oneIn = biome.is(Biomes.RIVER) || biome.is(Biomes.SWAMP) ? 2 : 4;
-                if (seed.getRandom().nextInt(oneIn) == 0)
-                    seed.subspecies().set(SubspeciesLife.Kind.AQUATIC_MARISA, SubspeciesLife.Congenital.NORMAL);
+        // Aquatic families use their own spatial spacing so a land group elsewhere in the same 128x128 tile never starves a river or lake.
+        BlockPos bank = seed.getVariant() == YukkuriVariant.MARISA ? calmWaterBank(level, seed.blockPosition(), 16) : null;
+        if (seed.getVariant() == YukkuriVariant.MARISA && seed.subspecies().kind() == SubspeciesLife.Kind.NORMAL && bank != null) {
+            var biome = level.getBiome(seed.blockPosition());
+            int oneIn = biome.is(Biomes.RIVER) || biome.is(Biomes.SWAMP) ? 2 : 3;
+            if (seed.getRandom().nextInt(oneIn) == 0)
+                seed.subspecies().set(SubspeciesLife.Kind.AQUATIC_MARISA, SubspeciesLife.Congenital.NORMAL);
+        }
+        if (seed.profile().aquatic()) {
+            if (bank != null && level.getEntitiesOfClass(YukkuriEntity.class, new AABB(bank).inflate(64),
+                    y -> y != seed && y.profile().aquatic()).isEmpty()) {
+                var aqua = spawnAquaticFamily(level, bank, seed);
+                if (aqua.isEmpty()) seatIfAquatic(seed);
+                return;
             }
+            seatIfAquatic(seed);
+            return;
         }
         if (!SettlementData.get(level).discover(seed.blockPosition(), YukkuriConfig.DISCOVER_REGION_SIZE.get())) {
-            seatIfAquatic(seed);
             return;
         }
         int spacing = YukkuriConfig.SETTLEMENT_MIN_SPACING.get();
@@ -96,23 +105,12 @@ public final class SettlementSpawner {
             if (roll < YukkuriConfig.FAMILY_CHANCE.get()) preset = Preset.FAMILY;
             else if (roll < Math.min(100, YukkuriConfig.FAMILY_CHANCE.get() + YukkuriConfig.BANDIT_CHANCE.get())) preset = Preset.BANDITS;
         }
-        if (preset == Preset.FAMILY && seed.profile().aquatic()) {
-            var aqua = spawnAquaticFamily(level, seed.blockPosition(), seed);
-            if (aqua.isEmpty()) seatIfAquatic(seed);
-            return;
-        }
         if (preset == Preset.FOREST || preset == Preset.FOREST_LED) {
             var built = spawnNaturalSettlement(level, seed.blockPosition(), preset, seed);
             if (!built.isEmpty()) return;
             preset = Preset.FAMILY;
-            if (seed.profile().aquatic()) {
-                var aqua = spawnAquaticFamily(level, seed.blockPosition(), seed);
-                if (aqua.isEmpty()) seatIfAquatic(seed);
-                return;
-            }
         }
         spawn(level, seed.blockPosition(), preset, seed);
-        seatIfAquatic(seed);
     }
     private static void seatIfAquatic(YukkuriEntity seed) {
         if (seed.profile().aquatic() && !seed.isPassenger()) DomainHooks.spawned(seed, "settlement");
@@ -485,7 +483,8 @@ public final class SettlementSpawner {
         for (var p : BlockPos.betweenClosed(origin.offset(-radius, -3, -radius), origin.offset(radius, 3, radius))) {
             if (!level.hasChunkAt(p)) continue;
             var fs = level.getFluidState(p);
-            if (!fs.is(FluidTags.WATER) || !fs.isSource() || !level.getFluidState(p.above()).isEmpty()) continue;
+            if (!fs.is(FluidTags.WATER) || !fs.isSource() || fs.getFlow(level, p).lengthSqr() >= 1e-4
+                    || !level.getFluidState(p.above()).isEmpty()) continue;
             if (!level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()) continue;
             for (var dir : Direction.Plane.HORIZONTAL) {
                 var bank = p.relative(dir);
@@ -501,12 +500,10 @@ public final class SettlementSpawner {
         return best;
     }
     /** Spawns an aquatic Marisa couple (+ 0-2 young) seated on calm water with a bank; no terrestrial cave required. */
-    private static List<YukkuriEntity> spawnAquaticFamily(ServerLevel level, BlockPos origin, YukkuriEntity seed) {
-        var bank = calmWaterBank(level, origin, 10);
-        if (bank == null) return List.of();
+    private static List<YukkuriEntity> spawnAquaticFamily(ServerLevel level, BlockPos bank, YukkuriEntity seed) {
         int children = ModRandom.world(level).nextInt(3);
         int cap = Math.min(YukkuriConfig.LOCAL_SPAWN_CAP.get(), FamilyConfig.POPULATION_CAP.get());
-        if (FamilyData.get(level).population(level, origin) + 2 + children - 1 > cap) return List.of();
+        if (FamilyData.get(level).population(level, bank) + 2 + children - 1 > cap) return List.of();
         var second = ModEntities.MARISA.get().create(level);
         if (second == null) return List.of();
         second.subspecies().set(SubspeciesLife.Kind.AQUATIC_MARISA, SubspeciesLife.Congenital.NORMAL);

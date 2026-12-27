@@ -22,6 +22,8 @@ import io.github.longshou.mcyukkuri.social.PlacedTreasureEntity;
 import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 
 public final class ModEntities {
@@ -100,12 +102,28 @@ public final class ModEntities {
         for (var variant : YukkuriVariant.values()) {
             if (!variant.naturalSpawn()) continue;
             event.register(forVariant(variant), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                    (entityType, level, reason, pos, random) -> YukkuriConfig.NATURAL_SPAWNS.get()
-                            && level.getRawBrightness(pos, 0) > 8
-                            && level.getBlockState(pos.below()).is(BlockTags.ANIMALS_SPAWNABLE_ON)
-                            && level.getFluidState(pos).isEmpty()
-                            && level.getLevel().getEntitiesOfClass(YukkuriEntity.class,
-                                    new AABB(pos).inflate(32)).size() < YukkuriConfig.LOCAL_SPAWN_CAP.get(),
+                    (entityType, level, reason, pos, random) -> {
+                        if (!YukkuriConfig.NATURAL_SPAWNS.get() || level.getRawBrightness(pos, 0) <= 8
+                                || !level.getFluidState(pos).isEmpty()) return false;
+                        var below = level.getBlockState(pos.below());
+                        boolean waterBiome = variant == YukkuriVariant.MARISA && (level.getBiome(pos).is(Biomes.RIVER) || level.getBiome(pos).is(Biomes.SWAMP));
+                        boolean groundOk = below.is(BlockTags.ANIMALS_SPAWNABLE_ON)
+                                || waterBiome && (below.is(BlockTags.DIRT) || below.is(BlockTags.SAND)
+                                        || below.is(Blocks.GRAVEL) || below.is(Blocks.CLAY) || below.is(Blocks.MUD));
+                        if (!groundOk) return false;
+                        if (waterBiome) {
+                            return level.getLevel().getEntitiesOfClass(YukkuriEntity.class, new AABB(pos).inflate(64),
+                                    y -> y.profile().aquatic()).isEmpty()
+                                    && level.getLevel().getEntitiesOfClass(YukkuriEntity.class, new AABB(pos).inflate(24)).size()
+                                            < YukkuriConfig.LOCAL_SPAWN_CAP.get();
+                        }
+                        if (variant.isPredator()) {
+                            return level.getLevel().getEntitiesOfClass(YukkuriEntity.class,
+                                    new AABB(pos).inflate(32)).size() < YukkuriConfig.LOCAL_SPAWN_CAP.get();
+                        }
+                        return level.getLevel().getEntitiesOfClass(YukkuriEntity.class,
+                                new AABB(pos).inflate(56)).isEmpty();
+                    },
                     RegisterSpawnPlacementsEvent.Operation.REPLACE);
         }
     }
