@@ -1,31 +1,41 @@
 package io.github.longshou.mcyukkuri.social;
 
+import io.github.longshou.mcyukkuri.entity.SpeciesTraits;
+import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
+import io.github.longshou.mcyukkuri.life.HungryBeg;
 import io.github.longshou.mcyukkuri.social.PersonMath.Answer;
 import io.github.longshou.mcyukkuri.social.PersonMath.Attitude;
 import io.github.longshou.mcyukkuri.social.PersonMath.Reading;
+import io.github.longshou.mcyukkuri.status.StruckStance;
+import java.util.EnumMap;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import static io.github.longshou.mcyukkuri.social.PersonMath.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PersonMathTest {
-    private static Attitude judge(double wary, double quiet, double familiar, double bold, double care, double offered) {
-        return attitude(new Reading(wary, quiet, familiar, bold, bold, care, offered, 5), null);
+    private static Attitude judge(double wary, double quiet, double familiar, double bold, double care, double insolence,
+                                  double begCourage, boolean harmed, boolean owned, boolean stray) {
+        return attitude(new Reading(wary, quiet, familiar, bold, bold, care, 5, insolence, begCourage, harmed, owned, stray), null);
     }
 
     @Test void theSamePersonIsMetByWhatEachBodyIs() {
-        assertEquals(Attitude.KEEP_OFF, judge(.85, 0, 0, .1, 0, 0));
-        assertEquals(Attitude.WARY, judge(.55, 0, 0, .6, 0, 0));
-        assertEquals(Attitude.CURIOUS, judge(.2, 0, 0, .8, 0, 0));
-        assertEquals(Attitude.EASY, judge(.1, 0, 1, .5, 0, 0));
-        assertEquals(Attitude.GUARD, judge(.6, 0, 0, .7, .9, 0));
-        assertEquals(Attitude.KEEP_OFF, judge(.9, 0, 0, .1, .4, 0));
-        assertEquals(Attitude.INGRATIATE, judge(.4, 0, 0, .4, 0, .9));
+        assertEquals(Attitude.KEEP_OFF, judge(.85, 0, 0, .1, 0, 0, -1, false, false, false));
+        assertEquals(Attitude.KEEP_OFF, judge(.72, 0, 0, .5, 0, 0, -1, false, false, false));
+        assertEquals(Attitude.WARY, judge(.35, 0, 0, .85, 0, 0, -1, false, false, false));
+        assertEquals(Attitude.EASY, judge(.1, 0, 1, .5, 0, 0, -1, false, false, false));
+        assertEquals(Attitude.EASY, judge(.2, 0, 0, .5, 0, 0, -1, false, true, false));
+        assertEquals(Attitude.GUARD, judge(.6, 0, 0, .7, .9, 0, -1, false, false, false));
+        assertEquals(Attitude.KEEP_OFF, judge(.9, 0, 0, .1, .4, 0, -1, false, false, false));
+        assertEquals(Attitude.INSOLENT, judge(.55, 0, 0, .9, 0, .9, -1, false, false, false));
+        assertNotEquals(Attitude.INSOLENT, judge(.55, 0, 0, .9, 0, .9, -1, true, false, false));
+        assertNotEquals(Attitude.INSOLENT, judge(.2, 0, 0, .9, 0, .9, -1, false, true, false));
     }
 
     @Test void aPersonWhoDoesNothingIsGrownUsedTo() {
         assertTrue(room(.85, 1) < room(.85, 0) / 2 + 1);
         assertTrue(alert(.85, 1, 3) < alert(.85, 0, 3));
-        assertNotEquals(Attitude.KEEP_OFF, judge(.7, 1, 0, .5, 0, 0));
+        assertNotEquals(Attitude.KEEP_OFF, judge(.7, 1, 0, .7, 0, 0, -1, false, false, false));
         assertTrue(settling(.1) > settling(.9));
     }
 
@@ -47,12 +57,11 @@ class PersonMathTest {
         assertTrue(ease(.9, .8) < .4);
     }
 
-    /** On the edge between two attitudes the one it takes holds. */
     @Test void anAttitudeDoesNotFlicker() {
         Attitude held = null;
         int turns = 0;
         for (int i = 0; i < 40; i++) {
-            var next = attitude(new Reading(.62 + (i % 2) * .02, 0, 0, .45, .45, 0, 0, 5), held);
+            var next = attitude(new Reading(.62 + (i % 2) * .02, 0, 0, .45, .45, 0, 5), held);
             if (held != null && next != held) turns++;
             held = next;
         }
@@ -77,11 +86,9 @@ class PersonMathTest {
         long full = advanceQuiet(partial, 1, true, settle);
         assertEquals(settle, full);
         assertFalse(activeHarm(true, (double) full / settle));
-        // Losing sight/hearing of the harmer or cooling quiet below 1 ends/reopens harm accordingly.
         assertFalse(activeHarm(false, 0));
         long cooled = advanceQuiet(full, 10, false, settle);
         assertTrue(activeHarm(true, (double) cooled / settle));
-        // A fresh blow or rush resets quietTicks to 0.
         assertTrue(activeHarm(true, 0));
     }
 
@@ -100,12 +107,14 @@ class PersonMathTest {
         assertTrue(settling(.5, Disposition.Group.WILD) > settling(.5, Disposition.Group.STRAY));
         assertTrue(settling(.5, Disposition.Group.STRAY) > settling(.5, Disposition.Group.OWNED));
 
-        var timidEmpty = new Reading(.45, 0, 0, .15, .15, 0, 0, 4, 1.0, 0, false, false);
-        assertEquals(Attitude.INGRATIATE, attitude(timidEmpty, null));
-        var ownedEmpty = new Reading(.45, 0, 0, .15, .15, 0, 0, 4, 1.0, 0, false, true);
-        assertNotEquals(Attitude.INGRATIATE, attitude(ownedEmpty, null));
-        var harmed = new Reading(.30, 0, 0, .80, .80, 0, 0, 4, .10, 0, true, false);
-        assertNotEquals(Attitude.CURIOUS, attitude(harmed, null));
+        // Timid and shy share one avoiding response; no separate ingratiate/fawn branch remains.
+        assertEquals(Attitude.KEEP_OFF, judge(.55, 0, 0, .15, 0, 0, -1, false, false, false));
+        assertEquals(Answer.AVOID, answer(Attitude.KEEP_OFF, -1, false));
+        assertEquals(Answer.BEG, answer(Attitude.WARY, .25, false));
+        assertEquals(Answer.AVOID, answer(Attitude.KEEP_OFF, .25, true));
+        assertEquals(Answer.INSULT, answer(Attitude.INSOLENT, -1, false));
+        assertEquals(Answer.WATCH, answer(Attitude.WARY, -1, false));
+        assertEquals(Answer.GREET, answer(Attitude.EASY, -1, false));
 
         assertTrue(harmRank("struck_me") > harmRank("struck_kin"));
         assertTrue(harmRank("struck_kin") > harmRank("struck_friend"));
@@ -114,14 +123,71 @@ class PersonMathTest {
         assertTrue(harmRank("struck_peer") > harmRank("stranger_near"));
     }
 
-    @Test void everyBodyAnswersAPersonByWhatItIs() {
-        assertEquals(Answer.SLIP, answer(Attitude.KEEP_OFF, true, true));
-        assertEquals(Answer.BEG, answer(Attitude.WARY, true, false));
-        assertEquals(Answer.SHOW_OFF, answer(Attitude.EASY, false, true));
-        assertEquals(Answer.CURIOUS, answer(Attitude.CURIOUS, false, false));
-        assertEquals(Answer.WARY, answer(Attitude.WARY, false, false));
-        assertEquals(Answer.WARY, answer(Attitude.GUARD, false, false));
-        assertEquals(Answer.GREET, answer(Attitude.EASY, false, false));
+    @Test void continuousCurvesDifferWithoutStepJumps() {
+        assertTrue(retreatPace(.9, .9) > retreatPace(.5, .5));
+        assertTrue(cryChance(.9, .8) > cryChance(.4, .2));
+        assertTrue(lookBackChance(.4, .9) > lookBackChance(.9, .2));
+        assertTrue(startleBeat(.2) > startleBeat(.9));
+        assertTrue(Double.isNaN(watchCloserStop(.5, .5, .7, false, false)));
+        assertTrue(Double.isNaN(watchCloserStop(.95, .95, .3, true, false)));
+        assertTrue(Double.isFinite(watchCloserStop(.92, .90, .48, false, false)));
+    }
+
+    @Test void drawnWildPopulationMostlyAvoidsAndBegsOnlyWhenStarving() {
+        YukkuriVariant[] species = {
+            YukkuriVariant.REIMU, YukkuriVariant.MARISA, YukkuriVariant.ALICE, YukkuriVariant.CHEN,
+            YukkuriVariant.PATCHOULI, YukkuriVariant.MYON, YukkuriVariant.REMILIA, YukkuriVariant.FLANDRE
+        };
+        var fed = countPopulation(species, 90f, false, false, 0);
+        var fedFood = countPopulation(species, 90f, true, false, 0);
+        var hungry = countPopulation(species, 20f, false, false, 0);
+        var starving = countPopulation(species, 10f, false, false, 0);
+        var starvingFood = countPopulation(species, 10f, true, false, 0);
+        var trusted = countPopulation(species, 90f, false, false, 20);
+        System.out.println("POP200 fed=" + fed + " fedFood=" + fedFood
+                + " hungry20=" + hungry + " starving10=" + starving + " starving10Food=" + starvingFood
+                + " trusted20=" + trusted);
+
+        assertTrue(fed.getOrDefault(Answer.AVOID, 0) >= 150, "most fed wild bodies avoid: " + fed);
+        assertEquals(0, fed.getOrDefault(Answer.BEG, 0), "fed wild never begs");
+        assertEquals(0, fedFood.getOrDefault(Answer.BEG, 0), "fed wild never begs even for held food");
+        assertEquals(0, fed.getOrDefault(Answer.GREET, 0), "ordinary wild never greets");
+        assertTrue(fed.getOrDefault(Answer.INSULT, 0) >= 1 && fed.getOrDefault(Answer.INSULT, 0) <= 25,
+                "insolent wild is exceptional: " + fed);
+        assertTrue(starving.getOrDefault(Answer.BEG, 0) >= 50, "starving bold enough beg: " + starving);
+        assertTrue(starvingFood.getOrDefault(Answer.BEG, 0) > starving.getOrDefault(Answer.BEG, 0),
+                "held food draws more starving bodies to beg");
+        assertTrue(trusted.getOrDefault(Answer.GREET, 0) >= 180, "built trust changes wild for good: " + trusted);
+    }
+
+    private static EnumMap<Answer, Integer> countPopulation(YukkuriVariant[] species, float nutrition,
+                                                            boolean holdingFood, boolean hasFoodNearby, int closeness) {
+        var counts = new EnumMap<Answer, Integer>(Answer.class);
+        for (int i = 0; i < 200; i++) {
+            var variant = species[i % species.length];
+            var id = new UUID(0x1227_0000_0000_0000L + i, 0xCAFE_0000L + i * 31L);
+            var bp = YukkuriPersonality.BirthProfile.wild(id, variant, false, io.github.longshou.mcyukkuri.subspecies.SubspeciesLife.Kind.NORMAL);
+            var t = new Temperament(bp.intelligence(), bp.friendliness(), bp.boldness(), bp.attachment(), bp.selfControl());
+            var st = SpeciesTraits.of(variant);
+            var lean = Disposition.SpeciesLean.of(st.provoke(), st.bullied(), st.affection(), st.might(), st.chore());
+            double esteem = Math.clamp(48 + .28 * (bp.boldness() - 50) - .18 * (bp.friendliness() - 50), 32, 72);
+            var in = new Disposition.Inputs(t, Disposition.Group.WILD, lean, 1.0, closeness, 0, false, false,
+                    esteem, 0, 1.0, 0, 0, Disposition.Target.PERSON, false);
+            var disp = Disposition.reckon(in);
+            double beg = HungryBeg.weigh(nutrition, disp.guard(), bp.boldness(), holdingFood, hasFoodNearby, false);
+            var reading = new Reading(disp.guard(), 0, Temperament.ramp(closeness, 0, Disposition.settleCloseness(Disposition.Group.WILD)),
+                    bp.boldness() / 100.0, t.curious(), 0, 5, disp.insolence(), beg, false, false, false);
+            var ans = answer(attitude(reading, null), beg, false);
+            counts.merge(ans, 1, Integer::sum);
+        }
+        return counts;
+    }
+
+    @Test void insolentBullyBreaksIntoPleaWhenStruck() {
+        var marisa = new Temperament(45, 18, 90, 22, 18);
+        var struck = new StruckStance.Inputs(marisa, 20, 25, .9, 1, 10,
+                io.github.longshou.mcyukkuri.status.Identity.WILD_FAMILY, false, 0, true, false, true, false, 0, 0, 0);
+        assertEquals(StruckStance.PLEAD, StruckStance.decide(struck));
     }
 
     @Test void followingIsBeingWalkedAfterForAWhile() {

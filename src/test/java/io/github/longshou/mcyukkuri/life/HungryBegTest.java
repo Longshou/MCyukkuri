@@ -72,5 +72,21 @@ class HungryBegTest {
         assertEquals("ask_food", HungryBeg.holdEvent(HungryBeg.Stance.PLEAD, true, true));
         assertEquals("ask_food", HungryBeg.holdEvent(HungryBeg.Stance.CLOSE, true, true));
         assertEquals("forage_beg_giveup", HungryBeg.giveUpEvent());
+        assertEquals("person_insolent_food", HungryBeg.holdEvent(HungryBeg.Stance.CLOSE, false, true, true));
+    }
+
+    @Test
+    void weighRequiresHungerNoLooseFoodAndOvercomesFear() {
+        assertTrue(HungryBeg.weigh(30f, 0.0, 90, true, false, false) <= 0, "not hungry never begs");
+        assertTrue(HungryBeg.weigh(90f, 0.0, 90, true, false, false) <= 0, "fed never begs");
+        assertTrue(HungryBeg.weigh(5f, 0.1, 90, true, true, false) <= 0, "loose food found nearby beats begging");
+        assertTrue(HungryBeg.weigh(5f, 0.1, 90, true, false, true) <= 0, "harmed body never begs");
+        assertTrue(HungryBeg.weigh(10f, 0.85, 20, false, false, false) <= 0, "timid starving avoids empty-handed");
+        assertTrue(HungryBeg.weigh(10f, 0.55, 80, false, false, false) > 0, "bold starving overcomes fear");
+        assertTrue(HungryBeg.weigh(12f, 0.72, 50, true, false, false) > 0, "held food tips starving balance");
+        assertTrue(HungryBeg.weigh(12f, 0.72, 50, false, false, false) <= 0, "same starving body avoids empty-handed");
+
+        var cautious = HungryBeg.plan(new HungryBeg.Context(12, 90, 20, 40, 50, 20, true));
+        assertTrue(cautious.stagePauseTicks() > 0 && cautious.stageWalkTicks() < 80);
     }
 }

@@ -1111,7 +1111,7 @@ add('pred_toilet', 'meadow', '捕食种上厕所与地面排便', '捕食种上�
                forbid=[r'\[body\][^\n]* in wall', r'\[body\][^\n]* death settled']))
 
 
-_PA_NAMES = ('curious', 'owned', 'clever', 'cocky', 'wild_shy', 'timid_stray')
+_PA_NAMES = ('wild_mom', 'wild_dad', 'wild_baby', 'wild_shy', 'wild_insolent', 'wild_starving', 'stray', 'owned')
 _PA_IDS = {name: uid('person_attitudes', name) for name in _PA_NAMES}
 _PA_TXT = {name: _uuid_text('person_attitudes', name) for name in _PA_NAMES}
 
@@ -1125,84 +1125,81 @@ def _pa_steps(start_tick, x0, z0, x1, z1, speed_bps):
 
 
 def _person_attitudes_verify(log):
-    run_at = log.find('MCYATT_RUN_BEGIN')
-    if run_at < 0:
-        return 'missing MCYATT_RUN_BEGIN marker'
-    walk_window = log[:run_at]
+    food_at = log.find('MCYATT_FOOD_BEGIN')
+    strike_at = log.find('MCYATT_STRIKE_BEGIN')
+    if food_at < 0 or strike_at < 0:
+        return 'missing MCYATT_FOOD_BEGIN or MCYATT_STRIKE_BEGIN marker'
+    walk_window = log[:food_at]
     if re.search(r'\[person\][^\n]* person stirs why=rush ', walk_window):
         return 'normal walk (4.3 b/s) triggered a rush stir'
-    run_window = log[run_at:]
-    if not re.search(r'\[person\][^\n]* person stirs why=rush ', run_window):
-        return 'sprint (5.6 b/s) did not trigger a rush stir'
-    # Those the walk reaches notice and answer, none with nothing and not all alike. They go on living: one may be out of talking
-    # distance when the person arrives.
+    # Wild avoidance is the normal case: ordinary wild members avoid, while the insolent one insults and the owned one greets.
     answers = {}
     for who, answer in re.findall(r'\[social\][^\n]*uuid=(\S+) [^\n]*human meet target=\S+ answer=(\w+)', walk_window):
         answers.setdefault(who, answer)
-    missing = [name for name, text in _PA_TXT.items() if text not in answers]
-    if len(missing) > 1:
-        return f'these never turned to answer the person who walked up: {missing}'
-    if len(set(answers.values())) < 3:
-        return f'expected at least three different answers, got {answers}'
-    if sum(answer == 'SLIP' for answer in answers.values()) > 2:
-        return f'no more than two of the six should slip away, got {answers}'
-    again = walk_window.find('MCYATT_AGAIN')
-    if again < 0 or not re.search(r'\[social\][^\n]* human sign target=', walk_window[again:]):
-        return 'nobody gave the small sign to the person coming up again'
+    wild_ordinary = ('wild_mom', 'wild_dad', 'wild_baby', 'wild_shy')
+    avoided = sum(answers.get(_PA_TXT[n]) == 'AVOID' for n in wild_ordinary)
+    if avoided < 2:
+        return f'expected ordinary wild family members to avoid, got { {k: answers.get(_PA_TXT[k]) for k in _PA_NAMES} }'
+    if answers.get(_PA_TXT['wild_insolent']) != 'INSULT':
+        return f'expected wild_insolent to insult, got {answers.get(_PA_TXT["wild_insolent"])}'
+    if answers.get(_PA_TXT['owned']) != 'GREET':
+        return f'expected owned to greet, got {answers.get(_PA_TXT["owned"])}'
+    # After food is held out, the starving one should pluck up courage to beg.
+    if not re.search(rf'\[forage\][^\n]*uuid={_PA_TXT["wild_starving"]}[^\n]*hungry beg started', log[food_at:]):
+        return 'wild_starving never began begging after food was held out'
+    # After the blow on the insolent one, its courage collapses into crying/begging or flight with person_insolent_struck.
+    if not re.search(rf'\[threat\][^\n]*uuid={_PA_TXT["wild_insolent"]}[^\n]*struck stance=(?:PLEAD|FLEE)', log[strike_at:]):
+        return 'wild_insolent did not collapse into PLEAD or FLEE when struck'
     return None
 
 
-# Up to talking distance of all six, a stay, a walk away, then a run back in and a blow.
-_pa_walk = _pa_steps(60, 0, 12, 0, 1.5, 4.3)
-_pa_leave = _pa_steps(260, 0, 1.5, 0, 12, 4.3)
-# Away long enough to count as coming up anew; it walks up to the owned one, wherever it has got to.
-_pa_back = [(530 + i, f'execute at @e[tag={tag("pa_owned")},limit=1] positioned ~ ~ ~{12 - i * .215:.3f} run yukkuri scenario tool_operator step')
-            for i in range(1, 50)]
-# The run goes at the cocky one, wherever it has got to.
-_pa_run = [(620 + i, f'execute at @e[tag={tag("pa_cocky")},limit=1] positioned ~ ~ ~{8 - i * .28:.2f} run yukkuri scenario tool_operator step')
-           for i in range(1, 24)]
-add('person_attitudes', 'meadow', '林边草地六种性情与身份面对你：走近、跑近与挨打', '六种态度面对你',
-    '林边开阔草地上站着六只性格与身份不同的油库里：友善好奇的流浪灵梦、有主有礼貌的妖梦、机灵警惕的野生爱丽丝、嚣张嘴臭的野生魔理沙、胆小怕生的野生帕秋莉、胆小想讨好的流浪橙。'
-    '你走到它们说话的距离，它们先停下转过身看你，再按各自的性情打招呼、凑近、讨食、显摆、戒备或溜开。'
-    '待一会儿、走开过十来秒再走回来、疾跑冲过去，再空手轻打嚣张的魔理沙一下，看它们各自怎样。',
-    '约 30 秒，按步骤操作', [
-        yk('reimu', -4.5, 0, 'pa_curious', uuid=_PA_IDS['curious'], label='友善好奇·流浪', nutrition=90, energy=95, social_wait=0,
-           boldness=75, friendliness=85, intelligence=75, self_control=60, attachment=65, yaw=0, lead=True,
+# Step 1: normal walk up toward the wild family in the grass; Step 2: stand still; Step 3: hold food; Step 4: strike the insolent one.
+_pa_walk = _pa_steps(60, 0, 12, 0, 2.2, 4.3)
+_pa_kin = f'Mother:{uuid_nbt(_PA_IDS["wild_mom"])},Father:{uuid_nbt(_PA_IDS["wild_dad"])}'
+add('person_attitudes', 'meadow', '野生一家、嚣张油、饿急油与流浪/有主对照', '遇人态度：野生躲避为主',
+    '草坡窝前住着一家野生油库里（父母与孩子、一只胆小帕秋莉，数值按野生常态抽取），旁有嚣张的野生魔理沙和饿极的野生橙；右侧略远是流浪爱丽丝与有主妖梦。'
+    '正常走近时多数野生油会避开、回窝或躲到亲油身后；嚣张的会骂「粪人类／粪奴隶」，饿极的在没找到食物时才鼓起勇气分段讨食；有主的礼貌问候，流浪的保持较近距离观望。',
+    '约 45 秒，按步骤操作', [
+        *shed(0, -6, half=2),
+        block(0, 0, -6, 'mcyukkuri:straw_nest[facing=south]'),
+        'fill ~-4 ~ ~-4 ~4 ~ ~1 minecraft:short_grass keep',
+        yk('reimu', -1.2, -2.6, 'pa_wild_mom', uuid=_PA_IDS['wild_mom'], label='野生母油', social_wait=0,
+           boldness=48, friendliness=54, intelligence=52, self_control=55, attachment=72, yaw=0, lead=True,
+           kin=f'Partner:{uuid_nbt(_PA_IDS["wild_dad"])}', **pair_ready()),
+        yk('reimu', 1.2, -2.4, 'pa_wild_dad', uuid=_PA_IDS['wild_dad'], label='野生父油', social_wait=0,
+           boldness=64, friendliness=46, intelligence=56, self_control=49, attachment=64, yaw=0,
+           kin=f'Partner:{uuid_nbt(_PA_IDS["wild_mom"])}', **pair_ready()),
+        yk('reimu', -0.2, -3.2, 'pa_wild_baby', uuid=_PA_IDS['wild_baby'], stage='child', label='野生小油', nutrition=85, energy=95, social_wait=0,
+           boldness=34, friendliness=58, intelligence=42, self_control=48, attachment=78, yaw=0, kin=_pa_kin),
+        yk('patchouli', -3.2, -1.2, 'pa_wild_shy', uuid=_PA_IDS['wild_shy'], label='胆小·野生', nutrition=82, energy=95, social_wait=0,
+           boldness=24, friendliness=50, intelligence=62, self_control=60, attachment=55, yaw=0),
+        yk('marisa', 2.8, -0.8, 'pa_wild_insolent', uuid=_PA_IDS['wild_insolent'], label='嚣张·野生', nutrition=85, energy=95, social_wait=0,
+           boldness=90, friendliness=16, intelligence=45, self_control=18, attachment=22, yaw=0),
+        yk('chen', 0.2, -0.2, 'pa_wild_starving', uuid=_PA_IDS['wild_starving'], label='饿极·野生', nutrition=12, energy=90, social_wait=0,
+           boldness=50, friendliness=52, intelligence=46, self_control=42, attachment=55, yaw=0),
+        yk('alice', 6.2, 1.0, 'pa_stray', uuid=_PA_IDS['stray'], label='流浪', nutrition=82, energy=95, social_wait=0,
+           boldness=52, friendliness=55, intelligence=62, self_control=60, attachment=55, yaw=-30,
            extra='YukkuriPet:{TownRoots:1b}'),
-        yk('myon', -1.8, -1.5, 'pa_owned', uuid=_PA_IDS['owned'], label='有主礼貌', nutrition=90, energy=95, social_wait=0,
-           boldness=55, friendliness=75, intelligence=65, self_control=85, attachment=75, yaw=0),
+        yk('myon', 5.0, 2.2, 'pa_owned', uuid=_PA_IDS['owned'], label='有主礼貌', nutrition=85, energy=95, social_wait=0,
+           boldness=55, friendliness=75, intelligence=65, self_control=85, attachment=75, yaw=-45),
         f'data modify entity {sel("pa_owned")} {OWNED} set value {{Use:"companion",OwnerKind:"npc",Owner:{uuid_nbt(uid("person_attitudes", "keeper"))}}}',
-        yk('alice', 1.8, -1.5, 'pa_clever', uuid=_PA_IDS['clever'], label='机灵谨慎·野生', nutrition=90, energy=95, social_wait=0,
-           boldness=55, friendliness=50, intelligence=92, self_control=70, attachment=45, yaw=0),
-        yk('marisa', 4.5, 0, 'pa_cocky', uuid=_PA_IDS['cocky'], label='嚣张嘴臭·野生', nutrition=90, energy=95, social_wait=0,
-           boldness=92, friendliness=18, intelligence=45, self_control=20, attachment=20, yaw=0),
-        yk('patchouli', -3.0, -3.5, 'pa_wild_shy', uuid=_PA_IDS['wild_shy'], label='胆小怕生·野生', nutrition=90, energy=95, social_wait=0,
-           boldness=20, friendliness=50, intelligence=55, self_control=65, attachment=55, yaw=0),
-        yk('chen', 3.0, -3.5, 'pa_timid_stray', uuid=_PA_IDS['timid_stray'], label='胆小讨好·流浪', nutrition=90, energy=95, social_wait=0,
-           boldness=15, friendliness=55, intelligence=45, self_control=50, attachment=60, yaw=0,
-           extra='YukkuriPet:{TownRoots:1b}'),
-    ], env=DAY, vantage=(0, 12, 180, 12),
-    reads=[('读六只态度', 'yukkuri status @e[tag=scn,type=#mcylab:yukkuri,distance=..20]')],
-    smoke=dict(ticks=940, verify=_person_attitudes_verify,
+    ], env=DAY, vantage=(1, 13, 180, 12),
+    at_spawn=[home('pa_wild_mom', 0, -6), home('pa_wild_dad', 0, -6), home('pa_wild_baby', 0, -6)],
+    give=['minecraft:apple 16'],
+    reads=[('读八只态度', 'yukkuri status @e[tag=scn,type=#mcylab:yukkuri,distance=..24]')],
+    smoke=dict(ticks=900, verify=_person_attitudes_verify,
                commands=[
                    (10, 'execute positioned ~0 ~ ~12 run yukkuri scenario tool_operator enter'),
                    *_pa_walk,
-                   (_pa_walk[-1][0] + 1, 'execute positioned ~0 ~ ~1.5 run yukkuri scenario tool_operator move'),
-                   *_pa_leave,
-                   (_pa_leave[-1][0] + 1, 'execute positioned ~0 ~ ~12 run yukkuri scenario tool_operator move'),
-                   (528, 'say MCYATT_AGAIN'),
-                   # Set down beside it first, so the jump there is not taken for a dash.
-                   (529, f'execute at {sel("pa_owned")} positioned ~ ~ ~12 run yukkuri scenario tool_operator move'),
-                   *_pa_back,
-                   (_pa_back[-1][0] + 1, f'execute at {sel("pa_owned")} positioned ~ ~ ~1.5 run yukkuri scenario tool_operator move'),
-                   (618, 'say MCYATT_RUN_BEGIN'),
-                   (619, f'execute at {sel("pa_cocky")} positioned ~ ~ ~8 run yukkuri scenario tool_operator move'),
-                   *_pa_run,
-                   (_pa_run[-1][0] + 1, f'execute at {sel("pa_cocky")} positioned ~ ~ ~1.56 run yukkuri scenario tool_operator move'),
-                   (700, f'execute at {sel("pa_cocky")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
-                   (702, f'damage {sel("pa_cocky")} 1 minecraft:player_attack by @e[type=minecraft:player,name=MuseumOperator,distance=..64,limit=1]'),
-                   (900, 'yukkuri scenario tool_operator leave'),
+                   (_pa_walk[-1][0] + 1, 'execute positioned ~0 ~ ~2.2 run yukkuri scenario tool_operator move'),
+                   (320, 'say MCYATT_FOOD_BEGIN'),
+                   (321, 'item replace entity @e[type=minecraft:player,name=MuseumOperator,limit=1] weapon.mainhand with minecraft:apple 16'),
+                   (640, 'say MCYATT_STRIKE_BEGIN'),
+                   (641, f'execute at {sel("pa_wild_insolent")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
+                   (643, f'damage {sel("pa_wild_insolent")} 1 minecraft:player_attack by @e[type=minecraft:player,name=MuseumOperator,distance=..64,limit=1]'),
+                   (860, 'yukkuri scenario tool_operator leave'),
                ],
                expect=[r'\[person\][^\n]* attitude \w+ -> \w+ person=',
-                       r'\[person\][^\n]* person stirs why=rush '],
+                       r'\[social\][^\n]* human insult target=',
+                       r'\[forage\][^\n]* hungry beg started'],
                forbid=[r'\[body\][^\n]* death settled']))

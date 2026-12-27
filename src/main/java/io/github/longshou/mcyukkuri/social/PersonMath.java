@@ -5,8 +5,12 @@ package io.github.longshou.mcyukkuri.social;
  * mind. Every input is an existing value of the body (its wariness of this very person, its boldness, its bond) or something it perceives.
  */
 public final class PersonMath {
-    /** {@code EASY}: a familiar one, or nobody to mind. */
-    public enum Attitude { EASY, CURIOUS, WARY, KEEP_OFF, GUARD, INGRATIATE }
+    /**
+     * What a body settles on from one continuous weighing:
+     * {@code EASY} (trusted / well-treated owned), {@code WARY} (watches from a distance; very bold & curious edges nearer),
+     * {@code KEEP_OFF} (avoids — the normal wild case), {@code GUARD} (stays by young or den), {@code INSOLENT} (bold & low manners).
+     */
+    public enum Attitude { EASY, WARY, KEEP_OFF, GUARD, INSOLENT }
 
     /** Stepwise stages of one person-near matter (distinct from growth stage). */
     public enum Stage {
@@ -15,22 +19,22 @@ public final class PersonMath {
     }
 
     /**
-     * @param wary      its wariness of this person now ({@link SocialDisposition#humanWariness}), 0-1
-     * @param quiet     how used it has grown to a person that does nothing, 0-1
-     * @param familiar  the bond to this person, 0-1
-     * @param care      how much it has to look after near the person (its own young, its home), 0-1, weighed with its attachment
-     * @param offered   food in the person's hand, weighed with its hunger, 0-1
-     * @param timid     how timid this body is, 0-1
-     * @param insolence how strongly it looks down on the person, 0-1
-     * @param harmed    true while this body remembers harm from this person
-     * @param owned     true for an owned/companion body (polite, does not beg strangers empty-handed)
+     * @param wary       its wariness of this person now ({@link SocialDisposition#humanWariness}), 0-1
+     * @param quiet      how used it has grown to a person that does nothing, 0-1
+     * @param familiar   the bond to this person, 0-1
+     * @param care       how much it has to look after near the person (its own young, its home), 0-1, weighed with its attachment
+     * @param begCourage hunger overcoming fear of this person ({@code HungryBeg.weigh}); > 0 only when very hungry with no food found itself
+     * @param insolence  how strongly it looks down on the person, 0-1
+     * @param harmed     true while this body remembers harm from this person
+     * @param owned      true for an owned/companion body
+     * @param stray      true for a stray living among people
      */
-    public record Reading(double wary, double quiet, double familiar, double bold, double curious, double care, double offered,
-                          double distance, double timid, double insolence, boolean harmed, boolean owned) {
-        public Reading(double wary, double quiet, double familiar, double bold, double curious, double care, double offered, double distance) {
-            this(wary, quiet, familiar, bold, curious, care, offered, distance, 1 - bold, 0, false, false);
+    public record Reading(double wary, double quiet, double familiar, double bold, double curious, double care,
+                          double distance, double insolence, double begCourage, boolean harmed, boolean owned, boolean stray) {
+        public Reading(double wary, double quiet, double familiar, double bold, double curious, double care, double distance) {
+            this(wary, quiet, familiar, bold, curious, care, distance, 0, -1, false, false, false);
         }
-        double felt() { return wary * (1 - .55 * quiet); }
+        public double felt() { return wary * (1 - .55 * quiet); }
     }
 
     /** The attitude it already takes gives way only to one this much stronger, so a value on the edge does not flicker. */
@@ -52,20 +56,20 @@ public final class PersonMath {
     private static final double TRAIL_PACE = .4;
 
     /** What it does about a person it has turned to look at. */
-    public enum Answer { GREET, CURIOUS, BEG, SHOW_OFF, WARY, SLIP }
+    public enum Answer { GREET, WATCH, INSULT, BEG, AVOID }
 
     /**
-     * Who it is decides it, and there is always an answer, never a warning.
-     *
-     * @param offered food in the person's hand that it would ask for
-     * @param cocky   bold enough and looking down on them
+     * One answer from the weighing: begging only when hunger overcomes fear ({@code begCourage > 0});
+     * otherwise the settled attitude directly.
      */
-    public static Answer answer(Attitude attitude, boolean offered, boolean cocky) {
-        if (attitude == Attitude.KEEP_OFF) return Answer.SLIP;
-        if (offered || attitude == Attitude.INGRATIATE) return Answer.BEG;
-        if (cocky) return Answer.SHOW_OFF;
-        if (attitude == Attitude.CURIOUS) return Answer.CURIOUS;
-        return attitude == Attitude.EASY ? Answer.GREET : Answer.WARY;
+    public static Answer answer(Attitude attitude, double begCourage, boolean harmed) {
+        if (!harmed && begCourage > 0) return Answer.BEG;
+        return switch (attitude) {
+            case EASY -> Answer.GREET;
+            case WARY, GUARD -> Answer.WATCH;
+            case INSOLENT -> Answer.INSULT;
+            case KEEP_OFF -> Answer.AVOID;
+        };
     }
 
     /**
@@ -105,23 +109,22 @@ public final class PersonMath {
 
     static double want(Attitude a, Reading r) {
         double felt = r.felt();
+        double begPull = !r.harmed && r.begCourage > 0 ? Temperament.ramp(r.begCourage, 0, .5) : 0;
         return switch (a) {
-            case EASY -> .22 + .75 * r.familiar - .45 * felt + .12 * r.quiet - (r.harmed ? .25 : 0);
-            case CURIOUS -> .18 + .42 * r.curious - .55 * felt - .18 * r.quiet - (r.harmed ? .30 : 0);
-            case WARY -> .12 + .50 * felt * (1 - .4 * r.familiar) + (r.harmed ? .15 : 0);
-            // Only the badly frightened give a person up at once; one that was harmed by them needs less.
-            case KEEP_OFF -> .95 * felt - .22 * r.bold - .20 - .18 * r.insolence + (r.harmed ? .12 : 0);
-            case GUARD -> r.care <= 0 ? -1 : r.care * (.25 + .60 * r.bold) + .15 * felt * r.care - .35 * r.familiar;
-            case INGRATIATE -> r.offered > 0 ? .15 + .75 * r.offered - .30 * felt
-                    : !r.owned && !r.harmed && r.timid >= .65 && felt >= .18 && felt < .68 ? .26 + .35 * r.timid * (1 - .3 * felt) : -1;
+            case EASY -> .20 + .95 * r.familiar - .60 * felt + .10 * r.quiet + (r.owned ? .75 : 0) - (r.harmed ? .40 : 0);
+            case WARY -> .12 + .55 * r.curious + .30 * r.bold - .75 * felt + .15 * r.quiet
+                    - (r.harmed ? .35 : 0) + (r.stray ? .22 : 0) + .22 * begPull;
+            // Avoiding humans is the normal wild case; trust, boldness and hunger-driven begging pull continuously against it.
+            case KEEP_OFF -> .05 + .95 * felt - .25 * r.bold - .30 * r.familiar + (r.harmed ? .25 : 0) - .70 * begPull;
+            case GUARD -> r.care <= 0 ? -1 : r.care * (.30 + .55 * r.bold) + .18 * felt * r.care - .35 * r.familiar;
+            case INSOLENT -> r.owned || r.harmed ? -1 : -.05 + 1.15 * r.insolence + .45 * r.bold - .55 * felt - .35 * r.familiar;
         };
     }
 
     /** Target stage implied by the attitude and pressure right now. */
     public static Stage targetStage(Attitude attitude, double press) {
         if (attitude == Attitude.KEEP_OFF || press > 0) return Stage.DRAW_BACK;
-        if (attitude == Attitude.WARY || attitude == Attitude.GUARD) return Stage.WARY;
-        if (attitude == Attitude.CURIOUS || attitude == Attitude.INGRATIATE) return Stage.LOOKED;
+        if (attitude == Attitude.WARY || attitude == Attitude.GUARD || attitude == Attitude.INSOLENT) return Stage.WARY;
         return Stage.NOTICED;
     }
 
@@ -146,13 +149,40 @@ public final class PersonMath {
         return raw;
     }
 
-    /** How near (blocks) the person may come before it wants more room: nothing for a trusted one, most for the frightened. */
+    /** How near (blocks) the person may come before it wants more room: nothing for a trusted one, moderate for strays, most for wild/frightened. */
     public static double room(double wary, double quiet) {
-        return ROOM * Temperament.ramp(wary, .35, .9) * (1 - .55 * quiet);
+        return ROOM * Temperament.ramp(wary, .28, .9) * (1 - .55 * quiet);
     }
 
     public static double room(double wary, double quiet, double marginScale) {
         return room(wary, quiet) * Math.max(1, marginScale);
+    }
+
+    /** How fast (speed multiplier) an avoiding body moves away: timid or badly frightened ones really run. */
+    public static double retreatPace(double felt, double timid) {
+        return .75 + .65 * Math.clamp(.7 * felt + .3 * timid, 0, 1);
+    }
+
+    /** Probability of letting out a short startled cry before avoiding: follows fear continuously. */
+    public static double cryChance(double felt, double timid) {
+        return Math.clamp(.15 + .70 * Temperament.ramp(.65 * felt + .35 * timid, .45, .95), 0, .9);
+    }
+
+    /** Probability of glancing back after retreating: curious and less-panicked bodies look back more often. */
+    public static double lookBackChance(double felt, double curious) {
+        return Math.clamp(.25 + .55 * curious - .25 * Temperament.ramp(felt, .65, 1.0), .1, .85);
+    }
+
+    /** Distance (blocks) at which an exceptionally bold and curious watcher may stop if it edges nearer, or NaN if it stays put. */
+    public static double watchCloserStop(double bold, double curious, double wary, boolean harmed, boolean stray) {
+        if (harmed || stray) return Double.NaN;
+        double pull = .55 * curious + .45 * bold - .70 * wary;
+        return pull >= .30 ? 2.8 + 2.2 * Math.clamp(wary, 0, 1) : Double.NaN;
+    }
+
+    /** Beat (ticks) an avoiding body faces the human before slipping away: shorter when panicked. */
+    public static int startleBeat(double felt) {
+        return 8 + (int) Math.round(22 * (1 - Math.clamp(felt, 0, 1)));
     }
 
     /**
