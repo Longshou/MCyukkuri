@@ -3218,13 +3218,21 @@ public final class FamilyLife {
                         ? io.github.longshou.mcyukkuri.perception.DangerMath.SourceKind.PREDATOR
                         : killer != null ? io.github.longshou.mcyukkuri.perception.DangerMath.SourceKind.PEER
                                 : io.github.longshou.mcyukkuri.perception.DangerMath.SourceKind.POINT;
+        boolean settlementReported = false;
         for (var other : witnesses) {
             if (other.life().isSleeping()) other.life().wakeForDanger("kin_death");
             if (deathKin(other)) {
-                // Kin and the mate who see it die first grieve where they stand and remember the killer for days.
-                boolean atHome = io.github.longshou.mcyukkuri.settlement.HomeGround.harmAtHome(other, entity.blockPosition());
-                other.danger().recordDeath(killer, killerKind, entity.blockPosition(), atHome);
-                if (atHome) io.github.longshou.mcyukkuri.settlement.HomeGround.reportSettlementHarm(other, entity.blockPosition(), 3);
+                // Only deaths caused by a real killer create a lasting danger; hunger/age/cold/illness are grief only.
+                if (killer != null) {
+                    boolean atHome = io.github.longshou.mcyukkuri.settlement.HomeGround.harmAtHome(other, entity.blockPosition());
+                    other.danger().recordDeath(killer, killerKind, entity.blockPosition(), atHome);
+                    // Report each non-predator kill at most once per settlement (Migration.attacked handles predator kills).
+                    if (atHome && !settlementReported
+                            && killerKind != io.github.longshou.mcyukkuri.perception.DangerMath.SourceKind.PREDATOR) {
+                        settlementReported = true;
+                        io.github.longshou.mcyukkuri.settlement.HomeGround.reportSettlementHarm(other, entity.blockPosition(), 3);
+                    }
+                }
                 other.family().absence().witness(entity.getUUID(),entity.blockPosition());
                 other.life().personality().experienced(Trait.BOLDNESS, -3, "kin_death");
                 other.expedition().witnessedDeath(entity, true);

@@ -323,8 +323,9 @@ final class StruckResponse implements MotorOwner {
         // A hull carries it off (the aquatic drive reads whom it keeps off): it has no legs to bolt with.
         boolean aboard = carriedOff(danger);
         if (!aboard) body.setPanicTicks(ticks);
-        // DangerMemory already holds non-owner human harm persistently; only fallback-point for owners or unrecorded hits.
-        if (danger != null && PunishmentReaction.isHuman(danger) && !body.danger().knows(danger.getUUID()) && !body.person().knows(danger.getUUID()))
+        // DangerMemory holds non-owner harm only; an owner's slap stays under OwnerFear (pets-and-shop.md).
+        if (danger != null && PunishmentReaction.isHuman(danger) && !body.pet().ownedBy(danger.getUUID())
+                && !body.danger().knows(danger.getUUID()) && !body.person().knows(danger.getUUID()))
             body.status().reactions().threat().noteBlowPoint(danger, ticks);
         if (!aboard) {
             var recorded = danger == null ? null : body.danger().fixOf(danger.getUUID());
