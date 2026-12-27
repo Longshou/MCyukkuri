@@ -234,7 +234,7 @@ add('life_pond', 'pond_wild', '池塘', '池塘生活区',
     env={'time': 'morning'}, spot=None, vantage=(2, -2, -70, 9, 2), life_area=True, smoke=_life_smoke())
 
 
-# ---------------------------------------------------------------------------------------------------- 3. 街区公园 (WL-03, mcylab:wild village_taiga)
+# ---------------------------------------------------------------------------------------------------- 3. 街区公园 (WL-03, mcylab:wild village_plains)
 _pk_ids = {k: uid('life_park', k) for k in (
     'marisa_bold', 'reimu_mom', 'reimu_baby', 'reimu_child',
     'chen_bully', 'patch_elder', 'myon_teen', 'alice_cool',
@@ -242,73 +242,70 @@ _pk_ids = {k: uid('life_park', k) for k in (
 )}
 _pk_bin_stock = [('minecraft:apple', 4), ('minecraft:carrot', 6), ('mcyukkuri:oil_grain_budget', 6), ('minecraft:bread', 3)]
 _pk_bin_items = ','.join(f'{{Slot:{i}b,id:"{item_id}",count:{cnt}}}' for i, (item_id, cnt) in enumerate(_pk_bin_stock))
-_pk_real_bins = ((362, 66, -206), (362, 66, -204), (372, 66, -200), (402, 66, -200))
+_pk_real_bins = ((-940, 69, -1060), (-919, 71, -1043))
 
 add('life_park', 'village_park', '街区公园', '街区公园生活区',
-    '真实针叶林村庄边缘：路边公园配齐四座新游具，流浪油守着村庄垃圾桶、纸箱屋与人留的余粮，居民沿着街道往来',
+    '真实平原村庄边缘：路边公园配齐四座新游具，流浪油守着村庄垃圾桶、双纸箱屋与人留的余粮，居民沿着街道往来',
     '自由逛看（无脚本）', [
-        # Stock the mod's own village-generated garbage bins (and drop modest leavings beside the tipped street bins).
+        # Stock the mod's own village-generated tipped garbage bins (and modest leavings beside them).
         *(f'data merge block {x} {y} {z} {{Items:[{_pk_bin_items}]}}' for x, y, z in _pk_real_bins),
-        _at(362, 66, -203, item('minecraft:apple', 2, 0, 0, 'pk_drop_a')),
-        _at(372, 66, -199, item('minecraft:bread', 2, 0, 0, 'pk_drop_b')),
-        _at(402, 66, -199, item('minecraft:carrot', 2, 0, 0, 'pk_drop_c')),
-        # The four new playground toys placed cleanly on flat clear grass just south of the village street (no tree clearing).
-        *_abs_toy('ceramic_tunnel', 370, 66, -191, depth=1, facing='south'),
-        *_abs_toy('yukkuri_trampoline', 374, 66, -191, depth=1, facing='south'),
-        *_abs_toy('yukkuri_slide', 388, 66, -190, depth=2, facing='south'),
-        *_abs_toy('yukkuri_pool', 392, 66, -192, depth=1, facing='south', juice=True),
-        _at(377, 66, -192, rolling_toy('mcyukkuri:yarn_ball', 0, 0, 'pk_yarn')),
-        _at(379, 66, -192, rolling_toy('mcyukkuri:glass_marble', 0, 0, 'pk_marble')),
-        # Landmarks so passers-by walk along the real village street and past the playground.
-        'summon minecraft:marker 374.5 66.0 -194.5 {Tags:["mcy_park_walk"]}',
-        'summon minecraft:marker 380.5 66.0 -197.5 {Tags:["mcy_yard_street"]}',
-        *_abs_life_board('life_park', 401, 66, -195, 'west', ['街区公园生活区', '村庄街面与新游具', '流浪油与路过居民', '按 M 打开菜单']),
-        # Passing humans along the real taiga street (z=-197).
-        _at(376, 66, -197, human('caretaker_sister', 0, 0, 'pk_h_caring', 0, attitude=1, grain=4, yaw=-90)),
-        f'data merge entity {sel("pk_h_caring", radius=100)} {{HumanHome:{_pack_pos(360, 66, -197)}L,StreetHomePause:-600}}',
-        _at(388, 66, -197, human('caretaker_brother', 0, 0, 'pk_h_neutral', 0, attitude=2, grain=2, yaw=90)),
-        f'data merge entity {sel("pk_h_neutral", radius=100)} {{HumanHome:{_pack_pos(382, 66, -197)}L,StreetHomePause:-600}}',
-        _at(366, 66, -197, human('oniisan', 0, 0, 'pk_h_gruff', 0, attitude=0, grain=0, yaw=-90)),
-        f'data merge entity {sel("pk_h_gruff", radius=100)} {{HumanHome:{_pack_pos(404, 66, -197)}L,StreetHomePause:-600}}',
-        # Strays & families (11 yukkuri, all ages, wide personalities) by the village's real cardboard shelter, bins, benches and toys.
-        _at(372, 66, -198, yk('marisa', 0, 0, 'pk_marisa_bold', uuid=_pk_ids['marisa_bold'], lead=True,
+        _at(-939, 69, -1060, item('minecraft:apple', 2, 0, 0, 'pk_drop_a')),
+        _at(-938, 69, -1060, item('minecraft:bread', 2, 0, 0, 'pk_drop_b')),
+        _at(-919, 71, -1044, item('minecraft:carrot', 2, 0, 0, 'pk_drop_c')),
+        # The four new playground toys placed cleanly on flat clear grass (y=69) just south-west of carton 1 (-936,69,-1060).
+        *_abs_toy('ceramic_tunnel', -948, 69, -1051, depth=1, facing='north'),
+        *_abs_toy('yukkuri_trampoline', -944, 69, -1051, depth=1, facing='north'),
+        *_abs_toy('yukkuri_slide', -948, 69, -1046, depth=2, facing='north'),
+        *_abs_toy('yukkuri_pool', -944, 69, -1047, depth=1, facing='north', juice=True),
+        _at(-946, 69, -1049, rolling_toy('mcyukkuri:yarn_ball', 0, 0, 'pk_yarn')),
+        _at(-942, 69, -1049, rolling_toy('mcyukkuri:glass_marble', 0, 0, 'pk_marble')),
+        # Landmarks so passers-by walk along the real plains street and past the playground.
+        'summon minecraft:marker -946.5 69.0 -1052.5 {Tags:["mcy_park_walk"]}',
+        'summon minecraft:marker -938.5 69.0 -1060.5 {Tags:["mcy_yard_street"]}',
+        *_abs_life_board('life_park', -950, 70, -1061, 'east', ['街区公园生活区', '平原街面与新游具', '流浪油与路过居民', '按 M 打开菜单']),
+        # Passing humans along the real plains street (z=-1064..-1060).
+        _at(-949, 70, -1064, human('caretaker_sister', 0, 0, 'pk_h_caring', 0, attitude=1, grain=4, yaw=-90)),
+        f'data merge entity {sel("pk_h_caring", radius=100)} {{HumanHome:{_pack_pos(-954, 70, -1064)}L,StreetHomePause:-600}}',
+        _at(-938, 69, -1061, human('caretaker_brother', 0, 0, 'pk_h_neutral', 0, attitude=2, grain=2, yaw=90)),
+        f'data merge entity {sel("pk_h_neutral", radius=100)} {{HumanHome:{_pack_pos(-944, 69, -1060)}L,StreetHomePause:-600}}',
+        _at(-928, 70, -1064, human('oniisan', 0, 0, 'pk_h_gruff', 0, attitude=0, grain=0, yaw=-90)),
+        f'data merge entity {sel("pk_h_gruff", radius=100)} {{HumanHome:{_pack_pos(-920, 70, -1064)}L,StreetHomePause:-600}}',
+        # Strays & families (11 yukkuri, all ages, wide personalities) by the two clear cartons, bins, pond and toys.
+        _at(-939, 69, -1059, yk('marisa', 0, 0, 'pk_marisa_bold', uuid=_pk_ids['marisa_bold'], lead=True,
            boldness=92, friendliness=20, attachment=16, intelligence=62, self_control=35,
            nutrition=68, energy=95, extra='YukkuriPet:{TownRoots:1b}')),
-        _at(371, 66, -198, yk('marisa', 0, 0, 'pk_baby_stray', uuid=_pk_ids['baby_stray'], stage='baby', childhood=CHILDHOOD_CRAWLING_READY,
+        _at(-940, 69, -1059, yk('marisa', 0, 0, 'pk_baby_stray', uuid=_pk_ids['baby_stray'], stage='baby', childhood=CHILDHOOD_CRAWLING_READY,
            boldness=55, friendliness=65, attachment=70, kin=kin_of(Mother=_pk_ids['marisa_bold']),
            nutrition=85, extra='YukkuriPet:{TownRoots:1b}')),
-        _at(360, 66, -209, yk('reimu', 0, 0, 'pk_reimu_mom', uuid=_pk_ids['reimu_mom'],
+        _at(-937, 69, -1060, yk('reimu', 0, 0, 'pk_reimu_mom', uuid=_pk_ids['reimu_mom'],
            boldness=12, friendliness=92, attachment=92, intelligence=60, self_control=80,
            nutrition=90, energy=92, extra='YukkuriPet:{TownRoots:1b}')),
-        _at(359, 66, -208, yk('reimu', 0, 0, 'pk_reimu_baby', uuid=_pk_ids['reimu_baby'], stage='baby', childhood=CHILDHOOD_CRAWLING_READY,
+        _at(-937, 69, -1059, yk('reimu', 0, 0, 'pk_reimu_baby', uuid=_pk_ids['reimu_baby'], stage='baby', childhood=CHILDHOOD_CRAWLING_READY,
            boldness=20, friendliness=85, attachment=90, kin=kin_of(Mother=_pk_ids['reimu_mom']),
            nutrition=88, extra='YukkuriPet:{TownRoots:1b}')),
-        _at(361, 66, -208, yk('reimu', 0, 0, 'pk_reimu_child', uuid=_pk_ids['reimu_child'], stage='child', childhood=CHILDHOOD_HOPPING,
+        _at(-937, 69, -1061, yk('reimu', 0, 0, 'pk_reimu_child', uuid=_pk_ids['reimu_child'], stage='child', childhood=CHILDHOOD_HOPPING,
            boldness=24, friendliness=85, attachment=88, kin=kin_of(Mother=_pk_ids['reimu_mom']),
            nutrition=88, extra='YukkuriPet:{TownRoots:1b}')),
-        _at(375, 66, -193, yk('chen', 0, 0, 'pk_chen_bully', uuid=_pk_ids['chen_bully'],
+        _at(-946, 69, -1054, yk('chen', 0, 0, 'pk_chen_bully', uuid=_pk_ids['chen_bully'],
            boldness=84, friendliness=12, attachment=14, intelligence=48, self_control=25,
            nutrition=78, energy=95, extra='YukkuriPet:{TownRoots:1b},YukkuriDailyLife:{Boredom:80,Affection:10}')),
-        _at(374, 66, -198, yk('patchouli', 0, 0, 'pk_patch_elder', uuid=_pk_ids['patch_elder'], fam=_ELDER_FAM,
+        _at(-941, 69, -1059, yk('patchouli', 0, 0, 'pk_patch_elder', uuid=_pk_ids['patch_elder'], fam=_ELDER_FAM,
            boldness=18, friendliness=76, attachment=58, intelligence=85, self_control=82,
            nutrition=88, energy=85, extra='YukkuriPet:{TownRoots:1b}')),
-        _at(388, 66, -193, yk('myon', 0, 0, 'pk_myon_teen', uuid=_pk_ids['myon_teen'], stage='teen',
+        _at(-946, 69, -1050, yk('myon', 0, 0, 'pk_myon_teen', uuid=_pk_ids['myon_teen'], stage='teen',
            boldness=68, friendliness=62, attachment=32,
            nutrition=88, energy=95, extra='YukkuriPet:{TownRoots:1b},YukkuriDailyLife:{Boredom:75,Affection:10}')),
-        _at(380, 66, -195, yk('alice', 0, 0, 'pk_alice_cool', uuid=_pk_ids['alice_cool'],
+        _at(-943, 69, -1055, yk('alice', 0, 0, 'pk_alice_cool', uuid=_pk_ids['alice_cool'],
            boldness=46, friendliness=34, attachment=14, intelligence=74, self_control=55,
            nutrition=82, energy=92, extra='YukkuriPet:{TownRoots:1b}')),
-        _at(381, 66, -195, yk('alice', 0, 0, 'pk_kid_shy', uuid=_pk_ids['kid_shy'], stage='child', childhood=CHILDHOOD_HOPPING,
+        _at(-942, 69, -1055, yk('alice', 0, 0, 'pk_kid_shy', uuid=_pk_ids['kid_shy'], stage='child', childhood=CHILDHOOD_HOPPING,
            boldness=14, friendliness=86, attachment=82, kin=kin_of(Mother=_pk_ids['alice_cool']),
            nutrition=86, extra='YukkuriPet:{TownRoots:1b}')),
-        _at(370, 66, -193, yk('marisa', 0, 0, 'pk_kid_bold', uuid=_pk_ids['kid_bold'], stage='child', childhood=CHILDHOOD_HOPPING,
+        _at(-949, 69, -1055, yk('marisa', 0, 0, 'pk_kid_bold', uuid=_pk_ids['kid_bold'], stage='child', childhood=CHILDHOOD_HOPPING,
            boldness=90, friendliness=88, attachment=42,
            nutrition=88, energy=95, extra='YukkuriPet:{TownRoots:1b},YukkuriDailyLife:{Boredom:80,Affection:10}')),
     ],
-    at_spawn=[
-        *(_abs_home(n, 360, 66, -210) for n in ('pk_reimu_mom', 'pk_reimu_baby')),
-    ],
-    env={'time': 'morning'}, spot=None, vantage=(18, -3, 98, 6, 0), life_area=True, smoke=_life_smoke())
+    env={'time': 'morning'}, spot=None, vantage=(0, 0, 0, 8, 0), life_area=True, smoke=_life_smoke())
 
 
 # ---------------------------------------------------------------------------------------------------- 4. 河岸混居 (WL-04, mcylab:wild river_bay_SE)
