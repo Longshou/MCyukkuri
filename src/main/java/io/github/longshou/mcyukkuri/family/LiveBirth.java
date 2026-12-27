@@ -261,6 +261,8 @@ final class LiveBirth extends Choreography {
             return "";
         }
         if(b.elapsed<b.duration)return o.gestate(b,true);
+        // She gets her breath back between two children on the same clock: only the next one's strain waits for its way out.
+        if(!"push".equals(beat())&&pushing>0&&b.elapsed-b.duration<LiveBirthGeometry.cycleStart(pushing))labour(b);
         if(!"push".equals(beat()))return "place".equals(beat())?"waiting_for_catcher":beat().startsWith("exit")?rejection.isEmpty()?"turning_to_exit":rejection:"";
         if(!o.deliverySupported())return "must_go_ashore";
         if(!o.readyForDelivery())return "mother_not_ready";
@@ -283,8 +285,7 @@ final class LiveBirth extends Choreography {
             }
         }
         if(delivery<LiveBirthGeometry.birthTick(pushing)){
-            b.elapsed++;if(b.elapsed%200==0)m.life().spendNutrition(1);FamilyData.get(o.level()).setDirty();
-            labourBeats(m,++delivery);
+            labour(b);delivery++;
         }
         if(delivery<LiveBirthGeometry.birthTick(pushing))return "";
         var data=FamilyData.get(o.level());var at=cabin==null?LiveBirthGeometry.position(m,pushing):cabin.exit(pushing);
@@ -306,6 +307,11 @@ final class LiveBirth extends Choreography {
         BirthStaging.emerge(m,child.position());
         if(b.complete())o.delivered(b);
         return "";
+    }
+    /** One tick of her labour. */
+    private void labour(FamilyData.Brood b){
+        b.elapsed++;if(b.elapsed%200==0)o.entity().life().spendNutrition(1);FamilyData.get(o.level()).setDirty();
+        labourBeats(o.entity(),b.elapsed-b.duration);
     }
     /** Labour signs in the lead-in and soft sounds at the pushes (project original), each on one clock tick; her faces are those of the clip. */
     private static void labourBeats(YukkuriEntity m,int delivery){

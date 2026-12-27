@@ -29,6 +29,7 @@ import io.github.longshou.mcyukkuri.life.Consumables;
 import io.github.longshou.mcyukkuri.life.Facilities;
 import io.github.longshou.mcyukkuri.life.InfantFood;
 import io.github.longshou.mcyukkuri.play.PlayBlock;
+import io.github.longshou.mcyukkuri.pose.BirthWay;
 import io.github.longshou.mcyukkuri.pose.Overlays;
 import io.github.longshou.mcyukkuri.pose.TrunkBow;
 import io.github.longshou.mcyukkuri.pose.SplitMesh;
@@ -275,6 +276,8 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             float health=entity.getMaxHealth()<=0?1:entity.getHealth()/entity.getMaxHealth();
             float animationTicks = entity.getAnimationId().equals(ParentCarry.BRIM_LIFT)
                     ? (float) TimelineClock.elapsed(entity.level(), entity.getAnimationStartTick(), partialTick)
+                    // A labour plays on the clock of the birth, as her skin and the child do: a held one stands still.
+                    : BirthWay.labour(entity.getAnimationId()) && entity.liveDeliveryTicks() >= 0 ? LiveBirthGeometry.frame(entity.liveDeliveryTicks(partialTick))
                     : entity.level().getGameTime() - entity.getAnimationStartTick() + partialTick;
             float elapsed = Math.max(0, animationTicks / 20f);
             elapsed = WaterMotionClock.seconds(entity, partialTick, elapsed);

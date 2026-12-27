@@ -1662,6 +1662,7 @@ public final class FamilyLife {
         awaitingLanding=brood.kind!=FamilyData.BirthKind.EGG;
         juvenileVoice=new Random(child.id.getLeastSignificantBits()).nextInt(10)==0;
         entity.childhood().newborn();
+        if(awaitingLanding)entity.showNewborn(activity());
         entity.syncFamily();
     }
     public void conceived(UUID brood,UUID other) {
