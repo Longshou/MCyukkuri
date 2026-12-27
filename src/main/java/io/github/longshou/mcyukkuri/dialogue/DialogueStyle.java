@@ -130,7 +130,7 @@ public final class DialogueStyle {
      * When not addressing the owner, {@code pet} / {@code pet_*} tags are stripped so owner-address lines never leak to peers or strangers.
      */
     public static List<String> forRelation(List<String> base, SpeechAddress.HumanRelation relation) {
-        return forRelation(base, relation, null);
+        return forRelation(base, relation, null, false);
     }
 
     /**
@@ -140,10 +140,22 @@ public final class DialogueStyle {
      */
     public static List<String> forRelation(List<String> base, SpeechAddress.HumanRelation relation,
                                            SpeechAddress.OwnerTerm ownerTerm) {
+        return forRelation(base, relation, ownerTerm, false);
+    }
+
+    /**
+     * Relation- and owner-term-aware variant preference chain.
+     * When {@code beatSpecific} is true (the caller picked an explicit face/action beat like {@code glad} or {@code stiff}),
+     * only the compound {@code <beat>_<termTag>} variant is placed ahead of {@code <beat>} so the face and spoken line
+     * never disagree; for general events, {@code <termTag>} is placed ahead of {@code fond}/{@code wary} so pets with
+     * a chosen owner form actually use it.
+     */
+    public static List<String> forRelation(List<String> base, SpeechAddress.HumanRelation relation,
+                                           SpeechAddress.OwnerTerm ownerTerm, boolean beatSpecific) {
         if (relation == null || !relation.owner()) {
             boolean hasGated = false;
             for (String style : base) {
-                if ("pet".equals(style) || style.startsWith("pet_") || style.startsWith("owner_")) {
+                if ("pet".equals(style) || style.startsWith("pet_") || SpeechAddress.isOwnerTermVariant(style)) {
                     hasGated = true;
                     break;
                 }
@@ -151,7 +163,7 @@ public final class DialogueStyle {
             if (!hasGated) return base;
             List<String> out = new ArrayList<>(base.size());
             for (String style : base) {
-                if (!"pet".equals(style) && !style.startsWith("pet_") && !style.startsWith("owner_")) out.add(style);
+                if (!"pet".equals(style) && !style.startsWith("pet_") && !SpeechAddress.isOwnerTermVariant(style)) out.add(style);
             }
             return List.copyOf(out);
         }
@@ -165,10 +177,22 @@ public final class DialogueStyle {
         String termTag = relation != SpeechAddress.HumanRelation.OWNER_HOSTILE && ownerTerm != null
                 ? ownerTerm.variant() : null;
         List<String> out = new ArrayList<>(base.size() + (termTag == null ? 1 : 2));
-        out.add(tag);
-        if (termTag != null && !termTag.equals(tag)) out.add(termTag);
+        if (beatSpecific && !base.isEmpty()) {
+            String beat = base.getFirst();
+            if ("plain".equals(beat)) {
+                if (termTag != null) out.add(termTag);
+                out.add(tag);
+            } else {
+                if (termTag != null && !SpeechAddress.isOwnerTermVariant(beat)) out.add(beat + "_" + termTag);
+                if (!tag.equals(beat) && !SpeechAddress.isOwnerTermVariant(beat)) out.add(beat);
+                out.add(tag);
+            }
+        } else {
+            if (termTag != null && !termTag.equals(tag)) out.add(termTag);
+            out.add(tag);
+        }
         for (String style : base) {
-            if (!tag.equals(style) && !style.equals(termTag) && !style.startsWith("owner_")) out.add(style);
+            if (!out.contains(style) && !SpeechAddress.isOwnerTermVariant(style)) out.add(style);
         }
         return List.copyOf(out);
     }

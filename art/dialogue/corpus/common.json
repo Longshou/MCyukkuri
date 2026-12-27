@@ -621,7 +621,7 @@
       "basis": ["L36", "F21", "P"],
       "status": "rule",
       "kind": "address_table",
-      "data": {"baby": {"mother": "麻麻", "father": "拔拔", "human": "人类先先", "owner": "饲主先生"}, "juvenile": {"mother": "妈妈", "father": "爸爸", "human": "人类先生", "owner": "饲主先生"}, "adult": {"mother": "妈妈", "father": "爸爸", "human": "人类先生", "owner": "饲主先生"}, "hostile": {"old": "臭老太婆", "man": "粪老头"}, "requires_recognition": true}
+      "data": {"baby": {"mother": "麻麻", "father": "拔拔", "human": "人类先先", "owner": "饲主先生"}, "juvenile": {"mother": "妈妈", "father": "爸爸", "human": "人类先生", "owner": "饲主先生"}, "adult": {"mother": "妈妈", "father": "爸爸", "human": "人类先生", "owner": "饲主先生"}, "hostile": {"rude": "粪人类", "served": "粪奴隶"}, "requires_recognition": true}
     },
     {
       "id": "human_kind_address",

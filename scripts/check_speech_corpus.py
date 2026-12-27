@@ -35,13 +35,29 @@ HUMAN_EVENT_PARTS = (
 # Pet-to-owner optional address exception (user 12-27, 20:30): 大哥哥/大姐姐/主人 are allowed only on
 # owner-addressed events when gated with owner_bro / owner_sis / owner_master.
 OWNER_TERM_VARIANTS = frozenset({'owner_bro', 'owner_sis', 'owner_master'})
+OWNER_SIBLING_VARIANTS = frozenset({'owner_bro', 'owner_sis'})
 OWNER_ADDRESS_EVENTS = frozenset({
     'addr_human_owner', 'owner_slight',
     'afraid_owner', 'plea_spare_owner', 'tool_appease_owner', 'treated_owner',
     'wounded_owner', 'pet_report_calm_owner', 'pet_report_hurt_owner', 'badge_show_kind_owner',
     'owner_picked_up', 'owner_put_down', 'owner_grip_release', 'owner_abandoned',
-    'owner_welcome_torn', 'gentle_owner_torn', 'gentle_owner_flinch',
+    'owner_welcome_torn', 'owner_welcome_leap', 'owner_welcome_calm',
+    'gentle_owner_torn', 'gentle_owner_flinch',
+    # Gated by DialogueStyle.forRelation / NativeDialogue.selectLine: non-owners never match owner_* variants.
+    'ask_food', 'ask_play', 'pet_praised', 'scolded',
 })
+
+
+def is_owner_term_variant(variant):
+    if not isinstance(variant, str):
+        return False
+    return variant in OWNER_TERM_VARIANTS or any(variant.endswith('_' + tag) for tag in OWNER_TERM_VARIANTS)
+
+
+def is_owner_sibling_variant(variant):
+    if not isinstance(variant, str):
+        return False
+    return variant in OWNER_SIBLING_VARIANTS or any(variant.endswith('_' + tag) for tag in OWNER_SIBLING_VARIANTS)
 # Yukkuri referring to themselves as big sister (older sibling role), not addressing a human.
 YUKKURI_SELF_OR_SIBLING_IDS = frozenset({
     'remilia.young.f16_owner_picked_up_melt_1',
@@ -92,9 +108,9 @@ def check_human_address(speech_lines, common_entries, situation_lines, errors):
             continue
         events = line.get('events') or []
         variant = line.get('variant')
-        if variant in OWNER_TERM_VARIANTS and not is_owner_only_line(events):
+        if is_owner_term_variant(variant) and not is_owner_only_line(events):
             errors.append(f'speech-tiers[{line.get("id")}]: variant {variant!r} allowed only on owner-addressed events, got {events!r}')
-        allow_owner_sibling = variant in ('owner_bro', 'owner_sis') and is_owner_only_line(events)
+        allow_owner_sibling = is_owner_sibling_variant(variant) and is_owner_only_line(events)
         scan(
             f'speech-tiers[{line.get("id")}]', line.get('id'),
             line.get('chinese'), line.get('japanese'), line.get('english'),

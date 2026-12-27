@@ -26,6 +26,7 @@ import io.github.longshou.mcyukkuri.family.FamilyTetherMath;
 import io.github.longshou.mcyukkuri.headwear.Recognition;
 import io.github.longshou.mcyukkuri.human.HumanCommerce;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
+import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.ThreatReaction;
 import io.github.longshou.mcyukkuri.status.WeatherReaction;
@@ -372,7 +373,9 @@ public final class SpeciesLife {
         var relation = entity.humanRelation(best);
         if (relation == null || !chat && !relation.hostile()
                 || relation.hostile() && entity.mind().feeling().ragesAt(best.getUUID())) return;
-        address(best, SpeechAddress.human(relation));
+        // Babies have no insult of their own.
+        boolean insolent = entity.family().stage() != FamilyLife.Stage.BABY && "insolent".equals(SocialDisposition.tone(entity, best));
+        address(best, SpeechAddress.human(relation, insolent));
     }
 
     /** Close contact or a human looking this way makes an occasion to address them. */

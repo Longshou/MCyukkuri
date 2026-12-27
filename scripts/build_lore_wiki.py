@@ -31,8 +31,16 @@ SPECIES = [H + 'lore/species/' + p for p in (
     'reimu/README', 'marisa/README', 'alice/README', 'patchouli/README', 'chen/README', 'myon/README', 'remilia/README',
     'flandre/README', 'reimu/wasa-reimu', 'marisa/aquatic-marisa', 'marisa/tsumuri', 'marisa/kotatsu-marisa',
     'marisa/dos-marisa', 'forms')] + ['wiki/reimu-deibu-development']
+PAGES = [
+    ('百科：生活', 'yukkuri take-it-easy young strays clan home-declaration foraging food-and-diet hibernation mister-treasure humans'),
+    ('百科：举动', 'puff-puff rub-rub lick-lick stretch-stretch high-high eat-up locomotion speech vocabulary shithead'),
+    ('百科：身体', 'accessory piko-piko injuries paste-core anti-yukkuritis insanity poo-poo pee-pee reproduction stalk water-yukkuri'),
+    ('百科：宠物', 'pets badges yukkurarium clothes care-manual pet-shop factory house-yukkuri'),
+    ('百科：种族', 'types reimu marisa alice patchouli chen myon remilia flandre'),
+]
 NAV = [
     ('设定卡', ['wiki/setting/' + c for c in CARDS]),
+    *((name, ['wiki/pages/' + p for p in pages.split()]) for name, pages in PAGES),
     ('种族', SPECIES),
     ('图鉴', ['@behaviours', '@models', '@faces']),
     ('身体与成长', [H + p for p in ('lore/entities-sources', 'world/health-care', 'lore/ecology', 'lore/juvenile-rearing',
@@ -65,6 +73,8 @@ def load(path, default):
 
 
 def slug_of(rel):
+    if rel.startswith('wiki/pages/'):       # a page of the community wiki in Chinese keeps the number of its source
+        return re.search(r'（(F\d+)，修订', read(ROOT / f'{rel.removesuffix(".md")}.md'))[1]
     """`wiki/hakkei-reference/lore/ecology` -> `lore-ecology`, the flat page name."""
     name = rel.removeprefix('wiki/').removeprefix('hakkei-reference/').removeprefix('novel-reading/cards/')
     name = re.sub(r'^art-references/(ehentai/)?works/', '', name)
@@ -418,7 +428,7 @@ class Site:
             if novel:
                 text = re.sub(r'^(原文：|回查短语|本页未确认署名|证据 ).*$', '', text, flags=re.M)
             body, toc = Markdown(link, image).render(text)
-            kind = 'card' if rel.startswith('wiki/setting/') else 'novel' if novel else 'game' if rel.startswith('docs/') else 'wiki'
+            kind = 'card' if rel.startswith('wiki/setting/') else 'page' if rel.startswith('wiki/pages/') else 'novel' if novel else 'game' if rel.startswith('docs/') else 'wiki'
             if kind == 'card':
                 name = PurePosixPath(rel).stem
                 shots = [p for p in self.panels if p['kind'] == 'behaviour' and p.get('card') == name][:12]
@@ -440,6 +450,11 @@ class Site:
                     body += '<h2 id="original">原文</h2><div class="original" lang="ja">' + ''.join(f'<p>{E(x)}</p>' for x in lines) + '</div>'
                     toc.append((2, 'original', '原文'))
                     self.raw.append([title, '', f'{slug}.html#original', 'novel', ' '.join(lines)])
+            elif kind == 'page':
+                row = self.community[slug]
+                if row['page']:
+                    body += f'<h2 id="original">原文</h2><div class="original" lang="en">{wikitext(row["page"]["wikitext"], self.known())}</div>'
+                    toc.append((2, 'original', '原文'))
             elif re.fullmatch(r'EH\d+|M\d+', slug):
                 body = self.gallery([p for p in self.panels if p['work'] == slug]) + body
                 kind = 'work'
@@ -450,9 +465,16 @@ class Site:
             self.add(slug, title, body, toc, kind)
             self.index_text(slug, title, re.sub(r'<div class="original".*', '', body, flags=re.S), kind)
 
+    def known(self):
+        return {(v['page'] or {'title': v['title']})['title'].lower(): k + '.html' for k, v in self.community.items()}
+
     def community_pages(self):
-        known = {(v['page'] or {'title': v['title']})['title'].lower(): k + '.html' for k, v in self.community.items()}
+        known = self.known()
         for ident, row in self.community.items():
+            if ident in self.pages:
+                self.raw.append([self.pages[ident]['title'], '', f'{ident}.html#original', 'community', strip(wikitext(row['page']['wikitext'], known))] if row['page'] else [])
+                self.raw = [r for r in self.raw if r]
+                continue
             cited = []
             for slug in self.back[ident]:
                 body = self.pages[slug]['body']
@@ -525,7 +547,7 @@ class Site:
                  'Characters': '人物', 'Other Characters': '其他人物', 'Text Stories': '小说', 'Cartoon Stories': '漫画'}
         order = [k for k in ('Behavior', 'Biology', 'Pet Yukkuri', 'Places', 'Yukkuri', 'Text Stories', 'Cartoon Stories', 'Characters', 'Other Characters', 'Memes', 'Meta', '其他') if groups[k]]
         body = ''.join(f'<h2 id="{E(slug_of(k))}">{names.get(k, k)}</h2><ul class="names">' + ''.join(
-            f'<li{"" if r["page"] else " class=dim"}><a href="{i}.html">{E(r["title"])}</a></li>' for i, r in groups[k]) + '</ul>' for k in order)
+            f'<li{"" if r["page"] else " class=dim"}><a href="{i}.html">{E(self.pages[i]["title"])}</a></li>' for i, r in groups[k]) + '</ul>' for k in order)
         self.add('community', '外站条目', body, [(2, slug_of(k), names.get(k, k)) for k in order], 'community')
         works = defaultdict(list)
         for p in self.panels:
@@ -599,7 +621,7 @@ class Site:
         self.community_pages()
         self.catalogues()
         files = {slug: rel for rel, slug in self.sources.items()}
-        weight = {'card': 9, 'wiki': 5, 'fact': 4, 'novel': 3, 'game': 2, 'community': 1}
+        weight = {'card': 9, 'page': 7, 'wiki': 5, 'fact': 4, 'novel': 3, 'game': 2, 'community': 1}
         rows = []
         for title, head, url, kind, text in self.search:
             if kind != 'picture' and all(w in title + head + text for w in words):

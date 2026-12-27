@@ -43,13 +43,14 @@ class SpeechAddressTest {
         assertEquals(HumanRelation.STRANGER, SpeechAddress.relation(false, 0, 0, 0, false));
     }
 
-    @Test void humanGreetingUsesRelationWithoutSexOrAge() {
-        assertEquals("addr_human_owner", SpeechAddress.human(HumanRelation.OWNER_FOND));
-        assertEquals("addr_human_owner", SpeechAddress.human(HumanRelation.OWNER_WARY));
-        assertEquals("addr_human_kind", SpeechAddress.human(HumanRelation.FRIEND));
-        assertEquals("addr_human_kind", SpeechAddress.human(HumanRelation.STRANGER));
-        assertEquals("addr_human_hostile_wary", SpeechAddress.human(HumanRelation.OWNER_HOSTILE));
-        assertEquals("addr_human_hostile_wary", SpeechAddress.human(HumanRelation.HOSTILE));
+    @Test void humanGreetingUsesOwnerAddressUnlessHostile() {
+        assertEquals("addr_human_owner", SpeechAddress.human(HumanRelation.OWNER_FOND, true));
+        assertEquals("addr_human_owner", SpeechAddress.human(HumanRelation.OWNER_WARY, true));
+        assertEquals("addr_human_hostile_wary", SpeechAddress.human(HumanRelation.OWNER_HOSTILE, true));
+        assertEquals("addr_human_hostile_wary", SpeechAddress.human(HumanRelation.HOSTILE, false));
+        assertEquals("addr_human_hostile_rude", SpeechAddress.human(HumanRelation.HOSTILE, true));
+        assertEquals("addr_human_kind", SpeechAddress.human(HumanRelation.FRIEND, true));
+        assertEquals("addr_human_kind", SpeechAddress.human(HumanRelation.STRANGER, true));
     }
 
     @Test void towardRoutesListedEventsForOwnersAndPreservesPriorities() {
@@ -105,11 +106,11 @@ class SpeechAddressTest {
         assertEquals(Set.of(SpeechAddress.OwnerTerm.values()), seen);
 
         var base = List.of("pet_warm", "warm", "owner_sis", "pet", "plain");
-        assertEquals(List.of("fond", "owner_bro", "pet_warm", "warm", "pet", "plain"),
+        assertEquals(List.of("owner_bro", "fond", "pet_warm", "warm", "pet", "plain"),
                 DialogueStyle.forRelation(base, HumanRelation.OWNER_FOND, SpeechAddress.OwnerTerm.BROTHER));
-        assertEquals(List.of("wary", "owner_sis", "pet_warm", "warm", "pet", "plain"),
+        assertEquals(List.of("owner_sis", "wary", "pet_warm", "warm", "pet", "plain"),
                 DialogueStyle.forRelation(base, HumanRelation.OWNER_WARY, SpeechAddress.OwnerTerm.SISTER));
-        assertEquals(List.of("fond", "owner_master", "pet_warm", "warm", "pet", "plain"),
+        assertEquals(List.of("owner_master", "fond", "pet_warm", "warm", "pet", "plain"),
                 DialogueStyle.forRelation(base, HumanRelation.OWNER_FOND, SpeechAddress.OwnerTerm.MASTER));
         assertEquals(List.of("hostile", "pet_warm", "warm", "pet", "plain"),
                 DialogueStyle.forRelation(base, HumanRelation.OWNER_HOSTILE, SpeechAddress.OwnerTerm.BROTHER));
@@ -117,6 +118,16 @@ class SpeechAddressTest {
                 DialogueStyle.forRelation(base, HumanRelation.STRANGER, SpeechAddress.OwnerTerm.BROTHER));
         assertEquals(List.of("warm", "plain"),
                 DialogueStyle.forRelation(base, null, SpeechAddress.OwnerTerm.SISTER));
+
+        // Beat-specific calls (e.g. pet_praised "glad", owner_picked_up "melt"/"stiff") keep beat and term aligned.
+        assertEquals(List.of("glad_owner_bro", "glad", "fond", "plain"),
+                DialogueStyle.forRelation(List.of("glad", "plain"), HumanRelation.OWNER_FOND, SpeechAddress.OwnerTerm.BROTHER, true));
+        assertEquals(List.of("owner_master", "fond", "plain"),
+                DialogueStyle.forRelation(List.of("plain"), HumanRelation.OWNER_FOND, SpeechAddress.OwnerTerm.MASTER, true));
+        assertEquals(List.of("glad", "plain"),
+                DialogueStyle.forRelation(List.of("glad", "plain"), HumanRelation.STRANGER, SpeechAddress.OwnerTerm.BROTHER, true));
+        assertEquals(List.of("hostile", "melt", "plain"),
+                DialogueStyle.forRelation(List.of("melt", "plain"), HumanRelation.OWNER_HOSTILE, SpeechAddress.OwnerTerm.BROTHER, true));
 
         IntUnaryOperator rng = bound -> 0;
         var plain = line("own_plain", "addr_human_owner", null);

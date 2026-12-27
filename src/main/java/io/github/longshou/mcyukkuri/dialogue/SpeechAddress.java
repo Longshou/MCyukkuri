@@ -7,8 +7,8 @@ import java.util.UUID;
 
 /**
  * Forms of address (komicolle 40720 floor 11518764): the term depends on the relation and on whether the other
- * party is well liked ("人类 / 饲主" versus a wary warning or hostile contempt "粪人类 / 粪奴隶"); humans are never
- * called by age or sex (老头 / 老太婆 / 大叔), except that an owned pet may call its own owner "大哥哥 / 大姐姐 / 主人"
+ * party is well liked ("人类先生 / 饲主先生" versus a wary warning or, from an insolent non-owner, "粪人类"); every
+ * human is 人类, whatever their age or sex, except that an owned pet may call its own owner "大哥哥 / 大姐姐 / 主人"
  * as a fixed per-pet-and-owner choice alongside "饲主" (user 12-27, 20:30). Family terms are a project design (the
  * lecture does not list them). Also owns the shared pet-to-owner relationship classification and owner-addressed event routing.
  */
@@ -96,11 +96,14 @@ public final class SpeechAddress {
         return relation(true, fear, closeness, OwnerFear.dread(fear, OwnerFear.tie(attachment, obedience)), false);
     }
 
-    public static String human(HumanRelation relation) {
+    /** {@code insolent}: the speaker's own tone toward this human is insolent. A pet never insults its owner. */
+    public static String human(HumanRelation relation, boolean insolent) {
         return switch (relation) {
             case OWNER_FOND, OWNER_WARY -> "addr_human_owner";
             case FRIEND, STRANGER -> "addr_human_kind";
-            case OWNER_HOSTILE, HOSTILE -> "addr_human_hostile_wary";
+            // A hostile human gets an insult or a wary warning, never the cheerful stranger welcome.
+            case HOSTILE -> insolent ? "addr_human_hostile_rude" : "addr_human_hostile_wary";
+            case OWNER_HOSTILE -> "addr_human_hostile_wary";
         };
     }
 
@@ -141,10 +144,18 @@ public final class SpeechAddress {
         };
     }
 
+    /** Whether {@code variant} is one of the pet-to-owner optional address tags ({@code owner_bro}, {@code owner_sis}, {@code owner_master}, or {@code <beat>_owner_<term>}). */
+    public static boolean isOwnerTermVariant(String variant) {
+        if (variant == null) return false;
+        return variant.equals("owner_bro") || variant.equals("owner_sis") || variant.equals("owner_master")
+                || variant.endsWith("_owner_bro") || variant.endsWith("_owner_sis") || variant.endsWith("_owner_master");
+    }
+
     /** Whether {@code variant} is gated to a specific listener relation or speaker identity. */
     public static boolean isAddressVariant(String variant) {
         if (variant == null) return false;
-        return ADDRESS_VARIANTS.contains(variant) || variant.startsWith("pet_") || variant.startsWith("stray_");
+        return ADDRESS_VARIANTS.contains(variant) || variant.startsWith("pet_") || variant.startsWith("stray_")
+                || isOwnerTermVariant(variant);
     }
 
     /** Whether a Chinese dialogue text contains harsh or non-owner generic human address terms. */
