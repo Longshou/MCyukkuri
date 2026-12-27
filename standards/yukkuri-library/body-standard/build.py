@@ -287,6 +287,11 @@ def export(ident):
     elements = fit_hair(elements, ident, hair_config, PROFILE, profile_at, mesh, vertices, atlas_size, rig)
     hair_chains = runpy.run_path(str(HERE/'features/hair-chains/author.py'))
     elements = hair_chains['segment'](ident, elements, rig, mesh, vertices, atlas_size)
+    ears, ear_joints = None, {}
+    if ident == 'chen':
+        ears = runpy.run_path(str(HERE/'features/chen-ear/author.py'))
+        by_height = {f'soft_head_slice_{i}_bend': f'soft_head_slice_{i}_bend' for i in range(32)}
+        elements, ear_joints = ears['fit'](elements, rig, mesh, vertices, atlas_size, lambda y: continuous_binding(y, by_height))
     for name, clip in rig['clips'].items():
         for bone, channels in clip['tracks'].items():
             for key, value in channels.get('position', {}).items():
@@ -356,6 +361,7 @@ def export(ident):
             boxes={e['name']:list(map(round,e['faces']['north']['uv'])) for e in bb['elements'] if e['name'].startswith('face_')}
             atlas=author(atlas,boxes,source.stem,style)
         atlas=apply_character_style(ident,atlas)
+        if ears: ears['paint'](atlas)
         target=out/'textures'/source.name;target.parent.mkdir(exist_ok=True);atlas.save(target)
         if source.stem in CFG['expressions']:
             textures[source.stem]='data:image/png;base64,'+base64.b64encode(target.read_bytes()).decode()
@@ -376,6 +382,7 @@ def export(ident):
                 weights.append([names[e['bone']+'_deform_'+str(a)],names[e['bone']+'_deform_'+str(b)],q])
             else:
                 chain_w=hair_chains['binding'](ident,e['name'],e['bone'],vv[i+1],names,vv[i:i+3],rig['bones'])
+                if ears and (joint := ears['binding'](ear_joints, e['name'], vv[i:i+3])): chain_w = [names[joint[0]], names[joint[1]], joint[2]]
                 weights.append(chain_w if chain_w is not None else continuous_binding(vv[i+1],names) if flexible else [names[e['bone']],names[e['bone']],0])
         flat.extend(round(v,7) for v in vv)
         parts.append(dict(name=e['name'],start=start,count=len(vv)//8,anatomy=e['bone'].removeprefix('anatomy_') if e['bone'].startswith('anatomy_') else ''))
@@ -516,7 +523,7 @@ def main():
    if(!channels||!Object.values(channels).flat().some(v=>Math.abs(v)>1e-9))continue;
   }""")
     (preview/'pose.js').write_text(core,encoding='utf-8')
-    inputs=[HERE/'recipe.json',HERE/'profile.json',Path(__file__),HERE/'expression_geometry.py',HERE/'runtime/birth.js',HERE/'inputs/manifest.json',LIB/'runtime/motion.js',LIB/'runtime/viewer.html',HERE/'features/hair-contact/recipe.json',HERE/'features/hair-contact/author.py',HERE/'features/hair-chains/author.py']
+    inputs=[HERE/'recipe.json',HERE/'profile.json',Path(__file__),HERE/'expression_geometry.py',HERE/'runtime/birth.js',HERE/'inputs/manifest.json',LIB/'runtime/motion.js',LIB/'runtime/viewer.html',HERE/'features/hair-contact/recipe.json',HERE/'features/hair-contact/author.py',HERE/'features/hair-chains/author.py',HERE/'features/chen-ear/author.py']
     inputs.append(LIB/'character_appearance.py')
     for ident in CFG['characters']:
         registration=LIB/'characters'/(ident+'.json')

@@ -3,7 +3,8 @@
 A shell is a tube of rings from the root to the tip. Each ring has a rounded back and a front that sinks in between the two rims, so skin, hollow
 and rim are one surface. The two lowest rings belong to the head: ring 0 ends inside it, ring 1 lies on the hair (found by a ray onto the hair that
 is there), and the rings above hand over to the joints. The right ear is described, the left one is its mirror.
-`build` makes the parts (points, texture places and joint weights in one), `paint` their pixels in a free corner of the atlas.
+`fit` puts both ears and the ring into the elements and the rig of the body builder, `binding` tells it the joints of a point of them, `paint`
+draws their pixels in a free corner of the atlas.
 """
 import math
 
@@ -179,8 +180,9 @@ def build(side, hair, head_binding, names):
     """Parts of one ear: [name, [(point, (u, v), [first, second, share]) x 3 for every triangle]]. hair: triangles of the hair there, right side."""
     sign = -1 if side == 'left' else 1
     up, out, front = frame()
-    bones = {'': names[f'chen_ear_{side}'], **{'_' + j: names[f'chen_ear_{side}_{j}'] for j in ('seg_1', 'seg_2', 'tip', 'rim')}}
-    top = names['soft_head_slice_31_bend']
+    index = (lambda name: name) if names is None else names.__getitem__   # joints by name, or by their number in a finished model
+    bones = {'': index(f'chen_ear_{side}'), **{'_' + j: index(f'chen_ear_{side}_{j}') for j in ('seg_1', 'seg_2', 'tip', 'rim')}}
+    top = index('soft_head_slice_31_bend')
 
     def bind(w, point):
         if w is None:
@@ -225,7 +227,7 @@ def build(side, hair, head_binding, names):
     cells = []
     for low, high, columns in LOCKS:
         for k, bottom in enumerate(columns):
-            wide = [(high[0] - low[0]) / len(columns), (high[2] - low[2]) / len(columns)] if len(columns) else 0
+            wide = [(high[0] - low[0]) / len(columns), (high[2] - low[2]) / len(columns)]
             along_x = high[0] - low[0] > high[2] - low[2]
             a = [low[0] + wide[0] * k, bottom, low[2]] if along_x else [low[0], bottom, low[2] + wide[1] * k]
             b = [a[0] + wide[0], high[1], high[2]] if along_x else [high[0], high[1], a[2] + wide[1]]
@@ -253,6 +255,57 @@ def ring_place():
     s, share = RING_AT
     w = next(w for at, w, _, _ in RINGS if at >= s)
     return _place(s, share * w - .12, 0)
+
+
+# The hair an ear stands on, right side.
+STANDS_ON = ('chen_cap', 'chen_crown', 'chen_bang_5', 'chen_bang_6', 'chen_side_right', 'chen_ragged_side_right', 'chen_side_lock_right', 'rounded_body_surface')
+
+
+def fit(elements, rig, mesh, vertices, atlas_size, head_binding):
+    """The elements with these ears in place of the blocks of the frozen input, and the binding of their points: {(name, point): joints}."""
+    by_name = {b['name']: b for b in rig['bones']}
+    for side in ('left', 'right'):
+        for joint in joints(side):
+            if joint['name'] in by_name:
+                by_name[joint['name']].update(joint)
+            else:
+                rig['bones'].append(joint)
+    hang = ring_place()
+    rig['bones'].append({'name': 'chen_earring', 'parent': 'chen_ear_right_rim', 'pivot': [round(v, 7) for v in hang]})
+    triangles = []
+    for e in elements:
+        if e['name'].startswith(STANDS_ON):
+            raw = vertices(e, atlas_size)
+            triangles += [[raw[i + 8 * j:i + 8 * j + 3] for j in range(3)] for i in range(0, len(raw), 24)]
+    ring = [e for e in elements if e['name'].startswith('chen_earring')]
+    points = [raw[i:i + 3] for e in ring for raw in [vertices(e, atlas_size)] for i in range(0, len(raw), 8)]
+    middle = [(min(p[k] for p in points) + max(p[k] for p in points)) / 2 for k in range(3)]
+    way = [hang[0] - middle[0], hang[1] - (max(p[1] for p in points) - .07), hang[2] - middle[2]]
+    result, bound, done = [], {}, set()
+    for e in elements:
+        side = {'chen_ear_left': 'left', 'chen_ear_right': 'right'}.get(e['bone'])
+        if e in ring:
+            for key in ('from', 'to', 'origin'):
+                e[key] = _add(e[key], way)
+            e['bone'] = 'chen_earring'
+            result.append(e)
+        elif side is None:
+            result.append(e)
+        elif side not in done:
+            done.add(side)
+            for name, faces in build(side, triangles, head_binding, None):
+                item = mesh(name, [p for face in faces for p, _, _ in face], [(i, i + 1, i + 2) for i in range(0, 3 * len(faces), 3)],
+                            [[list(uv) for _, uv, _ in face] for face in faces])
+                item['bone'] = e['bone']
+                result.append(item)
+                bound.update({(name, _key(p)): w for face in faces for p, _, w in face})
+    return result, bound
+
+
+def _key(point): return tuple(round(v, 5) for v in point)
+
+
+def binding(bound, name, point): return bound.get((name, _key(point)))
 
 
 def paint(image):

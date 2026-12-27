@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import io.github.longshou.mcyukkuri.pose.Compose;
 import io.github.longshou.mcyukkuri.pose.HairSim;
 import io.github.longshou.mcyukkuri.pose.Rig;
+import io.github.longshou.mcyukkuri.pose.Skin;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -125,6 +126,7 @@ final class ChenBodyLanguage {
             String name = side == 0 ? "left" : "right";
             ears[side] = new Ear(chain(bones, "chen_ear_" + name));
             int[] chain = chain(bones, "chen_tail_" + name);
+            if (form.has("pieces")) chain = Arrays.copyOf(chain, form.get("pieces").getAsInt());
             for (int bone : chain) tailBones.add(bone);
             int n = chain.length;
             var length = new float[n];
@@ -152,9 +154,17 @@ final class ChenBodyLanguage {
         return form == null ? null : new ChenBodyLanguage(bones, form);
     }
 
-    /** The bones of the two tails, or of the two ears, for the simulation of their weight. */
-    List<int[]> tailChains() { return List.of(tails[0].bones, tails[1].bones); }
-    List<int[]> earChains() { return List.of(Arrays.copyOf(ears[0].bones, 4), Arrays.copyOf(ears[1].bones, 4)); }
+    /** Which of {@link #weight} moves the tails. */
+    static final int TAILS = 0;
+    /** The weight of her tails, her ears and the ring that hangs on one of them, in the order they are to be moved. */
+    HairSim[] weight(String id, Rig.Bone[] bones, float[] rest, Skin.Binding[] bindings, String[] names, int[] starts, int[] counts) {
+        // The rim of an ear (its last bone) is no part of the chain from the foot to the tip.
+        var along = List.of(Arrays.copyOf(ears[0].bones, 4), Arrays.copyOf(ears[1].bones, 4));
+        return new HairSim[]{
+                HairSim.of(id, TAIL, List.of(tails[0].bones, tails[1].bones), bones, rest, bindings, names, starts, counts),
+                HairSim.of(id, EAR, along, bones, rest, bindings, names, starts, counts),
+                HairSim.of(id, EARRING, List.of(chain(bones, "chen_earring")), bones, rest, bindings, names, starts, counts)};
+    }
     boolean tailBone(int bone) { return tailBones.contains(bone); }
     /** Whether the table leaves the tails to this clip though it does not key them. */
     static boolean keepsTails(String clip) { return table.keepsTails.contains(clip); }
