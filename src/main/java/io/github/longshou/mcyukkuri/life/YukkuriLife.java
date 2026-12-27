@@ -1469,6 +1469,8 @@ public final class YukkuriLife {
      * body. Seasonal dormancy (a summer Kotatsu) makes the body drowsy all day but never ends, so it does not hold one sleep going. Every life
      * sleep (the ordinary one and the energy-0 fatigue one) ends by this: it goes on while it is the body's own sleep time. */
     private boolean sleepTime() { return entity.profile().houseBody() ? !level().isNight() : level().isNight(); }
+    /** True while it is this body's own night/day sleep window (used to keep fed bodies from waking resting nest-mates). */
+    public boolean inSleepTime() { return sleepTime(); }
 
     public void tick() {
         if (entity.level().isClientSide || !entity.isAlive()) return;

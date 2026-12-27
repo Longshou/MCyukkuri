@@ -172,7 +172,6 @@ public final class Cannibalism extends DriveGoal {
     private boolean plantFoodCached;
     private long plantFoodCheckedAt = -1000;
     @Nullable private BlockPos plantFoodPos;
-    private int plantFoodNutrition = Integer.MIN_VALUE;
     private boolean offeredBody;
     /** The half of an offered body it eats from (null for whole remains), the first-contact pause before its first bite, and whether it has arrived. */
     private HalfFood.Side half;
@@ -1008,14 +1007,14 @@ public final class Cannibalism extends DriveGoal {
         if (!entity.profile().diet().edible(Blocks.SHORT_GRASS.defaultBlockState())
                 || !EventHooks.canEntityGrief(level(), entity)
                 || SettlementSeasons.forageBlocked(entity)
+                || entity.settlement().duties().pit().penned()
                 || !entity.life().seeksFood(new ItemStack(Items.SHORT_GRASS))) return false;
         long now = level().getGameTime();
         var at = entity.blockPosition();
-        int band = nutritionBand();
-        if (now - plantFoodCheckedAt < 40 && at.equals(plantFoodPos) && band == plantFoodNutrition) return plantFoodCached;
+        if (now - plantFoodCheckedAt < 20 || now - plantFoodCheckedAt < 40 && plantFoodPos != null && at.distSqr(plantFoodPos) <= 4)
+            return plantFoodCached;
         plantFoodCheckedAt = now;
         plantFoodPos = at;
-        plantFoodNutrition = band;
         var level = level();
         var found = new ArrayList<BlockPos>();
         var probe = new BlockPos.MutableBlockPos();
@@ -1032,6 +1031,7 @@ public final class Cannibalism extends DriveGoal {
                 }
             }
         }
+        if (found.isEmpty()) { plantFoodCached = false; return false; }
         int tests = 0;
         var failed = new ArrayList<BlockPos>();
         for (var sites = ForageThreat.plantSites(entity, found).iterator(); sites.hasNext();) {
@@ -1039,7 +1039,7 @@ public final class Cannibalism extends DriveGoal {
             if (!WeatherReaction.allowsStep(entity, pos) || !entity.life().dryStand(pos)
                     || !entity.family().allowsForageWalk(Vec3.atBottomCenterOf(pos))) continue;
             if (failed.stream().anyMatch(f -> f.distSqr(pos) <= 4)) continue;
-            if (++tests > 4) break;
+            if (++tests > 3) break;
             if (entity.life().reachable(pos, false)) { plantFoodCached = true; return true; }
             failed.add(pos);
         }

@@ -83,9 +83,9 @@ public final class NeedDesire {
 
     /** Foraging grass with this body's own proactive seek threshold: searching stays below concrete food sites and starving carrion. */
     public static double graze(float nutrition, boolean hasTarget, boolean running, float seekThreshold) {
-        if (nutrition < HungerDrive.URGENT) return 20 + 30 * span(HungerDrive.URGENT - nutrition, HungerDrive.URGENT) + (hasTarget ? 4 : 0);
+        if (nutrition < HungerDrive.URGENT) return 24 + 26 * span(HungerDrive.URGENT - nutrition, HungerDrive.URGENT) + (hasTarget ? 4 : 0);
         double hunger = span(LifeMeal.FULL - nutrition, LifeMeal.FULL);
-        if (nutrition < seekThreshold) return (running || hasTarget ? 32 : 20) + 12 * hunger;
+        if (nutrition < seekThreshold) return (running || hasTarget ? 32 : 16) + 12 * hunger;
         return (running || hasTarget ? 30 : 12) + 12 * hunger;
     }
 
