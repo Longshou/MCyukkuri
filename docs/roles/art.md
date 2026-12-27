@@ -1,6 +1,6 @@
 # 美术与动作制作者
 
-适用于模型、贴图、道具、动作片段与表情；通用原则见 [AGENTS.md](../../AGENTS.md)，造型约束见[制作约定](../../standards/yukkuri-library/AGENTS.md)，辫子动作见[辫子制作](../../standards/yukkuri-library/BRAID.md)，画脸与挑脸见[表情体系](../../standards/yukkuri-library/EXPRESSION-SYSTEM.md)，动作里的脸怎么停留见[表情与动作适配技能](../../standards/yukkuri-library/FACE-MOTION.md)；接入玩法代码时同步遵守 [coder.md](coder.md)。
+适用于模型、贴图、道具、动作片段与表情；通用原则见 [AGENTS.md](../../AGENTS.md)，造型约束见[制作约定](../../standards/yukkuri-library/AGENTS.md)，卡通表现手法与参考自查见[卡通动画表现手法](../../standards/yukkuri-library/CARTOON-CRAFT.md)（skill `cartoon-craft`），辫子动作见[辫子制作](../../standards/yukkuri-library/BRAID.md)，画脸与挑脸见[表情体系](../../standards/yukkuri-library/EXPRESSION-SYSTEM.md)，动作里的脸怎么停留见[表情与动作适配技能](../../standards/yukkuri-library/FACE-MOTION.md)；接入玩法代码时同步遵守 [coder.md](coder.md)。
 
 ## 复用与资源
 

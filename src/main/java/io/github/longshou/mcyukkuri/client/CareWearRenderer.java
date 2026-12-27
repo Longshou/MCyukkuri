@@ -101,7 +101,7 @@ final class CareWearRenderer {
      */
     private static final float POUCH_ANGLE = .2f, STRAP_SWEEP = 4.0f, POUCH_AT = .15f, POUCH_HALF = .10f, POUCH_LIFT = .02f;
     /** Centre height and half size of the letter and tiger mark on the back, below the hanging back hair (fractions of the body height). */
-    private static final float BACK_MARK_AT = .17f, BACK_MARK_HALF = .11f;
+    private static final float BACK_MARK_AT = .145f, BACK_MARK_HALF = .090f;
     /** Cross-section of the frill styles' cuff tube (radians from outwards, upwards positive). */
     private static final float[] TUBE = {-1.75f, -1.05f, -.45f, .15f, .75f, 1.35f, 2.4f};
     /** Folded edge: lit top line and piping line heights, and the shadow band under it (fractions of the body height). */
@@ -191,14 +191,14 @@ final class CareWearRenderer {
             paperTent(buffers, pose.last(), model.takePaperTent(), light, overlay);
             return;
         }
-        float[] pts = model.posedWear(wear);
+        boolean cloth = (wear & SWADDLE) != 0, leaf = !cloth && (wear & LEAF_WORN) != 0, open = leaf && (wear & LEAF_OPEN) != 0;
+        float[] pts = model.posedWear(wear, cloth);
         int body = model.wearBodyLength();
         if (body < 9) return;
         float[] frame = frame(pts, body);
         if (frame == null) return;
         float cx = frame[0], cz = frame[1], minY = frame[2], h = frame[3];
         var last = pose.last();
-        boolean cloth = (wear & SWADDLE) != 0, leaf = !cloth && (wear & LEAF_WORN) != 0, open = leaf && (wear & LEAF_OPEN) != 0;
         // Everything is measured from the body skin alone; the hair, sidelocks and braids are lifted over the wrap as the model draws them
         // (clearHair). One buffer at a time: a batched source may flush the previous one when another texture is requested.
         profile(pts, body, cx, cz, minY, h);

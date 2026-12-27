@@ -503,6 +503,7 @@
     "malnutrition_care": "MD-46",
     "greet_forced": "MD-47",
     "wild_food_day": "MD-52",
-    "last_resort": "MD-53"
+    "last_resort": "MD-53",
+    "swaddle_grown": "MD-49"
   }
 }

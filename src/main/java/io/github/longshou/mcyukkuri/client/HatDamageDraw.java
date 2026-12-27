@@ -7,8 +7,6 @@ import io.github.longshou.mcyukkuri.headwear.Headwear;
 import io.github.longshou.mcyukkuri.headwear.HatDamageGeometry;
 import io.github.longshou.mcyukkuri.headwear.HatSeat;
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
 import net.minecraft.client.renderer.MultiBufferSource;
 import org.joml.Vector3f;
 
@@ -20,7 +18,10 @@ final class HatDamageDraw {
     float fit(){return hatFit;}
     Vector3f seat(){return hatSeat;}
     void visual(int headwear){hatDamage=Headwear.visualLevel(headwear);hatFit=HatSeat.fit(o.id(),Headwear.visualFit(headwear));}
-    void sampler(HatDamageFaces.Sampler sampler){hatSampler=sampler;}
+    void sampler(HatDamageFaces.Sampler sampler){
+        hatSampler=sampler;
+        for(int lvl=0;lvl<hatFacesByLevel.length;lvl++)hatFacesByLevel[lvl]=null;
+    }
     void deferCaps(){hatCaps.clear();deferHatCaps=true;}
     void drawCaps(MultiBufferSource buffers){hatCaps.draw(buffers);}
     void reset(){hatDamage=0;hatFit=1;deferHatCaps=false;hatCaps.clear();}
@@ -33,13 +34,12 @@ final class HatDamageDraw {
     private int hatMaskGeneration=-1;
     private float[] hatBounds;
     private int[] hatSeatVertices;
-    private final Map<Integer,HatDamageFaces.Face[]> hatFaces=new HashMap<>();
-    private int hatFacesLevel=-1;
+    private final HatDamageFaces.Face[][][] hatFacesByLevel=new HatDamageFaces.Face[4][][];
     private HatDamageFaces.Sampler hatSampler;
     /** Living caps wait until the body and wounds finish; other render paths retain the body-buffer fallback. */
     private final HatCapQueue hatCaps=new HatCapQueue();
     private boolean deferHatCaps;
-    private final Vector3f hatSeat=new Vector3f();
+    private final Vector3f hatSeat=new Vector3f(),seatPoint=new Vector3f();
     private final Vector3f[] faceCorners={new Vector3f(),new Vector3f(),new Vector3f(),new Vector3f()};
     private final Vector3f[] cellCorners={new Vector3f(),new Vector3f(),new Vector3f(),new Vector3f()};
     private final Vector3f faceNormal=new Vector3f(),cellTemp=new Vector3f();
@@ -48,7 +48,8 @@ final class HatDamageDraw {
     private void refreshHatMasks(){
         var parts=o.parts();var restVertices=o.restVertices();
         if(hatMaskGeneration==HatDamageMask.generation()&&hatBounds!=null)return;
-        hatMaskGeneration=HatDamageMask.generation();hatFaces.clear();hatFacesLevel=-1;
+        hatMaskGeneration=HatDamageMask.generation();
+        for(int lvl=0;lvl<hatFacesByLevel.length;lvl++)hatFacesByLevel[lvl]=null;
         var ranges=new ArrayList<Integer>();
         for(var p:parts)if(o.accessoryPart(p)){ranges.add(p.start());ranges.add(p.count());}
         int[] r=ranges.stream().mapToInt(Integer::intValue).toArray();
@@ -62,13 +63,18 @@ final class HatDamageDraw {
     HatDamageFaces.Face[] hatFaces(int partIndex){
         var parts=o.parts();var restVertices=o.restVertices();
         refreshHatMasks();
-        if(hatFacesLevel!=hatDamage){hatFaces.clear();hatFacesLevel=hatDamage;}
-        return hatFaces.computeIfAbsent(partIndex,i->{var p=parts.get(i);return HatDamageFaces.build(restVertices,p.start(),p.count(),p.name(),hatBounds,hatDamage,hatSampler);});
+        var byPart=hatFacesByLevel[hatDamage];
+        if(byPart==null){byPart=new HatDamageFaces.Face[parts.size()][];hatFacesByLevel[hatDamage]=byPart;}
+        var cached=byPart[partIndex];
+        if(cached!=null)return cached;
+        var p=parts.get(partIndex);
+        cached=HatDamageFaces.build(restVertices,p.start(),p.count(),p.name(),hatBounds,hatDamage,hatSampler);
+        byPart[partIndex]=cached;
+        return cached;
     }
     void poseHatSeat(){
         refreshHatMasks();hatSeat.zero();if(hatSeatVertices.length==0)return;
-        var point=new Vector3f();
-        for(int v:hatSeatVertices){o.skin(v,point);hatSeat.add(point);}
+        for(int v:hatSeatVertices){o.skin(v,seatPoint);hatSeat.add(seatPoint);}
         hatSeat.div(hatSeatVertices.length);
     }
 
@@ -144,13 +150,16 @@ final class HatDamageDraw {
     private void emitTriangle(VertexConsumer buffer,PoseStack.Pose transform,Vector3f a,Vector3f b,Vector3f c,float[] uv,
                               int ia,int ib,int ic,int color,int light,int overlay,Vector3f normal){
         int r=color>>16&255,g=color>>8&255,bl=color&255;
-        Vector3f[] points={a,b,c};
-        int[] indices={ia,ib,ic};
-        for(int corner=0;corner<4;corner++){
-            int k=Math.min(corner,2);Vector3f point=points[k];int u=indices[k]*2;
-            buffer.addVertex(transform.pose(),point.x/16,point.y/16,point.z/16).setColor(r,g,bl,255)
-                    .setUv(uv[u],uv[u+1]).setOverlay(overlay).setLight(light)
-                    .setNormal(transform,normal.x,normal.y,normal.z);
-        }
+        emitVertex(buffer,transform,a,uv,ia*2,r,g,bl,light,overlay,normal);
+        emitVertex(buffer,transform,b,uv,ib*2,r,g,bl,light,overlay,normal);
+        emitVertex(buffer,transform,c,uv,ic*2,r,g,bl,light,overlay,normal);
+        emitVertex(buffer,transform,c,uv,ic*2,r,g,bl,light,overlay,normal);
+    }
+
+    private static void emitVertex(VertexConsumer buffer,PoseStack.Pose transform,Vector3f point,float[] uv,int u,
+                                   int r,int g,int bl,int light,int overlay,Vector3f normal){
+        buffer.addVertex(transform.pose(),point.x/16,point.y/16,point.z/16).setColor(r,g,bl,255)
+                .setUv(uv[u],uv[u+1]).setOverlay(overlay).setLight(light)
+                .setNormal(transform,normal.x,normal.y,normal.z);
     }
 }
