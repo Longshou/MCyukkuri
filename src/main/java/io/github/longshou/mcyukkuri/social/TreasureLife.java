@@ -93,7 +93,7 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
     /** The kept treasure it is going to play with. */
     private PlacedTreasureEntity toy;
     /** Whose kept treasure is in the mouth for play (its own or a housemate's); it goes back down as that owner's. */
-    private final TreasureLoan loan = new TreasureLoan();
+    private final TreasureLoan<Vec3> loan = new TreasureLoan<>();
     /** The display a contest was won over: the one to go on to. */
     private UUID won;
     private boolean playing;
@@ -816,13 +816,13 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
     /** The thing left this mouth without going back down: it went with the remains, or something else emptied the mouth. */
     public void mouthLost() { tellOwner(loan.lose(), null); }
 
-    private void tellOwner(TreasureLoan.Lent lost, @Nullable YukkuriEntity thief) {
+    private void tellOwner(TreasureLoan.Lent<Vec3> lost, @Nullable YukkuriEntity thief) {
         if (lost != null && level().getEntity(lost.owner()) instanceof YukkuriEntity owner && owner.isAlive() && owner != thief)
             owner.treasure().lentLost(lost, entity, thief);
     }
 
     /** A lent treasure is gone: a taker it sees or hears is answered at once, else it finds the place bare when it next looks. */
-    private void lentLost(TreasureLoan.Lent lost, YukkuriEntity carrier, @Nullable YukkuriEntity thief) {
+    private void lentLost(TreasureLoan.Lent<Vec3> lost, YukkuriEntity carrier, @Nullable YukkuriEntity thief) {
         relist();
         boolean seen = thief != null && Senses.perceives(entity, carrier.getEyePosition(), null, Cue.PICKUP_ITEM) != null;
         if (seen) aftermath(thief, entity, "treasure");
@@ -911,7 +911,7 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
         if (best == null && (victim.treasure().loan.owner() == null || victim.treasure().carried().isEmpty()
                 || !ContactGeometry.inMouthReach(entity, victim))) return false;
         ItemStack stack;
-        TreasureLoan.Lent lent = null;
+        TreasureLoan.Lent<Vec3> lent = null;
         if (best != null) stack = best.withdraw();
         else {
             stack = victim.component(YukkuriComponents.MOUTH).takeFirst(Purpose.FIND);

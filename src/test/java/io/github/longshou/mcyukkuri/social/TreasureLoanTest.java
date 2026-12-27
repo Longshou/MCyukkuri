@@ -4,15 +4,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.util.UUID;
-import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
 class TreasureLoanTest {
     private final UUID owner = UUID.randomUUID(), display = UUID.randomUUID();
 
-    private TreasureLoan lent() {
-        var loan = new TreasureLoan();
-        loan.lend(owner, display, Vec3.ZERO);
+    private TreasureLoan<String> lent() {
+        var loan = new TreasureLoan<String>();
+        loan.lend(owner, display, "floor");
         return loan;
     }
 
@@ -21,7 +20,7 @@ class TreasureLoanTest {
         assertNull(loan.letGo(false, false));
         assertEquals(owner, loan.owner());
         var lost = loan.letGo(false, true);
-        assertEquals(new TreasureLoan.Lent(owner, display, Vec3.ZERO), lost);
+        assertEquals(new TreasureLoan.Lent<>(owner, display, "floor"), lost);
         assertNull(loan.owner());
         var back = lent();
         assertNull(back.letGo(true, true));
