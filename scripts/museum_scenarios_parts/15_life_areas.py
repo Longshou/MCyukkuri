@@ -262,10 +262,10 @@ add('life_park', 'village_park', '街区公园', '街区公园生活区',
         # Landmarks so passers-by walk along the real plains street and past the playground.
         'summon minecraft:marker -946.5 69.0 -1052.5 {Tags:["mcy_park_walk"]}',
         'summon minecraft:marker -938.5 69.0 -1060.5 {Tags:["mcy_yard_street"]}',
-        *_abs_life_board('life_park', -950, 70, -1061, 'east', ['街区公园生活区', '平原街面与新游具', '流浪油与路过居民', '按 M 打开菜单']),
+        *_abs_life_board('life_park', -952, 70, -1062, 'east', ['街区公园生活区', '平原街面与新游具', '流浪油与路过居民', '按 M 打开菜单']),
         # Passing humans along the real plains street (z=-1064..-1060).
-        _at(-949, 70, -1064, human('caretaker_sister', 0, 0, 'pk_h_caring', 0, attitude=1, grain=4, yaw=-90)),
-        f'data merge entity {sel("pk_h_caring", radius=100)} {{HumanHome:{_pack_pos(-954, 70, -1064)}L,StreetHomePause:-600}}',
+        _at(-949, 71, -1064, human('caretaker_sister', 0, 0, 'pk_h_caring', 0, attitude=1, grain=4, yaw=-90)),
+        f'data merge entity {sel("pk_h_caring", radius=100)} {{HumanHome:{_pack_pos(-954, 71, -1064)}L,StreetHomePause:-600}}',
         _at(-938, 69, -1061, human('caretaker_brother', 0, 0, 'pk_h_neutral', 0, attitude=2, grain=2, yaw=90)),
         f'data merge entity {sel("pk_h_neutral", radius=100)} {{HumanHome:{_pack_pos(-944, 69, -1060)}L,StreetHomePause:-600}}',
         _at(-928, 70, -1064, human('oniisan', 0, 0, 'pk_h_gruff', 0, attitude=0, grain=0, yaw=-90)),
@@ -289,7 +289,7 @@ add('life_park', 'village_park', '街区公园', '街区公园生活区',
         _at(-946, 69, -1054, yk('chen', 0, 0, 'pk_chen_bully', uuid=_pk_ids['chen_bully'],
            boldness=84, friendliness=12, attachment=14, intelligence=48, self_control=25,
            nutrition=78, energy=95, extra='YukkuriPet:{TownRoots:1b},YukkuriDailyLife:{Boredom:80,Affection:10}')),
-        _at(-941, 69, -1059, yk('patchouli', 0, 0, 'pk_patch_elder', uuid=_pk_ids['patch_elder'], fam=_ELDER_FAM,
+        _at(-938, 69, -1059, yk('patchouli', 0, 0, 'pk_patch_elder', uuid=_pk_ids['patch_elder'], fam=_ELDER_FAM,
            boldness=18, friendliness=76, attachment=58, intelligence=85, self_control=82,
            nutrition=88, energy=85, extra='YukkuriPet:{TownRoots:1b}')),
         _at(-946, 69, -1050, yk('myon', 0, 0, 'pk_myon_teen', uuid=_pk_ids['myon_teen'], stage='teen',
@@ -305,7 +305,7 @@ add('life_park', 'village_park', '街区公园', '街区公园生活区',
            boldness=90, friendliness=88, attachment=42,
            nutrition=88, energy=95, extra='YukkuriPet:{TownRoots:1b},YukkuriDailyLife:{Boredom:80,Affection:10}')),
     ],
-    env={'time': 'morning'}, spot=None, vantage=(0, 0, 0, 8, 0), life_area=True, smoke=_life_smoke())
+    env={'time': 'morning'}, spot=None, vantage=(-4, -1, -40, 9, 0), life_area=True, smoke=_life_smoke())
 
 
 # ---------------------------------------------------------------------------------------------------- 4. 河岸混居 (WL-04, mcylab:wild river_bay_SE)
