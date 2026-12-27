@@ -106,12 +106,12 @@ class ExcitedLeakTest {
         assertEquals("squeezed", picked.label());
         assertEquals(0.80f, picked.intensity());
         deduper.recordHandled(picked, 100);
-        // Dry answer holds for every contributing key until its hold window expires.
-        assertTrue(deduper.isHeld("afraid", 699));
-        assertFalse(deduper.offer("afraid", 0.95f, 0.95f, false, "scare", 600, 300));
+        // Dry answer holds for every contributing key until its hold window expires (monotonic game time).
         assertTrue(deduper.isHeld("handling", 219));
         assertFalse(deduper.isHeld("handling", 220));
         assertTrue(deduper.offer("handling", 0.72f, 0.90f, false, "sudden_lift", 120, 220));
+        assertFalse(deduper.offer("afraid", 0.95f, 0.95f, false, "scare", 600, 300));
+        assertTrue(deduper.isHeld("afraid", 699));
         assertFalse(deduper.isHeld("afraid", 700));
     }
 
