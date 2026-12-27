@@ -238,11 +238,11 @@ final class LiveBirth extends Choreography {
     }
     /** The mother under her ripe fruit, and her mate when it stands by and sees it, look forward to the child, each in its own way. */
     private void awaitFruit(FamilyData.Brood b){
-        var m=o.entity();
-        BirthAttendance.lookForward(m);
+        var m=o.entity();boolean falling=b.unborn()<b.children.size();
+        BirthAttendance.lookForward(m,falling);
         if(b.father!=null&&o.level().getEntity(b.father) instanceof YukkuriEntity mate&&mate.isAlive()&&mate.distanceToSqr(m)<NEAR_MATE*NEAR_MATE
                 &&!mate.life().isSleeping()&&mate.hasLineOfSight(m)){
-            BirthAttendance.lookForward(mate);
+            BirthAttendance.lookForward(mate,falling);
             if("joy.birth_await".equals(mate.reactionEntry())&&mate.getNavigation().isDone())mate.getLookControl().setLookAt(m.getX(),m.getEyeY()+m.getBbHeight(),m.getZ(),10,10);
         }
     }
