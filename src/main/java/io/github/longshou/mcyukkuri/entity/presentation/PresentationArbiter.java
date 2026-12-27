@@ -477,7 +477,7 @@ public final class PresentationArbiter {
         // A labour is acted to its end with its own faces; in the rest after it something that happens still shows on her.
         if((BirthWay.labour(clip)||BirthWay.resting(clip)&&state.reactionFace().isEmpty())&&!e.body().dying()){
             overrideNow=true;
-            return physicalFace(from("clip",clip,e.family().birthFace(ExpressionClips.sample(e.assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,StateOverrides.clipFace(clip)))));
+            return physicalFace(from("clip",clip,e.family().birthFace(ExpressionClips.sample(e.assetId(),clip,Math.max(0,e.level().getGameTime()-start)/20f,StateOverrides.face("rest")))));
         }
         // Two faces pressed together strain, whatever either feels.
         if(YukkuriAction.SUMO_SHOVE.id().equals(clip)&&!e.body().dying()){overrideNow=true;return physicalFace(clipFace(clip,start));}
