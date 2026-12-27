@@ -619,6 +619,8 @@ public final class MindLife {
         if (!entity.getVariant().isPredator()) {
             if (life.nutrition() < 10) pulls.negative(STARVING, "sad");
             else if (life.nutrition() < 25) pulls.negative(HUNGRY, "sad");
+            float malMood = entity.conditions().effects().mood();
+            if (malMood < 0f) pulls.negative(-malMood, "sad");
         }
         if (unease > UNEASY) pulls.negative(UNEASE * Math.min(1, (unease - UNEASY) / (100 - UNEASY)), "fear");
         if (comforted()) pulls.positive(COMFORT).soothing();
@@ -648,6 +650,8 @@ public final class MindLife {
         if (hurt > 0) put("injury", Math.min(3, .5f * hurt));
         if (entity.body().healthRatio() <= .6f) put("health_loss", 1.5f);
         if (entity.body().condition().hasSicknessPressure()) put("sickness", .5f);
+        float malUnease = entity.conditions().effects().unease();
+        if (malUnease > 0f) put("malnutrition", malUnease);
         // Missing, broken, lost or merely torn accessory: the rate and its name come from headwear.Headwear (package 6).
         float hat = entity.headwear().uneasePerMinute();
         if (hat > 0 && !pitPressure) put(entity.headwear().uneaseCause(), hat);

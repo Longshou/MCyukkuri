@@ -5,7 +5,6 @@ final class StemDrain {
     // The same total as 30 old 200-tick draws, spread across a roughly twenty-second brood.
     static final int DRAW_TICKS=20, LEGACY_DRAW_TICKS=200, ZERO_NUTRITION_GRACE=60;
     static final float NUTRITION_PER_HEALTH=5, THIN_NUTRITION=50, WEAK_NUTRITION=30;
-    private static final float THIN_ENERGY=50, WEAK_ENERGY=25;
     private StemDrain(){}
 
     /** Settlement uses the brood's clock. Ripe fruit no longer draw. */
@@ -27,13 +26,9 @@ final class StemDrain {
     }
 
     /**
-     * 0 none, 1 carrying, 2 thinning, 3 weak. Stage 1 belongs to the carrying itself; 2 and 3 belong to the drained body and
-     * outlast the brood until she has eaten and slept back above them.
+     * 0 none, 1 carrying an active aftermath stem. Depletion itself lives in {@code Conditions} ({@code malnutrition}).
      */
-    static int stage(boolean aftermath,boolean drained,float nutrition,float energy) {
-        if(!aftermath&&!drained)return 0;
-        if(nutrition<WEAK_NUTRITION||energy<WEAK_ENERGY)return 3;
-        if(nutrition<THIN_NUTRITION||energy<THIN_ENERGY)return 2;
-        return aftermath?1:0;
+    static int stage(boolean aftermath) {
+        return aftermath ? 1 : 0;
     }
 }

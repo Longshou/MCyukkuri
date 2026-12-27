@@ -716,6 +716,8 @@
     {"id":"person_insolent_stand","event":"person_insolent_stand","zh":"嚣张顶撞不让路","ja":"いばってゆずらずたちふさがる","en":"Insolently refusing to yield to a person","basis":["P"],"status":"rule","axis_refs":["common.refusal_da","common.puff"]},
     {"id":"person_keeps_following","event":"person_keeps_following","zh":"被人一直跟着","ja":"同じ人にずっとついてこられる","en":"Same person keeps following","basis":["P"],"status":"rule","axis_refs":["common.uneasy_feeling","common.cry_yuyu_question"]},
     {"id":"person_known_near","event":"person_known_near","zh":"熟识人类在旁","ja":"しっている人がそばにいる","en":"Familiar non-owner person nearby","basis":["P"],"status":"rule","axis_refs":["common.greeting_calm"]},
+    {"id":"person_show_off","event":"person_show_off","zh":"向人显摆","ja":"人に自慢してみせる","en":"Showing off to a person","basis":["P"],"status":"rule","axis_refs":["common.puff"]},
+    {"id":"person_slip_cry","event":"person_slip_cry","zh":"见人惊叫溜开","ja":"人に気づいて短く鳴いて逃げる","en":"A short cry before slipping away from a person","basis":["P"],"status":"rule","axis_refs":["common.cry_yuu"]},
     {"id":"person_sent_off","event":"person_sent_off","zh":"被人斥责赶开","ja":"人にしかられておいだされる","en":"Scolded or sent off by a person","basis":["P"],"status":"rule","axis_refs":["common.cry_yuu","common.self_pity"]},
     {"id":"person_stranger_near","event":"person_stranger_near","zh":"陌生人类靠近","ja":"みしらない人に近づかれたとき","en":"Unfamiliar person nearby","basis":["P"],"status":"rule","axis_refs":["common.cry_yuyu_question","common.greeting_calm"]},
     {"id":"person_struck_kin","event":"person_struck_kin","zh":"目击亲油被打","ja":"かぞくが人にぶたれるのを見る","en":"Witnessed a person strike kin","basis":["P"],"status":"rule","axis_refs":["common.little_one","common.cry_yuu"]},
@@ -740,7 +742,9 @@
     {"id":"person_struck_peer","event":"person_struck_peer","zh":"目击人类打中陌生的油库里","ja":"しらないこがひとにぶたれるのを見る","en":"Witnessed a person strike a stranger yukkuri","basis":["P"],"status":"rule","axis_refs":["common.uneasy_feeling"]},
     {"id":"parent_accept_care","event":"parent_accept_care","zh":"亲油答应去觅食照顾幼油","ja":"おやが子のねがいをきいてえさをさがしにいく","en":"Parent accepts youngs plea to fetch food","basis":["P"],"status":"rule","axis_refs":["common.little_one","common.food_san"]},
     {"id":"parent_feed_care","event":"parent_feed_care","zh":"亲油开始喂食幼油","ja":"おやが子にたべものをあげはじめる","en":"Parent starts feeding its young","basis":["P"],"status":"rule","axis_refs":["common.little_one","common.food_san"]},
-    {"id":"parent_meet_kin","event":"parent_meet_kin","zh":"亲油初见刚出生的幼油","ja":"おやがうまれたばかりの子にあいさつする","en":"Parent or mate greets its newborn","basis":["P"],"status":"rule","axis_refs":["common.little_one","common.happiness"]}
+    {"id":"parent_meet_kin","event":"parent_meet_kin","zh":"亲油初见刚出生的幼油","ja":"おやがうまれたばかりの子にあいさつする","en":"Parent or mate greets its newborn","basis":["P"],"status":"rule","axis_refs":["common.little_one","common.happiness"]},
+    {"id":"malnutrition_start","event":"malnutrition_start","zh":"开始营养不良，感到干皱发虚","ja":"栄養不良になり、かさかさして力が出なくなる","en":"Becomes malnourished, feeling dry and drained","basis":["P"],"status":"ready","axis_refs":["special.hungry_overlay","common.uneasy_feeling"]},
+    {"id":"malnutrition_recover","event":"malnutrition_recover","zh":"营养不良好转，恢复饱满有精神","ja":"栄養不良から回復し、ぷっくり元気になる","en":"Recovers from malnutrition, feeling plump and lively again","basis":["P"],"status":"ready","axis_refs":["common.easy_feeling","common.happiness"]}
   ],
   "lines": [
     {"id":"hello.fixed","event":"hello","zh":"油库里洗跌一跌捏！","ja":"ゆっくりしていってね！","en":"Take it easy!","basis":["D01"],"status":"ready","common_ref":"common.welcome_take_it_easy"},
@@ -1802,7 +1806,15 @@
     {"id":"carrion_stench_retreat.hurt_bad_1","event":"carrion_stench_retreat","variant":"hurt_bad","zh":"又伤又饿快晕过去了……可这股臭味还是让{self}喘不上气……","ja":"けが も おなか も げんかい な の に……くさくて いき が できない よ……","en":"Wounded and starving past my limit... yet this stench chokes me back...","basis":["P"],"status":"ready","shared_runtime":true},
     {"id":"carrion_stench_retreat.again_1","event":"carrion_stench_retreat","variant":"again","zh":"还是不行……又被熏退回来了哟……","ja":"やっぱり だめ だ よ……また におい に まけて さがっちゃった……","en":"Still no good... driven back by the smell again...","basis":["P"],"status":"ready","shared_runtime":true},
     {"id":"carrion_stench_retreat.to_kin_1","event":"carrion_stench_retreat","variant":"to_kin","zh":"对不起……就算是你，也实在太臭了，{self}只好退远点……","ja":"ごめん ね……たいせつ な かぞく な の に、におい が つらすぎる よ……","en":"I’m sorry... even though it’s you, the rot is just too strong...","basis":["P"],"status":"ready","shared_runtime":true},
-    {"id":"carrion_stench_retreat.with_young_1","event":"carrion_stench_retreat","variant":"with_young","zh":"小贝比酱快躲开……这儿的臭味会熏坏身子的哟……","ja":"ちいさい こ は ちかづかない で……この におい は あぶない よ……","en":"Little ones keep back... this stench will make you sick...","basis":["P"],"status":"ready","shared_runtime":true}
+    {"id":"carrion_stench_retreat.with_young_1","event":"carrion_stench_retreat","variant":"with_young","zh":"小贝比酱快躲开……这儿的臭味会熏坏身子的哟……","ja":"ちいさい こ は ちかづかない で……この におい は あぶない よ……","en":"Little ones keep back... this stench will make you sick...","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"malnutrition_start.plain","event":"malnutrition_start","zh":"呜……皮皮干巴巴的，一点力气都没有了……","ja":"うう……かわ が かさかさ で、ちから が でない よ……","en":"Ugh... my skin feels all dry, got no strength left...","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"malnutrition_start.timid","event":"malnutrition_start","variant":"timid","zh":"呜哇……脸变得干干皱皱的，好可怕呀……","ja":"うわぁ……おかお が かさかさ で こわい よぉ……","en":"Wah... my face is all dry and wrinkled, it's scary...","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"malnutrition_start.warm","event":"malnutrition_start","variant":"warm","zh":"唔……身子好虚，得吃点好吃的才能安心陪大家呢……","ja":"うぅ……からだ が ふらふら。おいしい の たべて、みんな の そば に いたい な……","en":"Oh... feeling so faint, need a good meal to stay well for everyone...","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"malnutrition_start.cocky","event":"malnutrition_start","variant":"cocky","zh":"唔……皮皮居然皱起来了，快点拿好吃的来呀！","ja":"うぅ……かわ が しわしわ なんて ありえない よ！ おいしい の もって きて よ！","en":"Hey... skin all wrinkled, no way! Bring something tasty quick!","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"malnutrition_recover.plain","event":"malnutrition_recover","zh":"呼……皮皮又变得鼓鼓的啦，终于有精神咯！","ja":"ふぅ……おかわ が ぴんっ て もどった よ！ げんき いっぱい！","en":"Phew... skin feels plump again! Got my pep back!","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"malnutrition_recover.timid","event":"malnutrition_recover","variant":"timid","zh":"太好啦……不再干巴巴的了，又能安心油库里啦……","ja":"よかったぁ……かさかさ が なおって、また ゆっくり できる よぉ……","en":"Oh good... not all dry anymore, can take it easy again...","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"malnutrition_recover.warm","event":"malnutrition_recover","variant":"warm","zh":"暖暖的，力气回来啦！多亏大家一直照顾呢。","ja":"ぽかぽか、ちから が もどった よ！ みんな ありがとう ね。","en":"So warm, strength is back! Thanks for caring for me.","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"malnutrition_recover.cocky","event":"malnutrition_recover","variant":"cocky","zh":"哼哼！又圆又润，这才精神嘛！","ja":"ふんふん！ まんまる つやつや、げんき いっぱい だ よ！","en":"Hmph! Round and glossy again—full of pep!","basis":["P"],"status":"ready","shared_runtime":true}
   ],
   "planned": [
     {

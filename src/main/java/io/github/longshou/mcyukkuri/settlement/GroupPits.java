@@ -96,12 +96,18 @@ public final class GroupPits {
      */
     private static void choose(ServerLevel level, SettlementData.Group group) {
         var homes = new ArrayList<BlockPos>();
+        var foods = new ArrayList<BlockPos>();
+        if (group.landCommons != null) foods.add(group.landCommons);
         for (var member : LoadedGroupMembers.query(level, group.id, new AABB(group.center).inflate(48, 16, 48), e -> e.isAlive())) {
             var home = member.life().homeStand();
             if (home != null) homes.add(home);
+            var shelter = member.habitat().shelter();
+            if (shelter != null && shelter.pile() != null) foods.add(shelter.pile().getBlockPos());
+            else if (shelter != null && shelter.pileCell() != null) foods.add(shelter.pileCell());
         }
+        for (var pile : CommonStore.piles(level, group)) foods.add(pile.getBlockPos());
         BlockPos best = null;
-        double bestScore = -1e9;
+        double bestScore = Double.NEGATIVE_INFINITY;
         int candidates = 0;
         for (int i = 0; i < 24; i++) for (int r : new int[]{8, 11, 14}) {
             double angle = i * Math.PI / 12;
@@ -113,11 +119,14 @@ public final class GroupPits {
             }
             if (stand == null) continue;
             final BlockPos at = stand;
-            if (homes.stream().anyMatch(home -> home.distSqr(at) < 49)) continue;
-            candidates++;
+            double minHome = homes.stream().mapToDouble(h -> Math.sqrt(h.distSqr(at))).min().orElse(Double.POSITIVE_INFINITY);
+            double minFood = foods.stream().mapToDouble(f -> Math.sqrt(f.distSqr(at))).min().orElse(Double.POSITIVE_INFINITY);
             int banks = 0;
             for (var side : Direction.Plane.HORIZONTAL) if (!level.getBlockState(at.relative(side)).getCollisionShape(level, at.relative(side)).isEmpty()) banks++;
-            double score = Math.min(banks, 3) * 2 - (at.getY() - group.center.getY()) * .5 - Math.abs(r - 11) * .1;
+            double score = HomesteadScore.pitScore(at.getX() - group.center.getX(), at.getZ() - group.center.getZ(),
+                    at.getY() - group.center.getY(), banks, minHome, minFood, r);
+            if (!Double.isFinite(score)) continue;
+            candidates++;
             if (score > bestScore) { bestScore = score; best = at; }
         }
         group.pit = best;
@@ -125,7 +134,7 @@ public final class GroupPits {
         if (best != null) GameplayLog.world(level, "settlement", "pit chosen group={} at={} center={} candidates={} score={}",
                 group.id, best, group.center, candidates, bestScore);
         else GameplayLog.worldLimited(level, "settlement", "pit_none_" + group.id, 6000,
-                "pit not found group={} center={} reason=no_open_ground_away_from_homes", group.id, group.center);
+                "pit not found group={} center={} reason=no_open_ground_away_from_homes_and_food", group.id, group.center);
     }
 
     /** The pit cell a member's portion is meant for and the bank cell it stands on to let it go. */

@@ -47,9 +47,9 @@
   ],
   "reads": {
     "files": {
-      "src/main/resources/assets/mcyukkuri/lang/en_us.json": "7e5bc1853e82b51feeeb78555258f2fbd8044e12",
-      "src/main/resources/assets/mcyukkuri/lang/ja_jp.json": "9d8d7961cb6d8d550e586d9ccea3432952641bde",
-      "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "b995f8f53fe5d25f32fb0cf6d5cdcb20f60ac090"
+      "src/main/resources/assets/mcyukkuri/lang/en_us.json": "bda39477232f9e9dd8533f362278cd32eab976c5",
+      "src/main/resources/assets/mcyukkuri/lang/ja_jp.json": "89d7363bf1d2f0aaf6134b92f8fd7124bb263ab9",
+      "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "3aa6a1e71f065934cd39a8fba29b55ccae0a4dba"
     }
   },
   "listed": {
@@ -68,7 +68,7 @@
     "src/main/resources/assets/mcyukkuri/sounds/voice": "6a8c26d5fb4a",
     "src/main/resources/assets/mcyukkuri/sounds/voice/native": "e380b3be7138",
     "src/main/resources/assets/mcyukkuri/sounds/voice/native112": "d89dedb5c3fe",
-    "src/main/resources/assets/mcyukkuri/sounds/voice/original": "bb231f3b3a46",
+    "src/main/resources/assets/mcyukkuri/sounds/voice/original": "4e8f6b7cd588",
     "src/main/resources/assets/mcyukkuri/textures": "e94c6208c418",
     "src/main/resources/assets/mcyukkuri/textures/block": "5066ab3e5242",
     "src/main/resources/assets/mcyukkuri/textures/effects": "0a26722fc80a",
@@ -133,13 +133,13 @@
     "src/main/resources/assets/mcyukkuri/textures/wounds/hair/reimu_wasa_deibu": "2492abe347d4",
     "src/main/resources/assets/mcyukkuri/textures/wounds/hair/remilia": "f12b5d3e1722",
     "src/main/resources/assets/mcyukkuri/yukkuri": "22bd7990c18f",
-    "src/main/resources/assets/mcyukkuri/yukkuri_presentation": "fbecdbfb6f82",
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation": "6c6fbc49cf96",
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/hull_bounds": "193751315447",
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/hull_profiles": "b27ad8b8416c",
     "src/main/resources/assets/mcyukkuri/yukkuri_props": "49529879ff26",
     "src/main/resources/assets/mcyukkuri/yukkuri_wounds": "341eee39af61",
     "src/main/resources/assets/mcyukkuri/yukkuri_wounds/hair": "edbc645d234a",
-    "src/main/resources/data/mcyukkuri": "af018daeaaa0",
+    "src/main/resources/data/mcyukkuri": "93d83e891943",
     "src/main/resources/data/mcyukkuri/advancement": "3fe61211f371",
     "src/main/resources/data/mcyukkuri/advancement/recipes": "abb4635f7eea",
     "src/main/resources/data/mcyukkuri/advancement/recipes/care": "ea0ff0d36921",
@@ -152,7 +152,7 @@
     "src/main/resources/data/mcyukkuri/loot_table": "2a12da17d27c",
     "src/main/resources/data/mcyukkuri/loot_table/blocks": "4efb38b287c5",
     "src/main/resources/data/mcyukkuri/neoforge": "9bf444f77d18",
-    "src/main/resources/data/mcyukkuri/neoforge/biome_modifier": "10e02d4a8ec3",
+    "src/main/resources/data/mcyukkuri/neoforge/biome_modifier": "4bd2302b7043",
     "src/main/resources/data/mcyukkuri/playgrounds": "f9bb54753505",
     "src/main/resources/data/mcyukkuri/recipe": "d2ed9a4e5a9a",
     "src/main/resources/data/mcyukkuri/shelters": "3f597a51dac1",
@@ -166,8 +166,10 @@
     "src/main/resources/data/mcyukkuri/tags": "7ae59ee4afa7",
     "src/main/resources/data/mcyukkuri/tags/item": "467be4d8f656",
     "src/main/resources/data/mcyukkuri/tags/worldgen": "2d2bfc5c7a6b",
-    "src/main/resources/data/mcyukkuri/tags/worldgen/biome": "cdec18cb39cf",
-    "src/main/resources/data/mcyukkuri/worldgen": "da8be4028dfb",
+    "src/main/resources/data/mcyukkuri/tags/worldgen/biome": "1b8752ffd895",
+    "src/main/resources/data/mcyukkuri/worldgen": "da85f6981bfc",
+    "src/main/resources/data/mcyukkuri/worldgen/configured_feature": "fd405adc89e9",
+    "src/main/resources/data/mcyukkuri/worldgen/placed_feature": "fd405adc89e9",
     "src/main/resources/data/mcyukkuri/worldgen/structure": "313d5f5f4e46",
     "src/main/resources/data/mcyukkuri/worldgen/structure_set": "a082fda41310",
     "src/main/resources/data/mcyukkuri/worldgen/template_pool": "05cfbe283381",
@@ -177,6 +179,7 @@
     "src/main/resources/data/mcyukkuri/worldgen/template_pool/village/savanna": "9775783dcd90",
     "src/main/resources/data/mcyukkuri/worldgen/template_pool/village/snowy": "9775783dcd90",
     "src/main/resources/data/mcyukkuri/worldgen/template_pool/village/taiga": "9775783dcd90",
+    "src/main/resources/data/mcyukkuri/yukkuri_body": "4e7e442eb596",
     "src/main/resources/data/mcyukkuri/yukkuri_names": "43850d7d69a0"
   },
   "producers": {}

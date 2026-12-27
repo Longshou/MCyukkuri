@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.social;
 
+import io.github.longshou.mcyukkuri.social.PersonMath.Answer;
 import io.github.longshou.mcyukkuri.social.PersonMath.Attitude;
 import io.github.longshou.mcyukkuri.social.PersonMath.Reading;
 import org.junit.jupiter.api.Test;
@@ -111,5 +112,32 @@ class PersonMathTest {
         assertTrue(harmRank("struck_friend") > harmRank("struck_known"));
         assertTrue(harmRank("struck_known") > harmRank("struck_peer"));
         assertTrue(harmRank("struck_peer") > harmRank("stranger_near"));
+    }
+
+    @Test void everyBodyAnswersAPersonByWhatItIs() {
+        assertEquals(Answer.SLIP, answer(Attitude.KEEP_OFF, true, true));
+        assertEquals(Answer.BEG, answer(Attitude.WARY, true, false));
+        assertEquals(Answer.SHOW_OFF, answer(Attitude.EASY, false, true));
+        assertEquals(Answer.CURIOUS, answer(Attitude.CURIOUS, false, false));
+        assertEquals(Answer.WARY, answer(Attitude.WARY, false, false));
+        assertEquals(Answer.WARY, answer(Attitude.GUARD, false, false));
+        assertEquals(Answer.GREET, answer(Attitude.EASY, false, false));
+    }
+
+    @Test void followingIsBeingWalkedAfterForAWhile() {
+        assertTrue(trails(3, 1.5, 1.5));
+        assertFalse(trails(3, 0, 4.3), "standing about while somebody comes up");
+        assertFalse(trails(3, 1.5, 0), "walking off from somebody who stays");
+        assertFalse(trails(9, 1.5, 1.5));
+        assertEquals(200, followPatience(0));
+        assertEquals(400, followPatience(1));
+    }
+
+    @Test void fewStrikeAPersonAndSoonLeaveOff() {
+        assertFalse(PersonAttack.dares(55, false));
+        assertTrue(PersonAttack.dares(88, false));
+        assertTrue(PersonAttack.dares(30, true));
+        assertEquals(1, PersonAttack.blows(70));
+        assertEquals(2, PersonAttack.blows(92));
     }
 }

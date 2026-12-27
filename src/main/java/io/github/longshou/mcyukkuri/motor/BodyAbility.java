@@ -97,7 +97,7 @@ public record BodyAbility(boolean canJump, double hopHeight, double hopReach, do
 
     /** The pace factor of a body's ground: its temperament, what it carries and its species' walk factor (a slow species covers less ground). */
     public static double groundPaceFactor(YukkuriEntity body) {
-        return temperament(body) * carrying(body) * AbilityModifier.of(body).factor("walk_speed");
+        return temperament(body) * carrying(body) * AbilityModifier.of(body).factor("walk_speed") * body.conditions().effects().walk();
     }
 
     /** The dry ground this body covers in one tick at {@code request} (blocks). */
@@ -109,7 +109,7 @@ public record BodyAbility(boolean canJump, double hopHeight, double hopReach, do
     public static double flightPace(YukkuriEntity body, double request) {
         if (frail(body) && !runsOnAdrenaline(body)) request = Math.min(request, 1);
         return Gait.flight(body.getAttributeValue(Attributes.FLYING_SPEED), request, growthPace(body), temperament(body))
-                * body.species().stride(request) * (body.body().weak() ? .6 : fatigue(body)) * wingLift(body);
+                * body.species().stride(request) * (body.body().weak() ? .6 : fatigue(body)) * wingLift(body) * body.conditions().effects().walk();
     }
 
     /** A predator's wings are built for the chase: up to 1.4 times the common flier's pace, in proportion to its fitness (energy, health, pain), so a spent hunter has none of it. */

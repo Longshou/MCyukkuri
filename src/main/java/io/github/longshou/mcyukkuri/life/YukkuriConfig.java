@@ -18,6 +18,7 @@ public final class YukkuriConfig {
     public static final ModConfigSpec.BooleanValue SANCTION;
     public static final ModConfigSpec.BooleanValue COMMUNITIES;
     public static final ModConfigSpec.IntValue FOREST_CHANCE, FAMILY_CHANCE, LEADER_CHANCE;
+    public static final ModConfigSpec.IntValue DISCOVER_REGION_SIZE, SETTLEMENT_MIN_SPACING;
     public static final ModConfigSpec.IntValue FOREST_MIN_HOUSEHOLDS, FOREST_MAX_HOUSEHOLDS, HOUSEHOLD_MAX_CHILDREN;
     public static final ModConfigSpec.IntValue COMMUNITY_SPAWN_CAP, COMMUNITY_POPULATION_CAP;
     public static final ModConfigSpec.IntValue MIGRATE_THRESHOLD, THREAT_DECAY_TICKS, MIGRATE_TIMEOUT, MIGRATE_MIN_DISTANCE, MIGRATE_MAX_DISTANCE;
@@ -80,10 +81,14 @@ public final class YukkuriConfig {
         builder.pop().push("discovery");
         NATURAL_SPAWNS = builder.define("naturalSpawns", true);
         LOCAL_SPAWN_CAP = builder.defineInRange("localSpawnCap", 8, 1, 64);
-        COMMUNITIES = builder.comment("Discover households and forest communities from natural spawns, once per 64x64 area.")
+        COMMUNITIES = builder.comment("Discover households and forest communities from natural spawns, once per discoverRegionSize x discoverRegionSize area.")
                 .define("communities", true);
-        FOREST_CHANCE = builder.defineInRange("forestCommunityChance", 25, 0, 50);
-        FAMILY_CHANCE = builder.defineInRange("smallFamilyChance", 30, 0, 50);
+        DISCOVER_REGION_SIZE = builder.comment("Side length in blocks of one discovery region (at most one natural family/settlement attempt per region).")
+                .defineInRange("discoverRegionSize", 128, 32, 512);
+        SETTLEMENT_MIN_SPACING = builder.comment("Minimum horizontal distance in blocks between naturally discovered forest settlements.")
+                .defineInRange("settlementMinSpacing", 224, 64, 1024);
+        FOREST_CHANCE = builder.defineInRange("forestCommunityChance", 15, 0, 100);
+        FAMILY_CHANCE = builder.defineInRange("smallFamilyChance", 75, 0, 100);
         LEADER_CHANCE = builder.defineInRange("patchouliLeaderChance", 50, 0, 100);
         FOREST_MIN_HOUSEHOLDS = builder.defineInRange("forestMinHouseholds", 6, 3, 24);
         FOREST_MAX_HOUSEHOLDS = builder.defineInRange("forestMaxHouseholds", 12, 3, 24);
@@ -116,7 +121,7 @@ public final class YukkuriConfig {
                 72000, 1200, 1728000);
         HOME_CLAIM_ENCLOSURE = builder.comment("Walled-in claimants can starve and fall out; false keeps them holding the site without the collapse.").define("enclosureCollapse", true);
         builder.pop().push("group_events");
-        BANDIT_CHANCE = builder.comment("Percent of natural discoveries (after the forest and family ranges) that become a wandering bandit band.").defineInRange("banditChance", 10, 0, 20);
+        BANDIT_CHANCE = builder.comment("Percent of non-settlement natural discoveries (after the family range) that become a wandering bandit band.").defineInRange("banditChance", 8, 0, 20);
         COLLAPSE_ONE_IN = builder.comment("A crowded natural burrow soaked by long rain collapses with chance 1/N per 100-tick check.").defineInRange("burrowCollapseOneIn", 200, 1, 100000);
         builder.pop().push("badge_social");
         BADGE_SOCIAL = builder.comment("Enable badge sightings and social reactions with their shared visible-reaction budget.")

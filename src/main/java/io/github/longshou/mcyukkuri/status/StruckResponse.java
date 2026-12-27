@@ -19,6 +19,7 @@ import io.github.longshou.mcyukkuri.motor.geom.LeadPace;
 import io.github.longshou.mcyukkuri.settlement.DenSeal;
 import io.github.longshou.mcyukkuri.settlement.ShelterBlockEntity;
 import io.github.longshou.mcyukkuri.social.EcologyPresentation;
+import io.github.longshou.mcyukkuri.social.PersonAttack;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
@@ -180,7 +181,8 @@ final class StruckResponse implements MotorOwner {
             stance = choice;
             start = body.level().getGameTime();
             initialDistance = body.distanceToSqr(actor);
-            if (choice == StruckStance.PUFF_FIGHT && inputs.exitOpen() && initialDistance < 25 && !body.body().weak() && !body.isPassenger()) bump = new RamPerson(actor);
+            if (choice == StruckStance.PUFF_FIGHT && inputs.exitOpen() && initialDistance < 25 && !body.body().weak() && !body.isPassenger()
+                    && (!PunishmentReaction.isHuman(actor) || PersonAttack.dares(p.boldness(), young > 0))) bump = new RamPerson(actor);
             String line = ReactionSpeech.struck(choice, loss > 0, ReactionSpeech.trustsCareFrom(id, inputs.trustedOwner()), bump != null);
             switch (choice) {
                 case FREEZE -> hold(YukkuriAction.BRACE, inputs.baby() ? "cry" : "horrified", line, inputs.freezeTicks());
