@@ -13,6 +13,8 @@ import io.github.longshou.mcyukkuri.motor.MotorOwner;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy.Purpose;
 import io.github.longshou.mcyukkuri.motor.MouthReach.Take;
 import io.github.longshou.mcyukkuri.motor.action.JunkContact;
+import io.github.longshou.mcyukkuri.motor.action.Stow;
+import io.github.longshou.mcyukkuri.motor.Held;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.item.AccessoryItem;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -43,6 +45,7 @@ import io.github.longshou.mcyukkuri.intent.ExecutorGate;
 import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.Tier;
 import java.util.List;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -674,6 +677,27 @@ public final class Headwear implements MotorOwner {
 
     public DriveGoal goal() { return goal; }
     public DriveGoal contemptGoal() { return contemptGoal; }
+
+    /** A stick left in her mouth by a hand-over that was cut short (a set-down stopped mid-beat, a young that left the braid by
+     *  itself) goes back to her free braid as soon as the body has a moment: a full mouth takes no food. */
+    public Goal regripGoal() {
+        return new Goal() {
+            private Stow back;
+            private final MotorOwner tidy = new MotorOwner() {
+                @Override public String ownerId() { return "kit_tidy"; }
+                @Override public boolean active() { return back != null && entity.motor().current() == back; }
+                @Override public boolean yields() { return true; }
+            };
+            @Override public boolean canUse() {
+                if (entity.life().custody().kitPlace() != Held.Place.MOUTH || entity.motor().current() != null
+                        || entity.life().isSleeping() || entity.isPanicking()) return false;
+                back = Stow.regrip(entity, "tidy");
+                return back != null && back.check(entity).ok();
+            }
+            @Override public void start() { entity.motor().run(tidy, back); }
+            @Override public boolean canContinueToUse() { return tidy.active(); }
+        };
+    }
     public DriveGoal scornedGoal() { return scornedGoal; }
 
     /** Answering a contempt this body saw done to itself: its own performance and change of regard, no walking. */

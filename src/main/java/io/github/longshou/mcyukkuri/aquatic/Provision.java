@@ -45,7 +45,8 @@ import net.minecraft.world.phys.Vec3;
  */
 final class Provision implements Intent {
     /** The longest meal aboard, forage trip and chewing wait (ticks); blocks from the food's water a paddled hat counts as there. */
-    private static final int EAT = 600, FORAGE = 1600, CHEW = 80;
+    // CHEW covers a whole meal with its delight: a meal that outlasted the wait counted as a failed one and was refused after.
+    private static final int EAT = 600, FORAGE = 1600, CHEW = 240;
     private static final double ARRIVE = .6;
 
     private final YukkuriEntity body;

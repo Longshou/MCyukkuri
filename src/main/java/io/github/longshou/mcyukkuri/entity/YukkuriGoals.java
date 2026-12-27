@@ -129,6 +129,7 @@ final class YukkuriGoals {
         executor(presentationGoals.bind(PresentationGoals.HEADWEAR, owner.headwear().goal()));
         executor(owner.headwear().contemptGoal());
         executor(owner.headwear().scornedGoal());
+        goalSelector.addGoal(2, owner.headwear().regripGoal());
         // Fetching its own lost hat is a strong ordinary want driven by attachment, pride and hunger.
         executor(presentationGoals.bind(PresentationGoals.SOCIAL, new AccessoryGoal()));
         var hookRescue = this.hookRescue = new HookRescueGoal(owner);
