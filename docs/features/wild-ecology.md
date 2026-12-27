@@ -62,7 +62,7 @@
 
 ### 初始家庭
 
-初始家庭 2–7 只，森林聚落按规划场地生成 `BAND`（约 2/3）或 `VILLAGE`（约 1/3，可含族长），或利用现成洞穴（6–12 户）。陆生家庭按“现成洞穴（`HomesteadScore` 评分）→ 软土面掘穴（`Burrowing.plan` + `SiteAccess.verifyCave` 双向寻路验收）→ 有顶倒木／叶冠野生大草窝（绝不露天）”顺序落户；森林聚落无现成洞穴时用 `SitePlanner`／`SiteAccess.buildVerified` 建址，地形不合或幼成体往返寻路不通则回滚并退回家庭。水生魔理沙在河流／沼泽享有更高的自然刷新权重（`NO_RESTRICTIONS`，可落在静止水面或干岸砂砾／泥／黏土上），在 `SettlementSpawner.discover` 中按 28 格内静止水源与干岸（河流／沼泽必成，其余 1/2）独立判定且仅以 64 格内无其他水生个体为距；成家庭时直接在水边生成双亲及 0–2 幼体并上帽浮航，无需陆地洞穴。勘测限同层床位、近处岸壁与低洞顶入口（不覆盖大型高顶山洞、超过一格的入口高差与完整洞系）。落叶自然再生未接入。自由成体也会认领[宠物院子](human-world.md#pet-yard)的空窝。
+初始家庭 2–7 只，森林聚落按规划场地生成 `BAND`（约 2/3）或 `VILLAGE`（约 1/3，可含族长），或利用现成洞穴（6–12 户）。陆生家庭按“现成洞穴（`HomesteadScore` 评分）→ 软土面掘穴（`Burrowing.plan` + `SiteAccess.verifyCave` 双向寻路验收）→ 有顶倒木／叶冠野生大草窝（绝不露天；所有成员须成功认领，幼体以赤油入住以符合大窝规则）”顺序落户；森林聚落无现成洞穴时用 `SitePlanner`／`SiteAccess.buildVerified` 建址，地形不合或幼成体往返寻路不通则回滚并退回家庭。水生魔理沙在河流／沼泽享有更高的自然刷新权重（`NO_RESTRICTIONS`，可落在静止水面或干岸砂砾／泥／黏土上），在 `SettlementSpawner.discover` 中按 28 格内静止水源与干岸（河流／沼泽必成，其余 1/2）独立判定且仅以 64 格内无其他水生个体为距；成家庭前核验岸边 16 格内平静水面可食水草（按每成体 5 株、每幼体 2 株承载力，不足 10 株不生家庭，余量决定 0–2 幼体），通过后直接在水边生成双亲及幼体并上帽浮航，无需陆地洞穴。勘测限同层床位、近处岸壁与低洞顶入口（不覆盖大型高顶山洞、超过一格的入口高差与完整洞系）。落叶自然再生未接入。自由成体也会认领[宠物院子](human-world.md#pet-yard)的空窝。
 
 ## 家油生态
 
@@ -166,7 +166,7 @@
 
 ### 自然发现与宝物
 
-- 每维度按 `discovery.discoverRegionSize`（默认 128×128）区域抽一次并保存，刷怪蛋、指令、放出和旧档不补员；自然刷怪的非捕食非水生陆地刷新要求半径 56 格内尚无其他油库里，且在区块生成绕过 `SpawnPlacements` 时，已发现区域内多余的未成组自然刷新个体仅约 1/10 保留为独居流浪，其余弃置以避免在既有家庭与聚落旁堆积孤油；水生魔理沙在河流／沼泽独立按 64 格内无其他水生个体判定。自然发现的森林聚落之间保持 `discovery.settlementMinSpacing`（默认 640 格）最小间距。初始家庭 25% 单亲带 1–5 幼体，其余双亲（20% 无幼体）。预算 `communitySpawnCap` 96、`communityPopulationCap` 128；配置 `discovery.communities`、`forestCommunityChance` 5、`smallFamilyChance` 90、`banditChance` 8（非聚落抽样中，余 2% 为独居流浪）、`patchouliLeaderChance` 50、户数 6–12、`householdMaxChildren` 5。族规阈值和字幕为项目原创；小说 N05／L17 只读到后记，不当续篇。
+- 每维度按 `discovery.discoverRegionSize`（默认 128×128）区域抽一次并保存，刷怪蛋、指令、放出和旧档不补员；自然刷怪的非捕食非水生陆地刷新要求半径 56 格内尚无其他油库里，且在区块生成绕过 `SpawnPlacements` 时，已发现区域内多余的未成组自然刷新个体仅约 1/10 保留为独居流浪，其余弃置以避免在既有家庭与聚落旁堆积孤油；水生魔理沙在河流／沼泽独立按 64 格内无其他水生个体判定。自然发现的森林聚落之间保持 `discovery.settlementMinSpacing`（默认 480 格）最小间距。初始家庭 25% 单亲带 1–5 幼体，其余双亲（20% 无幼体）。预算 `communitySpawnCap` 96、`communityPopulationCap` 128；配置 `discovery.communities`、`forestCommunityChance` 10、`smallFamilyChance` 90、`banditChance` 8（非聚落抽样中，余 2% 为独居流浪）、`patchouliLeaderChance` 50、户数 6–12、`householdMaxChildren` 5。族规阈值和字幕为项目原创；小说 N05／L17 只读到后记，不当续篇。
 - **宝物**（依据 11518880）：标签 `mcyukkuri:yukkuri_treasure` 的小物，有家的成年自由个体闲逛约 1/10 机会叼回，每只最多 3 件。在自己床位低头放下，成为平铺在地上的贴图，这是唯一存放形式。途中 400 tick 无进展就地放下；入口被挡不改去别处。放好后欢呼。玩家右键拿走：主人看见听见按失窃反应，没看见则下次才难过；潜行空手右键住所全取，住户恐惧升、不安 +15。蛮横同类赢欺负时抢嘴够得着的宝物带回家。
 
 ## 野外事件
