@@ -983,7 +983,7 @@ add('stalks_multi', 'meadow', '额头并排多根茎：吸干致死、按数变�
         f'yukkuri scenario bond {sel("trio")} {sel("dad")}',
         yk('reimu', 8, 0, 'forced', uuid=_SM_IDS['forced'], yaw=0, nutrition=10, energy=80, label='强迫三茎·灵梦'),
         yk('alice', 10, 0, 'alice', uuid=_SM_IDS['alice'], yaw=90, nutrition=100, energy=90),
-        yk('reimu', -4, -6, 'split', uuid=_SM_IDS['split'], yaw=0, nutrition=100, energy=90, label='八成存活·灵梦'),
+        yk('reimu', -14, -12, 'split', uuid=_SM_IDS['split'], yaw=0, nutrition=100, energy=90, label='八成存活·灵梦'),
         yk('reimu', 4, -6, 'stunt_kid', uuid=_SM_IDS['stunt_kid'], yaw=0, nutrition=75, energy=90, adult_scale=1.0, label='发育不良·成年'),
         set_status('stunt_kid', 'growth.age_ticks', 335999),
         set_status('stunt_kid', 'health.malnutrition', 28),
