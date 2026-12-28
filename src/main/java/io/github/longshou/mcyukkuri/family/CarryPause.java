@@ -115,10 +115,12 @@ final class CarryPause {
         if (f.marching() && !"carrier_sleeping".equals(reason) && !"carrier_broken".equals(reason)) pull += 1.0;
         if (f.childWet()) pull += 0.6;
         if (f.childCold()) pull += 0.6;
-        if (f.childCrying()) pull += 0.7;
+        // A hungry one set down to be fed cries, by night too: the meal in front of it answers that, not another lift.
+        boolean meal = "feeding".equals(reason);
+        if (f.childCrying() && !meal) pull += 0.7;
         double dist = f.childDistance();
         if (dist > FAR_FROM_CARRIER) pull += Math.min(1.0, (dist - FAR_FROM_CARRIER) / 4.0);
-        if (f.night()) pull += 0.35;
+        if (f.night() && !meal) pull += 0.35;
         return pull;
     }
 

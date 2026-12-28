@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.family;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -69,10 +70,17 @@ class CarryPauseTest {
             var wetCold = with(base(50), 4, 2, !"no_home".equals(r), 0, 20, true, true, true, true, true, false, false, false, true, true, false, false);
             assertFalse(p.stillHolds(wetCold), r + " reopens for a wet cold child");
             var cryingNight = with(base(50), 4, 2, !"no_home".equals(r), 0, 20, true, true, true, true, true, false, false, false, false, false, true, true);
-            assertFalse(p.stillHolds(cryingNight), r + " reopens for a crying child at night");
+            assertEquals("feeding".equals(r), p.stillHolds(cryingNight), r + ": a crying child at night reopens it, unless its meal is just being served");
             var far = with(base(50), 4, 12.5, !"no_home".equals(r), 0, 20, true, true, true, true, true, false, false, false, false, false, false, false);
             assertFalse(p.stillHolds(far), r + " reopens when child is far out of the way");
         }
+    }
+
+    @Test void aHungryOneCryingAtNightIsFedNotLiftedAgain() {
+        var p = pause("feeding");
+        var f = base(110);
+        assertTrue(p.stillHolds(with(f, 4, 2, true, 0, 20, true, false, false, false, false, false, false, false, false, false, true, true)));
+        assertFalse(p.stillHolds(with(f, 4, 2, true, 0, 20, true, false, false, false, false, true, false, false, false, false, true, true)), "danger still lifts it");
     }
 
     @Test void feedingRequiresActualMealOpportunityAndMovesAwayOrEats() {
