@@ -477,7 +477,8 @@ public final class GreetingReflex {
             return contact.wariness() >= 0.30 || contact.closeness() < 0 ? "wary_squint" : state.face;
         }
         if (state == State.SLEEPY && outcome.angry()) return "grumpy_wake";
-        if (state == State.TORMENT_PUZZLED) return GreetingMath.puzzledFace(personality.boldness(), outcome.angry());
+        // The bold gape, the timid are uneasy.
+        if (state == State.TORMENT_PUZZLED && personality.boldness() >= 50) return "confused";
         if (state == State.MOUTH_FULL) {
             boolean worried = isFleeing(entity) || isHiding(entity) || entity.mind().unease() >= 40f
                     || entity.life().personality().fear(caller.getUUID()) >= 20;
@@ -492,10 +493,8 @@ public final class GreetingReflex {
         if (state == State.AFRAID && !fleeing && !hiding && entity.life().personality().boldness() < 40) {
             return "fawn_aside";
         }
-        // Its own keeper is not roared at, but a hot temper does not hide it either.
-        if (state == State.TORMENT_BOTHERED && outcome.angry()) return "angry";
-        // The timid swallow their anger, the others throw it at the caller, louder with every call.
-        if (state == State.ANGRY) return GreetingMath.angryFace(personality.boldness(), outcome.stage() == ForcedCall.Stage.PLEADING);
+        // The timid swallow their anger, the others throw it at the caller.
+        if (state == State.ANGRY && personality.boldness() < 45) return "jaw_wave";
         if (state == State.EXHAUSTED && entity.mind().unease() >= 45f) {
             return "teary_pant";
         }

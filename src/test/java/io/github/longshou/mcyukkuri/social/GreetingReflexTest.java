@@ -30,11 +30,4 @@ class GreetingReflexTest {
         assertEquals("happy", GreetingMath.gladFace(20, true, .1));
         assertEquals("pleased_aside", GreetingMath.gladFace(20, true, .8));
     }
-
-    @Test void aHotTemperGetsLouderWithEveryCall() {
-        assertEquals("annoyed", GreetingMath.puzzledFace(80, true));
-        assertEquals("jaw_drag", GreetingMath.angryFace(80, false));
-        assertEquals("guard_roar", GreetingMath.angryFace(80, true));
-        assertEquals("jaw_wave", GreetingMath.angryFace(20, true));
-    }
 }

@@ -27,14 +27,4 @@ public final class GreetingMath {
         if (closeness >= BondLevels.AFFINITY_CLOSE) return "happy";
         return !owned && closeness < BondLevels.AFFINITY_ACQUAINTED ? "look_up_curious" : "open_smile";
     }
-
-    /** Called once more: a hot temper is displeased at once, the bold gape, the timid are uneasy. */
-    public static String puzzledFace(int boldness, boolean hot) {
-        return hot ? "annoyed" : boldness >= 50 ? "confused" : "confused_small";
-    }
-
-    /** Anger at the caller; {@code begged} is the step at which others beg, where a hot temper roars. */
-    public static String angryFace(int boldness, boolean begged) {
-        return boldness < 45 ? "jaw_wave" : begged ? "guard_roar" : "jaw_drag";
-    }
 }
