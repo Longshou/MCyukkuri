@@ -50,15 +50,15 @@
       1.65
     ]
   ],
-  "recipe_sha256": "b2dfe8903887057c7d1faf15df81d4a9ccf15f8a6476cbf873fc3bc284ddc625",
-  "builder_sha256": "4161eb57fa4daae3fac5a592f59d701ac64f39e28518c92cbf00a95c2cf7eea1",
+  "recipe_sha256": "4a56772f61cfd23e6894ca0a37ad4abe64264f131238cfc8443e9cd406a47648",
+  "builder_sha256": "6ff728e8d107ba27e3175f63351a8057ca3ade3220e07c7b502fee9dd9080754",
   "inputs": {
-    "standards\\yukkuri-library\\body-standard\\recipe.json": "b2dfe8903887057c7d1faf15df81d4a9ccf15f8a6476cbf873fc3bc284ddc625",
+    "standards\\yukkuri-library\\body-standard\\recipe.json": "4a56772f61cfd23e6894ca0a37ad4abe64264f131238cfc8443e9cd406a47648",
     "standards\\yukkuri-library\\body-standard\\profile.json": "4d302a3ca93ef9b78e2a3db5c849a26fe00051df65ba23bf2f84f1a616b571ad",
-    "standards\\yukkuri-library\\body-standard\\build.py": "4161eb57fa4daae3fac5a592f59d701ac64f39e28518c92cbf00a95c2cf7eea1",
+    "standards\\yukkuri-library\\body-standard\\build.py": "6ff728e8d107ba27e3175f63351a8057ca3ade3220e07c7b502fee9dd9080754",
     "standards\\yukkuri-library\\body-standard\\expression_geometry.py": "2aaae48887ca2b3f9a1d3d9a5ee6f32fc25301a0d438dac6652ccb3b3c667315",
     "standards\\yukkuri-library\\body-standard\\runtime\\birth.js": "35ae01f495fe27dabb437bf718a2cba736c2e0e0e2836bacb43f0a07fbf90cd1",
-    "standards\\yukkuri-library\\body-standard\\inputs\\manifest.json": "fa089b5935dfc4600042f9e049e790e9c6cab8931e1ecf8b591e85d840f97af7",
+    "standards\\yukkuri-library\\body-standard\\inputs\\manifest.json": "6b33250cd5345fa5d74b36a401eeffdedf85b3ad857b738f271240b9548fb0b4",
     "standards\\yukkuri-library\\runtime\\motion.js": "298e8a0294545fcb0795ba1f49471fb53c8a998d72baa4c8bbb043f4cf1bf062",
     "standards\\yukkuri-library\\runtime\\viewer.html": "38a52c60766699fb08d18b2a35644d0d62ecef9a7f77e6ba109643e69ea25b9e",
     "standards\\yukkuri-library\\body-standard\\features\\hair-contact\\recipe.json": "1c68ab643ee1576a13c05b11d89f29c4013cbb1400e970ea411e859f97bfca09",
@@ -69,6 +69,8 @@
     "standards\\yukkuri-library\\characters\\alice.json": "2e981fbb5f31ef86af2955f463cb064818657267084e39f6b38b89c705ea6ef0",
     "standards\\yukkuri-library\\body-standard\\features\\alice-hakkei\\sync_inputs.py": "92a9ce6db143591fe0b75d440e337d66d57ed8abe8939c63ad400386210ae08b",
     "standards\\yukkuri-library\\body-standard\\features\\alice-hakkei\\author.py": "77973495dde5c081808ef6eb25552ca63bea4bc66b9bd4a7007ea10422e41801",
+    "standards\\yukkuri-library\\characters\\marisa_tsumuri.json": "46b993ba8f6531720446070ee5eda6b5a99c8858f777e49a0f54916590b48770",
+    "standards\\yukkuri-library\\components\\marisa-tsumuri\\author.py": "6c9013f06b0d0d15e392bef4e92ac862d206bf1b6899b72b9ba6760efeaeb306",
     "standards\\yukkuri-library\\body-standard\\features\\deibu-mature\\recipe.json": "0fe00848712e8084c6aa99e820734d02386e80e5f50ba76b936d435744aa994b",
     "standards\\yukkuri-library\\body-standard\\features\\deibu-mature\\author.py": "786a413ba32563c712c7b9a6bed1b7545b7ba20c79222d2afa97fae4ff38954f"
   },
@@ -130,14 +132,14 @@
     },
     "marisa_tsumuri": {
       "source_model": "standards\\yukkuri-library\\body-standard\\inputs\\marisa_tsumuri\\marisa_tsumuri.bbmodel",
-      "source_model_sha256": "c0045cc1842e816e229355b1fa7e518e4463fd16c4c3ab6ad99f3c4c16918237",
+      "source_model_sha256": "afe72f3b96857ef8b3ea98b3d9bcc56847d033a3ea19e87b99dd82db95108614",
       "source_rig": "standards\\yukkuri-library\\body-standard\\inputs\\marisa_tsumuri\\animation-rig.json",
-      "source_rig_sha256": "0411802f2fae1cf48c8bf973a4987a0772eda21e700bf120d43d0b08b7b457cf",
-      "model_sha256": "8c7f3287f9206f7318247d7051fe017617d0629c2e066455a10d8039c874d810",
-      "rig_sha256": "1bea0d8806f207f9843d2f3a36065ecc2076789f0495f27efe60c0ec156465ec",
-      "runtime_sha256": "f79a925493e0dc472894549c19bcd3078576aafb3ec3a702419a5ed760e70f17",
-      "elements": 1290,
-      "vertices": 60090
+      "source_rig_sha256": "fa17423e7fba14b8cbf08ee833c25ca1cfcd58fef8aa904b80a215cacb71e060",
+      "model_sha256": "0410c05b586087caf71317422a0774319f476f7443952dc3686dc2c8d32667ce",
+      "rig_sha256": "1c63539e6ef238ab2b1e16431404c1fcaf911b16b650ee02931a611196570949",
+      "runtime_sha256": "5db456d21a85c6707b637710a8906ce2087e87fbcf467cf2ad3f0924036cab30",
+      "elements": 86,
+      "vertices": 35004
     },
     "reimu_wasa": {
       "source_model": "standards\\yukkuri-library\\body-standard\\inputs\\reimu_wasa\\reimu_wasa.bbmodel",

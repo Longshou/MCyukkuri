@@ -25,7 +25,7 @@
     "standards/yukkuri-library/drafts/body-marks/hair-wounds/recipe.json": "b37e56ee9c3bc9fade3593a308e91c78e880263f",
     "standards/yukkuri-library/drafts/body-marks/hair-wounds/sources.json": "92ef2f025cf2522a6f30f6db7dead8fb4e796c43",
     "standards/yukkuri-library/drafts/body-marks/hair-wounds/species.cjs": "62d48ec622cd9a57d9454414fadbd6c8b14c1b80",
-    "standards/yukkuri-library/drafts/body-marks/hair-wounds/species.json": "dcc80ab814b9fd465b2493ff72c599aa34ce558d",
+    "standards/yukkuri-library/drafts/body-marks/hair-wounds/species.json": "a4b31d5c341f970080f84835d14781a89f527a76",
     "standards/yukkuri-library/drafts/body-marks/hair-wounds/species.py": "99c4bdaf6c401ae40240c85887e9adf69ac874e3",
     "standards/yukkuri-library/drafts/body-marks/hair-wounds/thermal.cjs": "84e912154992aeb625f82b290a3955395579fd62",
     "standards/yukkuri-library/drafts/body-marks/preview.py": "5cafa124fb50fedb3ada68353d58d0d3e2e08448",
@@ -83,7 +83,7 @@
   "reads": {
     "buckets": {
       "scripts/": "f1d7de522c8783563e980af849d12790a1f7c3ee8a2be9f487396c75ffbccaa8",
-      "src/main/java/io/github/longshou/": "cb433e483f9e92a616bc573b34292e41ff14be67d04918003ab506dfb39886ae",
+      "src/main/java/io/github/longshou/": "7cd71e10c2b37dab0b980a5a2e99459914151733355e9f1719a425ff2478970b",
       "wiki/art-references/ehentai/images/EH16/": "c7d56a790cd4253535ef4708bc866988bfd20bb11241ee6511fe4105d3de626d"
     }
   },
@@ -96,12 +96,12 @@
   },
   "producers": {
     "alice-appearance": "a6d23c47c44d55bf",
-    "ecology-expressions": "165dd84c7fe95f53",
+    "ecology-expressions": "c06a74b0db20a467",
     "motion-corrections": "58eb5892451d2247",
-    "placement-fit": "c3c8d0c4046ae9e5",
+    "placement-fit": "f06739e812fbcece",
     "predator-assets": "8cdc23fc46bb9b9c",
     "rare-forms": "ec7238afb816aeb7",
-    "subspecies": "384791b4e6d87a17"
+    "subspecies": "1f34c54fc3824ee3"
   },
   "untraced": [
     "java",
@@ -110,8 +110,8 @@
   "ledger": {
     "path": "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/manifest.json",
     "kind": "hair_wounds",
-    "blob": "b27c1bb9032109257f2f17515cfa3144fbd07d0a",
-    "inputs_digest": "66204e7bfcd150b1f217a31e503af8a8bd99dbd4d0a2d501b7ce14c6114f199a",
+    "blob": "ff6da3d5ea56625063b025e311cf192c35a83676",
+    "inputs_digest": "a82d8f3f61cafb7b2bc8bda3eae5b5629e31fb03347ef23acd2a22c700c45d66",
     "outputs_digest": "4c3d757d6fb0ac595b103e3d4d3953d928f95e01059621ef9783f36736ffa768"
   }
 }

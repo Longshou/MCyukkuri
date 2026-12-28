@@ -182,7 +182,8 @@
     "alice": "alice_headband",
     "patchouli": "patchouli_bonnet",
     "myon": "myon_hairband",
-    "marisa_kotatsu": "marisa_kotatsu"
+    "marisa_kotatsu": "marisa_kotatsu",
+    "marisa_tsumuri": "marisa_shell"
   },
   "item_sprites": "oil_grain_budget/regular/premium and orange_juice items are 16x16 item/generated sprites from scripts/export_supply_icons.py; their meshes stay as attachments for offline shop, nest and hat-cargo previews"
 }

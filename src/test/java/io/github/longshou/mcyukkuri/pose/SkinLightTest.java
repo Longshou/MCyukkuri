@@ -40,5 +40,6 @@ class SkinLightTest {
         assertTrue(SkinLight.lights("bean_rear_mark", true));
         assertFalse(SkinLight.lights("bean_rear_mark", false));
         assertFalse(SkinLight.lights("face_mouth", true));
+        assertTrue(SkinLight.lights("shell_ring", false));
     }
 }

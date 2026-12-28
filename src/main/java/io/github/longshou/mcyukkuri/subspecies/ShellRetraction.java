@@ -3,15 +3,22 @@ package io.github.longshou.mcyukkuri.subspecies;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.level.biome.Biome;
 
-/** Server-owned shell pose clock. Rain avoidance and the damage multiplier are project design. */
+/**
+ * Server-owned clock of the shell clip, whose markers time it: shut from {@code inside} (held there for as long as the shell stays
+ * shut), peeking from {@code out}, up again from {@code rise}. Rain avoidance and the damage multiplier are project design.
+ */
 public final class ShellRetraction {
-    private static final int INSIDE = 36, OUT_START = 64, OUT_END = 110;
+    private static final ClipMarkers.Clip CLIP = ClipMarkers.of(YukkuriAction.SHELL_RETRACT.id());
+    private static final int INSIDE = CLIP.ticks("inside"), OUT = CLIP.ticks("out"), RISE = CLIP.ticks("rise"), END = CLIP.length();
+    /** Fright left when the shell opens: the peek and the look round belong to its tail, the rise comes after it. */
+    private static final int OPENS = 46;
     private final YukkuriEntity entity;
     private int frame = -1;
     private long lastTick = Long.MIN_VALUE;
@@ -37,13 +44,14 @@ public final class ShellRetraction {
                 && life.activity().equals(Behaviors.IDLE) && !entity.family().active();
     }
     public boolean active() { return frame >= 0; }
-    public int frame() { return frame; }
+    /** Whether it looks out or rises: from here the clip's own faces show, while the shell shuts it keeps the face of what startled it. */
+    public boolean emerging() { return frame >= OUT; }
     public boolean controlsMovement() {
         return available() && (active() || entity.isPanicking() || rainWanted());
     }
     public void reset() { frame = -1; lastTick = Long.MIN_VALUE; }
 
-    /** Remaining fright includes the outward phase; rain itself never extends the fright timer. */
+    /** Rain itself never extends the fright timer. */
     public void tick(int frightTicks) {
         if (entity.level().isClientSide) return;
         if (!available()) {
@@ -54,27 +62,22 @@ public final class ShellRetraction {
         boolean wasActive=active();
         long now = entity.level().getGameTime();
         int step = now == lastTick ? 0 : 1; lastTick = now;
-        boolean hold = frightTicks > OUT_END-OUT_START || rainWanted();
-        if (hold) {
-            if (frame < 0) frame = 0;
-            else if (frame > INSIDE) frame = enteringFrame(frame);
-            else frame = Math.min(INSIDE, frame+step);
-        } else if (frame >= 0) {
-            if (frame <= INSIDE) frame = leavingFrame(frame);
-            else frame += step;
-            if (frame >= OUT_END) frame = -1;
+        boolean hold = frightTicks > OPENS || rainWanted();
+        if (frame < 0) { if (hold) frame = 0; }
+        else if (frame < INSIDE) frame += step;  // a snap already under way always shuts
+        else if (hold) frame = frame < OUT ? INSIDE : snapFrame(frame);
+        else {
+            frame = Math.max(OUT, frame+step);
+            if (frame >= END) frame = -1;
         }
         if (active()) { entity.getNavigation().stop(); entity.poseShellRetraction(frame); }
         if(wasActive!=active())GameplayLog.limited(entity,"shell",active()?"started":"ended",1200,
-                "retraction active={} reason={} frightTicks={}",active(),active()?(frightTicks>OUT_END-OUT_START?"fright":"rain"):"emerged",frightTicks);
+                "retraction active={} reason={} frightTicks={}",active(),active()?(frightTicks>OPENS?"fright":"rain"):"emerged",frightTicks);
     }
 
-    // Match the existing body tracks: 0-.5-1.8 inward, 3.2-4.8-5.5 outward.
-    private static int leavingFrame(int inward) {
-        return inward <= 10 ? Math.round(OUT_END-inward*14f/10) : Math.round(96-(inward-10)*32f/26);
-    }
-    private static int enteringFrame(int outward) {
-        return outward >= 96 ? Math.round((OUT_END-outward)*10f/14) : Math.round(10+(96-outward)*26f/32);
+    /** Startled again on its way out: the snap goes on from about as far as the shell stands open, half way while it peeks. */
+    private static int snapFrame(int outward) {
+        return outward < RISE ? INSIDE/2 : Math.round((END-outward)*INSIDE/2f/(END-RISE));
     }
     public boolean protects(DamageSource source) {
         if (!hasShell() || entity.isInWaterOrBubble() || entity.isOnFire()
@@ -85,7 +88,7 @@ public final class ShellRetraction {
         long elapsed = entity.level().getGameTime()-entity.getAnimationStartTick();
         if (elapsed < 0) return false;
         if (!active()) elapsed %= YukkuriAction.SHELL_RETRACT.durationTicks();
-        return elapsed >= 24 && elapsed <= 76;
+        return elapsed >= INSIDE && elapsed <= RISE;  // the body stays under the shell until it rises
     }
 
     /** A shell absorbs external blows, never internal physiology or unknown generic damage. */
