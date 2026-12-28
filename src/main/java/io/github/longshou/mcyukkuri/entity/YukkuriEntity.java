@@ -2216,6 +2216,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     /** Marks this tick as an answer to the owner (or the examiner asking for the owner): running non-cry lines yield via {@link SpeechTiming#ownerStart}. */
     public void ownerAction() { ownerActionTick = level().getGameTime(); }
 
+    public long lastOwnerAction() { return ownerActionTick; }
+
     private boolean ownerLine() { return ownerActionTick == level().getGameTime(); }
 
     /** How long a running line is heard before an owner's reply may cut it, 15-30 ticks: a patient body finishes more of it. */

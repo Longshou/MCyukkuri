@@ -328,6 +328,8 @@ public final class InteractionDispatch {
         if((action==CareAction.ASK||action==CareAction.ASK_GOOD||action==CareAction.QUESTION||action.command())&&target.pet().busy())return OCCUPIED;
         // The call is a mild sound: a wall softens it, a sleeper or a distant ear misses it, and the pet then gives no sign it was called.
         // A scold is loud: a sleeper hears it (it wakes), within its shorter carry and through a wall as softly as any sound.
+        // A body in drugged sleep cannot be woken by voice and must not be scolded while sleeping on.
+        if(action==CareAction.COLD&&target.life().isSleeping()&&!target.life().wakeableByVoice())return UNHEARD;
         boolean sleeper=action==CareAction.COLD&&target.life().wakeableByVoice();
         if(action==CareAction.COLD?(voiced||sleeper)&&!PetCommands.heardScold(target,player):voiced&&!PetCommands.heard(target,player))return UNHEARD;
 
