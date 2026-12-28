@@ -1,0 +1,2481 @@
+#!/usr/bin/env python
+"""Judge acts as they happen by themselves in real-terrain logs (and demo subtitles).
+
+Usage:
+    <py> scripts/wild_review.py <log or folder>... [--out-dir DIR] [--max-strip-kinds N] [--no-strips] [--eval-verdicts]
+
+Reuses `life_census.py`, `life_record.py`, `behaviour_rules.py`, `demo_digest.py`, `film_stages.py`, `timeline.py`,
+and `preview.py` + `scripts/render_preview_strip.cjs` for offline 4-8-frame pose strips (no game, no film).
+Outputs `index.html`, `summary.md` (<=60 lines), `report.json`, and `strips/*.png` under
+`F:/yukkuri/.local/previews/wild-review/` (or `--out-dir`). Report-only: never gates and never registers in inbox.
+"""
+from __future__ import annotations
+
+import argparse
+from bisect import bisect_left, bisect_right
+from collections import Counter, defaultdict
+import html
+import json
+import math
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from typing import Any
+
+from PIL import Image, ImageDraw, ImageOps
+
+sys.dont_write_bytecode = True
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+
+import behaviour_rules as br
+import demo_digest as dd
+import film_stages as fs
+import life_census as lc
+import life_record as lr
+import preview
+import timeline
+
+E = html.escape
+
+SHARED_ROOT = preview.SHARED
+DEFAULT_OUT = SHARED_ROOT / '.local/previews/wild-review'
+DEFAULT_VERDICTS = SHARED_ROOT / '.local/reports/verdicts.jsonl'
+ASSETS = ROOT / 'src/main/resources/assets/mcyukkuri'
+PRES_DIR = ASSETS / 'yukkuri_presentation'
+PROPS_DIR = ASSETS / 'yukkuri_props'
+
+# New rules filling holes not covered by behaviour_rules.py (all range-based, no exception lists).
+NEW_RULES = {
+    'missing_partner_answer': dict(
+        severity='med',
+        summary='Partner within hearing/sight range gave no reaction (face/clip/speech/event/move) to an addressed pair act.',
+    ),
+    'turned_away': dict(
+        severity='med',
+        summary='Sustained facing away (100-180 deg) from addressed partner at 0.35-10m, or abrupt snap turn (>=105 deg in <=15t) near another body.',
+    ),
+    'contact_without_target': dict(
+        severity='high',
+        summary='Clip contact marker (or offensive strike/ram action) fired with no target within reach and no confirming contact event.',
+    ),
+    'line_mismatch': dict(
+        severity='med',
+        summary='Spoken line or selected row contradicts semantic/face polarity, setting rules (greeting-shy, airborne fear), or present referents.',
+    ),
+    'missing_end': dict(
+        severity='med',
+        summary='Act (drive/pair/multi-step) never recorded an explicit end, completion, abort, or clean transition before its horizon.',
+    ),
+}
+
+CONTACT_MARKERS = frozenset((
+    'contact', 'bite_contact', 'impact', 'grab', 'grip', 'pass', 'bite', 'pick', 'hook_contact', 'tug_peak',
+))
+OFFENSIVE_ACTIONS = frozenset(('lunge_ram', 'ram', 'bite', 'predator_bite', 'predator_dive', 'swipe', 'sumo_shove', 'swat'))
+CONFIRM_EVENT_RE = re.compile(
+    r'\b(?:struck|hit|damage|wound|bite|bitten|swat|impact|knock|push(?:ed)?|shove|feed handed|'
+    r'picked up|carry pickup|carried|grab(?:bed)?|take(?:n)?|stored|swallowed|nuzzle|groomed|'
+    r'courtship contact|sumo completed|contest (?:puff|begin|end)|refused|blocked|contact|hug)\b',
+    re.I,
+)
+CAUSE_EVENT_RE = re.compile(
+    r'\b(?:struck|damage|wound|died|dying|death|birth|born|threat|attack|human|person|attitude|'
+    r'water|drown|rain|thunder|storm|cold|freeze|hungry|starv|toilet|leak|wet|scold|punish|'
+    r'lost|missing|separation|reunion|found|orphan|corpse|stench|greet|puff|contest|sumo|'
+    r'courtship|feed|beg|ask|offer|play|toy|pad|notice|saw|heard|shout|alert|alarm|flee|chase|'
+    r'drive evaluated|inWall|sleep|woken|home)\b',
+    re.I,
+)
+PARTNER_KV_RE = re.compile(
+    r'\b(target|partner|child|mother|father|victim|attacker|prey|from|peer|subject|who|by|owner|person|host|mate|other|accuser|bumped|touched)=([0-9a-f-]{36})',
+    re.I,
+)
+DRIVE_EVAL_RE = re.compile(r'drive evaluated\b[^\n]*?\bfrom=(\S+)\s+to=(\S+)(?:\s+top=\[(.*?)\])?')
+DRIVE_END_RE = re.compile(r'drive ended\b[^\n]*?\bkey=(\S+)\s+reason=(\S+)\s+held=(\d+)')
+DRIVE_DECLINED_RE = re.compile(r'drive declined\b[^\n]*?\bkey=(\S+)\s+refused=(\S+)')
+SPEECH_LINE_RE = re.compile(
+    r'\bline\s+event=(\S+)\s+line=(\S+)\s+key=(\S+)\s+until=(\d+)(?:\s+voiceTier=(\S+))?(?:\s+shown=(.*))?$'
+)
+PLAY_RE = re.compile(
+    r'^play\s+semantic=(\S+)\s+row=(\S+)(?:\s+face=(\S+))?(?:\s+tone=(\S+))?(?:\s+line=(\S*))?\s+shown=(true|false)'
+)
+DRIVE_WHY_RE = re.compile(r'\bwhy=([^\s]+)')
+
+# Range thresholds (no hardcoded scene exception lists).
+CAUSE_LOOKBACK_MIN, CAUSE_LOOKBACK_MAX = 0, 60
+ANSWER_LOOKAHEAD_MIN, ANSWER_LOOKAHEAD_MAX = 60, 240
+ANSWER_DIST_NORMAL, ANSWER_DIST_CALL = 12.0, 24.0
+TURNED_DIST_MIN, TURNED_DIST_MAX = 0.35, 10.0
+TURNED_DEG_MIN = 100.0
+TURNED_HOLD_TICKS = 20
+SNAP_TURN_DEG = 105.0
+SNAP_TURN_WINDOW = dd.FACING_WINDOW  # 15 ticks (0.75s)
+SNAP_TURN_NEAR = dd.FACING_NEAR      # 2.0 blocks
+CONTACT_PRE_TICKS, CONTACT_POST_TICKS = 8, 14
+CONTACT_REACH_SLACK = 1.2
+CONTACT_REACH_MIN, CONTACT_REACH_MAX = 1.5, 3.2
+TAIL_GRACE_TICKS = 100
+DRIVE_HORIZON_TICKS = 600
+PAIR_HORIZON_SHORT = 160
+PAIR_HORIZON_LONG = 600
+ROW_HORIZON_MIN, ROW_HORIZON_MAX = 60, 260
+BROKEN_OUTCOMES = frozenset({'FAILED', 'REFUSED', 'INTERRUPTED', 'BLOCKED', 'NO_PATH', 'NO_PROGRESS', 'EXHAUSTED', 'NO_ROOM', 'CANCELLED', 'TIMEOUT'})
+SEVERE_WEIGHT = {'high': 3.0, 'med': 1.5, 'low': 0.5, 'hint': 0.0}
+
+# Setting-card polarity clues for line_mismatch (compact semantic tags, not scene names).
+JOY_LINE_RE = re.compile(r'(?:^|_)(?:glad|happy|joy|love|thanks|thank|grateful|play|fun|won|win|proud|delight|welcome|praise|sukkiri|cheer)(?:_|$)')
+NEG_LINE_RE = re.compile(r'(?:^|_)(?:cry|wail|sob|sad|grief|mourn|afraid|fear|scared|terror|hurt|pain|dying|dead|loss|lost|alone|hungry|starv|complain|sulk|angry|rage|flee|panic|help|plea|refuse)(?:_|$)')
+AIR_FEAR_ZH_RE = re.compile(r'(?:害怕|好怕|吓死|掉下去|摔死|摔疼|恐高|救命|不敢看|不要掉|好高)')
+SHY_GREET_ZH_RE = re.compile(r'(?:害羞|怪不好意思|怪羞)')
+CHILD_REFERENT_RE = re.compile(r'(?:^|_)(?:child|baby|newborn|kid|young)(?:_|$)')
+CHILD_ABSENT_OK_RE = re.compile(r'(?:lost|missing|search|wait|call|bereave|gone|died|dead|mourn|grief|left|far|alone|empty|born|birth|conceive)')
+HUMAN_REFERENT_RE = re.compile(r'(?:^|_)(?:owner|human|stray_ask|addr_human|take_it_easy_angry|person_slip)(?:_|$)')
+FOOD_REFERENT_RE = re.compile(r'(?:^|_)(?:eat|food|meal|hungry|taste|yummy|bitter|spicy|sweet|mash|bite|share|bowl|swallow|graze)(?:_|$)')
+FOOD_OK_RE = re.compile(r'(?:hungry|starv|want|ask|beg|find|search|where|no_food|empty|gave_up)')
+
+# Item -> nearest prop mesh filename (stem under yukkuri_props/) for mouth-held visualization.
+ITEM_PROP_MAP = {
+    'apple': 'apple',
+    'bread': 'bread',
+    'carrot': 'carrot',
+    'sweet_berries': 'sweet_berries',
+    'brown_mushroom': 'brown_mushroom',
+    'red_mushroom': 'red_mushroom',
+    'short_grass': 'grass_tuft',
+    'fern': 'grass_tuft',
+    'wheat': 'grass_tuft',
+    'paper': 'newspaper_stack',
+    'stick': 'stick',
+    'amethyst_shard': 'amethyst_shard',
+    'orange_juice': 'orange_juice',
+}
+
+_PRES_CACHE: dict[str, Any] | None = None
+_MARKERS_CACHE: dict[str, dict[str, float]] | None = None
+_MODEL_NAMES_CACHE: tuple[dict[str, str], dict[str, str], dict[str, str]] | None = None
+_AVAILABLE_PROPS: set[str] | None = None
+
+
+def _load_pres():
+    global _PRES_CACHE
+    if _PRES_CACHE is None:
+        _PRES_CACHE = br.presentation_data()
+    return _PRES_CACHE
+
+
+def _load_clip_markers() -> dict[str, dict[str, float]]:
+    global _MARKERS_CACHE
+    if _MARKERS_CACHE is None:
+        out: dict[str, dict[str, float]] = {}
+        mc_path = PRES_DIR / 'motion_corrections.json'
+        if mc_path.is_file():
+            doc = json.loads(mc_path.read_text(encoding='utf-8'))
+            for mdata in (doc.get('models') or {}).values():
+                if not isinstance(mdata, dict):
+                    continue
+                for cname, cdata in (mdata.get('clips') or {}).items():
+                    if isinstance(cdata, dict) and cdata.get('markers'):
+                        out.setdefault(cname, {k: float(v) for k, v in cdata['markers'].items()})
+        _MARKERS_CACHE = out
+    return _MARKERS_CACHE
+
+
+def _load_labels():
+    global _MODEL_NAMES_CACHE
+    if _MODEL_NAMES_CACHE is None:
+        try:
+            _MODEL_NAMES_CACHE = preview.zh_labels()
+        except Exception:
+            _MODEL_NAMES_CACHE = ({}, {}, {})
+    return _MODEL_NAMES_CACHE
+
+
+def _available_props() -> set[str]:
+    global _AVAILABLE_PROPS
+    if _AVAILABLE_PROPS is None:
+        _AVAILABLE_PROPS = {p.stem for p in PROPS_DIR.glob('*.json')} if PROPS_DIR.is_dir() else set()
+    return _AVAILABLE_PROPS
+
+
+def _wrap_deg(angle: float) -> float:
+    return (angle + 180.0) % 360.0 - 180.0
+
+
+def _bearing_deg(a, b) -> float:
+    """Minecraft yaw bearing from point a to point b (0=+z, -90=+x, 90=-x, 180=-z)."""
+    return math.degrees(math.atan2(-(b[0] - a[0]), b[2] - a[2]))
+
+
+def _dist3(a, b) -> float:
+    return math.sqrt((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2)
+
+
+def _dist_xz(a, b) -> float:
+    return math.hypot(a[0] - b[0], a[2] - b[2])
+
+
+def _clean_key(raw: str) -> str:
+    return (raw or '').split('@', 1)[0].strip()
+
+
+def _parse_kv(msg: str, key: str) -> str | None:
+    m = re.search(rf'\b{re.escape(key)}=([^\s,;)\]]+)', msg)
+    return m[1] if m else None
+
+
+def _fmt_traits(traits: dict | None) -> str:
+    if not traits:
+        return 'unknown'
+    short = [('int', 'intelligence'), ('fri', 'friendliness'), ('bol', 'boldness'), ('att', 'attachment'), ('ctl', 'self_control')]
+    parts = [f'{ab}={traits[k]}' for ab, k in short if k in traits]
+    return ' '.join(parts) or 'unknown'
+
+
+def _fmt_needs(need: dict | None, hp: float | None = None) -> str:
+    parts = []
+    if hp is not None:
+        parts.append(f'hp={hp:.1f}')
+    if isinstance(need, dict):
+        for k in ('nut', 'en', 'wet'):
+            if need.get(k) is not None:
+                parts.append(f'{k}={float(need[k]):.0f}')
+    return ' '.join(parts) or 'unknown'
+
+
+def _strip_known_models() -> set[str]:
+    ydir = ASSETS / 'yukkuri'
+    return {p.stem for p in ydir.glob('*.json')} if ydir.is_dir() else set()
+
+
+# ---- input discovery & loading -------------------------------------------------------------------------------------------------
+
+def discover_inputs(paths: list[Path]) -> list[dict[str, Any]]:
+    """Expand files/folders (at most 1 level deep into `failed/`, never recursive across `.local/`)."""
+    found: list[dict[str, Any]] = []
+    seen: set[Path] = set()
+
+    def add(kind: str, path: Path, checks_dir: Path | None = None):
+        rp = path.resolve()
+        if rp in seen:
+            return
+        seen.add(rp)
+        found.append(dict(kind=kind, path=rp, checks_dir=checks_dir))
+
+    for raw in paths:
+        p = Path(raw)
+        if not p.exists():
+            print(f'WARN: input missing: {p}', file=sys.stderr)
+            continue
+        if p.is_file():
+            if p.name == 'subtitles.json':
+                add('subtitles', p)
+            else:
+                add('log', p)
+            continue
+        # Directory: preview demo dir?
+        if (p / 'subtitles.json').is_file():
+            add('subtitles', p / 'subtitles.json')
+            continue
+        checks = (p / 'checks') if (p / 'checks').is_dir() else None
+        # Collect logs in p and p/failed (skip server/latest tails unless they are the only logs).
+        candidates = []
+        for base in (p, p / 'failed'):
+            if not base.is_dir():
+                continue
+            for item in sorted(base.iterdir()):
+                if not item.is_file():
+                    continue
+                if item.name.endswith(('.log', '.log.gz')) and 'latest_tail' not in item.name and 'server_stdout_tail' not in item.name:
+                    candidates.append(item)
+        # Prefer full trace logs over stripped `.notrace.log` when both exist for the same stem.
+        by_stem: dict[str, Path] = {}
+        for item in candidates:
+            stem = item.name.replace('.notrace.log', '').replace('.log.gz', '').replace('.log', '')
+            prev = by_stem.get(stem)
+            if prev is None or ('.notrace.' in prev.name and '.notrace.' not in item.name):
+                by_stem[stem] = item
+        for item in sorted(by_stem.values()):
+            add('log', item, checks_dir=checks)
+    return found
+
+
+def _load_sibling_checks(log_path: Path, checks_dir: Path | None) -> dict[str, Any]:
+    out = dict(record=None, behaviour=None, census=None)
+    if not checks_dir or not checks_dir.is_dir():
+        return out
+    stem = log_path.name.replace('.notrace.log', '').replace('.log.gz', '').replace('.log', '')
+    for key in ('record', 'behaviour', 'census'):
+        cp = checks_dir / f'{stem}.{key}.json'
+        if cp.is_file():
+            try:
+                out[key] = json.loads(cp.read_text(encoding='utf-8'))
+            except (OSError, ValueError):
+                pass
+    return out
+
+
+def _open_log(path: Path):
+    if path.suffix == '.gz':
+        import gzip
+        return gzip.open(path, 'rt', encoding='utf-8', errors='replace')
+    return open(path, 'rt', encoding='utf-8', errors='replace')
+
+
+def _empty_actor(uuid: str, t: int = 0) -> dict[str, Any]:
+    return dict(
+        uuid=uuid, species=None, form=None, stage='unknown', traits=None, name=None,
+        first=t, last=t, died=None, out=None, yukkuri=False,
+    )
+
+
+def _merge_state(prev: dict[str, Any], delta: dict[str, Any]) -> dict[str, Any]:
+    out = dict(prev)
+    out.update(delta)
+    return out
+
+
+def _snapshot_tuple(t: int, st: dict[str, Any]):
+    p = st.get('p')
+    if not p or len(p) < 3:
+        return None
+    return dict(
+        t=int(t),
+        p=(float(p[0]), float(p[1]), float(p[2])),
+        by=float(st['by']) if st.get('by') is not None else None,
+        hy=float(st['hy']) if st.get('hy') is not None else None,
+        yaw=float(st['yaw']) if st.get('yaw') is not None else None,
+        scale=float(st['scale']) if st.get('scale') is not None else 1.0,
+        hold=st.get('hold'),
+        need=st.get('need'),
+        hp=float(st['hp']) if st.get('hp') is not None else None,
+        sleeping=bool(st.get('sleeping', False)),
+        seen=tuple(st.get('seen') or ()),
+        person=st.get('person'),
+        behavior=st.get('behavior'),
+        drive_why=((st.get('drive') or {}).get('why') if isinstance(st.get('drive'), dict) else None),
+        att=(st.get('att') or {}).get('kind') if isinstance(st.get('att'), dict) else None,
+        veh=st.get('veh'),
+        animation=st.get('animation'),
+        face=st.get('face'),
+    )
+
+
+def _run_digest_flags(records_or_sub: dict[str, Any], tier: str) -> list[dict[str, Any]]:
+    """Reuse demo_digest rules (`family-jump`, `eye-jump`, `short-face`, `repeat-clip`, `stiff-face`, `course-mismatch`, `fallback-row`)."""
+    hits = []
+    if tier == 'demo-subtitles':
+        sub = records_or_sub['sub']
+        dig_path = records_or_sub.get('digest_path')
+        dig = None
+        if dig_path and Path(dig_path).is_file():
+            try:
+                dig = json.loads(Path(dig_path).read_text(encoding='utf-8'))
+            except (OSError, ValueError):
+                dig = None
+        if dig is None:
+            try:
+                repo = dd.Repo(ROOT)
+                dig = dd.Digest(sub, repo, records_or_sub['label']).build()
+            except Exception:
+                dig = None
+        if dig:
+            actors_by_letter = {letter: info['uuid'] for letter, info in (dig.get('actors') or {}).items()}
+            for f in dig.get('flags') or ():
+                rule = f.get('rule', '')
+                if rule == 'short-face' and f.get('authored'):
+                    continue  # authored clip frames (e.g. chewing) are not jarring flashes
+                sev = 'high' if rule in ('family-jump', 'course-mismatch') else 'med' if rule in ('eye-jump', 'stiff-face', 'short-face', 'repeat-clip') else 'low'
+                t0 = (f.get('ticks') or [0])[0]
+                detail = ' '.join(f'{k}={f[k]}' for k in ('clip', 'face', 'pair', 'count', 'held', 'course', 'sem', 'row') if k in f)
+                hits.append(dict(
+                    rule=f'digest:{rule}',
+                    severity=sev,
+                    tier='rule',
+                    tick=int(t0),
+                    actor=actors_by_letter.get(f.get('actor'), ''),
+                    evidence=[f'demo_digest {rule}: {detail}'],
+                ))
+        return hits
+    # For trace logs: run minimal face-run reuse from demo_digest (family-jump / eye-jump / short-face).
+    faces_by_u = records_or_sub.get('faces') or {}
+    end_t = records_or_sub.get('end_tick') or 0
+    if not faces_by_u:
+        return hits
+    try:
+        from check_presentation import MAX_ANCHOR, MAX_SIZE, MIN_SPAN, merged
+        from face_catalog_data import anchor_shift, closed
+        pres = _load_pres()
+    except Exception:
+        return hits
+    for u, rows in faces_by_u.items():
+        if len(rows) < 2:
+            continue
+        # Only run on fs/st/ch sources (play-only rows miss idle bridges).
+        if not any(r['src'] in ('fs', 'st') for r in rows):
+            continue
+        runs = []
+        for r in rows:
+            if runs and runs[-1][2] == r['face']:
+                continue
+            if runs:
+                runs[-1][1] = r['t']
+            runs.append([r['t'], end_t, r['face']])
+        spans = [[a / 20.0, b / 20.0, f] for a, b, f in runs if b >= a]
+        if len(spans) < 2:
+            continue
+        looks, _ = merged(spans, False)
+        looks = [(round(a * 20), round(b * 20), f) for a, b, f in looks]
+        for i, (a, b, f) in enumerate(looks):
+            if 0 < i < len(looks) - 1 and (b - a) / 20.0 < MIN_SPAN - 1e-6:
+                hits.append(dict(rule='digest:short-face', severity='med', tier='rule', tick=a, actor=u,
+                                 evidence=[f'face={f} held {(b - a) / 20.0:.2f}s']))
+            if i + 1 < len(looks):
+                nxt = looks[i + 1][2]
+                fa, fb = br.face_family(f, pres), br.face_family(nxt, pres)
+                if (fa in dd.POSITIVE and fb in dd.NEGATIVE) or (fa in dd.NEGATIVE and fb in dd.POSITIVE):
+                    hits.append(dict(rule='digest:family-jump', severity='high', tier='rule', tick=looks[i + 1][0], actor=u,
+                                     evidence=[f'mood jump {f}({fa}) -> {nxt}({fb})']))
+                elif not (closed(f) or closed(nxt)):
+                    try:
+                        shift, size = anchor_shift(f, nxt)
+                        if shift > MAX_ANCHOR or size > MAX_SIZE:
+                            hits.append(dict(rule='digest:eye-jump', severity='med', tier='rule', tick=looks[i + 1][0], actor=u,
+                                             evidence=[f'eye jump {f} -> {nxt} shift={shift:.2f} size={size:.2f}']))
+                    except Exception:
+                        pass
+    return hits
+
+
+def load_subtitles_run(sub_path: Path) -> dict[str, Any]:
+    """Convert a preview demo `subtitles.json` into the unified RunData format (zero loss of pose/face/clip/speech)."""
+    sub = json.loads(sub_path.read_text(encoding='utf-8'))
+    label = sub_path.parent.name
+    start_gt = int(sub.get('start_game_time') or 0)
+    end_gt = int(sub.get('end_game_time') or start_gt)
+    end_st = max(0, end_gt - start_gt)
+    actors: dict[str, dict[str, Any]] = {}
+    profiles = sub.get('profiles') or {}
+    for uid, info in (sub.get('actors') or {}).items():
+        prof = profiles.get(uid) or {}
+        sp = prof.get('species') or info.get('species') or 'reimu'
+        actors[uid] = dict(
+            uuid=uid, species=sp, form=prof.get('form') or sp, stage=prof.get('stage') or 'unknown',
+            traits=prof.get('traits'), name=info.get('name') or sp,
+            first=0, last=end_st, died=None, out=None, yukkuri=sp not in ('player', 'human', 'npc'),
+        )
+    # Build unified [trace]-style records so behaviour_rules runs directly on demo data too!
+    records = []
+    seq = 1
+    win_name = (sub.get('scene') or {}).get('id') or label
+    for uid, prof in profiles.items():
+        records.append(dict(v=1, run=label, seq=seq, t=0, dim='demo', win=win_name, u=uid, k='pr', src='server',
+                            species=prof.get('species'), form=prof.get('form'), stage=prof.get('stage'), traits=prof.get('traits')))
+        seq += 1
+
+    poses: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    clips: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    faces: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    events: list[dict[str, Any]] = []
+    perfs: list[dict[str, Any]] = []
+    speeches: list[dict[str, Any]] = []
+    courses: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    people: dict[str, list[dict[str, Any]]] = defaultdict(list)
+
+    ts_map = sub.get('trace_states') or {}
+    fs_map = sub.get('face_sources') or {}
+    for uid, rows in ts_map.items():
+        last_clip = last_face = None
+        for r in rows:
+            t = int(r.get('scene_tick', int(r.get('tick', 0)) - start_gt))
+            clip, face = r.get('clip'), r.get('face')
+            if clip and clip != last_clip:
+                clips[uid].append(dict(t=t, clip=clip, src='st'))
+                records.append(dict(v=1, run=label, seq=seq, t=t, dim='demo', win=win_name, u=uid, k='ch', src='server',
+                                    key='behavior.animation', a=last_clip or 'none', b=clip))
+                seq += 1
+                last_clip = clip
+            if face and face != last_face:
+                last_face = face
+                if uid not in fs_map:
+                    faces[uid].append(dict(t=t, face=face, src='st', id='', want=None))
+    for uid, rows in fs_map.items():
+        for r in rows:
+            t = int(r.get('scene_tick', int(r.get('tick', 0)) - start_gt))
+            face = r.get('face') or ''
+            if face:
+                faces[uid].append(dict(t=t, face=face, src='fs', id=r.get('id', ''), want=r.get('want')))
+                records.append(dict(v=1, run=label, seq=seq, t=t, dim='demo', win=win_name, u=uid, k='fs', src='server',
+                                    **{'from': r.get('from', ''), 'id': r.get('id', ''), 'face': face, 'want': r.get('want')}))
+                seq += 1
+    # Merge dense pose + trace_states into pose snapshots.
+    pose_map = sub.get('pose') or {}
+    for uid, rows in pose_map.items():
+        ts_rows = sorted(ts_map.get(uid) or (), key=lambda r: int(r.get('scene_tick', int(r.get('tick', 0)) - start_gt)))
+        ts_ticks = [int(r.get('scene_tick', int(r.get('tick', 0)) - start_gt)) for r in ts_rows]
+        sp_stage = (actors.get(uid) or {}).get('stage') or 'adult'
+        sc_default = fs._STAGE_SCALE.get(sp_stage, 1.0)
+        for row in rows:
+            t = int(row[0])
+            idx = bisect_right(ts_ticks, t) - 1
+            cur_ts = ts_rows[idx] if idx >= 0 else {}
+            poses[uid].append(dict(
+                t=t, p=(float(row[1]), float(row[2]), float(row[3])),
+                by=float(row[4]) if len(row) > 4 and row[4] is not None else None,
+                hy=float(row[4]) if len(row) > 4 and row[4] is not None else None,
+                yaw=float(row[4]) if len(row) > 4 and row[4] is not None else None,
+                scale=sc_default, hold=None, need=None, hp=None, sleeping=False,
+                seen=(), person=None, behavior=None, drive_why=None, att='free', veh=None,
+                animation=cur_ts.get('clip'), face=cur_ts.get('face'),
+            ))
+            # Emit compact 1t st rows into behaviour_rules only every 1t (or keep lightweight for speed).
+            records.append(dict(v=1, run=label, seq=seq, t=t, dim='demo', win=win_name, u=uid, k='st', src='server',
+                                st=dict(p=[float(row[1]), float(row[2]), float(row[3])],
+                                        by=float(row[4]) if len(row) > 4 and row[4] is not None else 0.0,
+                                        animation=cur_ts.get('clip'), face=cur_ts.get('face'),
+                                        stage=sp_stage, g=True, w=False, att=dict(kind='free'))))
+            seq += 1
+    for p in sub.get('performances') or ():
+        t = int(p.get('scene_tick', int(p.get('tick', 0)) - start_gt))
+        uid = p.get('actor') or ''
+        facts = p.get('facts') or {}
+        perfs.append(dict(
+            t=t, u=uid, sem=p.get('sem') or '', row=p.get('row') or '', shown=bool(p.get('shown', True)),
+            face='', tone=facts.get('tone') or '', line=facts.get('line') or '', facts=facts, at=p.get('at') or [],
+        ))
+        records.append(dict(v=1, run=label, seq=seq, t=t, dim='demo', win=win_name, u=uid, k='pf', src='server',
+                            sem=p.get('sem') or '', row=p.get('row') or '', shown=bool(p.get('shown', True)),
+                            facts=facts, at=p.get('at') or []))
+        seq += 1
+    for s in sub.get('speeches') or ():
+        t = int(s.get('scene_tick', int(s.get('tick', 0)) - start_gt))
+        end_t = int(s['end_tick']) - start_gt if s.get('end_tick') is not None else t + 60
+        uid = s.get('actor') or ''
+        speeches.append(dict(
+            t=t, u=uid, end_t=end_t, event=s.get('event') or '', line_id=s.get('line') or '',
+            key=s.get('key') or '', shown=s.get('shown') or '', voice_tier=s.get('voice_tier') or '',
+        ))
+        events.append(dict(t=t, u=uid, cat='speech', pos=None,
+                           msg=f'line event={s.get("event","")} line={s.get("line","")} key={s.get("key","")} until={end_t} shown={s.get("shown","")}'))
+    for c in sub.get('courses') or ():
+        t = int(c.get('scene_tick', int(c.get('tick', 0)) - start_gt))
+        uid = c.get('actor') or ''
+        courses[uid].append(dict(t=t, verb=c.get('verb', ''), kind=c.get('kind', ''), stage=c.get('stage', ''),
+                                 strength=float(c.get('strength') or 0.0), about=c.get('about')))
+        msg = f'course {c.get("verb","")} kind={c.get("kind","")} stage={c.get("stage","")} strength={c.get("strength",0)}'
+        events.append(dict(t=t, u=uid, cat='emotion', pos=None, msg=msg))
+        records.append(dict(v=1, run=label, seq=seq, t=t, dim='demo', win=win_name, u=uid, k='ev', src='server',
+                            cat='emotion', msg=msg, pos=[0, 0, 0], at=c.get('at') or []))
+        seq += 1
+    for pa in sub.get('player_actions') or ():
+        t = int(pa.get('scene_tick', int(pa.get('tick', 0)) - start_gt))
+        uid = pa.get('actor') or ''
+        events.append(dict(t=t, u=uid, cat='interaction', pos=None, msg=f'player {pa.get("action","")} reason={pa.get("reason","")}'))
+        people['player'].append(dict(t=t, p=None, name='player', npc=False, spec=False, item=''))
+    for f in sub.get('fallbacks') or ():
+        t = int(f.get('scene_tick', int(f.get('tick', 0)) - start_gt))
+        events.append(dict(t=t, u=f.get('actor') or '', cat='presentation', pos=None,
+                           msg=f'presentation_fallback semantic={f.get("sem","")} row={f.get("row","")} target={f.get("target","")}'))
+    events.sort(key=lambda e: e['t'])
+    for u in poses:
+        poses[u].sort(key=lambda r: r['t'])
+    for u in clips:
+        clips[u].sort(key=lambda r: r['t'])
+    for u in faces:
+        faces[u].sort(key=lambda r: r['t'])
+
+    # Reuse behaviour_rules directly!
+    existing_hits = []
+    try:
+        br_rep = br.analyze_records(records, raw='', dense=bool(pose_map), pres=_load_pres())
+        existing_hits.extend(h for h in br_rep.get('hits', ()) if h.get('tier') != 'hint')
+    except Exception:
+        pass
+    run_data = dict(
+        source=str(sub_path), label=label, tier='demo-subtitles',
+        start_tick=0, end_tick=end_st, days=max(end_st / lc.LIFE_DAY, 1e-4),
+        head_days=max(len(actors) * end_st / lc.LIFE_DAY, 1e-4),
+        actors=actors, events=events, poses=poses, clips=clips, faces=faces,
+        perfs=perfs, speeches=speeches, people=people, courses=courses,
+        existing_hits=[], never_report=None, missing_signals=['needs', 'hp', 'hold'],
+        clip_transitions=sum(len(v) for v in clips.values()),
+        sub=sub, digest_path=sub_path.parent / 'digest.json',
+    )
+    existing_hits.extend(_run_digest_flags(run_data, 'demo-subtitles'))
+    run_data['existing_hits'] = existing_hits
+    run_data.pop('sub', None)
+    return run_data
+
+
+def load_log_run(log_path: Path, checks_dir: Path | None = None, *, run_behaviour: bool = True) -> dict[str, Any]:
+    """Stream one server log (dense `[trace]`, light `[trace]`, or stripped `.notrace.log`) in a single pass."""
+    label = log_path.name.replace('.notrace.log', '').replace('.log.gz', '').replace('.log', '')
+    checks = _load_sibling_checks(log_path, checks_dir)
+    actors: dict[str, dict[str, Any]] = {}
+    events: list[dict[str, Any]] = []
+    poses: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    clips: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    faces: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    perfs: list[dict[str, Any]] = []
+    speeches: list[dict[str, Any]] = []
+    people: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    courses: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    st_cache: dict[str, dict[str, Any]] = {}
+    last_anim: dict[str, str] = {}
+    last_face: dict[str, str] = {}
+    last_pos_ev: dict[str, tuple[int, tuple[float, float, float]]] = {}
+    probe_uuids: set[str] = set()
+    trace_count = 0
+    saw_dense_key = False
+    clip_transitions = 0
+    start_t: int | None = None
+    end_t: int | None = None
+
+    # Only keep raw [trace] records for behaviour_rules when small enough (<250k trace rows).
+    trace_records: list[dict[str, Any]] = []
+    keep_trace_records = run_behaviour and checks['behaviour'] is None
+    raw_event_lines_for_br: list[str] = []
+
+    rec_cat = lr.get_catalogues()
+    life_obs = lr.Recorder(catalogues=rec_cat) if checks['record'] is None else None
+    census_raw_actors: dict[str, lc.Actor] = {}
+
+    def get_actor(u: str, t: int):
+        a = actors.get(u)
+        if a is None:
+            a = actors[u] = _empty_actor(u, t)
+        else:
+            a['first'] = min(a['first'], t)
+            a['last'] = max(a['last'], t)
+        return a
+
+    def get_ca(u: str, t: int):
+        ca = census_raw_actors.get(u)
+        if ca is None:
+            ca = census_raw_actors[u] = lc.Actor(u, t)
+        ca.last = max(ca.last, t)
+        return ca
+
+    def touch_tick(t: int):
+        nonlocal start_t, end_t
+        if start_t is None or t < start_t:
+            start_t = t
+        if end_t is None or t > end_t:
+            end_t = t
+
+    with _open_log(log_path) as fh:
+        for line in fh:
+            if '[trace] ' in line:
+                trace_count += 1
+                try:
+                    row = json.loads(line.split('[trace] ', 1)[1])
+                except ValueError:
+                    continue
+                k = row.get('k')
+                t = row.get('t')
+                u = row.get('u')
+                if t is None or not u:
+                    continue
+                t = int(t)
+                touch_tick(t)
+                if keep_trace_records and len(trace_records) < 250000:
+                    row.setdefault('_window', row.get('win') or label)
+                    trace_records.append(row)
+                if k == 'pr':
+                    a = get_actor(u, t)
+                    a['species'] = row.get('species') or a['species']
+                    a['form'] = row.get('form') or a['form'] or a['species']
+                    a['stage'] = row.get('stage') or a['stage']
+                    if row.get('traits'):
+                        a['traits'] = row['traits']
+                    a['yukkuri'] = True
+                    ca = get_ca(u, t)
+                    ca.species, ca.stage, ca.yukkuri = a['species'], a['stage'], True
+                    if life_obs is not None:
+                        life_obs.on_trace(k, row, ca)
+                elif k == 'st':
+                    st_delta = row.get('st') or {}
+                    if 'animation' in st_delta or 'face' in st_delta:
+                        saw_dense_key = True
+                    merged = _merge_state(st_cache.get(u, {}), st_delta)
+                    st_cache[u] = merged
+                    a = get_actor(u, t)
+                    if merged.get('stage'):
+                        a['stage'] = merged['stage']
+                    snap = _snapshot_tuple(t, merged)
+                    if snap is not None:
+                        # Subsample identical 1t snapshots? Keep all if position/yaw/clip/face changed or every 10t.
+                        prev_p = poses[u][-1] if poses[u] else None
+                        if (prev_p is None or t - prev_p['t'] >= 10
+                                or snap['p'] != prev_p['p'] or snap['by'] != prev_p['by']
+                                or snap['animation'] != prev_p['animation'] or snap['face'] != prev_p['face']
+                                or snap['hold'] != prev_p['hold']):
+                            poses[u].append(snap)
+                    anim = st_delta.get('animation')
+                    if anim and anim != 'none' and anim != last_anim.get(u):
+                        last_anim[u] = anim
+                        clips[u].append(dict(t=t, clip=anim, src='st'))
+                        clip_transitions += 1
+                    face = st_delta.get('face')
+                    if face and face != 'none' and face != last_face.get(u):
+                        last_face[u] = face
+                        faces[u].append(dict(t=t, face=face, src='st', id='', want=None))
+                    ca = get_ca(u, t)
+                    if merged.get('p'):
+                        ca.pos = merged['p']
+                    if life_obs is not None:
+                        life_obs.on_trace(k, row, ca)
+                elif k == 'ch':
+                    if row.get('key') == 'behavior.animation':
+                        b = row.get('b')
+                        if b and b != 'none' and b != last_anim.get(u):
+                            last_anim[u] = b
+                            clips[u].append(dict(t=t, clip=b, src='ch'))
+                            clip_transitions += 1
+                    if life_obs is not None:
+                        life_obs.on_trace(k, row, census_raw_actors.get(u))
+                elif k == 'fs':
+                    face = row.get('face')
+                    if face and face != 'none':
+                        last_face[u] = face
+                        faces[u].append(dict(t=t, face=face, src='fs', id=row.get('id', ''), want=row.get('want')))
+                    if life_obs is not None:
+                        life_obs.on_trace(k, row, census_raw_actors.get(u))
+                elif k == 'pf':
+                    facts = row.get('facts') or {}
+                    perfs.append(dict(
+                        t=t, u=u, sem=row.get('sem') or '', row=row.get('row') or '',
+                        shown=bool(row.get('shown', True)), face='', tone=facts.get('tone') or '',
+                        line=facts.get('line') or '', facts=facts, at=row.get('at') or [],
+                    ))
+                    if life_obs is not None:
+                        life_obs.on_trace(k, row, census_raw_actors.get(u))
+                elif k == 'pl':
+                    p = row.get('p')
+                    people[u].append(dict(
+                        t=t, p=(float(p[0]), float(p[1]), float(p[2])) if p else None,
+                        name=row.get('name') or 'person', npc=bool(row.get('npc')), spec=bool(row.get('spec')),
+                        item=row.get('item') or '',
+                    ))
+                elif k == 'life':
+                    a = get_actor(u, t)
+                    if 'out' in row:
+                        a['out'] = (t, row['out'])
+                continue
+
+            if 'uuid=' not in line:
+                continue
+            found = lc.EVENT.search(line)
+            if found is None:
+                continue
+            cat, who, u, t, msg = found['cat'], found['who'], found['uuid'], int(found['t']), found['msg']
+            if cat == 'body' and msg.startswith('relocate cause=site_check '):
+                probe_uuids.add(u)
+                continue
+            if u in probe_uuids:
+                continue
+            touch_tick(t)
+            pos = (float(found['x']), float(found['y']), float(found['z']))
+            a = get_actor(u, t)
+            who_l = who.lower()
+            a['name'] = a['name'] or who
+            if who_l in lc.SPECIES:
+                a['species'] = a['species'] or who_l
+                a['form'] = a['form'] or who_l
+                a['yukkuri'] = True
+            ca = get_ca(u, t)
+            ca.name = who
+            if who_l in lc.SPECIES:
+                ca.yukkuri = True
+                ca.species = ca.species or who_l
+                ca.pos = list(pos)
+            if life_obs is not None:
+                life_obs.on_event(cat, found, ca, line)
+            if keep_trace_records and len(raw_event_lines_for_br) < 120000:
+                raw_event_lines_for_br.append(line)
+
+            # Record sparse event position if no trace pose arrived recently (needed for .notrace.log!).
+            prev_pe = last_pos_ev.get(u)
+            if (prev_pe is None or prev_pe[1] != pos or t - prev_pe[0] >= 40) and (not poses[u] or t - poses[u][-1]['t'] >= 20):
+                last_pos_ev[u] = (t, pos)
+                if not trace_count:
+                    poses[u].append(dict(
+                        t=t, p=pos, by=None, hy=None, yaw=None,
+                        scale=fs._STAGE_SCALE.get(a['stage'], 1.0), hold=None, need=None, hp=None,
+                        sleeping=False, seen=(), person=None, behavior=None, drive_why=None,
+                        att='free', veh=None, animation=None, face=None,
+                    ))
+
+            if cat == 'body':
+                if msg.startswith(('death settled ', 'core hurt (')):
+                    a['died'] = a['died'] or t
+            elif cat == 'emotion' and msg.startswith('course '):
+                m = re.match(r'course (begun|renewed|stage|ended|resolved)\b(.*)', msg)
+                if m:
+                    rest = m[2]
+                    s_val = _parse_kv(rest, 'strength')
+                    courses[u].append(dict(
+                        t=t, verb=m[1], kind=_parse_kv(rest, 'kind') or '', stage=_parse_kv(rest, 'stage') or '',
+                        strength=float(s_val) if s_val and re.fullmatch(r'[\d.]+', s_val) else 0.0,
+                        about=_parse_kv(rest, 'about'),
+                    ))
+            elif cat == 'presentation':
+                pm = PLAY_RE.match(msg)
+                if pm:
+                    sem, row_id, face, tone, line_ev, shown_s = pm.groups()
+                    perfs.append(dict(
+                        t=t, u=u, sem=sem, row=row_id, shown=(shown_s == 'true'),
+                        face=face if face and face != 'none' else '', tone=tone or '', line=line_ev or '', facts={}, at=[],
+                    ))
+                    if face and face != 'none' and trace_count == 0:
+                        faces[u].append(dict(t=t, face=face, src='play', id=row_id, want=None))
+            elif cat == 'speech':
+                sm = SPEECH_LINE_RE.match(msg)
+                if sm:
+                    ev_id, lid, lkey, until_s, vt, shown_txt = sm.groups()
+                    speeches.append(dict(
+                        t=t, u=u, end_t=int(until_s), event=ev_id, line_id=lid, key=lkey,
+                        shown=(shown_txt or '').strip(), voice_tier=vt or '',
+                    ))
+            # Store interesting events (drop ultra-noisy move/status/layout chatter on huge logs).
+            if cat not in ('move', 'layout') or ('exit.' in msg or 'hop ' in msg or 'relocate' in msg):
+                events.append(dict(t=t, u=u, cat=cat, pos=pos, msg=msg))
+
+    if start_t is None or end_t is None:
+        start_t = end_t = 0
+    tier = 'dense-trace' if saw_dense_key else ('light-trace' if trace_count else 'notrace+checks')
+    missing = []
+    if tier == 'notrace+checks':
+        missing = ['traits', 'body_yaw', 'needs', 'clip_trace', 'seen_people']
+    elif tier == 'light-trace':
+        if clip_transitions == 0:
+            missing.append('clip_trace')
+        missing.append('continuous_yaw_1t')
+
+    # Fill actor stages from census.json if available (improves notrace cards & strip scales!).
+    if checks['census']:
+        for members in (checks['census'].get('households') or {}).values():
+            for m in members:
+                uid = m.get('uuid')
+                if uid in actors:
+                    if m.get('stage') and actors[uid]['stage'] == 'unknown':
+                        actors[uid]['stage'] = m['stage']
+                    if m.get('species') and not actors[uid]['species']:
+                        actors[uid]['species'] = m['species']
+                        actors[uid]['form'] = m['species']
+
+    # Existing rule hits: prefer sibling behaviour.json, else call behaviour_rules.analyze_records().
+    existing_hits = []
+    if checks['behaviour']:
+        for h in checks['behaviour'].get('hits') or ():
+            if h.get('tier') != 'hint':
+                existing_hits.append(dict(
+                    rule=h.get('rule', ''), severity=h.get('severity', 'med'), tier=h.get('tier', 'rule'),
+                    tick=int(h.get('tick') or 0), actor=h.get('actor') or '',
+                    evidence=list(h.get('evidence') or ())[:2],
+                ))
+    elif trace_records and len(trace_records) < 250000:
+        try:
+            br_rep = br.analyze_records(trace_records, raw=''.join(raw_event_lines_for_br), dense=saw_dense_key, pres=_load_pres())
+            existing_hits.extend(h for h in br_rep.get('hits', ()) if h.get('tier') != 'hint')
+        except Exception:
+            pass
+
+    # Never-happened report: prefer sibling record.json, else build via life_record.Recorder.
+    never_report = None
+    if checks['record']:
+        never_report = dict(never=checks['record'].get('never'), scenes=checks['record'].get('scenes'),
+                            head_days=checks['record'].get('head_days'))
+    elif life_obs is not None:
+        try:
+            rec_dict = life_obs.build(dict(actors=census_raw_actors, start=start_t, end=end_t), scene_id=label, source_log=log_path)
+            never_report = dict(never=rec_dict.get('never'), scenes=rec_dict.get('scenes'), head_days=rec_dict.get('head_days'))
+        except Exception:
+            pass
+
+    bodies = [a for a in actors.values() if a['yukkuri'] and a['uuid'] not in probe_uuids]
+    head_days = 0.0
+    if never_report and never_report.get('head_days'):
+        head_days = float(never_report['head_days'])
+    else:
+        for a in bodies:
+            s0 = max(start_t, a['first'])
+            s1 = min(end_t, a['died'] if a['died'] is not None else (a['out'][0] if a['out'] else end_t))
+            head_days += max(0, s1 - s0) / lc.LIFE_DAY
+    if head_days <= 0:
+        head_days = max(1e-4, (end_t - start_t) / lc.LIFE_DAY)
+
+    # Deduplicate pf lines if both trace [trace] pf and [presentation] play logged the same tick.
+    seen_pf = set()
+    dedup_perfs = []
+    for p in perfs:
+        dk = (p['t'], p['u'], p['sem'], p['row'])
+        if dk not in seen_pf:
+            seen_pf.add(dk)
+            dedup_perfs.append(p)
+    # Sort all timelines.
+    for u in poses:
+        poses[u].sort(key=lambda r: r['t'])
+    for u in clips:
+        clips[u].sort(key=lambda r: r['t'])
+    for u in faces:
+        faces[u].sort(key=lambda r: r['t'])
+    events.sort(key=lambda e: e['t'])
+    speeches.sort(key=lambda s: s['t'])
+
+    run_data = dict(
+        source=str(log_path), label=label, tier=tier,
+        start_tick=start_t, end_tick=end_t, days=max((end_t - start_t) / lc.LIFE_DAY, 1e-4),
+        head_days=head_days, actors=actors, events=events, poses=poses, clips=clips, faces=faces,
+        perfs=dedup_perfs, speeches=speeches, people=people, courses=courses,
+        existing_hits=existing_hits, never_report=never_report, missing_signals=missing,
+        clip_transitions=clip_transitions,
+    )
+    if tier != 'notrace+checks':
+        run_data['existing_hits'].extend(_run_digest_flags(run_data, tier))
+    return run_data
+
+
+# ---- occurrence indexing & cutting ---------------------------------------------------------------------------------------------
+
+class _RunIndex:
+    """Binary-search indexes over one RunData so cutting & checking scale cleanly to 10-day logs."""
+
+    def __init__(self, run: dict[str, Any]):
+        self.run = run
+        self.evs_by_u: dict[str, list[dict[str, Any]]] = defaultdict(list)
+        for ev in run['events']:
+            self.evs_by_u[ev['u']].append(ev)
+        self.ev_t = {u: [e['t'] for e in rows] for u, rows in self.evs_by_u.items()}
+        self.pose_t = {u: [p['t'] for p in rows] for u, rows in run['poses'].items()}
+        self.clip_t = {u: [c['t'] for c in rows] for u, rows in run['clips'].items()}
+        self.face_t = {u: [f['t'] for f in rows] for u, rows in run['faces'].items()}
+        self.sp_by_u: dict[str, list[dict[str, Any]]] = defaultdict(list)
+        for sp in run['speeches']:
+            self.sp_by_u[sp['u']].append(sp)
+        self.sp_t = {u: [s['t'] for s in rows] for u, rows in self.sp_by_u.items()}
+        self.pf_by_u: dict[str, list[dict[str, Any]]] = defaultdict(list)
+        for pf in run['perfs']:
+            self.pf_by_u[pf['u']].append(pf)
+        self.pf_t = {u: [p['t'] for p in rows] for u, rows in self.pf_by_u.items()}
+        self.hits_by_u: dict[str, list[dict[str, Any]]] = defaultdict(list)
+        for h in run['existing_hits']:
+            self.hits_by_u[h.get('actor') or ''].append(h)
+        for rows in self.hits_by_u.values():
+            rows.sort(key=lambda h: h.get('tick', 0))
+        self.hit_t = {u: [h.get('tick', 0) for h in rows] for u, rows in self.hits_by_u.items()}
+        self.course_t = {u: [c['t'] for c in rows] for u, rows in run['courses'].items()}
+        self.people_t = {u: [p['t'] for p in rows] for u, rows in run['people'].items()}
+
+    def evs(self, u: str, lo: int, hi: int) -> list[dict[str, Any]]:
+        ts = self.ev_t.get(u)
+        if not ts:
+            return []
+        return self.evs_by_u[u][bisect_left(ts, lo):bisect_right(ts, hi)]
+
+    def pose_at(self, u: str, t: int):
+        ts = self.pose_t.get(u)
+        if not ts:
+            return None
+        i = bisect_right(ts, t) - 1
+        return self.run['poses'][u][i] if i >= 0 else None
+
+    def poses_in(self, u: str, lo: int, hi: int) -> list[dict[str, Any]]:
+        ts = self.pose_t.get(u)
+        if not ts:
+            return []
+        return self.run['poses'][u][bisect_left(ts, lo):bisect_right(ts, hi)]
+
+    def clip_at(self, u: str, t: int):
+        ts = self.clip_t.get(u)
+        if not ts:
+            return None
+        i = bisect_right(ts, t) - 1
+        return self.run['clips'][u][i] if i >= 0 else None
+
+    def clips_in(self, u: str, lo: int, hi: int) -> list[dict[str, Any]]:
+        ts = self.clip_t.get(u)
+        if not ts:
+            return []
+        return self.run['clips'][u][bisect_left(ts, lo):bisect_right(ts, hi)]
+
+    def face_at(self, u: str, t: int):
+        ts = self.face_t.get(u)
+        if not ts:
+            return None
+        i = bisect_right(ts, t) - 1
+        return self.run['faces'][u][i] if i >= 0 else None
+
+    def faces_in(self, u: str, lo: int, hi: int) -> list[dict[str, Any]]:
+        ts = self.face_t.get(u)
+        if not ts:
+            return []
+        return self.run['faces'][u][bisect_left(ts, lo):bisect_right(ts, hi)]
+
+    def speeches_in(self, u: str, lo: int, hi: int) -> list[dict[str, Any]]:
+        ts = self.sp_t.get(u)
+        if not ts:
+            return []
+        return self.sp_by_u[u][bisect_left(ts, lo):bisect_right(ts, hi)]
+
+    def perfs_in(self, u: str, lo: int, hi: int) -> list[dict[str, Any]]:
+        ts = self.pf_t.get(u)
+        if not ts:
+            return []
+        return self.pf_by_u[u][bisect_left(ts, lo):bisect_right(ts, hi)]
+
+    def course_at(self, u: str, t: int):
+        rows = self.run['courses'].get(u)
+        if not rows:
+            return None
+        active = None
+        for c in rows:
+            if c['t'] > t:
+                break
+            if c['verb'] in ('ended', 'resolved'):
+                if active is None or not c['kind'] or active['kind'] == c['kind']:
+                    active = None
+            else:
+                active = c
+        return active
+
+    def hits_in(self, participants: list[str], lo: int, hi: int) -> list[dict[str, Any]]:
+        out = []
+        seen = set()
+        for u in participants:
+            ts = self.hit_t.get(u)
+            if not ts:
+                continue
+            for h in self.hits_by_u[u][bisect_left(ts, lo):bisect_right(ts, hi)]:
+                sig = (h['rule'], h['tick'], h['actor'], (h.get('evidence') or [''])[0][:40])
+                if sig not in seen:
+                    seen.add(sig)
+                    out.append(h)
+        return out
+
+    def person_near(self, pos, t: int, max_dist: float = 16.0) -> tuple[str, float] | None:
+        if pos is None:
+            return None
+        best = None
+        for pu, rows in self.run['people'].items():
+            ts = self.people_t[pu]
+            i = bisect_right(ts, t) - 1
+            if i < 0:
+                continue
+            pr = rows[i]
+            if pr.get('spec') or t - pr['t'] > 120:
+                continue
+            if pr['p'] is None:
+                return (pu, 0.0)
+            d = _dist3(pos, pr['p'])
+            if d <= max_dist and (best is None or d < best[1]):
+                best = (pu, d)
+        return best
+
+    def actor_label(self, u: str) -> str:
+        a = self.run['actors'].get(u)
+        if not a:
+            return u[:8]
+        return f'{a.get("species") or a.get("name") or "body"}({a.get("stage") or "?"})#{u[:6]}'
+
+    def alive_at(self, u: str, t: int) -> bool:
+        a = self.run['actors'].get(u)
+        if not a:
+            return False
+        if a['died'] is not None and a['died'] <= t:
+            return False
+        if a['out'] is not None and a['out'][0] <= t:
+            return False
+        return True
+
+
+def _row_duration_ticks(row_id: str, pres: dict[str, Any]) -> int:
+    """Estimate natural performance row duration in ticks from moments.json steps and markers."""
+    spec = (pres.get('moments') or {}).get(row_id) or (pres.get('moments') or {}).get(row_id.split('~', 1)[0])
+    if not spec:
+        return 80
+    total = 0.0
+    for step in spec.get('steps') or ():
+        clip = step.get('clip') or ''
+        tempo = float(step.get('tempo') or 1.0) or 1.0
+        # Use max marker or 2.0s default.
+        mk = _load_clip_markers().get(clip) or {}
+        dur = max(mk.values()) if mk else 2.0
+        total += dur / tempo
+    ticks = round(total * 20)
+    return max(ROW_HORIZON_MIN, min(ticks, ROW_HORIZON_MAX))
+
+
+def _extract_partners(msg: str, actor_u: str) -> list[str]:
+    out = []
+    for _, uid in PARTNER_KV_RE.findall(msg):
+        if uid != actor_u and uid not in out:
+            out.append(uid)
+    return out
+
+
+def _pair_act_kind(cat: str, msg: str) -> tuple[str, bool, int] | None:
+    """Classify a GameplayLog event as a pair act start -> `(kind, requires_answer, horizon_ticks)` or None."""
+    if cat == 'social':
+        if msg.startswith('greet from='):
+            return ('pair:greet', True, PAIR_HORIZON_SHORT)
+        if msg.startswith('bout reserved kind='):
+            kind = (_parse_kv(msg, 'kind') or 'bout').lower()
+            return (f'pair:bout:{kind}', True, PAIR_HORIZON_LONG)
+        if msg.startswith('contest begin '):
+            return ('pair:contest', True, PAIR_HORIZON_LONG)
+        if msg.startswith('puff ') and not msg.startswith('puff response='):
+            return ('pair:puff', True, PAIR_HORIZON_SHORT)
+        if msg.startswith('groomed subject=') and 'subject=self' not in msg:
+            return ('pair:groom', False, PAIR_HORIZON_SHORT)
+    elif cat == 'family':
+        if msg.startswith('courtship contact started '):
+            return ('pair:courtship', True, PAIR_HORIZON_LONG)
+        if msg.startswith('feed handed to meal '):
+            return ('pair:feed', False, PAIR_HORIZON_SHORT)
+        if msg.startswith('carry pickup '):
+            return ('pair:carry', False, PAIR_HORIZON_LONG)
+    elif cat == 'daily' and msg.startswith('session result kind='):
+        kind = (_parse_kv(msg, 'kind') or 'session').lower()
+        return (f'pair:{kind}', False, PAIR_HORIZON_SHORT)
+    elif cat == 'kindness' and msg.startswith('bite handed peer='):
+        return ('pair:offer', True, PAIR_HORIZON_SHORT)
+    elif cat == 'offering' and msg.startswith('phase=GIVE '):
+        return ('pair:offer', True, PAIR_HORIZON_SHORT)
+    elif cat == 'threat' and msg.startswith('struck '):
+        return ('pair:attack', False, PAIR_HORIZON_SHORT)
+    elif cat == 'play' and msg.startswith('rolling toy pushed ') and 'by=player ' not in msg:
+        return ('pair:play', False, PAIR_HORIZON_SHORT)
+    elif cat in ('person', 'social') and re.search(r'\b(?:stray ask start|comfort take_it_easy|human hesitate|human insult)\b', msg):
+        return ('pair:person', True, PAIR_HORIZON_SHORT)
+    return None
+
+
+def _row_expects_answer(sem: str, pres: dict[str, Any]) -> bool:
+    if not sem:
+        return False
+    if sem.endswith(('_ask', '_call', '_invite', '_greet', '_greet_call', '_beg')):
+        return True
+    return f'{sem}_answer' in (pres.get('performances') or {})
+
+
+def _find_cause(idx: _RunIndex, u: str, start_t: int, fallback_text: str = '') -> tuple[int, str]:
+    """Look back [0, 60t] for the initiating trigger event for actor `u`."""
+    evs = idx.evs(u, start_t - CAUSE_LOOKBACK_MAX, start_t)
+    best = None
+    for ev in reversed(evs):
+        if ev['cat'] == 'presentation' or ev['msg'].startswith('drive ended '):
+            continue
+        if ev['t'] == start_t and ev['msg'].startswith('drive evaluated '):
+            continue
+        if CAUSE_EVENT_RE.search(ev['msg']) or ev['cat'] in ('threat', 'weather', 'water', 'body', 'person', 'punishment'):
+            best = ev
+            break
+    if best is not None:
+        return best['t'], f'[{best["cat"]}] {best["msg"][:120]}'
+    p_at = idx.pose_at(u, start_t)
+    if p_at and p_at.get('drive_why'):
+        return start_t, f'drive.why={p_at["drive_why"]}'
+    return start_t, fallback_text or 'implicit'
+
+
+def _nearest_counterpart(idx: _RunIndex, u: str, t: int, max_dist: float = 12.0) -> str | None:
+    pu = idx.pose_at(u, t)
+    if not pu:
+        return None
+    best = None
+    for other, a in idx.run['actors'].items():
+        if other == u or not idx.alive_at(other, t):
+            continue
+        po = idx.pose_at(other, t)
+        if not po or abs(po['t'] - t) > 80:
+            continue
+        d = _dist3(pu['p'], po['p'])
+        if d <= max_dist and (best is None or d < best[0]):
+            best = (d, other)
+    return best[1] if best else None
+
+
+def _check_partner_answer(idx: _RunIndex, actor_u: str, partners: list[str], start_t: int, end_t: int,
+                          is_call: bool) -> tuple[bool, str]:
+    """Check whether any awake, nearby counterpart reacted during [start_t, end_t + 60t]."""
+    if not partners:
+        return False, 'no_partner_known'
+    reach = ANSWER_DIST_CALL if is_call else ANSWER_DIST_NORMAL
+    lo, hi = start_t, min(end_t + ANSWER_LOOKAHEAD_MIN, start_t + ANSWER_LOOKAHEAD_MAX)
+    ap = idx.pose_at(actor_u, start_t)
+    eligible = []
+    for cp in partners:
+        if cp == actor_u or not idx.alive_at(cp, start_t):
+            continue
+        cp_pose = idx.pose_at(cp, start_t)
+        if cp_pose and cp_pose.get('sleeping'):
+            continue
+        if ap and cp_pose and _dist3(ap['p'], cp_pose['p']) > reach:
+            continue
+        eligible.append(cp)
+    if not eligible:
+        return True, 'no_awake_partner_in_range'
+    for cp in eligible:
+        if idx.perfs_in(cp, lo, hi) or idx.speeches_in(cp, lo, hi) or idx.faces_in(cp, lo, hi) or idx.clips_in(cp, lo, hi):
+            return True, f'{idx.actor_label(cp)} reacted'
+        cp_evs = [e for e in idx.evs(cp, lo, hi) if e['cat'] not in ('move', 'status')]
+        if cp_evs:
+            return True, f'{idx.actor_label(cp)} [{cp_evs[0]["cat"]}] {cp_evs[0]["msg"][:60]}'
+        p0, p1 = idx.pose_at(cp, start_t), idx.pose_at(cp, hi)
+        if p0 and p1 and _dist3(p0['p'], p1['p']) >= 0.3:
+            return True, f'{idx.actor_label(cp)} moved {_dist3(p0["p"], p1["p"]):.1f}m'
+    return False, f'{idx.actor_label(eligible[0])} silent ({hi - lo}t)'
+
+
+def _check_new_rules(idx: _RunIndex, occ: dict[str, Any], pres: dict[str, Any]) -> list[dict[str, Any]]:
+    """Run ONLY the 5 gap rules over one cut occurrence."""
+    hits = []
+    u = occ['actor']
+    partners = occ['partners']
+    t0, t1 = occ['start_tick'], occ['end_tick']
+    tier = idx.run['tier']
+
+    # 1. missing_partner_answer
+    if occ.get('expects_answer') and partners and not occ.get('partner_answered', True):
+        hits.append(dict(
+            rule='missing_partner_answer', severity='med', tier='rule', tick=t0, actor=u,
+            evidence=[occ.get('partner_detail') or 'partner gave no reaction'],
+        ))
+
+        # 2. turned_away (requires yaw data — never guess on .notrace.log — and genuinely addressed partner!)
+    if tier != 'notrace+checks' and partners and occ.get('addressed', False):
+        a_poses = idx.poses_in(u, t0, t1)
+        # Sustained facing away check.
+        for cp in partners[:2]:
+            away_samples = []
+            total_samples = 0
+            for ap in a_poses:
+                if ap.get('by') is None:
+                    continue
+                op = idx.pose_at(cp, ap['t'])
+                if not op or abs(op['t'] - ap['t']) > 60:
+                    continue
+                d = _dist_xz(ap['p'], op['p'])
+                if not (TURNED_DIST_MIN <= d <= TURNED_DIST_MAX):
+                    continue
+                total_samples += 1
+                err = abs(_wrap_deg(ap['by'] - _bearing_deg(ap['p'], op['p'])))
+                if err >= TURNED_DEG_MIN:
+                    away_samples.append((ap['t'], err, d))
+            if away_samples and (
+                (away_samples[-1][0] - away_samples[0][0] >= TURNED_HOLD_TICKS)
+                or (total_samples >= 4 and len(away_samples) / total_samples >= 0.5)
+            ):
+                hits.append(dict(
+                    rule='turned_away', severity='med', tier='rule', tick=away_samples[0][0], actor=u,
+                    evidence=[f'facing {away_samples[0][1]:.0f} deg away from {idx.actor_label(cp)} at {away_samples[0][2]:.1f}m ({len(away_samples)}/{total_samples} samples)'],
+                ))
+                break
+        # Abrupt snap-turn check (reuses demo_digest FACING_WINDOW / FACING_NEAR across ALL actors).
+        yaw_rows = [ap for ap in a_poses if ap.get('by') is not None]
+        snapped = False
+        for i, a in enumerate(yaw_rows):
+            if snapped:
+                break
+            near_cp = None
+            for cp in partners:
+                op = idx.pose_at(cp, a['t'])
+                if op and _dist3(a['p'], op['p']) <= SNAP_TURN_NEAR:
+                    near_cp = cp
+                    break
+            if near_cp is None:
+                continue
+            for b in yaw_rows[i + 1:]:
+                if b['t'] - a['t'] > SNAP_TURN_WINDOW:
+                    break
+                turn = abs(_wrap_deg(b['by'] - a['by']))
+                if turn >= SNAP_TURN_DEG:
+                    hits.append(dict(
+                        rule='turned_away', severity='med', tier='rule', tick=a['t'], actor=u,
+                        evidence=[f'snap turn {turn:.0f} deg in {b["t"] - a["t"]}t near {idx.actor_label(near_cp)}'],
+                    ))
+                    snapped = True
+                    break
+
+    # 3. contact_without_target (uses real ClipMarkers from motion_corrections.json)
+    markers = _load_clip_markers()
+    clip_ev_checked = set()
+    for c in idx.clips_in(u, t0, t1):
+        if c['src'] not in ('ch', 'st'):
+            continue
+        cname = c['clip']
+        cmk = markers.get(cname)
+        if not cmk:
+            continue
+        for mname, msec in cmk.items():
+            if mname not in CONTACT_MARKERS:
+                continue
+            mt = c['t'] + round(msec * 20)
+            if mt < t0 - 5 or mt > idx.run['end_tick']:
+                continue
+            lo, hi = mt - CONTACT_PRE_TICKS, mt + CONTACT_POST_TICKS
+            if (cname, mname, mt // 10) in clip_ev_checked:
+                continue
+            clip_ev_checked.add((cname, mname, mt // 10))
+            if any(CONFIRM_EVENT_RE.search(e['msg']) for e in idx.evs(u, lo, hi)):
+                continue
+            # Check geometric reach to any other actor/person in the window.
+            ap = idx.pose_at(u, mt)
+            in_reach = False
+            if ap:
+                r_a = max(0.25, 0.42 * (ap.get('scale') or 1.0))
+                for other in idx.run['actors']:
+                    if other == u or not idx.alive_at(other, mt):
+                        continue
+                    op = idx.pose_at(other, mt)
+                    if not op or abs(op['t'] - mt) > 60:
+                        continue
+                    r_o = max(0.25, 0.42 * (op.get('scale') or 1.0))
+                    reach = max(CONTACT_REACH_MIN, min(CONTACT_REACH_MAX, r_a + r_o + CONTACT_REACH_SLACK))
+                    if _dist3(ap['p'], op['p']) <= reach:
+                        in_reach = True
+                        break
+                if not in_reach and idx.person_near(ap['p'], mt, CONTACT_REACH_MAX):
+                    in_reach = True
+            if not in_reach and (cname in OFFENSIVE_ACTIONS or not ap or not idx.run['actors']):
+                hits.append(dict(
+                    rule='contact_without_target', severity='high', tier='rule', tick=mt, actor=u,
+                    evidence=[f'clip={cname} marker={mname}@{msec:.2f}s fired without target in reach or contact event'],
+                ))
+            elif not in_reach and cname in ('offer_bite', 'mouth_feed_pat', 'mouth_feed_peck', 'mouth_feed_press', 'boat_mouth_feed_peck', 'boat_mouth_feed_press', 'braid_rescue_reach'):
+                hits.append(dict(
+                    rule='contact_without_target', severity='high', tier='rule', tick=mt, actor=u,
+                    evidence=[f'clip={cname} marker={mname}@{msec:.2f}s fired with no partner in reach'],
+                ))
+    # Also catch explicit offensive attack/ram actions with zero hit event (works on .notrace.log too!).
+    for ev in idx.evs(u, t0, t1):
+        if ev['cat'] == 'action' and ev['msg'].startswith('start '):
+            aid = _parse_kv(ev['msg'], 'id') or ''
+            if aid in OFFENSIVE_ACTIONS:
+                if not any(CONFIRM_EVENT_RE.search(e['msg']) for e in idx.evs(u, ev['t'], ev['t'] + 35)):
+                    if not any(h['rule'] == 'contact_without_target' and abs(h['tick'] - ev['t']) < 30 for h in hits):
+                        hits.append(dict(
+                            rule='contact_without_target', severity='high', tier='rule', tick=ev['t'], actor=u,
+                            evidence=[f'offensive action={aid} started with no hit/contact event within 35t'],
+                        ))
+
+    # 4. line_mismatch
+    # 4a. Selected moment row family vs semantic family (e.g. sad.wait_child -> joy_idle_fond_look_medium).
+    if occ['key'].startswith('row:'):
+        sem = occ.get('sem') or ''
+        row_id = occ['key'][4:]
+        sem_fam = sem.split('.', 1)[0] if '.' in sem else ''
+        row_fam = row_id.split('_', 1)[0] if '_' in row_id else ''
+        if (sem_fam in dd.POSITIVE and row_fam in dd.NEGATIVE | {'fear'}) or (sem_fam in dd.NEGATIVE | {'fear'} and row_fam in dd.POSITIVE):
+            hits.append(dict(
+                rule='line_mismatch', severity='med', tier='rule', tick=t0, actor=u,
+                evidence=[f'semantic={sem} ({sem_fam}) selected opposite row={row_id} ({row_fam})'],
+            ))
+    # 4b. Spoken line vs face/course/setting invariants.
+    for sp in idx.speeches_in(u, t0, t1):
+        ev_id = sp.get('event') or ''
+        shown = sp.get('shown') or ''
+        f_at = idx.face_at(u, sp['t'])
+        f_fam = br.face_family(f_at['face'], pres) if f_at else None
+        c_at = idx.course_at(u, sp['t'])
+        c_fam = dd.COURSE_FAMILIES.get(c_at['kind']) if c_at else None
+        # Setting rule: never shy about greeting (run-common-1228.md line 35).
+        if ev_id == 'greet_shy' or ('greet' in ev_id and SHY_GREET_ZH_RE.search(shown)):
+            hits.append(dict(
+                rule='line_mismatch', severity='med', tier='rule', tick=sp['t'], actor=u,
+                evidence=[f'greeting-shy line violates setting: {ev_id} 「{shown[:36]}」'],
+            ))
+            continue
+        # Setting rule: never fear heights/falling (airborne / lifted / any line fearing a drop).
+        if AIR_FEAR_ZH_RE.search(shown) and (ev_id == 'airborne' or ev_id.startswith('lifted') or '掉下去' in shown or '恐高' in shown):
+            hits.append(dict(
+                rule='line_mismatch', severity='med', tier='rule', tick=sp['t'], actor=u,
+                evidence=[f'line={ev_id} expresses height/fall fear: 「{shown[:36]}」'],
+            ))
+            continue
+        # Polarity mismatch against active face / course.
+        if JOY_LINE_RE.search(ev_id) and (f_fam in dd.NEGATIVE | {'fear'} or c_fam in dd.NEGATIVE | {'fear'}):
+            hits.append(dict(
+                rule='line_mismatch', severity='med', tier='rule', tick=sp['t'], actor=u,
+                evidence=[f'joy line={ev_id} while face={f_at["face"] if f_at else "-"}({f_fam}) course={c_at["kind"] if c_at else "-"}'],
+            ))
+        elif NEG_LINE_RE.search(ev_id) and f_fam in dd.POSITIVE:
+            # Exclude benign tearful/bitter-smile tags if authored.
+            ftags = set(br.face_tags(f_at['face'], pres)) if f_at else set()
+            if not (ftags & {'bittersweet', 'brave'}):
+                hits.append(dict(
+                    rule='line_mismatch', severity='med', tier='rule', tick=sp['t'], actor=u,
+                    evidence=[f'negative line={ev_id} while joyful face={f_at["face"]}'],
+                ))
+        # Referent presence checks (only when run actually contains relevant actors/events).
+        if HUMAN_REFERENT_RE.search(ev_id) and idx.run['people']:
+            ap = idx.pose_at(u, sp['t'])
+            has_person = (ap and idx.person_near(ap['p'], sp['t'], 16.0)) or any(
+                re.search(r'human|person|owner|player|attitude', e['msg'], re.I) for e in idx.evs(u, sp['t'] - 100, sp['t'] + 40)
+            )
+            if not has_person:
+                hits.append(dict(
+                    rule='line_mismatch', severity='med', tier='rule', tick=sp['t'], actor=u,
+                    evidence=[f'human/owner line={ev_id} with no person nearby or perceived'],
+                ))
+        elif CHILD_REFERENT_RE.search(ev_id) and not CHILD_ABSENT_OK_RE.search(ev_id):
+            young_stages = lc.YOUNG | {'juvenile'}
+            has_child = any((a.get('stage') in young_stages) for aid, a in idx.run['actors'].items() if aid != u)
+            if not has_child and any(a.get('stage') not in ('unknown', None) for a in idx.run['actors'].values()):
+                hits.append(dict(
+                    rule='line_mismatch', severity='med', tier='rule', tick=sp['t'], actor=u,
+                    evidence=[f'child line={ev_id} with no young actor present in run'],
+                ))
+        elif FOOD_REFERENT_RE.search(ev_id) and not FOOD_OK_RE.search(ev_id):
+            has_food_ev = any(
+                e['cat'] in ('meal', 'forage') or re.search(r'eat|food|meal|swallow|feed|bite|apple|bread|grass|carrot|mushroom', e['msg'], re.I)
+                for e in idx.evs(u, sp['t'] - 100, sp['t'] + 40)
+            )
+            if not has_food_ev and idx.run['events']:
+                if not any(c['clip'] in ('eat', 'boat_eat', 'braid_eat', 'mouth_item_pick') for c in idx.clips_in(u, sp['t'] - 100, sp['t'] + 40)):
+                    hits.append(dict(
+                        rule='line_mismatch', severity='med', tier='rule', tick=sp['t'], actor=u,
+                        evidence=[f'food line={ev_id} with no meal/forage/eat clip in [t-100, t+40]'],
+                    ))
+
+    # 5. missing_end
+    if occ.get('broken_reason') == 'missing_end':
+        sev = 'med' if occ['key'].startswith(('drive:', 'pair:')) else 'low'
+        hits.append(dict(
+            rule='missing_end', severity=sev, tier='rule', tick=t1, actor=u,
+            evidence=[f'{occ["key"]} reached horizon/exit ({t1 - t0}t) without end/completion event'],
+        ))
+
+    return hits
+
+
+def cut_occurrences(run: dict[str, Any]) -> list[dict[str, Any]]:
+    """Cut a RunData into occurrences keyed by `row:<row>`, `drive:<domain:intent>`, and `pair:<kind>`."""
+    pres = _load_pres()
+    idx = _RunIndex(run)
+    occs: list[dict[str, Any]] = []
+    run_end = run['end_tick']
+
+    # 1. Performance rows (`row:<row_id>`).
+    for pf in run['perfs']:
+        u, t = pf['u'], pf['t']
+        row_id = pf['row'] or pf['sem'] or 'unknown'
+        sem = pf['sem']
+        dur = _row_duration_ticks(row_id, pres)
+        end_t = min(run_end, t + dur)
+        # Extend through any speech spoken by the actor on this performance.
+        sp_near = idx.speeches_in(u, t - 2, t + 40)
+        for sp in sp_near:
+            if sp['end_t'] > end_t:
+                end_t = min(run_end, sp['end_t'])
+        # Stop early if actor dies or unloads.
+        actor = run['actors'].get(u) or {}
+        if actor.get('died') is not None and t < actor['died'] < end_t:
+            end_t = actor['died']
+        cause_t, cause_txt = _find_cause(idx, u, t, f'perform {sem}')
+        # Partners from explicit event references; only fall back to nearest for genuinely addressed interpersonal rows.
+        partners = []
+        addressed = False
+        for ev in idx.evs(u, t - 20, end_t):
+            for pu in _extract_partners(ev['msg'], u):
+                if pu not in partners:
+                    partners.append(pu)
+                    addressed = True
+        if not partners and sem and any(k in sem for k in ('greet', 'call', 'care_accept', 'kin_feed', 'contest', 'sumo', 'puff', 'offer', 'beg')):
+            nc = _nearest_counterpart(idx, u, t)
+            if nc:
+                partners.append(nc)
+                addressed = True
+        expects_ans = _row_expects_answer(sem, pres)
+        answered, ans_detail = (_check_partner_answer(idx, u, partners, t, end_t, 'call' in sem or 'hail' in sem)
+                                if expects_ans else (True, ''))
+        broken_reason = ''
+        if not pf['shown']:
+            broken_reason = 'not_shown'
+        elif actor.get('died') is not None and t <= actor['died'] <= end_t:
+            broken_reason = 'actor_died'
+        elif expects_ans and partners and not answered:
+            broken_reason = 'missing_partner_answer'
+        occs.append(dict(
+            key=f'row:{row_id}', kind='row', sem=sem, row=row_id,
+            actor=u, partners=partners, addressed=addressed, cause_tick=cause_t, start_tick=t, end_tick=max(t, end_t),
+            cause_text=cause_txt, end_text=f'shown={pf["shown"]}' + (f' ({broken_reason})' if broken_reason else ' clip_end'),
+            broken_reason=broken_reason, expects_answer=expects_ans, partner_answered=answered, partner_detail=ans_detail,
+            line_hint=pf.get('line') or '', face_hint=pf.get('face') or '',
+        ))
+
+    # 2. Drives (`drive:<domain:intent>`).
+    drive_starts_by_u: dict[str, list[tuple[int, str, str, str]]] = defaultdict(list)
+    drive_ends_by_u: dict[str, list[tuple[int, str, str, int]]] = defaultdict(list)
+    drive_declines_by_u: dict[str, list[tuple[int, str, str]]] = defaultdict(list)
+    for ev in run['events']:
+        msg = ev['msg']
+        if 'drive evaluated ' in msg:
+            m = DRIVE_EVAL_RE.search(msg)
+            if m:
+                to_k = _clean_key(m[2])
+                if to_k and to_k != 'null':
+                    wm = DRIVE_WHY_RE.search(msg)
+                    drive_starts_by_u[ev['u']].append((ev['t'], to_k, wm[1] if wm else (m[3] or '')[:80], msg[:120]))
+        elif 'drive ended ' in msg:
+            m = DRIVE_END_RE.search(msg)
+            if m:
+                drive_ends_by_u[ev['u']].append((ev['t'], _clean_key(m[1]), m[2], int(m[3])))
+        elif 'drive declined ' in msg:
+            m = DRIVE_DECLINED_RE.search(msg)
+            if m:
+                drive_declines_by_u[ev['u']].append((ev['t'], _clean_key(m[1]), m[2]))
+
+    for u, starts in drive_starts_by_u.items():
+        starts.sort(key=lambda x: x[0])
+        ends = sorted(drive_ends_by_u.get(u, ()), key=lambda x: x[0])
+        end_ts = [e[0] for e in ends]
+        actor = run['actors'].get(u) or {}
+        for i, (t, key, why, raw_msg) in enumerate(starts):
+            next_start = starts[i + 1][0] if i + 1 < len(starts) else run_end
+            horizon = min(run_end, next_start, t + DRIVE_HORIZON_TICKS)
+            end_t, end_reason, explicit = horizon, '', False
+            j = bisect_left(end_ts, t)
+            while j < len(ends) and ends[j][0] <= horizon:
+                if ends[j][1] == key:
+                    end_t, end_reason, explicit = ends[j][0], ends[j][2], True
+                    break
+                j += 1
+            if not explicit and next_start <= t + DRIVE_HORIZON_TICKS and i + 1 < len(starts):
+                end_t, end_reason, explicit = next_start, 'switched', True
+            # Collect intent/action failures inside this drive slice.
+            fail_why = ''
+            for ev in idx.evs(u, t, end_t):
+                if ev['cat'] == 'intent' and ev['msg'].startswith('end '):
+                    res = _parse_kv(ev['msg'], 'result') or ''
+                    if res in BROKEN_OUTCOMES:
+                        rs = re.search(r'reasons=\[([^\]]*)\]', ev['msg'])
+                        fail_why = rs[1].split(',')[0].strip() if rs and rs[1].strip() else res
+                elif ev['cat'] == 'action' and (ev['msg'].startswith('refused ') or (ev['msg'].startswith('end ') and (_parse_kv(ev['msg'], 'outcome') or '') in BROKEN_OUTCOMES)):
+                    r = _parse_kv(ev['msg'], 'reason') or _parse_kv(ev['msg'], 'why') or _parse_kv(ev['msg'], 'outcome') or ''
+                    if not fail_why and r:
+                        fail_why = r
+            if actor.get('died') is not None and t <= actor['died'] <= end_t:
+                broken_reason = 'actor_died'
+            elif end_reason.upper() in BROKEN_OUTCOMES:
+                broken_reason = end_reason
+            elif fail_why and end_reason not in ('done', 'urgent', 'danger', 'hurt', 'flee'):
+                broken_reason = fail_why
+            elif not explicit and (run_end - t) > TAIL_GRACE_TICKS:
+                broken_reason = 'missing_end'
+            else:
+                broken_reason = ''
+            partners = []
+            for ev in idx.evs(u, t, end_t):
+                for pu in _extract_partners(ev['msg'], u):
+                    if pu not in partners:
+                        partners.append(pu)
+            cause_t, cause_txt = _find_cause(idx, u, t, f'drive {key} why={why}')
+            occs.append(dict(
+                key=f'drive:{key}', kind='drive', sem='', row='',
+                actor=u, partners=partners, addressed=bool(partners), cause_tick=cause_t, start_tick=t, end_tick=max(t, end_t),
+                cause_text=cause_txt, end_text=end_reason or ('missing_end' if broken_reason == 'missing_end' else 'open_at_tail'),
+                broken_reason=broken_reason, expects_answer=False, partner_answered=True, partner_detail='',
+            ))
+
+    # 3. Pair acts (`pair:<kind>`).
+    for ev in run['events']:
+        pa = _pair_act_kind(ev['cat'], ev['msg'])
+        if pa is None:
+            continue
+        pkind, req_ans, horizon = pa
+        u, t = ev['u'], ev['t']
+        partners = _extract_partners(ev['msg'], u)
+        if not partners:
+            nc = _nearest_counterpart(idx, u, t, ANSWER_DIST_CALL if pkind == 'pair:greet' else ANSWER_DIST_NORMAL)
+            if nc:
+                partners.append(nc)
+        end_t = min(run_end, t + horizon)
+        explicit, end_txt = False, ''
+        watch_evs = sorted((e for wu in [u] + partners for e in idx.evs(wu, t + 1, end_t)), key=lambda e: e['t'])
+        for later in watch_evs:
+            lm = later['msg']
+            if pkind == 'pair:greet' and 'greet answer' in lm:
+                end_t, explicit, end_txt = later['t'], True, 'greet_answered'
+                break
+            if pkind.startswith('pair:bout:') and ('sumo completed' in lm or 'bout ended' in lm or 'contest end' in lm):
+                end_t, explicit, end_txt = later['t'], True, lm[:48]
+                break
+            if pkind == 'pair:contest' and ('contest end' in lm or 'contest puff' in lm or 'gave_up' in lm):
+                end_t, explicit, end_txt = later['t'], True, lm[:48]
+                break
+            if pkind == 'pair:courtship' and ('courtship release' in lm or 'conceive' in lm or 'aborted' in lm or 'refused' in lm):
+                end_t, explicit, end_txt = later['t'], True, lm[:48]
+                break
+            if pkind == 'pair:carry' and ('set down' in lm or 'release' in lm or 'dropped' in lm):
+                end_t, explicit, end_txt = later['t'], True, lm[:48]
+                break
+            if pkind == 'pair:puff' and 'puff response=' in lm:
+                end_t, explicit, end_txt = later['t'], True, lm[:48]
+                break
+        if not explicit and pkind in ('pair:feed', 'pair:groom', 'pair:nuzzle', 'pair:sing', 'pair:dance', 'pair:exercise', 'pair:attack', 'pair:play', 'pair:offer'):
+            explicit, end_txt = True, 'event_logged'
+        answered, ans_detail = (_check_partner_answer(idx, u, partners, t, end_t, pkind == 'pair:greet')
+                                if req_ans else (True, ''))
+        broken_reason = ''
+        if 'refused' in ev['msg'] or 'aborted' in end_txt:
+            broken_reason = _parse_kv(end_txt or ev['msg'], 'reason') or 'refused'
+        elif not explicit and (run_end - t) > TAIL_GRACE_TICKS:
+            broken_reason = 'missing_end'
+        elif req_ans and partners and not answered:
+            broken_reason = 'missing_partner_answer'
+        cause_t, cause_txt = _find_cause(idx, u, t, f'[{ev["cat"]}] {ev["msg"][:100]}')
+        occs.append(dict(
+            key=pkind, kind='pair', sem='', row='',
+            actor=u, partners=partners, addressed=True, cause_tick=cause_t, start_tick=t, end_tick=max(t, end_t),
+            cause_text=cause_txt, end_text=end_txt or ('missing_end' if broken_reason == 'missing_end' else 'open_at_tail'),
+            broken_reason=broken_reason, expects_answer=req_ans, partner_answered=answered, partner_detail=ans_detail,
+        ))
+
+    # Evaluate existing + 5 new rules on every occurrence, compute wholeness & badness score.
+    pres_data = _load_pres()
+    for occ in occs:
+        parts = [occ['actor']] + occ['partners']
+        existing = idx.hits_in(parts, occ['cause_tick'] - 10, occ['end_tick'] + 10)
+        new_hits = _check_new_rules(idx, occ, pres_data)
+        all_hits = existing + new_hits
+        occ['hits'] = all_hits
+        sev_sum = sum(SEVERE_WEIGHT.get(h.get('severity', 'low'), 0.5) for h in all_hits)
+        if occ['broken_reason']:
+            occ['status'] = 'broken'
+            sev_sum += 1.5 if occ['broken_reason'] == 'not_shown' else (1.0 if occ['broken_reason'] == 'missing_end' else 2.0)
+        elif any(h.get('tier', 'rule') != 'hint' for h in all_hits):
+            occ['status'] = 'suspicious'
+        else:
+            occ['status'] = 'whole'
+        occ['badness'] = round(sev_sum, 2)
+        occ['duration_s'] = round(max(0, occ['end_tick'] - occ['start_tick']) / 20.0, 2)
+        occ['card'] = build_card(idx, occ)
+    return occs
+
+
+# ---- text cards ----------------------------------------------------------------------------------------------------------------
+
+def build_card(idx: _RunIndex, occ: dict[str, Any]) -> dict[str, Any]:
+    """Self-contained card readable by a person or judging model without opening any log."""
+    run = idx.run
+    u = occ['actor']
+    a = run['actors'].get(u) or {}
+    t0, t1 = occ['cause_tick'], occ['end_tick']
+    p0 = idx.pose_at(u, occ['start_tick'])
+    who = f'{a.get("form") or a.get("species") or "?"} {a.get("stage") or "?"} #{u[:6]} | traits: {_fmt_traits(a.get("traits"))} | {_fmt_needs(p0["need"] if p0 else None, p0["hp"] if p0 else None)}'
+    others = []
+    for cp in occ['partners'][:3]:
+        ca = run['actors'].get(cp) or {}
+        cp0 = idx.pose_at(cp, occ['start_tick'])
+        others.append(f'{ca.get("form") or ca.get("species") or "?"} {ca.get("stage") or "?"} #{cp[:6]} | traits: {_fmt_traits(ca.get("traits"))} | {_fmt_needs(cp0["need"] if cp0 else None, cp0["hp"] if cp0 else None)}')
+
+    # Before context: course, seen people, last face/clip, cause.
+    c_prev = idx.course_at(u, max(0, occ['start_tick'] - 1))
+    f_prev = idx.face_at(u, max(0, occ['start_tick'] - 1))
+    cl_prev = idx.clip_at(u, max(0, occ['start_tick'] - 1))
+    seen = list((p0 or {}).get('seen') or ())
+    if not seen and p0:
+        pn = idx.person_near(p0['p'], occ['start_tick'])
+        if pn:
+            seen.append(f'person:{pn[0][:6]}@{pn[1]:.1f}m')
+    before = f'cause={occ["cause_text"]}; prev_clip={(cl_prev or {}).get("clip", "-")}; prev_face={(f_prev or {}).get("face", "-")}; course={(c_prev or {}).get("kind", "-")}' + (f'; seen={",".join(s[:8] for s in seen)}' if seen else '')
+
+    # Second-by-second timeline (up to 16 steps so cards stay concise).
+    dur = max(1, t1 - t0)
+    step = 20 if dur <= 320 else max(20, (dur // 14) // 20 * 20)
+    lines = []
+    main_cp = occ['partners'][0] if occ['partners'] else None
+    t = t0
+    while t <= t1:
+        cl = idx.clip_at(u, t)
+        fc = idx.face_at(u, t)
+        sp = idx.speeches_in(u, max(t0, t - step + 1), t) if t > t0 else idx.speeches_in(u, t - 2, t)
+        ap = idx.pose_at(u, t)
+        parts = [f't{(t - occ["start_tick"]) / 20.0:+.1f}s: clip={(cl or {}).get("clip", "-")} face={(fc or {}).get("face", "-")}']
+        if sp:
+            txt = (sp[-1].get('shown') or sp[-1].get('event') or '')[:36]
+            parts.append(f'line=「{txt}」')
+        if main_cp:
+            op = idx.pose_at(main_cp, t)
+            if ap and op:
+                d = _dist_xz(ap['p'], op['p'])
+                b = _bearing_deg(ap['p'], op['p'])
+                yaw_s = f' yaw_err={abs(_wrap_deg(ap["by"] - b)):.0f}°' if ap.get('by') is not None else ''
+                parts.append(f'| partner: {d:.1f}m dir={b:.0f}°{yaw_s}')
+            cp_sp = idx.speeches_in(main_cp, max(t0, t - step + 1), t)
+            cp_fc = idx.face_at(main_cp, t)
+            cp_cl = idx.clip_at(main_cp, t)
+            if cp_sp or cp_cl or cp_fc:
+                parts.append(f'did={((cp_cl or {}).get("clip", "-"))}/{((cp_fc or {}).get("face", "-"))}' + (f'「{cp_sp[-1]["shown"][:20]}」' if cp_sp and cp_sp[-1].get('shown') else ''))
+        lines.append(' '.join(parts))
+        if t == t1:
+            break
+        t = min(t1, t + step)
+
+    return dict(
+        run=run['label'], tier=run['tier'], key=occ['key'], sem=occ.get('sem', ''),
+        status=occ['status'], broken_reason=occ['broken_reason'],
+        span=f't={t0}..{t1} ({occ["duration_s"]}s)',
+        who=who, others=others, before=before, timeline=lines,
+        end=occ['end_text'], badness=occ['badness'],
+        hits=[f'[{h["severity"]}] {h["rule"]}: {(h.get("evidence") or [""])[0][:110]}' for h in occ['hits'][:8]],
+        missing_signals=run['missing_signals'],
+    )
+
+
+# ---- offline 4-8 frame strip rendering -----------------------------------------------------------------------------------------
+
+def _pick_frame_ticks(occ: dict[str, Any], idx: _RunIndex) -> list[int]:
+    """Choose 4 (short), 6 (medium), or 8 (long) representative ticks across the occurrence."""
+    t0, t1 = occ['cause_tick'], occ['end_tick']
+    dur_s = max(0.0, (t1 - t0) / 20.0)
+    n = 4 if dur_s <= 3.0 else (6 if dur_s <= 8.0 else 8)
+    if t1 <= t0:
+        return [t0] * 4
+    # Seed with cause, start, end, and rule-hit/speech ticks, then fill evenly.
+    anchors = {t0, occ['start_tick'], t1}
+    for h in occ['hits'][:2]:
+        if t0 <= h.get('tick', -1) <= t1:
+            anchors.add(int(h['tick']))
+    for sp in idx.speeches_in(occ['actor'], t0, t1)[:2]:
+        anchors.add(int(sp['t']))
+    ticks = sorted(anchors)
+    while len(ticks) < n:
+        # Insert midpoint of widest gap.
+        gaps = [(ticks[i + 1] - ticks[i], i) for i in range(len(ticks) - 1)]
+        if not gaps:
+            break
+        _, bi = max(gaps)
+        mid = (ticks[bi] + ticks[bi + 1]) // 2
+        if mid in anchors:
+            break
+        anchors.add(mid)
+        ticks = sorted(anchors)
+    if len(ticks) > n:
+        # Evenly pick n keeping first and last.
+        sel = [ticks[round(i * (len(ticks) - 1) / (n - 1))] for i in range(n)]
+        ticks = sorted(set(sel))
+        while len(ticks) < 4:
+            ticks.append(t1)
+    return ticks
+
+
+def _resolve_model_id(actor: dict[str, Any], known_models: set[str]) -> str:
+    for cand in (actor.get('form'), actor.get('species')):
+        if cand and cand in known_models:
+            return cand
+    return 'reimu'
+
+
+def _safe_face(model_id: str, face: str | None) -> str:
+    if not face or face == 'none':
+        return 'neutral'
+    tex_dir = ASSETS / 'textures/entity' / model_id
+    if (tex_dir / f'{face}.png').is_file():
+        return face
+    return 'neutral'
+
+
+def _safe_clip(model_id: str, clip: str | None) -> str:
+    if not clip or clip == 'none':
+        return 'idle'
+    try:
+        preview.resolved_clip(ROOT, model_id, clip)
+        return clip
+    except Exception:
+        return 'idle'
+
+
+def _item_to_prop(hold: dict | None) -> str | None:
+    if not isinstance(hold, dict):
+        return None
+    mouth = hold.get('mouth') or ()
+    avail = _available_props()
+    for entry in mouth:
+        raw = ''
+        if isinstance(entry, dict):
+            raw = str(entry.get('item') or '')
+        elif isinstance(entry, list) and entry and isinstance(entry[0], dict):
+            raw = str(entry[0].get('item') or '')
+        name = raw.split(':', 1)[-1]
+        prop = ITEM_PROP_MAP.get(name) or (name if name in avail else None)
+        if prop and prop in avail:
+            return prop
+    return None
+
+
+def render_occurrence_strip(idx: _RunIndex, occ: dict[str, Any], out_png: Path, work_root: Path,
+                            node: str, known_models: set[str]) -> bool:
+    """Render an offline 4-8 frame strip via preview.raster + render_preview_strip.cjs (no game, no film)."""
+    run = idx.run
+    ticks = _pick_frame_ticks(occ, idx)
+    part_ids = [occ['actor']] + [p for p in occ['partners'] if p != occ['actor']][:3]
+    # Filter to yukkuri actors we actually have models for.
+    part_ids = [u for u in part_ids if (run['actors'].get(u) or {}).get('yukkuri', True)]
+    if not part_ids:
+        return False
+
+    # Center coordinates around average position of frame 0 so floats stay small.
+    origin = None
+    for u in part_ids:
+        p = idx.pose_at(u, ticks[0])
+        if p and p.get('p'):
+            origin = p['p']
+            break
+    if origin is None:
+        origin = (0.0, 0.0, 0.0)
+
+    pres = _load_pres()
+    row_clips = []
+    if occ.get('row'):
+        spec = (pres.get('moments') or {}).get(occ['row']) or (pres.get('moments') or {}).get(occ['row'].split('~', 1)[0])
+        if spec:
+            row_clips = [st.get('clip') for st in (spec.get('steps') or ()) if st.get('clip')]
+    estimated = (run['tier'] == 'notrace+checks')
+    library = json.loads((PRES_DIR / 'face_library.json').read_text(encoding='utf-8'))
+    selectable_cache: dict[str, set[str]] = {}
+    for u in part_ids:
+        mid = _resolve_model_id(run['actors'].get(u) or {}, known_models)
+        if mid not in selectable_cache:
+            selectable_cache[mid] = set((library.get('models') or {}).get(mid, {}).get('selectable') or ('neutral',))
+
+    actors_spec = []
+    textures = []
+    min_x = min_z = 1e9
+    max_x = max_z = -1e9
+    main_yaw_sum = 0.0
+    main_yaw_n = 0
+    captions = []
+    for k, u in enumerate(part_ids):
+        info = run['actors'].get(u) or {}
+        mid = _resolve_model_id(info, known_models)
+        stage_scale = fs._STAGE_SCALE.get(info.get('stage') or 'adult', 1.0)
+        p_first = idx.pose_at(u, ticks[0])
+        scale = float((p_first or {}).get('scale') or stage_scale)
+        a_obj, images = preview.actor(mid, None, 'idle', [0, 0, 0], ROOT)
+        a_obj['scale'] = scale
+        track, c_sched, c_times, f_track = [], [], [], []
+        used_faces = {'neutral'}
+        for fi, t in enumerate(ticks):
+            p = idx.pose_at(u, t)
+            if p and p.get('p'):
+                rx = (p['p'][0] - origin[0]) * 16.0
+                ry = (p['p'][1] - origin[1]) * 16.0
+                rz = (p['p'][2] - origin[2]) * 16.0
+            else:
+                rx, ry, rz = k * 18.0, 0.0, 0.0
+            min_x, max_x = min(min_x, rx - 10), max(max_x, rx + 10)
+            min_z, max_z = min(min_z, rz - 10), max(max_z, rz + 10)
+            if p and p.get('by') is not None:
+                model_yaw = 180.0 - float(p['by'])
+            elif k == 0 and len(part_ids) > 1:
+                op = idx.pose_at(part_ids[1], t)
+                if p and op and _dist_xz(p['p'], op['p']) > 0.1:
+                    model_yaw = 180.0 - _bearing_deg(p['p'], op['p'])
+                else:
+                    model_yaw = 0.0
+            elif k > 0 and p_first and p:
+                ap = idx.pose_at(part_ids[0], t)
+                if ap and _dist_xz(p['p'], ap['p']) > 0.1:
+                    model_yaw = 180.0 - _bearing_deg(p['p'], ap['p'])
+                else:
+                    model_yaw = 180.0
+            else:
+                model_yaw = 0.0
+            if k == 0:
+                main_yaw_sum += model_yaw
+                main_yaw_n += 1
+            track.append([round(rx, 2), round(ry, 2), round(rz, 2), round(model_yaw, 2)])
+            cl = idx.clip_at(u, t)
+            raw_clip = cl['clip'] if cl else ((row_clips[min(fi, len(row_clips) - 1)] if k == 0 and row_clips else 'idle'))
+            clip_id = _safe_clip(mid, raw_clip)
+            c_sched.append(clip_id)
+            cdur = max(0.05, float(preview.resolved_clip(ROOT, mid, clip_id).get('duration') or 1.0))
+            elapsed = ((t - cl['t']) / 20.0) if cl else (fi * 0.45)
+            c_times.append(round(min(elapsed % cdur, cdur - 1e-3), 3))
+            fc = idx.face_at(u, t)
+            raw_face = fc['face'] if fc else 'neutral'
+            if raw_face not in selectable_cache[mid]:
+                raw_face = 'neutral'
+            face_id = _safe_face(mid, raw_face)
+            f_track.append(face_id)
+            used_faces.add(face_id)
+            if k == 0:
+                captions.append(f't{(t - occ["start_tick"]) / 20.0:+.1f}s {clip_id} / {face_id}')
+        # Load face textures for every face used on this actor.
+        face_names = sorted(used_faces | {ph for f in list(used_faces) for ph in (library.get('animations') or {}).get(f, {}).get('frames', ())})
+        tex_dir = ASSETS / 'textures/entity' / mid
+        face_names = [fn for fn in face_names if (tex_dir / f'{fn}.png').is_file()] or ['neutral']
+        a_obj['faceSlots'] = {fn: len(textures) + i for i, fn in enumerate(face_names)}
+        images = [(tex_dir / f'{fn}.png', None, [0, 0], [1, 1]) for fn in face_names]
+        a_obj['slots'] = list(range(len(textures), len(textures) + len(images)))
+        textures.extend(images)
+        a_obj.update(clip=c_sched[0], clipSchedule=c_sched, clipTimes=c_times, faceTrack=f_track, track=track)
+        # Attach mouth-held prop if traced.
+        prop_id = _item_to_prop((p_first or {}).get('hold'))
+        if prop_id:
+            pa, pimgs = preview.actor(None, prop_id, None, [0, 0, 0], ROOT)
+            a_obj['held'] = dict(path=pa['path'], slots=list(range(len(textures), len(textures) + len(pimgs))))
+            textures.extend(pimgs)
+        actors_spec.append(a_obj)
+
+    avg_yaw = (main_yaw_sum / main_yaw_n) if main_yaw_n else 0.0
+    az_deg = -avg_yaw + 26.0
+    el_deg = 18.0
+    # Frame camera tightly on actor poses (not the floor slab!), clamping outlier teleports.
+    all_pts = [pt[:3] for a_spec in actors_spec for pt in a_spec['track']]
+    xs = sorted(p[0] for p in all_pts)
+    ys = sorted(p[1] for p in all_pts)
+    zs = sorted(p[2] for p in all_pts)
+    cx = (xs[0] + xs[-1]) / 2.0 if xs else 0.0
+    cy = ((ys[0] + ys[-1]) / 2.0 if ys else 0.0) + 6.0
+    cz = (zs[0] + zs[-1]) / 2.0 if zs else 0.0
+    half_x = (xs[-1] - xs[0]) / 2.0 + 10.0 if xs else 14.0
+    half_y = (ys[-1] - ys[0]) / 2.0 + 10.0 if ys else 12.0
+    half_z = (zs[-1] - zs[0]) / 2.0 + 10.0 if zs else 14.0
+    radius = max(14.0, min(68.0, math.hypot(half_x, half_y, half_z)))
+    # If actors walked apart across the scene, anchor camera on the primary actor so faces stay legible.
+    if actors_spec and math.hypot(half_x, half_z) > 60.0:
+        mpts = actors_spec[0]['track']
+        cx = sum(p[0] for p in mpts) / len(mpts)
+        cy = sum(p[1] for p in mpts) / len(mpts) + 6.0
+        cz = sum(p[2] for p in mpts) / len(mpts)
+        radius = 22.0
+    floor = [math.floor((cx - 32) / 16) * 16, math.ceil((cx + 32) / 16) * 16,
+             math.floor((cz - 32) / 16) * 16, math.ceil((cz + 32) / 16) * 16]
+    size = (240, 190)
+    try:
+        with tempfile.TemporaryDirectory(dir=work_root) as stage_s:
+            stage = Path(stage_s)
+            imgs = preview.raster(ROOT, actors_spec, textures, [float(i) for i in range(len(ticks))],
+                                  stage, size, (az_deg, el_deg), node,
+                                  dict(floor=floor, camera=dict(center=[cx, cy, cz], radius=radius)))
+        rgb_imgs = []
+        for im in imgs:
+            bg = Image.new('RGB', size, preview.REVIEW_BG)
+            bg.paste(im, (0, 0), im)
+            rgb_imgs.append(bg)
+        out_png.parent.mkdir(parents=True, exist_ok=True)
+        cols = min(len(rgb_imgs), 4)
+        rows_n = math.ceil(len(rgb_imgs) / cols)
+        banner_h = 24 if estimated else 0
+        cell_h = size[1] + 24
+        canvas = Image.new('RGB', (cols * size[0], banner_h + rows_n * cell_h), '#eee8dd')
+        draw = ImageDraw.Draw(canvas)
+        fnt = preview.font(12)
+        if estimated:
+            draw.rectangle([0, 0, canvas.width, banner_h], fill='#f5d9a8')
+            draw.text((8, 4), 'ESTIMATED from .notrace.log (no yaw/clip trace; row clip shown)', font=fnt, fill='#5a3600')
+        for i, (im, cap) in enumerate(zip(rgb_imgs, captions)):
+            cx, cy = (i % cols) * size[0], banner_h + (i // cols) * cell_h
+            canvas.paste(ImageOps.contain(im, size), (cx, cy))
+            draw.text((cx + 4, cy + size[1] + 4), cap[:34], font=fnt, fill='#222')
+        canvas.save(out_png)
+        return True
+    except Exception as exc:
+        print(f'WARN: strip render failed for {occ["key"]}: {exc}', file=sys.stderr)
+        return False
+
+
+# ---- aggregation, ranking, HTML & markdown -------------------------------------------------------------------------------------
+
+def _kind_label(key: str, cats: dict[str, Any]) -> str:
+    if key.startswith('row:'):
+        rid = key[4:]
+        return rid
+    if key.startswith('drive:'):
+        dom = key[6:].split(':', 1)[0]
+        return f'{lr.DRIVE_THEMES.get(dom, dom)} · {key[6:]}'
+    if key.startswith('pair:'):
+        p = key[5:]
+        return lr.SOCIAL_LABELS.get(p, p)
+    return key
+
+
+def pick_three(occs: list[dict[str, Any]]) -> list[tuple[str, dict[str, Any]]]:
+    """Pick 1 typical + up to 2 worst distinct occurrences per kind."""
+    if not occs:
+        return []
+    ordered_bad = sorted(occs, key=lambda o: (-o['badness'], 0 if o['status'] == 'broken' else 1, o['start_tick']))
+    if len(occs) <= 3:
+        out = []
+        for i, o in enumerate(ordered_bad):
+            tag = 'typical' if i == len(ordered_bad) - 1 and o['status'] == 'whole' else f'worst_{i + 1}'
+            out.append((tag, o))
+        return out
+    # Typical: median duration, preferring whole if available.
+    whole = [o for o in occs if o['status'] == 'whole']
+    pool = whole or occs
+    pool_sorted = sorted(pool, key=lambda o: (len(o['hits']), o['duration_s']))
+    typical = pool_sorted[len(pool_sorted) // 2]
+    chosen = [('typical', typical)]
+    used = {id(typical)}
+    used_actors_ticks = {(typical['actor'], typical['start_tick'] // 200)}
+    for o in ordered_bad:
+        if len(chosen) >= 3:
+            break
+        if id(o) in used:
+            continue
+        bucket = (o['actor'], o['start_tick'] // 200)
+        if bucket in used_actors_ticks and len(ordered_bad) > 6:
+            continue
+        chosen.append((f'worst_{len(chosen)}', o))
+        used.add(id(o))
+        used_actors_ticks.add(bucket)
+    if len(chosen) < 3:
+        for o in ordered_bad:
+            if len(chosen) >= 3:
+                break
+            if id(o) not in used:
+                chosen.append((f'worst_{len(chosen)}', o))
+                used.add(id(o))
+    return chosen
+
+
+def aggregate_never(runs: list[dict[str, Any]]) -> dict[str, Any]:
+    """Combine never-happened catalogues across all runs with nearest reasons."""
+    items = []
+    excluded_summary: Counter = Counter()
+    cats = lr.get_catalogues()
+    for r in runs:
+        nr = r.get('never_report')
+        if not nr:
+            continue
+        sc = nr.get('scenes') or {}
+        for s in sc.get('partly') or ():
+            miss = ', '.join(s.get('missing_labels') or ())[:120]
+            items.append(dict(kind='scene-partly', id=f'{s.get("number","")} {s.get("id","")}'.strip(),
+                              title=s.get('title', ''), reason=f'部分触发 {len(s.get("matched",()))}/{s.get("total_steps",0)}（缺：{miss or "后续步骤"}）'))
+        for k, v in (sc.get('excluded') or {}).items():
+            excluded_summary[k] = max(excluded_summary[k], int(v))
+    # Never in ANY run for drives / presentations / clips / scenes.
+    present_reports = [r['never_report'] for r in runs if r.get('never_report') and r['never_report'].get('never')]
+    never_drives = never_pres = never_clips = never_scenes = []
+    if present_reports:
+        def _common(cat_name: str) -> list[tuple[str, str]]:
+            first = (present_reports[0]['never'].get(cat_name) or {}).get('by_theme') or {}
+            out = []
+            for theme, lst in sorted(first.items()):
+                common = set(lst)
+                for rep in present_reports[1:]:
+                    common &= set(((rep['never'].get(cat_name) or {}).get('by_theme') or {}).get(theme, ()))
+                for x in sorted(common):
+                    out.append((x, f'未自然触发（主题：{theme}）'))
+            return out
+        never_drives = _common('drives')
+        never_pres = _common('presentations')
+        never_clips = _common('clips')
+        sc_sets = [{s['id'] for s in (rep.get('scenes') or {}).get('never') or ()} for rep in present_reports if rep.get('scenes')]
+        if sc_sets:
+            common_sc = set.intersection(*sc_sets)
+            sc_meta = {s['id']: s for s in (present_reports[0].get('scenes') or {}).get('never') or ()}
+            never_scenes = [(sid, f'{sc_meta[sid].get("number","")} {sc_meta[sid].get("title","")} — 无前置事件/条件'.strip()) for sid in sorted(common_sc) if sid in sc_meta]
+    # Deduplicate partly items keeping highest progress.
+    partly_by_id = {}
+    for it in items:
+        if it['id'] not in partly_by_id or it['reason'] > partly_by_id[it['id']]['reason']:
+            partly_by_id[it['id']] = it
+    return dict(
+        drives_count=len(never_drives),
+        pres_count=len(never_pres),
+        clips_count=len(never_clips),
+        scenes_never_count=len(never_scenes),
+        partly_scenes=sorted(partly_by_id.values(), key=lambda x: x['id'])[:40],
+        drives=never_drives[:40],
+        presentations=never_pres[:40],
+        clips=never_clips[:40],
+        scenes_never=never_scenes[:40],
+        excluded=dict(excluded_summary.most_common()),
+        catalogue_drives=len(cats['drives']),
+    )
+
+
+def summarize_kinds(runs: list[dict[str, Any]], all_occs: list[tuple[int, dict[str, Any]]]) -> list[dict[str, Any]]:
+    total_days = sum(r['days'] for r in runs) or 1.0
+    cats = lr.get_catalogues()
+    grouped: dict[str, list[tuple[int, dict[str, Any]]]] = defaultdict(list)
+    for ri, occ in all_occs:
+        grouped[occ['key']].append((ri, occ))
+
+    rows = []
+    for key, pairs in grouped.items():
+        occs = [o for _, o in pairs]
+        n = len(occs)
+        whole = sum(1 for o in occs if o['status'] == 'whole')
+        broken = sum(1 for o in occs if o['status'] == 'broken')
+        suspicious = sum(1 for o in occs if o['status'] == 'suspicious')
+        freq = n / total_days
+        avg_bad = sum(o['badness'] for o in occs) / n
+        broken_reasons = Counter(o['broken_reason'] for o in occs if o['broken_reason'])
+        rule_counts = Counter(h['rule'] for o in occs for h in o['hits'] if h.get('tier', 'rule') != 'hint')
+        # Priority = (how often seen by a player per day) x (how bad per occurrence).
+        priority = freq * avg_bad
+        picked_raw = pick_three(occs)
+        # Map back to run index for strip rendering.
+        id_to_ri = {id(o): ri for ri, o in pairs}
+        picked = [(tag, id_to_ri[id(o)], o) for tag, o in picked_raw]
+        rows.append(dict(
+            key=key, label=_kind_label(key, cats), kind=occs[0]['kind'],
+            count=n, freq_per_day=round(freq, 2), whole=whole, broken=broken, suspicious=suspicious,
+            avg_badness=round(avg_bad, 2), priority=round(priority, 2),
+            broken_reasons=dict(broken_reasons.most_common(6)),
+            rule_counts=dict(rule_counts.most_common(8)),
+            samples=picked,
+        ))
+    rows.sort(key=lambda r: (-r['priority'], -r['avg_badness'], -r['count'], r['key']))
+    return rows
+
+
+def render_summary_md(report: dict[str, Any]) -> str:
+    """Strictly <= 60 lines concise markdown for a judging model."""
+    lines = [
+        f'# wild_review summary ({report["elapsed_s"]:.1f}s)',
+        f'Runs: {len(report["runs"])} | days={report["total_days"]:.2f} | head_days={report["total_head_days"]:.2f} | tiers={report["tiers"]}',
+        f'Occurrences: {report["total_occs"]} (whole={report["whole"]} broken={report["broken"]} suspicious={report["suspicious"]})',
+        f'Missing signals across runs: {", ".join(report["missing_signals"]) or "none"}',
+        'Top 10 worst kinds (priority = freq/day x avg_badness):',
+        '| # | key | /d | w/b/s | prio | top reason/rules |',
+        '|---|---|---|---|---|---|',
+    ]
+    for i, k in enumerate(report['kinds'][:10], 1):
+        rr = ', '.join(f'{a}:{b}' for a, b in list({**k['broken_reasons'], **k['rule_counts']}.items())[:3]) or '-'
+        lines.append(f'| {i} | `{k["key"]}` | {k["freq_per_day"]} | {k["whole"]}/{k["broken"]}/{k["suspicious"]} | {k["priority"]} | {rr[:54]} |')
+    lines.append('Rule hit totals:')
+    top_rules = list(report['rule_totals'].items())[:12]
+    lines.append('- ' + (', '.join(f'{r}={c}' for r, c in top_rules) or 'none'))
+    nv = report['never']
+    lines.append(f'Never happened: drives={nv["drives_count"]} pres={nv["pres_count"]} clips={nv["clips_count"]} scenes={nv["scenes_never_count"]} partly_scenes={len(nv["partly_scenes"])}')
+    for it in nv['partly_scenes'][:5]:
+        lines.append(f'- partly {it["id"]}: {it["reason"][:90]}')
+    for k in report['kinds'][:5]:
+        s = next((x for x in k['samples'] if x['tag'] != 'typical'), k['samples'][0]) if k['samples'] else None
+        if s:
+            c = s['card']
+            h0 = (c['hits'][0] if c['hits'] else c['broken_reason'] or 'ok')[:70]
+            lines.append(f'Sample `{k["key"]}` ({s["tag"]}): {c["who"][:45]} | {c["span"]} | {h0}')
+    # Hard cap at 60 lines.
+    return '\n'.join(lines[:60]) + '\n'
+
+
+def render_html(report: dict[str, Any], out_dir: Path) -> str:
+    """Warm review-style HTML page matching preview.py REVIEW_STYLE with filters, strips, and never-happened list."""
+    extra_css = (
+        '.kpis{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 16px}'
+        '.kpi{background:#fff;border:1px solid #d9d1c2;border-radius:8px;padding:8px 14px;min-width:110px}'
+        '.kpi b{display:block;font-size:20px;color:#222}.kpi small{color:#666}'
+        '.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 18px}'
+        '.btn{border:1px solid #b9ae98;background:#fff;border-radius:6px;padding:5px 12px;cursor:pointer;font-size:14px}'
+        '.btn.on{background:#2f5a47;color:#fff;border-color:#2f5a47}'
+        '.srch{padding:5px 10px;border:1px solid #b9ae98;border-radius:6px;min-width:220px}'
+        '.kind{background:#fff;border:1px solid #d9d1c2;border-radius:10px;margin:12px 0;padding:12px 14px}'
+        '.kind-head{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between;cursor:pointer}'
+        '.pill{font-size:12px;border-radius:99px;padding:2px 8px;background:#ece6d8;color:#333}'
+        '.pill.b{background:#f5d0cc;color:#7a1f16}.pill.s{background:#f7e5b7;color:#6e4b00}.pill.w{background:#d4ebd9;color:#1d542d}'
+        '.samples{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-top:10px}'
+        '.sample{background:#faf8f3;border:1px solid #e4dccb;border-radius:8px;padding:8px}'
+        '.sample img{width:100%;height:auto;border-radius:4px;margin-top:6px}'
+        '.card-pre{white-space:pre-wrap;font:12px/1.45 ui-monospace,monospace;background:#f4f0e6;padding:8px;border-radius:6px;max-height:240px;overflow:auto;margin:6px 0}'
+        '.never-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}'
+        '.never-box{background:#fff;border:1px solid #d9d1c2;border-radius:8px;padding:10px 14px}'
+        '.muted{color:#666;font-size:13px}'
+        'table.sum{width:100%;background:#fff;border:1px solid #d9d1c2;margin:10px 0}'
+        'table.sum td,table.sum th{border-bottom:1px solid #ece6d8;text-align:left;padding:6px 8px;font-size:13px}'
+    )
+    run_rows = ''.join(
+        f'<tr><td>{E(r["label"])}</td><td>{E(r["tier"])}</td><td>{r["days"]:.2f}d</td>'
+        f'<td>{r["head_days"]:.2f}</td><td>{r["occs"]}</td><td>{E(", ".join(r["missing_signals"]) or "-")}</td></tr>'
+        for r in report['runs']
+    )
+    cards_html = []
+    for k in report['kinds']:
+        status_tags = []
+        if k['broken']:
+            status_tags.append('broken')
+        if k['suspicious']:
+            status_tags.append('suspicious')
+        if k['whole']:
+            status_tags.append('whole')
+        has_strip = any(s.get('strip') for s in k['samples'])
+        reason_s = ' · '.join(f'{a}×{b}' for a, b in list({**k['broken_reasons'], **k['rule_counts']}.items())[:5]) or '无异常'
+        sample_blocks = []
+        for s in k['samples']:
+            c = s['card']
+            st_cls = 'b' if c['status'] == 'broken' else ('s' if c['status'] == 'suspicious' else 'w')
+            strip_html = (f'<img loading="lazy" src="{E(s["strip"], quote=True)}" alt="{E(k["key"])} {E(s["tag"])}">'
+                          if s.get('strip') else '<p class="muted">（未渲染离线序列图）</p>')
+            text_lines = [
+                f'WHO: {c["who"]}',
+                *(f'WITH: {o}' for o in c['others']),
+                f'BEFORE: {c["before"]}',
+                *c['timeline'],
+                f'END: {c["end"]}',
+                *([f'HITS:'] + [f'  {h}' for h in c['hits']] if c['hits'] else ['HITS: none']),
+            ]
+            sample_blocks.append(
+                f'<div class="sample"><div><b>{E(s["tag"])}</b> <span class="pill {st_cls}">{E(c["status"])}</span> '
+                f'<span class="muted">{E(c["run"])} · {E(c["tier"])} · {E(c["span"])} · bad={c["badness"]}</span></div>'
+                f'{strip_html}'
+                f'<pre class="card-pre">{E(chr(10).join(text_lines))}</pre></div>'
+            )
+        open_attr = ' open' if k == report['kinds'][0] or (k['broken'] + k['suspicious'] and report['kinds'].index(k) < 5) else ''
+        cards_html.append(
+            f'<details class="kind" data-status="{E(" ".join(status_tags))}" data-strip="{1 if has_strip else 0}" '
+            f'data-prio="{k["priority"]}" data-freq="{k["freq_per_day"]}" data-bad="{k["avg_badness"]}" '
+            f'data-text="{E((k["key"] + " " + k["label"] + " " + reason_s).lower(), quote=True)}"{open_attr}>'
+            f'<summary class="kind-head"><div><b>{E(k["key"])}</b> <span class="muted">{E(k["label"])}</span></div>'
+            f'<div><span class="pill">prio={k["priority"]}</span> <span class="pill">{k["freq_per_day"]}/天 (n={k["count"]})</span> '
+            f'<span class="pill w">完 {k["whole"]}</span> <span class="pill b">断 {k["broken"]}</span> '
+            f'<span class="pill s">疑 {k["suspicious"]}</span></div></summary>'
+            f'<p class="muted" style="margin:6px 0 0">主要问题：{E(reason_s)}</p>'
+            f'<div class="samples">{"".join(sample_blocks)}</div></details>'
+        )
+
+    nv = report['never']
+    def _nv_list(pairs):
+        return ''.join(f'<li><code>{E(a)}</code> <span class="muted">{E(b)}</span></li>' for a, b in pairs[:25]) or '<li class="muted">无</li>'
+    partly_li = ''.join(f'<li><b>{E(x["id"])}</b> {E(x["title"])} — <span class="muted">{E(x["reason"])}</span></li>' for x in nv['partly_scenes'][:25]) or '<li class="muted">无</li>'
+    excl_li = ''.join(f'<li>{E(k)}（{v}）</li>' for k, v in (nv.get('excluded') or {}).items()) or '<li class="muted">无</li>'
+
+    return (
+        f'<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+        f'<title>Wild Review · 生存行为审校</title>'
+        f'<style>{preview.REVIEW_STYLE}{extra_css}</style><body>'
+        f'<h1>生存行为审校（wild_review）</h1>'
+        f'<p class="muted">报告仅用于定位与人工/模型审校，不阻断运行；序列图由离线 pose renderer 生成。'
+        f' <a href="summary.md">summary.md (≤60行)</a> · <a href="report.json">report.json</a></p>'
+        f'<div class="kpis">'
+        f'<div class="kpi"><b>{len(report["runs"])}</b><small>日志场次</small></div>'
+        f'<div class="kpi"><b>{report["total_days"]:.1f}d</b><small>总时长（{report["total_head_days"]:.1f} 头·天）</small></div>'
+        f'<div class="kpi"><b>{report["total_occs"]}</b><small>切出演出次数</small></div>'
+        f'<div class="kpi"><b>{report["whole"]}</b><small>完整</small></div>'
+        f'<div class="kpi"><b>{report["broken"]}</b><small>中断/失败</small></div>'
+        f'<div class="kpi"><b>{report["suspicious"]}</b><small>可疑</small></div>'
+        f'<div class="kpi"><b>{len(report["kinds"])}</b><small>演出种类</small></div>'
+        f'<div class="kpi"><b>{report["elapsed_s"]:.1f}s</b><small>耗时</small></div>'
+        f'</div>'
+        f'<table class="sum"><tr><th>场次</th><th>数据级别</th><th>天数</th><th>头·天</th><th>次数</th><th>缺失信号（如实标注）</th></tr>{run_rows}</table>'
+        f'<div class="bar">'
+        f'<button class="btn on" data-flt="all">全部</button>'
+        f'<button class="btn" data-flt="whole">完整</button>'
+        f'<button class="btn" data-flt="broken">中断/失败</button>'
+        f'<button class="btn" data-flt="suspicious">可疑</button>'
+        f'<button class="btn" data-flt="strip">仅有图</button>'
+        f'<select id="sort" class="btn"><option value="prio">按优先级（频次×严重度）</option><option value="freq">按频次/天</option><option value="bad">按单次严重度</option></select>'
+        f'<input id="q" class="srch" type="search" placeholder="筛选 key / 规则 / 原因…">'
+        f'</div>'
+        f'<div id="kinds">{"".join(cards_html)}</div>'
+        f'<h2>从未自然发生（含最近原因）</h2>'
+        f'<div class="never-grid">'
+        f'<div class="never-box"><b>部分触发的自然场景（{len(nv["partly_scenes"])}）</b><ul>{partly_li}</ul></div>'
+        f'<div class="never-box"><b>未触发驱动（{nv["drives_count"]} / {nv["catalogue_drives"]}）</b><ul>{_nv_list(nv["drives"])}</ul></div>'
+        f'<div class="never-box"><b>未触发演出（{nv["pres_count"]}）</b><ul>{_nv_list(nv["presentations"])}</ul></div>'
+        f'<div class="never-box"><b>未触发动作片段（{nv["clips_count"]}）</b><ul>{_nv_list(nv["clips"])}</ul></div>'
+        f'<div class="never-box"><b>未触发自然场景（{nv["scenes_never_count"]}）</b><ul>{_nv_list(nv["scenes_never"])}</ul></div>'
+        f'<div class="never-box"><b>按条件排除的场景类别</b><ul>{excl_li}</ul></div>'
+        f'</div>'
+        f'<script>'
+        f'const box=document.getElementById("kinds"),q=document.getElementById("q"),sel=document.getElementById("sort");'
+        f'let flt="all";'
+        f'function apply(){{const kw=q.value.trim().toLowerCase();'
+        f'const items=[...box.querySelectorAll(".kind")];'
+        f'items.sort((a,b)=>parseFloat(b.dataset[sel.value])-parseFloat(a.dataset[sel.value]));'
+        f'items.forEach(el=>{{box.appendChild(el);'
+        f'const ok=(flt==="all")||(flt==="strip"?el.dataset.strip==="1":el.dataset.status.split(" ").includes(flt));'
+        f'el.hidden=!(ok&&(!kw||el.dataset.text.includes(kw)));}});}}'
+        f'document.querySelectorAll("[data-flt]").forEach(b=>b.onclick=()=>{{document.querySelectorAll("[data-flt]").forEach(x=>x.classList.remove("on"));b.classList.add("on");flt=b.dataset.flt;apply();}});'
+        f'q.oninput=apply;sel.onchange=apply;'
+        f'</script></body></html>'
+    )
+
+
+# ---- verdict benchmark (10 refused + 10 passed) --------------------------------------------------------------------------------
+
+DEFAULT_BENCH_FAIL = [
+    'demo-food_table',         # lingering smile + no feeding + snap turn
+    'demo-food_table-r2',      # mood jumps
+    'demo-carrion_guard',      # ramming air after attack
+    'demo-hail_shout',         # shy greeting line
+    'demo-lifted',             # height/fall fear / non-joy airborne
+    'demo-toy_contest',        # loser says happy while unhappy face
+    'demo-bed_contest_even',   # contest line mismatch
+    'demo-street_dead_end',    # crying on yield
+    'demo-rule_change_other',  # exaggerated mood jump / bystander emotion
+    'demo-yield_lock_lane',    # angry flick -> brief droop / eye jump
+]
+
+DEFAULT_BENCH_PASS = [
+    'demo-carrion_guard-r2',
+    'demo-lifted-r2',
+    'demo-pee_reactions',
+    'demo-pet_strays',
+    'demo-pred_roof_shed',
+    'demo-raincoat-r4',
+    'demo-shell_life',
+    'demo-point-first',
+    'demo-den_raid',
+    'demo-den_raid_stand',
+]
+
+
+def eval_verdicts(verdicts_path: Path = DEFAULT_VERDICTS, previews_root: Path | None = None) -> dict[str, Any]:
+    """Run wild_review on 10 refused and 10 passed demos from verdicts.jsonl and report detection & false-alarm rates honestly."""
+    proot = previews_root or (SHARED_ROOT / '.local/previews')
+    # Ambient/style digest flags fire on almost every recording; separate actionable behavioral faults from any-flag.
+    ambient_rules = {'digest:repeat-clip', 'digest:short-face', 'digest:eye-jump', 'digest:stiff-face'}
+    verdicts = {}
+    if verdicts_path.is_file():
+        for line in verdicts_path.read_text(encoding='utf-8').splitlines():
+            if line.strip():
+                row = json.loads(line)
+                verdicts[row.get('id', '')] = row
+    fail_rows, pass_rows = [], []
+    for bucket, names in (('fail', DEFAULT_BENCH_FAIL), ('pass', DEFAULT_BENCH_PASS)):
+        for name in names:
+            sub = proot / name / 'subtitles.json'
+            if not sub.is_file():
+                continue
+            v = verdicts.get(name) or {}
+            run = load_subtitles_run(sub)
+            occs = cut_occurrences(run)
+            rule_counts = Counter(h['rule'] for o in occs for h in o['hits'] if h.get('tier', 'rule') != 'hint')
+            for h in run['existing_hits']:
+                if h.get('tier', 'rule') != 'hint' and h['rule'] not in rule_counts:
+                    rule_counts[h['rule']] += 1
+            actionable = {r: c for r, c in rule_counts.items() if r not in ambient_rules}
+            broken_n = sum(1 for o in occs if o['status'] == 'broken')
+            susp_n = sum(1 for o in occs if o['status'] == 'suspicious')
+            rec = dict(
+                demo=name, verdict=v.get('verdict', bucket), note=(v.get('note') or '').strip()[:90],
+                occs=len(occs), broken=broken_n, suspicious=susp_n,
+                any_flagged=bool(rule_counts) or broken_n > 0,
+                actionable_flagged=bool(actionable),
+                actionable_rules=actionable,
+                top_rules=dict(rule_counts.most_common(6)),
+            )
+            (fail_rows if bucket == 'fail' else pass_rows).append(rec)
+    return dict(
+        fail_total=len(fail_rows),
+        fail_actionable=sum(1 for r in fail_rows if r['actionable_flagged']),
+        fail_any_flag=sum(1 for r in fail_rows if r['any_flagged']),
+        pass_total=len(pass_rows),
+        pass_actionable_fp=sum(1 for r in pass_rows if r['actionable_flagged']),
+        pass_any_flag_fp=sum(1 for r in pass_rows if r['any_flagged']),
+        fail_results=fail_rows, pass_results=pass_rows,
+    )
+
+
+# ---- CLI -----------------------------------------------------------------------------------------------------------------------
+
+def run_review(inputs: list[Path], out_dir: Path, *, max_strip_kinds: int = 25,
+               no_strips: bool = False, run_behaviour: bool = True) -> dict[str, Any]:
+    t0 = time.monotonic()
+    discovered = discover_inputs(inputs)
+    if not discovered:
+        raise ValueError(f'No log or subtitles.json found under: {[str(p) for p in inputs]}')
+    runs = []
+    idxs = []
+    all_occs = []
+    for ri, item in enumerate(discovered):
+        run = load_subtitles_run(item['path']) if item['kind'] == 'subtitles' else load_log_run(item['path'], item['checks_dir'], run_behaviour=run_behaviour)
+        idx = _RunIndex(run)
+        occs = cut_occurrences(run)
+        runs.append(run)
+        idxs.append(idx)
+        for o in occs:
+            all_occs.append((ri, o))
+
+    kinds = summarize_kinds(runs, all_occs)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    strips_dir = out_dir / 'strips'
+    node = shutil.which('node') if not no_strips else None
+    known_models = _strip_known_models()
+    rendered_strips = 0
+    if node and not no_strips:
+        limit = len(kinds) if max_strip_kinds <= 0 else min(max_strip_kinds, len(kinds))
+        tmp_base = ROOT / '.local/tmp'
+        tmp_base.mkdir(parents=True, exist_ok=True)
+        for ki, k in enumerate(kinds[:limit]):
+            safe_k = re.sub(r'[^a-zA-Z0-9_-]+', '_', k['key'])[:60]
+            new_samples = []
+            for tag, ri, o in k['samples']:
+                rel = f'strips/{safe_k}-{tag}.png'
+                ok = render_occurrence_strip(idxs[ri], o, out_dir / rel, tmp_base, node, known_models)
+                if ok:
+                    rendered_strips += 1
+                new_samples.append(dict(tag=tag, strip=rel if ok else None, card=o['card']))
+            k['samples'] = new_samples
+        for k in kinds[limit:]:
+            k['samples'] = [dict(tag=tag, strip=None, card=o['card']) for tag, _, o in k['samples']]
+    else:
+        for k in kinds:
+            k['samples'] = [dict(tag=tag, strip=None, card=o['card']) for tag, _, o in k['samples']]
+
+    rule_totals = Counter()
+    for _, o in all_occs:
+        for h in o['hits']:
+            if h.get('tier', 'rule') != 'hint':
+                rule_totals[h['rule']] += 1
+    tiers = dict(Counter(r['tier'] for r in runs))
+    missing_all = sorted({m for r in runs for m in r['missing_signals']})
+    elapsed = time.monotonic() - t0
+    report = dict(
+        schema=1,
+        elapsed_s=round(elapsed, 2),
+        runs=[dict(label=r['label'], source=r['source'], tier=r['tier'], days=round(r['days'], 2),
+                   head_days=round(r['head_days'], 2), occs=sum(1 for ri, _ in all_occs if ri == i),
+                   missing_signals=r['missing_signals'], clip_transitions=r['clip_transitions'])
+              for i, r in enumerate(runs)],
+        tiers=tiers,
+        total_days=round(sum(r['days'] for r in runs), 2),
+        total_head_days=round(sum(r['head_days'] for r in runs), 2),
+        total_occs=len(all_occs),
+        whole=sum(1 for _, o in all_occs if o['status'] == 'whole'),
+        broken=sum(1 for _, o in all_occs if o['status'] == 'broken'),
+        suspicious=sum(1 for _, o in all_occs if o['status'] == 'suspicious'),
+        strips_rendered=rendered_strips,
+        missing_signals=missing_all,
+        rule_totals=dict(rule_totals.most_common()),
+        kinds=kinds,
+        never=aggregate_never(runs),
+    )
+    (out_dir / 'report.json').write_text(json.dumps(report, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    md = render_summary_md(report)
+    (out_dir / 'summary.md').write_text(md, encoding='utf-8')
+    (out_dir / 'index.html').write_text(render_html(report, out_dir), encoding='utf-8')
+    return report
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('inputs', nargs='*', type=Path, help='Log file(s), `.notrace.log`, demo dir(s), or smoke run dir(s).')
+    ap.add_argument('--out-dir', type=Path, default=DEFAULT_OUT)
+    ap.add_argument('--max-strip-kinds', type=int, default=25, help='Render strips for top N kinds (0 = all).')
+    ap.add_argument('--no-strips', action='store_true', help='Skip offline PNG strip rendering.')
+    ap.add_argument('--no-behaviour', action='store_true', help='Skip running behaviour_rules on raw trace logs.')
+    ap.add_argument('--eval-verdicts', action='store_true', help='Benchmark detection & false alarms on 10 refused + 10 passed verdicts.')
+    args = ap.parse_args(argv)
+
+    if args.eval_verdicts:
+        res = eval_verdicts()
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+    if not args.inputs:
+        ap.error('Provide at least one log or folder (or use --eval-verdicts).')
+    rep = run_review(args.inputs, args.out_dir, max_strip_kinds=args.max_strip_kinds,
+                     no_strips=args.no_strips, run_behaviour=not args.no_behaviour)
+    print(f'wild_review: {len(rep["runs"])} run(s) {rep["total_days"]:.1f}d | {rep["total_occs"]} occs '
+          f'(whole={rep["whole"]} broken={rep["broken"]} suspicious={rep["suspicious"]}) | '
+          f'{len(rep["kinds"])} kinds | {rep["strips_rendered"]} strips | {rep["elapsed_s"]:.1f}s -> {args.out_dir}')
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
