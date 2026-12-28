@@ -8,6 +8,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
+import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.family.KinProtection;
 import io.github.longshou.mcyukkuri.intent.Chooser;
 import io.github.longshou.mcyukkuri.intent.Desire;
@@ -18,11 +19,13 @@ import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.perception.PersonAwareness;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.perception.ThreatEvidence;
 import io.github.longshou.mcyukkuri.social.PersonMath.Attitude;
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.status.CoverSearch;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import io.github.longshou.mcyukkuri.status.Identity;
 import io.github.longshou.mcyukkuri.status.Reactions;
 import java.util.Comparator;
 import java.util.EnumSet;
@@ -33,6 +36,7 @@ import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -43,7 +47,9 @@ import net.minecraft.world.phys.Vec3;
  * hull gives it its room (the aquatic drive reads the same awareness).
  */
 public final class PersonGoal extends DriveGoal {
-    private enum Act { MEET, SIGN, FOLLOWED, KEEP_OFF, STAND_BY, WATCH, CHECK, LEAVE }
+    private enum Act { MEET, SIGN, FOLLOWED, KEEP_OFF, STAND_BY, WATCH, HESITATE, STRAY_ASK, COMFORT, CHECK, LEAVE }
+    private enum HesitatePhase { APPROACH, LOOK, BACK, PEEP }
+    private enum AskPhase { APPROACH, HOLD, REFUSED }
     /**
      * Lost this long (ticks) it wonders where the person is, later each time it found them still there. First it glances where they were;
      * with nobody there it asks, and looks round this long.
@@ -81,6 +87,22 @@ public final class PersonGoal extends DriveGoal {
     private boolean roomed;
     private String spokenReason = "";
     private int glances;
+    /** Shared state for HESITATE (want to, dare not), STRAY_ASK, and 「慢慢来」 COMFORT acts. */
+    private HesitatePhase hesitatePhase = HesitatePhase.APPROACH;
+    private double hesitateStop = 3.5;
+    private int hesitateTicks;
+    private Vec3 hesitateStand, askPlayerStart;
+    private long hesitateRepeepAt = Long.MAX_VALUE / 2, askDoneFor = -1;
+    private UUID hesitateRepeepFor;
+    private AskPhase askPhase = AskPhase.APPROACH;
+    private ContactMath.StrayStyle askStyle = ContactMath.StrayStyle.TIMID;
+    private double askStandDist = 2.6, askStartDist = 8.0;
+    private int askPatience = 260, askHoldTicks, askUnseenTicks, refuseTicks;
+    private boolean askSpoke, askRepeated, askLooked;
+    private Vec3 refuseStand;
+    private String comfortReason = "";
+    private int comfortStayTicks, comfortHeldTicks;
+    private boolean comfortSpoke;
 
     public PersonGoal(YukkuriEntity body) {
         super(body);
@@ -113,9 +135,42 @@ public final class PersonGoal extends DriveGoal {
         }
         var sender = body.isPassenger() ? null : person().sender();
         if (sender != null) return List.of(offer(Act.KEEP_OFF, sender.getUUID(), 88));
+        var comfort = comfortOffer();
+        if (comfort != null) return List.of(offer(Act.COMFORT, comfort.player().getUUID(), want(Act.COMFORT)));
         if (fix == null) return List.of();
         var wanted = choose(fix);
         return wanted == null ? List.of() : List.of(offer(wanted, fix.id(), want(wanted)));
+    }
+
+    private PersonAwareness.ComfortTarget comfortOffer() {
+        if (body.isPassenger() || WildEvents.reserved(body) || body.life().begging()) return null;
+        if (person().knowsHarm() || "came_running".equals(person().reason())) return null;
+        return person().comfortTarget();
+    }
+
+    private boolean hasYoungToMind() {
+        if (!body.family().adult()) return false;
+        if (body.getPassengers().stream().anyMatch(e -> e instanceof YukkuriEntity y && y.isAlive() && body.family().caresFor(y)))
+            return true;
+        return body.family().headcount().perceivedNow().stream().anyMatch(y -> y.isAlive() && body.family().caresFor(y));
+    }
+
+    private double strayAskScore(ThreatEvidence.Fix fix, Attitude attitude) {
+        if (fix == null || !fix.perceived() || !(fix.live() instanceof Player player)) return -1;
+        if (attitude == Attitude.KEEP_OFF || attitude == Attitude.GUARD) return -1;
+        if (body.isPassenger() || body.status().identity() != Identity.STRAY || body.settlement().society().slave()) return -1;
+        if (WildEvents.reserved(body) || person().ward() != null || hasYoungToMind() || body.life().begging()) return -1;
+        if (person().knowsHarm() || "came_running".equals(person().reason()) || !person().canAsk(player.getUUID())) return -1;
+        double bold = body.life().personality().boldness() / 100.0;
+        double wish = person().wish();
+        if (fix.distance(body) > ContactMath.strayRange(wish, bold)) return -1;
+        int askers = person().visibleAskers(player.getUUID());
+        double score = ContactMath.strayAskWant(wish, person().feltWariness(), bold, askers);
+        if (score <= 0 && askers > 0) {
+            GameplayLog.limited(body, "social", "stray_crowd", 200,
+                    "stray ask held back crowd={} player={} wish={} wary={}", askers, player.getUUID(), round(wish), round(person().feltWariness()));
+        }
+        return score;
     }
 
     private Act choose(ThreatEvidence.Fix fix) {
@@ -125,6 +180,7 @@ public final class PersonGoal extends DriveGoal {
         if (!fix.perceived()) return person().minded() >= MINDED && fix.age(now()) >= LOST * (1 + (glancesFor == person().stirredAt() ? glances : 0)) ? Act.CHECK : null;
         // Hunger overcoming fear yields directly to the one begging path in YukkuriLife.
         if (body.life().begging() && !person().knowsHarm() && !"came_running".equals(person().reason())) return null;
+        // Stop, turn and look first before every peaceful answer (rushes and blows skip MEET in PersonAwareness.approach).
         var greeting = person().greeting();
         if (greeting == PersonAwareness.Greeting.MEET) return Act.MEET;
         var attitude = person().attitude();
@@ -135,11 +191,14 @@ public final class PersonGoal extends DriveGoal {
                 && (!body.isPassenger() || person().ward().getRootVehicle() == body.getRootVehicle())
                 && fix.at().distanceTo(person().ward().position()) < 6) return Act.STAND_BY;
         if (body.isPassenger() && person().press() > 0 && DomainHooks.escapes(body)) return null;
+        if (strayAskScore(fix, attitude) > 0 && askDoneFor != person().stirredAt()) return Act.STRAY_ASK;
         if (greeting == PersonAwareness.Greeting.SIGN) return Act.SIGN;
         if (attitude == Attitude.INSOLENT && insolentTo != null && insolentTo.equals(fix.id())
                 && !insolentStood && now() - insolentAt >= INSOLENT_WAIT && fix.distance(body) <= PersonMath.NEAR) {
             return Act.WATCH;
         }
+        boolean repeep = fix.id().equals(hesitateRepeepFor) && now() >= hesitateRepeepAt;
+        if (attitude == Attitude.HESITATE && !body.isPassenger() && (watchedFor != person().stirredAt() || repeep)) return Act.HESITATE;
         return attitude != Attitude.EASY && watchedFor != person().stirredAt() ? Act.WATCH : null;
     }
 
@@ -148,9 +207,16 @@ public final class PersonGoal extends DriveGoal {
             case MEET -> 70;
             case FOLLOWED -> 66;
             case SIGN -> 62;
+            case COMFORT -> 72;
+            case STRAY_ASK -> {
+                var fix = person().fix();
+                double score = act == Act.STRAY_ASK ? 0.5 : Math.max(0, strayAskScore(fix, person().attitude()));
+                yield 48 + 30 * Math.clamp(score, 0, 1);
+            }
             case KEEP_OFF -> PersonMath.keepOffWant(person().press());
             // Beside a person that has done nothing for a while it goes about its day again.
             case STAND_BY -> (58 + 24 * body.life().personality().attachment() / 100.0) * (1 - .6 * person().quiet());
+            case HESITATE -> 42 + 28 * person().wish();
             case WATCH -> 30 + 35 * person().alert();
             case CHECK -> 55 + 25 * person().minded();
             case LEAVE -> 60;
@@ -167,14 +233,21 @@ public final class PersonGoal extends DriveGoal {
     }
 
     @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
+        String actionName = offer.desire().intentId();
         var sender = person().sender();
         var fix = person().fix();
         boolean sent = sender != null && sender.getUUID().equals(offer.desire().target());
-        if (!sent && fix == null) return false;
-        act = sent ? Act.KEEP_OFF : choose(fix);
+        boolean comforting = "comfort".equals(actionName);
+        var comfort = comforting ? comfortOffer() : null;
+        if (comforting && comfort == null) return false;
+        if (!sent && !comforting && fix == null) return false;
+        act = sent ? Act.KEEP_OFF : comforting ? Act.COMFORT : choose(fix);
         if (act == null) return false;
-        from = sent ? sender : fix.live();
-        wary = sent ? SocialDisposition.humanWariness(body, sender, body.life().personality().relation(sender.getUUID())) : person().wariness();
+        from = sent ? sender : comforting ? comfort.player() : fix.live();
+        if (act != Act.CHECK && act != Act.LEAVE && from == null) return false;
+        wary = sent ? SocialDisposition.humanWariness(body, sender, body.life().personality().relation(sender.getUUID()))
+                : comforting ? SocialDisposition.humanWariness(body, from, body.life().personality().relation(from.getUUID()))
+                : person().wariness();
         answer = null;
         ticks = settled = 0;
         cowers = lookedBack = roomed = false;
@@ -183,8 +256,19 @@ public final class PersonGoal extends DriveGoal {
         watchStop = Double.NaN;
         stand = null;
         tried.clear();
+        hesitatePhase = HesitatePhase.APPROACH;
+        hesitateTicks = 0;
+        hesitateStand = null;
+        askPhase = AskPhase.APPROACH;
+        askHoldTicks = askUnseenTicks = refuseTicks = 0;
+        askSpoke = askRepeated = askLooked = false;
+        askPlayerStart = null;
+        refuseStand = null;
+        comfortReason = comforting ? comfort.reason() : "";
+        comfortHeldTicks = 0;
+        comfortSpoke = false;
         still();
-        String reason = sent ? "sent_off" : person().reason();
+        String reason = sent ? "sent_off" : comforting ? comfortReason : person().reason();
         String tone = SocialDisposition.tone(body, from);
         switch (act) {
             case KEEP_OFF -> {
@@ -233,6 +317,22 @@ public final class PersonGoal extends DriveGoal {
                 GameplayLog.event(body, "social", "human watch target={} wariness={} attitude={} stage={} reason={} tone={} ticks={}",
                         from.getUUID(), round(wary), person().attitude(), person().stage().id(), reason, tone, PersonMath.look(wary));
             }
+            case HESITATE -> {
+                watchedFor = person().stirredAt();
+                hesitateRepeepAt = Long.MAX_VALUE / 2;
+                hesitateRepeepFor = null;
+                var t = body.life().personality().temperament();
+                hesitateStop = ContactMath.hesitateStop(person().wish(), person().feltWariness(), t.boldness() / 100.0);
+                hesitatePhase = HesitatePhase.APPROACH;
+                hesitateTicks = 0;
+                GameplayLog.event(body, "social", "human hesitate target={} wish={} wariness={} stop={}",
+                        from.getUUID(), round(person().wish()), round(wary), round(hesitateStop));
+            }
+            case STRAY_ASK -> beginStrayAsk(false);
+            case COMFORT -> {
+                person().greeted();
+                comfortStayTicks = ContactMath.comfortStayTicks(body.life().personality().temperament());
+            }
             case CHECK -> {
                 if (glancesFor != person().stirredAt()) { glancesFor = person().stirredAt(); glances = 0; }
                 glances++;
@@ -262,6 +362,9 @@ public final class PersonGoal extends DriveGoal {
             case KEEP_OFF -> keepOff();
             case STAND_BY -> standBy();
             case WATCH -> person().press() > 0 ? Step.DONE : hold(PersonMath.look(wary));
+            case HESITATE -> hesitateStep(false);
+            case STRAY_ASK -> strayAsk();
+            case COMFORT -> comfortStep();
             case CHECK -> check();
             case LEAVE -> Step.DONE;
         };
@@ -283,6 +386,10 @@ public final class PersonGoal extends DriveGoal {
             return Step.DONE;
         }
         if (answer == null) {
+            if (body.distanceTo(from) > PersonMath.NEAR + 3.0) {
+                person().greeted();
+                return Step.DONE;
+            }
             facePerson();
             if (ticks < PersonMath.look(wary) && !(ticks >= FIRST_LOOK && person().press() >= PersonMath.URGENT_PRESS)) return Step.RUNNING;
             person().greeted();
@@ -293,6 +400,7 @@ public final class PersonGoal extends DriveGoal {
         return switch (answer) {
             case AVOID -> avoid();
             case WATCH -> watchCloser();
+            case HESITATE -> hesitateStep(false);
             case INSULT, GREET -> hold(ACT_HOLD);
             case BEG -> Step.DONE;
         };
@@ -317,6 +425,13 @@ public final class PersonGoal extends DriveGoal {
         body.cancelReaction();
         GameplayLog.event(body, "social", "human meet target={} answer={} attitude={} distance={} tone={}",
                 from.getUUID(), answer, person().attitude(), round(body.distanceTo(from)), tone);
+        // After looking first, an eligible free stray proceeds directly through its attitude to ask.
+        if (answer != PersonMath.Answer.AVOID && answer != PersonMath.Answer.BEG
+                && askDoneFor != person().stirredAt() && strayAskScore(person().fix(), person().attitude()) > 0) {
+            act = Act.STRAY_ASK;
+            beginStrayAsk(true);
+            return;
+        }
         switch (answer) {
             case AVOID -> {
                 String cry = body.getRandom().nextDouble() < PersonMath.cryChance(felt, t.timid()) ? "person_slip_cry" : "";
@@ -335,6 +450,14 @@ public final class PersonGoal extends DriveGoal {
                 GameplayLog.event(body, "social", "human watch target={} wariness={} attitude={} stage={} reason={} tone={} stop={}",
                         from.getUUID(), round(wary), person().attitude(), person().stage().id(), reason, tone,
                         Double.isNaN(watchStop) ? "stay" : round(watchStop));
+            }
+            case HESITATE -> {
+                hesitateStop = ContactMath.hesitateStop(person().wish(), felt, t.boldness() / 100.0);
+                hesitatePhase = HesitatePhase.APPROACH;
+                hesitateTicks = 0;
+                hesitateStand = null;
+                GameplayLog.event(body, "social", "human hesitate target={} wish={} wariness={} stop={}",
+                        from.getUUID(), round(person().wish()), round(wary), round(hesitateStop));
             }
             case INSULT -> {
                 boolean food = body.life().seeksOfferedFood(from);
@@ -607,8 +730,285 @@ public final class PersonGoal extends DriveGoal {
 
     private void still() { if (!body.isPassenger()) SurfaceApproach.halt(body); }
 
+    // ---- hesitate (wants to, dares not), stray contact requests & 「慢慢来」 comfort ---------------------------------------------
+
+    /** Approaches part of the way, stops and looks, retreats a couple steps (or to nearby cover), then peeps back. */
+    private Step hesitateStep(boolean strayAsking) {
+        if (person().knowsHarm() || "came_running".equals(person().reason())
+                || person().attitude() == Attitude.KEEP_OFF || person().attitude() == Attitude.GUARD
+                || (!body.isPassenger() && person().press() >= PersonMath.URGENT_PRESS)) return Step.DONE;
+        hesitateTicks++;
+        var t = body.life().personality().temperament();
+        double dist = body.distanceTo(from);
+        switch (hesitatePhase) {
+            case APPROACH -> {
+                if (dist <= Math.max(1.8, hesitateStop - 1.2)) {
+                    enterHesitateBack();
+                    return Step.RUNNING;
+                }
+                if (dist > hesitateStop + .35 && hesitateTicks < 100 && !body.isPassenger()) {
+                    var dest = SurfaceApproach.beside(body, from, hesitateStop, .8);
+                    if (dest != null && SurfaceApproach.walkResult(body, dest, from, .8) == SurfaceApproach.Result.MOVING)
+                        return Step.RUNNING;
+                }
+                still();
+                hesitatePhase = HesitatePhase.LOOK;
+                hesitateTicks = 0;
+                facePerson();
+                String line = strayAsking ? "stray_ask_hesitate" : "";
+                Performances.play(body, strayAsking ? "sad.beg_plea_keep" : "fear.human_watch",
+                        Facts.of(line).to(from).reason(strayAsking ? "stray_ask_hesitate" : "want_contact").phase("wary").tone("timid"));
+                body.fillIdleReactionClip(YukkuriAction.SHY);
+                return Step.RUNNING;
+            }
+            case LOOK -> {
+                facePerson();
+                if (dist < Math.max(1.8, hesitateStop - 1.0)
+                        || hesitateTicks >= ContactMath.hesitateLookTicks(person().feltWariness(), t.curious())) {
+                    enterHesitateBack();
+                }
+                return Step.RUNNING;
+            }
+            case BACK -> {
+                if (hesitateStand != null && hesitateTicks < 60 && !body.isPassenger()) {
+                    var walk = SurfaceApproach.retreatResult(body, hesitateStand, from, .95);
+                    if (walk == SurfaceApproach.Result.MOVING) return Step.RUNNING;
+                }
+                still();
+                hesitateStand = null;
+                hesitatePhase = HesitatePhase.PEEP;
+                hesitateTicks = 0;
+                facePerson();
+                body.showReaction("shy_peek", "", FaceRules.Tier.MEDIUM);
+                GameplayLog.event(body, "social", "human hesitate peek target={} dist={} stray_ask={}",
+                        from.getUUID(), round(body.distanceTo(from)), strayAsking);
+                return Step.RUNNING;
+            }
+            case PEEP -> {
+                facePerson();
+                if (hesitateTicks >= ContactMath.hesitatePeekTicks(person().wish(), t.curious())) {
+                    hesitateRepeepFor = from.getUUID();
+                    hesitateRepeepAt = now() + 240 + (int) Math.round(160 * t.timid());
+                    // Its own hiding/peeping is never a refusal; only the player actually walking away counts.
+                    if (strayAsking && askPlayerStart != null && from.position().distanceTo(askPlayerStart) > 4.0) {
+                        triggerRefusal(ContactMath.Refusal.WALKED_AWAY);
+                        return Step.RUNNING;
+                    }
+                    return Step.DONE;
+                }
+                return Step.RUNNING;
+            }
+        }
+        return Step.DONE;
+    }
+
+    private void beginStrayAsk(boolean looked) {
+        var p = body.life().personality();
+        var t = p.temperament();
+        var relation = p.relation(from.getUUID());
+        var disp = SocialDisposition.disposition(body, from, relation, Disposition.Target.PERSON, false);
+        double wishNow = person().wish();
+        double felt = person().feltWariness();
+        int askers = person().visibleAskers(from.getUUID());
+        askStyle = ContactMath.strayStyle(t, wishNow, felt, disp.insolence());
+        askPatience = ContactMath.askPatience(askStyle, t);
+        askStartDist = body.distanceTo(from);
+        askPlayerStart = from.position();
+        askPhase = AskPhase.APPROACH;
+        askHoldTicks = askUnseenTicks = refuseTicks = 0;
+        askSpoke = askRepeated = false;
+        askLooked = looked;
+        refuseStand = null;
+        hesitatePhase = HesitatePhase.APPROACH;
+        hesitateTicks = 0;
+        hesitateStand = null;
+        askStandDist = switch (askStyle) {
+            case PESTER -> ContactMath.pesterStand(t.boldness() / 100.0);
+            case TIMID -> ContactMath.timidStand(felt, wishNow);
+            case HESITATE -> ContactMath.hesitateStop(wishNow, felt, t.boldness() / 100.0);
+        };
+        hesitateStop = askStandDist;
+        person().setAsking(from.getUUID());
+        person().greeted();
+        watchedFor = person().stirredAt();
+        askDoneFor = person().stirredAt();
+        GameplayLog.event(body, "social", "stray ask start player={} style={} wish={} wariness={} crowd={} stand={} patience={}",
+                from.getUUID(), askStyle, round(wishNow), round(felt), askers, round(askStandDist), askPatience);
+    }
+
+    private void enterHesitateBack() {
+        hesitatePhase = HesitatePhase.BACK;
+        hesitateTicks = 0;
+        BlockPos cover = CoverSearch.findCover(body, from.position(), 0, p -> p.distSqr(body.blockPosition()) <= 36);
+        if (cover != null && cover.distSqr(body.blockPosition()) >= 2) {
+            hesitateStand = Vec3.atBottomCenterOf(cover);
+        } else {
+            hesitateStand = CoverSearch.escapeStand(body, from, 2, Set.of());
+        }
+    }
+
+    private Step strayAsk() {
+        if (body.status().identity() != Identity.STRAY || body.pet().isPet()) return Step.DONE;
+        if (body.life().mealTicks() > 0 || body.life().hasMouthFood()) return Step.DONE;
+        if (askPhase == AskPhase.REFUSED) {
+            if (refuseStand != null && ++refuseTicks < 45 && !body.isPassenger()) {
+                var walk = SurfaceApproach.retreatResult(body, refuseStand, from, 1.0);
+                if (walk == SurfaceApproach.Result.MOVING) return Step.RUNNING;
+            }
+            still();
+            return Step.DONE;
+        }
+        if (person().consumePushedRefusal(from.getUUID())) {
+            triggerRefusal(ContactMath.Refusal.PUSHED_AWAY);
+            return Step.RUNNING;
+        }
+        if (person().knowsHarm() || "came_running".equals(person().reason())
+                || person().attitude() == Attitude.KEEP_OFF || person().attitude() == Attitude.GUARD
+                || (!body.isPassenger() && person().press() >= PersonMath.URGENT_PRESS)) return Step.DONE;
+        if (askStyle == ContactMath.StrayStyle.HESITATE) {
+            if (askPlayerStart != null && from.position().distanceTo(askPlayerStart) > 6.0) {
+                triggerRefusal(ContactMath.Refusal.WALKED_AWAY);
+                return Step.RUNNING;
+            }
+            return hesitateStep(true);
+        }
+        double dist = body.distanceTo(from);
+        if (dist > Math.max(8.5, askStartDist + 3.5)) {
+            triggerRefusal(ContactMath.Refusal.WALKED_AWAY);
+            return Step.RUNNING;
+        }
+        if (!Senses.sees(body, from)) {
+            if (++askUnseenTicks > 60) {
+                triggerRefusal(ContactMath.Refusal.WALKED_AWAY);
+                return Step.RUNNING;
+            }
+        } else {
+            askUnseenTicks = 0;
+        }
+        if (askPhase == AskPhase.APPROACH) {
+            if (dist > askStandDist + .35 && ticks < 140 && !body.isPassenger()) {
+                var dest = SurfaceApproach.beside(body, from, askStandDist, 1.0);
+                if (dest != null && SurfaceApproach.walkResult(body, dest, from, 1.0) == SurfaceApproach.Result.MOVING)
+                    return Step.RUNNING;
+            }
+            still();
+            askPhase = AskPhase.HOLD;
+            askHoldTicks = 0;
+        }
+        facePerson();
+        if (!askLooked) {
+            if (++askHoldTicks < PersonMath.look(wary)) return Step.RUNNING;
+            askLooked = true;
+            askHoldTicks = 0;
+        }
+        if (!askSpoke) {
+            askSpoke = true;
+            speakStrayAsk(false);
+        }
+        askHoldTicks++;
+        if (askStyle == ContactMath.StrayStyle.PESTER) {
+            if (!askRepeated && askHoldTicks >= askPatience / 2) {
+                askRepeated = true;
+                speakStrayAsk(true);
+            }
+            if (dist > askStandDist + 1.0 && dist <= 4.5 && !body.isPassenger()) {
+                var dest = SurfaceApproach.beside(body, from, askStandDist, .9);
+                if (dest != null) SurfaceApproach.walkResult(body, dest, from, .9);
+            } else {
+                still();
+            }
+        }
+        if (askHoldTicks >= askPatience) {
+            triggerRefusal(ContactMath.Refusal.WALKED_AWAY);
+            return Step.RUNNING;
+        }
+        return Step.RUNNING;
+    }
+
+    private void speakStrayAsk(boolean repeat) {
+        var p = body.life().personality();
+        var disp = SocialDisposition.disposition(body, from, p.relation(from.getUUID()), Disposition.Target.PERSON, false);
+        boolean insolent = askStyle == ContactMath.StrayStyle.PESTER && disp.insolence() >= .35;
+        String line = askStyle == ContactMath.StrayStyle.PESTER ? "stray_ask_pester" : "stray_ask_timid";
+        String tone = insolent ? "insolent" : askStyle == ContactMath.StrayStyle.TIMID ? "timid" : SocialDisposition.tone(body, from);
+        String semantic = insolent ? "anger.territory_warn" : "sad.beg_plea_keep";
+        String reason = repeat ? line + "_again" : line;
+        Performances.play(body, semantic, Facts.of(line).to(from).reason(reason).phase("approached").tone(tone));
+        body.fillIdleReactionClip(insolent
+                ? (body.getVariant().isPredator() ? YukkuriAction.STAMP : YukkuriAction.PUFF)
+                : askStyle == ContactMath.StrayStyle.TIMID ? YukkuriAction.SHY : YukkuriAction.BEG);
+        GameplayLog.event(body, "social", "stray ask spoke player={} style={} line={} tone={} repeat={}",
+                from.getUUID(), askStyle, line, tone, repeat);
+    }
+
+    private void triggerRefusal(ContactMath.Refusal refusal) {
+        var p = body.life().personality();
+        var disp = SocialDisposition.disposition(body, from, p.relation(from.getUUID()), Disposition.Target.PERSON, false);
+        var reaction = ContactMath.refusalReaction(refusal, p.temperament(), disp.insolence());
+        person().noteRefused(from.getUUID(), refusal);
+        person().clearAsking();
+        askPhase = AskPhase.REFUSED;
+        refuseTicks = 0;
+        refuseStand = CoverSearch.escapeStand(body, from, 3, Set.of());
+        String line = switch (reaction) {
+            case CURSE -> "stray_refuse_curse";
+            case SLINK -> "stray_refuse_slink";
+            case DROOP -> "stray_refuse_droop";
+        };
+        String semantic = switch (reaction) {
+            case CURSE -> "anger.human_retreat";
+            case SLINK -> "sad.stray_snubbed";
+            case DROOP -> "sad.plea_declined";
+        };
+        String tone = switch (reaction) {
+            case CURSE -> "insolent";
+            case SLINK -> "timid";
+            case DROOP -> "polite";
+        };
+        Performances.play(body, semantic, Facts.of(line).to(from).reason("stray_refused_" + refusal.name().toLowerCase(Locale.ROOT)).phase("ended").tone(tone));
+        body.fillIdleReactionClip(switch (reaction) {
+            case CURSE -> body.getVariant().isPredator() ? YukkuriAction.STAMP : YukkuriAction.PUFF;
+            case SLINK -> YukkuriAction.SHY;
+            case DROOP -> YukkuriAction.DROOP;
+        });
+        GameplayLog.event(body, "social", "stray ask refused player={} reason={} style={} reaction={} cooldown={}",
+                from.getUUID(), refusal.name().toLowerCase(Locale.ROOT), askStyle, reaction,
+                Math.max(0L, person().askReadyAt(from.getUUID()) - now()));
+    }
+
+    /** Rare innocent kind body walks up to a tired or angry player, says 「慢慢来」, stays a moment, then leaves. */
+    private Step comfortStep() {
+        if (person().knowsHarm() || "came_running".equals(person().reason())) return Step.DONE;
+        double dist = body.distanceTo(from);
+        if (dist > ContactMath.COMFORT_RANGE + 4.0) return Step.DONE;
+        boolean owned = body.pet().ownedBy(from.getUUID());
+        double standDist = ContactMath.comfortStand(wary, owned);
+        if (!comfortSpoke) {
+            if (dist > standDist + .45 && ticks < 140 && !body.isPassenger()) {
+                var dest = SurfaceApproach.beside(body, from, standDist, 1.0);
+                if (dest != null && SurfaceApproach.walkResult(body, dest, from, 1.0) == SurfaceApproach.Result.MOVING)
+                    return Step.RUNNING;
+            }
+            still();
+            facePerson();
+            comfortSpoke = true;
+            person().markComforted(from.getUUID());
+            String line = "player_angry".equals(comfortReason) ? "take_it_easy_angry" : "take_it_easy_tired";
+            String semantic = "player_angry".equals(comfortReason) ? "joy.human_greeting" : "joy.comfort_nuzzle";
+            String tone = "player_angry".equals(comfortReason) ? "careful" : "welcoming";
+            Performances.play(body, semantic, Facts.of(line).to(from).reason("curious_approach").phase("approached").tone(tone));
+            body.fillIdleReactionClip(YukkuriAction.GREET);
+            GameplayLog.event(body, "social", "comfort take_it_easy player={} reason={} group={} stay={} line={}",
+                    from.getUUID(), comfortReason, SocialDisposition.group(body), comfortStayTicks, line);
+            return Step.RUNNING;
+        }
+        facePerson();
+        return ++comfortHeldTicks >= comfortStayTicks ? Step.DONE : Step.RUNNING;
+    }
+
     @Override public void end(String reason) {
         still();
+        if (act == Act.STRAY_ASK) person().clearAsking();
         if (roomed && from != null) {
             drewBackFrom = from.getUUID();
             drewBackAt = now();
@@ -618,6 +1018,8 @@ public final class PersonGoal extends DriveGoal {
         act = null;
         from = null;
         stand = null;
+        hesitateStand = null;
+        refuseStand = null;
         cowers = false;
         watchStop = Double.NaN;
     }

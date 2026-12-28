@@ -328,10 +328,7 @@ public final class HabitatLife {
     }
     private boolean migrationAllowsWork() {
         boolean underway = Migration.underway(entity);
-        if (underway && entity.life().nutrition() < 30)
-            GameplayLog.limited(entity, "habitat", "migration.hungry", 1200,
-                    "home work refused reason=migration_unsettled group={} nutrition={} carried={} home={} task={}",
-                    entity.settlement().groupId(), entity.life().nutrition(), carrying().getCount(), home, task);
+        if (underway && carryingMoveFood() && entity.life().nutrition() < HungerDrive.URGENT && entity.life().canEat()) return true;
         return !underway;
     }
     /** Loose materials worth fetching from the ground: only what the shelter itself needs, never food (food is gathered from plants into the pile). */
@@ -505,10 +502,30 @@ public final class HabitatLife {
         tickGoal();
         return active()?ExecutorGate.Step.RUNNING:ExecutorGate.Step.DONE;
     }
+    private boolean eatMoveFood() {
+        boolean wasMoveLoad=moveLoad;
+        return MoveFoodTransfer.transfer(
+                ()->canUseMoveFood()&&entity.life().canEat()&&(carrying().getCount()<=1||oral().leaveOne(HABITAT)),
+                ()-> {
+                    var portion=oral().takeOne(HABITAT);
+                    if(!portion.isEmpty()&&carrying().isEmpty())moveLoad=false;
+                    return portion;
+                },
+                ItemStack::isEmpty,
+                portion->entity.life().beginMeal(portion,null,false),
+                portion-> {
+                    if(oral().canHold(HABITAT)) { oral().add(HABITAT,portion); moveLoad=wasMoveLoad; }
+                    else entity.spawnAtLocation(portion);
+                });
+    }
     /** Plans that do not wait for the clock: the household move once its destination is found, looking towards a witnessed theft,
      *  and taking back the portion this keeper just out-puffed a thief for. */
     private List<Plan> prelude() {
         var out=new ArrayList<Plan>(2);
+        if(carryingMoveFood()&&entity.life().nutrition()<HungerDrive.URGENT&&entity.life().canEat()) {
+            out.add(plan("eat_move_food",null,()->carryingMoveFood()&&entity.life().canEat(),this::eatMoveFood));
+            return out;
+        }
         if(homes.relocationPending()) {
             if(homes.relocationFound())out.add(plan("relocate",homes.relocationTarget(),
                     ()->homes.relocationFound()&&homes.relocationHeld(shelter()),homes::beginRelocation));
