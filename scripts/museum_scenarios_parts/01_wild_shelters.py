@@ -584,8 +584,8 @@ def _empty_nest_scene():
         *mound(9, 4, 2, ()),
         *flooded_north_mound(-4, 6, ('apple',)),
         box(-22, 0, -1, 13, 0, 26, 'minecraft:air', 'replace minecraft:short_grass'),
-        box(18, 0, 18, 27, 0, 27, 'minecraft:air', 'replace minecraft:short_grass'),
-        *[block(x, 0, z, 'minecraft:short_grass') for x, z in ((21, 24), (25, 20), (21, 20), (25, 24))],
+        box(13, 0, 14, 24, 0, 24, 'minecraft:air', 'replace minecraft:short_grass'),
+        *[block(x, 0, z, 'minecraft:short_grass') for x, z in ((14, 21), (20, 15), (14, 15), (20, 21))],
         box(8, 0, 7, 10, 0, 9, 'minecraft:short_grass'),
         # Left bare mound: Alice moves in and her mate and baby live there, so kind Marisa never treats it as empty later.
         yk('alice', -18, 0, 'alice', uuid=alice_id, label='入住空洞的爱丽丝', yaw=180,
@@ -597,8 +597,8 @@ def _empty_nest_scene():
         yk('alice', -18, 1, 'alice_baby', stage='baby', uuid=alice_baby_id, label='爱丽丝的孩子', yaw=180,
            nutrition=90, energy=60, rest_wait=0, boldness=30, friendliness=75,
            kin=kin_of(Mother=alice_id, Father=alice_mate_id)),
-        # Middle mound's owner starts out far south-east gathering 4 spaced grass tufts so the household move lands first.
-        yk('chen', 24, 24, 'owner', uuid=owner_id, label='外出归来的原主', yaw=180,
+        # Middle mound's owner starts out south-east within the 32-block home-assign limit, gathering 4 spaced tufts.
+        yk('chen', 16, 19, 'owner', uuid=owner_id, label='外出归来的原主', yaw=180,
            nutrition=100, energy=100, boldness=22, friendliness=76, attachment=86, self_control=60, intelligence=65,
            extra=_seal_assessed),
         yk('reimu', 9, -4, 'east', uuid=east_id, label='出门前封洞的灵梦', yaw=0,
