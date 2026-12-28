@@ -509,11 +509,13 @@
     "home_attacked": "MD-48",
     "swaddle_grown": "MD-49",
     "hail_shout": "MD-50",
+    "street_contact": "MD-51",
     "empty_nest": "MD-55",
     "pee_reactions": "MD-57",
     "treasures": "MD-61",
-    "fat_reimu": "MD-63",
     "family_migrate": "CL-07",
-    "pet_strays": "MD-70"
+    "fat_reimu": "MD-63",
+    "pet_strays": "MD-70",
+    "hand_point": "MD-73"
   }
 }

@@ -8,6 +8,7 @@ import io.github.longshou.mcyukkuri.life.YukkuriWorldData.Relation;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.pet.BadgeGrade;
 import io.github.longshou.mcyukkuri.pet.social.BadgeSocial;
+import io.github.longshou.mcyukkuri.settlement.Rumours;
 import io.github.longshou.mcyukkuri.status.Identity;
 import java.util.Locale;
 import net.minecraft.world.entity.Entity;
@@ -218,6 +219,20 @@ public final class SocialDisposition {
      */
     public static double humanStranger(YukkuriEntity entity, Entity person, Relation relation) {
         return Disposition.strangerGuard(inputs(entity, person, relation, Disposition.Target.PERSON, false));
+    }
+
+    /** Wish for contact with {@code person} (0..1), separate from wariness, reading existing loneliness and rumours. */
+    public static double contactWish(YukkuriEntity entity, Entity person, Relation relation) {
+        var in = inputs(entity, person, relation, Disposition.Target.PERSON, false);
+        double loneliness = in.group() == Disposition.Group.STRAY ? ramp(entity.dailyLife().affectionNeed(), 20, 85) : 0;
+        var settlement = entity.settlement().group();
+        long now = entity.level().getGameTime();
+        double kinKind = settlement == null ? 0
+                : Math.clamp((Rumours.strength(settlement, Rumours.HUMAN_KIND, now)
+                        + Rumours.strength(settlement, Rumours.BADGE_FED, now)) / (double) Rumours.MAX_STRENGTH, 0, 1);
+        double kinWary = settlement == null ? 0
+                : Math.clamp(Rumours.strength(settlement, Rumours.WARY_HUMAN, now) / (double) Rumours.MAX_STRENGTH, 0, 1);
+        return Disposition.contactWish(in, loneliness, kinKind, kinWary);
     }
 
     // ---- a pet's own owner: the shared owner-fear weight of OwnerFear (greeting, give-way, refuge, scold, struck stance all read it) ----

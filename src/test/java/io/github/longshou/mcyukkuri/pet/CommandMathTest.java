@@ -46,6 +46,16 @@ final class CommandMathTest {
         assertFalse(CommandMath.wakesStartled(55, .1, false));
     }
 
+    @Test void aTimidDeepSleeperWakesGroggyBeforeTheScoldAndABoldLightSleeperSnapsAwake() {
+        var timid = CommandMath.wakeGroggy(30f, 150, 300, 15, 45, false);
+        var bold = CommandMath.wakeGroggy(40f, 200, 600, 95, 70, false);
+        assertFalse(timid.snapped());
+        assertTrue(timid.ticks() >= 16 && timid.speedScale() < 0.9, "timid deep sleeper waits and slows: " + timid);
+        assertTrue(bold.snapped());
+        assertEquals(0, bold.ticks());
+        assertEquals(1.0, bold.speedScale(), 1e-9);
+    }
+
     @Test void aLureOnlyLeadsAstrayAPetThatIsBothLooseAndUnruly() {
         assertEquals(0, CommandMath.distraction(100, 100));
         assertEquals(0, CommandMath.distraction(100, 0), "full obedience is never led off however loose");
