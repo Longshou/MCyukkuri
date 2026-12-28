@@ -104,6 +104,38 @@ public final class HungerDrive {
         }
     }
 
+    /**
+     * Spots this body already scanned and found empty, kept briefly in transient memory so a moving search counts
+     * already-searched bare ground as empty instead of sweeping back across it. Not saved.
+     */
+    public static final class BareSpots {
+        public static final double RADIUS = 8.0;
+        private static final double MIN_GAP = 6.0;
+        private static final int CAP = 16;
+        private static final long TTL = 2400;
+        private record Spot(double x, double z, long until) {}
+        private final java.util.ArrayList<Spot> spots = new java.util.ArrayList<>();
+
+        public void remember(double x, double z, long now) {
+            spots.removeIf(s -> now >= s.until);
+            for (var s : spots) {
+                if (Math.hypot(x - s.x, z - s.z) < MIN_GAP) return;
+            }
+            if (spots.size() >= CAP) spots.remove(0);
+            spots.add(new Spot(x, z, now + TTL));
+        }
+
+        public boolean bare(double x, double z, long now) {
+            spots.removeIf(s -> now >= s.until);
+            for (var s : spots) {
+                if (Math.hypot(x - s.x, z - s.z) < RADIUS) return true;
+            }
+            return false;
+        }
+
+        public void forget() { spots.clear(); }
+    }
+
     /** Food items refused as unreachable, with where and when; not saved. */
     public static final class Rejections {
         private record Seen(long until, double x, double z) {}

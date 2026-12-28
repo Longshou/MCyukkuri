@@ -138,30 +138,84 @@ class PersonMathTest {
             YukkuriVariant.REIMU, YukkuriVariant.MARISA, YukkuriVariant.ALICE, YukkuriVariant.CHEN,
             YukkuriVariant.PATCHOULI, YukkuriVariant.MYON, YukkuriVariant.REMILIA, YukkuriVariant.FLANDRE
         };
-        var fed = countPopulation(species, 90f, false, false, 0);
-        var fedFood = countPopulation(species, 90f, true, false, 0);
-        var hungry = countPopulation(species, 20f, false, false, 0);
-        var starving = countPopulation(species, 10f, false, false, 0);
-        var starvingFood = countPopulation(species, 10f, true, false, 0);
-        var trusted = countPopulation(species, 90f, false, false, 20);
-        System.out.println("POP200 fed=" + fed + " fedFood=" + fedFood
+        var fed = countPopulation(species, Disposition.Group.WILD, 90f, false, false, 0, 0, 0);
+        var fedStill5m = countPopulation(species, Disposition.Group.WILD, 90f, false, false, 0, 0, 6000);
+        var fedFood = countPopulation(species, Disposition.Group.WILD, 90f, true, false, 0, 0, 0);
+        var hungry = countPopulation(species, Disposition.Group.WILD, 20f, false, false, 0, 0, 0);
+        var starving = countPopulation(species, Disposition.Group.WILD, 10f, false, false, 0, 0, 0);
+        var starvingFood = countPopulation(species, Disposition.Group.WILD, 10f, true, false, 0, 0, 0);
+        var trusted = countPopulation(species, Disposition.Group.WILD, 90f, false, false, 20, 0, 0);
+        var stray = countPopulation(species, Disposition.Group.STRAY, 90f, false, false, 0, 0, 0);
+        var strayLonely = countPopulation(species, Disposition.Group.STRAY, 90f, false, false, 0, .5, 0);
+        System.out.println("POP200 fed=" + fed + " still5m=" + fedStill5m + " fedFood=" + fedFood
                 + " hungry20=" + hungry + " starving10=" + starving + " starving10Food=" + starvingFood
-                + " trusted20=" + trusted);
+                + " trusted20=" + trusted + " stray=" + stray + " strayLonely=" + strayLonely);
 
-        assertTrue(fed.getOrDefault(Answer.AVOID, 0) >= 150, "most fed wild bodies avoid: " + fed);
+        assertTrue(fed.getOrDefault(Answer.AVOID, 0) >= 160, "at least 4/5 of fed wild bodies avoid: " + fed);
         assertEquals(0, fed.getOrDefault(Answer.BEG, 0), "fed wild never begs");
         assertEquals(0, fedFood.getOrDefault(Answer.BEG, 0), "fed wild never begs even for held food");
         assertEquals(0, fed.getOrDefault(Answer.GREET, 0), "ordinary wild never greets");
+        assertEquals(0, fedStill5m.getOrDefault(Answer.GREET, 0), "wild never greets merely because a person stood still 5 min: " + fedStill5m);
+        assertTrue(fedStill5m.getOrDefault(Answer.AVOID, 0) < fed.getOrDefault(Answer.AVOID, 0),
+                "habituation softens wild avoidance slowly over 5 min: " + fedStill5m);
         assertTrue(fed.getOrDefault(Answer.INSULT, 0) >= 1 && fed.getOrDefault(Answer.INSULT, 0) <= 25,
                 "insolent wild is exceptional: " + fed);
         assertTrue(starving.getOrDefault(Answer.BEG, 0) >= 50, "starving bold enough beg: " + starving);
         assertTrue(starvingFood.getOrDefault(Answer.BEG, 0) > starving.getOrDefault(Answer.BEG, 0),
                 "held food draws more starving bodies to beg");
         assertTrue(trusted.getOrDefault(Answer.GREET, 0) >= 180, "built trust changes wild for good: " + trusted);
+
+        int strayWantsOrComes = stray.getOrDefault(Answer.GREET, 0)
+                + stray.getOrDefault(Answer.HESITATE, 0)
+                + stray.getOrDefault(Answer.WATCH, 0);
+        assertTrue(strayWantsOrComes >= 140, "most strays come or want to: " + stray);
+        assertTrue(strayLonely.getOrDefault(Answer.AVOID, 0) <= stray.getOrDefault(Answer.AVOID, 0),
+                "loneliness pushes strays further toward contact: " + strayLonely);
     }
 
-    private static EnumMap<Answer, Integer> countPopulation(YukkuriVariant[] species, float nutrition,
-                                                            boolean holdingFood, boolean hasFoodNearby, int closeness) {
+    @Test void wishAndGuardCompeteAcrossArchetypes() {
+        var kindBold = new Temperament(75, 88, 85, 70, 60);
+        var kindTimid = new Temperament(50, 88, 18, 78, 60);
+        var coldTimid = new Temperament(50, 18, 18, 20, 50);
+        assertEquals(Attitude.WARY, archetype(kindBold, Disposition.Group.WILD, 0, 0));
+        assertEquals(Attitude.KEEP_OFF, archetype(kindTimid, Disposition.Group.WILD, 0, 0));
+        assertEquals(Attitude.HESITATE, archetype(kindTimid, Disposition.Group.WILD, 0, .4), "kind & timid wild hesitates once the stranger stays calm");
+        assertEquals(Attitude.KEEP_OFF, archetype(coldTimid, Disposition.Group.WILD, 0, 0));
+        assertEquals(Attitude.EASY, archetype(kindBold, Disposition.Group.STRAY, .3, 0));
+        assertEquals(Attitude.HESITATE, archetype(kindTimid, Disposition.Group.STRAY, .3, 0));
+        assertEquals(Attitude.KEEP_OFF, archetype(coldTimid, Disposition.Group.STRAY, 0, 0));
+        assertEquals(Answer.HESITATE, answer(Attitude.HESITATE, -1, false));
+        assertEquals(Answer.AVOID, answer(Attitude.KEEP_OFF, -1, false));
+        assertTrue(afraid(Attitude.HESITATE, .65, 0, 0));
+        assertTrue(afraid(Attitude.HESITATE, .35, 0, .5));
+
+        // 1. High/rushed wariness still drives a kind timid body to KEEP_OFF (wish never disables wariness).
+        assertEquals(Attitude.KEEP_OFF, attitude(new Reading(1.0, 0, 0, .18, .50, 0, 5, 0, -1, false, false, false, .72), null));
+        assertEquals(Attitude.KEEP_OFF, attitude(new Reading(.85, 0, 0, .18, .50, 0, 5, 0, -1, false, false, false, .79), null));
+        assertEquals(Attitude.HESITATE, attitude(new Reading(.62, 0, 0, .18, .50, 0, 5, 0, -1, false, false, false, .80), null));
+
+        // 2. Young beside a parent outweigh wish for contact (never HESITATE or EASY).
+        var kindTimidParent = attitude(new Reading(.70, 0, 0, .18, .50, .86, 5, 0, -1, false, false, false, .80), null);
+        assertTrue(kindTimidParent == Attitude.KEEP_OFF || kindTimidParent == Attitude.GUARD, "parent guards or retreats: " + kindTimidParent);
+        assertEquals(Attitude.KEEP_OFF, attitude(new Reading(.73, 0, 0, .48, .48, .804, 5, 0, -1, false, false, false, .44), null));
+        assertEquals(Attitude.GUARD, attitude(new Reading(.64, 0, 0, .64, .44, .748, 5, 0, -1, false, false, false, .41), null));
+
+        // 5. Wild stranger after quiet=1 still watches/keeps off, never turns EASY.
+        assertNotEquals(Attitude.EASY, attitude(new Reading(.75, 1.0, 0, .50, .50, 0, 5, 0, -1, false, false, false, .47), null));
+    }
+
+    private static Attitude archetype(Temperament t, Disposition.Group group, double loneliness, double quiet) {
+        var in = new Disposition.Inputs(t, group, Disposition.SpeciesLean.NEUTRAL, 1.0, 0, 0, false, false,
+                50, 0, 1.0, 0, 0, Disposition.Target.PERSON, false);
+        var disp = Disposition.reckon(in);
+        double wish = Disposition.contactWish(in, loneliness, 0, 0);
+        return attitude(new Reading(disp.guard(), quiet, 0, t.boldness() / 100.0, t.curious(), 0, 5,
+                disp.insolence(), -1, false, group == Disposition.Group.OWNED, group == Disposition.Group.STRAY, wish), null);
+    }
+
+    private static EnumMap<Answer, Integer> countPopulation(YukkuriVariant[] species, Disposition.Group group, float nutrition,
+                                                            boolean holdingFood, boolean hasFoodNearby, int closeness, double loneliness,
+                                                            long stillTicks) {
         var counts = new EnumMap<Answer, Integer>(Answer.class);
         for (int i = 0; i < 200; i++) {
             var variant = species[i % species.length];
@@ -171,12 +225,16 @@ class PersonMathTest {
             var st = SpeciesTraits.of(variant);
             var lean = Disposition.SpeciesLean.of(st.provoke(), st.bullied(), st.affection(), st.might(), st.chore());
             double esteem = Math.clamp(48 + .28 * (bp.boldness() - 50) - .18 * (bp.friendliness() - 50), 32, 72);
-            var in = new Disposition.Inputs(t, Disposition.Group.WILD, lean, 1.0, closeness, 0, false, false,
+            var in = new Disposition.Inputs(t, group, lean, 1.0, closeness, 0, false, false,
                     esteem, 0, 1.0, 0, 0, Disposition.Target.PERSON, false);
             var disp = Disposition.reckon(in);
-            double beg = HungryBeg.weigh(nutrition, disp.guard(), bp.boldness(), holdingFood, hasFoodNearby, false);
-            var reading = new Reading(disp.guard(), 0, Temperament.ramp(closeness, 0, Disposition.settleCloseness(Disposition.Group.WILD)),
-                    bp.boldness() / 100.0, t.curious(), 0, 5, disp.insolence(), beg, false, false, false);
+            int settle = settling(bp.boldness() / 100.0, group);
+            double quiet = stillTicks <= 0 ? 0 : (double) advanceQuiet(0, stillTicks, true, settle) / settle;
+            double wish = Disposition.contactWish(in, loneliness, 0, 0);
+            double beg = HungryBeg.weigh(nutrition, disp.guard() * (1 - .55 * quiet), bp.boldness(), holdingFood, hasFoodNearby, false);
+            var reading = new Reading(disp.guard(), quiet, Temperament.ramp(closeness, 0, Disposition.settleCloseness(group)),
+                    bp.boldness() / 100.0, t.curious(), 0, 5, disp.insolence(), beg, false,
+                    group == Disposition.Group.OWNED, group == Disposition.Group.STRAY, wish);
             var ans = answer(attitude(reading, null), beg, false);
             counts.merge(ans, 1, Integer::sum);
         }

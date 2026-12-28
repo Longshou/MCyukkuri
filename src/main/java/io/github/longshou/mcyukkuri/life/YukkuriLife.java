@@ -732,8 +732,9 @@ public final class YukkuriLife {
      */
     public boolean wakeForScold(Player scolder, boolean startled) {
         if (!wakeableByVoice()) return false;
-        var daze = wakeUnified(SleepWakeMath.WakeCause.SCOLD, "owner_scold", scolder, true, 0, startled);
+        var daze = wakeUnified(SleepWakeMath.WakeCause.SCOLD, "owner_scold", scolder, false, 0, startled);
         scoldWokeAt = entity.level().getGameTime();
+        if (scolder != null) entity.getLookControl().setLookAt(scolder, 12, 12);
         if (startled) Performances.play(entity, "fear.scold_woken", Facts.of("wake_startle"));
         else Performances.play(entity, "anger.wake_grumpy", Facts.of("wake_grumpy"));
         if (daze.snapped() || scolder == null) {
@@ -1723,14 +1724,18 @@ public final class YukkuriLife {
         return wash(player, actor);
     }
 
+    public long lastWashAt() { return lastWashAt; }
+
     public boolean wash(Player player) { return wash(player.getUUID(), player); }
 
     private boolean wash(UUID player, Entity actor) {
         var marks = entity.status().marks();
         int dirt = marks.dirt();
         if ((hygiene >= 99 && marks.grime() == 0) || entity.isInWaterOrBubble() || entity.isOnFire()
-                || isSleeping() || entity.isPanicking() || entity.operations().active() || entity.isCommandPlaying()
+                || isSleeping() || entity.isPanicking() || !entity.operations().ready() || entity.isCommandPlaying()
                 || entity.family().birthDuty() || entity.body().dying()) return false;
+        if (entity.pet().ownedBy(player)) entity.ownerAction();
+        entity.operations().stopForWash();
         var contact = SocialDisposition.contact(entity, actor);
         var response = contact.response(true);
         releasePaperCover("wash");

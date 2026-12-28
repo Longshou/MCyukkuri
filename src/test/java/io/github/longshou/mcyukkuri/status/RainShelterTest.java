@@ -62,4 +62,17 @@ class RainShelterTest {
         assertTrue(RainShelter.preparesForStorm(true, 75, true, 40f));
         assertFalse(RainShelter.preparesForStorm(true, 75, true, 80f));
     }
+
+    @Test void starvingAndBoldOutweighRainForShortSteps() {
+        double starvingNear = RainShelter.forageRainCost(0f, 0f, 1.0f, 50, false, 4.0);
+        double starvingFar = RainShelter.forageRainCost(0f, 0f, 1.0f, 50, false, 10.0);
+        assertTrue(Double.isFinite(starvingNear) && Double.isFinite(starvingFar));
+        assertTrue(starvingNear < starvingFar, "shorter wet step costs less");
+
+        assertTrue(Double.isInfinite(RainShelter.forageRainCost(25f, 0f, 1.0f, 50, false, 4.0)), "mild hunger stays dry");
+        assertTrue(Double.isInfinite(RainShelter.forageRainCost(10f, 0f, 1.0f, 20, false, 8.0)), "timid refuses longer wet walk");
+        assertTrue(Double.isFinite(RainShelter.forageRainCost(10f, 0f, 1.0f, 80, false, 8.0)), "bold risks the same wet walk");
+        assertTrue(Double.isInfinite(RainShelter.forageRainCost(0f, 16f, 1.0f, 90, false, 2.0)), "already soaked refuses");
+        assertTrue(Double.isInfinite(RainShelter.forageRainCost(0f, 0f, 0.4f, 90, true, 2.0)), "hurt in storm stays inside");
+    }
 }
