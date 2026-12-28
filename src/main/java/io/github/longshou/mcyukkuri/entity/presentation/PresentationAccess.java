@@ -21,6 +21,10 @@ public interface PresentationAccess {
     boolean inLead();
     /** Whether the running reaction is a fixed physical reflex whose face ignores discomfort overrides. */
     default boolean reactionReflex() { return false; }
+    /** Whether the running reaction is a decorative flourish that may yield at once. */
+    default boolean reactionDecorative() { return false; }
+    /** Game tick on which the running reaction started (-1 when unknown). */
+    default long reactionStartedAt() { return -1; }
     void behavior(String behavior);
     void animation(YukkuriAction action);
     void animationId(String animation);
