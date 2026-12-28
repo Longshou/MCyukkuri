@@ -100,8 +100,8 @@ public final class Skills {
             // asleep, going under or spent: the sparkle and message below mark the grade; no pleased face over a collapsing body
         } else if (entity.onGround() && entity.life().mealTicks() == 0) {
             Performances.play(entity, "joy.lesson_learned", Facts.of(praise ? "lesson_learned" : ""));
-        } else if (Performances.play(entity, "joy.skill_shine", Facts.of("")) && praise) {
-            entity.speakCue("lesson_learned");
+        } else {
+            Performances.play(entity, "joy.skill_shine", Facts.of(praise ? "lesson_learned" : ""));
         }
         var level = (ServerLevel) entity.level();
         Staging.sparkle(level, entity.position().add(0, entity.getBbHeight() * .5, 0));

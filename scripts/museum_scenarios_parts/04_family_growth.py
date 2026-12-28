@@ -303,7 +303,14 @@ add('growth', 'family', '五只差1 tick到龄：长大、变老、寿终', '五
           for command in (yk('reimu', (n - 2) * 3, 0, f'age{n}', label=str(age), lead=n == 2, nutrition=70),
                           set_status(f'age{n}', 'growth.age_ticks', age))],
         item('minecraft:apple', 8, 0, 4)], env=DAY, spot='growth',
-    reads=[('读年龄与阶段', 'yukkuri status @e[tag=scn,type=mcyukkuri:reimu,distance=..40] raw')])
+    reads=[('读年龄与阶段', 'yukkuri status @e[tag=scn,type=mcyukkuri:reimu,distance=..40] raw')],
+    smoke=dict(ticks=240,
+               expect=[r'\[growth\][^\n]* stage=BABY -> JUVENILE',
+                       r'\[growth\][^\n]* stage=JUVENILE -> ADULT',
+                       r'"sem":"joy\.child_grown"[^\n]*"shown":true'],
+               forbid=[r'\[body\][^\n]* invariant\b'],
+               allow_fate=[dict(kind='death', match=r'internal=old_age',
+                                why='age4 starts 1 tick before lifespan and intentionally dies of old age')]))
 
 # Leaf swaddle (docs/FEATURES.md): leaf bushes are the real material; a worn wrap is a starting state only.
 LEAF_BUSH = 'minecraft:oak_leaves[persistent=true]'

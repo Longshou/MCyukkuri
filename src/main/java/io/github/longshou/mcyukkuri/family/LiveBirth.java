@@ -283,6 +283,7 @@ final class LiveBirth extends Choreography {
             }
         }
         if(delivery<LiveBirthGeometry.birthTick(pushing)){
+            if(delivery==0&&pushing==0)m.speakCue("birth");
             b.elapsed++;if(b.elapsed%200==0)m.life().spendNutrition(1);FamilyData.get(o.level()).setDirty();
             labourBeats(m,++delivery);
         }

@@ -1105,15 +1105,18 @@ public final class PresentationArbiter {
                 || behavior.equals(Behaviors.BOAT_RUMP_DANCE) || behavior.equals(Behaviors.FIRST_TOILET_WAIT)
                 || behavior.equals(Behaviors.FIRST_TOILET_STIMULATED);
         boolean drift = ExpressionClips.hasClip(e.subspecies().assetId(), YukkuriAction.BOAT_DRIFT.id());
+        boolean brood = behavior.equals(Behaviors.TEND_BROOD);
+        boolean hasBrood = ExpressionClips.hasClip(e.subspecies().assetId(), YukkuriAction.BOAT_BROOD.id());
         boolean brim = e.isBaby() && onBrim(hat, e);
         return switch (BodyStateRules.hatRider(!e.isBaby(), behavior.equals(Behaviors.LABOR), e.family().cabinBirth(),
                 behavior.equals(Behaviors.POSTPARTUM), behavior.equals(Behaviors.HAT_WALK), e.life().isSleeping(),
-                e.life().mealTicks() > 0, toilet, state.reactionTicks() > 0, brim, drift)) {
+                e.life().mealTicks() > 0, toilet, state.reactionTicks() > 0, brood, hasBrood, brim, drift)) {
             // A supported mother's delivery keeps the same clip and phase as on land; riding only supplies the hull tilt.
             case BOAT_LABOR -> YukkuriAction.BOAT_LABOR;
             case LABOR -> YukkuriAction.LABOR;
             case POSTPARTUM, HAT_WALK, MEAL, TOILET -> EcologyPresentation.action(behavior);
             case SLEEP -> YukkuriAction.SLEEP;
+            case BOAT_BROOD -> YukkuriAction.BOAT_BROOD;
             // Its own reaction keeps its own clip aboard: startled by the rocking hull, afraid, relieved after a rescue, a
             // newborn's first wake. Only a reaction with a real clip replaces the seated pose.
             case REACTION -> {

@@ -1823,11 +1823,11 @@ public final class FamilyLife {
     }
     private void beginCourt(boolean declined, String releasedGoal) {
         task = Task.COURT; courtship.beginRound(declined, releasedGoal); taskTicks = 0;
-        Performances.play(entity, "joy.home_match", Facts.of("courtship"));
+        if (!entity.reactingTo("courtship")) Performances.play(entity, "joy.home_match", Facts.of("courtship"));
     }
     private void receiveCourt() {
         task = Task.RECEIVE_COURT; courtship.resetAttempt(); taskTicks = 0;
-        Performances.play(entity, "joy.home_match", Facts.of("courtship"));
+        if (!entity.reactingTo("courtship")) Performances.play(entity, "joy.home_match", Facts.of("courtship"));
     }
     private boolean allowCourt(YukkuriEntity other) { return courtship.allowCourt(other); }
     public boolean canReproduceWith(YukkuriEntity other) { return courtship.canReproduceWith(other); }

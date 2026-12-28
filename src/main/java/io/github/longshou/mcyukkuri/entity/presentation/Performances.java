@@ -32,8 +32,41 @@ public final class Performances {
         return play(body, semantic, facts, 0);
     }
 
+    private static final int MILESTONE_RETRY_FROM = 10, MILESTONE_RETRY_LIMIT = 160;
+    private static final Set<String> MILESTONES = Set.of(
+            "joy.child_grown", "joy.lesson_learned", "joy.skill_shine",
+            "joy.meal_joy", "joy.meal_tasty",
+            "joy.birth_done", "joy.egg_laid", "joy.egg_hatched", "joy.home_egg_hatched",
+            "joy.home_match", "joy.match_intro", "joy.expecting_mother", "joy.expecting_father",
+            "joy.greet_newborn", "joy.late_birth_overjoyed");
+
+    static boolean isMilestone(String semantic) { return MILESTONES.contains(semantic); }
+
+    private static boolean canDeferMilestone(YukkuriEntity body, String semantic) {
+        if (!body.isAlive() || body.isRemoved() || body.body().dying() || body.coldStiff()
+                || body.mind().active() || body.life().isSleeping() || body.isPanicking()) return false;
+        return !"joy.meal_joy".equals(semantic) || body.life().mealTicks() > 0;
+    }
+
     /** Show the reaction immediately even when the listener needs a moment to answer aloud. */
     public static boolean play(YukkuriEntity body, String semantic, Facts facts, int speechDelay) {
+        if (playOnce(body, semantic, facts, speechDelay)) return true;
+        if (isMilestone(semantic) && canDeferMilestone(body, semantic)) {
+            long now = body.level().getGameTime();
+            PetScenes.await(body, now + MILESTONE_RETRY_FROM, now + MILESTONE_RETRY_LIMIT, expired -> {
+                if (!canDeferMilestone(body, semantic)) {
+                    if (facts.onSpoken() != null) facts.onSpoken().accept(false);
+                    return true;
+                }
+                if (playOnce(body, semantic, facts, speechDelay)) return true;
+                if (expired && facts.onSpoken() != null) facts.onSpoken().accept(false);
+                return expired;
+            });
+        }
+        return false;
+    }
+
+    private static boolean playOnce(YukkuriEntity body, String semantic, Facts facts, int speechDelay) {
         facts = withTone(body, facts);
         String family = Moments.performanceFamily(semantic);
         String opening = Moments.face(Moments.performanceRow(semantic, facts), 0, Moments.familyFace(family));

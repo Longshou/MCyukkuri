@@ -102,6 +102,23 @@ class GladFaceTest {
         }
     }
 
+    @Test void milestonesAreNotDecorativeAndAdaptToLowSpirits() {
+        for (var semantic : new String[] {"joy.child_grown", "joy.lesson_learned", "joy.skill_shine", "joy.meal_joy",
+                "joy.birth_done", "joy.home_match", "joy.meal_tasty"}) {
+            var defaultRow = Moments.performanceRow(semantic, Facts.of(""));
+            assertEquals(false, Moments.decorative(defaultRow), semantic + " must not be decorative: " + defaultRow);
+            assertEquals("teary_smile", opening(semantic, Facts.of("").mood("teary_smile")), semantic + " shows tearful joy in low spirits");
+            assertEquals("closed_smile", opening(semantic, Facts.of("").mood("closed_smile")), semantic + " shows a small smile near rest");
+            assertEquals(true, Performances.isMilestone(semantic), semantic + " retries when busy");
+        }
+        assertEquals("achievement", PresentationFit.RULES.causes().get("joy.child_grown"));
+        assertEquals("achievement", PresentationFit.RULES.causes().get("joy.lesson_learned"));
+        assertEquals("achievement", PresentationFit.RULES.causes().get("joy.skill_shine"));
+        assertEquals("birth", PresentationFit.RULES.causes().get("joy.birth_done"));
+        assertEquals("pairing", PresentationFit.RULES.causes().get("joy.home_match"));
+        assertEquals("meal_content", Moments.clip("behavior_meal_content"));
+    }
+
     // ---- the preview card: three eaters, one liked food (scripts/build_player_entries.py `meal_mood_showcase` quotes these three) ----
 
     /** One face step an eater showed and how many ticks it stood. */
