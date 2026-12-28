@@ -332,8 +332,9 @@ public final class MuseumCapture {
     private static void drive() {
         Minecraft mc = Minecraft.getInstance();
         // Loading screens and remote worlds have no integrated museum to drive.
+        boolean allowedScreen = current != null && firstPerson(current) && FirstPersonDirector.allowsScreen(mc.screen);
         if (mc.level == null || mc.player == null || mc.getSingleplayerServer() == null
-                || (mc.screen != null && screenCapture == null) || mc.getOverlay() != null) return;
+                || (mc.screen != null && screenCapture == null && !allowedScreen) || mc.getOverlay() != null) return;
         if (current == null) {
             if (System.nanoTime() < nextReadyCheck) return;
             if (start == null) {

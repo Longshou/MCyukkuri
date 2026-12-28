@@ -11,6 +11,7 @@ import io.github.longshou.mcyukkuri.interaction.SterilizationTarget;
 import io.github.longshou.mcyukkuri.interaction.WheelService;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
@@ -61,13 +62,17 @@ public final class FirstPersonDirector {
         squeezing = false;
     }
 
+    /** Whether the current first-person script request deliberately keeps this screen open while lockstep continues. */
+    public static boolean allowsScreen(Screen screen) {
+        return screen instanceof CutterScreen && doing != null && doing.press() == Press.CUT
+                || screen instanceof CareScreen && doing != null && doing.press() == Press.PROFILE;
+    }
+
     public static void tick() {
         var mc = Minecraft.getInstance();
         var self = mc.player;
         if (self == null || mc.level == null) return;
-        boolean allowedScreen = mc.screen instanceof CutterScreen && doing != null && doing.press() == Press.CUT
-                || mc.screen instanceof CareScreen && doing != null && doing.press() == Press.PROFILE;
-        if (set && mc.screen != null && !(mc.screen instanceof ReceivingLevelScreen) && !allowedScreen) {
+        if (set && mc.screen != null && !(mc.screen instanceof ReceivingLevelScreen) && !allowsScreen(mc.screen)) {
             // A window over the picture holds the whole recording: it is shut and named in the log.
             LogUtils.getLogger().warn("[first-person] shut {} opened during {}", mc.screen.getClass().getSimpleName(), doing);
             mc.setScreen(null);
