@@ -2012,6 +2012,7 @@ public final class YukkuriLife {
     public String sleepActivity() { return sleepTicks < 20 ? Behaviors.SLEEP_ENTER : wakeAt > 0 ? Behaviors.WAKE : Behaviors.SLEEP; }
     public boolean handToRealWarmth() {
         if (!temperature.planRealWarmth()) return false;
+        walk.stop();
         resetSleep();
         task = Task.TEMPERATURE;
         return true;
@@ -2334,6 +2335,7 @@ public final class YukkuriLife {
             }
             case WARMTH -> {
                 if (!temperature.plan()) return false;
+                walk.stop();
                 task = Task.TEMPERATURE;
                 return true;
             }
@@ -2599,6 +2601,7 @@ public final class YukkuriLife {
             return false;
         }
         if ((task == Task.SLEEP || task == Task.HOME) && drugSleep() == 0 && temperature.unsafeSleep() && temperature.plan()) {
+            walk.stop();
             task = Task.TEMPERATURE; resetSleep(); return true;
         }
         if (task == Task.SLEEP) seekBetterCoverFromSleep();
@@ -2735,6 +2738,7 @@ public final class YukkuriLife {
         }
         if (toiletPressure() >= 70 && planToilet()) { entity.wintering().stopMeal(); return true; }
         if (temperature.unsafeSleep() && temperature.plan()) {
+            walk.stop();
             entity.wintering().stopMeal(); task = Task.TEMPERATURE; pursuitTicks = 0; return true;
         }
         return false;

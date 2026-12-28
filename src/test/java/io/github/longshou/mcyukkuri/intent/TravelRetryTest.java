@@ -89,4 +89,26 @@ class TravelRetryTest {
         retry.clear();
         assertTrue(retry.allows(HERE, 300, () -> null));
     }
+
+    @Test
+    void remembersMultipleBlockedTargetsAndSkipsNearbyPocketUntilMovedOrBackoffEnds() {
+        var retry = new TravelRetry();
+        WorldSignature tuftA = WorldSignature.of(5.0, 64.0, 5.0, 1.0, 64.0, 5.0, Set.of());
+        WorldSignature tuftB = WorldSignature.of(12.0, 64.0, 5.0, 1.0, 64.0, 5.0, Set.of());
+
+        retry.failed(tuftA, "legA", 100);
+        retry.failed(tuftB, "legB", 105);
+
+        assertTrue(retry.heldClosed(tuftA, 110), "second failure must not erase the first");
+        assertTrue(retry.heldClosed(tuftB, 110));
+        assertTrue(retry.failedNear(7.0, 64.0, 5.0, 1.0, 64.0, 5.0, 5.0, 110), "neighbor inside 5-block pocket is skipped");
+        assertFalse(retry.failedNear(7.0, 64.0, 5.0, 3.0, 64.0, 5.0, 5.0, 110), "moving away reopens the pocket");
+        assertFalse(retry.failedNear(7.0, 64.0, 5.0, 1.0, 64.0, 5.0, 5.0, 100 + TravelRetry.STALL_BACKOFF_TICKS), "backoff expiry reopens");
+        assertFalse(retry.heldClosed(tuftA, 100 + TravelRetry.STALL_BACKOFF_TICKS));
+
+        for (int i = 0; i < TravelRetry.MAX_FAILED + 2; i++) {
+            retry.failed(WorldSignature.of(20.0 + i * 2, 64.0, 5.0, 1.0, 64.0, 5.0, Set.of()), "leg" + i, 500 + i);
+        }
+        assertFalse(retry.heldClosed(tuftA, 500), "bounded queue evicts oldest entries");
+    }
 }

@@ -177,8 +177,14 @@ final class ChildCall {
         var e = o.entity();
         // On the very spot she calls the way she came.
         if (e.position().subtract(at).horizontalDistanceSqr() < .25) return;
+        // Another owner (e.g. an active walk) already owns body yaw: glance with head look control instead of colliding.
+        if (e.motor().heldByOther(body.ownerId())) {
+            e.getLookControl().setLookAt(at.x, e.getEyeY(), at.z);
+            return;
+        }
         float yaw = SurfaceApproach.yaw(e.position(), at);
         if (Math.abs(Mth.wrapDegrees(yaw - e.yBodyRot)) > Face.FACE_ARRIVED) {
+            if (turn != null && e.motor().current() == turn && Math.abs(Mth.wrapDegrees(yaw - turn.target())) <= Face.FACE_ARRIVED) return;
             var face = new Face(yaw);
             if (e.motor().run(body, face)) turn = face;
         }

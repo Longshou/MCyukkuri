@@ -125,7 +125,13 @@ final class March {
 
     /** One tick of the walk. {@code DONE} at the end of the trail: the next look sets out again from there. */
     ExecutorGate.Step advance(SettlementData.Group group) {
-        while (!trail.isEmpty() && at(trail.peekFirst(), AT_PLACE)) arrived();
+        while (!trail.isEmpty() && at(trail.peekFirst(), AT_PLACE)) {
+            if (travel.active()) {
+                var reachedPlace = trail.peekFirst();
+                travel.tick("settlement_march", entity, Vec3.atBottomCenterOf(reachedPlace), 1.0, () -> at(reachedPlace, AT_PLACE));
+            }
+            arrived();
+        }
         if (trail.isEmpty()) return ExecutorGate.Step.DONE;
         var place = trail.peekFirst();
         var result = travel.tick("settlement_march", entity, Vec3.atBottomCenterOf(place), 1.0, () -> at(place, AT_PLACE));

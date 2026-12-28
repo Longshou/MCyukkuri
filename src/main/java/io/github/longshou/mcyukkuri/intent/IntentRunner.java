@@ -91,6 +91,7 @@ public final class IntentRunner implements MotorOwner {
         tickedAt = now;
         if (driver().current() != null && !driver().current().interruptible()) return;
         if (intent.satisfied()) {
+            driver().complete(this, "reached");
             end(Result.DONE);
             return;
         }
@@ -111,7 +112,8 @@ public final class IntentRunner implements MotorOwner {
     private void stop(String why, Result outcome) {
         IntentRunner c = child;
         if (c != null && c.active()) c.stop(why, Result.INTERRUPTED);
-        driver().cancel(this, why);
+        if (outcome == Result.DONE) driver().complete(this, why);
+        else driver().cancel(this, why);
         end(outcome);
     }
 

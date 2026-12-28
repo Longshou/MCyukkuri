@@ -65,8 +65,6 @@ public final class ForageGoal extends DriveGoal {
     private BlockPos stand;
     private BlockPos searchSpot;
     private Vec3 walkStart;
-    /** A plant whose walk stalled: the next search passes it over once, so the same tuft is not re-picked at once. */
-    private BlockPos stalledPlant;
     private boolean running, finished;
     private int elapsed;
     private long scanAfter, bitePauseUntil;
@@ -418,7 +416,8 @@ public final class ForageGoal extends DriveGoal {
             var at = diet().stand(entity, pos);
             if (at == null || !WeatherReaction.allowsStep(entity,at) || !entity.life().dryStand(at)
                     || !entity.family().allowsForageWalk(Vec3.atBottomCenterOf(at))) continue;
-            if (pos.equals(stalledPlant)) continue;
+            var standVec = Vec3.atBottomCenterOf(at);
+            if (targetWalk.refusedOrFailed(entity, standVec) || targetWalk.failedNear(entity, standVec, 5.0)) { skippedNear++; continue; }
             // A failed route rules out its neighbours, so each test samples another pocket instead of the same cliff.
             if (failed.stream().anyMatch(f -> f.distSqr(pos) < 25)) { skippedNear++; continue; }
             if (++tests > HungerDrive.sweepAttempts(entity.life().nutrition())) break;
@@ -442,7 +441,6 @@ public final class ForageGoal extends DriveGoal {
         int testedCount = Math.min(tests, HungerDrive.sweepAttempts(entity.life().nutrition())), skipped = skippedNear;
         GameplayLog.limited(entity, "forage", "scan", 400, "forage scan found={} tested={} skippedNear={} reach={}",
                 () -> new Object[]{found.size(), testedCount, skipped, reach});
-        stalledPlant = null;
         if (target != null && tooColdToGraze(stand)) target = null;
         scanMissed = target == null;
         if (scanMissed) bareSpots.remember(centre.getX(), centre.getZ(), level.getGameTime());
@@ -605,14 +603,13 @@ public final class ForageGoal extends DriveGoal {
                 }
                 entity.settlement().noteFoundFood(plant, nearby, 0);
                 GameplayLog.event(entity, "forage", "gathered item={} count=1 source={} holder=mouth", serving.getItem(), plant);
-            } else stalledPlant = plant;
+            } else targetWalk.fail(entity, foot);
             finished = true;
             stop();
         } else {
             var move = targetWalk.tick("forage_plant", entity, foot, searchSpeed(), () -> entity.distanceToSqr(foot) < 1);
             if (move == IntentRunner.Result.EXHAUSTED || move == IntentRunner.Result.LOST) {
                 GameplayLog.limited(entity, "forage", "blocked_food", 200, "food path blocked target={} stalled={}", target, move);
-                stalledPlant = target;
                 target = null;
                 targetWalk.stop();
                 scanAfter = level().getGameTime() + 40;

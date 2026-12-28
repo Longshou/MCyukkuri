@@ -48,6 +48,8 @@ public final class Walk implements Action {
     /** The stand presses against {@link #avoid} on purpose (a contact stand), so the route only keeps off its core. */
     private final boolean against;
     private double pace;
+    /** Honest expected progress per tick (blocks on ground, hat units on a host) for {@link #progressEpsilon()}. */
+    private double pacePerTick;
     /** A crawler on a host goes at its crawl gait and stroke clock, not the walk pace. */
     private boolean crawl;
     private Vec3 from;
@@ -154,6 +156,22 @@ public final class Walk implements Action {
         if (host == null) measured(body);
         crawl = host != null && body.crawler();
         if (crawl) body.syncCrawl(true);
+        measurePace(body);
+    }
+
+    @Override public double progressEpsilon() {
+        return RouteProgress.epsilon(pacePerTick, progressWindow());
+    }
+
+    private void measurePace(YukkuriEntity body) {
+        if (host != null) {
+            pacePerTick = (crawl ? body.crawlSpeed() : pace) / Math.max(1E-6, host.frame().unit());
+            return;
+        }
+        double req = BodyAbility.frail(body) && !BodyAbility.runsOnAdrenaline(body) ? Math.min(speed, 1) : speed;
+        pacePerTick = body.crawler() || body.isCrawling()
+                ? body.crawlSpeed() * body.species().stride(req)
+                : BodyAbility.groundTravel(body, req);
     }
 
     /** The pace its caller asks for now. */
@@ -182,6 +200,7 @@ public final class Walk implements Action {
     }
 
     @Override public Progress tick(YukkuriEntity body) {
+        measurePace(body);
         sample(body);
         if (host == null) return groundTick(body);
         var progress = hostTick(body);

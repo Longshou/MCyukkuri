@@ -709,6 +709,7 @@ public final class ForageTrip extends DriveGoal {
             if (routeLost(result)) giveUp("no_route_home");
             return;
         }
+        travelWalk.stop();
         switch (contact.tick(pile, pileTravel)) {
             case MOVING -> { return; }
             case WAITING -> { waitForOther(); return; }
@@ -748,6 +749,7 @@ public final class ForageTrip extends DriveGoal {
             if (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST) { skipLevy("levy_no_route"); return false; }
             return true;
         }
+        travelWalk.stop();
         pileTravel.stop();
         if (!contact.tick(pile)) return true;
         int owed = Math.min(levy, load().getCount());

@@ -165,6 +165,23 @@ public final class GoTo implements Intent {
         /** Whether a walk has failed that nothing has reopened yet: only then is {@link #admits} worth its probe. */
         public boolean failed() { return retry.active(); }
 
+        /** Pure O(1) candidate filter (no route probe): true when navigation refuses {@code stand} or this walk's shared retry memory holds it closed. */
+        public boolean refusedOrFailed(YukkuriEntity body, Vec3 stand) {
+            if (body.getNavigation() instanceof YukkuriGroundNavigation ground && ground.refuses(stand)) return true;
+            if (active() && ((GoTo) runner.intent()).target.distanceTo(stand) < TravelRetry.ELSEWHERE) return false;
+            return retry.heldClosed(worldAt(body, stand), body.level().getGameTime());
+        }
+
+        /** True when a recent failed walk from near this walker's current spot targeted within {@code radius} blocks of {@code stand}. */
+        public boolean failedNear(YukkuriEntity body, Vec3 stand, double radius) {
+            return retry.failedNear(stand.x, stand.y, stand.z, body.getX(), body.getY(), body.getZ(), radius, body.level().getGameTime());
+        }
+
+        /** Records an external failure at {@code stand} (such as a failed harvest on arrival) in the same shared retry memory. */
+        public void fail(YukkuriEntity body, Vec3 stand) {
+            retry.failed(worldAt(body, stand), firstLeg(body, stand), body.level().getGameTime());
+        }
+
         public IntentRunner.Result tick(String id, YukkuriEntity body, Vec3 stand, double speed, BooleanSupplier reached) {
             return tick(id, body, stand, speed, reached, null);
         }
@@ -182,7 +199,7 @@ public final class GoTo implements Intent {
         private IntentRunner.Result tick(String id, YukkuriEntity body, Vec3 stand, double speed, BooleanSupplier reached, Entity avoid,
                                          boolean against) {
             if (reached.getAsBoolean()) {
-                stop();
+                stop("reached");
                 retry.clear();
                 return IntentRunner.Result.DONE;
             }
@@ -229,7 +246,11 @@ public final class GoTo implements Intent {
         }
 
         public void stop() {
-            if (runner != null) runner.stop("approach_ended");
+            stop("approach_ended");
+        }
+
+        private void stop(String why) {
+            if (runner != null) runner.stop(why);
             runner = null;
         }
     }
