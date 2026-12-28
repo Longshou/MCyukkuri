@@ -79,7 +79,24 @@ public final class StalkRules {
 
     /** Whether a mother with {@code nutrition} and {@code owedNutrition} still due to carried stalks may voluntarily add another. */
     public static boolean canAffordAnotherStalk(float nutrition, float owedNutrition) {
-        return nutrition >= 65f && nutrition - Math.max(0f, owedNutrition) >= 40f;
+        return canAffordAnotherStalk(nutrition, owedNutrition, 0f);
+    }
+
+    /**
+     * Whether a mother with {@code nutrition}, {@code owedNutrition} still due to carried stalks,
+     * and {@code actBurn} expected from metabolism during the courtship act may begin another stalk.
+     */
+    public static boolean canAffordAnotherStalk(float nutrition, float owedNutrition, float actBurn) {
+        return nutrition >= 65f && nutrition - Math.max(0f, owedNutrition) - Math.max(0f, actBurn) >= 40f;
+    }
+
+    /**
+     * Carrier nutrition check: asked once when courtship begins via {@link #canAffordAnotherStalk(float, float, float)}.
+     * Once a round starts with approval ({@code committedWithPeer}), raw nutrition lines are not re-applied mid-court;
+     * only urgent need or other physical limits may end the round.
+     */
+    public static boolean carrierCanProceed(boolean committedWithPeer, float nutrition, float owedNutrition, float actBurn) {
+        return committedWithPeer || canAffordAnotherStalk(nutrition, owedNutrition, actBurn);
     }
 
     /** Caps a summed stem-depletion hit once so any drawing stalk within zero-nutrition grace holds health at 1. */

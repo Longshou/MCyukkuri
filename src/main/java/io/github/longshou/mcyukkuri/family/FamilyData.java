@@ -383,7 +383,7 @@ public final class FamilyData extends SavedData {
     public float unpaidStemDraw(UUID mother) {
         float owed = 0f;
         for (var brood : attachedBroods(mother))
-            if (brood.kind == BirthKind.STEM) owed += brood.draw(Math.max(0, brood.duration - brood.elapsed));
+            if (brood.kind == BirthKind.STEM) owed += brood.draw(Math.max(0, brood.unpaidTicks()));
         return owed;
     }
     private void rebalanceAttachedStalks(UUID mother, Brood added) {
@@ -674,7 +674,8 @@ public final class FamilyData extends SavedData {
         var budget = birthBudget(level, anchor.pos(), mother.getUUID());
         if(population(level,budget.center())+count>budget.limit())return refused("crowded");
         float cost=10+count*2;
-        if(mother.life().nutrition()<cost+45)return refused("hungry_mother");
+        boolean carrierCommitted=kind==BirthKind.STEM&&mother.family().carrierAffordedWith(father);
+        if(mother.life().nutrition()<(carrierCommitted?cost:cost+45))return refused("hungry_mother");
         if(father.life().nutrition()<50)return refused("hungry_father");
         return new Plan(null,seed,count,motherTotal,shelter,joinMother,cost);
     }

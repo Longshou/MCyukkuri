@@ -1927,6 +1927,8 @@ public final class FamilyLife {
     public boolean ready() { return courtship.ready(); }
     public boolean ready(boolean needHome) { return courtship.ready(needHome); }
     boolean ready(boolean needHome, boolean allowStalkRecovery) { return courtship.ready(needHome, allowStalkRecovery); }
+    boolean ready(boolean needHome, boolean allowStalkRecovery, YukkuriEntity peer) { return courtship.ready(needHome, allowStalkRecovery, peer); }
+    boolean carrierAffordedWith(YukkuriEntity peer) { return courtship.affordedWith(peer); }
     public void arrange(UUID other){ courtship.arrange(other); }
     /** Shop service check: can the two mate if brought together, ignoring distance, homes, recognition and affinity. */
     public static boolean arrangedMatch(YukkuriEntity a,YukkuriEntity b) { return Courtship.arrangedMatch(a,b); }
@@ -1953,7 +1955,7 @@ public final class FamilyLife {
         Performances.play(entity, "joy.home_match", Facts.of("courtship"));
     }
     private void receiveCourt() {
-        task = Task.RECEIVE_COURT; courtship.resetAttempt(); taskTicks = 0;
+        task = Task.RECEIVE_COURT; courtship.beginReceiving(); taskTicks = 0;
         Performances.play(entity, "joy.home_match", Facts.of("courtship"));
     }
     private boolean allowCourt(YukkuriEntity other) { return courtship.allowCourt(other); }

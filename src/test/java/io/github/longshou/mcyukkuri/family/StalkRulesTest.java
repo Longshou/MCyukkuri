@@ -93,6 +93,18 @@ class StalkRulesTest {
         assertFalse(StalkRules.canAffordAnotherStalk(70f, 36f));
         assertTrue(StalkRules.canAffordAnotherStalk(88f, 36f));
         assertFalse(StalkRules.canAffordAnotherStalk(100f, 72f));
+        // Act metabolism burn is subtracted once at courtship start.
+        assertFalse(StalkRules.canAffordAnotherStalk(84f, 40f, 5f));
+        assertTrue(StalkRules.canAffordAnotherStalk(85f, 40f, 5f));
+    }
+
+    @Test void carrierAffordabilityIsCheckedOnceAtCourtshipStart() {
+        // Before entering a round: must pass both the start nutrition line and owed + act burn reserve.
+        assertFalse(StalkRules.carrierCanProceed(false, 79f, 36f, 4f));
+        assertTrue(StalkRules.carrierCanProceed(false, 80f, 36f, 4f));
+        // Once committed in the round: stalk draw may take nutrition below 65 without breaking or fizzling the round.
+        assertTrue(StalkRules.carrierCanProceed(true, 64f, 20f, 4f));
+        assertTrue(StalkRules.carrierCanProceed(true, 40f, 0f, 0f));
     }
 
     @Test void summedDepletionRespectsZeroNutritionGrace() {
