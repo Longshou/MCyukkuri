@@ -628,6 +628,7 @@ final class PredatorPlay {
                 life.rest(PredatorLife.EAT_PAUSE, "prey_kill");
                 return;
             }
+            if (playful && target.getHealth() <= target.getMaxHealth() * .55f) endPlay("wounded_finish");
         } else {
             if (held) { beginPlayClock(PredatorPlayMove.Move.PIN); playNips++; }
             GameplayLog.event(animal, "predator", "pin released prey={} held={} completed={} outcome={}",

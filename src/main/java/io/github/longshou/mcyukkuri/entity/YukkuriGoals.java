@@ -359,6 +359,7 @@ final class YukkuriGoals {
         executor(presentationGoals.bind(PresentationGoals.WINTERING, new WinteringGoal()));
         executor(new PetLife.VigilGoal(owner));
         executor(new PetLife.StepAwayGoal(owner));
+        executor(new PetLife.SeekOwnerGoal(owner));
         roaming = new RoamingGoal(owner);
         var destination = new DestinationGoal();
         presentationGoals.bind(PresentationGoals.ROAMING, destination, roaming);
@@ -522,7 +523,9 @@ final class YukkuriGoals {
         @Override public void start() {
             var hurter = owner.getLastHurtByMob();
             var fix = hurter == null ? owner.status().reactions().threat().evidence() : owner.status().reactions().threat().contact(hurter);
-            if (fix != null) owner.grief().protectOrFlee("panic", fix);
+            // A harmless peer puff (no blow, not a predator or hostile human) flees briefly without launching a bound carry flight through rain.
+            if (fix != null && (hurter != null || fix.predator() || fix.human() && owner.danger().isHostile(fix.id())))
+                owner.grief().protectOrFlee("panic", fix);
         }
         @Override public boolean requiresUpdateEveryTick() { return true; }
         @Override public void tick() {
