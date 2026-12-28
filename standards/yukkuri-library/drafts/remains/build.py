@@ -247,7 +247,7 @@ def face_adapt(atlas, boxes, spec, skin, ident):
 def author_atlas(ident, spec, model, layers, boxes):
     atlas, source = face_atlas(ident, spec['face'], boxes)
     atlas = hair_swatches.stamp(ident, atlas)
-    drawn = own_faces(ident)  # her own dead face is finished: its wrinkles are no blush to fade, its eyes have no light already
+    drawn = own_faces(ident)  # her own dead face is finished: the folds in its cheeks fade with the face, not as a blush, and its eyes have no light already
     if spec.get('dry_grade') and not drawn:
         atlas = dry_style(atlas, boxes, spec['face'], spec['dry_grade'])
     apply_masked(atlas, layers['skin'], spec.get('skin'))
@@ -288,7 +288,7 @@ def author_atlas(ident, spec, model, layers, boxes):
                     for dx, dy in ((0, 0), (1, 0), (0, -1))[:rng.choice((2, 3))]:
                         if 0 <= x + dx < width and mk[x + dx, row + dy] and px[x + dx, row + dy][3]:
                             px[x + dx, row + dy] = (*ash, px[x + dx, row + dy][3])
-    face_pass(atlas, boxes, skin, 0 if drawn else spec.get('blush_fade', 0), spec.get('face_fade', 0))
+    face_pass(atlas, boxes, skin, spec.get('face_fade', 0) if drawn else spec.get('blush_fade', 0), spec.get('face_fade', 0))
     return atlas, source
 
 

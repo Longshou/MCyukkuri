@@ -526,7 +526,7 @@
       "source": "standards/yukkuri-library/drafts/remains/assembled/reimu_deibu/remains_dissolving.png",
       "face": "dying_blank",
       "face_source": "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py",
-      "sha256": "21facecde88817e5361298fc189c1a55c9d96fd52e9811c1365312087abeb36b"
+      "sha256": "6b3b6ec646fa4d3fa7d89eccaed9987f0558c0f1da3c04c71f5a8363bb15c887"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu/remains_stem_fruit.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/reimu_deibu/remains_stem_fruit.png",
@@ -592,7 +592,7 @@
       "source": "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa_deibu/remains_dissolving.png",
       "face": "dying_blank",
       "face_source": "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py",
-      "sha256": "e4b9b6d82c672be35de6db754a64799e7ab60ba52fbe3cdcd217db0fdf62ba52"
+      "sha256": "ce7f2a0b57a9c7223abb6231a4e48049ff29a0232e2ffce2c73cf8f9a3d14eda"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu/remains_stem_fruit.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa_deibu/remains_stem_fruit.png",

@@ -1,6 +1,6 @@
 {
   "recipe_sha256": "a5f05138f0b95c8ba7fff2262f03f7b405ae2135d2983acc27e9fddb2b9d0101",
-  "builder_sha256": "d269f8ecaf3fa03dd197a3d51ffc0525adb36abc3cdd62d44af336fb5a99ac44",
+  "builder_sha256": "19464ec257edb64ddc9d5778acd767beaf551a51786ccddf3d03536b71a0f654",
   "standard_confirmation": "standards/yukkuri-library/provenance/standard-expressions.json",
   "atlases": {
     "reimu": {
@@ -451,7 +451,7 @@
       "dissolving": {
         "face": "dying_blank",
         "face_source": "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py",
-        "sha256": "21facecde88817e5361298fc189c1a55c9d96fd52e9811c1365312087abeb36b"
+        "sha256": "6b3b6ec646fa4d3fa7d89eccaed9987f0558c0f1da3c04c71f5a8363bb15c887"
       },
       "stem_fruit": {
         "face": "sleep",
@@ -508,7 +508,7 @@
       "dissolving": {
         "face": "dying_blank",
         "face_source": "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py",
-        "sha256": "e4b9b6d82c672be35de6db754a64799e7ab60ba52fbe3cdcd217db0fdf62ba52"
+        "sha256": "ce7f2a0b57a9c7223abb6231a4e48049ff29a0232e2ffce2c73cf8f9a3d14eda"
       },
       "stem_fruit": {
         "face": "sleep",
