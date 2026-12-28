@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.family.BirthStaging;
 import io.github.longshou.mcyukkuri.family.FamilyFeedingContact;
@@ -11,6 +12,7 @@ import io.github.longshou.mcyukkuri.family.FamilyLife;
 import io.github.longshou.mcyukkuri.family.KinComfort;
 import io.github.longshou.mcyukkuri.family.KinEmbrace;
 import io.github.longshou.mcyukkuri.family.KinReunion;
+import io.github.longshou.mcyukkuri.life.NestDoorway;
 import io.github.longshou.mcyukkuri.life.Participation;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
@@ -73,6 +75,8 @@ public final class WoundComfort implements CareGoal.Work {
     private static final int WITNESS_WINDOW = 300;
     /** Longest walk to the wounded one before the kin gives up. */
     private static final int APPROACH_LIMIT = 400;
+    /** Consecutive ticks a non-hesitation meeting keeps retrying a missing stand or route before failing (3 s). */
+    private static final int MEETING_RETRY_TICKS = 60;
     /** Uninterrupted mouth-contact ticks of one comforting session (10 s). */
     public static final int CONTACT_TICKS = 200;
     /** Contact may be lost this long (e.g. a bump) before the session ends. */
@@ -135,7 +139,7 @@ public final class WoundComfort implements CareGoal.Work {
         long contactSince;
         /** The discipline beats both bodies had taken when they began to touch. */
         int scoldings;
-        int elapsed, contact, apart, calm, waited, retries;
+        int elapsed, contact, apart, calm, waited, retries, meetingWait;
         boolean ended;
         /** The meeting's result, written once when it ends and read by each body on its own tick. */
         boolean completed;
@@ -992,11 +996,23 @@ public final class WoundComfort implements CareGoal.Work {
             if (s.reunion && !s.sided) { runToMeet(victim); return; }
             if (beside) { walkToSide(s); return; }
             var spot = FamilyFeedingContact.approachSpot(entity, victim);
-            if (spot == null) { shutOut(s); return; }
+            if (spot == null) {
+                if (retryMeeting(s, "no_meeting_spot")) return;
+                shutOut(s);
+                return;
+            }
             var route = approach.tick("comfort", entity, spot, .9,
                     () -> SurfaceApproach.arrived(entity, spot), victim);
-            if (route == IntentRunner.Result.DONE) FamilyFeedingContact.faceEachOther(entity, victim);
-            else if (route != IntentRunner.Result.RUNNING) { shutOut(s); return; }
+            if (route == IntentRunner.Result.DONE) {
+                s.meetingWait = 0;
+                FamilyFeedingContact.faceEachOther(entity, victim);
+            } else if (route != IntentRunner.Result.RUNNING) {
+                if (retryMeeting(s, "route_" + route)) return;
+                shutOut(s);
+                return;
+            } else {
+                s.meetingWait = 0;
+            }
             stalled(s, route == IntentRunner.Result.DONE ? SurfaceApproach.Result.ARRIVED : SurfaceApproach.Result.MOVING);
             return;
         }
@@ -1037,6 +1053,28 @@ public final class WoundComfort implements CareGoal.Work {
         if (s.teary && s.contact % 30 == 1 && (!beside || s.contact < HELD_TICKS)) BirthStaging.tears(entity);
         if (s.contact % EASE_INTERVAL == 0) ease(victim);
         if (s.contact >= CONTACT_TICKS) complete();
+    }
+
+    /**
+     * One failed meeting stand or route does not end the comforting at once: a kin still inside a nest steps out through its doorway
+     * toward the other first, and a non-hesitation visit waits briefly (within {@link #APPROACH_LIMIT}) for a passing block or landing.
+     */
+    private boolean retryMeeting(Session s, String stall) {
+        var here = NestDoorway.leaving(entity);
+        boolean leavingNest = here != null && here != NestDoorway.at(s.victim, s.victim.position());
+        if (s.kin && !s.reunion && !leavingNest) return false;
+        approach.stop();
+        if (leavingNest && entity.getNavigation() instanceof YukkuriGroundNavigation ground && ground.exitBed(.9)) {
+            s.meetingWait = 0;
+            s.stall = "leaving_nest";
+            return true;
+        }
+        if (s.meetingWait >= MEETING_RETRY_TICKS) return false;
+        s.meetingWait++;
+        s.stall = stall;
+        SurfaceApproach.halt(entity);
+        SurfaceApproach.face(entity, SurfaceApproach.yaw(entity.position(), s.victim.position()));
+        return true;
     }
 
     /** Straight to a parent that comes running too; while neither finds a way it keeps its eyes on her. */

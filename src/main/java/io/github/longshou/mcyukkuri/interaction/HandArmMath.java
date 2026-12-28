@@ -8,7 +8,7 @@ import java.util.List;
  * the posed vanilla arms always meet across sizes, handedness, crouch states and pitches. No Minecraft imports, so unit tests run directly.
  */
 public final class HandArmMath {
-    public enum Mode { NONE, HOLD, SQUEEZE, POINT }
+    public enum Mode { NONE, HOLD, SQUEEZE, POINT, BECKON }
 
     /** World render scale ({@code growthScale * getScale}) below which one hand carries or squeezes the body comfortably. */
     public static final double ONE_HAND_SCALE = 0.42;
@@ -18,6 +18,8 @@ public final class HandArmMath {
     public static final float ARM_TIP_BLOCKS = 10f / 16f;
     /** World-space distance from a player's shoulder pivot to the end of the vanilla arm (10 / 16 * 0.9375). */
     public static final float ARM_REACH = ARM_TIP_BLOCKS * PLAYER_SCALE;
+    /** Half the thickness of the arm: what it holds lies on its skin, not on its middle. */
+    private static final float ARM_HALF = 2f / 16f;
     /** World-space lateral offset of either shoulder pivot from the player's midline (5 / 16 * 0.9375). */
     public static final float SHOULDER_X = 5f / 16f * PLAYER_SCALE;
     /** World-space eye-to-shoulder vertical offsets (standing and crouching). */
@@ -25,6 +27,12 @@ public final class HandArmMath {
     public static final float SHOULDER_DY_CROUCH = -0.17f;
     /** World-space distance from the player's midline to the front face of the torso (2 / 16 * 0.9375). */
     public static final float CHEST_FRONT = 2f / 16f * PLAYER_SCALE;
+    /** How far the hand stands from the shoulder while pointing (camera space). */
+    private static final float POINT_STRETCH = 0.72f;
+    /** Radians a waving hand goes per tick (about two waves a second). */
+    private static final float WAVE_RATE = 0.65f;
+    /** Ticks a wave of the hand lasts. */
+    public static final int WAVE_TICKS = 26;
 
     private HandArmMath() {}
 
@@ -90,7 +98,8 @@ public final class HandArmMath {
         float reach = ARM_REACH * 0.96f;
         float maxReachF = (float) Math.sqrt(Math.max(0.04f, reach * reach - lat * lat - dyC * dyC));
         float minFClear = CHEST_FRONT + halfWidth + 0.05f;
-        float f = Math.max(minFClear, Math.min(maxReachF, 0.55f + halfWidth * 0.25f));
+        // Farther out than the hands need: tipped toward the eyes it still clears the chest, and its whole face fits into the view.
+        float f = Math.max(minFClear, Math.min(maxReachF, 0.55f + halfWidth * 0.25f)) + halfWidth * 0.35f;
         float gripBack = clamp(f - maxReachF, 0f, halfWidth * 0.65f);
         float ry = dyC * cosP - f * sinP;
         float rz = dyC * sinP + f * cosP;
@@ -150,6 +159,10 @@ public final class HandArmMath {
     public static ThirdPerson thirdPerson(Mode mode, double worldScale, float halfWidth, float halfHeight,
             boolean leftMain, boolean crouching, float headYawRad, float headPitchRad, float ageInTicks) {
         if (mode == Mode.NONE) return ThirdPerson.NONE;
+        if (mode == Mode.BECKON) {
+            var arm = new ArmAngles(true, -2.25f + (float) Math.sin(ageInTicks * WAVE_RATE) * 0.28f, (leftMain ? 1 : -1) * 0.12f, 0f);
+            return leftMain ? new ThirdPerson(ArmAngles.OFF, arm) : new ThirdPerson(arm, ArmAngles.OFF);
+        }
         if (mode == Mode.POINT) {
             float x = clamp((float) (-Math.PI / 2) + headPitchRad, -2.75f, -0.08f);
             float y = clamp(headYawRad, -1.2f, 1.2f);
@@ -177,26 +190,43 @@ public final class HandArmMath {
         return new Vec(camPos.x * scale, camPos.y * scale, camPos.z);
     }
 
+    /**
+     * The arms of the first person, one or two. {@code heldCamCenter} is what the hands are at, in camera space: the middle of the held body,
+     * or the place the finger is on while pointing.
+     */
     public static List<FirstPersonArm> firstPerson(Mode mode, double worldScale, boolean leftMain,
             Vec heldCamCenter, float halfWidth, float halfHeight, float ageInTicks) {
         if (mode == Mode.NONE) return List.of();
+        float side = leftMain ? -1f : 1f;
         if (mode == Mode.POINT) {
-            float s = leftMain ? -1f : 1f;
-            return List.of(aim(!leftMain, new Vec(s * 0.42f, -0.36f, -0.12f), new Vec(0f, -0.02f, -1.0f)));
+            // Stretched out from low beside the face toward the place, so the hand stays clear of what it points at.
+            var from = new Vec(side * 0.32f, -0.34f, -0.10f);
+            float dx = heldCamCenter.x - from.x, dy = heldCamCenter.y - from.y, dz = heldCamCenter.z - from.z;
+            float len = (float) Math.max(1e-3, Math.sqrt(dx * dx + dy * dy + dz * dz));
+            return List.of(aim(!leftMain, from, new Vec(from.x + dx / len * POINT_STRETCH, from.y + dy / len * POINT_STRETCH, from.z + dz / len * POINT_STRETCH)));
+        }
+        if (mode == Mode.BECKON) {
+            float wave = ageInTicks * WAVE_RATE;
+            return List.of(aim(!leftMain, new Vec(side * 0.44f, -0.66f, 0.05f),
+                    new Vec(side * 0.40f, -0.12f + (float) Math.sin(wave) * 0.09f, -0.72f + (float) Math.cos(wave) * 0.05f)));
         }
         boolean squeeze = mode == Mode.SQUEEZE;
         float press = squeeze ? 0.015f + (float) Math.sin(ageInTicks * 0.9f) * 0.012f : 0f;
         float cz = Math.min(heldCamCenter.z, -0.45f);
         if (!twoHands(mode, worldScale)) {
             float s = leftMain ? -1f : 1f;
-            var target = new Vec(heldCamCenter.x, heldCamCenter.y - halfHeight * (squeeze ? 0.45f : 0.65f) + press, cz);
+            // It sits on the closed hand; its face is square to the eyes and the arm stays below it.
+            var target = new Vec(heldCamCenter.x, heldCamCenter.y - halfHeight * (squeeze ? 0.75f : 0.95f) - ARM_HALF + press, cz);
             return List.of(aim(!leftMain, new Vec(s * 0.42f, -0.45f, -0.18f), target));
         }
-        float sideOffset = Math.max(0.10f, halfWidth * (squeeze ? 0.72f : 0.90f) - press);
-        float ty = heldCamCenter.y - halfHeight * 0.10f;
+        // Held it is carried from below at its two sides, squeezed it is pressed between the hands at half its height.
+        // They reach its flanks as far forward as its face, so they lie beside it for the eye and not across it.
+        float near = Math.min(cz + halfWidth * 0.9f, -0.45f);
+        float sideOffset = halfWidth * (squeeze ? 0.90f : 1f) + ARM_HALF - press;
+        float ty = heldCamCenter.y - halfHeight * (squeeze ? 0.10f : 0.60f);
         return List.of(
-                aim(true, new Vec(0.48f, -0.42f, -0.18f), new Vec(heldCamCenter.x + sideOffset, ty, cz)),
-                aim(false, new Vec(-0.48f, -0.42f, -0.18f), new Vec(heldCamCenter.x - sideOffset, ty, cz)));
+                aim(true, new Vec(0.48f, -0.42f, -0.18f), new Vec(heldCamCenter.x + sideOffset, ty, near)),
+                aim(false, new Vec(-0.48f, -0.42f, -0.18f), new Vec(heldCamCenter.x - sideOffset, ty, near)));
     }
 
     private static FirstPersonArm aim(boolean right, Vec shoulderHint, Vec target) {

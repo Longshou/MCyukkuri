@@ -130,7 +130,11 @@ def capture_ticks(capture):
     return sorted(ticks)
 
 
-def client_command(runtime, java, instance, mod, output, size):
+# The scripted owner of every scene (ScenarioCommands.TOOL_OPERATOR): in a first-person recording the player at the screen is this one.
+OPERATOR = ('MuseumOperator', '2d4c71922a6d4da49f94c82721b9de87')
+
+
+def client_command(runtime, java, instance, mod, output, size, first_person=False):
     width, height = size
     vm = [arg for arg in server.read_args_file(runtime / 'clientRunVmArgs.txt')
           if not arg.startswith('-Dneoforge.enableGameTest')]
@@ -140,8 +144,9 @@ def client_command(runtime, java, instance, mod, output, size):
     prog[prog.index('--gameDir') + 1] = str(instance)
     return ([str(java), '-Xmx6G'] + vm + cp + [f'-Dfml.modFolders=mcyukkuri%%{mod}',
             '-Dmcyukkuri.capture=true', f'-Dmcyukkuri.capture.output={output}',
+            *(['-Dmcyukkuri.capture.first=true'] if first_person else []),
             'net.neoforged.devlaunch.Main'] + prog + ['--mixin', 'mcyukkuri.capture.mixins.json',
-            '--username', 'CapturePlayer', '--width', str(width), '--height', str(height),
+            *(['--username', OPERATOR[0], '--uuid', OPERATOR[1]] if first_person else ['--username', 'CapturePlayer']), '--width', str(width), '--height', str(height),
             '--quickPlaySingleplayer', 'MCyukkuri-Museum'])
 
 
@@ -266,7 +271,8 @@ def prepare_capture_run(builder, output, entries, *, lang='zh_cn', gui_scale=2,
                 settings = dict(settings, **{point: (scene.anchor[0] + x, field.base_y + y, scene.anchor[1] + z)})
         view = f'function mcylab:view/{scene.id}'
         names = ''
-        if hide_names:
+        # In the first person the client leaves every label out (MuseumCapture): writing to a body's data loads it anew and drops what it is doing.
+        if hide_names and not settings.get('first_person'):
             (functions / f'capture/{view_id}_names.mcfunction').write_text(
                 'execute as @e[type=!minecraft:player,nbt={CustomNameVisible:1b}] run data modify entity @s CustomNameVisible set value 0b\n'
                 f'schedule function mcylab:capture/{view_id}_names 10t replace\n', encoding='utf-8')
@@ -328,7 +334,7 @@ def prepare_capture_run(builder, output, entries, *, lang='zh_cn', gui_scale=2,
                     output_file.write(f'\nschedule clear mcylab:capture/{view_id}_camera\n')
         (functions / f'capture/{view_id}.mcfunction').write_text(
             f'yukkuri status trace dense\nexecute as @a at @s run function mcylab:start/{scene.id}\n{camera}' + names + interactions
-            + ('execute as @a run yukkuri observe off\n' if is_screen or vantage or scene.capture.get('observe') is False else '')
+            + ('execute as @a run yukkuri observe off\n' if is_screen or vantage or settings.get('first_person') or scene.capture.get('observe') is False else '')
             + geometry, encoding='utf-8')
         plan.append(dict(id=view_id, field=scene.field, dimension=field.dimension, ticks=ticks, settings=settings,
                          milestones=scene.smoke.get('milestones', []) if scene.smoke else [],
