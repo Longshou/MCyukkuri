@@ -1325,3 +1325,50 @@ add('cold_stiff_rewarm_fire', 'forage', '流浪：篮子端起冻僵的放到篝
                        rf'\[temperature\][^\n]* uuid={_cf_lift} [^\n]* stiff end reason=warmed ',
                        rf'\[choreo\][^\n]* uuid={_cf_lift} [^\n]* beat=stiff_lift face=frozen line=none'],
                verify=_cs_rewarm_verify))
+
+# Hungry stray on a bare stone terrace enclosed by tall stone walls, separated from food on the far bank by a 2-block shallow water strip.
+# Proves EgressGoal plans a multi-step shallow route via WadeAcross, actually crosses to the dry far bank, and does not stall in water.
+_ew_wader = _uuid_text('egress_wade', 'wader')
+
+
+def _ew_wade_verify(log):
+    start = re.search(rf'\[egress\][^\n]* uuid={_ew_wader} [^\n]* wading across edge=BlockPos\{{x=(-?\d+), y=(-?\d+), z=(-?\d+)\}} far=BlockPos\{{x=(-?\d+), y=(-?\d+), z=(-?\d+)\}} steps=(\d+)', log)
+    done = re.search(rf'\[egress\][^\n]* uuid={_ew_wader} [^\n]* waded across from=BlockPos\{{x=(-?\d+), y=(-?\d+), z=(-?\d+)\}} to=BlockPos\{{x=(-?\d+), y=(-?\d+), z=(-?\d+)\}} steps=(\d+) leftAnchor=(\w+)', log)
+    if not (start and done):
+        return f'expected full shallow crossing: start={bool(start)} done={bool(done)}'
+    sx, fx = int(done[1]), int(done[4])
+    if fx - sx < 3:
+        return f'did not cross to far bank (from x={sx} to x={fx})'
+    if done[8] != 'true':
+        return f'expected leftAnchor=true after crossing (got {done[8]})'
+    return None
+
+
+add('egress_wade', 'forage', '受困涉水：饿油沿两格浅水走到对岸找吃的', '受困涉水：过浅水到对岸',
+    '石墙围住的裸地里没有任何食物，东边隔着两格宽、一格深的浅水带，对岸长着蒲公英和甜浆果。饿灵梦无路可绕也挖不动石墙，'
+    '等待片刻后会沿浅水一步步趟过、爬上对岸并去找吃的（若遇深水或湿透超限会折返）。',
+    '约 8–15 秒后开始趟水过岸，之后观察它爬上对岸觅食', [
+        'fill ~-5 ~-2 ~-4 ~5 ~-2 ~4 minecraft:stone',
+        'fill ~-5 ~-1 ~-4 ~-1 ~-1 ~4 minecraft:stone',
+        'fill ~2 ~-1 ~-4 ~5 ~-1 ~4 minecraft:grass_block',
+        'fill ~0 ~-1 ~-4 ~1 ~-1 ~4 minecraft:water',
+        'fill ~-4 ~0 ~-3 ~4 ~3 ~3 minecraft:air',
+        'fill ~-5 ~0 ~-4 ~5 ~3 ~-4 minecraft:stone',
+        'fill ~-5 ~0 ~4 ~5 ~3 ~4 minecraft:stone',
+        'fill ~-5 ~0 ~-4 ~-5 ~3 ~4 minecraft:stone',
+        'fill ~5 ~0 ~-4 ~5 ~3 ~4 minecraft:stone',
+        block(3, 0, -1, 'minecraft:dandelion'),
+        block(3, 0, 0, 'minecraft:sweet_berry_bush[age=3]'),
+        block(3, 0, 1, 'minecraft:dandelion'),
+        block(4, 0, 0, 'minecraft:dandelion'),
+        yk('reimu', -2, 0, 'wader', uuid=uid('egress_wade', 'wader'), nutrition=12, energy=90, rest_wait=0, yaw=-90, label='涉水灵梦', lead=True),
+    ], spot='street', vantage=(-1, 14, 180, 30),
+    note='待验证：新场景，尚未在游戏里实测。',
+    reads=[('读涉水灵梦', f'yukkuri status {sel("wader")} raw')],
+    smoke=dict(ticks=1000,
+               readout=[f'yukkuri status {sel("wader")} raw'],
+               forbid=[r'\[body\][^\n]* death settled ', r'\[body\][^\n]* invariant\b'],
+               expect=[rf'\[egress\][^\n]* uuid={_ew_wader} [^\n]* wading across ',
+                       rf'\[egress\][^\n]* uuid={_ew_wader} [^\n]* waded across ',
+                       rf'\[meal\][^\n]* uuid={_ew_wader} '],
+               verify=_ew_wade_verify))

@@ -18,7 +18,7 @@ import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
 import io.github.longshou.mcyukkuri.motor.Outcome;
 import io.github.longshou.mcyukkuri.motor.action.Hop;
-import io.github.longshou.mcyukkuri.motor.action.StepIn;
+import io.github.longshou.mcyukkuri.motor.action.WadeAcross;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -28,8 +28,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -38,8 +40,11 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
@@ -72,20 +77,22 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
     private final Set<BlockPos> triedDigs = new HashSet<>();
     private final Set<BlockPos> triedJumps = new HashSet<>();
     private final Set<BlockPos> triedWades = new HashSet<>();
+    private record WadePlan(BlockPos edge, List<BlockPos> shallowSteps, BlockPos farBank, BlockPos startBank) {}
+
     @Nullable private BlockPos cachedAim;
     @Nullable private BlockPos cachedExit;
     @Nullable private BlockPos cachedDig;
     @Nullable private BlockPos cachedJump;
-    @Nullable private BlockPos cachedWade;
+    @Nullable private WadePlan cachedWade;
 
     private EgressPolicy.StepKind activeKind = EgressPolicy.StepKind.NONE;
     @Nullable private BlockPos digCell;
     @Nullable private BlockPos exitCell;
     @Nullable private BlockPos jumpCell;
-    @Nullable private BlockPos wadeCell;
+    @Nullable private WadePlan activeWadePlan;
     @Nullable private BlockPos aimCell;
     @Nullable private Hop activeHop;
-    @Nullable private StepIn activeWade;
+    @Nullable private WadeAcross activeWade;
     private int workTicks;
     private boolean finished;
 
@@ -183,7 +190,7 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
         boolean inside = underSolidRoof(level, here);
         int startDir = (probeRound++ * 2) & 7;
         boolean sawReachableOpen = false;
-        boolean sawFarOpen = false;
+        boolean sawReachableFood = hasReachableFood(level, here);
         boolean hasHigherBlocked = false;
         BlockPos foundExit = null;
         if (inside) {
@@ -208,7 +215,9 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
                 var cand = new BlockPos(x, y, z);
                 int dy = Math.abs(cand.getY() - here.getY());
                 if (dy > EgressPolicy.MAX_SURFACE_DELTA_Y || cand.distManhattan(here) < 4) continue;
-                if (!NaturalShelter.stand(level, cand) || isRoofAboveAir(level, cand) || NaturalShelter.roof(level, cand)) continue;
+                // Ignore tree-trunk tops returned by MOTION_BLOCKING_NO_LEAVES so a lone trunk on an open slope never counts as a rim.
+                if (!NaturalShelter.stand(level, cand) || isRoofAboveAir(level, cand) || NaturalShelter.roof(level, cand)
+                        || level.getBlockState(cand.below()).is(BlockTags.LOGS)) continue;
                 tested++;
                 radiusTests++;
                 if (entity.life().reachable(cand, false)) {
@@ -217,7 +226,6 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
                         break;
                     }
                     sawReachableOpen = true;
-                    if (radius >= 12) sawFarOpen = true;
                 } else {
                     if (cand.getY() > here.getY()) hasHigherBlocked = true;
                     if (dy <= EgressPolicy.MAX_DIG_DELTA_Y) blockedAims.add(cand);
@@ -225,7 +233,7 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
                 }
             }
         }
-        if (EgressPolicy.isOpenGround(inside, sawReachableOpen, sawFarOpen, hasHigherBlocked)) {
+        if (EgressPolicy.isOpenGround(inside, sawReachableFood, sawReachableOpen, hasHigherBlocked)) {
             probeFoundBlocked = false;
             cachedExit = null;
             cachedDig = null;
@@ -283,8 +291,7 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
                     "skipping jump down with dependent young beside her nutrition={}", Math.round(nutrition));
         }
         cachedJump = jump;
-        BlockPos wade = findShallowWade(level, here, cachedAim, triedWades);
-        cachedWade = wade;
+        cachedWade = findShallowWade(level, here, cachedAim, triedWades);
         if (cachedDig != null && EventHooks.canEntityGrief(level, entity) && canDigBody()
                 && entity.life().energy() < EgressPolicy.minDigEnergy(nutrition)) {
             GameplayLog.limited(entity, "egress", "wait_energy", 400,
@@ -292,6 +299,34 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
                     cachedDig, Math.round(entity.life().energy()), Math.round(EgressPolicy.minDigEnergy(nutrition)),
                     Math.round(nutrition));
         }
+    }
+
+    /** Bounded check for food this body actually sees and can walk to via the shared route search. */
+    private boolean hasReachableFood(ServerLevel level, BlockPos here) {
+        if (entity.forage().perceivedFood()) return true;
+        var home = entity.habitat().shelter();
+        if (home != null && home.hasFoodFor(entity) && home.pile() != null
+                && home.pile().getBlockPos().distSqr(here) <= 256
+                && entity.life().reachable(home.pile().getBlockPos(), false)) {
+            return true;
+        }
+        for (var item : level.getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(10, 4, 10),
+                it -> it.isAlive() && entity.life().seeksFood(it.getItem()))) {
+            if (Senses.sees(entity, item) && entity.life().reachable(item.blockPosition(), false)) return true;
+        }
+        int checked = 0;
+        var found = new ArrayList<BlockPos>();
+        for (int dx = -8; dx <= 8; dx++) {
+            for (int dz = -8; dz <= 8; dz++) {
+                int x = here.getX() + dx, z = here.getZ() + dz;
+                if (level.hasChunkAt(x, z)) entity.profile().diet().column(level, x, z, here.getY(), found::add);
+            }
+        }
+        for (var pos : found) {
+            if (entity.life().reachable(pos, false)) return true;
+            if (++checked >= 4) break;
+        }
+        return false;
     }
 
     /** True when solid terrain lies somewhere overhead (cave, ravine overhang, or tunnel), ignoring tree leaves. */
@@ -315,7 +350,7 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
     }
 
     private static boolean drySoft(ServerLevel level, BlockPos pos) {
-        if (!Burrowing.soft(level, pos)) return false;
+        if (!Burrowing.soft(level, pos) || Burrowing.protectsShelter(level, pos)) return false;
         if (!level.getFluidState(pos.above()).isEmpty()) return false;
         for (var side : HORIZONTAL) {
             var next = pos.relative(side);
@@ -326,7 +361,7 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
 
     /** Fallback for wet-edged shore banks: soft earth with dry ground overhead, touching only shallow water sideways. */
     private static boolean edgeSoft(ServerLevel level, BlockPos pos) {
-        if (!Burrowing.soft(level, pos) || !level.getFluidState(pos.above()).isEmpty()) return false;
+        if (!Burrowing.soft(level, pos) || Burrowing.protectsShelter(level, pos) || !level.getFluidState(pos.above()).isEmpty()) return false;
         for (var side : HORIZONTAL) {
             var next = pos.relative(side);
             if (!level.hasChunkAt(next)) continue;
@@ -337,8 +372,13 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
         return true;
     }
 
+    private static boolean noFallingAbove(ServerLevel level, BlockPos pos) {
+        var above = pos.above();
+        return !level.hasChunkAt(above) || !(level.getBlockState(above).getBlock() instanceof FallingBlock);
+    }
+
     private static boolean diggable(ServerLevel level, BlockPos pos, boolean allowShallowEdge) {
-        return allowShallowEdge ? edgeSoft(level, pos) : drySoft(level, pos);
+        return (allowShallowEdge ? edgeSoft(level, pos) : drySoft(level, pos)) && noFallingAbove(level, pos);
     }
 
     /** Pick one adjacent soft block leading toward {@code aim}: when {@code aim} lies above {@code here}, carve upward stairs toward light instead of cutting a level tunnel. */
@@ -411,7 +451,14 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
         return null;
     }
 
-    @Nullable private static BlockPos findShallowWade(ServerLevel level, BlockPos here, @Nullable BlockPos aim, Set<BlockPos> skip) {
+    private static boolean shallowWater(ServerLevel level, BlockPos pos) {
+        return level.hasChunkAt(pos) && level.getFluidState(pos).is(FluidTags.WATER)
+                && clear(level, pos.above())
+                && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP);
+    }
+
+    /** Bounded BFS across shallow water (at foot level or one block below, like normal rivers) to a dry landing on a different bank. */
+    @Nullable private static WadePlan findShallowWade(ServerLevel level, BlockPos here, @Nullable BlockPos aim, Set<BlockPos> skip) {
         var dirs = Arrays.copyOf(HORIZONTAL, HORIZONTAL.length);
         if (aim != null) {
             double dx = aim.getX() - here.getX();
@@ -419,16 +466,46 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
             Arrays.sort(dirs, Comparator.comparingDouble(
                     (Direction d) -> d.getStepX() * dx + d.getStepZ() * dz).reversed());
         }
+        var queue = new ArrayDeque<BlockPos>();
+        var parent = new HashMap<BlockPos, BlockPos>();
+        var depth = new HashMap<BlockPos, Integer>();
+        var startEntries = new HashSet<BlockPos>();
         for (var d : dirs) {
-            var edge = here.relative(d);
-            if (skip.contains(edge) || !level.hasChunkAt(edge)) continue;
-            if (!level.getFluidState(edge).is(FluidTags.WATER) || !clear(level, edge.above())) continue;
-            if (!level.getBlockState(edge.below()).isFaceSturdy(level, edge.below(), Direction.UP)) continue;
-            // Require a dry landing strictly on a different bank across the water (never sideways onto the shore she already stands on).
-            for (var out : HORIZONTAL) {
-                var bank = edge.relative(out);
-                if (!EgressPolicy.isDifferentBank(here.getX(), here.getZ(), bank.getX(), bank.getZ())) continue;
-                if (safeLanding(level, bank) || safeLanding(level, bank.above())) return edge.immutable();
+            for (int dy : new int[] { 0, -1 }) {
+                var edge = here.relative(d).above(dy);
+                if (skip.contains(edge) || !shallowWater(level, edge)) continue;
+                if (dy == -1 && !clear(level, here.relative(d))) continue;
+                if (startEntries.add(edge.immutable())) {
+                    var imm = edge.immutable();
+                    queue.add(imm);
+                    parent.put(imm, null);
+                    depth.put(imm, 1);
+                }
+            }
+        }
+        int visited = 0;
+        while (!queue.isEmpty() && visited++ < 48) {
+            var cur = queue.poll();
+            int steps = depth.get(cur);
+            for (var out : dirs) {
+                var bank = cur.relative(out);
+                for (var land : new BlockPos[] { bank, bank.above() }) {
+                    if (EgressPolicy.isDifferentBank(here.getX(), here.getZ(), land.getX(), land.getZ()) && safeLanding(level, land)) {
+                        var route = new ArrayList<BlockPos>();
+                        for (BlockPos node = cur; node != null; node = parent.get(node)) route.add(node);
+                        java.util.Collections.reverse(route);
+                        return new WadePlan(route.getFirst(), List.copyOf(route), land.immutable(), here.immutable());
+                    }
+                }
+            }
+            if (steps >= EgressPolicy.MAX_WADE_STEPS) continue;
+            for (var out : dirs) {
+                var next = cur.relative(out).immutable();
+                if (!depth.containsKey(next) && shallowWater(level, next)) {
+                    depth.put(next, steps + 1);
+                    parent.put(next, cur);
+                    queue.add(next);
+                }
             }
         }
         return null;
@@ -560,7 +637,7 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
         exitCell = kind == EgressPolicy.StepKind.EXIT ? cachedExit : null;
         digCell = kind == EgressPolicy.StepKind.DIG ? cachedDig : null;
         jumpCell = kind == EgressPolicy.StepKind.JUMP ? cachedJump : null;
-        wadeCell = kind == EgressPolicy.StepKind.WADE ? cachedWade : null;
+        activeWadePlan = kind == EgressPolicy.StepKind.WADE ? cachedWade : null;
         activeHop = null;
         activeWade = null;
         if (activeKind == EgressPolicy.StepKind.EXIT) {
@@ -593,21 +670,23 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
             return true;
         }
         if (activeKind == EgressPolicy.StepKind.WADE) {
-            if (wadeCell == null || !level().getFluidState(wadeCell).is(FluidTags.WATER)) {
+            if (activeWadePlan == null || !shallowWater(level(), activeWadePlan.edge())) {
                 cachedWade = null;
                 return false;
             }
-            var stepIn = new StepIn(Vec3.atCenterOf(wadeCell));
-            if (!entity.motor().run(this, stepIn)) {
-                triedWades.add(wadeCell);
+            float maxWet = EgressPolicy.maxWadeWetness(entity.life().nutrition());
+            var wade = new WadeAcross(activeWadePlan.shallowSteps(), activeWadePlan.farBank(), activeWadePlan.startBank(), maxWet);
+            if (!entity.motor().run(this, wade)) {
+                triedWades.add(activeWadePlan.edge());
                 cachedWade = null;
                 return false;
             }
-            activeWade = stepIn;
+            activeWade = wade;
             workTicks = 0;
             finished = false;
-            GameplayLog.event(entity, "egress", "wading shallow={} nutrition={} stuckTicks={}",
-                    wadeCell, Math.round(entity.life().nutrition()), stuckTicks);
+            GameplayLog.event(entity, "egress", "wading across edge={} far={} steps={} maxWet={} nutrition={} stuckTicks={}",
+                    activeWadePlan.edge(), activeWadePlan.farBank(), activeWadePlan.shallowSteps().size(),
+                    Math.round(maxWet), Math.round(entity.life().nutrition()), stuckTicks);
             return true;
         }
         if (activeKind == EgressPolicy.StepKind.DIG && (digCell == null || !edgeSoft(level(), digCell))) {
@@ -678,9 +757,11 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
         if (activeKind == EgressPolicy.StepKind.WADE) {
             workTicks++;
             if (activeWade != null && entity.motor().current() == activeWade) return Step.RUNNING;
-            if (wadeCell != null) triedWades.add(wadeCell);
+            if (activeWadePlan != null) triedWades.add(activeWadePlan.edge());
+            var plan = activeWadePlan;
             cachedWade = null;
-            if (entity.motor().last() instanceof Outcome.Done) {
+            var last = entity.motor().last();
+            if (last instanceof Outcome.Done) {
                 boolean leftAnchor = anchor == null || EgressPolicy.leftWadeAnchor(
                         entity.blockPosition().getX(), entity.blockPosition().getZ(), anchor.getX(), anchor.getZ());
                 if (leftAnchor) {
@@ -688,8 +769,14 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
                     entity.forage().forgetFruitless();
                     probeFoundBlocked = false;
                 }
-                GameplayLog.event(entity, "egress", "waded shallow={} leftAnchor={} nutrition={} ticks={}",
-                        wadeCell, leftAnchor, Math.round(entity.life().nutrition()), workTicks);
+                GameplayLog.event(entity, "egress", "waded across from={} to={} steps={} leftAnchor={} wetness={} nutrition={} ticks={}",
+                        plan == null ? null : plan.startBank(), entity.blockPosition(),
+                        plan == null ? 0 : plan.shallowSteps().size(), leftAnchor,
+                        Math.round(entity.life().wetness()), Math.round(entity.life().nutrition()), workTicks);
+            } else {
+                GameplayLog.event(entity, "egress", "wade aborted edge={} far={} result={} wetness={}",
+                        plan == null ? null : plan.edge(), plan == null ? null : plan.farBank(),
+                        last, Math.round(entity.life().wetness()));
             }
             nextProbeAt = level().getGameTime() + 40;
             finished = true;
@@ -769,7 +856,7 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
         digCell = null;
         exitCell = null;
         jumpCell = null;
-        wadeCell = null;
+        activeWadePlan = null;
         aimCell = null;
         workTicks = 0;
         finished = false;

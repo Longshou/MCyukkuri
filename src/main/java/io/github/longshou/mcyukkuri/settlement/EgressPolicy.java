@@ -37,9 +37,24 @@ public final class EgressPolicy {
         return 0.55 * bold + 0.45 * urge >= 0.32;
     }
 
-    /** True only when an unroofed body reached far open ground (radius >= 12) or unroofed ground with no higher unreachable rim blocking it. */
-    public static boolean isOpenGround(boolean inside, boolean sawReachableOpen, boolean sawFarOpen, boolean hasHigherBlocked) {
-        return !inside && (sawFarOpen || sawReachableOpen && !hasHigherBlocked);
+    /** True when unroofed ground actually offers a way out: reachable food it perceives, or reachable ground with no higher unreachable rim.
+     *  View length alone (a 12-block beach or pit floor under an unreachable bluff/rim) never counts as open ground. */
+    public static boolean isOpenGround(boolean inside, boolean sawReachableFood, boolean sawReachableOpen, boolean hasHigherBlocked) {
+        return !inside && (sawReachableFood || sawReachableOpen && !hasHigherBlocked);
+    }
+
+    /** Max shallow-water cells a starving body will cross in one wade route. */
+    public static final int MAX_WADE_STEPS = 6;
+
+    /** Wetness ceiling (0..100) at which a wading body turns back to its starting bank (shifts 60 -> 85 with hunger, never soaking to 100). */
+    public static float maxWadeWetness(float nutrition) {
+        double urge = Math.clamp((HUNGER_TRIGGER - nutrition) / HUNGER_TRIGGER, 0.0, 1.0);
+        return (float) (60.0 + 25.0 * urge);
+    }
+
+    /** True when a wading body must abort and turn back: deeper/unsafe water ahead, or wetness reached its hunger-shifted ceiling. */
+    public static boolean wadeShouldTurnBack(boolean nextIsShallow, float wetness, float maxWetness) {
+        return !nextIsShallow || wetness >= maxWetness;
     }
 
     /** True when the aim lies above the body's foot level, so digging should carve upward stairs toward light instead of cutting a level tunnel. */

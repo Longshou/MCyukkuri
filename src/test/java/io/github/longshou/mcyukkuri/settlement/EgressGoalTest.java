@@ -47,11 +47,10 @@ class EgressGoalTest {
         assertTrue(EgressPolicy.shouldAttemptEgress(false, 160, 10f, true));
         assertTrue(EgressPolicy.MAX_SURFACE_DELTA_Y >= 13, "must detect y=60 cave below y=73 surface");
         assertEquals(3, EgressPolicy.MAX_DIG_DELTA_Y);
-        // Wide open-topped pit: a reachable floor sample with no far open sample and a higher blocked rim is shut in.
-        assertTrue(EgressPolicy.isOpenGround(false, true, false, false));
-        assertFalse(EgressPolicy.isOpenGround(false, true, false, true));
-        // Open slope with one unreachable tree-trunk top: a far reachable sample still means open ground.
-        assertTrue(EgressPolicy.isOpenGround(false, true, true, true));
+        // Open ground requires reachable food or reachable ground with no higher unreachable rim; a 12-block beach or pit floor is still shut in.
+        assertTrue(EgressPolicy.isOpenGround(false, false, true, false));
+        assertFalse(EgressPolicy.isOpenGround(false, false, true, true));
+        assertTrue(EgressPolicy.isOpenGround(false, true, false, true));
         assertFalse(EgressPolicy.isOpenGround(true, true, true, false));
         assertFalse(EgressPolicy.isOpenGround(false, false, false, false));
     }
@@ -122,5 +121,12 @@ class EgressGoalTest {
         assertFalse(EgressPolicy.wantsUpwardDig(63, 63));
         assertFalse(EgressPolicy.wantsUpwardDig(63, 61));
         assertTrue(EgressPolicy.wantsUpwardDig(63, 66));
+        // Wade wetness ceiling grows with hunger (60 -> 85, never soaking to 100) and turns back on deep water or soaking limit.
+        assertEquals(60f, EgressPolicy.maxWadeWetness(25f), 1e-4f);
+        assertEquals(85f, EgressPolicy.maxWadeWetness(0f), 1e-4f);
+        assertTrue(EgressPolicy.maxWadeWetness(10f) > EgressPolicy.maxWadeWetness(20f));
+        assertFalse(EgressPolicy.wadeShouldTurnBack(true, 50f, 75f));
+        assertTrue(EgressPolicy.wadeShouldTurnBack(false, 10f, 75f));
+        assertTrue(EgressPolicy.wadeShouldTurnBack(true, 75f, 75f));
     }
 }

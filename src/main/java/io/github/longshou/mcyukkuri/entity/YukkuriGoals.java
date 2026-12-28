@@ -845,7 +845,8 @@ final class YukkuriGoals {
         }
         private boolean bodyOwnedInWater() {
             var intent = Drive.running(owner, "aquatic");
-            return intent != null && intent.ownsBodyInWater() || owner.social().ownsBodyInWater();
+            return intent != null && intent.ownsBodyInWater() || owner.social().ownsBodyInWater()
+                    || owner.motor().current() instanceof io.github.longshou.mcyukkuri.motor.action.WadeAcross;
         }
         @Override public boolean requiresUpdateEveryTick() { return true; }
         @Override public void tick() {
