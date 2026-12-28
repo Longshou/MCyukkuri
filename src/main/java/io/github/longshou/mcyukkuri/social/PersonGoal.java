@@ -344,6 +344,7 @@ public final class PersonGoal extends DriveGoal {
                 insolentStood = false;
                 Performances.play(body, "anger.territory_warn", Facts.of(line).to(from).reason(food ? "food_in_hand" : "insolent_near").phase("wary").tone("insolent"));
                 body.fillIdleReactionClip(YukkuriAction.PUFF);
+                TauntPee.trySpray(body, from);
                 GameplayLog.event(body, "social", "human insult target={} line={} distance={}", from.getUUID(), line, round(body.distanceTo(from)));
             }
             case GREET -> {

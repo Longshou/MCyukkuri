@@ -1483,3 +1483,112 @@ add('hail_shout', 'meadow', '打招呼与隔空喊话全景', '隔空喊话：�
                        r'\[social\][^\n]* hiding_giveaway=true (muffled=true|muffle_queued=true)',
                        r'\[predator\][^\n]* heard_shout come=true'],
                forbid=[r'\[body\][^\n]* death settled']))
+
+
+# Treasures are for the young (user 12-27, 12-28): a juvenile goes after pretty things near home, lays them by the bed and plays with
+# them, the baby plays in the nest, the grown mother walks past the same things.
+_tr = {name: uid('treasures', name) for name in ('mother', 'child', 'baby')}
+_tr_txt = {name: _uuid_text('treasures', name) for name in _tr}
+
+
+def _treasures_verify(log):
+    grown = re.search(rf'\[treasure\][^\n]*uuid={_tr_txt["mother"]} [^\n]*(picked up|stored item|play picked up)', log)
+    if grown:
+        return f'the grown mother took part: {grown.group(0)[:200]}'
+    order = [rf'\[treasure\][^\n]*uuid={_tr_txt["child"]} [^\n]*picked up drop=',
+             rf'\[treasure\][^\n]*uuid={_tr_txt["child"]} [^\n]*stored item=']
+    at = 0
+    for pattern in order:
+        found = re.compile(pattern).search(log, at)
+        if not found:
+            return f'the child did not bring a treasure home: {pattern}'
+        at = found.end()
+    played = [who for who in ('child', 'baby')
+              if re.search(rf'\[treasure\][^\n]*uuid={_tr_txt[who]} [^\n]*play laid down display=[0-9a-f]', log)]
+    return None if played else 'neither child picked a kept treasure up to play and laid it down again'
+
+
+add('treasures', 'meadow', '孩子捡宝物回窝、叼着玩，亲油不动心', '寻宝是孩子的事',
+    '一家三口住在土丘洞里：亲油、子油和赤油，窝里摆着子油自己的一颗钻石，洞口外散着几样小东西。'
+    '看子油走出去叼起一样，拖回窝边放下；无聊时把自己的宝物叼起来高兴一会儿又放回去，赤油也会在窝里玩。亲油不去捡。',
+    '约 2 分钟', [
+        # A south-facing earth mound with a room behind a one-cell doorway: a home the family can own.
+        box(-4, 0, -8, 4, 2, 0, 'minecraft:dirt'), box(-4, 3, -8, 4, 3, 0, 'minecraft:grass_block'),
+        box(0, 0, 0, 0, 3, 0, 'minecraft:air'), box(-2, 0, -5, 2, 1, -1, 'minecraft:air'),
+        yk('reimu', 0, -2, 'tr_mother', uuid=_tr['mother'], label='亲油', yaw=0),
+        yk('reimu', .6, -1.2, 'tr_child', uuid=_tr['child'], label='子油', stage='child', yaw=0, lead=True, boldness=60,
+           intelligence=85, extra='YukkuriDailyLife:{Boredom:80}', kin=kin_of(Mother=_tr['mother'])),
+        yk('reimu', -1, -3, 'tr_baby', uuid=_tr['baby'], label='赤油', stage='baby', yaw=0, intelligence=85,
+           extra='YukkuriDailyLife:{Boredom:80}', kin=kin_of(Mother=_tr['mother'])),
+        kept_treasure('minecraft:diamond', 1.5, -3.5, _tr['child'], 'tr_kept'),
+        # Outside the doorway, inside the young one's tether round its mother.
+        item('minecraft:emerald', 1, 0, 1, 'tr_emerald', lasting=True),
+        item('minecraft:amethyst_shard', 1, -2, 1, 'tr_shard', lasting=True),
+        item('minecraft:quartz', 1, 1, 1, 'tr_quartz', lasting=True),
+    ], at_spawn=[home(who, 0, -1) for who in ('tr_mother', 'tr_child', 'tr_baby')], env=DAY, vantage=(0, 7, 180, 18),
+    reads=[('读子油', f'yukkuri status {sel("tr_child")} raw'), ('读亲油', f'yukkuri status {sel("tr_mother")} raw')],
+    smoke=dict(ticks=5000, verify=_treasures_verify,
+               expect=[r'\[treasure\][^\n]* stored item=', r'\[treasure\][^\n]* play picked up item='],
+               forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled']))
+
+
+# ---- MD-57: leaking as a physiological reaction, puddle life/rain wash, bystander reactions, scoundrel taunt pee ----
+_PEE_NAMES = ('mother', 'baby', 'sib_bold', 'sib_timid', 'stranger', 'scoundrel_mom', 'scoundrel_kid')
+_PEE_IDS = {name: uid('pee_reactions', name) for name in _PEE_NAMES}
+_PEE_TXT = {name: _uuid_text('pee_reactions', name) for name in _PEE_NAMES}
+
+
+def _verify_pee_reactions(window):
+    baby = _PEE_TXT['baby']
+    mother = _PEE_TXT['mother']
+    if not re.search(rf'\[leak\][^\n]*uuid={baby} [^\n]*result=flow\b', window):
+        return 'baby did not leak from the strong drop stimulus'
+    if not re.search(rf'\[needs\][^\n]*uuid={baby}[^\n]* puddle placed\b', window):
+        return 'no server-owned puddle was placed for the leaking baby'
+    if not re.search(r'\[needs\][^\n]* puddle removed id=\d+ reason=rain\b', window):
+        return 'rain did not wash away the ground puddle'
+    if not re.search(rf'\[leak\][^\n]*uuid={baby}[^\n]* self_reaction style=', window):
+        return 'leaker did not produce an age/character self reaction'
+    bystanders = re.findall(r'\[leak\][^\n]* bystander id=\d+ leaker=' + baby + r' role=(\w+) action=(\w+)', window)
+    seen_pairs = set(bystanders)
+    for role, action in (('MOTHER', 'CLEAN'), ('SIBLING', 'LAUGH'), ('SIBLING', 'SHRINK'), ('STRANGER', 'DISGUST')):
+        if (role, action) not in seen_pairs:
+            return f'missing expected bystander reaction {role}/{action}; got {sorted(seen_pairs)}'
+    if not re.search(rf'\[leak\][^\n]*uuid={mother}[^\n]* parent_care child={baby} clean=true puddle_wiped=\d+', window):
+        return 'mother did not follow up to care for baby and wipe the puddle'
+    if re.search(rf'\[needs\][^\n]*uuid={baby}[^\n]* puddle stepped\b', window):
+        return 'baby must not be disgusted by stepping in its own puddle'
+    if re.search(rf'\[needs\][^\n]*uuid={_PEE_TXT["scoundrel_mom"]}[^\n]* puddle stepped\b', window):
+        return 'scoundrel mother must not be disgusted by stepping in her own puddle'
+    return None
+
+
+add('pee_reactions', 'meadow', '漏尿水印、旁观者反应、雨水冲刷与粪油幼体撒尿挑衅', '嘘嘘生理反应与水滩',
+    '左边围栏里是灵梦一家与路人爱丽丝：赤油受惊落差漏尿后，看亲油过来安抚擦洗、嚣张手足嘲笑、胆小手足退缩、陌生油嫌弃；'
+    '右边是粪油母子：幼体面对走近的人类或对手可能故意朝对方撒尿挑衅。稍后转雨，地上水滩会迅速被雨水冲淡消失；也可以用湿布清理。',
+    '约 1 分钟看完漏尿、反应与雨水冲刷', [
+        *(box(x, 0, -4, x, 2, 4, 'minecraft:glass_pane[north=true,south=true]') for x in (-6, 2, 10)),
+        *(box(-6, 0, z, 10, 2, z, 'minecraft:glass_pane[east=true,west=true]') for z in (-4, 4)),
+        yk('reimu', -2.5, -1.0, 'pee_mother', uuid=_PEE_IDS['mother'], label='温厚母油', friendliness=85, attachment=85, self_control=65, boldness=50, yaw=0),
+        yk('reimu', -2.5, 0.5, 'pee_baby', stage='baby', uuid=_PEE_IDS['baby'], label='尿急赤油', kin=kin_of(Mother=_PEE_IDS['mother']),
+           urine=65, self_control=0, boldness=5, energy=15, lead=True, yaw=180),
+        yk('reimu', -4.2, 0.5, 'pee_sib_bold', stage='child', share=.25, uuid=_PEE_IDS['sib_bold'], label='嚣张手足', kin=kin_of(Mother=_PEE_IDS['mother']),
+           friendliness=15, boldness=85, self_control=20, attachment=20, yaw=-90),
+        yk('reimu', -0.8, 0.5, 'pee_sib_timid', stage='child', share=.25, uuid=_PEE_IDS['sib_timid'], label='胆小手足', kin=kin_of(Mother=_PEE_IDS['mother']),
+           friendliness=75, boldness=15, self_control=70, attachment=60, yaw=90),
+        yk('alice', -2.5, 2.5, 'pee_stranger', uuid=_PEE_IDS['stranger'], label='陌生油', friendliness=50, boldness=50, self_control=50, yaw=180),
+        yk('marisa', 5.5, -1.5, 'pee_scoundrel_mom', uuid=_PEE_IDS['scoundrel_mom'], label='粪油母油', friendliness=15, self_control=15, boldness=85, urine=72, yaw=0),
+        yk('marisa', 5.5, 0.8, 'pee_scoundrel_kid', stage='child', share=.30, uuid=_PEE_IDS['scoundrel_kid'], label='粪油幼体', kin=kin_of(Mother=_PEE_IDS['scoundrel_mom']),
+           urine=60, friendliness=10, self_control=10, boldness=85, attachment=20, yaw=0),
+    ], late=[
+        *(Retry(f'execute as {sel("pee_baby")} at @s run tp @s ~ ~2.5 ~', sel('pee_baby'), tries=1, first=t) for t in (15, 110, 210, 310)),
+        Retry('execute positioned ~5.5 ~ ~2.2 run yukkuri scenario tool_operator enter', sel('pee_scoundrel_kid'), tries=1, first=120),
+        Retry('weather rain', sel('pee_baby'), tries=1, first=520),
+        Retry('yukkuri scenario tool_operator leave', sel('pee_scoundrel_kid'), tries=1, first=660),
+    ], env=DAY, vantage=(1, 10, 180, 22), give=['mcyukkuri:wash_cloth'],
+    reads=[('读水滩与个体状态', 'yukkuri status @e[tag=scn,type=#mcylab:yukkuri,distance=..20]')],
+    smoke=dict(ticks=720, verify=_verify_pee_reactions,
+               expect=[r'\[leak\][^\n]*result=flow\b',
+                       r'\[needs\][^\n]* puddle placed\b',
+                       r'\[needs\][^\n]* puddle removed id=\d+ reason=rain\b'],
+               forbid=[r'\[body\][^\n]* death settled']))

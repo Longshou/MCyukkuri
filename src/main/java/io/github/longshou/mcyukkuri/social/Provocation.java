@@ -27,6 +27,7 @@ public final class Provocation {
             return "none";
         }
         GameplayLog.event(victim, "social", "jeer heard source={}", source.getUUID());
+        TauntPee.trySpray(source, victim);
         return victim.groupInteraction().defense().receive(source, true);
     }
 

@@ -337,14 +337,15 @@ console.log(JSON.stringify(previews));
             self.assertAlmostEqual(actor['actor']['emoteHeight'], .99)
             self.assertAlmostEqual(house['actor']['emoteHeight'], .47)
             self.assertGreater(house['actor']['voicePitch'], actor['actor']['voicePitch'])
-            self.assertGreater(self.pose(dict(op='leak', stage='baby', selfControl=50, stimulus='joy', seed=1,
+            self.assertGreater(self.pose(dict(op='leak', growth=0.0, selfControl=50, intensity=0.70, suddenness=0.55, joy=True, seed=1,
                                               pressure=65, bodyWidth=.15))['beat']['puddleAt'], 40)
-            probe = dict(op='leak', stage='adult', selfControl=50, stimulus='drop', seed=1,
-                         pressure=65, bodyWidth=actor['actor']['width'])
+            probe = dict(op='leak', growth=1.0, selfControl=0, boldness=20, energy=50, intensity=0.80, suddenness=0.90, seed=1,
+                         pressure=80, bodyWidth=actor['actor']['width'])
             leak = self.pose(probe)
-            self.assertEqual(leak['beat']['flowAt'], 8)
-            self.assertEqual(leak['beat']['puddleAt'], 38)
-            self.assertNotIn('beat', self.pose(dict(probe, stimulus='scare')))
+            self.assertIn('beat', leak)
+            self.assertTrue(6 <= leak['beat']['flowAt'] <= 10)
+            self.assertGreater(leak['beat']['puddleAt'], leak['beat']['flowAt'])
+            self.assertLess(self.pose(dict(probe, selfControl=100, boldness=90, intensity=0.30, pressure=20))['chance'], leak['chance'])
             self.assertEqual([leak['traceOpacity'][i] for i in (0, 600, 700, 800)], [255, 255, 128, 0])
             render = dict(op='render', id=actor['id'], action='idle', time=0, expression='side_teary', scale=1,
                           leakStream=True, outlet=actor['actor']['outlet'], paperCover=actor['actor']['paperAccessories'])
@@ -361,9 +362,9 @@ console.log(JSON.stringify(previews));
             puddle = self.pose(dict(event, reason='excited_leak', amount=leak['beat']['width']))
             self.assertEqual(puddle['texture'], 'textures/effects/leak_puddle.png')
             self.assertEqual(puddle['flights'], [])
-            self.assertEqual(puddle['traces'][0]['until'], 1838)
-            self.assertEqual([puddle['opacity'][i] for i in (1200, 1500, 1799)], [255, 128, 0])
-            self.assertAlmostEqual(puddle['traces'][0]['halfX'], .24)
+            self.assertEqual(puddle['traces'][0]['until'], 1238)
+            self.assertEqual([puddle['opacity'][i] for i in (600, 900, 1199)], [255, 128, 0])
+            self.assertAlmostEqual(puddle['traces'][0]['halfX'], leak['beat']['width'] * .5)
             filling = self.pose(dict(event, reason='vomit', amount=1))
             self.assertEqual(filling, self.pose(dict(event, reason='vomit', amount=1)))
             self.assertEqual(filling['texture'], 'textures/effects/leak_splat.png')

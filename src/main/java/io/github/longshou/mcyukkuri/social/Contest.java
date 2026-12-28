@@ -80,6 +80,10 @@ public final class Contest {
         void settle(YukkuriEntity body, boolean won, UUID rival);
         /** A prize whose two sides can only measure themselves by the size of a puff (a den's food against its thief). */
         default boolean puffOnly() { return false; }
+        /** Who may contest it: grown bodies, unless the prize is a child's. */
+        default boolean admits(YukkuriEntity body) { return body.family().adult(); }
+        /** A prize nobody may push or bite for. */
+        default boolean playOnly() { return false; }
         /** Crewmates {@code body} sees backing it now in this contest (0 for an ordinary prize). */
         default int backing(YukkuriEntity body, YukkuriEntity rival) { return 0; }
         /** The bout opens on its first tick: a prize whose puffer must free its mouth puts its stake down here. */
