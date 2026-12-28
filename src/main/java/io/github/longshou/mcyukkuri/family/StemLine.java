@@ -10,20 +10,23 @@ import net.minecraft.world.phys.Vec3;
 /** The drawn part of the full stalk (stem_growth.grow): the smoothed authored line cut at the grown fraction of its
  *  length. Each point keeps its final radius; within the tip taper behind the growing end it narrows to the tip radius. */
 public record StemLine(List<Vec3> points,double[] radii,double[] along,List<Vec3> full,double[] fullAlong){
-    private static final int SUBDIVISIONS=4;
+    private static final int SUBDIVISIONS=2;
     /** As steep as a weighed down stalk gets (radians below level). */
     private static final double STEEPEST=Math.toRadians(80);
 
     public static StemLine of(int count,float extension,float scale,float variation,YukkuriVariant parent){
-        var full=smooth(FamilyGeometry.arc(count,scale,variation,parent),SUBDIVISIONS);
+        return of(count,extension,scale,variation,parent,FamilyGeometry.Seat.CENTER);
+    }
+    public static StemLine of(int count,float extension,float scale,float variation,YukkuriVariant parent,FamilyGeometry.Seat seat){
+        var full=smooth(FamilyGeometry.arc(count,scale,variation,parent,seat),SUBDIVISIONS);
         int n=full.size();
         double[] s=new double[n];
         for(int k=1;k<n;k++)s[k]=s[k-1]+full.get(k).distanceTo(full.get(k-1));
-        double r0=FamilyGeometry.radius(count,0,variation)*scale,r1=FamilyGeometry.radius(count,1,variation)*scale;
+        var thick=FamilyGeometry.radii(count,scale,variation);double r1=thick[thick.length-1];
         double end=extension*s[n-1],taper=FamilyGeometry.tipTaper()*scale;
         List<Vec3> points=new ArrayList<>();List<Double> radii=new ArrayList<>(),along=new ArrayList<>();
         for(int k=0;k<n;k++){
-            double r=Mth.lerp(k/(double)(n-1),r0,r1);
+            int knot=Math.min(k/SUBDIVISIONS,thick.length-2);double r=Mth.lerp(k/(double)SUBDIVISIONS-knot,thick[knot],thick[knot+1]);
             if(s[k]<end){points.add(full.get(k));radii.add(r);along.add(s[k]);continue;}
             double w=(end-s[k-1])/(s[k]-s[k-1]);
             points.add(full.get(k-1).lerp(full.get(k),w));radii.add(Mth.lerp(w,radii.getLast(),r));along.add(end);
@@ -39,19 +42,33 @@ public record StemLine(List<Vec3> points,double[] radii,double[] along,List<Vec3
     }
     /** The full stalk of a ripe stem this many ticks after its first fruit let go. */
     public StemLine heavy(int count,float scale,float variation,YukkuriVariant parent,float ticks){
+        return heavy(count,scale,variation,parent,ticks,FamilyGeometry.Seat.CENTER);
+    }
+    public StemLine heavy(int count,float scale,float variation,YukkuriVariant parent,float ticks,FamilyGeometry.Seat seat){
         if(ticks<=StemDrop.HEAVY)return this;
-        var shares=new double[count];for(int i=0;i<count;i++)shares[i]=fraction(FamilyGeometry.socket(count,i,scale,variation,parent));
+        var shares=new double[count];for(int i=0;i<count;i++)shares[i]=fraction(FamilyGeometry.socket(count,i,scale,variation,parent,seat));
         var root=points.getFirst();var relative=points.stream().map(p->p.subtract(root)).toList();
         return new StemLine(wilt(root,relative,along,length(),radii,StemDrop.bend(shares,ticks)+StemDrop.shiver(count,ticks),STEEPEST),radii,along,full,fullAlong);
     }
     /** Where this fruit is the moment it lets go of the stalk that its and the others' weight bends, relative to her feet at the size of her body.
      *  {@code carried}: where her body's pose brings a point of the stalk; the fruit hangs straight down from there. */
     public static Vec3 release(int count,int index,float scale,float variation,YukkuriVariant parent,YukkuriVariant child,float birthScale,UnaryOperator<Vec3> carried){
-        var stalk=of(count,1,scale,variation,parent);float ticks=StemDrop.release(index);
-        var socket=stalk.heavy(count,scale,variation,parent,ticks).at(stalk.fraction(FamilyGeometry.socket(count,index,scale,variation,parent)));
-        var anchor=FamilyGeometry.hangingAnchor(child,birthScale);
-        return carried.apply(socket.add(FamilyGeometry.hangOffset(count,index,scale))).subtract(0,FamilyGeometry.pedicel(scale,child,birthScale)*StemDrop.stretch(index,ticks),0).subtract(anchor);
+        return release(count,index,scale,variation,parent,child,birthScale,carried,FamilyGeometry.Seat.CENTER);
     }
+    public static Vec3 release(int count,int index,float scale,float variation,YukkuriVariant parent,YukkuriVariant child,float birthScale,UnaryOperator<Vec3> carried,FamilyGeometry.Seat seat){
+        var stalk=of(count,1,scale,variation,parent,seat);float ticks=StemDrop.release(index);
+        var socket=stalk.heavy(count,scale,variation,parent,ticks,seat).at(stalk.fraction(FamilyGeometry.socket(count,index,scale,variation,parent,seat)));
+        var anchor=FamilyGeometry.hangingAnchor(child,birthScale);
+        return carried.apply(socket.add(FamilyGeometry.hangOffset(count,index,scale,seat))).subtract(0,FamilyGeometry.pedicel(count,index,scale,child,birthScale)*StemDrop.stretch(index,ticks),0).subtract(anchor);
+    }
+    /** The same stalk with its end pushed aside by this much, less and less toward the root. */
+    public StemLine pushed(double x,double y,double z){
+        var out=new ArrayList<Vec3>(points.size());double total=length();
+        for(int k=0;k<along.length;k++){double share=along[k]/total,most=share*Math.sqrt(share);out.add(points.get(k).add(x*most,y*most,z*most));}
+        return new StemLine(out,radii,along,full,fullAlong);
+    }
+    /** The two drawn points at the knot of this child (it is thicker and lighter there). */
+    public static int ring(int count,int index){return FamilyGeometry.knot(count,index)*SUBDIVISIONS;}
     public double length(){return fullAlong[fullAlong.length-1];}
     /** The point this share of the full length along what is drawn. */
     public Vec3 at(double share){return pointAt(points,along,share*length());}

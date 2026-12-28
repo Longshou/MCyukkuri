@@ -26,6 +26,7 @@ public final class Conditions {
 
     private final YukkuriEntity entity;
     private final Map<String, Float> loads = new HashMap<>();
+    private final Map<String, String> causes = new HashMap<>();
     private int activeMask;
     private int noticedMask;
     private int careTicks;
@@ -42,6 +43,7 @@ public final class Conditions {
     public boolean malnourished() { return active(MalnutritionRule.ID); }
     public boolean blocksConception() { return effects.blocksConception(); }
     public float load(String id) { return loads.getOrDefault(id, 0f); }
+    public String cause(String id) { return active(id) ? causes.getOrDefault(id, "") : ""; }
     public ConditionData.Effects effects() { return effects; }
 
     public void tick() {
@@ -104,6 +106,13 @@ public final class Conditions {
             if (entry.getValue() > 0f) entries.putFloat(entry.getKey(), entry.getValue());
         }
         if (!entries.isEmpty()) tag.put("Loads", entries);
+        if (!causes.isEmpty()) {
+            CompoundTag causeTags = new CompoundTag();
+            for (var entry : causes.entrySet()) {
+                if (active(entry.getKey()) && !entry.getValue().isEmpty()) causeTags.putString(entry.getKey(), entry.getValue());
+            }
+            if (!causeTags.isEmpty()) tag.put("Causes", causeTags);
+        }
         if (activeMask != 0) tag.putInt("Active", activeMask);
         if (careTicks > 0) tag.putInt("CareTicks", careTicks);
         return tag;
@@ -111,6 +120,7 @@ public final class Conditions {
 
     public void load(CompoundTag tag) {
         loads.clear();
+        causes.clear();
         activeMask = 0;
         careTicks = 0;
         if (tag != null && !tag.isEmpty()) {
@@ -118,6 +128,11 @@ public final class Conditions {
             for (String key : entries.getAllKeys()) {
                 float value = entries.getFloat(key);
                 if (Float.isFinite(value) && value > 0f) loads.put(key, value);
+            }
+            CompoundTag causeTags = tag.getCompound("Causes");
+            for (String key : causeTags.getAllKeys()) {
+                String value = causeTags.getString(key);
+                if (!value.isEmpty()) causes.put(key, value);
             }
             activeMask = tag.getInt("Active");
             careTicks = Math.max(0, tag.getInt("CareTicks"));
@@ -128,6 +143,7 @@ public final class Conditions {
             float load = Math.clamp(loads.getOrDefault(spec.id(), 0f), 0f, spec.max());
             if (load > 0f) loads.put(spec.id(), load); else loads.remove(spec.id());
             if (ConditionData.nextActive(spec, load, (activeMask & spec.mask()) != 0)) valid |= spec.mask();
+            else causes.remove(spec.id());
         }
         activeMask = valid;
         noticedMask = activeMask;
@@ -149,6 +165,15 @@ public final class Conditions {
         else loads.put(spec.id(), after);
         boolean wasActive = (activeMask & spec.mask()) != 0;
         boolean nowActive = ConditionData.nextActive(spec, after, wasActive);
+        if (nowActive) {
+            if (!wasActive || "status".equals(cause)
+                    || MalnutritionRule.CAUSE_EARLY_FALL.equals(cause)
+                    || MalnutritionRule.CAUSE_CROWDED_STALK.equals(cause) && !MalnutritionRule.CAUSE_EARLY_FALL.equals(causes.get(spec.id()))) {
+                if (cause != null && !cause.isEmpty()) causes.put(spec.id(), cause);
+            }
+        } else {
+            causes.remove(spec.id());
+        }
         if (nowActive != wasActive) {
             activeMask = nowActive ? (activeMask | spec.mask()) : (activeMask & ~spec.mask());
             GameplayLog.event(entity, "body", "condition {} {}->{} load={} cause={} nutrition={}",

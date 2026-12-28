@@ -6,8 +6,12 @@ package io.github.longshou.mcyukkuri.body;
  */
 public final class MalnutritionRule implements ConditionRule {
     public static final String ID = "malnutrition";
+    /** Developmental stunting causes kept on the active condition until good feeding clears it. */
+    public static final String CAUSE_EARLY_FALL = "early_fall", CAUSE_CROWDED_STALK = "crowded_stalk";
     /** Acute spike when a forced aftermath stem attaches (puts the bearer past {@code begins=20} immediately). */
     public static final float AFTERMATH_SPIKE = 24f;
+    /** Acute spike when a child survives an early fall or its mother's death at 80%+ own growth. */
+    public static final float EARLY_FALL_SPIKE = 30f;
     /** Duration (loaded ticks = 5 real minutes) that a {@code FINE} or {@code TREAT} meal boosts recovery. */
     public static final int CARE_BOOST_TICKS = 6000;
     /** Extra load above {@code begins} that poor food alone may reach (just past the line, never spiraling deeper). */
@@ -49,5 +53,15 @@ public final class MalnutritionRule implements ConditionRule {
     /** Strain from one stem draw cycle: spending below 50 nutrition drains gradually; any unpaid deficit hits hard. */
     public static float stemDrawSpike(float spent, float deficit, float nutritionAfter) {
         return (nutritionAfter < 50f ? Math.max(0f, spent) * 0.4f : 0f) + Math.max(0f, deficit);
+    }
+
+    /** Acute load for a child born from a crowded stalk or multi-stalk mother (always crosses onset, heals with good food). */
+    public static float crowdedStalkSpike(int stalkCount, int motherTotal) {
+        return Math.min(40f, 24f + 2f * Math.max(0, Math.max(stalkCount - 4, motherTotal - 5)));
+    }
+
+    /** Whether {@code cause} is a developmental stunting cause that routine hunger/poor-food ticks must not overwrite. */
+    public static boolean persistentCause(String cause) {
+        return CAUSE_EARLY_FALL.equals(cause) || CAUSE_CROWDED_STALK.equals(cause);
     }
 }
