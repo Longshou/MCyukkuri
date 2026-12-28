@@ -615,7 +615,8 @@ final class RenderPose implements Overlays.Contact {
             if (spec.has("travel")) frame.translate(new Vector3f(Rig.floats(spec.getAsJsonArray("travel"))));
             if (spec.has("yaw")) frame.rotateY((float) Math.toRadians(spec.get("yaw").getAsFloat()));
             if (hem == null || clock < hemClock) hem = new RaincoatShell.Swing();
-            raincoat.swing(hem, new Matrix4f(frame).invert().mul(hemFrame), clock - hemClock, spec.has("hangs") && spec.get("hangs").getAsBoolean());
+            float drawScale = spec.has("drawScale") ? spec.get("drawScale").getAsFloat() : 1f;
+            raincoat.swing(hem, new Matrix4f(frame).invert().mul(hemFrame), clock - hemClock, spec.has("hangs") && spec.get("hangs").getAsBoolean(), drawScale);
             hemClock = clock; hemFrame.set(frame);
         }
         return raincoat.build((vertex, out) -> out.set(belly > 0 ? grown(vertex) : skin(vertex)), world[root], raincoatShown(spec), false);

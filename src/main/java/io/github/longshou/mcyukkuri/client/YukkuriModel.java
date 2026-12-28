@@ -1787,7 +1787,7 @@ public final class YukkuriModel {
         }
         if(entry==null){entry=new CoatEntry();raincoatFits.put(entity,entry);}
         if(far)entry.swing.reset();
-        else raincoat.swing(entry.swing,entry.swingDelta(local,eye.x,eye.y,eye.z),(float)(now-entry.swingTime),hangs);
+        else raincoat.swing(entry.swing,entry.swingDelta(local,eye.x,eye.y,eye.z),(float)(now-entry.swingTime),hangs,scale);
         entry.swingTime=now;entry.hangs=hangs;entry.storePlace(local,eye.x,eye.y,eye.z);
         coated=raincoat.buildInto(this::skin,world[rootBone()],
                 index->!hairHidden(parts.get(index),hairLoss)&&(showNativeAcc||!accessoryPart(parts.get(index))),

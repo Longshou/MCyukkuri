@@ -48,18 +48,46 @@ class RaincoatFitTest {
         for (var value : drawn.getAsJsonArray("raincoat")) assertTrue(Float.isFinite(value.getAsFloat()), where + ": broken mesh");
     }
 
+    private static float minY(float[] mesh) {
+        float low = Float.MAX_VALUE;
+        for (int i = 0; i < mesh.length; i += FLOATS) low = Math.min(low, mesh[i + 1]);
+        return low;
+    }
+
+    private static RenderPose loadPose(String id) throws IOException {
+        var request = new JsonObject();
+        request.add("model", read("yukkuri/" + id + ".json"));
+        request.add("fit", read("yukkuri_presentation/placement_fit.json").getAsJsonObject("models").get(id));
+        request.add("revision", read("yukkuri_presentation/motion_corrections.json").getAsJsonObject("models").get(id));
+        return new RenderPose(request);
+    }
+
     @Test
     void nothingComesThroughTheCoatOnTheMove() throws IOException {
-        JsonObject fits = read("yukkuri_presentation/placement_fit.json").getAsJsonObject("models");
-        JsonObject motions = read("yukkuri_presentation/motion_corrections.json").getAsJsonObject("models");
         JsonObject living = read("yukkuri_presentation/living.json").getAsJsonObject("variants"), subspecies = read("yukkuri_presentation/subspecies.json");
         for (String id : MODELS) {
-            var request = new JsonObject();
-            request.add("model", read("yukkuri/" + id + ".json")); request.add("fit", fits.get(id)); request.add("revision", motions.get(id));
-            var pose = new RenderPose(request);
+            var pose = loadPose(id);
             var headwear = (living.has(id) ? living : subspecies).getAsJsonObject(id).getAsJsonArray("accessory_prefixes");
-            for (String clip : CLIPS) for (float time : new float[]{.15f, .5f, .9f})
-                covers(id + " " + clip + "@" + time, pose.draw(frame(clip, time, headwear, false, 0), null).data());
+            float clock = 0, travel = 0, yaw = 0;
+            for (String clip : CLIPS) {
+                for (float time : new float[]{.15f, .5f, .9f}) {
+                    clock += .05f;
+                    travel += clip.equals("hop") ? 4f : clip.equals("waddle") ? 1.6f : .6f;
+                    if (clip.equals("turn")) yaw += 9f;
+                    boolean hangs = clip.equals("be_cradled") || clip.equals("restrain");
+                    var request = frame(clip, time, headwear, false, 0);
+                    var spec = request.getAsJsonObject("raincoat");
+                    var way = new JsonArray();
+                    way.add(0); way.add(clip.equals("hop") && time < .6f ? 3f : 0f); way.add(-travel);
+                    spec.addProperty("clock", clock); spec.add("travel", way); spec.addProperty("yaw", yaw); spec.addProperty("hangs", hangs);
+                    var drawn = pose.draw(request, null);
+                    covers(id + " " + clip + "@" + time, drawn.data());
+                    var raw = drawn.data().getAsJsonArray("raincoat");
+                    var mesh = new float[raw.size()];
+                    for (int i = 0; i < mesh.length; i++) mesh[i] = raw.get(i).getAsFloat();
+                    assertTrue(minY(mesh) >= minY(drawn.vertices()) - .05f, id + " " + clip + "@" + time + ": coat below floor");
+                }
+            }
             var cut = pose.draw(frame("idle", 0, headwear, false, 0), null).data().getAsJsonObject("raincoat_fit");
             assertEquals(OPENINGS.getOrDefault(id.split("_")[0], 0), cut.get("openings").getAsInt(), id + " openings");
             assertEquals(id.startsWith("chen") ? 2 : 0, cut.get("pockets").getAsInt(), id + " ear pockets");
@@ -92,18 +120,22 @@ class RaincoatFitTest {
         }
     }
 
-    private static float[] coat(RenderPose pose, JsonArray headwear, String clip, float time, Float clock, float travel) { return coat(pose, headwear, clip, time, clock, travel, false); }
+    private static float[] coat(RenderPose pose, JsonArray headwear, String clip, float time, Float clock, float travel) { return coat(pose, headwear, clip, time, clock, 0, travel, 0, false); }
 
-    private static float[] coat(RenderPose pose, JsonArray headwear, String clip, float time, Float clock, float travel, boolean hangs) {
+    private static float[] coat(RenderPose pose, JsonArray headwear, String clip, float time, Float clock, float travel, boolean hangs) { return coat(pose, headwear, clip, time, clock, 0, travel, 0, hangs); }
+
+    private static float[] coat(RenderPose pose, JsonArray headwear, String clip, float time, Float clock, float travelY, float travelZ, float yaw, boolean hangs) {
         var request = frame(clip, time, headwear, false, 0);
         if (clock != null) {
             var spec = request.getAsJsonObject("raincoat"); var way = new JsonArray();
-            way.add(0); way.add(0); way.add(-travel); spec.addProperty("clock", clock); spec.add("travel", way); spec.addProperty("hangs", hangs);
+            way.add(0); way.add(travelY); way.add(-travelZ); spec.addProperty("clock", clock); spec.add("travel", way); spec.addProperty("yaw", yaw); spec.addProperty("hangs", hangs);
         }
-        var drawn = pose.draw(request, null).data();
+        var drawnObj = pose.draw(request, null);
+        var drawn = drawnObj.data();
         covers(clip + "@" + time, drawn);
         var raw = drawn.getAsJsonArray("raincoat"); var out = new float[raw.size()];
         for (int i = 0; i < out.length; i++) out[i] = raw.get(i).getAsFloat();
+        assertTrue(minY(out) >= minY(drawnObj.vertices()) - .05f, clip + "@" + time + ": coat below floor " + minY(out) + " vs " + minY(drawnObj.vertices()));
         return out;
     }
 
@@ -120,34 +152,46 @@ class RaincoatFitTest {
         return most;
     }
 
-    /** User 12-28: the coat is to go along as the body moves. A body that sets off leaves its hem behind for a moment; standing, it hangs as before, without a bounce. */
+    /** User 12-28/12-29: heavy oiled cloth follows late, swings out and settles in 1-2 beats; seen on walk, turn, hop/landing and lift; small on small bodies. */
     @Test
     void theHemComesAfterTheBodyAndComesToRest() throws IOException {
-        var request = new JsonObject();
-        request.add("model", read("yukkuri/chen.json"));
-        request.add("fit", read("yukkuri_presentation/placement_fit.json").getAsJsonObject("models").get("chen"));
-        request.add("revision", read("yukkuri_presentation/motion_corrections.json").getAsJsonObject("models").get("chen"));
-        var pose = new RenderPose(request);
+        var pose = loadPose("chen");
         var headwear = new JsonArray(); headwear.add("chen_hat_");
         float[] still = coat(pose, headwear, "idle", 0, null, 0);
         assertEquals(0, apart(still, coat(pose, headwear, "idle", 0, 0f, 0)), 1e-3f, "a coat just put on hangs still");
         float clock = 0, travel = 0, lag = 0;
         for (int i = 0; i < 6; i++) { clock += .05f; travel += 1.6f; lag = Math.max(lag, apart(still, coat(pose, headwear, "idle", 0, clock, travel))); }
-        assertTrue(lag > .03f && lag < .15f, "the hem lags subtly: " + lag);
-        float before = Float.MAX_VALUE;
-        for (int i = 0; i < 24; i++) {
-            clock += .05f;
-            float now = apart(still, coat(pose, headwear, "idle", 0, clock, travel));
-            if (i > 8) assertTrue(now < before + .005f, "it does not bounce: " + before + " " + now);
-            before = now;
-        }
-        assertTrue(before < .01f, "it comes to rest: " + before);
-        // lifted, the skirt no longer spread over the ground falls in against the body; set down it spreads again
+        assertTrue(lag > .18f && lag < .55f, "walk hem lag: " + lag);
+        float rest = Float.MAX_VALUE;
+        for (int i = 0; i < 20; i++) { clock += .05f; rest = apart(still, coat(pose, headwear, "idle", 0, clock, travel)); }
+        assertTrue(rest < .02f, "settles in 1-2 beats: " + rest);
+        // turn: lazy lag that settles cleanly
+        float yaw = 0, turnLag = 0;
+        for (int i = 0; i < 8; i++) { clock += .05f; yaw += 9f; turnLag = Math.max(turnLag, apart(still, coat(pose, headwear, "idle", 0, clock, 0, travel, yaw, false))); }
+        assertTrue(turnLag > .10f && turnLag < .50f, "turn hem lag: " + turnLag);
+        for (int i = 0; i < 20; i++) { clock += .05f; rest = apart(still, coat(pose, headwear, "idle", 0, clock, 0, travel, yaw, false)); }
+        assertTrue(rest < .02f, "turn settles: " + rest);
+        // lifted, the skirt falls in against the body; set down it spreads again
         float[] held = null;
-        for (int i = 0; i < 24; i++) { clock += .05f; held = coat(pose, headwear, "idle", 0, clock, travel, true); }
+        for (int i = 0; i < 24; i++) { clock += .05f; held = coat(pose, headwear, "idle", 0, clock, 0, travel, yaw, true); }
         assertTrue(hemWidth(held) < hemWidth(still) - .9f, "the skirt falls in: " + hemWidth(still) + " " + hemWidth(held));
-        for (int i = 0; i < 24; i++) { clock += .05f; held = coat(pose, headwear, "idle", 0, clock, travel, false); }
+        // hop up and landing while on ground vs tucked: measure pure vertical swing against each rest shape
+        float y = 0, hopLag = 0, landLag = 0;
+        for (int i = 0; i < 4; i++) { clock += .05f; y += 3.2f; hopLag = Math.max(hopLag, apart(held, coat(pose, headwear, "idle", 0, clock, y, travel, yaw, true))); }
+        for (int i = 0; i < 4; i++) { clock += .05f; y -= 3.2f; hopLag = Math.max(hopLag, apart(held, coat(pose, headwear, "idle", 0, clock, y, travel, yaw, true))); }
+        assertTrue(hopLag > .20f && hopLag < .95f, "airborne vertical swing bounded: " + hopLag);
+        for (int i = 0; i < 24; i++) { clock += .05f; held = coat(pose, headwear, "idle", 0, clock, 0, travel, yaw, false); }
         assertTrue(apart(still, held) < .03f, "and spreads again");
+        for (int i = 0; i < 4; i++) { clock += .05f; y -= 3.2f; coat(pose, headwear, "idle", 0, clock, y, travel, yaw, false); }
+        for (int i = 0; i < 6; i++) { clock += .05f; landLag = Math.max(landLag, apart(still, coat(pose, headwear, "idle", 0, clock, 0, travel, yaw, false))); }
+        assertTrue(landLag > .20f && landLag < .90f, "landing hem lag bounded: " + landLag);
+        // small body swings less than a full-sized one at the same world walking speed
+        var bean = loadPose("marisa_bean");
+        var beanHat = new JsonArray(); beanHat.add("marisa_hat_");
+        float[] beanStill = coat(bean, beanHat, "idle", 0, null, 0);
+        float beanClock = 0, beanTravel = 0, beanLag = 0;
+        for (int i = 0; i < 6; i++) { beanClock += .05f; beanTravel += 1.6f; beanLag = Math.max(beanLag, apart(beanStill, coat(bean, beanHat, "idle", 0, beanClock, beanTravel))); }
+        assertTrue(beanLag > .03f && beanLag < lag * .8f, "small body lag " + beanLag + " vs chen " + lag);
     }
 
     /** Game-side block transforms feed the same model-unit delta as RenderPose and keep exact cache stability far from spawn. */

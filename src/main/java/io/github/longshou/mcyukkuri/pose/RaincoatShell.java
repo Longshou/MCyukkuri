@@ -281,7 +281,7 @@ public final class RaincoatShell {
     private Matrix4f[] bones;
     private Swing swing;
     private Matrix4f swingDelta;
-    private float swingTime;
+    private float swingTime, swingScale = 1f;
     /** Null only for a model without a body. */
     private final RaincoatTailor tailor;
     private Snapshot sewn;
@@ -465,9 +465,10 @@ public final class RaincoatShell {
 
     /**
      * The next wrap's hem goes on from {@code swing}: {@code dt} seconds later, {@code delta} from the last frame's model space to this one's
-     * (null: it stood still). {@code hangs}: the body is off the ground, and the skirt no longer spread over it falls in against the body.
+     * in model units (null: it stood still). {@code hangs}: the body is off the ground, and the skirt no longer spread over it falls in against
+     * the body. {@code drawScale}: entity render scale so small bodies swing proportionally less.
      */
-    public void swing(Swing swing, Matrix4f delta, float dt, boolean hangs) {
+    public void swing(Swing swing, Matrix4f delta, float dt, boolean hangs, float drawScale) {
         float goal = hangs ? 1 : 0;
         swing.tuck = !swing.ready || dt < 0 || dt > SWING_GAP ? goal : goal + (swing.tuck - goal) * (float) Math.exp(-TUCK_RATE * dt);
         swing.goal = goal;
@@ -475,6 +476,7 @@ public final class RaincoatShell {
         this.swing = swing;
         swingDelta = delta;
         swingTime = dt;
+        swingScale = Math.max(.05f, drawScale);
     }
 
     /** The belly under the coat of the next wraps ({@code grown} 0..1, none at 0): the mesh of the ordinary body has one flat pane where it rounds. */
@@ -1238,8 +1240,9 @@ public final class RaincoatShell {
     }
 
     private static final int SECTORS = 12;
-    /** How quickly the hem comes after the body (radians a second), its damping, the share of the body's movement it feels (scaled to match the approved restrained film), how far it lags at most, and the frame gap after which it starts anew. */
-    private static final float SWING = 15, SWING_DAMP = .85f, SWING_FELT = .08f, SWING_MOST = .30f, SWING_GAP = .3f;
+    /** Heavy oiled cloth: moderate natural frequency (rad/s), lightly underdamped so it swings out and settles in 1-2 beats, share of motion felt, max lag (in body units), and reset gap. */
+    private static final float SWING = 12, SWING_DAMP = .50f, SWING_FELT = .20f, SWING_MOST = .75f, SWING_GAP = .3f;
+    private static final float SWING_SIZE_MIN = .35f, SWING_SIZE_MAX = 1.2f;
     /** How fast a skirt in the air falls in and one set down spreads again, and how much of its width it then has left. */
     private static final float TUCK_RATE = 7, TUCKED = .2f;
     private float tuck;
@@ -1256,6 +1259,8 @@ public final class RaincoatShell {
             s.ready = true;
             return;
         }
+        float size = Math.clamp(unit * swingScale, SWING_SIZE_MIN, SWING_SIZE_MAX);
+        float capD = 60f * unit;
         if (swingTime > 0) for (int k = 0; k < SECTORS; k++) {
             int at = k * 3;
             p.set(s.last[at], s.last[at + 1], s.last[at + 2]);
@@ -1266,9 +1271,9 @@ public final class RaincoatShell {
                 swingDelta.transformPosition(p); swingDelta.transformDirection(a); swingDelta.transformDirection(b); swingDelta.transformDirection(c);
             }
             hemAt(sector(k), s.last, at);
-            // the hem keeps its own speed while the body changes its
-            d.set(s.last[at], s.last[at + 1], s.last[at + 2]).sub(p).mul(SWING_FELT / swingTime);
-            if (d.length() > 60) d.normalize(60);
+            // the hem keeps its own speed while the body changes its; scaled by body size so small bodies swing less
+            d.set(s.last[at], s.last[at + 1], s.last[at + 2]).sub(p).mul(SWING_FELT * size / swingTime);
+            if (d.length() > capD) d.normalize(capD);
             b.sub(d).add(c);
             int steps = Math.max(1, (int) Math.ceil(swingTime * 120));
             float dt = swingTime / steps;
