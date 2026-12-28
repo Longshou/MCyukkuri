@@ -785,7 +785,8 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                 }
             }
             // Two walkers leaving the same nest at once: the farther one pauses briefly for closer ones (strict total order by distance² then id, capped once across all mates, skipped when urgent).
-            if(bedExitOrderSince>=0&&(now-bedExitOrderTick>2||actor.position().distanceToSqr(bedExitOrderAt)>.25)){
+            // The spent wait stays spent until it has got somewhere (or this crowd is long over): else it would wait, push for a moment and wait again.
+            if(bedExitOrderSince>=0&&(now-bedExitOrderTick>BED_HELD_PATIENCE||actor.position().distanceToSqr(bedExitOrderAt)>.25)){
                 bedExitOrderSince=bedExitOrderTick=-1000;
             }
             boolean urgentExitOrder=urgentNestExit(actor);
