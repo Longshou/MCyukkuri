@@ -72,9 +72,9 @@
       "art/source/standard-runtime/house_marisa/textures/": "677093cc5397aabbbdaeb1315fae244b9977f8ba8b493e088626d980dd6f2920",
       "art/source/standard-runtime/house_reimu/textures/": "80d8eb458337ca6909f86a19d3b47df0d309c3070c6d30e027909c8de01c2686",
       "scripts/": "e6a82b1993ac7a312b57c7cb239fcec57483f32d867cf4ac3ef24b3d40c3b5a4",
-      "src/main/resources/assets/mcyukkuri/textures/": "316cd006827d2c4bb2b2db8c7ae33ba34f213f7d4774a13b1092a1ded10b86cc",
-      "standards/yukkuri-library/expressions/": "1f5e280a4db0edd8f86992ca1c68886b15a78efe0bbe6e88933cf06d1a2f2f50",
-      "standards/yukkuri-library/presentation/": "561ab772c796d1f20aeec8e5c4f76b46299787814b97821d08aed750b70ee303",
+      "src/main/resources/assets/mcyukkuri/textures/": "ba437da9c2a45afdb0c6d0b5edbc70996585c5774ea2fca8db5ab2fb7d4df402",
+      "standards/yukkuri-library/expressions/": "24e0ebd41654dcc14325b1b81442ee782ac50f968afefb90886270a2a38bdbf5",
+      "standards/yukkuri-library/presentation/": "a06e23875ee7284165d752adc0c9b243a057ebd2d4502f94663f17cf4c34354c",
       "standards/yukkuri-library/presentation/placement-fit/": "1c0222a357425677a24c0b78002c97ce254eb0496b9ba4877e8ff6eefbfb1a1a",
       "standards/yukkuri-library/presentation/placement-fit/styles/": "e7ba124c44a7e64fa249bf4fe6add9553a35d56f90c46480436430894b4c4321",
       "standards/yukkuri-library/subspecies/rare-forms/": "22f1b00fbc78a5ffe0a5c92d243ebed9d2ec716b290568b5fd6d18ba49fd939e",
@@ -104,11 +104,11 @@
     "src/main/resources/assets/mcyukkuri/textures/entity/patchouli": "1f22908e86da",
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu": "1f22908e86da",
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu_bean": "1e22d5660cd5",
-    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu": "5dd9d0ab978f",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu": "1f22908e86da",
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu_face": "1e22d5660cd5",
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu_sparse": "1e22d5660cd5",
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa": "1f22908e86da",
-    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu": "5dd9d0ab978f"
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu": "1f22908e86da"
   },
   "producers": {
     "alice-appearance": "a6d23c47c44d55bf",

@@ -216,7 +216,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json": "ec31997bcc98ed012e534611de97bab33826f805",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/aquatic_basin_hat.json": "865589648913dfa4e13ec421ab0028074fa2b78e",
-      "standards/yukkuri-library/expressions/registry.json": "da6cdf54814121c3ffcd91af33e65f059f6a8ac4",
+      "standards/yukkuri-library/expressions/registry.json": "4a92f8eb662deddb9d97ddb7ec19432ab4dd9e36",
       "standards/yukkuri-library/interactions/braid-water-rescue/recipe.json": "2fa9118e2b0dc29029b972e4abecc53d215c9420",
       "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json": "a5b621db247a74492c3cc0e62dc0215fa4b3bdf9",
       "standards/yukkuri-library/interactions/toilet-contact/recipe.json": "7409a5e32adec1e9a7cb397b41caffe9b4fc2fab",
@@ -246,11 +246,11 @@
     "src/main/resources/assets/mcyukkuri/textures/entity/patchouli": "1f22908e86da",
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu": "1f22908e86da",
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu_bean": "1e22d5660cd5",
-    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu": "5dd9d0ab978f",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu": "1f22908e86da",
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu_face": "1e22d5660cd5",
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu_sparse": "1e22d5660cd5",
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa": "1f22908e86da",
-    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu": "5dd9d0ab978f",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu": "1f22908e86da",
     "src/main/resources/assets/mcyukkuri/textures/entity/remilia": "4ced2300a864",
     "src/main/resources/assets/mcyukkuri/yukkuri": "22bd7990c18f"
   },
@@ -262,7 +262,7 @@
   ],
   "input_slices": {
     "lore_recipe_slice": "102a899bdcad24ec7dd2f9958315b05ce43909075203292e791d14dd9c40b239",
-    "texture_names": "b001654599eb7c014441357d632f3637bfe98c93648689c1e14f73b5bd5e5541"
+    "texture_names": "e123969c4f373f91ee705f678dd0e1075dc697e04172bc761db59ab7ed607f34"
   },
   "output_slices": {
     "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "54e2a90eb3a4f20ea69e8932f950163cb6144c1289cdc1f02f8952692201d9bd"

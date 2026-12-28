@@ -6,13 +6,13 @@
   "code": {
     "scripts/asset_export_checks.py": "1f1ad82688b1eab135af612622ad35d9c6e4234a",
     "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a",
-    "standards/yukkuri-library/drafts/operation-tools/build.py": "cce2132c09602895ff76912a3d7dd8b8a19f22d7",
+    "standards/yukkuri-library/drafts/operation-tools/build.py": "4f4ac030ef8682e746219c4f326cbb5ee1171227",
     "standards/yukkuri-library/drafts/operation-tools/held.py": "51d76948f6c9362750d4871f78d0e6247655cc85",
     "standards/yukkuri-library/drafts/operation-tools/icons.py": "6646266b25c9d5adc4b4f69f36cbc89047888484"
   },
   "inputs": {
     "files": {
-      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "15f66d66758d0f1e2132b417c6d4d2e0c4982d5c",
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "0875f20dd591679562ddedf4f90911da9bb77d6f",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/subspecies.json": "d12891a057aabaedf15a052b37cbec617afe09d0",
       "standards/yukkuri-library/drafts/operation-tools/README.md": "03d5cc14e4092aef7c2ff66e79e45f160bc2a7f4",
@@ -30,7 +30,7 @@
   ],
   "reads": {
     "files": {
-      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "15f66d66758d0f1e2132b417c6d4d2e0c4982d5c",
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "0875f20dd591679562ddedf4f90911da9bb77d6f",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/subspecies.json": "d12891a057aabaedf15a052b37cbec617afe09d0"
     }
@@ -42,8 +42,8 @@
   "ledger": {
     "path": "art/props/operation-tools/manifest.json",
     "kind": "manifest_files",
-    "blob": "864663fc755a820cdf170dc58c56ca18618bba69",
-    "inputs_digest": "192861703581d2b283944ee0658b90ed81df72d4f1e56aab4f0f09ee3c5a1dc9",
-    "outputs_digest": "8ff9960d5cbae11518ee07a61d2d6fee590f3138d91f155bc078380681c54a52"
+    "blob": "1dcea5afa50e17f75aec4be0b61e23e69282b7fc",
+    "inputs_digest": "0b28ffce63085636373f017942b43e6e94b5b09fc19768e1e3b2a591a747cbfd",
+    "outputs_digest": "b86c72f02735bb63f53658181b60b257c8e28fc35b6701e0ea4ff028a080230f"
   }
 }
