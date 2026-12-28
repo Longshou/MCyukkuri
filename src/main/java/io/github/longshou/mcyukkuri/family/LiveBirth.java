@@ -642,7 +642,7 @@ final class LiveBirth extends Choreography {
         for(int sign:new int[]{1,-1}){
             var spot=SurfaceApproach.floor(c,m.position().add(forward.scale(m.getBbWidth()*.45)).add(side.scale(sign*(LiveBirthGeometry.footprint(m,o.liveBelly())+Occupancy.foot(c.getBbWidth())+.05))));
             if(spot!=null&&m.level().noCollision(c,c.getBoundingBox().move(spot.subtract(c.position()))))
-                return new GoTo("attend",c,spot,now()+NEST_GRACE).around(m).facing(SurfaceApproach.yaw(spot,LiveBirthGeometry.position(m,0)));
+                return new GoTo("attend",c,spot,now()+NEST_GRACE).around(m).facing(SurfaceApproach.yaw(spot,brood()==null?m.position():LiveBirthGeometry.position(m,0)));
         }
         return null;
     }
