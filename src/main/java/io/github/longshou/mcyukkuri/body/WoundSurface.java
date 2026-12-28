@@ -24,6 +24,7 @@ import io.github.longshou.mcyukkuri.pose.TrunkBow;
 import io.github.longshou.mcyukkuri.pose.Skin;
 import io.github.longshou.mcyukkuri.motor.geom.GeometryJson;
 import org.joml.Vector3f;
+import io.github.longshou.mcyukkuri.headwear.ShellHitGeometry;
 import io.github.longshou.mcyukkuri.headwear.WornHatGeometry;
 
 /** Immutable selected skin geometry, shared by server hit tests and client attachments. No client classes. */
@@ -55,7 +56,7 @@ public final class WoundSurface {
     private static final Set<String> REQUESTED=ConcurrentHashMap.newKeySet();
     private static final ExecutorService LOADER=Executors.newSingleThreadExecutor(r->{var t=new Thread(r,"yukkuri-wound-loader");t.setDaemon(true);return t;});
     /** Builds the surface of a body model present in the world off the tick thread, one model at a time; {@link #get} waits only for what is still loading. */
-    public static void warm(String id){if(REQUESTED.add(id))LOADER.execute(()->{try{get(id);}catch(RuntimeException e){REQUESTED.remove(id);}});}
+    public static void warm(String id){if(REQUESTED.add(id))LOADER.execute(()->{try{get(id);if(id.equals("marisa_tsumuri"))ShellHitGeometry.prop("accessory_marisa_tsumuri");}catch(RuntimeException e){REQUESTED.remove(id);}});}
     public static WoundSurface get(String id){return CACHE.computeIfAbsent(id,key->{
         try(var reader=open(key)){return new WoundSurface(key,new JsonReader(reader));}
         catch(IOException e){throw new UncheckedIOException(e);}
@@ -245,6 +246,11 @@ public final class WoundSurface {
     }
     public float[] bounds(){return tree.box.clone();}
     public boolean hasClip(String id){return clips.containsKey(id);}
+    /** Bone index by authored name, or -1 when absent. */
+    public int boneIndex(String name){
+        for(int i=0;i<bones.size();i++)if(bones.get(i).getAsJsonObject().get("name").getAsString().equals(name))return i;
+        return -1;
+    }
     /** Deep tissue follows the central body stretch, while the rim inherits its actual skin weights. */
     public int tissueBone(){
         for(int i=0;i<bones.size();i++)if(bones.get(i).getAsJsonObject().get("name").getAsString().equals("body_stretch"))return i;

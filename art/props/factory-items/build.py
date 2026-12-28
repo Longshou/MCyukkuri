@@ -1081,7 +1081,7 @@ def outputs():
     add_png('textures/item/anti_non_yukkuri_medicine.png', 'anti_non_yukkuri_medicine.png', med_sprite)
     files[ASSETS / 'models/item/anti_non_yukkuri_medicine.json'] = _json_bytes(_item_generated('anti_non_yukkuri_medicine'))
 
-    # 5. sweet_lure_box (sprite + 5 block models + blockstate + loot table)
+    # 5. sweet_lure_box (sprite + 5 block models + blockstate)
     lure_sprite = _draw_sweet_lure_box_sprite()
     check_sprite_image('sweet_lure_box', lure_sprite)
     add_png('textures/item/sweet_lure_box.png', 'sweet_lure_box.png', lure_sprite)
@@ -1113,16 +1113,6 @@ def outputs():
                 }
 
     files[ASSETS / 'blockstates/sweet_lure_box.json'] = _json_bytes({'variants': lure_variants})
-    files[RUN / 'data/mcyukkuri/loot_table/blocks/sweet_lure_box.json'] = _json_bytes({
-        'type': 'minecraft:block',
-        'pools': [
-            {
-                'rolls': 1,
-                'entries': [{'type': 'minecraft:item', 'name': 'mcyukkuri:sweet_lure_box'}],
-                'conditions': [{'condition': 'minecraft:survives_explosion'}],
-            }
-        ],
-    })
 
     # 6. Native rounded hairless Yukkuri Manju ground blocks (particle-only JSON; BER renders rounded hairless mesh)
     for base in ('small_yukkuri_manju', 'large_yukkuri_manju'):

@@ -66,7 +66,7 @@ public final class ModItems {
     /** Stackable repair material accepted by a shattered individual of the same accessory kind. */
     public static final DeferredItem<AccessoryShardItem> ACCESSORY_SHARD = ITEMS.register("accessory_shard", () -> new AccessoryShardItem(new Item.Properties()));
     public static final DeferredItem<JunkHeadwearItem> JUNK_HEADWEAR = ITEMS.register("junk_headwear", () -> new JunkHeadwearItem(new Item.Properties()));
-    public static final DeferredItem<AccessoryItem> MARISA_SHELL = ITEMS.register("marisa_shell", () -> new AccessoryItem(new Item.Properties()));
+    public static final DeferredItem<AccessoryItem> MARISA_SHELL = ITEMS.register("marisa_shell", () -> new AccessoryItem(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<Item> TOY = ITEMS.register("yarn_ball", () -> new RollingToyItem(new Item.Properties().stacksTo(16)));
     public static final DeferredItem<SupplyItem> WASTE = ITEMS.register("yukkuri_waste",()->new SupplyItem(new Item.Properties()));
     public static final DeferredItem<SupplyItem> FOOD_SCRAP=ITEMS.register("food_scrap",()->new SupplyItem(new Item.Properties()));
