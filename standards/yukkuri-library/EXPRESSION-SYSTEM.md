@@ -42,7 +42,6 @@
 | 期待到极点 | 放大到 11×11，金色星星 | `eye.sparkle` |
 | 看不起、得意 | 平眼皮盖住上面三行，亮点保留 | `eye.smug_lidded` |
 | 懒得回嘴 | 平眼皮、眼珠朝前、没有亮点 | `eye.dead_fish` |
-| 灵胖赌气 | 平眼皮、眼珠转向下边一侧，只给灵胖 | `eye.sulk_aside` |
 | 挨了打偷看 | 一只挤着、一只睁开，最多一秒 | `eye.one_shut` |
 | 累坏了 | 软眼皮往外耷、小亮点；眼下一道肤色的淡印子 `tear.tired_open`、`tear.tired_high` | `eye.lid_heavy`、`eye.down_soft`、`eye.up_soft` |
 | 笑、睡、挤 | 闭成一条线 | `eye.happy`、`eye.sleep`、`eye.squeeze` |
@@ -52,6 +51,8 @@
 喘气的标准嘴是竖长的圆口：`mouth.yawn_open` 与 `mouth.small_slack_open` 两拍一吸一呼（用户 12-27）。只是累了、热了用不带泪的三张 `winded_open`、`winded_heavy`、`winded_squeeze`，由 `Breathe.face` 按剩下的体力选；`teary_pant`（嘴下两截线是喘出的气）只给疼、怕和溺水。
 
 营养不良只有一个样子（干皱皮第二级，`dry_face.py`）：眼睛半睁，脸边不画皱褶。
+
+灵胖不用这一家的眼睛：它的灵魂是自己的眼睛和皱纹（用户 2026-12-28 通过，卡 `fat-reimu-face-r1`），只画几张关键脸，其余表情按表取最近的一张，画法和表在[灵胖的脸](body-standard/features/deibu-mature/README.md)。新增标准脸时要在那张表里给它选一张，漏了导出会报错。
 
 不做：斜切的上眼皮、方或细长的瞳、缩小的瞳、去掉亮点（失神、濒死、尸体、“无话可说”除外）、瞳四周一圈白（像麻将牌）。
 
@@ -143,13 +144,13 @@
 
 ## 8. 现用的脸在图上
 
-152 张标准脸（不算含泪的第二帧）里，表达心情的按格子排；身体状态、失神、尸体与专属脸不在图上。
+151 张标准脸（不算含泪的第二帧）里，表达心情的按格子排；身体状态、失神、尸体与专属脸不在图上。
 
 | | 冲上去 | 退开 | 垮下来 | 平平的 | 高兴 |
 | --- | --- | --- | --- | --- | --- |
 | 强 | `angry_stare` `guard_roar` `indignant_start` `puff_open` `puff` `impact` | `surprise` `horrified` `forced_smile_stiff` | `cry` `open_cry` `broken_howl` `broken_swim` `blank_cry` `pin_cry` `tongue_cry` `pressed_cry` `squeezed_cry_tears` `impact_teary` `begging_mercy` `one_eye_peek` `puff_teary` `teary_tongue` | | `sparkle` `happy` `flushed_smile` `flushed_tongue` `gloating` |
 | 中 | `angry` `jaw_drag` `jaw_wave` `guard_tremble` `sneer` `cold_look` `envy` | `anxious_wait` `search_here` `search_there` `dread_for` `forced_smile_teary` `bluster` `drawn_recoil` `drawn_peek` `drawn_frown` 与四张难吃脸 | `teary` `teary_frown` `side_teary` `squeezed_frown` `blank_frown` `pressed_teary` `humiliated` `holding_tears` `forlorn` `endure` `landing` `teary_pant` `forced_smile_pain` | `open_drool` `food_squeal` `starved_white` | `open_smile` `good_loser` `proud_beam` `smug` `teary_smile` `birth_await` `birth_await_moved` |
-| 弱 | `down_angry` `admonish` `gruff_care` `sulky_loser` `hmph` `annoyed` `speechless` `impatient` `grumpy_wake` | `confused_small` `concerned` `confused` `look_down` `blank_confused` `distaste` `wary_turned` `wary_squint` `fawn_stiff` `fawn_aside` `feigned_innocence` `blurted_clamp` `pleased_aside` | `disappointed` `ashamed` `caught_mouthful` | `neutral` `thinking` `curious` `listening` `look_up_curious` `pursed` `mouth_full` `shy_peek` | `closed_smile` `satisfied` `quiet_content` `fond_look` `relieved` 生完孩子的七张 `birth_glad_*` |
+| 弱 | `down_angry` `admonish` `gruff_care` `hmph` `annoyed` `speechless` `impatient` `grumpy_wake` | `confused_small` `concerned` `confused` `look_down` `blank_confused` `distaste` `wary_turned` `wary_squint` `fawn_stiff` `fawn_aside` `feigned_innocence` `blurted_clamp` `pleased_aside` | `disappointed` `ashamed` `caught_mouthful` | `neutral` `thinking` `curious` `listening` `look_up_curious` `pursed` `mouth_full` `shy_peek` | `closed_smile` `satisfied` `quiet_content` `fond_look` `relieved` 生完孩子的七张 `birth_glad_*` |
 
 **空的地方**：小惊喜（高兴只有星星眼一张够强）。伤心的强档最挤，十张里七张是张嘴大哭。
 

@@ -2791,47 +2791,6 @@
    ],
    "desc": "arched lip over a small quivering dent; reads as about to cry and holding it"
   },
-  "eye.sulk_aside": {
-   "slot": "eye",
-   "files": [
-    "b31b46b047f6ff7b64f2",
-    "b31b46b047f6ff7b64f2"
-   ],
-   "fits": [
-    "sulk"
-   ],
-   "intensity": [
-    1,
-    1
-   ],
-   "forbid": [
-    "delight",
-    "glad",
-    "rapture",
-    "terror"
-   ],
-   "desc": "flat lid, iris turned down and away on both eyes; the chubby reimu refusing to look at the winner"
-  },
-  "mouth.pout_lip": {
-   "slot": "mouth",
-   "files": [
-    "8b28f6334b25729c7823"
-   ],
-   "fits": [
-    "sulk"
-   ],
-   "intensity": [
-    1,
-    1
-   ],
-   "forbid": [
-    "content",
-    "delight",
-    "glad",
-    "playful"
-   ],
-   "desc": "wide drooping lip with a short line under it; the sulking lip of the chubby reimu"
-  },
   "blush.pallor": {
    "slot": "blush",
    "files": [

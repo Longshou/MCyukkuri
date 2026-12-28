@@ -456,14 +456,211 @@ def clearance(count, step):
     return worst, failures, soft
 
 
+def orient_seat(v, turn_deg, pitch_deg):
+    """FamilyGeometry.Seat.orient: pitch around X (matching Axis.XP.rotationDegrees), then yaw -turn around Y."""
+    a = math.radians(pitch_deg)
+    ca, sa = math.cos(a), math.sin(a)
+    y1 = v[..., 1]*ca - v[..., 2]*sa
+    z1 = v[..., 1]*sa + v[..., 2]*ca
+    t = math.radians(-turn_deg)
+    ct, st = math.cos(t), math.sin(t)
+    return np.stack([v[..., 0]*ct + z1*st, y1, -v[..., 0]*st + z1*ct], axis=-1)
+
+
+def _sample_track(keys, t):
+    if len(keys) == 1 or t <= keys[0][0]:
+        return np.asarray(keys[0][1:], float)
+    if t >= keys[-1][0]:
+        return np.asarray(keys[-1][1:], float)
+    for k in range(len(keys)-1):
+        t0, t1 = keys[k][0], keys[k+1][0]
+        if t <= t1:
+            w = (t-t0)/max(1e-12, t1-t0)
+            return np.asarray(keys[k][1:], float)*(1-w) + np.asarray(keys[k+1][1:], float)*w
+    return np.asarray(keys[-1][1:], float)
+
+
+def _euler_mat(deg):
+    rx, ry, rz = np.radians(deg)
+    cx, sx = math.cos(rx), math.sin(rx)
+    cy, sy = math.cos(ry), math.sin(ry)
+    cz, sz = math.cos(rz), math.sin(rz)
+    Rx = np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]])
+    Ry = np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]])
+    Rz = np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]])
+    return Rz @ Ry @ Rx
+
+
+def check_root_binding(G):
+    """Verify the bound forehead root tracks the posed forehead skin vertex within 0.5 model units across all clips and stalk-carrying kinds."""
+    mc = read(P.ASSETS/'yukkuri_presentation/motion_corrections.json')
+    stalk_kinds = ['reimu', 'marisa', 'chen', 'alice', 'patchouli', 'remilia', 'flandre', 'myon']
+    bad = []
+    worst_all = 0.0
+    for kind in stalk_kinds:
+        model = read(P.ASSETS/f'yukkuri/{kind}.json')
+        root_pt = np.asarray(G.recipe['variants'][kind]['root'], float)
+        verts = np.asarray(model['vertices'], float).reshape(-1, 8)[:, :3]
+        weights = model['weights']
+        bones = model['bones']
+        best_d, best_v = 1e9, -1
+        for p in model['parts']:
+            pn = p['name']
+            if not (pn in ('rounded_body_surface', 'predator_body_surface', 'hair_cap', 'chen_cap') or 'hair_cap' in pn):
+                continue
+            pts = verts[p['start']:p['start']+p['count']]
+            if len(pts) == 0:
+                continue
+            dists = np.linalg.norm(pts - root_pt, axis=1)
+            j = int(dists.argmin())
+            if dists[j] < best_d:
+                best_d, best_v = float(dists[j]), p['start']+j
+        b0, b1, t = weights[best_v]
+        clips = dict(model.get('clips', {}))
+        extra = mc.get('models', {}).get(kind, {}).get('clips', {})
+        clips.update(extra)
+        # Check exact forehead-bind offset vs true skinned forehead vertex across every clip.
+        idle_tracks = clips.get('idle', {}).get('tracks', [])
+        bone_parents = [b['parent'] for b in bones]
+        bone_pivots = [np.asarray(b['pivot'], float) for b in bones]
+        needed = set()
+        for bi in (b0, b1):
+            cur = bi
+            while cur >= 0:
+                needed.add(cur)
+                cur = bone_parents[cur]
+        chain_order = sorted(needed)
+        def eval_world(cname, tm):
+            pose = {}
+            for clip, at in ((idle_tracks, 0.0), (clips[cname].get('tracks', []), tm)):
+                for tr in clip:
+                    if tr['bone'] in needed:
+                        pose.setdefault(tr['bone'], {})[tr['channel']] = _sample_track(tr['keys'], at)
+            W = {}
+            for bi in chain_order:
+                p = pose.get(bi, {})
+                m = np.eye(4)
+                rot = _euler_mat(p['rotation']) if 'rotation' in p else np.eye(3)
+                scl = np.asarray(p['scale'], float) if 'scale' in p else np.ones(3)
+                m[:3, :3] = rot * scl
+                pv = bone_pivots[bi]
+                pos = np.asarray(p['position'], float) if 'position' in p else np.zeros(3)
+                m[:3, 3] = pv + pos - m[:3, :3] @ pv
+                par = bone_parents[bi]
+                W[bi] = W[par] @ m if par >= 0 else m
+            return W
+        rest_v = verts[best_v]
+        kind_worst = 0.0
+        for cname, cdata in clips.items():
+            if cname.startswith('anatomy_'):
+                continue
+            dur = float(cdata.get('duration', 0))
+            times = [0.0] if dur <= 0 else np.linspace(0.0, dur, 5)
+            for tm in times:
+                W = eval_world(cname, float(tm))
+                v_h = np.r_[rest_v, 1.0]
+                r_h = np.r_[root_pt, 1.0]
+                p_skin = (W[b0] @ v_h)[:3]*(1-t) + (W[b1] @ v_h)[:3]*t
+                p_anchor = (W[b0] @ r_h)[:3]*(1-t) + (W[b1] @ r_h)[:3]*t
+                R_skin = W[b0][:3, :3]*(1-t) + W[b1][:3, :3]*t
+                p_expected = p_skin + R_skin @ (root_pt - rest_v)
+                drift = float(np.linalg.norm(p_anchor - p_expected))
+                if drift > kind_worst:
+                    kind_worst = drift
+                if drift > 0.5:
+                    bad.append((kind, cname, round(float(tm), 2), round(drift, 3)))
+        worst_all = max(worst_all, kind_worst)
+        print(f'root-bind {kind}: max_drift={kind_worst:.4f} px over {len(clips)} clips (bind={bones[b0]["name"]},{bones[b1]["name"]},{t:.2f})')
+    return worst_all, bad
+
+
+def check_seats(G):
+    """Verify multi-stalk seats share one forehead spot (span <= 2 px), fan out (middle higher), and stay clear."""
+    seats_map = G.stem_data['seats']
+    C = Checker(G)
+    bad = []
+    for n_str in ('1', '2', '3'):
+        rows = seats_map[n_str]
+        rights = [r[0] for r in rows]
+        span = max(rights) - min(rights)
+        if span > 2.0 + 1e-6:
+            bad.append(f'{n_str}-stalk root span {span:.2f} > 2.0 px')
+    for n_str, combos in (('2', [(1, 1), (1, 3), (3, 1), (3, 3), (2, 2)]),
+                          ('3', [(1, 1, 1), (1, 3, 1), (3, 1, 1), (1, 1, 3), (2, 2, 2)])):
+        seats = seats_map[n_str]
+        if n_str == '3' and not (seats[2][2] > seats[0][2] and seats[2][2] > seats[1][2]):
+            bad.append(f'3-stalk middle pitch {seats[2][2]} must exceed side pitches {seats[0][2]}, {seats[1][2]}')
+        wm = wp = 0.0
+        min_tip = 9e9
+        ahead = G.stem_data['pedicel']['forward']
+        for mother in ('reimu', 'marisa'):
+            solid = C.mother(mother)
+            vmeta = G.recipe['variants'][mother]
+            for counts in combos:
+                tot = sum(counts)
+                for ripe in (False, True):
+                    placed = []
+                    for count, seat in zip(counts, seats):
+                        right, turn, pitch = seat
+                        made = G.made(count)
+                        upper = max(0.10, largest(count))
+                        raw = 0.186 - 0.020*(count-1) - 0.009*max(0, tot-count)
+                        sz = max(0.10, min(upper, min(raw, upper - 0.004)))
+                        pts = np.asarray(made['points'], float)
+                        out = np.clip(pts[:, 1]/vmeta['clearance_rise'], 0, 1)*vmeta['depth_clearance']
+                        rel = pts - np.c_[0*out, 0*out, out]
+                        root = np.asarray(vmeta['root'], float) + np.array([right, 0.0, 0.0])
+                        line = root + orient_seat(rel, turn, pitch)
+                        if ripe:
+                            along = np.r_[0, np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))]
+                            line = wilt(line[0], line-line[0], along, along[-1], np.zeros(len(line)), math.radians(G.recipe['drop']['bend']), math.radians(80))
+                        fruits = []
+                        for i, sock in enumerate(made['sockets']):
+                            side = made['side'][i]
+                            hd = np.zeros(3) if side == 0 else np.array([side*math.sqrt(1-ahead*ahead), 0.0, -ahead])*made['reach'][i]
+                            hd = orient_seat(hd, turn, 0.0)
+                            a = G.anchor('reimu', sz)
+                            drop = made['drop'][i] + (G.hang_clear('reimu', sz) - a[1])
+                            fruits.append((line[sock]+hd-np.array([0.0, drop, 0.0])-a, sz))
+                        placed.append((line, fruits))
+                    for si in range(len(placed)):
+                        for sj in range(si+1, len(placed)):
+                            min_tip = min(min_tip, float(np.linalg.norm(placed[si][0][-1]-placed[sj][0][-1])))
+                            for b1, s1 in placed[si][1]:
+                                p1 = C.points['reimu']*s1 + b1
+                                lo1, hi1 = p1.min(0), p1.max(0); c1, h1 = (lo1+hi1)/2, (hi1-lo1)/2*0.85
+                                for b2, s2 in placed[sj][1]:
+                                    p2 = C.points['reimu']*s2 + b2
+                                    lo2, hi2 = p2.min(0), p2.max(0); c2, h2 = (lo2+hi2)/2, (hi2-lo2)/2*0.85
+                                    ov = np.minimum(c1+h1, c2+h2) - np.maximum(c1-h1, c2-h2)
+                                    wp = max(wp, float(max(0.0, ov.min())))
+                        for b1, s1 in placed[si][1]:
+                            wm = max(wm, float(solid.depth(C.points['reimu']*s1 + b1).max()))
+        print(f'seats {n_str}: span={max(r[0] for r in seats)-min(r[0] for r in seats):.2f}px min_tip={min_tip:.2f}px worst_mother={wm:.2f} worst_pair={wp:.2f}')
+        if min_tip < 2.5:
+            bad.append(f'{n_str}-stalk min_tip {min_tip:.2f} < 2.5 px')
+        if wm > 0.15:
+            bad.append(f'{n_str}-stalk worst_mother {wm:.2f} > 0.15 px')
+        if wp > 0.15:
+            bad.append(f'{n_str}-stalk worst_pair {wp:.2f} > 0.15 px')
+    return bad
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--check', action='store_true', help='accepted for scripts/export.py; the script never writes and always exits non-zero on a failure')
     ap.add_argument('--step', type=float, default=0.01)
     args = ap.parse_args()
-    misordered = order(Growth())
+    G = Growth()
+    misordered = order(G)
     for row in misordered:
         print('ORDER count/mother/variance/index emerges', row[4], 'before stalk and pedicel are done at', row[5], row[:4])
+    root_worst, root_bad = check_root_binding(G)
+    for row in root_bad[:10]:
+        print('ROOT-DRIFT', row)
+    seat_bad = check_seats(G)
+    for msg in seat_bad:
+        print('SEAT-FAIL', msg)
     worst, failures, soft = {}, {}, {}
     with ProcessPoolExecutor(5) as pool:
         for found in pool.map(clearance, range(1, 6), [args.step]*5):
@@ -475,8 +672,10 @@ def main():
         for key, rec in sorted(table.items()):
             print(label, *key, 'worst', round(rec['worst'], 2), 'p', rec['p'], 'at variance/birth/kind/p', rec['at'])
     print('order', 'ok' if not misordered else f'{len(misordered)} fruit too early')
+    print('root-binding', f'ok (max={root_worst:.4f}px)' if not root_bad else f'{len(root_bad)} drifted >0.5px')
+    print('multi-seats', 'ok' if not seat_bad else f'{len(seat_bad)} failures')
     print('clearance', 'ok' if not failures else f'{len(failures)} failing groups')
-    if failures or misordered:
+    if failures or misordered or root_bad or seat_bad:
         raise SystemExit(1)
 
 

@@ -14,7 +14,7 @@ import net.neoforged.neoforge.common.util.FakePlayer;
  * ({@code FirstPersonDirector}). Only the hidden recording client ever runs so; everywhere else the owner is a fake player acting at once.
  */
 public final class OperatorHands {
-    public enum Press { WHEEL, USE, SQUEEZE, EASE, TAP, ITEM }
+    public enum Press { WHEEL, USE, SQUEEZE, EASE, TAP, ITEM, CUT, PROFILE }
 
     /** One thing asked of the hands: {@code key} names the wheel's entry. */
     public record Request(Press press, String key, int targetId) {}
@@ -46,6 +46,10 @@ public final class OperatorHands {
     }
 
     static void useItem(YukkuriEntity target) { ASKED.add(new Request(Press.ITEM, "", target.getId())); }
+
+    static void cut(YukkuriEntity target, String site) { ASKED.add(new Request(Press.CUT, site, target.getId())); }
+
+    static void profile(YukkuriEntity target) { ASKED.add(new Request(Press.PROFILE, "profile", target.getId())); }
 
     /** A real player's own client has to hear where the script has put it; a fake one has none. */
     static void placed(ServerPlayer player) {

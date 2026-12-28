@@ -231,6 +231,13 @@ public enum StatusKey {
         y.conditions().setLoad(io.github.longshou.mcyukkuri.body.MalnutritionRule.ID, v, "status");
         return null;
     }),
+    MALNUTRITION_CAUSE("health", "malnutrition_cause", 0, y -> y.conditions().cause(io.github.longshou.mcyukkuri.body.MalnutritionRule.ID), (y, raw) -> {
+        if (!y.conditions().malnourished()) return "malnutrition not active";
+        if (!raw.isEmpty() && !raw.equals("status") && !raw.equals("hunger")
+                && !io.github.longshou.mcyukkuri.body.MalnutritionRule.persistentCause(raw)) return "unknown cause";
+        y.conditions().setCause(io.github.longshou.mcyukkuri.body.MalnutritionRule.ID, raw);
+        return null;
+    }),
     // ---- marks (appearance) -----------------------------------------------------------------------------------
     FACE_MARKS("marks", "face", 0, y -> y.body().faceMarks(), (y, raw) -> {
         if (!raw.equals("true") && !raw.equals("false")) return "true or false";
@@ -274,9 +281,12 @@ public enum StatusKey {
         var b = y.family().brood();
         return b == null ? 0 : b.elapsed;
     }, null),
+    STALK_COUNT("reproduction", "stalk_count", 0, y -> y.family().attachedStalks(), null),
     /** Active aftermath stem carrying: 0 none, 1 carrying. Chronic depletion lives in {@code Conditions}. */
     DRAIN_STAGE("reproduction", "drain_stage", 0, YukkuriEntity::aftermathDrain, null),
     STERILE("reproduction", "sterile", 0, y -> y.family().sterile(), null),
+    STALK_CUT("reproduction", "stalk_cut", 0, y -> y.family().stalkCut(), null),
+    BELLY_CUT("reproduction", "belly_cut", 0, y -> y.family().bellyCut(), null),
     BIRTH_BLOCK("reproduction", "birth_block", 20, y -> y.family().birthBlock(), null),
     /** How this newborn's birth ended: outcome (HAT, CUSHION, GROUND, WATER), push strength and distance from the planned landing point. */
     BIRTH_LANDING("childhood", "birth_landing", 0, y -> y.family().landingStatus(), null),
@@ -300,6 +310,7 @@ public enum StatusKey {
     STAGE_LEFT_TICKS("growth", "stage_left_ticks", 100, y -> y.family().stageRemainingTicks(), null),
     LIFESPAN_TICKS("growth", "lifespan_ticks", 0, y -> y.family().lifespan(), null),
     ELDER("growth", "elder", 0, y -> y.family().elder(), null),
+    ADULT_SCALE("growth", "adult_scale", 0, y -> Math.round(y.family().adultScale() * 1000) / 1000f, null),
     SCALE("growth", "scale", 0, y -> Math.round(y.growthScale() * 100) / 100f, null),
     // ---- identity ---------------------------------------------------------------------------------------------
     SPECIES("identity", "species", 0, y -> y.getVariant().assetId(), null),

@@ -15,6 +15,8 @@ from PIL import Image
 import build
 from species import registry, LABELS, ASSETS
 from dry_face import WORN, apply_style, body_skin, face_boxes
+sys.path.insert(0,str(build.ROOT/'standards/yukkuri-library'))
+from character_appearance import own_faces
 
 HERE=build.HERE;ROOT=build.ROOT;OUT=HERE/'assembled/species';WORK=build.WORK/'species'
 KINDS=build.KINDS
@@ -60,9 +62,10 @@ def run(node,script,jobs,label,check=False):
     proc=subprocess.run([node,str(script),str(path)]+(['--check'] if check else []),capture_output=True,text=True,encoding='utf-8')
     if proc.returncode:raise RuntimeError(label+'\n'+proc.stdout[-1200:]+'\n'+proc.stderr[-2400:])
 
-def dry_grades(info):
-    """The grades of its dried faces: those of its burns, and the look of malnutrition, which every form can have."""
-    return sorted({*info['thermal_grades'],WORN})
+def dry_grades(model):
+    """The grades of its dried faces: those of its burns, and the look of malnutrition, which every form can have. A form with faces of
+    its own keeps them (HairWoundAssets.texture falls back on the living face); only its body thins and dulls."""
+    return [] if own_faces(model) else sorted({*MODELS[model]['thermal_grades'],WORN})
 
 def sibling(model):
     def load(name):
@@ -78,7 +81,7 @@ def faces_only(model,args):
     known=sorted({p.stem.removeprefix('dry-').rsplit('-',1)[0] for p in folder.glob('dry-*.png')})
     for name in known if args.faces==['known'] else args.faces:
         path=ASSETS/f'textures/entity/{model}/{name}.png'
-        for grade in args.grades or dry_grades(info):
+        for grade in args.grades or dry_grades(model):
             image=apply_style(Image.open(path),boxes,name,grade,sibling(model),skin)
             b=io.BytesIO();image.save(b,format='PNG');target=folder/f'dry-{name}-{grade}.png';put(target,b.getvalue(),args.check);written.append(target)
     return written
@@ -93,8 +96,8 @@ def produce(model,args):
     m=json.loads((ASSETS/f'yukkuri/{model}.json').read_text(encoding='utf-8'));m['texture_size']=info['texture_size'];boxes=face_boxes(m)
     expressions=[];skin=body_skin(m,sibling(model)('neutral'))
     for path in sorted((ASSETS/f'textures/entity/{model}').glob('*.png')):
-        expressions.append(path.stem)
-        for grade in dry_grades(info):
+        if dry_grades(model):expressions.append(path.stem)
+        for grade in dry_grades(model):
             image=apply_style(Image.open(path),boxes,path.stem,grade,sibling(model),skin)
             b=io.BytesIO();image.save(b,format='PNG');put(folder/f'dry-{path.stem}-{grade}.png',b.getvalue(),args.check)
     jobs=meshes(model);run(args.node,HERE/'export.cjs',jobs,'export-'+model,args.check)
@@ -108,7 +111,7 @@ def produce(model,args):
         core_example=None if info['house'] else damage(model,3,True),protected_parts=info['protected_parts'])
     put(folder/'manifest.json',encoded(meta),args.check)
     if args.preview:render(model,args,jobs)
-    print(('Verified ' if args.check else 'Adapted ')+model+f': {len(jobs)} meshes, {len(expressions)*len(dry_grades(info))} face atlases',flush=True)
+    print(('Verified ' if args.check else 'Adapted ')+model+f': {len(jobs)} meshes, {len(expressions)*len(dry_grades(model))} face atlases',flush=True)
 
 def camera(model,close=False,site='skin'):
     info=MODELS[model];s=info['fit']['scale'];o=info['fit']['offset']
@@ -125,7 +128,7 @@ def camera(model,close=False,site='skin'):
 def render(model,args,mesh_jobs):
     folder=WORK/model;folder.mkdir(parents=True,exist_ok=True);info=MODELS[model]
     texture=folder/'neutral.rgba';texture.write_bytes(Image.open(ASSETS/f'textures/entity/{model}/neutral.png').convert('RGBA').tobytes())
-    for g in info['thermal_grades']:(folder/f'dry-{g}.rgba').write_bytes(Image.open(OUT/model/f'dry-neutral-{g}.png').convert('RGBA').tobytes())
+    for g in info['thermal_grades']:(folder/f'dry-{g}.rgba').write_bytes(Image.open(dry if (dry:=OUT/model/f'dry-neutral-{g}.png').is_file() else ASSETS/f'textures/entity/{model}/neutral.png').convert('RGBA').tobytes())
     jobs=[]
     for m in mesh_jobs:
         spec=m['spec'];key=Path(m['output']).name.removesuffix('.json.gz')
@@ -201,6 +204,8 @@ def main():
     if args.faces:
         written=[p for name in (args.models or list(MODELS)) for p in faces_only(name,args)]
         manifest=json.loads((OUT/'manifest.json').read_text(encoding='utf-8'))
+        manifest['outputs']={name:digest for name,digest in manifest['outputs'].items() if (OUT/name).is_file()}
+        manifest['face_atlas_count']=sum(1 for name in manifest['outputs'] if name.endswith('.png'))
         for path in written:manifest['outputs'][path.relative_to(OUT).as_posix()]=hashlib.sha256(path.read_bytes()).hexdigest()
         for source in [HERE/'dry_face.py',HERE/'adapt.py']:
             manifest['source_sha256'][source.relative_to(ROOT).as_posix()]=hashlib.sha256(source.read_text(encoding='utf-8').encode()).hexdigest()

@@ -895,6 +895,8 @@ add('fat_reimu', 'meadow', '灵胖脾气与带娃：和善灵胖（有伴侣）v
         item('minecraft:apple', 4, 14, 2),
     ],
     env=DAY, vantage=(0, 18, 180, 14),
+    # The demo follows the kind one; the other view stays with the ordinary one, 28 blocks away.
+    capture=dict(views={'': {}, 'solo': dict(follow=f'@e[tag={tag("fr_solo_m")},limit=1]')}),
     reads=[('读左家和善灵胖', f'yukkuri status {sel("fr_deibu_m")} raw'),
            ('读左家魔理沙', f'yukkuri status {sel("fr_partner_f")} raw'),
            ('读右家普通灵胖', f'yukkuri status {sel("fr_solo_m")} raw'),
@@ -929,3 +931,205 @@ add('nest_exit_wakes_mate', 'family', '大窝出口被睡着的伴侣堵住，�
                forbid=[r'death settled', r'\[body\][^\n]* invariant\b'],
                readout=[f'yukkuri status {sel("trapped")} raw', f'yukkuri status {sel("sleeper")} raw']),
     reads=[('读帕秋莉与爱丽丝', f'yukkuri status @e[tag=scn,distance=..24] raw')])
+
+
+# ---- MD-58: up to three stalks side by side, repeat conception by courtship, nutrition drain & forced death, size by load, 80% survival & stunted adult ----
+_SM_NAMES = ('trio', 'dad', 'forced', 'alice', 'split', 'stunt_kid')
+_SM_IDS = {name: uid('stalks_multi', 'trio_v2' if name == 'trio' else name) for name in _SM_NAMES}
+_SM_TXT = {name: _uuid_text('stalks_multi', 'trio_v2' if name == 'trio' else name) for name in _SM_NAMES}
+
+
+def _verify_stalks_multi(window):
+    trio, forced, split, stunt = (_SM_TXT[n] for n in ('trio', 'forced', 'split', 'stunt_kid'))
+    if not re.search(rf'\[family\][^\n]*uuid={trio} [^\n]*courtship contact ended [^\n]*mother={trio} [^\n]*conceived=true\b', window):
+        return 'trio carrying 1 stalk (with UUID > dad) must voluntarily initiate courtship and conceive stalk 2 as mother'
+    trio_stalks = [int(m) for m in re.findall(rf'\[family\][^\n]*uuid={trio} [^\n]*conceived [^\n]*stalks=(\d+)\b', window)]
+    if not trio_stalks or max(trio_stalks) < 3:
+        return f'trio must reach 3 stalks side by side, saw stalks={trio_stalks}'
+    if not re.search(rf'\[body\][^\n]*uuid={trio} [^\n]*condition malnutrition false->true\b', window):
+        return 'trio carrying 3 stalks must enter present malnutrition state'
+    if not re.search(rf'\[body\][^\n]*uuid={forced} [^\n]*death settled into remains;[^\n]*internal=stem_nutrition_depletion\b', window):
+        return 'forced hungry mother given 3 aftermath stalks must die of stem_nutrition_depletion'
+    if not re.search(rf'\[family\][^\n]*early fall survival [^\n]*mother={split}\b', window):
+        return 'split mother stalk at 80%+ own growth must produce surviving stunted newborn(s)'
+    if not re.search(rf'\[family\][^\n]*mother={split} [^\n]*unborn=\d+ reason=mother_died\b', window):
+        return 'split mother stalk under 80% own growth must be cancelled on mother death'
+    if not re.search(rf'\[family\][^\n]*born [^\n]*mother={trio} [^\n]*crowded=true cause=crowded_stalk\b', window):
+        return 'trio crowded multi-stalk load must mark born children crowded_stalk'
+    if not re.search(rf'\[family\][^\n]*born [^\n]*mother={split} [^\n]*early=true [^\n]*cause=mother_died\b', window):
+        return 'split surviving newborn must record early=true'
+    if not re.search(rf'\[body\][^\n]*condition malnutrition false->true [^\n]*cause=early_fall\b', window):
+        return 'early-fall survivor must enter malnutrition with cause=early_fall'
+    if not re.search(rf'\[body\][^\n]*condition malnutrition false->true [^\n]*cause=crowded_stalk\b', window):
+        return 'crowded-stalk newborn must enter malnutrition with cause=crowded_stalk'
+    stunted = re.search(rf'\[growth\][^\n]*uuid={stunt} [^\n]*adult stunted cause=early_fall [^\n]*adultScale=1\.000->([0-9.]+)', window)
+    if not stunted:
+        return 'stunt_kid becoming adult while malnourished (early_fall) must log adult stunted'
+    final_scale = float(stunted.group(1))
+    if not (0.80 <= final_scale <= 0.90):
+        return f'stunted adultScale must stay within 0.80..0.90, saw {final_scale}'
+    return None
+
+
+add('stalks_multi', 'meadow', '额头并排多根茎：吸干致死、按数变小与发育不良', '多根茎与发育不良',
+    '左前灵梦（trio）先怀一根茎，再主动求偶怀上第二根、叠到第三根并排长在额头，抽干营养进入现有营养不良（干皱脸、不改体型），孩子因总数多而更小并带发育不良；'
+    '右前灵梦（forced）饿着被爱丽丝强迫连上三根茎，营养见底宽限 3 秒后死于枯竭；'
+    '左后灵梦（split）先后怀上两根茎，在第一根超过 80%、第二根不到 40% 时死去：成熟那根的孩子活下来并带发育不良（空茎仍掉落），未熟那根枯死在遗体上；'
+    '右后亚成灵梦（stunt_kid）带着 early_fall 营养不良成年，最终成体停在原体型的 80%–90%。',
+    '约 45 秒看清求偶再怀、三根并排、枯竭死亡、80% 存活与偏小成体', [
+        *shed(-4, 0, half=3), *large_nest(-4, 0, 'mcyukkuri:large_wild_nest'),
+        yk('reimu', -3.5, 2, 'trio', uuid=_SM_IDS['trio'], yaw=0, adult_scale=1.0, self_control=0, friendliness=100,
+           kin='PentUp:95f', lead=True, label='三根茎·灵梦', **pair_ready()),
+        yk('marisa', -2, 2, 'dad', uuid=_SM_IDS['dad'], yaw=90, self_control=0, friendliness=100,
+           kin='PentUp:95f', **pair_ready()),
+        f'yukkuri scenario bond {sel("trio")} {sel("dad")}',
+        yk('reimu', 8, 0, 'forced', uuid=_SM_IDS['forced'], yaw=0, nutrition=10, energy=80, label='强迫三茎·灵梦'),
+        yk('alice', 10, 0, 'alice', uuid=_SM_IDS['alice'], yaw=90, nutrition=100, energy=90),
+        yk('reimu', -14, -12, 'split', uuid=_SM_IDS['split'], yaw=0, nutrition=100, energy=90, label='八成存活·灵梦'),
+        yk('reimu', 4, -6, 'stunt_kid', uuid=_SM_IDS['stunt_kid'], yaw=0, nutrition=75, energy=90, adult_scale=1.0, label='发育不良·成年'),
+        set_status('stunt_kid', 'growth.age_ticks', 335999),
+        set_status('stunt_kid', 'health.malnutrition', 28),
+        set_status('stunt_kid', 'health.malnutrition_cause', 'early_fall'),
+    ], env=DAY, vantage=(0, 12, 180, 10),
+    at_spawn=[home('trio', -4, 0), home('dad', -4, 0),
+              f'yukkuri scenario birth {sel("trio")} {sel("dad")} stem "0.18"'],
+    late=[
+        f'yukkuri scenario aftermath {sel("split")} {sel("alice")} 1',
+    ],
+    capture=dict(shots=(1, 160, 400, 620), sequences=((120, 460, 5),), observe=False,
+                 views={'trio': dict(follow=f'@e[tag={tag("trio")},limit=1]', offset=(-1.4, 1.9, 2.2),
+                                     criteria='额头并排长出三根茎，各带自己的孩子与进度，母体进入干皱脸但不改体型')}),
+    reads=[('读三茎母油', f'yukkuri status {sel("trio")} raw'),
+           ('读强迫母油', f'yukkuri status {sel("forced")} raw'),
+           ('读偏小成体', f'yukkuri status {sel("stunt_kid")} raw')],
+    smoke=dict(ticks=1000, verify=_verify_stalks_multi,
+               allow_fate=[
+                   dict(kind='death', who=rf'uuid={_SM_TXT["forced"]}\b', match=r'internal=stem_nutrition_depletion\b',
+                        why='forced into three stalks while hungry'),
+                   dict(kind='starve', who=rf'uuid={_SM_TXT["forced"]}\b',
+                        why='forced stalks drain her nutrition to zero'),
+                   dict(kind='death', who=rf'uuid={_SM_TXT["split"]}\b',
+                        why='killed mid-growth to verify 80% early-fall survival vs unripe death'),
+               ],
+               commands=[
+                   (15, f'yukkuri scenario aftermath {sel("forced")} {sel("alice")} 1'),
+                   (25, f'yukkuri scenario aftermath {sel("forced")} {sel("alice")} 1'),
+                   (35, f'yukkuri scenario aftermath {sel("forced")} {sel("alice")} 1'),
+                   (250, f'yukkuri scenario aftermath {sel("split")} {sel("alice")} 1'),
+                   (310, f'yukkuri scenario birth {sel("trio")} {sel("dad")} stem "0.13,0.12,0.12"'),
+                   (355, f'yukkuri scenario care_click {sel("trio")} premium_grain'),
+                   (385, f'damage {sel("split")} 50 minecraft:generic'),
+                   (520, f'yukkuri scenario care_click {sel("trio")} premium_grain'),
+                   (780, f'yukkuri scenario care_click {sel("trio")} premium_grain'),
+               ],
+               expect=[
+                   rf'\[family\][^\n]*uuid={_SM_TXT["trio"]} [^\n]*courtship contact ended [^\n]*mother={_SM_TXT["trio"]} [^\n]*conceived=true\b',
+                   rf'\[family\][^\n]*uuid={_SM_TXT["trio"]} [^\n]*conceived [^\n]*stalks=3\b',
+                   rf'\[body\][^\n]*uuid={_SM_TXT["forced"]} [^\n]*death settled into remains;[^\n]*internal=stem_nutrition_depletion\b',
+                   rf'\[family\][^\n]*early fall survival [^\n]*mother={_SM_TXT["split"]}\b',
+                   rf'\[growth\][^\n]*uuid={_SM_TXT["stunt_kid"]} [^\n]*adult stunted cause=early_fall\b',
+               ],
+               forbid=[r'\[body\][^\n]* invariant\b']))
+
+
+_TC_NAMES = ('stalk_only', 'belly_only', 'both_cut', 'dad_stalk', 'dad_belly', 'dad_both', 'alice')
+_TC_IDS = {name: uid('two_cuts', name) for name in _TC_NAMES}
+_TC_TXT = {name: _uuid_text('two_cuts', name) for name in _TC_NAMES}
+
+
+def _verify_two_cuts(window):
+    so, bo, bc = (_TC_TXT[n] for n in ('stalk_only', 'belly_only', 'both_cut'))
+    if not re.search(rf'\[family\][^\n]*uuid={so} [^\n]*sterilized way=stalk stalkCut=true bellyCut=false fullySterile=false\b', window):
+        return 'stalk_only must have only stalk cut from forehead'
+    if not re.search(rf'\[family\][^\n]*uuid={bo} [^\n]*sterilized way=belly stalkCut=false bellyCut=true fullySterile=false\b', window):
+        return 'belly_only must have only belly cut from birth opening'
+    if not re.search(rf'\[family\][^\n]*uuid={bc} [^\n]*sterilized way=stalk stalkCut=true bellyCut=false fullySterile=false\b', window):
+        return 'both_cut first cut must sever stalk only'
+    if not re.search(rf'\[family\][^\n]*uuid={bc} [^\n]*sterilized way=belly stalkCut=true bellyCut=true fullySterile=true\b', window):
+        return 'both_cut second cut must sever belly and reach fullySterile=true'
+    if len(re.findall(r'\[scenario\][^\n]*refused prefix=接生场景 reason=真实受孕条件未满足：cannot_conceive', window)) < 2:
+        return 'stalk_only (STEM) and belly_only (LIVE) must both refuse with cannot_conceive'
+    if not re.search(rf'\[family\][^\n]*uuid={so} [^\n]*conceived [^\n]*kind=LIVE\b', window):
+        return 'stalk_only must still conceive LIVE through belly'
+    if not re.search(rf'\[family\][^\n]*uuid={bo} [^\n]*conceived [^\n]*kind=STEM\b', window):
+        return 'belly_only must still conceive STEM through stalk'
+    if not re.search(rf'\[family\][^\n]*uuid={bc} [^\n]*stem delivery complete\b', window):
+        return 'both_cut running STEM brood before the cut must still complete'
+    refusals = re.findall(rf'\[interaction\][^\n]*uuid={so} [^\n]*interaction refused; [^\n]*action=sterilize_stalk reason=condition\b', window)
+    if len(refusals) < 2:
+        return f'expected both unstimulated and rear sterilize_stalk refusals on stalk_only, saw {len(refusals)}'
+    if re.search(rf'\[family\][^\n]*uuid={so} [^\n]*aftermath reserved\b', window):
+        return 'stalk_only must refuse forced aftermath STEM conception'
+    return None
+
+
+add('two_cuts', 'meadow', '两种去势：额头剪茎根与腹部剪产口各自永久断一种', '两种去势与瞄准提示',
+    '左（stalk_only）：先验证未振动与从背面剪都被拒，再振动后对准额头剪茎根，永久断茎生（连爱丽丝强迫茎生也拒），橙汁愈合后胎生照常；'
+    '中（belly_only）：振动后对准腹部产口剪断，永久断胎生，橙汁愈合后茎生照常；'
+    '右（both_cut）：先怀上一根茎再剪茎根（已有胎次继续完成），再振动剪产口，两处都断后不能再振动或受孕。',
+    '持剪刀分别瞄准额头与腹部下方观察 HUD 提示，右键打开菜单确认只列出当前瞄准处', [
+        box(-6, 0, -2, 6, 0, -2, 'minecraft:oak_fence'),
+        box(-6, 0, 5, 6, 0, 5, 'minecraft:oak_fence'),
+        box(-6, 0, -2, -6, 0, 5, 'minecraft:oak_fence'),
+        box(6, 0, -2, 6, 0, 5, 'minecraft:oak_fence'),
+        *large_nest(-4, 0, 'mcyukkuri:large_wild_nest'),
+        *large_nest(0, 0, 'mcyukkuri:large_wild_nest'),
+        *large_nest(4, 0, 'mcyukkuri:large_wild_nest'),
+        yk('reimu', -4, 2, 'stalk_only', uuid=_TC_IDS['stalk_only'], yaw=0, lead=True, label='只断茎生·灵梦', **pair_ready()),
+        yk('marisa', -5, 2, 'dad_stalk', uuid=_TC_IDS['dad_stalk'], yaw=0, **pair_ready()),
+        yk('reimu', 0, 2, 'belly_only', uuid=_TC_IDS['belly_only'], yaw=0, label='只断胎生·灵梦', **pair_ready()),
+        yk('marisa', -1, 2, 'dad_belly', uuid=_TC_IDS['dad_belly'], yaw=0, **pair_ready()),
+        yk('reimu', 4, 2, 'both_cut', uuid=_TC_IDS['both_cut'], yaw=0, label='双断·灵梦', **pair_ready()),
+        yk('marisa', 3, 2, 'dad_both', uuid=_TC_IDS['dad_both'], yaw=0, **pair_ready()),
+        yk('alice', -4, 4, 'alice', uuid=_TC_IDS['alice'], yaw=0, nutrition=100, energy=90),
+    ], env=DAY, vantage=(0, 9, 180, 14),
+    at_spawn=[
+        home('stalk_only', -4, 0), home('dad_stalk', -4, 0),
+        home('belly_only', 0, 0), home('dad_belly', 0, 0),
+        home('both_cut', 4, 0), home('dad_both', 4, 0),
+    ],
+    capture=dict(shots=(1, 210, 260, 690), observe=False,
+                 views={'stalk_only': dict(follow=f'@e[tag={tag("stalk_only")},limit=1]', offset=(0.0, 0.7, 1.8),
+                                           criteria='持剪刀瞄准额头显示额头茎根提示、瞄准腹部显示产口提示；档案与望远镜写明断了哪一种')}),
+    reads=[('读只断茎生', f'yukkuri status {sel("stalk_only")} raw'),
+           ('读只断胎生', f'yukkuri status {sel("belly_only")} raw'),
+           ('读双断', f'yukkuri status {sel("both_cut")} raw')],
+    smoke=dict(ticks=940, verify=_verify_two_cuts,
+               commands=[
+                   (1, 'execute positioned ~0 ~0 ~3.5 run yukkuri scenario tool_operator enter'),
+                   (2, 'yukkuri scenario tool_operator mode creative'),
+                   (10, f'yukkuri scenario birth {sel("both_cut")} {sel("dad_both")} stem "0.18"'),
+                   (15, f'execute at {sel("stalk_only")} rotated ~ 0 positioned ^ ^ ^1.2 run yukkuri scenario tool_click {sel("stalk_only")} sterilize_stalk'),
+                   (20, f'execute at {sel("stalk_only")} rotated ~ 0 positioned ^ ^ ^0.8 run yukkuri scenario tool_click {sel("stalk_only")} vibrate'),
+                   (142, f'execute at {sel("stalk_only")} rotated ~ 0 positioned ^ ^ ^-1.6 run yukkuri scenario tool_click {sel("stalk_only")} sterilize_stalk'),
+                   (145, f'execute at {sel("stalk_only")} rotated ~ 0 positioned ^ ^ ^1.2 run yukkuri scenario tool_click {sel("stalk_only")} sterilize_stalk'),
+                   (155, f'yukkuri scenario care_click {sel("stalk_only")} profile'),
+                   (240, f'execute at {sel("belly_only")} rotated ~ 0 positioned ^ ^ ^0.8 run yukkuri scenario tool_click {sel("belly_only")} vibrate'),
+                   (362, f'execute at {sel("belly_only")} rotated ~ 0 positioned ^ ^ ^1.2 run yukkuri scenario tool_click {sel("belly_only")} sterilize_belly'),
+                   (372, f'yukkuri scenario care_click {sel("belly_only")} profile'),
+                   (380, f'execute at {sel("both_cut")} rotated ~ 0 positioned ^ ^ ^0.8 run yukkuri scenario tool_click {sel("both_cut")} vibrate'),
+                   (502, f'execute at {sel("both_cut")} rotated ~ 0 positioned ^ ^ ^1.2 run yukkuri scenario tool_click {sel("both_cut")} sterilize_stalk'),
+                   (505, 'yukkuri scenario tool_operator leave'),
+                   (510, f'yukkuri scenario care_click {sel("stalk_only")} orange_juice'),
+                   (515, f'yukkuri scenario care_click {sel("belly_only")} orange_juice'),
+                   (520, f'yukkuri scenario care_click {sel("both_cut")} orange_juice'),
+                   (540, f'yukkuri scenario birth {sel("stalk_only")} {sel("dad_stalk")} stem "0.18"'),
+                   (545, f'yukkuri scenario aftermath {sel("stalk_only")} {sel("alice")} 1'),
+                   (550, f'yukkuri scenario birth {sel("stalk_only")} {sel("dad_stalk")} natural'),
+                   (555, f'yukkuri scenario birth {sel("belly_only")} {sel("dad_belly")} natural'),
+                   (560, f'yukkuri scenario birth {sel("belly_only")} {sel("dad_belly")} stem "0.18"'),
+                   (565, f'execute at {sel("both_cut")} rotated ~ 0 positioned ^ ^ ^0.8 run yukkuri scenario tool_operator enter'),
+                   (566, 'yukkuri scenario tool_operator mode creative'),
+                   (570, f'execute at {sel("both_cut")} rotated ~ 0 positioned ^ ^ ^0.8 run yukkuri scenario tool_click {sel("both_cut")} vibrate'),
+                   (692, f'execute at {sel("both_cut")} rotated ~ 0 positioned ^ ^ ^1.2 run yukkuri scenario tool_click {sel("both_cut")} sterilize_belly'),
+                   (705, f'execute at {sel("both_cut")} rotated ~ 0 positioned ^ ^ ^0.8 run yukkuri scenario tool_click {sel("both_cut")} vibrate'),
+                   (710, f'yukkuri scenario birth {sel("both_cut")} {sel("dad_both")} natural'),
+                   (715, 'yukkuri scenario tool_operator leave'),
+               ],
+               expect=[
+                   rf'\[family\][^\n]*uuid={_TC_TXT["stalk_only"]} [^\n]*sterilized way=stalk stalkCut=true bellyCut=false fullySterile=false\b',
+                   rf'\[family\][^\n]*uuid={_TC_TXT["belly_only"]} [^\n]*sterilized way=belly stalkCut=false bellyCut=true fullySterile=false\b',
+                   rf'\[family\][^\n]*uuid={_TC_TXT["both_cut"]} [^\n]*sterilized way=belly stalkCut=true bellyCut=true fullySterile=true\b',
+                   rf'\[family\][^\n]*uuid={_TC_TXT["both_cut"]} [^\n]*stem delivery complete\b',
+               ],
+               forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled']))

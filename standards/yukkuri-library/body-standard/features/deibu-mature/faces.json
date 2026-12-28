@@ -1,0 +1,17 @@
+{
+  "note": "灵胖只有这几张关键脸（faces.py）；游戏里每一张脸都按这张表取其中一张，不再用通用脸。动画的第二帧自动取关键脸的第二帧。新增标准脸时在这里补一行，缺了导出会报错。",
+  "moments": {"rest": "平常、没什么表示（通过的原脸，一个像素没动）", "pleased": "舒坦、得意，自己最有理", "greedy": "看见吃的", "eat": "张口吃、喘气", "eat_b": "闭着嘴嚼", "demand": "发火、讨要、使唤", "demand_b": "憋着火、赌气、嫌你烦", "beg": "求饶、哭", "hurt": "挨打、受惊、害怕", "asleep": "睡着", "gone": "死了、快不行了（眼里没光）"},
+  "wears": {
+    "rest": ["neutral", "thinking", "pursed", "curious", "listening", "look_down", "look_up_curious", "confused", "confused_small", "concerned", "disappointed", "distaste", "distaste_bleh", "waking", "shy_peek", "feigned_innocence", "blurted_clamp", "sad", "forlorn", "dull"],
+    "pleased": ["open_smile", "happy", "closed_smile", "smug", "satisfied", "relieved", "quiet_content", "proud_beam", "fond_look", "gloating", "sparkle", "good_loser", "flushed_smile", "pleased_aside", "teary_smile", "birth_await", "birth_await_moved", "birth_glad_closed", "birth_glad_smile", "birth_glad_look", "birth_glad_relief", "birth_glad_heavy", "birth_glad_wink", "birth_glad_laugh", "sukkiri_dazed", "sukkiri_smug", "sukkiri_tender", "fawn_stiff", "fawn_aside", "sneer", "crooked_sneer", "hollow_smile"],
+    "greedy": ["drool", "open_drool", "food_squeal", "starved_white", "drawn_peek", "drawn_frown", "licking", "drink_lap", "flushed_tongue", "envy", "sukkiri_grin", "sukkiri_manic", "blank_happy", "non_yukkuri_rave"],
+    "eat": ["chewing", "winded_open", "winded_heavy", "winded_squeeze"],
+    "eat_b": ["mouth_full", "mouth_full_worried", "caught_mouthful", "feeding", "suckling"],
+    "demand": ["angry", "angry_stare", "puff_open", "indignant_start", "guard_roar", "bluster", "snarl", "jaw_drag", "impact"],
+    "demand_b": ["down_angry", "puff", "annoyed", "impatient", "grumpy_wake", "hmph", "guard_tremble", "braced_glare", "admonish", "gruff_care", "jaw_wave", "wary_squint", "wary_turned", "cold_look", "speechless"],
+    "beg": ["cry", "teary", "open_cry", "blank_cry", "pin_cry", "tongue_cry", "teary_frown", "squeezed_frown", "blank_frown", "side_teary", "puff_teary", "squeezed_cry_tears", "squeezed_sob", "broken_howl", "broken_swim", "begging_mercy", "holding_tears", "humiliated", "pressed_cry", "pressed_teary", "teary_pant", "teary_tongue", "glazed_teary", "ashamed", "one_eye_peek", "forced_smile_teary"],
+    "hurt": ["afraid", "horrified", "surprise", "dread_for", "blank_confused", "anxious_wait", "search_here", "search_there", "forced_smile_stiff", "forced_smile_pain", "impact_teary", "flick_dull", "endure", "landing", "bad_taste_small", "bad_taste_closed", "distaste_grimace", "drawn_recoil", "leak_startle", "leak_flow", "cold", "frozen", "sukkiri_squeeze"],
+    "asleep": ["sleep", "sleepy", "yawn", "teary_sleep"],
+    "gone": ["dead_tongue", "dry_dead", "old_dead", "squashed", "dying", "dying_blank", "dying_closed"]
+  }
+}
