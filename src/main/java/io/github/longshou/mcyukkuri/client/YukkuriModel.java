@@ -615,6 +615,7 @@ public final class YukkuriModel {
         /** The hem's lag behind this body, and where the body stood in the world when it was last drawn. */
         final RaincoatShell.Swing swing = new RaincoatShell.Swing();
         final Matrix4f place = new Matrix4f(), delta = new Matrix4f();
+        boolean hangs;
 
         /** Whether the body as a whole has travelled or turned since then, by what could be seen. */
         boolean moved(Matrix4f now) {
@@ -1756,7 +1757,8 @@ public final class YukkuriModel {
         // The hem comes after the body, also where only the whole body travels or turns.
         var eye=Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         var place=coatFrame.translation((float)eye.x,(float)eye.y,(float)eye.z).mul(stack.last().pose());
-        boolean moved=entry!=null&&entry.moved(place);
+        boolean hangs=!entity.onGround()&&!entity.isPassenger();
+        boolean moved=entry!=null&&(entry.moved(place)||entry.hangs!=hangs);
         if(entry!=null&&!dynamicDeform&&!moved&&entry.swing.still()&&entry.matchesExact(this,flags,hairLoss,puffAmount,pregnancyBelly,pregnancyContraction,
                 hatShare,hatCarry,retention,bowing,activePatches,raincoatBones,world,raincoatFeatureBones,featureTransforms)){
             entry.lastFrame=frame;entry.swingTime=now;
@@ -1778,8 +1780,8 @@ public final class YukkuriModel {
         }
         if(entry==null){entry=new CoatEntry();raincoatFits.put(entity,entry);}
         if(far)entry.swing.reset();
-        else raincoat.swing(entry.swing,entry.swingDelta(place),(float)(now-entry.swingTime));
-        entry.swingTime=now;entry.place.set(place);
+        else raincoat.swing(entry.swing,entry.swingDelta(place),(float)(now-entry.swingTime),hangs);
+        entry.swingTime=now;entry.hangs=hangs;entry.place.set(place);
         coated=raincoat.buildInto(this::skin,world[rootBone()],
                 index->!hairHidden(parts.get(index),hairLoss)&&(showNativeAcc||!accessoryPart(parts.get(index))),
                 prop,entry.snapshot);

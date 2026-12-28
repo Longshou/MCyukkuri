@@ -459,8 +459,15 @@ public final class RaincoatShell {
     /** The bones of the pose of the next wraps. */
     public void bones(Matrix4f[] world) { bones = world; }
 
-    /** The next wrap's hem goes on from {@code swing}: {@code dt} seconds later, {@code delta} from the last frame's model space to this one's (null: it stood still). */
-    public void swing(Swing swing, Matrix4f delta, float dt) {
+    /**
+     * The next wrap's hem goes on from {@code swing}: {@code dt} seconds later, {@code delta} from the last frame's model space to this one's
+     * (null: it stood still). {@code hangs}: the body is off the ground, and the skirt no longer spread over it falls in against the body.
+     */
+    public void swing(Swing swing, Matrix4f delta, float dt, boolean hangs) {
+        float goal = hangs ? 1 : 0;
+        swing.tuck = !swing.ready || dt < 0 || dt > SWING_GAP ? goal : goal + (swing.tuck - goal) * (float) Math.exp(-TUCK_RATE * dt);
+        swing.goal = goal;
+        tuck = swing.tuck;
         this.swing = swing;
         swingDelta = delta;
         swingTime = dt;
@@ -556,9 +563,10 @@ public final class RaincoatShell {
 
     private boolean wrap(LeashRing.Skin skin, Matrix4f root, IntPredicate shown, boolean prop, Snapshot target, boolean writeTriangles) {
         if (writeTriangles) length = 0;
-        if (!shape(skin, root, shown, prop, target)) return false;
+        if (!shape(skin, root, shown, prop, target)) { swing = null; tuck = 0; return false; }
         emit(target, writeTriangles, skin, shown);
         swing = null;
+        tuck = 0;
         return true;
     }
 
@@ -839,7 +847,7 @@ public final class RaincoatShell {
         // close at the cheeks, where the sidelocks hang, wide and in folds round the sides and the back
         float wide = Math.clamp((away + .1f) / .8f, 0f, 1f);
         float pow = t >= 1f ? 1f : (float) Math.pow(t, 1.4);
-        return (FLARE_FRONT + (FLARE - FLARE_FRONT) * wide * wide * (3 - 2 * wide)) * pow * unit;
+        return (FLARE_FRONT + (FLARE - FLARE_FRONT) * wide * wide * (3 - 2 * wide)) * (1 - (1 - TUCKED) * tuck) * pow * unit;
     }
 
     private void shiftPlane(float oz) {
@@ -1170,10 +1178,13 @@ public final class RaincoatShell {
     public static final class Swing {
         private final float[] away = new float[SECTORS * 3], speed = new float[SECTORS * 3], last = new float[SECTORS * 3], pull = new float[SECTORS * 3];
         private boolean ready;
+        /** How far the skirt has fallen in, and where to. */
+        private float tuck, goal;
         public void reset() { ready = false; }
         /** Whether the hem hangs still. */
         public boolean still() {
             if (!ready) return true;
+            if (Math.abs(tuck - goal) > .01f) return false;
             for (int i = 0; i < away.length; i++) if (Math.abs(away[i]) > .015f || Math.abs(speed[i]) > .12f) return false;
             return true;
         }
@@ -1181,6 +1192,9 @@ public final class RaincoatShell {
     private static final int SECTORS = 12;
     /** How quickly the hem comes after the body (radians a second), its damping, the share of the body's movement it feels, how far it lags at most, and the frame gap after which it starts anew. */
     private static final float SWING = 15, SWING_DAMP = .85f, SWING_FELT = .55f, SWING_MOST = .75f, SWING_GAP = .3f;
+    /** How fast a skirt in the air falls in and one set down spreads again, and how much of its width it then has left. */
+    private static final float TUCK_RATE = 7, TUCKED = .2f;
+    private float tuck;
 
     private static int sector(int k) { return Math.round(k * (float) COLUMNS / SECTORS) % COLUMNS; }
 
@@ -1267,7 +1281,7 @@ public final class RaincoatShell {
             float deep = Math.min(FOLD_MOST, depth(HANG, base + folds[i])) * wide * free, across = Math.min(CREASE_MOST, depth(CREASE, creases[i] - .01f)) * (.35f + .65f * wide) * free;
             float phase = (Math.abs(a0) - openingAngle) / ((float) Math.PI - openingAngle) * (float) Math.PI * FOLDS;
             float hang = (float) Math.cos(phase) * deep + Math.max(0, deep - FOLD), slant = .9f * (float) Math.sin(a0 * 3);
-            float top = tops[i], out = FLARE_FRONT + (FLARE - FLARE_FRONT) * wide;
+            float top = tops[i], out = (FLARE_FRONT + (FLARE - FLARE_FRONT) * wide) * (1 - (1 - TUCKED) * tuck);
             for (int k = 1; k < FALLS; k++) {
                 int idx = k * COLUMNS + i;
                 float y = skirtY[idx], t = Math.clamp((top - y) / (top - hem), 0f, 1f), late = t * (float) Math.sqrt(t);
@@ -1424,6 +1438,7 @@ public final class RaincoatShell {
     private void hemInside(Snapshot target, boolean writeTriangles) {
         int row = (FALLS - 1) * COLUMNS;
         float[] uv = RaincoatTailor.INSIDE;
+        float under = (.6f + .9f * tuck) * unit;
         for (int i = 0; i < COLUMNS; i++) {
             int j = (i + 1) % COLUMNS, qBase = target.quadLength;
             target.ensureQuads(qBase + QUAD);
@@ -1432,7 +1447,7 @@ public final class RaincoatShell {
                 float x = skirtWX[row + at], y = skirtWY[row + at], z = skirtWZ[row + at];
                 if (k > 1) {
                     bend.turn(hem, e1.set(colSin[at], 0, -colCos[at]));
-                    x -= .6f * unit * e1.x; y = Math.max(minFloorY, y - .6f * unit * e1.y + .35f * unit); z -= .6f * unit * e1.z;
+                    x -= under * e1.x; y = Math.max(minFloorY, y - under * e1.y + .35f * unit); z -= under * e1.z;
                 }
                 write(target.quads, qBase + k * 8, x, y, z, 0, -1, 0, inU(uv, k == 0 || k == 3 ? 0 : 1), inV(uv, k < 2 ? 0 : 1));
             }

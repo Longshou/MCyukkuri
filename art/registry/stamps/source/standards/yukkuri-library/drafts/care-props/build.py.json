@@ -32,14 +32,14 @@
       "art/props/item-icons/": "a4937d3138cf3e0cddbb4ba81bbe1f8ca5b84a0f5bca913fb574411f64ac93ad",
       "art/props/item-icons/compass/": "d42b4c72c5fad641f5a80c1899fffd9bd014099dadaf1932bb4074088984789a",
       "standards/yukkuri-library/drafts/block-props/": "16e7dc6456674632c50152246f6b3593af018b8b8fbaba56ddc086852aafc2f9",
-      "standards/yukkuri-library/drafts/care-props/": "271980b185510121af5225ecaa96fce8ae31d60975baa37f0816dcdc5f60946f",
+      "standards/yukkuri-library/drafts/care-props/": "95a7fa20c367fa19d03ffe0b65ad9506bf233a4a8ba7d8e169408a23bca38ac3",
       "standards/yukkuri-library/drafts/item-icons/": "4dfcb0c8c1d84b616d92cc82a9e3a5146233281e544bb8abda9550cb426a8bcf"
     }
   },
   "outputs": {
     "buckets": {
       "art/props/pet-goods/": "e4d72fdfe80024618f12bb0fe1104d92fd3d0ffe9598daea71750dc4facea8c5",
-      "art/props/runtime-peripheral/": "1ff62d6fc5efbee0b984ca6d60bee2534c5e755de390298cde42a94cbdfa437f",
+      "art/props/runtime-peripheral/": "cc4360686c15e5ce799320ef6324b6c9feacc63021f27bf50abd1f286cdce842",
       "art/props/runtime-peripheral/selected/burial_mound/": "f79cdfae2ad652c2302ba145b07d74a4c2d176fa5b61dad72c9f95a855fac6a1",
       "art/props/runtime-peripheral/selected/food_bowl/": "88d646d91b0a1fb00dc66e5b0973d4662f497ba3d748c5cd811475cd696a8e05",
       "art/props/runtime-peripheral/selected/food_bowl_forage/": "cd70f1baee9bed898708697430fb3159dcb415f9f22507e51ff35da4b12678d8",

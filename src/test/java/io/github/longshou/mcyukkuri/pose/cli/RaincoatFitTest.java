@@ -90,17 +90,26 @@ class RaincoatFitTest {
         }
     }
 
-    private static float[] coat(RenderPose pose, JsonArray headwear, String clip, float time, Float clock, float travel) {
+    private static float[] coat(RenderPose pose, JsonArray headwear, String clip, float time, Float clock, float travel) { return coat(pose, headwear, clip, time, clock, travel, false); }
+
+    private static float[] coat(RenderPose pose, JsonArray headwear, String clip, float time, Float clock, float travel, boolean hangs) {
         var request = frame(clip, time, headwear, false, 0);
         if (clock != null) {
             var spec = request.getAsJsonObject("raincoat"); var way = new JsonArray();
-            way.add(0); way.add(0); way.add(-travel); spec.addProperty("clock", clock); spec.add("travel", way);
+            way.add(0); way.add(0); way.add(-travel); spec.addProperty("clock", clock); spec.add("travel", way); spec.addProperty("hangs", hangs);
         }
         var drawn = pose.draw(request, null).data();
         covers(clip + "@" + time, drawn);
         var raw = drawn.getAsJsonArray("raincoat"); var out = new float[raw.size()];
         for (int i = 0; i < out.length; i++) out[i] = raw.get(i).getAsFloat();
         return out;
+    }
+
+    private static float hemWidth(float[] coat) {
+        float low = Float.MAX_VALUE, left = low, right = -low;
+        for (int i = 0; i < coat.length; i += FLOATS) low = Math.min(low, coat[i + 1]);
+        for (int i = 0; i < coat.length; i += FLOATS) if (coat[i + 1] < low + .3f) { left = Math.min(left, coat[i]); right = Math.max(right, coat[i]); }
+        return right - left;
     }
 
     private static float apart(float[] a, float[] b) {
@@ -131,5 +140,11 @@ class RaincoatFitTest {
             before = now;
         }
         assertTrue(before < .03f, "it comes to rest: " + before);
+        // lifted, the skirt no longer spread over the ground falls in against the body; set down it spreads again
+        float[] held = null;
+        for (int i = 0; i < 24; i++) { clock += .05f; held = coat(pose, headwear, "idle", 0, clock, travel, true); }
+        assertTrue(hemWidth(held) < hemWidth(still) - .9f, "the skirt falls in: " + hemWidth(still) + " " + hemWidth(held));
+        for (int i = 0; i < 24; i++) { clock += .05f; held = coat(pose, headwear, "idle", 0, clock, travel, false); }
+        assertTrue(apart(still, held) < .03f, "and spreads again");
     }
 }

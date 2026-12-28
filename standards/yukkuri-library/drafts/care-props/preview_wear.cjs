@@ -456,7 +456,7 @@ function actorVertices(actor) {
   pose.retention = actor.swell || 0;
   // the raincoat comes from the shared Java shell (pose/RaincoatShell) with the pose itself, the hair already lifted over it
   pose.raincoat = actor.wear === 'raincoat' ? {accessories: living[actor.model].accessory_prefixes, bare: !!actor.hatless,
-    ...(actor.clock != null ? {clock: actor.clock, travel: actor.travel || [0, 0, 0], yaw: actor.heading || 0} : {})} : null;
+    ...(actor.clock != null ? {clock: actor.clock, travel: actor.travel || [0, 0, 0], yaw: actor.heading || 0, hangs: !!actor.hangs} : {})} : null;
   if (actor.belly) pose.belly = {amount: actor.belly, contraction: 0};
   const raw = pose.frame(actor.action, actor.seconds != null ? actor.seconds % duration : duration * (actor.phase ?? 0)).slice(), model = pose.model, coat = pose.raincoatMesh, bellySkin = pose.skin;
   pose.retention = 0; pose.raincoat = null; pose.belly = null;
