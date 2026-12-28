@@ -1433,6 +1433,28 @@ public final class YukkuriLife {
     public boolean hasUrgentNeedBesidesWet() { return nutrition < 30 || entity.family().stemFoodUrgent() || bodyNeedUrgent(); }
     /** {@link #hasUrgentNeedBesidesWet} for one who knows she is hungry and is going on anyway. */
     public boolean hasUrgentNeedBesidesFood() { return entity.family().stemFoodUrgent() || bodyNeedUrgent(); }
+    /** The specific urgent need preventing ordinary carrying right now, or null if none applies. */
+    public String urgentCarryNeedCause(boolean excludeFood) {
+        if (!excludeFood && nutrition < 30) return "hunger";
+        if (entity.family().stemFoodUrgent()) return "stem_food";
+        if (entity.isOnFire()) return "fire";
+        if (entity.isInWaterOrBubble()) return "water";
+        if (toiletPressure() >= 90) return "toilet";
+        if (energy < 25) return "energy";
+        return null;
+    }
+    /** Whether the specific urgent need recorded by {@link #urgentCarryNeedCause} still holds. */
+    public boolean urgentNeedActive(String cause) {
+        return switch (cause) {
+            case "hunger" -> nutrition < 30;
+            case "stem_food" -> entity.family().stemFoodUrgent();
+            case "fire" -> entity.isOnFire();
+            case "water" -> entity.isInWaterOrBubble();
+            case "toilet" -> toiletPressure() >= 90;
+            case "energy" -> energy < 25;
+            default -> hasUrgentNeedBesidesWet();
+        };
+    }
     public boolean hasUrgentNonFoodNeed() { return bodyNeedUrgent() || soaked(); }
     private boolean bodyNeedUrgent() { return energy < 25 || toiletPressure() >= 90 || entity.isInWaterOrBubble() || entity.isOnFire(); }
     private boolean soaked() { return wetness > 40; }

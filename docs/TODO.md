@@ -9,7 +9,7 @@
 | 美术返工（claude-vps） | 胎生与茎生的游戏录像、饿极了看见吃的、营养不良的脸 | 在「待你查看」，见「美术与表情」各条 |
 | 等用户试玩 | 「已接入待试玩」各条与「待你查看」里的试玩卡 | 结论以用户的话为准 |
 | 设定改定 | 用户判过 61 处设定后要改的玩法，标着「用户 12-27 选外站设定」或附了用户原话的各条 | 方案用户 12-28 已看过并改过，直接做；加工所的随「暂缓」 |
-| 可开工 | 夜巡矩阵遗留、云端执行、夜巡场景遗留、帽檐幼体护理 | 见各条 |
+| 可开工 | 夜巡矩阵遗留、云端执行、夜巡场景遗留 | 见各条 |
 | 暂缓 | 加工所 | 宠物 12-28 恢复，用户：「可以做呀只是要理清楚要做什么」 |
 
 ## 玩法待办
@@ -18,13 +18,13 @@
 
 - 抱幼返船（PD-29 `hat_load_warning`、取舍 `hat_crowd`）：已接入待试玩。完成标准：带幼登船完成、无非冷淡个体溺水、船边呼唤与划船表情自然；用户此前报过帽檐边缘形变与纹理出错、卡在召唤，以及把魔理沙没有辫子的一侧也当成辫子。修法：超载翻船计入学习，岸边沿岸面滑移去接落水幼体。
 
-- 抱幼返船场景（`afloat_family`、`afloat_family_gather`、`carry_home`）：已接入待试玩。`carry_home` 冒烟仍有偶发失败（两只幼体在门口互卡、进展与收尾检查报错），幼体返巢路径证据不全，试玩时核对落点。
+- 抱幼返船场景（`afloat_family`、`afloat_family_gather`、`carry_home`）：已接入待试玩。普通搬运按放下理由暂缓重抱（`CarryPause`，逃离不看）；`carry_home` 实测无反复抱放循环，冒烟 0/2 因 `chen` 穿床边 `opening=false`（`MAIN-FLAKY 38/47`），另有抱起帧 `motion_jump`；试玩核对抱放节奏与落点。
 
 - 断亲演出（`hat_sever_cold`、`hat_sever_dim`、`hat_sever_freeze`、`hat_sever_sulk`、`hat_left_ashore_sever`、`kid_sails_family`）：已接入待试玩。完成标准：手足反应与称呼按亲缘和数值分开、表情不无端跳变、亲油不反复叼回送出的孩子、只对自己看得见或听得见的孩子呼唤和清点。
 
 - 独立子油出航（PD-45 `kid_sails_independent`，试玩卡 `pt-kid-sails-independent`）：已接入待试玩。用户上次不通过：「没离巢的放下帽子后没有跟随亲油 说到底不应该是初航后才能独自行船吗 应该上亲油帽子吧」。修法：场景里没离巢的子油改为尚未初航、坐亲帽。
 
-- 帽檐幼体护理（水生帽船上的亲子相依）：未做。帽檐上的幼油找不到与亲油会面的站位，安抚以 `no_reachable_meeting` 结束；船上的蹭脸也没在游戏里看过。接通时半大的孩子用并排蹭脸颊，面对面蹭只给刚出生的（用户 12-27）。
+- 帽檐幼体护理（`rescue_child`）：已接入待试玩。船上帽檐幼体可在左右任一侧并排会面安抚（半大以上 `snuggle_left`／`snuggle_right`，仅刚出生 `BABY` 面对面 `cheek_rub`）；`rescue_child` 冒烟 1/1 通过并实测 `comfort_young done`（偶发一次 `no_reachable_meeting` 后重试成功）；陆上无半大 `Work.RUB` 场景，以 `nuzzle_shapes` 1/1 通过（`rules=0`）作对照。试玩看蹭脸贴合。
 
 - 摇臀舞（`rump_dance_shy`、`rump_dance_loose`、`rule_dance_sneak`、`boat_toilet`）：已接入待试玩。完成标准：情绪低谷不起舞、舞脸不被压成抿嘴、低自制跳舞时会拉大便且家规可禁、甩臀时头饰不陷进身体。
 
@@ -188,13 +188,14 @@
 
 - 夜巡场景遗留：部分接入。完成标准：下列各场两颗种子都过，或规则改定后场景同步。
   - `stray_paper_young`：部分接入。点火后孩子偶尔挤不到妈妈身边的火前，平时少见，按用户「修了两轮还不稳、平时难碰到的先列给我判」不单独修。
-  - `punishment`（`a3_freeze`）：已接入待试玩。冒烟 1/1 通过（`rules=0`，注 `LAG=fail`）。
   - `kin_stand_afloat`：已接入待试玩。伴侣不在感知内时不再拖住出航，待冒烟确认。
-  - `hat_sever_tearful`、`nutrition_age`、`oni_shop`、`care_attitude`、`pocket_park_rest`、`sacrifice_hide`、`alice_hunt`、`settle_desert`、`rescue_child`：已接入待试玩。`hat_sever_tearful`（`LOOP=fail`、`rules=3`）、`nutrition_age`（`rules=1`）、`oni_shop`（`rules=0`）、`care_attitude`（`rules=0`）均 1/1 通过。
+  - `punishment`（`a3_freeze`）、`hat_sever_tearful`、`nutrition_age`、`oni_shop`、`care_attitude`、`pocket_park_rest`、`sacrifice_hide`、`alice_hunt`、`settle_desert`、`rescue_child`：已接入待试玩。
   - `boat_toilet`、`yard_owner_return`、`rump_dance`：部分接入。
-  - `wall_tuck`、`home_greedy`、`street_crops`：部分接入。`wall_tuck` 仍偶发失败；`home_greedy` 已对齐 `intrudes()` 与 `blusterBroken` 并让被动 `fear.human_watch` 让位于 `curse_stamp`，仍随种子偶发（次轮魔理沙游离窝外且退场首步为 `sulk`/`angry_stare`）；`street_crops` 已修无伤警告直逃、短藏与 `cooldown=100` 并将时长放宽至 750t，次轮因 `person:meet` 犹豫 199t 期间居民走远未触发警告。
+  - `wall_tuck`、`home_greedy`、`street_crops`：部分接入。行为已修，场景仍随种子偶发失败：`wall_tuck` 第二个苹果会被同伴抢走，`home_greedy` 魔理沙会先走离窝口，`street_crops` 居民会先走远、没人出声警告。
   - `life_woodland`：未做。冒烟连续失败。
   - `rain_shelter_full`、`kid_boat_play`：未做。偶发（约四到六成且少见），交用户看；`excited_leak`、`return_jealousy` 为掷骰。
+
+- 巢穴出口被堵（`life_pond` 种子 `2026122701` `(-172,64,299)`、WL-04 `(75 64 57)`）：未做。WL-04 门前 `(74,65,57)` 为空气缺少土梁，被 `Burrowing.plan` 拒绝（已加 `burrow refused` 日志）；`(-172,64,299)` 在 `mcylab:wild` 为空气未复现，旧记录为睡着住户挡门。已撤回未验证的 `EgressGoal` 探测轮转，待复现后查因。
 
 - 夜巡矩阵遗留（分支 `wp-gaps2-1226`）：部分接入。分支上修了出头时步态来回切、缩身时仍挂怒脸、背身退开的人反应来回切、强烈情绪中睡下、捕食种不理站着的人、捕食种不重试逃离；另有三个文件的修改未提交。还缺：提交、其余门禁、云端复验、合入、整套矩阵对比（上次的真实缺口里「恢复衔接」最多，另有贴地物理、无反应、险中入睡、脸与动作不符）。
 
