@@ -118,7 +118,7 @@ public final class ForageGoal extends DriveGoal {
 
     private Diet diet() { return entity.profile().diet(); }
     private boolean edible(BlockPos pos) {
-        return level().hasChunkAt(pos) && diet().edible(level().getBlockState(pos)) && seeksPlants();
+        return level().hasChunkAt(pos) && diet().grows(level(), pos) && seeksPlants();
     }
     /** Whether it would eat the plant its diet picks (the meadow grass, or an aquatic Marisa's water plants). */
     private boolean seeksPlants() { return entity.life().seeksFood(diet().sample()); }

@@ -13,6 +13,7 @@ import io.github.longshou.mcyukkuri.motor.action.Walk;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 /**
@@ -28,9 +29,12 @@ final class WaterSide implements Intent {
     private final long started;
     private Waters.Edge edge;
     private boolean sat;
+    /** Whether it is time she said it again. */
+    private final BooleanSupplier speaks;
 
-    WaterSide(YukkuriEntity body) {
+    WaterSide(YukkuriEntity body, BooleanSupplier speaks) {
         this.body = body;
+        this.speaks = speaks;
         this.started = body.level().getGameTime();
     }
 
@@ -41,7 +45,8 @@ final class WaterSide implements Intent {
 
     private List<Supplier<Step>> derive() {
         if (edge == null) {
-            Performances.play(body, "anger.request_voice", Facts.of("want_water_home").band("water"));
+            if (speaks.getAsBoolean() && Performances.play(body, "anger.request_voice", Facts.of("want_water_home").band("water")))
+                GameplayLog.event(body, "aquatic", "water_side says want_water_home");
             edge = Waters.edges(body, body.position(), LOOK, false).stream()
                     .min(Comparator.comparingDouble(e -> body.distanceToSqr(e.stand(body.getBbWidth())))).orElse(null);
             GameplayLog.event(body, "aquatic", "water_side water={}", edge == null ? "none" : edge.water().toShortString());

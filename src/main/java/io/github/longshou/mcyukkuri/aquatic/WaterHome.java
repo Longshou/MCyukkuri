@@ -20,12 +20,14 @@ final class WaterHome {
     private static final int SEVERAL = 4;
     /** Loaded ticks away from the water before being away presses on the mind at all. */
     static final int GRACE = SEVERAL * Loneliness.GRACE;
+    /** Ticks over which the press of being away grows from nothing to its full climb. */
+    static final int GROWS = Loneliness.GRACE;
     /** Ticks away before a pet tells its owner that it misses the water. */
     static final int TELLS = 12000;
     /** The steady ease takes this much unease a minute off any pressure, so only what is above it is felt. */
     private static final float EASE = 1;
-    /** The least felt climb a minute, for one so easy about company that a child of its temper would never have broken. */
-    private static final float LEAST = .05f;
+    /** The least and the most ticks between two times she says she misses the water. */
+    private static final int SAY_ATTACHED = 1800, SAY_DETACHED = 4800;
 
     private WaterHome() {}
 
@@ -38,10 +40,27 @@ final class WaterHome {
                 + (rain ? RAIN : 0));
     }
 
-    /** Unease per minute after {@code ticksAway}: none inside the grace; one making do beside open water feels half of it. */
+    /**
+     * The wish once her other concerns are counted, the same for setting out and for sitting by the water: what an errand across the
+     * water adds, less twice what holds her ashore, less the night where she spends it on land; nothing while something keeps her.
+     */
+    static double weighed(double wish, double errand, double pull, double nightPull, boolean held) {
+        return held ? 0 : wish + errand - 2 * pull - nightPull;
+    }
+
+    /** Ticks before she says it again: an attached one sooner. */
+    static int sayGap(int attachment) {
+        return SAY_DETACHED - (SAY_DETACHED - SAY_ATTACHED) * Math.clamp(attachment, 0, 100) / 100;
+    }
+
+    /**
+     * Unease per minute after {@code ticksAway}: none inside the grace, then growing from nothing. By temper as a lonely child's
+     * ({@link Loneliness}): one the steady ease covers never feels it, the others several times as slowly; beside open water half.
+     */
     static float longing(long ticksAway, Temperament temperament, boolean besideWater) {
-        if (ticksAway <= GRACE) return 0;
-        float climb = Math.max(LEAST, (Loneliness.ratePerMinute(temperament) - EASE) / SEVERAL);
-        return EASE + (besideWater ? climb / 2 : climb);
+        float climb = (Loneliness.ratePerMinute(temperament) - EASE) / SEVERAL;
+        if (ticksAway <= GRACE || climb <= 0) return 0;
+        float grown = Math.min(1, (ticksAway - GRACE) / (float) GROWS);
+        return grown * (EASE + (besideWater ? climb / 2 : climb));
     }
 }

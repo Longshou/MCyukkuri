@@ -5,6 +5,10 @@ public final class Effort {
     private Effort() {}
 
     /** The share of a push that moves the other one: the pusher's mass over both (box volumes). */
+    /** How near a paddle to a point {@code from} blocks off has to come: its radius, but never so wide that a point inside it is
+     *  "reached" without a stroke (the next leg of a route is often the neighbouring cell). */
+    public static double arrival(double from, double radius) { return from > radius ? radius : Math.max(from / 2, .06); }
+
     public static double share(double pusher, double other) { return pusher + other <= 0 ? 0 : pusher / (pusher + other); }
 
     /** Fraction of block resistance spent by one whole stroke; no fixed hit count. */

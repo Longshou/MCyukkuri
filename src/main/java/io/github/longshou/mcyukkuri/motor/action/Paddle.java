@@ -48,7 +48,9 @@ public final class Paddle implements Action {
     private static final int TURN_IN_STROKE = ClipMarkers.of(CLIP).ticks("power_start", 0);
 
     private final Supplier<Vec3> target;
-    private final DoublePredicate arrived;
+    private DoublePredicate arrived;
+    /** The arrival radius of a paddle to a point, else 0. */
+    private final double radius;
     private SurfaceHost host;
     private double pace, turnRate, from, distance, facing, advanced;
     private Vec3 previous;
@@ -57,10 +59,17 @@ public final class Paddle implements Action {
     private boolean turning, drifting, stick, begun;
     private final StowStep take = new StowStep();
 
-    public Paddle(Vec3 target, double arrive) { this(() -> target, distance -> distance <= arrive); }
+    public Paddle(Vec3 target, double arrive) {
+        this.target = () -> target;
+        this.radius = arrive;
+    }
 
     /** A moving destination, or null when its target is gone; reached at the caller's actual contact condition. */
-    public Paddle(Supplier<Vec3> target, DoublePredicate arrived) { this.target = target; this.arrived = arrived; }
+    public Paddle(Supplier<Vec3> target, DoublePredicate arrived) {
+        this.target = target;
+        this.arrived = arrived;
+        this.radius = 0;
+    }
 
     @Override public String id() { return ID; }
 
@@ -124,6 +133,10 @@ public final class Paddle implements Action {
         startTick = body.level().getGameTime();
         previous = host.entity().position();
         from = distance = target.get().subtract(previous).horizontalDistance();
+        if (radius > 0) {
+            double near = Effort.arrival(from, radius);
+            arrived = left -> left <= near;
+        }
         var ability = BodyAbility.of(body);
         pace = ability.swimSpeed() * (stick ? 1 : BRAID_PACE);
         turnRate = ability.turnRate();

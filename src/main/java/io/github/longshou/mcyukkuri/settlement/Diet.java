@@ -39,9 +39,6 @@ public enum Diet {
     /** One step of the feeding search's food selection. */
     public enum Step { STOCK, PLANT, LARDER }
 
-    /** How far (blocks) from the water a land plant still grows by it. */
-    private static final int SHORE = 3;
-
     private final boolean water, plants;
     private final List<Step> sources;
 
@@ -66,8 +63,8 @@ public enum Diet {
     /** True when {@code plant} sits at the water surface where a mouth from the bank or a floating hat reaches it without diving. */
     public boolean mouthReaches(Level level, BlockPos plant) {
         if (!water) return true;
+        if (!grows(level, plant)) return false;
         var state = level.getBlockState(plant);
-        if (!edible(state)) return false;
         if (shore(state)) return true;
         var open = plant.above();
         if (!level.getFluidState(open).isEmpty() || !level.getBlockState(open).getCollisionShape(level, open).isEmpty()) return false;
@@ -80,12 +77,11 @@ public enum Diet {
         var probe = new BlockPos.MutableBlockPos();
         if (!water) {
             for (int y = top; y <= top + 1; y++)
-                if (edible(level.getBlockState(probe.set(x, y, z)))) found.accept(probe.immutable());
+                if (grows(level, probe.set(x, y, z))) found.accept(probe.immutable());
             return;
         }
         for (int y = top; y <= top + 1; y++) {
-            var state = level.getBlockState(probe.set(x, y, z));
-            if (shore(state) && (!state.is(Blocks.SUGAR_CANE) || caneShoot(level, probe)) && byWater(level, probe)) found.accept(probe.immutable());
+            if (shore(level.getBlockState(probe.set(x, y, z))) && grows(level, probe)) found.accept(probe.immutable());
         }
         // Check only the surface: depth-1 seagrass, tall seagrass upper tip, kelp head at top - 1, or floating lily pad at top - 1 / top.
         for (int y = top - 1; y <= top; y++) {
@@ -104,21 +100,25 @@ public enum Diet {
                 || state.is(Blocks.BROWN_MUSHROOM) || state.is(Blocks.RED_MUSHROOM) || state.is(Blocks.SUGAR_CANE);
     }
 
-    /** The second segment of a two-high cane, the one a mouth reaches: biting it off leaves the root to grow again and drops nothing. */
-    private static boolean caneShoot(Level level, BlockPos pos) {
-        return level.getBlockState(pos.below()).is(Blocks.SUGAR_CANE) && !level.getBlockState(pos.below(2)).is(Blocks.SUGAR_CANE)
-                && !level.getBlockState(pos.above()).is(Blocks.SUGAR_CANE);
+    /**
+     * The one question for what this diet picks as it grows here: a land plant for a land diet; for the water diet a water plant, or a
+     * shore plant by water, of a sugar cane of any height the second segment, the one a mouth reaches.
+     */
+    public boolean grows(Level level, BlockPos pos) {
+        var state = level.getBlockState(pos);
+        if (!edible(state)) return false;
+        if (!water || !shore(state)) return true;
+        int below = 0;
+        if (state.is(Blocks.SUGAR_CANE)) {
+            if (!ShoreGrowth.caneShoot(down -> level.getBlockState(pos.below(down)).is(Blocks.SUGAR_CANE))) return false;
+            below = 1;
+        }
+        var root = pos.below(below);
+        return ShoreGrowth.byWater((dx, dy, dz) -> level.getFluidState(root.offset(dx, dy, dz)).is(FluidTags.WATER));
     }
 
-    /** Within {@link #SHORE} blocks of water at its own foot or just under. */
-    private static boolean byWater(Level level, BlockPos pos) {
-        for (var at : BlockPos.betweenClosed(pos.offset(-SHORE, -2, -SHORE), pos.offset(SHORE, 0, SHORE)))
-            if (level.getFluidState(at).is(FluidTags.WATER)) return true;
-        return false;
-    }
-
-    /** Whether a plant of this diet grows here. */
-    public boolean edible(BlockState state) {
+    /** Whether a plant of this kind is of this diet at all. */
+    private boolean edible(BlockState state) {
         return water
                 ? state.is(Blocks.SEAGRASS) || state.is(Blocks.TALL_SEAGRASS) || state.is(Blocks.KELP) || state.is(Blocks.LILY_PAD) || shore(state)
                 : plants && Grazing.edible(state);
@@ -135,10 +135,10 @@ public enum Diet {
      *  seagrass, lily pads and grazed grass grow back later, a kelp stem sends up a new head. */
     public boolean harvest(ServerLevel level, BlockPos pos) {
         var state = level.getBlockState(pos);
-        if (!edible(state) || !mouthReaches(level, pos)) return false;
+        if (!grows(level, pos) || !mouthReaches(level, pos)) return false;
         // A picked kelp head takes its stem with it on the next block update and drops nothing: no second portion is minted.
         if (!water) return Grazing.graze(level, pos);
-        // A picked bush fruits again, a cane grows its top again; a mushroom or a flower is gone with the bite.
+        // A picked bush fruits again, a cane root grows again (what stood above the bite falls as items); a mushroom or a flower is gone.
         if (state.is(Blocks.SWEET_BERRY_BUSH)) return level.setBlock(pos, state.setValue(SweetBerryBushBlock.AGE, 1), 3);
         if (shore(state)) return level.removeBlock(pos, false);
         return (state.is(Blocks.SEAGRASS) || state.is(Blocks.TALL_SEAGRASS) || state.is(Blocks.LILY_PAD))

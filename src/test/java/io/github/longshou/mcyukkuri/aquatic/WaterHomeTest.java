@@ -29,9 +29,24 @@ class WaterHomeTest {
         assertTrue(WaterHome.wish(100, 4000, false, 100, false) > WaterHome.wish(10, 4000, false, 100, false));
     }
 
-    @Test void aRealNeedOutweighsAFreshWish() {
-        // set_out subtracts twice the need that holds her ashore: a meal she is as hungry for as the errand line is enough
-        assertTrue(wish(8000, true, 20, true) - 2 * NeedDesire.meal(40) < 20);
+    /** The pull of hunger as the goal reads it (drive/aquatic: hunger_from 55, hunger_slope 3). */
+    private static double hunger(int nutrition) { return Math.max(0, 55 - nutrition) * 3; }
+
+    @Test void realHungerWithFoodInReachOutweighsTheStrongestWish() {
+        double strongest = WaterHome.wish(100, 8000, true, 0, true);
+        assertTrue(WaterHome.weighed(strongest, 0, hunger(30), 0, false) < 20);
+        assertTrue(WaterHome.weighed(wish(0, false, 100, false), 0, 0, 0, false) >= 20);
+    }
+
+    @Test void theNightAshoreWeighsAndWhatHoldsHerEndsIt() {
+        assertTrue(WaterHome.weighed(80, 0, 0, 60, false) < WaterHome.weighed(80, 0, 0, 0, false));
+        assertTrue(WaterHome.weighed(80, 0, 0, 0, false) < WaterHome.weighed(80, 40, 0, 0, false));
+        assertEquals(0, WaterHome.weighed(100, 60, 0, 0, true));
+    }
+
+    @Test void sheSaysItNowAndThenAnAttachedOneSooner() {
+        assertTrue(WaterHome.sayGap(100) < WaterHome.sayGap(0));
+        assertTrue(WaterHome.sayGap(100) >= 1200);
     }
 
     @Test void awayFromHomeOnlyASpentBodyDozesABoldOneSooner() {
@@ -39,15 +54,33 @@ class WaterHomeTest {
         assertTrue(SleepWakeMath.dozeEnergy(100) <= 20);
     }
 
-    @Test void nothingPressesOnTheMindForManyDays() {
-        assertEquals(0, WaterHome.longing(WaterHome.GRACE, new Temperament(50, 50, 0, 100, 50), false));
+    private static final Temperament[] CLINGING = {new Temperament(50, 50, 0, 100, 50), new Temperament(50, 50, 30, 70, 50), new Temperament(50, 50, 40, 60, 50)};
+
+    @Test void nothingPressesOnTheMindForManyDaysAndThenItStartsFromNothing() {
+        for (var t : CLINGING) {
+            assertEquals(0, WaterHome.longing(WaterHome.GRACE, t, false));
+            assertTrue(WaterHome.longing(WaterHome.GRACE + 20, t, false) < .01f);
+            float before = 0;
+            for (long away = WaterHome.GRACE; away <= WaterHome.GRACE + 2L * WaterHome.GROWS; away += 1200) {
+                float now = WaterHome.longing(away, t, false);
+                assertTrue(now >= before && now - before < .1f, t + " " + away);
+                before = now;
+            }
+        }
     }
 
-    @Test void thenItBreaksSeveralTimesAsSlowlyAsALonelyChildAndMakingDoSlowsIt() {
-        for (var t : new Temperament[] {new Temperament(50, 50, 0, 100, 50), new Temperament(50, 50, 30, 70, 50), new Temperament(50, 50, 50, 50, 50)}) {
+    @Test void theBoldAndDetachedNeverFeelIt() {
+        var easy = new Temperament(50, 50, 100, 0, 50);
+        assertTrue(Loneliness.ratePerMinute(easy) <= 1);
+        assertEquals(0, WaterHome.longing(Long.MAX_VALUE / 2, easy, false));
+    }
+
+    @Test void itBreaksSeveralTimesAsSlowlyAsALonelyChildAndMakingDoSlowsIt() {
+        for (var t : CLINGING) {
+            long full = WaterHome.GRACE + WaterHome.GROWS;
             double child = Loneliness.GRACE / 1200.0 + 100 / (Loneliness.ratePerMinute(t) - 1.0);
-            double water = WaterHome.GRACE / 1200.0 + 100 / (WaterHome.longing(WaterHome.GRACE + 1, t, false) - 1.0);
-            double making = WaterHome.GRACE / 1200.0 + 100 / (WaterHome.longing(WaterHome.GRACE + 1, t, true) - 1.0);
+            double water = WaterHome.GRACE / 1200.0 + 100 / (WaterHome.longing(full, t, false) - 1.0);
+            double making = WaterHome.GRACE / 1200.0 + 100 / (WaterHome.longing(full, t, true) - 1.0);
             assertTrue(water >= 3 * child, t + " " + water + " " + child);
             assertTrue(making > water);
         }

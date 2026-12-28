@@ -50,21 +50,29 @@ pond('sail', '捡棍放帽出航，饿了返岸', '捡棍放帽出航，饿了�
                 forbid=[r'\[body\][^\n]* invariant\b', r'\[hat\][^\n]* pickup cause=grounded',
                         r'\[body\][^\n]* death settled into remains'], readout=_HULL_READOUT))
 
-add('water_home', 'meadow', '办完岸上的事想回水上，没船的到水边将就', '办完岸上的事想回水上，没船的到水边将就',
-     '水池西边草地上的亲油吃饱了、一点也不无聊，帽船就泊在岸边：她不用任何事催，自己回到帽船上。远处另一只水生亲油没有帽子，回不到水上：她念叨着想回去，自己走到水边坐着',
-     '约 30–60 秒',
+add('water_home', 'meadow', '办完岸上的事想回水上，回不去的到水边将就', '办完岸上的事想回水上，回不去的到水边将就',
+     '水池西边草地上的亲油有点饿，脚边有一个苹果：吃完她不用任何事催，自己回到岸边泊着的帽船上。远处另一只水生亲油很累，她的帽船泊在一圈玻璃墙里的小池中，够不着：'
+     '她想办法取帽子、上船都不成，就在原地打个盹，念叨着想回水上，走到大水池边坐着',
+     '约 1–2 分钟',
      [box(2, -2, -4, 9, -1, 4, 'minecraft:water'),
-      yk('marisa', -2, -2, 'a', aquatic=True, yaw=-90, lead=True, uuid=uid('water_home', 'a'), nutrition=95, energy=95, hygiene=100),
-      yk('marisa', -13, 5, 'b', aquatic=True, yaw=-90, uuid=uid('water_home', 'b'), accessory=False, nutrition=95, energy=95, hygiene=100),
-      afloat_now('a', '~3.6 ~-1 ~-1.5', False)],
+      box(-20, -2, 8, -17, -1, 11, 'minecraft:water'),
+      box(-21, 0, 7, -16, 1, 7, 'minecraft:glass'), box(-21, 0, 12, -16, 1, 12, 'minecraft:glass'),
+      box(-21, 0, 8, -21, 1, 11, 'minecraft:glass'), box(-16, 0, 8, -16, 1, 11, 'minecraft:glass'),
+      yk('marisa', -2, -2, 'a', aquatic=True, yaw=-90, lead=True, uuid=uid('water_home', 'a'), nutrition=50, energy=95, hygiene=100),
+      item('minecraft:apple', 1, -3, -1, 'food'),
+      yk('marisa', -11, 6, 'b', aquatic=True, yaw=90, uuid=uid('water_home', 'b'), nutrition=95, energy=7, hygiene=100),
+      afloat_now('a', '~3.6 ~-1 ~-1.5', False),
+      afloat_now('b', '~-18 ~-1 ~10', False)],
      env=DAY, vantage=(-6, 8, -90, 25),
-     note='日志：a 的 [intent] start id=set_out（why 中 wish=，不等无聊）→ [hat] boarded … own=true → end id=set_out result=DONE；'
-          'b 的 [intent] start id=water_side → [aquatic] water_side water=… → 走到岸边 → end id=water_side result=DONE，台词 want_water_home。' + _DESIRE_NOTE,
-     reads=[('读有船的亲油', f'yukkuri status {sel("a")} raw'), ('读没船的亲油', f'yukkuri status {sel("b")} raw')],
-     smoke=dict(ticks=1600,
+     note='日志：a 吃下苹果 → [intent] start id=set_out（why 中 wish=，不等无聊）→ [hat] boarded … own=true → end id=set_out result=DONE；'
+          'b 先试 resolve_own_hat / set_out 都到不了帽船 → [sleep] begin（离水只打个盹）→ [intent] start id=water_side → [aquatic] water_side water=…、'
+          'water_side says want_water_home → 走到岸边 → end id=water_side result=DONE。' + _DESIRE_NOTE,
+     reads=[('读有船的亲油', f'yukkuri status {sel("a")} raw'), ('读够不着船的亲油', f'yukkuri status {sel("b")} raw')],
+     smoke=dict(ticks=3600,
                 expect=[rf'\[intent\][^\n]*uuid={_uuid_text("water_home", "a")} [^\n]* start id=set_out\b',
                         rf'\[intent\][^\n]*uuid={_uuid_text("water_home", "a")} [^\n]* end id=set_out result=DONE\b',
-                        rf'\[intent\][^\n]*uuid={_uuid_text("water_home", "b")} [^\n]* start id=water_side\b',
+                        rf'\[sleep\][^\n]*uuid={_uuid_text("water_home", "b")} [^\n]* begin source=',
+                        rf'\[aquatic\][^\n]*uuid={_uuid_text("water_home", "b")} [^\n]* water_side says want_water_home\b',
                         rf'\[intent\][^\n]*uuid={_uuid_text("water_home", "b")} [^\n]* end id=water_side result=DONE\b'],
                 forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled into remains', r'\[body\][^\n]* cause=drown'],
                 readout=[f'yukkuri status {sel(n)} raw' for n in ('a', 'b')]))

@@ -724,7 +724,8 @@ public final class MindLife {
         if (life.isSleeping()) put("sleep", -1);
         // Its graded bed (life/NestComfort): softness and relief against hurt pride or feeling unworthy of it.
         if (life.isSleeping() && life.bedRead() != null) put("bed", life.bedRead().unease());
-        if (atHome(identity) && longing == 0) put("home", -1);
+        // a house's comfort gives way little by little as the longing for another home grows
+        if (atHome(identity) && longing < 1) put("home", longing - 1);
         if (!life.rainOnBody() && Sky.open(entity.level(), entity.blockPosition()).wet() && hasKinNearby(6))
             put("family_shelter", -1.5f);
         if (comforted()) put("comfort", -6);

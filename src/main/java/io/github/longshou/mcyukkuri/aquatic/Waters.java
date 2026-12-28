@@ -57,6 +57,8 @@ import net.minecraft.world.phys.Vec3;
 final class Waters {
     /** How far (blocks) a route or a landing is looked for around the hat; how many candidates get a route or path asked. */
     static final int RANGE = 24, ASKED = 8;
+    /** How far (blocks) a landing is looked for before the whole route range is. */
+    private static final int NEAR_BANKS = 12;
     /** Brim stands closer than this (blocks) are one stand for a landing search: the difference is invisible. */
     private static final double SAME_STAND = 0.15;
     /** A changed clearance at the lip or between riders, in blocks; sub-contact bobbing does not open a new route. */
@@ -396,13 +398,18 @@ final class Waters {
     /** The edges within reach of the hull, the ones nearest {@code toward} (the food she is hungry for, the child she means to fetch)
      *  first, or the nearest to the hull when she has no bank in mind. */
     private static Edge findLanding(PlacedHatEntity hat, YukkuriEntity owner, Set<BlockPos> tried, BlockPos toward) {
-        int asked = 0;
-        var edges = edges(owner, hat.position(), 12, false);
-        if (toward != null) edges.sort(Comparator.comparingDouble(e -> e.stand().distSqr(toward)));
-        for (var e : edges) {
-            if (tried.contains(e.stand())) continue;
-            if (asked++ >= ASKED) break;
-            if (!route(hat, e.water()).isEmpty()) return e;
+        // the near banks first; drifted out on open water with none of them in reach, as far as a route can be planned
+        var at = hat.blockPosition();
+        for (int range : new int[]{NEAR_BANKS, RANGE}) {
+            var edges = edges(owner, hat.position(), range, false);
+            if (range > NEAR_BANKS) edges.removeIf(e -> Math.max(Math.abs(e.stand().getX() - at.getX()), Math.abs(e.stand().getZ() - at.getZ())) <= NEAR_BANKS);
+            if (toward != null) edges.sort(Comparator.comparingDouble(e -> e.stand().distSqr(toward)));
+            int asked = 0;
+            for (var e : edges) {
+                if (tried.contains(e.stand())) continue;
+                if (asked++ >= ASKED) break;
+                if (!route(hat, e.water()).isEmpty()) return e;
+            }
         }
         return null;
     }

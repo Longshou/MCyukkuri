@@ -100,7 +100,7 @@ final class Provision implements Intent {
     private List<Supplier<Step>> grazePlant(PlacedHatEntity hat) {
         var diet = body.profile().diet();
         var level = body.level();
-        if (!diet.edible(level.getBlockState(plant)) || !diet.mouthReaches(level, plant)) return null;
+        if (!diet.mouthReaches(level, plant)) return null;
         var goal = Waters.surfaceCell(level, plant);
         if (goal == null) return null;
         if (!Waters.inGrazeReach(hat, plant)) {

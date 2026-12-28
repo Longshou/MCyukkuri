@@ -574,7 +574,7 @@ final class FamilyFeeding {
             if(plantSource!=null){
                 var diet=o.entity().profile().diet();
                 if(!EventHooks.canEntityGrief(o.level(),o.entity())||ForageThreat.threatZone(o.entity(),plantSource)
-                        ||!diet.edible(o.level().getBlockState(plantSource))){travel.stop();clearPlant();return;}
+                        ||!diet.grows(o.level(),plantSource)){travel.stop();clearPlant();return;}
                 var at=Vec3.atCenterOf(plantSource);
                 var plant=plantSource;
                 var stand=plantStand;
