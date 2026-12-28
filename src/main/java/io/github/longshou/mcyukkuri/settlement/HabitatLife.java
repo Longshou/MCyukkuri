@@ -132,6 +132,8 @@ public final class HabitatLife {
     private final HabitatSeasonal seasonal;
     /** Homes this body avoids (skipped after doubting traces, saw occupied/sealed/risky, or evicted from), mapped to gameTime expiry. */
     private final Map<BlockPos, Long> avoidHomes = new LinkedHashMap<>();
+    /** Burrow where this body has actually seen, heard, or smelled a stranger or stranger screen (transient). */
+    private BlockPos discoveredTakeover;
     /** Game time of this body's own den loss or a witnessed/heard neighbor den loss (raises sealing before leaving). */
     private long lastDenLossAt, neighborDenLossAt;
     /** What this individual's address is. Derived from the world each time; the only stored fact is the shelter it belongs to. */
@@ -302,7 +304,7 @@ public final class HabitatLife {
             value.release(entity.getUUID());
         }
         if(home!=null)GameplayLog.event(entity,"habitat","home released home={} task={} carried={}",home,task,carrying().getCount());
-        home=null;cancelNestProject();stop();
+        home=null;discoveredTakeover=null;cancelNestProject();stop();
         homes.addressChanged();
     }
     /** Wandering bands never settle: no burrow is claimed or dug for them. */
@@ -449,7 +451,16 @@ public final class HabitatLife {
     private void look() {
         wait=(int)(60/entity.species().traits().chore());
         lookGeneration++;
+        observeHome();
         looked=routine();lookedAt=address();
+    }
+    /** Notices a stranger or stranger screen only once close enough to see, hear, or smell it at the den. */
+    private void observeHome() {
+        var current=shelter();
+        if(displacedAtHome(current)&&!takeoverDiscovered(current)&&DenTakeover.perceivesIntruder(entity,current)) {
+            noteTakeoverDiscovered(current.getBlockPos());
+            GameplayLog.event(entity,"habitat","den takeover discovered den={}",current.getBlockPos().toShortString());
+        }
     }
     /** Plans that do not wait for the clock, then the plans of the last look (those made for another address are stale). */
     private List<Plan> plans(int[] urgent) {
@@ -543,11 +554,10 @@ public final class HabitatLife {
         }
         var current=shelter();
         if(wildLiver()&&entity.family().adult()&&!entity.forageTrip().outing()&&!entity.groupInteraction().active()
-                &&unwitnessedTakeover(current)) {
+                &&takeoverDiscovered(current)) {
             out.add(plan("confront_squatter",current.getBlockPos(),
-                    ()->unwitnessedTakeover(shelter())&&!entity.groupInteraction().active(),
+                    ()->takeoverDiscovered(shelter())&&!entity.groupInteraction().active(),
                     ()->homes.beginConfront(shelter())));
-            return out;
         }
         if(respondingToRaid()){out.add(plan("check_pile",null,this::respondingToRaid,()->{task=Task.CHECK_PILE;ticks=0;return true;}));return out;}
         var value=shelter();
@@ -568,6 +578,10 @@ public final class HabitatLife {
     private List<Plan> routine() {
         var out=new ArrayList<Plan>();
         var value=shelter();boolean housed=value!=null&&value.usable(entity);
+        if(!housed&&displacedAtHome(value)&&!takeoverDiscovered(value)) {
+            addRest(out,null);
+            return out;
+        }
         if(!housed&&homes.relocationWanted(value)) {
             homes.lookRelocation(value);
             return out;
@@ -1007,6 +1021,7 @@ public final class HabitatLife {
             it.remove();
         }
         avoidHomes.put(key, now + duration);
+        if (key.equals(discoveredTakeover)) discoveredTakeover = null;
     }
     void noteDenEvicted(BlockPos pos, long now) {
         avoidHome(pos, EmptyNestBalance.EVICTED_AVOID_TICKS);
@@ -1025,16 +1040,23 @@ public final class HabitatLife {
         if (home != null && home.pos().equals(lost.getBlockPos())) {
             GameplayLog.event(entity, "habitat", "home evicted home={} task={} carried={}", home, task, carrying().getCount());
             home = null;
+            discoveredTakeover = null;
             cancelNestProject();
             stop();
             homes.addressChanged();
         }
     }
-    public boolean unwitnessedTakeover(ShelterBlockEntity value) {
+    /** Structural check: {@code value} is still a sound, unflooded burrow held by someone else (or sealed) and not avoided. */
+    public boolean displacedAtHome(ShelterBlockEntity value) {
         return value != null && value.kind() == ShelterBlock.Kind.BURROW && !value.owns(entity.getUUID())
-                && value.sound() && !value.flooded() && !value.residentIds().isEmpty()
-                && !avoidsHome(value.getBlockPos());
+                && value.sound() && !value.flooded() && !avoidsHome(value.getBlockPos())
+                && (!value.residentIds().isEmpty() || DenBarrier.sealed(value));
     }
+    boolean takeoverDiscovered(ShelterBlockEntity value) {
+        return displacedAtHome(value) && discoveredTakeover != null && discoveredTakeover.equals(value.getBlockPos());
+    }
+    void noteTakeoverDiscovered(BlockPos pos) { discoveredTakeover = pos.immutable(); }
+    void clearDiscoveredTakeover() { discoveredTakeover = null; }
     ItemStack useCarriedMoveLoad() {
         var stack = oral().takeFirst(HABITAT);
         moveLoad = false;
@@ -1094,7 +1116,7 @@ public final class HabitatLife {
         }
         lastDenLossAt = Math.max(0L, tag.getLong("LastDenLossAt"));
         neighborDenLossAt = Math.max(0L, tag.getLong("NeighborDenLossAt"));
-        task=Task.NONE;targetItem=null;targetBlock=null;ticks=buildTicks=0;seasonal.resetLoad();
+        task=Task.NONE;targetItem=null;targetBlock=null;discoveredTakeover=null;ticks=buildTicks=0;seasonal.resetLoad();
         wait=20+entity.getRandom().nextInt(100);
     }
 }

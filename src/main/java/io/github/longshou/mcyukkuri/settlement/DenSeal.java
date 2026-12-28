@@ -241,6 +241,17 @@ public final class DenSeal {
                 hurried, y.life().nutrition(), childUrgency, rainOrDusk));
     }
 
+    /** True while a foraging trip must yield to sealing before departure, being shut inside, or opening its own door outside. */
+    boolean blocksForage(ShelterBlockEntity home) {
+        if (home == null) return false;
+        if (pendingDeparture(home)) return true;
+        if (!DenBarrier.sealed(home)) return false;
+        if (home.holds(y)) return true;
+        return y.level() instanceof ServerLevel level
+                && y.distanceToSqr(Vec3.atCenterOf(home.entrance())) <= RETURN_SQR
+                && opening.canStart(level, home);
+    }
+
     /** True while this body still intends to step outside and seal {@code home} before departing on its forage trip. */
     boolean pendingDeparture(ShelterBlockEntity home) {
         if (pendingDepartureSeal == null || home == null) return false;
@@ -254,6 +265,14 @@ public final class DenSeal {
         return true;
     }
 
+    /** Young left inside must have dry enclosed air and food; otherwise someone stays or they come along. */
+    private boolean youngSafeSealed(ServerLevel level, ShelterBlockEntity home) {
+        var youngInside = residents(level, home).stream().filter(other -> other != y && !other.family().adult()).toList();
+        if (youngInside.isEmpty()) return true;
+        return !home.flooded() && home.moisture() < 85 && NaturalShelter.roof(level, home.getBlockPos())
+                && home.food() >= youngInside.size();
+    }
+
     /** Called once from {@link ForageTrip#begin} (never from read-only offers) to roll sealing before leaving. */
     void decideBeforeLeaving(ServerLevel level, ShelterBlockEntity home) {
         pendingDepartureSeal = null;
@@ -262,6 +281,7 @@ public final class DenSeal {
         if (home.branches() < 1 || planFor(level, home).cells().size() != 1) return;
         if (residents(level, home).stream().anyMatch(other -> other != y
                 && (other.family().adult() || other.family().subadult() && other.skills().knows(Ability.DEN_SEAL)))) return;
+        if (!youngSafeSealed(level, home)) return;
         if (familyOutside(level, home, List.of(y.getUUID()))) return;
         var traits = y.life().personality();
         double p = chance(level, traits, false), roll = y.getRandom().nextDouble();
@@ -281,6 +301,7 @@ public final class DenSeal {
         return absent.size() == 1 && absent.getFirst().equals(y.getUUID())
                 && y.forageTrip().outing() && y.forageTrip().phase() == ForageTrip.Phase.OUT
                 && y.distanceToSqr(Vec3.atCenterOf(home.entrance())) <= RETURN_SQR
+                && youngSafeSealed(level, home)
                 && !familyOutside(level, home, absent)
                 && residents(level, home).stream().noneMatch(other -> other != y
                         && (other.family().adult() || other.family().subadult() && other.skills().knows(Ability.DEN_SEAL)));
@@ -295,6 +316,7 @@ public final class DenSeal {
         for (var id : home.residentIds()) {
             if (excluding.contains(id)) continue;
             if (level.getEntity(id) instanceof YukkuriEntity other && other != y && other.isAlive()
+                    && other.getVehicle() != y
                     && !home.holds(other) && other.distanceToSqr(mouth) <= WATCH_SQR) return true;
         }
         return false;
@@ -546,6 +568,7 @@ public final class DenSeal {
         if (pendingDeparture(home)) {
             return y.distanceToSqr(Vec3.atCenterOf(home.entrance())) <= RETURN_SQR
                     && home.branches() >= 1 && planFor(level, home).cells().size() == 1
+                    && youngSafeSealed(level, home)
                     && !familyOutside(level, home, List.of(y.getUUID()))
                     && residents(level, home).stream().noneMatch(other -> other != y
                             && (other.family().adult() || other.family().subadult() && other.skills().knows(Ability.DEN_SEAL)));

@@ -526,52 +526,82 @@ add(_decoy, 'den', '母油把捕食种引离有孩子的洞', '母油把捕食�
 def _empty_nest_scene():
     sid = 'empty_nest'
     owner_id, squatter_id = uid(sid, 'owner'), uid(sid, 'squatter')
+    alice_id, marisa_id, east_id = uid(sid, 'alice'), uid(sid, 'marisa'), uid(sid, 'east')
     owner_txt, squatter_txt = _uuid_text(sid, 'owner'), _uuid_text(sid, 'squatter')
+    alice_txt, marisa_txt, east_txt = _uuid_text(sid, 'alice'), _uuid_text(sid, 'marisa'), _uuid_text(sid, 'east')
     fx, fz = BY_ID['meadow'].anchor
 
     def cell(dx, dz):
         return f'{((fx + dx) << 38) | (((fz + dz) & 0x3ffffff) << 12) | FEET}L'
 
-    stock = ','.join(f'{{Slot:{i}b,id:"minecraft:apple",count:1}}' for i in range(4))
+    def mound(x0, lining, branches, stock_items=None):
+        cmds = [
+            box(x0 - 2, 0, -8, x0 + 2, 2, -2, 'minecraft:dirt'),
+            box(x0 - 2, 3, -8, x0 + 2, 3, -2, 'minecraft:grass_block'),
+            box(x0, 0, -2, x0, 3, -2, 'minecraft:air'),
+            box(x0 - 1, 0, -6, x0 + 1, 1, -3, 'minecraft:air'),
+            block(x0, 0, -3, f'mcyukkuri:forest_burrow[facing=south]{{Condition:100,Lining:{lining},Branches:{branches},'
+                  f'NaturalBeds:[L;{cell(x0 - 1, -5)},{cell(x0 + 1, -5)},{cell(x0 - 1, -6)},{cell(x0 + 1, -6)}],'
+                  f'NaturalPile:{cell(x0 - 1, -4)},NaturalPileStand:{cell(x0, -4)}'
+                  + (f',Pile:{cell(x0 - 1, -4)}' if stock_items is not None else '') + '}'),
+        ]
+        if stock_items is not None:
+            stock = ','.join(f'{{Slot:{i}b,id:"minecraft:{item}",count:1}}' for i, item in enumerate(stock_items))
+            cmds.append(block(x0 - 1, 0, -4, f'mcyukkuri:forage_pile{{Owner:{cell(x0, -3)},Approach:3,Items:[{stock}]}}'))
+        return cmds
+
     lines = [
-        box(-4, 0, -8, 4, 2, 0, 'minecraft:dirt'),
-        box(-4, 3, -8, 4, 3, 0, 'minecraft:grass_block'),
-        box(0, 0, 0, 0, 3, 0, 'minecraft:air'),
-        box(-2, 0, -5, 2, 1, -1, 'minecraft:air'),
-        block(0, 0, -1, f'mcyukkuri:forest_burrow[facing=south]{{Condition:100,Lining:4,Branches:2,'
-              f'NaturalBeds:[L;{cell(-1, -4)},{cell(1, -4)},{cell(-1, -5)},{cell(1, -5)}],'
-              f'NaturalPile:{cell(-1, -2)},NaturalPileStand:{cell(0, -2)},Pile:{cell(-1, -2)}}}'),
-        block(-1, 0, -2, f'mcyukkuri:forage_pile{{Owner:{cell(0, -1)},Approach:3,Items:[{stock}]}}'),
-        box(-8, 0, 2, 8, 0, 13, 'minecraft:air', 'replace minecraft:short_grass'),
-        block(0, 0, 11, 'minecraft:short_grass'),
-        block(1, 0, 11, 'minecraft:short_grass'),
-        yk('chen', 0, 11, 'owner', uuid=owner_id, label='外出归来的原主', yaw=180,
+        *mound(-9, 0, 0, None),
+        *mound(0, 4, 2, ('apple', 'apple', 'apple', 'apple')),
+        *mound(9, 4, 2, ()),
+        box(-13, 0, -1, 13, 0, 13, 'minecraft:air', 'replace minecraft:short_grass'),
+        *[block(x, 0, 12, 'minecraft:short_grass') for x in (-1, 0, 1, 2)],
+        box(8, 0, 7, 10, 0, 9, 'minecraft:short_grass'),
+        yk('alice', -9, 0, 'alice', uuid=alice_id, label='入住空洞的爱丽丝', yaw=180,
+           nutrition=90, energy=100, rest_wait=1200, boldness=50, friendliness=75, self_control=65, intelligence=60),
+        yk('chen', 0, 12, 'owner', uuid=owner_id, label='外出归来的原主', yaw=180,
            nutrition=100, energy=100, boldness=22, friendliness=76, attachment=86, self_control=60, intelligence=65,
            extra=_seal_assessed),
-        home('owner', 0, -1),
+        yk('reimu', 9, -4, 'east', uuid=east_id, label='出门前封洞的灵梦', yaw=0,
+           nutrition=90, energy=100, rest_wait=1200, boldness=55, friendliness=60, self_control=100, intelligence=95,
+           skills=_seal_skill, extra='YukkuriHabitat:{LastDenLossAt:6500L}'),
+        home('owner', 0, -3),
+        home('east', 9, -3),
         f'yukkuri scenario twigs {sel("owner")} 2',
+        f'yukkuri scenario twigs {sel("east")} 2',
     ]
     late = [
         Retry(f'yukkuri scenario forage_out {sel("owner")}', sel('owner'), tries=10, every=10, first=50),
-        Retry(yk('reimu', 1, 2, 'squatter', uuid=squatter_id, label='占窝的流浪油', lead=True, yaw=180,
-                 nutrition=90, energy=100, rest_wait=1200, boldness=88, friendliness=18, self_control=30, intelligence=60),
+        Retry(yk('marisa', 0, 0, 'marisa', uuid=marisa_id, label='迟疑让过的魔理沙', yaw=180,
+                 nutrition=90, energy=100, rest_wait=1200, boldness=25, friendliness=85, self_control=55, intelligence=65),
               sel('owner'), tries=1, first=60),
+        Retry(yk('reimu', 1, 1, 'squatter', uuid=squatter_id, label='占窝的流浪油', lead=True, yaw=180,
+                 nutrition=90, energy=100, rest_wait=1200, boldness=88, friendliness=18, self_control=30, intelligence=60),
+              sel('owner'), tries=1, first=420),
     ]
-    add(sid, 'meadow', '洞口没挡板：空窝被占，原主归来相争', '没挡板的洞算空窝：外出被占与归来相争',
-        '原主橙在南边采草，洞口没装细枝挡板且粮堆里有 4 个苹果。无窝的胆大灵梦走近嗅探、忽略外出痕迹直接占下并说住家宣言。'
-        '橙回来发现洞被占，走进洞口面对面按性格比拼或让步，输的一方带走能衔的口粮、其余留给赢家，学到封洞经验并避开旧窝另迁新处。',
-        '约 1 分钟，可倍速', lines, late=late, env=DAY, vantage=(3, 10),
-        reads=[('读原主橙', f'yukkuri status {sel("owner")} raw'),
+    add(sid, 'meadow', '占空窝三景：空洞入住、痕迹迟疑、归家相争与出门封洞', '没挡板的洞算空窝：入住、迟疑、相争与封洞',
+        '左洞无主无痕，友善的爱丽丝直接入住并宣言；中洞原主橙在南边采草且留着 4 个苹果，友善胆小的魔理沙嗅探后等待并因痕迹离开，随后胆大的灵梦占下并宣言，'
+        '橙回来察觉后面对面让步、学封洞并迁走；右洞独居灵梦出门采草前先从洞外封上单格洞口，回来自己拆开。',
+        '约 1–2 分钟，可倍速', lines, late=late, env=DAY, vantage=(0, 12),
+        reads=[('读爱丽丝', f'yukkuri status {sel("alice")} raw'),
+               ('读魔理沙', f'yukkuri status {sel("marisa")} raw'),
+               ('读原主橙', f'yukkuri status {sel("owner")} raw'),
                ('读占窝灵梦', f'yukkuri status {sel("squatter")} raw'),
-               ('读粮堆', 'data get block ~-1 ~ ~-2')],
-        smoke=dict(ticks=2400, expect=[
-            rf'\[habitat\][^\n]*uuid={squatter_txt}\b[^\n]* den inspect begin',
+               ('读封洞灵梦', f'yukkuri status {sel("east")} raw'),
+               ('读中洞粮堆', 'data get block ~-1 ~ ~-4')],
+        smoke=dict(ticks=3000, expect=[
+            rf'\[home-claim\][^\n]*uuid={alice_txt}\b[^\n]* declared site=.*spoken=true',
+            rf'\[habitat\][^\n]*uuid={marisa_txt}\b[^\n]* den inspect wait',
+            rf'\[habitat\][^\n]*uuid={marisa_txt}\b[^\n]* den inspect skipped [^\n]*reason=traces',
             rf'\[habitat\][^\n]*uuid={squatter_txt}\b[^\n]* den takeover outcome=unwitnessed',
             rf'\[home-claim\][^\n]*uuid={squatter_txt}\b[^\n]* declared site=.*spoken=true',
+            rf'\[habitat\][^\n]*uuid={owner_txt}\b[^\n]* den takeover discovered',
             rf'\[habitat\][^\n]*uuid={owner_txt}\b[^\n]* den confront (?:begin|contest)',
             r'\[social\][^\n]* contest begin prize=den_claim',
             rf'\[habitat\][^\n]*uuid={squatter_txt}\b[^\n]* den takeover outcome=(?:reclaim_failed|taken)',
             rf'\[skill\][^\n]*uuid={owner_txt}\b[^\n]* practice ability=DEN_SEAL source=den_loss',
+            rf'\[home\][^\n]*uuid={east_txt}\b[^\n]* den seal leave_roll [^\n]*seals=true',
+            rf'\[home\][^\n]*uuid={east_txt}\b[^\n]* den seal completed [^\n]*absent=\[{east_txt}\]',
         ], forbid=[r'\[body\][^\n]* invariant\b']))
 
 

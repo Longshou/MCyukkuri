@@ -39,25 +39,51 @@ public final class DenTakeover {
         return EmptyNestBalance.isScoundrel(p.friendliness(), p.selfControl(), p.boldness());
     }
 
-    /** Perceived living non-adult yukkuri inside the den (sight, or close cry inside the cavity). */
+    /** Perceived living non-adult yukkuri inside the den (sight, cry, or sniffing close at the mouth). */
     public static List<YukkuriEntity> perceivedBabies(YukkuriEntity viewer, ShelterBlockEntity den) {
         if (!(viewer.level() instanceof ServerLevel level)) return List.of();
+        var mouth = Vec3.atCenterOf(den.entrance());
+        boolean sniffingMouth = den.holds(viewer) || viewer.distanceToSqr(mouth) <= 9;
         return level.getEntitiesOfClass(YukkuriEntity.class, den.interior().inflate(1),
                 y -> y != viewer && y.isAlive() && !y.family().adult() && den.holds(y)
-                        && (Senses.sees(viewer, y)
+                        && (sniffingMouth
+                                || Senses.sees(viewer, y)
                                 || Senses.hears(viewer, y.getEyePosition(), null, Cue.LOST_CRY)));
     }
 
-    /** Perceived living unrelated adult yukkuri inside or guarding the mouth of {@code den}. */
+    /** Perceived living unrelated adult yukkuri inside or guarding {@code den} (sight, or scent/breath when sniffing at the mouth). */
     public static List<YukkuriEntity> perceivedAdults(YukkuriEntity viewer, ShelterBlockEntity den) {
         if (!(viewer.level() instanceof ServerLevel level)) return List.of();
         var mouth = Vec3.atCenterOf(den.entrance());
+        boolean sniffingMouth = den.holds(viewer) || viewer.distanceToSqr(mouth) <= 9;
         return level.getEntitiesOfClass(YukkuriEntity.class, den.interior().inflate(3),
                 y -> y != viewer && y.isAlive() && y.family().adult()
                         && !y.profile().dangerToYukkuri() && !y.profile().houseBody()
                         && !den.related(viewer.getUUID(), y.getUUID())
                         && (den.holds(y) || den.owns(y.getUUID()) && y.distanceToSqr(mouth) <= 25)
-                        && Senses.sees(viewer, y));
+                        && (sniffingMouth && den.owns(y.getUUID()) && den.holds(y) || Senses.sees(viewer, y)));
+    }
+
+    /** True when any unrelated resident of {@code den} is physically lying inside it right now (even behind a wall or asleep). */
+    public static boolean occupantsAtHome(ServerLevel level, ShelterBlockEntity den, UUID viewerId, boolean adultsOnly) {
+        for (var id : den.residentIds()) {
+            if (id.equals(viewerId) || den.related(viewerId, id)) continue;
+            if (level.getEntity(id) instanceof YukkuriEntity r && r.isAlive() && den.holds(r)) {
+                if (!adultsOnly || r.family().adult()) return true;
+            }
+        }
+        return false;
+    }
+
+    /** True when {@code viewer} is near {@code den} and sees, hears, or smells strangers or a stranger-owned screen there. */
+    public static boolean perceivesIntruder(YukkuriEntity viewer, ShelterBlockEntity den) {
+        if (den == null || den.isRemoved()) return false;
+        var mouth = Vec3.atCenterOf(den.entrance());
+        double distSqr = viewer.distanceToSqr(mouth);
+        if (distSqr > 100) return false;
+        if (DenBarrier.sealed(den) && Senses.sees(viewer, den.entrance(), null)) return true;
+        if (!perceivedAdults(viewer, den).isEmpty()) return true;
+        return distSqr <= 16 && (!den.residentIds().isEmpty() || DenBarrier.sealed(den));
     }
 
     /** Perceived extra adult allies backing {@code body} (same group, mate, or social kin within sight). */
@@ -122,7 +148,7 @@ public final class DenTakeover {
                     Rations.FETCH_MAX, ParentCarry.reservesMouth(loser));
             if (maxPack > 0) packed = loser.habitat().packForMove(pile, maxPack);
         }
-        if (!den.takeOver(winner, winnerHousehold)) {
+        if (!den.takeOver(winner, winnerHousehold, true, true)) {
             if (packed > 0 && pile != null) {
                 var back = loser.habitat().useCarriedMoveLoad();
                 if (!back.isEmpty()) {
@@ -143,6 +169,21 @@ public final class DenTakeover {
             }
         }
         finishLoserEviction(level, den, winner, loser, loserHousehold, now, true);
+        BlockPos winnerOld = null;
+        var winnerMove = new ArrayList<YukkuriEntity>();
+        for (var member : level.getEntitiesOfClass(YukkuriEntity.class, new AABB(den.getBlockPos()).inflate(48, 12, 48),
+                y -> y != winner && y.isAlive() && !y.habitat().roaming() && !loserIds.contains(y.getUUID())
+                        && den.related(winner.getUUID(), y.getUUID()))) {
+            var addr = member.habitat().address();
+            if (addr != null && !addr.equals(den.getBlockPos())) {
+                if (winnerOld == null) winnerOld = addr;
+                if (addr.equals(winnerOld)) winnerMove.add(member);
+            }
+        }
+        if (winnerOld != null && !winnerMove.isEmpty()) {
+            winnerMove.add(0, winner);
+            SettlementLife.moveHouseholdToDen(winnerOld, den.getBlockPos(), winnerMove, "evict_move");
+        }
         HomeClaim.declareHome(winner, den.getBlockPos());
         int foodLeft = pile == null ? 0 : pile.food();
         GameplayLog.event(winner, "habitat",

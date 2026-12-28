@@ -189,10 +189,26 @@ public final class ShelterBlockEntity extends BlockEntity {
      * materials and unfinished nest projects drop as real items while shared stores, lining, large beds, and twigs stay.
      */
     public boolean takeOver(YukkuriEntity winner, List<YukkuriEntity> joining) {
-        if (!(level instanceof ServerLevel) || kind() != ShelterBlock.Kind.BURROW || !sound() || DenBarrier.sealed(this))
+        return takeOver(winner, joining, false, false);
+    }
+    /**
+     * Atomically hands a sound unboarded burrow to {@code winner} (and any fitting {@code joining} members).
+     * Never removes an unrelated resident who is physically lying inside {@code this} den unless {@code allowEvict}
+     * (contest verdict) or {@code allowWithBabies} (scoundrel taking a nest with only babies inside).
+     */
+    public boolean takeOver(YukkuriEntity winner, List<YukkuriEntity> joining, boolean allowEvict, boolean allowWithBabies) {
+        if (!(level instanceof ServerLevel server) || kind() != ShelterBlock.Kind.BURROW || !sound() || DenBarrier.sealed(this))
             return false;
         if (beds().isEmpty() || capacity() <= 0 || beds().stream().noneMatch(b -> winner.life().dryStand(b)))
             return false;
+        if (!allowEvict) {
+            for (var id : residents.keySet()) {
+                if (id.equals(winner.getUUID()) || related(winner.getUUID(), id)) continue;
+                if (server.getEntity(id) instanceof YukkuriEntity occupant && occupant.isAlive() && holds(occupant)) {
+                    if (occupant.family().adult() || !allowWithBabies) return false;
+                }
+            }
+        }
         var savedResidents = new LinkedHashMap<>(residents);
         residents.clear();
         if (!winner.habitat().choose(this)) {

@@ -342,13 +342,14 @@ public final class ForageTrip extends DriveGoal {
         if (urgent() || !canCarryForage()) return false;
         if (entity.independence().seeOffDue()) return false;
         if (load().isEmpty() && entity.mind().feeling().prefersPartingGaze()) return false;
+        var own = shelter();
+        // Yield before starting or resuming a trip while sealing before departure or opening the own sealed door on return.
+        if (own != null && entity.status().reactions().threat().seal().blocksForage(own)) return false;
         if (phase != Phase.NONE) return true;
         if (wild() && CommonHunt.drafted(entity) != null) return true;
         if (entity.tickCount < scanAfter) return false;
-        var home = shelter();
-        // Shut in behind the twigs it opens the mouth first (DenSeal); likewise if it decided to seal before leaving.
-        if (home == null || doorHeld(home) || home.holds(entity) && DenBarrier.sealed(home)
-                || entity.status().reactions().threat().seal().pendingDeparture(home)) return false;
+        var home = own;
+        if (home == null || doorHeld(home)) return false;
         if (!load().isEmpty()) return true;
         if (!familyConditions()) return false;
         var household = household(home);
@@ -402,7 +403,7 @@ public final class ForageTrip extends DriveGoal {
             var inside = shelter();
             if (inside == null || !inside.getBlockPos().equals(home)) {
                 var raw = entity.habitat().shelter();
-                if (raw != null && raw.getBlockPos().equals(this.home) && entity.habitat().unwitnessedTakeover(raw)) return true;
+                if (raw != null && raw.getBlockPos().equals(this.home) && entity.habitat().displacedAtHome(raw)) return true;
                 giveUp("home_lost"); return false;
             }
             // Sent home (rain, dusk) and already indoors with nothing to deliver: the trip is over; it must not hold the next one back.
@@ -505,6 +506,8 @@ public final class ForageTrip extends DriveGoal {
     @Override public boolean stillValid() {
         if (phase == Phase.NONE || !body() || entity.bereaving()) return false;
         if (urgent()) { recoveringNeeds = true; return false; }
+        var own = shelter();
+        if (own != null && entity.status().reactions().threat().seal().blocksForage(own)) return false;
         if (!canCarryForage()) return false; // the state survives; the goal resumes when the mouth is available
         return true;
     }
@@ -590,14 +593,14 @@ public final class ForageTrip extends DriveGoal {
         var home = shelter();
         if (!hunting && (home == null || !home.getBlockPos().equals(this.home))) {
             var raw = entity.habitat().shelter();
-            if (raw != null && raw.getBlockPos().equals(this.home) && entity.habitat().unwitnessedTakeover(raw)) {
+            if (raw != null && raw.getBlockPos().equals(this.home) && entity.habitat().displacedAtHome(raw)) {
                 var entrance = raw.entrance();
-                if (entity.distanceToSqr(Vec3.atCenterOf(entrance)) <= 36
-                        && (Senses.sees(entity, entrance, null) || horizontal(entrance) <= 3)) {
+                if (DenTakeover.perceivesIntruder(entity, raw)) {
                     if (!load().isEmpty()) {
                         if (entity.habitat().absorbForageLoad(load())) carry(ItemStack.EMPTY);
                         else putDownLoad();
                     }
+                    entity.habitat().noteTakeoverDiscovered(raw.getBlockPos());
                     reason = "home_taken";
                     finish(false);
                 } else {

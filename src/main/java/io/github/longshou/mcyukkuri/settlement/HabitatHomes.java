@@ -18,7 +18,6 @@ import io.github.longshou.mcyukkuri.life.ContestPrizes;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.perception.Senses;
-import io.github.longshou.mcyukkuri.social.Contest;
 import io.github.longshou.mcyukkuri.world.SearchBudget.Lease;
 import io.github.longshou.mcyukkuri.world.SearchBudget.Purpose;
 import io.github.longshou.mcyukkuri.world.SearchBudget.Result;
@@ -27,6 +26,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -81,9 +81,10 @@ final class HabitatHomes {
     private BlockPos homeAnchor;
     private boolean homeContext;
     private enum InspectPhase { WALK, SNIFF, WAIT, SCOUT }
-    private BlockPos pendingInspect, inspectTarget, confrontTarget;
+    private BlockPos pendingInspect, inspectTarget, inspectOldHome, confrontTarget;
+    private final Set<UUID> inspectMovers = new LinkedHashSet<>();
     private InspectPhase inspectPhase = InspectPhase.WALK;
-    private int inspectTimer, confrontTimer;
+    private int inspectTimer, confrontTimer, confrontAlt;
     private long inspectWaitUntil;
     private boolean inspectWaited;
     /** A home search is intentionally transient: each admission examines one bounded part of the original search. */
@@ -216,8 +217,8 @@ final class HabitatHomes {
         if(task!=Task.NONE)pendingDig=null;homeContext=false;homeSearch=null;homeDimension=null;homeAnchor=null;relocationHome=null;relocationSearch=null;
         if(task==Task.DIG){dig=null;digWork=0;}roamTarget=null;
         if(task==Task.SURFACE_NEST){surfaceNest=null;surfacePlacing=0;}
-        if(task==Task.INSPECT_DEN){inspectTarget=null;inspectPhase=InspectPhase.WALK;inspectTimer=0;inspectWaited=false;inspectWaitUntil=0L;}
-        if(task==Task.CONFRONT_SQUATTER){confrontTarget=null;confrontTimer=0;}
+        if(task==Task.INSPECT_DEN){inspectTarget=null;inspectOldHome=null;inspectMovers.clear();inspectPhase=InspectPhase.WALK;inspectTimer=0;inspectWaited=false;inspectWaitUntil=0L;}
+        if(task==Task.CONFRONT_SQUATTER){confrontTarget=null;confrontTimer=0;confrontAlt=0;}
     }
     /** A load never resumes a live search cursor or its admission ticket. */
     void resetTransient() {
@@ -231,8 +232,9 @@ final class HabitatHomes {
         homeContext=false;homeSearch=null;homeDimension=null;homeAnchor=null;
         relocationHome=null;relocationSearch=null;relocatingSelf=false;
         surfaceSearchAnchor=null;
-        pendingInspect=inspectTarget=confrontTarget=null;
-        inspectPhase=InspectPhase.WALK;inspectTimer=confrontTimer=0;inspectWaited=false;inspectWaitUntil=0L;
+        pendingInspect=inspectTarget=inspectOldHome=confrontTarget=null;
+        inspectMovers.clear();
+        inspectPhase=InspectPhase.WALK;inspectTimer=confrontTimer=confrontAlt=0;inspectWaited=false;inspectWaitUntil=0L;
         shortFoodTicks=0;denFound=false;
     }
     void homeChosen(ShelterBlockEntity value) {
@@ -243,6 +245,8 @@ final class HabitatHomes {
             return;
         }
         cancelVagrantProject();
+        pendingInspect=null;
+        o.clearDiscoveredTakeover();
         lostTicks=0;
         if(o.entity().level() instanceof ServerLevel level) {
             cancelHomeSearch();
@@ -283,8 +287,10 @@ final class HabitatHomes {
         ensureHomeContext();
         return SearchBudget.request(level(),o.entity(),Purpose.FIND_HOME,homeGeneration,SearchBudget.HOME_SEARCH_SLICE);
     }
-    Result findHome() {
+    Result findHome() { return findHome(false); }
+    private Result findHome(boolean allowInspect) {
         if(!(o.entity().level() instanceof ServerLevel))return Result.NOT_FOUND;
+        if(!allowInspect)pendingInspect=null;
         ensureHomeContext();
         if(o.roaming()||o.entity().profile().houseBody()||o.entity().profile().dangerToYukkuri()||o.unavailable()) {
             cancelHomeSearch();homeSearch=null;return Result.NOT_FOUND;
@@ -307,12 +313,13 @@ final class HabitatHomes {
         }
         var lease=requestHomeSearch();
         if(lease==null)return Result.DEFERRED;
-        try(lease){return findHome(lease);}
+        try(lease){return findHome(lease,allowInspect);}
     }
-    Result findHome(Lease lease) {
+    Result findHome(Lease lease) { return findHome(lease,false); }
+    private Result findHome(Lease lease,boolean allowInspect) {
         try(var scope=lease.bind(o.entity())) {
             if(homeSearch==null)homeSearch=new HomeSearch(this);
-            var result=searchHome(lease);
+            var result=searchHome(lease,allowInspect);
             if(result!=Result.DEFERRED) {
                 SearchBudget.cancel(level(),o.entity(),Purpose.FIND_HOME,homeGeneration);
                 homeSearch=null;
@@ -320,7 +327,7 @@ final class HabitatHomes {
             return result;
         }
     }
-    private Result searchHome(Lease lease) {
+    private Result searchHome(Lease lease,boolean allowInspect) {
         if(o.roaming()||o.entity().profile().houseBody()||o.entity().profile().dangerToYukkuri()||o.unavailable())return Result.NOT_FOUND;
         var search=homeSearch;
         // A mate may have claimed a home since this sliced search began.
@@ -334,12 +341,16 @@ final class HabitatHomes {
             var core=search.cores.get(search.core++);
             SearchBudget.probe(level());
             if(core==search.triedShared||!currentCore(core)||o.avoidsHome(core.getBlockPos()))return Result.DEFERRED;
-            if(core.canInspectAsEmpty(o.entity())&&o.entity().family().adult()
-                    &&o.entity().distanceToSqr(Vec3.atBottomCenterOf(core.entrance()))<=24*24) {
-                pendingInspect=core.getBlockPos().immutable();
+            boolean wasEmpty=core.residentIds().isEmpty();
+            if(o.choose(core)) {
+                if(allowInspect&&wasEmpty)HomeClaim.declareHome(o.entity(),core.getBlockPos());
                 return Result.FOUND;
             }
-            if(o.choose(core))return Result.FOUND;
+            if(allowInspect&&!core.residentIds().isEmpty()&&core.canInspectAsEmpty(o.entity())&&o.entity().family().adult()
+                    &&o.entity().distanceToSqr(Vec3.atBottomCenterOf(core.entrance()))<=24*24) {
+                pendingInspect=core.getBlockPos().immutable();
+                return Result.DEFERRED;
+            }
             return Result.DEFERRED;
         }
         // A dependent child follows its parents' home; only a grown individual founds a home of its own.
@@ -425,14 +436,16 @@ final class HabitatHomes {
     }
     /** The executor's slices of the registered-home search; a negative end leaves the dig to the next look. */
     void tickFindHome() {
-        if(!vagrantWanted()){o.stop();return;}
-        var found=findHome();
-        if(found==Result.DEFERRED)return;
-        if(found==Result.FOUND&&pendingInspect!=null) {
+        if(!vagrantWanted()){pendingInspect=null;o.stop();return;}
+        pendingInspect=null;
+        var found=findHome(true);
+        if(found==Result.FOUND){pendingInspect=null;o.stop();return;}
+        if(pendingInspect!=null) {
             var target=pendingInspect;
             pendingInspect=null;
-            if(beginInspect(target))return;
+            if(beginInspect(target,null,List.of()))return;
         }
+        if(found==Result.DEFERRED)return;
         o.stop();
         if(found==Result.NOT_FOUND)pendingDig=digContext();
     }
@@ -710,7 +723,7 @@ final class HabitatHomes {
         return o.entity().profile().aquatic()||group!=null&&!Migration.isSimple(group);
     }
     private String deficit(ShelterBlockEntity value) {
-        if(value==null||!value.owns(o.entity().getUUID()))return o.unwitnessedTakeover(value)?null:"destroyed";
+        if(value==null||!value.owns(o.entity().getUUID()))return o.displacedAtHome(value)?null:"destroyed";
         if(value.flooded())return "flooded";
         if(!value.sound())return "destroyed";
         if(value.moisture()>=75)return "leaking";
@@ -809,8 +822,10 @@ final class HabitatHomes {
         var search=relocationSearch;
         if(search.inspectTarget&&search.target!=null&&!search.target.residentIds().isEmpty()) {
             var targetPos=search.target.getBlockPos().immutable();
+            var oldPos=search.old.immutable();
+            var movers=List.copyOf(search.movers);
             cancelRelocationSearch();relocationSearch=null;relocationHome=null;
-            return beginInspect(targetPos);
+            return beginInspect(targetPos,oldPos,movers);
         }
         GameplayLog.event(o.entity(),"habitat","relocate begin home={} movers={} requiredCells={} reason={}",
                 relocationHome,search.movers.size(),search.minimum,search.deficit);
@@ -1099,16 +1114,20 @@ final class HabitatHomes {
     boolean canConfrontContinue() {
         return confrontTarget!=null&&o.wildLiver()&&o.entity().family().adult();
     }
-    boolean beginInspect(BlockPos denPos) {
+    boolean beginInspect(BlockPos denPos,BlockPos oldHome,List<UUID> movers) {
         if(!o.wildLiver()||!o.entity().family().adult()||o.avoidsHome(denPos))return false;
         inspectTarget=denPos.immutable();
+        inspectOldHome=oldHome==null?null:oldHome.immutable();
+        inspectMovers.clear();
+        inspectMovers.addAll(movers);
         inspectPhase=InspectPhase.WALK;
         inspectTimer=0;
         inspectWaited=false;
         inspectWaitUntil=0L;
         o.task(Task.INSPECT_DEN);
         o.resetTicks();
-        GameplayLog.event(o.entity(),"habitat","den inspect begin den={}",denPos.toShortString());
+        GameplayLog.event(o.entity(),"habitat","den inspect begin den={} oldHome={} movers={}",
+                denPos.toShortString(),inspectOldHome==null?"none":inspectOldHome.toShortString(),inspectMovers.size());
         return true;
     }
     void tickInspect() {
@@ -1186,11 +1205,16 @@ final class HabitatHomes {
                     return;
                 }
                 boolean wasEmpty=den.residentIds().isEmpty();
+                boolean scoundrel=DenTakeover.isScoundrel(body);
                 var joining=kinForHome(den,body);
-                if(den.takeOver(body,joining)) {
+                var group=body.settlement().group();
+                boolean migrateRest=inspectOldHome!=null&&joining.size()>1&&(group==null||Migration.isSimple(group));
+                var immediate=migrateRest?List.of(body):joining;
+                if(den.takeOver(body,immediate,false,scoundrel)) {
                     HomeClaim.declareHome(body,inspectTarget);
-                    GameplayLog.event(body,"habitat","den takeover outcome={} den={} winner={} joining={}",
-                            wasEmpty?"empty_claimed":"unwitnessed",inspectTarget.toShortString(),body.getUUID(),joining.size());
+                    if(migrateRest)SettlementLife.moveHouseholdToDen(inspectOldHome,inspectTarget,joining,"empty_nest_move");
+                    GameplayLog.event(body,"habitat","den takeover outcome={} den={} winner={} joining={} migrated={}",
+                            wasEmpty?"empty_claimed":"unwitnessed",inspectTarget.toShortString(),body.getUUID(),joining.size(),migrateRest);
                 } else {
                     o.avoidHome(inspectTarget,EmptyNestBalance.SKIP_AVOID_TICKS);
                     GameplayLog.event(body,"habitat","den inspect skipped den={} reason=takeover_refused",inspectTarget.toShortString());
@@ -1237,6 +1261,7 @@ final class HabitatHomes {
         if(den==null||!o.wildLiver()||!o.entity().family().adult())return false;
         confrontTarget=den.getBlockPos().immutable();
         confrontTimer=0;
+        confrontAlt=0;
         o.task(Task.CONFRONT_SQUATTER);
         o.resetTicks();
         GameplayLog.event(o.entity(),"habitat","den confront begin den={}",confrontTarget.toShortString());
@@ -1256,7 +1281,20 @@ final class HabitatHomes {
         var entrance=den.entrance();
         var mouth=Vec3.atBottomCenterOf(entrance);
         if(body.distanceToSqr(mouth)>25&&!den.holds(body)) {
-            if(SurfaceApproach.walkResult(body,mouth,null,1.1)==SurfaceApproach.Result.BLOCKED)o.stop();
+            var facing=den.facing();
+            var goal=switch(confrontAlt) {
+                case 1 -> Vec3.atBottomCenterOf(entrance.relative(facing));
+                case 2 -> Vec3.atBottomCenterOf(entrance.relative(facing.getClockWise()));
+                case 3 -> Vec3.atBottomCenterOf(entrance.relative(facing.getCounterClockWise()));
+                default -> mouth;
+            };
+            if(SurfaceApproach.walkResult(body,goal,null,1.1)==SurfaceApproach.Result.BLOCKED) {
+                if(++confrontAlt>=4) {
+                    o.avoidHome(confrontTarget,EmptyNestBalance.SKIP_AVOID_TICKS);
+                    GameplayLog.event(body,"habitat","den confront outcome=blocked den={}",confrontTarget.toShortString());
+                    o.stop();
+                }
+            }
             return;
         }
         SurfaceApproach.halt(body);
@@ -1297,21 +1335,32 @@ final class HabitatHomes {
                 o.stop();
                 return;
             }
-            if(confrontTimer>=60) {
-                boolean ownerWins=Contest.beats(body,squatter,prize);
-                DenTakeover.resolveContest(den,ownerWins?body:squatter,ownerWins?squatter:body,body,false);
+            if(body.distanceToSqr(squatter)>16||!body.hasLineOfSight(squatter)) {
+                SurfaceApproach.walkResult(body,squatter.position(),null,1.0);
+            }
+            if(confrontTimer>=160) {
+                o.avoidHome(confrontTarget,EmptyNestBalance.SKIP_AVOID_TICKS);
+                GameplayLog.event(body,"habitat","den confront outcome=contest_unavailable den={} squatter={}",confrontTarget.toShortString(),squatter.getUUID());
                 o.stop();
             }
             return;
         }
         if(confrontTimer>=60) {
+            if(DenTakeover.occupantsAtHome(level(),den,body.getUUID(),false)) {
+                o.avoidHome(confrontTarget,EmptyNestBalance.SKIP_AVOID_TICKS);
+                GameplayLog.event(body,"habitat","den confront outcome=occupied_unseen den={}",confrontTarget.toShortString());
+                o.stop();
+                return;
+            }
             var joining=kinForHome(den,body);
             var oldIds=new HashSet<>(den.residentIds());
-            if(den.takeOver(body,joining)) {
+            if(den.takeOver(body,joining,false,false)) {
                 HomeClaim.declareHome(body,confrontTarget);
                 for(var id:oldIds)if(level().getEntity(id) instanceof YukkuriEntity prev&&prev.isAlive()&&!den.owns(id))
                     prev.habitat().avoidHome(confrontTarget,EmptyNestBalance.EVICTED_AVOID_TICKS);
                 GameplayLog.event(body,"habitat","den confront outcome=reclaimed_absent den={}",confrontTarget.toShortString());
+            } else {
+                o.avoidHome(confrontTarget,EmptyNestBalance.SKIP_AVOID_TICKS);
             }
             o.stop();
         }
@@ -1321,11 +1370,13 @@ final class HabitatHomes {
         out.add(anchor);
         var group=anchor.settlement().group();
         boolean familyGroup=group!=null&&Migration.isSimple(group);
-        for(var peer:level().getEntitiesOfClass(YukkuriEntity.class,new AABB(den.getBlockPos()).inflate(32,8,32),
+        for(var peer:level().getEntitiesOfClass(YukkuriEntity.class,new AABB(den.getBlockPos()).inflate(48,12,48),
                 y->y!=anchor&&y.isAlive()&&!y.habitat().roaming()&&!y.profile().houseBody()&&!y.profile().dangerToYukkuri())) {
+            boolean fromMove=inspectMovers.contains(peer.getUUID())
+                    ||inspectOldHome!=null&&inspectOldHome.equals(peer.habitat().address());
             boolean kin=den.related(anchor.getUUID(),peer.getUUID())
                     ||familyGroup&&group.id.equals(peer.settlement().groupId());
-            if(kin&&(peer.habitat().address()==null||den.getBlockPos().equals(peer.habitat().address())))out.add(peer);
+            if(kin&&(fromMove||peer.habitat().address()==null||den.getBlockPos().equals(peer.habitat().address())))out.add(peer);
         }
         return out;
     }

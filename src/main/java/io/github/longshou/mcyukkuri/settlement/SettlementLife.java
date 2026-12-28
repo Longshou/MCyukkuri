@@ -526,6 +526,61 @@ public final class SettlementLife {
         }
     }
 
+    /**
+     * Moves a household together to a chosen burrow through wp-migrate-1227's moving state
+     * (food packing, carrying young, slowest-member pacing). A scout already owning {@code targetDen}
+     * stays settled there while the rest of the household marches over and joins via shared home.
+     */
+    static void moveHouseholdToDen(BlockPos oldDen, BlockPos targetDen, List<YukkuriEntity> household, String cause) {
+        YukkuriEntity leader = null;
+        for (var member : household) {
+            if (member.isAlive() && member.family().adult() && member.habitat().wildLiver()) {
+                leader = member;
+                break;
+            }
+        }
+        if (leader == null || !(leader.level() instanceof ServerLevel level)) return;
+        var existing = leader.settlement().group();
+        if (existing != null && !Migration.isSimple(existing)) return;
+        long now = level.getGameTime();
+        var data = SettlementData.get(level);
+        if (existing == null) {
+            existing = new SettlementData.Group(ModRandom.identity(leader.getRandom()), SettlementData.Kind.FAMILY, oldDen.immutable(), null);
+            existing.commons.settledAt = now;
+            data.add(existing);
+        }
+        if (Migration.moving(existing)) return;
+        existing.center = oldDen.immutable();
+        existing.migrateTo = targetDen.immutable();
+        existing.migrateSince = now;
+        existing.migrateMarchAt = 0;
+        existing.migrateVanguard = null;
+        existing.migrateFirstSite = targetDen.immutable();
+        existing.migrateRegroupAt = null;
+        existing.migrateParty.clear();
+        existing.commons.migrateCause = cause;
+        for (var member : household) {
+            if (!member.isAlive() || !member.status().identity().free()) continue;
+            if (member.settlement().group() == null) member.settlement().join(existing);
+            if (existing.id.equals(member.settlement().groupId())) {
+                existing.migrateParty.add(member.getUUID());
+                if (member.settlement().origin == null) {
+                    member.settlement().origin = GlobalPos.of(level.dimension(), oldDen.immutable());
+                }
+                if (targetDen.equals(member.habitat().address())) {
+                    member.settlement().origin = GlobalPos.of(level.dimension(), targetDen.immutable());
+                    member.settlement().arrivedFor = now;
+                    member.settlement().packedFor = now;
+                } else {
+                    member.settlement().hearMove();
+                }
+            }
+        }
+        data.setDirty();
+        GameplayLog.event(leader, "settlement", "household moving to den group={} old={} target={} members={} cause={}",
+                existing.id, oldDen.toShortString(), targetDen.toShortString(), existing.migrateParty.size(), cause);
+    }
+
     private void clearSoloExperience() {
         soloEmptyTrips = soloHungryDays = soloBareGround = soloLeakingDays = 0f;
         soloPeakStore = 0;
@@ -694,6 +749,10 @@ public final class SettlementLife {
         boolean gathering = SettlementSociety.accepted(entity) && level().getDayTime() % 24000 >= 11000 && level().getDayTime() % 24000 < 12500;
         if (distance <= radius * radius && !(gathering && leaderId != null)) return null;
         BlockPos destination = entity.life().homeStand();
+        if (destination == null) {
+            var raw = entity.habitat().shelter();
+            if (raw != null && entity.habitat().displacedAtHome(raw)) destination = raw.entrance();
+        }
         // On a planned site the evening gathering is at the speaker's stump on the plaza, leader included.
         boolean plaza = gathering && leaderId != null && SiteLife.of(level(), group) != null;
         if (plaza) destination = group.center;
@@ -877,7 +936,7 @@ public final class SettlementLife {
         if (entity.isPassenger() || !entity.onGround() || entity.isInWaterOrBubble()
                 || !standsOnNewGround() && !besideArrivedParent(group)) return;
         var previous = origin;
-        if (!settledAt(site)) {
+        if (!settledAt(site) && !site.equals(entity.habitat().address())) {
             entity.habitat().release();
             entity.life().releaseHome();
         }
@@ -1068,6 +1127,7 @@ public final class SettlementLife {
         if (arrivedFor >= 0) tag.putLong("ArrivedFor", arrivedFor);
         if (lastFreedAt >= 0) tag.putLong("LastFreedAt", lastFreedAt);
         tag.putBoolean("PendingNatural", pendingNatural);
+        if (pendingEvictionMigrate) tag.putBoolean("PendingEvictionMigrate", true);
         tag.put("Duties", duties.save());
         entity.moldExile().save(tag);
         if (soloEmptyTrips > 0f || soloHungryDays > 0f || soloBareGround > 0f || soloLeakingDays > 0f
@@ -1094,6 +1154,7 @@ public final class SettlementLife {
         if (origin == null) groupId = null;
         migrationDeparture = FamilyData.position(tag, "MigrationDeparture");
         pendingNatural = tag.getBoolean("PendingNatural") && groupId == null;
+        pendingEvictionMigrate = tag.getBoolean("PendingEvictionMigrate");
         running = null;
         wait = 0;
         startedAt = 0;
