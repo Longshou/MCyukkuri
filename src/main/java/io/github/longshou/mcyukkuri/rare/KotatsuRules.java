@@ -13,6 +13,16 @@ public final class KotatsuRules {
     /** A body whose table is broken feels this much colder and chills this many times faster. */
     public static final double BROKEN_CHILL = .35, BROKEN_EXPOSURE = 2;
 
+    /** Heat a kotatsu at full output radiates to a body huddled against her: properly warm within three blocks, gone by four. */
+    public static final double NEIGHBOUR_HEAT = 2.4;
+
+    /** The ways the one stew leaves the table. It grows in the table's own dish: only a person who scoops brings a bowl. */
+    public enum Way {
+        EATEN, SHARED, SNATCHED, SPILT, SCOOPED;
+        /** Bowls this way takes from the world, which is also how many the stew gives back when it is eaten. */
+        public int bowlsIn() { return this == SCOOPED ? 1 : 0; }
+    }
+
     private KotatsuRules() {}
 
     /** Hungry, the heater goes out: a patient body keeps burning lower. It catches again only some way above that. */
@@ -21,10 +31,22 @@ public final class KotatsuRules {
         return was ? nutrition > out : nutrition > out + 8;
     }
 
-    /** One second of heat: none while it is out or the body is not cold, more in greater cold. */
-    public static float burn(boolean fuelled, double deficit, float demand) {
-        return fuelled && deficit > 0 ? (float) (BURN_PER_DEFICIT * deficit) * demand : 0;
+    /**
+     * The warmth the heater gives in one second, the one number both what it burns and what it radiates come from: none while it
+     * is out or nothing is missing after the nest, fire and swaddle, more in greater cold up to all it has, less from a small body.
+     */
+    public static double output(boolean fuelled, double deficit, float demand) {
+        return fuelled && deficit > 0 ? Math.min(RareForms.KOTATSU_WARMTH, deficit) * demand : 0;
     }
+
+    /** Nutrition that second of heat costs. */
+    public static float burn(double output) { return (float) (BURN_PER_DEFICIT * output); }
+
+    /** Strength of the heat a neighbour gets from it. */
+    public static double radiated(double output) { return NEIGHBOUR_HEAT * output / RareForms.KOTATSU_WARMTH; }
+
+    /** The extra cold of a body whose table is broken: a nest, swaddle, fire or company takes it off as far as they warm. */
+    public static double chill(double bare, double warmed) { return Math.max(0, bare - warmed); }
 
     /** A stew starts on a well-fed table (a stingy body wants to be fuller first) and goes on while the body is still fed. */
     public static boolean cooks(boolean begun, float nutrition, double selfish) {

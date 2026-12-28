@@ -55,8 +55,8 @@ final class YukkuriInteractions {
         }
         if(Consumables.water(stack))return Consumables.feed(owner,player,hand);
         if (stack.is(Items.BOWL) && (owner.visibleHeadwear() & Headwear.KOTATSU_STEW) != 0) {
-            if (!owner.level().isClientSide) owner.kotatsu().scoop(player, hand);
-            return InteractionResult.sidedSuccess(owner.level().isClientSide);
+            if (owner.level().isClientSide) return InteractionResult.SUCCESS;
+            if (owner.kotatsu().ripe()) return scoopStew(player, hand);
         }
         // Vanilla shears carry every cut (hair, accessory, stem, sterilizing); the menu offers only the cuts that apply now.
         if(stack.is(Tags.Items.TOOLS_SHEAR)){
@@ -133,6 +133,18 @@ final class YukkuriInteractions {
         if (prepared && !fed) declines(player, one);
         GameplayLog.event(owner,"interaction","food offered; player={} item={} meal_started={} item_count={} -> {} prepared={} weak={}",
                 player.getUUID(),one.getItem(),fed,before,stack.getCount(),prepared,weakHand);
+        return InteractionResult.CONSUME;
+    }
+    /** Taking the stew off her table asks what every handling asks first: shop stock, another's pet, a dreaded hand. */
+    private InteractionResult scoopStew(Player player, InteractionHand hand) {
+        String refused = ShopTrade.shopOfStock(owner) != null ? "shop"
+                : owner.pet().isPet() && !owner.pet().owned(player) ? "owner"
+                : !InteractionDispatch.gentleOwnerContact(player, owner) ? "fear" : null;
+        if (refused != null) {
+            InteractionDispatch.refuse(player, owner, "stew", refused);
+            return InteractionResult.FAIL;
+        }
+        owner.kotatsu().scoop(player, hand);
         return InteractionResult.CONSUME;
     }
     /** It does not take {@code food} from {@code giver}: it looks at what is held out and answers ({@link FoodAnswer}). */

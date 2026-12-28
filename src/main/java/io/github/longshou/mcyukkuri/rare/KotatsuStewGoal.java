@@ -32,8 +32,8 @@ public final class KotatsuStewGoal extends DriveGoal {
     private final GoTo.Travel approach = new GoTo.Travel();
     /** The stew each table refused this body, by batch: asked again only for another, or once hunger makes it a taker. */
     private final Map<UUID, Integer> refused = new HashMap<>();
-    /** The stew each table puffed this body down over: that one is left alone however hungry it gets. */
-    private final Map<UUID, Integer> beaten = new HashMap<>();
+    /** The stew each table this body left alone however hungry it gets: lost the contest over it, or could not get or eat it. */
+    private final Map<UUID, Integer> left = new HashMap<>();
     private YukkuriEntity table;
     private int walked, asked;
     private boolean done;
@@ -56,7 +56,7 @@ public final class KotatsuStewGoal extends DriveGoal {
 
     private boolean open(YukkuriEntity other) {
         return other != owner && other.isAlive() && other.kotatsu().ripe()
-                && !Integer.valueOf(other.kotatsu().batch()).equals(beaten.get(other.getUUID()))
+                && !Integer.valueOf(other.kotatsu().batch()).equals(left.get(other.getUUID()))
                 && (snatches() || !Integer.valueOf(other.kotatsu().batch()).equals(refused.get(other.getUUID())));
     }
 
@@ -87,7 +87,6 @@ public final class KotatsuStewGoal extends DriveGoal {
         walked = asked = 0;
         done = false;
         approach.stop();
-        owner.speakCue("food_found");
         return true;
     }
 
@@ -139,8 +138,10 @@ public final class KotatsuStewGoal extends DriveGoal {
         var keeper = table;
         boolean awake = !keeper.life().isSleeping();
         int batch = keeper.kotatsu().batch();
-        if (awake && owner.groupInteraction().contest(keeper, ContestPrizes.stew(keeper,
-                () -> beaten.put(keeper.getUUID(), batch)))) {
+        if (awake && owner.groupInteraction().contest(keeper, ContestPrizes.stew(keeper, why -> {
+            left.put(keeper.getUUID(), batch);
+            GameplayLog.event(owner, "kotatsu", "stew left table={} reason={}", keeper.getUUID(), why);
+        }))) {
             done = true;
             return Step.DONE;
         }
@@ -152,7 +153,7 @@ public final class KotatsuStewGoal extends DriveGoal {
     }
 
     private Step giveUp(String why) {
-        refused.put(table.getUUID(), table.kotatsu().batch());
+        left.put(table.getUUID(), table.kotatsu().batch());
         GameplayLog.event(owner, "kotatsu", "stew given up table={} reason={}", table.getUUID(), why);
         done = true;
         return Step.DONE;

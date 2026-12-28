@@ -1779,29 +1779,48 @@ public final class YukkuriModel {
     private static final Set<String> BOARD=Set.of("hat_taper_1","hat_taper_2","brim_center");
 
     /** Warm light under the quilt and at the rim: an additive pass over the drawn kotatsu, strongest at the hem. */
-    void kotatsuGlow(PoseStack stack,VertexConsumer buffer,int overlay){
+    void kotatsuGlow(PoseStack stack,VertexConsumer buffer,int overlay,int headwear){
         float top=0;
         for(var part:parts)if(accessoryPart(part))for(int v=part.start;v<part.start+part.count;v++)top=Math.max(top,vertices[v*8+1]);
         var pose=stack.last();var point=new Vector3f();
-        for(var part:parts){
+        wornAsDrawn(headwear);
+        for(int partIndex=0;partIndex<parts.size();partIndex++){
+            var part=parts.get(partIndex);
             if(!accessoryPart(part)||BOARD.contains(part.name))continue;
+            // A frayed or torn one is drawn cell by cell, and so is its light: none hangs in the air over a hole.
+            if(hatDamageDraw.level()>0){
+                hatDamageDraw.renderHatFaces(buffer,pose,part,hatDamageDraw.hatFaces(partIndex),LightTexture.FULL_BRIGHT,overlay,0x99662A);
+                continue;
+            }
             for(int first=part.start;first<part.start+part.count;first+=3)for(int corner=0;corner<4;corner++){
                 int v=first+Math.min(corner,2);
                 skin(v,point);
+                fitted(point);
                 float warm=1-.8f*Math.clamp(vertices[v*8+1]/top,0,1);
                 buffer.addVertex(pose.pose(),point.x/16,point.y/16,point.z/16)
                         .setColor((int)(255*warm),(int)(170*warm),(int)(70*warm),255).setUv(vertices[v*8+3],vertices[v*8+4])
                         .setOverlay(overlay).setLight(LightTexture.FULL_BRIGHT).setNormal(pose,0,1,0);
             }
         }
+        hatDamageDraw.reset();
+    }
+    /** For a second pass over the drawn accessory: its damage and size as this frame's headwear has them. */
+    private void wornAsDrawn(int headwear){
+        hatDamageDraw.visual(headwear);
+        if(hatDamageDraw.fit()<.999f)hatDamageDraw.poseHatSeat();
+    }
+    private void fitted(Vector3f point){
+        if(hatDamageDraw.fit()<.999f)point.sub(hatDamageDraw.seat()).mul(hatDamageDraw.fit()).add(hatDamageDraw.seat());
     }
 
     /** Where something set on the kotatsu's board stands, in model units. */
-    Vector3f kotatsuTop(){
+    Vector3f kotatsuTop(int headwear){
         var point=new Vector3f();var sum=new Vector3f();float top=-Float.MAX_VALUE;int count=0;
+        wornAsDrawn(headwear);
         for(var part:parts)if(accessoryPart(part)&&BOARD.contains(part.name))for(int v=part.start;v<part.start+part.count;v++){
-            skin(v,point);sum.add(point);count++;top=Math.max(top,point.y);
+            skin(v,point);fitted(point);sum.add(point);count++;top=Math.max(top,point.y);
         }
+        hatDamageDraw.reset();
         return count==0?null:sum.div(count).set(sum.x,top,sum.z);
     }
 

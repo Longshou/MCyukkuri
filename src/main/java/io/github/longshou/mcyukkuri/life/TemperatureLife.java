@@ -104,7 +104,7 @@ public final class TemperatureLife {
     private boolean freezing(double felt) { return felt <= freezeLimit(); }
     private int kotatsuFeeling;
     private double kotatsuDeficit;
-    /** How far below mild the body stands here before its own kotatsu warms it. */
+    /** How far below mild the body stands here after nest, swaddle and fire: what its own kotatsu has to make up. */
     double kotatsuDeficit() { return kotatsuDeficit; }
     private static final double KOTATSU_MARGIN = 1.0;
     private boolean tooCold(double felt) { return felt < coldLimit() || freezing(felt); }
@@ -468,30 +468,34 @@ public final class TemperatureLife {
         double felt = SeasonClimate.ambient(biome, SeasonClimate.offset(level(), pos), level().dimensionType().hasSkyLight(),
                 level().isNight(), shade, level().isRaining());
         felt -= entity.life().wetness() / 100.0 * .35;
-        if (pos.equals(entity.blockPosition())) kotatsuDeficit = Math.max(0, RareForms.KOTATSU_MILD - felt);
-        felt += RareForms.kotatsuWarmth(entity, felt); // a kotatsu Marisa carries her own warmth
-        if (felt < RareForms.KOTATSU_MILD && entity.kotatsu().broken()) felt -= KotatsuRules.BROKEN_CHILL;
-        double bonus = tooCold(felt) ? (nestInsulated ? YukkuriConfig.NEST_INSULATION.get() : bedding) : 0;
+        // A broken table leaves her colder than others, for as long as nothing else warms her.
+        double bare = felt < RareForms.KOTATSU_MILD && entity.kotatsu().broken() ? KotatsuRules.BROKEN_CHILL : 0;
+        double bonus = tooCold(felt - bare) ? (nestInsulated ? YukkuriConfig.NEST_INSULATION.get() : bedding) : 0;
         // The swaddle adds a little warmth on top of a nest, up to a combined bonus of 1.5 (docs/FEATURES.md).
-        if (entity.pet().care().swaddled() && tooCold(felt + bonus)) bonus = Math.max(bonus, Math.min(bonus + SWADDLE_WARMTH, SWADDLE_CAP));
+        if (entity.pet().care().swaddled() && tooCold(felt - bare + bonus)) bonus = Math.max(bonus, Math.min(bonus + SWADDLE_WARMTH, SWADDLE_CAP));
         felt += bonus;
         var source = heatSourceAt(pos, sources.blocks());
         double warmth = source == null ? 0 : heatAt(pos, source);
         BlockPos fire = source != null && source.fire() ? source.pos() : null;
         // A kotatsu Marisa carries an internal heater like a torch carries fire, but only into a body that is cold:
         // beside her a freezing neighbour gets properly warm, and in summer nobody does (wiki L23 内部发热, L22 耐寒怕热).
-        if (tooCold(felt + warmth)) {
+        // One whose own heater burns needs none of it (two of them would otherwise take turns paying).
+        if (!(RareForms.kotatsu(entity) && entity.kotatsu().fuelled()) && tooCold(felt - bare + warmth)) {
             var heater = heatSourceAt(pos, sources.bodies());
             if (heater != null) warmth = Math.max(warmth, heatAt(pos, heater));
         }
         // Pressed bodies and a parent directly behind a baby reduce heat loss while they are actually together.
-        if (tooCold(felt + warmth) && pos.equals(entity.blockPosition())
-                && (entity.status().reactions().weather().huddled() || fire != null && shieldingParent(fire) != null))
-            felt += .25;
+        double huddle = tooCold(felt - bare + warmth) && pos.equals(entity.blockPosition())
+                && (entity.status().reactions().weather().huddled() || fire != null && shieldingParent(fire) != null) ? .25 : 0;
+        felt += huddle;
         // Where nothing else warms it enough, a chilled body basking flat in the direct sun of a clear day soaks up the sun.
-        boolean sun = basking && tooCold(felt + warmth) && !shade && !level().isNight() && !level().isRaining()
+        boolean sun = basking && tooCold(felt - bare + warmth) && !shade && !level().isNight() && !level().isRaining()
                 && level().dimensionType().hasSkyLight() && level().canSeeSky(pos);
         if (sun) felt += SUN_BASK;
+        felt -= KotatsuRules.chill(bare, bonus + warmth + huddle + (sun ? SUN_BASK : 0));
+        // Her own heater makes up only what is still missing after all of that.
+        if (pos.equals(entity.blockPosition())) kotatsuDeficit = Math.max(0, RareForms.KOTATSU_MILD - felt - warmth);
+        felt += RareForms.kotatsuWarmth(entity, felt + warmth);
         double uncoveredFelt = felt + warmth;
         return new Conditions(uncoveredFelt + (tooCold(uncoveredFelt) ? cover : 0), shade, insulated, warmth, sun, uncoveredFelt, fire);
     }
@@ -533,8 +537,9 @@ public final class TemperatureLife {
         int height = climb + ThermalComfort.HEAT_HEIGHT;
         var bodies = new ArrayList<ThermalSourceCache.Source>();
         for (var kotatsu : level().getEntitiesOfClass(YukkuriEntity.class, new AABB(center).inflate(radius),
-                other -> other != entity && RareForms.kotatsu(other) && other.kotatsu().fuelled()))
-            bodies.add(new ThermalSourceCache.Source(kotatsu.blockPosition(), KOTATSU_NEIGHBOUR_HEAT, false, ThermalComfort.HEAT_RADIUS));
+                other -> other != entity && other.kotatsu().glowing()))
+            bodies.add(new ThermalSourceCache.Source(kotatsu.blockPosition(), KotatsuRules.radiated(kotatsu.kotatsu().output()), false,
+                    ThermalComfort.HEAT_RADIUS));
         return new HeatSources(ThermalSourceCache.sources(level(), center, radius, height), bodies);
     }
     /** Warmth reaching this place from one group of heat sources; a wall blocks it like any other heat. */
@@ -554,8 +559,6 @@ public final class TemperatureLife {
         return ThermalComfort.radiantWarmth(source.strength(), source.pos().distSqr(pos),
                 source.pos().getY() - pos.getY(), source.verticalReach());
     }
-    /** Heat a kotatsu Marisa radiates to a body huddled against her: properly warm within three blocks, gone by four. */
-    static final double KOTATSU_NEIGHBOUR_HEAT = 2.4;
     private boolean clearHeat(BlockPos from, BlockPos source) {
         // A ray may cross a third chunk even when both endpoints are already loaded.
         for (var pos : BlockPos.betweenClosed(from, source)) if (!level().hasChunkAt(pos)) return false;

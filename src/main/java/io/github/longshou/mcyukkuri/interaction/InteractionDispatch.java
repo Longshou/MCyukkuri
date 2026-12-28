@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.interaction;
 
+import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.shop.ShopTrade;
@@ -144,7 +145,8 @@ public final class InteractionDispatch {
             refuse(player, target, "exam", "busy");
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.FAIL);
-        } else if (target.coldStiff() && !tendsStiffBody(event.getItemStack())) {
+        } else if (target.coldStiff() && !tendsStiffBody(event.getItemStack())
+                && !(event.getItemStack().is(ModItems.MARISA_KOTATSU.get()) && target.kotatsu().broken() && !player.isSecondaryUseActive())) {
             // The one refusal for a body frozen stiff: hands, food, drink, medicine, tools and the care menu all take nothing until it thaws.
             refuse(player, target, "interact", STIFF);
             event.setCanceled(true);

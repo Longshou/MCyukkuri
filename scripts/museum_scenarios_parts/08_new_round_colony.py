@@ -1157,21 +1157,29 @@ add('kotatsu_winter', 'species', '暖桌魔理沙的蘑菇煲', '暖桌魔理沙
     reads=[('读暖桌', f'yukkuri status {sel("kotatsu")} raw'), ('读魔理沙', f'yukkuri status {sel("plain")} raw'),
            ('读灵梦', f'yukkuri status {sel("greedy")} raw')],
     smoke=dict(ticks=2800, expect=[r'\[kotatsu\][^\n]* stew ripe ', r'\[kotatsu\][^\n]* stew (?:shared|snatched|eaten|refused)'],
-               forbid=[r'\[body\][^\n]* invariant']))
+               forbid=[r'\[body\][^\n]* invariant', r'\[meal\][^\n]* container_returned item=minecraft:mushroom_stew']))
 kotatsu('kotatsu_summer', '暖桌魔理沙在沙漠躲热', '暖桌魔理沙在沙漠躲热', 'minecraft:desert',
         '沙漠：暖桌魔理沙嫌热，白天也回棚下睡（先避暑）；普通魔理沙照常活动，不另说话', roofed=True)
 
-# The broken table: wrapped in the quilt and freezing, unless warmth reaches her (a fire here, or a whole table put back).
+# The broken table: wrapped in the quilt and freezing. Two of them, far apart: one is left alone in the snow and dies of it,
+# the other gets a fire and lives.
+_broken = {k: uid('kotatsu_broken', k) for k in ('alone', 'saved')}
 add('kotatsu_broken', 'meadow', '被炉坏了的魔理沙', '被炉坏了的魔理沙',
-    '雪地上暖桌魔理沙的桌板几秒后碎掉：她裹着剩下的被子喊冷，越冻越缩。放着不管多半冻死；在她旁边生一堆营火，或把碎片还给她拼回桌子，就能救回来',
-    '约 30 秒–2 分钟，按步骤救她', [
+    '雪地上相隔很远的两只暖桌魔理沙，几秒后桌板碎掉：都裹着剩下的被子喊冷、越缩越紧。左边那只一直没人管，约两分钟冻死；右边那只身边生起营火，暖过来活着。'
+    '运输篮把它装到暖处、和家人挤在暖窝里、给它换一张完好的被炉或把碎片还给它，也能救回来',
+    '约 2–3 分钟', [
         'fillbiome ~-12 56 ~-12 ~12 100 ~12 minecraft:snowy_plains',
-        yk('marisa', 0, 0, 'broken', yaw=180, lead=True, form='KOTATSU_MARISA', label='暖桌魔理沙', nutrition=80, energy=95)],
-    env=DAY, late=[set_status('broken', 'accessory.state', 'shatter')], note=NEW, vantage=(0, 8),
-    reads=[('读暖桌', f'yukkuri status {sel("broken")} raw')],
-    smoke=dict(ticks=1500, commands=[(500, f'execute at {sel("broken")} run setblock ~2 ~ ~ minecraft:campfire')],
-               expect=[r'\[headwear\][^\n]* accessory destroyed ', r'\[kotatsu\][^\n]* broken and cold wrapped=true'],
-               forbid=[r'\[body\][^\n]* invariant']))
+        yk('marisa', -9, 0, 'broken', uuid=_broken['alone'], yaw=180, lead=True, form='KOTATSU_MARISA', label='没人管', nutrition=80, energy=95),
+        yk('marisa', 9, 0, 'saved', uuid=_broken['saved'], yaw=180, form='KOTATSU_MARISA', label='有营火', nutrition=80, energy=95)],
+    env=DAY, late=[set_status('broken', 'accessory.state', 'shatter'), set_status('saved', 'accessory.state', 'shatter')],
+    note=NEW, vantage=(0, 14),
+    reads=[('读没人管的', f'yukkuri status {sel("broken")} raw'), ('读有营火的', f'yukkuri status {sel("saved")} raw')],
+    smoke=dict(ticks=3400, commands=[(500, f'execute at {sel("saved")} run setblock ~2 ~ ~ minecraft:campfire')],
+               expect=[r'\[headwear\][^\n]* accessory destroyed ', r'\[kotatsu\][^\n]* broken and cold wrapped=true',
+                       rf'\[temperature\][^\n]* uuid={_uuid_text("kotatsu_broken", "alone")} [^\n]* freeze death '],
+               forbid=[r'\[body\][^\n]* invariant', rf'\[temperature\][^\n]* uuid={_uuid_text("kotatsu_broken", "saved")} [^\n]* freeze death '],
+               allow_fate=[dict(kind='death', who=f'uuid={_uuid_text("kotatsu_broken", "alone")} ', match=r'cause=freeze\b',
+                                why='the broken one nobody warms is meant to freeze')]))
 
 # A clear cold (autumn taiga) noon on the kotatsu plot with no heat source: the chilled one settles in its own sunny spot.
 add('sunbathe', 'species', '寒冷晴天怕冷的魔理沙晒太阳', '寒冷晴天怕冷的魔理沙晒太阳',

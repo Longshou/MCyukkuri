@@ -9,6 +9,7 @@ import io.github.longshou.mcyukkuri.social.Contest;
 import io.github.longshou.mcyukkuri.social.ContestOdds;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import java.util.UUID;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
@@ -105,7 +106,7 @@ public final class ContestPrizes {
     }
 
     /** The stew on a kotatsu: its keeper defends what it grew, the other wants it as hungry as it is. */
-    public static Contest.Prize stew(YukkuriEntity keeper, Runnable lost) {
+    public static Contest.Prize stew(YukkuriEntity keeper, Consumer<String> left) {
         return new Contest.Prize() {
             @Override public String kind() { return "food"; }
             @Override public String where() { return keeper.blockPosition().toString(); }
@@ -117,8 +118,9 @@ public final class ContestPrizes {
             @Override public String winLine() { return "contest_won_food"; }
             @Override public void settle(YukkuriEntity body, boolean won, UUID rival) {
                 if (body == keeper) return;
-                if (won) keeper.kotatsu().serve(body);
-                else lost.run();
+                // A winner that cannot eat it now is done with this stew too, or the same contest starts again and again.
+                if (!won) left.accept("contest_lost");
+                else if (!keeper.kotatsu().serve(body)) left.accept("cannot_eat");
             }
         };
     }

@@ -426,8 +426,8 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             if(entity.hasVisibleAccessory()||entity.hatMotion().equals("HAT_REMOVE")) model.renderBadge(entity.visibleMedal(),pose,buffers,packedLight,overlay);
             if(wear!=0)CareWearRenderer.render(model,wear,pose,buffers,packedLight,overlay);
             int table=entity.visibleHeadwear();
-            if((table&Headwear.KOTATSU_GLOW)!=0)model.kotatsuGlow(pose,buffers.getBuffer(RenderType.eyes(textureAt(entity,expression))),overlay);
-            var top=(table&Headwear.KOTATSU_STEW)!=0?model.kotatsuTop():null;
+            if((table&Headwear.KOTATSU_GLOW)!=0)model.kotatsuGlow(pose,buffers.getBuffer(RenderType.eyes(textureAt(entity,expression))),overlay,table);
+            var top=(table&Headwear.KOTATSU_STEW)!=0?model.kotatsuTop(table):null;
             if(top!=null){
                 pose.pushPose();pose.translate(top.x/16,top.y/16+.09f,top.z/16);pose.scale(.4f,.4f,.4f);
                 Minecraft.getInstance().getItemRenderer().renderStatic(new ItemStack(Items.MUSHROOM_STEW),ItemDisplayContext.FIXED,packedLight,

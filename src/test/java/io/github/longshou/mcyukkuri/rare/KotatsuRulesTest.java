@@ -13,9 +13,30 @@ class KotatsuRulesTest {
     }
 
     @Test void warmthCostsMoreInGreaterColdAndNothingOtherwise() {
-        assertEquals(0, KotatsuRules.burn(false, 1.6, 1));
-        assertEquals(0, KotatsuRules.burn(true, 0, 1));
-        assertTrue(KotatsuRules.burn(true, 1.6, 1) > KotatsuRules.burn(true, .4, 1));
+        assertEquals(0, KotatsuRules.output(false, 1.6, 1));
+        assertEquals(0, KotatsuRules.output(true, 0, 1));
+        assertTrue(KotatsuRules.output(true, 1.2, 1) > KotatsuRules.output(true, .4, 1));
+        assertEquals(KotatsuRules.output(true, 1.4, 1), KotatsuRules.output(true, 1.95, 1), "she pays only for what she can give");
+    }
+
+    @Test void whatIsRadiatedIsWhatIsBurned() {
+        assertEquals(0, KotatsuRules.radiated(0));
+        assertEquals(0, KotatsuRules.burn(0));
+        assertEquals(KotatsuRules.NEIGHBOUR_HEAT, KotatsuRules.radiated(KotatsuRules.output(true, 1.6, 1)), 1e-9);
+        double adult = KotatsuRules.output(true, 1, 1), baby = KotatsuRules.output(true, 1, .06f);
+        assertEquals(KotatsuRules.radiated(baby) / KotatsuRules.radiated(adult), KotatsuRules.burn(baby) / KotatsuRules.burn(adult), 1e-6);
+        assertEquals(.06, KotatsuRules.radiated(baby) / KotatsuRules.radiated(adult), 1e-6, "a baby gives as little as it pays");
+    }
+
+    @Test void bowlsInAreBowlsOutOverEveryWayTheStewLeaves() {
+        int in = 0, out = 0;
+        for (var way : KotatsuRules.Way.values()) {
+            in += way.bowlsIn();
+            // A stew eaten gives back the bowl it was taken in, and no other.
+            out += way.bowlsIn();
+            assertEquals(way == KotatsuRules.Way.SCOOPED ? 1 : 0, way.bowlsIn(), way.name());
+        }
+        assertEquals(in, out);
     }
 
     @Test void aStewCostsMoreThanItGivesBackAndOnlyAFedBodyStartsOne() {
