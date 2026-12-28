@@ -308,7 +308,8 @@ def prepare_capture_run(builder, output, entries, *, lang='zh_cn', gui_scale=2,
                 camera_lines = ['execute as @a run yukkuri observe off',
                                 f'function mcylab:capture/{view_id}_camera_0']
                 clear_lines = []
-                for idx, (sched_tick, target_sel) in enumerate(schedule):
+                for idx, sched_item in enumerate(schedule):
+                    sched_tick, target_sel = sched_item[0], sched_item[1]
                     (functions / f'capture/{view_id}_camera_{idx}.mcfunction').write_text(
                         'gamemode spectator @a\n'
                         f'execute {anchor_pos}at {target_sel} run tp @a ~{cam[0]} ~{cam[1]} ~{cam[2]} facing entity {target_sel} eyes\n'

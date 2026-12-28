@@ -1895,6 +1895,15 @@ def record_client_batch(source, builder, batch_specs, args,
         base_dir = Path(capture_root) if capture_root is not None else (server.COMMON / '.local/captures')
         output = base_dir / (time.strftime('%Y%m%d-%H%M%S') + '-' + secrets.token_hex(3))
         t_pack = time.monotonic()
+        t_compile = time.monotonic()
+        output.mkdir(parents=True, exist_ok=True)
+        mod = runtime / 'mod' if args.worktree is None else smoke.assemble_mod(source, runtime, java, output / 'mod-stage')
+        compile_s = round(time.monotonic() - t_compile, 2)
+
+        if any(spec.get('needs_scout') for spec in batch_specs):
+            hold_ticks = getattr(builder, 'HOLD_TICKS', 80)
+            _scout_stage_plans(builder, batch_specs, runtime, java, mod, output / 'scout', hold_ticks)
+
         entries = []
         for spec in batch_specs:
             settings = {k: v for k, v in spec['view_settings'].items() if v is not None}
@@ -1906,22 +1915,10 @@ def record_client_batch(source, builder, batch_specs, args,
             settings['pose_rows_only'] = True   # a demo reads game time from pose rows, never mesh evidence
             ticks = list(range(spec['first'], spec['last'] + 1, spec['step']))
             entries.append((spec['scene'], spec['view_id'], settings, ticks))
-        instance, plan_data = cap.prepare_capture_run(
+        instance, _ = cap.prepare_capture_run(
             builder, output, entries, hide_names=True, smoke_commands=True, vantage=(args.camera == 'vantage'),
         )
         pack_s = round(time.monotonic() - t_pack, 2)
-
-        t_compile = time.monotonic()
-        mod = runtime / 'mod' if args.worktree is None else smoke.assemble_mod(source, runtime, java, instance)
-        compile_s = round(time.monotonic() - t_compile, 2)
-
-        if any(spec.get('needs_scout') for spec in batch_specs):
-            hold_ticks = getattr(builder, 'HOLD_TICKS', 80)
-            _scout_stage_plans(builder, batch_specs, runtime, java, mod, output / 'scout', hold_ticks)
-            for idx, spec in enumerate(batch_specs):
-                if spec.get('stage_plan'):
-                    _apply_schedule_to_settings(plan_data[idx]['settings'], spec, args)
-            (output / 'plan.json').write_text(json.dumps(plan_data), encoding='utf-8')
 
         command = cap.client_command(runtime, java, instance, mod, output, args.size,
                                      first_person=any(spec['view_settings'].get('first_person') for spec in batch_specs))
