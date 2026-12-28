@@ -57,7 +57,7 @@ public final class StemImprintMath {
     }
 
     private static String primaryRefusal(Input in, double foodTerm, double childPenalty, double uneaseTerm, double kinBonus) {
-        double coldDrag = 0.25 * clamp01(in.selfish()) + 0.45 * (1.0 - clamp01(in.caring()));
+        double coldDrag = Math.max(0.0, 0.45 * (0.5 - clamp01(in.caring())) + 0.25 * (clamp01(in.selfish()) - 0.5));
         double hungerDrag = Math.max(0.0, -foodTerm);
         double kinDrag = Math.max(0.0, 0.18 - kinBonus);
         String reason = "cold";
