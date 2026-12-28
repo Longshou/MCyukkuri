@@ -66,4 +66,52 @@ class StalkRulesTest {
         assertTrue(StalkRules.stuntedAdultFactor(0f, 1.0) <= 0.90f);
         assertTrue(StalkRules.stuntedAdultFactor(100f, 0.0) >= 0.80f);
     }
+
+    @Test void carrierInitiatesCourtshipRegardlessOfUuidOrder() {
+        // Carrier always initiates against a non-carrier peer, even when carrier UUID > peer UUID.
+        assertTrue(StalkRules.mayInitiate(true, false, false));
+        assertTrue(StalkRules.mayInitiate(true, false, true));
+        assertFalse(StalkRules.mayInitiate(false, true, true));
+        assertFalse(StalkRules.mayInitiate(false, true, false));
+        // Ordinary pairs (neither or both carrying) keep UUID order.
+        assertTrue(StalkRules.mayInitiate(false, false, true));
+        assertFalse(StalkRules.mayInitiate(false, false, false));
+        assertTrue(StalkRules.mayInitiate(true, true, true));
+        assertFalse(StalkRules.mayInitiate(true, true, false));
+    }
+
+    @Test void carrierAlwaysRemainsMotherInMixedPair() {
+        assertEquals(0, StalkRules.forcedCarrierMother(true, false));
+        assertEquals(1, StalkRules.forcedCarrierMother(false, true));
+        assertEquals(-1, StalkRules.forcedCarrierMother(false, false));
+        assertEquals(-1, StalkRules.forcedCarrierMother(true, true));
+    }
+
+    @Test void voluntaryRepeatStalkWeighsOwedDraw() {
+        assertFalse(StalkRules.canAffordAnotherStalk(64f, 0f));
+        assertTrue(StalkRules.canAffordAnotherStalk(65f, 0f));
+        assertFalse(StalkRules.canAffordAnotherStalk(70f, 36f));
+        assertTrue(StalkRules.canAffordAnotherStalk(88f, 36f));
+        assertFalse(StalkRules.canAffordAnotherStalk(100f, 72f));
+        // Act metabolism burn is subtracted once at courtship start.
+        assertFalse(StalkRules.canAffordAnotherStalk(84f, 40f, 5f));
+        assertTrue(StalkRules.canAffordAnotherStalk(85f, 40f, 5f));
+    }
+
+    @Test void carrierAffordabilityIsCheckedOnceAtCourtshipStart() {
+        // Before entering a round: must pass both the start nutrition line and owed + act burn reserve.
+        assertFalse(StalkRules.carrierCanProceed(false, 79f, 36f, 4f));
+        assertTrue(StalkRules.carrierCanProceed(false, 80f, 36f, 4f));
+        // Once committed in the round: stalk draw may take nutrition below 65 without breaking or fizzling the round.
+        assertTrue(StalkRules.carrierCanProceed(true, 64f, 20f, 4f));
+        assertTrue(StalkRules.carrierCanProceed(true, 40f, 0f, 0f));
+    }
+
+    @Test void summedDepletionRespectsZeroNutritionGrace() {
+        assertEquals(9f, StalkRules.clampedDepletionDamage(27f, 10f, true), 1e-5f);
+        assertEquals(0f, StalkRules.clampedDepletionDamage(2.16f, 1f, true), 1e-5f);
+        assertEquals(0f, StalkRules.clampedDepletionDamage(1.08f, 0.5f, true), 1e-5f);
+        assertEquals(1.08f, StalkRules.clampedDepletionDamage(1.08f, 1f, false), 1e-5f);
+        assertEquals(0f, StalkRules.clampedDepletionDamage(Float.NaN, 10f, false), 1e-5f);
+    }
 }

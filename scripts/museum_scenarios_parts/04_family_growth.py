@@ -931,14 +931,16 @@ add('nest_exit_wakes_mate', 'family', '大窝出口被睡着的伴侣堵住，�
     reads=[('读帕秋莉与爱丽丝', f'yukkuri status @e[tag=scn,distance=..24] raw')])
 
 
-# ---- MD-58: up to three stalks side by side, nutrition drain & forced death, size by load, 80% survival & stunted adult ----
+# ---- MD-58: up to three stalks side by side, repeat conception by courtship, nutrition drain & forced death, size by load, 80% survival & stunted adult ----
 _SM_NAMES = ('trio', 'dad', 'forced', 'alice', 'split', 'stunt_kid')
-_SM_IDS = {name: uid('stalks_multi', name) for name in _SM_NAMES}
-_SM_TXT = {name: _uuid_text('stalks_multi', name) for name in _SM_NAMES}
+_SM_IDS = {name: uid('stalks_multi', 'trio_v2' if name == 'trio' else name) for name in _SM_NAMES}
+_SM_TXT = {name: _uuid_text('stalks_multi', 'trio_v2' if name == 'trio' else name) for name in _SM_NAMES}
 
 
 def _verify_stalks_multi(window):
     trio, forced, split, stunt = (_SM_TXT[n] for n in ('trio', 'forced', 'split', 'stunt_kid'))
+    if not re.search(rf'\[family\][^\n]*uuid={trio} [^\n]*courtship contact ended [^\n]*mother={trio} [^\n]*conceived=true\b', window):
+        return 'trio carrying 1 stalk (with UUID > dad) must voluntarily initiate courtship and conceive stalk 2 as mother'
     trio_stalks = [int(m) for m in re.findall(rf'\[family\][^\n]*uuid={trio} [^\n]*conceived [^\n]*stalks=(\d+)\b', window)]
     if not trio_stalks or max(trio_stalks) < 3:
         return f'trio must reach 3 stalks side by side, saw stalks={trio_stalks}'
@@ -958,9 +960,9 @@ def _verify_stalks_multi(window):
         return 'early-fall survivor must enter malnutrition with cause=early_fall'
     if not re.search(rf'\[body\][^\n]*condition malnutrition false->true [^\n]*cause=crowded_stalk\b', window):
         return 'crowded-stalk newborn must enter malnutrition with cause=crowded_stalk'
-    stunted = re.search(rf'\[growth\][^\n]*uuid={stunt} [^\n]*adult stunted [^\n]*adultScale=1\.000->([0-9.]+)', window)
+    stunted = re.search(rf'\[growth\][^\n]*uuid={stunt} [^\n]*adult stunted cause=early_fall [^\n]*adultScale=1\.000->([0-9.]+)', window)
     if not stunted:
-        return 'stunt_kid becoming adult while malnourished must log adult stunted'
+        return 'stunt_kid becoming adult while malnourished (early_fall) must log adult stunted'
     final_scale = float(stunted.group(1))
     if not (0.80 <= final_scale <= 0.90):
         return f'stunted adultScale must stay within 0.80..0.90, saw {final_scale}'
@@ -968,33 +970,37 @@ def _verify_stalks_multi(window):
 
 
 add('stalks_multi', 'meadow', '额头并排多根茎：吸干致死、按数变小与发育不良', '多根茎与发育不良',
-    '左前灵梦（trio）连怀三根茎并排长在额头，抽干营养进入现有营养不良（干皱脸、不改体型），孩子因总数多而更小并带发育不良；'
-    '右前灵梦（forced）饿着被爱丽丝强迫连上三根茎，营养耗尽后死于枯竭；'
-    '左后灵梦（split）先后怀上两根茎，在第一根超过 80%、第二根不到 40% 时死去：成熟那根的孩子活下来并带发育不良，未熟那根枯死在遗体上；'
-    '右后亚成灵梦（stunt_kid）带着营养不良成年，最终成体停在原体型的 80%–90%。',
-    '约 30 秒看清三根茎、枯竭死亡、80% 存活与偏小成体', [
+    '左前灵梦（trio）先怀一根茎，再主动求偶怀上第二根、叠到第三根并排长在额头，抽干营养进入现有营养不良（干皱脸、不改体型），孩子因总数多而更小并带发育不良；'
+    '右前灵梦（forced）饿着被爱丽丝强迫连上三根茎，营养见底宽限 3 秒后死于枯竭；'
+    '左后灵梦（split）先后怀上两根茎，在第一根超过 80%、第二根不到 40% 时死去：成熟那根的孩子活下来并带发育不良（空茎仍掉落），未熟那根枯死在遗体上；'
+    '右后亚成灵梦（stunt_kid）带着 early_fall 营养不良成年，最终成体停在原体型的 80%–90%。',
+    '约 45 秒看清求偶再怀、三根并排、枯竭死亡、80% 存活与偏小成体', [
         *shed(-4, 0, half=3), *large_nest(-4, 0, 'mcyukkuri:large_wild_nest'),
-        yk('reimu', -3.5, 2, 'trio', uuid=_SM_IDS['trio'], yaw=0, adult_scale=1.0, lead=True, label='三根茎·灵梦', **pair_ready()),
-        yk('marisa', -2, 2, 'dad', uuid=_SM_IDS['dad'], yaw=90, **pair_ready()),
+        yk('reimu', -3.5, 2, 'trio', uuid=_SM_IDS['trio'], yaw=0, adult_scale=1.0, self_control=0, friendliness=100,
+           kin='PentUp:95f', lead=True, label='三根茎·灵梦', **pair_ready()),
+        yk('marisa', -2, 2, 'dad', uuid=_SM_IDS['dad'], yaw=90, self_control=0, friendliness=100,
+           kin='PentUp:95f', **pair_ready()),
         f'yukkuri scenario bond {sel("trio")} {sel("dad")}',
-        yk('reimu', 4, 0, 'forced', uuid=_SM_IDS['forced'], yaw=0, nutrition=10, energy=80, label='强迫三茎·灵梦'),
-        yk('alice', 6, 0, 'alice', uuid=_SM_IDS['alice'], yaw=90, nutrition=100, energy=90),
+        yk('reimu', 8, 0, 'forced', uuid=_SM_IDS['forced'], yaw=0, nutrition=10, energy=80, label='强迫三茎·灵梦'),
+        yk('alice', 10, 0, 'alice', uuid=_SM_IDS['alice'], yaw=90, nutrition=100, energy=90),
         yk('reimu', -4, -6, 'split', uuid=_SM_IDS['split'], yaw=0, nutrition=100, energy=90, label='八成存活·灵梦'),
         yk('reimu', 4, -6, 'stunt_kid', uuid=_SM_IDS['stunt_kid'], yaw=0, nutrition=75, energy=90, adult_scale=1.0, label='发育不良·成年'),
         set_status('stunt_kid', 'growth.age_ticks', 335999),
         set_status('stunt_kid', 'health.malnutrition', 28),
+        set_status('stunt_kid', 'health.malnutrition_cause', 'early_fall'),
     ], env=DAY, vantage=(0, 12, 180, 10),
-    at_spawn=[home('trio', -4, 0), home('dad', -4, 0)],
+    at_spawn=[home('trio', -4, 0), home('dad', -4, 0),
+              f'yukkuri scenario birth {sel("trio")} {sel("dad")} stem "0.18"'],
     late=[
         f'yukkuri scenario aftermath {sel("split")} {sel("alice")} 1',
     ],
-    capture=dict(shots=(1, 100, 260, 420), sequences=((80, 240, 5),), observe=False,
-                 views={'trio': dict(follow=f'@e[tag={tag("trio")},limit=1]', offset=(1.4, 1.4, 1.8),
+    capture=dict(shots=(1, 160, 400, 620), sequences=((120, 460, 5),), observe=False,
+                 views={'trio': dict(follow=f'@e[tag={tag("trio")},limit=1]', offset=(-1.4, 1.9, 2.2),
                                      criteria='额头并排长出三根茎，各带自己的孩子与进度，母体进入干皱脸但不改体型')}),
     reads=[('读三茎母油', f'yukkuri status {sel("trio")} raw'),
            ('读强迫母油', f'yukkuri status {sel("forced")} raw'),
            ('读偏小成体', f'yukkuri status {sel("stunt_kid")} raw')],
-    smoke=dict(ticks=720, verify=_verify_stalks_multi,
+    smoke=dict(ticks=1000, verify=_verify_stalks_multi,
                allow_fate=[
                    dict(kind='death', who=rf'uuid={_SM_TXT["forced"]}\b', match=r'internal=stem_nutrition_depletion\b',
                         why='forced into three stalks while hungry'),
@@ -1007,20 +1013,18 @@ add('stalks_multi', 'meadow', '额头并排多根茎：吸干致死、按数变�
                    (15, f'yukkuri scenario aftermath {sel("forced")} {sel("alice")} 1'),
                    (25, f'yukkuri scenario aftermath {sel("forced")} {sel("alice")} 1'),
                    (35, f'yukkuri scenario aftermath {sel("forced")} {sel("alice")} 1'),
-                   (45, f'yukkuri scenario birth {sel("trio")} {sel("dad")} stem "0.18"'),
-                   (47, f'yukkuri scenario birth {sel("trio")} {sel("dad")} stem "0.16"'),
-                   (49, f'yukkuri scenario birth {sel("trio")} {sel("dad")} stem "0.13,0.12,0.11"'),
                    (250, f'yukkuri scenario aftermath {sel("split")} {sel("alice")} 1'),
-                   (260, f'yukkuri scenario care_click {sel("trio")} premium_grain'),
-                   (370, f'yukkuri scenario care_click {sel("trio")} premium_grain'),
+                   (365, f'yukkuri scenario birth {sel("trio")} {sel("dad")} stem "0.13"'),
                    (385, f'damage {sel("split")} 50 minecraft:generic'),
-                   (440, f'yukkuri scenario care_click {sel("trio")} premium_grain'),
+                   (600, f'yukkuri scenario care_click {sel("trio")} premium_grain'),
+                   (780, f'yukkuri scenario care_click {sel("trio")} premium_grain'),
                ],
                expect=[
+                   rf'\[family\][^\n]*uuid={_SM_TXT["trio"]} [^\n]*courtship contact ended [^\n]*mother={_SM_TXT["trio"]} [^\n]*conceived=true\b',
                    rf'\[family\][^\n]*uuid={_SM_TXT["trio"]} [^\n]*conceived [^\n]*stalks=3\b',
                    rf'\[body\][^\n]*uuid={_SM_TXT["forced"]} [^\n]*death settled into remains;[^\n]*internal=stem_nutrition_depletion\b',
                    rf'\[family\][^\n]*early fall survival [^\n]*mother={_SM_TXT["split"]}\b',
-                   rf'\[growth\][^\n]*uuid={_SM_TXT["stunt_kid"]} [^\n]*adult stunted\b',
+                   rf'\[growth\][^\n]*uuid={_SM_TXT["stunt_kid"]} [^\n]*adult stunted cause=early_fall\b',
                ],
                forbid=[r'\[body\][^\n]* invariant\b']))
 

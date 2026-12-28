@@ -10,6 +10,7 @@ import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.life.Participation;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
+import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.motor.action.Face;
 import io.github.longshou.mcyukkuri.motor.geom.ContactStand;
@@ -47,7 +48,7 @@ final class Courtship {
     private static final float REFUSAL_TURN=160;
     /** How near to facing him counts as her noticing him, the beat before she turns her back. */
     private static final float REFUSAL_NOTICE=30;
-    private UUID arranged, initiatingRuleOwner, receivingRuleOwner;
+    private UUID arranged, initiatingRuleOwner, receivingRuleOwner, affordedPeer;
     /** This round is the refusal he came to hear; this round is his walk back to a partner another goal took from him. */
     private boolean declinedRound, returning;
     /** One failed attempt's real geometry and, only for a MOVE interruption, its actual blocking Goal instance. Not saved. */
@@ -68,7 +69,7 @@ final class Courtship {
     private void stopWalks() { rearWalk.stop();approachWalk.stop(); }
     void resetAttempt() {
         stopWalks();resetCourtProgress();declinedRound=false;returning=false;declineTicks=0;failed=null;
-        refusalFaced=false;sawNotice=false;peerJoinedDecline=false;
+        refusalFaced=false;sawNotice=false;peerJoinedDecline=false;affordedPeer=null;
     }
     /** Called before FamilyLife drops its task/target. Cap and path failures never earn a comeback. */
     void reset() {
@@ -82,7 +83,7 @@ final class Courtship {
                 failed=failure(peer,null);
         }
         stopWalks();resetCourtProgress();declinedRound=false;returning=false;declineTicks=0;refusalFaced=false;sawNotice=false;peerJoinedDecline=false;
-        initiatingRuleOwner=receivingRuleOwner=null;
+        initiatingRuleOwner=receivingRuleOwner=affordedPeer=null;
     }
 
     private FailedCourt failure(YukkuriEntity peer, Goal blocker) {
@@ -132,7 +133,7 @@ final class Courtship {
         boolean needHome=!o.entity().pet().conscience().trystWith(o.target());
         boolean allowSelf=o.canAddStalkWhileCarrying()||o.target().family().canAddStalkWhileCarrying()&&o.brood()==null;
         boolean allowOther=o.target().family().canAddStalkWhileCarrying()||o.canAddStalkWhileCarrying()&&o.target().family().brood()==null;
-        if(!leader.courtship().climax()&&(!ready(needHome,allowSelf)||!o.target().family().ready(needHome,allowOther)))return null;
+        if(!leader.courtship().climax()&&(!ready(needHome,allowSelf,o.target())||!o.target().family().ready(needHome,allowOther,o.entity())))return null;
         return leader;
     }
 
@@ -249,18 +250,40 @@ final class Courtship {
         return true;
     }
 
-    boolean ready() { return ready(true, false); }
+    /** Expected awake metabolic nutrition cost for one courtship round against {@code peer}. */
+    private float actBurn(YukkuriEntity peer) {
+        if (peer == null) return 0f;
+        int ticks = COURT_ACCEPT_TICKS + loopTicks(peer) + SukkiriTimeline.PEAK_END;
+        float interval = Math.max(20, YukkuriConfig.HUNGER_INTERVAL.get() * o.entity().profile().hungerIntervalMultiplier());
+        return 2f * o.entity().life().nutritionDemand() * ticks / interval;
+    }
+    private boolean canAffordCarry(YukkuriEntity peer) {
+        return StalkRules.canAffordAnotherStalk(o.entity().life().nutrition(), o.owedStemNutrition(), actBurn(peer));
+    }
+    /** True when this carrier already passed affordability when her live courtship round with {@code peer} began. */
+    boolean affordedWith(YukkuriEntity peer) {
+        return peer != null && (o.task() == Task.COURT || o.task() == Task.RECEIVE_COURT)
+                && o.target() == peer && peer.getUUID().equals(affordedPeer);
+    }
 
-    boolean ready(boolean needHome) { return ready(needHome, false); }
+    boolean ready() { return ready(true, false, null); }
 
-    boolean ready(boolean needHome, boolean allowStalkRecovery) {
+    boolean ready(boolean needHome) { return ready(needHome, false, null); }
+
+    boolean ready(boolean needHome, boolean allowStalkRecovery) { return ready(needHome, allowStalkRecovery, null); }
+
+    boolean ready(boolean needHome, boolean allowStalkRecovery, YukkuriEntity peer) {
         var s = Participation.snapshot(o.entity());
         return o.entity().status().identity().canConceive()&&o.adult()&&!o.sterile()&&!o.elder()&&(o.recovery()==0||allowStalkRecovery)
                 &&s.physicalBase(s.aboard(), false, false)&&o.entity().body().coreIntact()
                 &&!o.entity().predator().active()&&!o.entity().agitation().blocksCourtship()
                 &&!o.entity().pet().busy()&&!o.entity().grieving()
                 &&!o.entity().isVehicle()&&!o.carry().carrying()&&!o.laboring()&&!o.birthDuty()&&!o.entity().isLeashed()
-                &&!o.entity().life().hasUrgentNeed()&&o.entity().life().nutrition()>=65&&o.entity().life().energy()>=50&&o.entity().life().hygiene()>=40
+                &&!o.entity().life().hasUrgentNeed()
+                &&(allowStalkRecovery&&o.canAddStalkWhileCarrying()
+                        ?StalkRules.carrierCanProceed(affordedWith(peer),o.entity().life().nutrition(),o.owedStemNutrition(),actBurn(peer))
+                        :o.entity().life().nutrition()>=65)
+                &&o.entity().life().energy()>=50&&o.entity().life().hygiene()>=40
                 &&o.entity().getHealth()>=o.entity().getMaxHealth()*.8&&o.entity().body().condition().readyForReproduction()
                 &&!o.entity().conditions().blocksConception()&&o.entity().life().mealTicks()==0&&(!needHome
                         ||o.nestStand()!=null);
@@ -324,7 +347,7 @@ final class Courtship {
         if(!arr&&(selfStalk&&!o.wishfulForAnotherStalk()||otherStalk&&!other.family().wishfulForAnotherStalk()))return false;
         boolean allowSelf=selfStalk||arrangedOrMate&&otherStalk&&o.brood()==null;
         boolean allowOther=otherStalk||arrangedOrMate&&selfStalk&&other.family().brood()==null;
-        if(other==o.entity()||!arr&&(o.entity().dailyLife().inPairContact()||other.dailyLife().inPairContact())||o.entity().level()!=other.level()||!ready(!arr&&!tryst,allowSelf)||!other.family().ready(!arr&&!tryst,allowOther)
+        if(other==o.entity()||!arr&&(o.entity().dailyLife().inPairContact()||other.dailyLife().inPairContact())||o.entity().level()!=other.level()||!ready(!arr&&!tryst,allowSelf,other)||!other.family().ready(!arr&&!tryst,allowOther,o.entity())
                 ||o.entity().profile().houseBody()!=other.profile().houseBody()||o.entity().profile().dangerToYukkuri()!=other.profile().dangerToYukkuri()||!arr
                         &&(!o.entity().life().canRecognize(other)||!other.life().canRecognize(o.entity())))return false;
         if(!FamilyData.get(o.level()).canPair(o.entity(),other,true,declined))return false;
@@ -662,9 +685,18 @@ final class Courtship {
     /** All initiator entries share one start after allowCourt; receiver entries join that existing round. */
     void beginRound(boolean declined,String releasedGoal) {
         resetAttempt();declinedRound=declined;returning=releasedGoal!=null;
-        if(!declined)initiatorMother=FamilyData.chooseMother(o.entity(),o.target())==o.entity();
+        if(!declined) {
+            initiatorMother=FamilyData.chooseMother(o.entity(),o.target())==o.entity();
+            if(o.canAddStalkWhileCarrying()&&o.target()!=null&&canAffordCarry(o.target()))
+                affordedPeer=o.target().getUUID();
+        }
         if(returning)GameplayLog.event(o.entity(),"family","courtship comeback partner={} distance={} releasedGoal={}",
                 o.target().getUUID(),Math.round(o.entity().distanceTo(o.target())*10)/10.0,releasedGoal);
+    }
+    void beginReceiving() {
+        resetAttempt();
+        if(o.canAddStalkWhileCarrying()&&o.target()!=null&&canAffordCarry(o.target()))
+            affordedPeer=o.target().getUUID();
     }
 
     /** In sight and within reach for the walk back; the court's own contact still needs the touch range. */
