@@ -368,7 +368,8 @@
     "pleading",
     "fright",
     "sheepish",
-    "terror"
+    "terror",
+    "sorrow"
    ],
    "intensity": [
     2,
@@ -892,9 +893,10 @@
    ],
    "intensity": [
     1,
-    2
+    3
    ],
-   "desc": "neutral-sized eyes with both pupils turned to one side for a bashful peek"
+   "desc": "neutral-sized eyes with both pupils turned to one side for a bashful peek",
+   "forbid": []
   },
   "eye.neutral": {
    "slot": "eye",
@@ -3336,11 +3338,12 @@
     "b104cb73e4d2daffac0a"
    ],
    "fits": [
-    "annoyed"
+    "annoyed",
+    "indignant"
    ],
    "intensity": [
     1,
-    1
+    2
    ],
    "forbid": [
     "asleep",
@@ -3626,6 +3629,141 @@
     "rage"
    ],
    "desc": "wide mouth open by a slit, both corners hooked up and the lower lip flat; reads as a grin held stiff in terror"
+  },
+  "tear.corner": {
+   "slot": "tear",
+   "files": [
+    "d77316aff746163a3f54",
+    "a9522e6c2ad3e7d43ea7"
+   ],
+   "fits": [
+    "pleading",
+    "sorrow"
+   ],
+   "intensity": [
+    3,
+    4
+   ],
+   "forbid": [
+    "content",
+    "glad",
+    "plain",
+    "rage"
+   ],
+   "desc": "the pool of tear.pool with a bead hanging at the outer corner of the eye"
+  },
+  "mouth.howl": {
+   "slot": "mouth",
+   "open": true,
+   "files": [
+    "5c90e15b8c91aa974956"
+   ],
+   "fits": [
+    "pleading",
+    "sorrow"
+   ],
+   "intensity": [
+    3,
+    4
+   ],
+   "forbid": [
+    "content",
+    "delight",
+    "glad",
+    "playful",
+    "rage"
+   ],
+   "desc": "tall open mouth, narrow above and wide below with a round lower edge, tongue low; reads as a howl"
+  },
+  "tear.corner_b": {
+   "slot": "tear",
+   "files": [
+    "9c33fbace0b20e89cb2d",
+    "21f630c942ac6cebe96d"
+   ],
+   "frame_of": "tear.corner"
+  },
+  "mouth.howl_low": {
+   "slot": "mouth",
+   "files": [
+    "e47119213f184adaa95d"
+   ],
+   "frame_of": "mouth.howl"
+  },
+  "eye.swimming": {
+   "slot": "eye",
+   "files": [
+    "c4f2de18e8e334d8ba0c",
+    "c4f2de18e8e334d8ba0c"
+   ],
+   "fits": [
+    "pleading",
+    "sorrow"
+   ],
+   "intensity": [
+    3,
+    4
+   ],
+   "forbid": [
+    "content",
+    "glad",
+    "plain",
+    "rage"
+   ],
+   "desc": "eye.look_up with its light broken into pieces by the water"
+  },
+  "eye.swimming_b": {
+   "slot": "eye",
+   "files": [
+    "067bd0f5ded71ddef8f8",
+    "067bd0f5ded71ddef8f8"
+   ],
+   "frame_of": "eye.swimming"
+  },
+  "mouth.jaw_drag": {
+   "slot": "mouth",
+   "open": true,
+   "files": [
+    "6c5a82ef2976a53fe87f"
+   ],
+   "fits": [
+    "indignant"
+   ],
+   "intensity": [
+    2,
+    3
+   ],
+   "forbid": [
+    "content",
+    "delight",
+    "glad",
+    "grief",
+    "playful",
+    "terror"
+   ],
+   "desc": "slanting slit, one corner dragged up; reads as words pressed out at one side"
+  },
+  "mouth.jaw_wave": {
+   "slot": "mouth",
+   "files": [
+    "244d6731fe6117923a30"
+   ],
+   "fits": [
+    "indignant"
+   ],
+   "intensity": [
+    2,
+    3
+   ],
+   "forbid": [
+    "content",
+    "delight",
+    "glad",
+    "grief",
+    "playful",
+    "terror"
+   ],
+   "desc": "closed lips pressed to a wave with hanging ends; reads as anger swallowed"
   }
  }
 }

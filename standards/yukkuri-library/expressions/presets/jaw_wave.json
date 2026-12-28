@@ -1,15 +1,15 @@
 {
   "id": "jaw_wave",
   "label": "憋着火，嘴抿成波浪",
-  "about": "压着眼皮瞪上来，嘴抿得直抖，一个字一个字往外挤。",
+  "group": "生气",
   "recipe": {
-    "source": "drafts/face-parts/author.py",
-    "eye": "eye.downcast_lidded",
-    "brow": "brow.angry_strong",
-    "blush": "blush.flush",
-    "tear": "tear.none",
-    "mouth": "mouth.jaw_wave",
-    "effect": "effect.none"
+    "source": "expressions/parts/catalog.json",
+    "brow": "angry_strong",
+    "eye": "downcast_lidded",
+    "mouth": "jaw_wave",
+    "blush": "flush",
+    "tear": "none",
+    "effect": "none"
   },
   "parts": {
     "face_eye_left": "expressions/parts/b104cb73e4d2daffac0a.png",
@@ -20,11 +20,18 @@
     "face_blush_right": "expressions/parts/088dd556db919dec1f3b.png",
     "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
     "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
-    "face_mouth": "drafts/face-parts/parts/244d6731fe6117923a30.png",
+    "face_mouth": "expressions/parts/244d6731fe6117923a30.png",
     "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
   },
-  "open_mouth": false,
-  "status": "draft",
+  "sources": [],
+  "status": "accepted",
+  "art": "Project design; composed from the shared eye, brow and mouth parts",
+  "aliases": [],
   "origin": "project design",
-  "mark": "vein"
+  "review_pair": null,
+  "review_decision": {
+    "status": "accepted",
+    "date": "2026-12-28",
+    "card": "face-greet-r7.5"
+  }
 }
