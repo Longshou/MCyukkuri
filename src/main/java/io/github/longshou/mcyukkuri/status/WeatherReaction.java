@@ -46,6 +46,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -497,10 +498,10 @@ public final class WeatherReaction {
     /** Water at foot level that runs toward this dry stand and has the height left to reach it (it loses one a block). Still pools,
      *  water below a bank and the edge of a stream that already lies as far as it runs do not start a flight. */
     private BlockPos approachingWater(int range) {
-        return approachingWaterAt(y.blockPosition(), range);
+        return approachingWaterAt(y.level(), y.blockPosition(), range);
     }
-    private BlockPos approachingWaterAt(BlockPos origin, int range) {
-        var level = y.level();
+    /** Water at foot level that runs toward {@code origin} and has the height left to reach it (it loses one a block). */
+    public static BlockPos approachingWaterAt(Level level, BlockPos origin, int range) {
         for (int distance = 1; distance <= range; distance++) {
             for (var direction : Direction.Plane.HORIZONTAL) {
                 var at = origin.relative(direction, distance);
@@ -530,7 +531,7 @@ public final class WeatherReaction {
         for (int dx = -range; dx <= range; dx++) for (int dz = -range; dz <= range; dz++) {
             for (int dy = 1; dy <= 2; dy++) {
                 var pos = origin.offset(dx, dy, dz);
-                if (pos.distSqr(water) <= origin.distSqr(water) || approachingWaterAt(pos, 3) != null) continue;
+                if (pos.distSqr(water) <= origin.distSqr(water) || approachingWaterAt(y.level(), pos, 3) != null) continue;
                 if (!y.life().dryStand(pos) || !TravelRange.babyDestination(y, pos)) continue;
                 double d = origin.distSqr(pos);
                 if (d < bestDistSq && y.life().reachable(pos, false)) { bestDistSq = d; best = pos; }

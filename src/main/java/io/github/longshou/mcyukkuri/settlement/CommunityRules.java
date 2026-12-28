@@ -232,6 +232,16 @@ public final class CommunityRules {
      * raises {@link Commons#birthLimit} young, and everyone in a famine. Law-abiding individuals refrain; a defiant one
      * (low self-control, low attachment) courts anyway and is marked so a witnessed pregnancy can be reported.
      */
+    /** Pure read-only mirror of {@link #mayCourt} for offers(): never plays speech or writes standing. */
+    public static boolean mayCourtQuietly(YukkuriEntity entity) {
+        if (!(entity.level() instanceof ServerLevel level)) return true;
+        var group = entity.settlement().group();
+        if (!rule(group, Commons.BIRTH_LIMIT) || !SettlementSociety.accepted(entity)) return true;
+        var commons = group.commons;
+        if (commons.famine < 2 && dependants(level, entity.habitat().shelter()) < commons.birthLimit) return true;
+        return !entity.life().personality().temperament().is(Gate.KEEPS_RULE);
+    }
+
     public static boolean mayCourt(YukkuriEntity entity) {
         if (!(entity.level() instanceof ServerLevel level)) return true;
         var group = entity.settlement().group();

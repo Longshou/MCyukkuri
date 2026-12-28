@@ -175,9 +175,36 @@ public final class FaceRules {
      */
     public static boolean displaces(boolean urgent, boolean open, boolean row, boolean waitsForTurn, boolean speaking, boolean bound,
                                     Tier running, Tier incoming) {
+        return displaces(urgent, open, row, waitsForTurn, speaking, bound, running, incoming, false, Long.MAX_VALUE, 0, 0, 0, 0);
+    }
+
+    /**
+     * As {@link #displaces(boolean, boolean, boolean, boolean, boolean, boolean, Tier, Tier)}, and when the running reaction's own
+     * clip has ended ({@code lingering}) and only its hold tail remains, a real performance row ({@code row}) may replace the last
+     * seconds of that older, unbound, non-speaking hold once the shown face has read out its anti-flicker minimum ({@code held >= minHold}):
+     * up to {@code 2 * tail} left when the incoming beat is at least as strong (always required over {@link Tier#LONG}), or the final
+     * {@code tail} left over a shorter-tiered lingering mood.
+     */
+    public static boolean displaces(boolean urgent, boolean open, boolean row, boolean waitsForTurn, boolean speaking, boolean bound,
+                                    Tier running, Tier incoming, boolean lingering, long remaining, long held, int minHold,
+                                    int runningIntensity, int incomingIntensity) {
         if (urgent || open) return true;
         if (!row && !waitsForTurn && speaking) return false;
-        return !bound && replaces(running, incoming);
+        if (bound) return false;
+        if (replaces(running, incoming)) return true;
+        return row && lingering && !speaking && held >= minHold
+                && remaining <= running.tail() * 2L
+                && (running != Tier.LONG || incomingIntensity >= runningIntensity)
+                && (incomingIntensity >= runningIntensity || remaining <= running.tail());
+    }
+
+    /**
+     * A milestone never cuts a running or holding non-decorative reaction at any tier, never cuts a sounding line, and never cuts a
+     * bound face; it waits for retry instead. It may start when the slot is open or only a silent decorative flourish is running.
+     */
+    public static boolean milestoneDisplaces(boolean open, boolean runningDecorative, boolean lineSounding, boolean bound) {
+        if (lineSounding || bound) return false;
+        return open || runningDecorative;
     }
 
     /** How far this face's mood takes a band (0-1) from the traits (0-100): sad by attachment and weak self-control, anger by self-control, fear by boldness, joy by friendliness. */
@@ -230,8 +257,17 @@ public final class FaceRules {
     /** The face holds at least until its line has ended and the tail after it. */
     public static long holdEnd(long start, int hold, long lineEnd, Tier tier) { return Math.max(start + hold, lineEnd + tier.tail()); }
 
-    /** The hold a face of this intensity keeps against another family (min_hold). */
-    public static int minimumHold(String face) { return MIN_HOLD[PresentationFit.RULES.faces().get(face).intensity()]; }
+    /** The hold a face of this intensity keeps against another family (min_hold), or the base floor when unknown. */
+    public static int minimumHold(String face) {
+        var classified = face == null || face.isEmpty() ? null : PresentationFit.RULES.faces().get(face);
+        return MIN_HOLD[classified == null ? 0 : classified.intensity()];
+    }
+
+    /** The intensity (0-4) of a face in the fit table, or 0 when empty/unknown. */
+    public static int intensity(String face) {
+        var classified = face == null || face.isEmpty() ? null : PresentationFit.RULES.faces().get(face);
+        return classified == null ? 0 : classified.intensity();
+    }
 
     /**
      * Rule 2: the face a reaction still offers after {@code elapsed} ticks. An onset face (surprise, startle) is offered only for its

@@ -139,6 +139,29 @@ class PresentationFitTest {
                 "a bound beat is never replaced");
     }
 
+    @Test void lingeringHoldYieldsInItsLastSecondsWithoutFlicker() {
+        var med = FaceRules.Tier.MEDIUM;
+        var lng = FaceRules.Tier.LONG;
+        assertTrue(FaceRules.displaces(false, false, true, false, false, false, med, FaceRules.Tier.SHORT,
+                true, med.tail() * 2L, 80, 20, 2, 2), "equal-intensity real row replaces the last 2s of a finished MEDIUM linger");
+        assertTrue(FaceRules.displaces(false, false, true, false, false, false, med, FaceRules.Tier.SHORT,
+                true, med.tail(), 80, 20, 2, 0), "a real row replaces the final tail second of a finished MEDIUM linger");
+        assertFalse(FaceRules.displaces(false, false, true, false, false, false, med, FaceRules.Tier.SHORT,
+                true, med.tail() * 2L, 80, 20, 2, 1), "weaker incoming waits until the final tail second");
+        assertFalse(FaceRules.displaces(false, false, true, false, false, false, med, FaceRules.Tier.SHORT,
+                false, med.tail(), 80, 20, 2, 2), "active clip is never cut by a lower tier");
+        assertFalse(FaceRules.displaces(false, false, true, false, true, false, med, FaceRules.Tier.SHORT,
+                true, med.tail(), 80, 20, 2, 2), "a still-sounding line is never cut by a lower tier");
+        assertFalse(FaceRules.displaces(false, false, true, false, false, false, med, FaceRules.Tier.SHORT,
+                true, med.tail(), 10, 20, 2, 2), "anti-flicker min_hold still protects the shown face");
+        assertFalse(FaceRules.displaces(false, false, false, false, false, false, med, FaceRules.Tier.SHORT,
+                true, med.tail(), 80, 20, 2, 2), "plain ambient face does not cut a MEDIUM linger");
+        assertFalse(FaceRules.displaces(false, false, true, false, false, false, lng, FaceRules.Tier.SHORT,
+                true, lng.tail(), 180, 20, 3, 1), "a weak flick never cuts a stronger LONG linger");
+        assertTrue(FaceRules.displaces(false, false, true, false, false, false, lng, FaceRules.Tier.SHORT,
+                true, lng.tail() * 2L, 180, 20, 2, 2), "an equally strong real row replaces the last seconds of a LONG linger");
+    }
+
     @Test void rule6_anAdultRiderKeepsSleepMealAndReactionBeforeItsRest() {
         // The adult exclusion only applies to the final rest pick: an adult captain asleep, eating, in labour/postpartum,
         // hat-walking, in a toilet beat or showing its own reaction keeps that clip and is never turned into the drift.
@@ -152,11 +175,24 @@ class PresentationFitTest {
         assertEquals(HatRider.TOILET, BodyStateRules.hatRider(true, false, false, false, false, false, false, true, false, false, true));
         assertEquals(HatRider.REACTION, BodyStateRules.hatRider(true, false, false, false, false, false, false, false, true, true, true),
                 "a startled adult captain shows its startle clip, not the drift");
+        assertEquals(HatRider.BOAT_BROOD, BodyStateRules.hatRider(true, false, false, false, false, false, false, false, false, true, true, false, true),
+                "a brooding adult on a hull with boat_brood plays it");
+        assertEquals(HatRider.DRIFT, BodyStateRules.hatRider(true, false, false, false, false, false, false, false, false, true, false, false, true),
+                "without boat_brood clip the adult drifts");
         assertEquals(HatRider.DRIFT, BodyStateRules.hatRider(true, false, false, false, false, false, false, false, false, true, true),
                 "an adult at rest on the hull drifts, never the young-only brim or cradle");
         assertEquals(HatRider.IDLE, BodyStateRules.hatRider(true, false, false, false, false, false, false, false, false, true, false));
         assertEquals(HatRider.BRIM, BodyStateRules.hatRider(false, false, false, false, false, false, false, false, false, true, true));
         assertEquals(HatRider.CRADLE, BodyStateRules.hatRider(false, false, false, false, false, false, false, false, false, false, true));
+    }
+
+    @Test void milestonesNeverCutARunningReactionOrSoundingLine() {
+        assertTrue(FaceRules.milestoneDisplaces(true, false, false, false), "open and silent admits milestone");
+        assertTrue(FaceRules.milestoneDisplaces(false, true, false, false), "silent decorative flourish yields to milestone");
+        assertFalse(FaceRules.milestoneDisplaces(false, false, false, false), "non-decorative running/holding reaction waits at any tier");
+        assertFalse(FaceRules.milestoneDisplaces(true, false, true, false), "sounding line waits even when reaction slot is open");
+        assertFalse(FaceRules.milestoneDisplaces(false, true, true, false), "sounding decorative flourish waits");
+        assertFalse(FaceRules.milestoneDisplaces(false, true, false, true), "bound face waits");
     }
 
 }

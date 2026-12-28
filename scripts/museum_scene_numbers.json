@@ -23,7 +23,9 @@
     "woodland": "WL",
     "pond_wild": "PW",
     "village_park": "VP",
-    "riverbank": "RB"
+    "riverbank": "RB",
+    "village_wild": "VW",
+    "snow_wild": "SW"
   },
   "numbers": {
     "den_family": "DN-01",
@@ -510,6 +512,7 @@
     "swaddle_grown": "MD-49",
     "hail_shout": "MD-50",
     "street_contact": "MD-51",
+    "alone": "MD-54",
     "empty_nest": "MD-55",
     "pee_reactions": "MD-57",
     "treasures": "MD-61",
@@ -520,6 +523,8 @@
     "raincoat": "MD-67",
     "pet_strays": "MD-70",
     "hand_point": "MD-73",
-    "shell_life": "MD-75"
+    "shell_life": "MD-75",
+    "life_village": "WL-05",
+    "life_snow": "WL-06"
   }
 }

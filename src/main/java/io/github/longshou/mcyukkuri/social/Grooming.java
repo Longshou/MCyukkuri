@@ -11,9 +11,9 @@ import io.github.longshou.mcyukkuri.intent.Drive;
 import io.github.longshou.mcyukkuri.intent.DriveGoal;
 import io.github.longshou.mcyukkuri.intent.ExecutorGate;
 import io.github.longshou.mcyukkuri.intent.Tier;
+import io.github.longshou.mcyukkuri.life.Participation;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
-import io.github.longshou.mcyukkuri.mind.MindLife;
 import io.github.longshou.mcyukkuri.motor.Motor;
 import io.github.longshou.mcyukkuri.motor.MotorOwner;
 import io.github.longshou.mcyukkuri.motor.action.JunkContact;
@@ -31,11 +31,9 @@ import net.minecraft.world.phys.Vec3;
  * also draws the two closer.
  */
 public final class Grooming extends DriveGoal implements MotorOwner {
-    /** Under this a body minds its own coat, and this much dirtier a companion is before it licks them. */
-    private static final float SELF_MINDS = 70, PEER_MINDS = 55;
+    private static final double REACH = 6;
     /** Closeness gained per companion grooming round. */
     private static final int CLOSER = 2;
-    private static final double REACH = 5;
     private static final int APPROACH_LIMIT = 200;
 
     private final YukkuriEntity entity;
@@ -66,9 +64,11 @@ public final class Grooming extends DriveGoal implements MotorOwner {
     }
 
     private boolean canContinue() {
+        var p = entity.life().personality();
         return free(entity) && handsOff(entity) && entity.level().getGameTime() >= nextGroomAt
                 && !entity.life().groggyScoldPending()
-                && !entity.life().hasUrgentNeed() && entity.life().mealTicks() == 0 && entity.mind().unease() < MindLife.UNEASY
+                && !entity.life().hasUrgentNeed() && entity.life().mealTicks() == 0 && !Participation.distressed(entity)
+                && entity.mind().unease() < LeisureMath.leisureUneaseEnd(p.boldness(), p.selfControl())
                 && !entity.family().active() && !entity.pet().busy() && !entity.dailyLife().active() && !entity.groupInteraction().active()
                 && !entity.isCommandPlaying() && !entity.family().carry().carrying()
                 && entity.component(YukkuriComponents.MOUTH).freeForExternalWork();
@@ -83,8 +83,8 @@ public final class Grooming extends DriveGoal implements MotorOwner {
     /** Its mate or its own young within reach whose coat asks for a lick, the dirtiest first. */
     private YukkuriEntity soiledCompanion() {
         YukkuriEntity found = null;
-        for (var other : entity.level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(REACH, 1, REACH),
-                y -> y != entity && soiled(y, PEER_MINDS))) {
+        for (var other : entity.level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(REACH, 2, REACH),
+                y -> y != entity && soiled(y, GroomingRound.PEER_MINDS))) {
             if (!free(other) || !handsOff(other) || other.getVehicle() != null || !(Bonds.eitherMate(entity, other) || entity.family().caresFor(other))
                     || !entity.life().canRecognize(other) || !entity.hasLineOfSight(other)) continue;
             if (found == null || other.life().hygiene() < found.life().hygiene()) found = other;
@@ -94,15 +94,19 @@ public final class Grooming extends DriveGoal implements MotorOwner {
 
     @Override protected List<Desire> wants() {
         float own = entity.life().hygiene();
+        float unease = entity.mind().unease();
         var other = entity.getVehicle() == null ? soiledCompanion() : null;
-        double self = own < SELF_MINDS ? 16 + (SELF_MINDS - own) * .4 : 0;
-        double theirs = other == null ? 0 : 18 + (PEER_MINDS - other.life().hygiene()) * .3;
+        var p = entity.life().personality();
+        double self = GroomingRound.selfWant(own, unease, p.boldness(), p.selfControl());
+        double theirs = other == null ? 0 : GroomingRound.peerWant(other.life().hygiene(), unease,
+                p.boldness(), p.selfControl(), p.temperament().caring(),
+                YukkuriWorldData.get((ServerLevel) entity.level()).affinity(entity.getUUID(), other.getUUID()));
         if (self <= 0 && theirs <= 0) return List.of();
         var target = theirs > self ? other : null;
         UUID id = target == null ? null : target.getUUID();
         return List.of(Desire.offer("daily", "groom", id, Math.max(self, theirs),
                 target == null ? 0 : entity.distanceTo(target), Tier.ORDINARY,
-                () -> List.of((int) (entity.life().hygiene() / 10), entity.blockPosition()),
+                () -> List.of((int) (entity.life().hygiene() / 10), target == null ? -1 : (int) (target.life().hygiene() / 10), entity.blockPosition()),
                 () -> target == null ? "own_coat" : "companion=" + target.getUUID()));
     }
 

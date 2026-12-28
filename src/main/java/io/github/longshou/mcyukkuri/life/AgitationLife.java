@@ -298,7 +298,7 @@ public final class AgitationLife {
         if (wear != null) return wear;
         if (entity.isInWaterOrBubble()) return "water";
         if (entity.isOnFire()) return "fire";
-        if (!acting && !requireGround && !grounded()) return "airborne";
+        if (!acting && requireGround && !grounded()) return "airborne";
         if (entity.waterDistress().active()) return "water_distress";
         if (!acting && entity.status().reactions().active()) return "reaction";
         if (!acting && entity.getHealth() < entity.getMaxHealth() * .8) return "health";

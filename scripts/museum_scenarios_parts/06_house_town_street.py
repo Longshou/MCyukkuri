@@ -231,7 +231,8 @@ _practice_scene(
                      item('minecraft:apple', 2, x - 1, 4, name + '_apples')],
     DAY, (0, 12, 180, 15),
     [r'\[skill\][^\n]* practice ability=FOOD_GUARD source=daily points=8 -> 9',
-     r'\[lesson\] marisa [^\n]*bowl skipped for loose food'],
+     r'\[lesson\] marisa [^\n]*bowl skipped for loose food',
+     r'\[presentation\][^\n]* play semantic=joy\.(?:lesson_learned|skill_shine)\b[^\n]* shown=true'],
     nutrition=48)
 
 

@@ -193,6 +193,8 @@ public final class LiveBirthGeometry {
     public static Vec3 position(YukkuriEntity mother,int index,Vec3 at,float yaw){
         return position(mother,exitOffset(mother,index),at,yaw);
     }
+    /** Her outlet for whoever watches or stands about; herself once her last child is out and she carries no brood any more. */
+    public static Vec3 outlet(YukkuriEntity mother){return mother.family().brood()==null?mother.position():position(mother,0);}
     /** Child {@code index}'s release point on her body before her turn and render scale: an exit search over many facings reads it once. */
     public static Vec3 exitOffset(YukkuriEntity mother,int index){
         if(way(mother)==BirthWay.SQUEEZED)return squeezedExit(mother,index,"labor");

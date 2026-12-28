@@ -106,6 +106,55 @@ public final class FamilySearchPolicy {
         return new SearchPull(true, desire, Tier.ORDINARY, visiblePickupOrReunion ? "pickup" : bedtimeOrMigration ? "gather" : "search");
     }
 
+    /** How long an active run toward a seen child keeps its stand after a brief occlusion (60..160 ticks by intelligence). */
+    public static int reunionGraceTicks(int intelligence) {
+        return HeadcountMath.grace(intelligence);
+    }
+
+    /** Keep walking to the child's last visible stand while it is briefly hidden by a corner or neighbour. */
+    public static boolean keepReunion(boolean hasStand, boolean vacant, boolean arrived, long sinceSeenTicks, int intelligence) {
+        return hasStand && !vacant && !arrived && sinceSeenTicks <= reunionGraceTicks(intelligence);
+    }
+
+    /** Wrapped angle difference in [-180, 180] degrees (pure Java, no Minecraft dependency). */
+    public static double wrapDegrees(double angle) {
+        double value = angle % 360.0;
+        if (value >= 180.0) value -= 360.0;
+        if (value < -180.0) value += 360.0;
+        return value;
+    }
+
+    /** Only start a new Face action when not already turning within tolerance toward it and no other motor action owns the body. */
+    public static boolean shouldTurn(double bodyYaw, double desiredYaw, Double activeTargetYaw,
+                                     boolean otherMotorActive, double arrivedDeg) {
+        if (Math.abs(wrapDegrees(desiredYaw - bodyYaw)) <= arrivedDeg || otherMotorActive) return false;
+        return activeTargetYaw == null || Math.abs(wrapDegrees(desiredYaw - activeTargetYaw)) > arrivedDeg;
+    }
+
+    /**
+     * Bedtime gather only pulls a parent back for a child that cannot walk (lying) or has been out of view past the brief
+     * sighting grace; a walking child that slipped behind her back seconds ago is not treated as lost.
+     */
+    public static boolean bedtimeGatherDue(boolean drowsy, boolean visible, boolean lying, boolean protectedNear,
+                                           boolean remembered, boolean atHome, boolean exploring) {
+        return drowsy && !visible && !atHome && !exploring && (lying || protectedNear && !remembered);
+    }
+
+    /** Weighs a bedtime child search against sleep desire so the stronger wins with hysteresis instead of ping-ponging. */
+    public static boolean beatsRest(SearchPull pull, double restScore, boolean alreadyResting, double switchSlack) {
+        return pull.warrants() && (pull.tier() != Tier.ORDINARY || pull.desire() > restScore + (alreadyResting ? switchSlack : 0));
+    }
+
+    /** Only a waking adult caregiver that recognizes the child wakes when she hears its LOST_CRY (once per cry). */
+    public static boolean wakesForChildCry(boolean adult, boolean caresFor, boolean recognizes, boolean wakeable) {
+        return adult && caresFor && recognizes && wakeable;
+    }
+
+    /** True when a heard LOST_CRY is still fresh and no newer sighting replaced it ({@code cry == lastTick} right when heard). */
+    public static boolean freshCry(long cry, long lastTick, long now) {
+        return cry >= 0 && cry >= lastTick && now - cry < 900;
+    }
+
     /**
      * A dependant in her current company is accounted for. One only remembered near her last sighting within the
      * headcount grace is accounted for for a fresh search (no search just because it stepped behind a pillar), while a

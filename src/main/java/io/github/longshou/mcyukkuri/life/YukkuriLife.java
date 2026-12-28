@@ -1433,6 +1433,28 @@ public final class YukkuriLife {
     public boolean hasUrgentNeedBesidesWet() { return nutrition < 30 || entity.family().stemFoodUrgent() || bodyNeedUrgent(); }
     /** {@link #hasUrgentNeedBesidesWet} for one who knows she is hungry and is going on anyway. */
     public boolean hasUrgentNeedBesidesFood() { return entity.family().stemFoodUrgent() || bodyNeedUrgent(); }
+    /** The specific urgent need preventing ordinary carrying right now, or null if none applies. */
+    public String urgentCarryNeedCause(boolean excludeFood) {
+        if (!excludeFood && nutrition < 30) return "hunger";
+        if (entity.family().stemFoodUrgent()) return "stem_food";
+        if (entity.isOnFire()) return "fire";
+        if (entity.isInWaterOrBubble()) return "water";
+        if (toiletPressure() >= 90) return "toilet";
+        if (energy < 25) return "energy";
+        return null;
+    }
+    /** Whether the specific urgent need recorded by {@link #urgentCarryNeedCause} still holds. */
+    public boolean urgentNeedActive(String cause) {
+        return switch (cause) {
+            case "hunger" -> nutrition < 30;
+            case "stem_food" -> entity.family().stemFoodUrgent();
+            case "fire" -> entity.isOnFire();
+            case "water" -> entity.isInWaterOrBubble();
+            case "toilet" -> toiletPressure() >= 90;
+            case "energy" -> energy < 25;
+            default -> hasUrgentNeedBesidesWet();
+        };
+    }
     public boolean hasUrgentNonFoodNeed() { return bodyNeedUrgent() || soaked(); }
     private boolean bodyNeedUrgent() { return energy < 25 || toiletPressure() >= 90 || entity.isInWaterOrBubble() || entity.isOnFire(); }
     private boolean soaked() { return wetness > 40; }
@@ -1453,7 +1475,8 @@ public final class YukkuriLife {
         if (thirstUrgent()) return "thirst";
         if (toiletUrgent()) return "toilet";
         if (hungerCalls()) return "hunger";
-        return entity.family().hasChildAwaitingFeed() ? "child_hungry" : null;
+        if (entity.family().hasChildAwaitingFeed()) return "child_hungry";
+        return null;
     }
     /** Hungry enough to get up for food, with the strength to go for it. */
     private boolean hungerCalls() { return hungryAwake() && !spentHungry(); }
@@ -1630,7 +1653,8 @@ public final class YukkuriLife {
     private int restInterval() { return entity.family().needsMash() ? 200 : 1200; }
     /** Tired enough, or it is its rest time: sleep, not some other pastime, is what it wants next. */
     public boolean drowsy() { return energy <= restThreshold() || restTime(); }
-    boolean restTime() { return sleepTime() || RareForms.summerDormant(entity); }
+    public boolean isRestTime() { return restTime(); }
+    public boolean restTime() { return sleepTime() || RareForms.summerDormant(entity); }
     /** True when this body is owned, in a shop, pending staff, or kept in a human-placed bed (unconditionally people's hours). */
     public boolean keepsPeopleHours() {
         var custody = Custody.view(entity);
@@ -2016,6 +2040,7 @@ public final class YukkuriLife {
     public String sleepActivity() { return sleepTicks < 20 ? Behaviors.SLEEP_ENTER : wakeAt > 0 ? Behaviors.WAKE : Behaviors.SLEEP; }
     public boolean handToRealWarmth() {
         if (!temperature.planRealWarmth()) return false;
+        walk.stop();
         resetSleep();
         task = Task.TEMPERATURE;
         return true;
@@ -2339,6 +2364,7 @@ public final class YukkuriLife {
             }
             case WARMTH -> {
                 if (!temperature.plan()) return false;
+                walk.stop();
                 task = Task.TEMPERATURE;
                 return true;
             }
@@ -2604,6 +2630,7 @@ public final class YukkuriLife {
             return false;
         }
         if ((task == Task.SLEEP || task == Task.HOME) && drugSleep() == 0 && temperature.unsafeSleep() && temperature.plan()) {
+            walk.stop();
             task = Task.TEMPERATURE; resetSleep(); return true;
         }
         if (task == Task.SLEEP) seekBetterCoverFromSleep();
@@ -2740,6 +2767,7 @@ public final class YukkuriLife {
         }
         if (toiletPressure() >= 70 && planToilet()) { entity.wintering().stopMeal(); return true; }
         if (temperature.unsafeSleep() && temperature.plan()) {
+            walk.stop();
             entity.wintering().stopMeal(); task = Task.TEMPERATURE; pursuitTicks = 0; return true;
         }
         return false;
@@ -2963,7 +2991,7 @@ public final class YukkuriLife {
                 if (entity.isPassenger()) { stopGoal(); homeWait = 0; return; }
                 boolean passing = entity.getNavigation() instanceof YukkuriGroundNavigation g && g.passing();
                 // Under way as at the start it goes first for a young that waits to be carried in: that one may stand in the way in.
-                if (targetBlock == null || hungerCalls() && !passing || pursuitTicks % 10 == 1 && entity.family().homeCarryDue()) {
+                if (targetBlock == null || hungerCalls() && !passing || pursuitTicks % 10 == 1 && entity.family().homeCarryDue(true)) {
                     stopGoal(); homeWait = 0; return;
                 }
                 if (overflowSpot != null) {
@@ -4303,6 +4331,8 @@ public final class YukkuriLife {
     }
 
     public boolean dryStand(BlockPos pos){ return home.dryStand(pos); }
+    public boolean gentleRoom(BlockPos pos){ return home.gentleRoom(pos); }
+    public boolean boutHazardFree(BlockPos pos){ return home.boutHazardFree(pos); }
 
     /**
      * The verdict of a bed contest played at the lip: the winner takes the bed the way an uncontested arrival does; the loser leaves
