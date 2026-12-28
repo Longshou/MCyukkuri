@@ -54,7 +54,9 @@ for _p in (Path(__file__).resolve().parent, LIB / 'tools'):
 import face_palette as fp  # noqa: E402
 
 # Animation pairs whose mouth legitimately animates between A and _b.
-MOUTH_ANIMATED_PAIRS = frozenset({'yawn', 'winded_open', 'winded_heavy', 'winded_squeeze'})
+MOUTH_ANIMATED_PAIRS = frozenset({'yawn', 'winded_open', 'winded_heavy', 'winded_squeeze', 'broken_howl', 'broken_swim'})
+# Pairs whose light swims in the eye.
+EYE_ANIMATED_PAIRS = frozenset({'broken_swim'})
 
 CATALOG_SLOTS = (
     ('eye', ('face_eye_left', 'face_eye_right')),
@@ -472,8 +474,9 @@ def run(root=ROOT):
             continue
         pa, pb = presets[base_id], presets[fid]
         oa, ob = pa.get('geometry_offsets', {}), pb.get('geometry_offsets', {})
-        fixed_slots = ['face_brow_left', 'face_brow_right', 'face_blush_left', 'face_blush_right',
-                       'face_eye_left', 'face_eye_right']
+        fixed_slots = ['face_brow_left', 'face_brow_right', 'face_blush_left', 'face_blush_right']
+        if base_id not in EYE_ANIMATED_PAIRS:
+            fixed_slots += ['face_eye_left', 'face_eye_right']
         if base_id not in MOUTH_ANIMATED_PAIRS:
             fixed_slots.append('face_mouth')
         for slot in fixed_slots:
