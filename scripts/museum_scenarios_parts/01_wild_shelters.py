@@ -565,7 +565,7 @@ def _empty_nest_scene():
             box(x0 - 2, 0, z0, x0 + 2, 2, z0 + 6, 'minecraft:dirt'),
             box(x0 - 2, 3, z0, x0 + 2, 3, z0 + 6, 'minecraft:grass_block'),
             box(x0 - 1, 0, z0 + 1, x0 + 1, 1, z0 + 4, 'minecraft:air'),
-            # Sealed 1x1 rear bed alcove flooded after assignment: triggers real flooded() without soaking the doorway or babies.
+            # Sealed 1x1 rear bed alcove caved in with dirt after assignment: triggers real !sound() ("destroyed") without water, soaking, or leak-rain thrashing.
             block(x0 + 1, 0, z0 + 4, 'minecraft:dirt'),
             block(x0 + 1, 1, z0 + 4, 'minecraft:dirt'),
             block(x0 + 1, 0, z0 + 5, 'minecraft:air'),
@@ -626,7 +626,7 @@ def _empty_nest_scene():
               sel('owner'), tries=1, first=20),
         # Event-triggered (after Marisa skips the middle mound for traces): place the core and summon the scoundrel family
         # inside their sealed old burrow (11 blocks south, beyond Migration's 8-block arrival radius), bind & assign it dry,
-        # then open the doorway and flood it together so Marisa can never claim it first.
+        # then open the doorway and cave in the rear bed alcove so Marisa can never claim it first and the household relocates dry.
         # Postpartum Recovery keeps the parents from starting courtship on the lawn instead of entering their new home.
         Retry(old_mound_core, marisa_avoided, tries=90, every=20, first=10),
         Retry(f'execute if block ~-1 ~0 ~8 mcyukkuri:forest_burrow run ' +
@@ -651,11 +651,11 @@ def _empty_nest_scene():
               f'run {box(-1, 0, 7, -1, 3, 7, "minecraft:air")}',
               squatter_housed, tries=90, every=10, first=14),
         Retry(f'execute if entity {squatter_mate_housed} if entity {squatter_baby_housed} '
-              f'run {block(0, 0, 13, "minecraft:water")}',
+              f'run {block(0, 0, 13, "minecraft:dirt")}',
               squatter_housed, tries=90, every=10, first=14),
     ]
     add(sid, 'meadow', '占空窝：空洞安家、痕迹迟疑、全家迁占、归家相争与出门封洞', '没挡板的洞算空窝：入住、迟疑、搬家、相争与封洞',
-        '左洞无主无痕，爱丽丝一家入住并宣言；中洞原主橙在东南远地采草且留着 4 个苹果，友善胆小的魔理沙嗅探后等待并因痕迹离开，随后水淹旧洞的恶徒魔理沙一家'
+        '左洞无主无痕，爱丽丝一家入住并宣言；中洞原主橙在东南远地采草且留着 4 个苹果，友善胆小的魔理沙嗅探后等待并因痕迹离开，随后旧洞塌方的恶徒魔理沙一家'
         '探到中洞接管并宣言，再回旧洞打包苹果与金粒宝物、抱起赤油一起搬进来；橙带回采来的苹果回来察觉后面对面让步、学封洞并迁走；右洞独居灵梦出门采草前先从洞外封上单格洞口。',
         '约 1–2 分钟，可倍速', lines, at_spawn=at_spawn, late=late, env=DAY, vantage=(0, 12),
         reads=[('读爱丽丝', f'yukkuri status {sel("alice")} raw'),
