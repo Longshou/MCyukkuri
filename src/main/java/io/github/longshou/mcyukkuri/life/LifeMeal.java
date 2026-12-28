@@ -79,7 +79,7 @@ final class LifeMeal {
     private TuftMeal tuftMeal;
     private BlockPos tuftReleaseRefusedAt;
     /** The take-food beat ends when chewing or spitting begins. */
-    static final int TAKE_TICKS = 10, SWALLOW_TICKS = 8;
+    static final int TAKE_TICKS = 10, SWALLOW_TICKS = 10;
     private static final int SWALLOW_TICK = 45, SLOW_SWALLOW_TICK = 65;
     /** Longest extra chewing of a cowed pet's ordinary meal ({@link EmotionCourse#chewDrag()}). */
     private static final int MAX_CHEW_EXTRA = 40;

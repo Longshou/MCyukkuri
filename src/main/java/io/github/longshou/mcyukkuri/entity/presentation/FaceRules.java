@@ -168,6 +168,18 @@ public final class FaceRules {
     public static boolean replaces(Tier running, Tier incoming) { return incoming.compareTo(running) >= 0; }
 
     /**
+     * Prevents a non-urgent reaction or performance row from jumping straight to the opposite emotional pole
+     * (positive &lt;-&gt; negative) before the running face has read out its anti-flicker {@code minHold}.
+     */
+    public static boolean blocksCrossPolarityUnderHold(boolean urgent, boolean open, boolean bound,
+                                                       long held, int minHold, String runningFace, String incomingFace) {
+        if (urgent || open || bound || held >= minHold) return false;
+        String from = pole(runningFace), to = pole(incomingFace);
+        return ("positive".equals(from) && "negative".equals(to))
+                || ("negative".equals(from) && "positive".equals(to));
+    }
+
+    /**
      * Rule 4 admission of a reaction: an urgent event or an open slot takes it; while the face's own line is still sounding a plain
      * face reaction waits (dropped, not queued; {@code row}: a performance row or a reaction that carries its own clip/motion beat,
      * {@code waitsForTurn}: a deferred line that waits for its turn in the speech gap, both pass); otherwise the incoming tier must

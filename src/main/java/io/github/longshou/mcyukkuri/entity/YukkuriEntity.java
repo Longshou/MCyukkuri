@@ -1385,7 +1385,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
 
     /** A reaction whose line is spoken after a delay. */
     public void showReactionDelayed(String expression, String event, int ticks, int speechDelayTicks) {
-        if (level().isClientSide || !displaces(FaceRules.Tier.ofTicks(ticks), urgent(event))) return;
+        if (level().isClientSide || !displaces(FaceRules.Tier.ofTicks(ticks), urgent(event), false, false, expression)) return;
         startReaction(expression, event, ticks);
         sayAfter(asked(event, null, 0, null, null), speechDelayTicks);
     }
@@ -1429,7 +1429,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         int hold = personalHold(tier, face);
         long now = level().getGameTime(), due = Math.max(notBefore, nextSpeech(priorityFloor, listener, now + hold - 2)) + 2;
         boolean fits = due <= now + hold;
-        if (!displaces(tier, urgent(line), clip != null, fits)) return false;
+        if (!displaces(tier, urgent(line), clip != null, fits, face)) return false;
         // The clip owns the reaction ticks, the face its whole hold. Only a timed beat keeps its event over the clip.
         startReaction(face, fits && (clip == null || notBefore != 0) ? line : "", clip == null ? hold : clipTicks, tier, hold, presentation.lead(face));
         reactionAction = clip;
@@ -1706,7 +1706,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
      */
     public boolean showAmbient(String expression, String dialogue, int ticks) {
         if (ambientDropped(expression) || !presentation.admits(expression)) return false;
-        if (level().isClientSide || !displaces(FaceRules.Tier.ofTicks(ticks), urgent(dialogue))) return false;
+        if (level().isClientSide || !displaces(FaceRules.Tier.ofTicks(ticks), urgent(dialogue), false, false, expression)) return false;
         startReaction(expression, dialogue, ticks);
         speak(reactionEvent);
         decorate(); // only a signal's face lingers through its line
@@ -1716,7 +1716,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     /** As {@link #showAmbient(String, String, int)}, as a clip with a timed line at its start. */
     public boolean showAmbientCue(YukkuriAction action, String expression, String event) {
         if (ambientDropped(expression) || !presentation.admits(expression) || level().isClientSide
-                || !displaces(FaceRules.Tier.ofTicks(action.durationTicks()), urgent(event), true)) return false;
+                || !displaces(FaceRules.Tier.ofTicks(action.durationTicks()), urgent(event), true, false, expression)) return false;
         showReactionCue(action, expression, event);
         decorate();
         return true;
@@ -1745,7 +1745,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     }
     /** A reaction whose line is picked in {@code style} when non-null and addressed to {@code listener}. */
     public boolean showReaction(String expression, String dialogue, FaceRules.Tier tier, Entity listener, String style) {
-        if (level().isClientSide || !displaces(tier, urgent(dialogue))) return false;
+        if (level().isClientSide || !displaces(tier, urgent(dialogue), false, false, expression)) return false;
         // Topping up an active face-only reaction with the same face extends its hold without restarting its admit-time lead-in.
         if ((dialogue == null || dialogue.isEmpty()) && reactionEvent.isEmpty()
                 && reactionAction == null && reactionAfter == null && reactionMoment.isEmpty()
@@ -1763,7 +1763,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     }
     /** A reaction whose line uses a pre-settled {@code tone} (never re-derived in DialogueStyle.preferences) and is addressed to {@code listener}. */
     public boolean showReactionTone(String expression, String dialogue, FaceRules.Tier tier, Entity listener, String tone) {
-        if (level().isClientSide || !displaces(tier, urgent(dialogue))) return false;
+        if (level().isClientSide || !displaces(tier, urgent(dialogue), false, false, expression)) return false;
         int hold = personalHold(tier, expression);
         startReaction(expression, dialogue, hold, tier, hold, presentation.lead(expression));
         reactionListenerId = listener == null ? null : listener.getUUID();
@@ -1972,6 +1972,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         boolean speaking = !open && speakingFace();
         long held = reactionStartedAt < 0 ? 0 : Math.max(0, now - reactionStartedAt);
         long remaining = Math.max(0, holdEnd - now);
+        if (!reactionDecorative && FaceRules.blocksCrossPolarityUnderHold(urgent, open, faceBound, held,
+                FaceRules.minimumHold(holdFace), holdFace, incomingFace)) return false;
         return FaceRules.displaces(urgent, open, row, waitsForTurn, speaking, faceBound, faceTier, incoming,
                 lingering, remaining, held, FaceRules.minimumHold(holdFace), FaceRules.intensity(holdFace), FaceRules.intensity(incomingFace));
     }
