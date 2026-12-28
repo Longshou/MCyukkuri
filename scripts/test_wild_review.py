@@ -356,6 +356,53 @@ class WildReviewTests(unittest.TestCase):
         self.assertEqual(len(res['top_20']), 20)
         self.assertTrue(any(x['id'] == 'sad.stray_snubbed' for x in res['top_20']))
 
+    def test_staircase_judge_gemini_guard_cache_and_parse(self):
+        self.assertEqual(wr.validate_judge_model('gemini-helium-low'), 'gemini-helium-low')
+        with self.assertRaises(ValueError):
+            wr.validate_judge_model('claude-sonnet-4')
+        with self.assertRaises(ValueError):
+            wr.validate_judge_model('gpt-4o')
+
+        parsed = wr.parse_judge_answer('\n'.join([
+            'act_01: whole',
+            'act_02: wrong: turned away, 2.0s, facing back of partner',
+            'act_03: unsure',
+            'noise line ignored',
+        ]))
+        self.assertEqual(parsed['act_01']['verdict'], 'whole')
+        self.assertEqual(parsed['act_02']['verdict'], 'wrong')
+        self.assertIn('2.0s', parsed['act_02']['detail'])
+        self.assertEqual(parsed['act_03']['verdict'], 'unsure')
+
+        s1 = [dict(card=dict(key='row:r1', sem='joy.a', timeline=['t+0.0s: clip=idle face=neutral line=「嗨」']))]
+        s2 = [dict(card=dict(key='row:r1', sem='joy.a', timeline=['t+0.0s: clip=hop face=neutral line=「嗨」']))]
+        fp1 = wr.verdict_fingerprint('row:r1', s1)
+        self.assertEqual(fp1, wr.verdict_fingerprint('row:r1', s1))
+        self.assertNotEqual(fp1, wr.verdict_fingerprint('row:r1', s2))
+
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td)
+            cache_p = out / 'verdict_cache.json'
+            kinds = [
+                dict(key='row:r1', broken=0, samples=[dict(tag='typical', strip=None, card=s1[0]['card'])]),
+                dict(key='row:r2', broken=0, samples=[dict(tag='typical', strip=None, card=dict(key='row:r2', sem='sad.b', timeline=[]))]),
+            ]
+            # First pass via external results populates cache + routes `unsure` to to_be_filmed.
+            r1 = wr.run_staircase_judge(
+                kinds, out, cache_path=cache_p,
+                external_results={
+                    'row:r1': dict(verdict='whole', detail='', model='gemini-helium-low'),
+                    'row:r2': dict(verdict='unsure', detail='needs motion', model='gemini-helium-medium'),
+                },
+            )
+            self.assertEqual(r1['stats']['judged'], 2)
+            self.assertEqual(len(r1['to_be_filmed']), 1)
+            self.assertEqual(r1['to_be_filmed'][0]['key'], 'row:r2')
+            # Second pass hits cache (0 new judgments needed).
+            r2 = wr.run_staircase_judge(kinds, out, cache_path=cache_p)
+            self.assertEqual(r2['stats']['cache_hits'], 2)
+            self.assertEqual(r2['stats']['judged'], 0)
+
 
 if __name__ == '__main__':
     unittest.main()

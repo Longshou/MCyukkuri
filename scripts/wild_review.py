@@ -2604,6 +2604,12 @@ def render_html(report: dict[str, Any], out_dir: Path) -> str:
                     f'<pre class="card-pre">{E(chr(10).join(text_lines))}</pre></div>'
                 )
             open_attr = ' open' if idx_k < auto_open_n and (idx_k == 0 or k['broken'] + k['suspicious']) else ''
+            jinfo = k.get('judge')
+            jpill = ''
+            if isinstance(jinfo, dict):
+                jv = jinfo.get('verdict', '')
+                jcls = 'w' if jv == 'whole' else ('b' if jv == 'wrong' else 's')
+                jpill = f' <span class="pill {jcls}">AI:{E(jv)}</span>'
             out.append(
                 f'<details class="kind" data-status="{E(" ".join(status_tags))}" data-strip="{1 if has_strip else 0}" '
                 f'data-prio="{k["priority"]}" data-freq="{k["freq_per_day"]}" data-bad="{k["avg_badness"]}" '
@@ -2611,7 +2617,7 @@ def render_html(report: dict[str, Any], out_dir: Path) -> str:
                 f'<summary class="kind-head"><div><b>{E(k["key"])}</b> <span class="muted">{E(k["label"])}</span></div>'
                 f'<div><span class="pill">prio={k["priority"]}</span> <span class="pill">{k["freq_per_day"]}/天 (n={k["count"]})</span> '
                 f'<span class="pill w">完 {k["whole"]}</span> <span class="pill b">断 {k["broken"]}</span> '
-                f'<span class="pill s">疑 {k["suspicious"]}</span></div></summary>'
+                f'<span class="pill s">疑 {k["suspicious"]}</span>{jpill}</div></summary>'
                 f'<p class="muted" style="margin:6px 0 0">主要问题：{E(reason_s)}</p>'
                 f'<div class="samples">{"".join(sample_blocks)}</div></details>'
             )
@@ -2681,7 +2687,17 @@ def render_html(report: dict[str, Any], out_dir: Path) -> str:
         f'<div id="perf-kinds" class="kind-list">{perf_cards_html}</div>'
         f'<h2>驱动（drive — 独立列表，{len(drive_kinds)} 种 / {drv_occs} 次，断 {drv_brk}，疑 {drv_susp}）</h2>'
         f'<div id="drive-kinds" class="kind-list">{drive_cards_html}</div>'
-        f'<h2>从未自然发生（含总数、排除与 5 类最近原因）</h2>'
+        + (
+            f'<h2>待拍片（to be filmed — 两级模型仍 unsure，{len(report.get("to_be_filmed") or ())} 项）</h2>'
+            f'<div class="never-box"><ul>'
+            + ''.join(
+                f'<li><code>{E(x.get("key",""))}</code> <span class="muted">{E(x.get("model",""))} · {E(x.get("reason",""))}</span></li>'
+                for x in (report.get('to_be_filmed') or ())
+            )
+            + '</ul></div>'
+            if report.get('to_be_filmed') else ''
+        )
+        + f'<h2>从未自然发生（含总数、排除与 5 类最近原因）</h2>'
         f'<p class="muted">{E(tot_line)}</p>'
         f'<div class="never-grid">'
         f'<div class="never-box"><b>生存应出现却未出现的演出（按 5 类原因）</b><ul>{rc_li}</ul></div>'
@@ -2789,8 +2805,347 @@ def eval_verdicts(verdicts_path: Path = DEFAULT_VERDICTS, previews_root: Path | 
 
 # ---- CLI -----------------------------------------------------------------------------------------------------------------------
 
+# ---- staircase Gemini judge, verdict cache & benchmark (points 5-7) ------------------------------------------------------------
+
+GEMINI_GRADES = ('gemini-helium-low', 'gemini-helium-medium', 'gemini-4-neon-low')
+DEFAULT_HAKIMI_CMD = 'D:/AntigravityCLI/bin/hakimi.cmd'
+_NON_GEMINI_RE = re.compile(r'(?:claude|sonnet|opus|haiku|gpt|codex|openai|o1|o3|llama|qwen|deepseek)', re.I)
+_JUDGE_LINE_RE = re.compile(r'^\s*(?:\*{0,2})?([A-Za-z0-9_.:-]+)(?:\*{0,2})?\s*[:：]\s*(whole|unsure|wrong\s*[:：]?.+)$', re.I)
+_CLIP_TOK_RE = re.compile(r'\bclip=([A-Za-z0-9_-]+)')
+_FACE_TOK_RE = re.compile(r'\bface=([A-Za-z0-9_+-]+)')
+_LINE_TOK_RE = re.compile(r'line=「([^」]+)」')
+
+
+def validate_judge_model(name: str) -> str:
+    """Enforce Gemini-only judging per wp-wild-review-1229 point 5 (never Claude or other providers)."""
+    n = (name or '').strip()
+    if not n or _NON_GEMINI_RE.search(n) or not n.lower().startswith('gemini'):
+        raise ValueError(f'Only Gemini judge models are allowed (got {name!r}); Claude/other providers refused.')
+    return n
+
+
+def _sha256_file(path: Path) -> str:
+    import hashlib
+    if not path.is_file():
+        return 'missing'
+    h = hashlib.sha256()
+    with path.open('rb') as fh:
+        for chunk in iter(lambda: fh.read(65536), b''):
+            h.update(chunk)
+    return h.hexdigest()[:16]
+
+
+def verdict_fingerprint(kind_key: str, samples: list[dict[str, Any]], root: Path = ROOT) -> str:
+    """Fingerprint a kind of act by its rows, clips, faces, lines, and deciding code/data files (point 7)."""
+    import hashlib
+    rows, clips, faces, lines, sems = set(), set(), set(), set(), set()
+    if kind_key.startswith('row:'):
+        rows.add(kind_key[4:])
+    for s in samples:
+        c = s.get('card') if isinstance(s, dict) and 'card' in s else s
+        if not isinstance(c, dict):
+            continue
+        if c.get('sem'):
+            sems.add(c['sem'])
+        if c.get('key', '').startswith('row:'):
+            rows.add(c['key'][4:])
+        for tl in c.get('timeline') or ():
+            clips.update(_CLIP_TOK_RE.findall(tl))
+            faces.update(_FACE_TOK_RE.findall(tl))
+            lines.update(_LINE_TOK_RE.findall(tl))
+    data_files = [
+        root / 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/moments.json',
+        root / 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json',
+        root / 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/face_library.json',
+        root / 'scripts/wild_review.py',
+    ]
+    if sems:
+        sites = _index_java_play_sites(root)
+        for sem in sorted(sems):
+            for loc in (sites.get(sem) or ())[:2]:
+                data_files.append(root / loc.split(':', 1)[0])
+    payload = dict(
+        key=kind_key,
+        rows=sorted(rows),
+        clips=sorted(clips),
+        faces=sorted(faces),
+        lines=sorted(lines),
+        files={str(p.relative_to(root)).replace('\\', '/'): _sha256_file(p) for p in sorted(set(data_files)) if p.exists()},
+    )
+    return hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode('utf-8')).hexdigest()[:16]
+
+
+class VerdictCache:
+    """Persistent verdict cache keyed by act fingerprint so nothing unchanged is judged twice."""
+
+    def __init__(self, path: Path):
+        self.path = path
+        self.entries: dict[str, dict[str, Any]] = {}
+        if path.is_file():
+            try:
+                raw = json.loads(path.read_text(encoding='utf-8'))
+                if isinstance(raw, dict):
+                    self.entries = raw
+            except (OSError, ValueError):
+                self.entries = {}
+
+    def get(self, fp: str) -> dict[str, Any] | None:
+        return self.entries.get(fp)
+
+    def put(self, fp: str, *, key: str, verdict: str, detail: str, model: str):
+        self.entries[fp] = dict(key=key, verdict=verdict, detail=detail, model=model, ts=int(time.time()))
+
+    def save(self):
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.path.write_text(json.dumps(self.entries, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+
+
+def build_judge_card_text(card: dict[str, Any], item_id: str, *, max_chars: int = 2400, include_hits: bool = True) -> str:
+    """Compact <=~1500-token self-contained text card for the judging model (never a log, never a film)."""
+    parts = [
+        f'[{item_id}] span={card.get("span","")}',
+        f'WHO: {card.get("who","")}',
+        *(f'WITH: {o}' for o in (card.get('others') or ())[:2]),
+        f'BEFORE: {card.get("before","")}',
+        *list(card.get('timeline') or ())[:14],
+        f'END: {card.get("end","")}',
+    ]
+    if include_hits:
+        parts.append('RULE_HITS: ' + ('; '.join(card.get('hits') or ())[:320] or 'none'))
+    text = '\n'.join(parts)
+    return text[:max_chars]
+
+
+def parse_judge_answer(text: str) -> dict[str, dict[str, str]]:
+    """Parse batched short replies (`<id>: whole` / `<id>: wrong: what, second, why` / `<id>: unsure`)."""
+    out: dict[str, dict[str, str]] = {}
+    for line in (text or '').splitlines():
+        m = _JUDGE_LINE_RE.match(line)
+        if not m:
+            continue
+        item_id, body = m[1].strip(), m[2].strip()
+        low = body.lower()
+        if low.startswith('whole'):
+            out[item_id] = dict(verdict='whole', detail='')
+        elif low.startswith('unsure'):
+            out[item_id] = dict(verdict='unsure', detail='')
+        elif low.startswith('wrong'):
+            detail = re.sub(r'^wrong\s*[:：]?\s*', '', body, flags=re.I).strip()
+            out[item_id] = dict(verdict='wrong', detail=detail)
+    return out
+
+
+def _call_hakimi_batch(items: list[dict[str, Any]], model: str, judge_cmd: str) -> tuple[dict[str, dict[str, str]], float, dict[str, Any]]:
+    """Invoke hakimi CLI (Gemini-only) on one small batch of cards+strips."""
+    validate_judge_model(model)
+    lines = [
+        'Judge each MCyukkuri act occurrence from ONLY its text card and strip image (read each PNG path listed).',
+        'MCyukkuri rules: yukkuris never fear heights/falling, are never shy about greeting, must keep line/face/course mood coherent, must face the addressed partner, and must not strike empty air.',
+        'For EVERY item reply on ONE line only: `<id>: whole` or `<id>: wrong: <what>, <second>, <why>` or `<id>: unsure`.',
+        '',
+    ]
+    for it in items:
+        lines.append(it['text'])
+        if it.get('strip_path'):
+            lines.append(f'STRIP: {it["strip_path"]}')
+        lines.append('')
+    prompt = '\n'.join(lines)
+    t0 = time.monotonic()
+    proc = subprocess.run(
+        [judge_cmd, '--model', model, '--dangerously-skip-permissions', '--output-format', 'json', f'-p={prompt}'],
+        capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=300,
+    )
+    secs = round(time.monotonic() - t0, 2)
+    usage: dict[str, Any] = {}
+    resp_text = proc.stdout or ''
+    if proc.returncode == 0 and resp_text.strip().startswith('{'):
+        try:
+            doc = json.loads(resp_text)
+            resp_text = doc.get('response') or ''
+            usage = doc.get('usage') or {}
+        except ValueError:
+            pass
+    return parse_judge_answer(resp_text), secs, usage
+
+
+def run_staircase_judge(kinds: list[dict[str, Any]], out_dir: Path, *,
+                        model: str = GEMINI_GRADES[0],
+                        escalate_model: str = GEMINI_GRADES[1],
+                        judge_cmd: str = DEFAULT_HAKIMI_CMD,
+                        cache_path: Path | None = None,
+                        batch_size: int = 5,
+                        external_results: dict[str, dict[str, Any]] | None = None,
+                        include_rule_flagged: bool = True) -> dict[str, Any]:
+    """(a) rules decide hard breaks; (b) cheap Gemini judges remaining/ambiguous cards+strips; (c) unsure escalates 1 grade -> to_be_filmed."""
+    validate_judge_model(model)
+    validate_judge_model(escalate_model)
+    cache = VerdictCache(cache_path or (out_dir / 'verdict_cache.json'))
+    cache_hits = 0
+    to_judge: list[dict[str, Any]] = []
+    verdicts: dict[str, dict[str, Any]] = {}
+    for k in kinds:
+        if not k.get('samples'):
+            continue
+        fp = verdict_fingerprint(k['key'], k['samples'])
+        cached = cache.get(fp)
+        if cached and not external_results:
+            cache_hits += 1
+            verdicts[k['key']] = {**cached, 'cached': True, 'fp': fp}
+            continue
+        # Step (a): hard broken acts (e.g. actor_died / NO_PATH / failed) stay rule-decided without calling a model.
+        has_hard_rule = k.get('broken', 0) > 0 and not include_rule_flagged
+        if has_hard_rule:
+            verdicts[k['key']] = dict(verdict='wrong', detail='rule:broken', model='rules', fp=fp)
+            continue
+        s = next((x for x in k['samples'] if x.get('tag') != 'typical'), k['samples'][0])
+        strip_p = str((out_dir / s['strip']).resolve()) if s.get('strip') else ''
+        item_id = re.sub(r'[^a-zA-Z0-9_.-]+', '_', k['key'])[:48]
+        to_judge.append(dict(
+            item_id=item_id, key=k['key'], fp=fp,
+            text=build_judge_card_text(s['card'], item_id),
+            strip_path=strip_p,
+        ))
+    stats = dict(calls=0, seconds=0.0, tokens=0, cache_hits=cache_hits, judged=0, escalated=0)
+    if external_results is not None:
+        for it in to_judge:
+            res = external_results.get(it['key']) or external_results.get(it['item_id'])
+            if res:
+                v = res.get('verdict', 'unsure')
+                d = res.get('detail', '')
+                m = res.get('model', model)
+                verdicts[it['key']] = dict(verdict=v, detail=d, model=m, fp=it['fp'])
+                cache.put(it['fp'], key=it['key'], verdict=v, detail=d, model=m)
+                stats['judged'] += 1
+    elif to_judge:
+        unsure_items = []
+        for i in range(0, len(to_judge), max(1, batch_size)):
+            chunk = to_judge[i:i + batch_size]
+            ans, secs, usage = _call_hakimi_batch(chunk, model, judge_cmd)
+            stats['calls'] += 1
+            stats['seconds'] += secs
+            stats['tokens'] += int(usage.get('total_tokens') or usage.get('input_tokens') or 0)
+            for it in chunk:
+                res = ans.get(it['item_id']) or dict(verdict='unsure', detail='no_reply')
+                stats['judged'] += 1
+                if res['verdict'] == 'unsure':
+                    unsure_items.append(it)
+                else:
+                    verdicts[it['key']] = dict(verdict=res['verdict'], detail=res['detail'], model=model, fp=it['fp'])
+                    cache.put(it['fp'], key=it['key'], verdict=res['verdict'], detail=res['detail'], model=model)
+        # Step (c): unsure escalates 1 grade up.
+        for i in range(0, len(unsure_items), max(1, batch_size)):
+            chunk = unsure_items[i:i + batch_size]
+            ans, secs, usage = _call_hakimi_batch(chunk, escalate_model, judge_cmd)
+            stats['calls'] += 1
+            stats['seconds'] += secs
+            stats['tokens'] += int(usage.get('total_tokens') or usage.get('input_tokens') or 0)
+            stats['escalated'] += len(chunk)
+            for it in chunk:
+                res = ans.get(it['item_id']) or dict(verdict='unsure', detail='no_reply_after_escalate')
+                verdicts[it['key']] = dict(verdict=res['verdict'], detail=res['detail'], model=escalate_model, fp=it['fp'])
+                cache.put(it['fp'], key=it['key'], verdict=res['verdict'], detail=res['detail'], model=escalate_model)
+    cache.save()
+    to_be_filmed = [
+        dict(key=k, model=v['model'], reason=v.get('detail') or 'still unsure after escalation')
+        for k, v in verdicts.items() if v.get('verdict') == 'unsure'
+    ]
+    return dict(verdicts=verdicts, to_be_filmed=to_be_filmed, stats=stats)
+
+
+def dump_bench_cards(out_dir: Path, verdicts_path: Path = DEFAULT_VERDICTS, previews_root: Path | None = None) -> dict[str, Any]:
+    """Export 20 blinded cards (1 compact text card <=~1500 tok + 1 PNG strip per act) for apples-to-apples grade benchmarking."""
+    proot = previews_root or (SHARED_ROOT / '.local/previews')
+    out_dir.mkdir(parents=True, exist_ok=True)
+    strips_dir = out_dir / 'strips'
+    strips_dir.mkdir(parents=True, exist_ok=True)
+    ambient_rules = {'digest:repeat-clip', 'digest:short-face', 'digest:eye-jump', 'digest:stiff-face'}
+    verdicts = {}
+    if verdicts_path.is_file():
+        for line in verdicts_path.read_text(encoding='utf-8').splitlines():
+            if line.strip():
+                row = json.loads(line)
+                verdicts[row.get('id', '')] = row
+    entries = [(bucket, name) for bucket, names in (('fail', DEFAULT_BENCH_FAIL), ('pass', DEFAULT_BENCH_PASS)) for name in names]
+    # Interleave fail/pass deterministically so item numbers do not reveal labels.
+    interleaved = [entries[i] for i in range(0, len(entries), 2)] + [entries[i] for i in range(1, len(entries), 2)]
+    node = shutil.which('node')
+    known_models = _strip_known_models()
+    tmp_base = ROOT / '.local/tmp'
+    tmp_base.mkdir(parents=True, exist_ok=True)
+    mapping = []
+    cards_md = []
+    with _StripServer(node) if node else tempfile.TemporaryDirectory() as srv:
+        runner = srv if isinstance(srv, _StripServer) else None
+        for idx_n, (bucket, name) in enumerate(interleaved, 1):
+            sub = proot / name / 'subtitles.json'
+            if not sub.is_file():
+                continue
+            item_id = f'act_{idx_n:02d}'
+            run = load_subtitles_run(sub)
+            occs = cut_occurrences(run)
+            if not occs:
+                continue
+            # Pick the worst occurrence (so the known fault shows up in the single card+strip!).
+            actionable_hits = [
+                h for o in occs for h in o['hits']
+                if h.get('tier', 'rule') != 'hint' and h['rule'] not in ambient_rules
+            ]
+            worst = sorted(occs, key=lambda o: (
+                -sum(1 for h in o['hits'] if h.get('tier', 'rule') != 'hint' and h['rule'] not in ambient_rules),
+                -o['badness'], o['start_tick'],
+            ))[0]
+            # Build one compact card spanning up to the whole short demo (or around worst occ) so judges see key lines & faces.
+            whole_occ = dict(worst)
+            whole_occ['cause_tick'] = min(o['cause_tick'] for o in occs)
+            whole_occ['start_tick'] = min(o['start_tick'] for o in occs)
+            whole_occ['end_tick'] = max(o['end_tick'] for o in occs)
+            whole_occ['duration_s'] = round((whole_occ['end_tick'] - whole_occ['start_tick']) / 20.0, 2)
+            all_acts = []
+            for o in occs:
+                if o['actor'] not in all_acts:
+                    all_acts.append(o['actor'])
+                for p in o['partners']:
+                    if p not in all_acts:
+                        all_acts.append(p)
+            whole_occ['partners'] = [u for u in all_acts if u != whole_occ['actor']][:3]
+            ridx = _RunIndex(run)
+            # Collect concise actionable rule hits without revealing demo name.
+            card = build_card(ridx, whole_occ)
+            card['hits'] = [f'[{h["severity"]}] {h["rule"]}: {(h.get("evidence") or [""])[0][:100]}' for h in actionable_hits[:6]]
+            # Also include ALL spoken lines from the demo (concise) so judges catch line/mood mismatches!
+            sp_lines = [
+                f't{sp["t"] / 20.0:.1f}s {ridx.actor_label(sp["u"]).split("#")[0]} {sp["event"]}:「{(sp.get("shown") or "")[:36]}」'
+                for sp in run['speeches'][:12]
+            ]
+            # Blind demo name inside card text.
+            blind_text = build_judge_card_text(card, item_id, max_chars=2100, include_hits=True)
+            blind_text = blind_text.replace(name, item_id)
+            if sp_lines:
+                blind_text += '\nSPEECHES:\n' + '\n'.join(sp_lines[:10])
+            blind_text = blind_text[:2500]
+            strip_png = strips_dir / f'{item_id}.png'
+            ok = False
+            if runner is not None:
+                ok = render_occurrence_strip(ridx, whole_occ, strip_png, tmp_base, node, known_models, runner=runner)
+            v = verdicts.get(name) or {}
+            mapping.append(dict(
+                item_id=item_id, demo=name, truth=bucket, note=(v.get('note') or '').strip()[:120],
+                rule_actionable=bool(actionable_hits),
+                actionable_rules=dict(Counter(h['rule'] for h in actionable_hits)),
+                strip=str(strip_png.resolve()) if ok else '',
+                chars=len(blind_text),
+            ))
+            cards_md.append(f'{blind_text}\nSTRIP: {strip_png.resolve() if ok else "none"}\n')
+    (out_dir / 'cards_blind.txt').write_text('\n---\n'.join(cards_md), encoding='utf-8')
+    (out_dir / 'mapping_secret.json').write_text(json.dumps(mapping, ensure_ascii=False, indent=1), encoding='utf-8')
+    return dict(count=len(mapping), out_dir=str(out_dir), avg_chars=round(sum(m['chars'] for m in mapping) / max(1, len(mapping))))
+
+
 def run_review(inputs: list[Path], out_dir: Path, *, max_strip_kinds: int = 25,
-               no_strips: bool = False, run_behaviour: bool = True) -> dict[str, Any]:
+               no_strips: bool = False, run_behaviour: bool = True,
+               judge: bool = False, judge_model: str = GEMINI_GRADES[0],
+               judge_escalate: str = GEMINI_GRADES[1], judge_cmd: str = DEFAULT_HAKIMI_CMD,
+               judge_results: Path | None = None, verdict_cache: Path | None = None) -> dict[str, Any]:
     t0 = time.monotonic()
     discovered = discover_inputs(inputs)
     if not discovered:
@@ -2835,6 +3190,20 @@ def run_review(inputs: list[Path], out_dir: Path, *, max_strip_kinds: int = 25,
         for k in kinds:
             k['samples'] = [dict(tag=tag, strip=None, card=o['card']) for tag, _, o in k['samples']]
 
+    to_be_filmed: list[dict[str, Any]] = []
+    judge_stats: dict[str, Any] | None = None
+    if judge or judge_results is not None:
+        ext = json.loads(judge_results.read_text(encoding='utf-8')) if judge_results and judge_results.is_file() else None
+        jres = run_staircase_judge(
+            kinds, out_dir, model=judge_model, escalate_model=judge_escalate,
+            judge_cmd=judge_cmd, cache_path=verdict_cache, external_results=ext,
+        )
+        for k in kinds:
+            if k['key'] in jres['verdicts']:
+                k['judge'] = jres['verdicts'][k['key']]
+        to_be_filmed = jres['to_be_filmed']
+        judge_stats = jres['stats']
+
     rule_totals = Counter()
     for _, o in all_occs:
         for h in o['hits']:
@@ -2863,6 +3232,8 @@ def run_review(inputs: list[Path], out_dir: Path, *, max_strip_kinds: int = 25,
         performances=[k for k in kinds if k['kind'] in ('row', 'pair')],
         drives=[k for k in kinds if k['kind'] == 'drive'],
         kinds=kinds,
+        to_be_filmed=to_be_filmed,
+        judge_stats=judge_stats,
         never=aggregate_never(runs),
     )
     (out_dir / 'report.json').write_text(json.dumps(report, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
@@ -2880,8 +3251,18 @@ def main(argv=None) -> int:
     ap.add_argument('--no-strips', action='store_true', help='Skip offline PNG strip rendering.')
     ap.add_argument('--no-behaviour', action='store_true', help='Skip running behaviour_rules on raw trace logs.')
     ap.add_argument('--eval-verdicts', action='store_true', help='Benchmark detection & false alarms on 10 refused + 10 passed verdicts.')
+    ap.add_argument('--dump-bench-cards', type=Path, default=None, help='Export 20 blinded card+strip bundles for multi-grade Gemini benchmark.')
+    ap.add_argument('--judge', action='store_true', help='Enable staircase Gemini judge (rules -> cheap Gemini -> escalate -> to_be_filmed).')
+    ap.add_argument('--judge-model', default=GEMINI_GRADES[0], help='Cheap Gemini model grade (Gemini only; Claude rejected).')
+    ap.add_argument('--judge-escalate', default=GEMINI_GRADES[1], help='Escalation Gemini grade for `unsure` items.')
+    ap.add_argument('--judge-cmd', default=DEFAULT_HAKIMI_CMD, help='CLI command for hakimi Gemini judge.')
+    ap.add_argument('--judge-results', type=Path, default=None, help='Import pre-computed judge verdict JSON into report & cache.')
+    ap.add_argument('--verdict-cache', type=Path, default=None, help='Path to persistent verdict_cache.json.')
     args = ap.parse_args(argv)
 
+    if args.dump_bench_cards is not None:
+        print(json.dumps(dump_bench_cards(args.dump_bench_cards), ensure_ascii=False, indent=2))
+        return 0
     if args.eval_verdicts:
         res = eval_verdicts()
         print(json.dumps(res, ensure_ascii=False, indent=2))
@@ -2889,7 +3270,9 @@ def main(argv=None) -> int:
     if not args.inputs:
         ap.error('Provide at least one log or folder (or use --eval-verdicts).')
     rep = run_review(args.inputs, args.out_dir, max_strip_kinds=args.max_strip_kinds,
-                     no_strips=args.no_strips, run_behaviour=not args.no_behaviour)
+                     no_strips=args.no_strips, run_behaviour=not args.no_behaviour,
+                     judge=args.judge, judge_model=args.judge_model, judge_escalate=args.judge_escalate,
+                     judge_cmd=args.judge_cmd, judge_results=args.judge_results, verdict_cache=args.verdict_cache)
     print(f'wild_review: {len(rep["runs"])} run(s) {rep["total_days"]:.1f}d | {rep["total_occs"]} occs '
           f'(whole={rep["whole"]} broken={rep["broken"]} suspicious={rep["suspicious"]}) | '
           f'{len(rep["kinds"])} kinds | {rep["strips_rendered"]} strips | {rep["elapsed_s"]:.1f}s -> {args.out_dir}')
