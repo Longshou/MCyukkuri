@@ -51,7 +51,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /**
  * The mouse on a body that something goes on with ({@link HandHold}), and the one line that says what goes on and how it ends. A hand that
  * holds or presses down a body is busy: the use button ends that anywhere, the attack button strokes (a tap) or squeezes (held down), and
- * neither reaches the world. Under a standing command the use button with empty hands, aimed at that pet from anywhere the voice
+ * neither reaches the world. A pointing hand is busy too: the use button takes it down, the attack button waves the pet back. Under a standing command the use button with empty hands, aimed at that pet from anywhere the voice
  * carries, ends the command; otherwise every button keeps its ordinary meaning.
  */
 final class HandHoldClient {
@@ -127,6 +127,8 @@ final class HandHoldClient {
                 return;
             }
             tapped = hand != null;
+            // A pointing hand has nothing to squeeze: the attack button waves the pet back.
+            if (hand == null && busy != null) send(busy, HandHold.Act.BECKON);
             return;
         }
         if (spent) return;
@@ -218,13 +220,20 @@ final class HandHoldClient {
         var state = body == null ? null : LASTING.get(body.getId());
         if (state == null) return;
         String key = "hand.mcyukkuri." + state.name().toLowerCase(Locale.ROOT);
-        var use = mc.options.keyUse.getTranslatedKeyMessage();
-        var what = Component.translatable(key, body.getDisplayName());
-        var ends = Component.translatable(state.busyHand() || aimed == body ? "hand.mcyukkuri.end" : "hand.mcyukkuri.end.aim", use, Component.translatable(key + ".end"));
         var font = mc.font;
-        int gap = 8, w = font.width(what) + gap + font.width(ends), x = (g.guiWidth() - w) / 2, y = g.guiHeight() - MARGIN;
-        g.fill(x - 5, y - 3, x + w + 5, y + 11, WheelPalette.FILL_DEAD);
+        var what = Component.translatable(key, body.getDisplayName());
+        var use = mc.options.keyUse.getTranslatedKeyMessage();
+        var button = state.busyHand() || aimed == body ? use : Component.translatable("hand.mcyukkuri.end.aim", use);
+        var ends = Component.translatable(key + (state == Lasting.POINT && PointingClient.understood() ? ".end.there" : ".end"));
+        // What goes on, the button as a key cap in the wheel's colour, what it does.
+        int cap = font.width(button) + 6, gap = 6, w = font.width(what) + gap + cap + gap + font.width(ends);
+        int x = (g.guiWidth() - w) / 2, y = g.guiHeight() - MARGIN;
+        g.fill(x - 7, y - 5, x + w + 7, y + 13, WheelPalette.FILL_DEAD);
+        g.renderOutline(x - 7, y - 5, w + 14, 18, WheelPalette.FILL_HOVER);
         g.drawString(font, what, x, y, WheelPalette.TEXT, false);
-        g.drawString(font, ends, x + w - font.width(ends), y, WheelPalette.LINE, false);
+        x += font.width(what) + gap;
+        g.fill(x, y - 2, x + cap, y + 10, WheelPalette.FILL_HOVER);
+        g.drawString(font, button, x + 3, y, WheelPalette.TEXT_HOVER, false);
+        g.drawString(font, ends, x + cap + gap, y, WheelPalette.TEXT, false);
     }
 }

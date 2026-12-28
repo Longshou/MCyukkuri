@@ -5,9 +5,11 @@ import io.github.longshou.mcyukkuri.network.HandPayload;
 import io.github.longshou.mcyukkuri.pet.CommandMath;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -21,7 +23,10 @@ import net.neoforged.neoforge.network.PacketDistributor;
  */
 public final class HandHold {
     /** What a mouse button asks for. */
-    public enum Act { STROKE, SQUEEZE, EASE, END }
+    public enum Act { STROKE, SQUEEZE, EASE, END, BECKON }
+
+    /** What a free arm does: points at the crosshair until it is taken down, or waves a pet over once. */
+    public enum Gesture { NONE, POINT, BECKON }
 
     /** What goes on until the player ends it, as the line on that player's screen names it. */
     public enum Lasting { NONE, HELD, PRESSED, COME, FOLLOW, STAY, NEST, POINT;
@@ -44,7 +49,7 @@ public final class HandHold {
         if (!(event.getEntity() instanceof ServerPlayer watcher) || watcher instanceof FakePlayer) return;
         if (!(event.getTarget() instanceof ServerPlayer pointer)) return;
         Integer petId = POINTING_PET.get(pointer.getUUID());
-        if (petId != null) PacketDistributor.sendToPlayer(watcher, new HandPayload.Pointing(pointer.getId(), petId, true));
+        if (petId != null) PacketDistributor.sendToPlayer(watcher, new HandPayload.Pointing(pointer.getId(), petId, Gesture.POINT));
     }
 
     private static void loggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
@@ -52,7 +57,8 @@ public final class HandHold {
     }
 
     public static void act(ServerPlayer player, int entityId, Act act) {
-        if (!(player.level().getEntity(entityId) instanceof YukkuriEntity body)) return;
+        if (!player.isAlive() || player.isSpectator()) return;
+        if (!(player.level().getEntity(entityId) instanceof YukkuriEntity body) || !body.isAlive()) return;
         var hand = body.operations();
         if (hand.heldBy(player)) {
             switch (act) {
@@ -63,6 +69,8 @@ public final class HandHold {
             }
         } else if (act == Act.END && body.pet().owned(player) && body.pet().care().commands().current() == CommandMath.Command.POINT) {
             body.pet().care().commands().lowerPoint(player);
+        } else if (act == Act.BECKON && body.pet().owned(player)) {
+            body.pet().care().commands().beckon(player);
         } else if (act == Act.END && body.pet().owned(player) && body.pet().care().commands().active())
             InteractionDispatch.perform(player, body, CareAction.CMD_FREE);
     }
@@ -82,16 +90,22 @@ public final class HandHold {
         tell(pet, owner, command == null ? Lasting.NONE : of(command));
     }
 
-    /** Broadcasts whether this player's arm is raised to point at the crosshair for this pet (for first- and third-person rendering). */
-    public static void tellPointing(YukkuriEntity pet, UUID player, boolean active) {
+    /** Shows everybody who sees this player what its arm does for this pet (in the first and the third person). */
+    public static void gesture(YukkuriEntity pet, UUID player, Gesture gesture) {
         if (player == null) return;
-        if (active) POINTING_PET.put(player, pet.getId());
-        else POINTING_PET.remove(player, pet.getId());
+        if (gesture == Gesture.POINT) POINTING_PET.put(player, pet.getId());
+        else if (gesture == Gesture.NONE) POINTING_PET.remove(player, pet.getId());
         var online = pet.level().getPlayerByUUID(player);
         if (!(online instanceof ServerPlayer sp)) return;
-        var packet = new HandPayload.Pointing(sp.getId(), pet.getId(), active);
+        var packet = new HandPayload.Pointing(sp.getId(), pet.getId(), gesture);
         if (sp instanceof FakePlayer) PacketDistributor.sendToPlayersTrackingEntity(sp, packet);
         else PacketDistributor.sendToPlayersTrackingEntityAndSelf(sp, packet);
+    }
+
+    /** Tells the pointing player which place the pet has read from the finger ({@code null}: none any more). */
+    public static void read(YukkuriEntity pet, UUID player, Vec3 place) {
+        if (((ServerLevel) pet.level()).getServer().getPlayerList().getPlayer(player) instanceof ServerPlayer online && !(online instanceof FakePlayer))
+            PacketDistributor.sendToPlayer(online, new HandPayload.Read(pet.getId(), Optional.ofNullable(place)));
     }
 
     static void tell(YukkuriEntity body, UUID player, Lasting state) {
