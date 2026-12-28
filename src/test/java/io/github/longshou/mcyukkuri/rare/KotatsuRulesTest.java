@@ -1,0 +1,62 @@
+package io.github.longshou.mcyukkuri.rare;
+
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class KotatsuRulesTest {
+    @Test void heaterGoesOutHungryAndCatchesAgainOnlyAboveThat() {
+        assertFalse(KotatsuRules.fuelled(true, 25, 0));
+        assertTrue(KotatsuRules.fuelled(true, 25, 1), "a patient body burns lower");
+        assertFalse(KotatsuRules.fuelled(false, 22, 1));
+        assertTrue(KotatsuRules.fuelled(false, 60, 0));
+    }
+
+    @Test void warmthCostsMoreInGreaterColdAndNothingOtherwise() {
+        assertEquals(0, KotatsuRules.output(false, 1.6, 1));
+        assertEquals(0, KotatsuRules.output(true, 0, 1));
+        assertTrue(KotatsuRules.output(true, 1.2, 1) > KotatsuRules.output(true, .4, 1));
+        assertEquals(KotatsuRules.output(true, 1.4, 1), KotatsuRules.output(true, 1.95, 1), "she pays only for what she can give");
+    }
+
+    @Test void whatIsRadiatedIsWhatIsBurned() {
+        assertEquals(0, KotatsuRules.radiated(0));
+        assertEquals(0, KotatsuRules.burn(0));
+        assertEquals(KotatsuRules.NEIGHBOUR_HEAT, KotatsuRules.radiated(KotatsuRules.output(true, 1.6, 1)), 1e-9);
+        double adult = KotatsuRules.output(true, 1, 1), baby = KotatsuRules.output(true, 1, .06f);
+        assertEquals(KotatsuRules.radiated(baby) / KotatsuRules.radiated(adult), KotatsuRules.burn(baby) / KotatsuRules.burn(adult), 1e-6);
+        assertEquals(.06, KotatsuRules.radiated(baby) / KotatsuRules.radiated(adult), 1e-6, "a baby gives as little as it pays");
+    }
+
+    @Test void bowlsInAreBowlsOutOverEveryWayTheStewLeaves() {
+        int in = 0, out = 0;
+        for (var way : KotatsuRules.Way.values()) {
+            in += way.bowlsIn();
+            // A stew eaten gives back the bowl it was taken in, and no other.
+            out += way.bowlsIn();
+            assertEquals(way == KotatsuRules.Way.SCOOPED ? 1 : 0, way.bowlsIn(), way.name());
+        }
+        assertEquals(in, out);
+    }
+
+    @Test void aStewCostsMoreThanItGivesBackAndOnlyAFedBodyStartsOne() {
+        assertTrue(KotatsuRules.STEW_COST > 28, "vanilla mushroom stew feeds 28");
+        assertFalse(KotatsuRules.cooks(false, 65, 0));
+        assertTrue(KotatsuRules.cooks(true, 50, 0), "once begun it goes on");
+        assertFalse(KotatsuRules.cooks(true, 40, 0));
+        assertTrue(KotatsuRules.cooks(false, 75, 0));
+        assertFalse(KotatsuRules.cooks(false, 75, 1), "a selfish one wants to be fuller first");
+        assertTrue(KotatsuRules.eatsOwn(30, 1));
+        assertFalse(KotatsuRules.eatsOwn(45, 1));
+    }
+
+    @Test void othersAskOrTakeAndTheKeeperGivesByItsOwnNumbers() {
+        assertFalse(KotatsuRules.snatches(45, .1, .5), "a gentle one asks");
+        assertTrue(KotatsuRules.snatches(60, .9, .1), "a fierce one takes it fed");
+        assertTrue(KotatsuRules.wants(75, 1));
+        assertFalse(KotatsuRules.wants(75, 0));
+        assertTrue(KotatsuRules.gives(.9, false, 50, true));
+        assertFalse(KotatsuRules.gives(.2, false, 50, true));
+        assertTrue(KotatsuRules.gives(.2, true, 70, true), "family gets it");
+    }
+}
