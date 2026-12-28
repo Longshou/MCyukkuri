@@ -35,6 +35,9 @@ public final class KotatsuLife {
     private boolean high;
     private YukkuriEntity eater;
     private long emptyUntil;
+    /** Who asks for the stew or was given it, and until when she minds it. */
+    private YukkuriEntity guest;
+    private long guestUntil;
 
     public KotatsuLife(YukkuriEntity entity) { this.entity = entity; }
 
@@ -116,6 +119,16 @@ public final class KotatsuLife {
                 GameplayLog.event(entity, "kotatsu", "stew ripe batch={} nutrition={}", batch, entity.life().nutrition());
             }
         }
+    }
+
+    /** She heard somebody ask for the stew, or gave it: for {@code ticks} she minds it, while it stays near and the stew is there. */
+    void minds(YukkuriEntity asker, int ticks) {
+        guest = asker;
+        guestUntil = entity.level().getGameTime() + ticks;
+    }
+    void letGo(YukkuriEntity asker) { if (guest == asker) guest = null; }
+    public YukkuriEntity guest() {
+        return guest != null && ripe && guest.isAlive() && entity.level().getGameTime() < guestUntil && entity.distanceTo(guest) < 4 ? guest : null;
     }
 
     /** The stew as {@code taker}'s mouth takes it out of the pot. */

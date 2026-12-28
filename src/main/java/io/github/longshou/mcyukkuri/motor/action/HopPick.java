@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.motor.action;
 import io.github.longshou.mcyukkuri.body.MouthPlacement;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.interaction.ItemContact;
+import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.Action;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.Feasibility;
@@ -27,8 +28,9 @@ import net.minecraft.world.phys.Vec3;
 public final class HopPick implements Action {
     public static final String ID = "hop_pick";
     private static final String CLIP = Hop.CLIP;
-    /** How far (blocks) the mouth may end short of the middle of the thing, up and across, and how far it leans over in the air for it. */
-    private static final double UP = .12, ACROSS = .5, LEAN = .25;
+    /** How far (blocks) the mouth may end short of the middle of the thing, up and across, how far it leans over in the air for it, and
+     *  how much of that lean it leaves for what the other shifts while it crouches. */
+    private static final double UP = .12, ACROSS = .28, LEAN = .32, SPARE = .1;
 
     private final Pick.Source source;
     private final Predicate<ItemStack> into;
@@ -50,8 +52,13 @@ public final class HopPick implements Action {
 
     /** Blocks by which {@code at} lies beyond the mouth from here, up or across. */
     public static double gap(YukkuriEntity body, Vec3 at) {
-        return Math.max(tooHigh(body, at), at.subtract(MouthPlacement.position(body)).horizontalDistance() - ACROSS);
+        return Math.max(tooHigh(body, at), across(body, at) - ACROSS - LEAN + SPARE);
     }
+
+    private static double across(YukkuriEntity body, Vec3 at) { return at.subtract(MouthPlacement.position(body)).horizontalDistance(); }
+
+    /** It left the ground for the thing: from there on it has it or has missed it. */
+    public boolean launched() { return launched; }
 
     /** It has the thing in its mouth. */
     public boolean taken() { return taken; }
@@ -77,14 +84,16 @@ public final class HopPick implements Action {
         if (recovery > 0) return --recovery > 0 ? new Running(recovery, TravelMode.PASS) : ended();
         if (!launched) {
             startTick = now - crouch;
+            Motor.face(body, SurfaceApproach.yaw(body.position(), source.at()));
             if (++crouch < Hop.takeoffTicks()) return new Running(100 - crouch, TravelMode.PASS);
-            var still = check(body);
-            if (!still.ok()) return Outcome.of(still.reason(), still.shortfall(), still.detail());
+            if (source.item().isEmpty()) return Outcome.of(Reason.TARGET_GONE, 0, "item_gone");
+            double far = Math.max(tooHigh(body, source.at()), across(body, source.at()) - ACROSS - LEAN);
+            if (far > 0 || !body.onGround()) return Outcome.of(Reason.TARGET_MOVED, far, "shifted_while_crouching");
             double height = BodyAbility.of(body).hopHeight();
             rise = (int) Math.ceil(ArcSolver.flightTicks(height, 0) / 2);
             Vec3 across = source.at().subtract(MouthPlacement.position(body)).multiply(1, 0, 1);
-            double far = Math.min(LEAN, across.length());
-            lean = far < 1e-3 ? Vec3.ZERO : across.normalize().scale(Ballistic.speedFor(far, rise));
+            double over = Math.min(LEAN, across.length());
+            lean = over < 1e-3 ? Vec3.ZERO : across.normalize().scale(Ballistic.speedFor(over, rise));
             Motor.takeoff(body, new Vec3(lean.x, ArcSolver.vyFor(height), lean.z), ID);
             launched = true;
             startTick = now - Hop.landingMarker();
@@ -97,7 +106,7 @@ public final class HopPick implements Action {
                 @Override public ItemStack item() { return source.item(); }
                 @Override public double gap(YukkuriEntity mouth) {
                     Vec3 off = source.at().subtract(MouthPlacement.position(mouth));
-                    return Math.max(off.y - UP, off.horizontalDistance() - ACROSS);
+                    return Math.max(off.y - UP, off.horizontalDistance() - ACROSS - SPARE);
                 }
                 @Override public void take() { source.take(); }
                 @Override public Vec3 at() { return source.at(); }

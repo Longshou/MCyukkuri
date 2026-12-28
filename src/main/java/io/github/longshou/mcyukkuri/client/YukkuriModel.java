@@ -1803,7 +1803,7 @@ public final class YukkuriModel {
         float top=0;
         for(var part:parts)if(accessoryPart(part))for(int v=part.start;v<part.start+part.count;v++)top=Math.max(top,vertices[v*8+1]);
         var pose=stack.last();var point=new Vector3f();var kindled=new KotatsuTable.Kindled(buffer);
-        int hot=warm(fire,1,Mth.lerp(redness,1,.6f),Mth.lerp(redness,1,.38f)),through=warm(fire,.62f,.42f,.17f);
+        int hot=warm(fire,1,Mth.lerp(redness,1,.6f),Mth.lerp(redness,1,.38f)),through=warm(fire,.42f,.27f,.10f);
         wornAsDrawn(headwear);
         for(int partIndex=0;partIndex<parts.size();partIndex++){
             var part=parts.get(partIndex);boolean heater=HEATER.contains(part.name);

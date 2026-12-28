@@ -1192,9 +1192,6 @@ def kotatsu(sid, title, hint, biome, watch, roofed=False):
         smoke=dict(ticks=2400, expect=[], forbid=[r'\[body\][^\n]* invariant']))
 
 
-# From beside the seam where the quilt slants up, round to her face, then from above the pot; the last part is night.
-_kotatsu_tracks = (((0, (2.3, .9, -.6), (0, .45, 0)), (300, (1.6, 1.0, -1.9), (0, .5, 0)), (1000, (1.5, 1.75, -2.0), (0, .7, -.2)),
-                    (2150, (1.9, 1.35, -2.4), (0, .4, 0))),)
 add('kotatsu_winter', 'species', '暖桌魔理沙的蘑菇煲', '暖桌魔理沙的蘑菇煲',
     '雪原围栏里三只：暖桌魔理沙开着暖（桌板下的发热框和被子里子像萤石一样亮，照亮脚边的雪地），旁边饿着的普通魔理沙和嘴馋的灵梦凑在她身边取暖。她吃得够饱时桌上慢慢长出一口冒热气的蘑菇煲，大约一分钟煮好：别的油走到桌前看着，开口讨或者抢，跳起来从锅里叼一口，在旁边吃，锅里跟着见底；拿空碗右键她也能舀走。她快饿时火变小变暗，再饿就熄了、自己也冷',
     '约 2–3 分钟', [
@@ -1205,7 +1202,7 @@ add('kotatsu_winter', 'species', '暖桌魔理沙的蘑菇煲', '暖桌魔理沙
     env=DAY, spot='kotatsu', note=NEW, vantage=(0, 9),
     reads=[('读暖桌', f'yukkuri status {sel("kotatsu")} raw'), ('读魔理沙', f'yukkuri status {sel("plain")} raw'),
            ('读灵梦', f'yukkuri status {sel("greedy")} raw')],
-    demo_tracks=_kotatsu_tracks, demo_ticks=2500,
+    demo_offset=(-1.35, 1.4, 1.75), demo_ticks=2500,
     smoke=dict(ticks=2800, commands=[(2150, 'time set 18000')],
                expect=[r'\[kotatsu\][^\n]* stew ripe ', r'\[kotatsu\][^\n]* stew (?:shared|snatched|eaten|refused)'],
                forbid=[r'\[body\][^\n]* invariant', r'\[meal\][^\n]* container_returned item=minecraft:mushroom_stew']))

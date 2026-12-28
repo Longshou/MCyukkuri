@@ -93,7 +93,7 @@ final class KotatsuTable {
                 double dx = heater.x - x, dy = heater.y - y, dz = heater.z - z, far = Math.sqrt(dx * dx + dy * dy + dz * dz);
                 float facing = (float) Math.max(0, (dx * normal.getX() + dy * normal.getY() + dz * normal.getZ()) / Math.max(.05, far));
                 float near = Math.max(0, 1 - (float) far / REACH);
-                float light = look.fire * near * near * (.35f + .65f * facing) * 1.15f;
+                float light = look.fire * near * near * (.35f + .65f * facing) * 1.6f;
                 buffer.addVertex(last.pose(), (float) x + normal.getX() * .004f, (float) y + normal.getY() * .004f, (float) z + normal.getZ() * .004f)
                         .setColor(channel(light, face.tint >> 16, 1), channel(light, face.tint >> 8, Mth.lerp(look.redness, .66f, .42f)),
                                 channel(light, face.tint, Mth.lerp(look.redness, .30f, .14f)), 255)
@@ -102,7 +102,8 @@ final class KotatsuTable {
             }
         }
     }
-    private static int channel(float light, int tint, float share) { return Math.clamp((int) (light * share * (tint & 255)), 0, 255); }
+    /** A green or blue ground still shows the fire's own colour: half of its tint is let go. */
+    private static int channel(float light, int tint, float share) { return Math.clamp((int) (light * share * (.5f * (tint & 255) + 127)), 0, 255); }
 
     /** The open faces of the blocks round {@code middle} that look toward her. */
     private static List<Lit> faces(YukkuriView body, BlockPos middle) {
@@ -157,7 +158,7 @@ final class KotatsuTable {
         var buffer = buffers.getBuffer(RenderType.entityTranslucent(MCYukkuri.id("textures/props/body_cavity_white.png")));
         for (int k = 0; k < 4; k++) {
             float t = (time / 46 + k / 4f) % 1;
-            float alpha = Mth.sin(t * Mth.PI) * .42f * strength, half = .45f + .85f * t;
+            float alpha = Mth.sin(t * Mth.PI) * .26f * strength, half = .22f + .42f * t;
             float x = Mth.sin(t * 4 + k * 2.1f) * .9f + (k % 2 == 0 ? .8f : -.7f), z = Mth.cos(t * 3 + k * 1.7f) * .8f, y = BROTH + 1.5f + 7.5f * t;
             pose.pushPose();
             pose.translate(x / 16, y / 16, z / 16);
