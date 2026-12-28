@@ -17,13 +17,17 @@ public enum CareAct {
     LICK_LONG("rear_lick_long", "rear_licked_long"), LICK_HOIST("rear_lick_hoist", "rear_licked_hoist"), LICK_BRAID("rear_lick_braid", "rear_licked_braid"),
     TUCK("rear_tuck", "rear_tucked"),
     FEED_PRESS("mouth_feed_press", "mouth_fed_press"), FEED_PECK("mouth_feed_peck", "mouth_fed_peck"), FEED_PAT("mouth_feed_pat", "mouth_fed_pat"),
-    RUB("cheek_rub", "cheek_rub");
+    RUB("cheek_rub", "cheek_rub"),
+    RUB_SIDE("snuggle_left", "snuggle_right");
 
     /** What is done to the young: to its rear, with the tongue or the closed lips, or face to face. */
     public enum Work {
         LICK(CareApproach.Kind.REAR), TUCK(CareApproach.Kind.REAR), MEAL(CareApproach.Kind.FEED), RUB(CareApproach.Kind.FEED);
         final CareApproach.Kind kind;
         Work(CareApproach.Kind kind) { this.kind = kind; }
+        CareApproach.Kind kindFor(YukkuriEntity child) {
+            return this == RUB && !isNewborn(child) ? CareApproach.Kind.RUB_SIDE : kind;
+        }
     }
 
     /** What the young plays once it has let go of what it held. */
@@ -36,10 +40,12 @@ public enum CareAct {
 
     CareAct(String giver, String receiver) { this.giver = giver; this.receiver = receiver; }
 
-    /** What she plays: in her hat boat the version that leaves her braid over the brim. */
-    String giver(YukkuriEntity parent) {
-        String aboard = "boat_" + giver;
-        return parent.isPassenger() && ExpressionClips.hasClip(parent.assetId(), aboard) ? aboard : giver;
+    /** What she plays: in her hat boat the version that leaves her braid over the brim; a mirrored side nuzzle swaps left/right. */
+    String giver(YukkuriEntity parent) { return giver(parent, false); }
+    String giver(YukkuriEntity parent, boolean mirrored) {
+        String base = mirrored ? receiver : giver;
+        String aboard = "boat_" + base;
+        return parent.isPassenger() && ExpressionClips.hasClip(parent.assetId(), aboard) ? aboard : base;
     }
     int length() { return ClipMarkers.of(giver).length(); }
 
@@ -51,10 +57,15 @@ public enum CareAct {
 
     /** The young's clip at this tick of the act and the tick it began at; null while it lets go, which is the straining clip's own. */
     record Turn(String clip, int from) {}
-    Turn receiver(int tick) {
+    Turn receiver(int tick) { return receiver(tick, false); }
+    Turn receiver(int tick, boolean mirrored) {
         boolean licked = this == LICK_LONG || this == LICK_HOIST || this == LICK_BRAID;
         int let = done() + ToiletContact.RELEASE_TICKS;
-        return !licked || tick < done() ? new Turn(receiver, 0) : tick < let ? null : new Turn(RELIEVED, let);
+        return !licked || tick < done() ? new Turn(mirrored ? giver : receiver, 0) : tick < let ? null : new Turn(RELIEVED, let);
+    }
+
+    private static boolean isNewborn(YukkuriEntity child) {
+        return child.family().stage() == FamilyLife.Stage.BABY && child.childhood().isNewborn();
     }
 
     /** The way this parent does it now. */
@@ -66,7 +77,7 @@ public enum CareAct {
             case LICK -> pick(parent, new CareAct[]{LICK_LONG, LICK_HOIST, LICK_BRAID}, CareTaste.licks(p.selfControl(), p.friendliness(), p.boldness(), p.intelligence(), size,
                     braid && ClipMarkers.tipped(parent.assetId(), LICK_BRAID.giver)));
             case TUCK -> TUCK;
-            case RUB -> RUB;
+            case RUB -> isNewborn(child) ? RUB : RUB_SIDE;
             // Over the rim of a nest she can only keep her mouth on its mouth.
             case MEAL -> FamilyFeedingContact.atCanopyRim(parent, child) ? FEED_PRESS
                     : pick(parent, new CareAct[]{FEED_PRESS, FEED_PECK, FEED_PAT}, CareTaste.meals(p.attachment(), p.friendliness(), p.boldness(), p.selfControl(),

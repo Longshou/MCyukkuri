@@ -80,6 +80,9 @@ class GaitTest {
         assertEquals(Gait.facingShare(-45, 3), Gait.facingShare(405, 3), 1e-9);
         assertEquals(.55, Gait.facingShare(180, 3), 1e-9);
         assertEquals(.055, Gait.facingShare(180, .06), 1e-9);
+        assertEquals(1, Gait.blockedFacingShare(0), 1e-9);
+        assertEquals(0, Gait.blockedFacingShare(90), 1e-9);
+        assertEquals(0, Gait.blockedFacingShare(180), 1e-9);
     }
 
     @org.junit.jupiter.api.Test void aFlierRisesThroughTheDownstrokeAndRepeatsEveryWingbeat() {

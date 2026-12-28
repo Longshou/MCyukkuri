@@ -240,7 +240,10 @@ final class ScenarioSetup {
         var dir = Direction.byName(directionName.toLowerCase(Locale.ROOT));
         if (dir == null || !dir.getAxis().isHorizontal()) return "方向须为 north、south、east 或 west。";
         var plan = Burrowing.plan(level, mouth, dir, want);
-        if (plan == null) return "该处不能按 Burrowing 规则挖出至少 " + Burrowing.MIN_CELLS + " 格的洞穴。";
+        if (plan == null) {
+            GameplayLog.world(level, "scenario", "burrow refused mouth={} dir={} want={} reason=plan_null", mouth.toShortString(), dir.getName(), want);
+            return "该处不能按 Burrowing 规则挖出至少 " + Burrowing.MIN_CELLS + " 格的洞穴。";
+        }
         for (var cell : plan.cells()) level.destroyBlock(cell, false);
         var core = Homes.recognise(level, plan.doorway(), plan.facing());
         if (core == null) return "挖出后没能识别为洞穴住所：" + plan.doorway().toShortString();
