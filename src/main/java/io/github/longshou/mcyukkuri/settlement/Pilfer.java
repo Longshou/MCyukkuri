@@ -36,8 +36,6 @@ public final class Pilfer {
     private static final int FIELD_REACH = 12, FIELD_REST = 6000;
     /** A field gone round politely is let be a shorter while. */
     private static final int LEFT_REST = 1200;
-    /** Places remembered, how long, how near two count as one, and how long a picked one is left to grow back. */
-    private static final int SPOTS = 8, SPOT_MEMORY = 48000, SAME_SPOT = 6, REGROWS = 12000, NO_WAY = 6000;
     /** How long after taking it the body still minds who comes. */
     private static final int MINDS = 600;
     /** A person this near is heard coming, and one this near matters even standing still. */
@@ -45,9 +43,8 @@ public final class Pilfer {
 
     private final YukkuriEntity entity;
     private final Map<BlockPos, Long> visited = new HashMap<>();
-    /** A good place it knows of: what it saw there, how well it likes that, not to be tried before {@code from}, forgotten at {@code until}. */
-    private record Spot(BlockPos pos, WildFood.Kind kind, double liking, long from, long until) {}
-    private final List<Spot> spots = new ArrayList<>(SPOTS);
+    /** The single transient memory of outdoor food places (good finds and searched-empty ground). */
+    private final FoodPlaces places = new FoodPlaces();
     private BlockPos taken;
     private long takenAt;
     private ForageChoice.Caught answer;
@@ -123,66 +120,54 @@ public final class Pilfer {
     /** What it sees or smells of the good things among {@code finds} stays with it; grass is everywhere and is not kept. */
     public void note(List<BlockPos> finds) {
         long now = level().getGameTime();
-        spots.removeIf(spot -> spot.until() <= now);
         for (var pos : finds) {
             var state = level().getBlockState(pos);
             var kind = WildFood.kind(state);
             if (kind == null || kind == WildFood.Kind.GRASS) continue;
-            var same = near(pos);
-            if (same != null && same.from() > now) continue;
             double liking = WildFood.liking(entity, kind, WildFood.serving(state));
-            if (same != null) {
-                if (same.liking() > liking) continue;
-                spots.remove(same);
-            } else if (spots.size() >= SPOTS) {
-                var least = spots.stream().min(Comparator.comparingDouble(Spot::liking)).orElseThrow();
-                if (least.liking() >= liking) continue;
-                spots.remove(least);
-            }
-            spots.add(new Spot(pos.immutable(), kind, liking, now, now + SPOT_MEMORY));
+            places.noteGood(pos.getX(), pos.getY(), pos.getZ(), kind.ordinal(), regrows(kind), liking, now);
         }
     }
 
-    @Nullable private Spot near(BlockPos pos) {
-        return spots.stream().filter(spot -> spot.pos().closerThan(pos, SAME_SPOT)).findFirst().orElse(null);
+    private static boolean regrows(WildFood.Kind kind) {
+        return kind == WildFood.Kind.BERRY || kind == WildFood.Kind.GLOW_BERRY
+                || kind == WildFood.Kind.HONEY || kind == WildFood.Kind.CROP;
     }
+
+    /** Records ground searched and found empty in the shared place memory. */
+    public void noteBare(BlockPos pos, long now) { places.noteBare(pos.getX(), pos.getZ(), now); }
+
+    /** Whether {@code pos} lies in remembered searched-empty ground (read-only). */
+    public boolean isBare(BlockPos pos, long now) { return places.isBare(pos.getX(), pos.getZ(), now); }
+
+    /** Clears remembered empty-ground marks without dropping known good places. */
+    public void forgetBare() { places.forgetBare(); }
 
     /** The remembered place most worth going to within {@code reach} that satisfies {@code allowed}, or null. */
     @Nullable public BlockPos recall(double reach, Predicate<BlockPos> allowed) {
-        long now = level().getGameTime();
-        double hunger = hunger();
-        BlockPos best = null;
-        double bestWorth = 0;
-        for (var spot : spots) {
-            if (spot.from() > now || spot.until() <= now || entity.life().avoidsField(spot.pos()) || !allowed.test(spot.pos())) continue;
-            double distance = Math.sqrt(entity.blockPosition().distSqr(spot.pos()));
-            if (distance > reach || !ForageChoice.goes(spot.liking(), distance, hunger)) continue;
-            double worth = ForageChoice.worth(spot.liking(), distance, hunger);
-            if (worth > bestWorth) { bestWorth = worth; best = spot.pos(); }
-        }
-        return best;
+        var here = entity.blockPosition();
+        var best = places.recall(here.getX(), here.getY(), here.getZ(), reach, hunger(), level().getGameTime(), spot -> {
+            var pos = new BlockPos(spot.x(), spot.y(), spot.z());
+            return !entity.life().avoidsField(pos) && allowed.test(pos);
+        });
+        return best == null ? null : new BlockPos(best.x(), best.y(), best.z());
     }
 
     /** Whether going to the remembered place is worth more than the grass at {@code plant}. */
     public boolean betterThan(BlockPos spot, BlockPos plant) {
-        var known = near(spot);
+        var known = places.nearGood(spot.getX(), spot.getY(), spot.getZ());
         var state = level().getBlockState(plant);
         if (known == null || WildFood.kind(state) != WildFood.Kind.GRASS) return false;
         double hunger = hunger();
         var here = entity.blockPosition();
-        return ForageChoice.worth(known.liking(), Math.sqrt(here.distSqr(known.pos())), hunger)
+        var knownPos = new BlockPos(known.x(), known.y(), known.z());
+        return ForageChoice.worth(known.liking(), Math.sqrt(here.distSqr(knownPos)), hunger)
                 > ForageChoice.worth(WildFood.liking(entity, WildFood.Kind.GRASS, WildFood.serving(state)), Math.sqrt(here.distSqr(plant)), hunger);
     }
 
     /** It has been to the remembered place, or found no way there: what grows again is tried again later, the rest is forgotten. */
     public void visited(BlockPos pos, boolean reached) {
-        var spot = near(pos);
-        if (spot == null) return;
-        spots.remove(spot);
-        long now = level().getGameTime();
-        boolean regrows = spot.kind() == WildFood.Kind.BERRY || spot.kind() == WildFood.Kind.GLOW_BERRY
-                || spot.kind() == WildFood.Kind.HONEY || spot.kind() == WildFood.Kind.CROP;
-        if (!reached || regrows) spots.add(new Spot(spot.pos(), spot.kind(), spot.liking(), now + (reached ? REGROWS : NO_WAY), spot.until()));
+        places.visited(pos.getX(), pos.getY(), pos.getZ(), reached, level().getGameTime());
     }
 
     // ---- fields and picnics ----

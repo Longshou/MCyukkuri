@@ -156,6 +156,7 @@
         1
       ],
       "export": "assembled/marisa_tsumuri",
+      "mesh_component": "../components/marisa-tsumuri/shell.json",
       "atlas_size": 512,
       "base": "marisa"
     },

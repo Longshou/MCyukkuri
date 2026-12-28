@@ -2642,7 +2642,7 @@ public final class ParentCarry {
         var threat = carrier.status().reactions().threat().evidence();
         var person = carrier.person().fix();
         if (threat == null && person != null && person.perceived()
-                && (carrier.person().knowsHarm() || carrier.person().attitude() == PersonMath.Attitude.KEEP_OFF))
+                && (carrier.person().knowsHarm() || carrier.person().shunsPerceived()))
             threat = person;
         if (threat != null && !carrier.profile().dangerToYukkuri() && carrier.family().adult()
                 && FamilyLife.ordinaryLandFree(carrier) && !carrier.isOnFire()) {

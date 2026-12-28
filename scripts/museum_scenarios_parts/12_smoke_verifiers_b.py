@@ -1666,6 +1666,10 @@ def _migration_housing(log):
 
 _smoke('colony_migrate', 7200, [r'\[settlement\][^\n]* event=migrate_done\b'])
 next(s for s in S if s.id == 'colony_migrate').smoke['verify'] = _migration_housing
+_smoke('family_migrate', 30000, [
+    r'\[settlement\][^\n]* event=migrate_decided\b',
+    r'\[settlement\][^\n]* event=migrate_done\b',
+])
 
 # Actor fates that are a scene's real path; scripts/smoke_fate.py fails every other death, drowning, suffocation, starvation and
 # refusal loop. who: a pattern of a line the individual itself prints (omitted: any individual); match: a pattern of the fate line.

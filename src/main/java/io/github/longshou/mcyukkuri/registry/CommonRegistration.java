@@ -59,6 +59,7 @@ import io.github.longshou.mcyukkuri.network.ShopRowPayload;
 import io.github.longshou.mcyukkuri.network.MuseumMenuPayload;
 import io.github.longshou.mcyukkuri.network.PlaytestMarkPayload;
 import io.github.longshou.mcyukkuri.network.ShopInfoPayload;
+import io.github.longshou.mcyukkuri.interaction.HandHold;
 import io.github.longshou.mcyukkuri.network.HandPayload;
 import io.github.longshou.mcyukkuri.network.WheelPayload;
 import io.github.longshou.mcyukkuri.network.CarrierPayload;
@@ -136,6 +137,7 @@ public final class CommonRegistration {
         modBus.addListener(EventPriority.NORMAL, false, RegisterPayloadHandlersEvent.class, FinderPayload::register);
         modBus.addListener(EventPriority.NORMAL, false, RegisterPayloadHandlersEvent.class, WheelPayload::register);
         modBus.addListener(EventPriority.NORMAL, false, RegisterPayloadHandlersEvent.class, HandPayload::register);
+        HandHold.hook();
 
         NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, RegisterCommandsEvent.class, YukkuriCommands::register);
 
@@ -231,6 +233,8 @@ public final class CommonRegistration {
         NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, PlayerInteractEvent.EntityInteract.class, Naming::nameTag);
         // A melee swing at a body frozen stiff is chisel progress; after the shop guard (HIGH) that cancels what must not be touched.
         NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, AttackEntityEvent.class, InteractionDispatch::chisel);
+        NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, AttackEntityEvent.class,
+                io.github.longshou.mcyukkuri.perception.PersonAwareness::playerStruck);
 
         NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, PlayerEvent.ItemCraftedEvent.class, HouseholdEcology::crafted);
         NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, PlayerEvent.PlayerLoggedOutEvent.class, WheelService::playerLeft);

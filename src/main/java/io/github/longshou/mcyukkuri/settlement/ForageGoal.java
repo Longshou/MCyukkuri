@@ -82,6 +82,7 @@ public final class ForageGoal extends DriveGoal {
     private boolean scanMissed;
     /** The remembered empty search passed grass over: once hunger presses for it, the ground is searched again. */
     private boolean missedWithoutGrass;
+    private int emptyReportedAt;
     /** Currently walking to or waiting at a visible player holding edible food during this search. */
     private boolean attendingHolder;
     /** A search that came up empty here: neither scan nor sweep runs again until the body moves off, hunger widens it or a way opens. */
@@ -106,7 +107,7 @@ public final class ForageGoal extends DriveGoal {
     /** Pure read of whether this body remembers an empty search on its current ground. */
     public boolean fruitlessSearch() { return fruitless.held(); }
     /** Forget an empty-search memory once the body itself altered the ground around it. */
-    public void forgetFruitless() { fruitless.forget(); }
+    public void forgetFruitless() { fruitless.forget(); entity.forageTrip().pilfer().forgetBare(); missedWithoutGrass = false; }
     /** Held staged face for the active food search (at least {@link HungerFace#MIN_HOLD} ticks per gradual stage). */
     public String heldFace(HungerFace.State state, long tick) { return faceHold.update(state, tick); }
 
@@ -144,7 +145,18 @@ public final class ForageGoal extends DriveGoal {
     static boolean tooColdToGraze(YukkuriEntity entity, BlockPos plant) {
         return entity.life().nutrition() >= 30 && entity.life().temperature().sample(plant).felt() < YukkuriConfig.COLD_THRESHOLD.get();
     }
-    /** A remembered food place passes the same danger, cold, rain and young-range checks as a seen one. */
+    /** Rain risk cost for heading to {@code at}: 0 when dry, finite when hungry/bold enough for the hop, Infinity otherwise. */
+    static double rainCost(YukkuriEntity entity, BlockPos at) {
+        if (!(entity.level() instanceof ServerLevel level) || !level.isRaining() || !Sky.rainOnStand(entity, at)) return 0.0;
+        if (entity.status().reactions().weather().running()) return Double.POSITIVE_INFINITY;
+        float n = entity.life().nutrition(), hp = entity.body().healthRatio();
+        boolean storm = level.isThundering();
+        int dash = RainShelter.dashMaxRange(n, hp, storm);
+        if (dash <= 0 || entity.life().wetness() >= RainShelter.dashWetLimit(n, hp, storm)) return Double.POSITIVE_INFINITY;
+        double dist = Math.sqrt(entity.blockPosition().distSqr(at));
+        return RainShelter.forageRainCost(n, entity.life().wetness(), hp, entity.life().personality().boldness(), storm, dist);
+    }
+    /** A remembered food place passes the same danger, cold, rain-cost and young-range checks as a seen one. */
     private boolean allowedKnown(BlockPos spot) {
         if (!level().hasChunkAt(spot)) return false;
         var at = diet().stand(entity, spot);
@@ -157,7 +169,7 @@ public final class ForageGoal extends DriveGoal {
                 && TravelRange.babyDestination(entity, at)
                 && entity.family().allowsForageWalk(foot)
                 && (entity.life().nutrition() < HungerDrive.URGENT || entity.family().allowsIdleWalk(foot))
-                && (!level().isRaining() || !Sky.rainOnStand(entity, at));
+                && Double.isFinite(rainCost(entity, at));
     }
     private boolean dangerAt(BlockPos spot) {
         if (ForageThreat.threatZone(entity, spot)) return true;
@@ -240,7 +252,7 @@ public final class ForageGoal extends DriveGoal {
         if (!entity.life().canEat()) return false;
         if (SettlementSeasons.forageBlocked(entity) || feedsChildFirst() || yieldsToMarch() || entity.forageTrip().provisioningFirst()) return false;
         float seek = seekThreshold();
-        if (entity.life().nutrition() >= seek) fruitless.forget();
+        if (entity.life().nutrition() >= seek) { fruitless.forget(); entity.forageTrip().pilfer().forgetBare(); missedWithoutGrass = false; }
         if (searchedOut()) return false;
         scanFood();
         // A body that is not starving still goes some way for what it likes and knows of.
@@ -285,7 +297,7 @@ public final class ForageGoal extends DriveGoal {
                 y -> y.forage().searchedOut())) {
             var via = Senses.perceives(body, at, source, Cue.WAY_OPENED);
             if (via == null) continue;
-            body.forage().fruitless.forget();
+            body.forage().forgetFruitless();
             GameplayLog.event(body, "forage", "searched ground changed event={} at={} via={} nutrition={}",
                     kind.unwrapKey().map(k -> k.location().getPath()).orElse("?"), source, via, body.life().nutrition());
         }
@@ -418,13 +430,17 @@ public final class ForageGoal extends DriveGoal {
         // Food within reach is a plant on that column's own ground, whatever its height: a member standing on the burrow
         // hill top sees the meadow below it (a few layers around its own feet never showed it anything down there).
         // Far off only every second column is looked at for grass; a lone bush or flower is not passed over.
+        boolean grass = diet() != Diet.ORDINARY || entity.forageTrip().pilfer().makeshift(0);
+        boolean[] sawGrass = {false};
         if (seeksPlants()) for (int dx = -reach; dx <= reach; dx++) for (int dz = -reach; dz <= reach; dz++) {
             int x = centre.getX() + dx, z = centre.getZ() + dz;
             if (!level.hasChunkAt(x, z)) continue;
             boolean thinned = Math.max(Math.abs(dx), Math.abs(dz)) > nearReach && ((dx ^ dz) & 1) != 0;
-            diet().column(level, x, z, centre.getY(), thinned
-                    ? plant -> { if (WildFood.kind(level.getBlockState(plant)) != WildFood.Kind.GRASS) found.add(plant); }
-                    : found::add);
+            diet().column(level, x, z, centre.getY(), plant -> {
+                boolean isGrass = WildFood.kind(level.getBlockState(plant)) == WildFood.Kind.GRASS;
+                if (isGrass) sawGrass[0] = true;
+                if (!thinned || !isGrass) found.add(plant);
+            });
         }
         var heading = known;
         target = null; stand = null; known = null; int tests = 0, skippedNear = 0;
@@ -437,7 +453,7 @@ public final class ForageGoal extends DriveGoal {
         var finds = ForageThreat.plantSites(entity, found).toList();
         if (diet() == Diet.ORDINARY) {
             var pilfer = entity.forageTrip().pilfer();
-            var ranked = pilfer.rank(finds, reach, pilfer.makeshift(0));
+            var ranked = pilfer.rank(finds, reach, grass);
             finds = ranked.finds();
             pilfer.note(finds);
             if (ranked.left() != null) pilfer.leave(ranked.left());
@@ -498,19 +514,26 @@ public final class ForageGoal extends DriveGoal {
         if (diet() == Diet.ORDINARY && !entity.family().keepsToParent()) {
             var pilfer = entity.forageTrip().pilfer();
             var spot = pilfer.recall(ForageChoice.FAR, this::allowedKnown);
-            // What it remembers is weighed against the grass at its feet.
-            if (spot != null && (target == null || pilfer.betterThan(spot, target))) {
-                if (spot.closerThan(entity.blockPosition(), ARRIVED)) pilfer.visited(spot, true);
-                else {
-                    if (!spot.equals(heading)) knownNearest = Double.MAX_VALUE;
-                    known = spot; target = null; stand = null;
+            if (spot != null) {
+                var spotStand = diet().stand(entity, spot);
+                if (spotStand == null) spotStand = spot;
+                // What it remembers is weighed against the grass at its feet, without letting wet memory displace a dry meal.
+                if (target == null || pilfer.betterThan(spot, target)
+                        && (!raining || rainCost(entity, spotStand) <= rainCost(entity, stand))) {
+                    if (spot.closerThan(entity.blockPosition(), ARRIVED)) pilfer.visited(spot, true);
+                    else {
+                        if (!spot.equals(heading)) knownNearest = Double.MAX_VALUE;
+                        known = spot; target = null; stand = null;
+                    }
                 }
             }
         }
         scanMissed = target == null && known == null;
+        missedWithoutGrass = scanMissed && !grass && sawGrass[0];
+        if (scanMissed && !missedWithoutGrass) entity.forageTrip().pilfer().noteBare(centre, level.getGameTime());
     }
     private void beginPrepared() {
-        running = true; finished = false; parked = 0; attendingHolder = false; walkStart = entity.position(); faceHold.reset();
+        running = true; finished = false; parked = 0; emptyReportedAt = 0; attendingHolder = false; walkStart = entity.position(); faceHold.reset();
         GameplayLog.limited(entity,"forage","start",1200,"food search started target={} nutrition={}",target,entity.life().nutrition());
     }
     @Override public boolean stillValid() {
@@ -543,11 +566,19 @@ public final class ForageGoal extends DriveGoal {
             scanFood();
             if (target != null) {
                 attendingHolder = false;
+                emptyReportedAt = elapsed;
                 walkStart = entity.position();
                 GameplayLog.event(entity,"forage","food found target={} elapsed={}",target,elapsed);
                 searchSpot = null; return;
             }
             if ((attendingHolder || elapsed % 10 == 3) && attendFood()) return;
+            if (scanMissed && !missedWithoutGrass && (!level().isRaining() || entity.life().nutrition() < RainShelter.DRY_NUTRITION) && elapsed >= emptyReportedAt + 1200) {
+                emptyReportedAt = elapsed;
+                entity.settlement().noteEmptyForage(true, 0.5f, 0.25f);
+                String tell = level().isRaining() && entity.life().nutrition() < 20 ? showHunger() : "none";
+                GameplayLog.event(entity, "forage", "search still empty elapsed={} reach={} nutrition={} rain={} tell={}",
+                        elapsed, sweepReach(), entity.life().nutrition(), level().isRaining(), tell);
+            }
             if (searchSpot != null && ForageThreat.threatZone(entity, searchSpot)) {
                 searchSpot = null;
                 entity.getNavigation().stop();
@@ -564,22 +595,72 @@ public final class ForageGoal extends DriveGoal {
                 // Hunger sends it farther and lets it try more destinations: ground beyond water or a rise is found by trying others.
                 int reach = sweepReach(), attempts = HungerDrive.sweepAttempts(entity.life().nutrition());
                 var refused = new int[4]; // no point, refused step, threat zone, no route
-                var pull = streetPull();
+                long now = level().getGameTime();
+                BlockPos migrateAim = entity.settlement().migrationForageTarget();
+                Vec3 migratePull = migrateAim == null ? null : Vec3.atBottomCenterOf(migrateAim);
+                double hereMigrateDist = migratePull == null ? 0.0 : Math.sqrt(entity.distanceToSqr(migratePull));
+                double leanWeight = MigrationBalance.forageLeanWeight(migratePull != null, hereMigrateDist * hereMigrateDist,
+                        entity.life().nutrition(), seekThreshold());
+                var pull = leanWeight > 0 ? migratePull : streetPull();
+                BlockPos bestWet = null, bestDry = null, bestMigrate = null;
+                double bestWetCost = Double.POSITIVE_INFINITY, bestMigrateCost = Double.POSITIVE_INFINITY;
+                boolean raining = level().isRaining();
+                boolean canDash = raining && allowDash(dashRange());
+                BlockPos here = entity.blockPosition();
+                BlockPos pullPos = pull == null ? null : BlockPos.containing(pull);
+                var shelter = raining ? entity.habitat().shelter() : null;
+                double dryCost = 0.15 + 0.55 * Math.clamp((RainShelter.DRY_NUTRITION - entity.life().nutrition()) / RainShelter.DRY_NUTRITION, 0.0, 1.0);
                 for (int attempt = 0; attempt < attempts; attempt++) {
+                    boolean leanAttempt = leanWeight > 0 && MigrationBalance.forageLeanAttempt(attempt, attempts, leanWeight);
                     // Every other try stays close: a body fenced in by water or a ledge it cannot climb still paces the ground it has.
-                    int span = attempt % 2 == 1 ? 6 : reach;
-                    var point = pull != null && attempt % 2 == 0 ? LandRandomPos.getPosTowards(entity,span,span,pull)
+                    int span = leanAttempt ? reach : attempt % 2 == 1 ? 6 : reach;
+                    var point = (leanWeight > 0 ? leanAttempt : pull != null && attempt % 2 == 0) ? LandRandomPos.getPosTowards(entity,span,span,pull)
                             : LandRandomPos.getPos(entity,span,span);
                     if (point == null) { refused[0]++; continue; }
                     if (!TravelRange.babyDestination(entity,BlockPos.containing(point))
                             || !WeatherReaction.allowsStep(entity,BlockPos.containing(point))
                             || !entity.family().allowsForageWalk(point)) { refused[1]++; continue; }
                     var candidate = BlockPos.containing(point);
-                    if (level().isRaining() && Sky.rainOnStand(entity, candidate)) { refused[1]++; continue; }
+                    boolean bare = entity.forageTrip().pilfer().isBare(candidate, now);
+                    double candidateMigrateDist = leanWeight > 0 ? Vec3.atBottomCenterOf(candidate).distanceTo(migratePull) : 0.0;
+                    if (bare && (leanWeight <= 0 || candidateMigrateDist >= hereMigrateDist)) continue;
+                    boolean wet = raining && Sky.rainOnStand(entity, candidate);
+                    double wetCost = wet ? (canDash ? RainShelter.forageRainCost(entity.life().nutrition(), entity.life().wetness(),
+                            entity.body().healthRatio(), entity.life().personality().boldness(), level().isThundering(),
+                            here.distSqr(candidate) > 0 ? Math.sqrt(here.distSqr(candidate)) : 0)
+                            : Double.POSITIVE_INFINITY) : 0.0;
+                    if (wet && !Double.isFinite(wetCost)) { refused[1]++; continue; }
                     if (ForageThreat.threatZone(entity, candidate)) { refused[2]++; continue; }
+                    if (wet) {
+                        if (wetCost < bestWetCost && entity.life().reachableAndBack(candidate)) { bestWet = candidate; bestWetCost = wetCost; }
+                        else refused[3]++;
+                        continue;
+                    }
+                    if (raining) {
+                        // In rain, pacing inside the same empty burrow brings it no nearer to food.
+                        boolean nearer = pullPos != null ? candidate.distSqr(pullPos) < here.distSqr(pullPos)
+                                : (shelter == null || !shelter.contains(candidate) && !shelter.interior().contains(Vec3.atBottomCenterOf(candidate)))
+                                && here.distSqr(candidate) >= 16;
+                        if (!nearer) { refused[1]++; continue; }
+                        if (bestDry == null && entity.life().reachableAndBack(candidate)) bestDry = candidate;
+                        else refused[3]++;
+                        continue;
+                    }
+                    if (leanWeight > 0) {
+                        double cost = MigrationBalance.migrateSweepCost(hereMigrateDist, candidateMigrateDist, bare, leanWeight);
+                        if (cost < bestMigrateCost && entity.life().reachableAndBack(candidate)) {
+                            bestMigrate = candidate;
+                            bestMigrateCost = cost;
+                        } else refused[3]++;
+                        continue;
+                    }
                     if (entity.life().reachableAndBack(candidate) && entity.life().navigate(candidate,searchSpeed(),false)) { searchSpot = candidate; break; }
                     refused[3]++;
                 }
+                if (searchSpot == null && bestMigrate != null && entity.life().navigate(bestMigrate,searchSpeed(),false)) searchSpot = bestMigrate;
+                if (searchSpot == null && bestWet != null && (bestDry == null || bestWetCost < dryCost)
+                        && entity.life().navigate(bestWet,searchSpeed(),false)) searchSpot = bestWet;
+                if (searchSpot == null && bestDry != null && entity.life().navigate(bestDry,searchSpeed(),false)) searchSpot = bestDry;
                 GameplayLog.limited(entity,"forage","search_path",200,
                         "search sweep destination={} moving={} nutrition={} rain={} elapsed={} reach={} refused(noPoint,step,threat,route)={}", () -> new Object[]{searchSpot,
                         !entity.getNavigation().isDone(),entity.life().nutrition(),level().isRainingAt(entity.blockPosition()),elapsed,reach,java.util.Arrays.toString(refused)});
@@ -588,7 +669,7 @@ public final class ForageGoal extends DriveGoal {
                 // fact about the ground (the threat passes), so it is not remembered.
                 if (searchSpot == null && scanMissed && refused[2] == 0 && !(level().isRaining() && refused[1] > 0)) {
                     fruitless.remember(entity.getX(), entity.getZ(), reach, attempts);
-                    missedWithoutGrass = !entity.forageTrip().pilfer().makeshift(0);
+                    if (!missedWithoutGrass) entity.settlement().noteEmptyForage(true);
                     String tell = showHunger();
                     GameplayLog.event(entity, "forage", "search came up empty reach={} attempts={} nutrition={} tell={}",
                             reach, attempts, entity.life().nutrition(), tell);
@@ -605,6 +686,12 @@ public final class ForageGoal extends DriveGoal {
             if (diet().reaches(entity, stand, plant) && !serving.isEmpty() && entity.life().seeksFood(serving)
                     && mayTake(plant)
                     && entity.life().beginCropMeal(serving.copy(), () -> diet().harvest(level(), plant, entity))) {
+                int nearby = 0;
+                for (int dx = -6; dx <= 6 && nearby < 6; dx += 2) for (int dz = -6; dz <= 6 && nearby < 6; dz += 2) {
+                    var col = plant.offset(dx, 0, dz);
+                    if (level().hasChunkAt(col) && edible(col)) nearby++;
+                }
+                entity.settlement().noteFoundFood(plant, nearby, 0);
                 GameplayLog.event(entity, "forage", "gathered item={} count=1 source={} holder=mouth", serving.getItem(), plant);
                 if (kind != null) entity.forageTrip().pilfer().took(plant, kind, serving);
             } else stalledPlant = plant;

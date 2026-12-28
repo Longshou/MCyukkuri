@@ -11,6 +11,7 @@ import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.Sweetness;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
+import io.github.longshou.mcyukkuri.status.Identity;
 import io.github.longshou.mcyukkuri.life.Taste.Verdict;
 import io.github.longshou.mcyukkuri.body.BodyEffects;
 import io.github.longshou.mcyukkuri.body.BodyFood;
@@ -940,6 +941,7 @@ final class LifeMeal {
                 eater.mind().ate(swallowed, treat != null, mealTaste, pleasant && !unhappy && !guarded && !chastened); feeder = null;
                 eater.gameEvent(GameEvent.EAT);
                 boolean harmful = spicy || toxic > 0;
+                if (!harmful && eater.status().identity() == Identity.STRAY) eater.settlement().noteTownMeal();
                 // Caught breaking the eating rule with this very bite: no relish, no thanks, no hearts over the swallow.
                 boolean guilty = !harmful && eater.pet().conscience().catchPending();
                 boolean dullPlain = !unhappy && !liked && !harmful && !waste && entry.taste() < 30;
