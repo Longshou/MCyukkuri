@@ -460,7 +460,7 @@ add('den_barrier_threat', 'den', '会封洞的灵梦被居民打回家封洞', '
         box(-9, 0, -7, 9, 0, 16, 'minecraft:air', 'replace minecraft:short_grass'),
         yk('reimu', 0, 2, 'wise', uuid=uid('den_barrier_threat', 'wise'), label='会封洞的灵梦',
            intelligence=85, boldness=15, self_control=100, skills=_seal_skill, lead=True,
-           extra='YukkuriForageLoad:{id:"minecraft:short_grass",count:2}', **pair_ready()),
+           extra='YukkuriForageLoad:[{id:"minecraft:short_grass",count:2}]', **pair_ready()),
         # The resident starts well south of the mouth: it follows the panicking yukkuri slowly, so the doorway is clear while the screen goes up.
         human('oniisan', 3, 9, 'threat', 0, attitude=0, yaw=180, label='虐派居民'),
         set_status('wise', 'mood.unease', 60),

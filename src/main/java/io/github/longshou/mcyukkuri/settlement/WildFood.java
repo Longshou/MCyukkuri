@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.human.TownAware;
 import io.github.longshou.mcyukkuri.life.FoodTaste;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.random.ModRandom;
 import java.util.HashMap;
 import java.util.Map;
@@ -185,6 +186,15 @@ public final class WildFood {
         var cell = new BlockPos(pos.getX() >> 2, pos.getY(), pos.getZ() >> 2);
         return seen.computeIfAbsent(cell, ignored -> TownAware.inTown(level, pos) || housed(level, pos)
                 || !level.getEntitiesOfClass(HumanNpc.class, new AABB(pos).inflate(RESIDENT_REACH, 4, RESIDENT_REACH), HumanNpc::isAlive).isEmpty());
+    }
+
+    /** As {@link #owned(ServerLevel, BlockPos, Kind, Map)}, but a resident standing by an unfenced field counts only when {@code viewer} sees them. */
+    public static boolean owned(YukkuriEntity viewer, BlockPos pos, Kind kind, Map<BlockPos, Boolean> seen) {
+        if (!(viewer.level() instanceof ServerLevel level) || !kind.field() || !farmed(level, pos)) return false;
+        var cell = new BlockPos(pos.getX() >> 2, pos.getY(), pos.getZ() >> 2);
+        return seen.computeIfAbsent(cell, ignored -> TownAware.inTown(level, pos) || housed(level, pos)
+                || !level.getEntitiesOfClass(HumanNpc.class, new AABB(pos).inflate(RESIDENT_REACH, 4, RESIDENT_REACH),
+                        npc -> npc.isAlive() && Senses.sees(viewer, npc)).isEmpty());
     }
 
     public static boolean owned(ServerLevel level, BlockPos pos) {

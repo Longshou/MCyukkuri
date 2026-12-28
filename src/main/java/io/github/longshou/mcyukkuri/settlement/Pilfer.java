@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.settlement;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.human.Custody;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
+import io.github.longshou.mcyukkuri.human.PicnicFood;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -11,6 +12,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -50,12 +52,20 @@ public final class Pilfer {
     private ForageChoice.Caught answer;
     private LivingEntity caughtBy;
     private long askedAt = Long.MIN_VALUE / 2;
+    private UUID askedPerson;
+    private long askedUntil;
 
     public Pilfer(YukkuriEntity entity) { this.entity = entity; }
 
     private ServerLevel level() { return (ServerLevel) entity.level(); }
 
     private double hunger() { return ForageChoice.hunger(entity.life().nutrition()); }
+
+    /** Current outdoor risk factors: night, active/remembered threat fear, and young waiting at home. */
+    ForageChoice.Risk risk() {
+        double fear = entity.isPanicking() || entity.status().reactions().threat().remembered() != null ? 1.0 : 0.0;
+        return new ForageChoice.Risk(level().isNight(), fear, entity.family().hasDependentYoung());
+    }
 
     /** Whether hunger (or {@code need}, such as an empty store) presses hard enough for grass and fern; a kept one grazes as before. */
     public boolean makeshift(double need) {
@@ -93,7 +103,7 @@ public final class Pilfer {
             if (kind == WildFood.Kind.HONEY && !ForageChoice.dares(t.timid(), hunger)) continue;
             if (kind.field()) {
                 if (letBe(pos) || entity.life().avoidsField(pos)) continue;
-                if (WildFood.owned(level, pos, kind, seenFields)) {
+                if (WildFood.owned(entity, pos, kind, seenFields)) {
                     var cell = new BlockPos(pos.getX() >> 2, pos.getY(), pos.getZ() >> 2);
                     var person = people.computeIfAbsent(cell, ignored -> personBy(pos));
                     var manner = manner(person != null);
@@ -146,7 +156,7 @@ public final class Pilfer {
     /** The remembered place most worth going to within {@code reach} that satisfies {@code allowed}, or null. */
     @Nullable public BlockPos recall(double reach, Predicate<BlockPos> allowed) {
         var here = entity.blockPosition();
-        var best = places.recall(here.getX(), here.getY(), here.getZ(), reach, hunger(), level().getGameTime(), spot -> {
+        var best = places.recall(here.getX(), here.getY(), here.getZ(), reach, hunger(), risk(), level().getGameTime(), spot -> {
             var pos = new BlockPos(spot.x(), spot.y(), spot.z());
             return !entity.life().avoidsField(pos) && allowed.test(pos);
         });
@@ -159,10 +169,11 @@ public final class Pilfer {
         var state = level().getBlockState(plant);
         if (known == null || WildFood.kind(state) != WildFood.Kind.GRASS) return false;
         double hunger = hunger();
+        var risk = risk();
         var here = entity.blockPosition();
         var knownPos = new BlockPos(known.x(), known.y(), known.z());
-        return ForageChoice.worth(known.liking(), Math.sqrt(here.distSqr(knownPos)), hunger)
-                > ForageChoice.worth(WildFood.liking(entity, WildFood.Kind.GRASS, WildFood.serving(state)), Math.sqrt(here.distSqr(plant)), hunger);
+        return ForageChoice.worth(known.liking(), Math.sqrt(here.distSqr(knownPos)), hunger, risk)
+                > ForageChoice.worth(WildFood.liking(entity, WildFood.Kind.GRASS, WildFood.serving(state)), Math.sqrt(here.distSqr(plant)), hunger, risk);
     }
 
     /** It has been to the remembered place, or found no way there: what grows again is tried again later, the rest is forgotten. */
@@ -193,7 +204,7 @@ public final class Pilfer {
     /** Whether it would take from the field at {@code pos}: not one just visited, and not somebody's that it leaves be. */
     public boolean takesField(BlockPos pos, Map<BlockPos, Boolean> seen) {
         if (letBe(pos)) return false;
-        return !WildFood.owned(level(), pos, WildFood.Kind.CROP, seen) || manner(personBy(pos) != null).takes();
+        return !WildFood.owned(entity, pos, WildFood.Kind.CROP, seen) || manner(personBy(pos) != null).takes();
     }
 
     /** What it does about the field at {@code pos}: FREE when the field is nobody's. */
@@ -204,15 +215,15 @@ public final class Pilfer {
 
     /** As {@link #mannerAt(BlockPos)}, sharing field ownership and visible-person lookups across one search. */
     ForageChoice.Manner mannerAt(BlockPos pos, WildFood.Kind kind, Map<BlockPos, Boolean> seenFields, Map<BlockPos, LivingEntity> people) {
-        if (!kind.field() || !WildFood.owned(level(), pos, kind, seenFields)) return ForageChoice.Manner.FREE;
+        if (!kind.field() || !WildFood.owned(entity, pos, kind, seenFields)) return ForageChoice.Manner.FREE;
         var cell = new BlockPos(pos.getX() >> 2, pos.getY(), pos.getZ() >> 2);
         var person = people.computeIfAbsent(cell, ignored -> personBy(pos));
         return manner(person != null);
     }
 
-    /** The person whose picnic {@code item} lies on, or null: only a free body minds whose food it is. */
+    /** The person whose picnic {@code item} lies on, or null: only marked picnic food by an active seated picnic counts, never a player's toss. */
     @Nullable public HumanNpc picnicHost(ItemEntity item) {
-        if (!entity.status().identity().free()) return null;
+        if (!entity.status().identity().free() || !PicnicFood.marked(item.getItem())) return null;
         return level().getEntitiesOfClass(HumanNpc.class, item.getBoundingBox().inflate(4, 2, 4),
                 npc -> npc.isAlive() && npc.picnicActive()).stream().findFirst().orElse(null);
     }
@@ -239,14 +250,15 @@ public final class Pilfer {
         return person != null && person.isAlive() && level().getGameTime() - askedAt >= 2400 && Senses.sees(entity, person);
     }
 
-    /** A portion of a picnic is in this mouth: theirs, declared or regretted and minded like a field's. */
-    public void tookPicnic(ItemEntity item, ItemStack serving) {
+    /** A portion of a picnic is in this mouth: theirs, declared or regretted and minded like a field's. Returns whether it was owned. */
+    public boolean tookPicnic(ItemEntity item, ItemStack serving) {
         var host = picnicHost(item);
-        if (host == null) return;
+        if (host == null) return false;
         var manner = manner(Senses.sees(entity, host));
         GameplayLog.event(entity, "forage", "picnic take item={} host={} manner={} nutrition={}",
                 serving.getItem(), host.getUUID(), manner, entity.life().nutrition());
         theirs(item.blockPosition(), manner);
+        return true;
     }
 
     private void theirs(BlockPos pos, ForageChoice.Manner manner) {
@@ -283,23 +295,37 @@ public final class Pilfer {
         entity.getLookControl().setLookAt(person, 30, 30);
         if (!entity.speakCue("forage_ask_field", null, 2)) return;
         // Asked only once the words were heard.
-        askedAt = level().getGameTime();
+        long now = level().getGameTime();
+        askedAt = now;
+        askedPerson = person.getUUID();
+        askedUntil = now + 160;
         GameplayLog.event(entity, "forage", "asked for food person={} nutrition={}", person.getUUID(), entity.life().nutrition());
     }
 
-    /** A portion has just left the plant at {@code pos} for this mouth: the field is visited, and somebody's is declared or regretted. */
-    public void took(BlockPos pos, WildFood.Kind kind, ItemStack serving) {
-        boolean owned = kind.field() && WildFood.owned(level(), pos, kind, new HashMap<>());
+    /** Whether this body has an unanswered polite food request out to {@code person} (read-only). */
+    public boolean asking(@Nullable LivingEntity person) {
+        return person != null && person.getUUID().equals(askedPerson) && level().getGameTime() < askedUntil;
+    }
+
+    /** Clears a pending polite food request once {@code person} has answered it. */
+    public void answered(@Nullable LivingEntity person) {
+        if (person != null && person.getUUID().equals(askedPerson)) askedUntil = 0;
+    }
+
+    /** A portion has just left the plant at {@code pos} for this mouth: the field is visited, and somebody's is declared or regretted. Returns whether this body knew it was owned. */
+    public boolean took(BlockPos pos, WildFood.Kind kind, ItemStack serving) {
+        boolean believedOwned = kind.field() && WildFood.owned(entity, pos, kind, new HashMap<>());
+        boolean actuallyOwned = kind.field() && (believedOwned || WildFood.owned(level(), pos, kind, new HashMap<>()));
         long now = level().getGameTime();
         visited.values().removeIf(until -> until <= now);
         if (kind.field()) visited.put(pos.immutable(), now + FIELD_REST);
         visited(pos, true);
-        var manner = owned ? manner(personBy(pos) != null) : ForageChoice.Manner.FREE;
+        var manner = believedOwned ? manner(personBy(pos) != null) : ForageChoice.Manner.FREE;
         GameplayLog.event(entity, "forage", "wild take kind={} item={} count={} source={} owned={} manner={} nutrition={}",
-                kind, serving.getItem(), serving.getCount(), pos.toShortString(), owned, manner, entity.life().nutrition());
-        if (!owned) return;
-        theirs(pos, manner);
-        if (!entity.settlement().settlementMember()) HumanNpc.witnessedCropTheft(entity, pos);
+                kind, serving.getItem(), serving.getCount(), pos.toShortString(), believedOwned, manner, entity.life().nutrition());
+        if (believedOwned) theirs(pos, manner);
+        if (actuallyOwned && !entity.settlement().settlementMember()) HumanNpc.witnessedCropTheft(entity, pos);
+        return believedOwned;
     }
 
     /** The person the last {@link #caught} answered. */

@@ -357,19 +357,32 @@ public final class HabitatLife {
     private record GranaryMeal(ForagePileBlockEntity pile,boolean stealing) {}
     /** Own store empty and hungry: the nearest granary pile that holds something this animal eats (the look spends a search slot). */
     private GranaryMeal peekGranaryTake() {
+        var found = new GranaryMeal[1];
+        checkGranaryMeal(found);
+        return found[0];
+    }
+    /** Read-only check matching {@link #peekGranaryTake()} for whether a reachable granary pile holds food this body may take. */
+    public PitSlave.OtherFood checkGranaryMeal() {
+        var value = shelter();
+        if (value == null || !value.usable(entity) || value.hasFoodFor(entity)) return PitSlave.OtherFood.NONE;
+        if (entity.independence().householdOuting()) return PitSlave.OtherFood.NONE;
+        return checkGranaryMeal(new GranaryMeal[1]);
+    }
+    private PitSlave.OtherFood checkGranaryMeal(GranaryMeal[] out) {
         var site=SiteLife.of(entity);
-        if(site==null)return null;
+        if(site==null)return PitSlave.OtherFood.NONE;
         // Under the rules of a led community a granary meal comes out of the household's ration; without one it is theft.
         boolean steal=false;
         if(Rations.governs(entity)&&!Rations.allowance(entity)) {
-            if(!Rations.wouldSteal(entity))return null;
+            if(!Rations.wouldSteal(entity))return PitSlave.OtherFood.NONE;
             steal=true;
         }
-        if(!SearchBudget.take(level(),entity,Purpose.GRANARY))return null;
+        if(!SearchBudget.take(level(),entity,Purpose.GRANARY))return PitSlave.OtherFood.UNKNOWN;
         var pile=SiteLife.store(level(),site,entity.blockPosition(),
                 p->!entity.life().avoidsField(p.getBlockPos())&&!p.peek(entity.life()::seeksFood).isEmpty());
-        if(pile==null||!entity.life().reachable(pile.standCell(),false))return null;
-        return new GranaryMeal(pile,steal);
+        if(pile==null||!entity.life().reachable(pile.standCell(),false))return PitSlave.OtherFood.NONE;
+        out[0]=new GranaryMeal(pile,steal);
+        return PitSlave.OtherFood.FOUND;
     }
     private boolean beginGranary(Task next,ForagePileBlockEntity pile) {
         if(pile.isRemoved())return false;
@@ -450,9 +463,7 @@ public final class HabitatLife {
     }
 
     static double homeWant(boolean urgent, float energy, boolean nightOrRain, double timid) {
-        if (urgent) return 78 + 7 * Math.clamp(timid, 0, 1);
-        double tired = Math.clamp((60 - energy) / 60.0, 0, 1);
-        return 26 + 28 * tired + (nightOrRain ? 18 : 0) + 6 * Math.clamp(timid, 0, 1);
+        return NeedDesire.homeWant(urgent, energy, nightOrRain, timid);
     }
 
     /** The standing offers of this resident: read-only. */
@@ -463,14 +474,15 @@ public final class HabitatLife {
         var urgent=new int[1];
         var all=plans(urgent);
         var out=new ArrayList<Desire>(all.size());
-        float energy=entity.life().energy();
+        float energy=entity.life().energy(), nutrition=entity.life().nutrition();
         boolean nightOrRain=level().isNight()||level().isRaining();
         double timid=entity.life().personality().temperament().timid();
         for(int i=0;i<all.size();i++) {
             var plan=all.get(i);
-            double want=homeWant(i<urgent[0],energy,nightOrRain,timid);
-            if(MEALS.contains(plan.id())&&entity.life().nutrition()<HungerDrive.URGENT)want=Math.max(want,NeedDesire.errand(entity.life().nutrition()));
-            out.add(offer(plan.id(),plan.target(),want,i));
+            boolean isMeal=MEALS.contains(plan.id());
+            double want=NeedDesire.homeWant(i<urgent[0],energy,nightOrRain,timid);
+            if(isMeal)want=NeedDesire.homeMealWant(want,nutrition);
+            out.add(offer(plan.id(),plan.target(),want,i,NeedDesire.homeMealTier(isMeal,nutrition)));
         }
         return out;
     }
@@ -480,9 +492,10 @@ public final class HabitatLife {
     private boolean wayOpen(ForagePileBlockEntity pile) {
         return pile==null||!travel.failed()||contact.near(pile)||travel.admits(entity,Vec3.atBottomCenterOf(pile.standCell()));
     }
-    private Desire offer(String id,Object target,double desire,int rank) {
+    private Desire offer(String id,Object target,double desire,int rank) { return offer(id,target,desire,rank,Tier.ORDINARY); }
+    private Desire offer(String id,Object target,double desire,int rank,Tier tier) {
         long generation=lookGeneration;
-        return Desire.offer("habitat",id,target,desire-rank*.5,0,Tier.ORDINARY,()->List.of(id,String.valueOf(target),generation),()->id);
+        return Desire.offer("habitat",id,target,desire-rank*.5,0,tier,()->List.of(id,String.valueOf(target),generation),()->id);
     }
     public boolean begin(Chooser.Offer<Drive.Executor> offer) {
         var want=offer.desire();

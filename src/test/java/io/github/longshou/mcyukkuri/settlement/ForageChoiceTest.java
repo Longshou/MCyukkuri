@@ -73,20 +73,43 @@ class ForageChoiceTest {
     @Test
     void whatItKnowsIsWorthAWalkThatGetsShorterAsItHungers() {
         double berry = .6, flower = .29;
-        assertTrue(ForageChoice.goes(berry, 45, .3));
-        assertFalse(ForageChoice.goes(berry, 45, .8));
-        assertTrue(ForageChoice.goes(berry, 15, .8));
+        assertTrue(ForageChoice.goes(berry, 25, .3));
+        assertFalse(ForageChoice.goes(berry, 45, .3));
+        assertFalse(ForageChoice.goes(berry, 25, .8));
+        assertTrue(ForageChoice.goes(berry, 12, .8));
         // The liked less is gone to from less far.
-        assertFalse(ForageChoice.goes(flower, 45, .3));
-        assertTrue(ForageChoice.goes(flower, 20, .3));
+        assertFalse(ForageChoice.goes(flower, 25, .3));
+        assertTrue(ForageChoice.goes(flower, 12, .3));
         assertFalse(ForageChoice.goes(berry, ForageChoice.FAR + 1, .1));
+    }
+
+    @Test
+    void fedBodyStillDetoursNearButNeverFarAndWeighsNightFearAndYoung() {
+        double berry = .6;
+        // Distance keeps a cost at hunger 0: near food is still worth the walk, far remembered food is not.
+        assertTrue(ForageChoice.goes(berry, 20, 0));
+        assertFalse(ForageChoice.goes(berry, 50, 0));
+        assertFalse(ForageChoice.goes(.8, ForageChoice.FAR, 0));
+        double dayCalm = ForageChoice.worth(berry, 20, 0);
+        var night = new ForageChoice.Risk(true, 0, false);
+        var fear = new ForageChoice.Risk(false, 1, false);
+        var young = new ForageChoice.Risk(false, 0, true);
+        assertTrue(ForageChoice.worth(berry, 20, 0, night) < dayCalm);
+        assertTrue(ForageChoice.worth(berry, 20, 0, fear) < dayCalm);
+        assertTrue(ForageChoice.worth(berry, 20, 0, young) < dayCalm);
+        // Night plus dependent young turns back a fed detour that daytime allows.
+        assertFalse(ForageChoice.goes(berry, 20, 0, new ForageChoice.Risk(true, 0, true)));
+        assertFalse(ForageChoice.goes(berry, 20, 0, fear));
+        // Hunger eases the risk penalty (so a hungry body still weighs risking dusk/young), though distance still dominates.
+        assertTrue(ForageChoice.worth(berry, 10, .8, night) - ForageChoice.worth(berry, 10, .8)
+                > ForageChoice.worth(berry, 10, 0, night) - ForageChoice.worth(berry, 10, 0));
     }
 
     @Test
     void aBerryFurtherOffOutweighsGrassUntilHungerTurnsIt() {
         double grass = .16, berry = .6;
-        assertTrue(ForageChoice.worth(berry, 30, .3) > ForageChoice.worth(grass, 3, .3));
-        assertTrue(ForageChoice.worth(berry, 30, .9) < ForageChoice.worth(grass, 3, .9));
+        assertTrue(ForageChoice.worth(berry, 20, .3) > ForageChoice.worth(grass, 3, .3));
+        assertTrue(ForageChoice.worth(berry, 20, .9) < ForageChoice.worth(grass, 3, .9));
     }
 
     @Test
