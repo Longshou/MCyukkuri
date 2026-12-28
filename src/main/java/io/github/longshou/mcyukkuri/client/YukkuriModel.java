@@ -62,7 +62,6 @@ import io.github.longshou.mcyukkuri.body.WoundSurface;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriView;
-import io.github.longshou.mcyukkuri.family.LeafSwaddle;
 import io.github.longshou.mcyukkuri.family.PregnancyAttachments;
 import io.github.longshou.mcyukkuri.headwear.HatGeometry;
 import io.github.longshou.mcyukkuri.headwear.HatScale;
@@ -1472,6 +1471,24 @@ public final class YukkuriModel {
         if(!hatMotion.isEmpty()){
             WornHatGeometry.applyMotion(pose,id,hatPhase,hatMotion.equals("HAT_RETURN"));
         }
+        if(entity!=null){
+            long shake=entity.shellShake();
+            if(shake!=0L){
+                int duration=(int)(shake&63L);
+                long end=shake>>>6;
+                float left=(float)(end-(entity.level().getGameTime()+partial));
+                if(duration>0&&left>0f&&left<=duration){
+                    int sb=shellBone();
+                    if(sb>=0){
+                        float fade=left/duration,age=duration-left;
+                        float wave=(float)Math.sin(age*2.15f)*fade;
+                        pose[sb][0]+=(float)Math.sin(age*2.9f)*fade*.25f;
+                        pose[sb][3]+=wave*3.8f;
+                        pose[sb][5]+=wave*5.2f;
+                    }
+                }
+            }
+        }
         if(Float.isFinite(boardingPitch)){
             Overlays.boarding(pose[rootBone()],boardingPitch,boardingRoll,boardingSquash,boardingYaw);
         }
@@ -2086,8 +2103,7 @@ public final class YukkuriModel {
         float fullness=foodCapacity<=0?0:Math.clamp(CorpseFood.remaining(data)/foodCapacity,0,1);
         return new RemainsInputs(rotStage,packedSigns,fullness,data.getInt("SubspeciesFlags"),
                 !data.contains("Accessory")||data.getBoolean("Accessory"),data.getInt("Headwear"),body.getInt("HairLoss"),data.getInt("Medal"),
-                // a retention death keeps its hard leaf and swelling: the living wear bits, drawn the same way (RemainsRenderer)
-                data.getCompound(LeafSwaddle.REMAINS_KEY).getInt("Wear"),JunkHeadwear.read(data));
+                0,JunkHeadwear.read(data));
     }
     void renderRemains(Object key,RemainsInputs in,RemainsAssets.Look look,PoseStack stack,VertexConsumer buffer,
                               MultiBufferSource buffers,int light,int overlay){
@@ -2208,6 +2224,10 @@ public final class YukkuriModel {
     private int brokenHatBone(){
         for(var part:parts)if(accessoryPart(part))return bindings[part.start].first();
         throw new IllegalStateException("No accessory on "+id);
+    }
+    private int shellBone(){
+        for(int i=0;i<bones.length;i++)if(bones[i].name().equals("shell"))return i;
+        return -1;
     }
     private void applyHatFrame(PoseStack stack){applyCrownFrame(stack,hatFollowBone());}
     private void applyCrownFrame(PoseStack stack,int bone){

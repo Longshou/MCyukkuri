@@ -1,6 +1,5 @@
 package io.github.longshou.mcyukkuri.body;
 
-import io.github.longshou.mcyukkuri.family.LeafSwaddle;
 import io.github.longshou.mcyukkuri.life.Consumables;
 import io.github.longshou.mcyukkuri.life.YukkuriLife;
 import net.minecraft.nbt.CompoundTag;
@@ -17,7 +16,7 @@ import net.minecraft.world.damagesource.DamageTypes;
 public final class RemainsCause {
     public static final String CATEGORY = "CauseCategory", INTERNAL = "InternalCause";
     public static final String NATURAL = "natural", STARVED = "starved", BURNED = "burned", CRUSHED = "crushed", VIOLENT = "violent",
-            DROWNED = "drowned", FROZEN = "frozen", SICK = "sick", RETAINED = "retained", UNKNOWN = "unknown",
+            DROWNED = "drowned", FROZEN = "frozen", SICK = "sick", UNKNOWN = "unknown",
             /** An offered body (social/SelfOffering) cleaved in two halves; each holds half the food (CorpseFood.LEFT). */
             OFFERED = "offered";
     /** The remains of an offered body are this much wider than the living body (both halves lie side by side): the art contract's {@code split.width_scale}. */
@@ -45,8 +44,6 @@ public final class RemainsCause {
         switch (detail) {
             case "old_age" -> { return NATURAL; }
             case "poison", "mold", "non_yukkuri", "toxin" -> { return SICK; }
-            // A neglected leaf swaddle that hardened and held the stool in (family/LeafSwaddle): the swollen body in its leaf.
-            case LeafSwaddle.RETENTION -> { return RETAINED; }
             case "leak" -> { return VIOLENT; }
             case "burn" -> { return BURNED; }
             default -> { }
@@ -62,7 +59,7 @@ public final class RemainsCause {
 
     /** Whether a body of this category can still be cleaved in two when it was offered: fire, water and crushing leave no clean halves. */
     public static boolean cleaves(String category) {
-        return !category.equals(BURNED) && !category.equals(DROWNED) && !category.equals(CRUSHED) && !category.equals(RETAINED);
+        return !category.equals(BURNED) && !category.equals(DROWNED) && !category.equals(CRUSHED);
     }
 
     /** The stored category; remains made before categories existed read as unknown. */

@@ -99,6 +99,7 @@ final class HabitatHomes {
         final List<BlockPos> inspectLater=new ArrayList<>();
         int core,placement;
         BlockPos pendingCell;
+        ShelterPlacement.Plan pendingPlace;
         ShelterBlockEntity triedShared;
         boolean siteChecked,scanned;
         HomeSearch(HabitatHomes owner) {
@@ -141,7 +142,7 @@ final class HabitatHomes {
         int bestCells=Integer.MAX_VALUE,core,mover,moved;
         BlockPos pendingCell;
         ShelterBlockEntity target;
-        boolean createdTarget, inspectTarget;
+        boolean createdTarget,inspectTarget,verifiedBest;
         final List<UUID> movers;
         final Set<UUID> movedIds=new HashSet<>();
         RelocationSearch(HabitatHomes owner,ShelterBlockEntity value,String deficit) {
@@ -314,6 +315,30 @@ final class HabitatHomes {
             }
             homeSearch.siteChecked=true;
         }
+        if(homeSearch.pendingPlace!=null) {
+            var plan=homeSearch.pendingPlace;
+            homeSearch.pendingPlace=null;
+            if(SiteAccess.verifyCave(level(),plan,plan.center())) {
+                var placed=ShelterPlacement.place(level(),plan);
+                if(placed!=null) {
+                    if(o.choose(placed.shelter())) {
+                        SearchBudget.cancel(level(),o.entity(),Purpose.FIND_HOME,homeGeneration);
+                        homeSearch=null;
+                        return new HomeResult(Result.FOUND,null);
+                    }
+                    placed.rollback(level());
+                }
+            }
+            if(homeSearch.placement>=Math.min(4,homeSearch.candidates.size())) {
+                var next=nextInspect(homeSearch,allowInspect);
+                if(next.result()!=Result.DEFERRED) {
+                    SearchBudget.cancel(level(),o.entity(),Purpose.FIND_HOME,homeGeneration);
+                    homeSearch=null;
+                }
+                return next;
+            }
+            return new HomeResult(Result.DEFERRED,null);
+        }
         var lease=requestHomeSearch();
         if(lease==null)return new HomeResult(Result.DEFERRED,null);
         try(lease){return findHomeInternal(lease,allowInspect);}
@@ -412,9 +437,9 @@ final class HabitatHomes {
         var candidate=search.candidates.get(search.placement++);
         SearchBudget.path(o.entity());
         if(!o.entity().life().reachable(candidate.plan().center(),false))return new HomeResult(Result.DEFERRED,null);
-        var placed=ShelterPlacement.place(level(),candidate.plan());
-        if(placed!=null){if(o.choose(placed.shelter()))return new HomeResult(Result.FOUND,null);placed.rollback(level());}
-        return search.placement>=Math.min(4,search.candidates.size())?nextInspect(search,allowInspect):new HomeResult(Result.DEFERRED,null);
+        // Verify outside the search lease so full baby/adult round-trip food checks never blow HOME_SEARCH_SLICE.
+        search.pendingPlace=candidate.plan();
+        return new HomeResult(Result.DEFERRED,null);
     }
     // ---- vagrants: look for a home, scrape one into soft ground, or move on
     /** A grown individual without a home: it recognises one in reach, otherwise digs a hollow into a soil face nearby, otherwise wanders on. */
@@ -857,6 +882,11 @@ final class HabitatHomes {
     /** Executor: one slice of the move (placing the burrow, assigning one mover); false once it is done or has ended. */
     boolean tickRelocationAssign() {
         if(relocationSearch==null)return false;
+        if(relocationSearch.target==null&&relocationSearch.best!=null&&!relocationSearch.verifiedBest) {
+            if(!level().hasChunkAt(relocationSearch.best.center())){abandonRelocation(relocationSearch,"destination_unloaded");return false;}
+            if(!SiteAccess.verifyCave(level(),relocationSearch.best,relocationSearch.best.center())){abandonRelocation(relocationSearch,"no_outdoor_exit");return false;}
+            relocationSearch.verifiedBest=true;
+        }
         var lease=SearchBudget.request(level(),o.entity(),Purpose.RELOCATE,relocationGeneration,SearchBudget.RELOCATION_SEARCH_SLICE);
         if(lease==null)return true;
         try(lease;var scope=lease.bind(o.entity())) { return assign(lease); }

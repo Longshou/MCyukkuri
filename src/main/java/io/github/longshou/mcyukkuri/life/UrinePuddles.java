@@ -82,7 +82,7 @@ public final class UrinePuddles {
     /** Emits or merges a ground urine puddle under {@code outlet}. Returns null on water, air, or closed swaddle. */
     public static Puddle emit(YukkuriEntity source, float widthHint, Vec3 outlet, Vec3 forward,
                               boolean accident, boolean deliberate) {
-        if (source == null || !(source.level() instanceof ServerLevel level) || source.leafSwaddle().catchesRelease())
+        if (source == null || !(source.level() instanceof ServerLevel level) || !source.isAlive() || source.life().wrappedUp())
             return null;
         if (outlet == null || !Double.isFinite(outlet.x) || !Double.isFinite(outlet.y) || !Double.isFinite(outlet.z))
             return null;

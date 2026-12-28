@@ -19,6 +19,7 @@ import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.family.CareScan;
 import io.github.longshou.mcyukkuri.headwear.Recognition;
+import io.github.longshou.mcyukkuri.headwear.ShellLife;
 import io.github.longshou.mcyukkuri.life.Participation;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
@@ -486,8 +487,11 @@ public final class GroupInteractionGoal {
         var relations=YukkuriWorldData.get(level());relations.relate(entity.getUUID(),peer.getUUID(),1);relations.relate(peer.getUUID(),entity.getUUID(),1);
         entity.life().personality().experienced(Trait.FRIENDLINESS, 1, "sumo");
         peer.life().personality().experienced(Trait.FRIENDLINESS, 1, "sumo");
-        // A bout that really hurt the loser ends in a quarrel; a clean one is the friendly game it started as.
-        if(YukkuriConfig.SUMO_DAMAGE.get()&&loser.hurtInBout(level().damageSources().mobAttack(winner),1))YukkuriSocial.quarrelled(winner,loser);
+        // A bout that really hurt the loser ends in a quarrel; a clean one (or a tap caught by the shell) is the friendly game it started as.
+        if(YukkuriConfig.SUMO_DAMAGE.get()) {
+            var bout=loser.hurtInBoutResult(level().damageSources().mobAttack(winner),1);
+            if(ShellLife.sumoTriggersQuarrel(bout.accepted(),bout.shell(),bout.loss()))YukkuriSocial.quarrelled(winner,loser);
+        }
         GameplayLog.event(entity, "social", "sumo completed winner={} loser={} winnerHealth={} loserHealth={} contact={} loserFace={}",
                 winner.getUUID(), loser.getUUID(), winner.getHealth(), loser.getHealth(), current.contactTicks, endFace);
     }

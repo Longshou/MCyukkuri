@@ -8,10 +8,10 @@
     "scripts/pose_client.cjs": "d652229fc017a7b51354d07c66d652adf54e1d9f",
     "scripts/pose_worker.cjs": "d7cd9dfe6a28b51376198f9533ef10c74dd9280d",
     "src/main/java/io/github/longshou/mcyukkuri/body/BodyCavity.java": "b5108946b5739b6589993159cd7c2cf84b35c1f9",
-    "src/main/java/io/github/longshou/mcyukkuri/body/BodyLife.java": "00e92bce2e32c6a75c9a381c05c81821e4189405",
+    "src/main/java/io/github/longshou/mcyukkuri/body/BodyLife.java": "0e1a0e121018e4105cbb91373324dda1a2c1b04c",
     "src/main/java/io/github/longshou/mcyukkuri/body/BodySigns.java": "3656c223adb622ca9b22869fa700f919646c4346",
     "src/main/java/io/github/longshou/mcyukkuri/body/InjuryModel.java": "a2e75fecb1f7aeba2c7ecdee8bec797c0594a466",
-    "src/main/java/io/github/longshou/mcyukkuri/interaction/OperationLife.java": "e1ee86d294a4c485125df8ddcc46ed5b9bbb63be",
+    "src/main/java/io/github/longshou/mcyukkuri/interaction/OperationLife.java": "01bda0e9e77f2879a2e592735388f3f4b0e31a12",
     "standards/yukkuri-library/body-standard/features/deibu-mature/author.py": "9a52956c4b4368c2ceb189cb9ede86ab198c2848",
     "standards/yukkuri-library/drafts/body-marks/cavity.cjs": "a7c34199e860a4ab6ce539dd43b739a6188483eb",
     "standards/yukkuri-library/drafts/body-marks/export_wounds.py": "a599d13ebbca17a18d067c07f0f004cfbe58c37f",
@@ -70,7 +70,6 @@
     "src/main/java/io/github/longshou/mcyukkuri/headwear/HatDamageGeometry.java",
     "src/main/java/io/github/longshou/mcyukkuri/headwear/WornHatGeometry.java",
     "src/main/java/io/github/longshou/mcyukkuri/mind/ExcitedLeak.java",
-    "src/main/java/io/github/longshou/mcyukkuri/mind/LeakProfile.java",
     "src/main/java/io/github/longshou/mcyukkuri/motor/geom/BodyShape.java",
     "src/main/java/io/github/longshou/mcyukkuri/motor/geom/BraidChain.java",
     "src/main/java/io/github/longshou/mcyukkuri/motor/geom/ContactStand.java",
@@ -82,8 +81,8 @@
   ],
   "reads": {
     "buckets": {
-      "scripts/": "f1d7de522c8783563e980af849d12790a1f7c3ee8a2be9f487396c75ffbccaa8",
-      "src/main/java/io/github/longshou/": "7cd71e10c2b37dab0b980a5a2e99459914151733355e9f1719a425ff2478970b",
+      "scripts/": "bc724e9332520798b15244cae669af92130f1ded0619f0a47a60cb2edd2dbf81",
+      "src/main/java/io/github/longshou/": "3389178b0a750206b0d7f8bbf137ef48fa94ed1c194136399dfbc30f0383b454",
       "wiki/art-references/ehentai/images/EH16/": "c7d56a790cd4253535ef4708bc866988bfd20bb11241ee6511fe4105d3de626d"
     }
   },
@@ -91,16 +90,16 @@
     "src/main/java/io/github/longshou/mcyukkuri/pose": "88ec63384e3a",
     "src/main/java/io/github/longshou/mcyukkuri/pose/check": "549e32ae5161",
     "src/main/java/io/github/longshou/mcyukkuri/pose/cli": "0750f9b189c0",
-    "src/main/resources/assets/mcyukkuri/textures/entity/marisa": "9a698c0d2b91",
-    "src/main/resources/assets/mcyukkuri/textures/entity/reimu": "9a698c0d2b91"
+    "src/main/resources/assets/mcyukkuri/textures/entity/marisa": "5b9e137de3df",
+    "src/main/resources/assets/mcyukkuri/textures/entity/reimu": "5b9e137de3df"
   },
   "producers": {
     "alice-appearance": "a6d23c47c44d55bf",
-    "ecology-expressions": "c06a74b0db20a467",
-    "motion-corrections": "58eb5892451d2247",
+    "ecology-expressions": "84990bfac2391efe",
+    "motion-corrections": "5b860a2f138588b5",
     "placement-fit": "f06739e812fbcece",
     "predator-assets": "8cdc23fc46bb9b9c",
-    "rare-forms": "ec7238afb816aeb7",
+    "rare-forms": "051e85e246c7fe93",
     "subspecies": "1f34c54fc3824ee3"
   },
   "untraced": [
@@ -110,8 +109,8 @@
   "ledger": {
     "path": "standards/yukkuri-library/drafts/body-marks/hair-wounds/assembled/manifest.json",
     "kind": "hair_wounds",
-    "blob": "ff6da3d5ea56625063b025e311cf192c35a83676",
-    "inputs_digest": "a82d8f3f61cafb7b2bc8bda3eae5b5629e31fb03347ef23acd2a22c700c45d66",
-    "outputs_digest": "4c3d757d6fb0ac595b103e3d4d3953d928f95e01059621ef9783f36736ffa768"
+    "blob": "2cb5a31d0d28f353d0b70319f8cb288bd272751d",
+    "inputs_digest": "1c422e4276f1d976865eb3f93bf7045e529346b3740e631acaefbcae48d090f5",
+    "outputs_digest": "c9313d0b110a57e8ed42333b8474295b6f6417c952282c542dd05baad76bf272"
   }
 }

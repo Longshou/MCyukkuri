@@ -71,6 +71,11 @@ public final class Bonds {
     public static boolean directParentChild(YukkuriEntity a, YukkuriEntity b) {
         return parentOf(a, b) || parentOf(b, a);
     }
+    /** Siblings sharing a non-severed parent; never a direct parent/child or driven-out tie. */
+    public static boolean sibling(YukkuriEntity a, YukkuriEntity b) {
+        boolean drivenOut = a.getUUID().equals(b.drivenOut().driver()) || b.getUUID().equals(a.drivenOut().driver());
+        return !drivenOut && FamilyData.get((ServerLevel) a.level()).siblingOf(a.getUUID(), b.getUUID());
+    }
     /** FamilyLife.caresFor includes adulthood/childhood gates; CARE does not. */
     public static boolean currentCarePair(YukkuriEntity a, YukkuriEntity b) {
         return a.family().caresFor(b) || b.family().caresFor(a);

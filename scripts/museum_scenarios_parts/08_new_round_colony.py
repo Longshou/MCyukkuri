@@ -1121,6 +1121,33 @@ add('shell_snap', 'species', '螺壳魔理沙受惊缩壳、慢慢探头', '螺�
                expect=[r'\[shell\][^\n]* retraction active=true reason=fright[\s\S]*\[shell\][^\n]* retraction active=false reason=emerged'],
                forbid=[r'\[body\][^\n]* invariant']))
 
+add('shell_life', 'meadow', '螺壳与本体两套生命值', '螺壳与本体两套生命值',
+    '一只成体螺壳魔理沙面对前方。先从正面打脸，只有本体掉血、壳完好；再连续打在壳上，只有壳掉耐久并依次变成破损 1、2、3 级（伴有敲壳声、碎屑与受惊缩壳发抖），归零后直接碎裂消失、没有碎片可拼合，她也按失饰处理。',
+    '约 28 秒', [
+        yk('marisa', 0, 0, 'shell', yaw=180, lead=True, form='SHELL_MARISA', label='螺壳魔理沙',
+           boldness=70, self_control=70, nutrition=90, energy=90, hygiene=80)],
+    env=DAY, vantage=(0, 4.5),
+    reads=[('读螺壳魔理沙', f'yukkuri status {sel("shell")} raw')],
+    smoke=dict(ticks=580, commands=[
+        (10, f'execute at {sel("shell")} positioned ~ ~0.22 ~-1.1 run summon minecraft:arrow ~ ~ ~ {{Motion:[0.0d,0.0d,1.2d],damage:2.0d}}'),
+        (116, 'yukkuri scenario tool_operator leave'),
+        (118, f'execute at {sel("shell")} positioned ~ ~ ~-1.6 run yukkuri scenario tool_operator enter'),
+        (120, f'damage {sel("shell")} 4 minecraft:player_attack by {OPERATOR}'),
+        (218, f'execute at {sel("shell")} positioned ~ ~ ~-1.6 run yukkuri scenario tool_operator move'),
+        (220, f'damage {sel("shell")} 4 minecraft:player_attack by {OPERATOR}'),
+        (318, f'execute at {sel("shell")} positioned ~ ~ ~-1.6 run yukkuri scenario tool_operator move'),
+        (320, f'damage {sel("shell")} 4 minecraft:player_attack by {OPERATOR}'),
+        (418, f'execute at {sel("shell")} positioned ~ ~ ~-1.6 run yukkuri scenario tool_operator move'),
+        (420, f'damage {sel("shell")} 4 minecraft:player_attack by {OPERATOR}'),
+        (460, 'yukkuri scenario tool_operator leave')],
+               expect=[
+                   r'\[body\][^\n]* accepted damage cause=arrow',
+                   r'\[headwear\][^\n]* shell struck[^\n]* grade=0 -> 1',
+                   r'\[headwear\][^\n]* shell struck[^\n]* grade=1 -> 2',
+                   r'\[headwear\][^\n]* shell struck[^\n]* grade=2 -> 3',
+                   r'\[headwear\][^\n]* shell shattered[^\n]* shards=0'],
+               forbid=[r'\[body\][^\n]* invariant', r'\[headwear\][^\n]* accessory destroyed']))
+
 add('myon_stick', 'species', '妖梦捡木棍或折树枝当剑', '妖梦捡木棍或折树枝当剑',
     '两只还没有楼观剑的妖梦：右边脚下有根木棍，马上捡起来当楼观剑，很开心；左边只有一棵树，过一阵从树上折一根（平均约 20 秒）。两只口癖不同',
     '立即／约 20 秒', [

@@ -1336,7 +1336,7 @@ def run_smoke_job(job, job_dir, tree, actual, timing):
                 dst_obs.parent.mkdir(parents=True, exist_ok=True)
                 if not long_run:
                     shutil.copy2(obs, dst_obs)
-                for extra_name in ('behaviour.json', 'fingerprint.json', 'census.json'):
+                for extra_name in ('behaviour.json', 'fingerprint.json', 'census.json', 'record.json', 'record.md'):
                     extra = obs.with_name(extra_name)
                     if extra.is_file():
                         shutil.copy2(extra, stage / 'checks' / f'{run_entry["scene"]}-{run_entry["index"]}.{extra_name}')

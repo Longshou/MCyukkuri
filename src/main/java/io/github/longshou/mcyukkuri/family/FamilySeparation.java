@@ -230,8 +230,15 @@ final class FamilySeparation {
                 e.species().countChildren();}
             away=0;
         }else if(FamilyNest.care(e)!=null||e.habitat().shelter()!=null)away=Math.min(away+20,1_000_000);
-        boolean wasLost=lost;lost=false;
-        if(!o.adult()&&!o.subadult()&&!o.awaitingLanding()&&(o.mother()!=null||o.father()!=null)){
+        boolean eligible=!o.adult()&&!o.subadult()&&!o.awaitingLanding()&&(o.mother()!=null||o.father()!=null);
+        var action=KinReunion.lostAction(eligible,Senses.awake(e));
+        // Sleep pauses being lost instead of forgetting it: no pressure while asleep, no second cry on wake, reunions stay intact.
+        // Only the lost-state block is guarded so FamilyNest.tick still runs, and time asleep counts toward real absence.
+        if (action == KinReunion.LostAction.PAUSE) {
+            lostTicks = KinReunion.advanceLostWhileAsleep(lost, lostTicks);
+        } else {
+            boolean wasLost=lost;lost=false;
+            if(action==KinReunion.LostAction.EVALUATE){
             boolean nearby=false,sameNest=false,expectsParent=false,nearHome=nearHome(e);
             double farthest=0;
             for(UUID id:o.caregiverIds())if(id!=null){
@@ -271,8 +278,8 @@ final class FamilySeparation {
                 GameplayLog.event(e,"family","child separation notice apart={} grace={}",lostTicks,grace);
             }
             lastLostStage=lostStage;
-            if(lost)pressure(.2f,Math.max(60,100-.4f*p.boldness()),"lost_parent");
-            else if(o.stage()==FamilyLife.Stage.BABY&&!sameNest)pressure(.07f,70-.5f*p.selfControl(),"separate_nest");
+            if(lost)pressure(.2f,KinReunion.lostParentCeiling(p.boldness()),"lost_parent");
+            else if(o.stage()==FamilyLife.Stage.BABY&&!sameNest)pressure(.07f,KinReunion.separateNestCeiling(p.selfControl()),"separate_nest");
             // A child driven out of the family neither cries for her nor greets her: the turn from lost to not expecting her is no reunion.
             // Nor is a parent's death, returning home alone, or waiting: joy.family_reunion plays only when a living caregiver is actually near.
             boolean hiding = e.status().reactions().threat().hiding() || e.status().reactions().threat().stage() != ThreatReaction.Stage.NONE;
@@ -334,6 +341,7 @@ final class FamilySeparation {
                 }
             }
         }else{lostTicks=0;lostMaxDist=0;lostDanger=false;lastLostStage=KinReunion.ChildLostStage.PLAY;}
+        }
         if (o.adult() && Senses.awake(e) && !e.inert()) checkYoung(e);
         FamilyNest.tick(e);
     }

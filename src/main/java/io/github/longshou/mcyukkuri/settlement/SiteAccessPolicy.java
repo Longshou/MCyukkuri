@@ -29,5 +29,10 @@ public final class SiteAccessPolicy {
         return maxShift <= 8 ? new int[]{0, maxShift} : new int[]{0, 8, maxShift};
     }
 
+    /** True only when edible ground sits under open air (no nearby solid roof and no cavern ceiling above it). */
+    static boolean outdoorFood(boolean stand, boolean lowRoof, int foodY, int skyHeightY) {
+        return stand && !lowRoof && foodY >= skyHeightY;
+    }
+
     private SiteAccessPolicy() {}
 }
