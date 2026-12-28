@@ -63,8 +63,58 @@ public final class PitSlave {
     private String mode = "";
     /** The meal under way, or being taken now, is a free body's last resort. */
     private boolean desperate, tasting;
-    private long otherFoodAt = Long.MIN_VALUE;
-    private boolean otherFood;
+    /** Result of looking for any food other than droppings: unknown until a budgeted check completes. */
+    public enum OtherFood { FOUND, NONE, UNKNOWN }
+    /** Pure cache of whether a starving non-slave knows other food: offers only read it; the running clock updates it. */
+    static final class LastResortFood {
+        static final int REFRESH_TICKS = OTHER_FOOD_EVERY;
+        static final int EXPIRY_TICKS = OTHER_FOOD_EVERY * 2;
+        static final int RETRY_TICKS = 5;
+        private OtherFood state = OtherFood.UNKNOWN;
+        private long checkedAt = Long.MIN_VALUE;
+        private long nextCheckAt = Long.MIN_VALUE;
+        private long validUntil = Long.MIN_VALUE;
+
+        OtherFood state(long now) {
+            if (checkedAt == Long.MIN_VALUE || now < checkedAt || now >= validUntil) return OtherFood.UNKNOWN;
+            return state;
+        }
+        boolean allowsLastResort(long now) { return state(now) == OtherFood.NONE; }
+        boolean due(long now) { return checkedAt == Long.MIN_VALUE || now < checkedAt || now >= nextCheckAt; }
+        void record(OtherFood result, long now) {
+            if (checkedAt != Long.MIN_VALUE && now < checkedAt) reset();
+            switch (result) {
+                case FOUND -> {
+                    state = OtherFood.FOUND;
+                    checkedAt = now;
+                    nextCheckAt = now + REFRESH_TICKS;
+                    validUntil = now + EXPIRY_TICKS;
+                }
+                case NONE -> {
+                    state = OtherFood.NONE;
+                    checkedAt = now;
+                    nextCheckAt = now + REFRESH_TICKS;
+                    validUntil = now + EXPIRY_TICKS;
+                }
+                case UNKNOWN -> {
+                    // A refused budget is "not known yet", never "yes".
+                    if (state == OtherFood.FOUND || checkedAt == Long.MIN_VALUE || now >= validUntil) {
+                        state = OtherFood.UNKNOWN;
+                        validUntil = now;
+                    }
+                    checkedAt = now;
+                    nextCheckAt = now + RETRY_TICKS;
+                }
+            }
+        }
+        void reset() {
+            state = OtherFood.UNKNOWN;
+            checkedAt = Long.MIN_VALUE;
+            nextCheckAt = Long.MIN_VALUE;
+            validUntil = Long.MIN_VALUE;
+        }
+    }
+    private final LastResortFood otherFood = new LastResortFood();
     private static final int SMELL = 12, OTHER_FOOD_EVERY = 40;
     private record MealChoice(BlockPos cell, Vec3 stand, boolean ground) {}
     /** Whether the last look found it inside the pit: the arrival is a real fact, not a phase of the walk. */
@@ -164,15 +214,21 @@ public final class PitSlave {
         return List.of(Desire.offer("pit", "eat_ground", meal.cell(), mealDesire(entity.life().nutrition()), 0, Tier.URGENT,
                 () -> List.of(entity.blockPosition(), meal.cell()), () -> "last_resort=" + meal.cell()));
     }
+    /** Updates the starving non-slave's cached knowledge of other food on the server tick; offers only read it. */
+    public void clock() {
+        if (penned() || !ready() || entity.profile().houseBody() || entity.profile().dangerToYukkuri()
+                || !entity.life().faintForFood() || !entity.life().canEat()) {
+            otherFood.reset();
+            return;
+        }
+        long now = level().getGameTime();
+        if (!otherFood.due(now)) return;
+        otherFood.record(entity.life().checkOtherFood(), now);
+    }
     private boolean starvedOfAll() {
         if (!ready() || entity.profile().houseBody() || entity.profile().dangerToYukkuri() || !entity.life().faintForFood()
-                || !entity.life().canEat()) return false;
-        long now = level().getGameTime();
-        if (otherFoodAt == Long.MIN_VALUE || now - otherFoodAt >= OTHER_FOOD_EVERY || now < otherFoodAt) {
-            otherFoodAt = now;
-            otherFood = entity.life().knowsOtherFood();
-        }
-        return !otherFood;
+                || !entity.life().canEat() || entity.life().hasImmediateOtherFood()) return false;
+        return otherFood.allowsLastResort(level().getGameTime());
     }
     private List<BlockPos> smelledHeaps() {
         return Poops.near(level(), entity.blockPosition(), SMELL, 3).stream()
@@ -402,7 +458,8 @@ public final class PitSlave {
     }
 
     public void stop() {
-        phase = Phase.NONE; mode = ""; destination = null; mealStand = null; ticks = 0; walk.stop(); stayWalk.stop(); mealWalk.stop(); stayCell = null;
+        phase = Phase.NONE; mode = ""; destination = null; mealStand = null; ticks = 0; desperate = false;
+        walk.stop(); stayWalk.stop(); mealWalk.stop(); stayCell = null;
         SurfaceApproach.stopWalking(entity);
     }
 }

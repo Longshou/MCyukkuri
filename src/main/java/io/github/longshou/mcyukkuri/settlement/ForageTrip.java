@@ -31,8 +31,13 @@ import io.github.longshou.mcyukkuri.intent.TravelRetry;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.BooleanSupplier;
+import net.minecraft.world.entity.LivingEntity;
+import io.github.longshou.mcyukkuri.status.Sky;
+import io.github.longshou.mcyukkuri.status.WeatherReaction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -179,7 +184,7 @@ public final class ForageTrip extends DriveGoal {
     public void recall(String why) {
         if (outing() && phase != Phase.BACK) {
             GameplayLog.event(entity,"forage","phase={} -> BACK reason={} gathered={} carried={} home={}",phase,why,gathered,carried(),home);
-            if ("no_route".equals(why) && dest != null) pilfer.visited(dest, false);
+            if (("no_route".equals(why) || "threat_zone".equals(why)) && dest != null) pilfer.visited(dest, false);
             phase = Phase.BACK; reason = why; ticks = 0; failures = doorWait = 0; plants.stop(); pileTravel.stop(); travelWalk.stop();
             if (hunting && role == Role.CHIEF) CommonHunt.chiefRecall(entity, why);
         }
@@ -303,13 +308,13 @@ public final class ForageTrip extends DriveGoal {
         return Math.max(shortage(home) / 4.0, FamilyProvision.atHomeOf(entity).childFoodUrgency(entity));
     }
     private static boolean grass(BlockState state) { return WildFood.kind(state) == WildFood.Kind.GRASS; }
-    /** How well it likes the find at {@code pos}; 0 for grass, and for what it would not take. */
-    private double liked(BlockPos pos) {
+    /** How well it likes the find at {@code pos}; 0 for grass, and for what it would not take. Shares field checks per search. */
+    private double liked(BlockPos pos, Map<BlockPos, Boolean> seenFields, Map<BlockPos, LivingEntity> people) {
         var state = level().getBlockState(pos);
         var kind = WildFood.kind(state);
         if (kind == null || kind == WildFood.Kind.GRASS) return 0;
         var serving = WildFood.serving(state);
-        if (!entity.life().seeksFood(serving) || !pilfer.mannerAt(pos).takes()) return 0;
+        if (!entity.life().seeksFood(serving) || !pilfer.mannerAt(pos, kind, seenFields, people).takes()) return 0;
         return WildFood.liking(entity, kind, serving);
     }
 
@@ -322,6 +327,8 @@ public final class ForageTrip extends DriveGoal {
         BlockPos nearest = null, likedStand = null;
         double likedWorth = -Double.MAX_VALUE, likedLiking = 0;
         var found = new ArrayList<BlockPos>();
+        var seenFields = new HashMap<BlockPos, Boolean>();
+        var people = new HashMap<BlockPos, LivingEntity>();
         for (int dx = -12; dx <= 12; dx++) for (int dz = -12; dz <= 12; dz++) {
             int distance = dx * dx + dz * dz;
             if (distance < 36 || distance > 12 * 12 || dx * home.facing().getStepX() + dz * home.facing().getStepZ() < 0) continue;
@@ -342,7 +349,7 @@ public final class ForageTrip extends DriveGoal {
                     if (nearest == null || stand.distSqr(exit) < nearest.distSqr(exit)) nearest = stand;
                     continue;
                 }
-                double liking = liked(pos);
+                double liking = liked(pos, seenFields, people);
                 double worth = ForageChoice.worth(liking, Math.sqrt(distance), hunger);
                 if (liking > 0 && worth > likedWorth) { likedWorth = worth; likedLiking = liking; likedStand = pos; }
             }
@@ -373,6 +380,8 @@ public final class ForageTrip extends DriveGoal {
     private Patch destinationFrom(BlockPos origin, int r, ForageThreat.Threat threat) {
         var level = level(); BlockPos meadow = null, liked = null; int bestCount = 3; double bestLiked = 0, bestLiking = 0;
         var found = new ArrayList<BlockPos>();
+        var seenFields = new HashMap<BlockPos, Boolean>();
+        var people = new HashMap<BlockPos, LivingEntity>();
         for (int attempt = 0; attempt < 6; attempt++) {
             double angle = entity.getRandom().nextDouble() * Math.PI * 2, dist = r * (.5 + entity.getRandom().nextDouble() * .5);
             int x = origin.getX() + (int) Math.round(Math.cos(angle) * dist), z = origin.getZ() + (int) Math.round(Math.sin(angle) * dist);
@@ -391,7 +400,7 @@ public final class ForageTrip extends DriveGoal {
                 for (var pos : found) {
                     if (threat.excludes(entity, pos)) continue;
                     if (grass(level.getBlockState(pos))) { if ((dx & 1) == 0 && (dz & 1) == 0) count++; continue; }
-                    double liking = liked(pos);
+                    double liking = liked(pos, seenFields, people);
                     sum += liking;
                     best = Math.max(best, liking);
                 }
@@ -409,7 +418,12 @@ public final class ForageTrip extends DriveGoal {
     @Nullable private Patch gatheringGround(ShelterBlockEntity home, int shortage, boolean pressing) {
         var near = nearbyMeadow(home);
         if (near != null && near.liking() > 0) return near;
-        var known = pilfer.recall(radiusFor(shortage));
+        var known = pilfer.recall(radiusFor(shortage), pos -> level().hasChunkAt(pos)
+                && !ForageThreat.threatZone(entity, pos)
+                && !ForageGoal.tooColdToGraze(entity, pos)
+                && WeatherReaction.allowsStep(entity, pos)
+                && (!level().isRaining() || !Sky.rainOnStand(entity, pos))
+                && entity.family().allowsForageWalk(Vec3.atBottomCenterOf(pos)));
         if (known != null) return new Patch(known, 1);
         var far = chooseDestination(home, near == null ? radiusFor(shortage) : 24);
         double hunger = Math.max(ForageChoice.hunger(entity.life().nutrition()), storeNeed(home));
@@ -714,14 +728,21 @@ public final class ForageTrip extends DriveGoal {
             default -> { }
         }
     }
-    /** On the way it takes in what grows about it, and remembers the good places. */
+    /** On the way it takes in what grows about it, within the search budget, and remembers safe good places it actually sees. */
     private void glance() {
+        if (!SearchBudget.take(level(), entity, Purpose.FORAGE_TRIP)) return;
         var found = new ArrayList<BlockPos>();
         var centre = entity.blockPosition();
+        var level = level();
         for (int dx = -GLANCE; dx <= GLANCE; dx++) for (int dz = -GLANCE; dz <= GLANCE; dz++)
-            if (level().hasChunkAt(centre.getX() + dx, centre.getZ() + dz))
-                WildFood.column(level(), centre.getX() + dx, centre.getZ() + dz, centre.getY(), found::add);
-        pilfer.note(pilfer.rank(found, GLANCE, false).finds());
+            if (level.hasChunkAt(centre.getX() + dx, centre.getZ() + dz))
+                WildFood.column(level, centre.getX() + dx, centre.getZ() + dz, centre.getY(), pos -> {
+                    var kind = WildFood.kind(level.getBlockState(pos));
+                    if (kind != null && kind != WildFood.Kind.GRASS && Senses.sees(entity, pos, Cue.Need.FOOD)) found.add(pos);
+                });
+        if (found.isEmpty()) return;
+        var safe = ForageThreat.plantSites(entity, found).toList();
+        if (!safe.isEmpty()) pilfer.note(pilfer.rank(safe, GLANCE, false).finds());
     }
     private double horizontal(BlockPos pos) { return Math.sqrt(Math.max(0, entity.distanceToSqr(Vec3.atBottomCenterOf(pos)) - Math.pow(entity.getY() - pos.getY(), 2))); }
     /** Stepwise travel through the shared dry-leg walker, with failure handling kept at the boundary. */

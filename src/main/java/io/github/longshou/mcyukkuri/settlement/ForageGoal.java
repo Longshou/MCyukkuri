@@ -140,8 +140,29 @@ public final class ForageGoal extends DriveGoal {
     /** A parent not yet hungry herself leaves the plants to the meal she owes her hungry child (below 40 her own hunger wins). */
     private boolean feedsChildFirst() { return entity.life().nutrition() >= 40 && entity.family().hasChildAwaitingFeed(); }
     /** A plant out in the cold is not worth leaving a warm place for unless the body is truly hungry (below 30 it goes out anyway). */
-    private boolean tooColdToGraze(BlockPos plant) {
+    private boolean tooColdToGraze(BlockPos plant) { return tooColdToGraze(entity, plant); }
+    static boolean tooColdToGraze(YukkuriEntity entity, BlockPos plant) {
         return entity.life().nutrition() >= 30 && entity.life().temperature().sample(plant).felt() < YukkuriConfig.COLD_THRESHOLD.get();
+    }
+    /** A remembered food place passes the same danger, cold, rain and young-range checks as a seen one. */
+    private boolean allowedKnown(BlockPos spot) {
+        if (!level().hasChunkAt(spot)) return false;
+        var at = diet().stand(entity, spot);
+        if (at == null) at = spot;
+        var foot = Vec3.atBottomCenterOf(at);
+        return !ForageThreat.threatZone(entity, spot)
+                && !ForageThreat.threatZone(entity, at)
+                && !tooColdToGraze(at)
+                && WeatherReaction.allowsStep(entity, at)
+                && TravelRange.babyDestination(entity, at)
+                && entity.family().allowsForageWalk(foot)
+                && (entity.life().nutrition() < HungerDrive.URGENT || entity.family().allowsIdleWalk(foot))
+                && (!level().isRaining() || !Sky.rainOnStand(entity, at));
+    }
+    private boolean dangerAt(BlockPos spot) {
+        if (ForageThreat.threatZone(entity, spot)) return true;
+        var at = level().hasChunkAt(spot) ? diet().stand(entity, spot) : null;
+        return at != null && ForageThreat.threatZone(entity, at);
     }
     private boolean yieldsToMarch() {
         return entity.life().nutrition() >= 30 && entity.settlement().familyMarching();
@@ -476,7 +497,7 @@ public final class ForageGoal extends DriveGoal {
         if (target != null && tooColdToGraze(stand)) target = null;
         if (diet() == Diet.ORDINARY && !entity.family().keepsToParent()) {
             var pilfer = entity.forageTrip().pilfer();
-            var spot = pilfer.recall(ForageChoice.FAR);
+            var spot = pilfer.recall(ForageChoice.FAR, this::allowedKnown);
             // What it remembers is weighed against the grass at its feet.
             if (spot != null && (target == null || pilfer.betterThan(spot, target))) {
                 if (spot.closerThan(entity.blockPosition(), ARRIVED)) pilfer.visited(spot, true);
@@ -486,7 +507,7 @@ public final class ForageGoal extends DriveGoal {
                 }
             }
         }
-        scanMissed = target == null;
+        scanMissed = target == null && known == null;
     }
     private void beginPrepared() {
         running = true; finished = false; parked = 0; attendingHolder = false; walkStart = entity.position(); faceHold.reset();
@@ -605,11 +626,15 @@ public final class ForageGoal extends DriveGoal {
     private void goToKnown() {
         var pilfer = entity.forageTrip().pilfer();
         boolean arrived = known.closerThan(entity.blockPosition(), ARRIVED);
+        if (!arrived && !allowedKnown(known)) {
+            if (dangerAt(known)) pilfer.visited(known, false);
+            known = null; searchSpot = null; entity.getNavigation().stop();
+            return;
+        }
         if (!arrived && !entity.getNavigation().isDone() && known.equals(searchSpot)) { lookAbout(); return; }
         if (!arrived && elapsed % 10 != 1) return;
         double distance = Math.sqrt(entity.blockPosition().distSqr(known));
-        if (!arrived && distance < knownNearest - 1 && !ForageThreat.threatZone(entity, known)
-                && entity.life().navigate(known, searchSpeed(), false)) {
+        if (!arrived && distance < knownNearest - 1 && entity.life().navigate(known, searchSpeed(), false)) {
             knownNearest = distance;
             searchSpot = known;
             GameplayLog.limited(entity, "forage", "known_place", 200, "to remembered food source={} nutrition={}",

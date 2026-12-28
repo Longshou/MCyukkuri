@@ -31,7 +31,9 @@ import io.github.longshou.mcyukkuri.settlement.SettlementData;
 import io.github.longshou.mcyukkuri.settlement.FoundShelter;
 import io.github.longshou.mcyukkuri.settlement.GarbageSearch;
 import io.github.longshou.mcyukkuri.settlement.Diet;
+import io.github.longshou.mcyukkuri.settlement.ForageThreat;
 import io.github.longshou.mcyukkuri.settlement.Grazing;
+import io.github.longshou.mcyukkuri.settlement.PitSlave;
 import io.github.longshou.mcyukkuri.settlement.ShelterBlock;
 import io.github.longshou.mcyukkuri.settlement.ShelterBlockEntity;
 import io.github.longshou.mcyukkuri.human.GarbageBinBlockEntity;
@@ -2059,6 +2061,10 @@ public final class YukkuriLife {
             if (place != null) wantAt(place, out, Want.MEAL, why, band(nutrition), true);
             else if (doing == null && (plan != null || EventHooks.canEntityGrief(level(), entity) && !refusedServingAtReach().isEmpty()))
                 want(out, Want.MEAL, why, band(nutrition), plan != null);
+            else if (doing == null && EventHooks.canEntityGrief(level(), entity)) {
+                var host = entity.forageTrip().pilfer().picnicToAsk(reach);
+                if (entity.forageTrip().pilfer().canAsk(host)) want(out, Want.MEAL, "picnic_ask", band(nutrition), false, host.getUUID());
+            }
         }
         if (!EventHooks.canEntityGrief(level(), entity)) return;
         if (nutrition < 30 && canEat() && level().getGameTime() >= cropSearchAfter && Grazing.streetForager(entity)) {
@@ -2255,23 +2261,34 @@ public final class YukkuriLife {
     /** The meal within {@code reach} blocks: one pass in the species' own order (taste, then nearness) over the portions it can see; the first one
      *  it can really walk to is the meal, else a bowl, else, with nothing else to do, a pane to press at. Reads only, so the offer can ask it;
      *  null when there is nothing to go to. */
-    /**
-     * Whether it knows of anything else to eat: what it carries, its home's store, food it sees or smells lying, in a bowl, in a
-     * hand, or growing where it could go. Read by the last resort (settlement/PitSlave), which never comes before any of them.
-     */
-    public boolean knowsOtherFood() {
+    /** O(1) read of food already held in the mouth or stored in a usable home shelter (no scan, no budget, no log). */
+    public boolean hasImmediateOtherFood() {
         if (meal.ownLoadFeeds()) return true;
         var shelter = entity.habitat().shelter();
-        if (shelter != null && shelter.usable(entity) && shelter.food() > 0) return true;
+        return shelter != null && shelter.usable(entity) && shelter.food() > 0;
+    }
+
+    /**
+     * Budgeted check of whether anything else to eat is held, stored, remembered, seen, or growing where it could go.
+     * Called from the running clock only (never from {@code offers()}); a refused budget returns {@link PitSlave.OtherFood#UNKNOWN}.
+     */
+    public PitSlave.OtherFood checkOtherFood() {
+        if (hasImmediateOtherFood()) return PitSlave.OtherFood.FOUND;
         int reach = TravelRange.search(entity, 12);
-        if (mealPlan(reach) != null) return true;
         for (var player : level().players())
             if (!player.isSpectator() && entity.distanceToSqr(player) <= reach * reach && seeksOfferedFood(player)
-                    && Senses.sees(entity, player, Cue.Need.FOOD)) return true;
+                    && Senses.sees(entity, player, Cue.Need.FOOD)) return PitSlave.OtherFood.FOUND;
+        if (entity.profile().diet() == Diet.ORDINARY
+                && entity.forageTrip().pilfer().recall(reach, pos -> level().hasChunkAt(pos)
+                        && !ForageThreat.threatZone(entity, pos)
+                        && (!level().isRaining() || !Sky.rainOnStand(entity, pos))) != null)
+            return PitSlave.OtherFood.FOUND;
+        // Checking routes and plants costs the shared search budget; until it has looked, it does not know.
+        if (!io.github.longshou.mcyukkuri.world.SearchBudget.take(level(), entity, io.github.longshou.mcyukkuri.world.SearchBudget.Purpose.FORAGE))
+            return PitSlave.OtherFood.UNKNOWN;
+        if (mealPlan(reach) != null) return PitSlave.OtherFood.FOUND;
         var diet = entity.profile().diet();
-        if (!diet.picks()) return false;
-        // Looking over the plants costs the shared search budget; until it has looked, it does not know there is nothing.
-        if (!io.github.longshou.mcyukkuri.world.SearchBudget.take(level(), entity, io.github.longshou.mcyukkuri.world.SearchBudget.Purpose.FORAGE)) return true;
+        if (!diet.picks()) return PitSlave.OtherFood.NONE;
         var plants = new ArrayList<BlockPos>();
         var centre = entity.blockPosition();
         for (int dx = -reach; dx <= reach; dx++) for (int dz = -reach; dz <= reach; dz++)
@@ -2280,7 +2297,7 @@ public final class YukkuriLife {
         return finds.stream().limit(6).anyMatch(plant -> {
             var stand = diet.stand(entity, plant);
             return stand != null && reachable(stand, false);
-        });
+        }) ? PitSlave.OtherFood.FOUND : PitSlave.OtherFood.NONE;
     }
 
     /** Food of its own lies right by it: it eats that before it asks anyone for theirs. */
@@ -2340,7 +2357,11 @@ public final class YukkuriLife {
         targetFood = null;
         if (plan == null) {
             targetBlock = null;
-            if (EventHooks.canEntityGrief(level(), entity)) refuseReachableServing();
+            if (EventHooks.canEntityGrief(level(), entity)) {
+                refuseReachableServing();
+                var pilfer = entity.forageTrip().pilfer();
+                pilfer.ask(pilfer.picnicToAsk(TravelRange.search(entity, 8)));
+            }
             return false;
         }
         if (plan.glassFood() == null) {

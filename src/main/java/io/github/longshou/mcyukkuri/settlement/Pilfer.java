@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.settlement;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.human.Custody;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
+import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.ArrayList;
@@ -10,6 +11,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -145,14 +147,14 @@ public final class Pilfer {
         return spots.stream().filter(spot -> spot.pos().closerThan(pos, SAME_SPOT)).findFirst().orElse(null);
     }
 
-    /** The remembered place most worth going to within {@code reach} of where it stands now, or null. */
-    @Nullable public BlockPos recall(double reach) {
+    /** The remembered place most worth going to within {@code reach} that satisfies {@code allowed}, or null. */
+    @Nullable public BlockPos recall(double reach, Predicate<BlockPos> allowed) {
         long now = level().getGameTime();
         double hunger = hunger();
         BlockPos best = null;
         double bestWorth = 0;
         for (var spot : spots) {
-            if (spot.from() > now || spot.until() <= now || entity.life().avoidsField(spot.pos())) continue;
+            if (spot.from() > now || spot.until() <= now || entity.life().avoidsField(spot.pos()) || !allowed.test(spot.pos())) continue;
             double distance = Math.sqrt(entity.blockPosition().distSqr(spot.pos()));
             if (distance > reach || !ForageChoice.goes(spot.liking(), distance, hunger)) continue;
             double worth = ForageChoice.worth(spot.liking(), distance, hunger);
@@ -211,7 +213,16 @@ public final class Pilfer {
 
     /** What it does about the field at {@code pos}: FREE when the field is nobody's. */
     public ForageChoice.Manner mannerAt(BlockPos pos) {
-        return WildFood.owned(level(), pos) ? manner(personBy(pos) != null) : ForageChoice.Manner.FREE;
+        var kind = WildFood.kind(level().getBlockState(pos));
+        return kind == null ? ForageChoice.Manner.FREE : mannerAt(pos, kind, new HashMap<>(), new HashMap<>());
+    }
+
+    /** As {@link #mannerAt(BlockPos)}, sharing field ownership and visible-person lookups across one search. */
+    ForageChoice.Manner mannerAt(BlockPos pos, WildFood.Kind kind, Map<BlockPos, Boolean> seenFields, Map<BlockPos, LivingEntity> people) {
+        if (!kind.field() || !WildFood.owned(level(), pos, kind, seenFields)) return ForageChoice.Manner.FREE;
+        var cell = new BlockPos(pos.getX() >> 2, pos.getY(), pos.getZ() >> 2);
+        var person = people.computeIfAbsent(cell, ignored -> personBy(pos));
+        return manner(person != null);
     }
 
     /** The person whose picnic {@code item} lies on, or null: only a free body minds whose food it is. */
@@ -229,12 +240,18 @@ public final class Pilfer {
 
     /** The host this body would ask for some: one whose food it sees lying within {@code reach}, wants, and will not just take. */
     @Nullable public HumanNpc picnicToAsk(double reach) {
+        if (!entity.status().identity().free()) return null;
         for (var item : level().getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(reach, 3, reach),
-                item -> item.isAlive() && entity.life().seeksFood(item.getItem()) && picnicHost(item) != null && Senses.sees(entity, item))) {
+                item -> item.isAlive() && entity.life().seeksFood(item.getItem()) && Senses.sees(entity, item, Cue.Need.FOOD))) {
             var host = picnicHost(item);
-            if (manner(Senses.sees(entity, host)) == ForageChoice.Manner.ASK) return host;
+            if (host != null && manner(Senses.sees(entity, host)) == ForageChoice.Manner.ASK) return host;
         }
         return null;
+    }
+
+    /** Whether this body can politely ask {@code person} now (read-only check matching {@link #ask}). */
+    public boolean canAsk(@Nullable LivingEntity person) {
+        return person != null && person.isAlive() && level().getGameTime() - askedAt >= 2400 && Senses.sees(entity, person);
     }
 
     /** A portion of a picnic is in this mouth: theirs, declared or regretted and minded like a field's. */
@@ -277,12 +294,11 @@ public final class Pilfer {
 
     /** A decent body that left food because somebody is there asks them for some, now and then. The answer is theirs. */
     public void ask(@Nullable LivingEntity person) {
-        long now = level().getGameTime();
-        if (person == null || !person.isAlive() || now - askedAt < 2400 || !Senses.sees(entity, person)) return;
+        if (!canAsk(person)) return;
         entity.getLookControl().setLookAt(person, 30, 30);
         if (!entity.speakCue("forage_ask_field", null, 2)) return;
         // Asked only once the words were heard.
-        askedAt = now;
+        askedAt = level().getGameTime();
         GameplayLog.event(entity, "forage", "asked for food person={} nutrition={}", person.getUUID(), entity.life().nutrition());
     }
 
