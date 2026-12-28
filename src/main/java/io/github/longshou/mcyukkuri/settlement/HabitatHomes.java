@@ -444,7 +444,7 @@ final class HabitatHomes {
     // ---- vagrants: look for a home, scrape one into soft ground, or move on
     /** A grown individual without a home: it recognises one in reach, otherwise digs a hollow into a soil face nearby, otherwise wanders on. */
     boolean vagrantWanted() {
-        return o.vagrant()&&EventHooks.canEntityGrief(level(),o.entity())
+        return o.vagrant()&&!o.entity().settlement().waitingForEvictedKin()&&EventHooks.canEntityGrief(level(),o.entity())
                 &&o.entity().life().nutrition()>=35&&o.entity().life().energy()>=30&&!level().isNight();
     }
     /** What a vagrant could set about now. The target is already found by the look; {@code begin} commits it. */

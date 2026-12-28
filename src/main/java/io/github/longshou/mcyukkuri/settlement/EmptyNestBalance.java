@@ -196,6 +196,26 @@ public final class EmptyNestBalance {
         };
     }
 
+    /** Whether a previous resident keeps its existing bed slot when the nest changes hands to {@code winner}. */
+    public static boolean keepResidentOnTakeOver(boolean isWinner, boolean relatedToWinner,
+                                                 boolean knownDead, boolean validSlot) {
+        return !isWinner && relatedToWinner && !knownDead && validSlot;
+    }
+
+    /** Whether a displaced member perceiving no intruder and only its own kin/mates in an unsealed den may settle again. */
+    public static boolean reclaimOwnFamilyDen(boolean perceivesOwnKinOrMouth, boolean sealed,
+                                              boolean hasResidents, boolean perceivesIntruder,
+                                              boolean allResidentsRelated) {
+        return perceivesOwnKinOrMouth && !sealed && hasResidents && !perceivesIntruder && allResidentsRelated;
+    }
+
+    /** Whether an absent adult kin/mate still addressed at {@code oldDen} should delay eviction migration (even with no group). */
+    public static boolean isUnawareKinAtOldDen(boolean inAwareList, boolean aliveAdultWildFree,
+                                               boolean sameOrNoGroup, boolean isKinOrMate,
+                                               boolean atOldDen) {
+        return !inAwareList && aliveAdultWildFree && sameOrNoGroup && isKinOrMate && atOldDen;
+    }
+
     /** Re-evaluated from persisted eviction loss memory and group state (no saved pending bridge flag). */
     public static boolean shouldRetryEvictionMigration(boolean adultWildHomeless, boolean simpleGroupNotMoving,
                                                        boolean calmAndAwake, boolean retryDue,

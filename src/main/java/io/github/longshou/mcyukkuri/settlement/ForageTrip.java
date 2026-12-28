@@ -606,6 +606,14 @@ public final class ForageTrip extends DriveGoal {
                     finish(false);
                     return;
                 }
+                if (DenTakeover.perceivesOnlyOwnFamily(entity, displaced) && entity.habitat().choose(displaced)) {
+                    if (!load().isEmpty() && !entity.habitat().absorbForageLoad()) putDownLoad();
+                    entity.habitat().clearDiscoveredTakeover();
+                    GameplayLog.event(entity, "habitat", "den reclaimed own_family den={}", displaced.getBlockPos().toShortString());
+                    reason = "own_family";
+                    finish(false);
+                    return;
+                }
             } else {
                 giveUp("home_lost");
                 return;

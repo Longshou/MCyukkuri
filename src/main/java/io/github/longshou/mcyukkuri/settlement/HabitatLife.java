@@ -578,6 +578,17 @@ public final class HabitatLife {
         var out=new ArrayList<Plan>();
         var value=shelter();boolean housed=value!=null&&value.usable(entity);
         if(!housed&&displacedAtHome(value)&&!takeoverDiscovered(value)) {
+            if(DenTakeover.perceivesOnlyOwnFamily(entity,value)) {
+                out.add(plan("rejoin_home",value.getBlockPos(),
+                        ()->displacedAtHome(shelter())&&DenTakeover.perceivesOnlyOwnFamily(entity,shelter()),
+                        ()->{
+                            var den=shelter();
+                            if(den==null||!choose(den))return false;
+                            clearDiscoveredTakeover();
+                            GameplayLog.event(entity,"habitat","den reclaimed own_family den={}",den.getBlockPos().toShortString());
+                            return true;
+                        }));
+            }
             addRest(out,null);
             return out;
         }

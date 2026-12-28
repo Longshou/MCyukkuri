@@ -153,4 +153,32 @@ final class EmptyNestBalanceTest {
         assertFalse(EmptyNestBalance.shouldRetryEvictionMigration(true, true, true, true, 5000L, 5001L, 6000L));
         assertFalse(EmptyNestBalance.shouldRetryEvictionMigration(true, true, true, true, 5000L, 4000L, 5000L + EmptyNestBalance.EVICTED_AVOID_TICKS));
     }
+
+    @Test
+    void repairAKeepKinBedSlotAndReclaimOwnFamilyDen() {
+        // Kin/mate keeps an existing valid bed slot across takeover; winner is re-claimed fresh, strangers and dead bodies are dropped.
+        assertTrue(EmptyNestBalance.keepResidentOnTakeOver(false, true, false, true));
+        assertFalse(EmptyNestBalance.keepResidentOnTakeOver(true, true, false, true));
+        assertFalse(EmptyNestBalance.keepResidentOnTakeOver(false, false, false, true));
+        assertFalse(EmptyNestBalance.keepResidentOnTakeOver(false, true, true, true));
+        assertFalse(EmptyNestBalance.keepResidentOnTakeOver(false, true, false, false));
+
+        // Displaced returning member settles again only when unsealed, non-empty, no intruder, and every resident is kin/mate.
+        assertTrue(EmptyNestBalance.reclaimOwnFamilyDen(true, false, true, false, true));
+        assertFalse(EmptyNestBalance.reclaimOwnFamilyDen(false, false, true, false, true));
+        assertFalse(EmptyNestBalance.reclaimOwnFamilyDen(true, true, true, false, true));
+        assertFalse(EmptyNestBalance.reclaimOwnFamilyDen(true, false, false, false, true));
+        assertFalse(EmptyNestBalance.reclaimOwnFamilyDen(true, false, true, true, true));
+        assertFalse(EmptyNestBalance.reclaimOwnFamilyDen(true, false, true, false, false));
+    }
+
+    @Test
+    void repairBUngroupedCoupleWaitsForAbsentKinAtOldDen() {
+        assertTrue(EmptyNestBalance.isUnawareKinAtOldDen(false, true, true, true, true));
+        assertFalse(EmptyNestBalance.isUnawareKinAtOldDen(true, true, true, true, true));
+        assertFalse(EmptyNestBalance.isUnawareKinAtOldDen(false, false, true, true, true));
+        assertFalse(EmptyNestBalance.isUnawareKinAtOldDen(false, true, false, true, true));
+        assertFalse(EmptyNestBalance.isUnawareKinAtOldDen(false, true, true, false, true));
+        assertFalse(EmptyNestBalance.isUnawareKinAtOldDen(false, true, true, true, false));
+    }
 }

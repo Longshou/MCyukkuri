@@ -16,6 +16,7 @@ import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.season.Season;
 import io.github.longshou.mcyukkuri.season.Seasons;
+import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.PlacedTreasureEntity;
 import io.github.longshou.mcyukkuri.status.Identity;
 import io.github.longshou.mcyukkuri.intent.Chooser;
@@ -34,6 +35,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import io.github.longshou.mcyukkuri.status.StatusEvents;
 import io.github.longshou.mcyukkuri.status.YukkuriStatus;
@@ -285,7 +287,7 @@ public final class SettlementLife {
                     entity.family().adult() && entity.habitat().wildLiver() && entity.habitat().address() == null,
                     Migration.isSimple(group) && !Migration.moving(group),
                     !entity.isPanicking() && !entity.life().isSleeping(),
-                    now >= group.migrateRetry && !hasUnawareAdultAtOldDen(level(), group, group.center, List.of(entity)),
+                    now >= group.migrateRetry && !hasUnawareAdultAtOldDen(level(), group, group.center, List.of(entity), true),
                     entity.habitat().lastDenLossAt(),
                     group.commons.settledAt,
                     now)) {
@@ -502,19 +504,74 @@ public final class SettlementLife {
         Migration.start(entity, household, false);
     }
 
-    private static boolean hasUnawareAdultAtOldDen(ServerLevel level, SettlementData.Group group,
-                                                   BlockPos oldDen, List<YukkuriEntity> aware) {
-        if (group == null || oldDen == null) return false;
-        for (var member : Migration.members(level, group)) {
-            if (!aware.contains(member) && member.family().adult() && oldDen.equals(member.habitat().address())) return true;
+    private static boolean kinOrMate(FamilyData families, YukkuriEntity a, YukkuriEntity b) {
+        return families.socialKin(a.getUUID(), b.getUUID()) || Bonds.eitherMate(a, b);
+    }
+
+    /** True while this evicted adult waits near its lost den for an absent adult kin/mate still addressed there. */
+    boolean waitingForEvictedKin() {
+        var group = group();
+        if (group == null || !entity.family().adult() || !entity.habitat().wildLiver() || entity.habitat().address() != null)
+            return false;
+        if (!Migration.isSimple(group) || Migration.moving(group)) return false;
+        long now = level().getGameTime();
+        long loss = entity.habitat().lastDenLossAt();
+        if (loss <= 0L || loss < group.commons.settledAt || now - loss >= EmptyNestBalance.EVICTED_AVOID_TICKS) return false;
+        return hasUnawareAdultAtOldDen(level(), group, group.center, List.of(entity), true);
+    }
+
+    private static boolean hasUnawareAdultAtOldDen(ServerLevel level, @Nullable SettlementData.Group group,
+                                                   BlockPos oldDen, List<YukkuriEntity> aware,
+                                                   boolean includeDisplaced) {
+        if (oldDen == null) return false;
+        var anchors = new ArrayList<YukkuriEntity>(aware);
+        if (group != null) {
+            for (var member : Migration.members(level, group)) {
+                if (!aware.contains(member) && member.family().adult()
+                        && (oldDen.equals(member.habitat().address())
+                                || includeDisplaced && member.habitat().displacedAtHome(member.habitat().shelter())))
+                    return true;
+                if (!anchors.contains(member)) anchors.add(member);
+            }
+        }
+        var families = FamilyData.get(level);
+        var nearby = level.getEntitiesOfClass(YukkuriEntity.class, new AABB(oldDen).inflate(96, 32, 96),
+                y -> y.isAlive() && y.family().adult() && y.habitat().wildLiver() && y.status().identity().free());
+        for (var other : nearby) {
+            boolean sameOrNoGroup = other.settlement().group() == null
+                    || group != null && group.id.equals(other.settlement().groupId());
+            boolean atOldDen = oldDen.equals(other.habitat().address())
+                    || includeDisplaced && other.habitat().displacedAtHome(other.habitat().shelter());
+            if (!atOldDen) continue;
+            boolean isKinOrMate = anchors.stream().anyMatch(anchor -> anchor != other && kinOrMate(families, anchor, other));
+            if (EmptyNestBalance.isUnawareKinAtOldDen(aware.contains(other), true, sameOrNoGroup, isKinOrMate, true))
+                return true;
         }
         return false;
+    }
+
+    @Nullable
+    private static SettlementData.Group findWaitingEvictionGroup(ServerLevel level, BlockPos oldDen, YukkuriEntity leader) {
+        var families = FamilyData.get(level);
+        long now = level.getGameTime();
+        for (var other : level.getEntitiesOfClass(YukkuriEntity.class, new AABB(oldDen).inflate(96, 32, 96),
+                y -> y != leader && y.isAlive() && y.family().adult() && y.habitat().wildLiver() && y.habitat().address() == null)) {
+            var group = other.settlement().group();
+            if (group == null || !Migration.isSimple(group) || Migration.moving(group) || !oldDen.equals(group.center)) continue;
+            long loss = other.habitat().lastDenLossAt();
+            if (loss > 0L && loss >= group.commons.settledAt && now - loss < EmptyNestBalance.EVICTED_AVOID_TICKS
+                    && kinOrMate(families, leader, other)) {
+                return group;
+            }
+        }
+        return null;
     }
 
     /**
      * Triggers household migration after losing a burrow (never migrates a FOREST settlement or BANDITS gang).
      * When the leader is still panicking or asleep (or a search is deferred), {@link #tick()} re-evaluates from
-     * persisted loss memory once calm and awake; if an absent adult kin still thinks {@code oldDen} is home, wait.
+     * persisted loss memory once calm and awake; if an absent adult kin (grouped or ungrouped) still thinks
+     * {@code oldDen} is home, wait nearby before moving off together.
      */
     static void evictedAndMigrate(BlockPos oldDen, List<YukkuriEntity> household) {
         YukkuriEntity leader = null;
@@ -528,18 +585,21 @@ public final class SettlementLife {
         var existing = leader.settlement().group();
         if (existing != null && !Migration.isSimple(existing)) return;
         if (existing == null) {
-            var data = SettlementData.get(level);
-            var group = new SettlementData.Group(ModRandom.identity(leader.getRandom()), SettlementData.Kind.FAMILY, oldDen.immutable(), null);
-            group.commons.settledAt = level.getGameTime();
-            data.add(group);
+            existing = findWaitingEvictionGroup(level, oldDen, leader);
+            if (existing == null) {
+                var data = SettlementData.get(level);
+                var group = new SettlementData.Group(ModRandom.identity(leader.getRandom()), SettlementData.Kind.FAMILY, oldDen.immutable(), null);
+                group.commons.settledAt = level.getGameTime();
+                data.add(group);
+                existing = group;
+            }
             for (var member : household) {
                 if (member.isAlive() && member.settlement().group() == null && member.status().identity().free())
-                    member.settlement().join(group);
+                    member.settlement().join(existing);
             }
-            existing = group;
         }
         if (!Migration.isSimple(existing) || Migration.moving(existing)) return;
-        if (hasUnawareAdultAtOldDen(level, existing, oldDen, household)) {
+        if (hasUnawareAdultAtOldDen(level, existing, oldDen, household, false)) {
             GameplayLog.event(leader, "settlement", "eviction migration deferred reason=unaware_kin_at_old_den group={} old={}",
                     existing.id, oldDen.toShortString());
             return;

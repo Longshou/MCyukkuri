@@ -88,6 +88,23 @@ public final class DenTakeover {
         return EmptyNestBalance.perceivesTakeoverAtDen(seesScreen, perceivesOccupants, insideWithStrangers);
     }
 
+    /** True when a displaced member near or seeing into {@code den} finds only its own kin/mates (no strangers or screen). */
+    public static boolean perceivesOnlyOwnFamily(YukkuriEntity viewer, ShelterBlockEntity den) {
+        if (den == null || den.isRemoved() || !(viewer.level() instanceof ServerLevel level)) return false;
+        var mouth = Vec3.atCenterOf(den.entrance());
+        boolean nearMouthOrInside = den.holds(viewer) || viewer.distanceToSqr(mouth) <= 9;
+        boolean seesKin = viewer.distanceToSqr(mouth) <= 100 && den.residentIds().stream()
+                .anyMatch(id -> !id.equals(viewer.getUUID()) && den.related(viewer.getUUID(), id)
+                        && level.getEntity(id) instanceof YukkuriEntity r && r.isAlive() && Senses.sees(viewer, r));
+        boolean allRelated = den.residentIds().stream().allMatch(id -> den.related(viewer.getUUID(), id));
+        return EmptyNestBalance.reclaimOwnFamilyDen(
+                nearMouthOrInside || seesKin,
+                DenBarrier.sealed(den),
+                !den.residentIds().isEmpty(),
+                perceivesIntruder(viewer, den),
+                allRelated);
+    }
+
     /** Perceived extra adult allies backing {@code body} (same group, mate, or social kin within sight). */
     public static int countVisibleAllies(YukkuriEntity body, ShelterBlockEntity den) {
         if (!(body.level() instanceof ServerLevel level)) return 0;

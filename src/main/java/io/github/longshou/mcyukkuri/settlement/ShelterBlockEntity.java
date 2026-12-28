@@ -214,7 +214,17 @@ public final class ShelterBlockEntity extends BlockEntity {
         }
         var savedResidents = new LinkedHashMap<>(residents);
         residents.clear();
+        for (var entry : savedResidents.entrySet()) {
+            var prevId = entry.getKey();
+            int slot = entry.getValue();
+            boolean knownDead = server.getEntity(prevId) instanceof YukkuriEntity prev && !prev.isAlive();
+            if (EmptyNestBalance.keepResidentOnTakeOver(
+                    prevId.equals(winner.getUUID()), related(winner.getUUID(), prevId), knownDead, slot >= 0 && slot < beds().size())) {
+                residents.put(prevId, slot);
+            }
+        }
         if (!winner.habitat().choose(this)) {
+            residents.clear();
             residents.putAll(savedResidents);
             return false;
         }
@@ -491,9 +501,12 @@ public final class ShelterBlockEntity extends BlockEntity {
     }
 
     boolean related(UUID a, UUID b) {
+        if (a.equals(b)) return true;
         var family = FamilyData.get((ServerLevel)level);
-        var person = family.person(a);
-        return a.equals(b) || family.socialKin(a, b) || person != null && b.equals(person.partner());
+        if (family.socialKin(a, b)) return true;
+        var personA = family.person(a);
+        var personB = family.person(b);
+        return personA != null && b.equals(personA.partner()) || personB != null && a.equals(personB.partner());
     }
 
     private boolean claimFound(YukkuriEntity entity) {
