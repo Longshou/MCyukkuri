@@ -236,4 +236,12 @@ class PerceptionMathTest {
         assertEquals(64.90, Hearing.soundY(64.0, 1.80), 1e-9);
         assertTrue(Hearing.soundY(64.0, 0.0) > 64.0, "even a flat item clears the supporting floor plane");
     }
+
+    @Test void openShaftRouteAvoidsDiagonalPitWallButNeverWorsensDirectPath() {
+        assertEquals(0, Hearing.shaftLayers(6, 0, 0), "clear pit mouth and rim let calls carry unobstructed");
+        assertEquals(2, Hearing.shaftLayers(6, 1, 1), "roofed or walled bends still muffle calls");
+        assertEquals(1, Hearing.shaftLayers(1, 3, 2), "bend never makes hearing worse than the direct ray");
+        assertEquals(0, Hearing.shaftLayers(-1, 2, 2), "negative inputs clamp at zero");
+        assertEquals(0, Hearing.shaftLayers(4, -2, 0), "negative leg layers clamp at zero");
+    }
 }

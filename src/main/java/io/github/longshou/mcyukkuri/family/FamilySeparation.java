@@ -119,12 +119,13 @@ final class FamilySeparation {
         var seen = count.memory().entry(id);
         var episode = count.episode(id);
         int fan = FamilyDutyMath.searchWaypoints(p.attachment(), p.selfControl());
+        double radius = FamilyDutyMath.searchRadius(KinAbsence.SEARCH_RADIUS, episode.worry, searchLimit(), p.exploreMultiplier());
+        double reach = Math.max(FamilyLife.FAMILY_SEARCH_RANGE, radius);
         for (int tried = 0; tried <= fan; tried++) {
             int idx = episode.places + tried;
-            var offset = FamilyDutyMath.searchPlace(seen.heading(), idx, fan, FamilyDutyMath.searchSpread(p.intelligence()),
-                    KinAbsence.SEARCH_RADIUS * p.exploreMultiplier());
+            var offset = FamilyDutyMath.searchPlace(seen.heading(), idx, fan, FamilyDutyMath.searchSpread(p.intelligence()), radius);
             var at = offset == null ? FamilyProvision.entranceStand(e) : SurfaceApproach.floor(e, seen.lastPos().add(offset[0], 0, offset[1]));
-            if (at != null && FamilyLife.withinSearch(e, at) && SurfaceApproach.canApproach(e, at)) {
+            if (at != null && FamilyLife.withinSearch(e, at, reach) && SurfaceApproach.canApproach(e, at)) {
                 // Keep pointing at this waypoint until the parent actually checks or fails it, so mid-walk interruption resumes here.
                 episode.places = idx;
                 return at;

@@ -47,7 +47,7 @@ public final class LonelinessSeekGoal extends DriveGoal {
     private static final int MAX_ATTEMPTS = 32;
     private static final int MAX_STAND_PROBES = 4;
     private static final double STATIC_ARRIVE = 2.5;
-    private static final double HOME_MIN_DIST = 4.0;
+    private static final double HOME_MIN_DIST = 6.0;
     private static final double RETARGET_DRIFT_SQ = 0.75 * 0.75;
     private static final String HOME_KEY = "seek:home";
 
@@ -86,8 +86,8 @@ public final class LonelinessSeekGoal extends DriveGoal {
         }
         return !owner.level().isClientSide && owner.isAlive() && !owner.inert() && !owner.isPassenger()
                 && owner.family().age() < GrowthTiming.ADULT_START && !owner.family().awaitingLanding()
-                && !owner.mind().nonYukkuri()
-                && !owner.life().isSleeping() && !owner.life().hasUrgentNeed()
+                && (!owner.mind().nonYukkuri() || owner.mind().seeksInFrenzy())
+                && !owner.life().isSleeping() && (owner.mind().inFrenzy() || !owner.life().hasUrgentNeed())
                 && !owner.isPanicking() && !owner.isCommandPlaying() && !owner.operations().active()
                 && !owner.family().active() && !owner.duty().claimed() && !owner.pet().care().walk().towed()
                 && !owner.body().dying() && !owner.grieving() && !owner.waterDistress().active();

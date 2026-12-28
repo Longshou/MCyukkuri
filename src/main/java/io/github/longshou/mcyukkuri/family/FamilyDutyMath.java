@@ -44,6 +44,11 @@ public final class FamilyDutyMath {
     }
 
     public static double searchSpread(int intelligence) { return 20 + .4 * intelligence; }
+    /** Expanding search radius as a parent misses a child longer: grows continuously from {@code baseRadius} to {@code 3 * baseRadius}. */
+    public static double searchRadius(double baseRadius, int worryTicks, int limitTicks, double exploreMultiplier) {
+        double progress = limitTicks <= 0 ? 1.0 : Math.clamp((double) worryTicks / limitTicks, 0.0, 1.0);
+        return Math.max(baseRadius, baseRadius * (1.0 + 2.0 * progress)) * Math.max(0.5, exploreMultiplier);
+    }
     public static int beckonPatience(int attachment, int selfControl) { return 200 + 3 * attachment + 2 * selfControl; }
 
     static double[][] patrolOffsets(double radius, boolean hasMouth) {

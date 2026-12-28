@@ -174,6 +174,9 @@ public final class MindLife {
     }
     public boolean nonYukkuri() { return course != Course.NONE; }
     public boolean inFrenzy() { return course == Course.FRENZY; }
+    public boolean rigid() { return rigid; }
+    /** Stage-1 lonely young may stagger toward remembered kin, home or company between rigid bouts; WITHERING and adult cases stay rooted. */
+    public boolean seeksInFrenzy() { return inFrenzy() && !rigid && seekingCompany(); }
     public long preventionRemaining() { return Math.max(0, preventionUntil - entity.level().getGameTime()); }
     public Stage stage() {
         if (course != Course.NONE) return Stage.NON_YUKKURI;
@@ -1152,7 +1155,9 @@ public final class MindLife {
         private boolean allowed() {
             return y.mind().active() && !y.isPassenger() && !y.isInWaterOrBubble() && !y.operations().active() && !y.body().dying()
                     && !y.family().laboring() && !y.pet().busy() && !y.isCommandPlaying() && y.life().mealTicks() == 0
-                    && !y.family().carry().setDownDue() && !y.predatorFlying();
+                    && !y.family().carry().setDownDue() && !y.predatorFlying()
+                    && !y.status().reactions().weather().urgentShelterInFrenzy()
+                    && !y.mind().seeksInFrenzy();
         }
         @Override public boolean canUse() { return allowed(); }
         @Override public boolean canContinueToUse() { return allowed(); }

@@ -3063,7 +3063,8 @@ public final class FamilyLife {
         return seen != null && seen.observation().needsCarry() && !move.onNewGround(seen.lastPos());
     }
 
-    static boolean withinSearch(YukkuriEntity body, Vec3 at) { return body.distanceToSqr(at) < FAMILY_SEARCH_RANGE * FAMILY_SEARCH_RANGE; }
+    static boolean withinSearch(YukkuriEntity body, Vec3 at) { return withinSearch(body, at, FAMILY_SEARCH_RANGE); }
+    static boolean withinSearch(YukkuriEntity body, Vec3 at, double range) { return body.distanceToSqr(at) < range * range; }
 
     /** Arrived with the moving village, she still has a young at the far end that she could not bring along, too far off to go looking from here:
      *  where she saw it last, which she marches back to. Null when there is none. */

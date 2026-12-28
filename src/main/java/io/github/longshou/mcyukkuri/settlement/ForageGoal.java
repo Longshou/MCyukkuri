@@ -185,6 +185,7 @@ public final class ForageGoal extends DriveGoal {
         return !entity.pet().care().walk().towed()
                 && (committed() || !entity.duty().claimed())
                 && !entity.isPassenger() && !entity.profile().houseBody() && !entity.family().awaitingLanding()
+                && !entity.mind().nonYukkuri()
                 && entity.life().mealTicks() == 0 && !entity.life().isSleeping() && !entity.inHostileWater()
                 && !entity.groupInteraction().active() && entity.life().raidDen() == null
                 && !entity.settlement().duties().pit().penned() && EventHooks.canEntityGrief(level(), entity)

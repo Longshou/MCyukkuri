@@ -151,10 +151,11 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
                 && !entity.life().isSleeping()
                 && !entity.isPanicking()
                 && !entity.coldStiff()
+                && !entity.mind().nonYukkuri()
                 && !entity.body().dying()
                 && !entity.status().reactions().threat().responding()
                 && !entity.status().reactions().weather().running()
-                && (!level().isRaining() || n < HungerDrive.STARVING)
+                && !entity.status().reactions().weather().urgentCoverBlocksExit()
                 && !entity.settlement().duties().pit().penned()
                 && !entity.groupInteraction().active()
                 && (committed() || !entity.duty().claimed());
