@@ -312,7 +312,9 @@ public final class YukkuriComponents {
                 .save(152, DangerMemory::save)
                 .load(172, (c, ctx) -> c.load(ctx.root())).build(),
         ComponentSpec.ready(VIGILANCE, Vigilance::new).build(),
-        ComponentSpec.ready(PERSON, PersonAwareness::new).build(),
+        ComponentSpec.ready(PERSON, PersonAwareness::new)
+                .save(153, PersonAwareness::save)
+                .load(173, (c, ctx) -> c.load(ctx.root())).build(),
         ComponentSpec.ready(PREDATOR, YukkuriEntity::predator)
                 .tick(230, EcologyRoutines::tick)
                 .interrupt(Interrupt.HURT, InterruptPhase.AFTER_ATTACK_NOTIFICATIONS, 95, (c, ctx) -> c.interrupted())

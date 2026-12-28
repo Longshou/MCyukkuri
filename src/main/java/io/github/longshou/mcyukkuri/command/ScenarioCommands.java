@@ -643,6 +643,7 @@ public final class ScenarioCommands {
                         .executes(c -> lookAtTarget(c, name.apply(c)))
                         .then(Commands.argument("other", EntityArgument.entity())
                                 .executes(c -> lookAtPair(c, name.apply(c))))))
+                .then(Commands.literal("look_pos").executes(c -> aimToolOperator(c, name.apply(c), c.getSource().getPosition())))
                 .then(Commands.literal("select").then(Commands.argument("slot", IntegerArgumentType.integer(0, 8))
                         .executes(c -> selectToolOperatorSlot(c, name.apply(c)))))
                 .then(Commands.literal("pick_up").then(Commands.argument("item", EntityArgument.entity())
@@ -1277,6 +1278,7 @@ public final class ScenarioCommands {
             case "budget_grain" -> new ItemStack(ModItems.GRAIN_BUDGET.get());
             case "premium_grain" -> new ItemStack(ModItems.GRAIN_PREMIUM.get());
             case "orange_juice" -> new ItemStack(ModItems.ORANGE_JUICE.get());
+            case "sweet_candy" -> new ItemStack(ModItems.SWEET_CANDY.get());
             case "yogurt_drink" -> new ItemStack(Consumables.ITEMS.get(Consumables.Kind.YOGURT).get());
             default -> null;
         };

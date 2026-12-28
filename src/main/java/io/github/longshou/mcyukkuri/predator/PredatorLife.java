@@ -172,6 +172,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     private final YukkuriEntity animal;
     private final NestBuild nestBuild;
     private final PredatorPlay play;
+    private final PredatorMigration migration;
     final StoopProgress stoop = new StoopProgress();
     private BlockPos lostNest;
     private long lostNestUntil;
@@ -328,7 +329,16 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     /** Alternates each withdraw so the wide bank does not always turn the same way. */
     private int withdrawSide = 1;
 
-    public PredatorLife(YukkuriEntity animal) { this.animal = animal; nestBuild = new NestBuild(animal, this); play = new PredatorPlay(animal, this); }
+    public PredatorLife(YukkuriEntity animal) { this.animal = animal; nestBuild = new NestBuild(animal, this); play = new PredatorPlay(animal, this); migration = new PredatorMigration(animal, this); }
+    PredatorMigration migration() { return migration; }
+    void offerRelocate(List<Desire> out, Vec3 target, BooleanSupplier apply) {
+        want(out, plan("migrate_perch", target, () -> {
+            if (!apply.getAsBoolean()) return false;
+            destination = target; task = Task.PATROL; return true;
+        }), Tier.ORDINARY, PredatorNeeds.CARE - 5);
+    }
+    void flyRelocation(Vec3 target) { fly(target, .95); }
+    void finishRelocationFlight() { land(); }
     /** Owner alerts never outlive their server. */
     public static void resetAlerts() { ALERTED.clear(); }
     public static void forget(Set<UUID> ids) { for (UUID id : ids) ALERTED.remove(id); }
@@ -792,6 +802,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
     boolean founding() { return task == Task.FOUND; }
     @Override public void passiveTick() {
         nestBuild.clock();
+        migration.clock();
         if (restlessAt == 0 && !SceneHold.held(animal)) restlessAt = level().getGameTime() + restTicks();
         PreyEyes.assess(animal);
         play.releaseStaleHold();
@@ -908,7 +919,8 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         GameplayLog.event(animal, "predator", "nest lost site={} avoid_until={}", pos, lostNestUntil);
     }
     double lostNestPenalty(BlockPos site) {
-        return lostNest != null && level().getGameTime() < lostNestUntil && lostNest.distSqr(site) <= 16 ? .5 : 0;
+        double lost = lostNest != null && level().getGameTime() < lostNestUntil && lostNest.distSqr(site) <= 16 ? .5 : 0;
+        return Math.max(lost, migration.avoidPenalty(site));
     }
     private PredatorNestSearch nestSearch;
     private void cancelNestSearch() {
@@ -1425,6 +1437,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
             want(out, plan("clear_pad", leftovers.body().getUUID(), Task.CLEAR_PAD, () -> { corpse = leftovers.body(); destination = leftovers.feet(); }),
                     Tier.ORDINARY, PredatorNeeds.NEST_CHORE);
         feeding(out);
+        migration.offer(out);
         if (searchSpot != null && !searchExpired()) {
             want(out, plan("search", searchSpot, this::chooseSearch), Tier.ORDINARY, hunger - 5);
         } else if (searchSpot != null && leaveSearchFeasible()) {
@@ -4234,6 +4247,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                     BodyFood.Bite bite = CorpseFood.take(stack, 1);
                     if (!bite.isEmpty() && animal.life().acceptBodyFood(bite)) {
                         feeding.setItem(stack.copy());
+                        migration.noteMeal();
                         GameplayLog.event(animal,"predator","remains feeding carried; remains={} portions={} remaining={} -> {} nutrition={}",
                                 feeding.getUUID(),bite.portions(),before,CorpseFood.remaining(FillingResource.data(stack)),animal.life().nutrition());
                         Cannibalism.notifyCarrionAttempt(animal, feeding, true);
@@ -4292,9 +4306,13 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
                 if (order() == Order.RETURN) order = Order.PEACEFUL;
             }
         } else {
+            if (task == Task.PATROL && migration.tickFlight()) return;
             if (destination == null) { stop(); return; }
             fly(destination, .85);
-            if (task == Task.PATROL && (animal.distanceToSqr(destination) < .36 || ticks > 200)) land();
+            if (task == Task.PATROL && (animal.distanceToSqr(destination) < .36 || ticks > 200)) {
+                if (hungry()) migration.noteEmptyFlight();
+                land();
+            }
         }
     }
     private void mode(boolean combat, String reason) {
@@ -4370,7 +4388,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         boolean taken = !bite.isEmpty() && animal.life().acceptBodyFood(bite);
         GameplayLog.event(animal,"predator","remains feeding via={} remains={} accepted={} portions={} remaining={} -> {} nutrition={}",
                 via,remains.getUUID(),taken,bite.portions(),before,CorpseFood.remaining(remains.data()),animal.life().nutrition());
-        if (taken) Cannibalism.notifyCarrionAttempt(animal, remains, true);
+        if (taken) { migration.noteMeal(); Cannibalism.notifyCarrionAttempt(animal, remains, true); }
     }
     /** Stay and eat where the bite or the kill happened; land first if still in the air. */
     void rest(int ticks, String reason) {
@@ -4780,6 +4798,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         GameplayLog.event(animal,"predator","prey bite target=#{} uuid={} accepted={} damage={} health={} -> {} alive={} pass={} since_last={}",
                 target.getId(),target.getUUID(),accepted,BITE_DAMAGE,before,target.getHealth(),target.isAlive(),hits,since);
         if (goesOn) return false;
+        migration.noteMeal();
         rest(EAT_PAUSE, "prey_kill");
         return true;
     }
@@ -4861,6 +4880,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         searchLegTicks = 0;
         clearRoofState();
         task = Task.NONE; prey = null; food = null; corpse = null; territoryTarget = null; destination = null; restTicks = pendingRest = 0; eatRemains = null;
+        migration.stopped();
         animal.getNavigation().stop(); animal.setPredatorFlying(false);
     }
     private void endPadPush() {
@@ -4885,6 +4905,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         if (animal.level().getGameTime() < avoidTerritoryUntil) tag.putLong("AvoidTerritoryUntil", avoidTerritoryUntil);
         if (recoveringFromBlow && animal.level().getGameTime() < breakOffUntil) tag.putLong("BreakOffUntil", breakOffUntil);
         nestBuild.save(tag);
+        migration.save(tag);
         if (lostNest != null && animal.level().getGameTime() < lostNestUntil) {
             var lost = new CompoundTag(); lost.putLong("Pos", lostNest.asLong()); lost.putLong("Until", lostNestUntil);
             tag.put("LostNest", lost);
@@ -4911,6 +4932,7 @@ public final class PredatorLife implements EcologyRoutine, MotorOwner {
         roofAttemptsSpot = null;
         clearRoofState();
         nestBuild.load(tag);
+        migration.load(tag);
         failedVisits.clear();
         var lost = tag.getCompound("LostNest");
         lostNest = lost.contains("Pos") ? BlockPos.of(lost.getLong("Pos")) : null;

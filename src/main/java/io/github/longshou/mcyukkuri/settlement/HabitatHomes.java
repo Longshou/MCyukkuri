@@ -57,6 +57,7 @@ final class HabitatHomes {
     private int digIndex,digWork,extendWait,roamWait,searchWait,moveWait;
     private boolean noExtension;
     private int shortFoodTicks;
+    private long lastDenThreatAt = Long.MIN_VALUE / 2;
     private boolean denFound;
     private String moveNote="";
     private boolean extending;
@@ -110,7 +111,8 @@ final class HabitatHomes {
         var mate=mate();
         if(mate==null)return null;
         var shared=mate.habitat().shelter();
-        return shared!=null&&shared!=homeSearch.triedShared&&shared.owns(mate.getUUID())?shared:null;
+        if(shared==null||shared==homeSearch.triedShared||!shared.owns(mate.getUUID()))return null;
+        return o.entity().settlement().allowsSharedHome(shared.getBlockPos())?shared:null;
     }
     /** Only the initiating resident's own move may retain this relocation continuation through homeChosen(). */
     private boolean relocatingSelf;
@@ -163,7 +165,14 @@ final class HabitatHomes {
             if(body.status().reactions().threat().perceived() instanceof YukkuriEntity predator
                     && predator.profile().dangerToYukkuri()
                     && predator.distanceToSqr(Vec3.atBottomCenterOf(den.entrance()))<16
-                    && (predator.predator().pursuing(body)||den.holds(predator)))denFound=true;
+                    && (predator.predator().pursuing(body)||den.holds(predator))) {
+                denFound=true;
+                long now=level().getGameTime();
+                if(now-lastDenThreatAt>=Migration.SIGHT_REPEAT) {
+                    lastDenThreatAt=now;
+                    body.settlement().noteDenThreat(den.entrance());
+                }
+            }
         }
         releaseLostHome();
         if(pendingDig!=null&&(!pendingDig.equals(digContext())||!o.vagrant()
@@ -694,13 +703,19 @@ final class HabitatHomes {
         if(mate!=null&&mate.habitat().relocating())return false;
         return deficit(value)!=null;
     }
+    private boolean usesLocalScarcityRelocation() {
+        var group=o.entity().settlement().group();
+        return o.entity().profile().aquatic()||group!=null&&!Migration.isSimple(group);
+    }
     private String deficit(ShelterBlockEntity value) {
         if(value==null||!value.owns(o.entity().getUUID()))return "destroyed";
         if(value.flooded())return "flooded";
         if(!value.sound())return "destroyed";
         if(value.moisture()>=75)return "leaking";
-        if(denFound)return "predator_at_den";
-        if(shortFoodTicks>=shortagePatience())return "food_shortage";
+        if(usesLocalScarcityRelocation()) {
+            if(denFound)return "predator_at_den";
+            if(shortFoodTicks>=shortagePatience())return "food_shortage";
+        }
         return noExtension&&value.crowded()&&!level().isNight()?"crowded":null;
     }
     void addressChanged() {

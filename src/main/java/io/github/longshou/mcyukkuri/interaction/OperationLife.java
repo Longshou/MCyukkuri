@@ -215,7 +215,8 @@ public final class OperationLife {
         return PinBehavior.struggling(elapsed,p.boldness(),p.selfControl(),entity.life().energy(),entity.body().weak());
     }
     boolean canRelease(){return active()||!inserted.isEmpty();}
-    boolean ready(){return !canRelease()&&cooldown==0;}
+    public boolean cooling(){return cooldown>0;}
+    public boolean ready(){return !canRelease()&&cooldown==0;}
     private boolean inHand(){return table==null&&(pose==Pose.LIFT||pose==Pose.GRIP);}
     /** Whether this player's own hand has the body, lifted or pressed down, and only this player ends that. */
     public boolean heldBy(Player player){return table==null&&pose!=Pose.NONE&&remaining==OperationRules.UNTIL_LET_GO&&player.getUUID().equals(operator);}
@@ -229,6 +230,7 @@ public final class OperationLife {
     private void squeeze(){
         pose=Pose.GRIP;squeezeTicks=0;squeezed=true;
         entity.syncOperation(pose.name(),0);
+        if (operator != null) io.github.longshou.mcyukkuri.perception.PersonAwareness.noteSawMistreatment(entity, operator, io.github.longshou.mcyukkuri.perception.Cue.HELD_CRY);
         GameplayLog.event(entity,"interaction","squeeze started; actor={} held={}",operator,elapsed);
     }
     /** The player lets go: a held body is lowered to where the player points when it fits there, otherwise it drops from the hand. */
@@ -236,6 +238,7 @@ public final class OperationLife {
         ease();
         setDown=pose==Pose.LIFT?pointedSpot(player):null;
         lowering=0;
+        entity.syncOperationOperator(-1);
         HandHold.tell(entity,operator,HandHold.Lasting.NONE);
         GameplayLog.event(entity,"interaction","let go; actor={} pose={} elapsed={} at={}",operator,pose,elapsed,setDown==null?"in_place":setDown);
         if(setDown==null)end("released");
@@ -378,6 +381,8 @@ public final class OperationLife {
 
     private void finishContact(LivingEntity actor, CareAction action) {
         cooldown=20;actor.swing(InteractionHand.MAIN_HAND);
+        // Scold calls contact(false) inside YukkuriSocial.talk when it actually lands (never while groggy, never twice).
+        if (action == CareAction.COLD) return;
         entity.pet().contact(actor.getUUID(), action.positiveContact());
     }
 
@@ -399,12 +404,17 @@ public final class OperationLife {
         boolean statApplied=true;
         boolean done=switch(action){
             case COLD -> {
-                // A scold that reaches a pet at its secret act (or one that denied) is the catch: the performance then takes the scold as its verdict.
-                entity.pet().conscience().interrupted(player,"scold");
-                // A follower that wandered off its owner's heel snaps back at the scold.
-                entity.pet().care().commands().scolded(player);
                 // A scold loud enough to wake a sleeper wakes it with its own face; a tired, deep, timid or young sleeper stays groggy before the scold lands.
                 var life = entity.life();
+                if (life.isSleeping() && !life.wakeableByVoice()) {
+                    statApplied = false;
+                    yield false;
+                }
+                // A scold that reaches a pet at its secret act (or one that denied) is the catch: the performance then takes the scold as its verdict.
+                entity.pet().conscience().interrupted(player,"scold");
+                io.github.longshou.mcyukkuri.perception.PersonAwareness.noteSawMistreatment(entity, player.getUUID(), io.github.longshou.mcyukkuri.perception.Cue.OWNER_SCOLD);
+                // A follower that wandered off its owner's heel snaps back at the scold.
+                entity.pet().care().commands().scolded(player);
                 if (life.wakeableByVoice()) {
                     boolean startled = CommandMath.wakesStartled(life.personality().boldness(),
                             SocialDisposition.ownerDread(entity, player.getUUID()), !entity.family().adult());
@@ -453,6 +463,7 @@ public final class OperationLife {
                 if (!entity.pet().conscience().judged(player, Penance.Verdict.PUNISHED, false))
                     Performances.play(entity, "fear.owner_dislike", Facts.of("owner_slight").to(player).reason("owner_slight").phase("noticed"));
                 // An own pet slighted by its owner: a beat of its aftermath (after the startle above it shrinks or braces).
+                io.github.longshou.mcyukkuri.perception.PersonAwareness.noteSawMistreatment(entity, player.getUUID(), io.github.longshou.mcyukkuri.perception.Cue.OWNER_SCOLD);
                 entity.mind().feeling().disciplined(player, EmotionCourse.Discipline.SLIGHT, EmotionCourse.Discipline.SLIGHT.power);
                 yield true;
             }
@@ -542,6 +553,7 @@ public final class OperationLife {
                 if(entity.pet().conscience().payingTo(player))entity.social().talk(player,false);
                 yield entity.pet().care().commands().give(player,CommandMath.Command.NEST);
             }
+            case CMD_POINT -> entity.pet().care().commands().give(player,CommandMath.Command.POINT);
             case CMD_FREE -> entity.pet().care().commands().free(player);
             default -> throw new IllegalArgumentException(action.name());
         };
@@ -708,6 +720,7 @@ public final class OperationLife {
         if(wound!=null)GameplayLog.event(entity,"interaction","binding wound; pose={} wound={} triangle={} u={} v={}",
                 pose,attachedWound,wound.triangle(),wound.u(),wound.v());
         entity.syncOperation(pose().name(),0);
+        entity.syncOperationOperator(actor.getId());
         entity.syncOperationAnchor(table!=null?table:ceiling);
         if(table!=null)entity.syncTableTool(pose.name());
         entity.syncOperationWound(attachedWound);
@@ -715,6 +728,18 @@ public final class OperationLife {
             HandHold.tell(entity,operator,next==Pose.SUPINE?HandHold.Lasting.PRESSED:HandHold.Lasting.HELD);
         return true;
     }
+    /** Stops ongoing leisure/social/navigation and holds the shared contact pause for a wet-cloth wipe without disturbing passengers. */
+    public void stopForWash() {
+        if (OperationRules.interruptsLifeOnContact(entity.life().drugSleep() > 0)) entity.life().interrupt();
+        if (entity.dailyLife().active()) entity.dailyLife().stop();
+        entity.social().stop();
+        entity.house().stop();
+        entity.family().stop();
+        entity.getNavigation().stop();
+        entity.setPersistenceRequired();
+        cooldown = 20;
+    }
+
     private void stopForContact(LivingEntity actor, boolean rough, String reason) {
         // Drug sleep stays limp and uninterrupted through physical handling; a normal sleeper wakes according to the contact.
         if (OperationRules.interruptsLifeOnContact(entity.life().drugSleep() > 0)) {
@@ -838,8 +863,14 @@ public final class OperationLife {
             if(pose!=Pose.NONE&&(++lowering>=LOWER_TICKS||entity.position().distanceToSqr(setDown)<.0025))end("released");
             return;
         }else if(pose==Pose.LIFT||pose==Pose.GRIP){
-            var forward=actor.getLookAngle().multiply(1,0,1).normalize();
-            moveTo(actor.getEyePosition().add(forward.scale(1.1)).add(0,-.65-entity.getBbHeight()/2,0),elapsed<=TAKE_UP_TICKS?PLACE_SPEED:CARRY_SPEED);
+            var forward=actor.getLookAngle().multiply(1,0,1);
+            forward=forward.lengthSqr()<1e-6?Vec3.directionFromRotation(0,actor.getYRot()):forward.normalize();
+            var right=new Vec3(-forward.z,0,forward.x);
+            boolean leftMain=actor instanceof Player p&&p.getMainArm()==net.minecraft.world.entity.HumanoidArm.LEFT;
+            var off=HandArmMath.heldBodyOffset(entity.getBbWidth()*0.5f,entity.getBbHeight()*0.5f,
+                    actor.getXRot()*(float)(Math.PI/180.0),entity.growthScale()*entity.getScale(),leftMain,actor.isCrouching());
+            moveTo(actor.getEyePosition().add(right.scale(off.x())).add(0,off.y()-entity.getBbHeight()*0.5,0).add(forward.scale(off.z())),
+                    elapsed<=TAKE_UP_TICKS?PLACE_SPEED:CARRY_SPEED);
             if(pose==Pose.NONE)return;
             if(elapsed==1&&(pose==Pose.LIFT||pose==Pose.GRIP))
                 entity.mind().senseStimulus(pose==Pose.GRIP?0.80f:liftWarmed?0.45f:0.72f, 0.90f, false,
