@@ -177,12 +177,13 @@ class PersonMathTest {
         var kindBold = new Temperament(75, 88, 85, 70, 60);
         var kindTimid = new Temperament(50, 88, 18, 78, 60);
         var coldTimid = new Temperament(50, 18, 18, 20, 50);
-        assertEquals(Attitude.WARY, archetype(kindBold, Disposition.Group.WILD, 0));
-        assertEquals(Attitude.HESITATE, archetype(kindTimid, Disposition.Group.WILD, 0));
-        assertEquals(Attitude.KEEP_OFF, archetype(coldTimid, Disposition.Group.WILD, 0));
-        assertEquals(Attitude.EASY, archetype(kindBold, Disposition.Group.STRAY, .3));
-        assertEquals(Attitude.HESITATE, archetype(kindTimid, Disposition.Group.STRAY, .3));
-        assertEquals(Attitude.KEEP_OFF, archetype(coldTimid, Disposition.Group.STRAY, 0));
+        assertEquals(Attitude.WARY, archetype(kindBold, Disposition.Group.WILD, 0, 0));
+        assertEquals(Attitude.KEEP_OFF, archetype(kindTimid, Disposition.Group.WILD, 0, 0));
+        assertEquals(Attitude.HESITATE, archetype(kindTimid, Disposition.Group.WILD, 0, .4), "kind & timid wild hesitates once the stranger stays calm");
+        assertEquals(Attitude.KEEP_OFF, archetype(coldTimid, Disposition.Group.WILD, 0, 0));
+        assertEquals(Attitude.EASY, archetype(kindBold, Disposition.Group.STRAY, .3, 0));
+        assertEquals(Attitude.HESITATE, archetype(kindTimid, Disposition.Group.STRAY, .3, 0));
+        assertEquals(Attitude.KEEP_OFF, archetype(coldTimid, Disposition.Group.STRAY, 0, 0));
         assertEquals(Answer.HESITATE, answer(Attitude.HESITATE, -1, false));
         assertEquals(Answer.AVOID, answer(Attitude.KEEP_OFF, -1, false));
         assertTrue(afraid(Attitude.HESITATE, .65, 0, 0));
@@ -203,12 +204,12 @@ class PersonMathTest {
         assertNotEquals(Attitude.EASY, attitude(new Reading(.75, 1.0, 0, .50, .50, 0, 5, 0, -1, false, false, false, .47), null));
     }
 
-    private static Attitude archetype(Temperament t, Disposition.Group group, double loneliness) {
+    private static Attitude archetype(Temperament t, Disposition.Group group, double loneliness, double quiet) {
         var in = new Disposition.Inputs(t, group, Disposition.SpeciesLean.NEUTRAL, 1.0, 0, 0, false, false,
                 50, 0, 1.0, 0, 0, Disposition.Target.PERSON, false);
         var disp = Disposition.reckon(in);
         double wish = Disposition.contactWish(in, loneliness, 0, 0);
-        return attitude(new Reading(disp.guard(), 0, 0, t.boldness() / 100.0, t.curious(), 0, 5,
+        return attitude(new Reading(disp.guard(), quiet, 0, t.boldness() / 100.0, t.curious(), 0, 5,
                 disp.insolence(), -1, false, group == Disposition.Group.OWNED, group == Disposition.Group.STRAY, wish), null);
     }
 
