@@ -47,22 +47,41 @@ public final class Floor {
     /** A supported route to a free point in a fixed body's contact cone. */
     public static List<Vec3> approach(SurfaceHost host, YukkuriEntity body, Vec3 centre, float yaw,
                                       double inner, double outer, double halfAngle, float facingOffset) {
+        return approach(host, body, centre, yaw, inner, outer, halfAngle, facingOffset, false);
+    }
+
+    /** A supported route to a free point beside a fixed body (bearing offset by {@code sideDeg}), facing the same way as it. */
+    public static List<Vec3> approachSide(SurfaceHost host, YukkuriEntity body, Vec3 centre, float yaw,
+                                          double sideDeg, double inner, double outer, double halfAngle) {
+        return approach(host, body, centre, yaw + (float) sideDeg, inner, outer, halfAngle, yaw, true);
+    }
+
+    private static List<Vec3> approach(SurfaceHost host, YukkuriEntity body, Vec3 centre, float yaw,
+                                       double inner, double outer, double halfAngle, float facingOrOffset, boolean matchYaw) {
         var local = host.frame().toLocal(centre);
         var forward = host.frame().toLocal(centre.add(Vec3.directionFromRotation(0, yaw))).subtract(local);
+        var from = host.riders().local(body.getUUID());
+        // A young already standing on the brim can meet the seated caregiver on the brim itself (within floor margin of its own height).
+        boolean allowBrim = !host.insideFloor(body, from) && host.support(from, body).isPresent();
         var grid = new HeightGrid[1];
         var refusals = new int[5];
-        var path = FloorSearch.coneRoute(vec(host.riders().local(body.getUUID())), vec(local),
+        var path = FloorSearch.coneRoute(vec(from), vec(local),
                 Math.atan2(forward.z, forward.x), inner / host.frame().unit(), outer / host.frame().unit(), Math.toRadians(halfAngle),
                 at -> {
-                    var delta = host.frame().toWorld(point(at)).subtract(centre);
-                    float facing = (float) Math.toDegrees(Math.atan2(delta.z, delta.x)) - 90 + facingOffset;
-                    return route(host, body, grid, point(at), facing - host.entity().getYRot(), refusals);
+                    float facing;
+                    if (matchYaw) {
+                        facing = facingOrOffset - host.entity().getYRot();
+                    } else {
+                        var delta = host.frame().toWorld(point(at)).subtract(centre);
+                        facing = (float) Math.toDegrees(Math.atan2(delta.z, delta.x)) - 90 + facingOrOffset;
+                    }
+                    return route(host, body, grid, from, allowBrim, point(at), facing, refusals);
                 });
         if (path.isEmpty()) {
             int suppressed = GameplayLog.admit(body, "care", "floor_no_route", 200);
             if (suppressed >= 0) GameplayLog.limitedEvent(body, "care", suppressed,
                     "floor route unavailable from={} centre={} bearing={} facingOffset={} radius={}..{} width={} height={} yaw={} others={} rejected=support:{},room:{},turn:{},path:{},edge:{}",
-                    host.riders().local(body.getUUID()),local,Math.toDegrees(Math.atan2(forward.z,forward.x)),facingOffset,
+                    from,local,Math.toDegrees(Math.atan2(forward.z,forward.x)),facingOrOffset,
                     inner/host.frame().unit(),outer/host.frame().unit(),body.getBbWidth()/host.frame().unit(),body.getBbHeight()/host.frame().unit(),
                     host.riders().yaw(body.getUUID()),others(host,body).stream().map(p -> p.at()+"/"+p.body().width()+"/"+p.body().height()+"/"+Math.toDegrees(p.body().yaw())).toList(),
                     refusals[0],refusals[1],refusals[2],refusals[3],refusals[4]);
@@ -70,27 +89,31 @@ public final class Floor {
         return new ArrayList<>(path.stream().map(Floor::point).toList());
     }
 
+    private static boolean onSurface(SurfaceHost host, YukkuriEntity body, Vec3 from, Vec3 at, boolean allowBrim) {
+        return host.insideFloor(body, at) || allowBrim && Math.abs(at.y - from.y) * host.frame().unit() <= Occupancy.MARGIN;
+    }
+
     private static List<Vec> noRoute(int[] refusals, int reason) { refusals[reason]++; return List.of(); }
 
-    private static HeightGrid walkGrid(SurfaceHost host, YukkuriEntity body) {
+    private static HeightGrid walkGrid(SurfaceHost host, YukkuriEntity body, Vec3 from, boolean allowBrim) {
         var rim = host.rim().stream().map(host.frame()::toLocal).toList();
-        var from = host.riders().local(body.getUUID());
         return new HeightGrid(rim.stream().mapToDouble(p -> p.x).min().orElseThrow(), rim.stream().mapToDouble(p -> p.z).min().orElseThrow(),
                 rim.stream().mapToDouble(p -> p.x).max().orElseThrow(), rim.stream().mapToDouble(p -> p.z).max().orElseThrow(),
                 Math.min(FloorSearch.GRID_CELL, shape(host, body).radius()), (x, z) -> {
                     var height = host.support(new Vec3(x, 0, z), body);
                     if (height.isEmpty()) return Double.NaN;
                     var at = new Vec3(x, height.getAsDouble(), z);
-                    return host.insideFloor(body, at) && host.stepRoom(body, from, at) && Motor.clearSpot(host, body, at)
+                    return onSurface(host, body, from, at, allowBrim) && host.stepRoom(body, from, at) && Motor.clearSpot(host, body, at)
                             ? height.getAsDouble() : Double.NaN;
                 });
     }
 
-    private static List<Vec> route(SurfaceHost host, YukkuriEntity body, HeightGrid[] cache, Vec3 target, float facing, int[] refusals) {
+    private static List<Vec> route(SurfaceHost host, YukkuriEntity body, HeightGrid[] cache, Vec3 from, boolean allowBrim,
+                                   Vec3 target, float facing, int[] refusals) {
         var height = host.support(target, body);
         if (height.isEmpty()) return noRoute(refusals,0);
         target = new Vec3(target.x, height.getAsDouble(), target.z);
-        if (!host.insideFloor(body, target) || !host.room(body, target) || !Motor.clearSpot(host, body, target)) return noRoute(refusals,1);
+        if (!onSurface(host, body, from, target, allowBrim) || !host.room(body, target) || !Motor.clearSpot(host, body, target)) return noRoute(refusals,1);
         var turned = target;
         float yaw = host.riders().yaw(body.getUUID());
         while (Math.abs(Mth.wrapDegrees(facing - yaw)) > Face.FACE_ARRIVED) {
@@ -99,32 +122,31 @@ public final class Floor {
             var turn = clearTurn(host, body, turned, yaw);
             if (turn.isEmpty()) return noRoute(refusals,2);
             turned = new Vec3(turned.x, turn.getAsDouble(), turned.z);
-            if (!host.insideFloor(body, turned)) return noRoute(refusals,2);
+            if (!onSurface(host, body, from, turned, allowBrim)) return noRoute(refusals,2);
         }
-        var from = host.riders().local(body.getUUID());
-        if (clearWay(host, body, from, target)) return List.of(vec(target));
+        if (clearWay(host, body, from, target, allowBrim)) return List.of(vec(target));
         // The walk grid is worth building only once a straight step is refused.
-        var grid = cache[0] != null ? cache[0] : (cache[0] = walkGrid(host, body));
+        var grid = cache[0] != null ? cache[0] : (cache[0] = walkGrid(host, body, from, allowBrim));
         var start = grid.nearest(from.x, from.z);
         var end = grid.nearest(target.x, target.z);
         if (start == null || end == null) return noRoute(refusals,3);
         var way = GridPath.find(grid, grid.centreX(start[0]), grid.centreZ(start[1]), grid.centreX(end[0]), grid.centreZ(end[1]),
                 BodyAbility.of(body).stepUp() / host.frame().unit(), 0,
-                (a, b) -> clearWay(host, body, point(a), point(b)));
+                (a, b) -> clearWay(host, body, point(a), point(b), allowBrim));
         if (way.isEmpty()) return noRoute(refusals,3);
         var out = new ArrayList<Vec>();
         for (var step : way) {
             var next = new Vec3(step[0], host.support(new Vec3(step[0], 0, step[1]), body).orElseThrow(), step[1]);
-            if (!clearWay(host, body, from, next)) return noRoute(refusals,4);
+            if (!clearWay(host, body, from, next, allowBrim)) return noRoute(refusals,4);
             out.add(vec(next)); from = next;
         }
-        if (!clearWay(host, body, from, target)) return noRoute(refusals,4);
+        if (!clearWay(host, body, from, target, allowBrim)) return noRoute(refusals,4);
         out.add(vec(target));
         return out;
     }
 
     /** Sweep the actual footprint between grid centres too; a clear endpoint cannot cut through another rider. */
-    private static boolean clearWay(SurfaceHost host, YukkuriEntity body, Vec3 from, Vec3 to) {
+    private static boolean clearWay(SurfaceHost host, YukkuriEntity body, Vec3 from, Vec3 to, boolean allowBrim) {
         int steps = Math.max(1, (int) Math.ceil(from.distanceTo(to) / Math.min(FloorSearch.GRID_CELL, shape(host, body).radius())));
         var previous = from;
         for (int i = 1; i <= steps; i++) {
@@ -132,7 +154,7 @@ public final class Floor {
             var height = host.support(at, body);
             if (height.isEmpty()) return false;
             at = new Vec3(at.x, height.getAsDouble(), at.z);
-            if (!host.insideFloor(body, at) && at.y > from.y
+            if (!onSurface(host, body, from, at, allowBrim) && at.y > from.y
                     || Math.abs(at.y - previous.y) * host.frame().unit() > BodyAbility.of(body).stepUp()
                     || !host.stepRoom(body, previous, at) || !Motor.clearSpot(host, body, at)) return false;
             previous = at;

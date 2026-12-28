@@ -14,6 +14,7 @@ import io.github.longshou.mcyukkuri.family.FamilyNest;
 import io.github.longshou.mcyukkuri.interaction.ItemContact;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Sky;
+import io.github.longshou.mcyukkuri.status.WeatherReaction;
 import io.github.longshou.mcyukkuri.settlement.FoundShelter;
 import io.github.longshou.mcyukkuri.settlement.ShelterBlock;
 import io.github.longshou.mcyukkuri.settlement.SiteLife;
@@ -384,7 +385,8 @@ final class LifeHome {
         BlockPos best=null;double distance=Double.MAX_VALUE;
         for(var side:Direction.Plane.HORIZONTAL)for(int rise=0;rise<=1;rise++){
             var stand=water.relative(side).above(rise);double d=o.entity().distanceToSqr(Vec3.atBottomCenterOf(stand));
-            if(d<distance&&TravelRange.babyDestination(o.entity(),stand)&&dryStand(stand)&&o.reachable(stand,false)){best=stand;distance=d;}
+            if(d<distance&&TravelRange.babyDestination(o.entity(),stand)&&dryStand(stand)
+                    &&WeatherReaction.approachingWaterAt(o.level(),stand,3)==null&&o.reachable(stand,false)){best=stand;distance=d;}
         }
         return best;
     }

@@ -185,6 +185,16 @@ final class Ferry {
                     hat.getUUID(), body.getPassengers().size());
             return null;
         }
+        var hop0 = new Hop(hat);
+        var ready0 = hop0.check(body, Hop.Search.admission());
+        boolean canWalk0 = boardingApproach(body, hat, beckoning, Hop.Search.admission()) != null;
+        boolean canBeckon0 = beckoning != null && drawnToBank(ready0) && beckoning.near(body, hat);
+        if (WatersKeys.boardStep(ready0.ok(), canWalk0, canBeckon0, hop0.blockedByBody(body)) == WatersKeys.BoardStep.FAIL) {
+            GameplayLog.limited(body, "aquatic", "board.no_stand", 200,
+                    "board none reason=no_dry_hop_stand hat={} hop={} detail={} carrying={}", hat.getUUID(), ready0.reason(), ready0.detail(),
+                    body.getPassengers().size());
+            return null;
+        }
         Supplier<Hop> hop = () -> new Hop(hat);
         return List.of(() -> hat.upsideDown() ? null : new Step.Wait(() -> hat.steady() || hat.upsideDown(), 60, "hat_settles"),
                 () -> hat.upsideDown() ? null : approachHull(body, hat, beckoning),
@@ -214,12 +224,19 @@ final class Ferry {
         var ready = hop.check(body, search);
         if (ready.ok()) return null;
         var move = boardingApproach(body, hat, beckoning, search);
-        if (move != null) return act(move);
-        GameplayLog.limited(body, "aquatic", "board.no_stand", 200,
-                "board waiting reason=no_dry_hop_stand hat={} hop={} detail={} carrying={}", hat.getUUID(), ready.reason(), ready.detail(),
-                body.getPassengers().size());
-        return new Step.Wait(() -> hop.check(body, Hop.Search.admission()).ok(),
-                ClipMarkers.of(Behaviors.BOAT_CALL).length(), null);
+        boolean canBeckon = beckoning != null && drawnToBank(ready) && beckoning.near(body, hat);
+        return switch (WatersKeys.boardStep(ready.ok(), move != null, canBeckon, hop.blockedByBody(body))) {
+            case READY -> null;
+            case APPROACH -> act(move);
+            case BECKON -> beckoning.step(body, hat);
+            case WAIT_BODY -> bodyWait(body, hop);
+            case FAIL -> {
+                GameplayLog.limited(body, "aquatic", "board.no_stand", 200,
+                        "board none reason=no_dry_hop_stand hat={} hop={} detail={} carrying={}", hat.getUUID(), ready.reason(), ready.detail(),
+                        body.getPassengers().size());
+                yield null;
+            }
+        };
     }
 
     /** Walk to an admitted takeoff when possible. A corner too narrow to walk onto can still support a hop landing. */

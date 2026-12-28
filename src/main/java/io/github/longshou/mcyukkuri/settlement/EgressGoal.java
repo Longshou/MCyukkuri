@@ -53,6 +53,7 @@ public final class EgressGoal extends DriveGoal {
     private int probeRound;
     private long nextProbeAt;
     private long nextCallAt;
+    private int callsAtAnchor;
     private boolean probeFoundBlocked;
     @Nullable private BlockPos cachedAim;
     @Nullable private BlockPos cachedExit;
@@ -80,6 +81,7 @@ public final class EgressGoal extends DriveGoal {
             anchor = here;
             anchorNutrition = n;
             stuckTicks = 0;
+            callsAtAnchor = 0;
             probeFoundBlocked = false;
             cachedAim = null;
             cachedExit = null;
@@ -175,11 +177,13 @@ public final class EgressGoal extends DriveGoal {
             probeFoundBlocked = true;
             cachedAim = foundExit;
             cachedDig = null;
+            callsAtAnchor = 0;
         } else {
             var blocked = foundAim != null ? foundAim : deepBlocked;
             probeFoundBlocked = blocked != null;
             cachedAim = blocked;
             cachedDig = foundAim != null ? pickSoftBlock(level, here, foundAim) : null;
+            if (cachedDig != null) callsAtAnchor = 0;
         }
     }
 
@@ -257,7 +261,8 @@ public final class EgressGoal extends DriveGoal {
             return EgressPolicy.StepKind.NONE;
         var kind = EgressPolicy.chooseAction(EventHooks.canEntityGrief(level(), entity), canDigBody(),
                 cachedExit != null, cachedDig != null, hasNearbyKin(), entity.life().energy(), entity.life().nutrition());
-        if (kind == EgressPolicy.StepKind.CALL && level().getGameTime() < nextCallAt) return EgressPolicy.StepKind.NONE;
+        if (kind == EgressPolicy.StepKind.CALL
+                && (level().getGameTime() < nextCallAt || !EgressPolicy.canCall(callsAtAnchor))) return EgressPolicy.StepKind.NONE;
         return kind;
     }
 
@@ -359,6 +364,7 @@ public final class EgressGoal extends DriveGoal {
         if (activeKind == EgressPolicy.StepKind.CALL) {
             if (workTicks == 0) {
                 nextCallAt = level().getGameTime() + CALL_COOLDOWN;
+                callsAtAnchor++;
                 entity.speakCue("hungry");
                 if (aimCell != null) SurfaceApproach.face(entity, SurfaceApproach.yaw(entity.position(), Vec3.atCenterOf(aimCell)));
                 GameplayLog.event(entity, "egress", "called aim={} nutrition={} stuckTicks={}",

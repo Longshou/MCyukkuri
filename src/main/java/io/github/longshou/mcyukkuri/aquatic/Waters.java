@@ -44,10 +44,12 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -57,6 +59,8 @@ import net.minecraft.world.phys.Vec3;
 final class Waters {
     /** How far (blocks) a route or a landing is looked for around the hat; how many candidates get a route or path asked. */
     static final int RANGE = 24, ASKED = 8;
+    /** How far (blocks) a landing is looked for before the whole route range is. */
+    private static final int NEAR_BANKS = 12;
     /** Brim stands closer than this (blocks) are one stand for a landing search: the difference is invisible. */
     private static final double SAME_STAND = 0.15;
     /** A changed clearance at the lip or between riders, in blocks; sub-contact bobbing does not open a new route. */
@@ -221,14 +225,59 @@ final class Waters {
         return out;
     }
 
-    /** The nearest free berth the parent can approach and hop aboard from; children are loaded from the bank. */
-    static Edge berth(YukkuriEntity body) {
-        return kept(body.level(), key(body.level(), "berth", body.blockPosition(), bodyKey(body)), () -> findBerth(body));
+    /** True when no solid block or glass stands between {@code body}'s eye and the bank lip of {@code edge}. */
+    static boolean edgeSeen(YukkuriEntity body, Edge edge) {
+        return body.level().clip(new ClipContext(body.getEyePosition(), edge.edge().add(0, .15, 0),
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, body)).getType() == HitResult.Type.MISS;
     }
 
-    private static Edge findBerth(YukkuriEntity body) {
+    /** Cached bank edges around {@code from}'s 4-block region (40 ticks) so hungry bare-bank checks never rescan every tick. */
+    private static List<Edge> bankEdges(YukkuriEntity body, Vec3 from, int range) {
+        var at = BlockPos.containing(from);
+        return kept(body.level(), key(body.level(), "bank_edges", at.getX() >> 2, at.getY(), at.getZ() >> 2, range), 40,
+                () -> edges(body, from, range, false));
+    }
+
+    /** Horizontal distance from {@code from} to the nearest bank edge within {@link #RANGE}, or {@link #RANGE} if none is nearby. */
+    static double nearestBankDist(PlacedHatEntity hat, YukkuriEntity body, Vec3 from) {
+        var list = bankEdges(body, from, RANGE);
+        return list.isEmpty() ? RANGE : list.getFirst().edge().subtract(from).horizontalDistance();
+    }
+
+    /** A reachable bank stand within {@link #RANGE} of {@code hat} not marked bare by {@code isBare}, or null. */
+    static BlockPos unbareBank(PlacedHatEntity hat, YukkuriEntity body, Predicate<BlockPos> isBare) {
+        if (!AquaticLife.afloat(hat)) return null;
+        int asked = 0;
+        for (var e : bankEdges(body, hat.position(), RANGE)) {
+            if (isBare.test(e.stand())) continue;
+            if (asked++ >= ASKED) break;
+            if (!route(hat, e.water()).isEmpty()) return e.stand();
+        }
+        return null;
+    }
+
+    /** Whether any bank stand within {@link #RANGE} of {@code body} (when wearing her hat ashore) lies outside {@code isBare}. */
+    static boolean unbareShore(YukkuriEntity body, Predicate<BlockPos> isBare) {
+        for (var e : bankEdges(body, body.position(), RANGE))
+            if (!isBare.test(e.stand())) return true;
+        return false;
+    }
+
+    /** The nearest free berth the parent can approach and hop aboard from; children are loaded from the bank. */
+    static Edge berth(YukkuriEntity body) {
+        return berth(body, Set.of());
+    }
+
+    /** As {@link #berth(YukkuriEntity)}, skipping any bank stands in {@code skip}. */
+    static Edge berth(YukkuriEntity body, Set<BlockPos> skip) {
+        return kept(body.level(), key(body.level(), "berth", body.blockPosition(), bodyKey(body), Set.copyOf(skip)),
+                () -> findBerth(body, skip));
+    }
+
+    private static Edge findBerth(YukkuriEntity body, Set<BlockPos> skip) {
         String refused = null;
         for (var e : freeEdges(body, body.position())) {
+            if (skip.contains(e.stand())) continue;
             var stand = boardingStand(e, body);
             // A stand she already keeps is admitted as arrived: planning a route to where she stands is no approach.
             boolean approach = SurfaceApproach.arrived(body, stand) || SurfaceApproach.canApproach(body, stand);
@@ -306,6 +355,33 @@ final class Waters {
 
     /** The hull lies still: a young leaves it for the bank only then, not while it still glides into the bank under the hop. */
     static boolean moored(PlacedHatEntity hat) { return hat.getDeltaMovement().horizontalDistanceSqr() <= MOORED * MOORED; }
+
+    /** Calm or gently drifting water where a tired rider can rest without waiting indefinitely for strict mooring. */
+    static boolean restable(PlacedHatEntity hat) {
+        return AquaticLife.afloat(hat) && cell(hat) != null
+                && hat.getDeltaMovement().horizontalDistanceSqr() <= WaterHome.GENTLE_DRIFT * WaterHome.GENTLE_DRIFT;
+    }
+
+    /** Shallow (1-block-deep) water stand within hop reach of a stranded passenger's brim when no dry bank reaches it. */
+    static Hop shallowExit(PlacedHatEntity hat, YukkuriEntity body) {
+        if (!AquaticLife.jumper(body) || body.getVehicle() != hat) return null;
+        var level = body.level();
+        var at = BlockPos.containing(hat.position());
+        var search = Hop.Search.admission();
+        for (var local : hat.hopStops(body)) {
+            var from = hat.toWorld(local);
+            for (var p : BlockPos.betweenClosed(at.offset(-2, -1, -2), at.offset(2, 0, 2))) {
+                if (!level.hasChunkAt(p) || !level.getFluidState(p).is(FluidTags.WATER)) continue;
+                if (level.getFluidState(p.below()).is(FluidTags.WATER) || level.getBlockState(p.below()).getCollisionShape(level, p.below()).isEmpty()) continue;
+                if (!level.getFluidState(p.above()).isEmpty() || !level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()) continue;
+                var target = new Vec3(p.getX() + .5, p.getY() + level.getFluidState(p).getHeight(level, p), p.getZ() + .5);
+                if (from.subtract(target).horizontalDistanceSqr() > 4.0) continue;
+                var hop = Hop.off(hat, local, target);
+                if (hop.check(body, search).ok()) return hop;
+            }
+        }
+        return null;
+    }
 
     /**
      * Where {@code body}, standing on the hull {@code ride}, can set its own hat down on calm water beside the hull and hop onto it,
@@ -396,13 +472,18 @@ final class Waters {
     /** The edges within reach of the hull, the ones nearest {@code toward} (the food she is hungry for, the child she means to fetch)
      *  first, or the nearest to the hull when she has no bank in mind. */
     private static Edge findLanding(PlacedHatEntity hat, YukkuriEntity owner, Set<BlockPos> tried, BlockPos toward) {
-        int asked = 0;
-        var edges = edges(owner, hat.position(), 12, false);
-        if (toward != null) edges.sort(Comparator.comparingDouble(e -> e.stand().distSqr(toward)));
-        for (var e : edges) {
-            if (tried.contains(e.stand())) continue;
-            if (asked++ >= ASKED) break;
-            if (!route(hat, e.water()).isEmpty()) return e;
+        // the near banks first; drifted out on open water with none of them in reach, as far as a route can be planned
+        var at = hat.blockPosition();
+        for (int range : new int[]{NEAR_BANKS, RANGE}) {
+            var edges = edges(owner, hat.position(), range, false);
+            if (range > NEAR_BANKS) edges.removeIf(e -> Math.max(Math.abs(e.stand().getX() - at.getX()), Math.abs(e.stand().getZ() - at.getZ())) <= NEAR_BANKS);
+            if (toward != null) edges.sort(Comparator.comparingDouble(e -> e.stand().distSqr(toward)));
+            int asked = 0;
+            for (var e : edges) {
+                if (tried.contains(e.stand())) continue;
+                if (asked++ >= ASKED) break;
+                if (!route(hat, e.water()).isEmpty()) return e;
+            }
         }
         return null;
     }
@@ -973,7 +1054,7 @@ final class Waters {
             for (int dx = -range; dx <= range; dx++) for (int dz = -range; dz <= range; dz++) {
                 int x = centre.getX() + dx, z = centre.getZ() + dz;
                 if (!level.hasChunkAt(x, z)) continue;
-                diet.column(level, x, z, plant -> {
+                diet.column(level, x, z, level.getSeaLevel(), plant -> {
                     var surf = from == null ? null : surfaceCell(level, plant);
                     if (surf != null && surf.getY() == from.getY() && diet.mouthReaches(level, plant))
                         found.add(plant);

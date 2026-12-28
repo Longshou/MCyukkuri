@@ -135,7 +135,7 @@ final class HumanStreet {
     private CropShoo cropShoo;
     private Path cropShooPath;
     private YukkuriEntity lastPetted;
-    private long nextDirtLook;
+    private long nextDirtLook, nextAskLook;
     int kickPose, frownPose;
 
     private static final class Warning {
@@ -616,6 +616,10 @@ final class HumanStreet {
                 GameplayLog.event(npc, "npc-care", "action=street_dirt_frown target={} dirt={}", dirty.getUUID(), dirty.status().marks().dirt());
             }
         }
+        if (now() >= nextAskLook && npc.streetActive() && observable() && !npc.isTrading()) {
+            nextAskLook = now() + 20;
+            answerForageAsk();
+        }
         if (lastPetted != null && (!lastPetted.isAlive() || lastPetted.level() != npc.level()
                 || npc.distanceToSqr(lastPetted) > PARTED_SQ)) lastPetted = null;
         scolded.values().removeIf(until -> now() >= until);
@@ -658,6 +662,19 @@ final class HumanStreet {
     }
 
     void cancel() { activeTarget = null; beatUntil = 0; chasing = false; chaseStand = null; }
+
+    private void answerForageAsk() {
+        var asker = nearest(10, y -> y.forageTrip() != null && y.forageTrip().pilfer().asking(npc) && npc.hasLineOfSight(y));
+        if (asker == null) return;
+        asker.forageTrip().pilfer().answered(npc);
+        if (eligibleMeal(asker) && care(asker)) {
+            GameplayLog.event(npc, "npc-care", "action=ask_answer target={} result=give attitude={}", asker.getUUID(), npc.attitude());
+            return;
+        }
+        var line = npc.attitude() == HumanNpc.Attitude.CARING ? "counter_gentle" : "warning";
+        expulsionCue(asker, npc.blockPosition(), line);
+        GameplayLog.event(npc, "npc-care", "action=ask_answer target={} result=refuse attitude={}", asker.getUUID(), npc.attitude());
+    }
 
     // ==== witnessing and grain ====
     /** Pick up an available real portion within reach. The same stock pays for feeding and bin transfers. */
@@ -835,7 +852,7 @@ final class HumanStreet {
             return pet.getLeashHolder() == npc && !crossing.cleared(pet);
         }
         boolean parkLingering() { return parkOpened != 0; }
-        boolean picnicActive() { return picnicHalf != null; }
+        boolean picnicActive() { return parkLingering() && seat != null && (picnicHalf != null || npc.holdsPicnicFood() || npc.isUsingItem()); }
         boolean restingAtPlaza() { return plazaSat; }
         /** The paving the owner watches from its bench, or null when it is not resting at a plaza. */
         AABB plazaPaving() { return plazaSat && plaza != null ? plaza.paving() : null; }

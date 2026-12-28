@@ -45,7 +45,6 @@
   "play_fear_range": 4,
   "floor": 20,
   "water_life": 60,
-  "outing_bored": 20,
   "stray_pull": 25,
   "night_pull": 60,
   "rain_pull": 60,
@@ -88,6 +87,5 @@
   "first_voyage_to": 0.95,
   "first_voyage_bold_shift": 0.05,
   "voyage_energy": 30,
-  "tired_slope": 2,
   "young_return": 60
 }

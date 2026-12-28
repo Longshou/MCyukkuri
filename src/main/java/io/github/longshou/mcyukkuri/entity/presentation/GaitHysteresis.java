@@ -8,8 +8,8 @@ package io.github.longshou.mcyukkuri.entity.presentation;
  * holds HOLD_TICKS (1.0 s) before another gait clip replaces it, damping a flickering speed request or idle/run request into one
  * gait. Starting to move from a stand shows its walk at once, and expressive clips are never held.
  */
-final class GaitHysteresis {
-    /** Minimum horizontal displacement (blocks/tick) that counts as real walking progress (normal walks match DrawnLog.STUCK_SPEED). */
+public final class GaitHysteresis {
+    /** Minimum horizontal displacement (blocks/tick) that counts as real walking progress. */
     static final double WALK_MIN_SPEED = 0.008;
     /** Slower floor for frail bodies so a genuine slow frail_walk still shows its steps while 0.001 b/t drift stands still. */
     static final double FRAIL_MIN_SPEED = 0.004;
@@ -36,7 +36,7 @@ final class GaitHysteresis {
     }
 
     /** Minimum horizontal displacement (blocks/tick) for {@code walkClip} to count as real movement. */
-    static double minSpeed(String walkClip) {
+    public static double minSpeed(String walkClip) {
         if ("weak_crawl".equals(walkClip)) return CRAWL_MIN_SPEED;
         if ("frail_walk".equals(walkClip)) return FRAIL_MIN_SPEED;
         return WALK_MIN_SPEED;
@@ -75,7 +75,7 @@ final class GaitHysteresis {
         return "greet".equals(clip) || "nuzzle".equals(clip) || "droop".equals(clip)
                 || "tremble".equals(clip) || "cower".equals(clip) || "beg".equals(clip)
                 || "sway".equals(clip) || "sulk".equals(clip) || "crouch_watch".equals(clip)
-                || "look_around".equals(clip);
+                || "look_around".equals(clip) || "puff".equals(clip) || "puff_teary".equals(clip);
     }
 
     /**

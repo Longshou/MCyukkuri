@@ -47,4 +47,13 @@ class EgressGoalTest {
         assertTrue(EgressPolicy.MAX_SURFACE_DELTA_Y >= 13, "must detect y=60 cave below y=73 surface");
         assertEquals(3, EgressPolicy.MAX_DIG_DELTA_Y);
     }
+
+    @Test void repeatedCallsStopAndDesperateWalkersMayCrossGroupPits() {
+        assertTrue(EgressPolicy.canCall(0));
+        assertTrue(EgressPolicy.canCall(EgressPolicy.MAX_CALLS_WITHOUT_WAY - 1));
+        assertFalse(EgressPolicy.canCall(EgressPolicy.MAX_CALLS_WITHOUT_WAY));
+        assertFalse(EgressPolicy.crossPit(40f, false));
+        assertTrue(EgressPolicy.crossPit(25f, false));
+        assertTrue(EgressPolicy.crossPit(40f, true));
+    }
 }

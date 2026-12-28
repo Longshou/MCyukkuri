@@ -33,6 +33,19 @@ public final class EgressPolicy {
         return Math.clamp(28.0 + hunger * 0.12 + stuck * 0.005, 28.0, 32.0);
     }
 
+    /** Max repeated calls at the same stuck anchor when neither an exit nor a diggable block exists. */
+    public static final int MAX_CALLS_WITHOUT_WAY = 3;
+
+    /** Whether a body with no exit or diggable block should call again. */
+    public static boolean canCall(int callsAtAnchor) {
+        return callsAtAnchor < MAX_CALLS_WITHOUT_WAY;
+    }
+
+    /** Desperate walkers (urgent hunger or an exhausted food search) may cross a group pit at high cost instead of starving behind it. */
+    public static boolean crossPit(float nutrition, boolean fruitless) {
+        return nutrition < 30f || fruitless;
+    }
+
     /** True once the body has evidence it is cut off from open-sky ground (empty food search, or starving and pinned). */
     public static boolean shouldAttemptEgress(boolean fruitless, int stuckTicks, float nutrition, boolean hasSurfaceProbe) {
         return hasSurfaceProbe && (fruitless || stuckTicks >= STUCK_TRIGGER_TICKS && nutrition < STARVING_FALLBACK);

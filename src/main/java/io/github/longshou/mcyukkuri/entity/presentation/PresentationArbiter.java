@@ -1002,7 +1002,6 @@ public final class PresentationArbiter {
                 && pauseAllowed && (e.onGround() || airborneStep);
         boolean showWalk = !e.coldStiff() && !e.life().isSleeping() && !e.playLife().inFacilityMovement()
                 && !e.component(YukkuriComponents.BODY_ROLL).tumbling()
-                && !behavior.equals(Behaviors.PROTECT_TAUNT)
                 && !carried && !inWater && (
                 movingHere || airborneStep || stopWalk);
         YukkuriAction action = state.requestedAction() != null ? state.requestedAction()

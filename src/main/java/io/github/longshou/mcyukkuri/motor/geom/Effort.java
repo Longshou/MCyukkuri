@@ -5,6 +5,37 @@ public final class Effort {
     private Effort() {}
 
     /** The share of a push that moves the other one: the pusher's mass over both (box volumes). */
+    /** Consecutive strokes inside a waypoint radius with no closer progress before a pinned hull counts as arrived. */
+    public static final int PINNED_STROKES = 20;
+
+    /** How near a paddle to a point {@code from} blocks off has to come: its radius, but never so wide that a point inside it is
+     *  "reached" without a stroke (the next leg of a route is often the neighbouring cell). */
+    public static double arrival(double from, double radius) { return from > radius ? radius : Math.max(from / 2, .06); }
+
+    /** True once the hull moved across the plane perpendicular to the initial leg ({@code start -> target}). */
+    public static boolean crossed(double startX, double startZ, double x, double z, double targetX, double targetZ) {
+        double legX = targetX - startX, legZ = targetZ - startZ;
+        if (legX * legX + legZ * legZ < 1e-6) return false;
+        return (x - targetX) * legX + (z - targetZ) * legZ >= 0;
+    }
+
+    /**
+     * Waypoint arrival for a paddle with {@code radius > 0}:
+     * - never arrives outside {@code radius};
+     * - a long leg ({@code from > radius}) arrives on entering {@code radius};
+     * - a short leg ({@code from <= radius}) never arrives stationary with zero strokes, arrives when coasting or stroking crosses
+     *   the waypoint inside {@code radius} (no overshoot spin), when stroking closes to {@link #arrival}, or when pinned inside
+     *   {@code radius} for {@link #PINNED_STROKES} consecutive non-closing strokes (avoiding {@code NO_PROGRESS}).
+     */
+    public static boolean waypointArrived(double from, double radius, double distance, double moved,
+                                          boolean crossed, int strokes, int staleStrokes) {
+        if (distance > radius) return false;
+        if (from > radius) return true;
+        if (crossed && (moved > .05 || strokes > 0)) return true;
+        if (strokes <= 0) return false;
+        return distance <= arrival(from, radius) || staleStrokes >= PINNED_STROKES;
+    }
+
     public static double share(double pusher, double other) { return pusher + other <= 0 ? 0 : pusher / (pusher + other); }
 
     /** Fraction of block resistance spent by one whole stroke; no fixed hit count. */

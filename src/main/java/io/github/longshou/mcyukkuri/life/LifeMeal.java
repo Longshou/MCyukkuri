@@ -22,6 +22,7 @@ import io.github.longshou.mcyukkuri.body.MouthPlacement;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.settlement.ForageChoice;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.family.FamilyFeedingContact;
@@ -104,6 +105,7 @@ final class LifeMeal {
     private Ability sweetFeedback;
     private record CropWarning(UUID guard, int yieldAt) {}
     private CropWarning cropWarning;
+    private boolean ranOffWithMouthful;
     private int dollOfferTicks;
     private PlacedDollEntity dollOfferTarget;
     /** Nutrition above which it wants no more food: the bite that takes it past this leaves it full. */
@@ -214,7 +216,7 @@ final class LifeMeal {
 
     /** A 嗯嗯奴隶 has the lowest palate of any identity (taste 0): it refuses nothing it can eat and grass is no bitterness to it. */
     private int tasteFor(UUID giver) {
-        if (o.entity().settlement().society().slave()) return 0;
+        if (o.entity().settlement().duties().pit().eatsWaste()) return 0;
         return Taste.effective(o.pickiness(), SocialDisposition.selfEsteem(o.entity()), o.personality().trust(giver));
     }
 
@@ -397,6 +399,21 @@ final class LifeMeal {
         startItemMeal(serving, null, false, verdict(serving, null));
         return true;
     }
+
+    /** The unswallowed mouthful stays in the mouth as what it carries: the meal ends and nothing is put down. */
+    private boolean runOffWithMouthful() {
+        var food = mouth().copy();
+        if (food.isEmpty()) return false;
+        occupancy().clear(Purpose.MEAL);
+        occupancy().add(Purpose.FORAGE, food);
+        ranOffWithMouthful = true;
+        o.interrupt();
+        GameplayLog.event(o.entity(), "meal", "runs off with it item={} count={} holder=mouth", food.getItem(), food.getCount());
+        return true;
+    }
+
+    boolean ranOffWithMouthful() { return ranOffWithMouthful; }
+    void clearRanOffWithMouthful() { ranOffWithMouthful = false; }
 
     void warnedAtCrop(UUID guard) {
         cropWarning = new CropWarning(guard, HungerDrive.cropYieldTick(o.personality().temperament(), mealTicks, swallowTick()));
@@ -743,9 +760,24 @@ final class LifeMeal {
             if (cropWarning != null && mealTicks >= cropWarning.yieldAt()) {
                 var guard = o.level().getEntity(cropWarning.guard());
                 cropWarning = null;
-                o.interrupt();
-                if (guard instanceof HumanNpc resident) o.entity().status().reactions().threat().warnedBy(resident);
-                return false;
+                var how = guard instanceof HumanNpc speaking ? o.entity().forageTrip().pilfer().warned(speaking) : null;
+                // One that talks back goes on eating where it is. Nothing of another's on its mind: it lets go as it is shooed.
+                if (how == null || how.flees()) {
+                    if (how == null || !how.keepsFood() || !runOffWithMouthful()) o.interrupt();
+                    if (guard instanceof HumanNpc resident) o.entity().status().reactions().threat().warnedBy(resident);
+                    return false;
+                }
+            }
+            // Chewing what it took from somebody's field as they come: it gives it up, and one that does not say sorry runs.
+            if (mealTicks % 10 == 5) {
+                var pilfer = o.entity().forageTrip().pilfer();
+                var how = pilfer.caught();
+                if (how != null && how.flees()) {
+                    if (!how.keepsFood() || !runOffWithMouthful()) o.interrupt();
+                    // The sorry one only puts it down; the other makes off.
+                    if (how.keepsFood()) o.entity().status().reactions().threat().warnedBy(pilfer.caughtBy());
+                    return false;
+                }
             }
             if (mealVerdict == Verdict.REFUSE && mealTicks >= TAKE_TICKS - 1) {
                 mealTicks = TAKE_TICKS;

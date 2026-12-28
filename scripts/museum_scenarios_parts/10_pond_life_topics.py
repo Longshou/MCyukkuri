@@ -25,12 +25,12 @@ pond('water_colony', '自然生成就坐在自己帽里', '自然生成就坐在
                 forbid=[r'\[body\][^\n]* invariant\b', r'\[hat\][^\n]* capsized [^\n]*form=cone_basin\b']))
 
 pond('sail', '捡棍放帽出航，饿了返岸', '捡棍放帽出航，饿了返岸',
-     '成体水生魔理沙在岸上，几格外有一根木棍，池塘四边的岸上各放着一个苹果：她捡起木棍收进帽里，走到岸边把帽子放到水面上，跳进帽里；之后划桨、漂着歇息。'
+     '成体水生魔理沙在岸上，几格外有一根木棍，池塘东、南、北岸上各放着一个苹果（她脚下的西岸没有，否则她先吃了再走）：她捡起木棍收进帽里，走到岸边把帽子放到水面上，跳进帽里；之后划桨、漂着歇息。'
      '饿了就划回最近的岸边跳上岸去吃，空帽留在岸边',
      '约 2–3 分钟（可倍速）',
      [yk('marisa', bank_dx(0) - 5, 0, 'a', aquatic=True, yaw=-90, lead=True, nutrition=56, energy=100, hygiene=100),
       item('minecraft:stick', 1, bank_dx(0) - 3, 2, 'stick'),
-      *_bank_food()],
+      *_bank_food()[1:]],
      # On the south bank behind her first strokes north along the shore: her braid side and the stick toward the open water.
      vantage=(2, 6, 180, 15),
      capture=dict(shots=(1, 40, 200, 600), sequences=((220, 420, 2),)),
@@ -49,6 +49,34 @@ pond('sail', '捡棍放帽出航，饿了返岸', '捡棍放帽出航，饿了�
                                     r'\A(?:(?!\[hat\][^\n]* capsized [^\n]*form=cone_basin\b)[\s\S])*\[intent\][^\n]* start id=cruise\b'],
                 forbid=[r'\[body\][^\n]* invariant\b', r'\[hat\][^\n]* pickup cause=grounded',
                         r'\[body\][^\n]* death settled into remains'], readout=_HULL_READOUT))
+
+add('water_home', 'meadow', '办完岸上的事想回水上，回不去的到水边将就', '办完岸上的事想回水上，回不去的到水边将就',
+     '水池西边草地上的亲油有点饿，脚边有一个苹果：吃完她不用任何事催，自己回到岸边泊着的帽船上。远处另一只水生亲油很累，她的帽船泊在一圈玻璃墙里的小池中，够不着：'
+     '她想办法取帽子、上船都不成，就在原地打个盹，念叨着想回水上，走到大水池边坐着',
+     '约 1–2 分钟',
+     [box(2, -2, -4, 9, -1, 4, 'minecraft:water'),
+      box(-20, -2, 8, -17, -1, 11, 'minecraft:water'),
+      box(-21, 0, 7, -16, 1, 7, 'minecraft:glass'), box(-21, 0, 12, -16, 1, 12, 'minecraft:glass'),
+      box(-21, 0, 8, -21, 1, 11, 'minecraft:glass'), box(-16, 0, 8, -16, 1, 11, 'minecraft:glass'),
+      yk('marisa', -2, -2, 'a', aquatic=True, yaw=-90, lead=True, uuid=uid('water_home', 'a'), nutrition=50, energy=95, hygiene=100),
+      item('minecraft:apple', 1, -3, -1, 'food'),
+      yk('marisa', -11, 6, 'b', aquatic=True, yaw=90, uuid=uid('water_home', 'b'), nutrition=95, energy=7, hygiene=100),
+      afloat_now('a', '~3.6 ~-1 ~-1.5', False),
+      afloat_now('b', '~-18 ~-1 ~10', False)],
+     env=DAY, vantage=(-6, 8, -90, 25),
+     note='日志：a 吃下苹果 → [intent] start id=set_out（why 中 wish=，不等无聊）→ [hat] boarded … own=true → end id=set_out result=DONE；'
+          'b 先试 resolve_own_hat / set_out 都到不了帽船 → [sleep] begin（离水只打个盹）→ [intent] start id=water_side → [aquatic] water_side water=…、'
+          'water_side says want_water_home → 走到岸边 → end id=water_side result=DONE。' + _DESIRE_NOTE,
+     reads=[('读有船的亲油', f'yukkuri status {sel("a")} raw'), ('读够不着船的亲油', f'yukkuri status {sel("b")} raw')],
+     smoke=dict(ticks=3600,
+                expect=[rf'\[intent\][^\n]*uuid={_uuid_text("water_home", "a")} [^\n]* start id=set_out\b',
+                        rf'\[intent\][^\n]*uuid={_uuid_text("water_home", "a")} [^\n]* end id=set_out result=DONE\b',
+                        rf'\[sleep\][^\n]*uuid={_uuid_text("water_home", "b")} [^\n]* begin source=',
+                        rf'\[aquatic\][^\n]*uuid={_uuid_text("water_home", "b")} [^\n]* water_side says want_water_home\b',
+                        rf'\[intent\][^\n]*uuid={_uuid_text("water_home", "b")} [^\n]* end id=water_side result=DONE\b'],
+                forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled into remains', r'\[body\][^\n]* cause=drown'],
+                readout=[f'yukkuri status {sel(n)} raw' for n in ('a', 'b')]))
+
 
 def bank_boarding_result(window):
     """After the parent boards her hull the young is lifted from the bank into its seat: no hop ashore and no blocked step in
@@ -674,12 +702,12 @@ pond('rest_aboard', '体力耗尽上不了岸：先在停稳的帽船上歇一�
      '又饿又累的亲油坐在离岸 3 格的帽船里，没有木棍，岸上不远处放着一个苹果。她划到岸边却怎么也跳不上去，累到不行就放弃，在停稳的帽船上躺下睡一觉；'
      '睡足了有力气，从船上跳上刚才够不着的岸，收帽，走去吃苹果',
      '约 1–2 分钟（可倍速）',
-     [yk('marisa', bank_dx(0), 0, 'a', aquatic=True, yaw=-90, lead=True, uuid=uid('rest_aboard', 'a'), nutrition=30, energy=22, hygiene=100, rest_wait=0),
+     [yk('marisa', bank_dx(0), 0, 'a', aquatic=True, yaw=90, lead=True, uuid=uid('rest_aboard', 'a'), nutrition=30, energy=22, hygiene=100, rest_wait=0),
       item('minecraft:apple', 1, bank_dx(0) - 4, 0, 'food'),
       afloat_now('a', water_at(0, 3), True)],
      note='日志顺序：[intent] start id=come_ashore（why 中 land_food=true）→ 划去岸边，起跳能力归零（ability=cannot_jump），反复换岸都上不去 → [intent] end id=come_ashore result=EXHAUSTED → '
           '[aquatic] rest_aboard asked → [sleep] begin source=fatigue full=true … carrier=true（躺下，帽内睡姿）→ [sleep] end source=fatigue full=true cause=rested … → '
-          '体力恢复后原本失败的上岸被重新评估（AquaticGoal.owner 的 tired 世界事实翻转）：[intent] start id=come_ashore → [intent] end id=come_ashore result=DONE → [meal] swallowed item=minecraft:apple。'
+          '睡醒后上岸重新评估：[intent] start id=come_ashore → [intent] end id=come_ashore result=DONE → [meal] swallowed item=minecraft:apple。'
           '读 aquatic.desire 看 rest_aboard 欲望的得分与来由，得分总低于同一刻还可行的 come_ashore。' + _DESIRE_NOTE,
      reads=[('读船主', f'yukkuri status {sel("a")} raw'), ('读帽子', f'data get entity {_HAT}')],
      # The window ends at the meal: one apple feeds her through the landing, and a longer tail would only watch the pond's
@@ -2325,7 +2353,7 @@ TOPICS = {
     'shop_build': 'M1', 'shop_window': 'M1', 'shop_buy': 'M1', 'shop_browse': 'M1', 'shop_pick': 'M1', 'shop_fetch': 'M1', 'shop_restock': 'M1', 'lead_walk': 'M3', 'swaddle_worn': 'M3', 'swaddle_grown': 'M3', 'feed_wild': 'M3', 'oniisan_prey': 'M4', 'attack_witness': 'M4', 'street_stop': 'M4',
     'wild': 'M5', 'wild_beg_refuse': 'M5', 'wild_beg_snatch': 'M5', 'wild_beg_help': 'M5',
     'badge': 'M5', 'training_bowl': 'M5', 'training_toilet': 'M5', 'training_bed': 'M5', 'training_walk': 'M5', 'training_study': 'M5', 'skills_magnifier': 'M5', 'skills_got_it': 'M5',
-    'date': 'M5', 'transport': 'M5', 'custody_death': 'M5', 'social_identity': 'M5', 'person_attitudes': 'M5', 'greet_forced': 'M5', 'home_attacked': 'M5', 'kotatsu_broken': 'M5', 'treasures': 'M5', 'hail_shout': 'M5', 'street_contact': 'M5',
+    'date': 'M5', 'transport': 'M5', 'custody_death': 'M5', 'social_identity': 'M5', 'person_attitudes': 'M5', 'greet_forced': 'M5', 'hail_shout': 'M5', 'home_attacked': 'M5', 'wild_food_day': 'D1', 'last_resort': 'D1', 'treasures': 'M5', 'street_contact': 'M5', 'kotatsu_broken': 'M5',
     'certify_bronze': 'M5', 'certify_silver_pass': 'M5', 'certify_silver_fail': 'M5', 'certify_platinum_talent': 'M5',
     'badge_counter_reissue': 'M5', 'badge_plaza': 'M5', 'badge_plaza_stray': 'M5', 'badge_confiscate': 'M5', 'pet_strays': 'M5',
     'exam_caught': 'M5', 'brood_unseen': 'M5',
@@ -2335,7 +2363,7 @@ TOPICS = {
     'body_mold': 'R5', 'wound_materials': 'R5', 'thermal_body': 'R5', 'wound_sources': 'R5', 'punishment': 'R5', 'learned_holder': 'R5', 'hook_kin_rescue': 'R5', 'learned_fire': 'R5', 'wound_leak': 'R5', 'treatment_severe': 'R5', 'treatment_scars': 'R5', 'treatment_care': 'R5', 'magma_sole': 'R5', 'core_exposed': 'R5', 'core_filling': 'R5', 'remains_rot': 'R6', 'remains_forms': 'R6', 'carrion': 'R6', 'carrion_guard': 'R6', 'cannibal_hunt': 'R6',
     'last_words': 'R7', 'offering': 'R7', 'sacrifice': 'R7', 'sacrifice_carry': 'R7', 'sacrifice_hide': 'R7', 'sacrifice_lure': 'R7',
     'hat_push': 'A1', 'hat_current': 'A1', 'cargo': 'A2', 'hat_larder': 'A2', 'hat_sever_tearful': 'A3', 'hat_sever_cold': 'A3', 'hat_sever_freeze': 'A3', 'hat_sever_sulk': 'A3', 'hat_load_warning': 'A3', 'hat_left_ashore_sever': 'A3', 'hat_ferry': 'A3', 'hat_sever_dim': 'A3', 'hat_headcount': 'A3', 'shake_capsize': 'A4',
-    'water_colony': 'A6', 'sail': 'A6', 'afloat_stick': 'A6', 'afloat_family': 'A6', 'afloat_family_gather': 'A6', 'afloat_family_ashore': 'A6', 'shore_family': 'A6', 'rest_aboard': 'A6', 'night_boat': 'A6', 'convoy_night_boat': 'A6', 'kid_boat_play': 'A6', 'thunder_captain': 'A6', 'predator_boat': 'A6', 'rain_ashore': 'A6', 'boat_toilet': 'A6', 'rump_dance_boat': 'M5', 'rump_dance_boat_carrying': 'M5', 'rump_dance_aq': 'M5',
+    'water_colony': 'A6', 'sail': 'A6', 'water_home': 'A6', 'afloat_stick': 'A6', 'afloat_family': 'A6', 'afloat_family_gather': 'A6', 'afloat_family_ashore': 'A6', 'shore_family': 'A6', 'rest_aboard': 'A6', 'night_boat': 'A6', 'convoy_night_boat': 'A6', 'kid_boat_play': 'A6', 'thunder_captain': 'A6', 'predator_boat': 'A6', 'rain_ashore': 'A6', 'boat_toilet': 'A6', 'rump_dance_boat': 'M5', 'rump_dance_boat_carrying': 'M5', 'rump_dance_aq': 'M5',
     'rescue_child': 'A5', 'birth_boat_missed': 'A6', 'birth_hat_own': 'A6', 'first_voyage': 'A6', 'first_voyage_brim': 'A6', 'kid_sails_family': 'A6', 'kid_sails_independent': 'A6',
     'self_rescue': 'A5', 'shake_ashore': 'A5', 'ledge_spit': 'A5', 'shore_capsized': 'A5', 'shore_hat_beckon': 'A5', 'shore_capsized_far': 'A5', 'rain_hat_fetch': 'A5', 'own_hat_placed': 'A5', 'worn_hat_boat': 'A5', 'hat_swap': 'C1', 'hat_damage': 'C1', 'hat_shatter': 'C1', 'hatless_kin': 'C2', 'hatless_scorn': 'C2',
     'hatless_monster': 'C2', 'puff_response': 'C2',

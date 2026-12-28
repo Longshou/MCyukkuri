@@ -84,6 +84,9 @@ final class SetOut implements Intent {
     private final Set<UUID> paused = new HashSet<>();
     /** The far shores she already walked to this setting out (the berth was still none there): not chosen again. */
     private final Set<BlockPos> shores = new HashSet<>();
+    /** Berth stands blocked by an uncarriable body or failed walk this setting out: pick another berth instead of retrying. */
+    private final Set<BlockPos> triedBerths = new HashSet<>();
+    private BlockPos lastBerthStand;
     /** The young she saw or heard on its way since her last look ended. */
     private final Set<UUID> coming = new HashSet<>();
     /** The nearest she saw each young come to the place she waits at: only one nearer than ever is on its way, so neither a young that
@@ -411,7 +414,12 @@ final class SetOut implements Intent {
         // One she decided to go and find comes before the water.
         if (owner.family().headcount().seekingAny()) return null;
         if (hat == null) {
-            var edge = Waters.berth(owner);
+            if (lastBerthStand != null && owner.motor().last() instanceof io.github.longshou.mcyukkuri.motor.Outcome.Blocked blocked
+                    && blocked.reason() == Reason.NO_PATH && Walk.ID.equals(owner.motor().lastAction())) {
+                triedBerths.add(lastBerthStand);
+                lastBerthStand = null;
+            }
+            var edge = Waters.berth(owner, triedBerths);
             if (edge == null) heading = nextFarShore(owner, shores, heading);
             if (edge != null || heading != null) {
                 var gather = gather(edge);
@@ -419,8 +427,37 @@ final class SetOut implements Intent {
                 if (edge == null) return toShore(heading);
                 var count = count();
                 if (count != null) return count;
+                var blocker = blockingOwnChild(edge);
+                if (blocker != null) {
+                    boolean canLift = carriable(blocker);
+                    Waters.Edge alt = null;
+                    if (!canLift) {
+                        triedBerths.add(edge.stand());
+                        alt = Waters.berth(owner, triedBerths);
+                    }
+                    var far = !canLift && alt == null ? nextFarShore(owner, shores, heading) : null;
+                    switch (WatersKeys.berthBlock(canLift, alt != null, far != null)) {
+                        case LIFT_CHILD -> {
+                            GameplayLog.event(owner, "aquatic", "set_out carry blocking child={} stand={}", blocker.getUUID(), edge.stand().toShortString());
+                            return List.of(() -> lift(blocker));
+                        }
+                        case USE_ALT -> {
+                            edge = alt;
+                            GameplayLog.event(owner, "aquatic", "set_out alternate berth stand={} blocked_by={}", alt.stand().toShortString(), blocker.getUUID());
+                        }
+                        case FAR_SHORE -> {
+                            heading = far;
+                            return toShore(heading);
+                        }
+                        case GIVE_UP -> {
+                            GameplayLog.event(owner, "aquatic", "set_out berth blocked child={} stand={} reason=uncarriable_last_berth", blocker.getUUID(), edge.stand().toShortString());
+                            return null;
+                        }
+                    }
+                }
             }
-            return place(owner);
+            lastBerthStand = edge == null ? null : edge.stand();
+            return place(owner, triedBerths);
         }
         if (!AquaticLife.afloat(hat)) return null;
         var held = AquaticLife.carried(owner);
@@ -591,10 +628,25 @@ final class SetOut implements Intent {
         return current != null ? current : Waters.farShore(owner, shores);
     }
 
+    /** One of her own perceived young standing on this berth's boarding stand, or null. */
+    private YukkuriEntity blockingOwnChild(Waters.Edge edge) {
+        var stand = Waters.boardingStand(edge, owner);
+        for (var child : owner.family().headcount().perceivedNow()) {
+            if (!child.isAlive() || child.isPassenger() || Math.abs(child.getY() - stand.y) >= 1) continue;
+            if (child.position().subtract(stand).horizontalDistance() < (owner.getBbWidth() + child.getBbWidth()) / 2 + .1)
+                return child;
+        }
+        return null;
+    }
+
     /** Sets her worn hat down at a berth she can hop aboard from. With none she does not call for a boat she is wearing: the
      *  setting out ends here (a later one looks for another shore). */
     private static List<Supplier<Step>> place(YukkuriEntity owner) {
-        var edge = Waters.berth(owner);
+        return place(owner, Set.of());
+    }
+
+    private static List<Supplier<Step>> place(YukkuriEntity owner, Set<BlockPos> triedBerths) {
+        var edge = Waters.berth(owner, triedBerths);
         if (edge == null) {
             GameplayLog.limited(owner, "aquatic", "berth.none", 200, "berth none reason=no_launch_berth_with_hop_reach at={}", () -> new Object[]{
                         GameplayLog.at(owner.position())});

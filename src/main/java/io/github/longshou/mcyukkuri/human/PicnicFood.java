@@ -46,7 +46,7 @@ public final class PicnicFood {
         }
     }
 
-    private static boolean marked(ItemStack stack) {
+    public static boolean marked(ItemStack stack) {
         return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getBoolean("Picnic");
     }
 

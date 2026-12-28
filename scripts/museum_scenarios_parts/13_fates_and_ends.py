@@ -200,6 +200,8 @@ _scene_end('family_absence', [('absent', 'alive=false'), ('stayer', _DRY), ('old
            forbid=[('baby', f'seen:family:kin absence kin={_absent_uuid} phase=SEARCH'),
                    ('stayer', 'seen:forage:begin role=FAMILY phase=OUT reason=shared_home')])
 _scene_end('settle_snow', [('lead', _DRY)], [('actors', 'seen:habitat:home chosen')])
+_scene_end('wild_food_day', [(name, _DRY) for name in ('kind', 'plain', 'greedy')])
+_scene_end('last_resort', [(name, _DRY) for name in ('only', 'apple')])
 _scene_end('settle_pit_slave', [('slave', _DRY)],
            [('slave', 'seen:settlement:pit slave back in pit'),
             ('slave', 'seen:settlement:pit slave eats droppings')],
@@ -352,6 +354,8 @@ _scene_end('hat_sever_dim', [('kind', 'alive=true and distress=false')],
            [('kind', 'seen:family:overload verdict .*verdict=KEEP')])
 _scene_end('hat_swap', [(name, _DRY) for name in ('land_worn', 'aqua_worn', 'land_owner', 'aqua_owner', 'kid_owner')],
            [('aqua_owner', 'seen:headwear:reclaim done how=worn')])
+_scene_end('water_home', [('a', _DRY), ('b', 'alive=true')],
+           dict(steps=[('a', 'seen:intent:end id=set_out result=DONE'), ('b', 'seen:intent:end id=water_side result=DONE')]))
 _scene_end('sail', [('a', _DRY)],
            dict(steps=[('a', 'seen:aquatic:stick taken'), ('a', 'seen:aquatic:set_out complete'),
                        ('a', 'seen:action:end id=paddle outcome=DONE'),

@@ -1032,10 +1032,10 @@ public final class Cannibalism extends DriveGoal {
         for (int dx = -8; dx <= 8; dx++) for (int dz = -8; dz <= 8; dz++) {
             int x = at.getX() + dx, z = at.getZ() + dz;
             if (!level.hasChunkAt(x, z)) continue;
-            diet.column(level, x, z, plant -> { if (Math.abs(plant.getY() - at.getY()) <= 3) found.add(plant); });
+            diet.column(level, x, z, at.getY(), plant -> { if (Math.abs(plant.getY() - at.getY()) <= 3) found.add(plant); });
             if (level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) > at.getY() + 3) {
                 for (int y = at.getY(); y <= at.getY() + 1; y++) {
-                    if (diet.edible(level.getBlockState(probe.set(x, y, z)))) found.add(probe.immutable());
+                    if (diet.grows(level, probe.set(x, y, z))) found.add(probe.immutable());
                 }
             }
         }

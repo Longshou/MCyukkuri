@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.pet;
 
 import io.github.longshou.mcyukkuri.social.Temperament.Gate;
+import io.github.longshou.mcyukkuri.entity.DomainHooks;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
@@ -35,7 +36,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Performances;
  * driven by game ticks only. All numbers are project-original.
  */
 public final class PetRequests {
-    public enum Kind { FOOD, WARM, NUZZLE, PLAY, SNACK, WALK, WATER, TOILET }
+    public enum Kind { FOOD, WARM, NUZZLE, PLAY, SNACK, WALK, WATER, HOME_WATER, TOILET }
     private static final int REQUEST_MASK = (1 << Kind.values().length) - 1;
     /** Ticks between looks for a need, between two requests of one pet, a request's lifetime; requests per pet and per owner and game day. */
     public static final int INTERVAL = 100, COOLDOWN = 2400, LIFETIME = 1200, PER_DAY = 6, PER_OWNER = 12;
@@ -97,6 +98,8 @@ public final class PetRequests {
         // A body checks its own fixtures before it begs: a bowl or waterer it believes stocked, or has not looked at, is worth a walk first.
         if (ready(Kind.WATER) && life.dryness() >= YukkuriLife.THIRST_THRESHOLD && !life.hasDrink(Knowledge.WORTH_A_LOOK)) return Kind.WATER;
         if (ready(Kind.WARM) && life.temperature().cold() && !pet.care().swaddled()) return Kind.WARM;
+        // Kept off the water it lives on: it tells its keeper long before that begins to weigh on its mind.
+        if (ready(Kind.HOME_WATER) && DomainHooks.longAway(animal)) return Kind.HOME_WATER;
         // Survival needs still voice, while casual asks wait until any undecided secret-brood case resolves.
         if (pet.discovery().hasOpenCase()) return null;
         if (ready(Kind.NUZZLE) && daily.affectionNeed() >= 65) return Kind.NUZZLE;
@@ -128,6 +131,7 @@ public final class PetRequests {
         if (daily.affectionNeed() <= 50) relieved(Kind.NUZZLE);
         if (daily.boredom() <= 50) relieved(Kind.PLAY);
         if (life.nutrition() > Sweets.FULL) relieved(Kind.SNACK);
+        if (!DomainHooks.longAway(animal)) relieved(Kind.HOME_WATER);
         if (daily.boredom() <= 40 || animal.isLeashed()) relieved(Kind.WALK);
     }
     private int ownerTotal(Player owner) {
@@ -191,6 +195,7 @@ public final class PetRequests {
             case PLAY -> "ask_play";
             case SNACK -> "ask_snack";
             case WALK -> "ask_walk";
+            case HOME_WATER -> "want_water_home";
             case TOILET -> animal.life().wrapStuck() ? "wrap_stuck" : "wrap_ask";
         };
         var personality = animal.life().personality();
@@ -204,9 +209,9 @@ public final class PetRequests {
                 && NeedWarnings.insistence(personality.temperament()) >= .75;
         String band = kind == Kind.WATER ? animal.life().dryness() >= 70 ? "thirsty" : "water"
                 : kind == Kind.WARM ? wary >= .5 ? "wary" : "warm"
-                : wary >= .5 ? predator ? "water" : "wary"
+                : wary >= .5 ? predator || kind == Kind.HOME_WATER ? "water" : "wary"
                 : threatens && insistence >= .52 ? "insist"
-                : switch (kind) { case FOOD -> predator ? "water" : "food"; case WALK -> "walk"; default -> "plain"; };
+                : switch (kind) { case FOOD -> predator ? "water" : "food"; case WALK -> "walk"; case HOME_WATER -> "water"; default -> "plain"; };
         var facts = Facts.of(event).band(demand ? "demand" : band).to(animal.pet().presentOwner());
         // the insulting demand line is for strays facing strangers; a pet asks its keeper
         String moment = kind == Kind.TOILET ? (animal.life().wrapStuck() ? "sad.wrap_stuck" : "sad.need_care") : "anger.request_voice";
@@ -227,6 +232,7 @@ public final class PetRequests {
             case PLAY -> Staging.itemCard(level(), at, new ItemStack(ModItems.TOY.get()), 100, .55f);
             case SNACK -> Staging.itemCard(level(), at, new ItemStack(ModItems.SWEET_CANDY.get()), 100, .55f);
             case WALK -> Staging.itemCard(level(), at, new ItemStack(Items.LEAD), 100, .55f);
+            case HOME_WATER -> Staging.itemCard(level(), at, new ItemStack(Items.WATER_BUCKET), 100, .55f);
             case TOILET -> Staging.itemCard(level(), at, new ItemStack(ModItems.TOILET.get()), 100, .55f);
         };
         return true;
@@ -248,6 +254,7 @@ public final class PetRequests {
             case PLAY -> daily.boredom() <= baseBoredom - 15 ? Closure.GIVEN : null;
             case WALK -> walked >= WALK_METERS ? Closure.GIVEN : null;
             case SNACK -> null; // answered by the sweet itself (PetCare.snackEaten)
+            case HOME_WATER -> DomainHooks.longAway(animal) ? null : Closure.GIVEN;
             case TOILET -> !animal.pet().care().swaddled() ? Closure.GIVEN : !life.wrapAsking() ? Closure.MET : null;
         };
     }

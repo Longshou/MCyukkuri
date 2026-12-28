@@ -16,6 +16,7 @@ import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.pet.CommandMath;
 import io.github.longshou.mcyukkuri.pet.rules.HouseRule;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath;
+import io.github.longshou.mcyukkuri.settlement.EgressPolicy;
 import io.github.longshou.mcyukkuri.settlement.GroupPits;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.Bonds;
@@ -502,7 +503,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                 || crossesObstacle(from, to, walkingQuery.obstacle()) || blocksLevelStep(from, to, 0.12) || !SurfaceApproach.clearWay(walker, from, to)) return false;
         boolean home = TravelRange.keepBabyHome(walker), dry = WeatherReaction.keepDry(walker);
         var pit = GroupPits.avoidedCells(walker);
-        if (GroupPits.inCells(pit, walker.blockPosition())) pit = List.of();
+        if (GroupPits.inCells(pit, walker.blockPosition()) || EgressPolicy.crossPit(walker.life().nutrition(), walker.forage().fruitlessSearch())) pit = List.of();
         var puddles = UrinePuddles.seenCells(walker);
         var seen = new LongOpenHashSet();
         int samples = Math.max(1, Mth.ceil(from.distanceTo(to) / .5));
@@ -511,6 +512,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
             for (var cell : BlockPos.betweenClosed(Mth.floor(body.minX), walker.getBlockY(), Mth.floor(body.minZ),
                     Mth.floor(body.maxX), walker.getBlockY(), Mth.floor(body.maxZ)))
                 if (seen.add(cell.asLong()) && (walker.getPathfindingMalus(WalkNodeEvaluator.getPathTypeStatic(walker, cell)) != 0
+                        && !walker.level().getBlockState(cell).is(net.minecraft.world.level.block.Blocks.SWEET_BERRY_BUSH)
                         || home && !TravelRange.babyDestination(walker, cell) || dry && WeatherReaction.rainAt(walker, cell)
                         || GroupPits.inCells(pit, cell) || GroupPits.inCells(puddles, cell))) return false;
         }
@@ -551,7 +553,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
 
     @Override protected PathFinder createPathFinder(int nodes) {
         nodeEvaluator = new WalkNodeEvaluator() {
-            private boolean keepDry, keepHome;
+            private boolean keepDry, keepHome, pitAsDanger;
             private List<BlockPos> avoidedPit, avoidedPuddles;
             private final Long2ObjectOpenHashMap<PathType> pathTypes = new Long2ObjectOpenHashMap<>();
             @Override public void prepare(PathNavigationRegion region, Mob mob) {
@@ -563,6 +565,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                         && (planGoal == null || !TravelRange.toBed(animal, planGoal));
                 setCanPassDoors(!(mob instanceof YukkuriEntity animal && TravelRange.staysBehindDoors(animal)));
                 avoidedPit = mob instanceof YukkuriEntity animal ? GroupPits.avoidedCells(animal) : List.of();
+                pitAsDanger = mob instanceof YukkuriEntity animal && EgressPolicy.crossPit(animal.life().nutrition(), animal.forage().fruitlessSearch());
                 avoidedPuddles = mob instanceof YukkuriEntity animal ? UrinePuddles.seenCells(animal) : List.of();
             }
             @Override public void done() {
@@ -616,9 +619,10 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                 if (type == PathType.DOOR_OPEN && GroundDoorway.at(mob, x, y, z) == null) return PathType.BLOCKED;
                 var cell = new BlockPos(x, y, z);
                 var cellState = mob.level().getBlockState(cell);
-                if ((cellState.is(net.minecraft.world.level.block.Blocks.SWEET_BERRY_BUSH)
-                        || cellState.is(net.minecraft.world.level.block.Blocks.CACTUS))
+                if (cellState.is(net.minecraft.world.level.block.Blocks.CACTUS)
                         && !cell.equals(mob.blockPosition())) return PathType.BLOCKED;
+                // A berry bush neither hurts nor holds a yukkuri: it is ground to walk on, and to eat from.
+                if (type == PathType.DAMAGE_OTHER && cellState.is(net.minecraft.world.level.block.Blocks.SWEET_BERRY_BUSH)) type = PathType.WALKABLE;
                 var feet=new Vec3(x+entityWidth*.5,y,z+entityDepth*.5);
                 if(mob instanceof YukkuriEntity actor&&NestDoorway.blocksLine(actor,feet,feet))return PathType.FENCE;
                 if(planningObstacle!=null&&mob.getDimensions(mob.getPose()).makeBoundingBox(
@@ -640,21 +644,26 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                         && WeatherReaction.rainAt(animal, new BlockPos(x, y, z))) return PathType.BLOCKED;
                 if (!avoidedPuddles.isEmpty() && GroupPits.inCells(avoidedPuddles, cell)
                         && type == PathType.WALKABLE) type = PathType.DANGER_OTHER;
+                if (pitAsDanger && !avoidedPit.isEmpty() && GroupPits.inCells(avoidedPit, cell)
+                        && type == PathType.WALKABLE) type = PathType.DANGER_OTHER;
                 return type;
             }
             @Override public int getNeighbors(Node[] neighbors,Node node){
                 int count=super.getNeighbors(neighbors,node);
                 var from=new Vec3(node.x+entityWidth*.5,node.y,node.z+entityDepth*.5);
-                // An actor already in the dip can walk across its floor to an exit; a route outside cannot enter.
-                boolean outsidePit = !avoidedPit.isEmpty() && !GroupPits.inCells(avoidedPit, BlockPos.containing(from));
+                double walkX = (int)(entityWidth + 1.0f) * .5, walkZ = (int)(entityDepth + 1.0f) * .5;
+                var walkFrom = new Vec3(node.x + walkX, node.y, node.z + walkZ);
+                // An actor already in the dip (or desperate for food) can walk across its floor to an exit; otherwise a route outside cannot enter.
+                boolean outsidePit = !pitAsDanger && !avoidedPit.isEmpty() && !GroupPits.inCells(avoidedPit, BlockPos.containing(from));
                 int kept=0;
                 for(int i=0;i<count;i++){
                     var next=neighbors[i];
                     var to=new Vec3(next.x+entityWidth*.5,next.y,next.z+entityDepth*.5);
+                    var walkTo = new Vec3(next.x + walkX, next.y, next.z + walkZ);
                     if((!outsidePit || !GroupPits.inCells(avoidedPit, BlockPos.containing(to)))
                             &&!crossesObstacle(from,to,planningObstacle)
                             &&!(mob instanceof YukkuriEntity actor&&(NestDoorway.blocksLine(actor,from,to)
-                                    ||!SurfaceApproach.dryStep(actor,from,to))))
+                                    ||!SurfaceApproach.dryStep(actor,from,to)&&!SurfaceApproach.dryStep(actor,walkFrom,walkTo))))
                         neighbors[kept++]=next;
                 }
                 return kept;

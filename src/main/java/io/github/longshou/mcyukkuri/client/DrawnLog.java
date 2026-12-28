@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.client;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import io.github.longshou.mcyukkuri.entity.presentation.GaitHysteresis;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -328,8 +329,8 @@ final class DrawnLog {
             track.fastStrideStartTick = -1;
         }
 
-        // 3a. stuck_clip: walking clip playing while going nowhere
-        if (selfGround && walkingGait && speed < STUCK_SPEED) {
+        // 3a. stuck_clip: walking clip playing while going nowhere (shared per-gait speed floor with GaitHysteresis)
+        if (selfGround && walkingGait && speed < GaitHysteresis.minSpeed(s.clip)) {
             if (track.stuckWalkStartTick < 0) {
                 track.stuckWalkStartTick = prev.tick;
                 track.stuckStartX = prev.x;
