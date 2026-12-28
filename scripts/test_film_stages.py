@@ -60,7 +60,7 @@ class FilmStagesTest(unittest.TestCase):
     def test_inject_idempotent_preserves_full_videos_and_timeline(self):
         existing = (
             '<!doctype html><html><title>old</title><body><h1>old</h1>\n'
-            '<figure><video src="demo-01.mp4"></video></figure>\n'
+            '<figure><video src="demo.mp4"></video></figure>\n'
             '<details><summary>timeline</summary></details></body></html>\n'
         )
         block1 = film_stages.render_stages_block(
@@ -71,9 +71,10 @@ class FilmStagesTest(unittest.TestCase):
         twice = film_stages.inject_stages_html(once, '新标题2', block1)
         self.assertEqual(once.count('<!--stages-->'), 1)
         self.assertEqual(twice.count('<!--stages-->'), 1)
+        self.assertLess(once.index('<!--stages-->'), once.index('src="demo.mp4"'))
         self.assertIn('<h1>新标题2</h1>', twice)
         self.assertIn('<details><summary>timeline</summary></details>', twice)
-        self.assertIn('src="demo-01.mp4"', twice)
+        self.assertIn('src="demo.mp4"', twice)
 
     def test_dry_run_validates_table(self):
         with tempfile.TemporaryDirectory() as tmp:

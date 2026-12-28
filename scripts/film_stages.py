@@ -42,7 +42,7 @@ E = html.escape
 STAGES_START = '<!--stages-->'
 STAGES_END = '<!--/stages-->'
 COMPARE_RE = re.compile(r'<!--(?:stages|compare)-->.*?<!--/(?:stages|compare)-->', re.S)
-FULL_HEADER_RE = re.compile(r'(<figure><video[^>]*src="demo-)', re.I)
+FULL_HEADER_RE = re.compile(r'(<figure><video[^>]*src="demo(?:-\d+)?\.mp4")', re.I)
 
 
 def _segment_spans(subtitles):
@@ -233,7 +233,12 @@ def inject_stages_html(existing_html, title, block, full_videos=()):
         )
     text = existing_html
     if COMPARE_RE.search(text):
-        text = COMPARE_RE.sub(lambda _: block, text, count=1)
+        stripped = COMPARE_RE.sub('', text, count=1)
+        m_full = FULL_HEADER_RE.search(stripped)
+        if m_full and COMPARE_RE.search(text).start() > m_full.start():
+            text = FULL_HEADER_RE.sub(lambda m: block + '\n' + m.group(1), stripped, count=1)
+        else:
+            text = COMPARE_RE.sub(lambda _: block, text, count=1)
     elif FULL_HEADER_RE.search(text):
         text = FULL_HEADER_RE.sub(lambda m: block + '\n' + m.group(1), text, count=1)
     else:
