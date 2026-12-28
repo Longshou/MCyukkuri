@@ -147,4 +147,24 @@ final class ScornLadderTest {
         assertEquals("", leave.event());
         assertTrue(leave.avoidTaunter());
     }
+
+    @Test
+    void mildDirtSnubStaysBelowTripCruiseAndRestWhileHatlessRemainsUrgent() {
+        assertFalse(ScornLadder.urgentAnswer("DIRT"));
+        assertFalse(ScornLadder.urgentAnswer("JUNK"));
+        assertFalse(ScornLadder.urgentAnswer("STRAY_SHUN"));
+        assertTrue(ScornLadder.urgentAnswer("HATLESS"));
+
+        assertTrue(ScornLadder.isMildSight("DIRT"));
+        assertFalse(ScornLadder.isMildSight("JUNK"));
+        assertFalse(ScornLadder.isMildSight("HATLESS"));
+
+        // Dirt stays above 0 when idle, yet below cruise (30), forage trip (46+), and night rest (50).
+        double dirt = ScornLadder.sightDesire("DIRT");
+        double dirtAnswer = ScornLadder.answerDesire("DIRT");
+        assertTrue(dirt > 0 && dirt < 30 && dirt < 46 && dirt < 50);
+        assertTrue(dirtAnswer > 0 && dirtAnswer < 30 && dirtAnswer < 46 && dirtAnswer < 50);
+        assertTrue(ScornLadder.answerDesire("JUNK") > 0 && ScornLadder.answerDesire("JUNK") < 30);
+        assertEquals(50.0, ScornLadder.answerDesire("HATLESS"));
+    }
 }

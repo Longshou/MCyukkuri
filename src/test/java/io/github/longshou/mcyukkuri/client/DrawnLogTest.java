@@ -96,6 +96,33 @@ class DrawnLogTest {
     }
 
     @Test
+    void stuckWalkUsesPerGaitSpeedFloor() {
+        var frailOk = new DrawnLog();
+        long ns = 0L;
+        boolean sawFrailOk = false;
+        for (int i = 0; i <= 25; i++) {
+            long tick = 100 + i * 2L;
+            double x = i * 0.01; // 0.005 b/t: valid frail_walk (>= 0.004), below waddle floor (0.008)
+            var faults = frailOk.recordBody(sample(tick, x, 64, 0, "frail_walk", i * 0.1f, 1.0f, true, "neutral", "neutral", "frail_walk", "walk"), ns);
+            ns += DrawnLog.MIN_SAMPLE_NS;
+            for (String f : faults) if (f.contains("[drawn] stuck_clip") && f.contains("walk_in_place")) sawFrailOk = true;
+        }
+        assertFalse(sawFrailOk, "frail_walk at 0.005 b/t should not flag walk_in_place");
+
+        var waddleSlow = new DrawnLog();
+        ns = 0L;
+        boolean sawWaddleSlow = false;
+        for (int i = 0; i <= 25; i++) {
+            long tick = 200 + i * 2L;
+            double x = i * 0.01; // 0.005 b/t: below waddle floor (0.008)
+            var faults = waddleSlow.recordBody(sample(tick, x, 64, 0, "waddle", i * 0.1f, 1.0f, true, "neutral", "neutral", "waddle", "walk"), ns);
+            ns += DrawnLog.MIN_SAMPLE_NS;
+            for (String f : faults) if (f.contains("[drawn] stuck_clip") && f.contains("walk_in_place")) sawWaddleSlow = true;
+        }
+        assertTrue(sawWaddleSlow, "waddle at 0.005 b/t should flag walk_in_place");
+    }
+
+    @Test
     void detectsFaceAndClipDiffersAfterOneSecond() {
         var log = new DrawnLog();
         long ns = 0L;

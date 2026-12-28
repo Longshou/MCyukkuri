@@ -877,14 +877,21 @@ public final class Headwear implements MotorOwner {
     /** Answering a contempt this body saw done to itself: its own performance and change of regard, no walking. */
     private final class ScornedExecutor extends DriveGoal {
         ScornedExecutor() { super(entity); setFlags(EnumSet.of(Flag.LOOK)); }
-        @Override protected boolean eligible() { return witnessed != null && entity.isAlive() && !entity.inert() && entity.life().mealTicks() == 0; }
+        @Override protected boolean eligible() {
+            return witnessed != null && entity.isAlive() && !entity.inert() && entity.life().mealTicks() == 0
+                    && !entity.life().isSleeping() && !entity.life().inSleepTask();
+        }
         @Override protected List<Desire> wants() {
             var seen = witnessed;
             if (seen == null) return List.of();
+            var kind = seen.act().kind();
+            String kindName = kind.name();
+            boolean hurts = ScornLadder.urgentAnswer(kindName);
+            String key = hurts ? "answer" : kind == Contempt.Kind.DIRT ? "answer_dirt" : "answer_mild";
             return List.of(Desire.offer("contempt", "answer", seen.observer().getUUID(),
-                    DriveWeights.of("contempt", "answer", 50), 0,
-                    Tier.URGENT,
-                    () -> List.of(entity.blockPosition(), seen.observer().blockPosition()), () -> seen.act().kind() + " seen from " + seen.observer().getUUID()));
+                    DriveWeights.of("contempt", key, ScornLadder.answerDesire(kindName)), 0,
+                    hurts ? Tier.URGENT : Tier.ORDINARY,
+                    () -> List.of(entity.blockPosition(), seen.observer().blockPosition()), () -> kind + " seen from " + seen.observer().getUUID()));
         }
         @Override public boolean stillValid() { return false; }
         @Override public boolean begin(Chooser.Offer<Drive.Executor> offer) {
@@ -909,8 +916,10 @@ public final class Headwear implements MotorOwner {
             var seen = sighting;
             if (seen == null) return List.of();
             boolean monster = seen.kind() == Contempt.Kind.HATLESS && Recognition.grotesque(seen.target());
+            boolean mild = ScornLadder.isMildSight(seen.kind().name());
             return List.of(Desire.offer("contempt", seen.kind().name().toLowerCase(Locale.ROOT), seen.target().getUUID(),
-                    DriveWeights.of("contempt", "react", 50), entity.distanceToSqr(seen.target()), monster ? Tier.URGENT : Tier.ORDINARY,
+                    DriveWeights.of("contempt", mild ? "dirt" : "react", ScornLadder.sightDesire(seen.kind().name())),
+                    mild ? 0 : entity.distanceToSqr(seen.target()), monster ? Tier.URGENT : Tier.ORDINARY,
                     () -> List.of(entity.blockPosition(), seen.target().blockPosition()), () -> seen.kind() + " sighted " + seen.target().getUUID()));
         }
         @Override public boolean stillValid() { return false; }

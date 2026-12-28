@@ -355,6 +355,7 @@ final class YukkuriGoals {
         executor(presentationGoals.bind(PresentationGoals.DAILY, new DailyGoal()));
         executor(presentationGoals.bind(PresentationGoals.SOCIAL, new PeerGoal()));
         executor(presentationGoals.bind(PresentationGoals.SOCIAL, new SocialGoal()));
+        executor(new io.github.longshou.mcyukkuri.mind.LonelinessSeekGoal(owner));
         executor(presentationGoals.bind(PresentationGoals.GROUP, new GroupGoal()));
         executor(presentationGoals.bind(PresentationGoals.KEEPSAKE, new KeepsakeGoal()));
         owner.createWintering();
