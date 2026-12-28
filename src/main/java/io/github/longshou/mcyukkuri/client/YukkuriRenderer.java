@@ -266,8 +266,11 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
                 boolean held = contact.equals("LIFT") || contact.equals("GRIP");
                 float lean = held || !operated ? LookUp.lean(source, held, partialTick) : 0;
                 if (lean != 0) {
-                    pose.translate(0, held ? 0 : model.leanLift(lean, entity.hasVisibleAccessory(), entity.visibleHairLoss()), 0);
+                    // In the hands it turns about its middle, on the ground over its hind edge.
+                    float middle = held ? model.bodyCenterY() : 0;
+                    pose.translate(0, held ? middle : model.leanLift(lean, entity.hasVisibleAccessory(), entity.visibleHairLoss()), 0);
                     pose.mulPose(Axis.XP.rotationDegrees(lean));
+                    pose.translate(0, -middle, 0);
                 }
             }
             if(fixed&&tool.equals("BOX"))PropModels.render("iron_enclosure_"+entity.assetId(),1,pose,buffers,packedLight,OverlayTexture.NO_OVERLAY);

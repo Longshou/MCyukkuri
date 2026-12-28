@@ -116,6 +116,10 @@ final class HandArmMathTest {
         float holdTipX = twoHold.get(0).pivotX() + twoHold.get(0).dirX() * HandArmMath.ARM_TIP_BLOCKS;
         float squeezeTipX = twoSqueeze.get(0).pivotX() + twoSqueeze.get(0).dirX() * HandArmMath.ARM_TIP_BLOCKS;
         assertTrue(squeezeTipX < holdTipX, "squeeze pulls the right-hand tip closer inward");
+        float half = 2f / 16f;
+        assertTrue(holdTipX - half >= 0.3f * 0.85f, "the hand lies outside the face it carries");
+        float underY = one.get(0).pivotY() + one.get(0).dirY() * HandArmMath.ARM_TIP_BLOCKS;
+        assertTrue(underY + half <= held.y() - 0.12f * 0.9f, "a small one sits on the hand, not behind it");
 
         var place = new HandArmMath.Vec(0f, 0f, -6f);
         var point = HandArmMath.firstPerson(HandArmMath.Mode.POINT, 1.0, true, place, 0.3f, 0.3f, 0f);

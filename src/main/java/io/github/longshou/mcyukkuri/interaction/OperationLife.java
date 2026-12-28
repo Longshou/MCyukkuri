@@ -232,6 +232,8 @@ public final class OperationLife {
         entity.syncOperation(pose.name(),0);
     }
     private void squeeze(){
+        // What it still showed about being lifted ends under the pressing hand.
+        entity.cancelReaction();
         pose=Pose.GRIP;squeezeTicks=0;squeezed=true;
         entity.syncOperation(pose.name(),0);
         if (operator != null) io.github.longshou.mcyukkuri.perception.PersonAwareness.noteSawMistreatment(entity, operator, io.github.longshou.mcyukkuri.perception.Cue.HELD_CRY);

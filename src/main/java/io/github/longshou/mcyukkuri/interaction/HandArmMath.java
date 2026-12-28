@@ -18,6 +18,8 @@ public final class HandArmMath {
     public static final float ARM_TIP_BLOCKS = 10f / 16f;
     /** World-space distance from a player's shoulder pivot to the end of the vanilla arm (10 / 16 * 0.9375). */
     public static final float ARM_REACH = ARM_TIP_BLOCKS * PLAYER_SCALE;
+    /** Half the thickness of the arm: what it holds lies on its skin, not on its middle. */
+    private static final float ARM_HALF = 2f / 16f;
     /** World-space lateral offset of either shoulder pivot from the player's midline (5 / 16 * 0.9375). */
     public static final float SHOULDER_X = 5f / 16f * PLAYER_SCALE;
     /** World-space eye-to-shoulder vertical offsets (standing and crouching). */
@@ -96,7 +98,8 @@ public final class HandArmMath {
         float reach = ARM_REACH * 0.96f;
         float maxReachF = (float) Math.sqrt(Math.max(0.04f, reach * reach - lat * lat - dyC * dyC));
         float minFClear = CHEST_FRONT + halfWidth + 0.05f;
-        float f = Math.max(minFClear, Math.min(maxReachF, 0.55f + halfWidth * 0.25f));
+        // Farther out than the hands need: tipped toward the eyes it still clears the chest, and its whole face fits into the view.
+        float f = Math.max(minFClear, Math.min(maxReachF, 0.55f + halfWidth * 0.25f)) + halfWidth * 0.35f;
         float gripBack = clamp(f - maxReachF, 0f, halfWidth * 0.65f);
         float ry = dyC * cosP - f * sinP;
         float rz = dyC * sinP + f * cosP;
@@ -212,11 +215,13 @@ public final class HandArmMath {
         float cz = Math.min(heldCamCenter.z, -0.45f);
         if (!twoHands(mode, worldScale)) {
             float s = leftMain ? -1f : 1f;
-            var target = new Vec(heldCamCenter.x, heldCamCenter.y - halfHeight * (squeeze ? 0.45f : 0.65f) + press, cz);
+            // It sits on the closed hand; its face is square to the eyes and the arm stays below it.
+            var target = new Vec(heldCamCenter.x, heldCamCenter.y - halfHeight * (squeeze ? 0.75f : 0.95f) - ARM_HALF + press, cz);
             return List.of(aim(!leftMain, new Vec(s * 0.42f, -0.45f, -0.18f), target));
         }
-        float sideOffset = Math.max(0.10f, halfWidth * (squeeze ? 0.72f : 0.90f) - press);
-        float ty = heldCamCenter.y - halfHeight * 0.10f;
+        // Held it is carried from below at its two sides, squeezed it is pressed between the hands at half its height.
+        float sideOffset = halfWidth * (squeeze ? 0.80f : 0.90f) + ARM_HALF - press;
+        float ty = heldCamCenter.y - halfHeight * (squeeze ? 0.10f : 0.60f);
         return List.of(
                 aim(true, new Vec(0.48f, -0.42f, -0.18f), new Vec(heldCamCenter.x + sideOffset, ty, cz)),
                 aim(false, new Vec(-0.48f, -0.42f, -0.18f), new Vec(heldCamCenter.x - sideOffset, ty, cz)));

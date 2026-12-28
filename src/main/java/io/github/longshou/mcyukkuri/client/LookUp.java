@@ -5,6 +5,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
 
 /**
  * A body has no neck: to look up at somebody taller close by it leans its whole face back, on its hind edge. The lean follows the look the
@@ -29,13 +30,20 @@ final class LookUp {
 
     private LookUp() {}
 
-    /** What a hand holds is as high as the eyes and needs less. */
-    private static final float HELD = 14;
+    /** The farthest a hand tips what it holds toward the eyes above it. */
+    private static final float HELD = 55;
+
+    /** Hands tip a held body until its face is square to the eyes of the one who holds it; on its way down it comes upright again. */
+    private static float toHolder(YukkuriEntity body, float partial) {
+        if (!(body.level().getEntity(body.contactOperator()) instanceof LivingEntity holder)) return 0;
+        var to = holder.getEyePosition(partial).subtract(body.getPosition(partial).add(0, body.getBbHeight() * .5, 0));
+        return Mth.clamp((float) Math.toDegrees(Math.atan2(to.y, to.horizontalDistance())), 0, HELD);
+    }
 
     /** Degrees this body leans back now. */
     static float lean(YukkuriEntity body, boolean held, float partial) {
         float goal = 0;
-        if (held) goal = HELD;
+        if (held) goal = toHolder(body, partial);
         else if (body.onGround() && !body.isPassenger()) {
             float up = Mth.clamp((-Mth.lerp(partial, body.xRotO, body.getXRot()) - FROM) / (FULL - FROM), 0, 1);
             goal = MOST * room(body.getAnimationId()) * up * up * (3 - 2 * up);
