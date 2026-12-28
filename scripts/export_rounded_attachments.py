@@ -50,6 +50,7 @@ def main(only=None):
             old_id=ident if (OUT/'baseline/src/main/resources/assets/mcyukkuri/yukkuri'/f'{ident}.json').exists()else base
             old_path=OUT/'baseline/src/main/resources/assets/mcyukkuri/yukkuri'/f'{old_id}.json'
             old=read(old_path)if old_path.exists()else model
+            if all(p['name']!=spec['part']for p in old['parts']):old=model  # a part authored on the rounded body: its point is final
             before=bounds(part(old,spec['part']));after=bounds(part(model,spec['part']))
             spec['point']=[after[k][0]+(spec['point'][k]-before[k][0])/(before[k][1]-before[k][0] or 1)*(after[k][1]-after[k][0])for k in range(3)]
             spec['diameter']/=model.get('form_scale',1)
