@@ -38,10 +38,10 @@ class CarryPauseTest {
                 wet, cold, crying, night);
     }
 
-    @Test void noReasonHoldsForever() {
+    @Test void noReasonHoldsForeverExceptActiveSleepBesideSafeChild() {
         String[] reasons = {
                 "feeding", "arrived_home", "reached_nest", "reached_cover",
-                "carrier_need", "carrier_eating", "carrier_sleeping", "carrier_broken",
+                "carrier_need", "carrier_eating", "carrier_broken",
                 "no_home", "errand_ended", "migration_ended",
                 "seat_blocked", "timeout", "release", "predator_set_down", "other"
         };
@@ -52,10 +52,23 @@ class CarryPauseTest {
         }
     }
 
+    @Test void sleepingParentHoldsWithoutFadingUntilDistressOrDeparture() {
+        var p = pause("carrier_sleeping");
+        var safe = with(base(p.maxUntil() + 20_000), 4, 2, true, 0, 80, false, false, false, true, false, false, true, false, false, false, false, true);
+        assertEquals(1.0, p.holdWeight(safe), "holds all night without fading even during march");
+        assertTrue(p.stillHolds(safe));
+        assertFalse(p.stillHolds(with(safe, 4, 2, true, 0, 80, false, false, false, false, false, false, false, false, false, false, false, true)), "awake");
+        assertFalse(p.stillHolds(with(safe, 4, 12.5, true, 0, 80, false, false, false, true, false, false, false, false, false, false, false, true)), "beyond 8 blocks");
+        assertFalse(p.stillHolds(with(safe, 4, 2, true, 0, 80, false, false, false, true, false, true, false, false, false, false, false, true)), "danger");
+        assertFalse(p.stillHolds(with(safe, 4, 2, true, 0, 80, false, false, false, true, false, false, false, false, true, false, false, true)), "wet");
+        assertFalse(p.stillHolds(with(safe, 4, 2, true, 0, 80, false, false, false, true, false, false, false, false, false, true, false, true)), "cold");
+        assertFalse(p.stillHolds(with(safe, 4, 2, true, 0, 80, false, false, false, true, false, false, false, false, false, false, true, true)), "crying");
+    }
+
     @Test void everyReasonWeighsLessWithTimeAndPerceivedNeedOrDanger() {
         String[] reasons = {
                 "feeding", "arrived_home", "reached_nest", "reached_cover",
-                "carrier_need", "carrier_eating", "carrier_sleeping", "carrier_broken",
+                "carrier_need", "carrier_eating", "carrier_broken",
                 "no_home", "errand_ended", "migration_ended",
                 "seat_blocked", "timeout", "release", "predator_set_down"
         };

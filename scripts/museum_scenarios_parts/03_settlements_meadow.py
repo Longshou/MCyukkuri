@@ -288,7 +288,7 @@ add('care_attitude', 'meadow', '照料时的态度：洗涤与油粮', '照料�
         (61, f'yukkuri scenario care_click {sel("grain_hungry")} budget_grain'),
         (160, f'yukkuri scenario care_click {sel("wash_shy")} wet_cloth'),
         (170, f'yukkuri scenario care_click {sel("grain_proud")} premium_grain'),
-    ], expect=[r'\[interaction\][^\n]* wash player=\S+ response=guarded [^\n]*dirt=3->2',
+    ], expect=[r'\[interaction\][^\n]* wash player=\S+ response=guarded [^\n]*dirt=(?:3->2|2->1)',  # self-groom (42) beats mild DIRT answer (20) and may clean 3->2 before t=160
                r'\[meal\][^\n]* declined serving item=mcyukkuri:oil_grain_budget [^\n]*reason=taste',
                r'\[meal\][^\n]* spat item=mcyukkuri:oil_grain_budget ',
                r'\[meal\][^\n]* swallowed item=mcyukkuri:oil_grain_budget ',

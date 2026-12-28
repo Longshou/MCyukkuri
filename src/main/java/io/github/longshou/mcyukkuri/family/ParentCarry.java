@@ -1592,10 +1592,19 @@ public final class ParentCarry {
                 && (needCause.isEmpty() ? life.hasUrgentNeedBesidesFood() : life.urgentNeedActive(needCause));
         boolean danger = carrier.status().reactions().threat().evidence() != null
                 || carrier.status().reactions().weather().running()
+                || carrier.isPanicking()
                 || carrier.isInWaterOrBubble()
-                || carrier.isOnFire();
+                || carrier.isOnFire()
+                || child.isPanicking()
+                || child.isInWaterOrBubble()
+                || child.isOnFire()
+                || FamilySeparation.inDanger(child);
         boolean feedingPossible = carrier.family().task() == FamilyLife.Task.FEED_CHILD && carrier.family().target() == child
                 || carrier.family().feeding().hasCarriedOpportunity(child);
+        var seen = carrier.family().headcount().memory().entry(child.getUUID());
+        boolean crying = child.childhood().crying()
+                || carrier.family().call().hearsColdCry(child.getUUID())
+                || seen != null && FamilySearchPolicy.freshCry(seen.cry(), seen.lastTick(), now);
         return new CarryPause.Facts(
                 now,
                 child.getX(), child.getY(), child.getZ(),
@@ -1605,18 +1614,17 @@ public final class ParentCarry {
                 feedingPossible,
                 needActive,
                 life.mealTicks() > 0,
-                life.isSleeping(),
+                life.inSleepTask() || life.restTime() && life.wantsSleepNow(),
                 carrier.mind().nonYukkuri(),
                 danger,
                 carrier.settlement().familyMarching(),
                 errandDestination(carrier) != null,
                 childLife.wetness() > 40 || childLife.rainOnBody(),
                 childLife.temperature().cold(),
-                child.childhood().crying(),
+                crying,
                 carrier.level().isNight()
         );
     }
-
     /** The gap this child would lose on the walk compared with the distance it normally follows at. */
     public boolean fallsBehind(YukkuriEntity child, double distance) {
         if (needsCarry(child)) return distance > 4;
@@ -2773,7 +2781,7 @@ public final class ParentCarry {
             if (errandDestination(carrier) != null) errandSeen = now;
             else if (errandSeen < 0 || now - errandSeen > 40) return "errand_ended";
         }
-        if (life.isSleeping()) return "carrier_sleeping";
+        if (life.isSleeping() || life.goingToSleep() && !carrier.isPassenger()) return "carrier_sleeping";
         if (carrier.mind().nonYukkuri()) return "carrier_broken";
         if (purpose != Purpose.MIGRATE && life.mealTicks() > 0 && mouthBusy()) return "carrier_eating";
         boolean need = liftedHungry ? life.hasUrgentNeedBesidesFood() : life.hasUrgentNeedBesidesWet();
@@ -2876,18 +2884,35 @@ public final class ParentCarry {
     public Goal setDownGoal() {
         return new Goal() {
             private Map.Entry<YukkuriEntity, String> admitted;
+            private boolean finishingSleep;
             { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
             @Override public boolean canUse() { admitted = due(); return admitted != null; }
-            @Override public boolean canContinueToUse() { return due() != null; }
+            private boolean dangerEndedSleep() {
+                return carrier.isPanicking() || carrier.status().reactions().threat().evidence() != null
+                        || carrier.status().reactions().weather().running()
+                        || carrier.isInWaterOrBubble() || carrier.isOnFire();
+            }
+            @Override public boolean canContinueToUse() {
+                if (finishingSleep && dangerEndedSleep()) return false;
+                if (due() != null) return true;
+                return finishingSleep && carrying() && !(settingDown != null && carrier.motor().current() != settingDown
+                        && !settingDown.changed(carrier, setDownHost(), setDownHome(settingDown.child())));
+            }
             @Override public boolean requiresUpdateEveryTick() { return true; }
             @Override public void start() {
                 setting = true;
+                finishingSleep = "carrier_sleeping".equals(admitted.getValue());
                 GameplayLog.event(carrier, "family", "carry set down started reason={} child={}", admitted.getValue(), admitted.getKey().getUUID());
             }
-            @Override public void tick() { var next = due(); if (next != null) tickSetDown(next.getKey(), next.getValue()); }
+            @Override public void tick() {
+                var next = due();
+                if (next != null) { tickSetDown(next.getKey(), next.getValue()); return; }
+                if (finishingSleep && carrying()) tickSetDown(ours().getFirst(), "carrier_sleeping");
+            }
             @Override public void stop() {
                 if (carrier.motor().current() instanceof Release || carrier.motor().current() instanceof Walk) carrier.motor().cancel(owner, "set_down_stopped");
                 setting = false;
+                finishingSleep = false;
             }
         };
     }
