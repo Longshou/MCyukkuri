@@ -78,6 +78,7 @@ public final class RamPerson implements Action {
             boolean canHurt = !human || body.person().canStrikePerson();
             float damage = canHurt ? (human ? PersonAttack.DAMAGE : Math.clamp(target.getHealth() - 1, 0, peer ? .5f : PersonAttack.DAMAGE)) : 0;
             boolean hurt = damage > 0 && target.hurt(body.damageSources().mobAttack(body), damage);
+            if (!hurt && target instanceof YukkuriEntity y) y.shellRetraction().shoved(body, peer ? .20 : .25);
             if (human && canHurt) body.person().recordPersonStrike(PersonAttack.cooldownTicks(body.life().personality().temperament()));
             target.knockback(peer ? .20 : .25, -direction.x, -direction.z);
             target.hurtMarked = true;

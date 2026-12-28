@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.network;
 
 import io.github.longshou.mcyukkuri.MCYukkuri;
+import io.github.longshou.mcyukkuri.headwear.ShellItems;
 import io.github.longshou.mcyukkuri.interaction.HandHold;
 import io.github.longshou.mcyukkuri.social.GreetingReflex;
 import java.util.Optional;
@@ -24,9 +25,22 @@ public final class HandPayload {
         registrar.playToServer(Shout.TYPE, Shout.CODEC, (payload, context) -> context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) GreetingReflex.answerTargetedShout(player, payload.entityId());
         }));
+        registrar.playToServer(StrikeShell.TYPE, StrikeShell.CODEC, (payload, context) -> context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) ShellItems.strike(player, payload.entityId());
+        }));
         registrar.playToClient(Lasting.TYPE, Lasting.CODEC, (payload, context) -> context.enqueueWork(() -> Lasting.receiver.accept(payload)));
         registrar.playToClient(Read.TYPE, Read.CODEC, (payload, context) -> context.enqueueWork(() -> Read.receiver.accept(payload)));
         registrar.playToClient(Pointing.TYPE, Pointing.CODEC, (payload, context) -> context.enqueueWork(() -> Pointing.receiver.accept(payload)));
+    }
+
+    /** A left-click blow aimed at a dropped {@code marisa_shell} item, routed off vanilla's invalid-entity attack path. */
+    public record StrikeShell(int entityId) implements CustomPacketPayload {
+        private static final Type<StrikeShell> TYPE = new Type<>(MCYukkuri.id("strike_shell"));
+        private static final StreamCodec<RegistryFriendlyByteBuf, StrikeShell> CODEC = StreamCodec.of(
+                (buf, payload) -> buf.writeVarInt(payload.entityId()),
+                buf -> new StrikeShell(buf.readVarInt()));
+
+        @Override public Type<StrikeShell> type() { return TYPE; }
     }
 
     /** A greeting shouted aloud with both hands empty at a body in sight out of arm's reach, up to voice range. */

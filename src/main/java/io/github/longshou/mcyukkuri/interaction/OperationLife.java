@@ -167,6 +167,8 @@ public final class OperationLife {
     public boolean settlingDamage(){return ownDamage;}
     /** True only inside a forehead flick's synchronous damage transaction. */
     public boolean settlingFlick(){return ownDamage&&settlingFlick;}
+    /** True during care-act strikes aimed directly at the body (forehead flick, cut or puncture). */
+    public boolean settlingBodyStrike(){return ownDamage&&(settlingFlick||settlingShape==WoundShape.CUT||settlingShape==WoundShape.PUNCTURE);}
     public WoundShape settlingShape(){return settlingShape;}
     public boolean controlling(){return table!=null||pose!=Pose.NONE&&pose!=Pose.SLIDE;}
     public Pose pose(){return table!=null?Pose.FIXED:pose;}
