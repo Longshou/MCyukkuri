@@ -126,7 +126,7 @@ public final class PersonMath {
                     ? .20 - .60 * felt + .10 * r.quiet - (r.harmed ? .40 : 0)
                     : .10 + .95 * r.familiar + (r.owned || r.stray ? 1.00 : .60) * r.wish - .72 * felt + .10 * r.quiet
                             + (r.owned ? .75 : 0) - (r.harmed ? .40 : 0) - (r.owned ? 0 : .55 * r.care);
-            case WARY -> .12 + .48 * r.curious + .28 * r.bold + .20 * r.wish * r.bold - .75 * felt + .15 * r.quiet
+            case WARY -> .12 + .48 * r.curious + .28 * r.bold - .75 * felt + .15 * r.quiet
                     - (r.harmed ? .35 : 0) + (r.stray ? .14 : 0) + .22 * begPull;
             case HESITATE -> r.owned || r.harmed ? -1
                     : -.22 + 1.48 * r.wish + .50 * felt - .90 * r.bold - .35 * r.familiar
