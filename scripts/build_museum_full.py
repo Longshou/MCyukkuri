@@ -385,6 +385,17 @@ def build_pack(world):
             cancel_late.append(f'schedule clear {NS}:scn/{scenario.id}_late')
             for ri, retry in enumerate(r for r in scenario.late if not isinstance(r, str)):
                 cancel_late += [f'schedule clear {NS}:scn/{scenario.id}_retry{ri}_{k}' for k in range(retry.tries)]
+    # Life-area ambient weather loops (deterministic from WILD_SEED; smoke runs clear weather/<id>_0 to use --seed or --dry).
+    life_weather = {s.id: museum_scenarios.weather_schedule(WILD_SEED, 48000, s.id)
+                    for s in museum_scenarios.S if s.life_area}
+    cancel_weather = [f'schedule clear {NS}:weather/{sid}_{k}'
+                      for sid, events in life_weather.items() for k in range(len(events))]
+    for sid, events in life_weather.items():
+        for k, (tick, cmd) in enumerate(events):
+            nxt_k = (k + 1) % len(events)
+            nxt_tick = events[nxt_k][0]
+            delay = nxt_tick - tick if nxt_k > k else (48000 - tick + nxt_tick)
+            fn(f'weather/{sid}_{k}', [cmd, f'schedule function {NS}:weather/{sid}_{nxt_k} {max(1, delay)}t replace'])
     for f in FIELDS:
         fn(f'field/{f.id}/terrain', f.terrain())
         bx1, by1, bz1, bx2, by2, bz2 = f.clear_box()
@@ -396,7 +407,7 @@ def build_pack(world):
                 cancel += [f'schedule clear {NS}:scn/{scenario.id}_{step}' for step in ('hold3', 'hold2', 'hold1', 'go')]
         # Java retains every UUID that visited the field, even after capture, death or unloading.
         clear_entities = f'execute in {f.dimension} run yukkuri clear {bx1} {by1} {bz1} {bx2} {by2} {bz2} {field_mark(f)}'
-        cancel_timers = [f'schedule clear {NS}:{name}' for name in UTIL_TIMERS]
+        cancel_timers = [f'schedule clear {NS}:{name}' for name in UTIL_TIMERS] + cancel_weather
         sweep = [f'function {NS}:util/speed_1x', 'gamerule randomTickSpeed 3', 'gamerule doDaylightCycle false', 'gamerule doWeatherCycle false'] + cancel_random_ticks + reset_spawning + cancel + cancel_late + cancel_timers + [clear_entities,
                  f'execute in {f.dimension} run function {NS}:field/{f.id}/terrain',
                  f'execute in {f.dimension} run yukkuri clear {bx1} {by1} {bz1} {bx2} {by2} {bz2}']  # Remove drops from rebuilt containers without resetting twice.
@@ -467,7 +478,8 @@ def build_pack(world):
             if s.id in windows:
                 release.append(f'schedule function {NS}:scn/{s.id}_{base}_{phase} {windows[s.id][0]}t replace')
         if s.life_area:
-            start += ['gamerule doDaylightCycle true', 'gamerule doWeatherCycle true'] + release
+            wx_start = [f'schedule function {NS}:weather/{s.id}_0 {life_weather[s.id][0][0]}t replace'] if life_weather.get(s.id) else []
+            start += ['gamerule doDaylightCycle true', 'gamerule doWeatherCycle true'] + wx_start + release
         else:
             near = f'execute positioned {ax}.0 {FEET} {az}.0 run title @a[distance=..80] actionbar '
             fn(f'scn/{s.id}_go', [f'yukkuri scenario hold @e[tag=scn_hold] off', near + _text('')] + release)
@@ -701,10 +713,10 @@ def build_lobby():
             + [f'setblock {x} {GROUND} {z} minecraft:sea_lantern'
                for x in range(x1 + 4, x2, 8) for z in range(z1 + 4, z2, 8)])
     # West board: 「生活区」 with one sign + direct-jump button per life area.
-    cmds += [f'fill -12 {FEET} 29 -1 {FEET + 3} 29 minecraft:oak_planks',
-             f'fill -12 {FEET} 29 -1 {FEET} 29 minecraft:chiseled_quartz_block',
-             _lobby_sign(-6, FEET + 3, 30, ['生活区', '点击下方按钮', '直接进入'])]
-    spots = ((-11, '聚落与独户'), (-8, '林湖水陆邻'), (-5, '村镇公园'), (-2, '河湾孕幼老'))
+    cmds += [f'fill -18 {FEET} 29 -1 {FEET + 3} 29 minecraft:oak_planks',
+             f'fill -18 {FEET} 29 -1 {FEET} 29 minecraft:chiseled_quartz_block',
+             _lobby_sign(-9, FEET + 3, 30, ['生活区', '点击下方按钮', '直接进入'])]
+    spots = ((-17, '聚落与独户'), (-14, '林湖水陆邻'), (-11, '村镇公园'), (-8, '河湾孕幼老'), (-5, '族长村庄'), (-2, '雪原越冬'))
     for sid, (bx, note) in zip(museum_scenarios.LIFE_AREAS, spots):
         scene = by_id[sid]
         cmds += [f'setblock {bx} {FEET + 1} 29 minecraft:command_block[facing=north]'

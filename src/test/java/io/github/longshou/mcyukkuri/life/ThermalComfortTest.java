@@ -49,4 +49,13 @@ class ThermalComfortTest {
         assertTrue(ThermalComfort.urgentCold(0.0, 0.0, 0, 2400, .5));
         assertTrue(ThermalComfort.urgentCold(-.1, 0.0, 0, 2400, .5));
     }
+
+    @Test void realWarmthRequirementSurvivesRefugeRetryAndRejectsBareGround() {
+        assertFalse(ThermalComfort.refugeAllowed(true, true, 0, false, false));
+        assertTrue(ThermalComfort.refugeAllowed(true, true, 0.5, false, false));
+        assertTrue(ThermalComfort.refugeAllowed(true, true, 0, true, false));
+        assertTrue(ThermalComfort.refugeAllowed(true, true, 0, false, true));
+        assertTrue(ThermalComfort.refugeAllowed(false, true, 0, false, false));
+        assertTrue(ThermalComfort.refugeAllowed(true, false, 0, false, false));
+    }
 }

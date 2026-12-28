@@ -34,7 +34,8 @@ final class Elopement {
     private final YukkuriEntity body;
     private final Map<UUID, Integer> visits = new HashMap<>();
     private Visit visit;
-    private long nextCheck, nextPoll;
+    private long nextCheck, nextPoll, emptyScanUntil = -1;
+    private static final int EMPTY_SCAN_CACHE = 60;
     private Failure lastFailure;
     /** Whether this body's TrystGoal is the one running the visit (a visit in COURT is held by the family goals instead). */
     private boolean running;
@@ -78,7 +79,35 @@ final class Elopement {
         }
         return null;
     }
-    /** Read-only peek for Drive offer collection; never mutates visit state or poll clocks. Running visits stay eligible via DriveGoal.keepRunningOr. */
+    private record WildTarget(YukkuriEntity pet, Vec3 yard, Vec3 edge) {}
+    /** Shared read-only wild candidate search so {@link #canOffer()} and {@link #choose()} ask the exact same question. */
+    private WildTarget wildTarget(long now, boolean useEmptyCache) {
+        if (useEmptyCache && now >= emptyScanUntil - EMPTY_SCAN_CACHE && now < emptyScanUntil) return null;
+        var pets = body.level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(32),
+                p -> p.status().identity() == Identity.PET && p.life().homeStand() != null
+                        && Custody.view(p).ownerKind() == Custody.OwnerKind.PLAYER
+                        // At home or strayed out of its yard: either way the call from the yard's edge still reaches it.
+                        && flat(p.position(), Vec3.atBottomCenterOf(p.life().homeStand())) <= 20*20
+                        && of(p).visit == null && now >= of(p).nextCheck && of(p).available() && !p.holdsExclusiveControl() && of(p).caller() == null
+                        && body.hasLineOfSight(p) && !watched(p, body) && body.family().compatibleWith(p)
+                        && FamilyData.get(level(body)).canPairReadOnly(body, p, true)
+                        && RulesMath.lures(body.family().pentUp(), 1 - body.life().personality().temperament().timid(),
+                                body.life().nutrition(), body.life().energy(), p.life().nutrition(), p.life().hygiene(), affinity(body, p)));
+        pets.sort(Comparator.comparingInt((YukkuriEntity p) -> affinity(body, p)).reversed());
+        for (var p : pets) {
+            var yard = Vec3.atBottomCenterOf(p.life().homeStand());
+            if (HouseholdProtection.protectedAt(level(body), p.life().homeStand())) continue;
+            var edge = SurfaceApproach.beside(body, yard, 10, at -> flat(at, yard) > 81
+                    && !HouseholdProtection.protectedAt(level(body), BlockPos.containing(at)));
+            if (edge != null) {
+                emptyScanUntil = -1;
+                return new WildTarget(p, yard, edge);
+            }
+        }
+        emptyScanUntil = now + EMPTY_SCAN_CACHE;
+        return null;
+    }
+    /** Read-only peek for Drive offer collection; never mutates visit state or poll clocks (caches empty scan briefly). */
     boolean canOffer() {
         if (visit != null) {
             return visit.reason == null && visit.phase == Phase.RETURN && available();
@@ -89,7 +118,7 @@ final class Elopement {
             var v = caller();
             return body.life().homeStand() != null && v != null && v.phase == Phase.CALL && body.hasLineOfSight(v.wild);
         }
-        return body.status().identity().wild() && body.family().pentUp() > 40;
+        return body.status().identity().wild() && body.family().pentUp() > 40 && wildTarget(now, true) != null;
     }
 
     Object offerState() { return visit == null ? "idle" : visit.phase; }
@@ -124,26 +153,10 @@ final class Elopement {
         }
         if (!body.status().identity().wild() || body.family().pentUp() <= 40 || !available()) return false;
         nextPoll = now + 100;
-        var pets = body.level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(32),
-                p -> p.status().identity() == Identity.PET && p.life().homeStand() != null
-                        && Custody.view(p).ownerKind() == Custody.OwnerKind.PLAYER
-                        // At home or strayed out of its yard: either way the call from the yard's edge still reaches it.
-                        && flat(p.position(), Vec3.atBottomCenterOf(p.life().homeStand())) <= 20*20
-                        && of(p).visit == null && now >= of(p).nextCheck && of(p).available() && !p.holdsExclusiveControl() && of(p).caller() == null
-                        && body.hasLineOfSight(p) && !watched(p, body) && body.family().compatibleWith(p)
-                        && FamilyData.get(level(body)).canPair(body, p, true)
-                        && RulesMath.lures(body.family().pentUp(), 1 - body.life().personality().temperament().timid(),
-                                body.life().nutrition(), body.life().energy(), p.life().nutrition(), p.life().hygiene(), affinity(body, p)));
-        pets.sort(Comparator.comparingInt((YukkuriEntity p) -> affinity(body, p)).reversed());
-        for (var p : pets) {
-            var yard = Vec3.atBottomCenterOf(p.life().homeStand());
-            var edge = SurfaceApproach.beside(body, yard, 10, at -> flat(at, yard) > 81
-                    && !HouseholdProtection.protectedAt(level(body), BlockPos.containing(at)));
-            if (edge == null || HouseholdProtection.protectedAt(level(body), p.life().homeStand())) continue;
-            visit = new Visit(body, p, yard, edge);
-            return true;
-        }
-        return false;
+        var target = wildTarget(now, false);
+        if (target == null) return false;
+        visit = new Visit(body, target.pet(), target.yard(), target.edge());
+        return true;
     }
 
     /** The pet turns the call down: the call ends and this body rests its own check clock. */
