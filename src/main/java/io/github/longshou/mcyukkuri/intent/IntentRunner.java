@@ -112,7 +112,7 @@ public final class IntentRunner implements MotorOwner {
     private void stop(String why, Result outcome) {
         IntentRunner c = child;
         if (c != null && c.active()) c.stop(why, Result.INTERRUPTED);
-        if (outcome == Result.DONE) driver().complete(this, why);
+        if (outcome == Result.DONE) driver().complete(this, "reached");
         else driver().cancel(this, why);
         end(outcome);
     }

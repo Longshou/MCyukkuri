@@ -215,6 +215,13 @@ public final class Walk implements Action {
         else SurfaceApproach.stopWalking(body);
     }
 
+    /** Halts ground travel (or clears host crawl state) on arrival, including when the driver completes the walk externally. */
+    @Override public void finished(YukkuriEntity body, Outcome outcome) {
+        if (!(outcome instanceof Outcome.Done)) return;
+        if (host != null) { if (crawl) body.syncCrawl(false); }
+        else SurfaceApproach.halt(body);
+    }
+
     @Override public String startDetail() {
         return String.format(Locale.ROOT, "from=%s to=%s arrive=%.2f",
                 GameplayLog.at(from), GameplayLog.at(host == null ? target : host.frame().toWorld(local)), arrive);
