@@ -23,9 +23,13 @@ final class ThreatHide {
     static final double RE_ENGAGE_CLOSE = 3.5;
     /** Covers the rest of the attack memory, so the same blow is not answered twice. */
     static final int PEER_COOLDOWN = 200;
-    /** Open-rain wetness where hiding yields to seeking cover once the danger is no longer close or hitting. */
+    /** Open-rain wetness where hiding yields to seeking cover once the danger is safely clear or no longer hitting. */
     static final float RAIN_SOAK_WET = 50f, RAIN_SEVERE_WET = 75f;
-    static final int RAIN_HIDE_WAIT = 60;
+    static final int RAIN_HIDE_WAIT = 60, RAIN_SEVERE_WAIT = 20;
+    /** Safe clearance past re-engage bounds (matches the 12..16 flee/hide band for non-peers, 3..6 for peers). */
+    static final double RAIN_NON_PEER_SAFE_DIST = 16.0, RAIN_PEER_GAP = 3.0;
+    /** Short exit cooldown when there is no tracked source so new dangers are never ignored for 30 s. */
+    static final int SHORT_COOLDOWN = 20;
     /** The old hide timeout's own wait, kept for a released cornered hide. */
     static final int CORNERED_COOLDOWN = 600;
 
@@ -81,10 +85,22 @@ final class ThreatHide {
         return Release.NONE;
     }
 
+    /** True when the danger is still close enough that open-rain hiding must not release (prevents edge flip). */
+    static boolean closeForRain(boolean peer, boolean perceived, double dist, double peerClose, boolean pursuing) {
+        if (peer) return pursuing || perceived && dist <= peerClose + RAIN_PEER_GAP;
+        return perceived && dist <= RAIN_NON_PEER_SAFE_DIST;
+    }
+
     /** True when a body hiding in open rain should get up to seek a roof rather than soak to death. */
     static boolean releaseForRain(int ticks, float wetness, boolean rainExposed, boolean closeOrPursuing, long sinceHit) {
         if (!rainExposed || closeOrPursuing || sinceHit < FRESH_HIT) return false;
-        return wetness >= RAIN_SEVERE_WET || wetness >= RAIN_SOAK_WET && ticks >= RAIN_HIDE_WAIT;
+        return wetness >= RAIN_SEVERE_WET && ticks >= RAIN_SEVERE_WAIT
+                || wetness >= RAIN_SOAK_WET && ticks >= RAIN_HIDE_WAIT;
+    }
+
+    /** Full cornered cooldown only when pinned to a real danger; null-source releases use the short exit cooldown. */
+    static int releaseCooldown(boolean hasSource) {
+        return hasSource ? CORNERED_COOLDOWN : SHORT_COOLDOWN;
     }
 
     /** Keeps a rain-released non-pursuing peer off so running toward a roof near it does not drive the body back into rain. */

@@ -424,10 +424,16 @@ public final class WeatherReaction {
         }
         refreshShelterAttempts();
         if (shelterAttempts.exhausted()) { chosenCover = null; cover = null; return; }
-        chosenCover = CoverSearch.chooseCover(y, null, 0, this::coverAllowed, false);
+        Vec3 dangerAt = dangerPos();
+        chosenCover = CoverSearch.chooseCover(y, dangerAt, 0, this::coverAllowed, false);
         if (chosenCover == null && y.life().wetness() >= 60f)
-            chosenCover = CoverSearch.chooseCover(y, null, 0, this::coverAllowed, true);
+            chosenCover = CoverSearch.chooseCover(y, dangerAt, 0, this::coverAllowed, true);
         cover = chosenCover == null ? null : chosenCover.pos();
+    }
+
+    private Vec3 dangerPos() {
+        var fix = y.status().reactions().threat().evidence();
+        return fix == null ? null : fix.at();
     }
 
     private boolean retargetCover(Reason reason) {
@@ -435,9 +441,10 @@ public final class WeatherReaction {
         recordShelterFailure(previous, reason);
         refreshShelterAttempts();
         if (shelterAttempts.exhausted()) return false;
-        var next = CoverSearch.chooseCover(y, null, 0, this::coverAllowed, false);
+        Vec3 dangerAt = dangerPos();
+        var next = CoverSearch.chooseCover(y, dangerAt, 0, this::coverAllowed, false);
         if (next == null && y.life().wetness() >= 60f)
-            next = CoverSearch.chooseCover(y, null, 0, this::coverAllowed, true);
+            next = CoverSearch.chooseCover(y, dangerAt, 0, this::coverAllowed, true);
         if (next != null && !next.pos().equals(previous)) {
             chosenCover = next;
             cover = next.pos();

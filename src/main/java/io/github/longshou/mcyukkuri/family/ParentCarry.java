@@ -2210,23 +2210,33 @@ public final class ParentCarry {
             homeless = true;
             refugeCover = true;
             walkTo = spot;
+            // Cancel an active walk home (her own Walk only) so the detour starts instead of keeping the home route.
+            if (carrier.motor().current() instanceof Walk && carrier.motor().owner() == owner)
+                carrier.motor().cancel(owner, "rain_cover_detour");
             GameplayLog.event(carrier, "family", "carry flight rain cover detour cover={} home={} wetness={}",
                     rainCover, home, carrier.life().wetness());
         }
-        if (standReached()) return false;
+        boolean arrived = standReached();
+        if (arrived) return false;
         if (falling()) return true;
         var motor = carrier.motor();
         if (motor.current() instanceof Walk && motor.owner() == owner) return true;
         walkTo = Vec3.atBottomCenterOf(rainCover);
-        if (motor.run(owner, Walk.stand(walkTo, runPace(), REFUGE_ARRIVED))) return true;
-        if (motor.refusal() instanceof Outcome.Blocked blocked) {
+        boolean runOk = motor.run(owner, Walk.stand(walkTo, runPace(), REFUGE_ARRIVED));
+        var refusal = motor.refusal();
+        var step = FlightCarryMath.rainCoverStep(false, runOk, motor.refusedBusy(), refusal != null);
+        if (step == FlightCarryMath.RainCoverStep.KEEP_GOING) return true;
+        if (refusal instanceof Outcome.Blocked blocked) {
             GameplayLog.event(carrier, "family", "carry rain cover walk blocked cover={} reason={} detail={}",
                     rainCover, blocked.reason(), blocked.detail());
-            rainCover = null;
-            homeless = false;
-            refugeCover = false;
-            walkTo = null;
+        } else {
+            GameplayLog.event(carrier, "family", "carry rain cover walk refused cover={} refusal={}",
+                    rainCover, refusal);
         }
+        rainCover = null;
+        homeless = false;
+        refugeCover = false;
+        walkTo = null;
         return false;
     }
 

@@ -484,11 +484,20 @@ public final class ThreatReaction {
     private void releaseCornered(Fix s, long now) { releaseCornered(s, now, false); }
     private void releaseCornered(Fix s, long now, boolean rainPeer) {
         settleFamilyAlarm();
-        releasedDangerId = s == null ? null : s.id();
-        releasedForRainPeer = rainPeer && s != null && !s.predator() && !s.human();
+        if (s == null) {
+            flight.threatLost();
+            releasedDangerId = null;
+            releasedForRainPeer = false;
+            releasedAt = Long.MIN_VALUE / 2;
+            releasedDist = Double.POSITIVE_INFINITY;
+            end(ThreatHide.releaseCooldown(false));
+            return;
+        }
+        releasedDangerId = s.id();
+        releasedForRainPeer = rainPeer && !s.predator() && !s.human();
         releasedAt = now;
-        releasedDist = s == null ? Double.POSITIVE_INFINITY : s.distance(y);
-        end(ThreatHide.CORNERED_COOLDOWN);
+        releasedDist = s.distance(y);
+        end(ThreatHide.releaseCooldown(true));
     }
 
     private AlarmRole familyAlarmRole() {
@@ -976,7 +985,7 @@ public final class ThreatReaction {
                 boolean cornered = s != null && flight.fleeBlocked(s) && !safeAt(s);
                 boolean peer = s != null && !s.human() && !s.predator();
                 boolean peerScuffle = peer && !pursuing(s, now);
-                boolean closeOrPursuing = s != null && (peer ? pursuing(s, now) : s.perceived() && s.distanceSqr(y) <= 144);
+                boolean closeOrPursuing = s != null && ThreatHide.closeForRain(peer, s.perceived(), s.distance(y), PEER_CLOSE, pursuing(s, now));
                 boolean rainExposed = Sky.rainOn(y);
                 long sinceHit = now - lastHitAt;
                 int hideTarget = y.danger().hideTicks(s == null ? null : s.id(), HomeGround.harmAtHome(y, y.blockPosition()), cornered);
