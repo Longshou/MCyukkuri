@@ -301,6 +301,20 @@ public final class FamilyData extends SavedData {
         return count;
     }
 
+    static boolean bioParentNear(YukkuriEntity child, YukkuriEntity parent) {
+        return parent != null && parent.isAlive() && !parent.isRemoved()
+                && child.distanceToSqr(parent) <= 16 * 16
+                && (child.hasLineOfSight(parent) || FamilySeparation.near(child, parent));
+    }
+    static void inheritFromParent(YukkuriEntity child, YukkuriEntity mother, YukkuriEntity father) {
+        HumanCommerce.inheritPet(child, mother, father);
+        if ((mother != null && mother.status().identity() == Identity.STRAY)
+                || (father != null && father.status().identity() == Identity.STRAY)) child.pet().markTownRoots();
+        boolean joined = mother != null && child.settlement().inherit(mother);
+        if (!joined && father != null) child.settlement().inherit(father);
+        boolean inheritedHome = mother != null && child.habitat().inherit(mother);
+        if (!inheritedHome && father != null) child.habitat().inherit(father);
+    }
     void recordFoster(YukkuriEntity child, YukkuriEntity parent) {
         var record = people.get(child.getUUID());
         if (record == null) record = register(child);
@@ -958,18 +972,14 @@ public final class FamilyData extends SavedData {
         String stuntedCause=entity.conditions().cause(MalnutritionRule.ID);
         YukkuriEntity actualMother=level.getEntity(brood.mother) instanceof YukkuriEntity parent?parent:null;
         YukkuriEntity actualFather=brood.father!=null&&level.getEntity(brood.father) instanceof YukkuriEntity parent?parent:null;
-        HumanCommerce.inheritPet(entity,actualMother,actualFather);
-        if ((actualMother != null && actualMother.status().identity() == Identity.STRAY)
-                || (actualFather != null && actualFather.status().identity() == Identity.STRAY)) entity.pet().markTownRoots();
+        boolean detached = brood.detachedHolder != null;
+        boolean bioParentNear = !detached || bioParentNear(entity, actualMother) || bioParentNear(entity, actualFather);
+        if (bioParentNear) inheritFromParent(entity, actualMother, actualFather);
         for(var parent:new YukkuriEntity[]{actualMother,actualFather})if(parent!=null){
             var custody=Custody.view(parent);
             if(custody.owner()!=null&&level.getServer().getPlayerList().getPlayer(custody.owner()) instanceof ServerPlayer owner)
                 SurvivalProgress.award(owner,"family_birth");
         }
-        boolean joined = level.getEntity(brood.mother) instanceof YukkuriEntity parent && entity.settlement().inherit(parent);
-        if (!joined && brood.father!=null && level.getEntity(brood.father) instanceof YukkuriEntity parent) entity.settlement().inherit(parent);
-        boolean inheritedHome=actualMother!=null&&entity.habitat().inherit(actualMother);
-        if(!inheritedHome&&actualFather!=null)entity.habitat().inherit(actualFather);
         refusals.remove(brood.id);
         child.born=true;Person person=people.get(child.id);person.status=Status.ALIVE;locate(person,GlobalPos.of(level.dimension(),entity.blockPosition()));
         if (actualMother != null && actualMother == mother) actualMother.family().headcount().memory().born(entity.getUUID());
@@ -982,8 +992,11 @@ public final class FamilyData extends SavedData {
         }
         CompanionMemory.changedCompany(entity, false);
         if(!early)trackStemCompletion(brood,level);
-        YukkuriWorldData.get(level).relate(child.id,brood.mother,30);YukkuriWorldData.get(level).relate(brood.mother,child.id,35);
-        if(brood.father!=null){YukkuriWorldData.get(level).relate(child.id,brood.father,25);YukkuriWorldData.get(level).relate(brood.father,child.id,30);}
+        if (bioParentNear) {
+            YukkuriWorldData.get(level).relate(child.id,brood.mother,30);YukkuriWorldData.get(level).relate(brood.mother,child.id,35);
+            if(brood.father!=null){YukkuriWorldData.get(level).relate(child.id,brood.father,25);YukkuriWorldData.get(level).relate(brood.father,child.id,30);}
+        }
+        if (detached) entity.family().markDetachedBirth(bioParentNear);
         setDirty();
         GameplayLog.event(entity,"family","born brood={} index={} kind={} mother={} father={} hat={} flying={} unborn={} stage={} scale={} width={} height={} subspecies={} motherGrounded={} bodyClear={} early={} crowded={} cause={}",
                 brood.id,index,brood.kind,brood.mother,brood.father,hat==null?null:hat.getUUID(),entity.family().flying(),brood.unborn(),

@@ -51,6 +51,14 @@ class KinSightingMathTest {
         assertFalse(expectsAway(gone(false, false, true), true, false), "gone: no longer expected, so no lost cry");
     }
 
+    @Test void cutStalkChildIsOrphanedOnlyUntilAParentIsPerceived() {
+        assertTrue(orphaned(true, new boolean[]{false, false}, new boolean[]{true, true}), "never perceived either parent");
+        assertFalse(orphaned(true, new boolean[]{false, false}, new boolean[]{false, true}), "remembers living mother even out of view");
+        assertTrue(orphaned(true, new boolean[]{true, false}, new boolean[]{false, true}), "remembered mother now confirmed gone");
+        assertFalse(orphaned(true, new boolean[]{true, false}, new boolean[]{false, false}), "remembered father still alive");
+        assertFalse(orphaned(false, new boolean[]{false, false}, new boolean[]{true, true}), "ordinary birth unchanged");
+    }
+
     @Test void waitsOnlyForKinItSawLeave() {
         assertTrue(awaiting(true, false, false, false));
         assertFalse(awaiting(true, false, false, true), "one it placed at home is not waited for");

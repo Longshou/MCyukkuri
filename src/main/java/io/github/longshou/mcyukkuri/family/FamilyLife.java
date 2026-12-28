@@ -67,6 +67,7 @@ import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.mind.MindLife;
 import io.github.longshou.mcyukkuri.settlement.SettlementSociety;
 import io.github.longshou.mcyukkuri.status.Identity;
+import io.github.longshou.mcyukkuri.status.YukkuriStatus;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality;
 import io.github.longshou.mcyukkuri.social.YukkuriPersonality.Trait;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
@@ -197,6 +198,10 @@ public final class FamilyLife {
     private boolean launched;
     /** The waking newborn has turned to its kin for its first words (transient). */
     private boolean greetFaced;
+    /** Cut-stalk birth tracking: orphaned until a living bio parent is seen; pending first look-around choice. */
+    private boolean bornDetached, stemChoicePending, stemChoiceCalled;
+    private int stemChoicePhase, stemChoiceTimer;
+    private long stemChoiceCallAt;
     /** When this newborn wakes where it came down. */
     private long wakesAt;
     private String landingOutcome="";
@@ -562,6 +567,27 @@ public final class FamilyLife {
         var record = foster();
         return record == null ? null : record.parent();
     }
+    public boolean bornDetached() { return bornDetached; }
+    public boolean stemChoicePending() { return stemChoicePending; }
+    void markDetachedBirth(boolean bioParentNear) {
+        bornDetached = true;
+        stemChoicePending = !bioParentNear;
+        stemChoicePhase = 0;
+        stemChoiceTimer = 0;
+        stemChoiceCalled = false;
+        stemChoiceCallAt = 0;
+        if (bioParentNear) {
+            UUID nearParent = null;
+            for (UUID id : new UUID[]{mother, father}) {
+                if (id != null && level().getEntity(id) instanceof YukkuriEntity parent && FamilyData.bioParentNear(entity, parent)) {
+                    absence().sighted(parent);
+                    if (nearParent == null) nearParent = id;
+                }
+            }
+            GameplayLog.event(entity, "family", "stem birth choice outcome=parent child={} parent={} identity={}",
+                    entity.getUUID(), nearParent, entity.status().identity().id());
+        }
+    }
     public boolean orphaned() {
         if (adult()) return false;
         var parents = new UUID[]{mother, father};
@@ -572,7 +598,8 @@ public final class FamilyLife {
             gone[i] = parents[i] != null && absence().gone(parents[i]);
             unknown[i] = parents[i] == null || absence().unknown(parents[i]);
         }
-        return (mother != null || father != null) && KinSightingMath.orphaned(gone, unknown);
+        if (bornDetached && unknown[0] && unknown[1]) return KinSightingMath.orphaned(true, gone, unknown);
+        return (mother != null || father != null) && KinSightingMath.orphaned(bornDetached, gone, unknown);
     }
     public boolean isActiveFoster(YukkuriEntity parent) {
         if (adult()) return false;
@@ -598,11 +625,26 @@ public final class FamilyLife {
     public boolean careParentOf(YukkuriEntity child) {
         return Bonds.parentOf(entity, child) || child.family().isActiveFoster(entity);
     }
+    private boolean canRecognizeEachOther(YukkuriEntity child) {
+        return entity.life().canRecognize(child) && child.life().canRecognize(entity);
+    }
+    private boolean fosterRoomOk(YukkuriEntity child) {
+        if (entity.status().identity() != Identity.WILD_FAMILY) return true;
+        var care = FamilyNest.care(entity);
+        var shelter = entity.habitat().shelter();
+        return child.family().sharesHome(entity)
+                || (care != null ? care.canClaim(child) : shelter != null && shelter.owns(entity.getUUID()));
+    }
+    private void commitFoster(YukkuriEntity child) {
+        FamilyData.get(level()).recordFoster(child, entity);
+        headcount().memory().look(child);
+        child.family().absence().sighted(entity);
+        child.family().wait = 0;
+    }
     public boolean canAdopt(YukkuriEntity child) {
         if (!adult() || !entity.status().identity().free() || !child.status().identity().free()
                 || entity.profile().aquatic() != child.profile().aquatic()
-                || !child.family().orphaned() || !entity.life().canRecognize(child)
-                || !child.life().canRecognize(entity)) return false;
+                || !child.family().orphaned() || !canRecognizeEachOther(child)) return false;
         var former = child.family().foster();
         if (former != null && (level().getGameTime() - former.acceptedAt() < 24000
                 || !child.family().absence().gone(former.parent()))) return false;
@@ -610,20 +652,14 @@ public final class FamilyLife {
         if (identity != child.status().identity()) return false;
         if (identity == Identity.WILD_FAMILY) {
             if (entity.habitat().shelter() == null && FamilyNest.care(entity) == null) return false;
-        } else if (!SettlementSociety.sameGroup(entity, child)) return false;
-        return FamilyData.get(level()).dependents(entity) < 3;
+        } else if (!(identity == Identity.STRAY && child.family().bornDetached() && child.settlement().group() == null)
+                && !SettlementSociety.sameGroup(entity, child)) return false;
+        return FamilyData.get(level()).dependents(entity) < StemImprintMath.MAX_DEPENDENTS;
     }
     public boolean adopt(YukkuriEntity child) {
-        if (!canAdopt(child)) return false;
         // Offer only: the adopter checks there is room; the child takes the home up itself ({@link #takeFosterHome}).
-        var care = FamilyNest.care(entity);
-        var shelter = entity.habitat().shelter();
-        if (entity.status().identity() == Identity.WILD_FAMILY && !child.family().sharesHome(entity)
-                && !(care != null ? care.canClaim(child) : shelter != null && shelter.owns(entity.getUUID()))) return false;
-        FamilyData.get(level()).recordFoster(child, entity);
-        headcount().memory().look(child);
-        child.family().absence().observe();
-        child.family().wait = 0;
+        if (!canAdopt(child) || !fosterRoomOk(child)) return false;
+        commitFoster(child);
         GameplayLog.event(entity, "family", "foster accepted child={}", child.getUUID());
         return true;
     }
@@ -1187,6 +1223,7 @@ public final class FamilyLife {
         if(awaitingLanding)return;
         if(birthId!=null)FamilyData.get(level()).landed(entity);
         greet();
+        tickStemBirthChoice();
         tether.tick();
         feeding.settleCareFood();
         if(entity.tickCount%40==0)retryMotherBurrow();
@@ -1616,12 +1653,215 @@ public final class FamilyLife {
             double lift=Gesture.smallHopImpulse(entity);var motion=entity.getDeltaMovement();
             if(lift>0)entity.motor().run(BIRTH_BODY,new Launch(new Vec3(motion.x,lift,motion.z),"birth_impact"));
             entity.mind().felt(EmotionEvent.WOUND_DISTRESS);Performances.play(entity, "sad.newborn_dropped", Facts.of("wounded"));
+            if(stemChoicePending)wakesAt=level().getGameTime()+20;
             BirthStaging.caption(parent,"漏接：新生儿重重摔在地上，弹了一下，受了摔伤哭了起来（进入伤势系统，不致命，可照料）");return;
         }
         // The greeting waits until its waking has opened the eyes and reached its happy face, not the landing tick;
         // meanwhile it turns to its nearest kin (birthTravel).
         int sleeps=sleepsOn();wakesAt=level().getGameTime()+sleeps;
         greetFaced=false;Performances.play(entity, "joy.newborn_land", Facts.of("newborn").band(sleeps>0?"sleeps_on":"wakes"));
+    }
+    /** Cut-stalk newborn looks round after waking: living parent first, else nearby grown yukkuri decide by their own numbers, else nearest player becomes owner (PET at once), else stray alone. */
+    private void tickStemBirthChoice() {
+        if (!stemChoicePending) return;
+        if (Custody.view(entity).owner() != null) { stemChoicePending = false; return; }
+        if (entity.isInWaterOrBubble() || entity.life().isSleeping() || level().getGameTime() < wakesAt) return;
+        var bioParent = nearbyBioParent();
+        if (bioParent != null) { finishBioParent(bioParent); return; }
+        if (stemChoicePhase == 0) {
+            if (stemChoiceTimer == 0) {
+                var look = nearestStemLook();
+                if (look != null) entity.getLookControl().setLookAt(look, 30, 30);
+            } else {
+                double angle = entity.getYRot() * Math.PI / 180.0 + Math.sin(stemChoiceTimer * 0.35) * 1.1;
+                entity.getLookControl().setLookAt(entity.getX() - Math.sin(angle) * 2.5, entity.getEyeY(), entity.getZ() + Math.cos(angle) * 2.5);
+            }
+            if (++stemChoiceTimer >= 20) {
+                stemChoicePhase = 1;
+                stemChoiceTimer = 0;
+            }
+            return;
+        }
+        var adults = hearingStemAdults();
+        if (adults.isEmpty() && hearingBioParent() == null) {
+            resolveNoAdults();
+            return;
+        }
+        if (!stemChoiceCalled) {
+            stemChoiceCalled = true;
+            stemChoiceCallAt = level().getGameTime();
+            var look = adults.isEmpty() ? hearingBioParent() : adults.getFirst();
+            if (look != null) entity.getLookControl().setLookAt(look, 30, 30);
+            entity.speakCueThen("stem_call_mother", null, 2, this::resolveStemAdults);
+            return;
+        }
+        if (level().getGameTime() - stemChoiceCallAt >= 80) resolveStemAdults();
+    }
+    private boolean isBioParent(UUID id) {
+        return id != null && (id.equals(mother) || id.equals(father));
+    }
+    private YukkuriEntity nearbyBioParent() {
+        for (UUID id : new UUID[]{mother, father}) {
+            if (id != null && level().getEntity(id) instanceof YukkuriEntity parent && FamilyData.bioParentNear(entity, parent)) return parent;
+        }
+        return null;
+    }
+    private YukkuriEntity hearingBioParent() {
+        for (UUID id : new UUID[]{mother, father}) {
+            if (id != null && level().getEntity(id) instanceof YukkuriEntity parent && parent.isAlive() && !parent.isRemoved()
+                    && parent.distanceToSqr(entity) <= 16 * 16 && !parent.inert()
+                    && Senses.hears(parent, entity.getEyePosition(), null, Cue.LOST_CRY)) return parent;
+        }
+        return null;
+    }
+    private Entity nearestStemLook() {
+        var adults = hearingStemAdults();
+        if (!adults.isEmpty()) return adults.getFirst();
+        return nearestStemPlayer();
+    }
+    private List<YukkuriEntity> hearingStemAdults() {
+        var list = level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(16),
+                other -> other != entity && !isBioParent(other.getUUID()) && other.isAlive() && !other.isRemoved() && other.family().adult()
+                        && !other.inert() && other.status().identity() != Identity.STOCK
+                        && Senses.hears(other, entity.getEyePosition(), null, Cue.LOST_CRY));
+        list.sort(Comparator.comparingDouble(entity::distanceToSqr));
+        return list;
+    }
+    private net.minecraft.world.entity.player.Player nearestStemPlayer() {
+        return level().getEntitiesOfClass(net.minecraft.world.entity.player.Player.class, entity.getBoundingBox().inflate(16),
+                        player -> player.isAlive() && !player.isSpectator() && entity.hasLineOfSight(player))
+                .stream().min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
+    }
+    private void finishBioParent(YukkuriEntity parent) {
+        stemChoicePending = false;
+        var m = mother != null && level().getEntity(mother) instanceof YukkuriEntity found ? found : null;
+        var f = father != null && level().getEntity(father) instanceof YukkuriEntity found ? found : null;
+        FamilyData.inheritFromParent(entity, m, f);
+        absence().sighted(parent);
+        entity.getLookControl().setLookAt(parent, 30, 30);
+        Performances.play(entity, "joy.wild_kin", Facts.of("caregiver"));
+        entity.speakCueTo(firstWords(), null, 2, parent);
+        GameplayLog.event(entity, "family", "stem birth choice outcome=parent child={} parent={} identity={}",
+                entity.getUUID(), parent.getUUID(), entity.status().identity().id());
+    }
+    private void resolveStemAdults() {
+        if (!stemChoicePending) return;
+        var bioParent = nearbyBioParent();
+        if (bioParent == null) bioParent = hearingBioParent();
+        if (bioParent != null) { finishBioParent(bioParent); return; }
+        var adults = hearingStemAdults();
+        if (adults.isEmpty()) { resolveNoAdults(); return; }
+        stemChoicePending = false;
+        var data = FamilyData.get(level());
+        YukkuriEntity winner = null;
+        StemImprintMath.Decision best = null;
+        double bestDist = Double.POSITIVE_INFINITY;
+        int refusedCount = 0;
+        for (var adult : adults) {
+            var t = adult.life().personality().temperament();
+            var id = adult.status().identity();
+            var decision = StemImprintMath.evaluate(new StemImprintMath.Input(
+                    !adult.life().isSleeping(),
+                    data.dependents(adult),
+                    adult.profile().aquatic() == entity.profile().aquatic(),
+                    adult.getVariant().isPredator() == entity.getVariant().isPredator(),
+                    adult.family().fosterRoomOk(entity),
+                    adult.family().canRecognizeEachOther(entity),
+                    adult.getVariant() == entity.getVariant(),
+                    adult.profile().pool() == entity.profile().pool(),
+                    t.caring(),
+                    t.selfish(),
+                    t.patient(),
+                    t.attached(),
+                    adult.life().nutrition(),
+                    adult.mind().unease(),
+                    id.companion()));
+            GameplayLog.event(adult, "family",
+                    "stem foster weighed child={} accepted={} score={} reason={} caring={} selfish={} dependents={} nutrition={} sameSpecies={} pet={}",
+                    entity.getUUID(), decision.accepted(), String.format(Locale.ROOT, "%.2f", decision.score()), decision.reason(),
+                    String.format(Locale.ROOT, "%.2f", t.caring()), String.format(Locale.ROOT, "%.2f", t.selfish()),
+                    data.dependents(adult), Math.round(adult.life().nutrition()), adult.getVariant() == entity.getVariant(), id.companion());
+            if (decision.accepted()) {
+                double dist = entity.distanceToSqr(adult);
+                if (best == null || decision.score() > best.score() || decision.score() == best.score() && dist < bestDist) {
+                    winner = adult;
+                    best = decision;
+                    bestDist = dist;
+                }
+            } else {
+                refusedCount++;
+                adult.getLookControl().setLookAt(entity, 30, 30);
+                String perf = decision.reason().equals("cold") && t.cocky() >= 0.35 ? "anger.food_proud"
+                        : t.timid() >= 0.70 ? "sad.junk_refused_meek" : "sad.lesson_refused";
+                Performances.play(adult, perf, Facts.of("refused"));
+                adult.speakCue("stem_foster_refuse", null, 2);
+            }
+        }
+        if (winner != null) {
+            winner.family().acceptStemFoster(entity, best.score());
+            return;
+        }
+        var before = entity.status().identity();
+        entity.pet().markTownRoots();
+        YukkuriStatus.identityChanged(entity, before, "stem_refused");
+        Performances.play(entity, "sad.driven_off", Facts.of("refused"));
+        entity.speakCue("stem_refused_stray", null, 2);
+        GameplayLog.event(entity, "family", "stem birth choice outcome=stray_refused child={} refused={} identity={}",
+                entity.getUUID(), refusedCount, entity.status().identity().id());
+    }
+    private void acceptStemFoster(YukkuriEntity child, double score) {
+        commitFoster(child);
+        var before = child.status().identity();
+        var myId = entity.status().identity();
+        if (myId.companion()) {
+            var parentCustody = Custody.view(entity);
+            if (parentCustody.owner() != null) {
+                Custody.assign(child, parentCustody.owner(), parentCustody.ownerKind(), Custody.Role.COMPANION);
+                YukkuriStatus.identityChanged(child, before, "stem_foster_owner");
+            }
+        } else if (myId == Identity.STRAY) {
+            child.pet().markTownRoots();
+            YukkuriStatus.identityChanged(child, before, "stem_foster_stray");
+        } else if (myId == Identity.WILD_SETTLEMENT) {
+            child.settlement().inherit(entity);
+        } else if (myId == Identity.WILD_FAMILY) {
+            if (FamilyNest.care(entity) != null) child.life().assignHome(entity.life().home());
+            else child.habitat().takeInBy(entity);
+        }
+        YukkuriWorldData.get(level()).relate(child.getUUID(), entity.getUUID(), 25);
+        YukkuriWorldData.get(level()).relate(entity.getUUID(), child.getUUID(), 20);
+        entity.getLookControl().setLookAt(child, 30, 30);
+        Performances.play(entity, "joy.family_together", Facts.of(""));
+        entity.speakCueTo("stem_foster_accept", null, 2, child);
+        child.getLookControl().setLookAt(entity, 30, 30);
+        Performances.play(child, "joy.wild_kin", Facts.of("caregiver"));
+        GameplayLog.event(child, "family", "stem birth choice outcome=foster child={} foster={} owner={} identity={} score={}",
+                child.getUUID(), entity.getUUID(), Custody.view(child).owner(), child.status().identity().id(),
+                String.format(Locale.ROOT, "%.2f", score));
+    }
+    private void resolveNoAdults() {
+        stemChoicePending = false;
+        var player = nearestStemPlayer();
+        var before = entity.status().identity();
+        if (player != null) {
+            Custody.assign(entity, player, Custody.Role.COMPANION);
+            entity.settlement().exile();
+            if (entity.habitat().hasMemory()) { entity.habitat().release(); entity.life().releaseHome(); }
+            YukkuriStatus.identityChanged(entity, before, "stem_imprint");
+            YukkuriWorldData.get(level()).relate(entity.getUUID(), player.getUUID(), 25);
+            entity.getLookControl().setLookAt(player, 30, 30);
+            Performances.play(entity, "joy.wild_kin", Facts.of("caregiver"));
+            entity.speakCueTo("stem_owner_imprint", null, 2, player);
+            GameplayLog.event(entity, "family", "stem birth choice outcome=player_owner child={} owner={} identity={}",
+                    entity.getUUID(), player.getUUID(), entity.status().identity().id());
+            return;
+        }
+        entity.pet().markTownRoots();
+        YukkuriStatus.identityChanged(entity, before, "stem_alone");
+        Performances.play(entity, "fear.lost_parent", Facts.of("lost_parent"));
+        entity.speakCue("stem_alone", null, 2);
+        GameplayLog.event(entity, "family", "stem birth choice outcome=stray_alone child={} identity={}",
+                entity.getUUID(), entity.status().identity().id());
     }
     public boolean bumped() { return bumped; }
     // ==== postpartum beats ====

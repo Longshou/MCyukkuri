@@ -179,7 +179,7 @@ public final class WaterDistress {
             if(phase==Phase.IMPACT&&phaseTicks>=impactLength())set(Phase.STRUGGLE);
             if(phase!=Phase.IMPACT&&worn())set(Phase.EXHAUSTED);
             if(!entity.inert()&&!entity.isCommandPlaying()&&!entity.operations().active()
-                    &&callWait==0&&phase!=Phase.IMPACT&&(!entity.profile().aquatic()&&!wading||phase==Phase.EXHAUSTED)){entity.speak("water_help");callWait=phase==Phase.EXHAUSTED?90:55;}
+                    &&callWait==0&&phase!=Phase.IMPACT&&(!entity.profile().aquatic()&&!wading||phase==Phase.EXHAUSTED||entity.family().stemChoicePending())){entity.speak("water_help");callWait=phase==Phase.EXHAUSTED?90:55;}
             return;
         }
         if(wading&&immersionTicks>0)wading=false;
