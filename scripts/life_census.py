@@ -83,7 +83,10 @@ def read(path, idle_limit=IDLE_LIMIT, observer=None):
         for line in log:
             if '[trace] ' in line:
                 is_census = '"k":"st"' in line or '"k":"pr"' in line or '"k":"life"' in line
-                is_obs = observer is not None and ('"k":"pf"' in line or '"k":"fs"' in line)
+                is_obs = observer is not None and (
+                    '"k":"pf"' in line or '"k":"fs"' in line
+                    or ('"k":"ch"' in line and '"behavior.animation"' in line)
+                )
                 if not is_census and not is_obs:
                     continue
                 try:
