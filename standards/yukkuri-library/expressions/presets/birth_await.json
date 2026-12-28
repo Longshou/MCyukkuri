@@ -1,0 +1,37 @@
+{
+  "id": "birth_await",
+  "label": "屏息盼着",
+  "group": "笑脸",
+  "recipe": {
+    "source": "expressions/parts/catalog.json",
+    "brow": "soft_tall_calm",
+    "eye": "await",
+    "mouth": "held_smile",
+    "blush": "happy",
+    "tear": "none",
+    "effect": "none"
+  },
+  "parts": {
+    "face_eye_left": "expressions/parts/352efed30b6209d4eb88.png",
+    "face_eye_right": "expressions/parts/352efed30b6209d4eb88.png",
+    "face_brow_left": "expressions/parts/ace1a83a25bf01f57285.png",
+    "face_brow_right": "expressions/parts/e422dc0686f10ca7bb95.png",
+    "face_blush_left": "expressions/parts/4f872d58d23bdb669e29.png",
+    "face_blush_right": "expressions/parts/1890bec72eaae44508bf.png",
+    "face_tear_left": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_tear_right": "expressions/parts/d114c9609a58da8454a5.png",
+    "face_mouth": "expressions/parts/a541fb3ea47a4407a5f7.png",
+    "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
+  },
+  "sources": [],
+  "status": "accepted",
+  "art": "Project design; composed from the shared eye, brow and mouth parts",
+  "aliases": [],
+  "origin": "project design",
+  "review_pair": null,
+  "review_decision": {
+    "status": "accepted",
+    "date": "2026-12-28",
+    "card": "birth-stem-r4.3"
+  }
+}

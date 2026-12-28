@@ -6263,6 +6263,32 @@
         }
       ]
     },
+    "joy_idle_birth_await_long": {
+      "name": ["屏息盼着", "抬眼望着，抿着嘴忍不住笑，停留一阵"],
+      "loop": true,
+      "hold": "LONG",
+      "steps": [{"clip": "idle", "intensity": 1, "tempo": 1, "faces": [[0, "birth_await"]]}]
+    },
+    "joy_idle_birth_await_moved_long": {
+      "name": ["盼得眼眶湿了", "抬眼望着，眼底一汪亮光，停留一阵"],
+      "loop": true,
+      "hold": "LONG",
+      "steps": [{"clip": "idle", "intensity": 1, "tempo": 1, "faces": [[0, "birth_await_moved"]]}]
+    },
+    "joy_idle_proud_beam_long": {
+      "name": ["自豪地盼着", "压着眉毛、张嘴自豪地笑，停留一阵"],
+      "loop": true,
+      "hold": "LONG",
+      "lean": {"boldness": 0.6},
+      "steps": [{"clip": "idle", "intensity": 1, "tempo": 1, "faces": [[0, "proud_beam"]]}]
+    },
+    "bittersweet_idle_teary_smile_long": {
+      "name": ["盼来了含泪", "笑着却含着泪，停留一阵"],
+      "loop": true,
+      "hold": "LONG",
+      "lean": {"attachment": 0.6},
+      "steps": [{"clip": "idle", "intensity": 1, "tempo": 1, "faces": [[0, "teary_smile"]]}]
+    },
     "joy_idle_satisfied_short": {
       "name": ["满意一瞬", "满足地眯眼，短短一瞬"],
       "loop": true,
@@ -11602,6 +11628,7 @@
     "fear.human_retreat": {"name": ["惊吓：躲开人类", "躲开人类时吃惊发抖"], "family": "fear", "cause": "danger", "tag": "fright", "intensity": 2, "rows": [{"when": {"reason": "came_running", "tone": "insolent"}, "row": "sad_idle_angry_medium"}, {"when": {"reason": "came_running"}, "row": "fear_startle_surprise_short"}, {"when": {"reason": "struck_me", "tone": "timid"}, "row": "sad_idle_afraid_medium"}, {"when": {"reason": "struck_me", "tone": "careful"}, "row": "sad_idle_afraid_medium"}, {"when": {"reason": "struck_me", "tone": "welcoming"}, "row": "sad_idle_squeezed_frown_medium"}, {"when": {"reason": "struck_me", "tone": "polite"}, "row": "sad_idle_squeezed_frown_medium"}, {"when": {"reason": "struck_me", "tone": "proud"}, "row": "sad_idle_angry_medium"}, {"when": {"reason": "struck_me", "tone": "insolent"}, "row": "sad_idle_angry_medium"}, {"when": {"reason": "struck_kin", "tone": "timid"}, "row": "fear_tremble_horrified_medium"}, {"when": {"reason": "struck_kin", "tone": "careful"}, "row": "fear_tremble_horrified_medium"}, {"when": {"reason": "struck_kin", "tone": "welcoming"}, "row": "sad_idle_squeezed_frown_medium"}, {"when": {"reason": "struck_kin", "tone": "polite"}, "row": "sad_idle_squeezed_frown_medium"}, {"when": {"reason": "struck_kin", "tone": "proud"}, "row": "sad_idle_angry_medium"}, {"when": {"reason": "struck_kin", "tone": "insolent"}, "row": "sad_idle_angry_medium"}, {"when": {"reason": "struck_friend", "tone": "timid"}, "row": "sad_idle_afraid_medium"}, {"when": {"reason": "struck_friend", "tone": "careful"}, "row": "sad_idle_afraid_medium"}, {"when": {"reason": "struck_friend", "tone": "welcoming"}, "row": "sad_idle_squeezed_frown_medium"}, {"when": {"reason": "struck_friend", "tone": "polite"}, "row": "sad_idle_squeezed_frown_medium"}, {"when": {"reason": "struck_friend", "tone": "proud"}, "row": "anger_idle_braced_glare_medium"}, {"when": {"reason": "struck_friend", "tone": "insolent"}, "row": "sad_idle_angry_medium"}, {"when": {"reason": "struck_known", "tone": "timid"}, "row": "fear_tremble_anxious_wait_medium"}, {"when": {"reason": "struck_known", "tone": "careful"}, "row": "fear_idle_concerned_medium"}, {"when": {"reason": "struck_known", "tone": "welcoming"}, "row": "fear_idle_concerned_medium"}, {"when": {"reason": "struck_known", "tone": "polite"}, "row": "fear_idle_concerned_medium"}, {"when": {"reason": "struck_known", "tone": "proud"}, "row": "anger_idle_braced_glare_medium"}, {"when": {"reason": "struck_known", "tone": "insolent"}, "row": "anger_idle_braced_glare_medium"}, {"when": {"reason": "struck_peer", "tone": "timid"}, "row": "fear_tremble_anxious_wait_medium"}, {"when": {"reason": "struck_peer", "tone": "careful"}, "row": "fear_idle_concerned_medium"}, {"when": {"reason": "struck_peer", "tone": "welcoming"}, "row": "fear_idle_concerned_medium"}, {"when": {"reason": "struck_peer", "tone": "polite"}, "row": "fear_idle_concerned_medium"}, {"when": {"reason": "struck_peer", "tone": "proud"}, "row": "anger_idle_braced_glare_medium"}, {"when": {"reason": "struck_peer", "tone": "insolent"}, "row": "anger_idle_braced_glare_medium"}, {"when": {"phase": "draw_back", "tone": "timid"}, "row": "fear_tremble_afraid_medium"}, {"when": {"phase": "draw_back", "tone": "careful"}, "row": "fear_idle_anxious_wait_medium"}, {"when": {"phase": "draw_back", "tone": "welcoming"}, "row": "fear_idle_concerned_medium"}, {"when": {"phase": "draw_back", "tone": "polite"}, "row": "fear_idle_concerned_medium"}, {"when": {"phase": "draw_back", "tone": "proud"}, "row": "anger_idle_braced_glare_medium"}, {"when": {"phase": "draw_back", "tone": "insolent"}, "row": "anger_idle_fierce_medium"}, {"row": "fear_tremble_afraid_medium"}]},
     "fear.cower": {"name": ["惊吓：畏缩", "畏缩时害怕发抖"], "family": "fear", "cause": "danger", "tag": "dread", "intensity": 2, "rows": [{"row": "fear_tremble_afraid_short"}]},
     "joy.bandit_raid_win": {"name": ["喜悦：叼粮得手", "带着粮食逃开，吃完后得意洋洋"], "family": "joy", "cause": "contest_win", "tag": "gloat", "intensity": 3, "rows": [{"when": {"band": "bold"}, "row": "joy_proud_gloating_medium"}, {"row": "joy_joy_hop_smug_medium"}]},
+    "joy.birth_await": {"name": ["喜悦：盼着实子落下", "实子熟了快落下来：眼里放光、自豪、焦急或感动，按个体的性格"], "family": "joy", "cause": "affection", "tag": "delight", "intensity": 4, "rows": [{"when": {"band": "breath"}, "row": "joy_idle_birth_await_long"}, {"when": {"band": "wet"}, "row": "joy_idle_birth_await_moved_long"}, {"when": {"band": "proud"}, "row": "joy_idle_proud_beam_long"}, {"when": {"band": "anxious"}, "row": "fear_idle_anxious_wait_long"}, {"when": {"band": "moved"}, "row": "bittersweet_idle_teary_smile_long"}, {"row": "joy_idle_sparkle_long"}]},
     "joy.expecting_father": {"name": ["喜悦：期待添丁（父亲）", "「期待添丁（父亲）」：露出闭口微笑，按个体停留"], "family": "joy", "cause": "birth", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_medium_d18"}]},
     "joy.expecting_mother": {"name": ["喜悦：期待添丁（母亲）", "「期待添丁（母亲）」：露出闭口微笑，按个体停留"], "family": "joy", "cause": "birth", "tag": "affection", "intensity": 2, "rows": [{"row": "joy_idle_closed_smile_medium"}]},
     "joy.call_aboard": {"name": ["喜悦：唤孩子上船", "「唤孩子上船」：露出闭口微笑，按个体停留"], "family": "joy", "cause": "affection", "tag": "affection", "intensity": 1, "rows": [{"row": "joy_idle_closed_smile_short"}]},
