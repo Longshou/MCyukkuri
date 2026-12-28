@@ -9,8 +9,8 @@ import org.joml.Vector3f;
 public final class SterilizationSite {
     public enum Site { NONE, STALK, BELLY }
 
-    /** Margin past the body's z-midpoint so front-quarter views work while the rear anus never matches. */
-    private static final float REAR_MARGIN = 0.15f;
+    /** Strict front half of the body so front-quarter views work while the back crown and rear anus never match. */
+    private static final float REAR_MARGIN = 0.0f;
     /** Max ray-miss distance (fraction of body height) for picking the forehead stalk root slightly above the crown. */
     private static final float MISS_RADIUS = 0.35f;
 
@@ -38,10 +38,7 @@ public final class SterilizationSite {
         float dBelly = rayDistanceSqr(origin, direction, birthOpening);
         float depth = Math.max(maxZ - minZ, 1e-4f);
         float midZ = (minZ + maxZ) * 0.5f;
-        if (origin.z > midZ + depth * REAR_MARGIN && direction.z <= 0) {
-            // Viewer stands behind the body looking forward: reject unless the ray genuinely grazes the forehead root.
-            return hasStalkWay && dStalk <= limitSqr && dStalk < dBelly ? Site.STALK : Site.NONE;
-        }
+        if (origin.z > midZ && direction.z <= 0) return Site.NONE;
         if (dStalk <= dBelly && dStalk <= limitSqr) return hasStalkWay ? Site.STALK : Site.NONE;
         if (dBelly <= limitSqr) return Site.BELLY;
         return Site.NONE;

@@ -12,9 +12,10 @@ class SterilizationSiteTest {
     @Test void foreheadAndNavelPickDistinctSites() {
         assertEquals(Site.STALK, SterilizationSite.classifyHit(new Vector3f(0f, 8.8f, -4.2f), REIMU_ROOT, REIMU_NAVEL, true, -5.5f, 5.5f));
         assertEquals(Site.BELLY, SterilizationSite.classifyHit(new Vector3f(0f, 2.2f, -4.8f), REIMU_ROOT, REIMU_NAVEL, true, -5.5f, 5.5f));
-        // Rear / anus must never match either sterilization site.
+        // Rear / anus and back crown must never match either sterilization site.
         assertEquals(Site.NONE, SterilizationSite.classifyHit(new Vector3f(0f, 2.2f, 4.8f), REIMU_ROOT, REIMU_NAVEL, true, -5.5f, 5.5f));
         assertEquals(Site.NONE, SterilizationSite.classifyHit(new Vector3f(0f, 8.5f, 4.0f), REIMU_ROOT, REIMU_NAVEL, true, -5.5f, 5.5f));
+        assertEquals(Site.NONE, SterilizationSite.classifyHit(new Vector3f(0f, 9.4f, 0.5f), REIMU_ROOT, REIMU_NAVEL, true, -5.5f, 5.5f));
     }
 
     @Test void nonStalkSpeciesRejectForeheadAndKeepNavel() {
