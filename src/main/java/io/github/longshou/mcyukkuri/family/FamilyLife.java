@@ -337,6 +337,22 @@ public final class FamilyLife {
         }
     }
 
+    /** Routes a wrapped young's plea through shared hearing; kin who care for it under the present rules wake to check it. */
+    public void wrapCall(boolean stuck, double volume) {
+        if (!(entity.level() instanceof ServerLevel level)) return;
+        int heard = 0;
+        for (var listener : Senses.withinReach(level, entity.getEyePosition(), Cue.WRAP_CALL, entity)) {
+            if (!listener.family().caresFor(entity)
+                    || !Senses.hears(listener, entity.getEyePosition(), null, Cue.WRAP_CALL, volume)) continue;
+            listener.family().headcount().memory().heard(entity, Cue.WRAP_CALL, null);
+            listener.leafSwaddle().wakeScan();
+            listener.life().replanNow();
+            heard++;
+        }
+        GameplayLog.event(entity, "family", "wrap call cue stuck={} volume={} kin_heard={}",
+                stuck, String.format(java.util.Locale.ROOT, "%.2f", volume), heard);
+    }
+
     /** She told it to wait where it stands and its patience lasts: it does not hop after her hull until she is back at its side (a young
      *  that only watched her set out still boards when she calls from the berth). */
     public boolean waitingForParent() { return tether.toldToStay(); }

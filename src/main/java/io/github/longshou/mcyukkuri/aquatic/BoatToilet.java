@@ -76,7 +76,7 @@ final class BoatToilet implements Intent {
         var kind = loosened ? ToiletNeeds.Kind.STOOL : life.leadingToiletNeed();
         double from = AquaticGoal.num("toilet_from", 70);
         double pressure = loosened ? life.bowel() : life.toiletPressure();
-        if ((loosened ? pressure < 10 || life.constipated() : pressure < from) || body.leafSwaddle().wrapped()
+        if ((loosened ? pressure < 10 || life.dryConstipated() : pressure < from) || life.wrappedUp()
                 || life.isSleeping() || life.mealTicks() > 0 || body.family().birthRole() != null || !hat.steady()) return;
         var place = PlayAboard.place(body, hat);
         boolean adult = body.family().adult();

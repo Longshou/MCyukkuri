@@ -7427,6 +7427,21 @@
         }
       ]
     },
+    "sad_shake_endure_short_t60": {
+      "name": ["扭身忍耐", "扭着身体，绷着脸忍耐"],
+      "loop": false,
+      "hold": "SHORT",
+      "lean": {"attachment": 0.6, "self_control": -0.4},
+      "ticks": 60,
+      "steps": [
+        {
+          "clip": "shake",
+          "intensity": 1,
+          "tempo": 1,
+          "faces": [[0, "endure"]]
+        }
+      ]
+    },
     "sad_shake_squeezed_frown_short_t60": {
       "name": ["甩头皱眉", "甩着身体，皱着眉忍耐"],
       "loop": false,
@@ -11727,7 +11742,6 @@
     "sad.stray_snubbed": {"name": ["悲伤：被冷落", "「悲伤：被冷落」：按个体的悲伤程度停留"], "family": "sad", "cause": "refused", "tag": "wronged", "intensity": 2, "rows": [{"row": "sad_shy_teary_frown_short"}]},
     "sad.street_warning": {"name": ["悲伤：街头被警告", "「悲伤：街头被警告」：按个体的悲伤程度停留"], "family": "sad", "cause": "worry_other", "tag": "lonely", "intensity": 1, "rows": [{"when": {"band": "wary"}, "row": "sad_idle_side_teary_short"}, {"row": "fear_idle_confused_small_short"}]},
     "sad.struck_plea": {"name": ["悲伤：受击求饶", "「悲伤：受击求饶」：按个体的悲伤程度停留"], "family": "sad", "cause": "hurt", "tag": "pleading", "intensity": 3, "rows": [{"row": "sad_beg_begging_mercy_medium_t60"}]},
-    "sad.swaddle_retention": {"name": ["悲伤：襁褓憋闷", "「悲伤：襁褓憋闷」：按个体的悲伤程度停留"], "family": "sad", "cause": "hurt", "tag": "pain", "intensity": 2, "rows": [{"row": "sad_idle_squeezed_frown_medium"}]},
     "sad.toilet_accident": {"name": ["悲伤：如厕失误", "「悲伤：如厕失误」：按个体的悲伤程度停留"], "family": "sad", "cause": "mishap", "tag": "sheepish", "intensity": 2, "rows": [{"row": "shy_default"}]},
     "sad.wait_child": {"name": ["悲伤：等待孩子", "「悲伤：等待孩子」：按个体的悲伤程度停留"], "family": "sad", "cause": "wait", "tag": "lonely", "intensity": 1, "rows": [{"when": {"tone": "welcoming"}, "row": "joy_idle_fond_look_medium"}, {"when": {"tone": "polite"}, "row": "joy_idle_fond_look_medium"}, {"when": {"tone": "timid"}, "row": "fear_idle_concerned_medium"}, {"when": {"tone": "insolent"}, "row": "anger_look_around_impatient_medium"}, {"when": {"tone": "careful"}, "row": "sad_look_around_concerned_short"}, {"row": "sad_idle_neutral_medium"}]},
     "sad.wash_refused_guarded": {"name": ["悲伤：警惕拒绝清洗", "「悲伤：警惕拒绝清洗」：按个体的悲伤程度停留"], "family": "sad", "cause": "refused", "tag": "downcast", "intensity": 1, "rows": [{"row": "sad_tremble_look_down_short"}]},
@@ -11739,6 +11753,7 @@
     "sad.wound_licked": {"name": ["悲伤：舔伤落泪", "「悲伤：舔伤落泪」：按个体的悲伤程度停留"], "family": "sad", "cause": "worry_other", "tag": "lonely", "intensity": 1, "rows": [{"row": "fear_idle_confused_small_short"}]},
     "sad.wrap_overflow": {"name": ["悲伤：襁褓溢出", "「悲伤：襁褓溢出」：按个体的悲伤程度停留"], "family": "sad", "cause": "mishap", "tag": "sheepish", "intensity": 2, "rows": [{"row": "sad_idle_ashamed_medium"}]},
     "sad.wrap_soiled": {"name": ["悲伤：襁褓弄脏", "「悲伤：襁褓弄脏」：按个体的悲伤程度停留"], "family": "sad", "cause": "mishap", "tag": "sheepish", "intensity": 2, "rows": [{"row": "sad_idle_ashamed_medium"}]},
+    "sad.wrap_stuck": {"name": ["悲伤：裹久便秘", "「悲伤：裹久便秘」：皱着脸扭动忍耐"], "family": "sad", "cause": "toilet", "tag": "urge", "intensity": 2, "rows": [{"row": "sad_shake_endure_short_t60"}]},
     "sad.name_recoil": {"name": ["悲伤：命名受挫", "「悲伤：命名受挫」：按个体的悲伤程度停留"], "family": "sad", "cause": "provocation", "tag": "wronged", "intensity": 2, "rows": [{"when": {"band": "broken"}, "row": "sad_idle_teary_medium"}, {"row": "sad_idle_angry_medium"}]},
     "sad.study_unsure": {"name": ["悲伤：答不出来", "「悲伤：答不出来」：按个体的悲伤程度停留"], "family": "sad", "cause": "obstacle", "tag": "downcast", "intensity": 1, "rows": [{"when": {"band": "missing"}, "row": "sad_idle_endure_medium"}, {"row": "sad_idle_confused_medium"}]},
     "sad.lead_turn": {"name": ["悲伤：牵引转身", "「悲伤：牵引转身」：按个体的悲伤程度停留"], "family": "sad", "cause": "wait", "tag": "downcast", "intensity": 1, "rows": [{"when": {"band": "waiting"}, "row": "sad_idle_neutral_medium"}, {"row": "sad_idle_neutral_medium"}]},
