@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.entity;
 import io.github.longshou.mcyukkuri.cognition.Ability;
 import io.github.longshou.mcyukkuri.life.EcologyRoutines;
 import io.github.longshou.mcyukkuri.life.FoodNoticeGoal;
+import io.github.longshou.mcyukkuri.rare.KotatsuStewGoal;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.BehaviorContinuity;
 import io.github.longshou.mcyukkuri.entity.presentation.PresentationGoals;
@@ -319,6 +320,7 @@ final class YukkuriGoals {
         executor(presentationGoals.bind(PresentationGoals.TEMPT, new TemptExecutor()));
         foodNotice = new FoodNoticeGoal(owner);
         executor(presentationGoals.bind(PresentationGoals.TEMPT, foodNotice));
+        executor(presentationGoals.bind(PresentationGoals.TEMPT, new KotatsuStewGoal(owner)));
         executor(presentationGoals.bind(PresentationGoals.FAMILY, new FamilyExecutor()));
         executor(new AgitationLife.BehaviorGoal(owner));
         goalSelector.addGoal(1, new AgitationLife.HeldGoal(owner));

@@ -53787,6 +53787,84 @@
       "basis": "kotatsu Marisa (summer: too hot, sleeps in the cool shade; winter: warm kotatsu); project-original wording, unvoiced"
     },
     {
+      "id": "marisa.adult.s_kotatsu_stew_ripe",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "kotatsu_stew_ripe"
+      ],
+      "japanese": "こたつに きのこのにこみが はえたのぜ！ まりさの じまんなのぜ！",
+      "chinese": "被炉上长出蘑菇煲啦贼！是魔理沙的得意货贼！",
+      "english": "A mushroom stew grew on my kotatsu! Marisa's pride!",
+      "origin": "project-original",
+      "basis": "kotatsu Marisa (summer: too hot, sleeps in the cool shade; winter: warm kotatsu); project-original wording, unvoiced"
+    },
+    {
+      "id": "marisa.young.s_kotatsu_stew_ripe",
+      "species": "marisa",
+      "age": "young",
+      "events": [
+        "kotatsu_stew_ripe"
+      ],
+      "japanese": "こたちゅに きのこしゃんが にえたのじぇ！ しゅごいのじぇ！",
+      "chinese": "被炉上蘑菇先生煮好惹杰！超厉害惹杰！",
+      "english": "Mushroom stew on the kotatsu! So cool!",
+      "origin": "project-original",
+      "basis": "kotatsu Marisa (summer: too hot, sleeps in the cool shade; winter: warm kotatsu); project-original wording, unvoiced"
+    },
+    {
+      "id": "marisa.adult.s_kotatsu_stew_robbed",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "kotatsu_stew_robbed"
+      ],
+      "japanese": "まりさの にこみを もっていくななのぜ！ こたつで そだてたのぜ！",
+      "chinese": "别拿走魔理沙的蘑菇煲贼！是被炉辛苦养出来的贼！",
+      "english": "Don't take Marisa's stew! The kotatsu grew it!",
+      "origin": "project-original",
+      "basis": "kotatsu Marisa (summer: too hot, sleeps in the cool shade; winter: warm kotatsu); project-original wording, unvoiced"
+    },
+    {
+      "id": "marisa.young.s_kotatsu_stew_robbed",
+      "species": "marisa",
+      "age": "young",
+      "events": [
+        "kotatsu_stew_robbed"
+      ],
+      "japanese": "まりちゃの にこみしゃん かえすのじぇ！ ゆええ！",
+      "chinese": "还给窝蘑菇煲先生惹杰！呜诶诶！",
+      "english": "Give back my stew! Waaah!",
+      "origin": "project-original",
+      "basis": "kotatsu Marisa (summer: too hot, sleeps in the cool shade; winter: warm kotatsu); project-original wording, unvoiced"
+    },
+    {
+      "id": "marisa.adult.s_kotatsu_broken",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "kotatsu_broken"
+      ],
+      "japanese": "こたつが こわれちゃったのぜ……さむい、さむいのぜ……ぬのさん、あたためてほしいのぜ……",
+      "chinese": "被炉坏掉了贼……好冷、好冷贼……布先生，快暖暖魔理沙贼……",
+      "english": "My kotatsu broke... cold, so cold... Mister Cloth, warm me up...",
+      "origin": "project-original",
+      "basis": "kotatsu Marisa (summer: too hot, sleeps in the cool shade; winter: warm kotatsu); project-original wording, unvoiced"
+    },
+    {
+      "id": "marisa.young.s_kotatsu_broken",
+      "species": "marisa",
+      "age": "young",
+      "events": [
+        "kotatsu_broken"
+      ],
+      "japanese": "こたちゅが こわれちゃのじぇ……しゃむい、しゃむいのじぇ……たしゅけてほしいのじぇ……",
+      "chinese": "被炉坏掉惹杰……好冷、好冷惹杰……救救窝惹杰……",
+      "english": "My kotatsu broke... so cowd... help me...",
+      "origin": "project-original",
+      "basis": "kotatsu Marisa (summer: too hot, sleeps in the cool shade; winter: warm kotatsu); project-original wording, unvoiced"
+    },
+    {
       "id": "reimu.adult.retest_protect_taunt",
       "species": "reimu",
       "age": "adult",
