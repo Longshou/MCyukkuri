@@ -38,6 +38,8 @@ import headless_server as server
 ROOT = Path(__file__).resolve().parents[1]
 TOWN = 'art/structures/human-world'
 LORE = 'standards/yukkuri-library/motions/variants/lore'
+# The faces of 灵胖 (expressions/runtime.json `own_faces`): every painter of a face atlas reads them.
+OWN_FACES = 'standards/yukkuri-library/body-standard/features/deibu-mature/'
 sys.dont_write_bytecode = True
 
 
@@ -108,7 +110,7 @@ TABLE = [
     exporter('ecology-expressions', 'scripts/export_ecology_expressions.py', [
         'standards/yukkuri-library/expressions/', 'standards/yukkuri-library/character_appearance.py',
         'standards/yukkuri-library/tools/face_palette.py', 'scripts/check_face_parts.py',
-        'scripts/face_parts_allow.json', 'art/source/ecology/', 'art/source/remains/',
+        'scripts/face_parts_allow.json', 'art/source/ecology/', 'art/source/remains/', OWN_FACES,
     ]),
     exporter('adult-states', 'scripts/export_adult_states.py', ['standards/yukkuri-library/drafts/rapem-alice/']),
     exporter('alice-appearance', 'scripts/export_alice_appearance.py', ['standards/yukkuri-library/body-standard/features/alice-hakkei/']),
@@ -413,12 +415,12 @@ EXTRA_SOURCE_INPUTS = {
     ],
     'source:standards/yukkuri-library/drafts/remains/build.py': [
         'standards/yukkuri-library/drafts/body-marks/hair-wounds/dry_face.py',
-        'standards/yukkuri-library/tools/face_palette.py',
+        'standards/yukkuri-library/tools/face_palette.py', OWN_FACES,
         'standards/yukkuri-library/expressions/presets/', PRESENTATION_ROOT+'placement_fit.json', 'scripts/placement_fit.py',
         ASSET_ROOT+'yukkuri/', PRESENTATION_ROOT+'living.json', PRESENTATION_ROOT+'subspecies.json',
     ],
     'source:standards/yukkuri-library/expressions/derived/faces.py': [
-        'standards/yukkuri-library/tools/face_palette.py', ASSET_ROOT+'yukkuri/', ASSET_ROOT+'textures/entity/',
+        'standards/yukkuri-library/tools/face_palette.py', ASSET_ROOT+'yukkuri/', ASSET_ROOT+'textures/entity/', OWN_FACES,
     ],
     'source:standards/yukkuri-library/ecology/house-nest/build.py': [
         'art/props/runtime-peripheral/selected/house_egg/',

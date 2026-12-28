@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LIB = ROOT / 'standards/yukkuri-library'
 ASSETS = ROOT / 'src/main/resources/assets/mcyukkuri'
 sys.path[:0] = [str(LIB), str(LIB/'body-standard'), str(LIB/'ecology/house-yukkuri')]
-from character_appearance import apply_style
+from character_appearance import apply_style, own_faces
 import hair_swatches
 from expression_geometry import geometry_fingerprint, offset_element, offset_vertices, preset_changes, profile_point
 from mesh_geometry import vertices as mesh_vertices
@@ -69,6 +69,19 @@ def preset_bake_changed(model_id, preset, library=LIB):
     return recorded is not None and recorded != geometry_fingerprint(preset)
 
 
+def face_boxes(model, size):
+    """Atlas cell of each face part."""
+    boxes = {}
+    for p in model['parts']:
+        if not p['name'].startswith('face_'):
+            continue
+        v = model['vertices'][p['start']*8:(p['start']+p['count'])*8]
+        # Front-facing triangles carry the expression; side UVs can point at a palette texel.
+        front = [v[k:k+8] for k in range(0,len(v),8) if v[k+7] < -.5]
+        boxes[p['name']] = tuple(round(f([v[c] for v in front])*size) for c,f in [(3,min),(4,min),(3,max),(4,max)])
+    return boxes
+
+
 def compose_preset(model, preset, neutral_source, common, with_texture=True, library=LIB):
     """Compose one preset for a model; also used for draft previews."""
     assert any(p['name'].startswith('face_') for p in model['parts']), model['id']+' needs an explicit face_fallback row'
@@ -77,14 +90,8 @@ def compose_preset(model, preset, neutral_source, common, with_texture=True, lib
         size = Image.open(neutral_source).width
         atlas = Image.open(neutral_source).convert('RGBA')
         assert atlas.size == (size,size)
-        for p in model['parts']:
-            if not p['name'].startswith('face_'):
-                continue
-            v = model['vertices'][p['start']*8:(p['start']+p['count'])*8]
-            # Front-facing triangles carry the expression; side UVs can point at a palette texel.
-            front = [v[k:k+8] for k in range(0,len(v),8) if v[k+7] < -.5]
-            box = tuple(round(f([v[c] for v in front])*size) for c,f in [(3,min),(4,min),(3,max),(4,max)])
-            im = Image.open(library/preset['parts'][p['name']]).convert('RGBA')
+        for name, box in face_boxes(model, size).items():
+            im = Image.open(library/preset['parts'][name]).convert('RGBA')
             atlas.paste(im.resize((box[2]-box[0],box[3]-box[1]),Image.Resampling.NEAREST),box[:2])
         atlas = apply_style(model['id'], atlas)
     changes = preset_changes(preset)
@@ -131,6 +138,22 @@ def outputs(bases=False):
         patches = {}
         # A face drawn for some forms only (registry `models`) stays off every other one.
         own = {name: preset for name, preset in faces.items() if ident in registry[name].get('models', [ident])}
+        selectable = sorted(set(own)|set(row['existing_textures'])|set(row['legacy_faces']))
+        if drawn := own_faces(ident):
+            # A form with a few faces of its own: every id wears one of them, on the eyes' one place (no general patch moves them).
+            rest = Image.open(drawn.rest).convert('RGBA')
+            living = {name for name in selectable if not name.startswith(hair_swatches.GRADED)}
+            assert {name for name in living if name.removesuffix('_b') == name or name[:-2] not in living} == set(drawn.WEARS), \
+                f'{ident}: {row["own_faces"]} must give every face id a key: {sorted(living ^ set(drawn.WEARS))}'
+            atlases = {}
+            for key in drawn.FRAMES:
+                buf = io.BytesIO(); hair_swatches.stamp(ident, drawn.paint(rest, face_boxes(model, rest.width), key)).save(buf, format='PNG')
+                atlases[key] = buf.getvalue()
+            for name in sorted(living):
+                files[ASSETS/'textures/entity'/ident/(name+'.png')] = atlases[drawn.key_of(name)]
+            models[ident] = dict(bone_names=[b['name'] for b in model['bones']],clips={},
+                                expression_patches={name: [] for name in model.get('expression_patches', {})},selectable=selectable)
+            continue
         for name, preset in own.items():
             assert preset['status'] == 'accepted', name
             composed = None
@@ -157,7 +180,7 @@ def outputs(bases=False):
                 patches[name] = composed[1]
         models[ident] = dict(bone_names=[b['name'] for b in model['bones']],clips={},
                             expression_patches=patches,
-                            selectable=sorted(set(own)|set(row['existing_textures'])|set(row['legacy_faces'])))
+                            selectable=selectable)
     if bases:
         return files
     animations = {a: dict(frames=[a, a+'_b'], frame_ticks=row['frame_ticks']) for a, row in registry.items() if 'frame_ticks' in row}

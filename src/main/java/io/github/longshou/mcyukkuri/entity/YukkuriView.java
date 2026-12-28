@@ -203,6 +203,12 @@ public interface YukkuriView {
     int aftermathDrain();
     /** Synced bitmask of active long-term conditions ({@code Conditions.ACTIVE_MASK}). */
     int conditionMask();
+    /** Synced sterilization and vibration-prep bits ({@code FertilityRules}). */
+    default int sterilization() { return 0; }
+    default boolean stalkCut() { return (sterilization() & io.github.longshou.mcyukkuri.family.FertilityRules.CUT_STALK) != 0; }
+    default boolean bellyCut() { return (sterilization() & io.github.longshou.mcyukkuri.family.FertilityRules.CUT_BELLY) != 0; }
+    default boolean stimulated() { return (sterilization() & io.github.longshou.mcyukkuri.family.FertilityRules.STIMULATED) != 0; }
+    default boolean deficient() { return congenitalForm() != SubspeciesLife.Congenital.NORMAL; }
     default boolean malnourished() {
         return (conditionMask() & io.github.longshou.mcyukkuri.body.ConditionTable.current()
                 .maskOf(io.github.longshou.mcyukkuri.body.MalnutritionRule.ID)) != 0;
@@ -217,6 +223,17 @@ public interface YukkuriView {
     String waterDistressPhase();
     long waterDistressStartTick();
     boolean waterDistressEffort();
+    record StalkView(int count, int born, int types, float progress, float variation, float stemTicks, int[] scales, int seed) {
+        public float childScale(int index) {
+            return index >= 0 && index < scales.length && scales[index] > 0
+                    ? scales[index] / 10000f : io.github.longshou.mcyukkuri.family.GrowthSize.STEM;
+        }
+    }
+    default java.util.List<StalkView> stalks(float partialTick) { return java.util.List.of(); }
+    default boolean hasUnbornStem() {
+        for (var stalk : stalks(0)) if (stalk.count() > Integer.bitCount(stalk.born())) return true;
+        return broodCount() > Integer.bitCount(broodBornMask());
+    }
     int broodCount();
     int broodBornMask();
     float broodProgress();

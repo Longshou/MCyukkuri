@@ -62,6 +62,7 @@ public final class ClientRegistration {
         FinderPayload.Open.installClientReceiver(FinderScreen::open);
         CareWheelClient.hook(modBus);
         HandHoldClient.hook(modBus);
+        ShearSiteClient.hook(modBus);
         PlayerHandPoseClient.hook(modBus);
         PointingClient.hook();
         if (Boolean.getBoolean("mcyukkuri.clientProfile")) {

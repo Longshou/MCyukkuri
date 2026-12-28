@@ -27,6 +27,8 @@ def emitted_faces():
                             capture_output=True,text=True,encoding='utf-8',check=True)
     usage = {}
     for line in result.stdout.splitlines():
+        if line.startswith('[') and ']' in line and '\t' not in line:
+            continue
         face, sources = line.split('\t',1)
         usage.setdefault(face,set()).update(sources.split(';'))
 

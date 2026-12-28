@@ -4,15 +4,23 @@ import com.mojang.logging.LogUtils;
 import io.github.longshou.mcyukkuri.command.OperatorHands;
 import io.github.longshou.mcyukkuri.command.OperatorHands.Press;
 import io.github.longshou.mcyukkuri.command.OperatorHands.Request;
+import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.family.SterilizationSite.Site;
+import io.github.longshou.mcyukkuri.interaction.CareAction;
+import io.github.longshou.mcyukkuri.interaction.SterilizationTarget;
+import io.github.longshou.mcyukkuri.interaction.WheelService;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.Tags;
 
 /**
  * The head and the hand of the player at the screen while a scene is recorded in the first person: it turns and walks to where the script puts
@@ -31,7 +39,7 @@ public final class FirstPersonDirector {
     private static Vec3 at, goalAt;
     private static Request doing;
     /** Ticks since the request began, since a key went down, and since the wheel's key went down. */
-    private static int step, pressed, open;
+    private static int step, pressed, open, sub, phaseAt, hudHold;
     private static boolean squeezing, set;
 
     private FirstPersonDirector() {}
@@ -54,11 +62,17 @@ public final class FirstPersonDirector {
         squeezing = false;
     }
 
+    /** Whether the current first-person script request deliberately keeps this screen open while lockstep continues. */
+    public static boolean allowsScreen(Screen screen) {
+        return screen instanceof CutterScreen && doing != null && doing.press() == Press.CUT
+                || screen instanceof CareScreen && doing != null && doing.press() == Press.PROFILE;
+    }
+
     public static void tick() {
         var mc = Minecraft.getInstance();
         var self = mc.player;
         if (self == null || mc.level == null) return;
-        if (set && mc.screen != null && !(mc.screen instanceof ReceivingLevelScreen)) {
+        if (set && mc.screen != null && !(mc.screen instanceof ReceivingLevelScreen) && !allowsScreen(mc.screen)) {
             // A window over the picture holds the whole recording: it is shut and named in the log.
             LogUtils.getLogger().warn("[first-person] shut {} opened during {}", mc.screen.getClass().getSimpleName(), doing);
             mc.setScreen(null);
@@ -66,9 +80,9 @@ public final class FirstPersonDirector {
         if (mc.level.getGameTime() == lastTick) return;
         lastTick = mc.level.getGameTime();
         follow(self);
-        if (doing == null && (doing = OperatorHands.next()) != null) step = 0;
+        if (doing == null && (doing = OperatorHands.next()) != null) { step = 0; sub = 0; phaseAt = 0; hudHold = 0; }
         if (doing != null && act(mc, self, doing, step++)) doing = null;
-        move(self);
+        move(mc, self);
     }
 
     /** Wherever the server has just put it is where it goes and looks from now on. */
@@ -92,13 +106,13 @@ public final class FirstPersonDirector {
         }
     }
 
-    private static void move(LocalPlayer self) {
-        if (!CareWheelHud.active()) {
+    private static void move(Minecraft mc, LocalPlayer self) {
+        if (!CareWheelHud.active() && mc.screen == null) {
             yaw += turn(Mth.wrapDegrees(goalYaw - yaw));
             pitch += turn(goalPitch - pitch);
+            var way = goalAt.subtract(at);
+            at = way.length() <= PACE ? goalAt : at.add(way.normalize().scale(PACE));
         }
-        var way = goalAt.subtract(at);
-        at = way.length() <= PACE ? goalAt : at.add(way.normalize().scale(PACE));
         self.setPos(at);
         self.setDeltaMovement(Vec3.ZERO);
         self.setYRot(yaw);
@@ -152,6 +166,8 @@ public final class FirstPersonDirector {
                 yield true;
             }
             case EASE -> true;
+            case CUT -> cut(mc, self, target, request.key());
+            case PROFILE -> profile(mc, self, target);
         };
     }
 
@@ -169,10 +185,133 @@ public final class FirstPersonDirector {
     }
 
     private static boolean onTarget(LocalPlayer self, Entity target) {
-        var to = target.position().add(0, target.getBbHeight() * .55, 0).subtract(at.add(0, self.getEyeHeight(), 0));
+        return aimAt(self, target.position().add(0, target.getBbHeight() * .55, 0));
+    }
+
+    private static boolean aimAt(LocalPlayer self, Vec3 worldTarget) {
+        var to = worldTarget.subtract(at.add(0, self.getEyeHeight(), 0));
         goalYaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z));
         goalPitch = (float) -Math.toDegrees(Math.atan2(to.y, to.horizontalDistance()));
         return Math.abs(Mth.wrapDegrees(goalYaw - yaw)) < ON_TARGET && Math.abs(goalPitch - pitch) < ON_TARGET;
+    }
+
+    private static Vec3 standFront(Entity target) {
+        float bodyYaw = target instanceof YukkuriEntity yk ? yk.yBodyRot : target.getYRot();
+        double rad = Math.toRadians(bodyYaw);
+        return new Vec3(target.getX() - 1.5 * Math.sin(rad), target.getY(), target.getZ() + 1.5 * Math.cos(rad));
+    }
+
+    /** Equip shears, aim at the forehead or navel long enough to read the HUD line, open CutterScreen, click the cut button, close. */
+    private static boolean cut(Minecraft mc, LocalPlayer self, Entity target, String key) {
+        if (!(target instanceof YukkuriEntity yk)) return true;
+        var wanted = "stalk".equals(key) ? Site.STALK : Site.BELLY;
+        if (sub == 0) {
+            var server = mc.getSingleplayerServer();
+            var uuid = self.getUUID();
+            server.execute(() -> {
+                var p = server.getPlayerList().getPlayer(uuid);
+                if (p != null) p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHEARS));
+            });
+            sub = 1;
+            phaseAt = 0;
+            hudHold = 0;
+            return false;
+        }
+        if (sub == 1) {
+            var stalkPt = SterilizationTarget.worldPoint(yk, Site.STALK);
+            var bellyPt = SterilizationTarget.worldPoint(yk, Site.BELLY);
+            var point = wanted == Site.STALK ? stalkPt.lerp(bellyPt, 0.16) : bellyPt;
+            goalAt = standFront(yk);
+            boolean aimed = aimAt(self, point);
+            if (at.distanceTo(goalAt) < 0.25 && aimed && self.getMainHandItem().is(Tags.Items.TOOLS_SHEAR)
+                    && SterilizationTarget.pick(self, yk) == wanted) {
+                hudHold++;
+            }
+            if (hudHold >= 32 || phaseAt++ > 160) {
+                sub = 2;
+                phaseAt = 0;
+                hudHold = 0;
+            }
+            return false;
+        }
+        if (sub == 2) {
+            if (mc.screen instanceof CutterScreen) {
+                mc.options.keyUse.setDown(false);
+                pressed = 0;
+                sub = 3;
+                phaseAt = 0;
+                hudHold = 0;
+                return false;
+            }
+            if (phaseAt == 0 || pressed > 0) press(mc.options.keyUse);
+            if (phaseAt++ > 45) {
+                LogUtils.getLogger().warn("[first-person] cutter did not open for {} on {}", key, target);
+                release();
+                return true;
+            }
+            return false;
+        }
+        if (sub == 3) {
+            if (!(mc.screen instanceof CutterScreen cs)) {
+                LogUtils.getLogger().warn("[first-person] cutter closed early for {}", key);
+                return true;
+            }
+            if (Long.bitCount(cs.getMenu().actions()) > 0) hudHold++;
+            if (hudHold >= 28) {
+                var action = wanted == Site.STALK ? CareAction.STERILIZE_STALK : CareAction.STERILIZE_BELLY;
+                mc.gameMode.handleInventoryButtonClick(cs.getMenu().containerId, action.id());
+                sub = 4;
+                phaseAt = 0;
+                return false;
+            }
+            if (phaseAt++ > 70) {
+                LogUtils.getLogger().warn("[first-person] cutter had no action for {} on {}", key, target);
+                self.closeContainer();
+                return true;
+            }
+            return false;
+        }
+        if (phaseAt == 10 && mc.screen instanceof CutterScreen) self.closeContainer();
+        return phaseAt++ >= 32;
+    }
+
+    /** Open the archive card of {@code target} long enough to read its status strip, then close it. */
+    private static boolean profile(Minecraft mc, LocalPlayer self, Entity target) {
+        if (sub == 0) {
+            goalAt = standFront(target);
+            boolean aimed = onTarget(self, target);
+            if ((at.distanceTo(goalAt) < 0.3 && aimed) || phaseAt++ > 50) {
+                var server = mc.getSingleplayerServer();
+                var uuid = self.getUUID();
+                int targetId = target.getId();
+                server.execute(() -> {
+                    var p = server.getPlayerList().getPlayer(uuid);
+                    if (p != null && p.level().getEntity(targetId) instanceof YukkuriEntity yk) {
+                        WheelService.profile(p, yk, true);
+                    }
+                });
+                sub = 1;
+                phaseAt = 0;
+            }
+            return false;
+        }
+        if (sub == 1) {
+            if (mc.screen instanceof CareScreen) {
+                sub = 2;
+                phaseAt = 0;
+                return false;
+            }
+            if (phaseAt++ > 30) {
+                LogUtils.getLogger().warn("[first-person] profile card did not open for {}", target);
+                return true;
+            }
+            return false;
+        }
+        if (phaseAt++ >= 55) {
+            if (mc.screen instanceof CareScreen) self.closeContainer();
+            return true;
+        }
+        return false;
     }
 
     /** Aim, hold the key, over the category to the action, a moment on it, let go. */

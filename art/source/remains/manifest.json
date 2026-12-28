@@ -471,134 +471,134 @@
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu/remains_natural.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/reimu_deibu/remains_natural.png",
       "face": "old_dead",
-      "face_source": "standards/yukkuri-library/assembled/reimu/textures/old_dead.png",
-      "sha256": "2bec9cdd3bf29f4318598a9b7779c7b5a7c4cdaf9f6357ae1693fb005e576a10"
+      "face_source": "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py",
+      "sha256": "d80fe9c36c41071cd9176f2b92e6040ad974b526e544d80623a514129b43f976"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu/remains_starved.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/reimu_deibu/remains_starved.png",
       "face": "dry_dead",
-      "face_source": "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu/dry_dead.png",
-      "sha256": "3f1db95d3ab81616afb45ba201c8cc7c3be993d4f3482bdc7bf478d2dc398210"
+      "face_source": "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py",
+      "sha256": "86b4dc630da3c058197152cedf5bccf592c7bf96c0db20eaaaaca58639398cab"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu/remains_burned.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/reimu_deibu/remains_burned.png",
       "face": "blank_cry",
-      "face_source": "standards/yukkuri-library/assembled/reimu/textures/blank_cry.png",
-      "sha256": "cea4ff1e248747d8daf7aec62e5c3ab4bce3351f04ce4a4e48448b4f9a25a36f"
+      "face_source": "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py",
+      "sha256": "47c21aaa903ae162c030a0769acad68b05987153674ea341901ff9585884ce6a"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu/remains_crushed.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/reimu_deibu/remains_crushed.png",
       "face": "squashed",
-      "face_source": "standards/yukkuri-library/assembled/reimu/textures/squashed.png",
-      "sha256": "f60014fcfed7203e52922c9cb25429134cc57b34f4a7597aa47a2d8f596c83e9"
+      "face_source": "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py",
+      "sha256": "ef3cf5552171121d475628cc6fc7a05ad9e62d08917369769a14a5a8a8deadee"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu/remains_violent.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/reimu_deibu/remains_violent.png",
       "face": "dead_tongue",
-      "face_source": "standards/yukkuri-library/assembled/reimu/textures/dead_tongue.png",
-      "sha256": "514533deb0df7dda9d46333f35aff610b7a651feaffc1df01b30b1e8b0db33b5"
+      "face_source": "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py",
+      "sha256": "7000c5d484506f71e798af7d4b95f66fb2ee016b2bce5232f1235c9805017d67"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu/remains_drowned.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/reimu_deibu/remains_drowned.png",
       "face": "dying_blank",
-      "face_source": "standards/yukkuri-library/assembled/reimu/textures/dying_blank.png",
-      "sha256": "6f42fd6d50eea3700bbb02872e66683265c0cd8ab6d76f9ce993387ae0324921"
+      "face_source": "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py",
+      "sha256": "b97bdc7abc4add8dae281571ac77713285884153a42089dc85ea13145a13253d"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu/remains_frozen.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/reimu_deibu/remains_frozen.png",
       "face": "cold",
-      "face_source": "standards/yukkuri-library/assembled/reimu/textures/cold.png",
-      "sha256": "0d1843dca427422146b640071ca0a156e98034392aaaf34f6c2fdc215244b6a4"
+      "face_source": "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py",
+      "sha256": "4b40cf64012bdf9878ebf8857eb17773f9acb32f9726e89e235ff9a7169cfd57"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu/remains_sick.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/reimu_deibu/remains_sick.png",
       "face": "dying_closed",
-      "face_source": "standards/yukkuri-library/assembled/reimu/textures/dying_closed.png",
-      "sha256": "568da018f05d9c368f2a38a29dde6e31c76b876a6801ba0500d09abe9c18f2aa"
+      "face_source": "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py",
+      "sha256": "28f2b9566619df849873a2b473ec596eaa13d9aafcf7b3942a1916baa60987ca"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu/remains_offered.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/reimu_deibu/remains_offered.png",
       "face": "dying_closed",
-      "face_source": "standards/yukkuri-library/assembled/reimu/textures/dying_closed.png",
-      "sha256": "d6ebe52ac2d74dfd68fbbb42c0c3b43edd3ecf171bc206c693b109bde4d5b23b"
+      "face_source": "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py",
+      "sha256": "c35d916e7a23aca072bd65141838fc00f580f6d631c3bb4b8abe912970622f27"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu/remains_dissolving.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/reimu_deibu/remains_dissolving.png",
       "face": "dying_blank",
-      "face_source": "standards/yukkuri-library/assembled/reimu/textures/dying_blank.png",
-      "sha256": "8fd165acd09039c7484a82c0fbd572a03adf9f8ee72d3e928aac28ec7f02f4df"
+      "face_source": "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py",
+      "sha256": "6b3b6ec646fa4d3fa7d89eccaed9987f0558c0f1da3c04c71f5a8363bb15c887"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu_deibu/remains_stem_fruit.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/reimu_deibu/remains_stem_fruit.png",
       "face": "sleep",
-      "face_source": "standards/yukkuri-library/assembled/reimu/textures/sleep.png",
-      "sha256": "d86acd4286d63434812a95a17b178e238059ef4b959c9b5cde053dfb21fb6535"
+      "face_source": "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py",
+      "sha256": "ed83aa0631e4d873a18938ff6e7026eecdeea3dd337d3d25b5b21dc5438a8d60"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu/remains_natural.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa_deibu/remains_natural.png",
       "face": "old_dead",
-      "face_source": "standards/yukkuri-library/assembled/reimu/textures/old_dead.png",
-      "sha256": "48e7d919e71af96c478b9f117dd0e8c01308a3ec5ae420b154c8c216dcdaa95f"
+      "face_source": "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py",
+      "sha256": "8ac6b1b3e3b5f139e0e0f18408a44c13a98d1841acf71f8cce90b2ecf8895b19"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu/remains_starved.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa_deibu/remains_starved.png",
       "face": "dry_dead",
-      "face_source": "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu/dry_dead.png",
-      "sha256": "253c4086160635c59073c46ef88b48eb3abd6df5016458cfa11d8d28e8cc25f6"
+      "face_source": "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py",
+      "sha256": "521385324b74933cdf51415b5c2f2bbcb7df8d2d452d83111b60a04c40e3e86d"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu/remains_burned.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa_deibu/remains_burned.png",
       "face": "blank_cry",
-      "face_source": "standards/yukkuri-library/assembled/reimu/textures/blank_cry.png",
-      "sha256": "143c9989b0cf91cb8f33e932a5c99f1e0f7ae38a49927ec5b8b0d3d1ad5ca065"
+      "face_source": "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py",
+      "sha256": "d1e03f01750aee13cc7faa8cbb7ce72ac9392fdf03324aa1b04d6eb862fb92d8"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu/remains_crushed.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa_deibu/remains_crushed.png",
       "face": "squashed",
-      "face_source": "standards/yukkuri-library/assembled/reimu/textures/squashed.png",
-      "sha256": "43968e5c186e4b4509869e51efae54a7d2e319232dba74f4147eaf1498a97dcf"
+      "face_source": "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py",
+      "sha256": "7add06955c4db812d9cedc497927145330917c4198b9e7c5651b1a49e0882d01"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu/remains_violent.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa_deibu/remains_violent.png",
       "face": "dead_tongue",
-      "face_source": "standards/yukkuri-library/assembled/reimu/textures/dead_tongue.png",
-      "sha256": "f3d2796ec2b78630b280dacd83567c750593817c1bb8db0d110a0e156b961e05"
+      "face_source": "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py",
+      "sha256": "f5117b1e1f204c10e509f42115019b57958030752ed130b1dcfa6f7efe9fd2f9"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu/remains_drowned.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa_deibu/remains_drowned.png",
       "face": "dying_blank",
-      "face_source": "standards/yukkuri-library/assembled/reimu/textures/dying_blank.png",
-      "sha256": "54a01c6220949bc0db30869a7d4e8e3617e7c663e3d79815faa4bfd0af892296"
+      "face_source": "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py",
+      "sha256": "aeac7a78a4deaee7a29bb9a630f2fbecc62ecbaa8f266bbbf5a3d336e34ac9d1"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu/remains_frozen.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa_deibu/remains_frozen.png",
       "face": "cold",
-      "face_source": "standards/yukkuri-library/assembled/reimu/textures/cold.png",
-      "sha256": "5c8e884582d2bf0b582dddad3f33b04c3b1c469c9171ee69ad95ec3e4a6602f4"
+      "face_source": "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py",
+      "sha256": "9504abf43685314b927eabe4ef87525bbf019a381537950b850bc2edf790cdb5"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu/remains_sick.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa_deibu/remains_sick.png",
       "face": "dying_closed",
-      "face_source": "standards/yukkuri-library/assembled/reimu/textures/dying_closed.png",
-      "sha256": "7e2187e641da947a52fadd1824cace634643176bdf6cb9b40c9b4906d9ea3666"
+      "face_source": "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py",
+      "sha256": "8883c5398275bcf383b9107cf826ed7e983a2b5954ed1b187cb4cc6fe6d877c7"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu/remains_offered.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa_deibu/remains_offered.png",
       "face": "dying_closed",
-      "face_source": "standards/yukkuri-library/assembled/reimu/textures/dying_closed.png",
-      "sha256": "3412af40f6b0785c05e58a1ed27552854dedd4860cc74ad7f1ffa13d8735fa55"
+      "face_source": "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py",
+      "sha256": "fea96843255a670d0299e19cdf9cbf1df3dbbfded9accf98a619baf3ef2c103a"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu/remains_dissolving.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa_deibu/remains_dissolving.png",
       "face": "dying_blank",
-      "face_source": "standards/yukkuri-library/assembled/reimu/textures/dying_blank.png",
-      "sha256": "8afa48cdbda354b3d6becd00b5e5fb6793d10c960d03b4dba1277234dfddb6ea"
+      "face_source": "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py",
+      "sha256": "ce7f2a0b57a9c7223abb6231a4e48049ff29a0232e2ffce2c73cf8f9a3d14eda"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/reimu_wasa_deibu/remains_stem_fruit.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/reimu_wasa_deibu/remains_stem_fruit.png",
       "face": "sleep",
-      "face_source": "standards/yukkuri-library/assembled/reimu/textures/sleep.png",
-      "sha256": "c8a8ed93952168ffcaa50cba04ef4ad1fbec7f292e784527a3b26baddd0501fa"
+      "face_source": "standards/yukkuri-library/body-standard/features/deibu-mature/faces.py",
+      "sha256": "c2a6fc1fa27b581ba1eafee2a1e2614c93abd8db0232bbb828fde6da7a2b0946"
     },
     "src/main/resources/assets/mcyukkuri/textures/entity/remilia/remains_natural.png": {
       "source": "standards/yukkuri-library/drafts/remains/assembled/remilia/remains_natural.png",

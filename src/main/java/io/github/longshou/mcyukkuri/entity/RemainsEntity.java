@@ -248,15 +248,15 @@ public final class RemainsEntity extends Entity {
     }
     /** {@code internalCause} is the body's own cause when the killing damage is only a generic carrier (body/RemainsCause). */
     public static ItemStack snapshot(YukkuriEntity source,DamageSource cause,boolean stemDepletion,boolean sukkiriExhaustion,String internalCause){
-        return snapshot(source,cause,stemDepletion,sukkiriExhaustion,internalCause,null);
+        return snapshot(source,cause,stemDepletion,sukkiriExhaustion,internalCause,java.util.List.of());
     }
-    public static ItemStack snapshot(YukkuriEntity source,DamageSource cause,boolean stemDepletion,boolean sukkiriExhaustion,String internalCause,RemainsStem stem){
+    public static ItemStack snapshot(YukkuriEntity source,DamageSource cause,boolean stemDepletion,boolean sukkiriExhaustion,String internalCause,java.util.List<RemainsStem> stems){
         var result=new ItemStack(ModItems.REMAINS.get());
         CustomData.update(DataComponents.CUSTOM_DATA,result,tag->{
             tag.putUUID("Identity",source.getUUID());tag.putString("Variant",source.getVariant().assetId());
             // The smell niche: predator bodies reek to everyone, ordinary bodies only to ordinary kinds (body/RemainsRot.reeks).
             tag.putBoolean("Predator",source.getVariant().isPredator());
-            if(stem!=null)tag.put(RemainsStem.KEY,stem.save());
+            if(stems!=null&&!stems.isEmpty())tag.put(RemainsStem.KEY,RemainsStem.saveAll(stems));
             tag.putInt("SubspeciesFlags",source.subspeciesFlags());
             tag.putString("Model",source.subspecies().assetId());tag.put("Body",source.body().save());
             tag.put("Marks",Marks.write(source.status().marks().visible()));
@@ -311,18 +311,20 @@ public final class RemainsEntity extends Entity {
     }
     public static ItemStack placedStem(Level level,Vec3 position,float yaw,ItemStack stack) {
         var data=stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();
-        var stem=RemainsStem.visible(data);
-        if(stem==null)return stack;
+        var stems=RemainsStem.visibleAll(data);
+        if(stems.isEmpty())return stack;
         var placed=stack.copy();
-        boolean folded=!level.noCollision(stem.extent(position,yaw));
+        boolean folded=stems.stream().anyMatch(stem->!level.noCollision(stem.extent(position,yaw)));
         CustomData.update(DataComponents.CUSTOM_DATA,placed,tag->tag.putBoolean(RemainsStem.FOLDED,folded));
         return placed;
     }
     @Override public AABB getBoundingBoxForCulling(){
         var data=data();
-        var stem=RemainsStem.visible(data);
+        var stems=RemainsStem.visibleAll(data);
         var body=super.getBoundingBoxForCulling();
-        return stem==null||data.getBoolean(RemainsStem.FOLDED)?body:body.minmax(stem.extent(position(),getYRot()));
+        if(stems.isEmpty()||data.getBoolean(RemainsStem.FOLDED))return body;
+        for(var stem:stems)body=body.minmax(stem.extent(position(),getYRot()));
+        return body;
     }
     /** The existing physical remains can accept real mouth items when there was no supported release at death. */
     public static void retainCarriedItems(ItemStack remains, ListTag items) {

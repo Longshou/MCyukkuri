@@ -8,6 +8,6 @@
 
 转变已锁定但个体仍在短动作中或当前位置不足以容纳1.5倍体型时，系统等待安全接缝，在当前位置或3格内干燥且可达的位置尝试扩体。每次至少相隔5秒，最多3次；之后只有位置或周围空间改变才再次检查，最多每秒一次。不会瞬移、挤墙、延长亚成期或重新判定营养和压力。
 
-普通灵梦使用 `reimu_deibu`，多毛灵梦使用 `reimu_wasa_deibu`；两者的身体尺度为普通对应成体的1.5倍，蝴蝶结保持普通实际尺寸，仅调整挂接位置。模型和资源见[灵胖素材登记](../standards/yukkuri-library/subspecies/reimu-dos/README.md)。
+普通灵梦使用 `reimu_deibu`，多毛灵梦使用 `reimu_wasa_deibu`；两者的身体尺度为普通对应成体的1.5倍，蝴蝶结保持普通实际尺寸，仅调整挂接位置。两者只用自己的厚眼皮与皱纹关键脸，不含干皱脸与通用眼睛，嘴里含东西遇到张口表情时也换成闭口吃东西的脸（用户 2026-12-28 通过，卡 `fat-reimu-face-r1`）。模型和资源见[灵胖素材登记](../standards/yukkuri-library/subspecies/reimu-dos/README.md)。
 
 结构化设计见[行为数值与成长设计](../docs/features/behavior-and-mind.md#行为性格与成长)，当前接线见[亚种实现记录](../docs/features/species-and-body.md#种族与亚种)，固定时钟见[成长与寿命](../docs/features/behavior-and-mind.md#行为性格与成长)。
