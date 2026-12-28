@@ -113,6 +113,8 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     private long bedBlockerTick = -1000, bedExitOrderSince = -1000, bedExitOrderTick = -1000;
     private Vec3 bedExitOrderAt = Vec3.ZERO;
     private boolean bedExitOrderWait;
+    private int bedSqueezePeer = -1;
+    private long bedSqueezeTick = -1000;
     /** Since when this one has asked to leave its bed without getting anywhere, from where, and the last tick it asked. */
     private long bedHeldSince, bedHeldTick = -1000;
     private Vec3 bedHeldAt = Vec3.ZERO;
@@ -767,24 +769,48 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         long now = level.getGameTime();
         if (bedWake != null) { bedWakeAskTick = now; return tickBedWake(actor); }
         var bed=NestDoorway.leaving(actor);
-        if(bed==null){bedBlocker=null;bedExitOrderSince=bedExitOrderTick=-1000;bedExitOrderWait=false;return false;}
+        if(bed==null){bedBlocker=null;bedExitOrderSince=bedExitOrderTick=-1000;bedExitOrderWait=false;bedSqueezePeer=-1;bedSqueezeTick=-1000;return false;}
         var doors=NestDoorway.stands(actor,bed,actor.position());
-        if(doors.isEmpty()){stop();GameplayLog.limited(actor,"home","exit_blocked",200,"nest exit stopped reason=doorway_unreachable nest={}",bed.getBlockPos());return true;}
+        if(doors.isEmpty()){bedSqueezePeer=-1;bedSqueezeTick=-1000;stop();GameplayLog.limited(actor,"home","exit_blocked",200,"nest exit stopped reason=doorway_unreachable nest={}",bed.getBlockPos());return true;}
         // Where it stands tells, not the route: a way round that the bodies leave no room to walk holds it just as well.
-        if(now-bedHeldTick>BED_HELD_PATIENCE||actor.position().distanceToSqr(bedHeldAt)>.25){bedHeldSince=now;bedHeldAt=actor.position();}
+        boolean squeezing = bedSqueezePeer >= 0 && now - bedSqueezeTick <= 2;
+        if(!squeezing && (now-bedHeldTick>BED_HELD_PATIENCE||actor.position().distanceToSqr(bedHeldAt)>.25)){bedHeldSince=now;bedHeldAt=actor.position();}
         bedHeldTick=now;
-        if(now-bedHeldSince>=BED_HELD_PATIENCE&&urgentNestExit(actor)&&!birthInNest(actor,bed)){
+        boolean urgentHeld=urgentNestExit(actor);
+        boolean birthHeld=birthInNest(actor,bed);
+        long held=now-bedHeldSince;
+        if(held>=BED_HELD_PATIENCE&&urgentHeld&&!birthHeld){
             for(var door:doors){
                 var doorBlockers=bedBlockers(actor,bed,door);
-                if(hopOut(actor,door,doorBlockers))return true;
+                if(hopOut(actor,door,doorBlockers)){bedSqueezePeer=-1;bedSqueezeTick=-1000;return true;}
             }
-            GameplayLog.limited(actor,"home","exit_hop_failed",400,
-                    "nest exit stalled held={} at={} doors={} nest={}",now-bedHeldSince,GameplayLog.at(actor.position()),doors.size(),bed.getBlockPos());
+            var squeezeDoor=doors.getFirst();
+            var squeezeBlockers=bedBlockers(actor,bed,squeezeDoor);
+            if(!squeezeBlockers.isEmpty()){
+                var first=squeezeBlockers.getFirst();
+                boolean wakeRetryReady=YieldRule.shouldRetryBedWake(urgentHeld,birthHeld,canWakeForNestExit(first,urgentHeld),
+                        wakeTriedAgo(first),WakeMath.RETRY);
+                if(!wakeRetryReady&&YieldRule.shouldSqueezeBedExit(urgentHeld,held,birthHeld,first.life().isSleeping())){
+                    bedSqueezePeer=first.getId();
+                    bedSqueezeTick=now;
+                    GameplayLog.limited(actor,"home","exit_squeeze",200,
+                            "nest exit squeezing past blocker=#{} held={} sleeping={} wakeable={} nest={}",
+                            first.getId(),held,first.life().isSleeping(),canWakeForNestExit(first,urgentHeld),bed.getBlockPos());
+                    if(SurfaceApproach.at(actor,squeezeDoor))return false;
+                    Motor.step(actor,squeezeDoor,speed);
+                    return true;
+                }
+            }
+            if(!squeezeBlockers.isEmpty()&&!canWakeForNestExit(squeezeBlockers.getFirst(),urgentHeld))
+                GameplayLog.limited(actor,"home","exit_hop_failed",400,
+                        "nest exit stalled held={} at={} doors={} nest={}",held,GameplayLog.at(actor.position()),doors.size(),bed.getBlockPos());
         }
         var rim=NestDoorway.rim(actor,bed);
         for(var door:doors){
             if(aim(door,false,rim)!=null){
                 bedBlocker=null;
+                bedSqueezePeer=-1;
+                bedSqueezeTick=-1000;
                 if(SurfaceApproach.at(actor,door))return false;
                 bedStep(rim,door,speed);
                 return true;
@@ -831,11 +857,11 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                     }
                 }
             }
-            if(!birthInNest(actor,bed)){
-                boolean urgentExit=urgentNestExit(actor);
+            if(!birthHeld){
                 for(var blocker:candidates){
-                    if(!canWakeForNestExit(blocker,urgentExit)||triedWakeRecently(blocker))continue;
-                    boolean overrideNone=urgentExit||!blocker.life().inSleepTime()&&actor.life().nutrition()<40;
+                    boolean wakeable=canWakeForNestExit(blocker,urgentHeld);
+                    if(!YieldRule.shouldRetryBedWake(urgentHeld,birthHeld,wakeable,wakeTriedAgo(blocker),WakeMath.RETRY))continue;
+                    boolean overrideNone=urgentHeld||!blocker.life().inSleepTime()&&actor.life().nutrition()<40;
                     if(overrideNone||!declinedWakeRecently(blocker)){
                         var style=PeerWake.choose(actor,blocker);
                         if(style==WakeMath.Style.NONE&&overrideNone){
@@ -907,10 +933,16 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                         && (y.family().laboring() || y.family().birthDuty() || y.family().awaitingLanding())).isEmpty();
     }
 
-    /** Sleepers that may be woken to clear a blocked nest doorway: never newborns, the ill, birth participants, or night rest for a fed body. */
+    /** True while an urgent nest-exit squeeze is actively slipping past {@code peer} (lets BodyContact glide past without bouncing back). */
+    public boolean squeezingPast(Entity peer) {
+        return peer != null && peer.getId() == bedSqueezePeer && level.getGameTime() - bedSqueezeTick <= 2
+                && mob instanceof YukkuriEntity actor && urgentNestExit(actor) && NestDoorway.leaving(actor) != null;
+    }
+
+    /** Sleepers that may be woken to clear a blocked nest doorway: never babies still needing newborn care, the ill, birth participants, or night rest for a fed body. */
     private static boolean canWakeForNestExit(YukkuriEntity blocker, boolean urgentExit) {
         return blocker.life().isSleeping() && blocker.life().wakeableByVoice() && !blocker.coldStiff()
-                && !blocker.childhood().isNewborn() && !blocker.newbornStage()
+                && !blocker.childhood().needsNewbornCare() && !blocker.newbornStage()
                 && !blocker.body().dying() && !blocker.body().weak() && !blocker.body().sick() && blocker.body().mold() == 0
                 && !blocker.family().laboring() && !blocker.family().birthDuty() && !blocker.family().awaitingLanding()
                 && (!blocker.life().inSleepTime() || urgentExit);
@@ -1131,12 +1163,15 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     private final Map<UUID, Long> wakeTried = new HashMap<>();
     private UUID wakeDeclined;
     private long wakeDeclinedAt = -1000;
-    boolean triedWakeRecently(Entity sleeper) {
+    private long wakeTriedAgo(Entity sleeper) {
         long now = level.getGameTime();
         Long at = wakeTried.get(sleeper.getUUID());
-        if (at == null) return false;
-        if (now - at >= WakeMath.RETRY) { wakeTried.remove(sleeper.getUUID()); return false; }
-        return true;
+        if (at == null) return Long.MAX_VALUE;
+        if (now - at >= WakeMath.RETRY) { wakeTried.remove(sleeper.getUUID()); return Long.MAX_VALUE; }
+        return now - at;
+    }
+    boolean triedWakeRecently(Entity sleeper) {
+        return wakeTriedAgo(sleeper) < WakeMath.RETRY;
     }
     void triedWake(Entity sleeper) {
         long now = level.getGameTime();

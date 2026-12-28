@@ -257,6 +257,13 @@ public final class PersonMath {
         return knowsHarm || quiet < 0.6;
     }
 
+    /** Continuous protective weight for a cared-for young near the person: full within {@code inner}, fading smoothly to 0 at {@code outer}. */
+    public static double wardKeep(double distance, double inner, double outer) {
+        if (!Double.isFinite(distance) || distance >= outer) return 0;
+        if (distance <= inner) return 1;
+        return 1 - Temperament.ramp(distance, inner, outer);
+    }
+
     /** Whether a body's current attitude and felt wariness toward a person amount to fear (blocks play and contests). */
     public static boolean afraid(Attitude attitude, double wary, double quiet, double press) {
         return attitude == Attitude.KEEP_OFF
