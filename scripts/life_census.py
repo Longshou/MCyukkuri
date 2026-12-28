@@ -158,6 +158,9 @@ def read(path, idle_limit=IDLE_LIMIT, observer=None):
             end_tick = t if end_tick is None else max(end_tick, t)
             start_tick = t if start_tick is None else start_tick
             cat, msg = found['cat'], found['msg']
+            # SiteAccess placement probes never join the world and only log site_check relocations.
+            if cat == 'body' and msg.startswith('relocate cause=site_check '):
+                continue
             a = actor(found['uuid'], t)
             who = found['who'].lower()
             a.name = found['who']
