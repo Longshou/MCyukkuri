@@ -169,6 +169,11 @@ class EmotionCourseTest {
         assertEquals(16.8f, EmotionCourse.GriefHold.breakLine(.5f, 50, true), .1);
         assertEquals(30f, EmotionCourse.GriefHold.breakLine(0, 60, true), 1e-4);
         assertTrue(EmotionCourse.GriefHold.breakLine(1, 20, true) < EmotionCourse.GriefHold.breakLine(.5f, 50, true));
+        // A living kin's call pulls a non-bereaving mourner away only after initial shock (200 ticks).
+        assertFalse(EmotionCourse.GriefHold.kinCallBreaks(199, false, true));
+        assertTrue(EmotionCourse.GriefHold.kinCallBreaks(200, false, true));
+        assertFalse(EmotionCourse.GriefHold.kinCallBreaks(400, true, true));
+        assertFalse(EmotionCourse.GriefHold.kinCallBreaks(400, false, false));
     }
     @Test
     void reloadResumesAPendingRecallAndDoesNotReplayASpentOne() {

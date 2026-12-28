@@ -42,6 +42,23 @@ public final class EgressPolicy {
         return !inside && (sawFarOpen || sawReachableOpen && !hasHigherBlocked);
     }
 
+    /** True when the aim lies above the body's foot level, so digging should carve upward stairs toward light instead of cutting a level tunnel. */
+    public static boolean wantsUpwardDig(int hereY, int aimY) {
+        return aimY > hereY;
+    }
+
+    /** True when {@code bank} lies at least 2 blocks away horizontally from {@code here} (another bank across shallow water, never the same shore). */
+    public static boolean isDifferentBank(int hereX, int hereZ, int bankX, int bankZ) {
+        long dx = bankX - hereX, dz = bankZ - hereZ;
+        return dx * dx + dz * dz >= 4;
+    }
+
+    /** True when a completed wade moved the body at least 3 blocks horizontally from its anchor (only then may calls/fruitless reset). */
+    public static boolean leftWadeAnchor(int hereX, int hereZ, int anchorX, int anchorZ) {
+        long dx = hereX - anchorX, dz = hereZ - anchorZ;
+        return dx * dx + dz * dz >= 9;
+    }
+
     /** Full weighing of self-help options: exit -> dig -> safe jump down -> shallow wade -> wait for strength -> rare call. */
     public static StepKind chooseAction(boolean canGrief, boolean canDigBody, boolean hasWalkableExit,
                                         boolean hasSoftBlock, boolean hasJumpDown, boolean hasShallowWade,

@@ -361,6 +361,10 @@ public final class EmotionCourse {
             float raw = URGENT_NUTRITION * Math.clamp(1 - closeness * (65f + 35f * devotion) / 100f, 0f, 1f);
             return Math.max(floor, raw);
         }
+
+        static boolean kinCallBreaks(long elapsed, boolean bereaving, boolean hearsLivingKinCall) {
+            return elapsed >= 200 && !bereaving && hearsLivingKinCall;
+        }
     }
     private static final float URGENT_NUTRITION = 30;
 
@@ -371,7 +375,7 @@ public final class EmotionCourse {
     private boolean peakGivesWay() {
         var life = entity.life();
         if (entity.body().healthRatio() < .5f) return true;
-        if (elapsed >= 200 && !entity.bereaving() && entity.family().hearsLivingKinCall()) return true;
+        if (GriefHold.kinCallBreaks(elapsed, entity.bereaving(), entity.family().hearsLivingKinCall())) return true;
         return life.nutrition() < URGENT_NUTRITION
                 && life.nutrition() < GriefHold.breakLine(strength, life.personality().attachment(), entity.family().adult());
     }

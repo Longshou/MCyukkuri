@@ -112,4 +112,15 @@ class EgressGoalTest {
         assertTrue(EgressPolicy.desire(12f, 100, StepKind.WADE) > EgressPolicy.desire(12f, 100, StepKind.CALL));
         assertTrue(EgressPolicy.desire(12f, 100, StepKind.JUMP) > EgressPolicy.desire(12f, 100, StepKind.WADE));
     }
+
+    @Test void wadeRequiresAnotherBankAndDisplacementAndHigherAimDigsUpward() {
+        assertFalse(EgressPolicy.isDifferentBank(109, 60, 109, 60));
+        assertFalse(EgressPolicy.isDifferentBank(109, 60, 110, 61));
+        assertTrue(EgressPolicy.isDifferentBank(109, 60, 111, 60));
+        assertFalse(EgressPolicy.leftWadeAnchor(109, 60, 111, 60));
+        assertTrue(EgressPolicy.leftWadeAnchor(109, 60, 112, 60));
+        assertFalse(EgressPolicy.wantsUpwardDig(63, 63));
+        assertFalse(EgressPolicy.wantsUpwardDig(63, 61));
+        assertTrue(EgressPolicy.wantsUpwardDig(63, 66));
+    }
 }

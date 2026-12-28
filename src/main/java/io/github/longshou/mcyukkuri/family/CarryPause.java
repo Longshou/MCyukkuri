@@ -15,6 +15,11 @@ final class CarryPause {
     /** Distance (blocks) within which a child set down beside a sleeping parent remains with her. */
     static final double SLEEP_SIDE = 8.0;
 
+    /** Pure admission gate for auto-starting {@code Task.CARRY}: never restart carry while a set-down is already requested ({@code givingUp}). */
+    static boolean shouldBeginCarry(boolean hasOurs, boolean migrateOrErrand, boolean panicking, boolean predator, boolean givingUp) {
+        return hasOurs && !migrateOrErrand && !panicking && !predator && !givingUp;
+    }
+
     /** The world facts read right now for deciding whether the remembered set-down reason still holds. */
     record Facts(
             long now,

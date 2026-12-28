@@ -349,7 +349,7 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
     @Nullable private static BlockPos pickSoftBlock(ServerLevel level, BlockPos here, BlockPos aim, Set<BlockPos> skip, boolean allowShallowEdge) {
         double dx = aim.getX() - here.getX();
         double dz = aim.getZ() - here.getZ();
-        boolean climbUp = aim.getY() > here.getY();
+        boolean climbUp = EgressPolicy.wantsUpwardDig(here.getY(), aim.getY());
         var dirs = Arrays.copyOf(HORIZONTAL, HORIZONTAL.length);
         Arrays.sort(dirs, Comparator.comparingDouble(
                 (Direction d) -> d.getStepX() * dx + d.getStepZ() * dz).reversed());
@@ -427,7 +427,7 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
             // Require a dry landing strictly on a different bank across the water (never sideways onto the shore she already stands on).
             for (var out : HORIZONTAL) {
                 var bank = edge.relative(out);
-                if (horizontalDistSqr(bank, here) < 4) continue;
+                if (!EgressPolicy.isDifferentBank(here.getX(), here.getZ(), bank.getX(), bank.getZ())) continue;
                 if (safeLanding(level, bank) || safeLanding(level, bank.above())) return edge.immutable();
             }
         }
@@ -681,7 +681,8 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
             if (wadeCell != null) triedWades.add(wadeCell);
             cachedWade = null;
             if (entity.motor().last() instanceof Outcome.Done) {
-                boolean leftAnchor = anchor == null || horizontalDistSqr(entity.blockPosition(), anchor) >= 9;
+                boolean leftAnchor = anchor == null || EgressPolicy.leftWadeAnchor(
+                        entity.blockPosition().getX(), entity.blockPosition().getZ(), anchor.getX(), anchor.getZ());
                 if (leftAnchor) {
                     callsAtAnchor = 0;
                     entity.forage().forgetFruitless();

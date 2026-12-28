@@ -40,6 +40,7 @@ final class CarriedHop {
 
     Feasibility check(YukkuriEntity body) {
         if (body.getVehicle() != carrier) return Feasibility.of(Reason.DROPPED, 0, "carrier_lost");
+        if (ParentCarry.brimSeat(carrier, body) == null) return Feasibility.of(Reason.DROPPED, 0, "no_brim_seat");
         var ability = BodyAbility.of(body);
         if (!ability.canJump()) return Feasibility.of(Reason.TOO_HIGH, 0, "cannot_jump");
         if (ability.turnRate() <= 0) return Feasibility.of(Reason.NO_PROGRESS, 0, "cannot_turn");
@@ -95,7 +96,8 @@ final class CarriedHop {
     private void beginLeg(YukkuriEntity body, long tick) {
         start = tick;
         double rate = BodyAbility.of(body).turnRate();
-        float outward = ParentCarry.brimSeat(carrier, body)[3];
+        var seat = ParentCarry.brimSeat(carrier, body);
+        float outward = seat == null ? 0 : seat[3];
         int turnIn = hops == 0 ? turnTicks(0, bearing, rate) : 0;
         int turnOut = to.equals(destination) ? turnTicks(bearing, outward, rate) : 0;
         span = turnIn + Hop.takeoffTicks() + (int) Math.ceil(plan.ticks()) + Math.max(Hop.recoveryTicks(), turnOut);

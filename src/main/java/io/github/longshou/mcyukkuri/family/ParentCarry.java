@@ -806,7 +806,7 @@ public final class ParentCarry {
     }
     private static Vector3f brimRest(YukkuriView carrier, YukkuriView child) {
         var motion = brimMotion(carrier, child);
-        if (motion.isEmpty() || motion.getBoolean("Done")) return brimPoint(carrier, child, 0);
+        if (motion.isEmpty() || motion.getBoolean("Done")) return brimSeat(carrier, child) == null ? edge() : brimPoint(carrier, child, 0);
         var at = Hop.carriedPosition(motion, carrier.level().getGameTime());
         return new Vector3f((float) at.x, (float) at.y, (float) at.z);
     }
@@ -877,6 +877,7 @@ public final class ParentCarry {
     public static void brimWalkInstead(YukkuriEntity carrier, YukkuriEntity child, String reason) {
         var from = Hop.carriedPosition(brimMotion(carrier, child), carrier.level().getGameTime());
         var to = brimDestination(carrier, child);
+        if (to == null) return;
         int ticks = CarryGeometry.motionTicks(from.distanceTo(to) * size(carrier) / 16, BodyAbility.of(child).walkSpeed());
         var motion = new CompoundTag();
         motion.putDouble("X", from.x); motion.putDouble("Y", from.y); motion.putDouble("Z", from.z);
@@ -887,6 +888,7 @@ public final class ParentCarry {
                 child.getUUID(), reason, from, to, ticks);
     }
     public static Vec3 brimDestination(YukkuriView carrier, YukkuriView child) {
+        if (brimSeat(carrier, child) == null) return null;
         var at = brimPoint(carrier, child, 0);
         return new Vec3(at.x, at.y, at.z);
     }
@@ -1100,9 +1102,11 @@ public final class ParentCarry {
                 .rotateY(facing * Mth.DEG_TO_RAD);
     }
 
-    /** The settled seat's outward heading, before the rider turns to a landing. */
+    /** The settled seat's outward heading, before the rider turns to a landing (carrier yaw when it has no brim seat). */
     public static float brimYaw(YukkuriEntity carrier, YukkuriEntity child) {
-        var forward = brimRotation(carrier, 0, brimSeat(carrier, child)[3]).transformDirection(new Vector3f(0, 0, -1));
+        var seat = brimSeat(carrier, child);
+        if (seat == null) return carrier.bodyYaw();
+        var forward = brimRotation(carrier, 0, seat[3]).transformDirection(new Vector3f(0, 0, -1));
         return SurfaceApproach.yaw(Vec3.ZERO, new Vec3(forward.x, 0, forward.z));
     }
 
@@ -2713,7 +2717,8 @@ public final class ParentCarry {
             String childHard = !child.isAlive() ? "died" : child.operations().active() ? "operation" : null;
             if (childHard != null) child.motor().interrupt(childHard);
         }
-        if (!ours.isEmpty() && purpose != Purpose.MIGRATE && purpose != Purpose.ERRAND && !carrier.isPanicking() && !carrier.profile().dangerToYukkuri()) carrier.family().beginCarry();
+        if (CarryPause.shouldBeginCarry(!ours.isEmpty(), purpose == Purpose.MIGRATE || purpose == Purpose.ERRAND,
+                carrier.isPanicking(), carrier.profile().dangerToYukkuri(), giveUp != null)) carrier.family().beginCarry();
     }
 
     /** The riders this carry looks after: lifted by its own pick-up (and kept so over a reload), or found with no record at all. */
@@ -3244,7 +3249,7 @@ public final class ParentCarry {
     private static String brimLocal(YukkuriEntity carrier, YukkuriEntity child) {
         if (hold(carrier, child) != Hold.BRIM) return "";
         var seat = brimSeat(carrier, child);
-        return String.format(Locale.ROOT, " brimLocal=(%.3f,%.3f,%.3f)", seat[0], seat[1], seat[2]);
+        return seat == null ? "" : String.format(Locale.ROOT, " brimLocal=(%.3f,%.3f,%.3f)", seat[0], seat[1], seat[2]);
     }
 
     /** The bookkeeping of one let-go: the hold record, the re-lift pause, the log, and the end of the carry when it was the last. */
