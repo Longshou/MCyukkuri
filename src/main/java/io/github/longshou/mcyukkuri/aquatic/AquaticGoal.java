@@ -286,8 +286,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
      */
     private void offerWaterSide(List<Desire> out, boolean reclaiming) {
         // sitting by it is where she is while she does: the offer stays, or the next stroll would pull her off
-        boolean sitting = runner != null && "water_side".equals(runner.intent().id());
-        if (AquaticLife.atHome(body) || !sitting && AquaticLife.besideWater(body)) return;
+        if (AquaticLife.atHome(body) || !atWaterSide() && AquaticLife.besideWater(body)) return;
         var headcount = body.family().headcount();
         var weather = weatherNow();
         boolean dusk = AquaticLife.dusk(body.level()), rain = AquaticLife.rain(body);
@@ -304,6 +303,8 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
                 () -> String.format(Locale.ROOT, "away=%d pull=%.0f", AquaticLife.ticksAway(body), pull),
                 () -> new WaterSide(body, this::missesAloud)));
     }
+
+    private boolean atWaterSide() { return runner != null && "water_side".equals(runner.intent().id()); }
 
     /** Now and then, not at every try. */
     private boolean missesAloud() {
@@ -525,7 +526,9 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
                             () -> List.of(cellOrZero(AquaticLife.hat(body)), riderId), () -> "aboard child=" + riderId, () -> Ashore.come(body)).on(riderId));
                 }
             }
-            if (usable && boardable) out.add(Desire.of(DOMAIN, "set_out", floor(setOut), world, this::liveSetOutWorld, () -> String.format(Locale.ROOT,
+            // While she makes do by the water the failed trip is not taken up again at every block she walks.
+            boolean makingDo = atWaterSide();
+            if (usable && boardable && !makingDo) out.add(Desire.of(DOMAIN, "set_out", floor(setOut), world, this::liveSetOutWorld, () -> String.format(Locale.ROOT,
                     "wish=%.0f pull=%.0f hunger=%.0f land_food=%b weather=%.0f breed=%.0f stick=%b stick_near=%b dusk=%b rain=%b young=%d asleep=%b no_room=%b searching=%b nursery=%b overladen=%b",
                     wish, pull, hunger, landFood, weather, breed, stick, nearStick, dusk, rain, young.size(), asleep, noRoom, searching, nursery, overladen),
                     () -> new SetOut(body, this::leftAshore, () -> pressure)));
@@ -537,7 +540,7 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
                         () -> { var h = AquaticLife.hat(body); return List.of(cellOrZero(h), formOrNone(h), body.family().headcount().perceivedNow().size()); },
                         () -> "hat=" + form(hat), () -> Ashore.reclaim(body)));
             // The way to her hull failed: she still wants the water, and goes to sit by it.
-            if (setOutFailed || reclaimFailed || !usable) offerWaterSide(out, reclaiming && !reclaimFailed);
+            if (makingDo || setOutFailed || reclaimFailed || !usable) offerWaterSide(out, reclaiming && !reclaimFailed);
             return;
         }
         if (!AquaticLife.afloat(hat)) return;
