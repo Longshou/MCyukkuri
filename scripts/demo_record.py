@@ -444,6 +444,17 @@ def demo_follow_schedule(scene, hold_ticks, lead_in=10):
     return []
 
 
+FIRST_PERSON = 'first'
+
+
+def first_person(args):
+    """`--view first`: the player at the screen is the scene's scripted owner; its own eyes are the camera, hands and screen lines included."""
+    views = args.view or []
+    if FIRST_PERSON in views and (len(views) > 1 or args.camera == 'vantage' or args.follow_offset is not None):
+        raise ValueError('--view first stands alone: the scripted owner is the camera')
+    return FIRST_PERSON in views
+
+
 def demo_camera(scene, hold_ticks, forced_vantage=False):
     """The capture camera for one demo: the follow schedule plus the mode/selector a batch can audit in topic.json."""
     if forced_vantage:
@@ -1752,7 +1763,8 @@ def record_client_batch(source, builder, batch_specs, args,
         mod = runtime / 'mod' if args.worktree is None else smoke.assemble_mod(source, runtime, java, instance)
         compile_s = round(time.monotonic() - t_compile, 2)
 
-        command = cap.client_command(runtime, java, instance, mod, output, args.size)
+        command = cap.client_command(runtime, java, instance, mod, output, args.size,
+                                     first_person=any(spec['view_settings'].get('first_person') for spec in batch_specs))
         if os.name != 'nt' and os.environ.get('MCY_CLIENT_WRAPPER'):
             command = shlex.split(os.environ['MCY_CLIENT_WRAPPER']) + command
         if not args.no_capture_lock:
@@ -1937,6 +1949,13 @@ def record_client_batch(source, builder, batch_specs, args,
 def _resolve_scene_spec(scene, args, hold_ticks):
     """Build capture settings and camera plan for one scene."""
     first, last = tuple(args.window) if args.window else scene_capture_window(scene, hold_ticks)
+    if first_person(args):
+        return dict(
+            scene=scene, sid=scene.id, view_id=f'{scene.id}_{FIRST_PERSON}', view_settings=dict(first_person=True),
+            first=first, last=last, step=args.step, schedule=(),
+            camera=dict(mode=FIRST_PERSON, selector=None, line='first person (the scripted owner is the player at the screen)'),
+            follow_extra=None, offset=None, allow_early_stop=not args.no_early_stop and not args.window,
+        )
     schedule, camera = demo_camera(scene, hold_ticks, forced_vantage=args.camera == 'vantage')
     offset = (getattr(scene, 'demo_offset', None) if args.follow_offset is None else args.follow_offset) \
         or (getattr(scene, 'capture', None) or {}).get('offset', DEFAULT_FOLLOW_OFFSET)
@@ -1990,7 +2009,7 @@ def main(argv=None):
     ap.add_argument('--no-wait', action='store_true', help='Refuse instead of waiting while the user client runs')
     ap.add_argument('--slots', type=int, help='Machine-wide slot limit for smoke_slots')
     ap.add_argument('--size', type=int, nargs=2, default=[1280, 720], metavar=('WIDTH', 'HEIGHT'))
-    ap.add_argument('--view', action='append', help='Specific declared capture view ID; repeatable')
+    ap.add_argument('--view', action='append', help='Specific declared capture view ID, repeatable; `first` records through the eyes of the scripted owner')
     ap.add_argument('--camera', choices=('auto', 'vantage'), default='auto',
                     help='Camera mode: auto follows the acting pet up close; vantage keeps the fixed scene camera')
     ap.add_argument('--list-cameras', action='store_true',

@@ -325,7 +325,7 @@ public final class YukkuriModel {
     private boolean[] woundAccessoryVertices;
     private boolean adultStatePose;
     private float pregnancyBelly,pregnancyContraction;
-    private int drain;
+    private int drain=0xFFFFFF;
     /** The aquatic Marisa's larger hat: the hat bone scaled about its seat on the head. */
     private float hatScale=1;
     private String hatProp;
@@ -352,7 +352,7 @@ public final class YukkuriModel {
     /** Stem drain dulls the skin surface only; a whole-body burn's own tint takes precedence. */
     private int drainTint(String part){
         var skin=HairWoundAssets.model(id);
-        return drain==0||skin==null||!skin.body.equals(part)?0xFFFFFF:HairWoundAssets.DRAIN_TINT[drain-1];
+        return skin==null||!skin.body.equals(part)?0xFFFFFF:drain;
     }
     public void setPregnancy(float belly,float contraction){softSkin=null;pregnancyBelly=belly;pregnancyContraction=contraction;}
     public void setDelivery(LiveBirthRenderer.Delivery value){delivery=value;}
@@ -1999,7 +1999,7 @@ public final class YukkuriModel {
             }
             drawingWoundedBody=false;
             setExpression(expression);
-            drain=entity.dryGrade();
+            drain=DryLook.of(entity).tint(entity,partial);
             float health=entity.getMaxHealth()<=0?1:Math.clamp(entity.getHealth()/entity.getMaxHealth(),0,1);
             adultStatePose=adultPose;
             hatMotion=entity.hatMotion();
@@ -2049,7 +2049,7 @@ public final class YukkuriModel {
             if (!entity.visibleStiff()) { iceFits.remove(entity); activeIceShell = null; }
             PoseTap.model(entity, this, accessory, hairLoss, bridgeWeight, bridgeFrom);
             return contact;
-        }finally{if(clearance!=null)clearance.finishDraw();wallClearance=null;wallTurns=null;drawEvidence=null;wear=0;retention=0;wearClear=false;woundDisplay=null;drain=0;adultStatePose=false;drawingWoundedBody=false;drawingSurfaceMarks=false;mouthHolding=false;carryLoad=carryLean=carryCurlLeft=carryCurlRight=carryMouth=carryCheeks=stashCheeks=hatInBraid=0;hatMotion="";hatScale=1;hatProp=null;kotatsuWrap=false;hatDamageDraw.reset();setCare(null);setBraidReach(null,0);
+        }finally{if(clearance!=null)clearance.finishDraw();wallClearance=null;wallTurns=null;drawEvidence=null;wear=0;retention=0;wearClear=false;woundDisplay=null;drain=0xFFFFFF;adultStatePose=false;drawingWoundedBody=false;drawingSurfaceMarks=false;mouthHolding=false;carryLoad=carryLean=carryCurlLeft=carryCurlRight=carryMouth=carryCheeks=stashCheeks=hatInBraid=0;hatMotion="";hatScale=1;hatProp=null;kotatsuWrap=false;hatDamageDraw.reset();setCare(null);setBraidReach(null,0);
                 pressingDish=false;dishTarget=null;setBow(TrunkBow.Toward.GROUND,Float.NaN);
                 setBoardingPose(Float.NaN,0,1,0);setExpression("");setReproductiveAnatomy(null);}
     }
@@ -2378,6 +2378,12 @@ public final class YukkuriModel {
         }
         return minimum==Float.MAX_VALUE?0:.006f-minimum;
     }
+    /** How far a body that leans back by a few degrees is lifted so that it stands on its hind edge ({@link LookUp}); it grows with the lean, so one measure does. */
+    float leanLift(float degrees,boolean accessory,int loss){
+        float full=leanLifts.computeIfAbsent(loss*2+(accessory?1:0),key->contactLift(LookUp.MOST,accessory,loss)-contactLift(0,accessory,loss));
+        return full*(float)(Math.sin(degrees*DEGREES)/Math.sin(LookUp.MOST*DEGREES));
+    }
+    private final Map<Integer,Float> leanLifts=new HashMap<>();
     /**
      * Exact lowest-vertex ground clearance (blocks) under an arbitrary axis-aligned forward roll
      * {@code Y(-relYaw) * X(-forwardAngle) * Y(+relYaw)}. Smoothly reaches zero at upright 360° multiples.

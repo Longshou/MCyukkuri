@@ -372,7 +372,9 @@ public final class PresentationArbiter {
      *  one, content from a trusting one that is calm, plain otherwise; a hand that is not its owner's is the strange hand it always was. */
     private static String carriedState(YukkuriEntity e) {
         var holder = e.operations().operator();
-        return StateOverrides.carriedState(e.pet().ownedBy(holder), SocialDisposition.ownerDread(e, holder), e.mind().unease(), SocialDisposition.ownerTie(e));
+        String look = StateOverrides.carriedState(e.pet().ownedBy(holder), SocialDisposition.ownerDread(e, holder), e.mind().unease(), SocialDisposition.ownerTie(e));
+        // The hand that has just squeezed it is not smiled at.
+        return e.operations().squeezedInHand() && !look.equals("carried.plead") ? "carried.wary" : look;
     }
 
     /** The face of a state of the body (hunger, weakness), not of a feeling: its mood is the mood's own business (MindLife pulls). */
@@ -510,7 +512,7 @@ public final class PresentationArbiter {
             return reflexFace(clipFace(clip, start));
         if (clip.equals(e.life().braidMealClip()))
             return from("clip", clip, ExpressionClips.sample(e.assetId(), clip, (e.level().getGameTime()-start)/20f, StateOverrides.clipFace(clip)));
-        if (clip.equals(Behaviors.BIN_SNIFF) || clip.equals(Behaviors.BIN_NOSE_IN) || clip.equals(YukkuriAction.BIN_NOSE_IN_TAIL.id()))
+        if (clip.equals(Behaviors.BIN_SNIFF) && !rowOverridesClipFace(clip) || clip.equals(Behaviors.BIN_NOSE_IN) || clip.equals(YukkuriAction.BIN_NOSE_IN_TAIL.id()))
             return from("clip", clip, ExpressionClips.sample(e.assetId(), clip, (e.level().getGameTime()-start)/20f, StateOverrides.clipFace(clip)));
         if (HomeClaim.declaring(e) && clip.equals(e.reactionAction().id()))
             return clipFace(clip, start);
@@ -1050,6 +1052,10 @@ public final class PresentationArbiter {
             else if(action==YukkuriAction.RAIN_HUDDLE_LEFT||action==YukkuriAction.RAIN_HUDDLE_RIGHT) {
                 long start=e.status().reactions().weather().huddleClock();
                 if(start>=0&&e.getAnimationStartTick()!=start)state.animationStart(start);
+            }
+            // Turning to her child she takes a step; then she breathes on where she was, not from the last press again.
+            else if (BirthWay.resting(action.id()) && e.family().restSince() >= 0) {
+                if (e.getAnimationStartTick() != e.family().restSince()) state.animationStart(e.family().restSince());
             }
             // Partners sample the authoritative contraction, rescaling the shorter hat clips.
             int phase = BirthWay.labour(action.id()) ? e.liveDeliveryTicks()

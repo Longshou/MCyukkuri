@@ -20,6 +20,18 @@ final class OperationRules {
     static final int UNTIL_LET_GO = Integer.MAX_VALUE;
 
     /**
+     * The share of the way still left that a hand moves a body in this tick of a move of {@code ticks}, so that it starts softly, is quick in the
+     * middle and comes to rest softly even while the goal moves; 1 once the move is over (the body is where the hand is).
+     */
+    static double glide(int tick, int ticks) {
+        if (tick >= ticks) return 1;
+        double before = smooth((tick - 1) / (double) ticks);
+        return (smooth(tick / (double) ticks) - before) / (1 - before);
+    }
+
+    private static double smooth(double t) { return t <= 0 ? 0 : t * t * (3 - 2 * t); }
+
+    /**
      * How long a body just lifted by a hand is "flying in the sky" before it takes the hand for what it is: about two seconds, a little
      * longer for one that collects itself slowly; shorter when it was in a hand a short while ago and knows the feeling, the more the
      * more recent. How long it takes to forget grows with wits. {@code sinceHeld} is negative for one never held.
