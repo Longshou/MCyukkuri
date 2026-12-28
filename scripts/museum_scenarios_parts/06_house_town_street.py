@@ -4183,7 +4183,7 @@ def _lifted_check(window):
             return f'{n} must shout airborne when a stranger lifts it, got {flew}'
         if not answered or answered[0][0] - flew[0][0] < flew[0][1] - 1:
             return f'{n} must answer the stranger only after its flight {flew}, got {answered}'
-    scared_flew, scared_ans = flights('lf_scared'), rows('lf_scared', r'(?:owner_hand moment=picked_up )()')
+    scared_flew, scared_ans = flights('lf_scared'), rows('lf_scared', r'(?:owner_hand moment=picked_up |beat=newcomer_lift_)()')
     if not rows('lf_scared', r'line event=airborne ()'):
         return 'lf_scared must shout airborne even after being flicked while dreading its owner'
     if not scared_ans or scared_ans[0][0] - scared_flew[0][0] < scared_flew[0][1] - 1:
