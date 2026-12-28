@@ -65,6 +65,26 @@ public final class GrowthSize {
         }
         if(stem&&brood.children.size()<=5)heaviestLowest(brood.children);
     }
+    /** Shrinks only what is still to grow on an already-attached stalk when more stalks are added to the mother. */
+    public static void shrinkUnbornSizes(FamilyData.Brood brood,int motherTotal){
+        if(brood.kind!=FamilyData.BirthKind.STEM||brood.cancelled)return;
+        var range=BIRTH.getAsJsonObject("stem");
+        float minScale=range.get("min_scale").getAsFloat(),maxScale=largestOnStem(brood.children.size());
+        float progress=brood.progress();
+        int count=brood.children.size();
+        for(int i=0;i<count;i++){
+            var child=brood.children.get(i);
+            if(child.born||child.eggLost)continue;
+            var random=new Random(brood.id.getMostSignificantBits()^brood.id.getLeastSignificantBits()
+                    ^child.id.getMostSignificantBits()^Long.rotateLeft(child.id.getLeastSignificantBits(),17));
+            float target=StalkRules.stemBirthScale(count,motherTotal,minScale,maxScale,random.nextDouble());
+            float deibu=physicalBirth(1f,child.subspeciesFlags);
+            float visible=FamilyGeometry.fruitScale(progress,count,i,physicalBirth(brood.kind,child));
+            float floor=visible/deibu;
+            child.birthScale=Math.clamp(Math.max(floor,Math.min(child.birthScale,target)),minScale,maxScale);
+        }
+        brood.motherTotalAtConception=Math.max(brood.motherTotalAtConception,motherTotal);
+    }
     /** On a stalk the bigger ones hang lower: the sizes of the litter go to its places by the length of their pedicels. */
     private static void heaviestLowest(java.util.List<FamilyData.Child> children){
         int count=children.size();var sizes=children.stream().map(child->child.birthScale).sorted(java.util.Comparator.reverseOrder()).toList();

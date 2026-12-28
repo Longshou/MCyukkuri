@@ -99,6 +99,13 @@ public final class Conditions {
         if (applyDelta(spec, value - before, cause)) refresh(table);
     }
 
+    /** Direct cause setter for scenario setup on an already-active condition. */
+    public void setCause(String id, String cause) {
+        if (entity.level().isClientSide || !active(id)) return;
+        if (cause == null || cause.isEmpty()) causes.remove(id);
+        else causes.put(id, cause);
+    }
+
     public CompoundTag save() {
         CompoundTag tag = new CompoundTag();
         CompoundTag entries = new CompoundTag();

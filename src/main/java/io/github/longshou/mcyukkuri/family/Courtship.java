@@ -260,7 +260,11 @@ final class Courtship {
                 &&!o.entity().predator().active()&&!o.entity().agitation().blocksCourtship()
                 &&!o.entity().pet().busy()&&!o.entity().grieving()
                 &&!o.entity().isVehicle()&&!o.carry().carrying()&&!o.laboring()&&!o.birthDuty()&&!o.entity().isLeashed()
-                &&!o.entity().life().hasUrgentNeed()&&o.entity().life().nutrition()>=65&&o.entity().life().energy()>=50&&o.entity().life().hygiene()>=40
+                &&!o.entity().life().hasUrgentNeed()
+                &&(allowStalkRecovery&&o.canAddStalkWhileCarrying()
+                        ?StalkRules.canAffordAnotherStalk(o.entity().life().nutrition(),o.owedStemNutrition())
+                        :o.entity().life().nutrition()>=65)
+                &&o.entity().life().energy()>=50&&o.entity().life().hygiene()>=40
                 &&o.entity().getHealth()>=o.entity().getMaxHealth()*.8&&o.entity().body().condition().readyForReproduction()
                 &&!o.entity().conditions().blocksConception()&&o.entity().life().mealTicks()==0&&(!needHome
                         ||o.nestStand()!=null);

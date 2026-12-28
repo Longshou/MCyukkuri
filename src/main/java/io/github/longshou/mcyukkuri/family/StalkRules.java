@@ -58,5 +58,35 @@ public final class StalkRules {
         return Math.clamp(0.89f - 0.08f * severity + jitter, 0.80f, 0.90f);
     }
 
+    /**
+     * Whether {@code initiator} may open a courtship round against {@code peer}.
+     * Normal pairs keep UUID order to avoid duplicate initiations; when exactly one side carries stalks,
+     * the carrier initiates regardless of UUID order so ~half of couples are never locked out.
+     */
+    public static boolean mayInitiate(boolean selfCarrier, boolean peerCarrier, boolean selfLessThanPeer) {
+        if (selfCarrier != peerCarrier) return selfCarrier;
+        return selfLessThanPeer;
+    }
+
+    /**
+     * Returns {@code 0} when only the first side carries stalks, {@code 1} when only the second carries stalks,
+     * or {@code -1} when neither or both carry stalks (fall back to ordinary species selection).
+     */
+    public static int forcedCarrierMother(boolean firstCarriesStalks, boolean secondCarriesStalks) {
+        if (firstCarriesStalks == secondCarriesStalks) return -1;
+        return firstCarriesStalks ? 0 : 1;
+    }
+
+    /** Whether a mother with {@code nutrition} and {@code owedNutrition} still due to carried stalks may voluntarily add another. */
+    public static boolean canAffordAnotherStalk(float nutrition, float owedNutrition) {
+        return nutrition >= 65f && nutrition - Math.max(0f, owedNutrition) >= 40f;
+    }
+
+    /** Caps a summed stem-depletion hit once so any drawing stalk within zero-nutrition grace holds health at 1. */
+    public static float clampedDepletionDamage(float rawDamage, float health, boolean anyInGrace) {
+        if (!Float.isFinite(rawDamage) || rawDamage <= 0f) return 0f;
+        return anyInGrace ? Math.min(rawDamage, Math.max(0f, health - 1f)) : rawDamage;
+    }
+
     private StalkRules() {}
 }
