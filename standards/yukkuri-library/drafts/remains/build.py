@@ -23,9 +23,11 @@ ASSETS = ROOT / 'src/main/resources/assets/mcyukkuri'
 OUT = HERE / 'assembled'
 sys.path.insert(0, str(LIB / 'drafts/body-marks/hair-wounds'))
 sys.path.insert(0, str(LIB / 'tools'))
+sys.path.insert(0, str(LIB))
 sys.path.insert(0, str(ROOT / 'scripts'))
 from dry_face import apply_style as dry_style, face_boxes  # noqa: E402
 import face_palette as fp  # noqa: E402
+from character_appearance import own_faces  # noqa: E402
 import hair_swatches  # noqa: E402
 import placement_fit  # noqa: E402
 
@@ -117,10 +119,9 @@ def masks(ident, model):
 # ---------------------------------------------------------------- atlases
 def body_sources(ident):
     cfg = read(LIB / 'body-standard/recipe.json')['sources']
-    key = 'reimu_wasa' if ident == 'reimu_wasa_deibu' else ident
-    if key not in cfg:
+    if ident not in cfg:
         return None, None
-    spec = cfg[key]
+    spec = cfg[ident]
     return spec, LIB / spec['export'] / 'textures'
 
 
@@ -143,6 +144,9 @@ def predator_face_atlas(ident, expression, boxes):
 
 def face_atlas(ident, expression, boxes):
     """The selected body atlas carrying the accepted standard face (the rounded exporter's derivation)."""
+    if drawn := own_faces(ident):
+        return drawn.paint(Image.open(drawn.rest).convert('RGBA'), boxes,
+                           'asleep' if expression == 'sleep' else 'gone'), drawn.HERE / 'faces.py'
     spec, folder = body_sources(ident)
     if spec is None:
         return predator_face_atlas(ident, expression, boxes)
@@ -151,7 +155,7 @@ def face_atlas(ident, expression, boxes):
         if runtime.is_file():
             return Image.open(runtime).convert('RGBA'), runtime
     own = folder / f'{expression}.png'
-    derived = ident in ('reimu_wasa', 'reimu_deibu', 'reimu_wasa_deibu') or not own.exists()
+    derived = ident == 'reimu_wasa' or not own.exists()
     if not derived:
         return Image.open(own).convert('RGBA'), own
     donor = LIB / 'assembled' / spec['base'] / 'textures' / f'{expression}.png'
@@ -243,13 +247,15 @@ def face_adapt(atlas, boxes, spec, skin, ident):
 def author_atlas(ident, spec, model, layers, boxes):
     atlas, source = face_atlas(ident, spec['face'], boxes)
     atlas = hair_swatches.stamp(ident, atlas)
-    if spec.get('dry_grade'):
+    drawn = own_faces(ident)  # her own dead face is finished: its wrinkles are no blush to fade, its eyes have no light already
+    if spec.get('dry_grade') and not drawn:
         atlas = dry_style(atlas, boxes, spec['face'], spec['dry_grade'])
     apply_masked(atlas, layers['skin'], spec.get('skin'))
     apply_masked(atlas, layers['hair'], spec.get('hair'))
     apply_masked(atlas, layers['accessory'], spec.get('accessory'))
     skin = skin_colour(atlas, layers['skin'])
-    face_adapt(atlas, boxes, spec, skin, ident)
+    if not drawn:
+        face_adapt(atlas, boxes, spec, skin, ident)
     if spec.get('hair_ash'):
         # Singed tips: each hair swatch maps its lower rows to the lower edge of the hair faces. The bottom row scorches
         # brown-grey, the row above partly, and small ash clusters sit just above it, so the burn rises from the char crust.
@@ -282,7 +288,7 @@ def author_atlas(ident, spec, model, layers, boxes):
                     for dx, dy in ((0, 0), (1, 0), (0, -1))[:rng.choice((2, 3))]:
                         if 0 <= x + dx < width and mk[x + dx, row + dy] and px[x + dx, row + dy][3]:
                             px[x + dx, row + dy] = (*ash, px[x + dx, row + dy][3])
-    face_pass(atlas, boxes, skin, spec.get('blush_fade', 0), spec.get('face_fade', 0))
+    face_pass(atlas, boxes, skin, 0 if drawn else spec.get('blush_fade', 0), spec.get('face_fade', 0))
     return atlas, source
 
 
