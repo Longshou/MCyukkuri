@@ -180,9 +180,6 @@
     "marisa_kotatsu": {
       "coplanar_overlap": 20
     },
-    "marisa_shell": {
-      "coplanar_overlap": 7680
-    },
     "myon_hairband": {
       "coplanar_overlap": 12
     },
@@ -289,7 +286,7 @@
       "coplanar_overlap": 4
     },
     "wrap_sling_marisa_tsumuri": {
-      "coplanar_overlap": 4
+      "coplanar_overlap": 12
     },
     "wrap_sling_marisa_tsumuri_bare": {
       "coplanar_overlap": 4

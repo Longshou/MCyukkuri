@@ -41,6 +41,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
@@ -290,6 +291,7 @@ public final class HullAfloat implements PlacedHatBehavior {
         travel = ridersStop(travel);
         Motor.velocity(hat, travel.velocity, "hull_drift");
         var actual = Motor.move(hat, travel.move, "hull_drift");
+        clearLilyPad(hat);
         noticeDrift(actual);
         var blocked = pushed.move.subtract(actual).multiply(1, 0, 1);
         if (blocked.lengthSqr() > 0) impact = Math.max(impact, pushed.velocity.dot(blocked.normalize()));
@@ -311,6 +313,18 @@ public final class HullAfloat implements PlacedHatBehavior {
             captain.life().wakeForDanger("young_in_water");
             return;
         }
+    }
+
+    /** A hull that enters or floats beneath a lily pad breaks it like a vanilla boat, dropping the item and freeing the cell. */
+    private static void clearLilyPad(PlacedHatEntity hat) {
+        var level = hat.level();
+        if (level.isClientSide) return;
+        var cell = BlockPos.containing(hat.getX(), hat.getY() - .2, hat.getZ());
+        if (!level.hasChunkAt(cell) || !level.getFluidState(cell).is(FluidTags.WATER)) return;
+        var pad = cell.above();
+        if (!level.hasChunkAt(pad) || !level.getBlockState(pad).is(Blocks.LILY_PAD)) return;
+        level.destroyBlock(pad, true);
+        GameplayLog.limited(hat, "hat", "lily_pad_break", 200, "broke lily pad at={}", pad.toShortString());
     }
 
     /** The owner notices a real outward drift of the unattended hull once while it is afloat. */

@@ -12,12 +12,12 @@
   "inputs": {
     "files": {
       "art/props/badges/README.md": "c49913a9f924ca044d2a0e0f46054e3ba1789042",
-      "art/props/badges/mounts.json": "1bff0bfadcadc0cc69314879c8a8ddafdc679e9c",
+      "art/props/badges/mounts.json": "cdab2a9b038de0021c54e74e3e49c00a0b5e4fdc",
       "art/props/badges/preview.py": "41a59feae046cb29d8e5ccc77a97da35bac073fe",
       "src/main/resources/assets/mcyukkuri/yukkuri/alice.json": "1453a49750a05cfffeb898ff9e415265a22fb305",
-      "src/main/resources/assets/mcyukkuri/yukkuri/chen.json": "e7a1144c997222dbb5202629215edb1d5495bb7a",
-      "src/main/resources/assets/mcyukkuri/yukkuri/chen_longtail.json": "e23f85f86feab32d46edb9dd551ffb6899dec17a",
-      "src/main/resources/assets/mcyukkuri/yukkuri/chen_roundtail.json": "8cd8e1c290212bd269e073d15608649cdd6681eb",
+      "src/main/resources/assets/mcyukkuri/yukkuri/chen.json": "45db69e12f8b470c6c97177f4c598e86cd623f88",
+      "src/main/resources/assets/mcyukkuri/yukkuri/chen_longtail.json": "16e4601da97217988f47a2dbb6f6b10150641344",
+      "src/main/resources/assets/mcyukkuri/yukkuri/chen_roundtail.json": "d208798924dcda445a48aa74b4ddc108e51d881f",
       "src/main/resources/assets/mcyukkuri/yukkuri/flandre.json": "a2f62110efcd9c85eb1ba1e685799f6bb3460163",
       "src/main/resources/assets/mcyukkuri/yukkuri/house_marisa.json": "68a937d15b1e0ee834671152ab82cf2af6f97305",
       "src/main/resources/assets/mcyukkuri/yukkuri/house_reimu.json": "f7a0b4a42014990e801fc352b559254abb9f2cc7",
@@ -26,7 +26,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/marisa_face.json": "00182bfcb52a014e7abdc21287b121491c4d4d50",
       "src/main/resources/assets/mcyukkuri/yukkuri/marisa_kotatsu.json": "35ea6206425d3978cafc9ecbbf68ebf68da2c6c0",
       "src/main/resources/assets/mcyukkuri/yukkuri/marisa_sparse.json": "f919b926046df5555a9b81766de61831c7860396",
-      "src/main/resources/assets/mcyukkuri/yukkuri/marisa_tsumuri.json": "4e8762e70b9c629f2c4f97d39c85b3dc5877d630",
+      "src/main/resources/assets/mcyukkuri/yukkuri/marisa_tsumuri.json": "7fa6670b0d29f3284598f0086a1de8a49f875fc8",
       "src/main/resources/assets/mcyukkuri/yukkuri/myon.json": "bfb3940bfd3157230c3d09ab8c0b8d3a0701f526",
       "src/main/resources/assets/mcyukkuri/yukkuri/myon_redeye.json": "09cdd4b13b3c40d32d86a53aba5d2c300712d157",
       "src/main/resources/assets/mcyukkuri/yukkuri/patchouli.json": "c064d4020b57c41d20c6fea885c648fadd551c7d",
@@ -45,7 +45,7 @@
       "art/props/badges/badge_handbook.png": "71476e9d89431412af5eca820a7c4899290acac6",
       "src/main/resources/assets/mcyukkuri/models/item/badge_handbook.json": "ded78a3eceb32a590edeb0c988df7631629f9672",
       "src/main/resources/assets/mcyukkuri/textures/item/badge_handbook.png": "71476e9d89431412af5eca820a7c4899290acac6",
-      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "916759994a0847ed034dee81f38edc024d8938d9",
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "15f66d66758d0f1e2132b417c6d4d2e0c4982d5c",
       "src/main/resources/data/mcyukkuri/recipe/badge_handbook.json": "46d2d30bc01dcbd548b0fff288495664d6042315"
     }
   },
@@ -81,6 +81,7 @@
     "src/main/resources/assets/mcyukkuri/yukkuri_props/flandre_bonnet.json",
     "src/main/resources/assets/mcyukkuri/yukkuri_props/marisa_hat.json",
     "src/main/resources/assets/mcyukkuri/yukkuri_props/marisa_kotatsu.json",
+    "src/main/resources/assets/mcyukkuri/yukkuri_props/marisa_shell.json",
     "src/main/resources/assets/mcyukkuri/yukkuri_props/myon_hairband.json",
     "src/main/resources/assets/mcyukkuri/yukkuri_props/patchouli_bonnet.json",
     "src/main/resources/assets/mcyukkuri/yukkuri_props/reimu_ribbon.json",
@@ -89,13 +90,13 @@
   ],
   "reads": {
     "files": {
-      "art/props/badges/mounts.json": "1bff0bfadcadc0cc69314879c8a8ddafdc679e9c",
-      "art/props/runtime-peripheral/recipe.json": "da0ae09509fcf50072249f366eada7111af8d4c2",
-      "art/source/rounded-runtime/attachments.json": "77c27acf46e55d34a85c16e02e6afb7456c8101e",
+      "art/props/badges/mounts.json": "cdab2a9b038de0021c54e74e3e49c00a0b5e4fdc",
+      "art/props/runtime-peripheral/recipe.json": "cd0deb11cd00fc26d6accb5f416b6b72f3707c45",
+      "art/source/rounded-runtime/attachments.json": "7991b9e1e220eacb37f4ec9b064420d976df84a1",
       "src/main/resources/assets/mcyukkuri/yukkuri/alice.json": "1453a49750a05cfffeb898ff9e415265a22fb305",
-      "src/main/resources/assets/mcyukkuri/yukkuri/chen.json": "e7a1144c997222dbb5202629215edb1d5495bb7a",
-      "src/main/resources/assets/mcyukkuri/yukkuri/chen_longtail.json": "e23f85f86feab32d46edb9dd551ffb6899dec17a",
-      "src/main/resources/assets/mcyukkuri/yukkuri/chen_roundtail.json": "8cd8e1c290212bd269e073d15608649cdd6681eb",
+      "src/main/resources/assets/mcyukkuri/yukkuri/chen.json": "45db69e12f8b470c6c97177f4c598e86cd623f88",
+      "src/main/resources/assets/mcyukkuri/yukkuri/chen_longtail.json": "16e4601da97217988f47a2dbb6f6b10150641344",
+      "src/main/resources/assets/mcyukkuri/yukkuri/chen_roundtail.json": "d208798924dcda445a48aa74b4ddc108e51d881f",
       "src/main/resources/assets/mcyukkuri/yukkuri/flandre.json": "a2f62110efcd9c85eb1ba1e685799f6bb3460163",
       "src/main/resources/assets/mcyukkuri/yukkuri/house_marisa.json": "68a937d15b1e0ee834671152ab82cf2af6f97305",
       "src/main/resources/assets/mcyukkuri/yukkuri/house_reimu.json": "f7a0b4a42014990e801fc352b559254abb9f2cc7",
@@ -104,7 +105,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri/marisa_face.json": "00182bfcb52a014e7abdc21287b121491c4d4d50",
       "src/main/resources/assets/mcyukkuri/yukkuri/marisa_kotatsu.json": "35ea6206425d3978cafc9ecbbf68ebf68da2c6c0",
       "src/main/resources/assets/mcyukkuri/yukkuri/marisa_sparse.json": "f919b926046df5555a9b81766de61831c7860396",
-      "src/main/resources/assets/mcyukkuri/yukkuri/marisa_tsumuri.json": "4e8762e70b9c629f2c4f97d39c85b3dc5877d630",
+      "src/main/resources/assets/mcyukkuri/yukkuri/marisa_tsumuri.json": "7fa6670b0d29f3284598f0086a1de8a49f875fc8",
       "src/main/resources/assets/mcyukkuri/yukkuri/myon.json": "bfb3940bfd3157230c3d09ab8c0b8d3a0701f526",
       "src/main/resources/assets/mcyukkuri/yukkuri/myon_redeye.json": "09cdd4b13b3c40d32d86a53aba5d2c300712d157",
       "src/main/resources/assets/mcyukkuri/yukkuri/patchouli.json": "c064d4020b57c41d20c6fea885c648fadd551c7d",
@@ -126,7 +127,7 @@
       "src/main/resources/assets/mcyukkuri/yukkuri_props/accessory_marisa_face.json": "5727ceb31705d36924f2f90bdf39d88ef4c9b4ed",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/accessory_marisa_kotatsu.json": "c90460f0c78cfcb6af2f5c2011292acdaa95caef",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/accessory_marisa_sparse.json": "d3853e777349f6298973092228a771c0e77decb3",
-      "src/main/resources/assets/mcyukkuri/yukkuri_props/accessory_marisa_tsumuri.json": "90dabfc14b11ff1cab37eb3e11dd6f7c845fc288",
+      "src/main/resources/assets/mcyukkuri/yukkuri_props/accessory_marisa_tsumuri.json": "e32872e881b3356d1e3c65288b281a8ea6292e9c",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/accessory_myon.json": "4e58e25148efcc6e355c4756314892b78446d9ec",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/accessory_myon_redeye.json": "cf7a18a6b671f5f58b8cafa4af68e9615bfa92d8",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/accessory_patchouli.json": "9e21575ddef40f1670879bf8efa1ec598e559060",
@@ -143,21 +144,22 @@
       "src/main/resources/assets/mcyukkuri/yukkuri_props/flandre_bonnet.json": "d7f831f7f85c6de37f04cfb90d46f357c0d4d738",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/marisa_hat.json": "2760e622deb3fe93be2122b51487161aade54fce",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/marisa_kotatsu.json": "9870788cd4b9003ddd0cfad1008a18db272f963a",
+      "src/main/resources/assets/mcyukkuri/yukkuri_props/marisa_shell.json": "b70c91c75edd1422ab4d567c39e411e4d97e5492",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/myon_hairband.json": "d7efa13b9e1b27dc221bf45656a7a5f41db35370",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/patchouli_bonnet.json": "48eefda079cba77051f464e5df628d316cb6a929",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/reimu_ribbon.json": "68ee70cee8bf17d64d779963218215a90085ad10",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/remilia_bonnet.json": "2f975a5c98f7ddb834872b6bee3b7283af12cdd3",
-      "standards/yukkuri-library/subspecies/rare-forms/recipe.json": "f079c4da7ff8bd6465a7f3c2ebbd0880a2379a0c"
+      "standards/yukkuri-library/subspecies/rare-forms/recipe.json": "91827da5213c881c9c36783793ff38730d133dae"
     }
   },
   "listed": {},
   "producers": {
-    "accessories": "f30c63768b9f629e",
+    "accessories": "fddba0f1765678df",
     "alice-appearance": "a6d23c47c44d55bf",
-    "peripheral-assets": "e41dba93db80446f",
+    "peripheral-assets": "7aa90caf415bdd47",
     "predator-assets": "8cdc23fc46bb9b9c",
-    "rare-forms": "367b542032820528",
-    "subspecies": "384791b4e6d87a17"
+    "rare-forms": "ec7238afb816aeb7",
+    "subspecies": "1f34c54fc3824ee3"
   },
   "output_slices": {
     "src/main/resources/assets/mcyukkuri/lang/zh_cn.json": "1fa66f064f494db7525bcefa7b672b106309bb78ada97755f3dc9dc33e83f98f",

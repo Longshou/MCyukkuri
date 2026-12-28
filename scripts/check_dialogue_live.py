@@ -40,6 +40,7 @@ NON_OWNER_EVENTS = frozenset({
     'addr_human_kind', 'addr_human_hostile_wary', 'addr_human_hostile_rude',
     'human_food_ask', 'human_food_demand', 'lead_stranger_on', 'lead_struggle',
     'plea_sad', 'elder_warn', 'elder_kind', 'shop_appeal', 'shop_bought', 'exam_pass',
+    'exam_answer_owner_becoming',
     # Wild / non-owner parent defense (KinWitness owned branch uses kin_plea_nuzzle / kin_plea_kowtow)
     'kin_charge', 'kin_charge_more', 'kin_plea_cry', 'kin_plea_cry_more', 'kin_stand', 'kin_beg',
     # Peer, predator, kin-to-kin, or ambient self-talk (no human owner listener)
@@ -72,6 +73,9 @@ NON_OWNER_EVENTS = frozenset({
     'person_stranger_near', 'person_curious_watch',
     # Non-owner child-lift reactions (KinWitness returns early on owned lifts)
     'kin_lift_follow', 'kin_lift_protest', 'kin_lift_plead',
+    # Stray-only requests and refusal reactions (PersonGoal runs these only for unowned Identity.STRAY)
+    'stray_ask_pester', 'stray_ask_timid', 'stray_ask_hesitate',
+    'stray_refuse_curse', 'stray_refuse_slink', 'stray_refuse_droop',
 })
 
 

@@ -5,6 +5,7 @@ import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.network.WheelPayload;
 import io.github.longshou.mcyukkuri.pet.BadgeGrade;
 import io.github.longshou.mcyukkuri.shop.ShopTrade;
+import io.github.longshou.mcyukkuri.social.GreetingReflex;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Identity;
 import java.lang.ref.WeakReference;
@@ -16,7 +17,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -33,8 +33,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class WheelService {
     /** The key of the wheel's hub: the profile window (observe, lineage, house rules). */
     public static final String PROFILE = "profile";
-    /** The yard wheel's hub: the roll call (a wheel of the own pets in earshot); the roll call's hub brings the yard wheel back. */
-    public static final String ROLL_CALL = "rollcall", YARD = "yard";
+    /** The yard wheel's greeting hail (calls hello to every body in earshot) and its roll-call/yard hub keys. */
+    public static final String HAIL = "hail", ROLL_CALL = "rollcall", YARD = "yard";
     /** Key prefix of a roll-call sector: the id of the pet it opens the wheel of. */
     public static final String PET_PREFIX = "pet:";
     /** How far the voice wheel reaches an own pet (blocks, open air). */
@@ -67,10 +67,14 @@ public final class WheelService {
         var situation = situation(player, target);
         var full = FULL.get(player.getUUID());
         if (full == null || full.entityId() != target.getId()) return situation;
-        // The same situation over the same matter: a later penance for a new breach, even unseen in between, brings the situation wheel back.
-        if (full.situation() == situation && full.matter() == target.pet().conscience().matterAt()) return CareWheel.Mode.PET;
-        FULL.remove(player.getUUID()); // the verdict changed: the situation wheel is back
+        // The same situation over the same matter: a later penance or serving wait brings the situation wheel back.
+        if (full.situation() == situation && full.matter() == situationMatter(target, situation)) return CareWheel.Mode.PET;
+        FULL.remove(player.getUUID()); // the verdict or serving wait changed: the situation wheel is back
         return situation;
+    }
+
+    private static long situationMatter(YukkuriEntity target, CareWheel.Mode situation) {
+        return situation == CareWheel.Mode.SERVING ? target.life().servingWaitAt() : target.pet().conscience().matterAt();
     }
 
     private static CareWheel.Mode situation(Player player, YukkuriEntity target) {
@@ -87,7 +91,9 @@ public final class WheelService {
         // Beyond arm's reach but in earshot: what can be said aloud.
         if (player.distanceToSqr(target) > REACH * REACH) return CareWheel.Mode.DISTANT;
         var conscience = target.pet().conscience();
-        return conscience.payingTo(player) ? CareWheel.Mode.PENANCE : conscience.suspected(player) ? CareWheel.Mode.SUSPECTED : role;
+        if (conscience.payingTo(player)) return CareWheel.Mode.PENANCE;
+        if (conscience.suspected(player)) return CareWheel.Mode.SUSPECTED;
+        return target.life().waitingForServing() ? CareWheel.Mode.SERVING : role;
     }
 
     /** Tier 1: whether the action concerns this individual at all (otherwise the wheel does not show it). */
@@ -101,6 +107,7 @@ public final class WheelService {
             case "take_accessory" -> !target.operations().takingAccessory()
                     && (target.life().hasAccessory() || target.headwear().reassembling() || target.life().custody().junk() != null);
             case "unwrap" -> own && target.pet().care().swaddled() || target.leafSwaddle().worn();
+            case "allow_eat" -> own && target.life().waitingForServing();
             case "ask_good", "question" -> own;
             case "adopt" -> target.status().identity().free();
             case "decline_event" -> target.social().canDismissFoodRequest(player) || WildEvents.canDecline(target, player);
@@ -211,11 +218,11 @@ public final class WheelService {
         return InteractionDispatch.refusal(player, target, effective(player, target, key));
     }
 
-    /** The player chose the full wheel in a penance or denial wheel; false when the situation is already over. */
+    /** The player chose the full wheel in a penance, denial or serving-wait wheel; false when the situation is already over. */
     static boolean chooseFull(Player player, YukkuriEntity target) {
         var situation = situation(player, target);
-        if (situation != CareWheel.Mode.PENANCE && situation != CareWheel.Mode.SUSPECTED) return false;
-        FULL.put(player.getUUID(), new FullWheel(target.getId(), situation, target.pet().conscience().matterAt()));
+        if (situation != CareWheel.Mode.PENANCE && situation != CareWheel.Mode.SUSPECTED && situation != CareWheel.Mode.SERVING) return false;
+        FULL.put(player.getUUID(), new FullWheel(target.getId(), situation, situationMatter(target, situation)));
         return true;
     }
 
@@ -298,7 +305,9 @@ public final class WheelService {
         String reason = InteractionDispatch.refusal(player, target, action);
         if (reason == null) {
             // The pet turns and shows it heard before the verb's own performance (which may wait on a held face) begins.
-            if (WheelAnswers.verbal(action)) WheelAnswers.acknowledge(player, target, action);
+            // Scolding a sleeper plays its own wake face directly instead of flashing an awake-style ack first.
+            if (WheelAnswers.verbal(action) && !(action == CareAction.COLD && target.life().isSleeping()))
+                WheelAnswers.acknowledge(player, target, action);
             InteractionDispatch.perform(player, target, action);
         } else if (CareWheel.petState(reason)) answer(player, target, action, reason);
         else InteractionDispatch.refuse(player, target, action.key(), reason);
@@ -315,11 +324,8 @@ public final class WheelService {
     }
 
     private static void openYard(ServerPlayer player) {
-        if (inEarshot(player).isEmpty()) {
-            player.displayClientMessage(Component.translatable("wheel.mcyukkuri.no_pets"), true);
-            return;
-        }
-        var snapshot = WheelSnapshot.build(CareWheel.Mode.YARD, key -> true, key -> null);
+        boolean hasPets = !inEarshot(player).isEmpty();
+        var snapshot = WheelSnapshot.build(CareWheel.Mode.YARD, key -> hasPets || key.equals(HAIL), key -> null);
         PacketDistributor.sendToPlayer(player, new WheelPayload.Sync(NO_TARGET, snapshot));
     }
 
@@ -343,6 +349,10 @@ public final class WheelService {
         }
         if (key.equals(YARD)) {
             openYard(player);
+            return;
+        }
+        if (key.equals(HAIL)) {
+            GreetingReflex.hailAll(player);
             return;
         }
         if (key.startsWith(PET_PREFIX)) {

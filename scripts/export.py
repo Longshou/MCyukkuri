@@ -72,7 +72,7 @@ TABLE = [
     ], ['placement-fit', 'motion-corrections'], note='Generated captain-relative Marisa braid sweep read by motor.geom.BraidSweep.'),
     exporter('hat-interactions', 'scripts/export_hat_interactions.py', ['art/source/hat-interactions/'], ['placement-fit'], check=None),
     exporter('rounded-attachments', 'scripts/export_rounded_attachments.py', ['standards/yukkuri-library/body-standard/'], check=None),
-    exporter('accessories', 'scripts/export_accessories.py', ['scripts/placement_fit.py', 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json'],
+    exporter('accessories', 'scripts/export_accessories.py', ['scripts/placement_fit.py', 'standards/yukkuri-library/components/marisa-tsumuri/', 'src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json'],
              ['placement-fit'], note='Detached hats, ribbons and headbands: the worn accessory off the head.'),
     exporter('wound-surfaces', 'scripts/export_wound_surfaces.cjs', ['art/source/standard-runtime/', 'art/props/body-wounds/',
              'standards/yukkuri-library/ecology/body-wounds/approval.json', 'scripts/rounded_wound_surface.cjs',

@@ -1158,7 +1158,7 @@ _pa_walk = _pa_steps(60, 0, 12, 0, 2.2, 4.3)
 _pa_kin = f'Mother:{uuid_nbt(_PA_IDS["wild_mom"])},Father:{uuid_nbt(_PA_IDS["wild_dad"])}'
 add('person_attitudes', 'meadow', '野生一家、嚣张油、饿急油与流浪/有主对照', '遇人态度：野生躲避为主',
     '草坡窝前住着一家野生油库里（父母与孩子、一只胆小帕秋莉，数值按野生常态抽取），旁有嚣张的野生魔理沙和饿极的野生橙；右侧略远是流浪爱丽丝与有主妖梦。'
-    '正常走近时多数野生油会避开、回窝或躲到亲油身后；嚣张的会骂「粪人类／粪奴隶」，饿极的在没找到食物时才鼓起勇气分段讨食；有主的礼貌问候，流浪的保持较近距离观望。',
+    '正常走近时多数野生油会避开、回窝或躲到亲油身后；嚣张的会骂「粪人类／粪奴隶」，饿极的在没找到食物时才鼓起勇气分段讨食；有主的礼貌问候，流浪的会按性格犹豫观望或主动靠近。',
     '约 45 秒，按步骤操作', [
         *shed(0, -6, half=2),
         block(0, 0, -6, 'mcyukkuri:straw_nest[facing=south]'),
@@ -1207,15 +1207,150 @@ add('person_attitudes', 'meadow', '野生一家、嚣张油、饿急油与流浪
                forbid=[r'\[body\][^\n]* death settled']))
 
 
+_SC_NAMES = ('pester', 'timid', 'hesitate', 'cold', 'crowd', 'comfort')
+_SC_IDS = {name: uid('street_contact', name) for name in _SC_NAMES}
+_SC_TXT = {name: _uuid_text('street_contact', name) for name in _SC_NAMES}
+
+
+def _street_contact_verify(log):
+    walk_at = log.find('MCYSC_WALK_OFF')
+    fight_at = log.find('MCYSC_FIGHT_BEGIN')
+    if walk_at < 0 or fight_at < 0:
+        return 'missing MCYSC_FIGHT_BEGIN or MCYSC_WALK_OFF marker'
+    before_walk = log[:walk_at]
+    if not re.search(rf'\[social\][^\n]*uuid={_SC_TXT["pester"]}[^\n]*stray ask start[^\n]*style=PESTER', before_walk):
+        return 'sc_pester did not start a PESTER stray ask'
+    if not re.search(rf'\[social\][^\n]*uuid={_SC_TXT["timid"]}[^\n]*stray ask start[^\n]*style=TIMID', before_walk):
+        return 'sc_timid did not start a TIMID stray ask'
+    hesitated = re.search(rf'\[social\][^\n]*uuid={_SC_TXT["hesitate"]}[^\n]*(?:human hesitate|stray ask start[^\n]*style=HESITATE)', before_walk)
+    if not hesitated:
+        return 'sc_hesitate (kind & timid) did not hesitate/peek'
+    if re.search(rf'\[social\][^\n]*uuid={_SC_TXT["cold"]}[^\n]*stray ask start', before_walk):
+        return 'sc_cold (cold & timid) should not ask a stranger'
+    if not re.search(rf'\[social\][^\n]*uuid={_SC_TXT["comfort"]}[^\n]*comfort take_it_easy[^\n]*reason=player_angry', log[fight_at:]):
+        return 'sc_comfort did not offer 「慢慢来」 after witnessing the player fight'
+    if not re.search(r'\[social\][^\n]*stray ask refused[^\n]*reason=walked_away', log):
+        return 'no stray reacted to being walked away from / ignored'
+    return None
+
+
+_sc_walk_off = _pa_steps(680, 0, 1.0, 0, 13.0, 4.3)
+add('street_contact', 'meadow', '街头流浪油主动找人、犹豫偷看与慢慢来安慰', '主动找人：缠人、怯问、想又不敢与慢慢来',
+    '街边站着几只吃饱且身边没有徽章宠物的流浪油：大胆嚣张的魔理沙主动缠着喊要被收养，温厚略怯的灵梦怯怯开口求收留，'
+    '又善良又胆小的帕秋莉走近一半停下看、退回角落再偷看，冷淡胆小的爱丽丝直接躲开，后面的妖梦看到有人在求会斟酌是否挤上去；'
+    '身旁天真善良的小宠物橙在你当面打斗后，会上前轻声说「慢慢来」。走开或冷落久了，被拒的流浪油按性格骂人、缩回或垂头离开，一天内不再缠同一个人。',
+    '约 45 秒，站着观察后再打一下怪或走开', [
+        box(-6, -1, -7, 6, -1, 5, 'minecraft:cobblestone'),
+        box(-3, 0, -2, -3, 1, 0, 'minecraft:oak_planks'),
+        block(-5, 0, -5, 'mcyukkuri:cardboard_shelter[facing=south]'),
+        block(5, 0, -5, 'minecraft:lantern'),
+        yk('marisa', 0.0, -2.4, 'sc_pester', uuid=_SC_IDS['pester'], label='缠人·流浪', nutrition=85, energy=95, affection=95,
+           boldness=86, friendliness=22, intelligence=45, self_control=22, attachment=54, yaw=0, lead=True,
+           extra='YukkuriPet:{TownRoots:1b}'),
+        yk('reimu', 2.4, -2.2, 'sc_timid', uuid=_SC_IDS['timid'], label='怯问·流浪', nutrition=85, energy=95,
+           boldness=46, friendliness=78, intelligence=52, self_control=60, attachment=80, yaw=-35,
+           extra='YukkuriPet:{TownRoots:1b}'),
+        yk('patchouli', -4.8, -1.6, 'sc_hesitate', uuid=_SC_IDS['hesitate'], label='想又不敢', nutrition=85, energy=95,
+           boldness=18, friendliness=88, intelligence=50, self_control=65, attachment=78, yaw=65,
+           extra='YukkuriPet:{TownRoots:1b}'),
+        yk('alice', 5.2, -1.6, 'sc_cold', uuid=_SC_IDS['cold'], label='冷淡胆小', nutrition=85, energy=95,
+           boldness=18, friendliness=18, intelligence=55, self_control=55, attachment=20, yaw=-65,
+           extra='YukkuriPet:{TownRoots:1b}'),
+        yk('myon', 0.5, -4.8, 'sc_crowd', uuid=_SC_IDS['crowd'], label='观望不挤', nutrition=85, energy=95,
+           boldness=30, friendliness=78, intelligence=50, self_control=60, attachment=72, yaw=0,
+           extra='YukkuriPet:{TownRoots:1b}'),
+        yk('chen', 1.6, 2.2, 'sc_comfort', uuid=_SC_IDS['comfort'], label='天真善良', nutrition=88, energy=95,
+           boldness=68, friendliness=88, intelligence=28, self_control=68, attachment=78, yaw=150),
+        *own('sc_comfort'),
+    ], env=DAY, vantage=(0, 11, 180, 16),
+    reads=[('读六只状态', 'yukkuri status @e[tag=scn,type=#mcylab:yukkuri,distance=..24]')],
+    smoke=dict(ticks=920, verify=_street_contact_verify,
+               commands=[
+                   (10, 'execute positioned ~0 ~ ~1 run yukkuri scenario tool_operator enter'),
+                   (11, f'data modify entity {sel("sc_comfort")} {OWNED}.Owner set from entity {OPERATOR} UUID'),
+                   (140, 'say MCYSC_FIGHT_BEGIN'),
+                   (142, 'summon minecraft:zombie ~0.8 ~ ~1.8 {Tags:["scn","sc_foe"],Health:20f}'),
+                   (146, 'yukkuri scenario tool_operator attack @e[tag=sc_foe,limit=1]'),
+                   (152, 'kill @e[tag=sc_foe]'),
+                   (679, 'say MCYSC_WALK_OFF'),
+                   *_sc_walk_off,
+                   (_sc_walk_off[-1][0] + 1, 'execute positioned ~0 ~ ~13.0 run yukkuri scenario tool_operator move'),
+                   (890, 'yukkuri scenario tool_operator leave'),
+               ],
+               expect=[r'\[social\][^\n]* stray ask start ',
+                       r'\[social\][^\n]* comfort take_it_easy '],
+               forbid=[r'\[body\][^\n]* death settled']))
+
+
+_HA_NAMES = ('mom', 'dad', 'child', 'baby')
+_HA_IDS = {name: uid('home_attacked', name) for name in _HA_NAMES}
+
+
+def _home_attacked_verify(window):
+    if not re.search(r'\[person\][^\n]*stranger in home ground', window):
+        return 'family never noticed the stranger entering home ground'
+    if not re.search(r'\[threat\][^\n]*threat hide begun', window):
+        return 'no family member entered lasting hide after being attacked'
+    if not re.search(r'\[threat\][^\n]*home evacuated blows=', window):
+        return 'repeated blows at home did not trigger home evacuation'
+    return None
+
+
+_ha_kin = f'Mother:{uuid_nbt(_HA_IDS["mom"])},Father:{uuid_nbt(_HA_IDS["dad"])}'
+add('home_attacked', 'meadow', '家里进了陌生人并连打两次：全家警醒、带娃躲藏并避开旧窝', '家里遇袭：逃离、躲藏与疏散',
+    '草坡窝前住着一家四口（父母、子油和赤油），东西两旁与北边远端各有蕨丛遮蔽。'
+    '陌生人走进窝前 8 格时全家警醒停下玩耍；第一下后父母带或呼唤孩子逃进遮蔽并躲一阵（不 4 秒冒头），'
+    '连打第二下后全家暂时避开旧窝，人走远 1 到 5 分钟后胆大的成体会先回来查看。',
+    '约 5 分钟（可加速）', [
+        *shed(0, 6, half=2),
+        block(0, 0, 6, 'mcyukkuri:straw_nest[facing=south]'),
+        box(-12, 0, 2, -6, 0, 8, 'minecraft:fern'),
+        box(6, 0, 2, 12, 0, 8, 'minecraft:fern'),
+        box(-10, 0, -24, 10, 0, -18, 'minecraft:fern'),
+        yk('reimu', -0.9, 8.8, 'ha_mom', uuid=_HA_IDS['mom'], label='母油', social_wait=0,
+           boldness=56, friendliness=52, intelligence=58, self_control=55, attachment=78, yaw=0, lead=True,
+           kin=f'Partner:{uuid_nbt(_HA_IDS["dad"])}', **pair_ready()),
+        yk('reimu', 0.9, 8.8, 'ha_dad', uuid=_HA_IDS['dad'], label='父油', social_wait=0,
+           boldness=66, friendliness=48, intelligence=56, self_control=52, attachment=72, yaw=0,
+           kin=f'Partner:{uuid_nbt(_HA_IDS["mom"])}', **pair_ready()),
+        yk('reimu', 0.1, 7.6, 'ha_child', uuid=_HA_IDS['child'], stage='child', label='子油', nutrition=85, energy=95, social_wait=0,
+           boldness=38, friendliness=56, intelligence=44, self_control=50, attachment=78, yaw=0, kin=_ha_kin),
+        yk('reimu', -0.4, 7.8, 'ha_baby', uuid=_HA_IDS['baby'], stage='baby', label='赤油', nutrition=85, energy=95, social_wait=0,
+           boldness=30, friendliness=56, intelligence=40, self_control=45, attachment=82, yaw=0, kin=_ha_kin),
+    ], env=DAY, vantage=(0, 18, 180, 14),
+    at_spawn=[home('ha_mom', 0, 6), home('ha_dad', 0, 6), home('ha_child', 0, 6), home('ha_baby', 0, 6)],
+    reads=[('读四口状态', 'yukkuri status @e[tag=scn,type=#mcylab:yukkuri,distance=..48]')],
+    smoke=dict(ticks=6200, verify=_home_attacked_verify,
+               commands=[
+                   (10, 'execute positioned ~0 ~ ~18 run yukkuri scenario tool_operator enter'),
+                   (40, 'execute positioned ~0 ~ ~14 run yukkuri scenario tool_operator move'),
+                   (70, 'execute positioned ~0 ~ ~11.5 run yukkuri scenario tool_operator move'),
+                   (95, 'execute positioned ~0 ~ ~9.8 run yukkuri scenario tool_operator move'),
+                   (120, 'say MCYHA_STRIKE1'),
+                   (121, f'execute at {sel("ha_mom")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
+                   (123, f'damage {sel("ha_mom")} 1 minecraft:player_attack by @e[type=minecraft:player,name=MuseumOperator,distance=..64,limit=1]'),
+                   (320, 'say MCYHA_10S'),
+                   (420, 'say MCYHA_STRIKE2'),
+                   (421, f'execute at {sel("ha_mom")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
+                   (423, f'damage {sel("ha_mom")} 1 minecraft:player_attack by @e[type=minecraft:player,name=MuseumOperator,distance=..64,limit=1]'),
+                   (460, 'yukkuri scenario tool_operator leave'),
+                   (1320, 'say MCYHA_1M'),
+                   (6120, 'say MCYHA_5M'),
+               ],
+               expect=[r'\[person\][^\n]*stranger in home ground',
+                       r'\[threat\][^\n]*threat hide begun',
+                       r'\[threat\][^\n]*home evacuated blows='],
+               forbid=[r'\[body\][^\n]* death settled']))
+
+
 _GF_NAMES = ('gentle', 'timid', 'insolent')
 _GF_IDS = {name: uid('greet_forced', name) for name in _GF_NAMES}
 _GF_TXT = {name: _uuid_text('greet_forced', name) for name in _GF_NAMES}
 
 
-def _gf_burst(start_tick, name, count=10, step=25):
+def _gf_cycle(start_tick, stop_tick, name, offset=0, step=30):
     cmds = []
-    for i in range(count):
-        t = start_tick + i * step
+    for t in range(start_tick + offset, stop_tick, step):
         cmds.append((t, f'execute at {sel("gf_" + name)} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'))
         cmds.append((t + 2, f'yukkuri scenario tool_operator use_on {sel("gf_" + name)}'))
     return cmds
@@ -1240,6 +1375,10 @@ def _greet_forced_verify(log):
     once_t = events_in(log[once_at:ten_at], 'timid')
     if not once_g or once_g[0][0] != 'GLAD':
         return f'expected gentle first greet to be GLAD, got {once_g}'
+    if len(once_g) != 1:
+        return f'mid-answer click must be ignored during gentle first answer, got {once_g}'
+    if 'greet reflex ignored reason=answering' not in log[once_at:ten_at]:
+        return 'expected mid-answer click to log reason=answering'
     if not once_t or once_t[0][0] not in ('SHY', 'AFRAID'):
         return f'expected timid first greet to be SHY/AFRAID, got {once_t}'
 
@@ -1247,11 +1386,11 @@ def _greet_forced_verify(log):
     ten_t = events_in(log[ten_at:wait_at], 'timid')
     ten_i = events_in(log[ten_at:wait_at], 'insolent')
     if len(ten_g) < 8 or not any(s == 'TORMENT_BROKEN' for s, _, _ in ten_g):
-        return f'gentle did not escalate to TORMENT_BROKEN over 10 greets: {ten_g}'
+        return f'gentle did not escalate to TORMENT_BROKEN over full answers: {ten_g}'
     if not any(s == 'TORMENT_PLEAD' for s, _, _ in ten_t):
-        return f'timid never pleaded during repeated greets: {ten_t}'
+        return f'timid never pleaded during repeated full-answer greets: {ten_t}'
     if not any(s == 'ANGRY' for s, _, _ in ten_i):
-        return f'insolent never turned ANGRY during repeated greets: {ten_i}'
+        return f'insolent never turned ANGRY during repeated full-answer greets: {ten_i}'
 
     wait_g = events_in(log[wait_at:strike_at], 'gentle')
     if not wait_g or wait_g[0][1] != 'FRESH':
@@ -1269,7 +1408,7 @@ def _greet_forced_verify(log):
 add('greet_forced', 'meadow', '温厚灵梦、胆小帕秋莉与嚣张魔理沙', '强迫回礼：挨打与连点折磨',
     '草地上排着三只性格迥异的油库里：温厚耐心的灵梦、胆小怕生的帕秋莉、嚣张暴躁的魔理沙。'
     '挨打、害怕、生气、含食或刚睡醒时右键招呼，它们都会先不由自主回礼再露出真情；'
-    '连着打招呼会从开心／害羞递进到困惑、烦躁、哀求（嚣张的辱骂），最后哭着嘶哑回礼，歇够再慢慢恢复。',
+    '回礼演完前再打招呼不算数；每次演完接着连招呼会从开心／害羞递进到困惑、烦躁、哀求（嚣张的辱骂），最后哭着嘶哑回礼，歇够再慢慢恢复。',
     '约 2 分钟，按步骤操作', [
         block(-3, 0, -3, 'minecraft:poppy'), block(3, 0, -3, 'minecraft:dandelion'),
         yk('reimu', -2.4, 0.0, 'gf_gentle', uuid=_GF_IDS['gentle'], label='温厚耐心', nutrition=85, energy=95, social_wait=0,
@@ -1281,34 +1420,250 @@ add('greet_forced', 'meadow', '温厚灵梦、胆小帕秋莉与嚣张魔理沙'
            boldness=90, friendliness=16, intelligence=45, self_control=18, attachment=22, yaw=0),
     ], env=DAY, vantage=(0, 8.5, 180, 14),
     reads=[('读三只状态', 'yukkuri status @e[tag=scn,type=#mcylab:yukkuri,distance=..16]')],
-    smoke=dict(ticks=2120, verify=_greet_forced_verify,
+    smoke=dict(ticks=3420, verify=_greet_forced_verify,
                commands=[
                    (10, 'execute positioned ~0 ~ ~3 run yukkuri scenario tool_operator enter'),
                    (20, 'say MCYGF_ONCE'),
                    (22, f'execute at {sel("gf_gentle")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
                    (24, f'yukkuri scenario tool_operator use_on {sel("gf_gentle")}'),
-                   (32, f'execute at {sel("gf_timid")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
-                   (34, f'yukkuri scenario tool_operator use_on {sel("gf_timid")}'),
-                   (42, f'execute at {sel("gf_insolent")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
-                   (44, f'yukkuri scenario tool_operator use_on {sel("gf_insolent")}'),
-                   (80, 'say MCYGF_TEN'),
-                   *_gf_burst(85, 'gentle', 10, 25),
-                   *_gf_burst(350, 'timid', 8, 25),
-                   *_gf_burst(565, 'insolent', 8, 25),
-                   (1975, 'say MCYGF_AFTER_WAIT'),
-                   (1977, f'execute at {sel("gf_gentle")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
-                   (1979, f'yukkuri scenario tool_operator use_on {sel("gf_gentle")}'),
-                   (2005, 'say MCYGF_STRIKE'),
-                   (2007, f'execute at {sel("gf_timid")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
-                   (2009, f'damage {sel("gf_timid")} 1 minecraft:player_attack by @e[type=minecraft:player,name=MuseumOperator,distance=..64,limit=1]'),
-                   (2022, f'execute at {sel("gf_timid")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
-                   (2024, f'yukkuri scenario tool_operator use_on {sel("gf_timid")}'),
-                   (2040, f'execute at {sel("gf_insolent")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
-                   (2042, f'damage {sel("gf_insolent")} 1 minecraft:player_attack by @e[type=minecraft:player,name=MuseumOperator,distance=..64,limit=1]'),
-                   (2055, f'execute at {sel("gf_insolent")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
-                   (2057, f'yukkuri scenario tool_operator use_on {sel("gf_insolent")}'),
-                   (2100, 'yukkuri scenario tool_operator leave'),
+                   (30, f'yukkuri scenario tool_operator use_on {sel("gf_gentle")}'),
+                   (36, f'execute at {sel("gf_timid")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
+                   (38, f'yukkuri scenario tool_operator use_on {sel("gf_timid")}'),
+                   (46, f'execute at {sel("gf_insolent")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
+                   (48, f'yukkuri scenario tool_operator use_on {sel("gf_insolent")}'),
+                   (115, 'say MCYGF_TEN'),
+                   *_gf_cycle(120, 1650, 'gentle', offset=0, step=30),
+                   *_gf_cycle(120, 1300, 'timid', offset=10, step=30),
+                   *_gf_cycle(120, 1100, 'insolent', offset=20, step=30),
+                   (3280, 'say MCYGF_AFTER_WAIT'),
+                   (3282, f'execute at {sel("gf_gentle")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
+                   (3284, f'yukkuri scenario tool_operator use_on {sel("gf_gentle")}'),
+                   (3310, 'say MCYGF_STRIKE'),
+                   (3312, f'execute at {sel("gf_timid")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
+                   (3314, f'damage {sel("gf_timid")} 1 minecraft:player_attack by @e[type=minecraft:player,name=MuseumOperator,distance=..64,limit=1]'),
+                   (3326, f'execute at {sel("gf_timid")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
+                   (3328, f'yukkuri scenario tool_operator use_on {sel("gf_timid")}'),
+                   (3344, f'execute at {sel("gf_insolent")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
+                   (3346, f'damage {sel("gf_insolent")} 1 minecraft:player_attack by @e[type=minecraft:player,name=MuseumOperator,distance=..64,limit=1]'),
+                   (3358, f'execute at {sel("gf_insolent")} positioned ~ ~ ~1.3 run yukkuri scenario tool_operator move'),
+                   (3360, f'yukkuri scenario tool_operator use_on {sel("gf_insolent")}'),
+                   (3400, 'yukkuri scenario tool_operator leave'),
                ],
                expect=[r'\[social\][^\n]* greet reflex ',
+                       r'\[social\][^\n]* greet reflex ignored reason=answering',
                        r'\[punishment\][^\n]* incident=forced_greet '],
+               forbid=[r'\[body\][^\n]* death settled']))
+
+
+_HS_NAMES = ('near', 'far', 'grass', 'sleep', 'wall', 'hunter')
+_HS_IDS = {name: uid('hail_shout', name) for name in _HS_NAMES}
+_HS_TXT = {name: _uuid_text('hail_shout', name) for name in _HS_NAMES}
+
+
+def _hail_shout_verify(log):
+    for marker in ('MCYHS_CLICK', 'MCYHS_SHOUT', 'MCYHS_HAIL'):
+        if marker not in log:
+            return f'missing marker {marker}'
+    c_at = log.find('MCYHS_CLICK')
+    s_at = log.find('MCYHS_SHOUT')
+    h_at = log.find('MCYHS_HAIL')
+
+    click_win = log[c_at:s_at]
+    if not re.search(rf'\[social\][^\n]*uuid={_HS_TXT["near"]}[^\n]*greet reflex [^\n]*why=click[^\n]*hiding_giveaway=false muffled=false', click_win):
+        return 'in-reach calm reimu standing in tall grass did not answer normally with why=click hiding_giveaway=false muffled=false'
+
+    shout_win = log[s_at:h_at]
+    if not re.search(rf'\[social\][^\n]*uuid={_HS_TXT["far"]}[^\n]*greet reflex [^\n]*why=shout', shout_win):
+        return '10-block targeted shout did not make far marisa answer with why=shout'
+    if not re.search(rf'\[predator\][^\n]*uuid={_HS_TXT["hunter"]}[^\n]*heard_shout come=true', shout_win):
+        return 'hungry hunter did not decide to investigate the shout'
+
+    hail_win = log[h_at:]
+    near_h = re.search(rf'\[social\][^\n]*uuid={_HS_TXT["near"]}[^\n]* t=(\d+) [^\n]*greet reflex [^\n]*why=hail', hail_win)
+    grass_h = re.search(rf'\[social\][^\n]*uuid={_HS_TXT["grass"]}[^\n]* t=(\d+) [^\n]*greet reflex [^\n]*why=hail[^\n]*hiding_giveaway=true (muffled=true|muffled=false muffle_queued=true)', hail_win)
+    hunter_h = re.search(rf'\[social\][^\n]*uuid={_HS_TXT["hunter"]}[^\n]* t=(\d+) [^\n]*greet reflex [^\n]*why=hail', hail_win)
+    if not near_h:
+        return 'near reimu did not answer all-round hail'
+    if not grass_h:
+        return 'hiding grass chen did not answer muffled hail with hiding_giveaway=true and real muffled/muffle_queued flag'
+    if not hunter_h:
+        return 'hunter remilia did not answer all-round hail'
+    if not re.search(rf'\[predator\][^\n]*uuid={_HS_TXT["hunter"]}[^\n]*heard_shout ignored reason=busy', hail_win):
+        return 'hunter already investigating shout was restarted by second hail'
+    if int(grass_h[1]) <= int(near_h[1]):
+        return f'expected near quick reimu ({near_h[1]}) to answer hail before hidden timid chen ({grass_h[1]})'
+    if re.search(rf'\[social\][^\n]*uuid={_HS_TXT["sleep"]}[^\n]*greet reflex [^\n]*why=hail', hail_win):
+        return 'sleeping alice must not hear or answer hail'
+    if re.search(rf'\[social\][^\n]*uuid={_HS_TXT["wall"]}[^\n]*greet reflex [^\n]*why=hail', hail_win):
+        return 'wall-blocked patchouli at 10 blocks must not hear hail'
+    return None
+
+
+def _hs_grass_patch(x0, z0, x1, z1):
+    out = []
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            out.append(f'setblock ~{x} ~0 ~{z} minecraft:tall_grass[half=lower] replace')
+            out.append(f'setblock ~{x} ~1 ~{z} minecraft:tall_grass[half=upper] replace')
+    return out
+
+
+add('hail_shout', 'meadow', '打招呼与隔空喊话全景', '隔空喊话：近身、远视、草丛、睡者、隔墙与捕食种',
+    '围绕原点摆出六只个体：近处伸手可及的灵梦、前方 10 格看得见的魔理沙、草丛里躲着的橙、地上睡着的爱丽丝、石墙后 10 格外的帕秋莉，以及数秒后从西北侧出现的饥饿捕食种蕾米莉亚。'
+    '近身空手右键是普通打招呼；对准 10 格外的右键大声喊；不对准谁按住 R 选「打招呼」全院喊：听见的错开回礼，草丛里的发闷声颤抖、不弹气泡且暴露给捕食种，睡着和墙后远处的听不见，捕食种听见喊声会过来查看并回礼。',
+    '约 1 分钟，按步骤操作', [
+        box(6, 0, -3, 6, 2, 3, 'minecraft:stone_bricks'),
+        box(12, 0, -3, 12, 2, 3, 'minecraft:stone_bricks'),
+        box(6, 0, -3, 12, 2, -3, 'minecraft:stone_bricks'),
+        box(6, 0, 3, 12, 2, 3, 'minecraft:stone_bricks'),
+        # Leafy hedge hiding the hunter's ground line of sight on arrival while letting the shout pass at full range (BlockTags.LEAVES).
+        box(-8, 0, -7, -8, 2, -1, 'minecraft:oak_leaves[persistent=true]'),
+        box(-13, 0, -1, -8, 2, -1, 'minecraft:oak_leaves[persistent=true]'),
+        box(-7, 0, 2, -7, 0, 6, 'minecraft:oak_fence'),
+        box(-3, 0, 2, -3, 0, 6, 'minecraft:oak_fence'),
+        box(-7, 0, 2, -3, 0, 2, 'minecraft:oak_fence'),
+        box(-7, 0, 6, -3, 0, 6, 'minecraft:oak_fence'),
+        *_hs_grass_patch(-6, 3, -4, 5),
+        # Calm grass tuft under hs_near: standing in grass without hiding must answer normally (not muffled/trembling).
+        *_hs_grass_patch(0, 2, 0, 2),
+        yk('reimu', 0.0, 2.2, 'hs_near', uuid=_HS_IDS['near'], label='近处·伸手可及', nutrition=85, energy=95, rest_wait=12000,
+           social_wait=0, boldness=80, friendliness=75, intelligence=80, self_control=65, attachment=65, yaw=180),
+        yk('marisa', 0.0, 10.0, 'hs_far', uuid=_HS_IDS['far'], label='前方·10格看得见', nutrition=85, energy=95, rest_wait=12000,
+           social_wait=0, boldness=60, friendliness=60, intelligence=55, self_control=50, attachment=50, yaw=180),
+        yk('chen', -5.0, 4.0, 'hs_grass', uuid=_HS_IDS['grass'], label='草丛·躲藏闷声', nutrition=85, energy=95, rest_wait=12000,
+           social_wait=0, boldness=25, friendliness=60, intelligence=35, self_control=45, attachment=50, yaw=-90),
+        yk('alice', 5.0, 4.0, 'hs_sleep', uuid=_HS_IDS['sleep'], label='睡着·听不见', nutrition=85, energy=0,
+           social_wait=0, boldness=50, friendliness=60, intelligence=60, self_control=60, attachment=50, yaw=90),
+        yk('patchouli', 10.0, 0.0, 'hs_wall', uuid=_HS_IDS['wall'], label='墙后·听不见', nutrition=85, energy=95, rest_wait=12000,
+           social_wait=0, boldness=50, friendliness=60, intelligence=65, self_control=60, attachment=50, yaw=-90),
+    ], env={'time': 'morning'}, vantage=(0, 14, 180, 35),
+    late=[Retry(yk('remilia', -11.0, -5.0, 'hs_hunter', uuid=_HS_IDS['hunter'], label='捕食种·闻声查看', nutrition=30, energy=95, rest_wait=12000,
+                   social_wait=0, boldness=75, friendliness=30, intelligence=60, self_control=50, attachment=30, yaw=135),
+                sel('hs_near'), tries=1, first=120)],
+    reads=[('读六只状态', 'yukkuri status @e[tag=scn,type=#mcylab:yukkuri,distance=..20]')],
+    smoke=dict(ticks=400, verify=_hail_shout_verify,
+               commands=[
+                   (10, 'execute positioned ~0 ~ ~0 run yukkuri scenario tool_operator enter'),
+                   (20, 'say MCYHS_CLICK'),
+                   (22, f'yukkuri scenario tool_operator use_on {sel("hs_near")}'),
+                   (170, 'say MCYHS_SHOUT'),
+                   (172, f'yukkuri scenario tool_operator shout {sel("hs_far")}'),
+                   (270, 'say MCYHS_HAIL'),
+                   (272, 'yukkuri scenario tool_operator hail'),
+                   (380, 'yukkuri scenario tool_operator leave'),
+               ],
+               expect=[r'\[social\][^\n]* greet reflex [^\n]*why=click',
+                       r'\[social\][^\n]* greet reflex [^\n]*why=shout',
+                       r'\[social\][^\n]* hail all ',
+                       r'\[social\][^\n]* hiding_giveaway=true (muffled=true|muffle_queued=true)',
+                       r'\[predator\][^\n]* heard_shout come=true'],
+               forbid=[r'\[body\][^\n]* death settled']))
+
+
+# Treasures are for the young (user 12-27, 12-28): a juvenile goes after pretty things near home, lays them by the bed and plays with
+# them, the baby plays in the nest, the grown mother walks past the same things.
+_tr = {name: uid('treasures', name) for name in ('mother', 'child', 'baby')}
+_tr_txt = {name: _uuid_text('treasures', name) for name in _tr}
+
+
+def _treasures_verify(log):
+    grown = re.search(rf'\[treasure\][^\n]*uuid={_tr_txt["mother"]} [^\n]*(picked up|stored item|play picked up)', log)
+    if grown:
+        return f'the grown mother took part: {grown.group(0)[:200]}'
+    order = [rf'\[treasure\][^\n]*uuid={_tr_txt["child"]} [^\n]*picked up drop=',
+             rf'\[treasure\][^\n]*uuid={_tr_txt["child"]} [^\n]*stored item=']
+    at = 0
+    for pattern in order:
+        found = re.compile(pattern).search(log, at)
+        if not found:
+            return f'the child did not bring a treasure home: {pattern}'
+        at = found.end()
+    played = [who for who in ('child', 'baby')
+              if re.search(rf'\[treasure\][^\n]*uuid={_tr_txt[who]} [^\n]*play laid down display=[0-9a-f]', log)]
+    return None if played else 'neither child picked a kept treasure up to play and laid it down again'
+
+
+add('treasures', 'meadow', '孩子捡宝物回窝、叼着玩，亲油不动心', '寻宝是孩子的事',
+    '一家三口住在土丘洞里：亲油、子油和赤油，窝里摆着子油自己的一颗钻石，洞口外散着几样小东西。'
+    '看子油走出去叼起一样，拖回窝边放下；无聊时把自己的宝物叼起来高兴一会儿又放回去，赤油也会在窝里玩。亲油不去捡。',
+    '约 2 分钟', [
+        # A south-facing earth mound with a room behind a one-cell doorway: a home the family can own.
+        box(-4, 0, -8, 4, 2, 0, 'minecraft:dirt'), box(-4, 3, -8, 4, 3, 0, 'minecraft:grass_block'),
+        box(0, 0, 0, 0, 3, 0, 'minecraft:air'), box(-2, 0, -5, 2, 1, -1, 'minecraft:air'),
+        yk('reimu', 0, -2, 'tr_mother', uuid=_tr['mother'], label='亲油', yaw=0),
+        yk('reimu', .6, -1.2, 'tr_child', uuid=_tr['child'], label='子油', stage='child', yaw=0, lead=True, boldness=60,
+           intelligence=85, extra='YukkuriDailyLife:{Boredom:80}', kin=kin_of(Mother=_tr['mother'])),
+        yk('reimu', -1, -3, 'tr_baby', uuid=_tr['baby'], label='赤油', stage='baby', yaw=0, intelligence=85,
+           extra='YukkuriDailyLife:{Boredom:80}', kin=kin_of(Mother=_tr['mother'])),
+        kept_treasure('minecraft:diamond', 1.5, -3.5, _tr['child'], 'tr_kept'),
+        # Outside the doorway, inside the young one's tether round its mother.
+        item('minecraft:emerald', 1, 0, 1, 'tr_emerald', lasting=True),
+        item('minecraft:amethyst_shard', 1, -2, 1, 'tr_shard', lasting=True),
+        item('minecraft:quartz', 1, 1, 1, 'tr_quartz', lasting=True),
+    ], at_spawn=[home(who, 0, -1) for who in ('tr_mother', 'tr_child', 'tr_baby')], env=DAY, vantage=(0, 7, 180, 18),
+    reads=[('读子油', f'yukkuri status {sel("tr_child")} raw'), ('读亲油', f'yukkuri status {sel("tr_mother")} raw')],
+    smoke=dict(ticks=5000, verify=_treasures_verify,
+               expect=[r'\[treasure\][^\n]* stored item=', r'\[treasure\][^\n]* play picked up item='],
+               forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled']))
+
+
+# ---- MD-57: leaking as a physiological reaction, puddle life/rain wash, bystander reactions, scoundrel taunt pee ----
+_PEE_NAMES = ('mother', 'baby', 'sib_bold', 'sib_timid', 'stranger', 'scoundrel_mom', 'scoundrel_kid')
+_PEE_IDS = {name: uid('pee_reactions', name) for name in _PEE_NAMES}
+_PEE_TXT = {name: _uuid_text('pee_reactions', name) for name in _PEE_NAMES}
+
+
+def _verify_pee_reactions(window):
+    baby = _PEE_TXT['baby']
+    mother = _PEE_TXT['mother']
+    if not re.search(rf'\[leak\][^\n]*uuid={baby} [^\n]*result=flow\b', window):
+        return 'baby did not leak from the strong drop stimulus'
+    if not re.search(rf'\[needs\][^\n]*uuid={baby}[^\n]* puddle placed\b', window):
+        return 'no server-owned puddle was placed for the leaking baby'
+    if not re.search(r'\[needs\][^\n]* puddle removed id=\d+ reason=rain\b', window):
+        return 'rain did not wash away the ground puddle'
+    if not re.search(rf'\[leak\][^\n]*uuid={baby}[^\n]* self_reaction style=', window):
+        return 'leaker did not produce an age/character self reaction'
+    bystanders = re.findall(r'\[leak\][^\n]* bystander id=\d+ leaker=' + baby + r' role=(\w+) action=(\w+)', window)
+    seen_pairs = set(bystanders)
+    for role, action in (('MOTHER', 'CLEAN'), ('SIBLING', 'LAUGH'), ('SIBLING', 'SHRINK'), ('STRANGER', 'DISGUST')):
+        if (role, action) not in seen_pairs:
+            return f'missing expected bystander reaction {role}/{action}; got {sorted(seen_pairs)}'
+    if not re.search(rf'\[leak\][^\n]*uuid={mother}[^\n]* parent_care child={baby} clean=true puddle_wiped=\d+', window):
+        return 'mother did not follow up to care for baby and wipe the puddle'
+    if re.search(rf'\[needs\][^\n]*uuid={baby}[^\n]* puddle stepped\b', window):
+        return 'baby must not be disgusted by stepping in its own puddle'
+    if re.search(rf'\[needs\][^\n]*uuid={_PEE_TXT["scoundrel_mom"]}[^\n]* puddle stepped\b', window):
+        return 'scoundrel mother must not be disgusted by stepping in her own puddle'
+    return None
+
+
+add('pee_reactions', 'meadow', '漏尿水印、旁观者反应、雨水冲刷与粪油幼体撒尿挑衅', '嘘嘘生理反应与水滩',
+    '左边围栏里是灵梦一家与路人爱丽丝：赤油受惊落差漏尿后，看亲油过来安抚擦洗、嚣张手足嘲笑、胆小手足退缩、陌生油嫌弃；'
+    '右边是粪油母子：幼体面对走近的人类或对手可能故意朝对方撒尿挑衅。稍后转雨，地上水滩会迅速被雨水冲淡消失；也可以用湿布清理。',
+    '约 1 分钟看完漏尿、反应与雨水冲刷', [
+        *(box(x, 0, -4, x, 2, 4, 'minecraft:glass_pane[north=true,south=true]') for x in (-6, 2, 10)),
+        *(box(-6, 0, z, 10, 2, z, 'minecraft:glass_pane[east=true,west=true]') for z in (-4, 4)),
+        yk('reimu', -2.5, -1.0, 'pee_mother', uuid=_PEE_IDS['mother'], label='温厚母油', friendliness=85, attachment=85, self_control=65, boldness=50, yaw=0),
+        yk('reimu', -2.5, 0.5, 'pee_baby', stage='baby', uuid=_PEE_IDS['baby'], label='尿急赤油', kin=kin_of(Mother=_PEE_IDS['mother']),
+           urine=65, self_control=0, boldness=5, energy=15, lead=True, yaw=180),
+        yk('reimu', -4.2, 0.5, 'pee_sib_bold', stage='child', share=.25, uuid=_PEE_IDS['sib_bold'], label='嚣张手足', kin=kin_of(Mother=_PEE_IDS['mother']),
+           friendliness=15, boldness=85, self_control=20, attachment=20, yaw=-90),
+        yk('reimu', -0.8, 0.5, 'pee_sib_timid', stage='child', share=.25, uuid=_PEE_IDS['sib_timid'], label='胆小手足', kin=kin_of(Mother=_PEE_IDS['mother']),
+           friendliness=75, boldness=15, self_control=70, attachment=60, yaw=90),
+        yk('alice', -2.5, 2.5, 'pee_stranger', uuid=_PEE_IDS['stranger'], label='陌生油', friendliness=50, boldness=50, self_control=50, yaw=180),
+        yk('marisa', 5.5, -1.5, 'pee_scoundrel_mom', uuid=_PEE_IDS['scoundrel_mom'], label='粪油母油', friendliness=15, self_control=15, boldness=85, urine=72, yaw=0),
+        yk('marisa', 5.5, 0.8, 'pee_scoundrel_kid', stage='child', share=.30, uuid=_PEE_IDS['scoundrel_kid'], label='粪油幼体', kin=kin_of(Mother=_PEE_IDS['scoundrel_mom']),
+           urine=60, friendliness=10, self_control=10, boldness=85, attachment=20, yaw=0),
+    ], late=[
+        *(Retry(f'execute as {sel("pee_baby")} at @s run tp @s ~ ~2.5 ~', sel('pee_baby'), tries=1, first=t) for t in (15, 110, 210, 310)),
+        Retry('execute positioned ~5.5 ~ ~2.2 run yukkuri scenario tool_operator enter', sel('pee_scoundrel_kid'), tries=1, first=120),
+        Retry('weather rain', sel('pee_baby'), tries=1, first=520),
+        Retry('yukkuri scenario tool_operator leave', sel('pee_scoundrel_kid'), tries=1, first=660),
+    ], env=DAY, vantage=(1, 10, 180, 22), give=['mcyukkuri:wash_cloth'],
+    reads=[('读水滩与个体状态', 'yukkuri status @e[tag=scn,type=#mcylab:yukkuri,distance=..20]')],
+    smoke=dict(ticks=720, verify=_verify_pee_reactions,
+               expect=[r'\[leak\][^\n]*result=flow\b',
+                       r'\[needs\][^\n]* puddle placed\b',
+                       r'\[needs\][^\n]* puddle removed id=\d+ reason=rain\b'],
                forbid=[r'\[body\][^\n]* death settled']))

@@ -9,19 +9,18 @@ import net.minecraft.world.item.Items;
 
 /** The authored differences between shops. The site, staff jobs and transactions are shared. */
 public enum ShopKind {
-    PET("shopkeeper", "shop_staff", "mcy_shop_", new BlockPos(-11, -3, -11), new BlockPos(11, 12, 16), new BlockPos(0, 0, -20)),
-    ONI("oni_shopkeeper", "oni_staff", "mcy_oni_", new BlockPos(-8, -3, -14), new BlockPos(14, 10, 7), new BlockPos(2, 0, -22));
+    PET("shopkeeper", "shop_staff", "mcy_shop_", new BlockPos(-11, -3, -11), new BlockPos(11, 12, 16)),
+    ONI("oni_shopkeeper", "oni_staff", "mcy_oni_", new BlockPos(-8, -3, -14), new BlockPos(14, 10, 7));
 
     final String clerkRole, staffRole, markers;
-    final BlockPos frontCorner, backCorner, departure;
+    final BlockPos frontCorner, backCorner;
 
-    ShopKind(String clerkRole, String staffRole, String markers, BlockPos frontCorner, BlockPos backCorner, BlockPos departure) {
+    ShopKind(String clerkRole, String staffRole, String markers, BlockPos frontCorner, BlockPos backCorner) {
         this.clerkRole = clerkRole;
         this.staffRole = staffRole;
         this.markers = markers;
         this.frontCorner = frontCorner;
         this.backCorner = backCorner;
-        this.departure = departure;
     }
 
     static ShopKind forStaff(HumanNpc npc) {

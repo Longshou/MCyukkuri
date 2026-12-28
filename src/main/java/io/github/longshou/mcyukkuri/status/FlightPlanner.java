@@ -6,9 +6,11 @@ import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.TravelRange;
 import io.github.longshou.mcyukkuri.motor.geom.FlightCourse;
+import io.github.longshou.mcyukkuri.perception.DangerMath;
 import io.github.longshou.mcyukkuri.perception.ThreatEvidence.Fix;
 import io.github.longshou.mcyukkuri.predator.PreyEyes;
 import io.github.longshou.mcyukkuri.settlement.DenBarrier;
+import io.github.longshou.mcyukkuri.settlement.HomeGround;
 import io.github.longshou.mcyukkuri.social.OwnerFear;
 import io.github.longshou.mcyukkuri.social.SocialDisposition;
 import io.github.longshou.mcyukkuri.motor.geom.FlightCourse.Direction;
@@ -289,6 +291,7 @@ public final class FlightPlanner {
             var path = routeTo(keeper.position(), danger.at());
             if (path != null) return path;
         }
+        if (body.danger().homeEvacuated()) return null;
         return routeTo(refugeStand(), danger.at());
     }
 
@@ -483,6 +486,20 @@ public final class FlightPlanner {
         checkedDanger = dangerAt;
         plannedAt = now;
         route = den == null ? refuge(danger) : null;
+        if (den == null && body.danger().homeEvacuated() && route == null) {
+            var home = HomeGround.anchor(body);
+            var evacOrigin = home != null ? Vec3.atBottomCenterOf(home) : dangerAt;
+            var awayHome = away(evacOrigin);
+            for (double reach : new double[]{DangerMath.EVACUATE_DISTANCE, 18, 12}) {
+                route = fan(dangerAt, reach, awayHome, stalled, shielded);
+                if (route != null && !route.getTarget().equals(stalled)) break;
+            }
+        }
+        if (den == null && route == null && body.danger().isHostile(danger.id())) {
+            var cover = coverStand(dangerAt, 18);
+            if (cover != null) route = routeTo(cover, dangerAt);
+            if (route == null || route.getTarget().equals(stalled)) route = fan(dangerAt, 18, heading, stalled, shielded);
+        }
         if (route == null || route.getTarget().equals(stalled)) route = fan(dangerAt, 9, heading, stalled, shielded);
         if (route == null && heading.dot(away) < .99) route = fan(dangerAt, 9, away, stalled, shielded);
         if (route == null || !SurfaceApproach.startRetreat(body, route, body.newbornStage() ? .8 : 1.2)) { noExit(danger, dangerAt, den); return; }

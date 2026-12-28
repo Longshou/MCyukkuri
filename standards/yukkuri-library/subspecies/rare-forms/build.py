@@ -218,6 +218,66 @@ def build_redeye(spec, model, textures):
     return {'recoloured_eye_pixels': changed}
 
 
+def puff_tail(ball, model, parts, bone, pivot):
+    """One tail as a ball of fur, from its foot in the body to its white tip. Three coats of tufts lie over one another, each ending in points.
+    The parts keep their number of corners and their own place on the atlas (dark, lighter, white); every facet takes one texel."""
+    side, columns, radius = -1 if pivot[0] < 0 else 1, 10, ball['radius']
+    axis = [ball['aside'] * side, ball['up'], 1.0]
+    size = math.sqrt(sum(c * c for c in axis)); axis = [c / size for c in axis]
+    across = [axis[2], 0, -axis[0]]
+    size = math.hypot(across[0], across[2]); across = [c / size for c in across]
+    over = [axis[1] * across[2] - axis[2] * across[1], axis[2] * across[0] - axis[0] * across[2], axis[0] * across[1] - axis[1] * across[0]]
+    centre = [pivot[c] + axis[c] * ball['out'] for c in range(3)]
+    # Rings: way from the foot to the tip (degrees), size, how far every second column runs ahead (the points of a coat).
+    rings = [(0, 0, 0), (26, .97, 0)]   # the first is the stalk, in the body
+    for start, end, points in ((36, 76, 11), (66, 106, 10), (98, 134, 9)):
+        rings += [(start + (end - start) * k / 3, .9 + .16 * (k / 3) ** .7, points * k / 3) for k in range(4)] + [(end - 5, .95, points / 2)]
+    rings = rings[:16] + [(144, .985, 0), (156, .97, 0), (167, .95, 0)]
+
+    def corner(ring, column):
+        way, size, ahead = rings[ring]
+        way = math.radians(way + (ahead if column % 2 else -ahead / 2))
+        turn = math.tau * column / columns
+        flat = [across[c] * math.cos(turn) + over[c] * math.sin(turn) for c in range(3)]
+        if ring == 0: return [pivot[c] - axis[c] * .7 + flat[c] * .45 for c in range(3)]
+        return [centre[c] + radius * size * (-axis[c] * math.cos(way) * ball['long'] + flat[c] * math.sin(way)) for c in range(3)]
+
+    def turned(a, b, c):
+        u, w = [b[i] - a[i] for i in range(3)], [c[i] - a[i] for i in range(3)]
+        return [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]
+    a, b, c = corner(8, 0), corner(8, 1), corner(9, 1)
+    outward = sum(n * (x - m) for n, x, m in zip(turned(a, b, c), a, centre)) > 0   # the same way round for the whole ball
+    middle = lambda a, b: [(x + y) / 2 for x, y in zip(a, b)]
+    ring = moved = 0
+    for part in parts:
+        room, last = part['count'] // 6, part is parts[-1]
+        rows = (room - columns // 2 if last else room) // columns
+        cells = [[corner(ring + r, c), corner(ring + r, c + 1), corner(ring + r + 1, c + 1), corner(ring + r + 1, c)] for r in range(rows) for c in range(columns)]
+        ring += rows
+        if last:
+            tip = [centre[c] + axis[c] * radius * .93 * ball['long'] for c in range(3)]
+            cells += [[corner(ring, c), corner(ring, c + 1), corner(ring, c + 2), tip] for c in range(0, columns, 2)]
+        for k in range(room - len(cells)):   # the corners left over cut facets in two
+            a, b, c, d = cells[2 * k]
+            cells[2 * k:2 * k + 1] = [[a, middle(a, b), middle(c, d), d], [middle(a, b), b, c, middle(c, d)]]
+        first = part['start'] * 8
+        corners = model['vertices'][first:first + part['count'] * 8]
+        place = [min(corners[3::8]) * 256, min(corners[4::8]) * 256]
+        at = part['start']
+        for number, (a, b, c, d) in enumerate(cells):
+            texel = [(place[0] + number * 5 % 8 + .5) / 256, (place[1] + number * 3 % 7 + .5) / 256]
+            for triangle in ((a, b, c), (a, c, d)):
+                if not outward: triangle = triangle[::-1]
+                normal = turned(*triangle)
+                size = math.sqrt(sum(n * n for n in normal)) or 1
+                for point in triangle:
+                    model['vertices'][at * 8:at * 8 + 8] = [round(x, 6) for x in (*point, *texel, *(n / size for n in normal))]
+                    model['weights'][at] = [bone, bone, 0]
+                    at += 1
+        moved += part['count']
+    return moved
+
+
 def build_tail(spec, model, textures):
     bones = model['bones']
     bmap = {b['name']: i for i, b in enumerate(bones)}
@@ -230,18 +290,9 @@ def build_tail(spec, model, textures):
         root_idx = bmap.get(side_root, model['weights'][p['start']][0])
         pivot = bones[root_idx]['pivot']
         if 'tail_ball' in spec:
-            # A bobbed tail: every segment slides toward the root and swells, so the seven pieces overlap as one tuft.
-            # Keep the short puff ball rigid on the root tail bone rather than flexing along child tail segments.
-            ball = spec['tail_ball']
-            idx = range(p['start'], p['start'] + p['count'])
-            centre = [sum(v[i * 8 + c] for i in idx) / p['count'] for c in range(3)]
-            target = [pivot[c] + (centre[c] - pivot[c]) * ball['pull'] for c in range(3)]
-            target[1] += ball.get('lift', 0)
-            for i in idx:
-                for c in range(3):
-                    v[i * 8 + c] = round(target[c] + (v[i * 8 + c] - centre[c]) * ball['grow'], 6)
-                model['weights'][i] = [root_idx, root_idx, 0]
-                moved += 1
+            # A bobbed tail: the bars of the long one are drawn anew as one puff, rigid on the tail's root.
+            if p['name'] == side_root + '0':
+                moved += puff_tail(spec['tail_ball'], model, [q for q in model['parts'] if q['name'].startswith(side_root)], root_idx, pivot)
             continue
         for i in range(p['start'], p['start'] + p['count']):
             k = i * 8

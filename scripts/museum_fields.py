@@ -58,10 +58,10 @@ class Field:
     reserved = False
 
     def __init__(self, fid, title, group, cx, cz, hx, hz, biome, ground='minecraft:grass_block', blurb='',
-                 dimension='minecraft:overworld', source_dimension=None, base_y=FEET):
+                 dimension='minecraft:overworld', source_dimension=None, base_y=FEET, load_ring=1):
         self.id, self.title, self.group, self.cx, self.cz, self.hx, self.hz = fid, title, group, cx, cz, hx, hz
         self.biome, self.ground, self.blurb = biome, ground, blurb
-        self.dimension, self.source_dimension, self.base_y = dimension, source_dimension, base_y
+        self.dimension, self.source_dimension, self.base_y, self.load_ring = dimension, source_dimension, base_y, load_ring
         self.x1, self.x2, self.z1, self.z2 = cx - hx, cx + hx, cz - hz, cz + hz
         self.scenarios = []
         self.anchor = (cx, cz)    # default block the scenarios stand around
@@ -78,10 +78,11 @@ class Field:
 
     def chunks(self):
         x1, z1, x2, z2 = self.rect()
-        # One chunk ring beyond the field: an actor that steps just past the edge in a chase must keep ticking (a frozen body
-        # in an unloaded chunk reads as a predator stuck in the air).
-        return {(x, z) for x in range((x1 // 16 - 1) * 16, (x2 // 16 + 1) * 16 + 1, 16)
-                for z in range((z1 // 16 - 1) * 16, (z2 // 16 + 1) * 16 + 1, 16)}
+        # One chunk ring beyond the field by default: an actor that steps just past the edge in a chase must keep ticking
+        # (a frozen body in an unloaded chunk reads as stuck). Fields with roaming/foraging actors may widen load_ring.
+        ring = self.load_ring
+        return {(x, z) for x in range((x1 // 16 - ring) * 16, (x2 // 16 + ring) * 16 + 1, 16)
+                for z in range((z1 // 16 - ring) * 16, (z2 // 16 + ring) * 16 + 1, 16)}
 
     def source_chunks(self):
         x1, z1, x2, z2 = self.source_rect()
@@ -955,6 +956,9 @@ class WildField(Field):
                  for bx1, by1, bz1, bx2, by2, bz2 in slices]
         cmds.append(f'execute in {self.dimension} run kill @e[type=minecraft:bee,'
                     f'x={x1},y={y1},z={z1},dx={x2 - x1},dy={y2 - y1},dz={z2 - z1}]')
+        # Keep the read-only clone source empty so structure/ambient spawns never waste ticks during wild scenes.
+        cmds.append(f'execute in {self.source_dimension} run kill @e[type=!minecraft:player,'
+                    f'x={x1},y={y1},z={z1},dx={x2 - x1},dy={y2 - y1},dz={z2 - z1}]')
         return cmds
 
     def biome_commands(self):
@@ -962,15 +966,25 @@ class WildField(Field):
 
 
 FIELDS = [
-    WildField('woodland', '林地', 'wild', -2, -81, 38, 25, 'minecraft:forest',
+    WildField('woodland', '林地', 'wild', 2, -81, 42, 30, 'minecraft:forest',
               box=(-56, 48, -120, 48, 135, -44), anchor=(-4, -100), base_y=68,
               blurb='真实森林与草甸坡地：生成器造出的一处聚落、一户独住家庭与东侧捕食种'),
+    WildField('pond_wild', '林间池塘', 'wild', 104, -92, 40, 28, 'minecraft:forest',
+              box=(64, 48, -128, 143, 103, -57), anchor=(96, -90), base_y=62,
+              blurb='真实林间湖泊：两家水生魔理沙浮在平静湖湾，西岸一户陆生家庭'),
+    WildField('village_park', '村庄公园', 'wild', -956, -1066, 44, 30, 'minecraft:plains',
+              box=(-972, 56, -1088, -893, 95, -1009), anchor=(-946, -1061), base_y=70,
+              blurb='真实平原村庄边缘与主街设施：公园游具、垃圾桶余粮、双纸箱屋、流浪油与路过居民'),
+    WildField('riverbank', '河岸混居', 'wild', 98, 56, 40, 32, 'minecraft:birch_forest',
+              box=(56, 48, 24, 135, 103, 95), anchor=(96, 56), base_y=62,
+              blurb='真实河湾：陆生孕妇家庭、带幼崽家庭、独居老人与对岸帽船水生邻里'),
     Dens('den', '野外住所', 'wild', -900, 300, 44, 36, 'minecraft:plains', blurb='山坡洞穴一家三口、独立、搬往大洞'),
     Forage('forage', '流浪与觅食', 'wild', -750, 300, 96, 72, 'minecraft:plains', blurb='村边纸箱、垃圾桶与挡风处；另有野生家庭演示'),
     Biomes('biomes', '群系聚落', 'biome', -884, 468, 128, 64, 'minecraft:plains', plots=BIOME_PLOTS, cols=4,
            blurb='八个群系的聚落（春夏秋冬各有），各群系的住所、存粮与山脚聚落的嗯嗯坑、嗯嗯奴隶'),
     # 64 blocks of meadow north and south of the plots: the leader's hunting ground lies 32-64 blocks out (CommonHunt.RADIUS).
     Biomes('colony', '族群迁徙与族规', 'biome', -680, 468, 64, 64, 'minecraft:plains', plots=COLONY_PLOTS, cols=2,
+           load_ring=3,
            blurb='有族长的村落：公共狩猎、黄昏分粮，全族带着赤油迁往东边的空村'),
     Meadow('meadow', '日常草地', 'family', -600, 300, 28, 28, 'minecraft:plains',
            blurb='回窝、相遇、受伤照料、饿了取食、厕所'),

@@ -38,7 +38,7 @@ class MouthMuffleDialogueTest {
                             assertFalse(sound.isEmpty(), "Missing voice for " + line.id() + " " + species + "." + tier);
                             assertTrue(sound.startsWith("voice.original.mouth_muffle."), sound);
                             assertTrue(line.ticksFor(species, tier) >= 45, "Short ticks for " + line.id());
-                            String shown = NativeDialogue.shown(line.key(), species, "baby".equals(tier), "baby".equals(tier), null);
+                            String shown = NativeDialogue.shown(line.key(), species, "baby".equals(tier), "baby".equals(tier), null, false);
                             assertFalse(SpeechAddress.hasHarshAddress(shown), "Unexpected address term in " + shown);
                         }
                     }
@@ -55,7 +55,7 @@ class MouthMuffleDialogueTest {
         Set<String> texts = new HashSet<>();
         for (NativeDialogue.Line line : choices) {
             assertTrue(ids.add(line.id()), "Duplicate id " + line.id());
-            String shown = NativeDialogue.shown(line.key(), "marisa", false, false, null);
+            String shown = NativeDialogue.shown(line.key(), "marisa", false, false, null, false);
             assertTrue(texts.add(shown), "Repeated muffle text: " + shown);
         }
         assertTrue(choices.size() >= 6, "Expected varied muffle lines across style bands");

@@ -8,10 +8,12 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
+import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy;
 import io.github.longshou.mcyukkuri.season.Season;
 import io.github.longshou.mcyukkuri.season.Seasons;
+import io.github.longshou.mcyukkuri.status.Identity;
 import io.github.longshou.mcyukkuri.intent.Chooser;
 import io.github.longshou.mcyukkuri.intent.Commitment;
 import io.github.longshou.mcyukkuri.intent.Desire;
@@ -21,6 +23,7 @@ import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.intent.Tier;
 import java.util.List;
+import javax.annotation.Nullable;
 import java.util.Objects;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -59,6 +62,12 @@ public final class SettlementLife {
     private GlobalPos migrationDeparture;
     /** The move (its start time) this member has already heard out at the gathering, and packed its mouthful for. */
     private long discussedFor = -1, packedFor = -1;
+    private long lastWaitLook = Long.MIN_VALUE / 2;
+    /** Lived-experience tracker for free individuals with no group yet; saved in optional SoloExp tag and moved into group.commons on group creation. */
+    private float soloEmptyTrips, soloHungryDays, soloBareGround, soloLeakingDays;
+    private int soloPeakStore;
+    private long soloLastSample, soloReviewAt, soloPeakDecayAt, soloLastFedAt;
+    private BlockPos soloGoodSite;
 
     public SettlementLife(YukkuriEntity entity) {
         this.entity = entity;
@@ -174,6 +183,16 @@ public final class SettlementLife {
                 || (entity.family().adult() || entity.family().stage() == FamilyLife.Stage.JUVENILE) && straggler(group);
     }
 
+    /** Destination of a moving household whose ground was chosen for food and safety, while this member has not yet arrived. */
+    @Nullable public BlockPos migrationForageTarget() {
+        var group = group();
+        if (group == null || !Migration.moving(group) || group.migrateTo == null
+                || group.migrateLeg == Migration.Leg.PICK_SITE || group.migrateLeg == Migration.Leg.PICK_NEARBY
+                || !Migration.joins(entity, group) && !canCatchUpOnFoot()
+                || reached(group) || !level().hasChunkAt(group.migrateTo)) return null;
+        return group.migrateTo;
+    }
+
     public boolean migrationLanded() {
         var group = group();
         if (group == null) return false;
@@ -199,12 +218,16 @@ public final class SettlementLife {
         return young != null ? young : Migration.walkTarget(group);
     }
 
+    private boolean canMoveWithFamily(SettlementData.Group group) {
+        return entity.status().identity().wild() || Migration.isSimple(group) && entity.status().identity().free();
+    }
+
     /** A walking dependent can use the group's dry route while a recognised parent is part of the move. */
     public boolean canCatchUpOnFoot() {
         var group = group();
         if (group == null || !Migration.onJourney(group, level().getGameTime()) || reached(group) || entity.isPassenger()
                 || !entity.childhood().shouldStayWithParents() || entity.family().stage() != FamilyLife.Stage.JUVENILE
-                || ParentCarry.needsCarry(entity) || !entity.status().identity().wild()
+                || ParentCarry.needsCarry(entity) || !canMoveWithFamily(group)
                 || group.role(entity.getUUID()) != SettlementData.Role.MEMBER) return false;
         var destination = Migration.walkTarget(group);
         if (destination == null) return false;
@@ -251,7 +274,8 @@ public final class SettlementLife {
     public void tick() {
         if (entity.level().isClientSide || entity.inert()) return;
         if (wait > 0) wait--;
-        if (entity.status().identity().wild() && group() != null) look(); else plan = null;
+        var group = group();
+        if (group != null && canMoveWithFamily(group)) look(); else plan = null;
         if (pendingNatural) {
             pendingNatural = false;
             SettlementSpawner.discover(entity);
@@ -259,9 +283,11 @@ public final class SettlementLife {
         boolean wild = entity.status().identity().wild();
         if (wild) society.tick();
         duties.clock();
-        if (!wild) return;
-        var group = group();
-        if (group == null) return;
+        if (group == null) {
+            tickSoloExperience();
+            return;
+        }
+        if (!wild && !Migration.isSimple(group)) return;
         SettlementTicker.submit(entity, group);
         if (group.kind == SettlementData.Kind.BANDITS) {
             if (!settledAt(group.center)) {
@@ -269,8 +295,200 @@ public final class SettlementLife {
                 wait = 0;
             }
         } else arrive(group);
-        if (arrivalHomeSearch != null && entity.life().homeStand() != null) homeEstablished();
-        if (entity.tickCount % 100 == 0 && CommunityRules.ruled(group)) patrol(group);
+        if (wild && arrivalHomeSearch != null && entity.life().homeStand() != null) homeEstablished();
+        else if (!wild && arrivalHomeSearch != null && entity.life().homeStand() != null) arrivalHomeSearch = null;
+        if (wild && entity.tickCount % 100 == 0 && CommunityRules.ruled(group)) patrol(group);
+    }
+
+    /** Record an empty foraging search/trip (writes directly to group.commons when grouped, else solo memory). */
+    public void noteEmptyForage(boolean bare) { noteEmptyForage(bare, 1f, 0.35f); }
+    public void noteEmptyForage(boolean bare, float tripWeight, float bareWeight) {
+        if (entity.level().isClientSide || !entity.status().identity().free() || entity.profile().houseBody() || entity.profile().dangerToYukkuri()) return;
+        var group = group();
+        if (group != null && group.kind != SettlementData.Kind.BANDITS) {
+            if (Migration.moving(group)) return;
+            group.commons.recordEmptyTrip(tripWeight);
+            if (bare) group.commons.recordBareGround(bareWeight);
+            SettlementData.get(level()).setDirty();
+        } else if (group == null) {
+            soloEmptyTrips = Math.min(8f, soloEmptyTrips + Math.max(0f, tripWeight));
+            if (bare) soloBareGround = Math.min(1f, soloBareGround + Math.max(0f, bareWeight));
+        }
+    }
+
+    /** Record fruitful foraging and remember lush ground far enough from the current home for future moves.
+     *  A trip that brought food home is never an empty trip; only a very long haul ({@code tripDistance >= 48})
+     *  records a modest bare-home hint while remembering the distant meadow. */
+    public void noteFoundFood(BlockPos at, int nearbyGrass, int tripDistance) {
+        if (entity.level().isClientSide || !entity.status().identity().free() || entity.profile().houseBody() || entity.profile().dangerToYukkuri()) return;
+        var group = group();
+        var home = group != null ? group.center : entity.habitat().address();
+        boolean farAndRich = at != null && nearbyGrass >= 6 && (home == null || !at.closerThan(home, 24));
+        int effectiveDistance = Math.max(tripDistance,
+                at != null && home != null ? (int) Math.round(Math.sqrt(at.distSqr(home))) : 0);
+        boolean farHaul = effectiveDistance >= 48;
+        if (group != null && group.kind != SettlementData.Kind.BANDITS) {
+            if (!Migration.moving(group)) {
+                if (farHaul) group.commons.recordBareGround(0.25f);
+                else group.commons.recordFruitfulTrip();
+            }
+            if (farAndRich) group.commons.rememberGoodSite(at);
+            SettlementData.get(level()).setDirty();
+        } else if (group == null) {
+            if (farHaul) soloBareGround = Math.min(1f, soloBareGround + 0.25f);
+            else {
+                soloEmptyTrips = Math.max(0f, soloEmptyTrips - 1.0f);
+                soloBareGround = Math.max(0f, soloBareGround - 0.5f);
+            }
+            if (farAndRich) soloGoodSite = at.immutable();
+        }
+    }
+
+    /** Record a real non-toxic meal (garbage, begging, handout, dropped food) for a stray so town-fed strays stay rooted. */
+    public void noteTownMeal() {
+        if (entity.level().isClientSide || entity.status().identity() != Identity.STRAY) return;
+        long now = level().getGameTime();
+        soloLastFedAt = now;
+        soloEmptyTrips = 0f;
+        soloBareGround = 0f;
+        soloHungryDays = 0f;
+        var group = group();
+        if (group != null && Migration.isSimple(group) && !Migration.moving(group)) {
+            group.commons.emptyTrips = 0f;
+            group.commons.bareGround = 0f;
+            group.commons.hungryDays = 0f;
+            SettlementData.get(level()).setDirty();
+        }
+    }
+
+    /** Record a repeated predator threat right at the den (group sighting memory for foraging avoidance). */
+    public void noteDenThreat(BlockPos at) {
+        if (entity.level().isClientSide || !entity.status().identity().free() || at == null) return;
+        var group = group();
+        if (group != null && group.kind != SettlementData.Kind.BANDITS) {
+            SettlementData.get(level()).reportThreat(group, at, level().getGameTime(), 2);
+        }
+    }
+
+    private void tickSoloExperience() {
+        if (entity.tickCount % 100 != 0 || !entity.status().identity().free()
+                || entity.profile().houseBody() || entity.profile().dangerToYukkuri() || entity.profile().aquatic()
+                || !entity.family().adult() || SettlementEvents.homeClaimHeld(entity)) return;
+        long now = level().getGameTime();
+        long dt = soloLastSample == 0L ? 0L : Math.min(400L, Math.max(0L, now - soloLastSample));
+        soloLastSample = now;
+        if (dt == 0L) return;
+        soloEmptyTrips = MigrationBalance.decayCounter(soloEmptyTrips, dt, 0.4f);
+        soloBareGround = MigrationBalance.decayCounter(soloBareGround, dt, 0.2f);
+        float n = entity.life().nutrition();
+        if (n < 30f) soloHungryDays = Math.min(4f, soloHungryDays + (dt / 24000f) * 2.0f);
+        else if (n < 45f) soloHungryDays = Math.min(4f, soloHungryDays + (dt / 24000f) * 0.8f);
+        else soloHungryDays = MigrationBalance.decayCounter(soloHungryDays, dt, 0.8f);
+        var shelter = entity.habitat().shelter();
+        int food = shelter == null ? 0 : shelter.food();
+        if (food >= soloPeakStore) {
+            soloPeakStore = food;
+            soloPeakDecayAt = now;
+        } else if (soloPeakDecayAt == 0L) {
+            soloPeakDecayAt = now;
+        } else if (now - soloPeakDecayAt >= 6000L) {
+            int steps = (int) Math.min(soloPeakStore - food, (now - soloPeakDecayAt) / 6000L);
+            soloPeakStore -= steps;
+            soloPeakDecayAt += steps * 6000L;
+        }
+        if (shelter != null && shelter.moisture() >= 75) soloLeakingDays = Math.min(4f, soloLeakingDays + dt / 24000f);
+        else soloLeakingDays = MigrationBalance.decayCounter(soloLeakingDays, dt, 1.0f);
+        if (now < soloReviewAt || YukkuriConfig.MIGRATE_THRESHOLD.get() <= 0 || entity.isPanicking() || entity.life().isSleeping()) return;
+        soloReviewAt = now + 400;
+        boolean stray = entity.status().identity() == Identity.STRAY;
+        if (stray && VillageStrays.rooted(entity) && soloLastFedAt > 0L && now - soloLastFedAt < 24000L) return;
+        var partnerId = entity.family().partner();
+        var partner = partnerId != null && level().getEntity(partnerId) instanceof YukkuriEntity p && p.isAlive() ? p : null;
+        if (partner != null && partner.settlement().group() != null && partner.settlement().group().kind == SettlementData.Kind.FAMILY) {
+            join(partner.settlement().group());
+            return;
+        }
+        int householdSize = partner != null ? 2 : 1;
+        float mouthWeight = householdSize;
+        boolean newbornOrEgg = false;
+        var brood = entity.family().brood();
+        if (brood != null && !brood.cancelled && !brood.complete()
+                && (brood.kind == FamilyData.BirthKind.EGG || brood.progress() >= 0.65f)) newbornOrEgg = true;
+        for (var childId : FamilyData.get(level()).children(entity.getUUID())) {
+            if (level().getEntity(childId) instanceof YukkuriEntity child && child.isAlive() && child.childhood().shouldStayWithParents()) {
+                householdSize++;
+                mouthWeight += 0.5f;
+                if (child.family().age() < MigrationBalance.NEWBORN_TICKS) newbornOrEgg = true;
+            }
+        }
+        boolean hasPile = shelter != null && shelter.pile() != null;
+        float storeDays = food / Math.max(1f, mouthWeight * Rations.PER_MOUTH);
+        float storeShrunk = soloPeakStore > 0 ? Math.clamp((soloPeakStore - food) / (float) soloPeakStore, 0f, 1f)
+                : (hasPile && food == 0 && soloEmptyTrips >= 1f ? 0.7f : 0f);
+        int sick = (entity.getHealth() < entity.getMaxHealth() * 0.6f || entity.body().condition().needsExtraRation()) ? 1 : 0;
+        boolean winter = Seasons.on(level(), entity.blockPosition(), Season.WINTER);
+        boolean leaking = soloLeakingDays >= 0.25f || shelter != null && shelter.moisture() >= 75;
+        boolean destroyed = shelter != null && (!shelter.sound() || shelter.flooded());
+        boolean fit = MigrationBalance.fitToStart(n, entity.life().energy(), entity.getHealth() / Math.max(1f, entity.getMaxHealth()));
+        // Bonded mates sharing the same den exchange what each saw on foraging trips while still ungrouped.
+        var sharePartner = partner != null && partner.settlement().group() == null && partner.status().identity().free()
+                && Objects.equals(partner.habitat().address(), entity.habitat().address())
+                && partner.distanceToSqr(entity) <= 32 * 32 ? partner.settlement() : null;
+        float emptyTrips = Math.min(8f, soloEmptyTrips + (sharePartner != null ? sharePartner.soloEmptyTrips : 0f));
+        float hungryDays = Math.min(4f, Math.max(soloHungryDays, sharePartner != null ? sharePartner.soloHungryDays : 0f));
+        float bareGround = Math.min(1f, soloBareGround + (sharePartner != null ? sharePartner.soloBareGround : 0f));
+        float homeDanger = Math.max(entity.danger().homeDanger(), sharePartner != null ? partner.danger().homeDanger() : 0f);
+        BlockPos goodSite = soloGoodSite != null ? soloGoodSite : (sharePartner != null ? sharePartner.soloGoodSite : null);
+        int peakStore = Math.max(soloPeakStore, sharePartner != null ? sharePartner.soloPeakStore : 0);
+        float leakingDays = Math.min(4f, Math.max(soloLeakingDays, sharePartner != null ? sharePartner.soloLeakingDays : 0f));
+        storeShrunk = peakStore > 0 ? Math.clamp((peakStore - food) / (float) peakStore, 0f, 1f)
+                : (hasPile && food == 0 && emptyTrips >= 1f ? 0.7f : 0f);
+        leaking = leakingDays >= 0.25f || shelter != null && shelter.moisture() >= 75;
+        var p = entity.life().personality();
+        var score = MigrationBalance.evaluate(MigrationBalance.Inputs.household(
+                emptyTrips, hungryDays, storeShrunk, bareGround, homeDanger,
+                "patchouli".equals(entity.getVariant().dialogueSpecies()), 0f, householdSize, leaking, destroyed,
+                storeDays, newbornOrEgg, winter, sick, householdSize, stray, false, !fit, goodSite != null,
+                p.boldness(), p.intelligence(), p.attachment(), 0.0), 0);
+        if (!score.leave()) return;
+        formHouseholdAndMigrate(partner, sharePartner, score.main(), emptyTrips, hungryDays, bareGround, leakingDays,
+                peakStore, goodSite);
+    }
+
+    private void formHouseholdAndMigrate(YukkuriEntity partner, SettlementLife sharePartner, String reason,
+                                         float emptyTrips, float hungryDays, float bareGround, float leakingDays,
+                                         int peakStore, BlockPos goodSite) {
+        var data = SettlementData.get(level());
+        var center = entity.habitat().address() != null ? entity.habitat().address() : entity.blockPosition();
+        var household = new SettlementData.Group(ModRandom.identity(entity.getRandom()), SettlementData.Kind.FAMILY, center, null);
+        household.commons.emptyTrips = emptyTrips;
+        household.commons.hungryDays = hungryDays;
+        household.commons.bareGround = bareGround;
+        household.commons.leakingDays = leakingDays;
+        household.commons.peakStore = peakStore;
+        household.commons.settledAt = level().getGameTime();
+        if (goodSite != null) household.commons.rememberGoodSite(goodSite);
+        data.add(household);
+        join(household);
+        if (partner != null && partner.settlement().group() == null && partner.status().identity().free()) partner.settlement().join(household);
+        for (var childId : FamilyData.get(level()).children(entity.getUUID())) {
+            if (level().getEntity(childId) instanceof YukkuriEntity child && child.isAlive()
+                    && child.settlement().group() == null && child.childhood().shouldStayWithParents() && child.status().identity().free()) {
+                child.settlement().join(household);
+            }
+        }
+        clearSoloExperience();
+        if (sharePartner != null) sharePartner.clearSoloExperience();
+        GameplayLog.event(entity, "settlement", "household migration group formed reason={} center={} members={}",
+                reason, center.toShortString(), Migration.members(level(), household).size());
+        Migration.start(entity, household, false);
+    }
+
+    private void clearSoloExperience() {
+        soloEmptyTrips = soloHungryDays = soloBareGround = soloLeakingDays = 0f;
+        soloPeakStore = 0;
+        soloPeakDecayAt = soloLastFedAt = 0L;
+        soloGoodSite = null;
     }
 
     private void patrol(SettlementData.Group group) {
@@ -349,7 +567,7 @@ public final class SettlementLife {
     }
 
     private boolean standing() {
-        return entity.status().identity().wild() && !(staysInFamilyNest() && !Migration.underway(entity)) && !ParentCarry.awaitsCarrier(entity);
+        return canMoveWithFamily(group()) && !(staysInFamilyNest() && !Migration.underway(entity)) && !ParentCarry.awaitsCarrier(entity);
     }
 
     /** The band is off to a new camp: each member looks at once, so that they set out together. */
@@ -450,9 +668,14 @@ public final class SettlementLife {
         return new Plan(intent, destination == null ? null : destination.immutable(), now + LOOK_TICKS);
     }
 
+    private boolean groupMovedSinceOrigin(SettlementData.Group group) {
+        return group != null && origin != null && origin.dimension().equals(entity.level().dimension())
+                && !origin.pos().equals(group.center) && (Migration.isSimple(group) || group.commons.settledAt > 0L);
+    }
+
     private Plan regroupPlan(SettlementData.Group group, double distance, long now) {
         if (distance <= 8 * 8) return null; // tick() records ground arrival.
-        if (distance > 96 * 96 && !returnEligible() || !setsOut()) return null;
+        if (distance > 96 * 96 && !returnEligible() && !groupMovedSinceOrigin(group) || !setsOut()) return null;
         return plan("regroup", group.center, now);
     }
 
@@ -493,9 +716,10 @@ public final class SettlementLife {
         if (distance <= 8 * 8) return null;
         // The vanguard leaves first; the rest follow after a short head start. Nobody waits for the leader: a frail leader
         // trails behind as an ordinary straggler instead of holding the whole column.
+        if (Migration.nightPause(level(), group)) return null;
         var scout = Migration.vanguard(level(), group);
         if (scout != null && scout != entity
-                && now < Migration.marchAt(group) + Migration.VANGUARD_HEAD_START
+                && now < Migration.marchAt(group) + Migration.vanguardHeadStart(group)
                 && entity.distanceToSqr(Vec3.atBottomCenterOf(group.center)) <= 14 * 14) return null;
         return setsOut() ? plan("march", destination, now) : null;
     }
@@ -655,11 +879,25 @@ public final class SettlementLife {
         return entity.onGround() && !entity.isInWaterOrBubble() && onNewGround(entity.position());
     }
 
+    boolean allowsSharedHome(BlockPos pos) {
+        var group = group();
+        if (group == null) return true;
+        boolean moving = Migration.moving(group);
+        var site = moving ? group.migrateTo : (arrivalHomeSearch != null ? arrivalHomeSearch : group.center);
+        return NewGround.allowsSharedHome(moving, arrivalHomeSearch != null,
+                pos.getX() + .5, pos.getZ() + .5, site.getX() + .5, site.getZ() + .5);
+    }
+
     private BlockPos homeOn(BlockPos site) {
-        if (settledAt(site) && home() != null) return home();
+        if (settledAt(site) && home() instanceof BlockPos own
+                && NewGround.onDestination(own.getX() + .5, own.getZ() + .5, site.getX() + .5, site.getZ() + .5)) return own;
         var partner = entity.family().partner();
-        return partner != null && level().getEntity(partner) instanceof YukkuriEntity mate && mate.settlement().settledAt(site)
-                ? mate.settlement().home() : null;
+        if (partner != null && level().getEntity(partner) instanceof YukkuriEntity mate && mate.settlement().settledAt(site)) {
+            var mateHome = mate.settlement().home();
+            if (mateHome != null && NewGround.onDestination(mateHome.getX() + .5, mateHome.getZ() + .5, site.getX() + .5, site.getZ() + .5))
+                return mateHome;
+        }
+        return null;
     }
 
     private BlockPos home() {
@@ -692,16 +930,16 @@ public final class SettlementLife {
     }
 
     public boolean canContinue() {
-        if (!entity.status().identity().wild()) return false;
+        var group = group();
+        if (!canMoveWithFamily(group)) return false;
         if (running == null) return false;
         var target = running.destination;
         if (meeting()) return target.equals(LeaderSuccession.meetingTarget(entity));
         if (staysInFamilyNest() && !Migration.underway(entity)) return false;
-        var group = group();
         if (ParentCarry.awaitsCarrier(entity) || marching() && entity.family().youngToTakeAlong()) return false;
         if (!running.act() && group != null && group.kind == SettlementData.Kind.BANDITS && (!group.center.equals(target)
                 || level().isRaining() || level().isNight() || entity.blockPosition().distSqr(target) <= 6 * 6)) return false;
-        if (marching() && (group == null || !(Migration.moving(group) ? target.equals(marchTarget(group)) && needsMarch(group)
+        if (marching() && (group == null || Migration.nightPause(level(), group) || !(Migration.moving(group) ? target.equals(marchTarget(group)) && needsMarch(group)
                 : straggler(group) && target.equals(group.center)))) return false;
         return !entity.independence().householdOuting() && !entity.wintering().active() && society.role() != SettlementData.Role.OUTCAST
                 && !entity.isPanicking() && !SettlementSeasons.confined(entity) && !entity.isCommandPlaying()
@@ -716,7 +954,11 @@ public final class SettlementLife {
     /** One step of committed work. An act ends at once; a march ends when its route is spent; a walk re-asks for its route. */
     public ExecutorGate.Step advance() {
         if (running.act()) return ExecutorGate.Step.DONE;
-        if (marching()) return march.advance(group());
+        if (marching()) {
+            var group = group();
+            if (Migration.isSimple(group) && waitForSlowestFamily(group, running.destination)) return ExecutorGate.Step.RUNNING;
+            return march.advance(group);
+        }
         var target = running.destination;
         var stand = Vec3.atBottomCenterOf(target);
         if (meeting() && entity.distanceToSqr(stand) <= 2.25) {
@@ -732,6 +974,34 @@ public final class SettlementLife {
         return ExecutorGate.Step.RUNNING;
     }
 
+
+    /** A moving family walks together: wait and look back briefly when a walking companion lags 8..28 blocks farther behind. */
+    private boolean waitForSlowestFamily(SettlementData.Group group, BlockPos destination) {
+        if (group == null || destination == null) return false;
+        double myDist = Math.sqrt(entity.distanceToSqr(Vec3.atBottomCenterOf(destination)));
+        YukkuriEntity lagging = null;
+        double worstGap = 0;
+        var area = entity.getBoundingBox().inflate(32);
+        for (var peer : LoadedGroupMembers.query(level(), group.id, area,
+                e -> e != entity && e.isAlive() && !e.isPassenger() && !e.life().isSleeping()
+                        && Migration.walks(e, group) && !e.settlement().reached(group))) {
+            double peerDist = Math.sqrt(peer.distanceToSqr(Vec3.atBottomCenterOf(destination)));
+            double gap = peerDist - myDist;
+            if (gap > 8.0 && peer.distanceToSqr(entity) <= 28.0 * 28.0 && gap > worstGap) {
+                worstGap = gap;
+                lagging = peer;
+            }
+        }
+        if (lagging == null) return false;
+        entity.getNavigation().stop();
+        SurfaceApproach.face(entity, SurfaceApproach.yaw(entity.position(), lagging.position()));
+        long now = level().getGameTime();
+        if (now - lastWaitLook >= 400) {
+            lastWaitLook = now;
+            Performances.play(entity, "sad.migrate_wait_family", Facts.of("wait_family"));
+        }
+        return true;
+    }
 
     public void stop() {
         boolean marched = marching();
@@ -757,6 +1027,18 @@ public final class SettlementLife {
         tag.putBoolean("PendingNatural", pendingNatural);
         tag.put("Duties", duties.save());
         entity.moldExile().save(tag);
+        if (soloEmptyTrips > 0f || soloHungryDays > 0f || soloBareGround > 0f || soloLeakingDays > 0f
+                || soloPeakStore > 0 || soloGoodSite != null || soloLastFedAt > 0L) {
+            var exp = new CompoundTag();
+            if (soloEmptyTrips > 0f) exp.putFloat("EmptyTrips", soloEmptyTrips);
+            if (soloHungryDays > 0f) exp.putFloat("HungryDays", soloHungryDays);
+            if (soloBareGround > 0f) exp.putFloat("BareGround", soloBareGround);
+            if (soloLeakingDays > 0f) exp.putFloat("LeakingDays", soloLeakingDays);
+            if (soloPeakStore > 0) exp.putInt("PeakStore", soloPeakStore);
+            if (soloLastFedAt > 0L) exp.putLong("LastFedAt", soloLastFedAt);
+            if (soloGoodSite != null) exp.putLong("GoodSite", soloGoodSite.asLong());
+            tag.put("SoloExp", exp);
+        }
         return tag;
     }
 
@@ -772,6 +1054,15 @@ public final class SettlementLife {
         running = null;
         wait = 0;
         startedAt = 0;
+        var exp = tag.getCompound("SoloExp");
+        soloEmptyTrips = Math.max(0f, exp.getFloat("EmptyTrips"));
+        soloHungryDays = Math.max(0f, exp.getFloat("HungryDays"));
+        soloBareGround = Math.clamp(exp.getFloat("BareGround"), 0f, 1f);
+        soloLeakingDays = Math.max(0f, exp.getFloat("LeakingDays"));
+        soloPeakStore = Math.max(0, exp.getInt("PeakStore"));
+        soloLastFedAt = Math.max(0L, exp.getLong("LastFedAt"));
+        soloGoodSite = exp.contains("GoodSite") ? BlockPos.of(exp.getLong("GoodSite")) : null;
+        soloLastSample = soloReviewAt = soloPeakDecayAt = 0L;
         duties.load(tag.getCompound("Duties"));
         entity.moldExile().load(tag);
         LoadedGroupMembers.changed(entity);

@@ -156,8 +156,8 @@ def read(path, idle_limit=IDLE_LIMIT):
                 a.pos = [int(found['x']), int(found['y']), int(found['z'])]
             if cat not in ('move', 'status'):
                 a.active = t
-            if cat == 'habitat' and msg.startswith('home chosen '):
-                hm = re.search(r'home=BlockPos\{x=(-?\d+), y=(-?\d+), z=(-?\d+)\}', msg)
+            if (cat == 'habitat' and msg.startswith('home chosen ')) or (cat == 'home' and msg.startswith('assigned kind=care ')):
+                hm = re.search(r'home=(?:ResourceKey\[[^\]]+\]\s+)?BlockPos\{x=(-?\d+), y=(-?\d+), z=(-?\d+)\}', msg)
                 if hm:
                     a.home = [int(hm[1]), int(hm[2]), int(hm[3])]
             if cat == 'body':

@@ -6,16 +6,23 @@ import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
+import io.github.longshou.mcyukkuri.interaction.WheelService;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.mind.ForcedCall;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.predator.PreyEyes;
+import io.github.longshou.mcyukkuri.settlement.DenBarrier;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.PunishmentReaction;
 import io.github.longshou.mcyukkuri.status.ThreatReaction;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
+import java.util.WeakHashMap;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
@@ -28,14 +35,13 @@ import net.minecraft.world.entity.player.Player;
  * After the reflex line finishes, the true feeling surfaces as a short after-beat.
  */
 public final class GreetingReflex {
-    /** Window (ticks, 30 s) during which a recent blow from this caller counts as "just beaten by them". */
-    private static final int RECENT_BLOW_TICKS = 600;
-    /** Minimum ticks before a second rapid greeting click cuts an already-playing greeting line (prevents click-spam stuttering). */
-    private static final int CUT_MIN_PLAYED = 10;
     /** Minimum interval (ticks) between witness torment notifications triggered by one victim. */
     private static final int WITNESS_INTERVAL = 100;
     /** Gap (ticks) after the reflex line finishes before the after-beat surfaces. */
     private static final int AFTER_GAP = 6;
+    /** Length (ticks, 1.2 s) of the player's spoken shout: repeat shouts during it are ignored server-side. */
+    public static final long SHOUT_CALL_TICKS = 24L;
+    private static final Map<ServerLevel, Map<UUID, Long>> SHOUT_UNTIL = new WeakHashMap<>();
 
     public enum State {
         GLAD("hello", "open_smile", YukkuriAction.GREET, null),
@@ -86,7 +92,7 @@ public final class GreetingReflex {
 
     private GreetingReflex() {}
 
-    /** Whether this event is one of the reflex greetings (excluded from everyday silencing and eligible for cut-in). */
+    /** Whether this event is one of the reflex greetings (excluded from everyday silencing). */
     public static boolean isReflexEvent(String event) {
         return event != null && (event.startsWith("greet_") && !event.startsWith("greet_after_"));
     }
@@ -116,27 +122,58 @@ public final class GreetingReflex {
     }
 
     /**
-     * Single query for "was I just struck by this caller?" (wp-danger-1227 replaces the backing lookup with lasting memory).
+     * Single query for "does this body remember being directly struck by this caller?"
+     * Backed solely by {@code body.danger().offenseOf(caller)}; own owner slaps stay under {@link OwnerFear}.
      */
     public static boolean recentlyStruckBy(YukkuriEntity entity, UUID caller) {
-        if (caller == null) return false;
-        var last = entity.getLastHurtByMob();
-        if (last != null && last.getUUID().equals(caller) && entity.tickCount - entity.getLastHurtByMobTimestamp() <= RECENT_BLOW_TICKS) {
-            return true;
-        }
-        if (entity.mind().since(caller, "wounded") <= RECENT_BLOW_TICKS) return true;
-        return "struck_me".equals(entity.person().harmedKind(caller));
+        if (caller == null || entity.pet().ownedBy(caller)) return false;
+        var offense = entity.danger().offenseOf(caller);
+        return offense.active() && "struck_me".equals(offense.victimKind());
     }
 
     public static boolean isHiding(YukkuriEntity entity) {
         String id = entity.getBehaviorId();
-        return Behaviors.THREAT_HIDE.equals(id) || Behaviors.COVER_HIDE.equals(id)
-                || entity.status().reactions().threat().stage() == ThreatReaction.Stage.HIDE;
+        if (Behaviors.THREAT_HIDE.equals(id) || Behaviors.COVER_HIDE.equals(id)
+                || entity.status().reactions().threat().stage() == ThreatReaction.Stage.HIDE) {
+            return true;
+        }
+        var home = entity.habitat().shelter();
+        return home != null && home.holds(entity) && DenBarrier.sealed(home);
     }
 
     public static boolean isFleeing(YukkuriEntity entity) {
         return entity.isPanicking() || entity.fleeing()
                 || entity.status().reactions().threat().stage() == ThreatReaction.Stage.RETREAT;
+    }
+
+    /** Whether the body is actively hiding (threat/cover hide or sealed den) and unseen by a player caller; never true for peers. */
+    public static boolean isHiddenFrom(YukkuriEntity entity, LivingEntity caller) {
+        if (!(caller instanceof Player)) return false;
+        return isHiding(entity) && (!Senses.sees(caller, entity) || PreyEyes.inCover(entity));
+    }
+
+    private static boolean tryBeginShout(ServerPlayer player) {
+        if (!(player.level() instanceof ServerLevel level)) return false;
+        long now = level.getGameTime();
+        var byPlayer = SHOUT_UNTIL.computeIfAbsent(level, ignored -> new HashMap<>());
+        long until = byPlayer.getOrDefault(player.getUUID(), Long.MIN_VALUE);
+        if (now < until) {
+            GameplayLog.limited(player, "social", "shout_cooldown", 20,
+                    "greet shout ignored reason=calling player={} left={}", player.getUUID(), until - now);
+            return false;
+        }
+        byPlayer.put(player.getUUID(), now + SHOUT_CALL_TICKS);
+        return true;
+    }
+
+    /** Stagger delay (ticks) before a body answers an all-round shout: near and quick first, far, slow, timid and hidden later. */
+    public static int shoutDelayTicks(double distance, int boldness, int intelligence, boolean hidden) {
+        return GreetingMath.shoutDelayTicks(distance, boldness, intelligence, hidden);
+    }
+
+    /** Warmth multiplier for a GLAD greeting: an own pet that likes its owner answers a little warmer than a stranger. */
+    public static float gladWarmth(boolean owned, int closeness) {
+        return GreetingMath.gladWarmth(owned, closeness);
     }
 
     /** Applies the call's soft/meal interruptions without stopping life-critical flight or hiding. */
@@ -218,49 +255,125 @@ public final class GreetingReflex {
         return State.GLAD;
     }
 
-    /** Player right-click entry (non-owned) and forced greeting entry. */
+    /** Player right-click entry (in reach, everyone including the own pet). */
     public static Answered answerPlayer(YukkuriEntity entity, Player player) {
-        return answer(entity, player, true, "click");
+        return answer(entity, player, true, "click", false);
+    }
+
+    /** Scheduled reply from a body that heard the player's all-round shout. */
+    public static Answered answerHail(YukkuriEntity entity, Player player) {
+        return answer(entity, player, true, "hail", true);
     }
 
     /** Peer greeting entry (routes non-apology peer greetings through the exact same reflex). */
     public static Answered answerPeer(YukkuriEntity entity, YukkuriEntity peer, String why) {
-        return answer(entity, peer, false, why);
+        return answer(entity, peer, false, why, false);
+    }
+
+    /** Player right-click with empty hands on a body in sight out of arm's reach, up to {@link WheelService#VOICE} blocks. */
+    public static void answerTargetedShout(ServerPlayer player, int entityId) {
+        if (!player.isAlive() || player.isSpectator()
+                || !player.getMainHandItem().isEmpty() || !player.getOffhandItem().isEmpty()) return;
+        if (!(player.level().getEntity(entityId) instanceof YukkuriEntity target) || !target.isAlive()
+                || target.level() != player.level()) return;
+        double distSq = player.distanceToSqr(target);
+        if (distSq > WheelService.VOICE * WheelService.VOICE || !player.hasLineOfSight(target)) return;
+        double reach = player.entityInteractionRange();
+        if (distSq <= reach * reach) {
+            target.social().clickedTalk(player);
+            return;
+        }
+        if (!tryBeginShout(player)) return;
+        notifyHuntersOfShout(player);
+        if (target.life().isSleeping()) {
+            GameplayLog.limited(target, "social", "shout_asleep", 40,
+                    "greet shout unheard reason=asleep caller={}", player.getUUID());
+            return;
+        }
+        var reply = answer(target, player, true, "shout", true);
+        GameplayLog.event(target, "social", "greet shout target player={} accepted={} distance={}",
+                player.getUUID(), reply.spoke(), Math.round(Math.sqrt(distSq) * 10) / 10.0);
+    }
+
+    /** Player shouts a greeting all round from the yard wheel: every awake body that hears answers, staggered by its own numbers. */
+    public static void hailAll(ServerPlayer player) {
+        if (!player.isAlive() || player.isSpectator() || !(player.level() instanceof ServerLevel level)) return;
+        if (!tryBeginShout(player)) return;
+        long now = level.getGameTime();
+        var at = player.getEyePosition();
+        int heard = 0, scheduled = 0, hunters = 0;
+        for (var body : Senses.withinReach(level, at, Cue.OWNER_CALL, null)) {
+            if (!Senses.hears(body, at, null, Cue.OWNER_CALL)) continue;
+            heard++;
+            if (body.profile().dangerToYukkuri()) {
+                hunters++;
+                body.predator().heardShout(player);
+            }
+            if (!canSpeak(body) || body.life().isSleeping()
+                    || body.social().answeringPlayer(now) || body.social().hailScheduled(now)) continue;
+            var p = body.life().personality();
+            int delay = shoutDelayTicks(body.distanceTo(player), p.boldness(), p.intelligence(), isHiddenFrom(body, player));
+            body.social().scheduleHail(player.getUUID(), now + delay);
+            scheduled++;
+        }
+        GameplayLog.world(level, "social", "hail all player={} heard={} scheduled={} hunters={}",
+                player.getUUID(), heard, scheduled, hunters);
+    }
+
+    /** Alerts predators within hearing of a shout so they decide by hunger, courage and hour whether to come and look. */
+    private static void notifyHuntersOfShout(ServerPlayer player) {
+        if (!(player.level() instanceof ServerLevel level)) return;
+        var at = player.getEyePosition();
+        for (var body : Senses.withinReach(level, at, Cue.OWNER_CALL, null)) {
+            if (!body.profile().dangerToYukkuri()) continue;
+            if (Senses.hears(body, at, null, Cue.OWNER_CALL)) body.predator().heardShout(player);
+        }
     }
 
     /**
-     * Core reflex handler for both player clicks and peer greetings.
+     * Core reflex handler for player clicks, shouts, hails and peer greetings.
      * Unconscious, dying, stiff, inert, and broken-mind bodies stay silent.
+     * While a body is still finishing a player greeting answer, further player greetings are ignored cleanly.
      */
-    private static Answered answer(YukkuriEntity entity, LivingEntity caller, boolean directPlayer, String why) {
+    private static Answered answer(YukkuriEntity entity, LivingEntity caller, boolean directPlayer, String why, boolean shouted) {
         if (!canSpeak(entity)) {
             GameplayLog.limited(entity, "social", "greet_silent", 40,
                     "greet reflex silent caller={} why={} dying={} sleeping={} drugSleep={} nonYukkuri={}",
                     caller == null ? null : caller.getUUID(), why,
                     entity.body().dying(), entity.life().isSleeping(), entity.life().drugSleep(), entity.mind().nonYukkuri());
-            return new Answered(false, State.GLAD, null, isFleeing(entity), isHiding(entity));
+            return new Answered(false, State.GLAD, null, isFleeing(entity), isHiddenFrom(entity, caller));
         }
 
         long now = entity.level().getGameTime();
+        if (directPlayer && entity.social().answeringPlayer(now)) {
+            GameplayLog.limited(entity, "social", "greet_cooldown", 20,
+                    "greet reflex ignored reason=answering caller={} why={}", caller == null ? null : caller.getUUID(), why);
+            return new Answered(false, State.GLAD, null, isFleeing(entity), isHiddenFrom(entity, caller));
+        }
         boolean woke = false;
         if (entity.life().isSleeping()) {
+            if (shouted) return new Answered(false, State.SLEEPY, null, false, isHiddenFrom(entity, caller));
             woke = entity.life().wakeForGreeting(caller);
             if (!woke) return new Answered(false, State.SLEEPY, null, false, false);
         }
 
         boolean fleeing = isFleeing(entity);
-        boolean hiding = isHiding(entity);
-        var outcome = entity.mind().forcedCall().press(ForcedCall.Kind.GREET, caller.getUUID(), now, false, profileOf(entity));
+        boolean hidden = directPlayer && isHiddenFrom(entity, caller);
+        var outcome = entity.mind().forcedCall().press(ForcedCall.Kind.GREET, caller.getUUID(), now, false, profileOf(entity), !directPlayer);
         State state = resolveState(entity, caller, outcome, woke);
+        if (hidden && (state == State.GLAD || state == State.SHY || state == State.EXHAUSTED || state == State.TORMENT_PUZZLED)) {
+            state = State.AFRAID;
+        }
 
-        // Costs: glad greeting from someone safe leaves normal talk() warmth; every non-glad/repeated call costs stress, energy, and trust.
+        // Costs: glad greeting from someone safe leaves normal talk() warmth (never praise/teaching); an own pet that likes its owner is warmer.
         if (state == State.GLAD && directPlayer && caller instanceof Player player) {
+            boolean owned = entity.pet().owned(player);
+            float warm = gladWarmth(owned, entity.life().personality().relation(player.getUUID()).closeness());
             float factor = entity.life().personality().talk(player.getUUID(), true);
             if (factor > 0) {
-                entity.dailyLife().comfort(Math.round(5 * factor));
-                entity.mind().easeScaled(Math.abs(EmotionEvent.COMFORTED.delta()), factor, "warm", player.getUUID());
+                entity.dailyLife().comfort(Math.round(5 * factor * warm));
+                entity.mind().easeScaled(Math.abs(EmotionEvent.COMFORTED.delta()) * warm, factor, "warm", player.getUUID());
             }
-            entity.pet().care().praise(player);
         } else {
             float unease = outcome.uneaseDelta();
             // Even a single unwanted greeting right after being beaten or terrified adds mild stress.
@@ -282,15 +395,13 @@ public final class GreetingReflex {
             PunishmentReaction.forcedCall(entity, caller, outcome, "forced_greet");
         }
 
-        // Hiding gives itself away when the reflex blurts out a greeting.
-        if (hiding) revealHiding(entity, caller);
+        // Hiding (or cover in grass) gives itself away when the reflex blurts out a greeting.
+        if (hidden) revealHiding(entity, caller);
 
         // Speech admission: direct player greeting marks ownerAction so neighbor chatter / gap never swallows it;
-        // if an older greeting or non-dying line is mid-speech, cut it cleanly so the reflex answers at once.
+        // any non-greeting line is cut cleanly (a running player greeting was already rejected above).
         if (directPlayer) entity.ownerAction();
-        String running = entity.spokenEvent();
-        boolean runningGreet = "hello".equals(running) || (running != null && running.startsWith("greet_"));
-        if (now < entity.speechEnd() && (!runningGreet || now - entity.speechStart() >= CUT_MIN_PLAYED)) {
+        if (now < entity.speechEnd()) {
             entity.interruptSpeech();
         }
 
@@ -298,11 +409,15 @@ public final class GreetingReflex {
         if (state == State.GLAD && !directPlayer && "first_meet".equals(why)) {
             lineEvent = "peer_stranger_greet";
         }
-        String face = chooseFace(entity, caller, state, hiding, fleeing);
-        YukkuriAction clip = chooseClip(entity, state);
+        String face = chooseFace(entity, caller, state, hidden, fleeing);
+        YukkuriAction clip = hidden ? YukkuriAction.TREMBLE : chooseClip(entity, state);
 
-        // Keep flight and hiding bodies on their movement/cover pose; only show the face + look back + line.
-        if (fleeing || hiding) {
+        // Keep flight bodies on their run pose; a hidden body trembles in place with muffled audio and no bubble text (queued lines keep muffling).
+        if (hidden) entity.muffleNextSpeech();
+        if (hidden) {
+            entity.getLookControl().setLookAt(caller, 20, 20);
+            entity.forceReaction(clip, face, lineEvent, caller);
+        } else if (fleeing) {
             entity.getLookControl().setLookAt(caller, 20, 20);
             entity.forceReaction(face, lineEvent, FaceRules.Tier.SHORT, caller);
         } else {
@@ -316,22 +431,27 @@ public final class GreetingReflex {
             entity.forceReaction(clip, face, lineEvent, caller);
         }
 
-        // Schedule the after-reflex beat (startled at own mouth, sobbing, or resentful).
-        After after = chooseAfter(state, hiding, ownerSafeForAfter(entity, caller));
+        // Schedule the after-reflex beat (startled at own mouth, sobbing, or resentful) and hold the answer cooldown through it.
+        After after = chooseAfter(state, hidden, ownerSafeForAfter(entity, caller));
+        long answerEnd = Math.max(fleeing ? now + 20 : now + clip.durationTicks(), entity.speechEnd());
         if (after != null) {
-            long end = Math.max(now + 30, entity.speechEnd());
-            entity.social().scheduleGreetAfter(caller.getUUID(), end + AFTER_GAP, after);
+            long afterAt = Math.max(now + 30, entity.speechEnd()) + AFTER_GAP;
+            entity.social().scheduleGreetAfter(caller.getUUID(), afterAt, after);
+            answerEnd = Math.max(answerEnd, afterAt);
         } else {
             entity.social().clearGreetAfter();
         }
+        if (directPlayer) {
+            entity.social().markGreetAnswer(answerEnd);
+        }
 
         GameplayLog.event(entity, "social",
-                "greet reflex caller={} why={} state={} stage={} strain={} level={} streak={} face={} line={} hiding_giveaway={} fleeing={}",
+                "greet reflex caller={} why={} state={} stage={} strain={} level={} streak={} face={} line={} hiding_giveaway={} muffled={} muffle_queued={} fleeing={}",
                 caller.getUUID(), why, state, outcome.stage(),
                 Math.round(outcome.strain() * 100) / 100f,
                 Math.round(outcome.level() * 100) / 100f,
-                outcome.streak(), face, lineEvent, hiding, fleeing);
-        return new Answered(true, state, outcome, fleeing, hiding);
+                outcome.streak(), face, lineEvent, hidden, entity.speechMuffled(), entity.hasQueuedMuffle(), fleeing);
+        return new Answered(true, state, outcome, fleeing, hidden);
     }
 
     private static boolean ownerSafeForAfter(YukkuriEntity entity, LivingEntity caller) {
@@ -391,14 +511,21 @@ public final class GreetingReflex {
     /** Plays the short true-feeling after-beat once the reflex greeting finishes. */
     static void playAfter(YukkuriEntity entity, UUID callerId, After after) {
         if (!canSpeak(entity) || entity.life().isSleeping()) return;
-        if (isFleeing(entity)) {
+        long now = entity.level().getGameTime();
+        var caller = resolveLiving(entity, callerId);
+        boolean hidden = isHiddenFrom(entity, caller);
+        boolean fleeing = isFleeing(entity);
+        if (hidden) entity.muffleNextSpeech();
+        if (!hidden && fleeing) {
             // While running, show only the after-beat face/line without overriding the run clip.
-            entity.forceReaction(after.face, after.event, FaceRules.Tier.SHORT, resolveLiving(entity, callerId));
-            return;
+            entity.forceReaction(after.face, after.event, FaceRules.Tier.SHORT, caller);
+        } else {
+            entity.forceReaction(after.clip, after.face, after.event, caller);
         }
-        entity.forceReaction(after.clip, after.face, after.event, resolveLiving(entity, callerId));
+        entity.social().markGreetAnswer(Math.max(fleeing ? now + 20 : now + after.clip.durationTicks(), entity.speechEnd()));
         GameplayLog.limited(entity, "social", "greet_after", 40,
-                "greet after-beat kind={} face={} line={} caller={}", after, after.face, after.event, callerId);
+                "greet after-beat kind={} face={} line={} muffled={} muffle_queued={} caller={}",
+                after, after.face, after.event, entity.speechMuffled(), entity.hasQueuedMuffle(), callerId);
     }
 
     private static LivingEntity resolveLiving(YukkuriEntity entity, UUID id) {

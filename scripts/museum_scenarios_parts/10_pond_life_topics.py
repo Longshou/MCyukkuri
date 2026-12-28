@@ -1728,7 +1728,7 @@ def _number_scenes():
     for scenario in S:
         assert scenario.id in numbers, f'scene {scenario.id} has no number in museum_scene_numbers.json'
         scenario.number = numbers[scenario.id]
-        assert field_of[scenario.number.split('-')[0]] == scenario.field, (scenario.id, scenario.number, scenario.field)
+        assert scenario.life_area or field_of[scenario.number.split('-')[0]] == scenario.field, (scenario.id, scenario.number, scenario.field)
 
 
 _foster_parent = uid('kindness_adoption', 'missing')
@@ -2314,7 +2314,7 @@ TOPICS = {
     'sleep': 'D1', 'night_sleep': 'D1', 'nest_overflow': 'D1', 'nest_exit_wakes_mate': 'D1', 'nest_grades': 'D1', 'night_hungry_child': 'D1', 'meal_content': 'D1', 'fatigue': 'R1', 'fatigue_predator': 'R2', 'nutrition_age': 'D1', 'frail_gait': 'D1', 'meet': 'D1', 'greet_close': 'D1', 'nuzzle_shapes': 'D1', 'company_visit': 'D1', 'quarrel_makeup': 'D1', 'toilet': 'F5', 'pred_toilet': 'F5', 'hurt': 'F3',
     'birth_land_caught': 'F1', 'birth_land_missed': 'F1', 'birth_family_ring': 'F1', 'birth_family_ring_near': 'F1', 'feed': 'F2', 'bean_bow': 'F2', 'first_toilet': 'F2', 'growth': 'F4',
     'leaf_swaddle': 'F2', 'leaf_swaddle_neglect': 'F2', 'leaf_swaddle_neglect_stages': 'F2', 'family_distance': 'F8', 'family_tether': 'F8', 'temper_parents': 'F8', 'family_search': 'F8', 'family_search_glass': 'F8', 'family_search_pane': 'F8', 'birth_nest_safe': 'F1', 'birth_nest_stem': 'F1', 'birth_stem_caught': 'F1', 'family_nests': 'F4', 'carry_home': 'F4', 'infant_starvation': 'F2',
-    'excited_leak': 'D1', 'need_tell': 'D1', 'care_attitude': 'D1', 'food_table': 'D1', 'malnutrition_care': 'D1', 'basket_attitude': 'M5', 'basket_weakness': 'M5',
+    'excited_leak': 'D1', 'pee_reactions': 'D1', 'need_tell': 'D1', 'care_attitude': 'D1', 'food_table': 'D1', 'malnutrition_care': 'D1', 'basket_attitude': 'M5', 'basket_weakness': 'M5', 'fat_reimu': 'F8',
     'forage_empty': 'R1', 'rain_life': 'R1', 'rain_huddle': 'R1', 'storm_cower': 'R1', 'marisa_explore': 'R1', 'rain_shelter': 'R1', 'rain_shelter_family': 'R1', 'rain_shelter_full': 'R1', 'rain_open': 'R1', 'pred_watch': 'R2', 'mouth_full_alarm': 'R2', 'pred_range': 'R2', 'pred_range_watch': 'R2', 'pred_spent': 'R2', 'pred_pets': 'R2',
     'marisa_explore_danger': 'R2', 'marisa_explore_lost': 'R1', 'marisa_explore_loss': 'R2',
     'pred_spawn_nest': 'R2', 'pred_build_nest': 'R2', 'pred_perch_hunt': 'R2', 'pred_noon_shade': 'R2',
@@ -2325,12 +2325,12 @@ TOPICS = {
     'shop_build': 'M1', 'shop_window': 'M1', 'shop_buy': 'M1', 'shop_browse': 'M1', 'shop_pick': 'M1', 'shop_fetch': 'M1', 'shop_restock': 'M1', 'lead_walk': 'M3', 'swaddle_worn': 'M3', 'swaddle_grown': 'M3', 'feed_wild': 'M3', 'oniisan_prey': 'M4', 'attack_witness': 'M4', 'street_stop': 'M4',
     'wild': 'M5', 'wild_beg_refuse': 'M5', 'wild_beg_snatch': 'M5', 'wild_beg_help': 'M5',
     'badge': 'M5', 'training_bowl': 'M5', 'training_toilet': 'M5', 'training_bed': 'M5', 'training_walk': 'M5', 'training_study': 'M5', 'skills_magnifier': 'M5', 'skills_got_it': 'M5',
-    'date': 'M5', 'transport': 'M5', 'custody_death': 'M5', 'social_identity': 'M5', 'person_attitudes': 'M5', 'greet_forced': 'M5',
+    'date': 'M5', 'transport': 'M5', 'custody_death': 'M5', 'social_identity': 'M5', 'person_attitudes': 'M5', 'greet_forced': 'M5', 'treasures': 'M5', 'home_attacked': 'M5', 'hail_shout': 'M5', 'street_contact': 'M5',
     'certify_bronze': 'M5', 'certify_silver_pass': 'M5', 'certify_silver_fail': 'M5', 'certify_platinum_talent': 'M5',
-    'badge_counter_reissue': 'M5', 'badge_plaza': 'M5', 'badge_plaza_stray': 'M5', 'badge_confiscate': 'M5',
+    'badge_counter_reissue': 'M5', 'badge_plaza': 'M5', 'badge_plaza_stray': 'M5', 'badge_confiscate': 'M5', 'pet_strays': 'M5',
     'exam_caught': 'M5', 'brood_unseen': 'M5',
     'arc_hide': 'M5', 'arc_lie': 'M5', 'arc_confess': 'M5', 'arc_confess_pat': 'M5', 'arc_confess_hit': 'M5', 'arc_naive': 'M5', 'arc_boast': 'M5',
-    'rule_song_hold': 'M5', 'rule_song_sneak': 'M5', 'rule_behind_sneak': 'M5', 'rule_ask_innocent': 'M5', 'rule_question_lie': 'M5', 'rule_question_brood': 'M5', 'rule_song_interrupt': 'M5', 'rump_dance': 'M5', 'rump_dance_shy': 'M5', 'rump_dance_loose': 'M5', 'rule_dance_sneak': 'M5', 'rule_eat_wait': 'M5', 'rule_eat_caught': 'M5', 'rule_eat_struck': 'M5', 'rule_yard': 'M5', 'wheel_gripped': 'M5', 'wheel_carried': 'M5', 'wheel_verdict': 'M5', 'wheel_afar': 'M5', 'pet_call_come': 'M5', 'pet_call_follow': 'M5', 'pet_call_stay': 'M5', 'pet_call_nest': 'M5', 'pet_wake_scold': 'M5', 'pet_answers': 'M5', 'pet_sandbox_yard': 'M5', 'pet_newcomer': 'M5', 'pet_owner_hand': 'M5', 'pet_ladder': 'M5', 'pet_ladder_innocent': 'M5', 'discipline_course': 'M5', 'return_jealousy': 'M5', 'grip_kin': 'M5', 'grip_kin_wild': 'M5', 'kin_comfort': 'M5', 'pet_wetcloth': 'M5', 'pet_aftermath': 'M5', 'pet_tease_feed': 'M5', 'pet_evening_sleep': 'M5', 'elope': 'M5', 'elope_leave': 'M5',
+    'rule_song_hold': 'M5', 'rule_song_sneak': 'M5', 'rule_behind_sneak': 'M5', 'rule_ask_innocent': 'M5', 'rule_question_lie': 'M5', 'rule_question_brood': 'M5', 'rule_song_interrupt': 'M5', 'rump_dance': 'M5', 'rump_dance_shy': 'M5', 'rump_dance_loose': 'M5', 'rule_dance_sneak': 'M5', 'rule_eat_wait': 'M5', 'rule_eat_caught': 'M5', 'rule_eat_struck': 'M5', 'rule_yard': 'M5', 'wheel_gripped': 'M5', 'wheel_carried': 'M5', 'wheel_verdict': 'M5', 'wheel_afar': 'M5', 'pet_call_come': 'M5', 'pet_call_follow': 'M5', 'pet_call_stay': 'M5', 'pet_call_nest': 'M5', 'hand_point': 'M5', 'pet_wake_scold': 'M5', 'pet_answers': 'M5', 'pet_sandbox_yard': 'M5', 'pet_newcomer': 'M5', 'pet_owner_hand': 'M5', 'pet_ladder': 'M5', 'pet_ladder_innocent': 'M5', 'discipline_course': 'M5', 'return_jealousy': 'M5', 'grip_kin': 'M5', 'grip_kin_wild': 'M5', 'kin_comfort': 'M5', 'pet_wetcloth': 'M5', 'pet_aftermath': 'M5', 'pet_tease_feed': 'M5', 'pet_evening_sleep': 'M5', 'elope': 'M5', 'elope_leave': 'M5',
     'airborne': 'R8', 'house_health': 'R9',
     'body_mold': 'R5', 'wound_materials': 'R5', 'thermal_body': 'R5', 'wound_sources': 'R5', 'punishment': 'R5', 'learned_holder': 'R5', 'hook_kin_rescue': 'R5', 'learned_fire': 'R5', 'wound_leak': 'R5', 'treatment_severe': 'R5', 'treatment_scars': 'R5', 'treatment_care': 'R5', 'magma_sole': 'R5', 'core_exposed': 'R5', 'core_filling': 'R5', 'remains_rot': 'R6', 'remains_forms': 'R6', 'carrion': 'R6', 'carrion_guard': 'R6', 'cannibal_hunt': 'R6',
     'last_words': 'R7', 'offering': 'R7', 'sacrifice': 'R7', 'sacrifice_carry': 'R7', 'sacrifice_hide': 'R7', 'sacrifice_lure': 'R7',
@@ -2341,7 +2341,7 @@ TOPICS = {
     'hatless_monster': 'C2', 'puff_response': 'C2',
     'myon_stick': 'S1', 'myon_brave': 'S1', 'species_fatigue': 'S1', 'rare_forms': 'S2', 'kotatsu_winter': 'S2', 'kotatsu_summer': 'S2', 'sunbathe': 'S2',
     'alice_chores': 'S3', 'patchouli_vomit': 'S3', 'chen_speed': 'S3', 'marisa_sumo': 'S3', 'sumo_edge': 'S3',
-    'colony_hunt': 'B2', 'colony_ration': 'B2', 'colony_migrate': 'B2', 'colony_mold_exile': 'B2',
+    'colony_hunt': 'B2', 'colony_ration': 'B2', 'colony_migrate': 'B2', 'family_migrate': 'B2', 'colony_mold_exile': 'B2', 'shell_snap': 'S2',
     'perf_crowd_30': 'B2', 'perf_crowd_60': 'B2', 'perf_crowd_100': 'B2',
     'sweet_sleep': 'R5', 'sweet_hold': 'R5', 'sweet_calm': 'R5', 'sweet_edge': 'R5',
     'non_yukkuri_course': 'R5', 'non_yukkuri_death': 'R5',

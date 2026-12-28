@@ -275,6 +275,10 @@ public final class ParentCarry {
     private long flightUntil, childUntil, callUntil;
     private boolean flightThreat;
     private UUID flightTarget;
+    /** Young that are running along beside this fleeing parent (too big or full to carry), and young left behind for a second carry trip. */
+    private final List<UUID> followYoung = new ArrayList<>();
+    private final List<UUID> missedYoung = new ArrayList<>();
+    private long shieldUntil;
     /** Where the bound threat flight is (null: none, see {@link #flightGoal}), when it was armed, its trips so far and the danger it flees. */
     private Leg leg;
     private long armedAt;
@@ -1687,6 +1691,7 @@ public final class ParentCarry {
             if (id != null && !id.equals(carrier.getUUID()) && ((ServerLevel) carrier.level()).getEntity(id) instanceof YukkuriEntity other && other.isAlive()) {
                 var family = other.family();var carry = family.carry();
                 if (child.getUUID().equals(carry.lifting) || child.getUUID().equals(carry.gathering)
+                        || child.getUUID().equals(carry.flightTarget)
                         || family.searchingFor(child.getUUID()) && carry.capable(child)) return true;
             }
         return false;
@@ -1819,26 +1824,52 @@ public final class ParentCarry {
         decide(cause, threat, who, now, 1);
     }
 
-    /** The choice itself: patience from (boldness + attachment) / 2 against the fear of this threat; a negative margin is flight alone. */
+    /** The choice itself: continuously weighs attachment, boldness, child distance, danger proximity, geometry and fear. */
     private void decide(String cause, Fix threat, UUID who, long now, int trip) {
         var personality = carrier.life().personality();
-        int resolve = (personality.boldness() + personality.attachment()) / 2;
+        int boldness = personality.boldness();
+        int attachment = personality.attachment();
+        int resolve = (boldness + attachment) / 2;
         int fear = threat == null ? 0 : personality.fear(who);
         int margin = resolve - (30 + fear / 3);
-        boolean close = tooClose(threat);
-        boolean inReachNow = ours().isEmpty() && flightYoung().stream().anyMatch(child -> fetchable(child) && inReach(child)
-                && (trip <= 1 || purposeFor(child) == Purpose.RETRIEVE));
-        boolean grabNow = close && inReachNow;
-        // A reachable dependent is left sitting only by the coldest and most frightened; warm parents grab it along.
-        boolean gather = (margin >= 0 && (!close || grabNow))
-                || (inReachNow && !(resolve < 32 && fear >= 60) && margin >= -18);
+        var candidates = flightYoung().stream().filter(child -> fetchable(child)
+                && (trip <= 1 || purposeFor(child) == Purpose.RETRIEVE || missedYoung.contains(child.getUUID())))
+                .sorted(Comparator.comparingDouble(child -> FlightCarryMath.candidateOrder(carrier.distanceTo(child), needsCarry(child))))
+                .toList();
+        boolean gather;
+        long patience;
+        double score;
+        if (candidates.isEmpty()) {
+            gather = false;
+            score = 0;
+            patience = 0;
+        } else {
+            var nearest = candidates.get(0);
+            double childDist = carrier.distanceTo(nearest);
+            double dangerDist = threat == null ? 99.0 : threat.distance(carrier);
+            boolean behind = threat != null && FlightCarryMath.childBehindDanger(
+                    carrier.getX(), carrier.getZ(), nearest.getX(), nearest.getZ(), threat.at().x, threat.at().z);
+            boolean onWay = threat == null || FlightCarryMath.onFlightWay(
+                    carrier.getX(), carrier.getZ(), nearest.getX(), nearest.getZ(), threat.at().x, threat.at().z);
+            float harm = threat == null ? 0f : carrier.danger().offenseOf(who).strength();
+            var choice = FlightCarryMath.weighGather(new FlightCarryMath.Inputs(
+                    boldness, attachment, fear, childDist, dangerDist, behind, onWay, harm, threat == null, closingTicks(threat)));
+            gather = choice.gather();
+            score = choice.score();
+            patience = choice.patience();
+        }
         // A second trip is only made when she would gather again: it never plays the abandon beat twice.
         if (trip > 1 && !gather) return;
-        long patience = gather ? close ? GRAB_ALLOWANCE : Math.max(inReachNow ? GRAB_ALLOWANCE : 0, flightPatience(margin, threat)) : 0;
+        // Record any young that cannot be carried right now so they are called to run along with this flight.
+        followYoung.clear();
+        if (trip <= 1) missedYoung.clear();
+        for (var child : leftBehind()) {
+            if (!capable(child) && !child.isPassenger()) followYoung.add(child.getUUID());
+        }
         decidedFor = who;
         decidedAt = now;
-        GameplayLog.event(carrier, "family", "carry flight choice cause={} gather={} resolve={} fear={} margin={} patience={}",
-                cause, gather, resolve, fear, margin, patience);
+        GameplayLog.event(carrier, "family", "carry flight choice cause={} gather={} resolve={} fear={} margin={} score={} patience={} follow={}",
+                cause, gather, resolve, fear, margin, String.format(Locale.ROOT, "%.1f", score), patience, followYoung.size());
         flightThreat = threat != null;
         flightUntil = now + patience;
         childUntil = 0;
@@ -1875,13 +1906,6 @@ public final class ParentCarry {
         return (long) Math.max(0, (distance - IMMEDIATE_DANGER) / closing);
     }
 
-    /** How long this parent keeps starting new children: bold and attached parents longer, never past the threat's arrival. */
-    private long flightPatience(int margin, Fix threat) {
-        long cap = threat == null ? SHELTER_GATHER_TICKS : FLIGHT_MAX;
-        long patience = Math.min(cap, FLIGHT_BASE + (long) FLIGHT_PER_MARGIN * margin);
-        return Math.min(patience, closingTicks(threat));
-    }
-
     /**
      * True while this parent's threat flight is gathering and {@code child} is the one it is reaching for, or one it will still fetch
      * within its patience: the child stands still for the lift ({@link #bracingForPickup}), so the stand does not move away and nobody
@@ -1916,13 +1940,12 @@ public final class ParentCarry {
         if (lifting != null && level.getEntity(lifting) instanceof YukkuriEntity child) next = child;
         else {
             var fetchable = flightYoung().stream().filter(child -> fetchable(child)
-                    && (!close || inReach(child))
-                    && (trips <= 1 || purposeFor(child) == Purpose.RETRIEVE)).toList();
-            // The child being fetched stays the one until it is aboard or given up: the order of the others does not flip the target.
+                    && (ours().isEmpty() || !close || inReach(child))
+                    && (trips <= 1 || purposeFor(child) == Purpose.RETRIEVE || missedYoung.contains(child.getUUID()))).toList();
+            // The child being fetched stays the one until it is aboard or given up; two parents split nearest-first.
             next = fetchable.stream().filter(child -> child.getUUID().equals(flightTarget)).findFirst()
-                    .orElseGet(() -> fetchable.stream().min(Comparator.<YukkuriEntity>comparingDouble(ParentCarry::volume)
-                            .thenComparingDouble(child -> BodyAbility.of(child).walkSpeed())
-                            .thenComparingDouble(carrier::distanceToSqr)).orElse(null));
+                    .orElseGet(() -> fetchable.stream().min(Comparator.comparingDouble(
+                            child -> FlightCarryMath.candidateOrder(carrier.distanceTo(child), needsCarry(child)))).orElse(null));
         }
         if (next == null) { logNoCandidate(); return leaveBehind(threat); }
         double pace = BodyAbility.of(carrier).walkSpeed() * (flightThreat ? URGENT_GAIT : 1.1);
@@ -1930,7 +1953,8 @@ public final class ParentCarry {
         float heading = SurfaceApproach.yaw(carrier.position(), next.position());
         boolean fresh = !next.getUUID().equals(flightTarget);
         long turn = turnTicks(carrier, heading);
-        if (lifting == null && !close && closing < travel + turn) return leaveBehind(threat);
+        // Only abort for closing time on an extra detour while already carrying someone; otherwise snatch the first child in passing.
+        if (lifting == null && !ours().isEmpty() && !close && closing < travel + turn) return leaveBehind(threat);
         if (fresh) {
             if (now >= flightUntil) return leaveBehind(threat);
             flightTarget = next.getUUID();
@@ -1975,12 +1999,29 @@ public final class ParentCarry {
         if (!flightThreat || trips > 1) { closeGather(); return false; }
         var walkers = leftBehind();
         if (walkers.isEmpty()) { closeGather(); return false; }
+        for (var w : walkers) {
+            if (!followYoung.contains(w.getUUID())) followYoung.add(w.getUUID());
+            if (!missedYoung.contains(w.getUUID())) missedYoung.add(w.getUUID());
+            // Witness-only: refresh sight if visible right now, and mark this separation as happening in danger.
+            carrier.family().headcount().memory().look(w);
+            carrier.family().headcount().leftInDanger(w.getUUID());
+        }
         var personality = carrier.life().personality();
         int attachment = personality.attachment();
-        boolean calls = attachment >= CALLING_ATTACHMENT;
+        boolean calls = attachment >= CALLING_ATTACHMENT || !followYoung.isEmpty();
         String line = calls ? "protect_child_worry" : "protect_child_flee";
         var left = walkers.stream().min(Comparator.comparingDouble(carrier::distanceToSqr)).get();
         long hesitation = tooClose(threat) ? 0 : CALL_BASE_TICKS + attachment / CALL_PER_ATTACHMENT;
+        // If another parent right beside us is actively lifting a child, hold briefly with free hands between them and the danger.
+        if (ours().isEmpty() && shieldUntil == 0 && otherParentGathering() && threat != null && personality.boldness() + attachment >= 90) {
+            shieldUntil = carrier.level().getGameTime() + 30;
+        }
+        // Call the running-along young so they hear and sprint with the parent instead of scattering.
+        if (calls) {
+            for (var w : walkers) {
+                if (w.isAlive() && !w.isPassenger()) w.family().call().heardFlightCall(carrier);
+            }
+        }
         // A give-up beat (FaceRules.Tier.MEDIUM): the one this performance means to show, not a leftover alarm "surprise" the
         // same tier running underneath it. A legitimately refused repeat (a fresh struck reaction holds the face bound) must
         // not log a beat that never reaches the screen, so the beat is only noted when the performance actually shows it.
@@ -2101,23 +2142,58 @@ public final class ParentCarry {
             if (tickFlight(danger())) return;
             leg = Leg.RUN;
         }
+        if (shieldUntil > carrier.level().getGameTime() && ours().isEmpty() && otherParentGathering()) {
+            var threat = danger();
+            if (threat != null) {
+                SurfaceApproach.halt(carrier);
+                carrier.getLookControl().setLookAt(threat.at().x, threat.at().y + 1, threat.at().z, 30, 30);
+                return;
+            }
+        }
         if (leg == Leg.RUN && !tickRun()) return;
         if (leg == Leg.SET) tickSet();
         else if (leg == Leg.HIDE) tickHide();
     }
 
-    /** Run home with the young at the urgent gait on the shared Walk; at the nest (or where the way ends) the set-down begins. */
+    /** Run home with the young at the urgent gait (easing slightly for runners following behind); at the nest the set-down begins. */
     private boolean tickRun() {
         var all = ours();
-        if (all.isEmpty()) { end("nobody_aboard"); return false; }
+        if (all.isEmpty() && followYoung.isEmpty()) { end("nobody_aboard"); return false; }
+        if (all.isEmpty()) return runToRefuge();
         var home = destination(all.get(0));
-        if (home == null || overrun(all.get(0), home)) return runToRefuge();
-        if (!atHome(home) && !standReached()) walkHome(home, 1, URGENT_GAIT);
+        if (home == null || overrun(all.get(0), home) || carrier.danger().homeEvacuated()) return runToRefuge();
+        if (!atHome(home) && !standReached()) walkHome(home, 1, runPace());
         // A way that cannot be walked ends the trip here: the set-down below lowers the young at the best cover reached.
         if (giveUp == null && !atHome(home) && !standReached()) return false;
         leg = Leg.SET;
         setLogged = false;
         return true;
+    }
+
+    /** Escort pace matching any walking-along young in {@link #followYoung} when danger is not directly upon the parent. */
+    private double runPace() {
+        var threat = danger();
+        if (followYoung.isEmpty() || tooClose(threat) || !(carrier.level() instanceof ServerLevel sl)) return URGENT_GAIT;
+        double maxGap = 0;
+        double slowRatio = 1.0;
+        double selfSpeed = Math.max(0.05, BodyAbility.of(carrier).walkSpeed());
+        for (var id : followYoung) {
+            if (!(sl.getEntity(id) instanceof YukkuriEntity kid) || !kid.isAlive() || kid.isPassenger()) continue;
+            double gap = carrier.distanceTo(kid);
+            if (gap > 14) continue;
+            maxGap = Math.max(maxGap, gap);
+            slowRatio = Math.min(slowRatio, BodyAbility.of(kid).walkSpeed() / selfSpeed);
+        }
+        return FlightCarryMath.escortPace(URGENT_GAIT, maxGap, slowRatio);
+    }
+
+    private boolean otherParentGathering() {
+        if (!(carrier.level() instanceof ServerLevel sl)) return false;
+        for (var other : sl.getEntitiesOfClass(YukkuriEntity.class, carrier.getBoundingBox().inflate(6),
+                o -> o != carrier && o.isAlive() && o.family().adult() && o.family().carry().flightTarget != null)) {
+            if (other.family().partner() != null && other.family().partner().equals(carrier.getUUID())) return true;
+        }
+        return false;
     }
 
     /**
@@ -2177,7 +2253,7 @@ public final class ParentCarry {
         var motor = carrier.motor();
         if (motor.current() instanceof Walk && motor.owner() == owner) return;
         walkTo = refuge;
-        if (motor.run(owner, Walk.stand(refuge, URGENT_GAIT, REFUGE_ARRIVED))) return;
+        if (motor.run(owner, Walk.stand(refuge, runPace(), REFUGE_ARRIVED))) return;
         if (!(motor.refusal() instanceof Outcome.Blocked blocked)) return;
         giveUp = "refuge_unreachable";
         GameplayLog.event(carrier, "family", "carry refuge walk blocked stand={} reason={} detail={}", GameplayLog.at(refuge), blocked.reason(), blocked.detail());
@@ -2337,6 +2413,8 @@ public final class ParentCarry {
         homeless = false;
         refugeCover = false;
         openLegs = 0;
+        shieldUntil = 0;
+        followYoung.clear();
         // Ordinary drives (the response to the same danger, the panic's run) take over at once.
         carrier.status().reactions().threat().resume();
     }
@@ -2379,13 +2457,24 @@ public final class ParentCarry {
         return threat != null && (den == null || !den.holds(child)) && Vec3.atBottomCenterOf(home).distanceToSqr(threat.at()) <= 25;
     }
 
-    /** A walking child can follow a recognised parent moving clear of the same threat. */
+    /** A walking child can follow a recognised parent (up to 24 m) or an older fleeing sibling moving clear of the same threat. */
     public static YukkuriEntity flightEscort(YukkuriEntity child, Fix threat) {
         if (!dependentYoung(child)) return null;
         var level = (ServerLevel) child.level();
-        return level.getEntitiesOfClass(YukkuriEntity.class, child.getBoundingBox().inflate(12),
-                parent -> (threat == null || !parent.getUUID().equals(threat.id())) && parent.isAlive() && parent.family().careParentOf(child) && child.life().canRecognize(parent)
-                        && (threat == null || parent.position().distanceToSqr(threat.at()) > child.position().distanceToSqr(threat.at())))
+        var parent = level.getEntitiesOfClass(YukkuriEntity.class, child.getBoundingBox().inflate(24),
+                p -> (threat == null || !p.getUUID().equals(threat.id())) && p.isAlive() && p.family().careParentOf(child)
+                        && child.life().canRecognize(p)
+                        && (threat == null || p.family().carry().bound() || p.fleeing()
+                        || p.position().distanceToSqr(threat.at()) > child.position().distanceToSqr(threat.at())))
+                .stream().min(Comparator.comparingDouble(child::distanceToSqr)).orElse(null);
+        if (parent != null) return parent;
+        // Without a nearby parent, smaller young run along with an older sibling heading away.
+        return level.getEntitiesOfClass(YukkuriEntity.class, child.getBoundingBox().inflate(16),
+                s -> s != child && (threat == null || !s.getUUID().equals(threat.id())) && s.isAlive()
+                        && s.getBbWidth() > child.getBbWidth() * 1.15f && !s.family().adult()
+                        && (child.family().mother() != null && child.family().mother().equals(s.family().mother())
+                        || child.family().father() != null && child.family().father().equals(s.family().father()))
+                        && (threat == null || s.position().distanceToSqr(threat.at()) > child.position().distanceToSqr(threat.at())))
                 .stream().min(Comparator.comparingDouble(child::distanceToSqr)).orElse(null);
     }
 
@@ -2553,7 +2642,7 @@ public final class ParentCarry {
         var threat = carrier.status().reactions().threat().evidence();
         var person = carrier.person().fix();
         if (threat == null && person != null && person.perceived()
-                && (carrier.person().knowsHarm() || carrier.person().attitude() == PersonMath.Attitude.KEEP_OFF))
+                && (carrier.person().knowsHarm() || carrier.person().shunsPerceived()))
             threat = person;
         if (threat != null && !carrier.profile().dangerToYukkuri() && carrier.family().adult()
                 && FamilyLife.ordinaryLandFree(carrier) && !carrier.isOnFire()) {

@@ -321,13 +321,15 @@ public final class InteractionDispatch {
         reason=action.shears()?(operation.toolReady(false)?null:"busy"):held||handover?operation.heldRefusal(action):operation.startRefusal();
         if(reason!=null)return reason;
         if(action.shears()&&!player.getMainHandItem().is(Tags.Items.TOOLS_SHEAR))return "tool";
-        if(action==CareAction.ASK||action==CareAction.ASK_GOOD||action==CareAction.QUESTION||action==CareAction.ABANDON||action==CareAction.UNWRAP&&!target.leafSwaddle().worn()||action==CareAction.PRAISE||action.command()){
+        if(action==CareAction.ASK||action==CareAction.ASK_GOOD||action==CareAction.QUESTION||action==CareAction.ABANDON||action==CareAction.UNWRAP&&!target.leafSwaddle().worn()||action==CareAction.PRAISE||action==CareAction.ALLOW_EAT||action==CareAction.CMD_POINT||action.command()){
             if(!ownsPet(player,target))return "owner";
         }
         if(voiced&&!ownsPet(player,target))return "owner";
-        if((action==CareAction.ASK||action==CareAction.ASK_GOOD||action==CareAction.QUESTION||action.command())&&target.pet().busy())return OCCUPIED;
+        if((action==CareAction.ASK||action==CareAction.ASK_GOOD||action==CareAction.QUESTION||action==CareAction.CMD_POINT||action.command())&&target.pet().busy())return OCCUPIED;
         // The call is a mild sound: a wall softens it, a sleeper or a distant ear misses it, and the pet then gives no sign it was called.
         // A scold is loud: a sleeper hears it (it wakes), within its shorter carry and through a wall as softly as any sound.
+        // A body in drugged sleep cannot be woken by voice and must not be scolded while sleeping on.
+        if(action==CareAction.COLD&&target.life().isSleeping()&&!target.life().wakeableByVoice())return UNHEARD;
         boolean sleeper=action==CareAction.COLD&&target.life().wakeableByVoice();
         if(action==CareAction.COLD?(voiced||sleeper)&&!PetCommands.heardScold(target,player):voiced&&!PetCommands.heard(target,player))return UNHEARD;
 
@@ -339,14 +341,15 @@ public final class InteractionDispatch {
                     : life.hasUrgentNeed()||life.isSleeping()||life.mealTicks()>0?OCCUPIED:null;
             // A scold always gets through and breaks off leisure, sleep or eating (physical holds are checked above).
             case COLD -> null;
-            case PRAISE -> target.social().busyForTalk()&&!target.pet().care().habitWindow()?OCCUPIED:null;
+            case PRAISE -> target.social().busyForTalk()&&!target.pet().care().habitWindow()&&!target.pet().lessons().awaitingFeedback()?OCCUPIED:null;
+            case ALLOW_EAT -> target.life().waitingForServing()?null:"condition";
             // A body held on its back where it was laid (the roll's handover) is pinned to that ground spot, not free-standing on it.
             case ROLL, LAY_DOWN -> (target.onGround()||handover)&&operation.hasRoom()?null:"space";
             case SHOW_RUMP, LIE_COMMAND -> !personality.knowsWait()||personality.trust(player.getUUID())<BondLevels.TRUST_FAMILIAR?"command"
                     : target.isPanicking()?"fear":life.isSleeping()||life.sedated()?OCCUPIED:!operation.hasRoom()&&action==CareAction.LIE_COMMAND?"space":null;
             case TAKE_ACCESSORY -> life.hasAccessory() || target.headwear().reassembling() || life.custody().junk() != null ? null : "accessory";
             case CUT_ACCESSORY -> life.hasAccessory()||target.headwear().reassembling()?null:"accessory";
-            case CMD_COME, CMD_FOLLOW, CMD_STAY, CMD_NEST -> null;
+            case CMD_COME, CMD_FOLLOW, CMD_STAY, CMD_NEST, CMD_POINT -> null;
             case CMD_FREE -> target.pet().care().commands().active()?null:"no_command";
             case ASK -> target.pet().care().canAsk()?null:target.isPanicking()?PANIC:OCCUPIED;
             case ASK_GOOD, QUESTION -> target.pet().care().canAsk()||target.pet().conscience().secretActBy(player)?null

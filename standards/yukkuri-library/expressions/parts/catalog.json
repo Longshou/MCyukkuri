@@ -2021,10 +2021,11 @@
    ],
    "fits": [
     "dazed",
-    "sorrow"
+    "sorrow",
+    "exhausted"
    ],
    "intensity": [
-    2,
+    1,
     3
    ],
    "forbid": [
@@ -2230,11 +2231,12 @@
     "b07b7d092167f46075f6"
    ],
    "fits": [
-    "sleepy"
+    "sleepy",
+    "exhausted"
    ],
    "intensity": [
     1,
-    1
+    3
    ],
    "forbid": [
     "dead",
@@ -2246,7 +2248,7 @@
     "terror",
     "threat"
    ],
-   "desc": "tall narrow vertical oval open mouth; reads as beginning a yawn"
+   "desc": "tall narrow vertical oval open mouth; reads as beginning a yawn; also the standard mouth of a body out of breath (winded_*), its other beat is mouth.small_slack_open"
   },
   "mouth.yawn_peak": {
    "slot": "mouth",
@@ -3358,11 +3360,12 @@
    ],
    "fits": [
     "affection",
-    "relief"
+    "relief",
+    "exhausted"
    ],
    "intensity": [
     1,
-    1
+    2
    ],
    "forbid": [
     "asleep",

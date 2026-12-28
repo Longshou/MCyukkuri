@@ -67,7 +67,9 @@ public final class DialogueAudio {
         private final int sequence;
         private final long soundEnd;
         Voice(YukkuriEntity source, String sound) {
-            super(ModSounds.event(sound), SoundSource.NEUTRAL, .75f * VoiceScale.volume(source), VoiceScale.pitch(source),
+            super(ModSounds.event(sound), SoundSource.NEUTRAL,
+                    .75f * VoiceScale.volume(source) * (source.speechMuffled() ? .45f : 1f),
+                    VoiceScale.pitch(source) * (source.speechMuffled() ? .88f : 1f),
                     source, source.getRandom().nextLong());
             this.owner = source; this.sequence = owner.speechSequence();
             // Lower pitch lengthens a clip; a new speech sequence still interrupts it immediately.
