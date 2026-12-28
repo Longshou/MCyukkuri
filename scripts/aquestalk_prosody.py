@@ -114,6 +114,7 @@ KANJI_READINGS = (
 
 SLEEPY_EVENTS = {'sleep', 'lane_blocked_sleep', 'spray_drowsy', 'greet_sleepy', 'greet_exhausted'}
 URGENT_EVENTS = {
+    'kin_held_fear', 'held_call',
     'afraid', 'watch_startle', 'wounded', 'hurt', 'hurt_flee', 'hurt_freeze', 'hurt_plea', 'hurt_tame_plea',
     'thunder', 'dying', 'dying_kin', 'kin_dying', 'sole_burned', 'boat_rock_startle',
     'house_startled', 'lead_alarm', 'rapem_alarm', 'rapem_flee', 'rapem_victim',
@@ -135,6 +136,7 @@ URGENT_EVENTS = {
     'greet_afraid', 'greet_beaten', 'greet_hurt', 'greet_mouth_full',
 }
 ANGRY_EVENTS = {
+    'kin_held_scold', 'kin_held_ram',
     'fume', 'puff', 'food_complain', 'food_grudge', 'food_spit', 'beg_curse', 'beg_grudge',
     'beg_refuse', 'beg_robbed', 'child_curse_parent', 'driven_curse', 'protect_angered',
     'protect_taunt', 'predator_defy', 'hurt_defy', 'doll_snatch_defy', 'basket_refuse_defiant',
@@ -158,6 +160,7 @@ ANGRY_EVENTS = {
     'greet_angry', 'greet_bothered', 'greet_after_resent', 'renamed_protest',
 }
 SAD_EVENTS = {
+    'kin_held_plead', 'kin_held_weep', 'held_spent', 'kin_held_creep', 'kin_held_follow',
     'hungry', 'famine', 'cold', 'mourn_miss', 'mourn_recall', 'mourn_sob', 'mourn_sob_cold', 'family_died',
     'farewell_cry', 'farewell_say_teary', 'drive_child_tearful', 'driven_farewell',
     'sever_plea', 'sever_grievance', 'sever_farewell', 'sever_look_back',

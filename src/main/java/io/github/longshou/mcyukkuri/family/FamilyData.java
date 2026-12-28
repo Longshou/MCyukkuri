@@ -557,6 +557,29 @@ public final class FamilyData extends SavedData {
                     && (!acknowledgesChild(parent,a.id)||!acknowledgesChild(parent,b.id))) return true;
         return false;
     }
+    /** Positions of active unhatched eggs belonging to {@code parent} in {@code level}. */
+    public List<BlockPos> activeEggPositions(ServerLevel level, UUID parent) {
+        var out = new ArrayList<BlockPos>();
+        for (var brood : broods.values()) {
+            if (brood.kind != BirthKind.EGG || brood.cancelled || brood.complete()
+                    || !parent.equals(brood.mother) && !parent.equals(brood.father)) continue;
+            for (var child : brood.children) {
+                if (child.born || child.eggLost) continue;
+                var pos = child.eggManaged && child.eggNest != null ? child.eggNest : brood.anchor;
+                if (pos != null && pos.dimension().equals(level.dimension())) out.add(pos.pos());
+            }
+        }
+        return out;
+    }
+    /** True when the two share a non-severed parent and neither is a recorded parent of the other. */
+    public boolean siblingOf(UUID first, UUID second) {
+        Person a = people.get(first), b = people.get(second);
+        if (a == null || b == null) return false;
+        boolean direct = first.equals(b.mother) || first.equals(b.father) || second.equals(a.mother) || second.equals(a.father);
+        boolean shares = a.mother != null && (a.mother.equals(b.mother) || a.mother.equals(b.father))
+                || a.father != null && (a.father.equals(b.mother) || a.father.equals(b.father));
+        return HeldCourse.isSibling(first.equals(second), shares, direct, sharedParentSevered(a, b), false);
+    }
     public boolean socialKin(UUID first, UUID second) {
         if (first.equals(second)) return true;
         Person a=people.get(first), b=people.get(second);
