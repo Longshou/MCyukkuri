@@ -353,10 +353,14 @@ public final class Sanction {
             what = food ? "snatch_food" : transferred ? "snatch_treasure" : "snatch_failed";
         } else if (mayBite() && !hasDamaged(target)) {
             float before = target.getHealth();
-            boolean accepted = target.hurtBiteWound(level.damageSources().mobAttack(entity), BITE);
+            var outcome = target.hurtBiteWoundResult(level.damageSources().mobAttack(entity), BITE);
             if (target == null) return;
-            damageAccepted = accepted;
-            if (accepted && target.getHealth() < before) {
+            var step = ShellLife.sanctionStep(outcome.accepted(), outcome.shell(), before - target.getHealth());
+            damageAccepted = step == ShellLife.SanctionStep.BODY_BITE;
+            if (step == ShellLife.SanctionStep.SHELL_PUSH) {
+                recordDamage(target);
+                what = "push";
+            } else if (step == ShellLife.SanctionStep.BODY_BITE) {
                 recordDamage(target);
                 target.life().personality().bulliedBy(entity.life().personality());
                 if (target.life().hasAccessory() && !target.headwear().isShell() && entity.getRandom().nextInt(3) == 0) target.headwear().harm(1, "sanction", false);

@@ -716,8 +716,9 @@ public final class ThreatReaction {
             response.clear("struck");
             if (actor != null) y.setLastHurtByMob(actor);
             if (human) y.mind().feeling().frightened(EmotionCourse.FIRM_FRIGHT);
-            y.setPanicTicks(112);
-            y.shellRetraction().tick(112);
+            int hold = y.shellRetraction().struckHold(112);
+            y.setPanicTicks(hold);
+            y.shellRetraction().tick(hold);
             return;
         }
         if (dazed && !homeResponse) {

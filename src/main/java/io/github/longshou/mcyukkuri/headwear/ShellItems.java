@@ -4,9 +4,12 @@ import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
@@ -38,6 +41,25 @@ public final class ShellItems {
                 || source.is(DamageTypes.MOB_ATTACK_NO_AGGRO) || source.is(DamageTypes.FALLING_ANVIL)
                 || source.is(DamageTypes.FALLING_BLOCK) || source.is(DamageTypes.FALLING_STALACTITE)
                 || source.is(DamageTypes.FLY_INTO_WALL);
+    }
+
+    /** Server handler for attacking a dropped shell via {@code HandPayload.StrikeShell} or {@code ShellItemAttackMixin}. */
+    public static void strike(ServerPlayer player, int entityId) {
+        if (player.level().getEntity(entityId) instanceof ItemEntity item) strike(player, item);
+    }
+
+    /** Applies a melee blow to a lying {@code marisa_shell} with vanilla reach, border and attack-strength checks. */
+    public static void strike(ServerPlayer player, ItemEntity item) {
+        if (player == null || item == null || item.isRemoved() || !isShellItem(item) || player.isSpectator()) return;
+        var level = player.serverLevel();
+        if (!level.getWorldBorder().isWithinBounds(item.blockPosition())) return;
+        if (!player.canInteractWithEntity(item.getBoundingBox(), 1.0)) return;
+        if (!player.getItemInHand(InteractionHand.MAIN_HAND).isItemEnabled(level.enabledFeatures())) return;
+        float base = (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE);
+        float scale = player.getAttackStrengthScale(0.5f);
+        float amount = base * (0.2f + scale * scale * 0.8f);
+        player.resetAttackStrengthTicker();
+        item.hurt(player.damageSources().playerAttack(player), amount);
     }
 
     /** Handles {@code ItemEntity#hurt} for {@code marisa_shell}; returns null when vanilla should proceed (e.g. void/kill). */

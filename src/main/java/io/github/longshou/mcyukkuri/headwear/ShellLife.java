@@ -27,8 +27,53 @@ public final class ShellLife {
 
     public record HitResult(float life, int beforeGrade, int afterGrade, boolean shattered) {}
     public record MendResult(float life, float progress, int beforeGrade, int afterGrade, boolean mended) {}
+    public enum BlowKind { PROJECTILE, EXPLOSION, MELEE, IMPACT, CONTACT, OTHER }
+    public enum RayOrigin { PROJECTILE, SOURCE_POSITION, ATTACKER_EYE, FALLBACK }
+    public enum SanctionStep { SHELL_PUSH, BODY_BITE, FALLBACK_PUSH }
 
     private ShellLife() {}
+
+    /** Whether a blow candidate should be ray-tested against the worn shell instead of going straight to the body. */
+    public static boolean shellTakesBlow(boolean hasShell, boolean waterborne, boolean flick, boolean directional) {
+        return hasShell && !waterborne && !flick && directional;
+    }
+
+    /** Only directional physical blows can meet the shell; directionless contact hazards (cactus, bush, stalagmite) hurt the body. */
+    public static boolean isDirectionalBlow(BlowKind kind) {
+        return kind == BlowKind.PROJECTILE || kind == BlowKind.EXPLOSION
+                || kind == BlowKind.MELEE || kind == BlowKind.IMPACT;
+    }
+
+    /** Choose the origin of a wound/shell ray so explosions radiate from the blast center even with a living causer. */
+    public static RayOrigin pickRayOrigin(boolean projectile, boolean explosion, boolean hasSourcePos, boolean hasLivingAttacker) {
+        if (projectile) return RayOrigin.PROJECTILE;
+        if (explosion && hasSourcePos) return RayOrigin.SOURCE_POSITION;
+        if (hasLivingAttacker) return RayOrigin.ATTACKER_EYE;
+        return RayOrigin.FALLBACK;
+    }
+
+    /** Whether a struck-beat visual should mark a wound (never when caught by the shell or from a forehead flick). */
+    public static boolean marksWound(boolean onShell, float loss, boolean flick) {
+        return !onShell && loss > 0f && !flick;
+    }
+
+    /** Retraction hold ticks in ThreatReaction: preserve character-shifted shell knock duration when struck on the shell. */
+    public static int shellStruckHold(boolean knockedThisTick, int knockTicks, int defaultTicks, int currentPanic) {
+        int hold = knockedThisTick ? Math.max(1, knockTicks) : defaultTicks;
+        return Math.max(currentPanic, hold);
+    }
+
+    /** Map a sanction bite outcome to a single non-doubled step so shell hits record damage and frighten without biting twice. */
+    public static SanctionStep sanctionStep(boolean accepted, boolean onShell, float healthLoss) {
+        if (onShell) return SanctionStep.SHELL_PUSH;
+        if (accepted && healthLoss > 0f) return SanctionStep.BODY_BITE;
+        return SanctionStep.FALLBACK_PUSH;
+    }
+
+    /** A friendly sumo tap only turns into a quarrel when the loser's body actually lost health. */
+    public static boolean sumoTriggersQuarrel(boolean accepted, boolean onShell, float healthLoss) {
+        return accepted && !onShell && healthLoss > 0f;
+    }
 
     /** Maximum shell life from growth scale (relative to adult) and age factor (0 baby, 0.5 juvenile, 1 adult). */
     public static float maxLife(float growthScale, float ageFactor) {

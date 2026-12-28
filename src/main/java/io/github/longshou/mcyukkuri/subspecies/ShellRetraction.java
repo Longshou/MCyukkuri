@@ -18,6 +18,8 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -35,6 +37,8 @@ public final class ShellRetraction {
     private final YukkuriEntity entity;
     private int frame = -1;
     private long lastTick = Long.MIN_VALUE;
+    private long lastKnockTick = Long.MIN_VALUE;
+    private int lastKnockTicks;
 
     /** World-space result of testing a blow/shove ray against the posed shell and body meshes. */
     public record ShellHit(ShellHitGeometry.Target target, Vec3 point, Vec3 normal) {
@@ -98,17 +102,26 @@ public final class ShellRetraction {
         return outward < RISE ? INSIDE/2 : Math.round((END-outward)*INSIDE/2f/(END-RISE));
     }
 
-    /** Directional physical blows, projectiles and contacts tested against the shell vs body geometry. */
+    /** Classify a damage source so directionless contact hazards (cactus, berry bush, stalagmite) stay on the body. */
+    public static ShellLife.BlowKind classifyBlow(DamageSource source, BodyHit.Kind kind) {
+        if (kind == BodyHit.Kind.INTERNAL || kind == BodyHit.Kind.TERMINAL || kind == BodyHit.Kind.ATTACHMENT) return ShellLife.BlowKind.OTHER;
+        if (InjuryModel.attrition(source) || InjuryModel.underfoot(source) || YukkuriLife.isWaterDamage(source)) return ShellLife.BlowKind.OTHER;
+        if (source.is(DamageTypeTags.IS_DROWNING) || source.is(DamageTypeTags.IS_FIRE) || source.is(DamageTypeTags.IS_FALL)) return ShellLife.BlowKind.OTHER;
+        if (source.is(DamageTypeTags.IS_PROJECTILE)) return ShellLife.BlowKind.PROJECTILE;
+        if (source.is(DamageTypeTags.IS_EXPLOSION)) return ShellLife.BlowKind.EXPLOSION;
+        if (source.is(DamageTypes.PLAYER_ATTACK) || source.is(DamageTypes.MOB_ATTACK) || source.is(DamageTypes.MOB_ATTACK_NO_AGGRO))
+            return ShellLife.BlowKind.MELEE;
+        if (source.is(DamageTypes.FLY_INTO_WALL) || source.is(DamageTypes.FALLING_BLOCK)
+                || source.is(DamageTypes.FALLING_ANVIL) || source.is(DamageTypes.FALLING_STALACTITE))
+            return ShellLife.BlowKind.IMPACT;
+        if (source.is(DamageTypes.CACTUS) || source.is(DamageTypes.SWEET_BERRY_BUSH) || source.is(DamageTypes.STALAGMITE))
+            return ShellLife.BlowKind.CONTACT;
+        return ShellLife.BlowKind.OTHER;
+    }
+
+    /** Directional physical blows and projectiles tested against the shell vs body geometry. */
     public boolean isDirectionalBlow(DamageSource source, BodyHit.Kind kind) {
-        if (kind == BodyHit.Kind.INTERNAL || kind == BodyHit.Kind.TERMINAL || kind == BodyHit.Kind.ATTACHMENT) return false;
-        if (InjuryModel.attrition(source) || InjuryModel.underfoot(source) || YukkuriLife.isWaterDamage(source)) return false;
-        if (source.is(DamageTypeTags.IS_DROWNING) || source.is(DamageTypeTags.IS_FIRE) || source.is(DamageTypeTags.IS_FALL)) return false;
-        return source.is(DamageTypeTags.IS_PROJECTILE) || source.is(DamageTypeTags.IS_EXPLOSION)
-                || source.is(DamageTypes.PLAYER_ATTACK) || source.is(DamageTypes.MOB_ATTACK) || source.is(DamageTypes.MOB_ATTACK_NO_AGGRO)
-                || source.is(DamageTypes.FLY_INTO_WALL) || source.is(DamageTypes.FALLING_BLOCK)
-                || source.is(DamageTypes.FALLING_ANVIL) || source.is(DamageTypes.FALLING_STALACTITE)
-                || source.is(DamageTypes.STALAGMITE) || source.is(DamageTypes.CACTUS)
-                || source.is(DamageTypes.SWEET_BERRY_BUSH);
+        return ShellLife.isDirectionalBlow(classifyBlow(source, kind));
     }
 
     /** Test a damage source's ray against the posed shell and body skin meshes. */
@@ -134,6 +147,8 @@ public final class ShellRetraction {
     }
 
     private ShellHit castModelRay(Vector3f origin, Vector3f direction, Matrix4f[] pose, Matrix4f toWorld, boolean centerFallback) {
+        if (!Float.isFinite(direction.x) || !Float.isFinite(direction.y) || !Float.isFinite(direction.z) || direction.lengthSquared() < 1e-8f)
+            return ShellHit.MISS;
         var mesh = WoundSurface.get(entity.subspecies().assetId());
         int shellBone = mesh.boneIndex("shell");
         if (shellBone < 0 || shellBone >= pose.length) return ShellHit.MISS;
@@ -165,30 +180,50 @@ public final class ShellRetraction {
         return new ShellHit(pick, null, null);
     }
 
-    /** Called when a shove lands against this individual: damages only the shell if the shove meets the shell first. */
+    /** Called when a standalone shove lands against this individual: passes the same hurt gates and damages only the shell if met first. */
     public boolean shoved(LivingEntity pusher, double strength) {
-        if (entity.level().isClientSide || !hasShell() || pusher == null || pusher == entity || !Double.isFinite(strength) || strength <= 0) return false;
+        if (entity.level().isClientSide || !hasShell() || entity.headwear().waterborne() || pusher == null || pusher == entity || !Double.isFinite(strength) || strength <= 0) return false;
         var hit = hitTestShove(pusher);
         if (hit.target() != ShellHitGeometry.Target.SHELL) return false;
         float amount = ShellLife.shoveDamage(strength);
+        var source = entity.damageSources().mobAttack(pusher);
+        if (entity.isInvulnerableTo(source) || entity.isDeadOrDying()) return false;
+        var container = new DamageContainer(source, amount);
+        if (CommonHooks.onEntityIncomingDamage(entity, container)) return false;
+        amount = container.getNewDamage();
+        if (!Float.isFinite(amount) || amount <= 0f) return false;
         if (!entity.headwear().damageShell(amount, pusher, hit.point(), hit.normal(), null)) return false;
         if (entity.life().hasAccessory()) knocked(pusher, amount, entity.headwear().damage());
         return true;
     }
 
+    /** Shell-only shake and retraction used inside {@code YukkuriDamage} (which already startles, wakes and sets lastHurtByMob). */
+    public int shakeAndRetract(float amount, int grade) {
+        if (entity.level().isClientSide || !hasShell() || !entity.isAlive()) return 0;
+        var p = entity.life().personality();
+        entity.triggerShellShake(ShellLife.shakeTicks(p.boldness(), p.selfControl(), amount));
+        int fright = ShellLife.retractTicks(p.boldness(), p.selfControl(), amount, grade);
+        lastKnockTick = entity.level().getGameTime();
+        lastKnockTicks = fright;
+        entity.setPanicTicks(Math.max(entity.panicTicks(), fright));
+        if (available()) tick(entity.panicTicks());
+        return fright;
+    }
+
+    /** Hold ticks for {@code ThreatReaction.struck}: preserves a character-shifted shell knock from this tick. */
+    public int struckHold(int defaultTicks) {
+        return ShellLife.shellStruckHold(lastKnockTick == entity.level().getGameTime(), lastKnockTicks, defaultTicks, entity.panicTicks());
+    }
+
     /**
-     * She inside was NOT hurt, only her shell was struck: startle, wake if asleep, shake the shell and draw in
-     * for a length shaped by her boldness, self-control, blow force and shell crack grade.
+     * She inside was NOT hurt, only her shell was struck outside {@code YukkuriDamage}: startle, wake if asleep, shake the shell
+     * and draw in for a length shaped by her boldness, self-control, blow force and shell crack grade.
      */
     public void knocked(LivingEntity attacker, float amount, int grade) {
         if (entity.level().isClientSide || !hasShell() || !entity.isAlive()) return;
         entity.mind().startle();
         if (attacker != null) entity.setLastHurtByMob(attacker);
         entity.life().wakeForStrike(attacker, amount, entity.getMaxHealth());
-        var p = entity.life().personality();
-        entity.triggerShellShake(ShellLife.shakeTicks(p.boldness(), p.selfControl(), amount));
-        int fright = ShellLife.retractTicks(p.boldness(), p.selfControl(), amount, grade);
-        entity.setPanicTicks(Math.max(entity.panicTicks(), fright));
-        if (available()) tick(entity.panicTicks());
+        shakeAndRetract(amount, grade);
     }
 }

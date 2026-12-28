@@ -444,7 +444,7 @@ public final class Headwear implements MotorOwner {
     }
     /** Worn while the water carries the owner: immersed in it, or riding a hull that floats on it. On land, in a nest or on a
      *  dry floor the shared accessory rules apply untouched. */
-    private boolean waterborne() {
+    public boolean waterborne() {
         return entity.isInWaterOrBubble() || entity.getVehicle() instanceof PlacedHatEntity hat && hat.afloat();
     }
     /** Apply impact wear. The struck response owns the victim's face and voice. */
@@ -482,11 +482,8 @@ public final class Headwear implements MotorOwner {
      * @return true when a blow landed on the worn shell (whether it cracked or shattered); false if ignored.
      */
     public boolean damageShell(float amount, LivingEntity attacker, Vec3 hitAt, Vec3 normal, DamageSource source) {
-        if (entity.level().isClientSide || !isShell() || !entity.life().hasAccessory() || !Float.isFinite(amount) || amount <= 0f) return false;
-        long now = entity.level().getGameTime();
-        boolean contact = source != null && (source.is(DamageTypes.CACTUS) || source.is(DamageTypes.SWEET_BERRY_BUSH));
-        if (contact && now - lastShellHitTick < 10L) return false;
-        lastShellHitTick = now;
+        if (entity.level().isClientSide || !isShell() || !entity.life().hasAccessory() || waterborne() || !Float.isFinite(amount) || amount <= 0f) return false;
+        lastShellHitTick = entity.level().getGameTime();
         ensureShellLife();
         float before = shellLife;
         var res = ShellLife.hit(shellLife, shellMaxLife, amount);

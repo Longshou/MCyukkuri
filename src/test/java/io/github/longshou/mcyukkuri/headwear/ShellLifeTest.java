@@ -115,6 +115,64 @@ final class ShellLifeTest {
         assertTrue(ShellLife.shoveDamage(0.55) > ShellLife.shoveDamage(0.20));
     }
 
+    @Test
+    void shellPipelinePreservesCharacterHoldAndSuppressesWoundFace() {
+        // Point 2: shell hit keeps character-shifted retract hold (never forced down to 112), never shortens a longer panic,
+        // and never marks the struck beat as a wound.
+        int bold = ShellLife.retractTicks(85f, 80f, 1f, 0);
+        int timid = ShellLife.retractTicks(15f, 20f, 1f, 0);
+        assertEquals(bold, ShellLife.shellStruckHold(true, bold, 112, 0));
+        assertEquals(timid, ShellLife.shellStruckHold(true, timid, 112, 0));
+        assertEquals(112, ShellLife.shellStruckHold(false, bold, 112, 0));
+        assertEquals(200, ShellLife.shellStruckHold(true, bold, 112, 200));
+
+        assertFalse(ShellLife.marksWound(true, 4f, false));
+        assertFalse(ShellLife.marksWound(false, 0.5f, true));
+        assertFalse(ShellLife.marksWound(false, 0f, false));
+        assertTrue(ShellLife.marksWound(false, 2f, false));
+    }
+
+    @Test
+    void waterborneAndForeheadFlickBypassShell() {
+        // Points 4 & 6: water/floating-hat wearers and forehead flicks always bypass the shell.
+        assertTrue(ShellLife.shellTakesBlow(true, false, false, true));
+        assertFalse(ShellLife.shellTakesBlow(false, false, false, true));
+        assertFalse(ShellLife.shellTakesBlow(true, true, false, true));
+        assertFalse(ShellLife.shellTakesBlow(true, false, true, true));
+        assertFalse(ShellLife.shellTakesBlow(true, false, false, false));
+    }
+
+    @Test
+    void sanctionAndSumoSeparateShellHitFromBodyBiteOrRefusal() {
+        // Point 5: a shell hit becomes one SHELL_PUSH (no second shove, no bite); sumo stays friendly on shell hit.
+        assertEquals(ShellLife.SanctionStep.SHELL_PUSH, ShellLife.sanctionStep(true, true, 0f));
+        assertEquals(ShellLife.SanctionStep.BODY_BITE, ShellLife.sanctionStep(true, false, 1f));
+        assertEquals(ShellLife.SanctionStep.FALLBACK_PUSH, ShellLife.sanctionStep(false, false, 0f));
+        assertEquals(ShellLife.SanctionStep.FALLBACK_PUSH, ShellLife.sanctionStep(true, false, 0f));
+
+        assertFalse(ShellLife.sumoTriggersQuarrel(true, true, 0f));
+        assertFalse(ShellLife.sumoTriggersQuarrel(true, false, 0f));
+        assertFalse(ShellLife.sumoTriggersQuarrel(false, false, 1f));
+        assertTrue(ShellLife.sumoTriggersQuarrel(true, false, 1f));
+    }
+
+    @Test
+    void contactHazardsStayOnBodyAndExplosionsUseBlastOrigin() {
+        // Point 7: directionless contact hazards do not meet the shell; explosions cast from sourcePosition even with a living causer.
+        assertTrue(ShellLife.isDirectionalBlow(ShellLife.BlowKind.PROJECTILE));
+        assertTrue(ShellLife.isDirectionalBlow(ShellLife.BlowKind.EXPLOSION));
+        assertTrue(ShellLife.isDirectionalBlow(ShellLife.BlowKind.MELEE));
+        assertTrue(ShellLife.isDirectionalBlow(ShellLife.BlowKind.IMPACT));
+        assertFalse(ShellLife.isDirectionalBlow(ShellLife.BlowKind.CONTACT));
+        assertFalse(ShellLife.isDirectionalBlow(ShellLife.BlowKind.OTHER));
+
+        assertEquals(ShellLife.RayOrigin.PROJECTILE, ShellLife.pickRayOrigin(true, false, true, true));
+        assertEquals(ShellLife.RayOrigin.SOURCE_POSITION, ShellLife.pickRayOrigin(false, true, true, true));
+        assertEquals(ShellLife.RayOrigin.ATTACKER_EYE, ShellLife.pickRayOrigin(false, true, false, true));
+        assertEquals(ShellLife.RayOrigin.ATTACKER_EYE, ShellLife.pickRayOrigin(false, false, false, true));
+        assertEquals(ShellLife.RayOrigin.FALLBACK, ShellLife.pickRayOrigin(false, false, false, false));
+    }
+
     private static int ticksToNextGrade(float startLife, float max, float rate) {
         float progress = 0f;
         for (int t = 1; t <= 200_000; t++) {
