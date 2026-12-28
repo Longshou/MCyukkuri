@@ -604,7 +604,6 @@ public final class ForageTrip extends DriveGoal {
                 // From inside the burrow the straight line to the meadow runs through the hill: walk out of the mouth first.
                 // Once out, latch leftHome so turning toward the meadow never paces back and forth across the doorway.
                 if (!hunting) {
-                    if (home.holds(entity)) leftHome = false;
                     if (!leftHome) {
                         if (ForageExit.needsExitWalk(hunting, leftHome, leavingHome(home))) {
                             travel(outside(home), () -> !leavingHome(home));
