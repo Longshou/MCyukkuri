@@ -124,7 +124,7 @@ class DangerLedgerTest {
         AtomicLong clock = new AtomicLong(100L);
         DangerLedger mem = new DangerLedger(clock::get, () -> 50, () -> 25, () -> 75);
         assertFalse(mem.hasHarm(null));
-        assertTrue(mem.hideTicks(null, false, true, false) < DangerMath.MIN_HARM_HIDE);
+        assertEquals(290, mem.hideTicks(null, false, true, false), "boldness=25 with no actor uses brief warning hide");
         mem.recordSighting(HUMAN, SourceKind.HUMAN, 4, 64, 0, 160, id -> false);
         assertFalse(mem.hasHarm(HUMAN), "non-harm sighting/warning must not report harm");
         assertEquals(290, mem.hideTicks(HUMAN, false, true, false), "boldness=25 warning hides 290 ticks");
