@@ -89,7 +89,7 @@ final class Cruise implements Intent {
             if (behind == null) waitedFor = null;
             var route = Waters.route(hat, goal);
             Waters.log(hat, owner, goal, route, id());
-            if (!route.isEmpty()) return List.of(() -> new Step.Do(new Paddle(Waters.leg(route), ARRIVE)));
+            if (!route.isEmpty()) return List.of(() -> new Step.Do(new Paddle(Waters.leg(hat, route), ARRIVE)));
             goal = null;
         }
         if (goal == null && danger != null) {

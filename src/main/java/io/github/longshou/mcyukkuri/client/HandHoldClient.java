@@ -2,8 +2,10 @@ package io.github.longshou.mcyukkuri.client;
 
 import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.interaction.HandClickRules;
 import io.github.longshou.mcyukkuri.interaction.HandHold;
 import io.github.longshou.mcyukkuri.interaction.HandHold.Lasting;
+import io.github.longshou.mcyukkuri.interaction.WheelService;
 import io.github.longshou.mcyukkuri.network.HandPayload;
 import java.util.HashMap;
 import java.util.Locale;
@@ -12,7 +14,30 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.level.block.AnvilBlock;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.BellBlock;
+import net.minecraft.world.level.block.ButtonBlock;
+import net.minecraft.world.level.block.CakeBlock;
+import net.minecraft.world.level.block.CartographyTableBlock;
+import net.minecraft.world.level.block.ComposterBlock;
+import net.minecraft.world.level.block.CraftingTableBlock;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.EnchantingTableBlock;
+import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.GrindstoneBlock;
+import net.minecraft.world.level.block.LeverBlock;
+import net.minecraft.world.level.block.LoomBlock;
+import net.minecraft.world.level.block.NoteBlock;
+import net.minecraft.world.level.block.RespawnAnchorBlock;
+import net.minecraft.world.level.block.SmithingTableBlock;
+import net.minecraft.world.level.block.StonecutterBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
@@ -88,11 +113,43 @@ final class HandHoldClient {
         }
         if (spent) return;
         var ends = hand != null ? hand : commanded();
-        if (ends == null) return;
+        boolean mainHand = event.getHand() == InteractionHand.MAIN_HAND;
+        var mc = Minecraft.getInstance();
+        var player = mc.player;
+        boolean bothEmpty = player != null && player.getMainHandItem().isEmpty() && player.getOffhandItem().isEmpty();
+        var from = player == null ? null : player.getEyePosition();
+        var hit = ends == null && mainHand && bothEmpty && player != null && mc.level != null ? CareWheelClient.pickHit(mc) : null;
+        double entityDist = hit == null || from == null ? Double.POSITIVE_INFINITY : hit.getLocation().distanceTo(from);
+        boolean usableBlock = false;
+        double blockDist = Double.POSITIVE_INFINITY;
+        if (mc.hitResult instanceof BlockHitResult blockHit && mc.level != null && from != null) {
+            blockDist = blockHit.getLocation().distanceTo(from);
+            usableBlock = isUsableBlock(mc.level, blockHit.getBlockPos());
+        }
+        double entityReach = player == null ? 0 : player.entityInteractionRange();
+        var choice = HandClickRules.emptyUse(hand != null, ends != null, mainHand, bothEmpty,
+                usableBlock, entityDist, blockDist, entityReach, WheelService.VOICE);
+        if (choice == HandClickRules.EmptyUse.NONE) return;
+        if (choice == HandClickRules.EmptyUse.GREET && mc.hitResult instanceof EntityHitResult) return;
         event.setCanceled(true);
         event.setSwingHand(false);
         spent = true;
-        send(ends, HandHold.Act.END);
+        if (choice == HandClickRules.EmptyUse.END) send(ends, HandHold.Act.END);
+        else PacketDistributor.sendToServer(new HandPayload.Shout(hit.getEntity().getId()));
+    }
+
+    private static boolean isUsableBlock(ClientLevel level, BlockPos pos) {
+        if (level.getBlockEntity(pos) != null) return true;
+        var state = level.getBlockState(pos);
+        if (state.getMenuProvider(level, pos) != null) return true;
+        var block = state.getBlock();
+        return block instanceof DoorBlock || block instanceof TrapDoorBlock || block instanceof FenceGateBlock
+                || block instanceof BedBlock || block instanceof ButtonBlock || block instanceof LeverBlock
+                || block instanceof CraftingTableBlock || block instanceof AnvilBlock || block instanceof BellBlock
+                || block instanceof NoteBlock || block instanceof CakeBlock || block instanceof ComposterBlock
+                || block instanceof RespawnAnchorBlock || block instanceof GrindstoneBlock || block instanceof LoomBlock
+                || block instanceof SmithingTableBlock || block instanceof StonecutterBlock
+                || block instanceof CartographyTableBlock || block instanceof EnchantingTableBlock;
     }
 
     /** The pet under the crosshair whose command the empty hand would end now. */

@@ -36,6 +36,11 @@ public final class TravelRange {
         return animal.family().stage() == Stage.BABY && !animal.family().emergencyForaging() ? Math.min(previous, BABY_RADIUS) : previous * SCALE;
     }
 
+    /** A shivering or freezing baby widens its warmth search to {@link #NURSE_RADIUS} so an uncovered home cannot trap it in the cold. */
+    public static int warmthSearch(YukkuriEntity animal, int previous, boolean urgentCold) {
+        return animal.family().stage() == Stage.BABY && urgentCold ? NURSE_RADIUS : search(animal, previous);
+    }
+
     public static int stroll(YukkuriEntity animal) {
         return animal.family().stage() == Stage.BABY ? babyRadius(animal)
                 : (int)Math.round(20 * animal.life().personality().exploreMultiplier());
@@ -62,7 +67,8 @@ public final class TravelRange {
     public static boolean staysBehindDoors(YukkuriEntity animal) { return animal.status().identity() == Identity.STOCK; }
 
     public static boolean keepBabyHome(YukkuriEntity animal) {
-        return animal.family().stage() == Stage.BABY && !animal.family().emergencyForaging() && animal.life().homeStand() != null
+        return animal.family().stage() == Stage.BABY && !animal.family().emergencyForaging()
+                && !animal.life().temperature().seekingUrgentWarmth() && animal.life().homeStand() != null
                 && babyDestination(animal,animal.blockPosition()) && !animal.family().familyTravelling() && !BehaviorContinuity.emergency(animal)
                 && !animal.isPassenger();
     }

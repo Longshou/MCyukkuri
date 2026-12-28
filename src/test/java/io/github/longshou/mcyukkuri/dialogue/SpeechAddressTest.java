@@ -230,7 +230,7 @@ class SpeechAddressTest {
                     var order = rel == HumanRelation.OWNER_WARY ? waryOrder : fondOrder;
                     var picked = NativeDialogue.selectLine(resolved.choices(), order, List.of(), Set.of(), rng);
                     assertNotNull(picked, resolved.event() + " under " + rel);
-                    String shown = NativeDialogue.shown(picked.key(), species, false, false, null);
+                    String shown = NativeDialogue.shown(picked.key(), species, false, false, null, false);
                     assertFalse(SpeechAddress.hasHarshAddress(shown),
                             "Non-hostile owner line leaked harsh address: " + resolved.event() + " -> " + shown);
                 }
