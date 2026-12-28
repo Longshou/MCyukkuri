@@ -73,7 +73,7 @@ class RecordedJumpTest {
             }
         }
         assertFalse("fond_look".equals(Moments.face("fear_explore_family_watch", 0, "")));
-        assertFalse("fond_look".equals(StateOverrides.activity("mouth_feed_pat")));
+        assertEquals("closed_smile", StateOverrides.clipFace("mouth_feed_pat"));
 
         var caring = new Temperament(55, 80, 50, 88, 78);
         for (var age : CalmFace.Age.values()) {
