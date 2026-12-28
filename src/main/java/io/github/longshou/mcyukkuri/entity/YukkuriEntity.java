@@ -1058,8 +1058,11 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     @Override
     protected void checkFallDamage(double dy, boolean landed, BlockState surface, BlockPos at) {
         float startle = ExcitedLeak.STARTLED_FALL_DISTANCE;
-        if (!landed && !isInWaterOrBubble() && fallDistance < startle && fallDistance - dy >= startle)
-            mind.spike(ExcitedLeak.Stimulus.DROP);
+        if (!landed && !isInWaterOrBubble() && fallDistance < startle && fallDistance - dy >= startle) {
+            float dropDist = (float) (fallDistance - dy);
+            float intensity = Math.clamp(0.65f + 0.08f * (dropDist - startle), 0.65f, 0.98f);
+            mind.senseStimulus(intensity, 0.90f, false, "drop", "drop", 60L);
+        }
         super.checkFallDamage(dy, landed, surface, at);
     }
     @Override public boolean causeFallDamage(float distance,float multiplier,DamageSource damage) {

@@ -68,7 +68,7 @@ def moment_clip_durations():
     return durations
 
 
-LEAK = dict(stage='adult', selfControl=50, stimulus='drop', seed=1, pressure=65)
+LEAK = dict(growth=1.0, selfControl=50, boldness=50, energy=80, intensity=0.73, suddenness=0.90, seed=1, pressure=65)
 SPEECH = dict(leak='afraid', wet_relief='self_rescue_safe', rain_huddle='cold',
               cower='afraid', wake_stretch='awake', fright_vomit='afraid')
 
