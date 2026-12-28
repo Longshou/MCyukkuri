@@ -254,7 +254,7 @@ def prepare_capture_run(builder, output, entries, *, lang='zh_cn', gui_scale=2,
     seed = server.COMMON / '.local/experimental-map/museum-seed/level.dat'
     builder.level_metadata(seed).save(pack.parent.parent / 'level.dat')
     (instance / 'options.txt').write_text(
-        f'lang:{lang}\nguiScale:{gui_scale}\nrenderDistance:10\nsimulationDistance:8\nmaxFps:60\nenableVsync:false\n'
+        f'lang:{lang}\nguiScale:{gui_scale}\nfov:0.0\nrenderDistance:10\nsimulationDistance:8\nmaxFps:60\nenableVsync:false\n'
         'onboardAccessibility:false\nautoJump:false\npauseOnLostFocus:false\ntutorialStep:none\n'
         'narrator:0\nsoundCategory_master:0.0\nchatVisibility:2\n', encoding='utf-8')
     (instance / 'config').mkdir()
@@ -296,8 +296,12 @@ def prepare_capture_run(builder, output, entries, *, lang='zh_cn', gui_scale=2,
                 f'yukkuri scenario geometry record\nschedule function mcylab:capture/{view_id}_geometry 20t replace\n', encoding='utf-8')
             with (functions / f'field/{scene.field}/clear.mcfunction').open('a', encoding='utf-8') as output_file:
                 output_file.write(f'\nschedule clear mcylab:capture/{view_id}_geometry\n')
+        seed_cmd = f'yukkuri status seed {int(settings["seed"])}\n' if 'seed' in settings else ''
         follow = settings.get('follow')
-        if follow:
+        if settings.get('tripods'):
+            # Fixed tripod stages override camera pose inside MuseumCapture and teleport only CapturePlayer once per cut.
+            camera = 'execute as @a[name=CapturePlayer] run yukkuri observe off\ngamemode spectator @a[name=CapturePlayer]\n'
+        elif follow:
             settings = dict(settings, offset=settings.get('offset', (-1.4, .65, .8)))
             cam = settings.get('camera', (4, 2, 4))   # where the camera hangs relative to the followed individual (blocks)
             ax, az = scene.anchor
@@ -308,7 +312,8 @@ def prepare_capture_run(builder, output, entries, *, lang='zh_cn', gui_scale=2,
                 camera_lines = ['execute as @a run yukkuri observe off',
                                 f'function mcylab:capture/{view_id}_camera_0']
                 clear_lines = []
-                for idx, (sched_tick, target_sel) in enumerate(schedule):
+                for idx, sched_item in enumerate(schedule):
+                    sched_tick, target_sel = sched_item[0], sched_item[1]
                     (functions / f'capture/{view_id}_camera_{idx}.mcfunction').write_text(
                         'gamemode spectator @a\n'
                         f'execute {anchor_pos}at {target_sel} run tp @a ~{cam[0]} ~{cam[1]} ~{cam[2]} facing entity {target_sel} eyes\n'
@@ -333,7 +338,7 @@ def prepare_capture_run(builder, output, entries, *, lang='zh_cn', gui_scale=2,
                 with clear.open('a', encoding='utf-8') as output_file:
                     output_file.write(f'\nschedule clear mcylab:capture/{view_id}_camera\n')
         (functions / f'capture/{view_id}.mcfunction').write_text(
-            f'yukkuri status trace dense\nexecute as @a at @s run function mcylab:start/{scene.id}\n{camera}' + names + interactions
+            f'yukkuri status trace dense\n{seed_cmd}execute as @a at @s run function mcylab:start/{scene.id}\n{camera}' + names + interactions
             + ('execute as @a run yukkuri observe off\n' if is_screen or vantage or settings.get('first_person') or scene.capture.get('observe') is False else '')
             + geometry, encoding='utf-8')
         plan.append(dict(id=view_id, field=scene.field, dimension=field.dimension, ticks=ticks, settings=settings,
