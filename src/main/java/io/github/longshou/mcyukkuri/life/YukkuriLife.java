@@ -4608,6 +4608,8 @@ public final class YukkuriLife {
     /** Set only while a household moves into a home it has already inspected: the pathfinder's short range must not veto a walk of a few dozen blocks. */
     private boolean trustRoutes;
     public void trustRoutes(boolean value) { trustRoutes = value; }
+    /** Drop cached route answers after this body reshapes terrain beside itself. */
+    public void forgetReach() { reachMemo.clear(); }
     /** Answers of the last {@link #REACH_MEMO} ticks from this block: asking again about an unchanged target costs no new route plan. */
     private static final int REACH_MEMO = 40;
     private final java.util.HashMap<Long, Boolean> reachMemo = new java.util.HashMap<>();

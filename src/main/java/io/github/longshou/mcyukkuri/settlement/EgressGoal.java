@@ -218,9 +218,9 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
             boolean aimReached = EgressPolicy.aimReached(here.getX(), here.getY(), here.getZ(),
                     persistentAim.getX(), persistentAim.getY(), persistentAim.getZ());
             if (aimLoaded && !aimReached) {
-                BlockPos keepStep = !inside ? findClimbStep(level, here, persistentAim) : null;
-                BlockPos keepDig = pickSoftBlock(level, here, persistentAim, triedDigs, false);
-                if (keepDig == null) keepDig = pickSoftBlock(level, here, persistentAim, triedDigs, true);
+                BlockPos keepStep = findClimbStep(level, here, persistentAim);
+                BlockPos keepDig = pickSoftBlock(level, here, persistentAim, triedDigs, false, entity.position(), EgressPolicy.stairSpan(entity.getBbWidth()));
+                if (keepDig == null) keepDig = pickSoftBlock(level, here, persistentAim, triedDigs, true, entity.position(), EgressPolicy.stairSpan(entity.getBbWidth()));
                 BlockPos keepJump = maxDrop >= 2 && !strandedDep
                         ? findJumpDown(level, here, persistentAim, maxDrop, triedJumps) : null;
                 WadePlan keepWade = findShallowWade(level, here, persistentAim, triedWades);
@@ -323,9 +323,11 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
         cachedAim = blocked;
         BlockPos dig = null;
         BlockPos climbStep = null;
+        int span = EgressPolicy.stairSpan(entity.getBbWidth());
+        var bodyPos = entity.position();
         for (var aim : blockedAims) {
-            var step = !inside ? findClimbStep(level, here, aim) : null;
-            var candidate = pickSoftBlock(level, here, aim, triedDigs, false);
+            var step = findClimbStep(level, here, aim);
+            var candidate = pickSoftBlock(level, here, aim, triedDigs, false, bodyPos, span);
             if (step != null || candidate != null) {
                 climbStep = step;
                 dig = candidate;
@@ -335,7 +337,7 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
         }
         if (climbStep == null && dig == null) {
             for (var aim : blockedAims) {
-                var candidate = pickSoftBlock(level, here, aim, triedDigs, true);
+                var candidate = pickSoftBlock(level, here, aim, triedDigs, true, bodyPos, span);
                 if (candidate != null) { dig = candidate; cachedAim = aim; break; }
             }
         }
@@ -448,10 +450,11 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
 
     /** Pick one adjacent soft block leading toward {@code aim}: when {@code aim} lies above {@code here}, carve upward stairs toward light instead of cutting a level tunnel. */
     @Nullable static BlockPos pickSoftBlock(ServerLevel level, BlockPos here, BlockPos aim) {
-        return pickSoftBlock(level, here, aim, Set.of(), false);
+        return pickSoftBlock(level, here, aim, Set.of(), false, Vec3.atBottomCenterOf(here), 1);
     }
 
-    @Nullable private static BlockPos pickSoftBlock(ServerLevel level, BlockPos here, BlockPos aim, Set<BlockPos> skip, boolean allowShallowEdge) {
+    @Nullable private static BlockPos pickSoftBlock(ServerLevel level, BlockPos here, BlockPos aim, Set<BlockPos> skip,
+                                                    boolean allowShallowEdge, Vec3 bodyPos, int span) {
         double dx = aim.getX() - here.getX();
         double dz = aim.getZ() - here.getZ();
         boolean climbUp = EgressPolicy.wantsUpwardDig(here.getY(), aim.getY());
@@ -475,6 +478,11 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
                 }
                 if (clear(level, aheadUp) && !skip.contains(aheadHead) && diggable(level, aheadHead, allowShallowEdge)) {
                     return aheadHead.immutable();
+                }
+                // Wide bodies (width >= 1.0, e.g. pregnant adults) need a 2-wide footprint in WalkNodeEvaluator before a carved stair becomes reachable.
+                if (span >= 2 && clear(level, aheadUp) && d.getStepX() * dx + d.getStepZ() * dz >= 0) {
+                    var wide = pickWideStairCell(level, here, d, aheadUp, aim, bodyPos, skip, allowShallowEdge);
+                    if (wide != null) return wide;
                 }
             }
             // Upward Pass 2: any soft upper block facing the light/aim before considering foot-level cells.
@@ -518,7 +526,32 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
         return null;
     }
 
-    /** One climbable step immediately upward and closer to {@code aim}, used after carving a stair cell in an unroofed bluff. */
+    /** Picks a flank or forward upper cell within scraping reach so a wide body (e.g. pregnant adult, width >= 1.0) widens its stair to fit its footprint. */
+    @Nullable private static BlockPos pickWideStairCell(ServerLevel level, BlockPos here, Direction d, BlockPos aheadUp,
+                                                        BlockPos aim, Vec3 bodyPos, Set<BlockPos> skip, boolean allowShallowEdge) {
+        double dx = aim.getX() - here.getX();
+        double dz = aim.getZ() - here.getZ();
+        var cw = d.getClockWise();
+        var ccw = d.getCounterClockWise();
+        var side = cw.getStepX() * dx + cw.getStepZ() * dz >= ccw.getStepX() * dx + ccw.getStepZ() * dz ? cw : ccw;
+        var other = side == cw ? ccw : cw;
+        BlockPos[] cells = {
+                aheadUp.relative(side),
+                aheadUp.relative(d),
+                aheadUp.relative(d).relative(side),
+                here.relative(side).above(),
+                aheadUp.relative(other)
+        };
+        for (var cell : cells) {
+            if (bodyPos.distanceToSqr(Vec3.atCenterOf(cell)) <= 8.5
+                    && !skip.contains(cell) && diggable(level, cell, allowShallowEdge)) {
+                return cell.immutable();
+            }
+        }
+        return null;
+    }
+
+    /** One climbable step immediately upward and closer to {@code aim}, used after carving a stair cell in an overhang or bluff. */
     @Nullable private BlockPos findClimbStep(ServerLevel level, BlockPos here, BlockPos aim) {
         if (!EgressPolicy.wantsUpwardDig(here.getY(), aim.getY())) return null;
         double dx = aim.getX() - here.getX();
@@ -526,10 +559,18 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
         var dirs = Arrays.copyOf(HORIZONTAL, HORIZONTAL.length);
         Arrays.sort(dirs, Comparator.comparingDouble(
                 (Direction d) -> d.getStepX() * dx + d.getStepZ() * dz).reversed());
+        boolean wide = EgressPolicy.stairSpan(entity.getBbWidth()) >= 2;
         for (var d : dirs) {
             if (d.getStepX() * dx + d.getStepZ() * dz <= 0) continue;
             var step = here.relative(d).above();
             if (safeLanding(level, step) && entity.life().reachable(step, false)) return step.immutable();
+            if (wide) {
+                var cw = d.getClockWise();
+                var ccw = d.getCounterClockWise();
+                var side = cw.getStepX() * dx + cw.getStepZ() * dz >= ccw.getStepX() * dx + ccw.getStepZ() * dz ? cw : ccw;
+                var diag = step.relative(side);
+                if (safeLanding(level, diag) && entity.life().reachable(diag, false)) return diag.immutable();
+            }
         }
         return null;
     }
@@ -994,6 +1035,7 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
         }
         if (workTicks < Burrowing.digTicks(state)) return Step.RUNNING;
         level.destroyBlock(cell, false, entity);
+        entity.life().forgetReach();
         // Digging neither spends nor resets the call count at this anchor; calls track help requests independently.
         entity.life().spendEnergy(1.2f);
         entity.life().spendNutrition(0.35f);

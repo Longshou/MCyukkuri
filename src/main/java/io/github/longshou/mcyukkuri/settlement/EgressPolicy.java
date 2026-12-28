@@ -57,6 +57,11 @@ public final class EgressPolicy {
         return !nextIsShallow || wetness >= maxWetness;
     }
 
+    /** Horizontal footprint span (blocks) that {@code WalkNodeEvaluator} requires for a body of {@code bbWidth}: 1 below 1.0, 2 from 1.0 to 1.99, matching vanilla rounding. */
+    public static int stairSpan(double bbWidth) {
+        return Math.max(1, (int) Math.floor(bbWidth + 1.0));
+    }
+
     /** True when the aim lies above the body's foot level, so digging should carve upward stairs toward light instead of cutting a level tunnel. */
     public static boolean wantsUpwardDig(int hereY, int aimY) {
         return aimY > hereY;

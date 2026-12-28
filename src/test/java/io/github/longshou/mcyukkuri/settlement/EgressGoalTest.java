@@ -149,5 +149,11 @@ class EgressGoalTest {
         assertFalse(EgressPolicy.keepPersistentAim(true, false, false, true));
         assertFalse(EgressPolicy.keepPersistentAim(true, true, true, true));
         assertFalse(EgressPolicy.keepPersistentAim(true, true, false, false));
+        // Wide bodies (e.g. pregnant adult >= 1.0 wide) require wider stair clearance matching WalkNodeEvaluator rounding.
+        assertEquals(1, EgressPolicy.stairSpan(0.576));
+        assertEquals(1, EgressPolicy.stairSpan(0.8));
+        assertEquals(2, EgressPolicy.stairSpan(1.031));
+        assertEquals(2, EgressPolicy.stairSpan(1.097));
+        assertEquals(3, EgressPolicy.stairSpan(2.0));
     }
 }
