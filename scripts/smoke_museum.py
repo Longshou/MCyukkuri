@@ -47,6 +47,7 @@ sys.dont_write_bytecode = True
 import busy
 import headless_server as server
 import life_census
+import life_record
 import scene_script
 import smoke_fate as fate
 import smoke_slots as slots
@@ -562,10 +563,16 @@ def run_scene(st, scene, builder, run_index, seed, pool, jfr=False, as_played=Fa
         reports = smoke_checks.report_log(log, observations_dir, {scene.id: scene.smoke}, seed, rerun, dense=not long_run,
                                           only=scene.id)
         if long_run:
-            census = life_census.census_of(log)
+            rec = life_record.Recorder()
+            raw = life_census.read(log, observer=rec)
+            census = life_census.build(raw)
+            record = rec.build(raw, scene_id=scene.id, run_index=run_index, source_log=log)
             (observations_dir / 'census.json').write_text(json.dumps(census, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+            (observations_dir / 'record.json').write_text(json.dumps(record, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+            (observations_dir / 'record.md').write_text(life_record.render_md(record), encoding='utf-8')
             for row in life_census.table(census).splitlines():
                 print(f'CENSUS {scene.id}: {row}', flush=True)
+            print(f'RECORD {scene.id}: {life_record.summary_line(record)}', flush=True)
         gating_checks = GATING_CHECKS.union(scene.smoke.get('gating_checks', ()))
         # The visitor is moved onto a pedestal that the scene builds under him: no creature that spawned badly.
         problems += [problem for problem in gated_problems(reports, gating_checks)
