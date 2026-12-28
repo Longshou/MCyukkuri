@@ -103,6 +103,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.interaction.OperationLife;
+import io.github.longshou.mcyukkuri.interaction.SterilizationTarget;
 import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife;
 import java.util.List;
 import java.util.Random;
@@ -183,7 +184,7 @@ public final class FamilyLife {
     private float nourishmentCarry;
     private float spentStemVariation=1;
     private boolean initialized, awaitingLanding, juvenileVoice;
-    private boolean sterile;
+    private boolean stalkCut, bellyCut;
     private int stimulation;
     private int sexDrive;
     private float pentUp;
@@ -1059,7 +1060,7 @@ public final class FamilyLife {
     boolean canAddStalkWhileCarrying() {
         var active=activeBroods();
         return !active.isEmpty()&&active.size()<StalkRules.MAX_STALKS
-                &&entity.profile().birth()!=FamilyData.BirthKind.LIVE&&!entity.profile().houseBody()
+                &&canConceive(FamilyData.BirthKind.STEM)
                 &&active.stream().allMatch(b->b.kind==FamilyData.BirthKind.STEM);
     }
     /** Whether her own desire asks to mate again while already carrying a stalk. */
@@ -1089,19 +1090,48 @@ public final class FamilyLife {
     private static boolean pregnant(FamilyData.Brood brood) {
         return brood!=null&&!brood.cancelled&&!brood.complete()&&brood.kind!=FamilyData.BirthKind.EGG;
     }
-    public boolean sterile(){return sterile||entity.subspecies().deficient();}
+    public boolean stalkCut(){return stalkCut;}
+    public boolean bellyCut(){return bellyCut;}
+    public boolean canConceive(FamilyData.BirthKind kind){
+        return FertilityRules.canBear(SterilizationTarget.wayOf(kind),SterilizationTarget.wayOf(entity.profile().birth()),
+                stalkCut,bellyCut,entity.subspecies().deficient(),entity.status().identity().canConceive());
+    }
+    public boolean canCutStalk(){
+        return adult()&&!stalkCut&&!entity.subspecies().deficient()&&entity.status().identity().canConceive()
+                &&FertilityRules.hasStalkWay(SterilizationTarget.wayOf(entity.profile().birth()));
+    }
+    public boolean canCutBelly(){
+        return adult()&&!bellyCut&&!entity.subspecies().deficient()&&entity.status().identity().canConceive()
+                &&FertilityRules.hasBellyWay(SterilizationTarget.wayOf(entity.profile().birth()));
+    }
+    public boolean sterile(){
+        return FertilityRules.sterile(SterilizationTarget.wayOf(entity.profile().birth()),stalkCut,bellyCut,entity.subspecies().deficient());
+    }
     public int stimulation(){return stimulation;}
     public boolean stimulate(){
         if(!adult()||sterile()||!entity.status().identity().canConceive())return false;
+        boolean wasStimulated=stimulation>0;
         stimulation=Math.min(1200,stimulation+240);
         if (pressureEligible()) addPentUp(PentUpMath.VIBRATE, "vibration");
+        if(!wasStimulated)entity.syncFamily();
         return true;
     }
-    public boolean sterilize(){
-        if(!adult()||sterile()||stimulation==0)return false;
-        sterile=true;stimulation=sexDrive=0;
-        relievePentUp("castration");
+    public boolean sterilizeStalk(){
+        if(!canCutStalk()||stimulation==0)return false;
+        stalkCut=true;finishCut("stalk");
         return true;
+    }
+    public boolean sterilizeBelly(){
+        if(!canCutBelly()||stimulation==0)return false;
+        bellyCut=true;finishCut("belly");
+        return true;
+    }
+    private void finishCut(String way){
+        stimulation=0;
+        boolean fully=sterile();
+        if(fully){sexDrive=0;relievePentUp("castration");}
+        entity.syncFamily();
+        GameplayLog.event(entity,"family","sterilized way={} stalkCut={} bellyCut={} fullySterile={}",way,stalkCut,bellyCut,fully);
     }
     public void detached(UUID broodId){
         gestations.remove(broodId);
@@ -1139,7 +1169,8 @@ public final class FamilyLife {
         if (!watchingHome()) watch.finishIfDue();
         if (!stock) tickGrowth(becameAdult);
         if(entity.tickCount==1||entity.tickCount%20==0)updateMovement();
-        if(recovery>0)recovery--;if(wait>0)wait--;if(stimulation>0)stimulation--;
+        if(recovery>0)recovery--;if(wait>0)wait--;
+        if(stimulation>0&&--stimulation==0)entity.syncFamily();
         if (!pressureEligible()) { sexDrive = 0; pentUp = 0; }
         else if (entity.tickCount % 20 == 0) tickPressure();
         if(sexDrive>0){sexDrive--;if(sexDrive%200==0)entity.life().spendNutrition(1);}
@@ -1832,7 +1863,7 @@ public final class FamilyLife {
         entity.setPersistenceRequired(); }
     /** Preconditions of a checked aftermath reservation. Existing live/egg pregnancies and partners are never replaced; up to three stalks may stack. */
     public boolean canReceiveAftermath() {
-        return !entity.level().isClientSide && entity.status().identity().canConceive() && entity.isAlive() && !entity.inert() && adult() && !sterile() && !elder()
+        return !entity.level().isClientSide && canConceive(FamilyData.BirthKind.STEM) && entity.isAlive() && !entity.inert() && adult() && !elder()
                 && !entity.body().dying() && entity.body().coreIntact()
                 && !entity.profile().houseBody() && !entity.profile().dangerToYukkuri()
                 && (gestations.isEmpty() ? recovery==0 : canAddStalkWhileCarrying()) && !awaitingLanding && !birthDuty();
@@ -1886,8 +1917,8 @@ public final class FamilyLife {
         stop();entity.setPersistenceRequired();entity.syncFamily();
     }
     public boolean readyForAssistance() {
-        return !entity.level().isClientSide&&entity.status().identity().canConceive()&&!entity.profile().houseBody()&&!entity.profile().dangerToYukkuri()
-                &&!entity.inert()&&gestations.isEmpty()&&adult()&&!sterile()&&!elder()&&recovery==0
+        return !entity.level().isClientSide&&canConceive(FamilyData.BirthKind.LIVE)&&!entity.profile().houseBody()&&!entity.profile().dangerToYukkuri()
+                &&!entity.inert()&&gestations.isEmpty()&&adult()&&!elder()&&recovery==0
                 &&entity.isAlive()&&!entity.isPanicking()&&!entity.isCommandPlaying()&&!entity.predator().active()
                 &&(!entity.operations().active()||entity.operations().pose()==OperationLife.Pose.ASSIST)
                 &&!entity.dailyLife().active()
@@ -1945,6 +1976,9 @@ public final class FamilyLife {
     boolean ready(boolean needHome, boolean allowStalkRecovery) { return courtship.ready(needHome, allowStalkRecovery); }
     boolean ready(boolean needHome, boolean allowStalkRecovery, YukkuriEntity peer) { return courtship.ready(needHome, allowStalkRecovery, peer); }
     boolean carrierAffordedWith(YukkuriEntity peer) { return courtship.affordedWith(peer); }
+    boolean ready(boolean needHome, boolean allowStalkRecovery, YukkuriEntity peer, boolean allowBellyCutHouseFather) {
+        return courtship.ready(needHome, allowStalkRecovery, peer, allowBellyCutHouseFather);
+    }
     public void arrange(UUID other){ courtship.arrange(other); }
     /** Shop service check: can the two mate if brought together, ignoring distance, homes, recognition and affinity. */
     public static boolean arrangedMatch(YukkuriEntity a,YukkuriEntity b) { return Courtship.arrangedMatch(a,b); }
@@ -1993,11 +2027,14 @@ public final class FamilyLife {
                 brood.id,brood.children.size(),attachedStalks(),recovery);
     }
     public FamilyData.BirthKind naturalBirthKind(YukkuriEntity other){
-        if(attachedStalks()>0)return FamilyData.BirthKind.STEM;
-        var forced=entity.profile().birth();
-        if(forced!=null)return forced;
         long seed=entity.getUUID().getMostSignificantBits()^other.getUUID().getLeastSignificantBits()^conceptions^0x4c495645L;
-        return new Random(seed).nextDouble()<FamilyConfig.LIVE_BIRTH_CHANCE.get()?FamilyData.BirthKind.LIVE:FamilyData.BirthKind.STEM;
+        var way=FertilityRules.pickNatural(SterilizationTarget.wayOf(entity.profile().birth()),attachedStalks()>0,
+                stalkCut,bellyCut,entity.subspecies().deficient(),new Random(seed).nextDouble()<FamilyConfig.LIVE_BIRTH_CHANCE.get());
+        return way==null?null:switch(way){
+            case STEM -> FamilyData.BirthKind.STEM;
+            case LIVE -> FamilyData.BirthKind.LIVE;
+            case EGG -> FamilyData.BirthKind.EGG;
+        };
     }
     /** Birth duties that come before first-stool licking and mash feeding: a part in a running birth, or a hurt newborn to comfort. */
     public boolean birthDuty(){return inBirthBeat()||comfortTicks>0;}
@@ -3570,10 +3607,10 @@ public final class FamilyLife {
     }
 
     public CompoundTag save() {
-        CompoundTag tag=new CompoundTag();tag.putInt("Version",4);tag.putLong("Maturity",GrowthTiming.ADULT_START);tag.putString("Stage",stage.name());tag.putLong("Age",age);tag.putLong("Nourishment",nourishment);
+        CompoundTag tag=new CompoundTag();tag.putInt("Version",5);tag.putLong("Maturity",GrowthTiming.ADULT_START);tag.putString("Stage",stage.name());tag.putLong("Age",age);tag.putLong("Nourishment",nourishment);
         tag.putLong("Lifespan",GrowthTiming.LIFESPAN);tag.putFloat("AdultScale",adultScale);tag.putFloat("Scale",scale);tag.putFloat("BirthScale",birthScale);tag.putInt("Conceptions",conceptions);tag.putInt("Recovery",recovery);
         tag.putBoolean("Initialized",initialized);tag.putBoolean("AwaitingLanding",awaitingLanding);tag.putBoolean("JuvenileVoice",juvenileVoice);
-        tag.putBoolean("Sterile",sterile);tag.putInt("Stimulation",stimulation);
+        tag.putBoolean("StalkCut",stalkCut);tag.putBoolean("BellyCut",bellyCut);tag.putInt("Stimulation",stimulation);
         tag.putFloat("PentUp", pentUp);
         tag.putBoolean("BabyTalk",babyTalk);tag.putInt("SexDrive",sexDrive);
         if(awaitingLanding&&launch!=null)tag.put("BirthLaunch",BirthLaunch.save(launch));
@@ -3605,7 +3642,7 @@ public final class FamilyLife {
         birthScale=tag.getFloat("BirthScale");adultScale=Math.clamp(tag.getFloat("AdultScale"),.64f,1.2f);scale=Math.clamp(tag.getFloat("Scale"),.1f,1.2f);
         conceptions=Math.max(0,tag.getInt("Conceptions"));recovery=Math.max(0,tag.getInt("Recovery"));initialized=tag.getBoolean("Initialized");
         awaitingLanding=tag.getBoolean("AwaitingLanding");juvenileVoice=tag.getBoolean("JuvenileVoice");
-        sterile=tag.getBoolean("Sterile");stimulation=Math.clamp(tag.getInt("Stimulation"),0,1200);
+        stalkCut=tag.getBoolean("StalkCut");bellyCut=tag.getBoolean("BellyCut");stimulation=Math.clamp(tag.getInt("Stimulation"),0,1200);
         pentUp = pressureEligible() ? Math.clamp(tag.getFloat("PentUp"), 0, 100) : 0;
         babyTalk=tag.getBoolean("BabyTalk");sexDrive=Math.clamp(tag.getInt("SexDrive"),0,BREEDING_PERIOD_TICKS);
         launch=awaitingLanding&&tag.contains("BirthLaunch",Tag.TAG_COMPOUND)

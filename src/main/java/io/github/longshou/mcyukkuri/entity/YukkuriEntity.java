@@ -460,6 +460,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     @Override public CompoundTag courtshipState() { return sync().courtshipState(); }
     public int aftermathDrain() { return sync().aftermathDrain(); }
     @Override public int conditionMask() { return sync().componentData(Conditions.ACTIVE_MASK); }
+    @Override public int sterilization() { return sync().sterilization(); }
     public boolean stemDepletionWarning() { return sync().stemDepletionWarning(); }
     public String waterDistressPhase() { return sync().waterDistressPhase(); }
     public long waterDistressStartTick() { return sync().waterDistressStartTick(); }

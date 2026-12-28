@@ -7,6 +7,7 @@ import io.github.longshou.mcyukkuri.random.ModRandom;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.family.FamilyConfig;
 import io.github.longshou.mcyukkuri.family.FamilyData;
+import io.github.longshou.mcyukkuri.family.FertilityRules;
 import io.github.longshou.mcyukkuri.registry.ModBlocks;
 import io.github.longshou.mcyukkuri.registry.ModEntities;
 import io.github.longshou.mcyukkuri.registry.ModItems;
@@ -608,9 +609,14 @@ public final class HouseNestBlockEntity extends BlockEntity {
             outer:for(int i=0;i<candidates.size();i++)for(int j=i+1;j<candidates.size();j++){
                 var a=candidates.get(i);var b=candidates.get(j);
                 if((a.family().partner()==null||a.family().partner().equals(b.getUUID()))&&(b.family().partner()==null||b.family().partner().equals(a.getUUID()))){
-                    if(createClutch(a,b)){
-                        PetPrivileges.voluntaryBrood(broodId, a, b);
-                        Performances.play(a, "joy.egg_laid", Facts.of("laid_eggs"));break outer;
+                    int motherIdx=FertilityRules.pickEggMother(
+                            a.family().canConceive(FamilyData.BirthKind.EGG),
+                            b.family().canConceive(FamilyData.BirthKind.EGG));
+                    if(motherIdx<0)continue;
+                    var mother=motherIdx==0?a:b;var father=motherIdx==0?b:a;
+                    if(createClutch(mother,father)){
+                        PetPrivileges.voluntaryBrood(broodId, mother, father);
+                        Performances.play(mother, "joy.egg_laid", Facts.of("laid_eggs"));break outer;
                     }
                 }
             }

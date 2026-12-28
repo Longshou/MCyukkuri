@@ -8,6 +8,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriSyncState.Field;
 import io.github.longshou.mcyukkuri.entity.component.SyncSlot;
 import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 import io.github.longshou.mcyukkuri.family.FamilyData;
+import io.github.longshou.mcyukkuri.family.FertilityRules;
 import io.github.longshou.mcyukkuri.family.GrowthSize;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
 import io.github.longshou.mcyukkuri.family.StemDrop;
@@ -82,6 +83,7 @@ final class YukkuriSync {
     private static final EntityDataAccessor<Float> BROOD_VARIATION = YukkuriEntity.defineSyncedValue( EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> SPENT_STEM = YukkuriEntity.defineSyncedValue( EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> AFTERMATH_STATE = YukkuriEntity.defineSyncedValue( EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> STERILIZATION = YukkuriEntity.defineSyncedValue(EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> LIVE_PROGRESS = YukkuriEntity.defineSyncedValue( EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> LIVE_DELIVERY = YukkuriEntity.defineSyncedValue( EntityDataSerializers.INT);
     /** Ticks since the first fruit of a ripe stem let go, before it from {@link StemDrop#HEAVY} on. */
@@ -162,6 +164,7 @@ final class YukkuriSync {
     CompoundTag courtshipState() { return owner.getEntityData().get(COURTSHIP); }
     private static final int STEM_WARNING=4;
     int aftermathDrain() { return owner.getEntityData().get(AFTERMATH_STATE)&3; }
+    int sterilization() { return owner.getEntityData().get(STERILIZATION); }
     boolean stemDepletionWarning() { return (owner.getEntityData().get(AFTERMATH_STATE)&STEM_WARNING)!=0; }
     String waterDistressPhase() { return waterDistressSync().phase().orElse("IDLE"); }
     long waterDistressStartTick() { return waterDistressSync().start().value(); }
@@ -465,6 +468,8 @@ final class YukkuriSync {
             sentStalks=List.of();
         }
         setChanged(STEM_TICKS,maxStemTicks);
+        setChanged(STERILIZATION,owner.isAlive()
+                ?FertilityRules.pack(owner.family().stalkCut(),owner.family().bellyCut(),owner.family().stimulation()>0):0);
         setChanged(LIVE_DELIVERY,delivery);setChanged(LIVE_PROGRESS,owner.isAlive()?owner.family().liveBelly():0f);
     }
     private static boolean stalksEqual(List<YukkuriView.StalkView> a,List<YukkuriView.StalkView> b){
@@ -632,6 +637,7 @@ final class YukkuriSync {
         builder.define(BROOD_COUNT,0);builder.define(BROOD_BORN,0);builder.define(BROOD_TYPES,0);
         builder.define(BROOD_PROGRESS,0f);builder.define(BROOD_VARIATION,1f);builder.define(SPENT_STEM,false);
         builder.define(AFTERMATH_STATE,0);
+        builder.define(STERILIZATION,0);
         builder.define(LIVE_PROGRESS,0f);builder.define(LIVE_DELIVERY,-1);builder.define(STEM_TICKS,StemDrop.HEAVY);builder.define(LIVE_CHILDREN,new CompoundTag());builder.define(STALKS,new CompoundTag());
         builder.define(WATER_DISTRESS,new CompoundTag());
         builder.define(AGITATION,new CompoundTag());

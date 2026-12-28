@@ -415,8 +415,14 @@ final class Courtship {
     boolean ready(boolean needHome, boolean allowStalkRecovery) { return ready(needHome, allowStalkRecovery, null); }
 
     boolean ready(boolean needHome, boolean allowStalkRecovery, YukkuriEntity peer) {
+        return ready(needHome, allowStalkRecovery, peer, false);
+    }
+
+    /** {@code peer}: the one courted (a carrier's stalk is paid for once per round); {@code allowBellyCutHouseFather}: a cut house body still fathers eggs. */
+    boolean ready(boolean needHome, boolean allowStalkRecovery, YukkuriEntity peer, boolean allowBellyCutHouseFather) {
         var s = Participation.snapshot(o.entity());
-        return o.entity().status().identity().canConceive()&&o.adult()&&!o.sterile()&&!o.elder()&&(o.recovery()==0||allowStalkRecovery)
+        boolean fertile = !o.sterile() || allowBellyCutHouseFather && o.entity().profile().houseBody() && !o.entity().subspecies().deficient();
+        return o.entity().status().identity().canConceive()&&o.adult()&&fertile&&!o.elder()&&(o.recovery()==0||allowStalkRecovery)
                 &&s.physicalBase(s.aboard(), false, false)&&o.entity().body().coreIntact()
                 &&!o.entity().predator().active()&&!o.entity().agitation().blocksCourtship()
                 &&!o.entity().pet().busy()&&!o.entity().grieving()
@@ -506,7 +512,8 @@ final class Courtship {
         if(!arr&&(selfStalk&&!o.wishfulForAnotherStalk()||otherStalk&&!other.family().wishfulForAnotherStalk()))return false;
         boolean allowSelf=selfStalk||arrangedOrMate&&otherStalk&&o.brood()==null;
         boolean allowOther=otherStalk||arrangedOrMate&&selfStalk&&other.family().brood()==null;
-        if(other==o.entity()||!arr&&(o.entity().dailyLife().inPairContact()||other.dailyLife().inPairContact())||o.entity().level()!=other.level()||!ready(needHome,allowSelf,other)||!other.family().ready(needHome,allowOther,o.entity())
+        boolean allowHouseBellyCutFather=o.entity().profile().houseBody()&&!o.sterile();
+        if(other==o.entity()||!arr&&(o.entity().dailyLife().inPairContact()||other.dailyLife().inPairContact())||o.entity().level()!=other.level()||!ready(needHome,allowSelf,other)||!other.family().ready(needHome,allowOther,o.entity(),allowHouseBellyCutFather)
                 ||o.entity().profile().houseBody()!=other.profile().houseBody()||o.entity().profile().dangerToYukkuri()!=other.profile().dangerToYukkuri()||!arr
                         &&(!o.entity().life().canRecognize(other)||!other.life().canRecognize(o.entity())))return false;
         if(!FamilyData.get(o.level()).canPair(o.entity(),other,true,declined))return false;
@@ -667,8 +674,9 @@ final class Courtship {
             boolean motherHeat=mother.family().inBreedingPeriod(),fatherHeat=father.family().inBreedingPeriod();
             boolean wasPaired=alreadyPartners(peer);
             boolean hasOther=hasOtherStandingPartner(o.entity(),peer)||hasOtherStandingPartner(peer,o.entity());
-            var brood=nestsAllowConception(peer)
-                    ? FamilyData.get(o.level()).conceive(mother,father,mother.family().naturalBirthKind(father),GlobalPos.of(o.level().dimension(),mother.family().birthAnchor()))
+            var kind=mother.family().naturalBirthKind(father);
+            var brood=nestsAllowConception(peer)&&kind!=null
+                    ? FamilyData.get(o.level()).conceive(mother,father,kind,GlobalPos.of(o.level().dimension(),mother.family().birthAnchor()))
                     : null;
             boolean newlyPaired=false;
             if(brood!=null)PetPrivileges.voluntaryBrood(brood.id, mother, father);

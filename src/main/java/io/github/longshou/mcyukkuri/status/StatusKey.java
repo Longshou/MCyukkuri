@@ -285,6 +285,8 @@ public enum StatusKey {
     /** Active aftermath stem carrying: 0 none, 1 carrying. Chronic depletion lives in {@code Conditions}. */
     DRAIN_STAGE("reproduction", "drain_stage", 0, YukkuriEntity::aftermathDrain, null),
     STERILE("reproduction", "sterile", 0, y -> y.family().sterile(), null),
+    STALK_CUT("reproduction", "stalk_cut", 0, y -> y.family().stalkCut(), null),
+    BELLY_CUT("reproduction", "belly_cut", 0, y -> y.family().bellyCut(), null),
     BIRTH_BLOCK("reproduction", "birth_block", 20, y -> y.family().birthBlock(), null),
     /** How this newborn's birth ended: outcome (HAT, CUSHION, GROUND, WATER), push strength and distance from the planned landing point. */
     BIRTH_LANDING("childhood", "birth_landing", 0, y -> y.family().landingStatus(), null),
