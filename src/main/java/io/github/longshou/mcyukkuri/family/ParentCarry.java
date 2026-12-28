@@ -307,7 +307,7 @@ public final class ParentCarry {
     private Vec3 walkTo;
     private BlockPos walkHome;
     private FailedHome failedHome;
-    private String giveUp, settingWhy;
+    private String giveUp, settingWhy, settingNeedCause;
     /** The set-down goal is running. */
     private boolean setting;
     /** The carry as the motor owner: active while a lift runs, a set-down runs, or the family carry task walks the child home. */
@@ -1559,14 +1559,18 @@ public final class ParentCarry {
     /** The mouth is taken by a child, so mash feeding and food packing cannot use it. */
     public boolean mouthBusy() { return mouthCarrying(carrier); }
 
-    private boolean blocked(YukkuriEntity child) {
+    private boolean blocked(YukkuriEntity child) { return blocked(child, true); }
+
+    private boolean blocked(YukkuriEntity child, boolean ordinary) {
         var pause = pauses.get(child.getUUID());
         if (pause == null) return false;
         // A home route refusal only gates another retrieval to that home.
         if (pause.failedHome() != null) return false;
         long now = carrier.level().getGameTime();
         if (pause.lasting() != null) {
-            if (pause.lasting().stillHolds(pauseFacts(child, now))) return true;
+            // Fleeing (threat, rain, flood, cold night) never consults the ordinary set-down reason.
+            if (!ordinary) return false;
+            if (pause.lasting().stillHolds(pauseFacts(child, pause.lasting().needCause(), now))) return true;
             pauses.remove(child.getUUID());
             return false;
         }
@@ -1577,25 +1581,36 @@ public final class ParentCarry {
         return false;
     }
 
-    private CarryPause.Facts pauseFacts(YukkuriEntity child, long now) {
+    private CarryPause.Facts pauseFacts(YukkuriEntity child, String needCause, long now) {
         var home = destination(child);
         var life = carrier.life();
-        boolean needsBlock = life.hasUrgentNeedBesidesFood() && !carrier.settlement().marchTiredOnly();
-        boolean danger = carrier.status().reactions().threat().evidence() != null;
+        var childLife = child.life();
+        boolean needActive = !carrier.settlement().marchTiredOnly()
+                && (needCause.isEmpty() ? life.hasUrgentNeedBesidesFood() : life.urgentNeedActive(needCause));
+        boolean danger = carrier.status().reactions().threat().evidence() != null
+                || carrier.status().reactions().weather().running()
+                || carrier.isInWaterOrBubble()
+                || carrier.isOnFire();
+        boolean feedingPossible = carrier.family().task() == FamilyLife.Task.FEED_CHILD && carrier.family().target() == child
+                || carrier.family().feeding().hasCarriedOpportunity(child);
         return new CarryPause.Facts(
                 now,
                 child.getX(), child.getY(), child.getZ(),
                 carrier.getX(), carrier.getY(), carrier.getZ(),
                 home != null, home == null ? 0 : home.getX(), home == null ? 0 : home.getY(), home == null ? 0 : home.getZ(),
-                child.life().nutrition(),
-                carrier.family().task() == FamilyLife.Task.FEED_CHILD && carrier.family().target() == child,
-                needsBlock,
+                childLife.nutrition(),
+                feedingPossible,
+                needActive,
                 life.mealTicks() > 0,
                 life.isSleeping(),
                 carrier.mind().nonYukkuri(),
                 danger,
                 carrier.settlement().familyMarching(),
-                errandDestination(carrier) != null
+                errandDestination(carrier) != null,
+                childLife.wetness() > 40 || childLife.rainOnBody(),
+                childLife.temperature().cold(),
+                child.childhood().crying(),
+                carrier.level().isNight()
         );
     }
 
@@ -1940,7 +1955,7 @@ public final class ParentCarry {
         if (flightUntil == 0 || callUntil != 0) return false;
         if (child.getUUID().equals(flightTarget)) return flightThreat || child.canCrawlNow() || child.childhood().needsCare();
         return flightThreat && carrier.level().getGameTime() < flightUntil && carrier.distanceToSqr(child) <= FLIGHT_GATHER_RANGE * FLIGHT_GATHER_RANGE
-                && capable(child) && !blocked(child) && !fetchedByOther(child);
+                && capable(child) && !blocked(child, false) && !fetchedByOther(child);
     }
 
     /**
@@ -2008,7 +2023,7 @@ public final class ParentCarry {
             return;
         }
         for (var child : young) {
-            String reason = blocked(child) ? "blocked" : fetchedByOther(child) ? "fetched_by_other" : !capable(child) ? "not_capable"
+            String reason = blocked(child, false) ? "blocked" : fetchedByOther(child) ? "fetched_by_other" : !capable(child) ? "not_capable"
                     : trips > 1 && purposeFor(child) != Purpose.RETRIEVE ? "not_retrieve_on_second_trip" : "ok";
             GameplayLog.event(carrier, "family", "carry flight candidate rejected child={} reason={} distance={}",
                     child.getUUID(), reason, String.format(Locale.ROOT, "%.1f", carrier.distanceTo(child)));
@@ -2104,7 +2119,7 @@ public final class ParentCarry {
     public boolean flightCandidate() { return flightYoung().stream().anyMatch(this::fetchable); }
 
     /** The one test of a young this parent can really lift right now: the gather and {@link #flightCandidate} both use it. */
-    private boolean fetchable(YukkuriEntity child) { return !blocked(child) && !fetchedByOther(child) && capable(child); }
+    private boolean fetchable(YukkuriEntity child) { return !blocked(child, false) && !fetchedByOther(child) && capable(child); }
 
     /**
      * The threat flight as one performance this carry owns (project design). The decision stays stat-driven and is made once when the
@@ -2798,6 +2813,7 @@ public final class ParentCarry {
         if (failedRelease != null && failedRelease.child() == child) {
             settingDown = failedRelease;
             settingWhy = why;
+            settingNeedCause = null;
         }
     }
 
@@ -2831,6 +2847,7 @@ public final class ParentCarry {
         if (settingDown != null && settingDown.child() == child && !settingDown.changed(carrier, host, home)) return;
         settingDown = host != null ? new Release(child, host) : Release.atNest(child, home);
         settingWhy = reason;
+        settingNeedCause = "carrier_need".equals(reason) ? carrier.life().urgentCarryNeedCause(liftedHungry) : null;
         motor.run(owner, settingDown);
     }
 
@@ -3160,7 +3177,8 @@ public final class ParentCarry {
         write(carrier, child.getUUID(), null);
         boolean ours = settingDown != null && settingDown.child() == child;
         String reason = ours ? settingWhy : cause;
-        if (ours) { settingDown = null; settingWhy = null; }
+        String needCause = ours ? settingNeedCause : null;
+        if (ours) { settingDown = null; settingWhy = null; settingNeedCause = null; }
         if (failedRelease != null && failedRelease.child() == child) failedRelease = null;
         if (child.getUUID().equals(lifting)) lifting = null;
         child.fallDistance = 0;
@@ -3169,7 +3187,7 @@ public final class ParentCarry {
         long settleUntil = now + (reason.equals("feeding") ? FEED_HOLD_TICKS : HOLD_TICKS);
         var home = destination(child);
         var lasting = failed != null ? null : new CarryPause(
-                settleUntil, reason,
+                settleUntil, reason, needCause,
                 child.getX(), child.getY(), child.getZ(),
                 carrier.getX(), carrier.getY(), carrier.getZ(),
                 home != null, home == null ? 0 : home.getX(), home == null ? 0 : home.getY(), home == null ? 0 : home.getZ());

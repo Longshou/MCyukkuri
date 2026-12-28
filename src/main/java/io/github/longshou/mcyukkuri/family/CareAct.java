@@ -40,10 +40,12 @@ public enum CareAct {
 
     CareAct(String giver, String receiver) { this.giver = giver; this.receiver = receiver; }
 
-    /** What she plays: in her hat boat the version that leaves her braid over the brim. */
-    String giver(YukkuriEntity parent) {
-        String aboard = "boat_" + giver;
-        return parent.isPassenger() && ExpressionClips.hasClip(parent.assetId(), aboard) ? aboard : giver;
+    /** What she plays: in her hat boat the version that leaves her braid over the brim; a mirrored side nuzzle swaps left/right. */
+    String giver(YukkuriEntity parent) { return giver(parent, false); }
+    String giver(YukkuriEntity parent, boolean mirrored) {
+        String base = mirrored ? receiver : giver;
+        String aboard = "boat_" + base;
+        return parent.isPassenger() && ExpressionClips.hasClip(parent.assetId(), aboard) ? aboard : base;
     }
     int length() { return ClipMarkers.of(giver).length(); }
 
@@ -55,10 +57,11 @@ public enum CareAct {
 
     /** The young's clip at this tick of the act and the tick it began at; null while it lets go, which is the straining clip's own. */
     record Turn(String clip, int from) {}
-    Turn receiver(int tick) {
+    Turn receiver(int tick) { return receiver(tick, false); }
+    Turn receiver(int tick, boolean mirrored) {
         boolean licked = this == LICK_LONG || this == LICK_HOIST || this == LICK_BRAID;
         int let = done() + ToiletContact.RELEASE_TICKS;
-        return !licked || tick < done() ? new Turn(receiver, 0) : tick < let ? null : new Turn(RELIEVED, let);
+        return !licked || tick < done() ? new Turn(mirrored ? giver : receiver, 0) : tick < let ? null : new Turn(RELIEVED, let);
     }
 
     private static boolean isNewborn(YukkuriEntity child) {

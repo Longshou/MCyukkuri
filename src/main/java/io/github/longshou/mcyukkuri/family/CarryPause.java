@@ -1,12 +1,17 @@
 package io.github.longshou.mcyukkuri.family;
 
 /**
- * Pure policy for remembering why a parent just set a child down, so re-lift suppression lasts while that reason still holds
- * instead of expiring blindly on a flat cooldown. No {@code net.minecraft.*} imports so unit tests can exercise it directly.
+ * Pure policy for remembering why a parent just set a child down during ordinary carrying, so re-lift suppression weighs
+ * the lasting reason against elapsed time and what the parent perceives at the child instead of using a permanent lock
+ * or a flat cooldown. Fleeing never consults this class. No {@code net.minecraft.*} imports.
  */
 final class CarryPause {
-    /** Distance (blocks) a child or parent must move from the set-down spot before a place-bound reason reopens. */
+    /** Distance (blocks) a child or parent must move from the set-down spot before a place-bound reason stops holding. */
     static final double MOVED_AWAY = 1.5;
+    /** Distance (blocks) past which separation pulls the parent back toward the child (matches {@code ParentCarry.fallsBehind}). */
+    static final double FAR_FROM_CARRIER = 4.0;
+    /** Additional span over which a lasting reason linearly fades to zero after {@code settleUntil}. */
+    static final int FADE_TICKS = 400;
 
     /** The world facts read right now for deciding whether the remembered set-down reason still holds. */
     record Facts(
@@ -15,29 +20,42 @@ final class CarryPause {
             double carrierX, double carrierY, double carrierZ,
             boolean hasHome, int homeX, int homeY, int homeZ,
             float childNutrition,
-            boolean feedingThisChild,
-            boolean carrierNeedsBlock,
+            boolean feedingPossible,
+            boolean carrierNeedActive,
             boolean carrierEating,
             boolean carrierSleeping,
             boolean carrierBroken,
             boolean dangerPresent,
             boolean marching,
-            boolean hasErrand
-    ) {}
+            boolean hasErrand,
+            boolean childWet,
+            boolean childCold,
+            boolean childCrying,
+            boolean night
+    ) {
+        double childDistance() {
+            double dx = childX - carrierX, dy = childY - carrierY, dz = childZ - carrierZ;
+            return Math.sqrt(dx * dx + dy * dy + dz * dz);
+        }
+    }
 
     private final long settleUntil;
+    private final long maxUntil;
     private final String reason;
+    private final String needCause;
     private final double childX, childY, childZ;
     private final double carrierX, carrierY, carrierZ;
     private final boolean hasHome;
     private final int homeX, homeY, homeZ;
 
-    CarryPause(long settleUntil, String reason,
+    CarryPause(long settleUntil, String reason, String needCause,
                double childX, double childY, double childZ,
                double carrierX, double carrierY, double carrierZ,
                boolean hasHome, int homeX, int homeY, int homeZ) {
         this.settleUntil = settleUntil;
+        this.maxUntil = settleUntil + FADE_TICKS;
         this.reason = reason == null ? "" : reason;
+        this.needCause = needCause == null ? "" : needCause;
         this.childX = childX;
         this.childY = childY;
         this.childZ = childZ;
@@ -51,16 +69,34 @@ final class CarryPause {
     }
 
     String reason() { return reason; }
+    String needCause() { return needCause; }
     long settleUntil() { return settleUntil; }
+    long maxUntil() { return maxUntil; }
 
-    /** Whether the reason this child was just set down here still holds now. */
+    /**
+     * Remaining hold weight ({@code > 0} means still suppressed for ordinary carrying). Decays linearly after {@code settleUntil}
+     * to zero at {@code maxUntil}, and is reduced by perceived danger, march, child distress (wet, cold, crying), night, and distance.
+     */
+    double holdWeight(Facts f) {
+        if (f.now() >= maxUntil) return 0.0;
+        double base = reasonHolds(f) ? 1.0 : 0.0;
+        if (base <= 0.0) return 0.0;
+        double timeWeight = f.now() <= settleUntil ? 1.0
+                : Math.clamp((double) (maxUntil - f.now()) / FADE_TICKS, 0.0, 1.0);
+        return Math.max(0.0, base * timeWeight - reopenPull(f));
+    }
+
+    /** Whether the reason this child was just set down here still outweighs time and perceived child need. */
     boolean stillHolds(Facts f) {
+        return holdWeight(f) > 0.0;
+    }
+
+    private boolean reasonHolds(Facts f) {
         return switch (reason) {
-            case "feeding" -> f.childNutrition() < 40
-                    && (f.feedingThisChild() || childNear(f) || f.now() < settleUntil);
-            case "arrived_home" -> !f.marching() && !f.dangerPresent() && sameHome(f) && childNear(f);
-            case "reached_nest", "reached_cover" -> !f.marching() && !f.dangerPresent() && childNear(f);
-            case "carrier_need" -> f.carrierNeedsBlock();
+            case "feeding" -> f.childNutrition() < 40 && f.feedingPossible() && childNear(f);
+            case "arrived_home" -> sameHome(f) && childNear(f) && carrierNear(f);
+            case "reached_nest", "reached_cover" -> childNear(f) && carrierNear(f);
+            case "carrier_need" -> f.carrierNeedActive();
             case "carrier_eating" -> f.carrierEating();
             case "carrier_sleeping" -> f.carrierSleeping();
             case "carrier_broken" -> f.carrierBroken();
@@ -71,6 +107,19 @@ final class CarryPause {
                     (f.now() < settleUntil) || (childNear(f) && carrierNear(f) && (!hasHome || sameHome(f)));
             default -> f.now() < settleUntil;
         };
+    }
+
+    private double reopenPull(Facts f) {
+        double pull = 0.0;
+        if (f.dangerPresent()) pull += 1.0;
+        if (f.marching() && !"carrier_sleeping".equals(reason) && !"carrier_broken".equals(reason)) pull += 1.0;
+        if (f.childWet()) pull += 0.6;
+        if (f.childCold()) pull += 0.6;
+        if (f.childCrying()) pull += 0.7;
+        double dist = f.childDistance();
+        if (dist > FAR_FROM_CARRIER) pull += Math.min(1.0, (dist - FAR_FROM_CARRIER) / 4.0);
+        if (f.night()) pull += 0.35;
+        return pull;
     }
 
     private boolean childNear(Facts f) {
