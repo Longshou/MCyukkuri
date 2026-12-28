@@ -224,6 +224,8 @@ public final class OperationLife {
     private boolean inHand(){return table==null&&(pose==Pose.LIFT||pose==Pose.GRIP);}
     /** Whether this player's own hand has the body, lifted or pressed down, and only this player ends that. */
     public boolean heldBy(Player player){return table==null&&pose!=Pose.NONE&&remaining==OperationRules.UNTIL_LET_GO&&player.getUUID().equals(operator);}
+    /** Whether the hand that has it now has squeezed it. */
+    public boolean squeezedInHand(){return inHand()&&squeezed;}
     /** The hand that squeezed holds on gently again. */
     void ease(){
         if(pose!=Pose.GRIP)return;

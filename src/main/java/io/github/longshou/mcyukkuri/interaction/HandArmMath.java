@@ -220,11 +220,13 @@ public final class HandArmMath {
             return List.of(aim(!leftMain, new Vec(s * 0.42f, -0.45f, -0.18f), target));
         }
         // Held it is carried from below at its two sides, squeezed it is pressed between the hands at half its height.
-        float sideOffset = halfWidth * (squeeze ? 0.80f : 0.90f) + ARM_HALF - press;
+        // They reach its flanks as far forward as its face, so they lie beside it for the eye and not across it.
+        float near = Math.min(cz + halfWidth * 0.9f, -0.45f);
+        float sideOffset = halfWidth * (squeeze ? 0.90f : 1f) + ARM_HALF - press;
         float ty = heldCamCenter.y - halfHeight * (squeeze ? 0.10f : 0.60f);
         return List.of(
-                aim(true, new Vec(0.48f, -0.42f, -0.18f), new Vec(heldCamCenter.x + sideOffset, ty, cz)),
-                aim(false, new Vec(-0.48f, -0.42f, -0.18f), new Vec(heldCamCenter.x - sideOffset, ty, cz)));
+                aim(true, new Vec(0.48f, -0.42f, -0.18f), new Vec(heldCamCenter.x + sideOffset, ty, near)),
+                aim(false, new Vec(-0.48f, -0.42f, -0.18f), new Vec(heldCamCenter.x - sideOffset, ty, near)));
     }
 
     private static FirstPersonArm aim(boolean right, Vec shoulderHint, Vec target) {

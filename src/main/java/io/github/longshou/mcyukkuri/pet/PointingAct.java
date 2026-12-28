@@ -31,7 +31,7 @@ final class PointingAct {
 
     /** The hand is at an arm's length from the owner: a pet this near stands under it. */
     private static final double UNDER_HAND = 1.3;
-    private static final int PUZZLED_TICKS = 40, SNIFF_TICKS = 62, GUESS_LOOK = 14, GUESS_TICKS = 34, ANSWER_TICKS = 28, AVERTED_TICKS = 36, NOD_TICKS = 18, SPIN_TICKS = 50;
+    private static final int PUZZLED_TICKS = 40, SNIFF_TICKS = 62, GUESS_LOOK = 14, GUESS_TICKS = 34, GUESS_BACK = 10, ANSWER_TICKS = 28, AVERTED_TICKS = 36, NOD_TICKS = 18, SPIN_TICKS = 50;
 
     private final YukkuriEntity pet;
     private Player owner;
@@ -256,16 +256,23 @@ final class PointingAct {
 
     private void guessing() {
         keepFace(face("along"));
+        if (target == null) {
+            // It looks back first, then it asks.
+            halt();
+            towardOwner();
+            if (!over()) return;
+            aside = null;
+            ask("guess");
+            return;
+        }
         if (now() - since < GUESS_LOOK) {
             halt();
             toward(target);
             return;
         }
-        var step = SurfaceApproach.walkResult(pet, aside, null, 1);
-        if (!ended(step) && !over()) return;
-        halt();
-        target = aside = null;
-        ask("guess");
+        if (!ended(SurfaceApproach.walkResult(pet, aside, null, 1)) && !over()) return;
+        target = null;
+        enter(Phase.GUESS, GUESS_BACK);
     }
 
     // going there

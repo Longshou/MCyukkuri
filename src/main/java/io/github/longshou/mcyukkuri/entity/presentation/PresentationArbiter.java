@@ -372,7 +372,9 @@ public final class PresentationArbiter {
      *  one, content from a trusting one that is calm, plain otherwise; a hand that is not its owner's is the strange hand it always was. */
     private static String carriedState(YukkuriEntity e) {
         var holder = e.operations().operator();
-        return StateOverrides.carriedState(e.pet().ownedBy(holder), SocialDisposition.ownerDread(e, holder), e.mind().unease(), SocialDisposition.ownerTie(e));
+        String look = StateOverrides.carriedState(e.pet().ownedBy(holder), SocialDisposition.ownerDread(e, holder), e.mind().unease(), SocialDisposition.ownerTie(e));
+        // The hand that has just squeezed it is not smiled at.
+        return e.operations().squeezedInHand() && !look.equals("carried.plead") ? "carried.wary" : look;
     }
 
     /** The face of a state of the body (hunger, weakness), not of a feeling: its mood is the mood's own business (MindLife pulls). */
