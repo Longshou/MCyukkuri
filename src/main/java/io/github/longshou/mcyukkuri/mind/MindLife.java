@@ -14,10 +14,13 @@ import io.github.longshou.mcyukkuri.body.RemainsRot;
 import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.RemainsEntity;
+import io.github.longshou.mcyukkuri.entity.YukkuriAction;
+import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.component.Interrupt;
 import io.github.longshou.mcyukkuri.family.FamilyData;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
+import io.github.longshou.mcyukkuri.family.Headcount;
 import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.interaction.OperationLife;
@@ -29,6 +32,7 @@ import io.github.longshou.mcyukkuri.motor.action.Pin;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.registry.ModItems;
+import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.Identity;
@@ -93,10 +97,20 @@ public final class MindLife {
     /** This minute's sweetening, steady fall and one-off fall, and the steps it has run, for the `[mind] sweet` line. Transient. */
     private float minuteGain, minuteSteady, minuteRelief;
     private int minuteSteps;
-    /** Loaded ticks this baby has spent awake with nobody in sight; any sighting clears it. */
+    /** Loaded ticks this young one has spent awake with no kin, peaceful peer or kind human near; company heals it slowly. */
     private int aloneTicks;
+    private int aloneCallClock;
     private boolean lonely;
+    private boolean lonelySleepHold;
     public boolean lonely() { return lonely; }
+    public int aloneTicks() { return aloneTicks; }
+    public boolean seekingCompany() {
+        var temp = entity.life().personality().temperament();
+        return Loneliness.ageWeight(entity.family().age()) > 0f && aloneTicks > Loneliness.graceTicks(temp);
+    }
+    public float aloneness() {
+        return Loneliness.aloneness(aloneTicks, Loneliness.graceTicks(entity.life().personality().temperament()));
+    }
     private long preventionUntil;
     private Course course = Course.NONE;
     /** In the motionless lock-up (true) or the tremble bout (false) of the course, and the ticks left of it. Transient: a reload starts a fresh bout. */
@@ -727,10 +741,11 @@ public final class MindLife {
         alone();
         // reliefs
         put("ease", -1);
-        if (life.isSleeping()) put("sleep", -1);
+        if (life.isSleeping() && !lonelySleepHold) put("sleep", -1);
         // Its graded bed (life/NestComfort): softness and relief against hurt pride or feeling unworthy of it.
-        if (life.isSleeping() && life.bedRead() != null) put("bed", life.bedRead().unease());
-        if (atHome(identity)) put("home", -1);
+        if (life.isSleeping() && !lonelySleepHold && life.bedRead() != null) put("bed", life.bedRead().unease());
+        if (atHome(identity) && !lonely && !lonelySleepHold) put("home", -1);
+        if (lonelySleepHold) put("lonely_sleep", 1);
         if (!life.rainOnBody() && Sky.open(entity.level(), entity.blockPosition()).wet() && hasKinNearby(6))
             put("family_shelter", -1.5f);
         if (comforted()) put("comfort", -6);
@@ -818,30 +833,124 @@ public final class MindLife {
     }
 
     /**
-     * Babies only: a whole game day awake with no living yukkuri, player or human NPC in sight starts pressing on it,
-     * harder the more it wants company and the less nerve it has ({@link Loneliness}). Sleeping pauses the count.
+     * Babies and juveniles (fading smoothly across subadults, zero for adults): awake with no kin, peaceful yukkuri,
+     * kind human or own owner seen or heard near grows restless after a few game hours, calls/whimpers, and reaches
+     * 非油症 after about three to five days shifted by character. Company eases immediately and heals slowly.
      */
     private void alone() {
-        if (entity.family().stage() != FamilyLife.Stage.BABY || entity.life().isSleeping()) return;
-        if (company()) { aloneTicks = 0; lonely = false; return; }
-        aloneTicks += SAMPLE;
-        if (aloneTicks <= Loneliness.GRACE) return;
-        float rate = Loneliness.ratePerMinute(entity.life().personality().temperament());
+        long age = entity.family().age();
+        float ageWeight = Loneliness.ageWeight(age);
+        if (ageWeight <= 0f) {
+            aloneTicks = 0; aloneCallClock = 0; lonely = false; lonelySleepHold = false;
+            return;
+        }
+        var temp = entity.life().personality().temperament();
+        int grace = Loneliness.graceTicks(temp);
+        var company = company();
+        if (entity.life().isSleeping()) {
+            if (company == Loneliness.Company.NONE) {
+                lonelySleepHold = aloneTicks > grace;
+            } else {
+                lonelySleepHold = false;
+                lonely = false;
+                aloneTicks = Math.max(0, aloneTicks - Loneliness.healTicks(company, SAMPLE) / 2);
+            }
+            return;
+        }
+        lonelySleepHold = false;
+        if (company != Loneliness.Company.NONE) {
+            if (aloneTicks > 0) {
+                put("company", -Loneliness.easeRate(company, aloneTicks));
+                aloneTicks = Math.max(0, aloneTicks - Loneliness.healTicks(company, SAMPLE));
+            }
+            if (lonely) {
+                lonely = false;
+                aloneCallClock = 0;
+                GameplayLog.limited(entity, "mind", "company", 600, "company={} eased loneliness (aloneTicks={} unease={})",
+                        company.name().toLowerCase(Locale.ROOT), aloneTicks, Math.round(unease));
+            }
+            return;
+        }
+        aloneTicks = Math.min(1_000_000, aloneTicks + SAMPLE);
+        if (aloneTicks <= grace) return;
+        float rate = Loneliness.ratePerMinute(temp, age);
         put("lonely", rate);
+        float aloneness = Loneliness.aloneness(aloneTicks, grace);
         if (!lonely) {
             lonely = true;
-            Performances.play(entity, "fear.lost_parent", Facts.of(entity.family().disowned() ? "disowned_alone" : pick("lost_parent", "disowned_alone")));
-            GameplayLog.limited(entity, "mind", "lonely", 24000, "alone {} ticks, lonely +{}/min (unease {})",
-                    aloneTicks, Math.round(rate * 10) / 10f, Math.round(unease));
+            aloneCallClock = 0;
+            GameplayLog.limited(entity, "mind", "lonely", 1200, "alone {} ticks, lonely +{}/min (unease {} ageWeight {})",
+                    aloneTicks, Math.round(rate * 10) / 10f, Math.round(unease), Math.round(ageWeight * 100) / 100f);
         }
+        if (aloneCallClock > 0) { aloneCallClock -= SAMPLE; return; }
+        if (nonYukkuri() || entity.body().dying() || entity.isPassenger() || entity.life().hasUrgentNeed() || !calm()) return;
+        aloneCallClock = Loneliness.callInterval(temp, aloneness);
+        Headcount.cry(entity);
+        boolean played;
+        if (entity.family().disowned())
+            played = Performances.play(entity, "fear.lost_parent", Facts.of("disowned_alone"));
+        else if ((entity.family().mother() != null || entity.family().father() != null) && entity.getRandom().nextBoolean())
+            played = Performances.play(entity, "fear.lost_parent", Facts.of("lost_parent"));
+        else
+            played = Performances.play(entity, "sad.alone_call", Facts.of("alone_call").band(aloneness >= .4f ? "whimper" : "call"));
+        if (!played && entity.life().activity().equals(Behaviors.IDLE)) perform(YukkuriAction.LOOK_AROUND.id(), 60);
+        GameplayLog.limited(entity, "mind", "lonely_call", 400, "lonely call aloneTicks={} unease={} played={}",
+                aloneTicks, Math.round(unease), played);
     }
 
-    /** Any living yukkuri, player or human NPC it can see keeps a baby company. */
-    private boolean company() {
-        if (!(entity.level() instanceof ServerLevel level)) return false;
-        return !level.getEntities(entity, entity.getBoundingBox().inflate(Loneliness.SIGHT),
-                other -> other.isAlive() && (other instanceof YukkuriEntity || other instanceof Player || other instanceof HumanNpc)
-                        && entity.hasLineOfSight(other)).isEmpty();
+    /** Classifies another entity as kin/owner, a peaceful peer/kind human, or no company at all. Shared with {@link LonelinessSeekGoal}. */
+    public Loneliness.Company companyKind(Entity other) {
+        if (other == entity || !other.isAlive()) return Loneliness.Company.NONE;
+        var p = entity.life().personality();
+        if (other instanceof YukkuriEntity y) {
+            if (y.body().dying() || y.mind().nonYukkuri() || y.agitation().hunting() || y.getTarget() == entity
+                    || entity.danger().isHostile(y.getUUID())
+                    || p.fear(y.getUUID()) >= BondLevels.SOCIAL_FEAR_LIMIT
+                    || p.trust(y.getUUID()) < BondLevels.AFFINITY_HOSTILE) return Loneliness.Company.NONE;
+            boolean kin = Bonds.biological(entity, y) || Bonds.recordedMate(entity, y)
+                    || Bonds.currentCarePair(entity, y) || y.getUUID().equals(entity.family().fosterParent())
+                    || Bonds.sameHousehold(entity, y);
+            if (!kin && y.profile().dangerToYukkuri()) return Loneliness.Company.NONE;
+            return kin ? Loneliness.Company.KIN : Loneliness.Company.PEACEFUL;
+        }
+        if (other instanceof Player player) {
+            if (player.isSpectator()) return Loneliness.Company.NONE;
+            if (entity.pet().isPet() && player.getUUID().equals(entity.pet().owner())) return Loneliness.Company.KIN;
+            if (entity.danger().isHostile(player.getUUID()) || entity.person().shuns(player)) return Loneliness.Company.NONE;
+            var rel = p.relation(player.getUUID());
+            return Loneliness.kindHuman(rel.closeness(), rel.fear(), BondLevels.TRUST_FAMILIAR, BondLevels.AFFECTION_FEAR_LIMIT)
+                    ? Loneliness.Company.PEACEFUL : Loneliness.Company.NONE;
+        }
+        if (other instanceof HumanNpc npc) {
+            if (entity.danger().isHostile(npc.getUUID()) || entity.person().shuns(npc)) return Loneliness.Company.NONE;
+            var rel = p.relation(npc.getUUID());
+            return Loneliness.kindHuman(rel.closeness(), rel.fear(), BondLevels.TRUST_FAMILIAR, BondLevels.AFFECTION_FEAR_LIMIT)
+                    ? Loneliness.Company.PEACEFUL : Loneliness.Company.NONE;
+        }
+        return Loneliness.Company.NONE;
+    }
+
+    /** Perceived by sight within {@link Loneliness#SIGHT}, or by ear ONLY while a yukkuri is actively speaking (no silent wall-hearing). */
+    public boolean perceivesCompany(Entity other) {
+        if (other.distanceToSqr(entity) <= Loneliness.SIGHT * Loneliness.SIGHT && Senses.sees(entity, other)) return true;
+        return other instanceof YukkuriEntity y && y.speaking()
+                && Senses.hears(entity, y.getEyePosition(), null, Cue.FAMILY_CALL);
+    }
+
+    /** Strongest company seen, heard speaking right now, or briefly remembered in {@code CompanionMemory}. */
+    private Loneliness.Company company() {
+        if (!(entity.level() instanceof ServerLevel level)) return Loneliness.Company.NONE;
+        var best = Loneliness.Company.NONE;
+        double scan = Math.max(Loneliness.SIGHT, Cue.FAMILY_CALL.loudness);
+        for (Entity other : level.getEntities(entity, entity.getBoundingBox().inflate(scan))) {
+            var kind = companyKind(other);
+            if (kind == Loneliness.Company.NONE || !perceivesCompany(other)) continue;
+            if (kind == Loneliness.Company.KIN) return kind;
+            best = kind;
+        }
+        if (!entity.component(YukkuriComponents.COMPANION_MEMORY).recentKin(Loneliness.MEMORY_TICKS).isEmpty())
+            return Loneliness.Company.KIN;
+        return best;
     }
 
     private boolean hasKinNearby(double range) {
@@ -961,6 +1070,8 @@ public final class MindLife {
         tag.putFloat("Unease", unease); tag.putFloat("Sweetness", sweetness);
         tag.putString("Course", course.name()); tag.putInt("CourseTicks", courseTicks); tag.putInt("BreakingTicks", breakingTicks);
         if (preventionUntil > 0) tag.putLong("PreventionUntil", preventionUntil);
+        if (aloneTicks > 0) tag.putInt("AloneTicks", aloneTicks);
+        if (lonely) tag.putBoolean("Lonely", true);
         tag.putInt("Namings", namings); tag.putString("GivenName", givenName); tag.putBoolean("Migrated", true);
         var saved = math.saved(entity.level().getGameTime());
         tag.putFloat("Hope", saved.hope()); tag.putFloat("Numbness", saved.numbness());
@@ -979,6 +1090,8 @@ public final class MindLife {
             unease = Math.clamp(tag.getFloat("Unease"), 0f, 100f); sweetness = Math.clamp(tag.getFloat("Sweetness"), 0f, 100f);
             try { course = Course.valueOf(tag.getString("Course")); } catch (IllegalArgumentException ex) { course = Course.NONE; }
             courseTicks = Math.max(0, tag.getInt("CourseTicks")); breakingTicks = Math.max(0, tag.getInt("BreakingTicks"));
+            aloneTicks = Loneliness.ageWeight(entity.family().age()) > 0f ? Math.max(0, tag.getInt("AloneTicks")) : 0;
+            lonely = aloneTicks > 0 && tag.getBoolean("Lonely");
             namings = Math.clamp(tag.getInt("Namings"), 0, 99); givenName = tag.getString("GivenName");
             math.restore(new Sweetness.Saved(Math.clamp(tag.getFloat("Hope"), 0f, 1f), tag.hasUUID("HopeReliever") ? tag.getUUID("HopeReliever") : null,
                     Math.clamp(tag.getFloat("Numbness"), 0f, 1f)));

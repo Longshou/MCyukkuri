@@ -14,6 +14,8 @@ public final class YieldRule {
     /** How far (blocks) the body that gave up a walk may move and still count as keeping its place, at most: two small bodies need
      *  less (see {@link #refusalLifted}). */
     public static final double STAYED = 1.5;
+    /** Max ticks one departing nest-mate yields to closer departing nest-mates in total before pushing on. */
+    public static final int BED_EXIT_WAIT = 60;
 
     private YieldRule() {}
 
@@ -67,5 +69,16 @@ public final class YieldRule {
     /** A waited-for yielder becomes an ordinary obstacle when it settles to watch or resumes its own walk after a veer. */
     public static boolean exemptFromDetour(boolean watching, boolean released) {
         return !watching && !released;
+    }
+
+    /** Strict total order for departing nest-mates: closer squared distance goes first, tie-broken by smaller entity id (acyclic). */
+    public static boolean nestExitAhead(double blockerDistSq, int blockerId, double selfDistSq, int selfId) {
+        int cmp = Double.compare(blockerDistSq, selfDistSq);
+        return cmp < 0 || cmp == 0 && blockerId < selfId;
+    }
+
+    /** True while a non-urgent departing nest-mate may wait for a mate ahead under the single shared exit-order cap. */
+    public static boolean shouldWaitNestExitOrder(boolean urgent, long waitStarted, long now, boolean ahead) {
+        return !urgent && ahead && (waitStarted < 0 || now - waitStarted < BED_EXIT_WAIT);
     }
 }

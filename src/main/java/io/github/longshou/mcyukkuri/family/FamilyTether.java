@@ -388,6 +388,11 @@ final class FamilyTether {
 
     /** Goal-phase edge reaction: looks back at the anchor near the edge, hops back and may call beyond the band. */
     void edgeCue(Leash leash) {
+        edgeCue(leash, true);
+    }
+
+    /** As above; {@code mayHop} is false when a follow walk is starting this very tick so no gesture claims the feet first. */
+    void edgeCue(Leash leash, boolean mayHop) {
         if (leash == null) return;
         var e = entity();
         long now = o.level().getGameTime();
@@ -403,7 +408,7 @@ final class FamilyTether {
                     leash.anchor(), anchorActor == null ? "nest" : anchorActor.getUUID(), round(away), leash.near(), leash.far());
         }
         if (away <= leash.far()) return;
-        if (now >= nextHop && e.onGround() && e.motor().current() == null && BodyAbility.of(e).canJump()) {
+        if (mayHop && now >= nextHop && e.onGround() && e.motor().current() == null && BodyAbility.of(e).canJump()) {
             nextHop = now + HOP + e.getRandom().nextInt(HOP);
             hopping = true;
             if (!e.motor().run(body, new Gesture(Gesture.Kind.HOP_SMALL))) hopping = false;

@@ -75,4 +75,30 @@ class RouteProgressTest {
         for (int i = 0; i < 20; i++) assertEquals(before, progress.along("route " + i, i % 2 == 0 ? 9 : 5), 1e-9);
         assertEquals(before, progress.left(), 1e-9);
     }
+
+    @Test void slowCrawlerMovingSteadilyIsNotStuckWhileAStillOneIsCaughtInFortyTicks() {
+        double crawlEps = RouteProgress.epsilon(.001, RouteProgress.DEFAULT_WINDOW);
+        assertEquals(.008, crawlEps, 1e-9);
+        assertEquals(RouteProgress.DEFAULT_EPSILON, RouteProgress.epsilon(.10, RouteProgress.DEFAULT_WINDOW), 1e-9);
+        assertEquals(RouteProgress.DEFAULT_EPSILON, RouteProgress.epsilon(0, RouteProgress.DEFAULT_WINDOW), 1e-9);
+        assertEquals(RouteProgress.MIN_EPSILON, RouteProgress.epsilon(.0001, RouteProgress.DEFAULT_WINDOW), 1e-9);
+
+        // Moving 0.001 blocks/tick (0.04 in 40t): previously failed the hardcoded 0.05 threshold.
+        var crawling = new RouteProgress();
+        double left = 1.5;
+        for (int t = 100; t < 300; t++) {
+            left -= .001;
+            crawling.along("crawl", left);
+            assertFalse(crawling.stuck(t, false, crawlEps), "steady crawler falsely marked stuck at t=" + t);
+        }
+
+        // Truly standing still: caught at the exact same 40-tick window as before.
+        var still = new RouteProgress();
+        int caughtAt = -1;
+        for (int t = 100; t <= 160; t++) {
+            still.along("crawl", 1.5);
+            if (still.stuck(t, false, crawlEps)) { caughtAt = t; break; }
+        }
+        assertEquals(140, caughtAt);
+    }
 }

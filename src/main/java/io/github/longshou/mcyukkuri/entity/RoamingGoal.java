@@ -160,6 +160,10 @@ public final class RoamingGoal extends Goal {
         if (!outside && leash == null) {
             var companion = companionSpot();
             if (companion != null) out.add(offer("companion", companion, .2 * p.attachment()));
+            if (animal.family().singleAdult()) {
+                var suit = singleSuitSpot();
+                if (suit != null) out.add(offer("companion", suit.pos(), suit.score()));
+            }
         }
         if (leash == null && !band && nurse == null && now >= streetBlockedUntil && VillageStrays.walksStreet(animal)) {
             double daylight = StreetDraw.daylight(level.getDayTime());
@@ -218,7 +222,7 @@ public final class RoamingGoal extends Goal {
             if (!drawToStreet(now, aim, purpose.equals("holder"))) return false;
             homeRadius = drawRadius;
         }
-        if (purpose.equals("companion") && animal.getRandom().nextInt(100) >= animal.life().personality().attachment()) return false;
+        if (purpose.equals("companion") && !singleSuitNear(aim) && animal.getRandom().nextInt(100) >= animal.life().personality().attachment()) return false;
         destination = purpose.equals("growth") || purpose.equals("scout_home") ? aim : choose(purpose, aim);
         if (destination == null && draw != null) {
             // One refused stroll is a bad draw of random points (water, fences, a rise): wait for the next. Three in a row
@@ -295,6 +299,25 @@ public final class RoamingGoal extends Goal {
         draw = heart.atY(animal.getBlockY());
         drawRadius = radius;
         return true;
+    }
+    private record SuitSpot(BlockPos pos, double score) {}
+    private SuitSpot singleSuitSpot() {
+        return animal.level().getEntitiesOfClass(YukkuriEntity.class,
+                        animal.getBoundingBox().inflate(io.github.longshou.mcyukkuri.family.PairingWish.STAY_NEAR_RANGE),
+                        peer -> peer != animal && peer.isAlive() && !peer.isInWaterOrBubble() && !peer.isPassenger())
+                .stream()
+                .map(peer -> new SuitSpot(peer.blockPosition(), animal.family().singleStayScore(peer)))
+                .filter(s -> s.score() > 0)
+                .max(Comparator.comparingDouble(SuitSpot::score))
+                .orElse(null);
+    }
+    private boolean singleSuitNear(BlockPos aim) {
+        if (aim == null || !animal.family().singleAdult()) return false;
+        return animal.level().getEntitiesOfClass(YukkuriEntity.class,
+                        animal.getBoundingBox().inflate(io.github.longshou.mcyukkuri.family.PairingWish.STAY_NEAR_RANGE),
+                        peer -> peer != animal && peer.isAlive() && peer.blockPosition().distSqr(aim) <= 4
+                                && animal.family().singleStayScore(peer) > 0)
+                .stream().findAny().isPresent();
     }
     /**
      * An attached individual (with probability attachment/100) strolls near its mate, else the most trusted friend it sees

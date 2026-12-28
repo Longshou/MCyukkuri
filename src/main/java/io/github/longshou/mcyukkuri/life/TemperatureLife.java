@@ -85,7 +85,9 @@ public final class TemperatureLife {
     private int thawTicks;
     private BlockPos target, targetFire, temporarySleepSite, checkedTarget;
     private final GoTo.Travel walk = new GoTo.Travel();
-    private boolean seekingWarmth, basking, urgentWarmth, planningUrgentWarmth, wasUrgentCold;
+    private boolean seekingWarmth, basking, urgentWarmth, planningUrgentWarmth, wasUrgentCold, retryingRefuge, targetRequiresHeatOrNest;
+    private int refugeRetries;
+    private static final int MAX_REFUGE_RETRIES = 3;
 
     public TemperatureLife(YukkuriEntity entity) { this.entity = entity; }
     private ServerLevel level() { return (ServerLevel) entity.level(); }
@@ -585,6 +587,7 @@ public final class TemperatureLife {
     private boolean plan(boolean requireHeatOrNest) {
         if (active()) return canContinue();
         if (cooldown > 0 || !available()) return false;
+        if (!retryingRefuge) refugeRetries = 0;
         cooldown = 100;
         var here = sample(entity.blockPosition());
         if (comfortable(here.felt())) return false;
@@ -607,7 +610,7 @@ public final class TemperatureLife {
             boolean shieldBaby = seekingWarmth && babyFire != null && babyFire.equals(at.fire())
                     && !center.equals(pos) && ThermalComfort.warmerRefuge(here.uncoveredFelt(), at.felt(), hotLimit());
             if (!refuge(at) && !shieldBaby) continue;
-            if (requireHeatOrNest && seekingWarmth && !(at.warmth() > 0 || at.insulated() || at.sun())) continue;
+            if (!ThermalComfort.refugeAllowed(requireHeatOrNest, seekingWarmth, at.warmth(), at.insulated(), at.sun())) continue;
             double distance = pos.distSqr(center);
             double score = seekingWarmth ? distance * .18 - 8 * (at.felt() - departureFelt) : distance;
             if (seekingWarmth && at.fire() != null) {
@@ -619,6 +622,7 @@ public final class TemperatureLife {
         candidates.sort(Comparator.comparingDouble(Refuge::score));
         for (int i = 0; i < Math.min(16, candidates.size()); i++) {
             var candidate = candidates.get(i);
+            if (walk.refusedOrFailed(entity, Vec3.atBottomCenterOf(candidate.pos()))) continue;
             Path path;
             planningUrgentWarmth = urgent;
             try { path = safePath(candidate.pos()); }
@@ -626,6 +630,7 @@ public final class TemperatureLife {
             if (path == null) continue;
             if (candidate.shielding()) departureFelt = Math.min(departureFelt, here.uncoveredFelt());
             target = candidate.pos(); taskTicks = restTicks = 0; basking = candidate.at().sun(); urgentWarmth = urgent;
+            targetRequiresHeatOrNest = requireHeatOrNest;
             targetFire = seekingWarmth ? candidate.at().fire() : null;
             GameplayLog.limited(entity, "temperature", "refuge.start", 1200,
                     "refuge route selected warming={} target={} felt={} target_felt={} target_heat={} sun={} coldExposure={} fire={}",
@@ -795,7 +800,23 @@ public final class TemperatureLife {
         boolean atFire = targetFire != null;
         var res = walk.tick("temperature_refuge", entity, stand, speed,
                 () -> reached(refuge, FamilyNest.bedOccupancy(entity, refuge), atFire));
-        if (res == IntentRunner.Result.EXHAUSTED || res == IntentRunner.Result.LOST) { stop(); return false; }
+        if (res == IntentRunner.Result.EXHAUSTED || res == IntentRunner.Result.LOST) {
+            walk.stop();
+            boolean needHeat = targetRequiresHeatOrNest;
+            target = targetFire = checkedTarget = null;
+            taskTicks = restTicks = 0;
+            if (refugeRetries < MAX_REFUGE_RETRIES) {
+                refugeRetries++;
+                cooldown = 0;
+                retryingRefuge = true;
+                boolean replanned;
+                try { replanned = plan(needHeat); }
+                finally { retryingRefuge = false; }
+                if (replanned) return true;
+            }
+            stop();
+            return false;
+        }
         return true;
     }
     /** The stand or a block touching it: the navigation may park a small body at the stand's corner. */
@@ -842,7 +863,7 @@ public final class TemperatureLife {
         if ("rested".equals(gate) && basking) baskCooldown = BASK_REST;
         cooldown = "lost_refuge".equals(gate) ? 0 : "unwarmed".equals(gate) ? Math.max(cooldown, 200) : Math.max(cooldown, 60);
         walk.stop();
-        target = targetFire = temporarySleepSite = checkedTarget = null; taskTicks = restTicks = 0; basking = urgentWarmth = false;
+        target = targetFire = temporarySleepSite = checkedTarget = null; taskTicks = restTicks = refugeRetries = 0; basking = urgentWarmth = targetRequiresHeatOrNest = false;
     }
 
     public Component observation() {
