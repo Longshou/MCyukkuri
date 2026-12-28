@@ -266,6 +266,7 @@ public final class YukkuriLife {
     private final WrapStrain wrapStrain = new WrapStrain();
     /** Ticks until the wrapped body calls again (for help, or about its stuck belly). */
     private int wrapCallWait;
+    private int wrapUnanswered;
     /** The game tick up to which a helper who unwrapped it is taking it to its place: the ground will do at any real urge. */
     private long takenToToiletUntil;
 
@@ -1127,12 +1128,15 @@ public final class YukkuriLife {
         else wrapStrain.open(20);
         if (!before && wrapStrain.stuck())
             GameplayLog.event(entity, "needs", "wrap stuck bowel={} constitution={}", toiletNeeds.bowel, constitution());
+        if (!wrapped) wrapUnanswered = 0;
         if (!wrapped && wrapStrain.stuck()) {
             if (toiletNeeds.bowel < WrapStrain.EMPTY && !dryConstipated() && !entity.leafSwaddle().caringParentActive()) {
                 wrapStrain.released();
+                wrapUnanswered = 0;
                 GameplayLog.event(entity, "needs", "wrap let go bowel={}", toiletNeeds.bowel);
             } else letGo();
         }
+        if (entity.leafSwaddle().caringParentActive()) wrapUnanswered = 0;
         boolean awake = !isSleeping() && !entity.isPanicking();
         if (wrapped && awake && toiletNeeds.urine >= 100) {
             // Nobody came: a full bladder wets the wrap through the shared leak reaction (no ground puddle, no bare flow).
@@ -1154,12 +1158,18 @@ public final class YukkuriLife {
         boolean inCloth = entity.pet().care().swaddled();
         boolean ownerListening = inCloth && entity.pet().care().requests().ownerListening();
         boolean calls = wrapAsking() && !inCloth || wrapStrain.stuck() && !ownerListening;
-        if (!calls || !Performances.play(entity, wrapStrain.stuck() ? "sad.wrap_stuck" : "sad.need_care",
-                Facts.of(wrapStrain.stuck() ? "wrap_stuck" : "wrap_ask"))) return;
-        wrapCallWait = WrapStrain.askEvery(personality.temperament(), wrapStrain.stuck());
-        if (!inCloth) entity.family().wrapCall(wrapStrain.stuck(), WrapStrain.callVolume(personality.temperament(), wrapStrain.stuck()));
-        GameplayLog.event(entity, "needs", "wrap call stuck={} bowel={} urine={} askAt={}", wrapStrain.stuck(),
-                toiletNeeds.bowel, toiletNeeds.urine, WrapStrain.askAt(personality.temperament()));
+        if (!calls) return;
+        if (!Performances.play(entity, wrapStrain.stuck() ? "sad.wrap_stuck" : "sad.need_care",
+                Facts.of(wrapStrain.stuck() ? "wrap_stuck" : "wrap_ask"))) {
+            wrapCallWait = 100;
+            return;
+        }
+        int heard = inCloth ? (ownerListening ? 1 : 0)
+                : entity.family().wrapCall(wrapStrain.stuck(), WrapStrain.callVolume(personality.temperament(), wrapStrain.stuck()));
+        wrapUnanswered = heard > 0 ? 0 : Math.min(6, wrapUnanswered + 1);
+        wrapCallWait = WrapStrain.askEvery(personality.temperament(), wrapStrain.stuck(), wrapUnanswered);
+        GameplayLog.event(entity, "needs", "wrap call stuck={} bowel={} urine={} askAt={} unanswered={}", wrapStrain.stuck(),
+                toiletNeeds.bowel, toiletNeeds.urine, WrapStrain.askAt(personality.temperament()), wrapUnanswered);
     }
     /** Unwrapped and able to: the stool held all that time comes out, and it is well again. */
     private void letGo() {

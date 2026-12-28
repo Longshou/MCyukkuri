@@ -62,6 +62,29 @@ public final class EgressPolicy {
         return aimY > hereY;
     }
 
+    /** Orders blocked open-sky aims deterministically: upward toward daylight first, then level, then downward; closer climb and distance win ties. */
+    public static int compareAims(int hereX, int hereY, int hereZ, int ax, int ay, int az, int bx, int by, int bz) {
+        int bandA = ay > hereY ? 0 : ay == hereY ? 1 : 2;
+        int bandB = by > hereY ? 0 : by == hereY ? 1 : 2;
+        if (bandA != bandB) return Integer.compare(bandA, bandB);
+        int dy = Integer.compare(Math.abs(ay - hereY), Math.abs(by - hereY));
+        if (dy != 0) return dy;
+        long distA = (long) (ax - hereX) * (ax - hereX) + (long) (az - hereZ) * (az - hereZ);
+        long distB = (long) (bx - hereX) * (bx - hereX) + (long) (bz - hereZ) * (bz - hereZ);
+        return Long.compare(distA, distB);
+    }
+
+    /** True once the body has reached close enough to {@code aim} (within 2 blocks horizontally and at or within 1 block of its height). */
+    public static boolean aimReached(int hereX, int hereY, int hereZ, int aimX, int aimY, int aimZ) {
+        long dx = hereX - aimX, dz = hereZ - aimZ;
+        return dx * dx + dz * dz <= 4 && hereY >= aimY - 1;
+    }
+
+    /** Keeps the current egress aim until it is reached, unloaded, or has no viable step left (preventing aim spinning across probes). */
+    public static boolean keepPersistentAim(boolean hasAim, boolean loaded, boolean reached, boolean hasOption) {
+        return hasAim && loaded && !reached && hasOption;
+    }
+
     /** True when {@code bank} lies at least 2 blocks away horizontally from {@code here} (another bank across shallow water, never the same shore). */
     public static boolean isDifferentBank(int hereX, int hereZ, int bankX, int bankZ) {
         long dx = bankX - hereX, dz = bankZ - hereZ;

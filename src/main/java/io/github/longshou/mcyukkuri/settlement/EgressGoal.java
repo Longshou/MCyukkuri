@@ -79,15 +79,19 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
     private final Set<BlockPos> triedWades = new HashSet<>();
     private record WadePlan(BlockPos edge, List<BlockPos> shallowSteps, BlockPos farBank, BlockPos startBank) {}
 
+    @Nullable private BlockPos persistentAim;
+    private final Set<BlockPos> impossibleAims = new HashSet<>();
     @Nullable private BlockPos cachedAim;
     @Nullable private BlockPos cachedExit;
     @Nullable private BlockPos cachedDig;
     @Nullable private BlockPos cachedJump;
     @Nullable private WadePlan cachedWade;
+    private boolean cachedExitIsStep;
 
     private EgressPolicy.StepKind activeKind = EgressPolicy.StepKind.NONE;
     @Nullable private BlockPos digCell;
     @Nullable private BlockPos exitCell;
+    private boolean exitIsStep;
     @Nullable private BlockPos jumpCell;
     @Nullable private WadePlan activeWadePlan;
     @Nullable private BlockPos aimCell;
@@ -123,8 +127,11 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
             triedDigs.clear();
             triedJumps.clear();
             triedWades.clear();
+            impossibleAims.clear();
+            persistentAim = null;
             cachedAim = null;
             cachedExit = null;
+            cachedExitIsStep = false;
             cachedDig = null;
             cachedJump = null;
             cachedWade = null;
@@ -189,7 +196,7 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
         var here = entity.blockPosition();
         var level = level();
         boolean inside = underSolidRoof(level, here);
-        int startDir = (probeRound++ * 2) & 7;
+        int startDir = (probeRound * 2) & 7;
         boolean sawReachableOpen = false;
         boolean sawReachableFood = hasReachableFood(level, here);
         boolean hasHigherBlocked = false;
@@ -200,6 +207,55 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
                     && entity.life().reachable(home.entrance(), false)) {
                 foundExit = home.entrance();
             }
+        }
+        // Re-check a kept aim first before rotating bearings so digging climbs steadily toward one daylight exit.
+        int maxDrop = EgressPolicy.safeDropHeight(BodyAbility.of(entity).safeDrop(entity.family().adult()),
+                entity.life().nutrition(), entity.life().personality().boldness());
+        boolean strandedDep = hasStrandedDependentNear();
+        float nutrition = entity.life().nutrition();
+        if (foundExit == null && persistentAim != null && !impossibleAims.contains(persistentAim)) {
+            boolean aimLoaded = level.hasChunkAt(persistentAim);
+            boolean aimReached = EgressPolicy.aimReached(here.getX(), here.getY(), here.getZ(),
+                    persistentAim.getX(), persistentAim.getY(), persistentAim.getZ());
+            if (aimLoaded && !aimReached) {
+                BlockPos keepStep = !inside ? findClimbStep(level, here, persistentAim) : null;
+                BlockPos keepDig = pickSoftBlock(level, here, persistentAim, triedDigs, false);
+                if (keepDig == null) keepDig = pickSoftBlock(level, here, persistentAim, triedDigs, true);
+                BlockPos keepJump = maxDrop >= 2 && !strandedDep
+                        ? findJumpDown(level, here, persistentAim, maxDrop, triedJumps) : null;
+                WadePlan keepWade = findShallowWade(level, here, persistentAim, triedWades);
+                boolean hasOption = keepStep != null || keepDig != null || keepJump != null || keepWade != null;
+                if (EgressPolicy.keepPersistentAim(true, true, false, hasOption)) {
+                    if (!sawReachableFood) {
+                        probeFoundBlocked = true;
+                        cachedAim = persistentAim;
+                        cachedExit = keepStep;
+                        cachedExitIsStep = keepStep != null;
+                        cachedDig = keepDig;
+                        cachedJump = keepJump;
+                        cachedWade = keepWade;
+                        if (cachedDig != null && EventHooks.canEntityGrief(level, entity) && canDigBody()
+                                && entity.life().energy() < EgressPolicy.minDigEnergy(nutrition)) {
+                            GameplayLog.limited(entity, "egress", "wait_energy", 400,
+                                    "waiting for energy to dig cell={} energy={} need={} nutrition={}",
+                                    cachedDig, Math.round(entity.life().energy()), Math.round(EgressPolicy.minDigEnergy(nutrition)),
+                                    Math.round(nutrition));
+                        }
+                        return;
+                    }
+                    probeFoundBlocked = false;
+                    persistentAim = null;
+                    cachedExit = null;
+                    cachedExitIsStep = false;
+                    cachedDig = null;
+                    cachedJump = null;
+                    cachedWade = null;
+                    cachedAim = null;
+                    return;
+                }
+            }
+            impossibleAims.add(persistentAim);
+            persistentAim = null;
         }
         List<BlockPos> blockedAims = new ArrayList<>();
         BlockPos deepBlocked = null;
@@ -229,14 +285,18 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
                     sawReachableOpen = true;
                 } else {
                     if (cand.getY() > here.getY()) hasHigherBlocked = true;
-                    if (dy <= EgressPolicy.MAX_DIG_DELTA_Y) blockedAims.add(cand);
-                    else if (deepBlocked == null) deepBlocked = cand;
+                    if (!impossibleAims.contains(cand)) {
+                        if (dy <= EgressPolicy.MAX_DIG_DELTA_Y) blockedAims.add(cand);
+                        else if (deepBlocked == null) deepBlocked = cand;
+                    }
                 }
             }
         }
         if (EgressPolicy.isOpenGround(inside, sawReachableFood, sawReachableOpen, hasHigherBlocked)) {
             probeFoundBlocked = false;
+            persistentAim = null;
             cachedExit = null;
+            cachedExitIsStep = false;
             cachedDig = null;
             cachedJump = null;
             cachedWade = null;
@@ -244,55 +304,59 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
             return;
         }
         cachedExit = foundExit;
+        cachedExitIsStep = false;
         if (foundExit != null) {
             probeFoundBlocked = true;
+            persistentAim = null;
             cachedAim = foundExit;
             cachedDig = null;
             cachedJump = null;
             cachedWade = null;
             return;
         }
+        if (blockedAims.isEmpty() && deepBlocked == null) probeRound++;
+        blockedAims.sort((a, b) -> EgressPolicy.compareAims(here.getX(), here.getY(), here.getZ(),
+                a.getX(), a.getY(), a.getZ(), b.getX(), b.getY(), b.getZ()));
         BlockPos foundAim = blockedAims.isEmpty() ? null : blockedAims.getFirst();
         BlockPos blocked = foundAim != null ? foundAim : deepBlocked;
         probeFoundBlocked = blocked != null;
         cachedAim = blocked;
         BlockPos dig = null;
-        float nutrition = entity.life().nutrition();
-        boolean callsExhausted = !EgressPolicy.canCall(callsAtAnchor, nutrition);
+        BlockPos climbStep = null;
         for (var aim : blockedAims) {
+            var step = !inside ? findClimbStep(level, here, aim) : null;
             var candidate = pickSoftBlock(level, here, aim, triedDigs, false);
-            if (candidate != null) { dig = candidate; cachedAim = aim; break; }
+            if (step != null || candidate != null) {
+                climbStep = step;
+                dig = candidate;
+                cachedAim = aim;
+                break;
+            }
         }
-        if (dig == null) {
+        if (climbStep == null && dig == null) {
             for (var aim : blockedAims) {
                 var candidate = pickSoftBlock(level, here, aim, triedDigs, true);
                 if (candidate != null) { dig = candidate; cachedAim = aim; break; }
             }
         }
-        if (dig == null && callsExhausted && !triedDigs.isEmpty()) {
-            triedDigs.clear();
-            for (var aim : blockedAims) {
-                var candidate = pickSoftBlock(level, here, aim, triedDigs, true);
-                if (candidate != null) { dig = candidate; cachedAim = aim; break; }
-            }
+        if (climbStep != null) {
+            cachedExit = climbStep;
+            cachedExitIsStep = true;
         }
         cachedDig = dig;
-        int maxDrop = EgressPolicy.safeDropHeight(BodyAbility.of(entity).safeDrop(entity.family().adult()),
-                nutrition, entity.life().personality().boldness());
-        boolean strandedDep = hasStrandedDependentNear();
+        persistentAim = cachedAim != null && (climbStep != null || dig != null) ? cachedAim : null;
         BlockPos jump = null;
         if (maxDrop >= 2 && !strandedDep) {
             jump = findJumpDown(level, here, cachedAim, maxDrop, triedJumps);
-            if (jump == null && callsExhausted && !triedJumps.isEmpty()) {
-                triedJumps.clear();
-                jump = findJumpDown(level, here, cachedAim, maxDrop, triedJumps);
-            }
         } else if (maxDrop >= 2 && strandedDep) {
             GameplayLog.limited(entity, "egress", "jump_skip_dep", 400,
                     "skipping jump down with dependent young beside her nutrition={}", Math.round(nutrition));
         }
         cachedJump = jump;
         cachedWade = findShallowWade(level, here, cachedAim, triedWades);
+        if (persistentAim == null && cachedAim != null && (cachedJump != null || cachedWade != null)) {
+            persistentAim = cachedAim;
+        }
         if (cachedDig != null && EventHooks.canEntityGrief(level, entity) && canDigBody()
                 && entity.life().energy() < EgressPolicy.minDigEnergy(nutrition)) {
             GameplayLog.limited(entity, "egress", "wait_energy", 400,
@@ -397,7 +461,7 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
 
         if (climbUp) {
             var head = here.above();
-            // Upward Pass 1: preserve sturdy ahead block as a 1-block step; open head-height cell above it (and stair headroom).
+            // Upward Pass 1: preserve sturdy ahead block as a 1-block step; open head-height cell above it, then overhead headroom, then upper cell.
             for (var d : dirs) {
                 var ahead = here.relative(d);
                 var aheadUp = ahead.above();
@@ -406,11 +470,11 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
                 if (!skip.contains(aheadUp) && diggable(level, aheadUp, allowShallowEdge) && clear(level, aheadHead)) {
                     return aheadUp.immutable();
                 }
+                if (clear(level, aheadUp) && !skip.contains(head) && diggable(level, head, allowShallowEdge)) {
+                    return head.immutable();
+                }
                 if (clear(level, aheadUp) && !skip.contains(aheadHead) && diggable(level, aheadHead, allowShallowEdge)) {
                     return aheadHead.immutable();
-                }
-                if (clear(level, aheadUp) && clear(level, aheadHead) && !skip.contains(head) && diggable(level, head, allowShallowEdge)) {
-                    return head.immutable();
                 }
             }
             // Upward Pass 2: any soft upper block facing the light/aim before considering foot-level cells.
@@ -419,6 +483,8 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
                 if (!skip.contains(aheadUp) && diggable(level, aheadUp, allowShallowEdge)) return aheadUp.immutable();
             }
             if (!skip.contains(head) && diggable(level, head, allowShallowEdge)) return head.immutable();
+            // Do not carve away sturdy foot-level steps when trying to climb upward toward daylight.
+            return null;
         }
 
         // Pass 1: a single dig that immediately opens a passable gap or turns a 2-block wall into a 1-block climbable step.
@@ -448,6 +514,22 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
                     return head.immutable();
                 }
             }
+        }
+        return null;
+    }
+
+    /** One climbable step immediately upward and closer to {@code aim}, used after carving a stair cell in an unroofed bluff. */
+    @Nullable private BlockPos findClimbStep(ServerLevel level, BlockPos here, BlockPos aim) {
+        if (!EgressPolicy.wantsUpwardDig(here.getY(), aim.getY())) return null;
+        double dx = aim.getX() - here.getX();
+        double dz = aim.getZ() - here.getZ();
+        var dirs = Arrays.copyOf(HORIZONTAL, HORIZONTAL.length);
+        Arrays.sort(dirs, Comparator.comparingDouble(
+                (Direction d) -> d.getStepX() * dx + d.getStepZ() * dz).reversed());
+        for (var d : dirs) {
+            if (d.getStepX() * dx + d.getStepZ() * dz <= 0) continue;
+            var step = here.relative(d).above();
+            if (safeLanding(level, step) && entity.life().reachable(step, false)) return step.immutable();
         }
         return null;
     }
@@ -663,8 +745,10 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
         activeHop = null;
         activeWade = null;
         if (activeKind == EgressPolicy.StepKind.EXIT) {
+            exitIsStep = cachedExitIsStep;
             if (exitCell == null || !entity.life().navigate(exitCell, 1.05, false)) {
                 cachedExit = null;
+                cachedExitIsStep = false;
                 return false;
             }
             GameplayLog.event(entity, "egress", "exiting aim={} nutrition={} stuckTicks={}",
@@ -732,7 +816,7 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
         }
         if (!baseCanRun()) return false;
         if (activeKind == EgressPolicy.StepKind.EXIT) {
-            return exitCell != null && underSolidRoof(level(), entity.blockPosition());
+            return exitCell != null && (exitIsStep || underSolidRoof(level(), entity.blockPosition()));
         }
         if (activeKind == EgressPolicy.StepKind.DIG) {
             return digCell != null && edgeSoft(level(), digCell)
@@ -846,10 +930,23 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
         }
         if (activeKind == EgressPolicy.StepKind.EXIT) {
             if (finished || !baseCanRun() || exitCell == null) return Step.DONE;
-            if (!underSolidRoof(level(), entity.blockPosition())) {
+            if (exitIsStep) {
+                if (entity.blockPosition().getY() >= exitCell.getY() && entity.distanceToSqr(Vec3.atBottomCenterOf(exitCell)) <= 1.5) {
+                    entity.forage().forgetFruitless();
+                    cachedExit = null;
+                    cachedExitIsStep = false;
+                    probeFoundBlocked = false;
+                    nextProbeAt = level().getGameTime() + 10;
+                    GameplayLog.event(entity, "egress", "stepped up cell={} aim={} nutrition={} ticks={}",
+                            exitCell, persistentAim, Math.round(entity.life().nutrition()), workTicks);
+                    finished = true;
+                    return Step.DONE;
+                }
+            } else if (!underSolidRoof(level(), entity.blockPosition())) {
                 callsAtAnchor = 0;
                 entity.forage().forgetFruitless();
                 cachedExit = null;
+                persistentAim = null;
                 probeFoundBlocked = false;
                 GameplayLog.event(entity, "egress", "exited aim={} nutrition={} ticks={}",
                         exitCell, Math.round(entity.life().nutrition()), workTicks);
@@ -857,8 +954,9 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
                 return Step.DONE;
             }
             if (++workTicks >= EXIT_TIMEOUT_TICKS || entity.getNavigation().isDone()
-                    || entity.distanceToSqr(Vec3.atBottomCenterOf(exitCell)) <= 4.0) {
+                    || !exitIsStep && entity.distanceToSqr(Vec3.atBottomCenterOf(exitCell)) <= 4.0) {
                 cachedExit = null;
+                cachedExitIsStep = false;
                 probeFoundBlocked = false;
                 nextProbeAt = level().getGameTime() + 40;
                 finished = true;
@@ -896,7 +994,7 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
         }
         if (workTicks < Burrowing.digTicks(state)) return Step.RUNNING;
         level.destroyBlock(cell, false, entity);
-        callsAtAnchor = 0;
+        // Digging neither spends nor resets the call count at this anchor; calls track help requests independently.
         entity.life().spendEnergy(1.2f);
         entity.life().spendNutrition(0.35f);
         entity.forage().forgetFruitless();
@@ -917,6 +1015,7 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
         activeKind = EgressPolicy.StepKind.NONE;
         digCell = null;
         exitCell = null;
+        exitIsStep = false;
         jumpCell = null;
         activeWadePlan = null;
         wadeWalkingToBank = false;

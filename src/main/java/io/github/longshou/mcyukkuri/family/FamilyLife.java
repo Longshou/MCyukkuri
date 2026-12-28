@@ -356,9 +356,9 @@ public final class FamilyLife {
         }
     }
 
-    /** Routes a wrapped young's plea through shared hearing; kin who care for it under the present rules wake to check it. */
-    public void wrapCall(boolean stuck, double volume) {
-        if (!(entity.level() instanceof ServerLevel level)) return;
+    /** Routes a wrapped young's plea through shared hearing; kin who care for it under the present rules wake to check it. Returns how many heard. */
+    public int wrapCall(boolean stuck, double volume) {
+        if (!(entity.level() instanceof ServerLevel level)) return 0;
         int heard = 0;
         for (var listener : Senses.withinReach(level, entity.getEyePosition(), Cue.WRAP_CALL, entity)) {
             if (!listener.family().caresFor(entity)
@@ -370,6 +370,7 @@ public final class FamilyLife {
         }
         GameplayLog.event(entity, "family", "wrap call cue stuck={} volume={} kin_heard={}",
                 stuck, String.format(java.util.Locale.ROOT, "%.2f", volume), heard);
+        return heard;
     }
 
     /** She told it to wait where it stands and its patience lasts: it does not hop after her hull until she is back at its side (a young

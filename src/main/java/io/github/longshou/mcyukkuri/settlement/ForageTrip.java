@@ -350,7 +350,7 @@ public final class ForageTrip extends DriveGoal {
             WildFood.column(level(), column.getX(), column.getZ(), exit.getY(), found::add);
             if (found.isEmpty()) continue;
             var stand = new BlockPos(column.getX(), y, column.getZ());
-            if (TownAware.inTown(level(), stand) || !level().getFluidState(stand).isEmpty() || !level().getFluidState(stand.below()).isEmpty()
+            if (!level().isPositionEntityTicking(stand) || TownAware.inTown(level(), stand) || !level().getFluidState(stand).isEmpty() || !level().getFluidState(stand.below()).isEmpty()
                     || threat.excludes(entity, stand)) continue;
             for (var pos : found) {
                 if (grass(level().getBlockState(pos))) {
@@ -398,7 +398,7 @@ public final class ForageTrip extends DriveGoal {
             if (!level.hasChunkAt(x, z)) continue;
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
             var spot = new BlockPos(x, y, z);
-            if (Math.abs(y - origin.getY()) > 12 || TownAware.inTown(level, spot)
+            if (!level.isPositionEntityTicking(spot) || Math.abs(y - origin.getY()) > 12 || TownAware.inTown(level, spot)
                     || !level.getFluidState(spot.below()).isEmpty() || !level.getFluidState(spot).isEmpty()) continue;
             if (threat.excludes(entity, spot)) continue;
             int count = 0;
@@ -428,7 +428,7 @@ public final class ForageTrip extends DriveGoal {
     @Nullable private Patch gatheringGround(ShelterBlockEntity home, int shortage, boolean pressing) {
         var near = nearbyMeadow(home);
         if (near != null && near.liking() > 0) return near;
-        var known = pilfer.recall(radiusFor(shortage), pos -> level().hasChunkAt(pos)
+        var known = pilfer.recall(radiusFor(shortage), pos -> level().hasChunkAt(pos) && level().isPositionEntityTicking(pos)
                 && !ForageThreat.threatZone(entity, pos)
                 && !ForageGoal.tooColdToGraze(entity, pos)
                 && WeatherReaction.allowsStep(entity, pos)

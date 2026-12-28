@@ -200,5 +200,15 @@ public final class Burrowing {
         }
         return result;
     }
+    /** True when at least one open-air standing cell near {@code origin} faces soft earth (stops at the first hit). */
+    public static boolean hasFace(Level level, BlockPos origin, int radius) {
+        for (var pos : BlockPos.betweenClosed(origin.offset(-radius, -2, -radius), origin.offset(radius, 2, radius))) {
+            if (!level.hasChunkAt(pos) || !openAir(level, pos)) continue;
+            for (var dir : Direction.Plane.HORIZONTAL) {
+                if (soft(level, pos.relative(dir))) return true;
+            }
+        }
+        return false;
+    }
     private Burrowing() {}
 }
