@@ -2,7 +2,7 @@ package io.github.longshou.mcyukkuri.social;
 
 /**
  * Pure per-beat targeting checks shared by close-range blows, rams and puffs (no Minecraft imports).
- * Every beat needs a perceived target in reach in front of the body; a miss may happen once, never again and again.
+ * Every beat starts only when a perceived target is in reach in front of the body, and re-checks the target at impact.
  */
 public final class StrikeCheck {
     /** Horizontal distance (blocks) below which two overlapping bodies always count as in front of each other. */
@@ -10,8 +10,8 @@ public final class StrikeCheck {
     /** Minimum cocky score that turns a bold parting look into a short snort (hmph + flick) rather than a pursed glare. */
     private static final double SNORT_COCKY = 0.35;
 
-    /** Decision right before one strike or lunge beat. */
-    public enum Blow { SWING, RECLOSE, GIVE_UP }
+    /** Stage of a non-looping strike wind-up timed to the clip's authored impact marker. */
+    public enum Windup { WINDING, IMPACT, ABORTED }
 
     /** Parting expression once the target has yielded or left (no directed puff at an absent target: rule M1). */
     public enum Parting { SNORT, PURSED, TEARY }
@@ -31,18 +31,15 @@ public final class StrikeCheck {
         return dx * fx + dz * fz > 0.0;
     }
 
-    /**
-     * Gate before one beat: {@link Blow#SWING} only when the target is seen, in reach and in front;
-     * otherwise {@link Blow#RECLOSE} until one miss has occurred, then {@link Blow#GIVE_UP}.
-     */
-    public static Blow allowBlow(boolean inReach, boolean inFront, boolean seen, int misses) {
-        if (inReach && inFront && seen) return Blow.SWING;
-        return misses >= 1 ? Blow.GIVE_UP : Blow.RECLOSE;
+    /** Advance one tick of a wind-up aiming to connect at {@code impactAt}. */
+    public static Windup windupStage(long now, long impactAt, boolean targetValid) {
+        if (!targetValid) return Windup.ABORTED;
+        return now >= impactAt ? Windup.IMPACT : Windup.WINDING;
     }
 
-    /** One missed swing is allowed (a living body misjudges); a second miss in a row ends the attempt. */
-    public static boolean shouldGiveUpAfterMiss(int consecutiveMisses) {
-        return consecutiveMisses >= 2;
+    /** Whether a wound-up blow actually connects on its impact frame (never hits an absent, unseen or rear target). */
+    public static boolean landsAtImpact(boolean inReach, boolean inFront, boolean seen) {
+        return inReach && inFront && seen;
     }
 
     /** Parting beat by temper once the intruder is driven out (never emits a directed puff at empty air). */

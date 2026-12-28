@@ -429,6 +429,9 @@ public final class NativeDialogue {
         return text.replace("Reimu", deibuSelf);
     }
 
+    /** Raw zh_cn corpus text for a dialogue key, or null when missing. */
+    public static String rawText(String key) { return ZhCn.TEXT.get(key); }
+
     /** Server-side Chinese text matching {@code SpeechBubble.layout}: substitutes {@code {mister}}, {@code {self}}, deibu self-name and baby slurring. */
     public static String shown(String key, String species, boolean small, boolean baby, String customName, boolean deibu) {
         String raw = ZhCn.TEXT.getOrDefault(key, key);

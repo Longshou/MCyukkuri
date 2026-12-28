@@ -98,6 +98,19 @@ public final class GreetingReflex {
         return event != null && (event.startsWith("greet_") && !event.startsWith("greet_after_"));
     }
 
+    /** Whether this event belongs to the greeting reflex or its short after-beat. */
+    public static boolean isGreetingLineEvent(String event) {
+        return isReflexEvent(event) || (event != null && event.startsWith("greet_after_"));
+    }
+
+    /** Whether a living juvenile or baby is nearby (care kin or visible within 8 blocks). */
+    public static boolean hasBabyNear(YukkuriEntity entity) {
+        if (!(entity.level() instanceof ServerLevel level)) return false;
+        return !level.getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(8),
+                y -> y != entity && y.isAlive() && !y.family().adult()
+                        && (Bonds.careKin(entity, y) || Senses.sees(entity, y))).isEmpty();
+    }
+
     /**
      * Bodies that cannot speak do not answer: dead, dying, frozen stiff, inert, unconscious (drugged sleep),
      * or broken beyond mind (non-yukkuri / locked mute). Red-eyed Myon DOES speak — as its wordless short sound via {@code YukkuriEntity#say}.

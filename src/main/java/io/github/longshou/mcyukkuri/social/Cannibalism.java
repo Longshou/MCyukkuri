@@ -191,8 +191,9 @@ public final class Cannibalism extends DriveGoal {
     private boolean guardAttacks;
     /** How a guard's watch ended (set where it is decided, spoken and logged in {@link #end}); null while it goes on or when it was only preempted. */
     private String guardEnd;
-    /** Guard counters: puffs, strikes and consecutive misses made, ticks to the next puff, ticks the eater has stayed away fleeing. */
-    private int puffs, strikes, misses, puffClock, awayTicks, witnessTicks;
+    /** Guard counters: puffs, strikes made, ticks to the next puff, ticks the eater has stayed away fleeing. */
+    private int puffs, strikes, puffClock, awayTicks, witnessTicks;
+    private final StrikeWindup strikeWindup = new StrikeWindup();
     /** Whether the guard's last perceived fix showed the eater yielding/fleeing (read by {@link #activity()}). */
     private boolean eaterFleeing;
     /** The smell it is walking out of (null for a leaf swaddle) and how badly it wants out: set at AVOID's start, they set its pace, face and next wait. */
@@ -1461,11 +1462,11 @@ public final class Cannibalism extends DriveGoal {
         // At its own limit it gives up only if it still sees the non-fleeing eater at the body (own perception, never the eater's mode).
         else if (elapsed >= (guardAttacks ? GUARD_LIMIT : CannibalDrive.persistence(p.attachment(), p.selfControl())))
             guardEnds(CannibalDrive.guardSeesEaterAtBody(fix.perceived(), yields, eaterAt, INTRUSION_SQ) ? "gave_up" : "driven_out", "persistence");
-        if (guardEnd != null) return;
-        if (!yields && !guardAttacks) protest(fix);
+        if (guardEnd != null) { strikeWindup.cancel(); return; }
+        if (!yields && !guardAttacks) { strikeWindup.cancel(); protest(fix); }
         else if (!yields) strike(fix, watched);
         // It is driven off already: no blow or puff at its back, and the guard keeps a last look after it without leaving the body.
-        else { closeIn.stop(); EcologyMovement.halt(entity); }
+        else { strikeWindup.cancel(); closeIn.stop(); EcologyMovement.halt(entity); }
     }
     private void guardEnds(String end, String why) {
         guardEnd = end;
@@ -1499,6 +1500,24 @@ public final class Cannibalism extends DriveGoal {
      * guard puffs fierce from where it stands and gives up.
      */
     private void strike(ThreatEvidence.Fix fix, Entity watched) {
+        if (strikeWindup.active()) {
+            var stage = strikeWindup.tick(entity, eater);
+            if (stage != StrikeCheck.Windup.IMPACT) return;
+            boolean lands = StrikeCheck.landsAtImpact(closeIn.reaches(eater), closeIn.inFront(eater),
+                    fix.perceived() && entity.hasLineOfSight(eater));
+            if (!lands) { closeIn.breathe(StrikeWindup.RECOVERY_TICKS); return; }
+            closeIn.breathe(30);
+            strikes++;
+            float before = eater.getHealth();
+            boolean accepted = eater.hurt(entity.damageSources().mobAttack(entity), 1);
+            if (accepted) {
+                eater.knockback(.35, watched.getX() - eater.getX(), watched.getZ() - eater.getZ());
+                eater.hurtMarked = true;
+            }
+            GameplayLog.event(entity, "cannibal", "guard strike n={} target={} body={} accepted={} health={} -> {}",
+                    strikes, eater.getUUID(), watched.getUUID(), accepted, before, eater.getHealth());
+            return;
+        }
         var chase = closeIn.tick(fix, 1.25);
         if (chase == CloseIn.Result.CLOSING) return;
         if (chase != CloseIn.Result.READY) {
@@ -1512,31 +1531,10 @@ public final class Cannibalism extends DriveGoal {
             }
             return;
         }
-        var blowCheck = StrikeCheck.allowBlow(closeIn.reaches(eater), closeIn.inFront(eater), fix.perceived(), misses);
-        if (blowCheck != StrikeCheck.Blow.SWING) {
-            if (blowCheck == StrikeCheck.Blow.GIVE_UP) guardEnds("driven_out", "out_of_reach");
-            else { misses++; closeIn.breathe(30); }
-            return;
-        }
         if (!entity.life().spendEnergy(2)) return;
-        closeIn.breathe(30);
-        strikes++;
-        String line = strikes == 1 ? "corpse_guard_drive" : "";
-        var blow = Facts.of(line);
-        Performances.play(entity, "anger.corpse_guard_strike", blow);
-        entity.beat("corpse_guard_strike", line);
-        float before = eater.getHealth();
-        boolean accepted = eater.hurt(entity.damageSources().mobAttack(entity), 1);
-        if (accepted) {
-            misses = 0;
-            eater.knockback(.35, watched.getX() - eater.getX(), watched.getZ() - eater.getZ());
-            eater.hurtMarked = true;
-        } else if (!(eater instanceof YukkuriEntity y && y.headwear().isShell())) {
-            misses++;
-        }
-        GameplayLog.event(entity, "cannibal", "guard strike n={} target={} body={} accepted={} misses={} health={} -> {}",
-                strikes, eater.getUUID(), watched.getUUID(), accepted, misses, before, eater.getHealth());
-        if (!accepted && StrikeCheck.shouldGiveUpAfterMiss(misses)) guardEnds("no_way", "missed");
+        String line = strikes == 0 ? "corpse_guard_drive" : "";
+        if (strikeWindup.begin(entity, eater, "anger.corpse_guard_strike", Facts.of(line)))
+            entity.beat("corpse_guard_strike", line);
     }
     /** What the watch's end says, and how long before the guard looks again; the eater sets its own hesitation from its own fear. */
     private void endGuard() {
@@ -1622,7 +1620,8 @@ public final class Cannibalism extends DriveGoal {
         if (wasRunning && mode == Mode.WITNESS) guardCooldown = WITNESS_COOLDOWN; // it has seen this and said so: its stop's short wait must not bring it back at once
         offeredBody = false;
         guardEnd = null;
-        eaterFleeing = false; misses = 0;
+        eaterFleeing = false;
+        strikeWindup.cancel();
         stenchFlinched = false; lookPending = false; probePhase = ProbePhase.NONE; flinchTicks = 0; probeTotal = 0;
         temptWait = 0; temptReadTicks = 0; temptAsked = false; temptSpoken = false; temptSettled = false;
         temptStyle = CannibalDrive.TemptStyle.PLAIN;

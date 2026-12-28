@@ -29,25 +29,20 @@ class StrikeCheckTest {
     }
 
     @Test
-    void allowBlowRequiresReachFrontAndSightAndAllowsOneMissOnly() {
-        assertEquals(StrikeCheck.Blow.SWING, StrikeCheck.allowBlow(true, true, true, 0));
-        assertEquals(StrikeCheck.Blow.SWING, StrikeCheck.allowBlow(true, true, true, 1));
-
-        // First miss/out-of-front recloses once; a repeated miss gives up instead of looping on empty air.
-        assertEquals(StrikeCheck.Blow.RECLOSE, StrikeCheck.allowBlow(false, true, true, 0));
-        assertEquals(StrikeCheck.Blow.RECLOSE, StrikeCheck.allowBlow(true, false, true, 0));
-        assertEquals(StrikeCheck.Blow.RECLOSE, StrikeCheck.allowBlow(true, true, false, 0));
-        assertEquals(StrikeCheck.Blow.GIVE_UP, StrikeCheck.allowBlow(false, true, true, 1));
-        assertEquals(StrikeCheck.Blow.GIVE_UP, StrikeCheck.allowBlow(true, false, true, 1));
-        assertEquals(StrikeCheck.Blow.GIVE_UP, StrikeCheck.allowBlow(true, true, false, 1));
+    void windupTransitionsToImpactOrAborted() {
+        assertEquals(StrikeCheck.Windup.WINDING, StrikeCheck.windupStage(99, 100, true));
+        assertEquals(StrikeCheck.Windup.IMPACT, StrikeCheck.windupStage(100, 100, true));
+        assertEquals(StrikeCheck.Windup.IMPACT, StrikeCheck.windupStage(102, 100, true));
+        assertEquals(StrikeCheck.Windup.ABORTED, StrikeCheck.windupStage(99, 100, false));
+        assertEquals(StrikeCheck.Windup.ABORTED, StrikeCheck.windupStage(100, 100, false));
     }
 
     @Test
-    void givesUpOnSecondConsecutiveMissedSwing() {
-        assertFalse(StrikeCheck.shouldGiveUpAfterMiss(0));
-        assertFalse(StrikeCheck.shouldGiveUpAfterMiss(1));
-        assertTrue(StrikeCheck.shouldGiveUpAfterMiss(2));
-        assertTrue(StrikeCheck.shouldGiveUpAfterMiss(3));
+    void landsAtImpactRequiresReachFrontAndSight() {
+        assertTrue(StrikeCheck.landsAtImpact(true, true, true));
+        assertFalse(StrikeCheck.landsAtImpact(false, true, true));
+        assertFalse(StrikeCheck.landsAtImpact(true, false, true));
+        assertFalse(StrikeCheck.landsAtImpact(true, true, false));
     }
 
     @Test
