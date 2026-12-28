@@ -524,6 +524,11 @@ public final class MindLife {
         if (!entity.level().isClientSide) leak.wet(entity.level().getGameTime());
     }
 
+    /** A full bladder wet a closed leaf or cloth wrap: same reaction and cooldown as an excited leak, no ground puddle or bare flow. */
+    public void wetWrap(float amount) {
+        if (!entity.level().isClientSide) leak.wetWrap(amount, entity.level().getGameTime());
+    }
+
     public String leakFace() { return leak.face(entity.level().getGameTime()); }
 
     /**

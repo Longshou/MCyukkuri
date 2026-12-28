@@ -32,6 +32,18 @@ final class ExcitedLeakState {
         wet(now);
     }
 
+    /** Full bladder wets a closed leaf or cloth wrap: shares the leak cooldown and self-reaction without a ground puddle or bare flow. */
+    void wetWrap(float amount, long now) {
+        float growth = entity.family().leakAgeFraction();
+        int selfControl = entity.life().personality().selfControl();
+        float width = ExcitedLeak.width(growth, selfControl, entity.getBbWidth(), amount);
+        var style = selfStyle(false, false);
+        beat = new ExcitedLeak.Beat(now, now, now, now + 50, width, amount, false, false, afterFace(style));
+        puddleEmitted = true;
+        deduper.clearPending();
+        reactSelf();
+    }
+
     void spike(float intensity, float suddenness, boolean joy, String label, String eventKey, long holdTicks, long now) {
         if (!entity.isAlive() || entity.level().isClientSide) return;
         String stimulus = label == null || label.isBlank() ? "stimulus" : label.toLowerCase(Locale.ROOT);
@@ -90,17 +102,9 @@ final class ExcitedLeakState {
         }
 
         var rawBeat = outcome.beat();
-        var style = LeakReaction.self(growth, pers.selfControl(), pers.attachment(), pers.boldness(), pers.friendliness(),
-                rawBeat.joy(), false);
-        String afterFace = switch (style) {
-            case HAPPY_GIGGLE -> "satisfied";
-            case CRY -> "cry";
-            case ASHAMED -> "ashamed";
-            case UNBOTHERED -> "hmph";
-            case TAUNT -> "smug";
-        };
+        var style = selfStyle(rawBeat.joy(), false);
         beat = new ExcitedLeak.Beat(rawBeat.start(), rawBeat.flowAt(), rawBeat.puddleAt(), rawBeat.endAt(),
-                rawBeat.width(), rawBeat.amount(), rawBeat.joy(), false, afterFace);
+                rawBeat.width(), rawBeat.amount(), rawBeat.joy(), false, afterFace(style));
         life.dischargeUrine(beat.amount());
         puddleEmitted = false;
         GameplayLog.event(entity, "leak",
@@ -117,15 +121,18 @@ final class ExcitedLeakState {
         if (deduper.hasPending()) evaluate(deduper.consumePending(), now);
         if (beat == null) return;
         if (now >= beat.puddleAt()) {
-            if (entity.leakTraceAt() != beat.puddleAt()) wet(beat.puddleAt());
+            boolean wrapped = entity.life().wrappedUp();
+            if (!wrapped && entity.leakTraceAt() != beat.puddleAt()) wet(beat.puddleAt());
             if (!puddleEmitted) {
                 puddleEmitted = true;
                 Vec3 forward = Vec3.directionFromRotation(0, entity.bodyYaw());
                 Vec3 outlet = ToiletContact.urineOutlet(entity);
                 Vec3 end = outlet.add(forward.scale(ExcitedLeak.puddleReach(beat.width())));
-                if (entity.leafSwaddle().catchesRelease()) {
+                if (wrapped) {
+                    entity.life().relievedUrine();
                     entity.life().changeHygiene(-10);
-                    GameplayLog.event(entity, "leak", "puddle caught_by=swaddle amount={}", beat.amount());
+                    GameplayLog.event(entity, "leak", "puddle caught_by={} amount={}",
+                            entity.pet().care().swaddled() ? "cloth" : "leaf", beat.amount());
                 } else {
                     ToiletContact.stream(entity, outlet, end.add(0, -beat.width() * .25, 0), beat.amount());
                     if (!entity.isPassenger()) UrinePuddles.emit(entity, beat.width(), end, forward, true, false);
@@ -133,6 +140,22 @@ final class ExcitedLeakState {
                 if (!beat.deliberate()) reactSelf();
             }
         }
+    }
+
+    private LeakReaction.SelfStyle selfStyle(boolean joy, boolean deliberate) {
+        var p = entity.life().personality();
+        float growth = entity.family().leakAgeFraction();
+        return LeakReaction.self(growth, p.selfControl(), p.attachment(), p.boldness(), p.friendliness(), joy, deliberate);
+    }
+
+    private static String afterFace(LeakReaction.SelfStyle style) {
+        return switch (style) {
+            case HAPPY_GIGGLE -> "satisfied";
+            case CRY -> "cry";
+            case ASHAMED -> "ashamed";
+            case UNBOTHERED -> "hmph";
+            case TAUNT -> "smug";
+        };
     }
 
     private void reactSelf() {

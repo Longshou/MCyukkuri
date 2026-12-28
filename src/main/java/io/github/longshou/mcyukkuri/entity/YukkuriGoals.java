@@ -360,6 +360,7 @@ final class YukkuriGoals {
         executor(presentationGoals.bind(PresentationGoals.WINTERING, new WinteringGoal()));
         executor(new PetLife.VigilGoal(owner));
         executor(new PetLife.StepAwayGoal(owner));
+        executor(new PetLife.SeekOwnerGoal(owner));
         roaming = new RoamingGoal(owner);
         var destination = new DestinationGoal();
         presentationGoals.bind(PresentationGoals.ROAMING, destination, roaming);
