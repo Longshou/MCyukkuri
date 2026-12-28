@@ -394,13 +394,26 @@ class UnlinkedRowTests(unittest.TestCase):
 
 
 class LifeAreaMenuTests(unittest.TestCase):
-    def test_scenes_catalog_lists_only_the_four_life_areas(self):
+    def test_scenes_catalog_lists_only_the_six_life_areas(self):
         catalog = playtest_list.life_areas_catalog()
         self.assertEqual([g['title'] for g in catalog['groups']], ['生活区'])
         fields = catalog['groups'][0]['fields']
         self.assertEqual([f['id'] for f in fields], ['life'])
         self.assertEqual([s['id'] for s in fields[0]['scenes']],
-                         ['life_woodland', 'life_pond', 'life_park', 'life_riverbank'])
+                         ['life_woodland', 'life_pond', 'life_park', 'life_riverbank', 'life_village', 'life_snow'])
+
+    def test_life_weather_schedule_deterministic_and_varied(self):
+        import museum_scenarios as ms
+        for sid in ms.LIFE_AREAS:
+            first = ms.weather_schedule(20261228, 48000, sid)
+            again = ms.weather_schedule(20261228, 48000, sid)
+            other = ms.weather_schedule(20261229, 48000, sid)
+            self.assertEqual(first, again)
+            self.assertNotEqual(first, other)
+            self.assertTrue(any('weather rain ' in cmd for _, cmd in first), (sid, first))
+            self.assertTrue(any('weather thunder ' in cmd for _, cmd in first), (sid, first))
+            tods = [t % 24000 for t, cmd in first if 'clear' not in cmd]
+            self.assertGreaterEqual(abs(tods[0] - tods[1]), 800, (sid, tods))
 
     def test_cards_only_menu_lists_only_open_inbox_playtest_cards(self):
         cards = [('pile_guard', 'MD-38 偷粮堆'), ('kin_stand', 'FM-37 护孕')]

@@ -66,6 +66,8 @@ class GaitHysteresisTest {
         assertFalse(GaitHysteresis.yieldsToPause("snuggle_right"));
         assertTrue(GaitHysteresis.waitsToWalk("greet"));
         assertTrue(GaitHysteresis.waitsToWalk("droop"));
+        assertTrue(GaitHysteresis.waitsToWalk("puff"));
+        assertTrue(GaitHysteresis.waitsToWalk("puff_teary"));
         assertFalse(GaitHysteresis.waitsToWalk("idle"));
         assertFalse(GaitHysteresis.waitsToWalk("swagger_idle"));
     }

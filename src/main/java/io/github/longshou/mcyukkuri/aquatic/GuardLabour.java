@@ -117,7 +117,7 @@ final class GuardLabour implements Intent {
     private record Band(Vec3 centre, Vec3 outlet, double near, double far) {}
     private static Band band(YukkuriEntity mother, PlacedHatEntity her, PlacedHatEntity mine) {
         var centre = her.position();
-        var outlet = LiveBirthGeometry.position(mother, 0);
+        var outlet = LiveBirthGeometry.outlet(mother);
         var away = new Vec3(outlet.x - centre.x, 0, outlet.z - centre.z);
         double reach = away.horizontalDistance();
         if (reach < 1e-6) return null;

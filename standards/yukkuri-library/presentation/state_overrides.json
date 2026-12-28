@@ -90,6 +90,8 @@
     "kin_nestle_left": "closed_smile",
     "kin_nestle_right": "closed_smile",
     "cheek_rub": "satisfied",
+    "snuggle_left": "closed_smile",
+    "snuggle_right": "closed_smile",
     "mouth_fed_pat": "closed_smile",
     "mouth_fed_peck": "closed_smile",
     "mouth_fed_press": "closed_smile",
