@@ -42,4 +42,17 @@ class FlightCarryMathTest {
         assertTrue(FlightCarryMath.escortPace(1.25, 5.5, 0.7) < 1.25);
         assertTrue(FlightCarryMath.escortPace(1.25, 8.0, 0.7) < FlightCarryMath.escortPace(1.25, 5.5, 0.7));
     }
+
+    @Test void rainCoverRefusalNeverDropsYoungInOpenRain() {
+        assertEquals(FlightCarryMath.RainCoverStep.SET_DOWN,
+                FlightCarryMath.rainCoverStep(true, false, false, false), "arrival sets young down");
+        assertEquals(FlightCarryMath.RainCoverStep.KEEP_GOING,
+                FlightCarryMath.rainCoverStep(false, true, false, false), "running walk keeps going");
+        assertEquals(FlightCarryMath.RainCoverStep.KEEP_GOING,
+                FlightCarryMath.rainCoverStep(false, false, true, false), "busy motor waits instead of dropping young");
+        assertEquals(FlightCarryMath.RainCoverStep.KEEP_GOING,
+                FlightCarryMath.rainCoverStep(false, false, false, false), "missing refusal (not deciding) retries instead of dropping young");
+        assertEquals(FlightCarryMath.RainCoverStep.FALL_BACK_HOME,
+                FlightCarryMath.rainCoverStep(false, false, false, true), "blocked or incapable refusal falls back to walking home");
+    }
 }

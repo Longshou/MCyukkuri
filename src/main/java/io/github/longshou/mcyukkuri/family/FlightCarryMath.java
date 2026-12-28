@@ -16,6 +16,18 @@ public final class FlightCarryMath {
 
     public record Choice(boolean gather, double score, long patience) {}
 
+    public enum RainCoverStep { KEEP_GOING, FALL_BACK_HOME, SET_DOWN }
+
+    /**
+     * Decides the rain-cover detour step: only arrival sets young down; a busy or non-outcome motor refusal waits,
+     * and blocked or other refusals fall back to walking home rather than dropping young in open rain.
+     */
+    public static RainCoverStep rainCoverStep(boolean arrived, boolean runOk, boolean refusedBusy, boolean hasOutcome) {
+        if (arrived) return RainCoverStep.SET_DOWN;
+        if (runOk || refusedBusy || !hasOutcome) return RainCoverStep.KEEP_GOING;
+        return RainCoverStep.FALL_BACK_HOME;
+    }
+
     private FlightCarryMath() {}
 
     /** Continuous weighing: only the coldest, most terrified, or a child far behind the attacker is left. */

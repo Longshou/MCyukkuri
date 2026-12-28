@@ -129,4 +129,18 @@ class NonYukkuriCourseTest {
         var baby = UUID.fromString("ffee4236-fdc3-f550-643a-42039e5588f5");
         assertEquals(22888, NonYukkuriCourse.fatalTicks(true, 0, NonYukkuriCourse.jitter(baby)), 1, "scene: round(24000 x (1 + j)) = 22888");
     }
+
+    @Test void acuteBlowAdvancesBreakdownEvenWithBaseEaseWhileActiveReliefReversesIt() {
+        // non_yukkuri_course: unease=100 with only baseline ease (-1/min), awake and not comforted -> breaks as on main.
+        assertEquals(1, NonYukkuriCourse.stepBreakingTicks(0, false, 100f, 88f, false, -1f));
+        assertEquals(501, NonYukkuriCourse.stepBreakingTicks(500, false, 95f, 88f, false, -1f));
+        // Standing pressure at or above breakpoint advances.
+        assertEquals(501, NonYukkuriCourse.stepBreakingTicks(500, false, 95f, 88f, true, 1.5f));
+        // Active relief (sleep or comfort) with net negative rate eases the clock back without jumping to 0.
+        assertEquals(499, NonYukkuriCourse.stepBreakingTicks(500, false, 95f, 88f, true, -2f));
+        assertEquals(0, NonYukkuriCourse.stepBreakingTicks(0, false, 95f, 88f, true, -2f));
+        // Prevention or falling below breakpoint resets the clock.
+        assertEquals(0, NonYukkuriCourse.stepBreakingTicks(500, true, 100f, 88f, false, 2f));
+        assertEquals(0, NonYukkuriCourse.stepBreakingTicks(500, false, 87.9f, 88f, false, 2f));
+    }
 }
