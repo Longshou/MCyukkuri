@@ -1683,6 +1683,16 @@ public final class YukkuriLife {
         if (mouth.purpose() == MouthOccupancy.Purpose.PAPER && !foundCover.carryingPaper()) {
             mouth.releaseItems(MouthOccupancy.Purpose.PAPER, 20);
         }
+        // A child or homeless body that ran off with a mouthful eats or sets it down once safe again.
+        var trip = entity.forageTrip();
+        if (trip != null && trip.phase() == io.github.longshou.mcyukkuri.settlement.ForageTrip.Phase.NONE
+                && trip.carried() > 0 && task != Task.FOOD_BEG
+                && (!entity.family().adult() || entity.habitat().shelter() == null)
+                && !entity.isPanicking() && !entity.status().reactions().threat().responding()
+                && entity.onGround() && mealTicks() == 0 && !isSleeping()) {
+            if (!beginCarriedMeal(MouthOccupancy.Purpose.FORAGE))
+                mouth.releaseItems(MouthOccupancy.Purpose.FORAGE, 20);
+        }
         // A stiff body is inert, so nutrition, water, energy, wetness and age wait; the temperature layer alone runs on (it ignores a held or NoAI body).
         if (entity.inert()) { temperature.tick(); return; }
         garbage.look();
@@ -2402,15 +2412,17 @@ public final class YukkuriLife {
     public boolean hasImmediateOtherFood() {
         if (meal.ownLoadFeeds()) return true;
         var shelter = entity.habitat().shelter();
-        return shelter != null && shelter.usable(entity) && shelter.food() > 0;
+        return shelter != null && shelter.usable(entity) && shelter.hasFoodFor(entity);
     }
 
     /**
-     * Budgeted check of whether anything else to eat is held, stored, remembered, seen, or growing where it could go.
+     * Budgeted check of whether anything else to eat is held, stored, in a reachable granary, remembered, seen, or growing where it could go.
      * Called from the running clock only (never from {@code offers()}); a refused budget returns {@link PitSlave.OtherFood#UNKNOWN}.
      */
     public PitSlave.OtherFood checkOtherFood() {
         if (hasImmediateOtherFood()) return PitSlave.OtherFood.FOUND;
+        PitSlave.OtherFood granary = entity.habitat().checkGranaryMeal();
+        if (granary == PitSlave.OtherFood.FOUND) return PitSlave.OtherFood.FOUND;
         int reach = TravelRange.search(entity, 12);
         for (var player : level().players())
             if (!player.isSpectator() && entity.distanceToSqr(player) <= reach * reach && seeksOfferedFood(player)
@@ -2425,16 +2437,17 @@ public final class YukkuriLife {
             return PitSlave.OtherFood.UNKNOWN;
         if (mealPlan(reach) != null) return PitSlave.OtherFood.FOUND;
         var diet = entity.profile().diet();
-        if (!diet.picks()) return PitSlave.OtherFood.NONE;
+        if (!diet.picks()) return PitSlave.LastResortFood.combine(granary, PitSlave.OtherFood.NONE);
         var plants = new ArrayList<BlockPos>();
         var centre = entity.blockPosition();
         for (int dx = -reach; dx <= reach; dx++) for (int dz = -reach; dz <= reach; dz++)
             if (level().hasChunkAt(centre.getX() + dx, centre.getZ() + dz)) diet.column(level(), centre.getX() + dx, centre.getZ() + dz, centre.getY(), plants::add);
         var finds = diet == Diet.ORDINARY ? entity.forageTrip().pilfer().rank(plants, reach, true).finds() : plants;
-        return finds.stream().limit(6).anyMatch(plant -> {
+        PitSlave.OtherFood forage = finds.stream().limit(6).anyMatch(plant -> {
             var stand = diet.stand(entity, plant);
             return stand != null && reachable(stand, false);
         }) ? PitSlave.OtherFood.FOUND : PitSlave.OtherFood.NONE;
+        return PitSlave.LastResortFood.combine(granary, forage);
     }
 
     /** Food of its own lies right by it: it eats that before it asks anyone for theirs. */

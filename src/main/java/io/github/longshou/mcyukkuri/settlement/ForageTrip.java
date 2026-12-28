@@ -112,6 +112,8 @@ public final class ForageTrip extends DriveGoal {
     private int gathered;
     private long noMeadowAt = Long.MIN_VALUE / 2;
     private ItemEntity lying;
+    /** Portions currently held in FORAGE that came from owned ground (unsaved, matching Pilfer). */
+    private final List<ItemStack> ownedLoad = new ArrayList<>();
 
     public ForageTrip(YukkuriEntity entity) {
         super(entity);
@@ -350,7 +352,7 @@ public final class ForageTrip extends DriveGoal {
                     continue;
                 }
                 double liking = liked(pos, seenFields, people);
-                double worth = ForageChoice.worth(liking, Math.sqrt(distance), hunger);
+                double worth = ForageChoice.worth(liking, Math.sqrt(distance), hunger, pilfer.risk());
                 if (liking > 0 && worth > likedWorth) { likedWorth = worth; likedLiking = liking; likedStand = pos; }
             }
         }
@@ -428,7 +430,7 @@ public final class ForageTrip extends DriveGoal {
         var far = chooseDestination(home, near == null ? radiusFor(shortage) : 24);
         double hunger = Math.max(ForageChoice.hunger(entity.life().nutrition()), storeNeed(home));
         if (far != null && far.liking() > 0 && (!pressing || near == null
-                || ForageChoice.goes(far.liking(), Math.sqrt(home.getBlockPos().distSqr(far.spot())), hunger))) return far;
+                || ForageChoice.goes(far.liking(), Math.sqrt(home.getBlockPos().distSqr(far.spot())), hunger, pilfer.risk()))) return far;
         return !pressing ? null : near != null ? near : far;
     }
 
@@ -640,6 +642,7 @@ public final class ForageTrip extends DriveGoal {
         }
         gathered = 0; levy = -1;
         storeAim = null;
+        if (carried() == 0) ownedLoad.clear();
         if (ok) lastTrip = level().getGameTime();
         else { lastTrip = level().getGameTime() - STOCK_INTERVAL / 2; scanAfter = entity.tickCount + 200; }
         phase = Phase.NONE; ticks = 0; dest = null; plants.stop(); contact.reset(); pileTravel.stop(); travelWalk.stop();
@@ -679,6 +682,53 @@ public final class ForageTrip extends DriveGoal {
         }
     }
 
+    private void recordOwned(ItemStack portion) {
+        for (var stack : ownedLoad) {
+            if (ItemStack.isSameItemSameComponents(stack, portion)) { stack.grow(portion.getCount()); return; }
+        }
+        ownedLoad.add(portion.copy());
+    }
+    private int ownedCount(ItemStack sample) {
+        int total = 0;
+        for (var stack : ownedLoad) if (ItemStack.isSameItemSameComponents(stack, sample)) total += stack.getCount();
+        return total;
+    }
+    private void consumeOwned(ItemStack sample, int count) {
+        int left = count;
+        for (var it = ownedLoad.iterator(); it.hasNext() && left > 0;) {
+            var stack = it.next();
+            if (!ItemStack.isSameItemSameComponents(stack, sample)) continue;
+            int take = Math.min(left, stack.getCount());
+            stack.shrink(take);
+            left -= take;
+            if (stack.isEmpty()) it.remove();
+        }
+    }
+    /** Apologising drops only the portions taken from owned ground, leaving unowned finds in the mouth. */
+    private void dropOwnedLoad() {
+        if (ownedLoad.isEmpty()) return;
+        var keeping = new ArrayList<ItemStack>();
+        while (carried() > 0) {
+            var stack = mouth().takeFirst(FORAGE);
+            int dropCount = Math.min(stack.getCount(), ownedCount(stack));
+            if (dropCount > 0) {
+                var dropping = stack.copyWithCount(dropCount);
+                var drop = ItemContact.releaseSupported(entity, dropping, 100);
+                if (drop != null) {
+                    GameplayLog.event(entity, "forage", "drop item={} count={} reason={} drop={}",
+                            dropping.getItem(), dropCount, reason, drop.getUUID());
+                    consumeOwned(stack, dropCount);
+                    stack.shrink(dropCount);
+                } else {
+                    GameplayLog.limited(entity, "forage", "drop_refused", 200, "drop refused count={} reason={}", dropCount, reason);
+                }
+            }
+            if (!stack.isEmpty()) keeping.add(stack);
+        }
+        keeping.forEach(this::add);
+        if (carried() == 0) ownedLoad.clear();
+    }
+
     private void dropLoad() {
         while (carried() > 0) {
             var drop = ItemContact.releaseSupported(entity, load(), 100);
@@ -687,8 +737,10 @@ public final class ForageTrip extends DriveGoal {
                 return;
             }
             GameplayLog.event(entity,"forage","drop item={} count={} reason={} drop={}",load().getItem(),load().getCount(),reason,drop.getUUID());
-            mouth().takeFirst(FORAGE);
+            var taken = mouth().takeFirst(FORAGE);
+            consumeOwned(taken, taken.getCount());
         }
+        ownedLoad.clear();
     }
 
     // ---- the trip itself ----
@@ -822,15 +874,16 @@ public final class ForageTrip extends DriveGoal {
         var portion = plants.tick();
         if (portion.isEmpty()) return;
         var kind = plants.picked();
-        pilfer.took(source, kind, portion);
-        keep(portion);
+        boolean owned = pilfer.took(source, kind, portion);
+        keep(portion, owned);
     }
-    /** Eats on the spot when hungry; the rest goes into the load. */
-    private void keep(ItemStack portion) {
+    /** Eats on the spot when hungry; the rest goes into the load (tracking portions taken from owned ground). */
+    private void keep(ItemStack portion, boolean owned) {
         if (carried() == 0 && portion.getCount() == 1 && entity.life().nutrition() < OWN_MEAL_NUTRITION
                 && entity.life().beginMeal(portion, null, false)) return;
         gathered += portion.getCount();
         add(portion);
+        if (owned) recordOwned(portion);
     }
     /** Food lying about near the gathering ground: one portion of it into the load. False when there is none to go to. */
     private boolean pickUp() {
@@ -853,7 +906,7 @@ public final class ForageTrip extends DriveGoal {
         }
         travelWalk.stop();
         var portion = item.getItem().copyWithCount(1);
-        pilfer.tookPicnic(item, portion);
+        boolean owned = pilfer.tookPicnic(item, portion);
         var rest = item.getItem().copy();
         rest.shrink(1);
         entity.take(item, 1);
@@ -861,7 +914,7 @@ public final class ForageTrip extends DriveGoal {
         else item.setItem(rest);
         GameplayLog.event(entity, "forage", "picked up item={} count=1 drop={}", portion.getItem(), item.getUUID());
         lying = null;
-        keep(portion);
+        keep(portion, owned);
         return true;
     }
     /** Sees or hears somebody coming for what it took from their field: it runs with it, puts it down, or talks back. */
@@ -869,7 +922,7 @@ public final class ForageTrip extends DriveGoal {
         if (ticks % 10 != 0) return;
         var how = pilfer.caught();
         if (how == null || !how.flees()) return;
-        if (!how.keepsFood()) { reason = "caught_sorry"; dropLoad(); }
+        if (!how.keepsFood()) { reason = "caught_sorry"; dropOwnedLoad(); }
         recall("caught");
         pace = FLEE_PACE;
     }
@@ -919,10 +972,14 @@ public final class ForageTrip extends DriveGoal {
         int before = carried();
         var keeping = new ArrayList<ItemStack>();
         while (carried() > 0) {
-            var rest = home.returnFood(mouth().takeFirst(FORAGE));
+            var taken = mouth().takeFirst(FORAGE);
+            var rest = home.returnFood(taken.copy());
+            int movedHere = taken.getCount() - rest.getCount();
+            if (movedHere > 0) consumeOwned(taken, movedHere);
             if (!rest.isEmpty()) keeping.add(rest);
         }
         keeping.forEach(this::add);
+        if (carried() == 0) ownedLoad.clear();
         int moved = before - carried();
         if (moved == 0) { giveUp("store_full"); return; }
         Levy.kept(entity, moved);
@@ -964,11 +1021,13 @@ public final class ForageTrip extends DriveGoal {
             if (give > 0) {
                 int accepted = give - pile.returnFood(stack.copyWithCount(give)).getCount();
                 paid += accepted;
+                if (accepted > 0) consumeOwned(stack, accepted);
                 stack.shrink(accepted);
             }
             if (!stack.isEmpty()) keeping.add(stack);
         }
         keeping.forEach(this::add);
+        if (carried() == 0) ownedLoad.clear();
         if (hunting) CommonHunt.delivered(entity, paid);
         Levy.paid(entity, paid, hunting);
         GameplayLog.event(entity,"forage","levy store={} requested={} paid={} carried={} hunting={}",pile.getBlockPos(),owed,paid,carried(),hunting);

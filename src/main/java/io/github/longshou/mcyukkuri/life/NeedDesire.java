@@ -89,6 +89,25 @@ public final class NeedDesire {
         return (running || hasTarget ? 30 : 12) + 12 * hunger;
     }
 
+    /** Base pull of a household chore or home meal before hunger elevates meals. */
+    public static double homeWant(boolean urgent, float energy, boolean nightOrRain, double timid) {
+        if (urgent) return 78 + 7 * Math.clamp(timid, 0, 1);
+        double tired = Math.clamp((60 - energy) / 60.0, 0, 1);
+        return 26 + 28 * tired + (nightOrRain ? 18 : 0) + 6 * Math.clamp(timid, 0, 1);
+    }
+
+    /** Store/granary meals share the ordinary meal hunger curve once hungry, so numbers decide against shelter in rain. */
+    public static double homeMealWant(double base, float nutrition) {
+        return nutrition < HungerDrive.URGENT ? Math.max(base, meal(nutrition)) : base;
+    }
+
+    /** Whether a store/granary meal competes on the urgent tier. */
+    public static io.github.longshou.mcyukkuri.intent.Tier homeMealTier(boolean isMeal, float nutrition) {
+        return isMeal && nutrition < HungerDrive.URGENT
+                ? io.github.longshou.mcyukkuri.intent.Tier.URGENT
+                : io.github.longshou.mcyukkuri.intent.Tier.ORDINARY;
+    }
+
     /** Claiming a bed strengthens with tiredness and bedtime. */
     public static double bedClaim(float energy, boolean restTime) {
         return 28 + 14 * span(100 - energy, 100) + (restTime ? 8 : 0);

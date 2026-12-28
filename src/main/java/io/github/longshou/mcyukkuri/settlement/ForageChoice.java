@@ -27,9 +27,25 @@ public final class ForageChoice {
         return Math.clamp((75 - nutrition) / 75.0, 0, 1);
     }
 
-    /** A find's worth: liking against distance. A hungrier body is less choosy, so the way counts for more and the liking for less. */
+    /** Conditions that make leaving for distant food costlier: night, fear (0..1), and young waiting at home. */
+    public record Risk(boolean night, double fear, boolean youngAtHome) {
+        public static final Risk NONE = new Risk(false, 0, false);
+
+        double cost(double hunger) {
+            double base = (night ? .30 : 0) + .50 * Math.clamp(fear, 0, 1) + (youngAtHome ? .25 : 0);
+            return base * (1 - .55 * Math.clamp(hunger, 0, 1));
+        }
+    }
+
+    /** A find's worth: liking against distance and risk. Distance keeps a cost even at hunger 0; hunger shifts weight toward nearness and lets need override part of the risk. */
     public static double worth(double liking, double distance, double reach, double hunger) {
-        return liking * (1 - .7 * hunger) - Math.clamp(distance / Math.max(1, reach), 0, 1) * (.25 + .75 * hunger);
+        return worth(liking, distance, reach, hunger, Risk.NONE);
+    }
+
+    public static double worth(double liking, double distance, double reach, double hunger, Risk risk) {
+        double h = Math.clamp(hunger, 0, 1);
+        double dist = Math.clamp(distance / Math.max(1, reach), 0, 1);
+        return liking * (1 - .7 * h) - dist * (.95 + .35 * h) - (risk == null ? 0 : risk.cost(h));
     }
 
     /** The one way a remembered place or a find at hand is measured by when the two are compared. */
@@ -37,12 +53,20 @@ public final class ForageChoice {
 
     /** The worth of a find {@code distance} off, on the one measure for near and remembered ones. */
     public static double worth(double liking, double distance, double hunger) {
-        return worth(liking, distance, FAR, hunger);
+        return worth(liking, distance, FAR, hunger, Risk.NONE);
     }
 
-    /** Whether something known that far off is worth going to: the hungrier, the nearer it has to be. */
+    public static double worth(double liking, double distance, double hunger, Risk risk) {
+        return worth(liking, distance, FAR, hunger, risk);
+    }
+
+    /** Whether something known that far off is worth going to: a fed body only detours nearby; night, fear and young shorten the walk. */
     public static boolean goes(double liking, double distance, double hunger) {
-        return distance <= FAR && worth(liking, distance, hunger) > 0;
+        return goes(liking, distance, hunger, Risk.NONE);
+    }
+
+    public static boolean goes(double liking, double distance, double hunger, Risk risk) {
+        return distance <= FAR && worth(liking, distance, hunger, risk) > 0;
     }
 
     /**

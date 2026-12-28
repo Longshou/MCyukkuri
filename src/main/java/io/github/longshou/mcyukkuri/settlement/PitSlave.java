@@ -66,7 +66,7 @@ public final class PitSlave {
     /** Result of looking for any food other than droppings: unknown until a budgeted check completes. */
     public enum OtherFood { FOUND, NONE, UNKNOWN }
     /** Pure cache of whether a starving non-slave knows other food: offers only read it; the running clock updates it. */
-    static final class LastResortFood {
+    public static final class LastResortFood {
         static final int REFRESH_TICKS = OTHER_FOOD_EVERY;
         static final int EXPIRY_TICKS = OTHER_FOOD_EVERY * 2;
         static final int RETRY_TICKS = 5;
@@ -106,6 +106,11 @@ public final class PitSlave {
                     nextCheckAt = now + RETRY_TICKS;
                 }
             }
+        }
+        public static OtherFood combine(OtherFood first, OtherFood second) {
+            if (first == OtherFood.FOUND || second == OtherFood.FOUND) return OtherFood.FOUND;
+            if (first == OtherFood.UNKNOWN || second == OtherFood.UNKNOWN) return OtherFood.UNKNOWN;
+            return OtherFood.NONE;
         }
         void reset() {
             state = OtherFood.UNKNOWN;
@@ -223,7 +228,12 @@ public final class PitSlave {
         }
         long now = level().getGameTime();
         if (!otherFood.due(now)) return;
-        otherFood.record(entity.life().checkOtherFood(), now);
+        OtherFood before = otherFood.state(now);
+        OtherFood result = entity.life().checkOtherFood();
+        otherFood.record(result, now);
+        OtherFood after = otherFood.state(now);
+        if (before != after) GameplayLog.limited(entity, "forage", "last_resort_cache", 200,
+                "last resort cache {} -> {} result={} nutrition={}", before, after, result, entity.life().nutrition());
     }
     private boolean starvedOfAll() {
         if (!ready() || entity.profile().houseBody() || entity.profile().dangerToYukkuri() || !entity.life().faintForFood()
@@ -244,9 +254,6 @@ public final class PitSlave {
             if (choice == null || !choice.cell().equals(offer.desire().target())) return false;
             mode = intent; phase = Phase.EAT; destination = choice.cell(); mealStand = choice.stand(); mealWalk.stop();
             desperate = true;
-            Performances.play(entity, "sad.forage_hungry", Facts.of("hungry"));
-            boolean said = entity.speakCue(entity.family().adult() ? "forage_last_resort" : "forage_last_resort_young", null, 3);
-            GameplayLog.event(entity, "forage", "last resort heap={} nutrition={} said={}", destination, entity.life().nutrition(), said);
             return true;
         }
         if (!ready() || entity.settlement().duties().workPending()) return false;
@@ -380,6 +387,11 @@ public final class PitSlave {
             GameplayLog.limited(entity, "settlement", "pit_eat_refused", 600, "pit slave meal refused reason=mouth_unavailable heap={} nutrition={}",
                     cell, entity.life().nutrition());
             return ExecutorGate.Step.FAILED;
+        }
+        if (desperate) {
+            Performances.play(entity, "sad.forage_hungry", Facts.of("hungry"));
+            boolean said = entity.speakCue(entity.family().adult() ? "forage_last_resort" : "forage_last_resort_young", null, 3);
+            GameplayLog.event(entity, "forage", "last resort heap={} nutrition={} said={}", cell, entity.life().nutrition(), said);
         }
         GameplayLog.event(entity, "settlement", "pit slave eats droppings heap={} volume={} -> {} nutrition={} in_pit={}",
                 cell, before, heap.count(), entity.life().nutrition(), inPit(cell));

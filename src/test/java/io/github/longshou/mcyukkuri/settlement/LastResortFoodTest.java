@@ -73,4 +73,20 @@ class LastResortFoodTest {
         assertFalse(cache.allowsLastResort(500));
         assertTrue(cache.due(500));
     }
+
+    @Test
+    void granaryAndForageCombineAndFoundAlwaysBlocksLastResort() {
+        assertEquals(PitSlave.OtherFood.FOUND, PitSlave.LastResortFood.combine(PitSlave.OtherFood.FOUND, PitSlave.OtherFood.NONE));
+        assertEquals(PitSlave.OtherFood.FOUND, PitSlave.LastResortFood.combine(PitSlave.OtherFood.UNKNOWN, PitSlave.OtherFood.FOUND));
+        assertEquals(PitSlave.OtherFood.UNKNOWN, PitSlave.LastResortFood.combine(PitSlave.OtherFood.UNKNOWN, PitSlave.OtherFood.NONE));
+        assertEquals(PitSlave.OtherFood.NONE, PitSlave.LastResortFood.combine(PitSlave.OtherFood.NONE, PitSlave.OtherFood.NONE));
+
+        // A reachable granary reported on the next check immediately shuts off an active NONE cache.
+        var cache = new PitSlave.LastResortFood();
+        cache.record(PitSlave.OtherFood.NONE, 100);
+        assertTrue(cache.allowsLastResort(120));
+        cache.record(PitSlave.LastResortFood.combine(PitSlave.OtherFood.FOUND, PitSlave.OtherFood.NONE), 140);
+        assertEquals(PitSlave.OtherFood.FOUND, cache.state(140));
+        assertFalse(cache.allowsLastResort(140));
+    }
 }

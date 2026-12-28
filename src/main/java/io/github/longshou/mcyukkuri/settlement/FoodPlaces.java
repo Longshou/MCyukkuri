@@ -82,13 +82,18 @@ public final class FoodPlaces {
 
     /** Best active remembered good place within {@code reach} satisfying {@code allowed}, or null (read-only). */
     public Place recall(int fromX, int fromY, int fromZ, double reach, double hunger, long now, Predicate<Place> allowed) {
+        return recall(fromX, fromY, fromZ, reach, hunger, ForageChoice.Risk.NONE, now, allowed);
+    }
+
+    /** Best active remembered good place within {@code reach} weighing {@code risk}, or null (read-only). */
+    public Place recall(int fromX, int fromY, int fromZ, double reach, double hunger, ForageChoice.Risk risk, long now, Predicate<Place> allowed) {
         Place best = null;
         double bestWorth = 0;
         for (var spot : good) {
             if (spot.from() > now || spot.until() <= now || !allowed.test(spot)) continue;
             double distance = spot.distFrom(fromX, fromY, fromZ);
-            if (distance > reach || !ForageChoice.goes(spot.liking(), distance, hunger)) continue;
-            double worth = ForageChoice.worth(spot.liking(), distance, hunger);
+            if (distance > reach || !ForageChoice.goes(spot.liking(), distance, hunger, risk)) continue;
+            double worth = ForageChoice.worth(spot.liking(), distance, hunger, risk);
             if (worth > bestWorth) { bestWorth = worth; best = spot; }
         }
         return best;
