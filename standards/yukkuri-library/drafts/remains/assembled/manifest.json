@@ -1,5 +1,5 @@
 {
-  "recipe_sha256": "8c78bc6ad0356da9a054502ccd3ae306c86d4c2f0756c5b0dd26a74d4b4fcb8e",
+  "recipe_sha256": "a5f05138f0b95c8ba7fff2262f03f7b405ae2135d2983acc27e9fddb2b9d0101",
   "builder_sha256": "a049915e4c4f9066cfee02e0aacd98eeafcee587d22dc8f9934631b04215ba79",
   "standard_confirmation": "standards/yukkuri-library/provenance/standard-expressions.json",
   "atlases": {
@@ -43,11 +43,6 @@
         "face": "dying_closed",
         "face_source": "standards/yukkuri-library/assembled/reimu/textures/dying_closed.png",
         "sha256": "b108a6f3a28176f3af0d94668f62d2aeea5769bb58922e05047fd075f8343873"
-      },
-      "retained": {
-        "face": "old_dead",
-        "face_source": "standards/yukkuri-library/assembled/reimu/textures/old_dead.png",
-        "sha256": "66987ad87d1e9dcdc459d70e39b54e7122bb6102bea5bdf505e919c093a86726"
       },
       "offered": {
         "face": "dying_closed",
@@ -106,11 +101,6 @@
         "face_source": "standards/yukkuri-library/assembled/marisa/textures/dying_closed.png",
         "sha256": "4009b560f351d51758d0b44fe65c50c2c9428085041a09e8c50cb0295356a1d2"
       },
-      "retained": {
-        "face": "old_dead",
-        "face_source": "standards/yukkuri-library/assembled/marisa/textures/old_dead.png",
-        "sha256": "3d6c9a621ab679d546cf521bdeafcb84341365011ced23d62554027e228b61c7"
-      },
       "offered": {
         "face": "dying_closed",
         "face_source": "standards/yukkuri-library/assembled/marisa/textures/dying_closed.png",
@@ -167,11 +157,6 @@
         "face": "dying_closed",
         "face_source": "standards/yukkuri-library/assembled/chen/textures/dying_closed.png",
         "sha256": "9dc7f72a548603ad2eccab0fdb5ce3bdc6969d1288b10c193b9e5bf57fe2b1ed"
-      },
-      "retained": {
-        "face": "old_dead",
-        "face_source": "standards/yukkuri-library/assembled/chen/textures/old_dead.png",
-        "sha256": "90c8e5f9abe19ecf8f4711267e3c23757dfd811d8f603db81d36d555c6bb7dd2"
       },
       "offered": {
         "face": "dying_closed",
@@ -230,11 +215,6 @@
         "face_source": "standards/yukkuri-library/assembled/alice/textures/dying_closed.png",
         "sha256": "9b01a153f2b4f123919383ae717290936ea8781046c8fa77602587e8510240fb"
       },
-      "retained": {
-        "face": "old_dead",
-        "face_source": "standards/yukkuri-library/assembled/alice/textures/old_dead.png",
-        "sha256": "a8e064a472ba020bd417ffc7bdd383cf01c0529de00913784d6b005cd29a7131"
-      },
       "offered": {
         "face": "dying_closed",
         "face_source": "standards/yukkuri-library/assembled/alice/textures/dying_closed.png",
@@ -291,11 +271,6 @@
         "face": "dying_closed",
         "face_source": "standards/yukkuri-library/assembled/patchouli/textures/dying_closed.png",
         "sha256": "ea71248c6aa6add0c069ad579557cef7e116602a2d0ef4436c2761c7c8405001"
-      },
-      "retained": {
-        "face": "old_dead",
-        "face_source": "standards/yukkuri-library/assembled/patchouli/textures/old_dead.png",
-        "sha256": "207dbb6a6cc7f8be4568d19cc6a55ad6f8459d16bb2d32a5cb2797549bb5162a"
       },
       "offered": {
         "face": "dying_closed",
@@ -354,11 +329,6 @@
         "face_source": "standards/yukkuri-library/assembled/marisa_tsumuri/textures/dying_closed.png",
         "sha256": "2c4359c292dda7e2822724cc64e6e07514118830823eb3283042a56ee6300f9b"
       },
-      "retained": {
-        "face": "old_dead",
-        "face_source": "standards/yukkuri-library/assembled/marisa_tsumuri/textures/old_dead.png",
-        "sha256": "2e1c46ffe1d92de0a948411669e9365b4eff35a254c949b8358d33b61056e180"
-      },
       "offered": {
         "face": "dying_closed",
         "face_source": "standards/yukkuri-library/assembled/marisa_tsumuri/textures/dying_closed.png",
@@ -415,11 +385,6 @@
         "face": "dying_closed",
         "face_source": "standards/yukkuri-library/assembled/reimu/textures/dying_closed.png",
         "sha256": "7e2187e641da947a52fadd1824cace634643176bdf6cb9b40c9b4906d9ea3666"
-      },
-      "retained": {
-        "face": "old_dead",
-        "face_source": "standards/yukkuri-library/assembled/reimu/textures/old_dead.png",
-        "sha256": "a161c991af18ea94267bff486db46dc56b09108abf55864d2dbb04b02305d2ba"
       },
       "offered": {
         "face": "dying_closed",
@@ -478,11 +443,6 @@
         "face_source": "standards/yukkuri-library/assembled/reimu/textures/dying_closed.png",
         "sha256": "568da018f05d9c368f2a38a29dde6e31c76b876a6801ba0500d09abe9c18f2aa"
       },
-      "retained": {
-        "face": "old_dead",
-        "face_source": "standards/yukkuri-library/assembled/reimu/textures/old_dead.png",
-        "sha256": "9d1c604dcfac75dee991dae5449d42d615948feedef82dcb252e28d2782f971c"
-      },
       "offered": {
         "face": "dying_closed",
         "face_source": "standards/yukkuri-library/assembled/reimu/textures/dying_closed.png",
@@ -539,11 +499,6 @@
         "face": "dying_closed",
         "face_source": "standards/yukkuri-library/assembled/reimu/textures/dying_closed.png",
         "sha256": "7e2187e641da947a52fadd1824cace634643176bdf6cb9b40c9b4906d9ea3666"
-      },
-      "retained": {
-        "face": "old_dead",
-        "face_source": "standards/yukkuri-library/assembled/reimu/textures/old_dead.png",
-        "sha256": "592a16fec62ba0d205b49932e8a3a9c1590306ba853dd65d67ea551b667ba261"
       },
       "offered": {
         "face": "dying_closed",
@@ -602,11 +557,6 @@
         "face_source": "standards/yukkuri-library/expressions/presets/dying_closed.json",
         "sha256": "2f3876a73fb50d3cfd577099b47bfc06290d2dba7eaa0ffade2a81ea27f3791a"
       },
-      "retained": {
-        "face": "old_dead",
-        "face_source": "standards/yukkuri-library/expressions/presets/old_dead.json",
-        "sha256": "0a7d7df9f8fed387f49bd789b4d28226cabb44ee431af82066f80ce7d13e2653"
-      },
       "offered": {
         "face": "dying_closed",
         "face_source": "standards/yukkuri-library/expressions/presets/dying_closed.json",
@@ -663,11 +613,6 @@
         "face": "dying_closed",
         "face_source": "standards/yukkuri-library/expressions/presets/dying_closed.json",
         "sha256": "ab2f71cecdf5dff86588f5f1936f72a270fea1c8dccb1d9723757b6a54ffe74b"
-      },
-      "retained": {
-        "face": "old_dead",
-        "face_source": "standards/yukkuri-library/expressions/presets/old_dead.json",
-        "sha256": "8a4cba2fb6b72e5ef475e9aa8d016643572dcfd37859041f6e2aed14d832d928"
       },
       "offered": {
         "face": "dying_closed",

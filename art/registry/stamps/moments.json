@@ -7,11 +7,11 @@
     "scripts/FaceUsage.java": "910c91593c5aa1bda3fe3608deffc2eb252e2c0d",
     "scripts/aquestalk_manifest.py": "7fe772fbbb4df37a0dffa115f369bfd37d8fc873",
     "scripts/build_review_catalog.py": "7676f8fa4eece27f81cb912c2cedceb25801088b",
-    "scripts/check_presentation.py": "eeb329dac902d17a6eb518e338550c69f836b74e",
+    "scripts/check_presentation.py": "24767c4be606b16b43535772994f644b82410991",
     "scripts/export_moments.py": "6e14f8720537cac8cbff3c64a3095bd1c976cf8c",
     "scripts/face_catalog_data.py": "333ebe7765de14a46fa9043b56ebaec0d346e136",
     "scripts/face_usage.py": "5de16337529364b1feb144939a54ebfe1b750892",
-    "scripts/pose_check.py": "b13ff7f8095ed465d541200679639750ebbccfb4",
+    "scripts/pose_check.py": "ded7eb1b93f17c2a523badba45109f18ab807a72",
     "scripts/pose_client.cjs": "d652229fc017a7b51354d07c66d652adf54e1d9f",
     "scripts/pose_client.py": "8d299431b59265a469c0e144cbb9c19b42159950",
     "scripts/pose_worker.cjs": "d7cd9dfe6a28b51376198f9533ef10c74dd9280d",
@@ -132,17 +132,17 @@
       "standards/yukkuri-library/motions/variants/lore/recipe.json": "7f56a6421197ff89c00b5002b1c6ce438b97be50",
       "standards/yukkuri-library/presentation/emotions.json": "4ecd7388916d447314e1a198d636f089e24e4ac7",
       "standards/yukkuri-library/presentation/holds.json": "2a3ae94ab099496ce68749afd6157abadbba7f9c",
-      "standards/yukkuri-library/presentation/moments.json": "5fd0f6ff944b77d3c9208e74f61578ec3181d42b",
-      "standards/yukkuri-library/presentation/state_overrides.json": "34956085ad207f5fdfa87076a92bddaedd5c6f1f",
+      "standards/yukkuri-library/presentation/moments.json": "fcec19036b029b7cea375660d49aca124f5f0b13",
+      "standards/yukkuri-library/presentation/state_overrides.json": "4c2f8d2b0c1c16c7406918f1dc2a9ba265980648",
       "standards/yukkuri-library/presentation/transitions.json": "48d637418e6c6becbda5aa0bc71dccd48ef2e560"
     }
   },
   "outputs": {
     "files": {
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/holds.json": "edd5ca6e618a254e5e70c73912f515cb661ab4e1",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/moments.json": "5643f4290879a96aa506b05f6c8587d3f76f221f",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/presentation_fit.json": "a659dff8a388b6103125a14441bac762efd322e5",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/state_overrides.json": "b9fc21a62e0560a59786767a09c031ebee37f552"
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/moments.json": "35cd06389457f40ca4c3410bcb35dcc75a95910e",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/presentation_fit.json": "28f9df84e6702d2a38b4905577525e957977af10",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/state_overrides.json": "f018c88445557ea6bf81a23b32d3f3af6bdf8ace"
     }
   },
   "read_patterns": [
@@ -228,7 +228,7 @@
       "standards/yukkuri-library/expressions/presets/": "d9b51a87982051ab42a350c51c484117300c8fa7312b4d98bb72e321a11bb031",
       "standards/yukkuri-library/motions/": "f0e42a63207136b3c38b20205a28e2d79355fcc464d18fd90fcabbee664ae9c6",
       "standards/yukkuri-library/motions/variants/lore/": "260e30e14bc17bda61579801921fde5ef64b20b36a9a150ab96647765a69ec5f",
-      "standards/yukkuri-library/presentation/": "8660085e26e84160d2126a623e298a89af6cc0882bf12e00df995cc2547d2224"
+      "standards/yukkuri-library/presentation/": "49e1a92a241b8042c5ba6db5b232be1fca948c58911cfabf8497ed9c56db3465"
     }
   },
   "listed": {
