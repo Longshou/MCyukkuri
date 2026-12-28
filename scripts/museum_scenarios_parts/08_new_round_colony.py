@@ -1144,6 +1144,12 @@ add('rare_forms', 'species', '稀有形态：长尾橙、红眼妖梦等', '稀�
     env=DAY, spot='lineup', note=NEW, vantage=(0, 8), reads=[('读红眼妖梦', f'yukkuri status {sel("redeye")} raw')])
 
 
+def _snow_pen(x1, x2, z):
+    """A fence ring inside the snow patch: beyond its edge lies a milder biome, and a chilled body would walk there for warmth."""
+    return [box(x1, 0, -z, x2, 0, -z, 'minecraft:oak_fence'), box(x1, 0, z, x2, 0, z, 'minecraft:oak_fence'),
+            box(x1, 0, -z, x1, 0, z, 'minecraft:oak_fence'), box(x2, 0, -z, x2, 0, z, 'minecraft:oak_fence')]
+
+
 def kotatsu(sid, title, hint, biome, watch, roofed=False):
     lines = [f'fillbiome ~-12 56 ~-12 ~12 100 ~12 {biome}']
     if roofed:
@@ -1159,10 +1165,40 @@ def kotatsu(sid, title, hint, biome, watch, roofed=False):
         smoke=dict(ticks=2400, expect=[], forbid=[r'\[body\][^\n]* invariant']))
 
 
-kotatsu('kotatsu_winter', '暖桌魔理沙在雪原不怕冷', '暖桌魔理沙在雪原不怕冷', 'minecraft:snowy_plains',
-        '雪原上，普通魔理沙冷得发抖；暖桌魔理沙不冷，也不躲进洞里过冬，时不时说“暖和”')
+add('kotatsu_winter', 'species', '暖桌魔理沙的蘑菇煲', '暖桌魔理沙的蘑菇煲',
+    '雪原围栏里三只：暖桌魔理沙开着暖（桌沿和被子底下透橙光），旁边饿着的普通魔理沙和嘴馋的灵梦凑在她身边取暖。大约一分钟后她吃得够饱的话，桌上长出一碗蘑菇煲：有的开口讨，有的直接抢，抢时鼓脸比拼；拿空碗右键她也能舀走。她饿到一定程度，光就熄了、自己也冷',
+    '约 2–3 分钟', [
+        'fillbiome ~-12 56 ~-12 ~12 100 ~12 minecraft:snowy_plains', *_snow_pen(-6, 6, 4),
+        yk('marisa', 0, 0, 'kotatsu', yaw=180, lead=True, form='KOTATSU_MARISA', label='暖桌魔理沙', nutrition=100, energy=95),
+        yk('marisa', 2, 0, 'plain', yaw=90, label='饿着的魔理沙', nutrition=40, energy=95, friendliness=75, self_control=75),
+        yk('reimu', -3, 0, 'greedy', yaw=-90, label='嘴馋的灵梦', nutrition=55, energy=95, friendliness=10, self_control=15, boldness=80)],
+    env=DAY, spot='kotatsu', note=NEW, vantage=(0, 9),
+    reads=[('读暖桌', f'yukkuri status {sel("kotatsu")} raw'), ('读魔理沙', f'yukkuri status {sel("plain")} raw'),
+           ('读灵梦', f'yukkuri status {sel("greedy")} raw')],
+    smoke=dict(ticks=2800, expect=[r'\[kotatsu\][^\n]* stew ripe ', r'\[kotatsu\][^\n]* stew (?:shared|snatched|eaten|refused)'],
+               forbid=[r'\[body\][^\n]* invariant', r'\[meal\][^\n]* container_returned item=minecraft:mushroom_stew']))
 kotatsu('kotatsu_summer', '暖桌魔理沙在沙漠躲热', '暖桌魔理沙在沙漠躲热', 'minecraft:desert',
         '沙漠：暖桌魔理沙嫌热，白天也回棚下睡（先避暑）；普通魔理沙照常活动，不另说话', roofed=True)
+
+# The broken table: wrapped in the quilt and freezing. Two of them, far apart: one is left alone in the snow and dies of it,
+# the other gets a fire and lives.
+_broken = {k: uid('kotatsu_broken', k) for k in ('alone', 'saved')}
+add('kotatsu_broken', 'meadow', '被炉坏了的魔理沙', '被炉坏了的魔理沙',
+    '雪地上两个围栏里各一只暖桌魔理沙，几秒后桌板碎掉：都裹着剩下的被子喊冷、越缩越紧。左边那只一直没人管，约两分钟冻死；右边那只身边生起营火，暖过来活着。'
+    '运输篮把它装到暖处、和家人挤在暖窝里、给它换一张完好的被炉或把碎片还给它，也能救回来',
+    '约 2–3 分钟', [
+        'fillbiome ~-12 56 ~-12 ~12 100 ~12 minecraft:snowy_plains', *_snow_pen(-9, -3, 3), *_snow_pen(3, 9, 3),
+        yk('marisa', -6, 0, 'broken', uuid=_broken['alone'], yaw=180, lead=True, form='KOTATSU_MARISA', label='没人管', nutrition=80, energy=95),
+        yk('marisa', 6, 0, 'saved', uuid=_broken['saved'], yaw=180, form='KOTATSU_MARISA', label='有营火', nutrition=80, energy=95)],
+    env=DAY, late=[set_status('broken', 'accessory.state', 'shatter'), set_status('saved', 'accessory.state', 'shatter')],
+    note=NEW, vantage=(0, 14),
+    reads=[('读没人管的', f'yukkuri status {sel("broken")} raw'), ('读有营火的', f'yukkuri status {sel("saved")} raw')],
+    smoke=dict(ticks=3400, commands=[(500, f'execute at {sel("saved")} run setblock ~2 ~ ~ minecraft:campfire')],
+               expect=[r'\[headwear\][^\n]* accessory destroyed ', r'\[kotatsu\][^\n]* broken and cold wrapped=true',
+                       rf'\[temperature\][^\n]* uuid={_uuid_text("kotatsu_broken", "alone")} [^\n]* freeze death '],
+               forbid=[r'\[body\][^\n]* invariant', rf'\[temperature\][^\n]* uuid={_uuid_text("kotatsu_broken", "saved")} [^\n]* freeze death '],
+               allow_fate=[dict(kind='death', who=f'uuid={_uuid_text("kotatsu_broken", "alone")} ', match=r'cause=freeze\b',
+                                why='the broken one nobody warms is meant to freeze')]))
 
 # A clear cold (autumn taiga) noon on the kotatsu plot with no heat source: the chilled one settles in its own sunny spot.
 add('sunbathe', 'species', '寒冷晴天怕冷的魔理沙晒太阳', '寒冷晴天怕冷的魔理沙晒太阳',

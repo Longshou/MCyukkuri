@@ -70,4 +70,18 @@ public final class NonYukkuriCourse {
     public static int shoutInterval(boolean withering, float draw) {
         return withering ? 180 + (int) (draw * 180) : 60 + (int) (draw * 70);
     }
+
+    /**
+     * Advances the pre-onset breakdown clock by one tick.
+     *
+     * <p>An acute blow (or standing pressure) at or above {@code breakpoint} advances toward onset even when only
+     * baseline {@code ease} is negative. Only active relief (sleep or comfort) with a negative sampled net rate
+     * eases the clock back down.
+     */
+    public static int stepBreakingTicks(int current, boolean blocked, float unease, float breakpoint,
+                                        boolean activelyEased, float sampleRate) {
+        if (blocked || unease < breakpoint) return 0;
+        if (activelyEased && sampleRate < 0f) return Math.max(0, current - 1);
+        return Math.max(0, current) + 1;
+    }
 }

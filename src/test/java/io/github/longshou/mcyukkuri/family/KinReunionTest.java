@@ -90,6 +90,27 @@ class KinReunionTest {
         assertEquals(KinReunion.ChildLostStage.CRY, KinReunion.childLostStage(60, grace, 0, 100, 100, true));
     }
 
+    @Test void sleepPausesLostStateAndPreservesMainCeilings() {
+        assertEquals(KinReunion.LostAction.PAUSE, KinReunion.lostAction(true, false));
+        assertEquals(KinReunion.LostAction.EVALUATE, KinReunion.lostAction(true, true));
+        assertEquals(KinReunion.LostAction.CLEAR, KinReunion.lostAction(false, false));
+        assertEquals(KinReunion.LostAction.CLEAR, KinReunion.lostAction(false, true));
+
+        // Main's lost-parent ceiling stays [60, 100] and separate-nest stays [20, 70].
+        assertEquals(100f, KinReunion.lostParentCeiling(0), 1e-4);
+        assertEquals(80f, KinReunion.lostParentCeiling(50), 1e-4);
+        assertEquals(60f, KinReunion.lostParentCeiling(100), 1e-4);
+        assertEquals(70f, KinReunion.separateNestCeiling(0), 1e-4);
+        assertEquals(20f, KinReunion.separateNestCeiling(100), 1e-4);
+    }
+
+    @Test void sleepingChildKeepsCountingRealAbsenceOnlyWhenAlreadyLost() {
+        assertEquals(0, KinReunion.advanceLostWhileAsleep(false, 0));
+        assertEquals(40, KinReunion.advanceLostWhileAsleep(false, 40));
+        assertEquals(120, KinReunion.advanceLostWhileAsleep(true, 100));
+        assertEquals(1_000_000, KinReunion.advanceLostWhileAsleep(true, 999_990));
+    }
+
     @Test void realReunionRequiresAbsenceTimeDistanceAndNotHiding() {
         assertFalse(KinReunion.isRealReunion(900, 20, true, true), "never call reunion while hiding");
         assertFalse(KinReunion.isRealReunion(120, 4, false, false), "brief step aside is not a reunion");

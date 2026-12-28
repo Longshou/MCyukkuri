@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.entity;
 import io.github.longshou.mcyukkuri.cognition.Ability;
 import io.github.longshou.mcyukkuri.life.EcologyRoutines;
 import io.github.longshou.mcyukkuri.life.FoodNoticeGoal;
+import io.github.longshou.mcyukkuri.rare.KotatsuStewGoal;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.BehaviorContinuity;
 import io.github.longshou.mcyukkuri.entity.presentation.PresentationGoals;
@@ -319,6 +320,7 @@ final class YukkuriGoals {
         executor(presentationGoals.bind(PresentationGoals.TEMPT, new TemptExecutor()));
         foodNotice = new FoodNoticeGoal(owner);
         executor(presentationGoals.bind(PresentationGoals.TEMPT, foodNotice));
+        executor(presentationGoals.bind(PresentationGoals.TEMPT, new KotatsuStewGoal(owner)));
         executor(presentationGoals.bind(PresentationGoals.FAMILY, new FamilyExecutor()));
         executor(new AgitationLife.BehaviorGoal(owner));
         goalSelector.addGoal(1, new AgitationLife.HeldGoal(owner));
@@ -357,6 +359,7 @@ final class YukkuriGoals {
         executor(presentationGoals.bind(PresentationGoals.WINTERING, new WinteringGoal()));
         executor(new PetLife.VigilGoal(owner));
         executor(new PetLife.StepAwayGoal(owner));
+        executor(new PetLife.SeekOwnerGoal(owner));
         roaming = new RoamingGoal(owner);
         var destination = new DestinationGoal();
         presentationGoals.bind(PresentationGoals.ROAMING, destination, roaming);
@@ -520,7 +523,9 @@ final class YukkuriGoals {
         @Override public void start() {
             var hurter = owner.getLastHurtByMob();
             var fix = hurter == null ? owner.status().reactions().threat().evidence() : owner.status().reactions().threat().contact(hurter);
-            if (fix != null) owner.grief().protectOrFlee("panic", fix);
+            // A harmless peer puff (no blow, not a predator or hostile human) flees briefly without launching a bound carry flight through rain.
+            if (fix != null && (hurter != null || fix.predator() || fix.human() && owner.danger().isHostile(fix.id())))
+                owner.grief().protectOrFlee("panic", fix);
         }
         @Override public boolean requiresUpdateEveryTick() { return true; }
         @Override public void tick() {
