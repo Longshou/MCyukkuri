@@ -26,6 +26,16 @@ public final class HeldCourse {
     /** @param squeezed the hand is closed hard; {@code cried} the held one is crying out; {@code far} how far from home, 0-1 */
     public record Sight(boolean squeezed, boolean cried, double far) {}
 
+    /**
+     * What pulls a watcher to stay where it is instead of going after the person:
+     * @param homeNeed how much own unheld young or eggs left behind need it at home, 0-1
+     * @param pursuing how many other members of the family are already going after the person
+     * @param fromHome how far the watcher itself already is from home, 0-1
+     */
+    public record Pull(double homeNeed, int pursuing, double fromHome) {
+        public static final Pull NONE = new Pull(0, 0, 0);
+    }
+
     private static final double RISE = .0016, SQUEEZE = .005, CRY = .0014, FAR = .0018;
     /** Spent per tick by each step; asking, watching and weeping cost next to nothing. */
     private static final double[] EFFORT = {0, .0004, .0006, .0007, .0008, .001, 0};
@@ -70,7 +80,46 @@ public final class HeldCourse {
     public void shoved() { strength = Math.max(0, strength - SHOVE); }
 
     public void spend(int ticks, Step doing) { strength = Math.max(0, strength - EFFORT[doing.ordinal()] * ticks); }
-    public void spend(int ticks, Own doing) { strength = Math.max(0, strength - OWN_EFFORT[doing.ordinal()] * ticks); }
+    public void spend(int ticks, Own doing, double care) {
+        if (care <= 0) return;
+        strength = Math.max(0, strength - OWN_EFFORT[doing.ordinal()] * ticks);
+    }
+
+    /** Hearing needs a sound really made right now; a silent lift needs sight. */
+    public static boolean perceivesHeld(boolean saw, boolean isLift, boolean isGrip, boolean cryingNow, boolean heardCry, boolean heardSound) {
+        if (saw) return true;
+        if (isLift) return false;
+        return isGrip ? cryingNow && heardCry : heardSound;
+    }
+
+    /** Only a gentle lift with low worry ends calmly; a frightened, pleading, scolding, charging or spent watcher is relieved, not merry. */
+    public static boolean calmRelease(boolean liftAlarm, double worry, Step doing) {
+        return liftAlarm && worry < .25 && (doing == null || doing == Step.WATCH || doing == Step.FOLLOW);
+    }
+
+    /** Siblings share a non-severed parent, and never match a direct parent/child or driven-out tie. */
+    public static boolean isSibling(boolean sameId, boolean sharesParent, boolean directParentOrChild, boolean sharedParentSevered, boolean drivenOut) {
+        return !sameId && !drivenOut && !directParentOrChild && sharesParent && !sharedParentSevered;
+    }
+
+    /** Who watches a held one: a parent, a mate, or a sibling (never a child of a held parent). */
+    public static boolean watches(boolean parentOf, boolean mate, boolean sibling) {
+        return parentOf || mate || sibling;
+    }
+
+    /** How strongly staying put outweighs going after the person: weaker bonds yield first; young/eggs, distance and others chasing add pull. */
+    public static double stayPull(Nature n, Pull pull) {
+        double others = Math.log1p(Math.max(0, pull.pursuing())) * .18;
+        double home = Math.max(0, pull.homeNeed()) * .65 + Math.max(0, pull.fromHome()) * .55;
+        return (others + home) * (1.2 - .7 * n.care());
+    }
+
+    /** Whether a watcher stays watching from where it is instead of going after the person for its first answer. */
+    public static boolean holdsBack(Nature n, Pull pull) {
+        if (pull.homeNeed() <= 0 && pull.pursuing() <= 0 && pull.fromHome() <= 0) return false;
+        double drive = n.care() * (.6 + .5 * n.courage());
+        return stayPull(n, pull) > drive;
+    }
 
     /** With less than this left a body gives up what it was doing: a steady one husbands itself longer. */
     private static double spentBelow(Nature n) { return .4 - .2 * n.steady(); }
@@ -78,15 +127,15 @@ public final class HeldCourse {
     /**
      * What it does about the held one now, between what it was doing and {@code ceiling} (what this hand and its own age allow).
      */
-    public Step choose(Step now, Nature n, Step ceiling) {
+    public Step choose(Step now, Nature n, Step ceiling, Pull pull) {
         if (strength < spentBelow(n) && worry > .25) return soothed(Step.WEEP);
         Step best = now == Step.WEEP ? Step.WATCH : now;
-        double bar = score(best, n) + HOLDS;
+        double bar = score(best, n, pull) + HOLDS;
         for (var step : Step.values()) {
             if (step == Step.WEEP || step.ordinal() > ceiling.ordinal() || step == best) continue;
             // Only a calmed or a rested body climbs down; a harder hand, a longer way and more crying only push it on.
             if (step.ordinal() < best.ordinal() && !soothed) continue;
-            double score = score(step, n);
+            double score = score(step, n, pull);
             if (score > bar) { best = step; bar = score; }
         }
         return soothed(best);
@@ -94,10 +143,10 @@ public final class HeldCourse {
 
     private <T> T soothed(T step) { soothed = false; return step; }
 
-    double score(Step step, Nature n) {
+    double score(Step step, Nature n, Pull pull) {
         double nerve = n.courage(), drawn = worry * (.4 + .6 * n.care());
         return switch (step) {
-            case WATCH -> .45 - .6 * drawn + .3 * (1 - nerve);
+            case WATCH -> .45 - .6 * drawn + .3 * (1 - nerve) + stayPull(n, pull);
             case CREEP -> .5 * (1 - nerve) + .25 * n.dread() + .4 * drawn;
             case FOLLOW -> .2 + .25 * nerve + .2 * drawn - .2 * n.dread();
             case PLEAD -> -.5 + 1.8 * drawn + .25 * n.care() - .35 * n.temper() - .2 * nerve;

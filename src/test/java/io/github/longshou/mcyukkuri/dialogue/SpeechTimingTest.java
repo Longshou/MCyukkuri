@@ -266,4 +266,29 @@ class SpeechTimingTest {
         assertEquals(null, SpeechTiming.matterFor("anger.territory_warn", "puff", "p1", true, "", "", 1, 1));
         assertEquals(null, SpeechTiming.matterFor("sad.owner_abandoned", "lost_parent", null, false, "", "", 1, 1));
     }
+
+    @Test void heldKinLinesShareChorusKeyAndClimbInSeverity() {
+        var timing = new SpeechTiming();
+        var fear = SpeechTiming.matterFor("", "kin_held_fear", "p1", "", "", 1, 1);
+        var creep = SpeechTiming.matterFor("", "kin_held_creep", "p1", "", "", 1, 1);
+        var attack = SpeechTiming.matterFor("", "kin_lift_attack", "p1", "", "", 1, 1);
+        var charge = SpeechTiming.matterFor("", "kin_charge", "p1", "", "", 1, 1);
+        var more = SpeechTiming.matterFor("", "kin_charge_more", "p1", "", "", 1, 1);
+        var weep = SpeechTiming.matterFor("", "kin_held_weep", "p1", "", "", 1, 1);
+        assertEquals("held_kin:p1", fear.key());
+        assertEquals("held_kin:p1", creep.key());
+        assertEquals("held_kin:p1", attack.key());
+        assertEquals("held_kin:p1", charge.key());
+        assertEquals("held_kin:p1", more.key());
+        assertEquals("held_kin:p1", weep.key());
+        assertTrue(timing.admitMatter(fear.key(), fear.severity()));
+        assertFalse(timing.allowsMatter(fear.key(), fear.severity()));
+        assertTrue(timing.allowsMatter(creep.key(), creep.severity()));
+        assertTrue(timing.admitMatter(attack.key(), attack.severity()));
+        assertTrue(timing.allowsMatter(charge.key(), charge.severity()));
+        assertTrue(timing.admitMatter(charge.key(), charge.severity()));
+        assertTrue(timing.allowsMatter(more.key(), more.severity()));
+        assertTrue(timing.admitMatter(more.key(), more.severity()));
+        assertTrue(timing.allowsMatter(weep.key(), weep.severity()));
+    }
 }

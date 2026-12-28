@@ -1104,9 +1104,19 @@ public final class OperationLife {
         beatAt = now + BEAT_EVERY;
     }
 
-    /** It cries out from the hand: squeezed, calling for its own, or worn out and sobbing. Family that hears it worries the more. */
+    /** True while this held body is actually making a cry or call sound at this moment. */
     public boolean cryingOut() {
-        return inHand() && (pose == Pose.GRIP || doing == HeldCourse.Own.CALL || doing == HeldCourse.Own.SPENT);
+        if (!inHand()) return false;
+        return entity.level().getGameTime() < entity.speechEnd() && heldCryEvent(entity.spokenEvent())
+                || pose == Pose.GRIP && entity.hurtTime > 0;
+    }
+
+    /** Held-distress lines that count as a cry heard by nearby kin. */
+    public static boolean heldCryEvent(String event) {
+        return switch (event) {
+            case "kin_grip_cry", "gripped_stranger_hold", "held_call", "held_spent", "hurt", "lifted_stranger_start" -> true;
+            default -> false;
+        };
     }
 
     /** A stroke in the hand: the more it trusts that hand the calmer it gets, and its family sees it done. */
@@ -1141,8 +1151,9 @@ public final class OperationLife {
         var home = entity.life().homeStand();
         double far = home == null ? 0 : SocialDisposition.ramp(Math.sqrt(home.distToCenterSqr(entity.position())), 8, 40);
         course.advance(ticks, nature, new HeldCourse.Sight(pose == Pose.GRIP, false, far));
-        course.spend(ticks, doing);
-        if (care <= 0 || now < beatAt || entity.isPanicking()) return;
+        if (care <= 0) return;
+        course.spend(ticks, doing, nature.care());
+        if (now < beatAt || entity.isPanicking()) return;
         var next = course.choose(doing, nature, familyBy(), !own && !entity.settlement().society().slave());
         if (next != doing) GameplayLog.event(entity, "interaction", "held step holder={} step={} worry={} strength={}",
                 holder.getUUID(), next.name().toLowerCase(java.util.Locale.ROOT), round2(course.worry()), round2(course.strength()));
@@ -1153,10 +1164,10 @@ public final class OperationLife {
         heldBeat(holder, own);
     }
 
-    /** Family it can see from the hand: there is somebody to call. */
+    /** Family it can see from the hand: there is somebody to call (matches {@link KinWitness#watches}). */
     private boolean familyBy() {
         return !entity.level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(12), other -> other != entity
-                && other.isAlive() && (Bonds.careOrMate(other, entity) || Bonds.parentOf(other, entity)) && Senses.sees(entity, other)).isEmpty();
+                && other.isAlive() && KinWitness.watches(other, entity) && Senses.sees(entity, other)).isEmpty();
     }
 
     private void heldBeat(LivingEntity holder, boolean own) {
@@ -1167,7 +1178,8 @@ public final class OperationLife {
                 && (answer.insolence() >= .25 || entity.life().personality().boldness() >= 65);
         boolean fresh = said.add(doing);
         String line = !fresh ? "" : switch (doing) {
-            case ASK -> own ? "plea_spare" : known ? "lifted_known_hold" : "lifted_stranger_hold";
+            case ASK -> own ? "plea_spare" : pose == Pose.GRIP ? "gripped_stranger_hold"
+                    : known ? "lifted_known_hold" : "lifted_stranger_hold";
             case RESIST -> "gripped_stranger_hold";
             case CALL -> entity.family().adult() ? "held_call" : "kin_grip_cry";
             case SPENT -> "held_spent";

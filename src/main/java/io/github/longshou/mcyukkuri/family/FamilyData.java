@@ -519,6 +519,24 @@ public final class FamilyData extends SavedData {
                     && (!acknowledgesChild(parent,a.id)||!acknowledgesChild(parent,b.id))) return true;
         return false;
     }
+    /** Active unhatched egg count belonging to {@code parent} (mother or father). */
+    public int activeEggs(UUID parent) {
+        int count = 0;
+        for (var brood : broods.values())
+            if (brood.kind == BirthKind.EGG && !brood.cancelled && !brood.complete()
+                    && (parent.equals(brood.mother) || parent.equals(brood.father)))
+                count += brood.unborn();
+        return count;
+    }
+    /** True when the two share a non-severed parent and neither is a recorded parent of the other. */
+    public boolean siblingOf(UUID first, UUID second) {
+        Person a = people.get(first), b = people.get(second);
+        if (a == null || b == null) return false;
+        boolean direct = first.equals(b.mother) || first.equals(b.father) || second.equals(a.mother) || second.equals(a.father);
+        boolean shares = a.mother != null && (a.mother.equals(b.mother) || a.mother.equals(b.father))
+                || a.father != null && (a.father.equals(b.mother) || a.father.equals(b.father));
+        return HeldCourse.isSibling(first.equals(second), shares, direct, sharedParentSevered(a, b), false);
+    }
     public boolean socialKin(UUID first, UUID second) {
         if (first.equals(second)) return true;
         Person a=people.get(first), b=people.get(second);

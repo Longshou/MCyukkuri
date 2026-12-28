@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.family;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -15,13 +16,17 @@ class HeldCourseTest {
 
     /** The steps one of the family goes through while the hand just holds on. */
     private static List<HeldCourse.Step> way(HeldCourse.Nature n, HeldCourse.Sight sight, int ticks) {
+        return way(n, sight, HeldCourse.Pull.NONE, HeldCourse.Step.RAM, ticks);
+    }
+
+    private static List<HeldCourse.Step> way(HeldCourse.Nature n, HeldCourse.Sight sight, HeldCourse.Pull pull, HeldCourse.Step ceiling, int ticks) {
         var course = new HeldCourse();
         course.seed(.1, 1);
         var step = HeldCourse.Step.WATCH;
         var way = new ArrayList<>(List.of(step));
         for (int t = 0; t < ticks; t += 20) {
             course.advance(20, n, sight);
-            step = course.choose(step, n, HeldCourse.Step.RAM);
+            step = course.choose(step, n, ceiling, pull);
             course.spend(20, step);
             if (way.getLast() != step) way.add(step);
         }
@@ -58,10 +63,10 @@ class HeldCourseTest {
     @Test void strokedOrSetDownItStepsBack() {
         var course = new HeldCourse();
         course.seed(.45, 1);
-        assertEquals(HeldCourse.Step.SCOLD, course.choose(HeldCourse.Step.SCOLD, BOLD, HeldCourse.Step.RAM));
+        assertEquals(HeldCourse.Step.SCOLD, course.choose(HeldCourse.Step.SCOLD, BOLD, HeldCourse.Step.RAM, HeldCourse.Pull.NONE));
         course.soothe(1);
         course.soothe(1);
-        assertTrue(course.choose(HeldCourse.Step.SCOLD, BOLD, HeldCourse.Step.RAM).ordinal() < HeldCourse.Step.SCOLD.ordinal());
+        assertTrue(course.choose(HeldCourse.Step.SCOLD, BOLD, HeldCourse.Step.RAM, HeldCourse.Pull.NONE).ordinal() < HeldCourse.Step.SCOLD.ordinal());
         double before = course.worry();
         course.rest(2400);
         assertTrue(course.worry() < before / 4);
@@ -77,9 +82,73 @@ class HeldCourseTest {
         assertEquals(HeldCourse.Own.SPENT, course.choose(HeldCourse.Own.RESIST, BOLD, true, true));
     }
 
-    @Test void nothingGrowsForAPetItsLovingOwnerHolds() {
+    @Test void nothingGrowsOrDrainsForAPetItsLovingOwnerHolds() {
         var course = new HeldCourse();
-        course.advance(2000, new HeldCourse.Nature(.5, 0, .2, 0, .5), new HeldCourse.Sight(false, false, 1));
+        var loving = new HeldCourse.Nature(.5, 0, .2, 0, .5);
+        course.advance(2000, loving, new HeldCourse.Sight(false, false, 1));
+        course.spend(2000, HeldCourse.Own.ASK, loving.care());
         assertEquals(0, course.worry(), 1e-9);
+        assertEquals(1, course.strength(), 1e-9);
+    }
+
+    @Test void hearingNeedsARealSoundNowAndASilentLiftNeedsSight() {
+        assertTrue(HeldCourse.perceivesHeld(true, true, false, false, false, false), "a seen lift is perceived");
+        assertFalse(HeldCourse.perceivesHeld(false, true, false, false, true, true), "a silent lift is never heard");
+        assertFalse(HeldCourse.perceivesHeld(false, false, true, false, true, true), "a silent grip is never heard");
+        assertTrue(HeldCourse.perceivesHeld(false, false, true, true, true, false), "a grip crying now is heard");
+        assertFalse(HeldCourse.perceivesHeld(false, false, true, true, false, false), "a cry out of earshot is not heard");
+        assertTrue(HeldCourse.perceivesHeld(false, false, false, false, false, true), "a scold or flick with sound is heard");
+    }
+
+    @Test void youngEggsOthersChasingAndDistancePullWatchersHomeWithoutAHeadCap() {
+        var sibling = new HeldCourse.Nature(.5, .3, .2, 0, .5);
+        var close = new HeldCourse.Nature(.5, .85, .2, 0, .5);
+        var alone = way(sibling, HELD, HeldCourse.Pull.NONE, HeldCourse.Step.RAM, 1600);
+        var crowd = new HeldCourse.Pull(0, 5, .4);
+        var crowded = way(sibling, HELD, crowd, HeldCourse.Step.RAM, 1600);
+        assertTrue(alone.size() > 1, "with no pull a watcher steps on: " + alone);
+        assertEquals(List.of(HeldCourse.Step.WATCH), crowded, "a distant sibling watches from where it is while others chase");
+        assertTrue(HeldCourse.holdsBack(sibling, crowd));
+        assertFalse(HeldCourse.holdsBack(close, new HeldCourse.Pull(0, 2, 0)), "the nearest bond dares even when two are already going");
+        var eggsHome = new HeldCourse.Pull(.85, 1, .6);
+        assertTrue(HeldCourse.stayPull(close, eggsHome) > HeldCourse.stayPull(close, HeldCourse.Pull.NONE));
+        assertEquals(List.of(HeldCourse.Step.WATCH), way(new HeldCourse.Nature(.45, .6, .2, .2, .5), HELD, eggsHome, HeldCourse.Step.RAM, 1200));
+    }
+
+    @Test void onlyACalmLowWorryGentleLiftEndsHappily() {
+        assertTrue(HeldCourse.calmRelease(true, .1, HeldCourse.Step.WATCH));
+        assertTrue(HeldCourse.calmRelease(true, .2, HeldCourse.Step.FOLLOW));
+        assertFalse(HeldCourse.calmRelease(true, .3, HeldCourse.Step.FOLLOW), "worried gentle lift ends relieved, not merry");
+        assertFalse(HeldCourse.calmRelease(true, .1, HeldCourse.Step.PLEAD));
+        assertFalse(HeldCourse.calmRelease(false, .05, HeldCourse.Step.WATCH), "hard grip never snaps to calm joy");
+        assertFalse(HeldCourse.calmRelease(false, .8, HeldCourse.Step.WEEP));
+    }
+
+    @Test void watchersMatchOnlyActiveParentsMatesAndUnseveredSiblings() {
+        assertTrue(HeldCourse.watches(true, false, false));
+        assertTrue(HeldCourse.watches(false, true, false));
+        assertTrue(HeldCourse.watches(false, false, true));
+        assertFalse(HeldCourse.watches(false, false, false));
+        assertTrue(HeldCourse.isSibling(false, true, false, false, false));
+        assertFalse(HeldCourse.isSibling(false, true, true, false, false), "driven-out parent or child of held parent never matches as sibling");
+        assertFalse(HeldCourse.isSibling(false, true, false, true, false), "severed shared parent breaks sibling tie");
+        assertFalse(HeldCourse.isSibling(false, true, false, false, true), "driven-out tie never watches as sibling");
+        assertFalse(HeldCourse.isSibling(true, true, false, false, false));
+    }
+
+    @Test void aTensePetParentWatchingItsOwnerNeverGoesPastBegging() {
+        var course = new HeldCourse();
+        course.seed(0, 1);
+        var tense = new HeldCourse.Nature(.2, .6, .1, .45, .5);
+        var step = HeldCourse.Step.WATCH;
+        var seen = new ArrayList<>(List.of(step));
+        for (int t = 0; t < 2400; t += 20) {
+            course.advance(20, tense, HELD);
+            step = course.choose(step, tense, HeldCourse.Step.PLEAD, HeldCourse.Pull.NONE);
+            course.spend(20, step);
+            if (seen.getLast() != step) seen.add(step);
+        }
+        assertTrue(seen.contains(HeldCourse.Step.PLEAD), seen.toString());
+        assertFalse(seen.contains(HeldCourse.Step.SCOLD) || seen.contains(HeldCourse.Step.RAM), seen.toString());
     }
 }
