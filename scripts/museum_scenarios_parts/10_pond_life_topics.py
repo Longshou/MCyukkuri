@@ -702,7 +702,7 @@ pond('rest_aboard', '体力耗尽上不了岸：先在停稳的帽船上歇一�
      '又饿又累的亲油坐在离岸 3 格的帽船里，没有木棍，岸上不远处放着一个苹果。她划到岸边却怎么也跳不上去，累到不行就放弃，在停稳的帽船上躺下睡一觉；'
      '睡足了有力气，从船上跳上刚才够不着的岸，收帽，走去吃苹果',
      '约 1–2 分钟（可倍速）',
-     [yk('marisa', bank_dx(0), 0, 'a', aquatic=True, yaw=-90, lead=True, uuid=uid('rest_aboard', 'a'), nutrition=30, energy=22, hygiene=100, rest_wait=0),
+     [yk('marisa', bank_dx(0), 0, 'a', aquatic=True, yaw=90, lead=True, uuid=uid('rest_aboard', 'a'), nutrition=30, energy=22, hygiene=100, rest_wait=0),
       item('minecraft:apple', 1, bank_dx(0) - 4, 0, 'food'),
       afloat_now('a', water_at(0, 3), True)],
      note='日志顺序：[intent] start id=come_ashore（why 中 land_food=true）→ 划去岸边，起跳能力归零（ability=cannot_jump），反复换岸都上不去 → [intent] end id=come_ashore result=EXHAUSTED → '
