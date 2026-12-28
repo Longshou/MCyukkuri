@@ -609,7 +609,7 @@ def _empty_nest_scene():
            nutrition=100, energy=100, boldness=30, friendliness=76, attachment=86, self_control=60, intelligence=65,
            extra=_seal_assessed),
         yk('reimu', 9, -6, 'east', uuid=east_id, label='出门前封洞的灵梦', yaw=180,
-           nutrition=90, energy=48, rest_wait=0, boldness=55, friendliness=60, self_control=100, intelligence=95,
+           nutrition=90, energy=35, rest_wait=0, boldness=55, friendliness=60, self_control=100, intelligence=95,
            skills=_seal_skill, extra='YukkuriHabitat:{LastDenLossAt:6500L}'),
     ]
     at_spawn = [
@@ -635,12 +635,12 @@ def _empty_nest_scene():
                  kin=kin_of(Partner=squatter_mate_id) + ',Recovery:3600'),
               marisa_avoided, tries=90, every=20, first=11),
         Retry(f'execute if block ~-1 ~0 ~8 mcyukkuri:forest_burrow run ' +
-              yk('reimu', 0, 10, 'squatter_mate', uuid=squatter_mate_id, label='携宝搬家的灵梦', yaw=180,
-                 nutrition=90, energy=100, rest_wait=1200, boldness=80, friendliness=20, self_control=30, intelligence=55,
+              yk('reimu', -2, 11, 'squatter_mate', uuid=squatter_mate_id, label='携宝搬家的灵梦', yaw=180,
+                 nutrition=90, energy=100, rest_wait=1200, boldness=50, friendliness=60, self_control=60, intelligence=55,
                  kin=kin_of(Partner=squatter_id) + ',Recovery:3600'),
               marisa_avoided, tries=90, every=20, first=11),
         Retry(f'execute if block ~-1 ~0 ~8 mcyukkuri:forest_burrow run ' +
-              yk('reimu', -2, 10, 'squatter_baby', stage='baby', uuid=squatter_baby_id, label='随家搬迁的赤油', yaw=180,
+              yk('reimu', -2, 12, 'squatter_baby', stage='baby', uuid=squatter_baby_id, label='随家搬迁的赤油', yaw=180,
                  nutrition=90, energy=100, rest_wait=1200, boldness=30, friendliness=75,
                  kin=kin_of(Mother=squatter_id, Father=squatter_mate_id)),
               marisa_avoided, tries=90, every=20, first=11),
