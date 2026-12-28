@@ -25,17 +25,13 @@ STYLES = (('knit', '奶油针织（项目设计）'), ('frill', '荷叶边蝴蝶
           ('outing', '外出款（EH31 第2页）'), ('fleece', '防寒厚绒（N91 用途）'), ('gingham', '格纹（项目设计）'), ('floral', '碎花（项目设计）'))
 BG = (226, 228, 222)
 
-# --neglect: each form as a baby (赤油 .18) at the leaf stages of a neglected wrap and as its retention remains (LeafSwaddle.wearBits:
-# stage, loads, swelling; RemainsAssets form 'retained', or the sleep face where a form has no remains atlas).
+# --neglect: each form as a baby (赤油 .18) at the leaf stages of a neglected wrap (LeafSwaddle.wearBits: stage, loads, swelling).
 NEGLECT_SCALE = .18
-NEGLECT_PANELS = (  # label, azimuth, actor state; 'remains' takes the retained remains look
+NEGLECT_PANELS = (  # label, azimuth, actor state
     ('0 新叶 3/4', .75, {'stage': 0, 'soil': 0, 'swell': 0}), ('1 积便 正面', .3, {'stage': 1, 'soil': 1, 'swell': 0}),
     ('2 干黄 背面', 3.14159, {'stage': 2, 'soil': 2, 'swell': .3}), ('3 硬褐 3/4', .75, {'stage': 3, 'soil': 3, 'swell': 1}),
     ('3 硬褐 侧面', 1.5708, {'stage': 3, 'soil': 3, 'swell': 1}), ('3 硬褐 背面', 3.14159, {'stage': 3, 'soil': 3, 'swell': 1}),
-    ('便秘遗体 3/4', .75, {'stage': 3, 'soil': 3, 'swell': 1, 'remains': True}),
-    ('便秘遗体 背面', 3.14159, {'stage': 3, 'soil': 3, 'swell': 1, 'remains': True}),
 )
-REMAINS_ART = ROOT / 'standards/yukkuri-library/drafts/remains/assembled'
 
 
 def textures():
@@ -52,9 +48,6 @@ def textures():
         for face in FACES:
             raw(f'entity:{model}:{face}', ASSETS / f'textures/entity/{model}/{face}.png')
     raw('leaf', ASSETS / 'textures/misc/swaddle_leaf_wear.png')
-    for model in MODELS:
-        if (REMAINS_ART / model / 'remains_retained.png').is_file():
-            raw(f'remains:{model}:retained', REMAINS_ART / model / 'remains_retained.png')
     raw('trim', ASSETS / 'textures/misc/swaddle_trim.png')
     for fabric in FABRICS:
         raw(fabric, ASSETS / f'textures/misc/swaddle/{fabric}.png')
@@ -108,17 +101,11 @@ def leaf_panels():
 
 
 def neglect_panels():
-    look = json.loads((ROOT / 'standards/yukkuri-library/drafts/remains/recipe.json').read_text(encoding='utf-8'))['forms']['retained']
     panels, rows = [], []
     for model in MODELS:
         row = []
         for label, az, state in NEGLECT_PANELS:
             actor = {'model': model, 'action': 'idle', 'scale': NEGLECT_SCALE, 'wear': 'leaf', **state}
-            if actor.pop('remains', False):
-                atlas = f'remains:{model}:retained'
-                actor.update(squash=look['scale'], roll=look.get('roll', 0), face=look['face'] if REMAINS_ART.joinpath(model, 'remains_retained.png').is_file() else 'sleep')
-                if actor['face'] != 'sleep':
-                    actor['skin'] = atlas
             pid = f'neglect-{model}-{len(row)}'
             panels.append({'id': pid, 'azimuth': az, 'span': 11 * NEGLECT_SCALE, 'centerY': 6.5 * NEGLECT_SCALE, 'actors': [actor]})
             row.append((pid, f'{model} {label}' if not row else label))

@@ -31,29 +31,36 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
 
 /**
- * General self-help when a hungry body cannot walk out to open ground (hollow, pit, walled ledge, or blocked passage):
- * scrape one soft earth block toward unreachable open ground (using the same {@link Burrowing#soft} and scrape timing as
- * shelter digging), or call for help when the body cannot dig (baby, stone wall, or mob griefing disabled).
+ * General self-help when a hungry body is cut off from open-sky ground (cavern, ravine, pit, walled ledge, or blocked passage):
+ * walk out a reachable cave mouth or slope first, otherwise scrape one soft earth block toward nearly-level open ground
+ * (using the same {@link Burrowing#soft} and scrape timing as shelter digging), or call for help when no exit or soft wall
+ * exists (baby, stone wall, or mob griefing disabled). Never digs stone and never teleports.
  */
 public final class EgressGoal extends DriveGoal {
     private static final int PROBE_INTERVAL = 100;
     private static final int CALL_COOLDOWN = 160;
     private static final int CALL_WAIT_TICKS = 40;
-    private static final int[] PROBE_RADII = { 6, 12 };
+    private static final int EXIT_TIMEOUT_TICKS = 400;
+    private static final int MAX_PROBE_TESTS = 8;
+    private static final int MAX_TESTS_PER_RADIUS = 2;
+    private static final int[] PROBE_RADII = { 6, 12, 20, 28 };
     private static final Direction[] HORIZONTAL = { Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST };
 
     private final YukkuriEntity entity;
     private BlockPos anchor;
     private float anchorNutrition;
     private int stuckTicks;
+    private int probeRound;
     private long nextProbeAt;
     private long nextCallAt;
     private boolean probeFoundBlocked;
     @Nullable private BlockPos cachedAim;
+    @Nullable private BlockPos cachedExit;
     @Nullable private BlockPos cachedDig;
 
     private EgressPolicy.StepKind activeKind = EgressPolicy.StepKind.NONE;
     @Nullable private BlockPos digCell;
+    @Nullable private BlockPos exitCell;
     @Nullable private BlockPos aimCell;
     private int workTicks;
     private boolean finished;
@@ -75,6 +82,7 @@ public final class EgressGoal extends DriveGoal {
             stuckTicks = 0;
             probeFoundBlocked = false;
             cachedAim = null;
+            cachedExit = null;
             cachedDig = null;
             return;
         }
@@ -129,31 +137,55 @@ public final class EgressGoal extends DriveGoal {
         nextProbeAt = now + PROBE_INTERVAL;
         var here = entity.blockPosition();
         var level = level();
+        boolean inside = underSolidRoof(level, here);
+        int startDir = (probeRound++ * 2) & 7;
+        BlockPos foundExit = null;
         BlockPos foundAim = null;
+        BlockPos deepBlocked = null;
         int tested = 0;
         for (int radius : PROBE_RADII) {
-            if (tested >= 2) break;
-            for (int dirIdx = 0; dirIdx < 8 && tested < 2; dirIdx++) {
-                double angle = (dirIdx * Math.PI) / 4.0;
+            if (tested >= MAX_PROBE_TESTS || foundExit != null) break;
+            int radiusTests = 0;
+            for (int k = 0; k < 8 && radiusTests < MAX_TESTS_PER_RADIUS && tested < MAX_PROBE_TESTS; k++) {
+                double angle = (((startDir + k) & 7) * Math.PI) / 4.0;
                 int x = here.getX() + (int) Math.round(Math.cos(angle) * radius);
                 int z = here.getZ() + (int) Math.round(Math.sin(angle) * radius);
                 if (!level.hasChunkAt(x, z)) continue;
                 int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
                 var cand = new BlockPos(x, y, z);
-                if (Math.abs(cand.getY() - here.getY()) > 3 || cand.distManhattan(here) < 4) continue;
-                if (!NaturalShelter.stand(level, cand) || isRoofAboveAir(level, cand)) continue;
-                if (!level.canSeeSky(cand)) continue;
+                int dy = Math.abs(cand.getY() - here.getY());
+                if (dy > EgressPolicy.MAX_SURFACE_DELTA_Y || cand.distManhattan(here) < 4) continue;
+                if (!NaturalShelter.stand(level, cand) || isRoofAboveAir(level, cand) || NaturalShelter.roof(level, cand)) continue;
                 tested++;
-                if (!entity.life().reachable(cand, false)) {
-                    foundAim = cand;
-                    break;
+                radiusTests++;
+                if (entity.life().reachable(cand, false)) {
+                    if (inside) {
+                        foundExit = cand;
+                        break;
+                    }
+                } else if (dy <= EgressPolicy.MAX_DIG_DELTA_Y) {
+                    if (foundAim == null) foundAim = cand;
+                } else if (inside && deepBlocked == null) {
+                    deepBlocked = cand;
                 }
             }
-            if (foundAim != null) break;
         }
-        probeFoundBlocked = foundAim != null;
-        cachedAim = foundAim;
-        cachedDig = foundAim != null ? pickSoftBlock(level, here, foundAim) : null;
+        cachedExit = foundExit;
+        if (foundExit != null) {
+            probeFoundBlocked = true;
+            cachedAim = foundExit;
+            cachedDig = null;
+        } else {
+            var blocked = foundAim != null ? foundAim : deepBlocked;
+            probeFoundBlocked = blocked != null;
+            cachedAim = blocked;
+            cachedDig = foundAim != null ? pickSoftBlock(level, here, foundAim) : null;
+        }
+    }
+
+    /** True when solid terrain lies somewhere overhead (cave, ravine overhang, or tunnel), ignoring tree leaves. */
+    private static boolean underSolidRoof(ServerLevel level, BlockPos pos) {
+        return level.hasChunkAt(pos) && pos.getY() < level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ());
     }
 
     /** True when open air lies underneath {@code cand}'s floor (a shed roof, overhang, or canopy rather than solid ground). */
@@ -224,7 +256,7 @@ public final class EgressGoal extends DriveGoal {
         if (!EgressPolicy.shouldAttemptEgress(entity.forage().fruitlessSearch(), stuckTicks, entity.life().nutrition(), probeFoundBlocked))
             return EgressPolicy.StepKind.NONE;
         var kind = EgressPolicy.chooseAction(EventHooks.canEntityGrief(level(), entity), canDigBody(),
-                cachedDig != null, hasNearbyKin(), entity.life().energy(), entity.life().nutrition());
+                cachedExit != null, cachedDig != null, hasNearbyKin(), entity.life().energy(), entity.life().nutrition());
         if (kind == EgressPolicy.StepKind.CALL && level().getGameTime() < nextCallAt) return EgressPolicy.StepKind.NONE;
         return kind;
     }
@@ -240,17 +272,20 @@ public final class EgressGoal extends DriveGoal {
     @Override protected List<Desire> wants() {
         var kind = currentStep();
         if (kind == EgressPolicy.StepKind.NONE) return List.of();
-        double want = EgressPolicy.desire(entity.life().nutrition(), stuckTicks, kind == EgressPolicy.StepKind.DIG);
+        double want = EgressPolicy.desire(entity.life().nutrition(), stuckTicks, kind);
         return List.of(Desire.offer("forage", "egress", null, want, 0, Tier.URGENT,
                 () -> List.of(entity.blockPosition(), kind.name()),
                 () -> kind.name().toLowerCase() + (cachedAim != null ? " aim=" + cachedAim.toShortString() : "")));
     }
 
     @Override public Commitment commitment() {
-        return activeKind == EgressPolicy.StepKind.DIG ? Commitment.SOFT : Commitment.NONE;
+        return activeKind == EgressPolicy.StepKind.DIG || activeKind == EgressPolicy.StepKind.EXIT ? Commitment.SOFT : Commitment.NONE;
     }
 
     @Override public double progress() {
+        if (activeKind == EgressPolicy.StepKind.EXIT) {
+            return Math.clamp((double) workTicks / EXIT_TIMEOUT_TICKS, 0.0, 1.0);
+        }
         if (activeKind == EgressPolicy.StepKind.DIG && digCell != null) {
             var state = level().getBlockState(digCell);
             return Math.clamp((double) workTicks / Math.max(1, Burrowing.digTicks(state)), 0.0, 1.0);
@@ -263,7 +298,19 @@ public final class EgressGoal extends DriveGoal {
         if (kind == EgressPolicy.StepKind.NONE) return false;
         activeKind = kind;
         aimCell = cachedAim;
+        exitCell = kind == EgressPolicy.StepKind.EXIT ? cachedExit : null;
         digCell = kind == EgressPolicy.StepKind.DIG ? cachedDig : null;
+        if (activeKind == EgressPolicy.StepKind.EXIT) {
+            if (exitCell == null || !entity.life().navigate(exitCell, 1.05, false)) {
+                cachedExit = null;
+                return false;
+            }
+            GameplayLog.event(entity, "egress", "exiting aim={} nutrition={} stuckTicks={}",
+                    exitCell, Math.round(entity.life().nutrition()), stuckTicks);
+            workTicks = 0;
+            finished = false;
+            return true;
+        }
         if (activeKind == EgressPolicy.StepKind.DIG && (digCell == null || !drySoft(level(), digCell))) return false;
         workTicks = 0;
         finished = false;
@@ -273,6 +320,9 @@ public final class EgressGoal extends DriveGoal {
 
     @Override public boolean stillValid() {
         if (finished || !baseCanRun()) return false;
+        if (activeKind == EgressPolicy.StepKind.EXIT) {
+            return exitCell != null && underSolidRoof(level(), entity.blockPosition());
+        }
         if (activeKind == EgressPolicy.StepKind.DIG) {
             return digCell != null && drySoft(level(), digCell)
                     && EventHooks.canEntityGrief(level(), entity)
@@ -284,6 +334,27 @@ public final class EgressGoal extends DriveGoal {
     }
 
     @Override public Step advance() {
+        if (activeKind == EgressPolicy.StepKind.EXIT) {
+            if (finished || !baseCanRun() || exitCell == null) return Step.DONE;
+            if (!underSolidRoof(level(), entity.blockPosition())
+                    || entity.distanceToSqr(Vec3.atBottomCenterOf(exitCell)) <= 4.0) {
+                entity.forage().forgetFruitless();
+                cachedExit = null;
+                probeFoundBlocked = false;
+                GameplayLog.event(entity, "egress", "exited aim={} nutrition={} ticks={}",
+                        exitCell, Math.round(entity.life().nutrition()), workTicks);
+                finished = true;
+                return Step.DONE;
+            }
+            if (++workTicks >= EXIT_TIMEOUT_TICKS || entity.getNavigation().isDone()) {
+                cachedExit = null;
+                probeFoundBlocked = false;
+                nextProbeAt = level().getGameTime() + 40;
+                finished = true;
+                return Step.DONE;
+            }
+            return Step.RUNNING;
+        }
         if (finished || !stillValid()) return Step.DONE;
         if (activeKind == EgressPolicy.StepKind.CALL) {
             if (workTicks == 0) {
@@ -328,6 +399,7 @@ public final class EgressGoal extends DriveGoal {
     @Override public void end(String reason) {
         activeKind = EgressPolicy.StepKind.NONE;
         digCell = null;
+        exitCell = null;
         aimCell = null;
         workTicks = 0;
         finished = false;

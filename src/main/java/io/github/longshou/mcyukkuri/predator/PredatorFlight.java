@@ -17,6 +17,8 @@ final class PredatorFlight {
     /** The hunter's own rest line: below it a flying task lands, because only rest brings the energy back. A hunt in progress is
      *  allowed down to this line and no further (PredatorLife.stillHunting). */
     static final int REST_ENERGY = 15;
+    /** Rain exposure thresholds for aborting a flight mid-air before soaking turns lethal. */
+    static final double RAIN_ABORT_WETNESS = 75, RAIN_ABORT_HEALTH_WETNESS = 50, RAIN_ABORT_HEALTH_RATIO = .6;
     enum Task {
         NONE, TAKEOFF, CHASE, DIVE, SCAVENGE, RETURN, LAND, PATROL, EAT, FOUND, PERCH, FLAP, BRANCH_HOP, FIRST_FLIGHT, BROOD_FLIGHT, DELIVER, VISIT_YOUNG, CARRY_YOUNG, GUARD_YOUNG, SEARCH_YOUNG,
         WARN, THREAT_APPROACH, THREAT_DIVE, YIELD_TERRITORY, CLEAR_PAD,
@@ -32,6 +34,19 @@ final class PredatorFlight {
                 default -> false;
             };
         }
+        static boolean rainLethal(double wetness, double healthRatio) {
+            return wetness >= RAIN_ABORT_WETNESS || wetness >= RAIN_ABORT_HEALTH_WETNESS && healthRatio <= RAIN_ABORT_HEALTH_RATIO;
+        }
+        boolean rainAbortable() {
+            return switch (this) {
+                case TAKEOFF, CHASE, DIVE, SCAVENGE, RETURN, PATROL, BROOD_FLIGHT, DELIVER, VISIT_YOUNG, CARRY_YOUNG,
+                        SEARCH_YOUNG, SEARCH_PREY, THREAT_APPROACH, THREAT_DIVE, CLEAR_PAD, FOUND, PERCH -> true;
+                default -> false;
+            };
+        }
+        boolean needsRainAbort(boolean exposedToRain, double wetness, double healthRatio) {
+            return exposedToRain && rainLethal(wetness, healthRatio) && rainAbortable();
+        }
         boolean pursuit() { return this==TAKEOFF || this==CHASE || this==DIVE; }
         /** A walk or watch with nothing owed to anyone: any real want may take the body from it. */
         boolean idle() { return this==PERCH || this==PROWL || this==SEARCH_PREY || this==GUARD_YOUNG; }
@@ -44,6 +59,27 @@ final class PredatorFlight {
             return ticks>(this==FIRST_FLIGHT?FIRST_FLIGHT_LIMIT:pursuit()?1200:OTHER_TASK_LIMIT);
         }
     }
+
+    /** Rain is a cost of flying, not a ban: under cover a wet/hurt hunter waits; uncovered it may fly or hop to cover (home first). */
+    static boolean rainFlightBlocked(boolean raining, boolean coveredHere, boolean rainLethal, boolean shelterFlight) {
+        if (!raining || !rainLethal) return false;
+        return coveredHere || !shelterFlight;
+    }
+
+    enum RainShelterAction { WAIT, FLY_COVER, REST_THEN_COVER }
+
+    /** Minimum flight energy to hop to a covered stand {@code distance} blocks away at {@code pace}, leaving a small buffer above zero. */
+    static double coverHopEnergy(double distance, double pace) {
+        return perchSeconds(distance, pace) + 1.0;
+    }
+
+    /** Action for an uncovered hunter in rain: wait under cover or without reachable cover; fly/hop if energy covers it, else rest just long enough. */
+    static RainShelterAction rainShelterAction(boolean raining, boolean coveredHere, boolean hasCover,
+                                               double energy, double coverDist, double pace) {
+        if (!raining || coveredHere || !hasCover) return RainShelterAction.WAIT;
+        return energy >= coverHopEnergy(coverDist, pace) ? RainShelterAction.FLY_COVER : RainShelterAction.REST_THEN_COVER;
+    }
+
     record Visit(UUID child, long groundCell, long standCell) {}
 
     /** Ticks a parent lingers beside a calmed fallen chick before lifting it home: personality shapes timing

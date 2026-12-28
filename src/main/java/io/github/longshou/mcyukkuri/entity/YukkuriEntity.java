@@ -102,6 +102,7 @@ import io.github.longshou.mcyukkuri.pet.LeadFollow;
 import io.github.longshou.mcyukkuri.pet.PetOuting;
 import io.github.longshou.mcyukkuri.play.PlayLife;
 import io.github.longshou.mcyukkuri.predator.PredatorLife;
+import io.github.longshou.mcyukkuri.rare.KotatsuLife;
 import io.github.longshou.mcyukkuri.rare.MyonLife;
 import io.github.longshou.mcyukkuri.rare.RareForms;
 import io.github.longshou.mcyukkuri.settlement.WinteringLife;
@@ -746,6 +747,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public boolean hasVisibleAccessory() { return sync().hasVisibleAccessory(); }
     public boolean isPanicking() { return panicTicks > 0 && (body == null || !body.dying()); } // a dying body no longer bolts
     public ShellRetraction shellRetraction() { return shellRetraction; }
+    public KotatsuLife kotatsu() { return component(YukkuriComponents.KOTATSU); }
     public boolean isCommandPlaying() { return requestedAction != null; }
     public YukkuriLife life() { return life; }
     public PetLife pet() { return pet; }

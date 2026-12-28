@@ -188,7 +188,7 @@ final class LifeMeal {
 
     /** Grief and fright spoil the appetite for a while (mind/EmotionCourse); real hunger below the urgent line still eats. */
     boolean needsFood() {
-        return o.nutrition() <= Math.max(30, FULL - 20 * o.entity().leafSwaddle().swelling() - o.entity().mind().feeling().appetiteLoss())
+        return o.nutrition() <= Math.max(30, FULL - (o.entity().life().wrapStuck() ? 20 : 0) - o.entity().mind().feeling().appetiteLoss())
                 && !hasMouthFood() && mealTicks == 0;
     }
 
