@@ -830,6 +830,7 @@ public final class ParentCarry {
      * to its spot go into the hold record, the carrier where it stands. False when the ride would pass through a block.
      */
     public static boolean brimLifted(YukkuriEntity carrier, YukkuriEntity child, long start) {
+        if (brimSeat(carrier, child) == null) return false;
         var off = modelAt(carrier, carrier.bodyYaw(), child.position()).sub(groundTuft());
         if (!brimRideClear(carrier, child, carrier.position(), carrier.bodyYaw(), off))
             return false;

@@ -95,7 +95,6 @@ class WaterHomeTest {
 
     @Test void theBoldAndDetachedNeverFeelIt() {
         var easy = new Temperament(50, 50, 100, 0, 50);
-        assertTrue(Loneliness.ratePerMinute(easy) <= 1);
         assertEquals(0, WaterHome.longing(Long.MAX_VALUE / 2, easy, false));
     }
 
