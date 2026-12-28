@@ -1108,6 +1108,19 @@ add('species_fatigue', 'species', '妖梦、灵梦、帕琪体力消耗对照', 
     reads=[(label,f'yukkuri status {sel(name)} raw') for name,label in
            (('myon','读妖梦代谢'),('neutral','读中性代谢'),('frail','读体弱代谢'))])
 
+add('shell_snap', 'species', '螺壳魔理沙受惊缩壳、慢慢探头', '螺壳魔理沙受惊缩壳、慢慢探头',
+    '草地上一只成体螺壳魔理沙和她的赤油。打她一下，她猛地缩进壳里，壳扣到地上；过一会先抬起一条缝往外看，左右看一圈，没事了才松口气站起来。',
+    '约 10 秒，可反复打', [
+        yk('marisa', 0, 0, 'shell', yaw=180, lead=True, form='SHELL_MARISA', label='螺壳魔理沙', uuid=uid('shell_snap', 'shell'), **pair_ready()),
+        yk('marisa', 2, 1, 'little', yaw=180, stage='baby', form='SHELL_MARISA', label='赤油', childhood='Version:2,Newborn:0b',
+           kin=kin_of(Mother=uid('shell_snap', 'shell')))],
+    env=DAY, vantage=(0, 5),
+    reads=[('读螺壳魔理沙', f'yukkuri status {sel("shell")} raw')],
+    smoke=dict(ticks=700, commands=[(98, f'execute at {sel("shell")} positioned ~ ~ ~-1.6 run yukkuri scenario tool_operator enter'),
+                                    (100, f'damage {sel("shell")} 1 minecraft:player_attack by {OPERATOR}')],
+               expect=[r'\[shell\][^\n]* retraction active=true reason=fright[\s\S]*\[shell\][^\n]* retraction active=false reason=emerged'],
+               forbid=[r'\[body\][^\n]* invariant']))
+
 add('myon_stick', 'species', '妖梦捡木棍或折树枝当剑', '妖梦捡木棍或折树枝当剑',
     '两只还没有楼观剑的妖梦：右边脚下有根木棍，马上捡起来当楼观剑，很开心；左边只有一棵树，过一阵从树上折一根（平均约 20 秒）。两只口癖不同',
     '立即／约 20 秒', [

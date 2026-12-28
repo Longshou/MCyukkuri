@@ -14,7 +14,7 @@ import random
 import runpy
 import sys
 from pathlib import Path
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 HERE = Path(__file__).resolve().parent
 LIB = HERE.parents[1]
@@ -87,6 +87,9 @@ def masks(ident, model):
     size = model['texture_size']
     layers = {k: Image.new('L', (size, size)) for k in ('skin', 'hair', 'accessory')}
     draws = {k: ImageDraw.Draw(v) for k, v in layers.items()}
+    # The same triangles with their corners rounded: a corner on a texel's centre is stored a hair beside it, which can leave a whole
+    # column at the end of a sheet out. What these cover and no part has yet is added below.
+    ends = {k: Image.new('L', (size, size)) for k in layers}
     vertices = model['vertices']
     classes = part_classes(ident, model)
     for part in model['parts']:
@@ -106,7 +109,9 @@ def masks(ident, model):
                                 draws[kind].point((x, y), fill=255)
             else:
                 draws[kind].polygon([(x - .5, y - .5) for x, y in tri], fill=255)
-    return layers
+                ImageDraw.Draw(ends[kind]).polygon([(round(x, 3) - .5, round(y, 3) - .5) for x, y in tri], fill=255)
+    bare = ImageChops.invert(ImageChops.lighter(ImageChops.lighter(layers['skin'], layers['hair']), layers['accessory']))
+    return {k: ImageChops.lighter(layers[k], ImageChops.multiply(ends[k], bare)) for k in layers}
 
 
 # ---------------------------------------------------------------- atlases
