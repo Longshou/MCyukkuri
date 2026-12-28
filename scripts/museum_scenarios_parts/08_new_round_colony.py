@@ -1129,7 +1129,8 @@ add('shell_life', 'meadow', '螺壳与本体两套生命值', '螺壳与本体�
     env=DAY, vantage=(0, 4.5),
     reads=[('读螺壳魔理沙', f'yukkuri status {sel("shell")} raw')],
     smoke=dict(ticks=580, commands=[
-        (40, f'execute at {sel("shell")} positioned ~ ~0.22 ~-1.2 run summon minecraft:arrow ~ ~ ~ {{Motion:[0.0d,0.0d,0.9d],damage:2.0d}}'),
+        (10, f'execute at {sel("shell")} positioned ~ ~0.22 ~-1.1 run summon minecraft:arrow ~ ~ ~ {{Motion:[0.0d,0.0d,1.2d],damage:2.0d}}'),
+        (116, 'yukkuri scenario tool_operator leave'),
         (118, f'execute at {sel("shell")} positioned ~ ~ ~-1.6 run yukkuri scenario tool_operator enter'),
         (120, f'damage {sel("shell")} 4 minecraft:player_attack by {OPERATOR}'),
         (218, f'execute at {sel("shell")} positioned ~ ~ ~-1.6 run yukkuri scenario tool_operator move'),
@@ -1137,7 +1138,8 @@ add('shell_life', 'meadow', '螺壳与本体两套生命值', '螺壳与本体�
         (318, f'execute at {sel("shell")} positioned ~ ~ ~-1.6 run yukkuri scenario tool_operator move'),
         (320, f'damage {sel("shell")} 4 minecraft:player_attack by {OPERATOR}'),
         (418, f'execute at {sel("shell")} positioned ~ ~ ~-1.6 run yukkuri scenario tool_operator move'),
-        (420, f'damage {sel("shell")} 4 minecraft:player_attack by {OPERATOR}')],
+        (420, f'damage {sel("shell")} 4 minecraft:player_attack by {OPERATOR}'),
+        (460, 'yukkuri scenario tool_operator leave')],
                expect=[
                    r'\[body\][^\n]* accepted damage cause=arrow',
                    r'\[headwear\][^\n]* shell struck[^\n]* grade=0 -> 1',
