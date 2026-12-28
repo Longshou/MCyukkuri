@@ -118,6 +118,34 @@ public final class Disposition {
         return new Answer(guard, stance);
     }
 
+    /**
+     * Wish for contact with a person (0..1), separate from wariness ({@link #strangerGuard} / {@link Answer#guard}).
+     * Drawn from kindness, curiosity, attachment, how people have treated this body and its kin (personal closeness,
+     * harm history, and community rumours), and loneliness for a stray. Returns 0 for non-person targets.
+     */
+    public static double contactWish(Inputs i, double loneliness, double kinKind, double kinWary) {
+        if (i.target() != Target.PERSON) return 0;
+        var t = i.temperament();
+        double friendly = ramp(t.friendliness(), 20, 80);
+        double close = ramp(i.closeness(), 0, settleCloseness(i.group()));
+        double dislike = ramp(-i.closeness(), 0, 20);
+        double strayLonely = i.group() == Group.STRAY ? Math.clamp(loneliness, 0, 1) : 0;
+        double base = switch (i.group()) {
+            case WILD -> -.02;
+            case STRAY -> .20 + .20 * strayLonely;
+            case OWNED -> .22;
+            case SLAVE -> -.15;
+            case OTHER -> .08;
+        };
+        double pull = .44 * friendly + .18 * t.curious() + .14 * t.attached()
+                + .28 * close + .16 * Math.clamp(kinKind, 0, 1)
+                + .18 * Math.clamp(i.ownerTie(), 0, 1);
+        double harmPenalty = i.ownerTie() > 0 ? 0 : i.harmedSelf() ? .55 : i.harmedKin() ? .40 : 0;
+        double fear = i.ownerTie() > 0 ? Math.clamp(i.ownerDread(), 0, 1) : PuffAnswer.fearWariness(i.fear());
+        double push = .30 * dislike + .32 * Math.clamp(kinWary, 0, 1) + harmPenalty + .30 * fear;
+        return Math.clamp(base + pull - push, 0, 1);
+    }
+
     /** Settles the single tone before a presentation row is picked so the face row and line share one tone. */
     public static Tone tone(Answer a, Inputs i, boolean angry, boolean joy, boolean subdued) {
         if ((subdued && !angry) || i.group() == Group.SLAVE) return Tone.TIMID;

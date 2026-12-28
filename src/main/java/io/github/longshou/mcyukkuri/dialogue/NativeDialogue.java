@@ -324,6 +324,7 @@ public final class NativeDialogue {
                  "partner_blame",
                  // The owner's voice commands: each answers the call just given.
                  "cmd_come", "cmd_come_hesitate", "cmd_follow_distracted", "cmd_follow_hurry", "cmd_stay_fidget", "cmd_nest_sulk", "cmd_lost",
+                 "cmd_point_watch", "cmd_point_go", "cmd_point_arrived",
                  // Its answer to a wheel click, the waking scold and each rung a kindness lifts it up after discipline.
                  "pet_praised", "invite_refuse", "wake_startle", "wake_grumpy", "owner_picked_up", "owner_put_down",
                  // Peer wake answers (take turns after the waker's call/shout) and the failed-wake murmur.
@@ -359,6 +360,9 @@ public final class NativeDialogue {
                  "person_known_near", "person_keeps_following", "person_young_beside",
                  "person_tool_in_hand", "person_sent_off", "person_food_in_hand",
                  "person_insolent_stand", "person_insolent_near", "person_insolent_food", "person_insolent_leave", "person_insolent_refuse",
+                 "stray_ask_pester", "stray_ask_timid", "stray_ask_hesitate",
+                 "stray_refuse_curse", "stray_refuse_slink", "stray_refuse_droop",
+                 "take_it_easy_tired", "take_it_easy_angry",
                  "kin_lift_follow", "kin_lift_protest", "kin_lift_plead", "kin_lift_dare_not", "held_call", "held_spent", "kin_held_fear", "kin_held_creep",
                  "kin_held_follow", "kin_held_plead", "kin_held_scold", "kin_held_ram", "kin_held_weep",
                  "lifted_stranger_hold", "lifted_known_start", "lifted_known_hold", "lifted_put_down",
@@ -395,7 +399,8 @@ public final class NativeDialogue {
                  "parting_gaze", "parting_over",
                  "mold_notice", "mold_warn", "mold_scorn", "mold_sorrow", "mold_plea", "mold_resist", "mold_leave", "mold_child_cry" -> 2;
             case "hunt_call", "hunt_join", "hunt_refuse", "hunt_back", "ration_give", "ration_get", "rule_blocked",
-                 "migrate_discuss", "migrate_object", "migrate_agree", "migrate_pack", "shard_gathered", "accessory_mended",
+                 "migrate_discuss", "migrate_object", "migrate_agree", "migrate_pack",
+                 "migrate_look_back", "migrate_set_out", "migrate_arrive", "shard_gathered", "accessory_mended",
                  "hatless_scorn", "hatless_jeer", "hatless_shoo", "hatless_whisper", "hatless_answer", "hatless_monster",
                  "hatless_sanction", "hatless_sanction_drive", "home_declare" -> 2;
             // Muffled vocalisations when cheeks are stuffed full of stored food (replaces ordinary speech >= 1).

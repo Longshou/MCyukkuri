@@ -135,4 +135,25 @@ class DispositionTest {
         assertTrue(impulsive < patient);
         assertTrue(impulsive >= 45 && patient <= 75);
     }
+
+    @Test void contactWishIsSeparateFromWarinessAndOrdersByKindnessLonelinessAndHistory() {
+        var kindBold = base(new Temperament(65, 88, 82, 70, 60), Group.WILD);
+        var kindTimid = base(new Temperament(50, 88, 18, 78, 60), Group.WILD);
+        var coldTimid = base(new Temperament(50, 18, 18, 20, 50), Group.WILD);
+        var kindTimidStray = base(new Temperament(50, 88, 18, 78, 60), Group.STRAY);
+
+        // Wariness stays high for timid wild ones regardless of kindness.
+        assertTrue(strangerGuard(kindTimid) >= .85, "kind timid wild still stays very wary");
+        // Yet contactWish separates kind timid from cold timid (wanting contact vs coldness).
+        assertTrue(contactWish(kindTimid, 0, 0, 0) > contactWish(coldTimid, 0, 0, 0) + .35);
+        assertTrue(contactWish(kindBold, 0, 0, 0) > contactWish(kindTimid, 0, 0, 0));
+        // Stray loneliness lifts wish; kin kindness lifts wish; harm and wary rumours drop it.
+        assertTrue(contactWish(kindTimidStray, .7, 0, 0) > contactWish(kindTimidStray, 0, 0, 0));
+        assertTrue(contactWish(kindTimidStray, 0, .8, 0) > contactWish(kindTimidStray, 0, 0, 0));
+        assertTrue(contactWish(kindTimidStray, 0, 0, .8) < contactWish(kindTimidStray, 0, 0, 0));
+        var harmed = with(kindBold, SpeciesLean.NEUTRAL, 1.0, 0, 0, true, false, Target.PERSON, false);
+        assertTrue(contactWish(harmed, 0, 0, 0) < contactWish(kindBold, 0, 0, 0) - .40);
+        // Non-person targets produce 0 contact wish.
+        assertEquals(0.0, contactWish(with(kindBold, SpeciesLean.NEUTRAL, 1.0, 0, 0, false, false, Target.PEER, false), 0, 0, 0));
+    }
 }

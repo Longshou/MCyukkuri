@@ -13,7 +13,7 @@ import io.github.longshou.mcyukkuri.social.OwnerFear;
  */
 public final class CommandMath {
     /** The commands the owner can give. */
-    public enum Command { COME, FOLLOW, STAY, NEST }
+    public enum Command { COME, FOLLOW, STAY, NEST, POINT }
 
     /** How a pet answers a call to come: bounding up, an ordinary walk, or creeping in (what it shows on arrival follows the same). */
     public enum Arrival {
