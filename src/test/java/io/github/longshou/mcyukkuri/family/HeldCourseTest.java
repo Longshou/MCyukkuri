@@ -103,9 +103,10 @@ class HeldCourseTest {
     @Test void youngEggsOthersChasingAndDistancePullWatchersHomeWithoutAHeadCap() {
         var sibling = new HeldCourse.Nature(.5, .3, .2, 0, .5);
         var close = new HeldCourse.Nature(.5, .85, .2, 0, .5);
-        var alone = way(sibling, HELD, HeldCourse.Pull.NONE, HeldCourse.Step.RAM, 1600);
+        var squeezed = new HeldCourse.Sight(true, true, 0);
+        var alone = way(sibling, squeezed, HeldCourse.Pull.NONE, HeldCourse.Step.RAM, 1600);
         var crowd = new HeldCourse.Pull(0, 5, .4);
-        var crowded = way(sibling, HELD, crowd, HeldCourse.Step.RAM, 1600);
+        var crowded = way(sibling, squeezed, crowd, HeldCourse.Step.RAM, 1600);
         assertTrue(alone.size() > 1, "with no pull a watcher steps on: " + alone);
         assertEquals(List.of(HeldCourse.Step.WATCH), crowded, "a distant sibling watches from where it is while others chase");
         assertTrue(HeldCourse.holdsBack(sibling, crowd));
@@ -139,11 +140,13 @@ class HeldCourseTest {
     @Test void aTensePetParentWatchingItsOwnerNeverGoesPastBegging() {
         var course = new HeldCourse();
         course.seed(0, 1);
-        var tense = new HeldCourse.Nature(.2, .6, .1, .45, .5);
+        var tense = new HeldCourse.Nature(.2, .8, .1, .35, .5);
         var step = HeldCourse.Step.WATCH;
+        course.advance(40, tense, HELD);
+        assertEquals(HeldCourse.Step.WATCH, course.choose(step, tense, HeldCourse.Step.PLEAD, HeldCourse.Pull.NONE), "brief gentle lift stays a single tense look");
         var seen = new ArrayList<>(List.of(step));
         for (int t = 0; t < 2400; t += 20) {
-            course.advance(20, tense, HELD);
+            course.advance(20, tense, new HeldCourse.Sight(false, false, 1));
             step = course.choose(step, tense, HeldCourse.Step.PLEAD, HeldCourse.Pull.NONE);
             course.spend(20, step);
             if (seen.getLast() != step) seen.add(step);
