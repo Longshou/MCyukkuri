@@ -19,6 +19,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -35,6 +36,7 @@ import org.joml.Vector3f;
  * Client-side tracking and rendering of vanilla player arms (no fingers) while holding, squeezing or pointing at a yukkuri, in both first
  * and third person. First person hooks {@link RenderHandEvent} (no mixin, vanilla flushes the batch and draws any unposed hand); third
  * person uses the single {@code PlayerModelHandMixin} tail inject because {@code setupAnim} runs after {@code RenderPlayerEvent.Pre}.
+ * No arm jumps: it swings from where vanilla holds it into its pose, from one pose into the next and back again.
  */
 public final class PlayerHandPoseClient {
     public record Pose(HandArmMath.Mode mode, int bodyId, float worldScale, float halfWidth, float halfHeight) {
@@ -47,6 +49,30 @@ public final class PlayerHandPoseClient {
     private static final Set<Integer> TRACKED_YUKKURI = new HashSet<>();
     private static final Map<Integer, Pose> HELD = new HashMap<>();
     private static final Map<Integer, Integer> POINTING = new HashMap<>();
+    /** The game time until which a player's arm waves. */
+    private static final Map<Integer, Long> WAVING = new HashMap<>();
+    /** The share of the way to its pose an arm has made after one tick (it closes in on it, quick first and slow at the end). */
+    private static final float SWING = .5f;
+    /** Ticks after which hands on a body are fast to it and no longer swing after it. */
+    private static final float TAKE_HOLD = 8;
+
+    /** One arm of the first person on its way: where its shoulder end is and how it is turned, in camera space. */
+    private static final class Swinging {
+        private final Vector3f pivot = new Vector3f();
+        private final Quaternionf turn = new Quaternionf();
+        private boolean away;
+    }
+    private static final Swinging[] ARMS = {new Swinging(), new Swinging()};
+    private static HandArmMath.Mode firstMode = HandArmMath.Mode.NONE;
+    /** Since when the arms have this mode, when they were drawn last and how many ticks went by since. */
+    private static float firstSince, drawnAt, step;
+
+    /** How far another player's arms have come into the pose they were last given. */
+    private static final class Raised {
+        private HandArmMath.ThirdPerson pose = HandArmMath.ThirdPerson.NONE;
+        private float share, at;
+    }
+    private static final Map<Integer, Raised> RAISED = new HashMap<>();
     private static float lastWorldFov = 70f, lastHandFov = 70f;
 
     private PlayerHandPoseClient() {}
@@ -67,8 +93,14 @@ public final class PlayerHandPoseClient {
     }
 
     private static void receivePointing(HandPayload.Pointing payload) {
-        if (payload.active()) POINTING.put(payload.playerId(), payload.petId());
-        else POINTING.remove(payload.playerId());
+        switch (payload.gesture()) {
+            case POINT -> POINTING.put(payload.playerId(), payload.petId());
+            case NONE -> POINTING.remove(payload.playerId());
+            case BECKON -> {
+                var level = Minecraft.getInstance().level;
+                if (level != null) WAVING.put(payload.playerId(), level.getGameTime() + HandArmMath.WAVE_TICKS);
+            }
+        }
     }
 
     private static void join(EntityJoinLevelEvent event) {
@@ -80,6 +112,8 @@ public final class PlayerHandPoseClient {
         int id = event.getEntity().getId();
         TRACKED_YUKKURI.remove(id);
         POINTING.remove(id);
+        WAVING.remove(id);
+        RAISED.remove(id);
         POINTING.values().removeIf(petId -> petId == id);
         HELD.values().removeIf(pose -> pose.bodyId == id);
     }
@@ -89,6 +123,8 @@ public final class PlayerHandPoseClient {
         TRACKED_YUKKURI.clear();
         HELD.clear();
         POINTING.clear();
+        WAVING.clear();
+        RAISED.clear();
     }
 
     private static void tick(ClientTickEvent.Post event) {
@@ -97,8 +133,11 @@ public final class PlayerHandPoseClient {
         if (level == null) {
             TRACKED_YUKKURI.clear();
             POINTING.clear();
+            WAVING.clear();
+            RAISED.clear();
             return;
         }
+        WAVING.values().removeIf(until -> until <= level.getGameTime());
         var it = TRACKED_YUKKURI.iterator();
         while (it.hasNext()) {
             int id = it.next();
@@ -118,6 +157,7 @@ public final class PlayerHandPoseClient {
     public static Pose poseOf(Player player) {
         var held = HELD.get(player.getId());
         if (held != null) return held;
+        if (WAVING.containsKey(player.getId())) return new Pose(HandArmMath.Mode.BECKON, -1, 1f, 0f, 0f);
         var pointPet = POINTING.get(player.getId());
         if (pointPet != null) return new Pose(HandArmMath.Mode.POINT, pointPet, 1f, 0f, 0f);
         return Pose.NONE;
@@ -128,78 +168,134 @@ public final class PlayerHandPoseClient {
         if (renderingFirstPerson) return;
         if (player.isSwimming() || player.isVisuallyCrawling() || player.isFallFlying() || player.isSleeping() || player.isAutoSpinAttack()) return;
         var pose = poseOf(player);
-        if (pose.mode == HandArmMath.Mode.NONE) return;
-        var tp = HandArmMath.thirdPerson(pose.mode, pose.worldScale, pose.halfWidth, pose.halfHeight,
-                player.getMainArm() == HumanoidArm.LEFT, player.isCrouching(),
-                netHeadYawDeg * Mth.DEG_TO_RAD, headPitchDeg * Mth.DEG_TO_RAD, ageInTicks);
-        if (tp.right().active()) {
-            model.rightArm.xRot = tp.right().xRot();
-            model.rightArm.yRot = tp.right().yRot();
-            model.rightArm.zRot = tp.right().zRot();
-            rightSleeve.copyFrom(model.rightArm);
+        var raised = RAISED.get(player.getId());
+        if (pose.mode == HandArmMath.Mode.NONE && raised == null) return;
+        if (raised == null) {
+            RAISED.put(player.getId(), raised = new Raised());
+            raised.at = ageInTicks;
         }
-        if (tp.left().active()) {
-            model.leftArm.xRot = tp.left().xRot();
-            model.leftArm.yRot = tp.left().yRot();
-            model.leftArm.zRot = tp.left().zRot();
-            leftSleeve.copyFrom(model.leftArm);
+        if (pose.mode != HandArmMath.Mode.NONE)
+            raised.pose = HandArmMath.thirdPerson(pose.mode, pose.worldScale, pose.halfWidth, pose.halfHeight,
+                    player.getMainArm() == HumanoidArm.LEFT, player.isCrouching(),
+                    netHeadYawDeg * Mth.DEG_TO_RAD, headPitchDeg * Mth.DEG_TO_RAD, ageInTicks);
+        raised.share += ((pose.mode == HandArmMath.Mode.NONE ? 0 : 1) - raised.share) * closed(ageInTicks - raised.at);
+        raised.at = ageInTicks;
+        if (pose.mode == HandArmMath.Mode.NONE && raised.share < .02f) {
+            RAISED.remove(player.getId());
+            return;
         }
+        turn(model.rightArm, rightSleeve, raised.pose.right(), raised.share);
+        turn(model.leftArm, leftSleeve, raised.pose.left(), raised.share);
     }
+
+    private static void turn(ModelPart arm, ModelPart sleeve, HandArmMath.ArmAngles to, float share) {
+        if (!to.active()) return;
+        arm.xRot = Mth.lerp(share, arm.xRot, to.xRot());
+        arm.yRot = Mth.lerp(share, arm.yRot, to.yRot());
+        arm.zRot = Mth.lerp(share, arm.zRot, to.zRot());
+        sleeve.copyFrom(arm);
+    }
+
+    /** The share of what is left of its way an arm makes in this many ticks. */
+    private static float closed(float ticks) { return ticks <= 0 ? 0 : 1 - (float) Math.pow(1 - SWING, ticks); }
 
     private static void renderFirstPersonHand(RenderHandEvent event) {
         var mc = Minecraft.getInstance();
         var player = mc.player;
         if (player == null || mc.level == null) return;
         var pose = poseOf(player);
-        if (pose.mode == HandArmMath.Mode.NONE) return;
         boolean leftMain = player.getMainArm() == HumanoidArm.LEFT;
-        boolean two = HandArmMath.twoHands(pose.mode, pose.worldScale);
-        if (!two && event.getHand() == InteractionHand.OFF_HAND) return;
-        boolean wantRight = (event.getHand() == InteractionHand.MAIN_HAND) != leftMain;
-        float partialTick = event.getPartialTick();
-        var camera = mc.gameRenderer.getMainCamera();
-        var heldCenter = new HandArmMath.Vec(0f, -0.45f, -0.55f);
-        if (pose.mode != HandArmMath.Mode.POINT && mc.level.getEntity(pose.bodyId) instanceof YukkuriEntity y) {
-            var world = y.getPosition(partialTick).add(0, y.getBbHeight() * 0.5, 0).subtract(camera.getPosition());
-            var local = new Quaternionf(camera.rotation()).conjugate().transform(new Vector3f((float) world.x, (float) world.y, (float) world.z));
-            heldCenter = HandArmMath.projectToHandFov(new HandArmMath.Vec(local.x, local.y, local.z), lastWorldFov, lastHandFov);
+        boolean main = event.getHand() == InteractionHand.MAIN_HAND, right = main != leftMain;
+        var arm = ARMS[right ? 1 : 0];
+        float partialTick = event.getPartialTick(), time = mc.level.getGameTime() % 1_000_000 + partialTick;
+        if (main) {
+            // The main hand is drawn first: it tells both how long the frame before is gone.
+            step = time < drawnAt || time - drawnAt > 40 ? 40 : time - drawnAt;
+            drawnAt = time;
+            if (pose.mode != firstMode) {
+                firstMode = pose.mode;
+                firstSince = time;
+            }
         }
-        var arms = HandArmMath.firstPerson(pose.mode, pose.worldScale, leftMain, heldCenter,
-                pose.halfWidth, pose.halfHeight, player.tickCount + partialTick);
-        HandArmMath.FirstPersonArm chosen = null;
-        for (var arm : arms) {
-            if (arm.right() == wantRight) { chosen = arm; break; }
-        }
-        if (chosen == null) return;
+        HandArmMath.FirstPersonArm goal = null;
+        if (pose.mode != HandArmMath.Mode.NONE)
+            for (var each : HandArmMath.firstPerson(pose.mode, pose.worldScale, leftMain, handsAt(mc, pose, partialTick),
+                    pose.halfWidth, pose.halfHeight, time)) if (each.right() == right) goal = each;
+        if (goal == null && !arm.away) return;
         if (!(mc.getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer renderer)) return;
+        var stack = event.getItemStack();
+        var rest = rest(right, main && stack.isEmpty(), event.getEquipProgress());
+        if (!arm.away) {
+            arm.pivot.set(rest.pivot);
+            arm.turn.set(rest.turn);
+            arm.away = true;
+        }
+        var pivot = goal == null ? rest.pivot : new Vector3f(goal.pivotX(), goal.pivotY(), goal.pivotZ());
+        var turn = goal == null ? rest.turn : new Quaternionf().rotationTo(new Vector3f(0, 1, 0), new Vector3f(goal.dirX(), goal.dirY(), goal.dirZ()));
+        boolean fast = (pose.mode == HandArmMath.Mode.HOLD || pose.mode == HandArmMath.Mode.SQUEEZE) && time - firstSince > TAKE_HOLD;
+        float share = fast ? 1 : closed(step);
+        arm.pivot.lerp(pivot, share);
+        arm.turn.slerp(turn, share);
+        if (goal == null && arm.pivot.distance(pivot) < .015f) {
+            arm.away = false;
+            return;
+        }
         event.setCanceled(true);
         var poseStack = event.getPoseStack();
         var buffer = event.getMultiBufferSource();
         int light = event.getPackedLight();
-        var up = new Vector3f(0f, 1f, 0f);
         renderingFirstPerson = true;
         try {
             poseStack.pushPose();
-            poseStack.translate(chosen.pivotX(), chosen.pivotY(), chosen.pivotZ());
-            poseStack.mulPose(new Quaternionf().rotationTo(up, new Vector3f(chosen.dirX(), chosen.dirY(), chosen.dirZ())));
+            poseStack.translate(arm.pivot.x, arm.pivot.y, arm.pivot.z);
+            poseStack.mulPose(arm.turn);
             poseStack.pushPose();
             // Shift the vanilla arm pivot (right: -5/16, +2/16, 0; left: +5/16, +2/16, 0) onto the origin.
-            poseStack.translate(chosen.right() ? 5f / 16f : -5f / 16f, -2f / 16f, 0f);
-            if (chosen.right()) renderer.renderRightHand(poseStack, buffer, light, player);
+            poseStack.translate(right ? 5f / 16f : -5f / 16f, -2f / 16f, 0f);
+            if (right) renderer.renderRightHand(poseStack, buffer, light, player);
             else renderer.renderLeftHand(poseStack, buffer, light, player);
             poseStack.popPose();
-            var stack = event.getItemStack();
             if (!stack.isEmpty()) {
-                var ctx = chosen.right() ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND : ItemDisplayContext.FIRST_PERSON_LEFT_HAND;
+                var ctx = right ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND : ItemDisplayContext.FIRST_PERSON_LEFT_HAND;
                 poseStack.translate(0f, HandArmMath.ARM_TIP_BLOCKS, 0f);
                 poseStack.mulPose(Axis.XP.rotationDegrees(-90f));
                 poseStack.scale(0.55f, 0.55f, 0.55f);
-                mc.getItemRenderer().renderStatic(player, stack, ctx, !chosen.right(), poseStack, buffer, mc.level, light,
+                mc.getItemRenderer().renderStatic(player, stack, ctx, !right, poseStack, buffer, mc.level, light,
                         OverlayTexture.NO_OVERLAY, player.getId() + ctx.ordinal());
             }
             poseStack.popPose();
         } finally {
             renderingFirstPerson = false;
         }
+    }
+
+    /** What the hands are at, in camera space: the middle of the held body, or the place the finger is on. */
+    private static HandArmMath.Vec handsAt(Minecraft mc, Pose pose, float partialTick) {
+        Vec3 at;
+        if (pose.mode == HandArmMath.Mode.POINT) at = PointingClient.finger(partialTick);
+        else at = mc.level.getEntity(pose.bodyId) instanceof YukkuriEntity y ? y.getPosition(partialTick).add(0, y.getBbHeight() * 0.5, 0) : null;
+        if (at == null) return pose.mode == HandArmMath.Mode.POINT ? new HandArmMath.Vec(0f, 0f, -8f) : new HandArmMath.Vec(0f, -0.45f, -0.55f);
+        var camera = mc.gameRenderer.getMainCamera();
+        var world = at.subtract(camera.getPosition());
+        var local = new Quaternionf(camera.rotation()).conjugate().transform(new Vector3f((float) world.x, (float) world.y, (float) world.z));
+        return HandArmMath.projectToHandFov(new HandArmMath.Vec(local.x, local.y, local.z), lastWorldFov, lastHandFov);
+    }
+
+    private record Rest(Vector3f pivot, Quaternionf turn) {}
+
+    /** How vanilla holds this arm when it does nothing: the empty main hand low in the corner, any other out of sight below. */
+    private static Rest rest(boolean right, boolean seen, float equip) {
+        float side = right ? 1 : -1;
+        var stack = new PoseStack();
+        // The same moves as ItemInHandRenderer.renderPlayerArm without a swing.
+        stack.translate(side * .64000005f, -.6f - equip * .6f - (seen ? 0 : .7f), -.71999997f);
+        stack.mulPose(Axis.YP.rotationDegrees(side * 45));
+        stack.translate(-side, 3.6f, 3.5f);
+        stack.mulPose(Axis.ZP.rotationDegrees(side * 120));
+        stack.mulPose(Axis.XP.rotationDegrees(200));
+        stack.mulPose(Axis.YP.rotationDegrees(side * -135));
+        stack.translate(side * 5.6f, 0, 0);
+        var matrix = stack.last().pose();
+        return new Rest(matrix.transformPosition(new Vector3f(side * -5f / 16f, 2f / 16f, 0)), matrix.getNormalizedRotation(new Quaternionf()));
     }
 }
