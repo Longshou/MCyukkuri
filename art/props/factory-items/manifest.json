@@ -84,7 +84,6 @@
     "src/main/resources/assets/mcyukkuri/textures/props/orange_juice_drip.png": "a3e26fb2416b1fad0aa755ca8043d5109458faacbccadba6854f665f1c5ee53a",
     "src/main/resources/assets/mcyukkuri/yukkuri_props/orange_juice_drip.json": "7613bcdb71990a8d6c27b1299a4dfd4996e7d90799dc9c1df5518032085073c0",
     "src/main/resources/data/mcyukkuri/loot_table/blocks/large_yukkuri_manju.json": "4a15e95ba17ec556de99ecdde455debb62f41348e07af22b37b2ff11d04e6158",
-    "src/main/resources/data/mcyukkuri/loot_table/blocks/small_yukkuri_manju.json": "1293a937ed135c39e1df14af4b53bcfc9d363c8368eabfc4bd754de1cdbbac01",
-    "src/main/resources/data/mcyukkuri/loot_table/blocks/sweet_lure_box.json": "a293d3298cc86198196ba31a080a34c91e67c242061be2f461c172fccab30784"
+    "src/main/resources/data/mcyukkuri/loot_table/blocks/small_yukkuri_manju.json": "1293a937ed135c39e1df14af4b53bcfc9d363c8368eabfc4bd754de1cdbbac01"
   }
 }
