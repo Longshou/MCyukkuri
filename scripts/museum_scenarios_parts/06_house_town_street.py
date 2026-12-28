@@ -4740,23 +4740,21 @@ def _sr_bay(cx):
     ]
 
 
-def _sr_squeeze_phase(t0, cx, role, look_dist, reset_actor=False):
-    """First-person friendly sequence: optionally reset wandering actor -> cut into bay -> lift -> fixed-pitch gaze -> 30t squeeze (no 40t dmg) -> rebound -> gentle put-down."""
+def _sr_squeeze_phase(t0, cx, role, look_dist):
+    """First-person friendly sequence: reset actor in bay -> cut in -> wait for cut/aim (13deg/t) -> lift -> fixed-pitch gaze -> 30t squeeze (no 40t dmg) -> rebound -> gentle put-down."""
     target = sel(role)
-    cmds = []
-    if reset_actor:
-        cmds.append((t0 - 2, f'execute positioned ~{cx} ~0 ~0 run tp {target} ~ ~ ~ 90 0'))
-    cmds += [
+    return [
+        (t0 - 2, f'execute positioned ~{cx} ~0 ~0 run tp {target} ~ ~ ~ 90 0'),
         (t0, f'execute positioned ~{cx - 1.5} ~0 ~0 run yukkuri scenario tool_operator move'),
         (t0 + 2, f'yukkuri scenario tool_operator look {target}'),
-        (t0 + 4, f'yukkuri scenario care_click {target} lift'),
-        # FirstPersonDirector wheel takes ~35-45t; wait until body is held, then aim relative to player feet for exact pitch regardless of stance.
-        (t0 + 62, f'execute at @p rotated ~ 0 positioned ^ ^0 ^{look_dist} run yukkuri scenario tool_operator look_pos'),
-        (t0 + 76, f'yukkuri scenario care_click {target} hand_squeeze'),
-        (t0 + 110, f'yukkuri scenario care_click {target} hand_ease'),
-        (t0 + 148, f'yukkuri scenario care_click {target} hand_end'),
+        # After a bay cut (>7m) FirstPersonDirector turns at 13 deg/tick; give 18t so crosshair always lands on target before opening the wheel.
+        (t0 + 20, f'yukkuri scenario care_click {target} lift'),
+        # Wheel takes ~35-45t; wait until body is held, then aim relative to player feet for exact pitch regardless of stance.
+        (t0 + 76, f'execute at @p rotated ~ 0 positioned ^ ^0 ^{look_dist} run yukkuri scenario tool_operator look_pos'),
+        (t0 + 90, f'yukkuri scenario care_click {target} hand_squeeze'),
+        (t0 + 124, f'yukkuri scenario care_click {target} hand_ease'),
+        (t0 + 160, f'yukkuri scenario care_click {target} hand_end'),
     ]
-    return cmds
 
 
 _sr_roll_spawn = yk('marisa', 17.2, -0.5, 'sr_roll', dy=1.0625, uuid=uid('squeeze_roll', 'roll'), stage='adult', label='成体·推滚', yaw=90,
@@ -4768,8 +4766,8 @@ _sr_cmds = [
     # Bays 1-3: baby (<0.42 top/bottom grip, ~58deg down), half-grown (>=0.42 side clamp, ~52deg down), grown Marisa with hat (>=0.42 side clamp, ~27deg down).
     # Spaced 190t apart so the previous bay's owner_grip_release line clears and FirstPersonDirector never crowds lift->grip.
     *_sr_squeeze_phase(20, -18, 'sr_baby', 1.01),
-    *_sr_squeeze_phase(210, -6, 'sr_teen', 1.27, reset_actor=True),
-    *_sr_squeeze_phase(400, 6, 'sr_grown', 3.20, reset_actor=True),
+    *_sr_squeeze_phase(210, -6, 'sr_teen', 1.27),
+    *_sr_squeeze_phase(400, 6, 'sr_grown', 3.20),
     # Bay 4: spawn a fresh calm Marisa directly on the carpeted drop platform (roughness=0, zero hurt before the brick wall at x=21).
     # FREE wheel carries lay_down directly, so no owner_at teleport is needed.
     (590, _sr_roll_spawn),
