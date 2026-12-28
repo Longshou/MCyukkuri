@@ -37,9 +37,9 @@ public final class EgressPolicy {
         return 0.55 * bold + 0.45 * urge >= 0.32;
     }
 
-    /** True only when an unroofed body reached unroofed ground with no higher unreachable rim blocking its way on foot. */
-    public static boolean isOpenGround(boolean inside, boolean sawReachableOpen, boolean hasHigherBlocked) {
-        return !inside && sawReachableOpen && !hasHigherBlocked;
+    /** True only when an unroofed body reached far open ground (radius >= 12) or unroofed ground with no higher unreachable rim blocking it. */
+    public static boolean isOpenGround(boolean inside, boolean sawReachableOpen, boolean sawFarOpen, boolean hasHigherBlocked) {
+        return !inside && (sawFarOpen || sawReachableOpen && !hasHigherBlocked);
     }
 
     /** Full weighing of self-help options: exit -> dig -> safe jump down -> shallow wade -> wait for strength -> rare call. */

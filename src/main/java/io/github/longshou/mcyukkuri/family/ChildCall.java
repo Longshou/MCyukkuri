@@ -584,6 +584,10 @@ final class ChildCall {
         return best;
     }
 
+    boolean hasActiveHelp() {
+        return bestHelp(null) != null;
+    }
+
     void clearHelp(UUID caller) {
         if (caller != null) heardHelp.remove(caller);
     }

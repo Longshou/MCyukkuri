@@ -47,11 +47,13 @@ class EgressGoalTest {
         assertTrue(EgressPolicy.shouldAttemptEgress(false, 160, 10f, true));
         assertTrue(EgressPolicy.MAX_SURFACE_DELTA_Y >= 13, "must detect y=60 cave below y=73 surface");
         assertEquals(3, EgressPolicy.MAX_DIG_DELTA_Y);
-        // Wide open-topped pit: a reachable floor sample does NOT mean open ground when a higher rim is blocked.
-        assertTrue(EgressPolicy.isOpenGround(false, true, false));
-        assertFalse(EgressPolicy.isOpenGround(false, true, true));
-        assertFalse(EgressPolicy.isOpenGround(true, true, false));
-        assertFalse(EgressPolicy.isOpenGround(false, false, false));
+        // Wide open-topped pit: a reachable floor sample with no far open sample and a higher blocked rim is shut in.
+        assertTrue(EgressPolicy.isOpenGround(false, true, false, false));
+        assertFalse(EgressPolicy.isOpenGround(false, true, false, true));
+        // Open slope with one unreachable tree-trunk top: a far reachable sample still means open ground.
+        assertTrue(EgressPolicy.isOpenGround(false, true, true, true));
+        assertFalse(EgressPolicy.isOpenGround(true, true, true, false));
+        assertFalse(EgressPolicy.isOpenGround(false, false, false, false));
     }
 
     @Test void repeatedCallsStopAcrossSuccessiveProbesAndGrowRarerWhenHungry() {

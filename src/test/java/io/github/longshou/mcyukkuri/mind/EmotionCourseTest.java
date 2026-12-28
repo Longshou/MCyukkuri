@@ -156,17 +156,19 @@ class EmotionCourseTest {
     }
 
     @Test
-    void griefHoldsAMourningMateThroughHungerByBondAndAttachment() {
-        // A mate (closeness 1) stays however hungry once attachment reaches 65; at 60 it breaks only when nearly starved (nutrition 2 stays).
-        assertEquals(0f, EmotionCourse.GriefHold.breakLine(1, 65), 1e-4);
-        assertEquals(0f, EmotionCourse.GriefHold.breakLine(1, 90), 1e-4);
-        assertEquals(1.17f, EmotionCourse.GriefHold.breakLine(1, 60), .01);
-        assertTrue(EmotionCourse.GriefHold.breakLine(1, 60) < 2);
+    void griefHoldsAMourningMateThroughHungerYetLetsStarvingAndYoungLeaveBeforeDeath() {
+        // A devoted adult mate (closeness 1, attachment >= 65) stays deeply hungry yet still leaves at 6 before starving to death.
+        assertEquals(6f, EmotionCourse.GriefHold.breakLine(1, 65, true), 1e-4);
+        assertEquals(6f, EmotionCourse.GriefHold.breakLine(1, 90, true), 1e-4);
+        assertEquals(6f, EmotionCourse.GriefHold.breakLine(1, 60, true), 1e-4);
+        // Young leave sooner (floor 10) than devoted adults.
+        assertEquals(10f, EmotionCourse.GriefHold.breakLine(1, 90, false), 1e-4);
+        assertTrue(EmotionCourse.GriefHold.breakLine(1, 90, false) > EmotionCourse.GriefHold.breakLine(1, 90, true));
         // A cold mate leaves earlier, distant kin earlier still, a stranger at the ordinary urgent line.
-        assertEquals(10.5f, EmotionCourse.GriefHold.breakLine(1, 20), .01);
-        assertEquals(16.8f, EmotionCourse.GriefHold.breakLine(.5f, 50), .1);
-        assertEquals(30f, EmotionCourse.GriefHold.breakLine(0, 60), 1e-4);
-        assertTrue(EmotionCourse.GriefHold.breakLine(1, 20) < EmotionCourse.GriefHold.breakLine(.5f, 50));
+        assertEquals(10.5f, EmotionCourse.GriefHold.breakLine(1, 20, true), .01);
+        assertEquals(16.8f, EmotionCourse.GriefHold.breakLine(.5f, 50, true), .1);
+        assertEquals(30f, EmotionCourse.GriefHold.breakLine(0, 60, true), 1e-4);
+        assertTrue(EmotionCourse.GriefHold.breakLine(1, 20, true) < EmotionCourse.GriefHold.breakLine(.5f, 50, true));
     }
     @Test
     void reloadResumesAPendingRecallAndDoesNotReplayASpentOne() {

@@ -366,13 +366,16 @@ public final class HabitatLife {
     }
     /** A meal out of the household store or the granary is under way. */
     public boolean meal() { return task==Task.FOOD||task==Task.GRAIN_TAKE||task==Task.EAT_SHELTER; }
-    /** True when this body's shelter or granary pile lies within {@code radius} blocks of {@code at} (read-only). */
-    public boolean pileNear(Vec3 at, double radius) {
+    /** True when this body's shelter or granary pile within {@code radius} blocks of {@code at} actually holds food it eats (read-only). */
+    public boolean pileHasFoodNear(Vec3 at, double radius) {
         if (at == null) return false;
         double r2 = radius * radius;
         var value = shelter();
-        if (value != null && value.pile() != null && Vec3.atCenterOf(value.pile().getBlockPos()).distanceToSqr(at) <= r2) return true;
-        return granary != null && Vec3.atCenterOf(granary).distanceToSqr(at) <= r2;
+        if (value != null && value.pile() != null && Vec3.atCenterOf(value.pile().getBlockPos()).distanceToSqr(at) <= r2
+                && value.hasFoodFor(entity)) return true;
+        var gPile = granaryPile();
+        return gPile != null && Vec3.atCenterOf(gPile.getBlockPos()).distanceToSqr(at) <= r2
+                && !gPile.peek(entity.life()::seeksFood).isEmpty();
     }
     /** The granary pile a meal would be taken from, and whether that meal is theft. */
     private record GranaryMeal(ForagePileBlockEntity pile,boolean stealing) {}

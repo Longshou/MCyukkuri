@@ -40,6 +40,19 @@ class GarbageTipMathTest {
             babyImpulse = decayed + push;
         }
         assertFalse(babyTipped, "a baby must not tip even an empty bin across six rams");
+        // Persistent ordinary adult (push=0.60, dt=22t) rocks down a heavy load=21 bin and tips it on ram 6.
+        double adultImpulse = 0.0;
+        boolean adultTipped = false;
+        int adultRams = 0;
+        for (int ram = 0; ram < GarbageTipMath.MAX_RAMS && !adultTipped; ram++) {
+            double decayed = GarbageTipMath.remainingImpulse(adultImpulse, 22);
+            double resist = GarbageTipMath.effectiveResist(21, decayed);
+            if (0.60 >= resist) adultTipped = true;
+            adultImpulse = decayed + 0.60;
+            adultRams++;
+        }
+        assertTrue(adultTipped, "a persistent ordinary adult rocks down a load=21 bin by repeated rams");
+        assertEquals(6, adultRams);
         assertEquals(0.0, GarbageTipMath.remainingImpulse(2.0, GarbageTipMath.ROCK_DECAY_TICKS), 1e-6);
         assertFalse(GarbageTipMath.canKeepRamming(3, 0.0, 0.3, 2.0));
         assertTrue(GarbageTipMath.canKeepRamming(3, 1.0, 1.0, 1.4));

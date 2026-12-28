@@ -320,6 +320,8 @@ public final class FamilyLife {
     Courtship courtship() { return courtship; }
     ChildCall call() { return call; }
     public void heardHelpCall(YukkuriEntity caller) { call.heardHelpCall(caller); }
+    /** True when a living kin's family call or help call is currently heard (can draw a mourner away after initial shock). */
+    public boolean hearsLivingKinCall() { return (!adult() && call.heard() != null) || call.hasActiveHelp(); }
     FamilyTether tether() { return tether; }
     /** Where a dependent young should keep its idle wandering, or null when it may roam as it likes (read by the idle goal). */
     public Leash roamingLeash() { return tether.leash(); }

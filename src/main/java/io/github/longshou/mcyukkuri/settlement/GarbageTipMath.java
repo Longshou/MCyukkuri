@@ -20,9 +20,9 @@ public final class GarbageTipMath {
         return impulse * (1.0 - (double) age / ROCK_DECAY_TICKS);
     }
 
-    /** Resistance reduction earned by the bin's current rocking momentum. */
+    /** Resistance reduction earned by the bin's current rocking momentum (persistent adult rams rock heavy bins over; babies stay below MIN_RESIST). */
     public static double rockDrop(double decayedImpulse) {
-        return Math.min(1.35, 0.55 * Math.max(0.0, decayedImpulse));
+        return Math.min(1.65, 0.68 * Math.max(0.0, decayedImpulse));
     }
 
     /** Effective tipping resistance given the bin's item load and accumulated rocking impulse. */

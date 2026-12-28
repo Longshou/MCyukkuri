@@ -29,12 +29,12 @@ public final class PairingWish {
     }
 
     /**
-     * Weight in FamilyLife's existing courtship offer: stays 45 for paired adults; rises to 54..67 for a single adult
-     * meeting a suitable, house-rule-permitted other without dependent young. A widowed/caring parent with dependent
-     * young stays strictly under care offers (<= 39, below wait_child=40 and watch_child=50).
+     * Weight in FamilyLife's existing courtship offer: rises to 54..67 for a single adult without dependent young;
+     * for paired adults who are calm, fed, housed, in season, and not tending young, rises to 54 so ordinary 50-score
+     * errands do not crowd out family renewal forever (crowding/shelter/hunger gates still bound population).
      */
     public static double courtDesire(boolean single, boolean hasDependentYoung, boolean inHeat, float pentUp, Temperament t, int affinity) {
-        if (!single) return BASE_COURT_DESIRE;
+        if (!single) return hasDependentYoung ? BASE_COURT_DESIRE : Math.min(58.0, 54.0 + (inHeat ? 4.0 : 0.0) * (0.5 + 0.5 * lean(t, pentUp)));
         if (hasDependentYoung) return Math.min(39.0, 30.0 + 9.0 * lean(t, pentUp) + (inHeat ? 2.0 : 0.0));
         double liking = Temperament.ramp(affinity, 12, 60);
         return Math.min(67.0, 54.0 + 7.0 * lean(t, pentUp) + 3.0 * liking + (inHeat ? 3.5 : 0.0));

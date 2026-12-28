@@ -12,8 +12,10 @@ class PairingWishTest {
     private static final Temperament SHY_PATIENT = new Temperament(50, 45, 15, 50, 85);
 
     @Test
-    void pairedAdultsKeepExactBaseWeightWhileSingleAdultsGetAStrongOrdinaryWeight() {
-        assertEquals(PairingWish.BASE_COURT_DESIRE, PairingWish.courtDesire(false, false, true, 100f, WARM_BOLD, 80), 1e-6);
+    void pairedAdultsKeepBaseWhenParentingWhileCalmChildlessCouplesAndSinglesRise() {
+        assertEquals(PairingWish.BASE_COURT_DESIRE, PairingWish.courtDesire(false, true, true, 100f, WARM_BOLD, 80), 1e-6);
+        assertTrue(PairingWish.courtDesire(false, false, false, 0f, SHY_PATIENT, 30) >= 54.0);
+        assertTrue(PairingWish.courtDesire(false, false, true, 100f, WARM_BOLD, 80) <= 58.0);
         assertEquals(0.0, PairingWish.greetBonus(false, false, true, 100f, WARM_BOLD), 1e-6);
         assertEquals(0.0, PairingWish.stayNearScore(false, false, true, 100f, WARM_BOLD, 80), 1e-6);
 
