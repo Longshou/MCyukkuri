@@ -26,6 +26,7 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
 
@@ -54,7 +55,10 @@ final class YukkuriDamage {
     HurtResult hurtBiteWoundResult(DamageSource source,float amount) { return apply(source,amount,BodyHit.Kind.BITE_WOUND); }
     boolean hurtBiteWound(DamageSource source,float amount) { return hurtBiteWoundResult(source,amount).accepted(); }
     boolean hurtBlow(DamageSource source,float amount) { return apply(source,amount,BodyHit.Kind.BLOW).accepted(); }
-    boolean hurt(DamageSource source,float amount) { return apply(source,amount,BodyHit.Kind.ATTACK).accepted(); }
+    boolean hurt(DamageSource source,float amount) {
+        var res=apply(source,amount,BodyHit.Kind.ATTACK);
+        return ShellLife.hurtReturnForVanilla(res.accepted(),res.shell(),source.getDirectEntity() instanceof AbstractArrow);
+    }
     BodyWound hurtForAttachment(DamageSource source,float amount) { return apply(source,amount,BodyHit.Kind.ATTACHMENT).wound(); }
 
     private HurtResult settle(Transaction transaction,boolean accepted) {
@@ -78,7 +82,7 @@ final class YukkuriDamage {
                 return new HurtResult(owner.hurtBase(source,amount),0,null,BodyFood.Bite.EMPTY);
             boolean onShell=false;
             if(ShellLife.shellTakesBlow(owner.shellRetraction().hasShell(),owner.headwear().waterborne(),
-                    owner.operations().settlingFlick(),owner.shellRetraction().isDirectionalBlow(source,kind))) {
+                    owner.operations().settlingBodyStrike(),owner.shellRetraction().isDirectionalBlow(source,kind))) {
                 var shellHit=owner.shellRetraction().hitTest(source);
                 if(shellHit.target()==ShellHitGeometry.Target.SHELL) {
                     if(owner.isInvulnerableTo(source)||owner.isDeadOrDying())return HurtResult.REJECTED;

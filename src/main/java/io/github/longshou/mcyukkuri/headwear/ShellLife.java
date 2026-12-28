@@ -33,9 +33,26 @@ public final class ShellLife {
 
     private ShellLife() {}
 
+    /** Hit cooldown window (ticks) on the shell so every-tick hazards cannot shred it in under a second. */
+    public static final long HIT_COOLDOWN_TICKS = 10L;
+
     /** Whether a blow candidate should be ray-tested against the worn shell instead of going straight to the body. */
-    public static boolean shellTakesBlow(boolean hasShell, boolean waterborne, boolean flick, boolean directional) {
-        return hasShell && !waterborne && !flick && directional;
+    public static boolean shellTakesBlow(boolean hasShell, boolean waterborne, boolean bodyStrike, boolean directional) {
+        return hasShell && !waterborne && !bodyStrike && directional;
+    }
+
+    /** Whether the shell hit window has elapsed since {@code lastHitTick}. */
+    public static boolean hitReady(long lastHitTick, long now) {
+        return now < lastHitTick || now - lastHitTick >= HIT_COOLDOWN_TICKS;
+    }
+
+    /**
+     * Boolean return for vanilla {@code Entity#hurt}: arrows caught by the shell return {@code false} so vanilla
+     * restores fire ticks, skips tipped-arrow/enchantment post effects, and deflects the arrow off the shell.
+     */
+    public static boolean hurtReturnForVanilla(boolean accepted, boolean onShell, boolean isArrow) {
+        if (onShell && isArrow) return false;
+        return accepted;
     }
 
     /** Only directional physical blows can meet the shell; directionless contact hazards (cactus, bush, stalagmite) hurt the body. */

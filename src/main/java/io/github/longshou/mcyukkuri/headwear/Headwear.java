@@ -483,7 +483,9 @@ public final class Headwear implements MotorOwner {
      */
     public boolean damageShell(float amount, LivingEntity attacker, Vec3 hitAt, Vec3 normal, DamageSource source) {
         if (entity.level().isClientSide || !isShell() || !entity.life().hasAccessory() || waterborne() || !Float.isFinite(amount) || amount <= 0f) return false;
-        lastShellHitTick = entity.level().getGameTime();
+        long now = entity.level().getGameTime();
+        if (!ShellLife.hitReady(lastShellHitTick, now)) return false;
+        lastShellHitTick = now;
         ensureShellLife();
         float before = shellLife;
         var res = ShellLife.hit(shellLife, shellMaxLife, amount);

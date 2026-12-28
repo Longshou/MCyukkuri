@@ -173,6 +173,22 @@ final class ShellLifeTest {
         assertEquals(ShellLife.RayOrigin.FALLBACK, ShellLife.pickRayOrigin(false, false, false, false));
     }
 
+    @Test
+    void arrowShellCatchReturnsFalseAndHitWindowEnforcesTenTicks() {
+        // Point 2: arrows caught by the shell return false to vanilla (no fire, no tipped-arrow effects, deflect); melee stays accepted.
+        assertFalse(ShellLife.hurtReturnForVanilla(true, true, true));
+        assertTrue(ShellLife.hurtReturnForVanilla(true, true, false));
+        assertTrue(ShellLife.hurtReturnForVanilla(true, false, true));
+        assertFalse(ShellLife.hurtReturnForVanilla(false, false, true));
+
+        // Point 3: 10-tick hit window on shell hits.
+        assertTrue(ShellLife.hitReady(Long.MIN_VALUE / 2, 0L));
+        assertTrue(ShellLife.hitReady(100L, 110L));
+        assertFalse(ShellLife.hitReady(100L, 100L));
+        assertFalse(ShellLife.hitReady(100L, 109L));
+        assertTrue(ShellLife.hitReady(120L, 50L));
+    }
+
     private static int ticksToNextGrade(float startLife, float max, float rate) {
         float progress = 0f;
         for (int t = 1; t <= 200_000; t++) {

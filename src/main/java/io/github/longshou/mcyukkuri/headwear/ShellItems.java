@@ -72,7 +72,7 @@ public final class ShellItems {
         var stack = item.getItem().copy();
         var tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         long now = level.getGameTime();
-        if (tag.contains(KEY_LAST_HIT) && now - tag.getLong(KEY_LAST_HIT) < 10L) return Boolean.FALSE;
+        if (tag.contains(KEY_LAST_HIT) && !ShellLife.hitReady(tag.getLong(KEY_LAST_HIT), now)) return Boolean.FALSE;
         float max = tag.contains(KEY_MAX) && tag.getFloat(KEY_MAX) > 0f ? tag.getFloat(KEY_MAX) : ShellLife.BASE_ADULT_MAX;
         float life = tag.contains(KEY_LIFE) ? Math.clamp(tag.getFloat(KEY_LIFE), 0f, max)
                 : ShellLife.lifeForGrade(Math.clamp(tag.getInt("HatDamage"), 0, ShellLife.CRITICAL), max);
