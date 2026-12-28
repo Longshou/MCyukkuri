@@ -92,7 +92,7 @@
     "files": {
       "art/props/badges/mounts.json": "cdab2a9b038de0021c54e74e3e49c00a0b5e4fdc",
       "art/props/runtime-peripheral/recipe.json": "cd0deb11cd00fc26d6accb5f416b6b72f3707c45",
-      "art/source/rounded-runtime/attachments.json": "7991b9e1e220eacb37f4ec9b064420d976df84a1",
+      "art/source/rounded-runtime/attachments.json": "68cda96059fabdfac4f5d7e848af56a8480f7359",
       "src/main/resources/assets/mcyukkuri/yukkuri/alice.json": "1453a49750a05cfffeb898ff9e415265a22fb305",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen.json": "45db69e12f8b470c6c97177f4c598e86cd623f88",
       "src/main/resources/assets/mcyukkuri/yukkuri/chen_longtail.json": "16e4601da97217988f47a2dbb6f6b10150641344",
@@ -158,7 +158,7 @@
     "alice-appearance": "a6d23c47c44d55bf",
     "peripheral-assets": "7aa90caf415bdd47",
     "predator-assets": "8cdc23fc46bb9b9c",
-    "rare-forms": "ec7238afb816aeb7",
+    "rare-forms": "b6e9eab9545ce36c",
     "subspecies": "1f34c54fc3824ee3"
   },
   "output_slices": {

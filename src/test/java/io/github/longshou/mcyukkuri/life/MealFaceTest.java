@@ -74,4 +74,8 @@ class MealFaceTest {
         assertEquals("closed_smile", MealFace.swallow(grateful));
         assertFalse(MealFace.skipsFinishHop(grateful));
     }
+
+    @Test void swallowHoldMeetsReadableFloor() {
+        assertTrue(LifeMeal.SWALLOW_TICKS >= 10, "swallow face must stay at least 10 ticks (0.5s): " + LifeMeal.SWALLOW_TICKS);
+    }
 }

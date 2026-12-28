@@ -39,7 +39,7 @@
       "art/source/rounded-runtime/reimu_wasa/textures/": "f0c37fa1b4332f31b9e0b925a6718ab1e616073121af22c313bf17d0e4788d1c",
       "art/source/rounded-runtime/reimu_wasa_deibu/": "31a10770e105c44890b33701d751731d8e3bd53441a9c246a0280d69cb3e44d9",
       "art/source/rounded-runtime/reimu_wasa_deibu/textures/": "412589f0491a7978ac92ee71928fff900acda0c4296198ee4a9bd68f0fcdf937",
-      "src/main/resources/assets/mcyukkuri/textures/": "7a20407fe461f90844ddc886db3557a588f063d91390b5e96c1ab73f20c542fd",
+      "src/main/resources/assets/mcyukkuri/textures/": "b033a80c5d3d2129f6c6ef02e6dbbd04c1ece311fd563e73439fc9fade65347a",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "17d2a3f29b608f4314088f3f9e37348fd7c8934f2031de825061615badd4a2d0",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "a0d942d5e009b49a0787a7207845c6ba2d7eb24500d39399403c9292c8106bb2",
       "standards/yukkuri-library/subspecies/rare-forms/": "1cad2f17eaa514d8361154de299b7dfb959f7620f4f9c95d445e5331c87fbde2"
@@ -47,11 +47,11 @@
   },
   "outputs": {
     "buckets": {
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_longtail/": "3a753e2e802db50793b22194040941ad16c92bacbc25f569ef3fcaeff1f6ce49",
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_roundtail/": "c313c0912dd09c5b163349c77c04d3513b43760979d4c81b018375b988919ccf",
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/marisa_kotatsu/": "e62d51db2e4c821ba3ee013f6b7968cc591c414eea0958bf89bde71ad7f32c8e",
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/myon/": "8ceb8730be30e27f88f23f342c8f87f0aebefebfcc83990ebe0db8c88b1b05e7",
-      "standards/yukkuri-library/subspecies/rare-forms/assembled/myon_redeye/": "bdd73fc8c5947ed8d920cdf67541059c7140ffe7cc81605b94f087182cd9397b"
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_longtail/": "59c8984a27c1737529d9a1ca22d95427efc0ab02132ceed5a1bea7aaf6dd7fc7",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/chen_roundtail/": "5028bec5b44d7a6f9d58792558d97c2f6258c8f0ff81b1ad059a13d4911c4eb8",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/marisa_kotatsu/": "2987e9a51bc739a3e117e5f12b76b0aa7b9782b38ea4b9454379e5cb2a7256ff",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/myon/": "d64760d3324d3769d1c7ed2542ae5b15e02c6bf4221f42483ed236db88c80109",
+      "standards/yukkuri-library/subspecies/rare-forms/assembled/myon_redeye/": "74d2a66bec590a19b2bc7442de2f18c12040a84fa1d7f7f7ecd26a6c808bb867"
     }
   },
   "read_patterns": [
@@ -76,16 +76,16 @@
       "art/source/rounded-runtime/alice/": "1c2a4afe9e236aeb08075c45179f6357a58bc9a40bb043dc4c0fe1701af05f26",
       "art/source/rounded-runtime/chen/": "941179f552bb5befb036fc44e8a6e6baa7d51744cfda1cc0e00acd2a9ed6270b",
       "art/source/rounded-runtime/marisa/": "24571bce63831d32a6b603cdcf69400c3be7f737112b1c32e7b32a05403fe9a5",
-      "src/main/resources/assets/mcyukkuri/textures/": "6ed08ef3e52b1183f86574c9104bc803bc31b8d50fe89db55df2f3a1352986c8",
+      "src/main/resources/assets/mcyukkuri/textures/": "f121177724b502b01f4fbcbd91dfc4bec08b55ac939bfe73dc27b83b9bc90f7e",
       "src/main/resources/assets/mcyukkuri/yukkuri/": "fdb29524f9df486ccf523498e0f5547160802332288a1f230269309a5be9787b",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/": "a0d942d5e009b49a0787a7207845c6ba2d7eb24500d39399403c9292c8106bb2",
       "standards/yukkuri-library/subspecies/rare-forms/": "d17218cdc7f9a6c1dd967e2c081e09e88cb756ecaf1eae5ec1ab6dedf04e2a72"
     }
   },
   "listed": {
-    "src/main/resources/assets/mcyukkuri/textures/entity/alice": "dc1b2c4597b3",
-    "src/main/resources/assets/mcyukkuri/textures/entity/chen": "1f22908e86da",
-    "src/main/resources/assets/mcyukkuri/textures/entity/marisa": "1f22908e86da"
+    "src/main/resources/assets/mcyukkuri/textures/entity/alice": "0b06885e5f81",
+    "src/main/resources/assets/mcyukkuri/textures/entity/chen": "b8d51dd34991",
+    "src/main/resources/assets/mcyukkuri/textures/entity/marisa": "b8d51dd34991"
   },
   "producers": {}
 }
