@@ -46,5 +46,16 @@ final class OperationRules {
     /** The share of it left in one lifted again at once. */
     private static final double SKY_KNOWN = .35;
 
+    /** Fixed species reflex on lift: runs regardless of mood, temper, fear, pain or holder; skipped only when the body cannot answer. */
+    static boolean canFlyReflex(boolean alive, boolean dying, boolean sleeping, boolean groggy, boolean drugAsleep, boolean coldStiff,
+                                boolean mindBroken) {
+        return alive && !dying && !sleeping && !groggy && !drugAsleep && !coldStiff && !mindBroken;
+    }
+
+    /** Beaming open delight face for the flying reflex, or closed-cheek {@code mouth_full} when the mouth is obstructed (M5). */
+    static String flyFace(boolean mouthObstructed) {
+        return mouthObstructed ? "mouth_full" : "sparkle";
+    }
+
     private OperationRules() {}
 }

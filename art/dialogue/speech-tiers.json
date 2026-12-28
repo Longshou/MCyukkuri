@@ -224458,9 +224458,9 @@
       "events": [
         "kin_plea_cry"
       ],
-      "japanese": "うー…… きらきら ごっこ は おしまい よ、 にんげん。 ほら、 ゆか に ぽい と じゃなく そっと おろして ね。",
-      "chinese": "呜——……亮晶晶捉迷藏结束啦哦，大个子。快轻轻放地上，别摔疼它呢。",
-      "english": "Uuu... sparkle-tag is over, human. Set it gently on the floor, don't toss it, ne.",
+      "japanese": "うー…… きらきら ごっこ は おしまい よ、 にんげん。 もう ふらん の とこ に かえして ね。",
+      "chinese": "呜——……亮晶晶捉迷藏结束啦哦，人类。快把小贝比还回芙兰身边呢。",
+      "english": "Uuu... the shiny game is over, human. Please give the little one back to Flandre.",
       "origin": "project-original",
       "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
       "variant": "polite"
@@ -224570,9 +224570,9 @@
       "events": [
         "kin_plea_cry_more"
       ],
-      "japanese": "ゆぅっ、 ほんとう に おねがい だよ……！ もう こわい こと しないで、 ぽい って しないで ね！",
-      "chinese": "油呜，真的求你了哟……！别再做这么凶的事了，千万别把它摔下去呢！",
-      "english": "Yuu, I'm really begging you...! Stop scaring it, and please don't drop it!",
+      "japanese": "ゆぅっ、 ほんとう に おねがい だよ……！ もう こわい こと しないで、 その こ を かえして ね！",
+      "chinese": "油呜，真的求你了哟……！别再这样吓唬它了，快把孩子还回来呢！",
+      "english": "Yuu, I'm begging you...! Please stop scaring it and give my child back!",
       "origin": "project-original",
       "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
       "variant": "polite"
@@ -224906,9 +224906,9 @@
       "events": [
         "kin_plea_cry_more"
       ],
-      "japanese": "にゃぅっ、 ほんとう に おねがい にゃ……！ おちび を おとして けが させない で！",
-      "chinese": "喵呜，真的拜托喵……！别把小贝比摔疼了呀！",
-      "english": "Nyau, I'm really begging, nya...! Don't drop the baby and hurt it!",
+      "japanese": "にゃぅっ、 ほんとう に おねがい にゃ……！ おちび に らんぼう しないで かえして ほしい にゃ！",
+      "chinese": "喵呜，真的拜托喵……！别粗手粗脚对待小贝比，快还给橙喵！",
+      "english": "Nyau, I'm begging you...! Don't be rough with the little one, please give it back nya!",
       "origin": "project-original",
       "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
       "variant": "polite"
@@ -225179,9 +225179,9 @@
       "events": [
         "kin_plea_cry_more"
       ],
-      "japanese": "みょぅっ、 おろして みょん……！ けが いや みょん！",
-      "chinese": "咪呦呜，放下来妙……！别摔疼它咪呦！",
-      "english": "Myou, put it down, myon...! Don't hurt it!",
+      "japanese": "みょぅっ、 かえして みょん……！ もう つかまえない で みょん！",
+      "chinese": "咪呦呜，还回来妙……！别再攥着它不放啦咪呦！",
+      "english": "Myou, give it back myon...! Please stop grabbing it myon!",
       "origin": "project-original",
       "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
       "quirk": "miyo",
@@ -225239,9 +225239,9 @@
       "events": [
         "kin_plea_cry_more"
       ],
-      "japanese": "ちーんぽっ、 たのむ から おとさない で くれ……！ それ だけ は やめて くれ！",
-      "chinese": "金寶，拜托千万别摔下去……！唯独这个绝不行！",
-      "english": "Kinbao, please don't drop it...! Anything but that!",
+      "japanese": "ちーんぽっ、 たのむ から かえして くれ……！ この こ を とられる の は いや だ！",
+      "chinese": "金寶，拜托快还回来……！唯独把这孩子带走绝不行！",
+      "english": "Chinpo, please give it back...! I can't let you take this little one away!",
       "origin": "project-original",
       "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
       "quirk": "kinbao",
@@ -225299,9 +225299,9 @@
       "events": [
         "kin_plea_cry_more"
       ],
-      "japanese": "ちーんぽっ、 て を すべらせ る な よ……！ ぜったい おとす な！",
-      "chinese": "金寶，千万别手滑呀……！绝对不能摔下去！",
-      "english": "Kinbao, don't let it slip...! Never drop it!",
+      "japanese": "ちーんぽっ、 おねがい だから かえして よ……！ こっち に もどして くれ！",
+      "chinese": "金寶，拜托快还回来呀……！快把它放回窝这边！",
+      "english": "Chinpo, please give it back...! Put it back beside me!",
       "origin": "project-original",
       "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
       "quirk": "kinbao",
@@ -225468,9 +225468,9 @@
       "events": [
         "kin_plea_cry_more"
       ],
-      "japanese": "うーっ、 おとしたら ぜったい いや だ よ……！ おねがい、 はなして ね！",
-      "chinese": "呜——，摔下去绝对不行哦……！求求你，快松手吧呢！",
-      "english": "Uuu, dropping it is strictly banned...! Please, let go, ne!",
+      "japanese": "うーっ、 つれさる の は ぜったい いや だ よ……！ おねがい、 かえして ね！",
+      "chinese": "呜——，带走它绝对不行哦……！求求你，快还给芙兰呢！",
+      "english": "Uuu, I won't let you take it away...! Please, give it back!",
       "origin": "project-original",
       "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
       "variant": "polite"
@@ -225524,9 +225524,9 @@
       "events": [
         "kin_plea_cry_more"
       ],
-      "japanese": "うーっ、 おとさない で ね……！ はなして よ！",
-      "chinese": "呜——，别摔下去呢……！快松手哦！",
-      "english": "Uuu, don't drop it, ne...! Let go, yo!",
+      "japanese": "うーっ、 ぎゅっと しすぎ ないで ね……！ ふらん の とこ に かえして よ！",
+      "chinese": "呜——，别攥得那么紧呢……！快还到芙兰身边哦！",
+      "english": "Uuu, don't squeeze so tight...! Give it back to Flandre!",
       "origin": "project-original",
       "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
       "variant": "polite"
@@ -228247,9 +228247,9 @@
       "events": [
         "kin_grip_cry"
       ],
-      "japanese": "みょん…… こわく て おっこちちゃう みょん！ やめる みょん！",
-      "chinese": "咪呦……好怕要掉下去惹咪呦！快住手妙！",
-      "english": "Myon... gonna slip right down, myon! Stop it!",
+      "japanese": "みょん…… ぎゅって つかまる の いや みょん！ やめる みょん！",
+      "chinese": "咪呦……不要攥着窝不放咪呦！快住手妙！",
+      "english": "Myon... stop squeezing me myon! Stop it myon!",
       "origin": "project-original",
       "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
       "quirk": "miyo",
@@ -233835,9 +233835,9 @@
       "events": [
         "kin_lift_tense"
       ],
-      "japanese": "ゆぅ…… あし が すくむ よ…… もし て を はなされたら、 って おもう と いき が くるしい よ……",
-      "chinese": "油呜……灵梦看得浑身发软哟……一想到万一滑脱了，连气都喘不顺……",
-      "english": "Yuu... my stomach drops watching... just thinking of a slip makes it hard to breathe...",
+      "japanese": "ゆぅ…… しらない て が ちび を もってる よ…… とりかえせ なく て いき が くるしい よ……",
+      "chinese": "油呜……灵梦急得浑身发软哟……小贝比在陌生人手里，连气都喘不顺……",
+      "english": "Yuu... my legs feel weak... watching a stranger hold the baby makes it hard to breathe...",
       "origin": "project-original",
       "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
       "variant": "timid"
@@ -233891,9 +233891,9 @@
       "events": [
         "kin_lift_tense"
       ],
-      "japanese": "ゆぅ…… たかい ところ、 びっくり させない で にぇ…… そっと おろして あげて……",
-      "chinese": "油呜……举那么高别吓着它捏……快轻轻放回暖窝里……",
-      "english": "Yuu... don't startle it way up there, nye... set it back down gently...",
+      "japanese": "ゆぅ…… しらない せんせい、 つれて いか ないで にぇ…… そっと おうち に かえして……",
+      "chinese": "油呜……陌生先森别把小贝比带走捏……快轻轻放回暖窝里……",
+      "english": "Yuu... stranger, please don't carry it away... put it gently back in the warm nest...",
       "origin": "project-original",
       "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
       "variant": "plain"
@@ -233961,9 +233961,9 @@
       "events": [
         "kin_lift_tense"
       ],
-      "japanese": "ゆぅ…… たのむ ぜ、 ぞんざい に あつかう な…… おちたら どう すんだ、 き を つけろ よ。",
-      "chinese": "油呜……拜托了贼，别粗手粗脚的……万一摔着怎么办，给我留点神啊。",
-      "english": "Yuu... come on, ze, don't handle it roughly... watch out so it doesn't drop.",
+      "japanese": "ゆぅ…… たのむ ぜ、 ぞんざい に あつかう な…… いたい おもい させる な よ、 き を つけろ よ。",
+      "chinese": "油呜……拜托了贼，别粗手粗脚的……别把小贝比弄疼了，给我留点神啊。",
+      "english": "Yuu... come on ze, don't handle it roughly... don't hurt the baby, be careful ze.",
       "origin": "project-original",
       "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
       "variant": "plain"
@@ -233975,9 +233975,9 @@
       "events": [
         "kin_lift_tense"
       ],
-      "japanese": "ゆぅ…… みあげてる だけ じゃ て も あし も でねえ ぜ…… こわい ぜ、 はやく じめん に もどして くれ……",
-      "chinese": "油呜……光在这儿抬头看真是急死魔理沙了贼……太悬了，快放回地上吧……",
-      "english": "Yuu... just staring up makes me feel helpless, ze... hurry and set it back down...",
+      "japanese": "ゆぅ…… まりさ の ちび を つれて かれる の みて る だけ じゃ いや ぜ…… はやく かえして くれ……",
+      "chinese": "油呜……光在这儿看着小贝比被抱住急死魔理沙了贼……快还回来吧……",
+      "english": "Yuu... just watching you hold the baby drives Marisa crazy ze... give it back...",
       "origin": "project-original",
       "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
       "variant": "timid"
@@ -234031,9 +234031,9 @@
       "events": [
         "kin_lift_tense"
       ],
-      "japanese": "ゆぅ…… おいおい、 て を すべらせる な よ…… そっと ささえて くれ、 おちび が こわがる じぇ！",
-      "chinese": "油呜……喂喂，手可别打滑呀……托稳点，别吓着小贝比惹杰！",
-      "english": "Yuu... hey, don't let your hand slip... keep it steady so the kid won't panic, je!",
+      "japanese": "ゆぅ…… おいおい、 ぎゅっと つかむ な よ…… そっと もって くれ、 おちび が こわがる じぇ！",
+      "chinese": "油呜……喂喂，手可别攥太紧呀……轻轻捧着点，别吓着小贝比惹杰！",
+      "english": "Yuu... hey, don't squeeze too tight... hold it gently, you're scaring the baby ze!",
       "origin": "project-original",
       "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
       "variant": "plain"
@@ -234045,9 +234045,9 @@
       "events": [
         "kin_lift_tense"
       ],
-      "japanese": "ゆぅ…… たかく あがり すぎ だじぇ…… つよき に こえ だしたい のに のど が かれる じぇ……",
-      "chinese": "油呜……举得太高了嗒杰……想喊一句壮胆，嗓子都发紧了惹杰……",
-      "english": "Yuu... way too high up, daje... tried to shout brave, yet my voice cracked, je...",
+      "japanese": "ゆぅ…… しらない ひと が もってる の こわい だじぇ…… つよき に こえ だしたい のに のど が かれる じぇ……",
+      "chinese": "油呜……被陌生人抱走了嗒杰……想喊一句壮胆，嗓子都发紧了惹杰……",
+      "english": "Yuu... a stranger has it daze... I want to shout bravely but my voice froze ze...",
       "origin": "project-original",
       "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
       "variant": "timid"
@@ -234115,9 +234115,9 @@
       "events": [
         "kin_lift_tense"
       ],
-      "japanese": "ゆぅ…… おちつき を うしなう ほど こわい わ…… おとされたら どう しましょう……",
-      "chinese": "油呜……紧张得连体面都快守不住了哇……要是摔下来可怎么办……",
-      "english": "Yuu... I'm losing my poise watching this, wa... what if it slips...?",
+      "japanese": "ゆぅ…… おちつき を うしなう ほど ふあん わ…… この ままだ と つれて いかれちゃう の かしら……",
+      "chinese": "油呜……紧张得连体面都快守不住了哇……要是就这样被带走可怎么办……",
+      "english": "Yuu... I'm losing my poise... what if you carry the baby away for good...",
       "origin": "project-original",
       "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
       "variant": "timid"
@@ -234297,9 +234297,9 @@
       "events": [
         "kin_lift_tense"
       ],
-      "japanese": "ゆぅ…… なんで いきなり もちあげる の、 わからない よー…… おとさないで にゃ……",
-      "chinese": "油呜……干嘛突然举起来呀，瓦卡拉奈哟——……千万别摔着它喵……",
-      "english": "Yuu... I don't get why you grabbed it up so suddenly... don't drop it, nya...",
+      "japanese": "ゆぅ…… なんで いきなり もちあげる の、 わからない よー…… ぎゅって しないで にゃ……",
+      "chinese": "油呜……干嘛突然把小贝比抓起来呀，瓦卡拉奈哟——……千万别攥疼它喵……",
+      "english": "Yuu... why did you suddenly grab it, I don't get it... don't pinch it nya...",
       "origin": "project-original",
       "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
       "variant": "plain"
@@ -234423,9 +234423,9 @@
       "events": [
         "kin_lift_tense"
       ],
-      "japanese": "むきゅ…… みあげてる だけ で めまい が しそう わ…… ぶじ に もどして じゃわ……",
-      "chinese": "姆啾……光抬头看着就觉得头晕惹哇……快让它平安回地上吧……",
-      "english": "Mukyu... just looking up makes me dizzy, wa... please bring it safely down...",
+      "japanese": "むきゅ…… ずっと はなされたら どうしよう わ…… はやく そば に もどして じゃわ……",
+      "chinese": "姆啾……要是小贝比一直被抱走怎么办惹哇……快让它回到窝身边吧……",
+      "english": "Mukyu... what if it's kept away from me... please let it come back to my side...",
       "origin": "project-original",
       "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
       "variant": "timid"
@@ -234569,9 +234569,9 @@
       "events": [
         "kin_lift_tense"
       ],
-      "japanese": "みょん…… おとされたら どうしよう って あし が ふるえる みょん…… そっと おろして……",
-      "chinese": "咪呦……万一摔着怎么办，吓得直发抖咪呦……快轻轻放下来妙……",
-      "english": "Myon... my nerves shake thinking about a drop, myon... lower it gently...",
+      "japanese": "みょん…… ずっと かえって こなかったら どうしよう、 あし が ふるえる みょん…… そっと かえして……",
+      "chinese": "咪呦……要是带走了不还回来怎么办，吓得直发抖咪呦……快轻轻放回这边妙……",
+      "english": "Myon... my legs are shaking thinking you won't give it back myon... put it back gently...",
       "origin": "project-original",
       "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
       "quirk": "miyo",
@@ -234704,9 +234704,9 @@
       "events": [
         "kin_lift_tense"
       ],
-      "japanese": "ちーんぽ…… たのむ、 ゆらさ ず そっと もって くれ。 しょうじき、 みて て はらはら する。",
-      "chinese": "金寶……拜托，别晃了、轻轻托稳。说实话看着心都悬起来了。",
-      "english": "Kinbao... please hold it steady without shaking. Honestly it's nerve-wracking to watch.",
+      "japanese": "ちーんぽ…… たのむ、 ゆらさ ず そっと もって くれ。 どこか に いっちゃい そう で そわそわ する。",
+      "chinese": "金寶……拜托，别乱晃了、轻轻托着。怕你把它带走，心里一直慌慌的。",
+      "english": "Chinpo... please don't shake it around. I'm worried you'll walk off with it.",
       "origin": "project-original",
       "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
       "quirk": "kinbao",
@@ -234719,9 +234719,9 @@
       "events": [
         "kin_lift_tense"
       ],
-      "japanese": "ちーんぽ…… おちたら どうしよう って かんがえ たら とまらない…… おろして くれ……",
-      "chinese": "金寶……一想到万一掉下来就慌得停不住……快放下来吧……",
-      "english": "Kinbao... can't stop thinking what if it slips... please put it down...",
+      "japanese": "ちーんぽ…… つれて いかれ たら どうしよう って とまらない…… そば に もどして くれ……",
+      "chinese": "金寶……一想到小贝比要被带走就慌得停不住……快放回这边吧……",
+      "english": "Chinpo... I can't stop worrying you'll carry it away... please put it back...",
       "origin": "project-original",
       "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
       "quirk": "kinbao",
@@ -234933,9 +234933,9 @@
       "events": [
         "kin_lift_tense"
       ],
-      "japanese": "うー、 たかすぎる と ふらふら って みえて こわい よ…… はやく じめん に かえして ね……",
-      "chinese": "呜——，太高了看着晃悠悠好可怕哦……快放回地上呢……",
-      "english": "Uuu, too high up looks wobbly and scary... bring it back down soon...",
+      "japanese": "うー、 しらない て にずっと とられて いや だ よ…… はやく ふらん に かえして ね……",
+      "chinese": "呜——，一直被陌生的大手攥着好讨厌哦……快还到芙兰身边呢……",
+      "english": "Uuu, I hate seeing a stranger's hand hold it... please bring it back to Flandre...",
       "origin": "project-original",
       "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
       "variant": "timid"
@@ -235003,9 +235003,9 @@
       "events": [
         "kin_lift_tense"
       ],
-      "japanese": "うー、 おもちゃ みたい に おとされたら いや だ よ…… ぶつかっちゃう から もどして ね……",
-      "chinese": "呜——，像玩具一样掉下来可不要哦……摔着多疼，快放回去呢……",
-      "english": "Uuu, I don't want it dropped like a toy... it'll get bumped, please put it back...",
+      "japanese": "うー、 おもちゃ みたい に とられ たら いや だ よ…… ふらん の そば に もどして ね……",
+      "chinese": "呜——，像玩具一样被拿走可不要哦……快放回芙兰身边呢……",
+      "english": "Uuu, don't take it away like a toy... put it back beside Flandre...",
       "origin": "project-original",
       "basis": "wp-lines-kin-jealousy: stat-driven species/tier dialogue for kin witness, owner welcome/jealousy/apology, and kin comfort; project-original wording",
       "variant": "timid"
@@ -387830,9 +387830,9 @@
       "events": [
         "owner_picked_up"
       ],
-      "japanese": "ちーんぽっ…… きゅう に うえ へ あげられて、 からだ が かたく なった よ。 びっくり した よ。",
-      "chinese": "金寶……突然被拎到高处，身子一下子僵硬啦哦。吓了一跳哦。",
-      "english": "Kinbao... lifted up so sudden my body went stiff, yo. That startled me, yo.",
+      "japanese": "ちーんぽっ…… きゅう に つかみ あげられて、 からだ が かたく なった よ。 びっくり した よ。",
+      "chinese": "金寶……突然被抓起来，身子一下子僵硬啦哦。吓了一跳哦。",
+      "english": "Chinpo... grabbed up with no warning, my whole body went stiff. That surprised me.",
       "origin": "project-original",
       "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
       "variant": "stiff"
@@ -387905,9 +387905,9 @@
       "events": [
         "owner_picked_up"
       ],
-      "japanese": "ちーんぽっ…… おちない ように ぎゅっと かたまっちゃう よ…… こわかった よ。",
-      "chinese": "金寶……怕掉下去吓得僵住啦哦……刚才好害怕哦。",
-      "english": "Chinpo... went stiff trying not to slip, yo... that was scary, yo.",
+      "japanese": "ちーんぽっ…… きゅうに つかまれて かたまっちゃう よ…… びっくり した よ。",
+      "chinese": "金寶……突然被一把抱住吓得僵住啦哦……刚才吓了一跳哦。",
+      "english": "Chinpo... being grabbed so suddenly froze me stiff... that startled me.",
       "origin": "project-original",
       "basis": "wp-pet-care-1222: F16 stat- and relation-driven owner hand reactions; project-original",
       "variant": "stiff"
@@ -561611,9 +561611,9 @@
         "kin_lift_follow"
       ],
       "variant": "timid",
-      "japanese": "ゆう、 や、 やさしいけど おとさないでくれよ、 こわくても ついていくぜ…",
-      "chinese": "油呜，虽、虽然动作挺轻，别摔着小贝比啊，我抖着腿跟着贼……",
-      "english": "Yuu, y-you're gentle, just don't drop the baby... my legs are shaking, still coming, ze...",
+      "japanese": "ゆう、 や、 やさしいけど つれていかないでくれよ、 こわくても ついていくぜ…",
+      "chinese": "油呜，虽、虽然动作挺轻，别带走小贝比啊，我抖着腿跟着贼……",
+      "english": "Yuu, y-you're gentle, but don't take the baby away—I'll follow even scared ze...",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_follow"
     },
@@ -561653,9 +561653,9 @@
         "kin_lift_follow"
       ],
       "variant": "timid",
-      "japanese": "ゆう… ちびが たかくて おちそう、 とかいはの ぼぶは こわくて たまらないれわ…",
-      "chinese": "油呜……小弟弟被捧着好高，都会派的窝好怕摔下去惹哇……",
-      "english": "Yuu... little bro looks so high up, I'm scared he'll fall, rewa...",
+      "japanese": "ゆう… ちびが つれていかれちゃう、 とかいはの ぼぶは どきどきが とまらないれわ…",
+      "chinese": "油呜……小弟弟被陌生先森抱走啦，都会派的窝好怕追丢它惹哇……",
+      "english": "Yuu... the stranger has my little brother, this city girl is terrified of losing him wa...",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_follow"
     },
@@ -561782,9 +561782,9 @@
         "kin_lift_follow"
       ],
       "variant": "timid",
-      "japanese": "うー… たかくて こわいけれど、 いもうとを おいてはいけないから おうのだ…",
-      "chinese": "呜——……好高好口怕，可窝不能丢下小妹妹，勉强跟着咚……",
-      "english": "Uu—... up so high is scary, yet I can't abandon little sis, so I'll keep up, don...",
+      "japanese": "うー… しらない ひと こわいけれど、 いもうとを おいてはいけないから おうのだ…",
+      "chinese": "呜——……大个子好口怕，可窝不能丢下小妹妹，勉强跟着咚……",
+      "english": "Uuu... the big stranger is scary, but I can't leave my sister behind—following anyway da!",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_follow"
     },
@@ -561796,9 +561796,9 @@
         "kin_lift_follow"
       ],
       "variant": "timid",
-      "japanese": "うー… そんなに たかいと ふあんだよ、 うしろから そっと ちびを みるね…",
-      "chinese": "呜——……手那么高让油好不安哦，我悄悄跟在后面看小贝比呢……",
-      "english": "Uu—... being carried so high makes me uneasy, oh—I'll quietly follow behind the baby, ne...",
+      "japanese": "うー… しらない にんげん が ふあんだよ、 うしろから そっと ちびを みるね…",
+      "chinese": "呜——……陌生的大手让油好不安哦，我悄悄跟在后面看小贝比呢……",
+      "english": "Uuu... a stranger's hand makes me uneasy, I'll trail quietly behind watching the baby...",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_follow"
     },
@@ -563345,9 +563345,9 @@
         "kin_lift_protest"
       ],
       "variant": "careful",
-      "japanese": "ゆう、 うえは かぜが つよいね、 ひくい ところへ おろしてれよ。",
-      "chinese": "油呜，高处会吹风捏，先森快把小贝比放低低惹哟。",
-      "english": "Yuu, it's breezy up high, ne—set the baby lower down, reyo.",
+      "japanese": "ゆう、 くすぐったくて むずむず するね、 そっと そばへ おろしてれよ。",
+      "chinese": "油呜，一直捧着吹风痒痒的捏，先森快把小贝比还到窝身边惹哟。",
+      "english": "Yuu, that breeze tickles too much, please set the baby back beside me...",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_protest"
     },
@@ -563359,9 +563359,9 @@
         "kin_lift_protest"
       ],
       "variant": "careful",
-      "japanese": "ゆ、 てが すべったら たいへんだ、 いまのうちに そっと おろしてくれぜ。",
-      "chinese": "油，手一滑就麻烦了，趁早把小贝比平平放到地上贼。",
-      "english": "Yu, one slip and we're in trouble—set the baby gently flat on the ground now, ze.",
+      "japanese": "ゆ、 しらない て に ずっと あずけて おけない、 いまのうちに かえしてくれぜ。",
+      "chinese": "油，不能一直让陌生人抱着小贝比，趁早还回地上贼。",
+      "english": "Yuu, I can't leave the baby in a stranger's hands, give it back right now ze.",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_protest"
     },
@@ -563373,9 +563373,9 @@
         "kin_lift_protest"
       ],
       "variant": "careful",
-      "japanese": "ゆ、 ちびは まだ ふらふらだ、 たかく あげないで おろすんだじぇ。",
-      "chinese": "油，小贝比还没站稳呢，别举那么高，快放平嗒杰。",
-      "english": "Yu, the baby's still wobbly—don't hold it high, put it down flat, daze.",
+      "japanese": "ゆ、 ちびが ぼぶ の そば に いたいんだ、 もどすんだじぇ。",
+      "chinese": "油，小贝比想回窝身边啦，别一直拿着，快放回来嗒杰。",
+      "english": "Yuu, the little one wants to be back beside me, let it go daze.",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_protest"
     },
@@ -563415,9 +563415,9 @@
         "kin_lift_protest"
       ],
       "variant": "careful",
-      "japanese": "ゆ、 てのひらも すべっちゃうよー、 くさの うえの ほうが あんしんって わかるよー",
-      "chinese": "油，手心再暖也容易滑掉哟——把小贝比放回草叶上更瓦卡鲁哟——",
-      "english": "Yu, even warm palms can slip, yoo—putting the baby back on the grass makes more sense, yoo—",
+      "japanese": "ゆ、 しらない てのひら は おちつかないよー、 くさの うえの ほうが あんしんって わかるよー",
+      "chinese": "油，陌生手心哪有草叶上自在哟——把小贝比放回橙身边更瓦卡鲁哟——",
+      "english": "Yuu, a stranger's palm isn't comfy—back on the grass beside Chen is way better yo!",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_protest"
     },
@@ -563501,9 +563501,9 @@
         "kin_lift_protest"
       ],
       "variant": "careful",
-      "japanese": "うー、 わるぎは なさそうだが、 たかいと かぜが つよい、 あんぜんに おろすのだ。",
-      "chinese": "呜——，我不怀疑你恶意，但高处风大，快把小贝比安稳放回咚。",
-      "english": "Uu—, I don't think you mean harm, yet it's windy up high—set the little one down safely, don.",
+      "japanese": "うー、 わるぎは なさそうだが、 しらない ひとに ずっと もたせる きはない、 かえすのだ。",
+      "chinese": "呜——，我不怀疑你恶意，但不能让你一直抱着小贝比，快安稳还回咚。",
+      "english": "Uuu, I don't think you mean harm, yet I won't leave the baby with a stranger—return it da.",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_protest"
     },
@@ -564395,9 +564395,9 @@
         "kin_lift_plead"
       ],
       "variant": "timid",
-      "japanese": "ゆう… いもうとは たかいのが こわいよ、 ふるえながら たのむれわ…",
-      "chinese": "油呜……小妹妹好怕高哟，窝抖着求你放她下来惹哇……",
-      "english": "Yuu... little sis is scared of heights, yo—I'm shaking asking you to put her down...",
+      "japanese": "ゆう… いもうとが ぼぶ に あいたがってるよ、 ふるえながら たのむれわ…",
+      "chinese": "油呜……小妹妹想回窝身边哟，窝抖着求你放她回来惹哇……",
+      "english": "Yuu... my little sister wants to come back to me, I'm trembling and begging wa...",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_plead"
     },
@@ -564795,9 +564795,9 @@
         "kin_lift_plead"
       ],
       "variant": "careful",
-      "japanese": "ゆ、 ひくく しゃがんで おろしてくれぜ、 おちたら いたむから たのむぜ…",
-      "chinese": "油，拜托蹲低再放手贼，小贝比经不起摔一下贼……",
-      "english": "Yu, please crouch low before letting go, ze—the baby can't take even a small fall...",
+      "japanese": "ゆ、 ぼーっと してない で かえしてくれぜ、 ちび が さびしがる から たのむぜ…",
+      "chinese": "油，拜托快把小贝比还回来贼，一直离着窝它要急坏了贼……",
+      "english": "Yuu, please hand the baby back ze, keeping it apart from me makes it miserable ze...",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_plead"
     },
@@ -564837,9 +564837,9 @@
         "kin_lift_plead"
       ],
       "variant": "careful",
-      "japanese": "ゆう、 すべるのが こわいよ、 ひくい ところから そっと もどしてれわ。",
-      "chinese": "油呜，窝怕手滑摔着小妹妹哟，求你低低放回来惹哇。",
-      "english": "Yuu, I'm scared of a slip—please lower little sis down super close to the ground, rewa.",
+      "japanese": "ゆう、 しらない て ばかり じゃ いやだよ、 そっと ぼぶ の そば に もどしてれわ。",
+      "chinese": "油呜，一直被陌生先森抱着好委屈哟，求你轻轻放回窝身边惹哇。",
+      "english": "Yuu, please don't keep holding her, gently put my little sister back beside me wa.",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_plead"
     },
@@ -565264,9 +565264,9 @@
         "kin_lift_dare_not"
       ],
       "variant": "plain",
-      "japanese": "ゆう… ちびが たかすぎて、 あしが すくんで ちかづけないよ…",
-      "chinese": "油呜……小贝比被抱得好高，油腿软得不敢往前凑哟……",
-      "english": "Yuu... the little one's lifted so high, my base froze up and I dare not step closer, yo...",
+      "japanese": "ゆう… にんげん が こわすぎて、 あしが すくんで ちかづけないよ…",
+      "chinese": "油呜……陌生的大个子好吓油，小贝比被抱着油却腿软得不敢往前凑哟……",
+      "english": "Yuu... the big stranger scares me so much my legs froze and I can't get closer...",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_dare_not"
     },
@@ -565306,9 +565306,9 @@
         "kin_lift_dare_not"
       ],
       "variant": "plain",
-      "japanese": "ゆう… とかいはは すすみたいのに、 ちびを みてると すくんじゃうわ…",
-      "chinese": "油呜……都会派明明该上前，可看着小贝比悬空腿就是不听使唤哇……",
-      "english": "Yuu... a city-style mom should step up, yet seeing the baby lifted freezes me in place, wa...",
+      "japanese": "ゆう… とかいはは すすみたいのに、 にんげん を みてると すくんじゃうわ…",
+      "chinese": "油呜……都会派明明该上前接回孩子，可对着那双大手腿就是不听使唤哇……",
+      "english": "Yuu... a city girl ought to step up, yet facing that big hand freezes my feet wa...",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_dare_not"
     },
@@ -565534,9 +565534,9 @@
         "kin_lift_dare_not"
       ],
       "variant": "timid",
-      "japanese": "ゆう… おこらせたら ちびが おちそうで、 こわくて うごけないぜ…",
-      "chinese": "油呜……不敢上前呀，万一惹怒对面摔到小贝比怎么办贼……",
-      "english": "Yuu... if I spook them they might drop the baby—I'm terrified to step closer, ze...",
+      "japanese": "ゆう… おこらせたら ちび を かえしてもらえなさそうで、 こわくて うごけないぜ…",
+      "chinese": "油呜……不敢上前呀，万一惹怒对面更不肯还小贝比怎么办贼……",
+      "english": "Yuu... I dare not step forward, what if angering you keeps the baby away ze...",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_dare_not"
     },
@@ -565590,9 +565590,9 @@
         "kin_lift_dare_not"
       ],
       "variant": "timid",
-      "japanese": "むきゅ… どうきが はげしくて めまいが するわ、 ようたいへ いけないわ…",
-      "chinese": "姆啾……心跳快得要晕过去了哇，眼前只有被抬高的幼体却不敢移步哇……",
-      "english": "Mukyu... my heart's racing so fast I feel dizzy, wa—unable to step toward the young one...",
+      "japanese": "むきゅ… どうきが はげしくて めまいが するわ、 ちび の ところ へ いけないわ…",
+      "chinese": "姆啾……心跳快得要晕过去了哇，明明想把幼体接回来却不敢移步哇……",
+      "english": "Mukyu... my heart is racing too hard to move closer and bring the baby back wa...",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_dare_not"
     },
@@ -565678,9 +565678,9 @@
         "kin_lift_dare_not"
       ],
       "variant": "timid",
-      "japanese": "うー… いきが とまりそうだよ、 ちびが たかいのに うしろで すくむのだ…",
-      "chinese": "呜——……呼吸都停住了，看着小贝比在高处，我却缩在后面动不了咚……",
-      "english": "Uu—... my breath froze up—staring at the baby up high while shrinking back here, don...",
+      "japanese": "うー… いきが とまりそうだよ、 ちびを とられた のに うしろで すくむのだ…",
+      "chinese": "呜——……呼吸都停住了，看着小贝比被你攥着，我却缩在后面动不了咚……",
+      "english": "Uuu... my breath stopped, watching you hold the baby while I freeze behind da...",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_dare_not"
     },
@@ -565720,9 +565720,9 @@
         "kin_lift_dare_not"
       ],
       "variant": "careful",
-      "japanese": "ゆう、 いま とびだすと おとされそうで、 こらえて はなれて みるよ…",
-      "chinese": "油呜，现在冲过去万一吓到对方手滑了呢，油先忍着不敢靠近哟……",
-      "english": "Yuu, rushing in might make them slip and drop it—holding back from afar, yo...",
+      "japanese": "ゆう、 いま とびだすと おこらせそうで、 こらえて はなれて みるよ…",
+      "chinese": "油呜，现在冲过去万一惹对方生气不放手呢，油先忍着不敢靠近哟……",
+      "english": "Yuu, rushing in might anger you into holding tighter, so I'm holding back...",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_dare_not"
     },
@@ -565790,9 +565790,9 @@
         "kin_lift_dare_not"
       ],
       "variant": "careful",
-      "japanese": "ゆう、 ちかづくのを がまんするよ、 いもうとが おちたら いやだれわ…",
-      "chinese": "油呜，窝忍住不往前凑哟，怕大个子手抖掉下小妹妹惹哇……",
-      "english": "Yuu, holding myself back from hopping closer, yo—scared little sis could fall, rewa...",
+      "japanese": "ゆう、 ちかづくのを がまんするよ、 いもうと に らんぼう されたら いやだれわ…",
+      "chinese": "油呜，窝忍住不往前凑哟，怕惹急大个子弄疼小妹妹惹哇……",
+      "english": "Yuu, I'm holding myself back so you won't get rough with my little sister wa...",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 kin_lift_dare_not"
     },
@@ -569994,9 +569994,9 @@
         "lifted_stranger_hold"
       ],
       "variant": "plain",
-      "japanese": "ゆーう、 まだ おろしてくれないのね、 した が たかいわ。",
-      "chinese": "油呜，陌生先森还没放窝，脚下高高惹哇。",
-      "english": "Yuu, mister still hasn't set me down—the ground looks so far!",
+      "japanese": "ゆう、 まだ おろしてくれないのね、 おかざりが むずむず するわ。",
+      "chinese": "油呜，陌生先森还没放窝，蝴蝶结痒痒惹哇。",
+      "english": "Yuu, stranger hasn't let me go yet, my ribbon feels all ticklish wa.",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 lifted_stranger_hold"
     },
@@ -570706,9 +570706,9 @@
         "lifted_stranger_hold"
       ],
       "variant": "timid",
-      "japanese": "ゆーうう、 じめんが とおいよ、 おちそうで こわいよぉ…",
-      "chinese": "油呜呜，地面好远好远，窝好怕掉下去捏……",
-      "english": "Yuuu, the ground is so far away—I'm scared I'll fall…",
+      "japanese": "ゆーうう、 しらない て ばかり いやだよ、 おやしゃん の とこ いきたいよぉ…",
+      "chinese": "油呜呜，陌生手手好讨厌，窝想回亲亲油身边捏……",
+      "english": "Yuuu, I don't like this strange hand—I want to go back to my parent...",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 lifted_stranger_hold"
     },
@@ -570762,9 +570762,9 @@
         "lifted_stranger_hold"
       ],
       "variant": "timid",
-      "japanese": "ゆーう、 たかすぎるよ、 はやく おろしてお…",
-      "chinese": "油呜，好高好高，先森快放窝惹哇……",
-      "english": "Yuu, way too high—please put me down soon…",
+      "japanese": "ゆう、 しらない せんせい くすぐったいよ、 はやく おろしてお…",
+      "chinese": "油呜，陌生先森捏得窝痒痒的，快放窝惹哇……",
+      "english": "Yuu, stranger's hand is tickly and weird, please let me down wa...",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 lifted_stranger_hold"
     },
@@ -570863,9 +570863,9 @@
         "lifted_stranger_hold"
       ],
       "variant": "timid",
-      "japanese": "ちーんぽ… ずっと ちゅうぶらりんで、 むねが どきどき するよ。",
-      "chinese": "金寶……一直悬着没个着落，心里一直怦怦跳。",
-      "english": "Kinbao… dangling in midair with nowhere to rest makes my chest pound.",
+      "japanese": "ちーんぽ… しらない ひとに つかまれたままで、 むねが どきどき するよ。",
+      "chinese": "金寶……一直被陌生人拿着不放，心里一直怦怦跳。",
+      "english": "Chinpo... being held by a stranger this long has my heart pounding.",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 lifted_stranger_hold"
     },
@@ -570878,9 +570878,9 @@
         "lifted_stranger_hold"
       ],
       "variant": "timid",
-      "japanese": "ちーんぽ、 つちに さわりたいよ、 たかいと こわい。",
-      "chinese": "金寶，窝想踩踩泥巴，手高高口怕。",
-      "english": "Kinbao, I want to touch the dirt again—high up is scary.",
+      "japanese": "ちーんぽ、 つちに さわりたいよ、 しらない て こわい。",
+      "chinese": "金寶，窝想回窝踩泥巴，陌生手手好口怕。",
+      "english": "Chinpo, I want to go back to the dirt, this strange hand is scary.",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 lifted_stranger_hold"
     },
@@ -570892,9 +570892,9 @@
         "lifted_stranger_hold"
       ],
       "variant": "timid",
-      "japanese": "うー… ながく ういていると、 さすがに おちつかなく なるのだ。",
-      "chinese": "呜——……越久越觉得离地面远，再怎么镇定也有点发慌咚。",
-      "english": "Uu—… hanging up here this long is starting to rattle even me.",
+      "japanese": "うー… しらない ひとに ながく もたれると、 さすがに おちつかなく なるのだ。",
+      "chinese": "呜——……越久越烦陌生人的手，再怎么镇定也有点发慌咚。",
+      "english": "Uuu... held by a stranger this long puts even me on edge da.",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 lifted_stranger_hold"
     },
@@ -570906,9 +570906,9 @@
         "lifted_stranger_hold"
       ],
       "variant": "timid",
-      "japanese": "うー、 てが すべったら こわい、 たかいのだ…",
-      "chinese": "呜——，先森手别滑，好高咚……",
-      "english": "Uu—, don't let your hand slip—it's really high…",
+      "japanese": "うー、 しらない せんせい、 もう はなして ほしいのだ…",
+      "chinese": "呜——，陌生先森别一直抓着窝啦，痒痒咚……",
+      "english": "Uuu, stranger, please let me go already, it's ticklish da...",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 lifted_stranger_hold"
     },
@@ -571502,9 +571502,9 @@
         "lifted_stranger_hold"
       ],
       "variant": "careful",
-      "japanese": "ゆ、 おちないように しているけど、 ぼうしに きをつけてね。",
-      "chinese": "油，一直在手里没掉下去挺好，不过要留意别蹭到我的帽子呢。",
-      "english": "Yuu, glad you're keeping a steady grip—just watch my hat on the edges.",
+      "japanese": "ゆ、 ずっと つかまってるのも たいへんね、 ぼうしに きをつけてね。",
+      "chinese": "油，一直被捧着倒也还好，不过要留意别蹭到我的帽子呢。",
+      "english": "Yuu, staying in your hand is fine, just mind my hat and ribbon please.",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 lifted_stranger_hold"
     },
@@ -571558,9 +571558,9 @@
         "lifted_stranger_hold"
       ],
       "variant": "careful",
-      "japanese": "むきゅー、 まだ もつなら、 すべらないように もちなおして ほしいわ。",
-      "chinese": "姆啾，继续悬停的话，建议换个更托实的位置以免酸痛滑落哇。",
-      "english": "Mukyuu, if you intend to keep holding me, adjust your palm before your grip slips.",
+      "japanese": "むきゅー、 まだ もつなら、 いき が くるしく ならない よう に もちなおして ほしいわ。",
+      "chinese": "姆啾，继续拿着的话，请换个不顶着肚子的托法免得难受哇。",
+      "english": "Mukyu, if you're going to keep holding me, please adjust your grip so my belly can breathe wa.",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 lifted_stranger_hold"
     },
@@ -571587,9 +571587,9 @@
         "lifted_stranger_hold"
       ],
       "variant": "careful",
-      "japanese": "みょん、 まだ もつなら すこし ひくくして ほしいな。",
-      "chinese": "咪呦，一直悬着的话，最好离地面矮一点，这样就算掉下去也不疼。",
-      "english": "Miyo, if you're keeping me up, hold me a bit lower just in case.",
+      "japanese": "みょん、 まだ もつなら すこし はなして ほしいな、 みまわり に もどりたいよ。",
+      "chinese": "咪呦，一直被陌生人拿着挺耽误事的，油想回去巡逻呢。",
+      "english": "Myon, keeping me here holds up my patrol—I'd rather head back.",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 lifted_stranger_hold"
     },
@@ -572996,9 +572996,9 @@
         "lifted_known_start"
       ],
       "variant": "timid",
-      "japanese": "ゆーう！ しってる せんせいでも きゅうだと こわいよぉ…",
-      "chinese": "油呜！是熟先森，可是突然离地窝还是口怕捏……",
-      "english": "Yuu! Even if I know you, sudden flying is still scary…",
+      "japanese": "ゆう！ しってる せんせいでも きゅうに つかまれたら こわいよぉ…",
+      "chinese": "油呜！是熟先森，可是突然被一把抓住窝还是口怕捏……",
+      "english": "Yuu! Even knowing you, getting grabbed suddenly still scares me...",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 lifted_known_start"
     },
@@ -573038,9 +573038,9 @@
         "lifted_known_start"
       ],
       "variant": "timid",
-      "japanese": "ゆーう！ しってる かたでも きゅうに もちあげられると おどろくわ…",
-      "chinese": "油呜！虽然是认识的先生，突然悬空还是让心怦怦跳哇……",
-      "english": "Yuu! Even knowing you, getting scooped up suddenly made my heart jump…",
+      "japanese": "ゆう！ しってる かたでも きゅうに つかみあげられると おどろくわ…",
+      "chinese": "油呜！虽然是认识的先生，冷不防被抱起来还是让心怦怦跳哇……",
+      "english": "Yuu! Even from someone I know, being picked up with no warning makes my heart jump wa...",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 lifted_known_start"
     },
@@ -573052,9 +573052,9 @@
         "lifted_known_start"
       ],
       "variant": "timid",
-      "japanese": "ゆーう、 きゅうに あがって びっくりしたわ…",
-      "chinese": "油呜，先森抱太快惹，窝差点晃掉惹哇……",
-      "english": "Yuu, lifted too fast—almost gave me a fright!",
+      "japanese": "ゆう、 きゅうに もちあげて かみが みだれちゃう わ…",
+      "chinese": "油呜，先森抱太快惹，头发先森都要乱掉惹哇……",
+      "english": "Yuu, you grabbed too fast—Mr. Hair is all messy now wa...",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 lifted_known_start"
     },
@@ -573109,9 +573109,9 @@
         "lifted_known_start"
       ],
       "variant": "timid",
-      "japanese": "みょん！ あ… しってる ひとだった、 おちるかと おもったよ。",
-      "chinese": "咪呦！啊……是熟悉的先生啊，刚才差点以为要摔跤了。",
-      "english": "Miyo! Oh… it's you! For a second I thought I was tumbling over.",
+      "japanese": "みょん！ あ… しってる ひとだった、 きゅうに つかまれて おどろいたよ。",
+      "chinese": "咪呦！啊……是熟悉的先生啊，突然被抓一下吓了一跳。",
+      "english": "Myon! Oh... it's you, that sudden grab surprised me.",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 lifted_known_start"
     },
@@ -573592,9 +573592,9 @@
         "lifted_known_start"
       ],
       "variant": "careful",
-      "japanese": "むきゅー、 すべらないように しっかり もってわ。",
-      "chinese": "姆啾，熟先森托住窝别滑出去惹哇。",
-      "english": "Mukyuu, hold me steady so I don't slide off!",
+      "japanese": "むきゅー、 やさしく もってね、 むね を おさないで わ。",
+      "chinese": "姆啾，熟先森轻轻托住窝，别压到肚子惹哇。",
+      "english": "Mukyu, hold me softly please, don't press my belly wa.",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 lifted_known_start"
     },
@@ -574732,9 +574732,9 @@
         "lifted_known_hold"
       ],
       "variant": "timid",
-      "japanese": "ゆーう… しってる ひとでも、 ずっと たかいと おなかが そわそわ するね…",
-      "chinese": "油呜……虽说是熟面孔，悬这么久灵梦彭彭还是发紧哦……",
-      "english": "Yuu… even knowing you, staying high up this long makes my tummy uneasy…",
+      "japanese": "ゆーう… しってる ひとでも、 ずっと にぎられると おなかが そわそわ するね…",
+      "chinese": "油呜……虽说是熟面孔，被捧这么久灵梦彭彭还是发紧哦……",
+      "english": "Yuuu... even from a familiar face, being held this long makes my belly fidget...",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 lifted_known_hold"
     },
@@ -574746,9 +574746,9 @@
         "lifted_known_hold"
       ],
       "variant": "timid",
-      "japanese": "ゆーうう、 たかいと やっぱり こわいよ、 くさが いいよぉ…",
-      "chinese": "油呜呜，窝还是有点怕高，想踩草草捏……",
-      "english": "Yuuu, high up still scares me—I want the grass back…",
+      "japanese": "ゆーうう、 ずっと つかまってる の あきたよ、 くさ の うえ に かえりたいよぉ…",
+      "chinese": "油呜呜，窝待够啦，好想下去踩草草玩捏……",
+      "english": "Yuuu, I'm bored of staying in your hand, I want to go play on the grass...",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 lifted_known_hold"
     },
@@ -574760,9 +574760,9 @@
         "lifted_known_hold"
       ],
       "variant": "timid",
-      "japanese": "ゆーう… ながく みると めが まわってきた、 おろしてくれないかぜ…",
-      "chinese": "油呜……这高度看久了真有点发晕，差不多该放我下去吧贼……",
-      "english": "Yuu… staring down this long is making me dizzy—mind setting me down, ze…",
+      "japanese": "ゆーう… ずっと くすぐったく て むずむず する、 そろそろ おろしてくれないかぜ…",
+      "chinese": "油呜……捧久了肚子痒痒的，差不多该放我下去玩吧贼……",
+      "english": "Yuuu... my belly's getting ticklish sitting in your hand—let me down soon ze...",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 lifted_known_hold"
     },
@@ -574788,9 +574788,9 @@
         "lifted_known_hold"
       ],
       "variant": "timid",
-      "japanese": "ゆーう… あったかい てだけど、 ずっと たかいのは すこし こわいわ…",
-      "chinese": "油呜……熟识的掌心虽然温暖，但一直悬着实在令人有些心慌哇……",
-      "english": "Yuu… your palm is warm, yet staying up this high is still making me anxious…",
+      "japanese": "ゆーう… あったかい てだけど、 ずっと おなじ じゃ かみが みだれるわ…",
+      "chinese": "油呜……熟识的掌心虽然温暖，但一直不动头发都要压乱啦哇……",
+      "english": "Yuuu... your palm is warm, though sitting still this long will flatten my hair wa...",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 lifted_known_hold"
     },
@@ -574844,9 +574844,9 @@
         "lifted_known_hold"
       ],
       "variant": "timid",
-      "japanese": "むきゅー、 ずっと たかくて すべりそうだよ…",
-      "chinese": "姆啾，先森一直不放窝，窝怕滑下去惹哇……",
-      "english": "Mukyuu, staying up so high makes me scared I'll slip…",
+      "japanese": "むきゅー、 せんせい ずっと はなさない、 おうち に かえりたいよ…",
+      "chinese": "姆啾，先森一直不放窝，窝想回窝歇着惹哇……",
+      "english": "Mukyu, you still haven't let go—I want to go back to my nest wa...",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 lifted_known_hold"
     },
@@ -574874,9 +574874,9 @@
         "lifted_known_hold"
       ],
       "variant": "timid",
-      "japanese": "みょん、 ころがって いたくならないよう じっとしてるの。",
-      "chinese": "咪呦，窝不敢乱动，怕滚下去摔疼。",
-      "english": "Miyo, sitting super still so I don't roll off and go bonk.",
+      "japanese": "みょん、 ずっと はさまれて くすぐったいよ、 はなして ほしいの。",
+      "chinese": "咪呦，被捧这么久好痒痒，想下去跑两圈啦。",
+      "english": "Myon, being held this long tickles, I want to run around.",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 lifted_known_hold"
     },
@@ -574889,9 +574889,9 @@
         "lifted_known_hold"
       ],
       "variant": "timid",
-      "japanese": "ちーんぽ… しってる てでも ずっと たかいと そわそわ するよ。",
-      "chinese": "金寶……虽然是熟手，一直停在半空还是觉得腿软软的。",
-      "english": "Kinbao… even a familiar hand starts to feel wobbly after this long.",
+      "japanese": "ちーんぽ… しってる てでも ずっと もたれると そわそわ するよ。",
+      "chinese": "金寶……虽然是熟手，一直被捧着不动还是有点憋闷。",
+      "english": "Chinpo... even in familiar hands, staying still this long makes me fidgety.",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 lifted_known_hold"
     },
@@ -575244,9 +575244,9 @@
         "lifted_known_hold"
       ],
       "variant": "careful",
-      "japanese": "ゆーう、 あしもと みて、 ころばないでね。",
-      "chinese": "油呜，熟先森看脚下，别绊倒摔窝捏。",
-      "english": "Yuu, watch your step so we don't tumble!",
+      "japanese": "ゆう、 じゅんばん まち みたい だね、 そろそろ おともだち の とこ いきたいよ。",
+      "chinese": "油呜，熟先森别忘了窝哟，窝一会儿还想找小伙伴玩捏。",
+      "english": "Yuu, don't forget about me—I still want to go play with my friends.",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 lifted_known_hold"
     },
@@ -575342,9 +575342,9 @@
         "lifted_known_hold"
       ],
       "variant": "careful",
-      "japanese": "むきゅー、 てが すべりやすく なるから、 もちなおして おくと あんぜんわ。",
-      "chinese": "姆啾，掌心久持易出汗发滑，建议先稍加调整指位再继续哇。",
-      "english": "Mukyuu, palms can get slick after a long hold—worth readjusting your fingers safely.",
+      "japanese": "むきゅー、 まだ つかむなら、 ほん の そば に おいて おいて ほしいわ。",
+      "chinese": "姆啾，掌心久持不如放回书堆旁吧，帕秋莉还想静静看一会儿哇。",
+      "english": "Mukyu, rather than holding me longer, I'd prefer to be set down beside my books wa.",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 lifted_known_hold"
     },
@@ -575371,9 +575371,9 @@
         "lifted_known_hold"
       ],
       "variant": "careful",
-      "japanese": "みょん、 きゅうに かがまないでね、 まえへ ころがりそうだよ。",
-      "chinese": "咪呦，一直悬在半空的话，别突然弯腰呀，不然油会滚出来。",
-      "english": "Miyo, try not to bend forward suddenly or I might roll right out!",
+      "japanese": "みょん、 ながく もつなら ひとこと いってね、 じゅんびが あるよ。",
+      "chinese": "咪呦，要是还打算捧着的话先说一声，油还有巡逻呢。",
+      "english": "Myon, let me know if you'll keep carrying me—I have patrols to do.",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 lifted_known_hold"
     },
@@ -576974,8 +576974,8 @@
       ],
       "variant": "polite",
       "japanese": "ゆ、 そっと おろして くれて ありがとぜ。",
-      "chinese": "油，谢谢先森没摔着窝嗒杰。",
-      "english": "Yuu, thanks for not dropping me, da ze.",
+      "chinese": "油，谢谢先森轻轻放下窝嗒杰。",
+      "english": "Yuu, thanks for setting me down gently daze.",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 lifted_put_down"
     },
@@ -577173,9 +577173,9 @@
         "lifted_put_down"
       ],
       "variant": "timid",
-      "japanese": "ゆーうう、 もう たかく ないね、 こわかったよぉ…",
-      "chinese": "油呜呜，窝终于不用飘高高了，吓哭哭捏……",
-      "english": "Yuuu, not up high anymore—that was so scary…",
+      "japanese": "ゆーうう、 やっと しらない て から はなれたよ、 びっくり したよぉ…",
+      "chinese": "油呜呜，窝终于离开陌生手手啦，刚才吓哭哭捏……",
+      "english": "Yuuu, finally free from that strange hand, that really startled me...",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 lifted_put_down"
     },
@@ -577201,9 +577201,9 @@
         "lifted_put_down"
       ],
       "variant": "timid",
-      "japanese": "ゆーうう、 たかくて こわかったよ、 もう いやだぜ…",
-      "chinese": "油呜呜，刚才好高好吓窝，不想再飞惹杰……",
-      "english": "Yuuu, way too high and scary—no more flying, da ze…",
+      "japanese": "ゆーうう、 さっき の ひと びっくり したよ、 もう つかまえない で ぜ…",
+      "chinese": "油呜呜，刚才突然被抓吓窝一跳，别再乱抓窝惹杰……",
+      "english": "Yuuu, that sudden grab startled me—don't catch me like that again ze...",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 lifted_put_down"
     },
@@ -577257,9 +577257,9 @@
         "lifted_put_down"
       ],
       "variant": "timid",
-      "japanese": "むきゅーう、 もう もちあげないで、 こわいよぉ…",
-      "chinese": "姆啾呜，窝抱紧自己，不要再举高高惹哇……",
-      "english": "Mukyuu, don't pick me up again—that was scary…",
+      "japanese": "むきゅーう、 もう しらない て に つかまりたくない よぉ…",
+      "chinese": "姆啾呜，窝抱紧自己，不要再被陌生先森抓着不放惹哇……",
+      "english": "Mukyuu, I'm hugging myself—don't want to be grabbed like that again wa...",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 lifted_put_down"
     },
@@ -577302,9 +577302,9 @@
         "lifted_put_down"
       ],
       "variant": "timid",
-      "japanese": "ちーんぽ… やっと おりた、 おちるかと おもって ひやひや したよ。",
-      "chinese": "金寶……总算放下来啦，刚才每晃一下油都以为要摔扁了。",
-      "english": "Kinbao… finally down—every wobble up there had me bracing for a splat.",
+      "japanese": "ちーんぽ… やっと おりた、 しらない て に ずっと いられて ひやひや したよ。",
+      "chinese": "金寶……总算放下来啦，一直待在陌生人手里可把油急坏了。",
+      "english": "Chinpo... finally down, being stuck in a stranger's hand had me on edge.",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 lifted_put_down"
     },
@@ -577927,9 +577927,9 @@
         "lifted_put_down"
       ],
       "variant": "careful",
-      "japanese": "ゆ、 ころばないように ゆっくり うごくわ。",
-      "chinese": "油，落地先站稳，别摔跟头惹哇。",
-      "english": "Yuu, steady first so I don't tumble!",
+      "japanese": "ゆ、 かみが みだれて ないか なおして みるわ。",
+      "chinese": "油，落地先理理头发先森，有没有弄乱惹哇。",
+      "english": "Yuu, let me tidy Mr. Hair now that I'm down wa.",
       "origin": "project-original",
       "basis": "project-original; wp-reasons-lines-1227 lifted_put_down"
     },

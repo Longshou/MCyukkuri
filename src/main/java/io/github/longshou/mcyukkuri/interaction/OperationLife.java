@@ -247,6 +247,7 @@ public final class OperationLife {
     private void squeeze(){
         // What it still showed about being lifted ends under the pressing hand.
         entity.cancelReaction(); // a squeeze shows at once, whatever face was held before
+        skyLeft=0;
         pose=Pose.GRIP;squeezeTicks=0;squeezed=true;
         entity.syncOperation(pose.name(),0);
         if (operator != null) io.github.longshou.mcyukkuri.perception.PersonAwareness.noteSawMistreatment(entity, operator, io.github.longshou.mcyukkuri.perception.Cue.HELD_CRY);
@@ -423,9 +424,9 @@ public final class OperationLife {
     boolean perform(Player player,CareAction action){
         // False when a scold arrived inside its cooldown: the pet still answers on screen, but nothing lasting is taught again.
         boolean statApplied=true;
-        // Asleep, fainted, dazed or out of its senses it does not feel itself leave the ground; read before the hand wakes it.
-        boolean aware=action==CareAction.LIFT&&!entity.life().isSleeping()&&!entity.life().groggy()&&entity.life().drugSleep()==0
-                &&!entity.coldStiff()&&!entity.mind().active()&&!overcome();
+        // Only a body that cannot answer (dead, dying, asleep, unconscious/dazed, frozen, broken mind) skips the fixed flying reflex.
+        boolean aware=action==CareAction.LIFT&&OperationRules.canFlyReflex(entity.isAlive(),entity.body().dying(),
+                entity.life().isSleeping(),entity.life().groggy(),entity.life().drugSleep()>0,entity.coldStiff(),entity.mind().active());
         boolean done=switch(action){
             case COLD -> {
                 // A scold loud enough to wake a sleeper wakes it with its own face; a tired, deep, timid or young sleeper stays groggy before the scold lands.
@@ -609,28 +610,22 @@ public final class OperationLife {
         return done;
     }
     /**
-     * The first moments off the ground, at every age, wild or pet: wide-eyed and looking about, feeding neither mood nor bond. It is an
-     * ordinary reaction in the shared order: what already holds the face above it keeps it, and the answer comes at once instead.
+     * Fixed reflex of the kind on lift: whatever its mood, temper, fear, pain or holder, it beams and shouts "like flying in the sky"
+     * for about two seconds (shorter on an immediate re-lift), reading no mood and changing none. A full mouth keeps cheeks shut and muffles.
      */
     private void fly(Player player){
         long since=heldAt<0?-1:entity.level().getGameTime()-heldAt;
         var p=entity.life().personality();
         int ticks=OperationRules.skyTicks(since,p.selfControl(),p.intelligence());
-        // The lift is the hand's act, whoever's hand it is: its line is not lost to what the body has just said.
+        boolean muffled=entity.mouthObstructed();
+        String face=OperationRules.flyFace(muffled);
+        var clip=muffled?YukkuriAction.LOOK_AROUND:YukkuriAction.JOY_HOP;
+        // The lift is the hand's act, whoever's hand it is: its shout cuts prior lines and ignores gaps/chorus.
         entity.ownerAction();
-        if(!entity.showReaction(YukkuriAction.LOOK_AROUND,"curious","airborne",ticks,FaceRules.Tier.MEDIUM)){
-            takenUp(player);
-            return;
-        }
+        entity.reflexReaction(clip,face,"airborne",ticks);
         skyLeft=ticks;
-        GameplayLog.event(entity,"interaction","flying; actor={} ticks={} since_held={}",operator,ticks,since);
-    }
-    /** Pain, a fresh blow, tears, grief or panic: what such a body feels comes before any wonder. */
-    private boolean overcome(){
-        var feeling=entity.mind().feeling();
-        return entity.hurtTime>0||entity.body().dying()||entity.body().condition().needsPainExpression()||entity.isPanicking()
-                ||entity.fleeing()||entity.grieving()||feeling.terrified()||feeling.kind()==EmotionCourse.Kind.GRIEF&&!feeling.fading()
-                ||FaceRules.Mood.of(entity.presentedFace())==FaceRules.Mood.SAD;
+        GameplayLog.event(entity,"interaction","flying; actor={} ticks={} since_held={} face={} clip={} muffled={}",
+                operator,ticks,since,face,clip.id(),muffled);
     }
     /** The wonder leaves the face at once; whatever the body feels, or the hand has since done to it, shows. */
     private void endWonder(){
@@ -939,7 +934,6 @@ public final class OperationLife {
             if(elapsed==1&&(pose==Pose.LIFT||pose==Pose.GRIP))
                 entity.mind().senseStimulus(pose==Pose.GRIP?0.80f:liftWarmed?0.45f:0.72f, 0.90f, false,
                         pose==Pose.GRIP?"squeezed":"sudden_lift", "handling", 120L);
-            if(skyLeft>0&&overcome())endWonder();
             if(skyLeft>0&&--skyLeft==0){
                 if(entity.reactingTo("airborne"))entity.cancelReaction();
                 // A hand that is squeezing by now has its own answer; otherwise the lift gets the one it is owed.
