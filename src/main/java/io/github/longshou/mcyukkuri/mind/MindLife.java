@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.mind;
 
+import io.github.longshou.mcyukkuri.social.TreasureUrge;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
@@ -637,6 +638,7 @@ public final class MindLife {
         if (comforted()) pulls.positive(COMFORT).soothing();
         if (life.isSleeping()) pulls.soothing();
         var p = life.personality();
+        pulls.content(TreasureUrge.content(entity.treasure().count(), p.temperament().attached()));
         mood.advance(pulls, new MindMood.Traits(p.boldness(), p.selfControl(), p.attachment(), p.friendliness(), unease, entity.isBaby(),
                 entity.getUUID().hashCode()));
         // Bands outside every resting point (-0.2..0.2), so a body at rest never flickers between two.
