@@ -4740,45 +4740,47 @@ def _sr_bay(cx):
     ]
 
 
-def _sr_squeeze_phase(t0, cx, role):
-    """First-person friendly sequence: cut into bay -> lift -> tilt gaze onto held body -> 32t squeeze (no 40t dmg) -> 32t rebound -> gentle put-down."""
+def _sr_squeeze_phase(t0, cx, role, look_y):
+    """First-person friendly sequence: cut into bay -> lift -> tilt gaze onto held body -> 30t squeeze (no 40t dmg) -> 32t rebound -> gentle put-down."""
     target = sel(role)
     return [
         (t0, f'execute positioned ~{cx - 1.5} ~0 ~0 run yukkuri scenario tool_operator move'),
         (t0 + 2, f'yukkuri scenario tool_operator look {target}'),
         (t0 + 4, f'yukkuri scenario care_click {target} lift'),
-        # FirstPersonDirector wheel takes ~30-35t; tilt gaze down ~32 deg onto the held body once wheel closes (chin to hat tip inside FOV).
-        (t0 + 46, f'execute positioned ~{cx + 0.5} ~0.37 ~0 run yukkuri scenario tool_operator look_pos'),
-        (t0 + 58, f'yukkuri scenario care_click {target} hand_squeeze'),
-        (t0 + 90, f'yukkuri scenario care_click {target} hand_ease'),
-        (t0 + 122, f'execute positioned ~{cx} ~0 ~0 run yukkuri scenario tool_operator look_pos'),
-        (t0 + 124, f'yukkuri scenario care_click {target} hand_end'),
+        # FirstPersonDirector wheel takes ~30-35t; tilt gaze onto the held body once wheel closes (chin to ribbon/hat tip inside FOV).
+        (t0 + 48, f'execute positioned ~{cx + 0.5} ~{look_y} ~0 run yukkuri scenario tool_operator look_pos'),
+        (t0 + 60, f'yukkuri scenario care_click {target} hand_squeeze'),
+        (t0 + 94, f'yukkuri scenario care_click {target} hand_ease'),
+        (t0 + 124, f'execute positioned ~{cx} ~0 ~0 run yukkuri scenario tool_operator look_pos'),
+        (t0 + 126, f'yukkuri scenario care_click {target} hand_end'),
     ]
 
 
+_sr_roll_spawn = yk('marisa', 17.2, -0.5, 'sr_roll', dy=1.0625, uuid=uid('squeeze_roll', 'roll'), stage='adult', label='成体·推滚', yaw=90,
+                    boldness=30, attachment=90, intelligence=60, self_control=90, extra=_CALM)
+
 _sr_cmds = [
     (1, 'yukkuri scenario tool_operator enter'),
-    *_owner_assign('sr_baby', 'sr_teen', 'sr_grown', 'sr_roll'),
-    # Park sr_roll on the raised carpet platform before Bay 1 so she never steps off the drop while waiting her turn.
-    (15, 'execute positioned ~15.7 ~1.0 ~-0.5 run yukkuri scenario tool_operator move'),
-    (17, f'yukkuri scenario tool_operator look {sel("sr_roll")}'),
-    (19, f'yukkuri scenario care_click {sel("sr_roll")} cmd_stay'),
+    *_owner_assign('sr_baby', 'sr_teen', 'sr_grown'),
     # Bays 1-3: baby (<0.42 top/bottom grip), half-grown (>=0.42 side clamp), grown Marisa with hat (>=0.42 side clamp).
-    *_sr_squeeze_phase(55, -18, 'sr_baby'),
-    *_sr_squeeze_phase(200, -6, 'sr_teen'),
-    *_sr_squeeze_phase(345, 6, 'sr_grown'),
-    # Bay 4: dedicated calm Marisa on a carpeted drop course (roughness=0, zero hurt before the brick wall at x=21).
-    (490, 'execute positioned ~15.7 ~1.0 ~-0.5 run yukkuri scenario tool_operator move'),
-    (492, f'yukkuri scenario tool_operator look {sel("sr_roll")}'),
-    (495, f'yukkuri scenario care_click {sel("sr_roll")} wheel_lay_down'),
+    # No cmd_stay queued ahead of Bay 1 so FirstPersonDirector executes every wheel/squeeze cleanly on schedule.
+    *_sr_squeeze_phase(20, -18, 'sr_baby', 0.28),
+    *_sr_squeeze_phase(170, -6, 'sr_teen', 0.72),
+    *_sr_squeeze_phase(320, 6, 'sr_grown', 0.85),
+    # Bay 4: spawn a fresh calm Marisa directly on the carpeted drop platform (roughness=0, zero hurt before the brick wall at x=21).
+    # FREE wheel carries lay_down directly, so no owner_at teleport is needed.
+    (462, _sr_roll_spawn),
+    (465, 'execute positioned ~15.7 ~1.0 ~-0.5 run yukkuri scenario tool_operator move'),
+    (467, f'yukkuri scenario tool_operator look {sel("sr_roll")}'),
+    (470, f'yukkuri scenario care_click {sel("sr_roll")} wheel_lay_down'),
     # Once supine (locked on anchor facing west), step just south-west so push rolls straight east (+X) while seeing the course side-on.
-    (540, 'execute positioned ~16.8 ~1.0 ~2.0 run yukkuri scenario tool_operator move'),
-    (542, f'yukkuri scenario tool_operator look {sel("sr_roll")}'),
-    (560, f'yukkuri scenario care_click {sel("sr_roll")} wheel_lay_down'),
-    # After wheel closes (~t=590) and roll begins, step to the close south-side viewpoint watching drop, brick wall stop and upright settle.
-    (602, 'execute positioned ~18.8 ~0.0 ~2.6 run yukkuri scenario tool_operator move'),
-    (604, 'execute positioned ~18.9 ~0.6 ~-0.5 run yukkuri scenario tool_operator look_pos'),
-    (715, 'yukkuri scenario tool_operator leave'),
+    (515, 'execute positioned ~16.8 ~1.0 ~2.0 run yukkuri scenario tool_operator move'),
+    (517, f'yukkuri scenario tool_operator look {sel("sr_roll")}'),
+    (535, f'yukkuri scenario care_click {sel("sr_roll")} wheel_lay_down'),
+    # After wheel closes (~t=565) and roll begins, step to the close south-side viewpoint watching drop, brick wall stop and upright settle.
+    (577, 'execute positioned ~18.8 ~0.0 ~2.6 run yukkuri scenario tool_operator move'),
+    (579, 'execute positioned ~18.9 ~0.6 ~-0.5 run yukkuri scenario tool_operator look_pos'),
+    (690, 'yukkuri scenario tool_operator leave'),
 ]
 
 
@@ -4820,11 +4822,9 @@ add('squeeze_roll', 'meadow', '按体型捏形变与按倒推滚：幼体上下�
            boldness=30, attachment=90, intelligence=60, self_control=90, extra=_CALM),
         yk('marisa', 6.0, 0.0, 'sr_grown', uuid=uid('squeeze_roll', 'grown'), stage='adult', label='成体·夹形变', yaw=90,
            boldness=30, attachment=90, intelligence=60, self_control=90, extra=_CALM),
-        yk('marisa', 17.2, -0.5, 'sr_roll', dy=1.0625, uuid=uid('squeeze_roll', 'roll'), stage='adult', label='成体·推滚', yaw=90,
-           boldness=30, attachment=90, intelligence=60, self_control=90, extra=_CALM),
-        *own('sr_baby'), *own('sr_teen'), *own('sr_grown'), *own('sr_roll')],
+        *own('sr_baby'), *own('sr_teen'), *own('sr_grown')],
     env=DAY, vantage=(18.9, 2.8, 180, 10, 1.45),
-    smoke=dict(ticks=740, commands=_sr_cmds, verify=_squeeze_roll_check,
+    smoke=dict(ticks=710, commands=_sr_cmds, verify=_squeeze_roll_check,
                expect=[r'\[interaction\][^\n]*squeeze started;',
                        r'\[interaction\][^\n]*squeeze eased;',
                        rf'\[interaction\][^\n]*uuid={_sr_roll} [^\n]*roll started; [^\n]*from_supine=true [^\n]*start_angle=90\b',
