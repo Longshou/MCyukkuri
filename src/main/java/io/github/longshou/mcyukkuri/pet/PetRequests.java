@@ -237,7 +237,7 @@ public final class PetRequests {
             case WALK -> walked >= WALK_METERS ? Closure.GIVEN : null;
             case SNACK -> null; // answered by the sweet itself (PetCare.snackEaten)
             case TOILET -> !animal.pet().care().swaddled() ? Closure.GIVEN : !life.wrapAsking() ? Closure.MET : null;
-            case UNCOAT -> !animal.pet().care().raincoated() ? Closure.GIVEN : !animal.pet().care().raincoatBirthAsking() ? Closure.MET : null;
+            case UNCOAT -> !animal.pet().care().raincoated() || !animal.pet().care().raincoatBirthAsking() ? Closure.MET : null;
         };
     }
 
@@ -350,28 +350,26 @@ public final class PetRequests {
                 kind,nearbyOwner.getUUID(),ignoredNear,sulked,stressBefore,pet.stress());
     }
 
-    /** Urgent pre-birth plea while wearing a raincoat: opens or re-voices UNCOAT without waiting behind casual cooldowns. */
+    /**
+     * Urgent pre-birth plea while wearing a raincoat: follows pauses (busy/rules/lessons/sleep/panic) and never
+     * overwrites another open request; counts toward daily totals via {@link #start(Kind, Player)}. Because live birth
+     * is imminent, opening skips the casual {@link #COOLDOWN} and {@link #PER_DAY}/{@link #PER_OWNER} caps.
+     */
     public void askUncoat() {
         var pet = animal.pet();
-        if (!pet.isPet() || !pet.care().raincoatBirthAsking() || animal.life().isSleeping() || animal.isPanicking()) return;
+        if (!pet.isPet() || !pet.care().raincoatBirthAsking() || pet.busy() || pet.lessons().awaitingFeedback()
+                || pet.care().habitWindow() || pet.conscience().answeringRule() || animal.duty().holds(Duty.Kind.RULES)
+                || animal.life().isSleeping() || animal.isPanicking()) return;
         var owner = ownerNear();
         if (owner == null) return;
-        relieved(Kind.UNCOAT);
         if (pending == Kind.UNCOAT) {
             left = LIFETIME;
             voice(Kind.UNCOAT);
             return;
         }
-        if (pending != null) clear();
-        if (!voice(Kind.UNCOAT)) return;
-        pending = Kind.UNCOAT;
-        left = LIFETIME;
-        lastAt = animal.level().getGameTime();
-        if ((hinted & 1 << Kind.UNCOAT.ordinal()) == 0) {
-            hinted |= 1 << Kind.UNCOAT.ordinal();
-            owner.displayClientMessage(Component.translatable("pet.mcyukkuri.request.uncoat", animal.getDisplayName()), true);
-        }
-        GameplayLog.event(animal, "request", "started kind=UNCOAT owner={} raincoat=true", owner.getUUID());
+        if (pending != null) return;
+        relieved(Kind.UNCOAT);
+        start(Kind.UNCOAT, owner);
     }
 
     /** "Ask how it is" with a request open: the pet says it again. Returns whether there was one. */

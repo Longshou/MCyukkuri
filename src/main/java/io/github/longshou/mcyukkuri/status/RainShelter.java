@@ -47,6 +47,23 @@ public final class RainShelter {
         return (int) Math.max(1, Math.round((3.0 + 3.0 * hunger) * healthFactor * (storm ? 0.5 : 1.0)));
     }
 
+    /**
+     * Rain cost for a body weighing one sweep step outdoors based on how wet it would really get ({@code wetPerSecond}):
+     * 0 when nothing wets it (sheltered or raincoated), otherwise positive cost (or {@link Double#POSITIVE_INFINITY}
+     * when staying dry beats the risk). Matches wp-migrate-1227's weighing slot.
+     */
+    public static double forageRainCost(float nutrition, float wetness, float healthRatio, int boldness,
+                                        boolean storm, double distance, float wetPerSecond) {
+        if (wetPerSecond <= 0f) return 0.0;
+        float limit = dashWetLimit(nutrition, healthRatio, storm);
+        if (limit <= 0f || wetness >= limit || storm && healthRatio < 0.5f) return Double.POSITIVE_INFINITY;
+        double hunger = Math.clamp((DRY_NUTRITION - nutrition) / DRY_NUTRITION, 0.0, 1.0);
+        double bold = Math.clamp(boldness / 100.0, 0.0, 1.0);
+        double urgency = hunger * (0.65 + 0.55 * bold);
+        double cost = (storm ? 0.45 : 0.20) + 0.45 * Math.clamp(wetness / limit, 0.0, 1.0) + 0.05 * Math.max(0.0, distance);
+        return urgency >= cost ? cost : Double.POSITIVE_INFINITY;
+    }
+
     /** Whether taking cover is urgent right now: always when fed or wet past dash limit, hurt, or in a storm. */
     public static boolean coverUrgent(float wetness, float tolerance, float healthRatio, boolean storm, float nutrition) {
         if (nutrition >= DRY_NUTRITION) return true;

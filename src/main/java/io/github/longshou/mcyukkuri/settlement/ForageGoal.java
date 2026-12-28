@@ -370,7 +370,7 @@ public final class ForageGoal extends DriveGoal {
     private boolean crossesRain(@Nullable Path route) {
         if (route == null) return false;
         for (int i = 0; i < route.getNodeCount(); i++) {
-            if (Sky.rainOnStand(entity, route.getNodePos(i))) return true;
+            if (Sky.wetsStand(entity, route.getNodePos(i))) return true;
         }
         return false;
     }
@@ -398,7 +398,7 @@ public final class ForageGoal extends DriveGoal {
             for (var pos : ForageThreat.plantSites(entity, found).toList()) {
                 var at = diet().stand(entity, pos);
                 if (at == null) continue;
-                if (!Sky.rainOnStand(entity, at)) dry.add(pos);
+                if (!Sky.wetsStand(entity, at)) dry.add(pos);
                 else if (allowDash && centre.distSqr(at) <= dashRange * dashRange) exposed.add(pos);
             }
             dryCount = dry.size();
@@ -468,7 +468,7 @@ public final class ForageGoal extends DriveGoal {
         }
         if (target != null && (!edible(target) || ForageThreat.threatZone(entity, target)
                 || level().isRaining() && !allowDash(dashRange()) && stand != null
-                && (Sky.rainOnStand(entity, stand) || crossesRain(entity.getNavigation().getPath())))) {
+                && (Sky.wetsStand(entity, stand) || crossesRain(entity.getNavigation().getPath())))) {
             target = null;
             stand = null;
             targetWalk.stop();
@@ -509,7 +509,13 @@ public final class ForageGoal extends DriveGoal {
                             || !WeatherReaction.allowsStep(entity,BlockPos.containing(point))
                             || !entity.family().allowsForageWalk(point)) { refused[1]++; continue; }
                     var candidate = BlockPos.containing(point);
-                    if (level().isRaining() && Sky.rainOnStand(entity, candidate)) { refused[1]++; continue; }
+                    if (level().isRaining() && Sky.wetsStand(entity, candidate)) {
+                        double dist = Math.sqrt(entity.blockPosition().distSqr(candidate));
+                        double rainCost = RainShelter.forageRainCost(entity.life().nutrition(), entity.life().wetness(),
+                                entity.body().healthRatio(), entity.life().personality().boldness(), level().isThundering(),
+                                dist, entity.life().rainWetGain());
+                        if (!Double.isFinite(rainCost)) { refused[1]++; continue; }
+                    }
                     if (ForageThreat.threatZone(entity, candidate)) { refused[2]++; continue; }
                     if (entity.life().reachableAndBack(candidate) && entity.life().navigate(candidate,searchSpeed(),false)) { searchSpot = candidate; break; }
                     refused[3]++;

@@ -18,6 +18,11 @@ public final class RaincoatRules {
 
     private RaincoatRules() {}
 
+    /** Whether a pair (or single subject when {@code partnerRaincoated} is false) may mate or conceive while wearing a raincoat. */
+    public static boolean canMate(boolean selfRaincoated, boolean partnerRaincoated) {
+        return !selfRaincoated && !partnerRaincoated;
+    }
+
     /** Refusal key for putting a raincoat on, or null when it may be worn. */
     public static String canWear(boolean grown, boolean swaddled, boolean raincoated, boolean notCalm) {
         if (raincoated) return "already";

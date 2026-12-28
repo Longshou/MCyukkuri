@@ -233,7 +233,7 @@ final class CareWearRenderer {
     static boolean prepareClearance(YukkuriModel model, int wear) {
         boolean coat = (wear & RAINCOAT) != 0, cloth = !coat && (wear & SWADDLE) != 0, leaf = !coat && !cloth && (wear & LEAF_WORN) != 0 && (wear & LEAF_OPEN) == 0;
         if (!coat && !cloth && !leaf) return false;
-        float[] pts = model.posedWear(wear, coat || cloth);
+        float[] pts = model.posedWear(wear, coat);
         int body = model.wearBodyLength();
         float[] frame = body < 9 ? null : frame(pts, body);
         if (frame == null) return false;

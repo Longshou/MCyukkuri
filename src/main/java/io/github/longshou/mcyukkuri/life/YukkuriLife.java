@@ -1567,9 +1567,13 @@ public final class YukkuriLife {
     public boolean wetPastTolerance() {
         return wetness >= RainShelter.tolerance(personality.boldness(), personality.intelligence());
     }
+    /** Wetness gained per second from rain reaching the skin (0 while wearing a raincoat). */
+    public float rainWetGain() {
+        return entity.pet().care().raincoated() ? 0f : entity.subspecies().waterGain(3);
+    }
     /** The one shared question for every body: does rain fall on this body's skin (whole footprint, hat height, leaking shelter; blocked by a raincoat)? */
     public boolean rainOnBody() {
-        return !entity.pet().care().raincoated() && Sky.rainOn(entity);
+        return rainWetGain() > 0f && Sky.rainOn(entity);
     }
 
     ServerLevel level() { return (ServerLevel)entity.level(); }
@@ -1676,7 +1680,7 @@ public final class YukkuriLife {
         if (++hygieneTicks >= YukkuriConfig.HYGIENE_INTERVAL.get()) { hygieneTicks = 0; hygiene = Math.max(0, hygiene - 1); }
         if (ageTicks % 20 == 0) {
             if (entity.isInWaterOrBubble()) wetness = Math.min(100, wetness + entity.subspecies().waterGain(8));
-            else if (rainOnBody()) wetness = Math.min(100, wetness + entity.subspecies().waterGain(3));
+            else if (rainOnBody()) wetness = Math.min(100, wetness + rainWetGain());
             else wetness = Math.max(0, wetness - 3);
             if (!entity.isInWaterOrBubble() && wetness >= YukkuriConfig.WET_DAMAGE_THRESHOLD.get() && ageTicks % 100 == 0) {
                 float before = entity.getHealth();

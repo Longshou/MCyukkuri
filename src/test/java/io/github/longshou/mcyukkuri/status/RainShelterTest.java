@@ -62,4 +62,13 @@ class RainShelterTest {
         assertTrue(RainShelter.preparesForStorm(true, 75, true, 40f));
         assertFalse(RainShelter.preparesForStorm(true, 75, true, 80f));
     }
+
+    @Test void forageRainCostFollowsActualWettingAndIsZeroWhenDryOrCoated() {
+        assertEquals(0.0, RainShelter.forageRainCost(90f, 0f, 1.0f, 20, false, 10.0, 0f), 1e-9);
+        assertEquals(0.0, RainShelter.forageRainCost(90f, 80f, 0.3f, 10, true, 12.0, 0f), 1e-9);
+        assertEquals(Double.POSITIVE_INFINITY, RainShelter.forageRainCost(90f, 0f, 1.0f, 50, false, 4.0, 3f));
+        assertEquals(Double.POSITIVE_INFINITY, RainShelter.forageRainCost(15f, 40f, 1.0f, 80, false, 2.0, 3f));
+        double hungryStep = RainShelter.forageRainCost(5f, 0f, 1.0f, 80, false, 2.0, 3f);
+        assertTrue(Double.isFinite(hungryStep) && hungryStep > 0.0);
+    }
 }

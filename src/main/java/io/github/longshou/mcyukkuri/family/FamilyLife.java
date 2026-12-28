@@ -1700,6 +1700,7 @@ public final class FamilyLife {
         return !entity.level().isClientSide && entity.status().identity().canConceive() && entity.isAlive() && !entity.inert() && adult() && !sterile() && !elder()
                 && !entity.body().dying() && entity.body().coreIntact()
                 && !entity.profile().houseBody() && !entity.profile().dangerToYukkuri()
+                && FamilyData.mateWearRefusal(entity, null) == null
                 && gestation==null && recovery==0 && !awaitingLanding && !birthDuty();
     }
     /** The victim's own side of an aftermath (its deciding pass): it carries the recorded STEM brood, and is hurt and frightened by it. The source gains no partner or care role. */
@@ -1759,6 +1760,7 @@ public final class FamilyLife {
                 &&entity.life().nutrition()>=65&&entity.life().energy()>=50&&entity.life().hygiene()>=40
                 &&entity.getHealth()>=entity.getMaxHealth()*.8&&entity.body().condition().readyForReproduction()
                 &&!entity.conditions().blocksConception()
+                &&FamilyData.mateWearRefusal(entity,null)==null
                 &&nestStand()!=null;
     }
     public void partnerConceived(UUID other) {

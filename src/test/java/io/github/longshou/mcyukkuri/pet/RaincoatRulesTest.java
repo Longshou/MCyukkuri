@@ -62,4 +62,11 @@ class RaincoatRulesTest {
         assertEquals(1f, RaincoatRules.crushDamage(2f, 2f));
         assertEquals(0f, RaincoatRules.crushDamage(1f, 4f));
     }
+
+    @Test void matingIsBlockedWheneverEitherPartnerWearsRaincoat() {
+        assertTrue(RaincoatRules.canMate(false, false));
+        assertFalse(RaincoatRules.canMate(true, false));
+        assertFalse(RaincoatRules.canMate(false, true));
+        assertFalse(RaincoatRules.canMate(true, true));
+    }
 }

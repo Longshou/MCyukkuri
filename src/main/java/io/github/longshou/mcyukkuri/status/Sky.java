@@ -123,6 +123,11 @@ public enum Sky {
         return level.isRaining() && open(level, pos).wet() && !standCovered(y, pos);
     }
 
+    /** True when standing at {@code pos} would actually add wetness to {@code y} (rain falls there and nothing worn sheds it). */
+    public static boolean wetsStand(YukkuriEntity y, BlockPos pos) {
+        return y.life().rainWetGain() > 0f && rainOnStand(y, pos);
+    }
+
     /** What falls on this body right now, keeping snow detection consistent with {@link #at}. */
     public static Sky atBody(YukkuriEntity y) {
         if (rainOn(y)) {
