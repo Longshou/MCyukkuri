@@ -176,6 +176,12 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
         int startDir = (probeRound++ * 2) & 7;
         boolean sawReachableOpen = false;
         BlockPos foundExit = null;
+        if (inside) {
+            var home = entity.habitat().shelter();
+            if (home != null && home.contains(here) && entity.life().reachable(home.entrance(), false)) {
+                foundExit = home.entrance();
+            }
+        }
         List<BlockPos> blockedAims = new ArrayList<>();
         BlockPos deepBlocked = null;
         int tested = 0;
