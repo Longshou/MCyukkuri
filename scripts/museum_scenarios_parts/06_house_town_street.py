@@ -4070,28 +4070,102 @@ add('wheel_gripped', 'town', '拿在手里捏、按倒与滚动', '拿在手里�
 _carried_cmds = [(1, 'yukkuri scenario tool_operator enter'), (2, 'yukkuri scenario house_reset'),
                  (10, f'yukkuri scenario owner_at {_wheel_pet} watch'),
                  (30, f'yukkuri scenario care_click {_wheel_pet} lift'),
-                 (45, f'yukkuri scenario wheel_open {_wheel_pet}'),
-                 (55, f'yukkuri scenario care_click {_wheel_pet} praise'),
-                 (80, f'yukkuri scenario care_click {_wheel_pet} hand_stroke'),
-                 (105, f'yukkuri scenario care_click {_wheel_pet} cold'),
-                 (115, f'yukkuri scenario wheel_open {_wheel_pet}'),
+                 # The first two seconds in the air are left alone: it flies, then takes the hand for what it is.
+                 (90, f'yukkuri scenario wheel_open {_wheel_pet}'),
+                 (100, f'yukkuri scenario care_click {_wheel_pet} praise'),
+                 (125, f'yukkuri scenario care_click {_wheel_pet} hand_stroke'),
+                 (150, f'yukkuri scenario care_click {_wheel_pet} cold'),
+                 (160, f'yukkuri scenario wheel_open {_wheel_pet}'),
                  # Far past the eight seconds a lift once lasted: only the hand ends it.
                  (430, f'yukkuri scenario care_click {_wheel_pet} hand_end'),
                  (480, 'yukkuri scenario tool_operator leave')]
+def _flew_first(window, uid_s):
+    """The relationship answer to a lift (the owner's beat, or a newcomer's) comes only once the logged flight is over."""
+    flying = re.search(rf'\[interaction\][^\n]*uuid={uid_s} t=(\d+)[^\n]* flying; actor=\S+ ticks=(\d+) ', window)
+    if not flying:
+        return 'never flew when lifted'
+    start, ticks = int(flying[1]), int(flying[2])
+    beat = re.search(rf'uuid={uid_s} t=(\d+)[^\n]* (?:owner_hand moment=picked_up |beat=newcomer_lift_)', window[flying.end():])
+    # The flight's first tick is the body's own tick of the lift itself.
+    if not beat or int(beat[1]) - start < ticks - 1:
+        return f'the answer to the lift must follow the {ticks} ticks of flight, got {beat and int(beat[1]) - start}'
+    return None
+
+
+def _wheel_carried_check(window):
+    return _flew_first(window, _uuid_text('wheel_carried', 'wheel_pet'))
+
+
 add('wheel_carried', 'town', '拿在手里：抚摸、夸、骂，右键才放下', '拿在手里：抚摸、夸、骂，右键才放下',
-    '互动轮盘选「拿起来」，灵梦就在你手里，屏幕下方写着怎么放下。轻点左键抚摸它，轮盘里夸它、骂它，它都还在你手里；多久都不会自己掉，按右键才放到你看着的地方。',
+    '互动轮盘选「拿起来」，灵梦就在你手里，头两秒睁大眼睛东张西望说“好像在天上飞”，之后才按跟你的关系反应；屏幕下方写着怎么放下。轻点左键抚摸它，轮盘里夸它、骂它，它都还在你手里；多久都不会自己掉，按右键才放到你看着的地方。',
     '约 25 秒', [
         *_call_court,
-        yk('reimu', 0, 3, 'wheel_pet', lead=True, boldness=60, attachment=80, extra=_CALM),
+        yk('reimu', 0, 3, 'wheel_pet', uuid=uid('wheel_carried', 'wheel_pet'), lead=True, boldness=60, attachment=80, extra=_CALM),
         *own('wheel_pet')], env=DAY, vantage=(0, 12, 180, 20),
-    smoke=dict(ticks=530, commands=_carried_cmds,
+    smoke=dict(ticks=530, commands=_carried_cmds, verify=_wheel_carried_check,
                expect=[r'operation started; actor=\S+ pose=LIFT duration=untimed ',
+                       r'\[interaction\][^\n]*flying; actor=\S+ ticks=\d+ since_held=-1',
                        r'\[interaction\][^\n]*wheel_open pet=\d+ mode=CARRIED shown=praise,profile,take_accessory,flick,cold enabled=',
                        r'care result; actor=\S+ action=PRAISE success=true [^\n]*pose=LIFT',
                        r'care result; actor=\S+ action=RUB success=true [^\n]*pose=LIFT',
                        r'care result; actor=\S+ action=COLD success=true [^\n]*pose=LIFT',
                        r'\[interaction\][^\n]*let go; ', r'operation ended; actor=\S+ pose=LIFT elapsed=4\d\d [^\n]*reason=released'],
                forbid=[_HELD_ENDS % 'LIFT']))
+
+# The first two seconds in a hand: a wild grown one, a wild baby, a pet lifted twice over and a pet set down while still in the air.
+_lf_ids = {n: _uuid_text('lifted', n) for n in ('lf_wild', 'lf_baby', 'lf_twice', 'lf_brief')}
+_lf_cmds = [(1, 'yukkuri scenario tool_operator enter'),
+            (40, f'yukkuri scenario care_click {sel("lf_wild")} stranger_lift'), (130, f'yukkuri scenario care_click {sel("lf_wild")} hand_end'),
+            (180, f'yukkuri scenario care_click {sel("lf_baby")} stranger_lift'), (270, f'yukkuri scenario care_click {sel("lf_baby")} hand_end'),
+            (320, f'yukkuri scenario owner_at {sel("lf_twice")} watch'), (321, f'yukkuri scenario care_click {sel("lf_twice")} lift'),
+            (400, f'yukkuri scenario care_click {sel("lf_twice")} hand_end'),
+            (440, f'yukkuri scenario care_click {sel("lf_twice")} lift'), (520, f'yukkuri scenario care_click {sel("lf_twice")} hand_end'),
+            (580, f'yukkuri scenario owner_at {sel("lf_brief")} watch'), (581, f'yukkuri scenario care_click {sel("lf_brief")} lift'),
+            (596, f'yukkuri scenario care_click {sel("lf_brief")} hand_end'),
+            (700, 'yukkuri scenario tool_operator leave')]
+
+
+def _lifted_check(window):
+    def rows(n, what):
+        return [(int(m[1]), m[2]) for m in re.finditer(rf'uuid={_lf_ids[n]} t=(\d+)[^\n]* {what}', window)]
+
+    def flights(n):
+        return [(t, int(ticks), int(since)) for t, ticks, since in
+                ((int(m[1]), m[2], m[3]) for m in re.finditer(rf'uuid={_lf_ids[n]} t=(\d+)[^\n]* flying; actor=\S+ ticks=(\d+) since_held=(-?\d+)', window))]
+
+    for n in ('lf_wild', 'lf_baby'):
+        flew, answered = flights(n), rows(n, r'lifted beat=0 ()')
+        if not flew or not rows(n, r'line event=airborne ()'):
+            return f'{n} must fly and say so when a stranger lifts it, got {flew}'
+        if not answered or answered[0][0] - flew[0][0] < flew[0][1] - 1:
+            return f'{n} must answer the stranger only after its flight {flew}, got {answered}'
+    twice = flights('lf_twice')
+    if len(twice) != 2 or twice[0][2] != -1 or twice[1][2] < 0 or twice[1][1] >= twice[0][1]:
+        return f'the pet lifted again knows the hand: two flights, the second shorter, got {twice}'
+    brief = flights('lf_brief')
+    if len(brief) != 1:
+        return f'the pet set down in mid-flight must have flown once, got {brief}'
+    if not rows('lf_brief', r'set down mid flight()'):
+        return 'the pet was not set down while still in the air'
+    answers = rows('lf_brief', r'(?:owner_hand moment=|beat=newcomer_lift_|semantic=joy\.feel_valued)()')
+    if answers:
+        return f'set down in mid-flight there is no lift or put-down answer, got {answers}'
+    return None
+
+
+add('lifted', 'meadow', '刚被抱起的头两秒：好像在天上飞', '抱起头两秒：好像在天上飞',
+    '野生灵梦、野生赤油、两只自家宠物。抱起来的头两秒，每只都睁大眼睛东张西望说“好像在天上飞”，之后才按生熟和性子反应；'
+    '同一只马上再抱只愣一小下；两秒没到就放下，它当场收起惊奇，也不会高兴地讨抱。',
+    '约 40 秒', [
+        *_call_court,
+        yk('reimu', -6, 2, 'lf_wild', label='野生', uuid=uid('lifted', 'lf_wild'), lead=True, yaw=0, boldness=60, extra=_CALM),
+        yk('reimu', -2, 2, 'lf_baby', label='野生赤油', uuid=uid('lifted', 'lf_baby'), stage='baby', yaw=0, boldness=60, extra=_CALM),
+        yk('reimu', 2, 2, 'lf_twice', label='抱两次', uuid=uid('lifted', 'lf_twice'), yaw=0, boldness=60, attachment=80, extra=_CALM),
+        yk('marisa', 6, 2, 'lf_brief', label='马上放下', uuid=uid('lifted', 'lf_brief'), yaw=0, boldness=60, attachment=80, extra=_CALM),
+        *own('lf_twice'), *own('lf_brief')], env=DAY, vantage=(0, 10),
+    smoke=dict(ticks=740, commands=_lf_cmds, verify=_lifted_check,
+               expect=[r'\[interaction\][^\n]*flying; actor=\S+ ticks=\d+ since_held=-1'],
+               forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled\b']))
 
 _VERDICT_PETS = ('timid_a', 'timid_b', 'bold_a', 'bold_b')
 
@@ -4313,7 +4387,7 @@ _nc_cmds = [
     # Bold newcomer: starts directly at peek on its first gentle lift (skips forced_smile), then released cleanly.
     (400, f'yukkuri scenario owner_at {sel("nc_bold")} watch'),
     (401, f'yukkuri scenario care_click {sel("nc_bold")} lift'),
-    (440, f'yukkuri scenario care_click {sel("nc_bold")} release'),
+    (465, f'yukkuri scenario care_click {sel("nc_bold")} release'),
     # Regressed newcomer: climbs forced_smile -> peek -> teary_smile, then a cold slight regresses it back down naturally.
     (490, f'yukkuri scenario owner_at {sel("nc_flicked")} watch'),
     (491, f'yukkuri scenario care_click {sel("nc_flicked")} rub'),
@@ -4381,7 +4455,7 @@ _oh_cmds = [
     # 1. Gentle pick-up + put-down: clingy melts -> asks for more; fearful stiffens -> relieved once set down.
     (40, f'yukkuri scenario owner_at {sel("oh_clingy")} watch'),
     (41, f'yukkuri scenario care_click {sel("oh_clingy")} lift'),
-    (85, f'yukkuri scenario care_click {sel("oh_clingy")} release'),
+    (115, f'yukkuri scenario care_click {sel("oh_clingy")} release'),
     (125, f'yukkuri scenario owner_at {sel("oh_fearful")} watch'),
     (126, f'yukkuri scenario care_click {sel("oh_fearful")} lift'),
     (286, f'yukkuri scenario care_click {sel("oh_fearful")} release'),
@@ -4406,6 +4480,12 @@ _oh_cmds = [
 
 
 def _owner_hand_check(window):
+    for pet in ('oh_clingy', 'oh_fearful'):
+        refusal = _flew_first(window, _oh_ids[pet])
+        if refusal:
+            return f'{pet} {refusal}'
+        if not re.search(rf'uuid={_oh_ids[pet]} [^\n]*line event=owner_picked_up ', window):
+            return f'{pet} must still say its pick-up line after the flight'
     checks = [
         ('oh_clingy', 'picked_up', 'melt'),
         ('oh_clingy', 'put_down', 'more'),
@@ -4426,7 +4506,7 @@ def _owner_hand_check(window):
 
 
 add('pet_owner_hand', 'house', '抱起、放下、松手与弃养：按关系与数值反应', '抱起放下松手弃养',
-    '前排：「黏人」的灵梦被抱起就眯眼融化，放下还讨着再抱；「怕主」的帕秋莉被抱起僵住，落地抖抖身子松口气，被捏过后缩着发抖；「胆大」的魔理沙被捏过后惊得逃开。'
+    '前排：抱起来的头两秒，每只都先睁大眼睛说“好像在天上飞”，之后：「黏人」的灵梦眯眼融化，放下还讨着再抱；「怕主」的帕秋莉僵住，落地抖抖身子松口气，被捏过后缩着发抖；「胆大」的魔理沙被捏过后惊得逃开。'
     '后排四只逐个弃养：舍不得你的追着你跑，胆小的哀求别丢下，淡淡的困惑张望，讨厌你的高兴地甩开你。',
     '约 1 分钟', [
         *_call_court,

@@ -42,5 +42,20 @@ final class OperationRules {
 
     private static double smooth(double t) { return t <= 0 ? 0 : t * t * (3 - 2 * t); }
 
+    /**
+     * How long a body just lifted by a hand is "flying in the sky" before it takes the hand for what it is: about two seconds, a little
+     * longer for one that collects itself slowly; shorter when it was in a hand a short while ago and knows the feeling, the more the
+     * more recent. How long it takes to forget grows with wits. {@code sinceHeld} is negative for one never held.
+     */
+    static int skyTicks(long sinceHeld, int selfControl, int intelligence) {
+        double fresh = SKY_TICKS + (50 - selfControl) * SKY_SPREAD / 50.0;
+        double forgets = 1200 + 12.0 * intelligence;
+        double strange = sinceHeld < 0 ? 1 : Math.min(1, sinceHeld / forgets);
+        return (int) Math.round(fresh * (SKY_KNOWN + (1 - SKY_KNOWN) * strange));
+    }
+    private static final int SKY_TICKS = 40, SKY_SPREAD = 6;
+    /** The share of it left in one lifted again at once. */
+    private static final double SKY_KNOWN = .35;
+
     private OperationRules() {}
 }
