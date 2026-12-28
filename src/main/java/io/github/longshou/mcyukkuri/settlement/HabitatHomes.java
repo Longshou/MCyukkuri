@@ -95,6 +95,7 @@ final class HabitatHomes {
         final Iterator<BlockPos> cells;
         final int need;
         final List<HomeCandidate> candidates=new ArrayList<>();
+        final List<BlockPos> inspectLater=new ArrayList<>();
         int core,placement;
         BlockPos pendingCell;
         ShelterBlockEntity triedShared;
@@ -337,6 +338,16 @@ final class HabitatHomes {
             SearchBudget.probe(level());
             return o.choose(shared)?Result.FOUND:Result.DEFERRED;
         }
+        if(allowInspect&&!search.inspectLater.isEmpty()) {
+            var pos=search.inspectLater.removeFirst();
+            SearchBudget.probe(level());
+            if(level().hasChunkAt(pos)&&level().getBlockEntity(pos) instanceof ShelterBlockEntity core
+                    &&currentCore(core)&&!o.avoidsHome(pos)&&!core.residentIds().isEmpty()
+                    &&core.canInspectAsEmpty(o.entity())&&o.entity().family().adult()
+                    &&o.entity().distanceToSqr(Vec3.atBottomCenterOf(core.entrance()))<=24*24)
+                pendingInspect=pos;
+            return Result.DEFERRED;
+        }
         if(search.core<search.cores.size()) {
             var core=search.cores.get(search.core++);
             SearchBudget.probe(level());
@@ -348,10 +359,12 @@ final class HabitatHomes {
                     HomeClaim.declareHome(o.entity(),core.getBlockPos());
                 return Result.FOUND;
             }
-            if(allowInspect&&!core.residentIds().isEmpty()&&core.canInspectAsEmpty(o.entity())&&o.entity().family().adult()
+            if(!wasEmpty&&o.entity().family().adult()&&core.kind()==ShelterBlock.Kind.BURROW
+                    &&!core.owns(o.entity().getUUID())&&!DenBarrier.sealed(core)
                     &&o.entity().distanceToSqr(Vec3.atBottomCenterOf(core.entrance()))<=24*24) {
-                pendingInspect=core.getBlockPos().immutable();
-                return Result.DEFERRED;
+                if(allowInspect) {
+                    if(core.canInspectAsEmpty(o.entity()))pendingInspect=core.getBlockPos().immutable();
+                } else search.inspectLater.add(core.getBlockPos().immutable());
             }
             return Result.DEFERRED;
         }
