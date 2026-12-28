@@ -26,13 +26,13 @@
   "braid_rescue_author": "standards/yukkuri-library/interactions/braid-water-rescue/author.py",
   "braid_rescue_author_sha256": "f076bc22f9d8e17051182f318b7eee96b58d2622b355caadc278ee2a384cc244",
   "braid_rescue_geometry": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/braid_rescue.json",
-  "braid_rescue_geometry_sha256": "5796bb44336f890f6a991a761cfcfb316202261c1d02303702b3397d261bc30a",
+  "braid_rescue_geometry_sha256": "19ad95c807ff6f93cbee76e631d5f066e8c1547c82111df7011bf0d9a94bf06c",
   "exporter": "scripts/export_motion_corrections.py",
   "exporter_sha256": "4b6215d3ebed110fe70028d6b6d513e184844ac129599b6b2b29a7f6cd1ea528",
   "placement_fit": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/placement_fit.json",
-  "placement_fit_sha256": "23651e69c900dea7958805e0129165bc6abe92783fdaad21823ea7d7651c9178",
+  "placement_fit_sha256": "2509a4f92d6398f828124bba94cfeb8923a0bcf440b9171d5f0f1b73b0d10ea6",
   "runtime": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json",
-  "runtime_sha256": "97fa535311c9c791902658fee9bcfd3aa6d7a2695d7af416261fe6633482187a",
+  "runtime_sha256": "694d6ed76dd3e8623cc985e0f8ce85f6b625305af3b746f22d9a8d9e2dcc6fc5",
   "models": {
     "alice": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/alice.json",
@@ -86,7 +86,7 @@
     },
     "marisa_kotatsu": {
       "model": "src/main/resources/assets/mcyukkuri/yukkuri/marisa_kotatsu.json",
-      "sha256": "3f2d8bf269fc86d8e9090ee579b4a7cb29f678aa8a996112cea8c4365494b9d7",
+      "sha256": "4979d5447d227abe6f53d67e2065577575aafd06984b1f16f7ca0ce698580d0c",
       "placement_fit": true
     },
     "marisa_sparse": {
@@ -158,5 +158,5 @@
   "birth_pose": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/live_birth_pose.json",
   "birth_pose_sha256": "a859975ac7070d401137594c239d5df534faac7aa5853bf3d0709f3a4e837fbd",
   "side_profile": "src/main/resources/assets/mcyukkuri/yukkuri_presentation/side_profile.json",
-  "side_profile_sha256": "d7a1b0d5bfadc42bb6da4d7a283bcaa8dda143e1aba6f7768248614d50898787"
+  "side_profile_sha256": "5cffa15aa120ee376d46f4db0be15345e4c26004ec7d65d72f2012fef3316405"
 }

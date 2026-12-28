@@ -74,7 +74,7 @@
       "scripts/": "e6a82b1993ac7a312b57c7cb239fcec57483f32d867cf4ac3ef24b3d40c3b5a4",
       "src/main/resources/assets/mcyukkuri/textures/": "316cd006827d2c4bb2b2db8c7ae33ba34f213f7d4774a13b1092a1ded10b86cc",
       "standards/yukkuri-library/expressions/": "1f5e280a4db0edd8f86992ca1c68886b15a78efe0bbe6e88933cf06d1a2f2f50",
-      "standards/yukkuri-library/presentation/": "ed718f0452ccfddff699fcb986f5b0c677e0d2e5bac727b33784839f25cbb66f",
+      "standards/yukkuri-library/presentation/": "561ab772c796d1f20aeec8e5c4f76b46299787814b97821d08aed750b70ee303",
       "standards/yukkuri-library/presentation/placement-fit/": "1c0222a357425677a24c0b78002c97ce254eb0496b9ba4877e8ff6eefbfb1a1a",
       "standards/yukkuri-library/presentation/placement-fit/styles/": "e7ba124c44a7e64fa249bf4fe6add9553a35d56f90c46480436430894b4c4321",
       "standards/yukkuri-library/subspecies/rare-forms/": "22f1b00fbc78a5ffe0a5c92d243ebed9d2ec716b290568b5fd6d18ba49fd939e",
@@ -113,7 +113,7 @@
   "producers": {
     "alice-appearance": "a6d23c47c44d55bf",
     "predator-assets": "8cdc23fc46bb9b9c",
-    "rare-forms": "fc4745be1e5c0650",
+    "rare-forms": "cc50b5863479dc45",
     "subspecies": "1f34c54fc3824ee3"
   },
   "ledger": {
