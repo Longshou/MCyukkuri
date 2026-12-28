@@ -18,7 +18,7 @@
 
 - 抱幼返船（PD-29 `hat_load_warning`、取舍 `hat_crowd`）：已接入待试玩。完成标准：带幼登船完成、无非冷淡个体溺水、船边呼唤与划船表情自然；用户此前报过帽檐边缘形变与纹理出错、卡在召唤，以及把魔理沙没有辫子的一侧也当成辫子。修法：超载翻船计入学习，岸边沿岸面滑移去接落水幼体。
 
-- 抱幼返船场景（`afloat_family`、`afloat_family_gather`、`carry_home`）：已接入待试玩。`carry_home` 冒烟仍有偶发失败（两只幼体在门口互卡、进展与收尾检查报错），幼体返巢路径证据不全，试玩时核对落点。
+- 抱幼返船场景（`afloat_family`、`afloat_family_gather`、`carry_home`）：已接入待试玩。反复抱放循环已改为按落放理由权衡（`CarryPause`），`carry_home` 冒烟已过（仍有一处抱起帧 `motion_jump` 残差）；试玩时核对抱放节奏与落点。
 
 - 断亲演出（`hat_sever_cold`、`hat_sever_dim`、`hat_sever_freeze`、`hat_sever_sulk`、`hat_left_ashore_sever`、`kid_sails_family`）：已接入待试玩。完成标准：手足反应与称呼按亲缘和数值分开、表情不无端跳变、亲油不反复叼回送出的孩子、只对自己看得见或听得见的孩子呼唤和清点。
 
@@ -192,7 +192,7 @@
   - `kin_stand_afloat`：已接入待试玩。伴侣不在感知内时不再拖住出航，待冒烟确认。
   - `hat_sever_tearful`、`pocket_park_rest`、`sacrifice_hide`、`alice_hunt`、`settle_desert`、`rescue_child`：已接入待试玩。
   - `boat_toilet`、`yard_owner_return`、`rump_dance`：部分接入。
-  - `nutrition_age`、`wall_tuck`、`oni_shop`、`home_greedy`、`care_attitude`：部分接入。`wall_tuck`、`home_greedy` 仍偶发失败。
+  - `nutrition_age`、`wall_tuck`、`oni_shop`、`home_greedy`、`care_attitude`：部分接入。`wall_tuck` 玻璃角往复已修（`HouseCrawlControl`／`Gait`），但 `tuck_marisa` 仍可能第二个苹果被同伴抢走；`home_greedy` 仍偶发失败。
   - `life_woodland`：未做。冒烟连续失败。
   - `rain_shelter_full`、`kid_boat_play`：未做。偶发（约四到六成且少见），交用户看；`excited_leak`、`return_jealousy` 为掷骰。
   - `sweet_lure_box` 掉落表指向未注册的物品，启动时报一条解析错误（加工所道具，旧有）：未做。
