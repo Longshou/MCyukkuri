@@ -187,6 +187,117 @@ class FilmStagesTest(unittest.TestCase):
             _, report = film_stages.build_stage_page(table, root, dry_run=True, allow_mismatch=True)
             self.assertEqual(len(report), 1)
 
+    def test_infer_start_gt_never_shifts_by_hold_ticks(self):
+        lines = [
+            '[seed] t=2000 dim=minecraft:overworld run=2026',
+            '[trace] {"t":2000,"k":"life","u":"6029f067-67cc-f3f7-7c60-4d9331848eec","species":"reimu"}',
+            'MCYSMOKE_END_TICK 2480',
+        ]
+        self.assertEqual(film_stages._infer_start_gt(lines, first_tick=80, total_ticks=480), 2000)
+        self.assertEqual(film_stages._infer_start_gt(lines[:-1], first_tick=80), 2000)
+        self.assertEqual(film_stages._infer_start_gt(lines[1:2], first_tick=80), 2000)
+
+    def test_tripod_chooses_face_side_avoids_third_body_and_keeps_actor_large(self):
+        actor = '6029f067-67cc-f3f7-7c60-4d9331848eec'
+        partner = 'd11ac75f-f1bc-4590-d99b-b2aa23e46f71'
+        bystander = 'e58b79c3-e3cf-c7e8-1a49-5b7bb126573d'
+        # Actor faces +Z (yaw 0), partner stands close at x=1.5 facing -X (yaw 90).
+        poses = {
+            actor: [[t, 0.0, 64.0, 0.0, 0.0] for t in range(80, 181, 2)],
+            partner: [[t, 1.5, 64.0, 0.2, 90.0] for t in range(80, 181, 2)],
+        }
+        profiles = {
+            actor: {'species': 'reimu', 'form': 'reimu', 'stage': 'adult'},
+            partner: {'species': 'marisa', 'form': 'marisa', 'stage': 'adult'},
+        }
+        plan = {'stages': [{
+            'title': 'pair', 'from_tick': 80, 'to_tick': 180, 'cause_tick': 120, 'answer_end_tick': 150,
+            'actor': actor, 'counterpart': partner, 'what': 'talk', 'question': 'clear?',
+        }]}
+        _, tripods = film_stages.build_tripod_schedule(plan, {'pose': poses, 'profiles': profiles}, first_tick=80, last_tick=180)
+        self.assertEqual(len(tripods), 1)
+        top = tripods[0]['candidates'][0]
+        # Camera must sit on the +Z side (face visible), eye height 1.0..1.5x actor height, bbox fill ~2/3, actor >= 0.20.
+        self.assertGreater(top['pos'][2], 1.0)
+        self.assertGreaterEqual(top['eye_factor'], 1.0)
+        self.assertLessEqual(top['eye_factor'], 1.5)
+        self.assertGreaterEqual(top['bbox_fill'], 0.58)
+        self.assertLessEqual(top['bbox_fill'], 0.74)
+        self.assertGreaterEqual(top['actor_med_frac'], 0.20)
+        # Drop a third body straight between top camera and actor; planner must switch to a clear angle.
+        bx = (top['pos'][0] + 0.0) * 0.5
+        bz = (top['pos'][2] + 0.0) * 0.5
+        poses[bystander] = [[t, bx, 64.0, bz, 0.0] for t in range(80, 181, 2)]
+        profiles[bystander] = {'species': 'chen', 'form': 'chen', 'stage': 'adult'}
+        _, tripods2 = film_stages.build_tripod_schedule(plan, {'pose': poses, 'profiles': profiles}, first_tick=80, last_tick=180)
+        top2 = tripods2[0]['candidates'][0]
+        self.assertEqual(top2['third_body_hits'], 0)
+        self.assertGreater(abs(top2['pos'][0] - top['pos'][0]) + abs(top2['pos'][2] - top['pos'][2]), 0.4)
+
+    def test_tripod_splits_walking_actor_and_focuses_far_shout_on_real_tracks(self):
+        # Verbatim coordinates from demo-hail_shout (2026-12-28): Chen sits in grass (-604.5, 64, 304.5),
+        # while Remilia flies from (-610.8, 71.7, 295.5) across to (-589.7, 64.0, 300.4) (>20 blocks!).
+        chen = '5b569eb3-e8ae-0039-cc03-4f228b59cdbf'
+        remilia = 'dc3dd7ff-7760-8cfc-e36f-ca77d5b5f389'
+        reimu = '6029f067-67cc-f3f7-7c60-4d9331848eec'
+        poses_hail = {
+            chen: [[t, -604.5, 64.0, 304.5, -90.0] for t in range(330, 481, 5)],
+            remilia: [
+                [330 + i * 5, -610.8 + i * 0.7, 71.7 - i * 0.25, 295.5 + i * 0.16, 120.0]
+                for i in range(31)
+            ],
+            # Walking actor test (verbatim span of Reimu in demo-street_contact-r2: moves >8 blocks).
+            reimu: [[80 + i * 4, -597.1 + i * 0.25, 64.0, 298.3 + i * 0.12, -35.0] for i in range(41)],
+        }
+        profiles = {
+            chen: {'species': 'chen', 'form': 'chen', 'stage': 'adult'},
+            remilia: {'species': 'remilia', 'form': 'remilia', 'stage': 'adult'},
+            reimu: {'species': 'reimu', 'form': 'reimu', 'stage': 'adult'},
+        }
+        # Far simultaneous counterpart (Chen + flying Remilia): never shrinks Chen below 20% height.
+        shout_plan = {'stages': [{
+            'title': '草丛闷声', 'from_tick': 330, 'to_tick': 480, 'cause_tick': 352, 'answer_end_tick': 420,
+            'actor': chen, 'counterpart': remilia, 'what': 'muffled', 'question': 'clear?',
+        }]}
+        _, tripods_shout = film_stages.build_tripod_schedule(shout_plan, {'pose': poses_hail, 'profiles': profiles}, first_tick=330, last_tick=480)
+        self.assertGreaterEqual(len(tripods_shout), 1)
+        for tr in tripods_shout:
+            self.assertGreaterEqual(tr['actor_med_frac'], 0.20, f'chen must stay >= 20% tall: {tr}')
+            self.assertIn(tr['framing'], ('actor_only', 'pair'))
+        # Walking actor (Reimu moving 9+ blocks in 160t): cuts into >=2 still stages, never pans.
+        walk_plan = {'stages': [{
+            'title': '走动', 'from_tick': 80, 'to_tick': 240, 'cause_tick': 100, 'answer_end_tick': 200,
+            'actor': reimu, 'counterpart': None, 'what': 'walk', 'question': 'still?',
+        }]}
+        _, tripods_walk = film_stages.build_tripod_schedule(walk_plan, {'pose': poses_hail, 'profiles': profiles}, first_tick=80, last_tick=240)
+        self.assertGreaterEqual(len(tripods_walk), 2, 'long walk must split into cuts between still tripods')
+        for tr in tripods_walk:
+            self.assertGreaterEqual(tr['actor_med_frac'], 0.20)
+            self.assertGreater(tr['candidates'][0]['face_dot'], 0.15, f'must see actor face, not back of head: {tr["candidates"][0]}')
+            self.assertGreaterEqual(tr['candidates'][0]['eye_factor'], 1.0)
+            self.assertLessEqual(tr['candidates'][0]['eye_factor'], 1.5)
+
+    def test_tripod_camera_audit_and_player_pose_parse(self):
+        lines = [
+            '[seed] t=1000 dim=minecraft:overworld run=2026',
+            f'[trace] {{"t":1010,"k":"pl","u":"{film_stages.PLAYER_UUID}","p":[-599.5,64.0,300.5],"name":"MuseumOperator"}}',
+            '[trace] {"t":1020,"k":"pr","u":"6029f067-67cc-f3f7-7c60-4d9331848eec","species":"reimu","form":"reimu","stage":"adult","traits":{}}',
+            '[trace] {"t":1020,"k":"st","u":"6029f067-67cc-f3f7-7c60-4d9331848eec","st":{"p":[-599.5,64.0,302.7],"by":180.0}}',
+        ]
+        scout = film_stages.parse_scout_tracks(lines)
+        self.assertEqual(scout['start_gt'], 1000)
+        self.assertIn(film_stages.PLAYER_UUID, scout['pose'])
+        self.assertIn(film_stages.PLAYER_UUID, scout['player_uuids'])
+        self.assertEqual(film_stages.actor_dimensions(film_stages.PLAYER_UUID, scout['profiles'], scout['actors'], scout['player_uuids']), (1.8, 0.35))
+        self.assertTrue(film_stages._actor_matches_camera(
+            '6029f067-67cc-f3f7-7c60-4d9331848eec',
+            {'mode': 'tripod', 'tripods': [{'actor': '6029f067-67cc-f3f7-7c60-4d9331848eec'}]},
+        ))
+        self.assertFalse(film_stages._actor_matches_camera(
+            'cfcaf1f4-bd58-6898-ab59-bf062bdadd17',
+            {'mode': 'tripod', 'tripods': [{'actor': '6029f067-67cc-f3f7-7c60-4d9331848eec'}]},
+        ))
+
 
 if __name__ == '__main__':
     unittest.main()

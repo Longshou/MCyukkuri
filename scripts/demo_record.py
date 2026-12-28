@@ -403,24 +403,9 @@ def _expect_actor_selectors(scene):
 
 
 def scene_needs_scout(scene):
-    """True when an autonomous scene has no explicit camera cuts, protagonists, or per-pet smoke commands."""
-    if getattr(scene, 'demo_track', ()) or getattr(scene, 'protagonists', ()):
-        return False
+    """True for every scene with smoke ticks so the recorder captures real tracks for fixed-tripod framing."""
     smoke = getattr(scene, 'smoke', None) or {}
-    if 'ticks' not in smoke:
-        return False
-    for _, cmd in smoke.get('commands', ()):
-        if (m := CARE_CLICK_RE.search(cmd)) and m.group(2) not in SETUP_CARE_CLICKS:
-            return False
-        if SCENARIO_TARGET_RE.search(cmd):
-            return False
-    capture = getattr(scene, 'capture', None) or {}
-    if capture.get('follow'):
-        return False
-    for view in capture.get('views', {}).values():
-        if isinstance(view, dict) and view.get('follow'):
-            return False
-    return True
+    return 'ticks' in smoke
 
 
 def demo_follow_schedule(scene, hold_ticks, lead_in=10):
@@ -630,6 +615,17 @@ def build_timeline(log_lines, frames, labels, scene_meta=None):
                                          shown=row['shown'], facts=row['facts'], at=row['at']))
             elif kind == 'ev' and 'at' in row:
                 call_sites[(uid, t, row.get('cat'), row.get('msg'))] = row['at']
+            elif kind == 'pl':
+                if 'p' in row and not row.get('spec'):
+                    p = row['p']
+                    register_actor(uid, 'player')
+                    actor_species[uid] = 'player'
+                    for i, (u, _) in enumerate(actor_order):
+                        if u == uid:
+                            actor_order[i] = (uid, 'player')
+                            break
+                    poses.setdefault(uid, []).append([t - start_gt, *(round(c, 2) for c in p), None])
+                    profiles.setdefault(uid, dict(tick=t, species='player', form='player', stage='player', traits={}))
             elif kind == 'st':
                 st = row.get('st') or {}
                 if 'p' in st and 'by' in st:
@@ -878,6 +874,16 @@ def camera_actor_at(camera, scene_tick, timeline):
     """Return the actor UUID the camera is following at `scene_tick`, if uniquely known."""
     if not camera or camera.get('mode') == 'first':
         return None
+    tripods = camera.get('tripods') or ()
+    if tripods:
+        chosen = None
+        for item in tripods:
+            t = int(item['tick'])
+            if chosen is None or scene_tick >= t:
+                chosen = item.get('actor')
+            else:
+                break
+        return str(chosen) if chosen else None
     sched = camera.get('schedule') or ()
     chosen = None
     for item in sched:
@@ -1805,8 +1811,90 @@ def _snapshot_log_slice(log_path, start_offset, dst_path):
     return end_offset
 
 
+SCOUT_SEED = 2026
+
+
+def _apply_tripods_to_spec(spec, stage_plan, scout_data, hold_ticks):
+    """Compute immutable tripod stages from `stage_plan` + `scout_data`; returns True if tripods were built."""
+    expanded, tripods = film_stages.build_tripod_schedule(
+        stage_plan, scout_data, first_tick=spec['first'], last_tick=spec['last'],
+    )
+    if not tripods:
+        return False
+    first_actor = tripods[0]['actor']
+    first_cp = tripods[0].get('counterpart') or ''
+    summary = (
+        f'tripod {first_actor}'
+        + (f' +pair {first_cp}' if first_cp else '')
+        + f' ({len(tripods)} still stage(s), seed={SCOUT_SEED})'
+    )
+    spec['stage_plan'] = {
+        'scene': spec['scene'].id,
+        'title': stage_plan.get('title') or spec['scene'].label,
+        **({'intro': stage_plan['intro']} if stage_plan.get('intro') else {}),
+        'stages': expanded,
+    }
+    spec['tripods'] = tripods
+    spec['seed'] = SCOUT_SEED
+    spec['schedule'] = ()
+    spec['follow_extra'] = None
+    spec['camera'] = dict(
+        mode='tripod',
+        selector=first_actor,
+        line=summary,
+        tripods=[
+            {
+                'tick': t['tick'],
+                'end_tick': t['end_tick'],
+                'actor': t['actor'],
+                'counterpart': t['counterpart'],
+                'framing': t['framing'],
+                'actor_med_frac': t['actor_med_frac'],
+                'actor_min_frac': t['actor_min_frac'],
+                'bbox': t['bbox'],
+            }
+            for t in tripods
+        ],
+        seed=SCOUT_SEED,
+        source='stage_plan',
+    )
+    return True
+
+
+def _fallback_stage_from_scout(scene, spec, scout_data):
+    """Single full-window stage targeting scene's expect/protagonist/lead UUID when no event stage matched."""
+    poses = (scout_data or {}).get('pose') or {}
+    players = (scout_data or {}).get('player_uuids') or set()
+    actor = None
+    for cand in _expect_actor_selectors(scene):
+        if cand in poses and cand not in players:
+            actor = cand
+            break
+    if not actor:
+        actor = next((u for u in poses if u not in players), None)
+    if not actor:
+        return None
+    return {
+        'scene': scene.id,
+        'title': scene.label,
+        'stages': [{
+            'title': scene.label,
+            'from_tick': spec['first'],
+            'to_tick': spec['last'],
+            'cause_tick': spec['first'],
+            'answer_end_tick': spec['last'],
+            'actor': actor,
+            'counterpart': None,
+            'event': 'scene',
+            'what': scene.watch or scene.label,
+            'question': '',
+            'source': 'fallback',
+        }],
+    }
+
+
 def _scout_stage_plans(builder, specs, runtime, java, mod, scout_root, hold_ticks):
-    """Run a quick headless pass on autonomous specs to discover real expect/performance actors before filming."""
+    """Run a headless scout on the exact same seed to gather real tracks and build fixed tripod stages."""
     pending = [s for s in specs if s.get('needs_scout')]
     if not pending:
         return
@@ -1822,30 +1910,34 @@ def _scout_stage_plans(builder, specs, runtime, java, mod, scout_root, hold_tick
             for spec in pending:
                 scene = spec['scene']
                 try:
-                    fut = smoke.run_scene(st, scene, builder, 0, 2026, pool)
+                    fut = smoke.run_scene(st, scene, builder, 0, SCOUT_SEED, pool)
                     fut.result()
                     log_file = Path(st['rundir']).parent / f'{scene.id}-0.log'
                     if not log_file.is_file():
                         continue
                     lines = log_file.read_text(encoding='utf-8', errors='replace').splitlines()
-                    plan = film_stages.plan_stages(
-                        scene.id,
-                        title=scene.label,
-                        log_lines=lines,
-                        expect=(scene.smoke or {}).get('expect'),
-                        first_tick=spec['first'],
-                        last_tick=spec['last'],
-                    )
-                    if plan.get('stages'):
-                        sched, cam = demo_camera(scene, hold_ticks, stage_plan=plan)
-                        if sched:
-                            spec['stage_plan'] = plan
-                            spec['schedule'] = sched
-                            spec['camera'] = cam
-                            spec['follow_extra'] = None
-                            print(f'{scene.id}: scout camera: {cam["line"]}', flush=True)
+                    total_ticks = (int(scene.smoke['ticks']) + hold_ticks) if (scene.smoke and 'ticks' in scene.smoke) else None
+                    scout_data = film_stages.parse_scout_tracks(lines, total_ticks=total_ticks)
+                    plan = spec.get('stage_plan')
+                    if not (plan and plan.get('stages')):
+                        plan = film_stages.plan_stages(
+                            scene.id,
+                            title=scene.label,
+                            log_lines=lines,
+                            expect=(scene.smoke or {}).get('expect'),
+                            start_gt=scout_data['start_gt'],
+                            first_tick=spec['first'],
+                            last_tick=spec['last'],
+                            total_ticks=total_ticks,
+                        )
+                    if not (plan and plan.get('stages')):
+                        plan = _fallback_stage_from_scout(scene, spec, scout_data)
+                    if plan and _apply_tripods_to_spec(spec, plan, scout_data, hold_ticks):
+                        print(f'{scene.id}: scout camera: {spec["camera"]["line"]}', flush=True)
+                    else:
+                        print(f'WARNING: {scene.id}: scout found no trackable actor for tripod', file=sys.stderr, flush=True)
                 except Exception as exc:
-                    print(f'WARNING: scout failed for {scene.id} ({exc}); falling back to static camera', file=sys.stderr, flush=True)
+                    print(f'WARNING: scout failed for {scene.id} ({exc}); falling back to static vantage', file=sys.stderr, flush=True)
     finally:
         server.stop(st)
         shutil.rmtree(scout_root, ignore_errors=True)
@@ -1854,6 +1946,12 @@ def _scout_stage_plans(builder, specs, runtime, java, mod, scout_root, hold_tick
 def _apply_schedule_to_settings(settings, spec, args):
     settings.pop('look_at', None)
     settings.pop('position', None)
+    if spec.get('tripods'):
+        for key in ('follow', 'follow_schedule', 'follow_extra', 'offset', 'tracks'):
+            settings.pop(key, None)
+        settings['tripods'] = spec['tripods']
+        settings['seed'] = int(spec.get('seed', SCOUT_SEED))
+        return
     norm = [_normalize_schedule_item(item) for item in spec['schedule']]
     settings['follow'] = norm[0][1]
     settings['follow_schedule'] = [
@@ -1907,7 +2005,7 @@ def record_client_batch(source, builder, batch_specs, args,
         entries = []
         for spec in batch_specs:
             settings = {k: v for k, v in spec['view_settings'].items() if v is not None}
-            if spec['schedule']:
+            if spec.get('tripods') or spec['schedule']:
                 _apply_schedule_to_settings(settings, spec, args)
             elif settings.get('follow') and args.follow_offset is not None:
                 settings['offset'] = list(spec['offset'])
@@ -2121,7 +2219,6 @@ def _resolve_scene_spec(scene, args, hold_ticks, stage_plan=None):
     needs_scout = (
         args.camera == 'auto'
         and not getattr(args, 'no_scout', False)
-        and stage_plan is None
         and not args.view
         and scene_needs_scout(scene)
     )
@@ -2140,7 +2237,7 @@ def _resolve_scene_spec(scene, args, hold_ticks, stage_plan=None):
         scene=scene, sid=scene.id, view_id=view_id, view_settings=view_settings,
         first=first, last=last, step=args.step,
         schedule=schedule, camera=camera, follow_extra=follow_extra,
-        offset=offset,
+        offset=offset, tripods=None, seed=SCOUT_SEED,
         allow_early_stop=not args.no_early_stop and not args.window,
         stage_plan=stage_plan, needs_scout=needs_scout,
     )
@@ -2284,8 +2381,30 @@ def main(argv=None):
         return 0
 
     specs = []
+    from_log_scout = None
+    if args.from_log:
+        sc0 = scenes[ordered_ids[0]]
+        if args.from_log.suffix.lower() == '.json':
+            sub_data = json.loads(args.from_log.read_text(encoding='utf-8'))
+            from_log_scout = dict(
+                start_gt=int(sub_data.get('start_game_time') or 0),
+                pose=sub_data.get('pose') or {},
+                profiles=sub_data.get('profiles') or {},
+                actors=sub_data.get('actors') or {},
+                player_uuids={u for u, p in (sub_data.get('profiles') or {}).items() if p.get('species') == 'player'},
+                speeches=sub_data.get('speeches') or [],
+            )
+        else:
+            total_t = (int(sc0.smoke['ticks']) + hold_ticks) if (sc0.smoke and 'ticks' in sc0.smoke) else None
+            from_log_scout = film_stages.parse_scout_tracks(
+                args.from_log.read_text(encoding='utf-8', errors='replace').splitlines(),
+                total_ticks=total_t,
+            )
     for sid in ordered_ids:
         spec = _resolve_scene_spec(scenes[sid], args, hold_ticks, stage_plan=stage_plan_override)
+        if from_log_scout and stage_plan_override and len(ordered_ids) == 1:
+            if _apply_tripods_to_spec(spec, stage_plan_override, from_log_scout, hold_ticks):
+                spec['needs_scout'] = False
         print(f'{sid}: camera: {spec["camera"]["line"]}'
               + (' (will scout)' if spec.get('needs_scout') else ''), flush=True)
         if spec['camera']['mode'] == 'vantage' and args.camera != 'vantage':
