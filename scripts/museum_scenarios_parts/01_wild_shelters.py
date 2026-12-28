@@ -590,7 +590,6 @@ def _empty_nest_scene():
         box(-22, 0, -1, 13, 0, 26, 'minecraft:air', 'replace minecraft:short_grass'),
         box(13, 0, 14, 24, 0, 24, 'minecraft:air', 'replace minecraft:short_grass'),
         *[block(x, 0, z, 'minecraft:short_grass') for x, z in ((14, 21), (20, 15), (14, 15), (20, 21))],
-        box(8, 0, 7, 10, 0, 9, 'minecraft:short_grass'),
         # Left bare mound: Alice moves in and her mate and baby live there, so kind Marisa never treats it as empty later.
         yk('alice', -18, 0, 'alice', uuid=alice_id, label='入住空洞的爱丽丝', yaw=180,
            nutrition=90, energy=48, rest_wait=0, boldness=50, friendliness=75, self_control=65, intelligence=60,
@@ -640,12 +639,12 @@ def _empty_nest_scene():
                  nutrition=90, energy=100, rest_wait=1200, boldness=30, friendliness=75,
                  kin=kin_of(Mother=squatter_id, Father=squatter_mate_id)),
               marisa_avoided, tries=60, every=20, first=12),
-        Retry(f'yukkuri scenario bond {sel("squatter")} {sel("squatter_mate")}', sel('squatter_mate'), tries=5, every=10, first=1),
-        *[Retry(f'yukkuri scenario home {sel(n)} ~-4 ~0 ~6', sel(n), tries=5, every=10, first=1)
+        Retry(f'yukkuri scenario bond {sel("squatter")} {sel("squatter_mate")}', sel('squatter_mate'), tries=90, every=10, first=1),
+        *[Retry(f'yukkuri scenario home {sel(n)} ~-4 ~0 ~6', sel(n), tries=90, every=10, first=1)
           for n in ('squatter', 'squatter_mate', 'squatter_baby')],
         Retry(f'execute if entity {squatter_mate_housed} if entity {squatter_baby_housed} '
               f'run {block(-4, -1, 6, "minecraft:oak_slab[type=top,waterlogged=true]")}',
-              squatter_housed, tries=20, every=10, first=5),
+              squatter_housed, tries=90, every=10, first=5),
     ]
     add(sid, 'meadow', '占空窝：空洞安家、痕迹迟疑、全家迁占、归家相争与出门封洞', '没挡板的洞算空窝：入住、迟疑、搬家、相争与封洞',
         '左洞无主无痕，爱丽丝一家入住并宣言；中洞原主橙在东南远地采草且留着 4 个苹果，友善胆小的魔理沙嗅探后等待并因痕迹离开，随后水淹旧洞的恶徒魔理沙一家'
