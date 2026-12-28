@@ -241,6 +241,17 @@ public final class PersonMath {
     /** True while a known harmer has not yet settled into calm presence. */
     public static boolean activeHarm(boolean knowsHarmer, double quiet) { return knowsHarmer && quiet < 1; }
 
+    /** Advances a neighbor's peaceful home-ground familiarity while seen, cooling first across any gap since last sighting. */
+    public static long advanceNeighborQuiet(long quietTicks, long lastAt, long now, long lookStep, int settling) {
+        if (lastAt < 0 || quietTicks <= 0) return advanceQuiet(0, lookStep, true, settling);
+        long gap = Math.max(0L, now - lastAt);
+        if (gap > lookStep * 2) {
+            long cooled = advanceQuiet(quietTicks, gap - lookStep, false, settling);
+            return advanceQuiet(cooled, lookStep, true, settling);
+        }
+        return advanceQuiet(quietTicks, Math.clamp(gap, 1L, lookStep), true, settling);
+    }
+
     /** An unharmed passer-by already watched calmly past habituation stops sounding a fresh intruder alarm in the home. */
     public static boolean homeIntruderAlarm(double quiet, boolean knowsHarm) {
         return knowsHarm || quiet < 0.6;

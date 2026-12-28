@@ -74,10 +74,14 @@ final class ChildCall {
     private static final int JUST_NOW = 100;
     /** A child runs to the parent whose searching call it heard this recently (ticks). */
     private static final int CALLED_FOR = 400;
+    record HeardHelp(UUID caller, Vec3 heardAt, long until) {}
+    /** How long a heard trapped-kin help call stays worth walking toward (ticks). */
+    private static final int HELP_MEMORY_TICKS = 600;
     private FamilyCall emitted, reply;
     private final Map<UUID, FamilyCall> heard = new HashMap<>(2);
     private final Map<UUID, Vec3> heardFrom = new HashMap<>(2);
     private final Map<UUID, FamilyCall> answered = new HashMap<>(2);
+    private final Map<UUID, HeardHelp> heardHelp = new HashMap<>(2);
     /** Child: whether the glass answer line resolved and whether it was actually spoken. */
     private boolean answerLineResolved, answerLineSpoken;
     private long answeredDenial = -1;
@@ -522,16 +526,56 @@ final class ChildCall {
         o.entity().drive().urgent();
     }
 
-    /** Records a hungry trapped relative's help call so an awake parent or mate refreshes where that kin is and re-weighs care. */
+    private static boolean isHelpKin(YukkuriEntity listener, YukkuriEntity caller) {
+        return listener.family().caresFor(caller) || Bonds.careOrMate(listener, caller)
+                || Bonds.directParentChild(listener, caller) || Bonds.sibling(listener, caller);
+    }
+
+    /** Records a hungry trapped relative's help call without disturbing KinAbsence search memory, so kin weigh coming to help. */
     public void heardHelpCall(YukkuriEntity caller) {
         var listener = o.entity();
-        if (!o.adult() || caller == listener || !caller.isAlive() || !Senses.awake(listener)) return;
-        if (!o.caresFor(caller) && !Bonds.eitherMate(listener, caller)) return;
-        o.absence().sighted(caller);
-        listener.getLookControl().setLookAt(caller, 30, 30);
+        if (caller == listener || !caller.isAlive() || !Senses.awake(listener) || listener.isPanicking()) return;
+        if (!isHelpKin(listener, caller)) return;
+        Vec3 at = caller.position();
+        heardHelp.put(caller.getUUID(), new HeardHelp(caller.getUUID(), at, o.level().getGameTime() + HELP_MEMORY_TICKS));
+        listener.getLookControl().setLookAt(at.x, at.y + 0.3, at.z, 30, 30);
         listener.drive().urgent();
         GameplayLog.limited(listener, "family", "help_call_heard", 200,
                 "heard help call from={} distance={}", caller.getUUID(), Math.round(listener.distanceTo(caller)));
+    }
+
+    /** Pure peek of the best heard help call this body wants to walk to right now (weighed against own need and danger). */
+    HeardHelp bestHelp(double[] outDesire) {
+        if (heardHelp.isEmpty()) return null;
+        var listener = o.entity();
+        long now = o.level().getGameTime();
+        boolean endangered = listener.isPanicking() || listener.status().reactions().threat().responding()
+                || listener.danger().alert() >= 0.55;
+        HeardHelp best = null;
+        double bestScore = 0;
+        var it = heardHelp.entrySet().iterator();
+        while (it.hasNext()) {
+            var h = it.next().getValue();
+            if (now >= h.until()) { it.remove(); continue; }
+            if (!(o.level().getEntity(h.caller()) instanceof YukkuriEntity caller) || !caller.isAlive()) {
+                it.remove();
+                continue;
+            }
+            if (!isHelpKin(listener, caller)) { it.remove(); continue; }
+            boolean caregiverOrMate = o.caresFor(caller) || Bonds.eitherMate(listener, caller) || Bonds.parentOf(caller, listener);
+            boolean canMove = (o.adult() || o.subadult() || Bonds.parentOf(caller, listener))
+                    && !listener.crawler() && !listener.isPassenger() && !ParentCarry.awaitsCarrier(listener);
+            double dist = listener.position().distanceTo(h.heardAt());
+            double score = FamilyDutyMath.helpCallDesire(listener.life().nutrition(), listener.life().energy(),
+                    endangered, caregiverOrMate, canMove, dist);
+            if (score > bestScore) { bestScore = score; best = h; }
+        }
+        if (best != null && outDesire != null && outDesire.length > 0) outDesire[0] = bestScore;
+        return best;
+    }
+
+    void clearHelp(UUID caller) {
+        if (caller != null) heardHelp.remove(caller);
     }
 
     /** The call of {@code round} was said (or not): every young of hers in earshot hears it, and the one it is for knows it is meant. */

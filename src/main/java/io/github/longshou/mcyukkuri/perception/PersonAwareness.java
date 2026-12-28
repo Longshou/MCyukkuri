@@ -92,8 +92,9 @@ public final class PersonAwareness {
     private YukkuriEntity ward;
     private LivingEntity sentBy;
     private long sentUntil;
+    private record HomeSeen(long ticks, long lastAt) {}
     private final Map<UUID, Long> homeWarned = new HashMap<>();
-    private final Map<UUID, Long> homePeacefulSeen = new HashMap<>();
+    private final Map<UUID, HomeSeen> homePeacefulSeen = new HashMap<>();
 
     public PersonAwareness(YukkuriEntity body) { this.body = body; }
 
@@ -744,17 +745,25 @@ public final class PersonAwareness {
                 .filter(y -> body.family().caresFor(y) && fix.at().distanceTo(y.position()) < YOUNG_NEAR)
                 .min(Comparator.comparingDouble(y -> fix.at().distanceToSqr(y.position()))).orElse(null) : null;
         var home = body.life().homeStand();
+        boolean inNest = person != null && HomeGround.inNest(body, fix.at()) && !HomeGround.isTrustedVisitor(body, person);
         boolean inHomeGround = person != null && HomeGround.inside(body, fix.at()) && !HomeGround.isTrustedVisitor(body, person);
-        if (inHomeGround && !knowsHarm() && !rushing) {
+        homePeacefulSeen.entrySet().removeIf(e -> now - e.getValue().lastAt() >= e.getValue().ticks() && !e.getKey().equals(fix.id()));
+        if (inHomeGround && !inNest && !knowsHarm() && !rushing) {
             if (homePeacefulSeen.size() >= 8 && !homePeacefulSeen.containsKey(fix.id())) homePeacefulSeen.clear();
-            homePeacefulSeen.merge(fix.id(), (long) LOOK, (a, b) -> Math.min(a + b, (long) settling()));
-        } else if (knowsHarm() || rushing) {
+            var prev = homePeacefulSeen.get(fix.id());
+            long updated = PersonMath.advanceNeighborQuiet(prev == null ? 0L : prev.ticks(), prev == null ? -1L : prev.lastAt(),
+                    now, LOOK, settling());
+            homePeacefulSeen.put(fix.id(), new HomeSeen(updated, now));
+        } else if (knowsHarm() || rushing || inNest) {
             homePeacefulSeen.remove(fix.id());
         }
-        double neighborQuiet = Math.max(quiet(), Math.clamp((double) homePeacefulSeen.getOrDefault(fix.id(), 0L) / Math.max(1, settling()), 0.0, 1.0));
-        boolean strangerInHome = inHomeGround && PersonMath.homeIntruderAlarm(neighborQuiet, knowsHarm());
+        var seenNeighbor = homePeacefulSeen.get(fix.id());
+        long cooledNeighbor = seenNeighbor == null ? 0L
+                : PersonMath.advanceQuiet(seenNeighbor.ticks(), Math.max(0L, now - seenNeighbor.lastAt()), false, settling());
+        double neighborQuiet = Math.max(quiet(), Math.clamp((double) cooledNeighbor / Math.max(1, settling()), 0.0, 1.0));
+        boolean strangerInHome = inNest || (inHomeGround && PersonMath.homeIntruderAlarm(neighborQuiet, knowsHarm()));
         if (strangerInHome && !knowsHarm()) warnHomeIntruder(person);
-        double keeps = ward != null ? 1 : strangerInHome ? 1 : home != null && Vec3.atBottomCenterOf(home).distanceTo(fix.at()) < 5 ? .5 : 0;
+        double keeps = ward != null ? 1 : (inHomeGround || inNest) ? 1 : home != null && Vec3.atBottomCenterOf(home).distanceTo(fix.at()) < 5 ? .5 : 0;
         boolean offers = person != null && body.life().seeksOfferedFood(person);
         boolean activeRush = "came_running".equals(reason) && (rushing || rushAt > Long.MIN_VALUE / 4 && now - rushAt < 80);
         if (!knowsHarm() && !rushing && !activeRush) {

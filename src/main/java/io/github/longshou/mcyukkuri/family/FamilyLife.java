@@ -135,7 +135,9 @@ public final class FamilyLife {
     private static final double FOLLOW_CLOSE = .75;
     public static final double FAMILY_SEARCH_RANGE = 48;
     public enum Stage { BABY, JUVENILE, ADULT }
-    enum Task { NONE, COURT, RECEIVE_COURT, BROOD, BIRTH_SITE, CATCH_BIRTH, FOLLOW, WAIT_CHILD, WATCH_CHILD, WATCH_LEAVE, SEARCH, FEED_CHILD, STAY_HOME, FETCH_HAT, CARRY, COMFORT, ABSENCE, WATCH_HOME, ATTEND }
+    enum Task { NONE, COURT, RECEIVE_COURT, BROOD, BIRTH_SITE, CATCH_BIRTH, FOLLOW, WAIT_CHILD, WATCH_CHILD, WATCH_LEAVE, SEARCH, FEED_CHILD, STAY_HOME, FETCH_HAT, CARRY, COMFORT, ABSENCE, WATCH_HOME, ATTEND, HELP_CALL }
+    private UUID helpCaller;
+    private Vec3 helpAt;
     /** The family anchor a dependent young's wandering is held to, and its comfort band from that anchor (blocks). */
     public record Leash(BlockPos anchor, int near, int far) {}
 
@@ -841,6 +843,7 @@ public final class FamilyLife {
             case WAIT_CHILD, WATCH_HOME -> Behaviors.WAIT_CHILD;
             case WATCH_CHILD -> call.activity()!=null?call.activity():Behaviors.WAIT_CHILD;
             case SEARCH -> carry.lifting()?Behaviors.CARRY_LIFT:call.activity()!=null?call.activity():glass.active()?glass.activity():lookedFrom>=0?Behaviors.CALL_LISTEN:Behaviors.SEARCH_FAMILY;
+            case HELP_CALL -> Behaviors.SEARCH_FAMILY;
             case ABSENCE -> absence().activity();
             case FEED_CHILD -> feeding.activity();
             case STAY_HOME -> Behaviors.STAY_HOME; default -> awaitingLanding?squeezedOut()?Behaviors.NEWBORN_SLIP:Behaviors.NEWBORN_FALL:Behaviors.IDLE;
@@ -1946,6 +1949,8 @@ public final class FamilyLife {
                         &&target.level()==entity.level()&&entity.distanceToSqr(target)<256&&comesWhenCalled(target)))
             return List.of(familyOffer("answer_call",callWant(shaking),heard!=null&&heardBeckon(heard)?"beckon":"beckon_follow"));
         if(subadult() && feeding.canCare())return List.of(mealOffer("child_feed",70,Tier.ORDINARY,"sibling_feed"));
+        var helpOffer=helpCallOffer();
+        if(helpOffer!=null)return List.of(helpOffer);
         if(absence().canStart())return List.of(familyOffer("absence",78,"kin_overdue"));
         if(ordinaryLandFree(entity) && watch.canStart())return List.of(familyOffer("watch_home",72,"watch_home"));
         if(seekingFamilyHelp() && !familyTravelling() && closestParent()==null && closestFamilyHelp()!=null)
@@ -2000,6 +2005,8 @@ public final class FamilyLife {
         }
         // A merely hungry young waits for the parent's next pause; a starving one she can feed takes her from her errand, the march included.
         if(feeding.canCare())offers.add(mealOffer("feed_child",68,!firstMeal&&feeding.canFeedStarving()?Tier.URGENT:Tier.ORDINARY,"feed_child"));
+        var helpOffer=helpCallOffer();
+        if(helpOffer!=null)offers.add(helpOffer);
         if(land) {
             // A caring parent glances at its young: one that drifts to the band edge is called back before it is lost.
             if(tether.canWatch())offers.add(familyOffer("watch_child",50,"watch_child"));
@@ -2054,6 +2061,13 @@ public final class FamilyLife {
                         &&Senses.perceives(entity,m.getEyePosition(),null,Cue.LABOUR)!=null)
                 .stream().min(Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
     }
+    private Desire helpCallOffer() {
+        double[] score = {0};
+        var h = call.bestHelp(score);
+        if (h == null || score[0] <= 0) return null;
+        return familyOffer("answer_help", score[0], "help_call").on(h.caller());
+    }
+
     private Desire familyOffer(String intentId,double desire,String why) {
         return Desire.offer("family",intentId,null,desire,0,Tier.ORDINARY,()->entity.blockPosition(),()->why);
     }
@@ -2083,6 +2097,15 @@ public final class FamilyLife {
             case "answer_call" -> { var heard=adult()?null:call.heard(); if(heard==null)yield false;
                 answerParentCall(heard);yield true; }
             case "child_feed","feed_child" -> feeding.startCare();
+            case "answer_help" -> {
+                var h = call.bestHelp(null);
+                if (h == null) yield false;
+                helpCaller = h.caller();
+                helpAt = h.heardAt();
+                task = Task.HELP_CALL;
+                taskTicks = 0;
+                yield true;
+            }
             case "absence" -> startAbsence();
             case "watch_home" -> startHomeWatch();
             case "seek_help" -> seekingFamilyHelp() && !familyTravelling() && closestParent()==null && startFamilyHelp();
@@ -2809,6 +2832,9 @@ public final class FamilyLife {
         boolean offeringRecipient=task==Task.ATTEND&&activeAttendee==offeringAttendance&&offeringAttendance.isRecipient();
         if(offeringRecipient?!offeringPhysicalReady():urgentNeed()&&!courtship.finishingContact())return false;
         if(task==Task.ABSENCE)return absence().active();
+        if(task==Task.HELP_CALL)return helpCaller!=null&&helpAt!=null&&taskTicks<400&&!entity.isPassenger()
+                &&entity.life().nutrition()>=15f&&entity.life().energy()>=15f
+                &&!entity.status().reactions().threat().responding()&&entity.danger().alert()<0.55;
         if(task==Task.WATCH_HOME)return watch.active()&&!hasExecutableChildCare();
         if(task==Task.WATCH_CHILD)return tether.watchContinues(target);
         if(task==Task.WATCH_LEAVE)return tether.watchLeaveContinues(target,taskTicks);
@@ -2933,6 +2959,17 @@ public final class FamilyLife {
             }
             case FEED_CHILD -> feeding.tickCare();
             case ABSENCE -> absence().tick();
+            case HELP_CALL -> {
+                var dest = helpAt;
+                if (dest == null) { stop(); return; }
+                var res = route.tick("help_call", entity, dest, 1.0, () -> entity.position().distanceToSqr(dest) <= 9.0, null);
+                if (res != IntentRunner.Result.RUNNING) {
+                    GameplayLog.event(entity, "family", "help call ended from={} result={} distance={}",
+                            helpCaller, res, Math.round(entity.position().distanceTo(dest)));
+                    call.clearHelp(helpCaller);
+                    stop();
+                }
+            }
             case WATCH_HOME -> watch.tick();
             case WAIT_CHILD -> {
                 entity.getNavigation().stop();entity.getLookControl().setLookAt(target,20,20);
@@ -3186,7 +3223,7 @@ public final class FamilyLife {
             entity.duty().release(Kind.SEARCH,end==null?End.YIELDED:end,end==null?"search_interrupted":"kin_search_over");
         }
         if(task==Task.WATCH_HOME)watch.finishIfDue();
-        if(task==Task.BROOD||task==Task.STAY_HOME||task==Task.ABSENCE||task==Task.WATCH_HOME)SurfaceApproach.stopWalking(entity);
+        if(task==Task.BROOD||task==Task.STAY_HOME||task==Task.ABSENCE||task==Task.WATCH_HOME||task==Task.HELP_CALL)SurfaceApproach.stopWalking(entity);
         if(chore!=null){chore.stop("family_goal_stopped");chore=null;}
         choreHat=null;
         if(task==Task.COMFORT)comfortNear=0;
@@ -3198,7 +3235,7 @@ public final class FamilyLife {
                 task,searchChild!=null?searchChild:target==null?null:target.getUUID(),taskTicks,feeding.carrying());
         courtship.reset();
         reunionAt=null;reunionWait=0;sightStand=null;sightStandFor=null;
-        if(task==Task.FEED_CHILD||task==Task.COMFORT)entity.careApproach().cancel();task=Task.NONE;target=null;followingCall=false;searchAt=null;searchStart=null;passedOver=null;lookedFrom=-1;searchChild=null;taskTicks=0;feeding.reset();
+        if(task==Task.FEED_CHILD||task==Task.COMFORT)entity.careApproach().cancel();task=Task.NONE;target=null;followingCall=false;searchAt=null;searchStart=null;passedOver=null;lookedFrom=-1;searchChild=null;helpCaller=null;helpAt=null;taskTicks=0;feeding.reset();
         wait=Math.max(wait,40);
     }
     // ==== death and save ====

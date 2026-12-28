@@ -504,9 +504,10 @@ final class DangerLedger {
 
     boolean placeExcludes(int sx, int sz, float nutrition, float urgentNutrition) {
         long now = now();
+        int boldness = bold();
         for (PlaceEntry p : places) {
             if (DangerMath.placeExcludes(p.strengthAt(now), sx - p.x, sz - p.z,
-                    nutrition, urgentNutrition, now - p.lastAt, p.fadeTicks)) return true;
+                    nutrition, urgentNutrition, now - p.lastAt, p.fadeTicks, boldness)) return true;
         }
         return false;
     }

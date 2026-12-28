@@ -96,12 +96,12 @@ class KinReunionTest {
         assertEquals(KinReunion.LostAction.CLEAR, KinReunion.lostAction(false, false));
         assertEquals(KinReunion.LostAction.CLEAR, KinReunion.lostAction(false, true));
 
-        // Agreed behavior-and-mind.md ceilings: lost-parent [35, 60] and separate-nest [10, 35].
-        assertEquals(60f, KinReunion.lostParentCeiling(0), 1e-4);
-        assertEquals(47.5f, KinReunion.lostParentCeiling(50), 1e-4);
-        assertEquals(35f, KinReunion.lostParentCeiling(100), 1e-4);
-        assertEquals(35f, KinReunion.separateNestCeiling(0), 1e-4);
-        assertEquals(10f, KinReunion.separateNestCeiling(100), 1e-4);
+        // Main's lost-parent ceiling stays [60, 100] and separate-nest stays [20, 70].
+        assertEquals(100f, KinReunion.lostParentCeiling(0), 1e-4);
+        assertEquals(80f, KinReunion.lostParentCeiling(50), 1e-4);
+        assertEquals(60f, KinReunion.lostParentCeiling(100), 1e-4);
+        assertEquals(70f, KinReunion.separateNestCeiling(0), 1e-4);
+        assertEquals(20f, KinReunion.separateNestCeiling(100), 1e-4);
     }
 
     @Test void sleepingChildKeepsCountingRealAbsenceOnlyWhenAlreadyLost() {

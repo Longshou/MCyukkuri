@@ -352,7 +352,7 @@ public final class GarbageSearch implements MotorOwner {
         }
         double priorImpulse = bin.rockImpulseAt(now());
         double expectedPush = Math.pow(body.getBbWidth() / ADULT_WIDTH, 2)
-                * (.5 + body.life().personality().boldness() / 100.) + .15 * rams;
+                * (.5 + body.life().personality().boldness() / 100.);
         double effResist = GarbageTipMath.effectiveResist(bin.load(), priorImpulse);
         if (!GarbageTipMath.canKeepRamming(rams, priorImpulse, expectedPush, effResist)) return giveUp("too_heavy");
         phase = Phase.RAM;
@@ -373,7 +373,7 @@ public final class GarbageSearch implements MotorOwner {
         rams++;
         double prior = bin.rockImpulseAt(now());
         double mass = Math.pow(body.getBbWidth() / ADULT_WIDTH, 2);
-        double push = mass * (.5 + body.life().personality().boldness() / 100.) * (.9 + .2 * body.getRandom().nextDouble()) + .15 * (rams - 1);
+        double push = mass * (.5 + body.life().personality().boldness() / 100.) * (.9 + .2 * body.getRandom().nextDouble());
         double resist = GarbageTipMath.effectiveResist(bin.load(), prior);
         boolean falls = push >= resist && GarbageBinBlock.canFall(level(), bin.getBlockPos(), fall);
         boolean strong = push >= .8 * resist;

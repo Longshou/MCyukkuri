@@ -451,10 +451,11 @@ final class HumanStreet {
                 pet.getUUID(), stray.getUUID(), npc.attitude(), Math.round(npc.distanceTo(stray)));
     }
 
-    /** A caring resident heard a hungry trapped yukkuri calling for help and walks over to tend it. */
+    /** A caring resident heard a hungry trapped yukkuri calling for help and walks over only when it has food to feed it. */
     public void answerHelpCall(YukkuriEntity caller) {
         if (!npc.streetActive() || npc.attitude() != HumanNpc.Attitude.CARING || npc.job() != HumanNpc.Job.RESIDENT
-                || !npc.level().isDay() || npc.isTrading() || help != null || !caller.isAlive()) return;
+                || !npc.level().isDay() || npc.isTrading() || help != null || !caller.isAlive()
+                || !eligibleMeal(caller)) return;
         help = new Help(caller, caller, caller.blockPosition(), now() + HELP_TICKS, true);
         helpPath = null;
         GameplayLog.event(npc, "npc-care", "action=help_call_heard target={} distance={} food={}",

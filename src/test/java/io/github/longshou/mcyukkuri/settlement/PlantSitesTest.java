@@ -40,22 +40,24 @@ class PlantSitesTest {
         assertEquals(List.of(refused, first, second), visited);
     }
 
-    @Test void hungerAndSightingAgeShrinkAndLapseThreatZone() {
+    @Test void hungerBoldnessAndSightingAgeShrinkAndLapseThreatZone() {
         long fade = PlantSites.fadeTicks(1, 24000);
         assertEquals(24000L, fade);
         assertEquals(144000L, PlantSites.fadeTicks(10, 24000));
-        // Fresh and fed (URGENT=30): full 10-block exclusion.
-        assertTrue(PlantSites.excludes(1, 8, 0, 30f, 30f, 0, fade));
-        // Hungry (15 of URGENT=30): hungerRelief=0.25 shrinks radius to 2.5 blocks.
-        assertFalse(PlantSites.excludes(1, 8, 0, 15f, 30f, 0, fade));
-        assertFalse(PlantSites.excludes(1, 4, 0, 15f, 30f, 0, fade));
-        assertTrue(PlantSites.excludes(1, 2, 0, 15f, 30f, 0, fade));
-        // Starving (<=10): fear gives way completely.
-        assertFalse(PlantSites.excludes(5, 0, 0, 10f, 30f, 0, fade));
-        assertFalse(PlantSites.excludes(5, 0, 0, 0f, 30f, 0, fade));
+        // Fresh and fed (URGENT=30, bold=50): full 10-block exclusion.
+        assertTrue(PlantSites.excludes(1, 8, 0, 30f, 30f, 0, fade, 50));
+        // Hungry (15 of URGENT=30, bold=50): timid still keeps wider distance than bold.
+        assertFalse(PlantSites.excludes(1, 8, 0, 15f, 30f, 0, fade, 50));
+        assertTrue(PlantSites.excludes(1, 5, 0, 15f, 30f, 0, fade, 0));
+        assertFalse(PlantSites.excludes(1, 5, 0, 15f, 30f, 0, fade, 100));
+        assertTrue(PlantSites.excludes(1, 2, 0, 15f, 30f, 0, fade, 50));
+        // Starving near death (<=2) enters even a fresh sighting; timid keeps small remainder at 5.
+        assertTrue(PlantSites.excludes(5, 2, 0, 5f, 30f, 0, fade, 0));
+        assertFalse(PlantSites.excludes(5, 0, 0, 2f, 30f, 0, fade, 0));
+        assertFalse(PlantSites.excludes(5, 0, 0, 0f, 30f, 0, fade, 0));
         // Aging sighting shrinks smoothly even while fed, and lapses cleanly at fadeTicks.
-        assertFalse(PlantSites.excludes(1, 8, 0, 30f, 30f, fade / 2, fade));
-        assertTrue(PlantSites.excludes(1, 4, 0, 30f, 30f, fade / 2, fade));
-        assertFalse(PlantSites.excludes(1, 0, 0, 30f, 30f, fade, fade));
+        assertFalse(PlantSites.excludes(1, 8, 0, 30f, 30f, fade / 2, fade, 50));
+        assertTrue(PlantSites.excludes(1, 4, 0, 30f, 30f, fade / 2, fade, 50));
+        assertFalse(PlantSites.excludes(1, 0, 0, 30f, 30f, fade, fade, 50));
     }
 }

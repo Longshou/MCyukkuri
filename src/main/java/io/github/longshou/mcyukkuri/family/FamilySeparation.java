@@ -278,8 +278,8 @@ final class FamilySeparation {
                 GameplayLog.event(e,"family","child separation notice apart={} grace={}",lostTicks,grace);
             }
             lastLostStage=lostStage;
-            if(lost)pressure(.05f,KinReunion.lostParentCeiling(p.boldness()),"lost_parent");
-            else if(o.stage()==FamilyLife.Stage.BABY&&!sameNest)pressure(.02f,KinReunion.separateNestCeiling(p.selfControl()),"separate_nest");
+            if(lost)pressure(.2f,KinReunion.lostParentCeiling(p.boldness()),"lost_parent");
+            else if(o.stage()==FamilyLife.Stage.BABY&&!sameNest)pressure(.07f,KinReunion.separateNestCeiling(p.selfControl()),"separate_nest");
             // A child driven out of the family neither cries for her nor greets her: the turn from lost to not expecting her is no reunion.
             // Nor is a parent's death, returning home alone, or waiting: joy.family_reunion plays only when a living caregiver is actually near.
             boolean hiding = e.status().reactions().threat().hiding() || e.status().reactions().threat().stage() != ThreatReaction.Stage.NONE;

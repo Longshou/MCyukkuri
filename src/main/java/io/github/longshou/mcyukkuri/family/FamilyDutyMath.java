@@ -71,6 +71,16 @@ public final class FamilyDutyMath {
         return searchSweep(AHEAD * Math.cos(heading), AHEAD * Math.sin(heading), 0, radius, fan, spread)[place];
     }
 
+    /** Desire score (0..74) for a relative hearing a trapped kin's help call, weighed against own hunger, energy, danger and bond. */
+    public static double helpCallDesire(float nutrition, double energy, boolean endangered, boolean caregiverOrMate,
+                                        boolean canMoveIndependently, double distance) {
+        if (!canMoveIndependently || endangered || nutrition < 15f || energy < 15.0 || distance <= 3.0) return 0.0;
+        double base = caregiverOrMate ? 72.0 : 52.0;
+        double nutEase = Math.clamp((nutrition - 15.0) / 25.0, 0.0, 1.0);
+        double energyEase = Math.clamp((energy - 15.0) / 25.0, 0.0, 1.0);
+        return base * (0.45 + 0.55 * nutEase) * (0.55 + 0.45 * energyEase);
+    }
+
     /** Headings and fan angles use the horizontal +X axis as zero. */
     public static double[][] searchSweep(double seenX, double seenZ, double fallbackHeading, double radius, int count, double spreadDeg) {
         double distance = Math.hypot(seenX, seenZ);

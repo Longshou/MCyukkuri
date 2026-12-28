@@ -3745,7 +3745,8 @@ public final class YukkuriLife {
         // Starvation (< 15) and low energy (< 15) are why HungryBeg runs (incl. WEARY), not reasons to abort it;
         // an unharmed player is weighed inside HungryBeg.weigh rather than treated as a world hazard.
         var threat = entity.status().reactions().threat().perceived();
-        boolean nonBegThreat = threat != null && (!(threat instanceof Player || threat instanceof HumanNpc) || entity.person().knowsHarm())
+        boolean nonBegThreat = threat != null && (!(threat instanceof Player || threat instanceof HumanNpc)
+                || entity.person().knowsHarm() || "came_running".equals(entity.person().reason()))
                 && (threat instanceof YukkuriEntity predator && predator.predator().prey() == entity
                 || entity.hasLineOfSight(threat) && entity.distanceToSqr(threat)
                         <= Math.pow(personality.threatDistance(personality.fear(threat.getUUID())), 2));

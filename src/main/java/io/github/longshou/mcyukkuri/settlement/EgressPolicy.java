@@ -20,27 +20,29 @@ public final class EgressPolicy {
         return (float) (STARVING_MIN_DIG_ENERGY + (MIN_DIG_ENERGY - STARVING_MIN_DIG_ENERGY) * t);
     }
 
-    /** Safe non-lethal ledge drop (blocks) this body dares try: 2 normally, 3 when hungry or bold. */
-    public static int safeDropHeight(float nutrition, int boldness) {
-        int bold = Math.clamp(boldness, 0, 100);
-        return (nutrition < STARVING_FALLBACK || bold >= 65 || (nutrition < 20f && bold >= 40)) ? 3 : 2;
+    /** Safe non-lethal ledge drop (blocks) this body dares try: scaled from {@code bodySafeDrop} by boldness and hunger interval, never above 3. */
+    public static int safeDropHeight(double bodySafeDrop, float nutrition, int boldness) {
+        double safe = Math.min(3.0, Math.max(0.0, bodySafeDrop));
+        if (safe < 2.0) return (int) Math.floor(safe + 1e-6);
+        double urge = Math.clamp((HUNGER_TRIGGER - nutrition) / HUNGER_TRIGGER, 0.0, 1.0);
+        double bold = Math.clamp(boldness / 100.0, 0.0, 1.0);
+        double willing = safe * (0.75 + 0.35 * Math.clamp(0.5 * bold + 0.5 * urge, 0.0, 1.0));
+        return (int) Math.floor(Math.min(safe, willing) + 1e-6);
     }
 
-    /** Choose the self-help step available to this body right now (walkable exit -> soft earth dig -> call for help). */
-    public static StepKind chooseAction(boolean canGrief, boolean canDigBody, boolean hasWalkableExit,
-                                        boolean hasSoftBlock, boolean hasNearbyKin, float energy, float nutrition) {
-        return chooseAction(canGrief, canDigBody, hasWalkableExit, hasSoftBlock, false, hasNearbyKin, energy, nutrition, 50, false);
+    /** Continuous boldness-and-hunger threshold deciding whether a body dares try a safe drop before calls run out. */
+    public static boolean jumpWilling(float nutrition, int boldness) {
+        double urge = Math.clamp((HUNGER_TRIGGER - nutrition) / HUNGER_TRIGGER, 0.0, 1.0);
+        double bold = Math.clamp(boldness / 100.0, 0.0, 1.0);
+        return 0.55 * bold + 0.45 * urge >= 0.32;
     }
 
-    /** Full weighing of self-help options: exit -> dig -> safe jump down -> call -> wait for strength. */
-    public static StepKind chooseAction(boolean canGrief, boolean canDigBody, boolean hasWalkableExit,
-                                        boolean hasSoftBlock, boolean hasJumpDown, boolean hasNearbyKin,
-                                        float energy, float nutrition, int boldness, boolean callsExhausted) {
-        return chooseAction(canGrief, canDigBody, hasWalkableExit, hasSoftBlock, hasJumpDown, false,
-                hasNearbyKin, energy, nutrition, boldness, callsExhausted);
+    /** True only when an unroofed body reached unroofed ground with no higher unreachable rim blocking its way on foot. */
+    public static boolean isOpenGround(boolean inside, boolean sawReachableOpen, boolean hasHigherBlocked) {
+        return !inside && sawReachableOpen && !hasHigherBlocked;
     }
 
-    /** Full weighing including a last-resort 1-block shallow wade when no exit, dig, or dry drop remains. */
+    /** Full weighing of self-help options: exit -> dig -> safe jump down -> shallow wade -> wait for strength -> rare call. */
     public static StepKind chooseAction(boolean canGrief, boolean canDigBody, boolean hasWalkableExit,
                                         boolean hasSoftBlock, boolean hasJumpDown, boolean hasShallowWade,
                                         boolean hasNearbyKin, float energy, float nutrition,
@@ -49,17 +51,17 @@ public final class EgressPolicy {
         if (hasWalkableExit) return StepKind.EXIT;
         float needEnergy = minDigEnergy(nutrition);
         if (canGrief && canDigBody && hasSoftBlock && energy >= needEnergy) return StepKind.DIG;
-        int bold = Math.clamp(boldness, 0, 100);
-        if (hasJumpDown && (bold >= 35 || nutrition < STARVING_FALLBACK || callsExhausted)) return StepKind.JUMP;
-        if (hasShallowWade && (callsExhausted || nutrition < STARVING_FALLBACK)) return StepKind.WADE;
-        if (canGrief && canDigBody && hasSoftBlock && energy < needEnergy && (callsExhausted || !hasNearbyKin))
+        if (hasJumpDown && (jumpWilling(nutrition, boldness) || callsExhausted)) return StepKind.JUMP;
+        if (hasShallowWade && (nutrition < STARVING_FALLBACK || callsExhausted)) return StepKind.WADE;
+        if (canGrief && canDigBody && hasSoftBlock && energy < needEnergy
+                && (nutrition < STARVING_FALLBACK || callsExhausted || !hasNearbyKin))
             return StepKind.WAIT_ENERGY;
         if (!callsExhausted && (hasNearbyKin || nutrition < STARVING_FALLBACK)) return StepKind.CALL;
         if (canGrief && canDigBody && hasSoftBlock && energy < needEnergy) return StepKind.WAIT_ENERGY;
         return StepKind.NONE;
     }
 
-    /** Continuous urgency for getting out: exit/dig/jump/wade outrank graze (40..70); calling stays below graze (28..32); waiting yields to rest (0). */
+    /** Continuous urgency for getting out: exit/dig/jump/wade outrank graze (40..70); calling grows rarer/quieter with hunger (22..28); waiting yields to rest (0). */
     public static double desire(float nutrition, int stuckTicks, StepKind kind) {
         if (nutrition >= HUNGER_TRIGGER || kind == StepKind.NONE || kind == StepKind.WAIT_ENERGY) return 0;
         double hunger = Math.max(0.0, HUNGER_TRIGGER - nutrition);
@@ -68,15 +70,27 @@ public final class EgressPolicy {
         if (kind == StepKind.DIG) return Math.clamp(46.0 + hunger * 0.6 + stuck * 0.02, 46.0, 68.0);
         if (kind == StepKind.JUMP) return Math.clamp(42.0 + hunger * 0.6 + stuck * 0.02, 42.0, 64.0);
         if (kind == StepKind.WADE) return Math.clamp(40.0 + hunger * 0.6 + stuck * 0.02, 40.0, 62.0);
-        return Math.clamp(28.0 + hunger * 0.12 + stuck * 0.005, 28.0, 32.0);
+        return Math.clamp(28.0 - hunger * 0.24 + stuck * 0.002, 22.0, 28.0);
     }
 
-    /** Max repeated calls at the same stuck anchor when neither an exit nor a diggable block exists. */
+    /** Max repeated calls at the same stuck anchor: fewer as hunger worsens so even young/timid stop calling well before starving. */
     public static final int MAX_CALLS_WITHOUT_WAY = 3;
 
-    /** Whether a body with no exit or diggable block should call again. */
-    public static boolean canCall(int callsAtAnchor) {
-        return callsAtAnchor < MAX_CALLS_WITHOUT_WAY;
+    public static int maxCalls(float nutrition) {
+        if (nutrition >= 20f) return MAX_CALLS_WITHOUT_WAY;
+        if (nutrition >= 12f) return 2;
+        return 1;
+    }
+
+    /** Wait between help calls (ticks): lengthens from 160 to 400 as hunger deepens so calling grows rarer. */
+    public static int callCooldown(float nutrition) {
+        double urge = Math.clamp((HUNGER_TRIGGER - nutrition) / HUNGER_TRIGGER, 0.0, 1.0);
+        return (int) Math.round(160.0 + 240.0 * urge);
+    }
+
+    /** Whether a body stuck at this anchor should call again. */
+    public static boolean canCall(int callsAtAnchor, float nutrition) {
+        return callsAtAnchor < maxCalls(nutrition);
     }
 
     /** Desperate walkers (starving, or very hungry with an exhausted food search) may cross a group pit at high cost instead of starving behind it. */

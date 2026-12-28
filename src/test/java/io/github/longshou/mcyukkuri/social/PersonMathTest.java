@@ -268,11 +268,20 @@ class PersonMathTest {
         assertEquals(2, PersonAttack.blows(92));
     }
 
-    @Test void habituatedNeighborStopsTriggeringHomeIntruderAlarmUnlessHarmful() {
+    @Test void habituatedNeighborStopsTriggeringHomeIntruderAlarmUnlessHarmfulAndCoolsWhenAway() {
         assertTrue(homeIntruderAlarm(0.0, false));
         assertTrue(homeIntruderAlarm(0.59, false));
         assertFalse(homeIntruderAlarm(0.60, false));
         assertFalse(homeIntruderAlarm(1.0, false));
         assertTrue(homeIntruderAlarm(1.0, true));
+        int settle = settling(.5);
+        long t1 = advanceNeighborQuiet(0, -1, 100, 20, settle);
+        assertEquals(20, t1);
+        long t2 = advanceNeighborQuiet(200, 100, 120, 20, settle);
+        assertEquals(220, t2);
+        long cooled = advanceNeighborQuiet(200, 100, 260, 20, settle);
+        assertTrue(cooled < 200, "long absence cools neighbor familiarity back toward zero");
+        long reset = advanceNeighborQuiet(200, 100, 500, 20, settle);
+        assertEquals(20, reset);
     }
 }

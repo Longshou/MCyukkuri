@@ -14,7 +14,7 @@ class GarbageTipMathTest {
         while (rams < GarbageTipMath.MAX_RAMS && !tipped) {
             double decayed = GarbageTipMath.remainingImpulse(impulse, 30);
             double resist = GarbageTipMath.effectiveResist(20, decayed);
-            double push = 1.0 + 0.15 * rams;
+            double push = 1.0;
             if (push >= resist) tipped = true;
             else impulse = decayed + push;
             rams++;
@@ -23,12 +23,23 @@ class GarbageTipMathTest {
         assertTrue(rams >= 2 && rams <= 5);
     }
 
-    @Test void twoStraysTipHeavyBinSoonerWhileTinyBodyStillFails() {
+    @Test void twoStraysTipHeavyBinSoonerWhileBabyCannotTipEvenEmptyBin() {
         double afterTwo = GarbageTipMath.remainingImpulse(1.0, 20) + 1.0;
         double resistTwo = GarbageTipMath.effectiveResist(20, afterTwo);
         assertTrue(resistTwo < 1.2, "two adult rams drop load=20 resistance sharply");
         assertTrue(GarbageTipMath.effectiveResist(20, 4.0) >= GarbageTipMath.MIN_RESIST);
         assertTrue(0.35 < GarbageTipMath.effectiveResist(20, 4.0), "a tiny weak body still cannot topple a full bin");
+        // Simulate a bold baby (mass=0.25, bold=100 -> push=0.375) ramming an empty bin (load=0) six times in a row.
+        double babyImpulse = 0.0;
+        boolean babyTipped = false;
+        for (int ram = 0; ram < GarbageTipMath.MAX_RAMS; ram++) {
+            double decayed = GarbageTipMath.remainingImpulse(babyImpulse, 20);
+            double resist = GarbageTipMath.effectiveResist(0, decayed);
+            double push = 0.25 * 1.5;
+            if (push >= resist) babyTipped = true;
+            babyImpulse = decayed + push;
+        }
+        assertFalse(babyTipped, "a baby must not tip even an empty bin across six rams");
         assertEquals(0.0, GarbageTipMath.remainingImpulse(2.0, GarbageTipMath.ROCK_DECAY_TICKS), 1e-6);
         assertFalse(GarbageTipMath.canKeepRamming(3, 0.0, 0.3, 2.0));
         assertTrue(GarbageTipMath.canKeepRamming(3, 1.0, 1.0, 1.4));

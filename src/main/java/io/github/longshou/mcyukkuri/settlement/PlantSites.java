@@ -20,12 +20,14 @@ final class PlantSites {
         return Math.max(1L, (long) decayTicks * Math.clamp(strength, 1, 6));
     }
 
-    /** Pure weighing of hunger and sighting age against the remembered threat radius (starving at or below 10 enters). */
-    static boolean excludes(int strength, double dx, double dz, float nutrition, float urgentNutrition, long ageTicks, long fadeTicks) {
+    /** Pure weighing of hunger, boldness and sighting age against the remembered threat radius (timid dares later, fresh sightings keep a small floor until near death). */
+    static boolean excludes(int strength, double dx, double dz, float nutrition, float urgentNutrition,
+                            long ageTicks, long fadeTicks, int boldness) {
         if (strength <= 0) return false;
-        double hungerNerve = DangerMath.hungerRelief(nutrition, urgentNutrition);
+        double hungerNerve = DangerMath.hungerRelief(nutrition, urgentNutrition, boldness);
         double ageWeight = fadeTicks <= 0 ? 1.0 : Math.clamp(1.0 - (double) Math.max(0L, ageTicks) / fadeTicks, 0.0, 1.0);
-        double nerve = hungerNerve * ageWeight;
+        double fresh = nutrition <= 2.0f ? 0.0 : DangerMath.freshFloor(ageTicks, fadeTicks, boldness);
+        double nerve = Math.max(hungerNerve * ageWeight, fresh);
         return nerve > 0 && threatened(strength, dx / nerve, dz / nerve);
     }
 

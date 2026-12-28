@@ -96,13 +96,18 @@ class DangerMathTest {
         assertTrue(DangerMath.evacuationTicks(2, 5) > DangerMath.evacuationTicks(2, 95));
     }
 
-    @Test void starvingOverridesPlaceExclusionAndHungerRelief() {
-        assertTrue(DangerMath.placeExcludes(0.8f, 4, 0, 80f, 30f, 100, 4000));
-        assertFalse(DangerMath.placeExcludes(1.0f, 1, 0, 10f, 30f, 0, 4000), "starving at 10 enters remembered spot");
-        assertFalse(DangerMath.placeExcludes(0.8f, 4, 0, 0f, 30f, 100, 4000), "starving enters remembered spot");
-        assertFalse(DangerMath.placeExcludes(0.8f, 4, 0, 80f, 30f, 4000, 4000), "expired spot reopens");
-        assertEquals(0.0, DangerMath.hungerRelief(5f, 30f), 1e-6);
-        assertEquals(1.0, DangerMath.hungerRelief(40f, 30f), 1e-6);
+    @Test void starvingOverridesPlaceExclusionAndHungerReliefShiftsByBoldness() {
+        assertTrue(DangerMath.placeExcludes(0.8f, 4, 0, 80f, 30f, 100, 4000, 50));
+        // Fresh sighting keeps a small floor until near death, stronger for timid than bold.
+        assertTrue(DangerMath.placeExcludes(1.0f, 3, 0, 5f, 30f, 0, 4000, 0), "timid avoids fresh spot even while very hungry");
+        assertFalse(DangerMath.placeExcludes(1.0f, 3, 0, 5f, 30f, 0, 4000, 100), "bold dares a fresh spot sooner");
+        assertFalse(DangerMath.placeExcludes(1.0f, 1, 0, 2f, 30f, 0, 4000, 0), "near death overrides fresh sighting");
+        assertFalse(DangerMath.placeExcludes(0.8f, 4, 0, 0f, 30f, 100, 4000, 0), "starving enters remembered spot");
+        assertFalse(DangerMath.placeExcludes(0.8f, 4, 0, 80f, 30f, 4000, 4000, 50), "expired spot reopens");
+        assertTrue(DangerMath.hungerRelief(12f, 30f, 0) > DangerMath.hungerRelief(12f, 30f, 100));
+        assertEquals(0.0, DangerMath.hungerRelief(3f, 30f, 0), 1e-6);
+        assertEquals(0.0, DangerMath.hungerRelief(10f, 30f, 100), 1e-6);
+        assertEquals(1.0, DangerMath.hungerRelief(40f, 30f, 100), 1e-6);
     }
 
     @Test void safeFoodEasesStrengthGraduallyWithoutClearingInOneGift() {
