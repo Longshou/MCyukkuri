@@ -27,6 +27,7 @@ public final class GoTo implements Intent {
     private Walk walk;
     private Entity avoid;
     private boolean against;
+    private boolean haltOnDone = true;
     /** How near a contact stand counts as reached by the walk itself (blocks). */
     public static final double CONTACT_ARRIVED = .3;
     private double speed = 1;
@@ -44,6 +45,13 @@ public final class GoTo implements Intent {
     public GoTo speed(double value) {
         speed = value;
         if (walk != null) walk.speed(value);
+        return this;
+    }
+
+    /** Whether arriving stops horizontal momentum immediately (true for tight stands/final legs; false for passing legs and wide radii). */
+    public GoTo haltOnDone(boolean value) {
+        haltOnDone = value;
+        if (walk != null) walk.haltOnDone(value);
         return this;
     }
 
@@ -84,10 +92,8 @@ public final class GoTo implements Intent {
     }
 
     /** The stand drifted on with the body it belongs to: the walk under way goes along without stopping. False when it has to start anew. */
-    private boolean follow(Vec3 stand) {
-        if (walk == null || body.motor().current() != walk) return false;
-        var leg = firstLeg(body, stand);
-        if (leg == null || !walk.follow(body, leg)) return false;
+    private boolean follow(Vec3 leg, Vec3 stand) {
+        if (walk == null || body.motor().current() != walk || !walk.follow(body, leg)) return false;
         walk.legTo(stand);
         target = stand;
         return true;
@@ -116,7 +122,7 @@ public final class GoTo implements Intent {
                 if (leg == null) leg = SurfaceApproach.dryLeg(body, target);
                 // Beside a leg nobody can stand on it has come as near as it can: walking there once more moves nothing.
                 if (leg == null || SurfaceApproach.arrived(body, leg) || walk != null && walk.endsBeside(body, leg)) return null;
-                walk = (against ? Walk.against(leg, speed, CONTACT_ARRIVED, around) : Walk.to(leg, speed, around)).legTo(target);
+                walk = (against ? Walk.against(leg, speed, CONTACT_ARRIVED, around) : Walk.to(leg, speed, around)).legTo(target).haltOnDone(haltOnDone);
                 leg = null;
                 return new Step.Do(walk);
             }
@@ -165,39 +171,49 @@ public final class GoTo implements Intent {
         /** Whether a walk has failed that nothing has reopened yet: only then is {@link #admits} worth its probe. */
         public boolean failed() { return retry.active(); }
 
-        /** Pure O(1) candidate filter (no route probe): true when navigation refuses {@code stand} or this walk's shared retry memory holds it closed. */
+        /** Pure O(1) candidate filter (no entity query when memory is empty): true when navigation refuses {@code stand} or retry memory holds it closed. */
         public boolean refusedOrFailed(YukkuriEntity body, Vec3 stand) {
             if (body.getNavigation() instanceof YukkuriGroundNavigation ground && ground.refuses(stand)) return true;
+            if (!retry.active()) return false;
             if (active() && ((GoTo) runner.intent()).target.distanceTo(stand) < TravelRetry.ELSEWHERE) return false;
             return retry.heldClosed(worldAt(body, stand), body.level().getGameTime());
         }
 
         /** True when a recent failed walk from near this walker's current spot targeted within {@code radius} blocks of {@code stand}. */
         public boolean failedNear(YukkuriEntity body, Vec3 stand, double radius) {
-            return retry.failedNear(stand.x, stand.y, stand.z, body.getX(), body.getY(), body.getZ(), radius, body.level().getGameTime());
+            return retry.active() && retry.failedNear(stand.x, stand.y, stand.z, body.getX(), body.getY(), body.getZ(), radius, body.level().getGameTime());
         }
 
-        /** Records an external failure at {@code stand} (such as a failed harvest on arrival) in the same shared retry memory. */
+        /** Records an external failure at {@code stand} (such as a failed harvest on arrival), skipping only that stand. */
         public void fail(YukkuriEntity body, Vec3 stand) {
-            retry.failed(worldAt(body, stand), firstLeg(body, stand), body.level().getGameTime());
+            retry.failedStand(worldAt(body, stand), firstLeg(body, stand), body.level().getGameTime());
         }
 
         public IntentRunner.Result tick(String id, YukkuriEntity body, Vec3 stand, double speed, BooleanSupplier reached) {
-            return tick(id, body, stand, speed, reached, null);
+            return tick(id, body, stand, speed, reached, null, false, true);
         }
 
         public IntentRunner.Result tick(String id, YukkuriEntity body, Vec3 stand, double speed, BooleanSupplier reached, Entity avoid) {
-            return tick(id, body, stand, speed, reached, avoid, false);
+            return tick(id, body, stand, speed, reached, avoid, false, true);
+        }
+
+        /** Same as {@link #tick}, keeping momentum on completion (intermediate waypoints and wide-radius follows or piles). */
+        public IntentRunner.Result tickPassing(String id, YukkuriEntity body, Vec3 stand, double speed, BooleanSupplier reached) {
+            return tick(id, body, stand, speed, reached, null, false, false);
+        }
+
+        public IntentRunner.Result tickPassing(String id, YukkuriEntity body, Vec3 stand, double speed, BooleanSupplier reached, Entity avoid) {
+            return tick(id, body, stand, speed, reached, avoid, false, false);
         }
 
         /** The same walk to a contact stand pressed against {@code partner}'s body. */
         public IntentRunner.Result tickAgainst(String id, YukkuriEntity body, Vec3 stand, double speed, BooleanSupplier reached,
                                                Entity partner) {
-            return tick(id, body, stand, speed, reached, partner, true);
+            return tick(id, body, stand, speed, reached, partner, true, true);
         }
 
         private IntentRunner.Result tick(String id, YukkuriEntity body, Vec3 stand, double speed, BooleanSupplier reached, Entity avoid,
-                                         boolean against) {
+                                         boolean against, boolean haltOnDone) {
             if (reached.getAsBoolean()) {
                 stop("reached");
                 retry.clear();
@@ -209,13 +225,23 @@ public final class GoTo implements Intent {
             if (runner == null) retry.setOut();
             else {
                 // The contact is with the body where it is now, not where it was when the walk began.
-                var route = ((GoTo) runner.intent()).until(reached).speed(speed);
+                var route = ((GoTo) runner.intent()).until(reached).speed(speed).haltOnDone(haltOnDone);
                 double moved = route.target.distanceTo(stand);
                 boolean same = route.avoid == avoid && route.against == against;
                 // At the place it set out for while the stand has shifted a little since: the rest is a new walk, not a failed one.
                 boolean beside = body.motor().current() != route.walk
                         && SurfaceApproach.arrived(body, route.target) && !SurfaceApproach.arrived(body, stand);
-                if (beside || moved > STAND_DRIFT && !(same && (avoid != null || moved < TravelRetry.ELSEWHERE) && route.follow(stand))) {
+                boolean keepGoing = false;
+                if (!beside && same && moved > STAND_DRIFT) {
+                    var leg = firstLeg(body, stand);
+                    if (leg != null && (avoid != null || moved < TravelRetry.ELSEWHERE) && route.follow(leg, stand)) {
+                        keepGoing = true;
+                    } else if (leg == null && body.motor().current() == route.walk && !SurfaceApproach.arrived(body, route.target)) {
+                        // Moving target briefly stepped off a routable cell: finish toward the last good spot and replan from there.
+                        keepGoing = true;
+                    }
+                }
+                if (beside || moved > STAND_DRIFT && !keepGoing) {
                     stop();
                     if (!same || moved >= TravelRetry.ELSEWHERE) retry.setOut();
                     else if (!retry.leadsOn(body.getX(), body.getY(), body.getZ())) {
@@ -228,7 +254,7 @@ public final class GoTo implements Intent {
                 var world = worldAt(body, stand);
                 if (!retry.allowsWalk(world, body.level().getGameTime(), () -> firstLeg(body, stand)))
                     return IntentRunner.Result.EXHAUSTED;
-                var route = new GoTo(id, body, stand, Long.MAX_VALUE).speed(speed).until(reached);
+                var route = new GoTo(id, body, stand, Long.MAX_VALUE).speed(speed).until(reached).haltOnDone(haltOnDone);
                 if (against) route.against(avoid); else route.around(avoid);
                 runner = new IntentRunner(body, route, id);
                 runner.start();

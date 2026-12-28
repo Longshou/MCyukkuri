@@ -109,10 +109,9 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     private long bedWakeTick = -1000, bedWakeAskTick = -1000, bedWakeDeadline = -1000;
     private boolean tickingBedWake;
     private YukkuriEntity bedBlocker;
-    private long bedBlockerTick = -1000, bedBlockerSince = -1000;
+    private long bedBlockerTick = -1000, bedExitOrderSince = -1000, bedExitOrderTick = -1000;
+    private Vec3 bedExitOrderAt = Vec3.ZERO;
     private boolean bedExitOrderWait;
-    /** Max ticks one departing nest-mate yields to a closer departing nest-mate before pushing on. */
-    private static final int BED_EXIT_WAIT = 60;
     /** Since when this one has asked to leave its bed without getting anywhere, from where, and the last tick it asked. */
     private long bedHeldSince, bedHeldTick = -1000;
     private Vec3 bedHeldAt = Vec3.ZERO;
@@ -312,7 +311,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         if (tickingBedWake) return;
         leaveRoute();
         bedBlocker = null;
-        bedBlockerTick = bedBlockerSince = -1000;
+        bedBlockerTick = bedExitOrderSince = bedExitOrderTick = -1000;
         bedExitOrderWait = false;
         contactPeer=null;
     }
@@ -330,7 +329,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         if (bedBlocker == null || now - bedBlockerTick > 2 || !bedBlocker.isAlive()
                 || !(bedBlocker.directNavigation() instanceof YukkuriGroundNavigation bnav)) return false;
         if (bnav.makingRoomFor((YukkuriEntity) mob)) return true;
-        return bedExitOrderWait && now - bedBlockerSince < BED_EXIT_WAIT
+        return bedExitOrderWait && bedExitOrderSince >= 0 && now - bedExitOrderSince < YieldRule.BED_EXIT_WAIT
                 && NestDoorway.leaving(bedBlocker) == NestDoorway.leaving((YukkuriEntity) mob)
                 && !bnav.waitingOn((YukkuriEntity) mob);
     }
@@ -744,7 +743,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         long now = level.getGameTime();
         if (bedWake != null) { bedWakeAskTick = now; return tickBedWake(actor); }
         var bed=NestDoorway.leaving(actor);
-        if(bed==null){bedBlocker=null;return false;}
+        if(bed==null){bedBlocker=null;bedExitOrderSince=bedExitOrderTick=-1000;bedExitOrderWait=false;return false;}
         var doors=NestDoorway.stands(actor,bed,actor.position());
         if(doors.isEmpty()){stop();GameplayLog.limited(actor,"home","exit_blocked",200,"nest exit stopped reason=doorway_unreachable nest={}",bed.getBlockPos());return true;}
         // Where it stands tells, not the route: a way round that the bodies leave no room to walk holds it just as well.
@@ -785,18 +784,26 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                     return true;
                 }
             }
-            // Two walkers leaving the same nest at once: the farther one pauses briefly for the closer one (tiebreak by entity id, acyclic).
-            double myDist=actor.position().distanceToSqr(targetDoor);
-            for(var blocker:candidates){
-                if(blocker.life().isSleeping()||NestDoorway.leaving(blocker)!=bed||!(blocker.directNavigation() instanceof YukkuriGroundNavigation bnav))continue;
-                boolean exitingNow=bnav.walking()||bnav.bedWake!=null||now-bnav.bedHeldTick<=2;
-                if(!exitingNow||bnav.waitingOn(actor)||now-bnav.bedHeldSince>=BED_HELD_PATIENCE)continue;
-                double bDist=blocker.position().distanceToSqr(targetDoor);
-                boolean ahead=bDist<myDist-.05||Math.abs(bDist-myDist)<=.05&&blocker.getId()<actor.getId();
-                if(ahead&&(bedBlocker!=blocker||now-bedBlockerSince<BED_EXIT_WAIT)){
-                    noteBedBlocker(blocker,now,true);
-                    Motor.waitOnFoot(actor);
-                    return true;
+            // Two walkers leaving the same nest at once: the farther one pauses briefly for closer ones (strict total order by distance² then id, capped once across all mates, skipped when urgent).
+            if(bedExitOrderSince>=0&&(now-bedExitOrderTick>2||actor.position().distanceToSqr(bedExitOrderAt)>.25)){
+                bedExitOrderSince=bedExitOrderTick=-1000;
+            }
+            boolean urgentExitOrder=urgentNestExit(actor);
+            if(!urgentExitOrder){
+                double myDist=actor.position().distanceToSqr(targetDoor);
+                for(var blocker:candidates){
+                    if(blocker.life().isSleeping()||NestDoorway.leaving(blocker)!=bed||!(blocker.directNavigation() instanceof YukkuriGroundNavigation bnav))continue;
+                    boolean exitingNow=bnav.walking()||bnav.bedWake!=null||now-bnav.bedHeldTick<=2;
+                    if(!exitingNow||bnav.waitingOn(actor)||now-bnav.bedHeldSince>=BED_HELD_PATIENCE)continue;
+                    double bDist=blocker.position().distanceToSqr(targetDoor);
+                    boolean ahead=YieldRule.nestExitAhead(bDist,blocker.getId(),myDist,actor.getId());
+                    if(YieldRule.shouldWaitNestExitOrder(false,bedExitOrderSince,now,ahead)){
+                        if(bedExitOrderSince<0){bedExitOrderSince=now;bedExitOrderAt=actor.position();}
+                        bedExitOrderTick=now;
+                        noteBedBlocker(blocker,now,true);
+                        Motor.waitOnFoot(actor);
+                        return true;
+                    }
                 }
             }
             if(!birthInNest(actor,bed)){
@@ -855,7 +862,6 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     }
 
     private void noteBedBlocker(YukkuriEntity blocker, long now, boolean exitOrder) {
-        if (bedBlocker != blocker || bedExitOrderWait != exitOrder || now - bedBlockerTick > 2) bedBlockerSince = now;
         bedBlocker = blocker;
         bedBlockerTick = now;
         bedExitOrderWait = exitOrder;

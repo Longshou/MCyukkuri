@@ -2255,7 +2255,7 @@ public final class FamilyLife {
 
     /** The bold lost child's own walk home; false when it has nowhere to walk or cannot (afloat, carried, busy), and it cries instead. */
     boolean startBraveHome(Vec3 goal) {
-        if (goal == null || entity.distanceToSqr(goal) < 2 || task != Task.NONE || !ordinaryLandFree(entity)) return false;
+        if (goal == null || entity.distanceToSqr(goal) < 2 || task != Task.NONE || !ordinaryLandFree(entity) || !route.admits(entity, goal)) return false;
         task = Task.SEARCH;
         searchChild = null;
         target = null;
@@ -2920,7 +2920,9 @@ public final class FamilyLife {
                 // Only avoid the body when walking to an offset gathering stand; other.position() itself lies inside its inflated box.
                 var avoid=gatherAt(other)!=null?other:null;
                 double pace=other.family().searchingFor(entity.getUUID())?1+(RUN-1)*(adult()?1:FamilyTetherMath.ramp(maturity())):followPace(other);
-                var result=route.tick("follow",entity,stand,pace,()->followReached(other,stand),avoid);
+                boolean wide=Senses.sees(entity,other)&&gatherAt(other)==null;
+                var result=wide?route.tickPassing("follow",entity,stand,pace,()->followReached(other,stand),avoid)
+                        :route.tick("follow",entity,stand,pace,()->followReached(other,stand),avoid);
                 if(result!=IntentRunner.Result.RUNNING)stop();
             }
             case STAY_HOME -> {
@@ -2961,7 +2963,6 @@ public final class FamilyLife {
                 else {
                     if(searchAt==null||entity.distanceToSqr(searchAt)<2){stop();return;}
                     var at=searchAt;
-                    if(route.refusedOrFailed(entity,at)){stop();return;}
                     var result=route.tick("search_walk",entity,at,.9,()->entity.distanceToSqr(at)<2);
                     if(result!=IntentRunner.Result.RUNNING)stop();
                 }

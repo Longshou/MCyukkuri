@@ -47,6 +47,7 @@ public final class Walk implements Action {
     private final Entity avoid;
     /** The stand presses against {@link #avoid} on purpose (a contact stand), so the route only keeps off its core. */
     private final boolean against;
+    private boolean haltOnDone = true;
     private double pace;
     /** Honest expected progress per tick (blocks on ground, hat units on a host) for {@link #progressEpsilon()}. */
     private double pacePerTick;
@@ -177,6 +178,9 @@ public final class Walk implements Action {
     /** The pace its caller asks for now. */
     public void speed(double value) { speed = value; }
 
+    /** Whether ground completion zeroes horizontal velocity immediately (true for tight stands; false for passing legs and wide radii). */
+    public Walk haltOnDone(boolean value) { haltOnDone = value; return this; }
+
     /** This walk is a leg of the way to {@code end}. */
     public Walk legTo(Vec3 end) { wayEnd = end; return this; }
 
@@ -215,11 +219,12 @@ public final class Walk implements Action {
         else SurfaceApproach.stopWalking(body);
     }
 
-    /** Halts ground travel (or clears host crawl state) on arrival, including when the driver completes the walk externally. */
+    /** Halts ground travel on tight arrival (keeps momentum when passing), or clears host crawl state, on {@link Outcome.Done}. */
     @Override public void finished(YukkuriEntity body, Outcome outcome) {
         if (!(outcome instanceof Outcome.Done)) return;
         if (host != null) { if (crawl) body.syncCrawl(false); }
-        else SurfaceApproach.halt(body);
+        else if (haltOnDone) SurfaceApproach.halt(body);
+        else SurfaceApproach.stopWalking(body);
     }
 
     @Override public String startDetail() {
@@ -247,7 +252,7 @@ public final class Walk implements Action {
         double near = body.position().subtract(stand).horizontalDistance();
         if (Math.abs(body.getY() - stand.y) < .08 && near <= STAND_ARRIVED) {
             if (near <= arrive || SurfaceApproach.arrived(body, target) || Motor.step(body, stand, 1)) {
-                SurfaceApproach.halt(body);
+                if (haltOnDone) SurfaceApproach.halt(body);
                 return new Outcome.Done(String.format(Locale.ROOT, "at=%s settled", GameplayLog.at(body.position())));
             }
             return new Running(measured(body), TravelMode.PASS, false);
@@ -264,7 +269,7 @@ public final class Walk implements Action {
         readNavigation(body);
         double metric = measured(body);
         if (arrived || arrive > 0 && flat <= arrive) {
-            if (!arrived) SurfaceApproach.halt(body);
+            if (!arrived && haltOnDone) SurfaceApproach.halt(body);
             return new Outcome.Done(String.format(Locale.ROOT, "at=%s flat=%.2f", GameplayLog.at(body.position()), flat));
         }
         if (SurfaceApproach.lastResult(body, target) == SurfaceApproach.Result.BLOCKED)

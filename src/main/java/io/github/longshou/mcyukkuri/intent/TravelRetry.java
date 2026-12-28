@@ -22,7 +22,7 @@ public final class TravelRetry {
     /** How much farther on (blocks) a walk begun anew has to set out than the one before: what a walk's own progress is judged by. */
     private static final double FARTHER = .05;
 
-    private record Entry(WorldSignature world, Object leg, long recheckAt, long failedAt) {}
+    private record Entry(WorldSignature world, Object leg, long recheckAt, long failedAt, boolean spread) {}
 
     private final Deque<Entry> failed = new ArrayDeque<>();
     /** Where the first of the walks begun anew to the place in hand set out, and how far from there the latest one did. */
@@ -53,13 +53,22 @@ public final class TravelRetry {
 
     /** Records a failed walk under its physical world signature and first leg (which may be null for no route). */
     public void failed(WorldSignature world, Object leg, long now) {
+        record(world, leg, now, true);
+    }
+
+    /** Records an external failure at one stand (such as a failed harvest): skips only that stand, not a surrounding patch. */
+    public void failedStand(WorldSignature world, Object leg, long now) {
+        record(world, leg, now, false);
+    }
+
+    private void record(WorldSignature world, Object leg, long now, boolean spread) {
         failed.removeIf(e -> e.world().equals(world)
                 || e.world().targetX() == world.targetX() && e.world().targetY() == world.targetY()
                 && e.world().targetZ() == world.targetZ()
                 && e.world().hostX() == world.hostX() && e.world().hostY() == world.hostY()
                 && e.world().hostZ() == world.hostZ());
         while (failed.size() >= MAX_FAILED) failed.removeFirst();
-        failed.addLast(new Entry(world, leg, now + ROUTE_RECHECK_TICKS, now));
+        failed.addLast(new Entry(world, leg, now + ROUTE_RECHECK_TICKS, now, spread));
     }
 
     /** Clears recorded failures after arrival or a completed walk. */
@@ -67,21 +76,22 @@ public final class TravelRetry {
 
     public boolean active() { return !failed.isEmpty(); }
 
-    /** Pure check (no route probe): true when {@code world} matches a failure whose backoff has not yet elapsed. */
-    public boolean heldClosed(WorldSignature world, long now) {
-        Entry f = find(world);
-        if (f == null) return false;
-        long until = f.leg() == null ? f.recheckAt() : Math.max(f.recheckAt(), f.failedAt() + STALL_BACKOFF_TICKS);
-        return now < until;
+    private static boolean closedAt(Entry e, long now) {
+        return now < Math.max(e.recheckAt(), e.failedAt() + STALL_BACKOFF_TICKS);
     }
 
-    /** True when a recent stall or no-route failure occurred within {@code radius} blocks of {@code (tx,ty,tz)} from near {@code (hx,hy,hz)}. */
+    /** Pure check (no route probe): true when {@code world} matches a failure whose backoff has not yet elapsed (including no-route). */
+    public boolean heldClosed(WorldSignature world, long now) {
+        Entry f = find(world);
+        return f != null && closedAt(f, now);
+    }
+
+    /** True when a recent path/walk failure occurred within {@code radius} blocks of {@code (tx,ty,tz)} from near {@code (hx,hy,hz)}. */
     public boolean failedNear(double tx, double ty, double tz, double hx, double hy, double hz, double radius, long now) {
         double r2 = radius * radius;
         double move2 = ELSEWHERE * ELSEWHERE;
         for (var e : failed) {
-            long until = e.leg() == null ? e.recheckAt() : Math.max(e.recheckAt(), e.failedAt() + STALL_BACKOFF_TICKS);
-            if (now >= until) continue;
+            if (!e.spread() || !closedAt(e, now)) continue;
             var w = e.world();
             double dhx = w.hostX() / 2.0 - hx, dhy = w.hostY() / 2.0 - hy, dhz = w.hostZ() / 2.0 - hz;
             if (dhx * dhx + dhy * dhy + dhz * dhz > move2) continue;
@@ -117,7 +127,7 @@ public final class TravelRetry {
         Object leg = legProbe.get();
         failed.remove(f);
         if (Objects.equals(leg, f.leg())) {
-            failed.addLast(new Entry(f.world(), f.leg(), now + ROUTE_RECHECK_TICKS, f.failedAt()));
+            failed.addLast(new Entry(f.world(), f.leg(), now + ROUTE_RECHECK_TICKS, f.failedAt(), f.spread()));
             return false;
         }
         return true;

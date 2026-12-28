@@ -111,4 +111,27 @@ class TravelRetryTest {
         }
         assertFalse(retry.heldClosed(tuftA, 500), "bounded queue evicts oldest entries");
     }
+
+    @Test
+    void noRouteFailureStaysClosedPastScanWindowWhileAllowsStillRechecksAndHarvestFailSkipsOnlyItsStand() {
+        var retry = new TravelRetry();
+        WorldSignature noRoute = WorldSignature.of(5.0, 64.0, 5.0, 1.0, 64.0, 5.0, Set.of());
+        retry.failed(noRoute, null, 100);
+
+        // Pure candidate checks hold no-route past the 40-tick forage rescan until STALL_BACKOFF_TICKS expires.
+        assertTrue(retry.heldClosed(noRoute, 140), "40-tick rescan must still skip failed no-route stand");
+        assertTrue(retry.failedNear(7.0, 64.0, 5.0, 1.0, 64.0, 5.0, 5.0, 140));
+        assertFalse(retry.heldClosed(noRoute, 100 + TravelRetry.STALL_BACKOFF_TICKS));
+        // admits/allows still probes at ROUTE_RECHECK_TICKS (20t).
+        var probes = new AtomicInteger();
+        assertFalse(retry.allows(noRoute, 100 + TravelRetry.ROUTE_RECHECK_TICKS, () -> { probes.incrementAndGet(); return null; }));
+        assertEquals(1, probes.get());
+
+        // Harvest failure on arrival skips only that stand, never a 5-block patch.
+        retry.clear();
+        retry.failedStand(noRoute, "legA", 200);
+        assertTrue(retry.heldClosed(noRoute, 240));
+        assertFalse(retry.failedNear(7.0, 64.0, 5.0, 1.0, 64.0, 5.0, 5.0, 240), "harvest failure must not close neighboring plants");
+        assertFalse(retry.failedNear(5.0, 64.0, 5.0, 1.0, 64.0, 5.0, 5.0, 240));
+    }
 }

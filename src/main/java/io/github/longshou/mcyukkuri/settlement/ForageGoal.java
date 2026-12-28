@@ -603,7 +603,9 @@ public final class ForageGoal extends DriveGoal {
                 }
                 entity.settlement().noteFoundFood(plant, nearby, 0);
                 GameplayLog.event(entity, "forage", "gathered item={} count=1 source={} holder=mouth", serving.getItem(), plant);
-            } else targetWalk.fail(entity, foot);
+            } else if (entity.life().canEat() && (serving.isEmpty() || entity.life().seeksFood(serving))) {
+                targetWalk.fail(entity, foot);
+            }
             finished = true;
             stop();
         } else {
@@ -612,7 +614,7 @@ public final class ForageGoal extends DriveGoal {
                 GameplayLog.limited(entity, "forage", "blocked_food", 200, "food path blocked target={} stalled={}", target, move);
                 target = null;
                 targetWalk.stop();
-                scanAfter = level().getGameTime() + 40;
+                scanAfter = level().getGameTime();
             }
         }
     }

@@ -88,4 +88,25 @@ class YieldRuleTest {
         assertFalse(YieldRule.exemptFromDetour(true, false)); // Watching the keeper pass.
         assertFalse(YieldRule.exemptFromDetour(false, true)); // A minor veer ends without watching.
     }
+
+    @Test void nest_exit_order_is_strictly_acyclic_capped_once_and_skipped_when_urgent() {
+        // The exact 3-body case that cycled under a 0.05 tolerance: (.08, id=1), (.04, id=2), (.00, id=3).
+        assertFalse(YieldRule.nestExitAhead(.08, 1, .04, 2));
+        assertTrue(YieldRule.nestExitAhead(.04, 2, .08, 1));
+        assertFalse(YieldRule.nestExitAhead(.04, 2, .00, 3));
+        assertTrue(YieldRule.nestExitAhead(.00, 3, .04, 2));
+        assertFalse(YieldRule.nestExitAhead(.08, 1, .00, 3));
+        assertTrue(YieldRule.nestExitAhead(.00, 3, .08, 1));
+        // Equal distance breaks ties strictly by smaller id.
+        assertTrue(YieldRule.nestExitAhead(.04, 1, .04, 2));
+        assertFalse(YieldRule.nestExitAhead(.04, 2, .04, 1));
+        assertFalse(YieldRule.nestExitAhead(.04, 2, .04, 2));
+        // Single exit-order cap stops waiting at BED_EXIT_WAIT regardless of which mate is ahead.
+        assertTrue(YieldRule.shouldWaitNestExitOrder(false, -1, 100, true));
+        assertTrue(YieldRule.shouldWaitNestExitOrder(false, 100, 100 + YieldRule.BED_EXIT_WAIT - 1, true));
+        assertFalse(YieldRule.shouldWaitNestExitOrder(false, 100, 100 + YieldRule.BED_EXIT_WAIT, true));
+        // Panic, fire, water or other urgent exits never queue behind a departing mate.
+        assertFalse(YieldRule.shouldWaitNestExitOrder(true, -1, 100, true));
+        assertFalse(YieldRule.shouldWaitNestExitOrder(false, -1, 100, false));
+    }
 }
