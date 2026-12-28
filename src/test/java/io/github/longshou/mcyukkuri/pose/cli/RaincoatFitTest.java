@@ -62,7 +62,8 @@ class RaincoatFitTest {
             assertEquals(OPENINGS.getOrDefault(id.split("_")[0], 0), cut.get("openings").getAsInt(), id + " openings");
             assertEquals(id.startsWith("chen") ? 2 : 0, cut.get("pockets").getAsInt(), id + " ear pockets");
             covers(id + " without headwear", pose.draw(frame("waddle", .3f, headwear, true, 0), null).data());
-            covers(id + " pregnant", pose.draw(frame("waddle", .3f, headwear, false, 1), null).data());
+            for (String clip : CLIPS) for (float belly : new float[]{.5f, 1})
+                covers(id + " pregnant " + belly + " " + clip, pose.draw(frame(clip, .3f, headwear, false, belly), null).data());
         }
     }
 

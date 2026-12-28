@@ -245,6 +245,9 @@ public final class RaincoatShell {
     /** The belly under the coat: its form, how far it has grown and how it presses. */
     private Belly belly;
     private float grown, contraction;
+    /** The body's own points at rest, and for each corner of the belly the nearest of them. */
+    private final float[] bodyRest;
+    private int[] bellyNearest;
     private final boolean banded;
     /** Null only for a model without a body. */
     private final RaincoatTailor tailor;
@@ -391,6 +394,8 @@ public final class RaincoatShell {
         }
         bodyPoints = body.stream().distinct().mapToInt(Integer::intValue).toArray();
         mouthPoints = toIntArray(mouth);
+        bodyRest = new float[bodyPoints.length * 3];
+        for (int i = 0; i < bodyPoints.length; i++) System.arraycopy(rest, bodyPoints[i] * stride, bodyRest, i * 3, 3);
 
         var sampled = new TreeSet<Integer>();
         for (int v : bodyPoints) sampled.add(v);
@@ -587,7 +592,7 @@ public final class RaincoatShell {
             }
         }
         if (grown > 0) {
-            var skinPoints = belly.surface(grown, contraction);
+            var skinPoints = bellySkin(skin, toRoot);
             int count = skinPoints.length / 3;
             var xs = new float[count]; var ys = new float[count]; var zs = new float[count];
             for (int i = 0; i < count; i++) { xs[i] = skinPoints[i * 3]; ys[i] = skinPoints[i * 3 + 1]; zs[i] = skinPoints[i * 3 + 2]; }
@@ -644,6 +649,32 @@ public final class RaincoatShell {
         target.clearToRoot.set(toRoot);
         target.built = true;
         return true;
+    }
+
+    /** The corners of the grown belly in the coat's frame, each moved with the body's nearest own point as the pose bends it. */
+    private float[] bellySkin(LeashRing.Skin skin, Matrix4f toRoot) {
+        float[] out = belly.surface(grown, contraction);
+        if (bellyNearest == null) {
+            float[] corners = belly.surface(0, 0);
+            bellyNearest = new int[corners.length / 3];
+            for (int i = 0; i < bellyNearest.length; i++) {
+                float best = Float.MAX_VALUE;
+                for (int k = 0; k < bodyPoints.length; k++) {
+                    float x = bodyRest[k * 3] - corners[i * 3], y = bodyRest[k * 3 + 1] - corners[i * 3 + 1], z = bodyRest[k * 3 + 2] - corners[i * 3 + 2], far = x * x + y * y + z * z;
+                    if (far < best) { best = far; bellyNearest[i] = k; }
+                }
+            }
+        }
+        var moved = new float[bodyRest.length];
+        for (int k = 0; k < bodyPoints.length; k++) {
+            skin.position(bodyPoints[k], p);
+            toRoot.transformPosition(p);
+            belly.swell(q.set(bodyRest[k * 3], bodyRest[k * 3 + 1], bodyRest[k * 3 + 2]), grown, contraction, Belly.Layer.SKIN);
+            p.sub(q);
+            moved[k * 3] = p.x; moved[k * 3 + 1] = p.y; moved[k * 3 + 2] = p.z;
+        }
+        for (int i = 0; i < bellyNearest.length; i++) for (int c = 0; c < 3; c++) out[i * 3 + c] += moved[bellyNearest[i] * 3 + c];
+        return out;
     }
 
     /** Updates {@code planes[0..NORMALS-1]} over {@code count} root-space points with register-hoisted, contiguous loops. */
