@@ -105,11 +105,11 @@
   "inputs": {
     "files": {
       "art/source/motion-corrections/README.md": "f985fd66931be100eea07624640869a2f93c15e7",
-      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "15f66d66758d0f1e2132b417c6d4d2e0c4982d5c",
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "0875f20dd591679562ddedf4f90911da9bb77d6f",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/hat_vessel.json": "b526237d967de2ddb8565a439bf890d64c199c81",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/aquatic_basin_hat.json": "865589648913dfa4e13ec421ab0028074fa2b78e",
-      "standards/yukkuri-library/expressions/registry.json": "bbc8dcdb56be9012867a854cbf49145a37058f80",
+      "standards/yukkuri-library/expressions/registry.json": "8827729015995d0ddf2fe0b65761e42c4c1358a3",
       "standards/yukkuri-library/interactions/aquatic-marisa-hat/README.md": "cd25b7d064ad385837151fe1d525a014757e6547",
       "standards/yukkuri-library/interactions/aquatic-marisa-hat/build.py": "ee62431e8192b021da0ad99735461adb3e4b2703",
       "standards/yukkuri-library/interactions/aquatic-marisa-hat/export.py": "7807fde75253dff0fd4d507191dfac77ec1a9dab",
@@ -182,13 +182,13 @@
   ],
   "reads": {
     "files": {
-      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "15f66d66758d0f1e2132b417c6d4d2e0c4982d5c",
+      "src/main/resources/assets/mcyukkuri/yukkuri/badge_mounts.json": "0875f20dd591679562ddedf4f90911da9bb77d6f",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/hat_vessel.json": "b526237d967de2ddb8565a439bf890d64c199c81",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/live_birth_pose.json": "9b40433354b6151d4ea8f1bc14330a7884e8476f",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/live_birth_pose.json": "1152cfcda16b224ec19e8c2a76239463276bb078",
       "src/main/resources/assets/mcyukkuri/yukkuri_presentation/living.json": "60a8b738140ff5d4ec3b5cfffb237ee0304840fe",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/side_profile.json": "bd36ad45479b771ca02a542cf8f842b58e2c37b9",
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/side_profile.json": "f6deb92e4558eb341fcf56a897d75cee37656966",
       "src/main/resources/assets/mcyukkuri/yukkuri_props/aquatic_basin_hat.json": "865589648913dfa4e13ec421ab0028074fa2b78e",
-      "standards/yukkuri-library/expressions/registry.json": "bbc8dcdb56be9012867a854cbf49145a37058f80",
+      "standards/yukkuri-library/expressions/registry.json": "8827729015995d0ddf2fe0b65761e42c4c1358a3",
       "standards/yukkuri-library/interactions/toilet-contact/recipe.json": "7409a5e32adec1e9a7cb397b41caffe9b4fc2fab"
     }
   },
@@ -199,7 +199,7 @@
     "src/main/resources/assets/mcyukkuri/yukkuri": "22bd7990c18f"
   },
   "producers": {
-    "placement-fit": "f06739e812fbcece",
+    "placement-fit": "eda0367fa4a5b850",
     "source:standards/yukkuri-library/interactions/aquatic-marisa-hat/export.py": "f40ceaa2f652b8fa",
     "source:standards/yukkuri-library/interactions/marisa-hat-vessel/build.py": "077c7e7b380b337e"
   },
@@ -209,11 +209,11 @@
   "ledger": {
     "path": "art/source/motion-corrections/manifest.json",
     "kind": "motion_corrections",
-    "blob": "a9b5ea8f346e7b237d4384932b5d0e49f71d8ab5",
-    "inputs_digest": "76b27933f54ccb424132dfc8e70ba3bdd632876f44c1a09af5569dd619fe5712",
-    "outputs_digest": "c1c76d64cf11a01cdfcae8846fd6097245a59055e67c513c8ded49ba1937c5b9"
+    "blob": "c5591d1a50f3d02bdb5d66da7c72e2026cb831be",
+    "inputs_digest": "2a3a3f5e456e58c679ddaf55c2d14d700675dcd808a76cbd52754f9856177fa2",
+    "outputs_digest": "f5dece8b04eadcd38a35d571c8625be50d7c4e576c3e540dbb14b9ade2556dd8"
   },
   "input_slices": {
-    "texture_names": "c0e60bcec0b50fbc5739cf6275c07cb9d2d41a2a77684d5a47e3886877a57f01"
+    "texture_names": "443173994e7282b0e6ab3b84c8ca285c886e470323f4d79301d688751eaf1122"
   }
 }
