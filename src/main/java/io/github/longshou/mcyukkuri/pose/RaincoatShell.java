@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.pose;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.IntPredicate;
@@ -186,10 +187,11 @@ public final class RaincoatShell {
     /** The part's farthest points behind the plane in every direction, with its cut along the plane among them; or those before it. */
     private static Point[] extremes(float[] rest, int stride, Part part, float plane, boolean behind) {
         var points = new ArrayList<Point>();
+        var seen = new HashSet<Long>();
         for (int first = part.start; first < part.start + part.count; first += 3) for (int c = 0; c < 3; c++) {
             int a = first + c, b = first + (c + 1) % 3;
             float za = rest[a * stride + 2], zb = rest[b * stride + 2];
-            if (za >= plane == behind) points.add(new Point(a, a, 0));
+            if (za >= plane == behind && seen.add(place(rest, stride, a))) points.add(new Point(a, a, 0));
             if (behind && za < plane != zb < plane) points.add(new Point(a, b, (plane - za) / (zb - za)));
         }
         var kept = new ArrayList<Point>();
@@ -208,16 +210,18 @@ public final class RaincoatShell {
         return kept.toArray(Point[]::new);
     }
 
+    /** Vertices at one place share a key. */
+    private static long place(float[] rest, int stride, int vertex) {
+        return (Math.round(rest[vertex * stride] * 50) * 100003L + Math.round(rest[vertex * stride + 1] * 50)) * 100003L + Math.round(rest[vertex * stride + 2] * 50);
+    }
+
     /** The part's distinct corners within {@code depth} of its foremost one. */
     private static int[] corners(float[] rest, int stride, Part part, float depth) {
         float front = Float.MAX_VALUE;
         for (int i = part.start; i < part.start + part.count; i++) front = Math.min(front, rest[i * stride + 2]);
         var out = new ArrayList<Integer>();
-        var seen = new ArrayList<Long>();
-        for (int i = part.start; i < part.start + part.count; i++) if (rest[i * stride + 2] - front < depth) {
-            long key = (Math.round(rest[i * stride] * 50) * 100003L + Math.round(rest[i * stride + 1] * 50)) * 100003L + Math.round(rest[i * stride + 2] * 50);
-            if (!seen.contains(key)) { seen.add(key); out.add(i); }
-        }
+        var seen = new HashSet<Long>();
+        for (int i = part.start; i < part.start + part.count; i++) if (rest[i * stride + 2] - front < depth && seen.add(place(rest, stride, i))) out.add(i);
         return out.stream().mapToInt(Integer::intValue).toArray();
     }
 
