@@ -1,89 +1,180 @@
 package io.github.longshou.mcyukkuri.mind;
 
+import io.github.longshou.mcyukkuri.entity.SpeciesProfile;
+import io.github.longshou.mcyukkuri.family.GrowthTiming;
+import io.github.longshou.mcyukkuri.intent.Attempts;
+import io.github.longshou.mcyukkuri.intent.WorldSignature;
+import io.github.longshou.mcyukkuri.life.ActivityClock;
+import io.github.longshou.mcyukkuri.motor.Reason;
 import io.github.longshou.mcyukkuri.social.Temperament;
+import java.util.Set;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The loneliness rate against the ordinary ease relief that MindLife.sample always puts in (−1 per minute): which
- * babies plateau below the syndrome and which climb to 95, and how long each takes after the grace.
+ * Young loneliness rules (12-28): babies and juveniles alone get restless within a few game hours, reach 非油症 in
+ * roughly three to five real game days (including sleep) shifted by character, heal slowly with company, fade smoothly
+ * through subadult to zero for adults, reject strangers as "kind", and act cautiously at night or far from home.
  */
 class LonelinessTest {
-    /** MindLife.sample's base "ease" relief, per minute. */
-    private static final float EASE = 1;
-    /** The axes this pressure leaves alone sit at the middle of the wild draw. */
+    /** MindLife.sample's base "ease" relief, per minute, and sampler step. */
+    private static final float EASE = 1f;
+    private static final int SAMPLE = 100;
+    private static final float PER_SAMPLE = SAMPLE / 1200f;
     private static final int MID = 50;
 
-    private static Temperament temperament(int attachment, int boldness) {
-        return new Temperament(MID, MID, boldness, attachment, MID);
+    private static Temperament temperament(int attachment, int boldness, int selfControl) {
+        return new Temperament(MID, MID, boldness, attachment, selfControl);
     }
 
-    /** Minutes alone after the grace until unease reaches 95 from 0, or −1 while the ease relief holds it down. */
-    private static float minutesTo95(int attachment, int boldness) {
-        float net = Loneliness.ratePerMinute(temperament(attachment, boldness)) - EASE;
-        return net <= 1e-6f ? -1 : 95 / net;
-    }
-
-    @Test
-    void companyNeededSpansTheWholeRangeAndTurnsOnAttachmentAndNerve() {
-        assertEquals(Loneliness.LEAST, Loneliness.ratePerMinute(temperament(0, 50)), 1e-4);
-        assertEquals(Loneliness.MOST, Loneliness.ratePerMinute(temperament(100, 0)), 1e-4);
-        float last = -1;
-        for (int attachment = 0; attachment <= 100; attachment += 10) {
-            float rate = Loneliness.ratePerMinute(temperament(attachment, 0));
-            assertTrue(rate >= last, "more attached, more need: attachment=" + attachment);
-            last = rate;
-        }
-        last = Float.MAX_VALUE;
-        for (int boldness = 0; boldness <= 100; boldness += 10) {
-            float rate = Loneliness.ratePerMinute(temperament(100, boldness));
-            assertTrue(rate <= last, "more nerve, less need: boldness=" + boldness);
-            last = rate;
-        }
-        assertTrue(Loneliness.ratePerMinute(temperament(100, 0)) > Loneliness.ratePerMinute(temperament(0, 0)) + 1);
-        assertTrue(Loneliness.ratePerMinute(temperament(100, 0)) > Loneliness.ratePerMinute(temperament(100, 100)) + 1);
-        assertEquals(Loneliness.GRACE, 24000);
-        assertEquals(Loneliness.SIGHT, 16, 0);
-    }
-
-    @Test
-    void detachedAndBoldBabiesPlateauWhileAttachedTimidOnesReachTheSyndrome() {
-        assertEquals(-1, minutesTo95(0, 0), .001);      // wants nobody: the ease relief wins
-        assertEquals(-1, minutesTo95(50, 80), .001);    // too bold to mind: the ease relief wins
-        assertEquals(38f, minutesTo95(100, 0), .01);    // the neediest: 3.5/min, 95 in 38 minutes
-        assertEquals(95f, minutesTo95(50, 0), .01);     // half attached and fearless: 2/min
-        assertEquals(380f, minutesTo95(50, 50), .01);   // the middle of the wild draw: 1.25/min
-        assertEquals(3800f, minutesTo95(50, 59), .5);   // a hair short of coping: it climbs, but too slowly to see
-    }
-
-    @Test
-    void theBreakEvenSitsWhereTheNeedIsOneSixth() {
-        // Half attached (attachment 50) and two-thirds timid (boldness 60): need 1/6, exactly the ease relief.
-        assertEquals(1f, Loneliness.ratePerMinute(temperament(50, 60)), 1e-5);
-        assertEquals(-1, minutesTo95(50, 60), .001);
-        assertTrue(minutesTo95(50, 55) > 0);
-    }
-
-    @Test
-    void theWholeStatRangeSplitsIntoSurvivorsAndClimbersWithNoHiddenInstantDeath() {
-        int plateaus = 0, climbers = 0;
-        for (int attachment = 0; attachment <= 100; attachment += 5) {
-            for (int boldness = 0; boldness <= 100; boldness += 5) {
-                float rate = Loneliness.ratePerMinute(temperament(attachment, boldness));
-                float minutes = minutesTo95(attachment, boldness);
-                if (rate <= EASE + 1e-5f) {
-                    plateaus++;
-                    assertEquals(-1, minutes, .001, "attachment=" + attachment + " boldness=" + boldness);
-                } else {
-                    climbers++;
-                    assertTrue(minutes >= 38f, "no baby reaches 95 faster than the neediest end");
-                }
+    /**
+     * Simulates real 24000-tick game days with scheduled wild night sleep ([13000, 24000)):
+     * asleep pauses aloneTicks and net unease rate is 0 (ease -1 + lonely_sleep +1).
+     * Returns days to reach onset, or -1 if it never breaks before adulthood.
+     */
+    private static float daysToBreak(long startAge, int startTime, int attachment, int boldness, int selfControl) {
+        var t = temperament(attachment, boldness, selfControl);
+        float breakpoint = Sweetness.breakpoint(selfControl);
+        int grace = Loneliness.graceTicks(t);
+        int aloneTicks = 0, breakingTicks = 0;
+        float unease = 0f;
+        for (int tick = 0; tick < 20 * ActivityClock.DAY_TICKS; tick += SAMPLE) {
+            long age = startAge + tick;
+            if (Loneliness.ageWeight(age) <= 0f) return -1f;
+            int tod = (startTime + tick) % ActivityClock.DAY_TICKS;
+            boolean vanillaNight = tod >= ActivityClock.PET_SLEEP_START;
+            boolean sleeping = ActivityClock.restTime(SpeciesProfile.Ecology.WILD, vanillaNight, tod, 0.0);
+            if (sleeping) {
+                // Sleep pauses aloneTicks and holds net rate at 0 once past grace.
+                continue;
+            }
+            aloneTicks += SAMPLE;
+            float rate = aloneTicks > grace ? Loneliness.ratePerMinute(t, age) - EASE : -EASE;
+            unease = Math.clamp(unease + rate * PER_SAMPLE, 0f, 100f);
+            if (unease >= breakpoint) {
+                breakingTicks += SAMPLE;
+                if (breakingTicks >= MindLife.ONSET_TICKS) return tick / (float) ActivityClock.DAY_TICKS;
+            } else {
+                breakingTicks = 0;
             }
         }
-        // Of the 21x21 grid, 261 combos are held down by the ease relief and 180 climb.
-        assertEquals(261, plateaus);
-        assertEquals(180, climbers);
+        return -1f;
+    }
+
+    @Test
+    void ageWeightFadesSmoothlyAcrossSubadultAndIsZeroForAdults() {
+        assertEquals(1f, Loneliness.ageWeight(0), 1e-6);
+        assertEquals(1f, Loneliness.ageWeight(GrowthTiming.BABY_END), 1e-6);
+        assertEquals(1f, Loneliness.ageWeight(GrowthTiming.SUBADULT_START - 1), 1e-6);
+        assertEquals(1f, Loneliness.ageWeight(GrowthTiming.SUBADULT_START), 1e-6);
+        long midSub = (GrowthTiming.SUBADULT_START + GrowthTiming.ADULT_START) / 2;
+        assertEquals(.5f, Loneliness.ageWeight(midSub), 1e-4);
+        assertTrue(Loneliness.ageWeight(GrowthTiming.SUBADULT_START + 10_000) > Loneliness.ageWeight(GrowthTiming.ADULT_START - 10_000));
+        assertEquals(0f, Loneliness.ageWeight(GrowthTiming.ADULT_START), 1e-6);
+        assertEquals(0f, Loneliness.ageWeight(GrowthTiming.ADULT_START + 100_000), 1e-6);
+        assertEquals(0f, Loneliness.ratePerMinute(temperament(100, 0, 0), GrowthTiming.ADULT_START), 1e-6);
+    }
+
+    @Test
+    void realGameDaysIncludingSleepBreakInThreeToFiveDaysAndLateJuvenileFadesOut() {
+        var needy = temperament(100, 0, 0);
+        var average = temperament(50, 50, 50);
+        var stoic = temperament(0, 100, 100);
+        assertEquals(Loneliness.GRACE_MIN, Loneliness.graceTicks(needy));
+        assertEquals(Loneliness.GRACE_MAX, Loneliness.graceTicks(stoic));
+        assertTrue(Loneliness.graceTicks(average) > Loneliness.graceTicks(needy));
+        assertTrue(Loneliness.graceTicks(average) < Loneliness.graceTicks(stoic));
+
+        float needyDays = daysToBreak(GrowthTiming.BABY_END, 0, 100, 0, 0);
+        float avgDays = daysToBreak(GrowthTiming.BABY_END, 0, 50, 50, 50);
+        float stoicDays = daysToBreak(GrowthTiming.BABY_END, 0, 0, 100, 100);
+        assertTrue(needyDays >= 2.9f && needyDays <= 3.3f, "needy dawn=" + needyDays);
+        assertTrue(avgDays >= 3.3f && avgDays <= 4.1f, "avg dawn=" + avgDays);
+        assertTrue(stoicDays >= 4.3f && stoicDays <= 5.2f, "stoic dawn=" + stoicDays);
+        assertTrue(needyDays < avgDays && avgDays < stoicDays);
+        float needyDusk = daysToBreak(GrowthTiming.BABY_END, ActivityClock.PET_SLEEP_START, 100, 0, 0);
+        float stoicDusk = daysToBreak(GrowthTiming.BABY_END, ActivityClock.PET_SLEEP_START, 0, 100, 100);
+        assertTrue(needyDusk >= 3.3f && needyDusk <= 3.8f, "needy dusk=" + needyDusk);
+        assertTrue(stoicDusk >= 4.7f && stoicDusk <= 5.2f, "stoic dusk=" + stoicDusk);
+        // Even a stoic/detached juvenile starting at BABY_END (day 3) breaks before subadult (day 9).
+        assertTrue(GrowthTiming.BABY_END + stoicDusk * ActivityClock.DAY_TICKS < GrowthTiming.SUBADULT_START);
+        // A late juvenile entering subadult within ~1 day fades below ease and never breaks.
+        assertEquals(-1f, daysToBreak(GrowthTiming.SUBADULT_START - ActivityClock.DAY_TICKS, 0, 0, 100, 100));
+    }
+
+    @Test
+    void companyEasesImmediatelyAndHealsSlowlyInsteadOfSnappingToZero() {
+        assertEquals(0f, Loneliness.easeRate(Loneliness.Company.NONE, 10_000), 1e-6);
+        assertEquals(0f, Loneliness.easeRate(Loneliness.Company.KIN, 0), 1e-6);
+        assertTrue(Loneliness.easeRate(Loneliness.Company.PEACEFUL, 1000) > 0f);
+        assertTrue(Loneliness.easeRate(Loneliness.Company.KIN, 1000) > Loneliness.easeRate(Loneliness.Company.PEACEFUL, 1000));
+
+        assertEquals(0, Loneliness.healTicks(Loneliness.Company.NONE, 100));
+        int peacefulHeal = Loneliness.healTicks(Loneliness.Company.PEACEFUL, 100);
+        int kinHeal = Loneliness.healTicks(Loneliness.Company.KIN, 100);
+        assertTrue(peacefulHeal > 100 && kinHeal > peacefulHeal);
+        // After 2 days alone, 100 ticks of kin does not wipe loneliness out.
+        assertTrue(48_000 - kinHeal > 47_000);
+    }
+
+    @Test
+    void strangerIsNotKindAndNightOrHomeDistanceWeighAgainstStrangers() {
+        assertFalse(Loneliness.kindHuman(0, 0, 10, 25));
+        assertFalse(Loneliness.kindHuman(9, 0, 10, 25));
+        assertFalse(Loneliness.kindHuman(15, 25, 10, 25));
+        assertTrue(Loneliness.kindHuman(10, 10, 10, 25));
+
+        var bold = temperament(50, 90, 50);
+        var timid = temperament(50, 10, 50);
+        assertTrue(Loneliness.followKeepDistance(false, bold) < Loneliness.followKeepDistance(false, timid));
+        assertTrue(Loneliness.followScore(false, bold, .1f, 6, false, 0, false)
+                > Loneliness.followScore(false, timid, .1f, 6, false, 0, false));
+        assertTrue(Loneliness.seekHeardScore(false, bold, .1f, 12, false, 0, false)
+                > Loneliness.seekHeardScore(false, timid, .1f, 12, false, 0, false));
+        // Growing loneliness pulls even a timid one toward company.
+        assertTrue(Loneliness.followScore(false, timid, .8f, 6, false, 0, false)
+                > Loneliness.followScore(false, timid, .05f, 6, false, 0, false));
+        assertTrue(Loneliness.followScore(true, timid, .5f, 6, true, 14, true)
+                > Loneliness.followScore(false, timid, .5f, 6, true, 14, true));
+        // Night and distance from a safe home pull strongly against leaving for strangers, never against kin.
+        assertTrue(Loneliness.followScore(false, bold, .5f, 6, true, 2, true)
+                < Loneliness.followScore(false, bold, .5f, 6, false, 2, true));
+        assertTrue(Loneliness.followScore(false, bold, .5f, 6, false, 16, true)
+                < Loneliness.followScore(false, bold, .5f, 6, false, 2, true));
+        assertTrue(Loneliness.seekHeardScore(false, bold, .5f, 12, true, 14, true)
+                < Loneliness.seekHeardScore(false, bold, .5f, 12, false, 2, true));
+        assertEquals(Loneliness.followScore(true, timid, .5f, 6, true, 16, true),
+                Loneliness.followScore(true, timid, .5f, 6, false, 0, false), 1e-6);
+        assertEquals(Loneliness.seekHeardScore(true, timid, .5f, 12, true, 16, true),
+                Loneliness.seekHeardScore(true, timid, .5f, 12, false, 0, false), 1e-6);
+        // All scores remain below parental follow (58).
+        assertTrue(Loneliness.followScore(true, bold, 1f, 0, false, 0, false) < 58.0);
+        assertTrue(Loneliness.seekHeardScore(true, bold, 1f, 0, false, 0, false) < 58.0);
+    }
+
+    @Test
+    void attemptsTrackTwoUnreachableCallersIndependently() {
+        var attempts = new Attempts();
+        var sigA = WorldSignature.of(0, 0, 0, 10, 0, 0, Set.of());
+        var sigB = WorldSignature.of(0, 0, 0, -10, 0, 0, Set.of());
+        String keyA = "seek:" + UUID.randomUUID();
+        String keyB = "seek:" + UUID.randomUUID();
+        attempts.exclude(keyA, Reason.NO_PATH, 10.0, sigA);
+        attempts.exclude(keyB, Reason.NO_PATH, 10.0, sigB);
+        assertTrue(attempts.excluded(keyA, sigA));
+        assertTrue(attempts.excluded(keyB, sigB));
+        assertFalse(attempts.excluded(keyA, WorldSignature.of(1, 0, 0, 10, 0, 0, Set.of())));
+    }
+
+    @Test
+    void callIntervalShortensAsLonelinessDeepensAndForNeedierYoung() {
+        var needy = temperament(90, 10, 50);
+        var calm = temperament(20, 80, 50);
+        assertTrue(Loneliness.callInterval(needy, 0f) < Loneliness.callInterval(calm, 0f));
+        assertTrue(Loneliness.callInterval(calm, 1f) < Loneliness.callInterval(calm, 0f));
     }
 }

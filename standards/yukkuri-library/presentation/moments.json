@@ -11820,7 +11820,7 @@
     "fear.explore_lost": {"name": ["探险走散", "跟丢队长又不见家人的子油着急呼救"], "family": "fear", "cause": "separation", "tag": "worry", "intensity": 2, "rows": [{"when": {"stage": "young"}, "row": "fear_explore_lost_young"}, {"row": "fear_explore_lost"}]},
     "fear.call_answered": {"name": ["惊吓：呼唤得到回应", "「惊吓：呼唤得到回应」：按个体的惊吓程度停留"], "family": "fear", "cause": "sudden", "tag": "startle", "intensity": 3, "rows": [{"row": "sad_idle_surprise_short"}]},
     "fear.pairing_fizzled": {"name": ["惊吓：求偶无果", "「惊吓：求偶无果」：按个体的惊吓程度停留"], "family": "fear", "cause": "refused", "tag": "confusion", "intensity": 1, "rows": [{"row": "fear_idle_confused_short"}]},
-    "fear.courtship_turned_away": {"name": ["惊吓：被转身拒绝", "「惊吓：被转身拒绝」：按个体的惊吓程度停留"], "family": "fear", "cause": "refused", "tag": "confusion", "intensity": 1, "rows": [{"row": "fear_idle_confused_medium"}]},
+    "fear.courtship_turned_away": {"name": ["惊吓：被转身拒绝", "「惊吓：被转身拒绝」：按个体的失落程度停留"], "family": "fear", "cause": "refused", "tag": "downcast", "intensity": 1, "rows": [{"row": "sad_idle_disappointed_short"}]},
     "fear.stem_detached": {"name": ["惊吓：茎被摘走", "「惊吓：茎被摘走」：按个体的惊吓程度停留"], "family": "fear", "cause": "sudden", "tag": "startle", "intensity": 3, "rows": [{"row": "sad_idle_surprise_medium"}]},
     "fear.labour_noticed": {"name": ["惊吓：察觉临产", "「惊吓：察觉临产」：按个体的惊吓程度停留"], "family": "fear", "cause": "sudden", "tag": "startle", "intensity": 3, "rows": [{"row": "sad_idle_surprise_short"}]},
     "fear.stem_drain_realize": {"name": ["惊吓：事后才醒悟", "「惊吓：事后才醒悟」：按个体的惊吓程度停留"], "family": "fear", "cause": "sudden", "tag": "confusion", "intensity": 1, "rows": [{"row": "fear_idle_confused_long"}]},
@@ -11958,6 +11958,7 @@
     "joy.pee_sibling_laugh": {"name": ["喜悦：手足嘲笑漏尿", "胆大嚣张的手足在一旁得意嘲笑"], "family": "joy", "cause": "play", "tag": "pride", "intensity": 2, "rows": [{"row": "joy_proud_smug_short"}]},
     "fear.pee_sibling_shrink": {"name": ["惊吓：手足缩起避开", "胆小温厚的手足看到漏嘘嘘后不安地退缩"], "family": "fear", "cause": "obstacle", "tag": "uneasy", "intensity": 1, "rows": [{"row": "fear_droop_confused_small_medium"}]},
     "anger.admonish_leak": {"name": ["生气：数落故意撒尿", "亲油严肃数落故意朝别油撒尿的孩子"], "family": "anger", "cause": "scolded", "tag": "indignant", "intensity": 2, "rows": [{"row": "anger_mood_flick_angry_medium"}]},
-    "anger.pee_taunt": {"name": ["生气：故意撒尿挑衅", "嚣张的幼体朝对手或人类得意撒尿嘲讽"], "family": "anger", "cause": "confront", "tag": "indignant", "intensity": 2, "rows": [{"row": "anger_stand_ground_angry_medium"}]}
+    "anger.pee_taunt": {"name": ["生气：故意撒尿挑衅", "嚣张的幼体朝对手或人类得意撒尿嘲讽"], "family": "anger", "cause": "confront", "tag": "indignant", "intensity": 2, "rows": [{"row": "anger_stand_ground_angry_medium"}]},
+    "sad.alone_call": {"name": ["悲伤：落单呼唤", "落单的幼体左右张望、呼唤或呜咽"], "family": "sad", "cause": "separation", "tag": "lonely", "intensity": 2, "rows": [{"when": {"band": "whimper"}, "row": "sad_look_around_teary_medium"}, {"row": "fear_look_around_look_down_medium"}]}
   }
 }

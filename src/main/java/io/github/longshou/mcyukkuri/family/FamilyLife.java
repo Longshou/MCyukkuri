@@ -507,6 +507,9 @@ public final class FamilyLife {
     public boolean babyTalk(){return babyTalk;}
     public boolean applyBabyTalk(){if(!adult()||babyTalk)return false;babyTalk=true;entity.setPersistenceRequired();return true;}
     public int sexDrive(){return sexDrive;}
+    public boolean pairingEligible() {
+        return adult() && !sterile() && !elder() && entity.status().identity().canConceive();
+    }
     public boolean pressureEligible() {
         return PentUpMath.eligible(adult(), sterile(), elder(), entity.status().identity().canConceive(),
                 entity.profile().dangerToYukkuri());
@@ -1805,6 +1808,9 @@ public final class FamilyLife {
     public static boolean arrangedMatch(YukkuriEntity a,YukkuriEntity b) { return Courtship.arrangedMatch(a,b); }
     /** Long-lived compatibility for breeding permits: species rules and fertility, not momentary condition. */
     public boolean compatibleWith(YukkuriEntity other) { return courtship.compatibleWith(other); }
+    public boolean singleAdult() { return courtship.singleAdult(); }
+    public double singleGreetBonus(YukkuriEntity other) { return courtship.singleGreetBonus(other); }
+    public double singleStayScore(YukkuriEntity other) { return courtship.singleStayScore(other); }
     public void heldCourtship(YukkuriEntity other, Choice choice) {
         addPentUp(PentUpMath.HELD, choice.name());
         PetScenes.courtshipHeld(entity, other);
@@ -2002,7 +2008,8 @@ public final class FamilyLife {
             if(absence().canStart())offers.add(familyOffer("absence",78,"kin_overdue"));
             if(watch.canStart())offers.add(familyOffer("watch_home",72,"watch_home"));
         } else if(childToWaitFor()!=null) offers.add(familyOffer("wait_child",40,"wait_child"));
-        if(courtshipCandidateExists())offers.add(familyOffer("courtship",45,"courtship").aside(0.25));
+        double courtScore = courtshipCandidateDesire();
+        if (courtScore > 0) offers.add(familyOffer("courtship", courtScore, "courtship").aside(0.25));
         return offers;
     }
     /** Whether a live brood is in the stretch before term (twice {@link LiveBirth#APPROACH_LEAD}, covering pre-lead water life). */
@@ -2133,31 +2140,45 @@ public final class FamilyLife {
         activeAttendee=chosen;
         activeAttendee.begin(centre);target=centre;task=Task.ATTEND;taskTicks=0;return true;
     }
-    /** Read-only mirror of {@link #commitCourtship}'s guard and candidate search; never mutates. */
-    private boolean courtshipCandidateExists() {
-        if(entity.profile().houseBody()||!ready()||!(FamilyConfig.NATURAL_PAIRING.get()||partner()!=null||sexDrive>0))return false;
+    /** Read-only mirror of {@link #commitCourtship}'s guard and candidate search; returns the best desire score (0 when none). */
+    private double courtshipCandidateDesire() {
+        boolean needHome=!courtship.singleAdult();
+        if(entity.profile().houseBody()||!ready(needHome)||!(FamilyConfig.NATURAL_PAIRING.get()||partner()!=null||sexDrive>0))return 0;
         var data=FamilyData.get(level());
-        if(data.busyParent(entity.getUUID()))return false;
-        if(level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(3),other->
-                other.family().task()==Task.COURT&&other.family().target()==entity&&canReproduceWith(other)).stream().findAny().isPresent())return true;
+        if(data.busyParent(entity.getUUID()))return 0;
+        var incoming = level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(3),other->
+                other.family().task()==Task.COURT&&other.family().target()==entity&&canReproduceWith(other))
+                .stream().mapToDouble(courtship::suitScore).max().orElse(0);
+        if(incoming>0)return incoming;
         if(level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(3),
-                other->other.family().target()==entity&&Courtship.askingForRefusal(other)).stream().findAny().isPresent())return true;
-        if(courtship.comeback()!=null)return true;
-        if(level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(3),other->
-                SettlementSeasons.mayCourt(entity)&&entity.getUUID().compareTo(other.getUUID())<0
-                        &&other.family().task()==Task.NONE&&!other.holdsExclusiveMove()&&!data.busyParent(other.getUUID())&&courtship.mayStart(other)&&canReproduceWith(other))
-                .stream().findAny().isPresent())return true;
+                other->other.family().target()==entity&&Courtship.askingForRefusal(other)).stream().findAny().isPresent())
+            return PairingWish.BASE_COURT_DESIRE;
+        var back=courtship.comeback();
+        if(back!=null)return courtship.suitScore(back);
+        if(SettlementSeasons.mayCourtQuietly(entity)) {
+            double scan = courtship.singleAdult() ? PairingWish.COURT_SIGHT : 3;
+            double best = level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(scan),other->
+                    entity.getUUID().compareTo(other.getUUID())<0
+                            &&other.family().task()==Task.NONE&&!other.holdsExclusiveMove()&&!data.busyParent(other.getUUID())
+                            &&courtship.mayStart(other)
+                            &&courtship.pairingAllowed(other)
+                            &&(courtship.withinCourtReach(other)||courtship.singleApproachable(other)))
+                    .stream().mapToDouble(courtship::suitScore).max().orElse(0);
+            if(best>0)return best;
+        }
         return level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(3),other->
                 other.family().task()==Task.NONE&&!other.holdsExclusiveMove()&&!data.busyParent(other.getUUID())&&courtship.refusedPairing(other))
-                .stream().findAny().isPresent();
+                .stream().findAny().isPresent()?PairingWish.BASE_COURT_DESIRE:0;
     }
     /** Verbatim commit of the deleted courtship tail: self-contained (re-finds its own target), guarded again on entry. */
     private boolean commitCourtship() {
-        if(entity.profile().houseBody()||!ready()||!(FamilyConfig.NATURAL_PAIRING.get()||partner()!=null||sexDrive>0))return false;
+        boolean needHome=!courtship.singleAdult();
+        if(entity.profile().houseBody()||!ready(needHome)||!(FamilyConfig.NATURAL_PAIRING.get()||partner()!=null||sexDrive>0))return false;
         var data=FamilyData.get(level());
         if(data.busyParent(entity.getUUID()))return false;
         target=level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(3),other->
-                other.family().task()==Task.COURT&&other.family().target()==entity&&canReproduceWith(other)).stream().findFirst().orElse(null);
+                other.family().task()==Task.COURT&&other.family().target()==entity&&canReproduceWith(other))
+                .stream().max(Comparator.comparingDouble(courtship::suitScore)).orElse(null);
         if(target!=null) { receiveCourt();return true; }
         // A candidate she cannot pair with while her partner stands still gets a real answer: she turns her back on him.
         target=level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(3),
@@ -2165,10 +2186,17 @@ public final class FamilyLife {
         if(target!=null) { task=Task.RECEIVE_COURT;courtship.resetAttempt();taskTicks=0;return true; }
         target=courtship.comeback();
         boolean comeback=target!=null,declined=false;
-        if(target==null)target=level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(3),other->
-                SettlementSeasons.mayCourt(entity)&&entity.getUUID().compareTo(other.getUUID())<0
-                        &&other.family().task()==Task.NONE&&!other.holdsExclusiveMove()&&!data.busyParent(other.getUUID())&&courtship.mayStart(other)&&canReproduceWith(other))
-                .stream().findFirst().orElse(null);
+        if(target==null&&SettlementSeasons.mayCourt(entity)) {
+            double scan = courtship.singleAdult() ? PairingWish.COURT_SIGHT : 3;
+            target=level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(scan),other->
+                    entity.getUUID().compareTo(other.getUUID())<0
+                            &&other.family().task()==Task.NONE&&!other.holdsExclusiveMove()&&!data.busyParent(other.getUUID())
+                            &&courtship.mayStart(other)
+                            &&courtship.pairingAllowed(other)
+                            &&(courtship.withinCourtReach(other)||courtship.singleApproachable(other)))
+                    .stream().max(Comparator.comparingDouble(courtship::suitScore)
+                            .thenComparingDouble(o -> -entity.distanceToSqr(o))).orElse(null);
+        }
         // Nobody free will have him: an adult whose partner still stands is courted anyway, and answers with her back.
         if(target==null) {
             target=level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(3),other->
@@ -3312,6 +3340,7 @@ public final class FamilyLife {
         tag.put("CareDecisions",careDecisions.save());tag.put("Carry",carry.save());
         feeding.save(tag);
         separation.save(tag);
+        courtship.save(tag);
         entity.drivenOut().save(tag);
         if(mother!=null)tag.putUUID("Mother",mother);if(father!=null)tag.putUUID("Father",father);if(birthId!=null)tag.putUUID("BirthId",birthId);
         UUID partner=partner();
@@ -3336,6 +3365,7 @@ public final class FamilyLife {
         careDecisions.load(tag.getCompound("CareDecisions"));carry.load(tag.getCompound("Carry"));
         feeding.load(tag);
         separation.load(tag);
+        courtship.load(tag);
         entity.drivenOut().load(tag);
         mother=tag.hasUUID("Mother")?tag.getUUID("Mother"):null;father=tag.hasUUID("Father")?tag.getUUID("Father"):null;
         birthId=tag.hasUUID("BirthId")?tag.getUUID("BirthId"):null;gestation=tag.hasUUID("Gestation")?tag.getUUID("Gestation"):null;partner=tag.hasUUID("Partner")?tag.getUUID("Partner"):null;
