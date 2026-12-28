@@ -18,6 +18,7 @@ import io.github.longshou.mcyukkuri.motor.action.Await;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.settlement.DenBarrier;
+import io.github.longshou.mcyukkuri.settlement.EmptyNestBalance;
 import io.github.longshou.mcyukkuri.settlement.ForagePileBlockEntity;
 import io.github.longshou.mcyukkuri.settlement.PileContact;
 import io.github.longshou.mcyukkuri.settlement.PileTheft;
@@ -252,7 +253,7 @@ final class DenRaid implements MotorOwner {
     private boolean tooRisky(ShelterBlockEntity shelter) {
         if (Senses.sees(body, shelter.entrance(), null) && DenBarrier.sealed(shelter)) return true;
         int allies = 1, guards = 0, cap = body.skills().cap();
-        double nerve = 1 - body.life().personality().temperament().timid() * SocialDisposition.ramp(body.life().nutrition(), 15, HUNGRY);
+        double nerve = EmptyNestBalance.raidNerve(body.life().personality().temperament().timid(), body.life().nutrition(), HUNGRY);
         // Only what the scout really knows of its crew counts: the mates it has seen on this raid, the ones that answered this
         // raid and came with it, and the one in sight now. A hidden group adult that never travelled with it is not in the
         // count (目击原则).
@@ -268,7 +269,7 @@ final class DenRaid implements MotorOwner {
             } else if ((other instanceof HumanNpc || other instanceof Player)
                     && SocialDisposition.contact(body, other).wariness() > nerve) return true;
         }
-        return Math.min(guards, cap) * (1 - nerve) > Math.min(allies, cap) * nerve;
+        return EmptyNestBalance.raidTooRisky(allies, guards, cap, nerve);
     }
 
     boolean tick() {

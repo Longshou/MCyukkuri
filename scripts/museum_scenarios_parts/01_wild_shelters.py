@@ -521,3 +521,173 @@ add(_decoy, 'den', '母油把捕食种引离有孩子的洞', '母油把捕食�
                forbid=[rf'prey bite target=#\d+ uuid={_uuid_text(_decoy, n)}\b' for n in ('baby1', 'baby2')],
                allow_fate=[dict(kind='death', who=f'uuid={_decoy_mother} ', match=r'cause=(?:mob\b|generic internal=leak\b)',
                                 why='the decoy takes the real hunt: its bites may kill her, or the wounds they leave bleed her out')]))
+
+
+def _empty_nest_scene():
+    sid = 'empty_nest'
+    owner_id, squatter_id = uid(sid, 'owner'), uid(sid, 'squatter')
+    squatter_mate_id, squatter_baby_id = uid(sid, 'squatter_mate'), uid(sid, 'squatter_baby')
+    alice_id, alice_mate_id, alice_baby_id = uid(sid, 'alice'), uid(sid, 'alice_mate'), uid(sid, 'alice_baby')
+    marisa_id, east_id = uid(sid, 'marisa'), uid(sid, 'east')
+    owner_txt, squatter_txt = _uuid_text(sid, 'owner'), _uuid_text(sid, 'squatter')
+    squatter_mate_txt, squatter_baby_txt = _uuid_text(sid, 'squatter_mate'), _uuid_text(sid, 'squatter_baby')
+    alice_txt, marisa_txt, east_txt = _uuid_text(sid, 'alice'), _uuid_text(sid, 'marisa'), _uuid_text(sid, 'east')
+    fx, fz = BY_ID['meadow'].anchor
+
+    def cell(dx, dz):
+        return f'{((fx + dx) << 38) | (((fz + dz) & 0x3ffffff) << 12) | FEET}L'
+
+    def uuid_ints(u):
+        return '[I;' + ','.join(str(v) for v in u) + ']'
+
+    def mound(x0, lining, branches, stock_items=None):
+        cmds = [
+            box(x0 - 2, 0, -8, x0 + 2, 2, -2, 'minecraft:dirt'),
+            box(x0 - 2, 3, -8, x0 + 2, 3, -2, 'minecraft:grass_block'),
+            box(x0, 0, -2, x0, 3, -2, 'minecraft:air'),
+            box(x0 - 1, 0, -6, x0 + 1, 1, -3, 'minecraft:air'),
+            block(x0, 0, -3, f'mcyukkuri:forest_burrow[facing=south]{{Condition:100,Lining:{lining},Branches:{branches},'
+                  f'NaturalBeds:[L;{cell(x0 - 1, -5)},{cell(x0, -5)},{cell(x0 + 1, -5)},{cell(x0 - 1, -6)},{cell(x0, -6)},{cell(x0 + 1, -6)}],'
+                  f'NaturalPile:{cell(x0 - 1, -4)},NaturalPileStand:{cell(x0, -4)}'
+                  + (f',Pile:{cell(x0 - 1, -4)}' if stock_items is not None else '') + '}'),
+        ]
+        if stock_items is not None:
+            stock = ','.join(f'{{Slot:{i}b,id:"minecraft:{item}",count:1}}' for i, item in enumerate(stock_items))
+            cmds.append(block(x0 - 1, 0, -4, f'mcyukkuri:forage_pile{{Owner:{cell(x0, -3)},Approach:3,Items:[{stock}]}}'))
+        return cmds
+
+    def flooded_north_mound(x0, z0, stock_items=('apple',)):
+        stock = ','.join(f'{{Slot:{i}b,id:"minecraft:{item}",count:1}}' for i, item in enumerate(stock_items))
+        core_cmd = block(x0, 0, z0, f'mcyukkuri:forest_burrow[facing=north]{{Condition:100,Lining:2,Branches:0,'
+                         f'NaturalBeds:[L;{cell(x0 - 1, z0 + 2)},{cell(x0 + 1, z0 + 2)},{cell(x0 - 1, z0 + 3)},{cell(x0 + 1, z0 + 5)}],'
+                         f'NaturalPile:{cell(x0 + 1, z0 + 1)},NaturalPileStand:{cell(x0, z0 + 1)},Pile:{cell(x0 + 1, z0 + 1)}}}')
+        base = [
+            box(x0 - 2, 0, z0, x0 + 2, 2, z0 + 6, 'minecraft:dirt'),
+            box(x0 - 2, 3, z0, x0 + 2, 3, z0 + 6, 'minecraft:grass_block'),
+            box(x0 - 1, 0, z0 + 1, x0 + 1, 1, z0 + 4, 'minecraft:air'),
+            # Sealed 1x1 rear bed alcove caved in with dirt after assignment: triggers real !sound() ("destroyed") without water, soaking, or leak-rain thrashing.
+            block(x0 + 1, 0, z0 + 4, 'minecraft:dirt'),
+            block(x0 + 1, 1, z0 + 4, 'minecraft:dirt'),
+            block(x0 + 1, 0, z0 + 5, 'minecraft:air'),
+            # Keep the doorway closed and core absent until Marisa skips the middle mound, so she never claims this backup box.
+            block(x0, 0, z0 - 1, 'minecraft:dirt'),
+            block(x0, 1, z0 - 1, 'minecraft:dirt'),
+            block(x0 + 1, 0, z0 + 1, f'mcyukkuri:forage_pile{{Owner:{cell(x0, z0)},Approach:1,Items:[{stock}]}}'),
+            f'summon mcyukkuri:placed_treasure ~{x0 - 1 + 0.5} ~0.0 ~{z0 + 1 + 0.5} '
+            f'{{Item:{{id:"minecraft:gold_nugget",count:1}},Owner:{uuid_ints(squatter_mate_id)}}}',
+        ]
+        return base, core_cmd
+
+    marisa_avoided = f'@e[tag={tag("marisa")},distance=..48,limit=1,nbt={{YukkuriHabitat:{{AvoidHomes:[{{Pos:{cell(0, -3)}}}]}}}}]'
+    def housed_at(name, dx, dz):
+        return f'@e[tag={tag(name)},distance=..48,limit=1,nbt={{YukkuriHabitat:{{Home:{{Pos:{cell(dx, dz)}}}}}}}]'
+    squatter_housed = housed_at('squatter', -1, 8)
+    squatter_mate_housed = housed_at('squatter_mate', -1, 8)
+    squatter_baby_housed = housed_at('squatter_baby', -1, 8)
+    old_mound_lines, old_mound_core = flooded_north_mound(-1, 8, ('apple',))
+
+    lines = [
+        *mound(-18, 0, 0, None),
+        *mound(0, 4, 2, ('apple', 'apple', 'apple', 'apple')),
+        *mound(9, 4, 2, ()),
+        *old_mound_lines,
+        box(-22, 0, -1, 13, 0, 26, 'minecraft:air', 'replace minecraft:short_grass'),
+        box(13, 0, 14, 26, 0, 26, 'minecraft:air', 'replace minecraft:short_grass'),
+        *[block(x, 0, z, 'minecraft:short_grass') for x, z in ((15, 17), (22, 17), (15, 25), (22, 25), (19, 26))],
+        # Left bare mound: Alice moves in and her mate and baby live there, so kind Marisa never treats it as empty later.
+        yk('alice', -18, 0, 'alice', uuid=alice_id, label='入住空洞的爱丽丝', yaw=180,
+           nutrition=90, energy=48, rest_wait=0, boldness=50, friendliness=75, self_control=65, intelligence=60,
+           kin=kin_of(Partner=alice_mate_id)),
+        yk('alice', -17, 1, 'alice_mate', uuid=alice_mate_id, label='爱丽丝的伴侣', yaw=180,
+           nutrition=90, energy=48, rest_wait=0, boldness=45, friendliness=75, self_control=65, intelligence=60,
+           kin=kin_of(Partner=alice_id)),
+        yk('alice', -18, 1, 'alice_baby', stage='baby', uuid=alice_baby_id, label='爱丽丝的孩子', yaw=180,
+           nutrition=90, energy=60, rest_wait=0, boldness=30, friendliness=75,
+           kin=kin_of(Mother=alice_id, Father=alice_mate_id)),
+        # Middle mound's owner starts out south-east within the 32-block home-assign limit, gathering 5 spaced tufts (cap=5).
+        yk('chen', 19, 21, 'owner', uuid=owner_id, label='外出归来的原主', yaw=180,
+           nutrition=100, energy=100, boldness=30, friendliness=76, attachment=86, self_control=60, intelligence=65,
+           extra=_seal_assessed),
+        yk('reimu', 9, -6, 'east', uuid=east_id, label='出门前封洞的灵梦', yaw=180,
+           nutrition=90, energy=35, rest_wait=0, boldness=55, friendliness=60, self_control=100, intelligence=95,
+           skills=_seal_skill, extra='YukkuriHabitat:{LastDenLossAt:6500L}'),
+    ]
+    at_spawn = [
+        home('owner', 0, -3),
+        home('east', 9, -3),
+        f'yukkuri scenario twigs {sel("owner")} 2',
+        f'yukkuri scenario twigs {sel("east")} 2',
+    ]
+    late = [
+        f'yukkuri scenario bond {sel("alice")} {sel("alice_mate")}',
+        Retry(f'yukkuri scenario forage_out {sel("owner")}', sel('owner'), tries=10, every=10, first=10),
+        Retry(yk('marisa', 0, -1, 'marisa', uuid=marisa_id, label='迟疑让过的魔理沙', yaw=0,
+                 nutrition=90, energy=100, rest_wait=1200, boldness=25, friendliness=85, self_control=55, intelligence=65),
+              sel('owner'), tries=1, first=20),
+        # Event-triggered (after Marisa skips the middle mound for traces): place the core and summon the scoundrel family
+        # inside their sealed old burrow (11 blocks south, beyond Migration's 8-block arrival radius), bind & assign it dry,
+        # then open the doorway and cave in the rear bed alcove so Marisa can never claim it first and the household relocates dry.
+        # Postpartum Recovery keeps the parents from starting courtship on the lawn instead of entering their new home.
+        Retry(old_mound_core, marisa_avoided, tries=90, every=20, first=10),
+        Retry(f'execute if block ~-1 ~0 ~8 mcyukkuri:forest_burrow run ' +
+              yk('marisa', -1, 9, 'squatter', uuid=squatter_id, label='探窝占家的魔理沙', lead=True, yaw=180,
+                 nutrition=90, energy=100, rest_wait=1200, boldness=88, friendliness=18, self_control=30, intelligence=60,
+                 kin=kin_of(Partner=squatter_mate_id) + ',Recovery:3600'),
+              marisa_avoided, tries=90, every=20, first=11),
+        Retry(f'execute if block ~-1 ~0 ~8 mcyukkuri:forest_burrow run ' +
+              yk('reimu', -1, 12, 'squatter_mate', uuid=squatter_mate_id, label='携宝搬家的灵梦', yaw=0,
+                 nutrition=90, energy=100, rest_wait=1200, boldness=50, friendliness=60, self_control=60, intelligence=55,
+                 kin=kin_of(Partner=squatter_id) + ',Recovery:3600'),
+              marisa_avoided, tries=90, every=20, first=11),
+        Retry(f'execute if block ~-1 ~0 ~8 mcyukkuri:forest_burrow run ' +
+              yk('reimu', -1, 10, 'squatter_baby', stage='baby', uuid=squatter_baby_id, label='随家搬迁的赤油', yaw=180,
+                 nutrition=90, energy=100, rest_wait=1200, boldness=30, friendliness=75,
+                 kin=kin_of(Mother=squatter_id, Father=squatter_mate_id)),
+              marisa_avoided, tries=90, every=20, first=11),
+        Retry(f'yukkuri scenario bond {sel("squatter")} {sel("squatter_mate")}', sel('squatter_mate'), tries=90, every=10, first=12),
+        *[Retry(f'yukkuri scenario home {sel(n)} ~-1 ~0 ~8', sel(n), tries=90, every=10, first=13)
+          for n in ('squatter', 'squatter_mate', 'squatter_baby')],
+        Retry(f'execute if entity {squatter_mate_housed} if entity {squatter_baby_housed} '
+              f'run {box(-1, 0, 7, -1, 3, 7, "minecraft:air")}',
+              squatter_housed, tries=90, every=10, first=14),
+        Retry(f'execute if entity {squatter_mate_housed} if entity {squatter_baby_housed} '
+              f'run {block(0, 0, 13, "minecraft:dirt")}',
+              squatter_housed, tries=90, every=10, first=14),
+    ]
+    add(sid, 'meadow', '占空窝：空洞安家、痕迹迟疑、全家迁占、归家相争与出门封洞', '没挡板的洞算空窝：入住、迟疑、搬家、相争与封洞',
+        '左洞无主无痕，爱丽丝一家入住并宣言；中洞原主橙在东南远地采草且留着 4 个苹果，友善胆小的魔理沙嗅探后等待并因痕迹离开，随后旧洞塌方的恶徒魔理沙一家'
+        '探到中洞接管并宣言，再回旧洞打包苹果与金粒宝物、抱起赤油一起搬进来；橙带回采来的苹果回来察觉后面对面让步、学封洞并迁走；右洞独居灵梦出门采草前先从洞外封上单格洞口。',
+        '约 1–2 分钟，可倍速', lines, at_spawn=at_spawn, late=late, env=DAY, vantage=(0, 12),
+        reads=[('读爱丽丝', f'yukkuri status {sel("alice")} raw'),
+               ('读魔理沙', f'yukkuri status {sel("marisa")} raw'),
+               ('读原主橙', f'yukkuri status {sel("owner")} raw'),
+               ('读占窝魔理沙', f'yukkuri status {sel("squatter")} raw'),
+               ('读携宝灵梦', f'yukkuri status {sel("squatter_mate")} raw'),
+               ('读封洞灵梦', f'yukkuri status {sel("east")} raw'),
+               ('读中洞粮堆', 'data get block ~-1 ~ ~-4')],
+        smoke=dict(ticks=3000, expect=[
+            rf'\[home-claim\][^\n]*uuid={alice_txt}\b[^\n]* declared site=.*spoken=true',
+            rf'\[habitat\][^\n]*uuid={marisa_txt}\b[^\n]* den inspect wait',
+            rf'\[habitat\][^\n]*uuid={marisa_txt}\b[^\n]* den inspect skipped [^\n]*reason=traces',
+            rf'\[habitat\][^\n]*uuid={squatter_txt}\b[^\n]* den takeover outcome=unwitnessed',
+            rf'\[home-claim\][^\n]*uuid={squatter_txt}\b[^\n]* declared site=.*spoken=true',
+            rf'\[settlement\][^\n]*uuid={squatter_txt}\b[^\n]* household moving to den [^\n]*cause=empty_nest_move',
+            rf'\[habitat\][^\n]*(?:uuid={squatter_txt}|uuid={squatter_mate_txt})\b[^\n]* pack store=',
+            rf'\[settlement\][^\n]*(?:uuid={squatter_txt}|uuid={squatter_mate_txt})\b[^\n]* treasure packed',
+            rf'\[family\][^\n]*(?:uuid={squatter_txt}|uuid={squatter_mate_txt})\b[^\n]* carry pickup [^\n]*purpose=MIGRATE child={squatter_baby_txt}\b',
+            rf'\[settlement\][^\n]*uuid={squatter_baby_txt}\b[^\n]* migration reached',
+            rf'\[habitat\][^\n]*uuid={owner_txt}\b[^\n]* den takeover discovered',
+            rf'\[habitat\][^\n]*uuid={owner_txt}\b[^\n]* den confront (?:begin|contest)',
+            r'\[social\][^\n]* contest begin prize=den_claim',
+            rf'\[habitat\][^\n]*uuid={squatter_txt}\b[^\n]* den takeover outcome=(?:reclaim_failed|taken)',
+            rf'\[skill\][^\n]*uuid={owner_txt}\b[^\n]* practice ability=DEN_SEAL source=den_loss',
+            rf'\[home\][^\n]*uuid={east_txt}\b[^\n]* den seal leave_roll [^\n]*seals=true',
+            rf'\[home\][^\n]*uuid={east_txt}\b[^\n]* den seal completed [^\n]*absent=\[{east_txt}\]',
+        ], forbid=[
+            r'\[body\][^\n]* invariant\b',
+            rf'\[habitat\][^\n]*uuid={marisa_txt}\b[^\n]* den takeover outcome=',
+            rf'\[forage\][^\n]*uuid={owner_txt}\b[^\n]* set down item=',
+        ]))
+
+
+_empty_nest_scene()
