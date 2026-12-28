@@ -31,6 +31,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -57,11 +58,51 @@ final class LifeHome {
         return groundStand(pos);
     }
 
+    private boolean boutHazard(BlockPos pos) {
+        if (!o.level().hasChunkAt(pos)) return true;
+        var state = o.level().getBlockState(pos);
+        return ThermalSourceCache.burning(state) || state.getFluidState().is(FluidTags.LAVA)
+                || state.is(Blocks.MAGMA_BLOCK) || state.is(Blocks.CACTUS);
+    }
+
+    /** True when {@code pos} and its 3x3 ring hold no fire, lit campfire, lava, magma block, or cactus. */
+    boolean boutHazardFree(BlockPos pos) {
+        for (int x = -1; x <= 1; x++) {
+            for (int z = -1; z <= 1; z++) {
+                BlockPos cell = pos.offset(x, 0, z);
+                if (boutHazard(cell) || boutHazard(cell.below())) return false;
+            }
+        }
+        return true;
+    }
+
+    /** A 3x3 ring of dry, supported ground allowing ±1-block natural slopes around {@code pos} (rejects water, hazards and steeper drops/walls). */
+    boolean gentleRoom(BlockPos pos) {
+        if (!dryStand(pos) || boutHazard(pos) || boutHazard(pos.below())) return false;
+        for (int x = -1; x <= 1; x++) {
+            for (int z = -1; z <= 1; z++) {
+                if (x == 0 && z == 0) continue;
+                BlockPos cell = pos.offset(x, 0, z);
+                if (boutHazard(cell) || boutHazard(cell.below())) return false;
+                if (dryStand(cell)) continue;
+                if (!o.level().hasChunkAt(cell) || !o.level().getFluidState(cell).isEmpty()) return false;
+                if (dryStand(cell.above()) && !boutHazard(cell.above())) continue;
+                if (clearBodyAt(cell) && dryStand(cell.below()) && !boutHazard(cell.below(2))) continue;
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private boolean clearBodyAt(BlockPos pos) {
+        return o.level().noCollision(o.entity(), new AABB(pos.getX() + .5 - o.entity().getBbWidth() / 2,
+                pos.getY(), pos.getZ() + .5 - o.entity().getBbWidth() / 2, pos.getX() + .5 + o.entity().getBbWidth() / 2,
+                pos.getY() + o.entity().getBbHeight(), pos.getZ() + .5 + o.entity().getBbWidth() / 2));
+    }
+
     private boolean groundStand(BlockPos pos) {
         return o.level().getFluidState(pos).isEmpty() && o.level().getFluidState(pos.below()).isEmpty()
-                && o.level().noCollision(o.entity(), new AABB(pos.getX()+.5-o.entity().getBbWidth()/2,
-                        pos.getY(),pos.getZ()+.5-o.entity().getBbWidth()/2,pos.getX()+.5+o.entity().getBbWidth()/2,
-                        pos.getY()+o.entity().getBbHeight(),pos.getZ()+.5+o.entity().getBbWidth()/2))
+                && clearBodyAt(pos)
                 && (o.level().getBlockState(pos.below()).isFaceSturdy(o.level(), pos.below(), Direction.UP)
                     || o.homeProvider().standsOnLeaves(o.entity(), pos.below()));
     }

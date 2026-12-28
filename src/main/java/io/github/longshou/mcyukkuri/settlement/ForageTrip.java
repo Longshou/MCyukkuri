@@ -111,6 +111,8 @@ public final class ForageTrip extends DriveGoal {
     private int levy = -1;
     /** Portions gathered into the load on this trip (eaten ones excluded). */
     private int gathered;
+    /** Once clear of the home doorway during OUT, stays true so she never paces back across the threshold. */
+    private boolean leftHome;
     private long noMeadowAt = Long.MIN_VALUE / 2;
     private ItemEntity lying;
     /** Portions currently held in FORAGE that came from owned ground (unsaved, matching Pilfer). */
@@ -590,7 +592,7 @@ public final class ForageTrip extends DriveGoal {
         this.phase = Phase.OUT; this.reason = why; this.startedAt = level().getGameTime();
         this.deadline = startedAt + MAX_TRIP_TICKS;
         this.ticks = failures = barren = far = doorWait = 0; trips++;
-        this.levy = -1; this.gathered = 0; this.storeAim = null;
+        this.levy = -1; this.gathered = 0; this.storeAim = null; this.leftHome = false;
         GameplayLog.event(entity,"forage","begin role={} phase={} reason={} home={} destination={} radius={} deadline={}",role,phase,reason,this.home,dest,radius,deadline);
     }
     /** Stage a household outing for an adult already standing at the meadow. The selector runs it normally. */
@@ -611,7 +613,7 @@ public final class ForageTrip extends DriveGoal {
         this.startedAt = level().getGameTime();
         this.deadline = Math.max(hunt.deadline, startedAt + CommonHunt.HUNT_TICKS);
         this.ticks = failures = barren = far = doorWait = 0; trips++;
-        this.levy = -1; this.gathered = 0; this.storeAim = null;
+        this.levy = -1; this.gathered = 0; this.storeAim = null; this.leftHome = false;
         GameplayLog.event(entity,"forage","begin role={} phase={} reason={} muster={} destination={} deadline={}",role,phase,reason,this.home,dest,deadline);
     }
     @Override public boolean stillValid() {
@@ -631,6 +633,7 @@ public final class ForageTrip extends DriveGoal {
     @Override public void end(String stopReason) {
         SearchBudget.cancel(level(),entity,Purpose.FORAGE_TRIP,0);
         plants.stop(); contact.reset(); pileTravel.stop(); travelWalk.stop(); entity.getNavigation().stop();
+        leftHome = false;
         if (hunting) { var hunt = CommonHunt.of(entity); if (hunt != null) hunt.mustered.remove(entity.getUUID()); } // a paused hunter is no longer at the muster point
         // A trip is not cancelled by an interruption; it lapses only through its own deadline (see tick).
         if (phase != Phase.NONE && level().getGameTime() > deadline + LAPSE_TICKS) giveUp("lapsed");
@@ -659,7 +662,7 @@ public final class ForageTrip extends DriveGoal {
         if (carried() == 0) ownedLoad.clear();
         if (ok) lastTrip = level().getGameTime();
         else { lastTrip = level().getGameTime() - STOCK_INTERVAL / 2; scanAfter = entity.tickCount + 200; }
-        phase = Phase.NONE; ticks = 0; dest = null; plants.stop(); contact.reset(); pileTravel.stop(); travelWalk.stop();
+        phase = Phase.NONE; ticks = 0; dest = null; leftHome = false; plants.stop(); contact.reset(); pileTravel.stop(); travelWalk.stop();
     }
     private static final Set<String> FAILED = Set.of("barren", "late", "no_route", "no_route_home", "lapsed");
     /** A way home that fails keeps the family's load in the mouth (it is brought on after the pause); the other endings drop it. */
@@ -813,7 +816,17 @@ public final class ForageTrip extends DriveGoal {
             case OUT -> {
                 if (!hunting && ForageThreat.threatZone(entity, dest)) { recall("threat_zone"); return; }
                 // From inside the burrow the straight line to the meadow runs through the hill: walk out of the mouth first.
-                if (!hunting && activeDen != null && leavingHome(activeDen)) { travel(outside(activeDen), () -> !leavingHome(activeDen)); return; }
+                // Once out, latch leftHome so turning toward the meadow never paces back and forth across the doorway.
+                if (!hunting && activeDen != null) {
+                    if (!leftHome) {
+                        if (ForageExit.needsExitWalk(hunting, leftHome, leavingHome(activeDen))) {
+                            travel(outside(activeDen), () -> !leavingHome(activeDen));
+                            leftHome = ForageExit.leftHome(leftHome, activeDen.holds(entity), leavingHome(activeDen));
+                            return;
+                        }
+                        leftHome = true;
+                    }
+                }
                 if (horizontal(dest) < 6) {
                     travelWalk.stop();
                     phase = Phase.GATHER; ticks = 0; barren = 0; plants.stop();
@@ -822,7 +835,7 @@ public final class ForageTrip extends DriveGoal {
                 // A hunter keeps behind its leader on the way out.
                 var chief = role == Role.HUNTER ? CommonHunt.chief(entity) : null;
                 if (chief != null && chief.forageTrip() != null && chief.forageTrip().phase() == Phase.OUT && entity.distanceToSqr(chief) > 7 * 7) { travel(chief.blockPosition()); return; }
-                travel(dest);
+                travel(dest, () -> horizontal(dest) < 6);
             }
             case GATHER -> gather(activeDen);
             case BACK -> {
@@ -1004,7 +1017,7 @@ public final class ForageTrip extends DriveGoal {
             var stand = Vec3.atBottomCenterOf(pile.standCell());
             IntentRunner.Result result = null;
             if (pileTravel.admits(entity, stand)) {
-                result = pileTravel.tick("forage_pile", entity, stand, pace, () -> contact.near(pile));
+                result = pileTravel.tickPassing("forage_pile", entity, stand, pace, () -> contact.near(pile));
                 if (result != IntentRunner.Result.EXHAUSTED && result != IntentRunner.Result.LOST) {
                     doorWait = 0;
                     if (result == IntentRunner.Result.DONE) failures = 0;
@@ -1016,6 +1029,7 @@ public final class ForageTrip extends DriveGoal {
             if (routeLost(result)) giveUp("no_route_home");
             return;
         }
+        travelWalk.stop();
         switch (contact.tick(pile, pileTravel)) {
             case MOVING -> { return; }
             case WAITING -> { waitForOther(); return; }
@@ -1060,10 +1074,11 @@ public final class ForageTrip extends DriveGoal {
             contact.reset();
             var stand = Vec3.atBottomCenterOf(pile.standCell());
             if (!pileTravel.admits(entity, stand)) { skipLevy("levy_no_route"); return false; }
-            var result = pileTravel.tick("forage_levy", entity, stand, pace, () -> contact.near(pile));
+            var result = pileTravel.tickPassing("forage_levy", entity, stand, pace, () -> contact.near(pile));
             if (result == IntentRunner.Result.EXHAUSTED || result == IntentRunner.Result.LOST) { skipLevy("levy_no_route"); return false; }
             return true;
         }
+        travelWalk.stop();
         pileTravel.stop();
         if (!contact.tick(pile)) return true;
         int owed = Math.min(levy, carried()), paid = 0;

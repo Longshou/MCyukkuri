@@ -21,6 +21,11 @@ final class ThermalComfort {
         return there >= here + REFUGE_GAIN && there < hotLimit;
     }
 
+    /** Whether a refuge candidate meets a caller's real-heat/nest/sun requirement when seeking warmth. */
+    static boolean refugeAllowed(boolean requireHeatOrNest, boolean seekingWarmth, double warmth, boolean insulated, boolean sun) {
+        return !requireHeatOrNest || !seekingWarmth || warmth > 0 || insulated || sun;
+    }
+
     static double radiantWarmth(double strength, double distanceSquared, int height, int verticalReach) {
         if (distanceSquared > HEAT_RADIUS * HEAT_RADIUS || Math.abs(height) > verticalReach) return 0;
         return strength * (1 - Math.sqrt(distanceSquared) / 6);

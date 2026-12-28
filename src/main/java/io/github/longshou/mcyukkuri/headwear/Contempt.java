@@ -51,7 +51,7 @@ public final class Contempt {
     private Contempt() {}
 
     private static boolean perceives(YukkuriEntity e) {
-        return e.isAlive() && !e.inert() && !e.isRemoved() && !e.life().isSleeping() && !e.fleeing()
+        return e.isAlive() && !e.inert() && !e.isRemoved() && !e.life().isSleeping() && !e.life().inSleepTask() && !e.fleeing()
                 && !(e.mind().feeling().kind() == EmotionCourse.Kind.TERROR && !e.mind().feeling().fading()) && !e.isCommandPlaying()
                 && !e.mind().nonYukkuri() && !e.profile().dangerToYukkuri() && !e.sanction().active() && !e.operations().active()
                 && !e.body().dying();
@@ -299,7 +299,8 @@ public final class Contempt {
 
     /** The nearest contemptuous act at {@code self} that it perceives and has not answered, or null (the clock's read-only look). */
     static Witnessed witness(YukkuriEntity self, java.util.Map<java.util.UUID, Long> answered) {
-        if (!(self.level() instanceof ServerLevel level) || self.inert() || !Senses.awake(self) || self.mind().nonYukkuri() || self.body().dying()) return null;
+        if (!(self.level() instanceof ServerLevel level) || self.inert() || self.mind().nonYukkuri() || self.body().dying()
+                || self.life().isSleeping() || self.life().inSleepTask()) return null;
         long now = level.getGameTime();
         return level.getEntitiesOfClass(YukkuriEntity.class, self.getBoundingBox().inflate(RANGE + 2, 3, RANGE + 2),
                         y -> y != self && y.isAlive() && unanswered(y, self, answered, now))
@@ -308,9 +309,10 @@ public final class Contempt {
                 .findFirst().map(y -> new Witnessed(y, y.headwear().act())).orElse(null);
     }
 
-    /** Whether the witnessed act can still be answered: the observer is there, the act is fresh and self still perceives it. */
+    /** Whether the witnessed act can still be answered: the observer is there, the act is fresh and self still perceives it while awake. */
     static boolean stands(YukkuriEntity self, Witnessed seen, java.util.Map<java.util.UUID, Long> answered) {
-        return seen.observer().isAlive() && seen.observer().headwear().act() == seen.act()
+        return !self.life().isSleeping() && !self.life().inSleepTask()
+                && seen.observer().isAlive() && seen.observer().headwear().act() == seen.act()
                 && unanswered(seen.observer(), self, answered, self.level().getGameTime())
                 && Senses.perceives(self, seen.observer().getEyePosition(), null, Cue.PUFF) != null;
     }

@@ -7128,8 +7128,8 @@
       "id": "remilia.adult.o_nuzzle",
       "species": "remilia",
       "age": "adult",
-      "japanese": "うー、そばで少しすりすりするのだ。",
-      "chinese": "呜——在旁边轻轻蹭蹭咚。",
+      "japanese": "うー、すりすり……もう すこし そば に いる のだ。",
+      "chinese": "呜——蹭蹭……再陪蕾米莉亚一会儿咚。",
       "events": [
         "nuzzle",
         "want_nuzzle"
@@ -7139,8 +7139,8 @@
         "file": "art/dialogue/species-original.json",
         "id": "remilia.adult.o_nuzzle"
       },
-      "source_sha256": "7c4a687ffcb1858b5f5d3a0fe58749b9eb361c5a4ac308548b969b845a7858ed",
-      "english": "Uu... I'll rub against you for a bit."
+      "source_sha256": "e82caa5097dce263371f071d208eb55168f9de70adceba8410f93eef1e21182e",
+      "english": "Uu... rub-rub... stay beside Remilia a little longer."
     },
     {
       "id": "remilia.adult.o_content",
@@ -7164,8 +7164,8 @@
       "id": "remilia.adult.o_puff",
       "species": "remilia",
       "age": "adult",
-      "japanese": "うー！ ふんっ、 れみりあ を なめる な のだ！ まなざし だけ で だまらせる のだ！",
-      "chinese": "呜——！哼，别小瞧蕾米莉亚咚！瞪一眼就让你老实咚！",
+      "japanese": "うー！ ふんっ、 れみりあ を なめる な のだ！ これいじょう おこらせる な のだ！",
+      "chinese": "呜——！哼，别小瞧蕾米莉亚咚！不许再惹本大姐咚！",
       "events": [
         "puff"
       ],
@@ -7174,8 +7174,8 @@
         "file": "art/dialogue/species-original.json",
         "id": "remilia.adult.o_puff"
       },
-      "source_sha256": "1f361107f298a813ffe007db2d954caa643fbb63334fb49ffdfebba65b302636",
-      "english": "Uu! Hmph, don't underestimate Remilia! One sharp glare is enough!"
+      "source_sha256": "38ccfbc3fb0cfa16d951a0ff535cb758d4d1a1a50ac61bea459d01c9302dd36f",
+      "english": "Uu! Hmph, don't underestimate Remilia! Don't make me any angrier!"
     },
     {
       "id": "remilia.young.o_hello",
@@ -7408,7 +7408,7 @@
       "species": "remilia",
       "age": "young",
       "japanese": "うー、 いま だけ そば に いて いい のだ…… ぎゅっ、 って ね。",
-      "chinese": "呜——就这一次准你挨着窝咚……轻轻靠着呢咚。",
+      "chinese": "呜——就这一次准你挨着窝咚……贴紧一点呢咚。",
       "events": [
         "gentle",
         "caregiver"
@@ -7419,7 +7419,7 @@
         "id": "remilia.young.o_gentle"
       },
       "source_sha256": "4707a2d31390c45ce688cd2a8c4907b2b1abc07c5b9dcde7c9b7bdb68b717a66",
-      "english": "Uu, just this once you can stay close... nice and snug."
+      "english": "Uu, just this once you can stay close... snug and tight."
     },
     {
       "id": "remilia.young.o_shy",
@@ -7804,8 +7804,8 @@
       "id": "remilia.young.o_puff",
       "species": "remilia",
       "age": "young",
-      "japanese": "うー！ ふんっ、 こわい かお で にらむ のだ！ ゆるさない のだ！",
-      "chinese": "呜——！哼，蕾米莉亚要用凶凶眼神瞪你咚！才不原谅咚！",
+      "japanese": "うー！ ふんっ、 れみりあ おこった のだ！ ゆるさない のだ！",
+      "chinese": "呜——！哼，蕾米莉亚生气啦咚！才不原谅咚！",
       "events": [
         "puff"
       ],
@@ -7814,8 +7814,8 @@
         "file": "art/dialogue/species-original.json",
         "id": "remilia.young.o_puff"
       },
-      "source_sha256": "7fcb266d15ca4c62e807f8555ad34d46fd34347f3274c529bc4e29616193c40e",
-      "english": "Uu! Hmph, Remilia's glaring fiercely, don! Not forgiving you, don!"
+      "source_sha256": "89f42d1532cc32ef64eb20f7271a803a1a4a9b31cf3cf6efdc3823d0e4f86040",
+      "english": "Uu! Hmph, Remilia is mad, don! Not forgiving you, don!"
     },
     {
       "id": "flandre.adult.o_hello",
@@ -8409,7 +8409,7 @@
       "species": "flandre",
       "age": "adult",
       "japanese": "うー、少しすりすりしてもいい？",
-      "chinese": "呜——可以轻轻蹭蹭吗？",
+      "chinese": "呜——可以蹭蹭吗？",
       "events": [
         "nuzzle",
         "want_nuzzle"
@@ -8420,7 +8420,7 @@
         "id": "flandre.adult.o_nuzzle"
       },
       "source_sha256": "f2c4d365885643bc47feddb951a45c93f84a6a298f045ab9469bb66e38826389",
-      "english": "Uu... may I rub cheeks for a little while?"
+      "english": "Uu... can I rub-rub with you?"
     },
     {
       "id": "flandre.adult.o_content",
@@ -9085,8 +9085,8 @@
       "id": "flandre.young.o_puff",
       "species": "flandre",
       "age": "young",
-      "japanese": "うー！ がおっ、 ふりゃん の ほう が こわい おかお できる よぅ！",
-      "chinese": "呜——！嗷呜，芙兰能摆出更凶凶的眼神呢哦！",
+      "japanese": "うー！ がおっ、 ふりゃん の ほう が もっと こわい よぅ！",
+      "chinese": "呜——！嗷呜，芙兰比你更凶哦！",
       "events": [
         "puff"
       ],
@@ -9095,8 +9095,8 @@
         "file": "art/dialogue/species-original.json",
         "id": "flandre.young.o_puff"
       },
-      "source_sha256": "22afd41b5d7d9ac054df9db030fae9234c9505e89bb5fc9cadf8bc04487f2dc6",
-      "english": "Uu! Grrr, Fwan can make an even scarier face!"
+      "source_sha256": "62a83556115715b9e4f6da8fe206ec01bee456c168eda2ef181642e86f5f4472",
+      "english": "Uu! Grrr, Fwan is even scarier!"
     },
     {
       "id": "reimu.adult.o_house_listen",
@@ -24753,9 +24753,9 @@
       "id": "remilia.young.o_request_sulk",
       "species": "remilia",
       "age": "young",
-      "japanese": "うー！ ふんっ、 しらない のだ！ そっぽ むく のだ！",
-      "chinese": "呜——！哼，不理你了咚！蕾米莉亚扭过头去咚！",
-      "english": "Uu! Hmph, don't care, don! Remilia's looking away, don!",
+      "japanese": "うー！ ふんっ、 しらない のだ！ もう みてあげない のだ！",
+      "chinese": "呜——！哼，不理你了咚！才不要看你咚！",
+      "english": "Uu! Hmph, don't care, don! Not looking at you, don!",
       "events": [
         "request_sulk"
       ],
@@ -24764,7 +24764,7 @@
         "file": "art/dialogue/species-original.json",
         "id": "remilia.young.o_request_sulk"
       },
-      "source_sha256": "ff8263b3f53883a3b61ce6853e813c06e342175e7802a2a61a91f8619c2b67c0"
+      "source_sha256": "ac3ce4617a52be7ec9f6983fde8e82658a2de18d3ed2ac6e1a33673e6cfb37f5"
     },
     {
       "id": "remilia.young.o_mood_good",
@@ -27060,7 +27060,7 @@
       "species": "chen",
       "age": "adult",
       "japanese": "にげるよー！すたこら さっさ！",
-      "chinese": "要逃了哟——！撒腿就跑！",
+      "chinese": "要逃了哟——！快跑呀哟——！",
       "source": {
         "file": "art/dialogue/species-original.json",
         "id": "chen.adult.o_rapem_flee"
@@ -27069,7 +27069,7 @@
       "events": [
         "rapem_flee"
       ],
-      "english": "Run! Quick, quick!"
+      "english": "Running away! Hurry, hurry!"
     },
     {
       "id": "chen.adult.o_rapem_victim",

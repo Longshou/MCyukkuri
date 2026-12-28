@@ -83,7 +83,10 @@ def read(path, idle_limit=IDLE_LIMIT, observer=None):
         for line in log:
             if '[trace] ' in line:
                 is_census = '"k":"st"' in line or '"k":"pr"' in line or '"k":"life"' in line
-                is_obs = observer is not None and ('"k":"pf"' in line or '"k":"fs"' in line)
+                is_obs = observer is not None and (
+                    '"k":"pf"' in line or '"k":"fs"' in line
+                    or ('"k":"ch"' in line and '"behavior.animation"' in line)
+                )
                 if not is_census and not is_obs:
                     continue
                 try:
@@ -160,6 +163,8 @@ def read(path, idle_limit=IDLE_LIMIT, observer=None):
             cat, msg = found['cat'], found['msg']
             # SiteAccess placement probes never join the world and only log site_check relocations.
             if cat == 'body' and msg.startswith('relocate cause=site_check '):
+                if observer is not None:
+                    observer.on_event(cat, found, None, line)
                 continue
             a = actor(found['uuid'], t)
             who = found['who'].lower()

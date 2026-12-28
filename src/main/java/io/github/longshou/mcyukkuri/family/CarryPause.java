@@ -12,6 +12,8 @@ final class CarryPause {
     static final double FAR_FROM_CARRIER = 4.0;
     /** Additional span over which a lasting reason linearly fades to zero after {@code settleUntil}. */
     static final int FADE_TICKS = 400;
+    /** Distance (blocks) within which a child set down beside a sleeping parent remains with her. */
+    static final double SLEEP_SIDE = 8.0;
 
     /** The world facts read right now for deciding whether the remembered set-down reason still holds. */
     record Facts(
@@ -78,6 +80,7 @@ final class CarryPause {
      * to zero at {@code maxUntil}, and is reduced by perceived danger, march, child distress (wet, cold, crying), night, and distance.
      */
     double holdWeight(Facts f) {
+        if ("carrier_sleeping".equals(reason)) return sleepHolds(f) ? 1.0 : 0.0;
         if (f.now() >= maxUntil) return 0.0;
         double base = reasonHolds(f) ? 1.0 : 0.0;
         if (base <= 0.0) return 0.0;
@@ -91,6 +94,11 @@ final class CarryPause {
         return holdWeight(f) > 0.0;
     }
 
+    private boolean sleepHolds(Facts f) {
+        return f.carrierSleeping() && f.childDistance() <= SLEEP_SIDE
+                && !f.dangerPresent() && !f.childWet() && !f.childCold() && !f.childCrying();
+    }
+
     private boolean reasonHolds(Facts f) {
         return switch (reason) {
             case "feeding" -> f.childNutrition() < 40 && f.feedingPossible() && childNear(f);
@@ -98,7 +106,7 @@ final class CarryPause {
             case "reached_nest", "reached_cover" -> childNear(f) && carrierNear(f);
             case "carrier_need" -> f.carrierNeedActive();
             case "carrier_eating" -> f.carrierEating();
-            case "carrier_sleeping" -> f.carrierSleeping();
+            case "carrier_sleeping" -> sleepHolds(f);
             case "carrier_broken" -> f.carrierBroken();
             case "no_home" -> !f.hasHome();
             case "errand_ended" -> !f.hasErrand() && childNear(f) && carrierNear(f);
@@ -112,7 +120,7 @@ final class CarryPause {
     private double reopenPull(Facts f) {
         double pull = 0.0;
         if (f.dangerPresent()) pull += 1.0;
-        if (f.marching() && !"carrier_sleeping".equals(reason) && !"carrier_broken".equals(reason)) pull += 1.0;
+        if (f.marching() && !"carrier_broken".equals(reason)) pull += 1.0;
         if (f.childWet()) pull += 0.6;
         if (f.childCold()) pull += 0.6;
         // A hungry one set down to be fed cries, by night too: the meal in front of it answers that, not another lift.

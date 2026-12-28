@@ -1486,7 +1486,8 @@ public final class YukkuriLife {
         if (thirstUrgent()) return "thirst";
         if (toiletUrgent()) return "toilet";
         if (hungerCalls()) return "hunger";
-        return entity.family().hasChildAwaitingFeed() ? "child_hungry" : null;
+        if (entity.family().hasChildAwaitingFeed()) return "child_hungry";
+        return null;
     }
     /** Hungry enough to get up for food, with the strength to go for it. */
     private boolean hungerCalls() { return hungryAwake() && !spentHungry(); }
@@ -1659,7 +1660,8 @@ public final class YukkuriLife {
     private int restInterval() { return entity.family().needsMash() ? 200 : 1200; }
     /** Tired enough, or it is its rest time: sleep, not some other pastime, is what it wants next. */
     public boolean drowsy() { return energy <= restThreshold() || restTime(); }
-    boolean restTime() { return sleepTime() || RareForms.summerDormant(entity); }
+    public boolean isRestTime() { return restTime(); }
+    public boolean restTime() { return sleepTime() || RareForms.summerDormant(entity); }
     /** True when this body is owned, in a shop, pending staff, or kept in a human-placed bed (unconditionally people's hours). */
     public boolean keepsPeopleHours() {
         var custody = Custody.view(entity);
@@ -2062,6 +2064,7 @@ public final class YukkuriLife {
     public String sleepActivity() { return sleepTicks < 20 ? Behaviors.SLEEP_ENTER : wakeAt > 0 ? Behaviors.WAKE : Behaviors.SLEEP; }
     public boolean handToRealWarmth() {
         if (!temperature.planRealWarmth()) return false;
+        walk.stop();
         resetSleep();
         task = Task.TEMPERATURE;
         return true;
@@ -2388,6 +2391,7 @@ public final class YukkuriLife {
             }
             case WARMTH -> {
                 if (!temperature.plan()) return false;
+                walk.stop();
                 task = Task.TEMPERATURE;
                 return true;
             }
@@ -2702,6 +2706,7 @@ public final class YukkuriLife {
             return false;
         }
         if ((task == Task.SLEEP || task == Task.HOME) && drugSleep() == 0 && temperature.unsafeSleep() && temperature.plan()) {
+            walk.stop();
             task = Task.TEMPERATURE; resetSleep(); return true;
         }
         if (task == Task.SLEEP) seekBetterCoverFromSleep();
@@ -2838,6 +2843,7 @@ public final class YukkuriLife {
         }
         if (toiletPressure() >= 70 && planToilet()) { entity.wintering().stopMeal(); return true; }
         if (temperature.unsafeSleep() && temperature.plan()) {
+            walk.stop();
             entity.wintering().stopMeal(); task = Task.TEMPERATURE; pursuitTicks = 0; return true;
         }
         return false;
@@ -3061,7 +3067,7 @@ public final class YukkuriLife {
                 if (entity.isPassenger()) { stopGoal(); homeWait = 0; return; }
                 boolean passing = entity.getNavigation() instanceof YukkuriGroundNavigation g && g.passing();
                 // Under way as at the start it goes first for a young that waits to be carried in: that one may stand in the way in.
-                if (targetBlock == null || hungerCalls() && !passing || pursuitTicks % 10 == 1 && entity.family().homeCarryDue()) {
+                if (targetBlock == null || hungerCalls() && !passing || pursuitTicks % 10 == 1 && entity.family().homeCarryDue(true)) {
                     stopGoal(); homeWait = 0; return;
                 }
                 if (overflowSpot != null) {
@@ -4402,6 +4408,8 @@ public final class YukkuriLife {
     }
 
     public boolean dryStand(BlockPos pos){ return home.dryStand(pos); }
+    public boolean gentleRoom(BlockPos pos){ return home.gentleRoom(pos); }
+    public boolean boutHazardFree(BlockPos pos){ return home.boutHazardFree(pos); }
 
     /**
      * The verdict of a bed contest played at the lip: the winner takes the bed the way an uncontested arrival does; the loser leaves

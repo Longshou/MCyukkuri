@@ -384,10 +384,12 @@ public final class EmotionCourse {
     /** The grief of kin still dying in its sight: it may walk to the dying one, and nothing of its ordinary living is held back yet. */
     private boolean dying() { return origin == EmotionEvent.KIN_DYING; }
     /**
-     * A wrong with no one and nothing to mourn (driven off, shunned, bullied, scolded by its owner): only its face, voice and pace stay
-     * low; it still goes about its living.
+     * A wrong with no one and nothing to mourn (driven off, shunned, bullied, courtship refusal, scolded by its owner): only its face,
+     * voice and pace stay low; it still goes about its living.
      */
-    private boolean hurt() { return kind == Kind.GRIEF && (about == null && origin == EmotionEvent.SOCIAL_HURT || disciplined()); }
+    private boolean hurt() {
+        return kind == Kind.GRIEF && (about == null && (origin == EmotionEvent.SOCIAL_HURT || origin == EmotionEvent.REJECTED) || disciplined());
+    }
     /** The aftermath of its owner's discipline (any stage): the recovery ladder paints its face. */
     public boolean disciplined() { return kind != null && origin == EmotionEvent.DISCIPLINED; }
     /** Unscolded pet aftermath (picky refusal, toilet accident, tease miss): mild sulk until an owner scold escalates it (#11). */
@@ -723,6 +725,11 @@ public final class EmotionCourse {
 
     /** Anger at a thief it stands up to: {@link #resolve} ends it once the thief is gone and something is left of its own. */
     public boolean standsUpTo(UUID thief, BlockPos at) { return start(Kind.RAGE, .5f, thief, at, EmotionEvent.TREASURE_STOLEN); }
+
+    /** Brief sadness when a courtship proposal is turned away: low face and slower pace without mourning or blocking ordinary life. */
+    public boolean courtshipRefused(float power) {
+        return start(Kind.GRIEF, Math.clamp(power, .15f, .5f), null, entity.blockPosition(), EmotionEvent.REJECTED);
+    }
 
     public boolean wronged(UUID by, float power, BlockPos at) { return wronged(by, power, at, null); }
 
@@ -1420,7 +1427,7 @@ public final class EmotionCourse {
             if (voice(now)) lineClock.scheduleNext(kind, now, interval(now));
             else lineClock.waitForCalm();
         }
-        if (now == Stage.FADING && kind == Kind.GRIEF && !disciplined() && !shallowGrief() && recallClock.due() && !recall()) recallClock.schedule(60);
+        if (now == Stage.FADING && kind == Kind.GRIEF && !disciplined() && !shallowGrief() && !hurt() && recallClock.due() && !recall()) recallClock.schedule(60);
     }
 
     /** Whether the running course keeps its body in a goal of its own that can show a beat: fright, grief, anger or a parting at a long stage. */
