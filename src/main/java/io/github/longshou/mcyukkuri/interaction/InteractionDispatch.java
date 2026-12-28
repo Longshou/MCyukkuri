@@ -321,11 +321,11 @@ public final class InteractionDispatch {
         reason=action.shears()?(operation.toolReady(false)?null:"busy"):held||handover?operation.heldRefusal(action):operation.startRefusal();
         if(reason!=null)return reason;
         if(action.shears()&&!player.getMainHandItem().is(Tags.Items.TOOLS_SHEAR))return "tool";
-        if(action==CareAction.ASK||action==CareAction.ASK_GOOD||action==CareAction.QUESTION||action==CareAction.ABANDON||action==CareAction.UNWRAP&&!target.leafSwaddle().worn()||action==CareAction.PRAISE||action==CareAction.ALLOW_EAT||action.command()){
+        if(action==CareAction.ASK||action==CareAction.ASK_GOOD||action==CareAction.QUESTION||action==CareAction.ABANDON||action==CareAction.UNWRAP&&!target.leafSwaddle().worn()||action==CareAction.PRAISE||action==CareAction.ALLOW_EAT||action==CareAction.CMD_POINT||action.command()){
             if(!ownsPet(player,target))return "owner";
         }
         if(voiced&&!ownsPet(player,target))return "owner";
-        if((action==CareAction.ASK||action==CareAction.ASK_GOOD||action==CareAction.QUESTION||action.command())&&target.pet().busy())return OCCUPIED;
+        if((action==CareAction.ASK||action==CareAction.ASK_GOOD||action==CareAction.QUESTION||action==CareAction.CMD_POINT||action.command())&&target.pet().busy())return OCCUPIED;
         // The call is a mild sound: a wall softens it, a sleeper or a distant ear misses it, and the pet then gives no sign it was called.
         // A scold is loud: a sleeper hears it (it wakes), within its shorter carry and through a wall as softly as any sound.
         // A body in drugged sleep cannot be woken by voice and must not be scolded while sleeping on.
@@ -349,7 +349,7 @@ public final class InteractionDispatch {
                     : target.isPanicking()?"fear":life.isSleeping()||life.sedated()?OCCUPIED:!operation.hasRoom()&&action==CareAction.LIE_COMMAND?"space":null;
             case TAKE_ACCESSORY -> life.hasAccessory() || target.headwear().reassembling() || life.custody().junk() != null ? null : "accessory";
             case CUT_ACCESSORY -> life.hasAccessory()||target.headwear().reassembling()?null:"accessory";
-            case CMD_COME, CMD_FOLLOW, CMD_STAY, CMD_NEST -> null;
+            case CMD_COME, CMD_FOLLOW, CMD_STAY, CMD_NEST, CMD_POINT -> null;
             case CMD_FREE -> target.pet().care().commands().active()?null:"no_command";
             case ASK -> target.pet().care().canAsk()?null:target.isPanicking()?PANIC:OCCUPIED;
             case ASK_GOOD, QUESTION -> target.pet().care().canAsk()||target.pet().conscience().secretActBy(player)?null

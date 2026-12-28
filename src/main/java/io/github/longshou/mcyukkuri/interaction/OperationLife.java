@@ -238,6 +238,7 @@ public final class OperationLife {
         ease();
         setDown=pose==Pose.LIFT?pointedSpot(player):null;
         lowering=0;
+        entity.syncOperationOperator(-1);
         HandHold.tell(entity,operator,HandHold.Lasting.NONE);
         GameplayLog.event(entity,"interaction","let go; actor={} pose={} elapsed={} at={}",operator,pose,elapsed,setDown==null?"in_place":setDown);
         if(setDown==null)end("released");
@@ -552,6 +553,7 @@ public final class OperationLife {
                 if(entity.pet().conscience().payingTo(player))entity.social().talk(player,false);
                 yield entity.pet().care().commands().give(player,CommandMath.Command.NEST);
             }
+            case CMD_POINT -> entity.pet().care().commands().give(player,CommandMath.Command.POINT);
             case CMD_FREE -> entity.pet().care().commands().free(player);
             default -> throw new IllegalArgumentException(action.name());
         };
@@ -718,6 +720,7 @@ public final class OperationLife {
         if(wound!=null)GameplayLog.event(entity,"interaction","binding wound; pose={} wound={} triangle={} u={} v={}",
                 pose,attachedWound,wound.triangle(),wound.u(),wound.v());
         entity.syncOperation(pose().name(),0);
+        entity.syncOperationOperator(actor.getId());
         entity.syncOperationAnchor(table!=null?table:ceiling);
         if(table!=null)entity.syncTableTool(pose.name());
         entity.syncOperationWound(attachedWound);
@@ -860,8 +863,14 @@ public final class OperationLife {
             if(pose!=Pose.NONE&&(++lowering>=LOWER_TICKS||entity.position().distanceToSqr(setDown)<.0025))end("released");
             return;
         }else if(pose==Pose.LIFT||pose==Pose.GRIP){
-            var forward=actor.getLookAngle().multiply(1,0,1).normalize();
-            moveTo(actor.getEyePosition().add(forward.scale(1.1)).add(0,-.65-entity.getBbHeight()/2,0),elapsed<=TAKE_UP_TICKS?PLACE_SPEED:CARRY_SPEED);
+            var forward=actor.getLookAngle().multiply(1,0,1);
+            forward=forward.lengthSqr()<1e-6?Vec3.directionFromRotation(0,actor.getYRot()):forward.normalize();
+            var right=new Vec3(-forward.z,0,forward.x);
+            boolean leftMain=actor instanceof Player p&&p.getMainArm()==net.minecraft.world.entity.HumanoidArm.LEFT;
+            var off=HandArmMath.heldBodyOffset(entity.getBbWidth()*0.5f,entity.getBbHeight()*0.5f,
+                    actor.getXRot()*(float)(Math.PI/180.0),entity.growthScale()*entity.getScale(),leftMain,actor.isCrouching());
+            moveTo(actor.getEyePosition().add(right.scale(off.x())).add(0,off.y()-entity.getBbHeight()*0.5,0).add(forward.scale(off.z())),
+                    elapsed<=TAKE_UP_TICKS?PLACE_SPEED:CARRY_SPEED);
             if(pose==Pose.NONE)return;
             if(elapsed==1&&(pose==Pose.LIFT||pose==Pose.GRIP))
                 entity.mind().senseStimulus(pose==Pose.GRIP?0.80f:liftWarmed?0.45f:0.72f, 0.90f, false,

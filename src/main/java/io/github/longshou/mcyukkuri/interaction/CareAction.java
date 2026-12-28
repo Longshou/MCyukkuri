@@ -24,7 +24,9 @@ public enum CareAction {
     /** The owner's voice commands (pet/PetCommands): called, follow, stay and nest; "free" lets a follower or a stayer go. Heard at the voice reach, not only at arm's length. */
     CMD_COME(54,0), CMD_FOLLOW(55,0), CMD_STAY(56,0), CMD_NEST(57,0), CMD_FREE(58,0),
     /** Lets a pet waiting under the no-eating-unasked rule take this one portion. */
-    ALLOW_EAT(59,0);
+    ALLOW_EAT(59,0),
+    /** Finger pointing at the crosshair's place (pet/PetCommands): requires sight to begin, never heard through walls. */
+    CMD_POINT(60,0);
 
     /** The care wheel's actions are group 0; the shop card's are group SHOP. */
     public static final int SHOP = 3;
