@@ -112,6 +112,17 @@ public final class ScornLadder {
         return new Taunt(r, "scorn_snub", "", snub, null, true, false, 1, z, t, chance);
     }
 
+    public static final double DIRT_DESIRE = 20.0, MILD_ANSWER_DESIRE = 25.0, HURT_DESIRE = 50.0;
+
+    public static boolean urgentAnswer(String kind) { return "HATLESS".equals(kind); }
+    public static boolean isMildSight(String kind) { return "DIRT".equals(kind); }
+    public static double answerDesire(String kind) {
+        return urgentAnswer(kind) ? HURT_DESIRE : "DIRT".equals(kind) ? DIRT_DESIRE : MILD_ANSWER_DESIRE;
+    }
+    public static double sightDesire(String kind) {
+        return isMildSight(kind) ? DIRT_DESIRE : HURT_DESIRE;
+    }
+
     /** Choose the target's reaction from its own stats, fear of the taunter, and how often it has been scorned. */
     public static TargetOutcome chooseTarget(int scornedRounds, boolean repeatedFromSameTaunter, TargetProfile p, double roll) {
         int r = Math.max(1, scornedRounds);

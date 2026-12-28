@@ -178,10 +178,15 @@ final class ChildCall {
         // On the very spot she calls the way she came.
         if (e.position().subtract(at).horizontalDistanceSqr() < .25) return;
         float yaw = SurfaceApproach.yaw(e.position(), at);
-        if (Math.abs(Mth.wrapDegrees(yaw - e.yBodyRot)) > Face.FACE_ARRIVED) {
-            var face = new Face(yaw);
-            if (e.motor().run(body, face)) turn = face;
+        var current = e.motor().current();
+        boolean ownTurn = current != null && current == turn;
+        boolean otherMotor = current != null && current != turn;
+        if (!FamilySearchPolicy.shouldTurn(e.yBodyRot, yaw, ownTurn ? (double) turn.target() : null, otherMotor, Face.FACE_ARRIVED)) {
+            if (otherMotor) e.getLookControl().setLookAt(at.x, e.getEyeY(), at.z, 20, 20);
+            return;
         }
+        var face = new Face(yaw);
+        if (e.motor().run(body, face)) turn = face;
     }
 
     private void beginCall(UUID relative, Vec3 toward, String line) {

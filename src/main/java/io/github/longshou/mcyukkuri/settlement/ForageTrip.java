@@ -92,6 +92,8 @@ public final class ForageTrip extends DriveGoal {
     private int levy = -1;
     /** Portions gathered into the load on this trip (eaten ones excluded). */
     private int gathered;
+    /** Once clear of the home doorway during OUT, stays true so she never paces back across the threshold. */
+    private boolean leftHome;
     private long noMeadowAt = Long.MIN_VALUE / 2;
 
     public ForageTrip(YukkuriEntity entity) {
@@ -470,7 +472,7 @@ public final class ForageTrip extends DriveGoal {
         this.phase = Phase.OUT; this.reason = why; this.startedAt = level().getGameTime();
         this.deadline = startedAt + MAX_TRIP_TICKS;
         this.ticks = failures = barren = far = doorWait = 0; trips++;
-        this.levy = -1; this.gathered = 0; this.storeAim = null;
+        this.levy = -1; this.gathered = 0; this.storeAim = null; this.leftHome = false;
         GameplayLog.event(entity,"forage","begin role={} phase={} reason={} home={} destination={} radius={} deadline={}",role,phase,reason,this.home,dest,radius,deadline);
     }
     /** Stage a household outing for an adult already standing at the meadow. The selector runs it normally. */
@@ -491,7 +493,7 @@ public final class ForageTrip extends DriveGoal {
         this.startedAt = level().getGameTime();
         this.deadline = Math.max(hunt.deadline, startedAt + CommonHunt.HUNT_TICKS);
         this.ticks = failures = barren = far = doorWait = 0; trips++;
-        this.levy = -1; this.gathered = 0; this.storeAim = null;
+        this.levy = -1; this.gathered = 0; this.storeAim = null; this.leftHome = false;
         GameplayLog.event(entity,"forage","begin role={} phase={} reason={} muster={} destination={} deadline={}",role,phase,reason,this.home,dest,deadline);
     }
     @Override public boolean stillValid() {
@@ -532,7 +534,7 @@ public final class ForageTrip extends DriveGoal {
         storeAim = null;
         if (ok) lastTrip = level().getGameTime();
         else { lastTrip = level().getGameTime() - STOCK_INTERVAL / 2; scanAfter = entity.tickCount + 200; }
-        phase = Phase.NONE; ticks = 0; dest = null; plants.stop(); contact.reset(); pileTravel.stop(); travelWalk.stop();
+        phase = Phase.NONE; ticks = 0; dest = null; leftHome = false; plants.stop(); contact.reset(); pileTravel.stop(); travelWalk.stop();
     }
     private static final Set<String> FAILED = Set.of("barren", "late", "no_route", "no_route_home", "lapsed");
     /** A way home that fails keeps the family's load in the mouth (it is brought on after the pause); the other endings drop it. */
@@ -599,7 +601,15 @@ public final class ForageTrip extends DriveGoal {
             case OUT -> {
                 if (!hunting && ForageThreat.threatZone(entity, dest)) { recall("threat_zone"); return; }
                 // From inside the burrow the straight line to the meadow runs through the hill: walk out of the mouth first.
-                if (!hunting && leavingHome(home)) { travel(outside(home), () -> !leavingHome(home)); return; }
+                // Once out, latch leftHome so turning toward the meadow never paces back and forth across the doorway.
+                if (!hunting && !leftHome) {
+                    if (ForageExit.needsExitWalk(hunting, leftHome, leavingHome(home))) {
+                        travel(outside(home), () -> !leavingHome(home));
+                        leftHome = ForageExit.leftHome(leftHome, leavingHome(home));
+                        return;
+                    }
+                    leftHome = true;
+                }
                 if (horizontal(dest) < 6) {
                     travelWalk.stop();
                     phase = Phase.GATHER; ticks = 0; barren = 0; plants.stop();
@@ -608,7 +618,7 @@ public final class ForageTrip extends DriveGoal {
                 // A hunter keeps behind its leader on the way out.
                 var chief = role == Role.HUNTER ? CommonHunt.chief(entity) : null;
                 if (chief != null && chief.forageTrip() != null && chief.forageTrip().phase() == Phase.OUT && entity.distanceToSqr(chief) > 7 * 7) { travel(chief.blockPosition()); return; }
-                travel(dest);
+                travel(dest, () -> horizontal(dest) < 6);
             }
             case GATHER -> gather(home);
             case BACK -> { if (hunting) backToStore(); else back(home); }

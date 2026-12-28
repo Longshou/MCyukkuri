@@ -208,6 +208,7 @@ public final class FamilyLife {
     private boolean resumingSearch;
     private Vec3 searchStart;
     private Vec3 reunionAt;
+    private long reunionSeenAt = -1;
     /** The last steps between two who were lost to each other are run; she waits so long (ticks) for a young that comes running into her side. */
     private static final double RUN = 1.3;
     private static final int RUN_IN_WAIT = 60;
@@ -671,13 +672,18 @@ public final class FamilyLife {
                         other -> other != entity && other.family().caresFor(entity)
                                 && other.family().hasFeedingOpportunity(entity)).isEmpty();
     }
-    /** Pure: the bedtime walk yields to the same search that normally fetches a dependent home. */
-    public boolean homeCarryDue() {
+    /** Pure: the bedtime walk yields to the same search that normally fetches a dependent home, only when it outweighs resting. */
+    public boolean homeCarryDue() { return homeCarryDue(false); }
+    /** {@code alreadyResting}: adds {@link DriveMath#SWITCH_SLACK} hysteresis so a tired parent does not flip back and forth on a tie. */
+    public boolean homeCarryDue(boolean alreadyResting) {
         if(!adult()||!ordinaryLandFree(entity)||entity.dailyLife().active()||urgentNeed())return false;
         if(task==Task.CARRY||task==Task.SEARCH&&carry.lifting())return true;
         if(task==Task.SEARCH&&target!=null)return carry.pickupWanted(target);
         if(task!=Task.NONE||wait>0)return false;
-        return scanChildSearch(true)!=null;
+        var search=scanChildSearch(true);
+        if(search==null)return false;
+        var pull=searchPull(search.child(),visibleChild(search.child()),headcount().assess(search.child()),true);
+        return FamilySearchPolicy.beatsRest(pull,entity.life().currentRestDesire(),alreadyResting,DriveMath.SWITCH_SLACK);
     }
     /** In its nest or inside its own home (FamilySeparation's test). */
     public boolean atHome() { return FamilySeparation.atHome(entity); }
@@ -2217,6 +2223,7 @@ public final class FamilyLife {
             headcount().episode(child).apart = true;
         entity.duty().replace(Kind.SEARCH,1400,0,coldCry ? "child_cold" : "child_lost",Kind.WATCH,Kind.RULES);
         task=Task.SEARCH;searchChild=child;target=visibleChild(child);taskTicks=0;searchStart=entity.position();
+        reunionAt=null;reunionSeenAt=-1;
         searchAt=elsewhere?separation.nextPlace(child):seen;passedOver=elsewhere?seen:null;
         resumingSearch=call.missed(child)||wasApart;
         if(elsewhere)GameplayLog.event(entity,"family","child search goes on child={} at={} worry={}",child,GameplayLog.at(searchAt),call.worry());
@@ -2547,8 +2554,8 @@ public final class FamilyLife {
      *  One she saw leave exploring is where it meant to go. */
     private boolean bedtimeGather(UUID id, FamilySearchPolicy.Assessment a) {
         var seen = headcount().memory().entry(id);
-        return entity.life().drowsy() && !a.visible() && (a.protectedNear() || headcount().lying(id)) && seen != null && !seen.observation().home()
-                && !headcount().out(id);
+        return FamilySearchPolicy.bedtimeGatherDue(entity.life().drowsy(), a.visible(), headcount().lying(id),
+                a.protectedNear(), a.remembered(), seen != null && seen.observation().home(), headcount().out(id));
     }
 
     /** While the village moves, a dependent she knows needs carrying (remembered by her own memory, not visible now) is the
@@ -3023,7 +3030,12 @@ public final class FamilyLife {
         boolean visible=sight!=Sight.Line.HIDDEN;
         var seen=separation.lastSeen(searchChild);
         if(seen!=null&&!seen.equals(passedOver)&&!seen.equals(searchAt)){searchAt=seen;searchStart=entity.position();passedOver=null;lookedFrom=-1;}
-        if(!visible)reunionAt=null;
+        long now=level().getGameTime();
+        if(visible)reunionSeenAt=now;
+        boolean keepReunion=!visible&&FamilySearchPolicy.keepReunion(reunionAt!=null,headcount().memory().vacant(searchChild),
+                reunionAt!=null&&SurfaceApproach.arrived(entity,reunionAt),
+                reunionSeenAt<0?Long.MAX_VALUE:now-reunionSeenAt,entity.life().personality().intelligence());
+        if(!visible&&!keepReunion){reunionAt=null;reunionSeenAt=-1;}
         if(glass.active()&&glass.tick(sight))return;
         if(sight==Sight.Line.GLASS&&!carry.lifting()&&taskTicks%10==1&&separation.admission(searchChild,target,entity.duty().holds(Kind.WATCH)).startsVigil()){
             route.stop();
@@ -3040,7 +3052,15 @@ public final class FamilyLife {
             else if(!carry.lifting()&&target!=null&&target.getVehicle()==entity)endChildSearch(End.DONE,"child_picked_up");
             return;
         }
-        if(call.tickParent(searchChild,searchAt,visible))return;
+        if(call.tickParent(searchChild,searchAt,visible||keepReunion))return;
+        if(!visible&&keepReunion){
+            if(!supported())return;
+            var at=reunionAt;
+            if(route.tick("child_search",entity,at,call.running(searchChild)?RUN:Math.min(RUN,1.05*call.worry().speed()),()->SurfaceApproach.arrived(entity,at))==IntentRunner.Result.EXHAUSTED){
+                reunionAt=null;reunionSeenAt=-1;
+            }
+            return;
+        }
         if(visible) {
             boolean clear=sight==Sight.Line.CLEAR,near=clear&&reached(target);
             if(clear&&target.family().exploring()&&!target.life().hasUrgentNeed()&&!carry.pickupWanted(target)){
@@ -3084,7 +3104,7 @@ public final class FamilyLife {
             }
             var at=reunionAt;
             var child=target;
-            if(route.tick("child_reunion",entity,at,call.running(searchChild)?RUN:Math.min(RUN,1.05*call.worry().speed()),()->reached(child)||SurfaceApproach.arrived(entity,at),target)==IntentRunner.Result.EXHAUSTED)
+            if(route.tick("child_search",entity,at,call.running(searchChild)?RUN:Math.min(RUN,1.05*call.worry().speed()),()->reached(child)||SurfaceApproach.arrived(entity,at),target)==IntentRunner.Result.EXHAUSTED)
                 endChildSearch(End.FAILED,"no_reunion_route");
             return;
         }
@@ -3193,7 +3213,7 @@ public final class FamilyLife {
                 "task stopped task={} target={} ticks={} carriedFood={}",
                 task,searchChild!=null?searchChild:target==null?null:target.getUUID(),taskTicks,feeding.carrying());
         courtship.reset();
-        reunionAt=null;reunionWait=0;sightStand=null;sightStandFor=null;
+        reunionAt=null;reunionSeenAt=-1;reunionWait=0;sightStand=null;sightStandFor=null;
         if(task==Task.FEED_CHILD||task==Task.COMFORT)entity.careApproach().cancel();task=Task.NONE;target=null;followingCall=false;searchAt=null;searchStart=null;passedOver=null;lookedFrom=-1;searchChild=null;taskTicks=0;feeding.reset();
         wait=Math.max(wait,40);
     }

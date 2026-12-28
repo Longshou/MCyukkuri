@@ -178,6 +178,7 @@ public final class ParentCarry {
     private static final int CALL_BASE_TICKS = 12, CALL_PER_ATTACHMENT = 5;
     /** An attached parent (50 or more) calls to the child; a loosely attached one only cries out in fear. */
     private static final int CALLING_ATTACHMENT = 50;
+    private static final double SLEEP_SIDE_SQ = 8.0 * 8.0;
     private static final double FLIGHT_GATHER_RANGE = 6.0, IMMEDIATE_DANGER = 4;
     /** A flight with no nest looks for cover (tall grass) or open ground this far from where she stands, the reach the design gives a hiding place; she arrives within {@code REFUGE_ARRIVED} of the stand. */
     private static final double REFUGE_REACH = 16, REFUGE_ARRIVED = .3;
@@ -1573,10 +1574,43 @@ public final class ParentCarry {
             if (child.life().nutrition() >= 40) { pauses.remove(child.getUUID()); return false; }
             return true;
         }
+        if (pause.reason().equals("carrier_sleeping")) {
+            if (sleepPauseHolds(child, pause.until() - HOLD_TICKS)) return true;
+            pauses.remove(child.getUUID());
+            return false;
+        }
         if (now < pause.until()) return true;
         // The rest ends on the clock. An unchanged failed grip stays excluded until the pair or its access changes.
         if (pause.failedPickup() != null && pause.failedPickup().equals(pickupFacts(child))) return true;
         pauses.remove(child.getUUID());
+        return false;
+    }
+
+    /** True while a child set down beside this parent for sleep remains calmly with her. */
+    private boolean sleepPauseHolds(YukkuriEntity child, long setAt) {
+        var life = carrier.life();
+        boolean wantsSleep = life.inSleepTask() || life.restTime() && life.wantsSleepNow();
+        boolean childFree = child.isAlive() && !child.isPassenger();
+        boolean near = carrier.distanceToSqr(child) <= SLEEP_SIDE_SQ;
+        boolean inDanger = life.knownDangerNear() || carrier.isPanicking() || child.isPanicking()
+                || child.isInWaterOrBubble() || child.isOnFire() || FamilySeparation.inDanger(child);
+        return FamilySearchPolicy.sleepPauseHolds(wantsSleep, childFree, near, inDanger, sleepChildCrying(child.getUUID(), setAt));
+    }
+
+    private boolean sleepChildCrying(UUID id, long setAt) {
+        if (carrier.family().call().hearsColdCry(id)) return true;
+        var entry = carrier.family().headcount().memory().entry(id);
+        long now = carrier.level().getGameTime();
+        return entry != null && entry.cry() >= setAt && now - entry.cry() < 900;
+    }
+
+    /** True when a child set down beside this sleeping parent cried after being put down. */
+    public boolean sleepChildNeedsWake() {
+        for (var entry : pauses.entrySet()) {
+            var pause = entry.getValue();
+            if ("carrier_sleeping".equals(pause.reason()) && sleepChildCrying(entry.getKey(), pause.until() - HOLD_TICKS))
+                return true;
+        }
         return false;
     }
 
@@ -2734,7 +2768,7 @@ public final class ParentCarry {
             if (errandDestination(carrier) != null) errandSeen = now;
             else if (errandSeen < 0 || now - errandSeen > 40) return "errand_ended";
         }
-        if (life.isSleeping()) return "carrier_sleeping";
+        if (life.isSleeping() || life.goingToSleep() && !carrier.isPassenger()) return "carrier_sleeping";
         if (carrier.mind().nonYukkuri()) return "carrier_broken";
         if (purpose != Purpose.MIGRATE && life.mealTicks() > 0 && mouthBusy()) return "carrier_eating";
         boolean need = liftedHungry ? life.hasUrgentNeedBesidesFood() : life.hasUrgentNeedBesidesWet();
@@ -2836,18 +2870,29 @@ public final class ParentCarry {
     public Goal setDownGoal() {
         return new Goal() {
             private Map.Entry<YukkuriEntity, String> admitted;
+            private boolean finishingSleep;
             { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
             @Override public boolean canUse() { admitted = due(); return admitted != null; }
-            @Override public boolean canContinueToUse() { return due() != null; }
+            @Override public boolean canContinueToUse() {
+                if (due() != null) return true;
+                return finishingSleep && carrying() && !(settingDown != null && carrier.motor().current() != settingDown
+                        && !settingDown.changed(carrier, setDownHost(), setDownHome(settingDown.child())));
+            }
             @Override public boolean requiresUpdateEveryTick() { return true; }
             @Override public void start() {
                 setting = true;
+                finishingSleep = "carrier_sleeping".equals(admitted.getValue());
                 GameplayLog.event(carrier, "family", "carry set down started reason={} child={}", admitted.getValue(), admitted.getKey().getUUID());
             }
-            @Override public void tick() { var next = due(); if (next != null) tickSetDown(next.getKey(), next.getValue()); }
+            @Override public void tick() {
+                var next = due();
+                if (next != null) { tickSetDown(next.getKey(), next.getValue()); return; }
+                if (finishingSleep && carrying()) tickSetDown(ours().getFirst(), "carrier_sleeping");
+            }
             @Override public void stop() {
                 if (carrier.motor().current() instanceof Release || carrier.motor().current() instanceof Walk) carrier.motor().cancel(owner, "set_down_stopped");
                 setting = false;
+                finishingSleep = false;
             }
         };
     }
