@@ -462,7 +462,7 @@ def sprint_chunked(st, ticks, chunk=12000):
         ticks -= chunk
 
 
-def run_scene(st, scene, builder, run_index, seed, pool, jfr=False, as_played=False, script=False):
+def run_scene(st, scene, builder, run_index, seed, pool, jfr=False, as_played=False, script=False, dry=False):
     """Run one scene on the server and return a future of its result: the checks of the finished window read only the copied
     log, so they run on ``pool`` (one worker, so output stays in scene order) while the next scene's setup uses the server."""
     for dim in {builder.BY_ID[s.field].dimension for s in builder.museum_scenarios.S}:
@@ -491,6 +491,18 @@ def run_scene(st, scene, builder, run_index, seed, pool, jfr=False, as_played=Fa
         server.run_cmd(st, f'execute as @e[tag=mcyv,limit=1] run function mcylab:start/{scene.id}')
         if 'commands' in scene.smoke:
             server.run_cmd(st, f'function mcylab:smoke/{scene.id}/start')
+    weather_stops = {}
+    if scene.life_area:
+        # Smoke governs life-area weather strictly by --seed (or keeps it clear with --dry), replacing the datapack WILD_SEED loop.
+        server.run_cmd(st, f'schedule clear {builder.NS}:weather/{scene.id}_0')
+        if dry:
+            server.run_cmd(st, 'weather clear 1000000')
+            print(f'WEATHER {scene.id}: dry', flush=True)
+        else:
+            schedule = builder.museum_scenarios.weather_schedule(seed, scene.smoke['ticks'], scene.id)
+            print(f'WEATHER {scene.id}: seed={seed} events={schedule}', flush=True)
+            for wt, wcmd in schedule:
+                weather_stops.setdefault(wt + hold_ticks(builder), []).append(wcmd)
     x, z = scene.anchor
     elapsed = 0
     reload_problems = []
@@ -522,14 +534,23 @@ def run_scene(st, scene, builder, run_index, seed, pool, jfr=False, as_played=Fa
         else:
             print(f'PASS {scene.id}: saved entity data survived chunk reload ({", ".join(paths)})', flush=True)
     readings = []
-    for stop in (*(t + hold_ticks(builder) for t in scene.smoke.get('readout_at', ())), scene.smoke['ticks'] + hold_ticks(builder)):
+    readout_stops = {t + hold_ticks(builder) for t in scene.smoke.get('readout_at', ())}
+    end_stop = scene.smoke['ticks'] + hold_ticks(builder)
+    all_stops = sorted(readout_stops | set(weather_stops) | {end_stop})
+    for stop in all_stops:
+        if stop > end_stop:
+            break
         sprint_chunked(st, stop - elapsed)
         elapsed = stop
-        if 'readout_at' in scene.smoke:
-            tick = re.search(r'\d+', server.run_cmd(st, 'time query gametime'))[0]
-            readings.append(f'MCYSMOKE_READOUT {stop} {tick}')
-        readings.extend(server.run_cmd(st, f'execute in {field.dimension} positioned {x}.0 {field.base_y} {z}.0 run {command}')
-                        for command in scene.smoke.get('readout', ()))
+        for wcmd in weather_stops.get(stop, ()):
+            server.run_cmd(st, wcmd)
+            server.run_cmd(st, f'say MCY_WEATHER {scene.id} t={stop - hold_ticks(builder)} {wcmd}')
+        if stop in readout_stops or (stop == end_stop and 'readout' in scene.smoke):
+            if 'readout_at' in scene.smoke:
+                tick = re.search(r'\d+', server.run_cmd(st, 'time query gametime'))[0]
+                readings.append(f'MCYSMOKE_READOUT {stop} {tick}')
+            readings.extend(server.run_cmd(st, f'execute in {field.dimension} positioned {x}.0 {field.base_y} {z}.0 run {command}')
+                            for command in scene.smoke.get('readout', ()))
     readout = '\n'.join(readings)
     (Path(st['rundir']).parent / f'{scene.id}-{run_index}.readout.txt').write_text(readout, encoding='utf-8')
     end_tick = re.search(r'\d+', server.run_cmd(st, 'time query gametime'))[0]
@@ -959,7 +980,7 @@ def session(source, compile_tree, builder, scenes, args, label, stop=None, rerun
                 return [check_layout(st, builder, scene) for scene in scenes]
             with ThreadPoolExecutor(max_workers=1) as pool:
                 results = run_scenes(scenes, args.seed, rerun, stop,
-                                     lambda scene, index, seed: run_scene(st, scene, builder, index, seed, pool, args.jfr, args.as_played, args.script))
+                                     lambda scene, index, seed: run_scene(st, scene, builder, index, seed, pool, args.jfr, args.as_played, args.script, args.dry))
             return results
         finally:
             server.stop(st)
@@ -1201,6 +1222,8 @@ def main():
     parser.add_argument('--days', type=float,
                         help='Run each life area for N game days (24000 ticks each; default is its ten minutes) with the light trace and write a '
                              'census.json (life_census.py) of the living, births, deaths and idle stretches; no automatic reruns')
+    parser.add_argument('--dry', action='store_true',
+                        help='Keep life areas dry (no scheduled rain/thunder) for comparisons with older runs')
     parser.add_argument('--baseline', action='store_true',
                         help='Run the merge-base of this tree with origin/main instead, topping its cached counts up to --repeat runs')
     parser.add_argument('--base-commit', help='With --baseline: this commit instead of the merge-base')
@@ -1243,6 +1266,8 @@ def main():
             cmd += ['--repeat', str(args.repeat)]
         if args.days is not None:
             cmd += ['--days', str(args.days)]
+        if args.dry:
+            cmd.append('--dry')
         if args.seed:
             cmd += ['--seed', str(args.seed)]
         cmd.extend(args.scenes)
