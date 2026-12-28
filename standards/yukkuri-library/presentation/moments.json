@@ -2054,11 +2054,11 @@
       ]
     },
     "behavior_sanction_bully": {
-      "name": ["制裁推挤", "凶悍地推挤对方"],
+      "name": ["制裁推挤", "凶悍地瞪着对方等下一次动手"],
       "loop": true,
       "steps": [
         {
-          "clip": "push",
+          "clip": "idle",
           "intensity": 1,
           "tempo": 1,
           "faces": [
@@ -2071,11 +2071,11 @@
       ]
     },
     "behavior_self_defense": {
-      "name": ["自卫推挤", "生气地推开对方"],
+      "name": ["自卫推挤", "生气地瞪着对方等下一次还击"],
       "loop": true,
       "steps": [
         {
-          "clip": "push",
+          "clip": "idle",
           "intensity": 1,
           "tempo": 1,
           "faces": [
@@ -2786,11 +2786,11 @@
       ]
     },
     "group_bully_peer": {
-      "name": ["欺负同伴", "生气地推挤同伴"],
+      "name": ["欺负同伴", "生气地瞪着同伴准备动手"],
       "loop": true,
       "steps": [
         {
-          "clip": "push",
+          "clip": "idle",
           "intensity": 1,
           "tempo": 1,
           "faces": [
@@ -2803,11 +2803,11 @@
       ]
     },
     "group_self_defense": {
-      "name": ["一起自卫", "生气地推开对方"],
+      "name": ["一起自卫", "生气地瞪着对方准备还击"],
       "loop": true,
       "steps": [
         {
-          "clip": "push",
+          "clip": "idle",
           "intensity": 1,
           "tempo": 1,
           "faces": [
@@ -2849,11 +2849,11 @@
       ]
     },
     "group_contest_push": {
-      "name": ["角力推挤", "互相推挤角力"],
+      "name": ["角力推挤", "瞪着对方等下一次角力"],
       "loop": true,
       "steps": [
         {
-          "clip": "push",
+          "clip": "idle",
           "intensity": 1,
           "tempo": 1,
           "faces": []

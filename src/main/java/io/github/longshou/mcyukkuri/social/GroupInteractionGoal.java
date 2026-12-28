@@ -424,7 +424,11 @@ public final class GroupInteractionGoal {
         }
         if(entity!=current.first)return;
         current.ticks++;
-        if(entity.distanceToSqr(peer)>contact*contact&&current.contactTicks<20)return;
+        boolean canReach = entity.distanceToSqr(peer) <= contact * contact;
+        if (current.kind == Kind.BULLY || current.kind == Kind.PROTECT) {
+            boolean facing = StrikeCheck.inFront(peer.getX() - entity.getX(), peer.getZ() - entity.getZ(), entity.yBodyRot);
+            if (!canReach || !Senses.sees(entity, peer) || (current.kind == Kind.BULLY && !facing)) return;
+        } else if (!canReach && current.contactTicks < 20) return;
         current.contactTicks++;
         if(current.contactTicks<20)return;
         if(current.kind==Kind.BULLY) {

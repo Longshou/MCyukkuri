@@ -214,7 +214,7 @@ final class PileStand {
             }
             // The first stretch takes half of the way, the next one all of it.
             case CLOSE_IN -> stopAt = pressing ? 0 : gap() * .5;
-            case PUFF -> { acted(Performances.play(body, "anger.territory_puff", say(""))); Provocation.puffAt(body, thief); }
+            case PUFF -> { acted(Performances.play(body, "anger.territory_puff", say(""))); if (Senses.sees(body, thief)) Provocation.puffAt(body, thief); }
             case PRESS -> acted(Performances.play(body, "anger.pile_press", say(person ? "pile_press_human" : "pile_press_yukkuri")));
             case SCOLD -> acted(Performances.play(body, "anger.pile_scold_away", say("pile_scold_away")));
             case WAVER -> {

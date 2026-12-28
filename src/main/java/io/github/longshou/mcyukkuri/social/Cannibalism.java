@@ -18,7 +18,9 @@ import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.RemainsEntity;
+import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.social.Temperament.Gate;
 import io.github.longshou.mcyukkuri.entity.YukkuriGroundNavigation;
 import io.github.longshou.mcyukkuri.headwear.Headwear;
 import io.github.longshou.mcyukkuri.headwear.Recognition;
@@ -189,8 +191,10 @@ public final class Cannibalism extends DriveGoal {
     private boolean guardAttacks;
     /** How a guard's watch ended (set where it is decided, spoken and logged in {@link #end}); null while it goes on or when it was only preempted. */
     private String guardEnd;
-    /** Guard counters: puffs and strikes made, ticks to the next puff, ticks the eater has stayed away fleeing. */
-    private int puffs, strikes, puffClock, awayTicks, witnessTicks;
+    /** Guard counters: puffs, strikes and consecutive misses made, ticks to the next puff, ticks the eater has stayed away fleeing. */
+    private int puffs, strikes, misses, puffClock, awayTicks, witnessTicks;
+    /** Whether the guard's last perceived fix showed the eater yielding/fleeing (read by {@link #activity()}). */
+    private boolean eaterFleeing;
     /** The smell it is walking out of (null for a leaf swaddle) and how badly it wants out: set at AVOID's start, they set its pace, face and next wait. */
     private RemainsRot.Source avoiding;
     private boolean planningAvoid;
@@ -271,7 +275,8 @@ public final class Cannibalism extends DriveGoal {
                     : flinchTicks > 0 || bodyDistanceSq() <= bodyReachSq() ? Behaviors.CANNIBAL_WAIT : Behaviors.CANNIBAL_APPROACH;
             case REFUSE -> body == null || !body.isAlive() ? null
                     : bodyDistanceSq() > bodyReachSq() ? Behaviors.CANNIBAL_APPROACH : Behaviors.CANNIBAL_REFUSE;
-            case GUARD -> eater != null && eater.isAlive() ? guardAttacks ? Behaviors.SELF_DEFENSE : Behaviors.SANCTION_DECLARE : null;
+            case GUARD -> eater != null && eater.isAlive()
+                    ? guardAttacks && !eaterFleeing ? Behaviors.SELF_DEFENSE : Behaviors.PROTECT_PEER : null;
             case WITNESS -> eater != null && eater.isAlive() ? Behaviors.CANNIBAL_WAIT : null;
             case HUNT -> {
                 if (prey == null || !prey.isAlive()) yield null;
@@ -1447,6 +1452,7 @@ public final class Cannibalism extends DriveGoal {
         var p = entity.life().personality();
         double eaterAt = fix.at().distanceToSqr(watched.position());
         boolean yields = fix.perceived() && eaterYields(eater);
+        eaterFleeing = yields;
         awayTicks = yields ? awayTicks + 1 : 0;
         if (CorpseFood.remaining(corpseData(watched)) <= 0) guardEnds("gave_up", "body_empty");
         else if (eaterAt > INTRUSION_SQ) guardEnds("driven_out", "out_of_range");
@@ -1456,9 +1462,9 @@ public final class Cannibalism extends DriveGoal {
         else if (elapsed >= (guardAttacks ? GUARD_LIMIT : CannibalDrive.persistence(p.attachment(), p.selfControl())))
             guardEnds(CannibalDrive.guardSeesEaterAtBody(fix.perceived(), yields, eaterAt, INTRUSION_SQ) ? "gave_up" : "driven_out", "persistence");
         if (guardEnd != null) return;
-        if (!guardAttacks) protest(fix);
+        if (!yields && !guardAttacks) protest(fix);
         else if (!yields) strike(fix, watched);
-        // It is driven off already: no blow at its back, and the guard does not leave the body for it.
+        // It is driven off already: no blow or puff at its back, and the guard keeps a last look after it without leaving the body.
         else { closeIn.stop(); EcologyMovement.halt(entity); }
     }
     private void guardEnds(String end, String why) {
@@ -1506,6 +1512,12 @@ public final class Cannibalism extends DriveGoal {
             }
             return;
         }
+        var blowCheck = StrikeCheck.allowBlow(closeIn.reaches(eater), closeIn.inFront(eater), fix.perceived(), misses);
+        if (blowCheck != StrikeCheck.Blow.SWING) {
+            if (blowCheck == StrikeCheck.Blow.GIVE_UP) guardEnds("driven_out", "out_of_reach");
+            else { misses++; closeIn.breathe(30); }
+            return;
+        }
         if (!entity.life().spendEnergy(2)) return;
         closeIn.breathe(30);
         strikes++;
@@ -1516,17 +1528,29 @@ public final class Cannibalism extends DriveGoal {
         float before = eater.getHealth();
         boolean accepted = eater.hurt(entity.damageSources().mobAttack(entity), 1);
         if (accepted) {
+            misses = 0;
             eater.knockback(.35, watched.getX() - eater.getX(), watched.getZ() - eater.getZ());
             eater.hurtMarked = true;
+        } else if (!(eater instanceof YukkuriEntity y && y.headwear().isShell())) {
+            misses++;
         }
-        GameplayLog.event(entity, "cannibal", "guard strike n={} target={} body={} accepted={} health={} -> {}",
-                strikes, eater.getUUID(), watched.getUUID(), accepted, before, eater.getHealth());
+        GameplayLog.event(entity, "cannibal", "guard strike n={} target={} body={} accepted={} misses={} health={} -> {}",
+                strikes, eater.getUUID(), watched.getUUID(), accepted, misses, before, eater.getHealth());
+        if (!accepted && StrikeCheck.shouldGiveUpAfterMiss(misses)) guardEnds("no_way", "missed");
     }
     /** What the watch's end says, and how long before the guard looks again; the eater sets its own hesitation from its own fear. */
     private void endGuard() {
         switch (guardEnd == null ? "" : guardEnd) {
             case "driven_out" -> {
-                say(guardAttacks ? "pursed" : "teary", "corpse_guard_relent");
+                var t = entity.life().personality().temperament();
+                switch (StrikeCheck.partingStyle(guardAttacks, t.is(Gate.HARSH), t.cocky())) {
+                    case SNORT -> {
+                        entity.forceReaction(YukkuriAction.MOOD_FLICK, "hmph", "corpse_guard_relent", FaceRules.Tier.MEDIUM);
+                        entity.beat("corpse_guard_end", "corpse_guard_relent");
+                    }
+                    case PURSED -> say("pursed", "corpse_guard_relent");
+                    case TEARY -> say("teary", "corpse_guard_relent");
+                }
                 guardCooldown = RELENT_COOLDOWN;
             }
             case "gave_up" -> { say(guardAttacks ? "teary" : "cry", "corpse_guard_give_up"); guardCooldown = GAVE_UP_COOLDOWN; }
@@ -1598,6 +1622,7 @@ public final class Cannibalism extends DriveGoal {
         if (wasRunning && mode == Mode.WITNESS) guardCooldown = WITNESS_COOLDOWN; // it has seen this and said so: its stop's short wait must not bring it back at once
         offeredBody = false;
         guardEnd = null;
+        eaterFleeing = false; misses = 0;
         stenchFlinched = false; lookPending = false; probePhase = ProbePhase.NONE; flinchTicks = 0; probeTotal = 0;
         temptWait = 0; temptReadTicks = 0; temptAsked = false; temptSpoken = false; temptSettled = false;
         temptStyle = CannibalDrive.TemptStyle.PLAIN;

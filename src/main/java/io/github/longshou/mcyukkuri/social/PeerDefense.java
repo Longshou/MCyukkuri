@@ -34,6 +34,7 @@ public final class PeerDefense extends Goal {
     private String decision = "none";
     private double score;
     private boolean puffBack;
+    private int misses;
     private long nextPuffResponse;
 
     PeerDefense(YukkuriEntity entity) {
@@ -153,6 +154,7 @@ public final class PeerDefense extends Goal {
         attacker = source;
         closeIn.perceive(source);
         puffBack = result.equals("puff_back");
+        misses = 0;
         until = now + (puffBack ? YukkuriAction.PUFF.durationTicks() : 240);
         closeIn.breathe(12);
         entity.groupInteraction().stop(); entity.sanction().halt(); entity.cannibalism().driven(source);
@@ -223,6 +225,7 @@ public final class PeerDefense extends Goal {
         decision = defend ? "counterattack" : refusal == null ? "outmatched_or_afraid" : refusal;
         if (defend) {
             puffBack = false;
+            misses = 0;
             boolean fresh = attacker != aggressor;
             attacker = aggressor;
             closeIn.perceive(aggressor);
@@ -354,21 +357,36 @@ public final class PeerDefense extends Goal {
         if (!canUse()) return;
         var target = attacker;
         var fix = closeIn.watch(target);
-        if (puffBack) { EcologyMovement.halt(entity); return; }
+        if (puffBack) {
+            if (fix == null || !fix.perceived()) { opponentFled(); return; }
+            EcologyMovement.halt(entity);
+            return;
+        }
         var chase = closeIn.tick(fix, 1.2);
         if (chase == CloseIn.Result.CLOSING) return;
         if (chase != CloseIn.Result.READY) { decision = "out_of_reach"; stop(); return; }
+        var blowCheck = StrikeCheck.allowBlow(closeIn.reaches(target), closeIn.inFront(target), fix.perceived(), misses);
+        if (blowCheck != StrikeCheck.Blow.SWING) {
+            if (blowCheck == StrikeCheck.Blow.GIVE_UP) { decision = "out_of_reach"; stop(); }
+            else { misses++; closeIn.breathe(30); }
+            return;
+        }
         closeIn.breathe(30);
         if (!entity.life().spendEnergy(2)) return;
         float before = target.getHealth();
         boolean accepted = target.hurt(entity.damageSources().mobAttack(entity), 1);
-        GameplayLog.event(entity, "social", "self defense strike attacker={} accepted={} health={} -> {} energy={}",
-                target.getUUID(), accepted, before, target.getHealth(), entity.life().energy());
+        if (accepted) misses = 0;
+        else if (!target.headwear().isShell()) misses++;
+        GameplayLog.event(entity, "social", "self defense strike attacker={} accepted={} misses={} health={} -> {} energy={}",
+                target.getUUID(), accepted, misses, before, target.getHealth(), entity.life().energy());
         if (accepted) {
             Performances.play(entity, "anger.defense_strike", Facts.of("").band(fierceAttacker() ? "harsh" : "plain"));
             target.knockback(.25, entity.getX() - target.getX(), entity.getZ() - target.getZ());
             target.hurtMarked = true;
             if (attacker == target && target.isAlive() && !target.body().dying() && over(entity, target, true)) opponentFled();
+        } else if (StrikeCheck.shouldGiveUpAfterMiss(misses)) {
+            decision = "missed";
+            stop();
         }
     }
 
@@ -379,6 +397,7 @@ public final class PeerDefense extends Goal {
         attacker = null;
         closeIn.stop();
         puffBack = false;
+        misses = 0;
         entity.getNavigation().stop();
     }
 }
