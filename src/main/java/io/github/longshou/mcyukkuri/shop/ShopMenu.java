@@ -239,6 +239,13 @@ public final class ShopMenu extends AbstractContainerMenu {
         if (shop == null || index < 0 || index >= roster.size() || !(viewer.level() instanceof ServerLevel level)) return null;
         return level.getEntity(roster.get(index)) instanceof YukkuriEntity y && y.isAlive() && shop.contains(y.position()) && ShopTrade.stockOf(y, shop.id) ? y : null;
     }
+    boolean viewingStock(ShopRegistry.Entry entry, UUID animalId) {
+        if (shop != entry || tab != LIVE) return false;
+        int start = page * PAGE_ROWS;
+        int end = Math.min(roster.size(), start + PAGE_ROWS);
+        for (int i = start; i < end; i++) if (roster.get(i).equals(animalId)) return true;
+        return false;
+    }
     private boolean mayHandle(YukkuriEntity y, Player p) {
         return y != null && y.isAlive() && y.pet().ownedBy(p.getUUID()) && !y.isPassenger() && y.distanceToSqr(p) <= 64;
     }

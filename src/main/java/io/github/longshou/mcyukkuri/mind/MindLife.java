@@ -97,6 +97,7 @@ public final class MindLife {
     /** Loaded ticks this baby has spent awake with nobody in sight; any sighting clears it. */
     private int aloneTicks;
     private boolean lonely;
+    public boolean lonely() { return lonely; }
     private long preventionUntil;
     private Course course = Course.NONE;
     /** In the motionless lock-up (true) or the tremble bout (false) of the course, and the ticks left of it. Transient: a reload starts a fresh bout. */
