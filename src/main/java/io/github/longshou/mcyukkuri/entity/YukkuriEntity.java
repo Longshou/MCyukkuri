@@ -311,6 +311,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     private String reactionEntry = "";
     /** The running reaction is a decorative flourish (an ambient sparkle, a meal's face, a passing blink): its face yields to an activity face. */
     private boolean reactionDecorative;
+    /** The running reaction is a fixed physical reflex (e.g. lifted sky wonder): it owns the face over discomfort without mood lead-in. */
+    private boolean reactionReflex;
     /**
      * The hold behind the face of the last signal reaction (the arbiter's LINGER rank, see {@link FaceRules}): the face stays until
      * {@code holdEnd} (the tier hold, floored by the line spoken over it); after it the body's own background face shows, kept within
@@ -460,6 +462,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     @Override public CompoundTag courtshipState() { return sync().courtshipState(); }
     public int aftermathDrain() { return sync().aftermathDrain(); }
     @Override public int conditionMask() { return sync().componentData(Conditions.ACTIVE_MASK); }
+    @Override public int sterilization() { return sync().sterilization(); }
     public boolean stemDepletionWarning() { return sync().stemDepletionWarning(); }
     public String waterDistressPhase() { return sync().waterDistressPhase(); }
     public long waterDistressStartTick() { return sync().waterDistressStartTick(); }
@@ -1027,6 +1030,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public boolean repeatHitIgnored(DamageSource source,float amount){ return damage().repeatHitIgnored(source, amount); }
     public float growthScale() { return sync().growthScale(); }
     public int lifeStage() { return sync().lifeStage(); }
+    public List<YukkuriView.StalkView> stalks(float partialTick) { return sync().stalks(partialTick); }
     public int broodCount() { return sync().broodCount(); }
     public int broodBornMask() { return sync().broodBornMask(); }
     public float broodProgress() { return sync().broodProgress(); }
@@ -1644,6 +1648,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         holdFace = "";
         reactionLead = List.of();
         faceBound = false;
+        reactionReflex = false;
         if (reactionTicks > 0) reactionExpression = "";
     }
 
@@ -1922,6 +1927,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         reactionEntry = "";
         reactionTicks = ticks; reactionExpression = expression; reactionEvent = dialogue == null ? "" : dialogue;
         reactionDecorative = false;
+        reactionReflex = false;
         faceTier = tier; faceBound = false; holdFace = expression;
         reactionLead = lead;
         int leadTicks = 0;
@@ -1972,7 +1978,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         boolean speaking = !open && speakingFace();
         long held = reactionStartedAt < 0 ? 0 : Math.max(0, now - reactionStartedAt);
         long remaining = Math.max(0, holdEnd - now);
-        if (!reactionDecorative && FaceRules.blocksCrossPolarityUnderHold(urgent, open, faceBound, held,
+        if (!reactionDecorative && !reactionReflex && FaceRules.blocksCrossPolarityUnderHold(urgent, open, faceBound, held,
                 FaceRules.minimumHold(holdFace), holdFace, incomingFace)) return false;
         return FaceRules.displaces(urgent, open, row, waitsForTurn, speaking, faceBound, faceTier, incoming,
                 lingering, remaining, held, FaceRules.minimumHold(holdFace), FaceRules.intensity(holdFace), FaceRules.intensity(incomingFace));
@@ -2026,6 +2032,17 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         reactionAction = action;
         faceBound = true;
         return voiced;
+    }
+    /** Fixed reflex (no mood lead-in, overrides prior reaction and speech, bound so concurrent beats cannot overwrite it until ended). */
+    public boolean reflexReaction(YukkuriAction action, String expression, String event, int ticks) {
+        if (level().isClientSide) return false;
+        if (level().getGameTime() < speechEnd()) interruptSpeech();
+        cancelReaction();
+        startReaction(expression, event, ticks, FaceRules.Tier.ofTicks(ticks), ticks, List.of());
+        reactionAction = action;
+        faceBound = true;
+        reactionReflex = true;
+        return sayNow(asked(event, null, 0, null, null));
     }
     /** Pain and danger, the reactions a held one gives way to: the hurt line and the urgent speech classes (wounds, fright, loss). */
     private static boolean urgent(String event) { return event != null && (event.equals("hurt") || NativeDialogue.priority(event) >= 3); }
@@ -2720,6 +2737,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         @Override public String reactionFace() { return YukkuriEntity.this.reactionFace(); }
         @Override public String lingerFace() { return YukkuriEntity.this.lingerFace(); }
         @Override public boolean inLead() { return YukkuriEntity.this.inLead(); }
+        @Override public boolean reactionReflex() { return reactionReflex; }
         @Override public void behavior(String behavior) { setBehavior(behavior); }
         @Override public void animation(YukkuriAction action) { setAnimation(action, false); }
         @Override public void animationId(String animation) { sync().animationId(animation); }

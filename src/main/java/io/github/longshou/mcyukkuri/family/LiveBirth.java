@@ -471,7 +471,7 @@ final class LiveBirth extends Choreography {
     static Vec3 ripeFruit(YukkuriEntity mother,FamilyData.Brood brood,int index,UnaryOperator<Vec3> carried){
         var child=brood.children.get(index);
         return StemLine.release(brood.children.size(),index,mother.growthScale(),brood.variation,
-                mother.getVariant(),child.variant,GrowthSize.physicalBirth(brood.kind,child),carried);
+                mother.getVariant(),child.variant,GrowthSize.physicalBirth(brood.kind,child),carried,mother.family().seatOf(brood));
     }
 
     private record StemStand(Vec3 at,float yaw,double error,double span,double tossSpan,double axisLength){}

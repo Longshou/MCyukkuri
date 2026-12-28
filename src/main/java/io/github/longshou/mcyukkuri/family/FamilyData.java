@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.family;
 
+import io.github.longshou.mcyukkuri.body.MalnutritionRule;
 import io.github.longshou.mcyukkuri.perception.CompanionMemory;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
@@ -78,6 +79,9 @@ public final class FamilyData extends SavedData {
     public static YukkuriEntity chooseMother(YukkuriEntity first, YukkuriEntity second) {
         if (Custody.view(first).role() == Custody.Role.DATE) return second;
         if (Custody.view(second).role() == Custody.Role.DATE) return first;
+        int carrier = StalkRules.forcedCarrierMother(first.family().attachedStalks() > 0, second.family().attachedStalks() > 0);
+        if (carrier == 0) return first;
+        if (carrier == 1) return second;
         var a = first.getVariant();
         var b = second.getVariant();
         if (a == YukkuriVariant.REIMU && b == YukkuriVariant.MARISA)
@@ -145,6 +149,8 @@ public final class FamilyData extends SavedData {
         public BirthKind kind;
         public GlobalPos anchor;
         public int elapsed, duration;
+        /** Total unborn children across all attached stalks when this stem brood was conceived. */
+        public int motherTotalAtConception;
         boolean fastStem;
         int emptyAt=-1;
         public float variation;
@@ -354,12 +360,54 @@ public final class FamilyData extends SavedData {
         Person person = identity == null ? null : people.get(identity);
         return person == null ? List.of() : List.copyOf(person.badgeAcquisitions);
     }
-    /** The live aftermath brood this mother has not yet taken up (it is not her current gestation and has not been detached). */
-    Brood unreceivedAftermath(UUID mother, UUID gestation) {
+    /** Live aftermath broods this mother has not yet taken up (not in her current gestations and not detached). */
+    List<Brood> unreceivedAftermaths(UUID mother, Set<UUID> received) {
+        var out = new ArrayList<Brood>();
         for (var brood : broods.values())
             if (mother.equals(brood.mother) && brood.kind == BirthKind.STEM && brood.incidentSource != null && !brood.cancelled
-                    && brood.detachedHolder == null && !brood.complete() && !brood.id.equals(gestation)) return brood;
-        return null;
+                    && brood.detachedHolder == null && !brood.complete() && !received.contains(brood.id)) out.add(brood);
+        return out;
+    }
+    /** Active, non-cancelled, incomplete attached broods carried by {@code mother}. */
+    public List<Brood> attachedBroods(UUID mother) {
+        var out = new ArrayList<Brood>();
+        for (var brood : broods.values())
+            if (mother.equals(brood.mother) && brood.detachedHolder == null && !brood.cancelled && !brood.complete()) out.add(brood);
+        return out;
+    }
+    public int attachedUnbornChildren(UUID mother) {
+        int total = 0;
+        for (var brood : attachedBroods(mother)) if (brood.kind == BirthKind.STEM) total += brood.unborn();
+        return total;
+    }
+    public float unpaidStemDraw(UUID mother) {
+        float owed = 0f;
+        for (var brood : attachedBroods(mother))
+            if (brood.kind == BirthKind.STEM) owed += brood.draw(Math.max(0, brood.unpaidTicks()));
+        return owed;
+    }
+    private void rebalanceAttachedStalks(UUID mother, Brood added) {
+        if (added.kind != BirthKind.STEM) return;
+        var attached = attachedBroods(mother);
+        if (attached.size() <= 1) return;
+        int motherTotal = attachedUnbornChildren(mother);
+        for (var b : attached) {
+            if (!b.id.equals(added.id) && b.kind == BirthKind.STEM) GrowthSize.shrinkUnbornSizes(b, motherTotal);
+        }
+    }
+    public boolean canCarryMore(UUID mother, BirthKind kind) {
+        var active = attachedBroods(mother);
+        if (active.isEmpty()) return true;
+        return kind == BirthKind.STEM && active.stream().allMatch(b -> b.kind == BirthKind.STEM)
+                && active.size() < StalkRules.MAX_STALKS;
+    }
+    boolean fatherHasExclusiveBrood(UUID father, UUID mother) {
+        for (var b : broods.values()) {
+            if (b.cancelled || b.complete()) continue;
+            if (father.equals(b.mother) && b.detachedHolder == null) return true;
+            if (father.equals(b.father) && (!mother.equals(b.mother) || b.kind != BirthKind.STEM)) return true;
+        }
+        return false;
     }
     public Brood brood(UUID id) { return id == null ? null : broods.get(id); }
     /** Marks that the brood's mate perceived the birth while it ran (persisted so a return does not replay late discovery). */
@@ -639,20 +687,22 @@ public final class FamilyData extends SavedData {
                 && mother.status().identity().free() && father.status().identity().free();
     }
     /** The checked facts of a prospective conception; refusal is null when every gate passes. */
-    private record Plan(String refusal,long seed,int count,ShelterBlockEntity shelter,boolean joinMother,float cost){}
-    private static Plan refused(String reason){return new Plan(reason,0,0,null,false,0);}
+    private record Plan(String refusal,long seed,int count,int motherTotal,ShelterBlockEntity shelter,boolean joinMother,float cost){}
+    private static Plan refused(String reason){return new Plan(reason,0,0,0,null,false,0);}
     private Plan plan(ServerLevel level,YukkuriEntity mother,YukkuriEntity father,BirthKind kind,GlobalPos anchor){
         return plan(level,mother,father,kind,anchor,List.of());
     }
     private Plan plan(ServerLevel level,YukkuriEntity mother,YukkuriEntity father,BirthKind kind,GlobalPos anchor,List<Float> sizes){
-        if(!mother.family().canReproduceWith(father))return refused("pair");
-        if(busyParent(mother.getUUID())||busyParent(father.getUUID()))return refused("busy");
         if(kind==BirthKind.EGG != mother.profile().houseBody())return refused("kind");
         if(mother.profile().pool()==BreedingPool.PREDATOR&&kind!=BirthKind.LIVE)return refused("kind");
+        if(!mother.family().canConceive(kind))return refused("cannot_conceive");
+        if(!mother.family().canReproduceWith(father))return refused("pair");
+        if(!canCarryMore(mother.getUUID(),kind)||fatherHasExclusiveBrood(father.getUUID(),mother.getUUID()))return refused("busy");
         long seed=mother.getUUID().getMostSignificantBits()^father.getUUID().getLeastSignificantBits()^mother.family().conceptions();
         var pool=mother.profile().pool();
         if (pool == BreedingPool.PREDATOR && sizes.size() > pool.maxYoung) return refused("litter_size");
         int count=!sizes.isEmpty()?sizes.size():kind!=BirthKind.EGG?offspringCount(mother.family().adultScale(),seed,pool):2+new Random(seed).nextInt(3);
+        int motherTotal=kind==BirthKind.STEM?attachedUnbornChildren(mother.getUUID())+count:count;
         var shelter=mother.habitat().shelter();
         boolean joinMother=ordinaryWildBurrow(mother,father,shelter);
         if(joinMother) {
@@ -663,9 +713,10 @@ public final class FamilyData extends SavedData {
         var budget = birthBudget(level, anchor.pos(), mother.getUUID());
         if(population(level,budget.center())+count>budget.limit())return refused("crowded");
         float cost=10+count*2;
-        if(mother.life().nutrition()<cost+45)return refused("hungry_mother");
+        boolean carrierCommitted=kind==BirthKind.STEM&&mother.family().carrierAffordedWith(father);
+        if(mother.life().nutrition()<(carrierCommitted?cost:cost+45))return refused("hungry_mother");
         if(father.life().nutrition()<50)return refused("hungry_father");
-        return new Plan(null,seed,count,shelter,joinMother,cost);
+        return new Plan(null,seed,count,motherTotal,shelter,joinMother,cost);
     }
     /** Why conceive() would return null right now, or null when it would succeed. Changes nothing. */
     public String conceiveRefusal(YukkuriEntity mother, YukkuriEntity father, BirthKind kind, GlobalPos anchor) {
@@ -704,16 +755,17 @@ public final class FamilyData extends SavedData {
                     person.status=Status.UNBORN;person.partnerState=PartnerState.SINGLE;
             putPerson(person);
         }
-        GrowthSize.assignBirthSizes(brood);
+        brood.motherTotalAtConception=plan.motherTotal();
+        GrowthSize.assignBirthSizes(brood,plan.motherTotal());
         for(int i=0;i<sizes.size();i++)brood.children.get(i).birthScale=sizes.get(i)/GrowthSize.physicalBirth(1,brood.children.get(i).subspeciesFlags);
-        broods.put(brood.id,brood);mother.life().spendNutrition(cost);father.life().spendNutrition(5);
+        broods.put(brood.id,brood);rebalanceAttachedStalks(mother.getUUID(),brood);mother.life().spendNutrition(cost);father.life().spendNutrition(5);
         mother.family().conceived(brood.id,father.getUUID());father.family().partnerConceived(mother.getUUID());
         // This is a normal reachability-checked claim.  A failed path leaves both homes intact;
         // the father retries while the brood is pending from FamilyLife.tick().
         if(joinMother&&!shelter.owns(father.getUUID()))father.habitat().choose(shelter);
         setDirty();
-        GameplayLog.event(mother,"family","conceived brood={} father={} kind={} children={} nutritionCost={} fatherCost=5",
-                brood.id,brood.father,kind,count,cost);
+        GameplayLog.event(mother,"family","conceived brood={} father={} kind={} children={} motherTotal={} stalks={} nutritionCost={} fatherCost=5",
+                brood.id,brood.father,kind,count,plan.motherTotal(),attachedBroods(mother.getUUID()).size(),cost);
         return brood;
     }
     /**
@@ -729,9 +781,9 @@ public final class FamilyData extends SavedData {
         if(source.getVariant()!=YukkuriVariant.ALICE||!source.status().identity().canConceive()||!source.isAlive()||!source.family().adult()
                 ||source.body().dying()||!source.body().coreIntact())return "来源必须是未濒死、核心完好的存活成年爱丽丝";
         register(victim);register(source);
-        if(!victim.family().canReceiveAftermath())return "受影响者必须是存活成体，不能处于濒死、核心损伤、已有胎次、恢复期、未落定或不育状态";
+        if(!victim.family().canReceiveAftermath())return "受影响者必须是存活成体，不能处于濒死、核心损伤、已有非茎胎次或满三根茎、恢复期、未落定或不育／已断茎生状态";
         if(!victim.family().compatibleWith(source))return "双方种类或生理状态不兼容，或存在亲缘关系";
-        if(busyParent(victim.getUUID())||busyParent(source.getUUID()))return "已有未完成胎次，不能叠加或覆盖";
+        if(!canCarryMore(victim.getUUID(),BirthKind.STEM)||busyParent(source.getUUID()))return "已有未完成胎次或已满三根茎，不能叠加或覆盖";
         int count=startingCount==0?offspringCount(victim.family().adultScale(),aftermathSeed(victim,source),victim.profile().pool()):startingCount;
         var shelter=victim.habitat().shelter();
         if(shelter!=null&&!shelter.suitableForYoung(count))return "当前住所的子代容量不足";
@@ -765,10 +817,14 @@ public final class FamilyData extends SavedData {
             person.mother=brood.mother;person.incidentSource=brood.incidentSource;person.brood=brood.id;person.status=Status.UNBORN;person.partnerState=PartnerState.SINGLE;
             putPerson(person);
         }
-        GrowthSize.assignBirthSizes(brood);
+        int motherTotal=attachedUnbornChildren(victim.getUUID())+count;
+        brood.motherTotalAtConception=motherTotal;
+        GrowthSize.assignBirthSizes(brood,motherTotal);
         broods.put(brood.id,brood);
+        rebalanceAttachedStalks(victim.getUUID(),brood);
         setDirty();
-        GameplayLog.event(victim,"family","aftermath reserved brood={} source={} children={}",brood.id,source.getUUID(),count);
+        GameplayLog.event(victim,"family","aftermath reserved brood={} source={} children={} motherTotal={} stalks={}",
+                brood.id,source.getUUID(),count,motherTotal,attachedBroods(victim.getUUID()).size());
         return brood;
     }
     /** A manufactured dose has no known individual father. Never substitute a nearby animal. */
@@ -829,15 +885,25 @@ public final class FamilyData extends SavedData {
     /** One child into the world; a mother's LIVE or STEM child also draws its one launch, into {@code hat} when the outlet is aimed
      *  at it (first real contact decides). Cabin space is shaped; other births need dry world clearance. */
     public YukkuriEntity birth(Brood brood, int index, ServerLevel level, Vec3 position, PlacedHatEntity hat, BirthLaunch.Nominal nominal) {
-        return birth(brood,index,level,position,hat,nominal,false);
+        return birth(brood,index,level,position,hat,nominal,false,false,null);
     }
 
     YukkuriEntity birth(Brood brood,int index,ServerLevel level,Vec3 position,PlacedHatEntity hat,BirthLaunch.Nominal nominal,boolean aimedCatch){
+        return birth(brood,index,level,position,hat,nominal,aimedCatch,false,null);
+    }
+
+    YukkuriEntity birthEarly(Brood brood,int index,ServerLevel level,Vec3 position,String earlyReason){
+        return birth(brood,index,level,position,null,null,false,true,earlyReason);
+    }
+
+    private YukkuriEntity birth(Brood brood,int index,ServerLevel level,Vec3 position,PlacedHatEntity hat,BirthLaunch.Nominal nominal,boolean aimedCatch,boolean early,String earlyReason){
         if(brood.cancelled||index<0||index>=brood.children.size())return null;
         var mother=brood.detachedHolder==null&&brood.kind!=BirthKind.EGG&&level.getEntity(brood.mother) instanceof YukkuriEntity m?m:null;
         Child child=brood.children.get(index);if(child.born||child.eggLost)return null;
         int elapsed=brood.kind==BirthKind.EGG&&child.eggManaged?child.eggElapsed:brood.elapsed;
-        if(elapsed<brood.duration+(brood.kind==BirthKind.STEM?StemDrop.release(index):brood.kind==BirthKind.LIVE?LiveBirthGeometry.birthTick(index):0))return null;
+        if(early){
+            if(brood.kind!=BirthKind.STEM||!StalkRules.survivesEarlyFall(brood.progress()))return null;
+        }else if(elapsed<brood.duration+(brood.kind==BirthKind.STEM?StemDrop.release(index):brood.kind==BirthKind.LIVE?LiveBirthGeometry.birthTick(index):0))return null;
         if(brood.kind==BirthKind.EGG&&child.eggManaged
                 &&(child.eggToken!=null||child.eggNest==null||!child.eggNest.dimension().equals(level.dimension())
                 ||child.eggNest.pos().distToCenterSqr(position)>4
@@ -881,10 +947,15 @@ public final class FamilyData extends SavedData {
                 ?BirthLaunch.intoHat(entity,hat,nominal,cabin?1:1+(BirthLaunch.push(entity.getRandom())-1)*spread,cabin?0:BirthLaunch.yaw(entity.getRandom())*spread)
                 :BirthLaunch.live(entity.getRandom(),mother,entity,entity.position()),brood,index,hat);
         else if(mother!=null&&brood.kind==BirthKind.STEM){
-            var centre=FamilyNest.largeCentre(mother);double half=NestResting.LARGE.half();
+            var centre=early?null:FamilyNest.largeCentre(mother);double half=NestResting.LARGE.half();
             entity.family().launch(BirthLaunch.stem(entity.getRandom(),position,hat!=null?BirthLaunch.Target.HAT:centre!=null&&Math.abs(position.x-centre.x)<half
                     &&Math.abs(position.z-centre.z)<half?BirthLaunch.Target.NEST:BirthLaunch.Target.GROUND),brood,index,hat);
         }
+        int currentTotal=brood.kind==BirthKind.STEM?Math.max(brood.motherTotalAtConception,attachedUnbornChildren(brood.mother)):brood.children.size();
+        boolean crowded=brood.kind==BirthKind.STEM&&StalkRules.isCrowdedBirth(brood.children.size(),currentTotal);
+        if(early)entity.conditions().spike(MalnutritionRule.ID,MalnutritionRule.EARLY_FALL_SPIKE,MalnutritionRule.CAUSE_EARLY_FALL);
+        if(crowded)entity.conditions().spike(MalnutritionRule.ID,MalnutritionRule.crowdedStalkSpike(brood.children.size(),currentTotal),MalnutritionRule.CAUSE_CROWDED_STALK);
+        String stuntedCause=entity.conditions().cause(MalnutritionRule.ID);
         YukkuriEntity actualMother=level.getEntity(brood.mother) instanceof YukkuriEntity parent?parent:null;
         YukkuriEntity actualFather=brood.father!=null&&level.getEntity(brood.father) instanceof YukkuriEntity parent?parent:null;
         HumanCommerce.inheritPet(entity,actualMother,actualFather);
@@ -910,14 +981,14 @@ public final class FamilyData extends SavedData {
             brood.fatherAtBirth = true;
         }
         CompanionMemory.changedCompany(entity, false);
-        trackStemCompletion(brood,level);
+        if(!early)trackStemCompletion(brood,level);
         YukkuriWorldData.get(level).relate(child.id,brood.mother,30);YukkuriWorldData.get(level).relate(brood.mother,child.id,35);
         if(brood.father!=null){YukkuriWorldData.get(level).relate(child.id,brood.father,25);YukkuriWorldData.get(level).relate(brood.father,child.id,30);}
         setDirty();
-        GameplayLog.event(entity,"family","born brood={} index={} kind={} mother={} father={} hat={} flying={} unborn={} stage={} scale={} width={} height={} subspecies={} motherGrounded={} bodyClear={}",
+        GameplayLog.event(entity,"family","born brood={} index={} kind={} mother={} father={} hat={} flying={} unborn={} stage={} scale={} width={} height={} subspecies={} motherGrounded={} bodyClear={} early={} crowded={} cause={}",
                 brood.id,index,brood.kind,brood.mother,brood.father,hat==null?null:hat.getUUID(),entity.family().flying(),brood.unborn(),
                 entity.family().stage(),entity.family().scale(),entity.getBbWidth(),entity.getBbHeight(),entity.subspecies().kind(),
-                mother!=null&&mother.family().deliveryGrounded(),bodyClear);
+                mother!=null&&mother.family().deliveryGrounded(),bodyClear,early,crowded,earlyReason!=null?earlyReason:stuntedCause);
         return entity;
     }
     private void trackStemCompletion(Brood brood,ServerLevel level) {
@@ -1046,7 +1117,7 @@ public final class FamilyData extends SavedData {
         return id==null?null:GlobalPos.of(ResourceKey.create(Registries.DIMENSION,id),BlockPos.of(value.getLong("Pos")));
     }
     @Override public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
-        tag.putInt("Version",6);ListTag persons=new ListTag(),pregnancies=new ListTag();
+        tag.putInt("Version",7);ListTag persons=new ListTag(),pregnancies=new ListTag();
         for(Person person:people.values()) {
             CompoundTag value=new CompoundTag();value.putUUID("Id",person.id);value.putString("Variant",person.variant);value.putString("Status",person.status.name());
             if (!person.lastName.isEmpty()) value.putString("LastName", person.lastName);
@@ -1073,6 +1144,7 @@ public final class FamilyData extends SavedData {
             if(brood.incidentSource!=null)value.putUUID("IncidentSource",brood.incidentSource);
             value.putString("Kind",brood.kind.name());putPosition(value,"Anchor",brood.anchor);value.putInt("Elapsed",brood.elapsed);value.putInt("Duration",brood.duration);
             if(brood.fastStem)value.putBoolean("FastStem",true);
+            if(brood.motherTotalAtConception>0)value.putInt("MotherTotal",brood.motherTotalAtConception);
             if(brood.emptyAt>=0)value.putInt("StemEmptyAt",brood.emptyAt);
             if(brood.detachedHolder!=null)value.putUUID("DetachedHolder",brood.detachedHolder);
             value.putFloat("Variation",brood.variation);value.putString("Way",brood.way.id);value.putInt("Face",brood.face);value.putBoolean("Cancelled",brood.cancelled);
@@ -1148,6 +1220,7 @@ public final class FamilyData extends SavedData {
                     data.retainForCleanup(child.id);
                 }
                 if(!brood.children.isEmpty()&&brood.children.size()<=5) {
+                    brood.motherTotalAtConception=Math.max(brood.children.size(),value.getInt("MotherTotal"));
                     data.broods.put(brood.id,brood);
                     data.retainForCleanup(brood.mother);data.retainForCleanup(brood.father);data.retainForCleanup(brood.incidentSource);
                 }

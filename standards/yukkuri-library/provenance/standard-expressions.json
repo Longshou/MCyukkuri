@@ -2,7 +2,7 @@
   "status": "approved",
   "date": "2026-09-12",
   "user_confirmation": "作为标准表情保存吧",
-  "count": 182,
+  "count": 181,
   "entries": [
     {
       "id": "neutral",
@@ -821,13 +821,6 @@
       "note": "filed from drafts/face-parts after user review 2026-12-26"
     },
     {
-      "id": "sulky_loser",
-      "code": "F41",
-      "label": "输了憋着气",
-      "preset": "expressions/presets/sulky_loser.json",
-      "note": "filed from drafts/face-parts after user review 2026-12-26"
-    },
-    {
       "id": "dread_for",
       "code": "F42",
       "label": "怕它出事",
@@ -1508,8 +1501,6 @@
     "expressions/thumbnails/bluster.png": "01638e6ef09083844d515d4e20a5c56255a97ae9d56d7ebe75ac73b6466c2539",
     "expressions/presets/cold_look.json": "15751437cf6c7d836a48db6de46ea03b0b45746dc89aefa2d30afc30b281632b",
     "expressions/thumbnails/cold_look.png": "f4dfc2c1a5e8d2a8da3f6dc0059871c7eb80d1d569bef97fc0d60473deb27802",
-    "expressions/presets/sulky_loser.json": "f227b2e2db57e0aa761174b573854d34e4f7d182514fc7dc694c6f9f9855a700",
-    "expressions/thumbnails/sulky_loser.png": "852d6990be73115b0a99f41724936ac71f53ab61a1798297aa2aa972a6a4b3ad",
     "expressions/presets/dread_for.json": "009be5a465363dda7e3dd254537f9f256699193ce8907d3e164a93056411c53d",
     "expressions/thumbnails/dread_for.png": "1b0be84252ad2e69cd94375514cdaa33958fd35c66c6ee0f0161473c176defdb",
     "expressions/presets/holding_tears.json": "0931d9bbeee6be193345b8b4251312c0b92e4614c144c1421e2815fe027327b8",

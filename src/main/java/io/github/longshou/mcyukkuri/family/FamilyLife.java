@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.family;
 
+import io.github.longshou.mcyukkuri.body.MalnutritionRule;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
 import io.github.longshou.mcyukkuri.perception.CompanionMemory;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
@@ -73,6 +74,8 @@ import io.github.longshou.mcyukkuri.headwear.HatGeometry;
 import io.github.longshou.mcyukkuri.headwear.HatProp;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.Locale;
 import java.util.UUID;
@@ -83,6 +86,7 @@ import java.util.function.ToDoubleFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.resources.ResourceLocation;
@@ -99,6 +103,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.interaction.OperationLife;
+import io.github.longshou.mcyukkuri.interaction.SterilizationTarget;
 import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife;
 import java.util.List;
 import java.util.Random;
@@ -170,7 +175,8 @@ public final class FamilyLife {
     private long maturity=GrowthTiming.ADULT_START, age=maturity+1, nourishment=maturity,
             lifespan=GrowthTiming.LIFESPAN;
     private float adultScale=1, scale=1;
-    private UUID mother, father, birthId, gestation;
+    private UUID mother, father, birthId;
+    private final List<UUID> gestations = new ArrayList<>();
     /** Legacy entity mirror only; migrated server relationships belong to FamilyData.Person. */
     private UUID partner;
     private float birthScale;
@@ -178,7 +184,7 @@ public final class FamilyLife {
     private float nourishmentCarry;
     private float spentStemVariation=1;
     private boolean initialized, awaitingLanding, juvenileVoice;
-    private boolean sterile;
+    private boolean stalkCut, bellyCut;
     private int stimulation;
     private int sexDrive;
     private float pentUp;
@@ -894,6 +900,8 @@ public final class FamilyLife {
     boolean preLabour() {
         var b=brood();
         if(!pregnant(b)||birth.active()||cabinBirth()||shoreLanding())return false;
+        if(b.kind==FamilyData.BirthKind.STEM&&canAddStalkWhileCarrying()&&wishfulForAnotherStalk()
+                &&maxStemTicks()<=StemDrop.HEAVY&&(task==Task.COURT||task==Task.RECEIVE_COURT||ready(true,true)))return false;
         return b.kind==FamilyData.BirthKind.STEM||b.elapsed>=b.duration-LiveBirth.APPROACH_LEAD;
     }
     /** True when this body's pending brood expects {@code helper} to bring a catching hat before labour. */
@@ -1004,39 +1012,143 @@ public final class FamilyLife {
         return landingOutcome+" push="+(launch==null?"n/a":String.format(Locale.ROOT,"%.2f",launch.push()))
                 +" fromAim="+(Double.isNaN(landingFromAim)?"n/a":String.format(Locale.ROOT,"%.2f",landingFromAim));
     }
+    /** All attached, non-cancelled, non-detached broods carried by this mother in seat order. */
+    public List<FamilyData.Brood> broods() {
+        if(gestations.isEmpty()||entity.level().isClientSide)return List.of();
+        var data=FamilyData.get(level());
+        var out=new ArrayList<FamilyData.Brood>(gestations.size());
+        for(var id:gestations){
+            var b=data.brood(id);
+            if(b!=null&&!b.cancelled&&b.detachedHolder==null)out.add(b);
+        }
+        return out;
+    }
+    /** Active, non-cancelled, incomplete attached broods in seat order. */
+    public List<FamilyData.Brood> activeBroods() {
+        var all=broods();
+        if(all.isEmpty())return List.of();
+        var out=new ArrayList<FamilyData.Brood>(all.size());
+        for(var b:all)if(!b.complete())out.add(b);
+        return out;
+    }
+    /** Attached STEM broods (including a finished one still springing back before shedding), in seat order. */
+    public List<FamilyData.Brood> stemBroods() {
+        var all=broods();
+        if(all.isEmpty())return List.of();
+        var out=new ArrayList<FamilyData.Brood>(all.size());
+        for(var b:all)if(b.kind==FamilyData.BirthKind.STEM)out.add(b);
+        return out;
+    }
+    /** The active brood currently conducted by {@link #birth}, else the earliest active brood, else any swinging shed stem. */
     public FamilyData.Brood brood() {
-        var result=gestation==null||entity.level().isClientSide?null:FamilyData.get(level()).brood(gestation);
-        return result!=null&&result.detachedHolder==null?result:null;
+        var all=broods();
+        if(all.isEmpty())return null;
+        if(liveBirth() instanceof LiveBirth running&&running.broodId()!=null)
+            for(var b:all)if(running.broodId().equals(b.id)&&!b.complete())return b;
+        for(var b:all)if(!b.complete())return b;
+        return all.getFirst();
+    }
+    public int attachedStalks() {
+        int count=0;
+        for(var b:activeBroods())if(b.kind==FamilyData.BirthKind.STEM)count++;
+        return count;
+    }
+    float owedStemNutrition() {
+        return FamilyData.get(level()).unpaidStemDraw(entity.getUUID());
+    }
+    /** True when carrying 1–2 active STEM broods and allowed to add another stalk (still respecting wish, season, rules). */
+    boolean canAddStalkWhileCarrying() {
+        var active=activeBroods();
+        return !active.isEmpty()&&active.size()<StalkRules.MAX_STALKS
+                &&canConceive(FamilyData.BirthKind.STEM)
+                &&active.stream().allMatch(b->b.kind==FamilyData.BirthKind.STEM);
+    }
+    /** Whether her own desire asks to mate again while already carrying a stalk. */
+    boolean wishfulForAnotherStalk() {
+        return inBreedingPeriod()||pentUp>=PentUpMath.band(entity.life().personality().temperament().patient());
+    }
+    /** Forehead seat for {@code brood} among this mother's currently attached stalks. */
+    public FamilyGeometry.Seat seatOf(FamilyData.Brood brood) {
+        if(brood==null)return FamilyGeometry.Seat.CENTER;
+        var stalks=stemBroods();
+        for(int i=0;i<stalks.size();i++)if(stalks.get(i).id.equals(brood.id))return FamilyGeometry.seat(stalks.size(),i);
+        return FamilyGeometry.Seat.CENTER;
+    }
+    /** First attached STEM brood that shears can cut right now (15%+ grown, no child born yet). */
+    FamilyData.Brood cuttableBrood() {
+        for(var b:activeBroods())
+            if(b.kind==FamilyData.BirthKind.STEM&&b.progress()>=.15f&&b.children.stream().noneMatch(c->c.born))return b;
+        return null;
+    }
+    private int maxStemTicks() {
+        int max=Integer.MIN_VALUE;
+        for(var b:stemBroods())max=Math.max(max,b.elapsed-b.duration);
+        return max;
     }
     /** A house clutch is already in the nest even while its mother still tracks the brood. */
-    public boolean pregnant() { return pregnant(brood()); }
+    public boolean pregnant() { return activeBroods().stream().anyMatch(FamilyLife::pregnant); }
     private static boolean pregnant(FamilyData.Brood brood) {
         return brood!=null&&!brood.cancelled&&!brood.complete()&&brood.kind!=FamilyData.BirthKind.EGG;
     }
-    public boolean sterile(){return sterile||entity.subspecies().deficient();}
+    public boolean stalkCut(){return stalkCut;}
+    public boolean bellyCut(){return bellyCut;}
+    public boolean canConceive(FamilyData.BirthKind kind){
+        return FertilityRules.canBear(SterilizationTarget.wayOf(kind),SterilizationTarget.wayOf(entity.profile().birth()),
+                stalkCut,bellyCut,entity.subspecies().deficient(),entity.status().identity().canConceive());
+    }
+    public boolean canCutStalk(){
+        return adult()&&!stalkCut&&!entity.subspecies().deficient()&&entity.status().identity().canConceive()
+                &&FertilityRules.hasStalkWay(SterilizationTarget.wayOf(entity.profile().birth()));
+    }
+    public boolean canCutBelly(){
+        return adult()&&!bellyCut&&!entity.subspecies().deficient()&&entity.status().identity().canConceive()
+                &&FertilityRules.hasBellyWay(SterilizationTarget.wayOf(entity.profile().birth()));
+    }
+    public boolean sterile(){
+        return FertilityRules.sterile(SterilizationTarget.wayOf(entity.profile().birth()),stalkCut,bellyCut,entity.subspecies().deficient());
+    }
     public int stimulation(){return stimulation;}
     public boolean stimulate(){
         if(!adult()||sterile()||!entity.status().identity().canConceive())return false;
+        boolean wasStimulated=stimulation>0;
         stimulation=Math.min(1200,stimulation+240);
         if (pressureEligible()) addPentUp(PentUpMath.VIBRATE, "vibration");
+        if(!wasStimulated)entity.syncFamily();
         return true;
     }
-    public boolean sterilize(){
-        if(!adult()||sterile()||stimulation==0)return false;
-        sterile=true;stimulation=sexDrive=0;
-        relievePentUp("castration");
+    public boolean sterilizeStalk(){
+        if(!canCutStalk()||stimulation==0)return false;
+        stalkCut=true;finishCut("stalk");
         return true;
     }
-    public void detached(){gestation=null;spentStemCount=0;recovery=Math.max(recovery,FamilyConfig.RECOVERY.get());stop();entity.syncFamily();}
+    public boolean sterilizeBelly(){
+        if(!canCutBelly()||stimulation==0)return false;
+        bellyCut=true;finishCut("belly");
+        return true;
+    }
+    private void finishCut(String way){
+        stimulation=0;
+        boolean fully=sterile();
+        if(fully){sexDrive=0;relievePentUp("castration");}
+        entity.syncFamily();
+        GameplayLog.event(entity,"family","sterilized way={} stalkCut={} bellyCut={} fullySterile={}",way,stalkCut,bellyCut,fully);
+    }
+    public void detached(UUID broodId){
+        gestations.remove(broodId);
+        spentStemCount=0;
+        if(gestations.isEmpty())recovery=Math.max(recovery,FamilyConfig.RECOVERY.get());
+        stop();entity.syncFamily();
+    }
     // ==== growth and gestation ====
     public void tick() {
         if(entity.level().isClientSide)return;
         FamilyData.get(level()).importPartner(entity);
         if(!entity.isAlive()){if(entity.isVehicle())entity.motor().interrupt("carrier_dead");return;}
         carry.tick();
-        var finished=brood();
-        if(finished!=null&&!finished.cancelled&&finished.kind==FamilyData.BirthKind.STEM&&finished.complete())finishStem(finished);
-        else if(finished!=null&&!finished.cancelled&&finished.kind==FamilyData.BirthKind.LIVE&&finished.complete())delivered(finished);
+        for(var finished:new ArrayList<>(broods())){
+            if(finished.kind==FamilyData.BirthKind.STEM&&finished.complete())finishStem(finished);
+            else if(finished.kind==FamilyData.BirthKind.LIVE&&finished.complete())delivered(finished);
+        }
         if(entity.inert()) {
             // Physics still lands a NoAI body and its own travel judges the contact; confirm it without advancing growth or a birth.
             if(birthId!=null)FamilyData.get(level()).landed(entity);
@@ -1057,7 +1169,8 @@ public final class FamilyLife {
         if (!watchingHome()) watch.finishIfDue();
         if (!stock) tickGrowth(becameAdult);
         if(entity.tickCount==1||entity.tickCount%20==0)updateMovement();
-        if(recovery>0)recovery--;if(wait>0)wait--;if(stimulation>0)stimulation--;
+        if(recovery>0)recovery--;if(wait>0)wait--;
+        if(stimulation>0&&--stimulation==0)entity.syncFamily();
         if (!pressureEligible()) { sexDrive = 0; pentUp = 0; }
         else if (entity.tickCount % 20 == 0) tickPressure();
         if(sexDrive>0){sexDrive--;if(sexDrive%200==0)entity.life().spendNutrition(1);}
@@ -1083,17 +1196,26 @@ public final class FamilyLife {
             if(entity.dailyLife().active())entity.dailyLife().stop();
             if(entity.playLife().active())entity.playLife().stop();
         }
+        var attached=broods();
+        if(!gestations.isEmpty()){
+            var data=FamilyData.get(level());
+            gestations.removeIf(id->{var b=data.brood(id);return b==null||b.cancelled||b.detachedHolder!=null||b.complete()&&b.kind!=FamilyData.BirthKind.STEM;});
+        }
         var brood=brood();
-        boolean expecting=pregnant(brood);
+        var active=activeBroods();
+        boolean expecting=active.stream().anyMatch(FamilyLife::pregnant);
         // Labour wakes a sleeping mother (a night pregnancy used to wait until morning, or for ever in a hat).
-        if(expecting&&brood.elapsed>=brood.duration-60)entity.life().wakeForLabour();
+        if(expecting&&active.stream().anyMatch(b->pregnant(b)&&b.elapsed>=b.duration-60))entity.life().wakeForLabour();
         // An expecting mother shows it at a glance: a stem on her head or a swelling belly, and a small heart now and then.
-        if(expecting&&brood.incidentSource==null&&entity.tickCount%60==0)
+        if(expecting&&active.stream().anyMatch(b->pregnant(b)&&b.incidentSource==null)&&entity.tickCount%60==0)
             level().sendParticles(ParticleTypes.HEART,entity.getX(),entity.getY()+entity.getBbHeight()+.15,entity.getZ(),1,.12,.04,.12,0);
         // The conductor owns only the bound placement, delivery and recovery beats; site seeking, catcher recruitment and
         // pre-labour gestation run here through self-driven offers and the passive brood clock.
-        // A birth still running for an older brood never holds a new one back: it ends, and its hat goes to the hat errand.
-        if(expecting&&liveBirth() instanceof LiveBirth old&&!brood.id.equals(old.broodId()))birth.stop("brood_replaced");
+        // A birth still running for a dropped or detached brood ends, and its hat goes to the hat errand; another stalk never displaces it or cuts its after-birth linger.
+        if(expecting&&liveBirth() instanceof LiveBirth old&&!gestations.contains(old.broodId())){
+            var oldBrood=FamilyData.get(level()).brood(old.broodId());
+            if(oldBrood==null||oldBrood.cancelled||oldBrood.detachedHolder!=null)birth.stop("brood_replaced");
+        }
         if(!expecting){cabinCheckedBrood=null;cabinHatId=null;termWaitBrood=null;termWaitStart=0;}
         // The cabin is chosen for her boat, not for this instant: a turned head, a hop or a young up on hers passes. One that stays
         // unready (the hat gone, grounded or turned over, or she is off it) is lost, and she gives birth ashore.
@@ -1114,12 +1236,28 @@ public final class FamilyLife {
                 boolean sited=cabinBirth()||!shoreLanding()&&LiveBirth.motherSite(this,brood,true,LiveBirth.catcher(entity,brood),false)==null;
                 gestate(brood,sited);
             }
-            tryStartBirth(brood);
-        } else if(gestation!=null&&(brood==null||brood.cancelled||brood.complete()&&brood.kind!=FamilyData.BirthKind.STEM))gestation=null;
-        if(expecting&&brood.kind==FamilyData.BirthKind.STEM){
-            if(entity.life().isSleeping())entity.life().wakeForStemFood();
-            advanceStem(brood);
-            if(!entity.isAlive())return;
+            var nextBirth=active.stream().filter(FamilyLife::pregnant)
+                    .min(Comparator.comparingInt(b->Math.max(0,b.duration-b.elapsed))).orElse(brood);
+            tryStartBirth(nextBirth);
+        }
+        float stemDamage=0f;
+        for(var b:new ArrayList<>(attached)){
+            if(pregnant(b)&&b.kind==FamilyData.BirthKind.STEM){
+                if(entity.life().isSleeping())entity.life().wakeForStemFood();
+                stemDamage+=advanceStem(b);
+            }
+        }
+        deferredStemDamage+=stemDamage;
+        if(deferredStemDamage>0f&&entity.invulnerableTime<=10){
+            boolean anyGrace=false;
+            for(var b:activeBroods())
+                if(b.kind==FamilyData.BirthKind.STEM&&b.fastStem&&b.emptyAt>=0&&b.elapsed-b.emptyAt<StemDrain.ZERO_NUTRITION_GRACE){anyGrace=true;break;}
+            float hit=StalkRules.clampedDepletionDamage(deferredStemDamage,entity.getHealth(),anyGrace);
+            deferredStemDamage=0f;
+            if(hit>0f){
+                entity.body().stemDepletionDamage(hit);
+                if(!entity.isAlive())return;
+            }
         }
         birth.tick();
     }
@@ -1174,17 +1312,30 @@ public final class FamilyLife {
             GameplayLog.event(entity, "growth", "age boundary age={} stage={} subadult={} elder={} nourishment={} scale={}",
                     age, stage, subadult(), elder(), nourishment, scale);
         if(becameAdult)entity.subspecies().resolveAdultDeibu();
+        String cause=entity.conditions().cause(MalnutritionRule.ID);
+        if(becameAdult&&entity.conditions().malnourished()&&MalnutritionRule.persistentCause(cause)){
+            float load=entity.conditions().load(MalnutritionRule.ID);
+            float factor=StalkRules.stuntedAdultFactor(load,new Random(entity.getUUID().getMostSignificantBits()^0x57554e54L).nextDouble());
+            float before=adultScale;
+            adultScale=Math.clamp(adultScale*factor,.64f,1.2f);
+            GameplayLog.event(entity,"growth","adult stunted cause={} load={} factor={} adultScale={}->{}",
+                    cause,String.format(Locale.ROOT,"%.2f",load),
+                    String.format(Locale.ROOT,"%.3f",factor),String.format(Locale.ROOT,"%.3f",before),
+                    String.format(Locale.ROOT,"%.3f",adultScale));
+        }
         if(entity.life().nutrition()>=45&&entity.getHealth()>=entity.getMaxHealth()*.6){
             nourishmentCarry+=entity.conditions().effects().growth();
             if(nourishmentCarry>=1f){int add=(int)nourishmentCarry;nourishment+=add;nourishmentCarry-=add;}
         }
         if(!awaitingLanding&&entity.tickCount%GROW_INTERVAL==0&&entity.life().nutrition()>=35)grow(false);
     }
-    private UUID stemWarningBrood;
+    private final Set<UUID> stemWarningBroods=new HashSet<>();
+    /** Unpaid stem depletion summed across stalks and ticks so hurt cooldown never swallows extra stalks. */
+    private float deferredStemDamage;
 
-    /** The attached stem grows from the bearer once per loaded tick. Delivery only handles ripe fruit. */
-    private void advanceStem(FamilyData.Brood brood){
-        if(brood.elapsed>=brood.duration)return;
+    /** The attached stem grows from the bearer once per loaded tick. Returns depletion damage to queue. */
+    private float advanceStem(FamilyData.Brood brood){
+        if(brood.elapsed>=brood.duration)return 0f;
         int elapsed=++brood.elapsed;
         FamilyData.get(level()).setDirty();
         if(elapsed==1)GameplayLog.event(entity,"family","stem sprouted brood={} elapsed={} duration={} fruit={}",
@@ -1193,8 +1344,8 @@ public final class FamilyLife {
         if(brood.fastStem){
             if(entity.life().nutrition()>0)brood.emptyAt=-1;
             else if(brood.emptyAt<0)brood.emptyAt=elapsed;
-            if(!brood.id.equals(stemWarningBrood)&&stemDepletionWarning()){
-                stemWarningBrood=brood.id;
+            if(!stemWarningBroods.contains(brood.id)&&stemDepletionWarning()){
+                stemWarningBroods.add(brood.id);
                 entity.speakCue("hungry"); // a starving cry for help, not a wound
                 for(var player:level().getEntitiesOfClass(ServerPlayer.class,entity.getBoundingBox().inflate(12)))
                     player.displayClientMessage(Component.translatable("stem.mcyukkuri.help",entity.getName()),true);
@@ -1202,7 +1353,7 @@ public final class FamilyLife {
                         brood.id,elapsed,brood.duration,entity.life().nutrition(),entity.getHealth());
             }
         }
-        if(ticks==0)return;
+        if(ticks==0)return 0f;
         int unborn=brood.unborn();
         float cost=brood.draw(ticks);
         float before=entity.life().nutrition(),spent=Math.min(cost,before);
@@ -1210,13 +1361,13 @@ public final class FamilyLife {
         if(brood.fastStem&&entity.life().nutrition()<=0&&brood.emptyAt<0)brood.emptyAt=elapsed;
         float strain=io.github.longshou.mcyukkuri.body.MalnutritionRule.stemDrawSpike(spent,cost-spent,entity.life().nutrition());
         if(strain>0f)entity.conditions().spike(io.github.longshou.mcyukkuri.body.MalnutritionRule.ID,strain,"stem_birth");
+        float damage=0f;
         if(spent<cost){
             float healthBefore=entity.getHealth();
-            float damage=brood.fastStem?StemDrain.damage(cost-spent,healthBefore,elapsed,brood.emptyAt)
+            damage=brood.fastStem?StemDrain.damage(cost-spent,healthBefore,elapsed,brood.emptyAt)
                     :(cost-spent)/StemDrain.NUTRITION_PER_HEALTH;
-            if(damage>0)entity.body().stemDepletionDamage(damage);
-            GameplayLog.event(entity,"family","stem drew body brood={} elapsed={} duration={} fruit={} nutrition_drawn={} deficit={} health={}->{}",
-                    brood.id,elapsed,brood.duration,unborn,spent,cost-spent,healthBefore,entity.getHealth());
+            GameplayLog.event(entity,"family","stem drew body brood={} elapsed={} duration={} fruit={} nutrition_drawn={} deficit={} damage_queued={} health={}",
+                    brood.id,elapsed,brood.duration,unborn,spent,cost-spent,damage,healthBefore);
         }
         if(entity.isAlive()&&(elapsed==brood.drawInterval()||elapsed==brood.duration))
             GameplayLog.event(entity,"family","stem {} brood={} elapsed={} duration={} fruit={} nutrition={}->{} health={}",
@@ -1224,6 +1375,7 @@ public final class FamilyLife {
         // The attack's release and fright response keep their own timing.
         if(entity.isAlive()&&!entity.life().isSleeping()&&elapsed==Math.min(StemDrain.LEGACY_DRAW_TICKS,brood.duration)&&brood.incidentSource!=null)
             Performances.play(entity, "fear.stem_drain_realize", Facts.of("aftermath_realize"));
+        return damage;
     }
     /** One loaded tick of live gestation: "" when it ran, else why it waits. */
     String gestate(FamilyData.Brood b,boolean sited){
@@ -1295,8 +1447,8 @@ public final class FamilyLife {
     }
     /** The last live child is out: the brood leaves her and the reproduction cooldown starts; the postpartum rest is the birth's beat. */
     void delivered(FamilyData.Brood b){
-        if(gestation==null||!gestation.equals(b.id))return;
-        gestation=null;recovery=Math.max(recovery,FamilyConfig.RECOVERY.get());
+        if(!gestations.remove(b.id))return;
+        recovery=Math.max(recovery,FamilyConfig.RECOVERY.get());
         float birthStrain=io.github.longshou.mcyukkuri.body.MalnutritionRule.liveBirthSpike(b.children.size(),entity.life().nutrition());
         entity.conditions().spike(io.github.longshou.mcyukkuri.body.MalnutritionRule.ID,birthStrain,"live_birth");
         GameplayLog.event(entity,"family","delivery complete brood={} recovery={} newborn={}",b.id,LiveBirthGeometry.RECOVERY,b.children.getLast().id);
@@ -1705,66 +1857,68 @@ public final class FamilyLife {
     }
     public void conceived(UUID brood,UUID other) {
         boolean resolvedHeat=inBreedingPeriod();
-        endBreedingPeriod();gestation=brood;conceptions++;recovery=FamilyConfig.RECOVERY.get();
+        endBreedingPeriod();if(!gestations.contains(brood))gestations.add(brood);conceptions++;recovery=FamilyConfig.RECOVERY.get();
         // A conception inside a still-running period resolves it: the relief beat replaces the plain expecting reaction.
         if(resolvedHeat)entity.agitation().markRelieved(true);
         entity.setPersistenceRequired(); }
-    /** Preconditions of a checked aftermath reservation. Existing pregnancies and partners are never replaced. */
+    /** Preconditions of a checked aftermath reservation. Existing live/egg pregnancies and partners are never replaced; up to three stalks may stack. */
     public boolean canReceiveAftermath() {
-        return !entity.level().isClientSide && entity.status().identity().canConceive() && entity.isAlive() && !entity.inert() && adult() && !sterile() && !elder()
+        return !entity.level().isClientSide && canConceive(FamilyData.BirthKind.STEM) && entity.isAlive() && !entity.inert() && adult() && !elder()
                 && !entity.body().dying() && entity.body().coreIntact()
                 && !entity.profile().houseBody() && !entity.profile().dangerToYukkuri()
-                && gestation==null && recovery==0 && !awaitingLanding && !birthDuty();
+                && (gestations.isEmpty() ? recovery==0 : canAddStalkWhileCarrying()) && !awaitingLanding && !birthDuty();
     }
-    /** The victim's own side of an aftermath (its deciding pass): it carries the recorded STEM brood, and is hurt and frightened by it. The source gains no partner or care role. */
+    /** The victim's own side of an aftermath (its deciding pass): it carries the recorded STEM brood(s), and is hurt and frightened by each. The source gains no partner or care role. */
     public void noticeAftermath() {
         if(entity.tickCount%20!=0||!adult())return;
-        var brood=FamilyData.get(level()).unreceivedAftermath(entity.getUUID(),gestation);
-        if(brood==null)return;
-        endBreedingPeriod();gestation=brood.id;conceptions++;recovery=FamilyConfig.RECOVERY.get();
-        spentStemCount=0;
-        entity.conditions().spike(io.github.longshou.mcyukkuri.body.MalnutritionRule.ID,
-                io.github.longshou.mcyukkuri.body.MalnutritionRule.AFTERMATH_SPIKE,"aftermath");
+        var incoming=FamilyData.get(level()).unreceivedAftermaths(entity.getUUID(),Set.copyOf(gestations));
+        if(incoming.isEmpty())return;
+        for(var brood:incoming){
+            if(gestations.size()>=StalkRules.MAX_STALKS)break;
+            endBreedingPeriod();gestations.add(brood.id);conceptions++;recovery=FamilyConfig.RECOVERY.get();
+            spentStemCount=0;
+            entity.conditions().spike(MalnutritionRule.ID,MalnutritionRule.AFTERMATH_SPIKE,"aftermath");
+        }
         stop();entity.setPersistenceRequired();
         entity.life().applyEnvironment(0,0,8);entity.pet().addStress(25);
         entity.mind().felt(EmotionEvent.FRIGHTENED);Performances.play(entity,"fear.aftermath",Facts.of("aftermath_shock"));
         entity.syncFamily();
     }
     public boolean growingStem(){
-        var b=brood();
-        return attachedStem(b)&&b.elapsed<b.duration;
+        for(var b:broods())if(attachedStem(b)&&b.elapsed<b.duration)return true;
+        return false;
     }
-    private boolean wouldDeplete(FamilyData.Brood b) {
-        if(!attachedStem(b)||b.elapsed>=b.duration)return false;
+    private boolean wouldDeplete() {
+        float total=0;
+        for(var b:broods())if(attachedStem(b)&&b.elapsed<b.duration)total+=b.draw(b.unpaidTicks());
+        if(total<=0)return false;
         float budget=entity.life().nutrition()+entity.getHealth()*StemDrain.NUTRITION_PER_HEALTH;
-        return b.draw(b.unpaidTicks())>budget;
+        return total>budget;
     }
     public boolean stemFoodUrgent() {
-        var b=brood();
-        return attachedStem(b)&&b.elapsed<b.duration&&(entity.life().nutrition()<StemDrain.WEAK_NUTRITION||wouldDeplete(b));
+        return growingStem()&&(entity.life().nutrition()<StemDrain.WEAK_NUTRITION||wouldDeplete());
     }
     public boolean stemDepletionWarning() {
-        var b=brood();
         // From the first visible shoot: the stem now grows for seconds before any fruit, and the drain already runs.
-        return attachedStem(b)&&b.fastStem&&b.elapsed>0&&wouldDeplete(b);
+        for(var b:broods())if(attachedStem(b)&&b.fastStem&&b.elapsed>0&&b.elapsed<b.duration)return wouldDeplete();
+        return false;
     }
     private static boolean attachedStem(FamilyData.Brood b){
         return b!=null&&b.kind==FamilyData.BirthKind.STEM&&!b.cancelled&&!b.complete();
     }
     /** Active aftermath stem carrying: 0 none, 1 carrying. Chronic depletion lives in {@code Conditions}. */
     public int drainStage() {
-        var b=brood();
-        return StemDrain.stage(attachedStem(b)&&b.incidentSource!=null);
+        return StemDrain.stage(broods().stream().anyMatch(b->attachedStem(b)&&b.incidentSource!=null));
     }
     /** Manufactured filling has no identified father and does not create or replace a partner. */
     public void assisted(UUID brood) {
-        if(gestation!=null)return;
-        endBreedingPeriod();gestation=brood;conceptions++;recovery=FamilyConfig.RECOVERY.get();spentStemCount=0;
+        if(!gestations.isEmpty())return;
+        endBreedingPeriod();gestations.add(brood);conceptions++;recovery=FamilyConfig.RECOVERY.get();spentStemCount=0;
         stop();entity.setPersistenceRequired();entity.syncFamily();
     }
     public boolean readyForAssistance() {
-        return !entity.level().isClientSide&&entity.status().identity().canConceive()&&!entity.profile().houseBody()&&!entity.profile().dangerToYukkuri()
-                &&!entity.inert()&&gestation==null&&adult()&&!sterile()&&!elder()&&recovery==0
+        return !entity.level().isClientSide&&canConceive(FamilyData.BirthKind.LIVE)&&!entity.profile().houseBody()&&!entity.profile().dangerToYukkuri()
+                &&!entity.inert()&&gestations.isEmpty()&&adult()&&!elder()&&recovery==0
                 &&entity.isAlive()&&!entity.isPanicking()&&!entity.isCommandPlaying()&&!entity.predator().active()
                 &&(!entity.operations().active()||entity.operations().pose()==OperationLife.Pose.ASSIST)
                 &&!entity.dailyLife().active()
@@ -1819,6 +1973,12 @@ public final class FamilyLife {
     public boolean introduce(YukkuriEntity other) { return courtship.introduce(other); }
     public boolean ready() { return courtship.ready(); }
     public boolean ready(boolean needHome) { return courtship.ready(needHome); }
+    boolean ready(boolean needHome, boolean allowStalkRecovery) { return courtship.ready(needHome, allowStalkRecovery); }
+    boolean ready(boolean needHome, boolean allowStalkRecovery, YukkuriEntity peer) { return courtship.ready(needHome, allowStalkRecovery, peer); }
+    boolean carrierAffordedWith(YukkuriEntity peer) { return courtship.affordedWith(peer); }
+    boolean ready(boolean needHome, boolean allowStalkRecovery, YukkuriEntity peer, boolean allowBellyCutHouseFather) {
+        return courtship.ready(needHome, allowStalkRecovery, peer, allowBellyCutHouseFather);
+    }
     public void arrange(UUID other){ courtship.arrange(other); }
     /** Shop service check: can the two mate if brought together, ignoring distance, homes, recognition and affinity. */
     public static boolean arrangedMatch(YukkuriEntity a,YukkuriEntity b) { return Courtship.arrangedMatch(a,b); }
@@ -1849,7 +2009,7 @@ public final class FamilyLife {
         if (!entity.reactingTo("courtship")) Performances.play(entity, "joy.home_match", Facts.of("courtship"), () -> task == Task.COURT);
     }
     private void receiveCourt() {
-        task = Task.RECEIVE_COURT; courtship.resetAttempt(); taskTicks = 0;
+        task = Task.RECEIVE_COURT; courtship.beginReceiving(); taskTicks = 0;
         if (!entity.reactingTo("courtship")) Performances.play(entity, "joy.home_match", Facts.of("courtship"), () -> task == Task.RECEIVE_COURT);
     }
     private boolean allowCourt(YukkuriEntity other) { return courtship.allowCourt(other); }
@@ -1860,14 +2020,21 @@ public final class FamilyLife {
         if(brood.elapsed<brood.duration+StemDrop.over(brood.children.size())){brood.elapsed++;FamilyData.get(level()).setDirty();}
         if(!drops.resolve(level(),brood.id))return;
         spentStemCount=0;
-        gestation=null;stop();entity.syncFamily();
-        GameplayLog.event(entity,"family","stem delivery complete brood={} children={} recovery={}",brood.id,brood.children.size(),recovery);
+        gestations.remove(brood.id);stemWarningBroods.remove(brood.id);
+        if(gestations.isEmpty())stop();
+        entity.syncFamily();
+        GameplayLog.event(entity,"family","stem delivery complete brood={} children={} remainingStalks={} recovery={}",
+                brood.id,brood.children.size(),attachedStalks(),recovery);
     }
     public FamilyData.BirthKind naturalBirthKind(YukkuriEntity other){
-        var forced=entity.profile().birth();
-        if(forced!=null)return forced;
         long seed=entity.getUUID().getMostSignificantBits()^other.getUUID().getLeastSignificantBits()^conceptions^0x4c495645L;
-        return new Random(seed).nextDouble()<FamilyConfig.LIVE_BIRTH_CHANCE.get()?FamilyData.BirthKind.LIVE:FamilyData.BirthKind.STEM;
+        var way=FertilityRules.pickNatural(SterilizationTarget.wayOf(entity.profile().birth()),attachedStalks()>0,
+                stalkCut,bellyCut,entity.subspecies().deficient(),new Random(seed).nextDouble()<FamilyConfig.LIVE_BIRTH_CHANCE.get());
+        return way==null?null:switch(way){
+            case STEM -> FamilyData.BirthKind.STEM;
+            case LIVE -> FamilyData.BirthKind.LIVE;
+            case EGG -> FamilyData.BirthKind.EGG;
+        };
     }
     /** Birth duties that come before first-stool licking and mash feeding: a part in a running birth, or a hurt newborn to comfort. */
     public boolean birthDuty(){return inBirthBeat()||comfortTicks>0;}
@@ -1932,10 +2099,15 @@ public final class FamilyLife {
         if(denialResponse()!=null)return List.of(familyOffer("answer_denial",97,"denial_call"));
         var heard = adult() ? null : call.heard();
         var pregnancy=brood();
-        // Early pregnancy: home to tend the brood; the last APPROACH_LEAD ticks belong to pre-labour site prep and birth.
+        // Early pregnancy: home to tend the brood; a mother carrying 1–2 stalks who wishes to mate again weighs courtship against brooding.
         if(pregnant(pregnancy)&&!entity.getVariant().isPredator()&&!birth.active()&&!nearTermPrep(pregnancy)
-                &&!entity.pet().busy()&&!entity.pet().discovery().leavesNest(entity,pregnancy)&&broodPlace())
-            return List.of(familyOffer("brood",75,"brood"));
+                &&!entity.pet().busy()&&!entity.pet().discovery().leavesNest(entity,pregnancy)){
+            var offers=new ArrayList<Desire>(2);
+            if(broodPlace())offers.add(familyOffer("brood",75,"brood"));
+            if(adult()&&canAddStalkWhileCarrying()&&maxStemTicks()<=StemDrop.HEAVY&&courtshipCandidateDesire()>0)
+                offers.add(familyOffer("courtship",80,"courtship").aside(0.25));
+            if(!offers.isEmpty())return offers;
+        }
         return !adult() ? childOffers(heard) : adultOffers();
     }
     private double callWant(boolean shaking) { return shaking ? 74 + 14 * (1 - maturity()) : 74; }
@@ -2157,12 +2329,31 @@ public final class FamilyLife {
         activeAttendee=chosen;
         activeAttendee.begin(centre);target=centre;task=Task.ATTEND;taskTicks=0;return true;
     }
+    private boolean canCourtNow() {
+        if(entity.profile().houseBody()||!(FamilyConfig.NATURAL_PAIRING.get()||partner()!=null||sexDrive>0))return false;
+        boolean needHome=!courtship.singleAdult();
+        var data=FamilyData.get(level());
+        if(canAddStalkWhileCarrying())return wishfulForAnotherStalk()&&ready(needHome,true);
+        UUID mate=partner();
+        if(mate!=null&&level().getEntity(mate) instanceof YukkuriEntity mateBody&&mateBody.family().canAddStalkWhileCarrying()
+                &&(mateBody.family().wishfulForAnotherStalk()||mateBody.family().target()==entity))
+            return !data.fatherHasExclusiveBrood(entity.getUUID(),mate)&&ready(needHome,true);
+        return !data.busyParent(entity.getUUID())&&ready(needHome);
+    }
+    private boolean mayInitiateCourt(YukkuriEntity other) {
+        return StalkRules.mayInitiate(canAddStalkWhileCarrying(),other.family().canAddStalkWhileCarrying(),
+                entity.getUUID().compareTo(other.getUUID())<0);
+    }
+    private boolean canCourtPeer(FamilyData data, YukkuriEntity other) {
+        if(other.family().task()!=Task.NONE||other.holdsExclusiveMove())return false;
+        if(canAddStalkWhileCarrying())return !data.fatherHasExclusiveBrood(other.getUUID(),entity.getUUID());
+        if(other.family().canAddStalkWhileCarrying())return other.family().wishfulForAnotherStalk()&&other.getUUID().equals(partner());
+        return !data.busyParent(other.getUUID());
+    }
     /** Read-only mirror of {@link #commitCourtship}'s guard and candidate search; returns the best desire score (0 when none). */
     private double courtshipCandidateDesire() {
-        boolean needHome=!courtship.singleAdult();
-        if(entity.profile().houseBody()||!ready(needHome)||!(FamilyConfig.NATURAL_PAIRING.get()||partner()!=null||sexDrive>0))return 0;
+        if(!canCourtNow())return 0;
         var data=FamilyData.get(level());
-        if(data.busyParent(entity.getUUID()))return 0;
         var incoming = level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(3),other->
                 other.family().task()==Task.COURT&&other.family().target()==entity&&canReproduceWith(other))
                 .stream().mapToDouble(courtship::suitScore).max().orElse(0);
@@ -2175,8 +2366,8 @@ public final class FamilyLife {
         if(SettlementSeasons.mayCourtQuietly(entity)) {
             double scan = courtship.singleAdult() ? PairingWish.COURT_SIGHT : 3;
             double best = level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(scan),other->
-                    entity.getUUID().compareTo(other.getUUID())<0
-                            &&other.family().task()==Task.NONE&&!other.holdsExclusiveMove()&&!data.busyParent(other.getUUID())
+                    mayInitiateCourt(other)
+                            &&canCourtPeer(data,other)
                             &&courtship.mayStart(other)
                             &&courtship.pairingAllowed(other)
                             &&(courtship.withinCourtReach(other)||courtship.singleApproachable(other)))
@@ -2184,15 +2375,13 @@ public final class FamilyLife {
             if(best>0)return best;
         }
         return level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(3),other->
-                other.family().task()==Task.NONE&&!other.holdsExclusiveMove()&&!data.busyParent(other.getUUID())&&courtship.refusedPairing(other))
+                canCourtPeer(data,other)&&courtship.refusedPairing(other))
                 .stream().findAny().isPresent()?PairingWish.BASE_COURT_DESIRE:0;
     }
     /** Verbatim commit of the deleted courtship tail: self-contained (re-finds its own target), guarded again on entry. */
     private boolean commitCourtship() {
-        boolean needHome=!courtship.singleAdult();
-        if(entity.profile().houseBody()||!ready(needHome)||!(FamilyConfig.NATURAL_PAIRING.get()||partner()!=null||sexDrive>0))return false;
+        if(!canCourtNow())return false;
         var data=FamilyData.get(level());
-        if(data.busyParent(entity.getUUID()))return false;
         target=level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(3),other->
                 other.family().task()==Task.COURT&&other.family().target()==entity&&canReproduceWith(other))
                 .stream().max(Comparator.comparingDouble(courtship::suitScore)).orElse(null);
@@ -2206,8 +2395,8 @@ public final class FamilyLife {
         if(target==null&&SettlementSeasons.mayCourt(entity)) {
             double scan = courtship.singleAdult() ? PairingWish.COURT_SIGHT : 3;
             target=level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(scan),other->
-                    entity.getUUID().compareTo(other.getUUID())<0
-                            &&other.family().task()==Task.NONE&&!other.holdsExclusiveMove()&&!data.busyParent(other.getUUID())
+                    mayInitiateCourt(other)
+                            &&canCourtPeer(data,other)
                             &&courtship.mayStart(other)
                             &&courtship.pairingAllowed(other)
                             &&(courtship.withinCourtReach(other)||courtship.singleApproachable(other)))
@@ -2217,7 +2406,7 @@ public final class FamilyLife {
         // Nobody free will have him: an adult whose partner still stands is courted anyway, and answers with her back.
         if(target==null) {
             target=level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(3),other->
-                other.family().task()==Task.NONE&&!other.holdsExclusiveMove()&&!data.busyParent(other.getUUID())&&courtship.refusedPairing(other))
+                canCourtPeer(data,other)&&courtship.refusedPairing(other))
                 .stream().findFirst().orElse(null);
             declined=target!=null;
         }
@@ -2718,7 +2907,7 @@ public final class FamilyLife {
     /** The nest has room for her, or she is in it already: a full one she does not press into. */
     private boolean broodPlace() {
         var home=nestStand();
-        return home==null||FamilyNest.restPosition(entity,home)!=null||FamilyNest.bedOccupancy(entity,home)==Occupancy.INSIDE_SUPPORTED;
+        return home!=null&&(FamilyNest.restPosition(entity,home)!=null||FamilyNest.bedOccupancy(entity,home)==Occupancy.INSIDE_SUPPORTED);
     }
     private boolean needsBedReturn(BlockPos home) {
         // A canopy learner returns from its practice branch by hopping or flying.
@@ -3289,13 +3478,42 @@ public final class FamilyLife {
         if(task==Task.FEED_CHILD||task==Task.COMFORT)entity.careApproach().cancel();task=Task.NONE;target=null;followingCall=false;searchAt=null;searchStart=null;passedOver=null;lookedFrom=-1;searchChild=null;taskTicks=0;feeding.reset();
         wait=Math.max(wait,40);
     }
+    /** Called before RemainsStem capture on death: children on any stalk at 80%+ own growth survive stunted. */
+    public void releaseSurvivingStalks(DamageSource source) {
+        if(entity.level().isClientSide)return;
+        var stalks=stemBroods();
+        if(stalks.isEmpty())return;
+        var seats=new HashMap<UUID,FamilyGeometry.Seat>();
+        for(int s=0;s<stalks.size();s++)seats.put(stalks.get(s).id,FamilyGeometry.seat(stalks.size(),s));
+        var data=FamilyData.get(level());
+        for(var b:stalks){
+            if(b.cancelled||b.complete()||!StalkRules.survivesEarlyFall(b.progress()))continue;
+            var seat=seats.getOrDefault(b.id,FamilyGeometry.Seat.CENTER);
+            for(int i=0;i<b.children.size();i++){
+                var child=b.children.get(i);
+                if(child.born||child.eggLost)continue;
+                var at=FamilyGeometry.toWorld(entity,StemLine.release(b.children.size(),i,entity.growthScale(),b.variation,
+                        entity.getVariant(),child.variant,GrowthSize.physicalBirth(b.kind,child),
+                        point->LiveBirthGeometry.carried(entity,point),seat));
+                var born=data.birthEarly(b,i,level(),at,"mother_died");
+                if(born==null)born=data.birthEarly(b,i,level(),entity.position().add(0,.05,0),"mother_died");
+                if(born!=null)GameplayLog.event(born,"family","early fall survival brood={} index={} progress={} mother={} cause=mother_died",
+                        b.id,i,String.format(Locale.ROOT,"%.2f",b.progress()),entity.getUUID());
+            }
+            if(b.complete()){
+                var drops=ShedStemDrops.get(level());
+                drops.queue(entity,b);
+                drops.resolve(level(),b.id);
+            }
+        }
+    }
     // ==== death and save ====
     public void died(DamageSource source) {
         feeding.died();
         var data=FamilyData.get(level());data.died(entity);
         // Pending unborn reservations are cancelled above; completed births and detached stems
         // remain in the world ledger. The dead body must not retain their live presentation.
-        gestation=null;spentStemCount=0;endBreedingPeriod();stop();birth.stop("mother_died");entity.syncFamily();
+        gestations.clear();stemWarningBroods.clear();deferredStemDamage=0f;spentStemCount=0;endBreedingPeriod();stop();birth.stop("mother_died");entity.syncFamily();
         var witnesses = new LinkedHashSet<YukkuriEntity>();
         var lastCry = source.getEntity() instanceof LivingEntity && !entity.coldStiff() ? Cue.DEATH_SCREAM : Cue.DYING_CRY;
         if (entity.expedition().active()) {
@@ -3389,10 +3607,10 @@ public final class FamilyLife {
     }
 
     public CompoundTag save() {
-        CompoundTag tag=new CompoundTag();tag.putInt("Version",3);tag.putLong("Maturity",GrowthTiming.ADULT_START);tag.putString("Stage",stage.name());tag.putLong("Age",age);tag.putLong("Nourishment",nourishment);
+        CompoundTag tag=new CompoundTag();tag.putInt("Version",5);tag.putLong("Maturity",GrowthTiming.ADULT_START);tag.putString("Stage",stage.name());tag.putLong("Age",age);tag.putLong("Nourishment",nourishment);
         tag.putLong("Lifespan",GrowthTiming.LIFESPAN);tag.putFloat("AdultScale",adultScale);tag.putFloat("Scale",scale);tag.putFloat("BirthScale",birthScale);tag.putInt("Conceptions",conceptions);tag.putInt("Recovery",recovery);
         tag.putBoolean("Initialized",initialized);tag.putBoolean("AwaitingLanding",awaitingLanding);tag.putBoolean("JuvenileVoice",juvenileVoice);
-        tag.putBoolean("Sterile",sterile);tag.putInt("Stimulation",stimulation);
+        tag.putBoolean("StalkCut",stalkCut);tag.putBoolean("BellyCut",bellyCut);tag.putInt("Stimulation",stimulation);
         tag.putFloat("PentUp", pentUp);
         tag.putBoolean("BabyTalk",babyTalk);tag.putInt("SexDrive",sexDrive);
         if(awaitingLanding&&launch!=null)tag.put("BirthLaunch",BirthLaunch.save(launch));
@@ -3401,6 +3619,7 @@ public final class FamilyLife {
         if(cabinCheckedBrood!=null)tag.putUUID("CabinCheckedBrood",cabinCheckedBrood);
         if(cabinHatId!=null)tag.putUUID("CabinHat",cabinHatId);
         tag.putInt("SpentStemCount",spentStemCount);tag.putFloat("SpentStemVariation",spentStemVariation);
+        if(deferredStemDamage>0f)tag.putFloat("DeferredStemDamage",deferredStemDamage);
         tag.put("CareDecisions",careDecisions.save());tag.put("Carry",carry.save());
         feeding.save(tag);
         separation.save(tag);
@@ -3408,17 +3627,22 @@ public final class FamilyLife {
         entity.drivenOut().save(tag);
         if(mother!=null)tag.putUUID("Mother",mother);if(father!=null)tag.putUUID("Father",father);if(birthId!=null)tag.putUUID("BirthId",birthId);
         UUID partner=partner();
-        if(gestation!=null)tag.putUUID("Gestation",gestation);if(partner!=null)tag.putUUID("Partner",partner);return tag;
+        if(!gestations.isEmpty()){
+            ListTag ids=new ListTag();
+            for(var id:gestations){var entry=new CompoundTag();entry.putUUID("Id",id);ids.add(entry);}
+            tag.put("Gestations",ids);
+        }
+        if(partner!=null)tag.putUUID("Partner",partner);return tag;
     }
     public void load(CompoundTag tag) {
         // A saved body never resumes half of a live two-party handshake.
         task=Task.NONE;target=null;courtship.resetAttempt();
         lifespan=GrowthTiming.LIFESPAN;age=Math.clamp(tag.getLong("Age"),0,GrowthTiming.LIFESPAN);nourishment=Math.max(0,tag.getLong("Nourishment"));
         maturity=GrowthTiming.ADULT_START;stage=stageForAge(age);
-        birthScale=tag.getFloat("BirthScale");adultScale=Math.clamp(tag.getFloat("AdultScale"),.8f,1.2f);scale=Math.clamp(tag.getFloat("Scale"),.1f,1.2f);
+        birthScale=tag.getFloat("BirthScale");adultScale=Math.clamp(tag.getFloat("AdultScale"),.64f,1.2f);scale=Math.clamp(tag.getFloat("Scale"),.1f,1.2f);
         conceptions=Math.max(0,tag.getInt("Conceptions"));recovery=Math.max(0,tag.getInt("Recovery"));initialized=tag.getBoolean("Initialized");
         awaitingLanding=tag.getBoolean("AwaitingLanding");juvenileVoice=tag.getBoolean("JuvenileVoice");
-        sterile=tag.getBoolean("Sterile");stimulation=Math.clamp(tag.getInt("Stimulation"),0,1200);
+        stalkCut=tag.getBoolean("StalkCut");bellyCut=tag.getBoolean("BellyCut");stimulation=Math.clamp(tag.getInt("Stimulation"),0,1200);
         pentUp = pressureEligible() ? Math.clamp(tag.getFloat("PentUp"), 0, 100) : 0;
         babyTalk=tag.getBoolean("BabyTalk");sexDrive=Math.clamp(tag.getInt("SexDrive"),0,BREEDING_PERIOD_TICKS);
         launch=awaitingLanding&&tag.contains("BirthLaunch",Tag.TAG_COMPOUND)
@@ -3426,18 +3650,28 @@ public final class FamilyLife {
         launched=launch!=null&&tag.getBoolean("BirthLaunched");
         // Dry stems are no longer kept on the body.
         spentStemCount=0;spentStemVariation=Math.clamp(tag.getFloat("SpentStemVariation"),.85f,1.15f);
+        deferredStemDamage=tag.contains("DeferredStemDamage",Tag.TAG_FLOAT)?Math.max(0f,tag.getFloat("DeferredStemDamage")):0f;
         careDecisions.load(tag.getCompound("CareDecisions"));carry.load(tag.getCompound("Carry"));
         feeding.load(tag);
         separation.load(tag);
         courtship.load(tag);
         entity.drivenOut().load(tag);
         mother=tag.hasUUID("Mother")?tag.getUUID("Mother"):null;father=tag.hasUUID("Father")?tag.getUUID("Father"):null;
-        birthId=tag.hasUUID("BirthId")?tag.getUUID("BirthId"):null;gestation=tag.hasUUID("Gestation")?tag.getUUID("Gestation"):null;partner=tag.hasUUID("Partner")?tag.getUUID("Partner"):null;
+        birthId=tag.hasUUID("BirthId")?tag.getUUID("BirthId"):null;partner=tag.hasUUID("Partner")?tag.getUUID("Partner"):null;
+        gestations.clear();
+        for(Tag entry:tag.getList("Gestations",Tag.TAG_COMPOUND)){
+            var item=(CompoundTag)entry;
+            if(item.hasUUID("Id")&&gestations.size()<StalkRules.MAX_STALKS){
+                var id=item.getUUID("Id");
+                if(!gestations.contains(id))gestations.add(id);
+            }
+        }
         if(!entity.level().isClientSide&&!entity.status().identity().canConceive()){
-            var stocked=brood();
-            if(attachedStem(stocked)){
-                FamilyData.get(level()).cancel(stocked,entity,"stock_cannot_conceive");
-                gestation=null;
+            for(var stocked:new ArrayList<>(broods())){
+                if(attachedStem(stocked)){
+                    FamilyData.get(level()).cancel(stocked,entity,"stock_cannot_conceive");
+                    gestations.remove(stocked.id);
+                }
             }
             endBreedingPeriod();
         }

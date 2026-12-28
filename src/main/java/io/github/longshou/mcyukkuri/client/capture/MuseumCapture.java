@@ -15,6 +15,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.IntStream;
 import io.github.longshou.mcyukkuri.client.FirstPersonDirector;
@@ -26,12 +27,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -56,7 +59,8 @@ import org.lwjgl.glfw.GLFW;
 public final class MuseumCapture {
     private record Scene(String id, String field, String dimension, int[] ticks, int[][] chunks, String view, String[] reads, JsonObject settings) {}
     private record Frame(int requested, long tick, long gameTime, long poseFrame, double seconds, String file,
-                         boolean visible, boolean focused, boolean cameraReady, CaptureScreen.MagnifierFrame magnifier) {}
+                         boolean visible, boolean focused, boolean cameraReady, CaptureScreen.MagnifierFrame magnifier,
+                         double[] cam, int tripodStage) {}
     private static final Gson JSON = new Gson();
     private static final Path ROOT = Path.of(System.getProperty("mcyukkuri.capture.output"));
     private static final Scene[] PLAN = readPlan();
@@ -74,6 +78,10 @@ public final class MuseumCapture {
     private static long cameraFrame=-1;
     private static long refreshedTick;
     private static boolean followBlocks;
+    // Fixed-tripod stages (settings.tripods): pick one clear candidate on entry, lock its pose verbatim for the whole stage.
+    private static int tripodIndex = -1;
+    private static double[] lockedTripod;
+    private static int tripodSettled = 1;
     // Lockstep: shortly before the first frame the world is frozen and then advanced one tick per step. A step runs the server
     // tick, waits for its packets to reach the client, then runs one client tick. Every frame is rendered with the partial tick
     // pinned (CapturePartialMixin), so each saved image shows the finished tick at the same moment of it. The game logic
@@ -117,6 +125,11 @@ public final class MuseumCapture {
         }
         if(current==null||current.settings==null)return null;
         var settings=current.settings;var eye=camera.getPosition();double x=eye.x,y=eye.y,z=eye.z,tx,ty,tz;
+        if (settings.has("tripods")) {
+            if (lockedTripod == null) return null;
+            cameraFrame = PoseTap.frameId();
+            return lockedTripod.clone();
+        }
         if(settings.has("look_at")) {
             if(settings.has("position")) {
                 var fixed=settings.getAsJsonArray("position");x=fixed.get(0).getAsDouble();y=fixed.get(1).getAsDouble();z=fixed.get(2).getAsDouble();
@@ -155,8 +168,7 @@ public final class MuseumCapture {
             var lens=clearView(mc,entity,new Vec3(tx,ty,tz),at,yaw,left,up,front);
             x=lens.x;y=lens.y;z=lens.z;
         }
-        double dx=tx-x,dy=ty-y,dz=tz-z;
-        var result=new double[]{x,y,z,Math.toDegrees(Math.atan2(-dx,dz)),-Math.toDegrees(Math.atan2(dy,Math.hypot(dx,dz)))};
+        var result=CaptureCameraMath.tripodPose(new CaptureCameraMath.Vec3d(x,y,z),new CaptureCameraMath.Vec3d(tx,ty,tz));
         cameraFrame=PoseTap.frameId();
         return result;
     }
@@ -165,7 +177,8 @@ public final class MuseumCapture {
     // {angle from straight ahead in degrees (NaN = the asked one, -NaN-style mirror handled below), radius factor, extra height}.
     private static final double[][] SPOTS = {
             {Double.NaN, 1, 0}, {-1000, 1, 0}, {0, 1, .1}, {40, 1.1, .1}, {-40, 1.1, .1}, {65, 1.2, .15}, {-65, 1.2, .15},
-            {0, 1.7, .4}, {30, 1.7, .4}, {-30, 1.7, .4}, {0, .6, 0}, {25, .6, 0}, {-25, .6, 0}};
+            {0, 1.7, .4}, {30, 1.7, .4}, {-30, 1.7, .4}, {0, .6, 0}, {25, .6, 0}, {-25, .6, 0},
+            {0, 1.0, .95}, {0, 1.25, .7}};
 
     private static Vec3 spot(Vec3 at, double yaw, double left, double up, double front, int index) {
         double radius = Math.hypot(left, front), angle = Math.atan2(left, front);
@@ -176,20 +189,42 @@ public final class MuseumCapture {
         return new Vec3(at.x + l * Math.cos(yaw) - f * Math.sin(yaw), at.y + up + s[2], at.z + l * Math.sin(yaw) + f * Math.cos(yaw));
     }
 
-    /** 2 = the target is seen and the lens has room (no wall within 1.5 blocks); 1 = seen but crowded; 0 = blocked: a block that
-     *  draws, another body, or the lens inside either. */
+    private static boolean isFaceBlockingFoliage(net.minecraft.world.level.BlockGetter level, BlockPos pos) {
+        var state = level.getBlockState(pos);
+        if (state.isAir()) return false;
+        return state.is(Blocks.TALL_GRASS) || state.is(Blocks.LARGE_FERN) || state.is(Blocks.SHORT_GRASS)
+                || state.is(Blocks.FERN) || state.is(Blocks.SUGAR_CANE) || state.is(Blocks.VINE)
+                || state.is(BlockTags.LEAVES) || state.is(BlockTags.TALL_FLOWERS);
+    }
+
+    /** 2 = target seen, clear of foliage and passers-by, room around lens; 1 = seen but crowded/passer-by near sightline; 0 = blocked. */
     private static int quality(Minecraft mc, Entity target, Vec3 from, Vec3 to) {
         var level = mc.level;
         BlockPos lens = BlockPos.containing(from);
         if (level.getBlockState(lens).isCollisionShapeFullBlock(level, lens)) return 0;
         if (level.clip(new ClipContext(from, to, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, target)).getType() != HitResult.Type.MISS) return 0;
-        for (Entity other : level.getEntities(target, new AABB(from, to).inflate(.3),
+        double totalDist = from.distanceTo(to);
+        int samples = Math.max(1, (int) Math.ceil(totalDist / 0.25));
+        for (int i = 0; i <= samples; i++) {
+            double alpha = (double) i / samples;
+            BlockPos bp = BlockPos.containing(Mth.lerp(alpha, from.x, to.x), Mth.lerp(alpha, from.y, to.y), Mth.lerp(alpha, from.z, to.z));
+            if (isFaceBlockingFoliage(level, bp)) return 0;
+        }
+        boolean crowded = false;
+        var vFrom = new CaptureCameraMath.Vec3d(from.x, from.y, from.z);
+        var vTo = new CaptureCameraMath.Vec3d(to.x, to.y, to.z);
+        for (Entity other : level.getEntities(target, new AABB(from, to).inflate(1.2),
                 e -> e instanceof LivingEntity && !(e instanceof Player) && e.isAlive())) {
             if (other == target.getVehicle() || other.getVehicle() == target) continue;
             AABB box = other.getBoundingBox().inflate(.05);
             if (box.contains(to)) continue;   // overlapping the target itself is not standing in front of it
             if (box.contains(from) || box.clip(from, to).isPresent()) return 0;
+            Vec3 c = box.getCenter();
+            if (CaptureCameraMath.crowdsSightline(vFrom, vTo, new CaptureCameraMath.Vec3d(c.x, c.y, c.z), other.getBbWidth() * 0.5)) {
+                crowded = true;
+            }
         }
+        if (crowded) return 1;
         for (int k = 0; k < 8; k++) {
             Vec3 around = from.add(Math.cos(k * Math.PI / 4) * 1.5, 0, Math.sin(k * Math.PI / 4) * 1.5);
             if (level.clip(new ClipContext(from, around, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, target)).getType() != HitResult.Type.MISS) return 1;
@@ -197,8 +232,140 @@ public final class MuseumCapture {
         return 2;
     }
 
-    /** The camera spot for this view: the chosen one while it is good; when it is not for GRACE_TICKS (a passer-by gets that long
-     *  to walk through), the best spot of the arc (an open one first). A new target is placed at once. */
+    /** Test one tripod sightline against solid blocks, foliage and third living bodies; returns {solid, foliage, body, crowded}. */
+    private static int[] tripodSight(Minecraft mc, Vec3 from, Vec3 to, Entity ignoreA, Entity ignoreB) {
+        var level = mc.level;
+        if (level.clip(new ClipContext(from, to, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE,
+                ignoreA != null ? ignoreA : mc.player)).getType() != HitResult.Type.MISS) {
+            return new int[]{1, 0, 0, 0};
+        }
+        int foliageHits = 0;
+        double totalDist = from.distanceTo(to);
+        int samples = Math.max(1, (int) Math.ceil(totalDist / 0.25));
+        for (int i = 0; i <= samples; i++) {
+            double alpha = (double) i / samples;
+            BlockPos bp = BlockPos.containing(Mth.lerp(alpha, from.x, to.x), Mth.lerp(alpha, from.y, to.y), Mth.lerp(alpha, from.z, to.z));
+            if (isFaceBlockingFoliage(level, bp)) foliageHits++;
+        }
+        int bodyHits = 0;
+        boolean crowded = false;
+        var vFrom = new CaptureCameraMath.Vec3d(from.x, from.y, from.z);
+        var vTo = new CaptureCameraMath.Vec3d(to.x, to.y, to.z);
+        for (Entity other : level.getEntities((Entity) null, new AABB(from, to).inflate(1.2),
+                e -> e instanceof LivingEntity && !(e instanceof Player) && e.isAlive())) {
+            if (other == ignoreA || other == ignoreB) continue;
+            if (ignoreA != null && (other == ignoreA.getVehicle() || other.getVehicle() == ignoreA)) continue;
+            if (ignoreB != null && (other == ignoreB.getVehicle() || other.getVehicle() == ignoreB)) continue;
+            AABB box = other.getBoundingBox().inflate(.05);
+            if (box.contains(to)) continue;
+            if (box.contains(from) || box.clip(from, to).isPresent()) {
+                bodyHits++;
+                continue;
+            }
+            Vec3 c = box.getCenter();
+            if (CaptureCameraMath.crowdsSightline(vFrom, vTo, new CaptureCameraMath.Vec3d(c.x, c.y, c.z), other.getBbWidth() * 0.5)) {
+                crowded = true;
+            }
+        }
+        return new int[]{0, foliageHits, bodyHits, crowded ? 1 : 0};
+    }
+
+    private static Entity liveEntityByRef(Minecraft mc, String ref) {
+        if (ref == null || ref.isEmpty()) return null;
+        if (ref.length() == 36 && ref.indexOf('-') == 8) {
+            try {
+                UUID uuid = UUID.fromString(ref);
+                for (Entity e : mc.level.entitiesForRendering()) {
+                    if (e.getUUID().equals(uuid)) return e;
+                }
+            } catch (IllegalArgumentException ignored) {}
+        }
+        return null;
+    }
+
+    private static void lockTripodStage(Minecraft mc, JsonObject stage, int stageIdx, long tick) {
+        var candidates = stage.getAsJsonArray("candidates");
+        if (candidates == null || candidates.isEmpty()) return;
+        String actorRef = stage.has("actor") && !stage.get("actor").isJsonNull() ? stage.get("actor").getAsString() : null;
+        String cpRef = stage.has("counterpart") && !stage.get("counterpart").isJsonNull() ? stage.get("counterpart").getAsString() : null;
+        Entity actor = liveEntityByRef(mc, actorRef);
+        Entity cp = liveEntityByRef(mc, cpRef);
+        var checkTargets = new ArrayList<Vec3>();
+        if (stage.has("check_points")) {
+            for (var item : stage.getAsJsonArray("check_points")) {
+                var arr = item.getAsJsonArray();
+                checkTargets.add(new Vec3(arr.get(0).getAsDouble(), arr.get(1).getAsDouble(), arr.get(2).getAsDouble()));
+            }
+        }
+        if (actor != null) {
+            checkTargets.add(actor.position().add(0, actor.getBbHeight() * 0.6, 0));
+        }
+        if (cp != null && !(cp instanceof Player)) {
+            checkTargets.add(cp.position().add(0, cp.getBbHeight() * 0.6, 0));
+        }
+        int bestIdx = 0;
+        int bestRank = Integer.MIN_VALUE;
+        int bestSolid = 0, bestFoliage = 0, bestBody = 0;
+        Vec3 bestPos = null, bestAim = null;
+        var level = mc.level;
+        for (int i = 0; i < candidates.size(); i++) {
+            var cand = candidates.get(i).getAsJsonObject();
+            var p = cand.getAsJsonArray("pos");
+            var a = cand.getAsJsonArray("aim");
+            Vec3 pos = new Vec3(p.get(0).getAsDouble(), p.get(1).getAsDouble(), p.get(2).getAsDouble());
+            Vec3 aim = new Vec3(a.get(0).getAsDouble(), a.get(1).getAsDouble(), a.get(2).getAsDouble());
+            BlockPos lens = BlockPos.containing(pos);
+            boolean lensBlocked = level.getBlockState(lens).isCollisionShapeFullBlock(level, lens) || isFaceBlockingFoliage(level, lens);
+            boolean solidHit = false;
+            int foliageHits = 0, bodyHits = 0;
+            boolean crowded = false;
+            if (!lensBlocked) {
+                for (Vec3 target : checkTargets.isEmpty() ? List.of(aim) : checkTargets) {
+                    int[] r = tripodSight(mc, pos, target, actor, cp);
+                    if (r[0] != 0) {
+                        solidHit = true;
+                        break;
+                    }
+                    foliageHits += r[1];
+                    bodyHits += r[2];
+                    crowded |= r[3] != 0;
+                }
+            }
+            int rank = CaptureCameraMath.tripodRank(lensBlocked, solidHit, foliageHits, bodyHits, crowded);
+            if (bestPos == null || rank > bestRank) {
+                bestIdx = i;
+                bestRank = rank;
+                bestSolid = (lensBlocked || solidHit) ? 1 : 0;
+                bestFoliage = foliageHits;
+                bestBody = bodyHits;
+                bestPos = pos;
+                bestAim = aim;
+                if (rank >= 200_000) break;
+            }
+        }
+        tripodIndex = stageIdx;
+        lockedTripod = CaptureCameraMath.tripodPose(
+                new CaptureCameraMath.Vec3d(bestPos.x, bestPos.y, bestPos.z),
+                new CaptureCameraMath.Vec3d(bestAim.x, bestAim.y, bestAim.z));
+        tripodSettled = 0;
+        mc.levelRenderer.needsUpdate();
+        if (!firstPerson(current)) {
+            var server = mc.getSingleplayerServer();
+            var observer = mc.player.getUUID();
+            double px = bestPos.x, py = bestPos.y, pz = bestPos.z;
+            server.execute(() -> {
+                var sp = server.getPlayerList().getPlayer(observer);
+                if (sp != null) sp.teleportTo(sceneLevel(server, current), px, py, pz, (float) lockedTripod[3], (float) lockedTripod[4]);
+            });
+        }
+        LogUtils.getLogger().info("[capture] tripod scene={} stage={} tick={} chosen={} rank={} solid={} foliage={} body={} pos=({},{},{}) aim=({},{},{}) yaw={} pitch={}",
+                current.id, stageIdx, tick, bestIdx, bestRank, bestSolid, bestFoliage, bestBody,
+                String.format("%.2f", bestPos.x), String.format("%.2f", bestPos.y), String.format("%.2f", bestPos.z),
+                String.format("%.2f", bestAim.x), String.format("%.2f", bestAim.y), String.format("%.2f", bestAim.z),
+                String.format("%.1f", lockedTripod[3]), String.format("%.1f", lockedTripod[4]));
+    }
+
+    /** The camera spot for this single-target screenshot view (used by capture_museum.py). */
     private static Vec3 clearView(Minecraft mc, Entity target, Vec3 aim, Vec3 at, double yaw, double left, double up, double front) {
         int view = secondary ? 1 : 0;
         if (lastTarget[view] != target.getId()) {
@@ -284,6 +451,7 @@ public final class MuseumCapture {
         current = scene;
         nextFrame = 0;
         follow=null;followSelector=null;followId=-1;cameraFrame=-1;sectionsRefreshed=false;refreshedTick=-1;followBlocks=false;
+        tripodIndex=-1;lockedTripod=null;tripodSettled=SETTLE_FRAMES;
         follow2=null;followId2=-1;secondary=false;secondaryFrames=0;settled=SETTLE_FRAMES;
         FRAMES_B.clear();
         for(int view=0;view<2;view++){lastTarget[view]=-1;blockedAt[view]=FRESH;chosen[view]=0;}
@@ -332,8 +500,9 @@ public final class MuseumCapture {
     private static void drive() {
         Minecraft mc = Minecraft.getInstance();
         // Loading screens and remote worlds have no integrated museum to drive.
+        boolean allowedScreen = current != null && firstPerson(current) && FirstPersonDirector.allowsScreen(mc.screen);
         if (mc.level == null || mc.player == null || mc.getSingleplayerServer() == null
-                || (mc.screen != null && screenCapture == null) || mc.getOverlay() != null) return;
+                || (mc.screen != null && screenCapture == null && !allowedScreen) || mc.getOverlay() != null) return;
         if (current == null) {
             if (System.nanoTime() < nextReadyCheck) return;
             if (start == null) {
@@ -383,51 +552,67 @@ public final class MuseumCapture {
         // The ordinary scene reset (about a vanilla second after the button) unfreezes the world: freeze after it.
         if (!lockstep && tick >= Math.max(20, current.ticks[0] - FREEZE_LEAD)) freeze(mc);
         if (tick >= 0 && current.settings != null) {
-            if (follow != null && follow.isDone()) {
-                int nextId = follow.join();
-                follow = null;
-                followBlocks = false;
-                if (nextId != followId) {
-                    followId = nextId;
-                    mc.levelRenderer.needsUpdate();
+            if (current.settings.has("tripods")) {
+                var tripods = current.settings.getAsJsonArray("tripods");
+                int wantedIdx = -1;
+                for (int i = 0; i < tripods.size(); i++) {
+                    long startTick = tripods.get(i).getAsJsonObject().get("tick").getAsLong();
+                    if (wantedIdx < 0 || tick >= startTick) wantedIdx = i;
+                    else break;
                 }
-            }
-            String wanted = wantedFollow(current.settings, tick);
-            if (wanted != null && follow == null) {
-                boolean changed = !wanted.equals(followSelector);
-                boolean refresh = tick % 20 == 0 && tick != refreshedTick;
-                if (changed || refresh || followId < 0) {
-                    if (refresh) refreshedTick = tick;
-                    // A new or refreshed target is in place before the frame is shot; one never found is retried without holding it.
-                    followBlocks = changed || followId >= 0;
-                    followSelector = wanted;
-                    follow = find(mc, wanted);
+                if (wantedIdx >= 0 && wantedIdx != tripodIndex) {
+                    lockTripodStage(mc, tripods.get(wantedIdx).getAsJsonObject(), wantedIdx, tick);
                 }
-            }
-            if (follow2 != null && follow2.isDone()) {
-                int nextId = follow2.join();
-                follow2 = null;
-                if (nextId != followId2) {
-                    followId2 = nextId;
-                    mc.levelRenderer.needsUpdate();
+            } else {
+                if (follow != null && follow.isDone()) {
+                    int nextId = follow.join();
+                    follow = null;
+                    followBlocks = false;
+                    if (nextId != followId) {
+                        followId = nextId;
+                        mc.levelRenderer.needsUpdate();
+                    }
                 }
-            }
-            // The second protagonist is looked up again every second: a selector that found no one yet (or someone who left) retries.
-            if (current.settings.has("follow_extra") && follow2 == null && (followId2 < 0 || tick % 20 == 0)) {
-                follow2 = find(mc, current.settings.get("follow_extra").getAsString());
+                String wanted = wantedFollow(current.settings, tick);
+                if (wanted != null && follow == null) {
+                    boolean changed = !wanted.equals(followSelector);
+                    boolean refresh = tick % 20 == 0 && tick != refreshedTick;
+                    if (changed || refresh || followId < 0) {
+                        if (refresh) refreshedTick = tick;
+                        followBlocks = changed || followId >= 0;
+                        followSelector = wanted;
+                        follow = find(mc, wanted);
+                    }
+                }
+                if (follow2 != null && follow2.isDone()) {
+                    int nextId = follow2.join();
+                    follow2 = null;
+                    if (nextId != followId2) {
+                        followId2 = nextId;
+                        mc.levelRenderer.needsUpdate();
+                    }
+                }
+                if (current.settings.has("follow_extra") && follow2 == null && (followId2 < 0 || tick % 20 == 0)) {
+                    follow2 = find(mc, current.settings.get("follow_extra").getAsString());
+                }
             }
         }
         long evaluating = CaptureProfile.now();
         boolean metricHit=PoseTap.evaluateFrame();
         CaptureProfile.add(CaptureProfile.EVALUATE, evaluating);
         boolean screenReady = screenCapture == null || screenCapture.ready(mc, tick);
-        boolean ready = (!lockstep || lockstepReady(mc)) && !followBlocks;
+        boolean tripodReady = current.settings == null || !current.settings.has("tripods") || lockedTripod != null;
+        boolean ready = (!lockstep || lockstepReady(mc)) && !followBlocks && tripodReady;
         boolean scheduled = ready && nextFrame < current.ticks.length && tick >= current.ticks[nextFrame];
         boolean shot = ready && (screenCapture == null
                 ? scheduled || !current.settings.has("sample_window") && tick >= 0
                     && nextFrame < current.ticks.length && (PoseTap.markerFrame() || metricHit)
                 : scheduled && screenReady);
-        boolean dual = screenCapture == null && current.settings != null && current.settings.has("follow_extra");
+        if (current.settings != null && current.settings.has("tripods") && tripodSettled < SETTLE_FRAMES) {
+            tripodSettled++;
+            shot = false;
+        }
+        boolean dual = screenCapture == null && current.settings != null && !current.settings.has("tripods") && current.settings.has("follow_extra");
         if (secondary) {
             // This render showed the second protagonist: never a primary shot. Let the new view settle a few frames, then save it.
             shot = false;
@@ -445,7 +630,7 @@ public final class MuseumCapture {
                 shot = false;   // back on the first protagonist: wait for its view to draw before sampling it
             }
         }
-        boolean cameraReady=current.settings==null||!(current.settings.has("follow")||current.settings.has("follow_schedule")||current.settings.has("look_at"))
+        boolean cameraReady=current.settings==null||!(current.settings.has("tripods")||current.settings.has("follow")||current.settings.has("follow_schedule")||current.settings.has("look_at"))
                 ||cameraFrame==PoseTap.frameId();
         if (shot) {
             int requested = scheduled ? current.ticks[nextFrame++] : (int)tick;
@@ -453,10 +638,20 @@ public final class MuseumCapture {
             while (nextFrame < current.ticks.length && current.ticks[nextFrame] <= tick) nextFrame++;
             String file = String.format("tick-%06d-at-%06d-frame-%06d.png", requested, tick, PoseTap.frameId());
             long window = mc.getWindow().getWindow();
+            Camera mainCam = mc.gameRenderer.getMainCamera();
+            Vec3 cp = mainCam.getPosition();
+            double[] camPose = {
+                    Math.round(cp.x * 1000.0) / 1000.0,
+                    Math.round(cp.y * 1000.0) / 1000.0,
+                    Math.round(cp.z * 1000.0) / 1000.0,
+                    Math.round(mainCam.getYRot() * 100.0) / 100.0,
+                    Math.round(mainCam.getXRot() * 100.0) / 100.0
+            };
+            int stageIdx = (current.settings != null && current.settings.has("tripods")) ? tripodIndex : -1;
             FRAMES.add(new Frame(requested, tick, mc.level.getGameTime(), PoseTap.frameId(), (System.nanoTime() - began) / 1e9, file,
                     GLFW.glfwGetWindowAttrib(window, GLFW.GLFW_VISIBLE) != 0,
                     GLFW.glfwGetWindowAttrib(window, GLFW.GLFW_FOCUSED) != 0, cameraReady,
-                    screenCapture == null ? null : screenCapture.magnifierFrame()));
+                    screenCapture == null ? null : screenCapture.magnifierFrame(), camPose, stageIdx));
             Path output = ROOT.resolve(current.id).resolve(file);
             long shooting = CaptureProfile.now();
             NativeImage pixels = Screenshot.takeScreenshot(mc.getMainRenderTarget());
@@ -481,6 +676,7 @@ public final class MuseumCapture {
         }
         // Next tick once this one is done: nothing left to shoot of it (a shot waiting for its menu or view holds the world).
         if (lockstep && ready && nextFrame < current.ticks.length && !secondary && !(dual && settled < SETTLE_FRAMES)
+                && !(current.settings != null && current.settings.has("tripods") && tripodSettled < SETTLE_FRAMES)
                 && !(scheduled && !shot)) {
             long stepping = CaptureProfile.now();
             step(mc);
@@ -588,6 +784,16 @@ public final class MuseumCapture {
         var server = mc.getSingleplayerServer();
         var observer = mc.player.getUUID();
         return server.submit(() -> {
+            if (selector.length() == 36 && selector.indexOf('-') == 8) {
+                try {
+                    UUID uuid = UUID.fromString(selector);
+                    for (var level : server.getAllLevels()) {
+                        var hit = level.getEntity(uuid);
+                        if (hit != null) return hit.getId();
+                    }
+                    return -1;
+                } catch (IllegalArgumentException ignored) {}
+            }
             try {
                 var targets = new EntitySelectorParser(new StringReader(selector), true).parse()
                         .findEntities(server.getPlayerList().getPlayer(observer).createCommandSourceStack());
@@ -602,7 +808,7 @@ public final class MuseumCapture {
         String file = String.format("tick-%06d-at-%06d-frame-%06d.png", pendingRequested, tick, PoseTap.frameId());
         long window = mc.getWindow().getWindow();
         FRAMES_B.add(new Frame(pendingRequested, tick, mc.level.getGameTime(), PoseTap.frameId(), (System.nanoTime() - began) / 1e9, file,
-                GLFW.glfwGetWindowAttrib(window, GLFW.GLFW_VISIBLE) != 0, GLFW.glfwGetWindowAttrib(window, GLFW.GLFW_FOCUSED) != 0, true, null));
+                GLFW.glfwGetWindowAttrib(window, GLFW.GLFW_VISIBLE) != 0, GLFW.glfwGetWindowAttrib(window, GLFW.GLFW_FOCUSED) != 0, true, null, null, -1));
         Path output = ROOT.resolve(current.id).resolve("b").resolve(file);
         NativeImage pixels = Screenshot.takeScreenshot(mc.getMainRenderTarget());
         WRITES.add(CompletableFuture.runAsync(() -> {
@@ -620,11 +826,8 @@ public final class MuseumCapture {
             String chosen = null;
             for (var item : settings.getAsJsonArray("follow_schedule")) {
                 var entry = item.getAsJsonArray();
-                if (chosen == null || tick >= entry.get(0).getAsLong()) {
-                    chosen = entry.get(1).getAsString();
-                } else {
-                    break;
-                }
+                if (chosen == null || tick >= entry.get(0).getAsLong()) chosen = entry.get(1).getAsString();
+                else break;
             }
             if (chosen != null) return chosen;
         }

@@ -10,6 +10,7 @@ import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.life.Participation;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
+import io.github.longshou.mcyukkuri.life.YukkuriConfig;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.motor.action.Face;
 import io.github.longshou.mcyukkuri.motor.geom.ContactStand;
@@ -57,7 +58,7 @@ final class Courtship {
     private static final float REFUSAL_NOTICE=30;
     /** How long a single adult keeps a just-seen suitable peer in mind across brief head-turns and social cooldown (30s, within STAY_NEAR_RANGE). */
     private static final long SUIT_MEMORY_TICKS = 600L;
-    private UUID arranged, initiatingRuleOwner, receivingRuleOwner, seenSuitId;
+    private UUID arranged, initiatingRuleOwner, receivingRuleOwner, affordedPeer, seenSuitId;
     private long seenSuitAt = Long.MIN_VALUE;
     /** This round is the refusal he came to hear; this round is his walk back to a partner another goal took from him. */
     private boolean declinedRound, returning;
@@ -79,7 +80,7 @@ final class Courtship {
     private void stopWalks() { rearWalk.stop();approachWalk.stop(); }
     void resetAttempt() {
         stopWalks();resetCourtProgress();declinedRound=false;returning=false;declineTicks=0;failed=null;
-        refusalFaced=false;sawNotice=false;peerJoinedDecline=false;refusalRecorded=false;
+        refusalFaced=false;sawNotice=false;peerJoinedDecline=false;refusalRecorded=false;affordedPeer=null;
     }
     /** Called before FamilyLife drops its task/target. Cap and path failures never earn a comeback. */
     void reset() {
@@ -94,7 +95,7 @@ final class Courtship {
                 failed=failure(peer,null);
         }
         stopWalks();resetCourtProgress();declinedRound=false;returning=false;declineTicks=0;refusalFaced=false;sawNotice=false;peerJoinedDecline=false;refusalRecorded=false;
-        initiatingRuleOwner=receivingRuleOwner=null;
+        initiatingRuleOwner=receivingRuleOwner=affordedPeer=null;
     }
 
     private void pruneRefusals(long now) {
@@ -272,7 +273,9 @@ final class Courtship {
         var leader=leader();
         if(o.entity().level().isClientSide||leader==null||leader.courtship().courtNearTicks==0||!safeContact(o.target()))return null;
         boolean needHome=!o.entity().pet().conscience().trystWith(o.target())&&!formingPair(o.target());
-        if(!leader.courtship().climax()&&(!ready(needHome)||!o.target().family().ready(needHome)))return null;
+        boolean allowSelf=o.canAddStalkWhileCarrying()||o.target().family().canAddStalkWhileCarrying()&&o.brood()==null;
+        boolean allowOther=o.target().family().canAddStalkWhileCarrying()||o.canAddStalkWhileCarrying()&&o.target().family().brood()==null;
+        if(!leader.courtship().climax()&&(!ready(needHome,allowSelf,o.target())||!o.target().family().ready(needHome,allowOther,o.entity())))return null;
         return leader;
     }
 
@@ -389,16 +392,46 @@ final class Courtship {
         return true;
     }
 
-    boolean ready() { return ready(true); }
+    /** Expected awake metabolic nutrition cost for one courtship round against {@code peer}. */
+    private float actBurn(YukkuriEntity peer) {
+        if (peer == null) return 0f;
+        int ticks = COURT_ACCEPT_TICKS + loopTicks(peer) + SukkiriTimeline.PEAK_END;
+        float interval = Math.max(20, YukkuriConfig.HUNGER_INTERVAL.get() * o.entity().profile().hungerIntervalMultiplier());
+        return 2f * o.entity().life().nutritionDemand() * ticks / interval;
+    }
+    private boolean canAffordCarry(YukkuriEntity peer) {
+        return StalkRules.canAffordAnotherStalk(o.entity().life().nutrition(), o.owedStemNutrition(), actBurn(peer));
+    }
+    /** True when this carrier already passed affordability when her live courtship round with {@code peer} began. */
+    boolean affordedWith(YukkuriEntity peer) {
+        return peer != null && (o.task() == Task.COURT || o.task() == Task.RECEIVE_COURT)
+                && o.target() == peer && peer.getUUID().equals(affordedPeer);
+    }
 
-    boolean ready(boolean needHome) {
+    boolean ready() { return ready(true, false, null); }
+
+    boolean ready(boolean needHome) { return ready(needHome, false, null); }
+
+    boolean ready(boolean needHome, boolean allowStalkRecovery) { return ready(needHome, allowStalkRecovery, null); }
+
+    boolean ready(boolean needHome, boolean allowStalkRecovery, YukkuriEntity peer) {
+        return ready(needHome, allowStalkRecovery, peer, false);
+    }
+
+    /** {@code peer}: the one courted (a carrier's stalk is paid for once per round); {@code allowBellyCutHouseFather}: a cut house body still fathers eggs. */
+    boolean ready(boolean needHome, boolean allowStalkRecovery, YukkuriEntity peer, boolean allowBellyCutHouseFather) {
         var s = Participation.snapshot(o.entity());
-        return o.entity().status().identity().canConceive()&&o.adult()&&!o.sterile()&&!o.elder()&&o.recovery()==0
+        boolean fertile = !o.sterile() || allowBellyCutHouseFather && o.entity().profile().houseBody() && !o.entity().subspecies().deficient();
+        return o.entity().status().identity().canConceive()&&o.adult()&&fertile&&!o.elder()&&(o.recovery()==0||allowStalkRecovery)
                 &&s.physicalBase(s.aboard(), false, false)&&o.entity().body().coreIntact()
                 &&!o.entity().predator().active()&&!o.entity().agitation().blocksCourtship()
                 &&!o.entity().pet().busy()&&!o.entity().grieving()
                 &&!o.entity().isVehicle()&&!o.carry().carrying()&&!o.laboring()&&!o.birthDuty()&&!o.entity().isLeashed()
-                &&!o.entity().life().hasUrgentNeed()&&o.entity().life().nutrition()>=65&&o.entity().life().energy()>=50&&o.entity().life().hygiene()>=40
+                &&!o.entity().life().hasUrgentNeed()
+                &&(allowStalkRecovery&&o.canAddStalkWhileCarrying()
+                        ?StalkRules.carrierCanProceed(affordedWith(peer),o.entity().life().nutrition(),o.owedStemNutrition(),actBurn(peer))
+                        :o.entity().life().nutrition()>=65)
+                &&o.entity().life().energy()>=50&&o.entity().life().hygiene()>=40
                 &&o.entity().getHealth()>=o.entity().getMaxHealth()*.8&&o.entity().body().condition().readyForReproduction()
                 &&!o.entity().conditions().blocksConception()&&o.entity().life().mealTicks()==0&&(!needHome
                         ||o.nestStand()!=null);
@@ -474,7 +507,13 @@ final class Courtship {
         boolean tryst=o.entity().pet().conscience().trystWith(other);
         boolean forming=formingPair(other);
         boolean needHome=!arr&&!tryst&&!forming;
-        if(other==o.entity()||!arr&&(o.entity().dailyLife().inPairContact()||other.dailyLife().inPairContact())||o.entity().level()!=other.level()||!ready(needHome)||!other.family().ready(needHome)
+        boolean arrangedOrMate=arr||other.getUUID().equals(o.partner());
+        boolean selfStalk=o.canAddStalkWhileCarrying(),otherStalk=other.family().canAddStalkWhileCarrying();
+        if(!arr&&(selfStalk&&!o.wishfulForAnotherStalk()||otherStalk&&!other.family().wishfulForAnotherStalk()))return false;
+        boolean allowSelf=selfStalk||arrangedOrMate&&otherStalk&&o.brood()==null;
+        boolean allowOther=otherStalk||arrangedOrMate&&selfStalk&&other.family().brood()==null;
+        boolean allowHouseBellyCutFather=o.entity().profile().houseBody()&&!o.sterile();
+        if(other==o.entity()||!arr&&(o.entity().dailyLife().inPairContact()||other.dailyLife().inPairContact())||o.entity().level()!=other.level()||!ready(needHome,allowSelf,other)||!other.family().ready(needHome,allowOther,o.entity(),allowHouseBellyCutFather)
                 ||o.entity().profile().houseBody()!=other.profile().houseBody()||o.entity().profile().dangerToYukkuri()!=other.profile().dangerToYukkuri()||!arr
                         &&(!o.entity().life().canRecognize(other)||!other.life().canRecognize(o.entity())))return false;
         if(!FamilyData.get(o.level()).canPair(o.entity(),other,true,declined))return false;
@@ -635,8 +674,9 @@ final class Courtship {
             boolean motherHeat=mother.family().inBreedingPeriod(),fatherHeat=father.family().inBreedingPeriod();
             boolean wasPaired=alreadyPartners(peer);
             boolean hasOther=hasOtherStandingPartner(o.entity(),peer)||hasOtherStandingPartner(peer,o.entity());
-            var brood=nestsAllowConception(peer)
-                    ? FamilyData.get(o.level()).conceive(mother,father,mother.family().naturalBirthKind(father),GlobalPos.of(o.level().dimension(),mother.family().birthAnchor()))
+            var kind=mother.family().naturalBirthKind(father);
+            var brood=nestsAllowConception(peer)&&kind!=null
+                    ? FamilyData.get(o.level()).conceive(mother,father,kind,GlobalPos.of(o.level().dimension(),mother.family().birthAnchor()))
                     : null;
             boolean newlyPaired=false;
             if(brood!=null)PetPrivileges.voluntaryBrood(brood.id, mother, father);
@@ -840,9 +880,18 @@ final class Courtship {
     /** All initiator entries share one start after allowCourt; receiver entries join that existing round. */
     void beginRound(boolean declined,String releasedGoal) {
         resetAttempt();declinedRound=declined;returning=releasedGoal!=null;
-        if(!declined)initiatorMother=FamilyData.chooseMother(o.entity(),o.target())==o.entity();
+        if(!declined) {
+            initiatorMother=FamilyData.chooseMother(o.entity(),o.target())==o.entity();
+            if(o.canAddStalkWhileCarrying()&&o.target()!=null&&canAffordCarry(o.target()))
+                affordedPeer=o.target().getUUID();
+        }
         if(returning)GameplayLog.event(o.entity(),"family","courtship comeback partner={} distance={} releasedGoal={}",
                 o.target().getUUID(),Math.round(o.entity().distanceTo(o.target())*10)/10.0,releasedGoal);
+    }
+    void beginReceiving() {
+        resetAttempt();
+        if(o.canAddStalkWhileCarrying()&&o.target()!=null&&canAffordCarry(o.target()))
+            affordedPeer=o.target().getUUID();
     }
 
     /** In sight and within reach for the walk back; the court's own contact still needs the touch range. */

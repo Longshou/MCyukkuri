@@ -130,7 +130,6 @@
     "point.along": {"rows": [{"when": {"band": "afraid"}, "face": "afraid"}, {"face": "curious"}]},
     "point.sniff": {"rows": [{"when": {"band": "afraid"}, "face": "afraid"}, {"face": "curious"}]},
     "point.go": {"rows": [{"when": {"band": "afraid"}, "face": "afraid"}, {"when": {"band": "wary"}, "face": "confused_small"}, {"face": "open_smile"}]},
-    "deibu.sulk": {"forms": "deibu", "rows": [{"face": "sulky_loser"}]},
     "hunt.tease": {"forms": "predator", "rows": [{"face": "open_smile"}]},
     "hunt.bite": {"forms": "predator", "rows": [{"face": "biting"}]},
     "hunt.feed": {"forms": "predator", "rows": [{"when": {"band": "fed"}, "face": "satisfied"}, {"face": "open_drool"}]},

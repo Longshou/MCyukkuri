@@ -1271,22 +1271,6 @@
     ],
     "sha256": "396ad21317a0b522971d58cf198143c22607fa5bb82466da37e4cc993e2019d5"
   },
-  "b31b46b047f6ff7b64f2": {
-    "path": "expressions/parts/b31b46b047f6ff7b64f2.png",
-    "size": [
-      15,
-      12
-    ],
-    "sha256": "dc52746f27defa83212a52e2dae10767c25e9fd155f23eabd0a1ee698ce0e967"
-  },
-  "8b28f6334b25729c7823": {
-    "path": "expressions/parts/8b28f6334b25729c7823.png",
-    "size": [
-      14,
-      12
-    ],
-    "sha256": "6e203ca89d971e86d7587c7e549abfb4c05fef808c15acd9c955697a764ce552"
-  },
   "ad0be37f1e3af51a2124": {
     "path": "expressions/parts/ad0be37f1e3af51a2124.png",
     "size": [

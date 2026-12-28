@@ -107,3 +107,4 @@
 - 亲油照顾刚出生的孩子时，孩子只有它的七分之一大，面对面时脸被亲油挡住，玩家哪边都看不清：孩子的反应靠身体演（被舔得翘起、跟着滚、伸长身子要、嚼得一鼓一鼓、蹦一下），脸只补一张；亲油的脸从头到尾看得见，用低头看、舔、抿嘴陪着使劲、放心笑四拍讲清在做什么。
 - 找人时动作先说话，脸跟着动作走（用户 2026-12-27）：左右张望时眼睛不能一直斜向同一边，不然转到另一边就和头相反。要么用看正前方的脸（焦急等待 `anxious_wait`），要么两张左右相反的脸交替（`search_here` `search_there`，更担心时用），眼睛比头先转，换脸落在头开始转的那一刻；时间线写在 `behavior_search_worried`，由 `FamilyLife.lookingRound` 按片段的时间取。
 - 运行时情绪跳变与最短停留（用户 2026-12-28，复盘 `demo-food_table-r2`）：①非紧急演出行／反应在当前脸还没读够 `min_hold` 前不得跨极切到正↔负对立情绪（`FaceRules.blocksCrossPolarityUnderHold`，由 `YukkuriEntity.displaces` 拦下，保护 `hurt`／难吃等刚起拍的脸不被 0.1 秒后到来的喜悦行顶掉）；②`PresentationArbiter` 的反应脸与余韵脸同样不得在疼痛（非交战／捕猎）或 `spicyTicks > 0` 上覆盖 `joy` 笑容（`joyOnDiscomfort`），`FamilyFeeding` 也不在亲油疼痛或受辣时发 `joy.care_accept`／`joy.kin_feed`／`joy.family_share`（免得幼体跟着笑）；③吞咽停留 `LifeMeal.SWALLOW_TICKS` 原为 8 tick（0.4 秒，短于第 1 条的 0.5 秒下限），改为 10 tick。
+- 灵胖只有几张关键脸，两张相邻的通用脸在它身上可能是同一张：连着的一段看着就是不换脸，不用为它另写时间线。会连着显示很久的脸（赌气、嘟囔、憋火）取闭嘴的那张，张大嘴的只给喊出来的那一下；两拍交替的 `chewing`／`mouth_full` 取同一双眼睛，只动嘴。
