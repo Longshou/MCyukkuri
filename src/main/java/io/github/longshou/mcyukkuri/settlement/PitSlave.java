@@ -232,8 +232,8 @@ public final class PitSlave {
         OtherFood result = entity.life().checkOtherFood();
         otherFood.record(result, now);
         OtherFood after = otherFood.state(now);
-        if (before != after) GameplayLog.limited(entity, "forage", "last_resort_cache", 200,
-                "last resort cache {} -> {} result={} nutrition={}", before, after, result, entity.life().nutrition());
+        if (before != after) GameplayLog.limited(entity, "forage", "other_food_cache", 200,
+                "other_food cache {} -> {} result={} nutrition={}", before, after, result, entity.life().nutrition());
     }
     private boolean starvedOfAll() {
         if (!ready() || entity.profile().houseBody() || entity.profile().dangerToYukkuri() || !entity.life().faintForFood()

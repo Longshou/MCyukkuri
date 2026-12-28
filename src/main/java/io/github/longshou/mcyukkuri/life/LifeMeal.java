@@ -105,6 +105,7 @@ final class LifeMeal {
     private Ability sweetFeedback;
     private record CropWarning(UUID guard, int yieldAt) {}
     private CropWarning cropWarning;
+    private boolean ranOffWithMouthful;
     private int dollOfferTicks;
     private PlacedDollEntity dollOfferTarget;
     /** Nutrition above which it wants no more food: the bite that takes it past this leaves it full. */
@@ -405,10 +406,14 @@ final class LifeMeal {
         if (food.isEmpty()) return false;
         occupancy().clear(Purpose.MEAL);
         occupancy().add(Purpose.FORAGE, food);
+        ranOffWithMouthful = true;
         o.interrupt();
         GameplayLog.event(o.entity(), "meal", "runs off with it item={} count={} holder=mouth", food.getItem(), food.getCount());
         return true;
     }
+
+    boolean ranOffWithMouthful() { return ranOffWithMouthful; }
+    void clearRanOffWithMouthful() { ranOffWithMouthful = false; }
 
     void warnedAtCrop(UUID guard) {
         cropWarning = new CropWarning(guard, HungerDrive.cropYieldTick(o.personality().temperament(), mealTicks, swallowTick()));

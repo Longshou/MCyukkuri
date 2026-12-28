@@ -1684,14 +1684,18 @@ public final class YukkuriLife {
             mouth.releaseItems(MouthOccupancy.Purpose.PAPER, 20);
         }
         // A child or homeless body that ran off with a mouthful eats or sets it down once safe again.
-        var trip = entity.forageTrip();
-        if (trip != null && trip.phase() == io.github.longshou.mcyukkuri.settlement.ForageTrip.Phase.NONE
-                && trip.carried() > 0 && task != Task.FOOD_BEG
-                && (!entity.family().adult() || entity.habitat().shelter() == null)
-                && !entity.isPanicking() && !entity.status().reactions().threat().responding()
-                && entity.onGround() && mealTicks() == 0 && !isSleeping()) {
-            if (!beginCarriedMeal(MouthOccupancy.Purpose.FORAGE))
-                mouth.releaseItems(MouthOccupancy.Purpose.FORAGE, 20);
+        if (meal.ranOffWithMouthful()) {
+            var trip = entity.forageTrip();
+            if (trip == null || trip.carried() == 0) meal.clearRanOffWithMouthful();
+            else if (trip.phase() == io.github.longshou.mcyukkuri.settlement.ForageTrip.Phase.NONE
+                    && task != Task.FOOD_BEG
+                    && (!entity.family().adult() || entity.habitat().shelter() == null)
+                    && !entity.isPanicking() && !entity.status().reactions().threat().responding()
+                    && entity.onGround() && mealTicks() == 0 && !isSleeping()) {
+                meal.clearRanOffWithMouthful();
+                if (!beginCarriedMeal(MouthOccupancy.Purpose.FORAGE))
+                    mouth.releaseItems(MouthOccupancy.Purpose.FORAGE, 20);
+            }
         }
         // A stiff body is inert, so nutrition, water, energy, wetness and age wait; the temperature layer alone runs on (it ignores a held or NoAI body).
         if (entity.inert()) { temperature.tick(); return; }
