@@ -277,7 +277,6 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             if(fixed&&tool.equals("BOX"))PropModels.render("iron_enclosure_"+entity.assetId(),1,pose,buffers,packedLight,OverlayTexture.NO_OVERLAY);
             if(fixed&&tool.equals("WRAPPED"))PropModels.render("wrap_sling_"+entity.assetId()+(entity.hasVisibleAccessory()?"":"_bare"),
                     1,pose,buffers,packedLight,OverlayTexture.NO_OVERLAY);
-            if(contact.equals("GRIP"))pose.scale(1.1f,.85f,1.1f);
             // House bodies retain wound mechanics but never show the wounded-skin silhouette.
             boolean open = false;
             if (!entity.profile().houseBody()) {
@@ -417,7 +416,12 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             var mode = PoseBridge.mode(preview, carried || hatLock || braidTransfer || !contact.equals("NONE") || adultPose || entity.pairedContact() && !entity.cheekToCheek(),
                     entity.hurtTicks(), entity.deathTicks(), entity.waterDistressPhase(), entity.getBehaviorId());
             if (mode != PoseBridge.Mode.OFF) PoseNeighbors.collect(source, partialTick, start, pose.last().pose());
-            var toolContact=model.renderLiving(operated||behavior.equals(Behaviors.SLIDE_DOWN)?"idle":action, operated?0:clock, pose, buffer, packedLight, overlay,
+            float squeeze = preview ? 0f : SqueezeClient.pressure(entity, partialTick);
+            WoundRenderer.Contact toolContact;
+            Matrix4f stemRoot = null;
+            model.setSqueeze(SqueezeClient.mode(entity), squeeze);
+            try {
+            toolContact=model.renderLiving(operated||behavior.equals(Behaviors.SLIDE_DOWN)?"idle":action, operated?0:clock, pose, buffer, packedLight, overlay,
                     entity.hasVisibleAccessory(), operated?Behaviors.IDLE:behavior,phaseTicks,entity.visibleHairLoss(),entity,expression,buffers,wallClearance,
                     adultPose,mode,partialTick);
             if (splitLook != null && splitElapsed >= 1.5f) {
@@ -434,7 +438,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             // The stool keeps the clock its body clip is sampled on (YukkuriModel: the action's own clock when the action is that clip), so
             // the server's release at clip tick DROP_TICKS is the tick this prop hands over to the item.
             ToiletPresentation.renderStool(entity,behavior,behavior.equals(action)?clock*20:phaseTicks,pose,buffers,packedLight);
-            var stemRoot=FamilyRenderer.visible(entity)?model.rootPose():null;
+            stemRoot=FamilyRenderer.visible(entity)?model.rootPose():null;
             MomentEmote.mark(entity,expression,model,partialTick,pose,buffers,packedLight,overlay);
             if(entity.hasVisibleAccessory()||entity.hatMotion().equals("HAT_REMOVE")) model.renderBadge(entity.visibleMedal(),pose,buffers,packedLight,overlay);
             if(wear!=0)CareWearRenderer.render(model,wear,pose,buffers,packedLight,overlay);
@@ -449,6 +453,9 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             }
             // The house body is too small for a rope; its lead still ends at the entity's leash offset.
             if(source.isLeashed()&&!entity.profile().houseBody())LeashLoopRenderer.render(model.leashRing(wear),pose,buffers,packedLight,overlay);
+            } finally {
+                model.clearSqueeze();
+            }
             var presentation=LivingPresentation.variants.get(entity.assetId());
             if(!entity.getMouthBodyFood().isEmpty()) {
                 pose.pushPose();

@@ -174,10 +174,15 @@ public final class PlayerHandPoseClient {
             RAISED.put(player.getId(), raised = new Raised());
             raised.at = ageInTicks;
         }
-        if (pose.mode != HandArmMath.Mode.NONE)
+        if (pose.mode != HandArmMath.Mode.NONE) {
+            float partial = ageInTicks - (float) Math.floor(ageInTicks);
+            float squeeze = (pose.mode == HandArmMath.Mode.HOLD || pose.mode == HandArmMath.Mode.SQUEEZE)
+                    && player.level().getEntity(pose.bodyId) instanceof YukkuriEntity body
+                    ? SqueezeClient.pressure(body, partial) : 0f;
             raised.pose = HandArmMath.thirdPerson(pose.mode, pose.worldScale, pose.halfWidth, pose.halfHeight,
                     player.getMainArm() == HumanoidArm.LEFT, player.isCrouching(),
-                    netHeadYawDeg * Mth.DEG_TO_RAD, headPitchDeg * Mth.DEG_TO_RAD, ageInTicks);
+                    netHeadYawDeg * Mth.DEG_TO_RAD, headPitchDeg * Mth.DEG_TO_RAD, ageInTicks, squeeze);
+        }
         raised.share += ((pose.mode == HandArmMath.Mode.NONE ? 0 : 1) - raised.share) * closed(ageInTicks - raised.at);
         raised.at = ageInTicks;
         if (pose.mode == HandArmMath.Mode.NONE && raised.share < .02f) {
@@ -213,14 +218,20 @@ public final class PlayerHandPoseClient {
             step = time < drawnAt || time - drawnAt > 40 ? 40 : time - drawnAt;
             drawnAt = time;
             if (pose.mode != firstMode) {
+                boolean bothInHand = (firstMode == HandArmMath.Mode.HOLD || firstMode == HandArmMath.Mode.SQUEEZE)
+                        && (pose.mode == HandArmMath.Mode.HOLD || pose.mode == HandArmMath.Mode.SQUEEZE);
                 firstMode = pose.mode;
-                firstSince = time;
+                if (!bothInHand) firstSince = time;
             }
         }
         HandArmMath.FirstPersonArm goal = null;
-        if (pose.mode != HandArmMath.Mode.NONE)
+        if (pose.mode != HandArmMath.Mode.NONE) {
+            float squeeze = (pose.mode == HandArmMath.Mode.HOLD || pose.mode == HandArmMath.Mode.SQUEEZE)
+                    && mc.level.getEntity(pose.bodyId) instanceof YukkuriEntity body
+                    ? SqueezeClient.pressure(body, partialTick) : 0f;
             for (var each : HandArmMath.firstPerson(pose.mode, pose.worldScale, leftMain, handsAt(mc, pose, partialTick),
-                    pose.halfWidth, pose.halfHeight, time)) if (each.right() == right) goal = each;
+                    pose.halfWidth, pose.halfHeight, time, squeeze)) if (each.right() == right) goal = each;
+        }
         if (goal == null && !arm.away) return;
         if (!(mc.getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer renderer)) return;
         var stack = event.getItemStack();

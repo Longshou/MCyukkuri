@@ -4696,3 +4696,85 @@ add('hand_point', 'meadow', '指路与手臂：停稳一秒才认、教看手势
                        r'\[command\][^\n]*point lowered -> STAY ',
                        r'\[command\][^\n]*ended kind=STAY reason=released '],
                forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled\b']))
+
+# ====================================================================================================== squeeze by age & ground roll (MD-74)
+_sr_baby = _uuid_text('squeeze_roll', 'baby')
+_sr_teen = _uuid_text('squeeze_roll', 'teen')
+_sr_grown = _uuid_text('squeeze_roll', 'grown')
+
+_sr_cmds = [
+    (1, 'yukkuri scenario tool_operator enter'),
+    *_owner_assign('sr_baby', 'sr_teen', 'sr_grown'),
+    # Operator stands at (-1.5, 0.5, 0) facing east (+X) in front of the fixed south-side camera.
+    (10, 'execute positioned ~-1.5 ~0.5 ~0 run yukkuri scenario tool_operator move'),
+    (12, f'yukkuri scenario tool_operator look {sel("sr_grown")}'),
+    # Phase 1: baby (<0.42, one hand grip: pressed top & bottom, bulging left & right), press, hold, let go (spring rebound).
+    (25, f'yukkuri scenario care_click {sel("sr_baby")} lift'),
+    (45, f'yukkuri scenario care_click {sel("sr_baby")} hand_squeeze'),
+    (85, f'yukkuri scenario care_click {sel("sr_baby")} hand_ease'),
+    (120, 'execute positioned ~-0.3 ~0.5 ~-1.4 run yukkuri scenario tool_operator look_pos'),
+    (125, f'yukkuri scenario care_click {sel("sr_baby")} release'),
+    # Phase 2: half-grown (>=0.42, two hands clamp: pressed left & right, bulging top & bottom), press, hold, let go.
+    (150, f'yukkuri scenario tool_operator look {sel("sr_teen")}'),
+    (155, f'yukkuri scenario care_click {sel("sr_teen")} lift'),
+    (175, f'yukkuri scenario care_click {sel("sr_teen")} hand_squeeze'),
+    (215, f'yukkuri scenario care_click {sel("sr_teen")} hand_ease'),
+    (250, 'execute positioned ~-0.3 ~0.5 ~1.4 run yukkuri scenario tool_operator look_pos'),
+    (255, f'yukkuri scenario care_click {sel("sr_teen")} release'),
+    # Phase 3: grown Marisa with hat (>=0.42, two hands clamp: body, face, hair and hat deform together), press, hold, let go.
+    (280, f'yukkuri scenario tool_operator look {sel("sr_grown")}'),
+    (285, f'yukkuri scenario care_click {sel("sr_grown")} lift'),
+    (305, f'yukkuri scenario care_click {sel("sr_grown")} hand_squeeze'),
+    (345, f'yukkuri scenario care_click {sel("sr_grown")} hand_ease'),
+    (380, 'execute positioned ~-0.3 ~0.5 ~0 run yukkuri scenario tool_operator look_pos'),
+    (385, f'yukkuri scenario care_click {sel("sr_grown")} release'),
+    # Phase 4: lay grown Marisa on her back on the slab platform, pause so supine shows clearly, then push-roll via wheel_lay_down
+    # down the slab drop toward the 1-block stone brick wall at x=3, stopping without climbing or slipping and righting upright.
+    (425, 'execute positioned ~-1.5 ~0.5 ~0 run yukkuri scenario tool_operator move'),
+    (430, f'yukkuri scenario tool_operator look {sel("sr_grown")}'),
+    (435, f'yukkuri scenario care_click {sel("sr_grown")} lay_down'),
+    (465, f'yukkuri scenario care_click {sel("sr_grown")} wheel_lay_down'),
+    (560, 'yukkuri scenario tool_operator leave'),
+]
+
+
+def _squeeze_roll_check(window):
+    for label, uid_text in (('baby', _sr_baby), ('teen', _sr_teen), ('grown', _sr_grown)):
+        if not re.search(rf'\[interaction\][^\n]*uuid={uid_text} [^\n]*squeeze started;', window):
+            return f'{label} must enter GRIP squeeze'
+        if not re.search(rf'\[interaction\][^\n]*uuid={uid_text} [^\n]*squeeze eased;', window):
+            return f'{label} must ease out of GRIP squeeze for spring rebound'
+        if not re.search(rf'\[interaction\][^\n]*uuid={uid_text} [^\n]*let go;', window):
+            return f'{label} must be released cleanly'
+    if not re.search(rf'\[interaction\][^\n]*uuid={_sr_grown} [^\n]*roll started; [^\n]*from_supine=true [^\n]*start_angle=90\b', window):
+        return 'grown Marisa must hand over from SUPINE into ROLL at start_angle=90 with zero snap'
+    m = re.search(rf'\[motor\][^\n]*uuid={_sr_grown} [^\n]*operation roll settled reason=upright ticks=(\d+) angle=(-?\d+) turns=([-\d.]+)', window)
+    if not m:
+        return 'grown Marisa roll must settle upright through BodyRoll'
+    end_angle = int(m.group(2))
+    if abs(end_angle) % 360 != 0 or abs(float(m.group(3))) < 0.9:
+        return f'roll must complete at least ~1 turn and finish upright at a multiple of 360, got angle={end_angle} turns={m.group(3)}'
+    return None
+
+
+add('squeeze_roll', 'meadow', '按体型捏形变与按倒推滚：幼体上下握、亚成成体左右夹、滚过台阶抵墙翻正', '捏的形变与推滚',
+    '镜头固定在侧面：依次把赤油（单手握紧：上下压、左右鼓）、亚成（双手夹紧：左右压、上下鼓）与戴帽成体魔理沙（双手夹紧，帽子随头部一起形变）拿起，'
+    '按住左键捏住再松开看弹回与余痕。最后把魔理沙放倒在石板台上，再选「滚动」推着她顺着台阶滚向石砖墙，看她不打滑、不爬墙、停下后自己翻正。',
+    '约半分钟', [
+        box(-3, -1, -3, 4, -1, 3, 'minecraft:smooth_stone'),
+        box(-2, 0, -2, 0, 0, 2, 'minecraft:smooth_stone_slab[type=bottom]'),
+        box(3, 0, -1, 3, 0, 1, 'minecraft:stone_bricks'),
+        yk('reimu', -0.3, -1.4, 'sr_baby', dy=0.5, uuid=uid('squeeze_roll', 'baby'), stage='baby', label='幼体·上下握', lead=True, yaw=90,
+           boldness=60, attachment=90, intelligence=60, self_control=80, extra=_CALM),
+        yk('reimu', -0.3, 1.4, 'sr_teen', dy=0.5, uuid=uid('squeeze_roll', 'teen'), stage='teen', label='半大·左右夹', yaw=90,
+           boldness=60, attachment=90, intelligence=60, self_control=80, extra=_CALM),
+        yk('marisa', -0.3, 0.0, 'sr_grown', dy=0.5, uuid=uid('squeeze_roll', 'grown'), stage='adult', label='成体·夹与滚', yaw=90,
+           boldness=60, attachment=90, intelligence=60, self_control=80, extra=_CALM),
+        *own('sr_baby'), *own('sr_teen'), *own('sr_grown')],
+    env=DAY, vantage=(0.4, 3.0, 180, 10, 1.25),
+    smoke=dict(ticks=580, commands=_sr_cmds, verify=_squeeze_roll_check,
+               expect=[r'\[interaction\][^\n]*squeeze started;',
+                       r'\[interaction\][^\n]*squeeze eased;',
+                       r'\[interaction\][^\n]*roll started; [^\n]*from_supine=true [^\n]*start_angle=90\b',
+                       r'\[motor\][^\n]*operation roll settled reason=upright '],
+               forbid=[r'\[body\][^\n]* invariant\b', r'\[body\][^\n]* death settled\b']))

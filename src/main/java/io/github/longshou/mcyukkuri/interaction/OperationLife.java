@@ -91,6 +91,7 @@ import net.minecraft.world.phys.Vec3;
 public final class OperationLife {
     public enum Pose { NONE, LIFT, GRIP, SLIDE, RUB, ROLL, SUPINE, PIN, FIXED, WRAPPED, HOOK, RUMP, VIBRATE, BOX, ASSIST, HAT_REMOVE, HAT_RETURN }
     private static final int BOX_BEAT = 80, ROTOR_PLEA = 100;
+    private static final int ROLL_TICKS = 60;
     /** The hand lifting the hat off (or setting it back), the length of the old free-body hat pose. */
     private static final int HAT_TICKS = 21;
     /** Staged accessory removal: while gripped, approach (shrink/struggle) then lift off, totalling HAT_TICKS; unheld lifts immediately. */
@@ -155,6 +156,8 @@ public final class OperationLife {
     private long weighedAt, beatAt;
     private OperationRoll rollAction;
     private boolean rollStarted;
+    private float rollHeading;
+    private int rollSign = 1;
     private final MotorOwner rollOwner = new MotorOwner() {
         @Override public String ownerId() { return OperationRoll.ID; }
         @Override public boolean active() { return pose == Pose.ROLL; }
@@ -189,13 +192,35 @@ public final class OperationLife {
     public void driveRoll(){
         if(pose!=Pose.ROLL||rollStarted||!(entity.level() instanceof ServerLevel))return;
         if(!(loadedOperator() instanceof LivingEntity actor))return;
-        var candidate=new OperationRoll(actor);
+        var candidate=new OperationRoll(actor, rollHeading, rollSign);
         if(entity.motor().run(rollOwner,candidate)){
             rollAction=candidate;
             rollStarted=true;
         }else if(!entity.motor().refusedBusy()){
             end("motor_refused");
         }
+    }
+    private void startOperationRoll(LivingEntity actor, boolean fromSupine) {
+        var push = entity.position().subtract(actor.position()).multiply(1, 0, 1);
+        if (push.lengthSqr() < 1e-6) push = actor.getLookAngle().multiply(1, 0, 1);
+        if (push.lengthSqr() < 1e-6) push = new Vec3(0, 0, 1);
+        push = push.normalize();
+        if (fromSupine) {
+            float supineYaw = BodyRollMath.wrapDegrees(entity.bodyYaw() + 180f);
+            double rad = Math.toRadians(supineYaw);
+            double dot = push.x * -Math.sin(rad) + push.z * Math.cos(rad);
+            rollHeading = supineYaw;
+            rollSign = dot >= 0 ? 1 : -1;
+            turn = 90f;
+        } else {
+            rollHeading = BodyRollMath.headingYaw(push.x, push.z);
+            rollSign = 1;
+            turn = 0f;
+        }
+        entity.component(YukkuriComponents.BODY_ROLL).startOperationRoll(rollHeading, turn);
+        entity.syncOperation(Pose.ROLL.name(), turn);
+        GameplayLog.event(entity, "interaction", "roll started; actor={} from_supine={} heading={} sign={} start_angle={}",
+                actor.getUUID(), fromSupine, Math.round(rollHeading), rollSign, Math.round(turn));
     }
     /** On its back in this player's hold (laid down, or lying on its command): the one hold a roll may take over (the wheel's 滚动·放倒 item). */
     public boolean laidOutBy(Player player){return pose==Pose.SUPINE&&table==null&&player.getUUID().equals(operator);}
@@ -537,9 +562,12 @@ public final class OperationLife {
                 yield true;
             }
             case ROLL -> {
-                // A pet already laid out on its back by this player is rolled from there: the hold hands over to the roll.
-                if(laidOutBy(player))end("rolled");
-                yield begin(player,Pose.ROLL,50,null);
+                // A pet already laid out on its back by this player is rolled from there: the hold hands over with zero angular snap.
+                boolean fromSupine = laidOutBy(player);
+                if (fromSupine) end("rolled");
+                if (!begin(player, Pose.ROLL, ROLL_TICKS, null)) yield false;
+                startOperationRoll(player, fromSupine);
+                yield true;
             }
             case LAY_DOWN -> begin(player,Pose.SUPINE,OperationRules.UNTIL_LET_GO,null);
             case LIE_COMMAND -> begin(player,Pose.SUPINE,80,null);
@@ -871,6 +899,7 @@ public final class OperationLife {
         }
         if(!(loadedOperator() instanceof LivingEntity actor)
                 ||(inHand()?InteractionDispatch.rangeRefusal(actor,entity,InteractionDispatch.TOOL_REACH)
+                        :pose==Pose.ROLL?InteractionDispatch.rangeRefusal(actor,entity,InteractionDispatch.TOOL_REACH*2)
                         :InteractionDispatch.reachRefusal(actor,entity,InteractionDispatch.TOOL_REACH))!=null){end("operator_unreachable");return;}
         // A hand that holds a body carries it through water and fire too: where it goes is the player's doing.
         if(!inHand()&&(entity.isInWaterOrBubble()||entity.isOnFire())){end("danger");return;}
@@ -967,20 +996,32 @@ public final class OperationLife {
         }else if(pose==Pose.RUMP){
             Motor.face(entity, actor.getYRot());
         }
-        double moved=entity.position().subtract(last).horizontalDistance();
+        var deltaVec = entity.position().subtract(last);
+        double moved = deltaVec.horizontalDistance();
         // Neither still restraint nor suspension causes ground abrasion. Large loads/teleports are excluded.
-        if((pose==Pose.ROLL||pose==Pose.SLIDE)&&entity.onGround()&&moved<.5){
-            float delta=BodyRollMath.groundRollDelta(moved,entity.getBbWidth());
-            if(pose==Pose.ROLL){
-                var dir=entity.position().subtract(last).multiply(1,0,1);
-                if(dir.lengthSqr()<1e-6)dir=entity.position().subtract(actor.position()).multiply(1,0,1);
-                float heading=dir.lengthSqr()>1e-6?BodyRollMath.headingYaw(dir.x,dir.z):actor.getYRot();
-                var bodyRoll=entity.component(YukkuriComponents.BODY_ROLL);
-                bodyRoll.driveOperationRoll(heading,delta,true);
-                turn=bodyRoll.angle();
-            }else{
-                turn+=delta;
+        if (pose == Pose.ROLL && moved < .5) {
+            var bodyRoll = entity.component(YukkuriComponents.BODY_ROLL);
+            if (entity.onGround()) {
+                double rad = Math.toRadians(rollHeading);
+                double signedHoriz = (deltaVec.x * -Math.sin(rad) + deltaVec.z * Math.cos(rad)) * rollSign;
+                double arc = BodyRollMath.slopeArcDistance(signedHoriz, deltaVec.y);
+                float diam = BodyRollMath.effectiveDiameter(entity.getBbWidth(), entity.getBbHeight());
+                float delta = BodyRollMath.signedGroundRollDelta(arc, diam) * rollSign;
+                bodyRoll.driveOperationRoll(rollHeading, delta, true);
+                var floor = Facilities.floorPosition(entity);
+                if (Custody.harmRefusal(actor, entity, floor) != null || InteractionDispatch.contactRefusal(entity) != null) {
+                    abrasion = 0;
+                } else {
+                    abrasion += Math.abs(arc) * Facilities.roughness(entity.level().getBlockState(floor));
+                    if (abrasion >= 1.5f) { abrasion -= 1.5f; strike(actor, 1, WoundShape.ABRASION); }
+                }
+            } else {
+                bodyRoll.driveOperationRoll(rollHeading, 0f, false);
             }
+            turn = bodyRoll.angle();
+        } else if (pose == Pose.SLIDE && entity.onGround() && moved < .5) {
+            float delta = BodyRollMath.groundRollDelta(moved, entity.getBbWidth());
+            turn += delta;
             var floor = Facilities.floorPosition(entity);
             if (Custody.harmRefusal(actor, entity, floor) != null || InteractionDispatch.contactRefusal(entity) != null) {
                 abrasion = 0;

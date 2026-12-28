@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.interaction;
 
+import io.github.longshou.mcyukkuri.pose.SqueezeDeform;
 import java.util.List;
 
 /**
@@ -11,7 +12,7 @@ public final class HandArmMath {
     public enum Mode { NONE, HOLD, SQUEEZE, POINT, BECKON }
 
     /** World render scale ({@code growthScale * getScale}) below which one hand carries or squeezes the body comfortably. */
-    public static final double ONE_HAND_SCALE = 0.42;
+    public static final double ONE_HAND_SCALE = SqueezeDeform.TWO_HAND_SCALE;
     /** Vanilla {@code PlayerRenderer} scale factor (15 / 16). */
     public static final float PLAYER_SCALE = 0.9375f;
     /** Distance from a vanilla PlayerModel arm pivot to its wrist tip in model blocks (10 / 16). */
@@ -106,21 +107,38 @@ public final class HandArmMath {
         return new HeldOffset(0f, shY + ry, rz, f, dyC, gripBack, true);
     }
 
+    private static float smooth(float x, float a, float b) {
+        float t = clamp((x - a) / (b - a), 0f, 1f);
+        return t * t * (3f - 2f * t);
+    }
+
+    private static float lerp(float a, float b, float t) { return a + (b - a) * t; }
+
     /** Contact point in head frame (+X right, +Y up, +Z forward) relative to the operator's eye position. */
     public static Vec heldContact(Mode mode, float halfWidth, float halfHeight, float pitchRad,
             double worldScale, boolean leftMain, boolean crouching, boolean rightArm, float ageInTicks) {
+        return heldContact(mode, halfWidth, halfHeight, pitchRad, worldScale, leftMain, crouching, rightArm, ageInTicks,
+                mode == Mode.SQUEEZE ? 1f : 0f);
+    }
+
+    /** Contact point following the deformed skin from {@link SqueezeDeform} at {@code squeezePressure} ({@code [-0.3, 1.08]}). */
+    public static Vec heldContact(Mode mode, float halfWidth, float halfHeight, float pitchRad,
+            double worldScale, boolean leftMain, boolean crouching, boolean rightArm, float ageInTicks, float squeezePressure) {
         var off = heldBodyOffset(halfWidth, halfHeight, pitchRad, worldScale, leftMain, crouching);
         float shY = shoulderOffsetY(crouching);
         float pFollow = pitchFollow(pitchRad);
         float cosP = (float) Math.cos(pFollow);
         float sinP = (float) Math.sin(pFollow);
-        float squeeze = mode == Mode.SQUEEZE ? 0.015f + (float) Math.sin(ageInTicks * 0.9f) * 0.010f : 0f;
+        float p = squeezePressure;
+        float armHalfWorld = ARM_HALF * PLAYER_SCALE;
         if (!off.twoHands()) {
-            float ry = off.shoulderRelY() - halfHeight * 0.65f + squeeze;
+            float ry = off.shoulderRelY() + (p == 0f ? -halfHeight * 0.65f : SqueezeDeform.gripBottomOffsetY(p, halfHeight) - armHalfWorld * 0.5f);
             return new Vec(off.x(), shY + ry * cosP - off.forward() * sinP, ry * sinP + off.forward() * cosP);
         }
         float side = rightArm ? 1f : -1f;
-        float tx = side * Math.max(0.02f, Math.min(halfWidth * 0.95f, 0.52f) - squeeze);
+        float flank = p == 0f ? Math.min(halfWidth * 0.95f, 0.52f)
+                : Math.min(SqueezeDeform.clampContactHalfWidth(p, halfWidth, halfHeight, armHalfWorld) + armHalfWorld, 0.52f);
+        float tx = side * Math.max(0.02f, flank);
         float gripF = off.forward() - off.gripBack();
         float ry = off.shoulderRelY();
         return new Vec(tx, shY + ry * cosP - gripF * sinP, ry * sinP + gripF * cosP);
@@ -158,6 +176,12 @@ public final class HandArmMath {
 
     public static ThirdPerson thirdPerson(Mode mode, double worldScale, float halfWidth, float halfHeight,
             boolean leftMain, boolean crouching, float headYawRad, float headPitchRad, float ageInTicks) {
+        return thirdPerson(mode, worldScale, halfWidth, halfHeight, leftMain, crouching, headYawRad, headPitchRad, ageInTicks,
+                mode == Mode.SQUEEZE ? 1f : 0f);
+    }
+
+    public static ThirdPerson thirdPerson(Mode mode, double worldScale, float halfWidth, float halfHeight,
+            boolean leftMain, boolean crouching, float headYawRad, float headPitchRad, float ageInTicks, float squeezePressure) {
         if (mode == Mode.NONE) return ThirdPerson.NONE;
         if (mode == Mode.BECKON) {
             var arm = new ArmAngles(true, -2.25f + (float) Math.sin(ageInTicks * WAVE_RATE) * 0.28f, (leftMain ? 1 : -1) * 0.12f, 0f);
@@ -171,12 +195,12 @@ public final class HandArmMath {
         }
         if (!twoHands(mode, worldScale)) {
             boolean right = !leftMain;
-            var contact = heldContact(mode, halfWidth, halfHeight, headPitchRad, worldScale, leftMain, crouching, right, ageInTicks);
+            var contact = heldContact(mode, halfWidth, halfHeight, headPitchRad, worldScale, leftMain, crouching, right, ageInTicks, squeezePressure);
             var arm = solveArm(right, crouching, rotateHeadToTorso(contact, headYawRad));
             return right ? new ThirdPerson(arm, ArmAngles.OFF) : new ThirdPerson(ArmAngles.OFF, arm);
         }
-        var rightTarget = heldContact(mode, halfWidth, halfHeight, headPitchRad, worldScale, leftMain, crouching, true, ageInTicks);
-        var leftTarget = heldContact(mode, halfWidth, halfHeight, headPitchRad, worldScale, leftMain, crouching, false, ageInTicks);
+        var rightTarget = heldContact(mode, halfWidth, halfHeight, headPitchRad, worldScale, leftMain, crouching, true, ageInTicks, squeezePressure);
+        var leftTarget = heldContact(mode, halfWidth, halfHeight, headPitchRad, worldScale, leftMain, crouching, false, ageInTicks, squeezePressure);
         return new ThirdPerson(
                 solveArm(true, crouching, rotateHeadToTorso(rightTarget, headYawRad)),
                 solveArm(false, crouching, rotateHeadToTorso(leftTarget, headYawRad)));
@@ -196,6 +220,13 @@ public final class HandArmMath {
      */
     public static List<FirstPersonArm> firstPerson(Mode mode, double worldScale, boolean leftMain,
             Vec heldCamCenter, float halfWidth, float halfHeight, float ageInTicks) {
+        return firstPerson(mode, worldScale, leftMain, heldCamCenter, halfWidth, halfHeight, ageInTicks,
+                mode == Mode.SQUEEZE ? 1f : 0f);
+    }
+
+    /** First-person arm pose meeting the deformed skin from {@link SqueezeDeform} with zero arm piercing at any {@code squeezePressure}. */
+    public static List<FirstPersonArm> firstPerson(Mode mode, double worldScale, boolean leftMain,
+            Vec heldCamCenter, float halfWidth, float halfHeight, float ageInTicks, float squeezePressure) {
         if (mode == Mode.NONE) return List.of();
         float side = leftMain ? -1f : 1f;
         if (mode == Mode.POINT) {
@@ -210,20 +241,21 @@ public final class HandArmMath {
             return List.of(aim(!leftMain, new Vec(side * 0.44f, -0.66f, 0.05f),
                     new Vec(side * 0.40f, -0.12f + (float) Math.sin(wave) * 0.09f, -0.72f + (float) Math.cos(wave) * 0.05f)));
         }
-        boolean squeeze = mode == Mode.SQUEEZE;
-        float press = squeeze ? 0.015f + (float) Math.sin(ageInTicks * 0.9f) * 0.012f : 0f;
+        float p = squeezePressure;
         float cz = Math.min(heldCamCenter.z, -0.45f);
         if (!twoHands(mode, worldScale)) {
             float s = leftMain ? -1f : 1f;
-            // It sits on the closed hand; its face is square to the eyes and the arm stays below it.
-            var target = new Vec(heldCamCenter.x, heldCamCenter.y - halfHeight * (squeeze ? 0.75f : 0.95f) - ARM_HALF + press, cz);
+            // It sits on the closed hand; its face is square to the eyes and the arm tracks the warped belly bottom.
+            float bottomOffset = SqueezeDeform.gripBottomOffsetY(p, halfHeight);
+            var target = new Vec(heldCamCenter.x, heldCamCenter.y + bottomOffset - ARM_HALF - 0.005f, cz);
             return List.of(aim(!leftMain, new Vec(s * 0.42f, -0.45f, -0.18f), target));
         }
-        // Held it is carried from below at its two sides, squeezed it is pressed between the hands at half its height.
-        // They reach its flanks as far forward as its face, so they lie beside it for the eye and not across it.
+        // Held it is carried from below at its two sides; as pressure builds it rises to clamp the cheeks at body centre,
+        // staying flush outside the deformed flank across the arm's thickness (matching hand-sketch-1227/engine.js).
         float near = Math.min(cz + halfWidth * 0.9f, -0.45f);
-        float sideOffset = halfWidth * (squeeze ? 0.90f : 1f) + ARM_HALF - press;
-        float ty = heldCamCenter.y - halfHeight * (squeeze ? 0.10f : 0.60f);
+        float sideOffset = SqueezeDeform.clampContactHalfWidth(p, halfWidth, halfHeight, ARM_HALF) + ARM_HALF + 0.005f;
+        float rise = smooth(p, 0.02f, 0.30f);
+        float ty = heldCamCenter.y - halfHeight * lerp(0.60f, 0.0f, rise);
         return List.of(
                 aim(true, new Vec(0.48f, -0.42f, -0.18f), new Vec(heldCamCenter.x + sideOffset, ty, near)),
                 aim(false, new Vec(-0.48f, -0.42f, -0.18f), new Vec(heldCamCenter.x - sideOffset, ty, near)));

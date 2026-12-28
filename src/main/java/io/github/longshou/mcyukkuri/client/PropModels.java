@@ -24,6 +24,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 import org.joml.Matrix4f;
 import com.google.gson.JsonArray;
+import io.github.longshou.mcyukkuri.pose.SqueezeDeform;
 import io.github.longshou.mcyukkuri.pose.check.PoseGeometry;
 
 /** Static triangle props use the same eight-float layout as the authoring exports. */
@@ -323,6 +324,76 @@ public final class PropModels {
     }
     private static void renderPiece(String name,int units,PoseStack pose,MultiBufferSource buffers,int light,int overlay,int side,int layers,ResourceLocation look){
         renderPiece(name,units,pose,buffers,light,overlay,side,layers,look,null,0);
+    }
+    /** Renders a static or damaged hat prop transformed into entity model units and warped through the shared {@link SqueezeDeform#warp}. */
+    static void renderWarped(String name,int units,int level,Matrix4f crownToModel,PoseStack baseStack,MultiBufferSource buffers,
+                             int light,int overlay,SqueezeDeform.Mode mode,float pressure,SqueezeDeform.Frame frame){
+        Model model=models.get(name);
+        if(model==null){if(MISSING_LOGGED.add(name))LogUtils.getLogger().error("[render] Missing prop model, not drawn: {}",name);return;}
+        String broken=level>0?broken(name,level):null;
+        if(broken!=null){model=models.get(broken);if(model==null)return;}
+        var transform=baseStack.last();
+        var poseMat=transform.pose();
+        var a=new Vector3f();var b=new Vector3f();var c=new Vector3f();var d=new Vector3f();
+        var e1=new Vector3f();var e2=new Vector3f();var n=new Vector3f();
+        if(level>0&&broken==null){
+            var baked=bakedHat(model,level);
+            for(int partIndex=0;partIndex<model.parts.length;partIndex++){
+                float[] cloth=baked.clothByPart[partIndex];
+                if(cloth.length==0)continue;
+                var part=model.parts[partIndex];
+                var consumer=buffers.getBuffer(part.renderType);
+                for(int i=0;i<cloth.length;i+=32){
+                    SqueezeDeform.warp(mode,pressure,frame,crownToModel.transformPosition(a.set(cloth[i]*16f,cloth[i+1]*16f,cloth[i+2]*16f)));
+                    SqueezeDeform.warp(mode,pressure,frame,crownToModel.transformPosition(b.set(cloth[i+8]*16f,cloth[i+9]*16f,cloth[i+10]*16f)));
+                    SqueezeDeform.warp(mode,pressure,frame,crownToModel.transformPosition(c.set(cloth[i+16]*16f,cloth[i+17]*16f,cloth[i+18]*16f)));
+                    e1.set(b).sub(a);e2.set(c).sub(a);n.set(e1).cross(e2);
+                    if(n.lengthSquared()<1e-16f)continue;
+                    n.normalize();
+                    consumer.addVertex(poseMat,a.x/16f,a.y/16f,a.z/16f).setColor(part.red,part.green,part.blue,255).setUv(cloth[i+3],cloth[i+4]).setOverlay(overlay).setLight(light).setNormal(transform,n.x,n.y,n.z);
+                    consumer.addVertex(poseMat,b.x/16f,b.y/16f,b.z/16f).setColor(part.red,part.green,part.blue,255).setUv(cloth[i+11],cloth[i+12]).setOverlay(overlay).setLight(light).setNormal(transform,n.x,n.y,n.z);
+                    consumer.addVertex(poseMat,c.x/16f,c.y/16f,c.z/16f).setColor(part.red,part.green,part.blue,255).setUv(cloth[i+19],cloth[i+20]).setOverlay(overlay).setLight(light).setNormal(transform,n.x,n.y,n.z);
+                    consumer.addVertex(poseMat,c.x/16f,c.y/16f,c.z/16f).setColor(part.red,part.green,part.blue,255).setUv(cloth[i+27],cloth[i+28]).setOverlay(overlay).setLight(light).setNormal(transform,n.x,n.y,n.z);
+                }
+            }
+            if(baked.capCount==0)return;
+            var caps=buffers.getBuffer(RenderType.entityCutoutNoCull(HatDamageFaces.INNER_TEXTURE));
+            float[] cf=baked.capFloats;int[] cc=baked.capColors;
+            for(int cap=0;cap<baked.capCount;cap++){
+                int f=cap*FLOATS_PER_CAP,color=cc[cap];
+                SqueezeDeform.warp(mode,pressure,frame,crownToModel.transformPosition(a.set(cf[f]*16f,cf[f+1]*16f,cf[f+2]*16f)));
+                SqueezeDeform.warp(mode,pressure,frame,crownToModel.transformPosition(b.set(cf[f+3]*16f,cf[f+4]*16f,cf[f+5]*16f)));
+                SqueezeDeform.warp(mode,pressure,frame,crownToModel.transformPosition(c.set(cf[f+6]*16f,cf[f+7]*16f,cf[f+8]*16f)));
+                SqueezeDeform.warp(mode,pressure,frame,crownToModel.transformPosition(d.set(cf[f+9]*16f,cf[f+10]*16f,cf[f+11]*16f)));
+                e1.set(b).sub(a);e2.set(c).sub(a);n.set(e1).cross(e2);
+                if(n.lengthSquared()<1e-16f)continue;
+                n.normalize();
+                int r=color>>16&255,g=color>>8&255,bl=color&255;
+                for(int[] tri:CAP_TRIANGLES)for(int corner=0;corner<4;corner++){
+                    var pt=switch(tri[Math.min(corner,2)]){case 0->a;case 1->b;case 2->c;default->d;};
+                    caps.addVertex(poseMat,pt.x/16f,pt.y/16f,pt.z/16f).setColor(r,g,bl,255).setUv(.5f,.5f).setOverlay(overlay).setLight(light).setNormal(transform,n.x,n.y,n.z);
+                }
+            }
+            return;
+        }
+        var v=model.vertices;
+        for(var part:model.parts){
+            if(part.unit>units)continue;
+            var consumer=buffers.getBuffer(part.renderType);
+            for(int first=part.start;first<part.start+part.count;first+=3){
+                int i0=first*8,i1=(first+1)*8,i2=(first+2)*8;
+                SqueezeDeform.warp(mode,pressure,frame,crownToModel.transformPosition(a.set(v[i0],v[i0+1],v[i0+2])));
+                SqueezeDeform.warp(mode,pressure,frame,crownToModel.transformPosition(b.set(v[i1],v[i1+1],v[i1+2])));
+                SqueezeDeform.warp(mode,pressure,frame,crownToModel.transformPosition(c.set(v[i2],v[i2+1],v[i2+2])));
+                e1.set(b).sub(a);e2.set(c).sub(a);n.set(e1).cross(e2);
+                if(n.lengthSquared()<1e-16f)continue;
+                n.normalize();
+                consumer.addVertex(poseMat,a.x/16f,a.y/16f,a.z/16f).setColor(part.red,part.green,part.blue,255).setUv(v[i0+3],v[i0+4]).setOverlay(overlay).setLight(light).setNormal(transform,n.x,n.y,n.z);
+                consumer.addVertex(poseMat,b.x/16f,b.y/16f,b.z/16f).setColor(part.red,part.green,part.blue,255).setUv(v[i1+3],v[i1+4]).setOverlay(overlay).setLight(light).setNormal(transform,n.x,n.y,n.z);
+                consumer.addVertex(poseMat,c.x/16f,c.y/16f,c.z/16f).setColor(part.red,part.green,part.blue,255).setUv(v[i2+3],v[i2+4]).setOverlay(overlay).setLight(light).setNormal(transform,n.x,n.y,n.z);
+                consumer.addVertex(poseMat,c.x/16f,c.y/16f,c.z/16f).setColor(part.red,part.green,part.blue,255).setUv(v[i2+3],v[i2+4]).setOverlay(overlay).setLight(light).setNormal(transform,n.x,n.y,n.z);
+            }
+        }
     }
     private static void renderPiece(String name,int units,PoseStack pose,MultiBufferSource buffers,int light,int overlay,int side,int layers,
                                     ResourceLocation look,String shiftedPart,float dy){

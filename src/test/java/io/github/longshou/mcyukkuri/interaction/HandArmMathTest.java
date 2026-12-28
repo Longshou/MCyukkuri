@@ -143,4 +143,22 @@ final class HandArmMathTest {
         assertTrue(Math.abs(a.pivotY() - b.pivotY()) > 0.01f, "waves");
         assertTrue(HandArmMath.thirdPerson(HandArmMath.Mode.BECKON, 1.0, 0f, 0f, false, false, 0f, 0f, 0f).right().xRot() < -1.8f);
     }
+
+    @Test void firstPersonArmsClearDeformedSkinAcrossAllPressures() {
+        var held = new HandArmMath.Vec(0f, -0.45f, -0.65f);
+        float half = 2f / 16f;
+        for (float p : new float[]{-0.3f, 0f, 0.35f, 0.7f, 1f, 1.08f}) {
+            // Baby (grip): arm top stays under deformed belly bottom.
+            var one = HandArmMath.firstPerson(HandArmMath.Mode.SQUEEZE, 0.26, false, held, 0.10f, 0.085f, 0f, p).get(0);
+            float armTop = one.pivotY() + one.dirY() * HandArmMath.ARM_TIP_BLOCKS + half;
+            float skinBottom = held.y() + io.github.longshou.mcyukkuri.pose.SqueezeDeform.gripBottomOffsetY(p, 0.085f);
+            assertTrue(armTop <= skinBottom, "baby belly pierced arm at p=" + p);
+
+            // Grown (clamp): arm inner face stays outside deformed flank across the arm thickness.
+            var two = HandArmMath.firstPerson(HandArmMath.Mode.SQUEEZE, 1.0, false, held, 0.375f, 0.325f, 0f, p);
+            float rightInner = two.get(0).pivotX() + two.get(0).dirX() * HandArmMath.ARM_TIP_BLOCKS - half;
+            float skinOuter = io.github.longshou.mcyukkuri.pose.SqueezeDeform.clampContactHalfWidth(p, 0.375f, 0.325f, half);
+            assertTrue(rightInner >= skinOuter, "grown cheek pierced arm at p=" + p);
+        }
+    }
 }

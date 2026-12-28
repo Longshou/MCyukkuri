@@ -28,7 +28,6 @@ public final class WoundPlacement {
     }
     public static Matrix4f transform(YukkuriEntity e){float scale=e.getScale()*e.growthScale();var m=new Matrix4f().rotateY((float)Math.toRadians(180-bodyYaw(e))).scale(scale);
         if(angle(e)!=0)m.translate(0,lift(e),e.contactPose().equals("FIXED")?tableDepth(e.assetId()):0).rotateX((float)Math.toRadians(angle(e)));
-        if(e.contactPose().equals("GRIP"))m.scale(1.1f,.85f,1.1f);
         boolean open=!e.profile().houseBody()&&e.body()!=null&&e.body().wounds().stream().anyMatch(BodySigns::open);
         float health=e.getMaxHealth()<=0?1:e.getHealth()/e.getMaxHealth();
         m.scale(BodySigns.sagWidth(health,open),BodySigns.sagHeight(health,open),BodySigns.sagWidth(health,open));
