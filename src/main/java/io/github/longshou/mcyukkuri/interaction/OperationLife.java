@@ -136,7 +136,7 @@ public final class OperationLife {
     private int takeElapsed, takeApproach, takeLift;
     public boolean takingAccessory() { return takeOperator != null; }
     /** Transient E01 rub state: pending post-warning beat during Pose.RUB, 200t warmed-lift window, and once-per-round melt award. */
-    private static final int WARM_LIFT_TICKS = 200, LINE_WAIT = 80;
+    private static final int WARM_LIFT_TICKS = 200;
     private AnswerBeat.RubBeat rubFollow;
     private long warmedUntil;
     private UUID warmedBy;
@@ -875,6 +875,8 @@ public final class OperationLife {
                 entity.mind().spike(ExcitedLeak.Stimulus.SUDDEN_LIFT);
             if(skyLeft>0&&--skyLeft==0){
                 if(entity.reactingTo("airborne"))entity.cancelReaction();
+                // What it says now answers the hand: the "flying" line, heard long enough by now, does not swallow it.
+                entity.ownerAction();
                 takenUp((Player)actor);
                 entity.pet().contact(operator,true);
             }
@@ -1019,8 +1021,7 @@ public final class OperationLife {
     /** Plays and logs one owner-hand beat (clip, face, variant-matched voiced line). */
     public static OwnerHandReaction.Beat playOwnerHand(YukkuriEntity pet, OwnerHandReaction.Beat beat, Player listener) {
         pet.showReaction(beat.clip(), beat.face(), "", beat.clipTicks(), FaceRules.Tier.MEDIUM, listener);
-        // The line waits for one still sounding (the "flying" of a lift) instead of being lost under it.
-        pet.speakCueQueued(beat.event(), beat.variant(), LINE_WAIT, listener, () -> {});
+        pet.speakCueTo(beat.event(), beat.variant(), listener);
         GameplayLog.event(pet, "interaction", "owner_hand moment={} variant={} face={} clip={} bolt={} chase={} player={}",
                 beat.moment().id(), beat.variant(), beat.face(), beat.clip().id(), beat.boltAway(), beat.chaseOwner(),
                 listener == null ? "none" : listener.getUUID());
