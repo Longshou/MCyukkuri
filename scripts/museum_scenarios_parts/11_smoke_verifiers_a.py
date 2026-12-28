@@ -1862,9 +1862,10 @@ _smoke('aftermath_depletion', 3600, [r'\[family\][^\n]* aftermath reserved ', r'
 next(s for s in S if s.id == 'aftermath_depletion').smoke['readout'] = [
     f'yukkuri status {sel("affected_depletion")} raw', 'yukkuri body info @e[type=mcyukkuri:yukkuri_remains,distance=..40,limit=1,sort=nearest]']
 next(s for s in S if s.id == 'aftermath_depletion').smoke['gating_checks'] = ('END', 'FATE')
-_smoke('growth', 200, [r'\[growth\][^\n]* stage=BABY -> JUVENILE', r'\[growth\][^\n]* age boundary [^\n]*subadult=true',
+_smoke('growth', 240, [r'\[growth\][^\n]* stage=BABY -> JUVENILE', r'\[growth\][^\n]* age boundary [^\n]*subadult=true',
                        r'\[growth\][^\n]* stage=JUVENILE -> ADULT', r'\[growth\][^\n]* age boundary [^\n]*elder=true',
-                       r'\[growth\][^\n]* lifespan reached'])
+                       r'\[growth\][^\n]* lifespan reached',
+                       r'\[presentation\][^\n]* play semantic=joy\.child_grown\b[^\n]* shown=true'])
 _smoke('family_search', 7200, [r'\[family\][^\n]* child search reunited', r'\[family\][^\n]* child call started ',
                                r'\[kin\][^\n]* embrace child=', r'\[kin\][^\n]* home together '])
 next(s for s in S if s.id == 'family_search').smoke.update(verify=_family_call_verify, verify_trace=True)

@@ -15,7 +15,6 @@ public final class Behaviors {
     public static final String BOAT_ALARM_WAIT = "boat_alarm_wait";
     public static final String BOAT_ANSWER_CALL = "boat_answer_call";
     public static final String BOAT_BE_CARRIED = "boat_be_carried";
-    public static final String BOAT_BOARD = "boat_board";
     public static final String BOAT_CALL = "boat_call";
     public static final String BOAT_CALM = "boat_calm";
     public static final String BOAT_CARRY_YOUNG = "boat_carry_young";
@@ -23,7 +22,6 @@ public final class Behaviors {
     public static final String BOAT_DRINK = "boat_drink";
     public static final String BOAT_EAT = "boat_eat";
     public static final String BOAT_FLEE = "boat_flee";
-    public static final String BOAT_GATHER = "boat_gather";
     public static final String BOAT_PADDLE = "boat_paddle";
     public static final String BANK_BECKON = "bank_beckon";
     public static final String BOAT_PREPARE_CARRY = "boat_prepare_carry";

@@ -251,12 +251,15 @@ def inbox_items_path():
 
 
 def inbox_playtest_items():
-    """The playtest cards (with a scene) on the review inbox of the main checkout, in card order."""
+    """The scenes to be played by hand, for the list in the game: `inbox/playtest.json` beside the review page's items (the
+    page itself only carries cards with a film or pictures), then playtest cards still on the page, in card order."""
     path = inbox_items_path()
-    try:
-        items = json.loads(path.read_text(encoding='utf-8')) if path else []
-    except (OSError, ValueError):
-        return []
+    items = []
+    for source in (path.with_name('playtest.json'), path) if path else ():
+        try:
+            items += json.loads(source.read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            pass
     return [item for item in items if isinstance(item, dict) and item.get('kind') == 'playtest' and item.get('scene')]
 
 

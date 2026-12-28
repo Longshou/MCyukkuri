@@ -1650,7 +1650,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     /** An ordinary reaction pose whose line is addressed to {@code listener} via {@link SpeechAddress}. */
     public boolean showReaction(YukkuriAction action, String expression, String dialogue, Entity listener) {
         int clipTicks = Math.max(1, (int) Math.ceil(action.duration() * 20));
-        if (level().isClientSide || !displaces(FaceRules.Tier.ofTicks(clipTicks), urgent(dialogue), true)) return false;
+        if (level().isClientSide || !displaces(FaceRules.Tier.ofTicks(clipTicks), urgent(dialogue), true, false, expression)) return false;
         startReaction(expression, dialogue, clipTicks);
         speakTo(reactionEvent, listener);
         reactionAction = action;
@@ -1669,7 +1669,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
 
     /** A clip reaction whose line is picked in {@code style} when non-null and addressed to {@code listener}. */
     public boolean showReaction(YukkuriAction action, String expression, String dialogue, int clipTicks, FaceRules.Tier tier, Entity listener, String style) {
-        if (level().isClientSide || !displaces(tier, urgent(dialogue), true)) return false;
+        if (level().isClientSide || !displaces(tier, urgent(dialogue), true, false, expression)) return false;
         startReaction(expression, dialogue, clipTicks, tier, personalHold(tier, expression), presentation.lead(expression));
         sayNow(asked(reactionEvent, style, 0, listener, null));
         reactionAction = action;
@@ -1678,7 +1678,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
 
     /** A reaction with a timed line at the start of the clip. */
     public void showReactionCue(YukkuriAction action, String expression, String event) {
-        if (level().isClientSide || !displaces(FaceRules.Tier.ofTicks(action.durationTicks()), urgent(event), true)) return;
+        if (level().isClientSide || !displaces(FaceRules.Tier.ofTicks(action.durationTicks()), urgent(event), true, false, expression)) return;
         startReaction(expression, event, action.durationTicks());
         reactionAction = action;
         speakCue(event);
@@ -1791,7 +1791,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         boolean decorative = Moments.decorative(moment);
         if (decorative && ambientDropped(face)) return false;
         var tier = FaceRules.Tier.valueOf(Moments.hold(moment));
-        if (!Moments.force(moment) && !displaces(tier, urgent(dialogue), true)) return false;
+        if (!Moments.force(moment) && (Moments.milestone(semantic) ? !milestoneAdmitted()
+                : !displaces(tier, urgent(dialogue), true, false, face))) return false;
         int ticks = Moments.ticks(moment);
         int lead = Moments.leadTicks(moment);
         int hold = decorative ? ticks : personalHold(tier, face, moment) + lead;
@@ -1942,10 +1943,24 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         return displaces(incoming, urgent, row, false);
     }
     private boolean displaces(FaceRules.Tier incoming, boolean urgent, boolean row, boolean waitsForTurn) {
-        boolean open = reactionTicks <= 0 && level().getGameTime() >= holdEnd;
-        boolean speaking = !open && speakingFace();
-        return FaceRules.displaces(urgent, open, row, waitsForTurn, speaking, faceBound, faceTier, incoming);
+        return displaces(incoming, urgent, row, waitsForTurn, "");
     }
+    private boolean displaces(FaceRules.Tier incoming, boolean urgent, boolean row, boolean waitsForTurn, String incomingFace) {
+        long now = level().getGameTime();
+        boolean open = reactionTicks <= 0 && now >= holdEnd;
+        boolean lingering = reactionTicks <= 0 && !open;
+        boolean speaking = !open && speakingFace();
+        long held = reactionStartedAt < 0 ? 0 : Math.max(0, now - reactionStartedAt);
+        long remaining = Math.max(0, holdEnd - now);
+        return FaceRules.displaces(urgent, open, row, waitsForTurn, speaking, faceBound, faceTier, incoming,
+                lingering, remaining, held, FaceRules.minimumHold(holdFace), FaceRules.intensity(holdFace), FaceRules.intensity(incomingFace));
+    }
+    private boolean milestoneAdmitted() {
+        long now = level().getGameTime();
+        boolean open = reactionTicks <= 0 && now >= holdEnd;
+        return FaceRules.milestoneDisplaces(open, reactionDecorative, now < speechEnd(), faceBound);
+    }
+
     /** Whether the face now held belongs to a line still sounding: its face stays for the line (rule 4). */
     private boolean speakingFace() {
         return level().getGameTime() < speechEnd() && !reactionDecorative && !holdFace.isEmpty();
