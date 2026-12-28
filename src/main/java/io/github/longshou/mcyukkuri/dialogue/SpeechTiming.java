@@ -196,6 +196,24 @@ public final class SpeechTiming {
         return null;
     }
 
+    /** Chorus-only key for held-kin witness lines: caps nearby crowd voices without writing a lasting open-matter block. */
+    public static String chorusKey(String event, String listenerId) {
+        if (!isHeldKinEvent(event)) return "";
+        return listenerId != null && !listenerId.isEmpty() ? "held_kin:" + listenerId : "held_kin";
+    }
+
+    private static boolean isHeldKinEvent(String event) {
+        return event != null && switch (event) {
+            case "kin_lift_dare_not", "kin_held_fear", "kin_lift_follow", "kin_held_creep",
+                 "kin_held_follow", "kin_lift_plead", "kin_held_plead", "kin_lift_protest",
+                 "kin_held_scold", "kin_lift_attack", "kin_held_ram",
+                 "kin_plea_nuzzle", "kin_plea_kowtow", "kin_plea_cry", "kin_charge",
+                 "kin_plea_nuzzle_more", "kin_plea_kowtow_more", "kin_plea_cry_more", "kin_charge_more",
+                 "kin_held_weep" -> true;
+            default -> false;
+        };
+    }
+
     // An open matter holds how far it has got at its worst severity: 2s-1 the reaction has been shown and its words are still owed,
     // 2s they have been said. So a restarted act does not show its opening again, and a line that waits for its turn is still said.
 

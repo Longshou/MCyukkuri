@@ -162,6 +162,8 @@
     "birth_glad_smile": "expressions/presets/birth_glad_smile.json",
     "birth_glad_look": "expressions/presets/birth_glad_look.json",
     "birth_glad_relief": "expressions/presets/birth_glad_relief.json",
+    "birth_await": "expressions/presets/birth_await.json",
+    "birth_await_moved": "expressions/presets/birth_await_moved.json",
     "birth_glad_heavy": "expressions/presets/birth_glad_heavy.json",
     "birth_glad_wink": "expressions/presets/birth_glad_wink.json",
     "birth_glad_laugh": "expressions/presets/birth_glad_laugh.json",

@@ -72,7 +72,7 @@ final class LiveBirthRenderer {
             int index=unborn?LiveBirthGeometry.cycleIndex(ticks):-1;
             float since=mother.level().getGameTime()-mother.getAnimationStartTick()+partial;
             frame=unborn?LiveBirthGeometry.frame(ticks):BirthWay.labour(clip)?Math.max(BirthWay.BORN,since):BirthWay.BORN+Math.min(since,BirthClock.REST-.01f);
-            shown=unborn?LiveBirthGeometry.smooth(ticks/5):way==BirthWay.PARTED?LiveBirthGeometry.closing(mother.livePregnancyProgress()):frame>95?0:1;
+            shown=unborn?LiveBirthGeometry.smooth(ticks/5):way==BirthWay.PARTED?LiveBirthGeometry.closing(mother.livePregnancyProgress()):frame>100?0:1;
             if(way==BirthWay.SQUEEZED){
                 BirthCourse course;
                 if(index>=0)LAST.put(mother,course=LiveBirthGeometry.course(mother,BirthWay.labour(clip)?clip:way.clip("labor"),index));

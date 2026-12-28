@@ -1226,6 +1226,13 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         if (!level().isClientSide) sync().syncBodyYaw(yaw);
     }
 
+    /** Told at once as well: a newborn comes into the world asleep and in the shape it was last drawn in on its way. */
+    public void showNewborn(String behavior) {
+        setBehavior(behavior);
+        setAnimation(EcologyPresentation.action(behavior), true);
+        sync().expression("sleep");
+    }
+
     private boolean drivenThisTick;
 
     /** The motor stepped this body toward a goal this tick: it is its own walk, shown from the first step (not a shove or a slide). */
@@ -2419,7 +2426,9 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
                 humanListener, asked.reason(), asked.phase(),
                 temp.curlingCold() ? 3 : temp.shivering() ? 2 : 1,
                 food < 10 ? 3 : food < 20 ? 2 : 1);
-        String chorusKey = matter != null ? matter.key() : asked.semantic();
+        String chorusKey = matter != null ? matter.key()
+                : !asked.semantic().isEmpty() ? asked.semantic()
+                : SpeechTiming.chorusKey(event, asked.listenerId() == null ? null : asked.listenerId().toString());
         if (!asked.owner()) {
             // Lines with an onSpoken callback own their trigger/gating (e.g. a lost child crying to parents, cold complaint to a parent).
             if (asked.outcome() == null && matter != null && !speechTiming.allowsMatter(matter.key(), matter.severity())) return said(asked, false);
@@ -2504,7 +2513,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         sync().speechMuffled(muffled);
         sync().speechStart(now); sync().speechEnd(speechTiming.end());
         sync().speechSequence(speechSequence() + 1);
-        if (StatusEvents.trace()) {
+        if (TraceRecorder.mode() != TraceRecorder.Mode.OFF) {
             var entry = NativeDialogue.byKey(key);
             String lineId = entry != null ? entry.id() : key;
             String shown = NativeDialogue.shown(key, variant.dialogueSpecies(), !adult(), newbornStage(),

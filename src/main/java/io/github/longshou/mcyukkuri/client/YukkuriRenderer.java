@@ -29,6 +29,7 @@ import io.github.longshou.mcyukkuri.life.Consumables;
 import io.github.longshou.mcyukkuri.life.Facilities;
 import io.github.longshou.mcyukkuri.life.InfantFood;
 import io.github.longshou.mcyukkuri.play.PlayBlock;
+import io.github.longshou.mcyukkuri.pose.BirthWay;
 import io.github.longshou.mcyukkuri.pose.Overlays;
 import io.github.longshou.mcyukkuri.pose.TrunkBow;
 import io.github.longshou.mcyukkuri.pose.SplitMesh;
@@ -152,7 +153,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
     }
 
     private ResourceLocation textureAt(YukkuriView entity, String expression) {
-        int dry=Math.max(entity.dryGrade(),HairWoundAssets.wholeBurn(entity.visibleWounds(),entity.profile().houseBody()));
+        int dry=Math.max(DryLook.of(entity).skin(entity),HairWoundAssets.wholeBurn(entity.visibleWounds(),entity.profile().houseBody()));
         return HairWoundAssets.texture(entity.assetId(),expression,dry);
     }
 
@@ -277,6 +278,8 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             float health=entity.getMaxHealth()<=0?1:entity.getHealth()/entity.getMaxHealth();
             float animationTicks = entity.getAnimationId().equals(ParentCarry.BRIM_LIFT)
                     ? (float) TimelineClock.elapsed(entity.level(), entity.getAnimationStartTick(), partialTick)
+                    // A labour plays on the clock of the birth, as her skin and the child do: a held one stands still.
+                    : BirthWay.labour(entity.getAnimationId()) && entity.liveDeliveryTicks() >= 0 ? LiveBirthGeometry.frame(entity.liveDeliveryTicks(partialTick))
                     : entity.level().getGameTime() - entity.getAnimationStartTick() + partialTick;
             float elapsed = Math.max(0, animationTicks / 20f);
             elapsed = WaterMotionClock.seconds(entity, partialTick, elapsed);
@@ -292,7 +295,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
                 float r = Math.clamp(health, 0f, 1f);
                 float liveW = BodySigns.sagWidth(health, open);
                 float liveH = BodySigns.sagHeight(health, open);
-                float drainW = HairWoundAssets.drainWidth(entity.dryGrade());
+                float drainW = DryLook.of(entity).width(entity,partialTick);
                 float endXz = splitLook.scaleXz(r);
                 float endY = splitLook.scaleY(r);
                 float sx = Mth.lerp(u, liveW * drainW, endXz);
@@ -310,7 +313,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
                 pose.popPose();
             } else {
             pose.scale(BodySigns.sagWidth(health,open),BodySigns.sagHeight(health,open),BodySigns.sagWidth(health,open));
-            pose.scale(HairWoundAssets.drainWidth(entity.dryGrade()),1,1);
+            pose.scale(DryLook.of(entity).width(entity,partialTick),1,1);
             if(tool.equals("VIBRATE"))pose.translate(Math.sin((entity.ageTicks()+partialTick)*2)*.008,0,0);
             String expression = expression(entity);
             var buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(textureAt(entity, expression)));
