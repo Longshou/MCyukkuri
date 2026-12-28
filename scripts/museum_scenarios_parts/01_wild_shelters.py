@@ -569,7 +569,7 @@ def _empty_nest_scene():
             block(x0, 0, z0 - 1, 'minecraft:dirt'),
             block(x0, 1, z0 - 1, 'minecraft:dirt'),
             block(x0 + 1, 0, z0 + 1, f'mcyukkuri:forage_pile{{Owner:{cell(x0, z0)},Approach:1,Items:[{stock}]}}'),
-            f'summon mcyukkuri:placed_treasure ~{x0 - 1 + 0.5} ~0.0 ~{z0 + 2 + 0.5} '
+            f'summon mcyukkuri:placed_treasure ~{x0 - 1 + 0.5} ~0.0 ~{z0 + 1 + 0.5} '
             f'{{Item:{{id:"minecraft:gold_nugget",count:1}},Owner:{uuid_ints(squatter_mate_id)}}}',
         ]
         return base, core_cmd
@@ -589,7 +589,7 @@ def _empty_nest_scene():
         *old_mound_lines,
         box(-22, 0, -1, 13, 0, 26, 'minecraft:air', 'replace minecraft:short_grass'),
         box(13, 0, 14, 26, 0, 26, 'minecraft:air', 'replace minecraft:short_grass'),
-        *[block(x, 0, z, 'minecraft:short_grass') for x, z in ((21, 24), (22, 24), (23, 24), (22, 25))],
+        *[block(x, 0, z, 'minecraft:short_grass') for x, z in ((14, 14), (23, 18), (14, 26), (23, 22))],
         # Left bare mound: Alice moves in and her mate and baby live there, so kind Marisa never treats it as empty later.
         yk('alice', -18, 0, 'alice', uuid=alice_id, label='入住空洞的爱丽丝', yaw=180,
            nutrition=90, energy=48, rest_wait=0, boldness=50, friendliness=75, self_control=65, intelligence=60,
