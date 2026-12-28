@@ -4712,6 +4712,7 @@ _sr_cmds = [
     # Phase 1: baby (<0.42, one hand grip: pressed top & bottom, bulging left & right), 30t squeeze (no 40t blunt dmg), rebound, gentle let go.
     (20, f'yukkuri scenario tool_operator look {sel("sr_baby")}'),
     (22, f'yukkuri scenario care_click {sel("sr_baby")} lift'),
+    (23, 'execute positioned ~-1.5 ~0.5 ~0.3 run yukkuri scenario tool_operator move'),
     (24, 'execute positioned ~2 ~1.2 ~0.3 run yukkuri scenario tool_operator look_pos'),
     (42, f'yukkuri scenario care_click {sel("sr_baby")} hand_squeeze'),
     (72, f'yukkuri scenario care_click {sel("sr_baby")} hand_ease'),
@@ -4720,6 +4721,7 @@ _sr_cmds = [
     # Phase 2: half-grown (>=0.42, two hands clamp: pressed left & right, bulging top & bottom), press, hold, rebound, gentle let go.
     (125, f'yukkuri scenario tool_operator look {sel("sr_teen")}'),
     (128, f'yukkuri scenario care_click {sel("sr_teen")} lift'),
+    (129, 'execute positioned ~-1.5 ~0.5 ~0.3 run yukkuri scenario tool_operator move'),
     (130, 'execute positioned ~2 ~1.2 ~0.3 run yukkuri scenario tool_operator look_pos'),
     (148, f'yukkuri scenario care_click {sel("sr_teen")} hand_squeeze'),
     (178, f'yukkuri scenario care_click {sel("sr_teen")} hand_ease'),
@@ -4728,6 +4730,7 @@ _sr_cmds = [
     # Phase 3: grown Marisa with hat (>=0.42, two hands clamp: body, face, hair and hat deform together), press, hold, rebound, gentle let go.
     (232, f'yukkuri scenario tool_operator look {sel("sr_grown")}'),
     (235, f'yukkuri scenario care_click {sel("sr_grown")} lift'),
+    (236, 'execute positioned ~-1.5 ~0.5 ~0.3 run yukkuri scenario tool_operator move'),
     (237, 'execute positioned ~2 ~1.2 ~0.3 run yukkuri scenario tool_operator look_pos'),
     (255, f'yukkuri scenario care_click {sel("sr_grown")} hand_squeeze'),
     (285, f'yukkuri scenario care_click {sel("sr_grown")} hand_ease'),
