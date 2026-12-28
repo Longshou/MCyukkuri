@@ -447,6 +447,44 @@ public final class FamilyData extends SavedData {
             if(!ignoreStandingPartner&&!claimant.equals(other)&&!knownDead(claimant))return false;
         return true;
     }
+    /** Pure read-only counterpart of {@link #canPair(YukkuriEntity, YukkuriEntity, boolean)}: never registers, imports or marks dirty. */
+    public boolean canPairReadOnly(YukkuriEntity first, YukkuriEntity second, boolean allowWidow) {
+        if (first == second || !first.isAlive() || !second.isAlive() || first.level() != second.level()
+                || !admitted(first) || !admitted(second)) return false;
+        return availableReadOnly(first, second.getUUID(), allowWidow)
+                && availableReadOnly(second, first.getUUID(), allowWidow);
+    }
+    private boolean availableReadOnly(YukkuriEntity entity, UUID other, boolean allowWidow) {
+        UUID id = entity.getUUID();
+        Person person = people.get(id);
+        UUID partner;
+        PartnerState state;
+        if (person == null) {
+            partner = entity.family().legacyPartner();
+            state = id.equals(partner) ? PartnerState.BLOCKED : partner == null ? PartnerState.SINGLE : PartnerState.PARTNERED;
+        } else {
+            if (person.status == Status.DEAD || person.status == Status.LOST || person.status == Status.UNBORN) return false;
+            if (person.partnerState == PartnerState.UNIMPORTED) {
+                partner = entity.family().legacyPartner();
+                state = id.equals(partner) ? PartnerState.BLOCKED : partner == null ? PartnerState.SINGLE : PartnerState.PARTNERED;
+            } else {
+                partner = person.partner;
+                state = person.partnerState;
+            }
+        }
+        if (state == PartnerState.BLOCKED) return false;
+        if (partner != null && !partner.equals(other) && !(allowWidow && knownDead(partner))) return false;
+        if (partnerIndexDirty) {
+            for (Person candidate : people.values()) {
+                if (id.equals(candidate.partner) && !candidate.id.equals(other) && !knownDead(candidate.id)) return false;
+            }
+        } else {
+            for (UUID claimant : partnerClaims.getOrDefault(id, Set.of())) {
+                if (!claimant.equals(other) && !knownDead(claimant)) return false;
+            }
+        }
+        return true;
+    }
     /** Read eligibility after one-time migration; a single own slot may still have incoming claims. */
     public boolean canPair(YukkuriEntity first,YukkuriEntity second,boolean allowWidow) {
         return canPair(first,second,allowWidow,false);

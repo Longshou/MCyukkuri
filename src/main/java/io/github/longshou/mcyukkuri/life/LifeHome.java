@@ -56,11 +56,32 @@ final class LifeHome {
         return groundStand(pos);
     }
 
+    /** A 3x3 ring of dry, supported ground allowing ±1-block natural slopes around {@code pos} (rejects water and steeper drops/walls). */
+    boolean gentleRoom(BlockPos pos) {
+        if (!dryStand(pos)) return false;
+        for (int x = -1; x <= 1; x++) {
+            for (int z = -1; z <= 1; z++) {
+                if (x == 0 && z == 0) continue;
+                BlockPos cell = pos.offset(x, 0, z);
+                if (dryStand(cell)) continue;
+                if (!o.level().hasChunkAt(cell) || !o.level().getFluidState(cell).isEmpty()) return false;
+                if (dryStand(cell.above())) continue;
+                if (clearBodyAt(cell) && dryStand(cell.below())) continue;
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private boolean clearBodyAt(BlockPos pos) {
+        return o.level().noCollision(o.entity(), new AABB(pos.getX() + .5 - o.entity().getBbWidth() / 2,
+                pos.getY(), pos.getZ() + .5 - o.entity().getBbWidth() / 2, pos.getX() + .5 + o.entity().getBbWidth() / 2,
+                pos.getY() + o.entity().getBbHeight(), pos.getZ() + .5 + o.entity().getBbWidth() / 2));
+    }
+
     private boolean groundStand(BlockPos pos) {
         return o.level().getFluidState(pos).isEmpty() && o.level().getFluidState(pos.below()).isEmpty()
-                && o.level().noCollision(o.entity(), new AABB(pos.getX()+.5-o.entity().getBbWidth()/2,
-                        pos.getY(),pos.getZ()+.5-o.entity().getBbWidth()/2,pos.getX()+.5+o.entity().getBbWidth()/2,
-                        pos.getY()+o.entity().getBbHeight(),pos.getZ()+.5+o.entity().getBbWidth()/2))
+                && clearBodyAt(pos)
                 && (o.level().getBlockState(pos.below()).isFaceSturdy(o.level(), pos.below(), Direction.UP)
                     || o.homeProvider().standsOnLeaves(o.entity(), pos.below()));
     }

@@ -153,7 +153,7 @@ public final class GroupInteractionGoal {
         return true;
     }
     private static boolean challengeSpace(YukkuriEntity e) {
-        return !e.isPassenger()&&space(e);
+        return !e.isPassenger() && e.onGround() && e.life().gentleRoom(e.blockPosition());
     }
     private static boolean sumoEligible(YukkuriEntity e) {
         var family = e.family();
@@ -161,10 +161,11 @@ public final class GroupInteractionGoal {
         boolean sound = active
                 ? e.getHealth() > Math.max(3.0, e.getMaxHealth() * ContestOdds.FIGHT_HEALTH)
                 : ContestOdds.fitToFight(e.getHealth(), e.getMaxHealth(), e.life().energy());
-        return sound && ContestOdds.sumoEligible(family.adult(), e.life().faltering(), family.tendsUnweaned(),
+        boolean canPlayAge = family.adult() || e.childhood().canExercise();
+        return sound && ContestOdds.playSumoEligible(canPlayAge, e.life().faltering(), family.hasUnsafeUnweanedYoung(),
                 family.pregnant(), family.recovery() > 0, active)
                 && Participation.can(e, Participation.Kind.PLAY, active)
-                && (active || DailyLife.wellAndFree(e, false));
+                && (active || DailyLife.wellAndFree(e, false, true));
     }
     public boolean challenge(YukkuriEntity peer) { return challengeable(peer)&&reserve(peer,Kind.SUMO); }
     private boolean challengeable(YukkuriEntity peer) {
@@ -174,9 +175,8 @@ public final class GroupInteractionGoal {
     private boolean challengeablePeer(YukkuriEntity peer) {
         if(peer==entity||peer.level()!=entity.level()||cooldown>0||peer.groupInteraction().cooldown>0||active()||peer.groupInteraction().active()
                 ||entity.distanceToSqr(peer)>16||Bonds.eitherMate(entity,peer)||huntsApart(peer)
+                ||entity.family().adult()!=peer.family().adult()
                 ||!available(peer)||!sumoEligible(peer)||!challengeSpace(peer)||!entity.hasLineOfSight(peer))return false;
-        var relations=YukkuriWorldData.get(level());
-        if(relations.affinity(entity.getUUID(),peer.getUUID())<BondLevels.AFFINITY_ACQUAINTED||relations.affinity(peer.getUUID(),entity.getUUID())<BondLevels.AFFINITY_ACQUAINTED)return false;
         return true;
     }
     /**
@@ -263,9 +263,10 @@ public final class GroupInteractionGoal {
     /** The drive domain of the bout executor. */
     public static final String DOMAIN = "bout";
 
-    static double sumoWant(float sumo, double boredom, float energy) {
-        return 22 + 16 * Math.clamp(sumo, 0f, 1f) + 10 * Math.clamp(boredom / 100.0, 0, 1)
-                + 6 * Math.clamp(energy / 100.0, 0, 1);
+    static double sumoWant(float sumo, double boredom, float energy, float nutrition,
+                           int boldness, float unease, float hygiene, int dirt,
+                           int affinity, boolean night) {
+        return ContestOdds.sumoWant(sumo, boredom, energy, nutrition, boldness, unease, hygiene, dirt, affinity, night);
     }
 
     /** A running bout (held by either end), else one choice per peer this body could pick a fight or a sumo bout with. */
@@ -283,13 +284,20 @@ public final class GroupInteractionGoal {
         boolean canSumo=entity.species().traits().sumo()>0&&challengeSpace(entity)&&sumoEligible(entity);
         boolean canBully=entity.life().personality().temperament().is(Gate.HARSH)&&entity.family().adult()&&space(entity);
         if(!canSumo&&!canBully)return List.of();
+        var relations=YukkuriWorldData.get(level());
         var out=new ArrayList<Desire>();
         for(var peer:scan.nearby(entity,4,40+Math.floorMod(entity.getId(),20),e->e!=entity&&!e.inert())) {
             var id=peer.getUUID();
-            if(canSumo&&challengeablePeer(peer))
-                out.add(Desire.offer(DOMAIN,"sumo",id,sumoWant(entity.species().traits().sumo(),
-                        entity.dailyLife().boredom(),entity.life().energy()),0,Tier.ORDINARY,
-                        ()->List.of(entity.blockPosition(),peer.blockPosition()),()->"sumo"));
+            if(canSumo&&challengeablePeer(peer)) {
+                double want = sumoWant(entity.species().traits().sumo(),
+                        entity.dailyLife().boredom(), entity.life().energy(), entity.life().nutrition(),
+                        entity.life().personality().boldness(), entity.mind().unease(),
+                        entity.life().hygiene(), entity.status().marks().dirt(),
+                        relations.affinity(entity.getUUID(), id), entity.level().isNight());
+                if (want > 0)
+                    out.add(Desire.offer(DOMAIN,"sumo",id,want,0,Tier.ORDINARY,
+                            ()->List.of(entity.blockPosition(),peer.blockPosition()),()->"sumo"));
+            }
             if(canBully&&bulliesPeer(peer,keepsakeOf(peer)))
                 out.add(Desire.offer(DOMAIN,"bully",id,45,0,Tier.ORDINARY,()->List.of(entity.blockPosition(),peer.blockPosition()),()->"bully"));
         }
@@ -487,8 +495,8 @@ public final class GroupInteractionGoal {
         var relations=YukkuriWorldData.get(level());relations.relate(entity.getUUID(),peer.getUUID(),1);relations.relate(peer.getUUID(),entity.getUUID(),1);
         entity.life().personality().experienced(Trait.FRIENDLINESS, 1, "sumo");
         peer.life().personality().experienced(Trait.FRIENDLINESS, 1, "sumo");
-        // A bout that really hurt the loser ends in a quarrel; a clean one (or a tap caught by the shell) is the friendly game it started as.
-        if(YukkuriConfig.SUMO_DAMAGE.get()) {
+        // A bout that really hurt the loser ends in a quarrel; young play-sumo never deals damage or triggers a quarrel.
+        if(YukkuriConfig.SUMO_DAMAGE.get() && winner.family().adult() && loser.family().adult()) {
             var bout=loser.hurtInBoutResult(level().damageSources().mobAttack(winner),1);
             if(ShellLife.sumoTriggersQuarrel(bout.accepted(),bout.shell(),bout.loss()))YukkuriSocial.quarrelled(winner,loser);
         }

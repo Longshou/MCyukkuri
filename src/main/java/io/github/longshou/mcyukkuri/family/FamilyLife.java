@@ -2708,6 +2708,24 @@ public final class FamilyLife {
     public boolean tendsUnweaned() {
         return nearestUnweanedYoung()!=null;
     }
+    /** True when this adult has an own BABY-stage young at the same home (or nursing range) that is not safely settled and perceived there. */
+    public boolean hasUnsafeUnweanedYoung() {
+        if(!adult())return false;
+        var home=entity.life().homeStand();
+        var shelter=entity.habitat().shelter();
+        double nurseRangeSqr=TravelRange.NURSE_RADIUS*TravelRange.NURSE_RADIUS;
+        for(var id:FamilyData.get(level()).children(entity.getUUID())){
+            if(!(level().getEntity(id) instanceof YukkuriEntity child)||!child.isAlive()
+                    ||child.family().stage()!=Stage.BABY||!caresFor(child))continue;
+            boolean atSameHome=home==null?child.life().homeStand()==null&&entity.distanceToSqr(child)<=nurseRangeSqr
+                    :home.equals(child.life().homeStand())||shelter!=null&&shelter==child.habitat().shelter();
+            if(!atSameHome)continue;
+            boolean safe=safeInSharedHome(child)&&!child.childhood().needsNewbornCare()
+                    &&!child.leafSwaddle().needsCare()&&!child.life().hasUrgentNeed()&&!Participation.distressed(child);
+            if(!safe)return true;
+        }
+        return false;
+    }
     /** Whom an idle adult keeps within {@link io.github.longshou.mcyukkuri.life.TravelRange#nurseRadius}: its nearest unweaned young, else its
      *  mate in the last ticks before her labour, where it last saw her. The young that follow it are then at hand when she cries out. */
     public BlockPos strollAnchor() {

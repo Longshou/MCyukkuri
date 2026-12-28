@@ -308,4 +308,30 @@ public final class ContestOdds {
     public static boolean sumoEligible(boolean adult, boolean faltering, boolean tendingUnweaned, boolean pregnant, boolean recovering, boolean inBout) {
         return adult && (inBout || !faltering) && !tendingUnweaned && !pregnant && !recovering;
     }
+
+    /** Friendly sumo entry/continuation: non-baby young may play-sumo with peers too, and parents may play when unweaned young are safe. */
+    public static boolean playSumoEligible(boolean canPlayAge, boolean faltering, boolean unsafeUnweaned, boolean pregnant, boolean recovering, boolean inBout) {
+        return canPlayAge && (inBout || !faltering) && !unsafeUnweaned && !pregnant && !recovering;
+    }
+
+    /**
+     * Desire strength for friendly sumo: species {@code sumo} liking counts un-clamped (Marisa 2.0, Myon 1.8, Patchouli 0.5),
+     * while dirt, mild worry, hostility and night weigh the wish down without hard-forbidding it. Stays below urgent needs/food.
+     */
+    public static double sumoWant(float sumo, double boredom, float energy, float nutrition,
+                                  int boldness, float unease, float hygiene, int dirt,
+                                  int affinity, boolean night) {
+        double liking = 10 * Math.clamp(sumo, 0f, 2.5f);
+        double mood = 10 * Math.clamp(boredom / 100.0, 0, 1)
+                + 6 * Math.clamp((energy - 35) / 65.0, 0, 1)
+                + 5 * Math.clamp((nutrition - 40) / 60.0, 0, 1)
+                + 6 * Math.clamp(boldness / 100.0, 0, 1);
+        double bond = affinity < 0
+                ? Math.clamp(affinity / 20.0, -1.5, 0) * 10
+                : Math.clamp(affinity / 30.0, 0, 1) * 8;
+        double worry = 14 * Math.clamp(unease / 70.0, 0, 1);
+        double grime = 6 * Math.clamp(dirt / 3.0, 0, 1) + 4 * Math.clamp((60 - hygiene) / 60.0, 0, 1);
+        double dusk = night ? 8 : 0;
+        return Math.max(0, 16 + liking + mood + bond - worry - grime - dusk);
+    }
 }

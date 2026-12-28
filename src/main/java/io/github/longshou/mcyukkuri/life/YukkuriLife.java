@@ -4298,6 +4298,7 @@ public final class YukkuriLife {
     }
 
     public boolean dryStand(BlockPos pos){ return home.dryStand(pos); }
+    public boolean gentleRoom(BlockPos pos){ return home.gentleRoom(pos); }
 
     /**
      * The verdict of a bed contest played at the lip: the winner takes the bed the way an uncontested arrival does; the loser leaves

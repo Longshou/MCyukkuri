@@ -410,6 +410,42 @@ class ContestOddsTest {
         assertTrue(ContestOdds.sumoEligible(true, true, false, false, false, true));
     }
 
+    @Test
+    void playSumoAllowsNonBabyYoungAndParentsWithSafeYoung() {
+        for (boolean inBout : new boolean[]{false, true}) {
+            assertTrue(ContestOdds.playSumoEligible(true, false, false, false, false, inBout));
+            assertFalse(ContestOdds.playSumoEligible(false, false, false, false, false, inBout));
+            assertFalse(ContestOdds.playSumoEligible(true, false, true, false, false, inBout));
+            assertFalse(ContestOdds.playSumoEligible(true, false, false, true, false, inBout));
+            assertFalse(ContestOdds.playSumoEligible(true, false, false, false, true, inBout));
+        }
+        assertFalse(ContestOdds.playSumoEligible(true, true, false, false, false, false));
+        assertTrue(ContestOdds.playSumoEligible(true, true, false, false, false, true));
+    }
+
+    @Test
+    void sumoWantCountsMarisaLikingAndWeighsDirtWorryFriendshipAndTime() {
+        double marisa = ContestOdds.sumoWant(2.0f, 40, 95, 90, 70, 0, 90, 0, 0, false);
+        double myon = ContestOdds.sumoWant(1.8f, 40, 95, 90, 70, 0, 90, 0, 0, false);
+        double reimu = ContestOdds.sumoWant(1.0f, 40, 95, 90, 70, 0, 90, 0, 0, false);
+        double patchouli = ContestOdds.sumoWant(0.5f, 40, 95, 90, 70, 0, 90, 0, 0, false);
+        assertTrue(marisa > myon && myon > reimu && reimu > patchouli);
+        assertTrue(marisa > 50 && marisa < 65);
+        // Dirt, mild worry, hostility and night lower the wish without forbidding it.
+        double worried = ContestOdds.sumoWant(2.0f, 40, 95, 90, 70, 35, 90, 0, 0, false);
+        double dirty = ContestOdds.sumoWant(2.0f, 40, 95, 90, 70, 0, 20, 3, 0, false);
+        double hostile = ContestOdds.sumoWant(2.0f, 40, 95, 90, 70, 0, 90, 0, -25, false);
+        double friendly = ContestOdds.sumoWant(2.0f, 40, 95, 90, 70, 0, 90, 0, 25, false);
+        double night = ContestOdds.sumoWant(2.0f, 40, 95, 90, 70, 0, 90, 0, 0, true);
+        assertTrue(worried > 0 && worried < marisa);
+        assertTrue(dirty > 0 && dirty < marisa);
+        assertTrue(hostile > 0 && hostile < marisa);
+        assertTrue(friendly > marisa);
+        assertTrue(night > 0 && night < marisa);
+        // Hungrier or more tired bodies want it less, never outranking urgent food/care.
+        assertTrue(ContestOdds.sumoWant(2.0f, 40, 50, 50, 70, 0, 90, 0, 0, false) < marisa);
+    }
+
     /** The fear one blow leaves of the one that struck it (YukkuriPersonality.attacked). */
     private static final int BLOW_FEAR = 25;
 
