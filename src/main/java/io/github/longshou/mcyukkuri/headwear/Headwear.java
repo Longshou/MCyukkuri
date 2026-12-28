@@ -239,8 +239,12 @@ public final class Headwear implements MotorOwner {
     public int visual() {
         var s = state();
         int level = s == State.WORN ? damage : s == State.REASSEMBLING ? 3 : 0;
-        return packVisual(level, relativeFit(), entity.life().custody().junk());
+        var kotatsu = entity.kotatsu();
+        return packVisual(level, relativeFit(), entity.life().custody().junk())
+                | (kotatsu.glowing() ? KOTATSU_GLOW : 0) | (kotatsu.ripe() ? KOTATSU_STEW : 0) | (kotatsu.wrapped() ? KOTATSU_WRAP : 0);
     }
+    /** Display bits above the hat's own: a kotatsu burning, its stew ripe on top, its quilt wrapped about a broken table's owner. */
+    public static final int KOTATSU_GLOW = 1 << 13, KOTATSU_STEW = 1 << 14, KOTATSU_WRAP = 1 << 15;
     public static int savedVisual(CompoundTag tag, boolean worn, float bodyScale, JunkHeadwear junk) {
         boolean pieced = !tag.getBoolean("Lost") && tag.getBoolean("Shattered") && tag.hasUUID("ShardToken")
                 && tag.getInt("ShardsHeld") >= tag.getInt("ShardsTotal");

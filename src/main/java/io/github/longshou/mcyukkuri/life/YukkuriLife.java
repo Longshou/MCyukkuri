@@ -1018,6 +1018,14 @@ public final class YukkuriLife {
     }
     public void adjustPickiness(int delta) { setPickiness(pickiness() + delta); }
     public float nutrition() { return nutrition; }
+    /** Food burned beside the metabolism (a kotatsu's heat and its stew). */
+    public void burnNutrition(float amount) {
+        float before = nutrition; nutrition = Math.max(0, nutrition - amount);
+        nutritionBoundary(before, "kotatsu");
+    }
+    public double kotatsuDeficit() { return temperature.kotatsuDeficit(); }
+    public boolean coldNow() { return temperature.cold(); }
+    public double feltTemperature() { return temperature.felt(); }
     public boolean spendNutrition(float amount) {
         if(!Float.isFinite(amount)||amount<0||nutrition<amount)return false;
         float before = nutrition; nutrition-=amount; nutritionBoundary(before, "spent"); return true;
