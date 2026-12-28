@@ -27,6 +27,19 @@ class OperationRulesTest {
         assertTrue(OperationRules.skyTicks(900, 50, 100) < OperationRules.skyTicks(900, 50, 0), "a clever one remembers longer");
     }
 
+    @Test void flyingReflexSkipsOnlyBodiesThatCannotAnswerAndClosesMouthWhenFull() {
+        assertTrue(OperationRules.canFlyReflex(true, false, false, false, false, false, false));
+        assertFalse(OperationRules.canFlyReflex(false, false, false, false, false, false, false), "dead");
+        assertFalse(OperationRules.canFlyReflex(true, true, false, false, false, false, false), "dying");
+        assertFalse(OperationRules.canFlyReflex(true, false, true, false, false, false, false), "asleep");
+        assertFalse(OperationRules.canFlyReflex(true, false, false, true, false, false, false), "groggy/dazed");
+        assertFalse(OperationRules.canFlyReflex(true, false, false, false, true, false, false), "drugged sleep");
+        assertFalse(OperationRules.canFlyReflex(true, false, false, false, false, true, false), "frozen");
+        assertFalse(OperationRules.canFlyReflex(true, false, false, false, false, false, true), "broken mind");
+        assertEquals("sparkle", OperationRules.flyFace(false));
+        assertEquals("mouth_full", OperationRules.flyFace(true));
+    }
+
     @Test void contactHandlingPreservesDrugSleep() {
         assertFalse(OperationRules.interruptsLifeOnContact(true));
         assertTrue(OperationRules.interruptsLifeOnContact(false));

@@ -212,7 +212,7 @@ public final class NativeDialogue {
                  "child_spotted", "pile_thief_seen", "pile_call_others",
                  "kin_plea_nuzzle", "kin_plea_kowtow", "kin_plea_cry", "kin_charge",
                  "kin_plea_nuzzle_more", "kin_plea_kowtow_more", "kin_plea_cry_more", "kin_charge_more",
-                 "kin_grip_cry", "kin_released_sob", "person_came_running",
+                 "kin_grip_cry", "kin_released_sob", "person_came_running", "airborne",
                  "greet_sleepy", "greet_mouth_full", "greet_hurt", "greet_afraid",
                  "greet_beaten", "greet_angry", "greet_plead", "greet_broken" -> true;
             default -> false;
@@ -250,7 +250,7 @@ public final class NativeDialogue {
                     "shelter_removed_fear", "street_kicked",
                     "person_came_running", "person_slip_cry", "person_struck_me", "person_struck_kin", "person_struck_friend", "person_struck_known",
                     "person_insolent_struck",
-                    "lifted_stranger_start", "gripped_stranger_hold", "kin_lift_attack",
+                    "lifted_stranger_start", "gripped_stranger_hold", "kin_lift_attack", "airborne",
                     "greet_sleepy", "greet_mouth_full", "greet_hurt", "greet_afraid",
                     "greet_beaten", "greet_angry", "greet_plead", "greet_broken",
                     "renamed_protest", "renamed_despair", "renamed_broken" -> 3; // sole_burned: the hot-foot cry must not be cut by the same hit's wounded; leak: the involuntary accident outranks the urge line it follows
@@ -259,7 +259,7 @@ public final class NativeDialogue {
             case "late_birth_overjoyed", "late_birth_sorry", "late_birth_boast",
                  "play_too_big_bold", "play_too_big_vain", "play_too_big_timid", "play_too_big_parent" -> 2;
             // What a fright leaves to be said, the stroke's answer (gentle) and the nuzzle are performance lines, not chatter.
-            case "shaken_after", "shaken_check", "gentle", "nuzzle", "airborne", "fed", "predator_meal_tasty", "returned_accessory", "treated", "treated_owner", "newborn", "hatched", "awake", "lesson_learned",
+            case "shaken_after", "shaken_check", "gentle", "nuzzle", "fed", "predator_meal_tasty", "returned_accessory", "treated", "treated_owner", "newborn", "hatched", "awake", "lesson_learned",
                     "family_alarm_calm", "braid_rescue_safe", "braid_rescue_safe_ashore", "self_rescue_safe", "hat_recovered",
                     "glass_wait", "glass_child_answer", "glass_ram", "search_family", "call_aboard" -> 2;
             case "give_up_search" -> 3;
