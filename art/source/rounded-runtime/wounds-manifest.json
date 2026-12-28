@@ -15,8 +15,8 @@
       "total_vertices": 100716
     },
     "chen": {
-      "runtime_sha256": "fc6e598336c059acaf08520ffa3c69e28b330440eabf052f3e756e02d94af020",
-      "surface_sha256": "ce66127d133dd59ad94315c38f81cc55b6508dc98f3d83568445c3a20ff92a7c",
+      "runtime_sha256": "98cc02eb4d983bbdea0387fcc14c0d0b112865d3b76763b81882145e51f499db",
+      "surface_sha256": "91221408fc05ba1692f105de242277abd3e89bf50eff72a92fa0581118af4967",
       "skin_vertices": 50124,
       "total_vertices": 100716
     },

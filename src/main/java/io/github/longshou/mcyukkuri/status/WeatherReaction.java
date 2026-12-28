@@ -25,7 +25,6 @@ import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.TravelRange;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
-import io.github.longshou.mcyukkuri.mind.ExcitedLeak;
 import io.github.longshou.mcyukkuri.mind.MindLife;
 import io.github.longshou.mcyukkuri.motor.Reason;
 import io.github.longshou.mcyukkuri.motor.SideContact;
@@ -907,7 +906,8 @@ public final class WeatherReaction {
             woke = y.life().wakeForAlarm(null, "thunder");
         }
         startled = now;
-        y.mind().felt(EmotionEvent.FRIGHTENED, ExcitedLeak.Stimulus.LOUD_NOISE);
+        float loudness = Math.clamp(1f - (float) (distance / 96.0), 0.35f, 0.95f);
+        y.mind().feltWithStimulus(EmotionEvent.FRIGHTENED, loudness, 0.95f, false, "thunder", null);
         if (pressedAt >= 0) pressedAt = now + STARTLE_TICKS;
         if (!woke && stage == Stage.NONE && (!y.isPassenger() || Reactions.freeInHat(y)) && !y.life().dazed()) Performances.play(y, "fear.thunder_clap", Facts.of("thunder"));
         GameplayLog.limited(y, "weather", "thunder", 600, "thunder clap heard distance={} via={} stage={} partner={}", () -> new Object[]{

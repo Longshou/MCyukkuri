@@ -1872,10 +1872,21 @@ def _explore_trace(window, trace):
         lowered = [t for t, s in samples['captain'] if pickup <= t <= int(placed[1]) and s['animation'] == 'mouth_item_place']
         if not lowered:
             return 'captain never lowered her head with the mouth-item set-down clip before the display appeared'
-        resting = [(t, s) for t, s in lying if t >= int(placed[1])]
+        # A child may pick the stored shard up to play; it then rests until the first such pick-up, and every one of them ends with the
+        # shard lying again as the captain's own.
+        plays = [int(t) for t in re.findall(r'\[treasure\] [^\n]* t=(\d+) [^\n]* play picked up item=minecraft:amethyst_shard '
+                                            rf'owner={shard_owner}\b', window)]
+        laid = [int(t) for t in re.findall(r'\[treasure\] [^\n]* t=(\d+) [^\n]* display placed drop=\S+ item=minecraft:amethyst_shard '
+                                           rf'count=1 owner={shard_owner}\b', window)]
+        end = max(t for t, _ in samples['captain'])
+        for start in plays:
+            if start + 600 <= end and not any(start < t <= start + 600 for t in laid):
+                return f'the shard picked up to play at {start} was never laid down again'
+        until = min((t for t in plays if t > int(placed[1])), default=end + 1)
+        resting = [(t, s) for t, s in lying if int(placed[1]) <= t < until]
         if not resting or len({tuple(s['p']) for t, s in resting}) != 1 or resting[0][1]['item'] != 'minecraft:amethyst_shard':
             return f'no single resting shard display after tick {placed[1]}: {resting[:3]}'
-        if any(t >= int(placed[1]) and h['mouth'] for t, h in holds):
+        if any(int(placed[1]) <= t < until and h['mouth'] for t, h in holds):
             return 'captain mouth not empty after the shard was set down'
         celebrated = seen['captain', 'joy.treasure_found']
         if any(seen.get((name, 'joy.explore_return'), celebrated + 1) <= celebrated for name in team) or seen.get(('parent', 'joy.kin_return'), celebrated + 1) <= celebrated:
