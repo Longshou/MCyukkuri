@@ -19,6 +19,7 @@ import io.github.longshou.mcyukkuri.interaction.AnswerBeat;
 import io.github.longshou.mcyukkuri.interaction.CareAction;
 import io.github.longshou.mcyukkuri.interaction.OperationLife;
 import io.github.longshou.mcyukkuri.item.SwaddleStyle;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.pet.stage.Staging;
 import io.github.longshou.mcyukkuri.registry.ModItems;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -66,7 +67,8 @@ public final class PetCare {
     private boolean swaddle, raincoat;
     private long nextUncoatAt;
     private SwaddleStyle swaddleStyle = SwaddleStyle.KNIT;
-    private UUID habitCard;
+    /** The habit was just done and the pet has not yet looked up for a word about it. */
+    private boolean habitAsks;
     /** The last wheel click this pet answered (not saved): the same click again close behind it continues a run. */
     private long clickAt = Long.MIN_VALUE / 2;
     private CareAction clickAction;
@@ -369,10 +371,18 @@ public final class PetCare {
         var owner = animal.level().getPlayerByUUID(animal.pet().owner());
         if (owner == null || !owner.isAlive() || owner.isSpectator() || owner.distanceToSqr(animal) > HABIT_RANGE * HABIT_RANGE || !owner.hasLineOfSight(animal)) return;
         habitLeft = HABIT_WINDOW;
-        habitCard = Staging.card(level(), markPos(), Component.translatable("pet.mcyukkuri.card.feedback"), HABIT_WINDOW + 10, 1.6f);
+        habitAsks = true;
+    }
+    /** It looks up at its owner and waits for a word about what it has just done; false while another beat of its own still runs or it cannot see its owner. */
+    boolean askWord(UUID owner) {
+        var to = level().getPlayerByUUID(owner);
+        if (to == null || animal.life().isSleeping() || animal.life().mealTicks() > 0 || !Senses.sees(animal, to)) return false;
+        if (!Performances.play(animal, "neutral.await_word", Facts.of("").to(to))) return false;
+        animal.getLookControl().setLookAt(to, 30, 30);
+        return true;
     }
     private Vec3 markPos() { return animal.position().add(0, animal.getBbHeight() + .6, 0); }
-    private void closeHabit() { habitLeft = 0; if (habitCard != null) Staging.removeCard(level(), habitCard); habitCard = null; }
+    private void closeHabit() { habitLeft = 0; habitAsks = false; }
     /**
      * The owner's reaction after a care action succeeded (OperationLife and the empty-hand talk). Gentle care inside the habit window is praise
      * (a little stress relief); a reprimand or a flick teaches nothing and only stresses the pet.
@@ -565,7 +575,7 @@ public final class PetCare {
         animal.outing().releaseVacatedNest();
         if (habitLeft > 0) {
             if (!animal.isAlive() || --habitLeft <= 0) closeHabit();
-            else if (habitLeft % 4 == 0) Staging.moveCard(level(), habitCard, markPos());
+            else if (habitAsks && habitLeft % 10 == 0 && askWord(animal.pet().owner())) habitAsks = false;
         }
     }
 
@@ -582,7 +592,7 @@ public final class PetCare {
         animal.outing().load(tag);
         day = tag.contains("Day") ? tag.getInt("Day") : Integer.MIN_VALUE;
         snacks = Math.clamp(tag.getInt("Snacks"), 0, 99); habits = Math.clamp(tag.getInt("Habits"), 0, 99);
-        habitLeft = 0; habitCard = null;
+        closeHabit();
         swaddle = tag.getBoolean("Swaddle"); raincoat = tag.getBoolean("Raincoat"); nextUncoatAt = 0; swaddleStyle = SwaddleStyle.byId(tag.getString("SwaddleStyle")); requests.load(tag.getCompound("Requests"));
         walk.load(tag.getInt("WalkUnits"), tag.getDouble("WalkCarry"), tag.getDouble("FreeWalkCarry")); wearOwner = tag.hasUUID("WearOwner") ? tag.getUUID("WearOwner") : null;
     }

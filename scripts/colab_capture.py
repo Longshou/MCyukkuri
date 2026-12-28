@@ -368,7 +368,7 @@ def main():
     p_demo.add_argument('--topic')
     p_demo.add_argument('--decision')
     p_demo.add_argument('--size', type=int, nargs=2, default=[1280, 720], metavar=('WIDTH', 'HEIGHT'))
-    p_demo.add_argument('--view', action='append')
+    p_demo.add_argument('--view', action='append', help='declared view ID; `first`: through the eyes of the scripted owner')
     p_demo.add_argument('--no-inbox', action='store_true')
     p_demo.add_argument('scenes', nargs='*')
 

@@ -190,7 +190,8 @@ class DemoRecordTimelineTests(unittest.TestCase):
         sched = dr.demo_follow_schedule(scenes['pet_answers'], hold)
         self.assertEqual(sched, [
             (0, '@e[tag=scn_ans_soft,distance=..48,limit=1]'),
-            (hold + 120, '@e[tag=scn_ans_tough,distance=..48,limit=1]'),
+            (hold + 289, '@e[tag=scn_ans_tough,distance=..48,limit=1]'),
+            (hold + 359, '@e[tag=scn_ans_soft,distance=..48,limit=1]'),
         ])  # the scene is about the two Reimu: the Marisa's interrogation never takes the camera
         _, camera = dr.demo_camera(scenes['pet_answers'], hold)
         self.assertNotIn('extra', camera)
@@ -805,7 +806,7 @@ class EarlyStopAndBatchTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)
             output = base / 'cap_run'
-            field = types.SimpleNamespace(chunks=lambda: [(0, 0), (16, 0)])
+            field = types.SimpleNamespace(chunks=lambda: [(0, 0), (16, 0)], dimension='minecraft:overworld', base_y=64)
             scene = types.SimpleNamespace(
                 id='sample_scn', field='house', anchor=(10, 20), reads=[('r1', 'say hi')],
                 smoke={'commands': [(5, 'say go')], 'milestones': []}, capture={},

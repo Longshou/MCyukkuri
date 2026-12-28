@@ -14,7 +14,13 @@ public final class PointingMath {
     /** Centre distance at which the pet has reached the pointed place and looks back at its owner. */
     public static final double ARRIVE_RADIUS = 1.0;
 
+    /** How fast a circling finger is forgotten: the share kept from one tick to the next (it fades to a third in about two seconds). */
+    private static final double SWIRL_KEPT = Math.exp(-1 / 44.0);
+
     private PointingMath() {}
+
+    /** The turn a finger has lately made round the pet (radians, signed), after it moved on by {@code step} as seen from the pet. */
+    public static double swirl(double before, double step) { return before * SWIRL_KEPT + Math.atan2(Math.sin(step), Math.cos(step)); }
 
     public record Spot(double x, double y, double z) {
         public double distanceSq(Spot other) {

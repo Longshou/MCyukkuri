@@ -147,6 +147,36 @@ final class CareWheelHud {
 
     private boolean awaiting() { return mode == null; }
 
+    /**
+     * For the recorder's hand ({@link FirstPersonDirector}): the category and the entry of this action on the open wheel, in design units from
+     * its centre; null while it is not there.
+     */
+    static double[][] places(String key) {
+        var hud = current;
+        if (hud == null || hud.awaiting()) return null;
+        double inner = (WheelGeometry.INNER_FROM + WheelGeometry.INNER_TO) / 2, outer = (WheelGeometry.OUTER_FROM + WheelGeometry.OUTER_TO) / 2;
+        for (int i = 0; i < hud.sectors.size(); i++) {
+            var slots = hud.sectors.get(i).slots();
+            double mid = WheelGeometry.sectorMid(i, hud.sectors.size());
+            for (int j = 0; j < slots.size(); j++)
+                if (slots.get(j).key().equals(key))
+                    return new double[][]{polar(mid, inner), polar(hud.mode.categories ? WheelGeometry.fanMid(mid, slots.size(), j) : mid, outer)};
+        }
+        return null;
+    }
+
+    private static double[] polar(double degrees, double radius) {
+        return new double[]{radius * Math.cos(Math.toRadians(degrees)), radius * Math.sin(Math.toRadians(degrees))};
+    }
+
+    /** For the recorder's hand: the pointer is here now. */
+    static void steer(double x, double y) {
+        if (current == null) return;
+        current.px = x;
+        current.py = y;
+        current.refreshHit();
+    }
+
     private void build(WheelSnapshot snapshot) {
         var list = new ArrayList<Sector>();
         for (var view : snapshot.views()) {
@@ -240,7 +270,7 @@ final class CareWheelHud {
         if (hud == null) return;
         var mc = Minecraft.getInstance();
         // Losing focus lets go of every key (GLFW sends the releases): that is not a choice.
-        if (mc.player == null || mc.level == null || mc.screen != null || !mc.isWindowActive()) {
+        if (mc.player == null || mc.level == null || mc.screen != null || !mc.isWindowActive() && !Boolean.getBoolean("mcyukkuri.capture")) {
             close();
             return;
         }

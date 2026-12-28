@@ -39,7 +39,8 @@ public final class PetLessons {
     private State state = State.IDLE;
     private Ability kind;
     private UUID owner, markCard;
-    private boolean completed, feedbackFromGesture;
+    /** {@code asks}: the lesson is over and the pet has not yet looked up at its owner to ask how it did. */
+    private boolean completed, feedbackFromGesture, asks;
     private int feedbackLeft, today, dayClock, routineObserveLeft;
     private long nextStudy;
     private int lastSeenYoung;
@@ -291,7 +292,8 @@ public final class PetLessons {
                 owner, kind, success, feedbackLeft);
         animal.pet().unlock(LOCK);
         if (markCard != null) Staging.removeCard(level(), markCard);
-        markCard = Staging.card(level(), animal.position().add(0, animal.getBbHeight() + .6, 0), Component.translatable("pet.mcyukkuri.card.feedback"), FEEDBACK_WINDOW + 10, 1.6f);
+        markCard = null;
+        asks = true;
         var player = level().getPlayerByUUID(owner);
         if (player != null) player.displayClientMessage(Component.translatable("pet.mcyukkuri.lesson." + (success ? "success" : "failure"), animal.getDisplayName()), true);
     }
@@ -355,21 +357,15 @@ public final class PetLessons {
         if (state == State.AWAITING && (kind != skill || !trainer.getUUID().equals(owner))) return;
         kind = skill; owner = trainer.getUUID(); completed = success; feedbackFromGesture = true;
         state = State.AWAITING; feedbackLeft = FEEDBACK_WINDOW;
-        if (markCard != null) Staging.removeCard(level(), markCard);
-        markCard = Staging.card(level(), animal.position().add(0, animal.getBbHeight() + .6, 0),
-                Component.translatable("pet.mcyukkuri.card.feedback"), FEEDBACK_WINDOW + 10, 1.6f);
     }
     /** Gives the owner a fresh feedback window after lowering the pointing hand when the pet just responded to it. */
     public void refreshFeedback(UUID trainer, Ability skill) {
         if (animal.level().isClientSide || state != State.AWAITING || kind != skill || !trainer.equals(owner)) return;
         feedbackLeft = FEEDBACK_WINDOW;
-        if (markCard != null) Staging.removeCard(level(), markCard);
-        markCard = Staging.card(level(), animal.position().add(0, animal.getBbHeight() + .6, 0),
-                Component.translatable("pet.mcyukkuri.card.feedback"), FEEDBACK_WINDOW + 10, 1.6f);
     }
     private void end() {
         state = State.IDLE;
-        feedbackFromGesture = false;
+        feedbackFromGesture = asks = false;
         feedbackLeft = routineObserveLeft = 0;
         kind = null;
         owner = null;
@@ -388,5 +384,7 @@ public final class PetLessons {
             return;
         }
         if (state == State.AWAITING && (!animal.isAlive() || --feedbackLeft <= 0)) end();
+        // Once the lesson's own last beat has been read, its eyes ask for the owner's word.
+        if (asks && feedbackLeft % 10 == 0 && feedbackLeft <= FEEDBACK_WINDOW - 20 && animal.pet().care().askWord(owner)) asks = false;
     }
 }

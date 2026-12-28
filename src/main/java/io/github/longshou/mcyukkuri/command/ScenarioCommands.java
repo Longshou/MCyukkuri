@@ -629,8 +629,8 @@ public final class ScenarioCommands {
                 : UUID.nameUUIDFromBytes(("mcyukkuri:tool_operator:" + name).getBytes(StandardCharsets.UTF_8));
     }
 
-    private static WitnessPlayer operator(CommandSourceStack source, String name) {
-        return source.getEntity() == null && source.getLevel().getPlayerByUUID(operatorId(name)) instanceof WitnessPlayer player ? player : null;
+    private static ServerPlayer operator(CommandSourceStack source, String name) {
+        return source.getEntity() == null && source.getLevel().getPlayerByUUID(operatorId(name)) instanceof ServerPlayer player ? player : null;
     }
 
     private static <B extends ArgumentBuilder<CommandSourceStack, B>> B attachToolOperator(
@@ -682,6 +682,16 @@ public final class ScenarioCommands {
         if (source.getEntity() != null || !capture && level.players().stream().anyMatch(player -> !player.isFakePlayer())) return 0;
         UUID id = operatorId(name);
         var current = level.getPlayerByUUID(id);
+        if (OperatorHands.firstPerson() && level.getServer().getPlayerList().getPlayer(id) instanceof ServerPlayer self) {
+            // Filmed through its own eyes, the owner is the player at the screen: it steps into the scene and stays when the script lets it go.
+            if (!enter) return 1;
+            self.setGameMode(GameType.CREATIVE);
+            self.getInventory().clearContent(); // the playground's own book would open with every right click
+            self.getAbilities().flying = false;
+            self.onUpdateAbilities();
+            self.connection.teleport(source.getPosition().x, source.getPosition().y, source.getPosition().z, self.getYRot(), self.getXRot());
+            return 1;
+        }
         if (!enter) {
             if (!(current instanceof FakePlayer player)) return 0;
             level.removePlayerImmediately(player, Entity.RemovalReason.UNLOADED_WITH_PLAYER);
@@ -717,6 +727,7 @@ public final class ScenarioCommands {
             player.setKnownMovement(Vec3.ZERO);
         }
         player.setPos(next);
+        OperatorHands.placed(player);
         return 1;
     }
 
@@ -766,7 +777,7 @@ public final class ScenarioCommands {
     private static int observerAt(CommandContext<CommandSourceStack> c, double distance, float turn, boolean facing, boolean claim) throws CommandSyntaxException {
         var level = c.getSource().getLevel();
         var pet = yukkuri(c, "target");
-        if (pet == null || c.getSource().getEntity() != null || !(level.getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer owner)) return 0;
+        if (pet == null || c.getSource().getEntity() != null || !(level.getPlayerByUUID(TOOL_OPERATOR) instanceof ServerPlayer owner)) return 0;
         if (claim && !pet.pet().owned(owner)) Custody.assign(pet, owner.getUUID(), Custody.OwnerKind.PLAYER, Custody.Role.COMPANION);
         var forward = Vec3.directionFromRotation(0, pet.getYHeadRot() + turn);
         boolean direct = turn == 0 && facing && distance <= 4;
@@ -782,7 +793,10 @@ public final class ScenarioCommands {
                 // One who turns away to listen needs the clear line as well: every wall between them halves the sound. So does one who stands
                 // behind the pet to scold it: a post across the line refuses the hand.
                 boolean sees = HumanSight.sees(owner, pet) == facing && (facing && !direct && turn == 0 || owner.hasLineOfSight(pet));
-                if (distance > 16 && facing || level.noCollision(owner) && sees) return 1;
+                if (distance > 16 && facing || level.noCollision(owner) && sees) {
+                    OperatorHands.placed(owner);
+                    return 1;
+                }
             }
         }
         owner.setPos(previous);
@@ -826,7 +840,7 @@ public final class ScenarioCommands {
 
     private static int houseRules(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
         var pet = yukkuri(c, "target");
-        if (pet == null || !(pet.pet().presentOwner() instanceof FakePlayer owner) || !owner.getUUID().equals(TOOL_OPERATOR)) return 0;
+        if (pet == null || !(pet.pet().presentOwner() instanceof ServerPlayer owner) || !owner.getUUID().equals(TOOL_OPERATOR)) return 0;
         owner.lookAt(EntityAnchorArgument.Anchor.EYES, pet.getEyePosition());
         var conscience = pet.pet().conscience();
         int changed = conscience.ruleMask() ^ IntegerArgumentType.getInteger(c, "mask");
@@ -839,7 +853,7 @@ public final class ScenarioCommands {
 
     private static int houseSync(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
         var pet = yukkuri(c, "target");
-        if (pet == null || !(pet.pet().presentOwner() instanceof FakePlayer owner) || !owner.getUUID().equals(TOOL_OPERATOR)) return 0;
+        if (pet == null || !(pet.pet().presentOwner() instanceof ServerPlayer owner) || !owner.getUUID().equals(TOOL_OPERATOR)) return 0;
         owner.lookAt(EntityAnchorArgument.Anchor.EYES, pet.getEyePosition());
         return pet.pet().conscience().syncNearby(owner);
     }
@@ -927,7 +941,7 @@ public final class ScenarioCommands {
         if (player == null) return 0;
         var target = EntityArgument.getEntity(c, "target");
         player.lookAt(EntityAnchorArgument.Anchor.EYES, target.getEyePosition());
-        player.chargeAttack();
+        if (player instanceof WitnessPlayer witness) witness.chargeAttack();
         player.attack(target);
         return 1;
     }
@@ -1001,7 +1015,7 @@ public final class ScenarioCommands {
 
     private static int shopBlockClick(CommandContext<CommandSourceStack> c, BlockPos pos, Direction face) {
         var level = c.getSource().getLevel();
-        if (c.getSource().getEntity() != null || !(level.getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer player)) return 0;
+        if (c.getSource().getEntity() != null || !(level.getPlayerByUUID(TOOL_OPERATOR) instanceof ServerPlayer player)) return 0;
         if (face == null || !player.canInteractWithBlock(pos, 0)) return 0;
         var hit = new BlockHitResult(Vec3.atCenterOf(pos).add(Vec3.atLowerCornerOf(face.getNormal()).scale(.5)), face, pos, false);
         return player.gameMode.useItemOn(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND, hit).consumesAction() ? 1 : 0;
@@ -1009,7 +1023,7 @@ public final class ScenarioCommands {
 
     private static int shopStockClick(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
         var level = c.getSource().getLevel();
-        if (c.getSource().getEntity() != null || !(level.getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer player)) return 0;
+        if (c.getSource().getEntity() != null || !(level.getPlayerByUUID(TOOL_OPERATOR) instanceof ServerPlayer player)) return 0;
         var target = EntityArgument.getEntity(c, "target");
         player.lookAt(EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
         return player.canInteractWithEntity(target, 0) && player.interactOn(target, InteractionHand.MAIN_HAND).consumesAction() ? 1 : 0;
@@ -1017,7 +1031,7 @@ public final class ScenarioCommands {
 
     private static int shopRentalClick(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
         var source = c.getSource();
-        if (source.getEntity() != null || !(source.getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer player)
+        if (source.getEntity() != null || !(source.getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof ServerPlayer player)
                 || !(EntityArgument.getEntity(c, "staff") instanceof HumanNpc staff) || !HumanNpc.canServe(player, staff)) return 0;
         // FakePlayer cannot open a network menu. Use the same server container and button handler.
         var menu = new ShopMenu(0, player.getInventory(), staff.getId());
@@ -1026,7 +1040,7 @@ public final class ScenarioCommands {
 
     private static int badgeButtonClick(CommandContext<CommandSourceStack> c, int button) throws CommandSyntaxException {
         var level = c.getSource().getLevel();
-        if (c.getSource().getEntity() != null || !(level.getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer player)
+        if (c.getSource().getEntity() != null || !(level.getPlayerByUUID(TOOL_OPERATOR) instanceof ServerPlayer player)
                 || !(EntityArgument.getEntity(c, "target") instanceof YukkuriEntity pet)) return 0;
         // FakePlayer cannot open a network menu: a button of the handbook's server container.
         var menu = new BadgeMenu(0, player.getInventory(), pet.getId());
@@ -1035,7 +1049,7 @@ public final class ScenarioCommands {
 
     private static int examCounterOpen(CommandContext<CommandSourceStack> c, Entity target) {
         var source = c.getSource();
-        if (source.getEntity() != null || !(source.getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer player)
+        if (source.getEntity() != null || !(source.getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof ServerPlayer player)
                 || !player.canInteractWithEntity(target, 0) || !player.hasLineOfSight(target)) return 0;
         player.lookAt(EntityAnchorArgument.Anchor.EYES, target.getEyePosition());
         return player.interactOn(target, InteractionHand.MAIN_HAND).consumesAction()
@@ -1044,7 +1058,7 @@ public final class ScenarioCommands {
 
     private static int examCounterButton(CommandContext<CommandSourceStack> c, int button) {
         var source = c.getSource();
-        if (source.getEntity() != null || !(source.getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer player)
+        if (source.getEntity() != null || !(source.getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof ServerPlayer player)
                 || !(player.containerMenu instanceof ExamMenu exam)) return 0;
         if (button >= 0) return exam.clickMenuButton(player, button) ? 1 : 0;
         player.closeContainer();
@@ -1058,7 +1072,7 @@ public final class ScenarioCommands {
         if (target == null || action == null || action.tool == null && !action.shears()) return 0;
         var level=c.getSource().getLevel();
         var present=level.getPlayerByUUID(TOOL_OPERATOR);
-        var player=present instanceof FakePlayer operator?operator:FakePlayerFactory.getMinecraft(level);
+        var player=present instanceof ServerPlayer operator?operator:FakePlayerFactory.getMinecraft(level);
         player.setPos(c.getSource().getPosition());
         player.lookAt(EntityAnchorArgument.Anchor.EYES,target.getBoundingBox().getCenter());
         var previous = player.getMainHandItem();
@@ -1112,7 +1126,7 @@ public final class ScenarioCommands {
     /** Opens or closes the real care-wheel hold on one pet with the museum operator (the smoke's stand-in for the client screen). */
     private static int wheelHold(CommandContext<CommandSourceStack> c, boolean on) throws CommandSyntaxException {
         var target = yukkuri(c, "target");
-        if (target == null || !(c.getSource().getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer owner)) return 0;
+        if (target == null || !(c.getSource().getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof ServerPlayer owner)) return 0;
         GameplayLog.event(target, "scenario", "action=wheel_hold on={} player={}", on, TOOL_OPERATOR);
         if (on) WheelService.open(owner, target.getId());
         else WheelService.close(owner, target.getId());
@@ -1122,7 +1136,7 @@ public final class ScenarioCommands {
     /** Drives the real held-item boundary on a dedicated smoke server. */
     private static int wheelOpen(CommandContext<CommandSourceStack> c, boolean full) throws CommandSyntaxException {
         var target = yukkuri(c, "target");
-        if (target == null || !(c.getSource().getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer owner)) return 0;
+        if (target == null || !(c.getSource().getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof ServerPlayer owner)) return 0;
         WheelService.describe(owner, target, full);
         return 1;
     }
@@ -1143,15 +1157,21 @@ public final class ScenarioCommands {
         var target = yukkuri(c, "target");
         if (target == null) return 0;
         String item = StringArgumentType.getString(c, "item");
+        if (OperatorHands.firstPerson() && !item.startsWith("stranger_")
+                && c.getSource().getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof ServerPlayer hand) {
+            // The hand has to be at the body before it takes it.
+            if (item.equals("lift") && hand.distanceTo(target) > 2.6 && ownerAt(c, 2) == 0) return 0;
+            if (OperatorHands.ask(item, target)) return 1;
+        }
         if (item.startsWith("stranger_")) {
             // The observer as a passer-by rather than the owner: the same hand actions on a stray it makes no claim on (a wild parent's scenes).
-            if (!(c.getSource().getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer hand)) return 0;
+            if (!(c.getSource().getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof ServerPlayer hand)) return 0;
             var act = CareAction.valueOf(item.substring("stranger_".length()).toUpperCase(java.util.Locale.ROOT));
             if ((act == CareAction.GRIP || act == CareAction.LIFT) && observerAt(c, 2, 0, true, false) == 0) return 0;
             return InteractionDispatch.perform(hand, target, act) ? 1 : 0;
         }
         if (WHEEL_CLICKS.contains(item)) {
-            if (!target.pet().ownedBy(TOOL_OPERATOR) || !(c.getSource().getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer owner)) return 0;
+            if (!target.pet().ownedBy(TOOL_OPERATOR) || !(c.getSource().getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof ServerPlayer owner)) return 0;
             if (item.equals("profile")) return WheelService.profile(owner, target, false) ? 1 : 0;
             // A hand that grips or lifts has to be at the body first.
             if ((item.equals("grip") || item.equals("lift")) && ownerAt(c, 2) == 0) return 0;
@@ -1182,11 +1202,11 @@ public final class ScenarioCommands {
         }
         if (item.equals("decline_event")) {
             var player = c.getSource().getLevel().getPlayerByUUID(TOOL_OPERATOR);
-            return player instanceof FakePlayer && InteractionDispatch.perform(player, target, CareAction.DECLINE_EVENT) ? 1 : 0;
+            return player instanceof ServerPlayer && InteractionDispatch.perform(player, target, CareAction.DECLINE_EVENT) ? 1 : 0;
         }
         if (item.equals("confiscate_badge") || item.equals("confiscate_badge_own") || item.equals("confiscate_badge_fearful")) {
             var level = c.getSource().getLevel();
-            if (!(level.getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer player)) return 0;
+            if (!(level.getPlayerByUUID(TOOL_OPERATOR) instanceof ServerPlayer player)) return 0;
             if ((item.equals("confiscate_badge_own") || item.equals("confiscate_badge_fearful")) && !target.pet().owned(player))
                 Custody.assign(target, player.getUUID(), Custody.OwnerKind.PLAYER, Custody.Role.COMPANION);
             if (item.equals("confiscate_badge_fearful")) {
@@ -1213,19 +1233,19 @@ public final class ScenarioCommands {
         }
         if (item.startsWith("hand_")) {
             // What the mouse asks of a body in the hand or under a command (`hand_stroke`, `hand_squeeze`, `hand_ease`, `hand_end`).
-            if (!(c.getSource().getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer hand)) return 0;
+            if (!(c.getSource().getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof ServerPlayer hand)) return 0;
             HandHold.act(hand, target.getId(), HandHold.Act.valueOf(item.substring("hand_".length()).toUpperCase(java.util.Locale.ROOT)));
             return 1;
         }
         if (item.startsWith("wheel_")) {
             // A click on the wheel itself (`wheel_<key>`), through the server's own wheel handling.
-            if (!(c.getSource().getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer owner)) return 0;
+            if (!(c.getSource().getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof ServerPlayer owner)) return 0;
             WheelService.act(owner, target.getId(), item.substring("wheel_".length()));
             return 1;
         }
         if (item.startsWith("cmd_") || item.startsWith("yard_")) {
             // The owner's voice commands (docs/features/pets-and-shop.md): to one pet, or "yard_<command>" to every own pet in earshot.
-            if (!(c.getSource().getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer owner)) return 0;
+            if (!(c.getSource().getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof ServerPlayer owner)) return 0;
             if (item.startsWith("yard_")) {
                 WheelService.callYard(owner, CareAction.valueOf("CMD_" + item.substring(5).toUpperCase(java.util.Locale.ROOT)));
                 return 1;
@@ -1234,7 +1254,7 @@ public final class ScenarioCommands {
         }
         if (item.equals("return_accessory")) {
             // The hat taken earlier is in the operator's pack: hand it back the way a player does, as the item used on the body.
-            if (!(c.getSource().getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer owner)) return 0;
+            if (!(c.getSource().getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof ServerPlayer owner)) return 0;
             var previous = owner.getMainHandItem();
             for (int slot = 0; slot < owner.getInventory().getContainerSize(); slot++) {
                 var stack = owner.getInventory().getItem(slot);
@@ -1251,7 +1271,7 @@ public final class ScenarioCommands {
         if (item.equals("cold") || item.equals("dislike") || item.equals("serving") || item.equals("rub") || item.equals("flick") || item.equals("ask") || item.equals("ask_good")
                 || item.equals("question") || item.equals("show_rump")) {
             if (!target.pet().ownedBy(TOOL_OPERATOR)) return 0;
-            if (!(target.pet().presentOwner() instanceof FakePlayer owner) || !owner.getUUID().equals(TOOL_OPERATOR)) return 0;
+            if (!(target.pet().presentOwner() instanceof ServerPlayer owner) || !owner.getUUID().equals(TOOL_OPERATOR)) return 0;
             if (item.equals("cold")) return InteractionDispatch.perform(owner, target, CareAction.COLD) ? 1 : 0;
             if (item.equals("dislike")) return InteractionDispatch.perform(owner, target, CareAction.DISLIKE) ? 1 : 0;
             if (item.equals("ask")) return InteractionDispatch.perform(owner, target, CareAction.ASK) ? 1 : 0;
@@ -1286,8 +1306,13 @@ public final class ScenarioCommands {
         if (stack.is(ModItems.WASH_CLOTH.get())) CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putInt("Water", 1));
         Player player = FakePlayerFactory.getMinecraft(c.getSource().getLevel());
         if (byOwner) {
-            if (!target.pet().ownedBy(TOOL_OPERATOR) || !(c.getSource().getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof FakePlayer owner)) return 0;
+            if (!target.pet().ownedBy(TOOL_OPERATOR) || !(c.getSource().getLevel().getPlayerByUUID(TOOL_OPERATOR) instanceof ServerPlayer owner)) return 0;
             player = owner;
+            if (OperatorHands.firstPerson()) {
+                owner.setItemInHand(InteractionHand.MAIN_HAND, stack);
+                OperatorHands.useItem(target);
+                return 1;
+            }
         }
         player.setPos(target.getX() + 1, target.getY(), target.getZ());
         var previous = player.getMainHandItem();

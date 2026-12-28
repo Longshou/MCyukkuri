@@ -99,9 +99,10 @@ public final class OperationLife {
     /** How far from the eye a held body is set down (blocks), and how long the hand takes at most to lower it there. */
     private static final double SET_DOWN_REACH = 3.5;
     private static final int LOWER_TICKS = 20;
-    /** Blocks per tick a body is moved to its place: gently on the ground and while the hand takes it up, then fast enough for any pace of the player. */
+    /** Blocks per tick a body is moved to its place: gently on the ground, in the hand fast enough for any pace of the player. */
     private static final double PLACE_SPEED = .3, CARRY_SPEED = 1;
-    private static final int TAKE_UP_TICKS = 12;
+    /** Ticks a hand takes to lift a body up to where it holds it, and to set it down again (less than half a second). */
+    private static final int HAND_TICKS = 9;
     /** An own pet's gladness at a stroke: the strength of play (EmotionEvent.PLAYED .2), a little under praise (.25). */
     private static final float RUB_JOY = .2f;
     /** Below this nutrition the gentle sling no longer soothes: it wants to come down (MindLife). */
@@ -234,6 +235,8 @@ public final class OperationLife {
     private boolean inHand(){return table==null&&(pose==Pose.LIFT||pose==Pose.GRIP);}
     /** Whether this player's own hand has the body, lifted or pressed down, and only this player ends that. */
     public boolean heldBy(Player player){return table==null&&pose!=Pose.NONE&&remaining==OperationRules.UNTIL_LET_GO&&player.getUUID().equals(operator);}
+    /** Whether the hand that has it now has squeezed it. */
+    public boolean squeezedInHand(){return inHand()&&squeezed;}
     /** The hand that squeezed holds on gently again. */
     void ease(){
         if(pose!=Pose.GRIP)return;
@@ -242,6 +245,8 @@ public final class OperationLife {
         entity.syncOperation(pose.name(),0);
     }
     private void squeeze(){
+        // What it still showed about being lifted ends under the pressing hand.
+        entity.cancelReaction(); // a squeeze shows at once, whatever face was held before
         pose=Pose.GRIP;squeezeTicks=0;squeezed=true;
         entity.syncOperation(pose.name(),0);
         if (operator != null) io.github.longshou.mcyukkuri.perception.PersonAwareness.noteSawMistreatment(entity, operator, io.github.longshou.mcyukkuri.perception.Cue.HELD_CRY);
@@ -916,8 +921,9 @@ public final class OperationLife {
                 moveTo(Vec3.atBottomCenterOf(ceiling).add(0,-.9-entity.getBbHeight(),0));
             }
         }else if(setDown!=null){
-            moveTo(setDown,PLACE_SPEED);
-            if(pose!=Pose.NONE&&(++lowering>=LOWER_TICKS||entity.position().distanceToSqr(setDown)<.0025))end("released");
+            lowering++;
+            moveTo(entity.position().lerp(setDown,OperationRules.glide(lowering,HAND_TICKS)),CARRY_SPEED);
+            if(pose!=Pose.NONE&&(lowering>=LOWER_TICKS||entity.position().distanceToSqr(setDown)<.0025))end("released");
             return;
         }else if(pose==Pose.LIFT||pose==Pose.GRIP){
             var forward=actor.getLookAngle().multiply(1,0,1);
@@ -926,8 +932,10 @@ public final class OperationLife {
             boolean leftMain=actor instanceof Player p&&p.getMainArm()==net.minecraft.world.entity.HumanoidArm.LEFT;
             var off=HandArmMath.heldBodyOffset(entity.getBbWidth()*0.5f,entity.getBbHeight()*0.5f,
                     actor.getXRot()*(float)(Math.PI/180.0),entity.growthScale()*entity.getScale(),leftMain,actor.isCrouching());
-            moveTo(actor.getEyePosition().add(right.scale(off.x())).add(0,off.y()-entity.getBbHeight()*0.5,0).add(forward.scale(off.z())),
-                    elapsed<=TAKE_UP_TICKS?PLACE_SPEED:CARRY_SPEED);
+            var hand=actor.getEyePosition().add(right.scale(off.x())).add(0,off.y()-entity.getBbHeight()*0.5,0).add(forward.scale(off.z()));
+            moveTo(entity.position().lerp(hand,OperationRules.glide(elapsed,HAND_TICKS)),CARRY_SPEED);
+            // In the hand its face is to the one who holds it, wherever that one turns.
+            Motor.face(entity,actor.getYRot()+180);
             if(pose==Pose.NONE)return;
             if(elapsed==1&&(pose==Pose.LIFT||pose==Pose.GRIP))
                 entity.mind().senseStimulus(pose==Pose.GRIP?0.80f:liftWarmed?0.45f:0.72f, 0.90f, false,

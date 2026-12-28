@@ -2541,6 +2541,12 @@ public final class YukkuriModel {
         }
         return minimum==Float.MAX_VALUE?0:.006f-minimum;
     }
+    /** How far a body that leans back by a few degrees is lifted so that it stands on its hind edge ({@link LookUp}); it grows with the lean, so one measure does. */
+    float leanLift(float degrees,boolean accessory,int loss){
+        float full=leanLifts.computeIfAbsent(loss*2+(accessory?1:0),key->contactLift(LookUp.MOST,accessory,loss)-contactLift(0,accessory,loss));
+        return full*(float)(Math.sin(degrees*DEGREES)/Math.sin(LookUp.MOST*DEGREES));
+    }
+    private final Map<Integer,Float> leanLifts=new HashMap<>();
     /**
      * Exact lowest-vertex ground clearance (blocks) under an arbitrary axis-aligned forward roll
      * {@code Y(-relYaw) * X(-forwardAngle) * Y(+relYaw)}. Smoothly reaches zero at upright 360° multiples.
