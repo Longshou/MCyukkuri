@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 /** The raincoat closes over skin and hair on the shipped bodies as they move (user 12-28: no clipping beside the face on the move). */
 class RaincoatFitTest {
     private static final String[] MODELS = {"reimu", "marisa", "alice", "chen", "patchouli", "myon", "remilia", "flandre", "reimu_deibu", "marisa_bean", "reimu_wasa"};
-    private static final String[] CLIPS = {"idle", "waddle", "hop", "turn", "sleep", "eat", "puff", "stretch", "side_bend", "press", "be_cradled", "restrain"};
+    private static final String[] CLIPS = {"idle", "waddle", "hop", "turn", "sleep", "eat", "puff", "stretch", "side_bend", "press", "be_cradled", "restrain", "rump_dance"};
     private static final int FLOATS = 8;
 
     private static JsonObject read(String path) throws IOException {

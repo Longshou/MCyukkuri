@@ -248,7 +248,10 @@ public final class RaincoatShell {
             if (point.b != point.a) { skin.position(point.b, q); p.lerp(q, point.share); }
             toRoot.transformPosition(p);
             cover(bare);
-            if (LeashRing.bodySurface(parts.get(part.part).name)) { cover(flesh); cover(ahead); }
+            boolean body = LeashRing.bodySurface(parts.get(part.part).name);
+            if (body) cover(flesh);
+            // side hair that a sway of the hips brings round to the front comes under the front cloth there
+            if (body || p.z < opening + .5f * unit && p.y < y0 + .5f * (y1 - y0)) cover(ahead);
         }
         for (var part : wrapped) if (shown.test(part.part)) for (var point : part.ahead) {
             skin.position(point.a, p);
