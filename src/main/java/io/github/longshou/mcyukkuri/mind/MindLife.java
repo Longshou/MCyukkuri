@@ -15,6 +15,7 @@ import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.RemainsEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
+import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.component.Interrupt;
 import io.github.longshou.mcyukkuri.family.FamilyData;
@@ -910,39 +911,40 @@ public final class MindLife {
         if (other instanceof Player player) {
             if (player.isSpectator()) return Loneliness.Company.NONE;
             if (entity.pet().isPet() && player.getUUID().equals(entity.pet().owner())) return Loneliness.Company.KIN;
-            if (entity.danger().isHostile(player.getUUID()) || entity.person().shuns(player)
-                    || p.fear(player.getUUID()) >= BondLevels.SOCIAL_FEAR_LIMIT
-                    || p.relation(player.getUUID()).closeness() < BondLevels.AFFINITY_DISLIKED) return Loneliness.Company.NONE;
-            return Loneliness.Company.PEACEFUL;
+            if (entity.danger().isHostile(player.getUUID()) || entity.person().shuns(player)) return Loneliness.Company.NONE;
+            var rel = p.relation(player.getUUID());
+            return Loneliness.kindHuman(rel.closeness(), rel.fear(), BondLevels.TRUST_FAMILIAR, BondLevels.AFFECTION_FEAR_LIMIT)
+                    ? Loneliness.Company.PEACEFUL : Loneliness.Company.NONE;
         }
         if (other instanceof HumanNpc npc) {
-            if (entity.danger().isHostile(npc.getUUID()) || entity.person().shuns(npc)
-                    || p.fear(npc.getUUID()) >= BondLevels.SOCIAL_FEAR_LIMIT
-                    || p.relation(npc.getUUID()).closeness() < BondLevels.AFFINITY_DISLIKED) return Loneliness.Company.NONE;
-            return Loneliness.Company.PEACEFUL;
+            if (entity.danger().isHostile(npc.getUUID()) || entity.person().shuns(npc)) return Loneliness.Company.NONE;
+            var rel = p.relation(npc.getUUID());
+            return Loneliness.kindHuman(rel.closeness(), rel.fear(), BondLevels.TRUST_FAMILIAR, BondLevels.AFFECTION_FEAR_LIMIT)
+                    ? Loneliness.Company.PEACEFUL : Loneliness.Company.NONE;
         }
         return Loneliness.Company.NONE;
     }
 
-    /** Perceived by sight, or by voice/presence within the cue's carry (halved through solid walls). */
-    public boolean perceivesCompany(Entity other, boolean kin) {
-        if (Senses.sees(entity, other)) return true;
-        var cue = other instanceof Player && kin ? Cue.OWNER_CALL
-                : other instanceof YukkuriEntity y && y.speaking() ? Cue.FAMILY_CALL
-                : Cue.HOUSEMATE_VOICE;
-        return Senses.hears(entity, other.getEyePosition(), null, cue);
+    /** Perceived by sight within {@link Loneliness#SIGHT}, or by ear ONLY while a yukkuri is actively speaking (no silent wall-hearing). */
+    public boolean perceivesCompany(Entity other) {
+        if (other.distanceToSqr(entity) <= Loneliness.SIGHT * Loneliness.SIGHT && Senses.sees(entity, other)) return true;
+        return other instanceof YukkuriEntity y && y.speaking()
+                && Senses.hears(entity, y.getEyePosition(), null, Cue.FAMILY_CALL);
     }
 
-    /** Strongest company seen or heard within {@link Loneliness#SIGHT}. */
+    /** Strongest company seen, heard speaking right now, or briefly remembered in {@code CompanionMemory}. */
     private Loneliness.Company company() {
         if (!(entity.level() instanceof ServerLevel level)) return Loneliness.Company.NONE;
         var best = Loneliness.Company.NONE;
-        for (Entity other : level.getEntities(entity, entity.getBoundingBox().inflate(Loneliness.SIGHT))) {
+        double scan = Math.max(Loneliness.SIGHT, Cue.FAMILY_CALL.loudness);
+        for (Entity other : level.getEntities(entity, entity.getBoundingBox().inflate(scan))) {
             var kind = companyKind(other);
-            if (kind == Loneliness.Company.NONE || !perceivesCompany(other, kind == Loneliness.Company.KIN)) continue;
+            if (kind == Loneliness.Company.NONE || !perceivesCompany(other)) continue;
             if (kind == Loneliness.Company.KIN) return kind;
             best = kind;
         }
+        if (!entity.component(YukkuriComponents.COMPANION_MEMORY).recentKin(Loneliness.MEMORY_TICKS).isEmpty())
+            return Loneliness.Company.KIN;
         return best;
     }
 

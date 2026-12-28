@@ -1684,6 +1684,9 @@ def _verify_alone(window):
         return 'lonely juvenile never emitted LOST_CRY'
     if re.search(rf'\[mind\][^\n]*uuid={young} [^\n]*company=', window):
         return 'hollow juvenile unexpectedly saw or heard company'
+    grows = [int(m.group(1)) for m in re.finditer(rf'uuid={young} [^\n]*growth\.stage_left_ticks: \d+ -> (\d+)', window)]
+    if len(grows) < 2 or grows[-1] >= grows[0]:
+        return f'lonely juvenile did not keep growing: {grows[:3]}..{grows[-3:]}'
     pair_re = rf'(?:{a}|{b})'
     if not re.search(rf'\[family\][^\n]*uuid={pair_re} [^\n]*(?:courtship acceptance started|courtship contact started|partnership formed)', window):
         return 'single grown pair never reached courtship'
@@ -1716,7 +1719,7 @@ add('alone', 'meadow', '幼体落单不安呼唤；单身成体相遇主动亲�
     reads=[('读落单子油', f'yukkuri status {sel("alone_young")} raw'),
            ('读单身灵梦', f'yukkuri status {sel("alone_a")} raw'),
            ('读单身魔理沙', f'yukkuri status {sel("alone_b")} raw')],
-    smoke=dict(ticks=3600, verify=_verify_alone,
+    smoke=dict(ticks=5400, verify=_verify_alone,
                expect=[rf'\[mind\][^\n]*uuid={_ALONE_TXT["young"]} [^\n]*lonely \+',
                        rf'\[mind\][^\n]*uuid={_ALONE_TXT["young"]} [^\n]*lonely call '],
                forbid=[r'\[body\][^\n]* death settled',

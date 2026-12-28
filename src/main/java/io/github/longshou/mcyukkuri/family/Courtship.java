@@ -85,8 +85,9 @@ final class Courtship {
         var result=pendingEnded();
         if(result!=null)settleContact(result,peer,result.peerRuleOwner());
         if(o.task()==Task.COURT&&peer!=null&&o.entity().isAlive()) {
-            if(declinedRound)recordRefusal(peer.getUUID());
-            else if(failed==null&&(courtLoopTicks==0||courtContactTicks<=requiredTicks()))
+            if(declinedRound) {
+                if(!sawNotice)o.waitTicks(600);
+            } else if(failed==null&&(courtLoopTicks==0||courtContactTicks<=requiredTicks()))
                 failed=failure(peer,null);
         }
         stopWalks();resetCourtProgress();declinedRound=false;returning=false;declineTicks=0;refusalFaced=false;sawNotice=false;peerJoinedDecline=false;refusalRecorded=false;
@@ -116,7 +117,7 @@ final class Courtship {
         GameplayLog.event(o.entity(), "family", "court refusal pause partner={} pauseTicks={}", peer, pause);
     }
     boolean singleAdult() {
-        return o.adult() && o.pressureEligible() && !standingPartner(o.entity());
+        return o.adult() && o.pairingEligible() && !standingPartner(o.entity());
     }
     boolean singlePermitted(YukkuriEntity other) {
         if (!singleAdult() || other == null || other == o.entity()) return false;
@@ -126,7 +127,7 @@ final class Courtship {
     private boolean singleInterestedBase(YukkuriEntity other) {
         var me = o.entity();
         if (me.profile().houseBody() || !singlePermitted(other) || !SettlementSeasons.mayCourtQuietly(me)) return false;
-        if (refusedRecently(other.getUUID()) || standingPartner(other) || !o.compatibleWith(other) || !other.family().pressureEligible()) return false;
+        if (refusedRecently(other.getUUID()) || standingPartner(other) || !o.compatibleWith(other) || !other.family().pairingEligible()) return false;
         if (!me.life().canRecognize(other) || !other.life().canRecognize(me)) return false;
         if (me.danger().isHostile(other.getUUID()) || SettlementSociety.avoids(me, other)) return false;
         if (me.life().hasUrgentNeed() || me.life().nutrition() < 65 || me.life().energy() < 50) return false;
@@ -143,18 +144,19 @@ final class Courtship {
         var me = o.entity();
         boolean boost = singlePermitted(other) && !standingPartner(other) && !refusedRecently(other.getUUID());
         int affinity = YukkuriWorldData.get(o.level()).affinity(me.getUUID(), other.getUUID());
-        return PairingWish.courtDesire(boost, o.inBreedingPeriod(), o.pentUp(), me.life().personality().temperament(), affinity);
+        return PairingWish.courtDesire(boost, o.hasDependentYoung(), o.inBreedingPeriod(), o.pentUp(),
+                me.life().personality().temperament(), affinity);
     }
     double singleGreetBonus(YukkuriEntity other) {
         if (!singleInterestedBase(other) || other.distanceToSqr(o.entity()) > PairingWish.GREET_SIGHT * PairingWish.GREET_SIGHT) return 0.0;
         if (!Senses.sees(o.entity(), other)) return 0.0;
-        return PairingWish.greetBonus(true, o.inBreedingPeriod(), o.pentUp(), o.entity().life().personality().temperament());
+        return PairingWish.greetBonus(true, o.hasDependentYoung(), o.inBreedingPeriod(), o.pentUp(), o.entity().life().personality().temperament());
     }
     double singleStayScore(YukkuriEntity other) {
         if (!singleInterestedBase(other) || other.distanceToSqr(o.entity()) > PairingWish.STAY_NEAR_RANGE * PairingWish.STAY_NEAR_RANGE) return 0.0;
         if (!Senses.sees(o.entity(), other)) return 0.0;
         int affinity = YukkuriWorldData.get(o.level()).affinity(o.entity().getUUID(), other.getUUID());
-        return PairingWish.stayNearScore(true, o.inBreedingPeriod(), o.pentUp(), o.entity().life().personality().temperament(), affinity);
+        return PairingWish.stayNearScore(true, o.hasDependentYoung(), o.inBreedingPeriod(), o.pentUp(), o.entity().life().personality().temperament(), affinity);
     }
     void save(CompoundTag tag) {
         if (refusedUntil.isEmpty()) return;
@@ -182,15 +184,17 @@ final class Courtship {
     }
 
     private FailedCourt failure(YukkuriEntity peer, Goal blocker) {
+        boolean needHome = !singleAdult();
         return new FailedCourt(peer.getUUID(),o.entity().blockPosition(),peer.blockPosition(),
-                o.inBreedingPeriod()&&peer.family().inBreedingPeriod(),ready()&&peer.family().ready(),blocker);
+                o.inBreedingPeriod()&&peer.family().inBreedingPeriod(),ready(needHome)&&peer.family().ready(needHome),blocker);
     }
 
     /** A failed court at unchanged geometry is not reopened by the selector's ordinary wait expiring. */
     boolean mayStart(YukkuriEntity peer) {
+        boolean needHome = !singleAdult();
         return failed==null||!failed.peer().equals(peer.getUUID())
                 ||failed.receiverBlocker()==null&&(failed.heat()!=(o.inBreedingPeriod()&&peer.family().inBreedingPeriod())
-                        ||failed.ready()!=(ready()&&peer.family().ready())
+                        ||failed.ready()!=(ready(needHome)&&peer.family().ready(needHome))
                         ||!failed.from().equals(o.entity().blockPosition())||!failed.to().equals(peer.blockPosition()));
     }
 
@@ -225,7 +229,8 @@ final class Courtship {
     FamilyLife presentingCourt() {
         var leader=leader();
         if(o.entity().level().isClientSide||leader==null||leader.courtship().courtNearTicks==0||!safeContact(o.target()))return null;
-        boolean needHome=!o.entity().pet().conscience().trystWith(o.target());
+        boolean formingPair=!hasOtherStandingPartner(o.entity(),o.target())&&!hasOtherStandingPartner(o.target(),o.entity());
+        boolean needHome=!o.entity().pet().conscience().trystWith(o.target())&&!formingPair;
         if(!leader.courtship().climax()&&(!ready(needHome)||!o.target().family().ready(needHome)))return null;
         return leader;
     }
@@ -402,16 +407,19 @@ final class Courtship {
     }
 
     /**
-     * Everything the pairing itself requires of the two, before the walk: readiness, recognition, the ledger's pairing and the
-     * shared nest area. Split out so a comeback can walk back to a partner it is no longer within the court's reach of.
+     * Everything the pairing itself requires of the two, before the walk: readiness, recognition and the ledger's pairing.
+     * Single adults meeting may pair regardless of nest distance or homelessness (giving birth stays nest-gated in FamilyData.plan).
+     * Shared by offer, commit, stillWanted and comeback so there is only one predicate.
      */
-    private boolean pairingAllowed(YukkuriEntity other) {
+    boolean pairingAllowed(YukkuriEntity other) {
         return pairingAllowed(other,false);
     }
     private boolean pairingAllowed(YukkuriEntity other,boolean declined) {
         boolean arr=other.getUUID().equals(arranged)||o.entity().getUUID().equals(other.family().arrangedMate());
         boolean tryst=o.entity().pet().conscience().trystWith(other);
-        if(other==o.entity()||!arr&&(o.entity().dailyLife().inPairContact()||other.dailyLife().inPairContact())||o.entity().level()!=other.level()||!ready(!arr&&!tryst)||!other.family().ready(!arr&&!tryst)
+        boolean formingPair=!hasOtherStandingPartner(o.entity(),other)&&!hasOtherStandingPartner(other,o.entity());
+        boolean needHome=!arr&&!tryst&&!formingPair;
+        if(other==o.entity()||!arr&&(o.entity().dailyLife().inPairContact()||other.dailyLife().inPairContact())||o.entity().level()!=other.level()||!ready(needHome)||!other.family().ready(needHome)
                 ||o.entity().profile().houseBody()!=other.profile().houseBody()||o.entity().profile().dangerToYukkuri()!=other.profile().dangerToYukkuri()||!arr
                         &&(!o.entity().life().canRecognize(other)||!other.life().canRecognize(o.entity())))return false;
         if(!FamilyData.get(o.level()).canPair(o.entity(),other,true,declined))return false;
@@ -423,12 +431,13 @@ final class Courtship {
                         o.entity().getUUID())<BondLevels.AFFINITY_COOPERATIVE))return false;
         if(arr||tryst)return true;
         if(!declined&&refusedRecently(other.getUUID()))return false;
+        if(formingPair)return true;
         var a=o.nestStand();var b=other.family().nestStand();
         return a!=null&&b!=null&&a.distSqr(b)<=64;
     }
 
     /** In touch: close enough to court with a real route between them (an arranged pairing never needed the walk). */
-    private boolean withinCourtReach(YukkuriEntity other) {
+    boolean withinCourtReach(YukkuriEntity other) {
         boolean arr=other.getUUID().equals(arranged)||o.entity().getUUID().equals(other.family().arrangedMate());
         return other!=o.entity()&&o.entity().level()==other.level()
                 &&(arr||o.entity().distanceToSqr(other)<=9&&o.entity().life().reachable(other.blockPosition(),false));
@@ -571,15 +580,23 @@ final class Courtship {
         if(climaxTick==SukkiriTimeline.PEAK_END) {
             boolean motherHeat=mother.family().inBreedingPeriod(),fatherHeat=father.family().inBreedingPeriod();
             var brood=FamilyData.get(o.level()).conceive(mother,father,mother.family().naturalBirthKind(father),GlobalPos.of(o.level().dimension(),mother.family().birthAnchor()));
+            boolean newlyPaired=false;
             if(brood!=null)PetPrivileges.voluntaryBrood(brood.id, mother, father);
+            else if(!hasOtherStandingPartner(o.entity(),peer)&&!hasOtherStandingPartner(peer,o.entity())) {
+                newlyPaired=FamilyData.get(o.level()).pair(mother,father,true);
+                if(newlyPaired) {
+                    o.entity().habitat().seekHomeNow();
+                    peer.habitat().seekHomeNow();
+                }
+            }
             // The meeting's result is one shared record; each side reads it and settles its own state on its own tick.
-            ended=new Ended(mother.getUUID(),peer.getUUID(),brood!=null,motherHeat,fatherHeat,contactTick,receivingRuleOwner,o.level().getGameTime());
+            ended=new Ended(mother.getUUID(),peer.getUUID(),brood!=null,newlyPaired,motherHeat,fatherHeat,contactTick,receivingRuleOwner,o.level().getGameTime());
             concludeContact(ended,peer,initiatingRuleOwner);
         }
     }
 
     /** What the contact came to, written once by the initiator at the peak and read by both sides; it is never edited afterwards. */
-    private record Ended(UUID mother, UUID receiver, boolean conceived, boolean motherHeat, boolean fatherHeat, int ticks, UUID peerRuleOwner, long at) {}
+    private record Ended(UUID mother, UUID receiver, boolean conceived, boolean paired, boolean motherHeat, boolean fatherHeat, int ticks, UUID peerRuleOwner, long at) {}
     private Ended ended;
     /** A side that has not yet settled the meeting's result still sees it for this long (the peer reads it on its next tick). */
     private static final int ENDED_WINDOW=20;
@@ -604,7 +621,10 @@ final class Courtship {
         var body=o.entity();settled=e;
         boolean mother=body.getUUID().equals(e.mother());
         if(e.conceived())body.agitation().completePair(mother,mother?e.motherHeat():e.fatherHeat());
-        else {
+        else if(e.paired()) {
+            o.endBreedingPeriod();body.agitation().markRelieved(mother);
+            Performances.play(body, "joy.match_intro", Facts.of("introduced").to(peer));
+        } else {
             o.endBreedingPeriod();body.agitation().markRelieved(mother);
             Performances.play(body, "fear.pairing_fizzled", Facts.of(""));
         }
@@ -647,8 +667,11 @@ final class Courtship {
 
     /** A partner the ledger still holds as not dead: it blocks the pairing whether or not that partner is loaded right now. */
     private boolean standingPartner(YukkuriEntity other) {
-        UUID mate=other.family().partner();
-        if(mate==null||mate.equals(o.entity().getUUID()))return false;
+        return hasOtherStandingPartner(other,o.entity());
+    }
+    private boolean hasOtherStandingPartner(YukkuriEntity body,YukkuriEntity other) {
+        UUID mate=body.family().partner();
+        if(mate==null||mate.equals(other.getUUID()))return false;
         var person=FamilyData.get(o.level()).person(mate);
         return person!=null&&person.status!=FamilyData.Status.DEAD;
     }

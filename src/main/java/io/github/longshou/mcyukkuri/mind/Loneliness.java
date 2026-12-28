@@ -21,8 +21,14 @@ public final class Loneliness {
     public static final int GRACE_MIN = 1500, GRACE_MAX = 4000;
     /** Sight radius within which company counts (blocks). */
     public static final double SIGHT = 16;
-    /** Unease per minute (before MindLife's base -1/min ease) at the bold/detached and timid/attached ends. */
-    public static final float LEAST = 1.92f, MOST = 2.55f;
+    /** Recent CompanionMemory window (30 s) so a parent briefly out of sight behind a corner still counts as known nearby. */
+    public static final long MEMORY_TICKS = 600L;
+    /**
+     * Unease per awake minute (before MindLife's base -1/min ease) at the detached/bold and attached/timid ends.
+     * Calibrated on real 24000-tick game days including sleep (~45.8% night sleep -> ~13000 awake ticks/day):
+     * needy/impulsive breaks in ~3.0 days, mid in ~3.8 days, detached/stoic in ~4.9 days (well before subadult).
+     */
+    public static final float LEAST = 2.95f, MOST = 3.95f;
     /** Immediate relief per minute while recovering from loneliness with a peaceful peer/human or kin/owner near. */
     public static final float EASE_PEACEFUL = 1.0f, EASE_KIN = 1.6f;
     /** How much faster company heals accumulated alone ticks (relative to elapsed sample time). */
@@ -87,12 +93,24 @@ public final class Loneliness {
         return kin ? 2.0 + .8 * (1 - bold) : 2.2 + 1.8 * (1 - bold);
     }
 
+    /** Whether experienced relation numbers mark a non-owner human as kind (a stranger at 0 closeness is not kind). */
+    public static boolean kindHuman(int closeness, int fear, int familiarMin, int fearMax) {
+        return closeness >= familiarMin && fear < fearMax;
+    }
+
+    private static double strangerCaution(boolean night, double distFromHome, boolean hasSafeHome) {
+        double pull = night ? (hasSafeHome ? 18.0 : 8.0) : 0.0;
+        if (hasSafeHome) pull += 18.0 * Math.clamp((distFromHome - 4.0) / 12.0, 0.0, 1.0);
+        return pull;
+    }
+
     /**
      * Competing score for following a visible peaceful yukkuri, kind human or owner when feeling lonely.
-     * Courage drives approaching strangers; timid young hesitate until loneliness and attachment pull harder.
+     * Courage drives approaching strangers; night and distance from a safe home weigh against leaving for strangers.
      * Always below parental follow (58..80), answering calls (74..88), and urgent needs.
      */
-    public static double followScore(boolean kin, Temperament temperament, float aloneness, double distance) {
+    public static double followScore(boolean kin, Temperament temperament, float aloneness, double distance,
+                                     boolean night, double distFromHome, boolean hasSafeHome) {
         double courage = 1 - temperament.timid();
         double near = 1 - Math.clamp(distance / SIGHT, 0, 1);
         double lonely = Math.clamp(aloneness, 0f, 1f);
@@ -100,16 +118,19 @@ public final class Loneliness {
         double pull = 22.0 + 14.0 * courage + 10.0 * lonely + 6.0 * temperament.attached() + 3.0 * near;
         // Very timid young hold back from strangers while only mildly lonely.
         if (courage < .35 && lonely < .25) pull -= 14.0 * (.35 - courage) * (1 - 4 * lonely);
+        pull -= strangerCaution(night, distFromHome, hasSafeHome);
         return Math.clamp(pull, 0.0, 52.0);
     }
 
-    /** Competing score for walking toward a peaceful voice or call heard while alone. */
-    public static double seekHeardScore(Temperament temperament, float aloneness, double distance) {
+    /** Competing score for walking toward a peaceful voice or call heard while alone (night/home weigh against unknown voices). */
+    public static double seekHeardScore(Temperament temperament, float aloneness, double distance,
+                                        boolean night, double distFromHome, boolean hasSafeHome) {
         double courage = 1 - temperament.timid();
         double near = 1 - Math.clamp(distance / 24.0, 0, 1);
         double lonely = Math.clamp(aloneness, 0f, 1f);
         double pull = 24.0 + 12.0 * courage + 10.0 * lonely + 4.0 * temperament.attached() + 4.0 * near;
         if (courage < .30 && lonely < .20) pull -= 12.0 * (.30 - courage) * (1 - 5 * lonely);
+        pull -= strangerCaution(night, distFromHome, hasSafeHome);
         return Math.clamp(pull, 0.0, 50.0);
     }
 }

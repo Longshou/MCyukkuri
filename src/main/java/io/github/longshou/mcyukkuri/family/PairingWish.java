@@ -30,23 +30,26 @@ public final class PairingWish {
 
     /**
      * Weight in FamilyLife's existing courtship offer: stays 45 for paired adults; rises to 54..67 for a single adult
-     * meeting a suitable, house-rule-permitted other (still strictly ORDINARY, below urgent hunger/danger/child care).
+     * meeting a suitable, house-rule-permitted other without dependent young. A widowed/caring parent with dependent
+     * young stays strictly under care offers (<= 39, below wait_child=40 and watch_child=50).
      */
-    public static double courtDesire(boolean single, boolean inHeat, float pentUp, Temperament t, int affinity) {
+    public static double courtDesire(boolean single, boolean hasDependentYoung, boolean inHeat, float pentUp, Temperament t, int affinity) {
         if (!single) return BASE_COURT_DESIRE;
+        if (hasDependentYoung) return Math.min(39.0, 30.0 + 9.0 * lean(t, pentUp) + (inHeat ? 2.0 : 0.0));
         double liking = Temperament.ramp(affinity, 12, 60);
         return Math.min(67.0, 54.0 + 7.0 * lean(t, pentUp) + 3.0 * liking + (inHeat ? 3.5 : 0.0));
     }
 
-    /** Bonus on YukkuriSocial's existing greet offer so two single adults actually walk up and greet. */
-    public static double greetBonus(boolean single, boolean inHeat, float pentUp, Temperament t) {
+    /** Bonus on YukkuriSocial's existing greet offer so two single adults actually walk up and greet (muted when caring for young). */
+    public static double greetBonus(boolean single, boolean hasDependentYoung, boolean inHeat, float pentUp, Temperament t) {
         if (!single) return 0.0;
-        return Math.min(34.0, 18.0 + 12.0 * lean(t, pentUp) + (inHeat ? 4.0 : 0.0));
+        double bonus = Math.min(34.0, 18.0 + 12.0 * lean(t, pentUp) + (inHeat ? 4.0 : 0.0));
+        return hasDependentYoung ? bonus * 0.35 : bonus;
     }
 
-    /** Score on RoamingGoal's existing companion walk so a single adult stays about near a suitable other. */
-    public static double stayNearScore(boolean single, boolean inHeat, float pentUp, Temperament t, int affinity) {
-        if (!single) return 0.0;
+    /** Score on RoamingGoal's existing companion walk so a single adult stays about near a suitable other (0 while tending young). */
+    public static double stayNearScore(boolean single, boolean hasDependentYoung, boolean inHeat, float pentUp, Temperament t, int affinity) {
+        if (!single || hasDependentYoung) return 0.0;
         return 26.0 + 14.0 * lean(t, pentUp) + (inHeat ? 2.0 : 0.0) + 2.0 * Temperament.ramp(affinity, 0, 40);
     }
 
