@@ -30,7 +30,9 @@ import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy;
 import io.github.longshou.mcyukkuri.motor.MouthReach.Take;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
@@ -43,6 +45,8 @@ import java.util.Comparator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -65,7 +69,9 @@ public final class HabitatLife {
         STAY(0), SIESTA(1200), NEST_PICKUP(600), NEST_HARVEST(600), NEST_BUILD(600), SURFACE_NEST(400),
         GRAIN_TAKE(400), GRAIN_PUT(400), RATION(400), RELOCATE(0), CHECK_PILE(0),
         /** The executor's slices of a household move (placing the burrow, assigning each mover) and of a vagrant's registered-home search. */
-        RELOCATE_ASSIGN(900), FIND_HOME(600);
+        RELOCATE_ASSIGN(900), FIND_HOME(600),
+        /** Inspecting an unboarded burrow for occupancy/traces, or returning to confront a squatter. */
+        INSPECT_DEN(900), CONFRONT_SQUATTER(600);
 
         private final int limit;
         Task(int limit) { this.limit = limit; }
@@ -124,6 +130,10 @@ public final class HabitatLife {
     private final PileContact contact;
     private final HabitatHomes homes;
     private final HabitatSeasonal seasonal;
+    /** Homes this body avoids (skipped after doubting traces, saw occupied/sealed/risky, or evicted from), mapped to gameTime expiry. */
+    private final Map<BlockPos, Long> avoidHomes = new LinkedHashMap<>();
+    /** Game time of this body's own den loss or a witnessed/heard neighbor den loss (raises sealing before leaving). */
+    private long lastDenLossAt, neighborDenLossAt;
     /** What this individual's address is. Derived from the world each time; the only stored fact is the shelter it belongs to. */
     public enum Residence { HOUSED, VAGRANT, DEPENDENT, ELSEWHERE }
     public HabitatLife(YukkuriEntity entity) {
@@ -196,7 +206,7 @@ public final class HabitatLife {
     public boolean active() { return task!=Task.NONE; }
     public CompoundTag debug(){var tag=plants.debug();tag.putString("Task",task.name());homes.debug(tag);tag.putString("Residence",residence().name());tag.putInt("Wait",wait);
             tag.putInt("Ticks",ticks);if(targetBlock!=null)tag.putString("Target",targetBlock.toShortString());return tag;}
-    public String activity() { return task==Task.RELOCATE?Behaviors.RETURN_HOME:task==Task.CLEAN?Behaviors.SHELTER_CLEAN:task==Task.SURFACE_NEST?homes.surfaceNestActivity(plants):task==Task.NEST_BUILD?nestActivity():(task==Task.NEST_HARVEST||task==Task.HARVEST)
+    public String activity() { return task==Task.RELOCATE?Behaviors.RETURN_HOME:task==Task.INSPECT_DEN?homes.inspectActivity():task==Task.CONFRONT_SQUATTER?homes.confrontActivity():task==Task.CLEAN?Behaviors.SHELTER_CLEAN:task==Task.SURFACE_NEST?homes.surfaceNestActivity(plants):task==Task.NEST_BUILD?nestActivity():(task==Task.NEST_HARVEST||task==Task.HARVEST)
             &&plants.harvesting()?Behaviors.NEST_HARVEST:task==Task.NEST_PICKUP||task==Task.NEST_HARVEST?Behaviors.NEST_GATHER:task==Task.DEPOSIT||task==Task.SHARE
             ||task==Task.GRAIN_PUT?Behaviors.SHELTER_CARRY:task==Task.STAY||task==Task.SIESTA||task==Task.CHECK_PILE||task==Task.RELOCATE_ASSIGN||task==Task.FIND_HOME?Behaviors.IDLE:task==Task.ROAM?Behaviors.ROAM:task==Task.DIG?Behaviors.SHELTER_DIG:task==Task.HARVEST||task==Task.PICKUP?Behaviors.SHELTER_GATHER:Behaviors.SHELTER_STOCK; }
     private String nestActivity(){
@@ -531,6 +541,14 @@ public final class HabitatLife {
                     ()->homes.relocationFound()&&homes.relocationHeld(shelter()),homes::beginRelocation));
             return out;
         }
+        var current=shelter();
+        if(wildLiver()&&entity.family().adult()&&!entity.forageTrip().outing()&&!entity.groupInteraction().active()
+                &&unwitnessedTakeover(current)) {
+            out.add(plan("confront_squatter",current.getBlockPos(),
+                    ()->unwitnessedTakeover(shelter())&&!entity.groupInteraction().active(),
+                    ()->homes.beginConfront(shelter())));
+            return out;
+        }
         if(respondingToRaid()){out.add(plan("check_pile",null,this::respondingToRaid,()->{task=Task.CHECK_PILE;ticks=0;return true;}));return out;}
         var value=shelter();
         if(carrying().isEmpty()&&freeForWork()&&fitForWork()&&value!=null&&value.usable(entity)) {
@@ -731,6 +749,8 @@ public final class HabitatLife {
         if(!active()||!ready())return false;
         if(task==Task.RELOCATE_ASSIGN)return homes.relocationPending();
         if(task==Task.FIND_HOME)return freeForWork()&&homes.vagrantWanted();
+        if(task==Task.INSPECT_DEN)return homes.canInspectContinue();
+        if(task==Task.CONFRONT_SQUATTER)return homes.canConfrontContinue();
         if (task == Task.CHECK_PILE) return respondingToRaid();
         if(entity.mind().feeling().prefersPartingGaze()&&!meal()&&!rationLoad
                 && task!=Task.RATION&&task!=Task.STAY&&task!=Task.SIESTA&&!supplyingHungryChild())return false;
@@ -759,6 +779,8 @@ public final class HabitatLife {
         }
         if(task==Task.RELOCATE_ASSIGN){if(!homes.tickRelocationAssign()&&task==Task.RELOCATE_ASSIGN)stop();return;}
         if(task==Task.FIND_HOME){homes.tickFindHome();return;}
+        if(task==Task.INSPECT_DEN){homes.tickInspect();return;}
+        if(task==Task.CONFRONT_SQUATTER){homes.tickConfront();return;}
         if(task==Task.RELOCATE){homes.tickRelocationTravel();return;}
         if(task==Task.DIG){homes.tickDig();return;}
         if(task==Task.ROAM){homes.tickRoam();return;}
@@ -967,6 +989,63 @@ public final class HabitatLife {
     Task task() { return task; }
     BlockPos targetBlock() { return targetBlock; }
     void targetBlock(BlockPos next) { targetBlock=next; }
+    boolean avoidsHome(BlockPos pos) {
+        long now = level().getGameTime();
+        Long until = avoidHomes.get(pos);
+        if (until == null) return false;
+        if (now >= until) { avoidHomes.remove(pos); return false; }
+        return true;
+    }
+    void avoidHome(BlockPos pos, long duration) {
+        long now = level().getGameTime();
+        avoidHomes.entrySet().removeIf(e -> now >= e.getValue());
+        BlockPos key = pos.immutable();
+        avoidHomes.remove(key);
+        while (avoidHomes.size() >= 16) {
+            var it = avoidHomes.entrySet().iterator();
+            it.next();
+            it.remove();
+        }
+        avoidHomes.put(key, now + duration);
+    }
+    void noteDenEvicted(BlockPos pos, long now) {
+        avoidHome(pos, EmptyNestBalance.EVICTED_AVOID_TICKS);
+        lastDenLossAt = now;
+    }
+    void noteNeighborDenLoss(long now) {
+        if (now > neighborDenLossAt) neighborDenLossAt = now;
+    }
+    public double ownLossMemory(long now) {
+        return lastDenLossAt <= 0L ? 0.0 : EmptyNestBalance.memoryWeight(now - lastDenLossAt, EmptyNestBalance.OWN_LOSS_MEMORY_TICKS);
+    }
+    public double neighborLossMemory(long now) {
+        return neighborDenLossAt <= 0L ? 0.0 : EmptyNestBalance.memoryWeight(now - neighborDenLossAt, EmptyNestBalance.NEIGHBOR_LOSS_MEMORY_TICKS);
+    }
+    void releaseAfterEviction(ShelterBlockEntity lost) {
+        if (home != null && home.pos().equals(lost.getBlockPos())) {
+            GameplayLog.event(entity, "habitat", "home evicted home={} task={} carried={}", home, task, carrying().getCount());
+            home = null;
+            cancelNestProject();
+            stop();
+            homes.addressChanged();
+        }
+    }
+    public boolean unwitnessedTakeover(ShelterBlockEntity value) {
+        return value != null && value.kind() == ShelterBlock.Kind.BURROW && !value.owns(entity.getUUID())
+                && value.sound() && !value.flooded() && !value.residentIds().isEmpty()
+                && !avoidsHome(value.getBlockPos());
+    }
+    ItemStack useCarriedMoveLoad() {
+        var stack = oral().takeFirst(HABITAT);
+        moveLoad = false;
+        return stack;
+    }
+    public boolean absorbForageLoad(ItemStack stack) {
+        if (stack.isEmpty() || !mouthFreeForLoad()) return false;
+        carry(stack.copy());
+        moveLoad = true;
+        return true;
+    }
     void carry(ItemStack next) { oral().set(HABITAT,next);moveLoad=garbageLoad=false; }
     ItemStack useCarriedPortion() { return oral().takeOne(HABITAT); }
     void resetContact() { contact.reset(); }
@@ -981,7 +1060,22 @@ public final class HabitatLife {
             tag.putBoolean("MoveLoad",moveLoad);
             if (garbageLoad) tag.putBoolean("GarbageLoad", true);
         }
-        if(!nestMaterial().isEmpty())tag.put("NestMaterial",nestMaterial().save(entity.registryAccess()));return tag;
+        if(!nestMaterial().isEmpty())tag.put("NestMaterial",nestMaterial().save(entity.registryAccess()));
+        long now = entity.level().getGameTime();
+        avoidHomes.entrySet().removeIf(e -> now >= e.getValue());
+        if (!avoidHomes.isEmpty()) {
+            var list = new ListTag();
+            avoidHomes.forEach((pos, until) -> {
+                var entry = new CompoundTag();
+                entry.putLong("Pos", pos.asLong());
+                entry.putLong("Until", until);
+                list.add(entry);
+            });
+            tag.put("AvoidHomes", list);
+        }
+        if (lastDenLossAt > 0L) tag.putLong("LastDenLossAt", lastDenLossAt);
+        if (neighborDenLossAt > 0L) tag.putLong("NeighborDenLossAt", neighborDenLossAt);
+        return tag;
     }
     public void load(CompoundTag tag) {
         homes.resetTransient();
@@ -991,6 +1085,15 @@ public final class HabitatLife {
         oral().restoreItems(HABITAT, List.of(primary, bedding).stream().filter(stack -> !stack.isEmpty()).toList());
         moveLoad=!carrying().isEmpty()&&tag.getBoolean("MoveLoad");
         garbageLoad=!carrying().isEmpty()&&tag.getBoolean("GarbageLoad");
+        avoidHomes.clear();
+        for (var raw : tag.getList("AvoidHomes", Tag.TAG_COMPOUND)) {
+            if (avoidHomes.size() >= 16) break;
+            var entry = (CompoundTag) raw;
+            if (entry.contains("Pos") && entry.contains("Until"))
+                avoidHomes.put(BlockPos.of(entry.getLong("Pos")), entry.getLong("Until"));
+        }
+        lastDenLossAt = Math.max(0L, tag.getLong("LastDenLossAt"));
+        neighborDenLossAt = Math.max(0L, tag.getLong("NeighborDenLossAt"));
         task=Task.NONE;targetItem=null;targetBlock=null;ticks=buildTicks=0;seasonal.resetLoad();
         wait=20+entity.getRandom().nextInt(100);
     }

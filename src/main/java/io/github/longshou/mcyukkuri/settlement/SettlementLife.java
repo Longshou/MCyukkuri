@@ -275,6 +275,14 @@ public final class SettlementLife {
         if (entity.level().isClientSide || entity.inert()) return;
         if (wait > 0) wait--;
         var group = group();
+        if (pendingEvictionMigrate) {
+            if (entity.habitat().address() != null || group == null || !Migration.isSimple(group) || Migration.moving(group)) {
+                pendingEvictionMigrate = false;
+            } else if (!entity.isPanicking() && !entity.life().isSleeping()) {
+                if (Migration.start(entity, group, true) != io.github.longshou.mcyukkuri.world.SearchBudget.Result.DEFERRED)
+                    pendingEvictionMigrate = false;
+            }
+        }
         if (group != null && canMoveWithFamily(group)) look(); else plan = null;
         if (pendingNatural) {
             pendingNatural = false;
@@ -484,6 +492,40 @@ public final class SettlementLife {
         Migration.start(entity, household, false);
     }
 
+    /**
+     * Triggers household migration after losing a burrow (never migrates a FOREST settlement or BANDITS gang).
+     * If the leader is still panicking or asleep, defers the start until calm inside {@link #tick()}.
+     */
+    static void evictedAndMigrate(BlockPos oldDen, List<YukkuriEntity> household) {
+        YukkuriEntity leader = null;
+        for (var member : household) {
+            if (member.isAlive() && member.family().adult() && member.habitat().wildLiver()) {
+                leader = member;
+                break;
+            }
+        }
+        if (leader == null || !(leader.level() instanceof ServerLevel level)) return;
+        var existing = leader.settlement().group();
+        if (existing != null && !Migration.isSimple(existing)) return;
+        if (existing == null) {
+            var data = SettlementData.get(level);
+            var group = new SettlementData.Group(ModRandom.identity(leader.getRandom()), SettlementData.Kind.FAMILY, oldDen.immutable(), null);
+            group.commons.settledAt = level.getGameTime();
+            data.add(group);
+            for (var member : household) {
+                if (member.isAlive() && member.settlement().group() == null && member.status().identity().free())
+                    member.settlement().join(group);
+            }
+            existing = group;
+        }
+        if (!Migration.isSimple(existing) || Migration.moving(existing)) return;
+        if (!leader.isPanicking() && !leader.life().isSleeping()) {
+            Migration.start(leader, existing, true);
+        } else {
+            leader.settlement().pendingEvictionMigrate = true;
+        }
+    }
+
     private void clearSoloExperience() {
         soloEmptyTrips = soloHungryDays = soloBareGround = soloLeakingDays = 0f;
         soloPeakStore = 0;
@@ -553,6 +595,7 @@ public final class SettlementLife {
     private static final double MIGRATION_WANT = 72, RETURN_WANT = 50;
     /** What the clock last saw it could do, and the one thing it is doing now. */
     private Plan plan, running;
+    private boolean pendingEvictionMigrate;
     private boolean marching() { return running != null && running.march(); }
     /** Attending a selected local succession meeting. */
     private boolean meeting() { return running != null && running.intent.equals("meeting"); }

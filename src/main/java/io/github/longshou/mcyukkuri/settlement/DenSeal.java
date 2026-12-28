@@ -13,6 +13,7 @@ import io.github.longshou.mcyukkuri.entity.component.Interrupt;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.family.FamilyDutyMath;
+import io.github.longshou.mcyukkuri.family.FamilyProvision;
 import io.github.longshou.mcyukkuri.intent.Chooser;
 import io.github.longshou.mcyukkuri.intent.Desire;
 import io.github.longshou.mcyukkuri.intent.Drive;
@@ -81,6 +82,9 @@ public final class DenSeal {
     private List<BlockPos> cells = List.of();
     private List<UUID> absent = List.of(), considered = List.of();
     private boolean remembered;
+    /** Set by ForageTrip.begin when an owner decides to seal its single-cell burrow mouth from outside before leaving. */
+    private BlockPos pendingDepartureSeal;
+    private long pendingDepartureUntil;
     private final Opening opening = new Opening();
 
     public DenSeal(YukkuriEntity y) { this.y = y; }
@@ -130,7 +134,7 @@ public final class DenSeal {
         if (!active()) return;
         if (!absent.isEmpty()) y.duty().release(Kind.SEAL, End.FAILED, reason);
         boolean spent = !reason.equals("doorway_held");
-        if (spent && !absent.isEmpty()) remembered = false;
+        if (spent && !absent.isEmpty()) { remembered = false; pendingDepartureSeal = null; pendingDepartureUntil = 0L; }
         if (spent && dangerId != null) threatDecision = ThreatDecision.DONE;
         GameplayLog.event(y, "home", "den seal aborted reason={} phase={} ticks={} den={} cells={} spent={} twigs_spent=0",
                 reason, phase, ticks, den, cells.size(), spent);
@@ -225,9 +229,61 @@ public final class DenSeal {
         return seals;
     }
 
-    /** One remembered-rule roll per family outing. */
-    private static double chance(YukkuriPersonality traits) {
-        return traits.ruleProbability() * (.20 + .008 * traits.selfControl());
+    /** One remembered-rule roll per family outing, weighted by own loss, neighbor losses, hurry, and intelligence. */
+    private double chance(ServerLevel level, YukkuriPersonality traits, boolean hurried) {
+        long now = level.getGameTime();
+        long dayTime = level.getDayTime() % 24000L;
+        boolean rainOrDusk = level.isRaining() || level.isThundering() || dayTime >= 11000L;
+        double childUrgency = FamilyProvision.atHomeOf(y).childFoodUrgency(y);
+        return EmptyNestBalance.sealBeforeLeaveChance(new EmptyNestBalance.SealInputs(
+                traits.ruleProbability(), traits.selfControl(), traits.intelligence(),
+                y.habitat().ownLossMemory(now), y.habitat().neighborLossMemory(now),
+                hurried, y.life().nutrition(), childUrgency, rainOrDusk));
+    }
+
+    /** True while this body still intends to step outside and seal {@code home} before departing on its forage trip. */
+    boolean pendingDeparture(ShelterBlockEntity home) {
+        if (pendingDepartureSeal == null || home == null) return false;
+        long now = y.level().getGameTime();
+        if (!pendingDepartureSeal.equals(home.getBlockPos()) || now >= pendingDepartureUntil || DenBarrier.sealed(home)
+                || !y.forageTrip().outing() || y.forageTrip().phase() != ForageTrip.Phase.OUT) {
+            pendingDepartureSeal = null;
+            pendingDepartureUntil = 0L;
+            return false;
+        }
+        return true;
+    }
+
+    /** Called once from {@link ForageTrip#begin} (never from read-only offers) to roll sealing before leaving. */
+    void decideBeforeLeaving(ServerLevel level, ShelterBlockEntity home) {
+        pendingDepartureSeal = null;
+        pendingDepartureUntil = 0L;
+        if (!skilledResident(home) || !mouthFree() || DenBarrier.sealed(home)) return;
+        if (home.branches() < 1 || planFor(level, home).cells().size() != 1) return;
+        if (residents(level, home).stream().anyMatch(other -> other != y
+                && (other.family().adult() || other.family().subadult() && other.skills().knows(Ability.DEN_SEAL)))) return;
+        if (familyOutside(level, home, List.of(y.getUUID()))) return;
+        var traits = y.life().personality();
+        double p = chance(level, traits, false), roll = y.getRandom().nextDouble();
+        boolean seals = roll < p;
+        GameplayLog.event(y, "home", "den seal leave_roll den={} self_control={} intel={} ownLoss={} neighborLoss={} chance={} roll={} seals={}",
+                home.getBlockPos(), traits.selfControl(), traits.intelligence(),
+                Math.round(y.habitat().ownLossMemory(level.getGameTime()) * 100) / 100.0,
+                Math.round(y.habitat().neighborLossMemory(level.getGameTime()) * 100) / 100.0,
+                Math.round(p * 100) / 100.0, Math.round(roll * 100) / 100.0, seals);
+        if (seals) {
+            pendingDepartureSeal = home.getBlockPos().immutable();
+            pendingDepartureUntil = level.getGameTime() + 300L;
+        }
+    }
+
+    private boolean selfDepartureStillValid(ServerLevel level, ShelterBlockEntity home) {
+        return absent.size() == 1 && absent.getFirst().equals(y.getUUID())
+                && y.forageTrip().outing() && y.forageTrip().phase() == ForageTrip.Phase.OUT
+                && y.distanceToSqr(Vec3.atCenterOf(home.entrance())) <= RETURN_SQR
+                && !familyOutside(level, home, absent)
+                && residents(level, home).stream().noneMatch(other -> other != y
+                        && (other.family().adult() || other.family().subadult() && other.skills().knows(Ability.DEN_SEAL)));
     }
 
     /** A living member of this den (not among {@code excluding}) is outside it and near: the mouth stays open for it. */
@@ -368,6 +424,7 @@ public final class DenSeal {
             return false;
         }
         var side = danger != null && committedSide != null ? committedSide :
+                parents.equals(List.of(y.getUUID())) ? Side.OUTSIDE :
                 home.holds(y) || plan.cells().size() > 1 ? Side.INSIDE : Side.OUTSIDE;
         stand = standFor(home, plan.cells(), side);
         if (stand == null || danger != null && !decidesToSeal(danger, home, stand) || !mouthFree()) return false;
@@ -405,6 +462,8 @@ public final class DenSeal {
                 danger == null ? null : danger.id(), absent, ticks);
         if (!absent.isEmpty()) {
             remembered = false;
+            pendingDepartureSeal = null;
+            pendingDepartureUntil = 0L;
             y.duty().release(Kind.SEAL, placed == cells.size() ? End.DONE : End.FAILED, "seal_finished");
         }
         if (placed == cells.size()) for (var demonstration : demonstrations) {
@@ -484,12 +543,27 @@ public final class DenSeal {
     private boolean canStartFamily(ServerLevel level, ShelterBlockEntity home) {
         if (home == null || !skilledResident(home) || !mouthFree() || DenBarrier.sealed(home) || level.getGameTime() < nextCheck)
             return false;
+        if (pendingDeparture(home)) {
+            return y.distanceToSqr(Vec3.atCenterOf(home.entrance())) <= RETURN_SQR
+                    && home.branches() >= 1 && planFor(level, home).cells().size() == 1
+                    && !familyOutside(level, home, List.of(y.getUUID()))
+                    && residents(level, home).stream().noneMatch(other -> other != y
+                            && (other.family().adult() || other.family().subadult() && other.skills().knows(Ability.DEN_SEAL)));
+        }
         if (!home.holds(y) && y.distanceToSqr(Vec3.atCenterOf(home.entrance())) > RETURN_SQR) return false;
         var parents = departure(level, home, DEPARTED_SQR);
         return !parents.isEmpty() && (!parents.equals(considered) || remembered);
     }
 
     private boolean startFamily(ServerLevel level, ShelterBlockEntity home) {
+        if (pendingDeparture(home)) {
+            if (active()) {
+                if (level.getGameTime() - lastDrive <= RECHECK) return false;
+                abort("interrupted");
+            }
+            if (!canStartFamily(level, home)) { pendingDepartureSeal = null; pendingDepartureUntil = 0L; return false; }
+            return begin(level, home, null, List.of(y.getUUID()));
+        }
         // Remember a decision until the actual trips end, including while a parent is approaching the door.
         if (!considered.isEmpty()) considered = considered.stream().filter(id -> level.getEntity(id) instanceof YukkuriEntity parent
                 && parent.isAlive() && parent.forageTrip().outing()).toList();
@@ -506,7 +580,7 @@ public final class DenSeal {
         if (!parents.equals(considered)) {
             considered = parents;
             var traits = y.life().personality();
-            double chance = chance(traits), roll = y.getRandom().nextDouble();
+            double chance = chance(level, traits, false), roll = y.getRandom().nextDouble();
             remembered = roll < chance;
             GameplayLog.event(y, "home", "den seal remembered den={} absent={} self_control={} chance={} roll={} remembered={}",
                     home.getBlockPos(), parents, traits.selfControl(), chance, roll, remembered);
@@ -710,9 +784,14 @@ public final class DenSeal {
                 SurfaceApproach.halt(y);
                 elapsed = 0;
                 if (reason == null && !flight && !emergency()) {
-                    var t = y.life().personality().temperament();
-                    patience = FamilyDutyMath.beckonPatience(t.attachment(), t.selfControl());
-                    phase = OpeningPhase.CALL;
+                    if (residents(level, home).isEmpty()) {
+                        reason = "owner_returned";
+                        phase = OpeningPhase.REMOVE;
+                    } else {
+                        var t = y.life().personality().temperament();
+                        patience = FamilyDutyMath.beckonPatience(t.attachment(), t.selfControl());
+                        phase = OpeningPhase.CALL;
+                    }
                 } else {
                     if (reason == null) reason = "emergency";
                     phase = OpeningPhase.REMOVE;
@@ -829,7 +908,9 @@ public final class DenSeal {
             if (seal.opening.active()) return seal.opening.tick(level, home, false) ? Step.RUNNING : Step.DONE;
             if (!seal.active()) return Step.DONE;
             if (home != null && (seal.ticks % RECHECK == 0 || seal.ticks + 1 >= y.childhood().denSealPressTicks())
-                    && !seal.absent.equals(seal.departure(level, home, MOUTH_APPROACH_SQR))) seal.abort("departure_changed");
+                    && !(seal.absent.equals(List.of(y.getUUID()))
+                            ? seal.selfDepartureStillValid(level, home)
+                            : seal.absent.equals(seal.departure(level, home, MOUTH_APPROACH_SQR)))) seal.abort("departure_changed");
             else seal.work(level, home, null);
             return seal.active() ? Step.RUNNING : Step.DONE;
         }

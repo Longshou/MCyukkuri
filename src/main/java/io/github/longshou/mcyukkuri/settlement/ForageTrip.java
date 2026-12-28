@@ -10,6 +10,7 @@ import io.github.longshou.mcyukkuri.intent.GoTo;
 import io.github.longshou.mcyukkuri.intent.IntentRunner;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.motor.MouthOccupancy;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 
 import io.github.longshou.mcyukkuri.world.SearchBudget.Purpose;
@@ -345,8 +346,9 @@ public final class ForageTrip extends DriveGoal {
         if (wild() && CommonHunt.drafted(entity) != null) return true;
         if (entity.tickCount < scanAfter) return false;
         var home = shelter();
-        // Shut in behind the twigs it opens the mouth first (DenSeal).
-        if (home == null || doorHeld(home) || home.holds(entity) && DenBarrier.sealed(home)) return false;
+        // Shut in behind the twigs it opens the mouth first (DenSeal); likewise if it decided to seal before leaving.
+        if (home == null || doorHeld(home) || home.holds(entity) && DenBarrier.sealed(home)
+                || entity.status().reactions().threat().seal().pendingDeparture(home)) return false;
         if (!load().isEmpty()) return true;
         if (!familyConditions()) return false;
         var household = household(home);
@@ -398,7 +400,11 @@ public final class ForageTrip extends DriveGoal {
         if (phase != Phase.NONE) {
             if (hunting) return true; // a hunt trip ends through its own phases (tick)
             var inside = shelter();
-            if (inside == null || !inside.getBlockPos().equals(home)) { giveUp("home_lost"); return false; }
+            if (inside == null || !inside.getBlockPos().equals(home)) {
+                var raw = entity.habitat().shelter();
+                if (raw != null && raw.getBlockPos().equals(this.home) && entity.habitat().unwitnessedTakeover(raw)) return true;
+                giveUp("home_lost"); return false;
+            }
             // Sent home (rain, dusk) and already indoors with nothing to deliver: the trip is over; it must not hold the next one back.
             if (phase == Phase.BACK && load().isEmpty() && inside.holds(entity)) { finish(false); return false; }
             return true;
@@ -471,6 +477,8 @@ public final class ForageTrip extends DriveGoal {
         this.deadline = startedAt + MAX_TRIP_TICKS;
         this.ticks = failures = barren = far = doorWait = 0; trips++;
         this.levy = -1; this.gathered = 0; this.storeAim = null;
+        if (who == Role.FAMILY && home != null && !"already_out".equals(why) && !"leftover_load".equals(why))
+            entity.status().reactions().threat().seal().decideBeforeLeaving(level(), home);
         GameplayLog.event(entity,"forage","begin role={} phase={} reason={} home={} destination={} radius={} deadline={}",role,phase,reason,this.home,dest,radius,deadline);
     }
     /** Stage a household outing for an adult already standing at the meadow. The selector runs it normally. */
@@ -580,7 +588,25 @@ public final class ForageTrip extends DriveGoal {
         ticks++;
         var level = level(); long now = level.getGameTime();
         var home = shelter();
-        if (!hunting && (home == null || !home.getBlockPos().equals(this.home))) { giveUp("home_lost"); return; }
+        if (!hunting && (home == null || !home.getBlockPos().equals(this.home))) {
+            var raw = entity.habitat().shelter();
+            if (raw != null && raw.getBlockPos().equals(this.home) && entity.habitat().unwitnessedTakeover(raw)) {
+                var entrance = raw.entrance();
+                if (entity.distanceToSqr(Vec3.atCenterOf(entrance)) <= 36
+                        && (Senses.sees(entity, entrance, null) || horizontal(entrance) <= 3)) {
+                    if (!load().isEmpty()) {
+                        if (entity.habitat().absorbForageLoad(load())) carry(ItemStack.EMPTY);
+                        else putDownLoad();
+                    }
+                    reason = "home_taken";
+                    finish(false);
+                } else {
+                    travel(entrance);
+                }
+                return;
+            }
+            giveUp("home_lost"); return;
+        }
         far = (int) Math.max(far, Math.sqrt(entity.blockPosition().distSqr(this.home)));
         if (hunting) {
             var hunt = CommonHunt.of(entity);

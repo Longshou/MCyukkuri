@@ -172,6 +172,49 @@ public final class ShelterBlockEntity extends BlockEntity {
     /** The planned store cell inside the cavity, or null. */
     public BlockPos pileCell() { return naturalPile; }
     public boolean owns(UUID id) { return residents.containsKey(id); }
+    /** True when this burrow is sound, unboarded, not owned by {@code seeker}, and not shared with {@code seeker}'s kin. */
+    public boolean canInspectAsEmpty(YukkuriEntity seeker) {
+        return kind() == ShelterBlock.Kind.BURROW && !owns(seeker.getUUID()) && sound()
+                && moisture < 85 && dirt < 90 && !DenBarrier.sealed(this)
+                && Departure.allowsAddress(seeker, worldPosition)
+                && residents.keySet().stream().noneMatch(id -> related(seeker.getUUID(), id));
+    }
+    /** True when bedding, private nests, or enlarged family beds suggest occupants live here even while absent. */
+    public boolean hasWarmBed() {
+        return lining >= 2 || !privateNests.isEmpty() || !largeBeds.isEmpty() || !nestProjects.isEmpty();
+    }
+    /**
+     * Atomically hands a sound unboarded burrow to {@code winner} (and any fitting {@code joining} members).
+     * Never wipes an absent owner's {@link HabitatLife} address (sight rule); previous residents' personal nest
+     * materials and unfinished nest projects drop as real items while shared stores, lining, large beds, and twigs stay.
+     */
+    public boolean takeOver(YukkuriEntity winner, List<YukkuriEntity> joining) {
+        if (!(level instanceof ServerLevel) || kind() != ShelterBlock.Kind.BURROW || !sound() || DenBarrier.sealed(this))
+            return false;
+        if (beds().isEmpty() || capacity() <= 0 || beds().stream().noneMatch(b -> winner.life().dryStand(b)))
+            return false;
+        var savedResidents = new LinkedHashMap<>(residents);
+        residents.clear();
+        if (!winner.habitat().choose(this)) {
+            residents.putAll(savedResidents);
+            return false;
+        }
+        for (var entry : savedResidents.entrySet()) {
+            var prevId = entry.getKey();
+            if (owns(prevId)) continue;
+            dropNestProject(prevId);
+            if (privateNests.remove(prevId)) {
+                int slot = entry.getValue();
+                if (slot >= 0 && slot < beds().size()) dropBedMaterials(beds().get(slot));
+            }
+        }
+        for (var member : joining) {
+            if (member == null || member == winner || !member.isAlive() || owns(member.getUUID())) continue;
+            if (!member.habitat().choose(this)) break;
+        }
+        changed();
+        return true;
+    }
     /** The carton's two sleeping cells are left and right of the core. */
     public List<BlockPos> beds() {
         if(kind()==ShelterBlock.Kind.CARDBOARD)return List.of(worldPosition.relative(facing().getClockWise()),worldPosition.relative(facing().getCounterClockWise()));

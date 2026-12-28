@@ -521,3 +521,58 @@ add(_decoy, 'den', '母油把捕食种引离有孩子的洞', '母油把捕食�
                forbid=[rf'prey bite target=#\d+ uuid={_uuid_text(_decoy, n)}\b' for n in ('baby1', 'baby2')],
                allow_fate=[dict(kind='death', who=f'uuid={_decoy_mother} ', match=r'cause=(?:mob\b|generic internal=leak\b)',
                                 why='the decoy takes the real hunt: its bites may kill her, or the wounds they leave bleed her out')]))
+
+
+def _empty_nest_scene():
+    sid = 'empty_nest'
+    owner_id, squatter_id = uid(sid, 'owner'), uid(sid, 'squatter')
+    owner_txt, squatter_txt = _uuid_text(sid, 'owner'), _uuid_text(sid, 'squatter')
+    fx, fz = BY_ID['meadow'].anchor
+
+    def cell(dx, dz):
+        return f'{((fx + dx) << 38) | (((fz + dz) & 0x3ffffff) << 12) | FEET}L'
+
+    stock = ','.join(f'{{Slot:{i}b,id:"minecraft:apple",count:1}}' for i in range(4))
+    lines = [
+        box(-4, 0, -8, 4, 2, 0, 'minecraft:dirt'),
+        box(-4, 3, -8, 4, 3, 0, 'minecraft:grass_block'),
+        box(0, 0, 0, 0, 3, 0, 'minecraft:air'),
+        box(-2, 0, -5, 2, 1, -1, 'minecraft:air'),
+        block(0, 0, -1, f'mcyukkuri:forest_burrow[facing=south]{{Condition:100,Lining:4,Branches:2,'
+              f'NaturalBeds:[L;{cell(-1, -4)},{cell(1, -4)},{cell(-1, -5)},{cell(1, -5)}],'
+              f'NaturalPile:{cell(-1, -2)},NaturalPileStand:{cell(0, -2)},Pile:{cell(-1, -2)}}}'),
+        block(-1, 0, -2, f'mcyukkuri:forage_pile{{Owner:{cell(0, -1)},Approach:3,Items:[{stock}]}}'),
+        box(-8, 0, 2, 8, 0, 13, 'minecraft:air', 'replace minecraft:short_grass'),
+        block(0, 0, 11, 'minecraft:short_grass'),
+        block(1, 0, 11, 'minecraft:short_grass'),
+        yk('chen', 0, 11, 'owner', uuid=owner_id, label='外出归来的原主', yaw=180,
+           nutrition=100, energy=100, boldness=22, friendliness=76, attachment=86, self_control=60, intelligence=65,
+           extra=_seal_assessed),
+        home('owner', 0, -1),
+        f'yukkuri scenario twigs {sel("owner")} 2',
+    ]
+    late = [
+        Retry(f'yukkuri scenario forage_out {sel("owner")}', sel('owner'), tries=10, every=10, first=50),
+        Retry(yk('reimu', 1, 2, 'squatter', uuid=squatter_id, label='占窝的流浪油', lead=True, yaw=180,
+                 nutrition=90, energy=100, rest_wait=1200, boldness=88, friendliness=18, self_control=30, intelligence=60),
+              sel('owner'), tries=1, first=60),
+    ]
+    add(sid, 'meadow', '洞口没挡板：空窝被占，原主归来相争', '没挡板的洞算空窝：外出被占与归来相争',
+        '原主橙在南边采草，洞口没装细枝挡板且粮堆里有 4 个苹果。无窝的胆大灵梦走近嗅探、忽略外出痕迹直接占下并说住家宣言。'
+        '橙回来发现洞被占，走进洞口面对面按性格比拼或让步，输的一方带走能衔的口粮、其余留给赢家，学到封洞经验并避开旧窝另迁新处。',
+        '约 1 分钟，可倍速', lines, late=late, env=DAY, vantage=(3, 10),
+        reads=[('读原主橙', f'yukkuri status {sel("owner")} raw'),
+               ('读占窝灵梦', f'yukkuri status {sel("squatter")} raw'),
+               ('读粮堆', 'data get block ~-1 ~ ~-2')],
+        smoke=dict(ticks=2400, expect=[
+            rf'\[habitat\][^\n]*uuid={squatter_txt}\b[^\n]* den inspect begin',
+            rf'\[habitat\][^\n]*uuid={squatter_txt}\b[^\n]* den takeover outcome=unwitnessed',
+            rf'\[home-claim\][^\n]*uuid={squatter_txt}\b[^\n]* declared site=.*spoken=true',
+            rf'\[habitat\][^\n]*uuid={owner_txt}\b[^\n]* den confront (?:begin|contest)',
+            r'\[social\][^\n]* contest begin prize=den_claim',
+            rf'\[habitat\][^\n]*uuid={squatter_txt}\b[^\n]* den takeover outcome=(?:reclaim_failed|taken)',
+            rf'\[skill\][^\n]*uuid={owner_txt}\b[^\n]* practice ability=DEN_SEAL source=den_loss',
+        ], forbid=[r'\[body\][^\n]* invariant\b']))
+
+
+_empty_nest_scene()
