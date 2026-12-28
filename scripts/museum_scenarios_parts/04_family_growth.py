@@ -1014,9 +1014,10 @@ add('stalks_multi', 'meadow', '额头并排多根茎：吸干致死、按数变�
                    (25, f'yukkuri scenario aftermath {sel("forced")} {sel("alice")} 1'),
                    (35, f'yukkuri scenario aftermath {sel("forced")} {sel("alice")} 1'),
                    (250, f'yukkuri scenario aftermath {sel("split")} {sel("alice")} 1'),
-                   (365, f'yukkuri scenario birth {sel("trio")} {sel("dad")} stem "0.13"'),
+                   (349, f'yukkuri scenario care_click {sel("trio")} premium_grain'),
                    (385, f'damage {sel("split")} 50 minecraft:generic'),
-                   (600, f'yukkuri scenario care_click {sel("trio")} premium_grain'),
+                   (405, f'yukkuri scenario care_click {sel("trio")} premium_grain'),
+                   (462, f'yukkuri scenario birth {sel("trio")} {sel("dad")} stem "0.13"'),
                    (780, f'yukkuri scenario care_click {sel("trio")} premium_grain'),
                ],
                expect=[
