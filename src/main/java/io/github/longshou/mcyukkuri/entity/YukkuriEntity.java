@@ -2506,7 +2506,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         sync().speechMuffled(muffled);
         sync().speechStart(now); sync().speechEnd(speechTiming.end());
         sync().speechSequence(speechSequence() + 1);
-        if (StatusEvents.trace()) {
+        if (TraceRecorder.mode() != TraceRecorder.Mode.OFF) {
             var entry = NativeDialogue.byKey(key);
             String lineId = entry != null ? entry.id() : key;
             String shown = NativeDialogue.shown(key, variant.dialogueSpecies(), !adult(), newbornStage(),
