@@ -294,6 +294,115 @@ class WildReviewTests(unittest.TestCase):
             self.assertTrue(any(k['key'] == 'row:anger_puff_angry_short' for k in rep['kinds']))
             self.assertEqual(rep['rule_totals'].get('contact_without_target'), 1)
 
+    def test_drive_benign_interrupt_vs_restart_loop_and_long_sleep(self):
+        events = [
+            # Walk arrived (approach_ended) and drive ended done -> NOT broken.
+            dict(t=100, u=U1, cat='family', pos=(0, 64, 0), msg='drive evaluated gameTime=100 from=null to=family:stay_home top=[stay_home:30]'),
+            dict(t=140, u=U1, cat='action', pos=(0, 64, 0), msg='end id=walk outcome=INTERRUPTED why=approach_ended navDone=true nodesLeft=0'),
+            dict(t=140, u=U1, cat='intent', pos=(0, 64, 0), msg='end id=stay_home result=INTERRUPTED reasons=[]'),
+            dict(t=145, u=U1, cat='family', pos=(0, 64, 0), msg='drive ended key=family:stay_home reason=done held=45'),
+            # Preempted by stronger need -> NOT broken.
+            dict(t=200, u=U1, cat='family', pos=(0, 64, 0), msg='drive evaluated gameTime=200 from=null to=daily:groom top=[groom:20]'),
+            dict(t=210, u=U1, cat='action', pos=(0, 64, 0), msg='end id=comfort_lick outcome=INTERRUPTED why=groom_ended'),
+            dict(t=210, u=U1, cat='daily', pos=(0, 64, 0), msg='drive ended key=daily:groom reason=drive_switch:forage:graze held=10'),
+            # Long sleep (1200t > old 600t cap) ending done -> NOT missing_end.
+            dict(t=300, u=U1, cat='life', pos=(0, 64, 0), msg='drive evaluated gameTime=300 from=null to=life:rest top=[rest:50]'),
+            dict(t=1500, u=U1, cat='life', pos=(0, 64, 0), msg='drive ended key=life:rest reason=done held=1200'),
+            # Rapid restart loop (3x in 300t without done) -> BROKEN (restart_loop).
+            dict(t=2000, u=U1, cat='habitat', pos=(0, 64, 0), msg='drive evaluated gameTime=2000 from=null to=habitat:harvest top=[harvest:20]'),
+            dict(t=2010, u=U1, cat='habitat', pos=(0, 64, 0), msg='drive ended key=habitat:harvest reason=drive_invalid:habitat:harvest held=10'),
+            dict(t=2080, u=U1, cat='habitat', pos=(0, 64, 0), msg='drive evaluated gameTime=2080 from=null to=habitat:harvest top=[harvest:20]'),
+            dict(t=2090, u=U1, cat='habitat', pos=(0, 64, 0), msg='drive ended key=habitat:harvest reason=drive_invalid:habitat:harvest held=10'),
+            dict(t=2160, u=U1, cat='habitat', pos=(0, 64, 0), msg='drive evaluated gameTime=2160 from=null to=habitat:harvest top=[harvest:20]'),
+            dict(t=2170, u=U1, cat='habitat', pos=(0, 64, 0), msg='drive ended key=habitat:harvest reason=drive_invalid:habitat:harvest held=10'),
+            # Pair greet answered by social:answer done -> whole.
+            dict(t=2500, u=U1, cat='social', pos=(0, 64, 0), msg=f'greet from={U1} to={U2} why=reunion'),
+            dict(t=2540, u=U2, cat='social', pos=(0, 64, 2), msg=f'drive ended key=social:answer@{U1} reason=done held=40'),
+        ]
+        run = _make_run(end_tick=3000, events=events, perfs=[
+            dict(t=1600, u=U1, sem='joy.food_received', row='joy_eat_open_smile_short', shown=True, face='open_smile', tone='', line='', facts={}, at=[]),
+        ])
+        occs = wr.cut_occurrences(run)
+        by_key_list = {}
+        for o in occs:
+            by_key_list.setdefault(o['key'], []).append(o)
+        self.assertEqual(by_key_list['drive:family:stay_home'][0]['status'], 'whole')
+        self.assertEqual(by_key_list['drive:daily:groom'][0]['status'], 'whole')
+        self.assertEqual(by_key_list['drive:life:rest'][0]['status'], 'whole')
+        self.assertEqual(by_key_list['drive:habitat:harvest'][-1]['status'], 'broken')
+        self.assertEqual(by_key_list['drive:habitat:harvest'][-1]['broken_reason'], 'restart_loop')
+        self.assertEqual(by_key_list['pair:greet'][0]['status'], 'whole')
+        # Ordering: performances (`row:*`, `pair:*`) come before drives (`drive:*`).
+        kinds = wr.summarize_kinds([run], [(0, o) for o in occs])
+        perf_idx = [i for i, k in enumerate(kinds) if k['kind'] in ('row', 'pair')]
+        drv_idx = [i for i, k in enumerate(kinds) if k['kind'] == 'drive']
+        self.assertTrue(perf_idx and drv_idx)
+        self.assertLess(max(perf_idx), min(drv_idx))
+
+    def test_analyze_never_reasons_excludes_and_buckets(self):
+        run = _make_run(
+            perfs=[
+                dict(t=100, u=U1, sem='joy.food_received', row='r1', shown=True, face='open_smile', tone='', line='', facts={}, at=[]),
+                dict(t=120, u=U1, sem='sad.stray_snubbed', row='r2', shown=False, face='', tone='', line='', facts={}, at=[]),
+            ],
+            events=[dict(t=140, u=U1, cat='family', pos=(0, 64, 0), msg='leaf swaddle soiled cause=x')],
+        )
+        cats = wr.lr.get_catalogues()
+        res = wr.analyze_never_reasons([run], cats)
+        self.assertGreater(res['totals']['performances'], 500)
+        self.assertGreater(res['totals']['rows'], 800)
+        self.assertGreaterEqual(res['reason_counts'].get('true but always beaten by another wish', 0), 1)
+        self.assertIn('excluded_breakdown', res)
+        self.assertEqual(len(res['top_20']), 20)
+        self.assertTrue(any(x['id'] == 'sad.stray_snubbed' for x in res['top_20']))
+
+    def test_staircase_judge_gemini_guard_cache_and_parse(self):
+        self.assertEqual(wr.validate_judge_model('gemini-helium-low'), 'gemini-helium-low')
+        with self.assertRaises(ValueError):
+            wr.validate_judge_model('claude-sonnet-4')
+        with self.assertRaises(ValueError):
+            wr.validate_judge_model('gpt-4o')
+
+        parsed = wr.parse_judge_answer('\n'.join([
+            'act_01: whole',
+            'act_02: wrong: turned away, 2.0s, facing back of partner',
+            'act_03: unsure',
+            'noise line ignored',
+        ]))
+        self.assertEqual(parsed['act_01']['verdict'], 'whole')
+        self.assertEqual(parsed['act_02']['verdict'], 'wrong')
+        self.assertIn('2.0s', parsed['act_02']['detail'])
+        self.assertEqual(parsed['act_03']['verdict'], 'unsure')
+
+        s1 = [dict(card=dict(key='row:r1', sem='joy.a', timeline=['t+0.0s: clip=idle face=neutral line=「嗨」']))]
+        s2 = [dict(card=dict(key='row:r1', sem='joy.a', timeline=['t+0.0s: clip=hop face=neutral line=「嗨」']))]
+        fp1 = wr.verdict_fingerprint('row:r1', s1)
+        self.assertEqual(fp1, wr.verdict_fingerprint('row:r1', s1))
+        self.assertNotEqual(fp1, wr.verdict_fingerprint('row:r1', s2))
+
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td)
+            cache_p = out / 'verdict_cache.json'
+            kinds = [
+                dict(key='row:r1', broken=0, samples=[dict(tag='typical', strip=None, card=s1[0]['card'])]),
+                dict(key='row:r2', broken=0, samples=[dict(tag='typical', strip=None, card=dict(key='row:r2', sem='sad.b', timeline=[]))]),
+            ]
+            # First pass via external results populates cache + routes `unsure` to to_be_filmed.
+            r1 = wr.run_staircase_judge(
+                kinds, out, cache_path=cache_p,
+                external_results={
+                    'row:r1': dict(verdict='whole', detail='', model='gemini-helium-low'),
+                    'row:r2': dict(verdict='unsure', detail='needs motion', model='gemini-helium-medium'),
+                },
+            )
+            self.assertEqual(r1['stats']['judged'], 2)
+            self.assertEqual(len(r1['to_be_filmed']), 1)
+            self.assertEqual(r1['to_be_filmed'][0]['key'], 'row:r2')
+            # Second pass hits cache (0 new judgments needed).
+            r2 = wr.run_staircase_judge(kinds, out, cache_path=cache_p)
+            self.assertEqual(r2['stats']['cache_hits'], 2)
+            self.assertEqual(r2['stats']['judged'], 0)
+
 
 if __name__ == '__main__':
     unittest.main()
