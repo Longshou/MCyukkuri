@@ -33,6 +33,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.Moments;
 import io.github.longshou.mcyukkuri.entity.presentation.PresentationFit;
 import io.github.longshou.mcyukkuri.pose.Overlays;
 import io.github.longshou.mcyukkuri.pose.PaperTent;
+import io.github.longshou.mcyukkuri.pose.RaincoatShell;
 import io.github.longshou.mcyukkuri.pose.LipGrip;
 import io.github.longshou.mcyukkuri.pose.ReproductionPose;
 import io.github.longshou.mcyukkuri.pose.Rig;
@@ -620,6 +621,9 @@ public final class YukkuriModel {
     private int wear;
     /** The posed skin of a worn wrap is prepared: overWear vertices are lifted over it as they are skinned. */
     private boolean wearClear;
+    /** The raincoat's cloth, fitted once to this model and wrapped round each coated body; whether the body being drawn wears it. */
+    private RaincoatShell raincoat;
+    private boolean coated;
     /** Per vertex: lies over a swaddle (overWear), lazy. */
     private boolean[] overWearVertices;
     /** Swaddle retention swelling of the body being drawn (wear bits 9-12, also after the leaf is gone), 0..1; its rest body frame, lazy. */
@@ -1535,7 +1539,7 @@ public final class YukkuriModel {
         try {
             boolean locks=gripping||braidPose.active()||holdingItem||braidUse.contains(selected);
             boolean tails=carryCurlLeft>0||carryCurlRight>0;
-            solveWallAndWear(stack,locks,tails);
+            solveWallAndWear(stack,locks,tails,accessory,hairLoss,entity!=null&&Headwear.visualJunk(entity.visibleHeadwear())!=null);
             ContactBounds observe = measure ? bridge.bounds : null;
             if (observe != null) observe.clear();
             if (bridgeWeight < 1 && !bridge.contactFit && !bridge.releaseAll) {
@@ -1561,7 +1565,7 @@ public final class YukkuriModel {
                     pushHat(stack);
                     Compose.features(bones,world,featureTransforms,featureParentInverse);
                     skinningCache.begin();
-                    solveWallAndWear(stack,locks,tails);
+                    solveWallAndWear(stack,locks,tails,accessory,hairLoss,entity!=null&&Headwear.visualJunk(entity.visibleHeadwear())!=null);
                     if (observe != null) observe.clear();
                 }
             }
@@ -1577,7 +1581,7 @@ public final class YukkuriModel {
         }
     }
 
-    private void solveWallAndWear(PoseStack stack, boolean locks, boolean tails) {
+    private void solveWallAndWear(PoseStack stack, boolean locks, boolean tails, boolean accessory, int hairLoss, boolean junk) {
         wallTurns=null;
         if(wallClearance!=null){
             if(!wallYieldChecked){
@@ -1595,7 +1599,17 @@ public final class YukkuriModel {
         // A swaddle or leaf lies under the hair: read the final posed skin before any hair is drawn (CareWearRenderer.clearHair).
         wearClear=false;
         if(wear!=0)wearClear=CareWearRenderer.prepareClearance(this,wear);
+        coated=false;
+        if((wear&CareWearRenderer.RAINCOAT)!=0){
+            if(raincoat==null)raincoat=new RaincoatShell(restVertices,8,parts.stream()
+                    .map(part->new RaincoatShell.Part(part.name,part.start,part.count,accessoryPart(part),!part.anatomy.isEmpty())).toList());
+            coated=raincoat.build(this::skin,world[rootBone()],index->!hairHidden(parts.get(index),hairLoss)&&(accessory||!accessoryPart(parts.get(index))),
+                    hatProp!=null||junk);
+        }
     }
+
+    /** The raincoat as wrapped round the last drawn body. */
+    RaincoatShell raincoat(){return raincoat;}
 
     private static int boundGroup(Part part, boolean worn) {
         return switch (worn ? "hat" : PoseGeometry.group(part.name)) {
@@ -2020,7 +2034,7 @@ public final class YukkuriModel {
             if (!entity.visibleStiff()) { iceFits.remove(entity); activeIceShell = null; }
             PoseTap.model(entity, this, accessory, hairLoss, bridgeWeight, bridgeFrom);
             return contact;
-        }finally{if(clearance!=null)clearance.finishDraw();wallClearance=null;wallTurns=null;drawEvidence=null;wear=0;retention=0;wearClear=false;woundDisplay=null;drain=0;adultStatePose=false;drawingWoundedBody=false;drawingSurfaceMarks=false;mouthHolding=false;carryLoad=carryLean=carryCurlLeft=carryCurlRight=carryMouth=carryCheeks=stashCheeks=hatInBraid=0;hatMotion="";hatScale=1;hatProp=null;kotatsuWrap=false;hatDamageDraw.reset();setCare(null);setBraidReach(null,0);
+        }finally{if(clearance!=null)clearance.finishDraw();wallClearance=null;wallTurns=null;drawEvidence=null;wear=0;retention=0;wearClear=false;coated=false;woundDisplay=null;drain=0;adultStatePose=false;drawingWoundedBody=false;drawingSurfaceMarks=false;mouthHolding=false;carryLoad=carryLean=carryCurlLeft=carryCurlRight=carryMouth=carryCheeks=stashCheeks=hatInBraid=0;hatMotion="";hatScale=1;hatProp=null;kotatsuWrap=false;hatDamageDraw.reset();setCare(null);setBraidReach(null,0);
                 pressingDish=false;dishTarget=null;setBow(TrunkBow.Toward.GROUND,Float.NaN);
                 setBoardingPose(Float.NaN,0,1,0);setExpression("");setReproductiveAnatomy(null);}
     }
@@ -2109,7 +2123,7 @@ public final class YukkuriModel {
             if(accessory)renderReplacementHat(stack,buffers,light,overlay);
             renderJunkHat(in.junk(),stack,buffers,light,overlay);
         }finally{woundDisplay=null;drawingWoundedBody=false;drawingSurfaceMarks=false;hatScale=1;hatProp=null;hatDamageDraw.reset();setExpression("");
-            wear=0;retention=0;wearClear=false;}
+            wear=0;retention=0;wearClear=false;coated=false;}
     }
     /**
      * Bakes the two layers of a split offered body (F14/G8): (1) the full splittable body, hair, face, headwear,
@@ -2159,7 +2173,7 @@ public final class YukkuriModel {
                 }
             }
         }finally{woundDisplay=null;drawingWoundedBody=false;drawingSurfaceMarks=false;hatScale=1;hatProp=null;hatDamageDraw.reset();setExpression("");
-            wear=0;retention=0;wearClear=false;}
+            wear=0;retention=0;wearClear=false;coated=false;}
     }
     /** Sample a stopped living pose using the same body and headwear passes as the entity. */
     void renderBasketOccupant(int form, boolean accessory, int headwear, int hairLoss, int medal, boolean asleep,
@@ -2379,6 +2393,7 @@ public final class YukkuriModel {
     }
     private void clearOver(int index,Vector3f target){
         if(wearClear&&overWearVertex(index)&&(retention<=0||rigidGroups()[index]!=1))CareWearRenderer.clearHair(target);
+        if(coated)raincoat.clear(index,target);
         if(wallTurns!=null)wallTurns.apply(index,target);
         if(pressingDish)dishFit.press(target, hairVertex(index));
     }
@@ -2470,6 +2485,7 @@ public final class YukkuriModel {
         swell(triangle,rest,target);
         if(hatDamageDraw.fit()<.999f&&woundAccessoryVertex(triangle))target.sub(hatDamageDraw.seat()).mul(hatDamageDraw.fit()).add(hatDamageDraw.seat());
         if(wearClear&&overWearVertex(triangle)&&(retention<=0||rigidGroups()[triangle]!=1))CareWearRenderer.clearHair(target);
+        if(coated)raincoat.clear(triangle,target);
         if(wallTurns!=null)wallTurns.apply(triangle,target);
         if(pressingDish)dishFit.press(target, hairVertex(triangle));
     }

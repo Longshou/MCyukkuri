@@ -130,6 +130,11 @@
       "sha256": "66a973a156686c073340a6dc0c5e3b796fcc0c3e0798b0bcfd8f8c7e5c80a2aa",
       "generator": "standards/yukkuri-library/drafts/care-props/build.py"
     },
+    "generated:art/props/pet-goods/raincoat.png": {
+      "snapshot": "art/props/pet-goods/raincoat.png",
+      "sha256": "d94459993f2faebaff870c1e7061e5d2369cd827ee38617d5ed7682ad857686c",
+      "generator": "standards/yukkuri-library/drafts/care-props/build.py"
+    },
     "generated:art/props/runtime-peripheral/selected/food_bowl/food_bowl.mesh.json": {
       "snapshot": "art/props/runtime-peripheral/selected/food_bowl/food_bowl.mesh.json",
       "sha256": "7d82a34ada722fa7f83376770709a4ac7380326ccc32e8e46250ea6f4d72a210",

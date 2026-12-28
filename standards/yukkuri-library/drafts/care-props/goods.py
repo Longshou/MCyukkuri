@@ -190,6 +190,33 @@ def _lace(colours):
             colours[(x, Y1 + 1)] = LACE[1]
 
 
+# the raincoat: the colours of wear.py's worn sheet (oilcloth, leather binding, lining, peg)
+COAT = {'o': '#a8780c', 'd': '#dcaa14', 'y': '#fcdc30', 'L': '#fff4a4', 'b': '#ac682e', 'B': '#7a4218', 'i': '#5e3c14', 'j': '#452a0e', 'k': '#3c2414'}
+COAT_ROWS = [   # hung up empty: the pointed hood over its dark opening, the bound cape edge, the skirt closed by a peg
+    '................',
+    '.......oo.......',
+    '......oLLo......',
+    '....ooLyyyoo....',
+    '...oLLbbbbyyo...',
+    '..oLybjjjjbydo..',
+    '..oLbjiiiijbdo..',
+    '..oybjiiiijbdo..',
+    '..oybiiiiiibdo..',
+    '.oBbbbiiiibbbBo.',
+    '.oLyyybbbbyyydo.',
+    '.oLyyyBkkByyydo.',
+    'oLyyLyyyyyyLyydo',
+    'oLyyLyyddyyLyydo',
+    'BbbbbbbbbbbbbbbB',
+    '................']
+
+
+def raincoat():
+    i = Icon('raincoat')
+    i.px = {(x, y): _hex(COAT[c]) for y, line in enumerate(COAT_ROWS) for x, c in enumerate(line) if c != '.'}
+    return i
+
+
 def swaddle_icon(style):
     i = Icon('swaddle_cloth' if style == 'knit' else f'swaddle_cloth_{style}')
     if style == 'knit':           # cream knit, pink lining and hem, a small strawberry heart (the plain item)
@@ -243,5 +270,5 @@ def swaddle_icon(style):
 
 
 SWADDLE_STYLES = ('knit', 'frill', 'letter', 'tiger', 'outing', 'fleece', 'gingham', 'floral')
-GOODS = {'sweet_candy': sweet_candy, 'custard_pudding': custard_pudding,
+GOODS = {'sweet_candy': sweet_candy, 'custard_pudding': custard_pudding, 'raincoat': raincoat,
          **{('swaddle_cloth' if s == 'knit' else f'swaddle_cloth_{s}'): (lambda s=s: swaddle_icon(s)) for s in SWADDLE_STYLES}}

@@ -1,0 +1,84 @@
+package io.github.longshou.mcyukkuri.pose.cli;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import org.junit.jupiter.api.Test;
+
+/** The raincoat closes over skin and hair on the shipped bodies as they move (user 12-28: no clipping beside the face on the move). */
+class RaincoatFitTest {
+    private static final String[] MODELS = {"reimu", "marisa", "alice", "chen", "patchouli", "myon", "remilia", "flandre", "reimu_deibu", "marisa_bean", "reimu_wasa"};
+    private static final String[] CLIPS = {"idle", "waddle", "hop", "turn", "sleep", "eat", "puff", "stretch", "side_bend", "press", "be_cradled", "restrain"};
+    private static final int FLOATS = 8;
+
+    private static JsonObject read(String path) throws IOException {
+        try (var in = RaincoatFitTest.class.getResourceAsStream("/assets/mcyukkuri/" + path)) {
+            assertNotNull(in, path);
+            return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+        }
+    }
+
+    private static JsonObject frame(String clip, float time, JsonArray headwear, boolean bare, float belly) {
+        var coat = new JsonObject();
+        coat.add("accessories", headwear); coat.addProperty("bare", bare); coat.addProperty("measure", true);
+        var request = new JsonObject();
+        request.addProperty("action", clip); request.addProperty("time", time); request.addProperty("expression", "neutral");
+        request.addProperty("scale", 1); request.add("raincoat", coat);
+        if (belly > 0) { var spec = new JsonObject(); spec.addProperty("amount", belly); spec.addProperty("contraction", 0); request.add("belly", spec); }
+        return request;
+    }
+
+    private static void covers(String where, JsonObject drawn) {
+        var fit = drawn.getAsJsonObject("raincoat_fit");
+        assertNotNull(fit, where + ": no coat");
+        assertTrue(fit.get("out").getAsFloat() <= 0, where + ": " + fit);
+        for (var value : drawn.getAsJsonArray("raincoat")) assertTrue(Float.isFinite(value.getAsFloat()), where + ": broken mesh");
+    }
+
+    @Test
+    void nothingComesThroughTheCoatOnTheMove() throws IOException {
+        JsonObject fits = read("yukkuri_presentation/placement_fit.json").getAsJsonObject("models");
+        JsonObject motions = read("yukkuri_presentation/motion_corrections.json").getAsJsonObject("models");
+        JsonObject living = read("yukkuri_presentation/living.json").getAsJsonObject("variants"), subspecies = read("yukkuri_presentation/subspecies.json");
+        for (String id : MODELS) {
+            var request = new JsonObject();
+            request.add("model", read("yukkuri/" + id + ".json")); request.add("fit", fits.get(id)); request.add("revision", motions.get(id));
+            var pose = new RenderPose(request);
+            var headwear = (living.has(id) ? living : subspecies).getAsJsonObject(id).getAsJsonArray("accessory_prefixes");
+            for (String clip : CLIPS) for (float time : new float[]{.15f, .5f, .9f})
+                covers(id + " " + clip + "@" + time, pose.draw(frame(clip, time, headwear, false, 0), null).data());
+            covers(id + " without headwear", pose.draw(frame("waddle", .3f, headwear, true, 0), null).data());
+            covers(id + " pregnant", pose.draw(frame("waddle", .3f, headwear, false, 1), null).data());
+        }
+    }
+
+    @Test
+    void sidelocksHangOverTheCoatAndTheFaceStaysFree() throws IOException {
+        var request = new JsonObject();
+        request.add("model", read("yukkuri/reimu.json"));
+        request.add("fit", read("yukkuri_presentation/placement_fit.json").getAsJsonObject("models").get("reimu"));
+        request.add("revision", read("yukkuri_presentation/motion_corrections.json").getAsJsonObject("models").get("reimu"));
+        var pose = new RenderPose(request);
+        var headwear = new JsonArray(); headwear.add("bow_");
+        var plain = frame("idle", 0, headwear, false, 0); plain.remove("raincoat");
+        float[] before = pose.draw(plain, null).vertices(), after = pose.draw(frame("idle", 0, headwear, false, 0), null).vertices();
+        for (var raw : request.getAsJsonObject("model").getAsJsonArray("parts")) {
+            var part = raw.getAsJsonObject(); String name = part.get("name").getAsString();
+            int first = part.get("start").getAsInt() * FLOATS, end = first + part.get("count").getAsInt() * FLOATS;
+            float out = 0, moved = 0;
+            for (int i = first; i < end; i += FLOATS) {
+                out = Math.max(out, Math.abs(after[i]) - Math.abs(before[i]));
+                moved = Math.max(moved, Math.abs(after[i] - before[i]) + Math.abs(after[i + 1] - before[i + 1]) + Math.abs(after[i + 2] - before[i + 2]));
+            }
+            if (name.startsWith("cuff")) assertTrue(out > .2f, name + " is carried out over the cloth: " + out);
+            if (name.startsWith("face_") || name.startsWith("bang") || name.endsWith("_body_surface")) assertEquals(0, moved, 1e-4f, name);
+        }
+    }
+}

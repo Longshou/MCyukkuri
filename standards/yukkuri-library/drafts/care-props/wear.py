@@ -22,6 +22,9 @@ LeashLoopRenderer draws round a leashed body: a brown ramp rising along the (x +
 eight texels, with a darker shadow line crossing it every seven texels along x (ROPE_PITCH, LEASH_ROPE_SHADOW). Drawn from
 this ramp alone; no vanilla lead pixels.
 
+raincoat_wear.png, 64x64: the hooded raincoat that pose/RaincoatShell wraps round the body (raincoat_sheet; the shell's UV rectangles
+follow it).
+
 Run this file to rewrite the snapshots in art/props/pet-goods/; scripts/export_pet_goods_icons.py ships them to
 textures/misc/. --check is read-only.
 """
@@ -610,9 +613,61 @@ def cold_stiff_ice():
     return sheet
 
 
+OILCLOTH = ['#b8860c', '#dcaa14', '#f0c81e', '#fcdc30', '#ffe95c', '#fff4a4']   # beeswaxed leather, dyed yellow: lemon, not the gold of blond hair
+BINDING = ['#6e3a14', '#8e5020', '#ac682e', '#c8843e']                             # the undyed leather of its bound edges
+COAT_LINING = ['#5e3c14', '#7a5220', '#946a2e']
+PEG = ['#3c2414', '#5c3a1e', '#7c5430', '#a0744a']
+
+
+def raincoat_sheet():
+    """The raincoat of pose/RaincoatShell, 64x64: the hood (36x32; columns over the crown from side to side, rows from the opening to
+    the middle of the back), the skirt (64x16; once round from the middle of the front, rows from the cape down), its hem (64x4),
+    the leather binding of its edges (24x4), the lining, the wooden peg and its cord loop. Broad flat areas, one seam, a few wax glints."""
+    sheet = Image.new('RGBA', (64, 64))
+
+    def put(x, y, ramp, step):
+        sheet.putpixel((x, y), rgba(ramp[max(0, min(len(ramp) - 1, step))]))
+    for y in range(32):
+        for x in range(36):
+            side = min(x, 35 - x)            # 0 at the cape edge, 17 at the seam over the crown
+            step = 3 if side > 4 else 2
+            if side == 17:
+                step = 1 if y % 3 else 2     # the seam over the middle, stitched
+            elif side == 16:
+                step = 4
+            elif side in (9, 10) and 3 <= y <= 13 and not (side == 9 and y in (3, 13)):
+                step = 4                     # wax sheen along each shoulder of the hood
+            elif side == 10 and 15 <= y <= 17:
+                step = 4
+            elif side == 1:
+                step = 2
+            put(x, y, OILCLOTH, step)
+    for y in range(16):
+        for x in range(64):
+            fold = math.cos((abs(x + .5 - 32) - 32) / 20.5 * math.pi * 9) if abs(x + .5 - 32) < 20.5 else 0
+            step = 3 if fold > -.7 else 2
+            if fold > .9 and 5 <= y <= 11:
+                step = 4
+            if y < 2:
+                step -= 1                    # the shadow the cape's edge lays on the skirt
+            put(x, 32 + y, OILCLOTH, step)
+    for y in range(4):
+        for x in range(64):
+            put(x, 48 + y, BINDING, (3, 2, 2, 1)[y] if not (y == 1 and x % 4 == 3) else 1)
+        for x in range(24):
+            put(40 + x, y, BINDING, (3, 3, 2, 1)[y] if not (y == 2 and x % 4 == 1) else 1)
+    for y in range(8):
+        for x in range(8):
+            put(40 + x, 8 + y, COAT_LINING, 1 if (x + y) % 5 else 2)
+            put(48 + x, 8 + y, PEG, 3 if y == 1 else 0 if y in (0, 7) else 1 if x in (2, 5) else 2)
+            put(56 + x, 8 + y, PEG, 1 if y % 4 else 2)
+    return sheet
+
+
 def outputs():
     out = {SNAPSHOT / 'swaddle_leaf_wear.png': png(leaf_sheet()), SNAPSHOT / 'swaddle_trim.png': png(trim_sheet()),
-           SNAPSHOT / 'leash_rope.png': png(leash_rope()), SNAPSHOT / 'cold_stiff_ice.png': png(cold_stiff_ice())}
+           SNAPSHOT / 'leash_rope.png': png(leash_rope()), SNAPSHOT / 'cold_stiff_ice.png': png(cold_stiff_ice()),
+           SNAPSHOT / 'raincoat_wear.png': png(raincoat_sheet())}
     for name, draw in FABRICS.items():
         out[SNAPSHOT / 'swaddle' / f'{name}.png'] = png(tile(draw))
     return out
