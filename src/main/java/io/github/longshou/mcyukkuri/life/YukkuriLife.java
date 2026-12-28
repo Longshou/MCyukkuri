@@ -1648,6 +1648,7 @@ public final class YukkuriLife {
     private int restInterval() { return entity.family().needsMash() ? 200 : 1200; }
     /** Tired enough, or it is its rest time: sleep, not some other pastime, is what it wants next. */
     public boolean drowsy() { return energy <= restThreshold() || restTime(); }
+    public boolean isRestTime() { return restTime(); }
     boolean restTime() { return sleepTime() || RareForms.summerDormant(entity); }
     /** True when this body is owned, in a shop, pending staff, or kept in a human-placed bed (unconditionally people's hours). */
     public boolean keepsPeopleHours() {
@@ -4320,6 +4321,8 @@ public final class YukkuriLife {
     }
 
     public boolean dryStand(BlockPos pos){ return home.dryStand(pos); }
+    public boolean gentleRoom(BlockPos pos){ return home.gentleRoom(pos); }
+    public boolean boutHazardFree(BlockPos pos){ return home.boutHazardFree(pos); }
 
     /**
      * The verdict of a bed contest played at the lip: the winner takes the bed the way an uncontested arrival does; the loser leaves

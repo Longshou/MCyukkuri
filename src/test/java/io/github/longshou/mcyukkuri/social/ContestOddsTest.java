@@ -410,6 +410,57 @@ class ContestOddsTest {
         assertTrue(ContestOdds.sumoEligible(true, true, false, false, false, true));
     }
 
+    @Test
+    void playSumoAllowsNonBabyYoungAndParentsWithSafeYoung() {
+        for (boolean inBout : new boolean[]{false, true}) {
+            assertTrue(ContestOdds.playSumoEligible(true, false, false, false, false, inBout));
+            assertFalse(ContestOdds.playSumoEligible(false, false, false, false, false, inBout));
+            assertFalse(ContestOdds.playSumoEligible(true, false, true, false, false, inBout));
+            assertFalse(ContestOdds.playSumoEligible(true, false, false, true, false, inBout));
+            assertFalse(ContestOdds.playSumoEligible(true, false, false, false, true, inBout));
+        }
+        assertFalse(ContestOdds.playSumoEligible(true, true, false, false, false, false));
+        assertTrue(ContestOdds.playSumoEligible(true, true, false, false, false, true));
+    }
+
+    @Test
+    void sumoWantStaysInOldRangeAndYieldsToHungerRestWeatherFearAndWorry() {
+        double marisaPeak = ContestOdds.sumoWant(2.0f, 100, 100, 100, 100, 100, 0, 100, 0, 30, 0, false, false, false, false);
+        assertEquals(54.0, marisaPeak, 1e-9);
+        double marisa = ContestOdds.sumoWant(2.0f, 40, 95, 90, 70, 50, 0, 90, 0, 0, 0, false, false, false, false);
+        double myon = ContestOdds.sumoWant(1.8f, 40, 95, 90, 70, 50, 0, 90, 0, 0, 0, false, false, false, false);
+        double reimu = ContestOdds.sumoWant(1.0f, 40, 95, 90, 70, 50, 0, 90, 0, 0, 0, false, false, false, false);
+        double patchouli = ContestOdds.sumoWant(0.5f, 40, 95, 90, 70, 50, 0, 90, 0, 0, 0, false, false, false, false);
+        assertTrue(marisa > myon && myon > reimu && reimu > patchouli);
+        // Ordinary meal (45 at full, 52.3 at nutrition 65), rest time (48) and rain cover floor (24) beat sumo.
+        assertTrue(ContestOdds.sumoWant(2.0f, 100, 100, 65, 100, 100, 0, 100, 0, 30, 0, false, false, false, false) < 52.3);
+        assertTrue(ContestOdds.sumoWant(2.0f, 100, 100, 100, 100, 100, 0, 100, 0, 30, 0, true, false, false, false) < 48.0);
+        assertTrue(ContestOdds.sumoWant(2.0f, 100, 100, 100, 100, 100, 0, 100, 0, 30, 0, false, true, false, false) < 24.0);
+        assertTrue(ContestOdds.sumoWant(2.0f, 100, 100, 100, 100, 100, 0, 100, 0, 30, 0, false, false, true, false) < marisaPeak);
+        assertTrue(ContestOdds.sumoWant(2.0f, 100, 100, 100, 100, 100, 0, 100, 0, 30, 0, false, false, false, true) < marisaPeak);
+        // Dirt, mild worry, hostility and fear lower the wish; high worry fades to 0 by 35..55.
+        double worried = ContestOdds.sumoWant(2.0f, 40, 95, 90, 70, 50, 35, 90, 0, 0, 0, false, false, false, false);
+        double dirty = ContestOdds.sumoWant(2.0f, 40, 95, 90, 70, 50, 0, 20, 3, 0, 0, false, false, false, false);
+        double hostile = ContestOdds.sumoWant(2.0f, 40, 95, 90, 70, 50, 0, 90, 0, -25, 0, false, false, false, false);
+        double friendly = ContestOdds.sumoWant(2.0f, 40, 95, 90, 70, 50, 0, 90, 0, 25, 0, false, false, false, false);
+        double fearful = ContestOdds.sumoWant(2.0f, 40, 95, 90, 70, 50, 0, 90, 0, 0, 20, false, false, false, false);
+        assertTrue(worried > 0 && worried < marisa);
+        assertEquals(0.0, ContestOdds.sumoWant(2.0f, 100, 100, 100, 50, 50, 45, 100, 0, 30, 0, false, false, false, false), 1e-9);
+        assertEquals(0.0, ContestOdds.sumoWant(2.0f, 100, 100, 100, 100, 100, 55, 100, 0, 30, 0, false, false, false, false), 1e-9);
+        assertTrue(dirty > 0 && dirty < marisa);
+        assertTrue(hostile < marisa);
+        assertTrue(friendly > marisa);
+        assertTrue(fearful < marisa);
+        assertEquals(0.0, ContestOdds.sumoWant(2.0f, 40, 95, 90, 70, 50, 0, 90, 0, 0, 40, false, false, false, false), 1e-9);
+        // Age band, size match, bully/quarrel and fear decline gates.
+        assertTrue(ContestOdds.sumoPeersMatch(false, false, 0.45, 0.50));
+        assertFalse(ContestOdds.sumoPeersMatch(false, true, 0.50, 0.55));
+        assertFalse(ContestOdds.sumoPeersMatch(true, true, 0.80, 0.55));
+        assertFalse(ContestOdds.sumoAllowedPair(true, 0));
+        assertFalse(ContestOdds.sumoAllowedPair(false, ContestOdds.SUMO_FEAR_DECLINE));
+        assertTrue(ContestOdds.sumoAllowedPair(false, ContestOdds.SUMO_FEAR_DECLINE - 1));
+    }
+
     /** The fear one blow leaves of the one that struck it (YukkuriPersonality.attacked). */
     private static final int BLOW_FEAR = 25;
 

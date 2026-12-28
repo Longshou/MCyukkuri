@@ -265,7 +265,7 @@ public final class DailyLife {
                         && Participation.can(s, Participation.Kind.COMFORT, continuing);
         return kindOk
                 && (continuing || exercise && e.life().dryConstipated() || !e.family().listeningToBeckon())
-                && (comfortReceiver || wellAndFree(e, continuing))
+                && (comfortReceiver || wellAndFree(e, continuing, true))
                 && dailyFree(e, continuing, playerInvited);
     }
     private static boolean dollAvailable(YukkuriEntity e, boolean continuing) {
@@ -293,9 +293,17 @@ public final class DailyLife {
      * a heat with its partner in sight) is what songs and exercise need. Scans run only when admitting, never while continuing.
      */
     public static boolean wellAndFree(YukkuriEntity e, boolean continuing) {
+        return wellAndFree(e, continuing, false);
+    }
+    /** Variant letting mild unease fade out between 35 and 55 (shifted by boldness and self-control) instead of cutting off at 35; distress/weak/care/missing-child still forbid. */
+    public static boolean wellAndFree(YukkuriEntity e, boolean continuing, boolean allowMildUnease) {
         if (e.body().weak() || e.body().dying() || Participation.distressed(e) || e.family().carry().carrying()
-                || e.mind().unease() >= MindLife.UNEASY || e.leafSwaddle().needsCare() || e.woundComfort().active()) return false;
+                || e.leafSwaddle().needsCare() || e.woundComfort().active()) return false;
+        var p = e.life().personality();
+        double uneaseLimit = allowMildUnease ? LeisureMath.leisureUneaseEnd(p.boldness(), p.selfControl()) : MindLife.UNEASY;
+        if (e.mind().unease() >= uneaseLimit) return false;
         if (continuing || !e.family().adult()) return true;
+        if (e.family().headcount().knowsMissingChild()) return false;
         if (e.family().inBreedingPeriod() && e.family().partner() != null
                 && e.level() instanceof ServerLevel level && level.getEntity(e.family().partner()) instanceof YukkuriEntity mate
                 && mate.isAlive() && mate.family().inBreedingPeriod() && e.distanceToSqr(mate) <= 256 && e.hasLineOfSight(mate)) return false;
@@ -513,10 +521,7 @@ public final class DailyLife {
     }
 
     private boolean room() {
-        var pos = entity.blockPosition();
-        for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++)
-            if (!entity.life().dryStand(pos.offset(x, 0, z))) return false;
-        return true;
+        return entity.life().gentleRoom(entity.blockPosition());
     }
 
     /** Pure observer-side check of a visible peer before inviting (never reads the peer's private cooldown, fear, trust or goal). */
@@ -571,14 +576,17 @@ public final class DailyLife {
         var out = new ArrayList<Desire>();
         for (var leader : level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(NUZZLE_SIGHT), p -> p != entity)) {
             var invite = invitation(leader);
-            if (invite == null || !invite.welcome && cooldown > 0) continue;
+            if (invite == null || !invite.welcome && invite.kind == Kind.NUZZLE && cooldown > 0) continue;
             // Comfort is not play: a frightened or grieving body may still accept a nuzzle from a calm peer, never a song/dance/exercise.
             boolean comfortJoin = invite.kind == Kind.NUZZLE;
             if (!available(entity, false, invite.kind == Kind.EXERCISE, false, comfortJoin)
                     || !unafraidOf(leader) || !invite.welcome && !trustsPeer(leader)
-                    || invite.kind == Kind.EXERCISE && !entity.childhood().canExercise()) continue;
+                    || invite.kind == Kind.EXERCISE && !entity.childhood().canExercise()
+                    || invite.kind == Kind.SING && entity.family().headcount().knowsMissingChild()) continue;
             var id = leader.getUUID();
-            out.add(Desire.offer(DOMAIN, "join", id, 65 + .15 * entity.life().personality().attachment(), 0,
+            double joinScore = LeisureMath.joinWant(entity.life().personality().attachment(), cooldown, invite.welcome);
+            if (joinScore <= 0) continue;
+            out.add(Desire.offer(DOMAIN, "join", id, joinScore, 0,
                     Tier.ORDINARY, () -> peerFacts(id), () -> "invited=" + invite.kind));
         }
         boolean plainAvailable = available(entity, false, false);
@@ -616,8 +624,10 @@ public final class DailyLife {
                 if (!lonely && !dollComfort && !kinComfort) continue;
                 hasVisiblePeer = true;
                 double trust = Math.clamp(entity.life().personality().trust(peer.getUUID()), 0, 100);
-                double score = lonely || dollComfort ? 35 + 0.30 * affection + 0.08 * trust : 0;
+                var p = entity.life().personality();
+                double score = lonely || dollComfort ? LeisureMath.nuzzleWant(affection, trust, entity.mind().unease(), p.boldness(), p.selfControl()) : 0;
                 if (kinComfort) score = Math.max(score, 38 + 24 * caring + 0.06 * trust);
+                if (score <= 0) continue;
                 UUID peerId = peer.getUUID();
                 out.add(Desire.offer(DOMAIN, "nuzzle", peerId, score, 0, Tier.ORDINARY,
                         () -> peerFacts(peerId), () -> kinComfort ? "comfort_kin" : "affection=" + affection));
@@ -634,11 +644,12 @@ public final class DailyLife {
                         () -> peerFacts(dollId), () -> "doll affection=" + affection));
             }
         }
-        // 5. Ordinary leisure (sing / dance / exercise) when bored and calm.
-        if (plainAvailable && boredom >= 45 && !entity.mind().feeling().subdued() && room()
+        // 5. Ordinary leisure (sing / dance / exercise) when bored and calm (worry fades 35..55 by boldness/self-control, night weighs down).
+        var selfTraits = entity.life().personality();
+        double leisureScore = LeisureMath.leisureWant(boredom, entity.mind().unease(), selfTraits.boldness(), selfTraits.selfControl(), level().isNight());
+        if (plainAvailable && leisureScore > 0 && !entity.mind().feeling().subdued() && room()
                 && TravelRange.nearHomeForLeisure(entity) && anyLeisureEligible()) {
-            double score = 18 + 0.28 * boredom;
-            out.add(Desire.offer(DOMAIN, "leisure", null, score, 0, Tier.ORDINARY,
+            out.add(Desire.offer(DOMAIN, "leisure", null, leisureScore, 0, Tier.ORDINARY,
                     this::selfFacts, () -> "boredom=" + boredom));
         }
         return out;
@@ -667,7 +678,8 @@ public final class DailyLife {
             return Math.max(48, 35 + 0.30 * affection);
         }
         if (s.kind == Kind.EXERCISE && entity.life().dryConstipated()) return 56;
-        return Math.max(32, 18 + 0.28 * boredom);
+        var p = entity.life().personality();
+        return Math.max(32, LeisureMath.leisureWant(Math.max(boredom, LeisureMath.LEISURE_BOREDOM_FROM), 0, p.boldness(), p.selfControl(), level().isNight()));
     }
 
     private Object selfFacts() { return List.of(entity.blockPosition(), boredom / 10, affection / 10); }
@@ -742,9 +754,9 @@ public final class DailyLife {
     }
 
     private YukkuriEntity inviteNearbyCompanion() {
-        var peers = level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(5),
+        var peers = level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(6),
                 peer -> peer != entity && visiblePeerRefusal(peer, false) == null);
-        if (peers.isEmpty() || entity.getRandom().nextFloat() >= entity.life().personality().companionshipProbability()) return null;
+        if (peers.isEmpty()) return null;
         peers.sort(Comparator.comparingInt((YukkuriEntity peer) -> entity.life().personality().trust(peer.getUUID())).reversed()
                 .thenComparingDouble(entity::distanceToSqr));
         return peers.getFirst();
@@ -801,7 +813,7 @@ public final class DailyLife {
                         && Senses.perceives(entity, y.getEyePosition(), null, Cue.COMPANION_CALL) != null).isEmpty();
     }
     /** Songs and exercise are shared only with a companion close by; a far friend is for the nuzzle walk. */
-    private YukkuriEntity inEarshot(YukkuriEntity companion) { return companion != null && entity.distanceToSqr(companion) <= 25 ? companion : null; }
+    private YukkuriEntity inEarshot(YukkuriEntity companion) { return companion != null && entity.distanceToSqr(companion) <= 36 ? companion : null; }
 
     private static double nuzzleReach(YukkuriEntity actor, Entity companion) {
         double gap = companion instanceof PlacedDollEntity ? .20 : .10;
