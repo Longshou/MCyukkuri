@@ -298,35 +298,35 @@ add('care_attitude', 'meadow', '照料时的态度：洗涤与油粮', '照料�
 add('food_table', 'meadow', '食物表与多种喂食方式', '食物表与多种喂食方式',
     '面前三只性格不同的成体（左起：胆怯挑嘴的爱丽丝、温柔亲油的灵梦与她身旁的饿宝宝、大胆贪吃的魔理沙），前方摆着六种食物（嫩草、苹果、甜浆果、棕蘑菇、布丁、超辣油粮）和一个空食盆。',
     '约 1–3 分钟', [
-        yk('alice', -5, 0, 'food_shy', uuid=uid('food_table', 'shy'), nutrition=48, boldness=15, friendliness=45, self_control=55, picky=70, yaw=0, lead=True, label='胆小谨慎·爱丽丝'),
+        yk('alice', -6.5, 0, 'food_shy', uuid=uid('food_table', 'shy'), nutrition=62, boldness=15, friendliness=45, self_control=55, picky=78, yaw=0, lead=True, label='胆小谨慎·爱丽丝'),
         yk('reimu', 0, 0, 'food_polite', uuid=uid('food_table', 'polite'), nutrition=56, boldness=50, friendliness=88, attachment=80, self_control=78, picky=45, yaw=0, label='温柔亲油·灵梦'),
-        yk('reimu', 1.1, 0, 'food_child', uuid=uid('food_table', 'child'), stage='baby', nutrition=24, yaw=0, label='饿宝宝'),
+        yk('reimu', 1.1, 0, 'food_child', uuid=uid('food_table', 'child'), stage='baby', nutrition=58, yaw=0, label='饿宝宝'),
         f'yukkuri scenario kin {sel("food_polite")} {sel("food_child")} false',
-        yk('marisa', 5, 0, 'food_bold', uuid=uid('food_table', 'bold'), nutrition=62, boldness=88, friendliness=20, self_control=20, picky=40, yaw=0, label='大胆贪吃·魔理沙'),
-        item('minecraft:short_grass', 1, -4.5, 3.6, name='ft_grass'),
-        item('minecraft:apple', 1, -2.7, 3.6, name='ft_apple'),
-        item('minecraft:sweet_berries', 1, -0.9, 3.6, name='ft_berry'),
-        item('minecraft:brown_mushroom', 1, 0.9, 3.6, name='ft_mush'),
-        item('mcyukkuri:custard_pudding', 1, 2.7, 3.6, name='ft_pudding'),
-        item('mcyukkuri:spicy_grain', 1, 4.5, 3.6, name='ft_spicy'),
-        block(0, 0, 4.8, 'mcyukkuri:food_bowl'),
+        yk('marisa', 6.5, 0, 'food_bold', uuid=uid('food_table', 'bold'), nutrition=62, boldness=88, friendliness=20, self_control=20, picky=40, yaw=0, label='大胆贪吃·魔理沙'),
+        item('minecraft:short_grass', 1, -4.5, 5.5, name='ft_grass'),
+        item('minecraft:apple', 1, -2.7, 5.5, name='ft_apple'),
+        item('minecraft:sweet_berries', 1, -0.9, 5.5, name='ft_berry'),
+        item('minecraft:brown_mushroom', 1, 0.9, 5.5, name='ft_mush'),
+        item('mcyukkuri:custard_pudding', 1, 2.7, 5.5, name='ft_pudding'),
+        item('mcyukkuri:spicy_grain', 1, 4.5, 5.5, name='ft_spicy'),
+        block(0, 0, 6.2, 'mcyukkuri:food_bowl'),
     ], give=[
         'minecraft:spyglass', 'mcyukkuri:custard_pudding 4', 'mcyukkuri:sweet_candy 4',
         'minecraft:apple 8', 'mcyukkuri:oil_grain_regular 8', 'minecraft:short_grass 4', 'mcyukkuri:spicy_grain 2',
     ], env=DAY, vantage=(0, 11),
     protagonists=('food_polite', 'food_child', 'food_bold', 'food_shy'),
     demo_track=[(1, 'food_polite'), (205, 'food_bold'), (305, 'food_polite'), (465, 'food_shy')],
-    demo_ticks=620,
+    demo_ticks=660,
     reads=[(label, f'yukkuri status {sel(n)} raw') for n, label in [
         ('food_shy', '读胆小爱丽丝'), ('food_polite', '读亲油灵梦'), ('food_child', '读幼体'), ('food_bold', '读贪吃魔理沙')]],
-    smoke=dict(ticks=620, forbid=[], commands=[
+    smoke=dict(ticks=660, forbid=[], commands=[
         (1, f'yukkuri scenario observer_at {sel("food_polite")} watch'),
         (20, f'yukkuri scenario care_click {sel("food_polite")} apple'),
         (205, f'yukkuri scenario observer_at {sel("food_bold")} watch'),
         (220, f'yukkuri scenario care_click {sel("food_bold")} custard_pudding'),
         (305, f'yukkuri scenario observer_at {sel("food_polite")} watch'),
         (320, f'yukkuri scenario care_click {sel("food_polite")} brown_mushroom'),
-        (385, f'yukkuri scenario care_click {sel("food_polite")} spicy_grain'),
+        (395, f'yukkuri scenario care_click {sel("food_polite")} spicy_grain'),
         (465, f'yukkuri scenario observer_at {sel("food_shy")} watch'),
         (480, f'yukkuri scenario care_click {sel("food_shy")} budget_grain'),
     ], expect=[
@@ -335,7 +335,7 @@ add('food_table', 'meadow', '食物表与多种喂食方式', '食物表与多�
         r'\[meal\][^\n]* swallowed item=mcyukkuri:custard_pudding ',
         r'\[meal\][^\n]* swallowed item=minecraft:brown_mushroom ',
         r'\[meal\][^\n]* swallowed item=mcyukkuri:spicy_grain ',
-        r'\[meal\][^\n]* swallowed item=mcyukkuri:oil_grain_budget ',
+        r'\[meal\][^\n]* swallowed item=mcyukkuri:oil_grain_budget [^\n]*verdict=GRUMBLE ',
     ]))
 
 
