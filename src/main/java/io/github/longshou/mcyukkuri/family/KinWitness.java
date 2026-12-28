@@ -367,7 +367,7 @@ public final class KinWitness extends DriveGoal implements MotorOwner {
             }
             if (act == Act.RELEASE || !parent.life().canRecognize(young) || PunishmentReaction.decidesAsPlantParent(parent, young, actor)
                     || parent.pet().conscience().payingTo(actor) || !perceives(parent, young, actor, act)) continue;
-            if (act == Act.LIFT && (parent.status().identity() == Identity.STOCK || parent.settlement().society().slave()
+            if ((act == Act.LIFT || !Bonds.parentOf(parent, young)) && (parent.status().identity() == Identity.STOCK || parent.settlement().society().slave()
                     || parent.inert() || parent.operations().active() || parent.mind().nonYukkuri())) continue;
             switch (act) {
                 case LIFT -> witness.lifted(young, actor);
