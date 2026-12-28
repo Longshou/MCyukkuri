@@ -302,7 +302,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
                 int headwear = entity.visibleHeadwear();
                 var shape = new YukkuriModel.RemainsInputs(0, 0, 1f, entity.subspeciesFlags(), entity.hasVisibleAccessory(),
                         Headwear.nativeVisual(headwear), entity.visibleHairLoss(), entity.visibleMedal(),
-                        entity.visibleWear(), Headwear.visualJunk(headwear));
+                        entity.visibleWear() & CareWearRenderer.RAINCOAT, Headwear.visualJunk(headwear));
                 SplitHalfMesh.get(entity.assetId(), offeredLook, shape)
                         .renderHalves(splitLook, u, r, sx, sy, sz, r, sx, sy, sz, 0, pose, buffers, packedLight, overlay);
                 pose.popPose();
@@ -425,7 +425,7 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             MomentEmote.mark(entity,expression,model,partialTick,pose,buffers,packedLight,overlay);
             if(entity.hasVisibleAccessory()||entity.hatMotion().equals("HAT_REMOVE")) model.renderBadge(entity.visibleMedal(),pose,buffers,packedLight,overlay);
             if(wear!=0)CareWearRenderer.render(model,wear,pose,buffers,packedLight,overlay);
-            if((wear&CareWearRenderer.RAINCOAT)!=0)RaincoatRenderer.render(model.raincoat(),pose,buffers,packedLight,overlay);
+            if((wear&CareWearRenderer.RAINCOAT)!=0)RaincoatRenderer.render(model.takeRaincoat(),pose,buffers,packedLight,overlay);
             int table=entity.visibleHeadwear();
             if((table&Headwear.KOTATSU_GLOW)!=0)model.kotatsuGlow(pose,buffers.getBuffer(RenderType.eyes(textureAt(entity,expression))),overlay,table);
             var top=(table&Headwear.KOTATSU_STEW)!=0?model.kotatsuTop(table):null;
