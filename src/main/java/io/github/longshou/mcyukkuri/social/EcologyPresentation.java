@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.social;
 
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
+import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.life.NeedWarnings;
 import io.github.longshou.mcyukkuri.life.YukkuriLife;
 import io.github.longshou.mcyukkuri.motor.action.Breathe;
@@ -159,12 +160,37 @@ public final class EcologyPresentation {
                 : e.getBehaviorId().equals(Behaviors.FORAGE_SEEK) || e.getBehaviorId().equals(Behaviors.SEEK_FOOD)
                 || e.life().nutrition() < 30 ? hungerFace(e)
                 : e.life().energy() < 25 ? condition("tired")
-                : e.dailyLife().affectionNeed() >= 80 && fallback.equals("neutral") ? condition("lonely")
                 // A roaming band's members, calm and with nothing else on their faces, wear their own rough look instead of the plain one.
-                : fallback.equals("neutral") && BanditLook.restCondition(e) != null ? condition(BanditLook.restCondition(e)) : fallback;
+                : fallback.equals("neutral") && BanditLook.restCondition(e) != null ? condition(BanditLook.restCondition(e))
+                : fallback.equals("neutral") && !e.fighting() && !e.predator().pressingHunt() && !e.life().grippingFood()
+                && !e.component(YukkuriComponents.MOUTH).isStashedFull() ? calmFace(e) : fallback;
         // A band member hurrying to cover from the first drops is braced, not plain/working; real fright and hurt come through other layers.
         if (expression.equals("pursed") && e.getBehaviorId().equals(Behaviors.RAIN_RUN) && BanditLook.restCondition(e) != null) expression = bandHurryFace(e);
         return e.profile().dangerToYukkuri() ? Moments.predatorFace(expression) : e.mind().feeling().personal(e.getBehaviorId(), expression);
+    }
+
+    private static String calmFace(YukkuriEntity e) {
+        var age = e.family().elder() ? CalmFace.Age.ELDER
+                : e.isBaby() ? CalmFace.Age.BABY
+                : !e.family().adult() ? CalmFace.Age.JUVENILE : CalmFace.Age.ADULT;
+        var mood = e.mind().mood();
+        return CalmFace.choose(new CalmFace.Inputs(
+                e.profile().dangerToYukkuri(),
+                e.getVariant().dialogueSpecies(),
+                age,
+                e.life().personality().temperament(),
+                e.dailyLife().affectionNeed(),
+                mood.comfort(),
+                e.mind().unease(),
+                mood.low() != null,
+                !e.life().hasAccessory() && !e.life().accessoryCustodied(),
+                PresentationFit.work(PresentationFit.RULES, e.getAnimationId()),
+                e.mind().fadingFace() != null || e.family().missingFace() != null,
+                PresentationArbiter.inDanger(e),
+                e.life().temperature().cold(),
+                e.getHealth() < e.getMaxHealth() || e.body().condition().hasSkinOrBurnDamage(),
+                e.level().getGameTime(),
+                e.getUUID().hashCode()));
     }
     private EcologyPresentation() {}
 }

@@ -428,7 +428,7 @@ final class LifeMeal {
         o.entity().setPersistenceRequired();
         // A predator's bite keeps the happy face but not the take-food line: that line runs past the swallow and its gap silences
         // the swallow's own line (fed, or the relish of a sweet bite), which is the beat the player must hear.
-        if (predator) Performances.play(o.entity(), "joy.meal_joy", Facts.of(""));
+        if (predator) Performances.play(o.entity(), "joy.meal_joy", Facts.of(""), () -> mealTicks > 0);
         else if (!repulsive && bite.source() == null) Performances.play(o.entity(), "joy.food_notice", Facts.of("take_food"));
         else if (repulsive) Performances.play(o.entity(), "disgust.meal_repulsive", Facts.of(""));
         return true;
@@ -1077,7 +1077,7 @@ final class LifeMeal {
                 swallowed.sweetness(), tasty, Math.round(Sweetness.relish(swallowed.sweetness()) * 100) / 100f, nutritionBefore, o.nutrition());
         if (!coughing()) {
             if (tasty) Performances.play(o.entity(), "joy.meal_tasty",
-                    Facts.of(o.entity().mind().pick("predator_meal_tasty", "fed")).state(content ? "swallow" : ""));
+                    Facts.of(o.entity().mind().pick("predator_meal_tasty", "fed")).state(content ? "swallow" : ""), () -> !coughing());
             else if (swallowed.odor() >= 40 || flesh) Performances.play(o.entity(), "sad.bitter_swallow",
                     Facts.of(flesh ? "" : "bitter").state(content ? "swallow" : ""));
             else Performances.play(o.entity(), "joy.meal_swallow", Facts.of("fed").state(content ? "swallow" : ""));

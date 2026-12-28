@@ -1638,7 +1638,10 @@ public final class FamilyLife {
         if(entity.getRootVehicle() instanceof SurfaceHost host)host.loadChanged(entity,"growth");
         // Only a real waking shows a growth the body notices; the passive increments of a loaded tick are silent (stage changes under
         // advanceStage have their own line). A child cheering every few minutes read as a repeated gag, not as growing (PD-08).
-        if(slept&&entity.drivenOut().phase()!=DrivenOut.Phase.GOING&&!entity.moldExile().active()&&!entity.mind().feeling().mourning())Performances.play(entity, "joy.child_grown", Facts.of("grown"));return true;
+        if(slept&&entity.drivenOut().phase()!=DrivenOut.Phase.GOING&&!entity.moldExile().active()&&!entity.mind().feeling().mourning())
+            Performances.play(entity, "joy.child_grown", Facts.of("grown"),
+                    ()->entity.drivenOut().phase()!=DrivenOut.Phase.GOING&&!entity.moldExile().active()&&!entity.mind().feeling().mourning());
+        return true;
     }
     /** Scenario hook: the loaded time this body needs to reach {@code reached} nourishment has passed, and the ordinary growth step
      *  (the same {@link #grow}, with its own size curve and collision refusal) runs now instead of at the next interval. */
@@ -1655,7 +1658,9 @@ public final class FamilyLife {
         Stage previous = stage;
         stage=next;entity.syncFamily();
         GameplayLog.event(entity, "growth", "stage={} -> {} age={} nourishment={} scale={}", previous, stage, age, nourishment, scale);
-        if(next!=Stage.BABY&&entity.drivenOut().phase()!=DrivenOut.Phase.GOING&&!entity.moldExile().active()&&!entity.mind().feeling().mourning())Performances.play(entity, "joy.child_grown", Facts.of("grown"));
+        if(next!=Stage.BABY&&entity.drivenOut().phase()!=DrivenOut.Phase.GOING&&!entity.moldExile().active()&&!entity.mind().feeling().mourning())
+            Performances.play(entity, "joy.child_grown", Facts.of("grown"),
+                    ()->entity.drivenOut().phase()!=DrivenOut.Phase.GOING&&!entity.moldExile().active()&&!entity.mind().feeling().mourning());
         return next==Stage.ADULT;
     }
     /** Scenario and natural-population setup use a real age, rather than writing a stage label by itself. */
@@ -1840,11 +1845,11 @@ public final class FamilyLife {
     }
     private void beginCourt(boolean declined, String releasedGoal) {
         task = Task.COURT; courtship.beginRound(declined, releasedGoal); taskTicks = 0;
-        Performances.play(entity, "joy.home_match", Facts.of("courtship"));
+        if (!entity.reactingTo("courtship")) Performances.play(entity, "joy.home_match", Facts.of("courtship"), () -> task == Task.COURT);
     }
     private void receiveCourt() {
         task = Task.RECEIVE_COURT; courtship.resetAttempt(); taskTicks = 0;
-        Performances.play(entity, "joy.home_match", Facts.of("courtship"));
+        if (!entity.reactingTo("courtship")) Performances.play(entity, "joy.home_match", Facts.of("courtship"), () -> task == Task.RECEIVE_COURT);
     }
     private boolean allowCourt(YukkuriEntity other) { return courtship.allowCourt(other); }
     public boolean canReproduceWith(YukkuriEntity other) { return courtship.canReproduceWith(other); }

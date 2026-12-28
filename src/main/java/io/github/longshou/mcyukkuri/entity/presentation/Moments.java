@@ -137,6 +137,31 @@ public final class Moments {
     public static int ticks(String id) { return Math.max(1, (int)Math.ceil(duration(id)*20)); }
     /** The run a row writes for itself, else {@code fallback}. */
     public static int ticks(String id, int fallback) { var value = row(id).get("ticks"); return value == null ? fallback : value.getAsInt(); }
+    private static final java.util.Set<String> MILESTONES = java.util.Set.of(
+            "joy.child_grown", "joy.lesson_learned", "joy.skill_shine",
+            "joy.meal_joy", "joy.meal_tasty",
+            "joy.birth_done", "joy.egg_laid", "joy.egg_hatched", "joy.home_egg_hatched",
+            "joy.home_match", "joy.match_intro", "joy.expecting_mother", "joy.expecting_father",
+            "joy.greet_newborn", "joy.late_birth_overjoyed");
+
+    /** Whether the semantic id is a life milestone that retries briefly if the body is momentarily busy instead of dropping. */
+    public static boolean milestone(String semantic) { return MILESTONES.contains(semantic); }
+
+    /** Pure body & caller guard facts for whether a deferred milestone may still play or keep waiting. */
+    public record MilestoneState(
+            boolean alive, boolean removed, boolean dying, boolean coldStiff, boolean mindActive,
+            boolean sleeping, boolean panicking, boolean grieving, boolean mourning,
+            boolean hurting, boolean weak, boolean inWater, boolean inCustody, boolean carried,
+            boolean fighting, boolean hunting, boolean inDanger, boolean threatHeld, boolean stillTrue) {}
+
+    /** True when a deferred milestone still has a valid reason and a safe, calm body to show it on. */
+    public static boolean allowDeferredMilestone(MilestoneState s) {
+        return s.alive() && !s.removed() && !s.dying() && !s.coldStiff() && !s.mindActive()
+                && !s.sleeping() && !s.panicking() && !s.grieving() && !s.mourning()
+                && !s.hurting() && !s.weak() && !s.inWater() && !s.inCustody() && !s.carried()
+                && !s.fighting() && !s.hunting() && !s.inDanger() && !s.threatHeld() && s.stillTrue();
+    }
+
     /** Whether the row is a decorative flourish: it never repaints an activity face and never lingers. */
     public static boolean decorative(String id) { var value = row(id).get("decorative"); return value != null && value.getAsBoolean(); }
     /** Whether the row's line is spoken at its clip's start rather than as the reaction's own line. */

@@ -301,6 +301,7 @@ final class LiveBirth extends Choreography {
             }
         }
         if(delivery<LiveBirthGeometry.birthTick(pushing)){
+            if(delivery==0&&pushing==0)m.speakCue("birth");
             labour(b);delivery++;
         }
         if(delivery<LiveBirthGeometry.birthTick(pushing))return "";
