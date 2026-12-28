@@ -182,7 +182,8 @@ public final class CareApproach {
             if(session.floorRoute==null) {
                 List<Vec3> route;
                 if (session.kind == Kind.RUB_SIDE) {
-                    double outer = Math.max(FamilyFeedingContact.mouthDistance(session.owner, owner), sideAcross(session.owner, owner) + .12);
+                    // Stay inside sideRubContact's +.18 outer tolerance so a rocking boat doesn't push the rider back out.
+                    double outer = Math.max(FamilyFeedingContact.mouthDistance(session.owner, owner), sideAcross(session.owner, owner)) + .12;
                     // Side-by-side nuzzle: parent holds steady, young stands at parent's left side facing the same way as the parent.
                     route = Floor.approachSide(host, owner, session.owner.position(), session.owner.yBodyRot, -90,
                             FamilyFeedingContact.minimumMouthDistance(session.owner, owner), outer, 45);
@@ -204,6 +205,8 @@ public final class CareApproach {
                 if(faceOn(host,owner,facing)&&!session.touching()) {
                     if(session.kind==Kind.REAR)GameplayLog.limited(owner,"care","contact_lost."+session.owner.getUUID(),200,
                             "contact lost parent={} child={} why={}", () -> new Object[]{session.owner.getUUID(),owner.getUUID(),FamilyFeedingContact.rearRefusal(session.owner,owner)});
+                    else if(session.kind==Kind.FEED)GameplayLog.limited(owner,"care","contact_lost."+session.owner.getUUID(),200,
+                            "contact lost parent={} child={} why={}", () -> new Object[]{session.owner.getUUID(),owner.getUUID(),FamilyFeedingContact.mouthsApart(session.owner,owner)});
                     session.fail("contact_not_reached");
                 }
             }

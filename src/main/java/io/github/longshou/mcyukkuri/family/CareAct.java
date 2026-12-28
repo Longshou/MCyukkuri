@@ -26,7 +26,7 @@ public enum CareAct {
         final CareApproach.Kind kind;
         Work(CareApproach.Kind kind) { this.kind = kind; }
         CareApproach.Kind kindFor(YukkuriEntity child) {
-            return this == RUB && !child.childhood().isNewborn() ? CareApproach.Kind.RUB_SIDE : kind;
+            return this == RUB && !isNewborn(child) ? CareApproach.Kind.RUB_SIDE : kind;
         }
     }
 
@@ -61,6 +61,10 @@ public enum CareAct {
         return !licked || tick < done() ? new Turn(receiver, 0) : tick < let ? null : new Turn(RELIEVED, let);
     }
 
+    private static boolean isNewborn(YukkuriEntity child) {
+        return child.family().stage() == FamilyLife.Stage.BABY && child.childhood().isNewborn();
+    }
+
     /** The way this parent does it now. */
     static CareAct choose(YukkuriEntity parent, YukkuriEntity child, Work work) {
         var p = parent.life().personality();
@@ -70,7 +74,7 @@ public enum CareAct {
             case LICK -> pick(parent, new CareAct[]{LICK_LONG, LICK_HOIST, LICK_BRAID}, CareTaste.licks(p.selfControl(), p.friendliness(), p.boldness(), p.intelligence(), size,
                     braid && ClipMarkers.tipped(parent.assetId(), LICK_BRAID.giver)));
             case TUCK -> TUCK;
-            case RUB -> child.childhood().isNewborn() ? RUB : RUB_SIDE;
+            case RUB -> isNewborn(child) ? RUB : RUB_SIDE;
             // Over the rim of a nest she can only keep her mouth on its mouth.
             case MEAL -> FamilyFeedingContact.atCanopyRim(parent, child) ? FEED_PRESS
                     : pick(parent, new CareAct[]{FEED_PRESS, FEED_PECK, FEED_PAT}, CareTaste.meals(p.attachment(), p.friendliness(), p.boldness(), p.selfControl(),
