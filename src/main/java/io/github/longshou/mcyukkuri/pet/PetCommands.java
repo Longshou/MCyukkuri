@@ -5,6 +5,7 @@ import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
 import io.github.longshou.mcyukkuri.entity.presentation.Performances;
+import io.github.longshou.mcyukkuri.interaction.HandArmMath;
 import io.github.longshou.mcyukkuri.interaction.HandHold;
 import io.github.longshou.mcyukkuri.life.BehaviorContinuity;
 import io.github.longshou.mcyukkuri.pet.CommandMath.Command;
@@ -34,6 +35,7 @@ public final class PetCommands {
     private Vec3 aimed, heading;
     private int settledSeq;
     private boolean untaughtWatched, beckoned;
+    private long lastBeckon = -1;
 
     PetCommands(YukkuriEntity pet) { this.pet = pet; }
 
@@ -141,7 +143,11 @@ public final class PetCommands {
 
     /** The pointing hand waves the pet back to its owner: what the finger rested on before no longer counts. */
     public boolean beckon(Player owner) {
-        if (command != Command.POINT || !started || !Senses.sees(pet, owner) && !heard(pet, owner)) return false;
+        long now = pet.level().getGameTime();
+        if (command != Command.POINT || !started || !owner.getUUID().equals(by)
+                || lastBeckon >= 0 && now - lastBeckon < HandArmMath.WAVE_TICKS
+                || !Senses.sees(pet, owner) && !heard(pet, owner)) return false;
+        lastBeckon = now;
         beckoned = true;
         understoodSpot = null;
         HandHold.gesture(pet, by, HandHold.Gesture.BECKON);
@@ -263,6 +269,7 @@ public final class PetCommands {
         if (!pet.pet().ownedBy(by)) return "owner_changed";
         if (!pet.isAlive() || BehaviorContinuity.danger(pet)) return "danger";
         if (command != Command.POINT && pet.level().getGameTime() >= deadline) return started ? "deadline" : "unanswered";
+        if (command == Command.POINT && !started && pet.distanceTo(owner) > CommandMath.LOSE_OWNER) return "lost_owner";
         if (!started) return null;
         if (pet.life().hasUrgentNeed()) return "need";
         if (pet.life().isSleeping()) return "asleep";

@@ -46,6 +46,8 @@ final class PointingAct {
     private Vec3 target, fallback, aside;
     /** {@code there}: it stands on {@link #target}; {@code stuck}: the last walk to its owner found no way. */
     private boolean there, stuck;
+    /** Owner cell where the last attempt to come round to a hidden hand failed (cleared once seen again or the owner moves). */
+    private BlockPos seekFailedOwner;
     /** How far the finger has lately run round it (radians, fading) and where it was seen last. */
     private double swirl, lastBearing;
 
@@ -56,7 +58,8 @@ final class PointingAct {
         this.arrival = arrival;
         this.hopOk = hopOk;
         target = fallback = aside = null;
-        there = false;
+        there = stuck = false;
+        seekFailedOwner = null;
         handled = 0;
         hiddenSince = -1;
         swirl = 0;
@@ -68,6 +71,7 @@ final class PointingAct {
     void close() {
         owner = null;
         target = fallback = aside = null;
+        seekFailedOwner = null;
     }
 
     private PetCommands hand() { return pet.pet().care().commands(); }
@@ -92,7 +96,7 @@ final class PointingAct {
     void tick() {
         if (hand().takeBeckon()) {
             handled = hand().settledSeq();
-            target = fallback = null;
+            target = fallback = aside = null;
             there = false;
             hand().heading(null);
             enter(Phase.COME, CommandMath.WALK);
@@ -138,13 +142,22 @@ final class PointingAct {
     private void watching() {
         if (there && target != null && pet.distanceToSqr(target) > 2.25) {
             // Pushed off the place it was sent to: it goes back.
-            SurfaceApproach.walkResult(pet, target, null, 1);
+            if (SurfaceApproach.walkResult(pet, target, null, 1) == SurfaceApproach.Result.BLOCKED) {
+                there = false;
+                target = null;
+                hand().heading(null);
+            }
             return;
         }
         halt();
         if (!Senses.sees(pet, owner)) {
-            if (hiddenSince < 0) hiddenSince = now();
             towardOwner();
+            if (seekFailedOwner != null && seekFailedOwner.equals(owner.blockPosition())) {
+                hiddenSince = -1;
+                return;
+            }
+            seekFailedOwner = null;
+            if (hiddenSince < 0) hiddenSince = now();
             if (now() - hiddenSince >= PointingManner.seekAfter(reader())) {
                 hiddenSince = -1;
                 enter(Phase.SEEK, CommandMath.WALK);
@@ -154,6 +167,7 @@ final class PointingAct {
             return;
         }
         hiddenSince = -1;
+        seekFailedOwner = null;
         var aim = hand().aimed();
         // A finger that points at where it already stands gives it nothing to look round for.
         boolean elsewhere = aim != null && pet.distanceToSqr(aim) > 2.25;
@@ -187,7 +201,7 @@ final class PointingAct {
     // reading it
 
     private void read(Vec3 spot) {
-        target = fallback = null;
+        target = fallback = aside = null;
         there = false;
         hand().heading(null);
         int grade = grade();
@@ -239,7 +253,7 @@ final class PointingAct {
     private void sniffing() {
         if (aside == null) {
             if (pet.distanceTo(owner) > UNDER_HAND && !walkBeside(1.0)) {
-                if (stuck) ask("");
+                if (stuck || over()) ask("");
                 else keepFace(face("sniff"));
                 return;
             }
@@ -346,7 +360,7 @@ final class PointingAct {
             towardOwner();
             say(Performances.play(pet, "joy.point_arrived", facts(manner())), "cmd_come");
             GameplayLog.event(pet, "command", "point beckoned back distance={}", Math.round(pet.distanceTo(owner) * 10) / 10.0);
-        } else if (stuck) giveUpComing();
+        } else if (stuck || over()) giveUpComing();
     }
 
     private void seeking() {
@@ -355,10 +369,13 @@ final class PointingAct {
             return;
         }
         keepFace(face("along"));
-        if (Senses.sees(pet, owner) && pet.distanceTo(owner) < 4 || walkBeside(1.6)) {
-            halt();
-            watch(Glance.FACE);
-        } else if (stuck) giveUpComing();
+        if (Senses.sees(pet, owner) && pet.distanceTo(owner) < 4) {
+            seekFailedOwner = null;
+            giveUpComing();
+        } else if (walkBeside(1.6) || stuck || over()) {
+            if (!Senses.sees(pet, owner)) seekFailedOwner = owner.blockPosition();
+            giveUpComing();
+        }
     }
 
     private void giveUpComing() {

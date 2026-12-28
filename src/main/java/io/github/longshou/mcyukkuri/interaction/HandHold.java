@@ -57,7 +57,8 @@ public final class HandHold {
     }
 
     public static void act(ServerPlayer player, int entityId, Act act) {
-        if (!(player.level().getEntity(entityId) instanceof YukkuriEntity body)) return;
+        if (!player.isAlive() || player.isSpectator()) return;
+        if (!(player.level().getEntity(entityId) instanceof YukkuriEntity body) || !body.isAlive()) return;
         var hand = body.operations();
         if (hand.heldBy(player)) {
             switch (act) {
