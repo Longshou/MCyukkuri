@@ -8,7 +8,7 @@ import java.util.List;
  * the posed vanilla arms always meet across sizes, handedness, crouch states and pitches. No Minecraft imports, so unit tests run directly.
  */
 public final class HandArmMath {
-    public enum Mode { NONE, HOLD, SQUEEZE, POINT }
+    public enum Mode { NONE, HOLD, SQUEEZE, POINT, BECKON }
 
     /** World render scale ({@code growthScale * getScale}) below which one hand carries or squeezes the body comfortably. */
     public static final double ONE_HAND_SCALE = 0.42;
@@ -25,6 +25,12 @@ public final class HandArmMath {
     public static final float SHOULDER_DY_CROUCH = -0.17f;
     /** World-space distance from the player's midline to the front face of the torso (2 / 16 * 0.9375). */
     public static final float CHEST_FRONT = 2f / 16f * PLAYER_SCALE;
+    /** How far the hand stands from the shoulder while pointing (camera space). */
+    private static final float POINT_STRETCH = 0.72f;
+    /** Radians a waving hand goes per tick (about two waves a second). */
+    private static final float WAVE_RATE = 0.65f;
+    /** Ticks a wave of the hand lasts. */
+    public static final int WAVE_TICKS = 26;
 
     private HandArmMath() {}
 
@@ -150,6 +156,10 @@ public final class HandArmMath {
     public static ThirdPerson thirdPerson(Mode mode, double worldScale, float halfWidth, float halfHeight,
             boolean leftMain, boolean crouching, float headYawRad, float headPitchRad, float ageInTicks) {
         if (mode == Mode.NONE) return ThirdPerson.NONE;
+        if (mode == Mode.BECKON) {
+            var arm = new ArmAngles(true, -2.25f + (float) Math.sin(ageInTicks * WAVE_RATE) * 0.28f, (leftMain ? 1 : -1) * 0.12f, 0f);
+            return leftMain ? new ThirdPerson(ArmAngles.OFF, arm) : new ThirdPerson(arm, ArmAngles.OFF);
+        }
         if (mode == Mode.POINT) {
             float x = clamp((float) (-Math.PI / 2) + headPitchRad, -2.75f, -0.08f);
             float y = clamp(headYawRad, -1.2f, 1.2f);
@@ -177,12 +187,25 @@ public final class HandArmMath {
         return new Vec(camPos.x * scale, camPos.y * scale, camPos.z);
     }
 
+    /**
+     * The arms of the first person, one or two. {@code heldCamCenter} is what the hands are at, in camera space: the middle of the held body,
+     * or the place the finger is on while pointing.
+     */
     public static List<FirstPersonArm> firstPerson(Mode mode, double worldScale, boolean leftMain,
             Vec heldCamCenter, float halfWidth, float halfHeight, float ageInTicks) {
         if (mode == Mode.NONE) return List.of();
+        float side = leftMain ? -1f : 1f;
         if (mode == Mode.POINT) {
-            float s = leftMain ? -1f : 1f;
-            return List.of(aim(!leftMain, new Vec(s * 0.42f, -0.36f, -0.12f), new Vec(0f, -0.02f, -1.0f)));
+            // Stretched out from low beside the face toward the place, so the hand stays clear of what it points at.
+            var from = new Vec(side * 0.32f, -0.34f, -0.10f);
+            float dx = heldCamCenter.x - from.x, dy = heldCamCenter.y - from.y, dz = heldCamCenter.z - from.z;
+            float len = (float) Math.max(1e-3, Math.sqrt(dx * dx + dy * dy + dz * dz));
+            return List.of(aim(!leftMain, from, new Vec(from.x + dx / len * POINT_STRETCH, from.y + dy / len * POINT_STRETCH, from.z + dz / len * POINT_STRETCH)));
+        }
+        if (mode == Mode.BECKON) {
+            float wave = ageInTicks * WAVE_RATE;
+            return List.of(aim(!leftMain, new Vec(side * 0.44f, -0.66f, 0.05f),
+                    new Vec(side * 0.40f, -0.12f + (float) Math.sin(wave) * 0.09f, -0.72f + (float) Math.cos(wave) * 0.05f)));
         }
         boolean squeeze = mode == Mode.SQUEEZE;
         float press = squeeze ? 0.015f + (float) Math.sin(ageInTicks * 0.9f) * 0.012f : 0f;

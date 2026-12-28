@@ -30,5 +30,17 @@ final class OperationRules {
         return elapsed == 135 ? 3 : 1 + ((elapsed - 135) / 120 - 1) % 3;
     }
 
+    /**
+     * The share of the way still left that a hand moves a body in this tick of a move of {@code ticks}, so that it starts softly, is quick in the
+     * middle and comes to rest softly even while the goal moves; 1 once the move is over (the body is where the hand is).
+     */
+    static double glide(int tick, int ticks) {
+        if (tick >= ticks) return 1;
+        double before = smooth((tick - 1) / (double) ticks);
+        return (smooth(tick / (double) ticks) - before) / (1 - before);
+    }
+
+    private static double smooth(double t) { return t <= 0 ? 0 : t * t * (3 - 2 * t); }
+
     private OperationRules() {}
 }

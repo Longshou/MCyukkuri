@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.IntStream;
+import io.github.longshou.mcyukkuri.client.FirstPersonDirector;
 import io.github.longshou.mcyukkuri.entity.YukkuriView;
 import io.github.longshou.mcyukkuri.interaction.CareMenu;
 import net.minecraft.Util;
@@ -269,11 +270,15 @@ public final class MuseumCapture {
         return 1;
     }
 
+    /** The player at the screen is the scene's scripted owner and the picture is what it sees. */
+    private static boolean firstPerson(Scene scene) { return scene.settings != null && scene.settings.has("first_person"); }
+
     private static void begin(Scene scene) {
         screenCapture = scene.settings.has("screen") ? new CaptureScreen(
                 scene.settings.get("screen").getAsString(), scene.settings.get("target").getAsString(),
                 scene.settings.has("magnifier_distance") ? scene.settings.get("magnifier_distance").getAsDouble() : null) : null;
-        Minecraft.getInstance().options.hideGui = screenCapture == null && !scene.settings.has("first_person_hand");
+        Minecraft.getInstance().options.hideGui = screenCapture == null && !scene.settings.has("first_person_hand") && !firstPerson(scene);
+        if (firstPerson(scene)) FirstPersonDirector.begin();
         current = scene;
         nextFrame = 0;
         follow=null;followSelector=null;followId=-1;cameraFrame=-1;sectionsRefreshed=false;refreshedTick=-1;followBlocks=false;
@@ -513,6 +518,7 @@ public final class MuseumCapture {
     public static void clientTick(ClientTickEvent.Post event) {
         var level = Minecraft.getInstance().level;
         if (lockstep && lockTime >= 0 && level != null && level.tickRateManager().runsNormally()) level.setGameTime(lockTime + 1);
+        if (current != null && firstPerson(current)) FirstPersonDirector.tick();
     }
 
     /** Every frame of a lockstep capture shows the end of its tick. */

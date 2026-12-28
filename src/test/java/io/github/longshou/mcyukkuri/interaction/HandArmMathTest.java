@@ -117,14 +117,26 @@ final class HandArmMathTest {
         float squeezeTipX = twoSqueeze.get(0).pivotX() + twoSqueeze.get(0).dirX() * HandArmMath.ARM_TIP_BLOCKS;
         assertTrue(squeezeTipX < holdTipX, "squeeze pulls the right-hand tip closer inward");
 
-        var point = HandArmMath.firstPerson(HandArmMath.Mode.POINT, 1.0, true, held, 0.3f, 0.3f, 0f);
+        var place = new HandArmMath.Vec(0f, 0f, -6f);
+        var point = HandArmMath.firstPerson(HandArmMath.Mode.POINT, 1.0, true, place, 0.3f, 0.3f, 0f);
         assertEquals(1, point.size());
         assertFalse(point.get(0).right(), "left-handed player points with left arm");
         float tipX = point.get(0).pivotX() + point.get(0).dirX() * HandArmMath.ARM_TIP_BLOCKS;
         float tipY = point.get(0).pivotY() + point.get(0).dirY() * HandArmMath.ARM_TIP_BLOCKS;
         float tipZ = point.get(0).pivotZ() + point.get(0).dirZ() * HandArmMath.ARM_TIP_BLOCKS;
-        assertEquals(0f, tipX, 1e-4f);
-        assertEquals(-0.02f, tipY, 1e-4f);
-        assertEquals(-1.0f, tipZ, 1e-4f);
+        // The hand lies on the line from the shoulder to the place and clear of the crosshair.
+        assertEquals((place.x() - tipX) / (place.z() - tipZ), point.get(0).dirX() / point.get(0).dirZ(), 1e-4f);
+        assertEquals((place.y() - tipY) / (place.z() - tipZ), point.get(0).dirY() / point.get(0).dirZ(), 1e-4f);
+        assertTrue(tipX < -0.15f && tipY < -0.15f, "the hand does not cover what it points at");
+        var aside = HandArmMath.firstPerson(HandArmMath.Mode.POINT, 1.0, false, new HandArmMath.Vec(3f, 0f, -4f), 0f, 0f, 0f).get(0);
+        assertTrue(aside.dirX() > 0.3f, "the arm follows the place");
+    }
+
+    @Test void aWavingHandComesUpInFrontAndKeepsMoving() {
+        var a = HandArmMath.firstPerson(HandArmMath.Mode.BECKON, 1.0, false, new HandArmMath.Vec(0f, 0f, -1f), 0f, 0f, 0f).get(0);
+        var b = HandArmMath.firstPerson(HandArmMath.Mode.BECKON, 1.0, false, new HandArmMath.Vec(0f, 0f, -1f), 0f, 0f, 3f).get(0);
+        assertTrue(a.right() && a.dirY() > 0.5f, "raised from the shoulder");
+        assertTrue(Math.abs(a.pivotY() - b.pivotY()) > 0.01f, "waves");
+        assertTrue(HandArmMath.thirdPerson(HandArmMath.Mode.BECKON, 1.0, 0f, 0f, false, false, 0f, 0f, 0f).right().xRot() < -1.8f);
     }
 }

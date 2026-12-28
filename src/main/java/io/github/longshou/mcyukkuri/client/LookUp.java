@@ -1,0 +1,61 @@
+package io.github.longshou.mcyukkuri.client;
+
+import io.github.longshou.mcyukkuri.entity.YukkuriAction;
+import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import java.util.Map;
+import java.util.WeakHashMap;
+import net.minecraft.util.Mth;
+
+/**
+ * A body has no neck: to look up at somebody taller close by it leans its whole face back, on its hind edge. The lean follows the look the
+ * server has already given it (the pitch of its head), comes and goes softly and leaves room for a clip that tips the body itself.
+ */
+final class LookUp {
+    /** The farthest any body tips (standards/yukkuri-library/AGENTS.md). */
+    static final float MOST = 12;
+    /** Degrees of upward look at which the lean begins and at which it is full (about five and two and a half blocks from a grown person's eyes). */
+    private static final float FROM = 13, FULL = 28;
+    /** The share of what is left it makes in one tick. */
+    private static final float EASE = .28f;
+
+    private static final class Lean {
+        double time;
+        float degrees;
+    }
+    private static final Map<YukkuriEntity, Lean> LEANS = new WeakHashMap<>();
+
+    private LookUp() {}
+
+    /** Degrees this body leans back now. */
+    static float lean(YukkuriEntity body, boolean held, float partial) {
+        float goal = 0;
+        if (held) goal = MOST;
+        else if (body.onGround() && !body.isPassenger()) {
+            float up = Mth.clamp((-Mth.lerp(partial, body.xRotO, body.getXRot()) - FROM) / (FULL - FROM), 0, 1);
+            goal = MOST * room(body.getAnimationId()) * up * up * (3 - 2 * up);
+        }
+        var lean = LEANS.get(body);
+        double now = body.level().getGameTime() + partial;
+        if (lean == null) {
+            if (goal == 0) return 0;
+            LEANS.put(body, lean = new Lean());
+            lean.time = now;
+        }
+        double ticks = Math.clamp(now - lean.time, 0, 40);
+        lean.time = now;
+        lean.degrees += (goal - lean.degrees) * (1 - (float) Math.pow(1 - EASE, ticks));
+        if (goal == 0 && lean.degrees < .05f) {
+            LEANS.remove(body);
+            return 0;
+        }
+        return lean.degrees;
+    }
+
+    /** The share of the lean a clip leaves room for: none once the body does anything but stand and look. */
+    private static float room(String clip) {
+        if (clip.equals(YukkuriAction.IDLE.id())) return 1;
+        if (clip.equals(YukkuriAction.BIN_SNIFF.id())) return .9f;
+        if (clip.equals(YukkuriAction.LOOK_AROUND.id())) return .7f;
+        return clip.equals(YukkuriAction.THINK.id()) || clip.equals(YukkuriAction.NOD.id()) ? .4f : 0;
+    }
+}

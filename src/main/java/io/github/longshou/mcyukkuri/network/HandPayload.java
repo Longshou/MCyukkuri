@@ -3,11 +3,13 @@ package io.github.longshou.mcyukkuri.network;
 import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.interaction.HandHold;
 import io.github.longshou.mcyukkuri.social.GreetingReflex;
+import java.util.Optional;
 import java.util.function.Consumer;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 /** The player's own hand on a body: what a mouse button asks of the held one, and what goes on until the player ends it. */
@@ -23,6 +25,7 @@ public final class HandPayload {
             if (context.player() instanceof ServerPlayer player) GreetingReflex.answerTargetedShout(player, payload.entityId());
         }));
         registrar.playToClient(Lasting.TYPE, Lasting.CODEC, (payload, context) -> context.enqueueWork(() -> Lasting.receiver.accept(payload)));
+        registrar.playToClient(Read.TYPE, Read.CODEC, (payload, context) -> context.enqueueWork(() -> Read.receiver.accept(payload)));
         registrar.playToClient(Pointing.TYPE, Pointing.CODEC, (payload, context) -> context.enqueueWork(() -> Pointing.receiver.accept(payload)));
     }
 
@@ -58,12 +61,25 @@ public final class HandPayload {
         @Override public Type<Lasting> type() { return TYPE; }
     }
 
-    /** Whether this player's arm is currently pointing at the crosshair for this pet (sent to trackers and self for arm posing). */
-    public record Pointing(int playerId, int petId, boolean active) implements CustomPacketPayload {
+    /** The place this pet has read from its owner's finger and goes or keeps to, empty when there is none. */
+    public record Read(int petId, Optional<Vec3> place) implements CustomPacketPayload {
+        private static final Type<Read> TYPE = new Type<>(MCYukkuri.id("hand_read"));
+        private static final StreamCodec<RegistryFriendlyByteBuf, Read> CODEC = StreamCodec.of(
+                (buf, payload) -> { buf.writeVarInt(payload.petId()); buf.writeOptional(payload.place(), (out, at) -> out.writeVec3(at)); },
+                buf -> new Read(buf.readVarInt(), buf.readOptional(in -> in.readVec3())));
+        private static Consumer<Read> receiver;
+
+        public static void installClientReceiver(Consumer<Read> consumer) { receiver = consumer; }
+
+        @Override public Type<Read> type() { return TYPE; }
+    }
+
+    /** What this player's free arm does from now on for this pet (sent to trackers and self for arm posing). */
+    public record Pointing(int playerId, int petId, HandHold.Gesture gesture) implements CustomPacketPayload {
         private static final Type<Pointing> TYPE = new Type<>(MCYukkuri.id("hand_pointing"));
         private static final StreamCodec<RegistryFriendlyByteBuf, Pointing> CODEC = StreamCodec.of(
-                (buf, payload) -> { buf.writeVarInt(payload.playerId()); buf.writeVarInt(payload.petId()); buf.writeBoolean(payload.active()); },
-                buf -> new Pointing(buf.readVarInt(), buf.readVarInt(), buf.readBoolean()));
+                (buf, payload) -> { buf.writeVarInt(payload.playerId()); buf.writeVarInt(payload.petId()); buf.writeEnum(payload.gesture()); },
+                buf -> new Pointing(buf.readVarInt(), buf.readVarInt(), buf.readEnum(HandHold.Gesture.class)));
         private static Consumer<Pointing> receiver;
 
         public static void installClientReceiver(Consumer<Pointing> consumer) { receiver = consumer; }

@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.interaction;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -34,5 +35,20 @@ class OperationRulesTest {
     @Test void contactHandlingPreservesDrugSleep() {
         assertFalse(OperationRules.interruptsLifeOnContact(true));
         assertTrue(OperationRules.interruptsLifeOnContact(false));
+    }
+
+    @Test void aHandStartsAndEndsSoftlyAndHoldsFastAfterwards() {
+        double left = 1, slowest = 1, quickest = 0, first = 0, last = 0;
+        for (int tick = 1; tick <= 9; tick++) {
+            double step = left * OperationRules.glide(tick, 9);
+            assertTrue(step > 0, "keeps moving at tick " + tick);
+            left -= step;
+            quickest = Math.max(quickest, step);
+            if (tick == 1) first = step;
+            if (tick == 9) last = step;
+        }
+        assertEquals(0, left, 1e-9);
+        assertTrue(first < quickest / 3 && last < quickest / 3, "soft at both ends");
+        assertEquals(1, OperationRules.glide(30, 9));
     }
 }

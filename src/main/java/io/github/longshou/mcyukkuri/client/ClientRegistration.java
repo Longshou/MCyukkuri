@@ -61,6 +61,7 @@ public final class ClientRegistration {
         CareWheelClient.hook(modBus);
         HandHoldClient.hook(modBus);
         PlayerHandPoseClient.hook(modBus);
+        PointingClient.hook();
         if (Boolean.getBoolean("mcyukkuri.clientProfile")) {
             NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, ClientProfile::tick);
             NeoForge.EVENT_BUS.addListener(RenderFrameEvent.Post.class, ClientProfile::frame);

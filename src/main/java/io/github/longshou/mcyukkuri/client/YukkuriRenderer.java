@@ -261,6 +261,13 @@ public final class YukkuriRenderer extends EntityRenderer<YukkuriEntity> {
             } else if (contactAngle != 0) {
                 pose.translate(0, lift, fixed ? WoundPlacement.tableDepth(entity.assetId()) : 0);
                 pose.mulPose(Axis.XP.rotationDegrees(contactAngle));
+            } else if (!preview && !carried && !hatCarrier) {
+                boolean held = contact.equals("LIFT") || contact.equals("GRIP");
+                float lean = held || !operated ? LookUp.lean(source, held, partialTick) : 0;
+                if (lean != 0) {
+                    pose.translate(0, held ? 0 : model.leanLift(lean, entity.hasVisibleAccessory(), entity.visibleHairLoss()), 0);
+                    pose.mulPose(Axis.XP.rotationDegrees(lean));
+                }
             }
             if(fixed&&tool.equals("BOX"))PropModels.render("iron_enclosure_"+entity.assetId(),1,pose,buffers,packedLight,OverlayTexture.NO_OVERLAY);
             if(fixed&&tool.equals("WRAPPED"))PropModels.render("wrap_sling_"+entity.assetId()+(entity.hasVisibleAccessory()?"":"_bare"),

@@ -3,6 +3,8 @@ package io.github.longshou.mcyukkuri.pet;
 import io.github.longshou.mcyukkuri.cognition.Ability;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
+import io.github.longshou.mcyukkuri.entity.presentation.Facts;
+import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.interaction.HandHold;
 import io.github.longshou.mcyukkuri.life.BehaviorContinuity;
 import io.github.longshou.mcyukkuri.pet.CommandMath.Command;
@@ -10,11 +12,7 @@ import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.UUID;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -32,8 +30,10 @@ public final class PetCommands {
     /** Runtime pointing state: current stillness tracker, last settled spot (and its counter), last place understood, and optional STAY anchor. */
     private PointingMath.State stillness = PointingMath.State.EMPTY;
     private Vec3 settledSpot, understoodSpot, anchorOverride;
+    /** Where the finger is right now, and the place the pet has read from it and is on its way to; both null when there is none. */
+    private Vec3 aimed, heading;
     private int settledSeq;
-    private boolean untaughtWatched;
+    private boolean untaughtWatched, beckoned;
 
     PetCommands(YukkuriEntity pet) { this.pet = pet; }
 
@@ -44,6 +44,7 @@ public final class PetCommands {
     long issued() { return issued; }
     int settledSeq() { return settledSeq; }
     Vec3 settledSpot() { return settledSpot; }
+    Vec3 aimed() { return aimed; }
     Vec3 takeAnchorOverride() {
         var out = anchorOverride;
         anchorOverride = null;
@@ -94,12 +95,10 @@ public final class PetCommands {
         deadline = now + CommandMath.PENDING;
         started = false;
         recalled = false;
-        stillness = PointingMath.State.EMPTY;
-        settledSpot = understoodSpot = anchorOverride = null;
-        settledSeq = 0;
-        untaughtWatched = false;
+        forgetFinger();
         HandHold.commanded(pet, by, next);
-        if (next == Command.POINT) HandHold.tellPointing(pet, by, true);
+        if (next == Command.POINT) HandHold.gesture(pet, by, HandHold.Gesture.POINT);
+        else if (next == Command.COME) HandHold.gesture(pet, by, HandHold.Gesture.BECKON);
         GameplayLog.event(pet, "command", "given kind={} owner={} distance={} hearing={}", next, owner.getUUID(), distance(owner),
                 Senses.hears(pet, owner.getEyePosition(), null, Cue.OWNER_CALL) ? Senses.Via.HEARD : "none");
         return true;
@@ -113,9 +112,12 @@ public final class PetCommands {
         return true;
     }
 
-    /** Takes the pointing hand down: if the pet understood a place, it stays there (second right click frees it). */
+    /** Takes the pointing hand down: the pet stays at the place it understood last, one it is still on its way to included (second right click frees it). */
     public boolean lowerPoint(Player owner) {
-        return lowerPointTo(owner, understoodSpot, "lowered");
+        boolean stays = heading != null || understoodSpot != null;
+        if (!lowerPointTo(owner, heading != null ? heading : understoodSpot, "lowered")) return false;
+        if (!stays) Performances.play(pet, "neutral.point_over", Facts.of("").to(owner));
+        return true;
     }
 
     private boolean lowerPointTo(Player owner, Vec3 stayAt, String reason) {
@@ -137,7 +139,30 @@ public final class PetCommands {
         return true;
     }
 
+    /** The pointing hand waves the pet back to its owner: what the finger rested on before no longer counts. */
+    public boolean beckon(Player owner) {
+        if (command != Command.POINT || !started || !Senses.sees(pet, owner) && !heard(pet, owner)) return false;
+        beckoned = true;
+        understoodSpot = null;
+        HandHold.gesture(pet, by, HandHold.Gesture.BECKON);
+        GameplayLog.event(pet, "command", "point beckon owner={} distance={}", by, distance(owner));
+        return true;
+    }
+
+    boolean takeBeckon() {
+        boolean was = beckoned;
+        beckoned = false;
+        return was;
+    }
+
     void markUntaughtWatched() { untaughtWatched = true; }
+
+    /** The pet has read this place from the finger and sets off for it; null when it has none (any more). */
+    void heading(Vec3 spot) {
+        if (heading == null && spot == null) return;
+        heading = spot;
+        HandHold.read(pet, by, spot);
+    }
 
     void setUnderstood(Vec3 spot) {
         understoodSpot = spot;
@@ -170,38 +195,26 @@ public final class PetCommands {
     void end(String why) {
         if (command == null) return;
         GameplayLog.event(pet, "command", "ended kind={} reason={} started={} after={}", command, why, started, pet.level().getGameTime() - issued);
-        if (command == Command.POINT) HandHold.tellPointing(pet, by, false);
+        if (command == Command.POINT) HandHold.gesture(pet, by, HandHold.Gesture.NONE);
         HandHold.commanded(pet, by, null);
         command = null;
         by = null;
         started = false;
         recalled = false;
+        forgetFinger();
+    }
+
+    private void forgetFinger() {
         stillness = PointingMath.State.EMPTY;
-        settledSpot = understoodSpot = anchorOverride = null;
+        settledSpot = understoodSpot = anchorOverride = aimed = heading = null;
         settledSeq = 0;
-        untaughtWatched = false;
+        untaughtWatched = beckoned = false;
     }
 
     private double distance(Player owner) { return Math.round(pet.distanceTo(owner) * 10) / 10.0; }
 
     static String format(Vec3 pos) {
         return String.format(java.util.Locale.ROOT, "(%.1f,%.1f,%.1f)", pos.x, pos.y, pos.z);
-    }
-
-    private PointingMath.Spot aimSpot(Player owner) {
-        if (!(owner.pick(PointingMath.POINT_REACH, 1, false) instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK)
-            return null;
-        var face = hit.getDirection();
-        var loc = hit.getLocation();
-        var offset = PointingMath.offsetFromHit(loc.x, loc.y, loc.z, face.getStepX(), face.getStepY(), face.getStepZ(), pet.getBbWidth() / 2);
-        if (offset == null || face == Direction.UP) return offset;
-        var probe = BlockPos.containing(offset.x(), offset.y(), offset.z());
-        for (int dy = 0; dy <= 2; dy++) {
-            var check = probe.below(dy);
-            var shape = pet.level().getBlockState(check).getCollisionShape(pet.level(), check);
-            if (!shape.isEmpty()) return new PointingMath.Spot(offset.x(), check.getY() + shape.max(Direction.Axis.Y), offset.z());
-        }
-        return offset;
     }
 
     /** Every tick from the pet's care tick: ends the command when nothing is left of it, and tracks crosshair stillness for POINT. */
@@ -228,7 +241,9 @@ public final class PetCommands {
         if (command == Command.POINT) {
             var owner = owner();
             if (owner == null) return;
-            stillness = stillness.step(aimSpot(owner));
+            var spot = PointingAim.spot(owner, pet.getBbWidth() / 2);
+            aimed = spot == null ? null : new Vec3(spot.x(), spot.y(), spot.z());
+            stillness = stillness.step(spot);
             if (stillness.settledNow()) {
                 var a = stillness.anchor();
                 settledSpot = new Vec3(a.x(), a.y(), a.z());
