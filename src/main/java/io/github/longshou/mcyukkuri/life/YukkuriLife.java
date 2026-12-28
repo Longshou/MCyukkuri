@@ -159,7 +159,7 @@ import io.github.longshou.mcyukkuri.entity.presentation.StateOverrides;
 public final class YukkuriLife {
     // ==== state ====
     private enum Task { NONE, FOOD, FOOD_GLASS, FOOD_BEG, WINTER_FOOD, HOME, CLAIM_BED, TOILET, GROUND_TOILET, SLEEP, DRINK, TEMPERATURE,
-        GARBAGE, CROP, STALL, RAID, NAP }
+        GARBAGE, CROP, STALL, RAID, NAP, LEAK_CARE }
     private enum BegPhase { APPROACH, TURN, HOLD, CARRY_OFF, GIVE_UP }
     private final YukkuriEntity entity;
     private final SurfaceApproach approach = new SurfaceApproach();
@@ -260,9 +260,28 @@ public final class YukkuriLife {
     private String shownUrge = "", urgeLine = "";
     private boolean leaked;
 
+    private long lastUrineReliefAt = Long.MIN_VALUE / 2;
+    private UUID leakCareChild;
+    private BlockPos leakCarePuddle;
+    private boolean leakCareClean;
+    private long leakCareUntil;
+
     public void selectToiletNeed(ToiletNeeds.Kind kind) { toiletKind = kind; }
     public boolean urinating() { return toiletKind == ToiletNeeds.Kind.URINE; }
     public float dischargeUrine(float amount) { return toiletNeeds.dischargeUrine(amount); }
+    public void relievedUrine() { lastUrineReliefAt = entity.level().getGameTime(); }
+    public long ticksSinceUrineRelief() {
+        return lastUrineReliefAt <= Long.MIN_VALUE / 4 ? Long.MAX_VALUE
+                : Math.max(0L, entity.level().getGameTime() - lastUrineReliefAt);
+    }
+    public void queueLeakCare(UUID childId, BlockPos puddlePos, boolean clean) {
+        if (childId == null || entity.level().isClientSide || !entity.family().adult()) return;
+        leakCareChild = childId;
+        leakCarePuddle = puddlePos;
+        leakCareClean = clean;
+        leakCareUntil = entity.level().getGameTime() + 400;
+        replanNow();
+    }
 
     private boolean available(ToiletNeeds.Kind kind) {
         return kind == ToiletNeeds.Kind.URINE || !constipated() && entity.childhood().firstToiletDone();
@@ -766,7 +785,7 @@ public final class YukkuriLife {
         if (talked == YukkuriSocial.Talked.APPLIED) {
             entity.pet().lessons().reprimand(p, CareAction.COLD);
             entity.pet().care().reprimand(p, CareAction.COLD);
-            entity.mind().spike(ExcitedLeak.Stimulus.SCOLD);
+            entity.mind().senseStimulus(0.60f, 0.85f, false, "scold_wake", "scold", 60L);
         }
         if (talked.answered()) KinWitness.seen(entity, p, KinWitness.Act.SCOLD);
     }
@@ -1398,6 +1417,7 @@ public final class YukkuriLife {
             case GROUND_TOILET -> toiletTicks > 0 ? toiletAccident ? Behaviors.TOILET_ACCIDENT : Behaviors.GROUND_TOILET : Behaviors.SEEK_TOILET;
             case DRINK -> drinkTicks>0?Behaviors.DRINK:Behaviors.SEEK_WATER; case TEMPERATURE -> temperature.activity();
             case GARBAGE -> garbage.activity(); case STALL -> stallTheft.activity(); case RAID -> denRaid.activity();
+            case LEAK_CARE -> Behaviors.NUZZLE;
             default -> Behaviors.IDLE; };
     }
     public FoundShelter foundCover() { return foundCover; }
@@ -1808,7 +1828,7 @@ public final class YukkuriLife {
      * meters ({@link NeedDesire}); an offer reads cheap facts only, and the search for where and how runs when the want is chosen.
      */
     private enum Want {
-        RESUME, STALL_CARRY, GARBAGE_CARRY, DRUG_SLEEP, DRINK, RAIN_HOME, RELIEF, WARMTH, WINTER_MEAL, MEAL,
+        RESUME, STALL_CARRY, GARBAGE_CARRY, DRUG_SLEEP, DRINK, RAIN_HOME, RELIEF, LEAK_CARE, WARMTH, WINTER_MEAL, MEAL,
         CROP, STALL, RAID, GARBAGE, BEG, BED_CLAIM, OUTING_REST, REST, NAP;
         /** An errand that hopes to come by food somewhere. */
         boolean seeksFood() { return this == CROP || this == STALL || this == RAID || this == GARBAGE || this == BEG; }
@@ -1966,6 +1986,7 @@ public final class YukkuriLife {
                 yield Math.max(24, cover - 2);
             }
             case RELIEF -> NeedDesire.relief(toiletPressure());
+            case LEAK_CARE -> 35;
             case WARMTH -> NeedDesire.warmth(temperature.unsafeSleep());
             case WINTER_MEAL -> NeedDesire.meal(nutrition) + 2 + stormPrepBonus();
             case MEAL -> NeedDesire.meal(nutrition) + stormPrepBonus();
@@ -2084,6 +2105,8 @@ public final class YukkuriLife {
             // A trip that ended in a crowd is tried again when the company around it has changed.
             want(out, Want.RELIEF, "pressure=" + Math.round(pressure), band(pressure), leadingToiletNeed(),
                     Encounter.hostBlockers(entity, entity));
+        if (leakCareChild != null && entity.level().getGameTime() < leakCareUntil && !entity.isPassenger())
+            want(out, Want.LEAK_CARE, "leak_care", leakCareChild);
         // The house body's own routine outranks every errand of the day; a body that cannot sleep as it is warms first.
         boolean routine = homeProvider().routineDue(this);
         if (temperature.wantsRefuge() && (!routine || temperature.unsafeSleep()))
@@ -2161,6 +2184,10 @@ public final class YukkuriLife {
             }
             case RAIN_HOME -> { return startRainHome(); }
             case RELIEF -> { return planToilet(); }
+            case LEAK_CARE -> {
+                if (leakCareChild == null || entity.level().getGameTime() >= leakCareUntil) return false;
+                task = Task.LEAK_CARE; pursuitTicks = 0; return true;
+            }
             case WARMTH -> {
                 if (!temperature.plan()) return false;
                 task = Task.TEMPERATURE;
@@ -2648,6 +2675,29 @@ public final class YukkuriLife {
             default -> "desperate";
         });
     }
+    private void tickLeakCare() {
+        if (!(level() instanceof ServerLevel server) || leakCareChild == null || server.getGameTime() >= leakCareUntil
+                || !(server.getEntity(leakCareChild) instanceof YukkuriEntity child) || !child.isAlive()) {
+            leakCareChild = null; leakCarePuddle = null; stopGoal(); return;
+        }
+        double reach = (entity.getBbWidth() + child.getBbWidth()) * 0.5 + 0.55;
+        if (entity.distanceToSqr(child) > reach * reach) {
+            if (!walkTo(child.blockPosition(), 1.0, () -> entity.distanceToSqr(child) <= reach * reach)) {
+                leakCareChild = null; leakCarePuddle = null; stopGoal();
+            }
+            return;
+        }
+        SurfaceApproach.halt(entity);
+        entity.getLookControl().setLookAt(child, 30, 30);
+        child.life().changeHygiene(leakCareClean ? 25f : 10f);
+        child.mind().add(-6f, "parent_leak_care");
+        int wiped = leakCareClean && leakCarePuddle != null ? UrinePuddles.cleanNear(server, leakCarePuddle, 1.5) : 0;
+        Performances.play(entity, "joy.pee_parent_comfort", Facts.of("pee_parent_comfort").to(child));
+        GameplayLog.event(entity, "leak", "parent_care child={} clean={} puddle_wiped={}", child.getUUID(), leakCareClean, wiped);
+        leakCareChild = null; leakCarePuddle = null; leakCareUntil = 0;
+        stopGoal();
+    }
+
     private void tickUrge() {
         holdOrLeak();
         int stage = urgeStage();
@@ -2760,6 +2810,7 @@ public final class YukkuriLife {
         if (walkingToToilet()) tickUrge();
         switch (task) {
             case GARBAGE -> { if (!garbage.tick()) stopGoal(); }
+            case LEAK_CARE -> tickLeakCare();
             case STALL -> { if (!stallTheft.tick()) { walkFailed = stallTheft.failed(); stopGoal(); } }
             case RAID -> { if (!denRaid.tick()) stopGoal(); }
             case CROP -> {
@@ -2859,7 +2910,7 @@ public final class YukkuriLife {
                     if (toiletTicks == ToiletContact.DROP_TICKS) {
                         float before = toiletNeeds.pressure(toiletKind);
                         if (ToiletContact.facilityContact(entity, targetBlock, toiletKind) && toiletNeeds.release(toiletKind,
-                                () -> care.relieve(DetachedItems.waste(entity)), () -> ToiletContact.urinate(entity, targetBlock, false))) {
+                                () -> care.relieve(DetachedItems.waste(entity)), () -> ToiletContact.urinate(entity, targetBlock, false, false))) {
                             personality.relieveFear();
                             Performances.play(entity, "joy.toilet_relief", Facts.of("toilet_done"));
                             entity.pet().routineCompleted(Ability.TOILET);
@@ -2898,7 +2949,7 @@ public final class YukkuriLife {
                         float before = toiletNeeds.pressure(toiletKind);
                         if (toiletNeeds.release(toiletKind,
                                 () -> ToiletContact.drop(entity, ToiletContact.anus(entity, ToiletContact.DROP_TICKS), toiletPit ? toiletPitCell : null),
-                                () -> ToiletContact.urinate(entity, targetBlock, true))) {
+                                () -> ToiletContact.urinate(entity, targetBlock, true, toiletAccident))) {
                             personality.relieveFear();
                             GameplayLog.event(entity,"needs","relieved source={} at={} kind={} pressure={} -> {} accident={}",toiletPit?"pit":"ground",targetBlock,toiletKind,before,toiletNeeds.pressure(toiletKind),toiletAccident);
                             if (toiletAccident) {

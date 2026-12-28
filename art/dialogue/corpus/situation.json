@@ -772,7 +772,16 @@
     {"id":"forage_caught_sorry","event":"forage_caught_sorry","zh":"偷吃被发现后道歉","ja":"みつかって あやまる","en":"Caught and sorry","basis":["P"],"status":"ready"},
     {"id":"forage_caught_defy","event":"forage_caught_defy","zh":"偷吃被发现后顶嘴","ja":"みつかって いいかえす","en":"Caught and talking back","basis":["P"],"status":"ready"},
     {"id":"forage_last_resort","event":"forage_last_resort","zh":"走投无路吃嗯嗯（成体）","ja":"ほかに なくて うんうんを たべる","en":"Eating droppings with nothing else (grown)","basis":["P"],"status":"ready"},
-    {"id":"forage_last_resort_young","event":"forage_last_resort_young","zh":"走投无路吃嗯嗯（幼体）","ja":"こどもが うんうんを たべる","en":"Eating droppings with nothing else (young)","basis":["P"],"status":"ready"}
+    {"id":"forage_last_resort_young","event":"forage_last_resort_young","zh":"走投无路吃嗯嗯（幼体）","ja":"こどもが うんうんを たべる","en":"Eating droppings with nothing else (young)","basis":["P"],"status":"ready"},
+    {"id":"pee_leak_joy","event":"pee_leak_joy","zh":"太开心漏出嘘嘘","ja":"うれしすぎておしっこをもらす","en":"Overjoyed leak giggling","basis":["P"],"status":"ready","axis_refs":["common.happiness"]},
+    {"id":"pee_leak_cry","event":"pee_leak_cry","zh":"漏出嘘嘘后害怕哭泣","ja":"おしっこをもらしこわくてなく","en":"Cries after accidental leak","basis":["P"],"status":"ready","axis_refs":["common.cry_yuu","special.timid_overlay"]},
+    {"id":"pee_leak_ashamed","event":"pee_leak_ashamed","zh":"漏出嘘嘘后羞愧低头","ja":"おしっこをもらしはずかしがる","en":"Ashamed after accidental leak","basis":["P"],"status":"ready","axis_refs":["common.unun"]},
+    {"id":"pee_leak_shrug","event":"pee_leak_shrug","zh":"漏出嘘嘘后无所谓哼声","ja":"おしっこをもらしへいきそうにふんという","en":"Shrugs off accidental leak","basis":["P"],"status":"ready","axis_refs":["common.puff"]},
+    {"id":"pee_puddle_disgust","event":"pee_puddle_disgust","zh":"踩到或看见嘘嘘嫌弃","ja":"おしっこをふんだりみたりしていやがる","en":"Disgusted at seeing or stepping in puddle","basis":["P"],"status":"ready","axis_refs":["special.stench_disgust"]},
+    {"id":"pee_parent_comfort","event":"pee_parent_comfort","zh":"亲油安抚或擦洗漏尿幼体","ja":"おやがもらした子をなぐさめてふく","en":"Parent comforts or cleans leaking child","basis":["P"],"status":"ready","axis_refs":["common.little_one","common.thanks_comfort"]},
+    {"id":"pee_sibling_laugh","event":"pee_sibling_laugh","zh":"手足嘲笑漏尿","ja":"きょうだいがもらしたのをからかってわらう","en":"Sibling laughs at accidental leak","basis":["P"],"status":"ready","axis_refs":["common.puff"]},
+    {"id":"pee_sibling_shrink","event":"pee_sibling_shrink","zh":"手足看到漏尿不安退缩","ja":"きょうだいがおしっこをみてこわがってひく","en":"Sibling shrinks back from leak","basis":["P"],"status":"ready","axis_refs":["special.timid_overlay"]},
+    {"id":"pee_taunt","event":"pee_taunt","zh":"故意朝对手或人类撒尿嘲讽","ja":"わざとおしっこをかけてあざわらう","en":"Deliberate taunt pee at rival or human","basis":["P"],"status":"ready","axis_refs":["common.puff"]}
   ],
   "lines": [
     {"id":"hello.fixed","event":"hello","zh":"油库里洗跌一跌捏！","ja":"ゆっくりしていってね！","en":"Take it easy!","basis":["D01"],"status":"ready","common_ref":"common.welcome_take_it_easy"},
@@ -1862,7 +1871,25 @@
     {"id":"forage_last_resort.cocky_wild","event":"forage_last_resort","variant":"cocky","zh":"为什么{self}要吃嗯嗯啊！太过分啦！呜呕……","ja":"どうして うんうんを たべなきゃ いけないの！ ひどすぎるよ！ ゆげぇ……","en":"Why do I have to eat poo! This is too cruel! Urk...","basis":["P"],"status":"ready","shared_runtime":true},
     {"id":"forage_last_resort.polite_wild","event":"forage_last_resort","variant":"polite","zh":"落到这个地步……对不起，实在没有别的可吃了……","ja":"こんな ことに なるなんて……ほかに もう、なにも ないんです……","en":"To come to this... there is truly nothing else left...","basis":["P"],"status":"ready","shared_runtime":true},
     {"id":"forage_last_resort_young.plain_wild","event":"forage_last_resort_young","zh":"呜哇啊啊！嗯嗯臭臭！可是饿饿……呜呜……","ja":"ゆええん！ うんうん くちゃいよ！ でも おなか ぺこぺこ だよぉ……","en":"Waaa! Poo is yucky! But I am so hungry...","basis":["P"],"status":"ready","shared_runtime":true},
-    {"id":"forage_last_resort_young.timid_wild","event":"forage_last_resort_young","variant":"timid","zh":"妈妈……饿饿……只能吃臭臭了……呜……","ja":"おかあしゃん……おなか しゅいたよ……くちゃい の しか ないよぉ……","en":"Mama... so hungry... there is only the yucky one...","basis":["P"],"status":"ready","shared_runtime":true}
+    {"id":"forage_last_resort_young.timid_wild","event":"forage_last_resort_young","variant":"timid","zh":"妈妈……饿饿……只能吃臭臭了……呜……","ja":"おかあしゃん……おなか しゅいたよ……くちゃい の しか ないよぉ……","en":"Mama... so hungry... there is only the yucky one...","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"pee_leak_joy.plain","event":"pee_leak_joy","zh":"诶嘿嘿……太开心啦，嘘嘘自己跑出来啦……","ja":"えへへ……うれしくって、しーしー でちゃった よ……","en":"Ehehe... so happy that pee-pee came out...","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"pee_leak_joy.warm","event":"pee_leak_joy","variant":"warm","zh":"嘻嘻，好舒服好开心呀……嘘嘘出来咯！","ja":"ひひ、きもち いい ね……しーしー でちゃった！","en":"Heehee, feels so good... pee-pee came out!","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"pee_leak_cry.plain","event":"pee_leak_cry","zh":"呜哇哇！嘘嘘漏出来了！不能油库里了呀……","ja":"うわぁぁ！ しーしー でちゃった よぉ！ ゆっくり できない よぉ……","en":"Waaah! Pee-pee leaked out! Can't take it easy...","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"pee_leak_cry.timid","event":"pee_leak_cry","variant":"timid","zh":"呜……好湿好害怕……对不起呀……","ja":"うぅ……ぬれて こわい よぉ……ごめん ねぇ……","en":"Sniff... wet and scary... sorry...","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"pee_leak_ashamed.plain","event":"pee_leak_ashamed","zh":"唔……不小心漏出来了，好丢脸呀……","ja":"うぅ……うっかり もらしちゃった……はずかしい よぉ……","en":"Ugh... let it leak by accident, so embarrassing...","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"pee_leak_ashamed.polite","event":"pee_leak_ashamed","variant":"polite","zh":"对、对不起……{self}不是故意弄脏这里的……","ja":"ご、ごめん なさい……わざと じゃ ない ん だ よ……","en":"S-sorry... didn't mean to make a mess here...","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"pee_leak_shrug.plain","event":"pee_leak_shrug","zh":"哼，干了不就好了嘛，才不管呢。","ja":"ふん、かわいたら いい ん でしょ。しらない よ。","en":"Hmph, it'll dry anyway. Don't care.","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"pee_leak_shrug.cocky","event":"pee_leak_shrug","variant":"cocky","zh":"切，一点点嘘嘘有什么了不起的！","ja":"ちぇっ、ちょっと の しーしー くらい どうって こと ない よ！","en":"Tch, what's a little pee-pee anyway!","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"pee_puddle_disgust.plain","event":"pee_puddle_disgust","zh":"呀啊！是嘘嘘呀！又湿又脏，真恶心！","ja":"ぎゃぁ！ しーしー だ よ！ びちょびちょ で きもちわるい！","en":"Yuck! It's pee-pee! Wet and dirty, gross!","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"pee_puddle_disgust.cocky","event":"pee_puddle_disgust","variant":"cocky","zh":"哇好脏！哪只粪油拉的嘘嘘啊，别挨着{self}！","ja":"うわっ きたない！ だれ の しーしー だ よ、ちかよる な！","en":"Ugh filthy! Whose pee-pee is this, stay back!","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"pee_puddle_disgust.timid","event":"pee_puddle_disgust","variant":"timid","zh":"呜……踩到湿湿的嘘嘘了，好讨厌……","ja":"うぅ……ぬれた しーしー ふんじゃった、いや だ よぉ……","en":"Ugh... stepped in wet pee-pee, I hate this...","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"pee_parent_comfort.plain","event":"pee_parent_comfort","zh":"没关系没关系，擦干净就能继续油库里啦。","ja":"だいじょうぶ だいじょうぶ、ふきふき したら ゆっくり できる よ。","en":"It's okay, once wiped clean you can take it easy again.","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"pee_parent_comfort.warm","event":"pee_parent_comfort","variant":"warm","zh":"小贝比酱不哭不哭，亲油这就来帮你舔干净哦。","ja":"おちびちゃん なかない で、いま ぺろぺろ して きれい に する から ね。","en":"Don't cry little one, mama will lick you right clean.","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"pee_sibling_laugh.plain","event":"pee_sibling_laugh","zh":"噗噗，漏嘘嘘啦！真是个小不点呀！","ja":"ぷぷっ、しーしー もらしたぁ！ ちびっこ だ ねぇ！","en":"Pfft, you wet yourself! What a baby!","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"pee_sibling_laugh.cocky","event":"pee_sibling_laugh","variant":"cocky","zh":"哈哈哈，羞羞脸！居然当场漏嘘嘘！","ja":"ははは、はずかしい の！ みんな の まえ で もらしたぁ！","en":"Hahaha, shame on you! Leaked right in front of everyone!","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"pee_sibling_shrink.plain","event":"pee_sibling_shrink","zh":"呜……好脏呀，离远一点好了……","ja":"うぅ……きたない よぉ、ちょっと はなれよう……","en":"Ugh... dirty, better step back...","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"pee_taunt.plain","event":"pee_taunt","zh":"哼，吃{self}一泡嘘嘘吧！","ja":"ふんっ、しーしー でも くらえっ！","en":"Hmph, take a splash of pee-pee!","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"pee_taunt.cocky","event":"pee_taunt","variant":"cocky","zh":"哈哈哈！看你一脸嘘嘘，真是个粪油！","ja":"ははは！ しーしー まみれ に なれ、くそゆっくり！","en":"Hahaha! Get soaked in pee-pee, dumbhead!","basis":["P"],"status":"ready","shared_runtime":true}
   ],
   "planned": [
     {

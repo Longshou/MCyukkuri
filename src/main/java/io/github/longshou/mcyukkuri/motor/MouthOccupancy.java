@@ -360,7 +360,7 @@ public final class MouthOccupancy {
         else if (purpose == Purpose.DUTY) owner.settlement().duties().putDownLoad();
         else if (purpose == Purpose.SWADDLE) owner.leafSwaddle().putDownLeaves();
         else if (purpose == Purpose.HOUSE) owner.house().dropCarrying();
-        else if (purpose == Purpose.FIND) owner.treasure().stop();
+        else if (purpose == Purpose.FIND) owner.treasure().putDown();
         else if (purpose == Purpose.KEEPSAKE) owner.keepsake().releaseKeepsake();
         else if (purpose == Purpose.KINDNESS || purpose == Purpose.PAPER || purpose == Purpose.STALL_FOOD || purpose == Purpose.STASH) releaseItems(purpose, 20);
     }

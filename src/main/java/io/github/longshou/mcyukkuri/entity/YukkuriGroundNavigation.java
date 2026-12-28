@@ -29,6 +29,7 @@ import io.github.longshou.mcyukkuri.life.HungerDrive;
 import io.github.longshou.mcyukkuri.life.TravelRange;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.NestDoorway;
+import io.github.longshou.mcyukkuri.life.UrinePuddles;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.Motor;
 import io.github.longshou.mcyukkuri.motor.Passage;
@@ -502,6 +503,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         boolean home = TravelRange.keepBabyHome(walker), dry = WeatherReaction.keepDry(walker);
         var pit = GroupPits.avoidedCells(walker);
         if (GroupPits.inCells(pit, walker.blockPosition())) pit = List.of();
+        var puddles = UrinePuddles.seenCells(walker);
         var seen = new LongOpenHashSet();
         int samples = Math.max(1, Mth.ceil(from.distanceTo(to) / .5));
         for (int i = 0; i <= samples; i++) {
@@ -511,7 +513,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                 if (seen.add(cell.asLong()) && (walker.getPathfindingMalus(WalkNodeEvaluator.getPathTypeStatic(walker, cell)) != 0
                         && !walker.level().getBlockState(cell).is(net.minecraft.world.level.block.Blocks.SWEET_BERRY_BUSH)
                         || home && !TravelRange.babyDestination(walker, cell) || dry && WeatherReaction.rainAt(walker, cell)
-                        || GroupPits.inCells(pit, cell))) return false;
+                        || GroupPits.inCells(pit, cell) || GroupPits.inCells(puddles, cell))) return false;
         }
         return true;
     }
@@ -551,7 +553,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     @Override protected PathFinder createPathFinder(int nodes) {
         nodeEvaluator = new WalkNodeEvaluator() {
             private boolean keepDry, keepHome;
-            private List<BlockPos> avoidedPit;
+            private List<BlockPos> avoidedPit, avoidedPuddles;
             private final Long2ObjectOpenHashMap<PathType> pathTypes = new Long2ObjectOpenHashMap<>();
             @Override public void prepare(PathNavigationRegion region, Mob mob) {
                 // PathFinder can return before done() if its start node is missing.
@@ -562,6 +564,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                         && (planGoal == null || !TravelRange.toBed(animal, planGoal));
                 setCanPassDoors(!(mob instanceof YukkuriEntity animal && TravelRange.staysBehindDoors(animal)));
                 avoidedPit = mob instanceof YukkuriEntity animal ? GroupPits.avoidedCells(animal) : List.of();
+                avoidedPuddles = mob instanceof YukkuriEntity animal ? UrinePuddles.seenCells(animal) : List.of();
             }
             @Override public void done() {
                 pathTypes.clear();
@@ -637,6 +640,8 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                         && !TravelRange.babyDestination(animal,new BlockPos(x,y,z))) return PathType.BLOCKED;
                 if (keepDry && mob instanceof YukkuriEntity animal
                         && WeatherReaction.rainAt(animal, new BlockPos(x, y, z))) return PathType.BLOCKED;
+                if (!avoidedPuddles.isEmpty() && GroupPits.inCells(avoidedPuddles, cell)
+                        && type == PathType.WALKABLE) type = PathType.DANGER_OTHER;
                 return type;
             }
             @Override public int getNeighbors(Node[] neighbors,Node node){
