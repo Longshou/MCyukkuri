@@ -92,22 +92,22 @@ class RecordedJumpTest {
         String flyOpen = "sparkle";
         String flyMuffled = "mouth_full";
 
-        // During the 2s reflex window, neither joyOnDiscomfort nor blocksCrossPolarityUnderHold suppresses sparkle or mouth_full.
-        assertFalse(PresentationArbiter.joyOnDiscomfort(true, false, true, false, false, flyOpen),
+        // During the 2s reflex window, neither blocksJoyOnDiscomfort nor blocksCrossPolarityUnderHold suppresses sparkle or mouth_full.
+        assertFalse(FaceRules.blocksJoyOnDiscomfort(true, false, true, false, false, flyOpen),
                 "fixed lifted reflex must show sparkle over pain");
-        assertFalse(PresentationArbiter.joyOnDiscomfort(true, true, true, false, false, flyOpen),
+        assertFalse(FaceRules.blocksJoyOnDiscomfort(true, true, true, false, false, flyOpen),
                 "fixed lifted reflex must show sparkle over spice and pain");
-        assertFalse(PresentationArbiter.joyOnDiscomfort(true, false, true, false, false, flyMuffled),
+        assertFalse(FaceRules.blocksJoyOnDiscomfort(true, false, true, false, false, flyMuffled),
                 "full-mouth lifted variant stays untouched");
         assertFalse(FaceRules.blocksCrossPolarityUnderHold(false, false, true, 0, 30, "teary_tongue", flyOpen),
                 "bound reflex is never blocked by cross-polarity hold");
 
         // After the 2s reflex expires (reactionReflex=false / reactionTicks==0), pain suppresses non-reflex joy again.
-        assertTrue(PresentationArbiter.joyOnDiscomfort(false, false, true, false, false, flyOpen),
+        assertTrue(FaceRules.blocksJoyOnDiscomfort(false, false, true, false, false, flyOpen),
                 "once reflex ends, pain suppresses joy so pain shows again");
-        assertTrue(PresentationArbiter.joyOnDiscomfort(false, true, false, false, false, "closed_smile"),
+        assertTrue(FaceRules.blocksJoyOnDiscomfort(false, true, false, false, false, "closed_smile"),
                 "non-reflex joy stays blocked while spicy");
-        assertFalse(PresentationArbiter.joyOnDiscomfort(false, false, true, true, false, "smug"),
+        assertFalse(FaceRules.blocksJoyOnDiscomfort(false, false, true, true, false, "smug"),
                 "fighting on through a light wound still keeps non-pain override intact");
     }
 }

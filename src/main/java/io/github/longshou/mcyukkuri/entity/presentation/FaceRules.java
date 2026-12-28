@@ -179,6 +179,13 @@ public final class FaceRules {
                 || ("negative".equals(from) && "positive".equals(to));
     }
 
+    /** A body actively in pain (not fighting on or pressing a hunt) or suffering spice never wears a non-reflex joy reaction or linger. */
+    public static boolean blocksJoyOnDiscomfort(boolean reflex, boolean spicy, boolean pain,
+                                                boolean fightsOn, boolean pressingHunt, String face) {
+        if (reflex || Mood.of(face) != Mood.JOY) return false;
+        return spicy || pain && !fightsOn && !pressingHunt;
+    }
+
     /**
      * Rule 4 admission of a reaction: an urgent event or an open slot takes it; while the face's own line is still sounding a plain
      * face reaction waits (dropped, not queued; {@code row}: a performance row or a reaction that carries its own clip/motion beat,

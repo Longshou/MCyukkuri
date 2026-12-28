@@ -718,13 +718,8 @@ public final class PresentationArbiter {
     }
 
     /** A body actively in pain (not fighting on or pressing a hunt) or suffering spice never wears a non-reflex joy reaction or linger. */
-    static boolean joyOnDiscomfort(boolean reflex, boolean spicy, boolean pain, boolean fightsOn, boolean pressingHunt, String face) {
-        if (reflex || FaceRules.Mood.of(face) != FaceRules.Mood.JOY) return false;
-        return spicy || pain && !fightsOn && !pressingHunt;
-    }
-
     private static boolean joyOnDiscomfort(YukkuriEntity e, String face, boolean reflex) {
-        return joyOnDiscomfort(reflex, e.life().spicyTicks() > 0, e.body().condition().needsPainExpression(),
+        return FaceRules.blocksJoyOnDiscomfort(reflex, e.life().spicyTicks() > 0, e.body().condition().needsPainExpression(),
                 e.fightsOn(), e.predator().pressingHunt(), face);
     }
 
