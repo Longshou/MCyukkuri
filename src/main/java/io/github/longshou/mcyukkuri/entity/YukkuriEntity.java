@@ -1784,7 +1784,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         boolean decorative = Moments.decorative(moment);
         if (decorative && ambientDropped(face)) return false;
         var tier = FaceRules.Tier.valueOf(Moments.hold(moment));
-        if (!Moments.force(moment) && !displaces(tier, urgent(dialogue), true, false, face)) return false;
+        if (!Moments.force(moment) && (Moments.milestone(semantic) ? !milestoneAdmitted()
+                : !displaces(tier, urgent(dialogue), true, false, face))) return false;
         int ticks = Moments.ticks(moment);
         int lead = Moments.leadTicks(moment);
         int hold = decorative ? ticks : personalHold(tier, face, moment) + lead;
@@ -1947,6 +1948,12 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         return FaceRules.displaces(urgent, open, row, waitsForTurn, speaking, faceBound, faceTier, incoming,
                 lingering, remaining, held, FaceRules.minimumHold(holdFace), FaceRules.intensity(holdFace), FaceRules.intensity(incomingFace));
     }
+    private boolean milestoneAdmitted() {
+        long now = level().getGameTime();
+        boolean open = reactionTicks <= 0 && now >= holdEnd;
+        return FaceRules.milestoneDisplaces(open, reactionDecorative, now < speechEnd(), faceBound);
+    }
+
     /** Whether the face now held belongs to a line still sounding: its face stays for the line (rule 4). */
     private boolean speakingFace() {
         return level().getGameTime() < speechEnd() && !reactionDecorative && !holdFace.isEmpty();

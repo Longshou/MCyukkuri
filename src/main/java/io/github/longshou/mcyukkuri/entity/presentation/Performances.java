@@ -1,6 +1,8 @@
 package io.github.longshou.mcyukkuri.entity.presentation;
 
+import io.github.longshou.mcyukkuri.motor.surface.SurfaceHost;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.family.ParentCarry;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
 import io.github.longshou.mcyukkuri.pet.PetScenes;
@@ -13,6 +15,7 @@ import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.TraceRecorder;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BooleanSupplier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 
@@ -28,20 +31,37 @@ public final class Performances {
     private static final Set<String> FALLBACKS = ConcurrentHashMap.newKeySet();
 
     public static boolean play(YukkuriEntity body, String semantic, Facts facts) {
-        return play(body, semantic, facts, 0);
+        return play(body, semantic, facts, 0, () -> true);
+    }
+
+    /** As {@link #play(YukkuriEntity, String, Facts)}, re-checking {@code stillTrue} before any deferred milestone retry plays. */
+    public static boolean play(YukkuriEntity body, String semantic, Facts facts, BooleanSupplier stillTrue) {
+        return play(body, semantic, facts, 0, stillTrue);
     }
 
     private static final int MILESTONE_RETRY_FROM = 10, MILESTONE_RETRY_STEP = 20, MILESTONE_RETRY_LIMIT = 160;
 
-    private static boolean canDeferMilestone(YukkuriEntity body, String semantic) {
-        if (!body.isAlive() || body.isRemoved() || body.body().dying() || body.coldStiff()
-                || body.mind().active() || body.life().isSleeping() || body.isPanicking()) return false;
-        return !"joy.meal_joy".equals(semantic) || body.life().mealTicks() > 0;
+    private static boolean canDeferMilestone(YukkuriEntity body, String semantic, BooleanSupplier stillTrue) {
+        boolean inWater = !body.isPassenger() && body.isInWaterOrBubble();
+        boolean inCustody = body.operations().active() || body.isLeashed();
+        boolean carried = ParentCarry.carriedByParent(body) || (body.isPassenger() && !(body.getVehicle() instanceof SurfaceHost));
+        boolean hurting = body.hurtTime > 0 || body.body().condition().needsPainExpression();
+        boolean mealValid = !"joy.meal_joy".equals(semantic) || body.life().mealTicks() > 0;
+        return Moments.allowDeferredMilestone(new Moments.MilestoneState(
+                body.isAlive(), body.isRemoved(), body.body().dying(), body.coldStiff(), body.mind().active(),
+                body.life().isSleeping(), body.isPanicking(), body.grieving(), body.mind().feeling().mourning(),
+                hurting, body.body().weak(), inWater, inCustody, carried,
+                body.fighting() || body.fightsOn(), body.predator().pressingHunt(), PresentationArbiter.inDanger(body),
+                body.status().reactions().threat().heldBack(), mealValid && stillTrue.getAsBoolean()));
     }
 
     /** Show the reaction immediately even when the listener needs a moment to answer aloud. */
     public static boolean play(YukkuriEntity body, String semantic, Facts facts, int speechDelay) {
-        boolean defer = Moments.milestone(semantic) && canDeferMilestone(body, semantic);
+        return play(body, semantic, facts, speechDelay, () -> true);
+    }
+
+    private static boolean play(YukkuriEntity body, String semantic, Facts facts, int speechDelay, BooleanSupplier stillTrue) {
+        boolean defer = Moments.milestone(semantic) && canDeferMilestone(body, semantic, stillTrue);
         if (playOnce(body, semantic, facts, speechDelay, !defer)) return true;
         if (defer) {
             long now = body.level().getGameTime();
@@ -50,7 +70,7 @@ public final class Performances {
                 long tick = body.level().getGameTime();
                 if (!expired && tick < next[0]) return false;
                 next[0] = tick + MILESTONE_RETRY_STEP;
-                if (!canDeferMilestone(body, semantic)) {
+                if (!canDeferMilestone(body, semantic, stillTrue)) {
                     Facts toned = withTone(body, facts);
                     reportOutcome(body, semantic, Moments.performanceRow(semantic, toned), toned, false);
                     if (facts.onSpoken() != null) facts.onSpoken().accept(false);

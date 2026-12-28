@@ -186,4 +186,13 @@ class PresentationFitTest {
         assertEquals(HatRider.CRADLE, BodyStateRules.hatRider(false, false, false, false, false, false, false, false, false, false, true));
     }
 
+    @Test void milestonesNeverCutARunningReactionOrSoundingLine() {
+        assertTrue(FaceRules.milestoneDisplaces(true, false, false, false), "open and silent admits milestone");
+        assertTrue(FaceRules.milestoneDisplaces(false, true, false, false), "silent decorative flourish yields to milestone");
+        assertFalse(FaceRules.milestoneDisplaces(false, false, false, false), "non-decorative running/holding reaction waits at any tier");
+        assertFalse(FaceRules.milestoneDisplaces(true, false, true, false), "sounding line waits even when reaction slot is open");
+        assertFalse(FaceRules.milestoneDisplaces(false, true, true, false), "sounding decorative flourish waits");
+        assertFalse(FaceRules.milestoneDisplaces(false, true, false, true), "bound face waits");
+    }
+
 }

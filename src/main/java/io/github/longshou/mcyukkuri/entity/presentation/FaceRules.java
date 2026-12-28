@@ -198,6 +198,15 @@ public final class FaceRules {
                 && (incomingIntensity >= runningIntensity || remaining <= running.tail());
     }
 
+    /**
+     * A milestone never cuts a running or holding non-decorative reaction at any tier, never cuts a sounding line, and never cuts a
+     * bound face; it waits for retry instead. It may start when the slot is open or only a silent decorative flourish is running.
+     */
+    public static boolean milestoneDisplaces(boolean open, boolean runningDecorative, boolean lineSounding, boolean bound) {
+        if (lineSounding || bound) return false;
+        return open || runningDecorative;
+    }
+
     /** How far this face's mood takes a band (0-1) from the traits (0-100): sad by attachment and weak self-control, anger by self-control, fear by boldness, joy by friendliness. */
     public static float lean(Mood mood, int attachment, int selfControl, int boldness, int friendliness) {
         return switch (mood) {

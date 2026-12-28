@@ -625,6 +625,11 @@ public final class PresentationArbiter {
         return !exposureBand(e).isEmpty();
     }
 
+    /** Wet in rain past this body's own tolerance, or panicking/in active terror (not fading). */
+    public static boolean inDanger(YukkuriEntity e) {
+        return soaked(e) || frightened(e);
+    }
+
     /** Wet in rain past this body's own tolerance. */
     private static boolean soaked(YukkuriEntity e) {
         return e.life().rainOnBody() && e.life().wetPastTolerance();

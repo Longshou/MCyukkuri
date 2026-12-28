@@ -28,6 +28,10 @@ public final class CalmFace {
             boolean hasLow,
             boolean hatless,
             boolean working,
+            boolean fadingOrMissing,
+            boolean inDanger,
+            boolean cold,
+            boolean wounded,
             long clock,
             int seed) {}
 
@@ -52,9 +56,21 @@ public final class CalmFace {
 
     /** Chooses the calm background face for this body at {@code in.clock()}. */
     public static String choose(Inputs in) {
-        if (in.working()) return "neutral";
+        if (in.working() || in.fadingOrMissing() || in.inDanger()) return "neutral";
         if (wantingCompany(in)) return pick(longingPalette(in), in.clock(), in.seed());
         return pick(calmPalette(in), in.clock(), in.seed());
+    }
+
+    /** Buffer below {@link #longingFloor(int)} where Camp B holds neutral/shy faces so rising affection never jumps joy->negative. */
+    public static final int LONGING_BUFFER = 15;
+
+    private static boolean coolOrDetached(Inputs in) {
+        var t = in.temperament();
+        return in.predator()
+                || (t.friendliness() < 30 && t.attachment() < 35)
+                || t.attachment() <= 40
+                || t.cocky() >= 0.35
+                || (t.boldness() >= 65 && t.friendliness() < 50 && t.selfControl() >= 50);
     }
 
     /** Package-visible for unit tests: the dry palette shown when wanting company (never contains any crying/teary face). */
@@ -70,10 +86,7 @@ public final class CalmFace {
             add(list, "neutral", 1);
             return list;
         }
-        boolean proudOrDetached = t.attachment() <= 40
-                || t.cocky() >= 0.35
-                || (t.boldness() >= 65 && t.friendliness() < 50 && t.selfControl() >= 50);
-        if (proudOrDetached) {
+        if (coolOrDetached(in)) {
             add(list, "neutral", 3);
             add(list, "cold_look", t.attachment() <= 40 || t.cocky() >= 0.35 ? 3 : 2);
             add(list, "speechless", t.selfControl() >= 55 ? 2 : 1);
@@ -106,8 +119,9 @@ public final class CalmFace {
 
     /**
      * Package-visible for unit tests: the calm resting palette split into pole-consistent camps:
-     * Camp A (predator / harsh-detached) uses only {@code neutral} + dry {@code anger/fear};
-     * Camp B (ordinary / friendly / young) uses only {@code neutral/shy} + mild {@code joy (i=1)} when comfortable and hatted.
+     * Camp A (predator / cool-detached / proud) uses only {@code neutral} + dry {@code anger/fear} (never smiles, so longing never flips poles);
+     * Camp B (ordinary / friendly / young) uses pure {@code neutral/shy} whenever wounded, cold, hatless, uneasy, low-spirit, or approaching longing,
+     * and adds mild {@code joy (i=1)} only when healthy, unwounded, comfortable, hatted, and well below {@link #longingFloor(int)}.
      */
     static List<Entry> calmPalette(Inputs in) {
         var t = in.temperament();
@@ -116,7 +130,7 @@ public final class CalmFace {
         boolean elder = in.age() == Age.ELDER;
         String sp = in.species() == null ? "" : in.species();
 
-        // Camp A: predator or harsh-detached adults stay cool/watchful (never flip between positive joy and negative anger).
+        // Camp A: predator or proud/cool-detached adults stay cool/watchful (never flip between positive joy and negative anger).
         if (in.predator()) {
             boolean playful = "flandre".equals(sp) || young;
             add(list, "wary_squint", t.boldness() >= 55 ? 3 : 2);
@@ -128,7 +142,7 @@ public final class CalmFace {
             add(list, "neutral", 2);
             return list;
         }
-        if (t.friendliness() < 30 && t.attachment() < 35) {
+        if (coolOrDetached(in)) {
             add(list, "neutral", 2);
             add(list, "cold_look", 3);
             add(list, "speechless", 2);
@@ -138,19 +152,14 @@ public final class CalmFace {
             return list;
         }
 
-        // Low comfort, uneasy, or hatless: keep strictly non-joy so no smile fights droop or mood reach.
-        if (in.hatless() || in.unease() >= 35 || in.comfort() < -0.05f || in.hasLow()) {
+        // Wounded, cold, uneasy, low-spirit, hatless, or entering the longing buffer: pure neutral/shy (no joy->negative pole swings).
+        boolean nearLonging = in.affectionNeed() >= longingFloor(t.attachment()) - LONGING_BUFFER;
+        if (in.wounded() || in.cold() || in.hatless() || in.unease() >= 35 || in.comfort() < -0.05f || in.hasLow() || nearLonging) {
             add(list, "neutral", 2);
             add(list, "thinking", 1 + (t.clever() >= 0.55 ? 2 : 0));
             add(list, "listening", 2);
-            if (in.hatless() || in.unease() >= 35) {
-                add(list, "look_down", 3);
-                add(list, "disappointed", 2);
-                add(list, "confused_small", t.timid() >= 0.5 ? 2 : 1);
-            } else {
-                add(list, "curious", young ? 2 : 1);
-                add(list, "look_down", 1);
-            }
+            add(list, "curious", young ? 2 : 1);
+            add(list, "shy_peek", t.timid() >= 0.5 ? 2 : 1);
             return list;
         }
 

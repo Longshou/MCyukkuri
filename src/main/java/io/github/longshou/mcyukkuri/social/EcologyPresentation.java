@@ -185,6 +185,10 @@ public final class EcologyPresentation {
                 mood.low() != null,
                 !e.life().hasAccessory() && !e.life().accessoryCustodied(),
                 PresentationFit.work(PresentationFit.RULES, e.getAnimationId()),
+                e.mind().fadingFace() != null || e.family().missingFace() != null,
+                PresentationArbiter.inDanger(e),
+                e.life().temperature().cold(),
+                e.getHealth() < e.getMaxHealth() || e.body().condition().hasSkinOrBurnDamage(),
                 e.level().getGameTime(),
                 e.getUUID().hashCode()));
     }

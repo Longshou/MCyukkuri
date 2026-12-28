@@ -1842,6 +1842,8 @@
   "activity.mcyukkuri.bank_beckon": "岸边用辫子拨水",
   "behavior.mcyukkuri.boat_paddle": "持枝划船",
   "behavior.mcyukkuri.bank_beckon": "岸边用辫子拨水",
+  "activity.mcyukkuri.boat_gather": "收食入帽",
+  "behavior.mcyukkuri.boat_gather": "收食入帽",
   "activity.mcyukkuri.boat_eat": "帽内进食",
   "behavior.mcyukkuri.boat_eat": "帽内进食",
   "activity.mcyukkuri.boat_drink": "扶稳饮水",

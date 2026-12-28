@@ -19,7 +19,8 @@ class CalmFaceTest {
     private static CalmFace.Inputs inputs(boolean predator, String species, CalmFace.Age age, Temperament t,
                                           int affection, float comfort, float unease, boolean hasLow,
                                           boolean hatless, boolean working, long clock, int seed) {
-        return new CalmFace.Inputs(predator, species, age, t, affection, comfort, unease, hasLow, hatless, working, clock, seed);
+        return new CalmFace.Inputs(predator, species, age, t, affection, comfort, unease, hasLow, hatless, working,
+                false, false, false, false, clock, seed);
     }
 
     @Test void wantingCompanyNeverCriesAcrossAllCharactersSpeciesAndAges() {
@@ -120,6 +121,33 @@ class CalmFaceTest {
             if (!cur.equals(prev)) { changes++; prev = cur; }
         }
         assertTrue(changes <= 1, "at most one boundary transition across a full period: " + changes);
+    }
+
+    @Test void fadingMissingDangerWoundedColdAndLongingBufferPreventOverridesAndPoleSwings() {
+        var warm = new Temperament(60, 70, 55, 65, 60);
+        var proud = new Temperament(70, 30, 75, 45, 70);
+        assertEquals("neutral", CalmFace.choose(new CalmFace.Inputs(false, "reimu", CalmFace.Age.ADULT, warm, 20, 0.2f, 0f, false, false, false,
+                true, false, false, false, 100L, 7)), "fading course or missing child yields neutral so arbiter keeps its face");
+        assertEquals("neutral", CalmFace.choose(new CalmFace.Inputs(true, "remilia", CalmFace.Age.ADULT, proud, 90, 0.2f, 0f, false, false, false,
+                false, true, false, false, 100L, 7)), "soaked or frightened danger yields neutral so exposure override catches it");
+        for (int step = 0; step < 60; step++) {
+            long clock = step * 400L;
+            String wounded = CalmFace.choose(new CalmFace.Inputs(false, "reimu", CalmFace.Age.ADULT, warm, 20, 0.2f, 0f, false, false, false,
+                    false, false, false, true, clock, 11));
+            String cold = CalmFace.choose(new CalmFace.Inputs(false, "reimu", CalmFace.Age.ADULT, warm, 20, 0.2f, 0f, false, false, false,
+                    false, false, true, false, clock, 11));
+            assertTrue(FaceRules.Mood.of(wounded) == FaceRules.Mood.NEUTRAL || "shy".equals(PresentationFit.RULES.faces().get(wounded).family()),
+                    "light/closed wound stays neutral/shy (no smile, no sudden negative jump): " + wounded);
+            assertTrue(FaceRules.Mood.of(cold) == FaceRules.Mood.NEUTRAL || "shy".equals(PresentationFit.RULES.faces().get(cold).family()),
+                    "cold stays neutral/shy: " + cold);
+            int floor = CalmFace.longingFloor(warm.attachment());
+            String buf = CalmFace.choose(inputs(false, "reimu", CalmFace.Age.ADULT, warm, floor - 1, 0.2f, 0f, false, false, false, clock, 11));
+            assertTrue(FaceRules.Mood.of(buf) == FaceRules.Mood.NEUTRAL || "shy".equals(PresentationFit.RULES.faces().get(buf).family()),
+                    "buffer just below longingFloor stays neutral/shy so joy never flips directly to negative: " + buf);
+            String proudCalm = CalmFace.choose(inputs(false, "alice", CalmFace.Age.ADULT, proud, 10, 0.2f, 0f, false, false, false, clock, 11));
+            assertFalse(FaceRules.Mood.of(proudCalm) == FaceRules.Mood.JOY,
+                    "proud/detached adult stays in Camp A so longing never flips joy->anger: " + proudCalm);
+        }
     }
 
     private static Set<String> collect(CalmFace.Inputs base) {
