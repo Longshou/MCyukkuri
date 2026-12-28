@@ -851,8 +851,8 @@ add('oni_street_scrap', 'shop', '鬼威惨商店：店员把一份碎屑送到�
     reads=[('读店内废物桶', 'data get block ~17 ~2 ~-6 Items'),
            ('读门外街桶', 'data get block ~5 ~ ~18 Items')])
 add('shop_restock', 'shop', '家庭房补货：同窝幼油逐只进草窝', '家庭房补货：同窝幼油逐只进草窝',
-    '后院的家庭房起初是空的，等一次三天补货。货到了右边墙后的后屋桶里，看店员一篮一只地提出门来，把同窝幼油送到后院草窝。后屋还有一只上架已久的成体魔理沙，店员会把它装篮送回同一个桶',
-    '建筑几秒；补货后约 1–2 分钟看店员上架和出货',
+    '后院的家庭房起初是空的，等一次三天补货。货到了右边墙后的后屋桶里，看店员一篮一只地提出门来，把同窝幼油送到后院草窝。后屋那只上架已久的成体魔理沙没卖掉，补货时直接消失腾出空位（若有人近距离看着它或正在选购则延后到下一刻）。',
+    '建筑几秒；补货后约 1–2 分钟看店员上架',
     [PET_SHOP, 'yukkuri clear ~10 ~2 ~-4 ~11 ~3 ~-4', 'yukkuri clear ~8 ~2 ~-3 ~8 ~3 ~-3',
      'scoreboard objectives add scn_t dummy', 'execute store result score #now scn_t run time query gametime',
      'scoreboard players remove #now scn_t 120000'],

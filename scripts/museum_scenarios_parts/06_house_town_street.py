@@ -1336,6 +1336,62 @@ add(_RING, 'town', '流浪油在广场边盯上佩章的宠物', '流浪油盯�
            *((f'读{stray[4]}', f'yukkuri status {sel(stray[0])} raw') for stray in _RING_STRAYS)])
 
 
+def _pet_strays_verify(window):
+    proud = _uuid_text('pet_strays', 'ps_proud')
+    bold_stray = _uuid_text('pet_strays', 'ps_dirty_bold')
+    kind = _uuid_text('pet_strays', 'ps_kind')
+    bonded = _uuid_text('pet_strays', 'ps_bonded')
+    if not re.search(rf'\[social\][^\n]*uuid={proud}[^\n]* stray avoid target={bold_stray} [^\n]*style=speak\b', window):
+        return f'expected proud pet {proud} to avoid {bold_stray} with style=speak'
+    if not re.search(rf'\[speech\][^\n]*uuid={proud}[^\n]*event=pet_stray_disgust\b', window):
+        return f'expected proud pet {proud} to speak pet_stray_disgust'
+    if not re.search(rf'\[contempt\][^\n]*uuid={bold_stray}[^\n]* stray shun answered source={proud} reply=retort\b', window):
+        return f'expected bold stray {bold_stray} to answer with reply=retort'
+    if not re.search(rf'\[social\][^\n]*uuid={kind}[^\n]* stray avoid [^\n]*style=distance_only\b', window):
+        return f'expected kind pet {kind} to avoid silently with style=distance_only'
+    if re.search(rf'\[speech\][^\n]*uuid={kind}[^\n]*event=pet_stray_disgust\b', window):
+        return f'kind pet {kind} must not voice pet_stray_disgust'
+    if re.search(rf'\[social\][^\n]*uuid={bonded}[^\n]* stray avoid\b', window):
+        return f'bonded pet {bonded} must not avoid its stray friend'
+    return None
+
+
+add('pet_strays', 'meadow', '宠物嫌弃流浪油：拉开距离、喝开与熟识', '宠物嫌弃流浪油',
+    '从左到右三对宠物与脏流浪油：左边骄傲宠物拉开距离并冷脸喝开，胆大流浪油鼓脸顶嘴；中间善良高数值宠物只默默拉开距离、不出言厌恶；右边已经熟识的宠物照常靠近相处。',
+    '开场约 10 秒内三对分别表现。', [
+        # West: proud pet + bold dirty stray
+        yk('reimu', -12, 0, 'ps_proud', uuid=uid('pet_strays', 'ps_proud'), yaw=-90, label='骄傲宠物', lead=True,
+           grade=1, boldness=88, friendliness=15, self_control=20, intelligence=50, attachment=30, nutrition=80, energy=80),
+        *own('ps_proud'),
+        yk('marisa', -9.5, 0, 'ps_dirty_bold', uuid=uid('pet_strays', 'ps_dirty_bold'), yaw=90, label='嚣张脏流浪油',
+           identity='STRAY', boldness=80, friendliness=15, self_control=20, intelligence=50, attachment=20, nutrition=80, energy=80),
+        set_status('ps_dirty_bold', 'marks.dirt', 3),
+        # Center: kind high-numbers pet + timid dirty stray
+        yk('reimu', 0, 0, 'ps_kind', uuid=uid('pet_strays', 'ps_kind'), yaw=-90, label='善良高数值宠物',
+           grade=1, boldness=35, friendliness=88, self_control=80, intelligence=75, attachment=75, nutrition=80, energy=80),
+        *own('ps_kind'),
+        yk('marisa', 2.5, 0, 'ps_dirty_timid', uuid=uid('pet_strays', 'ps_dirty_timid'), yaw=90, label='胆小脏流浪油',
+           identity='STRAY', boldness=20, friendliness=70, self_control=60, intelligence=55, attachment=40, nutrition=80, energy=80),
+        set_status('ps_dirty_timid', 'marks.dirt', 3),
+        # East: bonded pet + dirty stray friend
+        yk('reimu', 12, 0, 'ps_bonded', uuid=uid('pet_strays', 'ps_bonded'), yaw=-90, label='熟识宠物',
+           grade=1, boldness=88, friendliness=15, self_control=20, intelligence=50, attachment=30, nutrition=80, energy=80),
+        *own('ps_bonded'),
+        yk('marisa', 14.5, 0, 'ps_friend_stray', uuid=uid('pet_strays', 'ps_friend_stray'), yaw=90, label='熟识脏流浪油',
+           identity='STRAY', boldness=50, friendliness=60, self_control=50, intelligence=50, attachment=50, nutrition=80, energy=80),
+        set_status('ps_friend_stray', 'marks.dirt', 3),
+        f'yukkuri scenario relate {sel("ps_bonded")} {sel("ps_friend_stray")} 25',
+        f'yukkuri scenario relate {sel("ps_friend_stray")} {sel("ps_bonded")} 25',
+    ], env=DAY, vantage=(1, 18),
+    reads=[('读骄傲宠物', f'yukkuri status {sel("ps_proud")} raw'),
+           ('读善良宠物', f'yukkuri status {sel("ps_kind")} raw'),
+           ('读熟识宠物', f'yukkuri status {sel("ps_bonded")} raw')],
+    smoke=dict(ticks=360, forbid=[], verify=_pet_strays_verify,
+               expect=[r'\[social\][^\n]* stray avoid [^\n]*style=speak\b',
+                       r'\[social\][^\n]* stray avoid [^\n]*style=distance_only\b',
+                       r'\[contempt\][^\n]* stray shun answered [^\n]*reply=retort\b']))
+
+
 _CONF = 'badge_confiscate'
 _CONF_ACTORS = [
     ('conf_proud', 'reimu', 3, -2, 2, False, '骄傲的自家宠物', dict(boldness=85, friendliness=60, attachment=25, self_control=20)),
@@ -1373,11 +1429,14 @@ add(_CONF, 'town', '没收自家宠物与流浪油的徽章', '没收自家宠�
 
 
 add('certify_bronze', 'town', '领铜章：报名后焦急等结果', '领铜章：报名后焦急等结果',
-    '右键考官选认证。看灵梦等候时发抖、介绍自己，最后免费领到铜章。',
-    '接触后约 10 秒', [*exam_hall(), yk('reimu', 0, 3, 'pet', label='灵梦', lead=True, boldness=25), *own('pet')],
-    smoke=certify_smoke('BRONZE',
+    '右键考官选认证。看考官先问叫什么名字、再问有没有主人和主人是谁；灵梦（哪怕不够善良）自我介绍并认得主人，最后免费领到铜章。',
+    '接触后约 15 秒', [*exam_hall(), yk('reimu', 0, 3, 'pet', label='灵梦', lead=True, boldness=25, friendliness=10), *own('pet')],
+    smoke={**certify_smoke('BRONZE',
+                        r'\[exam\][^\n]*key=exam\.mcyukkuri\.question\.who\b',
                         r'\[exam\][^\n]*action=introduce voice=true name_card=[0-9a-f-]{36}\b',
-                        r'\[exam\][^\n]*action=result [^\n]*outcome=0 grade=NONE->BRONZE emeralds_used=0\b'),
+                        r'\[exam\][^\n]*key=exam\.mcyukkuri\.question\.owner\b',
+                        r'\[exam\][^\n]*action=owner_answer owned=true voice=true [^\n]*owner_card=[0-9a-f-]{36}\b',
+                        r'\[exam\][^\n]*action=result [^\n]*outcome=0 grade=NONE->BRONZE emeralds_used=0\b'), 'ticks': 600},
     **_CERTIFY_VIEW)
 
 add('certify_silver_pass', 'town', '银章认证：通过别章', '银章认证：通过别章',

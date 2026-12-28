@@ -1470,10 +1470,10 @@ def _verify_shop_restock(window):
     return _litter_problem(window, {animal for animal, _ in releases})
 
 
-_smoke('shop_restock', 3600, [r'\[shop\][^\n]* action=restock result=done ', r'\[shop\][^\n]* action=restock result=ship_marked ',
-                              r'\[shop\][^\n]* action=ship_out result=packed ', r'\[shop\][^\n]* action=stow_basket result=stored ',
+_smoke('shop_restock', 3600, [r'\[shop\][^\n]* action=restock result=done ', r'\[shop\][^\n]* action=restock result=removed [^\n]*species=marisa\b',
                               r'\[shop\][^\n]* action=restock result=arrival ', r'\[shop\][^\n]* action=settle result=released '],
-       forbid=[r'\[shop\][^\n]* action=job result=put_down '], readout=[f'yukkuri status {STOCK} raw'])
+       forbid=[r'\[shop\][^\n]* action=job result=put_down ', r'action=ship_out', r'result=ship_marked', r'result=shipped'],
+       readout=[f'yukkuri status {STOCK} raw'])
 next(s for s in S if s.id == 'shop_restock').smoke['verify'] = _verify_shop_restock
 
 _w1_first_sip = rf'\[needs\] alice [^\n]* drink source=BlockPos\{{x={BY_ID["shop"].anchor[0] + 16}, y={FEET + 2}, z={BY_ID["shop"].anchor[1] + 13}\}} kind=waterer water=1 -> 0 dryness=60\.0 -> 30\.0'

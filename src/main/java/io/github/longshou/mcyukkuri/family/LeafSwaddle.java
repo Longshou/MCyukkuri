@@ -252,6 +252,11 @@ public final class LeafSwaddle implements CareGoal.Work {
         return true;
     }
 
+    /** Leaves a worn wrap behind in the world when the body leaves stock without dying. */
+    public void dropIfWorn(String reason) {
+        if (worn) remove(reason);
+    }
+
     private void remove(String reason) {
         int previousStage = neglectStage();
         int leafCount = material.stream().mapToInt(ItemStack::getCount).sum();
