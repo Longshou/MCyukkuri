@@ -115,7 +115,8 @@ public final class Reactions {
         return y.isAlive() && !y.level().isClientSide && !y.profile().houseBody() && !y.inert() && !y.isPassenger();
     }
     static boolean freeForWeather(YukkuriEntity y) {
-        return weatherListener(y) && !y.predator().active() && freeToReact(y) && !y.mind().nonYukkuri();
+        return weatherListener(y) && !y.predator().active() && freeToReact(y)
+                && (!y.mind().nonYukkuri() || y.status().reactions().weather().urgentShelterInFrenzy());
     }
     /** Whether this individual may be steered right now (not mid-contact, birth, rescue, water). */
     public static boolean free(YukkuriEntity y) {

@@ -20,6 +20,7 @@ import io.github.longshou.mcyukkuri.social.Temperament;
 import io.github.longshou.mcyukkuri.social.WaitAnswer;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.perception.Cue;
+import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
@@ -159,9 +160,10 @@ final class FamilyTether {
 
     private static double edge(FamilyTetherMath.Band band) { return band.near() + EDGE * (band.far() - band.near()); }
 
-    /** The family anchor: the caregiver that is out and awake within this young's take/keep reach, else the nest, else the caregiver
-     *  at home, else the spot where it watched its parent leave or settled on landing. */
+    /** The family anchor: a perceived (or briefly remembered) caregiver within take/keep reach, a watched departure within patience,
+     *  or (while not lost or lonely) the home caregiver, occupied home nest, or brief settle spot. */
     private BlockPos anchor(boolean remember) {
+        var e = entity();
         var parent = presentCaregiver();
         if (remember) {
             anchorActor = parent;
@@ -171,13 +173,26 @@ final class FamilyTether {
             if (remember) settleSpot = null;
             return parent.blockPosition();
         }
-        if (toldToStay()) return wait.spot;
-        var nest = entity().family().nestStand();
-        if (nest != null) return nest;
+        if (toldToStay() || waiting()) return wait.spot;
+        if (o.isLost() || e.mind().seekingCompany()) {
+            if (remember) anchorActor = null;
+            return null;
+        }
         var atHome = homeCaregiver();
         if (remember) anchorActor = atHome;
         if (atHome != null) return atHome.blockPosition();
-        return holding() ? wait.spot : settleSpot;
+        var nest = e.family().nestStand();
+        if (nest != null && FamilySeparation.atHome(e) && expectsReturnAtHome()) return nest;
+        return settleSpot;
+    }
+
+    private boolean expectsReturnAtHome() {
+        var absence = o.absence();
+        for (var id : entity().family().caregiverIds()) {
+            if (id != null && entity().family().expectsCare(id) && absence.expectingReturn(id) && !absence.overdue(id))
+                return true;
+        }
+        return false;
     }
 
     private int patience() { return WaitMath.patience(entity().life().personality().selfControl(), wait.told && wait.cold); }
@@ -310,7 +325,7 @@ final class FamilyTether {
         GameplayLog.event(e, "family", "overload left ashore child answers parent={} answer={}", parent.getUUID(), answer);
     }
 
-    /** The caregiver beside the young now, within this young's smooth take/keep reach. */
+    /** The caregiver beside the young now, within this young's smooth take/keep reach and perceived (or briefly remembered). */
     private YukkuriEntity presentCaregiver() {
         var e = entity();
         double m = maturity(e), far = band(e).far();
@@ -318,17 +333,27 @@ final class FamilyTether {
         if (leashParent != null) {
             if (e.family().expectsCare(leashParent) && o.level().getEntity(leashParent) instanceof YukkuriEntity kept
                     && kept.isAlive() && e.life().canRecognize(kept) && !exiledCaregiver(e, kept)
-                    && present(kept) && e.distanceToSqr(kept) <= square(keep)) return kept;
+                    && present(kept) && perceivedForTether(e, kept) && e.distanceToSqr(kept) <= square(keep)) return kept;
         }
         YukkuriEntity best = null;
         double nearest = square(take);
         for (var id : e.family().caregiverIds()) {
             if (id == null || !(o.level().getEntity(id) instanceof YukkuriEntity parent) || !parent.isAlive()) continue;
-            if (!e.life().canRecognize(parent) || exiledCaregiver(e, parent) || !present(parent)) continue;
+            if (!e.life().canRecognize(parent) || exiledCaregiver(e, parent) || !present(parent) || !perceivedForTether(e, parent)) continue;
             double at = e.distanceToSqr(parent);
             if (at < nearest) { best = parent; nearest = at; }
         }
         return best;
+    }
+
+    /** Seen, heard speaking, near in the same space, or seen within the brief occlusion grace (no omniscient hold through hills). */
+    private boolean perceivedForTether(YukkuriEntity e, YukkuriEntity parent) {
+        if (FamilySeparation.near(e, parent) || Senses.sees(e, parent)) return true;
+        if (parent.speaking() && Senses.hears(e, parent.getEyePosition(), null, Cue.FAMILY_CALL)) return true;
+        var memory = e.component(YukkuriComponents.COMPANION_MEMORY);
+        var entry = memory.entry(parent.getUUID());
+        return memory.local(entry) && !memory.vacant(parent.getUUID())
+                && entry.age(o.level().getGameTime()) <= HeadcountMath.grace(e.life().personality().intelligence());
     }
 
     private static boolean exiledCaregiver(YukkuriEntity young, YukkuriEntity parent) {
@@ -353,13 +378,15 @@ final class FamilyTether {
                 || parent.habitat().movingHome() || parent.outing().onOuting();
     }
 
-    /** The last anchor for a family without a nest: a caregiver at home, even asleep. */
+    /** The last anchor for a family without a nest: a caregiver at home near the young, even asleep. */
     private YukkuriEntity homeCaregiver() {
         var e = entity();
         for (var id : e.family().caregiverIds())
             if (id != null && o.level().getEntity(id) instanceof YukkuriEntity parent && parent.isAlive()
                     && e.life().canRecognize(parent) && !exiledCaregiver(e, parent)
-                    && parent.family().atHome()) return parent;
+                    && parent.family().atHome()
+                    && (FamilySeparation.near(e, parent) || e.distanceToSqr(parent) <= square(FamilyTetherMath.KEEP_MAX) && Senses.sees(e, parent)))
+                return parent;
         return null;
     }
 
@@ -371,9 +398,10 @@ final class FamilyTether {
         var e = entity();
         if (e.family().adult()) return;
         if (e.isPassenger() || e.isInWaterOrBubble()) settleSpot = null;
-        else if (settleSpot == null && e.onGround() && !e.family().awaitingLanding()) settleSpot = e.blockPosition();
+        else if (settleSpot == null && e.onGround() && !e.family().awaitingLanding() && !o.isLost() && !e.mind().seekingCompany()
+                && presentCaregiver() != null) settleSpot = e.blockPosition();
         if (e.tickCount % 20 != 0) return;
-        if (settleSpot != null && (!dependent() || leftSpot(settleSpot))) settleSpot = null;
+        if (settleSpot != null && (!dependent() || leftSpot(settleSpot) || o.isLost() || e.mind().seekingCompany())) settleSpot = null;
         watchDeparture();
         seenLeaving.removeIf(id -> !(o.level().getEntity(id) instanceof YukkuriEntity parent) || !parent.isAlive() || !awayAlone(parent));
         if (e.isPassenger() || e.life().isSleeping() || e.isPanicking()) return;

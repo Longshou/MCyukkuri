@@ -521,11 +521,16 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
         for (int i = 0; i <= samples; i++) {
             var body = walker.getBoundingBox().move(from.lerp(to, (double) i / samples).subtract(walker.position())).deflate(.005);
             for (var cell : BlockPos.betweenClosed(Mth.floor(body.minX), walker.getBlockY(), Mth.floor(body.minZ),
-                    Mth.floor(body.maxX), walker.getBlockY(), Mth.floor(body.maxZ)))
-                if (seen.add(cell.asLong()) && (walker.getPathfindingMalus(WalkNodeEvaluator.getPathTypeStatic(walker, cell)) != 0
+                    Mth.floor(body.maxX), walker.getBlockY(), Mth.floor(body.maxZ))) {
+                if (!seen.add(cell.asLong())) continue;
+                var type = WalkNodeEvaluator.getPathTypeStatic(walker, cell);
+                // Level shortcuts must never step across empty air over a drop (PathType.OPEN has malus 0 in vanilla).
+                if (type == PathType.OPEN
+                        || walker.getPathfindingMalus(type) != 0
                         && !walker.level().getBlockState(cell).is(net.minecraft.world.level.block.Blocks.SWEET_BERRY_BUSH)
                         || home && !TravelRange.babyDestination(walker, cell) || dry && WeatherReaction.rainAt(walker, cell)
-                        || GroupPits.inCells(pit, cell) || GroupPits.inCells(puddles, cell))) return false;
+                        || GroupPits.inCells(pit, cell) || GroupPits.inCells(puddles, cell)) return false;
+            }
         }
         return true;
     }
@@ -659,14 +664,27 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                         && type == PathType.WALKABLE) type = PathType.DANGER_OTHER;
                 return type;
             }
+            private boolean deepDrop(BlockPos cell, int maxDrop) {
+                if (!level.getBlockState(cell).getCollisionShape(level, cell).isEmpty() || !level.getFluidState(cell).isEmpty()) return false;
+                for (int d = 1; d <= maxDrop; d++) {
+                    var below = cell.below(d);
+                    if (!level.hasChunkAt(below)) return false;
+                    if (!level.getBlockState(below).getCollisionShape(level, below).isEmpty() || !level.getFluidState(below).isEmpty()) return false;
+                }
+                return true;
+            }
             @Override public int getNeighbors(Node[] neighbors,Node node){
                 int count=super.getNeighbors(neighbors,node);
                 var from=new Vec3(node.x+entityWidth*.5,node.y,node.z+entityDepth*.5);
                 // An actor already in the dip (or desperate for food) can walk across its floor to an exit; otherwise a route outside cannot enter.
                 boolean outsidePit = !pitAsDanger && !avoidedPit.isEmpty() && !GroupPits.inCells(avoidedPit, BlockPos.containing(from));
+                int maxDrop = Math.max(1, mob.getMaxFallDistance());
                 int kept=0;
                 for(int i=0;i<count;i++){
                     var next=neighbors[i];
+                    if (next.x != node.x && next.z != node.z
+                            && (deepDrop(new BlockPos(next.x, node.y, node.z), maxDrop)
+                                    || deepDrop(new BlockPos(node.x, node.y, next.z), maxDrop))) continue;
                     var to=new Vec3(next.x+entityWidth*.5,next.y,next.z+entityDepth*.5);
                     if((!outsidePit || !GroupPits.inCells(avoidedPit, BlockPos.containing(to)))
                             &&!crossesObstacle(from,to,planningObstacle)
