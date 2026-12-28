@@ -16,6 +16,7 @@ import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.pet.CommandMath;
 import io.github.longshou.mcyukkuri.pet.rules.HouseRule;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath;
+import io.github.longshou.mcyukkuri.settlement.EgressPolicy;
 import io.github.longshou.mcyukkuri.settlement.GroupPits;
 import io.github.longshou.mcyukkuri.social.BondLevels;
 import io.github.longshou.mcyukkuri.social.Bonds;
@@ -502,7 +503,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                 || crossesObstacle(from, to, walkingQuery.obstacle()) || blocksLevelStep(from, to, 0.12) || !SurfaceApproach.clearWay(walker, from, to)) return false;
         boolean home = TravelRange.keepBabyHome(walker), dry = WeatherReaction.keepDry(walker);
         var pit = GroupPits.avoidedCells(walker);
-        if (GroupPits.inCells(pit, walker.blockPosition()) || GroupPits.crossPit(walker.life().nutrition(), walker.forage().fruitlessSearch())) pit = List.of();
+        if (GroupPits.inCells(pit, walker.blockPosition()) || EgressPolicy.crossPit(walker.life().nutrition(), walker.forage().fruitlessSearch())) pit = List.of();
         var puddles = UrinePuddles.seenCells(walker);
         var seen = new LongOpenHashSet();
         int samples = Math.max(1, Mth.ceil(from.distanceTo(to) / .5));
@@ -564,7 +565,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
                         && (planGoal == null || !TravelRange.toBed(animal, planGoal));
                 setCanPassDoors(!(mob instanceof YukkuriEntity animal && TravelRange.staysBehindDoors(animal)));
                 avoidedPit = mob instanceof YukkuriEntity animal ? GroupPits.avoidedCells(animal) : List.of();
-                pitAsDanger = mob instanceof YukkuriEntity animal && GroupPits.crossPit(animal.life().nutrition(), animal.forage().fruitlessSearch());
+                pitAsDanger = mob instanceof YukkuriEntity animal && EgressPolicy.crossPit(animal.life().nutrition(), animal.forage().fruitlessSearch());
                 avoidedPuddles = mob instanceof YukkuriEntity animal ? UrinePuddles.seenCells(animal) : List.of();
             }
             @Override public void done() {

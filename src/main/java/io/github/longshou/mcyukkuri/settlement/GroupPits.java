@@ -3,7 +3,6 @@ import io.github.longshou.mcyukkuri.body.DetachedItems;
 
 import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.life.HungerDrive;
 import io.github.longshou.mcyukkuri.life.Poops;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.perception.Senses;
@@ -45,11 +44,6 @@ public final class GroupPits {
     /** The standing cells of the group's pit, or empty when the group has none. */
     public static List<BlockPos> cells(ServerLevel level, SettlementData.Group group) {
         return cells(level, group, true);
-    }
-
-    /** Desperate walkers (urgent hunger or an exhausted food search) may cross a group pit at high cost instead of starving behind it. */
-    public static boolean crossPit(float nutrition, boolean fruitless) {
-        return nutrition < HungerDrive.URGENT || fruitless;
     }
 
     /** Known pit floor and dip columns for member paths. The pit slave also performs the cleaning duty. */
