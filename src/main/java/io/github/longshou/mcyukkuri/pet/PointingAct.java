@@ -155,8 +155,10 @@ final class PointingAct {
         }
         hiddenSince = -1;
         var aim = hand().aimed();
-        if (now() >= glanceEnds || glance == Glance.ALONG && aim == null) {
-            glance = PointingManner.next(glance, reader(), aim == null ? 1 : roll());
+        // A finger that points at where it already stands gives it nothing to look round for.
+        boolean elsewhere = aim != null && pet.distanceToSqr(aim) > 2.25;
+        if (now() >= glanceEnds || glance == Glance.ALONG && !elsewhere) {
+            glance = PointingManner.next(glance, reader(), elsewhere ? roll() : 1);
             glanceEnds = now() + PointingManner.glanceTicks(glance, reader(), roll());
         }
         switch (glance) {

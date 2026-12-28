@@ -4588,11 +4588,11 @@ _hp_cmds = [
     (1035, _look_op('hp_untaught', 1.7, 3.6)),
     (1110, f'yukkuri scenario care_click {sel("hp_untaught")} hand_end'),
     (1130, f'yukkuri scenario care_click {sel("hp_untaught")} owner_sweet_candy'),
-    # Phase 3: a small simple one takes the finger for something to sniff at; then it lies in one hand, the grown one in two, both are squeezed.
+    # Phase 3: a small simple one takes the finger for something to sniff at (the finger rests close by, so its owner sees it do so); then it lies in one hand, the grown one in two, both are squeezed.
     (1230, f'yukkuri scenario owner_at {sel("hp_baby")} watch'),
     (1255, f'yukkuri scenario care_click {sel("hp_baby")} cmd_point'),
-    *_sweep(1263, 'hp_baby', (1.4, 2.8), (-1.2, 2.8), (1.1, 3.2), (-.9, 3)),
-    (1315, _look_op('hp_baby', 1.3, 2.8)),
+    *_sweep(1263, 'hp_baby', (1.4, 2.8), (-1.2, 2.8), (1.1, 2.4), (-.9, 2)),
+    (1315, _look_op('hp_baby', .9, 1.6)),
     (1460, f'yukkuri scenario care_click {sel("hp_baby")} hand_end'),
     (1490, f'yukkuri scenario care_click {sel("hp_baby")} lift'),
     (1590, f'yukkuri scenario care_click {sel("hp_baby")} grip'),
