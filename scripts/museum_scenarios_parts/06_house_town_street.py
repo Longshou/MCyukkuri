@@ -232,7 +232,7 @@ _practice_scene(
     DAY, (0, 12, 180, 15),
     [r'\[skill\][^\n]* practice ability=FOOD_GUARD source=daily points=8 -> 9',
      r'\[lesson\] marisa [^\n]*bowl skipped for loose food',
-     r'"sem":"joy\.(?:lesson_learned|skill_shine)"[^\n]*"shown":true'],
+     r'\[presentation\][^\n]* play semantic=joy\.(?:lesson_learned|skill_shine)\b[^\n]* shown=true'],
     nutrition=48)
 
 
