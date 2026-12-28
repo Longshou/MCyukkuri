@@ -145,14 +145,15 @@ public final class ForageGoal extends DriveGoal {
     }
     /** Rain risk cost for heading to {@code at}: 0 when dry, finite when hungry/bold enough for the hop, Infinity otherwise. */
     static double rainCost(YukkuriEntity entity, BlockPos at) {
-        if (!(entity.level() instanceof ServerLevel level) || !level.isRaining() || !Sky.rainOnStand(entity, at)) return 0.0;
+        if (!(entity.level() instanceof ServerLevel level) || !level.isRaining() || !Sky.wetsStand(entity, at)) return 0.0;
         if (entity.status().reactions().weather().running()) return Double.POSITIVE_INFINITY;
         float n = entity.life().nutrition(), hp = entity.body().healthRatio();
         boolean storm = level.isThundering();
         int dash = RainShelter.dashMaxRange(n, hp, storm);
         if (dash <= 0 || entity.life().wetness() >= RainShelter.dashWetLimit(n, hp, storm)) return Double.POSITIVE_INFINITY;
         double dist = Math.sqrt(entity.blockPosition().distSqr(at));
-        return RainShelter.forageRainCost(n, entity.life().wetness(), hp, entity.life().personality().boldness(), storm, dist);
+        return RainShelter.forageRainCost(n, entity.life().wetness(), hp, entity.life().personality().boldness(), storm, dist,
+                entity.life().rainWetGain());
     }
     /** A remembered food place passes the same danger, cold, rain-cost and young-range checks as a seen one. */
     private boolean allowedKnown(BlockPos spot) {
