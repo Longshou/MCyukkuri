@@ -7,10 +7,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.sun.management.ThreadMXBean;
+import io.github.longshou.mcyukkuri.pose.Belly;
 import io.github.longshou.mcyukkuri.pose.RaincoatShell;
 import io.github.longshou.mcyukkuri.pose.Skin;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.lang.management.ManagementFactory;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -150,13 +153,16 @@ class RaincoatPerfBenchmarkTest {
 
         var shells = new RaincoatShell[MODELS.length];
         var movingVerts = new float[MODELS.length][FRAMES][];
+        var movingPregnantVerts = new float[MODELS.length][FRAMES][];
         var movingRoots = new Matrix4f[MODELS.length][FRAMES];
         var stillVerts = new float[MODELS.length][];
         var movingBones = new Matrix4f[MODELS.length][FRAMES][];
         var stillBones = new Matrix4f[MODELS.length][];
         var stillRoots = new Matrix4f[MODELS.length];
+        var bellies = new Belly[MODELS.length];
         for (int m = 0; m < MODELS.length; m++) {
             String id = MODELS[m];
+            bellies[m] = Belly.of(id);
             var model = read("yukkuri/" + id + ".json");
             var req = new JsonObject();
             req.add("model", model);
@@ -174,6 +180,21 @@ class RaincoatPerfBenchmarkTest {
             stillBones[m] = bones(idle);
             stillRoots[m] = readMat(idle.data().getAsJsonArray("world").get(root).getAsJsonArray());
             shells[m] = new RaincoatShell(rest(model), 8, coatParts(model, living.getAsJsonObject(id).getAsJsonArray("accessory_prefixes")), bindings(model));
+            float[] restMesh = rest(model);
+            var layers = new Belly.Layer[restMesh.length / 8];
+            java.util.Arrays.fill(layers, Belly.Layer.WORN);
+            for (var raw : model.getAsJsonArray("parts")) {
+                var p = raw.getAsJsonObject();
+                String name = p.get("name").getAsString();
+                Belly.Layer layer = name.endsWith("_body_surface") ? Belly.Layer.SKIN
+                        : Belly.rearMark(name) ? Belly.Layer.MARK
+                        : name.startsWith("face_") ? Belly.Layer.FACE : Belly.Layer.WORN;
+                int s = p.get("start").getAsInt(), c = p.get("count").getAsInt();
+                java.util.Arrays.fill(layers, s, s + c, layer);
+            }
+            var pt = new Vector3f();
+            var rp0 = new Vector3f();
+            var rootInv = new Matrix4f();
             for (int f = 0; f < FRAMES; f++) {
                 var drawReq = new JsonObject();
                 drawReq.addProperty("action", "waddle");
@@ -184,6 +205,16 @@ class RaincoatPerfBenchmarkTest {
                 movingVerts[m][f] = d.vertices();
                 movingBones[m][f] = bones(d);
                 movingRoots[m][f] = readMat(d.data().getAsJsonArray("world").get(root).getAsJsonArray());
+                float[] pv = movingVerts[m][f].clone();
+                rootInv.set(movingRoots[m][f]).invert();
+                for (int v = 0; v < layers.length; v++) {
+                    int k = v * 8;
+                    pt.set(pv[k], pv[k + 1], pv[k + 2]);
+                    rp0.set(restMesh[k], restMesh[k + 1], restMesh[k + 2]);
+                    bellies[m].swell(pt, rp0, movingRoots[m][f], rootInv, 0.8f, 0f, layers[v], null);
+                    pv[k] = pt.x; pv[k + 1] = pt.y; pv[k + 2] = pt.z;
+                }
+                movingPregnantVerts[m][f] = pv;
             }
         }
 
@@ -212,17 +243,49 @@ class RaincoatPerfBenchmarkTest {
         }
 
         // 1. Moving near (every body re-wraps every frame)
+        var tmx = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        long tid = Thread.currentThread().threadId();
+        boolean trackAlloc = tmx.isThreadAllocatedMemorySupported();
+        long a0 = trackAlloc ? tmx.getThreadAllocatedBytes(tid) : 0;
         long t0 = System.nanoTime();
         for (int it = 0; it < ITERS; it++) {
             for (int b = 0; b < BODIES; b++) {
                 int m = b % MODELS.length, f = (it + b) % FRAMES;
                 float[] vs = movingVerts[m][f];
+                shells[m].pregnant(null, 0f, 0f);
                 shells[m].bones(movingBones[m][f]);
-                shells[m].buildInto((v, out) -> out.set(vs[v * 8], vs[v * 8 + 1], vs[v * 8 + 2]), movingRoots[m][f], idx -> true, false, snaps[b]);
+                assertTrue(shells[m].buildInto((v, out) -> out.set(vs[v * 8], vs[v * 8 + 1], vs[v * 8 + 2]), movingRoots[m][f], idx -> true, false, snaps[b]));
                 sink += snaps[b].quadLength;
             }
         }
         long movingNs = System.nanoTime() - t0;
+        long movingBytes = trackAlloc ? tmx.getThreadAllocatedBytes(tid) - a0 : -1;
+
+        // 1b. Moving near, pregnant (belly=0.8)
+        for (int i = 0; i < 60; i++) {
+            int m = i % MODELS.length, f = i % FRAMES;
+            float[] vs = movingPregnantVerts[m][f];
+            shells[m].pregnant(bellies[m], 0.8f, 0f);
+            shells[m].bones(movingBones[m][f]);
+            boolean ok = shells[m].buildInto((v, out) -> out.set(vs[v * 8], vs[v * 8 + 1], vs[v * 8 + 2]), movingRoots[m][f], idx -> true, false, snaps[i % BODIES]);
+            assertTrue(ok, "pregnant build failed for model=" + MODELS[m] + " frame=" + f);
+            sink += snaps[i % BODIES].quadLength;
+        }
+        a0 = trackAlloc ? tmx.getThreadAllocatedBytes(tid) : 0;
+        t0 = System.nanoTime();
+        for (int it = 0; it < ITERS; it++) {
+            for (int b = 0; b < BODIES; b++) {
+                int m = b % MODELS.length, f = (it + b) % FRAMES;
+                float[] vs = movingPregnantVerts[m][f];
+                shells[m].pregnant(bellies[m], 0.8f, 0f);
+                shells[m].bones(movingBones[m][f]);
+                assertTrue(shells[m].buildInto((v, out) -> out.set(vs[v * 8], vs[v * 8 + 1], vs[v * 8 + 2]), movingRoots[m][f], idx -> true, false, snaps[b]));
+                sink += snaps[b].quadLength;
+            }
+        }
+        long pregNs = System.nanoTime() - t0;
+        long pregBytes = trackAlloc ? tmx.getThreadAllocatedBytes(tid) - a0 : -1;
+        for (var shell : shells) shell.pregnant(null, 0f, 0f);
 
         // 2. Still near (exact bone-key cache hit)
         for (int b = 0; b < BODIES; b++) {
@@ -267,8 +330,9 @@ class RaincoatPerfBenchmarkTest {
         }
         long farNs = System.nanoTime() - t0;
 
-        System.out.printf("RAINCOAT BENCH moving=%.1f us/body (30=%.2f ms/frame) still=%.2f us/body (30=%.3f ms/frame) far=%.1f us/body (30=%.2f ms/frame) quads=%d verts=%d sink=%d%n",
-                movingNs / 1000.0 / (ITERS * BODIES), movingNs / 1e6 / ITERS,
+        System.out.printf("RAINCOAT BENCH moving=%.1f us/body (30=%.2f ms/frame, %.0f B/body) pregnant=%.1f us/body (30=%.2f ms/frame, %.0f B/body) still=%.2f us/body (30=%.3f ms/frame) far=%.1f us/body (30=%.2f ms/frame) quads=%d verts=%d sink=%d%n",
+                movingNs / 1000.0 / (ITERS * BODIES), movingNs / 1e6 / ITERS, movingBytes < 0 ? -1.0 : movingBytes / (double) (ITERS * BODIES),
+                pregNs / 1000.0 / (ITERS * BODIES), pregNs / 1e6 / ITERS, pregBytes < 0 ? -1.0 : pregBytes / (double) (ITERS * BODIES),
                 stillNs / 1000.0 / (ITERS * BODIES), stillNs / 1e6 / ITERS,
                 farNs / 1000.0 / (ITERS * BODIES), farNs / 1e6 / ITERS,
                 snaps[0].quadLength / RaincoatShell.QUAD, snaps[0].quadLength / 8, sink);

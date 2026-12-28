@@ -346,8 +346,12 @@ public final class PetCare {
         if (!raincoatBirthAsking()) { nextUncoatAt = 0; return; }
         long now = animal.level().getGameTime();
         if (now < nextUncoatAt) return;
-        nextUncoatAt = now + RaincoatRules.askEvery(animal.life().personality().temperament());
+        nextUncoatAt = RaincoatRules.nextUncoatAt(now, animal.life().personality().temperament());
         requests.askUncoat();
+    }
+    /** Called when an ignored UNCOAT plea expires so it waits one repeat interval before reopening. */
+    void delayUncoat() {
+        nextUncoatAt = Math.max(nextUncoatAt, RaincoatRules.nextUncoatAt(animal.level().getGameTime(), animal.life().personality().temperament()));
     }
 
     private int today() { return (int)(animal.level().getGameTime() / DAY); }

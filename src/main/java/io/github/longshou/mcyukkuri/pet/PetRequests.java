@@ -169,11 +169,14 @@ public final class PetRequests {
         if (kind != null) start(kind, owner);
     }
 
+    private static boolean isCasual(Kind kind) {
+        return kind == Kind.NUZZLE || kind == Kind.PLAY || kind == Kind.SNACK || kind == Kind.WALK;
+    }
     // the request itself
-    private void start(Kind kind, Player owner) {
+    private boolean start(Kind kind, Player owner) {
         // One outcome per ask: the request exists only with its voice. A voice the body's own face refused leaves nothing behind (no
         // budget spent, no cooldown), and the next look tries again.
-        if (!voice(kind)) return;
+        if (!voice(kind)) return false;
         pending = kind; left = LIFETIME; lastAt = animal.level().getGameTime(); today++; walked = 0;
         baseAffection = animal.dailyLife().affectionNeed(); baseBoredom = animal.dailyLife().boredom();
         if (kind == Kind.WARM) animal.mind().felt(EmotionEvent.CHILLED);
@@ -183,6 +186,7 @@ public final class PetRequests {
         }
         GameplayLog.event(animal,"request","started kind={} owner={} today={} nutrition={} affectionNeed={} boredom={} dryness={}",
                 kind,owner.getUUID(),today,animal.life().nutrition(),baseAffection,baseBoredom,animal.life().dryness());
+        return true;
     }
     /** Action, face, speech and the icon card of the request (also repeated by "ask"); false when the face was refused and nothing was shown. */
     private boolean voice(Kind kind) {
@@ -354,6 +358,7 @@ public final class PetRequests {
         clear();
         expiredNeeds |= 1 << kind.ordinal();
         var pet = animal.pet();
+        if (kind == Kind.UNCOAT) pet.care().delayUncoat();
         pet.addStress(1);
         var nearbyOwner=ownerNear();
         if (nearbyOwner == null) {
@@ -370,9 +375,11 @@ public final class PetRequests {
     }
 
     /**
-     * Urgent pre-birth plea while wearing a raincoat: follows pauses (busy/rules/lessons/sleep/panic) and never
-     * overwrites another open request; counts toward daily totals via {@link #start(Kind, Player)}. Because live birth
-     * is imminent, opening skips the casual {@link #COOLDOWN} and {@link #PER_DAY}/{@link #PER_OWNER} caps.
+     * Urgent pre-birth plea while wearing a raincoat: follows pauses (busy/rules/lessons/sleep/panic),
+     * preempts an open casual request without counting it ignored, leaves other urgent requests intact,
+     * and repeats its voice without resetting lifetime so an ignored plea expires like other requests.
+     * Counts toward daily totals via {@link #start(Kind, Player)}; opening skips the casual {@link #COOLDOWN}
+     * and {@link #PER_DAY}/{@link #PER_OWNER} caps.
      */
     public void askUncoat() {
         var pet = animal.pet();
@@ -381,14 +388,22 @@ public final class PetRequests {
                 || animal.life().isSleeping() || animal.isPanicking()) return;
         var owner = ownerNear();
         if (owner == null) return;
-        if (pending == Kind.UNCOAT) {
-            left = LIFETIME;
-            voice(Kind.UNCOAT);
-            return;
+        switch (RaincoatRules.uncoatAction(pending != null, pending == Kind.UNCOAT, pending != null && isCasual(pending))) {
+            case SKIP -> {}
+            case REPEAT_VOICE -> voice(Kind.UNCOAT);
+            case OPEN -> {
+                if (start(Kind.UNCOAT, owner)) relieved(Kind.UNCOAT);
+            }
+            case PREEMPT -> {
+                var replaced = pending;
+                int remaining = left;
+                if (start(Kind.UNCOAT, owner)) {
+                    relieved(Kind.UNCOAT);
+                    GameplayLog.event(animal, "request", "preempted kind={} by=UNCOAT owner={} remainingTicks={}",
+                            replaced, owner.getUUID(), remaining);
+                }
+            }
         }
-        if (pending != null) return;
-        relieved(Kind.UNCOAT);
-        start(Kind.UNCOAT, owner);
     }
 
     /** "Ask how it is" with a request open: the pet says it again. Returns whether there was one. */

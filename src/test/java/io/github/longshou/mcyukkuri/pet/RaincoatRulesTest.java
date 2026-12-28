@@ -69,4 +69,16 @@ class RaincoatRulesTest {
         assertFalse(RaincoatRules.canMate(false, true));
         assertFalse(RaincoatRules.canMate(true, true));
     }
+
+    @Test void urgentUncoatPreemptsCasualRequestsRepeatsWithoutResetAndDelaysReopen() {
+        assertEquals(RaincoatRules.UncoatAction.OPEN, RaincoatRules.uncoatAction(false, false, false));
+        assertEquals(RaincoatRules.UncoatAction.REPEAT_VOICE, RaincoatRules.uncoatAction(true, true, false));
+        assertEquals(RaincoatRules.UncoatAction.PREEMPT, RaincoatRules.uncoatAction(true, false, true));
+        assertEquals(RaincoatRules.UncoatAction.SKIP, RaincoatRules.uncoatAction(true, false, false));
+        var careful = traits(15, 60, 40, 90, 90);
+        var boldStoic = traits(90, 50, 90, 15, 15);
+        long now = 1200L;
+        assertEquals(now + RaincoatRules.askEvery(careful), RaincoatRules.nextUncoatAt(now, careful));
+        assertTrue(RaincoatRules.nextUncoatAt(now, careful) < RaincoatRules.nextUncoatAt(now, boldStoic));
+    }
 }

@@ -69,6 +69,7 @@ final class RaincoatTailor {
 
     private final Vector3f a = new Vector3f(), b = new Vector3f(), c = new Vector3f(), d = new Vector3f(), e = new Vector3f(), n = new Vector3f();
     private final Vector3f[][] ring = new Vector3f[5][SIDES];
+    private final float[] knotReach = new float[SIDES];
     private static final float[] COS = new float[SIDES], SIN = new float[SIDES];
     private static final float CROSS = (float) Math.sin(2 * Math.PI / SIDES);
     static {
@@ -385,7 +386,7 @@ final class RaincoatTailor {
     void sew(LeashRing.Skin skin, IntPredicate shown, float shift) {
         for (var o : organs) bind(o.angle, o.reach);
         for (var knot : knots) {
-            float[] reach = new float[SIDES];
+            float[] reach = knotReach;
             java.util.Arrays.fill(reach, -Float.MAX_VALUE);
             float angle = (float) Math.PI, around = around(angle);
             for (int v : knot) {

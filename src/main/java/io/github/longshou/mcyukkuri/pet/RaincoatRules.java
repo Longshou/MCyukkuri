@@ -9,6 +9,9 @@ import io.github.longshou.mcyukkuri.social.Temperament;
 public final class RaincoatRules {
     /** Earliest and latest pre-birth leads (ticks before term) at which a wearing mother asks for help. */
     public static final int ASK_LEAD_MIN = 900, ASK_LEAD_SPAN = 900;
+    /** Action taken by an urgent pre-birth coat-removal plea against the pet's currently open request. */
+    public enum UncoatAction { SKIP, REPEAT_VOICE, OPEN, PREEMPT }
+
     /** Shortest and longest intervals (ticks) between repeated pre-birth pleas. */
     public static final int ASK_EVERY_MIN = 160, ASK_EVERY_SPAN = 200;
     /** Minimum crush damage dealt when a live child is born under a raincoat, before clamping to leave 1 HP. */
@@ -42,6 +45,22 @@ public final class RaincoatRules {
     public static int askEvery(Temperament t) {
         double wait = 0.6 * t.patient() + 0.4 * (1.0 - t.attached());
         return ASK_EVERY_MIN + (int) Math.round(ASK_EVERY_SPAN * Math.clamp(wait, 0.0, 1.0));
+    }
+
+    /** Next game tick at which the mother may repeat or reopen her pre-birth coat-removal plea. */
+    public static long nextUncoatAt(long now, Temperament t) {
+        return now + askEvery(t);
+    }
+
+    /**
+     * Decides how an urgent pre-birth plea interacts with an open request: it opens when idle,
+     * preempts a casual request, repeats its voice without resetting lifetime when already open,
+     * and leaves another urgent request intact.
+     */
+    public static UncoatAction uncoatAction(boolean hasPending, boolean pendingUncoat, boolean pendingCasual) {
+        if (!hasPending) return UncoatAction.OPEN;
+        if (pendingUncoat) return UncoatAction.REPEAT_VOICE;
+        return pendingCasual ? UncoatAction.PREEMPT : UncoatAction.SKIP;
     }
 
     /** Whether a mother wearing a raincoat with an active live brood should ask her owner to remove it now. */

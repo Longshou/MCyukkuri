@@ -36,6 +36,8 @@ public final class RaincoatShell {
     public static final int TRIANGLE = 24;
     /** Floats per quad in {@link Snapshot#quads}: 4 corners of (x, y, z, u, v, nx, ny, nz). */
     public static final int QUAD = 32;
+    /** Model units per world block. */
+    public static final float MODEL_UNITS_PER_BLOCK = 16f;
     /** Width and height of the texture sheet the coordinates address (textures/misc/raincoat_wear.png). */
     public static final int SHEET = 256;
     /**
@@ -270,8 +272,9 @@ public final class RaincoatShell {
     /** The belly under the coat: its form, how far it has grown and how it presses. */
     private Belly belly;
     private float grown, contraction;
-    /** The body's own points at rest, and for each corner of the belly the nearest of them. */
-    private final float[] bodyRest, restHeight;
+    /** The body's own points at rest, their straightened pose for this frame (when pregnant), and for each corner of the belly the nearest of them. */
+    private final float[] bodyRest, bodyStraight, restHeight;
+    private float[] bellyOut = new float[0], bellyMoved = new float[0], bellyXs = new float[0], bellyYs = new float[0], bellyZs = new float[0];
     private int[] bellyNearest;
     /** How this frame's body bends what lies on it, and the bones that say so (null: at rest). */
     private final ClothBend bend;
@@ -427,6 +430,7 @@ public final class RaincoatShell {
         bodyPoints = body.stream().distinct().mapToInt(Integer::intValue).toArray();
         mouthPoints = toIntArray(mouth);
         bodyRest = new float[bodyPoints.length * 3];
+        bodyStraight = new float[bodyPoints.length * 3];
         for (int i = 0; i < bodyPoints.length; i++) System.arraycopy(rest, bodyPoints[i] * stride, bodyRest, i * 3, 3);
 
         var sampled = new TreeSet<Integer>();
@@ -582,10 +586,14 @@ public final class RaincoatShell {
         bend.pose(bones);
         float x0 = Float.MAX_VALUE, x1 = -Float.MAX_VALUE, z0 = x0, z1 = x1, y0 = x0, y1 = x1;
         floor = Float.MAX_VALUE;
-        for (int i : bodyPoints) {
-            skin.position(i, p);
+        for (int k = 0; k < bodyPoints.length; k++) {
+            skin.position(bodyPoints[k], p);
             if (p.y < floor) floor = p.y;
             bend.straighten(p);
+            if (grown > 0) {
+                int at = k * 3;
+                bodyStraight[at] = p.x; bodyStraight[at + 1] = p.y; bodyStraight[at + 2] = p.z;
+            }
             if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x;
             if (p.y < y0) y0 = p.y; if (p.y > y1) y1 = p.y;
             if (p.z < z0) z0 = p.z; if (p.z > z1) z1 = p.z;
@@ -645,13 +653,10 @@ public final class RaincoatShell {
             }
         }
         if (grown > 0) {
-            var skinPoints = bellySkin(skin);
-            int count = skinPoints.length / 3;
-            var xs = new float[count]; var ys = new float[count]; var zs = new float[count];
-            for (int i = 0; i < count; i++) { xs[i] = skinPoints[i * 3]; ys[i] = skinPoints[i * 3 + 1]; zs[i] = skinPoints[i * 3 + 2]; }
-            coverBatch(bare, xs, ys, zs, count);
-            coverBatch(flesh, xs, ys, zs, count);
-            coverBatch(ahead, xs, ys, zs, count);
+            int count = bellySkin();
+            coverBatch(bare, bellyXs, bellyYs, bellyZs, count);
+            coverBatch(flesh, bellyXs, bellyYs, bellyZs, count);
+            coverBatch(ahead, bellyXs, bellyYs, bellyZs, count);
         }
         coverBatch(bare, covBareX, covBareY, covBareZ, nBare);
         coverBatch(flesh, covFleshX, covFleshY, covFleshZ, nFlesh);
@@ -714,30 +719,43 @@ public final class RaincoatShell {
         return true;
     }
 
-    /** The corners of the grown belly in the coat's frame, each moved with the body's nearest own point as the pose bends it. */
-    private float[] bellySkin(LeashRing.Skin skin) {
-        float[] out = belly.surface(grown, contraction);
-        if (bellyNearest == null) {
-            float[] corners = belly.surface(0, 0);
-            bellyNearest = new int[corners.length / 3];
-            for (int i = 0; i < bellyNearest.length; i++) {
+    /** Fills {@link #bellyXs}/{@link #bellyYs}/{@link #bellyZs} with the corners of the grown belly in the coat's frame, using the straightened body points already computed in {@link #shape}. */
+    private int bellySkin() {
+        int size = belly.surfaceSize();
+        int count = size / 3;
+        if (bellyOut.length < size) bellyOut = new float[size];
+        if (bellyMoved.length < bodyRest.length) bellyMoved = new float[bodyRest.length];
+        if (bellyXs.length < count) {
+            bellyXs = new float[count];
+            bellyYs = new float[count];
+            bellyZs = new float[count];
+        }
+        if (bellyNearest == null || bellyNearest.length != count) {
+            belly.surfaceInto(0, 0, bellyOut, p, q);
+            bellyNearest = new int[count];
+            for (int i = 0; i < count; i++) {
                 float best = Float.MAX_VALUE;
                 for (int k = 0; k < bodyPoints.length; k++) {
-                    float x = bodyRest[k * 3] - corners[i * 3], y = bodyRest[k * 3 + 1] - corners[i * 3 + 1], z = bodyRest[k * 3 + 2] - corners[i * 3 + 2], far = x * x + y * y + z * z;
+                    float x = bodyRest[k * 3] - bellyOut[i * 3], y = bodyRest[k * 3 + 1] - bellyOut[i * 3 + 1], z = bodyRest[k * 3 + 2] - bellyOut[i * 3 + 2], far = x * x + y * y + z * z;
                     if (far < best) { best = far; bellyNearest[i] = k; }
                 }
             }
         }
-        var moved = new float[bodyRest.length];
+        belly.surfaceInto(grown, contraction, bellyOut, p, q);
         for (int k = 0; k < bodyPoints.length; k++) {
-            skin.position(bodyPoints[k], p);
-            bend.straighten(p);
-            belly.swell(q.set(bodyRest[k * 3], bodyRest[k * 3 + 1], bodyRest[k * 3 + 2]), grown, contraction, Belly.Layer.SKIN);
-            p.sub(q);
-            moved[k * 3] = p.x; moved[k * 3 + 1] = p.y; moved[k * 3 + 2] = p.z;
+            int at = k * 3;
+            belly.swell(q.set(bodyRest[at], bodyRest[at + 1], bodyRest[at + 2]), grown, contraction, Belly.Layer.SKIN, p);
+            bellyMoved[at] = bodyStraight[at] - q.x;
+            bellyMoved[at + 1] = bodyStraight[at + 1] - q.y;
+            bellyMoved[at + 2] = bodyStraight[at + 2] - q.z;
         }
-        for (int i = 0; i < bellyNearest.length; i++) for (int c = 0; c < 3; c++) out[i * 3 + c] += moved[bellyNearest[i] * 3 + c];
-        return out;
+        for (int i = 0; i < count; i++) {
+            int at = i * 3, near = bellyNearest[i] * 3;
+            bellyXs[i] = bellyOut[at] + bellyMoved[near];
+            bellyYs[i] = bellyOut[at + 1] + bellyMoved[near + 1];
+            bellyZs[i] = bellyOut[at + 2] + bellyMoved[near + 2];
+        }
+        return count;
     }
 
     /** Updates {@code planes[0..NORMALS-1]} over {@code count} root-space points with register-hoisted, contiguous loops. */
@@ -1189,9 +1207,39 @@ public final class RaincoatShell {
             return true;
         }
     }
+    /**
+     * Whether a camera-relative block-space model transform moved (blocks) or turned since the previous frame,
+     * subtracting camera coordinates in double before narrowing to float so large world positions stay stable.
+     */
+    public static boolean hasMoved(Matrix4f prevLocal, double prevCamX, double prevCamY, double prevCamZ,
+                                   Matrix4f nowLocal, double nowCamX, double nowCamY, double nowCamZ) {
+        float dx = nowLocal.m30() - prevLocal.m30() + (float) (nowCamX - prevCamX);
+        float dy = nowLocal.m31() - prevLocal.m31() + (float) (nowCamY - prevCamY);
+        float dz = nowLocal.m32() - prevLocal.m32() + (float) (nowCamZ - prevCamZ);
+        return Math.abs(dx) + Math.abs(dy) + Math.abs(dz) > .002f
+                || Math.abs(nowLocal.m00() - prevLocal.m00()) + Math.abs(nowLocal.m02() - prevLocal.m02()) + Math.abs(nowLocal.m11() - prevLocal.m11()) > .0004f;
+    }
+
+    /**
+     * Transform from the previous frame's model space to the current frame's model space, in model units (16 per block).
+     * Camera positions are subtracted in double before narrowing to float.
+     */
+    public static void worldDelta(Matrix4f prevLocal, double prevCamX, double prevCamY, double prevCamZ,
+                                  Matrix4f nowLocal, double nowCamX, double nowCamY, double nowCamZ,
+                                  Matrix4f out, Matrix4f scratch) {
+        scratch.set(prevLocal);
+        scratch.m30(scratch.m30() + (float) (prevCamX - nowCamX));
+        scratch.m31(scratch.m31() + (float) (prevCamY - nowCamY));
+        scratch.m32(scratch.m32() + (float) (prevCamZ - nowCamZ));
+        out.set(nowLocal).invert().mul(scratch);
+        out.m30(out.m30() * MODEL_UNITS_PER_BLOCK);
+        out.m31(out.m31() * MODEL_UNITS_PER_BLOCK);
+        out.m32(out.m32() * MODEL_UNITS_PER_BLOCK);
+    }
+
     private static final int SECTORS = 12;
-    /** How quickly the hem comes after the body (radians a second), its damping, the share of the body's movement it feels, how far it lags at most, and the frame gap after which it starts anew. */
-    private static final float SWING = 15, SWING_DAMP = .85f, SWING_FELT = .55f, SWING_MOST = .75f, SWING_GAP = .3f;
+    /** How quickly the hem comes after the body (radians a second), its damping, the share of the body's movement it feels (scaled to match the approved restrained film), how far it lags at most, and the frame gap after which it starts anew. */
+    private static final float SWING = 15, SWING_DAMP = .85f, SWING_FELT = .08f, SWING_MOST = .30f, SWING_GAP = .3f;
     /** How fast a skirt in the air falls in and one set down spreads again, and how much of its width it then has left. */
     private static final float TUCK_RATE = 7, TUCKED = .2f;
     private float tuck;

@@ -122,14 +122,15 @@ public final class Belly {
         }
         throw new IllegalStateException();
     }
-    /** The corners of the grown belly's skin, both sides, in the frame of the root bone (x, y, z each). */
-    float[] surface(float belly,float contraction){
-        var out=new float[HEAD*rest[0].length*6];var p=new Vector3f();int at=0;
+    /** Number of floats written by {@link #surfaceInto}. */
+    int surfaceSize(){return HEAD*rest[0].length*6;}
+    /** Writes the corners of the grown belly's skin, both sides, in the frame of the root bone (x, y, z each) into {@code out}. */
+    void surfaceInto(float belly,float contraction,float[] out,Vector3f p,Vector3f way){
+        int at=0;
         for(int r=0;r<HEAD;r++)for(var corner:rest[r]){
-            swell(p.set(corner),belly,contraction,Layer.SKIN);
+            swell(p.set(corner),belly,contraction,Layer.SKIN,way);
             for(int side=1;side>=-1;side-=2){out[at++]=side*p.x;out[at++]=p.y;out[at++]=p.z;}
         }
-        return out;
     }
     /** How high the crown of the head stands. */
     public float height(float belly){return height+(grownHeight-height)*Math.clamp(belly,0,1);}
@@ -146,14 +147,17 @@ public final class Belly {
     public Vector3f outlet(float belly,float contraction){var p=new Vector3f(outlet);swell(p,belly,contraction,Layer.SKIN);return p;}
 
     /** Move a point of the unposed body to its place on this belly. */
-    public void swell(Vector3f point,float belly,float contraction,Layer layer){swell(point,point,belly,contraction,layer);}
+    public void swell(Vector3f point,float belly,float contraction,Layer layer){swell(point,point,belly,contraction,layer,new Vector3f());}
+    /** Scratch-reusing variant of {@link #swell(Vector3f, float, float, Layer)}. */
+    void swell(Vector3f point,float belly,float contraction,Layer layer,Vector3f way){swell(point,point,belly,contraction,layer,way);}
     /** The same for a point the pose has moved within the root frame; {@code rest} is where the unposed body has it (may be the point itself). */
-    public void swell(Vector3f point,Vector3f rest,float belly,float contraction,Layer layer){
+    public void swell(Vector3f point,Vector3f rest,float belly,float contraction,Layer layer){swell(point,rest,belly,contraction,layer,new Vector3f());}
+    private void swell(Vector3f point,Vector3f rest,float belly,float contraction,Layer layer,Vector3f way){
         if(belly<=0)return;
         float t=Math.min(belly,1);
         if(layer==Layer.WORN||layer==Layer.FACE){worn(point,t,contraction);return;}
         float x=point.x,y=point.y,z=point.z,dx=x-rest.x,dy=y-rest.y,dz=z-rest.z;
-        var way=layer==Layer.MARK?new Vector3f(0,rest.y,rest.z):new Vector3f(rest);
+        if(layer==Layer.MARK)way.set(0,rest.y,rest.z);else way.set(rest);
         float with=way(way);
         if(layer==Layer.MARK){point.set(x*(1+MARK_GROW*t),y+t*way.y-press(t,contraction)*with,z+t*(way.z+MARK_OFF));return;}
         // What the pose adds goes along with the head as much as the skin there does.

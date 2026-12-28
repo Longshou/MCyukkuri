@@ -612,17 +612,24 @@ public final class YukkuriModel {
         float puffAmount, belly, contraction, hatShare, hatCarryX, hatCarryY, hatCarryZ, retention;
         Object bowing, patches;
         double buildTime = Double.NaN, nextRefresh = Double.NaN, swingTime;
-        /** The hem's lag behind this body, and where the body stood in the world when it was last drawn. */
+        /** The hem's lag behind this body, and the camera-relative block-space transform + double camera origin from the last draw. */
         final RaincoatShell.Swing swing = new RaincoatShell.Swing();
-        final Matrix4f place = new Matrix4f(), delta = new Matrix4f();
-        boolean hangs;
+        final Matrix4f local = new Matrix4f(), delta = new Matrix4f(), deltaScratch = new Matrix4f();
+        double camX, camY, camZ;
+        boolean hasPlace, hangs;
 
-        /** Whether the body as a whole has travelled or turned since then, by what could be seen. */
-        boolean moved(Matrix4f now) {
-            return Math.abs(now.m30() - place.m30()) + Math.abs(now.m31() - place.m31()) + Math.abs(now.m32() - place.m32()) > .002f
-                    || Math.abs(now.m00() - place.m00()) + Math.abs(now.m02() - place.m02()) + Math.abs(now.m11() - place.m11()) > .0004f;
+        /** Whether the body as a whole has travelled or turned since the last draw. */
+        boolean moved(Matrix4f nowLocal, double nowCamX, double nowCamY, double nowCamZ) {
+            return !hasPlace || RaincoatShell.hasMoved(local, camX, camY, camZ, nowLocal, nowCamX, nowCamY, nowCamZ);
         }
-        Matrix4f swingDelta(Matrix4f now) { return delta.set(now).invert().mul(place); }
+        Matrix4f swingDelta(Matrix4f nowLocal, double nowCamX, double nowCamY, double nowCamZ) {
+            if (!hasPlace) return null;
+            RaincoatShell.worldDelta(local, camX, camY, camZ, nowLocal, nowCamX, nowCamY, nowCamZ, delta, deltaScratch);
+            return delta;
+        }
+        void storePlace(Matrix4f nowLocal, double nowCamX, double nowCamY, double nowCamZ) {
+            local.set(nowLocal); camX = nowCamX; camY = nowCamY; camZ = nowCamZ; hasPlace = true;
+        }
         long lastFrame;
 
         boolean matchesExact(YukkuriModel m, int flags, int hairLoss, float puff, float belly, float contraction,
@@ -715,7 +722,7 @@ public final class YukkuriModel {
     private int[] raincoatBones, raincoatFeatureBones;
     private RaincoatShell.Snapshot activeCoat;
     private final RaincoatShell.Snapshot scratchCoat = new RaincoatShell.Snapshot();
-    private final Matrix4f coatCarry = new Matrix4f(), coatFrame = new Matrix4f();
+    private final Matrix4f coatCarry = new Matrix4f();
     private boolean coated, junkHat;
     /** Per vertex: lies over a swaddle (overWear), lazy. */
     private boolean[] overWearVertices;
@@ -1756,12 +1763,12 @@ public final class YukkuriModel {
         var entry=raincoatFits.get(entity);
         // The hem comes after the body, also where only the whole body travels or turns.
         var eye=Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
-        var place=coatFrame.translation((float)eye.x,(float)eye.y,(float)eye.z).mul(stack.last().pose());
+        var local=stack.last().pose();
         boolean hangs=!entity.onGround()&&!entity.isPassenger();
-        boolean moved=entry!=null&&(entry.moved(place)||entry.hangs!=hangs);
+        boolean moved=entry!=null&&(entry.moved(local,eye.x,eye.y,eye.z)||entry.hangs!=hangs);
         if(entry!=null&&!dynamicDeform&&!moved&&entry.swing.still()&&entry.matchesExact(this,flags,hairLoss,puffAmount,pregnancyBelly,pregnancyContraction,
                 hatShare,hatCarry,retention,bowing,activePatches,raincoatBones,world,raincoatFeatureBones,featureTransforms)){
-            entry.lastFrame=frame;entry.swingTime=now;
+            entry.lastFrame=frame;entry.swingTime=now;entry.storePlace(local,eye.x,eye.y,eye.z);
             entry.snapshot.clearExact();
             activeCoat=entry.snapshot;
             coated=true;
@@ -1780,8 +1787,8 @@ public final class YukkuriModel {
         }
         if(entry==null){entry=new CoatEntry();raincoatFits.put(entity,entry);}
         if(far)entry.swing.reset();
-        else raincoat.swing(entry.swing,entry.swingDelta(place),(float)(now-entry.swingTime),hangs);
-        entry.swingTime=now;entry.hangs=hangs;entry.place.set(place);
+        else raincoat.swing(entry.swing,entry.swingDelta(local,eye.x,eye.y,eye.z),(float)(now-entry.swingTime),hangs);
+        entry.swingTime=now;entry.hangs=hangs;entry.storePlace(local,eye.x,eye.y,eye.z);
         coated=raincoat.buildInto(this::skin,world[rootBone()],
                 index->!hairHidden(parts.get(index),hairLoss)&&(showNativeAcc||!accessoryPart(parts.get(index))),
                 prop,entry.snapshot);

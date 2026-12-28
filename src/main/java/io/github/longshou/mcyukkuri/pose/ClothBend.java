@@ -64,7 +64,8 @@ final class ClothBend {
 
     /** Points {@link #m} from {@link #o} on at the bend for this height, blended only where the ring above bends otherwise. */
     private void at(float[] table, float y) {
-        int last = height.length - 1, k = 0;
+        int last = height.length - 1, k = level;
+        while (k > 0 && y <= height[k]) k--;
         while (k < last - 1 && y > height[k + 1]) k++;
         level = k;
         float share = last == 0 ? 0 : (y - height[k]) / (height[k + 1] - height[k]);

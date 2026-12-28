@@ -7,10 +7,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import io.github.longshou.mcyukkuri.pose.RaincoatShell;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import org.joml.Matrix4f;
 import org.junit.jupiter.api.Test;
 
 /** The raincoat closes over skin and hair on the shipped bodies as they move (user 12-28: no clipping beside the face on the move). */
@@ -131,20 +133,45 @@ class RaincoatFitTest {
         assertEquals(0, apart(still, coat(pose, headwear, "idle", 0, 0f, 0)), 1e-3f, "a coat just put on hangs still");
         float clock = 0, travel = 0, lag = 0;
         for (int i = 0; i < 6; i++) { clock += .05f; travel += 1.6f; lag = Math.max(lag, apart(still, coat(pose, headwear, "idle", 0, clock, travel))); }
-        assertTrue(lag > .15f && lag < 1, "the hem lags: " + lag);
+        assertTrue(lag > .03f && lag < .15f, "the hem lags subtly: " + lag);
         float before = Float.MAX_VALUE;
         for (int i = 0; i < 24; i++) {
             clock += .05f;
             float now = apart(still, coat(pose, headwear, "idle", 0, clock, travel));
-            if (i > 8) assertTrue(now < before + .02f, "it does not bounce: " + before + " " + now);
+            if (i > 8) assertTrue(now < before + .005f, "it does not bounce: " + before + " " + now);
             before = now;
         }
-        assertTrue(before < .03f, "it comes to rest: " + before);
+        assertTrue(before < .01f, "it comes to rest: " + before);
         // lifted, the skirt no longer spread over the ground falls in against the body; set down it spreads again
         float[] held = null;
         for (int i = 0; i < 24; i++) { clock += .05f; held = coat(pose, headwear, "idle", 0, clock, travel, true); }
         assertTrue(hemWidth(held) < hemWidth(still) - .9f, "the skirt falls in: " + hemWidth(still) + " " + hemWidth(held));
         for (int i = 0; i < 24; i++) { clock += .05f; held = coat(pose, headwear, "idle", 0, clock, travel, false); }
         assertTrue(apart(still, held) < .03f, "and spreads again");
+    }
+
+    /** Game-side block transforms feed the same model-unit delta as RenderPose and keep exact cache stability far from spawn. */
+    @Test
+    void worldDeltaUsesModelUnitsAndDoubleCameraSubtraction() {
+        var delta = new Matrix4f();
+        var scratch = new Matrix4f();
+        // Entity stands still at (100000, 64, -100000) while camera moves 1.25 blocks on X and -0.5 on Z.
+        var prevLocal = new Matrix4f().translation(-2f, 0f, 3f);
+        var nowLocal = new Matrix4f().translation(-3.25f, 0f, 3.5f);
+        assertTrue(!RaincoatShell.hasMoved(prevLocal, 100002.0, 64.0, -100003.0, nowLocal, 100003.25, 64.0, -100003.5),
+                "stationary entity far from spawn must not trip moved()");
+        RaincoatShell.worldDelta(prevLocal, 100002.0, 64.0, -100003.0, nowLocal, 100003.25, 64.0, -100003.5, delta, scratch);
+        assertEquals(0f, delta.m30(), 1e-4f);
+        assertEquals(0f, delta.m31(), 1e-4f);
+        assertEquals(0f, delta.m32(), 1e-4f);
+
+        // Walking 0.1 blocks/tick along -Z (2 blocks/s = 1.6 model units/tick) yields +1.6 model units in previous-frame delta.
+        var stepPrev = new Matrix4f().translation(0f, 0f, -1f);
+        var stepNow = new Matrix4f().translation(0f, 0f, -1.1f);
+        assertTrue(RaincoatShell.hasMoved(stepPrev, 100000.0, 64.0, -100000.0, stepNow, 100000.0, 64.0, -100000.0));
+        RaincoatShell.worldDelta(stepPrev, 100000.0, 64.0, -100000.0, stepNow, 100000.0, 64.0, -100000.0, delta, scratch);
+        assertEquals(0f, delta.m30(), 1e-4f);
+        assertEquals(0f, delta.m31(), 1e-4f);
+        assertEquals(1.6f, delta.m32(), 1e-4f);
     }
 }
