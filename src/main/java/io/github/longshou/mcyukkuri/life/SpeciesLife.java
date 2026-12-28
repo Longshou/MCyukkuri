@@ -130,7 +130,7 @@ public final class SpeciesLife {
                     stamina.resting() ? "spent" : "recovered", build, entity.predatorFlying(), entity.life().nutrition(), entity.life().energy());
     }
     /** Portions currently held in the cheeks/mouth for the household chores or a foraging trip. */
-    public int cheekLoad() { return Math.max(entity.habitat().carrying().getCount(), entity.forageTrip() == null ? 0 : entity.forageTrip().load().getCount()); }
+    public int cheekLoad() { return Math.max(entity.habitat().carrying().getCount(), entity.forageTrip() == null ? 0 : entity.forageTrip().carried()); }
     public String speechHooks() { return "address=" + addressed + ",count=" + counted + ",narrate=" + narrated; }
     public void chore() { chores++; }
 

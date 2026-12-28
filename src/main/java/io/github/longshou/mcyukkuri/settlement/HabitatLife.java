@@ -67,7 +67,7 @@ public final class HabitatLife {
     enum Task {
         NONE(0), DIG(900), ROAM(700), FOOD(400), PICKUP(400), HARVEST(400), DEPOSIT(400), CLEAN(400), SHARE(400),
         STAY(0), SIESTA(1200), NEST_PICKUP(600), NEST_HARVEST(600), NEST_BUILD(600), SURFACE_NEST(400),
-        GRAIN_TAKE(400), GRAIN_PUT(400), RATION(400), RELOCATE(0), CHECK_PILE(0),
+        GRAIN_TAKE(400), GRAIN_PUT(400), RATION(400), RELOCATE(0), CHECK_PILE(0), EAT_SHELTER(240),
         /** The executor's slices of a household move (placing the burrow, assigning each mover) and of a vagrant's registered-home search. */
         RELOCATE_ASSIGN(900), FIND_HOME(600),
         /** Inspecting an unboarded burrow for occupancy/traces, or returning to confront a squatter. */
@@ -83,6 +83,7 @@ public final class HabitatLife {
     private boolean moveLoad;
     /** A bin scrap belongs to the scavenger's carry leg, including after a reload. */
     private boolean garbageLoad;
+    private Vec3 eatAwayFrom;
     /** The home that supplied reserved nest material. A move or lost bed cancels this small project in the current world. */
     private GlobalPos nestHome;
     private ItemEntity targetItem;
@@ -364,24 +365,48 @@ public final class HabitatLife {
         };
     }
     /** A meal out of the household store or the granary is under way. */
-    public boolean meal() { return task==Task.FOOD||task==Task.GRAIN_TAKE; }
+    public boolean meal() { return task==Task.FOOD||task==Task.GRAIN_TAKE||task==Task.EAT_SHELTER; }
+    /** True when this body's shelter or granary pile within {@code radius} blocks of {@code at} actually holds food it eats (read-only). */
+    public boolean pileHasFoodNear(Vec3 at, double radius) {
+        if (at == null) return false;
+        double r2 = radius * radius;
+        var value = shelter();
+        if (value != null && value.pile() != null && Vec3.atCenterOf(value.pile().getBlockPos()).distanceToSqr(at) <= r2
+                && value.hasFoodFor(entity)) return true;
+        var gPile = granaryPile();
+        return gPile != null && Vec3.atCenterOf(gPile.getBlockPos()).distanceToSqr(at) <= r2
+                && !gPile.peek(entity.life()::seeksFood).isEmpty();
+    }
     /** The granary pile a meal would be taken from, and whether that meal is theft. */
     private record GranaryMeal(ForagePileBlockEntity pile,boolean stealing) {}
     /** Own store empty and hungry: the nearest granary pile that holds something this animal eats (the look spends a search slot). */
     private GranaryMeal peekGranaryTake() {
+        var found = new GranaryMeal[1];
+        checkGranaryMeal(found);
+        return found[0];
+    }
+    /** Read-only check matching {@link #peekGranaryTake()} for whether a reachable granary pile holds food this body may take. */
+    public PitSlave.OtherFood checkGranaryMeal() {
+        var value = shelter();
+        if (value == null || !value.usable(entity) || value.hasFoodFor(entity)) return PitSlave.OtherFood.NONE;
+        if (entity.independence().householdOuting()) return PitSlave.OtherFood.NONE;
+        return checkGranaryMeal(new GranaryMeal[1]);
+    }
+    private PitSlave.OtherFood checkGranaryMeal(GranaryMeal[] out) {
         var site=SiteLife.of(entity);
-        if(site==null)return null;
+        if(site==null)return PitSlave.OtherFood.NONE;
         // Under the rules of a led community a granary meal comes out of the household's ration; without one it is theft.
         boolean steal=false;
         if(Rations.governs(entity)&&!Rations.allowance(entity)) {
-            if(!Rations.wouldSteal(entity))return null;
+            if(!Rations.wouldSteal(entity))return PitSlave.OtherFood.NONE;
             steal=true;
         }
-        if(!SearchBudget.take(level(),entity,Purpose.GRANARY))return null;
+        if(!SearchBudget.take(level(),entity,Purpose.GRANARY))return PitSlave.OtherFood.UNKNOWN;
         var pile=SiteLife.store(level(),site,entity.blockPosition(),
                 p->!entity.life().avoidsField(p.getBlockPos())&&!p.peek(entity.life()::seeksFood).isEmpty());
-        if(pile==null||!entity.life().reachable(pile.standCell(),false))return null;
-        return new GranaryMeal(pile,steal);
+        if(pile==null||!entity.life().reachable(pile.standCell(),false))return PitSlave.OtherFood.NONE;
+        out[0]=new GranaryMeal(pile,steal);
+        return PitSlave.OtherFood.FOUND;
     }
     private boolean beginGranary(Task next,ForagePileBlockEntity pile) {
         if(pile.isRemoved())return false;
@@ -470,9 +495,7 @@ public final class HabitatLife {
     }
 
     static double homeWant(boolean urgent, float energy, boolean nightOrRain, double timid) {
-        if (urgent) return 78 + 7 * Math.clamp(timid, 0, 1);
-        double tired = Math.clamp((60 - energy) / 60.0, 0, 1);
-        return 26 + 28 * tired + (nightOrRain ? 18 : 0) + 6 * Math.clamp(timid, 0, 1);
+        return NeedDesire.homeWant(urgent, energy, nightOrRain, timid);
     }
 
     /** The standing offers of this resident: read-only. */
@@ -483,26 +506,45 @@ public final class HabitatLife {
         var urgent=new int[1];
         var all=plans(urgent);
         var out=new ArrayList<Desire>(all.size());
-        float energy=entity.life().energy();
+        float energy=entity.life().energy(), nutrition=entity.life().nutrition();
         boolean nightOrRain=level().isNight()||level().isRaining();
         double timid=entity.life().personality().temperament().timid();
+        var value=shelter();
+        boolean lineForYoung=value!=null&&wantsLineForYoung(value);
+        float pentUp=entity.family().pentUp();
+        int lining=value==null?4:value.lining();
         for(int i=0;i<all.size();i++) {
             var plan=all.get(i);
-            double want=homeWant(i<urgent[0],energy,nightOrRain,timid);
-            if(MEALS.contains(plan.id())&&entity.life().nutrition()<HungerDrive.URGENT)want=Math.max(want,NeedDesire.errand(entity.life().nutrition()));
-            out.add(offer(plan.id(),plan.target(),want,i));
+            boolean isMeal=MEALS.contains(plan.id());
+            double want=NeedDesire.homeWant(i<urgent[0],energy,nightOrRain,timid);
+            if(isMeal) {
+                boolean rainExposed = level().isRaining() && (plan.target() instanceof BlockPos p
+                        ? io.github.longshou.mcyukkuri.status.Sky.rainOnStand(entity, p)
+                        : io.github.longshou.mcyukkuri.status.Sky.rainOn(entity));
+                want=NeedDesire.homeMealWant(want,nutrition,rainExposed,entity.life().wetness(),entity.body().mold());
+            }
+            else if(LINING_PLANS.contains(plan.id()))want=NeedDesire.nestLineWant(want,lineForYoung,pentUp,lining);
+            out.add(offer(plan.id(),plan.target(),want,i,NeedDesire.homeMealTier(isMeal,nutrition)));
         }
         return out;
     }
     /** The household's food, which a hungry body wants as much as any other food it knows of. */
     private static final Set<String> MEALS=Set.of("food","granary_take");
+    private static final Set<String> LINING_PLANS=Set.of("pickup","harvest","deposit");
+    private boolean wantsLineForYoung(ShelterBlockEntity value) {
+        return entity.family().adult()&&entity.family().partner()!=null
+                &&(entity.family().inBreedingPeriod()||entity.family().pentUp()>=40f)
+                &&value.usable(entity)&&value.lining()<2
+                &&!entity.life().needsFood()&&!entity.life().hasUrgentNeed()&&!stockFirst();
+    }
     /** Whether there is a way to the pile's feeding side, as far as this body knows: one it could not get to stays out until something about the way changes. */
     private boolean wayOpen(ForagePileBlockEntity pile) {
         return pile==null||!travel.failed()||contact.near(pile)||travel.admits(entity,Vec3.atBottomCenterOf(pile.standCell()));
     }
-    private Desire offer(String id,Object target,double desire,int rank) {
+    private Desire offer(String id,Object target,double desire,int rank) { return offer(id,target,desire,rank,Tier.ORDINARY); }
+    private Desire offer(String id,Object target,double desire,int rank,Tier tier) {
         long generation=lookGeneration;
-        return Desire.offer("habitat",id,target,desire-rank*.5,0,Tier.ORDINARY,()->List.of(id,String.valueOf(target),generation),()->id);
+        return Desire.offer("habitat",id,target,desire-rank*.5,0,tier,()->List.of(id,String.valueOf(target),generation),()->id);
     }
     public boolean begin(Chooser.Offer<Drive.Executor> offer) {
         var want=offer.desire();
@@ -783,7 +825,7 @@ public final class HabitatLife {
             default -> false;
         })return false;
         if(task!=Task.RATION&&carrying().isEmpty()&&entity.forageTrip().provisioningFirst())return false;
-        if(meal()&&!carrying().isEmpty())return false;
+        if(meal()&&task!=Task.EAT_SHELTER&&!carrying().isEmpty())return false;
         if(task==Task.DIG)return homes.canDigContinue();
         if(task==Task.ROAM)return homes.canRoamContinue();
         if(task==Task.SURFACE_NEST)return homes.canBuildSurfaceNest();
@@ -820,6 +862,27 @@ public final class HabitatLife {
             if(food.isEmpty()){stop();return;}
             carry(food);rationLoad=true;task=Task.DEPOSIT;ticks=0;contact.reset();return;
         }
+        if(task==Task.EAT_SHELTER) {
+            if(carrying().isEmpty()){eatAwayFrom=null;stop();return;}
+            boolean rainNow=level().isRaining()&&io.github.longshou.mcyukkuri.status.Sky.rainOn(entity);
+            boolean smellyNow=io.github.longshou.mcyukkuri.body.RemainsRot.feltPressure(entity,entity.position())>0;
+            if(!rainNow&&!smellyNow||ticks>=180) {
+                var portion=oral().takeOne(HABITAT);
+                if(!portion.isEmpty()&&!entity.life().beginMeal(portion,null,false)) {
+                    if(oral().canHold(HABITAT))oral().add(HABITAT,portion);else entity.spawnAtLocation(portion);
+                }
+                eatAwayFrom=null;stop();return;
+            }
+            if(targetBlock==null) {
+                if(rainNow&&value!=null&&value.usable(entity))targetBlock=value.bed(entity.getUUID());
+                else if(eatAwayFrom!=null) {
+                    var dest=entity.status().reactions().threat().flight().destination(eatAwayFrom,8);
+                    if(dest!=null)targetBlock=BlockPos.containing(dest);
+                }
+            }
+            if(targetBlock!=null)SurfaceApproach.walk(entity,Vec3.atBottomCenterOf(targetBlock),.95);
+            return;
+        }
         if(task==Task.GRAIN_TAKE) {
             var pile=granaryPile();
             if(pile==null||entity.life().avoidsField(pile.getBlockPos())){stop();return;}
@@ -827,6 +890,14 @@ public final class HabitatLife {
             int before = pile.food();
             var food=pile.take(entity.life()::seeksFood);
             if(!food.isEmpty()) {
+                var at = Vec3.atCenterOf(pile.getBlockPos());
+                boolean eatAway = level().isRaining() && io.github.longshou.mcyukkuri.status.Sky.rainOn(entity)
+                        || io.github.longshou.mcyukkuri.body.RemainsRot.feltPressure(entity, at) > 0;
+                if(eatAway && oral().canHold(HABITAT)) {
+                    if(stealing){String line = SpeciesLife.theftLine(entity, CommunityRules.granaryWitness(entity) != null); if(!line.isEmpty())Performances.play(entity, "joy.tell_steal", Facts.of(line)); CommunityRules.granaryTheft(entity,pile.getBlockPos());PileTheft.report(level(),pile,entity,before);}
+                    else if(Rations.governs(entity))Rations.ateAllowance(entity);
+                    carry(food);moveLoad=false;stealing=false;eatAwayFrom=at;targetBlock=null;task=Task.EAT_SHELTER;ticks=0;return;
+                }
                 if(!entity.life().beginMeal(food,null,false))pile.returnFood(food);
                 else if(stealing){String line = SpeciesLife.theftLine(entity, CommunityRules.granaryWitness(entity) != null); if(!line.isEmpty())Performances.play(entity, "joy.tell_steal", Facts.of(line)); CommunityRules.granaryTheft(entity,pile.getBlockPos());PileTheft.report(level(),pile,entity,before);}
                 else if(Rations.governs(entity))Rations.ateAllowance(entity);
@@ -851,7 +922,15 @@ public final class HabitatLife {
             if(pile==null){stop();return;}
             if(mouth(pile)) {
                 var food=value.takeFood(entity);
-                if(!food.isEmpty()&&!entity.life().beginMeal(food,null,false))carry(value.returnFood(food));
+                if(!food.isEmpty()) {
+                    var at = Vec3.atCenterOf(pile.getBlockPos());
+                    boolean eatAway = level().isRaining() && io.github.longshou.mcyukkuri.status.Sky.rainOn(entity)
+                            || io.github.longshou.mcyukkuri.body.RemainsRot.feltPressure(entity, at) > 0;
+                    if(eatAway && oral().canHold(HABITAT)) {
+                        carry(food);moveLoad=false;eatAwayFrom=at;targetBlock=null;task=Task.EAT_SHELTER;ticks=0;return;
+                    }
+                    if(!entity.life().beginMeal(food,null,false))carry(value.returnFood(food));
+                }
                 stop();
             }
         } else if(task==Task.NEST_PICKUP) {

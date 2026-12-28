@@ -608,7 +608,7 @@ public final class DenSeal {
         private Stand target;
         private String reason;
         private YukkuriEntity callee;
-        private ItemEntity forage;
+        private List<ItemEntity> forage;
         private int elapsed, budget, patience;
 
         boolean active() { return barrier != null && !barrier.isRemoved(); }

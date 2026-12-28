@@ -549,7 +549,7 @@ public final class SettlementSpawner {
             for (int dz = -radius; dz <= radius; dz++) {
                 int x = bank.getX() + dx, z = bank.getZ() + dz;
                 if (!level.hasChunkAt(x, z)) continue;
-                Diet.AQUATIC.column(level, x, z, plant -> {
+                Diet.AQUATIC.column(level, x, z, level.getSeaLevel(), plant -> {
                     if (calmSurfaceReach(level, plant)) count[0]++;
                 });
             }

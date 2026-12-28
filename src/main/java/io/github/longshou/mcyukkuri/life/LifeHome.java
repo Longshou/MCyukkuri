@@ -422,11 +422,12 @@ final class LifeHome {
 
     BlockPos drinkStand(BlockPos water){
         // A rider has no stand to walk to: afloat it drinks over its own rim (aquatic/DrinkAboard), and no bank drink wakes it.
-        if(o.entity().isPassenger() || !safeDrinkEdge(water))return null;
+        var weather = o.entity().status().reactions().weather();
+        if(o.entity().isPassenger() || !safeDrinkEdge(water) || weather.avoidsFloodWater(water))return null;
         BlockPos best=null;double distance=Double.MAX_VALUE;
         for(var side:Direction.Plane.HORIZONTAL)for(int rise=0;rise<=1;rise++){
             var stand=water.relative(side).above(rise);double d=o.entity().distanceToSqr(Vec3.atBottomCenterOf(stand));
-            if(d<distance&&TravelRange.babyDestination(o.entity(),stand)&&dryStand(stand)
+            if(d<distance&&TravelRange.babyDestination(o.entity(),stand)&&dryStand(stand)&&!weather.avoidsFloodWater(stand)
                     &&WeatherReaction.approachingWaterAt(o.level(),stand,3)==null&&o.reachable(stand,false)){best=stand;distance=d;}
         }
         return best;

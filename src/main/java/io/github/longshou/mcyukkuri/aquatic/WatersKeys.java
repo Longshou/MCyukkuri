@@ -6,8 +6,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 
-/** Pure cache-key builders and bounded candidate scanning shared by {@link Waters} and {@link Ashore} (no Minecraft classes). */
-final class WatersKeys {
+/** Pure cache-key builders, aquatic gating decisions, and bounded candidate scanning shared across aquatic/care (no Minecraft classes). */
+public final class WatersKeys {
     private WatersKeys() {}
 
     static List<Object> key(Object dim, Object... parts) {
@@ -56,6 +56,40 @@ final class WatersKeys {
             end = i;
         }
         return end;
+    }
+
+    /** Next boarding step when approaching a floating hat: never wait 40 ticks for a hop that is simply too far. */
+    public enum BoardStep { READY, APPROACH, BECKON, WAIT_BODY, FAIL }
+
+    public static BoardStep boardStep(boolean readyOk, boolean hasMove, boolean canBeckon, boolean blockedByBody) {
+        if (readyOk) return BoardStep.READY;
+        if (hasMove) return BoardStep.APPROACH;
+        if (canBeckon) return BoardStep.BECKON;
+        return blockedByBody ? BoardStep.WAIT_BODY : BoardStep.FAIL;
+    }
+
+    /** What a parent setting out does when her own child stands on the berth cell. */
+    public enum BerthBlock { LIFT_CHILD, USE_ALT, FAR_SHORE, GIVE_UP }
+
+    public static BerthBlock berthBlock(boolean carriable, boolean hasAltBerth, boolean hasFarShore) {
+        if (carriable) return BerthBlock.LIFT_CHILD;
+        if (hasAltBerth) return BerthBlock.USE_ALT;
+        return hasFarShore ? BerthBlock.FAR_SHORE : BerthBlock.GIVE_UP;
+    }
+
+    /** Offer gate for boat_toilet: require usable open water beyond the rim (or a reachable brim hop over it) before starting. */
+    public static boolean boatToiletAllowed(boolean adult, boolean onBrim, boolean hasOutward, boolean hasBrimHop) {
+        return adult || onBrim ? hasOutward : hasBrimHop;
+    }
+
+    /** Offer gate for comfort_young: require an eligible safe dry pair and a reachable meeting route on the same host. */
+    public static boolean comfortAllowed(boolean mayTry, boolean safe, boolean dry, boolean sameHost, boolean hasFloorRoute) {
+        return mayTry && safe && dry && (!sameHost || hasFloorRoute);
+    }
+
+    /** Whether a route cell may be crossed: calm always, non-falling open water only while escaping non-calm water. */
+    static boolean waterPassable(boolean calm, boolean openWater, boolean escaping) {
+        return calm || escaping && openWater;
     }
 
     /** Scans up to {@code limit} new candidates beyond {@code skip}, independent of how many entries {@code skip} already held. */

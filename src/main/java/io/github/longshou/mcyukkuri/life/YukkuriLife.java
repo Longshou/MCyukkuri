@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.life;
 
+import io.github.longshou.mcyukkuri.entity.DomainHooks;
 import io.github.longshou.mcyukkuri.play.JuiceTub;
 import io.github.longshou.mcyukkuri.pet.CommandMath;
 import io.github.longshou.mcyukkuri.pet.PetAftermath;
@@ -30,7 +31,10 @@ import io.github.longshou.mcyukkuri.settlement.GroupPits;
 import io.github.longshou.mcyukkuri.settlement.SettlementData;
 import io.github.longshou.mcyukkuri.settlement.FoundShelter;
 import io.github.longshou.mcyukkuri.settlement.GarbageSearch;
+import io.github.longshou.mcyukkuri.settlement.Diet;
+import io.github.longshou.mcyukkuri.settlement.ForageThreat;
 import io.github.longshou.mcyukkuri.settlement.Grazing;
+import io.github.longshou.mcyukkuri.settlement.PitSlave;
 import io.github.longshou.mcyukkuri.settlement.ShelterBlock;
 import io.github.longshou.mcyukkuri.settlement.ShelterBlockEntity;
 import io.github.longshou.mcyukkuri.human.GarbageBinBlockEntity;
@@ -353,7 +357,7 @@ public final class YukkuriLife {
                 && !entity.isPanicking() && !entity.isCommandPlaying() && !entity.operations().active()
                 && !entity.family().awaitingLanding() && !entity.family().laboring() && !entity.family().birthDuty()
                 && !entity.isOnFire() && !entity.isInWaterOrBubble() && !hotFloor.active() && !entity.body().dying()
-                && !rainOnBody() && !temperature.unsafeSleep() && !(inStorm() && !fatigueActive() && (carrier || energy > 0));
+                && (!rainOnBody() || SleepWakeMath.carrierRainSleepAllowed(carrier, fatigueActive(), energy)) && !temperature.unsafeSleep() && !(inStorm() && !fatigueActive() && (carrier || energy > 0));
     }
     /** A nap is leisure: a body that really needs food stays awake to eat it; only a full sleep at energy 0 still starts.
      *  A body still walking to or resting at a warmth refuge does not nap over it: it warms first and the refuge hands it over to sleep. */
@@ -385,15 +389,16 @@ public final class YukkuriLife {
     public boolean readyForCarrierRest(boolean strandedHunger) { return carrierRestHold(strandedHunger) == null; }
     /** What keeps the body from lying down on its carrier now (the first reason), or null when it can. */
     public String carrierRestHold() { return carrierRestHold(false); }
-    private String carrierRestHold(boolean strandedHunger) {
+    public String carrierRestHold(boolean strandedHunger) {
+        boolean skipHunger = strandedHunger || energy <= 0;
         if (isSleeping()) return "asleep";
         if (!mayLieDown()) return knownDangerNear() ? "danger" : dazed() ? "dazed" : wokenByPeer() ? "woken_by_peer" : strongFeeling() ? "feeling" : "alert";
-        if (restWait > 0) return "rest_wait";
+        if (restWait > 0 && energy > 0) return "rest_wait";
         if (!drowsy()) return "not_drowsy";
         if (entity.family().stemFoodUrgent()) return "stem_food";
         if (entity.family().mealAwaits() || mealTicks() > 0) return "meal";
         var need = needWakeCause();
-        if (need != null && !(strandedHunger && "hunger".equals(need))) return "need_" + need;
+        if (need != null && !(skipHunger && "hunger".equals(need))) return "need_" + need;
         if (temperature.active()) return "temperature";
         return canFatigueRest(true) ? null : "cannot_rest";
     }
@@ -434,10 +439,15 @@ public final class YukkuriLife {
         }
         // A full sleep at energy 0 ends by the same decisions as the ordinary life sleep: a real need ends it at once, and at the
         // body's own sleep time it goes on until that time is over instead of ending at its full length.
+        // A spent carrier rest started in rain wakes as soon as enough strength returns to dash for cover or shore.
+        if (carrierRest && rainOnBody() && energy >= SleepWakeMath.RAIN_ESCAPE_ENERGY) {
+            stopFatigueRest("rain");
+            return;
+        }
         String need = fatigueTicks % 20 == 0 ? needWakeCause() : null;
-        if (carrierRestStranded && "hunger".equals(need)) need = null;
+        if (carrierRest && "hunger".equals(need) && (carrierRestStranded || sleepStartEnergy <= 0 && energy < SleepWakeMath.RAIN_ESCAPE_ENERGY)) need = null;
         if (need != null) stopFatigueRest(need);
-        else if (fatigueTicks > fatigueLength && !sleepTime()) stopFatigueRest("rested");
+        else if (fatigueTicks > fatigueLength && !sleepsOn()) stopFatigueRest("rested");
     }
     public void stopFatigueRest() { stopFatigueRest(null); }
     /** Ends the rest; {@code cause} names the real reason when one ended it, and the [sleep] end line then says night= too. */
@@ -482,7 +492,7 @@ public final class YukkuriLife {
         var cause = "damage".equals(reason) ? SleepWakeMath.WakeCause.DAMAGE
                 : "environment".equals(reason) || "hot_floor".equals(reason) ? SleepWakeMath.WakeCause.ENVIRONMENT
                 : SleepWakeMath.WakeCause.DANGER;
-        wakeUnified(cause, reason, null, cause == SleepWakeMath.WakeCause.ENVIRONMENT, 0, true);
+        wakeUnified(cause, reason, null, SleepWakeMath.grantsWakeEnergy(cause, carrierRest), 0, true);
     }
 
     private static boolean mortalAttacker(LivingEntity attacker) {
@@ -630,7 +640,8 @@ public final class YukkuriLife {
     }
     /** Single gate for every way into sleep: nobody lies down while dazed, woken by a peer, in a strong active feeling, knowing a danger near, or still too aroused. */
     public boolean mayLieDown() {
-        return !wokenByPeer() && !dazed() && !strongFeeling() && wantsSleepNow();
+        return !wokenByPeer() && !dazed() && !strongFeeling() && wantsSleepNow()
+                && (energy <= SleepWakeMath.dozeEnergy(personality.boldness()) || !DomainHooks.away(entity));
     }
     /** Current rest desire weighed against arousal and known danger. */
     public double currentRestDesire() {
@@ -946,7 +957,7 @@ public final class YukkuriLife {
         if (entity.house().sleeping()) entity.house().stop();
     }
     private void accountEnvironmentalWake() {
-        if(energy>=50 || !inSleepTask())return;
+        if (carrierRest || energy >= 50 || !inSleepTask()) return;
         if(entity.isPanicking() || entity.isOnFire() || entity.isInWaterOrBubble() || hotFloor.active()
                 || rainOnBody() || temperature.unsafeSleep() && !coldPaperSleepAllowed()) {
             GameplayLog.event(entity,"sleep","woken during interruption sleepiness={} -> 50",100-energy);
@@ -1402,6 +1413,15 @@ public final class YukkuriLife {
     private boolean readyForFood(){ return meal.readyForFood(); }
     /** Food gathered or offered as a normal meal is for a child that can chew independently. */
     public boolean canEat(){ return meal.canEat(); }
+    /** Caring resident feeding: accepts solid food for chewers or mashed portion for dependent babies, consuming one portion on success. */
+    public boolean beginCareMeal(ItemStack portion, UUID giver) {
+        return entity.family().needsMash() ? meal.beginStaffMeal(portion, giver) : meal.beginMeal(portion, giver, true);
+    }
+    public boolean beggingAt(LivingEntity person) {
+        return task == Task.FOOD_BEG && begPhase == BegPhase.HOLD && person != null && person.getUUID().equals(begPlayer);
+    }
+    public void endBegFed() { if (task == Task.FOOD_BEG) endFoodBeg(false); }
+    public void endBegRefused() { if (task == Task.FOOD_BEG) endFoodBeg(true); }
     public boolean pursuingFoodOnLead() { return task == Task.FOOD && targetFood != null && entity.pet().isPet() && entity.getLeashHolder() != null; }
     /** True while heading toward a specific food this body actually perceives (loose food, a bowl remembered stocked,
      *  food behind a pane, a visible crop, a produce crate, or a visible stocked den); false when searching or checking an unseen bowl. */
@@ -1683,6 +1703,8 @@ public final class YukkuriLife {
     private boolean sleepTime() {
         return ActivityClock.restTime(entity.profile().ecology(), level().isNight(), level().getDayTime(), predatorClockShift());
     }
+    /** A full sleep lasts through the sleep time, except away from home: that one is light and ends with one stretch. */
+    private boolean sleepsOn() { return sleepTime() && !DomainHooks.away(entity); }
     /** True while it is this body's own night/day sleep window (used to keep fed bodies from waking resting nest-mates). */
     public boolean inSleepTime() { return sleepTime(); }
 
@@ -1711,6 +1733,20 @@ public final class YukkuriLife {
         var mouth = entity.component(YukkuriComponents.MOUTH);
         if (mouth.purpose() == MouthOccupancy.Purpose.PAPER && !foundCover.carryingPaper()) {
             mouth.releaseItems(MouthOccupancy.Purpose.PAPER, 20);
+        }
+        // A child or homeless body that ran off with a mouthful eats or sets it down once safe again.
+        if (meal.ranOffWithMouthful()) {
+            var trip = entity.forageTrip();
+            if (trip == null || trip.carried() == 0) meal.clearRanOffWithMouthful();
+            else if (trip.phase() == io.github.longshou.mcyukkuri.settlement.ForageTrip.Phase.NONE
+                    && task != Task.FOOD_BEG
+                    && (!entity.family().adult() || entity.habitat().shelter() == null)
+                    && !entity.isPanicking() && !entity.status().reactions().threat().responding()
+                    && entity.onGround() && mealTicks() == 0 && !isSleeping()) {
+                meal.clearRanOffWithMouthful();
+                if (!beginCarriedMeal(MouthOccupancy.Purpose.FORAGE))
+                    mouth.releaseItems(MouthOccupancy.Purpose.FORAGE, 20);
+            }
         }
         // A stiff body is inert, so nutrition, water, energy, wetness and age wait; the temperature layer alone runs on (it ignores a held or NoAI body).
         if (entity.inert()) { temperature.tick(); return; }
@@ -1780,7 +1816,8 @@ public final class YukkuriLife {
         temperature.tick();
         if (!entity.isAlive() || entity.inert()) return;
         if(inSleepTask() && (entity.isPanicking() || entity.isOnFire() || entity.isInWaterOrBubble()
-                || rainOnBody() || temperature.unsafeSleep() && !coldPaperSleepAllowed())) wakeForDanger("environment");
+                || rainOnBody() && !SleepWakeMath.carrierRainSleepAllowed(carrierRest, fatigueActive(), energy)
+                || temperature.unsafeSleep() && !coldPaperSleepAllowed())) wakeForDanger("environment");
         if (entity.isPanicking() || entity.isOnFire() || entity.isInWaterOrBubble()) {
             if (sprayDelay() > 0 || drugSleep() > 0) doses.stopSedation();
             if (mealTicks() > 0 || task != Task.NONE || foundCover.active()) interrupt();
@@ -2065,7 +2102,7 @@ public final class YukkuriLife {
             if (sleepTicks >= 20 && cover.humanNearBench()) wakeNow("human_near");
             else if (sleepTicks >= sleepDuration() && nutrition < 15) wakeNow("hunger");
             else if (need != null) wakeNow(need);
-            else if (sleepTicks >= SLEEP_TICKS && (!sleepTime() || cover.restingAtBench())) wakeAt = sleepTicks + stretch;
+            else if (sleepTicks >= SLEEP_TICKS && (!sleepsOn() || cover.restingAtBench())) wakeAt = sleepTicks + stretch;
         }
         if (wakeAt > 0 && sleepTicks >= wakeAt) {
             String cause = wakeCause != null ? wakeCause : sleepTicks > SLEEP_TICKS + stretch ? "rested_dawn" : "rested";
@@ -2228,6 +2265,10 @@ public final class YukkuriLife {
             if (place != null) wantAt(place, out, Want.MEAL, why, band(nutrition), true);
             else if (doing == null && (plan != null || EventHooks.canEntityGrief(level(), entity) && !refusedServingAtReach().isEmpty()))
                 want(out, Want.MEAL, why, band(nutrition), plan != null);
+            else if (doing == null && EventHooks.canEntityGrief(level(), entity)) {
+                var host = entity.forageTrip().pilfer().picnicToAsk(reach);
+                if (entity.forageTrip().pilfer().canAsk(host)) want(out, Want.MEAL, "picnic_ask", band(nutrition), false, host.getUUID());
+            }
         }
         if (!EventHooks.canEntityGrief(level(), entity)) return;
         if (nutrition < 30 && canEat() && level().getGameTime() >= cropSearchAfter && Grazing.streetForager(entity)) {
@@ -2295,7 +2336,7 @@ public final class YukkuriLife {
             var raidSite = denRaid.wantedSite();
             if (raidSite != null) want(out, Want.RAID, "den", band(nutrition), raidSite);
         }
-        var begged = eligibleForFoodBeg() ? findBegPlayer() : null;
+        var begged = eligibleForFoodBeg() ? findBegPerson() : null;
         if (begged != null) want(out, Want.BEG, "beg", band(nutrition), begged.getUUID());
         if (!penned && !entity.isPassenger() && !entity.settlement().underway() && !hasUrgentNeed() && !entity.social().canContinue()
                 && !comfortDue() && home.mayLookForBed()) {
@@ -2425,10 +2466,55 @@ public final class YukkuriLife {
     /** The meal within {@code reach} blocks: one pass in the species' own order (taste, then nearness) over the portions it can see; the first one
      *  it can really walk to is the meal, else a bowl, else, with nothing else to do, a pane to press at. Reads only, so the offer can ask it;
      *  null when there is nothing to go to. */
+    /** O(1) read of food already held in the mouth or stored in a usable home shelter (no scan, no budget, no log). */
+    public boolean hasImmediateOtherFood() {
+        if (meal.ownLoadFeeds()) return true;
+        var shelter = entity.habitat().shelter();
+        return shelter != null && shelter.usable(entity) && shelter.hasFoodFor(entity);
+    }
+
+    /**
+     * Budgeted check of whether anything else to eat is held, stored, in a reachable granary, remembered, seen, or growing where it could go.
+     * Called from the running clock only (never from {@code offers()}); a refused budget returns {@link PitSlave.OtherFood#UNKNOWN}.
+     */
+    public PitSlave.OtherFood checkOtherFood() {
+        if (hasImmediateOtherFood()) return PitSlave.OtherFood.FOUND;
+        PitSlave.OtherFood granary = entity.habitat().checkGranaryMeal();
+        if (granary == PitSlave.OtherFood.FOUND) return PitSlave.OtherFood.FOUND;
+        int reach = TravelRange.search(entity, 12);
+        for (var player : level().players())
+            if (!player.isSpectator() && entity.distanceToSqr(player) <= reach * reach && seeksOfferedFood(player)
+                    && Senses.sees(entity, player, Cue.Need.FOOD)) return PitSlave.OtherFood.FOUND;
+        if (entity.profile().diet() == Diet.ORDINARY
+                && entity.forageTrip().pilfer().recall(reach, pos -> level().hasChunkAt(pos)
+                        && !ForageThreat.threatZone(entity, pos)
+                        && (!level().isRaining() || !Sky.rainOnStand(entity, pos))) != null)
+            return PitSlave.OtherFood.FOUND;
+        // Checking routes and plants costs the shared search budget; until it has looked, it does not know.
+        if (!io.github.longshou.mcyukkuri.world.SearchBudget.take(level(), entity, io.github.longshou.mcyukkuri.world.SearchBudget.Purpose.FORAGE))
+            return PitSlave.OtherFood.UNKNOWN;
+        if (mealPlan(reach) != null) return PitSlave.OtherFood.FOUND;
+        var diet = entity.profile().diet();
+        if (!diet.picks()) return PitSlave.LastResortFood.combine(granary, PitSlave.OtherFood.NONE);
+        var plants = new ArrayList<BlockPos>();
+        var centre = entity.blockPosition();
+        for (int dx = -reach; dx <= reach; dx++) for (int dz = -reach; dz <= reach; dz++)
+            if (level().hasChunkAt(centre.getX() + dx, centre.getZ() + dz)) diet.column(level(), centre.getX() + dx, centre.getZ() + dz, centre.getY(), plants::add);
+        var finds = diet == Diet.ORDINARY ? entity.forageTrip().pilfer().rank(plants, reach, true).finds() : plants;
+        PitSlave.OtherFood forage = finds.stream().limit(6).anyMatch(plant -> {
+            var stand = diet.stand(entity, plant);
+            return stand != null && reachable(stand, false);
+        }) ? PitSlave.OtherFood.FOUND : PitSlave.OtherFood.NONE;
+        return PitSlave.LastResortFood.combine(granary, forage);
+    }
+
+    /** Food of its own lies right by it: it eats that before it asks anyone for theirs. */
+    public boolean foodAtHand() { return mealPlan(4) != null; }
     private MealPlan mealPlan(int reach) {
         boolean canCollect = EventHooks.canEntityGrief(level(), entity);
         var offered = level().getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(reach), item ->
-                item.isAlive() && seeksFood(item.getItem()) && Senses.sees(entity, item, Cue.Need.FOOD));
+                item.isAlive() && seeksFood(item.getItem()) && Senses.sees(entity, item, Cue.Need.FOOD)
+                        && !entity.forageTrip().pilfer().leavesPicnic(item));
         boolean ignoresScraps = entity.pet().care().walk().ignoresScraps();
         boolean mayPress = !ignoresScraps && !running();
         Entity glassFood = null;
@@ -2479,7 +2565,11 @@ public final class YukkuriLife {
         targetFood = null;
         if (plan == null) {
             targetBlock = null;
-            if (EventHooks.canEntityGrief(level(), entity)) refuseReachableServing();
+            if (EventHooks.canEntityGrief(level(), entity)) {
+                refuseReachableServing();
+                var pilfer = entity.forageTrip().pilfer();
+                pilfer.ask(pilfer.picnicToAsk(TravelRange.search(entity, 8)));
+            }
             return false;
         }
         if (plan.glassFood() == null) {
@@ -3159,7 +3249,7 @@ public final class YukkuriLife {
                     else if (need != null) wakeNow(need);
                     // A sleep taken at its own rest time (the night, or a house body's day) goes on past the full stretch, so a night sleep
                     // lasts until that time is over; the rested wake clip then runs as usual.
-                    else if (sleepTicks >= SLEEP_TICKS && !sleepTime()) wakeAt = sleepTicks + stretch;
+                    else if (sleepTicks >= SLEEP_TICKS && !sleepsOn()) wakeAt = sleepTicks + stretch;
                 }
                 if (wakeAt > 0 && sleepTicks >= wakeAt) {
                     // The sleep ran past a full one only because its sleep time was still on, so it got up at that time's end (dawn; dusk for a
@@ -3242,6 +3332,11 @@ public final class YukkuriLife {
         if (waterer != null) {
             if (!drinkAtWaterer()) return;
         } else {
+            if (entity.status().reactions().weather().avoidsFloodWater(targetBlock)
+                    || io.github.longshou.mcyukkuri.status.WeatherReaction.approachingWaterAt(level(), entity.blockPosition(), 2) != null) {
+                stopGoal();
+                return;
+            }
             // Arriving a little off the stand's middle she can hang over the water; she steps in to the middle of the cell, where the
             // sole is held on every side, before she drinks (and so before anything else moves her from that rim).
             if (entity.onGround() && SurfaceApproach.overWater(entity)
@@ -3656,7 +3751,8 @@ public final class YukkuriLife {
         // Starvation (< 15) and low energy (< 15) are why HungryBeg runs (incl. WEARY), not reasons to abort it;
         // an unharmed player is weighed inside HungryBeg.weigh rather than treated as a world hazard.
         var threat = entity.status().reactions().threat().perceived();
-        boolean nonBegThreat = threat != null && (!(threat instanceof Player) || entity.person().knowsHarm())
+        boolean nonBegThreat = threat != null && (!(threat instanceof Player || threat instanceof HumanNpc)
+                || entity.person().knowsHarm() || "came_running".equals(entity.person().reason()))
                 && (threat instanceof YukkuriEntity predator && predator.predator().prey() == entity
                 || entity.hasLineOfSight(threat) && entity.distanceToSqr(threat)
                         <= Math.pow(personality.threatDistance(personality.fear(threat.getUUID())), 2));
@@ -3669,26 +3765,36 @@ public final class YukkuriLife {
                 || temperature.unsafeSleep() || rainOutside() && !covered(entity.blockPosition());
     }
 
-    private Player findBegPlayer() {
+    private LivingEntity resolveBegPerson() {
+        if (begPlayer == null) return null;
+        var player = level().getPlayerByUUID(begPlayer);
+        if (player != null) return player.isAlive() && !player.isSpectator() ? player : null;
+        return level().getEntity(begPlayer) instanceof HumanNpc npc && npc.isAlive() ? npc : null;
+    }
+
+    private LivingEntity findBegPerson() {
         if (hasLooseFoodNear()) return null;
         long now = level().getGameTime();
-        Player best = null;
+        LivingEntity best = null;
         double bestDistSq = Double.MAX_VALUE;
         float begNut = Math.max(0f, nutrition - entity.conditions().effects().hungerBonus());
-        for (var player : level().players()) {
-            if (!player.isAlive() || player.isSpectator()) continue;
-            var relation = personality.relation(player.getUUID());
-            double wary = entity.person().knows(player.getUUID())
-                    ? entity.person().feltWariness() : SocialDisposition.humanWariness(entity, player, relation);
-            boolean holdingFood = seeksOfferedFood(player);
-            boolean harmed = entity.person().knowsHarm() && entity.person().knows(player.getUUID());
+        var people = new java.util.ArrayList<LivingEntity>(level().players());
+        people.addAll(level().getEntitiesOfClass(HumanNpc.class, entity.getBoundingBox().inflate(10, 4, 10),
+                npc -> npc.isAlive() && npc.isStreetActive() && !npc.isSleeping()));
+        for (var person : people) {
+            if (!person.isAlive() || person instanceof Player p && p.isSpectator()) continue;
+            var relation = personality.relation(person.getUUID());
+            double wary = entity.person().knows(person.getUUID())
+                    ? entity.person().feltWariness() : SocialDisposition.humanWariness(entity, person, relation);
+            boolean holdingFood = person instanceof Player p && seeksOfferedFood(p);
+            boolean harmed = entity.person().knowsHarm() && entity.person().knows(person.getUUID());
             if (HungryBeg.weigh(begNut, wary, personality.boldness(), holdingFood, false, harmed) <= 0) continue;
-            if (!entity.social().begs().allows(now, nutrition, FoodNoticeGoal.key(player))) continue;
+            if (!entity.social().begs().allows(now, nutrition, person.getUUID().getLeastSignificantBits())) continue;
             double engage = HungryBeg.engageRange(begNut, personality.boldness(), personality.attachment(), holdingFood);
-            double distSq = entity.distanceToSqr(player);
+            double distSq = entity.distanceToSqr(person);
             if (distSq > engage * engage || distSq >= bestDistSq) continue;
-            if (!Senses.sees(entity, player, Cue.Need.FOOD)) continue;
-            best = player;
+            if (!Senses.sees(entity, person, Cue.Need.FOOD)) continue;
+            best = person;
             bestDistSq = distSq;
         }
         return best;
@@ -3696,18 +3802,18 @@ public final class YukkuriLife {
 
     private boolean planFoodBeg() {
         if (!eligibleForFoodBeg()) return false;
-        Player player = findBegPlayer();
-        if (player == null) return false;
-        boolean holdingFood = seeksOfferedFood(player);
-        int fear = personality.fear(player.getUUID());
+        LivingEntity person = findBegPerson();
+        if (person == null) return false;
+        boolean holdingFood = person instanceof Player p && seeksOfferedFood(p);
+        int fear = personality.fear(person.getUUID());
         float begNut = Math.max(0f, nutrition - entity.conditions().effects().hungerBonus());
-        double wary = entity.person().knows(player.getUUID())
-                ? entity.person().feltWariness() : SocialDisposition.humanWariness(entity, player, personality.relation(player.getUUID()));
+        double wary = entity.person().knows(person.getUUID())
+                ? entity.person().feltWariness() : SocialDisposition.humanWariness(entity, person, personality.relation(person.getUUID()));
         double courage = HungryBeg.weigh(begNut, wary, personality.boldness(), holdingFood, false, false);
         var plan = HungryBeg.plan(new HungryBeg.Context(
                 begNut, energy, personality.boldness(), personality.attachment(),
                 personality.selfControl(), fear, holdingFood));
-        begPlayer = player.getUUID();
+        begPlayer = person.getUUID();
         begStance = plan.stance();
         begStandDist = plan.standDistance();
         begEngageRange = plan.engageRange();
@@ -3727,7 +3833,7 @@ public final class YukkuriLife {
         begPhaseTicks = 0;
         begApproachTicks = 0;
         begUnseenTicks = 0;
-        double dist = entity.distanceTo(player);
+        double dist = entity.distanceTo(person);
         begLastDist = dist;
         boolean shouldApproach = begStance == HungryBeg.Stance.TIMID
                 ? dist < begStandDist - 0.5
@@ -3758,14 +3864,14 @@ public final class YukkuriLife {
             if (++begPhaseTicks >= HungryBeg.GIVE_UP_TICKS) endFoodBeg(true);
             return;
         }
-        Player player = begPlayer == null ? null : level().getPlayerByUUID(begPlayer);
-        if (player == null || !player.isAlive() || player.isSpectator()) {
+        LivingEntity person = resolveBegPerson();
+        if (person == null) {
             enterFoodBegGiveUp("player_gone");
             return;
         }
-        boolean holdingFood = seeksOfferedFood(player);
+        boolean holdingFood = person instanceof Player p && seeksOfferedFood(p);
         float begNut = Math.max(0f, nutrition - entity.conditions().effects().hungerBonus());
-        double wary = SocialDisposition.humanWariness(entity, player, personality.relation(begPlayer));
+        double wary = SocialDisposition.humanWariness(entity, person, personality.relation(begPlayer));
         boolean harmed = entity.person().knowsHarm() && entity.person().knows(begPlayer);
         begCourage = HungryBeg.weigh(begNut, wary, personality.boldness(), holdingFood, false, harmed);
         if (begCourage <= 0) {
@@ -3773,10 +3879,10 @@ public final class YukkuriLife {
             return;
         }
         if (holdingFood) begSawFood = true;
-        double dist = entity.distanceTo(player);
+        double dist = entity.distanceTo(person);
         double stayRange = begEngageRange + HungryBeg.LEAVE_MARGIN;
         boolean nearAndSeen = dist <= stayRange
-                && (begPhase == BegPhase.TURN ? GlassSight.sees(entity, player) : Senses.sees(entity, player, Cue.Need.FOOD));
+                && (begPhase == BegPhase.TURN ? GlassSight.sees(entity, person) : Senses.sees(entity, person, Cue.Need.FOOD));
         if (!nearAndSeen) {
             if (++begUnseenTicks >= 15) {
                 enterFoodBegGiveUp("player_left");
@@ -3786,15 +3892,15 @@ public final class YukkuriLife {
             begUnseenTicks = 0;
         }
         switch (begPhase) {
-            case APPROACH -> tickFoodBegApproach(player, dist);
+            case APPROACH -> tickFoodBegApproach(person, dist);
             case TURN -> {
                 SurfaceApproach.halt(entity);
-                faceBegPlayer(player);
-                if (facingBegPlayer(player, 8f) || ++begPhaseTicks >= 20) enterFoodBegHold(player);
+                faceBegPlayer(person);
+                if (facingBegPlayer(person, 8f) || ++begPhaseTicks >= 20) enterFoodBegHold(person);
             }
             case HOLD -> {
                 SurfaceApproach.halt(entity);
-                faceBegPlayer(player);
+                faceBegPlayer(person);
                 if (holdingFood && !begFoodApproached && begStance == HungryBeg.Stance.PLEAD && dist > 2.1) {
                     var updated = HungryBeg.plan(new HungryBeg.Context(
                             begNut, energy, personality.boldness(), personality.attachment(),
@@ -3811,7 +3917,7 @@ public final class YukkuriLife {
                     begStandAnchor = null;
                     return;
                 }
-                if (begPhaseTicks >= 40 && !begSnatchTried && !entity.pet().ownedBy(begPlayer) && trySnatchAndCarry(player, dist)) return;
+                if (person instanceof Player p && begPhaseTicks >= 40 && !begSnatchTried && !entity.pet().ownedBy(begPlayer) && trySnatchAndCarry(p, dist)) return;
                 if (++begPhaseTicks >= begHoldLimit) enterFoodBegGiveUp("timeout");
             }
             case CARRY_OFF, GIVE_UP -> {}
@@ -3819,7 +3925,7 @@ public final class YukkuriLife {
         begLastDist = dist;
     }
 
-    private void tickFoodBegApproach(Player player, double dist) {
+    private void tickFoodBegApproach(LivingEntity player, double dist) {
         ++begApproachTicks;
         // Back off if the person steps inside its comfort margin while cautious.
         if (begStagePause > 0 && dist < begLastDist - 0.25 && dist < begStandDist - 0.2 && !begBackstepTried) {
@@ -3913,7 +4019,7 @@ public final class YukkuriLife {
         SurfaceApproach.halt(entity);
     }
 
-    private void faceBegPlayer(Player player) {
+    private void faceBegPlayer(LivingEntity player) {
         Vec3 delta = player.position().subtract(entity.position());
         if (delta.horizontalDistanceSqr() >= 0.04) {
             float targetYaw = SurfaceApproach.yaw(entity.position(), player.position());
@@ -3922,18 +4028,19 @@ public final class YukkuriLife {
         entity.getLookControl().setLookAt(player, 20, 30);
     }
 
-    private boolean facingBegPlayer(Player player, float toleranceDeg) {
+    private boolean facingBegPlayer(LivingEntity player, float toleranceDeg) {
         Vec3 delta = player.position().subtract(entity.position());
         if (delta.horizontalDistanceSqr() < 0.04) return true;
         float targetYaw = SurfaceApproach.yaw(entity.position(), player.position());
         return Math.abs(Mth.wrapDegrees(targetYaw - entity.getYRot())) <= toleranceDeg;
     }
 
-    private void enterFoodBegHold(Player player) {
+    private void enterFoodBegHold(LivingEntity player) {
         begPhase = BegPhase.HOLD;
         begPhaseTicks = 0;
         boolean insolent = entity.person().attitude() == io.github.longshou.mcyukkuri.social.PersonMath.Attitude.INSOLENT;
-        String line = HungryBeg.holdEvent(begStance, entity.pet().ownedBy(player.getUUID()), seeksOfferedFood(player), insolent);
+        boolean holdingFood = player instanceof Player p && seeksOfferedFood(p);
+        String line = HungryBeg.holdEvent(begStance, entity.pet().ownedBy(player.getUUID()), holdingFood, insolent);
         entity.speakCueTo(line, null, player);
         entity.beat("forage_beg", line);
         GameplayLog.event(entity, "forage", "hungry beg hold player={} stance={} line={} dist={} nutrition={}",
@@ -3944,7 +4051,7 @@ public final class YukkuriLife {
         begPhase = BegPhase.GIVE_UP;
         begPhaseTicks = 0;
         SurfaceApproach.halt(entity);
-        Player player = begPlayer == null ? null : level().getPlayerByUUID(begPlayer);
+        LivingEntity player = resolveBegPerson();
         String line = HungryBeg.giveUpEvent();
         entity.speakCueTo(line, null, player);
         entity.beat("forage_beg_giveup", line);
@@ -4266,6 +4373,7 @@ public final class YukkuriLife {
     }
 
     private void logGroundFood(ItemEntity food, Item item, String holder) {
+        entity.forageTrip().pilfer().tookPicnic(food, new ItemStack(item));
         GameplayLog.event(entity, "meal", "pickup item={} count=1 source={} remaining={} holder={}", item, food.getUUID(),
                 food.getItem().getCount(), holder);
     }

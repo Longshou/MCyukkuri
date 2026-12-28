@@ -10,10 +10,9 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * Daytime rest on a hull she cannot leave (AGENTS 失败要真实: a tired body needs a real, visible way out). She has no grounded
- * rest by day and her shore way is closed (the bank refused her, or she has none to try), so she asks the life layer for the
- * same carrier rest the night uses ({@code askCarrierRest}, {@link NightRest}), with hunger alone not refusing or cutting it
- * short (she cannot reach food either, {@code readyForCarrierRest(true)}/{@code askCarrierRest(true)}); the fatigue goal then
+ * Daytime rest on the hull: the water is where she rests, so a tired body asks the life layer for the same carrier rest the
+ * night uses ({@code askCarrierRest}, {@link NightRest}); with no way to food either ({@code stranded}) hunger alone does not
+ * refuse or cut it short. The fatigue goal then
  * lays her down on the seat and restores her energy over the real sleep, not a string of hunger-cut naps. Done when the ask
  * is made (the life layer's own rest then plays out); until the hull lies still and she is ready she waits once, to the
  * deadline ({@link MooredRest}).
@@ -24,9 +23,12 @@ final class RestAboard implements Intent {
 
     private final YukkuriEntity body;
     private final long started;
+    /** No way to food either, so hunger alone does not refuse or cut the rest. */
+    private final boolean stranded;
 
-    RestAboard(YukkuriEntity body) {
+    RestAboard(YukkuriEntity body, boolean stranded) {
         this.body = body;
+        this.stranded = stranded;
         this.started = body.level().getGameTime();
     }
 
@@ -40,7 +42,7 @@ final class RestAboard implements Intent {
         var hat = ridden != null ? ridden
                 : body.getRootVehicle() instanceof io.github.longshou.mcyukkuri.headwear.PlacedHatEntity root && AquaticLife.afloat(root) ? root : null;
         if (!AquaticLife.afloat(hat) || !AquaticLife.aboard(body, hat)) return null;
-        return MooredRest.steps(body, hat, true, "rest_aboard", "", deadline(), this::satisfied);
+        return MooredRest.steps(body, hat, stranded, "rest_aboard", "", deadline(), this::satisfied);
     }
 
     @Override public void ended(IntentRunner.Result result) {

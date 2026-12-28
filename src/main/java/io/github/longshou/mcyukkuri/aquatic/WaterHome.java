@@ -1,0 +1,164 @@
+package io.github.longshou.mcyukkuri.aquatic;
+
+import io.github.longshou.mcyukkuri.life.NeedDesire;
+import io.github.longshou.mcyukkuri.life.SleepWakeMath;
+import io.github.longshou.mcyukkuri.social.Temperament;
+
+/**
+ * The water as a home, as pure numbers (project design; user 12-28: she wants to be on it of her own accord, not because unease
+ * drives her there). The wish to go back is the shared homeward pull of anyone beyond its nest ({@link NeedDesire#homeward}), there
+ * from the first moment ashore and growing with the time away, dusk, tiredness and rain; an errand of need outweighs it where the
+ * goal weighs both. Only a body that has had no way back for many days loses its mind over it, far more slowly than a child alone.
+ */
+public final class WaterHome {
+    /** What the time away, dusk, tiredness and rain add to the homeward pull at their most (the chooser's 0-100 scale). */
+    private static final double TIME = 30, DUSK = 10, TIRED = 15, RAIN = 10;
+    /** The time ashore (ticks) at which the wish has grown its whole time share: sooner for the more attached. */
+    private static final int SETTLED_ATTACHED = 4000, SETTLED_DETACHED = 8000;
+
+    /** A game day (loaded ticks), kept independent of young loneliness's shorter grace. */
+    private static final int DAY = 24000;
+    /** How many times as long as the old one-day loneliness baseline everything about water longing takes. */
+    private static final int SEVERAL = 4;
+    /** Loaded ticks away from the water before being away presses on the mind at all (4 game days). */
+    static final int GRACE = SEVERAL * DAY;
+    /** Ticks over which the press of being away grows from nothing to its full climb (1 game day). */
+    static final int GROWS = DAY;
+    /** Unease per minute at the bold/detached and timid/attached ends before the base -1 ease (bold/detached never feel it). */
+    private static final float LEAST = .5f, MOST = 3.5f;
+    /** Ticks away before a pet tells its owner that it misses the water. */
+    static final int TELLS = 12000;
+    /** The steady ease takes this much unease a minute off any pressure, so only what is above it is felt. */
+    private static final float EASE = 1;
+    /** The least and the most ticks between two times she says she misses the water. */
+    private static final int SAY_ATTACHED = 1800, SAY_DETACHED = 4800;
+    /** Horizontal drift (blocks/tick) calm enough to rest on a floating hull without waiting forever for strict mooring. */
+    static final double GENTLE_DRIFT = 0.03;
+    /** Energy recovered in rain before a spent afloat body wakes to paddle under cover or ashore (shared with {@link SleepWakeMath}). */
+    public static final double RAIN_ESCAPE_ENERGY = SleepWakeMath.RAIN_ESCAPE_ENERGY;
+    /** Reason an observer perceives a captain cannot run her boat right now. */
+    public enum CaptainIssue { NONE, DEAD, MAD, SPENT, OUT_OF_REACH }
+    /** Base observation ticks before an observer judges a captain disabled (scaled by courage and age). */
+    static final long DEAD_GRACE = 80;
+    static final long MAD_GRACE = 160;
+    static final long SPENT_GRACE = 1200;
+    static final long OUT_OF_REACH_GRACE = 3600;
+    /** Maximum gap (ticks) between two observations before a watch resets cleanly. */
+    static final long WATCH_STALE_TICKS = 100;
+
+    private WaterHome() {}
+
+    /** Energy needed to paddle {@code distance} blocks at {@code speedPerTick} paying {@code costPerTick}. */
+    static double paddleCost(double distance, double speedPerTick, double costPerTick) {
+        if (distance <= 0 || costPerTick <= 0) return 0;
+        double speed = Math.max(speedPerTick, 0.01);
+        return (distance / speed) * costPerTick;
+    }
+
+    /** Reserve kept for getting back to the nearest bank (1.5x the direct stroke cost, at least a short turning allowance). */
+    static double shoreReserve(double bankDistance, double speedPerTick, double costPerTick) {
+        return Math.max(costPerTick * 40, paddleCost(bankDistance, speedPerTick, costPerTick) * 1.5);
+    }
+
+    /** Cruise desire weighed against the stroke cost of the stretch plus the reserve for returning to a bank (0 when unaffordable). */
+    static double cruiseWant(double baseWant, double energy, double legCost, double shoreReserve) {
+        double need = shoreReserve + legCost;
+        double margin = energy - need;
+        if (margin <= 0 || baseWant <= 0) return 0;
+        double ramp = Math.max(legCost, Math.max(shoreReserve * 0.5, 5.0));
+        return baseWant * Math.clamp(margin / ramp, 0.35, 1.0);
+    }
+
+    /** Observation interval (ticks) shifted by observer courage (bold reacts sooner) and age (adult sooner than young). */
+    public static long captainGrace(CaptainIssue issue, int boldness, boolean adult) {
+        if (issue == CaptainIssue.NONE) return Long.MAX_VALUE;
+        double bold = Math.clamp(boldness / 100.0, 0.0, 1.0);
+        double scale = (1.4 - 0.6 * bold) * (adult ? 0.8 : 1.15);
+        long base = switch (issue) {
+            case DEAD -> DEAD_GRACE;
+            case MAD -> MAD_GRACE;
+            case SPENT -> SPENT_GRACE;
+            case OUT_OF_REACH -> OUT_OF_REACH_GRACE;
+            case NONE -> 0;
+        };
+        return Math.max(20L, Math.round(base * scale));
+    }
+
+    /** True only when the same perceived disability persisted across {@link #captainGrace}. */
+    public static boolean captainDisabled(CaptainIssue issue, long persistedTicks, int boldness, boolean adult) {
+        return issue != CaptainIssue.NONE && persistedTicks >= captainGrace(issue, boldness, adult);
+    }
+
+    /** Whether a prior captain watch entry continues (stale gaps, different hats/captains or changed issues reset cleanly). */
+    static boolean watchContinues(boolean sameHat, boolean sameCaptain, boolean sameIssue, long elapsedSinceAsked) {
+        return sameHat && sameCaptain && sameIssue && elapsedSinceAsked >= 0 && elapsedSinceAsked <= WATCH_STALE_TICKS;
+    }
+
+    /** Only a starving grown jumper with no dry exit, no boat food and a visible 1-block bank may wade ashore. */
+    public static boolean mayWadeLastResort(boolean adult, boolean jumper, boolean starving, boolean hasDryExit,
+                                            boolean hasBoatFood, boolean seesOneBlockBank) {
+        return jumper && !hasDryExit && adult && starving && !hasBoatFood && seesOneBlockBank;
+    }
+
+    /** Whether a stranded passenger may leave a disabled captain's boat (dry exit first, else last-resort wade). */
+    public static boolean mayAbandonBoat(boolean jumper, boolean hasDryExit, boolean adult, boolean starving,
+                                         boolean hasBoatFood, boolean seesOneBlockBank) {
+        return jumper && (hasDryExit || mayWadeLastResort(adult, true, starving, false, hasBoatFood, seesOneBlockBank));
+    }
+
+    /** Whether rain on an exposed young aboard a hat crosses its personal tolerance (no flat threshold). */
+    public static boolean youngRainHuddle(boolean rainOnBody, float wetness, float tolerance) {
+        return rainOnBody && wetness >= tolerance;
+    }
+
+    static double wish(int attachment, long ticksAway, boolean dusk, double energy, boolean rain) {
+        double settle = SETTLED_DETACHED - (SETTLED_DETACHED - SETTLED_ATTACHED) * Math.clamp(attachment / 100.0, 0, 1);
+        return Math.min(100, NeedDesire.homeward(attachment)
+                + TIME * Math.clamp(ticksAway / settle, 0, 1)
+                + (dusk ? DUSK : 0)
+                + TIRED * Math.clamp((60 - energy) / 60, 0, 1)
+                + (rain ? RAIN : 0));
+    }
+
+    /** How hunger weighs staying here against leaving to look elsewhere for food (pure numbers; one weighing for ashore and aboard). */
+    record FoodPull(double stay, double seek) {}
+
+    /**
+     * Weighs hunger against what this body knows of food here and elsewhere:
+     * - fed ({@code foodNeed <= 0}): neither pulls;
+     * - food reachable here, or hungry ashore before searching this bank out: stay pulls so it eats or sweeps here first;
+     * - nothing found here (fruitless search / bare ground, or nothing aboard or in reach on the water): if somewhere else
+     *   not marked bare (or stores aboard) is reachable, seek pulls with {@code foodNeed}; else stay pulls (lowering "back to
+     *   the water" too) so it does not bounce back to a barren spot.
+     */
+    static FoodPull food(double foodNeed, boolean foodHere, boolean hereEmpty, boolean elsewhere) {
+        if (foodNeed <= 0) return new FoodPull(0, 0);
+        if (foodHere || !hereEmpty) return new FoodPull(foodNeed, 0);
+        return elsewhere ? new FoodPull(0, foodNeed) : new FoodPull(foodNeed, 0);
+    }
+
+    /**
+     * The wish once her other concerns are counted, the same for setting out and for sitting by the water: what an errand across the
+     * water adds, less twice what holds her ashore, less the night where she spends it on land; nothing while something keeps her.
+     */
+    static double weighed(double wish, double errand, double pull, double nightPull, boolean held) {
+        return held ? 0 : wish + errand - 2 * pull - nightPull;
+    }
+
+    /** Ticks before she says it again: an attached one sooner. */
+    static int sayGap(int attachment) {
+        return SAY_DETACHED - (SAY_DETACHED - SAY_ATTACHED) * Math.clamp(attachment, 0, 100) / 100;
+    }
+
+    /**
+     * Unease per minute after {@code ticksAway}: none inside the four-day grace, then growing from nothing over a day.
+     * Attached and timid ones feel it most (one the steady ease covers never feels it); beside open water half.
+     */
+    static float longing(long ticksAway, Temperament temperament, boolean besideWater) {
+        float rate = LEAST + (MOST - LEAST) * (float) (temperament.attached() * temperament.timid());
+        float climb = (rate - EASE) / SEVERAL;
+        if (ticksAway <= GRACE || climb <= 0) return 0;
+        float grown = Math.min(1, (ticksAway - GRACE) / (float) GROWS);
+        return grown * (EASE + (besideWater ? climb / 2 : climb));
+    }
+}

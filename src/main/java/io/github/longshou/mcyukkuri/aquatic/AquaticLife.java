@@ -22,6 +22,7 @@ import io.github.longshou.mcyukkuri.motor.Motor;
 import io.github.longshou.mcyukkuri.motor.action.HeadLeap;
 import io.github.longshou.mcyukkuri.motor.surface.SeatTarget;
 import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.perception.Sight;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.registry.ModEntities;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -40,8 +41,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * The aquatic life on the water: registers its goals and the natural-spawn hook with the
@@ -49,6 +53,21 @@ import net.minecraft.world.phys.AABB;
  * and rain). Reads only, apart from the spawn seating.
  */
 public final class AquaticLife {
+    /** How near (blocks) her hull she is at home on the bank. */
+    private static final double AT_BOAT = 3;
+    /** The last tick each grown aquatic body was on its water or at its boat (not saved: a reload counts afresh). */
+    private static final Map<YukkuriEntity, Long> HOME_AT = Collections.synchronizedMap(new WeakHashMap<>());
+    /** When a grown aquatic body first had no way back and tried/asked for water (drives longing and owner requests; not saved). */
+    private static final Map<YukkuriEntity, Long> STRANDED_AT = Collections.synchronizedMap(new WeakHashMap<>());
+    /** Last unobstructed position where she saw her own afloat boat or a water edge beside her (not saved). */
+    private static final Map<YukkuriEntity, BlockPos> KNOWN_BOAT = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<YukkuriEntity, BlockPos> KNOWN_WATER = Collections.synchronizedMap(new WeakHashMap<>());
+    /** Per-observer watch of a boat's captain (resets on stale gaps, different hats/captains or changed issues) and call cooldown (not saved). */
+    private record CaptainWatch(UUID hatId, UUID captainId, WaterHome.CaptainIssue issue, long since, long lastAsked, float energySeen) {}
+    private static final Map<YukkuriEntity, Map<UUID, CaptainWatch>> CAPTAIN_WATCH = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<YukkuriEntity, Long> STRANDED_CALL_AT = Collections.synchronizedMap(new WeakHashMap<>());
+    private record CachedStranded(long tick, UUID id) {}
+    private static final Map<YukkuriEntity, CachedStranded> STRANDED_SEEN = Collections.synchronizedMap(new WeakHashMap<>());
     /** How far (blocks) a parent looks for her young and a young for its parent's hat. */
     static final double FAMILY_RANGE = 16;
 
@@ -62,6 +81,93 @@ public final class AquaticLife {
         DomainHooks.seatedLeisure(BoatDance::seat);
         DomainHooks.escape(y -> { var hat = hat(y); return aboard(y, hat) && afloat(hat); });
         DomainHooks.severanceCues(LeaveBehind::activeVerdict, LeaveBehind::siblingAnswer);
+        DomainHooks.homing(new DomainHooks.Homing() {
+            @Override public boolean away(YukkuriEntity y) { return homesick(y) && !atHome(y); }
+            @Override public boolean longAway(YukkuriEntity y) { return ticksStranded(y) > WaterHome.TELLS; }
+            @Override public float longing(YukkuriEntity y) {
+                long ticks = ticksStranded(y);
+                return ticks <= WaterHome.GRACE ? 0 : WaterHome.longing(ticks, y.life().personality().temperament(), besideWater(y));
+            }
+        });
+    }
+
+    /** Whether the water is this body's own home now: an aquatic one past the family's care (a dependent young is at home with its family). */
+    static boolean homesick(YukkuriEntity y) {
+        return y.level() instanceof ServerLevel && y.profile().aquatic() && selfReliant(y);
+    }
+
+    /** Clear physical line of sight (blocked by solid walls and glass alike) from {@code y}'s eye to {@code point}. */
+    static boolean clearRay(YukkuriEntity y, Vec3 point) {
+        return y.level().clip(new ClipContext(y.getEyePosition(), point, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, y)).getType()
+                == HitResult.Type.MISS;
+    }
+
+    /** On the water (in it or aboard a hull there), or on the bank at its own afloat boat that it sees or remembers unobstructed. */
+    static boolean atHome(YukkuriEntity y) {
+        if (y.isInWaterOrBubble() || y.getRootVehicle() instanceof PlacedHatEntity ride && onWater(ride)) {
+            KNOWN_BOAT.remove(y);
+            return true;
+        }
+        var own = hat(y);
+        if (!afloat(own) || y.distanceToSqr(own) > AT_BOAT * AT_BOAT || !clearRay(y, own.getBoundingBox().getCenter())) {
+            KNOWN_BOAT.remove(y);
+            return false;
+        }
+        if (Senses.awake(y) && Senses.sight(y, own, null) == Sight.Line.CLEAR) {
+            KNOWN_BOAT.put(y, own.blockPosition());
+            return true;
+        }
+        var seen = KNOWN_BOAT.get(y);
+        return seen != null && seen.distSqr(own.blockPosition()) <= 4;
+    }
+
+    /** Next to open water that she sees or remembers without a wall or glass between. */
+    static boolean besideWater(YukkuriEntity y) {
+        var remembered = KNOWN_WATER.get(y);
+        for (var e : Waters.edges(y, y.position(), 2, false)) {
+            if (!Waters.edgeSeen(y, e)) continue;
+            if (Senses.awake(y) && Senses.sees(y, e.edge().add(0, .15, 0), e.stand(), null)) {
+                KNOWN_WATER.put(y, e.water());
+                return true;
+            }
+            if (remembered != null && remembered.equals(e.water())) return true;
+        }
+        KNOWN_WATER.remove(y);
+        return false;
+    }
+
+    /** Records that this grown body has no usable way back and has tried or asked for water. */
+    static void noteStranded(YukkuriEntity y) {
+        if (!homesick(y) || atHome(y)) return;
+        STRANDED_AT.computeIfAbsent(y, body -> y.level().getGameTime());
+    }
+
+    /** Clears the stranded clock once she has regained a usable way back or is home. */
+    static void clearStranded(YukkuriEntity y) { STRANDED_AT.remove(y); }
+
+    /** Loaded ticks since this grown body first had no way back and tried/asked for water (0 otherwise). */
+    static long ticksStranded(YukkuriEntity y) {
+        if (!homesick(y)) return 0;
+        long now = y.level().getGameTime();
+        if (atHome(y)) {
+            HOME_AT.put(y, now);
+            STRANDED_AT.remove(y);
+            return 0;
+        }
+        var since = STRANDED_AT.get(y);
+        return since == null ? 0 : now - since;
+    }
+
+    /** Loaded ticks since this grown body was last on its water or at its boat (0 while it is, and for anyone else). */
+    static long ticksAway(YukkuriEntity y) {
+        if (!homesick(y)) return 0;
+        long now = y.level().getGameTime();
+        if (atHome(y)) {
+            HOME_AT.put(y, now);
+            STRANDED_AT.remove(y);
+            return 0;
+        }
+        return now - HOME_AT.computeIfAbsent(y, body -> now);
     }
 
     /** Her own hat while it is set down (ridden or not), else null. */
@@ -105,6 +211,103 @@ public final class AquaticLife {
     static List<YukkuriEntity> riders(YukkuriEntity parent, net.minecraft.world.entity.Entity host) {
         return host.getPassengers().stream().filter(YukkuriEntity.class::isInstance).map(YukkuriEntity.class::cast)
                 .filter(y -> y != parent && y.isAlive() && !y.family().adult() && parent.family().careParentOf(y)).toList();
+    }
+
+    /** Every alive passenger aboard {@code hat} (including adult mates and head riders of {@code captain}) except {@code captain}. */
+    static List<YukkuriEntity> ridersOn(PlacedHatEntity hat, YukkuriEntity captain) {
+        if (hat == null) return List.of();
+        var out = new ArrayList<YukkuriEntity>();
+        for (var p : hat.getPassengers()) {
+            if (p instanceof YukkuriEntity y && y.isAlive() && y != captain) out.add(y);
+            if (p instanceof YukkuriEntity carrier && carrier.isAlive()) {
+                for (var head : carrier.getPassengers())
+                    if (head instanceof YukkuriEntity y && y.isAlive() && y != captain) out.add(y);
+            }
+        }
+        return out;
+    }
+
+    /** The perceived disability of {@code hat}'s captain as {@code observer} has seen it over {@link WaterHome#captainGrace}, else {@code NONE}. */
+    static WaterHome.CaptainIssue disabledCaptainIssue(YukkuriEntity observer, YukkuriEntity rider, PlacedHatEntity hat) {
+        if (hat == null || !afloat(hat) || rider.getVehicle() != hat) return WaterHome.CaptainIssue.NONE;
+        var captain = hat.owner();
+        if (captain == rider) return WaterHome.CaptainIssue.NONE;
+        long now = observer.level().getGameTime();
+        UUID hatId = hat.getUUID();
+        UUID captainId = captain == null ? null : captain.getUUID();
+        boolean sameHull = captain != null && captain.getVehicle() == hat && observer.getVehicle() == hat;
+        boolean seesCaptain = captain != null && (sameHull || Senses.sees(observer, captain));
+        float energy = captain == null ? 0f : captain.life().energy();
+        WaterHome.CaptainIssue issue;
+        if (captain == null || !seesCaptain) issue = WaterHome.CaptainIssue.OUT_OF_REACH;
+        else if (!captain.isAlive()) issue = WaterHome.CaptainIssue.DEAD;
+        else if (captain.mind().nonYukkuri()) issue = WaterHome.CaptainIssue.MAD;
+        else if (captain.life().isSleeping()) issue = WaterHome.CaptainIssue.NONE;
+        else if (energy <= 0f) issue = WaterHome.CaptainIssue.SPENT;
+        else issue = WaterHome.CaptainIssue.NONE;
+        long since = now;
+        synchronized (CAPTAIN_WATCH) {
+            var map = CAPTAIN_WATCH.computeIfAbsent(observer, k -> new java.util.HashMap<>());
+            map.values().removeIf(w -> now - w.lastAsked() > WaterHome.WATCH_STALE_TICKS);
+            var prev = map.get(hatId);
+            // A corpse vanishes after 20 death ticks: keep a witnessed DEAD issue instead of downgrading it to OUT_OF_REACH.
+            if (captain == null && prev != null && prev.issue() == WaterHome.CaptainIssue.DEAD
+                    && hatId.equals(prev.hatId()) && now - prev.lastAsked() <= WaterHome.WATCH_STALE_TICKS) {
+                issue = WaterHome.CaptainIssue.DEAD;
+                captainId = prev.captainId();
+            }
+            boolean sameCap = java.util.Objects.equals(captainId, prev == null ? null : prev.captainId());
+            boolean recovering = issue == WaterHome.CaptainIssue.SPENT && prev != null && energy > prev.energySeen() + 1e-3f;
+            if (!recovering && prev != null && WaterHome.watchContinues(hatId.equals(prev.hatId()), sameCap, issue == prev.issue(), now - prev.lastAsked()))
+                since = prev.since();
+            map.put(hatId, new CaptainWatch(hatId, captainId, issue, since, now, energy));
+        }
+        return WaterHome.captainDisabled(issue, now - since, observer.life().personality().boldness(), observer.family().adult())
+                ? issue : WaterHome.CaptainIssue.NONE;
+    }
+
+    /** True when {@code observer} has continuously perceived {@code hat}'s captain as disabled beyond its courage/age interval. */
+    static boolean captainDisabled(YukkuriEntity observer, YukkuriEntity rider, PlacedHatEntity hat) {
+        return disabledCaptainIssue(observer, rider, hat) != WaterHome.CaptainIssue.NONE;
+    }
+
+    /** Stranded passenger calls periodically using the shared lost cry so kin who see or hear it can fetch it. */
+    static void callForHelp(YukkuriEntity rider) {
+        if (!(rider.level() instanceof ServerLevel)) return;
+        long now = rider.level().getGameTime();
+        Long last = STRANDED_CALL_AT.get(rider);
+        if (last != null && now - last < 300) return;
+        STRANDED_CALL_AT.put(rider, now);
+        io.github.longshou.mcyukkuri.family.Headcount.cry(rider);
+        if (!rider.family().adult()) rider.speakCue("child_lost_brave");
+    }
+
+    /** Nearest visible or recently heard kin stranded aboard a boat whose captain is incapacitated, or null (cached 20t per rescuer). */
+    static YukkuriEntity seenStrandedPassenger(YukkuriEntity rescuer) {
+        if (!(rescuer.level() instanceof ServerLevel level)) return null;
+        long now = level.getGameTime();
+        var cached = STRANDED_SEEN.get(rescuer);
+        if (cached != null && now >= cached.tick() && now - cached.tick() < 20) {
+            if (cached.id() == null) return null;
+            if (level.getEntity(cached.id()) instanceof YukkuriEntity y && y.isAlive()
+                    && y.getVehicle() instanceof PlacedHatEntity ride && captainDisabled(rescuer, y, ride)) return y;
+        }
+        var mem = rescuer.component(io.github.longshou.mcyukkuri.entity.YukkuriComponents.COMPANION_MEMORY);
+        var ownHat = hat(rescuer);
+        YukkuriEntity best = null;
+        double bestDist = Double.POSITIVE_INFINITY;
+        for (var y : level.getEntitiesOfClass(YukkuriEntity.class, rescuer.getBoundingBox().inflate(FAMILY_RANGE * 1.5, 6, FAMILY_RANGE * 1.5))) {
+            if (y == rescuer || !y.isAlive() || !(y.getVehicle() instanceof PlacedHatEntity ride) || ride == ownHat) continue;
+            boolean kin = rescuer.family().careParentOf(y) || y.getUUID().equals(rescuer.family().partner());
+            if (!kin || !captainDisabled(rescuer, y, ride)) continue;
+            var entry = mem.entry(y.getUUID());
+            boolean heardCry = entry != null && entry.cry() > 0 && now - entry.cry() <= 400;
+            if (!Senses.sees(rescuer, y) && !heardCry) continue;
+            double d = rescuer.distanceToSqr(y);
+            if (d < bestDist) { bestDist = d; best = y; }
+        }
+        STRANDED_SEEN.put(rescuer, new CachedStranded(now, best == null ? null : best.getUUID()));
+        return best;
     }
 
     /** A splash can be heard outside the view cone, including during sleep. */

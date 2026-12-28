@@ -798,8 +798,9 @@ public final class Cannibalism extends DriveGoal {
     @Nullable private Smell smelled() {
         // What it feels is the smell above what it bears (tolerance of kin and mourners included): see body/RemainsRot.
         var sensed = RemainsRot.worst(RemainsRot.sources(entity, entity.position(), 0), entity.position());
-        // Kin of the dead do not flinch from its smell while their own grief still holds them (mourning ends when it fades); strangers do.
-        var smelt = sensed != null && entity.mind().feeling().mourning() && relatedBody(sensed.remains()) ? null : sensed;
+        // RemainsRot.tolerance already scales continuously by kinship, attachment and grief stage (ONSET/PEAK -> EASING -> FADING -> NONE),
+        // so fresh bodies keep mourners near while rotten bodies and easing grief let disgust win step by step without immunity.
+        var smelt = sensed;
         var source = smelt == null ? null : smelt.remains();
         var wrap = level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(3),
                 other -> other != entity && other.isAlive() && other.leafSwaddle().smells()
@@ -816,8 +817,12 @@ public final class Cannibalism extends DriveGoal {
     private void smell(List<Desire> out, @Nullable RemainsEntity turnedDown) {
         var smell = smelled();
         if (smell == null) return;
+        float n = entity.life().nutrition();
+        boolean soleFood = n < 30f && entity.habitat().pileHasFoodNear(smell.at(), 6.0);
+        double strength = CannibalDrive.avoidStrength(smell.desire(), n, soleFood);
+        Tier tier = strength < 40.0 && n < 20f ? Tier.ORDINARY : Tier.URGENT;
         var key = new AvoidKey(smell.id(), turnedDown == null ? null : turnedDown.getUUID());
-        out.add(want(AVOID, key, CannibalDrive.avoidStrength(smell.desire()), Tier.URGENT, smell.id(), (int) (smell.excess() * 10)));
+        out.add(want(AVOID, key, strength, tier, smell.id(), (int) (smell.excess() * 10)));
     }
 
     /** A corpse eater it saw at a kin body: a guard when willing, otherwise it only stares. */
@@ -1038,10 +1043,10 @@ public final class Cannibalism extends DriveGoal {
         for (int dx = -8; dx <= 8; dx++) for (int dz = -8; dz <= 8; dz++) {
             int x = at.getX() + dx, z = at.getZ() + dz;
             if (!level.hasChunkAt(x, z)) continue;
-            diet.column(level, x, z, plant -> { if (Math.abs(plant.getY() - at.getY()) <= 3) found.add(plant); });
+            diet.column(level, x, z, at.getY(), plant -> { if (Math.abs(plant.getY() - at.getY()) <= 3) found.add(plant); });
             if (level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) > at.getY() + 3) {
                 for (int y = at.getY(); y <= at.getY() + 1; y++) {
-                    if (diet.edible(level.getBlockState(probe.set(x, y, z)))) found.add(probe.immutable());
+                    if (diet.grows(level, probe.set(x, y, z))) found.add(probe.immutable());
                 }
             }
         }

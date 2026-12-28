@@ -70,6 +70,7 @@ public final class SettlementDuties {
             long now = level().getGameTime();
             if (now >= memoUntil) { memo = plan(); memoUntil = now + 40; }
         }
+        pit.clock();
     }
 
     private boolean ready() {

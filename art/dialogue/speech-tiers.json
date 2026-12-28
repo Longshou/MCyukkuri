@@ -634392,6 +634392,230 @@
       "variant": "cocky"
     },
     {
+      "id": "marisa.baby.want_water_home_1",
+      "species": "marisa",
+      "age": "baby",
+      "events": [
+        "want_water_home"
+      ],
+      "variant": "plain",
+      "japanese": "ゆっ…… おみず の うえ の おうち、かえりたい にぇ……",
+      "chinese": "油……想回水上的家家惹捏……",
+      "english": "Yu... wanna go back to my water home, nye...",
+      "origin": "project-original",
+      "basis": "wp-back-to-water-1228: an aquatic Marisa misses the water that is its home (user 12-28)"
+    },
+    {
+      "id": "marisa.baby.want_water_home_2",
+      "species": "marisa",
+      "age": "baby",
+      "events": [
+        "want_water_home"
+      ],
+      "variant": "timid",
+      "japanese": "ゆぅ…… ゆらゆら が ない と こわい にぇ……",
+      "chinese": "呜油……没有摇摇的，好怕怕捏……",
+      "english": "Yuu... scary without the rocking, nye...",
+      "origin": "project-original",
+      "basis": "wp-back-to-water-1228: an aquatic Marisa misses the water that is its home (user 12-28)"
+    },
+    {
+      "id": "marisa.baby.want_water_home_3",
+      "species": "marisa",
+      "age": "baby",
+      "events": [
+        "want_water_home"
+      ],
+      "variant": "cocky",
+      "japanese": "まりちゃ は おみず の うえ が いい の じぇ！",
+      "chinese": "魔理沙就要待在水上惹杰！",
+      "english": "Marisha wants to be on the water, je!",
+      "origin": "project-original",
+      "basis": "wp-back-to-water-1228: an aquatic Marisa misses the water that is its home (user 12-28)"
+    },
+    {
+      "id": "marisa.baby.want_water_home_4",
+      "species": "marisa",
+      "age": "baby",
+      "events": [
+        "want_water_home"
+      ],
+      "variant": "pet",
+      "japanese": "かいぬしさん、おみず に かえりたい にぇ……",
+      "chinese": "饲主先森，人家想回水上惹捏……",
+      "english": "Mr. Owner, wanna go back to the water, nye...",
+      "origin": "project-original",
+      "basis": "wp-back-to-water-1228: an aquatic Marisa misses the water that is its home (user 12-28)"
+    },
+    {
+      "id": "marisa.juvenile.want_water_home_1",
+      "species": "marisa",
+      "age": "juvenile",
+      "events": [
+        "want_water_home"
+      ],
+      "variant": "plain",
+      "japanese": "おみず の うえ に かえりたい の じぇ……",
+      "chinese": "好想回水上惹杰……",
+      "english": "I wanna get back on the water, je...",
+      "origin": "project-original",
+      "basis": "wp-back-to-water-1228: an aquatic Marisa misses the water that is its home (user 12-28)"
+    },
+    {
+      "id": "marisa.juvenile.want_water_home_2",
+      "species": "marisa",
+      "age": "juvenile",
+      "events": [
+        "want_water_home"
+      ],
+      "variant": "timid",
+      "japanese": "おか の うえ は おちつかない じぇ……",
+      "chinese": "岸上一点都安不下心杰……",
+      "english": "Cannot settle down on land, je...",
+      "origin": "project-original",
+      "basis": "wp-back-to-water-1228: an aquatic Marisa misses the water that is its home (user 12-28)"
+    },
+    {
+      "id": "marisa.juvenile.want_water_home_3",
+      "species": "marisa",
+      "age": "juvenile",
+      "events": [
+        "want_water_home"
+      ],
+      "variant": "cocky",
+      "japanese": "まりさ の ふね を はやく うかべる じぇ！",
+      "chinese": "快把魔理沙的船放到水上杰！",
+      "english": "Get my boat on the water, quick, je!",
+      "origin": "project-original",
+      "basis": "wp-back-to-water-1228: an aquatic Marisa misses the water that is its home (user 12-28)"
+    },
+    {
+      "id": "marisa.juvenile.want_water_home_4",
+      "species": "marisa",
+      "age": "juvenile",
+      "events": [
+        "want_water_home"
+      ],
+      "variant": "pet",
+      "japanese": "かいぬしさん、おみず の ところ へ つれてって じぇ……",
+      "chinese": "饲主先森，带我去有水的地方吧杰……",
+      "english": "Mr. Owner, please take me to the water, je...",
+      "origin": "project-original",
+      "basis": "wp-back-to-water-1228: an aquatic Marisa misses the water that is its home (user 12-28)"
+    },
+    {
+      "id": "marisa.young.want_water_home_1",
+      "species": "marisa",
+      "age": "young",
+      "events": [
+        "want_water_home"
+      ],
+      "variant": "plain",
+      "japanese": "そろそろ おみず に かえりたい じぇ……",
+      "chinese": "该回水上去了杰……",
+      "english": "Time to get back to the water, je...",
+      "origin": "project-original",
+      "basis": "wp-back-to-water-1228: an aquatic Marisa misses the water that is its home (user 12-28)"
+    },
+    {
+      "id": "marisa.young.want_water_home_2",
+      "species": "marisa",
+      "age": "young",
+      "events": [
+        "want_water_home"
+      ],
+      "variant": "timid",
+      "japanese": "ふね の ゆらゆら が こいしい じぇ……",
+      "chinese": "好想念船上摇啊摇的感觉杰……",
+      "english": "I miss the rocking of my boat, je...",
+      "origin": "project-original",
+      "basis": "wp-back-to-water-1228: an aquatic Marisa misses the water that is its home (user 12-28)"
+    },
+    {
+      "id": "marisa.young.want_water_home_3",
+      "species": "marisa",
+      "age": "young",
+      "events": [
+        "want_water_home"
+      ],
+      "variant": "cocky",
+      "japanese": "みずうみ の まりさ は おか に よう は ない じぇ！",
+      "chinese": "水上的魔理沙在岸上可没什么事杰！",
+      "english": "A water Marisa has no business ashore, je!",
+      "origin": "project-original",
+      "basis": "wp-back-to-water-1228: an aquatic Marisa misses the water that is its home (user 12-28)"
+    },
+    {
+      "id": "marisa.young.want_water_home_4",
+      "species": "marisa",
+      "age": "young",
+      "events": [
+        "want_water_home"
+      ],
+      "variant": "pet",
+      "japanese": "かいぬしさん、まりさ は おみず の うえ で くらしたい じぇ……",
+      "chinese": "饲主先森，魔理沙想在水上过日子杰……",
+      "english": "Mr. Owner, I want to live on the water, je...",
+      "origin": "project-original",
+      "basis": "wp-back-to-water-1228: an aquatic Marisa misses the water that is its home (user 12-28)"
+    },
+    {
+      "id": "marisa.adult.want_water_home_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "want_water_home"
+      ],
+      "variant": "plain",
+      "japanese": "おみず の うえ が まりさ の おうち だ ぜ。かえりたい ぜ……",
+      "chinese": "水上才是魔理沙的家贼。想回去了贼……",
+      "english": "The water is my home, ze. I want to go back...",
+      "origin": "project-original",
+      "basis": "wp-back-to-water-1228: an aquatic Marisa misses the water that is its home (user 12-28)"
+    },
+    {
+      "id": "marisa.adult.want_water_home_2",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "want_water_home"
+      ],
+      "variant": "timid",
+      "japanese": "ゆれない じめん じゃ ねむれない ぜ……",
+      "chinese": "不会晃的地面，根本睡不踏实贼……",
+      "english": "Cannot sleep on ground that does not rock, ze...",
+      "origin": "project-original",
+      "basis": "wp-back-to-water-1228: an aquatic Marisa misses the water that is its home (user 12-28)"
+    },
+    {
+      "id": "marisa.adult.want_water_home_3",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "want_water_home"
+      ],
+      "variant": "cocky",
+      "japanese": "まりささま を おか に とじこめる な ぜ！",
+      "chinese": "别想把魔理沙大人困在岸上贼！",
+      "english": "Do not keep the great Marisa stuck ashore, ze!",
+      "origin": "project-original",
+      "basis": "wp-back-to-water-1228: an aquatic Marisa misses the water that is its home (user 12-28)"
+    },
+    {
+      "id": "marisa.adult.want_water_home_4",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "want_water_home"
+      ],
+      "variant": "pet",
+      "japanese": "かいぬしさん、おみず の うえ に かえして ほしい ぜ……",
+      "chinese": "饲主先森，让我回水上去吧贼……",
+      "english": "Mr. Owner, please let me back on the water, ze...",
+      "origin": "project-original",
+      "basis": "wp-back-to-water-1228: an aquatic Marisa misses the water that is its home (user 12-28)"
+    },
+    {
       "id": "reimu.adult.s_wrap_ask_timid",
       "species": "reimu",
       "age": "adult",

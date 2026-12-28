@@ -89,6 +89,40 @@ public final class NeedDesire {
         return (running || hasTarget ? 30 : 12) + 12 * hunger;
     }
 
+    /** Base pull of a household chore or home meal before hunger elevates meals. */
+    public static double homeWant(boolean urgent, float energy, boolean nightOrRain, double timid) {
+        if (urgent) return 78 + 7 * Math.clamp(timid, 0, 1);
+        double tired = Math.clamp((60 - energy) / 60.0, 0, 1);
+        return 26 + 28 * tired + (nightOrRain ? 18 : 0) + 6 * Math.clamp(timid, 0, 1);
+    }
+
+    /** A couple wanting young lines a bare nest before courting (beats courtship:45, yields to urgent needs). */
+    public static double nestLineWant(double base, boolean wantsYoung, float pentUp, int lining) {
+        if (!wantsYoung || lining >= 2) return base;
+        return Math.max(base, Math.clamp(50 + pentUp * 0.2, 50, 68));
+    }
+
+    /** Store/granary meals share the ordinary meal hunger curve once hungry, so numbers decide against shelter in rain. */
+    public static double homeMealWant(double base, float nutrition) {
+        return nutrition < HungerDrive.URGENT ? Math.max(base, meal(nutrition)) : base;
+    }
+
+    /** In rain, wetness and mold weigh against making another exposed trip to the store (starving keeps a dash floor). */
+    public static double homeMealWant(double base, float nutrition, boolean rainExposed, float wetness, int mold) {
+        double want = homeMealWant(base, nutrition);
+        if (!rainExposed) return want;
+        double penalty = Math.clamp(wetness, 0f, 100f) * 0.25 + Math.max(0, mold) * 8.0;
+        double floor = nutrition < 8f ? 55.0 : 0.0;
+        return Math.max(floor, want - penalty);
+    }
+
+    /** Whether a store/granary meal competes on the urgent tier. */
+    public static io.github.longshou.mcyukkuri.intent.Tier homeMealTier(boolean isMeal, float nutrition) {
+        return isMeal && nutrition < HungerDrive.URGENT
+                ? io.github.longshou.mcyukkuri.intent.Tier.URGENT
+                : io.github.longshou.mcyukkuri.intent.Tier.ORDINARY;
+    }
+
     /** Claiming a bed strengthens with tiredness and bedtime. */
     public static double bedClaim(float energy, boolean restTime) {
         return 28 + 14 * span(100 - energy, 100) + (restTime ? 8 : 0);

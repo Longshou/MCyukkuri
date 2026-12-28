@@ -150,12 +150,23 @@ final class Ashore implements Intent {
     /** The landing she makes for a bank she has in mind (the food she is hungry for across the water, the child she left on the far
      *  bank): the edge nearest {@code toward}, not the nearest to the hull. */
     static Ashore come(YukkuriEntity owner, BlockPos toward) {
+        return come(owner, toward, false);
+    }
+
+    /** As {@link #come(YukkuriEntity, BlockPos)}; when {@code leaveBare} is true, stepping ashore marks the left water cell bare. */
+    static Ashore come(YukkuriEntity owner, BlockPos toward, boolean leaveBare) {
         var out = new Ashore(owner, Purpose.COME);
         out.toward = toward;
+        if (leaveBare) {
+            var hat = AquaticLife.hat(owner);
+            if (hat != null) out.leftCell = hat.blockPosition();
+        }
         return out;
     }
     /** The bank she means to land on, or null for the nearest. */
     private BlockPos toward;
+    /** Water cell she leaves behind because no food was found there; marked bare once she actually steps ashore. */
+    private BlockPos leftCell;
     static Ashore reclaim(YukkuriEntity owner) { return new Ashore(owner, Purpose.RECLAIM); }
 
     /** Paddled in against the bank her young is on, she stays aboard and calls it: it comes aboard by itself (its own boarding checks
@@ -1015,6 +1026,11 @@ final class Ashore implements Intent {
     }
 
     @Override public void ended(IntentRunner.Result result) {
+        if (leftCell != null && AquaticLife.ashore(owner)) {
+            owner.forageTrip().pilfer().noteBare(leftCell, owner.level().getGameTime());
+            GameplayLog.event(owner, "aquatic", "left bare water at={}", leftCell.toShortString());
+            leftCell = null;
+        }
         if (result == IntentRunner.Result.DONE) {
             boolean seeking = owner.family().headcount().seekingAny() || owner.kinWitness().seekingKin();
             owner.family().headcount().look();

@@ -325,7 +325,7 @@ def clear_all(st, fields):
     dim = last_field.source_dimension or last_field.dimension
     deadline = time.monotonic() + 180
     while time.monotonic() < deadline:
-        server.run_cmd(st, f'execute in {dim} store success score #smoke_reset museum run forceload query {x} {z}')
+        server.run_cmd(st, f'execute in {dim} store success score #smoke_reset museum run forceload query {x} {z}', timeout=120)
         server.run_cmd(st, 'execute if score #smoke_reset museum matches 0 run say MCYSMOKE_RESET_COMPLETE')
         if 'MCYSMOKE_RESET_COMPLETE' in server.log_text(st, offset):
             return

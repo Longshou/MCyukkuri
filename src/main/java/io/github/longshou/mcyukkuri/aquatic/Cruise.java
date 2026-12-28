@@ -29,10 +29,7 @@ final class Cruise implements Intent {
     private static final int DEADLINE = 900, REST = 200, MIN = 4, MAX = 10;
     /** The longest she drifts for one young that has fallen behind. */
     private static final int WAIT_BEHIND = 200;
-    private static final double ENERGY = 30, ARRIVE = .8;
-
-    /** Getting away from a danger she paddles on with little strength left, farther, and lies still only a moment. */
-    private static final double ENERGY_AWAY = 8;
+    private static final double ARRIVE = .8, ENERGY_AWAY = 8;
     private static final int MAX_AWAY = 14, REST_AWAY = 60;
 
     private final YukkuriEntity owner;
@@ -70,9 +67,23 @@ final class Cruise implements Intent {
         if (seat != null) return seat;
         if (!planned) {
             planned = true;
-            if (owner.life().energy() >= (danger == null ? ENERGY : ENERGY_AWAY))
-                goal = danger == null ? cruiseGoal(hat) : Waters.away(hat, danger, MIN, MAX_AWAY);
+            if (Paddle.canRow(owner, hat).ok()) {
+                if (danger != null) {
+                    if (owner.life().energy() >= ENERGY_AWAY) goal = Waters.away(hat, danger, MIN, MAX_AWAY);
+                } else {
+                    var candidate = cruiseGoal(hat);
+                    if (candidate != null) {
+                        double speed = Paddle.pace(owner, hat), cost = Paddle.cost(owner, hat);
+                        double legDist = Waters.surface(owner.level(), candidate).subtract(hat.position()).horizontalDistance();
+                        double bankDist = Waters.nearestBankDist(hat, owner, Waters.surface(owner.level(), candidate));
+                        double legCost = WaterHome.paddleCost(legDist, speed, cost);
+                        double reserve = WaterHome.shoreReserve(bankDist, speed, cost);
+                        if (WaterHome.cruiseWant(100, owner.life().energy(), legCost, reserve) > 0) goal = candidate;
+                    }
+                }
+            }
         }
+        if (goal != null && !Paddle.canRow(owner, hat).ok()) goal = null;
         if (goal != null && Waters.surface(owner.level(), goal).subtract(hat.position()).horizontalDistance() > ARRIVE) {
             // A young of hers relieving itself over the rim is not paddled into its own stool: she drifts until it is back in the hollow.
             if (BoatToilet.overboard(owner, hat))

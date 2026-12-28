@@ -68,7 +68,7 @@ public final class Drive implements ExecutorGate.Port<Drive.Executor> {
         // Hunger rises against fear so a settlement does not starve from one slap.
         if ("forage".equals(desire.domain())
                 || "habitat".equals(desire.domain()) && ("food".equals(desire.intentId()) || "granary_take".equals(desire.intentId()))) {
-            alert *= DangerMath.hungerRelief(body.life().nutrition(), HungerDrive.URGENT);
+            alert *= DangerMath.hungerRelief(body.life().nutrition(), HungerDrive.URGENT, body.life().personality().boldness());
         }
         return base * PersonMath.ease(openness, alert);
     }

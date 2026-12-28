@@ -100,7 +100,7 @@ final class Provision implements Intent {
     private List<Supplier<Step>> grazePlant(PlacedHatEntity hat) {
         var diet = body.profile().diet();
         var level = body.level();
-        if (!diet.edible(level.getBlockState(plant)) || !diet.mouthReaches(level, plant)) return null;
+        if (!diet.mouthReaches(level, plant)) return null;
         var goal = Waters.surfaceCell(level, plant);
         if (goal == null) return null;
         if (!Waters.inGrazeReach(hat, plant)) {
@@ -240,7 +240,7 @@ final class Provision implements Intent {
             var srv = (ServerLevel) body.level();
             var diet = body.profile().diet();
             var serving = diet.yield(srv.getBlockState(plant));
-            if (!body.life().beginCropMeal(serving.copy(), () -> diet.harvest(srv, plant)))
+            if (!body.life().beginCropMeal(serving.copy(), () -> diet.harvest(srv, plant, body)))
                 return Outcome.of(Reason.NO_CONTACT, 0, "meal_refused");
             taken = true;
             GameplayLog.event(body, "aquatic", "graze_aboard item={} plant={} nutrition={}",

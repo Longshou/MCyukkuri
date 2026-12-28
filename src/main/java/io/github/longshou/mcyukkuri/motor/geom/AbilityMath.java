@@ -121,6 +121,12 @@ public final class AbilityMath {
         return plainWay ? climbRise : scrambleRise(hopHeight, climbRise);
     }
 
+    /** Safe vertical ledge drop (blocks) this body can survive without fall damage: scales with size and hop/climb agility, reduced for young, capped at vanilla's 3-block fall line. */
+    public static double safeDrop(double size, double hopHeight, double climbRise, boolean adult) {
+        double base = 1.9 * Math.max(0.0, size) + 0.75 * Math.max(0.0, hopHeight) + 0.75 * Math.max(0.0, climbRise);
+        return Math.min(3.0, Math.max(0.0, adult ? base : base * 0.72));
+    }
+
     /** A fledgling's wings before any practice: just over a third of an adult's. */
     public static final double FLEDGLING_WINGS = .35;
 

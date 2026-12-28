@@ -351,27 +351,33 @@ public final class EmotionCourse {
     /** Grief that still holds it back from ordinary living (home search, habitat work): not the grief carried over a severed tie. */
     public boolean mourning() { return grieving() && !carried() && !dying() && !hurt(); }
     /**
-     * The nutrition below which the peak of grief gives way to feeding itself (the ordinary urgent line is 30): the closer the one lost
-     * and the more attached the mourner, the lower. A mate at attachment 65 or more stays even when starving; a cold mate (attachment 20)
-     * leaves at 10.5, distant kin at about 17. Pure (no entity types), so a unit test can load it.
+     * The nutrition below which the peak of grief gives way to feeding itself (ordinary urgent line is 30): closer loss and higher attachment
+     * hold lower, yet never down to zero — even devoted adults leave before starving death (6), and young leave sooner (10).
      */
     static final class GriefHold {
-        static float breakLine(float closeness, int attachment) {
+        static float breakLine(float closeness, int attachment, boolean adult) {
             float devotion = Math.clamp((attachment - 20) / 45f, 0f, 1f);
-            return URGENT_NUTRITION * Math.clamp(1 - closeness * (65f + 35f * devotion) / 100f, 0f, 1f);
+            float floor = adult ? 6f : 10f;
+            float raw = URGENT_NUTRITION * Math.clamp(1 - closeness * (65f + 35f * devotion) / 100f, 0f, 1f);
+            return Math.max(floor, raw);
+        }
+
+        static boolean kinCallBreaks(long elapsed, boolean bereaving, boolean hearsLivingKinCall) {
+            return elapsed >= 200 && !bereaving && hearsLivingKinCall;
         }
     }
     private static final float URGENT_NUTRITION = 30;
 
     /**
-     * Whether the hunger or hurt of this body ends the peak of its grief (the other urgent needs end it as they end any course goal).
-     * How close the lost one was is the strength the course began with (a mate or own young 1): the bond to the dead is not asked again
-     * here, because once the partner is dead the family record no longer names it.
+     * Whether the hunger, hurt, or a living kin's call (after initial shock) ends the peak of its grief.
+     * How close the lost one was is the strength the course began with (a mate or own young 1).
      */
     private boolean peakGivesWay() {
         var life = entity.life();
         if (entity.body().healthRatio() < .5f) return true;
-        return life.nutrition() < URGENT_NUTRITION && life.nutrition() < GriefHold.breakLine(strength, life.personality().attachment());
+        if (GriefHold.kinCallBreaks(elapsed, entity.bereaving(), entity.family().hearsLivingKinCall())) return true;
+        return life.nutrition() < URGENT_NUTRITION
+                && life.nutrition() < GriefHold.breakLine(strength, life.personality().attachment(), entity.family().adult());
     }
     /**
      * The mourner was called away from the body (it guarded it against an eater): its walk back to the body's side is planned again, so it

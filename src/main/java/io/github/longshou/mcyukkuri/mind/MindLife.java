@@ -1,5 +1,6 @@
 package io.github.longshou.mcyukkuri.mind;
 
+import io.github.longshou.mcyukkuri.entity.DomainHooks;
 import io.github.longshou.mcyukkuri.social.TreasureUrge;
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
 import io.github.longshou.mcyukkuri.entity.presentation.Facts;
@@ -739,12 +740,15 @@ public final class MindLife {
                 && !pitPressure) put("shunned", 1);
         surroundings(identity);
         alone();
+        float longing = DomainHooks.longing(entity);
+        if (longing > 0) put("away_from_home", longing);
         // reliefs
         put("ease", -1);
         if (life.isSleeping() && !lonelySleepHold) put("sleep", -1);
         // Its graded bed (life/NestComfort): softness and relief against hurt pride or feeling unworthy of it.
         if (life.isSleeping() && !lonelySleepHold && life.bedRead() != null) put("bed", life.bedRead().unease());
-        if (atHome(identity) && !lonely && !lonelySleepHold) put("home", -1);
+        // a house's comfort gives way little by little as the longing for another home grows
+        if (atHome(identity) && !lonely && !lonelySleepHold && longing < 1) put("home", longing - 1);
         if (lonelySleepHold) put("lonely_sleep", 1);
         if (!life.rainOnBody() && Sky.open(entity.level(), entity.blockPosition()).wet() && hasKinNearby(6))
             put("family_shelter", -1.5f);

@@ -512,8 +512,11 @@
     "swaddle_grown": "MD-49",
     "hail_shout": "MD-50",
     "street_contact": "MD-51",
+    "wild_food_day": "MD-52",
+    "last_resort": "MD-53",
     "alone": "MD-54",
     "empty_nest": "MD-55",
+    "water_home": "MD-56",
     "pee_reactions": "MD-57",
     "stalks_multi": "MD-58",
     "stalk_vase": "MD-59",
@@ -527,6 +530,7 @@
     "hand_point": "MD-73",
     "shell_life": "MD-75",
     "life_village": "WL-05",
-    "life_snow": "WL-06"
+    "life_snow": "WL-06",
+    "egress_wade": "FG-29"
   }
 }

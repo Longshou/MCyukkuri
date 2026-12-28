@@ -3,6 +3,7 @@ package io.github.longshou.mcyukkuri.settlement;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
+import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.intent.Chooser;
 import io.github.longshou.mcyukkuri.intent.Commitment;
 import io.github.longshou.mcyukkuri.intent.Desire;
@@ -12,13 +13,26 @@ import io.github.longshou.mcyukkuri.intent.ExecutorGate.Step;
 import io.github.longshou.mcyukkuri.intent.Tier;
 import io.github.longshou.mcyukkuri.life.HungerDrive;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
+import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
+import io.github.longshou.mcyukkuri.motor.MotorOwner;
+import io.github.longshou.mcyukkuri.motor.Outcome;
+import io.github.longshou.mcyukkuri.motor.action.Hop;
+import io.github.longshou.mcyukkuri.motor.action.WadeAcross;
+import io.github.longshou.mcyukkuri.perception.Cue;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.world.SearchBudget.Purpose;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -26,6 +40,11 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
@@ -33,12 +52,12 @@ import net.neoforged.neoforge.event.EventHooks;
 /**
  * General self-help when a hungry body is cut off from open-sky ground (cavern, ravine, pit, walled ledge, or blocked passage):
  * walk out a reachable cave mouth or slope first, otherwise scrape one soft earth block toward nearly-level open ground
- * (using the same {@link Burrowing#soft} and scrape timing as shelter digging), or call for help when no exit or soft wall
- * exists (baby, stone wall, or mob griefing disabled). Never digs stone and never teleports.
+ * (using the same {@link Burrowing#soft} and scrape timing as shelter digging), drop safely down a short dry ledge (2-3 blocks),
+ * wait for energy to recover when a soft wall is diggable, or call for help so kin and caring residents in earshot can come.
+ * On open ground with a reachable open-sky probe nobody is treated as shut in. Never digs stone and never teleports.
  */
-public final class EgressGoal extends DriveGoal {
+public final class EgressGoal extends DriveGoal implements MotorOwner {
     private static final int PROBE_INTERVAL = 100;
-    private static final int CALL_COOLDOWN = 160;
     private static final int CALL_WAIT_TICKS = 40;
     private static final int EXIT_TIMEOUT_TICKS = 400;
     private static final int MAX_PROBE_TESTS = 8;
@@ -53,15 +72,28 @@ public final class EgressGoal extends DriveGoal {
     private int probeRound;
     private long nextProbeAt;
     private long nextCallAt;
+    private int callsAtAnchor;
     private boolean probeFoundBlocked;
+    private final Set<BlockPos> triedDigs = new HashSet<>();
+    private final Set<BlockPos> triedJumps = new HashSet<>();
+    private final Set<BlockPos> triedWades = new HashSet<>();
+    private record WadePlan(BlockPos edge, List<BlockPos> shallowSteps, BlockPos farBank, BlockPos startBank) {}
+
     @Nullable private BlockPos cachedAim;
     @Nullable private BlockPos cachedExit;
     @Nullable private BlockPos cachedDig;
+    @Nullable private BlockPos cachedJump;
+    @Nullable private WadePlan cachedWade;
 
     private EgressPolicy.StepKind activeKind = EgressPolicy.StepKind.NONE;
     @Nullable private BlockPos digCell;
     @Nullable private BlockPos exitCell;
+    @Nullable private BlockPos jumpCell;
+    @Nullable private WadePlan activeWadePlan;
     @Nullable private BlockPos aimCell;
+    @Nullable private Hop activeHop;
+    @Nullable private WadeAcross activeWade;
+    private boolean wadeWalkingToBank;
     private int workTicks;
     private boolean finished;
 
@@ -69,6 +101,12 @@ public final class EgressGoal extends DriveGoal {
         super(entity);
         this.entity = entity;
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+    }
+
+    @Override public String ownerId() { return "egress"; }
+    @Override public boolean active() {
+        return activeKind == EgressPolicy.StepKind.JUMP && activeHop != null
+                || activeKind == EgressPolicy.StepKind.WADE && activeWade != null;
     }
 
     private ServerLevel level() { return (ServerLevel) entity.level(); }
@@ -80,10 +118,16 @@ public final class EgressGoal extends DriveGoal {
             anchor = here;
             anchorNutrition = n;
             stuckTicks = 0;
+            callsAtAnchor = 0;
             probeFoundBlocked = false;
+            triedDigs.clear();
+            triedJumps.clear();
+            triedWades.clear();
             cachedAim = null;
             cachedExit = null;
             cachedDig = null;
+            cachedJump = null;
+            cachedWade = null;
             return;
         }
         anchorNutrition = Math.min(anchorNutrition, n);
@@ -125,6 +169,13 @@ public final class EgressGoal extends DriveGoal {
                 y -> y != entity && y.isAlive() && entity.life().canRecognize(y)).isEmpty();
     }
 
+    private boolean hasStrandedDependentNear() {
+        if (!entity.family().adult()) return false;
+        return !level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(6, 3, 6),
+                y -> y != entity && y.isAlive() && y.getVehicle() != entity && !y.isPassenger()
+                        && entity.family().caresFor(y) && y.childhood().shouldStayWithParents()).isEmpty();
+    }
+
     private void refreshProbe() {
         long now = level().getGameTime();
         if (now < nextProbeAt) return;
@@ -139,8 +190,18 @@ public final class EgressGoal extends DriveGoal {
         var level = level();
         boolean inside = underSolidRoof(level, here);
         int startDir = (probeRound++ * 2) & 7;
+        boolean sawReachableOpen = false;
+        boolean sawReachableFood = hasReachableFood(level, here);
+        boolean hasHigherBlocked = false;
         BlockPos foundExit = null;
-        BlockPos foundAim = null;
+        if (inside) {
+            var home = entity.habitat().shelter();
+            if (home != null && home.contains(here) && home.entrance().distManhattan(here) >= 2
+                    && entity.life().reachable(home.entrance(), false)) {
+                foundExit = home.entrance();
+            }
+        }
+        List<BlockPos> blockedAims = new ArrayList<>();
         BlockPos deepBlocked = null;
         int tested = 0;
         for (int radius : PROBE_RADII) {
@@ -155,7 +216,9 @@ public final class EgressGoal extends DriveGoal {
                 var cand = new BlockPos(x, y, z);
                 int dy = Math.abs(cand.getY() - here.getY());
                 if (dy > EgressPolicy.MAX_SURFACE_DELTA_Y || cand.distManhattan(here) < 4) continue;
-                if (!NaturalShelter.stand(level, cand) || isRoofAboveAir(level, cand) || NaturalShelter.roof(level, cand)) continue;
+                // Ignore tree-trunk tops returned by MOTION_BLOCKING_NO_LEAVES so a lone trunk on an open slope never counts as a rim.
+                if (!NaturalShelter.stand(level, cand) || isRoofAboveAir(level, cand) || NaturalShelter.roof(level, cand)
+                        || level.getBlockState(cand.below()).is(BlockTags.LOGS)) continue;
                 tested++;
                 radiusTests++;
                 if (entity.life().reachable(cand, false)) {
@@ -163,24 +226,108 @@ public final class EgressGoal extends DriveGoal {
                         foundExit = cand;
                         break;
                     }
-                } else if (dy <= EgressPolicy.MAX_DIG_DELTA_Y) {
-                    if (foundAim == null) foundAim = cand;
-                } else if (inside && deepBlocked == null) {
-                    deepBlocked = cand;
+                    sawReachableOpen = true;
+                } else {
+                    if (cand.getY() > here.getY()) hasHigherBlocked = true;
+                    if (dy <= EgressPolicy.MAX_DIG_DELTA_Y) blockedAims.add(cand);
+                    else if (deepBlocked == null) deepBlocked = cand;
                 }
             }
+        }
+        if (EgressPolicy.isOpenGround(inside, sawReachableFood, sawReachableOpen, hasHigherBlocked)) {
+            probeFoundBlocked = false;
+            cachedExit = null;
+            cachedDig = null;
+            cachedJump = null;
+            cachedWade = null;
+            cachedAim = null;
+            return;
         }
         cachedExit = foundExit;
         if (foundExit != null) {
             probeFoundBlocked = true;
             cachedAim = foundExit;
             cachedDig = null;
-        } else {
-            var blocked = foundAim != null ? foundAim : deepBlocked;
-            probeFoundBlocked = blocked != null;
-            cachedAim = blocked;
-            cachedDig = foundAim != null ? pickSoftBlock(level, here, foundAim) : null;
+            cachedJump = null;
+            cachedWade = null;
+            return;
         }
+        BlockPos foundAim = blockedAims.isEmpty() ? null : blockedAims.getFirst();
+        BlockPos blocked = foundAim != null ? foundAim : deepBlocked;
+        probeFoundBlocked = blocked != null;
+        cachedAim = blocked;
+        BlockPos dig = null;
+        float nutrition = entity.life().nutrition();
+        boolean callsExhausted = !EgressPolicy.canCall(callsAtAnchor, nutrition);
+        for (var aim : blockedAims) {
+            var candidate = pickSoftBlock(level, here, aim, triedDigs, false);
+            if (candidate != null) { dig = candidate; cachedAim = aim; break; }
+        }
+        if (dig == null) {
+            for (var aim : blockedAims) {
+                var candidate = pickSoftBlock(level, here, aim, triedDigs, true);
+                if (candidate != null) { dig = candidate; cachedAim = aim; break; }
+            }
+        }
+        if (dig == null && callsExhausted && !triedDigs.isEmpty()) {
+            triedDigs.clear();
+            for (var aim : blockedAims) {
+                var candidate = pickSoftBlock(level, here, aim, triedDigs, true);
+                if (candidate != null) { dig = candidate; cachedAim = aim; break; }
+            }
+        }
+        cachedDig = dig;
+        int maxDrop = EgressPolicy.safeDropHeight(BodyAbility.of(entity).safeDrop(entity.family().adult()),
+                nutrition, entity.life().personality().boldness());
+        boolean strandedDep = hasStrandedDependentNear();
+        BlockPos jump = null;
+        if (maxDrop >= 2 && !strandedDep) {
+            jump = findJumpDown(level, here, cachedAim, maxDrop, triedJumps);
+            if (jump == null && callsExhausted && !triedJumps.isEmpty()) {
+                triedJumps.clear();
+                jump = findJumpDown(level, here, cachedAim, maxDrop, triedJumps);
+            }
+        } else if (maxDrop >= 2 && strandedDep) {
+            GameplayLog.limited(entity, "egress", "jump_skip_dep", 400,
+                    "skipping jump down with dependent young beside her nutrition={}", Math.round(nutrition));
+        }
+        cachedJump = jump;
+        cachedWade = findShallowWade(level, here, cachedAim, triedWades);
+        if (cachedDig != null && EventHooks.canEntityGrief(level, entity) && canDigBody()
+                && entity.life().energy() < EgressPolicy.minDigEnergy(nutrition)) {
+            GameplayLog.limited(entity, "egress", "wait_energy", 400,
+                    "waiting for energy to dig cell={} energy={} need={} nutrition={}",
+                    cachedDig, Math.round(entity.life().energy()), Math.round(EgressPolicy.minDigEnergy(nutrition)),
+                    Math.round(nutrition));
+        }
+    }
+
+    /** Bounded check for food this body actually sees and can walk to via the shared route search. */
+    private boolean hasReachableFood(ServerLevel level, BlockPos here) {
+        if (entity.forage().perceivedFood()) return true;
+        var home = entity.habitat().shelter();
+        if (home != null && home.hasFoodFor(entity) && home.pile() != null
+                && home.pile().getBlockPos().distSqr(here) <= 256
+                && entity.life().reachable(home.pile().getBlockPos(), false)) {
+            return true;
+        }
+        for (var item : level.getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(10, 4, 10),
+                it -> it.isAlive() && entity.life().seeksFood(it.getItem()))) {
+            if (Senses.sees(entity, item) && entity.life().reachable(item.blockPosition(), false)) return true;
+        }
+        int checked = 0;
+        var found = new ArrayList<BlockPos>();
+        for (int dx = -8; dx <= 8; dx++) {
+            for (int dz = -8; dz <= 8; dz++) {
+                int x = here.getX() + dx, z = here.getZ() + dz;
+                if (level.hasChunkAt(x, z)) entity.profile().diet().column(level, x, z, here.getY(), found::add);
+            }
+        }
+        for (var pos : found) {
+            if (entity.life().reachable(pos, false)) return true;
+            if (++checked >= 4) break;
+        }
+        return false;
     }
 
     /** True when solid terrain lies somewhere overhead (cave, ravine overhang, or tunnel), ignoring tree leaves. */
@@ -204,7 +351,7 @@ public final class EgressGoal extends DriveGoal {
     }
 
     private static boolean drySoft(ServerLevel level, BlockPos pos) {
-        if (!Burrowing.soft(level, pos)) return false;
+        if (!Burrowing.soft(level, pos) || Burrowing.protectsShelter(level, pos)) return false;
         if (!level.getFluidState(pos.above()).isEmpty()) return false;
         for (var side : HORIZONTAL) {
             var next = pos.relative(side);
@@ -213,20 +360,73 @@ public final class EgressGoal extends DriveGoal {
         return true;
     }
 
-    /** Pick one adjacent soft block at or above foot level leading toward {@code aim}, never digging downward. */
+    /** Fallback for wet-edged shore banks: soft earth with dry ground overhead, touching only shallow water sideways. */
+    private static boolean edgeSoft(ServerLevel level, BlockPos pos) {
+        if (!Burrowing.soft(level, pos) || Burrowing.protectsShelter(level, pos) || !level.getFluidState(pos.above()).isEmpty()) return false;
+        for (var side : HORIZONTAL) {
+            var next = pos.relative(side);
+            if (!level.hasChunkAt(next)) continue;
+            var fluid = level.getFluidState(next);
+            if (fluid.isEmpty()) continue;
+            if (!fluid.is(FluidTags.WATER) || !level.getBlockState(next.below()).isFaceSturdy(level, next.below(), Direction.UP)) return false;
+        }
+        return true;
+    }
+
+    private static boolean noFallingAbove(ServerLevel level, BlockPos pos) {
+        var above = pos.above();
+        return !level.hasChunkAt(above) || !(level.getBlockState(above).getBlock() instanceof FallingBlock);
+    }
+
+    private static boolean diggable(ServerLevel level, BlockPos pos, boolean allowShallowEdge) {
+        return (allowShallowEdge ? edgeSoft(level, pos) : drySoft(level, pos)) && noFallingAbove(level, pos);
+    }
+
+    /** Pick one adjacent soft block leading toward {@code aim}: when {@code aim} lies above {@code here}, carve upward stairs toward light instead of cutting a level tunnel. */
     @Nullable static BlockPos pickSoftBlock(ServerLevel level, BlockPos here, BlockPos aim) {
+        return pickSoftBlock(level, here, aim, Set.of(), false);
+    }
+
+    @Nullable private static BlockPos pickSoftBlock(ServerLevel level, BlockPos here, BlockPos aim, Set<BlockPos> skip, boolean allowShallowEdge) {
         double dx = aim.getX() - here.getX();
         double dz = aim.getZ() - here.getZ();
+        boolean climbUp = EgressPolicy.wantsUpwardDig(here.getY(), aim.getY());
         var dirs = Arrays.copyOf(HORIZONTAL, HORIZONTAL.length);
         Arrays.sort(dirs, Comparator.comparingDouble(
                 (Direction d) -> d.getStepX() * dx + d.getStepZ() * dz).reversed());
+
+        if (climbUp) {
+            var head = here.above();
+            // Upward Pass 1: preserve sturdy ahead block as a 1-block step; open head-height cell above it (and stair headroom).
+            for (var d : dirs) {
+                var ahead = here.relative(d);
+                var aheadUp = ahead.above();
+                var aheadHead = aheadUp.above();
+                if (!level.getBlockState(ahead).isFaceSturdy(level, ahead, Direction.UP)) continue;
+                if (!skip.contains(aheadUp) && diggable(level, aheadUp, allowShallowEdge) && clear(level, aheadHead)) {
+                    return aheadUp.immutable();
+                }
+                if (clear(level, aheadUp) && !skip.contains(aheadHead) && diggable(level, aheadHead, allowShallowEdge)) {
+                    return aheadHead.immutable();
+                }
+                if (clear(level, aheadUp) && clear(level, aheadHead) && !skip.contains(head) && diggable(level, head, allowShallowEdge)) {
+                    return head.immutable();
+                }
+            }
+            // Upward Pass 2: any soft upper block facing the light/aim before considering foot-level cells.
+            for (var d : dirs) {
+                var aheadUp = here.relative(d).above();
+                if (!skip.contains(aheadUp) && diggable(level, aheadUp, allowShallowEdge)) return aheadUp.immutable();
+            }
+            if (!skip.contains(head) && diggable(level, head, allowShallowEdge)) return head.immutable();
+        }
 
         // Pass 1: a single dig that immediately opens a passable gap or turns a 2-block wall into a 1-block climbable step.
         for (var d : dirs) {
             var ahead = here.relative(d);
             var aheadUp = ahead.above();
-            if (drySoft(level, ahead) && clear(level, aheadUp)) return ahead.immutable();
-            if (drySoft(level, aheadUp)
+            if (!skip.contains(ahead) && diggable(level, ahead, allowShallowEdge) && clear(level, aheadUp)) return ahead.immutable();
+            if (!skip.contains(aheadUp) && diggable(level, aheadUp, allowShallowEdge)
                     && level.getBlockState(ahead).isFaceSturdy(level, ahead, Direction.UP)
                     && clear(level, aheadUp.above())) {
                 return aheadUp.immutable();
@@ -236,12 +436,12 @@ public final class EgressGoal extends DriveGoal {
         for (var d : dirs) {
             var ahead = here.relative(d);
             var aheadUp = ahead.above();
-            if (drySoft(level, ahead)) return ahead.immutable();
-            if (drySoft(level, aheadUp)) return aheadUp.immutable();
+            if (!skip.contains(ahead) && diggable(level, ahead, allowShallowEdge)) return ahead.immutable();
+            if (!skip.contains(aheadUp) && diggable(level, aheadUp, allowShallowEdge)) return aheadUp.immutable();
         }
         // Pass 3: overhead cell blocking a step up onto a sturdy adjacent ledge.
         var head = here.above();
-        if (drySoft(level, head)) {
+        if (!skip.contains(head) && diggable(level, head, allowShallowEdge)) {
             for (var d : dirs) {
                 var ahead = here.relative(d);
                 if (level.getBlockState(ahead).isFaceSturdy(level, ahead, Direction.UP) && clear(level, ahead.above())) {
@@ -252,25 +452,178 @@ public final class EgressGoal extends DriveGoal {
         return null;
     }
 
+    private static boolean shallowWater(ServerLevel level, BlockPos pos) {
+        return level.hasChunkAt(pos) && level.getFluidState(pos).is(FluidTags.WATER)
+                && clear(level, pos.above())
+                && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP);
+    }
+
+    /** Bounded BFS across dry ground (up to 6 blocks from {@code here}) to find the nearest shallow-water crossing (up to {@link EgressPolicy#MAX_WADE_STEPS} cells) to a different bank. */
+    @Nullable private static WadePlan findShallowWade(ServerLevel level, BlockPos here, @Nullable BlockPos aim, Set<BlockPos> skip) {
+        var dirs = Arrays.copyOf(HORIZONTAL, HORIZONTAL.length);
+        if (aim != null) {
+            double dx = aim.getX() - here.getX();
+            double dz = aim.getZ() - here.getZ();
+            Arrays.sort(dirs, Comparator.comparingDouble(
+                    (Direction d) -> d.getStepX() * dx + d.getStepZ() * dz).reversed());
+        }
+        var dryQueue = new ArrayDeque<BlockPos>();
+        var dryDepth = new HashMap<BlockPos, Integer>();
+        var startPos = here.immutable();
+        dryQueue.add(startPos);
+        dryDepth.put(startPos, 0);
+        int dryVisited = 0;
+        while (!dryQueue.isEmpty() && dryVisited++ < 64) {
+            var bankPos = dryQueue.poll();
+            int dSteps = dryDepth.get(bankPos);
+            var plan = findWadeFromBank(level, bankPos, dirs, skip);
+            if (plan != null) return plan;
+            if (dSteps >= 6) continue;
+            for (var d : dirs) {
+                var next = bankPos.relative(d).immutable();
+                if (!dryDepth.containsKey(next) && safeLanding(level, next)) {
+                    dryDepth.put(next, dSteps + 1);
+                    dryQueue.add(next);
+                }
+            }
+        }
+        return null;
+    }
+
+    @Nullable private static WadePlan findWadeFromBank(ServerLevel level, BlockPos startBank, Direction[] dirs, Set<BlockPos> skip) {
+        var queue = new ArrayDeque<BlockPos>();
+        var parent = new HashMap<BlockPos, BlockPos>();
+        var depth = new HashMap<BlockPos, Integer>();
+        for (var d : dirs) {
+            for (int dy : new int[] { 0, -1 }) {
+                var edge = startBank.relative(d).above(dy).immutable();
+                if (skip.contains(edge) || depth.containsKey(edge) || !shallowWater(level, edge)) continue;
+                if (dy == -1 && !clear(level, startBank.relative(d))) continue;
+                queue.add(edge);
+                parent.put(edge, null);
+                depth.put(edge, 1);
+            }
+        }
+        if (queue.isEmpty()) return null;
+        int visited = 0;
+        while (!queue.isEmpty() && visited++ < 48) {
+            var cur = queue.poll();
+            int steps = depth.get(cur);
+            for (var out : dirs) {
+                var bank = cur.relative(out);
+                for (var land : new BlockPos[] { bank, bank.above() }) {
+                    if (EgressPolicy.isDifferentBank(startBank.getX(), startBank.getZ(), land.getX(), land.getZ()) && safeLanding(level, land)) {
+                        var route = new ArrayList<BlockPos>();
+                        for (BlockPos node = cur; node != null; node = parent.get(node)) route.add(node);
+                        java.util.Collections.reverse(route);
+                        return new WadePlan(route.getFirst(), List.copyOf(route), land.immutable(), startBank.immutable());
+                    }
+                }
+            }
+            if (steps >= EgressPolicy.MAX_WADE_STEPS) continue;
+            for (var out : dirs) {
+                var next = cur.relative(out).immutable();
+                if (!depth.containsKey(next) && shallowWater(level, next)) {
+                    depth.put(next, steps + 1);
+                    parent.put(next, cur);
+                    queue.add(next);
+                }
+            }
+        }
+        return null;
+    }
+
+    private static boolean safeLanding(ServerLevel level, BlockPos pos) {
+        if (!clear(level, pos) || !clear(level, pos.above())) return false;
+        var below = pos.below();
+        if (!level.hasChunkAt(below) || !level.getFluidState(below).isEmpty()) return false;
+        var floor = level.getBlockState(below);
+        if (!floor.isFaceSturdy(level, below, Direction.UP)) return false;
+        var at = level.getBlockState(pos);
+        return !floor.is(Blocks.MAGMA_BLOCK) && !floor.is(Blocks.CACTUS) && !floor.is(Blocks.CAMPFIRE)
+                && !floor.is(Blocks.SOUL_CAMPFIRE) && !floor.is(Blocks.SWEET_BERRY_BUSH) && !floor.is(Blocks.POWDER_SNOW)
+                && !at.is(Blocks.FIRE) && !at.is(Blocks.SOUL_FIRE) && !at.is(Blocks.SWEET_BERRY_BUSH)
+                && !at.is(Blocks.CACTUS) && !at.is(Blocks.POWDER_SNOW);
+    }
+
+    @Nullable private static BlockPos findJumpDown(ServerLevel level, BlockPos here, @Nullable BlockPos aim,
+                                                 int maxDrop, Set<BlockPos> skip) {
+        if (maxDrop < 2) return null;
+        var dirs = Arrays.copyOf(HORIZONTAL, HORIZONTAL.length);
+        double dx = aim != null ? aim.getX() - here.getX() : 0;
+        double dz = aim != null ? aim.getZ() - here.getZ() : 0;
+        if (aim != null) {
+            Arrays.sort(dirs, Comparator.comparingDouble(
+                    (Direction d) -> d.getStepX() * dx + d.getStepZ() * dz).reversed());
+        }
+        for (var d : dirs) {
+            if (aim != null && (d.getStepX() * dx + d.getStepZ() * dz) < 0) continue;
+            var edge = here.relative(d);
+            if (!clear(level, edge) || !clear(level, edge.above())) continue;
+            if (level.getBlockState(edge.below()).isFaceSturdy(level, edge.below(), Direction.UP)) continue;
+            for (int drop = 2; drop <= maxDrop; drop++) {
+                var land = edge.below(drop);
+                if (!clear(level, land)) break;
+                if (safeLanding(level, land)) {
+                    var imm = land.immutable();
+                    if (!skip.contains(imm) && hasWayOnOrBack(level, imm, here, aim)) return imm;
+                    break;
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Bounded walk check from a jump landing so nobody hops into a sealed hole: accepts only a real way back to {@code here}'s height or reaching {@code aim}. */
+    private static boolean hasWayOnOrBack(ServerLevel level, BlockPos land, BlockPos here, @Nullable BlockPos aim) {
+        var queue = new ArrayDeque<BlockPos>();
+        var visited = new HashSet<BlockPos>();
+        queue.add(land);
+        visited.add(land);
+        int steps = 0;
+        while (!queue.isEmpty() && steps < 32) {
+            var cur = queue.poll();
+            steps++;
+            if (cur.getY() >= here.getY() && cur.distManhattan(here) <= 6) return true;
+            if (aim != null && cur.distManhattan(aim) <= 2) return true;
+            for (var d : HORIZONTAL) {
+                for (int dy = -1; dy <= 1; dy++) {
+                    var next = cur.relative(d).above(dy);
+                    if (next.distManhattan(land) > 6 || visited.contains(next)) continue;
+                    if (safeLanding(level, next)) {
+                        visited.add(next);
+                        queue.add(next);
+                        break;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
     private EgressPolicy.StepKind currentStep() {
-        if (!EgressPolicy.shouldAttemptEgress(entity.forage().fruitlessSearch(), stuckTicks, entity.life().nutrition(), probeFoundBlocked))
+        float nutrition = entity.life().nutrition();
+        if (!EgressPolicy.shouldAttemptEgress(entity.forage().fruitlessSearch(), stuckTicks, nutrition, probeFoundBlocked))
             return EgressPolicy.StepKind.NONE;
+        boolean callsExhausted = !EgressPolicy.canCall(callsAtAnchor, nutrition);
         var kind = EgressPolicy.chooseAction(EventHooks.canEntityGrief(level(), entity), canDigBody(),
-                cachedExit != null, cachedDig != null, hasNearbyKin(), entity.life().energy(), entity.life().nutrition());
+                cachedExit != null, cachedDig != null, cachedJump != null, cachedWade != null, hasNearbyKin(),
+                entity.life().energy(), nutrition, entity.life().personality().boldness(), callsExhausted);
+        if (kind == EgressPolicy.StepKind.WAIT_ENERGY) return EgressPolicy.StepKind.NONE;
         if (kind == EgressPolicy.StepKind.CALL && level().getGameTime() < nextCallAt) return EgressPolicy.StepKind.NONE;
         return kind;
     }
 
     @Override protected boolean eligible() {
-        if (!committed()) updateStuckTracker();
+        if (committed()) return !finished && activeKind != EgressPolicy.StepKind.NONE && stillValid();
+        updateStuckTracker();
         if (!baseCanRun()) return false;
-        if (committed()) return !finished && activeKind != EgressPolicy.StepKind.NONE;
         refreshProbe();
         return currentStep() != EgressPolicy.StepKind.NONE;
     }
 
     @Override protected List<Desire> wants() {
-        var kind = currentStep();
+        var kind = committed() ? activeKind : currentStep();
         if (kind == EgressPolicy.StepKind.NONE) return List.of();
         double want = EgressPolicy.desire(entity.life().nutrition(), stuckTicks, kind);
         return List.of(Desire.offer("forage", "egress", null, want, 0, Tier.URGENT,
@@ -279,7 +632,9 @@ public final class EgressGoal extends DriveGoal {
     }
 
     @Override public Commitment commitment() {
-        return activeKind == EgressPolicy.StepKind.DIG || activeKind == EgressPolicy.StepKind.EXIT ? Commitment.SOFT : Commitment.NONE;
+        return activeKind == EgressPolicy.StepKind.DIG || activeKind == EgressPolicy.StepKind.EXIT
+                || activeKind == EgressPolicy.StepKind.JUMP || activeKind == EgressPolicy.StepKind.WADE
+                ? Commitment.SOFT : Commitment.NONE;
     }
 
     @Override public double progress() {
@@ -289,6 +644,9 @@ public final class EgressGoal extends DriveGoal {
         if (activeKind == EgressPolicy.StepKind.DIG && digCell != null) {
             var state = level().getBlockState(digCell);
             return Math.clamp((double) workTicks / Math.max(1, Burrowing.digTicks(state)), 0.0, 1.0);
+        }
+        if (activeKind == EgressPolicy.StepKind.JUMP || activeKind == EgressPolicy.StepKind.WADE) {
+            return Math.clamp((double) workTicks / 60.0, 0.0, 1.0);
         }
         return activeKind == EgressPolicy.StepKind.CALL ? Math.clamp((double) workTicks / CALL_WAIT_TICKS, 0.0, 1.0) : 0;
     }
@@ -300,6 +658,10 @@ public final class EgressGoal extends DriveGoal {
         aimCell = cachedAim;
         exitCell = kind == EgressPolicy.StepKind.EXIT ? cachedExit : null;
         digCell = kind == EgressPolicy.StepKind.DIG ? cachedDig : null;
+        jumpCell = kind == EgressPolicy.StepKind.JUMP ? cachedJump : null;
+        activeWadePlan = kind == EgressPolicy.StepKind.WADE ? cachedWade : null;
+        activeHop = null;
+        activeWade = null;
         if (activeKind == EgressPolicy.StepKind.EXIT) {
             if (exitCell == null || !entity.life().navigate(exitCell, 1.05, false)) {
                 cachedExit = null;
@@ -311,7 +673,47 @@ public final class EgressGoal extends DriveGoal {
             finished = false;
             return true;
         }
-        if (activeKind == EgressPolicy.StepKind.DIG && (digCell == null || !drySoft(level(), digCell))) return false;
+        if (activeKind == EgressPolicy.StepKind.JUMP) {
+            if (jumpCell == null || !safeLanding(level(), jumpCell) || hasStrandedDependentNear()) {
+                cachedJump = null;
+                return false;
+            }
+            var hop = new Hop(Vec3.atBottomCenterOf(jumpCell));
+            if (!entity.motor().run(this, hop)) {
+                triedJumps.add(jumpCell);
+                cachedJump = null;
+                return false;
+            }
+            activeHop = hop;
+            workTicks = 0;
+            finished = false;
+            GameplayLog.event(entity, "egress", "jumping drop={} nutrition={} bold={}",
+                    jumpCell, Math.round(entity.life().nutrition()), entity.life().personality().boldness());
+            return true;
+        }
+        if (activeKind == EgressPolicy.StepKind.WADE) {
+            if (activeWadePlan == null || !shallowWater(level(), activeWadePlan.edge())) {
+                cachedWade = null;
+                return false;
+            }
+            workTicks = 0;
+            finished = false;
+            if (entity.blockPosition().distSqr(activeWadePlan.startBank()) > 2.25) {
+                if (!entity.life().navigate(activeWadePlan.startBank(), 1.05, false)) {
+                    triedWades.add(activeWadePlan.edge());
+                    cachedWade = null;
+                    return false;
+                }
+                wadeWalkingToBank = true;
+                return true;
+            }
+            return startWadeAcross();
+        }
+        if (activeKind == EgressPolicy.StepKind.DIG && (digCell == null || !edgeSoft(level(), digCell))) {
+            if (digCell != null) triedDigs.add(digCell);
+            cachedDig = null;
+            return false;
+        }
         workTicks = 0;
         finished = false;
         SurfaceApproach.halt(entity);
@@ -319,25 +721,133 @@ public final class EgressGoal extends DriveGoal {
     }
 
     @Override public boolean stillValid() {
-        if (finished || !baseCanRun()) return false;
+        if (finished) return false;
+        if (activeKind == EgressPolicy.StepKind.JUMP) {
+            return entity.isAlive() && activeHop != null;
+        }
+        if (activeKind == EgressPolicy.StepKind.WADE) {
+            return wadeWalkingToBank
+                    ? baseCanRun() && activeWadePlan != null && shallowWater(level(), activeWadePlan.edge())
+                    : entity.isAlive() && activeWade != null;
+        }
+        if (!baseCanRun()) return false;
         if (activeKind == EgressPolicy.StepKind.EXIT) {
             return exitCell != null && underSolidRoof(level(), entity.blockPosition());
         }
         if (activeKind == EgressPolicy.StepKind.DIG) {
-            return digCell != null && drySoft(level(), digCell)
+            return digCell != null && edgeSoft(level(), digCell)
                     && EventHooks.canEntityGrief(level(), entity)
                     && canDigBody()
-                    && entity.life().energy() >= EgressPolicy.MIN_DIG_ENERGY
+                    && entity.life().energy() >= EgressPolicy.minDigEnergy(entity.life().nutrition())
                     && entity.distanceToSqr(Vec3.atCenterOf(digCell)) <= 9.0;
         }
         return activeKind == EgressPolicy.StepKind.CALL;
     }
 
+    private boolean startWadeAcross() {
+        if (activeWadePlan == null || !shallowWater(level(), activeWadePlan.edge())) {
+            cachedWade = null;
+            return false;
+        }
+        float maxWet = EgressPolicy.maxWadeWetness(entity.life().nutrition());
+        var wade = new WadeAcross(activeWadePlan.shallowSteps(), activeWadePlan.farBank(), entity.blockPosition().immutable(), maxWet);
+        if (!entity.motor().run(this, wade)) {
+            triedWades.add(activeWadePlan.edge());
+            cachedWade = null;
+            return false;
+        }
+        activeWade = wade;
+        wadeWalkingToBank = false;
+        workTicks = 0;
+        GameplayLog.event(entity, "egress", "wading across edge={} far={} steps={} maxWet={} nutrition={} stuckTicks={}",
+                activeWadePlan.edge(), activeWadePlan.farBank(), activeWadePlan.shallowSteps().size(),
+                Math.round(maxWet), Math.round(entity.life().nutrition()), stuckTicks);
+        return true;
+    }
+
+    private void emitHelpCall() {
+        var level = level();
+        entity.speakCue("hungry");
+        for (var witness : Senses.witnesses(level, entity.getEyePosition(), null, Cue.HELP_CALL, entity)) {
+            var z = witness.body();
+            if (z != entity && z.isAlive() && entity.life().canRecognize(z)) z.family().heardHelpCall(entity);
+        }
+        for (var npc : level.getEntitiesOfClass(HumanNpc.class, entity.getBoundingBox().inflate(Cue.HELP_CALL.loudness, 6, Cue.HELP_CALL.loudness),
+                n -> n.isAlive() && n.isStreetActive() && n.attitude() == HumanNpc.Attitude.CARING
+                        && Senses.perceives(n, entity, Cue.HELP_CALL) != null)) {
+            npc.answerHelpCall(entity);
+        }
+    }
+
     @Override public Step advance() {
+        if (activeKind == EgressPolicy.StepKind.JUMP) {
+            workTicks++;
+            if (activeHop != null && entity.motor().current() == activeHop) return Step.RUNNING;
+            boolean ok = entity.motor().last() instanceof Outcome.Done;
+            if (jumpCell != null) triedJumps.add(jumpCell);
+            cachedJump = null;
+            if (ok) {
+                callsAtAnchor = 0;
+                entity.forage().forgetFruitless();
+                probeFoundBlocked = false;
+                GameplayLog.event(entity, "egress", "jumped drop={} nutrition={} ticks={}",
+                        jumpCell, Math.round(entity.life().nutrition()), workTicks);
+            }
+            nextProbeAt = level().getGameTime() + 40;
+            finished = true;
+            return Step.DONE;
+        }
+        if (activeKind == EgressPolicy.StepKind.WADE) {
+            workTicks++;
+            if (wadeWalkingToBank) {
+                if (activeWadePlan == null) return Step.DONE;
+                if (entity.blockPosition().distSqr(activeWadePlan.startBank()) <= 2.25) {
+                    SurfaceApproach.halt(entity);
+                    wadeWalkingToBank = false;
+                    if (startWadeAcross()) return Step.RUNNING;
+                    nextProbeAt = level().getGameTime() + 40;
+                    finished = true;
+                    return Step.DONE;
+                }
+                if (workTicks >= 160 || entity.getNavigation().isDone()) {
+                    triedWades.add(activeWadePlan.edge());
+                    cachedWade = null;
+                    nextProbeAt = level().getGameTime() + 40;
+                    finished = true;
+                    return Step.DONE;
+                }
+                return Step.RUNNING;
+            }
+            if (activeWade != null && entity.motor().current() == activeWade) return Step.RUNNING;
+            if (activeWadePlan != null) triedWades.add(activeWadePlan.edge());
+            var plan = activeWadePlan;
+            cachedWade = null;
+            var last = entity.motor().last();
+            if (last instanceof Outcome.Done) {
+                boolean leftAnchor = anchor == null || EgressPolicy.leftWadeAnchor(
+                        entity.blockPosition().getX(), entity.blockPosition().getZ(), anchor.getX(), anchor.getZ());
+                if (leftAnchor) {
+                    callsAtAnchor = 0;
+                    entity.forage().forgetFruitless();
+                    probeFoundBlocked = false;
+                }
+                GameplayLog.event(entity, "egress", "waded across from={} to={} steps={} leftAnchor={} wetness={} nutrition={} ticks={}",
+                        plan == null ? null : plan.startBank(), entity.blockPosition(),
+                        plan == null ? 0 : plan.shallowSteps().size(), leftAnchor,
+                        Math.round(entity.life().wetness()), Math.round(entity.life().nutrition()), workTicks);
+            } else {
+                GameplayLog.event(entity, "egress", "wade aborted edge={} far={} result={} wetness={}",
+                        plan == null ? null : plan.edge(), plan == null ? null : plan.farBank(),
+                        last, Math.round(entity.life().wetness()));
+            }
+            nextProbeAt = level().getGameTime() + 40;
+            finished = true;
+            return Step.DONE;
+        }
         if (activeKind == EgressPolicy.StepKind.EXIT) {
             if (finished || !baseCanRun() || exitCell == null) return Step.DONE;
-            if (!underSolidRoof(level(), entity.blockPosition())
-                    || entity.distanceToSqr(Vec3.atBottomCenterOf(exitCell)) <= 4.0) {
+            if (!underSolidRoof(level(), entity.blockPosition())) {
+                callsAtAnchor = 0;
                 entity.forage().forgetFruitless();
                 cachedExit = null;
                 probeFoundBlocked = false;
@@ -346,7 +856,8 @@ public final class EgressGoal extends DriveGoal {
                 finished = true;
                 return Step.DONE;
             }
-            if (++workTicks >= EXIT_TIMEOUT_TICKS || entity.getNavigation().isDone()) {
+            if (++workTicks >= EXIT_TIMEOUT_TICKS || entity.getNavigation().isDone()
+                    || entity.distanceToSqr(Vec3.atBottomCenterOf(exitCell)) <= 4.0) {
                 cachedExit = null;
                 probeFoundBlocked = false;
                 nextProbeAt = level().getGameTime() + 40;
@@ -358,11 +869,12 @@ public final class EgressGoal extends DriveGoal {
         if (finished || !stillValid()) return Step.DONE;
         if (activeKind == EgressPolicy.StepKind.CALL) {
             if (workTicks == 0) {
-                nextCallAt = level().getGameTime() + CALL_COOLDOWN;
-                entity.speakCue("hungry");
+                nextCallAt = level().getGameTime() + EgressPolicy.callCooldown(entity.life().nutrition());
+                callsAtAnchor++;
+                emitHelpCall();
                 if (aimCell != null) SurfaceApproach.face(entity, SurfaceApproach.yaw(entity.position(), Vec3.atCenterOf(aimCell)));
-                GameplayLog.event(entity, "egress", "called aim={} nutrition={} stuckTicks={}",
-                        aimCell, Math.round(entity.life().nutrition()), stuckTicks);
+                GameplayLog.event(entity, "egress", "called aim={} nutrition={} stuckTicks={} calls={}",
+                        aimCell, Math.round(entity.life().nutrition()), stuckTicks, callsAtAnchor);
             }
             if (++workTicks >= CALL_WAIT_TICKS) {
                 finished = true;
@@ -384,6 +896,7 @@ public final class EgressGoal extends DriveGoal {
         }
         if (workTicks < Burrowing.digTicks(state)) return Step.RUNNING;
         level.destroyBlock(cell, false, entity);
+        callsAtAnchor = 0;
         entity.life().spendEnergy(1.2f);
         entity.life().spendNutrition(0.35f);
         entity.forage().forgetFruitless();
@@ -397,9 +910,16 @@ public final class EgressGoal extends DriveGoal {
     }
 
     @Override public void end(String reason) {
+        if (activeHop != null && entity.motor().current() == activeHop) entity.motor().cancel(this, reason);
+        if (activeWade != null && entity.motor().current() == activeWade) entity.motor().cancel(this, reason);
+        activeHop = null;
+        activeWade = null;
         activeKind = EgressPolicy.StepKind.NONE;
         digCell = null;
         exitCell = null;
+        jumpCell = null;
+        activeWadePlan = null;
+        wadeWalkingToBank = false;
         aimCell = null;
         workTicks = 0;
         finished = false;
