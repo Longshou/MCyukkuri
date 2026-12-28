@@ -5,6 +5,7 @@
     "body-standard/components/marisa_tsumuri.json"
   ],
   "rig": "body-standard/rigs/marisa_tsumuri.json",
+  "texture_style": "components/marisa-tsumuri/author.py",
   "base_texture": "assembled/marisa_tsumuri/marisa_tsumuri.png",
   "expression_binding": "bindings/marisa_tsumuri.json",
   "motion_catalog": "motions/index.json",

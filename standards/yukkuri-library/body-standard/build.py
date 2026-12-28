@@ -287,6 +287,12 @@ def export(ident):
     elements = fit_hair(elements, ident, hair_config, PROFILE, profile_at, mesh, vertices, atlas_size, rig)
     hair_chains = runpy.run_path(str(HERE/'features/hair-chains/author.py'))
     elements = hair_chains['segment'](ident, elements, rig, mesh, vertices, atlas_size)
+    if spec.get('mesh_component'):
+        # A part modelled on the rounded body itself takes the place of its cube-era stand-in on the same bones.
+        meshes = read((HERE/spec['mesh_component']).resolve())['elements']
+        taken = {e['bone'] for e in meshes}
+        at = next(i for i, e in enumerate(elements) if e['bone'] in taken)
+        elements = elements[:at]+meshes+[e for e in elements[at:] if e['bone'] not in taken]
     ears, ear_joints = None, {}
     if ident == 'chen':
         ears = runpy.run_path(str(HERE/'features/chen-ear/author.py'))
