@@ -201,6 +201,8 @@ public final class DangerMemory {
 
     public long lastHarmAt(UUID actor) { return ledger.lastHarmAt(actor); }
 
+    public boolean hasHarm(UUID actor) { return ledger.hasHarm(actor); }
+
     public int hideTicks(UUID actor, boolean nearHome, boolean cornered) {
         return ledger.hideTicks(actor, nearHome, body.family().adult(), cornered);
     }

@@ -88,6 +88,7 @@ final class YukkuriSync {
     private static final EntityDataAccessor<CompoundTag> COURTSHIP = YukkuriEntity.defineSyncedValue( EntityDataSerializers.COMPOUND_TAG);
     private static final EntityDataAccessor<CompoundTag> WATER_DISTRESS = YukkuriEntity.defineSyncedValue( EntityDataSerializers.COMPOUND_TAG);
     private static final EntityDataAccessor<Integer> HEADWEAR = YukkuriEntity.defineSyncedValue( EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Long> SHELL_SHAKE = YukkuriEntity.defineSyncedValue( EntityDataSerializers.LONG);
     private static final EntityDataAccessor<CompoundTag> MARKS=YukkuriEntity.defineSyncedValue(EntityDataSerializers.COMPOUND_TAG);
     private List<BodyWound> marksCache=List.of();
     private static final EntityDataAccessor<Integer> WOUND=YukkuriEntity.defineSyncedValue(EntityDataSerializers.INT);
@@ -136,6 +137,12 @@ final class YukkuriSync {
     static void initializeLegacySchema() {}
     int visibleHeadwear() { return owner.getEntityData().get(HEADWEAR); }
     void syncHeadwear(int packed) { if (owner.getEntityData().get(HEADWEAR) != packed) owner.getEntityData().set(HEADWEAR, packed); }
+    long shellShake() { return owner.getEntityData().get(SHELL_SHAKE); }
+    void triggerShellShake(int duration) {
+        int ticks = Math.clamp(duration, 1, 63);
+        long end = owner.level().getGameTime() + ticks;
+        owner.getEntityData().set(SHELL_SHAKE, (end << 6) | ticks);
+    }
     <T> T componentData(SyncSlot<T> slot) { return slot.copy(owner.getEntityData().get(slot.accessor())); }
     <T> void syncComponentData(SyncSlot<T> slot, T value) {
         if (!owner.level().isClientSide) owner.getEntityData().set(slot.accessor(), slot.copy(value));
@@ -553,7 +560,7 @@ final class YukkuriSync {
         builder.define(WATER_DISTRESS,new CompoundTag());
         builder.define(AGITATION,new CompoundTag());
         builder.define(COURTSHIP,new CompoundTag());
-        builder.define(WEAR,0);builder.define(MARKS,new CompoundTag());builder.define(HEADWEAR,100<<4);builder.define(KANROKEN,false);
+        builder.define(WEAR,0);builder.define(MARKS,new CompoundTag());builder.define(HEADWEAR,100<<4);builder.define(SHELL_SHAKE,0L);builder.define(KANROKEN,false);
         builder.define(HELD_ITEM,ItemStack.EMPTY);builder.define(HELD_PLACE,new CompoundTag());builder.define(BODY_YAW,0f);
         builder.define(LEAK_TRACE_AT,-1L);
         builder.define(SPEECH_VOICE_TIER, "");

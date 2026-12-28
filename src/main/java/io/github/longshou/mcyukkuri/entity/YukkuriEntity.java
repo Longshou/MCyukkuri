@@ -16,6 +16,7 @@ import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.life.EcologyRoutines;
 import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.body.BodyFood;
+import io.github.longshou.mcyukkuri.body.HurtResult;
 import io.github.longshou.mcyukkuri.body.BodyLife;
 import io.github.longshou.mcyukkuri.body.BodyWound;
 import io.github.longshou.mcyukkuri.dialogue.DialogueStyle;
@@ -244,6 +245,8 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     /** Drawn accessory damage and fit (Headwear.visual). */
     public int visibleHeadwear() { return sync().visibleHeadwear(); }
     public void syncHeadwear(int packed) { sync().syncHeadwear(packed); }
+    public long shellShake() { return sync().shellShake(); }
+    public void triggerShellShake(int ticks) { if (!level().isClientSide) sync().triggerShellShake(ticks); }
     /** Smell of the dead, eating remains and hunting the hatless (created in registerGoals, like treasure). */
     private Cannibalism cannibalism;
     public Cannibalism cannibalism() { return cannibalism; }
@@ -2521,10 +2524,12 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     /** Marks only the immediately following synchronous hurt/die call, never persistent data. */
     public void markSukkiriExhaustion() { damage().markSukkiriExhaustion(); }
 
+    public HurtResult hurtInBoutResult(DamageSource source,float amount) { return damage().hurtInBoutResult(source, amount); }
     public boolean hurtInBout(DamageSource source,float amount) { return damage().hurtInBout(source, amount); }
     public boolean hurtInternal(DamageSource source,float amount) { return damage().hurtInternal(source,amount); }
     public boolean hurtTerminal(DamageSource source,float amount) { return damage().hurtTerminal(source,amount); }
     public BodyFood.Bite hurtBite(DamageSource source,float amount) { return damage().hurtBite(source,amount); }
+    public HurtResult hurtBiteWoundResult(DamageSource source,float amount) { return damage().hurtBiteWoundResult(source,amount); }
     public boolean hurtBiteWound(DamageSource source,float amount) { return damage().hurtBiteWound(source,amount); }
     /** A blunt blow of a body part that is not a mouth (a wing swat): it dents, it never leaves a bite mark. */
     public boolean hurtBlow(DamageSource source,float amount) { return damage().hurtBlow(source,amount); }
@@ -2717,6 +2722,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     PathNavigation directNavigation() { return navigation; }
     float lastHurtValue() { return lastHurt; }
     int panicTicksValue() { return panicTicks; }
+    public int panicTicks() { return panicTicks; }
     public void setPanicTicks(int ticks) { panicTicks = ticks; }
     public boolean newbornStage() { return lifeStage() == FamilyLife.Stage.BABY.ordinal(); }
     YukkuriAction requestedActionValue() { return requestedAction; }
