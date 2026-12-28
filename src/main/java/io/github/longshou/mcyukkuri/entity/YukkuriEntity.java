@@ -1990,13 +1990,14 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         faceBound = true;
         return voiced;
     }
-    /** Fixed reflex (no mood lead-in, overrides prior reaction and speech, leaves face unbound so later hand acts still answer). */
+    /** Fixed reflex (no mood lead-in, overrides prior reaction and speech, bound so concurrent beats cannot overwrite it until ended). */
     public boolean reflexReaction(YukkuriAction action, String expression, String event, int ticks) {
         if (level().isClientSide) return false;
         if (level().getGameTime() < speechEnd()) interruptSpeech();
         cancelReaction();
         startReaction(expression, event, ticks, FaceRules.Tier.ofTicks(ticks), ticks, List.of());
         reactionAction = action;
+        faceBound = true;
         return sayNow(asked(event, null, 0, null, null));
     }
     /** Pain and danger, the reactions a held one gives way to: the hurt line and the urgent speech classes (wounds, fright, loss). */

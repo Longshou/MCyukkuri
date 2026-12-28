@@ -4147,8 +4147,12 @@ add('wheel_carried', 'town', '拿在手里：抚摸、夸、骂，右键才放�
 # The first two seconds in a hand: a timid wild one, a wild baby, a freshly flicked scared pet, a pet lifted twice over and a pet set down while still in the air.
 _lf_ids = {n: _uuid_text('lifted', n) for n in ('lf_wild', 'lf_baby', 'lf_scared', 'lf_twice', 'lf_brief')}
 _lf_cmds = [(1, 'yukkuri scenario tool_operator enter'),
+            (2, f'execute at {sel("lf_wild")} positioned ~ ~ ~2 run yukkuri scenario tool_operator move'),
+            (3, f'yukkuri scenario tool_operator look {sel("lf_wild")}'),
             (10, f'yukkuri scenario care_click {sel("lf_scared")} fear_owner'),
             (40, f'yukkuri scenario care_click {sel("lf_wild")} stranger_lift'), (130, f'yukkuri scenario care_click {sel("lf_wild")} hand_end'),
+            (150, f'execute at {sel("lf_baby")} positioned ~ ~ ~2 run yukkuri scenario tool_operator move'),
+            (151, f'yukkuri scenario tool_operator look {sel("lf_baby")}'),
             (180, f'yukkuri scenario care_click {sel("lf_baby")} stranger_lift'), (270, f'yukkuri scenario care_click {sel("lf_baby")} hand_end'),
             (320, f'yukkuri scenario owner_at {sel("lf_scared")} watch'), (321, f'yukkuri scenario care_click {sel("lf_scared")} flick'),
             (360, f'yukkuri scenario owner_at {sel("lf_scared")} watch'), (361, f'yukkuri scenario care_click {sel("lf_scared")} lift'),
@@ -4157,7 +4161,7 @@ _lf_cmds = [(1, 'yukkuri scenario tool_operator enter'),
             (580, f'yukkuri scenario care_click {sel("lf_twice")} hand_end'),
             (620, f'yukkuri scenario care_click {sel("lf_twice")} lift'), (700, f'yukkuri scenario care_click {sel("lf_twice")} hand_end'),
             (750, f'yukkuri scenario owner_at {sel("lf_brief")} watch'), (751, f'yukkuri scenario care_click {sel("lf_brief")} lift'),
-            (766, f'yukkuri scenario care_click {sel("lf_brief")} hand_end'),
+            (782, f'yukkuri scenario care_click {sel("lf_brief")} hand_end'),
             (870, 'yukkuri scenario tool_operator leave')]
 
 
