@@ -750,6 +750,7 @@ public final class BodyLife {
         if (!find.isEmpty()) GameplayLog.event(entity, "treasure", "find death transfer item={} count={}", find.getItem(), find.getCount());
         var keepsake = mouth.stack(Purpose.KEEPSAKE);
         if (!keepsake.isEmpty()) GameplayLog.event(entity, "keepsake", "death transfer item={} count={}", keepsake.getItem(), keepsake.getCount());
+        entity.treasure().mouthLost();
         mouth.remainsAcceptedItems();
         if (paperSheets > 0) {
             entity.life().clearPaperCoverForRemains();
@@ -787,6 +788,7 @@ public final class BodyLife {
         var head=entity.life().custody();
         if(head.junk()!=null&&head.releaseJunk(variant->YukkuriWorldData.get(level).dropDeathHeadwear(entity)))
             GameplayLog.event(entity,"headwear","junk death transfer item={} destination=world",JunkHeadwear.item().getItem());
+        entity.treasure().mouthLost();
         entity.component(YukkuriComponents.MOUTH).remainsAcceptedItems();
         if(paperSheets>0)entity.life().clearPaperCoverForRemains();
         var found=entity.life().foundShelter();

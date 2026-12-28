@@ -142,8 +142,8 @@ public final class GroupInteractionGoal {
                 && Participation.hasReserve(Participation.snapshot(e), e.groupInteraction().active());
     }
     /** A contest starts and runs with any needs, tired included (a sleepy or hungry body is who contests a bed), but not in fire or water. */
-    private static boolean contestant(YukkuriEntity e) {
-        return free(e)&&e.family().adult();
+    private static boolean contestant(YukkuriEntity e, Contest.Prize prize) {
+        return free(e)&&prize.admits(e);
     }
     private static boolean space(YukkuriEntity e) {
         if(e.isPassenger()||!e.onGround())return false;
@@ -185,12 +185,12 @@ public final class GroupInteractionGoal {
      */
     public boolean contest(YukkuriEntity rival, Contest.Prize prize) {
         if(rival==entity||Bonds.eitherMate(entity,rival)||huntsApart(rival)||rival.level()!=entity.level()||cooldown>0||rival.groupInteraction().cooldown>0||active()||rival.groupInteraction().active()
-                ||!contestant(entity)||!contestant(rival))return false;
+                ||!contestant(entity,prize)||!contestant(rival,prize))return false;
         // The bout must be runnable where the pair stands: an out-of-reach or out-of-sight rival would take both cooldowns and
         // then fail the running bout's own validity before either side puffed.
         if(entity.distanceToSqr(rival)>36||entity.isPassenger()||rival.isPassenger()
                 ||!entity.hasLineOfSight(rival)||entity.body().dying()||rival.body().dying())return false;
-        boolean mayPush=Contest.mayPush(entity,rival);
+        boolean mayPush=!prize.playOnly()&&Contest.mayPush(entity,rival);
         if(!reserve(rival,Kind.CONTEST))return false;
         bout.contest=Contest.begin(entity,rival,prize,mayPush);
         return true;
