@@ -133,23 +133,27 @@ class LonelinessTest {
         assertTrue(Loneliness.followKeepDistance(false, bold) < Loneliness.followKeepDistance(false, timid));
         assertTrue(Loneliness.followScore(false, bold, .1f, 6, false, 0, false)
                 > Loneliness.followScore(false, timid, .1f, 6, false, 0, false));
-        assertTrue(Loneliness.seekHeardScore(bold, .1f, 12, false, 0, false)
-                > Loneliness.seekHeardScore(timid, .1f, 12, false, 0, false));
+        assertTrue(Loneliness.seekHeardScore(false, bold, .1f, 12, false, 0, false)
+                > Loneliness.seekHeardScore(false, timid, .1f, 12, false, 0, false));
         // Growing loneliness pulls even a timid one toward company.
         assertTrue(Loneliness.followScore(false, timid, .8f, 6, false, 0, false)
                 > Loneliness.followScore(false, timid, .05f, 6, false, 0, false));
         assertTrue(Loneliness.followScore(true, timid, .5f, 6, true, 14, true)
                 > Loneliness.followScore(false, timid, .5f, 6, true, 14, true));
-        // Night and distance from a safe home pull strongly against leaving for strangers.
+        // Night and distance from a safe home pull strongly against leaving for strangers, never against kin.
         assertTrue(Loneliness.followScore(false, bold, .5f, 6, true, 2, true)
                 < Loneliness.followScore(false, bold, .5f, 6, false, 2, true));
         assertTrue(Loneliness.followScore(false, bold, .5f, 6, false, 16, true)
                 < Loneliness.followScore(false, bold, .5f, 6, false, 2, true));
-        assertTrue(Loneliness.seekHeardScore(bold, .5f, 12, true, 14, true)
-                < Loneliness.seekHeardScore(bold, .5f, 12, false, 2, true));
+        assertTrue(Loneliness.seekHeardScore(false, bold, .5f, 12, true, 14, true)
+                < Loneliness.seekHeardScore(false, bold, .5f, 12, false, 2, true));
+        assertEquals(Loneliness.followScore(true, timid, .5f, 6, true, 16, true),
+                Loneliness.followScore(true, timid, .5f, 6, false, 0, false), 1e-6);
+        assertEquals(Loneliness.seekHeardScore(true, timid, .5f, 12, true, 16, true),
+                Loneliness.seekHeardScore(true, timid, .5f, 12, false, 0, false), 1e-6);
         // All scores remain below parental follow (58).
         assertTrue(Loneliness.followScore(true, bold, 1f, 0, false, 0, false) < 58.0);
-        assertTrue(Loneliness.seekHeardScore(bold, 1f, 0, false, 0, false) < 58.0);
+        assertTrue(Loneliness.seekHeardScore(true, bold, 1f, 0, false, 0, false) < 58.0);
     }
 
     @Test

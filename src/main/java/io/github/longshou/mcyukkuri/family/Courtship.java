@@ -229,8 +229,7 @@ final class Courtship {
     FamilyLife presentingCourt() {
         var leader=leader();
         if(o.entity().level().isClientSide||leader==null||leader.courtship().courtNearTicks==0||!safeContact(o.target()))return null;
-        boolean formingPair=!hasOtherStandingPartner(o.entity(),o.target())&&!hasOtherStandingPartner(o.target(),o.entity());
-        boolean needHome=!o.entity().pet().conscience().trystWith(o.target())&&!formingPair;
+        boolean needHome=!o.entity().pet().conscience().trystWith(o.target())&&!formingPair(o.target());
         if(!leader.courtship().climax()&&(!ready(needHome)||!o.target().family().ready(needHome)))return null;
         return leader;
     }
@@ -414,11 +413,25 @@ final class Courtship {
     boolean pairingAllowed(YukkuriEntity other) {
         return pairingAllowed(other,false);
     }
+    private boolean alreadyPartners(YukkuriEntity other) {
+        return other!=null&&other.getUUID().equals(o.entity().family().partner())
+                &&o.entity().getUUID().equals(other.family().partner());
+    }
+    private boolean formingPair(YukkuriEntity other) {
+        return !alreadyPartners(other)&&!hasOtherStandingPartner(o.entity(),other)&&!hasOtherStandingPartner(other,o.entity());
+    }
+    private boolean nestsAllowConception(YukkuriEntity other) {
+        boolean arr=other.getUUID().equals(arranged)||o.entity().getUUID().equals(other.family().arrangedMate());
+        boolean tryst=o.entity().pet().conscience().trystWith(other);
+        var a=o.nestStand();var b=other.family().nestStand();
+        boolean both=a!=null&&b!=null;
+        return PairingWish.mayConceive(arr,tryst,both,both?a.distSqr(b):Double.POSITIVE_INFINITY);
+    }
     private boolean pairingAllowed(YukkuriEntity other,boolean declined) {
         boolean arr=other.getUUID().equals(arranged)||o.entity().getUUID().equals(other.family().arrangedMate());
         boolean tryst=o.entity().pet().conscience().trystWith(other);
-        boolean formingPair=!hasOtherStandingPartner(o.entity(),other)&&!hasOtherStandingPartner(other,o.entity());
-        boolean needHome=!arr&&!tryst&&!formingPair;
+        boolean forming=formingPair(other);
+        boolean needHome=!arr&&!tryst&&!forming;
         if(other==o.entity()||!arr&&(o.entity().dailyLife().inPairContact()||other.dailyLife().inPairContact())||o.entity().level()!=other.level()||!ready(needHome)||!other.family().ready(needHome)
                 ||o.entity().profile().houseBody()!=other.profile().houseBody()||o.entity().profile().dangerToYukkuri()!=other.profile().dangerToYukkuri()||!arr
                         &&(!o.entity().life().canRecognize(other)||!other.life().canRecognize(o.entity())))return false;
@@ -431,9 +444,8 @@ final class Courtship {
                         o.entity().getUUID())<BondLevels.AFFINITY_COOPERATIVE))return false;
         if(arr||tryst)return true;
         if(!declined&&refusedRecently(other.getUUID()))return false;
-        if(formingPair)return true;
-        var a=o.nestStand();var b=other.family().nestStand();
-        return a!=null&&b!=null&&a.distSqr(b)<=64;
+        if(forming)return true;
+        return nestsAllowConception(other);
     }
 
     /** In touch: close enough to court with a real route between them (an arranged pairing never needed the walk). */
@@ -579,10 +591,14 @@ final class Courtship {
         }
         if(climaxTick==SukkiriTimeline.PEAK_END) {
             boolean motherHeat=mother.family().inBreedingPeriod(),fatherHeat=father.family().inBreedingPeriod();
-            var brood=FamilyData.get(o.level()).conceive(mother,father,mother.family().naturalBirthKind(father),GlobalPos.of(o.level().dimension(),mother.family().birthAnchor()));
+            boolean wasPaired=alreadyPartners(peer);
+            boolean hasOther=hasOtherStandingPartner(o.entity(),peer)||hasOtherStandingPartner(peer,o.entity());
+            var brood=nestsAllowConception(peer)
+                    ? FamilyData.get(o.level()).conceive(mother,father,mother.family().naturalBirthKind(father),GlobalPos.of(o.level().dimension(),mother.family().birthAnchor()))
+                    : null;
             boolean newlyPaired=false;
             if(brood!=null)PetPrivileges.voluntaryBrood(brood.id, mother, father);
-            else if(!hasOtherStandingPartner(o.entity(),peer)&&!hasOtherStandingPartner(peer,o.entity())) {
+            else if(PairingWish.shouldPair(false,wasPaired,hasOther)) {
                 newlyPaired=FamilyData.get(o.level()).pair(mother,father,true);
                 if(newlyPaired) {
                     o.entity().habitat().seekHomeNow();

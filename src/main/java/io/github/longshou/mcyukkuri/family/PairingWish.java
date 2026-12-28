@@ -53,6 +53,16 @@ public final class PairingWish {
         return 26.0 + 14.0 * lean(t, pentUp) + (inHeat ? 2.0 : 0.0) + 2.0 * Temperament.ramp(affinity, 0, 40);
     }
 
+    /** Pure split between free pairing and nest-gated conception (arranged, tryst, or both nest stands within 8 blocks). */
+    public static boolean mayConceive(boolean arranged, boolean tryst, boolean bothHaveNest, double nestDistSqr) {
+        return arranged || tryst || bothHaveNest && nestDistSqr <= 64.0;
+    }
+
+    /** Only a free pair that was not already partnered triggers newlyPaired when conception is skipped or refused. */
+    public static boolean shouldPair(boolean conceived, boolean alreadyPartners, boolean hasOtherStandingPartner) {
+        return !conceived && !alreadyPartners && !hasOtherStandingPartner;
+    }
+
     /** How long a suitor leaves the same adult alone after a refusal (2–4 game days, longer when timid or patient). */
     public static long refusalPauseTicks(Temperament t) {
         double hold = .55 * t.timid() + .45 * t.patient();

@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.social.Temperament;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PairingWishTest {
@@ -45,6 +46,22 @@ class PairingWishTest {
         assertTrue(stay > 26.0 && stay <= 44.0);
         // Base greet (<= 30) + bonus stays below answerWant() (72).
         assertTrue(30.0 + greet < 72.0);
+    }
+
+    @Test
+    void homelessFedPairMayPartnerWithNoBroodAndEstablishedCoupleNeverReIntros() {
+        // Homeless or >8-block nests block conception under main's nest rule, while arranged/tryst/<=8 blocks allow it.
+        assertFalse(PairingWish.mayConceive(false, false, false, 0.0));
+        assertFalse(PairingWish.mayConceive(false, false, true, 65.0));
+        assertTrue(PairingWish.mayConceive(false, false, true, 64.0));
+        assertTrue(PairingWish.mayConceive(true, false, false, Double.POSITIVE_INFINITY));
+        assertTrue(PairingWish.mayConceive(false, true, false, Double.POSITIVE_INFINITY));
+
+        // Homeless unpaired singles become partners with no brood; established couples never trigger newlyPaired again.
+        assertTrue(PairingWish.shouldPair(false, false, false));
+        assertFalse(PairingWish.shouldPair(false, true, false));
+        assertFalse(PairingWish.shouldPair(false, false, true));
+        assertFalse(PairingWish.shouldPair(true, false, false));
     }
 
     @Test

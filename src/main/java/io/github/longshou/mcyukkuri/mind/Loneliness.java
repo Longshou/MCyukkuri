@@ -123,12 +123,13 @@ public final class Loneliness {
         return Math.clamp(pull, 0.0, 52.0);
     }
 
-    /** Competing score for walking toward a peaceful voice or call heard while alone (night/home weigh against unknown voices). */
-    public static double seekHeardScore(Temperament temperament, float aloneness, double distance,
+    /** Competing score for walking toward a peaceful voice or call heard while alone (night/home weigh only against strangers). */
+    public static double seekHeardScore(boolean kin, Temperament temperament, float aloneness, double distance,
                                         boolean night, double distFromHome, boolean hasSafeHome) {
         double courage = 1 - temperament.timid();
         double near = 1 - Math.clamp(distance / 24.0, 0, 1);
         double lonely = Math.clamp(aloneness, 0f, 1f);
+        if (kin) return Math.min(50.0, 30.0 + 10.0 * temperament.attached() + 8.0 * lonely + 4.0 * near);
         double pull = 24.0 + 12.0 * courage + 10.0 * lonely + 4.0 * temperament.attached() + 4.0 * near;
         if (courage < .30 && lonely < .20) pull -= 12.0 * (.30 - courage) * (1 - 5 * lonely);
         pull -= strangerCaution(night, distFromHome, hasSafeHome);

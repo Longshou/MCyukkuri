@@ -94,7 +94,7 @@ public final class LonelinessSeekGoal extends DriveGoal {
         boolean night = owner.level().isNight();
         boolean safeHome = hasSafeHome();
         double fromHome = homeDist();
-        return heardOrMem ? Loneliness.seekHeardScore(temp, aloneness, dist, night, fromHome, safeHome)
+        return heardOrMem ? Loneliness.seekHeardScore(kin, temp, aloneness, dist, night, fromHome, safeHome)
                 : Loneliness.followScore(kin, temp, aloneness, dist, night, fromHome, safeHome);
     }
 
