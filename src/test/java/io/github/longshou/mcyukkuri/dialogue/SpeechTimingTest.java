@@ -267,28 +267,17 @@ class SpeechTimingTest {
         assertEquals(null, SpeechTiming.matterFor("sad.owner_abandoned", "lost_parent", null, false, "", "", 1, 1));
     }
 
-    @Test void heldKinLinesShareChorusKeyAndClimbInSeverity() {
+    @Test void heldKinLinesUseChorusKeyWithoutLastingBlockSoLaterStepsAndSecondSqueezeSpeak() {
         var timing = new SpeechTiming();
-        var fear = SpeechTiming.matterFor("", "kin_held_fear", "p1", "", "", 1, 1);
-        var creep = SpeechTiming.matterFor("", "kin_held_creep", "p1", "", "", 1, 1);
-        var attack = SpeechTiming.matterFor("", "kin_lift_attack", "p1", "", "", 1, 1);
-        var charge = SpeechTiming.matterFor("", "kin_charge", "p1", "", "", 1, 1);
-        var more = SpeechTiming.matterFor("", "kin_charge_more", "p1", "", "", 1, 1);
-        var weep = SpeechTiming.matterFor("", "kin_held_weep", "p1", "", "", 1, 1);
-        assertEquals("held_kin:p1", fear.key());
-        assertEquals("held_kin:p1", creep.key());
-        assertEquals("held_kin:p1", attack.key());
-        assertEquals("held_kin:p1", charge.key());
-        assertEquals("held_kin:p1", more.key());
-        assertEquals("held_kin:p1", weep.key());
-        assertTrue(timing.admitMatter(fear.key(), fear.severity()));
-        assertFalse(timing.allowsMatter(fear.key(), fear.severity()));
-        assertTrue(timing.allowsMatter(creep.key(), creep.severity()));
-        assertTrue(timing.admitMatter(attack.key(), attack.severity()));
-        assertTrue(timing.allowsMatter(charge.key(), charge.severity()));
-        assertTrue(timing.admitMatter(charge.key(), charge.severity()));
-        assertTrue(timing.allowsMatter(more.key(), more.severity()));
-        assertTrue(timing.admitMatter(more.key(), more.severity()));
-        assertTrue(timing.allowsMatter(weep.key(), weep.severity()));
+        for (String ev : new String[] {"kin_lift_attack", "kin_held_creep", "kin_held_follow", "kin_held_scold",
+                "kin_held_ram", "kin_plea_cry", "kin_charge", "kin_charge_more", "kin_held_weep"}) {
+            assertEquals(null, SpeechTiming.matterFor("", ev, "p1", "", "", 1, 1), ev + " must not leave a lasting matter block");
+            assertEquals("held_kin:p1", SpeechTiming.chorusKey(ev, "p1"), ev + " must still share the chorus key");
+        }
+        assertEquals("", SpeechTiming.chorusKey("idle_chatter", "p1"));
+        assertTrue(timing.admit(0, 60, 3, true, "kin_charge"));
+        assertTrue(timing.admit(1200, 60, 3, true, "kin_charge"), "second squeeze after a quiet minute is voiced");
+        assertTrue(timing.admit(1320, 40, 2, false, "kin_held_scold"), "later step after a squeeze plea is voiced");
+        assertTrue(timing.admit(1420, 60, 4, true, "kin_charge_more"), "stage 3 escalation after stage 2 is voiced");
     }
 }

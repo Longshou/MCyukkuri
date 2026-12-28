@@ -182,10 +182,6 @@ public final class SpeechTiming {
             int sev = "kin_stand".equals(ev) ? 3 : "kin_beg".equals(ev) ? 1 : 2;
             return new Matter(hasListener ? "protect:" + listenerId : "protect", sev);
         }
-        int heldSev = heldKinSeverity(ev);
-        if (heldSev > 0) {
-            return new Matter(hasListener ? "held_kin:" + listenerId : "held_kin", heldSev);
-        }
         if ("shaken_after".equals(ev)) {
             return new Matter("shaken_after", 1);
         }
@@ -200,18 +196,21 @@ public final class SpeechTiming {
         return null;
     }
 
-    private static int heldKinSeverity(String event) {
-        return switch (event) {
-            case "kin_lift_dare_not", "kin_held_fear" -> 1;
-            case "kin_lift_follow", "kin_held_creep" -> 2;
-            case "kin_held_follow" -> 3;
-            case "kin_lift_plead", "kin_held_plead" -> 4;
-            case "kin_lift_protest", "kin_held_scold" -> 5;
-            case "kin_lift_attack", "kin_held_ram" -> 6;
-            case "kin_plea_nuzzle", "kin_plea_kowtow", "kin_plea_cry", "kin_charge" -> 7;
-            case "kin_plea_nuzzle_more", "kin_plea_kowtow_more", "kin_plea_cry_more", "kin_charge_more" -> 8;
-            case "kin_held_weep" -> 9;
-            default -> 0;
+    /** Chorus-only key for held-kin witness lines: caps nearby crowd voices without writing a lasting open-matter block. */
+    public static String chorusKey(String event, String listenerId) {
+        if (!isHeldKinEvent(event)) return "";
+        return listenerId != null && !listenerId.isEmpty() ? "held_kin:" + listenerId : "held_kin";
+    }
+
+    private static boolean isHeldKinEvent(String event) {
+        return event != null && switch (event) {
+            case "kin_lift_dare_not", "kin_held_fear", "kin_lift_follow", "kin_held_creep",
+                 "kin_held_follow", "kin_lift_plead", "kin_held_plead", "kin_lift_protest",
+                 "kin_held_scold", "kin_lift_attack", "kin_held_ram",
+                 "kin_plea_nuzzle", "kin_plea_kowtow", "kin_plea_cry", "kin_charge",
+                 "kin_plea_nuzzle_more", "kin_plea_kowtow_more", "kin_plea_cry_more", "kin_charge_more",
+                 "kin_held_weep" -> true;
+            default -> false;
         };
     }
 

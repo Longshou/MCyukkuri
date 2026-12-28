@@ -519,14 +519,19 @@ public final class FamilyData extends SavedData {
                     && (!acknowledgesChild(parent,a.id)||!acknowledgesChild(parent,b.id))) return true;
         return false;
     }
-    /** Active unhatched egg count belonging to {@code parent} (mother or father). */
-    public int activeEggs(UUID parent) {
-        int count = 0;
-        for (var brood : broods.values())
-            if (brood.kind == BirthKind.EGG && !brood.cancelled && !brood.complete()
-                    && (parent.equals(brood.mother) || parent.equals(brood.father)))
-                count += brood.unborn();
-        return count;
+    /** Positions of active unhatched eggs belonging to {@code parent} in {@code level}. */
+    public List<BlockPos> activeEggPositions(ServerLevel level, UUID parent) {
+        var out = new ArrayList<BlockPos>();
+        for (var brood : broods.values()) {
+            if (brood.kind != BirthKind.EGG || brood.cancelled || brood.complete()
+                    || !parent.equals(brood.mother) && !parent.equals(brood.father)) continue;
+            for (var child : brood.children) {
+                if (child.born || child.eggLost) continue;
+                var pos = child.eggManaged && child.eggNest != null ? child.eggNest : brood.anchor;
+                if (pos != null && pos.dimension().equals(level.dimension())) out.add(pos.pos());
+            }
+        }
+        return out;
     }
     /** True when the two share a non-severed parent and neither is a recorded parent of the other. */
     public boolean siblingOf(UUID first, UUID second) {

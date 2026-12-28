@@ -107,6 +107,28 @@ public final class HeldCourse {
         return parentOf || mate || sibling;
     }
 
+    /** Chorus speaking order for watchers of a held one: parents first (0), then mate (1), then siblings (2). */
+    public static int watchRank(boolean parentOf, boolean mate) {
+        return parentOf ? 0 : mate ? 1 : 2;
+    }
+
+    /** Home pull of one unheld dependent young: 0 when beside the parent or with another grown kin. */
+    public static double youngNeed(boolean baby, boolean juvenile, boolean leftBehind, boolean alone, double nutrition, boolean weak, double unease) {
+        if (!leftBehind || !alone || !baby && !juvenile) return 0;
+        double u = Math.max(clamp((50 - nutrition) / 35.0, 0, 1), Math.max(weak ? 1 : 0, clamp((unease - 20) / 60.0, 0, 1)));
+        return baby ? .85 + .15 * u : .15 + .60 * u;
+    }
+
+    /** Home pull of unhatched eggs: 0 when beside the parent or tended by another grown kin. */
+    public static double eggNeed(boolean leftBehind, boolean alone) {
+        return leftBehind && alone ? .85 : 0;
+    }
+
+    /** Stays in PLEAD within {@code range}; past it (up to {@code scan}) only one not held back or quietly watching keeps following in sight. */
+    public static boolean keepsFollowing(double distance, double range, double scan, boolean sees, boolean heldBack, boolean quietWatch) {
+        return distance <= range || !heldBack && !quietWatch && distance <= scan && sees;
+    }
+
     /** How strongly staying put outweighs going after the person: weaker bonds yield first; young/eggs, distance and others chasing add pull. */
     public static double stayPull(Nature n, Pull pull) {
         double others = Math.log1p(Math.max(0, pull.pursuing())) * .18;

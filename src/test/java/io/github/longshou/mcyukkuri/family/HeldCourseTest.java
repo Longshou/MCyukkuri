@@ -154,4 +154,37 @@ class HeldCourseTest {
         assertTrue(seen.contains(HeldCourse.Step.PLEAD), seen.toString());
         assertFalse(seen.contains(HeldCourse.Step.SCOLD) || seen.contains(HeldCourse.Step.RAM), seen.toString());
     }
+
+    @Test void litterBesideParentAddsNoHomePullWhileNewbornAloneAtHomeWeighsAgainstBond() {
+        var timidParent = new HeldCourse.Nature(.3, .6, .1, .2, .5);
+        double litterBeside = 0;
+        for (int i = 0; i < 3; i++) litterBeside = Math.max(litterBeside, HeldCourse.youngNeed(true, false, false, true, 90, false, 0));
+        assertEquals(0, litterBeside, 1e-9, "littermates standing beside the parent are not left behind");
+        assertFalse(HeldCourse.holdsBack(timidParent, new HeldCourse.Pull(litterBeside, 0, 0)));
+
+        double withOtherParent = HeldCourse.youngNeed(true, false, true, false, 90, false, 0);
+        assertEquals(0, withOtherParent, 1e-9, "a newborn tended by another grown kin is not alone");
+
+        double newbornAlone = HeldCourse.youngNeed(true, false, true, true, 90, false, 0);
+        double eggsAlone = HeldCourse.eggNeed(true, true);
+        assertTrue(newbornAlone >= .85 && eggsAlone >= .85);
+        assertTrue(HeldCourse.holdsBack(timidParent, new HeldCourse.Pull(newbornAlone, 1, .4)));
+        assertFalse(HeldCourse.holdsBack(new HeldCourse.Nature(.8, .95, .2, 0, .5), new HeldCourse.Pull(newbornAlone, 1, .4)),
+                "home pull is a weight against the bond, never a ban");
+        assertEquals(0, HeldCourse.eggNeed(false, true), 1e-9);
+        assertEquals(0, HeldCourse.eggNeed(true, false), 1e-9);
+    }
+
+    @Test void chorusRankOrdersParentsBeforeMateBeforeSiblings() {
+        assertTrue(HeldCourse.watchRank(true, false) < HeldCourse.watchRank(false, true));
+        assertTrue(HeldCourse.watchRank(false, true) < HeldCourse.watchRank(false, false));
+    }
+
+    @Test void twelveBlocksAwayOnlyThoseNotHeldBackKeepFollowingInSight() {
+        assertTrue(HeldCourse.keepsFollowing(12, 12, 24, false, false, false));
+        assertTrue(HeldCourse.keepsFollowing(12.5, 12, 24, true, false, false), "fearful parent not held back keeps following past 12 blocks in sight");
+        assertFalse(HeldCourse.keepsFollowing(12.5, 12, 24, true, true, false), "watcher held back by home pull lets go past 12 blocks");
+        assertFalse(HeldCourse.keepsFollowing(12.5, 12, 24, true, false, true), "quiet owner watch does not chase past 12 blocks");
+        assertFalse(HeldCourse.keepsFollowing(12.5, 12, 24, false, false, false), "out of sight past 12 blocks ends the watch");
+    }
 }
