@@ -66,6 +66,7 @@ import io.github.longshou.mcyukkuri.human.Custody;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.SceneHold;
+import io.github.longshou.mcyukkuri.entity.SpeciesProfile;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
 import io.github.longshou.mcyukkuri.entity.Encounter;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
@@ -315,6 +316,9 @@ public final class YukkuriLife {
     public static final int PAPER_COVER_WEAR_BIT = 1 << 13;
     private final List<ItemStack> paperCover = new ArrayList<>(3);
     private int thirstTicks;
+    /** Predator circadian clock shift: 0 = wild dusk/night hours, 1 = people's daytime hours. Persisted so adopt/release never jumps. */
+    private double predatorClockShift;
+    private boolean predatorClockInit;
 
     public YukkuriLife(YukkuriEntity entity) {
         this.entity = entity;
@@ -1382,6 +1386,11 @@ public final class YukkuriLife {
         if (!entity.level().isClientSide && entity.house().sleeping() && !entity.isPanicking()
                 && !entity.isInWaterOrBubble() && !entity.isOnFire() && mealTicks() == 0) energy = Math.min(100, energy + .5f);
     }
+    /** Grounded recovery between short hops (e.g. catching breath in rain before hopping to cover), reusing the fatigue-rest rate. */
+    public void recoverBreath(float amount) {
+        if (!entity.level().isClientSide && entity.onGround() && !entity.isPanicking()
+                && !entity.isInWaterOrBubble() && !entity.isOnFire() && mealTicks() == 0) energy = Math.min(100, energy + amount);
+    }
     public void wakeInHat() {
         if (!wakeableByVoice()) return;
         wakeUnified(SleepWakeMath.WakeCause.ENVIRONMENT, "lifted_from_hat", null, false, 0, false);
@@ -1516,11 +1525,39 @@ public final class YukkuriLife {
     private int restInterval() { return entity.family().needsMash() ? 200 : 1200; }
     /** Tired enough, or it is its rest time: sleep, not some other pastime, is what it wants next. */
     public boolean drowsy() { return energy <= restThreshold() || restTime(); }
-    boolean restTime() { return entity.profile().houseBody() ? !level().isNight() : level().isNight() || RareForms.summerDormant(entity); }
-    /** Project design: the day/night half of the rest time, which is what a sleep runs out: the night for ordinary bodies, the day for a house
-     * body. Seasonal dormancy (a summer Kotatsu) makes the body drowsy all day but never ends, so it does not hold one sleep going. Every life
-     * sleep (the ordinary one and the energy-0 fatigue one) ends by this: it goes on while it is the body's own sleep time. */
-    private boolean sleepTime() { return entity.profile().houseBody() ? !level().isNight() : level().isNight(); }
+    boolean restTime() { return sleepTime() || RareForms.summerDormant(entity); }
+    /** True when this body is owned, in a shop, pending staff, or kept in a human-placed bed (unconditionally people's hours). */
+    public boolean keepsPeopleHours() {
+        var custody = Custody.view(entity);
+        return entity.pet().isPet() || custody.role() == Custody.Role.STOCK || Custody.humanKept(entity);
+    }
+    /** Shared activity clock shift in [0, 1]: 0 = wild dusk/night, 1 = people's daytime hours (no trust scaling). */
+    public double predatorClockShift() {
+        if (entity.profile().ecology() != SpeciesProfile.Ecology.PREDATOR) return 0.0;
+        if (!predatorClockInit && !entity.level().isClientSide) {
+            predatorClockShift = ActivityClock.predatorTarget(keepsPeopleHours());
+            predatorClockInit = true;
+        }
+        return predatorClockShift;
+    }
+    private void tickPredatorClock() {
+        if (entity.profile().ecology() != SpeciesProfile.Ecology.PREDATOR) return;
+        boolean kept = keepsPeopleHours();
+        if (!predatorClockInit) {
+            predatorClockShift = ActivityClock.predatorTarget(kept);
+            predatorClockInit = true;
+            return;
+        }
+        double before = predatorClockShift;
+        predatorClockShift = ActivityClock.stepClockShift(before, kept, personality.selfControl(), personality.attachment());
+        if (before != predatorClockShift && (before == 0.0 || before == 1.0 || predatorClockShift == 0.0 || predatorClockShift == 1.0)) {
+            GameplayLog.event(entity, "life", "predator clock shift kept={} value={} -> {} transitionTicks={}",
+                    kept, before, predatorClockShift, ActivityClock.transitionTicks(kept, personality.selfControl(), personality.attachment()));
+        }
+    }
+    private boolean sleepTime() {
+        return ActivityClock.restTime(entity.profile().ecology(), level().isNight(), level().getDayTime(), predatorClockShift());
+    }
     /** True while it is this body's own night/day sleep window (used to keep fed bodies from waking resting nest-mates). */
     public boolean inSleepTime() { return sleepTime(); }
 
@@ -1558,6 +1595,7 @@ public final class YukkuriLife {
         entity.homeClaim().look();
         ageTicks++;
         personality.tick();
+        tickPredatorClock();
         if(exerciseReliefTicks>0)exerciseReliefTicks--;
         if (socialWait > 0) socialWait--;
         if (restWait > 0) restWait--;
@@ -4446,6 +4484,7 @@ public final class YukkuriLife {
             tag.put("PaperCover", cover);
         }
         tag.putFloat("Pickiness", pickiness);
+        if (predatorClockInit) tag.putDouble("PredatorClockShift", predatorClockShift);
         tag.put("Personality", personality.save()); return tag;
     }
     private static float bounded(CompoundTag tag, String name, float fallback) {
@@ -4488,6 +4527,14 @@ public final class YukkuriLife {
         }
         entity.syncWear();
         pickiness=bounded(tag,"Pickiness",Taste.innate(entity.getUUID()));
+        if (tag.contains("PredatorClockShift", Tag.TAG_ANY_NUMERIC)) {
+            double loadedShift = tag.getDouble("PredatorClockShift");
+            predatorClockShift = Double.isFinite(loadedShift) ? Math.clamp(loadedShift, 0.0, 1.0) : 0.0;
+            predatorClockInit = true;
+        } else {
+            predatorClockShift = 0.0;
+            predatorClockInit = false;
+        }
         personality.load(tag.getCompound("Personality"));
         task=denRaid.load(tag) ? Task.RAID : Task.NONE;
         targetFood=null; targetBlock=null; walkStart=null; refusedServings.clear(); refusedServingFrom=null; resetSleep(); toiletTicks=0; homeWait=20; planWait=0;

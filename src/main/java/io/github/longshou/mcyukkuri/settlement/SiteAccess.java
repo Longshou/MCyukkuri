@@ -15,6 +15,7 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.LoggerFactory;
@@ -156,7 +157,9 @@ public final class SiteAccess {
             if (!level.hasChunkAt(pos)) continue;
             var state = level.getBlockState(pos);
             if (!Grazing.edible(state) && !state.is(Blocks.SWEET_BERRY_BUSH)) continue;
-            if (!NaturalShelter.stand(level, pos) || NaturalShelter.roof(level, pos)) continue;
+            int skyY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ());
+            if (pos.getY() < skyY) continue;
+            if (!SiteAccessPolicy.outdoorFood(NaturalShelter.stand(level, pos), NaturalShelter.roof(level, pos), pos.getY(), skyY)) continue;
             raw.add(pos.immutable());
         }
         raw.sort(Comparator.comparingDouble(p -> p.distSqr(origin)));

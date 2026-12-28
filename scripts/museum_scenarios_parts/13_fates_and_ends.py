@@ -34,7 +34,7 @@ _FATES = {
                            match=r'cause=mob\b',
                            why='the sealed glass box pairs a starving predator with a prey under ordinary AI; the smoke window can reach the lethal bite and feeding handoff')],
     'pred_noon_shade': [dict(kind='death', who=f'uuid={_uuid_text("pred_noon_shade", "shade_prey")} ', match=r'cause=(?:mob\b|generic internal=leak\b)',
-                             why='at dusk the hunger of the watching predator turns to the one prey below her tree')],
+                             why='at dusk the waking predator hunts the one prey below her tree')],
     'sacrifice': [dict(kind='death', who=f'uuid={_uuid_text("sacrifice", "parent")} ', match=r'cause=(?:mob\b|generic internal=leak\b)',
                        why='the parent that draws the hunt may be killed by its strikes or bleed to death from the wounds it took shielding the child')],
     'sacrifice_carry': [dict(kind='death', who='uuid=(?:' + '|'.join(_uuid_text('sacrifice_carry', slot) for slot in ('parent', 'baby')) + ') ',
