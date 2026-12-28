@@ -66,12 +66,18 @@ FACES = {
     'jaw_twitch': ('一只眼直抽，咬紧了应', '一只眼睛瞪着，另一只气得直抽，嘴上下咬死。', 'twitch', 'angry_strong', 'flush', 'none', 'jaw_shut', 'none', 'vein'),
     'jaw_wave': ('憋着火，嘴抿成波浪', '压着眼皮瞪上来，嘴抿得直抖，一个字一个字往外挤。', 'downcast_lidded', 'angry_strong', 'flush', 'none', 'jaw_wave', 'none', 'vein'),
 }
-# Page -> [(what is asked for, the scene, the face shown there now, the proposals[, the one form it is about])]. A proposal is a face, `face@degrees` with the body
+# Page -> [(the moment, what happens in it, the face shown there now, the proposals, drafts or passed faces[, the one form it is about])]. A proposal is a face, `face@degrees` with the body
 # turned that far, or `face>face` for beats after each other; so is the face shown now.
 PAGES = {
     'greet': [
-        ('一遍遍被叫，最后哭到崩溃', '泪按你通过过的哭脸和参考图量了比例：贴着下眼皮，不再有大泪珠。上面的动图是动起来的样子。', 'squeezed_sob', ['broken_howl', 'broken_swim']),
-        ('气得咬着牙应', '眼睛、嘴都和平时生气的脸不一样，三种选一种或都留。普通种不露牙。', 'angry', ['jaw_drag', 'jaw_twitch', 'jaw_wave']),
+        ('第一次被叫：高兴', '认得你，开开心心回一句；怕生的害羞地回。', 'open_smile', ['shy_peek']),
+        ('又被叫：愣住', '刚回过了怎么又叫，摸不着头脑。', 'confused_small', []),
+        ('还在叫：烦了', '不想回，嘴还是自己回了。', 'annoyed', []),
+        ('叫个没完：求你别叫了', '含着泪求人别再叫。', 'teary', []),
+        ('怎么求都没用：哭到崩溃', '一边嚎哭一边还在回礼。最后这一下应该哭得最厉害。', 'squeezed_sob', ['broken_howl', 'broken_swim']),
+        ('心里害怕的时候被叫', '怕得发抖，还得赔着笑回；吓破了胆，笑就僵在脸上。', 'forced_smile_teary', ['forced_smile_stiff']),
+        ('刚挨了打就被叫', '疼的那一下，挤着眼还在笑。', 'forced_smile_pain', []),
+        ('正在气头上被叫', '不想理人，咬着牙从嘴里挤出一句。', 'angry', ['jaw_drag', 'jaw_twitch', 'jaw_wave']),
     ],
 }
 
