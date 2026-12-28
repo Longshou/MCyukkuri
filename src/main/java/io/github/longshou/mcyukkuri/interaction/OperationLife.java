@@ -230,6 +230,7 @@ public final class OperationLife {
     private void squeeze(){
         pose=Pose.GRIP;squeezeTicks=0;squeezed=true;
         entity.syncOperation(pose.name(),0);
+        if (operator != null) io.github.longshou.mcyukkuri.perception.PersonAwareness.noteSawMistreatment(entity, operator, io.github.longshou.mcyukkuri.perception.Cue.HELD_CRY);
         GameplayLog.event(entity,"interaction","squeeze started; actor={} held={}",operator,elapsed);
     }
     /** The player lets go: a held body is lowered to where the player points when it fits there, otherwise it drops from the hand. */
@@ -410,6 +411,7 @@ public final class OperationLife {
                 }
                 // A scold that reaches a pet at its secret act (or one that denied) is the catch: the performance then takes the scold as its verdict.
                 entity.pet().conscience().interrupted(player,"scold");
+                io.github.longshou.mcyukkuri.perception.PersonAwareness.noteSawMistreatment(entity, player.getUUID(), io.github.longshou.mcyukkuri.perception.Cue.OWNER_SCOLD);
                 // A follower that wandered off its owner's heel snaps back at the scold.
                 entity.pet().care().commands().scolded(player);
                 if (life.wakeableByVoice()) {
@@ -460,6 +462,7 @@ public final class OperationLife {
                 if (!entity.pet().conscience().judged(player, Penance.Verdict.PUNISHED, false))
                     Performances.play(entity, "fear.owner_dislike", Facts.of("owner_slight").to(player).reason("owner_slight").phase("noticed"));
                 // An own pet slighted by its owner: a beat of its aftermath (after the startle above it shrinks or braces).
+                io.github.longshou.mcyukkuri.perception.PersonAwareness.noteSawMistreatment(entity, player.getUUID(), io.github.longshou.mcyukkuri.perception.Cue.OWNER_SCOLD);
                 entity.mind().feeling().disciplined(player, EmotionCourse.Discipline.SLIGHT, EmotionCourse.Discipline.SLIGHT.power);
                 yield true;
             }

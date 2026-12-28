@@ -190,6 +190,7 @@ SAD_EVENTS = {
     'lifted_stranger_hold', 'hook_rescue_start', 'person_struck_friend', 'person_struck_known',
     'greet_shy', 'greet_plead', 'greet_broken', 'greet_after_sob',
     'renamed_despair', 'renamed_broken',
+    'stray_ask_timid', 'stray_ask_hesitate', 'stray_refuse_slink', 'stray_refuse_droop',
 }
 CURIOUS_EVENTS = {
     'badge_ask', 'ask_food', 'ask_play', 'ask_snack', 'ask_walk', 'ask_water',
@@ -199,7 +200,7 @@ CURIOUS_EVENTS = {
     'child_search_ask_peer', 'wake_dazed', 'shaken_check',
     'person_stranger_near', 'person_curious_watch',
     'person_keeps_following', 'person_food_in_hand', 'peer_stranger_greet', 'person_struck_peer',
-    'greet_puzzled', 'greet_after_startle',
+    'greet_puzzled', 'greet_after_startle', 'stray_ask_pester',
 }
 PROUD_EVENTS = {
     'badge_proud', 'shop_sold_proud', 'contest_won_bed', 'contest_won_doll', 'contest_won_food',
@@ -207,7 +208,7 @@ PROUD_EVENTS = {
     'lesson_praised', 'deibu_developed', 'doll_snatch_claim',
     'ask_good_proud', 'ask_good_bluff', 'dish_guard_claim',
     'explore_return', 'bandit_gloat', 'narrate_steal_bold', 'addr_band_boss', 'food_delight_bandit',
-    'child_lost_brave',
+    'child_lost_brave', 'stray_refuse_curse',
 }
 CHEERFUL_EVENTS = {
     'fed', 'food_found', 'food_delight', 'glow', 'glow_hum', 'awake', 'nuzzle',
@@ -223,6 +224,7 @@ CHEERFUL_EVENTS = {
     'convoy_call', 'soothe_teary_smile', 'soothe_nuzzle', 'soothe_recovered', 'forgiven_tail', 'pet_praised', 'ask_deflect',
     'kin_lift_calm', 'owner_welcome_leap', 'quarrel_apology_answered', 'predator_meal_tasty',
     'wake_call', 'explore_rally', 'explore_depart', 'reunion_brief', 'shaken_over',
+    'take_it_easy_tired', 'take_it_easy_angry',
     'person_known_near', 'lifted_known_start', 'lifted_known_hold', 'lifted_put_down',
     'parent_feed_care', 'parent_accept_care', 'parent_meet_kin',
 }
