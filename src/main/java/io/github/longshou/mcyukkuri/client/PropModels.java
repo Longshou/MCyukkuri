@@ -318,26 +318,33 @@ public final class PropModels {
         }
         renderPiece(name,Integer.MAX_VALUE,pose,buffers,light,overlay,0,-1,texture);
     }
-    public static void renderExcluding(String name,String skipPart,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
-        renderPiece(name,Integer.MAX_VALUE,pose,buffers,light,overlay,0,-1,null,null,0,skipPart);
+    public static void renderPart(String name,String partName,RenderType override,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
+        Model model=models.get(name);
+        if(model==null){if(MISSING_LOGGED.add(name))LogUtils.getLogger().error("[render] Missing prop model, not drawn: {}",name);return;}
+        var transform=pose.last();var v=model.vertices;
+        for(var part:model.parts){
+            if(!part.name.equals(partName))continue;
+            var consumer=buffers.getBuffer(override==null?part.renderType:override);
+            for(int first=part.start;first<part.start+part.count;first+=3)for(int corner=0;corner<4;corner++){
+                int i=(first+Math.min(corner,2))*8;
+                consumer.addVertex(transform.pose(),v[i]/16,v[i+1]/16,v[i+2]/16).setColor(part.red,part.green,part.blue,255)
+                        .setUv(v[i+3],v[i+4]).setOverlay(overlay).setLight(light).setNormal(transform,v[i+5],v[i+6],v[i+7]);
+            }
+        }
     }
     private static void renderPiece(String name,int units,PoseStack pose,MultiBufferSource buffers,int light,int overlay,int side,int layers){
         renderPiece(name,units,pose,buffers,light,overlay,side,layers,null);
     }
     private static void renderPiece(String name,int units,PoseStack pose,MultiBufferSource buffers,int light,int overlay,int side,int layers,ResourceLocation look){
-        renderPiece(name,units,pose,buffers,light,overlay,side,layers,look,null,0,null);
+        renderPiece(name,units,pose,buffers,light,overlay,side,layers,look,null,0);
     }
     private static void renderPiece(String name,int units,PoseStack pose,MultiBufferSource buffers,int light,int overlay,int side,int layers,
                                     ResourceLocation look,String shiftedPart,float dy){
-        renderPiece(name,units,pose,buffers,light,overlay,side,layers,look,shiftedPart,dy,null);
-    }
-    private static void renderPiece(String name,int units,PoseStack pose,MultiBufferSource buffers,int light,int overlay,int side,int layers,
-                                    ResourceLocation look,String shiftedPart,float dy,String skipPart){
         Model model=models.get(name);
         if(model==null){if(MISSING_LOGGED.add(name))LogUtils.getLogger().error("[render] Missing prop model, not drawn: {}",name);return;}
         var transform=pose.last();var v=model.vertices;
         for(var part:model.parts){
-            if(part.unit>units || part.unit>0 && (layers & (1 << (part.unit-1)))==0 || part.name.equals(skipPart))continue;
+            if(part.unit>units || part.unit>0 && (layers & (1 << (part.unit-1)))==0)continue;
             float shift=part.name.equals(shiftedPart)?dy:0;
             var consumer=buffers.getBuffer(look==null?part.renderType:(part.translucent?RenderType.entityTranslucent(look):RenderType.entityCutoutNoCull(look)));
             for(int first=part.start;first<part.start+part.count;first+=3){

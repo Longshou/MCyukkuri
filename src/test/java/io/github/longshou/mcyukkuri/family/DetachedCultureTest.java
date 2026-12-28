@@ -33,4 +33,38 @@ final class DetachedCultureTest {
         assertEquals("sugar_water", DetachedCulture.cultureName(true, 0, 10));
         assertEquals("dry", DetachedCulture.cultureName(false, 100, 0));
     }
+
+    @Test void liquidLevelsCoverEmptyWaterSugarJuiceAndDraining() {
+        assertEquals(DetachedCulture.LiquidKind.EMPTY,
+                DetachedCulture.liquidLevel(false, 3, false, 0, 0, 200, 0, 0, 0, 2000, 0).kind());
+        assertEquals(DetachedCulture.LiquidKind.EMPTY,
+                DetachedCulture.liquidLevel(true, 0, false, 0, 0, 200, 0, 0, 0, 2000, 0).kind());
+        assertEquals(DetachedCulture.LiquidKind.EMPTY,
+                DetachedCulture.liquidLevel(true, 2, true, 0, 0, 200, 50, 0, 0, 2000, 0).kind());
+
+        var water = DetachedCulture.liquidLevel(true, 2, false, 0, 0, 200, 0, 0, 0, 2000, 0);
+        assertEquals(DetachedCulture.LiquidKind.WATER, water.kind());
+        assertTrue(water.topUnits() > 1.5f);
+
+        var sugarFull = DetachedCulture.liquidLevel(true, 2, false, 4, 0, 200, 0, 0, 0, 2000, 0);
+        var sugarLow = DetachedCulture.liquidLevel(true, 2, false, 0, 50, 200, 40, 0, 0, 2000, 0);
+        var sugarSpent = DetachedCulture.liquidLevel(true, 2, false, 0, 0, 200, 40, 0, 0, 2000, 0);
+        assertEquals(DetachedCulture.LiquidKind.SUGAR_WATER, sugarFull.kind());
+        assertEquals(DetachedCulture.LiquidKind.SUGAR_WATER, sugarLow.kind());
+        assertEquals(DetachedCulture.LiquidKind.SUGAR_WATER, sugarSpent.kind());
+        assertTrue(sugarFull.topUnits() > water.topUnits());
+        assertTrue(sugarLow.topUnits() > sugarSpent.topUnits() && sugarLow.topUnits() < water.topUnits());
+        assertTrue(sugarSpent.topUnits() > 0.36f);
+
+        var juice1 = DetachedCulture.liquidLevel(true, 2, false, 0, 0, 200, 0, 1, 0, 2000, 0);
+        var juiceStart = DetachedCulture.liquidLevel(true, 2, false, 0, 0, 200, 0, 0, 2000, 2000, 1);
+        var juiceMid = DetachedCulture.liquidLevel(true, 2, false, 0, 0, 200, 0, 0, 1000, 2000, 100);
+        var juiceDry = DetachedCulture.liquidLevel(true, 2, false, 0, 0, 200, 0, 0, 0, 2000, 200);
+        var juice4 = DetachedCulture.liquidLevel(true, 2, false, 0, 0, 200, 0, 4, 0, 2000, 0);
+        assertEquals(DetachedCulture.LiquidKind.ORANGE_JUICE, juice1.kind());
+        assertEquals(juice1.topUnits(), juiceStart.topUnits(), 0.001f);
+        assertTrue(juice4.topUnits() > juice1.topUnits() && juice4.topUnits() <= 3.25f);
+        assertTrue(juiceMid.topUnits() > juiceDry.topUnits() && juiceMid.topUnits() < juice1.topUnits());
+        assertTrue(juiceDry.topUnits() > 0.36f);
+    }
 }

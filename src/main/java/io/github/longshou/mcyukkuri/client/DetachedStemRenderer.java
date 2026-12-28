@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.family.DetachedCulture;
 import io.github.longshou.mcyukkuri.family.DetachedStemBlockEntity;
 import io.github.longshou.mcyukkuri.family.DetachedStemGeometry;
@@ -16,19 +17,26 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 
 public final class DetachedStemRenderer implements BlockEntityRenderer<DetachedStemBlockEntity> {
-    private static final RenderType JUICE_CUTOUT = RenderType.entityCutoutNoCull(ResourceLocation.withDefaultNamespace("textures/misc/white.png"));
-    private static final int JUICE_SIDES = 12;
-    private static final float JUICE_RADIUS = 2.27f / 16f, JUICE_BOTTOM = 0.18f / 16f;
+    private static final ResourceLocation BOTTLE_TEXTURE = MCYukkuri.id("textures/props/brood_bottle.png");
+    // Single translucent cull buffer guarantees per-bottle draw order: inner glass floor -> liquid -> outer glass wall.
+    private static final RenderType BOTTLE_GLASS_CULL = RenderType.entityTranslucentCull(BOTTLE_TEXTURE);
+    private static final float WHITE_U = 14.5f / 16f, GLASS_U = 11.5f / 16f, PALETTE_V = 0.5f;
+    private static final int LIQUID_SIDES = 12;
+    private static final float LIQUID_RADIUS = 2.27f / 16f;
+    private static final float LIQUID_BOTTOM = DetachedCulture.LIQUID_BOTTOM_UNITS / 16f;
+    private static final float INNER_FLOOR_Y = 0.15f / 16f;
+
     public DetachedStemRenderer(BlockEntityRendererProvider.Context context){}
     @Override public void render(DetachedStemBlockEntity stem,float partial,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
         pose.pushPose();pose.translate(.5,0,.5);
+        // 1. Opaque hoops first (entityCutoutNoCull), flushed before the translucent pass.
         if(stem.bottled()){
-            if(stem.hasJuice()){
-                drawOrangeJuice(DetachedCulture.juiceTopUnits(stem.juice(),stem.hasJuiceFuel())/16f,pose,buffers,light);
-                PropModels.renderExcluding("brood_bottle","part_4",pose,buffers,light,OverlayTexture.NO_OVERLAY);
-            }else PropModels.render("brood_bottle",1,pose,buffers,light,OverlayTexture.NO_OVERLAY);
+            PropModels.renderPart("brood_bottle","part_0",null,pose,buffers,light,OverlayTexture.NO_OVERLAY);
+            PropModels.renderPart("brood_bottle","part_1",null,pose,buffers,light,OverlayTexture.NO_OVERLAY);
         }
+        // 2. Opaque cut stalk and unborn children so the submerged stalk writes depth before liquid and glass blend over it.
         if(stem.count()>0){
+            pose.pushPose();
             float progress=stem.progress(partial);
             // Rebase the existing stem at its real attachment point, preserving its branch/child layout.
             var offset=DetachedStemGeometry.offset(stem.count(),stem.variation(),stem.source(),stem.bottled());
@@ -47,27 +55,56 @@ public final class DetachedStemRenderer implements BlockEntityRenderer<DetachedS
             // A planted or bottled stem stands still; only the children stir on it.
             FamilyRenderer.renderStem(stem.count(),progress,1,stem.variation(),stem.source(),stem.born(),stem.types(),
                     stem.born()==(1<<stem.count())-1,(stem.getLevel()==null?0:stem.getLevel().getGameTime()%72000)+partial,StemDrop.HEAVY,null,stem.getBlockPos().hashCode(),Float.NEGATIVE_INFINITY,stem::birthChildScale,pose,buffers,light);
+            pose.popPose();
+        }
+        // 3. Translucent bottle pass in strict inside-out order inside one buffer.
+        if(stem.bottled()){
+            var out=buffers.getBuffer(BOTTLE_GLASS_CULL);
+            drawDisc(out,pose.last(),INNER_FLOOR_Y,true,GLASS_U,255,255,255,255,light);
+            var liquid=stem.liquidLevel();
+            if(liquid.kind()!=DetachedCulture.LiquidKind.EMPTY)
+                drawLiquid(out,liquid.kind(),liquid.topUnits()/16f,pose.last(),light);
+            PropModels.renderPart("brood_bottle","part_2",BOTTLE_GLASS_CULL,pose,buffers,light,OverlayTexture.NO_OVERLAY);
+            PropModels.renderPart("brood_bottle","part_3",BOTTLE_GLASS_CULL,pose,buffers,light,OverlayTexture.NO_OVERLAY);
         }
         pose.popPose();
     }
-    private static void drawOrangeJuice(float top,PoseStack pose,MultiBufferSource buffers,int light){
-        var mat=pose.last();VertexConsumer out=buffers.getBuffer(JUICE_CUTOUT);
-        for(int i=0;i<JUICE_SIDES;i++){
-            double a0=i*2*Math.PI/JUICE_SIDES,a1=(i+1)*2*Math.PI/JUICE_SIDES;
-            float x0=(float)Math.cos(a0)*JUICE_RADIUS,z0=(float)Math.sin(a0)*JUICE_RADIUS;
-            float x1=(float)Math.cos(a1)*JUICE_RADIUS,z1=(float)Math.sin(a1)*JUICE_RADIUS;
+    private static void drawLiquid(VertexConsumer out,DetachedCulture.LiquidKind kind,float top,PoseStack.Pose mat,int light){
+        int baseR,baseG,baseB,sideA,topR,topG,topB,topA,shadeStep;
+        switch(kind){
+            case WATER -> {baseR=142;baseG=206;baseB=240;sideA=68;topR=192;topG=232;topB=252;topA=86;shadeStep=-10;}
+            case SUGAR_WATER -> {baseR=222;baseG=228;baseB=166;sideA=84;topR=244;topG=246;topB=204;topA=100;shadeStep=-10;}
+            case ORANGE_JUICE -> {baseR=242;baseG=134;baseB=42;sideA=156;topR=255;topG=178;topB=84;topA=166;shadeStep=-12;}
+            default -> {return;}
+        }
+        var pose=mat.pose();
+        for(int i=0;i<LIQUID_SIDES;i++){
+            double a0=i*2*Math.PI/LIQUID_SIDES,a1=(i+1)*2*Math.PI/LIQUID_SIDES;
+            float x0=(float)Math.cos(a0)*LIQUID_RADIUS,z0=(float)Math.sin(a0)*LIQUID_RADIUS;
+            float x1=(float)Math.cos(a1)*LIQUID_RADIUS,z1=(float)Math.sin(a1)*LIQUID_RADIUS;
             float nx=(float)Math.cos((a0+a1)*.5),nz=(float)Math.sin((a0+a1)*.5);
-            int shade=(i&1)==0?0:-12;
-            int r=243+shade,g=139+shade,b=53+shade/2;
-            out.addVertex(mat.pose(),x0,JUICE_BOTTOM,z0).setColor(r,g,b,255).setUv(.5f,.5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(mat,nx,0,nz);
-            out.addVertex(mat.pose(),x1,JUICE_BOTTOM,z1).setColor(r,g,b,255).setUv(.5f,.5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(mat,nx,0,nz);
-            out.addVertex(mat.pose(),x1,top,z1).setColor(r,g,b,255).setUv(.5f,.5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(mat,nx,0,nz);
-            out.addVertex(mat.pose(),x0,top,z0).setColor(r,g,b,255).setUv(.5f,.5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(mat,nx,0,nz);
-            // Bright liquid meniscus surface
-            out.addVertex(mat.pose(),0,top,0).setColor(255,180,92,255).setUv(.5f,.5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(mat,0,1,0);
-            out.addVertex(mat.pose(),x0,top,z0).setColor(255,180,92,255).setUv(.5f,.5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(mat,0,1,0);
-            out.addVertex(mat.pose(),x1,top,z1).setColor(255,180,92,255).setUv(.5f,.5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(mat,0,1,0);
-            out.addVertex(mat.pose(),0,top,0).setColor(255,180,92,255).setUv(.5f,.5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(mat,0,1,0);
+            int shade=(i&1)==0?0:shadeStep;
+            int r=baseR+shade,g=baseG+shade,b=baseB+shade/2;
+            // Outward CCW winding so entityTranslucentCull renders only the near face over the opaque stalk.
+            out.addVertex(pose,x0,LIQUID_BOTTOM,z0).setColor(r,g,b,sideA).setUv(WHITE_U,PALETTE_V).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(mat,nx,0,nz);
+            out.addVertex(pose,x0,top,z0).setColor(r,g,b,sideA).setUv(WHITE_U,PALETTE_V).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(mat,nx,0,nz);
+            out.addVertex(pose,x1,top,z1).setColor(r,g,b,sideA).setUv(WHITE_U,PALETTE_V).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(mat,nx,0,nz);
+            out.addVertex(pose,x1,LIQUID_BOTTOM,z1).setColor(r,g,b,sideA).setUv(WHITE_U,PALETTE_V).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(mat,nx,0,nz);
+        }
+        drawDisc(out,mat,top,true,WHITE_U,topR,topG,topB,topA,light);
+        drawDisc(out,mat,LIQUID_BOTTOM,false,WHITE_U,baseR,baseG,baseB,sideA,light);
+    }
+    private static void drawDisc(VertexConsumer out,PoseStack.Pose mat,float y,boolean up,float u,int r,int g,int b,int a,int light){
+        var pose=mat.pose();float ny=up?1f:-1f;
+        for(int i=0;i<LIQUID_SIDES;i++){
+            double a0=i*2*Math.PI/LIQUID_SIDES,a1=(i+1)*2*Math.PI/LIQUID_SIDES;
+            float x0=(float)Math.cos(a0)*LIQUID_RADIUS,z0=(float)Math.sin(a0)*LIQUID_RADIUS;
+            float x1=(float)Math.cos(a1)*LIQUID_RADIUS,z1=(float)Math.sin(a1)*LIQUID_RADIUS;
+            float fx=up?x1:x0,fz=up?z1:z0,sx=up?x0:x1,sz=up?z0:z1;
+            out.addVertex(pose,0,y,0).setColor(r,g,b,a).setUv(u,PALETTE_V).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(mat,0,ny,0);
+            out.addVertex(pose,fx,y,fz).setColor(r,g,b,a).setUv(u,PALETTE_V).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(mat,0,ny,0);
+            out.addVertex(pose,sx,y,sz).setColor(r,g,b,a).setUv(u,PALETTE_V).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(mat,0,ny,0);
+            out.addVertex(pose,0,y,0).setColor(r,g,b,a).setUv(u,PALETTE_V).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(mat,0,ny,0);
         }
     }
     @Override public boolean shouldRenderOffScreen(DetachedStemBlockEntity stem){return true;}

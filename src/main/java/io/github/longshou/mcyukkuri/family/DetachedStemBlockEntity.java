@@ -43,7 +43,7 @@ public final class DetachedStemBlockEntity extends BlockEntity {
         super.setLevel(level);
         if (identity == null) identity = ModRandom.identity(ModRandom.world(level));
     }
-    private int sugar,fuel,juice,juiceFuel,juiceTicks,sugarTicks,exposure,count,born,types;
+    private int sugar,fuel,sugarFuelCap=200,juice,juiceFuel,juiceFuelCap=2000,juiceTicks,sugarTicks,exposure,count,born,types;
     private float progress,variation=1;
     private float previousProgress;
     private long progressReceivedAt=Long.MIN_VALUE;
@@ -63,7 +63,10 @@ public final class DetachedStemBlockEntity extends BlockEntity {
     public int sugar(){return sugar;}
     public int juice(){return juice;}
     public boolean hasJuiceFuel(){return juiceFuel>0;}
-    public boolean hasJuice(){return juice>0||juiceFuel>0||juiceTicks>0&&juiceTicks>=sugarTicks;}
+    public boolean complete(){return count>0&&(born&(1<<count)-1)==(1<<count)-1;}
+    public DetachedCulture.LiquidLevel liquidLevel(){
+        return DetachedCulture.liquidLevel(bottled(),count,complete(),sugar,fuel,sugarFuelCap,sugarTicks,juice,juiceFuel,juiceFuelCap,juiceTicks);
+    }
     public YukkuriVariant source(){return source;}
     public static boolean cultureFluid(ItemStack stack){return Consumables.water(stack)||stack.is(ModItems.ORANGE_JUICE.get());}
     public FamilyData.Brood brood(){
@@ -237,21 +240,26 @@ public final class DetachedStemBlockEntity extends BlockEntity {
         if(brood!=null){
             birthScales=brood.children.stream().mapToInt(c->Math.round(GrowthSize.birth(brood.kind,c)*10000)).toArray();
             birthMorphs=brood.children.stream().mapToInt(c->c.subspeciesFlags).toArray();
+            sugarFuelCap=DetachedCulture.sugarFuel(brood.duration,brood.fastStem);
+            juiceFuelCap=DetachedCulture.juiceFuel(brood.duration,brood.fastStem);
         }
         changed();
     }
     private void changed(){setChanged();if(level!=null)level.sendBlockUpdated(worldPosition,getBlockState(),getBlockState(),3);}
     @Override protected void saveAdditional(CompoundTag tag,HolderLookup.Provider registries){
         super.saveAdditional(tag,registries);tag.putUUID("Identity",identity);if(broodId!=null)tag.putUUID("Brood",broodId);
-        tag.putInt("Sugar",sugar);tag.putInt("Fuel",fuel);tag.putInt("Juice",juice);tag.putInt("JuiceFuel",juiceFuel);
+        tag.putInt("Sugar",sugar);tag.putInt("Fuel",fuel);tag.putInt("SugarFuelCap",sugarFuelCap);
+        tag.putInt("Juice",juice);tag.putInt("JuiceFuel",juiceFuel);tag.putInt("JuiceFuelCap",juiceFuelCap);
         tag.putInt("JuiceTicks",juiceTicks);tag.putInt("SugarTicks",sugarTicks);
         tag.putInt("Exposure",exposure);tag.putInt("Count",count);tag.putInt("Born",born);tag.putInt("Types",types);
         tag.putIntArray("BirthScales",birthScales);tag.putIntArray("BirthMorphs",birthMorphs);tag.putInt("TypeBits",4);tag.putFloat("Progress",progress);tag.putFloat("Variation",variation);tag.putString("Source",source.name());
     }
     @Override protected void loadAdditional(CompoundTag tag,HolderLookup.Provider registries){
         super.loadAdditional(tag,registries);if(tag.hasUUID("Identity"))identity=tag.getUUID("Identity");broodId=tag.hasUUID("Brood")?tag.getUUID("Brood"):null;
-        sugar=Math.clamp(tag.getInt("Sugar"),0,DetachedCulture.MAX_SUGAR);fuel=Math.clamp(tag.getInt("Fuel"),0,200);
-        juice=Math.clamp(tag.getInt("Juice"),0,DetachedCulture.MAX_JUICE);juiceFuel=Math.clamp(tag.getInt("JuiceFuel"),0,2000);
+        sugarFuelCap=tag.getInt("SugarFuelCap")>0?tag.getInt("SugarFuelCap"):200;
+        juiceFuelCap=tag.getInt("JuiceFuelCap")>0?tag.getInt("JuiceFuelCap"):2000;
+        sugar=Math.clamp(tag.getInt("Sugar"),0,DetachedCulture.MAX_SUGAR);fuel=Math.clamp(tag.getInt("Fuel"),0,Math.max(200,sugarFuelCap));
+        juice=Math.clamp(tag.getInt("Juice"),0,DetachedCulture.MAX_JUICE);juiceFuel=Math.clamp(tag.getInt("JuiceFuel"),0,Math.max(2000,juiceFuelCap));
         juiceTicks=Math.clamp(tag.getInt("JuiceTicks"),0,10000);sugarTicks=Math.clamp(tag.getInt("SugarTicks"),0,10000);
         exposure=Math.clamp(tag.getInt("Exposure"),0,2400);
         birthScales=tag.getIntArray("BirthScales");birthMorphs=tag.getIntArray("BirthMorphs");
