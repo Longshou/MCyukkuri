@@ -114,6 +114,9 @@ final class LiveBirth extends Choreography {
     private String hold="";
     /** How near a mate stands that looks forward with her (blocks). */
     private static final double NEAR_MATE=5;
+    /** From when on, before the first one lets go, a parent cannot hold its feeling back (ticks). */
+    private static final int SOON=40;
+    private String motherBeat="",mateBeat="";
     private String rejection="";
     LiveBirth(FamilyLife o,UUID broodId,boolean live,String start){super(live?"live_birth":"stem_birth",start);this.o=o;this.broodId=broodId;this.live=live;}
     /** Casts the bound birth beat: placement (when a catcher still has a hat to put down), else delivery directly. */
@@ -238,11 +241,11 @@ final class LiveBirth extends Choreography {
     }
     /** The mother under her ripe fruit, and her mate when it stands by and sees it, look forward to the child, each in its own way. */
     private void awaitFruit(FamilyData.Brood b){
-        var m=o.entity();boolean falling=b.unborn()<b.children.size();
-        BirthAttendance.lookForward(m,falling);
+        var m=o.entity();boolean falling=b.unborn()<b.children.size(),soon=b.elapsed>=b.duration-SOON;
+        motherBeat=BirthAttendance.lookForward(m,motherBeat,soon,falling);
         if(b.father!=null&&o.level().getEntity(b.father) instanceof YukkuriEntity mate&&mate.isAlive()&&mate.distanceToSqr(m)<NEAR_MATE*NEAR_MATE
                 &&!mate.life().isSleeping()&&mate.hasLineOfSight(m)){
-            BirthAttendance.lookForward(mate,falling);
+            mateBeat=BirthAttendance.lookForward(mate,mateBeat,soon,falling);
             if("joy.birth_await".equals(mate.reactionEntry())&&mate.getNavigation().isDone())mate.getLookControl().setLookAt(m.getX(),m.getEyeY()+m.getBbHeight(),m.getZ(),10,10);
         }
     }
@@ -948,7 +951,7 @@ final class LiveBirth extends Choreography {
     boolean watching(){return attending()||"linger".equals(beat());}
     /** The one point a watching catcher looks at (FamilyLife.watchBirth) and so turns to (Attend): her outlet until the labour
      *  is over, then the young in the hat. */
-    Vec3 watchPoint(){var hat=attending()?null:placedHat();return hat!=null?hat.position():LiveBirthGeometry.position(o.entity(),0);}
+    Vec3 watchPoint(){var hat=attending()?null:placedHat();return hat!=null?hat.position():brood()==null?o.entity().position():LiveBirthGeometry.position(o.entity(),0);}
     String describe(){return "beat="+beat()+" receiver="+receiver.kind()+" roles="+roles().keySet()+" hold="+hold;}
     private int firstUnborn(){var b=brood();return b==null?0:b.nextUnborn();}
     private int toTerm(){var b=brood();return b==null?0:Math.max(0,b.duration-b.elapsed);}

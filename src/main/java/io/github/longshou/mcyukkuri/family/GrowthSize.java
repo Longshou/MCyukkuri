@@ -56,6 +56,13 @@ public final class GrowthSize {
             while(!used.add(value))value=value==last?first:value+1;
             child.birthScale=value/10000f;
         }
+        if(stem&&brood.children.size()<=5)heaviestLowest(brood.children);
+    }
+    /** On a stalk the bigger ones hang lower: the sizes of the litter go to its places by the length of their pedicels. */
+    private static void heaviestLowest(java.util.List<FamilyData.Child> children){
+        int count=children.size();var sizes=children.stream().map(child->child.birthScale).sorted(java.util.Comparator.reverseOrder()).toList();
+        var places=java.util.stream.IntStream.range(0,count).boxed().sorted(java.util.Comparator.comparingDouble(i->-FamilyGeometry.pendant(count,i,1))).toList();
+        for(int k=0;k<count;k++)children.get(places.get(k)).birthScale=sizes.get(k);
     }
     public static FamilyLife.Stage birthStage(FamilyData.BirthKind kind){
         String key=kind==FamilyData.BirthKind.STEM?"stem":kind==FamilyData.BirthKind.LIVE?"live":"egg";

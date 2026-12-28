@@ -74,9 +74,11 @@ final class CareWheelHud {
             Map.entry("lie_command", new ItemStack(Items.WHITE_CARPET)), Map.entry("show_rump", new ItemStack(Items.MELON_SLICE)),
             Map.entry("remove_badge", new ItemStack(Items.NAME_TAG)), Map.entry("take_accessory", new ItemStack(Items.SHEARS)),
             Map.entry("unwrap", new ItemStack(Items.WHITE_WOOL)), Map.entry("release", new ItemStack(Items.LEVER)),
+            Map.entry("allow_eat", new ItemStack(Items.APPLE)), Map.entry(WheelService.HAIL, new ItemStack(Items.SUNFLOWER)),
             Map.entry("adopt", new ItemStack(Items.CAKE)),
             Map.entry("cmd_come", new ItemStack(Items.BELL)), Map.entry("cmd_follow", new ItemStack(Items.LEAD)),
-            Map.entry("cmd_stay", new ItemStack(Items.ANVIL)), Map.entry("cmd_nest", new ItemStack(Items.WHITE_BED)),
+            Map.entry("cmd_stay", new ItemStack(Items.ANVIL)), Map.entry("cmd_point", new ItemStack(Items.SPECTRAL_ARROW)),
+            Map.entry("cmd_nest", new ItemStack(Items.WHITE_BED)),
             Map.entry(WheelService.PROFILE, new ItemStack(Items.BOOK)),
             Map.entry(CareWheel.FULL_WHEEL, new ItemStack(Items.MAP)),
             Map.entry(WheelService.ROLL_CALL, new ItemStack(Items.BELL)), Map.entry(WheelService.YARD, new ItemStack(Items.COMPASS)),
@@ -155,8 +157,8 @@ final class CareWheelHud {
         // Where the wheel leads to the pet's profile, or a yard wheel to the roll call and back, is an item like any other.
         switch (mode) {
             case PET -> list.add(synthetic(WheelService.PROFILE, true));
-            case BOUND, PINNED, PENANCE, SUSPECTED -> list.add(synthetic(WheelService.PROFILE, false));
-            case YARD -> list.add(synthetic(WheelService.ROLL_CALL, false));
+            case BOUND, PINNED, PENANCE, SUSPECTED, SERVING -> list.add(synthetic(WheelService.PROFILE, false));
+            case YARD -> { if (snapshot.entries().size() > 1) list.add(synthetic(WheelService.ROLL_CALL, false)); }
             case ROLLCALL -> list.add(synthetic(WheelService.YARD, false));
             default -> { }
         }

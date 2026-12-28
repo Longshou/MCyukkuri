@@ -3,8 +3,12 @@ package io.github.longshou.mcyukkuri.social;
 import io.github.longshou.mcyukkuri.entity.SpeciesTraits;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
+import io.github.longshou.mcyukkuri.headwear.Recognition;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData.Relation;
 import io.github.longshou.mcyukkuri.mind.EmotionCourse;
+import io.github.longshou.mcyukkuri.pet.BadgeGrade;
+import io.github.longshou.mcyukkuri.pet.social.BadgeSocial;
+import io.github.longshou.mcyukkuri.settlement.Rumours;
 import io.github.longshou.mcyukkuri.status.Identity;
 import java.util.Locale;
 import net.minecraft.world.entity.Entity;
@@ -76,9 +80,11 @@ public final class SocialDisposition {
         if (!owned && target == Disposition.Target.PERSON && entity.pet().isPet() && entity.pet().owner() != null) {
             fear = Math.max(fear, (int) Math.round(ownerDread(entity, entity.pet().owner()) * 60));
         }
-        String harmed = id == null ? "" : entity.person().harmedKind(id);
+        String harmed = id == null ? "" : entity.danger().offenseOf(id).victimKind();
+        boolean harmedSelf = "struck_me".equals(harmed);
+        boolean harmedKin = "struck_kin".equals(harmed) || "killed_kin".equals(harmed);
         return new Disposition.Inputs(personality.temperament(), group(entity), speciesLean(entity), grown(entity),
-                relation.closeness(), fear, "struck_me".equals(harmed), "struck_kin".equals(harmed),
+                relation.closeness(), fear, harmedSelf, harmedKin,
                 selfEsteem(entity), entity.mind().unease(), entity.body().healthRatio(),
                 owned ? ownerTie(entity) : 0, owned ? ownerDread(entity, id) : 0, target, tool);
     }
@@ -144,6 +150,24 @@ public final class SocialDisposition {
         return ramp(target.status().marks().dirt(), 1, 3) * (1 - ramp(relation.closeness(), 0, 20));
     }
 
+    /** A kept pet's competing weight against strays from real existing facts; bonds and openness pull the other way. */
+    public static StrayDislike.Result strayDislike(YukkuriEntity observer, YukkuriEntity peer) {
+        return strayDislike(observer, peer, false);
+    }
+
+    /** Same weight including whether {@code peer} is approaching warmly right now. */
+    public static StrayDislike.Result strayDislike(YukkuriEntity observer, YukkuriEntity peer, boolean friendlyApproach) {
+        if (observer == null || peer == null || observer == peer) return StrayDislike.Result.NONE;
+        if (!observer.pet().isPet() || peer.status().identity() != Identity.STRAY) return StrayDislike.Result.NONE;
+        var bond = observer.life().personality().relation(peer.getUUID());
+        return StrayDislike.weigh(new StrayDislike.Inputs(
+                true, true, Bonds.careOrMate(observer, peer), bond.closeness(),
+                observer.status().marks().dirt(), peer.status().marks().dirt(),
+                Recognition.junkCovered(peer), BadgeSocial.visibleRank(peer) == BadgeGrade.NONE,
+                observer.pet().obedience(), grown(observer), observer.mind().lonely(), friendlyApproach,
+                observer.life().personality().temperament(), selfEsteem(observer)));
+    }
+
     /** Horizontal speed (blocks/s) at which {@code person} is closing toward {@code entity}. */
     public static double closingSpeed(YukkuriEntity entity, Entity person) {
         var toward = entity.position().subtract(person.position()).multiply(1, 0, 1);
@@ -163,7 +187,12 @@ public final class SocialDisposition {
         double speed = 20 * person.getKnownMovement().horizontalDistance();
         double rush = Disposition.rushWariness(closing, prevClosing, entity.distanceTo(person), speed);
         var answer = disposition(entity, person, relation, Disposition.Target.PERSON, false);
-        return Math.max(answer.guard(), rush);
+        double guard = Math.max(answer.guard(), rush);
+        if (person != null && !entity.pet().ownedBy(person.getUUID())) {
+            var offense = entity.danger().offenseOf(person.getUUID());
+            if (offense.active()) guard = Math.max(guard, .50 + .45 * offense.strength());
+        }
+        return guard;
     }
 
     /** Peer wariness including the stranger baseline from {@link Disposition}. */
@@ -190,6 +219,20 @@ public final class SocialDisposition {
      */
     public static double humanStranger(YukkuriEntity entity, Entity person, Relation relation) {
         return Disposition.strangerGuard(inputs(entity, person, relation, Disposition.Target.PERSON, false));
+    }
+
+    /** Wish for contact with {@code person} (0..1), separate from wariness, reading existing loneliness and rumours. */
+    public static double contactWish(YukkuriEntity entity, Entity person, Relation relation) {
+        var in = inputs(entity, person, relation, Disposition.Target.PERSON, false);
+        double loneliness = in.group() == Disposition.Group.STRAY ? ramp(entity.dailyLife().affectionNeed(), 20, 85) : 0;
+        var settlement = entity.settlement().group();
+        long now = entity.level().getGameTime();
+        double kinKind = settlement == null ? 0
+                : Math.clamp((Rumours.strength(settlement, Rumours.HUMAN_KIND, now)
+                        + Rumours.strength(settlement, Rumours.BADGE_FED, now)) / (double) Rumours.MAX_STRENGTH, 0, 1);
+        double kinWary = settlement == null ? 0
+                : Math.clamp(Rumours.strength(settlement, Rumours.WARY_HUMAN, now) / (double) Rumours.MAX_STRENGTH, 0, 1);
+        return Disposition.contactWish(in, loneliness, kinKind, kinWary);
     }
 
     // ---- a pet's own owner: the shared owner-fear weight of OwnerFear (greeting, give-way, refuge, scold, struck stance all read it) ----

@@ -30,6 +30,7 @@ import io.github.longshou.mcyukkuri.pose.BraidClearance;
 import io.github.longshou.mcyukkuri.pose.BrimTip;
 import io.github.longshou.mcyukkuri.pose.ContactBounds;
 import io.github.longshou.mcyukkuri.entity.presentation.Moments;
+import io.github.longshou.mcyukkuri.entity.presentation.PresentationFit;
 import io.github.longshou.mcyukkuri.pose.Overlays;
 import io.github.longshou.mcyukkuri.pose.PaperTent;
 import io.github.longshou.mcyukkuri.pose.LipGrip;
@@ -70,6 +71,7 @@ import io.github.longshou.mcyukkuri.headwear.JunkHeadwear;
 import io.github.longshou.mcyukkuri.headwear.WornHatGeometry;
 import io.github.longshou.mcyukkuri.mind.ExcitedLeak;
 import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife;
+import io.github.longshou.mcyukkuri.social.CharacterWords;
 import io.github.longshou.mcyukkuri.status.Marks;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -78,6 +80,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -160,14 +163,18 @@ public final class YukkuriModel {
     private WallYield wallYield,wallTurns;
     private boolean wallYieldChecked;
     private final Matrix4f wallFrame=new Matrix4f();
-    /** Lock follow-through (HairSim) for the forms with hand-like lock chains; one state per drawn entity. */
-    private HairSim hairSim;
-    private boolean hairSimChecked;
-    private HairSim.State hairDrawn;
+    /** Ears and tails by feeling (ChenBodyLanguage) for the Chens; one motion per drawn entity. */
+    private ChenBodyLanguage bodyLanguage;
+    private boolean bodyLanguageChecked;
+    private final Map<String,Boolean> clipsWithTails=new HashMap<>();
+    private static final WeakHashMap<YukkuriView,ChenBodyLanguage.Motion> bodyMotions=new WeakHashMap<>();
+    /** Follow-through (HairSim) of the hand-like lock chains, or of a Chen's tails, ears and ring; one state each per drawn entity. */
+    private HairSim[] hairSims;
+    private HairTrack hairDrawn;
     private static final WeakHashMap<YukkuriView,HairTrack> hairTracks=new WeakHashMap<>();
     /** Which drawn entities simulate their locks this frame, and how finely (camera distance and the nearest-entities cap). */
     private static final HairLod hairLod=new HairLod();
-    private static final class HairTrack{HairSim sim;HairSim.State state;double time=Double.NaN;final Matrix4f frame=new Matrix4f(),now=new Matrix4f(),delta=new Matrix4f();}
+    private static final class HairTrack{HairSim[] sims;HairSim.State[] states;double time=Double.NaN;final Matrix4f frame=new Matrix4f(),now=new Matrix4f(),delta=new Matrix4f();}
     private float[] looseBounds;
     /** Farthest horizontal reach from the body axis and greatest height of the loose parts at rest (model units). */
     float[] restLooseBounds(){
@@ -1466,6 +1473,8 @@ public final class YukkuriModel {
         if(Float.isFinite(boardingPitch)){
             Overlays.boarding(pose[rootBone()],boardingPitch,boardingRoll,boardingSquash,boardingYaw);
         }
+        var says=entity==null?null:bodyMotion(entity,partial);
+        if(says!=null)bodyLanguage.lay(says,pose);
         composeWorld();
         bowing=pregnancyBelly<=.001f?trunk:delivery==null?MouthPlacement.bow(id,pregnancyBelly):null;
         if(care!=null&&care.mouth!=null&&trunk==null&&drawn.pair.approach()!=null){
@@ -1537,7 +1546,9 @@ public final class YukkuriModel {
                     if (clear) observe = null; // The tested bounds already describe the draw.
                 }
                 if (!clear) {
+                    if(says!=null)bodyLanguage.lift(says,pose);
                     bridge.takeContactFrame(fitted);
+                    if(says!=null)bodyLanguage.lay(says,pose);
                     bridgeWeight = bridge.weight;
                     if (!allowPuff) bridge.puff = 0;
                     puffAmount = bridge.puff;
@@ -1545,7 +1556,7 @@ public final class YukkuriModel {
                     composeWorld();
                     if(bowing!=null)bow(selected,bridge.bow,entity.level().getGameTime()+(double)partial);
                     if(pregnancyBelly>.001f){rideBelly();rideBraid(braidUse.contains(selected));}
-                    if (hairDrawn != null) hairSim.apply(hairDrawn, world);
+                    if (hairDrawn != null) for (int i = 0; i < hairSims.length; i++) hairSims[i].apply(hairDrawn.states[i], world);
                     pushHat(stack);
                     Compose.features(bones,world,featureTransforms,featureParentInverse);
                     skinningCache.begin();
@@ -1666,6 +1677,7 @@ public final class YukkuriModel {
         var rearTransform=mamuPlacement==null?null:mamuPlacement.transform(
                 AgitationPresentation.organSite(id)==null?new Matrix4f():world[rootBone()]);
         var bodyBuffer=buffer;boolean bellyDrawn=false;
+        boolean hatAway=!accessory||hatProp!=null||brokenHat()!=null;
         for (int partIndex=0;partIndex<parts.size();partIndex++) {
             Part part=puffAmount>0?(puffPartIndex==partIndex?puffSurface:puffAttachments.getOrDefault(partIndex,parts.get(partIndex))):parts.get(partIndex);
             boolean isAcc=accessoryPart(part);
@@ -1673,7 +1685,7 @@ public final class YukkuriModel {
             buffer=evidenceBuffer(part.name,bodyBuffer);
             if(drawingWoundedBody&&WoundSurface.get(id).replaced.contains(part.name))continue;
             if(hairHidden(part,hairLoss))continue;
-            if ((!accessory || hatProp!=null) && isAcc) continue;
+            if (hatAway && isAcc) continue;
             boolean hatPart=(hatDamageDraw.level()>0||hatDamageDraw.fit()<.999f)&&isAcc;
             // Delivery draws and opens the same authored mamu itself; do not draw it twice here.
             // Explicit visibility also covers interruption, idle and resource reload.
@@ -1790,27 +1802,56 @@ public final class YukkuriModel {
      * world blocks) carries the body's travel and turning into the locks' inertia; a pause holds them, a gap restarts, and an
      * entity too far away or beyond the nearest-entities cap ({@link HairLod}) shows its posed locks.
      */
+    /** Her ears and tails at this frame, or null for a form that has none. The tails are the clip's own while it moves them, a child sits on
+     *  one, or something is wrapped round, holds or fastens her body. */
+    private ChenBodyLanguage.Motion bodyMotion(YukkuriView entity,float partial){
+        if(!bodyLanguageChecked){bodyLanguageChecked=true;bodyLanguage=ChenBodyLanguage.of(id,bones);}
+        if(bodyLanguage==null)return null;
+        var motion=bodyMotions.computeIfAbsent(entity,key->new ChenBodyLanguage.Motion(key.getUUID().hashCode()));
+        double now=(entity.level().getGameTime()+(double)partial)/20;
+        var face=PresentationFit.RULES.faces().get(entity.getExpressionId());
+        var nature=Arrays.stream(entity.moodReadout().getIntArray("character")).mapToObj(word->CharacterWords.byId(word).name().toLowerCase(Locale.ROOT)).toList();
+        var feeling=face==null?ChenBodyLanguage.feeling(sampledClip,"",List.of(),0,nature)
+                :ChenBodyLanguage.feeling(sampledClip,face.family(),face.tags(),face.intensity(),nature);
+        if(entity.visibleStiff()){bodyLanguage.hold(motion,now,feeling);return motion;}
+        String contact=entity.contactPose();
+        boolean free=wear==0&&(contact.equals("NONE")||contact.equals("SLIDE"))&&!clipsWithTails.computeIfAbsent(sampledClip,this::movesTails);
+        bodyLanguage.step(motion,now,feeling,free&&carryCurlLeft==0,free&&carryCurlRight==0);
+        return motion;
+    }
+    private boolean movesTails(String clip){
+        return ChenBodyLanguage.keepsTails(clip)||clips.get(clip).tracks.stream().anyMatch(track->track.offset==3&&bodyLanguage.tailBone(track.bone)
+                &&Arrays.stream(track.keys).anyMatch(key->Math.abs(key[1])+Math.abs(key[2])+Math.abs(key[3])>1));
+    }
+
     private void simulateHair(YukkuriView entity,PoseStack stack,float partial){
-        if(!hairSimChecked){
-            hairSimChecked=true;int n=parts.size();var names=new String[n];var starts=new int[n];var counts=new int[n];
+        if(hairSims==null){
+            int n=parts.size();var names=new String[n];var starts=new int[n];var counts=new int[n];
             for(int i=0;i<n;i++){names[i]=parts.get(i).name;starts[i]=parts.get(i).start;counts[i]=parts.get(i).count;}
-            hairSim=HairSim.of(id,bones,restVertices,bindings,names,starts,counts);
+            var locks=HairSim.of(id,bones,restVertices,bindings,names,starts,counts);
+            hairSims=bodyLanguage!=null?bodyLanguage.weight(id,bones,restVertices,bindings,names,starts,counts):locks!=null?new HairSim[]{locks}:new HairSim[0];
         }
-        if(hairSim==null)return;
+        if(hairSims.length==0)return;
         var track=hairTracks.computeIfAbsent(entity,key->new HairTrack());
-        if(track.sim!=hairSim){track.sim=hairSim;track.state=hairSim.state();track.time=Double.NaN;}
+        if(track.sims!=hairSims){track.sims=hairSims;track.states=Arrays.stream(hairSims).map(HairSim::state).toArray(HairSim.State[]::new);track.time=Double.NaN;}
         double now=(entity.level().getGameTime()+partial)/20.0;
         var level=hairLod.level(now,cameraDistanceSquared(stack));
-        if(level==HairLod.Level.POSED){track.state.reset();track.time=Double.NaN;return;}
+        if(level==HairLod.Level.POSED){for(var state:track.states)state.reset();track.time=Double.NaN;return;}
         var camera=Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         var frame=track.now.translation((float)camera.x,(float)camera.y,(float)camera.z).mul(stack.last().pose());
         Matrix4f delta=null;float dt=0;
         if(!Double.isNaN(track.time)){dt=(float)(now-track.time);delta=track.delta.set(frame).invert().mul(track.frame);}
-        track.state.size(entity.getScale()*entity.growthScale());hairSim.belly(track.state,Belly.of(id),pregnancyBelly,pregnancyContraction);
-        hairSim.step(track.state,world,dt,delta,level==HairLod.Level.COARSE);
+        boolean tailsPosed=carryCurlLeft>0||carryCurlRight>0;
+        for(int i=0;i<hairSims.length;i++){
+            var sim=hairSims[i];var state=track.states[i];
+            // A tail that a child sits on is where the pose puts it.
+            if(tailsPosed&&bodyLanguage!=null&&i==ChenBodyLanguage.TAILS){state.reset();continue;}
+            state.size(entity.getScale()*entity.growthScale());sim.belly(state,Belly.of(id),pregnancyBelly,pregnancyContraction);
+            sim.step(state,world,dt,delta,level==HairLod.Level.COARSE);
+            sim.apply(state,world);
+        }
         track.time=now;track.frame.set(frame);
-        hairSim.apply(track.state,world);
-        hairDrawn=track.state;
+        hairDrawn=track;
     }
 
     /** The mouth of a tall body, or one lifted by a belly, comes down to what it is wanted at, and a meal's bites nod it no further than they do a round one's. */
@@ -2096,6 +2137,12 @@ public final class YukkuriModel {
 
     /** The prop uses the same authored hat frame, final braid pose and pregnancy lift as the original accessory. */
     private void renderReplacementHat(PoseStack stack,MultiBufferSource buffers,int light,int overlay){
+        String broken=brokenHat();
+        if(broken!=null){
+            stack.pushPose();applyCrownFrame(stack,brokenHatBone());
+            PropModels.render(broken,8,stack,evidenceBuffers("hat",buffers),light,overlay);
+            stack.popPose();return;
+        }
         if(hatProp==null)return;
         stack.pushPose();
         applyHatFrame(stack);
@@ -2103,6 +2150,12 @@ public final class YukkuriModel {
         stack.translate(seat.x,seat.y,seat.z);stack.scale(fit,fit,fit);stack.translate(-seat.x,-seat.y,-seat.z);
         PropModels.renderHat(hatProp,hatDamageDraw.level(),-1,stack,evidenceBuffers("hat",buffers),light,overlay);
         stack.popPose();
+    }
+    /** Her own accessory when it is one that breaks like a shell: a mesh for each damage level, moved by the one bone of the whole one. */
+    private String brokenHat(){return hatProp!=null?null:PropModels.broken("accessory_"+id,hatDamageDraw.level());}
+    private int brokenHatBone(){
+        for(var part:parts)if(accessoryPart(part))return bindings[part.start].first();
+        throw new IllegalStateException("No accessory on "+id);
     }
     private void applyHatFrame(PoseStack stack){applyCrownFrame(stack,hatFollowBone());}
     private void applyCrownFrame(PoseStack stack,int bone){

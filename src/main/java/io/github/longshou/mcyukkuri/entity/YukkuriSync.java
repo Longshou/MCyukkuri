@@ -97,6 +97,7 @@ final class YukkuriSync {
     private static final EntityDataAccessor<ItemStack> CARRYING=YukkuriEntity.defineSyncedValue(EntityDataSerializers.ITEM_STACK);
     private static final EntityDataAccessor<String> CONTACT_POSE=YukkuriEntity.defineSyncedValue(EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Float> CONTACT_TURN=YukkuriEntity.defineSyncedValue(EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Integer> CONTACT_OPERATOR=YukkuriEntity.defineSyncedValue(EntityDataSerializers.INT);
     /** The hat coming off or going back on in a hand ("HAT_REMOVE", "HAT_RETURN" or ""), and how far (0-1): over a free body or a held one alike. */
     private static final EntityDataAccessor<String> HAT_MOTION=YukkuriEntity.defineSyncedValue(EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Float> HAT_PHASE=YukkuriEntity.defineSyncedValue(EntityDataSerializers.FLOAT);
@@ -118,6 +119,8 @@ final class YukkuriSync {
     private static final EntityDataAccessor<Long> COLD_STIFF_START = YukkuriEntity.defineSyncedValue(EntityDataSerializers.LONG);
     /** Entity id of the owner currently hearing this pet's forbidden song behind a wall (client hides real song/bubble/voice from them), or -1. */
     private static final EntityDataAccessor<Integer> SILENCED_OWNER_ID = YukkuriEntity.defineSyncedValue(EntityDataSerializers.INT);
+    /** True when the current line is spoken muffled from cover (client hides the bubble and plays the voice quieter at the body). */
+    private static final EntityDataAccessor<Boolean> SPEECH_MUFFLED = YukkuriEntity.defineSyncedValue(EntityDataSerializers.BOOLEAN);
     private Held heldSnapshot = Held.NONE;
     private final LastSent<Held> sentHeld = new LastSent<>();
     private YukkuriSyncState.Agitation agitationSnapshot;
@@ -218,6 +221,7 @@ final class YukkuriSync {
     long speechEnd() { return owner.getEntityData().get(SPEECH_END); }
     int speechSequence() { return owner.getEntityData().get(SPEECH_SEQUENCE); }
     String speechVoiceTier() { return owner.getEntityData().get(SPEECH_VOICE_TIER); }
+    boolean speechMuffled() { return owner.getEntityData().get(SPEECH_MUFFLED); }
     ItemStack getMouthItem() { return owner.getEntityData().get(MOUTH); }
     boolean foodOnBraid() { return owner.getEntityData().get(FOOD_ON_BRAID); }
     float mouthDown() { return owner.getEntityData().get(MOUTH_DOWN); }
@@ -247,12 +251,14 @@ final class YukkuriSync {
     void syncMarks(CompoundTag marks){if(owner.level().isClientSide)return;owner.getEntityData().set(MARKS,marks);marksCache=Marks.read(marks);}
     String contactPose(){return owner.getEntityData().get(CONTACT_POSE);}
     float contactTurn(){return owner.getEntityData().get(CONTACT_TURN);}
+    int contactOperator(){return owner.getEntityData().get(CONTACT_OPERATOR);}
     int visibleHairLoss(){return owner.getEntityData().get(HAIR_LOSS);}
     void syncOperation(String pose,float turn){
         owner.getEntityData().set(CONTACT_POSE,pose);
         owner.getEntityData().set(CONTACT_TURN,turn);
-        if(pose.equals("NONE")){syncOperationAnchor(null);syncOperationWound(null);}
+        if(pose.equals("NONE")){syncOperationAnchor(null);syncOperationWound(null);syncOperationOperator(-1);}
     }
+    void syncOperationOperator(int entityId){setChanged(CONTACT_OPERATOR,entityId);}
     void syncOperationAnchor(BlockPos anchor){owner.getEntityData().set(CONTACT_ANCHOR,Optional.ofNullable(anchor));}
     String hatMotion(){return owner.getEntityData().get(HAT_MOTION);}
     float hatPhase(){return owner.getEntityData().get(HAT_PHASE);}
@@ -536,7 +542,7 @@ final class YukkuriSync {
         builder.define(WOUND,0);
         builder.define(WOUNDS,new CompoundTag());builder.define(BODY_SIGNS,0);
         builder.define(SYNDROME_PREVENTED, false);
-        builder.define(CONTACT_POSE,"NONE");builder.define(CONTACT_TURN,0f);builder.define(HAIR_LOSS,0);builder.define(CONTACT_ANCHOR,Optional.empty());
+        builder.define(CONTACT_POSE,"NONE");builder.define(CONTACT_TURN,0f);builder.define(CONTACT_OPERATOR,-1);builder.define(HAIR_LOSS,0);builder.define(CONTACT_ANCHOR,Optional.empty());
         builder.define(CONTACT_WOUND,Optional.empty());
         builder.define(HAT_MOTION,"");builder.define(HAT_PHASE,0f);
         builder.define(GROWTH_SCALE,1f);builder.define(LIFE_STAGE,FamilyLife.Stage.ADULT.ordinal());
@@ -555,6 +561,7 @@ final class YukkuriSync {
         builder.define(COLD_STIFF,0);
         builder.define(COLD_STIFF_START,0L);
         builder.define(SILENCED_OWNER_ID, -1);
+        builder.define(SPEECH_MUFFLED, false);
     }
     void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         if (EXPRESSION.equals(key)) expressionStartTick = owner.level().getGameTime();
@@ -598,4 +605,5 @@ final class YukkuriSync {
     void speechEnd(long value) { owner.getEntityData().set(SPEECH_END, value); }
     void speechSequence(int value) { owner.getEntityData().set(SPEECH_SEQUENCE, value); }
     void speechVoiceTier(String value) { owner.getEntityData().set(SPEECH_VOICE_TIER, value); }
+    void speechMuffled(boolean value) { setChanged(SPEECH_MUFFLED, value); }
 }

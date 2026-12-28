@@ -32,6 +32,15 @@
   "accessory_marisa_tsumuri": {
     "source_model": "marisa_tsumuri"
   },
+  "accessory_marisa_tsumuri_broken_1": {
+    "source_model": "marisa_tsumuri"
+  },
+  "accessory_marisa_tsumuri_broken_2": {
+    "source_model": "marisa_tsumuri"
+  },
+  "accessory_marisa_tsumuri_broken_3": {
+    "source_model": "marisa_tsumuri"
+  },
   "accessory_myon": {
     "source_model": "myon"
   },

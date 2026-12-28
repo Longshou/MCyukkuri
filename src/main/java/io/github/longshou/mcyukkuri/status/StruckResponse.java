@@ -323,12 +323,15 @@ final class StruckResponse implements MotorOwner {
         // A hull carries it off (the aquatic drive reads whom it keeps off): it has no legs to bolt with.
         boolean aboard = carriedOff(danger);
         if (!aboard) body.setPanicTicks(ticks);
-        // Only a body bolting from a human it does not track via PersonAwareness records the blow point for this flight alone.
-        if (danger != null && PunishmentReaction.isHuman(danger) && !body.person().knows(danger.getUUID()))
+        // DangerMemory holds non-owner harm only; an owner's slap stays under OwnerFear (pets-and-shop.md).
+        if (danger != null && PunishmentReaction.isHuman(danger) && !body.pet().ownedBy(danger.getUUID())
+                && !body.danger().knows(danger.getUUID()) && !body.person().knows(danger.getUUID()))
             body.status().reactions().threat().noteBlowPoint(danger, ticks);
         if (!aboard) {
+            var recorded = danger == null ? null : body.danger().fixOf(danger.getUUID());
             var person = danger == null ? null : body.person().fix();
-            var fix = person != null && person.id().equals(danger.getUUID()) ? person
+            var fix = recorded != null ? recorded
+                    : person != null && person.id().equals(danger.getUUID()) ? person
                     : danger == null ? null : body.status().reactions().threat().fixFor(danger);
             body.family().carry().startFlight("struck", fix);
         }

@@ -795,7 +795,8 @@ public final class WoundComfort implements CareGoal.Work {
         if ("seek_parent".equals(need)) return startSeek(found);
         if ("reunion".equals(need)) {
             if (whyNotRunTo(found) != null || !open(new Session(entity, found, true, true))) return false;
-            if (!entity.family().answeredCall(found)) entity.speakTo("child_sees_parent", found);
+            if (!entity.family().answeredCall(found) && !entity.status().reactions().threat().hiding()
+                    && !found.status().reactions().threat().hiding()) entity.speakTo("child_sees_parent", found);
             return true;
         }
         scan.defer(SCAN_TICKS + entity.getRandom().nextInt(20));
@@ -1022,7 +1023,9 @@ public final class WoundComfort implements CareGoal.Work {
         // The young presses its cheek beside its parent and she gathers it in with her species' hair, braid, wing or body (MD-35).
         if (s.kin && s.contact == 0) {
             // Pressed to her, the young stays; she takes it in, still shaken (priority 2: the two take turns).
-            entity.speakTo(s.reunion ? (s.teary ? "reunion_child" : "child_sees_parent") : "kin_comfort_pressed", victim);
+            if (!entity.status().reactions().threat().hiding() && !victim.status().reactions().threat().hiding()) {
+                entity.speakTo(s.reunion ? (s.teary ? "reunion_child" : "child_sees_parent") : "kin_comfort_pressed", victim);
+            }
             if (s.reunion) entity.family().embraced();
             GameplayLog.event(entity, "kin", "embrace child={} parent={} warmth={} rate={} side={} child_clip={} parent_clip={}", entity.getId(),
                     victim.getId(), Math.round(s.warmth * 100) / 100.0, KinComfort.rate(s.warmth), s.side.id,

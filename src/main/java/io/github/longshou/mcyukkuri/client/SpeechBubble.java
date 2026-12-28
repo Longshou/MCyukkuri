@@ -2,9 +2,12 @@ package io.github.longshou.mcyukkuri.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
 import io.github.longshou.mcyukkuri.dialogue.SceneLabel;
+import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
 import io.github.longshou.mcyukkuri.entity.YukkuriView;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
+import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -32,7 +35,7 @@ public final class SpeechBubble {
         var mc = Minecraft.getInstance();
         double left = entity.speechEnd() - entity.level().getGameTime() - partialTick;
         if (mc.options.hideGui || mc.player == null || !entity.isAlive() || entity.isInvisible()
-                || EcologyAudio.songHidden(entity, mc.player)
+                || EcologyAudio.songHidden(entity, mc.player) || entity.speechMuffled()
                 || entity.getDialogueKey().isEmpty() || left <= 0 || mc.gameRenderer.getMainCamera().getPosition().distanceToSqr(entity.position()) > 256) return;
         Layout layout=layout(mc.font,entity);
         int count=layout.count;
@@ -92,11 +95,15 @@ public final class SpeechBubble {
         Language language=Language.getInstance();
         String raw=language.getOrDefault(dialogueKey);
         boolean baby=entity.lifeStage()==FamilyLife.Stage.BABY.ordinal();
-        boolean chinese=Minecraft.getInstance().getLanguageManager().getSelected().startsWith("zh");
+        String lang=Minecraft.getInstance().getLanguageManager().getSelected();
+        boolean chinese=lang.startsWith("zh");
+        boolean deibu=entity.getVariant()==YukkuriVariant.REIMU&&(entity.subspeciesFlags()&SubspeciesLife.DEIBU_FLAG)!=0;
         String text=raw;
         if(chinese && baby)text=text.replace("先生","先森");
         if(raw.contains("{mister}"))text=text.replace("{mister}",baby?"先森":"先生");
-        if(raw.contains("{self}"))text=text.replace("{self}",selfName(entity,chinese));
+        String deibuSelf=deibu?Component.translatable("dialogue.self.mcyukkuri.reimu_deibu").getString():"";
+        if(raw.contains("{self}"))text=text.replace("{self}",selfName(entity,chinese,deibu,deibuSelf));
+        text=NativeDialogue.replaceDeibuSelf(text,deibu,lang,deibuSelf);
         String cacheKey=raw.equals(text)?dialogueKey:dialogueKey+'\u0000'+text;
         synchronized(LAYOUTS){
             Layout cached=LAYOUTS.get(cacheKey);
@@ -111,13 +118,12 @@ public final class SpeechBubble {
         }
     }
 
-    /** The bare name a shared line calls itself: a player-given name if set (ignoring display-only museum scene labels), else a small one's 窝, else the species. */
-    private static String selfName(YukkuriView entity,boolean chinese){
-        String custom=SceneLabel.selfName(entity.getCustomName());
-        if(custom!=null)return custom;
-        if(!entity.adult()&&chinese)
-            return Component.translatable("dialogue.self.mcyukkuri.small").getString();
-        return Component.translatable("dialogue.self.mcyukkuri."+entity.getVariant().dialogueSpecies()).getString();
+    /** The bare name a shared line calls itself: fat Reimu uses 灵胖 until thin again; else player-given name, small 窝, or species. */
+    private static String selfName(YukkuriView entity,boolean chinese,boolean deibu,String deibuSelf){
+        return NativeDialogue.selfName(deibu,SceneLabel.selfName(entity.getCustomName()),!entity.adult(),chinese,
+                deibuSelf,
+                Component.translatable("dialogue.self.mcyukkuri.small").getString(),
+                Component.translatable("dialogue.self.mcyukkuri."+entity.getVariant().dialogueSpecies()).getString());
     }
 
     private static void clearLayouts(){

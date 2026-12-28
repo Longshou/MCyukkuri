@@ -171,12 +171,16 @@ final class BirthAttendance implements TableauAttendee {
             GameplayLog.limited(e, "family", "birth_wait", 200, "birth attendance waits feeling={} face={}", waitBand, Performances.face("fear.birth_wait", facts));
     }
 
-    /** One beat of a parent's own looking forward, again each time it has run out; it is moved to tears only once the first child comes down. */
-    static void lookForward(YukkuriEntity e, boolean falling) {
-        var band = Rules.forward(e.life().personality().temperament());
-        if (band.equals("moved") && !falling) band = "eager";
-        else if (band.equals("moved") && "joy.birth_await".equals(e.reactionEntry()) && e.getExpressionId().equals("sparkle")) e.cancelReaction();
-        if (!e.hasReaction()) Performances.play(e, "joy.birth_await", Facts.of("").band(band));
+    /**
+     * A parent's own looking forward, by what happens on the stalk: under ripe fruit it holds its breath, when they are about to let go its own
+     * feeling breaks out, and it is moved to tears only once the first child comes down. {@code before}: the beat it was in; returns the one it is in.
+     */
+    static String lookForward(YukkuriEntity e, String before, boolean soon, boolean falling) {
+        var own = Rules.forward(e.life().personality().temperament());
+        String beat = own.equals("moved") ? falling ? "moved" : "wet" : own.equals("anxious") ? falling ? "breath" : "anxious" : soon ? own : "breath";
+        if (!beat.equals(before) && "joy.birth_await".equals(e.reactionEntry())) e.cancelReaction();
+        if (!e.hasReaction()) Performances.play(e, "joy.birth_await", Facts.of("").band(beat));
+        return beat;
     }
 
     /** The wait ends with the labour or the arrival of the newborn: its beat must not hold the face the greeting needs. */

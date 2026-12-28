@@ -34,7 +34,7 @@ final class CareWheelLayoutTest {
         var discipline = CareWheel.groups(CareWheel.Mode.PET).stream().filter(group -> group.key().equals("discipline")).findFirst().orElseThrow();
         assertEquals(List.of("cold", "flick", "dislike", "lay_down"), discipline.actions());
         var command = CareWheel.groups(CareWheel.Mode.PET).stream().filter(group -> group.key().equals("command")).findFirst().orElseThrow();
-        assertEquals(List.of("cmd_come", "cmd_follow", "cmd_stay", "cmd_nest"), command.actions());
+        assertEquals(List.of("cmd_come", "cmd_follow", "cmd_stay", "cmd_point", "cmd_nest", "allow_eat"), command.actions());
     }
 
     @Test void aFreeIndividualGetsOneRingWithPickingUpOnTop() {

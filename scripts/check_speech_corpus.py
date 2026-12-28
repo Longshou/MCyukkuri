@@ -47,6 +47,7 @@ OWNER_ADDRESS_EVENTS = frozenset({
     'ask_food', 'ask_play', 'pet_praised', 'scolded',
     'greet_puzzled', 'greet_bothered', 'greet_plead', 'greet_broken',
     'renamed_protest', 'renamed_despair', 'renamed_broken',
+    'exam_answer_owner',
 })
 
 
@@ -131,10 +132,16 @@ def check_human_address(speech_lines, common_entries, situation_lines, errors):
     for line in situation_lines:
         if not isinstance(line, dict) or not line.get('shared_runtime'):
             continue
+        event = line.get('event')
+        variant = line.get('variant')
+        if is_owner_term_variant(variant) and not is_owner_only_line([event]):
+            errors.append(f'situation.lines[{line.get("id")}]: variant {variant!r} allowed only on owner-addressed events, got {event!r}')
+        allow_owner_sibling = is_owner_sibling_variant(variant) and is_owner_only_line([event])
         scan(
             f'situation.lines[{line.get("id")}]', line.get('id'),
             line.get('zh'), line.get('ja'), line.get('en'),
-            is_human_event(line.get('event')),
+            is_human_event(event),
+            allow_owner_sibling=allow_owner_sibling,
         )
 
 

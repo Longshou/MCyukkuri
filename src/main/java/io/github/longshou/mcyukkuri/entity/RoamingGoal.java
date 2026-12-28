@@ -105,7 +105,7 @@ public final class RoamingGoal extends Goal {
         return animal.isAlive() && !animal.inert() && !animal.isPassenger() && animal.childhood().canLearn()
                 && !animal.pet().care().walk().onOwnerLead() && !animal.outing().onOuting() &&!ExamSession.running(animal)
                 && (!animal.profile().houseBody() || animal.house().homeless())
-                && !animal.life().hasUrgentNeed() && !animal.life().isSleeping() && !animal.body().weak()
+                && !animal.life().hasUrgentNeed() && !animal.life().isSleeping() && !animal.life().groggyScoldPending() && !animal.body().weak()
                 && !animal.family().active() && !animal.family().holdingSpot() && !animal.isCommandPlaying() && !animal.operations().active()
                 && !performing()
                 && !BehaviorContinuity.emergency(animal) && outsideFoundShelter(animal.blockPosition());
@@ -150,8 +150,12 @@ public final class RoamingGoal extends Goal {
         int range = band ? 12 : nurse != null ? TravelRange.nurseRadius(animal)
                 : leash != null ? leash.far() : TravelRange.stroll(animal);
         boolean outside = anchor != null && origin.distSqr(anchor) > range * range;
-        if (outside && (leash != null || !animal.life().fliesHome(anchor)))
+        if (outside && !animal.danger().homeEvacuated() && (leash != null || !animal.life().fliesHome(anchor)))
             out.add(offer(band ? "camp" : "home", anchor, NeedDesire.homeward(p.attachment())));
+        if (animal.family().adult() && animal.danger().scoutDue() && p.boldness() >= 45) {
+            var scoutAnchor = io.github.longshou.mcyukkuri.settlement.HomeGround.anchor(animal);
+            if (scoutAnchor != null && origin.distSqr(scoutAnchor) > 100) out.add(offer("scout_home", scoutAnchor, 36 + .2 * p.boldness()));
+        }
         if (animal.family().stage() == Stage.BABY) return out;
         if (!outside && leash == null) {
             var companion = companionSpot();
@@ -215,7 +219,7 @@ public final class RoamingGoal extends Goal {
             homeRadius = drawRadius;
         }
         if (purpose.equals("companion") && animal.getRandom().nextInt(100) >= animal.life().personality().attachment()) return false;
-        destination = purpose.equals("growth") ? aim : choose(purpose, aim);
+        destination = purpose.equals("growth") || purpose.equals("scout_home") ? aim : choose(purpose, aim);
         if (destination == null && draw != null) {
             // One refused stroll is a bad draw of random points (water, fences, a rise): wait for the next. Three in a row
             // is no walkable way toward the aim: drop it for a while instead of standing pinned or walking back to the burrow.
@@ -383,11 +387,22 @@ public final class RoamingGoal extends Goal {
             if (preferInside && !(shelter != null ? shelter.contains(pos) : pos.distSqr(home) <= 4 && animal.life().covered(pos))) continue;
             if (WeatherReaction.rainAt(animal,pos) || !animal.life().dryStand(pos)) { refusals[3]++; continue; }
             if (reeksAt(Vec3.atBottomCenterOf(pos))) continue;
+            if (tooCloseToStray(Vec3.atBottomCenterOf(pos))) continue;
             if (++paths > 4) break;
             if (!animal.life().reachableAndBack(pos)) { refusals[4]++; continue; }
             return pos.immutable();
         }
         return null;
+    }
+
+    private boolean tooCloseToStray(Vec3 at) {
+        if (!animal.pet().isPet()) return false;
+        for (var peer : animal.level().getEntitiesOfClass(YukkuriEntity.class, animal.getBoundingBox().inflate(10, 3, 10),
+                y -> y != animal && y.isAlive() && Senses.sees(animal, y))) {
+            var dislike = SocialDisposition.strayDislike(animal, peer);
+            if (dislike.avoids() && at.distanceTo(peer.position()) < dislike.keepDistance()) return true;
+        }
+        return false;
     }
 
     private boolean plazaReady() {
@@ -533,7 +548,7 @@ public final class RoamingGoal extends Goal {
         progressPosition = animal.position(); detour = null; stuckTicks = detourTicks = 0; gaveWay = false;
         if (plaza != null) GameplayLog.event(animal, "badge", "plaza {} origin={} stand={} grade={}", browsing ? "ring_walk" : "walk",
                 origin.toShortString(), destination.toShortString(), animal.pet().humanRank());
-        if (!growth && !animal.life().navigate(destination,1,false)) result = "path_failed";
+        if (!growth && !animal.life().navigate(destination, purpose.equals("scout_home") ? .75 : 1, false)) result = "path_failed";
     }
     @Override public boolean requiresUpdateEveryTick() { return true; }
     private boolean insideYard(Vec3 point) {
@@ -586,6 +601,22 @@ public final class RoamingGoal extends Goal {
                 yard = null;
                 yardChoice = null;
             }
+        }
+        var dangerSpot = animal.danger().nearbyDangerSpot(10.0);
+        if (dangerSpot != null && !purpose.equals("growth")) {
+            animal.getLookControl().setLookAt(dangerSpot.getX() + .5, dangerSpot.getY() + 1.0, dangerSpot.getZ() + .5, 18, 18);
+        }
+        if (purpose.equals("scout_home") && destination != null && animal.blockPosition().distSqr(destination) <= 64) {
+            if (animal.status().reactions().threat().responding() || animal.danger().perceivedNow()) {
+                animal.danger().homeScoutedDanger();
+            } else {
+                animal.danger().homeScoutedSafe();
+                GameplayLog.event(animal, "threat", "home scouted safe at={}", destination.toShortString());
+            }
+            result = "scouted";
+            active = false;
+            animal.getNavigation().stop();
+            return;
         }
         var key = animal.drive().activeKey();
         if (key != null && key.intentId().equals("growth")) {
