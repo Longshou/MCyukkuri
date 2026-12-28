@@ -2,7 +2,6 @@ package io.github.longshou.mcyukkuri.aquatic;
 
 import io.github.longshou.mcyukkuri.life.NeedDesire;
 import io.github.longshou.mcyukkuri.life.SleepWakeMath;
-import io.github.longshou.mcyukkuri.mind.Loneliness;
 import io.github.longshou.mcyukkuri.social.Temperament;
 
 /**
@@ -17,12 +16,16 @@ public final class WaterHome {
     /** The time ashore (ticks) at which the wish has grown its whole time share: sooner for the more attached. */
     private static final int SETTLED_ATTACHED = 4000, SETTLED_DETACHED = 8000;
 
-    /** How many times as long as for a child alone ({@link Loneliness}) everything about it takes. */
+    /** A game day (loaded ticks), kept independent of young loneliness's shorter grace. */
+    private static final int DAY = 24000;
+    /** How many times as long as the old one-day loneliness baseline everything about water longing takes. */
     private static final int SEVERAL = 4;
-    /** Loaded ticks away from the water before being away presses on the mind at all. */
-    static final int GRACE = SEVERAL * Loneliness.GRACE;
-    /** Ticks over which the press of being away grows from nothing to its full climb. */
-    static final int GROWS = Loneliness.GRACE;
+    /** Loaded ticks away from the water before being away presses on the mind at all (4 game days). */
+    static final int GRACE = SEVERAL * DAY;
+    /** Ticks over which the press of being away grows from nothing to its full climb (1 game day). */
+    static final int GROWS = DAY;
+    /** Unease per minute at the bold/detached and timid/attached ends before the base -1 ease (bold/detached never feel it). */
+    private static final float LEAST = .5f, MOST = 3.5f;
     /** Ticks away before a pet tells its owner that it misses the water. */
     static final int TELLS = 12000;
     /** The steady ease takes this much unease a minute off any pressure, so only what is above it is felt. */
@@ -148,11 +151,12 @@ public final class WaterHome {
     }
 
     /**
-     * Unease per minute after {@code ticksAway}: none inside the grace, then growing from nothing. By temper as a lonely child's
-     * ({@link Loneliness}): one the steady ease covers never feels it, the others several times as slowly; beside open water half.
+     * Unease per minute after {@code ticksAway}: none inside the four-day grace, then growing from nothing over a day.
+     * Attached and timid ones feel it most (one the steady ease covers never feels it); beside open water half.
      */
     static float longing(long ticksAway, Temperament temperament, boolean besideWater) {
-        float climb = (Loneliness.ratePerMinute(temperament) - EASE) / SEVERAL;
+        float rate = LEAST + (MOST - LEAST) * (float) (temperament.attached() * temperament.timid());
+        float climb = (rate - EASE) / SEVERAL;
         if (ticksAway <= GRACE || climb <= 0) return 0;
         float grown = Math.min(1, (ticksAway - GRACE) / (float) GROWS);
         return grown * (EASE + (besideWater ? climb / 2 : climb));
