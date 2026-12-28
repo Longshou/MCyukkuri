@@ -1446,7 +1446,7 @@ public final class FamilyLife {
         if(coatHurt||entity.level().isClientSide||!entity.isAlive())return;
         coatHurt=true;bumped=true;bumpTicks=140;
         float before=entity.getHealth(),lost=RaincoatRules.crushDamage(before,entity.getMaxHealth());
-        if(lost>0)entity.hurt(level().damageSources().inWall(),lost);
+        if(lost>0)entity.hurt(level().damageSources().cramming(),lost);
         boolean wounded=entity.body().woundAt(BodyPart.SIDE,"dent",2);
         BirthStaging.thud(entity);BirthStaging.whimper(entity);
         entity.mind().felt(EmotionEvent.WOUND_DISTRESS);

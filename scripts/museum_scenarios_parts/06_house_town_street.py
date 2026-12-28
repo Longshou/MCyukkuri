@@ -2063,7 +2063,7 @@ add('raincoat', 'meadow', '成体雨衣：雨中不湿、水池仍湿、禁配�
         f'data modify entity {sel("rc_mother")} YukkuriPet.Care.WearOwner set from entity @s UUID',
     ],
     give=['mcyukkuri:raincoat 2', 'minecraft:leather 4', 'minecraft:honeycomb 2', 'minecraft:yellow_dye 2',
-          'minecraft:crafting_table 1'],
+          'minecraft:crafting_table 1', 'mcyukkuri:wash_cloth[minecraft:custom_data={Water:8}] 1'],
     env={'time': 'noon', 'weather': 'rain'},
     reads=[('读裸身对照', f'yukkuri status {sel("rc_bare")} raw'),
            ('读雨中雨衣', f'yukkuri status {sel("rc_dry")} raw'),
@@ -2085,8 +2085,9 @@ add('raincoat', 'meadow', '成体雨衣：雨中不湿、水池仍湿、禁配�
         (29, f'execute at {sel("rc_dry")} positioned ~ ~ ~-1.5 run yukkuri scenario tool_operator move'),
         (30, f'item replace entity {OPERATOR} weapon.mainhand with mcyukkuri:raincoat'),
         (31, f'yukkuri scenario exam_counter open {sel("rc_dry")}'),
-        # Step rc_pool into the pool rim after scn_hold lifts so she gets wet from water and climbs out without drowning.
-        (60, f'execute as {sel("rc_pool")} at @s run tp @s ~1.4 ~-0.3 ~'),
+        # Bathe rc_pool with a wet wash cloth (no deep-water drown tick in smoke) and confirm wetness rises while raincoat stays on.
+        (60, f'yukkuri scenario care_click {sel("rc_pool")} wet_cloth'),
+        (130, f'yukkuri scenario care_click {sel("rc_pool")} wet_cloth'),
         (90, f'execute at {sel("rc_mother")} positioned ~ ~ ~-1.8 run yukkuri scenario tool_operator move'),
         (200, f'yukkuri status {sel("rc_bare")} raw'),
         (201, f'yukkuri status {sel("rc_dry")} raw'),
