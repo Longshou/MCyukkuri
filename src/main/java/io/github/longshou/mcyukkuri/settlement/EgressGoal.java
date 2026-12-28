@@ -568,7 +568,7 @@ public final class EgressGoal extends DriveGoal implements MotorOwner {
     }
 
     @Override public void end(String reason) {
-        if (activeHop != null && entity.motor().current() == activeHop) entity.motor().stop(reason);
+        if (activeHop != null && entity.motor().current() == activeHop) entity.motor().cancel(this, reason);
         activeHop = null;
         activeKind = EgressPolicy.StepKind.NONE;
         digCell = null;
