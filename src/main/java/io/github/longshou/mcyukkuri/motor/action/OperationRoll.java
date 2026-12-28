@@ -37,6 +37,8 @@ public final class OperationRoll implements Action {
     private double speed = PUSH_SPEED;
     private double vy;
     private double prevY = Double.NaN;
+    private double lastGroundY = Double.NaN;
+    private boolean wasGrounded;
     private int ticks;
     private int blockedTicks;
 
@@ -68,6 +70,8 @@ public final class OperationRoll implements Action {
     @Override public void start(YukkuriEntity body) {
         body.getNavigation().stop();
         prevY = body.getY();
+        wasGrounded = body.onGround();
+        lastGroundY = wasGrounded ? body.getY() : Double.NaN;
         vy = body.getDeltaMovement().y;
     }
 
@@ -81,14 +85,22 @@ public final class OperationRoll implements Action {
         boolean grounded = body.onGround();
         if (grounded) {
             double dy = body.getY() - prevY;
-            if (dy < -0.005) speed = Math.min(MAX_SPEED, speed + Math.min(0.06, -dy * 0.35));
-            else if (dy > 0.005) speed = Math.max(0.0, speed - dy * 0.45);
-            else speed *= FRICTION;
+            if (!wasGrounded && !Double.isNaN(lastGroundY) && body.getY() < lastGroundY - 0.05) {
+                speed = Math.min(MAX_SPEED, speed + Math.min(0.08, (lastGroundY - body.getY()) * 0.16));
+            } else if (dy < -0.005) {
+                speed = Math.min(MAX_SPEED, speed + Math.min(0.06, -dy * 0.35));
+            } else if (dy > 0.005) {
+                speed = Math.max(0.0, speed - dy * 0.45);
+            } else {
+                speed *= FRICTION;
+            }
+            lastGroundY = body.getY();
             vy = STICK_DOWN;
         } else {
             vy = Math.max(-0.78, (vy - GRAVITY) * 0.98);
             speed *= AIR_DRAG;
         }
+        wasGrounded = grounded;
         prevY = body.getY();
         var step = travelDir.scale(speed);
         var box = body.getBoundingBox();
@@ -97,7 +109,7 @@ public final class OperationRoll implements Action {
         if (wallAhead && speed > 0.015) {
             speed *= 0.2;
             if (++blockedTicks >= 2) return Outcome.of(Reason.NO_PROGRESS, speed, "hit_wall");
-            return new Running(body.operations().rollRemaining(), TravelMode.PASS);
+            return new Running(body.operations().rollRemaining(), TravelMode.CONSUMED);
         }
         var before = body.position();
         Motor.move(body, step.add(0, vy, 0), ID);
@@ -109,7 +121,7 @@ public final class OperationRoll implements Action {
             blockedTicks = 0;
         }
         if (body.onGround() && speed < STOP_SPEED && ticks >= 8) return new Outcome.Done("stopped");
-        return new Running(body.operations().rollRemaining(), TravelMode.PASS);
+        return new Running(body.operations().rollRemaining(), TravelMode.CONSUMED);
     }
 
     @Override public String startDetail() {
