@@ -172,6 +172,8 @@ public interface YukkuriView {
     boolean visibleDisqualified();
     Optional<UUID> reservedBy();
     int visibleHeadwear();
+    /** Packed end game time (bits 6+) and duration ticks (bits 0-5) of the shell shudder after a blow. */
+    long shellShake();
     int visibleWear();
     int visibleHairLoss();
     int visibleWound();

@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.body;
 
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.headwear.ShellLife;
 import io.github.longshou.mcyukkuri.pose.Clips;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
@@ -95,12 +96,16 @@ public final class WoundPlacement {
     }
     /** The actual source ray in posed model space, without centre-aim correction. */
     public record SourceRay(Vector3f origin,Vector3f direction,Matrix4f[] pose){}
-    public static SourceRay sourceRay(YukkuriEntity e,DamageSource source){var inverse=transform(e).invert();Vec3 origin,direction;
+    public static SourceRay sourceRay(YukkuriEntity e,DamageSource source){var inverse=transform(e).invert();
         var direct=source.getDirectEntity();
-        if(direct instanceof Projectile){direction=direct.getDeltaMovement().normalize();origin=direct.position().subtract(direction.scale(2));}
-        else if(source.getEntity() instanceof LivingEntity attacker){origin=attacker.getEyePosition();direction=attacker.getLookAngle();}
-        else {origin=source.getSourcePosition();if(origin==null)origin=e.position().add(0,source.is(DamageTypeTags.IS_FALL)?-2:2,0);direction=
-                e.getBoundingBox().getCenter().subtract(origin).normalize();}
+        var srcPos=source.getSourcePosition();
+        Vec3 origin,direction;
+        switch(ShellLife.pickRayOrigin(direct instanceof Projectile,source.is(DamageTypeTags.IS_EXPLOSION),srcPos!=null,source.getEntity() instanceof LivingEntity)){
+            case PROJECTILE -> {direction=direct.getDeltaMovement().normalize();origin=direct.position().subtract(direction.scale(2));}
+            case SOURCE_POSITION -> {origin=srcPos;direction=e.getBoundingBox().getCenter().subtract(origin).normalize();}
+            case ATTACKER_EYE -> {var attacker=(LivingEntity)source.getEntity();origin=attacker.getEyePosition();direction=attacker.getLookAngle();}
+            default -> {origin=srcPos!=null?srcPos:e.position().add(0,source.is(DamageTypeTags.IS_FALL)?-2:2,0);direction=e.getBoundingBox().getCenter().subtract(origin).normalize();}
+        }
         var o=inverse.transformPosition(origin.subtract(e.position()).toVector3f());var d=inverse.transformDirection(direction.toVector3f()).normalize();
         return new SourceRay(o,d,pose(e));
     }

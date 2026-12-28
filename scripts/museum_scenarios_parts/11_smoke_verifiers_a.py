@@ -1267,8 +1267,8 @@ def _den_family_verify(log):
 next(s for s in S if s.id == 'den_family').smoke['verify'] = _den_family_verify
 
 def _struck_speech(window):
-    events = {'FLEE': ('hurt_flee',), 'FREEZE': ('hurt_freeze',), 'PUFF_FIGHT': ('hurt_defy', 'puff'),
-              'PLEAD': ('hurt_tame_plea', 'hurt_plea', 'plea_spare'), 'ENDURE': ('hurt_endure',)}
+    events = {'FLEE': ('hurt_flee', 'person_insolent_struck'), 'FREEZE': ('hurt_freeze',), 'PUFF_FIGHT': ('hurt_defy', 'puff'),
+              'PLEAD': ('hurt_tame_plea', 'hurt_plea', 'plea_spare', 'person_insolent_struck'), 'ENDURE': ('hurt_endure',)}
     strikes = re.findall(r'\[threat\][^\n]* uuid=(\S+) t=(\d+)[^\n]* struck stance=(\w+) attacker=\S+ loss=(\S+) [^\n]* identity=(\w+) [^\n]*?dialogue=(\S*)', window)
     if not strikes:
         return 'Missing struck stance and spoken line'
@@ -1279,10 +1279,14 @@ def _struck_speech(window):
             lines = lines[:-1]
         matching = [(event, line) for event, line in lines if any(event in group for group in events.values()) or event == 'afraid']
         allowed = events[stance]
+        wild = identity in ('wild_family', 'wild_settlement', 'stray', 'house')
         if stance == 'PLEAD':
             # An unhurt plea asks to be spared; only a kept animal may ask a keeper it trusts to treat the wound.
-            allowed = ('plea_spare',) if float(loss) == 0 else ('hurt_plea',) \
-                if identity in ('wild_family', 'wild_settlement', 'stray', 'house') else ('hurt_tame_plea', 'hurt_plea')
+            # An insolent non-pet adult whose nerve breaks on a real blow collapses with person_insolent_struck (identity.md).
+            allowed = ('plea_spare',) if float(loss) == 0 else ('hurt_plea', 'person_insolent_struck') \
+                if wild else ('hurt_tame_plea', 'hurt_plea')
+        elif stance == 'FLEE':
+            allowed = ('hurt_flee', 'person_insolent_struck') if float(loss) > 0 and wild else ('hurt_flee',)
         if len(matching) != 1 or matching[0] != lines[-1] or matching[0][0] not in allowed or matching[0][1] != key:
             return f'{actor} at {tick} chose {stance} but its speech was {lines}'
 
@@ -1488,7 +1492,8 @@ _resident_house_scene.smoke = dict(ticks=4700, readout_at=(20, 800, 1420, 2060, 
 
 
 # In headless smoke, stand an unrelated peer near the home as a visitor would. The residents still run ordinary AI.
-for _sid, _at, _dx, _dz in (('home_greedy', 360, 7.7, 4.6), ('den_family', 6000, 1, -2)):
+# home_greedy's velvet nest sits at (7, 0, 3); place the visitor inside HomeTerritoryGoal.intrudes reach (0.82 < 1.15) east of the exit path.
+for _sid, _at, _dx, _dz in (('home_greedy', 360, 7.2, 3.8), ('den_family', 6000, 1, -2)):
     _intruder = uid(_sid, 'territory_intruder')
     _spec = next(s for s in S if s.id == _sid).smoke
     _spec['commands'] = [(_at, yk('reimu', _dx, _dz, 'territory_intruder', uuid=_intruder, boldness=0, extra='NoAI:1b'))]
@@ -1524,7 +1529,7 @@ for _sid, _at, _dx, _dz in (('home_greedy', 360, 7.7, 4.6), ('den_family', 6000,
         ]
         _spec['expect'] += [r'MCYCLAIM_DOOR_OPEN', r'\[home-claim\][^\n]* driven off member=[^ ]+ answer=CURSE',
                             r'\[home-claim\][^\n]* curse stamp spoken=true',
-                            r'\[threat\] marisa [^\n]* struck stance=(?:PUFF_FIGHT|FLEE) [^\n]* dialogue=dialogue\.']
+                            r'\[threat\] marisa [^\n]* struck stance=(?:PUFF_FIGHT|PLEAD|FLEE) [^\n]* dialogue=dialogue\.']
         _spec.setdefault('forbid', []).extend([
             r'struck stance=FLEE [^\n]*(?:v[13]_wounded|v1_afraid)\b',
             r'\[speech\] marisa [^\n]* line event=badge_envy(?:_snark)?\b',

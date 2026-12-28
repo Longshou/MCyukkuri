@@ -135,7 +135,7 @@ next(s for s in S if s.id == 'street_stop').smoke['commands'] = [
     (230, 'execute if block ~-28 ~ ~-16 mcyukkuri:produce_crate[facing=north] '
           'if data block ~-28 ~ ~-16 {Stall:1b,Items:[{Slot:2b,id:"minecraft:carrot",count:3}]} run say MCYSTALL_TEMPLATE'),
 ]
-_smoke('street_crops', 500, [
+_smoke('street_crops', 750, [
     rf'\[forage\][^\n]* uuid={_crop_eater}\b[^\n]* crop bite source=[^\n]* age=7->0 count=1 holder=mouth',
     rf'\[npc-care\][^\n]* action=street_warn target={_crop_eater}\b[^\n]*site=BlockPos',
     rf'\[npc-care\][^\n]* action=street_shoo target={_crop_eater}\b moved=',

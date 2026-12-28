@@ -655,6 +655,8 @@ public final class HomeClaim {
                 var answer = Ousting.answer(temperament);
                 String line = ReactionSpeech.ousted(answer, false);
                 if (answer != Answer.CURSE) y.mind().felt(EmotionEvent.FRIGHTENED);
+                // Being driven out supersedes a passive human-watch stare from meeting the visitor.
+                y.releasePerformance("fear.human_watch");
                 switch (answer) {
                     case CURSE -> {
                         if (Performances.play(y, "anger.curse_stamp", Facts.of(line).whenSpoken(

@@ -2,6 +2,7 @@ package io.github.longshou.mcyukkuri.client;
 
 import io.github.longshou.mcyukkuri.MCYukkuri;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
+import io.github.longshou.mcyukkuri.headwear.ShellItems;
 import io.github.longshou.mcyukkuri.interaction.HandClickRules;
 import io.github.longshou.mcyukkuri.interaction.HandHold;
 import io.github.longshou.mcyukkuri.interaction.HandHold.Lasting;
@@ -17,6 +18,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.block.AnvilBlock;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.BellBlock;
@@ -115,6 +117,15 @@ final class HandHoldClient {
             event.setSwingHand(false);
         }
         if (event.isAttack()) {
+            if (busy == null && Minecraft.getInstance().player != null
+                    && Minecraft.getInstance().hitResult instanceof EntityHitResult entityHit
+                    && entityHit.getEntity() instanceof ItemEntity item && ShellItems.isShellItem(item)) {
+                event.setCanceled(true);
+                event.setSwingHand(true);
+                PacketDistributor.sendToServer(new HandPayload.StrikeShell(item.getId()));
+                Minecraft.getInstance().player.resetAttackStrengthTicker();
+                return;
+            }
             tapped = hand != null;
             return;
         }

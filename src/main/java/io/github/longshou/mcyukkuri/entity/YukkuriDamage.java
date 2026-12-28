@@ -11,6 +11,8 @@ import io.github.longshou.mcyukkuri.entity.component.InterruptContext;
 import io.github.longshou.mcyukkuri.entity.component.InterruptPhase;
 import io.github.longshou.mcyukkuri.event.HomeClaim;
 import io.github.longshou.mcyukkuri.family.FamilyData;
+import io.github.longshou.mcyukkuri.headwear.ShellHitGeometry;
+import io.github.longshou.mcyukkuri.headwear.ShellLife;
 import io.github.longshou.mcyukkuri.life.HotFloorEscape;
 import io.github.longshou.mcyukkuri.life.YukkuriLife;
 import io.github.longshou.mcyukkuri.life.YukkuriWorldData;
@@ -24,6 +26,9 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.common.damagesource.DamageContainer;
 
 /** One synchronous hurt/death transaction owner; public entity overrides delegate once. */
 final class YukkuriDamage {
@@ -42,13 +47,18 @@ final class YukkuriDamage {
     }
 
     void markSukkiriExhaustion() { sukkiriExhaustion = true; }
-    boolean hurtInBout(DamageSource source,float amount) { return apply(source,amount,BodyHit.Kind.BOUT).accepted(); }
+    HurtResult hurtInBoutResult(DamageSource source,float amount) { return apply(source,amount,BodyHit.Kind.BOUT); }
+    boolean hurtInBout(DamageSource source,float amount) { return hurtInBoutResult(source,amount).accepted(); }
     boolean hurtInternal(DamageSource source,float amount) { return apply(source,amount,BodyHit.Kind.INTERNAL).accepted(); }
     boolean hurtTerminal(DamageSource source,float amount) { return apply(source,amount,BodyHit.Kind.TERMINAL).accepted(); }
     BodyFood.Bite hurtBite(DamageSource source,float amount) { return apply(source,amount,BodyHit.Kind.BITE).food(); }
-    boolean hurtBiteWound(DamageSource source,float amount) { return apply(source,amount,BodyHit.Kind.BITE_WOUND).accepted(); }
+    HurtResult hurtBiteWoundResult(DamageSource source,float amount) { return apply(source,amount,BodyHit.Kind.BITE_WOUND); }
+    boolean hurtBiteWound(DamageSource source,float amount) { return hurtBiteWoundResult(source,amount).accepted(); }
     boolean hurtBlow(DamageSource source,float amount) { return apply(source,amount,BodyHit.Kind.BLOW).accepted(); }
-    boolean hurt(DamageSource source,float amount) { return apply(source,amount,BodyHit.Kind.ATTACK).accepted(); }
+    boolean hurt(DamageSource source,float amount) {
+        var res=apply(source,amount,BodyHit.Kind.ATTACK);
+        return ShellLife.hurtReturnForVanilla(res.accepted(),res.shell(),source.getDirectEntity() instanceof AbstractArrow);
+    }
     BodyWound hurtForAttachment(DamageSource source,float amount) { return apply(source,amount,BodyHit.Kind.ATTACHMENT).wound(); }
 
     private HurtResult settle(Transaction transaction,boolean accepted) {
@@ -68,15 +78,43 @@ final class YukkuriDamage {
         exhaustionDamageDepth++;
         Transaction previous=current;
         try {
-            if(kind!=BodyHit.Kind.TERMINAL&&owner.shellRetraction().protects(source))amount*=.5f;
             if(owner.level().isClientSide||owner.body()==null)
                 return new HurtResult(owner.hurtBase(source,amount),0,null,BodyFood.Bite.EMPTY);
-            var transaction=new Transaction(owner.body().prepareHurt(source,amount,kind));
-            if(kind==BodyHit.Kind.ATTACHMENT&&(transaction.hit.strike()==null||!transaction.hit.strike().aimed()||!owner.body().canAnchorTool()))
-                return HurtResult.REJECTED;
-            current=transaction;
-            boolean accepted=owner.hurtBase(source,amount);
-            if(accepted && HotFloorEscape.triggeredBy(source) && !owner.coldStiff() && !owner.inert())
+            boolean onShell=false;
+            if(ShellLife.shellTakesBlow(owner.shellRetraction().hasShell(),owner.headwear().waterborne(),
+                    owner.operations().settlingBodyStrike(),owner.shellRetraction().isDirectionalBlow(source,kind))) {
+                var shellHit=owner.shellRetraction().hitTest(source);
+                if(shellHit.target()==ShellHitGeometry.Target.SHELL) {
+                    if(owner.isInvulnerableTo(source)||owner.isDeadOrDying())return HurtResult.REJECTED;
+                    var incoming=new DamageContainer(source,amount);
+                    if(CommonHooks.onEntityIncomingDamage(owner,incoming))return HurtResult.REJECTED;
+                    amount=incoming.getNewDamage();
+                    if(!Float.isFinite(amount)||amount<=0)return HurtResult.REJECTED;
+                    var attacker=source.getEntity() instanceof LivingEntity other&&other!=owner?other:null;
+                    if(!owner.headwear().damageShell(amount,attacker,shellHit.point(),shellHit.normal(),source))return HurtResult.REJECTED;
+                    if(attacker!=null&&!source.is(DamageTypeTags.NO_ANGER))owner.setLastHurtByMob(attacker);
+                    if(attacker!=null&&!owner.operations().pinned()) {
+                        owner.knockback(Math.min(.35,.16+amount*.04),attacker.getX()-owner.getX(),attacker.getZ()-owner.getZ());
+                        owner.hurtMarked=true;
+                    }
+                    if(owner.life().hasAccessory())owner.shellRetraction().shakeAndRetract(amount,owner.headwear().damage());
+                    onShell=true;
+                }
+            }
+            Transaction transaction;
+            boolean accepted;
+            if(onShell) {
+                transaction=new Transaction(new BodyHit(kind,source,owner.getHealth(),amount,null,false,false,owner.body().dying()));
+                transaction.result=HurtResult.SHELL;
+                accepted=true;
+            } else {
+                transaction=new Transaction(owner.body().prepareHurt(source,amount,kind));
+                if(kind==BodyHit.Kind.ATTACHMENT&&(transaction.hit.strike()==null||!transaction.hit.strike().aimed()||!owner.body().canAnchorTool()))
+                    return HurtResult.REJECTED;
+                current=transaction;
+                accepted=owner.hurtBase(source,amount);
+            }
+            if(!onShell && accepted && HotFloorEscape.triggeredBy(source) && !owner.coldStiff() && !owner.inert())
                 owner.life().hotFloor().burned();
             boolean physicalHit=accepted&&transaction.hit.physical()&&!YukkuriLife.isWaterDamage(source);
             boolean notify=physicalHit&&owner.isAlive();
@@ -117,7 +155,7 @@ final class YukkuriDamage {
             if(notify&&owner.isAlive()&&!owner.body().dying()&&!owner.life().dazedFromStrike()&&kind!=BodyHit.Kind.ATTACHMENT&&(source.getDirectEntity()!=null||kind==BodyHit.Kind.BLOW
                     ||kind==BodyHit.Kind.BITE||kind==BodyHit.Kind.BITE_WOUND||kind==BodyHit.Kind.BOUT||source.is(DamageTypeTags.IS_FALL)&&result.loss()>0))
             {
-                int span=owner.struckBeat(result.loss()>0&&!owner.operations().settlingFlick());
+                int span=owner.struckBeat(ShellLife.marksWound(onShell,result.loss(),owner.operations().settlingFlick()));
                 GameplayLog.limited(owner,"body","struck_beat",10,"struck beat cause={} kind={} loss={} span={}",source.type().msgId(),kind,result.loss(),span);
             }
             if(physicalHit && kind!=BodyHit.Kind.BOUT && kind!=BodyHit.Kind.ATTACHMENT)

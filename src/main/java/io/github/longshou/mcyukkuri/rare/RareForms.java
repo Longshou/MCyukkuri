@@ -13,7 +13,8 @@ import io.github.longshou.mcyukkuri.subspecies.SubspeciesLife.Kind;
  *   <li>Kotatsu Marisa (wiki marisa/kotatsu-marisa: L12 an accessory form, L23 warm inside, active in winter, sleeping
  *       through summer): while wearing the kotatsu a cold felt temperature is warmed by up to {@link #KOTATSU_WARMTH}, she skips the
  *       winter stay in the den and keeps foraging; in summer she rests day and night (the ordinary heat refuge takes her
- *       to shade first). Without the kotatsu she is an ordinary Marisa.
+ *       to shade first). The heat burns her own food ({@link KotatsuLife}); without the kotatsu she is an ordinary Marisa,
+ *       and one whose table broke chills faster.
  *   <li>Long- and round-tailed Chen: appearance only.
  *   <li>Red-eyed Myon: appearance; a settlement that sees one counts it as an omen (settlement/Migration, wiki L05).
  * </ul>
@@ -28,7 +29,7 @@ public final class RareForms {
         return entity.subspecies().kind() == Kind.KOTATSU_MARISA && entity.life().hasAccessory();
     }
     public static double kotatsuWarmth(YukkuriEntity entity, double felt) {
-        return kotatsu(entity) && felt < KOTATSU_MILD ? Math.min(KOTATSU_WARMTH, KOTATSU_MILD - felt) : 0;
+        return kotatsu(entity) && entity.kotatsu().fuelled() && felt < KOTATSU_MILD ? Math.min(KOTATSU_WARMTH, KOTATSU_MILD - felt) : 0;
     }
     /** Summer sleep of a kotatsu Marisa: her rest time covers the whole day. */
     public static boolean summerDormant(YukkuriEntity entity) { return kotatsu(entity) && SettlementSeasons.is(entity, Season.SUMMER); }

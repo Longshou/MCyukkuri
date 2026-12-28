@@ -119,4 +119,17 @@ class DangerLedgerTest {
         kin.recordHarm(HUMAN, SourceKind.HUMAN, 2, 64, 0, true, 0, 64, 0, 0.8f, "struck_kin", false, false, id -> false);
         assertFalse(kin.struckMeBy(HUMAN, false));
     }
+
+    @Test void nonHarmWarningHasNoHarmAndUsesBriefHide() {
+        AtomicLong clock = new AtomicLong(100L);
+        DangerLedger mem = new DangerLedger(clock::get, () -> 50, () -> 25, () -> 75);
+        assertFalse(mem.hasHarm(null));
+        assertEquals(290, mem.hideTicks(null, false, true, false), "boldness=25 with no actor uses brief warning hide");
+        mem.recordSighting(HUMAN, SourceKind.HUMAN, 4, 64, 0, 160, id -> false);
+        assertFalse(mem.hasHarm(HUMAN), "non-harm sighting/warning must not report harm");
+        assertEquals(290, mem.hideTicks(HUMAN, false, true, false), "boldness=25 warning hides 290 ticks");
+        mem.recordHarm(HUMAN, SourceKind.HUMAN, 4, 64, 0, true, 4, 64, 0, 1.0f, "struck_me", true, true, id -> false);
+        assertTrue(mem.hasHarm(HUMAN), "real blow reports harm");
+        assertTrue(mem.hideTicks(HUMAN, false, true, false) >= DangerMath.MIN_HARM_HIDE);
+    }
 }
