@@ -6,6 +6,7 @@ import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 import io.github.longshou.mcyukkuri.life.Duty;
 import io.github.longshou.mcyukkuri.life.Sweets;
+import io.github.longshou.mcyukkuri.life.WrapStrain;
 import io.github.longshou.mcyukkuri.life.YukkuriLife;
 import io.github.longshou.mcyukkuri.life.NeedWarnings;
 import io.github.longshou.mcyukkuri.perception.Belief;
@@ -119,6 +120,9 @@ public final class PetRequests {
         var daily = animal.dailyLife();
         if (life.nutrition() >= 55) relieved(Kind.FOOD);
         if (!life.wrapAsking()) relieved(Kind.TOILET);
+        else if (!ready(Kind.TOILET) && animal.pet().care().swaddled()
+                && animal.level().getGameTime() - lastAt >= WrapStrain.petToiletRepeatDelay(life.personality().temperament(), life.wrapStuck()))
+            relieved(Kind.TOILET);
         if (!ready(Kind.WATER) && waterAnswered(life)) relieved(Kind.WATER);
         if (!life.temperature().cold() || animal.pet().care().swaddled()) relieved(Kind.WARM);
         if (daily.affectionNeed() <= 50) relieved(Kind.NUZZLE);
@@ -132,6 +136,7 @@ public final class PetRequests {
             sum += y.pet().care().requests().today;
         return sum;
     }
+    public boolean ownerListening() { return ownerNear() != null; }
     private Player ownerNear() {
         var pet = animal.pet(); var owner = pet.owner() == null ? null : animal.level().getPlayerByUUID(pet.owner());
         return owner != null && owner.isAlive() && !owner.isSpectator() && owner.distanceToSqr(animal) <= RANGE * RANGE && owner.hasLineOfSight(animal) ? owner : null;
@@ -143,11 +148,21 @@ public final class PetRequests {
         if (pet.busy() || !pet.calm() || pet.lessons().awaitingFeedback() || pet.care().habitWindow()
                 || pet.conscience().answeringRule() || animal.duty().holds(Duty.Kind.RULES)) return;
         long now = animal.level().getGameTime();
+        var life = animal.life();
+        boolean stuckWrap = pet.care().swaddled() && life.wrapStuck();
+        boolean askWrap = pet.care().swaddled() && life.wrapAsking();
         int cooldown = COOLDOWN * (sulked ? 3 : 1);
-        if (now - lastAt < cooldown || today >= PER_DAY) return;
+        boolean ordinaryReady = now - lastAt >= cooldown && today < PER_DAY;
+        boolean toiletReady = askWrap && now - lastAt >= WrapStrain.petToiletRepeatDelay(life.personality().temperament(), stuckWrap)
+                && (today < PER_DAY || stuckWrap);
+        if (!ordinaryReady && !toiletReady) return;
         var owner = ownerNear();
-        if (owner == null || ownerTotal(owner) >= PER_OWNER) return;
-        var kind = pick(owner);
+        if (owner == null) return;
+        boolean canOrdinary = ordinaryReady && ownerTotal(owner) < PER_OWNER;
+        boolean canToilet = toiletReady && (ownerTotal(owner) < PER_OWNER || stuckWrap);
+        if (!canOrdinary && !canToilet) return;
+        var kind = canOrdinary ? pick(owner) : ready(Kind.TOILET) ? Kind.TOILET : null;
+        if (kind == Kind.TOILET && !canToilet) return;
         if (kind != null) start(kind, owner);
     }
 
@@ -176,7 +191,7 @@ public final class PetRequests {
             case PLAY -> "ask_play";
             case SNACK -> "ask_snack";
             case WALK -> "ask_walk";
-            case TOILET -> "wrap_ask";
+            case TOILET -> animal.life().wrapStuck() ? "wrap_stuck" : "wrap_ask";
         };
         var personality = animal.life().personality();
         var bond = personality.relation(animal.pet().owner());
@@ -194,9 +209,8 @@ public final class PetRequests {
                 : switch (kind) { case FOOD -> predator ? "water" : "food"; case WALK -> "walk"; default -> "plain"; };
         var facts = Facts.of(event).band(demand ? "demand" : band).to(animal.pet().presentOwner());
         // the insulting demand line is for strays facing strangers; a pet asks its keeper
-        String moment = kind == Kind.TOILET ? "sad.need_care" : "anger.request_voice";
-        boolean shown = kind == Kind.TOILET ? Performances.play(animal, "sad.need_care", facts)
-                : Performances.play(animal, "anger.request_voice", facts);
+        String moment = kind == Kind.TOILET ? (animal.life().wrapStuck() ? "sad.wrap_stuck" : "sad.need_care") : "anger.request_voice";
+        boolean shown = Performances.play(animal, moment, facts);
         if (!shown) return false;
         GameplayLog.event(animal,"request","beat=ask face={} line={} kind={}",
                 Performances.face(moment, facts),event,kind);

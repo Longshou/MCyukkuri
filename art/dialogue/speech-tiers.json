@@ -629533,6 +629533,34 @@
       "basis": "wp-wrapped-long-1228 wrapped too long, by species, age and temper; project-original wording, voiced"
     },
     {
+      "id": "reimu.adult.s_wrap_stuck_timid",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "wrap_stuck"
+      ],
+      "variant": "timid",
+      "japanese": "あ、あのね……ぽんぽん が もう ぱんぱん で……くるしい の……",
+      "chinese": "那、那个……彭彭已经胀得好难受……出不来了哟……",
+      "english": "U-um... my tummy is so tight... it hurts...",
+      "origin": "project-original",
+      "basis": "wp-wrapped-long-1228 constipated last-stage timid/proud variants by species, age and temper; project-original wording, voiced"
+    },
+    {
+      "id": "reimu.adult.s_wrap_stuck_proud",
+      "species": "reimu",
+      "age": "adult",
+      "events": [
+        "wrap_stuck"
+      ],
+      "variant": "proud",
+      "japanese": "もう でない よ！ はやく ほどいて くれなきゃ くるしい んだ よ！",
+      "chinese": "出不来啦！快点解开呀，灵梦难受死了哟！",
+      "english": "It will not come out! Undo it fast, it hurts!",
+      "origin": "project-original",
+      "basis": "wp-wrapped-long-1228 constipated last-stage timid/proud variants by species, age and temper; project-original wording, voiced"
+    },
+    {
       "id": "marisa.adult.s_wrap_ask_timid",
       "species": "marisa",
       "age": "adult",
@@ -629587,6 +629615,34 @@
       "english": "My belly is all tight, ze... it just will not come out...",
       "origin": "project-original",
       "basis": "wp-wrapped-long-1228 wrapped too long, by species, age and temper; project-original wording, voiced"
+    },
+    {
+      "id": "marisa.adult.s_wrap_stuck_timid",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "wrap_stuck"
+      ],
+      "variant": "timid",
+      "japanese": "な、なあ……はら が かたくて つらい ん だぜ……ほどいて くれ……",
+      "chinese": "喂、喂……肚子硬得好难受贼……快帮我解开……",
+      "english": "H-hey... my belly is hard and hurts, ze... undo it...",
+      "origin": "project-original",
+      "basis": "wp-wrapped-long-1228 constipated last-stage timid/proud variants by species, age and temper; project-original wording, voiced"
+    },
+    {
+      "id": "marisa.adult.s_wrap_stuck_proud",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "wrap_stuck"
+      ],
+      "variant": "proud",
+      "japanese": "くそっ、つまっちまった ぜ！ さっさと ほどけ よ！",
+      "chinese": "可恶，堵住了贼！赶紧给我解开贼！",
+      "english": "Damn, it is stuck, ze! Undo this already!",
+      "origin": "project-original",
+      "basis": "wp-wrapped-long-1228 constipated last-stage timid/proud variants by species, age and temper; project-original wording, voiced"
     },
     {
       "id": "alice.adult.s_wrap_ask_timid",
@@ -629645,6 +629701,34 @@
       "basis": "wp-wrapped-long-1228 wrapped too long, by species, age and temper; project-original wording, voiced"
     },
     {
+      "id": "alice.adult.s_wrap_stuck_timid",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "wrap_stuck"
+      ],
+      "variant": "timid",
+      "japanese": "あ、あの……おなか が くるしくって……もう がまん でき ない の……",
+      "chinese": "那、那个……肚肚好难受……快忍不住了哇……",
+      "english": "U-um... my belly hurts... I cannot hold on much longer...",
+      "origin": "project-original",
+      "basis": "wp-wrapped-long-1228 constipated last-stage timid/proud variants by species, age and temper; project-original wording, voiced"
+    },
+    {
+      "id": "alice.adult.s_wrap_stuck_proud",
+      "species": "alice",
+      "age": "adult",
+      "events": [
+        "wrap_stuck"
+      ],
+      "variant": "proud",
+      "japanese": "もう むり わ！ こんな きゅうくつ なの いますぐ とりなさい！",
+      "chinese": "受不了了哇！这种紧巴巴的东西马上给我取下来！",
+      "english": "Enough! Take this tight thing off right now!",
+      "origin": "project-original",
+      "basis": "wp-wrapped-long-1228 constipated last-stage timid/proud variants by species, age and temper; project-original wording, voiced"
+    },
+    {
       "id": "patchouli.adult.s_wrap_ask_timid",
       "species": "patchouli",
       "age": "adult",
@@ -629701,6 +629785,34 @@
       "basis": "wp-wrapped-long-1228 wrapped too long, by species, age and temper; project-original wording, voiced"
     },
     {
+      "id": "patchouli.adult.s_wrap_stuck_timid",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "wrap_stuck"
+      ],
+      "variant": "timid",
+      "japanese": "むきゅぅ……おなか が かたくて……だれか たすけて ください わ……",
+      "chinese": "姆啾呜……肚子硬邦邦的……谁来帮帮帕秋莉哇……",
+      "english": "Mukyuu... my belly is hard... someone please help...",
+      "origin": "project-original",
+      "basis": "wp-wrapped-long-1228 constipated last-stage timid/proud variants by species, age and temper; project-original wording, voiced"
+    },
+    {
+      "id": "patchouli.adult.s_wrap_stuck_proud",
+      "species": "patchouli",
+      "age": "adult",
+      "events": [
+        "wrap_stuck"
+      ],
+      "variant": "proud",
+      "japanese": "むきゅっ！ もう げんかい わ！ はやく これ を はずして ね！",
+      "chinese": "姆啾！到极限了哇！快把这个解开哇！",
+      "english": "Mukyu! This is my limit! Take this off right now!",
+      "origin": "project-original",
+      "basis": "wp-wrapped-long-1228 constipated last-stage timid/proud variants by species, age and temper; project-original wording, voiced"
+    },
+    {
       "id": "chen.adult.s_wrap_ask_timid",
       "species": "chen",
       "age": "adult",
@@ -629755,6 +629867,34 @@
       "english": "Chen's tummy is hard and it hurts... I do not get it...",
       "origin": "project-original",
       "basis": "wp-wrapped-long-1228 wrapped too long, by species, age and temper; project-original wording, voiced"
+    },
+    {
+      "id": "chen.adult.s_wrap_stuck_timid",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "wrap_stuck"
+      ],
+      "variant": "timid",
+      "japanese": "あのね……ちぇん の ぽんぽん、かちかち で こわい よぉ……",
+      "chinese": "那个……橙的彭彭硬邦邦的，好害怕哟……",
+      "english": "Um... Chen's tummy is hard and scary...",
+      "origin": "project-original",
+      "basis": "wp-wrapped-long-1228 constipated last-stage timid/proud variants by species, age and temper; project-original wording, voiced"
+    },
+    {
+      "id": "chen.adult.s_wrap_stuck_proud",
+      "species": "chen",
+      "age": "adult",
+      "events": [
+        "wrap_stuck"
+      ],
+      "variant": "proud",
+      "japanese": "ぽんぽん いや だー！ はやく ほどいて よー！",
+      "chinese": "彭彭好难受啦！快点解开哟！",
+      "english": "Tummy hates this! Undo it fast!",
+      "origin": "project-original",
+      "basis": "wp-wrapped-long-1228 constipated last-stage timid/proud variants by species, age and temper; project-original wording, voiced"
     },
     {
       "id": "myon.miyo.adult.s_wrap_ask_timid",
@@ -629817,6 +629957,36 @@
       "basis": "wp-wrapped-long-1228 wrapped too long, by species, age and temper; project-original wording, voiced"
     },
     {
+      "id": "myon.miyo.adult.s_wrap_stuck_timid",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "miyo",
+      "events": [
+        "wrap_stuck"
+      ],
+      "variant": "timid",
+      "japanese": "あ、あの……おなか が ぱんぱん で……くるしい みょん……",
+      "chinese": "那、那个……肚子胀胀的……好难受咪呦……",
+      "english": "U-um... my belly is tight... it hurts, myon...",
+      "origin": "project-original",
+      "basis": "wp-wrapped-long-1228 constipated last-stage timid/proud variants by species, age and temper; project-original wording, voiced"
+    },
+    {
+      "id": "myon.miyo.adult.s_wrap_stuck_proud",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "miyo",
+      "events": [
+        "wrap_stuck"
+      ],
+      "variant": "proud",
+      "japanese": "もう つらい みょん！ いますぐ ほどいて ほしい みょん！",
+      "chinese": "好难受咪呦！马上帮妖梦解开咪呦！",
+      "english": "This hurts, myon! Undo it right now, myon!",
+      "origin": "project-original",
+      "basis": "wp-wrapped-long-1228 constipated last-stage timid/proud variants by species, age and temper; project-original wording, voiced"
+    },
+    {
       "id": "myon.kinbao.adult.s_wrap_ask_timid",
       "species": "myon",
       "age": "adult",
@@ -629877,6 +630047,36 @@
       "basis": "wp-wrapped-long-1228 wrapped too long, by species, age and temper; project-original wording, voiced"
     },
     {
+      "id": "myon.kinbao.adult.s_wrap_stuck_timid",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "kinbao",
+      "events": [
+        "wrap_stuck"
+      ],
+      "variant": "timid",
+      "japanese": "ちんぽ……はら が かたくて……たすけて くれぬ か……",
+      "chinese": "金寶……肚子硬得好难受……能不能帮帮我……",
+      "english": "Chinpo... my belly is hard... please help me...",
+      "origin": "project-original",
+      "basis": "wp-wrapped-long-1228 constipated last-stage timid/proud variants by species, age and temper; project-original wording, voiced"
+    },
+    {
+      "id": "myon.kinbao.adult.s_wrap_stuck_proud",
+      "species": "myon",
+      "age": "adult",
+      "quirk": "kinbao",
+      "events": [
+        "wrap_stuck"
+      ],
+      "variant": "proud",
+      "japanese": "ちんぽ！ つまって くるしい ぞ！ はやく ほどけ！",
+      "chinese": "金寶！堵得慌啊！快点解开哦！",
+      "english": "Chinpo! It is stuck and hurts, zo! Undo it!",
+      "origin": "project-original",
+      "basis": "wp-wrapped-long-1228 constipated last-stage timid/proud variants by species, age and temper; project-original wording, voiced"
+    },
+    {
       "id": "remilia.adult.s_wrap_ask_timid",
       "species": "remilia",
       "age": "adult",
@@ -629931,6 +630131,34 @@
       "english": "Uu... my belly is so tight I cannot fly...",
       "origin": "project-original",
       "basis": "wp-wrapped-long-1228 wrapped too long, by species, age and temper; project-original wording, voiced"
+    },
+    {
+      "id": "remilia.adult.s_wrap_stuck_timid",
+      "species": "remilia",
+      "age": "adult",
+      "events": [
+        "wrap_stuck"
+      ],
+      "variant": "timid",
+      "japanese": "あ、あの……おなか が はって……つらい のだ……",
+      "chinese": "那、那个……肚肚胀得好难受……咚……",
+      "english": "U-um... my belly is tight... it hurts...",
+      "origin": "project-original",
+      "basis": "wp-wrapped-long-1228 constipated last-stage timid/proud variants by species, age and temper; project-original wording, voiced"
+    },
+    {
+      "id": "remilia.adult.s_wrap_stuck_proud",
+      "species": "remilia",
+      "age": "adult",
+      "events": [
+        "wrap_stuck"
+      ],
+      "variant": "proud",
+      "japanese": "もう やだ のだ！ さっさと これ を ほどけ な のだ！",
+      "chinese": "不要这样了咚！快点把这个解开咚！",
+      "english": "Stop this! Undo it at once!",
+      "origin": "project-original",
+      "basis": "wp-wrapped-long-1228 constipated last-stage timid/proud variants by species, age and temper; project-original wording, voiced"
     },
     {
       "id": "flandre.adult.s_wrap_ask_timid",
@@ -629989,6 +630217,34 @@
       "basis": "wp-wrapped-long-1228 wrapped too long, by species, age and temper; project-original wording, voiced"
     },
     {
+      "id": "flandre.adult.s_wrap_stuck_timid",
+      "species": "flandre",
+      "age": "adult",
+      "events": [
+        "wrap_stuck"
+      ],
+      "variant": "timid",
+      "japanese": "あ、あのね……おなか が かたくて……いたい よぉ……",
+      "chinese": "那、那个……肚肚硬邦邦的……好痛呢……",
+      "english": "U-um... my tummy is hard... it hurts...",
+      "origin": "project-original",
+      "basis": "wp-wrapped-long-1228 constipated last-stage timid/proud variants by species, age and temper; project-original wording, voiced"
+    },
+    {
+      "id": "flandre.adult.s_wrap_stuck_proud",
+      "species": "flandre",
+      "age": "adult",
+      "events": [
+        "wrap_stuck"
+      ],
+      "variant": "proud",
+      "japanese": "いたい よー！ もう ほどいて よー！",
+      "chinese": "好痛呀！快点解开啦！",
+      "english": "It hurts! Undo it already!",
+      "origin": "project-original",
+      "basis": "wp-wrapped-long-1228 constipated last-stage timid/proud variants by species, age and temper; project-original wording, voiced"
+    },
+    {
       "id": "reimu.young.s_wrap_ask_timid",
       "species": "reimu",
       "age": "young",
@@ -630043,6 +630299,34 @@
       "english": "My tummy hurts... it will not come out...",
       "origin": "project-original",
       "basis": "wp-wrapped-long-1228 wrapped too long, by species, age and temper; project-original wording, voiced"
+    },
+    {
+      "id": "reimu.young.s_wrap_stuck_timid",
+      "species": "reimu",
+      "age": "young",
+      "events": [
+        "wrap_stuck"
+      ],
+      "variant": "timid",
+      "japanese": "あ、あの……ぽんぽん いちゃい の……うぇぇん……",
+      "chinese": "那、那个……彭彭痛痛的……呜哇……",
+      "english": "U-um... my tummy hurts... sniff...",
+      "origin": "project-original",
+      "basis": "wp-wrapped-long-1228 constipated last-stage timid/proud variants by species, age and temper; project-original wording, voiced"
+    },
+    {
+      "id": "reimu.young.s_wrap_stuck_proud",
+      "species": "reimu",
+      "age": "young",
+      "events": [
+        "wrap_stuck"
+      ],
+      "variant": "proud",
+      "japanese": "ぽんぽん ぱんぱん で いちゃい の！ ほどいて よぉ！",
+      "chinese": "彭彭胀胀的好痛惹！快解开哟！",
+      "english": "My tummy is tight and hurts! Undo it!",
+      "origin": "project-original",
+      "basis": "wp-wrapped-long-1228 constipated last-stage timid/proud variants by species, age and temper; project-original wording, voiced"
     },
     {
       "id": "marisa.young.s_wrap_ask_timid",
@@ -630101,6 +630385,34 @@
       "basis": "wp-wrapped-long-1228 wrapped too long, by species, age and temper; project-original wording, voiced"
     },
     {
+      "id": "marisa.young.s_wrap_stuck_timid",
+      "species": "marisa",
+      "age": "young",
+      "events": [
+        "wrap_stuck"
+      ],
+      "variant": "timid",
+      "japanese": "な、なあ……ぽんぽん かちかち なんだ ぜ……いたい ぜ……",
+      "chinese": "喂、喂……彭彭硬硬的杰……好痛杰……",
+      "english": "H-hey... my tummy is hard, ze... it hurts...",
+      "origin": "project-original",
+      "basis": "wp-wrapped-long-1228 constipated last-stage timid/proud variants by species, age and temper; project-original wording, voiced"
+    },
+    {
+      "id": "marisa.young.s_wrap_stuck_proud",
+      "species": "marisa",
+      "age": "young",
+      "events": [
+        "wrap_stuck"
+      ],
+      "variant": "proud",
+      "japanese": "いたい ぜー！ はやく ほどく んだ ぜー！",
+      "chinese": "好痛杰！快点解开杰！",
+      "english": "It hurts, ze! Undo it fast, ze!",
+      "origin": "project-original",
+      "basis": "wp-wrapped-long-1228 constipated last-stage timid/proud variants by species, age and temper; project-original wording, voiced"
+    },
+    {
       "id": "alice.young.s_wrap_ask_timid",
       "species": "alice",
       "age": "young",
@@ -630155,6 +630467,34 @@
       "english": "My tummy is puffed up and it hurts...",
       "origin": "project-original",
       "basis": "wp-wrapped-long-1228 wrapped too long, by species, age and temper; project-original wording, voiced"
+    },
+    {
+      "id": "alice.young.s_wrap_stuck_timid",
+      "species": "alice",
+      "age": "young",
+      "events": [
+        "wrap_stuck"
+      ],
+      "variant": "timid",
+      "japanese": "あのね……おなか、くるしい の……ほどいて ほしい わ……",
+      "chinese": "那个……肚肚好难受……帮帮爱丽丝哇……",
+      "english": "Um... my tummy hurts... please undo it...",
+      "origin": "project-original",
+      "basis": "wp-wrapped-long-1228 constipated last-stage timid/proud variants by species, age and temper; project-original wording, voiced"
+    },
+    {
+      "id": "alice.young.s_wrap_stuck_proud",
+      "species": "alice",
+      "age": "young",
+      "events": [
+        "wrap_stuck"
+      ],
+      "variant": "proud",
+      "japanese": "おなか いたい わ！ いますぐ ほどきなさい よ！",
+      "chinese": "肚肚好痛哇！马上给我解开哇！",
+      "english": "My tummy hurts! Undo it right now!",
+      "origin": "project-original",
+      "basis": "wp-wrapped-long-1228 constipated last-stage timid/proud variants by species, age and temper; project-original wording, voiced"
     },
     {
       "id": "patchouli.young.s_wrap_ask_timid",
@@ -630213,6 +630553,34 @@
       "basis": "wp-wrapped-long-1228 wrapped too long, by species, age and temper; project-original wording, voiced"
     },
     {
+      "id": "patchouli.young.s_wrap_stuck_timid",
+      "species": "patchouli",
+      "age": "young",
+      "events": [
+        "wrap_stuck"
+      ],
+      "variant": "timid",
+      "japanese": "むきゅ……ぽんぽん かちかち で……こわい わ……",
+      "chinese": "姆啾……彭彭硬邦邦的……好害怕哇……",
+      "english": "Mukyu... my tummy is hard... I am scared...",
+      "origin": "project-original",
+      "basis": "wp-wrapped-long-1228 constipated last-stage timid/proud variants by species, age and temper; project-original wording, voiced"
+    },
+    {
+      "id": "patchouli.young.s_wrap_stuck_proud",
+      "species": "patchouli",
+      "age": "young",
+      "events": [
+        "wrap_stuck"
+      ],
+      "variant": "proud",
+      "japanese": "むきゅー！ ぽんぽん くるしい わ！ はやく ほどいて ね！",
+      "chinese": "姆啾！彭彭好难受哇！快点解开哇！",
+      "english": "Mukyuu! My tummy hurts! Undo it quickly!",
+      "origin": "project-original",
+      "basis": "wp-wrapped-long-1228 constipated last-stage timid/proud variants by species, age and temper; project-original wording, voiced"
+    },
+    {
       "id": "chen.young.s_wrap_ask_timid",
       "species": "chen",
       "age": "young",
@@ -630267,6 +630635,34 @@
       "english": "My tummy is hard... I do not get it...",
       "origin": "project-original",
       "basis": "wp-wrapped-long-1228 wrapped too long, by species, age and temper; project-original wording, voiced"
+    },
+    {
+      "id": "chen.young.s_wrap_stuck_timid",
+      "species": "chen",
+      "age": "young",
+      "events": [
+        "wrap_stuck"
+      ],
+      "variant": "timid",
+      "japanese": "うぅ……ぽんぽん かたい の……たすけて よぉ……",
+      "chinese": "呜呜……彭彭硬硬的……帮帮橙哟……",
+      "english": "Uu... tummy is hard... help Chen...",
+      "origin": "project-original",
+      "basis": "wp-wrapped-long-1228 constipated last-stage timid/proud variants by species, age and temper; project-original wording, voiced"
+    },
+    {
+      "id": "chen.young.s_wrap_stuck_proud",
+      "species": "chen",
+      "age": "young",
+      "events": [
+        "wrap_stuck"
+      ],
+      "variant": "proud",
+      "japanese": "ぽんぽん いちゃい よー！ はやく ほどいて よー！",
+      "chinese": "彭彭痛痛惹哟！快点解开哟！",
+      "english": "Tummy hurts! Undo it fast!",
+      "origin": "project-original",
+      "basis": "wp-wrapped-long-1228 constipated last-stage timid/proud variants by species, age and temper; project-original wording, voiced"
     },
     {
       "id": "myon.miyo.young.s_wrap_ask_timid",
@@ -630329,6 +630725,36 @@
       "basis": "wp-wrapped-long-1228 wrapped too long, by species, age and temper; project-original wording, voiced"
     },
     {
+      "id": "myon.miyo.young.s_wrap_stuck_timid",
+      "species": "myon",
+      "age": "young",
+      "quirk": "miyo",
+      "events": [
+        "wrap_stuck"
+      ],
+      "variant": "timid",
+      "japanese": "あぅ……ぽんぽん おもくて……くるしい みょん……",
+      "chinese": "啊呜……彭彭沉沉的……好难受咪呦……",
+      "english": "Aw... my tummy is heavy... it hurts, myon...",
+      "origin": "project-original",
+      "basis": "wp-wrapped-long-1228 constipated last-stage timid/proud variants by species, age and temper; project-original wording, voiced"
+    },
+    {
+      "id": "myon.miyo.young.s_wrap_stuck_proud",
+      "species": "myon",
+      "age": "young",
+      "quirk": "miyo",
+      "events": [
+        "wrap_stuck"
+      ],
+      "variant": "proud",
+      "japanese": "くるしい みょん！ はやく ほどいて みょん！",
+      "chinese": "好难受咪呦！快点解开咪呦！",
+      "english": "It hurts, myon! Undo it fast, myon!",
+      "origin": "project-original",
+      "basis": "wp-wrapped-long-1228 constipated last-stage timid/proud variants by species, age and temper; project-original wording, voiced"
+    },
+    {
       "id": "myon.kinbao.young.s_wrap_ask_timid",
       "species": "myon",
       "age": "young",
@@ -630389,6 +630815,36 @@
       "basis": "wp-wrapped-long-1228 wrapped too long, by species, age and temper; project-original wording, voiced"
     },
     {
+      "id": "myon.kinbao.young.s_wrap_stuck_timid",
+      "species": "myon",
+      "age": "young",
+      "quirk": "kinbao",
+      "events": [
+        "wrap_stuck"
+      ],
+      "variant": "timid",
+      "japanese": "うぅ……ぽんぽん かたくて……つらい ぞ……",
+      "chinese": "呜呜……彭彭硬硬的……好难受哦……",
+      "english": "Uu... my tummy is hard... it hurts, zo...",
+      "origin": "project-original",
+      "basis": "wp-wrapped-long-1228 constipated last-stage timid/proud variants by species, age and temper; project-original wording, voiced"
+    },
+    {
+      "id": "myon.kinbao.young.s_wrap_stuck_proud",
+      "species": "myon",
+      "age": "young",
+      "quirk": "kinbao",
+      "events": [
+        "wrap_stuck"
+      ],
+      "variant": "proud",
+      "japanese": "くるしい ぞー！ はやく ほどいて くれ ぞ！",
+      "chinese": "好难受哦！快点解开哦！",
+      "english": "It hurts, zo! Undo it fast, zo!",
+      "origin": "project-original",
+      "basis": "wp-wrapped-long-1228 constipated last-stage timid/proud variants by species, age and temper; project-original wording, voiced"
+    },
+    {
       "id": "remilia.young.s_wrap_ask_timid",
       "species": "remilia",
       "age": "young",
@@ -630445,6 +630901,34 @@
       "basis": "wp-wrapped-long-1228 wrapped too long, by species, age and temper; project-original wording, voiced"
     },
     {
+      "id": "remilia.young.s_wrap_stuck_timid",
+      "species": "remilia",
+      "age": "young",
+      "events": [
+        "wrap_stuck"
+      ],
+      "variant": "timid",
+      "japanese": "うぅ……ぽんぽん ぱんぱん で……こわい のだ……",
+      "chinese": "呜呜……彭彭胀胀的……好害怕咚……",
+      "english": "Uu... my tummy is tight... I am scared...",
+      "origin": "project-original",
+      "basis": "wp-wrapped-long-1228 constipated last-stage timid/proud variants by species, age and temper; project-original wording, voiced"
+    },
+    {
+      "id": "remilia.young.s_wrap_stuck_proud",
+      "species": "remilia",
+      "age": "young",
+      "events": [
+        "wrap_stuck"
+      ],
+      "variant": "proud",
+      "japanese": "いたい のだ！ いますぐ ほどく のだ！",
+      "chinese": "好痛咚！马上给我解开咚！",
+      "english": "It hurts! Undo it right now!",
+      "origin": "project-original",
+      "basis": "wp-wrapped-long-1228 constipated last-stage timid/proud variants by species, age and temper; project-original wording, voiced"
+    },
+    {
       "id": "flandre.young.s_wrap_ask_timid",
       "species": "flandre",
       "age": "young",
@@ -630499,6 +630983,34 @@
       "english": "My tummy is hard... I do not want this any more...",
       "origin": "project-original",
       "basis": "wp-wrapped-long-1228 wrapped too long, by species, age and temper; project-original wording, voiced"
+    },
+    {
+      "id": "flandre.young.s_wrap_stuck_timid",
+      "species": "flandre",
+      "age": "young",
+      "events": [
+        "wrap_stuck"
+      ],
+      "variant": "timid",
+      "japanese": "あぅ……ぽんぽん かたくて……いたい よぉ……",
+      "chinese": "啊呜……肚肚硬硬的……好痛哦……",
+      "english": "Aw... my tummy is hard... it hurts...",
+      "origin": "project-original",
+      "basis": "wp-wrapped-long-1228 constipated last-stage timid/proud variants by species, age and temper; project-original wording, voiced"
+    },
+    {
+      "id": "flandre.young.s_wrap_stuck_proud",
+      "species": "flandre",
+      "age": "young",
+      "events": [
+        "wrap_stuck"
+      ],
+      "variant": "proud",
+      "japanese": "ぽんぽん いたい よー！ はやく ほどいて よー！",
+      "chinese": "彭彭好痛啦！快点解开啦！",
+      "english": "My tummy hurts! Undo it fast!",
+      "origin": "project-original",
+      "basis": "wp-wrapped-long-1228 constipated last-stage timid/proud variants by species, age and temper; project-original wording, voiced"
     },
     {
       "id": "reimu.adult.db_deibu_developed",

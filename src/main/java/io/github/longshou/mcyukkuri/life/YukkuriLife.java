@@ -1087,6 +1087,10 @@ public final class YukkuriLife {
     public double constitution() {
         return entity.profile().traits().might() / entity.profile().traits().fatigue() * (.9 + personality.selfControl() / 500.0);
     }
+    /** A new leaf or cloth wrap starts with no held-over strain. */
+    public void beginWrap() { wrapStrain.beginWrap(); }
+    /** Ends constipation when the child was already empty and not dry-constipated after care. */
+    public void releaseEmptyWrap() { if (toiletNeeds.bowel < WrapStrain.EMPTY && !dryConstipated()) wrapStrain.released(); }
     /** Someone unwrapped it to take it to its place: it goes now, on the ground there if there is nothing better. */
     public void takeToToilet() { takenToToiletUntil = level().getGameTime() + 600; replanNow(); }
     private boolean takenToToilet() { return level().getGameTime() < takenToToiletUntil; }
@@ -1099,15 +1103,21 @@ public final class YukkuriLife {
         else wrapStrain.open(20);
         if (!before && wrapStrain.stuck())
             GameplayLog.event(entity, "needs", "wrap stuck bowel={} constitution={}", toiletNeeds.bowel, constitution());
-        if (!wrapped && wrapStrain.stuck()) letGo();
+        if (!wrapped && wrapStrain.stuck()) {
+            if (toiletNeeds.bowel < WrapStrain.EMPTY && !dryConstipated() && !entity.leafSwaddle().caringParentActive()) {
+                wrapStrain.released();
+                GameplayLog.event(entity, "needs", "wrap let go bowel={}", toiletNeeds.bowel);
+            } else letGo();
+        }
         boolean awake = !isSleeping() && !entity.isPanicking();
         if (wrapped && awake && toiletNeeds.urine >= 100) {
-            // Nobody came: a full bladder wets the wrap by itself.
-            toiletNeeds.dischargeUrine(toiletNeeds.urine);
+            // Nobody came: a full bladder wets the wrap through the shared leak reaction (no ground puddle, no bare flow).
+            float released = dischargeUrine(toiletNeeds.urine);
+            relievedUrine();
             changeHygiene(-10);
-            entity.mind().wetLeak();
-            Performances.play(entity, "sad.leak", Facts.of("leak"));
-            GameplayLog.event(entity, "needs", "wrap wet hygiene={}", hygiene);
+            entity.mind().wetWrap(released);
+            GameplayLog.event(entity, "needs", "wrap wet caught_by={} amount={} hygiene={}",
+                    entity.pet().care().swaddled() ? "cloth" : "leaf", released, hygiene);
         }
         if (wrapStrain.stuck()) {
             entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 0, false, false, true));
@@ -1116,18 +1126,22 @@ public final class YukkuriLife {
         }
         if (wrapCallWait > 0) { wrapCallWait -= 20; return; }
         if (!awake) return;
-        // A pet in cloth calls its owner through its request (pet/PetRequests); everyone else calls out where it is.
-        boolean calls = wrapStrain.stuck() || wrapAsking() && !entity.pet().care().swaddled();
+        // A pet in cloth asks its nearby owner via its request card; everyone else calls out through shared hearing.
+        boolean inCloth = entity.pet().care().swaddled();
+        boolean ownerListening = inCloth && entity.pet().care().requests().ownerListening();
+        boolean calls = wrapAsking() && !inCloth || wrapStrain.stuck() && !ownerListening;
         if (!calls || !Performances.play(entity, wrapStrain.stuck() ? "sad.wrap_stuck" : "sad.need_care",
                 Facts.of(wrapStrain.stuck() ? "wrap_stuck" : "wrap_ask"))) return;
-        wrapCallWait = WrapStrain.askEvery(personality.temperament());
+        wrapCallWait = WrapStrain.askEvery(personality.temperament(), wrapStrain.stuck());
+        if (!inCloth) entity.family().wrapCall(wrapStrain.stuck(), WrapStrain.callVolume(personality.temperament(), wrapStrain.stuck()));
         GameplayLog.event(entity, "needs", "wrap call stuck={} bowel={} urine={} askAt={}", wrapStrain.stuck(),
                 toiletNeeds.bowel, toiletNeeds.urine, WrapStrain.askAt(personality.temperament()));
     }
     /** Unwrapped and able to: the stool held all that time comes out, and it is well again. */
     private void letGo() {
-        if (dryConstipated() || !entity.onGround() || entity.isPassenger() || entity.isInWaterOrBubble() || isSleeping() || mealTicks() > 0) return;
-        if (toiletNeeds.bowel >= 10) {
+        boolean canReleaseHere = entity.onGround() && !entity.isPassenger() && !entity.isInWaterOrBubble() && !isSleeping() && mealTicks() <= 0;
+        if (!WrapStrain.mayLetGo(wrappedUp(), wrapStrain.stuck(), dryConstipated(), entity.leafSwaddle().caringParentActive(), canReleaseHere)) return;
+        if (toiletNeeds.bowel >= WrapStrain.EMPTY) {
             if (!ToiletContact.drop(entity, ToiletContact.anus(entity, 0))) return;
             toiletNeeds.passStool(); personality.relieveFear();
             Performances.play(entity, "joy.toilet_relief", Facts.of("toilet_done"));
@@ -1145,18 +1159,26 @@ public final class YukkuriLife {
         var rear = ToiletContact.anus(entity, 0);
         if (rear == null) return false;
         if (!ToiletContact.drop(entity, rear)) return false;
-        toiletNeeds.passStool(); personality().relieveFear();
+        toiletNeeds.passStool(); personality().relieveFear(); wrapStrain.released();
         Performances.play(entity, "joy.toilet_relief", Facts.of("toilet_done"));
         return true;
     }
     /** Leaf swaddle (family/LeafSwaddle): one load goes into the closed wrap, with the same bowel and hygiene cost as a leak. */
     public void releaseIntoWrap() { leaked(); }
-    /** Leaf swaddle care: after the parent's verified rear contact the opened child drops one real load from its anus. */
+    /** Leaf swaddle care: after the parent's verified rear contact the opened child releases any ready stool and/or urine. */
     public boolean assistedRelease() {
-        if (!(entity.level() instanceof ServerLevel) || toiletNeeds.bowel < 10 || dryConstipated() || !entity.isAlive() || entity.isPanicking() || entity.isOnFire()
+        if (!(entity.level() instanceof ServerLevel) || !entity.isAlive() || entity.isPanicking() || entity.isOnFire()
                 || entity.isInWaterOrBubble() || isSleeping() || mealTicks() > 0 || wrappedUp()) return false;
-        if (!ToiletContact.drop(entity, ToiletContact.anus(entity, 0))) return false;
-        toiletNeeds.passStool(); personality.relieveFear(); wrapStrain.released();
+        boolean didStool = false, didUrine = false;
+        if (toiletNeeds.bowel >= WrapStrain.EMPTY && !dryConstipated() && ToiletContact.drop(entity, ToiletContact.anus(entity, 0))) {
+            toiletNeeds.passStool(); wrapStrain.released(); didStool = true;
+        }
+        if (toiletNeeds.urine >= WrapStrain.URINE_ASSIST && ToiletContact.urinate(entity, entity.blockPosition(), true, false)) {
+            toiletNeeds.dischargeUrine(toiletNeeds.urine); relievedUrine(); didUrine = true;
+        }
+        if (!didStool && !didUrine) return false;
+        if (toiletNeeds.bowel < WrapStrain.EMPTY && !dryConstipated()) wrapStrain.released();
+        personality.relieveFear();
         Performances.play(entity, "joy.toilet_relief", Facts.of("toilet_done"));
         return true;
     }
@@ -1169,7 +1191,7 @@ public final class YukkuriLife {
         var stool = ToiletContact.launch(entity, at, velocity);
         if (stool == null) return null;
         float before = toiletNeeds.bowel;
-        toiletNeeds.passStool(); personality.relieveFear();
+        toiletNeeds.passStool(); personality.relieveFear(); wrapStrain.released();
         Performances.play(entity, "joy.toilet_relief", Facts.of("toilet_done"));
         GameplayLog.event(entity, "needs", "relieved source=boat at={} bladder={} -> {}", GameplayLog.at(at), before, toiletNeeds.bowel);
         return stool;
@@ -2951,6 +2973,7 @@ public final class YukkuriLife {
                         float before = toiletNeeds.pressure(toiletKind);
                         if (ToiletContact.facilityContact(entity, targetBlock, toiletKind) && toiletNeeds.release(toiletKind,
                                 () -> care.relieve(DetachedItems.waste(entity)), () -> ToiletContact.urinate(entity, targetBlock, false, false))) {
+                            if (toiletKind == ToiletNeeds.Kind.STOOL) wrapStrain.released();
                             personality.relieveFear();
                             Performances.play(entity, "joy.toilet_relief", Facts.of("toilet_done"));
                             entity.pet().routineCompleted(Ability.TOILET);
@@ -2990,6 +3013,7 @@ public final class YukkuriLife {
                         if (toiletNeeds.release(toiletKind,
                                 () -> ToiletContact.drop(entity, ToiletContact.anus(entity, ToiletContact.DROP_TICKS), toiletPit ? toiletPitCell : null),
                                 () -> ToiletContact.urinate(entity, targetBlock, true, toiletAccident))) {
+                            if (toiletKind == ToiletNeeds.Kind.STOOL) wrapStrain.released();
                             personality.relieveFear();
                             GameplayLog.event(entity,"needs","relieved source={} at={} kind={} pressure={} -> {} accident={}",toiletPit?"pit":"ground",targetBlock,toiletKind,before,toiletNeeds.pressure(toiletKind),toiletAccident);
                             if (toiletAccident) {

@@ -31,6 +31,61 @@ class WrapStrainTest {
         assertEquals(0, strain.swelling(), 1e-6);
         strain.released();
         assertFalse(strain.stuck());
+        assertEquals(0, strain.strain(), 1e-6);
+    }
+
+    @Test void releaseAndNewWrapEndStrainAndLoadChecksFinite() {
+        var strain = new WrapStrain();
+        for (int i = 0; i < 100_000; i++) strain.wrapped(90, 1, 20);
+        assertTrue(strain.stuck());
+        assertEquals(1, strain.swelling(), 1e-6);
+        // Released: both stuck and strain end so rewrapping cannot instantly re-constipate and no bulge lingers.
+        strain.released();
+        assertFalse(strain.stuck());
+        assertEquals(0, strain.strain(), 1e-6);
+        assertEquals(0, strain.swelling(), 1e-6);
+        strain.wrapped(90, 1, 20);
+        assertFalse(strain.stuck(), "rewrapping right after relief must not stick immediately");
+
+        // Fresh wrap starts at nothing even if strain had built up earlier.
+        strain.load(1.6f, true);
+        strain.beginWrap();
+        assertFalse(strain.stuck());
+        assertEquals(0, strain.strain(), 1e-6);
+
+        // Corrupt non-finite saved values reset cleanly; finite values clamp to 0..2.
+        strain.load(Float.NaN, true);
+        assertEquals(0, strain.strain(), 1e-6);
+        assertFalse(strain.stuck());
+        strain.load(Float.POSITIVE_INFINITY, true);
+        assertEquals(0, strain.strain(), 1e-6);
+        assertFalse(strain.stuck());
+        strain.load(5.0f, true);
+        assertEquals(2.0f, strain.strain(), 1e-6);
+        assertTrue(strain.stuck());
+        strain.load(-1.0f, false);
+        assertEquals(0, strain.strain(), 1e-6);
+    }
+
+    @Test void letGoWaitsWhileWrappedOrCaregiverActive() {
+        assertFalse(WrapStrain.mayLetGo(true, true, false, false, true), "wrapped cannot let go");
+        assertFalse(WrapStrain.mayLetGo(false, true, false, true, true), "active caregiver owns release");
+        assertFalse(WrapStrain.mayLetGo(false, true, true, false, true), "dry constipation still blocks release");
+        assertFalse(WrapStrain.mayLetGo(false, true, false, false, false), "must be able to release here");
+        assertFalse(WrapStrain.mayLetGo(false, false, false, false, true), "not stuck");
+        assertTrue(WrapStrain.mayLetGo(false, true, false, false, true), "unattended unwrapped stuck body lets go");
+    }
+
+    @Test void assistCountsBladderAndRewrapCoolsWhenReasonRemains() {
+        assertTrue(WrapStrain.canAssist(50, 0, false), "stool alone");
+        assertTrue(WrapStrain.canAssist(0, 45, false), "bladder alone");
+        assertTrue(WrapStrain.canAssist(0, 45, true), "constipated body can still pee");
+        assertFalse(WrapStrain.canAssist(50, 10, true), "dry-constipated stool with low urine");
+        assertFalse(WrapStrain.canAssist(5, 39, false), "neither bowel nor bladder ready");
+
+        assertFalse(WrapStrain.coolAfterRewrap(0, false), "reason cleared after care");
+        assertTrue(WrapStrain.coolAfterRewrap(0, true), "uncleared urge cools down instead of looping");
+        assertTrue(WrapStrain.coolAfterRewrap(1, false), "soil left behind cools down instead of looping");
     }
 
     @Test void theLoudAskEarlyAndOftenTheTimidLateAndSeldom() {
@@ -38,6 +93,14 @@ class WrapStrainTest {
         var shy = new Temperament(60, 70, 15, 50, 80);
         assertTrue(WrapStrain.askAt(loud) < WrapStrain.askAt(shy));
         assertTrue(WrapStrain.askEvery(loud) < WrapStrain.askEvery(shy));
+        assertTrue(WrapStrain.askEvery(loud, true) < WrapStrain.askEvery(loud, false), "constipated calls more often");
+        assertTrue(WrapStrain.askEvery(shy, true) < WrapStrain.askEvery(shy, false));
+        assertTrue(WrapStrain.askEvery(loud, true) >= 100, "never every second");
+        assertTrue(WrapStrain.petToiletRepeatDelay(loud, true) < WrapStrain.petToiletRepeatDelay(loud, false));
+        assertTrue(WrapStrain.petToiletRepeatDelay(loud, true) < WrapStrain.petToiletRepeatDelay(shy, true));
+        assertTrue(WrapStrain.petToiletRepeatDelay(loud, true) > 1200, "never spams inside request lifetime");
+        assertTrue(WrapStrain.callVolume(loud, false) > WrapStrain.callVolume(shy, false));
+        assertTrue(WrapStrain.callVolume(shy, true) > WrapStrain.callVolume(shy, false));
         assertTrue(WrapStrain.askAt(loud) >= 40 && WrapStrain.askAt(shy) <= 85);
     }
 }

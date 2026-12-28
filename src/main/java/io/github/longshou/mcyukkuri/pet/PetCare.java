@@ -96,6 +96,7 @@ public final class PetCare {
                 : animal.isInWaterOrBubble() || animal.isOnFire() || animal.isPanicking() ? "not_calm" : null;
         if (why != null) { say(player, "swaddle.refuse." + why); return false; }
         swaddle = true; swaddleStyle = SwaddleStyle.of(stack); wearOwner = player.getUUID(); swaddleClock = 0;
+        animal.life().beginWrap();
         swaddleOnAt = animal.level().getGameTime(); swaddlePeerAt = swaddleOnAt + 120;
         swaddleShrinks = 0; swaddleWrapId++; swaddleShownPeers.clear(); swaddleUnnoticed = false;
         syncWear();
