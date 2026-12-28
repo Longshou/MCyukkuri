@@ -1,0 +1,299 @@
+"""Unit tests for scripts/wild_review.py (act cutting, wholeness, 5 new rules, cards, summary cap)."""
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+sys.dont_write_bytecode = True
+HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+
+import wild_review as wr
+
+U1 = '11111111-1111-1111-1111-111111111111'
+U2 = '22222222-2222-2222-2222-222222222222'
+
+
+def _make_run(*, tier='light-trace', end_tick=1000, actors=None, events=None, poses=None,
+              clips=None, faces=None, perfs=None, speeches=None, people=None, courses=None,
+              existing_hits=None):
+    if actors is None:
+        actors = {
+            U1: dict(uuid=U1, species='marisa', form='marisa', stage='adult',
+                     traits=dict(intelligence=50, friendliness=60, boldness=70, attachment=50, self_control=40),
+                     name='marisa', first=0, last=end_tick, died=None, out=None, yukkuri=True),
+            U2: dict(uuid=U2, species='reimu', form='reimu', stage='baby',
+                     traits=dict(intelligence=50, friendliness=70, boldness=40, attachment=80, self_control=60),
+                     name='reimu', first=0, last=end_tick, died=None, out=None, yukkuri=True),
+        }
+    return dict(
+        source='mem', label='test_run', tier=tier,
+        start_tick=0, end_tick=end_tick, days=max(end_tick / 24000.0, 0.01), head_days=0.05,
+        actors=actors, events=events or [], poses=poses or {}, clips=clips or {}, faces=faces or {},
+        perfs=perfs or [], speeches=speeches or [], people=people or {}, courses=courses or {},
+        existing_hits=existing_hits or [], never_report=None, missing_signals=[], clip_transitions=0,
+    )
+
+
+def _pose(t, x=0.0, y=64.0, z=0.0, by=0.0, scale=1.0, sleeping=False, nut=60.0, en=80.0, wet=0.0, hp=10.0, seen=()):
+    return dict(t=t, p=(x, y, z), by=by, hy=by, yaw=by, scale=scale, hold=None,
+                need=dict(nut=nut, en=en, wet=wet), hp=hp, sleeping=sleeping, seen=tuple(seen),
+                person=None, behavior='idle', drive_why=None, att='free', veh=None, animation=None, face=None)
+
+
+class WildReviewTests(unittest.TestCase):
+    def test_cut_drive_whole_and_broken_and_missing_end(self):
+        events = [
+            dict(t=80, u=U1, cat='threat', pos=(0, 64, 0), msg='hungry warning nut=10'),
+            dict(t=100, u=U1, cat='family', pos=(0, 64, 0), msg='drive evaluated gameTime=100 from=null to=forage:graze top=[graze:70]'),
+            dict(t=160, u=U1, cat='family', pos=(0, 64, 0), msg='drive ended key=forage:graze reason=done held=60'),
+            dict(t=200, u=U1, cat='family', pos=(0, 64, 0), msg='drive evaluated gameTime=200 from=null to=aquatic:come_ashore top=[come_ashore:90]'),
+            dict(t=240, u=U1, cat='action', pos=(0, 64, 0), msg='refused id=paddle owner=come_ashore reason=EXHAUSTED'),
+            dict(t=250, u=U1, cat='family', pos=(0, 64, 0), msg='drive ended key=aquatic:come_ashore reason=EXHAUSTED held=50'),
+            dict(t=300, u=U1, cat='family', pos=(0, 64, 0), msg='drive evaluated gameTime=300 from=null to=family:child_search top=[child_search:60]'),
+            # Inside tail grace (end_tick=1000, start=950): must NOT be flagged missing_end.
+            dict(t=950, u=U1, cat='family', pos=(0, 64, 0), msg='drive evaluated gameTime=950 from=null to=roam:wander top=[wander:10]'),
+        ]
+        occs = wr.cut_occurrences(_make_run(events=events))
+        by_key = {o['key']: o for o in occs}
+        self.assertEqual(by_key['drive:forage:graze']['status'], 'whole')
+        self.assertEqual(by_key['drive:forage:graze']['cause_tick'], 80)
+        self.assertEqual(by_key['drive:forage:graze']['end_tick'], 160)
+        self.assertEqual(by_key['drive:aquatic:come_ashore']['status'], 'broken')
+        self.assertEqual(by_key['drive:aquatic:come_ashore']['broken_reason'], 'EXHAUSTED')
+        self.assertEqual(by_key['drive:family:child_search']['broken_reason'], 'missing_end')
+        self.assertTrue(any(h['rule'] == 'missing_end' for h in by_key['drive:family:child_search']['hits']))
+        self.assertEqual(by_key['drive:roam:wander']['broken_reason'], '')
+        self.assertEqual(by_key['drive:roam:wander']['status'], 'whole')
+
+    def test_cut_pair_greet_missing_answer_vs_answered_vs_sleeping(self):
+        # Unanswered greet -> broken missing_partner_answer.
+        run_silent = _make_run(
+            events=[dict(t=100, u=U1, cat='social', pos=(0, 64, 0), msg=f'greet from={U2}')],
+            poses={U1: [_pose(100, 0, 64, 0, by=0)], U2: [_pose(100, 0, 64, 4, by=180)]},
+        )
+        o_silent = [o for o in wr.cut_occurrences(run_silent) if o['key'] == 'pair:greet'][0]
+        self.assertEqual(o_silent['broken_reason'], 'missing_end')
+        self.assertFalse(o_silent['partner_answered'])
+        self.assertTrue(any(h['rule'] == 'missing_partner_answer' for h in o_silent['hits']))
+
+        # Answered greet logged on partner -> whole.
+        run_ans = _make_run(
+            events=[
+                dict(t=100, u=U1, cat='social', pos=(0, 64, 0), msg=f'greet from={U2}'),
+                dict(t=120, u=U2, cat='social', pos=(0, 64, 4), msg=f'greet answer from={U1}'),
+            ],
+            faces={U2: [dict(t=115, face='open_smile', src='fs', id='greet', want=None)]},
+            poses={U1: [_pose(100, 0, 64, 0, by=0)], U2: [_pose(100, 0, 64, 4, by=180)]},
+        )
+        o_ans = [o for o in wr.cut_occurrences(run_ans) if o['key'] == 'pair:greet'][0]
+        self.assertEqual(o_ans['status'], 'whole')
+        self.assertTrue(o_ans['partner_answered'])
+
+        # Sleeping partner -> exempt from missing_partner_answer.
+        run_sleep = _make_run(
+            events=[dict(t=100, u=U1, cat='social', pos=(0, 64, 0), msg=f'greet from={U2}')],
+            poses={U1: [_pose(100, 0, 64, 0, by=0)], U2: [_pose(100, 0, 64, 4, by=180, sleeping=True)]},
+        )
+        o_sleep = [o for o in wr.cut_occurrences(run_sleep) if o['key'] == 'pair:greet'][0]
+        self.assertFalse(any(h['rule'] == 'missing_partner_answer' for h in o_sleep['hits']))
+
+    def test_turned_away_sustained_and_snap_and_stacked_exempt(self):
+        # Partner sits at +z (bearing=0). Actor faces -z (by=180 -> err=180 deg) for 30t -> hit.
+        run_away = _make_run(
+            events=[dict(t=100, u=U1, cat='social', pos=(0, 64, 0), msg=f'greet from={U2}'),
+                    dict(t=140, u=U1, cat='social', pos=(0, 64, 0), msg=f'greet answer from={U2}')],
+            poses={
+                U1: [_pose(100, 0, 64, 0, by=180), _pose(115, 0, 64, 0, by=180), _pose(130, 0, 64, 0, by=180)],
+                U2: [_pose(100, 0, 64, 3, by=0)],
+            },
+            faces={U2: [dict(t=110, face='open_smile', src='fs', id='g', want=None)]},
+        )
+        o_away = [o for o in wr.cut_occurrences(run_away) if o['key'] == 'pair:greet'][0]
+        self.assertTrue(any(h['rule'] == 'turned_away' for h in o_away['hits']))
+
+        # Stacked / carried distance (<0.35m) -> must NOT hit turned_away.
+        run_stack = _make_run(
+            events=[dict(t=100, u=U1, cat='social', pos=(0, 64, 0), msg=f'greet from={U2}'),
+                    dict(t=140, u=U1, cat='social', pos=(0, 64, 0), msg=f'greet answer from={U2}')],
+            poses={
+                U1: [_pose(100, 0, 64, 0, by=180), _pose(130, 0, 64, 0, by=180)],
+                U2: [_pose(100, 0.1, 64.5, 0.1, by=0)],
+            },
+            faces={U2: [dict(t=110, face='open_smile', src='fs', id='g', want=None)]},
+        )
+        o_stack = [o for o in wr.cut_occurrences(run_stack) if o['key'] == 'pair:greet'][0]
+        self.assertFalse(any(h['rule'] == 'turned_away' for h in o_stack['hits']))
+
+        # Abrupt snap turn (>=105 deg in <=15t) near partner (<=2.0m) -> hit.
+        run_snap = _make_run(
+            events=[dict(t=100, u=U1, cat='social', pos=(0, 64, 0), msg=f'greet from={U2}'),
+                    dict(t=140, u=U1, cat='social', pos=(0, 64, 0), msg=f'greet answer from={U2}')],
+            poses={
+                U1: [_pose(100, 0, 64, 0, by=0), _pose(108, 0, 64, 0, by=135)],
+                U2: [_pose(100, 0, 64, 1.5, by=180)],
+            },
+            faces={U2: [dict(t=110, face='open_smile', src='fs', id='g', want=None)]},
+        )
+        o_snap = [o for o in wr.cut_occurrences(run_snap) if o['key'] == 'pair:greet'][0]
+        self.assertTrue(any(h['rule'] == 'turned_away' and 'snap turn' in h['evidence'][0] for h in o_snap['hits']))
+
+    def test_contact_without_target_uses_real_markers(self):
+        # lunge_ram impact marker is 0.52s (~10t). Far partner (8m) and no struck event -> hit!
+        run_air = _make_run(
+            perfs=[dict(t=100, u=U1, sem='anger.contest', row='anger_puff_angry_short', shown=True, face='angry', tone='', line='', facts={}, at=[])],
+            clips={U1: [dict(t=100, clip='lunge_ram', src='ch')]},
+            poses={U1: [_pose(100, 0, 64, 0), _pose(110, 0, 64, 0)], U2: [_pose(100, 8, 64, 0), _pose(110, 8, 64, 0)]},
+        )
+        o_air = wr.cut_occurrences(run_air)[0]
+        self.assertTrue(any(h['rule'] == 'contact_without_target' for h in o_air['hits']))
+
+        # With confirming struck event -> NOT flagged.
+        run_hit = _make_run(
+            perfs=[dict(t=100, u=U1, sem='anger.contest', row='anger_puff_angry_short', shown=True, face='angry', tone='', line='', facts={}, at=[])],
+            clips={U1: [dict(t=100, clip='lunge_ram', src='ch')]},
+            events=[dict(t=111, u=U1, cat='threat', pos=(0, 64, 0), msg=f'struck target={U2} loss=1.0')],
+            poses={U1: [_pose(100, 0, 64, 0)], U2: [_pose(100, 1.0, 64, 0)]},
+        )
+        o_hit = wr.cut_occurrences(run_hit)[0]
+        self.assertFalse(any(h['rule'] == 'contact_without_target' for h in o_hit['hits']))
+
+    def test_line_mismatch_row_polarity_and_setting_invariants(self):
+        run = _make_run(
+            perfs=[dict(t=100, u=U1, sem='sad.wait_child', row='joy_idle_fond_look_medium', shown=True, face='fond_look', tone='', line='wait_family', facts={}, at=[])],
+            speeches=[
+                dict(t=105, u=U1, end_t=150, event='greet_shy', line_id='x', key='k', shown='怪害羞的', voice_tier='adult'),
+                dict(t=120, u=U1, end_t=160, event='airborne', line_id='y', key='k2', shown='好害怕要掉下去啦', voice_tier='adult'),
+            ],
+        )
+        occ = wr.cut_occurrences(run)[0]
+        lm = [h for h in occ['hits'] if h['rule'] == 'line_mismatch']
+        self.assertGreaterEqual(len(lm), 3)
+
+    def test_card_pick_three_and_summary_line_cap(self):
+        perfs = [
+            dict(t=100 + i * 100, u=U1, sem='joy.food_received', row='joy_eat_open_smile_short',
+                 shown=(i != 3), face='open_smile', tone='welcoming', line='', facts={}, at=[])
+            for i in range(6)
+        ]
+        poses = {U1: [_pose(100 + i * 100, 0, 64, 0, by=10, nut=40 + i) for i in range(6)]}
+        run = _make_run(perfs=perfs, poses=poses)
+        occs = wr.cut_occurrences(run)
+        self.assertEqual(len(occs), 6)
+        card = occs[0]['card']
+        for key in ('who', 'before', 'timeline', 'end', 'hits', 'status', 'span'):
+            self.assertIn(key, card)
+        self.assertIn('traits:', card['who'])
+        self.assertIn('nut=', card['who'])
+        picked = wr.pick_three(occs)
+        self.assertEqual(len(picked), 3)
+        self.assertEqual(picked[0][0], 'typical')
+        self.assertTrue(any(o['broken_reason'] == 'not_shown' for _, o in picked))
+
+        # Summary markdown must never exceed 60 lines even with many kinds.
+        kinds = wr.summarize_kinds([run], [(0, o) for o in occs])
+        for k in kinds:
+            k['samples'] = [dict(tag=t, strip=None, card=o['card']) for t, _, o in k['samples']]
+        rep = dict(
+            elapsed_s=0.1, runs=[dict(label='r', tier='light-trace', days=1.0, head_days=2.0, occs=6, missing_signals=[])],
+            tiers={'light-trace': 1}, total_days=1.0, total_head_days=2.0, total_occs=6,
+            whole=5, broken=1, suspicious=0, missing_signals=[], rule_totals={'missing_end': 1},
+            kinds=kinds * 20, never=wr.aggregate_never([run]),
+        )
+        md = wr.render_summary_md(rep)
+        self.assertLessEqual(len(md.splitlines()), 60)
+
+    def test_discover_inputs_pairs_notrace_with_trace_gz(self):
+        import ast
+        import gzip
+        import colab_pool
+        tree = ast.parse(colab_pool.REMOTE_JOB_RUNNER)
+        fn_node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'split_trace_and_gz')
+        ns: dict = {}
+        exec(compile(ast.Module(body=[fn_node], type_ignores=[]), 'REMOTE_JOB_RUNNER', 'exec'), ns)
+        split_fn = ns['split_trace_and_gz']
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            raw = root / 'raw.log'
+            trace_line = '[trace] ' + json.dumps({
+                'v': 1, 'run': 'r1', 'seq': 1, 't': 100, 'dim': 'minecraft:overworld', 'win': 'wild',
+                'u': U1, 'k': 'pr', 'src': 'server', 'species': 'marisa', 'form': 'marisa', 'stage': 'adult',
+                'traits': {'intelligence': 50, 'friendliness': 60, 'boldness': 70, 'attachment': 50, 'self_control': 40},
+            })
+            st_line = '[trace] ' + json.dumps({
+                'v': 1, 'run': 'r1', 'seq': 2, 't': 100, 'dim': 'minecraft:overworld', 'win': 'wild',
+                'u': U1, 'k': 'st', 'src': 'server',
+                'st': {'p': [1.0, 64.0, 2.0], 'by': 45.0, 'scale': 1.0, 'hp': 10.0, 'need': {'nut': 60, 'en': 80, 'wet': 0}},
+            })
+            ch_line = '[trace] ' + json.dumps({
+                'v': 1, 'run': 'r1', 'seq': 3, 't': 102, 'dim': 'minecraft:overworld', 'win': 'wild',
+                'u': U1, 'k': 'ch', 'src': 'server', 'key': 'behavior.animation', 'a': 'idle', 'b': 'hop',
+            })
+            ev_line = f'[00:00:05] [Server thread/INFO]: [family] Marisa #1 uuid={U1} t=100 dim=minecraft:overworld pos=1, 64, 2 drive evaluated gameTime=100 from=null to=forage:graze top=[graze:70]'
+            end_line = f'[00:00:08] [Server thread/INFO]: [family] Marisa #1 uuid={U1} t=160 dim=minecraft:overworld pos=1, 64, 2 drive ended key=forage:graze reason=done held=60'
+            raw.write_text('\n'.join([trace_line, st_line, ch_line, ev_line, end_line]) + '\n', encoding='utf-8')
+            failed = root / 'failed'
+            plain = failed / 'life_pond-1.notrace.log'
+            gz = failed / 'life_pond-1.trace.log.gz'
+            split_fn(raw, plain, gz, ('[trace]',))
+            raw.unlink()
+            self.assertNotIn('[trace]', plain.read_text(encoding='utf-8'))
+            self.assertIn('drive evaluated', plain.read_text(encoding='utf-8'))
+            with gzip.open(gz, 'rt', encoding='utf-8') as fh:
+                gz_text = fh.read()
+            self.assertEqual(gz_text.count('[trace]'), 3)
+            items = wr.discover_inputs([root])
+            self.assertEqual(len(items), 1)
+            self.assertEqual(items[0]['path'], plain.resolve())
+            self.assertEqual(items[0]['extra_trace'], gz.resolve())
+            run = wr.load_log_run(items[0]['path'], items[0]['checks_dir'], extra_trace=items[0]['extra_trace'])
+            self.assertEqual(run['tier'], 'light-trace')
+            self.assertEqual(run['clip_transitions'], 1)
+            self.assertEqual(run['poses'][U1][0]['by'], 45.0)
+            self.assertEqual(run['actors'][U1]['traits']['boldness'], 70)
+            self.assertEqual(len(run['events']), 2)
+
+    def test_discover_inputs_prefers_full_over_notrace(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / 'failed').mkdir()
+            (root / 'failed' / 'life_pond-2.notrace.log').write_text('', encoding='utf-8')
+            full = root / 'failed' / 'life_pond-2.log'
+            full.write_text('', encoding='utf-8')
+            items = wr.discover_inputs([root])
+            self.assertEqual(len(items), 1)
+            self.assertEqual(items[0]['path'], full.resolve())
+
+    def test_light_trace_log_end_to_end(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / 'playtest.log'
+            lines = [
+                '[trace] ' + json.dumps({'v': 1, 'run': 'r1', 'seq': 1, 't': 100, 'dim': 'minecraft:overworld', 'win': 'wild', 'u': U1, 'k': 'pr', 'src': 'server',
+                                        'species': 'marisa', 'form': 'marisa', 'stage': 'adult',
+                                        'traits': {'intelligence': 55, 'friendliness': 40, 'boldness': 80, 'attachment': 50, 'self_control': 30}}),
+                '[trace] ' + json.dumps({'v': 1, 'run': 'r1', 'seq': 2, 't': 100, 'dim': 'minecraft:overworld', 'win': 'wild', 'u': U1, 'k': 'st', 'src': 'server',
+                                        'st': {'p': [0.0, 64.0, 0.0], 'by': 0.0, 'scale': 1.0, 'hp': 10.0, 'need': {'nut': 50, 'en': 70, 'wet': 0}, 'att': {'kind': 'free'}, 'hold': {'mouth': []}}}),
+                '[trace] ' + json.dumps({'v': 1, 'run': 'r1', 'seq': 3, 't': 102, 'dim': 'minecraft:overworld', 'win': 'wild', 'u': U1, 'k': 'ch', 'src': 'server',
+                                        'key': 'behavior.animation', 'a': 'idle', 'b': 'lunge_ram'}),
+                '[trace] ' + json.dumps({'v': 1, 'run': 'r1', 'seq': 4, 't': 102, 'dim': 'minecraft:overworld', 'win': 'wild', 'u': U1, 'k': 'fs', 'src': 'server',
+                                        'from': 'row', 'id': 'anger_puff_angry_short', 'face': 'angry'}),
+                '[trace] ' + json.dumps({'v': 1, 'run': 'r1', 'seq': 5, 't': 102, 'dim': 'minecraft:overworld', 'win': 'wild', 'u': U1, 'k': 'pf', 'src': 'server',
+                                        'sem': 'anger.contest', 'row': 'anger_puff_angry_short', 'shown': True, 'facts': {}, 'at': []}),
+                '[trace] ' + json.dumps({'v': 1, 'run': 'r1', 'seq': 6, 't': 140, 'dim': 'minecraft:overworld', 'win': 'wild', 'u': U1, 'k': 'st', 'src': 'server',
+                                        'st': {'p': [0.0, 64.0, 0.0], 'by': 0.0}}),
+            ]
+            log.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+            out = Path(td) / 'out'
+            rep = wr.run_review([log], out, no_strips=True)
+            self.assertEqual(rep['tiers'], {'light-trace': 1})
+            self.assertEqual(rep['runs'][0]['clip_transitions'], 1)
+            self.assertTrue((out / 'index.html').is_file())
+            self.assertTrue((out / 'summary.md').is_file())
+            self.assertTrue(any(k['key'] == 'row:anger_puff_angry_short' for k in rep['kinds']))
+            self.assertEqual(rep['rule_totals'].get('contact_without_target'), 1)
+
+
+if __name__ == '__main__':
+    unittest.main()

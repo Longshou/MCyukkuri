@@ -1041,6 +1041,20 @@ def strip_trace(src, dst, rows=('[trace]',)):
                 fout.write(line)
 
 
+def split_trace_and_gz(src, notrace_dst, trace_gz_dst, rows=('[trace]',)):
+    """Split a long-run log in one pass: plain events without `[trace]`, plus gzipped `[trace]` rows beside it."""
+    import gzip
+    notrace_dst.parent.mkdir(parents=True, exist_ok=True)
+    with src.open('r', encoding='utf-8', errors='replace') as fin, \
+            notrace_dst.open('w', encoding='utf-8') as f_plain, \
+            gzip.open(trace_gz_dst, 'wt', encoding='utf-8', compresslevel=6) as f_gz:
+        for line in fin:
+            if any(row in line for row in rows):
+                f_gz.write(line)
+            else:
+                f_plain.write(line)
+
+
 def extract_client_gl_lines(cap_dir):
     found = []
     pat = re.compile(r'(Backend library|\bGL version\b|\bOpenGL\b|\bNVIDIA\b|\bllvmpipe\b|\bGLX\b|\bEGL\b|\bVirtualGL\b|Created: \d+x\d+|\bGL_RENDERER\b|\bRenderSystem\b)', re.I)
@@ -1344,8 +1358,14 @@ def run_smoke_job(job, job_dir, tree, actual, timing):
                 log_path = Path(run_entry['log'])
                 if log_path.is_file():
                     dst_log = stage / 'failed' / f'{run_entry["scene"]}-{run_entry["index"]}.notrace.log'
-                    strip_trace(log_path, dst_log, ('[trace]', '[move]', '[layout]', ' travel at=') if as_played else ('[trace]',))
-                    failed_files.append(dst_log.relative_to(stage).as_posix())
+                    if long_run:
+                        dst_gz = stage / 'failed' / f'{run_entry["scene"]}-{run_entry["index"]}.trace.log.gz'
+                        split_trace_and_gz(log_path, dst_log, dst_gz, ('[trace]',))
+                        failed_files.append(dst_log.relative_to(stage).as_posix())
+                        failed_files.append(dst_gz.relative_to(stage).as_posix())
+                    else:
+                        strip_trace(log_path, dst_log, ('[trace]', '[move]', '[layout]', ' travel at=') if as_played else ('[trace]',))
+                        failed_files.append(dst_log.relative_to(stage).as_posix())
                 readout = log_path.with_suffix('.readout.txt')
                 if readout.is_file() and readout.stat().st_size > 0:
                     dst_r = stage / 'failed' / readout.name
