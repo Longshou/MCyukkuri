@@ -53,7 +53,9 @@ class EgressGoalTest {
         assertTrue(EgressPolicy.canCall(EgressPolicy.MAX_CALLS_WITHOUT_WAY - 1));
         assertFalse(EgressPolicy.canCall(EgressPolicy.MAX_CALLS_WITHOUT_WAY));
         assertFalse(EgressPolicy.crossPit(40f, false));
-        assertTrue(EgressPolicy.crossPit(25f, false));
-        assertTrue(EgressPolicy.crossPit(40f, true));
+        assertFalse(EgressPolicy.crossPit(40f, true));
+        assertFalse(EgressPolicy.crossPit(25f, false));
+        assertTrue(EgressPolicy.crossPit(25f, true));
+        assertTrue(EgressPolicy.crossPit(10f, false));
     }
 }

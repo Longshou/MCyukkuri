@@ -26,7 +26,7 @@ final class MooredRest {
         boolean skipHunger = strandedHunger || body.life().energy() <= 0;
         BooleanSupplier ready = () -> Waters.restable(hat) && body.life().readyForCarrierRest(skipHunger);
         if (ready.getAsBoolean()) {
-            body.life().askCarrierRest(skipHunger);
+            body.life().askCarrierRest(strandedHunger);
             GameplayLog.event(body, "aquatic", "{} asked {}hat={} at={} energy={}", id, detail, hat.getUUID(), GameplayLog.at(hat.position()),
                     Math.round(body.life().energy()));
             return List.of(() -> new Step.Wait(asked, 40, Behaviors.BOAT_DRIFT));

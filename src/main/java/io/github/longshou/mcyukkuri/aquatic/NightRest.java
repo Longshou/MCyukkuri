@@ -61,7 +61,7 @@ final class NightRest implements Intent {
             }
             if (berth == null && !Waters.restable(hat)) return null;
         }
-        return MooredRest.steps(body, hat, body.life().energy() <= 0, "night_rest", "captain=" + captain + " ", deadline(), this::satisfied);
+        return MooredRest.steps(body, hat, false, "night_rest", "captain=" + captain + " ", deadline(), this::satisfied);
     }
 
     @Override public void ended(IntentRunner.Result result) {

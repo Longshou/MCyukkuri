@@ -357,7 +357,7 @@ public final class YukkuriLife {
                 && !entity.isPanicking() && !entity.isCommandPlaying() && !entity.operations().active()
                 && !entity.family().awaitingLanding() && !entity.family().laboring() && !entity.family().birthDuty()
                 && !entity.isOnFire() && !entity.isInWaterOrBubble() && !hotFloor.active() && !entity.body().dying()
-                && (!rainOnBody() || carrier && energy <= 0) && !temperature.unsafeSleep() && !(inStorm() && !fatigueActive() && (carrier || energy > 0));
+                && (!rainOnBody() || SleepWakeMath.carrierRainSleepAllowed(carrier, fatigueActive(), energy)) && !temperature.unsafeSleep() && !(inStorm() && !fatigueActive() && (carrier || energy > 0));
     }
     /** A nap is leisure: a body that really needs food stays awake to eat it; only a full sleep at energy 0 still starts.
      *  A body still walking to or resting at a warmth refuge does not nap over it: it warms first and the refuge hands it over to sleep. */
@@ -440,12 +440,12 @@ public final class YukkuriLife {
         // A full sleep at energy 0 ends by the same decisions as the ordinary life sleep: a real need ends it at once, and at the
         // body's own sleep time it goes on until that time is over instead of ending at its full length.
         // A spent carrier rest started in rain wakes as soon as enough strength returns to dash for cover or shore.
-        if (carrierRest && rainOnBody() && energy >= io.github.longshou.mcyukkuri.aquatic.WaterHome.RAIN_ESCAPE_ENERGY) {
+        if (carrierRest && rainOnBody() && energy >= SleepWakeMath.RAIN_ESCAPE_ENERGY) {
             stopFatigueRest("rain");
             return;
         }
         String need = fatigueTicks % 20 == 0 ? needWakeCause() : null;
-        if (carrierRestStranded && "hunger".equals(need)) need = null;
+        if (carrierRest && "hunger".equals(need) && (carrierRestStranded || sleepStartEnergy <= 0 && energy < SleepWakeMath.RAIN_ESCAPE_ENERGY)) need = null;
         if (need != null) stopFatigueRest(need);
         else if (fatigueTicks > fatigueLength && !sleepsOn()) stopFatigueRest("rested");
     }
@@ -492,7 +492,7 @@ public final class YukkuriLife {
         var cause = "damage".equals(reason) ? SleepWakeMath.WakeCause.DAMAGE
                 : "environment".equals(reason) || "hot_floor".equals(reason) ? SleepWakeMath.WakeCause.ENVIRONMENT
                 : SleepWakeMath.WakeCause.DANGER;
-        wakeUnified(cause, reason, null, cause == SleepWakeMath.WakeCause.ENVIRONMENT, 0, true);
+        wakeUnified(cause, reason, null, SleepWakeMath.grantsWakeEnergy(cause, carrierRest), 0, true);
     }
 
     private static boolean mortalAttacker(LivingEntity attacker) {
@@ -957,7 +957,7 @@ public final class YukkuriLife {
         if (entity.house().sleeping()) entity.house().stop();
     }
     private void accountEnvironmentalWake() {
-        if(energy>=50 || !inSleepTask())return;
+        if (carrierRest || energy >= 50 || !inSleepTask()) return;
         if(entity.isPanicking() || entity.isOnFire() || entity.isInWaterOrBubble() || hotFloor.active()
                 || rainOnBody() || temperature.unsafeSleep() && !coldPaperSleepAllowed()) {
             GameplayLog.event(entity,"sleep","woken during interruption sleepiness={} -> 50",100-energy);
@@ -1805,7 +1805,8 @@ public final class YukkuriLife {
         temperature.tick();
         if (!entity.isAlive() || entity.inert()) return;
         if(inSleepTask() && (entity.isPanicking() || entity.isOnFire() || entity.isInWaterOrBubble()
-                || rainOnBody() || temperature.unsafeSleep() && !coldPaperSleepAllowed())) wakeForDanger("environment");
+                || rainOnBody() && !SleepWakeMath.carrierRainSleepAllowed(carrierRest, fatigueActive(), energy)
+                || temperature.unsafeSleep() && !coldPaperSleepAllowed())) wakeForDanger("environment");
         if (entity.isPanicking() || entity.isOnFire() || entity.isInWaterOrBubble()) {
             if (sprayDelay() > 0 || drugSleep() > 0) doses.stopSedation();
             if (mealTicks() > 0 || task != Task.NONE || foundCover.active()) interrupt();

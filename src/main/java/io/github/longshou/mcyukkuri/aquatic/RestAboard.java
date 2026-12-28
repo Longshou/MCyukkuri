@@ -28,7 +28,7 @@ final class RestAboard implements Intent {
 
     RestAboard(YukkuriEntity body, boolean stranded) {
         this.body = body;
-        this.stranded = stranded || body.life().energy() <= 0;
+        this.stranded = stranded;
         this.started = body.level().getGameTime();
     }
 

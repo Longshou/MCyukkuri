@@ -25,6 +25,7 @@ import io.github.longshou.mcyukkuri.motor.surface.HostMove;
 import io.github.longshou.mcyukkuri.pet.PetScenes;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.RainShelter;
+import io.github.longshou.mcyukkuri.status.RainShelter;
 import io.github.longshou.mcyukkuri.status.ThunderFear;
 import java.util.Comparator;
 import java.util.List;
@@ -375,8 +376,10 @@ final class PlayAboard implements Intent {
         var threat = body.status().reactions().threat().evidence();
         if (threat != null && threat.predator()) return "predator";
         if (body.person().afraid()) return "person";
-        // Rain on its own place: nothing on the hat is a roof, so a young starts seeking cover/huddle once rain lands on it (before soaking).
-        if (body.life().rainOnBody() && (body.life().wetPastTolerance() || body.life().wetness() >= 15))
+        // Rain on its own place: nothing on the hat is a roof, so a young starts seeking cover/huddle at its personal tolerance.
+        var p = body.life().personality();
+        if (WaterHome.youngRainHuddle(body.life().rainOnBody(), body.life().wetness(),
+                RainShelter.tolerance(p.boldness(), p.intelligence())))
             return "rain";
         return "none";
     }

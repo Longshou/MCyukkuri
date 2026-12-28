@@ -4,6 +4,7 @@ import io.github.longshou.mcyukkuri.life.NeedDesire;
 import io.github.longshou.mcyukkuri.life.SleepWakeMath;
 import io.github.longshou.mcyukkuri.mind.Loneliness;
 import io.github.longshou.mcyukkuri.social.Temperament;
+import io.github.longshou.mcyukkuri.status.RainShelter;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -125,14 +126,50 @@ class WaterHomeTest {
         assertTrue(WaterHome.cruiseWant(30, farReserve + legCost + 1.0, legCost, farReserve) < 30);
     }
 
-    @Test void captainDisabledCoversDeadMadStuckAndLongAsleepButNotPeacefulNight() {
-        assertTrue(WaterHome.captainDisabled(true, false, false, 0, false));
-        assertTrue(WaterHome.captainDisabled(false, true, false, 0, false));
-        assertTrue(WaterHome.captainDisabled(false, false, true, 0, false));
-        assertTrue(WaterHome.captainDisabled(false, false, false, WaterHome.LONG_ASLEEP_TICKS, true));
-        // Peaceful night sleep with dry fed riders does not count as incapacitated.
-        assertFalse(WaterHome.captainDisabled(false, false, false, WaterHome.LONG_ASLEEP_TICKS * 5, false));
-        // Short daytime nap before LONG_ASLEEP_TICKS is also not incapacitated.
-        assertFalse(WaterHome.captainDisabled(false, false, false, WaterHome.LONG_ASLEEP_TICKS - 1, true));
+    @Test void captainDisabledDependsOnObservedIssueCourageAgeAndFreshWatch() {
+        var none = WaterHome.CaptainIssue.NONE;
+        var dead = WaterHome.CaptainIssue.DEAD;
+        var mad = WaterHome.CaptainIssue.MAD;
+        var spent = WaterHome.CaptainIssue.SPENT;
+        var gone = WaterHome.CaptainIssue.OUT_OF_REACH;
+        // Normal life (sleeping/eating/visible errand ashore => NONE) never disables.
+        assertFalse(WaterHome.captainDisabled(none, Long.MAX_VALUE / 2, 100, true));
+        // Bold adult reacts sooner than timid adult, and adults sooner than young.
+        assertTrue(WaterHome.captainGrace(dead, 100, true) < WaterHome.captainGrace(dead, 0, true));
+        assertTrue(WaterHome.captainGrace(gone, 50, true) < WaterHome.captainGrace(gone, 50, false));
+        assertTrue(WaterHome.captainGrace(mad, 50, true) < WaterHome.captainGrace(spent, 50, true));
+        assertTrue(WaterHome.captainGrace(spent, 50, true) < WaterHome.captainGrace(gone, 50, true));
+        long deadWait = WaterHome.captainGrace(dead, 50, true);
+        assertFalse(WaterHome.captainDisabled(dead, deadWait - 1, 50, true));
+        assertTrue(WaterHome.captainDisabled(dead, deadWait, 50, true));
+        // Watch continuity resets on stale gaps, different hats/captains or changed issues.
+        assertTrue(WaterHome.watchContinues(true, true, true, WaterHome.WATCH_STALE_TICKS));
+        assertFalse(WaterHome.watchContinues(true, true, true, WaterHome.WATCH_STALE_TICKS + 1));
+        assertFalse(WaterHome.watchContinues(false, true, true, 1));
+        assertFalse(WaterHome.watchContinues(true, false, true, 1));
+        assertFalse(WaterHome.watchContinues(true, true, false, 1));
+    }
+
+    @Test void onlyStarvingGrownWithNothingElseLeftMayWadeOneBlockToSeenBank() {
+        assertFalse(WaterHome.mayWadeLastResort(false, true, true, false, false, true));
+        assertFalse(WaterHome.mayWadeLastResort(true, true, false, false, false, true));
+        assertFalse(WaterHome.mayWadeLastResort(true, true, true, false, true, true));
+        assertFalse(WaterHome.mayWadeLastResort(true, true, true, true, false, true));
+        assertFalse(WaterHome.mayWadeLastResort(true, true, true, false, false, false));
+        assertFalse(WaterHome.mayWadeLastResort(true, false, true, false, false, true));
+        assertTrue(WaterHome.mayWadeLastResort(true, true, true, false, false, true));
+        assertTrue(WaterHome.mayAbandonBoat(true, true, false, false, true, false));
+        assertFalse(WaterHome.mayAbandonBoat(true, false, false, true, false, true));
+        assertFalse(WaterHome.mayAbandonBoat(false, true, true, true, false, true));
+    }
+
+    @Test void youngRainHuddleFollowsPersonalToleranceNotFlatThreshold() {
+        float timidSmart = RainShelter.tolerance(0, 100);
+        float boldDim = RainShelter.tolerance(100, 0);
+        assertTrue(timidSmart < boldDim && boldDim < 15f);
+        assertTrue(WaterHome.youngRainHuddle(true, timidSmart, timidSmart));
+        assertFalse(WaterHome.youngRainHuddle(true, timidSmart, boldDim));
+        assertTrue(WaterHome.youngRainHuddle(true, boldDim, boldDim));
+        assertFalse(WaterHome.youngRainHuddle(false, 20f, timidSmart));
     }
 }

@@ -651,19 +651,16 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
             @Override public int getNeighbors(Node[] neighbors,Node node){
                 int count=super.getNeighbors(neighbors,node);
                 var from=new Vec3(node.x+entityWidth*.5,node.y,node.z+entityDepth*.5);
-                double walkX = (int)(entityWidth + 1.0f) * .5, walkZ = (int)(entityDepth + 1.0f) * .5;
-                var walkFrom = new Vec3(node.x + walkX, node.y, node.z + walkZ);
                 // An actor already in the dip (or desperate for food) can walk across its floor to an exit; otherwise a route outside cannot enter.
                 boolean outsidePit = !pitAsDanger && !avoidedPit.isEmpty() && !GroupPits.inCells(avoidedPit, BlockPos.containing(from));
                 int kept=0;
                 for(int i=0;i<count;i++){
                     var next=neighbors[i];
                     var to=new Vec3(next.x+entityWidth*.5,next.y,next.z+entityDepth*.5);
-                    var walkTo = new Vec3(next.x + walkX, next.y, next.z + walkZ);
                     if((!outsidePit || !GroupPits.inCells(avoidedPit, BlockPos.containing(to)))
                             &&!crossesObstacle(from,to,planningObstacle)
                             &&!(mob instanceof YukkuriEntity actor&&(NestDoorway.blocksLine(actor,from,to)
-                                    ||!SurfaceApproach.dryStep(actor,from,to)&&!SurfaceApproach.dryStep(actor,walkFrom,walkTo))))
+                                    ||!SurfaceApproach.dryStep(actor,from,to))))
                         neighbors[kept++]=next;
                 }
                 return kept;

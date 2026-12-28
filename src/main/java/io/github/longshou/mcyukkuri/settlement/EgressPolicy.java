@@ -41,9 +41,9 @@ public final class EgressPolicy {
         return callsAtAnchor < MAX_CALLS_WITHOUT_WAY;
     }
 
-    /** Desperate walkers (urgent hunger or an exhausted food search) may cross a group pit at high cost instead of starving behind it. */
+    /** Desperate walkers (starving, or very hungry with an exhausted food search) may cross a group pit at high cost instead of starving behind it. */
     public static boolean crossPit(float nutrition, boolean fruitless) {
-        return nutrition < 30f || fruitless;
+        return nutrition < STARVING_FALLBACK || fruitless && nutrition < 30f;
     }
 
     /** True once the body has evidence it is cut off from open-sky ground (empty food search, or starving and pinned). */

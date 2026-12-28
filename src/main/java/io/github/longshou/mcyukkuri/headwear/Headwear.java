@@ -877,10 +877,9 @@ public final class Headwear implements MotorOwner {
         @Override protected List<Desire> wants() {
             var seen = witnessed;
             if (seen == null) return List.of();
-            boolean dirt = seen.act().kind() == Contempt.Kind.DIRT;
             return List.of(Desire.offer("contempt", "answer", seen.observer().getUUID(),
-                    dirt ? Math.min(25, DriveWeights.of("contempt", "answer", 50)) : DriveWeights.of("contempt", "answer", 50), 0,
-                    dirt ? Tier.ORDINARY : Tier.URGENT,
+                    DriveWeights.of("contempt", "answer", 50), 0,
+                    Tier.URGENT,
                     () -> List.of(entity.blockPosition(), seen.observer().blockPosition()), () -> seen.act().kind() + " seen from " + seen.observer().getUUID()));
         }
         @Override public boolean stillValid() { return false; }
@@ -906,9 +905,8 @@ public final class Headwear implements MotorOwner {
             var seen = sighting;
             if (seen == null) return List.of();
             boolean monster = seen.kind() == Contempt.Kind.HATLESS && Recognition.grotesque(seen.target());
-            boolean dirt = seen.kind() == Contempt.Kind.DIRT;
             return List.of(Desire.offer("contempt", seen.kind().name().toLowerCase(Locale.ROOT), seen.target().getUUID(),
-                    dirt ? Math.min(25, DriveWeights.of("contempt", "react", 50)) : DriveWeights.of("contempt", "react", 50), entity.distanceToSqr(seen.target()), monster ? Tier.URGENT : Tier.ORDINARY,
+                    DriveWeights.of("contempt", "react", 50), entity.distanceToSqr(seen.target()), monster ? Tier.URGENT : Tier.ORDINARY,
                     () -> List.of(entity.blockPosition(), seen.target().blockPosition()), () -> seen.kind() + " sighted " + seen.target().getUUID()));
         }
         @Override public boolean stillValid() { return false; }
