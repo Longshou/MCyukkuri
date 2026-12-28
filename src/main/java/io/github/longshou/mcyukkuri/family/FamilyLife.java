@@ -888,6 +888,8 @@ public final class FamilyLife {
     boolean preLabour() {
         var b=brood();
         if(!pregnant(b)||birth.active()||cabinBirth()||shoreLanding())return false;
+        if(b.kind==FamilyData.BirthKind.STEM&&canAddStalkWhileCarrying()&&wishfulForAnotherStalk()
+                &&maxStemTicks()<=StemDrop.HEAVY&&(task==Task.COURT||task==Task.RECEIVE_COURT||ready(true,true)))return false;
         return b.kind==FamilyData.BirthKind.STEM||b.elapsed>=b.duration-LiveBirth.APPROACH_LEAD;
     }
     /** True when this body's pending brood expects {@code helper} to bring a catching hat before labour. */
