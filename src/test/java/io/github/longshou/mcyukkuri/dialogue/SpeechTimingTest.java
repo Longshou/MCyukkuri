@@ -266,4 +266,18 @@ class SpeechTimingTest {
         assertEquals(null, SpeechTiming.matterFor("anger.territory_warn", "puff", "p1", true, "", "", 1, 1));
         assertEquals(null, SpeechTiming.matterFor("sad.owner_abandoned", "lost_parent", null, false, "", "", 1, 1));
     }
+
+    @Test void heldKinLinesUseChorusKeyWithoutLastingBlockSoLaterStepsAndSecondSqueezeSpeak() {
+        var timing = new SpeechTiming();
+        for (String ev : new String[] {"kin_lift_attack", "kin_held_creep", "kin_held_follow", "kin_held_scold",
+                "kin_held_ram", "kin_plea_cry", "kin_charge", "kin_charge_more", "kin_held_weep"}) {
+            assertEquals(null, SpeechTiming.matterFor("", ev, "p1", "", "", 1, 1), ev + " must not leave a lasting matter block");
+            assertEquals("held_kin:p1", SpeechTiming.chorusKey(ev, "p1"), ev + " must still share the chorus key");
+        }
+        assertEquals("", SpeechTiming.chorusKey("idle_chatter", "p1"));
+        assertTrue(timing.admit(0, 60, 3, true, "kin_charge"));
+        assertTrue(timing.admit(1200, 60, 3, true, "kin_charge"), "second squeeze after a quiet minute is voiced");
+        assertTrue(timing.admit(1320, 40, 2, false, "kin_held_scold"), "later step after a squeeze plea is voiced");
+        assertTrue(timing.admit(1420, 60, 4, true, "kin_charge_more"), "stage 3 escalation after stage 2 is voiced");
+    }
 }
