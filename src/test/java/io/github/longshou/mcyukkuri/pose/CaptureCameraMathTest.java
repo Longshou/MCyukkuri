@@ -24,14 +24,28 @@ class CaptureCameraMathTest {
 
     @Test
     void playerCounterpartWeightsYukkuriFace() {
-        // Yukkuri at (0,0,0) faces +Z (yaw 0); player stands at (2.4, 0, 1.0).
+        // Yukkuri at (0,0,0) faces +Z (yaw 0); player stands directly in front at (0, 0, 2.5) (Chen comforting player).
         var plan = CaptureCameraMath.pairCandidates(
                 new Vec3d(0, 0, 0), 0.65, 0,
-                new Vec3d(2.4, 0, 1.0), 1.8, 120,
+                new Vec3d(0, 0, 2.5), 1.8, 180,
                 true);
-        assertTrue(plan.aim().x() < 1.0, "aim weights the yukkuri rather than centering on the tall player");
         assertEquals(0.65 * 0.58, plan.aim().y(), 1e-6);
-        assertTrue(plan.candidates()[0].z() > 0.5, "camera prefers the side facing the yukkuri's face");
+        Vec3d c = plan.candidates()[0];
+        double dx = c.x(), dz = c.z();
+        double norm = Math.hypot(dx, dz);
+        double dotFront = dz / norm;
+        assertTrue(dotFront > 0.6, "primary lens must stand in the front 3/4 face arc, not broadside/behind: dot=" + dotFront);
+        assertTrue(c.horizDist(new Vec3d(0, 0, 0)) < 3.6, "camera stays close enough to read yukkuri face");
+    }
+
+    @Test
+    void separatedCounterpartStaysCloseToActor() {
+        var plan = CaptureCameraMath.pairCandidates(
+                new Vec3d(0, 0, 0), 0.7, 0,
+                new Vec3d(6, 0, 0), 0.7, 180,
+                false);
+        double dToActor = plan.candidates()[0].horizDist(new Vec3d(0, 0, 0));
+        assertTrue(dToActor < 4.5, "separated counterpart must not pull camera far back into tiny specks: " + dToActor);
     }
 
     @Test

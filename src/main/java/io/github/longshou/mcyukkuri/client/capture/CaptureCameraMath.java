@@ -34,14 +34,13 @@ public final class CaptureCameraMath {
         Vec3d fA = forward(actorYawDeg);
         Vec3d fB = forward(partnerYawDeg);
 
-        double weightB = partnerIsPlayer ? 0.30 : (sep > 8.5 ? 0.22 : 0.44);
+        // Weight aim tightly toward the acting yukkuri when talking to a player or when the counterpart is far away.
+        double weightB = partnerIsPlayer ? 0.22 : (sep > 4.5 ? 0.18 : 0.44);
         double aimX = actorPos.x + dx * weightB;
         double aimZ = actorPos.z + dz * weightB;
-        double aimY = Math.max(actorPos.y + actorHeight * 0.56,
-                partnerPos.y + (partnerIsPlayer ? Math.min(partnerHeight * 0.55, 1.0) : partnerHeight * 0.48));
-        if (partnerIsPlayer) {
-            aimY = actorPos.y + actorHeight * 0.58;
-        }
+        double aimY = partnerIsPlayer
+                ? actorPos.y + actorHeight * 0.58
+                : Math.max(actorPos.y + actorHeight * 0.56, partnerPos.y + partnerHeight * 0.48);
         Vec3d aim = new Vec3d(aimX, aimY, aimZ);
 
         double dirX, dirZ;
@@ -57,33 +56,59 @@ public final class CaptureCameraMath {
 
         // Pick the broadside toward which the visible face(s) turn. For a player counterpart, actor's face dominates.
         double score1 = partnerIsPlayer
-                ? (n1x * fA.x + n1z * fA.z) * 2.0 + (n1x * fB.x + n1z * fB.z) * 0.25
+                ? (n1x * fA.x + n1z * fA.z) * 2.0 + (n1x * fB.x + n1z * fB.z) * 0.15
                 : (n1x * fA.x + n1z * fA.z) + (n1x * fB.x + n1z * fB.z);
         double score2 = partnerIsPlayer
-                ? (n2x * fA.x + n2z * fA.z) * 2.0 + (n2x * fB.x + n2z * fB.z) * 0.25
+                ? (n2x * fA.x + n2z * fA.z) * 2.0 + (n2x * fB.x + n2z * fB.z) * 0.15
                 : (n2x * fA.x + n2z * fA.z) + (n2x * fB.x + n2z * fB.z);
 
         double sideX = score1 >= score2 ? n1x : n2x;
         double sideZ = score1 >= score2 ? n1z : n2z;
         double oppX = -sideX, oppZ = -sideZ;
 
-        // If both bodies face almost orthogonally to the chosen broadside (e.g. chase/flee profile), lean forward along their facing.
-        double forwardLean = (fA.x + fB.x) * dirX + (fA.z + fB.z) * dirZ;
-        double baseShiftDeg = Math.abs(forwardLean) > 0.7 ? Math.copySign(24.0, forwardLean) : 0.0;
-
         double dist;
+        double baseShiftDeg;
         if (partnerIsPlayer) {
-            dist = clamp(1.85 + 0.45 * Math.min(sep, 6.0), 2.05, 4.4);
-        } else if (sep > 8.5) {
-            // Long-range call (e.g. 10-block shout): stay close enough to read actor's face while angled along the line to partner.
-            dist = clamp(2.1 + 0.14 * Math.min(sep, 14.0), 2.3, 3.8);
-            baseShiftDeg = -32.0;
+            // Stand on a 3/4 arc IN FRONT of the yukkuri's face (shifted toward the player side) so the face is never side/back.
+            dist = clamp(1.90 + 0.30 * Math.min(sep, 3.0), 2.0, 2.85);
+            baseShiftDeg = 48.0;
+        } else if (sep > 4.5) {
+            // Separated/long-range counterpart: stay near actor looking 3/4 into its face instead of pulling far back.
+            dist = clamp(2.05 + 0.10 * Math.min(sep, 12.0), 2.2, 3.25);
+            baseShiftDeg = 32.0;
         } else {
-            dist = clamp(1.95 + 0.72 * sep, 2.2, 6.8);
+            dist = clamp(1.95 + 0.65 * sep, 2.2, 4.9);
+            // If both bodies face almost orthogonally to the broadside (e.g. chase/flee profile), lean forward along their facing.
+            double forwardLean = (fA.x + fB.x) * dirX + (fA.z + fB.z) * dirZ;
+            baseShiftDeg = Math.abs(forwardLean) > 0.7 ? Math.copySign(24.0, forwardLean) : 0.0;
         }
-        double up = clamp(0.38 + 0.09 * dist, 0.48, 1.30);
+        double up = clamp(0.38 + 0.08 * dist, 0.48, 1.15);
 
-        double[][] specs = {
+        double[][] specs;
+        if (partnerIsPlayer) {
+            // Anchor candidate 0 around actor's actual facing vector rotated ~32 deg sideways (shows full face + player context).
+            double faceDirDotSide = fA.x * sideX + fA.z * sideZ;
+            double faceSideSign = faceDirDotSide >= 0 ? 1.0 : -1.0;
+            double playerYawSide = Math.atan2(dirZ, dirX);
+            double faceYaw = Math.atan2(fA.z, fA.x);
+            // Try 3/4 front angles from actor's face toward player first, then symmetric front angles, then broadside/raised.
+            double[] offsetsDeg = {35.0, -35.0, 18.0, -18.0, 58.0, -58.0, 75.0, -75.0};
+            Vec3d[] out = new Vec3d[offsetsDeg.length + 5];
+            int k = 0;
+            for (double offDeg : offsetsDeg) {
+                double ang = faceYaw + Math.toRadians(offDeg * faceSideSign);
+                double ox = Math.cos(ang), oz = Math.sin(ang);
+                out[k++] = new Vec3d(aimX + ox * dist, aimY + up, aimZ + oz * dist);
+            }
+            out[k++] = new Vec3d(aimX + Math.cos(faceYaw) * (dist * 0.9), aimY + up + 0.45, aimZ + Math.sin(faceYaw) * (dist * 0.9));
+            out[k++] = new Vec3d(aimX + sideX * dist, aimY + up + 0.2, aimZ + sideZ * dist);
+            out[k++] = new Vec3d(aimX + oppX * dist, aimY + up + 0.2, aimZ + oppZ * dist);
+            out[k++] = new Vec3d(aimX + Math.cos(playerYawSide) * 2.0 + sideX * 1.4, aimY + up + 0.65, aimZ + Math.sin(playerYawSide) * 2.0 + sideZ * 1.4);
+            out[k] = new Vec3d(aimX + Math.cos(faceYaw) * (dist * 0.75), aimY + up + 0.95, aimZ + Math.sin(faceYaw) * (dist * 0.75));
+            return new PairPlan(aim, out);
+        }
+
+        specs = new double[][] {
                 // {useOpp (0/1), angleDeg from broadside along dir, distScale, extraUp}
                 {0, baseShiftDeg, 1.0, 0.0},
                 {0, baseShiftDeg + 20.0, 1.0, 0.08},

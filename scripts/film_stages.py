@@ -314,7 +314,13 @@ def plan_stages(scene_id, *, title=None, log_lines=None, subtitles=None, expect=
         last_tick = int(subtitles['videos'][-1]['last_tick'])
     if subtitles and first_tick is None and subtitles.get('videos'):
         first_tick = int(subtitles['videos'][0]['first_tick'])
-    actors_map = (subtitles or {}).get('actors') or {}
+    actors_map = dict((subtitles or {}).get('actors') or {})
+    for line in lines:
+        if '[trace] ' in line:
+            continue
+        em = TOPIC_LOG_RE.search(line)
+        if em and em.group(4) not in actors_map:
+            actors_map[em.group(4)] = {'name': em.group(2), 'species': em.group(2)}
     speeches = (subtitles or {}).get('speeches') or []
 
     events = _parse_expect_events(lines, expect, start_gt)
