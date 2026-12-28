@@ -220,17 +220,17 @@ add('life_woodland', 'woodland', '林地', '林地生活区',
         *_woodland_terrain(),
         # Shifted west from (-19,74,-84) so the east-edge burrow stays well away from the steep stream (-12..-4, -73..-62).
         'yukkuri settlement spawn band -27 75 -84',
-        # Separate household on a real covered wild nest at (25..26,69,-62): no natural cave exists here, avoiding failed site probes.
+        # Separate household on a real covered wild nest at (25..26,69,-62..-61): yk_on_nest(large=True) centers at +0.5,+0.5 -> (26,-61).
         *_abs_large_nest(25, 69, -62, 'mcyukkuri:large_wild_nest'),
-        _at(25, 69, -62, yk_on_nest('reimu', 0, 0, 'wl_fm', large=True, uuid=_wl_fm,
+        _at(25, 69, -62, yk_on_nest('reimu', -0.35, -0.35, 'wl_fm', large=True, uuid=_wl_fm,
            boldness=46, friendliness=84, attachment=88, intelligence=62, self_control=72,
            kin=kin_of(Partner=_wl_fd), nutrition=95, energy=95)),
-        _at(26, 69, -62, yk_on_nest('marisa', 0, 0, 'wl_fd', large=True, uuid=_wl_fd,
+        _at(25, 69, -62, yk_on_nest('marisa', 0.35, -0.35, 'wl_fd', large=True, uuid=_wl_fd,
            boldness=78, friendliness=66, attachment=76, intelligence=58, self_control=64,
            kin=kin_of(Partner=_wl_fm), nutrition=95, energy=95)),
-        _at(25, 69, -61, yk_on_nest('reimu', 0, 0, 'wl_fb1', large=True, uuid=_wl_fb1, stage='baby', childhood=CHILDHOOD_CRAWLING_READY,
+        _at(25, 69, -62, yk_on_nest('reimu', -0.35, 0.35, 'wl_fb1', large=True, uuid=_wl_fb1, stage='baby', childhood=CHILDHOOD_CRAWLING_READY,
            boldness=34, friendliness=78, attachment=84, kin=kin_of(Mother=_wl_fm, Father=_wl_fd), nutrition=92)),
-        _at(26, 69, -61, yk_on_nest('marisa', 0, 0, 'wl_fb2', large=True, uuid=_wl_fb2, stage='baby', childhood=CHILDHOOD_CRAWLING_READY,
+        _at(25, 69, -62, yk_on_nest('marisa', 0.35, 0.35, 'wl_fb2', large=True, uuid=_wl_fb2, stage='baby', childhood=CHILDHOOD_CRAWLING_READY,
            boldness=68, friendliness=62, attachment=70, kin=kin_of(Mother=_wl_fm, Father=_wl_fd), nutrition=92)),
         # Predator on the east fancy oak aerie (well-fed so it perches/roams at first rather than rushing).
         _at(26, 73, -92, yk_on_nest('remilia', 0, 0, 'wl_pred', aerie=True, uuid=_wl_pred,
