@@ -861,10 +861,16 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         double foodNeed = Math.max(hunger(life.nutrition()), youngHunger(hat, young, rain, dusk, hasLarderFood, true));
         boolean landFood = foodNeed > 0 && foodAshore(body, false) != null;
         double eat = eat(body);
-        var catchable = hat != null && (eat > 0 || HullLarder.of(hat) != null && HullLarder.of(hat).count() < num("stock_portions", 2) && HullLarder.of(hat).room(hat))
+        var larder = hat == null ? null : HullLarder.of(hat);
+        var eatWorld = hasLarderFood ? List.of(cell(hat), larder.count()) : null;
+        var catchable = hat != null && (eat > 0 || larder != null && larder.count() < num("stock_portions", 2) && larder.room(hat))
                 ? Waters.food(hat, body, 12) : null;
+        var forageWorld = catchable == null ? null : List.of(region(hat), catchable.getUUID());
         var waterPlant = hat != null && eat > 0 && catchable == null ? Waters.waterPlant(hat, body, 12) : null;
-        boolean fed = hasLarderFood || catchable != null || waterPlant != null;
+        var plantWorld = waterPlant == null ? null : List.of(region(hat), waterPlant, Paddle.canRow(body, hat).ok());
+        boolean fed = hasLarderFood && !drive().refused(key("eat_aboard"), eatWorld)
+                || catchable != null && !drive().refused(key("forage", catchable.getUUID()), forageWorld)
+                || waterPlant != null && !drive().refused(key("graze_aboard"), plantWorld);
         long now = body.level().getGameTime();
         boolean hasUnbare = hat != null && foodNeed > 0 && !fed && !landFood
                 && Waters.unbareBank(hat, body, p -> body.forageTrip().pilfer().isBare(p, now)) != null;
