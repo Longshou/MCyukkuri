@@ -22,7 +22,7 @@
 
 - 断亲演出（`hat_sever_cold`、`hat_sever_dim`、`hat_sever_freeze`、`hat_sever_sulk`、`hat_left_ashore_sever`、`kid_sails_family`）：已接入待试玩。完成标准：手足反应与称呼按亲缘和数值分开、表情不无端跳变、亲油不反复叼回送出的孩子、只对自己看得见或听得见的孩子呼唤和清点。
 
-- 独立子油出航（PD-45 `kid_sails_independent`，试玩卡 `pt-kid-sails-independent`）：已接入待试玩。用户上次不通过：「没离巢的放下帽子后没有跟随亲油 说到底不应该是初航后才能独自行船吗 应该上亲油帽子吧」。修法：场景里没离巢的子油改为尚未初航、坐亲帽。
+- 独立子油出航（PD-45 `kid_sails_independent`）：已接入待试玩。用户上次不通过：「没离巢的放下帽子后没有跟随亲油 说到底不应该是初航后才能独自行船吗 应该上亲油帽子吧」。修法：场景里没离巢的子油改为尚未初航、坐亲帽。
 
 - 帽檐幼体护理（水生帽船上的亲子相依）：未做。帽檐上的幼油找不到与亲油会面的站位，安抚以 `no_reachable_meeting` 结束；船上的蹭脸也没在游戏里看过。接通时半大的孩子用并排蹭脸颊，面对面蹭只给刚出生的（用户 12-27）。
 
@@ -64,21 +64,21 @@
 
 - 营养不良的判定与脸：已接入待试玩（`wp-malnutrition-1227`，试玩 `malnutrition_care`）。按用户 12-27 决定不分档位，长期饥饿、事后茎生与胎生统一计入[营养不良](features/species-and-body.md#长期状态与营养不良)并共用干皱脸 2 级贴图。完成标准：用户在试玩场对比并看它恢复到饱满。
 
-- 含食存粮（PD-04 `cargo`，试玩卡 `pt-gifts`）：已接入待试玩。完成标准：嘴里含满时表情与含糊声对得上、船上含食有低头动作、不接食物的回答按原因不同。
+- 含食存粮（PD-04 `cargo`）：已接入待试玩。完成标准：嘴里含满时表情与含糊声对得上、船上含食有低头动作、不接食物的回答按原因不同。
 
-- 有人靠近、挨打与亲属出头（FM-37 `kin_stand`、PD-50 `kin_stand_afloat`，另看 `pile_guard`、`birth_family_ring`；试玩卡 `pt-kin-stand`）：已接入待试玩。完成标准：走近、停住、走开、动手时各只反应不同且前后连贯；还手的是怒脸，伤重时有的求饶有的撑到底；家人有的出头有的逃，逃走的在人离开后回来照顾（规则见[有人靠近是一件事](features/identity.md#person-near)、[亲属出头](features/behavior-and-mind.md#kin-stand)）。
+- 有人靠近、挨打与亲属出头（FM-37 `kin_stand`、PD-50 `kin_stand_afloat`，另看 `pile_guard`、`birth_family_ring`）：已接入待试玩。完成标准：走近、停住、走开、动手时各只反应不同且前后连贯；还手的是怒脸，伤重时有的求饶有的撑到底；家人有的出头有的逃，逃走的在人离开后回来照顾（规则见[有人靠近是一件事](features/identity.md#person-near)、[亲属出头](features/behavior-and-mind.md#kin-stand)）。
 
-- 粮堆归属与护堆（MD-38 `pile_guard`，试玩卡 `pt-pile-guard`）：已接入待试玩。完成标准：胆小和胆大的看守各有适合场景的反应与台词，人和同类的台词分开。
+- 粮堆归属与护堆（MD-38 `pile_guard`）：已接入待试玩。完成标准：胆小和胆大的看守各有适合场景的反应与台词，人和同类的台词分开。
 
 - 强迫回礼与反复强行称呼（MD-47 `greet_forced`）：已接入待试玩（`wp-greet-1227`）。修法：把右键招呼与同类回礼接到共享反射层（`GreetingReflex`）并和强行改名共用 `ForcedCall` 递增与衰减机制，补齐各状态与各阶段的台词及配音；完成标准：试玩确认挨打后不再笑迎、各性格回礼与连点崩溃区分明显、歇后回落自然。待美术补充缺口见包报告（无泪喘气脸、惊觉自己嘴动脸、嘶哑哭喊回礼脸等）。
 
 - 叫醒（`yield_wake_gentle`、`yield_wake_rough`、`yield_lock_lane`）：已接入待试玩（`yield_wake_rough` 已通过，温柔档待看）。完成标准：按数值温柔或粗暴地叫、被叫醒有衔接演出、生气后的低落不只闪一下。
 
-- 分娩围圈的情绪（CL-06，FM-32 `birth_family_ring`、FM-33 `birth_family_ring_near`，试玩卡 `pt-walk-birth`）：已接入待试玩。完成标准：等宝宝时亲属按数值与亲疏分出期待、焦急与担心，低落时吃到好吃的只是小笑。
+- 分娩围圈的情绪（CL-06，FM-32 `birth_family_ring`、FM-33 `birth_family_ring_near`）：已接入待试玩。完成标准：等宝宝时亲属按数值与亲疏分出期待、焦急与担心，低落时吃到好吃的只是小笑。
 
-- 产道在肚脐（FM-01 `birth_land_caught`、FM-32 `birth_family_ring`，试玩卡 `pt-birth-hat`）：已接入待试玩。完成标准：孩子从肚脐处向前向下出来，不遮嘴、不向上飞，落进帽里或垫上；肚子上只有一个印。分娩演出本身的返工见「美术返工」条目。
+- 产道在肚脐（FM-01 `birth_land_caught`、FM-32 `birth_family_ring`）：已接入待试玩。完成标准：孩子从肚脐处向前向下出来，不遮嘴、不向上飞，落进帽里或垫上；肚子上只有一个印。分娩演出本身的返工见「美术返工」条目。
 
-- 走散寻亲（绕墙重逢 `family_search`、隔玻璃 `family_search_glass`，试玩卡 `pt-family-search`）：已接入待试玩。完成标准：呼唤与表情随担心加急、望见后跑向对方并有台词、隔玻璃时两边贴脸且表情随心情。
+- 走散寻亲（绕墙重逢 `family_search`、隔玻璃 `family_search_glass`）：已接入待试玩。完成标准：呼唤与表情随担心加急、望见后跑向对方并有台词、隔玻璃时两边贴脸且表情随心情。
 
 - 严寒低温僵直与复温（FG-22 `cold_stiff_negative`、FG-23 `cold_stiff_mined`、FG-24 `cold_stiff_witness`）：已接入待试玩。完成标准：受冻到冰封逐级递进、伴侣目击先悲痛、看得出暖处不冻僵。
 
@@ -94,9 +94,9 @@
 
 - 抿嘴兜底（E3、T1，`pred_range_watch`、`rump_dance_boat`）：已接入待试玩。完成标准：逃跑喘气与低谷后的笑不被压成抿嘴。
 
-- 护尸（BD-17 `carrion`、BD-37 `carrion_guard`，试玩卡 `pt-carrion-guard`）：已接入待试玩。完成标准：饿油先闻、张望、说出想吃的话才张嘴，护尸者先盯、先警告再动手；捕食种面前没人护尸（规则见[身体与遗体](features/species-and-body.md)）。
+- 护尸（BD-17 `carrion`、BD-37 `carrion_guard`）：已接入待试玩。完成标准：饿油先闻、张望、说出想吃的话才张嘴，护尸者先盯、先警告再动手；捕食种面前没人护尸（规则见[身体与遗体](features/species-and-body.md)）。
 
-- 大家庭窝位溢出与睡梦惊扰（FM-34 `nest_overflow`、`night_sleep`，试玩卡 `pt-walk-nest`）：已接入待试玩。完成标准：放不下的也算有家、在窝边睡；睡着的按深浅和性子醒，挨打先迷糊再反应，不立刻倒头睡回。
+- 大家庭窝位溢出与睡梦惊扰（FM-34 `nest_overflow`、`night_sleep`）：已接入待试玩。完成标准：放不下的也算有家、在窝边睡；睡着的按深浅和性子醒，挨打先迷糊再反应，不立刻倒头睡回。
 
 - 哺乳期离巢相扑（`marisa_sumo`、`marisa_explore`）：已接入待试玩。完成标准：照料未断奶幼油或怀孕的成体不参与相扑。
 
@@ -214,7 +214,7 @@
 
 - 饮水后去食盆途中会车（SP-13 `shop_kin_room`）：已接入待试玩。完成标准：让路者停稳后先行者绕过去，不原地踏步。
 
-- 宠物交互整体（F16／F17／F18、G10/G11，`pet_owner_hand`、`pet_wetcloth`、`pet_newcomer`、`pet_aftermath`、`pet_tease_feed`、`pet_evening_sleep`，试玩卡 `pt-pet-module`）：部分接入（湿布擦洗与抚摸共用接触间隔且互不打断，舔毛在主人擦洗／互动期间让路且单轮 15、冷却 400t，舔毛自身的轻松表情不再打断自身，新宠按步接受且抚摸完整演完）。用户要求大量互动和多样化语音，写清一个个动作顺序，按自动录像加标准场景验收；「宠物油库里相关互动需要完善」。
+- 宠物交互整体（F16／F17／F18、G10/G11，`pet_owner_hand`、`pet_wetcloth`、`pet_newcomer`、`pet_aftermath`、`pet_tease_feed`、`pet_evening_sleep`）：部分接入（湿布擦洗与抚摸共用接触间隔且互不打断，舔毛在主人擦洗／互动期间让路且单轮 15、冷却 400t，舔毛自身的轻松表情不再打断自身，新宠按步接受且抚摸完整演完）。用户要求大量互动和多样化语音，写清一个个动作顺序，按自动录像加标准场景验收；「宠物油库里相关互动需要完善」。
 
 - 按住交互键等待（G10 HS-11 `pet_answers`）：已接入待试玩（录像已通过，亲手试玩待测）。要求：被按住时看着玩家等；等久了按数值与亲密度决定是否离开，结束要让玩家看得出；被叫住打断当前行为。
 
