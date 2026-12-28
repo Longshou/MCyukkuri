@@ -1,4 +1,4 @@
-"""Derived face atlases for every runtime model (project design).
+"""Derived face atlases for every runtime model but those with faces of their own (project design).
 
 sad: the model's own teary face without the welling tears, with ashamed's slight frown and its own eyes
 and blush, so each species keeps its colours and face shapes, with heavy half-lowered lids (the top quarter of each
@@ -18,7 +18,7 @@ leak_flow: while it runs - worried brows, welling tears, a wide open mouth with 
   stream from the mamu-mamu site (wiki F37: the opening lies below the chin) straight down the body's centre line.
 The stream lives in the mouth-effect decal, which runs from below the mouth over the bottom curve of rounded bodies; the
 body surface itself has no texture layout. The start is the mamu site, which the body build places measured up from the
-body's base (so it is low on every form); where that site lies below the decal (bean, house and deibu bodies, whose decal
+body's base (so it is low on every form); where that site lies below the decal (bean and house bodies, whose decal
 sits on the face) the face draws no stream at all and the wet edge alone carries the leak - the stream never lands on the
 face. Afterwards the face returns through existing library faces (no leak frame); the leak_flow body marks (this atlas's
 mouth-effect cell and leak_wet) stay on the body until they dry.
@@ -34,7 +34,8 @@ from PIL import Image, ImageDraw
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
-sys.path.insert(0, str(HERE.parents[1] / 'tools'))
+sys.path[:0] = [str(HERE.parents[1] / 'tools'), str(HERE.parents[1])]
+from character_appearance import own_faces  # noqa: E402
 from face_palette import (  # noqa: E402
     LEAK_CORE as WET_CORE, LEAK_EDGE as WET_EDGE, LEAK_SHINE as WET_SHINE,
     MOUTH_CAVITY, MOUTH_SOFT_FILL, MOUTH_SOFT_INK, MOUTH_TEETH, draw_grid,
@@ -274,7 +275,7 @@ def outputs():
     files, records = {}, {}
     for folder in sorted((ASSETS/'textures/entity').iterdir()):
         model_path = ASSETS/'yukkuri'/(folder.name+'.json')
-        if not folder.is_dir() or not model_path.is_file() or not (folder/'teary.png').is_file(): continue
+        if not folder.is_dir() or not model_path.is_file() or not (folder/'teary.png').is_file() or own_faces(folder.name): continue
         model = json.loads(model_path.read_text(encoding='utf-8'))
         teary = Image.open(folder/'teary.png').convert('RGBA'); neutral = Image.open(folder/'neutral.png').convert('RGBA')
         assert teary.size == neutral.size, folder.name
@@ -321,7 +322,7 @@ def outputs():
                            'afraid_b': 'same startled eyes, trembling closed mouth from endure',
                            'squeezed_sob': 'squeezed_frown_b with a downturned open mouth',
                            'leak_startle': 'neutral atlas, surprise brows, flushed_smile blush, big round wet eyes in the neutral eye colours, a small round open mouth, the first spurt',
-                           'leak_flow': 'neutral atlas, teary brows and welling tears, flushed_smile blush, big round wet eyes, a wide open mouth with the tongue, one stream from the mamu site on the centre line (none where the mamu site lies below the decal: bean, house, deibu)',
+                           'leak_flow': 'neutral atlas, teary brows and welling tears, flushed_smile blush, big round wet eyes, a wide open mouth with the tongue, one stream from the mamu site on the centre line (none where the mamu site lies below the decal: bean, house)',
                            'leak_wet': 'textures/props/body_wounds, sole projection: a small outlined pale wet edge at the front base under the stream, worn with leak_flow and kept with its stream until it dries',
                            'leak_puddle': 'textures/effects, 32x32 top-down: a small outlined pale ground puddle left where the stream ends'},
                 'builder': Path(__file__).relative_to(ROOT).as_posix(), 'builder_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),

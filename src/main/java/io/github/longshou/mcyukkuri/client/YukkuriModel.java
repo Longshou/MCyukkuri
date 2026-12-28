@@ -61,7 +61,9 @@ import io.github.longshou.mcyukkuri.body.WoundKind;
 import io.github.longshou.mcyukkuri.body.WoundSurface;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
+import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
 import io.github.longshou.mcyukkuri.entity.YukkuriView;
+import io.github.longshou.mcyukkuri.family.FamilyGeometry;
 import io.github.longshou.mcyukkuri.family.PregnancyAttachments;
 import io.github.longshou.mcyukkuri.headwear.HatGeometry;
 import io.github.longshou.mcyukkuri.headwear.HatScale;
@@ -675,6 +677,55 @@ public final class YukkuriModel {
     }
     /** Root bone transform of the last posed render, in model units (16 per block). Attachments drawn
      *  outside the skinned mesh (held food, stem, delivery) follow it so whole-body motion does not detach them. */
+    /** Posed forehead attachment for attached stalks, in model units (16 per block): exact skinned position and forehead rotation basis. */
+    record StemFrame(Vector3f anchor, Matrix3f basis) {}
+    private final Map<String, Integer> stemForeheadVertices = new HashMap<>();
+    private boolean isForeheadAnchorPart(String name) {
+        return bodySurface(name) || name.equals("hair_cap") || name.equals("chen_cap") || name.contains("hair_cap");
+    }
+    StemFrame stemFrame(YukkuriVariant variant) {
+        var root = FamilyGeometry.root(variant);
+        float rx = (float) root.x * 16f, ry = (float) root.y * 16f, rz = (float) root.z * 16f;
+        int v = stemForeheadVertices.computeIfAbsent(variant.assetId(), key -> {
+            int best = -1;
+            float bestSq = Float.MAX_VALUE;
+            for (var part : parts) {
+                if (!isForeheadAnchorPart(part.name)) continue;
+                for (int i = part.start; i < part.start + part.count; i++) {
+                    int o = i * 8;
+                    float dx = restVertices[o] - rx, dy = restVertices[o + 1] - ry, dz = restVertices[o + 2] - rz;
+                    float sq = dx * dx + dy * dy + dz * dz;
+                    if (sq < bestSq) { bestSq = sq; best = i; }
+                }
+            }
+            return best;
+        });
+        var point = new Vector3f(rx, ry, rz);
+        var basis = new Matrix3f();
+        if (v < 0) {
+            world[rootBone()].transformPosition(point);
+            world[rootBone()].get3x3(basis);
+            return new StemFrame(point, basis);
+        }
+        var bind = bindings[v];
+        if (puffAmount > 0 && puffOffsets != null && puffOffsets.length >= (v + 1) * 3)
+            point.add(puffAmount * puffOffsets[v * 3], puffAmount * puffOffsets[v * 3 + 1], puffAmount * puffOffsets[v * 3 + 2]);
+        Skin.blend(point, new Vector3f(), bind, world);
+        int feature = featureBones[v];
+        if (feature >= 0) featureTransforms[feature].transformPosition(point);
+        var m0 = world[bind.first()].get3x3(new Matrix3f());
+        if (bind.weight() > 0) {
+            var m1 = world[bind.second()].get3x3(new Matrix3f());
+            basis.set(m0).lerp(m1, bind.weight());
+        } else {
+            basis.set(m0);
+        }
+        if (feature >= 0) {
+            var fm = featureTransforms[feature].get3x3(new Matrix3f());
+            fm.mul(basis, basis);
+        }
+        return new StemFrame(point, basis);
+    }
     public Matrix4f rootPose() { return new Matrix4f(world[rootBone()]); }
     /** The same for what sits on the face, which a tall body carries along as it bows. */
     Matrix4f facePose() { return bowing==null?rootPose():bowing.face(world[rootBone()],LivingPresentation.variants.get(id).y()*16); }

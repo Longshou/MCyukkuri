@@ -36,11 +36,17 @@ public final class ShedStemDrops extends SavedData {
                 new Factory<>(ShedStemDrops::new, ShedStemDrops::load), "mcyukkuri_shed_stems");
     }
 
+    private static Vec3 stalkRoot(YukkuriEntity mother, FamilyData.Brood brood) {
+        var root = FamilyGeometry.root(mother.getVariant()).scale(mother.growthScale());
+        var seat = mother.family().seatOf(brood);
+        return FamilyGeometry.toWorld(mother, root.add(seat.right() * mother.growthScale(), 0, 0));
+    }
+
     public boolean queue(YukkuriEntity mother, FamilyData.Brood brood) {
         if (brood.kind != FamilyData.BirthKind.STEM || brood.cancelled || brood.detachedHolder != null
                 || brood.children.isEmpty() || !brood.complete() || !mother.getUUID().equals(brood.mother)
                 || drops.containsKey(brood.id)) return false;
-        var root = FamilyGeometry.toWorld(mother, FamilyGeometry.root(mother.getVariant()).scale(mother.growthScale()));
+        var root = stalkRoot(mother, brood);
         drops.put(brood.id, new Drop(mother.level().dimension(), root, false, false));
         setDirty();
         GameplayLog.event(mother,"family","shed stem queued brood={} item={} root={}",brood.id,itemId(brood.id),root);
@@ -61,14 +67,15 @@ public final class ShedStemDrops extends SavedData {
     private static boolean swinging(FamilyData.Brood brood,ServerLevel level) {
         if(brood.elapsed>=brood.duration+StemDrop.over(brood.children.size()))return false;
         for(var dimension:level.getServer().getAllLevels())
-            if(dimension.getEntity(brood.mother) instanceof YukkuriEntity mother&&mother.isAlive()&&mother.family().brood()==brood)return true;
+            if(dimension.getEntity(brood.mother) instanceof YukkuriEntity mother&&mother.isAlive()&&!mother.isDeadOrDying()
+                    &&mother.family().stemBroods().contains(brood))return true;
         return false;
     }
     private static Drop resolvedAtMother(Drop drop,FamilyData.Brood brood,ServerLevel level) {
         for(var dimension:level.getServer().getAllLevels())
-            if(dimension.getEntity(brood.mother) instanceof YukkuriEntity mother&&mother.isAlive()&&mother.family().brood()==brood){
-                var root=FamilyGeometry.toWorld(mother,FamilyGeometry.root(mother.getVariant()).scale(mother.growthScale()));
-                return new Drop(mother.level().dimension(),root,true,drop.delivered);
+            if(dimension.getEntity(brood.mother) instanceof YukkuriEntity mother&&mother.isAlive()&&!mother.isDeadOrDying()
+                    &&mother.family().stemBroods().contains(brood)){
+                return new Drop(mother.level().dimension(),stalkRoot(mother,brood),true,drop.delivered);
             }
         return new Drop(drop.dimension,drop.root,true,drop.delivered);
     }

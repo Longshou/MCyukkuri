@@ -69,35 +69,41 @@
       ]
     },
     "seats": {
-      "note": "Several stalks on one forehead: for one, two or three of them, how far each root is moved to her right (model units) and to which side it is turned (degrees).",
+      "note": "Several stalks springing from one forehead spot: for one, two or three of them, [rootRightUnits, yawDeg, pitchDeg]. Roots stay within ~1.4 model units; slot order is left, right, middle-higher so growing a third fans the first two outward without crossing.",
       "1": [
         [
+          0,
           0,
           0
         ]
       ],
       "2": [
         [
-          -1.9,
-          -15
+          -0.5,
+          -32,
+          -4
         ],
         [
-          1.9,
-          15
+          0.5,
+          32,
+          -4
         ]
       ],
       "3": [
         [
-          -2.7,
-          -26
+          -0.7,
+          -34,
+          -10
+        ],
+        [
+          0.7,
+          34,
+          -10
         ],
         [
           0,
-          0
-        ],
-        [
-          2.7,
-          26
+          0,
+          28
         ]
       ]
     },

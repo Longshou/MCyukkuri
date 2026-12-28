@@ -309,7 +309,9 @@ final class ScenarioSetup {
         if(sizes.size()>5||sizes.stream().anyMatch(size->!Float.isFinite(size)||size<.1f||size>.19f))return "出生体型须为一至五个 0.10–0.19 的数值。";
         boolean stem = outcome.equals("stem");
         if (mother.distanceToSqr(father) > 256) return "父油要在母油十六格内。";
-        if (mother.family().brood() != null) return "母油已经有胎次，不会覆盖。";
+        if (!stem && mother.family().brood() != null) return "母油已经有胎次，不会覆盖。";
+        if (stem && !FamilyData.get(level).canCarryMore(mother.getUUID(), FamilyData.BirthKind.STEM))
+            return "母油已有非茎胎次或已满三根茎。";
         // Where she lives now: a nest within two blocks, or (aquatic) the boat she rides; the brood is anchored there.
         var home = mother.life().homeStand();
         // Her nest is the home the scene assigned, wherever she wandered in the two seconds before this command.

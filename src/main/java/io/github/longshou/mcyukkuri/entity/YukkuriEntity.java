@@ -460,6 +460,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     @Override public CompoundTag courtshipState() { return sync().courtshipState(); }
     public int aftermathDrain() { return sync().aftermathDrain(); }
     @Override public int conditionMask() { return sync().componentData(Conditions.ACTIVE_MASK); }
+    @Override public int sterilization() { return sync().sterilization(); }
     public boolean stemDepletionWarning() { return sync().stemDepletionWarning(); }
     public String waterDistressPhase() { return sync().waterDistressPhase(); }
     public long waterDistressStartTick() { return sync().waterDistressStartTick(); }
@@ -1027,6 +1028,7 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     public boolean repeatHitIgnored(DamageSource source,float amount){ return damage().repeatHitIgnored(source, amount); }
     public float growthScale() { return sync().growthScale(); }
     public int lifeStage() { return sync().lifeStage(); }
+    public List<YukkuriView.StalkView> stalks(float partialTick) { return sync().stalks(partialTick); }
     public int broodCount() { return sync().broodCount(); }
     public int broodBornMask() { return sync().broodBornMask(); }
     public float broodProgress() { return sync().broodProgress(); }
@@ -2004,6 +2006,16 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
         reactionAction = action;
         faceBound = true;
         return voiced;
+    }
+    /** Fixed reflex (no mood lead-in, overrides prior reaction and speech, bound so concurrent beats cannot overwrite it until ended). */
+    public boolean reflexReaction(YukkuriAction action, String expression, String event, int ticks) {
+        if (level().isClientSide) return false;
+        if (level().getGameTime() < speechEnd()) interruptSpeech();
+        cancelReaction();
+        startReaction(expression, event, ticks, FaceRules.Tier.ofTicks(ticks), ticks, List.of());
+        reactionAction = action;
+        faceBound = true;
+        return sayNow(asked(event, null, 0, null, null));
     }
     /** Pain and danger, the reactions a held one gives way to: the hurt line and the urgent speech classes (wounds, fright, loss). */
     private static boolean urgent(String event) { return event != null && (event.equals("hurt") || NativeDialogue.priority(event) >= 3); }

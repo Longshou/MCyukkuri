@@ -64,7 +64,8 @@ public final class DetachedStemBlockEntity extends BlockEntity {
                 &&value.anchor.pos().equals(worldPosition)?value:null;
     }
     public static String cutRefusal(YukkuriEntity mother, Player player, boolean bottle) {
-        var brood = mother.family().brood();
+        var brood = mother.family().cuttableBrood();
+        if (brood == null) brood = mother.family().brood();
         if (brood == null || brood.kind != FamilyData.BirthKind.STEM || brood.cancelled || brood.complete())
             return "condition";
         if (brood.progress() < .15f) return "cut_too_early";
@@ -74,7 +75,8 @@ public final class DetachedStemBlockEntity extends BlockEntity {
 
     public static boolean cut(YukkuriEntity mother,Player player,boolean bottle){
         if(!(mother.level() instanceof ServerLevel server)||cutRefusal(mother,player,bottle)!=null)return false;
-        var brood=mother.family().brood();
+        var brood=mother.family().cuttableBrood();
+        if(brood==null)return false;
         var water=player.getOffhandItem();
         BlockPos destination=null;
         for(var direction:Direction.Plane.HORIZONTAL){
@@ -91,7 +93,7 @@ public final class DetachedStemBlockEntity extends BlockEntity {
         holder.broodId=brood.id;holder.source=mother.getVariant();brood.detachedHolder=holder.identity;
         brood.anchor=GlobalPos.of(server.dimension(),destination);data.setDirty();
         if(bottle&&!player.getAbilities().instabuild)water.shrink(1);
-        mother.family().detached();mother.life().personality().confiscated(player.getUUID());
+        mother.family().detached(brood.id);mother.life().personality().confiscated(player.getUUID());
         float stemMag = mother.mind().deathMag(null, null);
         if (stemMag > 0) mother.mind().felt(EmotionEvent.FAMILY_DEATH, stemMag, GriefMath.stemLossId(brood.id));
         Performances.play(mother, "fear.stem_detached", Facts.of("family_died"));
@@ -130,8 +132,8 @@ public final class DetachedStemBlockEntity extends BlockEntity {
         }
         int previousElapsed=brood.elapsed,previousUnborn=brood.unborn();
         if(!bottled()){
-            // Freshly detached fruit keeps its existing maturity. Immature fruit withers without a bottle.
-            if(++exposure>=2400){cancelBrood(server,brood,"exposure_timeout");sync();return;}
+            // Freshly detached fruit keeps its existing maturity. Fruit at 80%+ survive stunted; unripe fruit wither.
+            if(++exposure>=2400){releaseEarly(server,brood,"exposure_early_fall");cancelBrood(server,brood,"exposure_timeout");sync();return;}
         }else if(brood.elapsed<brood.duration){
             // One sugar supplies a tenth of a new brood's full growth, rounded up to a whole tick.
             if(fuel==0&&sugar>0){sugar--;fuel=brood.fastStem?Math.ceilDiv(brood.duration,10):200;}
@@ -147,7 +149,24 @@ public final class DetachedStemBlockEntity extends BlockEntity {
         if(previousUnborn!=brood.unborn()||brood.elapsed!=previousElapsed&&brood.elapsed<=brood.duration)sync();
         setChanged();
     }
-    public void destroyBrood(){if(level instanceof ServerLevel server)cancelBrood(server,brood(),"detached_stem_destroyed");}
+    public void destroyBrood(){
+        if(!(level instanceof ServerLevel server))return;
+        var brood=brood();
+        if(brood==null)return;
+        releaseEarly(server,brood,"detached_stem_destroyed");
+        cancelBrood(server,brood,"detached_stem_destroyed");
+    }
+    private void releaseEarly(ServerLevel server,FamilyData.Brood brood,String reason){
+        if(brood.cancelled||brood.kind!=FamilyData.BirthKind.STEM||!StalkRules.survivesEarlyFall(brood.progress()))return;
+        var data=FamilyData.get(server);
+        for(int i=0;i<brood.children.size();i++){
+            var child=brood.children.get(i);if(child.born||child.eggLost)continue;
+            Vec3 position=Vec3.atBottomCenterOf(worldPosition).add(DetachedStemGeometry.childBase(brood.children.size(),i,brood.progress(),brood.variation,source,
+                    child.variant,bottled(),GrowthSize.physicalBirth(brood.kind,child)));
+            if(data.birthEarly(brood,i,server,position,reason)==null)
+                data.birthEarly(brood,i,server,Vec3.atBottomCenterOf(worldPosition).add(0,.05,0),reason);
+        }
+    }
     private void cancelBrood(ServerLevel server,FamilyData.Brood brood,String reason){
         if(brood==null||brood.cancelled)return;
         int unborn=brood.unborn();

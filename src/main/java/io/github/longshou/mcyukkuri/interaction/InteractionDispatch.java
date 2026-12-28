@@ -8,6 +8,7 @@ import io.github.longshou.mcyukkuri.shop.ShopTrade;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.family.DetachedStemBlockEntity;
+import io.github.longshou.mcyukkuri.family.SterilizationSite;
 import io.github.longshou.mcyukkuri.human.Custody;
 import io.github.longshou.mcyukkuri.human.HumanCommerce;
 import io.github.longshou.mcyukkuri.human.HumanNpc;
@@ -191,7 +192,7 @@ public final class InteractionDispatch {
             refuse(player,target,"cutter",reason);
             return false;
         }
-        open(player,target,true,false,false);
+        open(player,target,true,false,false,SterilizationTarget.pick(player,target));
         return true;
     }
     /** The profile window of an own pet seen from beyond arm's reach: observe, lineage and the house rules to read, nothing to change. */
@@ -199,8 +200,11 @@ public final class InteractionDispatch {
         open(player, target, false, false, true);
     }
     private static boolean open(ServerPlayer player,YukkuriEntity target,boolean cutter,boolean shop,boolean readonly){
+        return open(player,target,cutter,shop,readonly,SterilizationSite.Site.NONE);
+    }
+    private static boolean open(ServerPlayer player,YukkuriEntity target,boolean cutter,boolean shop,boolean readonly,SterilizationSite.Site site){
         var lineage=cutter||shop?null:CareLineage.of(player.serverLevel(),target);
-        return player.openMenu(new SimpleMenuProvider((id,inventory,owner)->new CareMenu(id,inventory,target.getId(),cutter,shop,readonly,lineage),
+        return player.openMenu(new SimpleMenuProvider((id,inventory,owner)->new CareMenu(id,inventory,target.getId(),cutter,shop,readonly,lineage,site),
                 cutter?Component.translatable("item.minecraft.shears"):target.getDisplayName()),buffer->{
             buffer.writeVarInt(target.getId());
             buffer.writeBoolean(cutter);
@@ -293,6 +297,9 @@ public final class InteractionDispatch {
     /** How far the owner's voice carries to a pet it calls (the call cue's open-air reach; the pet's own ears still decide). */
     public static final double VOICE_REACH=CommandMath.VOICE;
     static String refusal(Player player,YukkuriEntity target,CareAction action){
+        return refusal(player,target,action,action.sterilizes()?SterilizationTarget.pick(player,target):SterilizationSite.Site.NONE);
+    }
+    static String refusal(Player player,YukkuriEntity target,CareAction action,SterilizationSite.Site site){
         if(target.coldStiff())return STIFF;
         if(action.tool!=null)return toolRefusal(player,target,action);
         double range=switch(action){
@@ -365,7 +372,8 @@ public final class InteractionDispatch {
                     : !(ownsPet(player, target) || target.pet().collectible()) ? "owner" : null;
             case UNWRAP -> target.leafSwaddle().worn()||target.pet().care().swaddled()?null:"swaddle";
             case TRIM_HAIR, CUT_LEFT, CUT_RIGHT -> (~target.body().hairLoss()&action.hairParts())!=0?null:"hair";
-            case STERILIZE -> !target.family().adult()||target.family().sterile()||target.family().stimulation()==0?"condition":null;
+            case STERILIZE_STALK -> site!=SterilizationSite.Site.STALK||!target.family().canCutStalk()||target.family().stimulation()==0?"condition":null;
+            case STERILIZE_BELLY -> site!=SterilizationSite.Site.BELLY||!target.family().canCutBelly()||target.family().stimulation()==0?"condition":null;
             case CUT_STEM, BOTTLE_STEM -> DetachedStemBlockEntity.cutRefusal(target, player, action == CareAction.BOTTLE_STEM);
             default -> null;
         };
@@ -384,10 +392,13 @@ public final class InteractionDispatch {
         return false;
     }
     public static boolean perform(Player player,YukkuriEntity target,CareAction action){
+        return perform(player,target,action,action.sterilizes()?SterilizationTarget.pick(player,target):SterilizationSite.Site.NONE);
+    }
+    public static boolean perform(Player player,YukkuriEntity target,CareAction action,SterilizationSite.Site site){
         target.pet().conscience().wheelWait().endFor(player.getUUID(),"action");
         if(target.pet().ownedBy(player.getUUID()))target.ownerAction();
         if (action == CareAction.LIFT && reachRefusal(player, target, 5) == null) target.homeTerritory().offended(player);
-        var reason=target.coldStiff()?STIFF:action.tool!=null?performTool(player,target,action):refusal(player,target,action);
+        var reason=target.coldStiff()?STIFF:action.tool!=null?performTool(player,target,action):refusal(player,target,action,site);
         if(reason==null){
             if(action.tool!=null||target.operations().perform(player,action))return true;
             reason="condition";

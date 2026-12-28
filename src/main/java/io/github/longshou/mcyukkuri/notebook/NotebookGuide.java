@@ -3,7 +3,9 @@ package io.github.longshou.mcyukkuri.notebook;
 import io.github.longshou.mcyukkuri.entity.SpeciesProfile;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
 import io.github.longshou.mcyukkuri.entity.YukkuriVariant;
+import io.github.longshou.mcyukkuri.family.FertilityRules;
 import io.github.longshou.mcyukkuri.house.HouseholdProtection;
+import io.github.longshou.mcyukkuri.interaction.SterilizationTarget;
 import io.github.longshou.mcyukkuri.item.HouseholdSprayItem;
 import java.util.ArrayList;
 import java.util.List;
@@ -61,11 +63,20 @@ public final class NotebookGuide {
     }
     public static Component pregnancy(YukkuriEntity entity) {
         var brood = entity.family().brood();
-        if (brood == null || brood.cancelled || brood.complete()) return Component.translatable("notebook.mcyukkuri.chapter.no_brood");
-        return Component.translatable("notebook.mcyukkuri.chapter.brood",
-                Component.translatable("notebook.mcyukkuri.chapter.birth_" + brood.kind.name().toLowerCase(Locale.ROOT)),
-                Math.round(brood.progress() * 100), brood.unborn(),
-                brood.father == null ? Component.translatable("family.mcyukkuri.unknown") : Component.literal(brood.father.toString().substring(0, 8)));
+        Component base = brood == null || brood.cancelled || brood.complete()
+                ? Component.translatable("notebook.mcyukkuri.chapter.no_brood")
+                : Component.translatable("notebook.mcyukkuri.chapter.brood",
+                        Component.translatable("notebook.mcyukkuri.chapter.birth_" + brood.kind.name().toLowerCase(Locale.ROOT)),
+                        Math.round(brood.progress() * 100), brood.unborn(),
+                        brood.father == null ? Component.translatable("family.mcyukkuri.unknown") : Component.literal(brood.father.toString().substring(0, 8)));
+        return Component.empty().append(base).append("\n\n").append(fertility(entity));
+    }
+    public static Component fertility(YukkuriEntity entity) {
+        var family = entity.family();
+        String key = FertilityRules.notebookKey(SterilizationTarget.wayOf(entity),
+                family.stalkCut(), family.bellyCut(), entity.subspecies().deficient());
+        return Component.translatable("notebook.mcyukkuri.fertility",
+                Component.translatable("notebook.mcyukkuri.fertility." + key));
     }
     public static Component childhood(YukkuriEntity entity) {
         var family=entity.family();var home=entity.habitat().shelter();
