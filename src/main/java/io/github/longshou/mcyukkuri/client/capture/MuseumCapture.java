@@ -45,8 +45,10 @@ import net.minecraft.world.scores.ScoreHolder;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.client.event.RenderNameTagEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.lwjgl.glfw.GLFW;
 
@@ -627,6 +629,11 @@ public final class MuseumCapture {
             if (chosen != null) return chosen;
         }
         return settings.has("follow") ? settings.get("follow").getAsString() : null;
+    }
+
+    /** The playground's labels stand right over the face of a body looked at from close by: they are no part of what the owner's eyes show. */
+    public static void nameTag(RenderNameTagEvent event) {
+        if (current != null && firstPerson(current)) event.setCanRender(TriState.FALSE);
     }
 
     public static void renderScreen(ScreenEvent.Render.Pre event) {

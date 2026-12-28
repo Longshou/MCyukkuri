@@ -271,12 +271,10 @@ def prepare_capture_run(builder, output, entries, *, lang='zh_cn', gui_scale=2,
                 settings = dict(settings, **{point: (scene.anchor[0] + x, field.base_y + y, scene.anchor[1] + z)})
         view = f'function mcylab:view/{scene.id}'
         names = ''
-        if hide_names:
-            # Through the player's own eyes the playground's label would stand over every body it looks at.
-            label = ('data remove entity @s CustomName' if settings.get('first_person') else 'data modify entity @s CustomNameVisible set value 0b')
-            chosen = 'tag=scn' if settings.get('first_person') else 'nbt={CustomNameVisible:1b}'
+        # In the first person the client leaves every label out (MuseumCapture): writing to a body's data loads it anew and drops what it is doing.
+        if hide_names and not settings.get('first_person'):
             (functions / f'capture/{view_id}_names.mcfunction').write_text(
-                f'execute as @e[type=!minecraft:player,{chosen}] run {label}\n'
+                'execute as @e[type=!minecraft:player,nbt={CustomNameVisible:1b}] run data modify entity @s CustomNameVisible set value 0b\n'
                 f'schedule function mcylab:capture/{view_id}_names 10t replace\n', encoding='utf-8')
             with (functions / f'field/{scene.field}/clear.mcfunction').open('a', encoding='utf-8') as output_file:
                 output_file.write(f'\nschedule clear mcylab:capture/{view_id}_names\n')

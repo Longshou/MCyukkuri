@@ -4547,13 +4547,15 @@ _hp_taught = _uuid_text('hand_point', 'taught')
 _hp_baby = _uuid_text('hand_point', 'baby')
 
 
-def _look_op(dx, dz):
-    return f'execute at @p[name=MuseumOperator,distance=..48] positioned ~{dx} ~-0.05 ~{dz} run yukkuri scenario tool_operator look_pos'
+def _look_op(pet, right, ahead):
+    """The finger goes to a place on the ground as seen by one who faces this pet: so many blocks to the right and ahead."""
+    return (f'execute at @p[name=MuseumOperator,distance=..48] facing entity {sel(pet)} feet rotated ~ 0 '
+            f'positioned ^{-right} ^-0.05 ^{ahead} run yukkuri scenario tool_operator look_pos')
 
 
-def _sweep(first, *places):
+def _sweep(first, pet, *places):
     """The finger runs over these places without resting anywhere for a second (13 ticks from one to the next)."""
-    return [(first + 13 * i, _look_op(*place)) for i, place in enumerate(places)]
+    return [(first + 13 * i, _look_op(pet, *place)) for i, place in enumerate(places)]
 
 
 # The same course for the headless check (acts at once) and for the film through the owner's eyes (`demo --view first`: turning, aiming and the
@@ -4564,33 +4566,33 @@ _hp_cmds = [
     # Phase 1a: the untaught one watches the finger, is puzzled by the place it rests on; praise after the hand is down teaches +1 (0 -> 1).
     (25, f'yukkuri scenario owner_at {sel("hp_untaught")} watch'),
     (40, f'yukkuri scenario care_click {sel("hp_untaught")} cmd_point'),
-    *_sweep(48, (1.8, -3.4), (-1.6, -3.4), (1.4, -4), (-1.2, -3.6)),
-    (100, _look_op(1.9, -3.8)),
+    *_sweep(48, 'hp_untaught', (1.6, 3.2), (-1.4, 3.2), (1.2, 3.8), (-1, 3.4)),
+    (100, _look_op('hp_untaught', 1.7, 3.6)),
     (185, f'yukkuri scenario care_click {sel("hp_untaught")} hand_end'),
     (205, f'yukkuri scenario care_click {sel("hp_untaught")} wheel_praise'),
     # Phase 2: the trained one follows the sweeping finger with its eyes only, walks to spot A, is waved back, walks to spot B, stays there when
     # the hand goes down and is freed by the second right click.
     (290, f'yukkuri scenario owner_at {sel("hp_taught")} watch'),
     (330, f'yukkuri scenario care_click {sel("hp_taught")} cmd_point'),
-    *_sweep(338, (2, -3.6), (-1.8, -3.6), (1.6, -4.2), (-1.4, -4), (1.8, -3.6), (-1.6, -4)),
-    (416, _look_op(2.6, -4.8)),
+    *_sweep(338, 'hp_taught', (1.8, 3.4), (-1.6, 3.4), (1.4, 4), (-1.2, 3.8), (1.6, 3.4), (-1.4, 3.8)),
+    (416, _look_op('hp_taught', 2.4, 4.6)),
     (590, f'yukkuri scenario care_click {sel("hp_taught")} hand_beckon'),
-    *_sweep(655, (1, -4), (-1.5, -3.6)),
-    (681, _look_op(-2.6, -4.4)),
+    *_sweep(655, 'hp_taught', (1, 3.8), (-1.5, 3.4)),
+    (681, _look_op('hp_taught', -3.4, 3.4)),
     (850, f'yukkuri scenario care_click {sel("hp_taught")} hand_end'),
     (900, f'yukkuri scenario care_click {sel("hp_taught")} hand_end'),
     # Phase 1b (the 200-tick lesson cooldown is over): point again, take the hand down, feed a sweet (+2 -> 3, grade 1).
     (950, f'yukkuri scenario owner_at {sel("hp_untaught")} watch'),
     (975, f'yukkuri scenario care_click {sel("hp_untaught")} cmd_point'),
-    *_sweep(983, (-1.8, -3.4), (1.6, -3.4), (-1.4, -4), (1.2, -3.6)),
-    (1035, _look_op(1.9, -3.8)),
+    *_sweep(983, 'hp_untaught', (-1.6, 3.2), (1.4, 3.2), (-1.2, 3.8), (1, 3.4)),
+    (1035, _look_op('hp_untaught', 1.7, 3.6)),
     (1110, f'yukkuri scenario care_click {sel("hp_untaught")} hand_end'),
     (1130, f'yukkuri scenario care_click {sel("hp_untaught")} owner_sweet_candy'),
     # Phase 3: a small simple one takes the finger for something to sniff at; then it lies in one hand, the grown one in two, both are squeezed.
     (1230, f'yukkuri scenario owner_at {sel("hp_baby")} watch'),
     (1255, f'yukkuri scenario care_click {sel("hp_baby")} cmd_point'),
-    *_sweep(1263, (1.8, -3.4), (-1.6, -3.4), (1.4, -4), (-1.2, -3.6)),
-    (1315, _look_op(1.6, -3.4)),
+    *_sweep(1263, 'hp_baby', (1.4, 2.8), (-1.2, 2.8), (1.1, 3.2), (-.9, 3)),
+    (1315, _look_op('hp_baby', 1.3, 2.8)),
     (1460, f'yukkuri scenario care_click {sel("hp_baby")} hand_end'),
     (1490, f'yukkuri scenario care_click {sel("hp_baby")} lift'),
     (1590, f'yukkuri scenario care_click {sel("hp_baby")} grip'),

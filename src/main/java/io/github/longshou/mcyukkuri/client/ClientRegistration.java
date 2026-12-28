@@ -25,6 +25,7 @@ import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.RenderNameTagEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
@@ -47,6 +48,7 @@ public final class ClientRegistration {
             NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, MuseumCapture::clientTick);
             NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, MuseumCapture::serverTick);
             NeoForge.EVENT_BUS.addListener(ScreenEvent.Render.Pre.class, MuseumCapture::renderScreen);
+            NeoForge.EVENT_BUS.addListener(RenderNameTagEvent.class, MuseumCapture::nameTag);
             NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, ViewportEvent.ComputeFov.class, MuseumCapture::fov);
         }
         PlaytestMarkClient.hookMonitoring();
