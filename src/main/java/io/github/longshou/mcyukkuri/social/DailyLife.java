@@ -620,7 +620,6 @@ public final class DailyLife {
                 double score = lonely || dollComfort ? LeisureMath.nuzzleWant(affection, trust, entity.mind().unease()) : 0;
                 if (kinComfort) score = Math.max(score, 38 + 24 * caring + 0.06 * trust);
                 if (score <= 0) continue;
-                if (kinComfort) score = Math.max(score, 38 + 24 * caring + 0.06 * trust);
                 UUID peerId = peer.getUUID();
                 out.add(Desire.offer(DOMAIN, "nuzzle", peerId, score, 0, Tier.ORDINARY,
                         () -> peerFacts(peerId), () -> kinComfort ? "comfort_kin" : "affection=" + affection));
