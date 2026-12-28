@@ -31,7 +31,7 @@ public final class Custody {
     public enum ReleaseReason { ABANDON, LOST_CONTACT, DELIVERY_FAILED, OWNER_DIED, ELOPED }
     private static final String PENDING_RELEASE = "PendingCustodyRelease";
     private static final List<String> ACTIVE_KEYS = List.of(
-            "Owner", "OwnerKind", "Use", "PendingRole", "ShopCandidate", "RetiredParent", "ForSaleSince", "StaleCuts", "ShipOut", "FamilyStock", "Litter");
+            "Owner", "OwnerKind", "Use", "PendingRole", "ShopCandidate", "RetiredParent", "ForSaleSince", "StaleCuts", "Unsold", "ShipAfter", "FamilyStock", "Litter");
     /** Reentrancy guard only; all durable state lives in NBT/SavedData, never in this set. */
     private static final Set<YukkuriEntity> CLEANING = Collections.newSetFromMap(new IdentityHashMap<>());
 
@@ -257,7 +257,7 @@ public final class Custody {
         var band = animal.settlement().recordedGroup();
         if (band != null && band.kind == SettlementData.Kind.BANDITS) animal.settlement().exile();
         var tag = data(animal).copy(); tag.remove("PendingRole");
-        if (!use.equals("stock")) { tag.remove("ForSaleSince"); tag.remove("StaleCuts"); tag.remove("FamilyStock"); tag.remove("Litter"); }
+        if (!use.equals("stock")) { tag.remove("ForSaleSince"); tag.remove("StaleCuts"); tag.remove("Unsold"); tag.remove("ShipAfter"); tag.remove("FamilyStock"); tag.remove("Litter"); }
         tag.putUUID("Owner", owner); tag.putString("Use", use);
         if (kind == OwnerKind.PLAYER) tag.putString("OwnerKind", "player");
         else if (kind == OwnerKind.NPC) tag.putString("OwnerKind", "npc");
