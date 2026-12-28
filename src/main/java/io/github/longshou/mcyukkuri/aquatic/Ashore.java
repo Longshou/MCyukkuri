@@ -787,6 +787,13 @@ final class Ashore implements Intent {
         if (!tried.add(edge.stand())) { landing = null; return paddle(hat); }
         var dock = dockPoint(hat, edge);
         if (sameMove(dock)) { landing = null; return paddle(hat); }
+        // Already lying at this dock: never issue a zero-tick paddle back onto it.
+        if (dock.subtract(hat.position()).horizontalDistance() <= DOCKED) {
+            if (!Waters.moored(hat) && settledAt.add(edge.stand()))
+                return List.of(() -> new Step.Wait(() -> Waters.moored(hat), WAIT, Behaviors.BOAT_DRIFT));
+            landing = null;
+            return paddle(hat);
+        }
         recordMove(dock);
         var paddle = dockPaddle(hat, dock);
         return List.of(() -> new Step.Do(paddle));

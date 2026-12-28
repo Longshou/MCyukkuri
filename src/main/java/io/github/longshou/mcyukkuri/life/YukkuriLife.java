@@ -351,13 +351,26 @@ public final class YukkuriLife {
     public String fatigueDetail() { return "ready="+napReady+" gap="+napCooldown+" ticks="+fatigueTicks+" duration="+fatigueLength+" full="+fullFatigueSleep+" starvation="+starvingTicks; }
     public boolean fatigueActive() { return fatigueTicks > 0; }
     public boolean canFatigueRest() { return canFatigueRest(carrierRest); }
-    /** {@code carrier}: the footing is a seat on whatever bears the body (it rides); otherwise dry ground under its own feet. */
-    private boolean canFatigueRest(boolean carrier) {
-        return entity.isAlive() && !entity.inert() && !entity.mind().nonYukkuri() && (carrier ? entity.isPassenger() : !entity.isPassenger() && entity.onGround())
-                && !entity.isPanicking() && !entity.isCommandPlaying() && !entity.operations().active()
-                && !entity.family().awaitingLanding() && !entity.family().laboring() && !entity.family().birthDuty()
-                && !entity.isOnFire() && !entity.inHostileWater() && !hotFloor.active() && !entity.body().dying()
-                && (!rainOnBody() || SleepWakeMath.carrierRainSleepAllowed(carrier, fatigueActive(), energy)) && !temperature.unsafeSleep() && !(inStorm() && !fatigueActive() && (carrier || energy > 0));
+    public boolean canFatigueRest(boolean carrier) { return fatigueRestBlock(carrier) == null; }
+    /** First reason fatigue rest is refused right now, or null when allowed ({@code carrier}: on a bearing seat rather than ground). */
+    public String fatigueRestBlock(boolean carrier) {
+        if (!entity.isAlive()) return "dead";
+        if (entity.inert()) return "inert";
+        if (entity.mind().nonYukkuri()) return "non_yukkuri";
+        if (carrier ? !entity.isPassenger() : entity.isPassenger() || !entity.onGround()) return "seat";
+        if (entity.isPanicking()) return "panic";
+        if (entity.isCommandPlaying()) return "command";
+        if (entity.operations().active()) return "operation";
+        if (entity.family().awaitingLanding()) return "landing";
+        if (entity.family().laboring() || entity.family().birthDuty()) return "labor";
+        if (entity.isOnFire()) return "fire";
+        if (entity.inHostileWater()) return "water";
+        if (hotFloor.active()) return "hot_floor";
+        if (entity.body().dying()) return "dying";
+        if (rainOnBody() && !SleepWakeMath.carrierRainSleepAllowed(carrier, fatigueActive(), energy)) return "rain";
+        if (temperature.unsafeSleep() && !SleepWakeMath.carrierTempSleepAllowed(carrier, fatigueActive(), energy, temperature.curlingCold() || temperature.hot())) return "temperature";
+        if (inStorm() && !fatigueActive() && !SleepWakeMath.carrierStormSleepAllowed(carrier, fatigueActive(), energy)) return "storm";
+        return null;
     }
     /** A nap is leisure: a body that really needs food stays awake to eat it; only a full sleep at energy 0 still starts.
      *  A body still walking to or resting at a warmth refuge does not nap over it: it warms first and the refuge hands it over to sleep. */
@@ -400,7 +413,7 @@ public final class YukkuriLife {
         var need = needWakeCause();
         if (need != null && !(skipHunger && "hunger".equals(need))) return "need_" + need;
         if (temperature.active()) return "temperature";
-        return canFatigueRest(true) ? null : "cannot_rest";
+        return fatigueRestBlock(true);
     }
     public void startFatigueRest() {
         interrupt();
@@ -439,10 +452,11 @@ public final class YukkuriLife {
         }
         // A full sleep at energy 0 ends by the same decisions as the ordinary life sleep: a real need ends it at once, and at the
         // body's own sleep time it goes on until that time is over instead of ending at its full length.
-        // A spent carrier rest started in rain wakes as soon as enough strength returns to dash for cover or shore.
-        if (carrierRest && rainOnBody() && energy >= SleepWakeMath.RAIN_ESCAPE_ENERGY) {
-            stopFatigueRest("rain");
-            return;
+        // A spent carrier rest started in rain, storm or mild cold wakes as soon as enough strength returns to paddle for cover or shore.
+        if (carrierRest && energy >= SleepWakeMath.RAIN_ESCAPE_ENERGY) {
+            if (rainOnBody()) { stopFatigueRest("rain"); return; }
+            if (inStorm()) { stopFatigueRest("storm"); return; }
+            if (temperature.unsafeSleep()) { stopFatigueRest("temperature"); return; }
         }
         String need = fatigueTicks % 20 == 0 ? needWakeCause() : null;
         if (carrierRest && "hunger".equals(need) && (carrierRestStranded || sleepStartEnergy <= 0 && energy < SleepWakeMath.RAIN_ESCAPE_ENERGY)) need = null;
@@ -1827,7 +1841,8 @@ public final class YukkuriLife {
         if (!entity.isAlive() || entity.inert()) return;
         if(inSleepTask() && (entity.isPanicking() || entity.isOnFire() || entity.inHostileWater()
                 || rainOnBody() && !SleepWakeMath.carrierRainSleepAllowed(carrierRest, fatigueActive(), energy)
-                || temperature.unsafeSleep() && !coldPaperSleepAllowed())) wakeForDanger("environment");
+                || temperature.unsafeSleep() && !coldPaperSleepAllowed()
+                        && !SleepWakeMath.carrierTempSleepAllowed(carrierRest, fatigueActive(), energy, temperature.curlingCold() || temperature.hot()))) wakeForDanger("environment");
         if (entity.isPanicking() || entity.isOnFire() || entity.inHostileWater()) {
             if (sprayDelay() > 0 || drugSleep() > 0) doses.stopSedation();
             if (mealTicks() > 0 || task != Task.NONE || foundCover.active()) interrupt();

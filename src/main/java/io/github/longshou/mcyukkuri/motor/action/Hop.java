@@ -89,6 +89,7 @@ public final class Hop implements Action {
     private boolean more;
     private boolean bodyBlocked;
     private String obstruction = "";
+    private double obstructionShortfall;
     private long startTick;
     private long dismountTick = Long.MIN_VALUE;
     private Face seatingTurn;
@@ -357,6 +358,7 @@ public final class Hop implements Action {
                                  boolean diagnose, boolean visibleRise, float brimYaw) {
         long started = System.nanoTime();
         obstruction = "";
+        obstructionShortfall = 0;
         var ability = BodyAbility.of(body);
         var start = new Vec3(from.x(), from.y(), from.z());
         var end = new Vec3(to.x(), to.y(), to.z());
@@ -484,7 +486,7 @@ public final class Hop implements Action {
         if (result instanceof ArcSolver.Plan plan) {
             if (anchor != null && !following) path = List.of(new HopPath.Leg(vec(destination), plan));
             var ready = bank == null || exitClear(body, anchor, delay) ? Feasibility.pass()
-                    : Feasibility.of(Reason.NO_SUPPORT, 0, "bank_handoff " + obstruction);
+                    : Feasibility.of(Reason.NO_SUPPORT, obstructionShortfall, "bank_handoff " + obstruction);
             return new Flight(ready, candidate, plan, following ? leg + 1 < path.size() : entering && !brimOnly);
         }
         String directObstruction = obstruction;
@@ -497,7 +499,7 @@ public final class Hop implements Action {
             if (path != null) {
                 var next = path.getFirst();
                 var ready = bank == null || exitClear(body, anchor, delay) ? Feasibility.pass()
-                        : Feasibility.of(Reason.NO_SUPPORT, 0, "bank_handoff " + obstruction);
+                        : Feasibility.of(Reason.NO_SUPPORT, obstructionShortfall, "bank_handoff " + obstruction);
                 return new Flight(ready, new SeatTarget(anchor,
                         new Vec3(next.at().x(), next.at().y(), next.at().z()).scale(1 / anchor.frame().unit())), next.flight(), path.size() > 1);
             }
@@ -510,12 +512,13 @@ public final class Hop implements Action {
     }
 
     private static int marker(String name) { return Math.round(ClipMarkers.of(CLIP).markers().get(name) * 20); }
-    static int takeoffTicks() { return marker("takeoff"); }
+    public static int takeoffTicks() { return marker("takeoff"); }
     static int landingMarker() { return marker("land"); }
     static int recoveryTicks() { return marker("settled") - landingMarker(); }
 
     /** Admit the bank leg after the host's drift, each landing beat and the supported turn, not at the old brim point. */
     private boolean exitClear(YukkuriEntity body, SurfaceHost host, int delay) {
+        obstructionShortfall = 0;
         if (!ground(body, bank)) { obstruction = "ground_centre"; return false; }
         var local = host.riders().local(body.getUUID());
         float yaw = body.yBodyRot;
@@ -557,8 +560,10 @@ public final class Hop implements Action {
             if (!clear(body, stand, null, swept, List.of(Vec.ZERO), delay, bearing)) return false;
         }
         var result = arc(body, vec(host.frameAfter(delay).toWorld(local)), null, swept, vec(bank), delay, true, true);
-        if (result instanceof ArcSolver.Blocked blocked)
+        if (result instanceof ArcSolver.Blocked blocked) {
+            obstructionShortfall = blocked.shortfall();
             obstruction = blocked.kind() + " shortfall=" + blocked.shortfall() + " " + obstruction;
+        }
         return result instanceof ArcSolver.Plan;
     }
 

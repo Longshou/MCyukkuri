@@ -16,6 +16,11 @@ public final class ContactStandSearch {
     /** Below this squared displacement Entity.move leaves its position unchanged. */
     public static boolean insideMovementResolution(double distanceSquared) { return distanceSquared <= 1e-7; }
 
+    /** A refused contact stand around a peer floating in water ignores sub-cell bobbing; on land it tracks the peer's body box. */
+    public static boolean noContactUnchanged(boolean afloatAllWater, boolean sameActorCell, boolean samePeerCell, boolean samePeerBox) {
+        return sameActorCell && (afloatAllWater ? samePeerCell : samePeerBox);
+    }
+
     /** The touching partner has already been checked with its posed surface. All other footprints still block the step. */
     public static <B> B blockingFootprint(Iterable<B> bodies, B posedPartner, Predicate<B> crosses) {
         for (B body : bodies) {

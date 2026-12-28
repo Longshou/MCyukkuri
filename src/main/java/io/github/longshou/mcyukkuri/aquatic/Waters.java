@@ -19,6 +19,7 @@ import io.github.longshou.mcyukkuri.motor.Reason;
 import io.github.longshou.mcyukkuri.motor.action.Beckon;
 import io.github.longshou.mcyukkuri.motor.action.Hop;
 import io.github.longshou.mcyukkuri.motor.action.Paddle;
+import io.github.longshou.mcyukkuri.motor.geom.ArcSolver;
 import io.github.longshou.mcyukkuri.motor.geom.GridPath;
 import io.github.longshou.mcyukkuri.motor.geom.HeightGrid;
 import io.github.longshou.mcyukkuri.motor.geom.Vec;
@@ -575,9 +576,11 @@ final class Waters {
     }
 
     record ExitPose(UUID hat, Vec origin, double brimRadius, float yawRad, Vec velocity, boolean moored, boolean sails,
-                    boolean canJump, double hopReach, double hopHeight, List<Occupant> riders, List<Occupant> blockers) {
+                    boolean canJump, double hopReach, double hopHeight, List<Occupant> riders, List<Occupant> blockers,
+                    double load, boolean rain) {
         boolean sameBerth(ExitPose other) {
             if (!hat.equals(other.hat) || moored != other.moored || sails != other.sails || canJump != other.canJump
+                    || rain != other.rain || Math.abs(load - other.load) >= .01
                     || Math.abs(hopReach - other.hopReach) >= EXIT_CLEARANCE || Math.abs(hopHeight - other.hopHeight) >= EXIT_CLEARANCE)
                 return false;
             var shift = origin.sub(other.origin);
@@ -601,38 +604,63 @@ final class Waters {
         }
     }
 
-    /** {@code KNOWN}: this very take-off was refused a moment ago and nothing about it has changed, so it is skipped unasked. */
+    /** {@code KNOWN}: this very take-off was refused with nothing changed since, or lies outside the hop budget, so it is skipped unasked. */
     enum Landing { ACCEPT, NEXT_BANK, NEXT_BRIM, KNOWN }
 
-    /** How long (ticks) a refused take-off stands as refused: a hull that stays put and a bank that stays the same do not make the same
-     *  hop possible, so it is not asked again for ten seconds; a hull that moved or another bank stand is another take-off at once. */
+    /** Log throttle (ticks) for shore refusal lines and max remembered refusals per body. */
     private static final int REFUSED_FOR = 200, REFUSED_KEPT = 128;
-    /** A take-off is the same one while both its ends are within this (blocks): well above the rocking of a hull at rest. */
+    /** A take-off is the same one while both its ends stay within this (blocks): well above the rocking of a hull at rest. */
     private static final double SAME_TAKEOFF = .3;
-    private record Refused(Vec3 brim, Vec3 bank, long until) {}
-    private static final Map<YukkuriEntity, List<Refused>> REFUSED = new WeakHashMap<>();
+    record BankCell(int x, int y, int z) {}
+    private static BankCell bankCell(Vec3 p) { var b = BlockPos.containing(p); return new BankCell(b.getX(), b.getY(), b.getZ()); }
+    /** Condition-keyed refusal with no wall-clock expiry: stays refused until the boat moves closer/away, load, weather, riders,
+     *  blockers, jump ability or bank blocks change. {@code brimLocal} is null when a stand is set aside for any brim spot. */
+    record RefusedBank(UUID hat, BankCell bank, Vec brimLocal, Vec hatPos, double dist, int bankBlocks, double load, boolean rain,
+                       boolean canJump, double hopReach, double hopHeight, List<Occupant> riders, List<Occupant> blockers,
+                       boolean tooFar) {
+        boolean matches(BankCell target, Vec local, ExitPose pose, int blocks, double liveDist) {
+            if (!hat.equals(pose.hat()) || !bank.equals(target) || bankBlocks != blocks
+                    || rain != pose.rain() || canJump != pose.canJump()
+                    || Math.abs(load - pose.load()) >= .01
+                    || Math.abs(hopReach - pose.hopReach()) >= EXIT_CLEARANCE
+                    || Math.abs(hopHeight - pose.hopHeight()) >= EXIT_CLEARANCE
+                    || !ExitPose.sameRoom(riders, pose.riders())
+                    || !ExitPose.sameRoom(blockers, pose.blockers())) return false;
+            if (brimLocal != null && brimLocal.sub(local).hlen() >= SAME_STAND) {
+                return tooFar && liveDist >= dist - 2 * EXIT_CLEARANCE;
+            }
+            return tooFar ? liveDist >= dist - 2 * EXIT_CLEARANCE : pose.origin().sub(hatPos).hlen() < SAME_TAKEOFF;
+        }
+        static boolean anyMatch(List<RefusedBank> list, BankCell bank, Vec local, ExitPose pose, int bankBlocks, double dist) {
+            for (var r : list) if (r.matches(bank, local, pose, bankBlocks, dist)) return true;
+            return false;
+        }
+    }
+    private static final Map<YukkuriEntity, List<RefusedBank>> REFUSED = new WeakHashMap<>();
 
-    private static boolean refusedBefore(YukkuriEntity body, Vec3 brim, Vec3 bank) {
-        long now = body.level().getGameTime();
+    private static boolean refusedBefore(YukkuriEntity body, Vec3 from, Vec3 bank, Vec brimLocal, ExitPose pose, int bankBlocks) {
+        double dist = Floor.vec(from).sub(Floor.vec(bank)).hlen();
+        var cell = bankCell(bank);
         synchronized (REFUSED) {
             var list = REFUSED.get(body);
-            if (list == null) return false;
-            list.removeIf(r -> r.until() <= now);
-            return list.stream().anyMatch(r -> r.brim().distanceTo(brim) < SAME_TAKEOFF && r.bank().distanceTo(bank) < SAME_TAKEOFF);
+            return list != null && RefusedBank.anyMatch(list, cell, brimLocal, pose, bankBlocks, dist);
         }
     }
 
-    /** The hop from world {@code brim} to {@code bank} was refused by the hull's own geometry (admission or launch): it is not tried again
-     *  from there until the hull or the stand moves or {@link #REFUSED_FOR} passes; she lands elsewhere or leaves it to her other goals. */
-    private static void remember(YukkuriEntity body, Vec3 brim, Vec3 bank) {
-        long now = body.level().getGameTime();
+    /** Record a refusal until boat position/distance, load, weather, riders, blockers, ability or bank blocks change. */
+    private static void remember(YukkuriEntity body, Vec3 brim, Vec3 bank, Vec brimLocal, ExitPose pose, int bankBlocks, boolean tooFar) {
+        var entry = new RefusedBank(pose.hat(), bankCell(bank), brimLocal, pose.origin(),
+                Floor.vec(brim).sub(Floor.vec(bank)).hlen(), bankBlocks, pose.load(), pose.rain(),
+                pose.canJump(), pose.hopReach(), pose.hopHeight(), pose.riders(), pose.blockers(), tooFar);
         synchronized (REFUSED) {
             var list = REFUSED.computeIfAbsent(body, b -> new ArrayList<>());
+            list.removeIf(r -> r.hat().equals(entry.hat()) && r.bank().equals(entry.bank())
+                    && (r.brimLocal() == null || entry.brimLocal() == null || r.brimLocal().sub(entry.brimLocal()).hlen() < SAME_STAND));
             if (list.size() >= REFUSED_KEPT) list.removeFirst();
-            list.add(new Refused(brim, bank, now + REFUSED_FOR));
+            list.add(entry);
         }
         GameplayLog.limited(body, "aquatic", "shore.remembered", REFUSED_FOR,
-                "hop shore take-off set aside brim={} stand={} for={}", GameplayLog.at(brim), GameplayLog.at(bank), REFUSED_FOR);
+                "hop shore take-off set aside brim={} stand={} too_far={}", GameplayLog.at(brim), GameplayLog.at(bank), tooFar);
     }
 
     /** An off-hop reports TOO_FAR on the hull-local leg. Its bank handoff can fail independently for each stand and tilt. */
@@ -688,9 +716,11 @@ final class Waters {
         ExitSearch last;
         synchronized (EXITS) { last = EXITS.get(body); }
         var level = body.level();
-        var next = ExitSearch.observe(last, exitPose(hat, body), new Tilt(hat.roll(), hat.pitch()), level.getGameTime(),
-                pose -> bankBlocks(level, pose), () -> brimStops(hat, body),
-                stops -> timed(body, "brim_ashore", () -> findBrimAshore(hat, body, stops)));
+        var pose = exitPose(hat, body);
+        int[] sampledBank = {last == null ? 0 : last.bank()};
+        var next = ExitSearch.observe(last, pose, new Tilt(hat.roll(), hat.pitch()), level.getGameTime(),
+                p -> sampledBank[0] = bankBlocks(level, p), () -> brimStops(hat, body),
+                stops -> timed(body, "brim_ashore", () -> findBrimAshore(hat, body, stops, pose, sampledBank[0])));
         if (next != last) synchronized (EXITS) { EXITS.put(body, next); }
         return next.exit();
     }
@@ -701,20 +731,28 @@ final class Waters {
         if (exit == null) return null;
         var check = Hop.off(hat, exit.brim(), exit.bank()).check(body, new Hop.Search());
         if (check.ok())
-            return Hop.off(hat, exit.brim(), exit.bank(), (rider, reason) -> refuseExit(hat, rider, exit, reason));
-        refuseExit(hat, body, exit, check.reason());
+            return Hop.off(hat, exit.brim(), exit.bank(), (rider, reason) -> refuseExit(hat, rider, exit, reason, false));
+        refuseExit(hat, body, exit, check.reason(), check.detail().contains("TOO_FAR"));
         return null;
     }
 
     /** Give up this approach when the chosen hop is refused: a geometry refusal is not asked again at this take-off. A different
-     *  position, crew or reason can still open a way. */
+     *  position, crew, weather, load or bank can still open a way. */
     /** The chosen take-off is held by another body: it is set aside like a refused one, so the next search lands
      *  on another stand (or finds none and the hull is paddled to another landing). */
-    static void setAside(PlacedHatEntity hat, YukkuriEntity body, Exit exit) { refuseExit(hat, body, exit, Reason.NO_CONTACT); }
+    static void setAside(PlacedHatEntity hat, YukkuriEntity body, Exit exit) { refuseExit(hat, body, exit, Reason.NO_CONTACT, false); }
 
-    private static void refuseExit(PlacedHatEntity hat, YukkuriEntity body, Exit exit, Reason reason) {
+    private static void refuseExit(PlacedHatEntity hat, YukkuriEntity body, Exit exit, Reason reason, boolean tooFar) {
         if (body.getVehicle() != hat) return;
-        if (reason != Reason.NO_ROOM) remember(body, hat.toWorld(exit.brim()), exit.bank());
+        if (reason != Reason.NO_ROOM) {
+            var pose = exitPose(hat, body);
+            int bank;
+            synchronized (EXITS) {
+                var last = EXITS.get(body);
+                bank = last != null && last.berth().sameBerth(pose) ? last.bank() : bankBlocks(body.level(), pose);
+            }
+            remember(body, hat.toWorld(exit.brim()), exit.bank(), reason == Reason.NO_CONTACT ? null : Floor.vec(exit.brim()), pose, bank, tooFar);
+        }
         synchronized (EXITS) {
             var last = EXITS.get(body);
             if (last != null && last.exit() == exit)
@@ -740,7 +778,8 @@ final class Waters {
         var ability = BodyAbility.of(body);
         return new ExitPose(hat.getUUID(), Floor.vec(hat.position()), HullBounds.RADIUS * hat.unit() / HullBounds.UNIT,
                 hat.turn(), Floor.vec(hat.getDeltaMovement()), moored(hat), body.childhood().canSail(),
-                ability.canJump(), ability.hopReach(), ability.hopHeight(), riders, blockers);
+                ability.canJump(), ability.hopReach(), ability.hopHeight(), riders, blockers,
+                hat.loadRatio(), AquaticLife.rain(body));
     }
 
     /** The block states around the brim, the two-cell bank scan and the clearance above its stands. */
@@ -770,31 +809,43 @@ final class Waters {
         return new BrimStops(edge, stops);
     }
 
-    private static Exit findBrimAshore(PlacedHatEntity hat, YukkuriEntity body, BrimStops stops) {
+    private static Exit findBrimAshore(PlacedHatEntity hat, YukkuriEntity body, BrimStops stops, ExitPose pose, int bankBlocks) {
         var edge = stops.edge();
         Vec3 nearest = null;
         var search = Hop.Search.admission();
+        var anyInBudget = new boolean[1];
         for (var stop : List.copyOf(stops.remaining())) {
             var local = Floor.point(stop);
             var from = hat.toWorld(local);
+            var fromSoon = hat.frameAfter(Hop.takeoffTicks() - 1).toWorld(local);
             if (nearest == null) nearest = from;
             var bank = findAshore(body, from, at -> {
-                if (refusedBefore(body, from, at)) return Landing.KNOWN;
+                var toVec = Floor.vec(at);
+                // One shared reach budget between planning and takeoff (zero slack leaves ArcSolver.REACH_SLACK as launch margin).
+                // Banks out across open water are simply not in reach yet, never refused hops.
+                if (!ArcSolver.withinBudget(Floor.vec(from), toVec, pose.hopHeight(), pose.hopReach(), 0)
+                        && !ArcSolver.withinBudget(Floor.vec(fromSoon), toVec, pose.hopHeight(), pose.hopReach(), 0))
+                    return Landing.KNOWN;
+                if (refusedBefore(body, from, at, stop, pose, bankBlocks)) return Landing.KNOWN;
+                anyInBudget[0] = true;
                 var hop = Hop.off(hat, local, at).check(body, search);
                 var landing = stops.check(stop, hop);
                 if (!hop.ok()) GameplayLog.limited(body, "aquatic", "shore.offhop." + BlockPos.containing(from).asLong() + "." + BlockPos.containing(at).asLong(),
                         REFUSED_FOR, "hop off refused brim={} stand={} reason={} detail={}", GameplayLog.at(from), GameplayLog.at(at), hop.reason(), hop.detail());
-                // a geometry refusal stands; a crowded brim (NO_ROOM) is the riders' to change and is asked again as they do
-                if (landing == Landing.NEXT_BANK && hop.reason() != Reason.NO_ROOM) remember(body, from, at);
+                // a geometry refusal stands until boat/load/weather/bank change; a crowded brim (NO_ROOM) is the riders' to change
+                if (landing == Landing.NEXT_BANK && hop.reason() != Reason.NO_ROOM)
+                    remember(body, from, at, stop, pose, bankBlocks, hop.detail().contains("TOO_FAR"));
                 return landing;
             });
             if (bank != null) return new Exit(local, bank);
         }
-        int suppressed = GameplayLog.admit(body, "aquatic", "hop.ashore", 200);
-        if (suppressed >= 0) GameplayLog.limitedEvent(body, "aquatic", suppressed,
-                "hop ashore unavailable hat={} at={} edge={} brim={} stand={} exit_stops=0 width={} ability={}",
-                hat.getUUID(), GameplayLog.at(hat.position()), GameplayLog.at(edge.edge()), GameplayLog.at(nearest),
-                GameplayLog.at(boardingStand(edge, body)), body.getBbWidth(), BodyAbility.of(body).detail());
+        if (anyInBudget[0]) {
+            int suppressed = GameplayLog.admit(body, "aquatic", "hop.ashore", 200);
+            if (suppressed >= 0) GameplayLog.limitedEvent(body, "aquatic", suppressed,
+                    "hop ashore unavailable hat={} at={} edge={} brim={} stand={} exit_stops=0 width={} ability={}",
+                    hat.getUUID(), GameplayLog.at(hat.position()), GameplayLog.at(edge.edge()), GameplayLog.at(nearest),
+                    GameplayLog.at(boardingStand(edge, body)), body.getBbWidth(), BodyAbility.of(body).detail());
+        }
         return null;
     }
 

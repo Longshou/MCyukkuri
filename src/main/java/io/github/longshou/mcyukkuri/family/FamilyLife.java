@@ -22,6 +22,8 @@ import io.github.longshou.mcyukkuri.life.TravelRange;
 import io.github.longshou.mcyukkuri.mind.EmotionEvent;
 
 import io.github.longshou.mcyukkuri.dialogue.NativeDialogue;
+import io.github.longshou.mcyukkuri.dialogue.SpeechAddress;
+import io.github.longshou.mcyukkuri.life.SpeciesLife;
 import io.github.longshou.mcyukkuri.entity.Behaviors;
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriComponents;
@@ -2893,6 +2895,22 @@ public final class FamilyLife {
         return parentGathering(parent)
                 ? SurfaceApproach.beside(entity, parent, (entity.getBbWidth() + parent.getBbWidth()) / 2 + .05, 1.2) : null;
     }
+    private void callAcrossWater(YukkuriEntity peer) {
+        long now = level().getGameTime();
+        if (now < nextAfloatCall || !entity.quiet() || entity.status().reactions().threat().aware()) return;
+        nextAfloatCall = now + AFLOAT_CALL_COOLDOWN;
+        entity.getLookControl().setLookAt(peer, 30, 30);
+        var kin = SpeciesLife.kinAddress(entity, peer);
+        var line = kin != null ? SpeechAddress.kin(kin)
+                : entity.family().expectsCare(entity.family().mother()) ? SpeechAddress.kin(SpeechAddress.Kin.MOTHER)
+                : entity.family().expectsCare(entity.family().father()) ? SpeechAddress.kin(SpeechAddress.Kin.FATHER) : "caregiver";
+        entity.speakResolved(line, spoken -> {
+            if (!spoken) return;
+            call.deliverReply(null, Cue.TETHER_CALL);
+            GameplayLog.limited(entity, "family", "bank.call_afloat", AFLOAT_CALL_COOLDOWN,
+                    "bank call to afloat peer={} distance={}", peer.getUUID(), Math.round(entity.distanceTo(peer)));
+        });
+    }
     /** Early movement practice yields to an actual parent's beckon this child heard, or a parent it sees visibly preparing or boarding a hat; ordinary family-follow owns the approach. */
     boolean gathering() {
         for(var id:new UUID[]{mother,father})if(id!=null&&level().getEntity(id) instanceof YukkuriEntity parent
@@ -3121,11 +3139,18 @@ public final class FamilyLife {
         double dx = other.getX() - other.xo, dz = other.getZ() - other.zo;
         return dx * dx + dz * dz > 1e-5;
     }
-    /** Where a follower walks to: a parent's own gathering stand, the caller it hears (hearing counts as seeing), the body it sees
-     *  now, else the place it last saw it (the companion memory); null when it has no idea where the other is. */
+    private static final int AFLOAT_CALL_COOLDOWN = 400;
+    private long nextAfloatCall;
+    /** True when {@code other} floats on water and {@code entity} stands ashore with no direct dry contact stand around it. */
+    private boolean bankOnlyFor(YukkuriEntity other) {
+        return !SurfaceApproach.overWater(entity) && SurfaceApproach.overWater(other) && gatherAt(other) == null;
+    }
+    /** Where a follower walks to: a parent's own gathering stand, the caller it hears (hearing counts as seeing), the nearest bank
+     *  stand when the peer floats over water, the body it sees now, else the place it last saw it (the companion memory). */
     private Vec3 followStand(YukkuriEntity other) {
         var gather=gatherAt(other);
         if(gather!=null)return gather;
+        if(bankOnlyFor(other))return SurfaceApproach.bankStandToward(entity,other.position(),12);
         if(call.answeringBeckon()||other==denialResponse()||Senses.sees(entity,other))return other.position();
         var seen=headcount().memory().entry(other.getUUID());
         return headcount().memory().local(seen)?seen.lastPos():null;
@@ -3133,6 +3158,7 @@ public final class FamilyLife {
     /** Where a follow under way ends. A body that stands is come up to well inside the distance a follow starts at, so the follower stays put
      *  until it really leaves; one on its way is walked along with. */
     private boolean followReached(YukkuriEntity other,Vec3 stand) {
+        if(bankOnlyFor(other))return SurfaceApproach.arrived(entity,stand);
         if(!Senses.sees(entity,other))return SurfaceApproach.arrived(entity,stand);
         var gather=gatherAt(other);
         return gather!=null?SurfaceApproach.arrived(entity,gather):!walking(other)&&entity.distanceTo(other)<FOLLOW_CLOSE*followRadius();
@@ -3148,7 +3174,9 @@ public final class FamilyLife {
     /** Offered only when the walk to that other is not the one that just found no route (a changed stand, start or occupant reopens it). */
     private boolean followAdmits(YukkuriEntity other) {
         var stand=followStand(other);
-        return stand!=null&&route.admits(entity,stand);
+        if(stand==null)return false;
+        if(bankOnlyFor(other)&&SurfaceApproach.arrived(entity,stand))return false;
+        return route.admits(entity,stand);
     }
     /** O(1) offer guard: do not re-offer stay_home to a bed spot that navigation or retry memory already refused. */
     private boolean stayHomeAdmits(BlockPos home) {
@@ -3436,16 +3464,22 @@ public final class FamilyLife {
                 var stand=followStand(target);
                 boolean called=followingCall||call.calledFor(target.getUUID())||heardBeckon(target);
                 boolean holdBack=!denial&&(called?!comesWhenCalled(target):heldBackFromFollow(target));
-                if(!denial&&(!entity.life().canRecognize(target)||tether.staying()||holdBack)||stand==null||!denial&&followReached(target,stand)){stop();return;}
+                if(!denial&&(!entity.life().canRecognize(target)||tether.staying()||holdBack)||stand==null||!denial&&followReached(target,stand)){
+                    if(!denial&&stand!=null&&bankOnlyFor(target)&&SurfaceApproach.arrived(entity,stand))callAcrossWater(target);
+                    stop();return;
+                }
                 entity.getLookControl().setLookAt(target,20,20);
                 var other=target;  // the walk's test outlives this task: it must not read the field stop() clears
                 // Only avoid the body when walking to an offset gathering stand; other.position() itself lies inside its inflated box.
                 var avoid=gatherAt(other)!=null?other:null;
                 double pace=other.family().searchingFor(entity.getUUID())?1+(RUN-1)*(adult()?1:FamilyTetherMath.ramp(maturity())):followPace(other);
-                boolean wide=Senses.sees(entity,other)&&gatherAt(other)==null;
+                boolean wide=Senses.sees(entity,other)&&gatherAt(other)==null&&!bankOnlyFor(other);
                 var result=wide?route.tickPassing("follow",entity,stand,pace,()->followReached(other,stand),avoid)
                         :route.tick("follow",entity,stand,pace,()->followReached(other,stand),avoid);
-                if(result!=IntentRunner.Result.RUNNING)stop();
+                if(result!=IntentRunner.Result.RUNNING){
+                    if(result==IntentRunner.Result.DONE&&bankOnlyFor(other)&&SurfaceApproach.arrived(entity,stand))callAcrossWater(other);
+                    stop();
+                }
             }
             case STAY_HOME -> {
                 var leaving=taskTicks%10==1?tether.leavingParent():null;

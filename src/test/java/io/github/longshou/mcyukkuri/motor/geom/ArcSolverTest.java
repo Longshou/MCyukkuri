@@ -4,6 +4,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -164,5 +165,15 @@ class ArcSolverTest {
             assertTrue(Ballistic.peak(vy-1e-6)<apex,"vy="+vy+" is not the smallest speed for apex="+apex);
         }
         assertEquals(0,ArcSolver.vyFor(0),0);
+    }
+
+    @Test void withinBudgetMatchesPlanMarginAndLaunchSlack(){
+        var from=new Vec(108.5,62.9,62.02);
+        var tooClose=new Vec(108.5,63.0,61.02);
+        var razorEdge=new Vec(108.5,63.0,60.95);
+        assertTrue(ArcSolver.withinBudget(from,tooClose,.8,1,0));
+        assertFalse(ArcSolver.withinBudget(from,razorEdge,.8,1,0));
+        assertFalse(ArcSolver.withinBudget(from,razorEdge,.8,1,ArcSolver.REACH_SLACK));
+        assertFalse(ArcSolver.withinBudget(from,new Vec(108.5,63.8,61.9),.8,1,0));
     }
 }
