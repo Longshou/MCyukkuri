@@ -2141,8 +2141,211 @@ def pick_three(occs: list[dict[str, Any]]) -> list[tuple[str, dict[str, Any]]]:
     return chosen
 
 
+_JAVA_SITES_CACHE: dict[str, list[str]] | None = None
+_SEASON_NEVER_RE = re.compile(r'(?:winter|snow|frost|freeze|thaw|ice|blizzard|hibernat|autumn|summer|heat|sunstroke|sakura|solstice)', re.I)
+_RARE_SP_NEVER_RE = re.compile(r'(?:flandre|kotatsu|scarlet|dos_)', re.I)
+_WORLD_MISS_RE = re.compile(
+    r'(?:point_|cards_|hook_|spray_|dose_|doll_|toy_|jewel_|old_jewel|shard|junk_|garbage_|carton|bin_|bowl|ration|medicine|paper_cover|glass_)',
+    re.I,
+)
+_PARTNER_NEVER_RE = re.compile(
+    r'(?:corpse_guard|farewell|comfort_child|comfort_nuzzle|family_nuzzle|care_answer|care_nuzzle|greet_newborn|'
+    r'newborn_jealous|jealous_gave_up|puff_answer|migrant_hello|mood_answer|name_intro|match_intro|pairing_decline|'
+    r'quarrel_bystander|pile_call_others|pile_friend_took|pee_sibling|bystander|lead_relief|lead_taunt|seal_heard|'
+    r'kin_died_cold|dying_last_words|late_birth_sorry)',
+    re.I,
+)
+
+
+def _index_java_play_sites(root: Path = ROOT) -> dict[str, list[str]]:
+    global _JAVA_SITES_CACHE
+    if _JAVA_SITES_CACHE is not None and root == ROOT:
+        return _JAVA_SITES_CACHE
+    sites: dict[str, list[str]] = defaultdict(list)
+    play_re = re.compile(r'Performances\.play(?:Noticed)?\s*\([^;]{0,120}?"([a-z]+\.[a-z0-9_]+)"')
+    jroot = root / 'src/main/java'
+    if jroot.is_dir():
+        for jp in sorted(jroot.rglob('*.java')):
+            rel = jp.relative_to(root).as_posix()
+            txt = jp.read_text(encoding='utf-8', errors='replace')
+            for i, ln in enumerate(txt.splitlines(), 1):
+                for m in play_re.finditer(ln):
+                    sites[m[1]].append(f'{rel}:{i}')
+    out = dict(sites)
+    if root == ROOT:
+        _JAVA_SITES_CACHE = out
+    return out
+
+
+def _classify_never_sem(sem: str, meta: dict[str, Any], sites: list[str],
+                        shown_false: Counter, ev_counts: Counter) -> tuple[str, str]:
+    """Classify one never-shown performance semantic into excluded:* or one of the 5 survival reasons."""
+    paths_s = ' '.join(sites).lower()
+    if shown_false.get(sem, 0) > 0:
+        return 'true but always beaten by another wish', f'shown=false x{shown_false[sem]}, shown=true x0'
+    if sem in lr.PERF_EXCLUDED_ITEMS:
+        return 'excluded:player_or_prop', f'life_record.PERF_EXCLUDED_ITEMS ({lr.PERF_EXCLUDED_ITEMS[sem]})'
+    if lr.PERF_TOWN_PAT.search(sem) or any(k in paths_s for k in ('/shop/', '/town/', '/badge/', '/pit/', '/sanction/', '/park/')):
+        return 'excluded:shop_or_town', 'town/shop/badge/park caller'
+    if (lr.PERF_PLAYER_PAT.search(sem) or meta.get('cause') in ('praise', 'scolded', 'rule')
+            or any(k in paths_s for k in ('/pet/', '/house/', '/command/', '/training/', 'homeclaim.java', 'persongoal.java'))):
+        return 'excluded:player_or_house', 'player/pet/house caller'
+    if _RARE_SP_NEVER_RE.search(sem + ' ' + paths_s):
+        return 'excluded:absent_rare_species', 'rare species/prop absent from wild runs'
+    if _SEASON_NEVER_RE.search(sem) or '/winter/' in paths_s:
+        return 'excluded:other_season', 'seasonal condition not reached'
+    if _WORLD_MISS_RE.search(sem) or any(k in paths_s for k in ('groupcards.java', 'kotatsulife.java', 'medicine', 'doses', 'spray', 'rollingtoy', 'placeddoll')):
+        return 'no such thing in the world', 'required world prop/item absent in wild areas'
+    if _PARTNER_NEVER_RE.search(sem):
+        return 'no partner', 'requires eligible kin/mate/peer/bystander interaction'
+    # Empirical check: only label "begun and broken off" when the prerequisite event actually occurred in the logs.
+    prereq_hits = 0
+    if 'wrap_soiled' in sem or 'wrap_overflow' in sem:
+        prereq_hits = ev_counts.get('wrap_soiled', 0)
+    elif 'food_spit' in sem:
+        prereq_hits = ev_counts.get('food_spit', 0)
+    elif 'mold_' in sem:
+        prereq_hits = ev_counts.get('body_mold', 0)
+    elif 'den_raid' in sem:
+        prereq_hits = ev_counts.get('pile_theft', 0)
+    elif 'dying_last_words' in sem or 'corpse_guard' in sem:
+        prereq_hits = ev_counts.get('death_settled', 0)
+    elif 'meal_swallow' in sem or 'bitter_swallow' in sem:
+        prereq_hits = ev_counts.get('swallowed', 0)
+    elif 'carrion_' in sem:
+        prereq_hits = ev_counts.get('death_settled', 0)
+    elif 'contest_' in sem:
+        prereq_hits = ev_counts.get('contest_begin', 0)
+    elif 'thunder' in sem:
+        prereq_hits = ev_counts.get('thunder', 0)
+    if prereq_hits > 0:
+        return 'begun and broken off', f'prerequisite event occurred {prereq_hits}x without performance shown'
+    if not sites:
+        return 'no such thing in the world', 'no live Performances.play caller in src/main/java'
+    return 'condition never true', 'trigger condition never held during run'
+
+
+def analyze_never_reasons(runs: list[dict[str, Any]], cats: dict[str, Any]) -> dict[str, Any]:
+    """Full catalogue totals, exclusions, 5-reason counts, and prioritized top-20 items with Java file:line."""
+    sites_map = _index_java_play_sites(ROOT)
+    seen_sems: set[str] = set()
+    seen_rows: set[str] = set()
+    seen_clips: set[str] = set()
+    seen_drives: set[str] = set()
+    shown_false: Counter = Counter()
+    shown_true: Counter = Counter()
+    play_logged_days = 0.0
+    ev_counts: Counter = Counter()
+    for r in runs:
+        if r.get('perfs'):
+            play_logged_days += float(r.get('days') or 0.0)
+        for pf in r.get('perfs') or ():
+            sem = pf.get('sem') or ''
+            row = pf.get('row') or ''
+            if sem:
+                seen_sems.add(sem)
+                (shown_true if pf.get('shown') else shown_false)[sem] += 1
+            if row:
+                seen_rows.add(row)
+        for rows in (r.get('clips') or {}).values():
+            for c in rows:
+                if c.get('clip'):
+                    seen_clips.add(c['clip'])
+        for ev in r.get('events') or ():
+            msg = ev.get('msg') or ''
+            if 'drive evaluated ' in msg:
+                m = DRIVE_EVAL_RE.search(msg)
+                if m:
+                    tk = _clean_key(m[2])
+                    if tk and tk != 'null':
+                        seen_drives.add(tk)
+            if 'death settled ' in msg:
+                ev_counts['death_settled'] += 1
+            elif 'leaf swaddle soiled ' in msg:
+                ev_counts['wrap_soiled'] += 1
+            elif 'spat item=' in msg:
+                ev_counts['food_spit'] += 1
+            elif 'kanroken acquired' in msg:
+                ev_counts['myon_kanroken'] += 1
+            elif 'mold' in msg and ev.get('cat') == 'body':
+                ev_counts['body_mold'] += 1
+            elif 'pile theft noticed ' in msg:
+                ev_counts['pile_theft'] += 1
+            elif 'contest begin ' in msg:
+                ev_counts['contest_begin'] += 1
+            elif 'thunder' in msg.lower():
+                ev_counts['thunder'] += 1
+            elif 'courtship contact started' in msg:
+                ev_counts['court_start'] += 1
+            elif 'swallowed item=' in msg:
+                ev_counts['swallowed'] += 1
+    excl_counts: Counter = Counter()
+    reason_counts: Counter = Counter()
+    candidates = []
+    # Keep per-item observed counts when we have direct log evidence.
+    obs_by_sem = {
+        'sad.wrap_soiled': f'wrap_soiled={ev_counts["wrap_soiled"]}',
+        'disgust.food_spit': f'food_spit={ev_counts["food_spit"]}',
+        'sad.mold_itch': f'body_mold={ev_counts["body_mold"]}',
+        'fear.own_mold_known': f'body_mold={ev_counts["body_mold"]}',
+        'anger.mold_drive_puff': f'body_mold={ev_counts["body_mold"]}',
+        'anger.mold_scorn': f'body_mold={ev_counts["body_mold"]}',
+        'joy.meal_swallow': f'swallowed={ev_counts["swallowed"]}',
+        'sad.bitter_swallow': f'swallowed={ev_counts["swallowed"]}',
+        'anger.den_raid_defend': f'pile_theft={ev_counts["pile_theft"]}',
+        'fear.den_raided': f'pile_theft={ev_counts["pile_theft"]}',
+        'sad.dying_last_words': f'death_settled={ev_counts["death_settled"]}',
+        'anger.corpse_guard_seen': f'death_settled={ev_counts["death_settled"]}',
+        'fear.thunder_clap': f'thunder={ev_counts["thunder"]}',
+        'anger.contest_puff_raid_size': f'contest_begin={ev_counts["contest_begin"]}',
+    }
+    for sem, meta in sorted(cats['performances'].items()):
+        if sem in seen_sems and shown_true[sem] > 0:
+            continue
+        sites = sites_map.get(sem) or []
+        bucket, note = _classify_never_sem(sem, meta, sites, shown_false, ev_counts)
+        if bucket.startswith('excluded:'):
+            excl_counts[bucket[9:]] += 1
+            continue
+        reason_counts[bucket] += 1
+        # Prioritize player-visible everyday survival beats first (beaten/broken > partner > core causes).
+        cause = meta.get('cause') or ''
+        rank = (
+            0 if bucket == 'true but always beaten by another wish' else
+            1 if bucket == 'begun and broken off' else
+            2 if bucket == 'no partner' and cause in ('loss', 'affection', 'birth', 'separation', 'worry_other') else
+            3 if cause in ('meal', 'hunger', 'danger', 'hurt', 'theft', 'bad_food', 'illness', 'storm', 'dying', 'mishap', 'tired') else
+            4
+        )
+        obs = obs_by_sem.get(sem) or (f'shown_false={shown_false[sem]} shown_true=0' if shown_false[sem] else f'play_logged_days={play_logged_days:.1f}d seen=0')
+        candidates.append(dict(
+            id=sem, kind='performance', cause=cause, reason=bucket,
+            site=sites[0] if sites else 'NO_CALLER', note=note, observed=obs, _rank=rank,
+        ))
+    candidates.sort(key=lambda x: (x['_rank'], x['id']))
+    top_20 = [{k: v for k, v in c.items() if k != '_rank'} for c in candidates[:20]]
+    return dict(
+        totals=dict(
+            performances=len(cats['performances']),
+            rows=len(cats['row_clips']),
+            clips=len(cats['clips']),
+            drives=len(cats['drives']),
+            scenes=len(cats['scenes']),
+            seen_performances=len([s for s in seen_sems if shown_true[s] > 0]),
+            seen_rows=len(seen_rows),
+            seen_clips=len(seen_clips),
+            seen_drives=len(seen_drives),
+            play_logged_days=round(play_logged_days, 2),
+        ),
+        excluded_breakdown=dict(excl_counts.most_common()),
+        reason_counts=dict(reason_counts.most_common()),
+        event_counts=dict(ev_counts.most_common()),
+        top_20=top_20,
+    )
+
+
 def aggregate_never(runs: list[dict[str, Any]]) -> dict[str, Any]:
-    """Combine never-happened catalogues across all runs with nearest reasons."""
+    """Combine never-happened catalogues across all runs with exclusions, 5 nearest reasons, and top-20 file:line list."""
     items = []
     excluded_summary: Counter = Counter()
     cats = lr.get_catalogues()
@@ -2184,6 +2387,7 @@ def aggregate_never(runs: list[dict[str, Any]]) -> dict[str, Any]:
     for it in items:
         if it['id'] not in partly_by_id or it['reason'] > partly_by_id[it['id']]['reason']:
             partly_by_id[it['id']] = it
+    deep = analyze_never_reasons(runs, cats)
     return dict(
         drives_count=len(never_drives),
         pres_count=len(never_pres),
@@ -2196,6 +2400,11 @@ def aggregate_never(runs: list[dict[str, Any]]) -> dict[str, Any]:
         scenes_never=never_scenes[:40],
         excluded=dict(excluded_summary.most_common()),
         catalogue_drives=len(cats['drives']),
+        totals=deep['totals'],
+        perf_excluded=deep['excluded_breakdown'],
+        reason_counts=deep['reason_counts'],
+        event_counts=deep['event_counts'],
+        top_20=deep['top_20'],
     )
 
 
@@ -2266,6 +2475,9 @@ def render_summary_md(report: dict[str, Any]) -> str:
     top_rules = list(report['rule_totals'].items())[:12]
     lines.append('- ' + (', '.join(f'{r}={c}' for r, c in top_rules) or 'none'))
     nv = report['never']
+    rc = nv.get('reason_counts') or {}
+    if rc:
+        lines.append('Never-perf 5 reasons: ' + ', '.join(f'{k}={v}' for k, v in rc.items())[:130])
     lines.append(f'Never happened: drives={nv["drives_count"]} pres={nv["pres_count"]} clips={nv["clips_count"]} scenes={nv["scenes_never_count"]} partly_scenes={len(nv["partly_scenes"])}')
     for it in nv['partly_scenes'][:4]:
         lines.append(f'- partly {it["id"]}: {it["reason"][:90]}')
@@ -2373,6 +2585,19 @@ def render_html(report: dict[str, Any], out_dir: Path) -> str:
         return ''.join(f'<li><code>{E(a)}</code> <span class="muted">{E(b)}</span></li>' for a, b in pairs[:25]) or '<li class="muted">无</li>'
     partly_li = ''.join(f'<li><b>{E(x["id"])}</b> {E(x["title"])} — <span class="muted">{E(x["reason"])}</span></li>' for x in nv['partly_scenes'][:25]) or '<li class="muted">无</li>'
     excl_li = ''.join(f'<li>{E(k)}（{v}）</li>' for k, v in (nv.get('excluded') or {}).items()) or '<li class="muted">无</li>'
+    rc_li = ''.join(f'<li><b>{E(k)}</b>：{v}</li>' for k, v in (nv.get('reason_counts') or {}).items()) or '<li class="muted">无</li>'
+    pexcl_li = ''.join(f'<li>{E(k)}（{v}）</li>' for k, v in (nv.get('perf_excluded') or {}).items()) or '<li class="muted">无</li>'
+    top20_rows = ''.join(
+        f'<tr><td>{i}</td><td><code>{E(x["id"])}</code></td><td>{E(x["reason"])}</td>'
+        f'<td><code>{E(x["site"])}</code></td><td>{E(x["observed"])}</td></tr>'
+        for i, x in enumerate(nv.get('top_20') or (), 1)
+    )
+    tot = nv.get('totals') or {}
+    tot_line = (f'总目录：演出语义 {tot.get("performances","-")}（实见 {tot.get("seen_performances","-")}）· '
+                f'演出行 {tot.get("rows","-")}（实见 {tot.get("seen_rows","-")}）· '
+                f'动作片段 {tot.get("clips","-")}（实见 {tot.get("seen_clips","-")}）· '
+                f'驱动 {tot.get("drives","-")}（实见 {tot.get("seen_drives","-")}）· '
+                f'含 play 日志天数 {tot.get("play_logged_days","-")}d')
 
     return (
         f'<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -2405,8 +2630,14 @@ def render_html(report: dict[str, Any], out_dir: Path) -> str:
         f'<div id="perf-kinds" class="kind-list">{perf_cards_html}</div>'
         f'<h2>驱动（drive — 独立列表，{len(drive_kinds)} 种 / {drv_occs} 次，断 {drv_brk}，疑 {drv_susp}）</h2>'
         f'<div id="drive-kinds" class="kind-list">{drive_cards_html}</div>'
-        f'<h2>从未自然发生（含最近原因）</h2>'
+        f'<h2>从未自然发生（含总数、排除与 5 类最近原因）</h2>'
+        f'<p class="muted">{E(tot_line)}</p>'
         f'<div class="never-grid">'
+        f'<div class="never-box"><b>生存应出现却未出现的演出（按 5 类原因）</b><ul>{rc_li}</ul></div>'
+        f'<div class="never-box"><b>演出排除项（玩家/商店/屋舍/稀有种/季节）</b><ul>{pexcl_li}</ul></div>'
+        f'</div>'
+        + (f'<table class="sum"><tr><th>#</th><th>未发生演出</th><th>最近原因</th><th>代码位置</th><th>实测数据</th></tr>{top20_rows}</table>' if top20_rows else '')
+        + f'<div class="never-grid">'
         f'<div class="never-box"><b>部分触发的自然场景（{len(nv["partly_scenes"])}）</b><ul>{partly_li}</ul></div>'
         f'<div class="never-box"><b>未触发驱动（{nv["drives_count"]} / {nv["catalogue_drives"]}）</b><ul>{_nv_list(nv["drives"])}</ul></div>'
         f'<div class="never-box"><b>未触发演出（{nv["pres_count"]}）</b><ul>{_nv_list(nv["presentations"])}</ul></div>'

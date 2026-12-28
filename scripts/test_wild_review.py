@@ -339,6 +339,23 @@ class WildReviewTests(unittest.TestCase):
         self.assertTrue(perf_idx and drv_idx)
         self.assertLess(max(perf_idx), min(drv_idx))
 
+    def test_analyze_never_reasons_excludes_and_buckets(self):
+        run = _make_run(
+            perfs=[
+                dict(t=100, u=U1, sem='joy.food_received', row='r1', shown=True, face='open_smile', tone='', line='', facts={}, at=[]),
+                dict(t=120, u=U1, sem='sad.stray_snubbed', row='r2', shown=False, face='', tone='', line='', facts={}, at=[]),
+            ],
+            events=[dict(t=140, u=U1, cat='family', pos=(0, 64, 0), msg='leaf swaddle soiled cause=x')],
+        )
+        cats = wr.lr.get_catalogues()
+        res = wr.analyze_never_reasons([run], cats)
+        self.assertGreater(res['totals']['performances'], 500)
+        self.assertGreater(res['totals']['rows'], 800)
+        self.assertGreaterEqual(res['reason_counts'].get('true but always beaten by another wish', 0), 1)
+        self.assertIn('excluded_breakdown', res)
+        self.assertEqual(len(res['top_20']), 20)
+        self.assertTrue(any(x['id'] == 'sad.stray_snubbed' for x in res['top_20']))
+
 
 if __name__ == '__main__':
     unittest.main()
