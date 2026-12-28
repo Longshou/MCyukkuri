@@ -1850,7 +1850,7 @@ public final class YukkuriModel {
         float up=Math.clamp(vertices[vertex*8+1]/11,0,1),narrow=1-.2f*up*up;
         point.x*=narrow;point.z=.6f+(point.z-.6f)*narrow;
         float x=vertices[vertex*8]/9.2f,z=(vertices[vertex*8+2]-.5f)/7.8f;
-        point.y+=up>.95f?1.1f*Math.max(0,1-x*x)*Math.max(0,1-z*z)-.5f*(x*x+z*z)*.5f:0;
+        if(up>.95f)point.y+=1.1f*Math.max(0,1-x*x)*Math.max(0,1-z*z)-.12f*(x*x+z*z);
     }
 
     /** Whether the wound art draws this triangle of the skin. */

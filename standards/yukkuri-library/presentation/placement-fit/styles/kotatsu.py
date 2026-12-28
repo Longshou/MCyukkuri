@@ -198,6 +198,12 @@ def quad(points, uv):
 def quilt(h, warm):
     """The closed shell of the quilt: its outside, and the lining with the turned-in top."""
     field, band = h.area(8, 2, field_paint), h.swatch(kit.weave(band_paint))
+
+    def dyed(s, y):
+        return texel(field, max(.5, min(127.5, s/HALF*128)), max(.5, min(31.5, (TOP-y)/(TOP-FIELD)*32)))
+    # The patch behind the badge keeps its triangles and takes the cloth it lies on.
+    patch = [(*p[:3], *dyed(abs(p[0]), p[1])) for p in h.rows('brim_front')]
+    h.parts['brim_front'] = [patch[i:i+3] for i in range(0, len(patch), 3)]
     cream, shade = flat(h.cell('f6ecd6')), flat(h.cell('d8c6a6'))
     half = columns()
     count = len(half)-1
@@ -227,8 +233,7 @@ def quilt(h, warm):
             return [texel(swatch, x, y) for x, y in ((ends[0], 15.5), (ends[0], .5), (ends[1], .5), (ends[1], 15.5))]
 
         def printed(j):
-            return [texel(field, max(.5, min(127.5, p[0]/HALF*128)), max(.5, min(31.5, (TOP-p[1])/(TOP-FIELD)*32)))
-                    for p in (up[j], up[j+1], along[j+1], along[j])]
+            return [dyed(*p) for p in (up[j], up[j+1], along[j+1], along[j])]
         for j in range(12):
             uv = [shade]*4 if j == 0 else [cream]*4 if j < 4 else tiled(band) if j == 4 else printed(j-5) if j < 8 else tiled(warm)
             m = (j+1)%12
@@ -276,14 +281,14 @@ def table(h, lamp):
     h.parts[BOARD] = slab((9.62, -7.62, 8.66), ((11.70, .16), (11.84, 0), (12.30, 0), (12.42, .16)), (10, 8), strip(rail, (15.5, 12, 2.5, .5)),
                           lambda x, z: texel(top, 24+23.4*x, 16+15.4*z), dark, .55)
     h.parts[FRAME] = slab((9.22, -7.24, 8.28), ((10.94, 0), (11.76, 0)), (10, 8), strip(lamp, (13.5, .5)), dark, dark, .75)
-    h.parts[SEAT] = slab((9.0, -7.02, 8.08), ((10.62, .5), (10.98, 0)), (1, 1), lambda r, k: [red()]*4, red, red, .8)
+    h.parts[SEAT] = slab((9.0, -7.02, 8.08), ((10.62, .5), (10.98, 0)), (4, 4), lambda r, k: [red()]*4, red, red, .8)
 
 
 def cut(h):
     marisa.cut(h)
     left, top = h.area(4, 1, warm_paint)
     slots = [n for n in h.slots('brim_', 'bow_', 'hat_') if n not in KEPT]
-    h.rigid.update((*slots, BOARD, FRAME, SEAT, LINING))
+    h.rigid.update((*slots, BOARD, FRAME, SEAT, LINING, 'brim_front'))
     table(h, (left+32, top))
     h.parts['quilt'], h.parts[LINING] = quilt(h, (left, top))
     h.split('quilt', slots)

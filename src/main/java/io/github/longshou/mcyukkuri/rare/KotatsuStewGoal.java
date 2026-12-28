@@ -250,8 +250,8 @@ public final class KotatsuStewGoal extends DriveGoal implements MotorOwner {
     private Step hopping(YukkuriEntity keeper) {
         if (owner.motor().current() == hop) return Step.RUNNING;
         if (!hop.taken()) {
-            if (hop.launched()) return giveUp("not_taken");
-            // She shifted while it crouched: it steps up again.
+            if (hop.refused()) return giveUp("cannot_eat");
+            // She shifted while it crouched or leapt: it steps up again.
             hop = null;
             walked += ClipMarkers.of(YukkuriAction.HOP_LEG.id()).length();
             return Step.RUNNING;

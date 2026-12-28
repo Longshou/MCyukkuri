@@ -16,7 +16,6 @@ import io.github.longshou.mcyukkuri.motor.Reason;
 import io.github.longshou.mcyukkuri.motor.Running;
 import io.github.longshou.mcyukkuri.motor.TravelMode;
 import io.github.longshou.mcyukkuri.motor.geom.ArcSolver;
-import io.github.longshou.mcyukkuri.motor.geom.Ballistic;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.Locale;
 import java.util.function.Predicate;
@@ -30,13 +29,16 @@ public final class HopPick implements Action {
     private static final String CLIP = Hop.CLIP;
     /** How far (blocks) the mouth may end short of the middle of the thing, up and across, how far it leans over in the air for it, and
      *  how much of that lean it leaves for what the other shifts while it crouches. */
-    private static final double UP = .12, ACROSS = .28, LEAN = .32, SPARE = .1;
+    private static final double UP = .12, ACROSS = .28, LEAN = .4, SPARE = .15;
+    /** Speed up or down (blocks a tick) within which it counts as at the top, and how fast it leans over and back. */
+    private static final double TOP = .17, DRIFT = .1;
 
     private final Pick.Source source;
     private final Predicate<ItemStack> into;
-    private int crouch, air, rise, recovery;
+    private int crouch, air, recovery;
+    private double miss = Double.POSITIVE_INFINITY;
     private long startTick;
-    private Vec3 lean = Vec3.ZERO;
+    private Vec3 from;
     private boolean launched, taken, refused;
 
     public HopPick(Pick.Source source, Predicate<ItemStack> into) {
@@ -56,6 +58,13 @@ public final class HopPick implements Action {
     }
 
     private static double across(YukkuriEntity body, Vec3 at) { return at.subtract(MouthPlacement.position(body)).horizontalDistance(); }
+
+    private static double shortOf(YukkuriEntity body, Vec3 at) {
+        return Math.max(at.y - MouthPlacement.position(body).y - UP, across(body, at) - ACROSS);
+    }
+
+    /** It was at the thing and could not have it: another hop changes nothing. */
+    public boolean refused() { return refused; }
 
     /** It left the ground for the thing: from there on it has it or has missed it. */
     public boolean launched() { return launched; }
@@ -90,32 +99,35 @@ public final class HopPick implements Action {
             double far = Math.max(tooHigh(body, source.at()), across(body, source.at()) - ACROSS - LEAN);
             if (far > 0 || !body.onGround()) return Outcome.of(Reason.TARGET_MOVED, far, "shifted_while_crouching");
             double height = BodyAbility.of(body).hopHeight();
-            rise = (int) Math.ceil(ArcSolver.flightTicks(height, 0) / 2);
-            Vec3 across = source.at().subtract(MouthPlacement.position(body)).multiply(1, 0, 1);
-            double over = Math.min(LEAN, across.length());
-            lean = over < 1e-3 ? Vec3.ZERO : across.normalize().scale(Ballistic.speedFor(over, rise));
-            Motor.takeoff(body, new Vec3(lean.x, ArcSolver.vyFor(height), lean.z), ID);
+            from = body.position();
+            Motor.takeoff(body, new Vec3(0, ArcSolver.vyFor(height), 0), ID);
             launched = true;
             startTick = now - Hop.landingMarker();
             return new Running(60, TravelMode.PASS);
         }
         startTick = now - Hop.landingMarker();
         air++;
-        if (!taken && !refused && body.getDeltaMovement().y <= Ballistic.GRAVITY) {
-            var take = ItemContact.take(body, new Pick.Source() {
-                @Override public ItemStack item() { return source.item(); }
-                @Override public double gap(YukkuriEntity mouth) {
-                    Vec3 off = source.at().subtract(MouthPlacement.position(mouth));
-                    return Math.max(off.y - UP, off.horizontalDistance() - ACROSS - SPARE);
-                }
-                @Override public void take() { source.take(); }
-                @Override public Vec3 at() { return source.at(); }
-            }, 0, into);
-            taken = take == MouthReach.Take.TAKEN;
-            refused = !taken;
-            // Back off the edge it leaned over.
-            Motor.velocity(body, new Vec3(-lean.x, body.getDeltaMovement().y, -lean.z), ID);
+        double rising = body.getDeltaMovement().y;
+        boolean reaching = !taken && !refused && rising > -TOP;
+        if (reaching && rising <= TOP) {
+            // Near the top it bites as soon as its mouth is there, wherever the other has turned the thing by now.
+            double left = shortOf(body, source.at());
+            if (left <= 0) {
+                taken = ItemContact.take(body, new Pick.Source() {
+                    @Override public ItemStack item() { return source.item(); }
+                    @Override public double gap(YukkuriEntity mouth) { return shortOf(mouth, source.at()); }
+                    @Override public void take() { source.take(); }
+                    @Override public Vec3 at() { return source.at(); }
+                }, 0, into) == MouthReach.Take.TAKEN;
+                refused = !taken;
+                reaching = false;
+            } else miss = Math.min(miss, left);
         }
+        // Over the edge after the thing on the way up, back off it on the way down.
+        Vec3 way = reaching ? source.at().subtract(MouthPlacement.position(body)).multiply(1, 0, 1) : from.subtract(body.position()).multiply(1, 0, 1);
+        double step = Math.min(way.length(), DRIFT);
+        if (reaching && from.subtract(body.position()).horizontalDistance() >= LEAN) step = 0;
+        Motor.velocity(body, step < 1e-3 ? new Vec3(0, rising, 0) : way.normalize().scale(step).add(0, rising, 0), ID);
         if (air > 1 && body.onGround() || body.isInWaterOrBubble()) {
             if (body.onGround()) Motor.velocity(body, Vec3.ZERO, ID);
             recovery = Hop.recoveryTicks();
@@ -125,7 +137,7 @@ public final class HopPick implements Action {
     }
 
     private Outcome ended() {
-        return taken ? new Outcome.Done("at=" + GameplayLog.at(source.at())) : Outcome.of(Reason.NO_CONTACT, 0, "not_taken");
+        return taken ? new Outcome.Done("at=" + GameplayLog.at(source.at())) : Outcome.of(Reason.NO_CONTACT, refused ? 0 : miss, refused ? "refused" : "missed");
     }
 
     @Override public MotionPose pose() { return new MotionPose(CLIP, startTick, false); }
