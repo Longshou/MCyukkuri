@@ -41,7 +41,7 @@ def java_sources():
         'body/SkinDecal.java', 'body/SurfaceMark.java', 'body/WoundInk.java', 'body/WoundKind.java',
         'body/WoundMotion.java', 'body/WoundProfiles.java', 'body/WoundShape.java', 'body/WoundSurface.java',
         'dialogue/VoicePitch.java', 'entity/YukkuriVariant.java', 'family/PregnancyAttachments.java',
-        'headwear/HatDamageGeometry.java', 'headwear/WornHatGeometry.java',
+        'headwear/HatDamageGeometry.java', 'headwear/ShellHitGeometry.java', 'headwear/WornHatGeometry.java',
         'mind/ExcitedLeak.java',
     ))]
 
