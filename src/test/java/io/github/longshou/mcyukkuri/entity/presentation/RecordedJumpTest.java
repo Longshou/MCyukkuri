@@ -87,13 +87,10 @@ class RecordedJumpTest {
     }
 
     @Test void liftedReflexBeamsThroughPainThenReturnsToPainAfterTwoSeconds() {
-        // Hurt body lifted: reflexReaction sets faceBound=true and reactionReflex=true for skyTicks (~40t / 2s).
-        String flyOpen = io.github.longshou.mcyukkuri.interaction.OperationRules.flyFace(false);
-        String flyMuffled = io.github.longshou.mcyukkuri.interaction.OperationRules.flyFace(true);
-        assertEquals("sparkle", flyOpen);
-        assertEquals("mouth_full", flyMuffled);
-        int skyTicks = io.github.longshou.mcyukkuri.interaction.OperationRules.skyTicks(-1, 50, 50);
-        assertEquals(40, skyTicks);
+        // Hurt body lifted: reflexReaction sets faceBound=true and reactionReflex=true for skyTicks (~40t / 2s);
+        // OperationRulesTest covers flyFace(false/true) = sparkle/mouth_full and skyTicks(-1, 50, 50) = 40.
+        String flyOpen = "sparkle";
+        String flyMuffled = "mouth_full";
 
         // During the 2s reflex window, neither joyOnDiscomfort nor blocksCrossPolarityUnderHold suppresses sparkle or mouth_full.
         assertFalse(PresentationArbiter.joyOnDiscomfort(true, false, true, false, false, flyOpen),
