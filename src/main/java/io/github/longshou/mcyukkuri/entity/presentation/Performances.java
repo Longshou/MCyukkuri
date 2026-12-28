@@ -31,7 +31,7 @@ public final class Performances {
         return play(body, semantic, facts, 0);
     }
 
-    private static final int MILESTONE_RETRY_FROM = 10, MILESTONE_RETRY_LIMIT = 160;
+    private static final int MILESTONE_RETRY_FROM = 10, MILESTONE_RETRY_STEP = 20, MILESTONE_RETRY_LIMIT = 160;
 
     private static boolean canDeferMilestone(YukkuriEntity body, String semantic) {
         if (!body.isAlive() || body.isRemoved() || body.body().dying() || body.coldStiff()
@@ -41,15 +41,22 @@ public final class Performances {
 
     /** Show the reaction immediately even when the listener needs a moment to answer aloud. */
     public static boolean play(YukkuriEntity body, String semantic, Facts facts, int speechDelay) {
-        if (playOnce(body, semantic, facts, speechDelay)) return true;
-        if (Moments.milestone(semantic) && canDeferMilestone(body, semantic)) {
+        boolean defer = Moments.milestone(semantic) && canDeferMilestone(body, semantic);
+        if (playOnce(body, semantic, facts, speechDelay, !defer)) return true;
+        if (defer) {
             long now = body.level().getGameTime();
+            long[] next = {now + MILESTONE_RETRY_FROM};
             PetScenes.await(body, now + MILESTONE_RETRY_FROM, now + MILESTONE_RETRY_LIMIT, expired -> {
+                long tick = body.level().getGameTime();
+                if (!expired && tick < next[0]) return false;
+                next[0] = tick + MILESTONE_RETRY_STEP;
                 if (!canDeferMilestone(body, semantic)) {
+                    Facts toned = withTone(body, facts);
+                    reportOutcome(body, semantic, Moments.performanceRow(semantic, toned), toned, false);
                     if (facts.onSpoken() != null) facts.onSpoken().accept(false);
                     return true;
                 }
-                if (playOnce(body, semantic, facts, speechDelay)) return true;
+                if (playOnce(body, semantic, facts, speechDelay, expired)) return true;
                 if (expired && facts.onSpoken() != null) facts.onSpoken().accept(false);
                 return expired;
             });
@@ -57,7 +64,14 @@ public final class Performances {
         return false;
     }
 
-    private static boolean playOnce(YukkuriEntity body, String semantic, Facts facts, int speechDelay) {
+    private static void reportOutcome(YukkuriEntity body, String semantic, String row, Facts facts, boolean shown) {
+        if (TraceRecorder.mode() != TraceRecorder.Mode.OFF)
+            GameplayLog.event(body, "presentation", "play semantic={} row={} face={} tone={} line={} shown={}",
+                    semantic, row, face(semantic, facts), facts.tone(), facts.line(), shown);
+        TraceRecorder.performed(body, semantic, row, facts, shown);
+    }
+
+    private static boolean playOnce(YukkuriEntity body, String semantic, Facts facts, int speechDelay, boolean logMiss) {
         facts = withTone(body, facts);
         String family = Moments.performanceFamily(semantic);
         String opening = Moments.face(Moments.performanceRow(semantic, facts), 0, Moments.familyFace(family));
@@ -74,16 +88,14 @@ public final class Performances {
             return false;
         }
         String row = lead.isEmpty() ? authored : Moments.performanceRow(semantic, facts.lead(lead));
-        if (!lead.isEmpty()) GameplayLog.limited(body, "presentation", "lead:" + semantic, 40, "lead semantic={} row={} lead={} {}",
-                semantic, row, lead, body.mind().mood().describe());
         if (!ExpressionClips.hasClip(body.assetId(), Moments.clip(row))) fallback(body, semantic, row, family);
         fit(body, semantic, authored, family);
         boolean shown = body.showPerformance(semantic, row, face(semantic, facts), facts.line(), facts.listener(),
                 facts.onSpoken(), facts.priority(), speechDelay, facts.tone(), facts.reason(), facts.phase());
-        if (TraceRecorder.mode() != TraceRecorder.Mode.OFF)
-            GameplayLog.event(body, "presentation", "play semantic={} row={} face={} tone={} line={} shown={}",
-                    semantic, row, face(semantic, facts), facts.tone(), facts.line(), shown);
-        TraceRecorder.performed(body, semantic, row, facts, shown);
+        if (!lead.isEmpty() && (shown || logMiss))
+            GameplayLog.limited(body, "presentation", "lead:" + semantic, 40, "lead semantic={} row={} lead={} {}",
+                    semantic, row, lead, body.mind().mood().describe());
+        if (shown || logMiss) reportOutcome(body, semantic, row, facts, shown);
         return shown;
     }
 
