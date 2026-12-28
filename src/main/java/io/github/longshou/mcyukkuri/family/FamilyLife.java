@@ -1411,6 +1411,8 @@ public final class FamilyLife {
     }
     /** How the birth looks that this mother has or has just had. */
     public BirthWay birthWay(){var running=liveBirth();var b=running==null?brood():running.brood();return b==null?BirthWay.PARTED:b.way;}
+    /** Since when this mother rests after her last birth, or -1. */
+    public long restSince(){var running=liveBirth();return running==null?-1:running.restSince();}
     /** Her face after a birth: the one drawn for it of {@code birth_rest}, whose first the clips are written with. */
     public String birthFace(String face){
         var faces=FaceRules.birthRest();var running=liveBirth();var b=running==null?brood():running.brood();
@@ -1683,6 +1685,7 @@ public final class FamilyLife {
         awaitingLanding=brood.kind!=FamilyData.BirthKind.EGG;
         juvenileVoice=new Random(child.id.getLeastSignificantBits()).nextInt(10)==0;
         entity.childhood().newborn();
+        if(awaitingLanding)entity.showNewborn(activity());
         entity.syncFamily();
     }
     public void conceived(UUID brood,UUID other) {

@@ -1046,12 +1046,12 @@ def _row_slices(root, row, snap):
         stem = snap.read_json('standards/yukkuri-v1/components/common/stem.json') or {}
         out_slices['art/props/family-life/recipe.json#count_length_scale'] = canonical_hash(rec.get('count_length_scale'))
         out_slices['standards/yukkuri-v1/components/common/stem.json#fit'] = canonical_hash(
-            [stem.get('socket_layouts'), stem.get('capacity_scale')])
+            stem.get('stalks'))
         # Hash the non-output fields of recipe.json and stem.json as inputs.
         in_slices['art/props/family-life/recipe.json#inputs'] = canonical_hash(
             {k: v for k, v in rec.items() if k != 'count_length_scale'})
         in_slices['standards/yukkuri-v1/components/common/stem.json#inputs'] = canonical_hash(
-            {k: v for k, v in stem.items() if k not in ('socket_layouts', 'capacity_scale')})
+            {k: v for k, v in stem.items() if k != 'stalks'})
     elif ident == 'source:art/props/cold-storage/export_guide.py':
         for loc in ('zh_cn', 'en_us', 'ja_jp'):
             p = f'{ASSETS}/lang/{loc}.json'

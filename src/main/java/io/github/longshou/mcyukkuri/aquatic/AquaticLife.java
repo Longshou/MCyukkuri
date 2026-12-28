@@ -62,10 +62,9 @@ public final class AquaticLife {
     /** Last unobstructed position where she saw her own afloat boat or a water edge beside her (not saved). */
     private static final Map<YukkuriEntity, BlockPos> KNOWN_BOAT = Collections.synchronizedMap(new WeakHashMap<>());
     private static final Map<YukkuriEntity, BlockPos> KNOWN_WATER = Collections.synchronizedMap(new WeakHashMap<>());
-    /** When a riding captain was first seen asleep, when a hull last moved, and when a stranded rider last called (not saved). */
-    private static final Map<YukkuriEntity, Long> CAPTAIN_ASLEEP = Collections.synchronizedMap(new WeakHashMap<>());
-    private record HullWatch(BlockPos at, long since) {}
-    private static final Map<PlacedHatEntity, HullWatch> HULL_WATCH = Collections.synchronizedMap(new WeakHashMap<>());
+    /** Per-observer watch of a boat's captain (resets on stale gaps, different hats/captains or changed issues) and call cooldown (not saved). */
+    private record CaptainWatch(UUID hatId, UUID captainId, WaterHome.CaptainIssue issue, long since, long lastAsked, float energySeen) {}
+    private static final Map<YukkuriEntity, Map<UUID, CaptainWatch>> CAPTAIN_WATCH = Collections.synchronizedMap(new WeakHashMap<>());
     private static final Map<YukkuriEntity, Long> STRANDED_CALL_AT = Collections.synchronizedMap(new WeakHashMap<>());
     private record CachedStranded(long tick, UUID id) {}
     private static final Map<YukkuriEntity, CachedStranded> STRANDED_SEEN = Collections.synchronizedMap(new WeakHashMap<>());
@@ -228,32 +227,42 @@ public final class AquaticLife {
         return out;
     }
 
-    /** True when the captain of {@code hat} is dead/gone, mad, stuck, or asleep too long while the rider needs to act or it is daytime/rain. */
-    static boolean captainDisabled(YukkuriEntity rider, PlacedHatEntity hat) {
-        if (hat == null || !afloat(hat) || rider.getVehicle() != hat) return false;
+    /** The perceived disability of {@code hat}'s captain as {@code observer} has seen it over {@link WaterHome#captainGrace}, else {@code NONE}. */
+    static WaterHome.CaptainIssue disabledCaptainIssue(YukkuriEntity observer, YukkuriEntity rider, PlacedHatEntity hat) {
+        if (hat == null || !afloat(hat) || rider.getVehicle() != hat) return WaterHome.CaptainIssue.NONE;
         var captain = hat.owner();
-        if (captain == rider) return false;
-        boolean deadOrGone = captain == null || !captain.isAlive() || captain.getVehicle() != hat;
-        boolean mad = captain != null && captain.mind().nonYukkuri();
-        long now = rider.level().getGameTime();
-        long asleepTicks = 0;
-        if (captain != null && captain.isAlive() && captain.life().isSleeping()) {
-            asleepTicks = now - CAPTAIN_ASLEEP.computeIfAbsent(captain, c -> now);
-        } else if (captain != null) {
-            CAPTAIN_ASLEEP.remove(captain);
+        if (captain == rider) return WaterHome.CaptainIssue.NONE;
+        long now = observer.level().getGameTime();
+        UUID hatId = hat.getUUID();
+        UUID captainId = captain == null ? null : captain.getUUID();
+        boolean sameHull = captain != null && captain.getVehicle() == hat && observer.getVehicle() == hat;
+        boolean seesCaptain = captain != null && (sameHull || Senses.sees(observer, captain));
+        float energy = captain == null ? 0f : captain.life().energy();
+        WaterHome.CaptainIssue issue;
+        if (captain == null || !seesCaptain) issue = WaterHome.CaptainIssue.OUT_OF_REACH;
+        else if (!captain.isAlive()) issue = WaterHome.CaptainIssue.DEAD;
+        else if (captain.mind().nonYukkuri()) issue = WaterHome.CaptainIssue.MAD;
+        else if (captain.life().isSleeping()) issue = WaterHome.CaptainIssue.NONE;
+        else if (energy <= 0f) issue = WaterHome.CaptainIssue.SPENT;
+        else issue = WaterHome.CaptainIssue.NONE;
+        long since = now;
+        synchronized (CAPTAIN_WATCH) {
+            var map = CAPTAIN_WATCH.computeIfAbsent(observer, k -> new java.util.HashMap<>());
+            map.values().removeIf(w -> now - w.lastAsked() > WaterHome.WATCH_STALE_TICKS);
+            var prev = map.get(hatId);
+            boolean sameCap = java.util.Objects.equals(captainId, prev == null ? null : prev.captainId());
+            boolean recovering = issue == WaterHome.CaptainIssue.SPENT && prev != null && energy > prev.energySeen() + 1e-3f;
+            if (!recovering && prev != null && WaterHome.watchContinues(hatId.equals(prev.hatId()), sameCap, issue == prev.issue(), now - prev.lastAsked()))
+                since = prev.since();
+            map.put(hatId, new CaptainWatch(hatId, captainId, issue, since, now, energy));
         }
-        boolean stuck = false;
-        var cell = hat.blockPosition();
-        var prev = HULL_WATCH.get(hat);
-        if (prev == null || prev.at().distSqr(cell) >= 1) {
-            HULL_WATCH.put(hat, new HullWatch(cell, now));
-        } else if (captain != null && captain.isAlive() && captain.getVehicle() == hat && !captain.life().isSleeping()) {
-            long idle = now - prev.since();
-            stuck = captain.life().energy() <= 0 && idle >= 200 || idle >= WaterHome.STUCK_TICKS;
-        }
-        boolean urgentOrDay = !dusk(rider.level()) || rain(rider) || rider.life().rainOnBody()
-                || rider.life().nutrition() < 35 || rider.life().wetPastTolerance();
-        return WaterHome.captainDisabled(deadOrGone, mad, stuck, asleepTicks, urgentOrDay);
+        return WaterHome.captainDisabled(issue, now - since, observer.life().personality().boldness(), observer.family().adult())
+                ? issue : WaterHome.CaptainIssue.NONE;
+    }
+
+    /** True when {@code observer} has continuously perceived {@code hat}'s captain as disabled beyond its courage/age interval. */
+    static boolean captainDisabled(YukkuriEntity observer, YukkuriEntity rider, PlacedHatEntity hat) {
+        return disabledCaptainIssue(observer, rider, hat) != WaterHome.CaptainIssue.NONE;
     }
 
     /** Stranded passenger calls periodically using the shared lost cry so kin who see or hear it can fetch it. */
@@ -275,7 +284,7 @@ public final class AquaticLife {
         if (cached != null && now >= cached.tick() && now - cached.tick() < 20) {
             if (cached.id() == null) return null;
             if (level.getEntity(cached.id()) instanceof YukkuriEntity y && y.isAlive()
-                    && y.getVehicle() instanceof PlacedHatEntity ride && captainDisabled(y, ride)) return y;
+                    && y.getVehicle() instanceof PlacedHatEntity ride && captainDisabled(rescuer, y, ride)) return y;
         }
         var mem = rescuer.component(io.github.longshou.mcyukkuri.entity.YukkuriComponents.COMPANION_MEMORY);
         var ownHat = hat(rescuer);
@@ -284,9 +293,9 @@ public final class AquaticLife {
         for (var y : level.getEntitiesOfClass(YukkuriEntity.class, rescuer.getBoundingBox().inflate(FAMILY_RANGE * 1.5, 6, FAMILY_RANGE * 1.5))) {
             if (y == rescuer || !y.isAlive() || !(y.getVehicle() instanceof PlacedHatEntity ride) || ride == ownHat) continue;
             boolean kin = rescuer.family().careParentOf(y) || y.getUUID().equals(rescuer.family().partner());
-            if (!kin || !captainDisabled(y, ride)) continue;
-            boolean heardCry = Senses.hears(rescuer, y.getEyePosition(), null, Cue.LOST_CRY)
-                    || mem.entry(y.getUUID()) != null && mem.entry(y.getUUID()).cry() > 0 && now - mem.entry(y.getUUID()).cry() <= 400;
+            if (!kin || !captainDisabled(rescuer, y, ride)) continue;
+            var entry = mem.entry(y.getUUID());
+            boolean heardCry = entry != null && entry.cry() > 0 && now - entry.cry() <= 400;
             if (!Senses.sees(rescuer, y) && !heardCry) continue;
             double d = rescuer.distanceToSqr(y);
             if (d < bestDist) { bestDist = d; best = y; }

@@ -9,7 +9,9 @@ import io.github.longshou.mcyukkuri.headwear.HeadTop;
 import io.github.longshou.mcyukkuri.headwear.HullBounds;
 import io.github.longshou.mcyukkuri.headwear.PlacedHatEntity;
 import io.github.longshou.mcyukkuri.headwear.HullSurface;
+import io.github.longshou.mcyukkuri.life.HungerDrive;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
+import io.github.longshou.mcyukkuri.perception.Senses;
 import io.github.longshou.mcyukkuri.motor.ContactGeometry;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.Feasibility;
@@ -243,13 +245,13 @@ final class Waters {
                 () -> edges(body, from, range, false));
     }
 
-    /** Horizontal distance from {@code from} to the nearest dry bank cell within {@link #NEAR_BANKS}, or {@link #NEAR_BANKS} (expanding ring scan). */
+    /** Horizontal distance from {@code from} to the nearest dry bank cell within {@link #RANGE}, or {@link #RANGE} (expanding ring scan). */
     static double nearestBankDist(PlacedHatEntity hat, YukkuriEntity body, Vec3 from) {
         var at = BlockPos.containing(from);
         var level = body.level();
         return kept(level, key(level, "bank_dist", at.getX() >> 1, at.getY(), at.getZ() >> 1), 40, () -> {
             int cx = at.getX(), cy = at.getY(), cz = at.getZ();
-            for (int r = 1; r <= NEAR_BANKS; r++) {
+            for (int r = 1; r <= RANGE; r++) {
                 double best = Double.POSITIVE_INFINITY;
                 for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) {
                     if (Math.abs(dx) != r && Math.abs(dz) != r) continue;
@@ -266,7 +268,7 @@ final class Waters {
                 }
                 if (best < Double.POSITIVE_INFINITY) return best;
             }
-            return (double) NEAR_BANKS;
+            return (double) RANGE;
         });
     }
 
@@ -388,15 +390,18 @@ final class Waters {
                 && hat.getDeltaMovement().horizontalDistanceSqr() <= WaterHome.GENTLE_DRIFT * WaterHome.GENTLE_DRIFT;
     }
 
-    /** Cached offer check for whether a stranded passenger has a shallow (1-block-deep) water hop exit. */
-    static boolean hasShallowExit(PlacedHatEntity hat, YukkuriEntity body) {
-        return kept(body.level(), key(body.level(), "shallow_exit", hat.getUUID(), hat.blockPosition(), body.getUUID(), body.blockPosition()), 20,
-                () -> shallowExit(hat, body) != null);
+    /** Cached offer check for whether a starving grown passenger may wade one shallow block to a visible bank. */
+    static boolean hasWadeExit(PlacedHatEntity hat, YukkuriEntity body) {
+        return kept(body.level(), key(body.level(), "wade_exit", hat.getUUID(), hat.blockPosition(), body.getUUID(), body.blockPosition()), 20,
+                () -> wadeExit(hat, body) != null);
     }
 
-    /** Shallow (1-block-deep) water stand within hop reach of a stranded passenger's brim when no dry bank reaches it. */
-    static Hop shallowExit(PlacedHatEntity hat, YukkuriEntity body) {
-        if (!AquaticLife.jumper(body) || body.getVehicle() != hat) return null;
+    /** Last-resort 1-block-deep water hop directly beside a visible dry bank (starving adult with no dry exit or boat food only). */
+    static Hop wadeExit(PlacedHatEntity hat, YukkuriEntity body) {
+        if (!AquaticLife.jumper(body) || !body.family().adult() || body.getVehicle() != hat
+                || body.life().nutrition() >= HungerDrive.STARVING) return null;
+        var larder = HullLarder.of(hat);
+        if (larder != null && larder.has(body.life()::seeksFood)) return null;
         var level = body.level();
         var at = BlockPos.containing(hat.position());
         var search = Hop.Search.admission();
@@ -406,6 +411,17 @@ final class Waters {
                 if (!level.hasChunkAt(p) || !level.getFluidState(p).is(FluidTags.WATER)) continue;
                 if (level.getFluidState(p.below()).is(FluidTags.WATER) || level.getBlockState(p.below()).getCollisionShape(level, p.below()).isEmpty()) continue;
                 if (!level.getFluidState(p.above()).isEmpty() || !level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()) continue;
+                boolean bankAdjacent = false;
+                for (var d : Direction.Plane.HORIZONTAL) {
+                    var same = p.relative(d);
+                    var upper = same.above();
+                    if (level.hasChunkAt(same) && body.life().dryStand(same) && Senses.sees(body, Vec3.atBottomCenterOf(same), same, null)
+                            || level.hasChunkAt(upper) && body.life().dryStand(upper) && Senses.sees(body, Vec3.atBottomCenterOf(upper), upper, null)) {
+                        bankAdjacent = true;
+                        break;
+                    }
+                }
+                if (!bankAdjacent) continue;
                 var target = new Vec3(p.getX() + .5, p.getY() + level.getFluidState(p).getHeight(level, p), p.getZ() + .5);
                 if (from.subtract(target).horizontalDistanceSqr() > 4.0) continue;
                 var hop = Hop.off(hat, local, target);

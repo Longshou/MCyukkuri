@@ -109,7 +109,7 @@
       "standards/yukkuri-library/motions/variants/lore/aquatic_family_preview.py": "47c34b823ebc77ce0190adf782e9cb2bd8ba5a16",
       "standards/yukkuri-library/motions/variants/lore/aquatic_paddle_preview.py": "a7e649f7e4bca107d307c888a26aa98720eca6a7",
       "standards/yukkuri-library/motions/variants/lore/aquatic_strokes_preview.py": "a19a079a3221ba1bae56aa5004427290bcdfc21c",
-      "standards/yukkuri-library/motions/variants/lore/births.json": "ae3c6653696fc2ae49c89e556a3f10e6ca69b7ed",
+      "standards/yukkuri-library/motions/variants/lore/births.json": "be485e60acdbd054b3e85eb04a5d7e502c58bbd7",
       "standards/yukkuri-library/motions/variants/lore/births.py": "517cb767e4ff863a9ece54ff22b8efcb1a45a329",
       "standards/yukkuri-library/motions/variants/lore/care_acts.py": "865cf81cbdc8bfb2166250605cff9bd2d38426ba",
       "standards/yukkuri-library/motions/variants/lore/carry_geometry.py": "264195091e2ee9f427dbd55c5905427be838a38c",
@@ -122,7 +122,7 @@
   "outputs": {
     "files": {
       "src/main/resources/assets/mcyukkuri/textures/entity/birth.png": "d0d814c48e2f49de82fbfdca49a749a963c05ae0",
-      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/live_birth_pose.json": "b38c1ecde7bc5212cbcc84f182f15be47185b0a9"
+      "src/main/resources/assets/mcyukkuri/yukkuri_presentation/live_birth_pose.json": "9b40433354b6151d4ea8f1bc14330a7884e8476f"
     }
   },
   "read_patterns": [
@@ -220,7 +220,7 @@
       "standards/yukkuri-library/interactions/marisa-hat-vessel/geometry.json": "a5b621db247a74492c3cc0e62dc0215fa4b3bdf9",
       "standards/yukkuri-library/motion_library.py": "60f799ab41b1774cee19214b17e5ec09d9dc51bf",
       "standards/yukkuri-library/motions/variants/contact-safe/recipe.json": "00c25a39cb9cd50897010f0b8cd2c3c5286a851d",
-      "standards/yukkuri-library/motions/variants/lore/births.json": "ae3c6653696fc2ae49c89e556a3f10e6ca69b7ed"
+      "standards/yukkuri-library/motions/variants/lore/births.json": "be485e60acdbd054b3e85eb04a5d7e502c58bbd7"
     }
   },
   "listed": {
@@ -256,10 +256,10 @@
     "placement-fit": "fe2f49c6f76b13ae"
   },
   "input_slices": {
-    "lore_recipe_slice": "97a91a912bdebb46ed331dbb0b4593e9bb8ce1841236afdf6769f754dcf306b8",
+    "lore_recipe_slice": "e69290d9523244cbef06355338e6373df96c3e9a8bb813d6f8271b2fd37dd54c",
     "texture_names": "229247801fe1028332bb8af45d8500aefd2b729ae61692ceee3b02f2403cdefa"
   },
   "output_slices": {
-    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "8fd6586d49f9a1d5472fee5155577d357f61ebc3a2562c5d766c57a5406e38c9"
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/motion_corrections.json": "c81f718a90d8e35c84195b0e1f9a5f86e7c7baf2fef36e53e5734cdd969c99db"
   }
 }

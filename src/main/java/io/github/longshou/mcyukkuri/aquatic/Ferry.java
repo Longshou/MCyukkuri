@@ -25,7 +25,9 @@ import io.github.longshou.mcyukkuri.status.GameplayLog;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -246,6 +248,7 @@ final class Ferry {
         var board = new Hop(hat);
         Vec3 strokeStand = null;
         var walkStands = new ArrayList<Vec3>();
+        Map<Vec3, Boolean> approachable = new HashMap<>();
         for (var edge : edges) {
             var centre = Waters.boardingStand(edge, body);
             var aligned = Floor.point(BankStand.alongFace(Floor.vec(centre), Floor.vec(edge.normal()), Floor.vec(hat.position())));
@@ -256,7 +259,7 @@ final class Ferry {
                 boolean reachable = !SurfaceApproach.at(body, stand) && board.checkFrom(body, stand, search).ok();
                 if (!reachable && (strokeStand != null || beckoning == null
                         || !beckoning.nearFrom(body, hat, stand, SurfaceApproach.yaw(stand, hat.position())))) continue;
-                if (!SurfaceApproach.canApproach(body, stand)) continue;
+                if (!approachable.computeIfAbsent(stand, s -> SurfaceApproach.canApproach(body, s))) continue;
                 if (reachable) return new Walk(stand);
                 strokeStand = stand;
             }
@@ -269,8 +272,8 @@ final class Ferry {
             if (toLip.check(body, search).ok()) return toLip;
             // Too far from the bank corner here: walk to the stand beside it first, and hop there.
             for (var stand : walkStands)
-                if (!SurfaceApproach.at(body, stand) && SurfaceApproach.canApproach(body, stand)
-                        && toLip.checkFrom(body, stand, search).ok()) return new Walk(stand);
+                if (!SurfaceApproach.at(body, stand) && toLip.checkFrom(body, stand, search).ok()
+                        && approachable.computeIfAbsent(stand, s -> SurfaceApproach.canApproach(body, s))) return new Walk(stand);
         }
         return strokeStand == null ? null : new Walk(strokeStand);
     }

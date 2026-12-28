@@ -262,7 +262,8 @@ public final class CompanionMemory {
 
     /** Called only by the recipient of a perceived cue. Occurrences have their own ages. */
     public void heard(YukkuriEntity child, Cue cue, UUID hull) {
-        if (!body.family().adult() || !body.family().caresFor(child) || !body.life().canRecognize(child)) return;
+        boolean mate = cue == Cue.LOST_CRY && Bonds.mutualMates(body, child);
+        if (!body.family().adult() || !(body.family().caresFor(child) || mate) || !body.life().canRecognize(child)) return;
         var id = child.getUUID();
         look(child);
         var old = entry(id);
@@ -270,7 +271,7 @@ public final class CompanionMemory {
         var heard = old == null ? Observation.sound() : old.observation().heard();
         boolean sound = !local(old) || heard.replaces(now, old.observation(), old.lastTick());
         if (sound) vacant.remove(id);
-        entries.put(id, new Entry(id, old == null ? Relation.DEPENDENT : old.relation(), body.getUUID().equals(child.family().mother()), dimension(),
+        entries.put(id, new Entry(id, old == null ? (mate ? Relation.PARENT_OR_MATE : Relation.DEPENDENT) : old.relation(), body.getUUID().equals(child.family().mother()), dimension(),
                 sound ? child.position() : old.lastPos(), sound ? SurfaceApproach.yaw(body.position(), child.position()) : old.heading(), now, sound ? heard : old.observation(),
                 cue == Cue.LOST_CRY && sound ? now : -1, cue == Cue.COLD_CRY ? child.speechEnd() : old == null ? -1 : old.coldUntil(),
                 hull != null ? hull : old == null ? null : old.convoy(), hull != null ? now : old == null ? -1 : old.announced(),

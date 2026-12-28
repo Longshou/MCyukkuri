@@ -972,8 +972,8 @@ public final class ForageTrip extends DriveGoal {
     }
     /** Walk back toward a displaced home without touching someone else's pile until the takeover is actually perceived. */
     private void backDisplaced(ShelterBlockEntity displaced) {
-        if (!load().isEmpty() && levy < 0) levy = Levy.portions(load().getCount(), Levy.rate(entity, false));
-        if (levy > 0 && !load().isEmpty() && payLevy(null)) return;
+        if (carried() > 0 && levy < 0) levy = Levy.portions(carried(), Levy.rate(entity, false));
+        if (levy > 0 && carried() > 0 && payLevy(null)) return;
         if (!displaced.holds(entity) && horizontal(outside(displaced)) > 2.5) {
             travel(outside(displaced));
             return;
