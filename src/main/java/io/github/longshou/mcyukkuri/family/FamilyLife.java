@@ -2102,7 +2102,7 @@ public final class FamilyLife {
                 &&!entity.pet().busy()&&!entity.pet().discovery().leavesNest(entity,pregnancy)){
             var offers=new ArrayList<Desire>(2);
             if(broodPlace())offers.add(familyOffer("brood",75,"brood"));
-            if(adult()&&canAddStalkWhileCarrying()&&maxStemTicks()<=StemDrop.HEAVY&&courtshipCandidateExists())
+            if(adult()&&canAddStalkWhileCarrying()&&maxStemTicks()<=StemDrop.HEAVY&&courtshipCandidateDesire()>0)
                 offers.add(familyOffer("courtship",80,"courtship").aside(0.25));
             if(!offers.isEmpty())return offers;
         }
