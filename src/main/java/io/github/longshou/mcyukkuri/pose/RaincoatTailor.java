@@ -279,14 +279,20 @@ final class RaincoatTailor {
         var out = new ArrayList<Vector3f>();
         var panes = new ArrayList<int[]>();
         var edges = new HashMap<Long, int[]>();
-        float middle = 0;
-        for (int v = ear.start(); v < ear.start() + ear.count(); v++) middle += rest[v * stride + 2] / ear.count();
+        float middle = 0, low = Float.MAX_VALUE, high = -low;
+        for (int v = ear.start(); v < ear.start() + ear.count(); v++) {
+            middle += rest[v * stride + 2] / ear.count();
+            low = Math.min(low, rest[v * stride + 1]); high = Math.max(high, rest[v * stride + 1]);
+        }
+        // its foot stands in the hair before the hood
+        float foot = low + .45f * (high - low);
+        low += .2f * (high - low);
         var p = new Vector3f[]{new Vector3f(), new Vector3f(), new Vector3f()};
         for (int first = ear.start(); first < ear.start() + ear.count(); first += 3) {
             for (int k = 0; k < 3; k++) p[k].set(rest[(first + k) * stride], rest[(first + k) * stride + 1], rest[(first + k) * stride + 2]);
             var normal = new Vector3f(rest[first * stride + 5], rest[first * stride + 6], rest[first * stride + 7]);
-            float z = (p[0].z + p[1].z + p[2].z) / 3;
-            if (normal.z < -.35f || z < middle - .3f || normal.y < -.8f) continue;
+            float y = (p[0].y + p[1].y + p[2].y) / 3, z = (p[0].z + p[1].z + p[2].z) / 3;
+            if (normal.z < -.3f || z < middle - (y < foot ? 0 : .9f) || normal.y < -.6f || y < low) continue;
             int[] t = new int[3];
             for (int k = 0; k < 3; k++) {
                 int v = first + k;
@@ -297,7 +303,7 @@ final class RaincoatTailor {
             for (int k = 0; k < 3; k++) {
                 int i = t[k], j = t[(k + 1) % 3];
                 long key = (long) Math.min(i, j) << 32 | Math.max(i, j);
-                edges.merge(key, new int[]{i, j}, (x, y) -> new int[0]);
+                edges.merge(key, new int[]{i, j}, (one, other) -> new int[0]);
             }
             // two triangles of one pane share its diagonal
             int[] before = panes.isEmpty() ? null : panes.getLast();
