@@ -318,19 +318,26 @@ public final class PropModels {
         }
         renderPiece(name,Integer.MAX_VALUE,pose,buffers,light,overlay,0,-1,texture);
     }
+    public static void renderExcluding(String name,String skipPart,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
+        renderPiece(name,Integer.MAX_VALUE,pose,buffers,light,overlay,0,-1,null,null,0,skipPart);
+    }
     private static void renderPiece(String name,int units,PoseStack pose,MultiBufferSource buffers,int light,int overlay,int side,int layers){
         renderPiece(name,units,pose,buffers,light,overlay,side,layers,null);
     }
     private static void renderPiece(String name,int units,PoseStack pose,MultiBufferSource buffers,int light,int overlay,int side,int layers,ResourceLocation look){
-        renderPiece(name,units,pose,buffers,light,overlay,side,layers,look,null,0);
+        renderPiece(name,units,pose,buffers,light,overlay,side,layers,look,null,0,null);
     }
     private static void renderPiece(String name,int units,PoseStack pose,MultiBufferSource buffers,int light,int overlay,int side,int layers,
                                     ResourceLocation look,String shiftedPart,float dy){
+        renderPiece(name,units,pose,buffers,light,overlay,side,layers,look,shiftedPart,dy,null);
+    }
+    private static void renderPiece(String name,int units,PoseStack pose,MultiBufferSource buffers,int light,int overlay,int side,int layers,
+                                    ResourceLocation look,String shiftedPart,float dy,String skipPart){
         Model model=models.get(name);
         if(model==null){if(MISSING_LOGGED.add(name))LogUtils.getLogger().error("[render] Missing prop model, not drawn: {}",name);return;}
         var transform=pose.last();var v=model.vertices;
         for(var part:model.parts){
-            if(part.unit>units || part.unit>0 && (layers & (1 << (part.unit-1)))==0)continue;
+            if(part.unit>units || part.unit>0 && (layers & (1 << (part.unit-1)))==0 || part.name.equals(skipPart))continue;
             float shift=part.name.equals(shiftedPart)?dy:0;
             var consumer=buffers.getBuffer(look==null?part.renderType:(part.translucent?RenderType.entityTranslucent(look):RenderType.entityCutoutNoCull(look)));
             for(int first=part.start;first<part.start+part.count;first+=3){

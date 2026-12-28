@@ -807,7 +807,13 @@
     {"id":"kin_held_ram","event":"kin_held_ram","zh":"冲上去撞那个不放手的人","ja":"はなさない にんげんに たいあたりする","en":"Ramming the one who will not let go","basis":["P"],"status":"rule","axis_refs":["common.puff"]},
     {"id":"kin_held_weep","event":"kin_held_weep","zh":"没力气了，守在旁边哭","ja":"つかれはてて そばで なく","en":"Worn out and weeping beside","basis":["P"],"status":"rule","axis_refs":["common.cry_yuu"]},
     {"id":"held_call","event":"held_call","zh":"被拿久了喊家里人","ja":"ながく もたれて かぞくを よぶ","en":"Calling for family after being held long","basis":["P"],"status":"rule","axis_refs":["common.cry_yuu"]},
-    {"id":"held_spent","event":"held_spent","zh":"被拿得没力气了","ja":"もたれつづけて ちからが つきる","en":"Spent after being held long","basis":["P"],"status":"rule","axis_refs":["common.cry_yuu"]}
+    {"id":"held_spent","event":"held_spent","zh":"被拿得没力气了","ja":"もたれつづけて ちからが つきる","en":"Spent after being held long","basis":["P"],"status":"rule","axis_refs":["common.cry_yuu"]},
+    {"id":"stem_call_mother","event":"stem_call_mother","zh":"剪茎出生的幼体醒来环顾并呼唤妈妈","ja":"きりくきから うまれた おちびちゃんが まわりを みて ままを よぶ","en":"Cut-stalk newborn looks round and calls for a mother","basis":["P"],"status":"ready","axis_refs":["common.cry_yuu"]},
+    {"id":"stem_foster_accept","event":"stem_foster_accept","zh":"成年油库里答应收养剪茎出生的幼体","ja":"おとなの ゆっくりが きりくきの おちびちゃんを ひきうける","en":"Adult yukkuri accepts a cut-stalk newborn as family","basis":["P"],"status":"ready","axis_refs":["common.welcome_take_it_easy"]},
+    {"id":"stem_foster_refuse","event":"stem_foster_refuse","zh":"成年油库里拒绝收养剪茎出生的幼体","ja":"おとなの ゆっくりが きりくきの おちびちゃんを ことわる","en":"Adult yukkuri refuses to foster a cut-stalk newborn","basis":["P"],"status":"ready","axis_refs":["common.puff"]},
+    {"id":"stem_owner_imprint","event":"stem_owner_imprint","zh":"身边无油库里时剪茎幼体认附近玩家为主人","ja":"まわりに ゆっくりが いない とき ひとを かいぬしに する","en":"Cut-stalk newborn with no yukkuri near takes the nearest player as owner","basis":["P"],"status":"ready","axis_refs":["common.owner_address"]},
+    {"id":"stem_refused_stray","event":"stem_refused_stray","zh":"被周围成体全部拒绝后成为流浪油","ja":"まわりの おとなに みんな ことわられて のらになる","en":"Cut-stalk newborn becomes a stray after all nearby adults refuse","basis":["P"],"status":"ready","axis_refs":["common.cry_yuu"]},
+    {"id":"stem_alone","event":"stem_alone","zh":"剪茎幼体醒来时身边没有任何生物","ja":"きりくきの おちびちゃんが ひとりぼっちで めを さます","en":"Cut-stalk newborn wakes up completely alone","basis":["P"],"status":"ready","axis_refs":["common.cry_yuu"]}
   ],
   "lines": [
     {"id":"hello.fixed","event":"hello","zh":"油库里洗跌一跌捏！","ja":"ゆっくりしていってね！","en":"Take it easy!","basis":["D01"],"status":"ready","common_ref":"common.welcome_take_it_easy"},
@@ -1934,7 +1940,20 @@
     {"id":"kin_held_weep.a","event":"kin_held_weep","zh":"呜呜……已经没力气了……就待在这里等你回来……","ja":"ゆぐっ…… もう ちからが でないよ…… ここで まってるからね……","en":"Sob... no strength left... I'll wait right here for you...","basis":["P"],"status":"ready","shared_runtime":true},
     {"id":"kin_held_weep.b","event":"kin_held_weep","variant":"timid","zh":"呜……呜……求求了……还给我……","ja":"ゆぇぇ…… おねがい…… かえしてよぉ……","en":"Waah... please... give it back...","basis":["P"],"status":"ready","shared_runtime":true},
     {"id":"held_call.a","event":"held_call","zh":"快来呀！{self}下不去了！","ja":"たすけてね！ おりられないよ！ だれか きてね！","en":"Help! I can't get down! Somebody come!","basis":["P"],"status":"ready","shared_runtime":true},
-    {"id":"held_spent.a","event":"held_spent","zh":"已经……挣扎不动了……想回去……","ja":"もう…… ばたばた できないよ…… おうちに かえりたい……","en":"I can't... struggle any more... I want to go home...","basis":["P"],"status":"ready","shared_runtime":true}
+    {"id":"held_spent.a","event":"held_spent","zh":"已经……挣扎不动了……想回去……","ja":"もう…… ばたばた できないよ…… おうちに かえりたい……","en":"I can't... struggle any more... I want to go home...","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"stem_call_mother.plain","event":"stem_call_mother","zh":"油……？妈妈哟？","ja":"ゆ……？ ままぁ……？","en":"Yu...? Mama...?","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"stem_call_mother.timid","event":"stem_call_mother","variant":"timid","zh":"呜呜……那里有谁在吗……妈妈……？","ja":"ゆぅ…… そこに だれか いるの…… ままぁ……？","en":"Yuu... is someone there... Mama...?","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"stem_foster_accept.plain","event":"stem_foster_accept","zh":"好啦，过来吧，今后就跟着{self}哟。","ja":"よしよし、こっちへ おいで。これからは いっしょだよ。","en":"There, there, come here. You're with {self} now.","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"stem_foster_accept.warm","event":"stem_foster_accept","variant":"warm","zh":"乖孩子，不怕不怕，从今天起{self}就是你的妈妈哟。","ja":"いいこ いいこ、こわくないよ。きょうから まま だよ。","en":"Good little one, don't be scared. From today I'm your mama.","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"stem_foster_accept.polite","event":"stem_foster_accept","variant":"polite","zh":"既然没人陪你，那就和{self}一起生活吧。","ja":"ひとりじゃ さみしいですね。いっしょに くらしましょう。","en":"You shouldn't be alone. Come live with {self}.","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"stem_foster_refuse.plain","event":"stem_foster_refuse","zh":"抱歉呀，{self}没办法照顾你呢。","ja":"ごめんね、おせわは できないよ。","en":"Sorry, I can't look after you.","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"stem_foster_refuse.cocky","event":"stem_foster_refuse","variant":"cocky","zh":"哼，才不是你的妈妈呢，快走开！","ja":"ふんっ、まま なんかじゃ ないよ。あっち へ いってね！","en":"Hmph, I'm not your mama. Go away!","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"stem_foster_refuse.timid","event":"stem_foster_refuse","variant":"timid","zh":"对、对不起……{self}自己都顾不过来呀……","ja":"ご、ごめんね…… じぶんの ことだけで せいいっぱいだよ……","en":"S-sorry... {self} can barely manage alone...","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"stem_owner_imprint.plain","event":"stem_owner_imprint","zh":"油……！你是{self}的饲主{mister}吗？请多关照！","ja":"ゆっ……！ あなたが かいぬししゃん？ よろしくね！","en":"Yu...! Are you my owner? Take care of me!","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"stem_owner_imprint.warm","event":"stem_owner_imprint","variant":"warm","zh":"嘿嘿……只有你在这里呢！今后{self}就是你的油库里啦！","ja":"えへへ…… ここに いるのは あなただけだね！ これからは あなたの ゆっくり だよ！","en":"Ehehe... only you are here! From now on {self} is your yukkuri!","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"stem_refused_stray.plain","event":"stem_refused_stray","zh":"呜……谁都不肯当妈妈吗……","ja":"ゆぅ…… だれも ままに なって くれないの……","en":"Yuu... nobody wants to be my mama...?","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"stem_refused_stray.timid","event":"stem_refused_stray","variant":"timid","zh":"呜呜……不要{self}了吗……好孤单呀……","ja":"ゆぐっ…… いらないの……？ さみしいよぉ……","en":"Sob... nobody wants {self}...? It's so lonely...","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"stem_alone.plain","event":"stem_alone","zh":"油……？谁都不在吗……这里好安静呀……","ja":"ゆ……？ だれも いないの……？ しずか だよぉ……","en":"Yu...? Nobody's here...? It's so quiet...","basis":["P"],"status":"ready","shared_runtime":true}
   ],
   "planned": [
     {

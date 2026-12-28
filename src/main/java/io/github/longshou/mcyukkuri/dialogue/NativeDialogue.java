@@ -355,6 +355,8 @@ public final class NativeDialogue {
                  "disowned_alone", "toilet_accident", "forage_gave_up", "dish_wait_giveup",
                  "pee_leak_joy", "pee_leak_ashamed", "pee_leak_shrug", "pee_puddle_disgust",
                  "pee_parent_comfort", "pee_sibling_laugh", "pee_sibling_shrink", "pee_taunt",
+                 "stem_call_mother", "stem_foster_accept", "stem_foster_refuse",
+                 "stem_owner_imprint", "stem_refused_stray", "stem_alone",
                  "shelter_contest_puff", "gulp_sick",
                  "person_stranger_near", "person_curious_watch",
                  "person_known_near", "person_keeps_following", "person_young_beside",

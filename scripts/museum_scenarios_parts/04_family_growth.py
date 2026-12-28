@@ -1023,3 +1023,131 @@ add('stalks_multi', 'meadow', '额头并排多根茎：吸干致死、按数变�
                    rf'\[growth\][^\n]*uuid={_SM_TXT["stunt_kid"]} [^\n]*adult stunted\b',
                ],
                forbid=[r'\[body\][^\n]* invariant\b']))
+
+
+# ---- MD-59: cut stalk in orange juice vs sugar water, birth family choice (foster pet owner, all refuse stray, player owner, alone stray) ----
+_SV_NAMES = ('src_foster', 'dad_foster', 'pet_mom', 'src_refuse', 'dad_refuse', 'cold_aunt', 'hungry_aunt',
+             'src_owner', 'dad_owner', 'src_alone', 'dad_alone')
+_SV_IDS = {name: uid('stalk_vase', name) for name in _SV_NAMES}
+_SV_TXT = {name: _uuid_text('stalk_vase', name) for name in _SV_NAMES}
+
+
+def _sv_pen(cx, cz, half=4):
+    return [
+        box(cx - half, 0, cz - half, cx + half, 2, cz - half, 'minecraft:stone_bricks'),
+        box(cx - half, 0, cz + half, cx + half, 2, cz + half, 'minecraft:stone_bricks'),
+        box(cx - half, 0, cz - half, cx - half, 2, cz + half, 'minecraft:stone_bricks'),
+        box(cx + half, 0, cz - half, cx + half, 2, cz + half, 'minecraft:stone_bricks'),
+        box(cx - half + 1, 0, cz - half + 1, cx + half - 1, 2, cz + half - 1, 'minecraft:air'),
+    ]
+
+
+def _verify_stalk_vase(window):
+    pet_mom, cold_aunt, hungry_aunt = (_SV_TXT[n] for n in ('pet_mom', 'cold_aunt', 'hungry_aunt'))
+    juice_cuts = re.findall(r'\[family\][^\n]*stem cut [^\n]*bottled=true juice=1\b', window)
+    water_cuts = re.findall(r'\[family\][^\n]*stem cut [^\n]*bottled=true juice=0\b', window)
+    if len(juice_cuts) < 3 or len(water_cuts) < 1:
+        return f'expected 3 orange-juice cuts and 1 water cut, saw juice={len(juice_cuts)} water={len(water_cuts)}'
+    juice_births = re.findall(r'\[family\][^\n]*stem culture birth [^\n]*culture=orange_juice [^\n]*nutrition=90 energy=100\b', window)
+    sugar_births = re.findall(r'\[family\][^\n]*stem culture birth [^\n]*culture=sugar_water [^\n]*nutrition=60 energy=80\b', window)
+    if len(juice_births) < 3 or len(sugar_births) < 1:
+        return f'expected 3 orange_juice births (90/100) and 1 sugar_water birth (60/80), saw juice={len(juice_births)} sugar={len(sugar_births)}'
+    foster = re.search(rf'\[family\][^\n]*stem birth choice outcome=foster [^\n]*foster={pet_mom} owner=([0-9a-f-]+) identity=pet\b', window)
+    if not foster:
+        return 'NW orange-juice baby must be fostered by warm pet_mom and inherit her owner as PET'
+    if not re.search(rf'\[family\][^\n]*uuid={cold_aunt} [^\n]*stem foster weighed [^\n]*accepted=false\b', window):
+        return 'NE cold_aunt must hear and refuse the sugar-water baby'
+    if not re.search(rf'\[family\][^\n]*uuid={hungry_aunt} [^\n]*stem foster weighed [^\n]*accepted=false\b', window):
+        return 'NE hungry_aunt must hear and refuse the sugar-water baby'
+    if not re.search(r'\[family\][^\n]*stem birth choice outcome=stray_refused [^\n]*identity=stray\b', window):
+        return 'NE sugar-water baby refused by all adults must become stray'
+    if not re.search(r'\[family\][^\n]*stem birth choice outcome=player_owner [^\n]*identity=pet\b', window):
+        return 'SW orange-juice baby near player with no yukkuri must take player as owner and become PET'
+    if not re.search(r'\[family\][^\n]*stem birth choice outcome=stray_alone [^\n]*identity=stray\b', window):
+        return 'SE orange-juice baby with nobody near must become stray alone'
+    # Verify orange-juice babies actually hatched earlier than the sugar-water baby
+    j_pos = window.find('culture=orange_juice')
+    s_pos = window.find('culture=sugar_water')
+    if s_pos < j_pos:
+        return 'orange-juice cut stalk must finish ripening before the sugar-water stalk'
+    return None
+
+
+add('stalk_vase', 'meadow', '剪茎橙汁水培与出生认亲：养亲传主、拒绝流浪、认玩家为宠、独处流浪', '剪茎橙汁水培与认亲',
+    '四间墙隔草坪演示剪茎水培与出生认亲：'
+    '左上（NW）橙汁瓶里的宝宝醒来喊妈妈，被温暖的自家宠物（pet_mom）按养亲规则接纳并继承同一主人成为宠物；'
+    '右上（NE）糖水瓶作为对照（更慢、营养更低），宝宝醒来被冷淡的（cold_aunt）和饥饿的（hungry_aunt）双双拒绝，成为流浪油；'
+    '左下（SW）橙汁瓶旁没有油库里只有玩家，宝宝直接认最近玩家为主人并立刻成为宠物（可用档案窗弃养）；'
+    '右下（SE）橙汁瓶旁没有任何人或油库里，宝宝独自醒来成为流浪油并进入孤单规则。'
+    '中间石屋安全安置已剪茎的亲油。',
+    '约 30 秒看清橙汁与糖水快慢/状态对比及全部出生认亲去处', [
+        *_sv_pen(0, 0, 3),
+        *_sv_pen(-14, -14, 5), *large_nest(-17, -17, 'mcyukkuri:large_wild_nest'),
+        *_sv_pen(14, -14, 5), *large_nest(16, -17, 'mcyukkuri:large_wild_nest'),
+        *_sv_pen(-14, 14, 5), *large_nest(-17, 16, 'mcyukkuri:large_wild_nest'),
+        *_sv_pen(14, 14, 5), *large_nest(16, 16, 'mcyukkuri:large_wild_nest'),
+        yk('reimu', -14, -14, 'src_foster', uuid=_SV_IDS['src_foster'], **pair_ready()),
+        yk('marisa', -13, -14, 'dad_foster', uuid=_SV_IDS['dad_foster'], **pair_ready()),
+        yk('reimu', -16, -12, 'pet_mom', uuid=_SV_IDS['pet_mom'], lead=True, label='温暖宠物·养亲',
+           friendliness=85, attachment=80, self_control=75, nutrition=95, energy=95),
+        *own('pet_mom'),
+        yk('reimu', 14, -14, 'src_refuse', uuid=_SV_IDS['src_refuse'], **pair_ready()),
+        yk('marisa', 15, -14, 'dad_refuse', uuid=_SV_IDS['dad_refuse'], **pair_ready()),
+        yk('reimu', 12, -12, 'cold_aunt', uuid=_SV_IDS['cold_aunt'], label='冷淡拒绝',
+           friendliness=15, attachment=15, self_control=20, boldness=70, nutrition=85, energy=90),
+        yk('marisa', 16, -12, 'hungry_aunt', uuid=_SV_IDS['hungry_aunt'], label='饥饿拒绝',
+           friendliness=55, attachment=50, self_control=50, nutrition=22, energy=70),
+        yk('reimu', -14, 14, 'src_owner', uuid=_SV_IDS['src_owner'], **pair_ready()),
+        yk('marisa', -13, 14, 'dad_owner', uuid=_SV_IDS['dad_owner'], **pair_ready()),
+        yk('reimu', 14, 14, 'src_alone', uuid=_SV_IDS['src_alone'], **pair_ready()),
+        yk('marisa', 15, 14, 'dad_alone', uuid=_SV_IDS['dad_alone'], **pair_ready()),
+        f'yukkuri scenario bond {sel("src_foster")} {sel("dad_foster")}',
+        f'yukkuri scenario bond {sel("src_refuse")} {sel("dad_refuse")}',
+        f'yukkuri scenario bond {sel("src_owner")} {sel("dad_owner")}',
+        f'yukkuri scenario bond {sel("src_alone")} {sel("dad_alone")}',
+    ], give=['minecraft:shears', 'mcyukkuri:orange_juice', 'minecraft:potion[minecraft:potion_contents={potion:"minecraft:water"}]', 'minecraft:sugar'],
+    env=DAY, vantage=(0, 18, 180, 35),
+    at_spawn=[
+        home('src_foster', -17, -17), home('dad_foster', -17, -17),
+        home('src_refuse', 16, -17), home('dad_refuse', 16, -17),
+        home('src_owner', -17, 16), home('dad_owner', -17, 16),
+        home('src_alone', 16, 16), home('dad_alone', 16, 16),
+    ],
+    capture=dict(shots=(1, 140, 360, 560), sequences=((260, 420, 5),), observe=False,
+                 views={'vase': dict(follow=f'@e[tag={tag("pet_mom")},limit=1]', offset=(2.6, 1.8, 2.6),
+                                     criteria='橙汁瓶内呈现橙色液体且高于水瓶；西北宝宝被宠物养亲接纳并继承主人')}),
+    reads=[('读养亲宠物', f'yukkuri status {sel("pet_mom")} raw'),
+           ('读冷淡成体', f'yukkuri status {sel("cold_aunt")} raw')],
+    smoke=dict(ticks=650, verify=_verify_stalk_vase,
+               commands=[
+                   (1, 'yukkuri scenario tool_operator enter'),
+                   (5, f'yukkuri scenario birth {sel("src_foster")} {sel("dad_foster")} stem "0.17"'),
+                   (6, f'yukkuri scenario birth {sel("src_refuse")} {sel("dad_refuse")} stem "0.17"'),
+                   (7, f'yukkuri scenario birth {sel("src_owner")} {sel("dad_owner")} stem "0.17"'),
+                   (8, f'yukkuri scenario birth {sel("src_alone")} {sel("dad_alone")} stem "0.17"'),
+                   (85, f'execute at {sel("src_foster")} run yukkuri scenario tool_click {sel("src_foster")} bottle_stem orange_juice'),
+                   (86, f'execute at {sel("src_refuse")} run yukkuri scenario tool_click {sel("src_refuse")} bottle_stem water'),
+                   (87, f'execute at {sel("src_refuse")} run yukkuri scenario stem_supply_near sugar 10'),
+                   (88, f'execute at {sel("src_owner")} run yukkuri scenario tool_click {sel("src_owner")} bottle_stem orange_juice'),
+                   (89, f'execute at {sel("src_alone")} run yukkuri scenario tool_click {sel("src_alone")} bottle_stem orange_juice'),
+                   (92, f'execute positioned ~0 ~ ~0 run tp {sel("src_foster")} ~-1 ~ ~-1'),
+                   (92, f'execute positioned ~0 ~ ~0 run tp {sel("dad_foster")} ~1 ~ ~-1'),
+                   (92, f'execute positioned ~0 ~ ~0 run tp {sel("src_refuse")} ~-1 ~ ~1'),
+                   (92, f'execute positioned ~0 ~ ~0 run tp {sel("dad_refuse")} ~1 ~ ~1'),
+                   (92, f'execute positioned ~0 ~ ~0 run tp {sel("src_owner")} ~0 ~ ~-1'),
+                   (92, f'execute positioned ~0 ~ ~0 run tp {sel("dad_owner")} ~0 ~ ~1'),
+                   (92, f'execute positioned ~0 ~ ~0 run tp {sel("src_alone")} ~-1 ~ ~0'),
+                   (92, f'execute positioned ~0 ~ ~0 run tp {sel("dad_alone")} ~1 ~ ~0'),
+                   (94, 'execute positioned ~-14 ~ ~17 run yukkuri scenario tool_operator move'),
+                   (640, 'yukkuri scenario tool_operator leave'),
+               ],
+               expect=[
+                   r'\[family\][^\n]*stem cut [^\n]*bottled=true juice=1\b',
+                   r'\[family\][^\n]*stem culture birth [^\n]*culture=orange_juice\b',
+                   r'\[family\][^\n]*stem culture birth [^\n]*culture=sugar_water\b',
+                   r'\[family\][^\n]*stem birth choice outcome=foster [^\n]*identity=pet\b',
+                   r'\[family\][^\n]*stem birth choice outcome=stray_refused [^\n]*identity=stray\b',
+                   r'\[family\][^\n]*stem birth choice outcome=player_owner [^\n]*identity=pet\b',
+                   r'\[family\][^\n]*stem birth choice outcome=stray_alone [^\n]*identity=stray\b',
+               ],
+               forbid=[r'\[body\][^\n]* invariant\b']))
