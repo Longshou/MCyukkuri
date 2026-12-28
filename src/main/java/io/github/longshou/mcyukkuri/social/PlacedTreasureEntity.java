@@ -41,6 +41,8 @@ public final class PlacedTreasureEntity extends Entity {
 
     public ItemStack item() { return entityData.get(ITEM); }
     @Nullable public UUID owner() { return owner; }
+    /** Transfers ownership of a left-behind display in place when another household takes over the den. */
+    public void setOwner(@Nullable UUID nextOwner) { owner = nextOwner; }
 
     @Override public boolean isPickable() { return !isRemoved(); }
     @Override public float getPickRadius() { return .2f; }

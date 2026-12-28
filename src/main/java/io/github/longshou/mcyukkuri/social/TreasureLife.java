@@ -255,7 +255,8 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
 
     @Override protected boolean eligible() {
         return keepRunningOr(() -> {
-            if (!carried().isEmpty()) return loan.owner() == null && blockedDropAt == null && canCollect() && homeInReach();
+            if (!carried().isEmpty()) return loan.owner() == null && blockedDropAt == null && canCollect()
+                    && homeInReach() && homePos() != null && !entity.settlement().migrating();
             return mayFind() && scanWait == 0 || mayPlay();
         });
     }
@@ -422,7 +423,7 @@ public final class TreasureLife extends DriveGoal implements MotorOwner {
         if (elapsed > 400) return false;
         if (loan.owner() != null) return playing && !carried().isEmpty();
         if (toy != null) return toy.isAlive();
-        return !carried().isEmpty() && blockedDropAt == null && homeInReach() || target != null && target.isAlive()
+        return !carried().isEmpty() && blockedDropAt == null && homeInReach() && !entity.settlement().migrating() || target != null && target.isAlive()
                 && (treasure(target.getItem()) || JunkHeadwear.isItem(target.getItem()) && wantsJunk());
     }
     @Override public Step advance() {
