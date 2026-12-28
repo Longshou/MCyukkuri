@@ -52,10 +52,6 @@ public final class Staging {
         CARDS.remove(id);
         var e = level.getEntity(id); if (e != null) e.discard();
     }
-    public static void moveCard(ServerLevel level, UUID id, Vec3 pos) {
-        if (id == null) return;
-        var e = level.getEntity(id); if (e != null) e.moveTo(pos.x, pos.y, pos.z, 0, 0);
-    }
     private static CompoundTag base(String id, float scale) {
         var tag = new CompoundTag(); tag.putString("id", id); tag.putString("billboard", "center"); tag.putFloat("view_range", 0.6f);
         var t = new CompoundTag();
