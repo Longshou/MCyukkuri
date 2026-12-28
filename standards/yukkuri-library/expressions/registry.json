@@ -2232,6 +2232,15 @@
       "tags": ["pain"],
       "intensity": 3
     },
+    "forced_smile_stiff": {
+      "name": ["吓坏了还咧着嘴", "眼睛吓得瞪圆，嘴硬咧开，笑得僵住了，脸发青"],
+      "approved": {"card": "face-greet-r4.3", "rev": "d2c584bd15a0224b087055da52b5c985bc6fb00f"},
+      "kind": "standard",
+      "family": "fear",
+      "rung": -0.8,
+      "tags": ["terror"],
+      "intensity": 4
+    },
     "winded_open": {
       "name": ["睁着眼喘", "眼睛还亮着，张着嘴喘，歇一下就好"],
       "approved": {"card": "face-winded-r1.1", "rev": "416200a54c83aebf55b3f2b9677019ea4d76aaa2"},
@@ -2276,6 +2285,60 @@
     "winded_squeeze_b": {
       "kind": "standard",
       "frame_of": "winded_squeeze"
+    },
+    "broken_howl": {
+      "name": ["外眼角坠着泪嚎哭", "泪水漫过下眼皮，在外眼角坠成一小颗，嘴张到最大"],
+      "approved": {"card": "face-greet-r7.1", "rev": "f23e597c0d3c54a794b19cd62cddfeb0f7b9af91"},
+      "kind": "standard",
+      "family": "sad",
+      "rung": -1.0,
+      "frame_ticks": [8, 6],
+      "open_mouth": true,
+      "tags": ["pleading", "sorrow"],
+      "intensity": 3,
+      "reserved": "worn by GreetingReflex State.TORMENT_BROKEN, an enum constant the emitter scan does not read"
+    },
+    "broken_howl_b": {
+      "kind": "standard",
+      "frame_of": "broken_howl"
+    },
+    "broken_swim": {
+      "name": ["泪光把眼睛晃花了", "眼里几块水光直晃，眼下汪着泪，一滴一滴往下掉，张嘴大哭"],
+      "approved": {"card": "face-greet-r7.2", "rev": "f23e597c0d3c54a794b19cd62cddfeb0f7b9af91"},
+      "kind": "standard",
+      "family": "sad",
+      "rung": -1.0,
+      "frame_ticks": [8, 6],
+      "open_mouth": true,
+      "tags": ["pleading", "sorrow"],
+      "intensity": 3,
+      "reserved": "worn by GreetingReflex After.WAIL, an enum constant the emitter scan does not read"
+    },
+    "broken_swim_b": {
+      "kind": "standard",
+      "frame_of": "broken_swim"
+    },
+    "jaw_drag": {
+      "name": ["扯着一边嘴角，斜瞪着应", "眼睛斜过去瞪人，一边嘴角扯起来，话从那边挤出来"],
+      "approved": {"card": "face-greet-r7.3", "rev": "f23e597c0d3c54a794b19cd62cddfeb0f7b9af91"},
+      "kind": "standard",
+      "family": "anger",
+      "rung": -0.6,
+      "mark": "vein",
+      "open_mouth": true,
+      "tags": ["indignant"],
+      "intensity": 3,
+      "reserved": "worn by GreetingReflex State.ANGRY, an enum constant the emitter scan does not read"
+    },
+    "jaw_wave": {
+      "name": ["憋着火，嘴抿成波浪", "压着眼皮瞪上来，嘴抿得直抖，火气憋着不敢发"],
+      "approved": {"card": "face-greet-r7.5", "rev": "f23e597c0d3c54a794b19cd62cddfeb0f7b9af91"},
+      "kind": "standard",
+      "family": "anger",
+      "rung": -0.4,
+      "mark": "vein",
+      "tags": ["indignant"],
+      "intensity": 2
     },
     "pleased_aside": {
       "name": ["嘴硬", "偏过眼、红着脸撅起小嘴，心里高兴不肯承认"],

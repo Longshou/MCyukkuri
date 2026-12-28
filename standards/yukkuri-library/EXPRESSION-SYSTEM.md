@@ -14,8 +14,11 @@
 - 口水的颜色要和捕食种的牙分得开，只从张开的嘴里流：用泪的蓝，从舌头上漫过嘴唇挂下来，或从嘴角拉一道细线。
 - 戒备是皱着眉的焦急、担心、警惕，不是冒冷汗；赔笑是尴尬，不是卖萌。
 - 普通种画表情时不露出牙齿（用户 2026-12-28）；咬牙、硬笑靠嘴线、眉和脸色说。
-- 捕食种张开的嘴都有牙，每颗两三格，小圆嘴也画。
+- 捕食种张开的嘴都有牙，每颗两三格，小圆嘴也画。虎牙是 L 形：牙根两格贴着上唇、往嘴中间收，外侧那格下面再接一格牙尖；牙尖下面还要看得见口腔。两根竖直的白条会看成板牙（用户 2026-12-28）。普通种不露牙。
+- 咬着牙说话的嘴：下唇不比上唇宽，不然像地包天；嘴的线条围住的地方不留露出肤色的小点（用户 2026-12-28）。
 - 眼睛以“亮闪闪”为准，凶的脸也要可爱。
+- 眼泪长在眼睛上：贴着下眼皮的一汪水，不比眼睛宽，在外眼角坠一小颗，或一小滴一小滴往下掉；不画等宽的竖条、不画大过眼睛的泪珠、不画散开的几滴（用户 2026-12-28）。最激动的哭靠眼里晃碎的亮光和张到最大的嘴。
+- 差分按需求给：常遇到的时刻才多备一张，细枝末节不堆花样（用户 2026-12-28）。
 
 ## 2. 眼睛：固定的一家
 
@@ -94,7 +97,10 @@
 | 高兴却嘴硬 | 眉压低、撅着小嘴 | 红脸、眼躲到一边 | `pleased_aside` |
 | 说漏嘴，赶紧抿住 | 眉内端抬高、两片嘴唇抿进去 | 红脸，加一滴汗 | `blurted_clamp` |
 | 怕得要命还得笑 | 眉内端抬起、泪光、脸发青 | 嘴角硬提，嘴线抖成波浪 | `forced_smile_teary` |
+| 吓破了胆还得笑 | 眼睛瞪圆、脸发青 | 嘴硬咧开、下唇平，笑僵住了 | `forced_smile_stiff` |
 | 疼着还得笑 | 眼睛挤紧、泪光 | 嘴角硬提，嘴线抖成波浪；只用在挨打的那一下，不当长时间的脸（用户 2026-12-28） | `forced_smile_pain` |
+| 被逼着回礼，气得斜瞪 | 眉压低、白边露在一侧的眼 | 红脸、一边嘴角扯起来，话从那边挤出来 | `jaw_drag` |
+| 火气憋着不敢发 | 眉压低、平眼皮瞪上来 | 红脸、嘴抿成波浪 | `jaw_wave` |
 | 输得服气 | 亮眼、张口笑 | 眉内端抬起、红脸 | `good_loser` |
 | 恶心又想吃 | 眉拧紧、脸发青，或身子扭开、先闭眼 | 眼一直看着、口水 | 先 `drawn_recoil` 后 `drawn_peek`、侧身 `drawn_peek`、`drawn_frown` |
 
@@ -137,12 +143,12 @@
 
 ## 8. 现用的脸在图上
 
-147 张标准脸（不算含泪的第二帧）里，表达心情的按格子排；身体状态、失神、尸体与专属脸不在图上。
+152 张标准脸（不算含泪的第二帧）里，表达心情的按格子排；身体状态、失神、尸体与专属脸不在图上。
 
 | | 冲上去 | 退开 | 垮下来 | 平平的 | 高兴 |
 | --- | --- | --- | --- | --- | --- |
-| 强 | `angry_stare` `guard_roar` `indignant_start` `puff_open` `puff` `impact` | `surprise` `horrified` | `cry` `open_cry` `blank_cry` `pin_cry` `tongue_cry` `pressed_cry` `squeezed_cry_tears` `impact_teary` `begging_mercy` `one_eye_peek` `puff_teary` `teary_tongue` | | `sparkle` `happy` `flushed_smile` `flushed_tongue` `gloating` |
-| 中 | `angry` `guard_tremble` `sneer` `cold_look` `envy` | `anxious_wait` `search_here` `search_there` `dread_for` `forced_smile_teary` `bluster` `drawn_recoil` `drawn_peek` `drawn_frown` 与四张难吃脸 | `teary` `teary_frown` `side_teary` `squeezed_frown` `blank_frown` `pressed_teary` `humiliated` `holding_tears` `forlorn` `endure` `landing` `teary_pant` `forced_smile_pain` | `open_drool` `food_squeal` `starved_white` | `open_smile` `good_loser` `proud_beam` `smug` `teary_smile` `birth_await` `birth_await_moved` |
+| 强 | `angry_stare` `guard_roar` `indignant_start` `puff_open` `puff` `impact` | `surprise` `horrified` `forced_smile_stiff` | `cry` `open_cry` `broken_howl` `broken_swim` `blank_cry` `pin_cry` `tongue_cry` `pressed_cry` `squeezed_cry_tears` `impact_teary` `begging_mercy` `one_eye_peek` `puff_teary` `teary_tongue` | | `sparkle` `happy` `flushed_smile` `flushed_tongue` `gloating` |
+| 中 | `angry` `jaw_drag` `jaw_wave` `guard_tremble` `sneer` `cold_look` `envy` | `anxious_wait` `search_here` `search_there` `dread_for` `forced_smile_teary` `bluster` `drawn_recoil` `drawn_peek` `drawn_frown` 与四张难吃脸 | `teary` `teary_frown` `side_teary` `squeezed_frown` `blank_frown` `pressed_teary` `humiliated` `holding_tears` `forlorn` `endure` `landing` `teary_pant` `forced_smile_pain` | `open_drool` `food_squeal` `starved_white` | `open_smile` `good_loser` `proud_beam` `smug` `teary_smile` `birth_await` `birth_await_moved` |
 | 弱 | `down_angry` `admonish` `gruff_care` `sulky_loser` `hmph` `annoyed` `speechless` `impatient` `grumpy_wake` | `confused_small` `concerned` `confused` `look_down` `blank_confused` `distaste` `wary_turned` `wary_squint` `fawn_stiff` `fawn_aside` `feigned_innocence` `blurted_clamp` `pleased_aside` | `disappointed` `ashamed` `caught_mouthful` | `neutral` `thinking` `curious` `listening` `look_up_curious` `pursed` `mouth_full` `shy_peek` | `closed_smile` `satisfied` `quiet_content` `fond_look` `relieved` 生完孩子的七张 `birth_glad_*` |
 
 **空的地方**：小惊喜（高兴只有星星眼一张够强）。伤心的强档最挤，十张里七张是张嘴大哭。

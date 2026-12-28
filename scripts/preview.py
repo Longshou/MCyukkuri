@@ -524,15 +524,18 @@ def draft_spec(proposal):
 
 
 def drafts(args, stage):
-    """Faces waiting for a choice, one table per scene: a row per form (and, with --child, the first form as a young one of that body
-    scale under the same camera), a column for the face shown there now and one for each proposal (`draft_spec`), numbered through
-    the page, each with a verdict of its own. The face shown now may be several beats too. The label is `name / scene`; a fifth field
-    names the one form a scene is meant for. A row wider than the text takes the width of the window, its pictures shrink to fit.
-    --cover puts a picture above the tables, with a title after its caption it is an item to judge itself."""
+    """Faces waiting for a choice. A row for every moment, in the order in which they come (label `name / what happens`): the face shown
+    there now, then the proposals (`draft_spec`) as cards side by side, the first form large, the others (with --child, also the first
+    form as a young one of that body scale) small under it. A draft is numbered through the page and has its verdict in its own card, and
+    so has a library face written `face?`, proposed for a moment new to it; one without the mark is in use, or passed in an earlier round.
+    --table is a text file, a line per row and `|` between cells, the first line its head, shown on top. A draft with a second frame `<id>_b` moves. A fifth field names the one form
+    a moment is meant for. --cover puts a picture above the rows, with a title after its caption it is an item to judge itself."""
     rows = [([field.strip() for field in pair.split('|')]+[''])[:5] for pair in args.pair]
     model_names, _, face_names = zh_labels()
     symbol_names = {icon['id']: icon['meaning'] for icon in read(ROOT/'standards/yukkuri-library/emotes/assembled/emotes.json')['emotes']}
-    cells = [(own, beat) for _, _, old, new, own in rows for proposal in (old, *new.split(',')) for beat in draft_spec(proposal)]
+    second = lambda face: face+'_b' if (DRAFT_FACES/(face+'_b.json')).is_file() else None  # a draft of two frames moves on the page
+    cells = [(own, beat) for _, _, old, new, own in rows for proposal in (old, *filter(None, new.split(','))) for face, turn in draft_spec(proposal.rstrip('?'))
+             for beat in ((face, turn), (second(face), turn)) if beat[0]]
     stills, cameras = {}, {}
     for own in dict.fromkeys(own for own, _ in cells):
         forms = [(own, None)] if own else [*((model, None) for model in args.model), *([(args.model[0], args.child)] if args.child else [])]
@@ -550,6 +553,11 @@ def drafts(args, stage):
                 stills |= {(own, model, scale, face, turn): image for face, image in images.items()}
             cameras.setdefault(model, camera)
     questions, body, number = item_questions(args.decision), '', 0
+    if args.table:
+        lines = [line.split('|') for line in Path(args.table).read_text(encoding='utf-8').splitlines() if line.strip()]
+        body += '<table style="border-collapse:collapse;font-size:16px;margin:10px 0 24px">' + ''.join(
+            '<tr>'+''.join(f'<{tag} style="border:1px solid #bbb;padding:5px 10px;text-align:left">{E(cell.strip())}</{tag}>' for cell in line)+'</tr>'
+            for tag, line in zip(['th']+['td']*len(lines), lines)) + '</table>\n'
     for index, spec in enumerate(args.cover or [], 1):
         picture, caption, title = (spec.split('|')+['', ''])[:3]
         file = f'cover-{index}{Path(picture).suffix}'
@@ -559,39 +567,54 @@ def drafts(args, stage):
             body += f'<h2>{number}. {E(title)}</h2>'
         body += f'<p style="font-size:17px">{E(caption)}</p><img src="{file}" alt="{E(caption[:20])}" style="max-width:100%">\n'
         body += verdict_control(args.topic, number, 'art', f'{number}. {title}', question_at(questions, number-1)) if title else ''
+    kept = read(ROOT/'standards/yukkuri-library/expressions/registry.json')['faces']
+
+    def told(face):
+        """(name, what it says, is a draft) of a face with its symbol."""
+        face, _, symbol = face.partition('+')
+        path = DRAFT_FACES/(face+'.json')
+        name, says = (lambda d: (d['label'], d['about']))(read(path)) if path.is_file() else (kept[face]['name']+[''])[:2]
+        return name+(f'＋头顶“{symbol_names[symbol]}”' if symbol else ''), says, path.is_file()
+
     for scene, (label, _, old, new, own) in enumerate(rows, 1):
         name, _, about = label.partition(' / ')
-        now = []
-        for face, _ in draft_spec(old):
-            face, _, symbol = face.partition('+')
-            now.append(E(face_names.get(face) or read(ROOT/'standards/yukkuri-library/expressions/registry.json')['faces'][face]['name'][0])
-                       + (f'<br>＋头顶“{E(symbol_names[symbol])}”' if symbol else ''))
-        now = ' → '.join(now)
-        columns, controls = [('now', f'现在用的<br><small>{now}</small>', old)], ''
-        for proposal in new.split(','):
-            number += 1
-            presets = [read(DRAFT_FACES/(face+'.json')) for face, _ in draft_spec(proposal)]
-            title = '，'.join(preset['label'] for preset in presets)
-            says = presets[0]['about'] or '前后两拍：先别过脸去，忍不住又瞟回来。'
-            columns.append((str(number), f'<b>{number}. {E(title)}</b><br><small>{E(says)}</small>', proposal))
-            controls += verdict_control(args.topic, number, 'art', f'{number}. {name}：{title}', question_at(questions, number-1))
-        wide = f'min({args.size[0]}px,(96vw - 130px)/{sum(len(draft_spec(proposal)) for *_, proposal in columns)} - 12px)'
-        body += (f'<h2>{E(name)}</h2><p style="font-size:17px">{E(about)}</p>'
-                 '<table style="width:max-content;position:relative;left:50%;transform:translateX(-50%)"><tr><th></th>'
-                 + ''.join(f'<th style="vertical-align:top;font-weight:400;max-width:calc({wide}*{len(draft_spec(proposal))})">{title}</th>'
-                           for _, title, proposal in columns) + '</tr>\n')
-        for form, scale in [(own, None)] if own else [*((model, None) for model in args.model), *([(args.model[0], args.child)] if args.child else [])]:
-            title = ('小孩 ' if scale else '') + model_names.get(form, form)
-            body += f'<tr><td class="n">{E(title)}</td>'
-            for key, _, proposal in columns:
-                body += '<td style="padding:2px 4px;white-space:nowrap">'
-                for beat, (face, turn) in enumerate(draft_spec(proposal), 1):
-                    file = f'scene-{scene}-{key}-{form}{"-child" if scale else ""}-{beat}.png'
-                    stills[own, form, scale, face, turn].save(stage/file)
-                    body += ('→' if beat > 1 else '') + f'<img src="{file}" alt="{E(title)} {E(key)}" style="display:inline-block;vertical-align:middle;width:{wide}">'
-                body += '</td>'
-            body += '</tr>\n'
-        body += '</table>\n' + controls
+        body += (f'<h2 style="margin:34px 0 2px;border-top:3px solid #998;padding-top:14px">{E(name)}</h2><p style="font-size:18px;margin:0 0 10px">{E(about)}</p>\n'
+                 '<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;width:94vw;position:relative;left:50%;transform:translateX(-50%)">\n')
+        forms = [(own, None)] if own else [*((model, None) for model in args.model), *([(args.model[0], args.child)] if args.child else [])]
+        for proposal in (old, *filter(None, new.split(','))):
+            asked, proposal = proposal.endswith('?'), proposal.rstrip('?')
+            beats, control = draft_spec(proposal), ''
+            faces = [told(face) for face, _ in beats]
+            title, says = ' → '.join(face[0] for face in faces), faces[0][1]
+            if asked or any(draft for *_, draft in faces):
+                number += 1
+                key, state, colour = str(number), f'{number} 号 · 请判断', '#ffe9a8'
+                control = verdict_control(args.topic, number, 'art', f'{number}. {name}：{title}', question_at(questions, number-1))
+            else:
+                # Passed in an earlier round of this topic, or simply in use.
+                card = kept[beats[0][0].partition('+')[0]].get('approved', {}).get('card', '')
+                passed = card.startswith(re.sub(r'-r\d+$', '', args.topic)+'-r')
+                now = proposal == old
+                key = 'now' if now else 'kept-'+re.sub(r'[^a-z_]+', '-', proposal)
+                state, colour = '已通过，不用判' if passed else '现在用的' if now else '也在用，不用判', '#cfe8cf' if passed else '#e4e0d6'
+            body += (f'<section style="width:{args.size[0]*len(beats)}px;border:2px solid #aaa;border-radius:10px;overflow:hidden;background:#fff">'
+                     f'<p style="margin:0;padding:6px 12px;background:{colour};font-size:18px"><b>{state}</b></p>')
+            for row in (forms[:1], *(forms[at:at+2] for at in range(1, len(forms), 2))):  # the first form large, the others two in a line under it
+                body += '<div style="display:flex">'
+                for form, scale in row:
+                    form_name = ('小孩 ' if scale else '')+model_names.get(form, form)
+                    for beat, (face, turn) in enumerate(beats, 1):
+                        file = f'scene-{scene}-{key}-{form}{"-child" if scale else ""}-{beat}.{"gif" if second(face) else "png"}'
+                        still, more = stills[own, form, scale, face, turn], {}
+                        if second(face):
+                            still = still.convert('RGB').quantize(255, dither=0)
+                            other = stills[own, form, scale, second(face), turn].convert('RGB').quantize(palette=still, dither=0)
+                            more = dict(save_all=True, append_images=[other], duration=[420, 300], loop=0)
+                        still.save(stage/file, **more)
+                        body += f'<img src="{file}" alt="{E(form_name)}" title="{E(form_name)}" style="display:block;width:{100/(1 if row == forms[:1] else 2)/len(beats):.3f}%">'
+                body += '</div>'
+            body += f'<div style="padding:8px 12px"><b style="font-size:19px">{E(title)}</b><p style="margin:2px 0 6px">{E(says)}</p>{control}</div></section>\n'
+        body += '</div>\n'
     return body
 
 
@@ -1272,10 +1295,11 @@ def video(args, stage):
 
 def faces(args, stage):
     """Before/after runtime faces in the standard face-r6 layout: Reimu and Marisa rows, 改前 | 改后 columns.
-    Pairs whose new faces are all drafts, and a page of pictures only (--cover), are laid out by `drafts`."""
+    Pairs with a draft among their new faces, and a page of pictures only (--cover), are laid out by `drafts`."""
     if not args.pair and not args.cover:
         raise ValueError('faces needs a --pair or a --cover')
-    if all(len(fields := pair.split('|')) in (4, 5) and (DRAFT_FACES/(re.split('[,>@]', fields[3].strip())[0]+'.json')).is_file() for pair in args.pair):
+    if not args.pair or any(len(fields := pair.split('|')) in (4, 5) and any(face.endswith('?') or (DRAFT_FACES/(face.partition('@')[0]+'.json')).is_file()
+                            for face in re.split('[,>]', fields[3].strip())) for pair in args.pair):
         return drafts(args, stage)
     rows = []
     for pair in args.pair:
@@ -2479,6 +2503,7 @@ def parser():
     fp.add_argument('--model', nargs='+', default=['reimu', 'marisa'])
     fp.add_argument('--child', type=float, metavar='SCALE', help='draft faces: add the first model as a young one of this body scale')
     fp.add_argument('--close', action='store_true', help='draft faces: fill the picture with the face, every form at one scale')
+    fp.add_argument('--table', metavar='FILE', help='draft faces: a table on top, one line per row, cells split by |')
     fp.add_argument('--cover', action='append', metavar='IMAGE|CAPTION[|TITLE]', help='draft faces: a picture above the tables; with a title it gets a verdict')
     fp.add_argument('--before-rev', help='Git revision for the 改前 column')
     fp.add_argument('--size', type=int, nargs=2, default=[180, 180])
