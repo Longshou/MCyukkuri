@@ -1651,7 +1651,7 @@ public final class YukkuriSocial implements MotorOwner {
             relations.relate(entity.getUUID(), peer.getUUID(), 1);
     }
     private boolean urgent() {
-        return entity.life().nutrition() < 15 || entity.life().energy() < 15 || entity.isInWaterOrBubble()&&!ownsBodyInWater()
+        return entity.life().nutrition() < 15 || entity.life().energy() < 15 || entity.inHostileWater()&&!ownsBodyInWater()
                 || entity.isOnFire() || entity.mind().nonYukkuri();
     }
     private boolean contactReady(Entity other) {

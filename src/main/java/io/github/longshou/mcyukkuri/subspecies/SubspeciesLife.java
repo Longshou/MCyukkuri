@@ -10,6 +10,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.level.pathfinder.PathType;
 import io.github.longshou.mcyukkuri.MCYukkuri;
 import java.util.UUID;
 import io.github.longshou.mcyukkuri.event.WildEvents;
@@ -91,7 +92,7 @@ public final class SubspeciesLife {
     }
     /** Kept for callers that only need form eligibility; lesson willingness uses the shared five-axis rules. */
     public boolean acceptsLesson(UUID player) { return true; }
-    public int waterGain(int normal) { return kind() == Kind.SHELL_MARISA ? Math.max(1, (normal + 3) / 4) : normal; }
+    public int waterGain(int normal) { return normal; }
     public String assetId() {
         return assetId(entity.getVariant(),kind().ordinal() | congenital().ordinal()<<4 | (deibu()?DEIBU_FLAG:0));
     }
@@ -121,7 +122,14 @@ public final class SubspeciesLife {
         GameplayLog.limited(entity,"species","ancestry.set",200,"ancestry set kind={} congenital={}",kind,congenital);
         return true;
     }
-    private void sync() { entity.syncSubspecies(kind.ordinal() | congenital.ordinal() << 4 | (deibu?DEIBU_FLAG:0)); }
+    private void sync() {
+        entity.syncSubspecies(kind.ordinal() | congenital.ordinal() << 4 | (deibu?DEIBU_FLAG:0));
+        if (!entity.level().isClientSide) {
+            boolean amphibious = entity.profile().amphibious();
+            entity.setPathfindingMalus(PathType.WATER, amphibious ? 0 : -1);
+            entity.setPathfindingMalus(PathType.WATER_BORDER, amphibious ? 0 : 8);
+        }
+    }
     /** Refresh derived stage flags after newborn initialization, before its first geometry/admission check. */
     public void refreshStage() { if(!entity.level().isClientSide)sync(); }
     public void onNaturalSpawn(MobSpawnType reason) {

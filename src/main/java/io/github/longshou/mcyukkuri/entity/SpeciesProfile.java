@@ -8,7 +8,7 @@ import java.util.EnumMap;
 
 /** Immutable capabilities and presentation coefficients. Never dispatches an ecology routine. */
 public record SpeciesProfile(Ecology ecology, BreedingPool pool, FamilyData.BirthKind birth,
-                             boolean aquatic, boolean wildSociety, boolean landSettler, boolean dangerToYukkuri,
+                             boolean aquatic, boolean amphibious, boolean wildSociety, boolean landSettler, boolean dangerToYukkuri,
                              boolean boundBySocialRules, boolean hatVessel, boolean jumps, boolean diurnal,
                              int metabolismDivisor, float modelScale, float portionScale, SpeciesTraits traits, Diet diet) {
     public enum Ecology { WILD, HOUSE, PREDATOR, AQUATIC }
@@ -33,15 +33,17 @@ public record SpeciesProfile(Ecology ecology, BreedingPool pool, FamilyData.Birt
             for (var kind : SubspeciesLife.Kind.values()) {
                 boolean house = variant.isHouse(), predator = variant.isPredator();
                 boolean aquatic = kind.aquatic();
+                boolean amphibious = kind == SubspeciesLife.Kind.SHELL_MARISA;
                 Ecology ecology = house ? Ecology.HOUSE : predator ? Ecology.PREDATOR : aquatic ? Ecology.AQUATIC : Ecology.WILD;
                 BreedingPool pool = house ? BreedingPool.HOUSE : predator ? BreedingPool.PREDATOR : aquatic ? BreedingPool.AQUATIC : BreedingPool.LAND;
                 forms.put(kind, new SpeciesProfile(ecology, pool,
                         house ? FamilyData.BirthKind.EGG : predator ? FamilyData.BirthKind.LIVE : null,
-                        aquatic, !house && !predator, !house && !predator && !aquatic, predator, !predator,
+                        aquatic, amphibious, !house && !predator, !house && !predator && !aquatic, predator, !predator,
                         // A nocturnal carnivore lives from meal to meal: one grown prey (1.0 portion = 50 nut) keeps it ~4 days at divisor 12.
                         variant == YukkuriVariant.MARISA, !house, !house && !predator, house ? 4 : predator ? 12 : 1,
                         house ? BodyConstants.HOUSE_SOURCE_SCALE : 1,
-                        house ? BodyConstants.HOUSE_WOUND_SIZE : 1, SpeciesTraits.of(variant), predator ? Diet.CARNIVORE : aquatic ? Diet.AQUATIC : Diet.ORDINARY));
+                        house ? BodyConstants.HOUSE_WOUND_SIZE : 1, SpeciesTraits.of(variant),
+                        predator ? Diet.CARNIVORE : aquatic || amphibious ? Diet.AQUATIC : Diet.ORDINARY));
             }
             profiles.put(variant, forms);
         }

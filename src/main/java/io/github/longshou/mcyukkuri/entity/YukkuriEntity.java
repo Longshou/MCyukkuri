@@ -712,8 +712,20 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
             super.travel(Vec3.ZERO); // Vanilla move still resolves collision, gravity and steps.
         } else {
             if (!level().isClientSide) Motor.brakeFledglingFall(this);
-            super.travel(!level().isClientSide && family.freeFalling() ? Vec3.ZERO : input);
+            Vec3 move = !level().isClientSide && family.freeFalling() ? Vec3.ZERO
+                    : !level().isClientSide && profile().amphibious() && isInWaterOrBubble() && !isPassenger()
+                    ? calmWaterMove(input) : input;
+            super.travel(move);
         }
+    }
+
+    /** Scales fluid travel input so amphibious bodies walk calmly across the bed at ~half their land pace (vanilla 0.02 accel / 0.8 drag). */
+    private Vec3 calmWaterMove(Vec3 input) {
+        double len = Math.hypot(input.x, input.z);
+        if (len <= 1e-6) return input;
+        double desired = BodyAbility.groundTravel(this, Math.max(0.2, moveControl.getSpeedModifier())) * 0.5;
+        double factor = Math.min(0.95, desired * 10.0) / len;
+        return new Vec3(input.x * factor, input.y, input.z * factor);
     }
 
     /** While {@link Motor#dismount} runs the passenger stays where it actually stands; vanilla must not move it to the carrier centre. */
@@ -849,7 +861,12 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     @Override public boolean isInWater() { return super.isInWater() && !Attach.sheltered(this); }
     /** Raw fluid query for observation, without the host shelter override. */
     public boolean rawInWater() { return super.isInWater(); }
-    @Override public boolean canDrownInFluidType(FluidType type) { return !Attach.sheltered(this) && super.canDrownInFluidType(type); }
+    /** In water that harms or drives out this body (false for amphibious bodies that live underwater). */
+    public boolean inHostileWater() { return isInWaterOrBubble() && !profile().amphibious(); }
+    @Override public boolean canDrownInFluidType(FluidType type) {
+        return !Attach.sheltered(this) && !(profile().amphibious() && type == net.minecraft.world.level.material.Fluids.WATER.getFluidType())
+                && super.canDrownInFluidType(type);
+    }
     public ChildhoodLife childhood() { return childhood; }
     public CareApproach careApproach() { return careApproach; }
     /** A newborn crossing from its mother's outlet to the hat is not shoved off its arc by the body it overlaps; a pinned body stays on its pin. */
@@ -2467,6 +2484,12 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
             // The forced mouth-full greeting reflex keeps its own muffled greeting word instead of generic mouth_muffle.
             event = ReactionSpeech.mouthMuffled(natural);
             if (event.isEmpty()) return said(asked, false);
+            choices = NativeDialogue.resolve(variant.dialogueSpecies(), tier, myon.quirk(), event, asked.relation()).choices();
+            natural = NativeDialogue.priority(event);
+        } else if (!babbles && !redEyeMute && profile().amphibious() && isInWaterOrBubble() && natural <= 1
+                && !"shell_underwater".equals(event) && !"mouth_muffle".equals(event) && !"sleep".equals(event)) {
+            // Amphibious bodies speaking ordinary lines underwater emit their own muffled bubbly lines instead.
+            event = "shell_underwater";
             choices = NativeDialogue.resolve(variant.dialogueSpecies(), tier, myon.quirk(), event, asked.relation()).choices();
             natural = NativeDialogue.priority(event);
         }

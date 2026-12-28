@@ -356,6 +356,10 @@ _scene_end('hat_swap', [(name, _DRY) for name in ('land_worn', 'aqua_worn', 'lan
            [('aqua_owner', 'seen:headwear:reclaim done how=worn')])
 _scene_end('water_home', [('a', _DRY), ('b', 'alive=true')],
            dict(steps=[('a', 'seen:intent:end id=set_out result=DONE'), ('b', 'seen:intent:end id=water_side result=DONE')]))
+_scene_end('shell_water', [('eater', 'alive=true and distress=false'), ('sleeper', 'alive=true and distress=false'), ('walker', 'alive=true and distress=false')],
+           dict(steps=[('eater', 'seen:forage:gathered item=minecraft:seagrass'),
+                       ('sleeper', 'seen:sleep:begin source='),
+                       ('walker', 'seen:aquatic:shell_water enter done')]))
 _scene_end('sail', [('a', _DRY)],
            dict(steps=[('a', 'seen:aquatic:stick taken'), ('a', 'seen:aquatic:set_out complete'),
                        ('a', 'seen:action:end id=paddle outcome=DONE'),

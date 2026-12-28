@@ -47,6 +47,7 @@ import io.github.longshou.mcyukkuri.motor.action.Paddle;
 import io.github.longshou.mcyukkuri.motor.surface.SeatTarget;
 import io.github.longshou.mcyukkuri.perception.Cue;
 import io.github.longshou.mcyukkuri.perception.Senses;
+import io.github.longshou.mcyukkuri.social.Bonds;
 import io.github.longshou.mcyukkuri.social.PersonMath;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
 import io.github.longshou.mcyukkuri.status.RainShelter;
@@ -129,6 +130,13 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
     private Object noBoardingStand;
     /** What her day weighs against waiting for a child (0..100), read from her own pulls each time she weighs her desires. */
     private double pressure;
+    /** Transient shore-and-water clocks and scans shared by amphibious bodies (not saved). */
+    private long enteredWaterAt = -1, underwaterChatAt, nextAmphibiousScan;
+    private boolean amphibiousBedScanned;
+    private BlockPos amphibiousBed, amphibiousRunningBed;
+    private Vec3 amphibiousSunStand, amphibiousMeetStand;
+    private YukkuriEntity amphibiousPeer;
+    private final Map<UUID, Long> metAshore = new HashMap<>();
 
     private AquaticGoal(YukkuriEntity body) {
         super(body);
@@ -165,9 +173,10 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
     /** An aquatic body, or the young of a parent whose hat is out; awake, not carried. Water belongs to the escape goal except
      *  while this drive's own reclaim owns the water way. */
     @Override protected boolean eligible() {
-        return body.isAlive() && !body.inert() && !body.level().isClientSide && (!body.isInWaterOrBubble() || landing() || ownsWaterWay() || body.motor().current() instanceof HeadLeap)
+        return body.isAlive() && !body.inert() && !body.level().isClientSide
+                && (!body.inHostileWater() || landing() || ownsWaterWay() || body.motor().current() instanceof HeadLeap)
                 && !body.life().isSleeping() && !body.life().carrierRestOpen() && !heldInBraidOrMouth() && !body.family().carry().setDownDue()
-                && (body.profile().aquatic() || AquaticLife.parent(body) != null || body.getVehicle() instanceof PlacedHatEntity);
+                && (body.profile().aquatic() || body.profile().amphibious() || AquaticLife.parent(body) != null || body.getVehicle() instanceof PlacedHatEntity);
     }
 
     /** A body a carrier holds is driven by it; a young sitting on her head keeps its own day (it can look, hide and be fed there). */
@@ -249,6 +258,10 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
         boolean active = eligible();
         if (active != observing) drive().urgent();
         observing = active;
+        if (body.profile().amphibious()) {
+            updateAmphibious(active);
+            return;
+        }
         if (!active) return;
         if (body.getVehicle() instanceof PlacedHatEntity ride && AquaticLife.afloat(ride) && ride.owner() != body) {
             strandedIssue = AquaticLife.disabledCaptainIssue(body, body, ride);
@@ -272,6 +285,10 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
 
     private List<Desire> desires() {
         var out = new ArrayList<Desire>();
+        if (body.profile().amphibious()) {
+            amphibious(out);
+            return out;
+        }
         if (help != null) out.add(help.watch() ? watch(help.faller(), help.incident(), help.until())
                 : rescue(help.faller(), help.incident(), help.ask()));
         if (body.family().adult() && body.profile().aquatic() && !body.isPassenger()
@@ -341,6 +358,176 @@ final class AquaticGoal extends DriveGoal implements DomainHooks.Inputs {
     }
 
     private boolean atWaterSide() { return runner != null && "water_side".equals(runner.intent().id()); }
+
+    private void updateAmphibious(boolean active) {
+        long now = body.level().getGameTime();
+        metAshore.values().removeIf(until -> until <= now);
+        boolean wet = body.isInWaterOrBubble();
+        if (wet) {
+            if (enteredWaterAt < 0) enteredWaterAt = now;
+            amphibiousBed = null;
+            amphibiousBedScanned = false;
+            if (active && now >= underwaterChatAt && now - enteredWaterAt >= 40
+                    && !body.isPanicking() && body.life().mealTicks() == 0 && !body.life().isSleeping()) {
+                underwaterChatAt = now + 400 + body.getRandom().nextInt(400);
+                body.speak("shell_underwater");
+            }
+        } else {
+            enteredWaterAt = -1;
+            if (runner == null || !"sun_ashore".equals(runner.intent().id())) amphibiousSunStand = null;
+            if (runner == null || !"meet_ashore".equals(runner.intent().id())) {
+                amphibiousPeer = null;
+                amphibiousMeetStand = null;
+            }
+        }
+        if (!active || body.isPassenger() || !AquaticLife.selfReliant(body)) {
+            amphibiousBed = null;
+            amphibiousBedScanned = false;
+            if (!wet) {
+                amphibiousSunStand = null;
+                amphibiousPeer = null;
+                amphibiousMeetStand = null;
+            }
+            return;
+        }
+        if (now < nextAmphibiousScan) return;
+        nextAmphibiousScan = now + 20;
+        if (!wet) {
+            amphibiousBed = null;
+            int tests = 0;
+            for (var edge : Waters.edges(body, body.position(), WaterSide.LOOK, false)) {
+                var bed = AmphibiousWater.bedCell(body, edge.water());
+                if (bed == null) continue;
+                if (++tests > 6) break;
+                if (body.life().reachable(bed, false)) {
+                    amphibiousBed = bed;
+                    break;
+                }
+            }
+            if (amphibiousBed != null) AquaticLife.clearStranded(body);
+            amphibiousBedScanned = true;
+            return;
+        }
+        amphibiousSunStand = null;
+        int sunTests = 0, sunChecked = 0;
+        for (var edge : Waters.edges(body, body.position(), 12, false)) {
+            if (++sunChecked > 16) break;
+            var stand = edge.stand(body.getBbWidth());
+            var cell = BlockPos.containing(stand);
+            if (!body.level().canSeeSky(cell)) continue;
+            if (++sunTests > 4) break;
+            if (body.life().reachable(cell, false)) {
+                amphibiousSunStand = stand;
+                break;
+            }
+        }
+        if (runner != null && "meet_ashore".equals(runner.intent().id())) return;
+        amphibiousPeer = null;
+        amphibiousMeetStand = null;
+        var peers = body.level().getEntitiesOfClass(YukkuriEntity.class, body.getBoundingBox().inflate(16, 4, 16),
+                other -> other != body && other.isAlive() && !other.isPassenger() && !other.isInWaterOrBubble()
+                        && !metAshore.containsKey(other.getUUID())
+                        && (Senses.sees(body, other) || Senses.hears(body, other.getEyePosition(), null, Cue.FAMILY_CALL)));
+        peers.sort(Comparator.comparingDouble(body::distanceToSqr));
+        int peerTests = 0;
+        for (var peer : peers) {
+            if (++peerTests > 3) break;
+            var stand = Vec3.atBottomCenterOf(peer.blockPosition());
+            if (body.life().dryStand(peer.blockPosition()) && body.life().reachable(peer.blockPosition(), false)) {
+                amphibiousPeer = peer;
+                amphibiousMeetStand = stand;
+                break;
+            }
+        }
+    }
+
+    /** Same {@link WaterHome} wishes and {@link AquaticLife} memory as hat-boat aquatic bodies, adapted to walking in and out of water. */
+    private void amphibious(List<Desire> out) {
+        if (body.isPassenger() || !AquaticLife.selfReliant(body)) return;
+        var life = body.life();
+        var p = life.personality();
+        var headcount = body.family().headcount();
+        var perceived = headcount.perceivedNow();
+        long now = body.level().getGameTime();
+        String running = runner == null ? null : runner.intent().id();
+        boolean wet = body.isInWaterOrBubble();
+        boolean dusk = AquaticLife.dusk(body.level()), rain = AquaticLife.rain(body);
+        boolean heldShore = dusk || rain || body.isPanicking() || life.nutrition() < 35 || life.energy() < 30 || body.family().shoreBirthDue();
+        boolean heldReturn = WaterHome.amphibiousHeld(
+                body.isVehicle() || body.family().carry().carrying(),
+                perceived.stream().anyMatch(y -> y.life().isSleeping()) || headcount.sleeperNear(),
+                body.family().searchingChild() || !headcount.away().isEmpty() || body.family().strayInSight(),
+                !headcount.nursing().isEmpty() || body.family().hasChildAwaitingFeed(),
+                perceived.stream().anyMatch(y -> !y.profile().amphibious() && !y.isInWaterOrBubble()),
+                body.family().shoreBirthDue(),
+                life.energy());
+        boolean sunny = amphibiousSunStand != null && body.level().canSeeSky(BlockPos.containing(amphibiousSunStand));
+        if ("sun_ashore".equals(running) && !heldShore && sunny) {
+            var stand = amphibiousSunStand;
+            double stay = Math.max(42, WaterHome.sunWish(2400, true, life.temperature().hot(), p.boldness(), p.attachment()));
+            out.add(Desire.of(DOMAIN, "sun_ashore", floor(stay), () -> List.of(BlockPos.containing(stand)),
+                    () -> "basking", () -> AmphibiousWater.sun(body, stand, WaterHome.sunBaskTicks(p.boldness(), p.attachment()))));
+        }
+        if ("meet_ashore".equals(running) && !heldShore && amphibiousPeer != null && amphibiousPeer.isAlive() && !amphibiousPeer.isInWaterOrBubble()) {
+            out.add(Desire.of(DOMAIN, "meet_ashore", floor(46), () -> List.of(amphibiousPeer.getUUID()),
+                    () -> "peer=" + amphibiousPeer.getUUID(), () -> AmphibiousWater.meet(body, amphibiousPeer,
+                            amphibiousMeetStand != null ? amphibiousMeetStand : amphibiousPeer.position(),
+                            id -> metAshore.put(id, now + 1200 + 12L * (100 - p.attachment())))));
+        }
+        if ("return_water".equals(running) && amphibiousRunningBed != null && !body.isPanicking() && !heldReturn) {
+            var bed = amphibiousRunningBed;
+            out.add(Desire.of(DOMAIN, "return_water", floor(Math.max(35, homeWish())),
+                    () -> List.of(bed, body.blockPosition().getX() >> 3, body.blockPosition().getZ() >> 3),
+                    () -> "continuing bed=" + bed.toShortString(),
+                    () -> AmphibiousWater.enter(body, bed)));
+        }
+        if (!wet) {
+            double foodStay = WaterHome.food(hunger(life.nutrition()), life.foodAtHand(), body.forage().fruitlessSearch(), false).stay();
+            double pull = Math.max(Math.max(foodStay, weatherNow().draw()), breed());
+            boolean hasNest = life.homeStand() != null;
+            double nightPull = dusk && hasNest ? num("night_pull", 60) : 0;
+            double want = WaterHome.weighed(homeWish(), 0, pull, nightPull, heldReturn);
+            if (!"return_water".equals(running) && amphibiousBed != null) {
+                var bed = amphibiousBed;
+                out.add(Desire.of(DOMAIN, "return_water", floor(want),
+                        () -> List.of(bed, body.blockPosition().getX() >> 3, body.blockPosition().getZ() >> 3),
+                        () -> String.format(Locale.ROOT, "wish=%.0f pull=%.0f bed=%s", homeWish(), pull, bed.toShortString()),
+                        () -> {
+                            amphibiousRunningBed = bed;
+                            return AmphibiousWater.enter(body, bed);
+                        }));
+            } else if (!"return_water".equals(running) && amphibiousBedScanned) {
+                offerWaterSide(out, false);
+            }
+            return;
+        }
+        if (!"return_water".equals(running)) amphibiousRunningBed = null;
+        if (heldShore) return;
+        long inWaterTicks = enteredWaterAt < 0 ? 0 : Math.max(0, now - enteredWaterAt);
+        if (!"sun_ashore".equals(running) && sunny) {
+            double sun = WaterHome.sunWish(inWaterTicks, true, life.temperature().hot(), p.boldness(), p.attachment());
+            if (sun > 0) {
+                var stand = amphibiousSunStand;
+                out.add(Desire.of(DOMAIN, "sun_ashore", floor(sun),
+                        () -> List.of(BlockPos.containing(stand)),
+                        () -> String.format(Locale.ROOT, "in_water=%d sun=%.0f", inWaterTicks, sun),
+                        () -> AmphibiousWater.sun(body, stand, WaterHome.sunBaskTicks(p.boldness(), p.attachment()))));
+            }
+        }
+        if (!"meet_ashore".equals(running) && amphibiousPeer != null && amphibiousMeetStand != null && !body.mind().feeling().mourning()) {
+            var peer = amphibiousPeer;
+            var stand = amphibiousMeetStand;
+            double meet = WaterHome.meetWish(p.friendliness(), p.attachment(), p.boldness(),
+                    Bonds.careOrMate(body, peer), body.distanceTo(peer));
+            if (meet > 0) {
+                out.add(Desire.of(DOMAIN, "meet_ashore", floor(meet),
+                        () -> List.of(peer.getUUID()),
+                        () -> String.format(Locale.ROOT, "peer=%s meet=%.0f", peer.getUUID(), meet),
+                        () -> AmphibiousWater.meet(body, peer, stand,
+                                id -> metAshore.put(id, now + 1200 + 12L * (100 - p.attachment())))));
+            }
+        }
+    }
 
     /** Now and then, not at every try. */
     private boolean missesAloud() {

@@ -150,6 +150,38 @@ public final class WaterHome {
         return SAY_DETACHED - (SAY_DETACHED - SAY_ATTACHED) * Math.clamp(attachment, 0, 100) / 100;
     }
 
+    /** Wish of an amphibious body to come ashore and sun itself: grows gently with time underwater on clear mild days. */
+    static double sunWish(long ticksInWater, boolean clearDay, boolean tooHot, int boldness, int attachment) {
+        if (!clearDay || tooHot) return 0;
+        double start = Math.max(200, 1200 + 8 * Math.clamp(attachment, 0, 100) - 6 * Math.clamp(boldness, 0, 100));
+        double progress = Math.clamp((ticksInWater - start) / 2400.0, 0, 1);
+        if (progress <= 0) return 0;
+        return (24 + 24 * progress) * (0.85 + 0.30 * Math.clamp(boldness / 100.0, 0, 1));
+    }
+
+    /** How long an amphibious body basks ashore (ticks), shifted by boldness and detachment. */
+    static int sunBaskTicks(int boldness, int attachment) {
+        return 200 + 2 * Math.clamp(boldness, 0, 100) + Math.clamp(100 - attachment, 0, 100);
+    }
+
+    /** Wish of an amphibious body to come ashore to meet a perceived peer on dry land (stronger for kin/mate, warm/attached/bold, nearer). */
+    static double meetWish(int friendliness, int attachment, int boldness, boolean kinOrMate, double distance) {
+        if (distance > 16) return 0;
+        double near = Math.clamp((16 - distance) / 14.0, 0, 1);
+        double social = 0.45 * Math.clamp(friendliness / 100.0, 0, 1)
+                + 0.35 * Math.clamp(attachment / 100.0, 0, 1)
+                + 0.20 * Math.clamp(boldness / 100.0, 0, 1);
+        return (kinOrMate ? 42 : 28) * (0.4 + 0.6 * social) * (0.35 + 0.65 * near);
+    }
+
+    /** True when an amphibious body must stay ashore instead of walking into water (carrying, tending or missing young, non-amphibious young ashore, birth due, or spent). */
+    static boolean amphibiousHeld(boolean carrying, boolean youngAsleep, boolean youngMissing,
+                                  boolean nursingOrFeed, boolean nonAmphibiousYoungAshore,
+                                  boolean shoreBirthDue, double energy) {
+        return carrying || youngAsleep || youngMissing || nursingOrFeed
+                || nonAmphibiousYoungAshore || shoreBirthDue || energy < 15;
+    }
+
     /**
      * Unease per minute after {@code ticksAway}: none inside the four-day grace, then growing from nothing over a day.
      * Attached and timid ones feel it most (one the steady ease covers never feels it); beside open water half.

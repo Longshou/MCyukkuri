@@ -172,7 +172,7 @@ public final class Walk implements Action {
         double req = BodyAbility.frail(body) && !BodyAbility.runsOnAdrenaline(body) ? Math.min(speed, 1) : speed;
         pacePerTick = body.crawler() || body.isCrawling()
                 ? body.crawlSpeed() * body.species().stride(req)
-                : BodyAbility.groundTravel(body, req);
+                : BodyAbility.groundTravel(body, req) * (body.profile().amphibious() && body.isInWaterOrBubble() ? 0.5 : 1.0);
     }
 
     /** The pace its caller asks for now. */
@@ -272,8 +272,11 @@ public final class Walk implements Action {
             if (!arrived && haltOnDone) SurfaceApproach.halt(body);
             return new Outcome.Done(String.format(Locale.ROOT, "at=%s flat=%.2f", GameplayLog.at(body.position()), flat));
         }
-        if (SurfaceApproach.lastResult(body, target) == SurfaceApproach.Result.BLOCKED)
+        if (SurfaceApproach.lastResult(body, target) == SurfaceApproach.Result.BLOCKED) {
+            if (body.profile().amphibious() && body.isInWaterOrBubble() && !body.onGround())
+                return new Running(metric, TravelMode.PASS, false);
             return Outcome.of(Reason.NO_PATH, left, String.format(Locale.ROOT, "left=%.2f route=blocked why=%s", left, SurfaceApproach.why(body, target)));
+        }
         // While the navigation gets round a body in the way, that has its own end: the watchdog waits for it.
         return new Running(metric, TravelMode.PASS, body.getNavigation() instanceof YukkuriGroundNavigation ground && ground.passing());
     }

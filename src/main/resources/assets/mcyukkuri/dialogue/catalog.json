@@ -611741,6 +611741,162 @@
     "variant": "pet"
   },
   {
+    "id": "marisa.adult.shell_underwater_1",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.shell_underwater_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "shell_underwater"
+    ],
+    "ticks": 72,
+    "sound": "voice.original.marisa.adult.shell_underwater_1",
+    "variant": "plain"
+  },
+  {
+    "id": "marisa.adult.shell_underwater_2",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.shell_underwater_2",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "shell_underwater"
+    ],
+    "ticks": 59,
+    "sound": "voice.original.marisa.adult.shell_underwater_2",
+    "variant": "plain"
+  },
+  {
+    "id": "marisa.adult.shell_underwater_3",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.shell_underwater_3",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "shell_underwater"
+    ],
+    "ticks": 66,
+    "sound": "voice.original.marisa.adult.shell_underwater_3",
+    "variant": "warm"
+  },
+  {
+    "id": "marisa.adult.shell_underwater_4",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.shell_underwater_4",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "shell_underwater"
+    ],
+    "ticks": 73,
+    "sound": "voice.original.marisa.adult.shell_underwater_4",
+    "variant": "warm"
+  },
+  {
+    "id": "marisa.adult.shell_underwater_5",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.shell_underwater_5",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "shell_underwater"
+    ],
+    "ticks": 77,
+    "sound": "voice.original.marisa.adult.shell_underwater_5",
+    "variant": "proud"
+  },
+  {
+    "id": "marisa.adult.shell_underwater_6",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.shell_underwater_6",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "shell_underwater"
+    ],
+    "ticks": 74,
+    "sound": "voice.original.marisa.adult.shell_underwater_6",
+    "variant": "timid"
+  },
+  {
+    "id": "marisa.adult.shell_underwater_7",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.shell_underwater_7",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "shell_underwater"
+    ],
+    "ticks": 71,
+    "sound": "voice.original.marisa.adult.shell_underwater_7",
+    "variant": "cocky"
+  },
+  {
+    "id": "marisa.adult.shell_underwater_8",
+    "key": "dialogue.mcyukkuri.original.marisa.adult.shell_underwater_8",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "adult",
+    "events": [
+      "shell_underwater"
+    ],
+    "ticks": 80,
+    "sound": "voice.original.marisa.adult.shell_underwater_8",
+    "variant": "polite"
+  },
+  {
+    "id": "marisa.young.shell_underwater_1",
+    "key": "dialogue.mcyukkuri.original.marisa.young.shell_underwater_1",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "shell_underwater"
+    ],
+    "ticks": 59,
+    "sound": "voice.original.marisa.young.shell_underwater_1",
+    "variant": "plain"
+  },
+  {
+    "id": "marisa.young.shell_underwater_2",
+    "key": "dialogue.mcyukkuri.original.marisa.young.shell_underwater_2",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "shell_underwater"
+    ],
+    "ticks": 60,
+    "sound": "voice.original.marisa.young.shell_underwater_2",
+    "variant": "warm"
+  },
+  {
+    "id": "marisa.young.shell_underwater_3",
+    "key": "dialogue.mcyukkuri.original.marisa.young.shell_underwater_3",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "shell_underwater"
+    ],
+    "ticks": 55,
+    "sound": "voice.original.marisa.young.shell_underwater_3",
+    "variant": "proud"
+  },
+  {
+    "id": "marisa.young.shell_underwater_4",
+    "key": "dialogue.mcyukkuri.original.marisa.young.shell_underwater_4",
+    "origin": "project-original",
+    "species": "marisa",
+    "age": "young",
+    "events": [
+      "shell_underwater"
+    ],
+    "ticks": 70,
+    "sound": "voice.original.marisa.young.shell_underwater_4",
+    "variant": "timid"
+  },
+  {
     "id": "reimu.adult.s_wrap_ask_timid",
     "key": "dialogue.mcyukkuri.original.reimu.adult.s_wrap_ask_timid",
     "origin": "project-original",

@@ -634616,6 +634616,174 @@
       "basis": "wp-back-to-water-1228: an aquatic Marisa misses the water that is its home (user 12-28)"
     },
     {
+      "id": "marisa.adult.shell_underwater_1",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "shell_underwater"
+      ],
+      "variant": "plain",
+      "japanese": "ぶくっ…… おみず の なか、 おちつく ぜ……",
+      "chinese": "咕嘟……水里真舒坦贼……",
+      "english": "Blub... feels calm down in the water, ze...",
+      "origin": "project-original",
+      "basis": "wp-shell-water-1228: muffled underwater lines for shell Marisa (user 12-27)"
+    },
+    {
+      "id": "marisa.adult.shell_underwater_2",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "shell_underwater"
+      ],
+      "variant": "plain",
+      "japanese": "ごぼごぼ…… ゆっくり あるく ぜ……",
+      "chinese": "咕噜噜……慢悠悠地走贼……",
+      "english": "Gurgle... walking nice and slow, ze...",
+      "origin": "project-original",
+      "basis": "wp-shell-water-1228: muffled underwater lines for shell Marisa (user 12-27)"
+    },
+    {
+      "id": "marisa.adult.shell_underwater_3",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "shell_underwater"
+      ],
+      "variant": "warm",
+      "japanese": "ぽこっ…… ここは ずっと ゆっくり できる ぜ……",
+      "chinese": "啵……这儿能一直慢慢来贼……",
+      "english": "Pop... it is easy to take it slow here, ze...",
+      "origin": "project-original",
+      "basis": "wp-shell-water-1228: muffled underwater lines for shell Marisa (user 12-27)"
+    },
+    {
+      "id": "marisa.adult.shell_underwater_4",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "shell_underwater"
+      ],
+      "variant": "warm",
+      "japanese": "ぶくぶく…… みんな と あう の も たのしみ だ ぜ。",
+      "chinese": "咕嘟咕嘟……等会儿去岸上找大家玩贼。",
+      "english": "Blub-blub... looking forward to meeting everyone ashore, ze.",
+      "origin": "project-original",
+      "basis": "wp-shell-water-1228: muffled underwater lines for shell Marisa (user 12-27)"
+    },
+    {
+      "id": "marisa.adult.shell_underwater_5",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "shell_underwater"
+      ],
+      "variant": "proud",
+      "japanese": "むふっ…… ぶくぶく の おみず は まりさ の おうち だ ぜ！",
+      "chinese": "唔呼……这咕噜噜的水里就是魔理沙的家贼！",
+      "english": "Mmf... this bubbly water is Marisa's home, ze!",
+      "origin": "project-original",
+      "basis": "wp-shell-water-1228: muffled underwater lines for shell Marisa (user 12-27)"
+    },
+    {
+      "id": "marisa.adult.shell_underwater_6",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "shell_underwater"
+      ],
+      "variant": "timid",
+      "japanese": "ごぼっ…… しずか で あんしん する ぜ……",
+      "chinese": "咕嘟……安安静静的，真放心贼……",
+      "english": "Glub... quiet and safe down here, ze...",
+      "origin": "project-original",
+      "basis": "wp-shell-water-1228: muffled underwater lines for shell Marisa (user 12-27)"
+    },
+    {
+      "id": "marisa.adult.shell_underwater_7",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "shell_underwater"
+      ],
+      "variant": "cocky",
+      "japanese": "ぶくっ…… おみず の なか も まりささま の もの だ ぜ！",
+      "chinese": "咕嘟……水里也是魔理沙大人的地盘贼！",
+      "english": "Blub... underwater belongs to the great Marisa too, ze!",
+      "origin": "project-original",
+      "basis": "wp-shell-water-1228: muffled underwater lines for shell Marisa (user 12-27)"
+    },
+    {
+      "id": "marisa.adult.shell_underwater_8",
+      "species": "marisa",
+      "age": "adult",
+      "events": [
+        "shell_underwater"
+      ],
+      "variant": "polite",
+      "japanese": "ぽこっ…… すずしくて、 とっても おちつく ぜ。",
+      "chinese": "啵……凉丝丝的，特别踏实贼。",
+      "english": "Pop... cool and very calming down here, ze.",
+      "origin": "project-original",
+      "basis": "wp-shell-water-1228: muffled underwater lines for shell Marisa (user 12-27)"
+    },
+    {
+      "id": "marisa.young.shell_underwater_1",
+      "species": "marisa",
+      "age": "young",
+      "events": [
+        "shell_underwater"
+      ],
+      "variant": "plain",
+      "japanese": "ぶくっ…… おみず、 いいきもち れじぇ……",
+      "chinese": "咕嘟……水里好舒服惹杰……",
+      "english": "Blub... the water feels nice, je...",
+      "origin": "project-original",
+      "basis": "wp-shell-water-1228: muffled underwater lines for shell Marisa (user 12-27)"
+    },
+    {
+      "id": "marisa.young.shell_underwater_2",
+      "species": "marisa",
+      "age": "young",
+      "events": [
+        "shell_underwater"
+      ],
+      "variant": "warm",
+      "japanese": "ごぼごぼ…… みずくさ、 おいしそう れじぇ！",
+      "chinese": "咕噜噜……水草看起来好好吃惹杰！",
+      "english": "Gurgle... the water weeds look yummy, je!",
+      "origin": "project-original",
+      "basis": "wp-shell-water-1228: muffled underwater lines for shell Marisa (user 12-27)"
+    },
+    {
+      "id": "marisa.young.shell_underwater_3",
+      "species": "marisa",
+      "age": "young",
+      "events": [
+        "shell_underwater"
+      ],
+      "variant": "proud",
+      "japanese": "ぽこっ…… おみず の なか でも げんき れじぇ！",
+      "chinese": "啵……在水里也精神满满惹杰！",
+      "english": "Pop... full of pep underwater too, je!",
+      "origin": "project-original",
+      "basis": "wp-shell-water-1228: muffled underwater lines for shell Marisa (user 12-27)"
+    },
+    {
+      "id": "marisa.young.shell_underwater_4",
+      "species": "marisa",
+      "age": "young",
+      "events": [
+        "shell_underwater"
+      ],
+      "variant": "timid",
+      "japanese": "むぐっ…… しずか で ゆっくり できる れじぇ……",
+      "chinese": "唔咕……安安静静的，能慢慢来惹杰……",
+      "english": "Mmph... nice and quiet to take it slow, je...",
+      "origin": "project-original",
+      "basis": "wp-shell-water-1228: muffled underwater lines for shell Marisa (user 12-27)"
+    },
+    {
       "id": "reimu.adult.s_wrap_ask_timid",
       "species": "reimu",
       "age": "adult",

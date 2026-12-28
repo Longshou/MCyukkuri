@@ -185,7 +185,7 @@ public final class ForageGoal extends DriveGoal {
         return !entity.pet().care().walk().towed()
                 && (committed() || !entity.duty().claimed())
                 && !entity.isPassenger() && !entity.profile().houseBody() && !entity.family().awaitingLanding()
-                && entity.life().mealTicks() == 0 && !entity.life().isSleeping() && !entity.isInWaterOrBubble()
+                && entity.life().mealTicks() == 0 && !entity.life().isSleeping() && !entity.inHostileWater()
                 && !entity.groupInteraction().active() && entity.life().raidDen() == null
                 && !entity.settlement().duties().pit().penned() && EventHooks.canEntityGrief(level(), entity)
                 && grazes() && entity.life().canEat()
@@ -244,7 +244,7 @@ public final class ForageGoal extends DriveGoal {
     private boolean prepare() {
         scanMissed = false;
         if (entity.isPassenger() || entity.profile().houseBody() || entity.family().awaitingLanding() || entity.life().mealTicks() > 0
-                || entity.life().isSleeping() || entity.isInWaterOrBubble() || entity.groupInteraction().active()
+                || entity.life().isSleeping() || entity.inHostileWater() || entity.groupInteraction().active()
                 || entity.life().raidDen() != null || entity.settlement().duties().pit().penned()
                 || !EventHooks.canEntityGrief(level(), entity) || !grazes()) return false;
         if (!entity.life().canEat()) return false;
@@ -439,7 +439,7 @@ public final class ForageGoal extends DriveGoal {
             int x = centre.getX() + dx, z = centre.getZ() + dz;
             if (!level.hasChunkAt(x, z)) continue;
             boolean thinned = Math.max(Math.abs(dx), Math.abs(dz)) > nearReach && ((dx ^ dz) & 1) != 0;
-            diet().column(level, x, z, centre.getY(), plant -> {
+            diet().column(level, x, z, centre.getY(), entity.profile().amphibious(), plant -> {
                 boolean isGrass = WildFood.kind(level.getBlockState(plant)) == WildFood.Kind.GRASS;
                 if (isGrass) sawGrass[0] = true;
                 if (!thinned || !isGrass) found.add(plant);
@@ -500,7 +500,7 @@ public final class ForageGoal extends DriveGoal {
             var at = diet().stand(entity, pos);
             // A crop grows on farmland, which is a sixteenth short of a full block: it is ground to stand on all the same.
             if (at == null || !WeatherReaction.allowsStep(entity,at)
-                    || !entity.life().dryStand(at) && !level.getBlockState(at.below()).is(net.minecraft.world.level.block.Blocks.FARMLAND)
+                    || !entity.life().foothold(at) && !level.getBlockState(at.below()).is(net.minecraft.world.level.block.Blocks.FARMLAND)
                     || !entity.family().allowsForageWalk(Vec3.atBottomCenterOf(at))) continue;
             var standVec = Vec3.atBottomCenterOf(at);
             if (targetWalk.refusedOrFailed(entity, standVec) || targetWalk.failedNear(entity, standVec, 5.0)) { skippedNear++; continue; }
@@ -558,7 +558,7 @@ public final class ForageGoal extends DriveGoal {
         return running && entity.life().mealTicks() == 0 && !entity.life().isSleeping() && !entity.family().awaitingLanding() && entity.life().canEat()
                 && (target != null || known != null || entity.life().nutrition() < seekThreshold() && !searchedOut())
                 && !SettlementSeasons.forageBlocked(entity) && !feedsChildFirst() && !entity.forageTrip().provisioningFirst()
-                && !entity.isInWaterOrBubble() && EventHooks.canEntityGrief(level(), entity);
+                && !entity.inHostileWater() && EventHooks.canEntityGrief(level(), entity);
     }
     @Override public Step advance() {
         elapsed++;
