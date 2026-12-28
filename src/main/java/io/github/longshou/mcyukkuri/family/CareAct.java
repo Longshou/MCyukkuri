@@ -17,13 +17,17 @@ public enum CareAct {
     LICK_LONG("rear_lick_long", "rear_licked_long"), LICK_HOIST("rear_lick_hoist", "rear_licked_hoist"), LICK_BRAID("rear_lick_braid", "rear_licked_braid"),
     TUCK("rear_tuck", "rear_tucked"),
     FEED_PRESS("mouth_feed_press", "mouth_fed_press"), FEED_PECK("mouth_feed_peck", "mouth_fed_peck"), FEED_PAT("mouth_feed_pat", "mouth_fed_pat"),
-    RUB("cheek_rub", "cheek_rub");
+    RUB("cheek_rub", "cheek_rub"),
+    RUB_SIDE("snuggle_left", "snuggle_right");
 
     /** What is done to the young: to its rear, with the tongue or the closed lips, or face to face. */
     public enum Work {
         LICK(CareApproach.Kind.REAR), TUCK(CareApproach.Kind.REAR), MEAL(CareApproach.Kind.FEED), RUB(CareApproach.Kind.FEED);
         final CareApproach.Kind kind;
         Work(CareApproach.Kind kind) { this.kind = kind; }
+        CareApproach.Kind kindFor(YukkuriEntity child) {
+            return this == RUB && !child.childhood().isNewborn() ? CareApproach.Kind.RUB_SIDE : kind;
+        }
     }
 
     /** What the young plays once it has let go of what it held. */
@@ -66,7 +70,7 @@ public enum CareAct {
             case LICK -> pick(parent, new CareAct[]{LICK_LONG, LICK_HOIST, LICK_BRAID}, CareTaste.licks(p.selfControl(), p.friendliness(), p.boldness(), p.intelligence(), size,
                     braid && ClipMarkers.tipped(parent.assetId(), LICK_BRAID.giver)));
             case TUCK -> TUCK;
-            case RUB -> RUB;
+            case RUB -> child.childhood().isNewborn() ? RUB : RUB_SIDE;
             // Over the rim of a nest she can only keep her mouth on its mouth.
             case MEAL -> FamilyFeedingContact.atCanopyRim(parent, child) ? FEED_PRESS
                     : pick(parent, new CareAct[]{FEED_PRESS, FEED_PECK, FEED_PAT}, CareTaste.meals(p.attachment(), p.friendliness(), p.boldness(), p.selfControl(),

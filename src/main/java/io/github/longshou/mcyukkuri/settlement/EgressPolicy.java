@@ -32,5 +32,15 @@ public final class EgressPolicy {
         return hasUnreachableOutside && (fruitless || stuckTicks >= STUCK_TRIGGER_TICKS && nutrition < STARVING_FALLBACK);
     }
 
+    /** Rotating cardinal-first probe indices (E, S, W, N, SE, SW, NW, NE) so bounded probes cover every side instead of only E/SE. */
+    public static int[] probeOrder(int startStep, int count) {
+        int[] base = { 0, 2, 4, 6, 1, 3, 5, 7 };
+        int n = Math.clamp(count, 0, base.length);
+        int offset = Math.floorMod(startStep, base.length);
+        int[] out = new int[n];
+        for (int i = 0; i < n; i++) out[i] = base[(offset + i) % base.length];
+        return out;
+    }
+
     private EgressPolicy() {}
 }

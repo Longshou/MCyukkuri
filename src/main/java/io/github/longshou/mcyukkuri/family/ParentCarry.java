@@ -216,7 +216,7 @@ public final class ParentCarry {
     /** The lowest a hanging child's feet are above the carrier's feet (carrier model units). */
     public static final double MOUTH_FLOOR = .2;
     private record PickupFacts(WorldSignature scene, boolean ready, boolean childFree, Reason refusal) {}
-    private record Pause(long until, String reason, PickupFacts failedPickup, FailedHome failedHome) {}
+    private record Pause(long until, String reason, PickupFacts failedPickup, FailedHome failedHome, CarryPause lasting) {}
 
     private PickupFacts pickupFacts(YukkuriEntity child) {
         var scene = WorldSignature.of(child.position(), carrier.position(), Encounter.hostBlockers(carrier, child));
@@ -1565,16 +1565,38 @@ public final class ParentCarry {
         // A home route refusal only gates another retrieval to that home.
         if (pause.failedHome() != null) return false;
         long now = carrier.level().getGameTime();
-        if (pause.reason().equals("feeding")
-                && (child.life().nutrition() >= 40 || carrier.family().task() == FamilyLife.Task.FEED_CHILD && carrier.family().target() == child)) {
-            if (child.life().nutrition() >= 40) { pauses.remove(child.getUUID()); return false; }
-            return true;
+        if (pause.lasting() != null) {
+            if (pause.lasting().stillHolds(pauseFacts(child, now))) return true;
+            pauses.remove(child.getUUID());
+            return false;
         }
         if (now < pause.until()) return true;
         // The rest ends on the clock. An unchanged failed grip stays excluded until the pair or its access changes.
         if (pause.failedPickup() != null && pause.failedPickup().equals(pickupFacts(child))) return true;
         pauses.remove(child.getUUID());
         return false;
+    }
+
+    private CarryPause.Facts pauseFacts(YukkuriEntity child, long now) {
+        var home = destination(child);
+        var life = carrier.life();
+        boolean needsBlock = life.hasUrgentNeedBesidesFood() && !carrier.settlement().marchTiredOnly();
+        boolean danger = carrier.status().reactions().threat().evidence() != null;
+        return new CarryPause.Facts(
+                now,
+                child.getX(), child.getY(), child.getZ(),
+                carrier.getX(), carrier.getY(), carrier.getZ(),
+                home != null, home == null ? 0 : home.getX(), home == null ? 0 : home.getY(), home == null ? 0 : home.getZ(),
+                child.life().nutrition(),
+                carrier.family().task() == FamilyLife.Task.FEED_CHILD && carrier.family().target() == child,
+                needsBlock,
+                life.mealTicks() > 0,
+                life.isSleeping(),
+                carrier.mind().nonYukkuri(),
+                danger,
+                carrier.settlement().familyMarching(),
+                errandDestination(carrier) != null
+        );
     }
 
     /** The gap this child would lose on the walk compared with the distance it normally follows at. */
@@ -1622,6 +1644,8 @@ public final class ParentCarry {
     /** Why this child should be carried now: during a family march, home after straying, or along on a homeless errand. */
     Purpose purposeFor(YukkuriEntity child) {
         if (!dependentYoung(child) || child.isPassenger() || child.settlement().canCatchUpOnFoot() || blocked(child)) return null;
+        if (carrier.life().isSleeping() || carrier.mind().nonYukkuri()
+                || carrier.life().hasUrgentNeedBesidesFood() && !carrier.settlement().marchTiredOnly()) return null;
         boolean marching = carrier.settlement().familyMarching();
         boolean moves = child.family().familyTravelling()
                 && (marching || carrier.settlement().migrating() && child.settlement().returningToSettledParent(carrier))
@@ -1650,7 +1674,7 @@ public final class ParentCarry {
     private boolean canRetryHome(YukkuriEntity child, BlockPos home) {
         var pause = pauses.get(child.getUUID());
         if (pause == null || pause.failedHome() == null) return true;
-        if (!atHome(home) && !pause.failedHome().reachableAgain(carrier, home)) return false;
+        if (!pause.failedHome().reachableAgain(carrier, home)) return false;
         GameplayLog.event(carrier, "family", "carry home retry available child={} oldHome={} home={}",
                 child.getUUID(), pause.failedHome().home, home);
         pauses.remove(child.getUUID());
@@ -1715,7 +1739,7 @@ public final class ParentCarry {
     private Step tickPickup(YukkuriEntity child, Purpose intent, GoTo.Travel way) {
         var step = pickupStep(child, intent, way);
         if (step == Step.FAILED)
-            pauses.put(child.getUUID(), new Pause(carrier.level().getGameTime() + HOLD_TICKS, "pickup_failed", pickupFacts(child), null));
+            pauses.put(child.getUUID(), new Pause(carrier.level().getGameTime() + HOLD_TICKS, "pickup_failed", pickupFacts(child), null, null));
         return step;
     }
     private Step pickupStep(YukkuriEntity child, Purpose intent, GoTo.Travel way) {
@@ -3142,7 +3166,14 @@ public final class ParentCarry {
         child.fallDistance = 0;
         long now = carrier.level().getGameTime();
         var failed = reason.equals("home_unreachable") && failedDestination(child) ? failedHome : null;
-        pauses.put(child.getUUID(), new Pause(now + (reason.equals("feeding") ? FEED_HOLD_TICKS : HOLD_TICKS), reason, null, failed));
+        long settleUntil = now + (reason.equals("feeding") ? FEED_HOLD_TICKS : HOLD_TICKS);
+        var home = destination(child);
+        var lasting = failed != null ? null : new CarryPause(
+                settleUntil, reason,
+                child.getX(), child.getY(), child.getZ(),
+                carrier.getX(), carrier.getY(), carrier.getZ(),
+                home != null, home == null ? 0 : home.getX(), home == null ? 0 : home.getY(), home == null ? 0 : home.getZ());
+        pauses.put(child.getUUID(), new Pause(settleUntil, reason, null, failed, lasting));
         GameplayLog.event(carrier, "family", "carry put down reason={} hold={} cause={} purpose={} child={} at={} carriedTicks={} nutrition={} remaining={} nest={} {}",
                 reason, hold.key(), cause, purpose, child.getUUID(), GameplayLog.at(child.position()), now - since, child.life().nutrition(),
                 carrier.getPassengers().size(), FamilyNest.bedOccupancy(child, child.family().carryHome()), readout);

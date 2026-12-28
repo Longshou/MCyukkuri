@@ -10,7 +10,9 @@ import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.life.ToiletContact;
 import io.github.longshou.mcyukkuri.motor.BodyAbility;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
+import io.github.longshou.mcyukkuri.motor.SideContact;
 import io.github.longshou.mcyukkuri.motor.action.Face;
+import io.github.longshou.mcyukkuri.motor.geom.SideProfile;
 import io.github.longshou.mcyukkuri.motor.surface.Floor;
 import io.github.longshou.mcyukkuri.motor.surface.SurfaceHost;
 import io.github.longshou.mcyukkuri.status.GameplayLog;
@@ -28,7 +30,7 @@ import net.minecraft.util.Mth;
 
 /** One transient agreement between two living actors, including reachable standing places. */
 public final class CareApproach {
-    public enum Kind { FEED, REAR }
+    public enum Kind { FEED, REAR, RUB_SIDE }
     public enum Result { APPROACHING, CONTACT, FAILED }
     private record Places(Vec3 child, Vec3 parent) {}
     private record Refusal(long until, Places failedAt) {}
@@ -178,18 +180,27 @@ public final class CareApproach {
             if(!Floor.standing(owner)||!Floor.standing(session.owner))return;
             if(session.touching())return;
             if(session.floorRoute==null) {
-                // Aim inside the contact cone, not at its edge: a point on the edge reads .9699 against the .97 the contact asks and never touches.
-                double limit=CONE_MARGIN*Math.toDegrees(Math.acos(session.kind==Kind.REAR?.97:FamilyFeedingContact.MIN_FACING_DOT));
-                var route=Floor.approach(host,owner,session.owner.position(),session.owner.yBodyRot,
-                        FamilyFeedingContact.minimumMouthDistance(session.owner,owner),
-                        FamilyFeedingContact.mouthDistance(session.owner,owner),limit,session.kind==Kind.FEED?180:0);
+                List<Vec3> route;
+                if (session.kind == Kind.RUB_SIDE) {
+                    double outer = Math.max(FamilyFeedingContact.mouthDistance(session.owner, owner), sideAcross(session.owner, owner) + .12);
+                    // Side-by-side nuzzle: parent holds steady, young stands at parent's left side facing the same way as the parent.
+                    route = Floor.approachSide(host, owner, session.owner.position(), session.owner.yBodyRot, -90,
+                            FamilyFeedingContact.minimumMouthDistance(session.owner, owner), outer, 45);
+                } else {
+                    // Aim inside the contact cone, not at its edge: a point on the edge reads .9699 against the .97 the contact asks and never touches.
+                    double limit=CONE_MARGIN*Math.toDegrees(Math.acos(session.kind==Kind.REAR?.97:FamilyFeedingContact.MIN_FACING_DOT));
+                    route=Floor.approach(host,owner,session.owner.position(),session.owner.yBodyRot,
+                            FamilyFeedingContact.minimumMouthDistance(session.owner,owner),
+                            FamilyFeedingContact.mouthDistance(session.owner,owner),limit,session.kind==Kind.FEED?180:0);
+                }
                 if(route.isEmpty()) {session.fail("no_reachable_meeting");return;}
                 session.floorRoute=route;
                 GameplayLog.event(owner,"care","floor approach parent={} kind={} target={} waypoints={}",
                         session.owner.getUUID(),session.kind,route.getLast(),route.size());
             }
             if(session.floorRoute.isEmpty()) {
-                float facing=SurfaceApproach.yaw(owner.position(),session.owner.position())+(session.kind==Kind.REAR?180:0);
+                float facing = session.kind == Kind.RUB_SIDE ? session.owner.yBodyRot
+                        : SurfaceApproach.yaw(owner.position(),session.owner.position())+(session.kind==Kind.REAR?180:0);
                 if(faceOn(host,owner,facing)&&!session.touching()) {
                     if(session.kind==Kind.REAR)GameplayLog.limited(owner,"care","contact_lost."+session.owner.getUUID(),200,
                             "contact lost parent={} child={} why={}", () -> new Object[]{session.owner.getUUID(),owner.getUUID(),FamilyFeedingContact.rearRefusal(session.owner,owner)});
@@ -203,8 +214,9 @@ public final class CareApproach {
         else {
             var res = session.walkToMeeting(owner, session.places.child(), session.owner, .65, receiverWalk, "care_receive");
             if (res == WalkState.ARRIVED) {
-                float yaw = SurfaceApproach.yaw(owner.position(), session.owner.position());
-                SurfaceApproach.face(owner, session.kind==Kind.REAR ? yaw+180 : yaw);
+                float yaw = session.kind == Kind.RUB_SIDE ? session.owner.yBodyRot
+                        : SurfaceApproach.yaw(owner.position(), session.owner.position()) + (session.kind == Kind.REAR ? 180 : 0);
+                SurfaceApproach.face(owner, yaw);
             } else if (res == WalkState.FAILED) {
                 receiverWalk.stop();
                 session.replan("stalled");
@@ -215,7 +227,7 @@ public final class CareApproach {
 
     /** Goes to the young, and from the tick they touch does this to it, one act after the other as long as they do. */
     public Result tick(YukkuriEntity target, CareAct.Work requested) {
-        var result = approach(target, requested.kind);
+        var result = approach(target, requested.kindFor(target));
         long now = owner.level().getGameTime();
         contact.observe(now, result == Result.CONTACT);
         if (result != Result.CONTACT || work != requested) act = null;
@@ -292,8 +304,13 @@ public final class CareApproach {
         }
         if (walking != WalkState.ARRIVED) { contactDeadline = 0; return Result.APPROACHING; }
         float towardChild = SurfaceApproach.yaw(owner.position(), child.position());
-        SurfaceApproach.face(owner, towardChild);
-        SurfaceApproach.face(child, kind==Kind.FEED ? towardChild+180 : towardChild);
+        if (kind == Kind.RUB_SIDE) {
+            SurfaceApproach.face(owner, owner.yBodyRot);
+            SurfaceApproach.face(child, owner.yBodyRot);
+        } else {
+            SurfaceApproach.face(owner, towardChild);
+            SurfaceApproach.face(child, kind==Kind.FEED ? towardChild+180 : towardChild);
+        }
         boolean contact = touching();
         if (contact) { contactDeadline = 0; return Result.CONTACT; }
         long now = owner.level().getGameTime();
@@ -305,7 +322,39 @@ public final class CareApproach {
     private enum WalkState { MOVING, ARRIVED, FAILED }
 
     private boolean touching() {
-        return kind==Kind.FEED?FamilyFeedingContact.mouthsMeet(owner,child):ChildhoodLife.toiletContact(owner,child);
+        return switch (kind) {
+            case FEED -> FamilyFeedingContact.mouthsMeet(owner, child);
+            case REAR -> ChildhoodLife.toiletContact(owner, child);
+            case RUB_SIDE -> sideRubContact(owner, child);
+        };
+    }
+
+    private static double sideAcross(YukkuriEntity parent, YukkuriEntity child) {
+        double lift = child.getY() - parent.getY();
+        var pBody = new SideProfile.Body(parent.subspecies().assetId(), parent.growthScale() * parent.getScale() / 16.0, parent.livePregnancyProgress());
+        var cBody = new SideProfile.Body(child.subspecies().assetId(), child.growthScale() * child.getScale() / 16.0, child.livePregnancyProgress());
+        var contact = SideProfile.nuzzle(pBody, cBody, lift);
+        return contact != null ? contact.across() : FamilyFeedingContact.mouthDistance(parent, child);
+    }
+
+    /** Side-by-side cheek contact for a half-grown or older young: parent holds still, young at its left side facing the same way. */
+    private static boolean sideRubContact(YukkuriEntity parent, YukkuriEntity child) {
+        if (parent == child || !parent.isAlive() || !child.isAlive() || parent.level() != child.level()) return false;
+        if (!parent.hasSightTo(child) || !child.hasSightTo(parent)) return false;
+        double dy = Math.abs(child.getY() - parent.getY());
+        if (dy > FamilyFeedingContact.MAX_MOUTH_HEIGHT_DELTA) return false;
+        Vec3 delta = child.position().subtract(parent.position()).multiply(1, 0, 1);
+        double dist = delta.length();
+        double across = sideAcross(parent, child);
+        boolean aboard = child.getVehicle() instanceof SurfaceHost;
+        double minDist = aboard ? FamilyFeedingContact.minimumMouthDistance(parent, child) : Math.max(.02, across - .12);
+        double maxDist = Math.max(FamilyFeedingContact.mouthDistance(parent, child), across) + .18;
+        if (dist < minDist || dist > maxDist) return false;
+        Vec3 pFwd = Vec3.directionFromRotation(0, parent.yBodyRot).multiply(1, 0, 1).normalize();
+        Vec3 cFwd = Vec3.directionFromRotation(0, child.yBodyRot).multiply(1, 0, 1).normalize();
+        if (pFwd.dot(cFwd) < .85) return false;
+        Vec3 left = new Vec3(pFwd.z, 0, -pFwd.x);
+        return delta.dot(left) > 0;
     }
 
     private WalkState walkToMeeting(YukkuriEntity walker, Vec3 stand, YukkuriEntity peer, double speed,
@@ -440,6 +489,18 @@ public final class CareApproach {
     }
     private Places around(Vec3 childFeet) {
         if (!SurfaceApproach.supported(child,childFeet)) return null;
+        if (kind == Kind.RUB_SIDE) {
+            float yaw = owner.yBodyRot;
+            var stand = SideContact.nuzzle(child, owner, yaw, 0);
+            if (stand != null) {
+                // Place parent to child's right (same offset reversed) so child stands at parent's left side.
+                Vec3 parentStand = SurfaceApproach.floor(owner, childFeet.subtract(stand.subtract(owner.position())));
+                if (parentStand != null && Math.abs(parentStand.y - childFeet.y) <= FamilyFeedingContact.MAX_MOUTH_HEIGHT_DELTA
+                        && rejected.stream().noneMatch(old -> old.distanceToSqr(parentStand) < .04)
+                        && Double.isFinite(SurfaceApproach.routeLength(owner, parentStand, null)))
+                    return new Places(childFeet, parentStand);
+            }
+        }
         double radius=FamilyFeedingContact.standingDistance(owner,child);
         List<Vec3> candidates=new ArrayList<>();
         for (var direction:Direction.Plane.HORIZONTAL) {

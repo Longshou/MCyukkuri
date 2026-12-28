@@ -37,4 +37,15 @@ class EgressGoalTest {
         assertTrue(EgressPolicy.shouldAttemptEgress(true, 0, 20f, true));
         assertTrue(EgressPolicy.shouldAttemptEgress(false, 160, 10f, true));
     }
+
+    @Test void probeOrderChecksAllCardinalsFirstAndRotatesAcrossCalls() {
+        int[] first = EgressPolicy.probeOrder(0, 4);
+        int[] next = EgressPolicy.probeOrder(4, 4);
+        assertEquals(0, first[0]);
+        assertEquals(2, first[1]);
+        assertEquals(4, first[2]);
+        assertEquals(6, first[3]);
+        assertEquals(1, next[0]);
+        assertEquals(7, next[3]);
+    }
 }

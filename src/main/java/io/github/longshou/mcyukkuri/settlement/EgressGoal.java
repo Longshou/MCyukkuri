@@ -46,6 +46,7 @@ public final class EgressGoal extends DriveGoal {
     private BlockPos anchor;
     private float anchorNutrition;
     private int stuckTicks;
+    private int probeCursor;
     private long nextProbeAt;
     private long nextCallAt;
     private boolean probeFoundBlocked;
@@ -131,9 +132,12 @@ public final class EgressGoal extends DriveGoal {
         var level = level();
         BlockPos foundAim = null;
         int tested = 0;
+        int[] order = EgressPolicy.probeOrder(probeCursor, 8);
+        probeCursor = (probeCursor + 2) & 7;
         for (int radius : PROBE_RADII) {
-            if (tested >= 2) break;
-            for (int dirIdx = 0; dirIdx < 8 && tested < 2; dirIdx++) {
+            if (tested >= 4) break;
+            for (int dirIdx : order) {
+                if (tested >= 4) break;
                 double angle = (dirIdx * Math.PI) / 4.0;
                 int x = here.getX() + (int) Math.round(Math.cos(angle) * radius);
                 int z = here.getZ() + (int) Math.round(Math.sin(angle) * radius);
