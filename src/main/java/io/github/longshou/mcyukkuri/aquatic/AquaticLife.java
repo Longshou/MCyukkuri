@@ -250,6 +250,12 @@ public final class AquaticLife {
             var map = CAPTAIN_WATCH.computeIfAbsent(observer, k -> new java.util.HashMap<>());
             map.values().removeIf(w -> now - w.lastAsked() > WaterHome.WATCH_STALE_TICKS);
             var prev = map.get(hatId);
+            // A corpse vanishes after 20 death ticks: keep a witnessed DEAD issue instead of downgrading it to OUT_OF_REACH.
+            if (captain == null && prev != null && prev.issue() == WaterHome.CaptainIssue.DEAD
+                    && hatId.equals(prev.hatId()) && now - prev.lastAsked() <= WaterHome.WATCH_STALE_TICKS) {
+                issue = WaterHome.CaptainIssue.DEAD;
+                captainId = prev.captainId();
+            }
             boolean sameCap = java.util.Objects.equals(captainId, prev == null ? null : prev.captainId());
             boolean recovering = issue == WaterHome.CaptainIssue.SPENT && prev != null && energy > prev.energySeen() + 1e-3f;
             if (!recovering && prev != null && WaterHome.watchContinues(hatId.equals(prev.hatId()), sameCap, issue == prev.issue(), now - prev.lastAsked()))
