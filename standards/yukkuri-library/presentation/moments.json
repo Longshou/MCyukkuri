@@ -7094,7 +7094,7 @@
           "clip": "bin_sniff",
           "intensity": 1,
           "tempo": 1,
-          "faces": []
+          "faces": [[0, "look_up_curious"]]
         }
       ]
     },

@@ -175,7 +175,7 @@
   "operation.mcyukkuri.cmd_stay": "待在这儿",
   "operation.mcyukkuri.help.cmd_stay": "让它留在原地不乱走；越听话越自制越撑得久，坐不住的过一阵会东张西望。",
   "operation.mcyukkuri.cmd_point": "指那边",
-  "operation.mcyukkuri.help.cmd_point": "抬手指向准星处，地上的黄圈就是你指的地方；停稳 1 秒、圈走满一圈它才当真。学会看手势的会走过去再回头看你，没学会的弄不懂你要什么。左键招手叫它回来，右键收手。",
+  "operation.mcyukkuri.help.cmd_point": "抬手指向准星处。停稳 1 秒、地上的黄圈走满才算数。左键招手叫回来，右键收手。",
   "operation.mcyukkuri.cmd_nest": "回窝去",
   "operation.mcyukkuri.help.cmd_nest": "让它走回自己的窝里待一阵；刚挨过骂的会垂头丧气一步三回头，在窝里缩得更久。",
   "operation.mcyukkuri.cmd_free": "可以动了",

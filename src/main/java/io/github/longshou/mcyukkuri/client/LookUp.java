@@ -11,10 +11,13 @@ import net.minecraft.util.Mth;
  * server has already given it (the pitch of its head), comes and goes softly and leaves room for a clip that tips the body itself.
  */
 final class LookUp {
-    /** The farthest any body tips (standards/yukkuri-library/AGENTS.md). */
-    static final float MOST = 12;
-    /** Degrees of upward look at which the lean begins and at which it is full (about five and two and a half blocks from a grown person's eyes). */
-    private static final float FROM = 13, FULL = 28;
+    /**
+     * The farthest it leans back. More than the 12 degrees an authored clip may tip a body: from a standing person's eyes a body at its feet shows
+     * nothing but hair below that, and what its face says is lost (the hand sketch the user was pleased with leans up to 28).
+     */
+    static final float MOST = 26;
+    /** Degrees of upward look at which the lean begins and at which it is full (about five and two blocks from a grown person's eyes). */
+    private static final float FROM = 13, FULL = 30;
     /** The share of what is left it makes in one tick. */
     private static final float EASE = .28f;
 
@@ -26,10 +29,13 @@ final class LookUp {
 
     private LookUp() {}
 
+    /** What a hand holds is as high as the eyes and needs less. */
+    private static final float HELD = 14;
+
     /** Degrees this body leans back now. */
     static float lean(YukkuriEntity body, boolean held, float partial) {
         float goal = 0;
-        if (held) goal = MOST;
+        if (held) goal = HELD;
         else if (body.onGround() && !body.isPassenger()) {
             float up = Mth.clamp((-Mth.lerp(partial, body.xRotO, body.getXRot()) - FROM) / (FULL - FROM), 0, 1);
             goal = MOST * room(body.getAnimationId()) * up * up * (3 - 2 * up);
@@ -54,7 +60,7 @@ final class LookUp {
     /** The share of the lean a clip leaves room for: none once the body does anything but stand and look. */
     private static float room(String clip) {
         if (clip.equals(YukkuriAction.IDLE.id())) return 1;
-        if (clip.equals(YukkuriAction.BIN_SNIFF.id())) return .9f;
+        if (clip.equals(YukkuriAction.BIN_SNIFF.id())) return .8f;
         if (clip.equals(YukkuriAction.LOOK_AROUND.id())) return .7f;
         return clip.equals(YukkuriAction.THINK.id()) || clip.equals(YukkuriAction.NOD.id()) ? .4f : 0;
     }

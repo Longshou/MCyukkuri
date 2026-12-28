@@ -22,9 +22,9 @@ import net.neoforged.neoforge.common.NeoForge;
 final class PointingClient {
     private static final int FINGER = 0xffd166, READ = 0x5b8def;
     private static final int SEGMENTS = 28;
-    private static final float RADIUS = .24f, READ_RADIUS = .15f, HOLE = .72f;
+    private static final float RADIUS = .3f, READ_RADIUS = .19f, HOLE = .72f;
     /** Beyond this many blocks a ring grows with the distance, so that it is still a ring to the eye. */
-    private static final double GROWS_FROM = 5;
+    private static final double GROWS_FROM = 3.5;
     /** The share of the way to the finger's new place the drawn finger makes in one tick. */
     private static final double FOLLOW = .55;
 

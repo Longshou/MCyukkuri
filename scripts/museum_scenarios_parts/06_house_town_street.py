@@ -4471,6 +4471,11 @@ def _look_op(dx, dz):
     return f'execute at @p[name=MuseumOperator,distance=..48] positioned ~{dx} ~-0.05 ~{dz} run yukkuri scenario tool_operator look_pos'
 
 
+def _sweep(first, *places):
+    """The finger runs over these places without resting anywhere for a second (13 ticks from one to the next)."""
+    return [(first + 13 * i, _look_op(*place)) for i, place in enumerate(places)]
+
+
 # The same course for the headless check (acts at once) and for the film through the owner's eyes (`demo --view first`: turning, aiming and the
 # wheel take a good second there), so every beat has room for both.
 _hp_cmds = [
@@ -4479,31 +4484,33 @@ _hp_cmds = [
     # Phase 1a: the untaught one watches the finger, is puzzled by the place it rests on; praise after the hand is down teaches +1 (0 -> 1).
     (25, f'yukkuri scenario owner_at {sel("hp_untaught")} watch'),
     (40, f'yukkuri scenario care_click {sel("hp_untaught")} cmd_point'),
-    (100, _look_op(-3.2, -5)),
+    *_sweep(48, (1.8, -3.4), (-1.6, -3.4), (1.4, -4), (-1.2, -3.6)),
+    (100, _look_op(1.9, -3.8)),
     (185, f'yukkuri scenario care_click {sel("hp_untaught")} hand_end'),
     (205, f'yukkuri scenario care_click {sel("hp_untaught")} wheel_praise'),
     # Phase 2: the trained one follows the sweeping finger with its eyes only, walks to spot A, is waved back, walks to spot B, stays there when
     # the hand goes down and is freed by the second right click.
     (290, f'yukkuri scenario owner_at {sel("hp_taught")} watch'),
     (330, f'yukkuri scenario care_click {sel("hp_taught")} cmd_point'),
-    (395, _look_op(-3, -4)),
-    (408, _look_op(3, -4)),
-    (421, _look_op(-2, -5)),
-    (434, _look_op(3.2, -5.5)),
+    *_sweep(338, (2, -3.6), (-1.8, -3.6), (1.6, -4.2), (-1.4, -4), (1.8, -3.6), (-1.6, -4)),
+    (416, _look_op(2.6, -4.8)),
     (590, f'yukkuri scenario care_click {sel("hp_taught")} hand_beckon'),
-    (680, _look_op(-3.5, -4.5)),
+    *_sweep(655, (1, -4), (-1.5, -3.6)),
+    (681, _look_op(-2.6, -4.4)),
     (850, f'yukkuri scenario care_click {sel("hp_taught")} hand_end'),
     (900, f'yukkuri scenario care_click {sel("hp_taught")} hand_end'),
     # Phase 1b (the 200-tick lesson cooldown is over): point again, take the hand down, feed a sweet (+2 -> 3, grade 1).
     (950, f'yukkuri scenario owner_at {sel("hp_untaught")} watch'),
     (975, f'yukkuri scenario care_click {sel("hp_untaught")} cmd_point'),
-    (1035, _look_op(3, -5)),
+    *_sweep(983, (-1.8, -3.4), (1.6, -3.4), (-1.4, -4), (1.2, -3.6)),
+    (1035, _look_op(1.9, -3.8)),
     (1110, f'yukkuri scenario care_click {sel("hp_untaught")} hand_end'),
     (1130, f'yukkuri scenario care_click {sel("hp_untaught")} owner_sweet_candy'),
     # Phase 3: a small simple one takes the finger for something to sniff at; then it lies in one hand, the grown one in two, both are squeezed.
     (1230, f'yukkuri scenario owner_at {sel("hp_baby")} watch'),
     (1255, f'yukkuri scenario care_click {sel("hp_baby")} cmd_point'),
-    (1315, _look_op(-2.5, -5)),
+    *_sweep(1263, (1.8, -3.4), (-1.6, -3.4), (1.4, -4), (-1.2, -3.6)),
+    (1315, _look_op(1.6, -3.4)),
     (1460, f'yukkuri scenario care_click {sel("hp_baby")} hand_end'),
     (1490, f'yukkuri scenario care_click {sel("hp_baby")} lift'),
     (1590, f'yukkuri scenario care_click {sel("hp_baby")} grip'),
@@ -4555,6 +4562,8 @@ add('hand_point', 'meadow', '指路与手臂：停稳一秒才认、教看手势
     '中间的小灵梦当手指是给它闻的。把小的（单手）和魔理沙（双手）拿起来，按住左键捏一捏。',
     '约 1 分半钟', [
         *_call_court,
+        # A yard: they stroll while the owner is busy with another one.
+        *(box(x, 0, -9, x, 0, 11, 'minecraft:oak_fence') for x in (-10, 10)), *(box(-10, 0, z, 10, 0, z, 'minecraft:oak_fence') for z in (-9, 11)),
         yk('reimu', -3, 2, 'hp_untaught', uuid=uid('hand_point', 'untaught'), label='未学·灵梦', lead=True, yaw=0,
            boldness=60, attachment=80, intelligence=60, self_control=75, nutrition=50, extra=_CALM),
         yk('marisa', 3, 1, 'hp_taught', uuid=uid('hand_point', 'taught'), label='熟练·魔理沙', yaw=0,

@@ -6,6 +6,7 @@ import io.github.longshou.mcyukkuri.command.OperatorHands.Press;
 import io.github.longshou.mcyukkuri.command.OperatorHands.Request;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -56,7 +57,13 @@ public final class FirstPersonDirector {
     public static void tick() {
         var mc = Minecraft.getInstance();
         var self = mc.player;
-        if (self == null || mc.level == null || mc.level.getGameTime() == lastTick) return;
+        if (self == null || mc.level == null) return;
+        if (set && mc.screen != null && !(mc.screen instanceof ReceivingLevelScreen)) {
+            // A window over the picture holds the whole recording: it is shut and named in the log.
+            LogUtils.getLogger().warn("[first-person] shut {} opened during {}", mc.screen.getClass().getSimpleName(), doing);
+            mc.setScreen(null);
+        }
+        if (mc.level.getGameTime() == lastTick) return;
         lastTick = mc.level.getGameTime();
         follow(self);
         if (doing == null && (doing = OperatorHands.next()) != null) step = 0;

@@ -175,7 +175,7 @@
   "operation.mcyukkuri.cmd_stay": "ここで待って",
   "operation.mcyukkuri.help.cmd_stay": "その場にとどまらせます。従順で自制心があるほど長く待ち、落ち着きのない子はきょろきょろし始めます。",
   "operation.mcyukkuri.cmd_point": "あそこを指さす",
-  "operation.mcyukkuri.help.cmd_point": "腕を上げて照準の先を指します。地面の黄色い輪が指している場所です。1秒じっとして輪が一周すると本気にします。手振りを読める子は歩いて行って振り返り、まだの子は何のことかわかりません。左クリックで手招きして呼び戻し、右クリックで手を下ろします。",
+  "operation.mcyukkuri.help.cmd_point": "照準の先を指さします。1秒じっとして地面の黄色い輪が一周すると伝わります。左クリックで手招き、右クリックで手を下ろします。",
   "operation.mcyukkuri.cmd_nest": "巣へ戻って",
   "operation.mcyukkuri.help.cmd_nest": "自分の巣まで歩いてしばらく過ごします。叱られた直後は足取り重く振り返りながら戻り、巣の中で長くふてくされます。",
   "operation.mcyukkuri.cmd_free": "もういいよ",

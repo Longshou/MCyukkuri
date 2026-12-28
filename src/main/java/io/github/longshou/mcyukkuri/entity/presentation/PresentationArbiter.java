@@ -510,7 +510,7 @@ public final class PresentationArbiter {
             return reflexFace(clipFace(clip, start));
         if (clip.equals(e.life().braidMealClip()))
             return from("clip", clip, ExpressionClips.sample(e.assetId(), clip, (e.level().getGameTime()-start)/20f, StateOverrides.clipFace(clip)));
-        if (clip.equals(Behaviors.BIN_SNIFF) || clip.equals(Behaviors.BIN_NOSE_IN) || clip.equals(YukkuriAction.BIN_NOSE_IN_TAIL.id()))
+        if (clip.equals(Behaviors.BIN_SNIFF) && !rowOverridesClipFace(clip) || clip.equals(Behaviors.BIN_NOSE_IN) || clip.equals(YukkuriAction.BIN_NOSE_IN_TAIL.id()))
             return from("clip", clip, ExpressionClips.sample(e.assetId(), clip, (e.level().getGameTime()-start)/20f, StateOverrides.clipFace(clip)));
         if (HomeClaim.declaring(e) && clip.equals(e.reactionAction().id()))
             return clipFace(clip, start);

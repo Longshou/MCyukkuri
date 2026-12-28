@@ -686,6 +686,7 @@ public final class ScenarioCommands {
             // Filmed through its own eyes, the owner is the player at the screen: it steps into the scene and stays when the script lets it go.
             if (!enter) return 1;
             self.setGameMode(GameType.CREATIVE);
+            self.getInventory().clearContent(); // the playground's own book would open with every right click
             self.getAbilities().flying = false;
             self.onUpdateAbilities();
             self.connection.teleport(source.getPosition().x, source.getPosition().y, source.getPosition().z, self.getYRot(), self.getXRot());

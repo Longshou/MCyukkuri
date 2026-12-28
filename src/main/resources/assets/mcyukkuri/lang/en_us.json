@@ -175,7 +175,7 @@
   "operation.mcyukkuri.cmd_stay": "Stay here",
   "operation.mcyukkuri.help.cmd_stay": "It stays where it stands. The more obedient and self-controlled, the longer it holds; a restless one starts looking about.",
   "operation.mcyukkuri.cmd_point": "Point there",
-  "operation.mcyukkuri.help.cmd_point": "Raises your arm to point at the crosshair; the yellow ring on the ground is the place you mean. Only once you keep still for a second and the ring has run full does it take it seriously: one that reads hands walks there and looks back at you, an untaught one cannot tell what you want. Left click waves it back, right click lowers your hand.",
+  "operation.mcyukkuri.help.cmd_point": "Raises your arm to point at the crosshair. Keep still for a second until the yellow ring has run full. Left click waves it back, right click lowers your hand.",
   "operation.mcyukkuri.cmd_nest": "To the nest",
   "operation.mcyukkuri.help.cmd_nest": "It walks back to its own nest and stays a while. One just scolded drags its feet, looks back at you and sulks inside longer.",
   "operation.mcyukkuri.cmd_free": "At ease",
