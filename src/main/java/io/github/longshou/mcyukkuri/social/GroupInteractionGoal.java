@@ -20,6 +20,7 @@ import io.github.longshou.mcyukkuri.status.Sky;
 import io.github.longshou.mcyukkuri.event.WildEvents;
 import io.github.longshou.mcyukkuri.family.CareScan;
 import io.github.longshou.mcyukkuri.family.FamilyLife;
+import io.github.longshou.mcyukkuri.family.PairingWish;
 import io.github.longshou.mcyukkuri.headwear.Recognition;
 import io.github.longshou.mcyukkuri.headwear.ShellLife;
 import io.github.longshou.mcyukkuri.life.Participation;
@@ -331,12 +332,13 @@ public final class GroupInteractionGoal {
         boolean canBully=entity.life().personality().temperament().is(Gate.HARSH)&&entity.family().adult()&&space(entity);
         if(!canSumo&&!canBully)return List.of();
         var relations=YukkuriWorldData.get(level());
+        double pairFocus=entity.family().singleWishFocus();
         long now=level().getGameTime();
         var out=new ArrayList<Desire>();
         for(var peer:scan.nearby(entity,4,40+Math.floorMod(entity.getId(),20),e->e!=entity&&!e.inert())) {
             var id=peer.getUUID();
             if(canSumo&&!(id.equals(declinedPeer)&&now<declinedUntil)&&challengeablePeer(peer)) {
-                double want = sumoWantOf(entity, peer, relations);
+                double want = PairingWish.dampDistraction(sumoWantOf(entity, peer, relations), pairFocus);
                 if (want > 0)
                     out.add(Desire.offer(DOMAIN,"sumo",id,want,0,Tier.ORDINARY,
                             ()->List.of(entity.blockPosition(),peer.blockPosition()),()->"sumo"));

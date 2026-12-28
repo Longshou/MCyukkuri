@@ -53,6 +53,33 @@ public final class PairingWish {
         return 26.0 + 14.0 * lean(t, pentUp) + (inHeat ? 2.0 : 0.0) + 2.0 * Temperament.ramp(affinity, 0, 40);
     }
 
+    /**
+     * Continuous pairing focus in [0, 1] when a single grown adult sees a suitable other (0 when paired or tending young):
+     * weighs down ordinary leisure, non-nuzzle leisure invites and friendly sumo so they do not outrank greeting or courting.
+     */
+    public static double focus(boolean single, boolean hasDependentYoung, boolean inHeat, float pentUp, Temperament t) {
+        if (!single || hasDependentYoung) return 0.0;
+        return Math.clamp(0.45 + 0.55 * lean(t, pentUp) + (inHeat ? 0.15 : 0.0), 0.0, 1.0);
+    }
+
+    /** Scales down an ordinary leisure, non-nuzzle join, or friendly sumo score while focused on pairing (never hard-zeroes). */
+    public static double dampDistraction(double score, double focus) {
+        if (score <= 0.0 || focus <= 0.0) return Math.max(0.0, score);
+        return Math.max(0.0, score * (1.0 - 0.72 * Math.clamp(focus, 0.0, 1.0)));
+    }
+
+    /** Raises the boredom floor before a single adult focused on pairing drifts into solo leisure (smoothly 30 -> ~52, never a hard ban). */
+    public static double leisureBoredomFloor(double baseFloor, double focus) {
+        if (focus <= 0.0) return baseFloor;
+        return baseFloor + 22.0 * Math.clamp(focus, 0.0, 1.0);
+    }
+
+    /** Lowers the affectionate-nuzzle threshold toward a suitable single peer while focused on pairing (cooldown=600 still paces sessions). */
+    public static int nuzzleAffectionFloor(int baseThreshold, double focus) {
+        if (focus <= 0.0) return baseThreshold;
+        return Math.max(8, baseThreshold - (int) Math.round(14.0 * Math.clamp(focus, 0.0, 1.0)));
+    }
+
     /** Pure split between free pairing and nest-gated conception (arranged, tryst, or both nest stands within 8 blocks). */
     public static boolean mayConceive(boolean arranged, boolean tryst, boolean bothHaveNest, double nestDistSqr) {
         return arranged || tryst || bothHaveNest && nestDistSqr <= 64.0;

@@ -55,7 +55,10 @@ final class Courtship {
     private static final float REFUSAL_TURN=160;
     /** How near to facing him counts as her noticing him, the beat before she turns her back. */
     private static final float REFUSAL_NOTICE=30;
-    private UUID arranged, initiatingRuleOwner, receivingRuleOwner;
+    /** How long a single adult keeps a just-seen suitable peer in mind across brief head-turns and social cooldown (30s, within STAY_NEAR_RANGE). */
+    private static final long SUIT_MEMORY_TICKS = 600L;
+    private UUID arranged, initiatingRuleOwner, receivingRuleOwner, seenSuitId;
+    private long seenSuitAt = Long.MIN_VALUE;
     /** This round is the refusal he came to hear; this round is his walk back to a partner another goal took from him. */
     private boolean declinedRound, returning;
     /** One failed attempt's real geometry and, only for a MOVE interruption, its actual blocking Goal instance. Not saved. */
@@ -154,9 +157,48 @@ final class Courtship {
     }
     double singleStayScore(YukkuriEntity other) {
         if (!singleInterestedBase(other) || other.distanceToSqr(o.entity()) > PairingWish.STAY_NEAR_RANGE * PairingWish.STAY_NEAR_RANGE) return 0.0;
-        if (!Senses.sees(o.entity(), other)) return 0.0;
+        long now = o.level().getGameTime();
+        if (Senses.sees(o.entity(), other)) {
+            seenSuitId = other.getUUID();
+            seenSuitAt = now;
+        } else if (!remembersSuit(other.getUUID(), now)) {
+            return 0.0;
+        }
         int affinity = YukkuriWorldData.get(o.level()).affinity(o.entity().getUUID(), other.getUUID());
         return PairingWish.stayNearScore(true, o.hasDependentYoung(), o.inBreedingPeriod(), o.pentUp(), o.entity().life().personality().temperament(), affinity);
+    }
+    private boolean baseSingleReady() {
+        var me = o.entity();
+        return !o.hasDependentYoung() && singleAdult() && !me.profile().houseBody() && SettlementSeasons.mayCourtQuietly(me)
+                && !me.life().hasUrgentNeed() && me.life().nutrition() >= 65 && me.life().energy() >= 50
+                && !me.isPanicking() && !me.grieving() && !me.mind().nonYukkuri();
+    }
+    private boolean remembersSuit(UUID id, long now) {
+        return id.equals(seenSuitId) && now >= seenSuitAt && now - seenSuitAt <= SUIT_MEMORY_TICKS;
+    }
+    /** Read-only pairing focus in [0, 1] when a suitable single other is seen or just seen nearby (0 when paired, needy, endangered or tending young). */
+    double singleWishFocus() {
+        if (!baseSingleReady()) return 0.0;
+        var me = o.entity();
+        long now = o.level().getGameTime();
+        var seen = o.level().getEntitiesOfClass(YukkuriEntity.class,
+                me.getBoundingBox().inflate(PairingWish.STAY_NEAR_RANGE),
+                peer -> peer.isAlive() && singleInterestedBase(peer) && Senses.sees(me, peer));
+        if (!seen.isEmpty()) {
+            seenSuitId = seen.getFirst().getUUID();
+            seenSuitAt = now;
+            return PairingWish.focus(true, false, o.inBreedingPeriod(), o.pentUp(), me.life().personality().temperament());
+        }
+        if (seenSuitId != null) {
+            if (now >= seenSuitAt && now - seenSuitAt <= SUIT_MEMORY_TICKS
+                    && o.level().getEntity(seenSuitId) instanceof YukkuriEntity peer && peer.isAlive()
+                    && peer.distanceToSqr(me) <= PairingWish.STAY_NEAR_RANGE * PairingWish.STAY_NEAR_RANGE
+                    && singleInterestedBase(peer)) {
+                return PairingWish.focus(true, false, o.inBreedingPeriod(), o.pentUp(), me.life().personality().temperament());
+            }
+            seenSuitId = null;
+        }
+        return 0.0;
     }
     void save(CompoundTag tag) {
         if (refusedUntil.isEmpty()) return;

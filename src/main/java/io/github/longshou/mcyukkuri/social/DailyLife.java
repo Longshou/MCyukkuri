@@ -1,6 +1,7 @@
 package io.github.longshou.mcyukkuri.social;
 
 import io.github.longshou.mcyukkuri.entity.presentation.FaceRules;
+import io.github.longshou.mcyukkuri.family.PairingWish;
 import io.github.longshou.mcyukkuri.pet.PetScenes;
 import io.github.longshou.mcyukkuri.pet.rules.HouseRule;
 import io.github.longshou.mcyukkuri.pet.rules.RulesMath.Choice;
@@ -574,6 +575,7 @@ public final class DailyLife {
             return List.of(Desire.offer(DOMAIN, id, target, score, 0, tier, () -> sessionFacts(current), () -> "active=" + current.kind));
         }
         var out = new ArrayList<Desire>();
+        double pairFocus = entity.family().singleWishFocus();
         for (var leader : level().getEntitiesOfClass(YukkuriEntity.class, entity.getBoundingBox().inflate(NUZZLE_SIGHT), p -> p != entity)) {
             var invite = invitation(leader);
             if (invite == null || !invite.welcome && invite.kind == Kind.NUZZLE && cooldown > 0) continue;
@@ -585,6 +587,7 @@ public final class DailyLife {
                     || invite.kind == Kind.SING && entity.family().headcount().knowsMissingChild()) continue;
             var id = leader.getUUID();
             double joinScore = LeisureMath.joinWant(entity.life().personality().attachment(), cooldown, invite.welcome);
+            if (!invite.welcome && !comfortJoin) joinScore = PairingWish.dampDistraction(joinScore, pairFocus);
             if (joinScore <= 0) continue;
             out.add(Desire.offer(DOMAIN, "join", id, joinScore, 0,
                     Tier.ORDINARY, () -> peerFacts(id), () -> "invited=" + invite.kind));
@@ -609,8 +612,10 @@ public final class DailyLife {
             out.add(Desire.offer(DOMAIN, "constipated_exercise", null, 56, 0, Tier.ORDINARY,
                     this::selfFacts, () -> "constipated"));
         }
-        // 3. Peer nuzzle (affection need, doll comfort longing, or caring comfort for a grieving/frightened kin).
-        boolean lonely = affection >= entity.life().personality().affectionThreshold();
+        // 3. Peer nuzzle (affection need, doll comfort longing, caring comfort for distressed kin, or warmth toward a suitable single peer).
+        int affectionFloor = entity.life().personality().affectionThreshold();
+        boolean lonely = affection >= affectionFloor;
+        int suitAffectionFloor = PairingWish.nuzzleAffectionFloor(affectionFloor, pairFocus);
         boolean dollComfort = Keepsakes.wantsComfort(entity);
         boolean hasVisiblePeer = false;
         if (plainAvailable && permitsPerformance(entity, null, Kind.NUZZLE)) {
@@ -621,11 +626,12 @@ public final class DailyLife {
             double caring = entity.life().personality().temperament().caring();
             for (var peer : peers) {
                 boolean kinComfort = distressedKinToComfort(peer) && !alreadyComfortedByOther(peer);
-                if (!lonely && !dollComfort && !kinComfort) continue;
+                boolean suitWarmth = pairFocus > 0 && affection >= suitAffectionFloor && entity.family().singleStayScore(peer) > 0;
+                if (!lonely && !suitWarmth && !dollComfort && !kinComfort) continue;
                 hasVisiblePeer = true;
                 double trust = Math.clamp(entity.life().personality().trust(peer.getUUID()), 0, 100);
                 var p = entity.life().personality();
-                double score = lonely || dollComfort ? LeisureMath.nuzzleWant(affection, trust, entity.mind().unease(), p.boldness(), p.selfControl()) : 0;
+                double score = lonely || suitWarmth || dollComfort ? LeisureMath.nuzzleWant(affection, trust, entity.mind().unease(), p.boldness(), p.selfControl()) : 0;
                 if (kinComfort) score = Math.max(score, 38 + 24 * caring + 0.06 * trust);
                 if (score <= 0) continue;
                 UUID peerId = peer.getUUID();
@@ -646,7 +652,11 @@ public final class DailyLife {
         }
         // 5. Ordinary leisure (sing / dance / exercise) when bored and calm (worry fades 35..55 by boldness/self-control, night weighs down).
         var selfTraits = entity.life().personality();
-        double leisureScore = LeisureMath.leisureWant(boredom, entity.mind().unease(), selfTraits.boldness(), selfTraits.selfControl(), level().isNight());
+        double leisureScore = boredom < PairingWish.leisureBoredomFloor(LeisureMath.LEISURE_BOREDOM_FROM, pairFocus)
+                ? 0.0
+                : PairingWish.dampDistraction(
+                        LeisureMath.leisureWant(boredom, entity.mind().unease(), selfTraits.boldness(), selfTraits.selfControl(), level().isNight()),
+                        pairFocus);
         if (plainAvailable && leisureScore > 0 && !entity.mind().feeling().subdued() && room()
                 && TravelRange.nearHomeForLeisure(entity) && anyLeisureEligible()) {
             out.add(Desire.offer(DOMAIN, "leisure", null, leisureScore, 0, Tier.ORDINARY,
@@ -679,7 +689,8 @@ public final class DailyLife {
         }
         if (s.kind == Kind.EXERCISE && entity.life().dryConstipated()) return 56;
         var p = entity.life().personality();
-        return Math.max(32, LeisureMath.leisureWant(Math.max(boredom, LeisureMath.LEISURE_BOREDOM_FROM), 0, p.boldness(), p.selfControl(), level().isNight()));
+        double score = Math.max(32, LeisureMath.leisureWant(Math.max(boredom, LeisureMath.LEISURE_BOREDOM_FROM), 0, p.boldness(), p.selfControl(), level().isNight()));
+        return PairingWish.dampDistraction(score, entity.family().singleWishFocus());
     }
 
     private Object selfFacts() { return List.of(entity.blockPosition(), boredom / 10, affection / 10); }

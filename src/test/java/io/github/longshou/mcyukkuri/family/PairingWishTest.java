@@ -65,6 +65,35 @@ class PairingWishTest {
     }
 
     @Test
+    void pairingFocusWeighsDownLeisureJoinAndSumoWithoutBlockingOrTouchingParents() {
+        assertEquals(0.0, PairingWish.focus(false, false, true, 100f, WARM_BOLD), 1e-6);
+        assertEquals(0.0, PairingWish.focus(true, true, true, 100f, WARM_BOLD), 1e-6);
+        assertEquals(78.0, PairingWish.dampDistraction(78.0, 0.0), 1e-6);
+
+        double keen = PairingWish.focus(true, false, false, 5f, WARM_BOLD);
+        double shy = PairingWish.focus(true, false, false, 0f, SHY_PATIENT);
+        double hot = PairingWish.focus(true, false, true, 80f, WARM_BOLD);
+        assertTrue(shy > 0.5 && keen > shy && hot > keen && hot <= 1.0);
+
+        double dampedJoin = PairingWish.dampDistraction(78.0, keen);
+        double dampedLeisure = PairingWish.dampDistraction(25.0, keen);
+        double dampedSumo = PairingWish.dampDistraction(40.0, keen);
+        assertTrue(dampedJoin > 0.0 && dampedJoin < 45.0, "dampedJoin=" + dampedJoin);
+        assertTrue(dampedLeisure > 0.0 && dampedLeisure < 15.0, "dampedLeisure=" + dampedLeisure);
+        assertTrue(dampedSumo > 0.0 && dampedSumo < 20.0, "dampedSumo=" + dampedSumo);
+        // Even at full focus, ordinary activities remain > 0 (weighing, never a hard ban).
+        assertTrue(PairingWish.dampDistraction(40.0, 1.0) > 0.0);
+        // Mild boredom (30..45) waits while focused on pairing, while paired/unfocused stays at 30 and truly bored adults still sing.
+        assertEquals(30.0, PairingWish.leisureBoredomFloor(30.0, 0.0), 1e-6);
+        assertTrue(PairingWish.leisureBoredomFloor(30.0, keen) > 45.0);
+        assertEquals(52.0, PairingWish.leisureBoredomFloor(30.0, 1.0), 1e-6);
+        // Single adults warm up sooner to a suitable peer while unfocused/paired adults keep their normal affection threshold.
+        assertEquals(23, PairingWish.nuzzleAffectionFloor(23, 0.0));
+        assertTrue(PairingWish.nuzzleAffectionFloor(23, keen) < 16 && PairingWish.nuzzleAffectionFloor(23, keen) >= 8);
+        assertTrue(PairingWish.nuzzleAffectionFloor(40, shy) < 40);
+    }
+
+    @Test
     void refusalPauseLastsDaysAndShiftsWithCharacter() {
         long eager = PairingWish.refusalPauseTicks(WARM_BOLD);
         long shy = PairingWish.refusalPauseTicks(SHY_PATIENT);

@@ -1827,6 +1827,7 @@ public final class FamilyLife {
     public boolean singleAdult() { return courtship.singleAdult(); }
     public double singleGreetBonus(YukkuriEntity other) { return courtship.singleGreetBonus(other); }
     public double singleStayScore(YukkuriEntity other) { return courtship.singleStayScore(other); }
+    public double singleWishFocus() { return courtship.singleWishFocus(); }
     public void heldCourtship(YukkuriEntity other, Choice choice) {
         addPentUp(PentUpMath.HELD, choice.name());
         PetScenes.courtshipHeld(entity, other);
