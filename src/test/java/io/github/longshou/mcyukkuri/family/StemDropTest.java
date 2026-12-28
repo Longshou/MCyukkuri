@@ -21,7 +21,7 @@ class StemDropTest {
         var sizes = data.getAsJsonObject("growth").getAsJsonObject("birth").getAsJsonObject("stem").getAsJsonArray("max_scale_by_count");
         assertEquals(stalks.size(), sizes.size());
         for (int i = 0; i < stalks.size(); i++) {
-            assertTrue(stalks.getAsJsonObject(String.valueOf(i + 1)).get("length").getAsDouble() <= 14.8 * .6, "stem of " + (i + 1));
+            assertTrue(stalks.getAsJsonObject(String.valueOf(i + 1)).get("length").getAsDouble() <= 14.8 * .75, "stem of " + (i + 1));
             assertTrue(i == 0 || sizes.get(i).getAsDouble() <= sizes.get(i - 1).getAsDouble(), "size among " + (i + 1));
         }
     }

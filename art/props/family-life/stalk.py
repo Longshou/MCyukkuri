@@ -26,7 +26,8 @@ def side(count, index):
 def build(stem, count, length, near, last=0):
     """One stalk: `length` along it (model units); one child at its end, the others evenly from `near` (share of the length) to `last` before the end."""
     shape = stem['shape']
-    places = np.r_[1.0, np.linspace(1-last, near, count-1)]
+    uneven = shape['uneven']
+    places = np.r_[1.0, np.linspace(1-last, near, count-1)+np.array(uneven['place'][1:count])]
     t = np.unique(np.round(np.r_[np.linspace(0, 1, shape['points']), places], 6))
     keep = [0]
     for k in range(1, len(t)):  # a knot takes the place of an even point close to it
@@ -49,4 +50,5 @@ def build(stem, count, length, near, last=0):
     index = [int(np.argmin(np.abs(t-u))) for u in places]
     for k in index[1:]:
         radius[k] *= shape['knot']
-    return dict(points=points, radius=radius, share=t, sockets=index, side=[side(count, i) for i in range(count)])
+    return dict(points=points, radius=radius, share=t, sockets=index, side=[side(count, i) for i in range(count)],
+                drop=[round(stem['pedicel']['drop']*(uneven['drop'][i] if count > 1 else 1), 3) for i in range(count)])

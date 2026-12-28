@@ -3,7 +3,7 @@
   "stem_source": "standards/yukkuri-v1/components/common/stem.json",
   "growth_source": "standards/yukkuri-v1/profiles/growth.json",
   "action_source": "standards/yukkuri-v1/behaviors/stem-birth.json",
-  "count_length_scale": [0.45, 0.5, 0.925, 1.0, 0.95],
+  "count_length_scale": [0.415, 0.604, 0.83, 0.925, 1.0],
   "growth": {
     "note": "One continuous stem and fruit pose per gestation progress p (0-1, about 20 s nominal). Curves are [p, value] knots read with linear interpolation and clamped at the ends. The stem grows by extension: the full-length ripe stalk is revealed from the forehead root toward its tip; extend gives the grown arc-length fraction. The grown part keeps its final width; over the last tip_taper model units behind the growing tip (times maternal scale) the radius narrows to the stalk's own tip radius. Each pedicel starts when the growing tip passes its socket and reaches its full length over pedicel_grow of progress, so pedicels bud from root to tip. Fruit then appear at the pedicel ends: fruit_emerge (bud swelling factor 0-1) is the curve of the fruit nearest the root, each further fruit toward the tip starts fruit_stagger later. fruit_ripen: 0 at bud size, 1 at the child's own birth size. bud_scale: fruit size (adult = 1) once emerged; a child born smaller uses its own size. stem_growth.py --check verifies the order (every fruit after the whole stalk and its own pedicel) and clearance at every percent of p.",
     "extend": [[0, 0], [0.01, 0.07], [0.03, 0.26], [0.06, 0.56], [0.09, 0.84], [0.11, 1]],

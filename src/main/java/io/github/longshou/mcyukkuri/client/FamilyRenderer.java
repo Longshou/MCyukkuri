@@ -193,8 +193,8 @@ final class FamilyRenderer {
             Vec3 hangPoint=socket.add(FamilyGeometry.hangOffset(count,i,scale).scale(grown));
             // The lower part hangs along world gravity (swung by sway and lag), whatever tilt the mother's root carries.
             Vector3f down=hang(linear,sway,i,free,empty?0:free*StemSway.stir(seed,i,ticks,progress),empty?STILL:StemDrop.swing(count,i,drop,ticks));
-            double length=childScale>0?FamilyGeometry.pedicel(scale,child,childScale)*StemDrop.stretch(i,drop)
-                    :FamilyGeometry.pendant(scale)*(empty?StemDrop.stub(drop-StemDrop.release(i)):grown);
+            double length=childScale>0?FamilyGeometry.pedicel(count,i,scale,child,childScale)*StemDrop.stretch(i,drop)
+                    :FamilyGeometry.pendant(count,i,scale)*(empty?StemDrop.stub(drop-StemDrop.release(i)):grown);
             if(Float.isFinite(floor)){
                 float worldSocketY=linear.transform(TMP_POS.set((float)hangPoint.x,(float)hangPoint.y,(float)hangPoint.z)).y;
                 float worldDown=linear.transform(TMP_POS.set(down)).y;
@@ -203,7 +203,7 @@ final class FamilyRenderer {
             double hx=hangPoint.x+down.x*length,hy=hangPoint.y+down.y*length,hz=hangPoint.z+down.z*length;
             // One continuous twig: it leaves the stalk outward and a little upward, then bends into the drop; an only child's goes on from the end.
             double ox=(hangPoint.x-socket.x)*.8,oy=(hangPoint.y-socket.y)*.8+LIFT*scale,oz=(hangPoint.z-socket.z)*.8,bend=.7;
-            if(count==1){var end=stalk.points().getLast().subtract(stalk.points().get(stalk.points().size()-2)).normalize().scale(FamilyGeometry.pendant(scale)*.5);ox=end.x;oy=end.y;oz=end.z;bend=.5;}
+            if(count==1){var end=stalk.points().getLast().subtract(stalk.points().get(stalk.points().size()-2)).normalize().scale(FamilyGeometry.pendant(count,i,scale)*.5);ox=end.x;oy=end.y;oz=end.z;bend=.5;}
             fillBezier(socket.x,socket.y,socket.z,socket.x+ox,socket.y+oy,socket.z+oz,
                     hx-down.x*length*bend,hy-down.y*length*bend,hz-down.z*length*bend,hx,hy,hz,PEDICEL_SEGMENTS);
             pedicelRadii(scale*variation*(empty?.8:.5+.5*grown));
@@ -267,7 +267,7 @@ final class FamilyRenderer {
             float size=FamilyGeometry.fruitScale(p,count,i,stem.birthScale(i));
             Vec3 socket=StemLine.pointAt(curve,along,fraction*total);
             Vec3 anchor=FamilyGeometry.hangingAnchor(child,size).multiply(shrivel);
-            double length=(grown*(FamilyGeometry.pendant(scale)+FamilyGeometry.hangOffset(count,i,scale).length())+(size>0?FamilyGeometry.hangClearance(child,size)*shrivel.y-anchor.y:0))*unit*look.slack();
+            double length=(grown*(FamilyGeometry.pendant(count,i,scale)+FamilyGeometry.hangOffset(count,i,scale).length())+(size>0?FamilyGeometry.hangClearance(child,size)*shrivel.y-anchor.y:0))*unit*look.slack();
             anchor=anchor.scale(unit);
             fillLimp(socket,length,anchor.y,(count-1-i)%2==0?1:-1,look.splay());
             pedicelRadii(scale*variation*unit*look.thickness()*(.5+.5*grown));

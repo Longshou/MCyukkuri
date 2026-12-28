@@ -50,7 +50,7 @@ public record StemLine(List<Vec3> points,double[] radii,double[] along,List<Vec3
         var stalk=of(count,1,scale,variation,parent);float ticks=StemDrop.release(index);
         var socket=stalk.heavy(count,scale,variation,parent,ticks).at(stalk.fraction(FamilyGeometry.socket(count,index,scale,variation,parent)));
         var anchor=FamilyGeometry.hangingAnchor(child,birthScale);
-        return carried.apply(socket.add(FamilyGeometry.hangOffset(count,index,scale))).subtract(0,FamilyGeometry.pedicel(scale,child,birthScale)*StemDrop.stretch(index,ticks),0).subtract(anchor);
+        return carried.apply(socket.add(FamilyGeometry.hangOffset(count,index,scale))).subtract(0,FamilyGeometry.pedicel(count,index,scale,child,birthScale)*StemDrop.stretch(index,ticks),0).subtract(anchor);
     }
     /** The same stalk with its end pushed aside by this much, less and less toward the root. */
     public StemLine pushed(double x,double y,double z){

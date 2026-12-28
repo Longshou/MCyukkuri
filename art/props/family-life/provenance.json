@@ -1,12 +1,12 @@
 {
   "role": "game integration; source models unchanged; new procedural presentation pending user review",
   "inputs": {
-    "art/props/family-life/recipe.json": "126b8b317051fdb2332eef23c513006e186e787d80ae0ad873b550da419d7511",
-    "standards/yukkuri-v1/components/common/stem.json": "602e67625449453fea7db437fdf91965d389a501c1d3e6ec60e33d7b558f0048",
+    "art/props/family-life/recipe.json": "c9e0db343593c9755f3ebc116380fdd84b54828e3aeb8f7a192fa9841e5ce0a6",
+    "standards/yukkuri-v1/components/common/stem.json": "e189d236219546ba671599787fe48a42a7dc54981f21d4dc1304046b70a6ee36",
     "standards/yukkuri-v1/profiles/growth.json": "c7e73c8dd04053878492eb6fbe5ca70b1130fbf8961ef504b5c5dcb0ddfcb998",
     "standards/yukkuri-v1/behaviors/stem-birth.json": "33e61ed5dce715940eab8de7eaa041ddb641b8f5b9be1af32ca7643399511069"
   },
   "outputs": {
-    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/family.json": "7c894df7519cff517dd1e6da17cc74bbd8601c8001bd4ea0fdddabcdeba081ef"
+    "src/main/resources/assets/mcyukkuri/yukkuri_presentation/family.json": "bc5150268c7157b8af89e84a16f7cca588067eefbae0ec6dcc03ff7d40d29505"
   }
 }

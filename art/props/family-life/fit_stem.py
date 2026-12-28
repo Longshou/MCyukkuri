@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Fit the stalk to the number of children it carries: for each number the shortest stalk on which they all hang free.
+"""Fit the stalk to the number of children it carries: for each number the places on which they all hang free and apart.
 
-The shape is drawn by hand (standards/yukkuri-v1/components/common/stem.json `shape`, built by stalk.py); this script only chooses how
-long the stalk is, where along it they hang and how far to the side, so that every ripe child (at its largest,
+The shape and the length are drawn by hand (standards/yukkuri-v1/components/common/stem.json `shape`, built by stalk.py); this script
+chooses where along the stalk the children hang and how far to the side, as far apart as it goes (user 12-28: not crowded together,
+uneven), and makes the stalk longer only where they would not hang free, so that every ripe child (at its largest,
 profiles/growth.json `max_scale_by_count`)
 
 - hangs in front of the mother, so that it drops straight to the ground: no part of it over any part of her below it;
@@ -29,7 +30,7 @@ STEM = ROOT/'standards/yukkuri-v1/components/common/stem.json'
 GROWTH = ROOT/'standards/yukkuri-v1/profiles/growth.json'
 MOTHERS = ['reimu', 'marisa', 'chen', 'alice', 'patchouli', 'remilia', 'flandre']
 SPACING = ['reimu', 'marisa']  # the young measured for spacing; tails and wings of other kinds are soft
-FIT = {'cut': 0.06, 'mother': 0.1, 'stalk': 0.15, 'variation_min': 0.93, 'step': 0.2, 'near': [0.66, 0.58, 0.5, 0.42, 0.34], 'last': [0.1, 0.16, 0.24, 0.32], 'reach': [0.9, 1.05, 1.2]}
+FIT = {'cut': 0.06, 'mother': 0.1, 'stalk': 0.15, 'variation_min': 0.93, 'step': 0.3, 'near': [0.66, 0.58, 0.5, 0.42, 0.34, 0.28], 'last': [0.14, 0.2, 0.26, 0.32], 'reach': [0.9, 1.05, 1.2]}
 
 
 class Stem:
@@ -48,7 +49,7 @@ class Stem:
         if not sides[index]:
             return np.zeros(3)
         ahead = self.s['pedicel']['forward']
-        return np.array([sides[index]*(1-ahead**2)**.5, 0, -ahead])*reach
+        return np.array([sides[index]*(1-ahead**2)**.5, 0, -ahead])*reach[index]
 
 
 def largest(count):
@@ -112,8 +113,8 @@ def ripe(line, recipe):
 
 def bases(stem, made, line, reach, kind, size):
     anchor, crown = hanging(stem.r, kind, size)
-    feet = -np.array([anchor[0], stem.s['pedicel']['drop']+crown, anchor[2]])
-    return np.array([line[k]+stem.hang(len(made['sockets']), i, made['side'], reach)+feet for i, k in enumerate(made['sockets'])])
+    return np.array([line[k]+stem.hang(len(made['sockets']), i, made['side'], reach)-[anchor[0], made['drop'][i]+crown, anchor[2]]
+                     for i, k in enumerate(made['sockets'])])
 
 
 def fits(stem, made, reach, size):
@@ -154,15 +155,32 @@ def fits(stem, made, reach, size):
     return worst
 
 
+def apart(stem, made, reach, size):
+    """How far the two nearest children hang from one another (Reimu), at rest or ripe, also as seen from the front and from the side."""
+    line = stem.place(made['points'], 'reimu', 1); least = 9e9
+    for pose in (line, ripe(line, stem.r)):
+        b = bases(stem, made, pose, reach, 'reimu', size)
+        for i in range(len(b)):
+            for j in range(i+1, len(b)):
+                x, y, z = np.abs(b[i]-b[j])
+                least = min(least, math.hypot(x, y, z)+math.hypot(x, y)+math.hypot(z, y))
+    return least
+
+
 def solve(count):
     stem = Stem(json.loads(RECIPE.read_text(encoding='utf-8')), json.loads(STEM.read_text(encoding='utf-8'))); size = largest(count)
-    for length in np.arange(3.6, 14, FIT['step']):
-        for reach in FIT['reach'] if count > 1 else [0]:
-            for near, last in [(n, v) for n in FIT['near'] for v in FIT['last'] if n <= 1-v-.06*(count-2)] if count > 1 else [(1, 0)]:
+    uneven = stem.s['shape']['uneven']['reach']
+    for length in np.arange(stem.s['shape']['length'][count-1], 16, FIT['step']):
+        tries = []
+        for wide in FIT['reach'] if count > 1 else [0]:
+            reach = [round(wide*size*8*u, 3) for u in uneven[:count]]
+            for near, last in [(n, v) for n in FIT['near'] for v in FIT['last'] if n <= 1-v-.08*(count-2)] if count > 1 else [(1, 0)]:
                 made = stalk.build(stem.s, count, length, near, last)
-                worst = fits(stem, made, reach*size*8, size)
-                if worst:
-                    return round(float(length), 2), near, last, round(reach*size*8, 3), made, worst
+                tries.append((apart(stem, made, reach, size) if count > 1 else 0, near, last, reach, made))
+        for gap, near, last, reach, made in sorted(tries, key=lambda t: -t[0]):  # the widest first
+            worst = fits(stem, made, reach, size)
+            if worst:
+                return round(float(length), 2), near, last, reach, made, dict(worst, apart=gap/size)
     raise SystemExit(f'no stalk fits {count} children')
 
 
@@ -174,7 +192,7 @@ def main():
         found = list(pool.map(solve, range(1, 6)))
     for count, (length, near, last, reach, made, worst) in enumerate(found, 1):
         lengths.append(length)
-        rows.append(f'    "{count}": {{"length": {length}, "near": {near}, "last": {last}, "reach": {reach}, "sockets": {json.dumps(made["sockets"])}, "side": {json.dumps(made["side"])},\n'
+        rows.append(f'    "{count}": {{"length": {length}, "near": {near}, "last": {last}, "reach": {json.dumps(reach)}, "drop": {json.dumps(made["drop"])}, "sockets": {json.dumps(made["sockets"])}, "side": {json.dumps(made["side"])},\n'
                     f'      "points": [{", ".join(n3(p) for p in made["points"].round(3)+0.0)}],\n      "radius": {n3(made["radius"].round(3))}}}')
         print(count, 'length', length, 'from', near, 'last', last, 'reach', reach, {k: round(v, 2) for k, v in worst.items()})
     share = [round(v/max(lengths), 3) for v in lengths]

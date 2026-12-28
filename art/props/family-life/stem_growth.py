@@ -135,8 +135,8 @@ class Growth:
     def hang(self, count, index):
         return self.stem.hang(count, index, self.made(count)['side'], self.made(count)['reach'])
 
-    def pendant(self):
-        return self.stem_data['pedicel']['drop']
+    def pendant(self, count, index):
+        return self.made(count)['drop'][index]
 
     def anchor(self, kind, size):
         var = self.recipe['variants'][kind]
@@ -157,19 +157,19 @@ class Growth:
             q = self.pedicel_growth(p, u)
             size = self.fruit(p, count, i, births[i])
             a = self.anchor(kinds[i], size)
-            drop = q*self.pendant()+(self.hang_clear(kinds[i], size)-a[1] if size > 0 else 0)
+            drop = q*self.pendant(count, i)+(self.hang_clear(kinds[i], size)-a[1] if size > 0 else 0)
             over = socket+q*self.hang(count, i)
             tip = over-[0, drop, 0]
             fruit.append(dict(index=i, socket=socket, u=u, q=q, tip=tip, base=tip-a, size=size, shrivel=np.ones(3), kind=kinds[i],
-                              path=self.pedicel(socket, tip, over-socket, drop, arc[-1]-arc[-2] if len(arc) > 1 else np.array([0, -1., 0]))))
+                              path=self.pedicel(socket, tip, over-socket, drop, self.pendant(count, i), arc[-1]-arc[-2] if len(arc) > 1 else np.array([0, -1., 0]))))
         return dict(arc=arc, radii=radii, along=along, length=float(s[-1]), fruit=fruit, root=self.root(mother), count=count, p=p,
                     variance=variance)
 
-    def pedicel(self, socket, tip, out, drop, end):
+    def pedicel(self, socket, tip, out, drop, pendant, end):
         """FamilyRenderer: out over the side and a little up, then bending into the drop; an only child's goes on from the end of the stalk."""
         from stalk_mesh import bezier
         if np.linalg.norm(out) < 1e-9:
-            return bezier(socket, socket+end/np.linalg.norm(end)*self.pendant()*.5, tip+[0, drop*.5, 0], tip, 6)
+            return bezier(socket, socket+end/np.linalg.norm(end)*pendant*.5, tip+[0, drop*.5, 0], tip, 6)
         return bezier(socket, socket+out*.8+[0, self.stem_data['pedicel']['lift'], 0], tip+[0, drop*.7, 0], tip, 6)
 
     # ------------------------------------------------------------ remains
@@ -197,7 +197,7 @@ class Growth:
             side = 1 if (living['count']-1-index) % 2 == 0 else -1
             size = f['size']
             a = self.anchor(f['kind'], size)*shrivel
-            length = (f['q']*(self.pendant()+self.made(living['count'])['reach'])+(self.hang_clear(f['kind'], size)*shrivel[1]-a[1] if size > 0 else 0))*R['pedicel_slack']
+            length = (f['q']*(self.pendant(living['count'], index)+self.made(living['count'])['reach'][index])+(self.hang_clear(f['kind'], size)*shrivel[1]-a[1] if size > 0 else 0))*R['pedicel_slack']
             tip, path = limp(socket, length, a[1], side, math.radians(R['pedicel_splay_degrees']))
             fruit.append(dict(index=index, socket=socket, u=f['u'], q=f['q'], tip=tip, base=tip-a, size=size, shrivel=shrivel, kind=f['kind'], path=path))
         return dict(arc=arc, radii=radii, along=living['along'], length=living['length'], fruit=fruit, root=start,

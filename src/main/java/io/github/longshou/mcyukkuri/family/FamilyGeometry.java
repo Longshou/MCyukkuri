@@ -24,17 +24,17 @@ public final class FamilyGeometry {
     private static final float BUD=GROWTH.get("bud_scale").getAsFloat(), PEDICEL_GROW=GROWTH.get("pedicel_grow").getAsFloat(),
             STAGGER=GROWTH.get("fruit_stagger").getAsFloat(), TIP_TAPER=GROWTH.get("tip_taper").getAsFloat()/16;
     private static final JsonObject PEDICEL=STEM.getAsJsonObject("pedicel");
-    private static final double DROP=PEDICEL.get("drop").getAsDouble()/16,AHEAD=PEDICEL.get("forward").getAsDouble();
+    private static final double AHEAD=PEDICEL.get("forward").getAsDouble();
     /** A stalk with so many children (art/props/family-life/fit_stem.py), in blocks from its root at the mother's size 1. */
-    private record Stalk(Vec3[] points,double[] radius,int[] sockets,int[] side,double reach){}
+    private record Stalk(Vec3[] points,double[] radius,int[] sockets,int[] side,double[] reach,double[] drop){}
     private static final Stalk[] STALKS=new Stalk[5];
     static{for(int count=1;count<=5;count++)STALKS[count-1]=stalk(STEM.getAsJsonObject("stalks").getAsJsonObject(String.valueOf(count)));}
     private static Stalk stalk(JsonObject made){
         var at=made.getAsJsonArray("points");var points=new Vec3[at.size()];
         for(int k=0;k<points.length;k++){var p=at.get(k).getAsJsonArray();points[k]=new Vec3(p.get(0).getAsDouble()/16,p.get(1).getAsDouble()/16,p.get(2).getAsDouble()/16);}
-        var thick=made.getAsJsonArray("radius");var radius=new double[thick.size()];for(int k=0;k<radius.length;k++)radius[k]=thick.get(k).getAsDouble()/16;
-        return new Stalk(points,radius,whole(made.getAsJsonArray("sockets")),whole(made.getAsJsonArray("side")),made.get("reach").getAsDouble()/16);
+        return new Stalk(points,blocks(made.getAsJsonArray("radius")),whole(made.getAsJsonArray("sockets")),whole(made.getAsJsonArray("side")),blocks(made.getAsJsonArray("reach")),blocks(made.getAsJsonArray("drop")));
     }
+    private static double[] blocks(JsonArray units){var out=new double[units.size()];for(int k=0;k<out.length;k++)out[k]=units.get(k).getAsDouble()/16;return out;}
     private static int[] whole(JsonArray values){var out=new int[values.size()];for(int i=0;i<out.length;i++)out[i]=values.get(i).getAsInt();return out;}
     private static Stalk stalk(int count){return STALKS[Math.clamp(count,1,5)-1];}
 
@@ -111,10 +111,10 @@ public final class FamilyGeometry {
     }
     /** Reach of the bent pedicel: at rest the child hangs plumb below its knot + this offset. */
     public static Vec3 hangOffset(int count,int index,float scale) {
-        return branchHeading(count,index).scale(stalk(count).reach()*Math.max(1,scale));
+        return branchHeading(count,index).scale(stalk(count).reach()[index]*Math.max(1,scale));
     }
-    /** The full pedicel's drop below its hang point before a fruit's own hang clearance, in blocks. */
-    public static double pendant(float motherScale) { return DROP*motherScale; }
+    /** This child's pedicel: its drop below the hang point before a fruit's own hang clearance, in blocks; no two on a stalk are alike. */
+    public static double pendant(int count,int index,float motherScale) { return stalk(count).drop()[index]*motherScale; }
     /** Where the pedicel meets a fruit of this size, relative to its body origin in blocks: the registered hanging anchor, else the crown top. */
     public static Vec3 hangingAnchor(YukkuriVariant child,float fruitScale) {
         var shape=DATA.getAsJsonObject("variants").getAsJsonObject(child.assetId());
@@ -134,11 +134,11 @@ public final class FamilyGeometry {
         float size=fruitScale(progress,count,index,birthScale);
         var anchor=hangingAnchor(child,size);
         return socket(count,index,motherScale,variance,mother).add(hangOffset(count,index,motherScale))
-                .add(-anchor.x,-pendant(motherScale)-hangClearance(child,size),-anchor.z);
+                .add(-anchor.x,-pendant(count,index,motherScale)-hangClearance(child,size),-anchor.z);
     }
     /** Rest drop of the full pedicel's tip below its hang point, down to the anchor of a fruit of this size. */
-    public static double pedicel(float motherScale,YukkuriVariant child,float fruitScale) {
-        return pendant(motherScale)+hangClearance(child,fruitScale)-hangingAnchor(child,fruitScale).y;
+    public static double pedicel(int count,int index,float motherScale,YukkuriVariant child,float fruitScale) {
+        return pendant(count,index,motherScale)+hangClearance(child,fruitScale)-hangingAnchor(child,fruitScale).y;
     }
     public static Vec3 toWorld(YukkuriEntity mother,Vec3 local) {
         return toWorld(mother.position(),mother.yBodyRot,mother.getScale(),local);
