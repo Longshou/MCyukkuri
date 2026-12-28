@@ -345,10 +345,12 @@ public final class Sanction {
         if (chase != CloseIn.Result.READY) { finish(false); return; }
         if (acts + 1 >= ACTS) {
             String line = hatlessReason() ? "hatless_sanction_drive" : "settlement_drive";
-            if (sanctionWindup.begin(entity, target, "anger.sanction_drive", Facts.of(line), true))
+            if (sanctionWindup.prepare(entity, target) && Performances.play(entity, "anger.sanction_drive", Facts.of(line))) {
+                sanctionWindup.commit(entity, target, true);
                 entity.beat("sanction_drive", line);
-        } else {
-            sanctionWindup.begin(entity, target, "anger.sanction_act", Facts.of(""));
+            }
+        } else if (sanctionWindup.prepare(entity, target) && Performances.play(entity, "anger.sanction_act", Facts.of(""))) {
+            sanctionWindup.commit(entity, target, false);
         }
     }
     /** One act of bullying; the last one tries to drive the accused away. */

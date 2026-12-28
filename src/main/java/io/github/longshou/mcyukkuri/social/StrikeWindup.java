@@ -2,8 +2,6 @@ package io.github.longshou.mcyukkuri.social;
 
 import io.github.longshou.mcyukkuri.entity.YukkuriAction;
 import io.github.longshou.mcyukkuri.entity.YukkuriEntity;
-import io.github.longshou.mcyukkuri.entity.presentation.Facts;
-import io.github.longshou.mcyukkuri.entity.presentation.Performances;
 import io.github.longshou.mcyukkuri.life.EcologyMovement;
 import io.github.longshou.mcyukkuri.life.SurfaceApproach;
 import io.github.longshou.mcyukkuri.motor.ClipMarkers;
@@ -33,21 +31,20 @@ public final class StrikeWindup {
         driveOff = false;
     }
 
-    /** Turn to face {@code victim}, halt walking and start one non-looping {@code lunge_ram} performance. */
-    public boolean begin(YukkuriEntity attacker, LivingEntity victim, String semantic, Facts facts) {
-        return begin(attacker, victim, semantic, facts, false);
-    }
-
-    public boolean begin(YukkuriEntity attacker, LivingEntity victim, String semantic, Facts facts, boolean driveOff) {
+    /** Halt and face {@code victim} before starting the caller's {@code Performances.play} call (keeps semantic literal at call site). */
+    public boolean prepare(YukkuriEntity attacker, LivingEntity victim) {
         if (victim == null || !victim.isAlive() || victim.isRemoved() || victim.level() != attacker.level()) return false;
         EcologyMovement.halt(attacker);
         SurfaceApproach.face(attacker, SurfaceApproach.yaw(attacker.position(), victim.position()));
         attacker.getLookControl().setLookAt(victim, 30, 30);
-        if (!Performances.play(attacker, semantic, facts)) return false;
+        return true;
+    }
+
+    /** Arm the impact timer after the caller's {@code Performances.play} call returned true. */
+    public void commit(YukkuriEntity attacker, LivingEntity victim, boolean driveOff) {
         target = victim;
         impactAt = attacker.level().getGameTime() + IMPACT_TICKS;
         this.driveOff = driveOff;
-        return true;
     }
 
     /** Advance one tick while keeping the attacker halted and turned toward the target. Clears state on IMPACT or ABORTED. */

@@ -1531,10 +1531,12 @@ public final class Cannibalism extends DriveGoal {
             }
             return;
         }
-        if (!entity.life().spendEnergy(2)) return;
+        if (entity.life().energy() < 2 || !strikeWindup.prepare(entity, eater)) return;
         String line = strikes == 0 ? "corpse_guard_drive" : "";
-        if (strikeWindup.begin(entity, eater, "anger.corpse_guard_strike", Facts.of(line)))
+        if (Performances.play(entity, "anger.corpse_guard_strike", Facts.of(line)) && entity.life().spendEnergy(2)) {
+            strikeWindup.commit(entity, eater, false);
             entity.beat("corpse_guard_strike", line);
+        }
     }
     /** What the watch's end says, and how long before the guard looks again; the eater sets its own hesitation from its own fear. */
     private void endGuard() {

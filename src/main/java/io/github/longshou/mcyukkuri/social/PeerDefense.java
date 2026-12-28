@@ -384,8 +384,10 @@ public final class PeerDefense extends Goal {
         var chase = closeIn.tick(fix, 1.2);
         if (chase == CloseIn.Result.CLOSING) return;
         if (chase != CloseIn.Result.READY) { decision = "out_of_reach"; stop(); return; }
-        if (!entity.life().spendEnergy(2)) return;
-        strikeWindup.begin(entity, target, "anger.defense_strike", Facts.of("").band(fierceAttacker() ? "harsh" : "plain"));
+        if (entity.life().energy() < 2 || !strikeWindup.prepare(entity, target)) return;
+        if (Performances.play(entity, "anger.defense_strike", Facts.of("").band(fierceAttacker() ? "harsh" : "plain"))
+                && entity.life().spendEnergy(2))
+            strikeWindup.commit(entity, target, false);
     }
 
     @Override public void stop() {

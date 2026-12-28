@@ -498,7 +498,8 @@ public final class GroupInteractionGoal {
                 if (current.kind == Kind.BULLY) {
                     if (current.contactTicks >= windupAt) {
                         var band = entity.life().personality().temperament().is(Gate.HARSH) ? "harsh" : "plain";
-                        bullyWindup.begin(entity, peer, "anger.bully_strike", Facts.of("").band(band));
+                        if (bullyWindup.prepare(entity, peer) && Performances.play(entity, "anger.bully_strike", Facts.of("").band(band)))
+                            bullyWindup.commit(entity, peer, false);
                     }
                     return;
                 }
