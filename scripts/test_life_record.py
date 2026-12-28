@@ -16,6 +16,7 @@ import life_record
 
 U1 = '11111111-1111-1111-1111-111111111111'
 U2 = '22222222-2222-2222-2222-222222222222'
+UP = '99999999-9999-9999-9999-999999999999'
 PREFIX = '[2812月2026 12:00:00.000] [Server thread/INFO] [io.github.longshou.mcyukkuri.MCYukkuri/]: '
 
 
@@ -54,6 +55,36 @@ SAMPLE_LOG_1 = ''.join([
     _ev('reimu', 10, U1, 400, 12, 64, 22, 'habitat', f'dig end doorway=BlockPos{{x=12, y=64, z=22}} outcome=claimed'),
     # Single-step partial hit on U2
     _ev('marisa', 11, U2, 500, 30, 64, 30, 'forage', 'begin role=FAMILY phase=OUT'),
+    # Probe body that must be excluded from actors, head-days, and events
+    _ev('reimu', 99, UP, 600, 0, 64, 0, 'body', 'relocate cause=site_check from=0,64,0 to=1,64,0'),
+    _ev('reimu', 99, UP, 600, 1, 64, 0, 'social', 'greet from=x to=y why=probe spacing=1.0 minimum=0.8'),
+    # Social table events (plus decoys: joy.food_received, greet reflex, snatch_pull, player toy push)
+    _ev('reimu', 10, U1, 700, 10, 64, 20, 'social', f'greet from={U1} to={U2} why=near spacing=1.5 minimum=0.8'),
+    _ev('marisa', 11, U2, 705, 11, 64, 20, 'social', f'greet answer from={U2} to={U1} why=near answer=nod'),
+    _ev('reimu', 10, U1, 710, 10, 64, 20, 'social', 'groomed subject=self hygiene=50 -> 70'),
+    _ev('reimu', 10, U1, 715, 10, 64, 20, 'social', f'groomed subject={U2} hygiene=50 -> 70'),
+    _ev('reimu', 10, U1, 720, 10, 64, 20, 'daily', 'session result kind=NUZZLE performed=true affectionNeed=50 -> 10'),
+    _ev('reimu', 10, U1, 725, 10, 64, 20, 'daily', 'session result kind=SING performed=true boredom=60 -> 30'),
+    _ev('reimu', 10, U1, 730, 10, 64, 20, 'daily', 'session result kind=DANCE performed=true boredom=60 -> 30'),
+    _ev('reimu', 10, U1, 735, 10, 64, 20, 'play', 'facility session started kind=slide at=10,64,20 energy=90 boredom=70'),
+    _ev('reimu', 10, U1, 740, 10, 64, 20, 'play', 'rolling toy pushed item=yarn_ball by=player pusher=p1 speed=0.2'),
+    _ev('reimu', 10, U1, 745, 10, 64, 20, 'social', f'bout reserved kind=SUMO peer={U2}'),
+    _ev('reimu', 10, U1, 750, 10, 64, 20, 'social', f'sumo completed winner={U1} loser={U2}'),
+    _ev('reimu', 10, U1, 755, 10, 64, 20, 'action', 'start id=snatch_pull owner=myon'),
+    _ev('reimu', 10, U1, 760, 10, 64, 20, 'presentation', 'play semantic=joy.food_received row=joy_eat face=happy shown=true'),
+    _ev('reimu', 10, U1, 765, 10, 64, 20, 'presentation', 'play semantic=joy.meal_share row=joy_nod face=happy shown=true'),
+    _tr({'v': 1, 't': 765, 'u': U1, 'k': 'pf', 'sem': 'joy.meal_share', 'row': 'joy_nod', 'shown': True}),
+    _ev('reimu', 10, U1, 770, 10, 64, 20, 'family', f'feed handed to meal child={U2} item=apple mealTicks=1 nutrition=50'),
+    _ev('reimu', 10, U1, 775, 10, 64, 20, 'family', f'courtship contact started partner={U2} loopTicks=1 requiredTicks=40'),
+    _ev('reimu', 10, U1, 780, 10, 64, 20, 'family', f'courtship release partner={U2} tick=40 requiredTicks=40'),
+    _ev('reimu', 10, U1, 785, 10, 64, 20, 'family', f'courtship release tail partner={U2} tick=44 requiredTicks=40'),
+    _ev('reimu', 10, U1, 790, 10, 64, 20, 'family', f'born brood=1 index=0 kind=reimu mother={U1} father={U2}'),
+    # Generic lines that must NOT create false partial hits for unrelated scenes
+    _ev('reimu', 10, U1, 800, 10, 64, 20, 'habitat', 'home chosen home=BlockPos{x=10, y=64, z=20} bed=BlockPos{x=10, y=64, z=20}'),
+    _ev('reimu', 10, U1, 810, 10, 64, 20, 'meal', 'swallowed item=minecraft:apple count=1 nutrition=50 -> 70'),
+    _ev('reimu', 10, U1, 820, 10, 64, 20, 'water', 'phase=STRUGGLE -> RECOVER'),
+    _ev('reimu', 10, U1, 830, 10, 64, 20, 'emotion', 'course begun kind=grief about=x'),
+    _ev('reimu', 10, U1, 24100, 10, 64, 20, 'social', 'greet reflex face=happy line=hello'),
 ])
 
 SAMPLE_LOG_2 = ''.join([
@@ -78,6 +109,15 @@ def _fake_catalogues():
             'forage:graze': dict(domain='forage', intent='graze'),
             'family:call_child': dict(domain='family', intent='call_child'),
             'pet:command': dict(domain='pet', intent='command'),
+            'home_claim:occupy': dict(domain='home_claim', intent='occupy'),
+            'found_shelter:inside': dict(domain='found_shelter', intent='inside'),
+            'found_shelter:reply': dict(domain='found_shelter', intent='reply'),
+            'emotion:aftermath': dict(domain='emotion', intent='aftermath'),
+            'emotion:leg_hug': dict(domain='emotion', intent='leg_hug'),
+            'social:keepsake': dict(domain='social', intent='keepsake'),
+            'kin:protect': dict(domain='kin', intent='protect'),
+            'danger:hook_rescue': dict(domain='danger', intent='hook_rescue'),
+            'life:food_notice': dict(domain='life', intent='food_notice'),
         },
         performances={
             'joy.meal_joy': dict(family='joy', cause='meal', tag='glad'),
@@ -108,23 +148,31 @@ def _fake_catalogues():
             dict(
                 id='dig_pair', number='T-01', title='挖洞测试', field='forage', window=2400,
                 steps=(
-                    ((re.compile(r'\[habitat\][^\n]* dig begin'),), ('habitat',), None),
-                    ((re.compile(r'\[habitat\][^\n]* dig end[^\n]*outcome=claimed'),), ('habitat',), None),
+                    ((re.compile(r'\[habitat\][^\n]* dig begin'),), ('habitat',), None, False),
+                    ((re.compile(r'\[habitat\][^\n]* dig end[^\n]*outcome=claimed'),), ('habitat',), None, False),
                 ),
                 labels=('dig begin', 'dig end'),
             ),
             dict(
                 id='forage_pair', number='T-02', title='觅食测试', field='forage', window=2400,
                 steps=(
-                    ((re.compile(r'\[forage\][^\n]* begin role=FAMILY'),), ('forage',), None),
-                    ((re.compile(r'\[forage\][^\n]* deposit home='),), ('forage',), None),
+                    ((re.compile(r'\[forage\][^\n]* begin role=FAMILY'),), ('forage',), None, False),
+                    ((re.compile(r'\[forage\][^\n]* deposit home='),), ('forage',), None, False),
                 ),
                 labels=('forage begin', 'forage deposit'),
             ),
             dict(
                 id='never_scene', number='T-03', title='未发生测试', field='meadow', window=2400,
-                steps=(((re.compile(r'\[predator\][^\n]* dive'),), ('predator',), None),),
+                steps=(((re.compile(r'\[predator\][^\n]* dive'),), ('predator',), None, False),),
                 labels=('predator dive',),
+            ),
+            dict(
+                id='mold_generic', number='T-04', title='油霉误命中测试', field='den', window=2400,
+                steps=(
+                    ((re.compile(r'\[habitat\][^\n]* home chosen'),), ('habitat',), None, True),
+                    ((re.compile(r'\[settlement\][^\n]* mold child verdict'),), ('settlement',), None, False),
+                ),
+                labels=('home chosen', 'mold child verdict'),
             ),
         ],
         scenes_excluded={'需要玩家动手操作': 2},
@@ -178,19 +226,45 @@ class LifeRecordTest(unittest.TestCase):
             nv = rec1['never']
             self.assertEqual(nv['drives']['by_theme'], {'家庭育儿': ['family:call_child'], '觅食采集': ['forage:graze']})
             self.assertTrue(any('pet:' in k for k in nv['drives']['excluded']))
+            self.assertTrue(any('home_claim:' in k for k in nv['drives']['excluded']))
             self.assertEqual(nv['presentations']['by_theme'], {'危险与躲避': ['fear.danger_alert'], '重逢': ['joy.child_found']})
             self.assertTrue(nv['presentations']['excluded'])
             self.assertEqual(nv['clips']['by_theme'], {'交流与情绪': ['look_around(张望)', 'tremble(发抖)']})
             self.assertTrue(any('宠物店与表情' in k for k in nv['clips']['excluded']))
             self.assertEqual(nv['speech_events']['by_theme'], {'饮食与味道': ['hunger_cry'], '霉病与驱逐': ['mold_warn']})
 
-            # Natural scenes
+            # Probe excluded from actors and head-days
+            self.assertEqual(rec1['probes_excluded'], 1)
+            self.assertEqual(rec1['actors'], 2)
+            self.assertGreater(rec1['head_days'], 1.9)
+
+            # Social table (no self-eat, no greet reflex double-count, no snatch_pull quarrel, no player toy push, no probe greet)
+            soc = rec1['social']
+            self.assertEqual(soc['greet']['count'], 1)
+            self.assertEqual(soc['greet_answer']['count'], 1)
+            self.assertEqual(soc['groom_self']['count'], 1)
+            self.assertEqual(soc['groom_peer']['count'], 1)
+            self.assertEqual(soc['nuzzle']['count'], 1)
+            self.assertEqual(soc['sing']['count'], 1)
+            self.assertEqual(soc['dance']['count'], 1)
+            self.assertEqual(soc['play']['count'], 1)
+            self.assertEqual(soc['sumo_start']['count'], 1)
+            self.assertEqual(soc['sumo']['count'], 1)
+            self.assertEqual(soc['quarrel']['count'], 0)
+            self.assertEqual(soc['gift_share']['count'], 1)
+            self.assertEqual(soc['kin_feed']['count'], 1)
+            self.assertEqual(soc['court']['count'], 1)
+            self.assertEqual(soc['sukkiri']['count'], 1)
+            self.assertEqual(soc['birth']['count'], 1)
+            self.assertGreater(soc['greet']['per_hd'], 0.0)
+
+            # Natural scenes: generic home chosen does NOT count as a partial hit for mold_generic
             sc = rec1['scenes']
             self.assertEqual([s['id'] for s in sc['happened']], ['dig_pair'])
             self.assertEqual([s['id'] for s in sc['partly']], ['forage_pair'])
             self.assertEqual(sc['partly'][0]['matched'], [0])
             self.assertEqual(sc['partly'][0]['missing'], [1])
-            self.assertEqual([s['id'] for s in sc['never']], ['never_scene'])
+            self.assertEqual([s['id'] for s in sc['never']], ['never_scene', 'mold_generic'])
 
             # Join two runs
             _, rec2 = life_record.record_of(p2, catalogues=cats)
@@ -201,11 +275,25 @@ class LifeRecordTest(unittest.TestCase):
             self.assertEqual(joined['never']['speech_events']['by_theme'], {'霉病与驱逐': ['mold_warn']})
             self.assertEqual([s['id'] for s in joined['scenes']['happened']], ['dig_pair'])
             self.assertEqual([s['id'] for s in joined['scenes']['partly']], ['forage_pair'])
+            self.assertEqual(joined['probes_excluded'], 1)
+            self.assertEqual(joined['social']['gift_share']['count'], 1)
 
             md = life_record.render_md(rec1)
-            for heading in ('## 1. 触发概览', '## 2. 最常失败', '## 4. 从未触发', '## 5. 博物馆自然场景'):
+            for heading in ('## 1. 触发概览', '## 2. 最常失败', '## 4. 从未触发', '## 5. 博物馆自然场景', '## 6. 社交生活'):
                 self.assertIn(heading, md)
             self.assertIn('dig_pair', md)
+
+    def test_compile_step_drops_setup_and_marks_generic(self):
+        self.assertIsNone(life_record._compile_step(r'\[hat\][^\n]* scenario afloat prepared [^\n]*young=2'))
+        generic = life_record._compile_step(r'\[habitat\][^\n]* home chosen [^\n]*bed=BlockPos\{x=1, y=2, z=3\}')
+        self.assertTrue(generic[3])
+        apple = life_record._compile_step(r'uuid=123eb92d-3d05-9e55-652e-d5a3c83ce67c [^\n]*swallowed item=minecraft:apple count=1')
+        self.assertTrue(apple[3])
+        fed = life_record._compile_step(r'\[meal\][^\n]*swallowed item=[^\n]*feeder=[0-9a-f-]{36}\b')
+        self.assertFalse(fed[3])
+        crew = life_record._compile_step(r'uuid=acfea756-ee93-694e-c41e-868bd51d4025 [^\n]*den raid crew wait')
+        self.assertNotEqual(crew[2], 'acfea')
+        self.assertFalse(crew[3])
 
 
 if __name__ == '__main__':
