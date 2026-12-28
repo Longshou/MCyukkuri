@@ -778,7 +778,16 @@
     {"id":"pee_parent_comfort","event":"pee_parent_comfort","zh":"亲油安抚或擦洗漏尿幼体","ja":"おやがもらした子をなぐさめてふく","en":"Parent comforts or cleans leaking child","basis":["P"],"status":"ready","axis_refs":["common.little_one","common.thanks_comfort"]},
     {"id":"pee_sibling_laugh","event":"pee_sibling_laugh","zh":"手足嘲笑漏尿","ja":"きょうだいがもらしたのをからかってわらう","en":"Sibling laughs at accidental leak","basis":["P"],"status":"ready","axis_refs":["common.puff"]},
     {"id":"pee_sibling_shrink","event":"pee_sibling_shrink","zh":"手足看到漏尿不安退缩","ja":"きょうだいがおしっこをみてこわがってひく","en":"Sibling shrinks back from leak","basis":["P"],"status":"ready","axis_refs":["special.timid_overlay"]},
-    {"id":"pee_taunt","event":"pee_taunt","zh":"故意朝对手或人类撒尿嘲讽","ja":"わざとおしっこをかけてあざわらう","en":"Deliberate taunt pee at rival or human","basis":["P"],"status":"ready","axis_refs":["common.puff"]}
+    {"id":"pee_taunt","event":"pee_taunt","zh":"故意朝对手或人类撒尿嘲讽","ja":"わざとおしっこをかけてあざわらう","en":"Deliberate taunt pee at rival or human","basis":["P"],"status":"ready","axis_refs":["common.puff"]},
+    {"id":"kin_held_fear","event":"kin_held_fear","zh":"家人被拿在手里，不敢上前","ja":"かぞくが もたれて こわくて ちかづけない","en":"Too scared to approach family held in a hand","basis":["P"],"status":"rule","axis_refs":["common.cry_yuu","common.uneasy_feeling"]},
+    {"id":"kin_held_creep","event":"kin_held_creep","zh":"怕着怕着还是一点点挪近","ja":"こわがりながら すこしずつ ちかづく","en":"Creeping nearer in spite of fear","basis":["P"],"status":"rule","axis_refs":["common.uneasy_feeling","common.cry_yuu"]},
+    {"id":"kin_held_follow","event":"kin_held_follow","zh":"跟着拿走家人的手","ja":"かぞくを もつ てを おいかける","en":"Following the hand that carries family","basis":["P"],"status":"rule","axis_refs":["common.uneasy_feeling"]},
+    {"id":"kin_held_plead","event":"kin_held_plead","zh":"求那只手把家人放下","ja":"かぞくを おろしてと たのむ","en":"Pleading for family to be put down","basis":["P"],"status":"rule","axis_refs":["common.cry_yuu"]},
+    {"id":"kin_held_scold","event":"kin_held_scold","zh":"鼓着脸数落不放手的人","ja":"はなさない にんげんを しかる","en":"Scolding the one who will not let go","basis":["P"],"status":"rule","axis_refs":["common.puff"]},
+    {"id":"kin_held_ram","event":"kin_held_ram","zh":"冲上去撞那个不放手的人","ja":"はなさない にんげんに たいあたりする","en":"Ramming the one who will not let go","basis":["P"],"status":"rule","axis_refs":["common.puff"]},
+    {"id":"kin_held_weep","event":"kin_held_weep","zh":"没力气了，守在旁边哭","ja":"つかれはてて そばで なく","en":"Worn out and weeping beside","basis":["P"],"status":"rule","axis_refs":["common.cry_yuu"]},
+    {"id":"held_call","event":"held_call","zh":"被拿久了喊家里人","ja":"ながく もたれて かぞくを よぶ","en":"Calling for family after being held long","basis":["P"],"status":"rule","axis_refs":["common.cry_yuu"]},
+    {"id":"held_spent","event":"held_spent","zh":"被拿得没力气了","ja":"もたれつづけて ちからが つきる","en":"Spent after being held long","basis":["P"],"status":"rule","axis_refs":["common.cry_yuu"]}
   ],
   "lines": [
     {"id":"hello.fixed","event":"hello","zh":"油库里洗跌一跌捏！","ja":"ゆっくりしていってね！","en":"Take it easy!","basis":["D01"],"status":"ready","common_ref":"common.welcome_take_it_easy"},
@@ -1875,7 +1884,19 @@
     {"id":"pee_sibling_laugh.cocky","event":"pee_sibling_laugh","variant":"cocky","zh":"哈哈哈，羞羞脸！居然当场漏嘘嘘！","ja":"ははは、はずかしい の！ みんな の まえ で もらしたぁ！","en":"Hahaha, shame on you! Leaked right in front of everyone!","basis":["P"],"status":"ready","shared_runtime":true},
     {"id":"pee_sibling_shrink.plain","event":"pee_sibling_shrink","zh":"呜……好脏呀，离远一点好了……","ja":"うぅ……きたない よぉ、ちょっと はなれよう……","en":"Ugh... dirty, better step back...","basis":["P"],"status":"ready","shared_runtime":true},
     {"id":"pee_taunt.plain","event":"pee_taunt","zh":"哼，吃{self}一泡嘘嘘吧！","ja":"ふんっ、しーしー でも くらえっ！","en":"Hmph, take a splash of pee-pee!","basis":["P"],"status":"ready","shared_runtime":true},
-    {"id":"pee_taunt.cocky","event":"pee_taunt","variant":"cocky","zh":"哈哈哈！看你一脸嘘嘘，真是个粪油！","ja":"ははは！ しーしー まみれ に なれ、くそゆっくり！","en":"Hahaha! Get soaked in pee-pee, dumbhead!","basis":["P"],"status":"ready","shared_runtime":true}
+    {"id":"pee_taunt.cocky","event":"pee_taunt","variant":"cocky","zh":"哈哈哈！看你一脸嘘嘘，真是个粪油！","ja":"ははは！ しーしー まみれ に なれ、くそゆっくり！","en":"Hahaha! Get soaked in pee-pee, dumbhead!","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"kin_held_fear.a","event":"kin_held_fear","zh":"油呜……想过去，可是那只手好大，脚脚不听话……","ja":"ゆぅ…… いきたいのに、 おててが おおきくて あんよが うごかないよ……","en":"Yuu... I want to go, but that hand is so big and my feet won't move...","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"kin_held_creep.a","event":"kin_held_creep","zh":"一点点……就挪过去一点点……别看这边哟……","ja":"すこしだけ…… すこしだけ ちかづくよ…… こっち みないでね……","en":"Just a little... I'll creep a little closer... don't look this way...","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"kin_held_creep.b","event":"kin_held_creep","variant":"timid","zh":"怕……好怕……可是不能把它一个丢下……","ja":"こわい…… こわいけど…… ひとりに できないよ……","en":"Scared... so scared... but I can't leave it all alone...","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"kin_held_follow.a","event":"kin_held_follow","zh":"等等！你要把它带到哪里去呀！","ja":"まってね！ その こを どこへ つれていくの！","en":"Wait! Where are you taking it?","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"kin_held_plead.a","event":"kin_held_plead","zh":"求求你了……那是很重要的家人，放它下来吧……","ja":"おねがいだよ…… だいじな かぞくなんだよ…… おろしてあげてね……","en":"Please... that's precious family... put it down...","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"kin_held_plead.b","event":"kin_held_plead","variant":"cocky","zh":"甜甜可以分你一点，快把它还回来！","ja":"あまあまを わけてあげるから はやく かえしてね！","en":"I'll share some sweets with you, so give it back!","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"kin_held_scold.a","event":"kin_held_scold","zh":"你到底要拿到什么时候！它都难受了哟，快放下！","ja":"いつまで もってるの！ いやがってるでしょ！ はやく おろしてね！","en":"How long will you hold it! It hates that! Put it down now!","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"kin_held_ram.a","event":"kin_held_ram","zh":"不放手是吧！吃{self}一招撞撞！","ja":"はなさないなら たいあたりするよ！ くらってね！","en":"Won't let go? Then take this body slam!","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"kin_held_weep.a","event":"kin_held_weep","zh":"呜呜……已经没力气了……就待在这里等你回来……","ja":"ゆぐっ…… もう ちからが でないよ…… ここで まってるからね……","en":"Sob... no strength left... I'll wait right here for you...","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"kin_held_weep.b","event":"kin_held_weep","variant":"timid","zh":"呜……呜……求求了……还给我……","ja":"ゆぇぇ…… おねがい…… かえしてよぉ……","en":"Waah... please... give it back...","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"held_call.a","event":"held_call","zh":"快来呀！{self}下不去了！","ja":"たすけてね！ おりられないよ！ だれか きてね！","en":"Help! I can't get down! Somebody come!","basis":["P"],"status":"ready","shared_runtime":true},
+    {"id":"held_spent.a","event":"held_spent","zh":"已经……挣扎不动了……想回去……","ja":"もう…… ばたばた できないよ…… おうちに かえりたい……","en":"I can't... struggle any more... I want to go home...","basis":["P"],"status":"ready","shared_runtime":true}
   ],
   "planned": [
     {

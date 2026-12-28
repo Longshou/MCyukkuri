@@ -1,0 +1,134 @@
+package io.github.longshou.mcyukkuri.family;
+
+import static java.lang.Math.clamp;
+
+/**
+ * How a long hold wears on one body, the held one or one of its family watching (docs/features/behavior-and-mind.md, 被拿着不放).
+ * Plain numbers: {@code worry} grows with what reaches it (the hand, a squeeze, cries, the way from home) and falls when the held one is
+ * stroked or set down; {@code strength} is spent by what it does and comes back with rest. Nothing runs on a clock: what it does next is
+ * the highest of a few scores of those two and its own nature, so the same hold takes different bodies along different ways.
+ */
+public final class HeldCourse {
+    /** What one of the family does, mildest first: it never climbs down while the hand holds on unless it is calmed or spent. */
+    public enum Step { WATCH, CREEP, FOLLOW, PLEAD, SCOLD, RAM, WEEP }
+    /** What the held one does. */
+    public enum Own { ASK, RESIST, CALL, SPENT }
+
+    /**
+     * @param courage its boldness, 0-1
+     * @param care    how much this touches it, 0-1: a watcher's closeness to the held one, a held one's distrust of the hand
+     * @param temper  how ready it is to talk back, 0-1
+     * @param dread   its fear of the one who holds, 0-1
+     * @param steady  its self-control, 0-1
+     */
+    public record Nature(double courage, double care, double temper, double dread, double steady) {}
+
+    /** @param squeezed the hand is closed hard; {@code cried} the held one is crying out; {@code far} how far from home, 0-1 */
+    public record Sight(boolean squeezed, boolean cried, double far) {}
+
+    private static final double RISE = .0016, SQUEEZE = .005, CRY = .0014, FAR = .0018;
+    /** Spent per tick by each step; asking, watching and weeping cost next to nothing. */
+    private static final double[] EFFORT = {0, .0004, .0006, .0008, .0011, .0014, 0};
+    private static final double[] OWN_EFFORT = {.0002, .0012, .0008, 0};
+    /** A held step is kept until another is clearly ahead of it. */
+    private static final double HOLDS = .1;
+    /** Ticks in which what is left of a worry falls to about a third, and in which a spent body has all its strength again. */
+    private static final double FORGETS = 1200, RECOVERS = 2400;
+    private static final double SHOVE = .18;
+
+    private double worry, strength = 1;
+    private boolean soothed;
+
+    public double worry() { return worry; }
+    public double strength() { return strength; }
+
+    /** A hold begins: how it feels already and what it has in it. */
+    public void seed(double worry, double strength) {
+        this.worry = clamp(worry, 0, 1);
+        this.strength = clamp(strength, 0, 1);
+        soothed = false;
+    }
+
+    /** The hand has let go and {@code ticks} have passed: it calms and gets its breath back. */
+    public void rest(long ticks) {
+        worry *= Math.exp(-Math.max(0, ticks) / FORGETS);
+        strength = Math.min(1, strength + Math.max(0, ticks) / RECOVERS);
+    }
+
+    public void advance(int ticks, Nature n, Sight s) {
+        double sense = .3 + .7 * n.care();
+        double rate = n.care() <= 0 ? 0 : sense * (RISE + (s.squeezed() ? SQUEEZE : 0) + (s.cried() ? CRY : 0) + FAR * s.far());
+        worry += (1 - worry) * (1 - Math.exp(-rate * ticks));
+    }
+
+    /** Something worse was done to the held one before its eyes. */
+    public void alarm(double by) { worry = clamp(worry + by, 0, 1); soothed = false; }
+
+    /** A stroke: the more it trusts the hand the more it is calmed. */
+    public void soothe(double trust) { worry *= 1 - .25 - .45 * clamp(trust, 0, 1); soothed = true; }
+
+    public void shoved() { strength = Math.max(0, strength - SHOVE); }
+
+    public void spend(int ticks, Step doing) { strength = Math.max(0, strength - EFFORT[doing.ordinal()] * ticks); }
+    public void spend(int ticks, Own doing) { strength = Math.max(0, strength - OWN_EFFORT[doing.ordinal()] * ticks); }
+
+    /** With less than this left a body gives up what it was doing: a steady one husbands itself longer. */
+    private static double spentBelow(Nature n) { return .4 - .2 * n.steady(); }
+
+    /**
+     * What it does about the held one now, between what it was doing and {@code ceiling} (what this hand and its own age allow).
+     */
+    public Step choose(Step now, Nature n, Step ceiling) {
+        if (strength < spentBelow(n) && worry > .25) return soothed(Step.WEEP);
+        Step best = now == Step.WEEP ? Step.WATCH : now;
+        double bar = score(best, n) + HOLDS;
+        for (var step : Step.values()) {
+            if (step == Step.WEEP || step.ordinal() > ceiling.ordinal() || step == best) continue;
+            // Only a calmed or a rested body climbs down; a harder hand, a longer way and more crying only push it on.
+            if (step.ordinal() < best.ordinal() && !soothed) continue;
+            double score = score(step, n);
+            if (score > bar) { best = step; bar = score; }
+        }
+        return soothed(best);
+    }
+
+    private <T> T soothed(T step) { soothed = false; return step; }
+
+    double score(Step step, Nature n) {
+        double nerve = n.courage(), drawn = worry * (.4 + .6 * n.care());
+        return switch (step) {
+            case WATCH -> .45 - .6 * drawn + .3 * (1 - nerve);
+            case CREEP -> .5 * (1 - nerve) + .25 * n.dread() + .4 * drawn;
+            case FOLLOW -> .2 + .25 * nerve + .2 * drawn - .2 * n.dread();
+            case PLEAD -> -.5 + 1.8 * drawn + .25 * n.care() - .35 * n.temper() - .2 * nerve;
+            case SCOLD -> -.55 + .7 * nerve + .5 * n.temper() + .9 * drawn - .3 * n.dread();
+            case RAM -> -1.4 + 1.2 * nerve + .3 * n.temper() + 2.2 * drawn - .4 * n.dread();
+            case WEEP -> 0;
+        };
+    }
+
+    /**
+     * What the held one does now. It calls only when family is by to hear it; {@code defies} is false in a hand it does not dare turn on.
+     */
+    public Own choose(Own now, Nature n, boolean familyNear, boolean defies) {
+        if (strength < spentBelow(n) && worry > .25) return soothed(Own.SPENT);
+        Own best = now == Own.SPENT || now == Own.CALL && !familyNear ? Own.ASK : now;
+        double bar = score(best, n) + HOLDS;
+        for (var own : Own.values()) {
+            if (own == Own.SPENT || own == best || own == Own.CALL && !familyNear || own == Own.RESIST && !defies) continue;
+            if (own == Own.ASK && !soothed) continue;
+            double score = score(own, n);
+            if (score > bar) { best = own; bar = score; }
+        }
+        return soothed(best);
+    }
+
+    double score(Own own, Nature n) {
+        return switch (own) {
+            case ASK -> .4 - .4 * worry;
+            case RESIST -> -.6 + .9 * n.courage() + .6 * n.temper() + .7 * worry - .5 * n.dread();
+            case CALL -> -.35 + 1.0 * worry + .5 * (1 - n.courage());
+            case SPENT -> 0;
+        };
+    }
+}

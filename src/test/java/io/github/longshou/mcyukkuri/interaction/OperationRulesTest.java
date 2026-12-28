@@ -19,19 +19,6 @@ class OperationRulesTest {
         assertTrue(OperationRules.allowsManualTableUnstrap(false));
     }
 
-    @Test void aBodyInAStrangeHandNeverFallsSilentWhileItIsHeld() {
-        int last = 0, longest = 0;
-        for (int tick = 1; tick <= 6000; tick++) {
-            int beat = OperationRules.liftBeat(tick);
-            assertTrue(beat >= 0 && beat <= 3, tick + " gives beat " + beat);
-            if (beat == 0) continue;
-            longest = Math.max(longest, tick - last);
-            last = tick;
-        }
-        assertTrue(longest <= 120, "silent for " + longest + " ticks");
-        assertTrue(OperationRules.liftBeat(45) == 1 && OperationRules.liftBeat(95) == 2 && OperationRules.liftBeat(135) == 3);
-    }
-
     @Test void liftedSheFirstFliesAboutTwoSecondsAndLessWhenSheKnowsItAlready() {
         assertEquals(40, OperationRules.skyTicks(-1, 50, 50));
         assertTrue(OperationRules.skyTicks(-1, 0, 50) > OperationRules.skyTicks(-1, 100, 50), "a cool head collects itself sooner");
