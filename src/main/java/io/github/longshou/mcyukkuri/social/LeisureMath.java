@@ -18,9 +18,9 @@ public final class LeisureMath {
 
     /** Smooth allowance factor in [0, 1]: full at or below 35, fading to 0 at {@link #leisureUneaseEnd}. */
     public static double leisureEaseFactor(float unease, int boldness, int selfControl) {
-        if (unease <= UNEASE_FADE_START) return 1.0;
         double end = leisureUneaseEnd(boldness, selfControl);
         if (unease >= end) return 0.0;
+        if (unease <= UNEASE_FADE_START) return 1.0;
         return (end - unease) / (end - UNEASE_FADE_START);
     }
 
