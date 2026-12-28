@@ -877,7 +877,7 @@ public final class YukkuriGroundNavigation extends GroundPathNavigation {
     /** Urgent reasons to leave a blocked nest (excludes low energy so a tired, fed body does not disturb night rest). */
     private static boolean urgentNestExit(YukkuriEntity actor) {
         var life = actor.life();
-        return life.nutrition() < HungerDrive.URGENT || actor.isPanicking() || actor.isOnFire() || actor.isInWaterOrBubble()
+        return life.nutrition() < HungerDrive.URGENT || actor.isPanicking() || actor.isOnFire() || actor.inHostileWater()
                 || life.toiletPressure() >= 90 || life.wetness() > 40 || actor.family().stemFoodUrgent();
     }
 

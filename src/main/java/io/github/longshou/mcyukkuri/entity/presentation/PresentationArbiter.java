@@ -758,7 +758,7 @@ public final class PresentationArbiter {
     private void presentOrdinary(Motion motion) {
         var e = state.owner();
         var running = state.runningGoals(); // Exactly one snapshot; never ask canUse/continue/plan here.
-        switch (PersistentLayer.select(e.coldStiff(), e.life().temperature().thawingPose(), e.isInWaterOrBubble(),
+        switch (PersistentLayer.select(e.coldStiff(), e.life().temperature().thawingPose(), e.inHostileWater(),
                 e.isOnFire(), e.body().dying(), running.contains(PresentationGoals.MIND), e.mind().active())) {
             // Frozen stiff by the cold: nothing else of the body is running; hold the rigid curled pose inside the ice shell.
             case COLD_STIFF -> { publishOrdinary("state.cold_stiff", motion, Behaviors.COLD_STIFF, Actions.ORDINARY); return; }

@@ -709,7 +709,10 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
             super.travel(Vec3.ZERO); // Vanilla move still resolves collision, gravity and steps.
         } else {
             if (!level().isClientSide) Motor.brakeFledglingFall(this);
-            super.travel(!level().isClientSide && family.freeFalling() ? Vec3.ZERO : input);
+            Vec3 move = !level().isClientSide && family.freeFalling() ? Vec3.ZERO
+                    : !level().isClientSide && profile().amphibious() && isInWaterOrBubble() && !isPassenger()
+                    ? new Vec3(input.x * 0.45, input.y, input.z * 0.45) : input;
+            super.travel(move);
         }
     }
 
@@ -846,7 +849,12 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
     @Override public boolean isInWater() { return super.isInWater() && !Attach.sheltered(this); }
     /** Raw fluid query for observation, without the host shelter override. */
     public boolean rawInWater() { return super.isInWater(); }
-    @Override public boolean canDrownInFluidType(FluidType type) { return !Attach.sheltered(this) && super.canDrownInFluidType(type); }
+    /** In water that harms or drives out this body (false for amphibious bodies that live underwater). */
+    public boolean inHostileWater() { return isInWaterOrBubble() && !profile().amphibious(); }
+    @Override public boolean canDrownInFluidType(FluidType type) {
+        return !Attach.sheltered(this) && !(profile().amphibious() && type == net.minecraft.world.level.material.Fluids.WATER.getFluidType())
+                && super.canDrownInFluidType(type);
+    }
     public ChildhoodLife childhood() { return childhood; }
     public CareApproach careApproach() { return careApproach; }
     /** A newborn crossing from its mother's outlet to the hat is not shoved off its arc by the body it overlaps; a pinned body stays on its pin. */
@@ -2428,6 +2436,12 @@ public final class YukkuriEntity extends PathfinderMob implements YukkuriView {
             // The forced mouth-full greeting reflex keeps its own muffled greeting word instead of generic mouth_muffle.
             event = ReactionSpeech.mouthMuffled(natural);
             if (event.isEmpty()) return said(asked, false);
+            choices = NativeDialogue.resolve(variant.dialogueSpecies(), tier, myon.quirk(), event, asked.relation()).choices();
+            natural = NativeDialogue.priority(event);
+        } else if (!babbles && !redEyeMute && profile().amphibious() && isInWaterOrBubble() && natural <= 1
+                && !"shell_underwater".equals(event) && !"mouth_muffle".equals(event) && !"sleep".equals(event)) {
+            // Amphibious bodies speaking ordinary lines underwater emit their own muffled bubbly lines instead.
+            event = "shell_underwater";
             choices = NativeDialogue.resolve(variant.dialogueSpecies(), tier, myon.quirk(), event, asked.relation()).choices();
             natural = NativeDialogue.priority(event);
         }

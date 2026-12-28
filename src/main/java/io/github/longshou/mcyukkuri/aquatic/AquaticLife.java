@@ -82,7 +82,7 @@ public final class AquaticLife {
         DomainHooks.escape(y -> { var hat = hat(y); return aboard(y, hat) && afloat(hat); });
         DomainHooks.severanceCues(LeaveBehind::activeVerdict, LeaveBehind::siblingAnswer);
         DomainHooks.homing(new DomainHooks.Homing() {
-            @Override public boolean away(YukkuriEntity y) { return homesick(y) && !atHome(y); }
+            @Override public boolean away(YukkuriEntity y) { return homesick(y) && !atHome(y) && !(y.profile().amphibious() && besideWater(y)); }
             @Override public boolean longAway(YukkuriEntity y) { return ticksStranded(y) > WaterHome.TELLS; }
             @Override public float longing(YukkuriEntity y) {
                 long ticks = ticksStranded(y);
@@ -91,9 +91,9 @@ public final class AquaticLife {
         });
     }
 
-    /** Whether the water is this body's own home now: an aquatic one past the family's care (a dependent young is at home with its family). */
+    /** Whether the water is this body's own home now: an aquatic or amphibious one past the family's care (a dependent young is at home with its family). */
     static boolean homesick(YukkuriEntity y) {
-        return y.level() instanceof ServerLevel && y.profile().aquatic() && selfReliant(y);
+        return y.level() instanceof ServerLevel && (y.profile().aquatic() || y.profile().amphibious()) && selfReliant(y);
     }
 
     /** Clear physical line of sight (blocked by solid walls and glass alike) from {@code y}'s eye to {@code point}. */
@@ -104,6 +104,10 @@ public final class AquaticLife {
 
     /** On the water (in it or aboard a hull there), or on the bank at its own afloat boat that it sees or remembers unobstructed. */
     static boolean atHome(YukkuriEntity y) {
+        if (y.profile().amphibious()) {
+            KNOWN_BOAT.remove(y);
+            return y.isInWaterOrBubble();
+        }
         if (y.isInWaterOrBubble() || y.getRootVehicle() instanceof PlacedHatEntity ride && onWater(ride)) {
             KNOWN_BOAT.remove(y);
             return true;

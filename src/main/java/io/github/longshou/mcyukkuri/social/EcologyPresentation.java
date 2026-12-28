@@ -114,7 +114,7 @@ public final class EcologyPresentation {
         // this rides over the need tell and every other hunger-face fallback so no layer can repaint it.
         String raid = raidFace(e);
         if (!raid.isEmpty()) return raid;
-        if (e.life().isSleeping() || e.life().mealTicks() > 0 || e.isInWaterOrBubble()
+        if (e.life().isSleeping() || e.life().mealTicks() > 0 || e.inHostileWater()
                 || e.isPanicking() || e.hurtTime > 0 || e.reactingTo("need_tell")
                 || e.level().getGameTime() < e.speechEnd() && e.species().recentlyAte(100)
                 || e.life().constipated() && e.life().bowel() >= 70) return "";
@@ -137,7 +137,7 @@ public final class EcologyPresentation {
     }
 
     public static String expression(YukkuriEntity e, String fallback) {
-        if (!e.isPassenger() && e.isInWaterOrBubble()) return condition("immersed");
+        if (!e.isPassenger() && e.inHostileWater()) return condition("immersed");
         if (e.life().isSleeping() || e.family().awaitingLanding()) return condition("sleeping");
         if (e.isPanicking() || e.hurtTime > 0) return condition("startled");
         if ((e.woundComfort().receiving() || e.woundComfort().soothed()) && e.body().condition().hasSkinOrBurnDamage())

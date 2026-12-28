@@ -480,6 +480,7 @@ public final class SurfaceApproach {
     }
 
     private static Vec3 dryAim(YukkuriEntity actor, Vec3 from, Vec3 to) {
+        if (actor.profile().amphibious()) return to;
         double start = wetArea(actor, from, true);
         int samples = Math.max(1, (int)Math.ceil(from.distanceTo(to) / .1));
         for (int i = 1; i <= samples; i++) {
@@ -556,8 +557,9 @@ public final class SurfaceApproach {
         var minCell = BlockPos.containing(hull.minX, minY - .005, hull.minZ);
         var maxCell = BlockPos.containing(hull.maxX - .005, maxY, hull.maxZ - .005);
         boolean hullLoaded = level.hasChunksAt(minCell, maxCell);
-        boolean fluidInHull = !hullLoaded;
-        if (hullLoaded) {
+        if (!hullLoaded) return false;
+        boolean fluidInHull = false;
+        if (!actor.profile().amphibious()) {
             for (var cell : BlockPos.betweenClosed(minCell, maxCell)) {
                 if (!level.getFluidState(cell).isEmpty()) { fluidInHull = true; break; }
             }

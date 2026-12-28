@@ -42,7 +42,7 @@ public final class Performances {
     private static final int MILESTONE_RETRY_FROM = 10, MILESTONE_RETRY_STEP = 20, MILESTONE_RETRY_LIMIT = 160;
 
     private static boolean canDeferMilestone(YukkuriEntity body, String semantic, BooleanSupplier stillTrue) {
-        boolean inWater = !body.isPassenger() && body.isInWaterOrBubble();
+        boolean inWater = !body.isPassenger() && body.inHostileWater();
         boolean inCustody = body.operations().active() || body.isLeashed();
         boolean carried = ParentCarry.carriedByParent(body) || (body.isPassenger() && !(body.getVehicle() instanceof SurfaceHost));
         boolean hurting = body.hurtTime > 0 || body.body().condition().needsPainExpression();

@@ -13,7 +13,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -59,30 +61,39 @@ public enum Diet {
     /** One portion of the plant this diet picks, to judge whether such a meal is sought at all. */
     public ItemStack sample() { return new ItemStack(water ? Items.SEAGRASS : Items.SHORT_GRASS); }
 
-    /** True when {@code plant} sits at the water surface where a mouth from the bank or a floating hat reaches it without diving. */
-    public boolean mouthReaches(Level level, BlockPos plant) {
+    /** True when {@code plant} sits where this mouth reaches it (surface only unless {@code underwater} allows diving). */
+    public boolean mouthReaches(Level level, BlockPos plant) { return mouthReaches(level, plant, false); }
+    public boolean mouthReaches(Level level, BlockPos plant, boolean underwater) {
         if (!water) return true;
         if (!grows(level, plant)) return false;
         var state = level.getBlockState(plant);
         if (shore(state)) return true;
+        if (underwater && !state.is(Blocks.LILY_PAD)) return true;
         var open = plant.above();
         if (!level.getFluidState(open).isEmpty() || !level.getBlockState(open).getCollisionShape(level, open).isEmpty()) return false;
         return !state.is(Blocks.LILY_PAD) || level.getFluidState(plant.below()).is(FluidTags.WATER);
     }
 
-    /** The plants of this diet in one column: a land plant on the column's own ground, or a surface water plant reachable without diving. */
+    /** The plants of this diet in one column: a land plant on the column's own ground, or water/shore plants (submerged ones too when {@code underwater}). */
     public void column(Level level, int x, int z, int around, Consumer<BlockPos> found) {
+        column(level, x, z, around, false, found);
+    }
+    public void column(Level level, int x, int z, int around, boolean underwater, Consumer<BlockPos> found) {
         if (!water) { if (plants) WildFood.column(level, x, z, around, found); return; }
         int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
         var probe = new BlockPos.MutableBlockPos();
         for (int y = top; y <= top + 1; y++) {
             if (shore(level.getBlockState(probe.set(x, y, z))) && grows(level, probe)) found.accept(probe.immutable());
         }
-        // Check only the surface: depth-1 seagrass, tall seagrass upper tip, kelp head at top - 1, or floating lily pad at top - 1 / top.
-        for (int y = top - 1; y <= top; y++) {
+        // Surface lily pad or surface-reaching plant first; when underwater is allowed, descend through the water column for submerged beds.
+        int floor = underwater ? Math.max(level.getMinBuildHeight(), Math.min(top - 1, around - 6)) : top - 1;
+        for (int y = top; y >= floor; y--) {
             if (y < level.getMinBuildHeight()) continue;
             var state = level.getBlockState(probe.set(x, y, z));
-            if ((y == top - 1 || state.is(Blocks.LILY_PAD)) && mouthReaches(level, probe)) {
+            if (y == top && !state.is(Blocks.LILY_PAD)) continue;
+            if (!underwater && y < top - 1) break;
+            if (underwater && state.is(Blocks.TALL_SEAGRASS) && state.getValue(DoublePlantBlock.HALF) == DoubleBlockHalf.UPPER) continue;
+            if (mouthReaches(level, probe, underwater)) {
                 found.accept(probe.immutable());
                 return;
             }
@@ -132,7 +143,7 @@ public enum Diet {
      *  seagrass, lily pads and grazed grass grow back later, a kelp stem sends up a new head. */
     public boolean harvest(ServerLevel level, BlockPos pos, YukkuriEntity body) {
         var state = level.getBlockState(pos);
-        if (!grows(level, pos) || !mouthReaches(level, pos)) return false;
+        if (!grows(level, pos) || !mouthReaches(level, pos, body.profile().amphibious())) return false;
         // A picked kelp head takes its stem with it on the next block update and drops nothing: no second portion is minted.
         if (!water || shore(state)) return !WildFood.take(level, pos, 1, body).isEmpty();
         return (state.is(Blocks.SEAGRASS) || state.is(Blocks.TALL_SEAGRASS) || state.is(Blocks.LILY_PAD))
@@ -151,7 +162,8 @@ public enum Diet {
                 if (level.getFluidState(beside).isEmpty() && SurfaceApproach.supported(body, Vec3.atBottomCenterOf(beside))) return beside;
             return null;
         }
-        if (!mouthReaches(level, plant)) return null;
+        boolean dives = body.profile().amphibious();
+        if (!mouthReaches(level, plant, dives)) return null;
         var state = level.getBlockState(plant);
         if (state.is(Blocks.SUGAR_CANE)) return plant.below(); // the cane stands in that cell and does not bar it
         if (state.is(Blocks.SWEET_BERRY_BUSH)) {
@@ -162,11 +174,22 @@ public enum Diet {
             return null;
         }
         if (shore(state)) return plant;
-        boolean floating = level.getBlockState(plant).is(Blocks.LILY_PAD);
+        boolean floating = state.is(Blocks.LILY_PAD);
+        if (dives && !floating) {
+            BlockPos foot = state.is(Blocks.TALL_SEAGRASS) && state.getValue(DoublePlantBlock.HALF) == DoubleBlockHalf.UPPER
+                    ? plant.below() : plant;
+            if (body.life().foothold(foot)) return foot;
+        }
         for (var beside : new BlockPos[]{plant.east(), plant.west(), plant.south(), plant.north()}) {
             var stands = floating ? new BlockPos[]{beside, beside.above()} : new BlockPos[]{beside.above()};
             for (var at : stands)
                 if (level.getFluidState(at).isEmpty() && SurfaceApproach.supported(body, Vec3.atBottomCenterOf(at))) return at;
+        }
+        if (dives && floating) {
+            for (int y = plant.getY() - 1; y >= Math.max(level.getMinBuildHeight(), plant.getY() - 2); y--) {
+                var under = plant.atY(y);
+                if (body.life().foothold(under)) return under;
+            }
         }
         return null;
     }
@@ -186,6 +209,6 @@ public enum Diet {
                     ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, body));
             return hit.getType() == HitResult.Type.MISS || hit.getBlockPos().equals(plant);
         }
-        return mouthReaches(level, plant);
+        return mouthReaches(level, plant, body.profile().amphibious());
     }
 }

@@ -1148,6 +1148,43 @@ add('shell_life', 'meadow', '螺壳与本体两套生命值', '螺壳与本体�
                    r'\[headwear\][^\n]* shell shattered[^\n]* shards=0'],
                forbid=[r'\[body\][^\n]* invariant', r'\[headwear\][^\n]* accessory destroyed']))
 
+add('shell_water', 'meadow', '螺壳魔理沙水下生活与水边往返', '螺壳魔理沙水下生活与水边往返',
+    '两格深的小水塘长着水草、荷叶，东岸有花和浆果丛。两只螺壳魔理沙在水下：一只饿着啃水底海草、发出含糊气泡声并冒泡泡，一只困了直接在水底睡着；第三只吃饱后从东岸自己走回水里，全程不掉血、不化、不溺水。',
+    '约 1 分钟', [
+        box(-6, -2, -3, -1, -1, 3, 'minecraft:water'),
+        box(-4, -2, -1, -4, -2, -1, 'minecraft:seagrass'),
+        box(-3, -2, 0, -3, -2, 0, 'minecraft:seagrass'),
+        box(-2, -2, 1, -2, -2, 1, 'minecraft:seagrass'),
+        box(-5, -2, 0, -5, -2, 0, 'minecraft:seagrass'),
+        box(-3, -2, 2, -3, -2, 2, 'minecraft:seagrass'),
+        box(-4, -2, 2, -4, -2, 2, 'minecraft:seagrass'),
+        box(-5, 0, -2, -5, 0, -2, 'minecraft:lily_pad'),
+        box(1, 0, -2, 1, 0, -2, 'minecraft:dandelion'),
+        box(1, 0, 2, 1, 0, 2, 'minecraft:sweet_berry_bush[age=3]'),
+        yk('marisa', -3, 0, 'eater', yaw=90, lead=True, form='SHELL_MARISA', label='觅食螺壳', uuid=uid('shell_water', 'eater'),
+           boldness=55, attachment=55, nutrition=30, energy=90, hygiene=90),
+        yk('marisa', -5, 1, 'sleeper', yaw=90, form='SHELL_MARISA', label='眠螺壳', uuid=uid('shell_water', 'sleeper'),
+           boldness=50, attachment=50, nutrition=85, energy=12, hygiene=90),
+        yk('marisa', 2, 0, 'walker', yaw=90, form='SHELL_MARISA', label='岸边螺壳', uuid=uid('shell_water', 'walker'),
+           boldness=65, attachment=65, nutrition=90, energy=90, hygiene=90)],
+    env=DAY, vantage=(-2, 7),
+    reads=[('读觅食螺壳', f'yukkuri status {sel("eater")} raw'),
+           ('读眠螺壳', f'yukkuri status {sel("sleeper")} raw'),
+           ('读岸边螺壳', f'yukkuri status {sel("walker")} raw')],
+    smoke=dict(ticks=1800,
+               expect=[
+                   rf'\[forage\][^\n]*uuid={_uuid_text("shell_water", "eater")} [^\n]* gathered item=minecraft:seagrass\b',
+                   rf'\[sleep\][^\n]*uuid={_uuid_text("shell_water", "sleeper")} [^\n]* begin source=',
+                   rf'\[aquatic\][^\n]*uuid={_uuid_text("shell_water", "walker")} [^\n]* shell_water enter done\b'],
+               forbid=[
+                   r'\[body\][^\n]* invariant\b',
+                   r'\[body\][^\n]* death settled into remains',
+                   r'\[body\][^\n]* cause=drown',
+                   r'\[needs\][^\n]* soaking damage',
+                   r'\[water\][^\n]* escape start',
+                   r'\[water\][^\n]* phase\.STRUGGLE'],
+               readout=[f'yukkuri status {sel(n)} raw' for n in ('eater', 'sleeper', 'walker')]))
+
 add('myon_stick', 'species', '妖梦捡木棍或折树枝当剑', '妖梦捡木棍或折树枝当剑',
     '两只还没有楼观剑的妖梦：右边脚下有根木棍，马上捡起来当楼观剑，很开心；左边只有一棵树，过一阵从树上折一根（平均约 20 秒）。两只口癖不同',
     '立即／约 20 秒', [

@@ -68,12 +68,17 @@ public final class DialogueAudio {
         private final long soundEnd;
         Voice(YukkuriEntity source, String sound) {
             super(ModSounds.event(sound), SoundSource.NEUTRAL,
-                    .75f * VoiceScale.volume(source) * (source.speechMuffled() ? .45f : 1f),
-                    VoiceScale.pitch(source) * (source.speechMuffled() ? .88f : 1f),
+                    .75f * VoiceScale.volume(source)
+                            * (source.speechMuffled() ? .45f : underwaterMuffled(source) ? .65f : 1f),
+                    VoiceScale.pitch(source)
+                            * (source.speechMuffled() ? .88f : underwaterMuffled(source) ? .84f : 1f),
                     source, source.getRandom().nextLong());
             this.owner = source; this.sequence = owner.speechSequence();
             // Lower pitch lengthens a clip; a new speech sequence still interrupts it immediately.
             soundEnd = owner.speechStart() + (long) Math.ceil((owner.speechEnd() - owner.speechStart()) / (double) pitch);
+        }
+        private static boolean underwaterMuffled(YukkuriEntity source) {
+            return source.profile().amphibious() && source.isInWaterOrBubble();
         }
         @Override public void tick() {
             super.tick();

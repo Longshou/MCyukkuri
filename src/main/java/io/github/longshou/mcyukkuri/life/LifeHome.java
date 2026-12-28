@@ -58,6 +58,17 @@ final class LifeHome {
         return groundStand(pos);
     }
 
+    /** Valid standing place for this body: dry ground for everyone, plus sturdy submerged floor for amphibious bodies. */
+    boolean foothold(BlockPos pos) {
+        return dryStand(pos) || o.entity().profile().amphibious() && submergedStand(pos);
+    }
+
+    private boolean submergedStand(BlockPos pos) {
+        return o.level().hasChunkAt(pos) && o.level().getFluidState(pos).is(FluidTags.WATER)
+                && clearBodyAt(pos)
+                && o.level().getBlockState(pos.below()).isFaceSturdy(o.level(), pos.below(), Direction.UP);
+    }
+
     private boolean boutHazard(BlockPos pos) {
         if (!o.level().hasChunkAt(pos)) return true;
         var state = o.level().getBlockState(pos);

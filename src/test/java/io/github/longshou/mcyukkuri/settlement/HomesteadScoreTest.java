@@ -25,6 +25,15 @@ class HomesteadScoreTest {
         assertTrue(HomesteadScore.score(solidBank) > HomesteadScore.score(crowdedBank));
     }
 
+    @Test void waterEdgeModeRewardsProximityToWaterWhileKeepingDryRoofRule() {
+        Site openWaterEdge = new Site(Roof.NONE, true, 0, 1, true, 6, 24, 2);
+        assertEquals(Double.NEGATIVE_INFINITY, HomesteadScore.score(openWaterEdge, true));
+        Site bankEdge = new Site(Roof.SOLID, true, 2, 1, true, 6, 24, 4);
+        Site inland = new Site(Roof.SOLID, true, 2, 5, false, 6, 24, 4);
+        assertTrue(HomesteadScore.score(bankEdge, true) > HomesteadScore.score(inland, true));
+        assertTrue(HomesteadScore.score(bankEdge, false) < HomesteadScore.score(inland, false));
+    }
+
     @Test void pitPrefersDownwindLowAndRejectsHomesAndFood() {
         assertEquals(Double.NEGATIVE_INFINITY, HomesteadScore.pitScore(10, 0, -1, 2, 5, 20, 10));
         assertEquals(Double.NEGATIVE_INFINITY, HomesteadScore.pitScore(10, 0, -1, 2, 12, 8, 10));
