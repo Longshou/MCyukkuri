@@ -94,12 +94,13 @@ CAUSE_EVENT_RE = re.compile(
     re.I,
 )
 PARTNER_KV_RE = re.compile(
-    r'\b(target|partner|child|mother|father|victim|attacker|prey|from|peer|subject|who|by|owner|person|host|mate|other|accuser|bumped|touched)=([0-9a-f-]{36})',
+    r'\b(target|partner|child|mother|father|victim|attacker|prey|from|to|peer|subject|who|by|owner|person|host|mate|other|accuser|bumped|touched)=([0-9a-f-]{36})',
     re.I,
 )
-DRIVE_EVAL_RE = re.compile(r'drive evaluated\b[^\n]*?\bfrom=(\S+)\s+to=(\S+)(?:\s+top=\[(.*?)\])?')
-DRIVE_END_RE = re.compile(r'drive ended\b[^\n]*?\bkey=(\S+)\s+reason=(\S+)\s+held=(\d+)')
-DRIVE_DECLINED_RE = re.compile(r'drive declined\b[^\n]*?\bkey=(\S+)\s+refused=(\S+)')
+_KEY_TOK = r'(?:[^\s{]|\{[^}]*\})+'
+DRIVE_EVAL_RE = re.compile(rf'drive evaluated\b[^\n]*?\bfrom=({_KEY_TOK})\s+to=({_KEY_TOK})(?:\s+top=\[(.*?)\])?')
+DRIVE_END_RE = re.compile(rf'drive ended\b[^\n]*?\bkey=({_KEY_TOK})\s+reason=(\S+)\s+held=(\d+)')
+DRIVE_DECLINED_RE = re.compile(rf'drive declined\b[^\n]*?\bkey=({_KEY_TOK})\s+refused=(\S+)')
 SPEECH_LINE_RE = re.compile(
     r'\bline\s+event=(\S+)\s+line=(\S+)\s+key=(\S+)\s+until=(\d+)(?:\s+voiceTier=(\S+))?(?:\s+shown=(.*))?$'
 )
@@ -123,11 +124,41 @@ CONTACT_REACH_SLACK = 1.2
 CONTACT_REACH_MIN, CONTACT_REACH_MAX = 1.5, 3.2
 TAIL_GRACE_TICKS = 100
 DRIVE_HORIZON_TICKS = 600
+DRIVE_SLICE_MAX_TICKS = 4800
 PAIR_HORIZON_SHORT = 160
 PAIR_HORIZON_LONG = 600
 ROW_HORIZON_MIN, ROW_HORIZON_MAX = 60, 260
 BROKEN_OUTCOMES = frozenset({'FAILED', 'REFUSED', 'INTERRUPTED', 'BLOCKED', 'NO_PATH', 'NO_PROGRESS', 'EXHAUSTED', 'NO_ROOM', 'CANCELLED', 'TIMEOUT'})
+HARD_FAIL_REASONS = frozenset({
+    'FAILED', 'REFUSED', 'BLOCKED', 'NO_PATH', 'NO_PROGRESS', 'EXHAUSTED',
+    'NO_ROOM', 'CANCELLED', 'TIMEOUT', 'TOO_FAR', 'NO_NEARER',
+})
+BENIGN_STOP_PREFIXES = (
+    'done', 'switched', 'drive_switch', 'goal_stop', 'social_stop', 'daily_stop',
+    'groom_ended', 'tether_ended', 'set_down_stopped', 'family_call_ended',
+    'parent_done', 'flight_departing', 'replaced', 'reached', 'owner_inactive',
+    'owner_active', 'owner_dropped', 'ineligible', 'approach_ended', 'urgent',
+    'danger', 'hurt', 'flee', 'death', 'long_running', 'cleared', 'declined',
+)
+RESTART_LOOP_WINDOW = 300
+RESTART_LOOP_MIN = 3
 SEVERE_WEIGHT = {'high': 3.0, 'med': 1.5, 'low': 0.5, 'hint': 0.0}
+
+
+def _reason_head(reason: str) -> str:
+    return (reason or '').strip().split('@', 1)[0].split(':', 1)[0].upper()
+
+
+def _is_hard_fail(reason: str) -> bool:
+    return _reason_head(reason) in HARD_FAIL_REASONS
+
+
+def _is_benign_stop(reason: str) -> bool:
+    r = (reason or '').strip().lower()
+    if not r:
+        return False
+    base = r.split('@', 1)[0].split(':', 1)[0]
+    return base in BENIGN_STOP_PREFIXES
 
 # Setting-card polarity clues for line_mismatch (compact semantic tags, not scene names).
 JOY_LINE_RE = re.compile(r'(?:^|_)(?:glad|happy|joy|love|thanks|thank|grateful|play|fun|won|win|proud|delight|welcome|praise|sukkiri|cheer)(?:_|$)')
@@ -1527,7 +1558,8 @@ def cut_occurrences(run: dict[str, Any]) -> list[dict[str, Any]]:
         ))
 
     # 2. Drives (`drive:<domain:intent>`).
-    drive_starts_by_u: dict[str, list[tuple[int, str, str, str]]] = defaultdict(list)
+    drive_starts_by_u: dict[str, list[tuple[int, str, str, str, str]]] = defaultdict(list)
+    drive_clears_by_u: dict[str, list[tuple[int, str]]] = defaultdict(list)
     drive_ends_by_u: dict[str, list[tuple[int, str, str, int]]] = defaultdict(list)
     drive_declines_by_u: dict[str, list[tuple[int, str, str]]] = defaultdict(list)
     for ev in run['events']:
@@ -1535,10 +1567,13 @@ def cut_occurrences(run: dict[str, Any]) -> list[dict[str, Any]]:
         if 'drive evaluated ' in msg:
             m = DRIVE_EVAL_RE.search(msg)
             if m:
+                from_k = _clean_key(m[1])
                 to_k = _clean_key(m[2])
-                if to_k and to_k != 'null':
+                if to_k == 'null' and from_k and from_k != 'null':
+                    drive_clears_by_u[ev['u']].append((ev['t'], from_k))
+                elif to_k and to_k != 'null':
                     wm = DRIVE_WHY_RE.search(msg)
-                    drive_starts_by_u[ev['u']].append((ev['t'], to_k, wm[1] if wm else (m[3] or '')[:80], msg[:120]))
+                    drive_starts_by_u[ev['u']].append((ev['t'], to_k, wm[1] if wm else (m[3] or '')[:80], msg[:120], from_k))
         elif 'drive ended ' in msg:
             m = DRIVE_END_RE.search(msg)
             if m:
@@ -1552,10 +1587,17 @@ def cut_occurrences(run: dict[str, Any]) -> list[dict[str, Any]]:
         starts.sort(key=lambda x: x[0])
         ends = sorted(drive_ends_by_u.get(u, ()), key=lambda x: x[0])
         end_ts = [e[0] for e in ends]
+        clears = sorted(drive_clears_by_u.get(u, ()), key=lambda x: x[0])
+        clear_ts = [c[0] for c in clears]
+        declines = sorted(drive_declines_by_u.get(u, ()), key=lambda x: x[0])
+        decl_ts = [d[0] for d in declines]
         actor = run['actors'].get(u) or {}
-        for i, (t, key, why, raw_msg) in enumerate(starts):
+        # Track recent non-done starts per drive key to detect rapid restart loops.
+        recent_starts: dict[str, list[tuple[int, bool]]] = defaultdict(list)
+        for i, (t, key, why, raw_msg, _from_k) in enumerate(starts):
             next_start = starts[i + 1][0] if i + 1 < len(starts) else run_end
-            horizon = min(run_end, next_start, t + DRIVE_HORIZON_TICKS)
+            next_from = starts[i + 1][4] if i + 1 < len(starts) else ''
+            horizon = min(run_end, next_start, t + DRIVE_SLICE_MAX_TICKS)
             end_t, end_reason, explicit = horizon, '', False
             j = bisect_left(end_ts, t)
             while j < len(ends) and ends[j][0] <= horizon:
@@ -1563,25 +1605,64 @@ def cut_occurrences(run: dict[str, Any]) -> list[dict[str, Any]]:
                     end_t, end_reason, explicit = ends[j][0], ends[j][2], True
                     break
                 j += 1
-            if not explicit and next_start <= t + DRIVE_HORIZON_TICKS and i + 1 < len(starts):
+            if not explicit:
+                jc = bisect_left(clear_ts, t)
+                while jc < len(clears) and clears[jc][0] <= horizon:
+                    if clears[jc][1] == key:
+                        end_t, end_reason, explicit = clears[jc][0], 'cleared', True
+                        break
+                    jc += 1
+            if not explicit:
+                jd = bisect_left(decl_ts, t)
+                while jd < len(declines) and declines[jd][0] <= min(horizon, t + 10):
+                    if declines[jd][1] == key:
+                        end_t, end_reason, explicit = declines[jd][0], 'declined', True
+                        break
+                    jd += 1
+            if not explicit and i + 1 < len(starts) and next_start <= t + DRIVE_SLICE_MAX_TICKS and next_from == key:
                 end_t, end_reason, explicit = next_start, 'switched', True
-            # Collect intent/action failures inside this drive slice.
+            elif not explicit and horizon == t + DRIVE_SLICE_MAX_TICKS and horizon < run_end:
+                end_t, end_reason, explicit = horizon, 'long_running', True
+            # Collect ONLY real hard failures belonging to this drive slice (skip normal preemption / approach_ended,
+            # and skip events on the boundary tick `end_t` belonging to the next drive that just replaced this one).
             fail_why = ''
-            for ev in idx.evs(u, t, end_t):
-                if ev['cat'] == 'intent' and ev['msg'].startswith('end '):
+            made_progress = end_reason.lower() == 'done'
+            slice_hi = end_t - 1 if (end_t > t and end_reason.startswith(('drive_invalid', 'switched', 'cleared', 'drive_switch'))) else end_t
+            for ev in idx.evs(u, t, slice_hi):
+                if ev['cat'] == 'meal' and ev['msg'].startswith(('swallowed ', 'received ', 'full ')):
+                    made_progress = True
+                elif ev['cat'] == 'family' and ev['msg'].startswith(('feed mash ', 'feed handed ', 'housed by ')):
+                    made_progress = True
+                elif ev['cat'] == 'intent' and ev['msg'].startswith('end '):
                     res = _parse_kv(ev['msg'], 'result') or ''
-                    if res in BROKEN_OUTCOMES:
+                    if _is_hard_fail(res):
                         rs = re.search(r'reasons=\[([^\]]*)\]', ev['msg'])
-                        fail_why = rs[1].split(',')[0].strip() if rs and rs[1].strip() else res
-                elif ev['cat'] == 'action' and (ev['msg'].startswith('refused ') or (ev['msg'].startswith('end ') and (_parse_kv(ev['msg'], 'outcome') or '') in BROKEN_OUTCOMES)):
+                        cand = rs[1].split(',')[0].strip() if rs and rs[1].strip() else res
+                        if not _is_benign_stop(cand):
+                            fail_why = cand
+                elif ev['cat'] == 'action' and (
+                    ev['msg'].startswith('refused ')
+                    or (ev['msg'].startswith('end ') and _is_hard_fail(_parse_kv(ev['msg'], 'outcome') or ''))
+                ):
                     r = _parse_kv(ev['msg'], 'reason') or _parse_kv(ev['msg'], 'why') or _parse_kv(ev['msg'], 'outcome') or ''
-                    if not fail_why and r:
+                    if r and _is_hard_fail(r) and not _is_benign_stop(r) and not fail_why:
                         fail_why = r
+            # A graze/feed step often finishes via `goal_stop` right before `life:resume` swallows the grass.
+            if not made_progress and end_reason.lower() == 'goal_stop' and key.startswith(('forage:', 'habitat:')):
+                if any(e['cat'] == 'meal' and e['msg'].startswith('swallowed ') for e in idx.evs(u, end_t, end_t + 60)):
+                    made_progress = True
+            hist = [h for h in recent_starts[key] if t - h[0] <= RESTART_LOOP_WINDOW]
+            completed = made_progress
+            hist.append((t, completed))
+            recent_starts[key] = hist
+            non_done_restarts = sum(1 for _, ok in hist if not ok)
             if actor.get('died') is not None and t <= actor['died'] <= end_t:
                 broken_reason = 'actor_died'
-            elif end_reason.upper() in BROKEN_OUTCOMES:
+            elif _is_hard_fail(end_reason):
                 broken_reason = end_reason
-            elif fail_why and end_reason not in ('done', 'urgent', 'danger', 'hurt', 'flee'):
+            elif non_done_restarts >= RESTART_LOOP_MIN and not completed:
+                broken_reason = 'restart_loop'
+            elif fail_why and not _is_benign_stop(end_reason):
                 broken_reason = fail_why
             elif not explicit and (run_end - t) > TAIL_GRACE_TICKS:
                 broken_reason = 'missing_end'
@@ -1617,7 +1698,12 @@ def cut_occurrences(run: dict[str, Any]) -> list[dict[str, Any]]:
         watch_evs = sorted((e for wu in [u] + partners for e in idx.evs(wu, t + 1, end_t)), key=lambda e: e['t'])
         for later in watch_evs:
             lm = later['msg']
-            if pkind == 'pair:greet' and 'greet answer' in lm:
+            if pkind == 'pair:greet' and (
+                'greet answer' in lm
+                or ('greet reflex' in lm and u in lm)
+                or (f'drive ended key=social:answer@{u}' in lm and 'reason=done' in lm)
+                or (later['u'] == u and 'greeted=true' in lm)
+            ):
                 end_t, explicit, end_txt = later['t'], True, 'greet_answered'
                 break
             if pkind.startswith('pair:bout:') and ('sumo completed' in lm or 'bout ended' in lm or 'contest end' in lm):
@@ -2145,32 +2231,45 @@ def summarize_kinds(runs: list[dict[str, Any]], all_occs: list[tuple[int, dict[s
             rule_counts=dict(rule_counts.most_common(8)),
             samples=picked,
         ))
-    rows.sort(key=lambda r: (-r['priority'], -r['avg_badness'], -r['count'], r['key']))
-    return rows
+    # Split performances (`row:*`, `pair:*`) first, drives (`drive:*`) in their own list.
+    perf_rows = [r for r in rows if r['kind'] in ('row', 'pair')]
+    drive_rows = [r for r in rows if r['kind'] == 'drive']
+    perf_rows.sort(key=lambda r: (-r['priority'], -r['avg_badness'], -r['count'], r['key']))
+    drive_rows.sort(key=lambda r: (-r['priority'], -r['avg_badness'], -r['count'], r['key']))
+    return perf_rows + drive_rows
 
 
 def render_summary_md(report: dict[str, Any]) -> str:
-    """Strictly <= 60 lines concise markdown for a judging model."""
+    """Strictly <= 60 lines concise markdown for a judging model (performances first, drives separate)."""
+    perf_kinds = report.get('performances')
+    drive_kinds = report.get('drives')
+    if perf_kinds is None or drive_kinds is None:
+        perf_kinds = [k for k in report['kinds'] if k['kind'] in ('row', 'pair')]
+        drive_kinds = [k for k in report['kinds'] if k['kind'] == 'drive']
     lines = [
         f'# wild_review summary ({report["elapsed_s"]:.1f}s)',
         f'Runs: {len(report["runs"])} | days={report["total_days"]:.2f} | head_days={report["total_head_days"]:.2f} | tiers={report["tiers"]}',
         f'Occurrences: {report["total_occs"]} (whole={report["whole"]} broken={report["broken"]} suspicious={report["suspicious"]})',
         f'Missing signals across runs: {", ".join(report["missing_signals"]) or "none"}',
-        'Top 10 worst kinds (priority = freq/day x avg_badness):',
+        'Top 10 PERFORMANCES & PAIR ACTS (row/pair first; priority = freq/day x avg_badness):',
         '| # | key | /d | w/b/s | prio | top reason/rules |',
         '|---|---|---|---|---|---|',
     ]
-    for i, k in enumerate(report['kinds'][:10], 1):
+    for i, k in enumerate(perf_kinds[:10], 1):
         rr = ', '.join(f'{a}:{b}' for a, b in list({**k['broken_reasons'], **k['rule_counts']}.items())[:3]) or '-'
         lines.append(f'| {i} | `{k["key"]}` | {k["freq_per_day"]} | {k["whole"]}/{k["broken"]}/{k["suspicious"]} | {k["priority"]} | {rr[:54]} |')
+    lines.append('Top 5 DRIVES (separate list):')
+    for i, k in enumerate(drive_kinds[:5], 1):
+        rr = ', '.join(f'{a}:{b}' for a, b in list({**k['broken_reasons'], **k['rule_counts']}.items())[:3]) or '-'
+        lines.append(f'- {i}. `{k["key"]}` {k["freq_per_day"]}/d w/b/s={k["whole"]}/{k["broken"]}/{k["suspicious"]} prio={k["priority"]} ({rr[:50]})')
     lines.append('Rule hit totals:')
     top_rules = list(report['rule_totals'].items())[:12]
     lines.append('- ' + (', '.join(f'{r}={c}' for r, c in top_rules) or 'none'))
     nv = report['never']
     lines.append(f'Never happened: drives={nv["drives_count"]} pres={nv["pres_count"]} clips={nv["clips_count"]} scenes={nv["scenes_never_count"]} partly_scenes={len(nv["partly_scenes"])}')
-    for it in nv['partly_scenes'][:5]:
+    for it in nv['partly_scenes'][:4]:
         lines.append(f'- partly {it["id"]}: {it["reason"][:90]}')
-    for k in report['kinds'][:5]:
+    for k in (perf_kinds[:4] or drive_kinds[:4]):
         s = next((x for x in k['samples'] if x['tag'] != 'typical'), k['samples'][0]) if k['samples'] else None
         if s:
             c = s['card']
@@ -2209,49 +2308,65 @@ def render_html(report: dict[str, Any], out_dir: Path) -> str:
         f'<td>{r["head_days"]:.2f}</td><td>{r["occs"]}</td><td>{E(", ".join(r["missing_signals"]) or "-")}</td></tr>'
         for r in report['runs']
     )
-    cards_html = []
-    for k in report['kinds']:
-        status_tags = []
-        if k['broken']:
-            status_tags.append('broken')
-        if k['suspicious']:
-            status_tags.append('suspicious')
-        if k['whole']:
-            status_tags.append('whole')
-        has_strip = any(s.get('strip') for s in k['samples'])
-        reason_s = ' · '.join(f'{a}×{b}' for a, b in list({**k['broken_reasons'], **k['rule_counts']}.items())[:5]) or '无异常'
-        sample_blocks = []
-        for s in k['samples']:
-            c = s['card']
-            st_cls = 'b' if c['status'] == 'broken' else ('s' if c['status'] == 'suspicious' else 'w')
-            strip_html = (f'<img loading="lazy" src="{E(s["strip"], quote=True)}" alt="{E(k["key"])} {E(s["tag"])}">'
-                          if s.get('strip') else '<p class="muted">（未渲染离线序列图）</p>')
-            text_lines = [
-                f'WHO: {c["who"]}',
-                *(f'WITH: {o}' for o in c['others']),
-                f'BEFORE: {c["before"]}',
-                *c['timeline'],
-                f'END: {c["end"]}',
-                *([f'HITS:'] + [f'  {h}' for h in c['hits']] if c['hits'] else ['HITS: none']),
-            ]
-            sample_blocks.append(
-                f'<div class="sample"><div><b>{E(s["tag"])}</b> <span class="pill {st_cls}">{E(c["status"])}</span> '
-                f'<span class="muted">{E(c["run"])} · {E(c["tier"])} · {E(c["span"])} · bad={c["badness"]}</span></div>'
-                f'{strip_html}'
-                f'<pre class="card-pre">{E(chr(10).join(text_lines))}</pre></div>'
+    def _kind_cards_html(items: list[dict[str, Any]], auto_open_n: int) -> str:
+        out = []
+        for idx_k, k in enumerate(items):
+            status_tags = []
+            if k['broken']:
+                status_tags.append('broken')
+            if k['suspicious']:
+                status_tags.append('suspicious')
+            if k['whole']:
+                status_tags.append('whole')
+            has_strip = any(s.get('strip') for s in k['samples'])
+            reason_s = ' · '.join(f'{a}×{b}' for a, b in list({**k['broken_reasons'], **k['rule_counts']}.items())[:5]) or '无异常'
+            sample_blocks = []
+            for s in k['samples']:
+                c = s['card']
+                st_cls = 'b' if c['status'] == 'broken' else ('s' if c['status'] == 'suspicious' else 'w')
+                strip_html = (f'<img loading="lazy" src="{E(s["strip"], quote=True)}" alt="{E(k["key"])} {E(s["tag"])}">'
+                              if s.get('strip') else '<p class="muted">（未渲染离线序列图）</p>')
+                text_lines = [
+                    f'WHO: {c["who"]}',
+                    *(f'WITH: {o}' for o in c['others']),
+                    f'BEFORE: {c["before"]}',
+                    *c['timeline'],
+                    f'END: {c["end"]}',
+                    *([f'HITS:'] + [f'  {h}' for h in c['hits']] if c['hits'] else ['HITS: none']),
+                ]
+                sample_blocks.append(
+                    f'<div class="sample"><div><b>{E(s["tag"])}</b> <span class="pill {st_cls}">{E(c["status"])}</span> '
+                    f'<span class="muted">{E(c["run"])} · {E(c["tier"])} · {E(c["span"])} · bad={c["badness"]}</span></div>'
+                    f'{strip_html}'
+                    f'<pre class="card-pre">{E(chr(10).join(text_lines))}</pre></div>'
+                )
+            open_attr = ' open' if idx_k < auto_open_n and (idx_k == 0 or k['broken'] + k['suspicious']) else ''
+            out.append(
+                f'<details class="kind" data-status="{E(" ".join(status_tags))}" data-strip="{1 if has_strip else 0}" '
+                f'data-prio="{k["priority"]}" data-freq="{k["freq_per_day"]}" data-bad="{k["avg_badness"]}" '
+                f'data-text="{E((k["key"] + " " + k["label"] + " " + reason_s).lower(), quote=True)}"{open_attr}>'
+                f'<summary class="kind-head"><div><b>{E(k["key"])}</b> <span class="muted">{E(k["label"])}</span></div>'
+                f'<div><span class="pill">prio={k["priority"]}</span> <span class="pill">{k["freq_per_day"]}/天 (n={k["count"]})</span> '
+                f'<span class="pill w">完 {k["whole"]}</span> <span class="pill b">断 {k["broken"]}</span> '
+                f'<span class="pill s">疑 {k["suspicious"]}</span></div></summary>'
+                f'<p class="muted" style="margin:6px 0 0">主要问题：{E(reason_s)}</p>'
+                f'<div class="samples">{"".join(sample_blocks)}</div></details>'
             )
-        open_attr = ' open' if k == report['kinds'][0] or (k['broken'] + k['suspicious'] and report['kinds'].index(k) < 5) else ''
-        cards_html.append(
-            f'<details class="kind" data-status="{E(" ".join(status_tags))}" data-strip="{1 if has_strip else 0}" '
-            f'data-prio="{k["priority"]}" data-freq="{k["freq_per_day"]}" data-bad="{k["avg_badness"]}" '
-            f'data-text="{E((k["key"] + " " + k["label"] + " " + reason_s).lower(), quote=True)}"{open_attr}>'
-            f'<summary class="kind-head"><div><b>{E(k["key"])}</b> <span class="muted">{E(k["label"])}</span></div>'
-            f'<div><span class="pill">prio={k["priority"]}</span> <span class="pill">{k["freq_per_day"]}/天 (n={k["count"]})</span> '
-            f'<span class="pill w">完 {k["whole"]}</span> <span class="pill b">断 {k["broken"]}</span> '
-            f'<span class="pill s">疑 {k["suspicious"]}</span></div></summary>'
-            f'<p class="muted" style="margin:6px 0 0">主要问题：{E(reason_s)}</p>'
-            f'<div class="samples">{"".join(sample_blocks)}</div></details>'
-        )
+        return ''.join(out)
+
+    perf_kinds = report.get('performances')
+    drive_kinds = report.get('drives')
+    if perf_kinds is None or drive_kinds is None:
+        perf_kinds = [k for k in report['kinds'] if k['kind'] in ('row', 'pair')]
+        drive_kinds = [k for k in report['kinds'] if k['kind'] == 'drive']
+    perf_cards_html = _kind_cards_html(perf_kinds, 5)
+    drive_cards_html = _kind_cards_html(drive_kinds, 2)
+    perf_occs = sum(k['count'] for k in perf_kinds)
+    perf_brk = sum(k['broken'] for k in perf_kinds)
+    perf_susp = sum(k['suspicious'] for k in perf_kinds)
+    drv_occs = sum(k['count'] for k in drive_kinds)
+    drv_brk = sum(k['broken'] for k in drive_kinds)
+    drv_susp = sum(k['suspicious'] for k in drive_kinds)
 
     nv = report['never']
     def _nv_list(pairs):
@@ -2286,7 +2401,10 @@ def render_html(report: dict[str, Any], out_dir: Path) -> str:
         f'<select id="sort" class="btn"><option value="prio">按优先级（频次×严重度）</option><option value="freq">按频次/天</option><option value="bad">按单次严重度</option></select>'
         f'<input id="q" class="srch" type="search" placeholder="筛选 key / 规则 / 原因…">'
         f'</div>'
-        f'<div id="kinds">{"".join(cards_html)}</div>'
+        f'<h2>演出与双油互动（row / pair — 优先审校，{len(perf_kinds)} 种 / {perf_occs} 次，断 {perf_brk}，疑 {perf_susp}）</h2>'
+        f'<div id="perf-kinds" class="kind-list">{perf_cards_html}</div>'
+        f'<h2>驱动（drive — 独立列表，{len(drive_kinds)} 种 / {drv_occs} 次，断 {drv_brk}，疑 {drv_susp}）</h2>'
+        f'<div id="drive-kinds" class="kind-list">{drive_cards_html}</div>'
         f'<h2>从未自然发生（含最近原因）</h2>'
         f'<div class="never-grid">'
         f'<div class="never-box"><b>部分触发的自然场景（{len(nv["partly_scenes"])}）</b><ul>{partly_li}</ul></div>'
@@ -2297,14 +2415,14 @@ def render_html(report: dict[str, Any], out_dir: Path) -> str:
         f'<div class="never-box"><b>按条件排除的场景类别</b><ul>{excl_li}</ul></div>'
         f'</div>'
         f'<script>'
-        f'const box=document.getElementById("kinds"),q=document.getElementById("q"),sel=document.getElementById("sort");'
+        f'const boxes=[...document.querySelectorAll(".kind-list")],q=document.getElementById("q"),sel=document.getElementById("sort");'
         f'let flt="all";'
         f'function apply(){{const kw=q.value.trim().toLowerCase();'
-        f'const items=[...box.querySelectorAll(".kind")];'
+        f'boxes.forEach(box=>{{const items=[...box.querySelectorAll(".kind")];'
         f'items.sort((a,b)=>parseFloat(b.dataset[sel.value])-parseFloat(a.dataset[sel.value]));'
         f'items.forEach(el=>{{box.appendChild(el);'
         f'const ok=(flt==="all")||(flt==="strip"?el.dataset.strip==="1":el.dataset.status.split(" ").includes(flt));'
-        f'el.hidden=!(ok&&(!kw||el.dataset.text.includes(kw)));}});}}'
+        f'el.hidden=!(ok&&(!kw||el.dataset.text.includes(kw)));}});}});}}'
         f'document.querySelectorAll("[data-flt]").forEach(b=>b.onclick=()=>{{document.querySelectorAll("[data-flt]").forEach(x=>x.classList.remove("on"));b.classList.add("on");flt=b.dataset.flt;apply();}});'
         f'q.oninput=apply;sel.onchange=apply;'
         f'</script></body></html>'
@@ -2459,6 +2577,8 @@ def run_review(inputs: list[Path], out_dir: Path, *, max_strip_kinds: int = 25,
         strips_rendered=rendered_strips,
         missing_signals=missing_all,
         rule_totals=dict(rule_totals.most_common()),
+        performances=[k for k in kinds if k['kind'] in ('row', 'pair')],
+        drives=[k for k in kinds if k['kind'] == 'drive'],
         kinds=kinds,
         never=aggregate_never(runs),
     )

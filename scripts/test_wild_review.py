@@ -294,6 +294,51 @@ class WildReviewTests(unittest.TestCase):
             self.assertTrue(any(k['key'] == 'row:anger_puff_angry_short' for k in rep['kinds']))
             self.assertEqual(rep['rule_totals'].get('contact_without_target'), 1)
 
+    def test_drive_benign_interrupt_vs_restart_loop_and_long_sleep(self):
+        events = [
+            # Walk arrived (approach_ended) and drive ended done -> NOT broken.
+            dict(t=100, u=U1, cat='family', pos=(0, 64, 0), msg='drive evaluated gameTime=100 from=null to=family:stay_home top=[stay_home:30]'),
+            dict(t=140, u=U1, cat='action', pos=(0, 64, 0), msg='end id=walk outcome=INTERRUPTED why=approach_ended navDone=true nodesLeft=0'),
+            dict(t=140, u=U1, cat='intent', pos=(0, 64, 0), msg='end id=stay_home result=INTERRUPTED reasons=[]'),
+            dict(t=145, u=U1, cat='family', pos=(0, 64, 0), msg='drive ended key=family:stay_home reason=done held=45'),
+            # Preempted by stronger need -> NOT broken.
+            dict(t=200, u=U1, cat='family', pos=(0, 64, 0), msg='drive evaluated gameTime=200 from=null to=daily:groom top=[groom:20]'),
+            dict(t=210, u=U1, cat='action', pos=(0, 64, 0), msg='end id=comfort_lick outcome=INTERRUPTED why=groom_ended'),
+            dict(t=210, u=U1, cat='daily', pos=(0, 64, 0), msg='drive ended key=daily:groom reason=drive_switch:forage:graze held=10'),
+            # Long sleep (1200t > old 600t cap) ending done -> NOT missing_end.
+            dict(t=300, u=U1, cat='life', pos=(0, 64, 0), msg='drive evaluated gameTime=300 from=null to=life:rest top=[rest:50]'),
+            dict(t=1500, u=U1, cat='life', pos=(0, 64, 0), msg='drive ended key=life:rest reason=done held=1200'),
+            # Rapid restart loop (3x in 300t without done) -> BROKEN (restart_loop).
+            dict(t=2000, u=U1, cat='habitat', pos=(0, 64, 0), msg='drive evaluated gameTime=2000 from=null to=habitat:harvest top=[harvest:20]'),
+            dict(t=2010, u=U1, cat='habitat', pos=(0, 64, 0), msg='drive ended key=habitat:harvest reason=drive_invalid:habitat:harvest held=10'),
+            dict(t=2080, u=U1, cat='habitat', pos=(0, 64, 0), msg='drive evaluated gameTime=2080 from=null to=habitat:harvest top=[harvest:20]'),
+            dict(t=2090, u=U1, cat='habitat', pos=(0, 64, 0), msg='drive ended key=habitat:harvest reason=drive_invalid:habitat:harvest held=10'),
+            dict(t=2160, u=U1, cat='habitat', pos=(0, 64, 0), msg='drive evaluated gameTime=2160 from=null to=habitat:harvest top=[harvest:20]'),
+            dict(t=2170, u=U1, cat='habitat', pos=(0, 64, 0), msg='drive ended key=habitat:harvest reason=drive_invalid:habitat:harvest held=10'),
+            # Pair greet answered by social:answer done -> whole.
+            dict(t=2500, u=U1, cat='social', pos=(0, 64, 0), msg=f'greet from={U1} to={U2} why=reunion'),
+            dict(t=2540, u=U2, cat='social', pos=(0, 64, 2), msg=f'drive ended key=social:answer@{U1} reason=done held=40'),
+        ]
+        run = _make_run(end_tick=3000, events=events, perfs=[
+            dict(t=1600, u=U1, sem='joy.food_received', row='joy_eat_open_smile_short', shown=True, face='open_smile', tone='', line='', facts={}, at=[]),
+        ])
+        occs = wr.cut_occurrences(run)
+        by_key_list = {}
+        for o in occs:
+            by_key_list.setdefault(o['key'], []).append(o)
+        self.assertEqual(by_key_list['drive:family:stay_home'][0]['status'], 'whole')
+        self.assertEqual(by_key_list['drive:daily:groom'][0]['status'], 'whole')
+        self.assertEqual(by_key_list['drive:life:rest'][0]['status'], 'whole')
+        self.assertEqual(by_key_list['drive:habitat:harvest'][-1]['status'], 'broken')
+        self.assertEqual(by_key_list['drive:habitat:harvest'][-1]['broken_reason'], 'restart_loop')
+        self.assertEqual(by_key_list['pair:greet'][0]['status'], 'whole')
+        # Ordering: performances (`row:*`, `pair:*`) come before drives (`drive:*`).
+        kinds = wr.summarize_kinds([run], [(0, o) for o in occs])
+        perf_idx = [i for i, k in enumerate(kinds) if k['kind'] in ('row', 'pair')]
+        drv_idx = [i for i, k in enumerate(kinds) if k['kind'] == 'drive']
+        self.assertTrue(perf_idx and drv_idx)
+        self.assertLess(max(perf_idx), min(drv_idx))
+
 
 if __name__ == '__main__':
     unittest.main()
