@@ -1430,6 +1430,52 @@ colony('colony_migrate', '族群迁徙：全族搬去东边空村', '族群迁�
               ('读新聚落状态', 'execute positioned ~64 ~ ~ run yukkuri settlement site info')],
        leader_loss=True, village='village_led_babies')
 
+# Autonomous family migration: bare ground around the old den, lush meadow ~60 blocks east, one baby that has to be carried; nothing is ordered.
+_fm_m, _fm_f, _fm_b = uid('family_migrate', 'mother'), uid('family_migrate', 'father'), uid('family_migrate', 'baby')
+_fm_baby_sel = '@e[type=#mcylab:yukkuri,tag=scn_fm_baby,distance=..120]'
+add('family_migrate', 'colony', '小家庭自发迁徙：荒地搬去东边草场', '小家庭自发迁徙：荒地搬去东边草场',
+    '一家三口住在被啃光的荒地土洞里，没有任何指令。60 格东边有一片有草有水有洞的草场；看父母在空跑、挨饿和空粮后自己决定出发，回头望一眼旧洞、呼唤一声、抱起赤油一起走过去。',
+    '用 /tick rate 约 3–5 分钟（不加速约 4–8 分钟）', [
+        # Clear edible plants within 30 blocks of the old den so foraging genuinely comes up empty.
+        box(-30, 0, -30, 30, 2, 30, 'minecraft:air', 'replace minecraft:short_grass'),
+        box(-30, 0, -30, 30, 2, 30, 'minecraft:air', 'replace minecraft:tall_grass'),
+        box(-30, 0, -30, 30, 2, 30, 'minecraft:air', 'replace minecraft:fern'),
+        box(-30, 0, -30, 30, 2, 30, 'minecraft:air', 'replace minecraft:sweet_berry_bush'),
+        # Old earth mound den at (0, 0, -1), doorway facing south (+Z).
+        box(-2, 0, -6, 2, 2, -1, 'minecraft:dirt'),
+        box(-1, 0, -5, 1, 1, -2, 'minecraft:air'),
+        box(0, 0, -1, 0, 1, -1, 'minecraft:air'),
+        # Lush meadow ~60 blocks east (on colony_dest): grass, berries, shallow water and a dry cave hollow.
+        box(48, 0, -14, 74, 0, 14, 'minecraft:short_grass', 'keep'),
+        box(54, 0, -8, 56, 0, -6, 'minecraft:fern', 'replace minecraft:short_grass'),
+        block(55, 0, 5, 'minecraft:sweet_berry_bush[age=3]'),
+        block(64, 0, -5, 'minecraft:sweet_berry_bush[age=3]'),
+        box(62, -1, 6, 65, -1, 8, 'minecraft:water'),
+        box(58, 0, -10, 62, 2, -5, 'minecraft:dirt'),
+        box(59, 0, -9, 61, 1, -6, 'minecraft:air'),
+        box(60, 0, -5, 60, 1, -5, 'minecraft:air'),
+        # Family: bold/clever parents and one carried baby (age 18000, past the newborn hold window).
+        yk('marisa', -1, 1, 'fm_mother', uuid=_fm_m, lead=True, yaw=0,
+           boldness=82, intelligence=78, attachment=28, nutrition=68, energy=100,
+           kin=kin_of(Partner=_fm_f)),
+        yk('reimu', 1, 1, 'fm_father', uuid=_fm_f, yaw=0,
+           boldness=70, intelligence=72, attachment=38, nutrition=68, energy=100,
+           kin=kin_of(Partner=_fm_m)),
+        yk('reimu', 0, 2, 'fm_baby', stage='baby', uuid=_fm_b, yaw=0,
+           boldness=30, friendliness=75, attachment=80, nutrition=85, energy=100,
+           kin=kin_of(Mother=_fm_m, Father=_fm_f)),
+    ],
+    late=[
+        f'tag {sel("fm_baby")} add scn_fm_baby',
+        f'yukkuri scenario bond {sel("fm_mother")} {sel("fm_father")}',
+        *[Retry(f'yukkuri scenario home {sel(n)} ~0 ~0 ~-1', sel(n), tries=1, first=1)
+          for n in ('fm_mother', 'fm_father', 'fm_baby')],
+    ],
+    env=DAY, spot='colony', vantage=(0, 16, 180, 10),
+    note=NEW + '无指令触发迁徙；可用 /tick rate 100 加速观察。',
+    reads=[('读全家状态', 'yukkuri status @e[type=#mcylab:yukkuri,distance=..120] raw'),
+           ('读赤油位置', f'yukkuri status {_fm_baby_sel} raw')])
+
 def _carry_holds(log):
     # Children still held when the window closes, by the tick of their current pickup.
     held = {}

@@ -26,6 +26,9 @@ config="mcyukkuri.perception.mixins.json"
 [[mixins]]
 config="mcyukkuri.settlement.mixins.json"
 
+[[mixins]]
+config="mcyukkuri.hand.mixins.json"
+
 [[dependencies.${mod_id}]]
 modId="neoforge"
 type="required"

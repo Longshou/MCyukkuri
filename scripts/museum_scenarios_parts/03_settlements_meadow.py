@@ -625,8 +625,8 @@ add('pet_evening_sleep', 'meadow', '连摸融化顺毛抱起与傍晚回窝打�
         (130, f'yukkuri scenario care_click {sel("es_melt")} rub'),
         (175, f'yukkuri scenario care_click {sel("es_melt")} rub'),
         (220, f'yukkuri scenario care_click {sel("es_melt")} lift'),
-        (255, f'yukkuri scenario care_click {sel("es_melt")} release'),
-        (268, f'yukkuri scenario care_click {sel("es_melt")} cmd_nest'),
+        (280, f'yukkuri scenario care_click {sel("es_melt")} release'),
+        (293, f'yukkuri scenario care_click {sel("es_melt")} cmd_nest'),
         # Dawn arrives after es_ease has slept > 620 ticks -> wakes rested and eases lingering GRIEF course.
         (950, 'time set day'),
         (1100, 'yukkuri scenario tool_operator leave'),
@@ -1158,7 +1158,7 @@ _pa_walk = _pa_steps(60, 0, 12, 0, 2.2, 4.3)
 _pa_kin = f'Mother:{uuid_nbt(_PA_IDS["wild_mom"])},Father:{uuid_nbt(_PA_IDS["wild_dad"])}'
 add('person_attitudes', 'meadow', '野生一家、嚣张油、饿急油与流浪/有主对照', '遇人态度：野生躲避为主',
     '草坡窝前住着一家野生油库里（父母与孩子、一只胆小帕秋莉，数值按野生常态抽取），旁有嚣张的野生魔理沙和饿极的野生橙；右侧略远是流浪爱丽丝与有主妖梦。'
-    '正常走近时多数野生油会避开、回窝或躲到亲油身后；嚣张的会骂「粪人类／粪奴隶」，饿极的在没找到食物时才鼓起勇气分段讨食；有主的礼貌问候，流浪的保持较近距离观望。',
+    '正常走近时多数野生油会避开、回窝或躲到亲油身后；嚣张的会骂「粪人类／粪奴隶」，饿极的在没找到食物时才鼓起勇气分段讨食；有主的礼貌问候，流浪的会按性格犹豫观望或主动靠近。',
     '约 45 秒，按步骤操作', [
         *shed(0, -6, half=2),
         block(0, 0, -6, 'mcyukkuri:straw_nest[facing=south]'),
@@ -1204,6 +1204,81 @@ add('person_attitudes', 'meadow', '野生一家、嚣张油、饿急油与流浪
                expect=[r'\[person\][^\n]* attitude \w+ -> \w+ person=',
                        r'\[social\][^\n]* human insult target=',
                        r'\[forage\][^\n]* hungry beg started'],
+               forbid=[r'\[body\][^\n]* death settled']))
+
+
+_SC_NAMES = ('pester', 'timid', 'hesitate', 'cold', 'crowd', 'comfort')
+_SC_IDS = {name: uid('street_contact', name) for name in _SC_NAMES}
+_SC_TXT = {name: _uuid_text('street_contact', name) for name in _SC_NAMES}
+
+
+def _street_contact_verify(log):
+    walk_at = log.find('MCYSC_WALK_OFF')
+    fight_at = log.find('MCYSC_FIGHT_BEGIN')
+    if walk_at < 0 or fight_at < 0:
+        return 'missing MCYSC_FIGHT_BEGIN or MCYSC_WALK_OFF marker'
+    before_walk = log[:walk_at]
+    if not re.search(rf'\[social\][^\n]*uuid={_SC_TXT["pester"]}[^\n]*stray ask start[^\n]*style=PESTER', before_walk):
+        return 'sc_pester did not start a PESTER stray ask'
+    if not re.search(rf'\[social\][^\n]*uuid={_SC_TXT["timid"]}[^\n]*stray ask start[^\n]*style=TIMID', before_walk):
+        return 'sc_timid did not start a TIMID stray ask'
+    hesitated = re.search(rf'\[social\][^\n]*uuid={_SC_TXT["hesitate"]}[^\n]*(?:human hesitate|stray ask start[^\n]*style=HESITATE)', before_walk)
+    if not hesitated:
+        return 'sc_hesitate (kind & timid) did not hesitate/peek'
+    if re.search(rf'\[social\][^\n]*uuid={_SC_TXT["cold"]}[^\n]*stray ask start', before_walk):
+        return 'sc_cold (cold & timid) should not ask a stranger'
+    if not re.search(rf'\[social\][^\n]*uuid={_SC_TXT["comfort"]}[^\n]*comfort take_it_easy[^\n]*reason=player_angry', log[fight_at:]):
+        return 'sc_comfort did not offer 「慢慢来」 after witnessing the player fight'
+    if not re.search(r'\[social\][^\n]*stray ask refused[^\n]*reason=walked_away', log):
+        return 'no stray reacted to being walked away from / ignored'
+    return None
+
+
+_sc_walk_off = _pa_steps(680, 0, 1.0, 0, 13.0, 4.3)
+add('street_contact', 'meadow', '街头流浪油主动找人、犹豫偷看与慢慢来安慰', '主动找人：缠人、怯问、想又不敢与慢慢来',
+    '街边站着几只吃饱且身边没有徽章宠物的流浪油：大胆嚣张的魔理沙主动缠着喊要被收养，温厚略怯的灵梦怯怯开口求收留，'
+    '又善良又胆小的帕秋莉走近一半停下看、退回角落再偷看，冷淡胆小的爱丽丝直接躲开，后面的妖梦看到有人在求会斟酌是否挤上去；'
+    '身旁天真善良的小宠物橙在你当面打斗后，会上前轻声说「慢慢来」。走开或冷落久了，被拒的流浪油按性格骂人、缩回或垂头离开，一天内不再缠同一个人。',
+    '约 45 秒，站着观察后再打一下怪或走开', [
+        box(-6, -1, -7, 6, -1, 5, 'minecraft:cobblestone'),
+        box(-3, 0, -2, -3, 1, 0, 'minecraft:oak_planks'),
+        block(-5, 0, -5, 'mcyukkuri:cardboard_shelter[facing=south]'),
+        block(5, 0, -5, 'minecraft:lantern'),
+        yk('marisa', 0.0, -2.4, 'sc_pester', uuid=_SC_IDS['pester'], label='缠人·流浪', nutrition=85, energy=95, affection=95,
+           boldness=86, friendliness=22, intelligence=45, self_control=22, attachment=54, yaw=0, lead=True,
+           extra='YukkuriPet:{TownRoots:1b}'),
+        yk('reimu', 2.4, -2.2, 'sc_timid', uuid=_SC_IDS['timid'], label='怯问·流浪', nutrition=85, energy=95,
+           boldness=46, friendliness=78, intelligence=52, self_control=60, attachment=80, yaw=-35,
+           extra='YukkuriPet:{TownRoots:1b}'),
+        yk('patchouli', -4.8, -1.6, 'sc_hesitate', uuid=_SC_IDS['hesitate'], label='想又不敢', nutrition=85, energy=95,
+           boldness=18, friendliness=88, intelligence=50, self_control=65, attachment=78, yaw=65,
+           extra='YukkuriPet:{TownRoots:1b}'),
+        yk('alice', 5.2, -1.6, 'sc_cold', uuid=_SC_IDS['cold'], label='冷淡胆小', nutrition=85, energy=95,
+           boldness=18, friendliness=18, intelligence=55, self_control=55, attachment=20, yaw=-65,
+           extra='YukkuriPet:{TownRoots:1b}'),
+        yk('myon', 0.5, -4.8, 'sc_crowd', uuid=_SC_IDS['crowd'], label='观望不挤', nutrition=85, energy=95,
+           boldness=30, friendliness=78, intelligence=50, self_control=60, attachment=72, yaw=0,
+           extra='YukkuriPet:{TownRoots:1b}'),
+        yk('chen', 1.6, 2.2, 'sc_comfort', uuid=_SC_IDS['comfort'], label='天真善良', nutrition=88, energy=95,
+           boldness=68, friendliness=88, intelligence=28, self_control=68, attachment=78, yaw=150),
+        *own('sc_comfort'),
+    ], env=DAY, vantage=(0, 11, 180, 16),
+    reads=[('读六只状态', 'yukkuri status @e[tag=scn,type=#mcylab:yukkuri,distance=..24]')],
+    smoke=dict(ticks=920, verify=_street_contact_verify,
+               commands=[
+                   (10, 'execute positioned ~0 ~ ~1 run yukkuri scenario tool_operator enter'),
+                   (11, f'data modify entity {sel("sc_comfort")} {OWNED}.Owner set from entity {OPERATOR} UUID'),
+                   (140, 'say MCYSC_FIGHT_BEGIN'),
+                   (142, 'summon minecraft:zombie ~0.8 ~ ~1.8 {Tags:["scn","sc_foe"],Health:20f}'),
+                   (146, 'yukkuri scenario tool_operator attack @e[tag=sc_foe,limit=1]'),
+                   (152, 'kill @e[tag=sc_foe]'),
+                   (679, 'say MCYSC_WALK_OFF'),
+                   *_sc_walk_off,
+                   (_sc_walk_off[-1][0] + 1, 'execute positioned ~0 ~ ~13.0 run yukkuri scenario tool_operator move'),
+                   (890, 'yukkuri scenario tool_operator leave'),
+               ],
+               expect=[r'\[social\][^\n]* stray ask start ',
+                       r'\[social\][^\n]* comfort take_it_easy '],
                forbid=[r'\[body\][^\n]* death settled']))
 
 

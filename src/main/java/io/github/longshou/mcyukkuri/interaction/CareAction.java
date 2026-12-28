@@ -24,7 +24,9 @@ public enum CareAction {
     /** The owner's voice commands (pet/PetCommands): called, follow, stay and nest; "free" lets a follower or a stayer go. Heard at the voice reach, not only at arm's length. */
     CMD_COME(54,0), CMD_FOLLOW(55,0), CMD_STAY(56,0), CMD_NEST(57,0), CMD_FREE(58,0),
     /** Lets a pet waiting under the no-eating-unasked rule take this one portion. */
-    ALLOW_EAT(59,0);
+    ALLOW_EAT(59,0),
+    /** Finger pointing at the crosshair's place (pet/PetCommands): requires sight to begin, never heard through walls. */
+    CMD_POINT(60,0);
 
     /** The care wheel's actions are group 0; the shop card's are group SHOP. */
     public static final int SHOP = 3;
@@ -57,7 +59,13 @@ public enum CareAction {
     /** Said aloud, so it may be given from beyond arm's reach (the scold and the stern question as well as the commands). */
     public boolean voice() { return command() || this == COLD || this == QUESTION; }
 
-    boolean positiveContact() { return (!harmful() && this != QUESTION) || this == WRAP_HANG || this == VIBRATE; }
+    public boolean positiveContact() {
+        return switch (this) {
+            case COLD, QUESTION, ASK, ASK_GOOD, ABANDON, REMOVE_BADGE, TAKE_ACCESSORY, DECLINE_EVENT,
+                    CMD_COME, CMD_FOLLOW, CMD_STAY, CMD_NEST, CMD_FREE -> false;
+            default -> !harmful() || this == WRAP_HANG || this == VIBRATE;
+        };
+    }
 
     public static CareAction forTool(Tool tool){
         for(var action:values())if(action.tool==tool)return action;
