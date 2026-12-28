@@ -511,6 +511,7 @@ public final class ForageTrip extends DriveGoal {
     @Override public void end(String stopReason) {
         SearchBudget.cancel(level(),entity,Purpose.FORAGE_TRIP,0);
         plants.stop(); contact.reset(); pileTravel.stop(); travelWalk.stop(); entity.getNavigation().stop();
+        leftHome = false;
         if (hunting) { var hunt = CommonHunt.of(entity); if (hunt != null) hunt.mustered.remove(entity.getUUID()); } // a paused hunter is no longer at the muster point
         // A trip is not cancelled by an interruption; it lapses only through its own deadline (see tick).
         if (phase != Phase.NONE && level().getGameTime() > deadline + LAPSE_TICKS) giveUp("lapsed");
@@ -602,13 +603,16 @@ public final class ForageTrip extends DriveGoal {
                 if (!hunting && ForageThreat.threatZone(entity, dest)) { recall("threat_zone"); return; }
                 // From inside the burrow the straight line to the meadow runs through the hill: walk out of the mouth first.
                 // Once out, latch leftHome so turning toward the meadow never paces back and forth across the doorway.
-                if (!hunting && !leftHome) {
-                    if (ForageExit.needsExitWalk(hunting, leftHome, leavingHome(home))) {
-                        travel(outside(home), () -> !leavingHome(home));
-                        leftHome = ForageExit.leftHome(leftHome, leavingHome(home));
-                        return;
+                if (!hunting) {
+                    if (home.holds(entity)) leftHome = false;
+                    if (!leftHome) {
+                        if (ForageExit.needsExitWalk(hunting, leftHome, leavingHome(home))) {
+                            travel(outside(home), () -> !leavingHome(home));
+                            leftHome = ForageExit.leftHome(leftHome, home.holds(entity), leavingHome(home));
+                            return;
+                        }
+                        leftHome = true;
                     }
-                    leftHome = true;
                 }
                 if (horizontal(dest) < 6) {
                     travelWalk.stop();

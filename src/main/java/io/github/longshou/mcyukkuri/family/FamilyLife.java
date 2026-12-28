@@ -209,6 +209,8 @@ public final class FamilyLife {
     private Vec3 searchStart;
     private Vec3 reunionAt;
     private long reunionSeenAt = -1;
+    /** Entity passed as {@code avoid} when the active {@code child_search} route began, kept constant to avoid mid-walk resets. */
+    private UUID reunionAvoidId;
     /** The last steps between two who were lost to each other are run; she waits so long (ticks) for a young that comes running into her side. */
     private static final double RUN = 1.3;
     private static final int RUN_IN_WAIT = 60;
@@ -508,6 +510,9 @@ public final class FamilyLife {
     public boolean babyTalk(){return babyTalk;}
     public boolean applyBabyTalk(){if(!adult()||babyTalk)return false;babyTalk=true;entity.setPersistenceRequired();return true;}
     public int sexDrive(){return sexDrive;}
+    public boolean pairingEligible() {
+        return adult() && !sterile() && !elder() && entity.status().identity().canConceive();
+    }
     public boolean pressureEligible() {
         return PentUpMath.eligible(adult(), sterile(), elder(), entity.status().identity().canConceive(),
                 entity.profile().dangerToYukkuri());
@@ -1416,6 +1421,8 @@ public final class FamilyLife {
     }
     /** How the birth looks that this mother has or has just had. */
     public BirthWay birthWay(){var running=liveBirth();var b=running==null?brood():running.brood();return b==null?BirthWay.PARTED:b.way;}
+    /** Since when this mother rests after her last birth, or -1. */
+    public long restSince(){var running=liveBirth();return running==null?-1:running.restSince();}
     /** Her face after a birth: the one drawn for it of {@code birth_rest}, whose first the clips are written with. */
     public String birthFace(String face){
         var faces=FaceRules.birthRest();var running=liveBirth();var b=running==null?brood():running.brood();
@@ -1688,6 +1695,7 @@ public final class FamilyLife {
         awaitingLanding=brood.kind!=FamilyData.BirthKind.EGG;
         juvenileVoice=new Random(child.id.getLeastSignificantBits()).nextInt(10)==0;
         entity.childhood().newborn();
+        if(awaitingLanding)entity.showNewborn(activity());
         entity.syncFamily();
     }
     public void conceived(UUID brood,UUID other) {
@@ -1811,6 +1819,9 @@ public final class FamilyLife {
     public static boolean arrangedMatch(YukkuriEntity a,YukkuriEntity b) { return Courtship.arrangedMatch(a,b); }
     /** Long-lived compatibility for breeding permits: species rules and fertility, not momentary condition. */
     public boolean compatibleWith(YukkuriEntity other) { return courtship.compatibleWith(other); }
+    public boolean singleAdult() { return courtship.singleAdult(); }
+    public double singleGreetBonus(YukkuriEntity other) { return courtship.singleGreetBonus(other); }
+    public double singleStayScore(YukkuriEntity other) { return courtship.singleStayScore(other); }
     public void heldCourtship(YukkuriEntity other, Choice choice) {
         addPentUp(PentUpMath.HELD, choice.name());
         PetScenes.courtshipHeld(entity, other);
@@ -2008,7 +2019,8 @@ public final class FamilyLife {
             if(absence().canStart())offers.add(familyOffer("absence",78,"kin_overdue"));
             if(watch.canStart())offers.add(familyOffer("watch_home",72,"watch_home"));
         } else if(childToWaitFor()!=null) offers.add(familyOffer("wait_child",40,"wait_child"));
-        if(courtshipCandidateExists())offers.add(familyOffer("courtship",45,"courtship").aside(0.25));
+        double courtScore = courtshipCandidateDesire();
+        if (courtScore > 0) offers.add(familyOffer("courtship", courtScore, "courtship").aside(0.25));
         return offers;
     }
     /** Whether a live brood is in the stretch before term (twice {@link LiveBirth#APPROACH_LEAD}, covering pre-lead water life). */
@@ -2139,31 +2151,45 @@ public final class FamilyLife {
         activeAttendee=chosen;
         activeAttendee.begin(centre);target=centre;task=Task.ATTEND;taskTicks=0;return true;
     }
-    /** Read-only mirror of {@link #commitCourtship}'s guard and candidate search; never mutates. */
-    private boolean courtshipCandidateExists() {
-        if(entity.profile().houseBody()||!ready()||!(FamilyConfig.NATURAL_PAIRING.get()||partner()!=null||sexDrive>0))return false;
+    /** Read-only mirror of {@link #commitCourtship}'s guard and candidate search; returns the best desire score (0 when none). */
+    private double courtshipCandidateDesire() {
+        boolean needHome=!courtship.singleAdult();
+        if(entity.profile().houseBody()||!ready(needHome)||!(FamilyConfig.NATURAL_PAIRING.get()||partner()!=null||sexDrive>0))return 0;
         var data=FamilyData.get(level());
-        if(data.busyParent(entity.getUUID()))return false;
-        if(level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(3),other->
-                other.family().task()==Task.COURT&&other.family().target()==entity&&canReproduceWith(other)).stream().findAny().isPresent())return true;
+        if(data.busyParent(entity.getUUID()))return 0;
+        var incoming = level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(3),other->
+                other.family().task()==Task.COURT&&other.family().target()==entity&&canReproduceWith(other))
+                .stream().mapToDouble(courtship::suitScore).max().orElse(0);
+        if(incoming>0)return incoming;
         if(level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(3),
-                other->other.family().target()==entity&&Courtship.askingForRefusal(other)).stream().findAny().isPresent())return true;
-        if(courtship.comeback()!=null)return true;
-        if(level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(3),other->
-                SettlementSeasons.mayCourt(entity)&&entity.getUUID().compareTo(other.getUUID())<0
-                        &&other.family().task()==Task.NONE&&!other.holdsExclusiveMove()&&!data.busyParent(other.getUUID())&&courtship.mayStart(other)&&canReproduceWith(other))
-                .stream().findAny().isPresent())return true;
+                other->other.family().target()==entity&&Courtship.askingForRefusal(other)).stream().findAny().isPresent())
+            return PairingWish.BASE_COURT_DESIRE;
+        var back=courtship.comeback();
+        if(back!=null)return courtship.suitScore(back);
+        if(SettlementSeasons.mayCourtQuietly(entity)) {
+            double scan = courtship.singleAdult() ? PairingWish.COURT_SIGHT : 3;
+            double best = level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(scan),other->
+                    entity.getUUID().compareTo(other.getUUID())<0
+                            &&other.family().task()==Task.NONE&&!other.holdsExclusiveMove()&&!data.busyParent(other.getUUID())
+                            &&courtship.mayStart(other)
+                            &&courtship.pairingAllowed(other)
+                            &&(courtship.withinCourtReach(other)||courtship.singleApproachable(other)))
+                    .stream().mapToDouble(courtship::suitScore).max().orElse(0);
+            if(best>0)return best;
+        }
         return level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(3),other->
                 other.family().task()==Task.NONE&&!other.holdsExclusiveMove()&&!data.busyParent(other.getUUID())&&courtship.refusedPairing(other))
-                .stream().findAny().isPresent();
+                .stream().findAny().isPresent()?PairingWish.BASE_COURT_DESIRE:0;
     }
     /** Verbatim commit of the deleted courtship tail: self-contained (re-finds its own target), guarded again on entry. */
     private boolean commitCourtship() {
-        if(entity.profile().houseBody()||!ready()||!(FamilyConfig.NATURAL_PAIRING.get()||partner()!=null||sexDrive>0))return false;
+        boolean needHome=!courtship.singleAdult();
+        if(entity.profile().houseBody()||!ready(needHome)||!(FamilyConfig.NATURAL_PAIRING.get()||partner()!=null||sexDrive>0))return false;
         var data=FamilyData.get(level());
         if(data.busyParent(entity.getUUID()))return false;
         target=level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(3),other->
-                other.family().task()==Task.COURT&&other.family().target()==entity&&canReproduceWith(other)).stream().findFirst().orElse(null);
+                other.family().task()==Task.COURT&&other.family().target()==entity&&canReproduceWith(other))
+                .stream().max(Comparator.comparingDouble(courtship::suitScore)).orElse(null);
         if(target!=null) { receiveCourt();return true; }
         // A candidate she cannot pair with while her partner stands still gets a real answer: she turns her back on him.
         target=level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(3),
@@ -2171,10 +2197,17 @@ public final class FamilyLife {
         if(target!=null) { task=Task.RECEIVE_COURT;courtship.resetAttempt();taskTicks=0;return true; }
         target=courtship.comeback();
         boolean comeback=target!=null,declined=false;
-        if(target==null)target=level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(3),other->
-                SettlementSeasons.mayCourt(entity)&&entity.getUUID().compareTo(other.getUUID())<0
-                        &&other.family().task()==Task.NONE&&!other.holdsExclusiveMove()&&!data.busyParent(other.getUUID())&&courtship.mayStart(other)&&canReproduceWith(other))
-                .stream().findFirst().orElse(null);
+        if(target==null&&SettlementSeasons.mayCourt(entity)) {
+            double scan = courtship.singleAdult() ? PairingWish.COURT_SIGHT : 3;
+            target=level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(scan),other->
+                    entity.getUUID().compareTo(other.getUUID())<0
+                            &&other.family().task()==Task.NONE&&!other.holdsExclusiveMove()&&!data.busyParent(other.getUUID())
+                            &&courtship.mayStart(other)
+                            &&courtship.pairingAllowed(other)
+                            &&(courtship.withinCourtReach(other)||courtship.singleApproachable(other)))
+                    .stream().max(Comparator.comparingDouble(courtship::suitScore)
+                            .thenComparingDouble(o -> -entity.distanceToSqr(o))).orElse(null);
+        }
         // Nobody free will have him: an adult whose partner still stands is courted anyway, and answers with her back.
         if(target==null) {
             target=level().getEntitiesOfClass(YukkuriEntity.class,entity.getBoundingBox().inflate(3),other->
@@ -2223,7 +2256,7 @@ public final class FamilyLife {
             headcount().episode(child).apart = true;
         entity.duty().replace(Kind.SEARCH,1400,0,coldCry ? "child_cold" : "child_lost",Kind.WATCH,Kind.RULES);
         task=Task.SEARCH;searchChild=child;target=visibleChild(child);taskTicks=0;searchStart=entity.position();
-        reunionAt=null;reunionSeenAt=-1;
+        reunionAt=null;reunionSeenAt=-1;reunionAvoidId=null;
         searchAt=elsewhere?separation.nextPlace(child):seen;passedOver=elsewhere?seen:null;
         resumingSearch=call.missed(child)||wasApart;
         if(elsewhere)GameplayLog.event(entity,"family","child search goes on child={} at={} worry={}",child,GameplayLog.at(searchAt),call.worry());
@@ -2482,7 +2515,7 @@ public final class FamilyLife {
         boolean needsCarry = entry != null && entry.observation().needsCarry();
         double maturity = child != null ? child.family().maturity() : needsCarry ? 0.0 : 0.35;
         boolean dangerKnown = call.hearsColdCry(id)
-                || entry != null && entry.cry() >= 0 && entry.cry() > entry.lastTick()
+                || entry != null && FamilySearchPolicy.freshCry(entry.cry(), entry.lastTick(), level().getGameTime())
                 || episode != null && episode.danger
                 || child != null && FamilySeparation.inDanger(child);
         boolean clear = a.sight() == Sight.Line.CLEAR;
@@ -2601,7 +2634,7 @@ public final class FamilyLife {
         var entry = headcount().memory().entry(id);
         var lastAt = entry == null ? null : entry.lastPos();
         if (lastAt == null || !headcount().memory().local(entry) || call.hearsColdCry(id)) return false;
-        if (entry.cry() >= 0 && entry.cry() > entry.lastTick()) return false;
+        if (FamilySearchPolicy.freshCry(entry.cry(), entry.lastTick(), level().getGameTime())) return false;
         var data = FamilyData.get(level());
         var person = data.person(id);
         if (person == null) return false;
@@ -3035,10 +3068,10 @@ public final class FamilyLife {
         boolean keepReunion=!visible&&FamilySearchPolicy.keepReunion(reunionAt!=null,headcount().memory().vacant(searchChild),
                 reunionAt!=null&&SurfaceApproach.arrived(entity,reunionAt),
                 reunionSeenAt<0?Long.MAX_VALUE:now-reunionSeenAt,entity.life().personality().intelligence());
-        if(!visible&&!keepReunion){reunionAt=null;reunionSeenAt=-1;}
+        if(!visible&&!keepReunion){reunionAt=null;reunionSeenAt=-1;reunionAvoidId=null;}
         if(glass.active()&&glass.tick(sight))return;
         if(sight==Sight.Line.GLASS&&!carry.lifting()&&taskTicks%10==1&&separation.admission(searchChild,target,entity.duty().holds(Kind.WATCH)).startsVigil()){
-            route.stop();
+            stopSearchRoute();
             glass.start(target);
             return;
         }
@@ -3052,12 +3085,12 @@ public final class FamilyLife {
             else if(!carry.lifting()&&target!=null&&target.getVehicle()==entity)endChildSearch(End.DONE,"child_picked_up");
             return;
         }
-        if(call.tickParent(searchChild,searchAt,visible||keepReunion))return;
+        if(call.tickParent(searchChild,searchAt,visible||keepReunion)){stopSearchRoute();return;}
         if(!visible&&keepReunion){
             if(!supported())return;
             var at=reunionAt;
-            if(route.tick("child_search",entity,at,call.running(searchChild)?RUN:Math.min(RUN,1.05*call.worry().speed()),()->SurfaceApproach.arrived(entity,at))==IntentRunner.Result.EXHAUSTED){
-                reunionAt=null;reunionSeenAt=-1;
+            if(route.tick("child_search",entity,at,call.running(searchChild)?RUN:Math.min(RUN,1.05*call.worry().speed()),()->SurfaceApproach.arrived(entity,at),searchWalkAvoid(null))==IntentRunner.Result.EXHAUSTED){
+                reunionAt=null;reunionSeenAt=-1;reunionAvoidId=null;
             }
             return;
         }
@@ -3068,11 +3101,11 @@ public final class FamilyLife {
                 endChildSearch(End.DONE,"child_exploring");
                 return;
             }
-            if(clear&&call.spots(target)){route.stop();return;}
+            if(clear&&call.spots(target)){stopSearchRoute();return;}
             if(clear&&carry.pickupWanted(target)){
                 // The words come before the grip: a mouth that holds the little one can say nothing.
                 if(near&&call.missed(searchChild))separation.reunited(target,FamilySeparation.Reunion.SIGHT);
-                if(near&&entity.hasReaction()){route.stop();SurfaceApproach.halt(entity);entity.getLookControl().setLookAt(target,30,30);return;}
+                if(near&&entity.hasReaction()){stopSearchRoute();SurfaceApproach.halt(entity);entity.getLookControl().setLookAt(target,30,30);return;}
                 if(carry.tickPickup(target,route)==ParentCarry.Step.FAILED)endChildSearch(End.FAILED,"pickup_failed");
                 else if(!carry.lifting()&&target!=null&&target.getVehicle()==entity)endChildSearch(End.DONE,"child_picked_up");
                 return;
@@ -3080,7 +3113,7 @@ public final class FamilyLife {
             if(near){
                 // A young that runs to her presses into her side (WoundComfort); she stands and waits for its last steps.
                 if(call.missed(searchChild)&&target.woundComfort().runsTo(entity)&&++reunionWait<=RUN_IN_WAIT){
-                    route.stop();
+                    stopSearchRoute();
                     SurfaceApproach.halt(entity);
                     face(SurfaceApproach.yaw(entity.position(),target.position()));
                     entity.getLookControl().setLookAt(target,30,30);
@@ -3096,7 +3129,7 @@ public final class FamilyLife {
                 reunionAt=reunionStand(target);
             if(reunionAt==null){
                 if(!target.motor().stepsAside()){
-                    route.stop();
+                    stopSearchRoute();
                     SurfaceApproach.halt(entity);
                     return;
                 }
@@ -3104,11 +3137,11 @@ public final class FamilyLife {
             }
             var at=reunionAt;
             var child=target;
-            if(route.tick("child_search",entity,at,call.running(searchChild)?RUN:Math.min(RUN,1.05*call.worry().speed()),()->reached(child)||SurfaceApproach.arrived(entity,at),target)==IntentRunner.Result.EXHAUSTED)
+            if(route.tick("child_search",entity,at,call.running(searchChild)?RUN:Math.min(RUN,1.05*call.worry().speed()),()->reached(child)||SurfaceApproach.arrived(entity,at),searchWalkAvoid(target))==IntentRunner.Result.EXHAUSTED)
                 endChildSearch(End.FAILED,"no_reunion_route");
             return;
         }
-        if(call.askPeerNearby(searchChild))return;
+        if(call.askPeerNearby(searchChild)){stopSearchRoute();return;}
         if(lookedFrom>=0) {
             // She has called from here, listened and looked round: on to the next place, unless something presses her more just now.
             SurfaceApproach.halt(entity);
@@ -3128,7 +3161,7 @@ public final class FamilyLife {
             sightStand=SurfaceApproach.lookStand(entity,searchAt);
         }
         var stand=sightStand==null?searchAt:sightStand;
-        var result=route.tick("child_search",entity,stand,Math.min(RUN,1.0*call.worry().speed()),()->SurfaceApproach.arrived(entity,stand));
+        var result=route.tick("child_search",entity,stand,Math.min(RUN,1.0*call.worry().speed()),()->SurfaceApproach.arrived(entity,stand),searchWalkAvoid(null));
         boolean stopped=result==IntentRunner.Result.EXHAUSTED||result==IntentRunner.Result.LOST;
         if(result!=IntentRunner.Result.DONE&&!stopped)return;
         // Neighbours in the lane say nothing about the child: she still knows where she saw it, and goes again once the way changed.
@@ -3144,6 +3177,14 @@ public final class FamilyLife {
         }
         lookedFrom=level().getGameTime();
         call.callsHere();
+    }
+    private Entity searchWalkAvoid(YukkuriEntity candidate) {
+        if (!route.active()) reunionAvoidId = candidate == null ? null : candidate.getUUID();
+        return reunionAvoidId != null && level().getEntity(reunionAvoidId) instanceof Entity e && e.isAlive() ? e : null;
+    }
+    private void stopSearchRoute() {
+        route.stop();
+        reunionAvoidId = null;
     }
     /** How long she looks round where she came to when she has no breath to call from there (ticks). */
     private static final int LOOK_ROUND=100;
@@ -3213,7 +3254,7 @@ public final class FamilyLife {
                 "task stopped task={} target={} ticks={} carriedFood={}",
                 task,searchChild!=null?searchChild:target==null?null:target.getUUID(),taskTicks,feeding.carrying());
         courtship.reset();
-        reunionAt=null;reunionSeenAt=-1;reunionWait=0;sightStand=null;sightStandFor=null;
+        reunionAt=null;reunionSeenAt=-1;reunionAvoidId=null;reunionWait=0;sightStand=null;sightStandFor=null;
         if(task==Task.FEED_CHILD||task==Task.COMFORT)entity.careApproach().cancel();task=Task.NONE;target=null;followingCall=false;searchAt=null;searchStart=null;passedOver=null;lookedFrom=-1;searchChild=null;taskTicks=0;feeding.reset();
         wait=Math.max(wait,40);
     }
@@ -3332,6 +3373,7 @@ public final class FamilyLife {
         tag.put("CareDecisions",careDecisions.save());tag.put("Carry",carry.save());
         feeding.save(tag);
         separation.save(tag);
+        courtship.save(tag);
         entity.drivenOut().save(tag);
         if(mother!=null)tag.putUUID("Mother",mother);if(father!=null)tag.putUUID("Father",father);if(birthId!=null)tag.putUUID("BirthId",birthId);
         UUID partner=partner();
@@ -3356,6 +3398,7 @@ public final class FamilyLife {
         careDecisions.load(tag.getCompound("CareDecisions"));carry.load(tag.getCompound("Carry"));
         feeding.load(tag);
         separation.load(tag);
+        courtship.load(tag);
         entity.drivenOut().load(tag);
         mother=tag.hasUUID("Mother")?tag.getUUID("Mother"):null;father=tag.hasUUID("Father")?tag.getUUID("Father"):null;
         birthId=tag.hasUUID("BirthId")?tag.getUUID("BirthId"):null;gestation=tag.hasUUID("Gestation")?tag.getUUID("Gestation"):null;partner=tag.hasUUID("Partner")?tag.getUUID("Partner"):null;

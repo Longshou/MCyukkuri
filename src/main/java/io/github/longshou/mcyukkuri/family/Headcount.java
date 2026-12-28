@@ -176,8 +176,13 @@ public final class Headcount {
         if (!(child.level() instanceof ServerLevel level)) return;
         var witnesses = Senses.witnesses(level, child.getEyePosition(), null, Cue.LOST_CRY, child);
         GameplayLog.event(child, "family", "lost cry cue={} witnesses={}", Cue.LOST_CRY, witnesses.size());
-        for (var witness : witnesses)
-            witness.body().component(YukkuriComponents.COMPANION_MEMORY).heard(child, Cue.LOST_CRY, null);
+        for (var witness : witnesses) {
+            var body = witness.body();
+            body.component(YukkuriComponents.COMPANION_MEMORY).heard(child, Cue.LOST_CRY, null);
+            if (FamilySearchPolicy.wakesForChildCry(body.family().adult(), body.family().caresFor(child),
+                    body.life().canRecognize(child), body.life().wakeableByVoice()))
+                body.life().wakeForAlarm(child, "child_cry");
+        }
     }
 
     /** A scan changes the observer alone. No call, greeting, movement or peer reaction. */

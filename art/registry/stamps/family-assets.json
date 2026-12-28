@@ -5,19 +5,21 @@
   "args": [],
   "code": {
     "scripts/asset_export_checks.py": "1f1ad82688b1eab135af612622ad35d9c6e4234a",
-    "scripts/export_family_assets.py": "afa6368da09155b6d38adfbceff4c498f5acc760",
+    "scripts/export_family_assets.py": "564799ad69bf39a71887c3165a6207c1516e7173",
     "scripts/runtime_model_fingerprint.py": "320cfae24a39848a22bbfc64704da4e00d2c772a"
   },
   "inputs": {
     "files": {
       "art/props/family-life/README.md": "8b968120432c6b41936d5fcb91e5249e2d68143b",
       "art/props/family-life/export_shed_stem.py": "7da352e94a4e4e1bc8dcdef209a186dda5c9835a",
-      "art/props/family-life/fit_stem.py": "8cf8503ac680e0a9e167d2dcd56fb3488e73fee7",
-      "art/props/family-life/preview_stem.py": "062d7a1d70d2d94ecd3ec55682a17468239fdf35",
+      "art/props/family-life/fit_stem.py": "2bff79000da9a33d9b634fc87bfef85f66e244a2",
+      "art/props/family-life/preview_stem.py": "c7bf9b922e16eb62a61247f313a41819bd247fb1",
       "art/props/family-life/render_growth.cjs": "2c442e5652d064cab2aa38de762e2d8c8ecc1418",
       "art/props/family-life/shed-stem-provenance.json": "3aecd58bc6899cc4901c416f29a6d831c454dcc8",
       "art/props/family-life/shed-stem.json": "d1229231231e6a5159a05b54d4b539eb4572b663",
-      "art/props/family-life/stem_growth.py": "c716303e87315024e2815b7e5b9058a7eae9d883",
+      "art/props/family-life/stalk.py": "1ddcf5e615d2fd420933e31f543368ac0f5a74af",
+      "art/props/family-life/stalk_mesh.py": "1b3009a22188d5831a0ab1b652d4a98f97bf9917",
+      "art/props/family-life/stem_growth.py": "33dd89f93213b9b845de7e85b65f0dad209fec98",
       "standards/yukkuri-library/motions/procedural/catalog.js": "2977bb07dc013fedbd3cc293ae92463ffac090de",
       "standards/yukkuri-library/motions/procedural/index.json": "be2788b10529f4fb049e5fe4a5b9782ccedbfe71",
       "standards/yukkuri-library/motions/procedural/packages/18efffb79da7c8b1c311.zip": "4348bc1602503786cf2b8ce69051f916571701e3",
@@ -36,8 +38,8 @@
   "ledger": {
     "path": "art/props/family-life/provenance.json",
     "kind": "provenance",
-    "blob": "d9bed78d0481a12c77a7d44adb4591696eb73c67",
-    "inputs_digest": "d8486d553142c678cca0f6408e08fd593d1b97da4a572f54fe9edebcec8f9336",
-    "outputs_digest": "3787844ba7d953fa95b0568b5b07458ea525a1a3d3a03e0da20abd2c8e5b7aa1"
+    "blob": "c4981f7cbe2eebaecc3e32785a7ce6efc7139652",
+    "inputs_digest": "f6fbbf6b1cfd4cda959f1ca88f8cc365321f1d747ccd4dc4251f8d6486d53f9b",
+    "outputs_digest": "783897b9f6aa452e393c11337f0c94acdb73058c79630707b35cbe3a681dce1c"
   }
 }

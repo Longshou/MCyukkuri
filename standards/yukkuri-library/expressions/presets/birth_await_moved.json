@@ -1,0 +1,37 @@
+{
+  "id": "birth_await_moved",
+  "label": "盼得眼眶湿了",
+  "group": "笑脸",
+  "recipe": {
+    "source": "expressions/parts/catalog.json",
+    "brow": "worry_calm",
+    "eye": "await_wet",
+    "mouth": "moved_smile",
+    "blush": "happy",
+    "tear": "brim",
+    "effect": "none"
+  },
+  "parts": {
+    "face_eye_left": "expressions/parts/9dc56f6440fff4b30ac9.png",
+    "face_eye_right": "expressions/parts/9dc56f6440fff4b30ac9.png",
+    "face_brow_left": "expressions/parts/e77797ddf6d06dfc532d.png",
+    "face_brow_right": "expressions/parts/2209438ee68cdc39944a.png",
+    "face_blush_left": "expressions/parts/4f872d58d23bdb669e29.png",
+    "face_blush_right": "expressions/parts/1890bec72eaae44508bf.png",
+    "face_tear_left": "expressions/parts/161254fc6a4da2208112.png",
+    "face_tear_right": "expressions/parts/161254fc6a4da2208112.png",
+    "face_mouth": "expressions/parts/9720c30587ae3e3b93e5.png",
+    "face_effect_mouth": "expressions/parts/fd1165af5d145a9ad4b4.png"
+  },
+  "sources": [],
+  "status": "accepted",
+  "art": "Project design; composed from the shared eye, brow and mouth parts",
+  "aliases": [],
+  "origin": "project design",
+  "review_pair": null,
+  "review_decision": {
+    "status": "accepted",
+    "date": "2026-12-28",
+    "card": "birth-stem-r4.3"
+  }
+}

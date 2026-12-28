@@ -1002,7 +1002,6 @@ public final class PresentationArbiter {
                 && pauseAllowed && (e.onGround() || airborneStep);
         boolean showWalk = !e.coldStiff() && !e.life().isSleeping() && !e.playLife().inFacilityMovement()
                 && !e.component(YukkuriComponents.BODY_ROLL).tumbling()
-                && !behavior.equals(Behaviors.PROTECT_TAUNT)
                 && !carried && !inWater && (
                 movingHere || airborneStep || stopWalk);
         YukkuriAction action = state.requestedAction() != null ? state.requestedAction()
@@ -1050,6 +1049,10 @@ public final class PresentationArbiter {
             else if(action==YukkuriAction.RAIN_HUDDLE_LEFT||action==YukkuriAction.RAIN_HUDDLE_RIGHT) {
                 long start=e.status().reactions().weather().huddleClock();
                 if(start>=0&&e.getAnimationStartTick()!=start)state.animationStart(start);
+            }
+            // Turning to her child she takes a step; then she breathes on where she was, not from the last press again.
+            else if (BirthWay.resting(action.id()) && e.family().restSince() >= 0) {
+                if (e.getAnimationStartTick() != e.family().restSince()) state.animationStart(e.family().restSince());
             }
             // Partners sample the authoritative contraction, rescaling the shorter hat clips.
             int phase = BirthWay.labour(action.id()) ? e.liveDeliveryTicks()

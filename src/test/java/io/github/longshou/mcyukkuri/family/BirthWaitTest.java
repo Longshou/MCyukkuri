@@ -18,4 +18,11 @@ class BirthWaitTest {
         assertEquals("anxious", BirthAttendance.Rules.waiting(average, false, false, .7));
         assertEquals("eager", BirthAttendance.Rules.waiting(average, false, true, .7));
     }
+
+    @Test void parentsUnderRipeFruitLookForwardEachInItsOwnWay() {
+        assertEquals("eager", BirthAttendance.Rules.forward(new Temperament(50, 50, 50, 50, 50)));
+        assertEquals("moved", BirthAttendance.Rules.forward(new Temperament(50, 85, 40, 85, 60)));
+        assertEquals("proud", BirthAttendance.Rules.forward(new Temperament(50, 40, 85, 40, 40)));
+        assertEquals("anxious", BirthAttendance.Rules.forward(new Temperament(50, 45, 15, 50, 20)));
+    }
 }

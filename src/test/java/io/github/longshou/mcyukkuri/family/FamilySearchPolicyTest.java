@@ -184,12 +184,18 @@ class FamilySearchPolicyTest {
     }
 
     @Test
-    void sleepingParentKeepsNearbyChildUntilCryDangerOrDeparture() {
-        assertTrue(FamilySearchPolicy.sleepPauseHolds(true, true, true, false, false));
-        assertFalse(FamilySearchPolicy.sleepPauseHolds(false, true, true, false, false));
-        assertFalse(FamilySearchPolicy.sleepPauseHolds(true, false, true, false, false));
-        assertFalse(FamilySearchPolicy.sleepPauseHolds(true, true, false, false, false));
-        assertFalse(FamilySearchPolicy.sleepPauseHolds(true, true, true, true, false));
-        assertFalse(FamilySearchPolicy.sleepPauseHolds(true, true, true, false, true));
+    void lostCryWakesRecognizedWakeableCaregiverAndTreatsSameTickAsFresh() {
+        assertTrue(FamilySearchPolicy.wakesForChildCry(true, true, true, true));
+        assertFalse(FamilySearchPolicy.wakesForChildCry(false, true, true, true));
+        assertFalse(FamilySearchPolicy.wakesForChildCry(true, false, true, true));
+        assertFalse(FamilySearchPolicy.wakesForChildCry(true, true, false, true));
+        assertFalse(FamilySearchPolicy.wakesForChildCry(true, true, true, false));
+
+        // CompanionMemory.heard sets cry == lastTick == now; sample resets cry to -1.
+        assertTrue(FamilySearchPolicy.freshCry(1000, 1000, 1000));
+        assertTrue(FamilySearchPolicy.freshCry(1000, 1000, 1899));
+        assertFalse(FamilySearchPolicy.freshCry(1000, 1000, 1900));
+        assertFalse(FamilySearchPolicy.freshCry(1000, 1001, 1001));
+        assertFalse(FamilySearchPolicy.freshCry(-1, 1000, 1000));
     }
 }

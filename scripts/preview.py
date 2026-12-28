@@ -380,12 +380,12 @@ def birth(clip, seconds):
     ticks, soft = seconds*20, clip.endswith('_squeezed')
     if clip not in LABOUR:
         left = LEFT*max(0, 1-ticks/160)+(1-TAKEN-LEFT)*(1-.55*smooth((ticks-6)/20)-.45*smooth((ticks-30)/20))
-        return left, 92+min(ticks, 47.9), ticks+1e-6, (ticks < 3) if soft else smooth((left/(1-TAKEN)-.87)/.11)
+        return left, 92+min(ticks, 47.9), ticks+1e-6, (ticks < 8) if soft else smooth((left/(1-TAKEN)-.87)/.11)
     if 28 < ticks < 92:
         phase = ticks-28
         out = .42*smooth(phase/24) if phase <= 36 else .42+.58*smooth((phase-36)/28)
         return 1-TAKEN*smooth((out-.42)/.58), ticks, 0, 1
-    return 1-TAKEN if 92 <= ticks < 140 else 1, ticks, ticks-92+1e-6 if 92 <= ticks < 140 else 0, 1 if not soft or not 95 < ticks < 140 else 0
+    return 1-TAKEN if 92 <= ticks < 140 else 1, ticks, ticks-92+1e-6 if 92 <= ticks < 140 else 0, 1 if not soft or not 100 < ticks < 140 else 0
 
 
 def partner_spec(args):

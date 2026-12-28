@@ -145,10 +145,14 @@ public final class FamilySearchPolicy {
         return pull.warrants() && (pull.tier() != Tier.ORDINARY || pull.desire() > restScore + (alreadyResting ? switchSlack : 0));
     }
 
-    /** A child set down beside a sleeping parent stays safely with her until she wakes, danger hits, it cries, or it leaves. */
-    public static boolean sleepPauseHolds(boolean carrierWantsSleep, boolean childAliveAndFree, boolean childNear,
-                                          boolean childInDanger, boolean childCrying) {
-        return carrierWantsSleep && childAliveAndFree && childNear && !childInDanger && !childCrying;
+    /** Only a waking adult caregiver that recognizes the child wakes when she hears its LOST_CRY (once per cry). */
+    public static boolean wakesForChildCry(boolean adult, boolean caresFor, boolean recognizes, boolean wakeable) {
+        return adult && caresFor && recognizes && wakeable;
+    }
+
+    /** True when a heard LOST_CRY is still fresh and no newer sighting replaced it ({@code cry == lastTick} right when heard). */
+    public static boolean freshCry(long cry, long lastTick, long now) {
+        return cry >= 0 && cry >= lastTick && now - cry < 900;
     }
 
     /**

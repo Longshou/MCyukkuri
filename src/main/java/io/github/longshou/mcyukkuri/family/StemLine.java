@@ -10,7 +10,7 @@ import net.minecraft.world.phys.Vec3;
 /** The drawn part of the full stalk (stem_growth.grow): the smoothed authored line cut at the grown fraction of its
  *  length. Each point keeps its final radius; within the tip taper behind the growing end it narrows to the tip radius. */
 public record StemLine(List<Vec3> points,double[] radii,double[] along,List<Vec3> full,double[] fullAlong){
-    private static final int SUBDIVISIONS=4;
+    private static final int SUBDIVISIONS=2;
     /** As steep as a weighed down stalk gets (radians below level). */
     private static final double STEEPEST=Math.toRadians(80);
 
@@ -19,11 +19,11 @@ public record StemLine(List<Vec3> points,double[] radii,double[] along,List<Vec3
         int n=full.size();
         double[] s=new double[n];
         for(int k=1;k<n;k++)s[k]=s[k-1]+full.get(k).distanceTo(full.get(k-1));
-        double r0=FamilyGeometry.radius(count,0,variation)*scale,r1=FamilyGeometry.radius(count,1,variation)*scale;
+        var thick=FamilyGeometry.radii(count,scale,variation);double r1=thick[thick.length-1];
         double end=extension*s[n-1],taper=FamilyGeometry.tipTaper()*scale;
         List<Vec3> points=new ArrayList<>();List<Double> radii=new ArrayList<>(),along=new ArrayList<>();
         for(int k=0;k<n;k++){
-            double r=Mth.lerp(k/(double)(n-1),r0,r1);
+            int knot=Math.min(k/SUBDIVISIONS,thick.length-2);double r=Mth.lerp(k/(double)SUBDIVISIONS-knot,thick[knot],thick[knot+1]);
             if(s[k]<end){points.add(full.get(k));radii.add(r);along.add(s[k]);continue;}
             double w=(end-s[k-1])/(s[k]-s[k-1]);
             points.add(full.get(k-1).lerp(full.get(k),w));radii.add(Mth.lerp(w,radii.getLast(),r));along.add(end);
@@ -50,8 +50,16 @@ public record StemLine(List<Vec3> points,double[] radii,double[] along,List<Vec3
         var stalk=of(count,1,scale,variation,parent);float ticks=StemDrop.release(index);
         var socket=stalk.heavy(count,scale,variation,parent,ticks).at(stalk.fraction(FamilyGeometry.socket(count,index,scale,variation,parent)));
         var anchor=FamilyGeometry.hangingAnchor(child,birthScale);
-        return carried.apply(socket.add(FamilyGeometry.hangOffset(count,index,scale))).subtract(0,FamilyGeometry.pedicel(scale,child,birthScale)*StemDrop.stretch(index,ticks),0).subtract(anchor);
+        return carried.apply(socket.add(FamilyGeometry.hangOffset(count,index,scale))).subtract(0,FamilyGeometry.pedicel(count,index,scale,child,birthScale)*StemDrop.stretch(index,ticks),0).subtract(anchor);
     }
+    /** The same stalk with its end pushed aside by this much, less and less toward the root. */
+    public StemLine pushed(double x,double y,double z){
+        var out=new ArrayList<Vec3>(points.size());double total=length();
+        for(int k=0;k<along.length;k++){double share=along[k]/total,most=share*Math.sqrt(share);out.add(points.get(k).add(x*most,y*most,z*most));}
+        return new StemLine(out,radii,along,full,fullAlong);
+    }
+    /** The two drawn points at the knot of this child (it is thicker and lighter there). */
+    public static int ring(int count,int index){return FamilyGeometry.knot(count,index)*SUBDIVISIONS;}
     public double length(){return fullAlong[fullAlong.length-1];}
     /** The point this share of the full length along what is drawn. */
     public Vec3 at(double share){return pointAt(points,along,share*length());}

@@ -2121,6 +2121,24 @@
       "intensity": 2,
       "open_mouth": true
     },
+    "birth_await": {
+      "name": ["屏息盼着", "抬眼望着就要出生的孩子，眼里发光，抿着嘴忍不住笑"],
+      "approved": {"card": "birth-stem-r4.3", "rev": "669b9c7f5342a0bdfcefce3d4bcfaac36f21df2c"},
+      "kind": "standard",
+      "family": "joy",
+      "rung": 1,
+      "tags": ["eager"],
+      "intensity": 2
+    },
+    "birth_await_moved": {
+      "name": ["盼得眼眶湿了", "抬眼望着孩子，眼底一汪亮光，笑得嘴唇发颤"],
+      "approved": {"card": "birth-stem-r4.3", "rev": "669b9c7f5342a0bdfcefce3d4bcfaac36f21df2c"},
+      "kind": "standard",
+      "family": "joy",
+      "rung": 1,
+      "tags": ["affection"],
+      "intensity": 2
+    },
     "birth_glad_closed": {
       "name": ["累了，闭眼笑", "闭着眼，眼下一道累出来的印子，抿嘴笑"],
       "approved": {"card": "birth-faces-r7.1", "rev": "351fe98493e48506249ebc3ec43534fe9388d07b"},
