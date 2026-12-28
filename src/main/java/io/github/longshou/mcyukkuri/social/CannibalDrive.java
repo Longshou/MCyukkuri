@@ -379,4 +379,13 @@ record CannibalDrive(double score, double threshold) {
 
     /** Leaving a smell it bears badly: 40, up to 90 as the stench passes what it tolerates by more (desire 0-1). */
     static double avoidStrength(double stenchDesire) { return 40 + 50 * Math.clamp(stenchDesire, 0, 1); }
+
+    /** Hunger dampens disgust step by step when starving (and strongly when the corpse lies beside the only food store). */
+    static double avoidStrength(double stenchDesire, float nutrition, boolean soleFood) {
+        double base = avoidStrength(stenchDesire);
+        if (nutrition >= 30f) return base;
+        double h = Math.clamp(nutrition / 30.0, 0.0, 1.0);
+        double floor = soleFood ? 0.15 : 0.45;
+        return Math.clamp(base * (floor + (1.0 - floor) * h), 6.0, 90.0);
+    }
 }

@@ -107,6 +107,15 @@ public final class NeedDesire {
         return nutrition < HungerDrive.URGENT ? Math.max(base, meal(nutrition)) : base;
     }
 
+    /** In rain, wetness and mold weigh against making another exposed trip to the store (starving keeps a dash floor). */
+    public static double homeMealWant(double base, float nutrition, boolean rainExposed, float wetness, int mold) {
+        double want = homeMealWant(base, nutrition);
+        if (!rainExposed) return want;
+        double penalty = Math.clamp(wetness, 0f, 100f) * 0.25 + Math.max(0, mold) * 8.0;
+        double floor = nutrition < 8f ? 55.0 : 0.0;
+        return Math.max(floor, want - penalty);
+    }
+
     /** Whether a store/granary meal competes on the urgent tier. */
     public static io.github.longshou.mcyukkuri.intent.Tier homeMealTier(boolean isMeal, float nutrition) {
         return isMeal && nutrition < HungerDrive.URGENT

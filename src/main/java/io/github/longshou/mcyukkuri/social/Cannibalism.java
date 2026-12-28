@@ -810,8 +810,12 @@ public final class Cannibalism extends DriveGoal {
     private void smell(List<Desire> out, @Nullable RemainsEntity turnedDown) {
         var smell = smelled();
         if (smell == null) return;
+        float n = entity.life().nutrition();
+        boolean soleFood = n < 30f && entity.habitat().pileNear(smell.at(), 6.0);
+        double strength = CannibalDrive.avoidStrength(smell.desire(), n, soleFood);
+        Tier tier = strength < 40.0 && n < 20f ? Tier.ORDINARY : Tier.URGENT;
         var key = new AvoidKey(smell.id(), turnedDown == null ? null : turnedDown.getUUID());
-        out.add(want(AVOID, key, CannibalDrive.avoidStrength(smell.desire()), Tier.URGENT, smell.id(), (int) (smell.excess() * 10)));
+        out.add(want(AVOID, key, strength, tier, smell.id(), (int) (smell.excess() * 10)));
     }
 
     /** A corpse eater it saw at a kin body: a guard when willing, otherwise it only stares. */

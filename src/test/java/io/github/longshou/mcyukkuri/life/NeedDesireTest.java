@@ -176,4 +176,14 @@ class NeedDesireTest {
         double highPentUp = NeedDesire.nestLineWant(26.0, true, 90f, 1);
         assertTrue(lowPentUp > 45.0 && lowPentUp < highPentUp && highPentUp <= 68.0);
     }
+
+    @Test
+    void rainExposureWetnessAndMoldWeighAgainstRepeatedStoreTrips() {
+        double dry = NeedDesire.homeMealWant(26.0, 20f, false, 80f, 2);
+        double wet = NeedDesire.homeMealWant(26.0, 20f, true, 80f, 0);
+        double moldy = NeedDesire.homeMealWant(26.0, 20f, true, 80f, 3);
+        double starving = NeedDesire.homeMealWant(26.0, 4f, true, 100f, 4);
+        assertTrue(dry > wet && wet > moldy);
+        assertTrue(starving >= 55.0, "starving keeps a one-trip dash floor in rain");
+    }
 }

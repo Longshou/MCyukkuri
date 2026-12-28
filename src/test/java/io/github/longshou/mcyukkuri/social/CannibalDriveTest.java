@@ -252,6 +252,11 @@ class CannibalDriveTest {
         // A stronger stench makes leaving it a stronger want, never below the floor or above the cap.
         assertTrue(CannibalDrive.avoidStrength(0) < CannibalDrive.avoidStrength(.5));
         assertEquals(90, CannibalDrive.avoidStrength(7));
+        // Hunger softens disgust smoothly, especially beside the only food store.
+        assertEquals(CannibalDrive.avoidStrength(.8), CannibalDrive.avoidStrength(.8, 40f, true), 1e-6);
+        assertTrue(CannibalDrive.avoidStrength(.8, 10f, false) < CannibalDrive.avoidStrength(.8, 40f, false));
+        assertTrue(CannibalDrive.avoidStrength(.8, 5f, true) < CannibalDrive.avoidStrength(.8, 5f, false));
+        assertTrue(CannibalDrive.avoidStrength(.8, 0f, true) < 20.0);
     }
 
     @Test

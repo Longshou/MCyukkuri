@@ -72,6 +72,13 @@ public final class FoodPlaces {
     /** Drops remembered empty-ground marks without forgetting good food places. */
     public void forgetBare() { bare.clear(); }
 
+    /** Widens sweep range up to 1.75x when local ground is bare and hunger presses; fed bodies always stay at 1.0x. */
+    public static double hungrySweepMultiplier(boolean localBare, float nutrition) {
+        if (!localBare || nutrition >= 55f) return 1.0;
+        double hunger = Math.clamp((55.0 - nutrition) / 30.0, 0.0, 1.0);
+        return 1.0 + 0.75 * hunger;
+    }
+
     /** Drops all remembered good and bare places. */
     public void forgetAll() { good.clear(); bare.clear(); }
 

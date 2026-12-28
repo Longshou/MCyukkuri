@@ -274,8 +274,13 @@ public final class ForageGoal extends DriveGoal {
         // A non-hungry scan that found no grass waits longer before re-offering instead of churning null <-> graze every 2 s.
         if (target == null && n >= seek) scanAfter = now + 160;
     }
-    /** How far the sweep sends a leg: hunger sends it farther (the path range still caps what it can walk). */
-    private int sweepReach() { return (int)Math.round(TravelRange.search(entity, 12) * HungerDrive.reachScale(entity.life().nutrition())); }
+    /** How far the sweep sends a leg: hunger sends it farther, and bare local ground widens the search without sending fed bodies 64 blocks. */
+    private int sweepReach() {
+        float n = entity.life().nutrition();
+        boolean localBare = missedWithoutGrass || entity.forageTrip().pilfer().isBare(entity.blockPosition(), level().getGameTime());
+        double boost = FoodPlaces.hungrySweepMultiplier(localBare, n);
+        return (int) Math.min(ForageChoice.FAR, Math.round(TravelRange.search(entity, 12) * HungerDrive.reachScale(n) * boost));
+    }
     /** The search here already came up empty and would run unchanged: the body rests on its other drives instead of re-running it. Pure read. */
     private boolean searchedOut() {
         float n = entity.life().nutrition();

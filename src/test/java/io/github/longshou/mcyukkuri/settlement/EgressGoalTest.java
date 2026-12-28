@@ -75,5 +75,11 @@ class EgressGoalTest {
         assertTrue(EgressPolicy.desire(12f, 100, StepKind.DIG) > EgressPolicy.desire(12f, 100, StepKind.JUMP));
         // Exhausted calls never emit another CALL.
         assertEquals(StepKind.NONE, EgressPolicy.chooseAction(true, true, false, false, false, true, 20f, 10f, 50, true));
+        // Last-resort 1-block shallow wade when no exit, dig, or dry drop remains.
+        assertEquals(StepKind.WADE, EgressPolicy.chooseAction(true, true, false, false, false, true, true, 20f, 12f, 50, false));
+        assertEquals(StepKind.WADE, EgressPolicy.chooseAction(true, true, false, false, false, true, true, 20f, 22f, 50, true));
+        assertEquals(StepKind.CALL, EgressPolicy.chooseAction(true, true, false, false, false, true, true, 20f, 22f, 50, false));
+        assertTrue(EgressPolicy.desire(12f, 100, StepKind.WADE) > EgressPolicy.desire(12f, 100, StepKind.CALL));
+        assertTrue(EgressPolicy.desire(12f, 100, StepKind.JUMP) > EgressPolicy.desire(12f, 100, StepKind.WADE));
     }
 }
