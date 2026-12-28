@@ -969,8 +969,9 @@ public final class RaincoatShell {
 
     /** How far the outermost cloth stands off the skirt this much under the hood's edge: the cape, then the skirt again. */
     private static float cloak(float under) {
-        if (under <= CAPE_DROP) return CAPE_OUT * under / CAPE_DROP;
-        return CAPE_OUT * Math.max(0, 1 - (under - CAPE_DROP) / .5f);
+        // what is sewn on there bridges the step down from the cape's edge
+        float bridge = .14f * Math.max(0, 1 - Math.abs(under - CAPE_DROP) / .45f);
+        return bridge + CAPE_OUT * (under <= CAPE_DROP ? under / CAPE_DROP : Math.max(0, 1 - (under - CAPE_DROP) / .7f));
     }
 
     /** Before the first cut: how much a point of the hood faces up. */

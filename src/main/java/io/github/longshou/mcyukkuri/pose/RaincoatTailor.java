@@ -25,7 +25,9 @@ final class RaincoatTailor {
     /** Rows of the wall chart below the hood's edge: the cape that falls over the skirt. */
     private static final int CAPE_ROWS = 6;
     /** Air between an organ and the edge of its opening, the width of the turned edge and of the stitched cloth beside it, and how far the edge stands up. */
-    private static final float AIR = .07f, EDGE = .15f, SEAM = .3f, RAISED = .13f;
+    private static final float AIR = .07f, EDGE = .15f, SEAM = .3f, RAISED = .15f;
+    /** The shade in an opening lies just under its edge, over the cloth it is cut from. */
+    private static final float SHADE_LIFT = .125f;
     /** Corners of an opening. */
     private static final int SIDES = 14;
     /** An organ outside the coat keeps this much off it, less near its root. */
@@ -423,11 +425,11 @@ final class RaincoatTailor {
             at = to;
         }
         // the shade between the organ and the edge
-        corners(angle, around, reach, AIR + .02f, .06f, ring[4]);
+        corners(angle, around, reach, AIR + .02f, SHADE_LIFT, ring[4]);
         for (int k = 0; k < SIDES / 2 - 1; k++) {
             var p0 = ring[4][k]; var p1 = ring[4][SIDES - 1 - k]; var q0 = ring[4][k + 1]; var q1 = ring[4][SIDES - 2 - k];
-            onCloth(a.set(p0).lerp(p1, .5f), .06f);
-            onCloth(b.set(q0).lerp(q1, .5f), .06f);
+            onCloth(a.set(p0).lerp(p1, .5f), SHADE_LIFT);
+            onCloth(b.set(q0).lerp(q1, .5f), SHADE_LIFT);
             coat.face(SLIT, q0, p0, a, b, 0, 0, 1, .5f);
             coat.face(SLIT, b, a, p1, q1, 0, .5f, 1, 1);
         }
