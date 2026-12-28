@@ -75,7 +75,7 @@ public final class Grooming extends DriveGoal implements MotorOwner {
     }
 
     @Override protected boolean eligible() {
-        return GroomingRound.mayRun(canContinue(), entity.hasReaction(), true);
+        return keepRunningOr(() -> GroomingRound.mayRun(canContinue(), entity.hasReaction(), true));
     }
 
     private static boolean soiled(YukkuriEntity body, float under) { return body.life().hygiene() < under; }
